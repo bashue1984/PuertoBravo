@@ -63,6 +63,9 @@
 " Ahora está allí.": [
 "juego/encuentros.py"
 ],
+" Ahora está en vuestra casa.": [
+"juego/encuentros.py"
+],
 " Ahora mismo no hay ningún sitio que marcar en el GPS.": [
 "juego/destinos.py"
 ],
@@ -345,6 +348,9 @@
 ],
 " Este servidor va con una versión anterior y todavía no sabe hacerlo: al pulsar, el juego te dice qué puedes hacer en su lugar.": [
 "juego/misvehiculos.py"
+],
+" Estás a su lado: apártate unos metros antes de que salga, o te verá.": [
+"juego/misiones.py"
 ],
 " Estás aquí.": [
 "juego/pantallas.py"
@@ -3144,6 +3150,9 @@
 "Aceleración": [
 "editor/esquema.py"
 ],
+"Aceleración: de parado a {ref} kilómetros por hora en {seg} segundos.": [
+"juego/ficha_vehiculo.py"
+],
 "Acepta": [
 "editor/esquema.py"
 ],
@@ -3274,7 +3283,7 @@
 "Además de la salida de arriba, el mismo sonido del juego por otra a la vez: por ejemplo un cable de audio virtual que recoja un programa de grabación o de retransmisión, o unos segundos auriculares. Para grabar o emitir sin cambiar por dónde lo oyes tú. Solo con el motor clásico: con el envolvente, los programas como OBS pueden recoger el sonido del juego directamente, con la captura de audio de una aplicación.": [
 "juego/menus_juego.py"
 ],
-"Además de las misiones anteriores: un contrato, turnos trabajados, títulos, prestigio, negocios o la ficha limpia. Mientras falte algo, la misión no aparece, y el móvil dice qué falta.": [
+"Además de las misiones anteriores: un contrato, turnos trabajados, títulos, prestigio, negocios, la ficha limpia o contratos del tablón cumplidos. Mientras falte algo, la misión no aparece. Al cumplir una misión o un contrato, el juego avisa de las que se abren con eso. En las del buen camino, el móvil dice qué falta.": [
 "editor/esquema_honrado.py"
 ],
 "Además de llegar, exige": [
@@ -3492,6 +3501,12 @@
 ],
 "Ahora es tuyo: {nombre}. Está amarrado en {nombre_lugar}.": [
 "juego/misiones.py"
+],
+"Ahora está abierto.": [
+"juego/encuentros.py"
+],
+"Ahora está cerrado.": [
+"juego/encuentros.py"
 ],
 "Ahora está parado": [
 "juego/menus_charla.py"
@@ -4554,6 +4569,9 @@
 ],
 "Aprender a jugar": [
 "data/datos/misiones.json"
+],
+"Aprender a jugar: tutoriales, manuales, vídeos y pódcast": [
+"data/datos/comunidad.json"
 ],
 "Aprender los sonidos": [
 "juego/menus_juego.py",
@@ -9909,6 +9927,9 @@
 "servidor/nucleo.py",
 "servidor/nucleo.py"
 ],
+"Con las mejoras del taller que lleva.": [
+"juego/ficha_vehiculo.py"
+],
 "Con las rebajas, la gente compra lo que no necesita.": [
 "juego/respuestas_datos1.py"
 ],
@@ -10685,6 +10706,9 @@
 ],
 "Contratos del tablón": [
 "editor/esquema.py"
+],
+"Contratos del tablón cumplidos": [
+"editor/esquema_honrado.py"
 ],
 "Contratos fijos": [
 "juego/menus_honrado.py"
@@ -11491,6 +11515,9 @@
 ],
 "Cuántos de los tuyos no cuentan": [
 "editor/esquema.py"
+],
+"Cuántos encargos del tablón hay que haber cumplido. Con el sitio de debajo, solo cuentan los de su tablón.": [
+"editor/esquema_honrado.py"
 ],
 "Cuántos enemigos, de cuántos a cuántos": [
 "editor/esquema.py"
@@ -12826,6 +12853,9 @@
 ],
 "Depósito: caben más litros de combustible": [
 "editor/esquema.py"
+],
+"Depósito: {litros} litros.": [
+"juego/ficha_vehiculo.py"
 ],
 "Derecha": [
 "editor/accesibilidad/revision_teclado.py",
@@ -18278,6 +18308,9 @@
 "juego/honrado.py",
 "data/datos/vida.json"
 ],
+"En {idioma}: {n}": [
+"juego/comunidad.py"
+],
 "En {lugar} han decidido que lo que te llevaste lo vas a pagar tú, poco a poco: precios más altos durante {dias}.": [
 "juego/atracos.py",
 "data/datos/vida.json"
@@ -18891,6 +18924,9 @@
 ],
 "Es tuyo. Da {ingreso_negocio} euros cada día, a medianoche": [
 "juego/menus_juego.py"
+],
+"Es tuyo: entras cuando quieras.": [
+"juego/encuentros.py"
 ],
 "Es tuyo: te lo pones gratis. Se lleva uno de cada clase: si ya llevabas otro de la misma, lo cambia.": [
 "juego/vestuario.py"
@@ -19809,6 +19845,9 @@
 "Este servidor va con una versión anterior y no tiene canales de rol: usa el chat de siempre.": [
 "juego/enlinea.py"
 ],
+"Este sitio no tiene horario: abre siempre.": [
+"juego/menus_juego.py"
+],
 "Este tiempo me mata las rodillas.": [
 "juego/respuestas_datos1.py"
 ],
@@ -20459,10 +20498,10 @@
 "F1 describe cada arma": [
 "juego/menus_juego.py"
 ],
-"F1 describe cada embarcación": [
+"F1 dice cómo es cada embarcación, su ficha técnica y cómo queda frente a la tuya": [
 "juego/menus_lugares.py"
 ],
-"F1 describe cada vehículo": [
+"F1 dice cómo es cada vehículo, su ficha técnica y cómo queda frente al tuyo": [
 "juego/menus_lugares.py"
 ],
 "F1 dice todas las teclas en cualquier momento, y en el menú principal está Aprender los sonidos del juego, para oír qué significa cada uno.": [
@@ -20820,6 +20859,9 @@
 ],
 "Ficha limpia": [
 "juego/extras2.py"
+],
+"Ficha técnica: ": [
+"juego/misvehiculos.py"
 ],
 "Fichas de animales y una mesa. Aquí te atienden.": [
 "juego/sistemas.py"
@@ -21385,6 +21427,12 @@
 "Frenada automática ante el tráfico": [
 "juego/menus_juego.py"
 ],
+"Frenada: de {ref} kilómetros por hora a parado en {m} metros, en seco.": [
+"juego/ficha_vehiculo.py"
+],
+"Frenada: de {ref} kilómetros por hora a parado en {m} metros.": [
+"juego/ficha_vehiculo.py"
+],
 "Frenazo": [
 "juego/catalogo_sonidos.py"
 ],
@@ -21397,6 +21445,12 @@
 ],
 "Frente a los demás: el maletín del juego tiene 2, y el atraco y los pandilleros, 1.": [
 "editor/esquema.py"
+],
+"Frente a tu {nombre}: va igual en todo.": [
+"juego/ficha_vehiculo.py"
+],
+"Frente a tu {nombre}: {cambios}.": [
+"juego/ficha_vehiculo.py"
 ],
 "Fresca y ligera. No lleva fuego, así que no se quema.": [
 "juego/compra.py",
@@ -22337,6 +22391,9 @@
 ],
 "Guárdatelo.": [
 "juego/respuestas_datos2.py"
+],
+"Guías para aprender a jugar que hacen los propios jugadores, por idiomas: primero eliges el idioma y luego lo que hay en él. Cada una dice si es un tutorial en audio, un vídeo, un pódcast o un manual.": [
+"data/datos/comunidad.json"
 ],
 "Guías, packs de sonidos, mods, vídeos y cualquier otra cosa que hagan los jugadores.": [
 "data/datos/comunidad.json"
@@ -26576,6 +26633,9 @@
 "Las cepas más viejas del valle, retorcidas como manos.": [
 "data/mods/valdeolmos.json"
 ],
+"Las cifras de este vehículo con las mejoras del taller que lleva. En el concesionario, F1 sobre cada modelo dice su ficha y cómo queda frente al tuyo.": [
+"juego/misvehiculos.py"
+],
 "Las cifras de tu partida: misiones, dinero, tiempo jugado, lugares visitados, distancias y más.": [
 "juego/menus_juego.py"
 ],
@@ -28230,6 +28290,9 @@
 ],
 "Lo que hay en esa dirección no es una partida de Puerto Bravo.": [
 "juego/red.py"
+],
+"Lo que hay en este idioma. Intro lo abre.": [
+"juego/comunidad.py"
 ],
 "Lo que hay en la caja vale para todos los locales de ese tipo.": [
 "editor/esquema.py"
@@ -32564,6 +32627,9 @@
 "No gasta combustible": [
 "editor/esquema.py"
 ],
+"No gasta combustible.": [
+"juego/ficha_vehiculo.py"
+],
 "No ha contestado ningún servicio. ": [
 "juego/ia.py"
 ],
@@ -34089,6 +34155,9 @@
 ],
 "Nueva partida conservando lo ganado. Elige de qué partida guardada": [
 "juego/menus_juego.py"
+],
+"Nueve capítulos en audio para quien empieza: elegir entre la vida honrada, la delictiva o las dos, el prestigio y la fama, las misiones, la vida libre, la vida social, las opciones y los trucos. No sustituye al tutorial del juego: es una primera ayuda. Lo narra una voz de inteligencia artificial. Lo ha hecho alguien de la comunidad.": [
+"data/datos/comunidad.json"
 ],
 "Nuevo: ": [
 "editor/formulario.py"
@@ -39426,6 +39495,9 @@
 "Resistencia del vehículo": [
 "editor/esquema.py"
 ],
+"Resistencia: {salud} puntos.": [
+"juego/ficha_vehiculo.py"
+],
 "Respecto a la radio. Cámbialo con las flechas izquierda y derecha.": [
 "juego/menus_juego.py"
 ],
@@ -42033,6 +42105,9 @@
 "Sin fuego: solo picar": [
 "editor/esquema.py"
 ],
+"Sin horario: con los horarios de los locales apagados, todo abre siempre.": [
+"juego/menus_juego.py"
+],
 "Sin informantes: de cada cien asaltos, de cuántos llega un rumor el mismo día": [
 "editor/esquema.py"
 ],
@@ -42344,6 +42419,9 @@
 ],
 "Solo lo oirá ese jugador.": [
 "panel_servidor/ventana.py"
+],
+"Solo los contratos del tablón de este sitio": [
+"editor/esquema_honrado.py"
 ],
 "Solo munición para el arma": [
 "editor/esquema.py"
@@ -46093,6 +46171,9 @@
 "Tutorial de combate. Estás en el club de tiro: aquí nadie te ataca y la policía no viene. Vas a practicar con muñecos.": [
 "data/datos/misiones.json"
 ],
+"Tutorial de iniciación a Puerto Bravo": [
+"data/datos/comunidad.json"
+],
 "Tutorial de trabajos. En Puerto Bravo hay muchas maneras de ganar dinero sin seguir la historia.": [
 "data/datos/misiones.json"
 ],
@@ -48556,6 +48637,9 @@
 "Vacío, cualquiera. Por ejemplo 27 para un estudiante, o 66 para un trabajo del que uno se jubila.": [
 "editor/esquema.py"
 ],
+"Vacío, cuentan los de todos los tablones. Por ejemplo, para una misión que abre tras dos encargos de una agencia.": [
+"editor/esquema_honrado.py"
+],
 "Vacío, dos.": [
 "editor/esquema_honrado.py"
 ],
@@ -49138,6 +49222,9 @@
 "Velocidad máxima, metros por segundo": [
 "editor/esquema.py"
 ],
+"Velocidad máxima: {kmh} kilómetros por hora.": [
+"juego/ficha_vehiculo.py"
+],
 "Ven con el vehículo, déjalo aparcado cerca o guárdalo en el garaje, y vuelve a entrar.": [
 "juego/menus_juego.py"
 ],
@@ -49579,6 +49666,9 @@
 "juego/respuestas_datos1.py"
 ],
 "Vive aquí contigo, pero tiene su vida. De noche está siempre; de día, a ratos.": [
+"juego/convivencia.py"
+],
+"Vive aquí contigo, pero tiene su vida. En sus horas de trabajo está en su sitio; fuera de ellas, de noche está siempre y de día, a ratos.": [
 "juego/convivencia.py"
 ],
 "Vive aquí contigo. Hablar, comer juntos, hacer planes o pedirle que se vaya.": [
@@ -51190,6 +51280,12 @@
 "acción": [
 "juego/enlinea.py"
 ],
+"acelera {n} segundos más lento": [
+"juego/ficha_vehiculo.py"
+],
+"acelera {n} segundos más rápido": [
+"juego/ficha_vehiculo.py"
+],
 "acelerar": [
 "juego/ayuda.py"
 ],
@@ -51896,6 +51992,12 @@
 ],
 "cuerpo a cuerpo": [
 "juego/combate.py"
+],
+"cumplir {int} contratos del tablón de {sitio}; llevas {hechos}": [
+"juego/honrado.py"
+],
+"cumplir {int} contratos del tablón; llevas {hechos}": [
+"juego/honrado.py"
 ],
 "césped": [
 "juego/mundo.py"
@@ -53012,6 +53114,9 @@
 "francés": [
 "juego/i18n.py"
 ],
+"frena en {n} metros menos": [
+"juego/ficha_vehiculo.py"
+],
 "frenar y marcha atrás": [
 "juego/mando.py"
 ],
@@ -53857,7 +53962,7 @@
 "lista de lugares": [
 "juego/mando.py"
 ],
-"lista de lugares de la ciudad para marcar un destino. Dentro de un grupo, Tabulador cambia el orden: alfabético, o de más cerca a más lejos": [
+"lista de lugares de la ciudad para marcar un destino. Dentro de un grupo, Tabulador cambia el orden: alfabético, o de más cerca a más lejos. Con los horarios de los locales, F2 dice el horario del lugar y si ahora está abierto; F1 lo dice también, tras la descripción": [
 "juego/ayuda.py"
 ],
 "lleva demasiado sin comer y ya no tiene fuerzas para buscar. Dale de comer.": [
@@ -54175,6 +54280,9 @@
 ],
 "nadie te conoce": [
 "juego/adultos.py"
+],
+"necesita {n} metros más para frenar": [
+"juego/ficha_vehiculo.py"
 ],
 "neerlandés": [
 "juego/i18n.py"
@@ -55042,6 +55150,9 @@
 "sin hambre": [
 "juego/necesidades.py"
 ],
+"sin idioma indicado": [
+"juego/comunidad.py"
+],
 "sin modelo": [
 "juego/ia.py"
 ],
@@ -55157,9 +55268,6 @@
 ],
 "suroeste": [
 "juego/mundo.py"
-],
-"sus cosas": [
-"juego/convivencia.py"
 ],
 "sábado": [
 "juego/partida.py"
@@ -55499,6 +55607,9 @@
 ],
 "tus {n} guardaespaldas": [
 "juego/menus_extra.py"
+],
+"tutorial en audio": [
+"data/datos/comunidad.json"
 ],
 "tuya": [
 "juego/honrado.py",
@@ -57719,6 +57830,7 @@
 "juego/menus_honrado.py"
 ],
 "{nombre}, en {idioma}": [
+"juego/comunidad.py",
 "juego/comunidad.py"
 ],
 "{nombre}, en {nombre2}": [
@@ -58181,6 +58293,9 @@
 "{nombre}: {precio} euros{marca}. Llevas {get}": [
 "juego/menus_adultos.py"
 ],
+"{nombre}: {tipo}": [
+"juego/comunidad.py"
+],
 "{nombre}: {v} {abs} euros, {motivo}": [
 "juego/menus_enlinea.py"
 ],
@@ -58360,6 +58475,12 @@
 "{n} kilobytes": [
 "juego/menus_componentes.py"
 ],
+"{n} kilómetros por hora menos de punta": [
+"juego/ficha_vehiculo.py"
+],
+"{n} kilómetros por hora más de punta": [
+"juego/ficha_vehiculo.py"
+],
 "{n} lee lo escrito. {n2} acepta y {n3} cancela.": [
 "juego/menus.py"
 ],
@@ -58374,6 +58495,12 @@
 "{n} levanta la vista del móvil y sonríe al verte.": [
 "juego/convivencia.py",
 "data/datos/vida.json"
+],
+"{n} litros menos de depósito": [
+"juego/ficha_vehiculo.py"
+],
+"{n} litros más de depósito": [
+"juego/ficha_vehiculo.py"
 ],
 "{n} llega con dos maletas y una planta. {casa} ya no es solo tuya.": [
 "juego/convivencia.py",
@@ -58421,6 +58548,9 @@
 "data/datos/vida.json"
 ],
 "{n} no está en casa ahora: anda por {v}": [
+"juego/convivencia.py"
+],
+"{n} no está en casa ahora: ha salido a sus cosas": [
 "juego/convivencia.py"
 ],
 "{n} no está, y en su sitio de siempre tampoco: anda a lo suyo.": [
@@ -58471,6 +58601,12 @@
 "{n} prueba un poco: «Oye, pues te ha quedado muy bien».": [
 "juego/compra.py",
 "data/datos/vida.json"
+],
+"{n} puntos menos de resistencia": [
+"juego/ficha_vehiculo.py"
+],
+"{n} puntos más de resistencia": [
+"juego/ficha_vehiculo.py"
 ],
 "{n} recoge sus cosas en silencio. Dice que lo entiende, pero no te mira al irse.": [
 "juego/convivencia.py",

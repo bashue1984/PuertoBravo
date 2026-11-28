@@ -134,6 +134,9 @@ class Realismo:
 
     def averias_a_dict(self, v, d):
         """Lo que se guarda del desgaste con el vehículo."""
+        model = getattr(v, "_cheat_ground_model", None) or v.modelo
+        if model.get("id") == "helicoptero" and getattr(v, "_conversion_model_id", None) == "helicoptero_policia":
+            d["conversion_modelo"] = "helicoptero_policia"
         if getattr(v, "km", None):
             d["km"] = round(v.km, 2)
         if getattr(v, "pinchada", False):
@@ -149,6 +152,8 @@ class Realismo:
         return d
 
     def averias_de_dict(self, v, d):
+        if v.modelo.get("id") == "helicoptero" and d.get("conversion_modelo") == "helicoptero_policia":
+            v._conversion_model_id = "helicoptero_policia"
         if d.get("km"):
             v.km = float(d["km"])
         v.pinchada = bool(d.get("pinchada"))

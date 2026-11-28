@@ -41,6 +41,7 @@ def test_direcciones():
 
 
 def test_servidor_con_contrasena_y_expulsion():
+    import socket
     srv = red.Servidor(0, "secreta")
     srv.iniciar()
     try:
@@ -85,7 +86,11 @@ def test_servidor_con_contrasena_y_expulsion():
         assert ok and not abierto.protegido
     finally:
         abierto.detener()
-    ok, motivo = red.Cliente().conectar("127.0.0.1", 9, "Nadie", timeout=1)
+    # El puerto 9 puede tener el servicio de descarte activo. Reservamos un
+    # puerto local sin ponerlo a escuchar: la conexión debe ser rechazada.
+    with socket.socket() as cerrado:
+        cerrado.bind(("127.0.0.1", 0))
+        ok, motivo = red.Cliente().conectar("127.0.0.1", cerrado.getsockname()[1], "Nadie", timeout=1)
     assert not ok and "No se pudo conectar" in motivo and "AdGuard" in motivo
 
 

@@ -200,7 +200,7 @@ class Conduccion:
             if abs(v.vel) > 15:
                 self.son("frenazo", vol=0.6)
                 if abs(v.vel) > 30:
-                    self.danar_vehiculo(v, 4)
+                    self.danar_vehiculo(v, 4, responsable=True, espiritu=(0.0, False, False))
                     self.decir(tr("¡Derrapas!"))
                 v.vel *= 0.6
             via = m.avenidas[i] if cand in (0, 2) else m.calles[j]
@@ -249,6 +249,8 @@ class Conduccion:
             self.forzando["canal"].parar()
             self.forzando = None
         airborne = bool(getattr(v, "volando", False) or getattr(v, "alt", 0) > 0)
+        from .air_services import detach
+        detach(self, v)
         police_heli = v.ia == "heli_policia"
         h = getattr(self, "heli", None)
         if h and h["veh"] is v:
@@ -395,6 +397,14 @@ class Conduccion:
             self._subir(v, True)
 
     def _subir(self, v, robado, callar=False):
+        if v.ia == "heli_policia" or (getattr(self, "heli", None) or {}).get("veh") is v:
+            # The pursuit helicopter uses the ordinary flight model; retain
+            # its equipment class when taking over clears the police AI.
+            v._conversion_model_id = "helicoptero_policia"
+        from .air_services import detach
+        detach(self, v)
+        from .vehicle_market import claim_theft
+        claim_theft(self, v)
         j = self.j
         if getattr(self, "nadando", False):                  # sales del agua
             self._fin_agua()
@@ -585,6 +595,90 @@ class Conduccion:
                 v.avisado_suyo = True                            # un helicóptero robado se pierde si coges otro (foro, 1.7.6): se avisa una vez
                 aviso = tr(" No es tuyo: si coges otro vehículo o te alejas, se pierde. Para quedártelo, ponlo a tu nombre en el móvil, en Mis vehículos.")
             self.decir(tr('Te bajas. {describir}.').format(describir=(self.mundo.describir(j.x, j.y))) + aviso, True)
+
+    def cheat_convert_vehicle_cleanup(self, v):
+        """Consume only the occupied local vehicle, without crash or insurance rewards."""
+        from .vehicle_conversion import enabled
+        if (not enabled(self) or self.transicion or v is not self.j.veh
+                or v not in self.vehiculos or v.muerto):
+            return False
+        from .air_services import detach
+        from .cheats import text
+        sea = self.mundo.tipo == "mar"
+        model = getattr(v, "_cheat_ground_model", None) or v.modelo
+        if (model.get("barco") and self.j.barco_actual
+                and self.j.barco_actual.get("modelo") == model.get("id")
+                and not getattr(v, "robado", False)):
+            # A consumed boat must not be recreated by the normal sea rescue.
+            self.j.barco_actual = None
+        detach(self, v)
+        if (getattr(self, "heli", None) or {}).get("veh") is v:
+            from .calle import aj
+            self.heli = None
+            self.t_heli = self.t + aj("helicoptero_vuelve")
+        if (getattr(self, "ambulancia", None) or {}).get("veh") is v:
+            self.ambulancia = None
+            self.t_ambulancia = self.t + 60.0
+        if (getattr(self, "chofer", None) or {}).get("veh") is v:
+            # despedir_chofer removes a borrowed car itself. Release its exact
+            # owner here so this transaction remains the only vehicle removal.
+            self.chofer = None
+            v.con_chofer = False
+        if (getattr(self, "secuestro", None) or {}).get("veh") is v:
+            self.secuestro = None
+        if (getattr(self, "vuelo_trabajo", None) or {}).get("veh") is v:
+            self.vuelo_trabajo = None
+            self.quitar_gps_auto(fin=True)
+        self.parar_paseo()
+        self.pesca = None
+        if getattr(v, "pasajeros", None):
+            self.bajar_enemigos(v)
+        # Forced exit restores virtual-flight models, grounds real aircraft,
+        # stops cabin/motor/siren audio and ends the matching vehicle job.
+        self.salir_vehiculo(forzado=True)
+        self._cheat_landing = False
+        job = self.trabajo or {}
+        if job.get("veh") is v or job.get("patrulla") is v:
+            self.terminar_trabajo(text("El vehículo se ha convertido en dinero: termina el servicio.",
+                                      "The vehicle was converted to money: the service ends."))
+        mission = self.mision or {}
+        if (mission.get("veh") is v or mission.get("veh_objetivo") is v
+                or v in mission.get("veh_enemigos", [])):
+            # No completion reward or retry dialog that can rewind this sale.
+            self.abandonar_mision()
+        if v.plaza is not None:
+            self.plazas_usadas.add(v.plaza)
+        if v in self.vehiculos:
+            self.quitar_vehiculo(v)
+        else:
+            v.callar()
+            v.muerto = True
+        if self.ultimo_veh is v:
+            self.ultimo_veh = None
+        number = getattr(v, "mio_n", 0)
+        if number:
+            self.mis_lejos[:] = [record for record in self.mis_lejos if record.get("n") != number]
+        if self.objetivo is v:
+            self.objetivo = None
+        self.radar_lista = []
+        self.radar_idx = -1
+
+        def without_vehicle(gps):
+            if not isinstance(gps, dict):
+                return gps
+            if "anterior" in gps:
+                gps["anterior"] = without_vehicle(gps["anterior"])
+                if gps["anterior"] is None:
+                    gps.pop("anterior")
+            if gps.get("cosa") is v or gps.get("sigue") is v:
+                return gps.get("anterior")
+            return gps
+
+        self.gps = without_vehicle(self.gps)
+        self.gps_cancelado = without_vehicle(getattr(self, "gps_cancelado", None))
+        if sea:
+            self.naufragar(callar=True)
+        return self.j.veh is not v and v not in self.vehiculos and v.muerto
 
     # ------------------------------------------------------ teclas al volante
     def tecla_coche(self, ev, mayus):
@@ -850,7 +944,8 @@ class Conduccion:
             self.rodadura.tono((0.7 + abs(v.vel) / 40.0) * rt)
         self._choques_jugador(v)
         self._sonar(v, dt)
-        if (pygame.K_LCTRL in t or pygame.K_RCTRL in t) and self.arma().get("automatica"):
+        if (not self.cheat_on("cheat_armas_vehiculo")
+                and (pygame.K_LCTRL in t or pygame.K_RCTRL in t) and self.arma().get("automatica")):
             self.atacar()
 
     def _frenada_auto(self, v, dt, freno):
@@ -938,7 +1033,8 @@ class Conduccion:
                 imp = abs(v.vel)
                 if imp > 2:
                     self.son("choque" if imp > 8 else "choque_leve")
-                    self.danar_vehiculo(v, imp * 1.2 * self._golpe(v))
+                    self.danar_vehiculo(v, imp * 1.2 * self._golpe(v),
+                                        responsable=True, espiritu=(0.0, False, False))
                     self.decir(tr("¡Encallas en la arena de una isla!") if s == "arena" else tr("Fin del mapa: aquí empieza el océano abierto. Da la vuelta."))
                 v.vel = -v.vel * 0.2
                 return
@@ -950,7 +1046,8 @@ class Conduccion:
             if imp > 2:
                 fg = self._golpe(v)                              # con la suspensión reforzada el golpe hace menos daño, y suena más seco y más bajo
                 self.son("choque" if imp > 8 else "choque_leve", vol=0.5 + 0.5 * fg, tono=0.8 + 0.2 * fg)
-                self.danar_vehiculo(v, imp * 1.3 * fg)
+                self.danar_vehiculo(v, imp * 1.3 * fg,
+                                    responsable=True, espiritu=(0.0, False, False))
                 if imp > 12:
                     self.danar_jugador(imp * 0.6 * fg, None)
                 self.app.vibrar(min(1.0, imp / 12.0), 0.6, 350)
@@ -1022,12 +1119,23 @@ class Conduccion:
                 else:
                     v.t_choque = self.t + 0.6
                 fg = self._golpe(v)
+                atacante = None
+                player_collision = abs(v.vel) > 1.5
+                if abs(v.vel) < 1.5 and o.vel > 1.5 and (o.hostil or o.ia in ("policia", "enemigos")):
+                    self.marcar_ataque_vehiculo(o)
+                    atacante = o
+                elif abs(v.vel) > 1.5:
+                    self.marcar_ataque_jugador_vehiculo(o)
                 self.son("choque" if imp > 8 else "choque_leve", xy=(o.x, o.y), ref=10, vol=0.5 + 0.5 * fg, tono=0.8 + 0.2 * fg)
                 self.app.vibrar(min(1.0, imp / 14.0), 0.5, 300)
-                self.danar_vehiculo(v, imp * (0.4 if o.tag == "objetivo" else 0.6) * (1 - 0.03 * self.nivel("conduccion")) * fg)
-                self.danar_vehiculo(o, imp * (2.2 if o.tag == "objetivo" else 1.4))
+                # The real driver owns a resulting fire/explosion, while direct
+                # collision damage is neither a Spirit attack nor a one-hit kill.
+                self.danar_vehiculo(v, imp * (0.4 if o.tag == "objetivo" else 0.6) * (1 - 0.03 * self.nivel("conduccion")) * fg,
+                                    atacante=atacante, responsable=player_collision, espiritu=(0.0, False, False))
+                self.danar_vehiculo(o, imp * (2.2 if o.tag == "objetivo" else 1.4),
+                                    responsable=player_collision, espiritu=(0.0, False, False))
                 if imp > 14:
-                    self.danar_jugador(imp * 0.4 * fg, None)
+                    self.danar_jugador(imp * 0.4 * fg, None, atacante=atacante)
                 atras = -1 if v.vel > 0 else 1
                 v.x += math.sin(rad) * 1.5 * atras
                 v.y += math.cos(rad) * 1.5 * atras
@@ -1192,7 +1300,7 @@ class Conduccion:
                 if v.sirena:
                     v.sirena.mover(v.x, v.y)
                 continue
-            if v.ia == "heli_policia":                           # el helicóptero de la policía: lo mueve calle.py
+            if v.ia in ("heli_policia", "heli_noticias", "heli_medico"):
                 continue
             if v.ia == "servidor":                               # tráfico común: lo mueve el servidor
                 self.sv_trafico_paso(v, d, dt)
@@ -1263,8 +1371,10 @@ class Conduccion:
             # atropello del jugador a pie (quien va de pasajero con otro jugador no está en la calzada)
             if not j.veh and v.vel > 3 and d < 2.4 and self.t > v.t_choque and v.ia != "ambulancia" and getattr(self, "pasajero", None) is None:
                 v.t_choque = self.t + 1.5
+                if v.hostil or v.ia in ("policia", "enemigos"):
+                    self.marcar_ataque_vehiculo(v)
                 self.son("golpe")
-                self.danar_jugador(v.vel * 2.2, (v.x, v.y))
+                self.danar_jugador(v.vel * 2.2, (v.x, v.y), atacante=v)
                 self.decir(tr("¡Te ha atropellado un vehículo!"))
                 v.vel *= 0.3
 
@@ -1293,6 +1403,8 @@ class Conduccion:
                     p.hostil = True
                     p.estado = "ataca"
                     p.coche = v
+                    if self.fue_agresor(v):
+                        self.marcar_agresor(p)
                     self.personas.append(p)
                 self.son("puerta_coche", xy=(v.x, v.y))
             return 0.0, self._decidir_policia
@@ -1304,8 +1416,9 @@ class Conduccion:
             v.dir = (v.dir + 2) % 4
         if j.veh and d < 4.6 and self.t > v.t_choque and not j.veh.modelo.get("vuela"):
             v.t_choque = self.t + 2.5
+            self.marcar_ataque_vehiculo(v)
             self.son("choque_leve")
-            self.danar_vehiculo(j.veh, 7)
+            self.danar_vehiculo(j.veh, 7, atacante=v)
             j.veh.vel *= 0.75
             v.vel *= 0.5
         lim = v.modelo["vel_max"] * (0.62 + 0.06 * j.estrellas)
@@ -1377,8 +1490,9 @@ class Conduccion:
             v.dir = (v.dir + 2) % 4
         if j.veh and d < 4.6 and self.t > v.t_choque and not j.veh.modelo.get("vuela"):      # te embiste
             v.t_choque = self.t + 2.5
+            self.marcar_ataque_vehiculo(v)
             self.son("choque_leve")
-            self.danar_vehiculo(j.veh, 6)
+            self.danar_vehiculo(j.veh, 6, atacante=v)
             j.veh.vel *= 0.8
             v.vel *= 0.5
         lim = v.modelo["vel_max"] * 0.7
@@ -1387,6 +1501,9 @@ class Conduccion:
         return lim, self._decidir_policia
 
     def crear_vehiculo(self, modelo_id, x, y, d, ia="aparcado", nombre=None, tag=None):
+        if modelo_id not in self.modelos and isinstance(modelo_id, str):         # de una partida que lo perdió al cargarse (el taxi)
+            from . import i18n
+            modelo_id = i18n.identificador_perdido(modelo_id, self.modelos) or modelo_id
         v = Vehiculo(self.modelos.get(modelo_id, self.modelos["utilitario"]), x, y, d, ia)
         if nombre:
             v.nombre = nombre

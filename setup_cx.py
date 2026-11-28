@@ -30,7 +30,9 @@ opciones = {
     "silent_level": 1,
     # El mundo con el que arranca un servidor nuevo va junto a su código. Lo demás del servidor (la carpeta servidor, con
     # los lanzadores, la guía y lo de otros sistemas) lo pone compilar.bat: no es código compilado.
-    "include_files": [(os.path.join("servidor", "mundo.json"), os.path.join("lib", "servidor", "mundo.json"))],
+    "include_files": [(os.path.join("servidor", "mundo.json"), os.path.join("lib", "servidor", "mundo.json"))] +
+                     [(os.path.join("juego", "media", name), os.path.join("lib", "juego", "media", name))
+                      for name in ("extinguisher.wav", "ATTRIBUTION.txt")],
 }
 
 # Opcionales: si están instalados, van en la compilación; si no, el juego funciona igual sin ellos.

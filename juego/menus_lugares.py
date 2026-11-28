@@ -3,7 +3,7 @@ from .i18n import tr
 import math
 import random
 
-from . import mundo as M
+from . import ficha_vehiculo, mundo as M
 from .extras import agua_de
 from .menus import Menu, Opcion
 
@@ -205,13 +205,14 @@ ALQUILER = {"avioneta": 600, "helicoptero": 900}
 
 
 def aeropuerto(p, l):
+    from .vehicle_buildings import allowed
     app = p.app
     j = p.j
     if j.veh is not None and j.veh.modelo.get("vuela"):
         from . import menus_extra
         menus_extra.helipuerto(p, l)                        # llegas pilotando: vuelas tú adonde quieras
         return
-    if j.veh:
+    if j.veh and not allowed(p, l):
         app.decir(tr('{nombre}. Bájate del vehículo para entrar en la terminal.').format(nombre=(l.nombre)), True)
         return
     if j.estrellas:
@@ -221,6 +222,11 @@ def aeropuerto(p, l):
 
     def volar(dest, medio):
         def f():
+            if j.veh:
+                from .cheats import text
+                app.decir(text("Bájate de tu vehículo antes de embarcar en otro.",
+                               "Leave your vehicle before boarding another one."), True)
+                return
             precio = precio_de(dest, medio)
             if not p.pagar(precio):
                 return
@@ -295,6 +301,9 @@ def _zarpar(p, l, modelo, salud=None, nombre=None, propio=None):
     v.propio = True
     j.barco_actual = propio
     p._subir(v, False, callar=True)
+    if propio:
+        from .world_fire import restore_vehicle
+        restore_vehicle(p, v, propio)
     p.son("sirena_barco", cat="interfaz", vol=0.5)
     p.decir(tr('Sueltas amarras a bordo de {nombre} y sales a {nombre2}. Proa al {cardinal}. En el mar llevas el timón tú: izquierda y derecha giran, arriba acelera. Pulsa P para pescar, Tabulador para oír qué hay cerca y L para elegir un rumbo.').format(nombre=(v.nombre), nombre2=(mar.nombre), cardinal=(M.cardinal(v.rumbo))))
 
@@ -313,7 +322,7 @@ def embarcadero(p, l):
         def f():
             b = j.barcos.pop(k)
             app.cerrar(m)
-            _zarpar(p, l, b["modelo"], b.get("salud"), b.get("nombre"), {"modelo": b["modelo"], "nombre": b.get("nombre")})
+            _zarpar(p, l, b["modelo"], b.get("salud"), b.get("nombre"), b)
         return f
 
     def alquilar():
@@ -375,7 +384,7 @@ def muelle(p, l):
         app.cerrar(m)
         extra = ""
         if j.barco_actual:
-            j.barcos.append({"modelo": j.barco_actual["modelo"], "nombre": j.barco_actual.get("nombre"), "salud": v.salud, "en": dest.id})
+            j.barcos.append(p.ficha_barco_amarrado(j.barco_actual, v, dest))
             extra = tr(' Tu barco queda amarrado en {nombre}.').format(nombre=(dest.nombre))
         j.barco_actual = None
         p.salir_vehiculo(forzado=True)
@@ -410,8 +419,8 @@ def nautica(p, l):
                 app.son("mision_ok")
                 app.decir(tr('¡{nombre} es tuyo! Te espera amarrado en {nombre2}.').format(nombre=(mo['nombre']), nombre2=(emb.nombre)), True)
         return f
-    ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=mo.get("desc", "")) for mo in p.datos["vehiculos"] if mo.get("barco") and mo.get("precio")]
-    _menu(p, l, ops, tr("F1 describe cada embarcación"))
+    ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo)) for mo in p.datos["vehiculos"] if mo.get("barco") and mo.get("precio")]
+    _menu(p, l, ops, tr("F1 dice cómo es cada embarcación, su ficha técnica y cómo queda frente a la tuya"))
 
 
 def concesionario(p, l):
@@ -451,7 +460,7 @@ def concesionario(p, l):
                 llevarse(mo, caros)
             return f
         sub = Menu(app, tr("¿De cuál pides las llaves? Cuanto más caro, con más ganas te busca la policía"),
-                   [Opcion(tr('{nombre}, que vale {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), con(mo), ayuda=mo.get("desc", "")) for mo in caros] + [Opcion(tr("Dejarlo"), lambda: app.cerrar(sub))])
+                   [Opcion(tr('{nombre}, que vale {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), con(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo)) for mo in caros] + [Opcion(tr("Dejarlo"), lambda: app.cerrar(sub))])
         app.abrir(sub)
 
     def llevarse(mo, caros):
@@ -467,13 +476,15 @@ def concesionario(p, l):
         p.cambiar_ciudadania(-2.0)
         app.decir(tr('{situar}. Sube con F y sal de aquí.').format(situar=(p.situar(v.x, v.y, tr('El coche está')))))
     marcas = l.get("modelos")
-    ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=mo.get("desc", ""))
+    ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo))
            for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and (not marcas or mo["id"] in marcas)]
     ops.append(Opcion(lambda: tr('Trabajar aquí de vendedor[|a]: ocho horas, sueldo y comisión. Llevas {get} coches vendidos').format(get=(p.j.stats.get('coches_vendidos', 0))), vender,
                       ayuda=tr("Una jornada atendiendo clientes. Cobras un sueldo fijo y una comisión por cada coche que vendas: vendes más cuanto mejor sea tu labia y tu prestigio entre los vecinos. Una jornada al día.")))
     ops.append(Opcion(tr("Pedir las llaves para una prueba y no volver"), elegir_para_llevarse,
                       ayuda=tr("Te llevas un coche de exposición sin pagarlo: eliges cuál. Es un robo a la vista de todos: salta la alarma y la policía sale a por ti con fuerza, más cuanto más caro sea.")))
-    m = _menu(p, l, ops, tr("F1 describe cada vehículo"))
+    from .vehicle_market import menu_options
+    ops += menu_options(p, l)
+    m = _menu(p, l, ops, tr("F1 dice cómo es cada vehículo, su ficha técnica y cómo queda frente al tuyo"))
 
 
 # ======================================================================= dinero

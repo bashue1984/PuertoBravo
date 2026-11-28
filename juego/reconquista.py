@@ -23,6 +23,8 @@ from .i18n import tr
 import random
 
 from . import gente as G
+from . import gang_persistence as GP
+from .cheats import text
 from .ajustes import Ajustes
 
 NIVELES = ("apagado", "tranquilo", "normal", "duro")
@@ -524,11 +526,12 @@ class Reconquista:
         g = self.guerra
         if g and g.get("rec"):
             return                                               # estás allí peleando: el plazo espera
-        a["quedan"] -= dt / 2.0
-        if a["quedan"] <= 0:
+        if not GP.protect_loss(self, a["barrio"]):
+            a["quedan"] -= dt / 2.0
+        if a["quedan"] <= 0 and not GP.protect_loss(self, a["barrio"]):
             self._rec_vence()
             return
-        for marca, minutos in (("2h", 120.0), ("30m", 30.0)):
+        for marca, minutos in (() if GP.protect_loss(self, a["barrio"]) else (("2h", 120.0), ("30m", 30.0))):
             if a["quedan"] <= minutos and marca not in a["avisos"] and a["plazo"] > minutos:
                 a["avisos"].append(marca)
                 self.son("amenaza_barrio", cat="interfaz")
@@ -566,14 +569,20 @@ class Reconquista:
             texto += " " + AJ.frase("frases_alianza", banda=a["bandas"][0], aliada=a["bandas"][1])
         if atraso > 30:
             texto += tr(" Empezó mientras no estabas, y tu gente ha aguantado como ha podido.")
-        texto += (tr(' Tienes {_rato}: ve allí y defiéndelo en persona, la pelea empieza al entrar en el barrio, o abre el móvil, Territorios, y envía a tu gente. ').format(_rato=(_rato(a['quedan'])))
-                  + (tr("Si no haces nada, defenderá sola la guardia del barrio.") if self.rec_barrio(a["barrio"])["guardia"] else tr("Si no haces nada, lo pierdes.")))
+        if GP.protect_loss(self, a["barrio"]):
+            texto += text(" Conservas el barrio hasta resolver la disputa; solo lo pierdes si te mata un pandillero. Puedes defenderlo en persona o enviar a tu gente desde Territorios.",
+                          " You keep the territory until the dispute is resolved; only a gang member killing you causes its loss. Defend in person or send your gang from Territories.")
+        else:
+            texto += (tr(' Tienes {_rato}: ve allí y defiéndelo en persona, la pelea empieza al entrar en el barrio, o abre el móvil, Territorios, y envía a tu gente. ').format(_rato=(_rato(a['quedan'])))
+                      + (tr("Si no haces nada, defenderá sola la guardia del barrio.") if self.rec_barrio(a["barrio"])["guardia"] else tr("Si no haces nada, lo pierdes.")))
         self._rec_decir(texto, "amenaza_barrio")
 
     def rec_pasar_horas(self, horas):
         """Pasan horas de golpe (dormir, hospital, calabozo, un viaje): el plazo corre, pero la primera vez tu gente aguanta
         y al volver te quedan siempre unas horas. Nadie pierde un barrio por dormir una noche."""
         a = self.j.reconquista.get("asalto")
+        if a and GP.protect_loss(self, a["barrio"]):
+            return
         if not a or a["estado"] != "en_curso" or not self.rec_nivel() or self.mision or (self.guerra and self.guerra.get("rec")):
             return                                               # en una misión, o peleando allí mismo, el plazo no corre
         nuevo = a["quedan"] - horas * 60.0
@@ -655,6 +664,8 @@ class Reconquista:
     def _rec_vence(self):
         """Se acabó el plazo sin que hicieras nada: defiende la guardia fija, si la hay; si no, el barrio cae."""
         a = self.rec()["asalto"]
+        if GP.protect_loss(self, a["barrio"]):
+            return False
         if a["barrio"] not in self.j.territorios:
             self.rec()["asalto"] = None
             return
@@ -717,12 +728,16 @@ class Reconquista:
         b.update(fuerza=0.0, moral=0.0, derrotas=0, fuera=self.dia + dias, tregua=0)
         return AJ.frase("frases_desmantelada", banda=nombre) + tr(' No sabrás de ellos en unos {dias} días.').format(dias=(dias))
 
-    def _rec_perdido(self, texto=""):
+    def _rec_perdido(self, texto="", forzar=False, banda=None):
         j = self.j
         a = self.rec()["asalto"]
         if not a:
             return
-        bid, banda = a["barrio"], a["bandas"][0]
+        if not forzar and GP.protect_loss(self, a["barrio"]):
+            self._rec_decir(text("La defensa retrocede, pero conservas el barrio. La disputa sigue hasta que la resuelvas o te mate un pandillero.",
+                                "The defense falls back, but you keep the territory. The dispute remains until resolved or a gang member kills you."))
+            return False
+        bid, banda = a["barrio"], banda or a["bandas"][0]
         if self.guerra and self.guerra.get("rec"):
             self.guerra_retirada(callar=True)
         self._rec_cerrar_asalto()
@@ -903,6 +918,9 @@ class Reconquista:
         a = self.j.reconquista.get("asalto")
         if not a or a["estado"] != "en_curso" or not self.rec_nivel():
             return ""
+        if GP.protect_loss(self, a["barrio"]):
+            return text("{gang} disputa {territory}. No hay derrota por plazo o ausencia: solo si te mata un pandillero.",
+                        "{gang} contests {territory}. There is no defeat for timeout or absence: only if a gang member kills you.").format(gang=_y(a["bandas"]), territory=a["nombre"])
         return (tr('{_y} está asaltando {nombre}').format(_y=(_y(a['bandas'])), nombre=(a['nombre'])) + (tr(', en {ciudad}').format(ciudad=(a['ciudad'])) if a["mapa"] != self.mundo.id else "")
                 + tr('. Te quedan {_rato}: ve allí y defiéndelo, o envía a tu gente desde el móvil, en Territorios.').format(_rato=(_rato(a['quedan']))))
 
@@ -911,6 +929,9 @@ class Reconquista:
         r = self.rec()
         a = self.rec_asalto_de(bid)
         if a and a["estado"] == "en_curso":
+            if GP.protect_loss(self, bid):
+                return text("asalto en curso; el barrio se conserva hasta resolverlo o morir a manos de un pandillero",
+                            "assault in progress; territory retained until resolved or a gang member kills you")
             return tr('¡asalto en curso de {_y}! Quedan {_rato}').format(_y=(_y(a['bandas'])), _rato=(_rato(a['quedan'])))
         if a:
             cuando = _cuando(a["dia"] - self.dia)

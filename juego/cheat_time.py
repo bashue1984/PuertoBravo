@@ -44,8 +44,8 @@ class WorldSpeedMenu(Menu):
         self.cfg = app.cfg
         self.cfg[SETTING] = configured_rate(self.cfg)
         help_text = text(
-            "Izquierda y derecha: cinco puntos porcentuales. Inicio: cero, mundo detenido. Fin: quinientos por ciento. Cien es velocidad normal; el jugador conserva su velocidad normal. Intro confirma y vuelve; Escape también conserva el cambio.",
-            "Left and right: five percentage points. Home: zero, world stopped. End: five hundred percent. One hundred is normal speed; the player keeps normal speed. Enter confirms and returns; Escape also keeps the change.")
+            "Izquierda y derecha: cinco puntos porcentuales. Inicio: cero, mundo detenido. Fin: quinientos por ciento. Espacio vuelve al cien por ciento y quita la concentración activa. Las demás velocidades gastan concentración salvo con concentración infinita. Intro confirma y vuelve; Escape conserva el cambio.",
+            "Left and right: five percentage points. Home: zero, world stopped. End: five hundred percent. Space returns to one hundred percent and stops active focus. Other speeds drain focus unless infinite focus is enabled. Enter confirms and returns; Escape keeps the change.")
         options = [Opcion(lambda: speed_label(self.cfg), self._volver, self.adjust, ayuda=help_text)]
         for rate, es, en in (
                 (DEFAULT_RATE, "Un cuarto de velocidad: 25 por ciento", "Quarter speed: 25 percent"),
@@ -60,7 +60,17 @@ class WorldSpeedMenu(Menu):
 
     def set_position(self, position):
         self.cfg[SETTING] = max(0, min(100, int(position))) / 20.0
+        self.sync_focus()
         self.cfg.guardar()
+
+    def sync_focus(self):
+        p = getattr(self.app, "partida", None)
+        if p is not None:
+            if configured_rate(self.cfg) == 1.0:
+                p.lento = False
+            elif world_rate(p) is not None:
+                p.lento = True
+            p.cheat_sync_focus()
 
     def adjust(self, delta):
         position = round(configured_rate(self.cfg) * 20)
@@ -68,11 +78,14 @@ class WorldSpeedMenu(Menu):
 
     def preset(self, rate):
         self.cfg[SETTING] = _valid_rate(rate)
+        self.sync_focus()
         self.cfg.guardar()
         self.app.cerrar(self)
 
     def tecla(self, ev):
-        if self.i == 0 and ev.key in (pygame.K_HOME, pygame.K_END):
+        if ev.key == pygame.K_SPACE:
+            self.preset(1.0)
+        elif self.i == 0 and ev.key in (pygame.K_HOME, pygame.K_END):
             self.set_position(0 if ev.key == pygame.K_HOME else 100)
             self.app.son("menu_ajuste")
             self.leer()
@@ -85,5 +98,6 @@ def open_speed_menu(app):
     if p is not None:
         p.cheat_sync_focus()
     menu = WorldSpeedMenu(app)
+    menu.sync_focus()
     app.abrir(menu)
     return menu

@@ -138,7 +138,8 @@ class MisVehiculos:
         d = {"modelo": v.modelo["id"], "salud": v.salud, "nombre": v.nombre, "mejoras": dict(getattr(v, "mejoras", {}))}
         if getattr(v, "litros", None) is not None:
             d["litros"] = round(v.litros, 1)
-        return self.averias_a_dict(v, d)
+        from .world_fire import dump_vehicle
+        return dump_vehicle(self, v, self.averias_a_dict(v, d), motion=False)
 
     def _tope_mis_vehiculos(self, nuevo, callar=False):
         """Con más vehículos en la calle que el tope, el más antiguo va solo a un garaje con sitio. Sin sitio, se avisa."""
@@ -158,6 +159,8 @@ class MisVehiculos:
         if isinstance(viejo, dict):
             self.mis_lejos.remove(viejo)
             ficha = {k: viejo[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "revision") if k in viejo}
+            from .world_fire import copy_stored_fire
+            copy_stored_fire(self, viejo, ficha)
             nombre = viejo.get("nombre") or _modelo_nombre(self, viejo["modelo"])
         else:
             ficha, nombre = self._ficha_garaje(viejo), viejo.nombre
@@ -210,6 +213,9 @@ class MisVehiculos:
         ficha = self._ficha_garaje(v)
         ficha["salud"] = float(v.salud_max)
         ficha.pop("pinchada", None)
+        # The insurer supplies a repaired replacement, not the burning/bombed wreck.
+        for hazard in ("world_burn", "world_fire", "player_mine_carrier"):
+            ficha.pop(hazard, None)
         pend = {"ficha": ficha, "dia": self.dia + 1, "franquicia": self.seguro_franquicia(v.modelo["id"])}
         self.j.seguro_pend = list(getattr(self.j, "seguro_pend", None) or []) + [pend]
         self.decir(tr('La grúa de tu seguro se lleva lo que queda de {nombre}. Mañana te lo devuelven reparado, con sus mejoras, por {franquicia} euros de franquicia.').format(nombre=(v.nombre), franquicia=(pend['franquicia'])))
@@ -298,6 +304,8 @@ class MisVehiculos:
         if "litros" in d:
             v.litros = float(d["litros"])
         self.averias_de_dict(v, d)
+        from .world_fire import restore_vehicle
+        restore_vehicle(self, v, d)
         return v
 
     def mis_a_dict(self, d, ultimo=None):
@@ -400,6 +408,16 @@ class MisVehiculos:
                 return qx, qy, d
         return self.mundo.plaza_en(x + 13, y)
 
+    def ficha_barco_amarrado(self, registro, v, embarcadero):
+        """Keep the exact owned boat's local hazards through normal mooring/towing."""
+        salud = v.salud if v is not None and not v.muerto else registro.get("salud", 100)
+        ficha = {"modelo": registro["modelo"], "nombre": registro.get("nombre"),
+                 "salud": salud, "en": embarcadero.id}
+        from .world_fire import dump_vehicle, copy_stored_fire
+        if v is not None and not v.muerto:
+            return dump_vehicle(self, v, ficha, motion=False)
+        return copy_stored_fire(self, registro, ficha)
+
     def remolcar_barco(self, mapa=None, comprobar=True):
         """Tu barco se ha quedado en el mar sin ti: has saltado al agua y has llegado nadando a tierra, te han rescatado o
         has despertado en el hospital. No se pierde: lo remolcan hasta un amarre, en la localidad a la que llegas si tiene
@@ -419,8 +437,7 @@ class MisVehiculos:
         emb = emb or next((l for m in self.mapas.values() for l in m.lugares.values() if l.tipo == "embarcadero"), None)
         if emb is None:
             return ""
-        salud = v.salud if v is not None and not v.muerto else b.get("salud", 100)
-        j.barcos.append({"modelo": b["modelo"], "nombre": b.get("nombre"), "salud": salud, "en": emb.id})
+        j.barcos.append(self.ficha_barco_amarrado(b, v, emb))
         if v is not None and v is not j.veh:
             self.quitar_vehiculo(v)
         return tr('A tu barco, {nombre}, lo remolcan hasta un amarre de {nombre_lugar}: allí puedes volver a zarpar con él.').format(
@@ -435,7 +452,7 @@ class MisVehiculos:
             emb = next((l for l in self.mapas[mapa].lugares.values() if l.tipo == "embarcadero"), None) or \
                 next((l for m in self.mapas.values() for l in m.lugares.values() if l.tipo == "embarcadero"), None)
             if emb is not None:
-                j.barcos.append({"modelo": j.barco_actual["modelo"], "nombre": j.barco_actual.get("nombre"), "salud": u.salud, "en": emb.id})
+                j.barcos.append(self.ficha_barco_amarrado(j.barco_actual, u, emb))
                 self.decir(tr('Tu barco, {nombre}, queda amarrado en {nombre_lugar}.').format(nombre=(u.nombre), nombre_lugar=(self.nombre_lugar(emb))))
             j.barco_actual = None
             self.salir_vehiculo(forzado=True)
@@ -1236,6 +1253,11 @@ def menu_mis_vehiculos(p):
                         Opcion(tr('Mandarlo a un garaje: {precio} euros').format(precio=(p.precio('mandar_vehiculo', 100))), sv_al_garaje,
                                ayuda=tr("Tu mecánico se lo lleva al garaje de la casa que elijas, y deja de estar en la calle del servidor: ya no caduca ni se lo puede llevar nadie.") + viejo),
                         Opcion(tr("Cambiarle el nombre"), sv_renombrar, ayuda=tr("El nombre lo guarda el servidor, y lo ven también los demás jugadores.") + viejo)]
+            if modelo:                                           # issue 45: lo que corre, acelera, frena, aguanta y le cabe, con sus mejoras
+                from . import ficha_vehiculo
+                mejoras = d.get("mejoras") if d is not None else getattr(v, "mejoras", None)
+                ops.append(Opcion(tr("Ficha técnica: ") + ficha_vehiculo.ficha(modelo, mejoras),
+                                  ayuda=tr("Las cifras de este vehículo con las mejoras del taller que lleva. En el concesionario, F1 sobre cada modelo dice su ficha y cómo queda frente al tuyo.")))
             ops.append(Opcion(f["texto"], ayuda=tr("Su nombre, dónde está, cómo está de daños y las mejoras que lleva.")))
             mm = Menu(app, f["nombre"], ops)
             app.abrir(mm)

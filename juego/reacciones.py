@@ -140,10 +140,12 @@ class Reacciones:
         f = ficha(q)
         valor = G.caracter(f["caracter"])["valor"]
         f["ha_pegado"] = True
+        self.marcar_agresor(q)
+        if self.fue_agresor(q):
+            q.agresor = True                                   # preserve the slap's existing lawful-defence marker
         self.son("golpe", xy=(q.x, q.y), ref=4)
-        self.danar_jugador(AJ("pegar_dano") * random.uniform(0.7, 1.3), (q.x, q.y))
+        self.danar_jugador(AJ("pegar_dano") * random.uniform(0.7, 1.3), (q.x, q.y), atacante=q)
         self.j.stats["bofetadas"] = self.j.stats.get("bofetadas", 0) + 1
-        q.agresor = True                                         # ha empezado esa persona: si respondes, es defensa propia
         if valor >= 0.6:                                         # con carácter: se queda a pelear, a puñetazos
             q.hostil, q.estado, q.tipo, q.arma = True, "ataca", "enemigo", None
             return AJ.frase("frases_pega", nombre=f["nombre"]) + " " + AJ.frase("frases_pelea", nombre=f["nombre"])

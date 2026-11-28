@@ -25,6 +25,10 @@ _AJUSTES = {
     "helicoptero_dano_minimo": 40, "helicoptero_multa": 2000,
     "disparos_cada": 5, "disparos_nivel_max": 2,
 }
+# El combate añadido no amplía el esquema público de los datos de serie.
+_HELI_DISPARO_CADA = 2.5
+_HELI_DISPARO_DANO = 30
+_HELI_DISPARO_ALCANCE = 160
 # Los que pueden valer cero: una probabilidad a cero apaga esa parte, y cero patrullas es ninguna.
 _CERO = ("grito_prob", "parejas", "municion_prob", "arma_prob", "patrullas", "patrullas_noche", "auxilio_prob", "ambulancia_prob",
          "rendicion_dinero", "helicoptero_multa", "helicoptero_dano_minimo", "disparos_cada")
@@ -108,6 +112,8 @@ class Calle:
 
     def calle_cambio_mapa(self):
         """Al cambiar de localidad no queda nada de lo de la calle anterior."""
+        from .air_services import reset
+        reset(self)
         self.ambulancia = None
         self.rendido = None
         self.heli = None
@@ -124,33 +130,110 @@ class Calle:
         self._ambulancia(dt)
         self._rendicion(dt)
         self._helicoptero(dt)
+        from .air_services import step
+        step(self, dt)
 
     # ------------------------------------------------------------------ 1. defensa propia
+    def fue_agresor(self, p):
+        """An actual first attacker or an established lawful-defence threat."""
+        return not getattr(p, "provocado", False) and bool(getattr(p, "ataco_primero", False) or getattr(p, "agresor", False))
+
     def es_agresor(self, p):
-        return bool(self.cfg["defensa_propia"]) and getattr(p, "agresor", False)
+        return bool(self.cfg["defensa_propia"]) and self.fue_agresor(p)
 
     def en_defensa_propia(self):
         """¿Hay cerca alguien que te ha atacado primero? Entonces disparar para defenderte no es delito."""
         if not self.cfg["defensa_propia"]:
             return False
         x, y = self.pos()
-        return any(getattr(p, "agresor", False) and not p.muerto and p.dist(x, y) < 80 for p in self.personas)
+        return any(self.es_agresor(p) and not p.muerto and p.dist(x, y) < 80 for p in self.personas)
 
     def marcar_agresor(self, p):
-        """Alguien te ataca sin que tú le hayas tocado antes: desde ahora, defenderte de él no cuenta como delito.
-        No vale para los enemigos de una misión ni de una guerra de barrio, que ahí el que va a buscarlos eres tú."""
+        """Record an actual incoming attack before any return damage is resolved.
+
+        Factual first attacks survive the police-help option and mission/type
+        filters. The stock aggressor flag and police response keep their rules.
+        Merely seeing a hostile person is not an attack.
+        """
+        if getattr(p, "muerto", False) or getattr(p, "provocado", False):
+            return
+        if not getattr(p, "recibio_ataque_jugador", False):
+            p.ataco_primero = True
+        self.marcar_defensa(p)
+
+    def marcar_defensa(self, p, amenaza=False):
+        """Legal defence can include an imminent robbery, before its first hit."""
         if not self.cfg["defensa_propia"] or p.tipo in ("policia", "aliado", "perro", "civil") or p.tag not in (None, "evento"):
             return
-        if getattr(p, "provocado", False) or getattr(p, "deportivo", False) or getattr(p, "inofensivo", False):
+        if getattr(p, "muerto", False) or getattr(p, "provocado", False) or getattr(p, "deportivo", False) or getattr(p, "inofensivo", False):
             return
         if not getattr(p, "agresor", False):
             p.agresor = True
             if "defensa_propia" not in self.j.recordado:
                 self.j.recordado.append("defensa_propia")
                 self.son("notificacion", cat="interfaz")
-                self.decir(tr("Te han atacado primero: defenderte de quien te ataca no cuenta como delito.")
-                           + ("" if self.sv_policia_comun() else tr(" Si llegan agentes, irán también a por él.")))
+                if amenaza:
+                    from .cheats import text
+                    notice = text("Te están amenazando: defenderte de quien te ataca no cuenta como delito.",
+                                  "They are threatening you: defending yourself against the attacker is not a crime.")
+                else:
+                    notice = tr("Te han atacado primero: defenderte de quien te ataca no cuenta como delito.")
+                self.decir(notice + ("" if self.sv_policia_comun() else tr(" Si llegan agentes, irán también a por él.")))
         self.pedir_auxilio()
+
+    def marcar_amenazas_cercanas(self):
+        """Recognise committed armed threats before allies process their turns.
+
+        The ordinary aggressor flag grants the game's existing legal defence.
+        ataco_primero remains reserved for an actual incoming attack.
+        """
+        if not self.cfg["defensa_propia"]:
+            return
+        from .targeting import npc_threat
+        x, y = self.pos()
+        for p in list(self.personas):
+            if (getattr(p, "muerto", False) or getattr(p, "provocado", False) or getattr(p, "agresor", False)
+                    or p.tipo in ("civil", "policia", "aliado", "perro") or p.tag not in (None, "evento")
+                    or getattr(p, "deportivo", False) or getattr(p, "inofensivo", False)
+                    or getattr(p, "rendido", False) or p.dist(x, y) >= 32
+                    or not npc_threat(self, p)):
+                continue
+            if p.estado != "ataca" and not (p.tipo == "banda" and p.avisado):
+                continue
+            weapon = self.armas_d.get(p.arma or "punos", self.armas_d["punos"])
+            if not p.arma or p.arma == "punos":
+                if p.dist(x, y) > weapon["alcance"] + 0.5:
+                    continue
+            if p.tipo == "banda" and self.hon_banda_deja_pasar(p):
+                p.avisado, p.hostil = True, False
+                continue
+            self.marcar_defensa(p, amenaza=True)
+
+    def marcar_ataque_vehiculo(self, v):
+        """Attribute a deliberate incoming ram to its live occupants, too."""
+        if getattr(v, "muerto", False) or getattr(v, "provocado", False):
+            return
+        if not getattr(v, "recibio_ataque_jugador", False):
+            v.ataco_primero = True
+        for occupant in getattr(v, "pasajeros", []):
+            self.marcar_agresor(occupant)
+
+    def marcar_ataque_jugador(self, p):
+        """Keep physical attack order separate from lawful preemptive defence."""
+        if getattr(p, "muerto", False):
+            return
+        if not getattr(p, "ataco_primero", False):
+            p.recibio_ataque_jugador = True
+        if not self.fue_agresor(p):
+            p.provocado = True
+
+    def marcar_ataque_jugador_vehiculo(self, v):
+        """A first player hit must not become NPC self-defence later."""
+        if v is self.j.veh:
+            return
+        self.marcar_ataque_jugador(v)
+        for occupant in getattr(v, "pasajeros", []):
+            self.marcar_ataque_jugador(occupant)
 
     def pedir_auxilio(self):
         """Alguien avisa a la policía de la pelea: acude la patrulla que ande cerca o, a veces, sale una."""
@@ -520,6 +603,9 @@ class Calle:
     # ------------------------------------------------------------------ 6. ambulancias
     def aviso_ambulancia(self, x, y):
         """Ha caído alguien: al rato acude una ambulancia, atiende y se va. Solo ambiente; una cada vez."""
+        from .air_services import alert_medical
+        if alert_medical(self, x, y):
+            return
         if not self.cfg["ambulancias"] or self.en_servidor or self.ambulancia or self.t < self.t_ambulancia or self.mundo.tipo == "mar":
             return
         if "ambulancia" not in self.modelos or (self.mision and self.mision["def"].get("tutorial")) or random.random() >= aj("ambulancia_prob") / 100.0:
@@ -725,6 +811,55 @@ class Calle:
         h = self.heli
         return bool(h and h["estado"] == "vigila")
 
+    def heli_hostil(self, v):
+        """A live police pursuit has attack intent; service aircraft never do."""
+        h = self.heli
+        return bool(h and h.get("veh") is v and h.get("estado") in ("llega", "vigila", "busca")
+                    and v in self.vehiculos and v is not self.j.veh and not v.muerto
+                    and v.ia == "heli_policia" and v.ocupado and v.hostil
+                    and not self.en_servidor and self.heli_activo()
+                    and self.j.estrellas >= max(2, aj("helicoptero_nivel"))
+                    and not self.rendido and not self.transicion)
+
+    def _heli_dispara(self, h, dt):
+        """Fire only with a visible target; honour cover, surrender and world time."""
+        v = h["veh"]
+        if (dt <= 0 or not self.heli_hostil(v) or h["estado"] != "vigila"
+                or self.oculto_del_cielo() or self.interior
+                or v.dist(*self.pos()) > _HELI_DISPARO_ALCANCE):
+            h["t_disparo"] = max(1.5, h.get("t_disparo", 1.5))
+            return
+        h["t_disparo"] = h.get("t_disparo", 1.5) - dt
+        if h["t_disparo"] > 0:
+            return
+        h["t_disparo"] = _HELI_DISPARO_CADA
+        base = next((self.armas_d[k] for k in ("carabina", "rifle", "fusil") if k in self.armas_d), None)
+        if base is None:
+            base = next((a for a in self.armas_d.values() if a.get("tipo") == "fuego"), None)
+        if base is None:
+            return
+        arma = dict(base, dano=_HELI_DISPARO_DANO / 0.4, tipo="fuego")
+        self.marcar_ataque_vehiculo(v)
+        channel = self.son(arma["sonido"], xy=(v.x, v.y), ref=25, maxd=300, vol=0.8)
+        channel.alto = aj("helicoptero_altura")
+        if not h.get("aviso_disparo"):
+            from .cheats import text
+            h["aviso_disparo"] = True
+            self.decir(text("El helicóptero de la policía abre fuego. Busca cobertura o ríndete.",
+                            "The police helicopter opens fire. Find cover or surrender."))
+        if self.reflejar_disparo(v, arma):
+            return
+        probability = 0.65 * (1 - 0.35 * v.dist(*self.pos()) / _HELI_DISPARO_ALCANCE)
+        if self.j.agachado:
+            probability *= 0.45
+        if random.random() >= probability:
+            self.son("bala_silbido", pan=random.uniform(-0.9, 0.9), vol=0.5)
+        elif self.j.veh:
+            self.son("bala_impacto", vol=0.6)
+            self.danar_vehiculo(self.j.veh, _HELI_DISPARO_DANO, atacante=v)
+        else:
+            self.danar_jugador(_HELI_DISPARO_DANO, (v.x, v.y), atacante=v)
+
     def _aspecto(self):
         v = self.j.veh
         return ("veh", v.id) if v else ("pie",)
@@ -868,13 +1003,15 @@ class Calle:
                 h["t_visto"] = 0.0
             if h["estado"] == "busca" and h["t_busca"] <= 0:
                 self._heli_fuera(tr("El helicóptero no te encuentra y se retira."))
+        if self.heli is h:
+            self._heli_dispara(h, dt)
 
-    def heli_danado(self, v, dano):
+    def heli_danado(self, v, dano, calor=False, owner="player", culpable=True):
         """Le das al helicóptero. Las armas ligeras no le hacen nada: hace falta un rifle, una carabina o un explosivo."""
         h = self.heli
         if not h or h["veh"] is not v or h["estado"] == "cae":
             return
-        if dano < aj("helicoptero_dano_minimo") * 0.55:
+        if not calor and dano < aj("helicoptero_dano_minimo") * 0.55:
             if self.t - self.t_heli_aviso > 8:
                 self.t_heli_aviso = self.t
                 self.decir(tr("Las balas rebotan en el helicóptero: hace falta un arma pesada, un rifle o un explosivo."))
@@ -892,8 +1029,14 @@ class Calle:
         c.alto = aj("helicoptero_altura")
         x, y = v.x, v.y
         self.quitar_vehiculo(v)
-        self.heli = {"estado": "cae", "veh": v, "t": 2.2, "x": x, "y": y}
+        self.heli = {"estado": "cae", "veh": v, "t": 2.2, "x": x, "y": y, "fire_owner": owner, "fire_blame": bool(culpable)}
+        if owner != "player":
+            self.decir(tr("El helicóptero cae envuelto en llamas: apártate."), True)
+            return
         j.stats["helicopteros"] = j.stats.get("helicopteros", 0) + 1
+        if not culpable:
+            self.decir(tr("El helicóptero cae envuelto en llamas: apártate."), True)
+            return
         j.cargos_helicoptero = int(getattr(j, "cargos_helicoptero", 0)) + 1
         self.cambiar_ciudadania(-8.0)
         self.cambiar_reputacion(4)
@@ -904,19 +1047,26 @@ class Calle:
 
     def _heli_se_estrella(self, h):
         x, y = h["x"], h["y"]
+        owner = h.get("fire_owner", "player")
+        culpable = bool(h.get("fire_blame", True))
         self.heli = None
         self.t_heli = self.t + aj("helicoptero_vuelve")
         self.son("explosion", xy=(x, y), ref=30, maxd=400)
         self.son("cristal", xy=(x, y), ref=20, maxd=200)
         self.app.vibrar(1.0, 1.0, 600)
+        from .world_fire import vehicle_explosion
+        vehicle_explosion(self, h["veh"], x, y, owner=owner, culpable=culpable)
         j = self.j
         px, py = self.pos()
         d = math.hypot(px - x, py - y)
         for o in list(self.vehiculos):
             if not o.muerto and not getattr(o, "volando", False) and o.dist(x, y) < 10:
-                self.danar_vehiculo(o, 90 * (1 - o.dist(x, y) / 10.0))
+                self.danar_vehiculo(o, 90 * (1 - o.dist(x, y) / 10.0),
+                                    atacante=None if owner == "player" else owner,
+                                    responsable=owner == "player", culpable=culpable)
         if d < 10 and not j.veh:
-            self.danar_jugador(15 + 50 * (1 - d / 10.0), (x, y))
+            self.danar_jugador(15 + 50 * (1 - d / 10.0), (x, y),
+                               atacante=None if owner == "player" else owner)
         for p in self.personas:
             if p.tipo == "civil" and not p.muerto and p.dist(x, y) < 50:
                 self.asustar(p, 14)

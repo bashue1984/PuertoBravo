@@ -32,7 +32,7 @@ def test_aviso_al_acertar_y_correr_sin_mantener(robot):
     p.dar_arma("pistola", 200)
     p.elegir_arma(list(p.orden_armas).index("pistola")) if hasattr(p, "orden_armas") and p.j.arma != "pistola" else None
     p.j.arma = "pistola"
-    p.fijar()
+    p.fijar(any_=True)
     assert vib and vib[-1][2] <= 100                                         # al fijar, un toque en el mando
     sonidos = []
     original = p.son

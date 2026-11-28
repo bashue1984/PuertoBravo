@@ -426,7 +426,14 @@ class Vuelo:
         self.vuelo_al_posarse(v, campo)
         if getattr(v, "bajar_al_tocar", False) and self.j.veh is v:
             v.bajar_al_tocar = False
-            self.salir_vehiculo()
+            task = self.trabajo or {}
+            if (v.modelo.get("servicio_aereo") == "heli_medico"
+                    and task.get("tipo") == "ambulancia" and task.get("veh") is v):
+                from .cheats import text
+                self.decir(text("Has aterrizado. Sigues en el helicóptero para atender el servicio; F otra vez permite salir.",
+                                "You have landed. Stay aboard for the ambulance service; press F again to exit."))
+            else:
+                self.salir_vehiculo()
 
     def _vuelo_caida(self, v):
         """Sin motor y sin altura: te posas como puedas o te estrellas, según lo que haya debajo."""
@@ -666,7 +673,9 @@ class Vuelo:
             return False
         self.vuelo_prep(v)
         if self.j.veh is v:
-            if getattr(v, "fase", "tierra") != "tierra":
+            from .vehicle_buildings import allowed
+            acceso = allowed(self, l) and l.mapa == self.mundo.id and v.dist(l.x, l.y) <= 16
+            if getattr(v, "fase", "tierra") != "tierra" and not acceso:
                 if not callar:
                     self.app.son("error")
                     self.decir(tr("Aterriza antes."), True)
@@ -769,6 +778,8 @@ class Vuelo:
             if cosa in self.mis_lejos:
                 self.mis_lejos.remove(cosa)
             d = {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "queroseno", "km", "pinchada", "revision") if k in cosa}
+            from .world_fire import copy_stored_fire
+            copy_stored_fire(self, cosa, d)
             d.setdefault("queroseno", 100.0)
             h["naves"].append(d)
             nombre = cosa.get("nombre") or self.modelos[cosa["modelo"]]["nombre"]

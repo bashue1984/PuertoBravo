@@ -283,8 +283,11 @@ def jugador(p, r):
         _numero(app, tr('Cuánto dinero le das a {nombre}. Tienes {dinero}').format(nombre=(r.nombre), dinero=(j.dinero)), hecho, tope=max(1, j.dinero))
 
     def dar():
+        from .fire_weapons import is_local_weapon
         def arma(ident):
             def f():
+                if is_local_weapon(p.armas_d.get(ident, {})):
+                    return  # local tools never become network transfers
                 if r.mapa != p.mundo.id or r.dist(*p.pos()) > 12:
                     app.son("error")
                     return app.decir(tr('Para darle algo en mano, {nombre} tiene que estar a tu lado.').format(nombre=(r.nombre)), True)
@@ -298,6 +301,8 @@ def jugador(p, r):
         def balas(ident):
             def f():
                 def hecho(n):
+                    if is_local_weapon(p.armas_d.get(ident, {})):
+                        return
                     n = min(n, j.armas[ident]["reserva"])
                     if n <= 0 or r.mapa != p.mundo.id or r.dist(*p.pos()) > 12:
                         app.son("error")
@@ -321,7 +326,7 @@ def jugador(p, r):
         def lista():
             out = []
             for ident, d in j.armas.items():
-                if ident == "punos" or ident not in p.armas_d:
+                if ident == "punos" or ident not in p.armas_d or is_local_weapon(p.armas_d[ident]):
                     continue
                 out.append(Opcion(tr('El arma: {nombre}').format(nombre=(p.armas_d[ident]['nombre'])), arma(ident),
                                   ayuda=tr("Se la das y dejas de tenerla. Tiene que estar a tu lado.")))

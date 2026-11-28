@@ -426,6 +426,8 @@ class Compra:
         lleno = j.salud >= j.salud_max
         if info.get("aseo"):                                     # lo de la droguería: se usa, no se come
             return "" if self.vida_realista() and j.suciedad > 15 else tr("Ahora no te hace falta.")
+        if self.cheat_on("cheat_comer") and not info["bebida"]:
+            return ""
         if self.vida_realista():
             if info["bebida"]:
                 return tr("Ahora no tienes sed.") if j.sed < 15 and lleno else ""

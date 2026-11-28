@@ -119,6 +119,9 @@ def cargar_datos(con_mods=True, traducir=True):
         vida = {}
     for clave in SECCIONES_VIDA:                               # ropa, complementos, protecciones, jornadas, combates, combustible, muebles, mejoras y tarifas
         d[clave] = list(vida.get(clave, []))
+    if "sucesos" not in vida:
+        from .extras2 import SUCESOS_SERIE
+        d["sucesos"] = [dict(s) for s in SUCESOS_SERIE]
     from . import gente
     try:
         gen = _leer_json(os.path.join(rutas.DATOS, "gente.json"))

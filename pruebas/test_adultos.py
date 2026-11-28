@@ -49,17 +49,28 @@ def test_oculto_por_defecto_y_activacion(robot):
 
 
 def test_opciones_por_secciones_con_volver(robot):
+    from juego.cheats import OPTIONS as CHEAT_OPTIONS, text as cheat_text
+    from juego.config import POR_DEFECTO
     app = robot.app
     menus_juego.opciones(app)
     raiz = app.pila[-1]
     textos = [o.texto for o in raiz.opciones]
-    assert textos[-1] == "Volver" and len(textos) == 19 and textos[-2] == "Restablecer todas las opciones de serie" and "Mods: activar o desactivar" in textos and "Partidas guardadas" in textos and textos[0].startswith("Idioma: ") and "Teclado: cambiar las teclas" in textos and "Registro para informar de fallos" in textos and "Personas e inteligencia artificial" in textos and "Actualizaciones" in textos
+    assert textos[-1] == "Volver" and len(textos) == 20 and textos[-2] == "Restablecer todas las opciones de serie" and "Mods: activar o desactivar" in textos and "Partidas guardadas" in textos and textos[0].startswith("Idioma: ") and "Teclado: cambiar las teclas" in textos and "Registro para informar de fallos" in textos and "Personas e inteligencia artificial" in textos and "Actualizaciones" in textos
+    cheats_title = cheat_text("Trucos", "Cheats")
+    assert textos.count(cheats_title) == 1
+    assert all(POR_DEFECTO[row[0]] is False for row in CHEAT_OPTIONS)
     for k in range(1, len(textos) - 2):                 # la primera, Idioma, se cambia con las flechas: no abre nada; la penúltima, restablecer, pregunta
         raiz.i = k
         robot.tecla(pygame.K_RETURN)
         sub = app.pila[-1]
         assert sub is not raiz, textos[k]
         assert isinstance(sub, Menu) and len(sub.opciones) >= 2
+        if textos[k] == cheats_title:
+            assert sub.titulo == cheats_title
+            assert len(sub.opciones) > len(CHEAT_OPTIONS)
+            for index, row in enumerate(CHEAT_OPTIONS):
+                assert sub.opciones[index].texto.startswith(cheat_text(row[1], row[2]) + ": ")
+                assert callable(sub.opciones[index].ajuste) and sub.opciones[index].ayuda
         if textos[k] != "Mando":
             assert sub.opciones[-1].texto == "Volver", textos[k]
             sub.i = len(sub.opciones) - 1

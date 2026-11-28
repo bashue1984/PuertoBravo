@@ -324,6 +324,9 @@ class Extras3:
         return " ".join(t for t in (str(desc).strip(), self.barrio_dueno_txt(b, mapa)) if t)
 
     def empezar_conquista(self, b):
+        from .gang_persistence import persistent
+        if persistent(self):
+            return self.empezar_guerra(b)
         banda = self.banda_de_barrio(b) or random.choice(G.nombres_bandas())
         tipos, refuerzo = G.tipos_de_banda(banda)
         if refuerzo and (self.en_servidor or G.tipo_enemigo(refuerzo).get("vehiculo") not in self.modelos):

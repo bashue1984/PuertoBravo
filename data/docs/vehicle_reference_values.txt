@@ -1,0 +1,170 @@
+PUERTO BRAVO - VEHICLE CONVERSION REFERENCE VALUES
+Reviewed 28 November 2026. Currency: game euros.
+
+PURPOSE / ALCANCE
+These are fixed whole-vehicle, new-equivalent estimates for fictional models,
+used only by the separate local-game Space-to-convert cheat. They do not change
+dealership, used-market or scrapyard prices. Damage, legal ownership and lack
+of scrapyard eligibility do not discount this cheat's payout.
+Son estimaciones fijas en euros de vehiculos reales equivalentes, exclusivas
+del truco local de convertir el vehiculo ocupado con Espacio. No son tasaciones
+en directo ni cambian los precios normales. Control conserva el disparo.
+
+No fictional model has a verifiable real-world transaction price. Rows marked
+B are rounded from an identified comparable; E rows are explicit type-level
+estimates inferred from those benchmarks and the vehicle's role, size and
+equipment. E values are design estimates, not quoted sale prices. No live
+valuation, automatic inflation, financing, tax adjustment or depreciation is
+applied. The table pays its full value once when the actual occupied vehicle
+is consumed. It does not charge or pay for a real vehicle.
+
+METHOD
+Spanish cash/MSRP benchmarks are preferred over monthly instalments. Public
+fleet figures indicate equipped-vehicle scale, not a universal unit quote.
+US aircraft benchmarks use the ECB 27 November 2026 reference rate:
+1 EUR = 1.0957 USD. R44 Raven II USD646000 / 1.0957 is about EUR589577,
+rounded to EUR590000. Skyhawk USD580000 / 1.0957 is about EUR529342,
+rounded to EUR530000. These rounded figures are frozen for this game build.
+Older procurement benchmarks are explicitly dated, not described as current
+retail offers. General service-vehicle estimates include equipment in the
+fictional vehicle's value; real licences or operating businesses are excluded.
+
+GAME MODEL                 EUR        BASIS
+utilitario                 14500      B1 compact hatchback
+sedan                      30050      B2 hybrid sedan
+furgoneta                  44000      B3 commercial van
+todoterreno                60000      E larger equipped four-wheel drive
+deportivo                  80000      E sports coupe, below premium GT
+lujo                      160000      B4 premium sports GT
+moto                        9000      E mid-size road motorcycle
+camion                    120000      E heavy commercial truck
+taxi                       35000      E B2 sedan plus taxi equipment
+patrulla                   55000      E equipped police car
+descapotable               38000      E small roadster
+pickup                     50000      E four-wheel-drive pickup
+limusina                  150000      E coachbuilt luxury limousine
+autobus                   550000      B8 equipped urban-bus fleet scale
+ambulancia                150000      E medical van and equipment
+bomberos                  500000      B9 equipped urban fire appliance
+quad                       10000      E recreational ATV
+cross                      10000      E competition off-road motorcycle
+tractor                    80000      E mid-size agricultural tractor
+furgon_asalto             200000      E protected tactical van
+blindado                  300000      E armoured transport van
+lancha                     20000      E small powered inflatable
+moto_agua                  16900      B5 recreational personal watercraft
+pesquero                  180000      E small coastal fishing vessel
+lancha_rapida             110000      B7 approximately 9-metre powerboat
+velero                    200000      B7 approximately 37-foot sailing yacht
+yate                    1000000      B7 approximately 60-foot yacht
+helicoptero              590000      B10 four-seat piston helicopter
+avioneta                 530000      B11 four-seat piston aircraft
+bici                         500      E ordinary non-electric bicycle
+scooter                     3500      B6 125cc scooter
+buggy                      22200      B12 recreational side-by-side
+carreras                  100000      E B13 junior formula car, not F1
+monster                   250000      E bespoke competition monster truck
+caravana                   80000      E equipped motorhome
+grua                     150000      E commercial recovery truck
+funebre                  100000      E coachbuilt hearse
+heladero                  75000      E fitted ice-cream van
+remolcador              3000000      E small harbour tug
+catamaran                600000      E cruising sailing catamaran
+helicoptero_noticias      800000      E B10 light helicopter plus broadcast gear
+helicoptero_medico      6000000      B14 equipped twin-engine medical helicopter
+helicoptero_policia     1500000      E light turbine police helicopter/equipment
+tren                  15000000      E B15 intercity trainset, excluding support
+tranvia                4000000      E B16 urban tram
+avion_pasajeros       92000000      B17 rounded historical A320 list equivalent
+
+Public passenger rides also count as occupied vehicles. Conversion finishes
+their existing safe-arrival or next-stop action, then consumes the current
+trip once. An occupied street tram is removed by identity; other trams remain.
+These actions do not sell a transport company, all its routes, or an airport.
+
+UNKNOWN MOD MODELS
+A mod may declare a positive finite valor_real_euros. Otherwise an unknown
+land/water/air model uses EUR35000/EUR100000/EUR590000 respectively, so a new
+vehicle class is never rejected simply for lacking an ordinary shop price.
+Stock model IDs use the reviewed table. A temporary flying-car modification
+keeps the value of its underlying ground model. Police helicopter role uses
+its police reference even when its base model ID is helicoptero.
+
+BENCHMARKS (primary manufacturer/operator sources unless stated)
+B1 Dacia Spain, Sandero cash offer EUR14490, September 2026 offer.
+https://ofertas.dacia.es/particulares/sandero/
+This dated cash benchmark is not a claim that the promotion remains available.
+
+B2 Toyota Spain press release, 22 September 2026: Corolla Sedan from EUR30050.
+https://prensa.toyota.es/la-gama-toyota-corolla-refuerza-su-oferta-para-celebrar-su-60-aniversario-con-una-edicion-especial-el-regreso-de-style-y-una-mayor-presencia-de-gr-sport/
+
+B3 Ford Spain, Transit 310 L2 Van Trend: cash acquisition EUR43994.76.
+https://www.ford.es/vehiculos-comerciales/compra/promociones/ofertas?vehicle_filter=WAEEX-TTS-2024-TransitVanESP202650
+
+B4 Porsche Spain model overview: 911 Carrera recommended price EUR159511.
+https://www.porsche.com/spain/models/911/
+
+B5 BRP Spain: 2026 Sea-Doo GTI 130 from EUR16899 including VAT,
+excluding transport and registration.
+https://sea-doo.brp.com/es/es/modelos/motos-de-agua/recreacion/gti.html
+
+B6 Honda Spain specifications: PCX125 EUR3499.
+https://www.honda.es/motorcycles/range/scooter/pcx-125/specifications.html
+
+B7 Nautivela, authorised Beneteau dealer: displayed starting prices
+Flyer 9 Sundeck EUR114000; Oceanis 37.1 EUR199500; Oceanis Yacht 60 EUR1029900.
+Starting specifications/tax inclusions differ; rounded game comparables only.
+https://nautivela.net/es/marca/beneteau-es/
+
+B8 EMT Madrid 2024 annual accounts: 159 buses for EUR87.4 million,
+approximately EUR550000 per vehicle as a fleet-average scale inference.
+https://www.emtmadrid.es/Noticias/EMT-cierra-sus-cuentas-anuales-de-2024-con-record.aspx
+
+B9 Europa Press reporting Palma's municipal presentation, 31 March 2026:
+new equipped light fire appliance EUR500000. This is a secondary report of
+the municipal purchase, not a manufacturer quote.
+https://www.europapress.es/illes-balears/noticia-bomberos-palma-incorporan-flota-nuevo-camion-ligero-500000-euros-20260331125407.html
+
+B10 Robinson Helicopter Company, R44 Raven II/Clipper II price list,
+1 January 2026: standard Raven II USD646000.
+https://robinsonstrapistorprod.blob.core.windows.net/uploads/assets/R44_Raven_II_Clipper_II_Price_List_2026_fac9ccddbb.pdf
+
+B11 Textron 2025 Fact Book, major products table: Cessna172S Skyhawk
+2026 MSRP USD0.580 million.
+https://www.textron.com/assets/FB/2025/Textron_Fact_Book_2025.pdf
+
+B12 BRP Spain: 2026 Can-Am Maverick Sport starting EUR22199.
+https://can-am.brp.com/off-road/es/es/construir-y-precio.html
+
+B13 FIA 2025 Formula4 homologation rules, issue2 (11 December 2024):
+revised chassis EUR77000 and complete power-unit EUR18000 caps.
+The game uses a rounded EUR100000 junior-formula estimate; it is not a
+Formula1 team budget, season cost, or claimed current complete-car quotation.
+https://www.fia.com/sites/default/files/2025_fia_formula_4_homologation_regulations_issue_2_2024.12.11.pdf
+
+B14 OAMTC operator announcement (2024), seventh new H135 delivered:
+nearly EUR40 million for the seven aircraft and equipment. Rounded
+EUR6 million per equipped medical helicopter is an inference, not a
+separate advertised unit price or an inflation-adjusted 2026 quote.
+https://www.oeamtc.at/presse/oeamtc-flugrettung-uebernimmt-40-hubschrauber-vom-typ-h135-72792804
+
+B15 CAF announcement, 26 February 2025: nearly EUR600 million for 30 intercity
+trains plus associated contractual services. EUR15 million is a deliberately
+separate vehicle-only estimate, not the contract total divided into a claimed
+advertised unit price.
+https://www.cafmobility.com/en/press-room/caf-secures-major-intercity-train-contract-morocco/
+
+B16 Alstom 2022 investor presentation: Australian order of 100 low-floor trams
+valued at EUR700 million. EUR4 million for the game's ordinary urban tram is
+a type-level vehicle estimate; the public contract is broader and older.
+https://www.alstom.com/sites/alstom.com/files/2022/05/23/20220511_FY_2021_2022_full_year_results_analyst_presentation_EN.pdf
+
+B17 Airbus 2018 average list-price table: A320 USD101 million. At the frozen
+FX benchmark this is approximately EUR92.18 million, rounded to EUR92 million.
+This historical list comparison is not an actual negotiated purchase price,
+used-aircraft appraisal or claim of an updated 2026 Airbus price list.
+https://www.airbus.com/sites/default/files/2021-07/new-airbus-list-prices-2018.pdf
+
+FX European Central Bank reference rates, 27 November 2026.
+https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.it.html
+

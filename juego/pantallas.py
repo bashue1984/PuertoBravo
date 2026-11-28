@@ -396,6 +396,35 @@ class BuscaTesoro:
             self.app.decir(tr('Flechas para moverte, Intro para buscar. Te quedan {intentos} intentos y {int} segundos.').format(intentos=(self.intentos), int=(int(self.tiempo))), True)
 
 
+def _cheat_trip_hint(screen):
+    p = getattr(screen.app, "partida", None)
+    if p is not None:
+        from .vehicle_conversion import enabled
+        if enabled(p):
+            from .cheats import text
+            return text(" Espacio convierte este vehículo en dinero al terminar el viaje con seguridad.",
+                        " Space converts this vehicle into money after safely ending the ride.")
+    return ""
+
+
+def _cheat_convert_trip(screen, ev, model_id, cleanup):
+    """Space converts only the active local ride and consumes the held key."""
+    if ev.key != pygame.K_SPACE:
+        return False
+    p = getattr(screen.app, "partida", None)
+    if p is None:
+        return False
+    from . import vehicle_conversion
+    if not vehicle_conversion.enabled(p):
+        return False
+    try:
+        _, message = vehicle_conversion.convert_trip(p, screen, model_id, cleanup)
+        screen.app.decir(message, True)
+    finally:
+        screen.app.teclas.discard(pygame.K_SPACE)
+    return True
+
+
 class Viaje:
     """El trayecto de un taxi o de un autobús: se oye el motor, la calzada y la radio durante un rato, y luego llegas.
 
@@ -427,7 +456,7 @@ class Viaje:
             self.canales = [self.motor]
             app.decir({"tren": tr("El tren sale de la estación"), "tranvia": tr("El tranvía arranca"), "avion": tr("El avión acelera por la pista y despega"),
                        "avioneta": tr("La avioneta carretea por la pista y despega")}[self.medio] +
-                      tr(', camino de {destino}. Pulsa Intro si quieres llegar ya.').format(destino=(self.destino)), True)
+                      tr(', camino de {destino}. Pulsa Intro si quieres llegar ya.').format(destino=(self.destino)) + _cheat_trip_hint(self), True)
             return
         app.son("puerta_coche")
         if self.vuelo:
@@ -444,7 +473,7 @@ class Viaje:
             emisora = ""
         quien = tr("El helicóptero despega") if self.vuelo else tr("El autobús arranca") if self.autobus else tr("Subes al taxi")
         radio = tr(' En la radio, {emisora}.').format(emisora=(emisora)) if emisora else ""
-        app.decir(tr('{quien}, camino de {destino}.{radio} Pulsa Intro si quieres llegar ya.').format(quien=(quien), destino=(self.destino), radio=(radio)), True)
+        app.decir(tr('{quien}, camino de {destino}.{radio} Pulsa Intro si quieres llegar ya.').format(quien=(quien), destino=(self.destino), radio=(radio)) + _cheat_trip_hint(self), True)
 
     def _fin(self):
         if self.hecho:
@@ -460,11 +489,23 @@ class Viaje:
         self.app.son("puerta_coche")
         self.al_llegar()
 
+    def _convert_vehicle(self):
+        if self.hecho:
+            return False
+        self._fin()  # normal safe arrival, elapsed-time and map cleanup
+        return self.hecho and self not in self.app.pila
+
     def tecla(self, ev):
+        model = {"tren": "tren", "tranvia": "tranvia", "avion": "avion_pasajeros",
+                 "avioneta": "avioneta"}.get(self.medio)
+        if model is None:
+            model = "helicoptero" if self.vuelo else "autobus" if self.autobus else "taxi"
+        if _cheat_convert_trip(self, ev, model, self._convert_vehicle):
+            return
         if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_ESCAPE):
             self._fin()
         else:
-            self.app.decir(tr('Vas de camino a {destino}. Quedan unos {max} segundos. Intro para llegar ya.').format(destino=(self.destino), max=(max(1, int(self.total - self.t)))), True)
+            self.app.decir(tr('Vas de camino a {destino}. Quedan unos {max} segundos. Intro para llegar ya.').format(destino=(self.destino), max=(max(1, int(self.total - self.t)))) + _cheat_trip_hint(self), True)
 
     def actualizar(self, dt):
         if self.hecho:
@@ -547,10 +588,30 @@ class LineaTranvia:
         app.son("tranvia_campana", vol=0.7)
         self.motor = app.son("tranvia", bucle=True, vol=0.45)
         final = self.paradas[-1]
-        app.decir(tr('Subes al tranvía. Vas hasta {nombre}, {len} {v}. La primera: {nombre2}. Pulsa Intro cuando quieras bajarte en la próxima.').format(nombre=(self.nombre(final)), len=(len(self.paradas)), v=(tr('parada') if len(self.paradas) == 1 else tr('paradas')), nombre2=(self.nombre(self.paradas[0]))), True)
+        app.decir(tr('Subes al tranvía. Vas hasta {nombre}, {len} {v}. La primera: {nombre2}. Pulsa Intro cuando quieras bajarte en la próxima.').format(nombre=(self.nombre(final)), len=(len(self.paradas)), v=(tr('parada') if len(self.paradas) == 1 else tr('paradas')), nombre2=(self.nombre(self.paradas[0]))) + _cheat_trip_hint(self), True)
+
+    def _convert_vehicle(self):
+        if self.hecho or not self.paradas:
+            return False
+        p = self.app.partida
+        # Capture the exact boarded tram before normal al_bajar clears a_bordo.
+        occupied = [t for t in getattr(p, "tranvias", []) if t.get("a_bordo")]
+        self.pasadas += 1
+        self._fin(self.paradas[self.i])
+        for t in occupied:
+            channel = t.get("canal")
+            if channel is not None:
+                channel.parar()
+                t["canal"] = None
+        trams = getattr(p, "tranvias", None)
+        if isinstance(trams, list):
+            trams[:] = [t for t in trams if not any(t is old for old in occupied)]
+        return self.hecho and self not in self.app.pila
 
     def tecla(self, ev):
         if self.hecho:
+            return
+        if _cheat_convert_trip(self, ev, "tranvia", self._convert_vehicle):
             return
         prox = self.paradas[self.i]
         if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_ESCAPE):
@@ -558,7 +619,7 @@ class LineaTranvia:
             self.app.son("menu_ok")
             self.app.decir(tr('Te bajas en la próxima: {nombre}.').format(nombre=(self.nombre(prox))), True)
         else:
-            self.app.decir(tr('Vas en el tranvía. Próxima parada: {nombre}, en unos {max} segundos. {v}').format(nombre=(self.nombre(prox)), max=(max(1, int(self.tramo - self.t))), v=(tr('Te bajas en ella.') if self.bajar or self.i == len(self.paradas) - 1 else tr('Intro para bajarte en ella.'))), True)
+            self.app.decir(tr('Vas en el tranvía. Próxima parada: {nombre}, en unos {max} segundos. {v}').format(nombre=(self.nombre(prox)), max=(max(1, int(self.tramo - self.t))), v=(tr('Te bajas en ella.') if self.bajar or self.i == len(self.paradas) - 1 else tr('Intro para bajarte en ella.'))) + _cheat_trip_hint(self), True)
 
     def actualizar(self, dt):
         if self.hecho:

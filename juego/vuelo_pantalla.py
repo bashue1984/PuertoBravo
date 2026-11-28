@@ -211,13 +211,39 @@ class Crucero:
 
     def ayuda_txt(self):
         k = self._tecla_txt
-        return (tr('Travesía en vuelo. {k} y {k2} suben y bajan cien metros. {k3} y {k4} viran diez grados. {k5} pone o quita el piloto automático, que lleva solo el rumbo y la altitud. {k6} dice cuánto falta, el rumbo, la altitud, el viento y el combustible. {k7} acelera la travesía o la deja a su ritmo. {k8} repite lo último que dijo la torre. {k9}, o {k10}, abre el menú de vuelo: cambiar de destino, cómo quieres llegar y el aterrizaje asistido. Sin piloto automático, dos chasquidos te dicen hacia qué lado virar: por el centro y agudos, vas encarado. Una nota suena al cambiar de altitud: cuanto más aguda, más alto. Por debajo de {entero} metros el piloto automático no vuela: el aparato va más despacio, gasta más y hay obstáculos que saltar, pero el radar no te ve.').format(k=(k(pygame.K_UP, tr('Flecha arriba'))), k2=(k(pygame.K_DOWN, tr('flecha abajo'))), k3=(k(pygame.K_LEFT, tr('Flecha izquierda'))), k4=(k(pygame.K_RIGHT, tr('flecha derecha'))), k5=(k(pygame.K_TAB, tr('Tabulador'))), k6=(k(pygame.K_RETURN, tr('Intro'))), k7=(k(pygame.K_n, tr('La N'))), k8=(k(pygame.K_HOME, tr('Inicio'))), k9=(k(pygame.K_d, tr('La D'))), k10=(k(pygame.K_ESCAPE, tr('Escape'))), entero=(AJ.entero('alt_alta'))))
+        txt = (tr('Travesía en vuelo. {k} y {k2} suben y bajan cien metros. {k3} y {k4} viran diez grados. {k5} pone o quita el piloto automático, que lleva solo el rumbo y la altitud. {k6} dice cuánto falta, el rumbo, la altitud, el viento y el combustible. {k7} acelera la travesía o la deja a su ritmo. {k8} repite lo último que dijo la torre. {k9}, o {k10}, abre el menú de vuelo: cambiar de destino, cómo quieres llegar y el aterrizaje asistido. Sin piloto automático, dos chasquidos te dicen hacia qué lado virar: por el centro y agudos, vas encarado. Una nota suena al cambiar de altitud: cuanto más aguda, más alto. Por debajo de {entero} metros el piloto automático no vuela: el aparato va más despacio, gasta más y hay obstáculos que saltar, pero el radar no te ve.').format(k=(k(pygame.K_UP, tr('Flecha arriba'))), k2=(k(pygame.K_DOWN, tr('flecha abajo'))), k3=(k(pygame.K_LEFT, tr('Flecha izquierda'))), k4=(k(pygame.K_RIGHT, tr('flecha derecha'))), k5=(k(pygame.K_TAB, tr('Tabulador'))), k6=(k(pygame.K_RETURN, tr('Intro'))), k7=(k(pygame.K_n, tr('La N'))), k8=(k(pygame.K_HOME, tr('Inicio'))), k9=(k(pygame.K_d, tr('La D'))), k10=(k(pygame.K_ESCAPE, tr('Escape'))), entero=(AJ.entero('alt_alta'))))
+        from .vehicle_conversion import enabled
+        if enabled(self.p):
+            from .cheats import text
+            txt += text(" Espacio convierte este aparato en dinero y te deja a salvo junto al campo más cercano.",
+                        " Space converts this aircraft into money and leaves you safely near the closest airfield.")
+        return txt
 
     # ------------------------------------------------------------- teclas
     def tecla(self, ev):
         k = ev.key
         if self.hecho:
             return
+        if k == pygame.K_SPACE:
+            from .vehicle_conversion import enabled, convert_occupied
+            if enabled(self.p) and self.p.j.veh is self.v:
+                converted, message = convert_occupied(self.p)
+                self.app.teclas.discard(pygame.K_SPACE)
+                if converted:
+                    # Closing an unfinished cruise normally lands its aircraft.
+                    # Mark it complete first so that callback cannot restore a
+                    # vehicle that has just been consumed by the conversion.
+                    self.hecho = True
+                    self._callar()
+                    self.app.cerrar(self)
+                    near = min((m for m in self.p.mapas.values() if m.tipo != "mar"),
+                               key=lambda m: V.distancia(self.pos, V.punto_aire(m.id)))
+                    field = next((l for l in near.lugares.values() if l.tipo in V.CAMPOS), None)
+                    x, y = near.punto_libre(field.x if field else near.ancho / 2.0,
+                                            field.y if field else near.alto / 2.0)
+                    self.p.cambiar_mapa(near.id, x, y)
+                self.p.decir(message, True)
+                return
         if k == pygame.K_F1:
             self.decir(self.ayuda_txt(), True)
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
@@ -827,7 +853,8 @@ def menu_campo(p, l):
     app, j = p.app, p.j
     v = j.veh
     p.vuelo_prep(v)
-    if getattr(v, "fase", "tierra") != "tierra":
+    from .vehicle_buildings import allowed
+    if getattr(v, "fase", "tierra") != "tierra" and not allowed(p, l):
         ops = [Opcion(tr("Plan de vuelo: volar a otra localidad"), lambda: plan_de_vuelo(p, None), ayuda=tr("Estás en el aire sobre el campo: eliges destino y empieza la travesía.")),
                Opcion(tr("Para repostar o usar el hangar, aterriza antes: frena y pulsa F"), ayuda=tr("Ya en tierra, con Intro en el campo tienes el combustible, el hangar y los vuelos comerciales."))]
         app.abrir(Menu(app, tr('{nombre}. Estás a {int} metros').format(nombre=(l.nombre), int=(int(v.alt))), ops))
@@ -873,8 +900,10 @@ def menu_hangar(p, l):
 
     def cerca():
         """Tus aeronaves que están en este campo, fuera del hangar: la que llevas y las aparcadas al lado."""
+        from .vehicle_buildings import allowed
         return [v for v in p.vehiculos if v.modelo.get("vuela") and not v.muerto and (v is j.veh or (v.dist(l.x, l.y) <= 90 and v.ia in (None, "aparcado")))
-                and getattr(v, "ia", None) != "heli_policia" and not getattr(v, "volando", False)]
+                and getattr(v, "ia", None) != "heli_policia"
+                and (not getattr(v, "volando", False) or (v is j.veh and allowed(p, l)))]
 
     def nave(d):
         def abrir():

@@ -717,22 +717,23 @@ def test_defenderte_a_tiros_de_un_atracador_con_un_agente_delante_no_es_delito(r
     assert "defenderte de quien te ataca no cuenta como delito" in " | ".join(robot.app.voz.registro)
 
 
-def test_parar_al_atracador_de_un_suceso_disparando_tu_primero_tampoco(robot, datos_de_serie):
-    import random
+def test_parar_al_atracador_de_un_suceso_disparando_tu_primero_tampoco(robot, datos_de_serie, monkeypatch):
     from juego import calle as C
     C.AJUSTES["auxilio_prob"] = 0
     p = _armado(robot)
-    original = random.choice
     p.cfg["sucesos"] = True
     p.t_evento = 0.0
     p.cfg["sucesos_apagados"] = ["maletin", "banda"]                # desde la 1.7.6 los sucesos son datos: solo queda el atraco
-    try:
-        for _ in range(300):
-            p.actualizar_extras(1 / 30)
-            if p.evento:
-                break
-    finally:
-        random.choice = original
+    # Esta prueba comprueba la defensa, no la suerte al buscar acera: treinta
+    # puntos aleatorios pueden fallar y aplazar el suceso otros veinte segundos.
+    x, y = p.pos()
+    puntos = ((x + math.sin(math.radians(a)) * d, y + math.cos(math.radians(a)) * d)
+              for d in (45, 60, 80) for a in range(360))
+    pos = next((q for q in puntos if p.mundo.superficie(*q) == "acera"), None)
+    assert pos is not None, "El escenario del atraco necesita una acera cercana"
+    with monkeypatch.context() as inicio:
+        inicio.setattr(p, "_punto_cercano", lambda minimo, maximo, acera=True: pos)
+        p.actualizar_extras(1 / 30)
     assert p.evento and p.evento["tipo"] == "atraco"
     malos = [q for q in p.evento["personas"] if q.tipo == "enemigo"]
     x, y = p.pos()

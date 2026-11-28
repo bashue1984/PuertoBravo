@@ -115,6 +115,12 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
         self.sirena_propia = None
         self.atracadas = {}
         self.modelos = {m["id"]: m for m in self.datos["vehiculos"]}
+        from .air_services import ensure_models
+        ensure_models(self)  # stable model IDs must exist before restoring owned aircraft
+        from .fire_weapons import ensure_definitions
+        ensure_definitions(self)  # retain acquired local tool IDs across option changes and reloads
+        from .mines import ensure_definitions as ensure_mine_definitions
+        ensure_mine_definitions(self)
         self.armas_d = {a["id"]: a for a in self.datos["armas"]}
         self.orden_armas = [a["id"] for a in self.datos["armas"]]
         self.j = Jugador()
@@ -222,6 +228,10 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
             elif any((d.get("mejoras") or {}).values()):         # el de una partida anterior, si lo habías mejorado, es tuyo
                 self.hacer_mio(v, callar=True)
             self._subir(v, False, callar=True)
+            from .vehicle_buildings import restore_occupied
+            restore_occupied(self, v, d)
+            from .world_fire import restore_after_board
+            restore_after_board(self, v)
         elif self.mundo.tipo == "mar":
             self.naufragar(callar=True)
         self._reponer_veh_fuera()
@@ -246,7 +256,8 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
              "mapa": self.mundo.id, "mejoras": dict(getattr(u, "mejoras", {})), "donde": self.mundo.describir(u.x, u.y)}
         if getattr(u, "litros", None) is not None:
             d["litros"] = round(u.litros, 1)
-        return self.averias_a_dict(u, d)
+        from .world_fire import dump_vehicle
+        return dump_vehicle(self, u, self.averias_a_dict(u, d))
 
     def localizar_vehiculo(self):
         """Mayúsculas L, o desde el móvil: dónde está el vehículo del que te bajaste, y el GPS te lleva a él."""
@@ -339,7 +350,8 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
     # ----------------------------------------------------------------- básicos
     def decir(self, texto, interrumpir=False):
         self.voz.detalle = self.cfg["detalle_voz"]
-        self.voz.decir(self.app.mando.textos(texto), interrumpir)
+        from . import teclado
+        self.voz.decir(teclado.textos(self.cfg, self.app.mando.textos(texto)), interrumpir)      # con tus botones y tus teclas
 
     def son(self, nombre, xy=None, **kw):
         if nombre == "comer":
@@ -463,8 +475,10 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
             self.son("dinero", cat="interfaz")
         if motivo:
             self.decir(tr('{motivo}: {v} {abs} euros.').format(motivo=(motivo), v=(tr('más') if n >= 0 else tr('menos')), abs=(abs(n))))
+        self.business_finance_step()
 
     def pagar(self, n):
+        self.business_finance_step(automatic=False)
         if self.j.dinero < n:
             if self.hon_fiar(n):                                 # en un comercio donde te aprecian, te lo apuntan
                 return True
@@ -479,7 +493,11 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
 
     # ------------------------------------------------------------- guardado
     def a_dict(self):
+        from .world_news import before_save
+        before_save(self)
         px, py = self.pos()
+        from .npc_activities import capture_combat
+        capture_combat(self)
         j = self.j.a_dict()
         j["x"], j["y"] = px, py
         j["mapa"] = self.mundo.id
@@ -497,12 +515,28 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
             self.averias_a_dict(v, d["veh"])
             if self.es_mio(v):
                 d["veh"]["mio"] = int(getattr(v, "mio_n", 0)) or 1
+            from .world_fire import dump_vehicle as guardar_fuego_vehiculo
+            guardar_fuego_vehiculo(self, v, d["veh"])
+        from .vehicle_buildings import save_occupied
+        save_occupied(self, d)
         u = self.tu_vehiculo()
         self.mis_a_dict(d, u)
         if not v and u is not None and not self.es_mio(u):
             d["veh_fuera"] = self._veh_fuera_dict(u)
         elif self.veh_fuera and self.veh_fuera.get("mapa") != self.mundo.id:
             d["veh_fuera"] = dict(self.veh_fuera)             # lo dejaste en otra localidad y allí sigue
+        from .gang_persistence import dump as guardar_guerra
+        guerra_guardada = guardar_guerra(self)
+        if guerra_guardada:
+            d["gang_war"] = guerra_guardada
+        from .world_fire import dump as guardar_incendios
+        incendios = guardar_incendios(self)
+        if incendios:
+            d["world_fires"] = incendios
+        from .mines import dump as guardar_minas
+        minas = guardar_minas(self)
+        if minas:
+            d["player_mines"] = minas
         return d
 
     def tu_vehiculo(self, radio=None):
@@ -546,7 +580,13 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
         self.dia = int(d.get("dia", 1))
         self.completadas = list(d.get("completadas", []))
         self.lluvia = bool(d.get("lluvia", False))
-        self.j.puntos_busqueda = 0.0
+        # si te buscaban al guardar, te siguen buscando al cargar (foro, 1.7.6): el nivel vuelve a subir y se dice, y las
+        # patrullas salen como siempre. Antes se perdía, y guardar y cargar era una forma de quitarse a la policía.
+        try:
+            puntos = max(0.0, float(self.j.puntos_busqueda or 0))
+        except (TypeError, ValueError):
+            puntos = 0.0
+        self.j.puntos_busqueda = 0.0 if self.cfg["sin_policia"] else puntos
         self.j.estrellas = 0
         self.j.x, self.j.y = self.mundo.punto_libre(self.j.x, self.j.y)
         if self.j.arma not in self.j.armas:
@@ -555,6 +595,12 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
         self._rec_cargada = not self.j.reconquista.get("v") and bool(self.rec_fase())
         # una partida anterior a la vida con consecuencias: empieza en neutro, con su periodo de gracia y su aviso, una vez
         self._hon_cargada = not self.j.honra.get("v") and (len(self.j.propiedades) > 1 or self.dia > 2)
+        from .gang_persistence import restore as cargar_guerra
+        cargar_guerra(self, d.get("gang_war"))
+        from .world_fire import load as cargar_incendios
+        cargar_incendios(self, d.get("world_fires"))
+        from .mines import load as cargar_minas
+        cargar_minas(self, d.get("player_mines"))
 
     def saltos_por_tierra(self, origen, destino):
         """Cuántas localidades hay que cruzar por carretera para ir de una a otra: 1 si son vecinas. None si hay mar por medio."""
@@ -692,6 +738,8 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
         return (buscar("salida") if en_coche and not volando else None) or buscar()
 
     def cambiar_mapa(self, mapa_id, x, y, rumbo=None, texto=None):
+        from .extinguisher_audio import stop as callar_extintor
+        callar_extintor(self)
         j = self.j
         if self.trabajo and self.trabajo["tipo"] != "camion":
             self.terminar_trabajo(tr("Al salir de la localidad se acaba el trabajo."))
@@ -735,6 +783,8 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
         self.guerra_retirada(callar=True)                       # una guerra de barrio no sigue desde otra localidad
         self._fin_persecucion()
         self.calle_cambio_mapa()
+        from .world_fire import stop_audio as callar_incendios
+        callar_incendios(self)
         self.mundo = self.mapas[mapa_id]
         j.mapa = mapa_id
         if v:
@@ -814,6 +864,9 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
             mj.pausa(self)
         elif k == pygame.K_F1:
             mj.ayuda_teclas(self.app, "coche" if j.veh else "pie")
+        elif k == pygame.K_e and mayus and self.cheat_on("cheat_robar_categorias") and not self.online_activo():
+            from .robbery_categories import menu as categorias_robo
+            categorias_robo(self)
         elif k == pygame.K_c:
             self.donde(mayus)
         elif k == pygame.K_v:
@@ -906,8 +959,21 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
         elif k == pygame.K_PERIOD:
             self.voz.repasar(0)
         elif k == pygame.K_q:
-            self.fijar(any_=mayus)
+            if mayus and self.cheat_on("cheat_categorias"):
+                from .targeting import menu
+                menu(self)
+            else:
+                self.fijar(any_=mayus)
         elif k == pygame.K_SPACE:
+            if j.veh:
+                from .vehicle_conversion import enabled, convert_occupied
+                if enabled(self):
+                    _, message = convert_occupied(self)
+                    # This press has already been consumed. A held automatic
+                    # weapon must not start firing after the driver steps out.
+                    self.app.teclas.discard(pygame.K_SPACE)
+                    self.decir(message, True)
+                    return
             if self.pesca:
                 self.tirar_pesca()
             elif not j.veh:         # al volante, Espacio es el freno de mano (tecla mantenida)
@@ -1104,7 +1170,11 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
 
     def _paso_lento(self, dt):
         """Gasta o recupera la concentración. Devuelve el tiempo de mundo que corresponde a este fotograma."""
+        from .cheat_time import SETTING, world_rate
         j = self.j
+        rate = world_rate(self)
+        if rate is not None:
+            self.lento = rate != 1.0
         self.cheat_sync_focus()
         if self.foco_infinito():
             return dt * 0.4 if self.lento else dt
@@ -1115,6 +1185,9 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
         if j.foco <= 0:
             j.foco = 0.0
             self.lento = False
+            if rate is not None:
+                self.cfg[SETTING] = 1.0
+                self.cfg.guardar()
             self.app.son("menu_atras")
             self.decir(tr("Se te acaba la concentración. Tiempo normal."))
             return dt
@@ -1189,7 +1262,11 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
             self.app.son("menu_mover")
             self.decir(M.cardinal(j.rumbo).capitalize(), True)
         elif k == pygame.K_e:
-            self.atracar_peaton()
+            if self.cheat_on("cheat_robar_categorias") and not self.online_activo():
+                from .robbery_categories import attempt as atracar_categoria
+                atracar_categoria(self)
+            else:
+                self.atracar_peaton()
         elif k == pygame.K_y:
             if mayus:
                 from . import menus_extra
@@ -1254,9 +1331,16 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
             t += text("Concentración infinita, 100 por ciento. ", "Infinite focus, 100 percent. ")
         elif j.foco < 99:
             t += tr('Concentración {int} por ciento. ').format(int=(int(j.foco)))
+        spirit_status = self.cheat_spirit_text()
+        if spirit_status:
+            t += spirit_status + " "
         if self.nadando:
             t += tr('Estás {v}. Fuerzas {int} por ciento, aire {int2}. ').format(v=(tr('buceando') if self.buceando else tr('nadando')), int=(int(self.aguante)), int2=(int(self.aire)))
         t += tr("Arma: ") + a["nombre"]
+        if self.cheat_damage_bonus() or self.j.cheat_bajas or self.j.stats.get("cheat_comidas", 0):
+            from .cheats import text
+            t += text('. Daño efectivo base del arma: {d}. ', '. Effective base weapon damage: {d}. ').format(d=self.cheat_damage(a.get("dano", 0)))
+            t += self.cheat_growth_text()
         if a["tipo"] in ("fuego", "explosivo"):
             from .combate import municion_txt
             t += ", " + municion_txt(a, j.armas[j.arma])
@@ -1331,6 +1415,7 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
 
     # ------------------------------------------------------------------ radar
     def _radar_construir(self):
+        from .targeting import npc_threat
         x, y = self.pos()
         f = self.cfg["radar_filtro"]
         lista = []
@@ -1340,7 +1425,8 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
             lista += [(v.nombre + (tr(", vehículo aparcado") if v.ia == "aparcado" else tr(", policía") if v.ia == "policia" else tr(", en marcha") if v.ia else tr(", vehículo parado")), v.x, v.y, v)
                       for v in self.vehiculos if v is not self.j.veh and not v.muerto and v.dist(x, y) <= 70]
         if f in ("todo", "personas"):
-            lista += [(p.nombre + (tr(" hostil") if p.hostil else ""), p.x, p.y, p) for p in self.personas if not p.muerto and p.dist(x, y) <= 60]
+            lista += [(p.nombre + (tr(" hostil") if (p.hostil if self.en_servidor else npc_threat(self, p)) else ""), p.x, p.y, p)
+                      for p in self.personas if not p.muerto and p.dist(x, y) <= 60]
             lista += [(r.nombre + (tr(", tu amigo, al volante") if r.veh else tr(", tu amigo, a pie")), r.x, r.y, r) for r in getattr(self, "remotos", {}).values()
                       if r.mapa == self.mundo.id and r.visto and r.dist(x, y) <= 200]
         if f in ("todo", "objetos"):
@@ -2030,6 +2116,7 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
         real_dt = min(dt, 0.05)
         rate = world_rate(self)
         focus_dt = self._paso_lento(real_dt)
+        rate = world_rate(self)  # exhaustion restores ordinary speed this frame
         player_dt = focus_dt if rate is None else real_dt
         world_dt = focus_dt if rate is None else real_dt * rate
         # A faster world gets bounded physics steps. Player movement, held
@@ -2087,10 +2174,16 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
                 self.actualizar_pesca(player_dt)
             self.cheat_step()
         if dt > 0:
+            from .mines import begin as observar_minas
+            observar_minas(self)
             self.actualizar_vehiculos(dt)
             self.actualizar_chofer(dt)
             self.actualizar_personas(dt)
             self.actualizar_policia(dt)
+            from .mines import step as actualizar_minas
+            actualizar_minas(self, dt)
+            from .world_fire import step as actualizar_incendios
+            actualizar_incendios(self, dt)
         if player_dt is not None:
             self.actualizar_combate(player_dt)
         if self.transicion:
@@ -2104,6 +2197,8 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
             self.actualizar_adultos(dt)
             self.actualizar_calle(dt)
             self.actualizar_reconquista(dt)
+            from .gang_persistence import step as continuar_guerra
+            continuar_guerra(self, dt)
             self.actualizar_guerra(dt)
             self.actualizar_domicilio(dt)
             self.actualizar_atracos(dt)
@@ -2113,6 +2208,13 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
             self.actualizar_convivencia(dt)
             self.actualizar_agente(dt)
             self.actualizar_honrado(dt)
+            if self.cheat_on("cheat_mercado_vehiculos"):
+                from . import vehicle_market
+                vehicle_market.step(self, dt)
+            if self.cheat_on("cheat_negocios_npc"):
+                self.npc_business_step(dt)
+            from . import npc_activities
+            npc_activities.step(self, dt)
             self.t_poblar -= dt
             if self.t_poblar <= 0:
                 self.t_poblar = 0.6
@@ -2510,6 +2612,9 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
             p.x, p.y = x0, y0 + lado - r
 
     def quitar_vehiculo(self, v):
+        if getattr(v, "_market_uid", None):
+            from .vehicle_market import vehicle_removed
+            vehicle_removed(self, v)
         self.sv_quitado(v)
         v.callar()
         v.muerto = True
@@ -2521,6 +2626,8 @@ class Partida(Cheats, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, 
             self.objetivo = None
 
     def silenciar(self):
+        from .extinguisher_audio import stop as callar_extintor
+        callar_extintor(self)
         """Detiene todos los sonidos del mundo (al salir de la partida)."""
         self.desconectar_online()
         from . import transporte

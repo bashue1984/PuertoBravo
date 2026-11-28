@@ -596,7 +596,7 @@ def test_el_helicoptero_llega_te_localiza_y_no_deja_despistar_a_nadie(robot, dat
     assert v.dist(*p.pos()) < lejos - 20                         # se acerca
     assert _hasta(robot, lambda: p.heli["estado"] == "vigila", 15)
     assert "megafono" in son and "Por el altavoz: " in _todo(robot) and p.heli_te_tiene()
-    assert v in p._objetivos()                                   # se le puede fijar con la Q
+    assert p.heli_hostil(v) and v in p._objetivos() and v in p._objetivos(True)  # la persecución armada cuenta como enemigo real
     # da vueltas: no se queda quieto, y no se aleja
     _sin_policia_de_tierra(p)
     puntos = []

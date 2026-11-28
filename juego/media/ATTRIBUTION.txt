@@ -1,0 +1,13 @@
+Extinguisher recording / Grabación del extintor
+
+extinguisher.wav is the unmodified 14_extinguisher_short.wav recording from
+Papa Sangre II, by Somethin' Else. Original recording and game credits remain
+with their respective creators. The same recording supplies portable and
+mounted extinguishers and the existing fire-engine hose service.
+
+extinguisher.wav conserva sin modificar la grabación 14_extinguisher_short.wav
+de Papa Sangre II, de Somethin' Else. Los créditos de la grabación y del juego
+original siguen perteneciendo a sus creadores. La misma grabación acompaña
+los extintores a pie y montados y el servicio de mangueras del camión de bomberos.
+
+SHA256: f0cf4198c1a1dc8e6f2c97f4114c640617150c98756584bd2b5df9af7d7e4371

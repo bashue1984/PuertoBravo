@@ -530,7 +530,10 @@ class Interior:
             p.pasar_horas(1)
             p.cambiar_animo(8 if "sofa" in self.muebles else 4)
             app.son("pasan_horas")
-            app.decir(tr('Te {v} a ver la tele. Te sube el ánimo. Son las {hora_txt}.').format(v=(tr('hundes en el sofá') if 'sofa' in self.muebles else tr('sientas un rato')), hora_txt=(p.hora_txt())), True)
+            mensaje = tr('Te {v} a ver la tele. Te sube el ánimo. Son las {hora_txt}.').format(v=(tr('hundes en el sofá') if 'sofa' in self.muebles else tr('sientas un rato')), hora_txt=(p.hora_txt()))
+            from .world_news import television
+            if television(p, mensaje) is None:
+                app.decir(mensaje, True)
         elif que == "cocina":
             from . import menus_cocina                           # con algo en la despensa o comida encima, el menú de la cocina; sin nada, lo de siempre
             menus_cocina.usar_cocina(p, self.l, self._picar_algo)
@@ -828,7 +831,8 @@ def sucesos_territorio(p, azar=None):
     j = p.j
     # --- plazos que vencen
     a = j.amenaza
-    if a and p.dia > a["dia"]:
+    from .gang_persistence import protect_loss
+    if a and p.dia > a["dia"] and not protect_loss(p, a["territorio"]):
         j.amenaza = None
         if a["territorio"] in j.territorios:
             j.territorios.remove(a["territorio"])
@@ -874,8 +878,13 @@ def sucesos_territorio(p, azar=None):
             return
         j.amenaza = {"territorio": t, "banda": banda, "dia": p.dia}
         p.son("notificacion", cat="interfaz")
-        p.decir(tr('{banda} está atacando {nombre}. Tienes hasta la próxima medianoche para defenderlo: ').format(banda=(banda), nombre=(nombre))
-                + (tr("ve allí en persona, la defensa empieza al entrar en el barrio; el móvil, en Territorios, te marca el camino.") if p.guerra_activa() else tr("en el móvil, Territorios.")) + tr(" Si no vas, lo pierdes."))
+        if protect_loss(p, t):
+            from .cheats import text
+            p.decir(text("{gang} disputa {territory}. Lo conservas hasta resolverlo o morir a manos de un pandillero. Consulta Territorios en el móvil.",
+                         "{gang} contests {territory}. You retain it until resolved or a gang member kills you. Check Territories on your phone.").format(gang=banda, territory=nombre))
+        else:
+            p.decir(tr('{banda} está atacando {nombre}. Tienes hasta la próxima medianoche para defenderlo: ').format(banda=(banda), nombre=(nombre))
+                    + (tr("ve allí en persona, la defensa empieza al entrar en el barrio; el móvil, en Territorios, te marca el camino.") if p.guerra_activa() else tr("en el móvil, Territorios.")) + tr(" Si no vas, lo pierdes."))
     elif tipo == "pacto":
         j.oferta_pacto = {"banda": banda, "precio": p.precio("pacto_territorio", 500) * n, "dia": p.dia}
         p.son("notificacion", cat="interfaz")

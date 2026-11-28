@@ -264,8 +264,21 @@ def partida_mas(app):
                         e["visto"] = p.dia
                         if "atendido" in e:
                             e["atendido"] = p.dia
+            p.business_finance_ngplus(viejo)
+            if isinstance(viejo.get("desguace", {}).get("market"), dict):
+                from .vehicle_market import carry_over
+                carry_over(p, viejo["desguace"])
+                p.business_npc_ngplus_clock()
+                from .npc_activities import carry_over as carry_npc_activities
+                carry_npc_activities(p)
+            from .gang_persistence import ngplus as carry_gang_wars
+            carry_gang_wars(p, d)
             p.cheat_sync_growth()
             p.j.ciclo = int(viejo.get("ciclo", 0)) + 1
+            from .world_news import carry_over as carry_newspapers
+            carry_newspapers(p, viejo)
+            from .portable_home import carry_over as carry_tent
+            carry_tent(p, viejo)
             __import__("juego.genero", fromlist=["x"]).poner(p.j.genero)
             if p.j.personaje == "propio":
                 from . import registro
@@ -291,6 +304,7 @@ def principal(app):
             Opcion(tr("Nueva partida"), lambda: __import__("juego.menus_vida", fromlist=["x"]).elegir_personaje(app),
                    ayuda=tr("Eliges con qué personaje juegas y empiezas la historia desde el principio. Tus partidas guardadas no se tocan.")),
             Opcion(tr("Cargar partida"), lambda: menu_cargar(app), ayuda=tr("Elige una de tus partidas guardadas: cada ranura es una partida, y debajo están las copias anteriores de cada una.")),
+            __import__("juego.saved_games", fromlist=["x"]).menu_option(app),
             Opcion(tr("Nueva partida conservando lo ganado"), lambda: partida_mas(app),
                    ayuda=tr("Empiezas la historia desde el principio, pero con el dinero, las armas, las habilidades, las casas, los vehículos y los barcos de una partida guardada. "
                          "Los enemigos de las misiones aguantan algo más cada vez. La partida guardada no se toca.")),
@@ -519,13 +533,29 @@ def ayuda_teclas(app, contexto):
     grupos = {"pie": ["pie", "general"], "coche": ["coche", "general"], "todo": ["general", "pie", "coche"]}[contexto]
     titulos = {"general": tr("En cualquier momento"), "pie": tr("A pie"), "coche": tr("Al volante")}
     from . import teclado
+    import pygame
+    from .cheats import text as cheat_text
+    partida = getattr(app, "partida", None)
+    local = partida is None or not (getattr(partida, "en_servidor", False) or partida.online_activo())
+    robos = local and app.cfg.v.get("cheat_robar_categorias", False)
+    objetivos = local and app.cfg.v.get("cheat_categorias", False)
     ops = [Opcion(tr('Tecla cambiada. {c}.').format(c=(c)), ayuda=tr("Una tecla que has cambiado tú. Se cambia o se restablece en Opciones, Teclado: cambiar las teclas.")) for c in teclado.cambios(app.cfg)]
     for g in grupos:
         for tecla, que in ayuda.TECLAS[g]:
+            if tecla == "E" and robos:
+                que = cheat_text("con un arma, atraca solo a la categoría elegida; Mayúsculas E cambia la categoría",
+                                 "with a weapon, robs only the selected category; Shift E changes the category")
+            elif tecla == "Q" and objetivos:
+                que = cheat_text("recorre la categoría de objetivos elegida; Mayúsculas Q abre las categorías",
+                                 "cycles the selected target category; Shift Q opens the categories")
             k = teclado._codigo(tecla)
             if k is not None and teclado.tecla_de(app.cfg, k) != k:
                 tecla = teclado.nombre(teclado.tecla_de(app.cfg, k)).capitalize()        # la ayuda dice la tecla que has puesto tú
             ops.append(Opcion(f"{titulos[g]}. {tecla}: {que}.", ayuda=tr("Solo informa: Intro lo vuelve a leer. Las teclas se cambian en Opciones, Teclado: cambiar las teclas.")))
+    if robos:
+        tecla_robo = teclado.nombre(teclado.tecla_de(app.cfg, pygame.K_e)).capitalize()
+        ops.append(Opcion(cheat_text("Mayúsculas {key}: elegir la categoría que puedes atracar.",
+                                    "Shift {key}: choose the robbery category.").format(key=tecla_robo), ayuda=cheat_text("Abre la selección de personas que puedes atracar: peatones, enemigos, policías y las demás categorías. La tecla usa tu asignación actual.", "Open the selection of people you can rob: pedestrians, enemies, police and the other categories. Uses your current key binding.")))
     md = app.mando
     if md.conectado or contexto == "todo":
         lineas = [Opcion(t, ayuda=tr("Lo que hace este botón del mando. Los botones se reasignan en Opciones, Mando.")) for t in md.lineas_ayuda({"pie": ("pie", "menu"), "coche": ("coche", "menu"), "todo": ("pie", "coche", "menu")}[contexto])]
@@ -1011,6 +1041,9 @@ def opciones(app):
                   tr("Con sí, un rato después de un tiroteo o de un atropello llega una ambulancia con la sirena, se arrima a la acera, los sanitarios atienden y se va. Es ambiente: no te persigue, no te atropella y no cambia nada. "
                   "Solo jugando en solitario.")),
             si_no("helicoptero_policia", tr("Helicóptero de la policía con el nivel de búsqueda más alto"),
+                  __import__("juego.cheats", fromlist=["text"]).text(
+                  "El helicóptero policial armado es un enemigo: ataca durante la persecución cuando te tiene a la vista. No dispara al buscarte, bajo cobertura ni cuando te rindes. ",
+                  "The armed police helicopter is an enemy: it attacks during pursuit when it can see you. It does not fire while searching, while you are under cover or when you surrender. ") +
                   tr("Con sí, al llegar al nivel 5 acude un helicóptero: se le oye llegar y dar vueltas por encima de ti, y te habla por el altavoz. Mientras te tenga localizado no puedes despistar a la policía. "
                   "Te pierde si te pegas a una fachada unos segundos o entras en un edificio, y no te reconoce si cambias de vehículo sin que te vea. Se le puede derribar con un rifle o un explosivo, "
                   "pero entonces la policía tarda el doble en olvidarte y el helicóptero se paga al ser detenido. Hace el nivel 5 bastante más difícil: por eso viene apagado. "
@@ -1238,6 +1271,7 @@ def _cambiar_salida(app, clave, d):
 
 
 def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
+    from . import encuentros
     app = p.app
     mundo = mapa or p.mundo
     titulo = titulo or tr('Lugares de {nombre}').format(nombre=(mundo.nombre))
@@ -1267,6 +1301,16 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
 
         def tecla(self, ev):
             import pygame
+            if ev.key == pygame.K_F2:                                # el horario del local, sin ir hasta allí (issue 44)
+                l = getattr(self.opciones[self.i], "lugar", None) if self.opciones else None
+                horario = encuentros.horario_consulta(p, l)
+                if horario is None:
+                    app.son("error")
+                    _dice_menu_l(tr("Sin horario: con los horarios de los locales apagados, todo abre siempre.") if encuentros.modo(p) != "todo"
+                                 else tr("Este sitio no tiene horario: abre siempre."))
+                else:
+                    _dice_menu_l(horario)
+                return
             if ev.key != pygame.K_TAB:
                 return super().tecla(ev)
             if not aqui:
@@ -1306,7 +1350,10 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
                     else:
                         p.gps_a_lugar(l)
                 texto = p.situar(l.x, l.y, l.nombre) if l.mapa == p.mundo.id else l.nombre
-                lista.append(Opcion(texto + marca, ir, ayuda=l.desc))
+                horario = encuentros.horario_consulta(p, l)
+                op = Opcion(texto + marca, ir, ayuda=(f"{l.desc} {horario}" if horario else l.desc))
+                op.lugar = l
+                lista.append(op)
             return lista or [Opcion(tr("No hay ningún lugar en esta lista"), ayuda=tr("En este grupo no hay nada ahora mismo. Prueba con otro grupo o con Todos los lugares."))]
         mg = MenuLugares(app, nombre, ops, intro=orden_txt() + tr(". Pulsa una letra para saltar, Intro para elegir, F1 para la descripción y Tabulador para cambiar el orden"))
         app.abrir(mg)
@@ -1428,7 +1475,14 @@ def movil(p):
                tr('Carreras de taxi: {carreras_taxi}. Pizzas entregadas: {pizzas}').format(carreras_taxi=(s['carreras_taxi']), pizzas=(s['pizzas'])), tr('Carreras callejeras ganadas: {len} de {len2}').format(len=(len(s['carreras'])), len2=(len(p.datos['carreras']))),
                tr('Distancia a pie: {int} metros. Al volante: {int2} kilómetros').format(int=(int(s['metros_pie'])), int2=(int(s['metros_coche'] / 1000))),
                tr('Veces en el hospital: {muertes}. Detenciones: {detenciones}').format(muertes=(s['muertes']), detenciones=(s['detenciones']))]
-        app.abrir(Menu(app, tr("Estadísticas"), [Opcion(t, ayuda=tr("Un dato de tu partida, que se va poniendo al día mientras juegas. Intro lo vuelve a leer.")) for t in ops]))
+        ops.append(p.cheat_growth_text())
+        rows = [Opcion(t, ayuda=tr("Un dato de tu partida, que se va poniendo al día mientras juegas. Intro lo vuelve a leer.")) for t in ops]
+        if p.cheat_spirit_text():
+            from .cheats import text as cheat_text
+            rows.append(Opcion(lambda: p.cheat_spirit_text(), ayuda=cheat_text(
+                "Tu Espíritu propio de 0 a 100, independiente del ánimo y la concentración. No se gasta ni baja; al llegar a 100 permanece completo. Se guarda y se conserva con las opciones apagadas. El Espíritu vampírico añade el daño real a enemigos; la derrota de un golpe necesita su opción activada. Los efectos solo funcionan sin conexión.",
+                "Your own Spirit from 0 to 100, separate from Mood and Focus. It is never spent or reduced; once it reaches 100 it stays full. It is saved and retained with the options off. Vampire Spirit adds actual enemy damage; one-hit defeats require their option enabled. Effects work offline only.")))
+        app.abrir(Menu(app, tr("Estadísticas"), rows))
 
     def barrios():
         ops = [Opcion(f"{b['nombre']}{'' if m.nombre == b['nombre'] else ', ' + m.nombre}{'' if b['id'] in j.barrios_vistos else tr(', sin visitar')}. {p.barrio_desc(b, m)}",
@@ -1438,6 +1492,8 @@ def movil(p):
 
     def inventario():
         ops = []
+        from .portable_home import inventory_options as portable_home_options
+        ops += portable_home_options(p)
         desc_obj = {o["id"]: o.get("desc", "") for o in p.datos["objetos"]}      # la ayuda de cada objeto está en sus datos
         for ident in p.orden_armas:
             if ident in j.armas:
@@ -1446,7 +1502,8 @@ def movil(p):
                 if a["tipo"] in ("fuego", "explosivo"):
                     from .combate import municion_txt
                     t += ", " + municion_txt(a, j.armas[ident])
-                ops.append(Opcion(t + ", " + ficha_corta(a), ayuda=ayuda_arma(a)))
+                effective = p.cheat_weapon_stats(a)
+                ops.append(Opcion(t + ", " + ficha_corta(effective), ayuda=ayuda_arma(effective)))
         ops.append(Opcion(tr('Botiquines: {get}').format(get=(j.objetos.get('botiquin', 0))), ayuda=desc_obj.get("botiquin")))
         ops.append(Opcion(tr('Ganzúas: {get}').format(get=(j.objetos.get('ganzua', 0))), ayuda=desc_obj.get("ganzua")))
         if j.perro:
@@ -1506,6 +1563,8 @@ def movil(p):
                  Opcion(tr("Misiones disponibles"), misiones, ayuda=tr("Las misiones que puedes hacer ahora, con dónde empieza cada una. Intro marca el sitio en el GPS.")),
                  Opcion(tr("Diario: lo que ha pasado y repetir misiones"), diario,
                         ayuda=tr("Un resumen de por dónde vas en la historia y la lista de las misiones que has hecho. Desde ahí puedes repetir cualquiera."))]
+        from . import world_news
+        lista += world_news.archive_options(p)
         if p.mision or p.trabajo:
             lista.insert(1, Opcion(tr("Volver al objetivo: marcarlo en el GPS y en el radar"), volver_al_objetivo,
                                    ayuda=tr("Deja cualquier desvío y vuelve a marcar en el GPS lo que pide ahora la misión o el trabajo. Si está cerca, lo deja elegido en el radar. "
@@ -1608,7 +1667,8 @@ def menu_armas(p):
                     t += text(', munición infinita', ', infinite ammunition')
                 else:
                     t += tr(', {v} disparos').format(v=(j.armas[ident]['cargador'] + j.armas[ident]['reserva']))
-            ops.append(Opcion(t + ", " + ficha_corta(a) + (tr(", en la mano") if ident == j.arma else ""), elegir(ident), ayuda=ayuda_arma(a)))
+            effective = p.cheat_weapon_stats(a)
+            ops.append(Opcion(t + ", " + ficha_corta(effective) + (tr(", en la mano") if ident == j.arma else ""), elegir(ident), ayuda=ayuda_arma(effective)))
     m = Menu(app, tr("Tus armas"), ops, intro=tr("Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión"))
     m.i = next((k for k, i in enumerate([i for i in p.orden_armas if i in j.armas]) if i == j.arma), 0)
     app.abrir(m)
@@ -1639,16 +1699,19 @@ def lugar(p, l):
     if not admision and p.hon_negativa(l):                                        # con el nivel exigente, donde te evitan hay comercios que no te atienden
         return
     en_coche = j.veh is not None
+    from . import vehicle_buildings
+    acceso_vehiculo = vehicle_buildings.allowed(p, l)
     from .combustible import tiene_surtidor
     if en_coche and tiene_surtidor(l) and p.gasta(j.veh):
         pass                                                     # en una gasolinera se reposta sin bajarse
-    elif en_coche and l.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle", "estacion", "embarcadero", "pesca", "monumento", "helipuerto", "tesoro", "aeropuerto", "tranvia", "tren"):
+    elif en_coche and not acceso_vehiculo and l.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle", "estacion", "embarcadero", "pesca", "monumento", "helipuerto", "tesoro", "aeropuerto", "tranvia", "tren"):
         app.decir(tr('{nombre}. Bájate del vehículo con F para entrar.').format(nombre=(l.nombre)), True)
         return
-    if en_coche and abs(j.veh.vel) > 3:
+    if en_coche and not acceso_vehiculo and abs(j.veh.vel) > 3:
         app.decir(tr("Detén el vehículo primero."), True)
         return
     p.entrar_bajo_techo(l)                                       # si te sigue el helicóptero de la policía, al entrar deja de verte
+    vehicle_buildings.entered(p, l)
     from . import menus_lugares as ml
     f = {"casa": _casa, "armeria": _armeria, "tienda": _tienda, "farmacia": _farmacia, "comida": _comida,
          "pizzeria": _comida, "hospital": _hospital, "comisaria": _comisaria, "taller": _taller,
@@ -1677,12 +1740,12 @@ def lugar(p, l):
     if p.acompanante and l.tipo == "casa":                   # llegar juntos a casa: antes de que te reciba nadie (issue 29)
         from . import sistemas
         sistemas.visita_con_acompanante(p, l)
-    if not en_coche and l.tipo not in ("salida", "muelle", "embarcadero", "estacion", "pesca", "tesoro", "helipuerto", "carrera", "taxi", "tranvia", "tren", "aeropuerto"):
+    if (not en_coche or acceso_vehiculo) and l.tipo not in ("salida", "muelle", "embarcadero", "estacion", "pesca", "tesoro", "helipuerto", "carrera", "taxi", "tranvia", "tren", "aeropuerto"):
         p.entrar_interior(l)
     f(p, l)
     if app.pila and app.pila[-1] is p:
         p.salir_interior(silencio=True)
-    elif not en_coche and app.pila and isinstance(app.pila[-1], Menu):
+    elif (not en_coche or acceso_vehiculo) and app.pila and isinstance(app.pila[-1], Menu):
         from . import atracos, sistemas
         sistemas.con_recorrido(p, l, app.pila[-1], Opcion)
         atracos.con_atraco(p, l, app.pila[-1], Opcion)           # todo local con caja en los datos se puede atracar
@@ -1694,9 +1757,9 @@ def lugar(p, l):
     if p.acompanante:
         from . import sistemas
         sistemas.visita_con_acompanante(p, l)
-        if p.acompanante and not en_coche and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p:
+        if p.acompanante and (not en_coche or acceso_vehiculo) and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p:
             sistemas.con_acompanante_en_local(p, l, app.pila[-1], Opcion)       # invitarle a algo o regalarle un décimo
-    if l.tipo in ("bar", "taberna") and not en_coche and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p:
+    if l.tipo in ("bar", "taberna") and (not en_coche or acceso_vehiculo) and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p:
         from . import sistemas
         sistemas.con_cartas(p, app.pila[-1], Menu, Opcion)
 
@@ -1720,7 +1783,7 @@ def _comprar_comida(p, c, factor=1.0):
             apetece = p.vida_realista() and ((j.hambre >= 15 and c.get("hambre", 0) > 0) or (j.sed >= 15 and c.get("sed", 0) > 0))
         else:
             apetece = p.vida_realista() and j.hambre >= 15           # con vida realista se come por hambre, aunque la salud esté entera
-        if j.salud >= j.salud_max and not apetece:
+        if j.salud >= j.salud_max and not apetece and not (p.cheat_on("cheat_comer") and not bebida):
             if not p.vida_realista():
                 p.app.decir(tr("No tienes hambre: tu salud está al máximo."), True)
             elif bebida:
@@ -1825,6 +1888,7 @@ def _comprar_objeto(p, ident):
 
 
 def _casa(p, l):
+    from .vehicle_buildings import allowed as acceso_vehiculo
     app = p.app
     j = p.j
     if l.id not in j.propiedades:
@@ -1945,6 +2009,7 @@ def _casa(p, l):
             if cerca is not None:
                 lista.append(Opcion(tr('Meter en el garaje {nombre}, que has dejado a {int} metros').format(nombre=(cerca.nombre), int=(int(cerca.dist(*p.pos())))), lambda: guardar_veh(cerca),
                                     ayuda=tr("Guarda el vehículo del que te has bajado, sin tener que volver a por él.")))
+        if not j.veh or acceso_vehiculo(p, l):
             lista.append(Opcion(tr("Descansar ocho horas y recuperar la salud"), descansar,
                                 ayuda=tr("Pasan ocho horas y la salud se llena. No se puede mientras te busca la policía.")))
             if 0 < j.estrellas <= 2:
@@ -1989,7 +2054,7 @@ def _casa(p, l):
         from . import alquiler
         lista += alquiler.opciones_casa(p, l, Menu, Opcion, lambda: app.cerrar(m))
         lista += __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l)
-        if not j.veh:
+        if not j.veh or acceso_vehiculo(p, l):
             lista.append(Opcion(tr("Recorrer la casa por dentro"), recorrer,
                                 ayuda=tr("Entras y vas de una habitación a otra con las flechas: salón, cocina, baño, dormitorio y garaje. En cada una, Intro hace lo suyo. "
                                       "En la cocina se guarda la compra, se abre la nevera y la despensa, y se cocina.")))
@@ -2015,9 +2080,12 @@ def donde_se_vende(a):
 def armas_en_venta(p, l, factor=1.0, con_arma=False):
     """Las armas que se venden en un local que no es una armería (una tienda, una casa de empeños), y su munición."""
     j = p.j
+    from .fire_weapons import available as arma_disponible, refill_message
 
     def comprar(a):
         def f():
+            if not arma_disponible(p, a):
+                return
             if a["id"] not in j.armas:
                 if p.pagar(int(a["precio"] * factor)):
                     p.dar_arma(a["id"], a.get("balas", 0))
@@ -2029,7 +2097,7 @@ def armas_en_venta(p, l, factor=1.0, con_arma=False):
             elif p.pagar(int(a.get("precio_balas", 0) * factor)):
                 p.sumar_municion(a["id"], a.get("balas", 0))
                 p.son("recarga", cat="interfaz")
-                p.app.decir(tr('Munición comprada. Reserva: {reserva} balas.').format(reserva=(j.armas[a['id']]['reserva'])), True)
+                p.app.decir(refill_message(a, j.armas[a['id']]['reserva']) or tr('Munición comprada. Reserva: {reserva} balas.').format(reserva=(j.armas[a['id']]['reserva'])), True)
         return f
 
     def texto(a):
@@ -2040,17 +2108,20 @@ def armas_en_venta(p, l, factor=1.0, con_arma=False):
                 return tr('{nombre}: ya la tienes').format(nombre=(a['nombre']))
             return tr('Munición para {nombre}, {get} balas: {int} euros. Tienes {reserva} de reserva').format(nombre=(a['nombre']), get=(a.get('balas', 0)), int=(int(a.get('precio_balas', 0) * factor)), reserva=(j.armas[a['id']]['reserva']))
         return f
-    lista = [(a, Opcion(texto(a), comprar(a), ayuda=ayuda_arma(a))) for a in p.datos["armas"] if a.get("precio", 0) > 0 and donde_se_vende(a) == l.tipo]
+    lista = [(a, Opcion(texto(a), comprar(a), ayuda=ayuda_arma(a))) for a in p.datos["armas"] if a.get("precio", 0) > 0 and donde_se_vende(a) == l.tipo and arma_disponible(p, a)]
     return lista if con_arma else [o for a, o in lista]
 
 
 def _armeria(p, l):
     app = p.app
     j = p.j
+    from .fire_weapons import available as arma_disponible, is_tool, refill_message
     factor = float(l.get("descuento", 1.0)) * p.mercado("armas", l.id)
 
     def comprar(a):
         def f():
+            if not arma_disponible(p, a):
+                return
             if a["id"] not in j.armas:
                 if p.pagar(int(a["precio"] * factor)):
                     p.dar_arma(a["id"], a.get("balas", 0))
@@ -2062,7 +2133,7 @@ def _armeria(p, l):
                 if p.pagar(int(a["precio_balas"] * factor)):
                     p.sumar_municion(a["id"], a["balas"])
                     p.son("recarga", cat="interfaz")
-                    app.decir(tr('Munición comprada. Reserva: {reserva} balas.').format(reserva=(j.armas[a['id']]['reserva'])), True)
+                    app.decir(refill_message(a, j.armas[a['id']]['reserva']) or tr('Munición comprada. Reserva: {reserva} balas.').format(reserva=(j.armas[a['id']]['reserva'])), True)
         return f
 
     def mejorar(a, cual, precio):
@@ -2077,7 +2148,7 @@ def _armeria(p, l):
     def ops():
         lista = []
         for a in p.datos["armas"]:
-            if a["precio"] <= 0:
+            if a["precio"] <= 0 or not arma_disponible(p, a):
                 continue
             if a["id"] not in j.armas:
                 if donde_se_vende(a) != "armeria":               # esa se compra en otro tipo de local; aquí, solo su munición
@@ -2087,7 +2158,7 @@ def _armeria(p, l):
                 from .combate import unidad
                 lista.append(Opcion(tr('Munición para {nombre}, {balas} {unidad}: {int} euros. Tienes {reserva} de reserva').format(nombre=(a['nombre']), balas=(a['balas']), unidad=(unidad(a, a['balas'])), int=(int(a['precio_balas'] * factor)), reserva=(j.armas[a['id']]['reserva'])), comprar(a), ayuda=ayuda_arma(a)))
         for a in p.datos["armas"]:                              # mejoras para las armas de fuego que ya tienes
-            if a["id"] in j.armas and a["tipo"] == "fuego":
+            if a["id"] in j.armas and a["tipo"] == "fuego" and not is_tool(a):
                 mio = j.armas[a["id"]]
                 if not mio.get("silenciador") and a.get("ruido", 2) > 0 and a["id"] not in SIN_SILENCIADOR and not a.get("sin_silenciador"):
                     lista.append(Opcion(tr('Silenciador para {nombre}: {int} euros').format(nombre=(a['nombre']), int=(int(p.precio('silenciador', 900) * factor))), mejorar(a, "silenciador", p.precio("silenciador", 900)),
@@ -2167,6 +2238,8 @@ def _tienda(p, l):
         p.atracar_local(l)                                       # el mismo atraco que el de cualquier local con caja (atracos.py)
     factor = p.mercado("comida", l.id)
     ops = _surtidor(p, l) + _agua(p)
+    from . import world_news
+    ops += world_news.shop_options(p)
     if tiene_surtidor_rueda(p, l):
         from . import realismo as R
 
@@ -2364,6 +2437,7 @@ def _taller(p, l):
 def _desguace(p, l):
     app = p.app
     j = p.j
+    from .vehicle_market import menu_options
     if not j.veh:
         def encargo():
             if p.mision or p.trabajo:
@@ -2373,7 +2447,7 @@ def _desguace(p, l):
                 p.empezar_encargo_coche(l)
         _menu_lugar(p, l, [Opcion(tr("Pedir un encargo de coche"), encargo, ayuda=tr("Te piden un modelo concreto: róbalo donde te digan y tráelo en buen estado. Se puede repetir siempre que quieras.")),
                            Opcion(tr("Para vender un vehículo, ven montado en él"),
-                                  ayuda=tr("Aquí compran vehículos para despiece. Vuelve montado en el que quieras vender y te dicen cuánto dan."))])
+                                  ayuda=tr("Aquí compran vehículos para despiece. Vuelve montado en el que quieras vender y te dicen cuánto dan."))] + menu_options(p, l))
         return
     v = j.veh
     from . import desguace
@@ -2382,6 +2456,9 @@ def _desguace(p, l):
         return desguace.precio(p, v)
 
     def vender():
+        if v is not j.veh or v not in p.vehiculos or v.muerto:
+            app.son("error")
+            return
         if v.tag:
             app.son("error")
             app.decir(p.motivo_ajeno(v), True)
@@ -2416,7 +2493,7 @@ def _desguace(p, l):
     m = _menu_lugar(p, l, [Opcion(texto, vender,
                                   ayuda=tr("Te pagan al momento y el vehículo desaparece. Dan más cuanto más vale y mejor está, y menos si es robado o si ya les has vendido otros del mismo modelo. "
                                            "De uno tuyo, comprado o mejorado en un taller, te devuelven además parte de lo que pagaste en mejoras. Un autobús, un barco o una aeronave se pagan como chatarra; "
-                                           "un vehículo oficial o uno alquilado no se compran. Cada desguace compra unos pocos al día."))])
+                                           "un vehículo oficial o uno alquilado no se compran. Cada desguace compra unos pocos al día."))] + menu_options(p, l))
 
 
 def _negocio(p, l):
@@ -2434,6 +2511,24 @@ def _negocio(p, l):
                      ayuda=tr("Te llevas lo que hay en la caja, con un diez por ciento más por venir en persona. En la caja caben siete días."))] if j.cobro_negocios == "recoger" else [])
             + __import__("juego.menus_honrado", fromlist=["x"]).opciones_negocio(p, l, lambda: mm.refrescar(False))
             + __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l))
+        return
+
+    npc_owner = p.business_npc_owner(l)
+    if npc_owner is not None:
+        from .cheats import text as npc_text
+        price = p.business_sale_price(l)
+        def comprar_npc():
+            if p.business_player_buy_npc(l):
+                app.cerrar(m_npc)
+                app.son("mision_ok")
+        ops = [Opcion(npc_text("Este negocio pertenece a {name}.", "This business belongs to {name}.").format(name=npc_owner["name"]), ayuda=l.desc)]
+        if price:
+            ops.append(Opcion(npc_text("Comprar por {price} euros", "Buy for {price} euros").format(price=price), comprar_npc,
+                              ayuda=npc_text("El pago completo llega al propietario.", "The full payment goes to the owner.")))
+            ops += __import__("juego.menus_honrado", fromlist=["x"]).opcion_financiacion(p, l, lambda: app.cerrar(m_npc))
+        else:
+            ops.append(Opcion(npc_text("No esta en venta.", "Not currently for sale."), ayuda=npc_text("El vecino conserva este negocio. Podrás comprarlo cuando publique una oferta de venta.", "This resident keeps the business. You can buy it when they publish a sale offer.")))
+        m_npc = _menu_lugar(p, l, ops)
         return
 
     dueno = p.sv_dueno(l)
@@ -2462,7 +2557,8 @@ def _negocio(p, l):
             app.son("mision_ok")
             app.decir(tr('¡{nombre} es tuyo! Ganarás {ingresos} euros cada día.').format(nombre=(l.nombre), ingresos=(ingresos)), True)
     m = _menu_lugar(p, l, [Opcion(tr('Comprar el negocio por {precio} euros. Da {ingresos} euros al día').format(precio=(precio), ingresos=(ingresos)), comprar, ayuda=l.desc)]
-                    + ([] if p.sv_sin_sitio_negocio(l, callar=True) else __import__("juego.menus_honrado", fromlist=["x"]).opcion_hipoteca(p, l, lambda: app.cerrar(m))))
+                    + ([] if p.sv_sin_sitio_negocio(l, callar=True) else __import__("juego.menus_honrado", fromlist=["x"]).opcion_hipoteca(p, l, lambda: app.cerrar(m)))
+                    + __import__("juego.menus_honrado", fromlist=["x"]).opcion_financiacion(p, l, lambda: app.cerrar(m)))
 
 
 def _taxi(p, l):
@@ -2508,6 +2604,9 @@ def _carrera(p, l):
 
 
 def _periodico(p, l):
+    from . import world_news
+    if world_news.enabled(p):
+        return _menu_lugar(p, l, world_news.shop_options(p) + world_news.archive_options(p))
     n = len(p.completadas)
     titulares = [tr("Hoy en El Faro: el Ayuntamiento promete arreglar el reloj de la plaza por decimoquinta vez."),
                  tr("Hoy en El Faro: suben los robos de coches en el Barrio Viejo."),

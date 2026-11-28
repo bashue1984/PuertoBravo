@@ -8,6 +8,7 @@ from .cheats import OPTIONS as CHEAT_OPTIONS
 
 POR_DEFECTO = {
     "cheat_velocidad_mundo": 0.25,  # world multiplier, bounded 0..5; cheat_tiempo enables it
+    "robo_categoria": "peatones",
     "vol_maestro": 0.8,
     "vol_efectos": 1.0,
     "vol_ambiente": 0.6,
@@ -72,6 +73,7 @@ POR_DEFECTO = {
     "correr_alternar": False,      # correr con una pulsación de Mayúsculas en vez de mantenerla
     "tutorial_visto": False,
     "radar_filtro": "todo",
+    "objetivos_categoria": "enemigos",
     "emisora": 1,
     "radio_pausa": True,           # al bajarte o cambiar de emisora, la canción se queda en pausa y sigue luego por donde iba;
                                    # con no, la emisora sigue «sonando» sin ti, como una radio de verdad
@@ -151,6 +153,8 @@ OPCIONES = {
     "dificultad": ["facil", "normal", "dificil"],
     "direcciones": ["cardinal", "reloj", "relativa"],
     "radar_filtro": ["todo", "lugares", "vehiculos", "personas", "objetos"],
+    "objetivos_categoria": ["enemigos", "mision", "personas", "vehiculos", "objetos", "todo"],
+    "robo_categoria": ["peatones", "todo", "enemigos", "policias", "bandas", "mision", "aliados", "otros"],
     "atraccion": ["todos", "mujeres", "hombres"],
     "mi_genero": ["x", "h", "m"],
     "charla_peatones": ["nada", "pocas", "algunas", "muchas"],

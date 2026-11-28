@@ -36,9 +36,13 @@ class Trabajos:
 
     def _parado_en(self, l, radio=18):
         v = self.j.veh
+        if v is not None and v.modelo.get("vuela") and (getattr(v, "alt", 0) > 0.5 or getattr(v, "fase", "tierra") != "tierra"):
+            return False  # rescue passengers board and leave only after landing
         return self._dist(l) <= radio and (v is None or abs(v.vel) < 2.5)
 
     def terminar_trabajo(self, texto):
+        from .extinguisher_audio import stop
+        stop(self, "hose")
         if not self.trabajo:
             return
         t = self.trabajo
@@ -67,6 +71,12 @@ class Trabajos:
             return
         if self.trabajo and self.trabajo.get("veh") is v:
             self.terminar_trabajo(tr("Fin del servicio."))
+            return
+        from .air_services import MEDICAL, _networked, role
+        if role(v) == MEDICAL and _networked(self):
+            from .cheats import text
+            self.decir(text("El servicio médico aéreo está disponible en partidas locales.",
+                            "Air ambulance work is available in local games."), True)
             return
         tipo = v.modelo.get("trabajo") if v else None
         if not tipo:
@@ -240,6 +250,10 @@ class Trabajos:
         t = self.trabajo
         if not t:
             return
+        from .air_services import MEDICAL, _networked, role
+        if t["tipo"] == "ambulancia" and role(t.get("veh")) == MEDICAL and _networked(self):
+            self.terminar_trabajo(None)
+            return
         j = self.j
         x, y = self.pos()
         if t.get("limite") is not None:
@@ -337,18 +351,28 @@ class Trabajos:
         elif tipo == "bomberos":
             l = t["lugar"]
             if self._parado_en(l, 22):
+                from .extinguisher_audio import pulse, stop
+                pulse(self, "hose")
+                from .world_fire import extinguish
+                extinguish(self, l.x, l.y, radius=22, power=100 * dt)
                 if t["apagando"] == 0.0:
                     self.decir(tr("Mangueras fuera. Aguanta junto al fuego unos segundos."))
                 t["apagando"] += dt
                 if t["apagando"] >= 5.0:
+                    stop(self, "hose")
                     t["canal"].parar()
                     t["canal"] = None
                     self.son("salpicadura", vol=0.6)
                     self._cobrar(int(self.precio("paga_bomberos", 90) + _resto(t) * 1.5), tr("Incendio apagado"))
                     self._servicio_nuevo()
             elif _agotado(t):
+                from .extinguisher_audio import stop
+                stop(self, "hose")
                 self.decir(tr("Has llegado tarde: el edificio ha ardido entero."))
                 self._servicio_nuevo()
+            else:
+                from .extinguisher_audio import stop
+                stop(self, "hose")
         elif tipo == "grua":
             l = t["lugar"]
             if t["fase"] == "recoger" and self._parado_en(l, 16):

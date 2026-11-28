@@ -189,6 +189,8 @@ class App:
         return d
 
     def abrir(self, pantalla):
+        from .extinguisher_audio import stop
+        stop(getattr(self, "partida", None))
         registro.pantalla("abre", pantalla)
         self.pila.append(pantalla)
         self.teclas.clear()
@@ -336,6 +338,9 @@ class App:
             if getattr(self, "act_aviso", None) is not None:
                 from . import menus_actualizar
                 menus_actualizar.paso(self)
+        if self.partida is not None:
+            from .extinguisher_audio import step
+            step(self.partida, dt)
         self.mez.actualizar()
 
     def inyectar(self, key, mod=0, unicode="", soltar=True):

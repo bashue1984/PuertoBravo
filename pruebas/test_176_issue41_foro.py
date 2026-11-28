@@ -248,6 +248,7 @@ def test_un_encargado_lleva_el_negocio_sin_que_pases(robot):
     l = p.lugares["bar_puerto"]
     p.j.propiedades.append(l.id)
     p.hon()["gracia"] = 0
+    p.hon()["inspeccion"] = p.dia + 1000  # aquí se mide al encargado, no la bonificación independiente de una inspección limpia
     e = p.hon_emp(l)
     sin = p.ingreso_negocio(l)
     p.hon_encargado(l)

@@ -297,6 +297,7 @@ class Radio:
         self.listas = set()
         self.canal = None
         self.actual = 0
+        self.encendida = False     # news has no audio channel, but still has an on/off state
         self.pistas_usuario = []
         self.pista_idx = 0
         self.cancelado = False
@@ -407,6 +408,8 @@ class Radio:
                 pass
 
     def sonando_ahora(self):
+        if self.id_actual() == "noticias":
+            return bool(getattr(self, "encendida", False))
         return (self.canal is not None or self.pendiente) and self.id_actual() not in ("apagada",)
 
     def musicales(self):
@@ -466,6 +469,7 @@ class Radio:
         return r[1] if r and r[0] == ruta else 0.0
 
     def apagar(self):
+        self.encendida = False
         self._recordar()
         self._pedido += 1                # lo que se estuviera cargando ya no interesa
         self.pendiente = False
@@ -661,6 +665,7 @@ class Radio:
         self.actual = i % len(self.emisoras)
         self.apagar()
         e = self.emisoras[self.actual]
+        self.encendida = e["id"] != "apagada"
         if e["id"] in ("apagada", "noticias"):
             return e["nombre"]
         if e["id"] == "usuario":

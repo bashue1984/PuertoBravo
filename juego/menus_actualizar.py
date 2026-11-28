@@ -396,6 +396,7 @@ def opciones(app):
                ajuste=lambda d: cfg.__setitem__("comp_instalar_solo", not cfg["comp_instalar_solo"]),
                ayuda=tr("Con sí, al abrir el juego se instalan solos, sin preguntarte, los componentes nuevos o con versión nueva, pero solo de las categorías que marcaste en Componentes, "
                      "Categorías que te interesan. Si no quieres mods, no se instala ninguno. Hace falta tener activado Buscar componentes nuevos al arrancar. Con no, que es como viene, solo te avisa.")),
+        *__import__("juego.source_updates", fromlist=["x"]).menu_options(app),
         Opcion(tr("Actualizar a mano, si desde aquí no hay manera"), lambda: a_mano(app),
                ayuda=tr("Los pasos para poner la versión nueva tú mismo, descargándola con el navegador y descomprimiéndola encima de la carpeta del juego. Tus partidas y tus opciones se conservan.")),
         Opcion(tr("Volver"), lambda: app.cerrar(m)),

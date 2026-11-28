@@ -155,6 +155,8 @@ def apuntar_venta(p, l, v):
     d["ventas"].append([p.dia, v.modelo["id"]])
     dia, n = d["hoy"].get(l.id, [p.dia, 0])
     d["hoy"][l.id] = [p.dia, (n if dia == p.dia else 0) + 1]
+    from .vehicle_market import record_destruction
+    record_destruction(p, l, v)
 
 
 def frase_lleno():

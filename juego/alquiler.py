@@ -45,6 +45,10 @@ class Alquiler:
             return tr("En un servidor en línea no se alquilan casas: el dinero lo arbitra el servidor.")
         if l is None:
             return ""
+        from . import portable_home
+        if portable_home.is_tent(l):
+            return portable_home.text("Tu tienda de campaña es un hogar personal y no se alquila.",
+                                      "Your player tent is a personal home and cannot be rented.")
         j = self.j
         if l.tipo != "casa" or l.id not in j.propiedades:
             return tr("Solo se alquilan las viviendas tuyas.")
@@ -54,7 +58,8 @@ class Alquiler:
             return tr("Vives allí con tu pareja. Para alquilarla, mudaos antes a otra casa.")
         if j.garajes.get(l.id):
             return tr("Saca antes tus vehículos del garaje: el inquilino lo usa también.")
-        if sum(1 for i in j.propiedades if self.lug(i) is not None and self.lug(i).tipo == "casa" and not self.alquilada(i)) <= 1:
+        if (sum(1 for i in j.propiedades if self.lug(i) is not None and self.lug(i).tipo == "casa" and not self.alquilada(i)) <= 1
+                and not self.cheat_on(portable_home.OPTION)):
             return tr("Es la única casa que te queda para vivir: necesitas al menos otra libre.")
         return ""
 
@@ -71,6 +76,8 @@ class Alquiler:
         if motivo:
             self.app.son("error")
             return motivo
+        from .portable_home import ensure
+        ensure(self)  # The portable home is owned before the last fixed home is rented.
         renta = self.renta_de(l)
         inquilino = random.choice(AJ.lista("inquilinos") or [tr("un inquilino")])
         self.j.alquiladas[l.id] = {"desde": self.dia, "renta": renta, "inquilino": inquilino, "cobrado": 0}
@@ -138,6 +145,9 @@ def opciones_casa(p, l, Menu, Opcion, cerrar):
     if p.en_servidor or l.tipo != "casa":
         return []
     app = p.app
+    from . import portable_home
+    if portable_home.is_tent(l):
+        return []
 
     def alquilar():
         motivo = p.alquiler_motivo(l)
@@ -155,8 +165,11 @@ def opciones_casa(p, l, Menu, Opcion, cerrar):
                   [Opcion(tr("No, dejarla como está"), lambda: app.cerrar(mm)),
                    Opcion(tr("Sí, alquilarla"), si, ayuda=tr("Entra el inquilino y desde esta medianoche cobras la renta. La recuperas cuando quieras, devolviendo la fianza."))])
         app.abrir(mm)
+    extra = (portable_home.text(" Con el truco activo puedes alquilar la última casa libre; tu tienda portátil sigue siendo tu hogar.",
+                                " With the cheat enabled you can rent the last free house; your portable tent remains your home.")
+             if p.cheat_on(portable_home.OPTION) else "")
     return [Opcion(tr('Alquilar la casa: unos {renta_de} euros al día').format(renta_de=(p.renta_de(l))), alquilar,
-                   ayuda=tr('Vive en ella un inquilino que paga cada medianoche, un poco distinto cada día. A veces hay desperfectos que pagas tú, y alguna vez se retrasa un día. Hace falta el garaje vacío, que no viva aquí tu pareja y tener otra casa libre. Se recupera cuando quieras, devolviendo la fianza: {entero} días de renta.').format(entero=(AJ.entero('fianza_dias'))))]
+                   ayuda=tr('Vive en ella un inquilino que paga cada medianoche, un poco distinto cada día. A veces hay desperfectos que pagas tú, y alguna vez se retrasa un día. Hace falta el garaje vacío, que no viva aquí tu pareja y tener otra casa libre. Se recupera cuando quieras, devolviendo la fianza: {entero} días de renta.').format(entero=(AJ.entero('fianza_dias'))) + extra)]
 
 
 def menu_alquilada(p, l, Menu, Opcion, menu_lugar):

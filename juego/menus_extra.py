@@ -19,6 +19,7 @@ def _volver_al_juego(p):
 
 # ==================================================================== helipuerto
 def helipuerto(p, l):
+    from .vehicle_buildings import allowed
     app = p.app
     j = p.j
     volando = j.veh is not None and j.veh.modelo.get("vuela")
@@ -26,7 +27,7 @@ def helipuerto(p, l):
         from . import vuelo_pantalla
         vuelo_pantalla.menu_campo(p, l)
         return
-    if j.veh and not volando:
+    if j.veh and not volando and not allowed(p, l):
         app.decir(tr('{nombre}. Bájate del vehículo: aquí solo despegan helicópteros.').format(nombre=(l.nombre)), True)
         return
     if j.estrellas and not volando:
@@ -41,6 +42,11 @@ def helipuerto(p, l):
 
     def volar(h):
         def f():
+            if j.veh and not volando:
+                from .cheats import text
+                app.decir(text("Bájate de tu vehículo antes de embarcar en otro.",
+                               "Leave your vehicle before boarding another one."), True)
+                return
             precio = 0 if volando else int(h.get("precio", p.precio("vuelo_helicoptero", 150)))
             if precio and not p.pagar(precio):
                 return
@@ -305,8 +311,12 @@ def progreso(p):
         ops = []
         for h, (nombre, desc) in HABILIDADES.items():
             ops.append(Opcion(tr('{nombre}: nivel {nivel} de 10').format(nombre=(nombre), nivel=(p.nivel(h))), ayuda=desc))
-        ops.append(Opcion(tr('Salud máxima: {int} de 150. Se sube entrenando en un gimnasio').format(int=(int(j.salud_max))),
+        from .cheats import text
+        ops.append(Opcion(text('Salud máxima: {h}. El gimnasio llega a 150; las mejoras opcionales pueden superarlo.',
+                               'Maximum health: {h}. Gym training reaches 150; optional growth can go higher.').format(h=int(j.salud_max)),
                           ayuda=tr("Es lo más que llega a tener tu salud: cuanta más, más golpes y disparos aguantas. Cada entrenamiento en el gimnasio la sube cinco puntos, uno al día.")))
+        ops.append(Opcion(p.cheat_growth_text(), ayuda=text('Las bajas y comidas guardadas dan bonos activos solo mientras su opción esté encendida. Las habilidades normales siguen hasta nivel diez.',
+                                                          'Saved kills and meals give active bonuses while their options are enabled. Normal skills still reach level ten.')))
         app.abrir(Menu(app, tr("Habilidades"), ops, intro=tr("Mejoran solas con la práctica. F1 explica cada una")))
 
     def logros():

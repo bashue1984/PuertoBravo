@@ -79,6 +79,8 @@ class Online:
             srv.detener()
             return False, r
         self.servidor, self.red = srv, cli
+        from .air_services import reset as reset_air_services
+        reset_air_services(self)
         self.remotos = {}
         if self.cfg["red_nombre"]:
             registro.ocultar(self.cfg["red_nombre"])
@@ -114,6 +116,8 @@ class Online:
         if not ok:
             return False, r
         self.red = cli
+        from .air_services import reset as reset_air_services
+        reset_air_services(self)
         self._red_union = (d[0], d[1], clave)        # para volver a entrar solo si se corta
         self.remotos = {}
         for j in r.get("jugadores", []):
@@ -147,6 +151,9 @@ class Online:
         if era and motivo:
             self.son("amigo_sale", cat="interfaz")
             self.decir(motivo)
+        if era:
+            from .air_services import ensure_models
+            ensure_models(self)
 
     # ------------------------------------------------------------ acciones
     def enviar_chat(self, texto):
@@ -261,8 +268,9 @@ class Online:
             self.t_red = 0.0
             x, y = self.pos()
             v = self.j.veh
+            from .air_services import network_model_id
             e = {"m": self.mundo.id, "x": round(x, 1), "y": round(y, 1), "r": round(v.rumbo if v else self.j.rumbo, 0),
-                 "v": v.modelo["id"] if v else None, "s": round(abs(v.vel), 1) if v else 0.0}
+                 "v": network_model_id(self, v) if v else None, "s": round(abs(v.vel), 1) if v else 0.0}
             if getattr(self, "en_servidor", False):
                 e.update(self.sv_estado())
             self._contar_aspecto(dt)

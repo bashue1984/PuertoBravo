@@ -471,6 +471,8 @@ class EnLinea:
                    "ficha": str(ok.get("ficha") or "")[:MAX_FICHA], "fichas": {}, "historial": [], "pasajeros": set(), "radio_ajena": None,
                    "economia": (ok.get("servidor") or {}).get("economia") if isinstance((ok.get("servidor") or {}).get("economia"), dict) else None,
                    "veh_pend": {}, "dinero_visto": None, "t_gasto": None, "t_guardado_real": None, "reenganche": None, "regrupo": None}
+        from .air_services import reset as reset_air_services
+        reset_air_services(self)
         for clave in ("historial", "radio_ajena_dicha"):                     # al volver, lo dicho por los canales de rol sigue ahí
             if clave in antes:
                 self.sv[clave] = antes[clave]
@@ -853,6 +855,7 @@ class EnLinea:
 
     def sv_estado(self):
         """Lo que se añade a tu posición en cada envío: salud, dinero, arma, barrio y demás."""
+        from .fire_weapons import is_local_weapon
         j = self.j
         x, y = self.pos()
         v = j.veh
@@ -860,7 +863,8 @@ class EnLinea:
             barrio = self.mundo.barrio(x, y)["id"]
         except Exception:
             barrio = None
-        e = {"sa": round(max(0.0, j.salud), 1), "di": int(j.dinero), "ba": int(j.banco), "ar": j.arma, "b": barrio, "ag": int(bool(j.agachado)),
+        weapon = "punos" if is_local_weapon(self.armas_d.get(j.arma, {})) else j.arma
+        e = {"sa": round(max(0.0, j.salud), 1), "di": int(j.dinero), "ba": int(j.banco), "ar": weapon, "b": barrio, "ag": int(bool(j.agachado)),
              "in": int(getattr(self, "interior", None) is not None), "es": int(j.estrellas), "po": self._sv_mi_policia(), "vi": getattr(v, "id_red", None) if v is not None and getattr(v, "red_mio", False) else None}
         if getattr(self, "pasajero", None) is not None:          # vas en el vehículo de otro: que no te tomen por alguien a pie
             e["pj"] = self.pasajero

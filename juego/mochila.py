@@ -222,7 +222,9 @@ class Mochila:
 
     def limpiar_almacenes(self):
         """Las casas que ya no son tuyas se llevan lo que había en el armario."""
-        for cid in [c for c in self.j.almacen if c not in self.j.propiedades]:
+        from . import portable_home
+        for cid in [c for c in self.j.almacen if c not in self.j.propiedades
+                    and not (c == portable_home.STORAGE and portable_home.owned(self))]:
             del self.j.almacen[cid]
 
     def almacen_txt(self, casa):
@@ -243,6 +245,10 @@ def menu_mochila(p, l=None):
     """Lo que llevas en la mochila. Con `l` (una casa tuya), cada objeto se puede dejar en el armario."""
     from .menus import Menu, Opcion
     app, j = p.app, p.j
+    from . import portable_home
+    tent = portable_home.is_tent(l)
+    if tent and not portable_home.check(p):
+        return
 
     def tirar(k):
         def f():
@@ -268,6 +274,8 @@ def menu_mochila(p, l=None):
     def ops():
         lista = [Opcion(p.moc_txt(), ayuda=tr("Cada objeto ocupa unos huecos; la mercancía, uno por cada diez unidades. En las tiendas de ropa venden una mochila más grande. "
                                           "Lo que no quieras llevar, déjalo en el armario de una de tus casas o véndelo en una casa de empeños."))]
+        if l is None:
+            lista += portable_home.inventory_options(p)
         for k, x in enumerate(j.mochila):
             o = CATALOGO.get(x["id"])
             if o is None:
@@ -285,7 +293,7 @@ def menu_mochila(p, l=None):
         if len(lista) == 1 and not j.mochila:
             lista.append(Opcion(tr("La mochila está vacía"), ayuda=tr("Lo que encuentres o robes por ahí va a la mochila, si te cabe.")))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
-        return lista
+        return portable_home.guard_options(p, lista) if tent else lista
     m = Menu(app, tr("Mochila"), ops)
     app.abrir(m)
 
@@ -294,6 +302,10 @@ def menu_armario(p, l):
     """El armario de una casa tuya: guardar y sacar objetos, mercancía y armas."""
     from .menus import Menu, Opcion
     app, j = p.app, p.j
+    from . import portable_home
+    tent = portable_home.is_tent(l)
+    if tent and not portable_home.check(p):
+        return
 
     def sacar(k):
         def f():
@@ -429,7 +441,7 @@ def menu_armario(p, l):
                 lista.append(Opcion(tr('Sacar {nombre}').format(nombre=(p.armas_d[ident]['nombre'])), sacar_arma(ident),
                                     ayuda=tr("Vuelve a tus armas con su munición. Si ya llevas una igual, te quedas con sus balas.")))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
-        return lista
+        return portable_home.guard_options(p, lista) if tent else lista
     m = Menu(app, tr('Armario de {nombre_lugar}').format(nombre_lugar=(p.nombre_lugar(l))), ops)
     app.abrir(m)
 

@@ -146,8 +146,11 @@ class Capo:
 
     def _mercancia_guardada(self):
         """[(casa, sustancia, unidades)] de todos tus armarios."""
+        from .portable_home import STORAGE
         r = []
         for casa, a in (getattr(self.j, "almacen", None) or {}).items():
+            if casa == STORAGE:
+                continue  # Personal carried storage is never a dealer's house stock.
             for s, n in (a.get("sust") or {}).items():
                 if n > 0:
                     r.append((casa, s, int(n)))
@@ -168,7 +171,8 @@ class Capo:
             self.almacen(casa)["sust"][s] = n - k
             vendido += k
             bruto += self.precio_calle(s) * k
-        for casa in list(self.j.almacen):
+        from .portable_home import STORAGE
+        for casa in (key for key in list(self.j.almacen) if key != STORAGE):
             a = self.j.almacen[casa]
             a["sust"] = {s: n for s, n in (a.get("sust") or {}).items() if n > 0}
         if not vendido:

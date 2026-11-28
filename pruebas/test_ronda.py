@@ -22,6 +22,12 @@ class Ronda:
     def __init__(self, robot):
         self.robot = robot
         self.app = robot.app
+        # La ronda entra también en la descarga del modelo local. Reutiliza la
+        # red cerrada de las demás pantallas de actualización en pruebas:
+        # recorre la opción y su respuesta sin descargar modelos reales.
+        if not hasattr(self.app, "ia_abrir"):
+            from juego.menus_actualizar import _abrir
+            self.app.ia_abrir = _abrir(self.app)
         self.pulsadas = 0
         self.menus = 0
         self.vistas = 0

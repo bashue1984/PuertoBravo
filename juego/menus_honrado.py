@@ -334,7 +334,34 @@ def opciones_negocio(p, l, refrescar):
         ops.append(Opcion(lambda: tr("Tapadera: ") + (tr("sí, blanquea tu dinero sin justificar") if e["tapadera"] else tr("no, es un negocio limpio")), hacer(p.hon_tapadera),
                           ayuda=tr("Para quien lleva doble vida. Cada medianoche pasa por la caja parte del dinero que no podrías justificar, a cambio de una comisión. "
                                 "Si una inspección lo encuentra: sanción, y si intentas sobornar y sale mal, antecedentes y portada en el periódico.")))
+    if p.business_finance_local() and p.cheat_on("cheat_negocios_npc"):
+        def venta_txt():
+            listed = l.id in p._business_market()["business_player_offers"]
+            return cheat_text("Retirar la oferta de venta a vecinos" if listed else "Ofrecer el negocio a vecinos por {price} euros",
+                              "Withdraw NPC sale offer" if listed else "Offer this business to NPCs for {price} euros").format(price=max(0, int(l.get("precio", 0))))
+        ops.append(Opcion(venta_txt, lambda: (p.business_player_offer(l), refrescar()), ayuda=cheat_text(
+            "Los vecinos pagan con su dinero real. Una compra a plazos debe estar saldada antes de vender el negocio.",
+            "NPCs pay from their actual wallets. A hire-purchase contract must be paid off before selling its business.")))
+    if p.business_finance_state():
+        ops.insert(1, Opcion(lambda: p.business_finance_txt(l), ayuda=cheat_text(
+            "Las deudas se pagan antes que personal y mejoras automaticas. Las mejoras guardan los pagos parciales hasta reunir el coste completo; los requisitos normales se mantienen.",
+            "Acquisition debts are paid before automatic staff and upgrades. Partial upgrade payments are reserved until the full cost is covered; normal prerequisites remain.")))
     return ops
+
+
+def opcion_financiacion(p, l, al_comprar):
+    """Separate zero-down business contract; ordinary purchase stays available."""
+    if l.tipo != "negocio" or not p.business_finance_local() or not p.cheat_on("cheat_financiar") or l.id in p.j.propiedades:
+        return []
+
+    def comprar():
+        if p.business_finance_buy(l):
+            al_comprar()
+
+    return [Opcion(cheat_text("Comprar sin entrada: {price} euros a devolver con todos tus ingresos",
+                             "Buy with no down payment: repay {price} euros from all income").format(price=p.business_sale_price(l)),
+                   comprar, ayuda=cheat_text("No pide dinero ni prestigio para firmar. Es el precio completo, sin intereses. Todo el dinero disponible, banco, cajas e ingresos paga primero los negocios comprados asi. Puedes comprar varios. Apagar esta opcion no borra la deuda.",
+                                            "Sign at zero euros without a reputation requirement. You owe the full price without interest. Available cash, bank money, tills and all income repay these businesses first. Multiple contracts are allowed. Switching the option off never erases the debt."))]
 
 
 def opcion_hipoteca(p, l, al_comprar):

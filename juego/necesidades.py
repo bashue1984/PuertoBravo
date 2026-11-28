@@ -15,6 +15,7 @@ fuente (lo dicen sus datos, con el campo «fuente») se bebe gratis. Los número
 from .i18n import tr
 from . import realismo
 from .ajustes import Ajustes
+import math
 
 AJ = Ajustes("necesidades", {
     "sucio_umbral": 70, "apesta_umbral": 90, "cita_sucio_pct": 50, "vendedor_sucio": 15, "turno_sucio": 15,
@@ -85,7 +86,21 @@ class Necesidades:
         else:
             self._t_animo_cuerpo = 0.0
 
+    def cheat_nutrition(self, cuanto):
+        """Only a real meal eaten while already sated earns nutrition growth."""
+        if not self.cheat_on("cheat_comer") or self.j.hambre > 0:
+            return
+        try:
+            cuanto = float(cuanto)
+        except (TypeError, ValueError, OverflowError):
+            return
+        if not math.isfinite(cuanto) or cuanto <= 0:
+            return
+        self.j.stats["cheat_comidas"] = max(0, int(self.j.stats.get("cheat_comidas", 0))) + 1
+        self.cheat_sync_growth()
+
     def ha_comido(self, cuanto=45.0):
+        self.cheat_nutrition(cuanto)
         j = self.j
         if self.vida_realista() and j.hambre > 0:
             j.hambre = max(0.0, j.hambre - cuanto)
@@ -94,6 +109,7 @@ class Necesidades:
 
     def tomar(self, hambre=0.0, sed=0.0):
         """Comer o beber algo que dice en los datos cuánto quita de hambre y de sed (las cartas de los locales)."""
+        self.cheat_nutrition(hambre)
         if self.vida_realista():
             self.j.hambre = max(0.0, self.j.hambre - float(hambre or 0))
             self.j.sed = max(0.0, self.j.sed - float(sed or 0))

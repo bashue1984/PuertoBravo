@@ -65,6 +65,24 @@ LOGROS = [
 # Las clases de suceso callejero que sabe llevar el juego; cada suceso de los datos (sección sucesos) es de una.
 CLASES_SUCESO = ("objeto", "atraco", "banda")
 
+# Older component packs predate the data-driven event catalogue. Keep their
+# original three events; an explicitly supplied empty catalogue still means none.
+SUCESOS_SERIE = (
+    {"id": "maletin", "clase": "objeto", "nombre": tr("Maletín perdido"), "objeto": tr("Maletín perdido"),
+     "peso": 2, "premio": (150, 600), "duracion": 150,
+     "aviso": tr('Suceso: alguien ha perdido un maletín por aquí cerca. {situar}. Búscalo con el radar, pulsando Tabulador.'),
+     "pierdes": tr("Alguien ha encontrado el maletín antes que tú.")},
+    {"id": "atraco", "clase": "atraco", "nombre": tr("Atraco"), "cuantos": (1, 1),
+     "premio": (150, 400), "duracion": 110,
+     "aviso": tr('Suceso: están atracando a alguien. {situar}. Si quieres ayudar, pulsa Q para fijar al atracador.'),
+     "situar": tr("Ocurre"), "gracias": tr("La víctima te da las gracias y una recompensa."),
+     "pierdes": tr("El atracador ha huido con el botín.")},
+    {"id": "banda", "clase": "banda", "nombre": tr("Pandilleros"), "cuantos": (2, 3),
+     "premio": (150, 400), "duracion": 110,
+     "aviso": tr('Suceso: unos pandilleros tienen atemorizada la calle. {situar}. Si quieres echarlos, pulsa Q para fijarlos.'),
+     "situar": tr("Están"), "pierdes": tr("Los pandilleros se han marchado.")},
+)
+
 
 def _rango(v, lo, hi):
     """Un [mínimo, máximo] de los datos como dos enteros, o los de serie si no vale."""
@@ -78,7 +96,7 @@ def _rango(v, lo, hi):
 class Extras2:
     # -------------------------------------------------------------- habilidades
     def nivel(self, hab):
-        return min(10, int(((self.j.hab.get(hab, 0.0) + 60.0 * self.cheat_growth()) / 60.0) ** 0.5))
+        return min(10, int(((self.j.hab.get(hab, 0.0) + 60.0 * self.cheat_growth() + 30.0 * self.cheat_food_growth()) / 60.0) ** 0.5))
 
     def ganar_xp(self, hab, n):
         antes = self.nivel(hab)
@@ -114,7 +132,12 @@ class Extras2:
 
     # ----------------------------------------------------------------- noticias
     def _noticias(self, dt):
-        if not self.j.veh or self.app.radio.id_actual() != "noticias":
+        from . import world_news
+        if world_news.enabled(self):
+            return world_news.radio_step(self, dt)
+        world_news.observe(self)  # mark a disabled interval without collecting stories
+        if (not self.j.veh or self.app.radio.id_actual() != "noticias"
+                or not getattr(self.app.radio, "encendida", False)):
             return
         self.t_noticia -= dt
         if self.t_noticia > 0:
@@ -123,6 +146,9 @@ class Extras2:
         self.decir(tr("El Faro Noticias. ") + self.noticia())
 
     def noticia(self):
+        from . import world_news
+        if world_news.enabled(self):
+            return world_news.bulletin(self)
         j = self.j
         s = j.stats
         ops = [
@@ -188,6 +214,23 @@ class Extras2:
         if texto:
             self.decir(texto)
 
+    def evento_objeto_recogido(self, objeto, automatico=False):
+        """Finish an actual event pickup once, including while world time is stopped."""
+        ev = self.evento
+        if (not ev or ev.get("objeto") is not objeto or not getattr(objeto, "recogido", False)
+                or ev.get("clase", ev.get("tipo")) not in ("objeto", "maletin")):
+            return False
+        from .cheats import text
+        if automatico:
+            aviso = text("Suceso completado: recoges automáticamente {nombre}, con {premio} euros.",
+                         "Street event completed: automatically collected {nombre}, containing {premio} euros.")
+        else:
+            aviso = text("Suceso completado: has recogido {nombre}, con {premio} euros.",
+                         "Street event completed: collected {nombre}, containing {premio} euros.")
+        self.j.stats["eventos"] = self.j.stats.get("eventos", 0) + 1
+        self._fin_evento(aviso.format(nombre=objeto.nombre, premio=objeto.valor))
+        return True
+
     def sucesos_posibles(self):
         """Los sucesos callejeros que pueden salir aquí (issue 41): los de la sección sucesos de los datos, donde un mod añade
         los suyos, menos los que el jugador ha quitado en Opciones, los que esta localidad no admite (su campo sucesos) y
@@ -195,7 +238,7 @@ class Extras2:
         apagados = set(self.cfg["sucesos_apagados"] or [])
         admite = getattr(self.mundo, "sucesos", None)
         out = []
-        for s in self.datos.get("sucesos") or []:
+        for s in self.datos.get("sucesos", SUCESOS_SERIE) or []:
             if not isinstance(s, dict) or s.get("clase") not in CLASES_SUCESO or s.get("id") in apagados:
                 continue
             if admite is not None and s.get("id") not in admite:
@@ -215,8 +258,8 @@ class Extras2:
             if ev.get("clase", ev["tipo"]) in ("atraco", "banda") and malos and all(p.muerto for p in malos):
                 self._fin_evento(s.get("gracias") or tr("Los vecinos, agradecidos, hacen una colecta para ti."), ev["premio"])
             elif ev.get("clase", ev["tipo"]) in ("objeto", "maletin") and ev["objeto"] not in self.objetos:
-                self.j.stats["eventos"] = self.j.stats.get("eventos", 0) + 1
-                self._fin_evento()
+                if not self.evento_objeto_recogido(ev["objeto"]):
+                    self._fin_evento(s.get("pierdes") or tr("Ya no hay nada que hacer: el suceso ha terminado."))
             elif ev["t"] <= 0:
                 self._fin_evento(s.get("pierdes") or tr("Ya no hay nada que hacer: el suceso ha terminado."))
             return
