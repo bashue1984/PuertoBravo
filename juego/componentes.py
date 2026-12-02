@@ -151,20 +151,28 @@ def _leer(nombre, clave, comprobar=True):
 
 
 def _archivos_presentes(archivos):
-    """Los recibos nuevos detectan una instalación incompleta sin tocar sus archivos."""
+    """Los recibos nuevos detectan una instalación incompleta sin tocar sus archivos (solo se mira si existen).
+    Un mod desactivado lleva «.desactivado» al final (gestor_mods.py): cuenta como presente, para que no se reinstale
+    y se vuelva a activar en contra de lo que elegiste."""
     if not isinstance(archivos, list) or not archivos:
         return False
-    raiz = os.path.realpath(rutas.base())
+    raiz = rutas.base()
     for rel in archivos:
         if not isinstance(rel, str):
             return False
         rel = rel.replace("\\", "/")
-        if not rel.startswith("data/") or ":" in rel or ".." in rel.split("/"):
+        partes = rel.split("/")
+        if not rel.startswith("data/") or ":" in rel or ".." in partes:      # con esto basta: no hace falta realpath, que es lento con miles
             return False
-        destino = os.path.realpath(os.path.join(raiz, *rel.split("/")))
-        if not destino.startswith(raiz + os.sep) or not os.path.isfile(destino):
+        destino = os.path.join(raiz, *partes)
+        if not os.path.isfile(destino) and not os.path.isfile(_desactivado(destino)):
             return False
     return True
+
+
+def _desactivado(destino):
+    from .gestor_mods import DESACTIVADO
+    return destino + DESACTIVADO
 
 
 def instalados(solo_propios=False, comprobar=True):
@@ -289,6 +297,8 @@ def instalar(c, progreso=None, cancelado=None, abrir=None):
                 if m.is_dir():
                     os.makedirs(destino, exist_ok=True)
                     continue
+                if os.path.isfile(_desactivado(destino)) and not os.path.isfile(destino):
+                    destino = _desactivado(destino)         # un mod que desactivaste se actualiza, pero sigue desactivado
                 if reparar and os.path.isfile(destino):
                     continue                    # misma versión: repón solo lo ausente, sin pisar ediciones locales
                 os.makedirs(os.path.dirname(destino), exist_ok=True)

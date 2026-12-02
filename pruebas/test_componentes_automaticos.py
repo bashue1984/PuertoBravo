@@ -145,7 +145,8 @@ def test_consulta_automatica_usa_la_misma_red_y_firma_que_la_manual(robot, monke
     assert app.comp_aviso == 1 and list(app.comp_publicados) == ['mod-reparacion']
 
 
-def test_instalacion_tardia_espera_pausa_local_y_no_interrumpe_el_mundo(robot, monkeypatch):
+def test_instalacion_tardia_espera_al_menu_principal(robot, monkeypatch):
+    """Con una partida cargada no se instala nada, ni en un menú que pausa el mundo: espera al menú principal."""
     p = robot.nueva_partida()
     app = robot.app
     m, _ = paquete()
@@ -156,19 +157,41 @@ def test_instalacion_tardia_espera_pausa_local_y_no_interrumpe_el_mundo(robot, m
     hechos = []
     monkeypatch.setattr(MC, 'instalar', lambda app, cuales: hechos.extend(x.id for x in cuales))
     MC.paso(app)
-    assert app.comp_aviso == 1 and not hechos
     app.abrir(Menu(app, 'Pausa', [Opcion('Continuar', ayuda='Volver a jugar.')]))
-    p.red = SimpleNamespace(conectado=True)
     MC.paso(app)
     assert app.comp_aviso == 1 and not hechos
-    p.red = None
+    app.pila = app.pila[:1]
+    app.partida = None
+    app.act_comprobando = True                       # mientras se comprueba al arrancar, tampoco
+    MC.paso(app)
+    assert app.comp_aviso == 1 and not hechos
+    app.act_comprobando = False
     app.enlace = object()
     MC.paso(app)
     assert app.comp_aviso == 1 and not hechos
     app.enlace = None
     MC.paso(app)
-    MC.paso(app)
     assert hechos == [c.id] and app.comp_aviso == 0
+
+
+def test_un_mod_desactivado_no_se_reinstala_ni_se_activa(monkeypatch, tmp_path):
+    aislar(monkeypatch, tmp_path)
+    m, contenido = paquete()
+    abrir = red(m, contenido)
+    publicados = C.consultar('github', abrir=abrir, claves=(PUBLICA,))
+    c = publicados['mod-reparacion']
+    C.instalar(c, abrir=abrir)
+    mod = tmp_path / 'data/mods/reparacion.json'
+    mod.rename(str(mod) + '.desactivado')                # como lo deja el gestor de mods
+    assert C.instalados()[c.id] == 3 and not C.novedades(publicados)
+    # una versión nueva lo pone al día, pero sigue desactivado
+    m['componentes'][0]['version'] = 4
+    m.pop(A.CAMPO_FIRMA)
+    m[A.CAMPO_FIRMA] = base64.b64encode(ed25519.firmar(SEMILLA, A.serializar_canonico(m))).decode()
+    c = C.consultar('github', abrir=red(m, contenido), claves=(PUBLICA,))['mod-reparacion']
+    C.instalar(c, abrir=red(m, contenido))
+    assert not mod.exists() and (tmp_path / 'data/mods/reparacion.json.desactivado').is_file()
+    assert C.instalados()[c.id] == 4
 
 
 def test_solo_aviso_no_instala_durante_una_partida(robot, monkeypatch):

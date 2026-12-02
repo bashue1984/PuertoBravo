@@ -16,7 +16,6 @@ li { margin-bottom: .3em; }
 
 <h2>Version 1.8.3</h2>
 <p>Saved games load as before.</p>
-<p>Components: new receipts detect missing files and let the same version repair them without overwriting files you retained or edited. Startup checks run in order, and a late automatic installation waits for a safe local pause.</p>
 <h3>New</h3>
 <ul>
 <li>Hand over a business even with something of it in progress (issue 76): a job, order or delivery for that business, the defence of or the offer for a place you took over, a gang's extortion, the cars you are restoring or that are waiting in your workshop, the nightclub promotion or your sale offer on a server. Before confirming you are told what gets cancelled, and it is cancelled at once with nothing left hanging; you keep the cars already restored and are paid part of the half-finished ones.</li>
@@ -95,6 +94,8 @@ li { margin-bottom: .3em; }
 <li>Ten new sounds (the baby, laughter, school, the ultrasound, the lullaby, the birthday...) in every pack and in Genny; all the content in familia.json and in the mod editor; a new achievement. Thanks to a suggestion sent on GitHub.</li>
 <li>You can withdraw an adoption application while the paperwork, the visit or the wait are under way, and receive the social worker at one of your homes even without a shared home.</li>
 <li>With adult content and Having children turned on, when you spend the night with your partner you choose before starting whether you try for a baby or use protection. If you had not talked about it yet, you can suggest it right there, and your partner can say no. A pregnancy only comes after a night when you tried, and the news at midnight. The same for male and female protagonists. It has its own option, Trying for a baby on a night with your partner: decided each night, or comes on its own over the days, as before; and its number in the editor.</li>
+<li>If an installed component is missing a file, the same version is offered again to repair it: only the missing files are restored, and the ones you changed are kept. It works with what you install from this version on.</li>
+<li>At startup, the game first checks for a new version of the game and then for components, and a failure of the Player community no longer prevents those checks.</li>
 </ul>
 <h3>Fixed</h3>
 <ul>
@@ -150,6 +151,7 @@ li { margin-bottom: .3em; }
 <li>In Russian, the menu shortcuts of the editor and the server panel (Ctrl+S, F5, F9...) did not work, and some texts had the wrong meaning; in Portuguese and Russian, the Open mod filter did not show disabled mods.</li>
 <li>In the editor, the type of field tasks got broken when edited and the "church" echo could not be chosen. The dealership percentage and TV hours numbers from the editor are now used.</li>
 <li>In online play, the server police no longer fall just because a player's game says so, an impossible number no longer leaves their state half updated, and nobody can attack from a town the server does not know.</li>
+<li>Automatic component installation always waits for the main menu, and a mod you disabled is not reinstalled or enabled on its own; if a new version arrives, it is updated and stays disabled.</li>
 </ul>
 
 <h2>Version 1.8.2</h2>
