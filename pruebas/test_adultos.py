@@ -53,9 +53,9 @@ def test_opciones_por_secciones_con_volver(robot):
     menus_juego.opciones(app)
     raiz = app.pila[-1]
     textos = [o.texto for o in raiz.opciones]
-    assert textos[-1] == "Volver" and len(textos) == 26 and "Trucos" in textos and textos[-2] == "Restablecer todas las opciones de serie" and "Mods: activar o desactivar" in textos and "Partidas guardadas" in textos and textos[0].startswith("Idioma: ") and "Teclado: cambiar las teclas" in textos and "Registro para informar de fallos" in textos and "Personas e inteligencia artificial" in textos and "Actualizaciones" in textos
+    assert textos[-1] == "Volver" and len(textos) == 27 and "Trucos" in textos and textos[-2] == "Restablecer todas las opciones de serie" and "Mods: activar o desactivar" in textos and "Partidas guardadas" in textos and textos[0].startswith("Idioma: ") and "Teclado: cambiar las teclas" in textos and "Registro para informar de fallos" in textos and "Personas e inteligencia artificial" in textos and "Actualizaciones" in textos
     assert textos[1:3] == ["Buscar una opción", "Mostrar también las opciones que ahora no tienen efecto: no"]          # 1.8.3: el buscador y ver todas
-    assert textos[7:-2] == ["Voz", "Sonido y música", "Teclado: cambiar las teclas", "Mando", "Movimiento y conducción", "Orientación y avisos",       # de lo básico a lo avanzado (1.8.3)
+    assert textos[7:-2] == ["Voz", "Pantalla para baja visión", "Sonido y música", "Teclado: cambiar las teclas", "Mando", "Movimiento y conducción", "Orientación y avisos",       # de lo básico a lo avanzado (1.8.3)
                             "Combate y dificultad", "La calle: gente, policía y bandas", "Vida, reputación y consecuencias", "Personas e inteligencia artificial",
                             "Partidas guardadas", "Contenido para adultos", "Trucos", "Mods: activar o desactivar", "Jugar en línea", "Actualizaciones",
                             "Registro para informar de fallos"]

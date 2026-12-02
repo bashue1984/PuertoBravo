@@ -48,7 +48,7 @@ li { margin-bottom: .3em; }
 <li><kbd>F9</kbd>: eksplorator mapy: przechodzi po miejscowości kursorem, od skrzyżowania do skrzyżowania, bez ruszania postaci. Tab mówi, jakie miejsca są przy kursorze, a Enter ustawia cel.</li>
 <li><kbd>Tab i Shift+Tab</kbd>: radar: przechodzi po tym, co jest wokół, od najbliższego do najdalszego.</li>
 <li><kbd>B</kbd>: ustawia GPS i latarnię na to, co ostatnio powiedział radar. Jeśli już dokądś jechał[eś|aś], to objazd: gdy wsiądziesz do tego pojazdu, dojdziesz do tej osoby, dotrzesz do tego przedmiotu albo go podniesiesz, albo dotrzesz do tego miejsca, GPS sam wraca do poprzedniego celu i o tym mówi.</li>
-<li><kbd>F6</kbd>: zmienia filtr radaru: wszystko, miejsca, pojazdy, ludzie albo przedmioty.</li>
+<li><kbd>F6</kbd>: zmienia filtr radaru: wszystko, miejsca, pojazdy, ludzie, przedmioty albo twoje znaczniki.</li>
 <li><kbd>L</kbd>: lista miejsc w mieście, żeby zaznaczyć cel. W grupie Tab zmienia kolejność: alfabetycznie albo od najbliższego do najdalszego. Przy godzinach otwarcia lokali F2 podaje godziny otwarcia miejsca i czy jest teraz otwarte; F1 też to mówi, po opisie.</li>
 <li><kbd>G</kbd>: powtarza wskazówkę GPS. W misji bez ustawionego celu znów ustawia to, czego wymaga misja; bez misji przywraca ostatni usunięty cel.</li>
 <li><kbd>Shift+G</kbd>: usuwa cel z GPS. Jeśli był[eś|aś] na objeździe, GPS wraca do poprzedniego celu; kolejne naciśnięcie usuwa też ten.</li>
@@ -58,6 +58,7 @@ li { margin-bottom: .3em; }
 <li><kbd>F</kbd>: wsiąść do pojazdu albo z niego wysiąść. Także do tramwaju stojącego na przystanku albo do pociągu stojącego na stacji, żeby go zabrać.</li>
 <li><kbd>Shift+F</kbd>: na serwerze: wyciągnij innego gracza z pojazdu i go zabierz; musi jechać powoli i być obok ciebie.</li>
 <li><kbd>Q</kbd>: namierza najbliższego wroga; naciśnij jeszcze raz, żeby przejść do następnego. Shift+Q namierza kogokolwiek.</li>
+<li><kbd>Home</kbd>: stan namierzonego wroga: nietknięty, trafiony, ciężko ranny, bliski upadku albo ucieka, i w jakiej jest odległości.</li>
 <li><kbd>Cyfry od 1 do 9</kbd>: wybierają broń. Przecinek przechodzi do następnej, a Shift+przecinek do poprzedniej.</li>
 <li><kbd>0</kbd>: chowa broń, którą trzymasz w ręce, i zostajesz z pięściami, nie tracąc jej: dzięki temu nikt nie pyta o nią podczas rozmowy. Kolejne naciśnięcie znów ją wyciąga.</li>
 <li><kbd>I</kbd>: otwiera listę twojej broni, żeby wybrać jedną.</li>
@@ -82,7 +83,7 @@ li { margin-bottom: .3em; }
 <li><kbd>Strzałki</kbd>: chodzenie. W trybie kompasu każda strzałka prowadzi w jedną stronę świata: góra to północ, prawo to wschód. W trybie obrotów lewo i prawo obracają o 45 stopni, a góra idzie naprzód.</li>
 <li><kbd>Lewy Shift ze strzałkami</kbd>: bieg. Prawy Shift nie uruchamia biegu ani nie przełącza między chodem a biegiem. Kombinacje, jak Shift+N, działają z każdym z nich i nie zmieniają kroku.</li>
 <li><kbd>W, A, S i D</kbd>: skaner kierunkowy: mówi, co jest z przodu, z lewej, z tyłu i z prawej oraz jak daleko jest ściana.</li>
-<li><kbd>Spacja</kbd>: atak albo strzał. Przy broni automatycznej przytrzymaj.</li>
+<li><kbd>Spacja</kbd>: atak albo strzał. Przy broni automatycznej przytrzymaj go; albo, przy opcji Ogień automatyczny jednym naciśnięciem, jedno naciśnięcie zaczyna serię, a drugie ją przerywa.</li>
 <li><kbd>R</kbd>: przeładuj.</li>
 <li><kbd>Shift+R</kbd>: odtwarzacz ze słuchawkami, jeśli go kupił[eś|aś]: włącza go i zmienia stację, żeby słuchać radia i swojej muzyki pieszo. Jedna ze stacji to wyłączenie.</li>
 <li><kbd>X</kbd>: kucnięcie albo wstanie. Gdy kucasz, rzadziej cię trafiają, ale poruszasz się wolniej.</li>
@@ -111,6 +112,9 @@ li { margin-bottom: .3em; }
 <li><kbd>Shift+Y</kbd>: jak jeździ autopilot GPS: normalnie; w pośpiechu, czyli szybciej, ale staje na czerwonym; w wielkim pośpiechu, pełną prędkością i bez zatrzymywania na światłach, żeby uciec policji; albo brawurowo, czyli dodatkowo bez hamowania przed tym, kto jedzie przed nim.</li>
 <li><kbd>E</kbd>: w jeździe swobodnej prostuje samochód na najbliższą stronę świata.</li>
 <li><kbd>W</kbd>: obecna prędkość; w locie także wysokość.</li>
+<li><kbd>End</kbd>: w jeździe wspomaganej utrzymuje samochód przy prędkości, z jaką jedziesz, bez trzymania strzałki w górę; kolejne naciśnięcie ją zwalnia, hamowanie też. Shift+End ustawia ją na ograniczenie w mieście.</li>
+<li><kbd>Shift+End</kbd>: przy jeździe wspomaganej ustawia stałą prędkość na limicie miejskim.</li>
+<li><kbd>Shift+strzałka w górę i Shift+strzałka w dół</kbd>: przy stałej prędkości podnoszą ją albo obniżają co dziesięć kilometrów na godzinę.</li>
 <li><kbd>S</kbd>: nitro, jeśli twój pojazd je ma: krótki zastrzyk mocy, z własnym dźwiękiem, który zużywa jeden ładunek. Ładunki montuje się i uzupełnia w warsztacie.</li>
 <li><kbd>Shift+S</kbd>: lecąc na dobrej wysokości helikopterem albo awionetką i mając kupiony spadochron, wyskoczyć: trzeba nacisnąć dwa razy, bo maszyna przepada. To też wyjście z maszyny w tarapatach.</li>
 <li><kbd>Rampy</kbd>: po mapach są poukrywane rampy. Gdy podjedziesz dobrze ustawiony, gra mówi, ile metrów do niej zostało i jaka prędkość jest potrzebna, a metaliczne stuknięcie powtarza się i robi się wyższe, gdy już ją masz. Wjedź prosto i wyląduj na jezdni, żeby skok liczył się jako czysty. Wykonane skoki są w telefonie, w Akrobacje, medale i nurkowanie.</li>
@@ -118,7 +122,7 @@ li { margin-bottom: .3em; }
 <li><kbd>Shift+E</kbd>: uruchomienie albo wyłączenie silnika. Wyłącza się go, gdy pojazd stoi: nie zużywa paliwa, nie jedzie i nie słychać go, żeby czekać w ciszy albo słuchać radia na postoju. Ponownie go uruchamia, jeśli zostało paliwo; gdy pojazd jest bardzo uszkodzony, może nie zapalić od razu.</li>
 <li><kbd>H</kbd>: klakson.</li>
 <li><kbd>R</kbd>: zmienia stację radiową. Shift+R wyłącza radio.</li>
-<li><kbd>Ctrl</kbd>: strzał z pojazdu bez wysiadania, z bronią palną w ręku: najpierw Q namierza kogoś w pobliżu, a Ctrl do niego strzela. I zmienia broń. Przy broni automatycznej przytrzymaj.</li>
+<li><kbd>Ctrl</kbd>: strzelanie z pojazdu bez wysiadania, z bronią palną w ręku: najpierw Q namierza kogoś w pobliżu, a Ctrl do niego strzela. I zmienia broń. Przy broni automatycznej przytrzymaj go; albo, przy ogniu automatycznym jednym naciśnięciem, jedno naciśnięcie zaczyna serię, a drugie ją przerywa.</li>
 <li><kbd>J</kbd>: zaczyna albo kończy pracę z pojazdem: taksówka, karetka, autobus, radiowóz albo ciężarówka. Jeśli jesteś policjantem, w radiowozie zaczyna albo kończy zmianę.</li>
 <li><kbd>Shift+J</kbd>: rozmawiaj z tym, kto jedzie z tobą w pojeździe, i wydawaj rozkazy swoim: z drugą połówką albo osobą z życia towarzyskiego, która ci towarzyszy, zwykła rozmowa; z bandą i ochroniarzami osłanianie cię, strzelanie przez okno, wstrzymanie ognia, schylenie się, wysiadanie, żeby czekać, i ponowne wsiadanie, albo strzelanie także do policji. Również jako pasażer, gdy prowadzi twój kierowca lub druga połówka.</li>
 <li><kbd>X</kbd>: w wozie strażackim otwiera lub zamyka wąż: gasi pożary i płonące pojazdy w pobliżu i moczy przechodniów; zbiornik napełnia się w remizie. W lawecie zaczepia stojący samochód tuż przed tobą lub za tobą, a kolejne naciśnięcie go odczepia: warsztat płaci za usługę, a złomowisko go kupuje. W karetce, na postoju, rozkłada nosze, żeby położyć lub zdjąć rannego, a kolejne naciśnięcie je składa.</li>
@@ -418,6 +422,11 @@ li { margin-bottom: .3em; }
 <li>Gdzie jest twój pojazd, i ustaw go w GPS.</li>
 <li>Gdzie jestem, ze współrzędnymi.</li>
 <li>Zmień filtr radaru.</li>
+<li>Stan namierzonego wroga.</li>
+<li>Stała prędkość: ustawienie albo zwolnienie. Tylko za kierownicą.</li>
+<li>Stała prędkość na limicie miejskim. Tylko za kierownicą.</li>
+<li>Zwiększ stałą prędkość. Tylko za kierownicą.</li>
+<li>Zmniejsz stałą prędkość. Tylko za kierownicą.</li>
 <li>Powtórz ostatni komunikat.</li>
 <li>Przejdź do pierwszej wiadomości w historii.</li>
 <li>Przejdź do ostatniej wiadomości w historii.</li>

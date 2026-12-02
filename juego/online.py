@@ -615,6 +615,8 @@ class Online:
                 self.j.objetos["botiquin"] = self.j.objetos.get("botiquin", 0) + 1
                 self.son("recoger", cat="interfaz")
                 self.decir(tr('{nombre} te da un botiquín. Tienes {botiquin}.').format(nombre=(nombre), botiquin=(self.j.objetos['botiquin'])))
+        elif que == "marcador":
+            self.marc_recibido(de, nombre, d)                    # te pasan un marcador: tú decides si lo guardas (marcadores.py, 1.8.3)
         elif c is None:
             return
         elif que == "acepto" and c["estado"] == "propuesta":

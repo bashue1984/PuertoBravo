@@ -32,8 +32,11 @@ class ExploradorMapa:
 
     def _describir(self):
         x, y = self._xy()
-        self.cerca = sorted((l for l in self.m.lugares.values() if math.hypot(l.x - x, l.y - y) <= (260 if self.mar else 72)),
-                            key=lambda l: math.hypot(l.x - x, l.y - y))
+        radio = 260 if self.mar else 72
+        self.cerca = sorted([l for l in self.m.lugares.values() if math.hypot(l.x - x, l.y - y) <= radio] + self.p.marc_cerca_de(self.m.id, x, y, radio),
+                            key=lambda l: math.hypot(l.x - x, l.y - y))      # con tus marcadores, que suenan con el suyo (marcadores.py)
+        if any(getattr(l, "tipo", "") == "marcador" for l in self.cerca):
+            self.app.son("marcador_radar", vol=0.6)
         self.k = -1
         self.foco = None
         px, py = self.p.pos()
@@ -81,8 +84,8 @@ class ExploradorMapa:
             self.foco = l
             x, y = self._xy()
             d = math.hypot(l.x - x, l.y - y)
-            visto = "" if l.id in self.p.j.visitados else tr(", sin visitar")
-            self.app.son("menu_mover")
+            visto = "" if l.id in self.p.j.visitados or getattr(l, "tipo", "") == "marcador" else tr(", sin visitar")
+            self.app.son("marcador_radar" if getattr(l, "tipo", "") == "marcador" else "menu_mover")
             self.app.decir(tr('{nombre}, {metros} al {cardinal} del cursor{visto}. {v} de {len}.').format(nombre=(l.nombre), metros=(M.metros(d)), cardinal=(M.cardinal(M.rumbo_a(l.x - x, l.y - y))), visto=(visto), v=(self.k + 1), len=(len(self.cerca))), True)
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
             self.app.son("menu_ok")

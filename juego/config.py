@@ -88,6 +88,16 @@ POR_DEFECTO = {
     "fuego_amigo": True,           # tus balas y tus explosivos hieren también a tu perro, a tus guardaespaldas y a tu banda
     "aliados_policia": "defensa",  # nunca | defensa | siempre: cuándo disparan tus aliados a la policía sin que se lo ordenes (1.8.3)
     "aviso_acierto": True,         # un toque y una vibración cuando das en el blanco
+    "acierto_segun_vida": False,   # el toque del acierto, más agudo cuanto menos le queda (1.8.3, ayudas_juego.py)
+    "fijado_estado": "normal",     # decir cómo va el enemigo fijado: normal (al fijar y al cambiar) | poco (al fijar) | nada (solo con Inicio)
+    "disparo_alterno": False,      # armas automáticas: una pulsación empieza la ráfaga y otra la para (1.8.3)
+    "crucero": True,               # al volante, en la asistida: Fin fija la velocidad (1.8.3)
+    "agenda_avisos": "normal",     # los avisos de la agenda: normal | pronto | solo_tuyos | nada (1.8.3, agenda.py)
+    "agenda_al_cargar": True,      # al cargar la partida, decir lo que queda de hoy en la agenda
+    "vista_letra": "normal",       # la ventana para baja visión (1.8.3, baja_vision.py): normal | grande | muy_grande | enorme
+    "vista_colores": "clasico",    # clasico | amarillo_negro | blanco_azul | negro_blanco | blanco_negro
+    "vista_ventana": "normal",     # normal | grande | completa
+    "vista_estado": False,         # una línea de estado fija: salud, dinero, búsqueda, hora y GPS
     "correr_alternar": False,      # correr con una pulsación de Mayúsculas en vez de mantenerla
     "aguante_correr": "normal",    # cansarse al correr (1.8.3): normal, poco, mucho o sin cansancio (aliento.py)
     "respiracion_volumen": "normal",   # la respiración agitada al cansarte: normal, baja, alta o apagada (aliento.py)
@@ -215,7 +225,12 @@ OPCIONES = {
     "punteria": ["completa", "manual"],
     "dificultad": ["facil", "normal", "dificil"],
     "direcciones": ["cardinal", "reloj", "relativa"],
-    "radar_filtro": ["todo", "lugares", "vehiculos", "personas", "objetos"],
+    "radar_filtro": ["todo", "lugares", "vehiculos", "personas", "objetos", "marcadores"],
+    "fijado_estado": ["normal", "poco", "nada"],
+    "agenda_avisos": ["normal", "pronto", "solo_tuyos", "nada"],
+    "vista_letra": ["normal", "grande", "muy_grande", "enorme"],
+    "vista_colores": ["clasico", "amarillo_negro", "blanco_azul", "negro_blanco", "blanco_negro"],
+    "vista_ventana": ["normal", "grande", "completa"],
     "atraccion": ["todos", "mujeres", "hombres"],
     "mi_genero": ["x", "h", "m"],
     "charla_peatones": ["nada", "pocas", "algunas", "muchas"],

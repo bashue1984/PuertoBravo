@@ -81,6 +81,9 @@ from .funeraria import Funeraria
 from .aliento import Aliento
 from .motos import Motos, dos_ruedas
 from .pasajeros import Pasajeros
+from .agenda import Agenda
+from .marcadores import Marcadores
+from .ayudas_juego import AyudasJuego
 
 UMBRAL_ESTRELLAS = [1, 4, 8, 13, 20]
 
@@ -129,7 +132,8 @@ def migrar(d):
 class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3, Adultos, Vida, Online, EnLinea, Charla, Intimidad, Necesidades, Azar, Combustible, Realismo, MisVehiculos, Calle, Guerra,
               Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado,
               Alquiler, Mochila, Bolsa, Capo, Imperio, Persecucion, Recompensas, Tuneo, Acrobacias, Escuelas, Pecios, Limpieza, Tactica, Defensa, Iglesias, Estadio, Universidad, Biblioteca, TrabajosMundo, Museos, Justicia, Talleres, TallerRed, BandaPropia, VehiculosCalle, VidaProtagonista,
-              Ceder, Divorcio, RoboGuardias, Trucos, Detenidos, Astillero, Espectaculos, Funeraria, Aliento, Motos, Pasajeros):
+              Ceder, Divorcio, RoboGuardias, Trucos, Detenidos, Astillero, Espectaculos, Funeraria, Aliento, Motos, Pasajeros,
+              Agenda, Marcadores, AyudasJuego):
     pausa_mundo = False
 
     def __init__(self, app, guardado=None, personaje=None):
@@ -258,6 +262,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.talleres_iniciar()          # el oficio de mecánico y tu taller (talleres.py)
         self.banda_propia_iniciar()      # tu banda como organización: rangos, tareas, sede, caja y disolverla (banda_propia.py)
         self.vida_prot_iniciar()         # tu aspecto, tu cuerpo, la tele, el móvil y tus otros protagonistas (vida_protagonista.py)
+        self.agenda_iniciar()            # la agenda del móvil y sus avisos (agenda.py, 1.8.3)
+        self.ayudas_iniciar()            # la velocidad fija, la ráfaga con una pulsación y cómo va el fijado (ayudas_juego.py)
         self.trucos_iniciar()            # los trucos: sus armas y lo que se mueve solo (trucos.py)
         if guardado:
             self.cargar_dict(guardado)
@@ -813,6 +819,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.chofer_al_cambiar_mapa()
         self.ultimo_veh = None
         gps_final = self.gps.get("final") if self.gps else None
+        gps_marca = self.gps.get("final_marca") if self.gps else None      # ibas a un marcador de esa localidad (marcadores.py)
         gps_auto = self.gps.get("auto") if self.gps else False
         for o in self.vehiculos:
             if o is not v:
@@ -883,6 +890,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.sv_poner_vehiculos()
         if gps_final and self.lug(gps_final) and (not self.gps or (self.gps["auto"] and not gps_auto)):      # tu viaje sigue, aunque la misión haya marcado lo suyo
             self.gps_a_lugar(self.lug(gps_final), auto=gps_auto, callar=True)
+            if gps_marca:
+                self.marc_al_cambiar_mapa(gps_marca)
             self.repetir_gps_suave()
 
     def repetir_gps_suave(self):
@@ -1000,10 +1009,10 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         elif k == pygame.K_b:
             self.baliza_radar()
         elif k == pygame.K_F6:
-            ops = ["todo", "lugares", "vehiculos", "personas", "objetos"]
+            ops = ["todo", "lugares", "vehiculos", "personas", "objetos", "marcadores"]
             self.cfg["radar_filtro"] = ops[(ops.index(self.cfg["radar_filtro"]) + 1) % len(ops)]
             self.radar_lista = []
-            self.decir(tr("Radar: ") + {"todo": tr("todo"), "lugares": tr("solo lugares"), "vehiculos": tr("solo vehículos"), "personas": tr("solo personas"), "objetos": tr("solo objetos")}[self.cfg["radar_filtro"]], True)
+            self.decir(tr("Radar: ") + {"todo": tr("todo"), "lugares": tr("solo lugares"), "vehiculos": tr("solo vehículos"), "personas": tr("solo personas"), "objetos": tr("solo objetos"), "marcadores": tr("solo tus marcadores")}[self.cfg["radar_filtro"]], True)
         elif k == pygame.K_F2:
             self.cfg["conduccion"] = "libre" if self.cfg["conduccion"] == "asistida" else "asistida"
             self.decir(tr("Conducción ") + (tr("libre") if self.cfg["conduccion"] == "libre" else tr("asistida")), True)
@@ -1038,7 +1047,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             if self.pesca:
                 self.tirar_pesca()
             elif not j.veh:         # al volante, Espacio es el freno de mano (tecla mantenida)
-                self.atacar()
+                self.pulsar_disparo()                            # con la opción, una pulsación empieza o para la ráfaga (ayudas_juego.py)
         elif k == pygame.K_p:
             if self.mundo.tipo == "mar":
                 self.empezar_pesca()
@@ -1052,7 +1061,11 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             mj.menu_armas(self)
         elif k == pygame.K_LCTRL or k == pygame.K_RCTRL:
             if j.veh:
-                self.atacar()
+                self.pulsar_disparo()
+        elif k == pygame.K_HOME:
+            self.fijado_decir()                                  # cómo va el enemigo fijado (ayudas_juego.py, 1.8.3)
+        elif k == pygame.K_END:
+            self.crucero_tecla_fin(mayus)                        # la velocidad fija al volante (ayudas_juego.py, 1.8.3)
         elif k == pygame.K_z:
             if mayus and self.modo_adulto():
                 from . import menus_adultos
@@ -1471,6 +1484,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                       if r.mapa == self.mundo.id and r.visto and r.dist(x, y) <= 200]
         if f in ("todo", "objetos"):
             lista += [(o.nombre, o.x, o.y, o) for o in self.objetos if o.dist(x, y) <= 90]
+        lista += self.marc_radar(x, y, f)                        # tus marcadores, con su sonido (marcadores.py)
         lista.sort(key=lambda e: math.hypot(e[1] - x, e[2] - y))
         return lista
 
@@ -1491,11 +1505,11 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         else:
             idx = (idx + delta) % len(self.radar_lista)
         self.radar_idx = idx
-        nom, ex, ey, _ = self.radar_lista[idx]
+        nom, ex, ey, cosa = self.radar_lista[idx]
         d = math.hypot(ex - x, ey - y)
         if d > 0.5:
             f = min(d, 18) / d
-            self.son("radar", xy=(x + (ex - x) * f, y + (ey - y) * f), ref=6, maxd=60, cat="interfaz")
+            self.son(getattr(cosa, "sonido_radar", "radar"), xy=(x + (ex - x) * f, y + (ey - y) * f), ref=6, maxd=60, cat="interfaz")
         self.decir(tr('{situar}. {v} de {len}.').format(situar=(self.situar(ex, ey, nom)), v=(idx + 1), len=(len(self.radar_lista))), True)
 
     def baliza_radar(self):
@@ -2321,6 +2335,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_vehiculos_calle(dt)                      # lesiones, fuegos, bomberos, manguera, grúa y coches parados (vehiculos_calle.py)
         self.actualizar_aliento(dt)                              # cansarse al correr (aliento.py)
         self.actualizar_pasajeros(dt)                            # las puertas de los que suben y bajan contigo (pasajeros.py)
+        self.actualizar_agenda(dt)                               # los avisos de la agenda (agenda.py)
+        self.actualizar_ayudas(dt)                               # cómo va el enemigo fijado (ayudas_juego.py)
         self.actualizar_defensa(dt)                              # el gas pimienta: quien lo ha recibido tose hasta que se le pasa (defensa.py)
         self.actualizar_iglesias(dt)                             # las campanas de misa y la banda de la procesión (iglesias.py)
         self.actualizar_vida_prot(dt)                            # lo que comenta la gente de tu aspecto y tus otros protagonistas en la calle

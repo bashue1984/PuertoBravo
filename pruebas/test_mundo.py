@@ -353,8 +353,12 @@ def test_explorador_marcadores_y_tiro(robot):
     # marcadores
     menus_extra.marcadores(p)
     _elegir(robot, "Guardar un marcador")
+    for texto in ("Marcador 1", ""):                         # el nombre y la nota (1.8.3)
+        robot.app.pila[-1].texto = texto
+        robot.tecla(pygame.K_RETURN)
     assert len(p.j.marcadores) == 1
-    _elegir(robot, "Ir a Marcador 1")
+    _elegir(robot, "Marcador 1")
+    _elegir(robot, "Ir con el GPS")
     assert robot.app.pila[-1] is p and p.gps is not None
     # galería de tiro
     p.j.dinero = 100

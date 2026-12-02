@@ -664,6 +664,8 @@ class Conduccion:
             return
         if self.chofer_tecla(k):                                 # conduce tu chófer: las teclas de conducir no hacen nada
             return
+        if self.crucero_tecla(k, mayus):                         # con la velocidad fija, Mayúsculas flechas la cambian (ayudas_juego.py)
+            return
         if k in (pygame.K_LEFT, pygame.K_RIGHT) and self.modo_asistido():
             g = 1 if k == pygame.K_RIGHT else -1
             self._parar_intermitente()
@@ -950,6 +952,8 @@ class Conduccion:
             t = self.vuelo_controles(v, dt, t)
         if self.salto_en_el_aire(v, dt):                # en el aire tras una rampa: sin mandos hasta caer (acrobacias.py)
             return
+        t = self.crucero_teclas(t)                      # la velocidad fija: Mayúsculas con las flechas no acelera ni frena (ayudas_juego.py)
+        self.crucero_vigilar(v, t)
         from . import sistemas                          # las mejoras del taller cambian cómo va el vehículo
         freno = mo["freno"] * (sistemas.factor_lluvia(v) if self.lluvia else 1.0) * sistemas.factor_frenada(v) * self.factor_averia_frenos(v)
         if getattr(v, "arranque_hasta", None) is not None and self.t >= v.arranque_hasta:
@@ -981,6 +985,8 @@ class Conduccion:
             self._pilotar(v, dt, freno)
         elif (getattr(self, "_pilotando", False) or self.chofer_conduce()) and self.piloto_puesto() and not self.gps and v.vel > 0:
             v.vel = max(0.0, v.vel - freno * dt)                 # el piloto ha llegado: no suelta el coche rodando, lo para
+        elif self.crucero_paso(v, dt):
+            pass                                                 # la velocidad fija la lleva el coche (ayudas_juego.py)
         else:
             v.vel -= math.copysign(min(abs(v.vel), 1.8 * dt), v.vel)
         if getattr(self, "_pilotando", False) and (v.vel <= 0 or pygame.K_UP in t or pygame.K_DOWN in t) and not self.piloto_completo():
@@ -1045,7 +1051,7 @@ class Conduccion:
             self.rodadura.tono((.7 + velocidad / 40.) * rt * friccion)
         self._choques_jugador(v)
         self._sonar(v, dt)
-        if (pygame.K_LCTRL in t or pygame.K_RCTRL in t) and self.arma().get("automatica"):
+        if (pygame.K_LCTRL in t or pygame.K_RCTRL in t or self.rafaga_activa(True)) and self.arma().get("automatica"):
             self.atacar()
 
     def _frenada_auto(self, v, dt, freno):

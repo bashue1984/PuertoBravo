@@ -19,7 +19,7 @@ li { margin-bottom: .3em; }
 <h2>1. Onde está tudo</h2>
 <ul>
 <li><code>data\sonidos</code>: todos os efeitos sonoros, espalhados em subpastas.</li>
-<li><code>data\sonidos\por_defecto</code>: os sons padrão, um arquivo por som. Existem arquivos 587. Se algum estiver faltando ou você o excluir, o jogo o criará novamente.</li>
+<li><code>data\sonidos\por_defecto</code>: os sons padrão, um arquivo por som. Existem arquivos 592. Se algum estiver faltando ou você o excluir, o jogo o criará novamente.</li>
 <li><code>data\radio</code>: a música das estações de rádio, um arquivo por estação.</li>
 <li><code>data\radio\mi_musica</code>: sua própria estação. Copie aqui as músicas que você deseja.</li>
 <li><code>data\musica</code>: a música ambiente, com uma pasta por situação e diversas peças em cada.</li>
@@ -55,7 +55,7 @@ li { margin-bottom: .3em; }
 <p>Cada gravação tem um volume diferente. Para que isso não prejudique o equilíbrio do jogo, ao carregar um som que você alterou o jogo o coloca no mesmo nível que o original tinha: mede o trecho mais alto do seu arquivo, compara-o com o som original e aumenta ou diminui conforme necessário, sem deixá-lo cortar. Dessa forma, alguns passos não podem ser mais altos que um tiro ou um sinal sonoro inaudível. Você pode desligar isso em Opções, Som e música, equilibrando o volume dos sons alterados.</p>
 <p>Se um som específico ainda parecer alto ou baixo para você, vá para Opções, Som e música, Ajuste o volume de cada som. Eles estão todos lá, nos mesmos grupos da lista no final deste documento: Enter reproduz e as setas esquerda e direita diminuem ou aumentam, de 30 a 200 por cento. A busca por um som o encontra por uma palavra de seu nome, sem precisar saber em qual grupo ele está. O menu diz quantos sons você alterou, no total e em cada grupo, e permite retornar um único, um grupo inteiro ou todos eles ao volume padrão. A configuração é salva com suas opções e atende pelo nome do arquivo, para que não seja perdida quando você atualizar o jogo.</p>
 <h3>Ouvir qualquer som dentro do jogo</h3>
-<p>No menu principal e no menu de pausa, Aprender os sons tem os sons 587 do jogo: primeiro o grupo O mais importante, depois Procurar um som e depois todos eles, nos mesmos grupos da lista no final deste documento e na mesma ordem. Entre em um grupo e pressione Enter em um som: o jogo diz como se chama e o que significa, e joga sozinho, com o pack que você escolheu. Com Procurar um som você digita uma palavra, por exemplo sirene, e obtém todas as que a possuem no nome ou na explicação. É útil verificar como ficou uma de suas gravações sem precisar acionar o som durante a reprodução.</p>
+<p>No menu principal e no menu de pausa, Aprender os sons tem os sons 592 do jogo: primeiro o grupo O mais importante, depois Procurar um som e depois todos eles, nos mesmos grupos da lista no final deste documento e na mesma ordem. Entre em um grupo e pressione Enter em um som: o jogo diz como se chama e o que significa, e joga sozinho, com o pack que você escolheu. Com Procurar um som você digita uma palavra, por exemplo sirene, e obtém todas as que a possuem no nome ou na explicação. É útil verificar como ficou uma de suas gravações sem precisar acionar o som durante a reprodução.</p>
 
 <h2>3. Pacotes de som</h2>
 <p>Um pacote é uma pasta com arquivos com o mesmo nome dos sons do jogo. Os pacotes vão dentro de <code>data\sonidos</code>, cada um em sua subpasta, ao lado de <code>por_defecto</code>, e você os escolhe dentro do jogo em Opções, Som e música, Pacote de sons, com as setas esquerda e direita. A mudança é ouvida imediatamente e não afeta seus arquivos em <code>data\sonidos\por_defecto</code>: para voltar, escolha «default».</p>
@@ -64,7 +64,7 @@ li { margin-bottom: .3em; }
 <li>O volume de cada som do pacote é igual ao original, conforme explicado acima.</li>
 <li>Os pacotes que acompanham o jogo trazem exatamente os mesmos arquivos do <code>por_defecto</code>, com os mesmos nomes: nem um a mais e nem um a menos. Suas gravações são de domínio público (licença CC0) e vêm de kenney.nl, opengameart.org, freesound.org e bigsoundbank.com.</li>
 <li>Os tons dos canais interpretação de personagem (<code>chat_personaje</code>, <code>chat_fuera</code> e <code>chat_accion</code>) e o de espera pelo servidor (<code>espera_servidor</code>) são os padrões em cada pack, propositalmente: são um código de tons e isso ajuda se eles soarem sempre iguais.</li>
-<li>Os pacotes instalados como padrão são «Alternativo», com sons 587, «Envolvente», com sons 587, «Realista», com sons 587, «Retrô», com sons 587. Cada um traz todos os sons do jogo: substituem por gravações de domínio público tudo o que não é orientação, e mantêm o original para os sons de orientação: balizas, tons, semáforos, radar, localizadores e sons de lugares. O arquivo <code>CREDITOS.txt</code> de cada pacote diz de onde vem cada som e quais são originais.</li>
+<li>Os pacotes instalados como padrão são «Alternativo», com sons 592, «Envolvente», com sons 592, «Realista», com sons 592, «Retrô», com sons 592. Cada um traz todos os sons do jogo: substituem por gravações de domínio público tudo o que não é orientação, e mantêm o original para os sons de orientação: balizas, tons, semáforos, radar, localizadores e sons de lugares. O arquivo <code>CREDITOS.txt</code> de cada pacote diz de onde vem cada som e quais são originais.</li>
 </ul>
 <h3>Fazendo seu próprio pacote</h3>
 <ol>
@@ -130,10 +130,10 @@ li { margin-bottom: .3em; }
 
 <p>Existem 29 grupos:</p>
 <ol>
-<li>Orientação e GPS: 22 sons.</li>
+<li>Orientação e GPS: 23 sons.</li>
 <li>Sons de lugares: 38 sons.</li>
 <li>Movendo-se a pé e nadando: 27 sons.</li>
-<li>Veículos e condução: 30 sons.</li>
+<li>Veículos e condução: 32 sons.</li>
 <li>Avarias, oficina, gás e roubo de veículos: 12 sons.</li>
 <li>Barcos, helicópteros, trem, bonde e avião: 24 sons.</li>
 <li>Tunagem, saltos, paraquedas e mergulho: 27 sons.</li>
@@ -143,7 +143,7 @@ li { margin-bottom: .3em; }
 <li>Pessoas na rua e animais: 15 sons.</li>
 <li>Casa, cozinha e comida: 8 sons.</li>
 <li>Lojas, dinheiro e itens: 14 sons.</li>
-<li>Menus, telefone e alertas de jogos: 19 sons.</li>
+<li>Menus, telefone e alertas de jogos: 21 sons.</li>
 <li>Missões, trabalho, reputação e humor: 21 sons.</li>
 <li>Territórios e gangues: 14 sons.</li>
 <li>Jogo on-line e interpretação de personagem: 7 sons.</li>
@@ -161,7 +161,7 @@ li { margin-bottom: .3em; }
 <li>Substâncias e tráfico, apenas com conteúdo adulto: 17 sons.</li>
 </ol>
 <h3>Orientação e GPS</h3>
-<p>22 sons. Eles são a base da acessibilidade do jogo. Se você alterá-los, mantenha-os curtos, claros e fáceis de localizar no espaço. Os localizadores circulam a partir da posição de um objeto ou missão.</p>
+<p>23 sons. Eles são a base da acessibilidade do jogo. Se você alterá-los, mantenha-os curtos, claros e fáceis de localizar no espaço. Os localizadores circulam a partir da posição de um objeto ou missão.</p>
 <ul>
 <li><code>llegada</code>: Chegada. Você chegou ao seu destino ou completou uma etapa da missão. Dura 0.82 segundos.</li>
 <li><code>loc_casete</code>: Colecionável. Soa de uma das fitas cassete escondidas pela cidade ou de outro colecionável. Ele toca em loop. Dura 1.60 segundos.</li>
@@ -181,6 +181,7 @@ li { margin-bottom: .3em; }
 <li><code>semaforo_pio</code>: Semáforo, chilrear lento. Os carros na avenida estão parados: você pode atravessar a avenida caminhando para leste ou oeste. Dura 0.09 segundos.</li>
 <li><code>semaforo_tic</code>: Semáforo, tique-taque rápido. Os carros na rua estão parados: você pode atravessar a rua caminhando para o norte ou para o sul. Dura 0.03 segundos.</li>
 <li><code>sonar</code>: Sensor de proximidade. Ao dirigir, há um veículo à frente: ele emite um sinal sonoro mais rápido e mais alto quanto mais próximo estiver. É também o sinal sonoro frio ou quente ao procurar um tesouro. Dura 0.05 segundos.</li>
+<li><code>marcador_radar</code>: Seu marcador. Um duplo toque de madeira: o radar ou o explorador de mapas te dizem um dos seus marcadores pessoais, e soa de onde ele está. Também quando outro jogador te passa um. Dura 0.45 segundos.</li>
 <li><code>baliza_destino</code>: Sinal sonoro do destino. O GPS sinal sonoro muda para este som quando o próximo ponto já é o seu destino. É também o tom que marca o norte. Dura 0.53 segundos.</li>
 <li><code>baliza</code>: Sinal sonoro do GPS. Soa na direção do próximo ponto da rota. Quanto mais perto você estiver, mais rápido ele se repete. Dura 0.35 segundos.</li>
 <li><code>tono_auriculares</code>: Teste de fones de ouvido. Três batidas secas e brilhantes: soam pela esquerda, a direita, a frente ou atrás no teste de fones de ouvido do assistente de configuração. Dura 0.62 segundos.</li>
@@ -260,7 +261,7 @@ li { margin-bottom: .3em; }
 <li><code>aviso_coche</code>: Um carro parado à frente. Dois toques suaves numa lataria oca: você está andando em direção a um veículo parado, ou o scanner o encontra antes da parede. Soa a partir do carro. Dura 0.30 segundos.</li>
 </ul>
 <h3>Veículos e condução</h3>
-<p>30 sons. Os motores funcionam em loop e o jogo aumenta o tom com velocidade. Registre o motor em marcha lenta, em rpm constante.</p>
+<p>32 sons. Os motores funcionam em loop e o jogo aumenta o tom com velocidade. Registre o motor em marcha lenta, em rpm constante.</p>
 <ul>
 <li><code>choque</code>: Acidente grave. Uma pancada forte com o veículo: ele sofre danos. Dura 0.60 segundos.</li>
 <li><code>choque_leve</code>: Acidente leve. Um arranhão ou um leve impacto no veículo. Dura 0.30 segundos.</li>
@@ -292,6 +293,8 @@ li { margin-bottom: .3em; }
 <li><code>cinturon_quitar</code>: Soltar o cinto. Quem está com você solta o cinto antes de descer: o botão, o clique e a fita que se recolhe. Dura 0.85 segundos.</li>
 <li><code>suspension</code>: Suspensão. Em boa velocidade, as rodas passam de um piso para outro e as molas sentem. Não é o meio-fio: esse avisa que você está saindo da pista. Dura 0.34 segundos.</li>
 <li><code>marcha</code>: Troca de marcha. Seu veículo troca de marcha ao acelerar ou frear: o estalo da alavanca. Dura 0.26 segundos.</li>
+<li><code>crucero_soltar</code>: Velocidade fixa desligada. Um clique e dois bipes que descem: a velocidade volta a ser livre. Também quando você para uma rajada de tiros com um toque. Dura 0.50 segundos.</li>
+<li><code>crucero_fijar</code>: Velocidade fixa ligada. Um clique e dois bipes que sobem: o carro fica na velocidade que você fixou, sem segurar a seta para cima. Dura 0.50 segundos.</li>
 </ul>
 <h3>Avarias, oficina, gás e roubo de veículos</h3>
 <p>12 sons. O que acontece com um veículo quando você simplesmente não o está dirigindo.</p>
@@ -375,8 +378,8 @@ li { margin-bottom: .3em; }
 <li><code>espray</code>: Spray de gás de pimenta. Você usa o spray de defesa: o clique do botão e o chiado do gás sob pressão. Dura 0.70 segundos.</li>
 <li><code>disparo_escopeta</code>: Tiro de espingarda. Alguém dispara uma espingarda: um grande estrondo. Dura 0.70 segundos.</li>
 <li><code>disparo_corredera</code>: Tiro de espingarda com ação de bombeamento. Um estrondo profundo e, logo atrás, o deslizamento. Dura 1.10 segundos.</li>
-<li><code>disparo_pistola</code>: Tiro de pistola. Alguém dispara uma pistola. Dura 0.35 segundos.</li>
 <li><code>disparo_rafaga</code>: Tiro de pistola. Um tiro seco, muito curto, com repetição muito rápida. Dura 0.16 segundos.</li>
+<li><code>disparo_pistola</code>: Tiro de pistola. Alguém dispara uma pistola. Dura 0.35 segundos.</li>
 <li><code>disparo_silenciado</code>: Tiro de pistola silenciado. Um tiro abafado: quase ninguém ao redor ouve. Dura 0.12 segundos.</li>
 <li><code>disparo_revolver</code>: Tiro de revólver. Alguém dispara um revólver: mais profundo e mais forte que a pistola. Dura 0.50 segundos.</li>
 <li><code>disparo_rifle</code>: Tiro de rifle. Alguém dispara um rifle de precisão ou uma carabina: seco e com eco. Dura 0.80 segundos.</li>
@@ -494,19 +497,21 @@ li { margin-bottom: .3em; }
 <li><code>campanilla_tienda</code>: Sininho da porta da loja. Trabalhando atrás do balcão, entra um cliente: dois toques de sininho. Dura 0.90 segundos.</li>
 </ul>
 <h3>Menus, telefone e alertas de jogos</h3>
-<p>19 sons. Sons de interface curtos. Devem ser breves e discretos.</p>
+<p>21 sons. Sons de interface curtos. Devem ser breves e discretos.</p>
 <ul>
 <li><code>buho</code>: A noite cai. São nove da noite: uma coruja. Dura 1.60 segundos.</li>
 <li><code>notificacion</code>: Alerta. Alerta geral: uma nova missão, um destino definido ou uma mensagem. O que é é dito logo em seguida. Dura 0.54 segundos.</li>
 <li><code>gallo</code>: Amanhecer. São sete da manhã: um galo canta. Dura 1.10 segundos.</li>
 <li><code>aprender_teclas</code>: Aprender as teclas. O clique de uma tecla e duas notas suaves que sobem: você entra no modo para aprender as teclas, com Ctrl F1, ou sai dele. Dura 0.55 segundos.</li>
 <li><code>pasan_horas</code>: As horas passam. O tempo avança: você dorme, se esconde ou espera. Dura 1.85 segundos.</li>
+<li><code>agenda_aviso</code>: Aviso da agenda. Três notas que sobem, como o alarme do celular: chegou a hora de algo da sua agenda, ou falta pouco. O que é vem dito em seguida. Dura 1.00 segundos.</li>
 <li><code>movil</code>: Celular. Você abre o telefone ou recebe uma chamada ou mensagem. Dura 0.22 segundos.</li>
 <li><code>logro</code>: Conquista desbloqueada. Você ganhou uma das conquistas do jogo. Dura 1.05 segundos.</li>
 <li><code>reloj</code>: Contagem regressiva. Faltam menos de dez segundos: soa a cada segundo. Dura 0.03 segundos.</li>
 <li><code>error</code>: Erro. Você não pode fazer isso agora. Dura 0.22 segundos.</li>
 <li><code>guardado</code>: Jogo salvo. O jogo foi salvo. Dura 0.67 segundos.</li>
 <li><code>dialogo</code>: Linha de diálogo. Uma linha de diálogo começa. Dura 0.05 segundos.</li>
+<li><code>marcador_enviar</code>: Marcador enviado. Uma varredura que sobe: você passou um marcador para outro jogador. Dura 0.60 segundos.</li>
 <li><code>campanadas</code>: Meia-noite. Um novo dia começa: você cobra dos seus negócios e os preços mudam. Dura 4.20 segundos.</li>
 <li><code>menu_ajuste</code>: Menu, alterar um valor. Você altera o valor de uma opção para a esquerda ou para a direita. Dura 0.03 segundos.</li>
 <li><code>menu_ok</code>: Menu, escolher. Você escolhe uma opção em um menu. Dura 0.27 segundos.</li>

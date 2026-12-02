@@ -1,0 +1,323 @@
+{
+  "agenda": [
+    {
+      "id": "general",
+      "dias_vista": 7,
+      "antelacion_normal": 30,
+      "antelacion_pronto": 90,
+      "hora_dia": 9,
+      "margen": 45,
+      "dias_funciones": 1,
+      "ideas_max": 3,
+      "ideas_metros": 1500,
+      "max_recordatorios": 60,
+      "frases_aviso_antes": [
+        "Dentro de {minutos} minutos: {texto}."
+      ],
+      "frases_aviso_hora": [
+        "Agenda, es la hora: {texto}."
+      ],
+      "frases_aviso_dia": [
+        "Agenda, hoy: {texto}."
+      ],
+      "frases_al_cargar": [
+        "Hoy tienes {n} cosas en la agenda; la primera, {cuando}: {texto}."
+      ],
+      "frases_al_cargar_una": [
+        "Hoy tienes una cosa en la agenda, {cuando}: {texto}."
+      ],
+      "frases_sin_ideas": [
+        "Ahora no se me ocurre nada cerca. Prueba con la lista de lugares, con la L, o con las misiones del móvil."
+      ]
+    }
+  ],
+  "ideas_ahora": [
+    {
+      "id": "comer",
+      "texto": "Comer algo",
+      "tipos": [
+        "comida",
+        "pizzeria",
+        "bar",
+        "taberna"
+      ],
+      "desde": 7,
+      "hasta": 24,
+      "dinero_min": 15,
+      "prioridad": 2,
+      "necesidad": "hambre",
+      "necesidad_min": 45
+    },
+    {
+      "id": "curarte",
+      "texto": "Curarte: te falta salud",
+      "tipos": [
+        "hospital",
+        "farmacia"
+      ],
+      "desde": 0,
+      "hasta": 24,
+      "dinero_min": 0,
+      "salud_max": 60,
+      "prioridad": 3
+    },
+    {
+      "id": "mision",
+      "texto": "Empezar una misión de la historia",
+      "tipos": [
+        "mision"
+      ],
+      "desde": 0,
+      "hasta": 24,
+      "dinero_min": 0,
+      "prioridad": 2,
+      "sin_busqueda": true
+    },
+    {
+      "id": "banco",
+      "texto": "Guardar dinero en el banco",
+      "tipos": [
+        "banco"
+      ],
+      "desde": 8,
+      "hasta": 20,
+      "dinero_min": 3000,
+      "prioridad": 1
+    },
+    {
+      "id": "armeria",
+      "texto": "Comprar un arma, que no llevas ninguna",
+      "tipos": [
+        "armeria"
+      ],
+      "desde": 9,
+      "hasta": 21,
+      "dinero_min": 200,
+      "sin_armas": true,
+      "prioridad": 1
+    },
+    {
+      "id": "taxi",
+      "texto": "Ganar dinero de taxista",
+      "tipos": [
+        "taxi"
+      ],
+      "desde": 7,
+      "hasta": 23,
+      "dinero_min": 0,
+      "dinero_max": 500,
+      "prioridad": 1,
+      "sin_busqueda": true
+    },
+    {
+      "id": "empleo",
+      "texto": "Buscar trabajo en la oficina de empleo",
+      "tipos": [
+        "empleo"
+      ],
+      "desde": 9,
+      "hasta": 14,
+      "dinero_min": 0,
+      "dinero_max": 800,
+      "prioridad": 1
+    },
+    {
+      "id": "cine",
+      "texto": "Ver una película en el cine",
+      "tipos": [
+        "cine"
+      ],
+      "desde": 16,
+      "hasta": 24,
+      "dinero_min": 10,
+      "prioridad": 0
+    },
+    {
+      "id": "bolera",
+      "texto": "Echar unas partidas en la bolera",
+      "tipos": [
+        "bolera"
+      ],
+      "desde": 17,
+      "hasta": 25,
+      "dinero_min": 10,
+      "prioridad": 0
+    },
+    {
+      "id": "gimnasio",
+      "texto": "Entrenar en el gimnasio",
+      "tipos": [
+        "gimnasio",
+        "club_deportivo"
+      ],
+      "desde": 7,
+      "hasta": 22,
+      "dinero_min": 10,
+      "prioridad": 0
+    },
+    {
+      "id": "casino",
+      "texto": "Probar suerte en el casino",
+      "tipos": [
+        "casino"
+      ],
+      "desde": 20,
+      "hasta": 28,
+      "dinero_min": 200,
+      "prioridad": 0
+    },
+    {
+      "id": "pescar",
+      "texto": "Ir a pescar",
+      "tipos": [
+        "pesca"
+      ],
+      "desde": 5,
+      "hasta": 10,
+      "dinero_min": 0,
+      "prioridad": 0
+    },
+    {
+      "id": "ropa",
+      "texto": "Cambiar de ropa en una tienda",
+      "tipos": [
+        "ropa"
+      ],
+      "desde": 10,
+      "hasta": 21,
+      "dinero_min": 80,
+      "prioridad": 0
+    },
+    {
+      "id": "taller",
+      "texto": "Arreglar tu vehículo en un taller",
+      "tipos": [
+        "taller"
+      ],
+      "desde": 8,
+      "hasta": 20,
+      "dinero_min": 50,
+      "con": "vehiculo_danado",
+      "prioridad": 2
+    },
+    {
+      "id": "dormir",
+      "texto": "Dormir en una casa tuya",
+      "tipos": [
+        "casa"
+      ],
+      "desde": 23,
+      "hasta": 30,
+      "dinero_min": 0,
+      "propia": true,
+      "prioridad": 1
+    }
+  ],
+  "marcadores_personales": [
+    {
+      "id": "general",
+      "radar_metros": 250,
+      "maximo": 100,
+      "ofertas_max": 10,
+      "frases_recibido": [
+        "{nombre} te pasa un marcador: {marca}. Para aceptarlo, abre el móvil con M y entra en Marcadores personales."
+      ],
+      "frases_aceptado": [
+        "Marcador aceptado: {marca}. Ya está en tu lista."
+      ],
+      "frases_enviado": [
+        "Le pasas a {nombre} el marcador {marca}. Decide si lo acepta."
+      ],
+      "frases_llegas": [
+        "Ya estás en {localidad}: el GPS sigue hasta tu marcador {marca}."
+      ]
+    }
+  ],
+  "ayudas_juego": [
+    {
+      "id": "general",
+      "crucero_paso_kmh": 10,
+      "crucero_min_kmh": 10,
+      "crucero_freno": 0.45,
+      "tocado_pct": 80,
+      "malherido_pct": 50,
+      "a_punto_pct": 20,
+      "tono_lleno": 1.5,
+      "tono_vacio": 3.2,
+      "frases_crucero_puesto": [
+        "Velocidad fija: {kmh} kilómetros por hora. Fin la suelta."
+      ],
+      "frases_crucero_quitado": [
+        "Velocidad libre."
+      ],
+      "frases_rafaga_empieza": [
+        "Ráfaga."
+      ],
+      "frases_rafaga_para": [
+        "Alto el fuego."
+      ],
+      "frases_entero": [
+        "entero"
+      ],
+      "frases_tocado": [
+        "tocado"
+      ],
+      "frases_malherido": [
+        "malherido"
+      ],
+      "frases_a_punto": [
+        "a punto de caer"
+      ],
+      "frases_huyendo": [
+        "huyendo"
+      ]
+    }
+  ],
+  "temas_pantalla": [
+    {
+      "id": "clasico",
+      "nombre": "Los de siempre",
+      "fondo": "#000000",
+      "texto": "#ffffff",
+      "titulo": "#ffdc00",
+      "estado": "#aadcff",
+      "banda": "#191919"
+    },
+    {
+      "id": "amarillo_negro",
+      "nombre": "Amarillo sobre negro",
+      "fondo": "#000000",
+      "texto": "#ffff00",
+      "titulo": "#ffff00",
+      "estado": "#ffff00",
+      "banda": "#282800"
+    },
+    {
+      "id": "blanco_azul",
+      "nombre": "Blanco sobre azul",
+      "fondo": "#000078",
+      "texto": "#ffffff",
+      "titulo": "#ffffa0",
+      "estado": "#ffffff",
+      "banda": "#000046"
+    },
+    {
+      "id": "negro_blanco",
+      "nombre": "Negro sobre blanco",
+      "fondo": "#ffffff",
+      "texto": "#000000",
+      "titulo": "#000078",
+      "estado": "#000000",
+      "banda": "#e1e1e1"
+    },
+    {
+      "id": "blanco_negro",
+      "nombre": "Blanco sobre negro",
+      "fondo": "#000000",
+      "texto": "#ffffff",
+      "titulo": "#ffffff",
+      "estado": "#ffffff",
+      "banda": "#000000"
+    }
+  ]
+}

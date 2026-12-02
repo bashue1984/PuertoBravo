@@ -89,6 +89,9 @@ class App:
             pygame.key.set_repeat(0)
             self.fuente = pygame.font.SysFont("segoeui,arial", 26)
             self.fuente_g = pygame.font.SysFont("segoeui,arial", 38, bold=True)
+            from . import baja_vision
+            if baja_vision.en_uso(self.cfg):                  # la ventana para baja visión: letra, colores y tamaño (1.8.3)
+                baja_vision.aplicar_ventana(self)
             self._dibujar(tr("Cargando sonidos..."))
             self.voz.decir(tr('{NOMBRE}. Cargando, espera un momento.').format(NOMBRE=(NOMBRE)), True)
         registro.info("arranque", "Voz y mezclador listos", error_de_sonido=self.mez.error or "ninguno")
@@ -249,7 +252,7 @@ class App:
         if guardado and avisar:
             self.son("guardado")
             p = self.partida
-            self.decir(tr('Partida cargada. {describir}. Son las {hora_txt}. {objetivo_txt}').format(describir=(p.mundo.describir(p.j.x, p.j.y)), hora_txt=(p.hora_txt()), objetivo_txt=(p.objetivo_txt())), True)
+            self.decir(tr('Partida cargada. {describir}. Son las {hora_txt}. {objetivo_txt}').format(describir=(p.mundo.describir(p.j.x, p.j.y)), hora_txt=(p.hora_txt()), objetivo_txt=(p.objetivo_txt())) + p.agenda_al_cargar_txt(), True)      # y lo pendiente de hoy en la agenda (1.8.3)
         self.partida.al_entrar()
 
     def volver_al_menu(self):
@@ -361,6 +364,10 @@ class App:
     def _dibujar(self, forzar=None):
         if not self.pantalla:
             return
+        from . import baja_vision
+        if baja_vision.en_uso(self.cfg):                         # letra, colores, ventana y línea de estado (1.8.3)
+            baja_vision.dibujar(self, forzar or self.voz.ultimo(), NOMBRE)
+            return
         self.pantalla.fill((0, 0, 0))
         self.pantalla.blit(self.fuente_g.render(NOMBRE, True, (255, 220, 0)), (20, 14))
         texto = forzar or self.voz.ultimo()
@@ -404,9 +411,13 @@ class App:
                         self.con_foco = False
                     elif ev.type in (pygame.WINDOWFOCUSGAINED,):
                         self.con_foco = True
+                    elif ev.type == pygame.VIDEORESIZE:
+                        ultimo = None                              # la ventana grande, agrandada a mano: se vuelve a pintar
                 self.paso(dt)
-                if self.voz.ultimo() != ultimo:
+                self.t_dibujo = getattr(self, "t_dibujo", 0.0) - dt
+                if self.voz.ultimo() != ultimo or (self.cfg["vista_estado"] and self.t_dibujo <= 0):
                     ultimo = self.voz.ultimo()
+                    self.t_dibujo = 0.5                            # la línea de estado se pone al día sola
                     self._dibujar()
         except Exception:
             self._registrar_error()

@@ -254,7 +254,7 @@ class Combate:
         self.t_objetivo = 0.0
         if not callar:
             self.app.vibrar(0.0, 0.5, 60)                   # objetivo fijado
-            self.decir(tr("Fijado: ") + self.situar(o.x, o.y, o.nombre) + tr('. {len} en total.').format(len=(len(lista))), True)
+            self.decir(tr("Fijado: ") + self.situar(o.x, o.y, o.nombre) + tr('. {len} en total.').format(len=(len(lista))) + self.fijado_extra(o), True)
         return o
 
     def atacar(self):
@@ -346,7 +346,7 @@ class Combate:
                 self.son("bala_impacto", xy=(o.x + random.uniform(-2, 2), o.y + random.uniform(-2, 2)), ref=8, maxd=120, vol=0.6)
             return
         if self.cfg["aviso_acierto"]:                        # has dado: un toque agudo y un golpe corto en el mando
-            self.son("tono_objetivo", cat="interfaz", vol=0.45, tono=2.0)
+            self.son("tono_objetivo", cat="interfaz", vol=0.45, tono=self.tono_acierto(o, a["dano"]))      # más agudo cuanto menos le queda, con su opción
             self.app.vibrar(0.15, 0.8, 90)
         if isinstance(o, Vehiculo):
             self.son("bala_impacto", xy=(o.x, o.y), ref=10, maxd=150)
@@ -1076,7 +1076,7 @@ class Combate:
                 self.explosiones.remove(e)
                 self._estallar(e)
         t = self.app.teclas
-        if not j.veh and pygame.K_SPACE in t and self.arma().get("automatica"):
+        if not j.veh and (pygame.K_SPACE in t or self.rafaga_activa(False)) and self.arma().get("automatica"):
             self.atacar()
         o = self.objetivo
         if o is not None:

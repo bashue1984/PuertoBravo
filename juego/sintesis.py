@@ -1472,6 +1472,7 @@ def _ocio():
     _sonidos_foro_183_policia(S)
     _sonidos_investigacion_a(S)
     _sonidos_foro_183c(S)
+    _sonidos_investigacion_b(S)
     return S
 
 
@@ -3082,6 +3083,45 @@ def _sonidos_foro_183_policia(S):
     _poner(pi, _nota(784.0, 0.3, 0.12), 0.52, 0.45)
     _poner(pi, _nota(1046.5, 0.35, 0.15), 0.64, 0.5)
     S["caza_pista"] = _norm(_bordes(pi, 6), 0.55)
+
+
+def _sonidos_investigacion_b(S):
+    """La 1.8.3, para orientarse y no mantener teclas: el aviso de la agenda, el marcador en el radar, pasar un marcador a
+    otro jugador y la velocidad fija que se pone y se quita. Cada uno con su semilla (10150 a 10154), para no cambiar ningún otro."""
+    r = np.random.default_rng(10150)                             # la agenda: tres notas de campanilla que suben, como la alarma de un móvil
+    ag = np.zeros(int(SR * 1.0))
+    for k, f in enumerate((784.0, 988.0, 1319.0)):
+        nota = (_seno(f, 0.45) + 0.35 * _seno(f * 2.0, 0.45) + 0.12 * _seno(f * 3.01, 0.45)) * _decae(0.45, 0.16)
+        _poner(ag, nota, 0.02 + 0.16 * k, 0.6 + 0.1 * k)
+    ag += 0.01 * _filtro(r.standard_normal(len(ag)), 3000, 8000) * np.exp(-_t(1.0) / 0.2)
+    S["agenda_aviso"] = _norm(_bordes(ag, 6), 0.55)
+    r = np.random.default_rng(10151)                             # el marcador: un doble toque de madera hueca, cálido, distinto del radar
+    mr = np.zeros(int(SR * 0.45))
+    for k, f in enumerate((660.0, 990.0)):
+        toque = (_seno(f, 0.18) + 0.5 * _seno(f * 2.76, 0.18)) * _decae(0.18, 0.045, 0.001)
+        toque += 0.15 * _filtro(r.standard_normal(int(SR * 0.18)), 800, 4000) * _decae(0.18, 0.01, 0.001)
+        _poner(mr, toque, 0.01 + 0.12 * k, 0.8)
+    S["marcador_radar"] = _norm(_bordes(mr, 4), 0.6)
+    r = np.random.default_rng(10152)                             # pasar un marcador: un barrido corto hacia arriba, como un mensaje que se va
+    ms = np.zeros(int(SR * 0.6))
+    tb = _t(0.35)
+    barrido = np.sin(PI2 * np.cumsum(500.0 + 1700.0 * (tb / 0.35) ** 1.5) / SR) * np.sin(np.pi * tb / 0.35) ** 2
+    _poner(ms, barrido, 0.0, 0.6)
+    _poner(ms, _filtro(r.standard_normal(len(tb)), 2000, 7000) * np.sin(np.pi * tb / 0.35) ** 2, 0.0, 0.12)
+    _poner(ms, _seno(2200.0, 0.12) * _decae(0.12, 0.04), 0.36, 0.4)
+    S["marcador_enviar"] = _norm(_bordes(ms, 5), 0.5)
+    r = np.random.default_rng(10153)                             # la velocidad fija puesta: un clic del mando del volante y dos pitidos que suben
+    cf = np.zeros(int(SR * 0.5))
+    _poner(cf, _filtro(r.standard_normal(int(SR * 0.02)), 1500, 8000) * _decae(0.02, 0.004, 0.0005), 0.0, 0.5)
+    _poner(cf, _seno(1046.0, 0.09) * _decae(0.09, 0.05), 0.05, 0.5)
+    _poner(cf, _seno(1568.0, 0.14) * _decae(0.14, 0.07), 0.17, 0.55)
+    S["crucero_fijar"] = _norm(_bordes(cf, 4), 0.5)
+    r = np.random.default_rng(10154)                             # la velocidad fija quitada: el mismo clic y dos pitidos que bajan
+    cq = np.zeros(int(SR * 0.5))
+    _poner(cq, _filtro(r.standard_normal(int(SR * 0.02)), 1500, 8000) * _decae(0.02, 0.004, 0.0005), 0.0, 0.5)
+    _poner(cq, _seno(1568.0, 0.09) * _decae(0.09, 0.05), 0.05, 0.5)
+    _poner(cq, _seno(1046.0, 0.14) * _decae(0.14, 0.07), 0.17, 0.55)
+    S["crucero_soltar"] = _norm(_bordes(cq, 4), 0.5)
 
 
 def _sonidos_aliento_motos(S):

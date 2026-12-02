@@ -26,7 +26,7 @@ TECLAS = {
         (tr("Tabulador y Mayúsculas Tabulador"), tr("radar: recorre lo que hay alrededor, de lo más cercano a lo más lejano")),
         ("B", tr("pone el GPS y la baliza hacia lo último que dijo el radar. Si ya ibas a algún sitio, es un desvío: al subir a ese vehículo, llegar junto a esa persona, llegar a ese objeto o recogerlo, o llegar a ese lugar, "
               "el GPS vuelve solo a lo que llevabas, y lo dice")),
-        ("F6", tr("cambia el filtro del radar: todo, lugares, vehículos, personas u objetos")),
+        ("F6", tr("cambia el filtro del radar: todo, lugares, vehículos, personas, objetos o tus marcadores")),
         ("L", tr("lista de lugares de la ciudad para marcar un destino. Dentro de un grupo, Tabulador cambia el orden: alfabético, o de más cerca a más lejos. "
               "Con los horarios de los locales, F2 dice el horario del lugar y si ahora está abierto; F1 lo dice también, tras la descripción")),
         ("G", tr("repite la indicación del GPS. En una misión, sin destino marcado, vuelve a marcar lo que pide la misión; sin misión, recupera el último destino que quitaste")),
@@ -38,6 +38,7 @@ TECLAS = {
         ("F", tr("subir a un vehículo o bajarte. También a un tranvía parado en su parada o al tren parado en la estación, para llevártelo")),
         (tr("Mayúsculas F"), tr("en un servidor, sacar a otro jugador de su vehículo y quedártelo: tiene que ir despacio y estar a tu lado")),
         ("Q", tr("fija al enemigo más cercano; púlsala otra vez para pasar al siguiente. Mayúsculas Q fija a cualquiera")),
+        (tr("Inicio"), tr("cómo va el enemigo fijado: entero, tocado, malherido, a punto de caer o huyendo, y a cuántos metros está")),
         (tr("Números del 1 al 9"), tr("eligen arma. La coma pasa a la siguiente y Mayúsculas coma a la anterior")),
         ("0", tr("guarda el arma que llevas en la mano y te quedas con los puños, sin perderla: así nadie te pregunta por ella al hablar. Otra pulsación la vuelve a sacar")),
         ("I", tr("abre la lista de tus armas para elegir una")),
@@ -63,7 +64,7 @@ TECLAS = {
         (tr("Flechas"), tr("caminar. En modo brújula cada flecha va hacia un punto cardinal: arriba es norte, derecha es este. En modo giros, izquierda y derecha giran 45 grados y arriba avanza")),
         (tr("Mayúsculas izquierda con las flechas"), tr("correr. La Mayúsculas derecha no hace correr ni cambia entre andar y correr. Las combinaciones, como Mayúsculas N, valen con cualquiera de las dos y no cambian el paso")),
         (tr("W, A, S y D"), tr("escáner direccional: dice qué hay delante, a la izquierda, detrás y a la derecha, y a qué distancia está la pared")),
-        (tr("Espacio"), tr("atacar o disparar. Con armas automáticas, mantenla pulsada")),
+        (tr("Espacio"), tr("atacar o disparar. Con armas automáticas, mantenla pulsada; o, con el disparo automático con una pulsación de Opciones, una pulsación empieza la ráfaga y otra la para")),
         ("R", tr("recargar")),
         (tr("Mayúsculas R"), tr("el reproductor con auriculares, si lo has comprado: lo enciende y pasa de emisora, para oír la radio y tu música a pie. Una de las emisoras es apagado")),
         ("X", tr("agacharte o levantarte. Al agacharte te aciertan menos, pero vas más lento")),
@@ -95,6 +96,10 @@ TECLAS = {
         (tr("Mayúsculas Y"), tr("cómo conduce el piloto del GPS: normal; con prisa, que corre más y para en rojo; con mucha prisa, a toda velocidad y sin parar en los semáforos, para huir de la policía; o temerario, que además no frena por el que va delante")),
         ("E", tr("en conducción libre, endereza el coche hacia el punto cardinal más cercano")),
         ("W", tr("velocidad actual; volando, también la altura")),
+        (tr("Fin"), tr("en conducción asistida, deja el coche a la velocidad que llevas, sin mantener la flecha arriba; otra pulsación la suelta, y frenar también. "
+                     "Mayúsculas Fin la fija al límite de la ciudad")),
+        (tr("Mayúsculas Fin"), tr("en conducción asistida, fija la velocidad al límite de la ciudad")),
+        (tr("Mayúsculas flecha arriba y Mayúsculas flecha abajo"), tr("con la velocidad fija, la suben o la bajan de diez en diez kilómetros por hora")),
         ("S", tr("nitro, si tu vehículo lo lleva: un empujón corto, con su sonido, que gasta una carga. Las cargas se montan y se recargan en un taller")),
         (tr("Mayúsculas S"), tr("volando a buena altura en un helicóptero o una avioneta, y con un paracaídas comprado, saltar: hay que pulsarla dos veces, porque el aparato se pierde. "
                          "También es la salida de un aparato en apuros")),
@@ -104,7 +109,7 @@ TECLAS = {
         (tr("Mayúsculas E"), tr("arrancar o apagar el motor. Se apaga con el vehículo parado: no gasta combustible, no anda y no se oye, para esperar en silencio u oír la radio aparcado. Otra vez lo arranca, si queda combustible; muy dañado, puede costar")),
         ("H", tr("claxon")),
         ("R", tr("cambia de emisora. Mayúsculas R apaga la radio")),
-        (tr("Control"), tr("disparar desde el vehículo sin bajarte, con un arma de fuego en la mano: primero la Q fija a quien tengas cerca, y Control le dispara. La I cambia de arma. Con un arma automática, mantenla pulsada")),
+        (tr("Control"), tr("disparar desde el vehículo sin bajarte, con un arma de fuego en la mano: primero la Q fija a quien tengas cerca, y Control le dispara. La I cambia de arma. Con un arma automática, mantenla pulsada; o, con el disparo automático con una pulsación, una pulsación empieza la ráfaga y otra la para")),
         ("J", tr("empieza o termina un trabajo con el vehículo: taxi, ambulancia, autobús, coche patrulla o camión. Si eres agente de policía, en un coche patrulla empieza o termina el turno")),
         (tr("Mayúsculas J"), tr("habla con quien va contigo en el vehículo y da órdenes a los tuyos: con tu pareja o quien te acompaña de la vida social, la conversación de siempre; "
                                  "con tu banda y tus guardaespaldas, cubrirte, disparar por la ventanilla, no disparar, agacharse, bajarse a esperar y volver a subir, o disparar también a la policía. "

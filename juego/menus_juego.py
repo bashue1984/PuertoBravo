@@ -721,6 +721,28 @@ def menu_sucesos(app):
     app.abrir(m)
 
 
+def opciones_pantalla(app, lista_p, si_no):
+    """La ventana para baja visión (1.8.3, baja_vision.py): se aplica al momento."""
+    from . import baja_vision
+
+    def aplicar():
+        baja_vision.aplicar_ventana(app)
+        app._dibujar()
+    return [
+        lista_p("vista_letra", tr("Tamaño de la letra"), {"normal": tr("normal"), "grande": tr("grande"), "muy_grande": tr("muy grande"), "enorme": tr("enorme")},
+                tr("El tamaño del texto de la ventana, que es lo último que ha dicho el juego. Enorme es más de tres veces el normal. Se aplica al momento. Cámbialo con las flechas izquierda y derecha."),
+                muestra=aplicar),
+        lista_p("vista_colores", tr("Colores"), {"clasico": tr("los de siempre, blanco sobre negro"), "amarillo_negro": tr("amarillo sobre negro"),
+                                                 "blanco_azul": tr("blanco sobre azul"), "negro_blanco": tr("negro sobre blanco, claro"), "blanco_negro": tr("blanco sobre negro, de alto contraste")},
+                tr("La combinación de colores del texto y del fondo. Se aplica al momento. Cámbialo con las flechas izquierda y derecha."), muestra=aplicar),
+        lista_p("vista_ventana", tr("Tamaño de la ventana"), {"normal": tr("normal"), "grande": tr("grande, y se puede agrandar o maximizar"), "completa": tr("pantalla completa")},
+                tr("Normal es la ventana de siempre. Grande se puede agrandar arrastrando el borde o maximizar. Pantalla completa ocupa toda la pantalla. Se aplica al momento. Cámbialo con las flechas izquierda y derecha."),
+                muestra=aplicar),
+        si_no("vista_estado", tr("Línea de estado en la ventana"),
+              tr("Con sí, abajo en la ventana se ve siempre tu salud, tu dinero, la búsqueda de la policía, la hora y adónde va el GPS. Solo se ve: no se lee."), al_cambiar=aplicar),
+    ]
+
+
 def _clave(o, clave):
     """Apunta en la opción qué opción de la configuración cambia: así se pueden recorrer (asistente.py, Lo que has cambiado)."""
     o.clave = clave
@@ -963,6 +985,8 @@ def opciones(app, abrir=True, construir=False):
                          "unos segundos de espera al empezar y el resto mientras juegas. Con no, o si tu equipo no puede con el generador, esas frases las dice tu lector de pantalla. ") + __import__("juego.vozgen", fromlist=["x"]).motivo(),
                   depende="voces_grabadas"),
         ], tr("Con qué voz habla el juego.")),
+        seccion(tr("Pantalla para baja visión"), opciones_pantalla(app, lista_p, si_no),
+                tr("Para quien ve algo: el tamaño de la letra, los colores, el tamaño de la ventana y una línea de estado. Quien juega solo con el lector no nota nada.")),
         seccion(tr("Sonido y música"), [
             vol("vol_maestro", tr("Volumen general"), tr("Sube o baja a la vez todo el sonido del juego, de diez en diez. La voz de tu lector de pantalla no cambia. Al cambiarlo suena una muestra. Cámbialo con las flechas izquierda y derecha.")),
             vol("vol_efectos", tr("Volumen de efectos"), tr("Los sonidos de lo que pasa a tu alrededor: motores, pasos, disparos, puertas y golpes. Al cambiarlo suena una muestra. Cámbialo con las flechas izquierda y derecha.")),
@@ -1069,6 +1093,10 @@ def opciones(app, abrir=True, construir=False):
                   "Si te busca la policía, no se para nunca. Con no, sigues andando sin esperar, y tienes que estar atent[o|a] tú al tráfico.")),
             lista("conduccion", tr("Conducción"), tr("También se cambia durante el juego con F2.")),
             si_no("frenada_auto", tr("Frenada automática ante el tráfico"), tr("En conducción asistida, el coche frena solo para no chocar con el vehículo de delante. Mantén A para adelantarlo."), depende=ASISTIDA),
+            si_no("crucero", tr("Mantener la velocidad con una tecla"),
+                  tr("En conducción asistida, la tecla Fin deja el coche a la velocidad que llevas, sin mantener la flecha arriba, y otra pulsación la suelta. "
+                     "Mayúsculas Fin la fija al límite de la ciudad, y con la velocidad fija, Mayúsculas flecha arriba y Mayúsculas flecha abajo la suben y la bajan de diez en diez. "
+                     "Frenar la suelta; acelerar no: al soltar la flecha arriba se queda fija la nueva. La frenada automática sigue frenando por el que va delante. Con no, la tecla Fin no hace nada.")),
             si_no("motor_al_subir", tr("Arrancar el motor al subir"), tr("Con sí, como viene, el motor arranca solo al subir. Con no, subes con el motor apagado y lo arrancas tú con Mayúsculas E; un coche forzado, sin llave, tarda un momento en arrancar porque hay que hacerle el puente. Un vehículo que dejaste apagado sigue apagado al volver, con sí o con no, y uno que le quitas a su conductor sigue en marcha.")),
             si_no("sonar", tr("Sensor de proximidad al volante"), tr("Al volante, pita cuando tienes un obstáculo cerca: más agudo cuanto más cerca, y por el lado en que está. Al activarlo se oye una muestra."),
                   al_cambiar=lambda: cfg["sonar"] and app.mez.sonar("sonar", cat="interfaz", vol=0.6)),
@@ -1143,6 +1171,14 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con sí, mientras sigues un destino marcado en el GPS, el juego te dice cuándo y hacia dónde girar. Con no, no dice nada por el camino y solo te guía la baliza, si la tienes activada.")),
             si_no("baliza", tr("Baliza sonora del GPS"), tr("Un toque que suena desde la dirección que tienes que seguir. Al activarla se oye una muestra."),
                   al_cambiar=lambda: cfg["baliza"] and app.mez.sonar("baliza", cat="interfaz", vol=0.8)),
+            lista_p("agenda_avisos", tr("Recordatorios de la agenda"),
+                    {"normal": tr("un rato antes y a la hora"), "pronto": tr("con más antelación y a la hora"), "solo_tuyos": tr("solo tus recordatorios"), "nada": tr("ninguno")},
+                    tr("La agenda está en el móvil y junta lo que tiene día y hora: tus recordatorios y lo que pone el juego, como quedadas, misas, partidos, funciones, juicios, libros que devolver o cobros. "
+                       "Con un rato antes y a la hora, avisa con su sonido media hora antes y al llegar la hora; con más antelación, hora y media antes. Lo que solo tiene día se avisa por la mañana. "
+                       "Solo tus recordatorios calla lo del juego, y ninguno no avisa de nada: la agenda sigue en el móvil. Cámbialo con las flechas izquierda y derecha."),
+                    muestra=lambda: cfg["agenda_avisos"] != "nada" and app.mez.sonar("agenda_aviso", cat="interfaz")),
+            si_no("agenda_al_cargar", tr("Decir lo pendiente al cargar la partida"),
+                  tr("Con sí, al cargar una partida, después de dónde estás, la hora y el objetivo, se dice cuántas cosas te quedan hoy en la agenda y cuál es la primera.")),
             si_no("anunciar_lugares", tr("Anunciar los lugares al llegar a su puerta"),
                   tr("Con sí, al llegar a la puerta de un lugar se dice cuál es y, si allí empieza una misión, que puedes empezarla con Intro. Con no, no se dice nada al llegar.")),
             si_no("anunciar_cruces", tr("Anunciar los cruces"),
@@ -1175,6 +1211,16 @@ def opciones(app, abrir=True, construir=False):
             si_no("sin_policia", tr("Asistencia: sin policía"), tr("Los delitos no cuentan y nadie te persigue.")),
             si_no("aviso_acierto", tr("Aviso al dar en el blanco"), tr("Cada vez que aciertas a un enemigo o a un vehículo suena un toque agudo y el mando da un golpe corto. Al fijar un objetivo con la Q, el mando también avisa."),
                   al_cambiar=lambda: cfg["aviso_acierto"] and app.mez.sonar("tono_objetivo", cat="interfaz", vol=0.45, tono=2.0)),
+            si_no("acierto_segun_vida", tr("El acierto suena según la vida que le queda"),
+                  tr("Con el aviso al dar en el blanco puesto, el toque suena más agudo cuanto menos vida le queda a quien le das: grave si está entero y muy agudo si está a punto de caer. Al activarlo se oyen los dos extremos."),
+                  al_cambiar=lambda: cfg["acierto_segun_vida"] and (app.mez.sonar("tono_objetivo", cat="interfaz", vol=0.45, tono=1.5), app.mez.sonar("tono_objetivo", cat="interfaz", vol=0.45, tono=3.2))),
+            lista_p("fijado_estado", tr("Decir cómo va el enemigo fijado"),
+                    {"normal": tr("al fijarlo y cada vez que cambia"), "poco": tr("solo al fijarlo"), "nada": tr("solo con la tecla Inicio")},
+                    tr("Si está entero, tocado, malherido, a punto de caer o huyendo. Al fijarlo con la Q se dice; con la opción de serie, también cada vez que cambia. "
+                       "La tecla Inicio lo dice siempre, con los metros a los que está. Cámbialo con las flechas izquierda y derecha.")),
+            si_no("disparo_alterno", tr("Disparo automático con una pulsación"),
+                  tr("Con un arma automática, una pulsación de Espacio, o de Control al volante, empieza a disparar en ráfaga sin mantenerla, y otra pulsación para. "
+                     "También para al cambiar de arma, al subir o bajar del vehículo y al quedarte sin munición. Con no, se mantiene pulsada, como siempre.")),
             si_no("fuego_amigo", tr("Fuego amigo: puedes herir a tu perro, a tus guardaespaldas y a tu banda"),
                   tr("Con sí, que es lo realista, tus balas y tus explosivos les hacen daño: el perro te coge miedo hasta que hagáis las paces, y tu gente aguanta dos avisos antes de volverse contra ti. "
                   "Con no, no se les puede apuntar ni herir, ni por accidente.")),
@@ -1965,7 +2011,10 @@ def movil(p):
                               "Para que te curen, la ambulancia está en Servicios.")),
                  Opcion(tr("Misiones disponibles"), misiones, ayuda=tr("Las misiones que puedes hacer ahora, con dónde empieza cada una. Intro marca el sitio en el GPS.")),
                  Opcion(tr("Diario: lo que ha pasado y repetir misiones"), diario,
-                        ayuda=tr("Un resumen de por dónde vas en la historia y la lista de las misiones que has hecho. Desde ahí puedes repetir cualquiera."))]
+                        ayuda=tr("Un resumen de por dónde vas en la historia y la lista de las misiones que has hecho. Desde ahí puedes repetir cualquiera.")),
+                 Opcion(lambda: tr("Agenda: {r}").format(r=p.agenda_resumen()), lambda: __import__("juego.agenda", fromlist=["x"]).menu_agenda(p),
+                        ayuda=tr("Todo lo que tiene día y hora, por orden: tus recordatorios y lo que pone el juego, como quedadas, misas, partidos, funciones, juicios, libros que devolver o cobros. "
+                              "Desde ahí añades recordatorios, y en Ideas para ahora tienes qué hacer cerca, si no sabes qué hacer."))]
         if p.mision or p.trabajo:
             lista.insert(1, Opcion(tr("Volver al objetivo: marcarlo en el GPS y en el radar"), volver_al_objetivo,
                                    ayuda=tr("Deja cualquier desvío y vuelve a marcar en el GPS lo que pide ahora la misión o el trabajo. Si está cerca, lo deja elegido en el radar. "
@@ -1977,7 +2026,7 @@ def movil(p):
         lista += [Opcion(tr("Lugares y GPS"), lambda: lista_lugares(p), ayuda=tr("Todos los lugares de la localidad, por grupos y con dónde está cada uno. Intro sobre uno lo marca en el GPS.")),
                   Opcion(tr("Explorar el mapa con el cursor"), lambda: app.abrir(ExploradorMapa(app, p)), ayuda=tr("Recorre la localidad cruce a cruce sin mover al personaje. También se abre con F9.")),
                   Opcion(tr("Marcadores personales"), lambda: mx.marcadores(p),
-                         ayuda=tr("Guarda el punto donde estás para volver luego con el GPS, ve a uno que ya guardaste o borra el último.")),
+                         ayuda=tr("Guarda el punto donde estás con su nombre y una nota, ve a cualquiera con el GPS aunque esté en otra localidad, cámbialos, bórralos o pásaselos a un amigo. Salen en el radar y en el explorador de mapa.")),
                   Opcion(tr("Dónde está mi vehículo"), lambda: (app.cerrar(menu), p.localizar_vehiculo()),
                          ayuda=tr("Dice dónde dejaste el vehículo del que te bajaste y lo marca en el GPS. Si ibas a otro sitio, al llegar al vehículo el GPS vuelve solo a ese destino. "
                                "Sin abrir el móvil, se hace con Mayúsculas L. Si tienes más vehículos, están todos en Mis vehículos.")),

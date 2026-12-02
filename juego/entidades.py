@@ -29,7 +29,9 @@ class Jugador:
         self.guardaespaldas = 0
         self.hab = {"conduccion": 0.0, "punteria": 0.0, "resistencia": 0.0, "pesca": 0.0}
         self.logros = []
-        self.marcadores = []
+        self.marcadores = []         # tus marcadores: [{"nombre", "nota", "mapa", "x", "y"}] (marcadores.py)
+        self.agenda = []             # tus recordatorios: [{"id", "texto", "min", "repite", "lugar"}] (agenda.py, 1.8.3)
+        self.agenda_vistos = []      # los avisos de la agenda ya dados, para no repetirlos
         self.perro = ""
         self.perro_hambre = 0.0      # de 0, recién comido, a 100
         self.perro_confianza = 100.0  # de 0 a 100: baja si le haces daño o pasa hambre

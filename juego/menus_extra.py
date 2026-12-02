@@ -108,47 +108,9 @@ def ruleta(p):
 
 # ==================================================================== marcadores
 def marcadores(p):
-    app = p.app
-    j = p.j
-
-    def guardar():
-        x, y = p.pos()
-        n = len(j.marcadores) + 1
-        nombre = tr('Marcador {n}: {describir}').format(n=(n), describir=(p.mundo.describir(x, y)))
-        j.marcadores.append({"nombre": nombre, "mapa": p.mundo.id, "x": x, "y": y})
-        app.son("guardado")
-        m.refrescar(False)
-        app.decir(tr('Guardado: {nombre}.').format(nombre=(nombre)), True)
-
-    def ir(k):
-        def f():
-            mk = j.marcadores[k]
-            if mk["mapa"] != p.mundo.id:
-                app.son("error")
-                app.decir(tr('Ese marcador está en {nombre}. Viaja primero allí.').format(nombre=(p.mapas[mk['mapa']].nombre)), True)
-                return
-            _volver_al_juego(p)
-            p.fijar_gps(mk["x"], mk["y"], mk["nombre"], radio=6)
-        return f
-
-    def borrar():
-        if not j.marcadores:
-            app.decir(tr("No hay marcadores."), True)
-            return
-        j.marcadores.pop()
-        m.refrescar(False)
-        app.decir(tr("Último marcador borrado."), True)
-
-    def ops():
-        lista = [Opcion(tr("Guardar un marcador en mi posición actual"), guardar, ayuda=tr("Recuerda este punto exacto para volver luego con el GPS."))]
-        for k, mk in enumerate(j.marcadores):
-            donde = "" if mk["mapa"] == p.mundo.id else tr(', en {nombre}').format(nombre=(p.mapas[mk['mapa']].nombre))
-            lista.append(Opcion(tr('Ir a {nombre}{donde}').format(nombre=(mk['nombre']), donde=(donde)), ir(k),
-                                ayuda=tr("Vuelves al juego con el GPS puesto hacia ese punto. Si está en otra localidad, primero tienes que viajar allí.")))
-        lista.append(Opcion(tr("Borrar el último marcador"), borrar, ayuda=tr("Quita el marcador que guardaste el último. Los demás se quedan como están.")))
-        return lista
-    m = Menu(app, tr("Marcadores personales"), ops)
-    app.abrir(m)
+    """Los marcadores personales: ahora con nombre, nota, lista, GPS a otra localidad, radar y compartir (marcadores.py, 1.8.3)."""
+    from . import marcadores as mc
+    mc.menu(p)
 
 
 # ===================================================================== servicios

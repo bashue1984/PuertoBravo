@@ -48,7 +48,7 @@ li { margin-bottom: .3em; }
 <li><kbd>F9</kbd>: explorador de mapas: move-se pela cidade com um cursor, interseção por interseção, sem mover o personagem. Tab indica os locais próximos ao cursor e Enter define o destino.</li>
 <li><kbd>Guia e Shift Tab</kbd>: radar: varre o que está ao seu redor, do mais próximo ao mais distante.</li>
 <li><kbd>B</kbd>: define o GPS e o farol para a última coisa que o radar disse. Se você já estava indo para algum lugar, é um desvio: quando você entra naquele veículo, chega naquela pessoa, chega naquele objeto ou pega, ou chega naquele lugar, o GPS volta para o que você tinha, e diz isso.</li>
-<li><kbd>F6</kbd>: muda o filtro do radar: tudo, lugares, veículos, pessoas ou objetos.</li>
+<li><kbd>F6</kbd>: muda o filtro do radar: tudo, lugares, veículos, pessoas, objetos ou seus marcadores.</li>
 <li><kbd>L</kbd>: lista de lugares da cidade para marcar um destino. Dentro de um grupo, Tab muda a ordem: alfabética, ou do mais perto ao mais longe. Com os horários dos locais, F2 diz o horário do lugar e se agora está aberto; F1 também diz, depois da descrição.</li>
 <li><kbd>G</kbd>: repete a instrução GPS. Numa missão, sem destino definido, define novamente o que a missão pede; sem missão, ele recupera o último destino que você removeu.</li>
 <li><kbd>Shift G</kbd>: remove o destino GPS. Se você estava em um desvio, o GPS volta ao que você tinha; outra pressão remove isso também.</li>
@@ -58,6 +58,7 @@ li { margin-bottom: .3em; }
 <li><kbd>F</kbd>: entrar num veículo ou sair dele. Também num bonde parado na sua parada ou no trem parado na estação, para levá-lo.</li>
 <li><kbd>Shift F</kbd>: em um servidor, tire outro jogador do veículo e pegue-o: ele tem que ir devagar e estar ao seu lado.</li>
 <li><kbd>Q</kbd>: trava no inimigo mais próximo; pressione-o novamente para passar para o próximo. Shift Q trava em qualquer um.</li>
+<li><kbd>Home</kbd>: como está o inimigo travado: intacto, atingido, muito ferido, prestes a cair ou fugindo, e a quantos metros está.</li>
 <li><kbd>Números 1 a 9</kbd>: escolha uma arma. A vírgula vai para o próximo e muda a vírgula para o anterior.</li>
 <li><kbd>0</kbd>: guarda a arma que você tem na mão e fica com os punhos, sem perdê-la: assim ninguém pergunta por ela quando você conversa. Outra pressão a saca de novo.</li>
 <li><kbd>I</kbd>: abre a lista de suas armas para que você possa escolher uma.</li>
@@ -82,7 +83,7 @@ li { margin-bottom: .3em; }
 <li><kbd>Teclas de seta</kbd>: caminhar. No modo bússola, cada seta vai em direção a um ponto cardeal: para cima é o norte, para a direita é o leste. No modo de giro, vire à esquerda e à direita 45 graus e para cima avança.</li>
 <li><kbd>Esquerda Shift com as teclas de seta</kbd>: correr. A tecla Shift direita não faz você correr nem alternar entre caminhar e correr. Combinações, como Shift N, funcionam com qualquer um deles e não alteram o ritmo.</li>
 <li><kbd>W, A, S e D</kbd>: scanner direcional: diz o que está à frente, à esquerda, atrás e à direita, e a que distância está a parede.</li>
-<li><kbd>Espaço</kbd>: atacar ou atirar. Com armas automáticas, segure-o.</li>
+<li><kbd>Espaço</kbd>: atacar ou atirar. Com armas automáticas, mantenha pressionada; ou, com o disparo automático com um toque em Opções, um toque começa a rajada e outro a para.</li>
 <li><kbd>R</kbd>: recarregar.</li>
 <li><kbd>Shift R</kbd>: o reprodutor de música com fones de ouvido, se você comprou: ele liga e muda de estação, para que você possa ouvir o rádio e sua música a pé. Uma das estações está desligada.</li>
 <li><kbd>X</kbd>: agache-se ou levante-se. Ao agachar você é menos atingido, mas se move mais devagar.</li>
@@ -111,6 +112,9 @@ li { margin-bottom: .3em; }
 <li><kbd>Shift Y</kbd>: como dirige o piloto automático GPS: normal; com pressa, que corre mais e para no vermelho; com muita pressa, a toda velocidade e sem parar nos semáforos, para fugir da polícia; ou imprudente, que além disso não freia pelo carro da frente.</li>
 <li><kbd>E</kbd>: em condução livre, endireita o carro em direção ao ponto cardeal mais próximo.</li>
 <li><kbd>W</kbd>: velocidade atual; voando, também a altura.</li>
+<li><kbd>End</kbd>: na direção assistida, deixa o carro na velocidade em que você está, sem segurar a seta para cima; outro toque a solta, e frear também. Shift End a fixa no limite da cidade.</li>
+<li><kbd>Shift End</kbd>: na direção assistida, fixa a velocidade no limite da cidade.</li>
+<li><kbd>Shift seta para cima e Shift seta para baixo</kbd>: com a velocidade fixa, sobem ou baixam de dez em dez quilômetros por hora.</li>
 <li><kbd>S</kbd>: nitro, se o seu veículo tiver: um impulso curto, com seu som, que gasta uma carga. As cargas são instaladas e recarregadas numa oficina.</li>
 <li><kbd>Shift S</kbd>: voando a boa altura em um helicóptero ou uma avioneta, e com um paraquedas comprado, saltar: é preciso pressioná-la duas vezes, porque a aeronave se perde. Também é a saída de uma aeronave em apuros.</li>
 <li><kbd>Rampas</kbd>: há rampas escondidas pelos mapas. Ao se aproximar bem alinhad[o|a], o jogo diz a quantos metros ela está e a que velocidade é preciso ir, e um toque metálico se repete, mais agudo quando você já está nessa velocidade. Entre reto e caia na pista para que o salto conte como limpo. Os que você já fez estão no telefone, em Acrobacias, medalhas e mergulho.</li>
@@ -118,7 +122,7 @@ li { margin-bottom: .3em; }
 <li><kbd>Shift E</kbd>: ligar ou desligar o motor. Desliga com o veículo parado: não gasta combustível, não anda e não faz barulho, para esperar em silêncio ou ouvir o rádio estacionado. Outra vez liga, se houver combustível; muito danificado, pode custar.</li>
 <li><kbd>H</kbd>: buzina.</li>
 <li><kbd>R</kbd>: muda de estação. Shift R desliga o rádio.</li>
-<li><kbd>Ctrl</kbd>: atire do veículo sem sair, com uma arma de fogo na mão: primeiro Q mira em quem está por perto e Ctrl atira. Eu troco de arma. Com uma arma automática, segure-a.</li>
+<li><kbd>Ctrl</kbd>: atirar do veículo sem descer, com uma arma de fogo na mão: primeiro o Q trava em quem estiver perto, e Ctrl atira nele. O I muda de arma. Com uma arma automática, mantenha pressionada; ou, com o disparo automático com um toque, um toque começa a rajada e outro a para.</li>
 <li><kbd>J</kbd>: inicia ou termina um trabalho com o veículo: táxi, ambulância, ônibus, viatura ou caminhão. Se você é policial, em uma viatura começa ou termina o turno.</li>
 <li><kbd>Shift J</kbd>: conversa com quem vai com você no veículo e dá ordens aos seus: com o seu par ou quem acompanha você da vida social, a conversa de sempre; com a sua gangue e os seus guarda-costas, dar cobertura, atirar pela janela, não atirar, abaixar-se, descer para esperar e voltar a subir, ou atirar também na polícia. Também de passageiro, com o seu motorista ou o seu par ao volante.</li>
 <li><kbd>X</kbd>: num caminhão de bombeiros, abre ou fecha a mangueira: apaga os fogos e os veículos em chamas que estiverem perto e encharca quem passar; o tanque se enche no quartel dos bombeiros. Num guincho, engata o carro parado que estiver logo à frente ou atrás, e outro toque o solta: numa oficina pagam o serviço e num ferro-velho compram o carro. Numa ambulância, parada, abre a maca para subir ou descer o ferido, e outro toque a recolhe.</li>
@@ -418,6 +422,11 @@ li { margin-bottom: .3em; }
 <li>Onde está seu veículo e marque no GPS.</li>
 <li>Onde estou, com coordenadas.</li>
 <li>Alterar o filtro do radar.</li>
+<li>Como está o inimigo travado.</li>
+<li>Velocidade fixa: fixá-la ou soltá-la. Somente ao volante.</li>
+<li>Velocidade fixa no limite da cidade. Somente ao volante.</li>
+<li>Subir a velocidade fixa. Somente ao volante.</li>
+<li>Baixar a velocidade fixa. Somente ao volante.</li>
 <li>Repita a última mensagem.</li>
 <li>Vá para a primeira mensagem do histórico.</li>
 <li>Ir para a última mensagem do histórico.</li>

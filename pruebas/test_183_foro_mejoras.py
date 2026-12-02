@@ -411,11 +411,11 @@ def test_los_datos_y_el_editor(robot):
 
 def test_los_sonidos_nuevos_en_todos_los_packs(robot):
     S = sintesis.generar()
-    assert set(NUEVOS) <= set(S) and sintesis.VERSION_CACHE >= 44 and len(S) == 587
+    assert set(NUEVOS) <= set(S) and sintesis.VERSION_CACHE >= 44 and len(S) == 592
     for n in NUEVOS:
         assert n in catalogo_sonidos.FICHAS, n
     for carpeta in ("por_defecto", "alternativo", "envolvente", "realista", "retro"):
         archivos = set(sintesis.archivos_de(os.path.join(rutas.DATA, "sonidos", carpeta)))
-        assert set(NUEVOS) <= archivos and len(archivos) == 587, carpeta
+        assert set(NUEVOS) <= archivos and len(archivos) == 592, carpeta
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
     assert set(NUEVOS) <= set(sintesis.archivos_de(genny))
