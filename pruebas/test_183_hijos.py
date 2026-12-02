@@ -604,12 +604,12 @@ def test_sonidos_nuevos_en_todos_los_packs():
     import os
     from juego import catalogo_sonidos, rutas, sintesis
     S = sintesis.generar()
-    assert set(NUEVOS) <= set(S) and sintesis.VERSION_CACHE >= 47 and len(S) == 602
+    assert set(NUEVOS) <= set(S) and sintesis.VERSION_CACHE >= 47 and len(S) == 607
     for pack in ("por_defecto", "alternativo", "envolvente", "realista", "retro"):
         archivos = set(sintesis.archivos_de(os.path.join(rutas.PACKS, pack)))
-        assert set(NUEVOS) <= archivos and len(archivos) == 602, pack
+        assert set(NUEVOS) <= archivos and len(archivos) == 607, pack
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
-    assert set(NUEVOS) <= set(sintesis.archivos_de(genny)) and len(sintesis.archivos_de(genny)) == 602
+    assert set(NUEVOS) <= set(sintesis.archivos_de(genny)) and len(sintesis.archivos_de(genny)) == 607
     assert set(NUEVOS) <= set(catalogo_sonidos.FICHAS)
     assert all(catalogo_sonidos.grupo_de(n) == [g[2] for g in catalogo_sonidos.GRUPOS].index("familia") for n in NUEVOS)
 

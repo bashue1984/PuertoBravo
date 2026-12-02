@@ -198,6 +198,9 @@ POR_DEFECTO = {
     "tener_hijos": False,          # los hijos de las parejas (1.8.3, issue 78, familia.py): embarazo o adopción, crianza, custodia
     "familia_ritmo": "normal",     # cuánto duran el embarazo y las etapas de los hijos: normal, rapido o lento (familia.py)
     "familia_cuidados": "normal",  # cuánto te necesitan tus hijos: normal, poco, mucho o nada (familia.py)
+    "citas_vuelven": "normal",     # Brava Cita: cuándo vuelven los perfiles que pasaste (normal, pronto, tarde o nunca) (1.8.3, issue 82)
+    "mascotas_perdidas": "normal", # las mascotas perdidas de El Muelle: normal, a_menudo, poco o nunca (1.8.3, issue 82, mascotas.py)
+    "confesion_misa": "esperar",   # si falta poco para la misa, el sacerdote te pide que vuelvas al terminar (esperar) o te confiesa igual (libre) (1.8.3, issue 82)
     "hijos_noches": "noches",      # con el contenido para adultos: buscar un bebé se decide en cada noche juntos (noches) o llega solo con los días (aparte) (1.8.3)
     "guardias_robo": False,        # los vigilantes de una misión de sigilo te persiguen al coger lo que guardaban (1.8.2, robo_guardias.py)
     "vida_iglesias": True,         # la vida en las iglesias (1.8.1): misa, confesión, fiestas, coro, boda por la iglesia y, por el lado oscuro, el cepillo y la congregación
@@ -256,6 +259,9 @@ OPCIONES = {
     "familia_ritmo": ["normal", "rapido", "lento"],
     "familia_cuidados": ["normal", "poco", "mucho", "nada"],
     "hijos_noches": ["noches", "aparte"],
+    "citas_vuelven": ["normal", "pronto", "tarde", "nunca"],
+    "mascotas_perdidas": ["normal", "a_menudo", "poco", "nunca"],
+    "confesion_misa": ["esperar", "libre"],
     "ia_servicio": ["auto", "local", "gemini", "otro", "openai", "anthropic"],
 }
 

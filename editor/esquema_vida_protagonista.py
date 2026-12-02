@@ -101,6 +101,8 @@ _NUMEROS = {
     "policia_puntos": (tr("Puntos de búsqueda si la policía lo lee"), _G_RED, "", 0.1, 100),
     "likes_animo": (tr("Ánimo cuando algo tuyo gusta mucho"), _G_RED, "", 0, 100),
     "perfiles_dia": (tr("Perfiles nuevos al día en la aplicación de citas"), _G_RED, "", 1, 50),
+    "perfil_vuelve_dias": (tr("Días que tarda en volver un perfil que pasaste"), _G_RED, tr("Con la opción de serie. Con al día siguiente, uno; con nunca, no vuelve."), 1, 365),
+    "perfil_vuelve_tarde": (tr("Días que tarda en volver con la opción al cabo de una semana"), _G_RED, "", 1, 365),
     "match_pct": (tr("Probabilidad de coincidir, por ciento"), _G_RED, "", 0, 100),
     "match_atractivo": (tr("Probabilidad de más por cada punto de atractivo"), _G_RED, tr("Tu imagen, ir limpio, estar en forma y la ropa de su estilo."), 0, 50),
     "chat_afinidad": (tr("Afinidad que da un buen mensaje"), _G_RED, "", 1, 50),
@@ -163,6 +165,46 @@ def _campos():
         e, huecos = _FRASES[k]
         ayuda = huecos if k in ("barba_generos", "vello_generos", "descuidos", "estilos_imagen", "estilos_entrevista", "casas_iniciales") else \
             (tr("Una por línea; se dice una al azar. ") + (tr("Huecos: ") + huecos + "." if huecos else "")).strip()
+        campos.append(c(k, e, "textos", ayuda, grupo=tr("Frases y listas")))
+    return campos
+
+
+_G_MASC = tr("Las mascotas perdidas")
+_NUM_MASC = {
+    "aviso_prob": (tr("Por ciento de que alguien pierda su mascota cada día"), tr("Con la opción de serie; a menudo y pocas veces lo multiplican."), 0, 100),
+    "poco": (tr("Multiplicador con pocas veces"), "", 0, 10), "a_menudo": (tr("Multiplicador con a menudo"), "", 0, 10),
+    "radio": (tr("Metros, como mucho, entre donde la vieron y donde está"), "", 5, 500),
+    "radio_min": (tr("Metros, como poco, entre donde la vieron y donde está"), "", 0, 500),
+    "horas": (tr("Horas que dura el aviso"), tr("Luego la encuentran sus dueños por su cuenta."), 1, 240),
+    "recompensa_min": (tr("Recompensa más baja"), "", 0, 100000), "recompensa_max": (tr("Recompensa más alta"), "", 0, 100000),
+    "prestigio": (tr("Prestigio que da devolverla"), "", 0, 100), "animo": (tr("Ánimo que da devolverla"), "", 0, 100),
+    "escapa_prob": (tr("Por ciento de que se escape al ir a cogerla"), "", 0, 100), "escapa_max": (tr("Veces que se puede escapar, como mucho"), "", 0, 20),
+    "escapa_min_m": (tr("Metros que se aleja al escaparse, como poco"), "", 1, 200), "escapa_max_m": (tr("Metros que se aleja al escaparse, como mucho"), "", 1, 200),
+    "olfato_metros": (tr("Metros a los que tu perro la huele"), tr("Con cero, tu perro no avisa."), 0, 500),
+    "entrega_metros": (tr("Metros a los que se entrega a sus dueños"), "", 2, 100),
+}
+_FRASES_MASC = {
+    "duenos": (tr("Nombres de quien la pierde"), ""), "frases_aviso": (tr("El aviso en El Muelle"), "{nombre}, {mascota}, {barrio}, {euros}, {o}"),
+    "frases_aceptar": (tr("Al aceptar buscarla"), "{nombre}, {dueno}, {lugar}, {barrio}, {suena}, {o}"), "frases_cerca": (tr("Cerca de donde la vieron"), "{nombre}, {suena}, {o}"),
+    "frases_coger": (tr("Al cogerla"), "{nombre}, {o}"), "frases_escapa": (tr("Cuando se escapa"), "{nombre}, {o}"),
+    "frases_llevar": (tr("A quién se la llevas"), "{nombre}, {dueno}, {lugar}, {o}"), "frases_entregar": (tr("Al devolverla"), "{nombre}, {dueno}, {euros}"),
+    "frases_tarde": (tr("Si la encuentran sin ti"), "{nombre}, {dueno}, {o}"), "frases_perro": (tr("Tu perro la huele"), "{perro}, {nombre}"),
+    "frases_dejar": (tr("Si dejas de buscarla"), "{nombre}, {dueno}"),
+}
+
+
+def _campos_mascotas():
+    from juego import mascotas
+    aj = mascotas.AJ
+    campos = [c("id", tr("Identificador"), req=True, defecto="general", ayuda=tr("Déjalo en general: solo se usa el primero."))]
+    for k, serie in aj._n.items():
+        e, ayuda, minimo, maximo = _NUM_MASC[k]
+        decimal = not float(serie).is_integer() or k in ("poco", "a_menudo")
+        campos.append(c(k, e, "decimal" if decimal else "entero", ayuda, minimo=minimo, maximo=maximo, grupo=_G_MASC,
+                        defecto=int(serie) if float(serie).is_integer() else serie))
+    for k in aj._l:
+        e, huecos = _FRASES_MASC[k]
+        ayuda = tr("Uno por línea.") if k == "duenos" else (tr("Una por línea; se dice una al azar. ") + tr("Huecos: ") + huecos + ".")
         campos.append(c(k, e, "textos", ayuda, grupo=tr("Frases y listas")))
     return campos
 
@@ -270,6 +312,15 @@ ESQUEMAS = {
         c("gustos", tr("Planes que le gustan"), "refs", ref="actividad"),
         c("adultos", tr("Solo con el contenido para adultos"), "si_no"),
         c("bio", tr("Lo que cuenta de sí"), "largo")]},
+    "ajuste_mascotas": {"titulo": tr("Mascotas perdidas: números, frases y dueños"), "resumen": lambda d: tr("recompensa de {a} a {b} euros").format(a=d.get("recompensa_min", 40), b=d.get("recompensa_max", 150)),
+                        "campos": _campos_mascotas()},
+    "mascota_perdida": {"titulo": tr("Mascota que se puede perder"), "resumen": lambda d: tr("{n}, {e}").format(n=d.get("nombre", "?"), e=d.get("desc", "")), "campos": [
+        c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True),
+        c("especie", tr("Qué es"), "opcion", ops=[("gato", tr("Un gato")), ("perro", tr("Un perro"))], req=True, defecto="gato"),
+        c("desc", tr("Cómo es"), ayuda=tr("Con su artículo: «un gato atigrado». Se dice en el aviso y al encontrarlo.")),
+        c("genero", tr("Macho o hembra"), "opcion", tr("Cambia {o} en las frases: perdido o perdida."), ops=[("h", tr("Macho")), ("m", tr("Hembra"))], defecto="h"),
+        c("sonido", tr("Sonido donde está"), "ref", tr("Suena en bucle en su sitio. Sin valor, el del gato o el del perro."), ref="sonido"),
+    ]},
     "trabajo_juntos": {"titulo": tr("Trabajo a dos entre protagonistas"), "resumen": lambda d: str(d.get("nombre", "?")), "campos": [
         c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True), c("desc", tr("De qué va"), "largo"),
         c("habilidad", tr("Habilidad que cuenta"), "ref", ref="habilidad", defecto="conduccion"),
@@ -286,7 +337,8 @@ SECCIONES = [("vida_protagonista", tr("La vida del protagonista: números y fras
              ("programas_tele", tr("Películas y series"), "programa_tele"), ("preguntas_concurso", tr("Preguntas del concurso"), "pregunta_concurso"),
              ("juegos_consola", tr("Juegos de la consola"), "juego_consola"), ("sucesos_vida", tr("Sucesos que cuentan la tele y la red"), "suceso_vida"),
              ("publicaciones_red", tr("Lo que se puede publicar en la red"), "publicacion_red"), ("perfiles_citas", tr("Perfiles de la aplicación de citas"), "perfil_citas"),
-             ("trabajos_juntos", tr("Trabajos a dos entre protagonistas"), "trabajo_juntos")]
+             ("trabajos_juntos", tr("Trabajos a dos entre protagonistas"), "trabajo_juntos"),
+             ("mascotas", tr("Mascotas perdidas: números, frases y dueños"), "ajuste_mascotas"), ("mascotas_perdidas", tr("Mascotas que se pueden perder"), "mascota_perdida")]
 
 
 def aplicar(esquemas, secciones):

@@ -127,7 +127,8 @@ SECCIONES_BANDA_PROPIA = ("banda_propia", "rangos_banda", "sedes_banda")
 # La vida del protagonista (vida_protagonista.json, vida_protagonista.py, issue 60): los números y las frases, los cortes, las
 # barbas, los tatuajes y sus zonas, los estudios, la tele, la consola, los sucesos, la red social, las citas y los trabajos a dos
 SECCIONES_VIDA_PROT = ("vida_protagonista", "peinados", "barbas", "cuidados", "tatuajes", "zonas_tatuaje", "estudios_imagen", "canales_tele", "programas_tele",
-                       "preguntas_concurso", "juegos_consola", "sucesos_vida", "publicaciones_red", "perfiles_citas", "trabajos_juntos")
+                       "preguntas_concurso", "juegos_consola", "sucesos_vida", "publicaciones_red", "perfiles_citas", "trabajos_juntos",
+                       "mascotas", "mascotas_perdidas")
 # Las mejoras del foro de la 1.8.2 (mejoras_foro.json): ceder un negocio (ceder.py), los guardias que reaccionan al robo
 # (robo_guardias.py) y la separación y el divorcio, con los regímenes del matrimonio y los abogados (divorcio.py)
 SECCIONES_MEJORAS = ("ceder_negocio", "robo_guardias", "separacion", "regimenes_matrimonio", "abogados_divorcio")
@@ -670,7 +671,9 @@ def configurar_modulos(d):
     espectaculos.configurar(d)                                 # las salas y la cartelera del teatro y los conciertos (1.8.3)
     accesibilidad.configurar(d)                                # los perfiles de ayudas del asistente del primer arranque (1.8.3)
     agenda.configurar(d)                                       # las ideas para ahora de la agenda del móvil (1.8.3)
-    baja_vision.configurar(d)                                  # los colores de la ventana para baja visión (1.8.3)
+    baja_vision.configurar(d)
+    from . import mascotas
+    mascotas.configurar(d)                                     # las mascotas que se pueden perder (1.8.3, issue 82)                                  # los colores de la ventana para baja visión (1.8.3)
     familia.configurar(d)                                      # las etapas de los hijos y los momentos con ellos (1.8.3)
     return d
 

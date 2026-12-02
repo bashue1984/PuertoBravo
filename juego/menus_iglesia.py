@@ -217,10 +217,15 @@ def _con_mayuscula(t):
     return t[:1].upper() + t[1:] if t else t
 
 
+def _nombre_cura(ig):
+    """Como se le nombra dentro de una frase: «el padre Anselmo», en minúscula; contraer() lo arregla al decirlo."""
+    return _cura(ig)
+
+
 # ====================================================================== la misa
 def misa(p, ig, l, minuto):
     """La misa, por partes, con su sonido. Al acabar: un poco de ánimo (una vez al día) y el tiempo que ha pasado."""
-    cura = _con_mayuscula(_cura(ig))
+    cura = _nombre_cura(ig)
     fiesta = p.igl_fiesta(ig) and minuto == ig["fiesta_misa"]
     from .encuentros import dia_semana
     domingo = dia_semana(p) == 6
@@ -362,7 +367,7 @@ def _cantidades():
 # ====================================================================== la confesión
 def confesion(p, ig, l):
     """El sacerdote pregunta; cuentas lo que has hecho de verdad (o no). Nunca te denuncia."""
-    cura = _con_mayuscula(_cura(ig))
+    cura = _nombre_cura(ig)
     st = {"contados": [], "mentira": False, "pequenas": False}
 
     def fin():
@@ -483,7 +488,7 @@ def boda(p, ig, l, pers):
     misma boda de la vida honrada (hon_boda_celebrar): estáis casados. Si ya lo estabais por lo civil (1.8.3), es vuestra
     boda religiosa, con su entrada y su homilía, y seguís casados como estabais."""
     from .foro_183c import AJ as F
-    cura = _con_mayuscula(_cura(ig))
+    cura = _nombre_cura(ig)
     nombre = pers["nombre"]
     precio = int(ig["boda_precio"])
     r = p.relacion(pers["id"])
@@ -559,7 +564,7 @@ def boda(p, ig, l, pers):
 # ====================================================================== bautizos, funerales, procesión y coro
 def evento(p, ig, l, e):
     """Un bautizo o un funeral de un vecino, al que asistes."""
-    cura = _con_mayuscula(_cura(ig))
+    cura = _nombre_cura(ig)
     kw = {"cura": cura, "nombre": e["nombre"], "apellido": e["apellido"]}
     bautizo = e["tipo"] == "bautizo"
 
@@ -668,7 +673,7 @@ def menu_lugar(p, l):
         app.decir(AJ.frase("frases_cerrada", iglesia=l.nombre, abre=hora_dicha(ig["abre"] * 60)) + (" " + tr("Próxima misa: {cuando}.").format(cuando=p.igl_cuando(*prox)) if prox else ""), True)
         return None
     p.igl_cumplir("voluntariado")
-    cura = _con_mayuscula(_cura(ig))
+    cura = _nombre_cura(ig)
     servidor = p.igl_motivo()
 
     def titulo():
@@ -686,6 +691,10 @@ def menu_lugar(p, l):
 
     def oir(minuto):
         misa(p, ig, l, minuto)
+
+    def no_confesar():
+        p.son("pasos_nave", vol=0.4)
+        app.decir(AJ.frase("frases_confesion_misa", cura=cura), True)
 
     def esperar(minuto):
         p.son("pasan_horas", cat="interfaz")
@@ -706,9 +715,13 @@ def menu_lugar(p, l):
                 ops.append(Opcion(tr("Esperar en un banco a la misa de las {hora}").format(hora=hora_dicha(prox[1])), lambda: esperar(prox[1]), callado=True,
                                   ayuda=tr("Pasa el tiempo sentad[o|a] en la iglesia hasta que empieza la misa.")))
         ops.append(Opcion(lambda: tr("Horario: ") + p.igl_horario_txt(ig), ayuda=tr("Las misas de entre semana y las de los domingos. Se puede entrar un rato antes y hasta poco después de que empiecen.")))
-        ops.append(Opcion(tr("Confesarte con {cura}").format(cura=cura), lambda: confesion(p, ig, l), callado=True,
+        if p.igl_confesion_espera(ig):
+            ops.append(Opcion(I.contraer(tr("Confesarte con {cura}: ahora no, va a empezar la misa").format(cura=cura)), lambda: no_confesar(), callado=True,
+                              ayuda=tr("La misa está a punto de empezar o ya ha empezado: el sacerdote te pedirá que vuelvas al terminar, para que no te quedes sin misa. Se cambia en Opciones, Vida, reputación y consecuencias.")))
+        else:
+            ops.append(Opcion(I.contraer(tr("Confesarte con {cura}").format(cura=cura)), lambda: confesion(p, ig, l), callado=True,
                           ayuda=tr("En el confesionario: le cuentas lo que de verdad has hecho, lo callas o mientes. Te responde según lo que cuentes y te pone una penitencia. Lo que se dice allí no sale de allí: nunca te denuncia. Alivia el ánimo.")))
-        ops.append(Opcion(tr("Hablar con {cura}").format(cura=cura), lambda: charla(p, ig, l), ayuda=ig["cura_desc"] or tr("El sacerdote de esta iglesia.")))
+        ops.append(Opcion(I.contraer(tr("Hablar con {cura}").format(cura=cura)), lambda: charla(p, ig, l), ayuda=ig["cura_desc"] or tr("El sacerdote de esta iglesia.")))
         precio = AJ.entero("vela_precio")
         ops.append(Opcion((tr("Encender una vela") if servidor else tr("Encender una vela: {euros}").format(euros=euros_txt(precio))), lambda: vela(p, ig, l), callado=True,
                           ayuda=tr("Ante el altar, por quien quieras. Te deja un momento de calma.")))
@@ -791,9 +804,9 @@ def _ops_boda(p, ig, l, refrescar):
         return [Opcion(tr("Vuestra boda: {cuando}, en {iglesia}").format(cuando=p.igl_cuando(b["dia"], b["hora"]), iglesia=I.nombre_iglesia(p, otra)),
                        ayuda=tr("Venid un rato antes. Si faltáis, se pierde la fecha y hay que fijar otra."))]
     if ya_casados:
-        return [Opcion(tr("Hablar con {cura} de vuestra boda por la iglesia").format(cura=_con_mayuscula(_cura(ig))), lambda: fijar_boda(p, ig, l, pers, refrescar),
+        return [Opcion(I.contraer(tr("Hablar con {cura} de vuestra boda por la iglesia").format(cura=_nombre_cura(ig))), lambda: fijar_boda(p, ig, l, pers, refrescar),
                        ayuda=tr("Ya estáis casados por lo civil: elegís el día y {cura} celebra aquí vuestra boda religiosa, con su ceremonia. Cuesta {n} euros, que se pagan ese día.").format(cura=_cura(ig), n=ig["boda_precio"]))]
-    return [Opcion(tr("Hablar con {cura} de vuestra boda").format(cura=_con_mayuscula(_cura(ig))), lambda: fijar_boda(p, ig, l, pers, refrescar),
+    return [Opcion(I.contraer(tr("Hablar con {cura} de vuestra boda").format(cura=_nombre_cura(ig))), lambda: fijar_boda(p, ig, l, pers, refrescar),
                    ayuda=tr("Estáis prometidos: elegís el día y {cura} os casa aquí, en una ceremonia de verdad. Cuesta {n} euros, que se pagan el día de la boda.").format(cura=_cura(ig), n=ig["boda_precio"]))]
 
 
@@ -813,9 +826,9 @@ def fijar_boda(p, ig, l, pers, refrescar):
         p.igl()["boda"] = {"iglesia": ig["id"], "dia": dia, "hora": hora, "pareja": pers["id"]}
         app.cerrar(mf)
         p.son("pareja", cat="interfaz", vol=0.5)
-        app.decir(AJ.frase("frases_boda_fecha", cura=_con_mayuscula(_cura(ig)), dia=p.fecha_txt(dia), hora=hora_dicha(hora), iglesia=l.nombre), True)
+        app.decir(AJ.frase("frases_boda_fecha", cura=_nombre_cura(ig), dia=p.fecha_txt(dia), hora=hora_dicha(hora), iglesia=l.nombre), True)
         refrescar()
-    dice = hueco(random.choice(ig["charla"]["boda"] or AJ.lista("charla_boda")), cura=_con_mayuscula(_cura(ig)))
+    dice = hueco(random.choice(ig["charla"]["boda"] or AJ.lista("charla_boda")), cura=_nombre_cura(ig))
     ops = [Opcion(tr("El {dia}, a las {hora}").format(dia=p.fecha_txt(d), hora=hora_dicha(hora)), lambda d=d: fijar(d),
                   ayuda=tr("Ese día, aquí, en {iglesia}.").format(iglesia=l.nombre)) for d in range(desde, desde + max(1, AJ.entero("boda_dias_max")))]
     mf = Menu(app, tr("¿Qué día os casáis?"), ops, intro=dice)
@@ -841,7 +854,7 @@ def opcion_boda_pareja(p, pers):
 
 # ====================================================================== lo de cada día en la iglesia
 def charla(p, ig, l):
-    cura = _con_mayuscula(_cura(ig))
+    cura = _nombre_cura(ig)
     app = p.app
 
     def responde(clave):
@@ -865,7 +878,7 @@ def charla(p, ig, l):
         app.decir(cura + ": " + " ".join(partes), True)
 
     def ops():
-        lista = [Opcion(tr("Saludar a {cura}").format(cura=cura), lambda: responde("saludo"), ayuda=ig["cura_desc"] or None),
+        lista = [Opcion(I.contraer(tr("Saludar a {cura}").format(cura=cura)), lambda: responde("saludo"), ayuda=ig["cura_desc"] or None),
                  Opcion(tr("Preguntarle por {iglesia}").format(iglesia=l.nombre), lambda: responde("iglesia"), ayuda=tr("La historia de la iglesia, contada por él.")),
                  Opcion(tr("Hablar de la fe"), lambda: responde("fe"), ayuda=tr("Lo que piensa, sin sermones. No hace falta ser creyente para preguntar.")),
                  Opcion(tr("Pedirle consejo"), lambda: responde("consejo"), ayuda=tr("Para cuando algo te pesa y no sabes qué hacer.")),
@@ -875,7 +888,7 @@ def charla(p, ig, l):
             lista.append(Opcion(tr("Contarle que os queréis casar"), lambda: responde("boda"), ayuda=tr("Para fijar el día, elige en la iglesia Hablar de vuestra boda.")))
         lista.append(Opcion(tr("Despedirte"), lambda: app.cerrar(mc), ayuda=tr("Vuelves a la iglesia.")))
         return lista
-    mc = Menu(app, tr("Hablas con {cura}").format(cura=cura), ops)
+    mc = Menu(app, I.contraer(tr("Hablas con {cura}").format(cura=cura)), ops)
     app.abrir(mc)
 
 

@@ -341,6 +341,11 @@ SONIDOS = {
         ("ladrido", tr("Ladrido"), tr("Un perro ladra. Si es el tuyo, avisa de un enemigo cercano o de que ha olfateado algo.")),
         ("vertido", tr("Alguien tira basura"), tr("Un barco o un camión tira basura cerca del agua donde estás: el motor y las bolsas que caen. Suena desde donde ocurre.")),
         ("perro_olfatea", tr("El perro olfatea"), tr("Tu perro busca por el olfato el objeto más cercano.")),
+        ("mascota_gato", tr("Gato perdido"), tr("Un maullido largo y lastimero, y silencio hasta el siguiente: suena en bucle desde donde está el gato perdido que buscas. Acércate siguiéndolo.")),
+        ("mascota_perro", tr("Perro perdido"), tr("Dos ladridos y un gemido, y silencio hasta los siguientes: suena en bucle desde donde está el perro perdido que buscas. Acércate siguiéndolo.")),
+        ("mascota_huye", tr("La mascota se escapa"), tr("Patitas que corren sobre la acera y se alejan: se ha asustado y se ha escondido un poco más allá. Escucha dónde vuelve a sonar.")),
+        ("mascota_coger", tr("Coger a la mascota"), tr("El roce de la ropa y un ronroneo tranquilo: ya la tienes en brazos.")),
+        ("mascota_entregar", tr("Devolver la mascota"), tr("Un gemidito contento y dos notas que suben: se la has devuelto a quien la perdió.")),
         ("mordisco", tr("Mordisco del perro policía"), tr("Un perro policía te alcanza: un gruñido y un mordisco. Te frena, o te tira al suelo un momento.")),
     ],
     "casa": [

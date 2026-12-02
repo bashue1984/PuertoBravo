@@ -914,7 +914,37 @@ def menu_red(p):
             app.decir(frase, True)
         app.abrir(EntradaTexto(app, tr("Tu publicación"), hecho, maximo=200, ayuda=tr("Escribe y pulsa Intro para publicar. Escape para no publicar nada.")))
 
-    ops = [Opcion(tr("Leer lo último"), leer, ayuda=tr("Cotilleos, pistas de lo que pasa hoy y lo que se dice de lo que has hecho.")),
+    def se_busca():
+        d = p.masc()
+        a = d["aviso"]
+        if not a:
+            app.decir(tr("Ya no hace falta: esa publicación es antigua."), True)
+            return
+
+        def buscar():
+            app.cerrar(mb)
+            app.decir(p.masc_aceptar(), True)
+
+        def dejar():
+            app.cerrar(mb)
+            app.decir(p.masc_dejar(), True)
+        if d["busca"]:
+            ops_b = [Opcion(M.huecos(tr("Dejar de buscarl{o}"), a["m"]), dejar,
+                            ayuda=tr("Le dices a quien lo perdió que no puedes seguir. No pasa nada, pero no hay recompensa.")),
+                     Opcion(tr("Seguir buscando"), lambda: app.cerrar(mb), ayuda=tr("Sigues buscando."))]
+        else:
+            ops_b = [Opcion(M.huecos(tr("Buscarl{o}"), a["m"]), buscar,
+                            ayuda=tr("El GPS te lleva a donde lo vieron por última vez. Allí, escucha: maúlla o ladra de vez en cuando. El Tabulador también lo encuentra. Intro, a su lado, para cogerlo.")),
+                     Opcion(tr("Ahora no"), lambda: app.cerrar(mb), ayuda=tr("La publicación sigue ahí un tiempo, por si cambias de idea."))]
+        mb = Menu(app, p.masc_aviso_txt(), ops_b)
+        app.abrir(mb)
+
+    from . import mascotas as M
+    ops = []
+    if p.masc()["aviso"] and M.activo(p):
+        ops.append(Opcion(lambda: p.masc_opcion_txt() if p.masc()["aviso"] else tr("Se busca: ya no hace falta"), se_busca,
+                          ayuda=tr("Alguien ha perdido su mascota y pide ayuda. Si la encuentras y se la llevas, hay recompensa.")))
+    ops += [Opcion(tr("Leer lo último"), leer, ayuda=tr("Cotilleos, pistas de lo que pasa hoy y lo que se dice de lo que has hecho.")),
            Opcion(tr("Publicar"), publicar, ayuda=tr("Lo que cuentes sube o baja tu fama y tu prestigio. Presumir de un delito te puede traer a la policía.")),
            Opcion(lambda: tr("Tus seguidores: {n}. Publicaciones: {m}").format(n=int(d["red"]["seguidores"]), m=p.j.stats.get("publicaciones", 0)),
                   ayuda=tr("Suben con lo que publicas y con tu fama en la calle."))]

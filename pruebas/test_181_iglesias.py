@@ -80,7 +80,7 @@ def test_entrar_en_la_iglesia_suena_a_nave_de_piedra(robot):
     assert p.interior is not None and p.interior.nombre.startswith("nave_iglesia") and p.mez.entorno == "iglesia"
     assert "Empujas la puerta pesada" in robot.dicho()
     textos = _textos(robot)
-    for t in ("Confesarte con Don Anselmo", "Hablar con Don Anselmo", "Encender una vela: 1 euro", "Rezar en silencio", "Dejar un donativo en el cepillo", "Apuntarte al coro"):
+    for t in ("Confesarte con el padre Anselmo", "Hablar con el padre Anselmo", "Encender una vela: 1 euro", "Rezar en silencio", "Dejar un donativo en el cepillo", "Apuntarte al coro"):
         assert t in textos, t
     assert all(o.ayuda for o in m.opciones), "cada opción con su ayuda F1"
     assert not any("cepillo de los donativos" in t for t in textos)          # el lado oscuro solo si vas por ahí
@@ -99,8 +99,8 @@ def test_hablar_con_el_sacerdote(robot):
     p = _partida(robot)
     ig, l = _a_la_iglesia(robot, p, hora=11 * 60)
     _entrar(robot, p, l)
-    _elegir(robot, "Hablar con Don Anselmo")
-    assert robot.app.pila[-1].titulo == "Hablas con Don Anselmo"
+    _elegir(robot, "Hablar con el padre Anselmo")
+    assert robot.app.pila[-1].titulo == "Hablas con el padre Anselmo"
     _elegir(robot, "Preguntarle por Iglesia de San Telmo")
     assert "patrón de los marineros" in robot.dicho()
     _elegir(robot, "Preguntarle por las misas, las fiestas y el coro")
@@ -227,7 +227,7 @@ def test_la_confesion_cuenta_lo_que_has_hecho_y_no_te_denuncia(robot):
     assert [pe["id"] for pe, _ in p.igl_pecados()] == ["danar", "coches"] and not p.igl_en_gracia()
     estrellas, puntos = p.j.estrellas, p.j.puntos_busqueda
     _entrar(robot, p, l)
-    _elegir(robot, "Confesarte con Don Anselmo")
+    _elegir(robot, "Confesarte con el padre Anselmo")
     cima = _hasta_elegir(robot)
     assert "Ave María Purísima" in cima.titulo
     _elegir(robot, "Responder")
@@ -281,7 +281,7 @@ def test_la_penitencia_se_cumple(robot):
     p = _partida(robot)
     ig, l = _a_la_iglesia(robot, p, hora=11 * 60)
     p.j.dinero = 500
-    p.igl()["penitencia"] = {"id": "x", "tipo": "devolver", "texto": "deja {euros} euros", "euros": 100, "dia": p.dia, "cura": "Don Anselmo"}
+    p.igl()["penitencia"] = {"id": "x", "tipo": "devolver", "texto": "deja {euros} euros", "euros": 100, "dia": p.dia, "cura": "el padre Anselmo"}
     prestigio = p.j.ciudadania
     p.igl_dar(60, ig)
     assert p.igl_penitencia()["pagado"] == 60
@@ -393,7 +393,7 @@ def test_la_boda_por_la_iglesia_os_deja_casados(robot):
     ig, l = _a_la_iglesia(robot, p, hora=11 * 60)
     p.j.dinero = 2000
     _entrar(robot, p, l)
-    _elegir(robot, "Hablar con Don Anselmo de vuestra boda")
+    _elegir(robot, "Hablar con el padre Anselmo de vuestra boda")
     assert robot.app.pila[-1].titulo == "¿Qué día os casáis?"
     robot.tecla(pygame.K_RETURN)
     b = p.igl_boda()

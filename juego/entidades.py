@@ -131,6 +131,7 @@ class Jugador:
         self.banda_propia = {}       # tu banda como organización: {"sede", "caja", "invertido", "candidatos", "calma", "refundar", "historial", "caidos"} (banda_propia.py, funeraria.py)
         self.espectaculos = {}       # el teatro y los conciertos: {"vistas": [función], "hoy": {...}} (espectaculos.py, 1.8.3)
         self.talleres = {}           # el oficio de mecánico y tus talleres: {"practica", "mios": {lugar: estado}, "arreglados"} (talleres.py)
+        self.mascotas = {}           # las mascotas perdidas de El Muelle: el aviso, si la buscas y dónde está (mascotas.py, 1.8.3)
         self.justicia = {}           # el juicio y la cárcel: {"causa", "preso", "fugado", "contactos", "trato", "sumario", "salida", "certificado"...} (justicia.py)
         self.iglesia = {}            # la vida en las iglesias: {"base": estadísticas confesadas, "penitencia", "coro", "boda", "cepillo", "hoy"...} (iglesias.py)
         self.tactica = {}            # el mercado negro: {"receptadores", "suministro", "mercancia", "vendidos", "ofertas"...} (tactica.py)

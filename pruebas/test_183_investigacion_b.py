@@ -427,13 +427,13 @@ def test_cinco_sonidos_nuevos_en_todos_los_packs():
     import os
     from juego import rutas
     S = sintesis.generar()
-    assert set(NUEVOS) <= set(S) and sintesis.VERSION_CACHE >= 47 and len(S) == 602
+    assert set(NUEVOS) <= set(S) and sintesis.VERSION_CACHE >= 47 and len(S) == 607
     assert set(NUEVOS) <= set(FICHAS)
     for pack in ("por_defecto", "alternativo", "envolvente", "realista", "retro"):
         archivos = set(sintesis.archivos_de(rutas.data("sonidos", pack)))
-        assert set(NUEVOS) <= archivos and len(archivos) == 602, pack
+        assert set(NUEVOS) <= archivos and len(archivos) == 607, pack
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
-    assert set(NUEVOS) <= set(sintesis.archivos_de(genny)) and len(sintesis.archivos_de(genny)) == 602
+    assert set(NUEVOS) <= set(sintesis.archivos_de(genny)) and len(sintesis.archivos_de(genny)) == 607
 
 
 def test_el_editor_tiene_sus_secciones_y_los_datos_cargan(datos_de_serie):

@@ -1015,7 +1015,7 @@
      "lineas": [
       [
        "El sacristán",
-       "Don Anselmo tiene cita en el hospital y le han dicho que no vaya solo, que el barrio está revuelto."
+       "El padre Anselmo tiene cita en el hospital y le han dicho que no vaya solo, que el barrio está revuelto."
       ],
       [
        "El sacristán",
@@ -1027,14 +1027,14 @@
      "tipo": "escoltar",
      "lugar": "plaza_vieja",
      "destino": "hospital",
-     "persona": "don Anselmo",
-     "texto": "Recoge a don Anselmo en la Plaza Vieja y acompáñale hasta el hospital."
+     "persona": "el padre Anselmo",
+     "texto": "Recoge al padre Anselmo en la Plaza Vieja y acompáñale hasta el hospital."
     },
     {
      "tipo": "dialogo",
      "lineas": [
       [
-       "Don Anselmo",
+       "El padre Anselmo",
        "Sesenta años en este barrio y nunca me había acompañado nadie al médico. Dios te lo pague, hij[o|a]."
       ]
      ]

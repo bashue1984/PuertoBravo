@@ -24,6 +24,7 @@
       "rezar_minutos": 15,
       "rezar_animo": 3,
       "confesion_animo": 12,
+      "confesion_antes": 30,
       "pequenas_animo": 4,
       "penitencia_dias": 7,
       "penitencia_prestigio": 2,
@@ -165,6 +166,10 @@
       ],
       "frases_misa_coro": [
         "Cantas con el coro desde el lateral. Tu voz se pierde entre las demás, y eso es lo bonito."
+      ],
+      "frases_confesion_misa": [
+        "{cura}: «Ahora no puedo, que va a empezar la misa. Quédate a oírla y, al terminar, te confieso con calma».",
+        "{cura} se asoma desde la sacristía, ya revestido: «Después de misa, ¿vale? Ahora no me da tiempo a escucharte como mereces»."
       ],
       "frases_confesion_inicio": [
         "Te arrodillas en el confesionario de madera. Al otro lado de la rejilla, la voz de {cura}: «Ave María Purísima»."
@@ -325,10 +330,10 @@
     {
       "id": "san_telmo",
       "lugar": "iglesia",
-      "cura": "don Anselmo",
+      "cura": "el padre Anselmo",
       "cura_genero": "h",
       "cura_caracter": "afable",
-      "cura_desc": "Don Anselmo Ferrer, el párroco de San Telmo. Sesenta y ocho años, hijo y nieto de pescadores, con las manos grandes y la risa fácil. Lleva treinta años en el Barrio Viejo y conoce a todo el mundo por su nombre.",
+      "cura_desc": "El padre Anselmo Ferrer, el párroco de San Telmo. Sesenta y ocho años, hijo y nieto de pescadores, con las manos grandes y la risa fácil. Lleva treinta años en el Barrio Viejo y conoce a todo el mundo por su nombre.",
       "abre": 8,
       "cierra": 21,
       "misas": [
@@ -370,10 +375,10 @@
     {
       "id": "cumbre",
       "lugar": "ff_ermita",
-      "cura": "don Julián",
+      "cura": "el padre Julián",
       "cura_genero": "h",
       "cura_caracter": "sereno",
-      "cura_desc": "Don Julián, el cura que sube a la ermita los domingos desde el pueblo. Habla poco y despacio, camina todo el valle a pie y sabe el nombre de cada árbol.",
+      "cura_desc": "El padre Julián, el cura que sube a la ermita los domingos desde el pueblo. Habla poco y despacio, camina todo el valle a pie y sabe el nombre de cada árbol.",
       "abre": 9,
       "cierra": 19,
       "solo_domingos": true,
@@ -405,10 +410,10 @@
     {
       "id": "san_isidro",
       "lugar": "vs_iglesia",
-      "cura": "don Ramiro",
+      "cura": "el padre Ramiro",
       "cura_genero": "h",
       "cura_caracter": "campechano",
-      "cura_desc": "Don Ramiro Peña, el cura de Villaseca. Cincuenta y dos años, campechano, del equipo del pueblo hasta la médula y con un tractor viejo que arregla él mismo.",
+      "cura_desc": "El padre Ramiro Peña, el cura de Villaseca. Cincuenta y dos años, campechano, del equipo del pueblo hasta la médula y con un tractor viejo que arregla él mismo.",
       "abre": 8,
       "cierra": 21,
       "misas": [
@@ -448,10 +453,10 @@
     {
       "id": "catedral",
       "lugar": "sl_catedral",
-      "cura": "don Ignacio",
+      "cura": "el padre Ignacio",
       "cura_genero": "h",
       "cura_caracter": "culto",
-      "cura_desc": "Don Ignacio Valcárcel, canónigo de la Catedral de San Lucero. Sesenta años, profesor de historia en la universidad, serio pero amable, con una biblioteca que no le cabe en casa.",
+      "cura_desc": "El padre Ignacio Valcárcel, canónigo de la Catedral de San Lucero. Sesenta años, profesor de historia en la universidad, serio pero amable, con una biblioteca que no le cabe en casa.",
       "abre": 8,
       "cierra": 21,
       "misas": [
@@ -496,10 +501,10 @@
     {
       "id": "san_roque",
       "lugar": "vo_ermita",
-      "cura": "don Fermín",
+      "cura": "el padre Fermín",
       "cura_genero": "h",
       "cura_caracter": "sereno",
-      "cura_desc": "Don Fermín, el cura que lleva la ermita de San Roque. Mayor, tranquilo, con un perro que le sigue a todas partes, como al santo.",
+      "cura_desc": "El padre Fermín, el cura que lleva la ermita de San Roque. Mayor, tranquilo, con un perro que le sigue a todas partes, como al santo.",
       "abre": 9,
       "cierra": 19,
       "misas_domingo": [

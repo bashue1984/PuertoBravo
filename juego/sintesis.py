@@ -10,7 +10,7 @@ import os
 import numpy as np
 
 SR = 44100
-VERSION_CACHE = 48
+VERSION_CACHE = 49
 PI2 = 2 * np.pi
 
 
@@ -1474,6 +1474,7 @@ def _ocio():
     _sonidos_foro_183c(S)
     _sonidos_investigacion_b(S)
     _sonidos_familia(S)
+    _sonidos_mascotas(S)
     return S
 
 
@@ -3234,6 +3235,72 @@ def _sonidos_familia(S):
         env = np.minimum(1.0, t / 0.03) * np.minimum(1.0, (d - t) / 0.08)
         _poner(rn, _voz_nino(f0, r, ((1300, 1.0), (3300, 0.6), (5000, 0.25)), aire=0.18) * env, t0, 0.8 + 0.1 * k)
     S["recien_nacido"] = _norm(_bordes(np.tanh(rn * 1.3), 8), 0.55)
+
+
+def _sonidos_mascotas(S):
+    """Las mascotas perdidas (1.8.3, mascotas.py, issue 82): el gato perdido que maúlla de vez en cuando, el perro que
+    ladra y gime, la mascota que se escapa corriendo, cogerla en brazos y devolvérsela a quien la perdió. Todo
+    sintetizado aquí. Cada uno con su semilla (10060 a 10064), para no cambiar ningún otro."""
+    r = np.random.default_rng(10060)                             # el gato perdido: un «miau» largo y lastimero, y silencio hasta el siguiente (suena en bucle)
+    ga = np.zeros(int(SR * 4.2))
+    for t0, d, f_a, f_b in ((0.05, 0.62, 620.0, 760.0), (0.85, 0.42, 680.0, 720.0)):
+        t = _t(d)
+        x = t / d
+        f0 = f_a + (f_b - f_a) * np.sin(np.pi * np.minimum(1.0, x * 1.4)) - 180 * np.maximum(0.0, x - 0.6) + 12 * np.sin(PI2 * 6 * t)
+        fase = PI2 * np.cumsum(f0) / SR
+        tono = sum(np.sin(k * fase) / k for k in range(1, 9))
+        abre = np.sin(np.pi * np.minimum(1.0, x * 1.2))          # la boca que se abre: de «mi» a «au», mezclando dos filtros
+        voz = (1.0 - abre) * _filtro(tono, 450, 1400) + abre * _filtro(tono, 900, 3200)
+        voz += 0.05 * _filtro(r.standard_normal(len(t)), 2000, 6000)
+        env = np.minimum(1.0, t / 0.05) * np.minimum(1.0, (d - t) / 0.12)
+        _poner(ga, voz * env, t0, 1.0 if d > 0.5 else 0.7)
+    S["mascota_gato"] = _norm(_bordes(ga, 8), 0.5)
+    r = np.random.default_rng(10061)                             # el perro perdido: dos ladridos secos, un gemido agudo, y silencio (suena en bucle)
+    pe = np.zeros(int(SR * 4.6))
+    for t0 in (0.05, 0.42):
+        d = 0.16
+        t = _t(d)
+        f0 = 360 - 120 * t / d
+        fase = PI2 * np.cumsum(f0) / SR
+        voz = sum(np.sin(k * fase) / k for k in range(1, 12)) * 0.6 + r.standard_normal(len(t)) * 0.5
+        ladrido = _filtro(voz, 450, 1700) + 0.4 * _filtro(voz, 1800, 3500)
+        _poner(pe, np.tanh(ladrido * 2.0) * np.exp(-t / 0.06) * np.minimum(1.0, t / 0.006), t0, 1.0)
+    d = 0.7
+    t = _t(d)
+    f0 = 950 - 260 * t / d + 25 * np.sin(PI2 * 8 * t)
+    gemido = np.sin(PI2 * np.cumsum(f0) / SR) + 0.3 * np.sin(2 * PI2 * np.cumsum(f0) / SR)
+    _poner(pe, gemido * np.minimum(1.0, t / 0.08) * np.minimum(1.0, (d - t) / 0.2), 1.0, 0.35)
+    S["mascota_perro"] = _norm(_bordes(pe, 8), 0.5)
+    r = np.random.default_rng(10062)                             # se escapa: patitas que corren sobre la acera y se alejan, cada vez más deprisa y más bajo
+    hu = np.zeros(int(SR * 1.4))
+    t0, paso = 0.02, 0.13
+    for k in range(12):
+        clic = _filtro(r.standard_normal(int(SR * 0.012)), 1500, 6000) * _decae(0.012, 0.003)
+        _poner(hu, clic, t0, 0.9 * (1.0 - k / 13.0))
+        t0 += paso
+        paso *= 0.9
+    ts = _t(0.5)
+    _poner(hu, _filtro(r.standard_normal(len(ts)), 800, 4000) * np.sin(np.pi * ts / 0.5) ** 2, 0.0, 0.15)     # el roce al salir de su escondite
+    S["mascota_huye"] = _norm(_bordes(hu, 6), 0.45)
+    r = np.random.default_rng(10063)                             # cogerla en brazos: el roce de la ropa y un ronroneo tranquilo
+    co = np.zeros(int(SR * 1.6))
+    ts = _t(0.35)
+    _poner(co, _filtro(r.standard_normal(len(ts)), 600, 5000) * np.sin(np.pi * ts / 0.35) ** 2, 0.0, 0.5)
+    tr_ = _t(1.2)
+    ron = _filtro(r.standard_normal(len(tr_)), 60, 400) * (0.5 + 0.5 * np.sin(PI2 * 24 * tr_)) * (0.6 + 0.4 * np.sin(PI2 * 0.9 * tr_))
+    _poner(co, ron * np.minimum(1.0, tr_ / 0.15) * np.minimum(1.0, (1.2 - tr_) / 0.3), 0.3, 0.9)
+    S["mascota_coger"] = _norm(_bordes(co, 8), 0.5)
+    r = np.random.default_rng(10064)                             # devolverla: un ladridito o maullido contento y dos notas que suben, lo bueno
+    en = np.zeros(int(SR * 1.3))
+    d = 0.18
+    t = _t(d)
+    f0 = 700 + 300 * t / d
+    yip = np.sin(PI2 * np.cumsum(f0) / SR) + 0.4 * np.sin(2 * PI2 * np.cumsum(f0) / SR)
+    _poner(en, yip * np.sin(np.pi * t / d) ** 1.5, 0.02, 0.5)
+    for k, f in enumerate((660.0, 990.0)):
+        nota = _seno(f, 0.45) + 0.3 * _seno(2 * f, 0.45) + 0.1 * _seno(3 * f, 0.45)
+        _poner(en, nota * _decae(0.45, 0.18), 0.3 + 0.2 * k, 0.6)
+    S["mascota_entregar"] = _norm(_bordes(en, 8), 0.5)
 
 
 def _sonidos_aliento_motos(S):

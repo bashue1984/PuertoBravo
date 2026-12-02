@@ -1470,6 +1470,22 @@ def opciones(app, abrir=True, construir=False):
                      "publicas, ganas seguidores, fama o prestigio, y presumir de un delito lo lee también la policía. Y Brava Cita, para conocer gente: perfiles, coincidencias, "
                      "chat y quedar, que acaba en tu vida social (solo si hay relaciones, y lo atrevido solo con el contenido para adultos). Con no, nada de esto. En un servidor "
                      "en línea El Muelle solo se lee y no hay aplicación de citas.")),
+            lista_p("citas_vuelven", tr("Brava Cita: cuándo vuelven los perfiles que pasaste"),
+                    {"normal": tr("a los pocos días"), "pronto": tr("al día siguiente"), "tarde": tr("al cabo de una semana"), "nunca": tr("nunca")},
+                    tr("Los perfiles a los que dijiste No me interesa, o con los que no hubo coincidencia, vuelven a salir pasado un tiempo, por si cambias de idea o "
+                       "la próxima vez sale bien. Con a los pocos días, que es lo de serie, a los tres días (el número está en los datos); con al día siguiente, al día "
+                       "siguiente; con al cabo de una semana, a los siete días; con nunca, no vuelven. Los perfiles que te enseña cada día siguen siendo los que te atraen "
+                       "y a los que puedes atraer."),
+                    depende=D("red_social_movil", cuando=lambda c: c["red_social_movil"])),
+            lista_p("mascotas_perdidas", tr("Mascotas perdidas"),
+                    {"normal": tr("de vez en cuando"), "a_menudo": tr("a menudo"), "poco": tr("pocas veces"), "nunca": tr("nunca")},
+                    tr("Algunas mañanas alguien pide ayuda en El Muelle: se le ha perdido el gato o el perro por un barrio de la ciudad. En El Muelle, Se busca, aceptas "
+                       "buscarlo: el GPS te lleva a donde lo vieron, y a partir de ahí se le encuentra por el oído, porque maúlla o ladra de vez en cuando en su sitio, o con "
+                       "el Tabulador. Con Intro, a su lado, lo coges; a veces se asusta y se escapa unos metros. Si llevas a tu perro, avisa cuando lo huele. Luego se lo "
+                       "llevas a quien lo perdió y te da la recompensa, y sube un poco tu prestigio. Si tardas más de un día, lo encuentra por su cuenta. Con de vez en "
+                       "cuando, que es lo de serie, pasa algunos días; con a menudo, más; con pocas veces, menos; con nunca, no pasa. Necesita la red social del móvil. "
+                       "En un servidor en línea no hay mascotas perdidas."),
+                    depende=D("red_social_movil", cuando=lambda c: c["red_social_movil"])),
             si_no("trabajos_mundo", tr("Trabajos de la mina, el campo y el ferry"),
                   tr("Con sí, que es lo de serie, se trabaja donde el mundo ya lo cuenta. En la Mina La Esperanza de Monteferro, turnos de mañana, tarde y noche: la jaula, las galerías de oído, "
                   "los barrenos, la pega, el pico y las vagonetas, con el entibado que cruje, el grisú, el cansancio y los accidentes; es el trabajo mejor pagado, y mejora cuando la mina pasa a la cooperativa de los mineros. "
@@ -1547,6 +1563,12 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con sí, que es lo de serie, si os casasteis con la boda sencilla podéis celebrar después vuestra boda religiosa: se habla con el sacerdote de cualquier iglesia, "
                   "se fija el día y se vive con su ceremonia aparte, la entrada, la homilía, los votos y los anillos. Seguís casados como estabais; sube el ánimo y la relación. "
                   "Con no, quien ya está casado no puede, como antes.")),
+            lista_p("confesion_misa", tr("Confesarte cuando está a punto de empezar la misa"),
+                    {"esperar": tr("el sacerdote te pide que vuelvas al terminar"), "libre": tr("te confiesa igual")},
+                    tr("La confesión lleva su rato. Con el sacerdote te pide que vuelvas al terminar, que es lo de serie, si la misa está a punto de empezar o ya ha "
+                       "empezado, el sacerdote te dice que ahora no puede y que vuelvas después: así no te quedas sin misa. Cuánto antes, está en los datos. Con te "
+                       "confiesa igual, como antes: te confiesas y, si al salir ya ha empezado, te has perdido la misa."),
+                    depende=D("vida_iglesias", cuando=lambda c: c["vida_iglesias"])),
         ], tr("Ser buena persona, delincuente o las dos cosas: cuánto pesan el prestigio y la fama, los impuestos, los antecedentes y las relaciones.")),
         Opcion(tr("Personas e inteligencia artificial"), lambda: __import__("juego.menus_charla", fromlist=["x"]).opciones_ia(app),
                ayuda=tr("Cómo contestan las personas de la calle cuando les escribes lo que quieres: con el motor del juego o con una inteligencia artificial.")),

@@ -60,7 +60,7 @@ AJ = Ajustes("vida_protagonista", {
     "consola_animo": 5, "consola_horas": 0.5, "record_animo": 3, "seg_tele": 4,
     # la red social y la aplicación de citas
     "red_feed": 8, "seguidores_iniciales": 12, "publicar_dia": 3, "likes_por_seguidor": 0.15, "seguidores_post": 3, "seguidores_fama": 0.2,
-    "policia_pct": 35, "policia_puntos": 5, "likes_animo": 2, "perfiles_dia": 5, "match_pct": 45, "match_atractivo": 7, "chat_afinidad": 4,
+    "policia_pct": 35, "policia_puntos": 5, "likes_animo": 2, "perfiles_dia": 5, "perfil_vuelve_dias": 3, "perfil_vuelve_tarde": 7, "match_pct": 45, "match_atractivo": 7, "chat_afinidad": 4,
     "afinidad_inicial": 12, "mensajes_quedar": 2,
     # los protagonistas
     "max_protagonistas": 3, "horas_cambio": 2, "cruce_metros": 45, "pedir_pct": 30, "trabajo_exito": 55, "trabajo_por_nivel": 3,
@@ -308,6 +308,8 @@ class VidaProtagonista:
                 c[k] = []
         if not isinstance(c.get("matches"), dict):
             c["matches"] = {}
+        if not isinstance(c.get("pasado_dia"), dict):
+            c["pasado_dia"] = {}             # {perfil: día en que lo pasaste}: vuelve pasados unos días (issue 82)
         return d
 
     def vp_aspecto_activo(self):
@@ -916,6 +918,9 @@ class VidaProtagonista:
             pistas.append(self.rumor())
         except Exception:
             pass
+        aviso = self.masc_aviso_txt() if hasattr(self, "masc_aviso_txt") else ""
+        if aviso:
+            posts.insert(0, aviso)                               # la mascota perdida: arriba del todo (mascotas.py)
         for t in pistas[:4]:
             posts.append(tr("{autor}: {texto}").format(autor=self._vp_autor(rng), texto=t))
         gente = list(AJ.lista("publicaciones_gente"))
@@ -997,9 +1002,21 @@ class VidaProtagonista:
         g = self.cfg["mi_genero"]
         return g if g in ("h", "m") else self.j.genero
 
-    def vp_perfiles(self):
-        """Los perfiles que te enseña hoy la aplicación: te atraen, les atraes, son para adultos solo si está activado, y no
-        los conoces todavía."""
+    def vp_vuelve_dias(self):
+        """Los días que tarda en volver un perfil que pasaste (Opciones, Brava Cita), o None si no vuelve nunca."""
+        return {"pronto": 1, "tarde": AJ.entero("perfil_vuelve_tarde"), "nunca": None}.get(self.cfg["citas_vuelven"], AJ.entero("perfil_vuelve_dias"))
+
+    def vp_pasado_hace(self, c, pid):
+        """¿Pasaste este perfil y aún no le toca volver? Los de partidas antiguas, sin día apuntado, vuelven ya."""
+        dia = c["pasado_dia"].get(pid)
+        if dia is None:
+            return False
+        dias = self.vp_vuelve_dias()
+        return dias is None or self.dia - int(dia) < dias
+
+    def vp_perfiles(self, todos=False):
+        """Los perfiles que te enseña hoy la aplicación: te atraen, les atraes, son para adultos solo si está activado, no
+        los conoces todavía y, si los pasaste, ya les toca volver (issue 82). `todos`: sin el tope del día."""
         c = self.vp()["citas"]
         if c["dia"] != self.dia:
             c["dia"], c["vistos"] = self.dia, []
@@ -1014,11 +1031,13 @@ class VidaProtagonista:
             gusta = pf.get("le_gustan") or "todos"
             if gusta not in ("todos", mio) and not (isinstance(gusta, list) and mio in gusta):
                 continue
-            if pf["id"] in ya or pf["id"] in c["matches"] or pf["id"] in c["pasados"][-12:]:
+            if pf["id"] in ya or pf["id"] in c["matches"] or self.vp_pasado_hace(c, pf["id"]):
                 continue
             out.append(pf)
         rng = random.Random(f"citas:{getattr(self.j, 'semilla', 0)}:{self.dia}")
         rng.shuffle(out)
+        if todos:
+            return out
         return [pf for pf in out if pf["id"] not in c["vistos"]][:max(0, AJ.entero("perfiles_dia") - len(c["vistos"]))]
 
     def vp_atractivo(self, pf=None):
@@ -1046,6 +1065,7 @@ class VidaProtagonista:
             self.j.stats["coincidencias"] = self.j.stats.get("coincidencias", 0) + 1
             return True, AJ.frase("frases_match", n=pf["nombre"])
         c["pasados"].append(pf["id"])
+        c["pasado_dia"][pf["id"]] = self.dia
         self.son("citas_deslizar", cat="interfaz", vol=0.6)
         return False, AJ.frase("frases_no_match", n=pf["nombre"])
 
@@ -1053,6 +1073,7 @@ class VidaProtagonista:
         c = self.vp()["citas"]
         c["vistos"].append(pf["id"])
         c["pasados"].append(pf["id"])
+        c["pasado_dia"][pf["id"]] = self.dia
         del c["pasados"][:-40]
         self.son("citas_deslizar", cat="interfaz", vol=0.6, tono=0.8)
 

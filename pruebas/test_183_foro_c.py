@@ -433,7 +433,7 @@ def test_casados_por_lo_civil_se_casan_tambien_por_la_iglesia(robot):
     assert MI.opcion_boda_pareja(p, pers)[0].texto.startswith("Casaros también por la iglesia")
     menus_juego.lugar(p, l)
     m = robot.app.pila[-1]
-    m.i = next(k for k, o in enumerate(m.opciones) if o.texto.startswith("Hablar con Don Anselmo de vuestra boda por la iglesia"))
+    m.i = next(k for k, o in enumerate(m.opciones) if o.texto.startswith("Hablar con el padre Anselmo de vuestra boda por la iglesia"))
     robot.tecla(pygame.K_RETURN)
     robot.tecla(pygame.K_RETURN)
     b = p.igl_boda()

@@ -26,10 +26,37 @@ import math
 import random
 
 from .ajustes import Ajustes
+import re
 
-AJ = Ajustes("vida_iglesia", {
+_CONTRAER = re.compile(r"\b([Dd]e|[Aa]) el (?=[a-záéíóúñü])")
+_INICIO = re.compile(r"(^|[.!?…]\s+)([a-záéíóúñü])")
+_CURA_INICIO = re.compile(r"(^|[.!?…»]\s+)\{cura\}")
+
+
+def contraer(t):
+    """El sacerdote se nombra con su artículo («el padre Anselmo», issue 82): «de el padre» pasa a «del padre» y «a el»
+    a «al», y una frase que empieza por él, con mayúscula. Solo toca un «el» en minúscula seguido de minúscula, así que
+    un nombre propio como «de El Muelle» queda como está."""
+    if not t:
+        return t
+    t = _CONTRAER.sub(_contraccion, t)
+    return _INICIO.sub(lambda m: m.group(1) + m.group(2).upper(), t)
+
+
+def _contraccion(m):
+    de = m.group(1).lower() == "de"
+    return (m.group(1)[0] + "el ") if de else (m.group(1)[0] + "l ")
+
+
+class _AjustesIglesia(Ajustes):
+    def frase(self, k, rng=None, **kw):
+        import random as _r
+        return contraer(super().frase(k, rng or _r, **kw))
+
+
+AJ = _AjustesIglesia("vida_iglesia", {
     # la misa
-    "misa_antes": 15, "misa_tarde": 15, "misa_horas": 0.75, "esperar_max": 4, "abre": 8, "cierra": 21,
+    "misa_antes": 15, "misa_tarde": 15, "misa_horas": 0.75, "esperar_max": 4, "abre": 8, "cierra": 21, "confesion_antes": 30,
     "seg_corto": 4, "seg_medio": 7, "seg_largo": 10,
     "misa_animo": 6, "comunion_animo": 4, "bendicion_animo": 2, "paz_animo": 1,
     # donativos y velas
@@ -93,6 +120,8 @@ AJ = Ajustes("vida_iglesia", {
     # la confesión
     "frases_confesion_inicio": [tr("Te arrodillas en el confesionario de madera. Al otro lado de la rejilla, la voz de {cura}: «Ave María Purísima»."
                                    )],
+    "frases_confesion_misa": [tr("{cura}: «Ahora no puedo, que va a empezar la misa. Quédate a oírla y, al terminar, te confieso con calma»."),
+                              tr("{cura} se asoma desde la sacristía, ya revestido: «Después de misa, ¿vale? Ahora no me da tiempo a escucharte como mereces»."),],
     "frases_confesion_respuesta": [tr("«Sin pecado concebida», respondes en voz baja.")],
     "frases_confesion_pregunta": [tr("«Dime, ¿qué te pesa?»"), tr("«Cuéntame lo que quieras. Aquí no hay prisa»."
                                                             )],
@@ -305,7 +334,13 @@ def es_suyo(p, l):
 
 
 def hueco(texto, **kw):
+    """Rellena los huecos. El sacerdote, con su artículo, contraído («del padre») y con mayúscula si empieza la frase;
+    el resto del texto, tal cual (se usa también para trozos de frase y opciones de las escenas)."""
     from .ajustes import quien_es
+    if "cura" in kw and "{cura}" in texto:
+        cura = str(kw["cura"])
+        texto = _CURA_INICIO.sub(lambda m: m.group(1) + cura[:1].upper() + cura[1:], texto)
+        texto = _CONTRAER.sub(_contraccion, texto.replace("{cura}", cura))
     for k, v in kw.items():
         texto = texto.replace("{" + k + "}", str(v))
     return quien_es(texto)
@@ -404,6 +439,16 @@ class Iglesias:
             if m - AJ("misa_antes") <= self.reloj <= m + AJ("misa_tarde"):
                 return m
         return None
+
+    def igl_confesion_espera(self, ig):
+        """¿La misa está a punto de empezar o ha empezado? Entonces, con la opción de serie, el sacerdote no confiesa ahora
+        (issue 82: te confesabas y al salir ya no llegabas a la misa)."""
+        if self.en_servidor or self.cfg["confesion_misa"] == "libre":
+            return False
+        if self.igl_misa_ahora(ig) is not None:
+            return True
+        prox = self.igl_proxima_misa(ig)
+        return bool(prox and prox[0] == self.dia and 0 <= prox[1] - self.reloj <= AJ("confesion_antes"))
 
     def igl_proxima_misa(self, ig):
         """(día, minuto) de la próxima misa, o None si no hay en una semana."""

@@ -81,6 +81,8 @@
    "policia_puntos": 5,
    "likes_animo": 2,
    "perfiles_dia": 5,
+   "perfil_vuelve_dias": 3,
+   "perfil_vuelve_tarde": 7,
    "match_pct": 45,
    "match_atractivo": 7,
    "chat_afinidad": 4,
@@ -1731,6 +1733,308 @@
    ],
    "adultos": true,
    "bio": "Sé moverme. Dentro y fuera de la pista. Tú decides hasta dónde."
+  },
+  {
+   "id": "noelia",
+   "nombre": "Noelia",
+   "edad": 25,
+   "genero": "m",
+   "le_gustan": "h",
+   "oficio": "socorrista",
+   "caracter": "hablador",
+   "estilo": "playa",
+   "gustos": [
+    "paseo",
+    "barco"
+   ],
+   "bio": "Paso el verano vigilando que nadie se ahogue. El invierno, buscando a alguien que no me haga ahogarme de aburrimiento."
+  },
+  {
+   "id": "rocio",
+   "nombre": "Rocío",
+   "edad": 36,
+   "genero": "m",
+   "le_gustan": "h",
+   "oficio": "farmacéutica",
+   "caracter": "amable",
+   "estilo": "elegante",
+   "gustos": [
+    "cena",
+    "cine"
+   ],
+   "bio": "Tengo remedio para casi todo, menos para cenar sola los viernes."
+  },
+  {
+   "id": "maite",
+   "nombre": "Maite",
+   "edad": 44,
+   "genero": "m",
+   "le_gustan": "h",
+   "oficio": "dueña de una librería",
+   "caracter": "timido",
+   "estilo": "calle",
+   "gustos": [
+    "cine",
+    "paseo"
+   ],
+   "bio": "Leo tres libros a la vez y ninguna historia me ha pasado a mí todavía. ¿Empezamos una?"
+  },
+  {
+   "id": "laura_c",
+   "nombre": "Laura",
+   "edad": 30,
+   "genero": "m",
+   "le_gustan": "m",
+   "oficio": "bombera",
+   "caracter": "chulo",
+   "estilo": "deporte",
+   "gustos": [
+    "baile",
+    "copas"
+   ],
+   "bio": "Apago fuegos de día. De noche no prometo nada."
+  },
+  {
+   "id": "paula",
+   "nombre": "Paula",
+   "edad": 27,
+   "genero": "m",
+   "le_gustan": "m",
+   "oficio": "diseñadora gráfica",
+   "caracter": "hablador",
+   "estilo": "fiesta",
+   "gustos": [
+    "cine",
+    "copas"
+   ],
+   "bio": "Colores fuertes, café solo y conversaciones que acaban a las tres de la mañana."
+  },
+  {
+   "id": "elena_c",
+   "nombre": "Elena",
+   "edad": 41,
+   "genero": "m",
+   "le_gustan": "todos",
+   "oficio": "veterinaria",
+   "caracter": "amable",
+   "estilo": "trabajo",
+   "gustos": [
+    "paseo",
+    "cena"
+   ],
+   "bio": "Me entiendo mejor con los perros que con las personas. Demuéstrame que me equivoco."
+  },
+  {
+   "id": "triana",
+   "nombre": "Triana",
+   "edad": 22,
+   "genero": "m",
+   "le_gustan": "todos",
+   "oficio": "estudiante de música",
+   "caracter": "timido",
+   "estilo": "calle",
+   "gustos": [
+    "baile",
+    "paseo"
+   ],
+   "bio": "Toco el violonchelo en el metro los domingos. Si me echas una moneda, te debo un café."
+  },
+  {
+   "id": "amparo",
+   "nombre": "Amparo",
+   "edad": 52,
+   "genero": "m",
+   "le_gustan": "todos",
+   "oficio": "jueza de paz jubilada",
+   "caracter": "seco",
+   "estilo": "elegante",
+   "gustos": [
+    "cena",
+    "barco"
+   ],
+   "bio": "Viuda, sin prisas y con muy buen ojo para la gente. Las mentiras las huelo desde aquí."
+  },
+  {
+   "id": "ivana",
+   "nombre": "Ivana",
+   "edad": 29,
+   "genero": "m",
+   "le_gustan": "todos",
+   "oficio": "barman en un club",
+   "caracter": "chulo",
+   "estilo": "fiesta",
+   "gustos": [
+    "copas",
+    "baile"
+   ],
+   "adultos": true,
+   "bio": "Sé lo que pides antes de que lo digas. Lo demás, también."
+  },
+  {
+   "id": "yolanda",
+   "nombre": "Yolanda",
+   "edad": 34,
+   "genero": "m",
+   "le_gustan": "h",
+   "oficio": "conductora de autobús",
+   "caracter": "seco",
+   "estilo": "trabajo",
+   "gustos": [
+    "cine",
+    "cena"
+   ],
+   "bio": "Paro en todas las paradas menos en la de las excusas."
+  },
+  {
+   "id": "hugo",
+   "nombre": "Hugo",
+   "edad": 26,
+   "genero": "h",
+   "le_gustan": "m",
+   "oficio": "repartidor en moto",
+   "caracter": "hablador",
+   "estilo": "calle",
+   "gustos": [
+    "paseo",
+    "copas"
+   ],
+   "bio": "Conozco cada atajo de la ciudad. Todavía no he encontrado el que lleva a ti."
+  },
+  {
+   "id": "alvaro",
+   "nombre": "Álvaro",
+   "edad": 39,
+   "genero": "h",
+   "le_gustan": "m",
+   "oficio": "médico de urgencias",
+   "caracter": "seco",
+   "estilo": "elegante",
+   "gustos": [
+    "cena",
+    "barco"
+   ],
+   "bio": "Guardias de veinticuatro horas. Si consigues que apague el busca, te invito a cenar."
+  },
+  {
+   "id": "tomas",
+   "nombre": "Tomás",
+   "edad": 48,
+   "genero": "h",
+   "le_gustan": "m",
+   "oficio": "pescador",
+   "caracter": "timido",
+   "estilo": "trabajo",
+   "gustos": [
+    "barco",
+    "paseo"
+   ],
+   "bio": "Me levanto antes que el sol. Busco a alguien con quien verlo salir desde la barca."
+  },
+  {
+   "id": "samuel",
+   "nombre": "Samuel",
+   "edad": 28,
+   "genero": "h",
+   "le_gustan": "h",
+   "oficio": "peluquero",
+   "caracter": "chulo",
+   "estilo": "fiesta",
+   "gustos": [
+    "baile",
+    "copas"
+   ],
+   "bio": "Te dejo el pelo de cine. Lo de la cita, ya veremos."
+  },
+  {
+   "id": "andreu",
+   "nombre": "Andreu",
+   "edad": 33,
+   "genero": "h",
+   "le_gustan": "h",
+   "oficio": "enfermero",
+   "caracter": "amable",
+   "estilo": "deporte",
+   "gustos": [
+    "paseo",
+    "cine"
+   ],
+   "bio": "Corro por el paseo marítimo al salir del turno. Me falta alguien que me espere en la meta."
+  },
+  {
+   "id": "mateo",
+   "nombre": "Mateo",
+   "edad": 21,
+   "genero": "h",
+   "le_gustan": "todos",
+   "oficio": "estudiante de cocina",
+   "caracter": "timido",
+   "estilo": "calle",
+   "gustos": [
+    "cena",
+    "cine"
+   ],
+   "bio": "Aprendo a hacer tortilla de patatas. Me falta quien me diga si está buena."
+  },
+  {
+   "id": "joaquin",
+   "nombre": "Joaquín",
+   "edad": 55,
+   "genero": "h",
+   "le_gustan": "todos",
+   "oficio": "taxista",
+   "caracter": "hablador",
+   "estilo": "trabajo",
+   "gustos": [
+    "paseo",
+    "cena"
+   ],
+   "bio": "Treinta años al volante y mil historias. Pago yo la carrera si tú pones la conversación."
+  },
+  {
+   "id": "bruno",
+   "nombre": "Bruno",
+   "edad": 31,
+   "genero": "h",
+   "le_gustan": "todos",
+   "oficio": "entrenador de boxeo",
+   "caracter": "seco",
+   "estilo": "deporte",
+   "gustos": [
+    "copas",
+    "paseo"
+   ],
+   "bio": "Duro en el ring, blando con los perros y con las películas tristes."
+  },
+  {
+   "id": "leo_c",
+   "nombre": "Leo",
+   "edad": 24,
+   "genero": "h",
+   "le_gustan": "todos",
+   "oficio": "dj",
+   "caracter": "chulo",
+   "estilo": "fiesta",
+   "gustos": [
+    "baile",
+    "copas"
+   ],
+   "adultos": true,
+   "bio": "Pincho hasta que cierra el club. Luego, la música la pones tú."
+  },
+  {
+   "id": "ernesto",
+   "nombre": "Ernesto",
+   "edad": 45,
+   "genero": "h",
+   "le_gustan": "m",
+   "oficio": "capitán de un ferri",
+   "caracter": "amable",
+   "estilo": "elegante",
+   "gustos": [
+    "barco",
+    "cena"
+   ],
+   "bio": "Cruzo la bahía cuatro veces al día. Me apetece hacerlo una vez con alguien al lado."
   }
  ],
  "trabajos_juntos": [
@@ -1798,6 +2102,139 @@
    ],
    "bien": "En la lonja os dan {e} por lo pescado.",
    "mal": "No pica nada. Volvéis sin pescado, pero con la tarde bien pasada."
+  }
+ ],
+ "mascotas": [
+  {
+   "id": "general",
+   "aviso_prob": 30,
+   "poco": 0.4,
+   "a_menudo": 2,
+   "radio": 70,
+   "radio_min": 15,
+   "horas": 30,
+   "recompensa_min": 40,
+   "recompensa_max": 150,
+   "prestigio": 1,
+   "animo": 8,
+   "escapa_prob": 30,
+   "escapa_max": 2,
+   "escapa_min_m": 10,
+   "escapa_max_m": 25,
+   "olfato_metros": 45,
+   "entrega_metros": 10,
+   "duenos": [
+    "Carmen",
+    "Andrés",
+    "Lola",
+    "Paco",
+    "Marisa",
+    "Julio",
+    "Nerea",
+    "Óscar",
+    "Consuelo",
+    "Iker"
+   ],
+   "frases_aviso": [
+    "Se busca {mascota} perdid{o} por {barrio}. Responde a {nombre}. Hay recompensa: {euros} euros.",
+    "¿Alguien ha visto a {nombre}? Es {mascota} y se escapó ayer por {barrio}. Damos {euros} euros a quien l{o} traiga."
+   ],
+   "frases_aceptar": [
+    "Le escribes a {dueno} que buscas a {nombre}. Te contesta enseguida: l{o} vieron por última vez cerca de {lugar}, en {barrio}. Te espera allí. Escucha bien: {suena}."
+   ],
+   "frases_cerca": [
+    "Por aquí vieron a {nombre}. Escucha: {suena}. El Tabulador también l{o} encuentra."
+   ],
+   "frases_coger": [
+    "Te agachas despacio, le hablas bajito y coges a {nombre}. Ya está a salvo.",
+    "{nombre} te mira, duda un momento y se deja coger. Ya l{o} tienes."
+   ],
+   "frases_escapa": [
+    "{nombre} se asusta y sale corriendo. No ha ido lejos: escucha.",
+    "Casi l{o} tienes, pero {nombre} se escurre y se esconde un poco más allá."
+   ],
+   "frases_llevar": [
+    "Llévale a {nombre} a {dueno}, que te espera en {lugar}."
+   ],
+   "frases_entregar": [
+    "{dueno} abraza a {nombre} y casi llora. «Gracias, de verdad.» Te da {euros} euros de recompensa.",
+    "{nombre} reconoce a {dueno} y se le tira encima. {dueno} te da {euros} euros y no para de darte las gracias."
+   ],
+   "frases_tarde": [
+    "{dueno} ha encontrado a {nombre} por su cuenta. Ya no hace falta buscarl{o}."
+   ],
+   "frases_perro": [
+    "{perro} levanta el hocico y tira hacia un lado: huele a {nombre} cerca."
+   ],
+   "frases_dejar": [
+    "Le escribes a {dueno} que no puedes seguir buscando a {nombre}. Te da las gracias igual."
+   ]
+  }
+ ],
+ "mascotas_perdidas": [
+  {
+   "id": "bigotes",
+   "especie": "gato",
+   "nombre": "Bigotes",
+   "desc": "un gato atigrado",
+   "genero": "h",
+   "sonido": "mascota_gato"
+  },
+  {
+   "id": "luna_gata",
+   "especie": "gato",
+   "nombre": "Luna",
+   "desc": "una gata negra con una mancha blanca en el pecho",
+   "genero": "m",
+   "sonido": "mascota_gato"
+  },
+  {
+   "id": "michi",
+   "especie": "gato",
+   "nombre": "Michi",
+   "desc": "un gato gris, viejo y gordo",
+   "genero": "h",
+   "sonido": "mascota_gato"
+  },
+  {
+   "id": "nala",
+   "especie": "gato",
+   "nombre": "Nala",
+   "desc": "una gata blanca de ojos azules, muy asustadiza",
+   "genero": "m",
+   "sonido": "mascota_gato"
+  },
+  {
+   "id": "rufo",
+   "especie": "perro",
+   "nombre": "Rufo",
+   "desc": "un perro pequeño de pelo largo",
+   "genero": "h",
+   "sonido": "mascota_perro"
+  },
+  {
+   "id": "canela",
+   "especie": "perro",
+   "nombre": "Canela",
+   "desc": "una perra marrón con collar rojo",
+   "genero": "m",
+   "sonido": "mascota_perro"
+  },
+  {
+   "id": "thor",
+   "especie": "perro",
+   "nombre": "Thor",
+   "desc": "un pastor alemán joven, muy bueno",
+   "genero": "h",
+   "sonido": "mascota_perro"
+  },
+  {
+   "id": "lola_perra",
+   "especie": "perro",
+   "nombre": "Lola",
+   "desc": "una perrita blanca con una oreja negra",
+   "genero": "m",
+   "sonido": "mascota_perro"
   }
  ]
 }

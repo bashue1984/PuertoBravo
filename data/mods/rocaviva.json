@@ -4658,10 +4658,10 @@
   {
    "id": "virgen_roca",
    "lugar": "rv_iglesia",
-   "cura": "don Baltasar",
+   "cura": "el padre Baltasar",
    "cura_genero": "h",
    "cura_caracter": "sereno",
-   "cura_desc": "Don Baltasar Quintana, el párroco de la colegiata. Hijo de minero, bajito y de voz grave, entierra a los canteros y bautiza a sus nietos desde hace cuarenta años.",
+   "cura_desc": "El padre Baltasar Quintana, el párroco de la colegiata. Hijo de minero, bajito y de voz grave, entierra a los canteros y bautiza a sus nietos desde hace cuarenta años.",
    "abre": 8,
    "cierra": 20,
    "misas": [

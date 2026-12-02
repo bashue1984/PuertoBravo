@@ -85,6 +85,7 @@ from .agenda import Agenda
 from .marcadores import Marcadores
 from .ayudas_juego import AyudasJuego
 from .familia import Familia
+from .mascotas import Mascotas
 
 UMBRAL_ESTRELLAS = [1, 4, 8, 13, 20]
 
@@ -134,7 +135,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
               Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado,
               Alquiler, Mochila, Bolsa, Capo, Imperio, Persecucion, Recompensas, Tuneo, Acrobacias, Escuelas, Pecios, Limpieza, Tactica, Defensa, Iglesias, Estadio, Universidad, Biblioteca, TrabajosMundo, Museos, Justicia, Talleres, TallerRed, BandaPropia, VehiculosCalle, VidaProtagonista,
               Ceder, Divorcio, RoboGuardias, Trucos, Detenidos, Astillero, Espectaculos, Funeraria, Aliento, Motos, Pasajeros,
-              Agenda, Marcadores, AyudasJuego, Familia):
+              Agenda, Marcadores, AyudasJuego, Familia, Mascotas):
     pausa_mundo = False
 
     def __init__(self, app, guardado=None, personaje=None):
@@ -2173,6 +2174,10 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         if o in self.objetos:
             self.objetos.remove(o)
         o.recogido = True
+        if o.tipo == "mascota":                                  # la mascota perdida: la coges, o se escapa (mascotas.py)
+            o.recogido = False
+            self.masc_coger(o)
+            return
         if o.tipo in ("municion", "arma"):                       # lo que suelta un enemigo caído
             self.recoger_botin(o)
             return
@@ -2345,6 +2350,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_defensa(dt)                              # el gas pimienta: quien lo ha recibido tose hasta que se le pasa (defensa.py)
         self.actualizar_iglesias(dt)                             # las campanas de misa y la banda de la procesión (iglesias.py)
         self.actualizar_familia(dt)                              # el parto que llega y los avisos del colegio (familia.py, 1.8.3)
+        self.actualizar_mascotas(dt)                             # la mascota perdida que buscas: dónde está, el olfato de tu perro y la entrega (mascotas.py)
         self.actualizar_vida_prot(dt)                            # lo que comenta la gente de tu aspecto y tus otros protagonistas en la calle
         self.actualizar_trucos(dt)                               # lo que se mueve solo con los trucos puestos (trucos_mundo.py)
         self.actualizar_estadio(dt)                              # el público del Municipal cuando juega en casa el Atlético (estadio.py)
@@ -2466,6 +2472,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.dia_ceder()                                         # desde cuándo es tuyo cada negocio, para la marca al cederlo (ceder.py)
         self.dia_divorcio()                                      # los trámites del divorcio, la firma y la pensión (divorcio.py)
         self.dia_familia()                                       # tus hijos: crecer, cuidarlos, cumpleaños, gastos y servicios sociales (familia.py)
+        self.dia_mascotas()                                      # alguien pierde su gato o su perro y lo cuenta en El Muelle (mascotas.py)
         from . import sistemas
         sistemas.paga(self)
         sistemas.sucesos_territorio(self)

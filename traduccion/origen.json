@@ -3621,6 +3621,9 @@
 "A quién hay que proteger": [
 "editor/esquema.py"
 ],
+"A quién se la llevas": [
+"editor/esquema_vida_protagonista.py"
+],
 "A quién se lleva": [
 "editor/esquema_vuelo.py"
 ],
@@ -5074,6 +5077,7 @@
 "juego/menus_actualizar.py",
 "juego/menus_estadio.py",
 "juego/menus_justicia.py",
+"juego/menus_vida_prot.py",
 "juego/reconexion.py"
 ],
 "Ahora no hace falta: el dinero negro solo pesa con el nivel de consecuencias y los impuestos activados, en Opciones.": [
@@ -5321,6 +5325,9 @@
 "Al acelerar, un silbido agudo que sube como una tetera, y un soplido al soltar: el turbo está roto.": [
 "juego/catalogo_sonidos.py"
 ],
+"Al aceptar buscarla": [
+"editor/esquema_vida_protagonista.py"
+],
 "Al aceptarlo": [
 "editor/esquema_vuelo.py"
 ],
@@ -5400,6 +5407,9 @@
 "Al coger el objeto: la alarma": [
 "editor/esquema_mejoras.py"
 ],
+"Al cogerla": [
+"editor/esquema_vida_protagonista.py"
+],
 "Al concejal no le ha gustado lo de Villaseca. Esa cooperativa la quería un amigo suyo. Que no se repita.": [
 "data/datos/misiones_extra2.json"
 ],
@@ -5426,6 +5436,9 @@
 ],
 "Al despertar, {n} te confiesa que le ha gustado más de lo que pensaba. Ya sabes que se puede repetir.": [
 "data/datos/noches.json"
+],
+"Al devolverla": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Al divorciaros, a tu pareja le tocaría un {r} por ciento de lo ganado desde la boda y un {c} por ciento del valor de la casa en la que vivís{pension}.": [
 "juego/menus_mejoras.py"
@@ -6010,6 +6023,9 @@
 "Alguien ha llamado a la policía. Despista a la patrulla.": [
 "data/mods/rocaviva.json"
 ],
+"Alguien ha perdido su mascota y pide ayuda. Si la encuentras y se la llevas, hay recompensa.": [
+"juego/menus_vida_prot.py"
+],
 "Alguien ha perdido un maletín cerca. {situar}.": [
 "juego/menus_trucos.py"
 ],
@@ -6112,6 +6128,9 @@
 ],
 "Alguien usa el faro de almacén. Vuelves a contárselo a Amparo.": [
 "data/mods/costa_dorada.json"
+],
+"Algunas mañanas alguien pide ayuda en El Muelle: se le ha perdido el gato o el perro por un barrio de la ciudad. En El Muelle, Se busca, aceptas buscarlo: el GPS te lleva a donde lo vieron, y a partir de ahí se le encuentra por el oído, porque maúlla o ladra de vez en cuando en su sitio, o con el Tabulador. Con Intro, a su lado, lo coges; a veces se asusta y se escapa unos metros. Si llevas a tu perro, avisa cuando lo huele. Luego se lo llevas a quien lo perdió y te da la recompensa, y sube un poco tu prestigio. Si tardas más de un día, lo encuentra por su cuenta. Con de vez en cuando, que es lo de serie, pasa algunos días; con a menudo, más; con pocas veces, menos; con nunca, no pasa. Necesita la red social del móvil. En un servidor en línea no hay mascotas perdidas.": [
+"juego/menus_juego.py"
 ],
 "Alguno habrá que lo haga bien, digo yo.": [
 "juego/respuestas_datos1.py"
@@ -6534,6 +6553,7 @@
 ],
 "Amparo": [
 "data/datos/gente.json",
+"data/datos/vida_protagonista.json",
 "data/mods/costa_dorada.json",
 "data/mods/costa_dorada.json",
 "data/mods/costa_dorada.json",
@@ -6590,9 +6610,13 @@
 "Ando.": [
 "juego/respuestas_datos1.py"
 ],
+"Andreu": [
+"data/datos/vida_protagonista.json"
+],
 "Andrés": [
 "data/datos/adultos.json",
 "data/datos/gente.json",
+"data/datos/vida_protagonista.json",
 "data/mods/rocaviva.json"
 ],
 "Andrés Lillo": [
@@ -6914,6 +6938,9 @@
 "Apagas un fuego con la manguera": [
 "editor/esquema_vehiculos_calle.py"
 ],
+"Apago fuegos de día. De noche no prometo nada.": [
+"data/datos/vida_protagonista.json"
+],
 "Apagáis el móvil, cerráis la persiana y el mundo se queda al otro lado de la puerta.": [
 "data/datos/noches.json"
 ],
@@ -7125,6 +7152,9 @@
 ],
 "Aprendes una lección": [
 "editor/esquema_estadio_universidad.py"
+],
+"Aprendo a hacer tortilla de patatas. Me falta quien me diga si está buena.": [
+"data/datos/vida_protagonista.json"
 ],
 "Apretar las bujías nuevas": [
 "data/datos/talleres.json"
@@ -9982,6 +10012,9 @@
 "Bigote clásico": [
 "data/datos/vida_protagonista.json"
 ],
+"Bigotes": [
+"data/datos/vida_protagonista.json"
+],
 "Bikini y pareo": [
 "data/datos/vida.json"
 ],
@@ -10524,6 +10557,9 @@
 "Brava Cita, la aplicación de citas": [
 "juego/menus_vida_prot.py"
 ],
+"Brava Cita: cuándo vuelven los perfiles que pasaste": [
+"juego/menus_juego.py"
+],
 "Bravo": [
 "juego/respuestas.py"
 ],
@@ -10572,6 +10608,7 @@
 "data/datos/familia.json",
 "data/datos/gente.json",
 "data/datos/vida.json",
+"data/datos/vida_protagonista.json",
 "data/mods/penas_altas.json"
 ],
 "Brígida": [
@@ -10818,6 +10855,9 @@
 ],
 "Buscar vuestras butacas": [
 "data/datos/adultos.json"
+],
+"Buscarl{o}": [
+"juego/menus_vida_prot.py"
 ],
 "Buscas a {alias}, {nombre}, por {delito}. Se le vio por {donde}. {desc} Vivo, {vivo} euros; como sea, {muerto}. Tienes hasta el día {dia}.": [
 "juego/recompensas.py"
@@ -12035,6 +12075,9 @@
 "Cambia tu fama": [
 "juego/catalogo_sonidos.py"
 ],
+"Cambia {o} en las frases: perdido o perdida.": [
+"editor/esquema_vida_protagonista.py"
+],
 "Cambian las opciones que se ven en esta sección": [
 "juego/opciones_dep.py"
 ],
@@ -12459,7 +12502,8 @@
 ],
 "Canela": [
 "juego/gente.py",
-"data/datos/gente.json"
+"data/datos/gente.json",
+"data/datos/vida_protagonista.json"
 ],
 "Cannabinoide": [
 "data/datos/sustancias.json"
@@ -12808,7 +12852,8 @@
 "Carmen": [
 "juego/gente.py",
 "data/datos/familia.json",
-"data/datos/gente.json"
+"data/datos/gente.json",
+"data/datos/vida_protagonista.json"
 ],
 "Carmen Rivas": [
 "data/datos/estadio_universidad.json"
@@ -13221,6 +13266,10 @@
 ],
 "Caseta de tiro: {precio} euros": [
 "juego/menus_extra.py"
+],
+"Casi l{o} tienes, pero {nombre} se escurre y se esconde un poco más allá.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
 ],
 "Casi nada: solo tu propio cuerpo.": [
 "data/datos/museos.json"
@@ -13720,6 +13769,9 @@
 ],
 "Cera tibia, una tira de tela y un tirón seco. Otro. Escuece un segundo y se pasa.": [
 "juego/menus_vida_prot.py"
+],
+"Cerca de donde la vieron": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Cerca se oye claro; lejos, más flojo.": [
 "editor/esquema_accesibilidad.py"
@@ -14952,6 +15004,9 @@
 "Coge un vehículo si tienes. A pie no llegas.": [
 "data/datos/misiones_extra3.json"
 ],
+"Coger a la mascota": [
+"juego/catalogo_sonidos.py"
+],
 "Coger lo robado y marcharte": [
 "data/datos/misiones.json"
 ],
@@ -15077,6 +15132,9 @@
 ],
 "Colores de los vehículos, para la radio": [
 "editor/esquema_policia.py"
+],
+"Colores fuertes, café solo y conversaciones que acaban a las tres de la mañana.": [
+"data/datos/vida_protagonista.json"
 ],
 "Combate de boxeo": [
 "juego/extras2.py",
@@ -15454,7 +15512,7 @@
 "Como se hace.": [
 "juego/menus_museo.py"
 ],
-"Como se le llama: don Anselmo.": [
+"Como se le nombra dentro de una frase, con su artículo: el padre Anselmo, o la pastora Marta.": [
 "editor/esquema_iglesias.py"
 ],
 "Como se le nombra en el tablón y en lo que se dice: el Tuerto, la Gata...": [
@@ -16166,6 +16224,9 @@
 "Con cero, te olvidan al momento.": [
 "editor/esquema_banda_propia.py"
 ],
+"Con cero, tu perro no avisa.": [
+"editor/esquema_vida_protagonista.py"
+],
 "Con chaleco. De los que se hacen a medida.": [
 "data/datos/vida.json"
 ],
@@ -16595,8 +16656,17 @@
 "Con la opción de las citas interactivas, lo que eliges al llegar, por ejemplo Salir a la pista. Vacío, lo de serie.": [
 "editor/esquema.py"
 ],
+"Con la opción de serie. Con al día siguiente, uno; con nunca, no vuelve.": [
+"editor/esquema_vida_protagonista.py"
+],
 "Con la opción de serie. Con cero, solo a la hora.": [
 "editor/esquema_agenda_ayudas.py"
+],
+"Con la opción de serie. También mientras se puede entrar a la misa ya empezada.": [
+"editor/esquema_iglesias.py"
+],
+"Con la opción de serie; a menudo y pocas veces lo multiplican.": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Con la opción de soltar armas, de cada cien, cuántos la sueltan": [
 "editor/esquema.py"
@@ -17127,6 +17197,9 @@
 "editor/esquema_vida_protagonista.py"
 ],
 "Con su artículo: «ese rapado», «la calavera». Sin valor, el nombre.": [
+"editor/esquema_vida_protagonista.py"
+],
+"Con su artículo: «un gato atigrado». Se dice en el aviso y al encontrarlo.": [
 "editor/esquema_vida_protagonista.py"
 ],
 "Con su edad no se unirá nunca: no insistas.": [
@@ -17892,10 +17965,19 @@
 "Confesarte con {cura}": [
 "juego/menus_iglesia.py"
 ],
+"Confesarte con {cura}: ahora no, va a empezar la misa": [
+"juego/menus_iglesia.py"
+],
+"Confesarte cuando está a punto de empezar la misa": [
+"juego/menus_juego.py"
+],
 "Confesionario": [
 "juego/catalogo_sonidos.py"
 ],
 "Confesión y penitencia": [
+"editor/esquema_iglesias.py"
+],
+"Confesión: ahora no, que va a empezar la misa": [
 "editor/esquema_iglesias.py"
 ],
 "Confesión: el saludo": [
@@ -18016,6 +18098,9 @@
 "Conocer a vuestro hijo": [
 "juego/menus_familia.py"
 ],
+"Conozco cada atajo de la ciudad. Todavía no he encontrado el que lleva a ti.": [
+"data/datos/vida_protagonista.json"
+],
 "Conquista de {nombre}": [
 "juego/extras3.py"
 ],
@@ -18122,6 +18207,9 @@
 ],
 "Consigues: {nombre}.": [
 "juego/combate.py"
+],
+"Consuelo": [
+"data/datos/vida_protagonista.json"
 ],
 "Consultando tu dirección de internet.": [
 "juego/menus_online.py"
@@ -18633,6 +18721,9 @@
 "Corriendo, tú vas a seis.": [
 "editor/esquema_policia.py"
 ],
+"Corro por el paseo marítimo al salir del turno. Me falta alguien que me espere en la meta.": [
+"data/datos/vida_protagonista.json"
+],
 "Corta la cinta en las inauguraciones.": [
 "editor/esquema_museos.py"
 ],
@@ -18911,6 +19002,9 @@
 "juego/museos.py",
 "data/datos/museos.json"
 ],
+"Cruzo la bahía cuatro veces al día. Me apetece hacerlo una vez con alguien al lado.": [
+"data/datos/vida_protagonista.json"
+],
 "Cruzó la ciudad entera para devolverla y no aceptó ni las gracias. Ahora que sabes quién firmó lo de tu condena, piensas en él más que nunca.": [
 "data/datos/museos.json"
 ],
@@ -19085,6 +19179,9 @@
 ],
 "Cuando se cierra la puerta del ascensor, en la planta de arriba solo queda una silla ocupada. La tuya.": [
 "data/datos/misiones_extra2.json"
+],
+"Cuando se escapa": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Cuando se hace el silencio, Íñigo firma con la mano temblando y Salcedo sonríe. Por la ventana se ve el embalse, quieto, verde, esperando.": [
 "data/mods/rocaviva.json"
@@ -20034,6 +20131,7 @@
 "editor/esquema_mejoras.py",
 "editor/esquema_mejoras.py",
 "editor/esquema_talleres.py",
+"editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py"
 ],
 "Cómo es el barrio para vender": [
@@ -21935,6 +22033,9 @@
 "Dejar de alquilar la plaza": [
 "juego/vuelo_pantalla.py"
 ],
+"Dejar de buscarl{o}": [
+"juego/menus_vida_prot.py"
+],
 "Dejar el coro": [
 "juego/menus_iglesia.py"
 ],
@@ -23414,6 +23515,9 @@
 "Devolver la llamada a {n}": [
 "juego/menus_juego.py"
 ],
+"Devolver la mascota": [
+"juego/catalogo_sonidos.py"
+],
 "Devolver un barrio por dinero, comprar uno o cobrar un tributo. F1 explica cada trato": [
 "juego/pactos.py"
 ],
@@ -24129,35 +24233,11 @@
 "Dominó. Tienes {dinero} euros": [
 "juego/mesa.py"
 ],
-"Don Anselmo": [
-"data/datos/misiones_extra2.json"
-],
-"Don Anselmo Ferrer, el párroco de San Telmo. Sesenta y ocho años, hijo y nieto de pescadores, con las manos grandes y la risa fácil. Lleva treinta años en el Barrio Viejo y conoce a todo el mundo por su nombre.": [
-"data/datos/iglesias.json"
-],
-"Don Anselmo tiene cita en el hospital y le han dicho que no vaya solo, que el barrio está revuelto.": [
-"data/datos/misiones_extra2.json"
-],
-"Don Baltasar Quintana, el párroco de la colegiata. Hijo de minero, bajito y de voz grave, entierra a los canteros y bautiza a sus nietos desde hace cuarenta años.": [
-"data/mods/rocaviva.json"
-],
 "Don Fermín carraspea: «Eso no es así. {respuesta}».": [
 "data/datos/museos.json"
 ],
-"Don Fermín, el cura que lleva la ermita de San Roque. Mayor, tranquilo, con un perro que le sigue a todas partes, como al santo.": [
-"data/datos/iglesias.json"
-],
 "Don Gonzalo ha cambiado su testamento, y en Rocaviva un testamento es una sentencia.": [
 "data/mods/rocaviva.json"
-],
-"Don Ignacio Valcárcel, canónigo de la Catedral de San Lucero. Sesenta años, profesor de historia en la universidad, serio pero amable, con una biblioteca que no le cabe en casa.": [
-"data/datos/iglesias.json"
-],
-"Don Julián, el cura que sube a la ermita los domingos desde el pueblo. Habla poco y despacio, camina todo el valle a pie y sabe el nombre de cada árbol.": [
-"data/datos/iglesias.json"
-],
-"Don Ramiro Peña, el cura de Villaseca. Cincuenta y dos años, campechano, del equipo del pueblo hasta la médula y con un tractor viejo que arregla él mismo.": [
-"data/datos/iglesias.json"
 ],
 "Don de gentes": [
 "juego/vida.py"
@@ -24324,6 +24404,9 @@
 "Dos ingredientes y una sartén.": [
 "juego/compra.py",
 "data/datos/vida.json"
+],
+"Dos ladridos y un gemido, y silencio hasta los siguientes: suena en bucle desde donde está el perro perdido que buscas. Acércate siguiéndolo.": [
+"juego/catalogo_sonidos.py"
 ],
 "Dos mil euros de Baldomero, ahora. Es un chantaje: en la calle te respetarán más; en el barrio, si se sabe, menos.": [
 "data/datos/misiones_honrada.json"
@@ -24592,6 +24675,9 @@
 "Dureza: la pena, por ciento": [
 "editor/esquema_justicia.py"
 ],
+"Duro en el ring, blando con los perros y con las películas tristes.": [
+"data/datos/vida_protagonista.json"
+],
 "Dárselas a la redactora para que las publique": [
 "data/datos/misiones_extra2.json"
 ],
@@ -24662,6 +24748,7 @@
 "editor/esquema_trucos.py",
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos_calle.py",
+"editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vuelo.py"
 ],
@@ -25071,6 +25158,12 @@
 ],
 "Días que tarda en abrir un balneario después de su misión": [
 "editor/esquema_limpieza.py"
+],
+"Días que tarda en volver con la opción al cabo de una semana": [
+"editor/esquema_vida_protagonista.py"
+],
+"Días que tarda en volver un perfil que pasaste": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Días que tardan en olvidarte las bandas enemigas": [
 "editor/esquema_banda_propia.py"
@@ -25674,6 +25767,9 @@
 "El GPS te guía hasta el sitio más cercano a donde lo dejaste. Cuando estés en esa localidad, márcalo otra vez desde esta lista y te lleva hasta el vehículo.": [
 "juego/misvehiculos.py"
 ],
+"El GPS te lleva a donde lo vieron por última vez. Allí, escucha: maúlla o ladra de vez en cuando. El Tabulador también lo encuentra. Intro, a su lado, para cogerlo.": [
+"juego/menus_vida_prot.py"
+],
 "El GPS te lleva hasta el helipuerto, el aeropuerto o el aeródromo. Allí, en el hangar, la sacas a la pista.": [
 "juego/misvehiculos.py"
 ],
@@ -26242,6 +26338,9 @@
 ],
 "El aviso del día del juicio": [
 "editor/esquema_justicia.py"
+],
+"El aviso en El Muelle": [
+"editor/esquema_vida_protagonista.py"
 ],
 "El aviso que has aceptado.": [
 "juego/taller_red.py"
@@ -28778,6 +28877,30 @@
 "El pacto del muelle": [
 "data/mods/bahia_del_ocaso.json"
 ],
+"El padre Anselmo": [
+"data/datos/misiones_extra2.json"
+],
+"El padre Anselmo Ferrer, el párroco de San Telmo. Sesenta y ocho años, hijo y nieto de pescadores, con las manos grandes y la risa fácil. Lleva treinta años en el Barrio Viejo y conoce a todo el mundo por su nombre.": [
+"data/datos/iglesias.json"
+],
+"El padre Anselmo tiene cita en el hospital y le han dicho que no vaya solo, que el barrio está revuelto.": [
+"data/datos/misiones_extra2.json"
+],
+"El padre Baltasar Quintana, el párroco de la colegiata. Hijo de minero, bajito y de voz grave, entierra a los canteros y bautiza a sus nietos desde hace cuarenta años.": [
+"data/mods/rocaviva.json"
+],
+"El padre Fermín, el cura que lleva la ermita de San Roque. Mayor, tranquilo, con un perro que le sigue a todas partes, como al santo.": [
+"data/datos/iglesias.json"
+],
+"El padre Ignacio Valcárcel, canónigo de la Catedral de San Lucero. Sesenta años, profesor de historia en la universidad, serio pero amable, con una biblioteca que no le cabe en casa.": [
+"data/datos/iglesias.json"
+],
+"El padre Julián, el cura que sube a la ermita los domingos desde el pueblo. Habla poco y despacio, camina todo el valle a pie y sabe el nombre de cada árbol.": [
+"data/datos/iglesias.json"
+],
+"El padre Ramiro Peña, el cura de Villaseca. Cincuenta y dos años, campechano, del equipo del pueblo hasta la médula y con un tractor viejo que arregla él mismo.": [
+"data/datos/iglesias.json"
+],
 "El padre confunde la sal con el azúcar en la paella del concurso.": [
 "data/datos/vida_protagonista.json"
 ],
@@ -29374,6 +29497,9 @@
 "data/datos/mapas/arena.json"
 ],
 "El roce de la arpillera y un golpe sordo y pesado: cargas un saco, o guardas tu cosecha.": [
+"juego/catalogo_sonidos.py"
+],
+"El roce de la ropa y un ronroneo tranquilo: ya la tienes en brazos.": [
 "juego/catalogo_sonidos.py"
 ],
 "El roce del acolchado y el clic de la hebilla: te pones o te quitas el casco al subir o bajar de una moto.": [
@@ -30338,7 +30464,8 @@
 "editor/ventana.py"
 ],
 "Elena": [
-"data/datos/gente.json"
+"data/datos/gente.json",
+"data/datos/vida_protagonista.json"
 ],
 "Elena Robles": [
 "data/datos/estadio_universidad.json"
@@ -34006,6 +34133,9 @@
 ],
 "Ermita de la Cumbre": [
 "data/datos/mapas/fuentefria.json"
+],
+"Ernesto": [
+"data/datos/vida_protagonista.json"
 ],
 "Ernesto Lagos": [
 "data/datos/estadio_universidad.json"
@@ -38669,6 +38799,7 @@
 ],
 "Frases y listas": [
 "editor/esquema_estadio_universidad.py",
+"editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py"
 ],
 "Frases ya escritas": [
@@ -39350,6 +39481,9 @@
 ],
 "Gasto {a} por segundo, aviso al {b}": [
 "editor/esquema_aliento_motos.py"
+],
+"Gato perdido": [
+"juego/catalogo_sonidos.py"
 ],
 "Gaviotas": [
 "juego/catalogo_sonidos.py"
@@ -40393,6 +40527,9 @@
 ],
 "Guardia: un ruido": [
 "editor/esquema_museos.py"
+],
+"Guardias de veinticuatro horas. Si consigues que apague el busca, te invito a cenar.": [
+"data/datos/vida_protagonista.json"
 ],
 "Guardias fijos que admite un barrio": [
 "editor/esquema.py"
@@ -42162,6 +42299,9 @@
 "Helipuerto del campus": [
 "data/datos/mapas/san_lucero.json"
 ],
+"Hembra": [
+"editor/esquema_vida_protagonista.py"
+],
 "Hemorragias, quemaduras y la posición lateral": [
 "data/datos/estadio_universidad.json"
 ],
@@ -42692,6 +42832,9 @@
 "editor/esquema_estadio_universidad.py",
 "editor/esquema_foro_183.py",
 "editor/esquema_foro_183.py",
+"editor/esquema_vida_protagonista.py"
+],
+"Horas que dura el aviso": [
 "editor/esquema_vida_protagonista.py"
 ],
 "Horas que dura el día en la exposición": [
@@ -43430,6 +43573,7 @@
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos_calle.py",
 "editor/esquema_vida_protagonista.py",
+"editor/esquema_vida_protagonista.py",
 "editor/esquema_vuelo.py"
 ],
 "Huecos: {dias}.": [
@@ -43512,7 +43656,8 @@
 ],
 "Hugo": [
 "data/datos/estadio_universidad.json",
-"data/datos/familia.json"
+"data/datos/familia.json",
+"data/datos/vida_protagonista.json"
 ],
 "Humedad buena de una sala: desde": [
 "editor/esquema_museos.py"
@@ -43813,6 +43958,8 @@
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
+"editor/esquema_vida_protagonista.py",
+"editor/esquema_vida_protagonista.py",
 "editor/esquema_vuelo.py"
 ],
 "Identificador del barrio": [
@@ -43891,7 +44038,8 @@
 "juego/ocio_poquer.py"
 ],
 "Iker": [
-"data/datos/talleres.json"
+"data/datos/talleres.json",
+"data/datos/vida_protagonista.json"
 ],
 "Iker Salmerón": [
 "data/datos/estadio_universidad.json"
@@ -44933,6 +45081,9 @@
 "data/datos/mapas/mar.json",
 "data/datos/mapas/mar.json"
 ],
+"Ivana": [
+"data/datos/vida_protagonista.json"
+],
 "Iván": [
 "data/datos/estadio_universidad.json",
 "data/datos/gente.json"
@@ -44999,6 +45150,9 @@
 "data/mods/bahia_del_ocaso.json",
 "data/mods/bahia_del_ocaso.json",
 "data/mods/bahia_del_ocaso.json"
+],
+"Joaquín": [
+"data/datos/vida_protagonista.json"
 ],
 "Jorge Molina": [
 "data/datos/estadio_universidad.json"
@@ -45340,6 +45494,9 @@
 ],
 "Julia": [
 "data/datos/familia.json"
+],
+"Julio": [
+"data/datos/vida_protagonista.json"
 ],
 "Julián": [
 "data/datos/gente.json",
@@ -46593,6 +46750,9 @@
 "La conexión va cifrada. ": [
 "juego/enlinea.py"
 ],
+"La confesión lleva su rato. Con el sacerdote te pide que vuelvas al terminar, que es lo de serie, si la misa está a punto de empezar o ya ha empezado, el sacerdote te dice que ahora no puede y que vuelvas después: así no te quedas sin misa. Cuánto antes, está en los datos. Con te confiesa igual, como antes: te confiesas y, si al salir ya ha empezado, te has perdido la misa.": [
+"juego/menus_juego.py"
+],
 "La configuración está bien.": [
 "servidor/__main__.py"
 ],
@@ -47671,6 +47831,9 @@
 "La marca va de 0 a 100: tiempo, fama del negocio y lo que da, con estos pesos.": [
 "editor/esquema_mejoras.py"
 ],
+"La mascota se escapa": [
+"juego/catalogo_sonidos.py"
+],
 "La matriarca": [
 "data/mods/rocaviva.json"
 ],
@@ -47833,6 +47996,9 @@
 ],
 "La misa": [
 "editor/esquema_iglesias.py"
+],
+"La misa está a punto de empezar o ya ha empezado: el sacerdote te pedirá que vuelvas al terminar, para que no te quedes sin misa. Se cambia en Opciones, Vida, reputación y consecuencias.": [
+"juego/menus_iglesia.py"
 ],
 "La misa, la confesión, la boda, la procesión, el coro, los bautizos y los funerales. Dentro, F1 dice estas teclas. Con el mando, A o Equis es Intro y B o Círculo, Escape.": [
 "juego/menus_juego.py"
@@ -48460,6 +48626,9 @@
 ],
 "La próxima, a las {hora}": [
 "juego/menus_museo.py"
+],
+"La publicación sigue ahí un tiempo, por si cambias de idea.": [
+"juego/menus_vida_prot.py"
 ],
 "La puerta de la casa del guarda está reventada. Telmo está sentado en la cocina, con la cara hinchada y el barómetro roto a sus pies.": [
 "data/mods/rocaviva.json"
@@ -49688,6 +49857,9 @@
 "Las marchas rascan y el coche no tira aunque acelere.": [
 "data/datos/talleres.json"
 ],
+"Las mascotas perdidas": [
+"editor/esquema_vida_protagonista.py"
+],
 "Las mejoras de tus negocios no piden prestigio entre los vecinos. Los títulos, el coste y el nivel máximo siguen igual.": [
 "data/datos/trucos.json"
 ],
@@ -49995,6 +50167,9 @@
 "Latiguillo hidráulico": [
 "data/datos/talleres.json"
 ],
+"Laura": [
+"data/datos/vida_protagonista.json"
+],
 "Lavandería Burbuja": [
 "data/datos/ciudad.json"
 ],
@@ -50235,6 +50410,9 @@
 "Le dices a Duarte que los Cantero arreglan sus cosas solos. Ella se encoge de hombros.": [
 "data/mods/rocaviva.json"
 ],
+"Le dices a quien lo perdió que no puedes seguir. No pasa nada, pero no hay recompensa.": [
+"juego/menus_vida_prot.py"
+],
 "Le dices a {banda} que no pactas con nadie. En la calle gusta, pero pueden volver.": [
 "juego/sistemas.py"
 ],
@@ -50342,6 +50520,14 @@
 "Le entregas el boletín: {euros} euros y puntos. Protesta, pero firma.": [
 "juego/agente.py",
 "data/datos/vida.json"
+],
+"Le escribes a {dueno} que buscas a {nombre}. Te contesta enseguida: l{o} vieron por última vez cerca de {lugar}, en {barrio}. Te espera allí. Escucha bien: {suena}.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
+],
+"Le escribes a {dueno} que no puedes seguir buscando a {nombre}. Te da las gracias igual.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
 ],
 "Le escribes en una servilleta la hora y la puerta. Salcedo la dobla y se la guarda en el bolsillo del pecho.": [
 "data/mods/rocaviva.json"
@@ -50817,10 +51003,14 @@
 ],
 "Leo": [
 "data/datos/familia.json",
+"data/datos/vida_protagonista.json",
 "data/mods/motor_y_asfalto.json"
 ],
 "Leo mucho... me gusta más que salir.": [
 "juego/respuestas_datos2.py"
+],
+"Leo tres libros a la vez y ninguna historia me ha pasado a mí todavía. ¿Empezamos una?": [
+"data/datos/vida_protagonista.json"
 ],
 "Leocadia Arizmendi baja de la colina por última vez.": [
 "data/mods/bahia_del_ocaso.json"
@@ -52212,6 +52402,10 @@
 ],
 "Llévale a {banda} {n} {arma}. Te esperan junto a {lugar}.": [
 "juego/imperio.py"
+],
+"Llévale a {nombre} a {dueno}, que te espera en {lugar}.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
 ],
 "Llévalo a Autos Platino en tres minutos y casi intacto.": [
 "data/mods/motor_y_asfalto.json"
@@ -54774,7 +54968,9 @@
 "Lola": [
 "juego/gente.py",
 "data/datos/gente.json",
-"data/datos/gente.json"
+"data/datos/gente.json",
+"data/datos/vida_protagonista.json",
+"data/datos/vida_protagonista.json"
 ],
 "Lola Vinilo": [
 "data/datos/vida.json"
@@ -55626,6 +55822,9 @@
 "Los peligrosos se defienden siempre.": [
 "editor/esquema_policia.py"
 ],
+"Los perfiles a los que dijiste No me interesa, o con los que no hubo coincidencia, vuelven a salir pasado un tiempo, por si cambias de idea o la próxima vez sale bien. Con a los pocos días, que es lo de serie, a los tres días (el número está en los datos); con al día siguiente, al día siguiente; con al cabo de una semana, a los siete días; con nunca, no vuelven. Los perfiles que te enseña cada día siguen siendo los que te atraen y a los que puedes atraer.": [
+"juego/menus_juego.py"
+],
 "Los periódicos que has comprado, del último al primero, y lo último que ha pasado.": [
 "data/datos/trucos.json"
 ],
@@ -56195,6 +56394,9 @@
 "Lucía vuelca un puñado de monedas sobre la mesa y dibuja con ellas el bar que algún día será suyo. Dos euros son la cocina. Diez céntimos eres tú. Te pone al extremo de la barra y luego cambia de idea y te acerca a su sitio. «Desde allí me tocaría gritarte para ligar contigo. Bastante hago eso en el trabajo.»": [
 "data/datos/relatos_privados.json"
 ],
+"Luego la encuentran sus dueños por su cuenta.": [
+"editor/esquema_vida_protagonista.py"
+],
 "Luego pide un repaso, y al doble está sin arreglar.": [
 "editor/esquema_vida_protagonista.py"
 ],
@@ -56320,7 +56522,8 @@
 ],
 "Luna": [
 "juego/gente.py",
-"data/datos/gente.json"
+"data/datos/gente.json",
+"data/datos/vida_protagonista.json"
 ],
 "Lunes": [
 "editor/esquema.py"
@@ -56451,6 +56654,12 @@
 "Machete": [
 "data/datos/armas.json"
 ],
+"Macho": [
+"editor/esquema_vida_protagonista.py"
+],
+"Macho o hembra": [
+"editor/esquema_vida_protagonista.py"
+],
 "Madera 1": [
 "data/datos/ocio.json"
 ],
@@ -56477,7 +56686,8 @@
 "juego/extras2.py"
 ],
 "Maite": [
-"data/datos/gente.json"
+"data/datos/gente.json",
+"data/datos/vida_protagonista.json"
 ],
 "Mal de amores": [
 "data/datos/misiones_adultos.json"
@@ -56962,6 +57172,9 @@
 "Marineros, dados y un tablón de encargos que es mejor no leer en voz alta.": [
 "data/datos/ciudad.json"
 ],
+"Marisa": [
+"data/datos/vida_protagonista.json"
+],
 "Marisa Cano": [
 "data/datos/estadio_universidad.json"
 ],
@@ -57044,6 +57257,19 @@
 "Masa fina, horno de leña y reparto en moto. Buscan repartidor.": [
 "data/mods/bahia_del_ocaso.json"
 ],
+"Mascota que se puede perder": [
+"editor/esquema_vida_protagonista.py"
+],
+"Mascotas perdidas": [
+"juego/menus_juego.py"
+],
+"Mascotas perdidas: números, frases y dueños": [
+"editor/esquema_vida_protagonista.py",
+"editor/esquema_vida_protagonista.py"
+],
+"Mascotas que se pueden perder": [
+"editor/esquema_vida_protagonista.py"
+],
 "Masilla y lija": [
 "data/datos/talleres.json"
 ],
@@ -57054,7 +57280,8 @@
 "juego/menus_juego.py"
 ],
 "Mateo": [
-"data/datos/familia.json"
+"data/datos/familia.json",
+"data/datos/vida_protagonista.json"
 ],
 "Material de laboratorio para una tanda, contenido para adultos": [
 "data/datos/vida.json"
@@ -57347,6 +57574,9 @@
 "Me encantan los animales. Si puedes, adopta uno.": [
 "juego/respuestas_datos1.py"
 ],
+"Me entiendo mejor con los perros que con las personas. Demuéstrame que me equivoco.": [
+"data/datos/vida_protagonista.json"
+],
 "Me espera cada noche en la puerta de atrás. Le he dicho que no de todas las maneras. Hoy ha venido con dos amigos.": [
 "data/mods/noches_de_neon.json"
 ],
@@ -57434,6 +57664,9 @@
 ],
 "Me hubiera gustado estudiar más, pero había que trabajar.": [
 "juego/respuestas_datos1.py"
+],
+"Me levanto antes que el sol. Busco a alguien con quien verlo salir desde la barca.": [
+"data/datos/vida_protagonista.json"
 ],
 "Me llaman {yo}. Soy {oficio}.": [
 "juego/respuestas_datos1.py"
@@ -58254,6 +58487,9 @@
 "Metros a los que se considera que te ha abatido una banda": [
 "editor/esquema_trucos.py"
 ],
+"Metros a los que se entrega a sus dueños": [
+"editor/esquema_vida_protagonista.py"
+],
 "Metros a los que se escapa": [
 "editor/esquema_policia.py"
 ],
@@ -58356,6 +58592,9 @@
 ],
 "Metros a los que todavía se está en el andén, en tren": [
 "editor/esquema_tren.py"
+],
+"Metros a los que tu perro la huele": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Metros a los que un agente te ve mirar y te avisa": [
 "editor/esquema_tactica.py"
@@ -58625,6 +58864,12 @@
 "Metros que sales despedido": [
 "editor/esquema_aliento_motos.py"
 ],
+"Metros que se aleja al escaparse, como mucho": [
+"editor/esquema_vida_protagonista.py"
+],
+"Metros que se aleja al escaparse, como poco": [
+"editor/esquema_vida_protagonista.py"
+],
 "Metros que sube o baja cada pulsación": [
 "editor/esquema_vuelo.py"
 ],
@@ -58633,6 +58878,12 @@
 ],
 "Metros que vuela a esa velocidad": [
 "editor/esquema_vehiculos.py"
+],
+"Metros, como mucho, entre donde la vieron y donde está": [
+"editor/esquema_vida_protagonista.py"
+],
+"Metros, como poco, entre donde la vieron y donde está": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Mezclas": [
 "editor/esquema_sustancias.py",
@@ -58813,6 +59064,9 @@
 ],
 "Mi vecina guarda el agua de fregar para la cisterna y la de la cisterna para las plantas. Las plantas no sé cómo siguen vivas.": [
 "juego/respuestas_datos2.py"
+],
+"Michi": [
+"data/datos/vida_protagonista.json"
 ],
 "Micro subfusil": [
 "data/datos/armas.json"
@@ -59025,6 +59279,9 @@
 ],
 "Minutos antes de la función que se queda en la puerta": [
 "editor/esquema_foro_183.py"
+],
+"Minutos antes de la misa en que el sacerdote ya no confiesa": [
+"editor/esquema_iglesias.py"
 ],
 "Minutos antes de la misa en que ya se puede entrar a oírla": [
 "editor/esquema_iglesias.py"
@@ -60244,6 +60501,12 @@
 "Multiplica la velocidad mínima.": [
 "editor/esquema_aliento_motos.py"
 ],
+"Multiplicador con a menudo": [
+"editor/esquema_vida_protagonista.py"
+],
+"Multiplicador con pocas veces": [
+"editor/esquema_vida_protagonista.py"
+],
 "Mundo vivo": [
 "servidor/opciones.py"
 ],
@@ -60813,6 +61076,9 @@
 "Nadie viene a detenerte. Bajas las manos.": [
 "juego/calle.py"
 ],
+"Nala": [
+"data/datos/vida_protagonista.json"
+],
 "Nana en la cajita de música": [
 "juego/catalogo_sonidos.py"
 ],
@@ -61246,6 +61512,7 @@
 ],
 "Nerea": [
 "data/datos/estadio_universidad.json",
+"data/datos/vida_protagonista.json",
 "data/mods/bahia_del_ocaso.json",
 "data/mods/bahia_del_ocaso.json",
 "data/mods/bahia_del_ocaso.json",
@@ -64007,7 +64274,8 @@
 "data/mods/noches_de_neon.json"
 ],
 "Noelia": [
-"data/datos/gente.json"
+"data/datos/gente.json",
+"data/datos/vida_protagonista.json"
 ],
 "Nombre": [
 "juego/menus_vida.py",
@@ -64101,6 +64369,7 @@
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos.py",
+"editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
@@ -64305,6 +64574,9 @@
 ],
 "Nombres de perro de la protectora": [
 "editor/esquema.py"
+],
+"Nombres de quien la pierde": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Nombres para la banda del jugador": [
 "editor/esquema.py"
@@ -65507,7 +65779,8 @@
 "data/datos/misiones_extra.json",
 "data/datos/misiones_extra.json",
 "data/datos/misiones_extra.json",
-"data/datos/misiones_extra.json"
+"data/datos/misiones_extra.json",
+"data/datos/vida_protagonista.json"
 ],
 "Paco Ferrán": [
 "data/datos/estadio_universidad.json"
@@ -67105,6 +67378,9 @@
 "Pareja. Ganas {g} euros.": [
 "juego/menus_juego.py"
 ],
+"Paro en todas las paradas menos en la de las excusas.": [
+"data/datos/vida_protagonista.json"
+],
 "Parque": [
 "editor/esquema_acustica.py"
 ],
@@ -67528,6 +67804,9 @@
 "Paso de una reparación": [
 "editor/esquema_talleres.py"
 ],
+"Paso el verano vigilando que nadie se ahogue. El invierno, buscando a alguien que no me haga ahogarme de aburrimiento.": [
+"data/datos/vida_protagonista.json"
+],
 "Pasos": [
 "editor/esquema.py",
 "editor/esquema_justicia.py"
@@ -67650,6 +67929,9 @@
 "juego/compra.py",
 "data/datos/vida.json"
 ],
+"Patitas que corren sobre la acera y se alejan: se ha asustado y se ha escondido un poco más allá. Escucha dónde vuelve a sonar.": [
+"juego/catalogo_sonidos.py"
+],
 "Patricus productions": [
 "data/datos/comunidad.json"
 ],
@@ -67720,6 +68002,7 @@
 "data/datos/estadio_universidad.json",
 "data/datos/familia.json",
 "data/datos/talleres.json",
+"data/datos/vida_protagonista.json",
 "data/mods/motor_y_asfalto.json",
 "data/mods/motor_y_asfalto.json",
 "data/mods/motor_y_asfalto.json",
@@ -68255,6 +68538,9 @@
 ],
 "Perro": [
 "juego/extras3.py"
+],
+"Perro perdido": [
+"juego/catalogo_sonidos.py"
 ],
 "Perros": [
 "editor/esquema_policia.py"
@@ -68814,6 +69100,9 @@
 ],
 "Pincho de tortilla de patatas": [
 "data/datos/vida.json"
+],
+"Pincho hasta que cierra el club. Luego, la música la pones tú.": [
+"data/datos/vida_protagonista.json"
 ],
 "Pinchos": [
 "editor/esquema_policia.py"
@@ -69506,6 +69795,10 @@
 "Por aquí se sale.": [
 "juego/sistemas.py"
 ],
+"Por aquí vieron a {nombre}. Escucha: {suena}. El Tabulador también l{o} encuentra.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
+],
 "Por aquí.": [
 "juego/respuestas_datos2.py"
 ],
@@ -69558,6 +69851,9 @@
 "Por ciento de personas que se lo piensan": [
 "editor/esquema_familia.py"
 ],
+"Por ciento de que alguien pierda su mascota cada día": [
+"editor/esquema_vida_protagonista.py"
+],
 "Por ciento de que llegue el embarazo cada noche, buscándolo": [
 "editor/esquema_familia.py"
 ],
@@ -69566,6 +69862,9 @@
 ],
 "Por ciento de que salga cada intento": [
 "editor/esquema_familia.py"
+],
+"Por ciento de que se escape al ir a cogerla": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Por ciento de que tu pareja lo saque cada día": [
 "editor/esquema_familia.py"
@@ -70602,6 +70901,9 @@
 ],
 "Prestigio que da dar el pésame en un funeral": [
 "editor/esquema_iglesias.py"
+],
+"Prestigio que da devolverla": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Prestigio que da encargarte tú": [
 "editor/esquema_limpieza.py"
@@ -73140,6 +73442,7 @@
 "editor/esquema_foro_183.py",
 "editor/esquema_imperio.py",
 "editor/esquema_trucos.py",
+"editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py"
 ],
 "Qué es este programa.": [
@@ -73859,9 +74162,6 @@
 "Recoge a Casilda en el comedor social y acompáñala hasta el ayuntamiento.": [
 "data/datos/misiones_honrada.json"
 ],
-"Recoge a don Anselmo en la Plaza Vieja y acompáñale hasta el hospital.": [
-"data/datos/misiones_extra2.json"
-],
 "Recoge a doña Remedios en la puerta de la biblioteca y acompáñala hasta la estación de tren.": [
 "data/datos/misiones_extra3.json"
 ],
@@ -73878,6 +74178,9 @@
 "data/datos/misiones_extra2.json"
 ],
 "Recoge al notario en la parada del autobús y acompáñale hasta la cooperativa.": [
+"data/datos/misiones_extra2.json"
+],
+"Recoge al padre Anselmo en la Plaza Vieja y acompáñale hasta el hospital.": [
 "data/datos/misiones_extra2.json"
 ],
 "Recoge el Brisa Rally junto a los Boxes de la Escudería.": [
@@ -74158,6 +74461,12 @@
 ],
 "Recompensa de la policía, como poco": [
 "editor/esquema_limpieza.py"
+],
+"Recompensa más alta": [
+"editor/esquema_vida_protagonista.py"
+],
+"Recompensa más baja": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Recompensa por tumbar a un inocente": [
 "servidor/opciones.py"
@@ -75543,6 +75852,9 @@
 "Rocé con una columna del garaje y me llevé la pintura del lateral.": [
 "data/datos/talleres.json"
 ],
+"Rocío": [
+"data/datos/vida_protagonista.json"
+],
 "Rodamiento de rueda": [
 "data/datos/talleres.json"
 ],
@@ -75808,6 +76120,9 @@
 ],
 "Rufino y los nuestros ya están arriba. Ve con ellos. Hoy defendemos la cantera, y mañana cobramos.": [
 "data/mods/rocaviva.json"
+],
+"Rufo": [
+"data/datos/vida_protagonista.json"
 ],
 "Ruido, de 0 a 3": [
 "editor/esquema.py"
@@ -77092,7 +77407,8 @@
 "data/datos/personajes.json"
 ],
 "Samuel": [
-"data/datos/estadio_universidad.json"
+"data/datos/estadio_universidad.json",
+"data/datos/vida_protagonista.json"
 ],
 "San Isidro": [
 "data/datos/iglesias.json"
@@ -77474,6 +77790,22 @@
 ],
 "Se busca a miembros de {banda}, que se mueven por {nombre}.": [
 "juego/sistemas.py"
+],
+"Se busca {mascota} perdid{o} por {barrio}. Responde a {nombre}. Hay recompensa: {euros} euros.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
+],
+"Se busca: ya no hace falta": [
+"juego/menus_vida_prot.py"
+],
+"Se busca: {nombre}, {mascota}, por {barrio}. Recompensa: {euros} euros": [
+"juego/mascotas.py"
+],
+"Se busca: {nombre}. L{o} estás buscando por {barrio}": [
+"juego/mascotas.py"
+],
+"Se busca: {nombre}. L{o} llevas tú: llévasel{o} a {dueno}": [
+"juego/mascotas.py"
 ],
 "Se cambia con las flechas izquierda y derecha, de {paso} en {paso}, entre {lo} y {hi}.": [
 "juego/menus_trucos.py"
@@ -78596,6 +78928,9 @@
 ],
 "Seguir a pie a su recadero hasta la guarida, y entonces eliminarle": [
 "editor/esquema.py"
+],
+"Seguir buscando": [
+"juego/menus_vida_prot.py"
 ],
 "Seguir caminando en silencio": [
 "juego/menus_iglesia.py"
@@ -79733,6 +80068,9 @@
 "Si de verdad se ha acabado, se va sin comprar. Si sí que queda, es un error: búscalo en su sección.": [
 "juego/dependiente.py"
 ],
+"Si dejas de buscarla": [
+"editor/esquema_vida_protagonista.py"
+],
 "Si dices que eres inocente, yo te creo. No gano nada con no creerte.": [
 "juego/respuestas_datos2.py"
 ],
@@ -79858,6 +80196,9 @@
 ],
 "Si la custodia es de tu ex.": [
 "editor/esquema_familia.py"
+],
+"Si la encuentran sin ti": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Si la izquierda suena a la derecha, tienes los auriculares al revés: la L va en el oído izquierdo y la R en el derecho. Dales la vuelta y prueba otra vez. En el juego, lo de tu izquierda suena por la izquierda.": [
 "juego/asistente.py"
@@ -80324,6 +80665,9 @@
 ],
 "Siguen siendo tuyos: te los vuelves a poner gratis cuando quieras, aquí o en casa.": [
 "juego/vestuario.py"
+],
+"Sigues buscando.": [
+"juego/menus_vida_prot.py"
 ],
 "Sigues casad[o|a] con {n}: hasta que firméis el divorcio no puedes volver a casarte.": [
 "juego/divorcio.py"
@@ -81593,6 +81937,9 @@
 "editor/esquema.py",
 "editor/esquema_tren.py"
 ],
+"Sonido donde está": [
+"editor/esquema_vida_protagonista.py"
+],
 "Sonido en bucle que emite. Sin valor, usa el de su tipo.": [
 "editor/esquema.py"
 ],
@@ -82376,6 +82723,9 @@
 "juego/iglesias.py",
 "data/datos/iglesias.json"
 ],
+"Suena en bucle en su sitio. Sin valor, el del gato o el del perro.": [
+"editor/esquema_vida_protagonista.py"
+],
 "Suena en la dirección del siguiente punto de la ruta. Cuanto más cerca estás, más rápido se repite.": [
 "juego/catalogo_sonidos.py"
 ],
@@ -82602,6 +82952,9 @@
 "Sándwiches, ensaladas envasadas y cosas de picar, para comer sin cocinar.": [
 "juego/compra.py",
 "data/datos/vida.json"
+],
+"Sé lo que pides antes de que lo digas. Lo demás, también.": [
+"data/datos/vida_protagonista.json"
 ],
 "Sé moverme. Dentro y fuera de la pista. Tú decides hasta dónde.": [
 "data/datos/vida_protagonista.json"
@@ -83326,6 +83679,10 @@
 "Te agachas como para ayudar y te llevas el reloj. Una mujer grita: «¡Le está robando!». En el barrio no lo van a olvidar.": [
 "data/datos/vida.json"
 ],
+"Te agachas despacio, le hablas bajito y coges a {nombre}. Ya está a salvo.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
+],
 "Te agachas.": [
 "juego/partida.py"
 ],
@@ -83692,6 +84049,9 @@
 ],
 "Te dejas llevar y sale como sale: un resultado normal.": [
 "data/datos/accesibilidad.json"
+],
+"Te dejo el pelo de cine. Lo de la cita, ya veremos.": [
+"data/datos/vida_protagonista.json"
 ],
 "Te denuncia": [
 "editor/esquema.py"
@@ -85373,6 +85733,9 @@
 "Tengo prisa.": [
 "juego/respuestas.py"
 ],
+"Tengo remedio para casi todo, menos para cenar sola los viernes.": [
+"data/datos/vida_protagonista.json"
+],
 "Tengo tres pedidos de garrafas para gente que no puede con ellas. ¿Me echas una mano? Te pago el viaje.": [
 "data/mods/bahia_del_ocaso.json"
 ],
@@ -85694,6 +86057,9 @@
 ],
 "Textos nuevos y corregidos, al día con la versión {juego} del juego, y sus guías puestas al día.": [
 "juego/componentes.py"
+],
+"Thor": [
+"data/datos/vida_protagonista.json"
 ],
 "Thread ": [
 "juego/registro.py"
@@ -86400,6 +86766,9 @@
 "Tocas tierra: los guardacostas ya no pueden seguirte.": [
 "juego/imperio.py"
 ],
+"Toco el violonchelo en el metro los domingos. Si me echas una moneda, te debo un café.": [
+"data/datos/vida_protagonista.json"
+],
 "Toda la ciudad lo sabe. Mañana la fundición se llena.": [
 "data/mods/rocaviva.json"
 ],
@@ -86958,7 +87327,8 @@
 "data/datos/vida.json"
 ],
 "Tomás": [
-"data/datos/gente.json"
+"data/datos/gente.json",
+"data/datos/vida_protagonista.json"
 ],
 "Tomás Ferrer": [
 "data/datos/estadio_universidad.json"
@@ -87539,6 +87909,9 @@
 "Treinta": [
 "data/datos/vida_protagonista.json"
 ],
+"Treinta años al volante y mil historias. Pago yo la carrera si tú pones la conversación.": [
+"data/datos/vida_protagonista.json"
+],
 "Treinta años dando vueltas, y ¿sabes qué es lo mejor del oficio? Que todos los viajes acaban en casa.": [
 "data/datos/museos.json"
 ],
@@ -87740,6 +88113,9 @@
 ],
 "Trescientos euros cada noche y la calle a tus pies. Vivirás siempre con un ojo en la puerta.": [
 "data/datos/misiones_honrada.json"
+],
+"Triana": [
+"data/datos/vida_protagonista.json"
 ],
 "Triatlón de Puerto Bravo": [
 "data/datos/ocio.json"
@@ -88546,6 +88922,9 @@
 ],
 "Tu perro busca por el olfato el objeto más cercano.": [
 "juego/catalogo_sonidos.py"
+],
+"Tu perro la huele": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Tu perro viene a tu lado.": [
 "juego/menus_trucos.py"
@@ -90098,6 +90477,12 @@
 "Un galope rápido sobre el soplo del ecógrafo: el corazón de vuestro bebé, en las visitas del embarazo.": [
 "juego/catalogo_sonidos.py"
 ],
+"Un gato": [
+"editor/esquema_vida_protagonista.py"
+],
+"Un gemidito contento y dos notas que suben: se la has devuelto a quien la perdió.": [
+"juego/catalogo_sonidos.py"
+],
 "Un gesto de cariño, cara a cara. Hace falta cierta confianza, y cada uno se puede repetir una vez al día.": [
 "juego/menus_adultos.py"
 ],
@@ -90445,6 +90830,9 @@
 "Un mastodonte: lento, pero lo aplasta todo. Con la tecla J haces transportes entre localidades.": [
 "data/datos/vehiculos.json"
 ],
+"Un maullido largo y lastimero, y silencio hasta el siguiente: suena en bucle desde donde está el gato perdido que buscas. Acércate siguiéndolo.": [
+"juego/catalogo_sonidos.py"
+],
 "Un mensaje corto al móvil: «{n} está en {comisaria}. Fianza: {fianza}. Traslado a Monteferro el día {traslado}». Lo tienes en Tu banda, en los tuyos detenidos.": [
 "juego/detenidos.py",
 "data/datos/foro_183.json"
@@ -90671,7 +91059,8 @@
 "juego/menus_museo.py"
 ],
 "Un perro": [
-"juego/menus_trucos.py"
+"juego/menus_trucos.py",
+"editor/esquema_vida_protagonista.py"
 ],
 "Un perro de aduanas, una linterna y un precinto roto: la carga está perdida y te buscan.": [
 "data/datos/vida.json"
@@ -93150,6 +93539,7 @@
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos_calle.py",
 "editor/esquema_vida_protagonista.py",
+"editor/esquema_vida_protagonista.py",
 "editor/esquema_vuelo.py"
 ],
 "Una por línea; se dice una al azar. Hueco: {juez}.": [
@@ -93767,6 +94157,7 @@
 "editor/esquema_policia.py",
 "editor/esquema_policia.py",
 "editor/esquema_tactica.py",
+"editor/esquema_vida_protagonista.py",
 "editor/esquema_vuelo.py",
 "editor/esquema_vuelo.py"
 ],
@@ -94997,6 +95388,9 @@
 "Veces que multiplica el ánimo un buen sofá": [
 "editor/esquema_vida_protagonista.py"
 ],
+"Veces que se puede escapar, como mucho": [
+"editor/esquema_vida_protagonista.py"
+],
 "Vecinos de la comarca hablan de una persona misteriosa que aparece cuando hay problemas y se va sin decir su nombre.": [
 "juego/extras2.py"
 ],
@@ -96005,6 +96399,9 @@
 ],
 "Vitrinas con barcos en miniatura, de la barca de remos al trasatlántico, y el crujido de la tarima.": [
 "data/datos/museos.json"
+],
+"Viuda, sin prisas y con muy buen ojo para la gente. Las mentiras las huelo desde aquí.": [
+"data/datos/vida_protagonista.json"
 ],
 "Viud{o}. Hace ya unos años.": [
 "juego/respuestas_datos1.py"
@@ -97600,6 +97997,10 @@
 "Ya no estás en ninguna banda.": [
 "juego/enlinea.py"
 ],
+"Ya no hace falta: esa publicación es antigua.": [
+"juego/mascotas.py",
+"juego/menus_vida_prot.py"
+],
 "Ya no hay nada que hacer: el suceso ha terminado.": [
 "juego/extras2.py"
 ],
@@ -98313,6 +98714,9 @@
 "juego/compra.py",
 "data/datos/vida.json"
 ],
+"Yolanda": [
+"data/datos/vida_protagonista.json"
+],
 "Yolanda Pérez": [
 "data/datos/justicia.json"
 ],
@@ -98511,6 +98915,9 @@
 "juego/familia.py",
 "data/datos/familia.json"
 ],
+"a los pocos días": [
+"juego/menus_juego.py"
+],
 "a los {n} días": [
 "juego/misvehiculos.py"
 ],
@@ -98518,6 +98925,7 @@
 "juego/ocio_juegos.py"
 ],
 "a menudo": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "a palanca izquierda": [
@@ -98730,7 +99138,11 @@
 "al actualizar el juego": [
 "juego/recuperado.py"
 ],
+"al cabo de una semana": [
+"juego/menus_juego.py"
+],
 "al día siguiente": [
+"juego/menus_juego.py",
 "juego/misvehiculos.py"
 ],
 "al escondite": [
@@ -99144,6 +99556,9 @@
 "juego/vida_protagonista.py",
 "juego/vida_protagonista.py"
 ],
+"barman en un club": [
+"data/datos/vida_protagonista.json"
+],
 "barrenista": [
 "data/datos/vida.json"
 ],
@@ -99413,6 +99828,9 @@
 ],
 "capit[án|ana]": [
 "data/datos/vida.json"
+],
+"capitán de un ferri": [
+"data/datos/vida_protagonista.json"
 ],
 "capo": [
 "juego/banda_propia.py",
@@ -99872,7 +100290,8 @@
 ],
 "conductora de autobús": [
 "data/datos/gente.json",
-"data/datos/gente.json"
+"data/datos/gente.json",
+"data/datos/vida_protagonista.json"
 ],
 "confía en ti": [
 "juego/extras3.py"
@@ -100182,6 +100601,7 @@
 "juego/enlinea.py"
 ],
 "de vez en cuando": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "decidir": [
@@ -100411,6 +100831,9 @@
 "data/datos/vida.json",
 "data/datos/vida.json"
 ],
+"diseñadora gráfica": [
+"data/datos/vida_protagonista.json"
+],
 "disparan a la policía como a cualquier enemigo, como antes": [
 "juego/menus_juego.py"
 ],
@@ -100448,30 +100871,13 @@
 "juego/partida.py"
 ],
 "don Anselmo": [
-"data/datos/iglesias.json",
-"data/datos/misiones_extra2.json",
 "data/datos/vida.json"
-],
-"don Baltasar": [
-"data/mods/rocaviva.json"
 ],
 "don Ernesto Valcárcel": [
 "data/datos/museos.json"
 ],
-"don Fermín": [
-"data/datos/iglesias.json"
-],
-"don Ignacio": [
-"data/datos/iglesias.json"
-],
-"don Julián": [
-"data/datos/iglesias.json"
-],
 "don Julián Ortega": [
 "data/datos/justicia.json"
-],
-"don Ramiro": [
-"data/datos/iglesias.json"
 ],
 "donde está {nombre}": [
 "juego/sistemas.py"
@@ -100507,6 +100913,9 @@
 ],
 "drama, comedia, terror...": [
 "editor/esquema_vida_protagonista.py"
+],
+"dueña de una librería": [
+"data/datos/vida_protagonista.json"
 ],
 "duro, asaltos seguidos y con poco plazo": [
 "juego/menus_juego.py"
@@ -101354,6 +101763,25 @@
 "el olivo, la cepa.": [
 "editor/esquema_trabajos_mundo.py"
 ],
+"el padre Anselmo": [
+"data/datos/iglesias.json",
+"data/datos/misiones_extra2.json"
+],
+"el padre Baltasar": [
+"data/mods/rocaviva.json"
+],
+"el padre Fermín": [
+"data/datos/iglesias.json"
+],
+"el padre Ignacio": [
+"data/datos/iglesias.json"
+],
+"el padre Julián": [
+"data/datos/iglesias.json"
+],
+"el padre Ramiro": [
+"data/datos/iglesias.json"
+],
 "el padrenuestro": [
 "juego/menus_iglesia.py"
 ],
@@ -101539,6 +101967,9 @@
 ],
 "el sacerdote": [
 "juego/iglesias.py"
+],
+"el sacerdote te pide que vuelvas al terminar": [
+"juego/menus_juego.py"
 ],
 "el salmo": [
 "juego/menus_iglesia.py",
@@ -102090,6 +102521,9 @@
 "entre {a} y {b}": [
 "juego/persecucion.py"
 ],
+"entrenador de boxeo": [
+"data/datos/vida_protagonista.json"
+],
 "envenenar al socio de su marido": [
 "data/datos/vida.json"
 ],
@@ -102315,6 +102749,12 @@
 "juego/universidad.py",
 "juego/universidad.py",
 "data/datos/gente.json"
+],
+"estudiante de cocina": [
+"data/datos/vida_protagonista.json"
+],
+"estudiante de música": [
+"data/datos/vida_protagonista.json"
 ],
 "estudiante de turismo": [
 "data/datos/vida_protagonista.json"
@@ -103013,6 +103453,9 @@
 ],
 "jueves": [
 "juego/partida.py"
+],
+"jueza de paz jubilada": [
+"data/datos/vida_protagonista.json"
 ],
 "jugador": [
 "servidor/nucleo.py"
@@ -104106,6 +104549,9 @@
 "la última palabra": [
 "juego/menus_justicia.py"
 ],
+"ladra y gime de vez en cuando": [
+"juego/mascotas.py"
+],
 "las aguas de Isla Tortuga": [
 "data/datos/limpieza.json"
 ],
@@ -104751,6 +105197,9 @@
 "mañana a las nueve de la noche": [
 "juego/loteria.py"
 ],
+"maúlla de vez en cuando": [
+"juego/mascotas.py"
+],
 "me ayudas|ayudame|necesito ayuda|un favor|hazme un favor|me echas una mano|puedes ayudarme|necesito que": [
 "juego/respuestas_datos2.py"
 ],
@@ -104998,6 +105447,9 @@
 ],
 "más prestigio entre los vecinos: {int} de {int2}": [
 "juego/honrado.py"
+],
+"médico de urgencias": [
+"data/datos/vida_protagonista.json"
 ],
 "móvil": [
 "juego/tactica.py"
@@ -105389,6 +105841,8 @@
 "juego/ocio.py"
 ],
 "nunca": [
+"juego/menus_juego.py",
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "nunca cifra": [
@@ -105736,6 +106190,7 @@
 "juego/ocio_juegos.py"
 ],
 "pocas veces": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "poco": [
@@ -106163,6 +106618,9 @@
 "reclamar un barrio": [
 "servidor/nucleo.py"
 ],
+"recompensa de {a} a {b} euros": [
+"editor/esquema_vida_protagonista.py"
+],
 "recupera el último destino o desvío que quitaste con Mayúsculas G, sin tener que buscarlo otra vez. Si ahora vas a otro sitio, entra como desvío": [
 "juego/ayuda.py"
 ],
@@ -106202,6 +106660,9 @@
 ],
 "repartidor": [
 "data/datos/gente.json"
+],
+"repartidor en moto": [
+"data/datos/vida_protagonista.json"
 ],
 "repartidora": [
 "data/datos/gente.json"
@@ -106946,6 +107407,9 @@
 "te buscan solo si te relacionan con él": [
 "juego/menus_juego.py"
 ],
+"te confiesa igual": [
+"juego/menus_juego.py"
+],
 "te considera de los suyos": [
 "juego/charla.py"
 ],
@@ -107655,8 +108119,15 @@
 "un garaje": [
 "juego/menus_extra.py"
 ],
+"un gato atigrado": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
+],
 "un gato despistado": [
 "data/datos/ferrocarril.json"
+],
+"un gato gris, viejo y gordo": [
+"data/datos/vida_protagonista.json"
 ],
 "un golpe preparado pide toda tu atención.": [
 "juego/atracos.py"
@@ -107785,9 +108256,16 @@
 "un paso más": [
 "juego/taller_red.py"
 ],
+"un pastor alemán joven, muy bueno": [
+"data/datos/vida_protagonista.json"
+],
 "un perfume": [
 "juego/convivencia.py",
 "data/datos/vida.json"
+],
+"un perro pequeño de pelo largo": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
 ],
 "un perro suelto": [
 "data/datos/ferrocarril.json",
@@ -108093,6 +108571,15 @@
 "una furgoneta de helados": [
 "juego/menus_vida.py"
 ],
+"una gata blanca de ojos azules, muy asustadiza": [
+"data/datos/vida_protagonista.json"
+],
+"una gata negra con una mancha blanca": [
+"juego/mascotas.py"
+],
+"una gata negra con una mancha blanca en el pecho": [
+"data/datos/vida_protagonista.json"
+],
 "una grúa": [
 "juego/menus_vida.py"
 ],
@@ -108166,6 +108653,13 @@
 "una pareja joven con un bebé": [
 "juego/alquiler.py",
 "data/datos/vida.json"
+],
+"una perra marrón con collar rojo": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
+],
+"una perrita blanca con una oreja negra": [
+"data/datos/vida_protagonista.json"
 ],
 "una pescadora del puerto": [
 "juego/alquiler.py",
@@ -108870,6 +109364,7 @@
 "data/datos/vida_protagonista.json"
 ],
 "{autor}: {texto}": [
+"juego/mascotas.py",
 "juego/vida_protagonista.py",
 "juego/vida_protagonista.py"
 ],
@@ -109454,6 +109949,10 @@
 "juego/iglesias.py",
 "data/datos/iglesias.json"
 ],
+"{cura} se asoma desde la sacristía, ya revestido: «Después de misa, ¿vale? Ahora no me da tiempo a escucharte como mereces».": [
+"juego/iglesias.py",
+"data/datos/iglesias.json"
+],
 "{cura} sonríe: «Lo que Dios ha unido, que no lo separe el hombre. Podéis besaros».": [
 "juego/iglesias.py",
 "data/datos/iglesias.json"
@@ -109461,6 +109960,10 @@
 "{cura} sonríe: «Ya os disteis el sí ante el juez. Hoy venís a pedir que ese sí tenga raíces.»": [
 "juego/foro_183c.py",
 "data/datos/foro_183c.json"
+],
+"{cura}: «Ahora no puedo, que va a empezar la misa. Quédate a oírla y, al terminar, te confieso con calma».": [
+"juego/iglesias.py",
+"data/datos/iglesias.json"
 ],
 "{cura}: «Antes de decidir algo grande, duerma una noche. Y después, otra. Las prisas son malas consejeras».": [
 "data/datos/iglesias.json"
@@ -109762,8 +110265,16 @@
 "{donde}: «{e}» tiene un valor desconocido: {v}.": [
 "editor/modelo.py"
 ],
+"{dueno} abraza a {nombre} y casi llora. «Gracias, de verdad.» Te da {euros} euros de recompensa.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
+],
 "{dueno} casi lo ha olvidado": [
 "juego/locales.py"
+],
+"{dueno} ha encontrado a {nombre} por su cuenta. Ya no hace falta buscarl{o}.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
 ],
 "{dueno} ha pedido ayuda a {banda}: vienen a por {local}. Tienes hasta mañana a medianoche para ir a defenderlo.": [
 "data/datos/vida.json"
@@ -111025,6 +111536,10 @@
 "juego/golpes.py",
 "data/datos/vida.json"
 ],
+"{nombre} reconoce a {dueno} y se le tira encima. {dueno} te da {euros} euros y no para de darte las gracias.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
+],
 "{nombre} saca agua y una gasa del bolso y te apaña lo peor.": [
 "juego/reacciones.py",
 "data/datos/vida.json"
@@ -111049,6 +111564,10 @@
 ],
 "{nombre} se asusta con la policía detrás. No era el plan.": [
 "juego/sistemas.py"
+],
+"{nombre} se asusta y sale corriendo. No ha ido lejos: escucha.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
 ],
 "{nombre} se come el marrón sin dar un solo nombre.": [
 "juego/golpes.py",
@@ -111214,6 +111733,10 @@
 "{nombre} te mira y se ríe: «Cuando digo en el barrio que trabajo para {alias}, la gente se aparta.»": [
 "juego/golpes.py",
 "data/datos/vida.json"
+],
+"{nombre} te mira, duda un momento y se deja coger. Ya l{o} tienes.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
 ],
 "{nombre} te pasa un marcador: {marca}. Para aceptarlo, abre el móvil con M y entra en Marcadores personales.": [
 "juego/marcadores.py",
@@ -111468,6 +111991,9 @@
 ],
 "{nombre}, {euros} y {alias}": [
 "editor/esquema_golpes.py"
+],
+"{nombre}, {mascota}": [
+"juego/mascotas.py"
 ],
 "{nombre}, {metros} al {cardinal} del cursor{visto}. {v} de {len}.": [
 "juego/pantallas.py"
@@ -113817,6 +114343,7 @@
 "juego/menus_familia.py"
 ],
 "{n}, {e}": [
+"editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py"
 ],
 "{n}, {e} años": [
@@ -114281,6 +114808,10 @@
 "{perro} jadea: se está cansando y ya no corre tanto.": [
 "juego/persecucion.py",
 "data/datos/vida.json"
+],
+"{perro} levanta el hocico y tira hacia un lado: huele a {nombre} cerca.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
 ],
 "{perro} llega corriendo y se pone a tu lado.": [
 "juego/extras3.py"
@@ -117204,6 +117735,10 @@
 "¿Al comedor social? Así que era eso. Las cajas no se vendían: se regalaban.": [
 "data/datos/misiones_extra3.json"
 ],
+"¿Alguien ha visto a {nombre}? Es {mascota} y se escapó ayer por {barrio}. Damos {euros} euros a quien l{o} traiga.": [
+"juego/mascotas.py",
+"data/datos/vida_protagonista.json"
+],
 "¿Alguien quiere rolear?": [
 "data/datos/gente.json"
 ],
@@ -117850,7 +118385,8 @@
 ],
 "Álvaro": [
 "data/datos/estadio_universidad.json",
-"data/datos/familia.json"
+"data/datos/familia.json",
+"data/datos/vida_protagonista.json"
 ],
 "Ángela": [
 "data/datos/misiones_extra2.json",
@@ -117925,6 +118461,9 @@
 ],
 "Ánimo que da despedirle": [
 "editor/esquema_foro_183.py"
+],
+"Ánimo que da devolverla": [
+"editor/esquema_vida_protagonista.py"
 ],
 "Ánimo que da el baño": [
 "editor/esquema_limpieza.py"
@@ -118140,7 +118679,8 @@
 "juego/catalogo_sonidos.py"
 ],
 "Óscar": [
-"data/datos/gente.json"
+"data/datos/gente.json",
+"data/datos/vida_protagonista.json"
 ],
 "Última carta": [
 "data/datos/estadio_universidad.json"

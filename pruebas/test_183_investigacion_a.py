@@ -509,15 +509,15 @@ def test_los_sonidos_nuevos_en_todos_los_packs():
     from juego import catalogo_sonidos as cat
     nuevos = {"tono_auriculares", "aprender_teclas", "informe_fallo"}
     S = sintesis.generar()
-    assert nuevos <= set(S) and sintesis.VERSION_CACHE >= 47 and len(S) == 602
+    assert nuevos <= set(S) and sintesis.VERSION_CACHE >= 47 and len(S) == 607
     for s in nuevos:
         assert cat.nombre(s) != s and cat.describir(s)
     assert cat.es_orientacion("tono_auriculares")
     for pack in ("por_defecto", "realista", "alternativo", "retro", "envolvente"):
         archivos = set(sintesis.archivos_de(os.path.join(rutas.PACKS, pack)))
-        assert nuevos <= archivos and len(archivos) == 602, pack
+        assert nuevos <= archivos and len(archivos) == 607, pack
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
-    assert nuevos <= set(sintesis.archivos_de(genny)) and len(sintesis.archivos_de(genny)) == 602
+    assert nuevos <= set(sintesis.archivos_de(genny)) and len(sintesis.archivos_de(genny)) == 607
 
 
 def test_una_configuracion_antigua_sin_las_opciones_nuevas(tmp_path):
