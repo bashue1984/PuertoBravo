@@ -12,11 +12,12 @@ _TODOS = []
 
 
 class Ajustes:
-    def __init__(self, seccion, numeros, listas=None, cero=()):
+    def __init__(self, seccion, numeros, listas=None, cero=(), negativos=()):
         self.seccion = seccion
         self._n = dict(numeros)
         self._l = {k: list(v) for k, v in (listas or {}).items()}
         self._cero = set(cero)                 # los que pueden valer cero (una probabilidad a cero apaga esa parte)
+        self._neg = set(negativos)             # los que pueden valer cualquier número, también cero o negativo (lo que resta)
         self.n = dict(self._n)
         self.l = {k: list(v) for k, v in self._l.items()}
         _TODOS.append(self)
@@ -26,7 +27,7 @@ class Ajustes:
         for k, serie in self._n.items():
             try:
                 n = float(c.get(k, serie))
-                self.n[k] = n if n > 0 or (n == 0 and k in self._cero) else serie
+                self.n[k] = n if n > 0 or (n == 0 and k in self._cero) or (k in self._neg and n == n) else serie
             except (TypeError, ValueError):
                 self.n[k] = serie
         for k, serie in self._l.items():

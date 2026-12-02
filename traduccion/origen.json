@@ -7461,6 +7461,9 @@
 "Aquí no hay sucesos callejeros": [
 "editor/esquema.py"
 ],
+"Aquí no puede venir el helicóptero de la policía.": [
+"juego/trucos.py"
+],
 "Aquí no pueden venir a buscarte: sal a la calle.": [
 "juego/guerra.py"
 ],
@@ -18095,6 +18098,9 @@
 ],
 "Consigue tres títulos.": [
 "juego/extras2.py"
+],
+"Consigue una casa, o vete a vivir con tu pareja: allí salen los momentos de cada día. Hasta entonces, su cuidado no baja.": [
+"juego/menus_familia.py"
 ],
 "Consigues: {nombre}.": [
 "juego/combate.py"
@@ -32977,6 +32983,9 @@
 "juego/atracos.py",
 "data/datos/vida.json"
 ],
+"En {metros}, {accion}.": [
+"juego/partida.py"
+],
 "En {negocio} hace días que no te ven. La clientela lo nota y el negocio pierde nombre.": [
 "juego/honrado.py",
 "data/datos/vida.json"
@@ -35735,6 +35744,9 @@
 ],
 "Este no es el campo: el encargo es para {nombre}.": [
 "juego/vuelo.py"
+],
+"Este paso de la misión no tiene un lugar que exista en el mapa, y se salta.": [
+"juego/misiones.py"
 ],
 "Este pedido ya tiene su coche. Se paga al embarcar.": [
 "juego/menus_imperio.py"
@@ -43812,6 +43824,9 @@
 "Iglesia de piedra del siglo dieciocho, patrón de los marineros. Su campana se oye en todo el Barrio Viejo.": [
 "data/datos/ciudad.json"
 ],
+"Iglesia o templo": [
+"editor/esquema_acustica.py"
+],
 "Iglesias y sus sacerdotes": [
 "editor/esquema_iglesias.py"
 ],
@@ -45744,6 +45759,9 @@
 ],
 "La adopción está lista": [
 "editor/esquema_familia.py"
+],
+"La adopción sigue su curso.": [
+"juego/menus_familia.py"
 ],
 "La agenda": [
 "editor/esquema_agenda_ayudas.py"
@@ -58792,6 +58810,9 @@
 "Mientras está precintada": [
 "editor/esquema_iglesias.py"
 ],
+"Mientras están los papeles, la visita o la espera, podéis echaros atrás. Pide confirmación.": [
+"juego/menus_familia.py"
+],
 "Mientras hablaba Severino, alguien se ha llevado la caja de resistencia: tres mil euros de cuotas de los jubilados.": [
 "data/mods/rocaviva.json"
 ],
@@ -63053,6 +63074,9 @@
 "No se pudo cambiar el estado de un mod.\n{e}": [
 "editor/ventana.py"
 ],
+"No se pudo cargar la partida: tiene algo que esta versión del juego no sabe leer. El fallo queda en el registro de la sesión.": [
+"juego/app.py"
+],
 "No se pudo comprobar en ninguna de las dos fuentes. ": [
 "juego/actualizador.py"
 ],
@@ -63502,6 +63526,9 @@
 "No tienes casa adonde mandarlo. Compra una vivienda, o déjalo en la protectora de animales.": [
 "juego/extras3.py"
 ],
+"No tienes casa donde vivir con {n}: mientras no tengas una, no puedes cuidarl{lo} en casa, pero tampoco se descuida": [
+"juego/menus_familia.py"
+],
 "No tienes causas pendientes.": [
 "juego/justicia.py"
 ],
@@ -63780,6 +63807,9 @@
 ],
 "No, que siga en la partida": [
 "juego/menus_vida_prot.py"
+],
+"No, seguir adelante": [
+"juego/menus_familia.py"
 ],
 "No, seguir con ello": [
 "juego/menus_familia.py"
@@ -65266,6 +65296,12 @@
 ],
 "Os toca. ¿Cómo cantas?": [
 "juego/menus_iglesia.py"
+],
+"Os vais a casa con vuestro bebé adoptado": [
+"editor/esquema_familia.py"
+],
+"Os vais a casa con vuestro hijo adoptado": [
+"editor/esquema_familia.py"
 ],
 "Os vais a vivir allí los dos. A partir de ahora es en esa casa donde está.": [
 "juego/convivencia.py"
@@ -75086,6 +75122,9 @@
 "Retirar 500 euros": [
 "juego/menus_lugares.py"
 ],
+"Retirar la solicitud de adopción": [
+"juego/menus_familia.py"
+],
 "Retirar todo": [
 "juego/menus_lugares.py"
 ],
@@ -75104,6 +75143,9 @@
 ],
 "Retiras {cosa}: estaba caducado.": [
 "juego/dependiente.py"
+],
+"Retiráis la solicitud de adopción. Si algún día lo queréis, se puede volver a hablar.": [
+"juego/familia.py"
 ],
 "Reto de una escuela": [
 "editor/esquema_vehiculos.py"
@@ -76449,6 +76491,10 @@
 "Sales con un folleto en la mano. Por primera vez en mucho tiempo, alguien con corbata te ha tratado de usted sin que fuera una amenaza.": [
 "data/datos/misiones_honrada.json"
 ],
+"Sales con {n} dormid{o} en brazos. A casa.": [
+"juego/familia.py",
+"data/datos/familia.json"
+],
 "Sales de la banda. Si eras el jefe, el mando pasa a otro miembro; si no queda nadie, la banda se disuelve.": [
 "juego/menus_enlinea.py"
 ],
@@ -76967,12 +77013,21 @@
 "Salís con la mercancía y la vendéis esa misma noche: {e} a repartir.": [
 "data/datos/vida_protagonista.json"
 ],
+"Salís de la mano. A casa, {n}.": [
+"juego/familia.py",
+"data/datos/familia.json"
+],
 "Salís discutiendo el final. {n} tiene razón, pero no se la das.": [
 "juego/convivencia.py",
 "data/datos/vida.json"
 ],
 "Salís los tres de la mano. A casa, {n}.": [
-"juego/menus_familia.py"
+"juego/familia.py",
+"data/datos/familia.json"
+],
+"Salís los tres; {n} se ha dormido en brazos. A casa.": [
+"juego/familia.py",
+"data/datos/familia.json"
 ],
 "Salís sin rumbo. {n} se para en todos los escaparates y tú finges que te interesan.": [
 "juego/convivencia.py",
@@ -77177,6 +77232,9 @@
 ],
 "Se acaba igual: el láser ya había hecho su trabajo.": [
 "juego/menus_vida_prot.py"
+],
+"Se acaba la adopción en marcha. Lo que pagasteis por la solicitud no se devuelve; se puede volver a hablar cuando queráis.": [
+"juego/menus_familia.py"
 ],
 "Se acaba la búsqueda": [
 "editor/esquema_policia.py"
@@ -82596,6 +82654,9 @@
 "Sí, restablecerlas": [
 "juego/menus_juego.py"
 ],
+"Sí, retirarla": [
+"juego/menus_familia.py"
+],
 "Sí, salir": [
 "juego/menus_juego.py"
 ],
@@ -84976,6 +85037,12 @@
 "Te van a ver, eso seguro. Piérdelos antes de entregar.": [
 "data/mods/costa_dorada.json"
 ],
+"Te vas a casa con tu bebé adoptado, sin la pareja": [
+"editor/esquema_familia.py"
+],
+"Te vas a casa con tu hijo adoptado, sin la pareja": [
+"editor/esquema_familia.py"
+],
 "Te vas antes de que acabe": [
 "editor/esquema_foro_183.py"
 ],
@@ -84997,6 +85064,15 @@
 ],
 "Te ve el radar": [
 "editor/esquema_imperio.py"
+],
+"Te ve llegar a pasar la tarde: adolescente": [
+"editor/esquema_familia.py"
+],
+"Te ve llegar a pasar la tarde: un bebé": [
+"editor/esquema_familia.py"
+],
+"Te ve llegar a pasar la tarde: un niño o una niña": [
+"editor/esquema_familia.py"
 ],
 "Te ven a pie": [
 "editor/esquema_policia.py"
@@ -88762,6 +88838,9 @@
 ],
 "Tus fichas: {f}. Has comprado {e}": [
 "juego/ocio_poquer.py"
+],
+"Tus hijos son de tu partida sin conexión: siguen ahí, como los dejaste, cuando vuelvas a ella.": [
+"juego/menus_familia.py"
 ],
 "Tus hijos, cómo están y lo que podéis hacer; el embarazo o la adopción, si estáis esperando uno. Para cuidarlos, en vuestra casa.": [
 "juego/menus_familia.py"
@@ -100107,6 +100186,7 @@
 ],
 "delante": [
 "juego/faenas.py",
+"juego/mundo.py",
 "juego/ocio_juegos.py"
 ],
 "delante a la ": [
@@ -100171,6 +100251,7 @@
 "juego/ferrocarril.py",
 "juego/menus_vida_prot.py",
 "juego/menus_vida_prot.py",
+"juego/mundo.py",
 "juego/ocio_juegos.py",
 "juego/trabajos_mundo.py"
 ],
@@ -100215,6 +100296,7 @@
 "juego/golpes.py"
 ],
 "detrás": [
+"juego/mundo.py",
 "juego/ocio_juegos.py"
 ],
 "detrás a la ": [
@@ -102810,6 +102892,7 @@
 "juego/ferrocarril.py",
 "juego/menus_vida_prot.py",
 "juego/menus_vida_prot.py",
+"juego/mundo.py",
 "juego/ocio_juegos.py",
 "juego/trabajos_mundo.py"
 ],
@@ -103383,6 +103466,7 @@
 "juego/menus_familia.py"
 ],
 "la empresa": [
+"juego/honrado.py",
 "juego/honrado.py"
 ],
 "la entrada": [
@@ -107153,8 +107237,12 @@
 "juego/menus_familia.py"
 ],
 "tu casa": [
+"juego/convivencia.py",
 "juego/domicilio.py",
 "juego/menus_adultos.py"
+],
+"tu casa alquilada": [
+"juego/alquiler.py"
 ],
 "tu casa|donde vives|el alquiler|los pisos|comprar una casa|la hipoteca|un piso|vivienda|los alquileres|el casero": [
 "juego/respuestas_datos2.py"
@@ -107293,6 +107381,9 @@
 ],
 "tus suenos|que suenas|el futuro|que quieres ser|que te gustaria|tu sueno|planes de futuro|si fueras rico|si te tocara|jubilarte|la jubilacion": [
 "juego/respuestas_datos2.py"
+],
+"tus {n} casas alquiladas": [
+"juego/alquiler.py"
 ],
 "tus {n} guardaespaldas": [
 "juego/menus_extra.py"
@@ -112961,7 +113052,7 @@
 "juego/convivencia.py",
 "data/datos/vida.json"
 ],
-"{n} se queda muy serio un rato. «¿Y es peligroso?», pregunta. Le prometes que tendrás cuidado.": [
+"{n} se queda muy seri{o} un rato. «¿Y es peligroso?», pregunta. Le prometes que tendrás cuidado.": [
 "juego/familia.py"
 ],
 "{n} se queda pensando: «Algo te has cambiado. Ya caerá».": [
@@ -113493,7 +113584,16 @@
 "data/datos/justicia.json"
 ],
 "{n} te ve llegar y corre hacia ti.": [
-"juego/menus_familia.py"
+"juego/familia.py",
+"data/datos/familia.json"
+],
+"{n} te ve llegar y sonríe, aunque intenta disimularlo.": [
+"juego/familia.py",
+"data/datos/familia.json"
+],
+"{n} te ve llegar y te echa los bracitos, balbuceando.": [
+"juego/familia.py",
+"data/datos/familia.json"
 ],
 "{n} tiene una lista de canciones preparadas para esta noche, pero la primera en sonar es una lección de italiano. Una voz muy segura os dice cómo declarar un equipaje extraviado. Antes de que {n} pueda quitarla, repites la frase con una pronunciación espantosa. Cuando llega la música de verdad, la mano que buscaba el botón está descansando en la tuya.": [
 "data/datos/relatos_privados.json"
@@ -113548,6 +113648,9 @@
 "juego/menus_trucos.py"
 ],
 "{n} ya está en casa con vosotros.": [
+"juego/menus_familia.py"
+],
+"{n} ya está en casa contigo.": [
 "juego/menus_familia.py"
 ],
 "{n} ya está en la Prisión de Monteferro. Desde allí, o un abogado o esperar.": [
@@ -117537,6 +117640,9 @@
 ],
 "¿Restablecer todas las opciones como vienen de serie?": [
 "juego/menus_juego.py"
+],
+"¿Retiráis la solicitud de adopción?": [
+"juego/menus_familia.py"
 ],
 "¿Sabes llevar un barco? No, claro. Los de ciudad no sabéis ni nadar. Pues hoy aprendes.": [
 "data/datos/misiones_extra.json"

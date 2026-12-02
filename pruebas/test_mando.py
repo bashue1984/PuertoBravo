@@ -248,6 +248,7 @@ def test_perro_territorios_bolsa_y_minijuegos(robot):
 
 def test_bombero_grua_y_mensajero(robot):
     p = robot.nueva_partida()
+    p.cfg["bomberos_manguera"] = False                  # el fuego que apagas tú con la manguera tiene sus pruebas en test_183_foro_c.py
     j = p.j
     for modelo, tipo in (("bomberos", "bomberos"), ("grua", "grua"), ("scooter", "paqueteria")):
         if j.veh:

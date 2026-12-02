@@ -13,6 +13,7 @@ adjuntos/
 # Lo personal de cada jugador
 data/partidas/
 data/partidas_pruebas/
+data/mis_opciones/
 data/config/
 data/config_pruebas.json
 data/error.log

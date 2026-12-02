@@ -200,7 +200,7 @@ class AyudasJuego:
 
     # ------------------------------------------------------------------ cómo va el enemigo fijado
     def fijado_txt(self, o, corto=False):
-        partes = [AJ.frase("frases_" + grado(o))]
+        partes = [AJ.frase("frases_" + grado(o))] if hasattr(o, "salud") else []     # de otro jugador no se sabe
         if getattr(o, "estado", None) == "huye":
             partes.append(AJ.frase("frases_huyendo"))
         x, y = self.pos()
@@ -210,7 +210,7 @@ class AyudasJuego:
 
     def fijado_extra(self, o):
         """Lo que se añade al fijar con la Q."""
-        if self.cfg["fijado_estado"] == "nada" or o is None:
+        if self.cfg["fijado_estado"] == "nada" or o is None or not hasattr(o, "salud"):
             return ""
         self._fijado_grado = (id(o), grado(o), getattr(o, "estado", None) == "huye")
         return " " + tr("Está {estado}.").format(estado=AJ.frase("frases_" + grado(o)) + (", " + AJ.frase("frases_huyendo") if getattr(o, "estado", None) == "huye" else ""))
@@ -227,7 +227,7 @@ class AyudasJuego:
     def actualizar_ayudas(self, dt):
         """Si cambia cómo va el fijado, se dice (con la opción de serie)."""
         o = self.objetivo
-        if o is None or getattr(o, "muerto", False) or self.cfg["fijado_estado"] != "normal":
+        if o is None or getattr(o, "muerto", False) or self.cfg["fijado_estado"] != "normal" or not hasattr(o, "salud"):
             return
         ahora = (id(o), grado(o), getattr(o, "estado", None) == "huye")
         antes = getattr(self, "_fijado_grado", None)

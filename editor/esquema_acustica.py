@@ -12,7 +12,7 @@ def c(k, e, t="texto", ayuda="", **kw):
 GRUPOS = [("combate", tr("Combate: disparos y explosiones")), ("vehiculos", tr("Vehículos")), ("dialogo", tr("Diálogo grabado"))]
 SITIOS_ECO = [("callejon", tr("Callejón: fachadas a los dos lados")), ("calle", tr("Calle")), ("industrial", tr("Zona industrial y muelles")),
               ("nave", tr("Nave o taller por dentro")), ("interior", tr("Dentro de un local")), ("montana", tr("Montaña")),
-              ("parque", tr("Parque")), ("abierto", tr("Campo abierto, playa o mar"))]
+              ("parque", tr("Parque")), ("abierto", tr("Campo abierto, playa o mar")), ("iglesia", tr("Iglesia o templo"))]
 SUELAS = [("blanda", tr("Blanda, de goma")), ("dura", tr("Dura, de tacón o de cuero")), ("bota", tr("De bota, grave y pesada"))]
 
 _UNO = tr("Una por línea.")

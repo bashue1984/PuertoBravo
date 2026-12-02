@@ -148,7 +148,7 @@ class Alquiler:
             self.son("dinero", cat="interfaz", vol=0.6)
         else:
             self.j.dinero = max(0, self.j.dinero + total)
-        self.decir(AJ.frase("frases_renta", euros=total, n="tu casa alquilada" if n == 1 else f"tus {n} casas alquiladas"))
+        self.decir(AJ.frase("frases_renta", euros=total, n=tr("tu casa alquilada") if n == 1 else tr("tus {n} casas alquiladas").format(n=n)))
 
 
 def opciones_casa(p, l, Menu, Opcion, cerrar):

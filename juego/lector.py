@@ -124,6 +124,7 @@ def crear_salida(avisar=None, clases=None):
         def __init__(self):
             self.outputs = []
             self.fallidas = []
+            self._avisadas = set()
             for clase in (clases if clases is not None else _clases()):
                 nombre = getattr(clase, "name", clase.__name__)
                 for intento in (1, 2):
@@ -143,14 +144,27 @@ def crear_salida(avisar=None, clases=None):
                             avisar(nombre, "no se pudo abrir; se usan las demás salidas", e)
 
         def _usar(self, metodo, *args, **kwargs):
-            """Habla por la primera salida activa; si esa falla al hablar, prueba la siguiente."""
-            for salida in list(self.outputs):
+            """Habla por la primera salida activa; si esa falla al hablar, se vuelve a abrir una vez (un lector que se ha
+            reiniciado deja su objeto COM sin valer) y, si sigue fallando, prueba la siguiente (1.8.3)."""
+            for i, salida in enumerate(list(self.outputs)):
                 try:
                     if not salida.is_active():
                         continue
                     getattr(salida, metodo)(*args, **kwargs)
                     return True
-                except Exception:
+                except Exception as e:
+                    nombre = getattr(type(salida), "name", type(salida).__name__)
+                    if avisar and nombre not in self._avisadas:
+                        self._avisadas.add(nombre)
+                        avisar(nombre, "falló al hablar; se vuelve a abrir", e)
+                    try:
+                        nueva = type(salida)()
+                        if nueva.is_active():
+                            getattr(nueva, metodo)(*args, **kwargs)
+                            self.outputs[self.outputs.index(salida)] = nueva
+                            return True
+                    except Exception:
+                        pass
                     continue
             return False
 

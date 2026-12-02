@@ -173,7 +173,7 @@ class Convivencia:
             self.cambiar_animo(-6)
             texto = AJ.frase("frases_se_va", n=n)
         else:
-            texto = AJ.frase("frases_se_va_sola", n=n, casa=casa.nombre if casa else "tu casa")
+            texto = AJ.frase("frases_se_va_sola", n=n, casa=casa.nombre if casa else tr("tu casa"))
         if not callar:
             self.decir(texto)
         return texto

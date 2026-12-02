@@ -580,7 +580,7 @@ def test_partida_antigua_sin_justicia(robot):
     robot.app.empezar_partida(d)
     q = robot.app.partida
     q.cfg["justicia_carcel"] = True
-    assert q.j.justicia == {} and q.jus_causa() is None and q.jus_preso() is None
+    assert not q.j.justicia.get("causa") and not q.j.justicia.get("preso") and q.jus_causa() is None and q.jus_preso() is None
     robot.frames(3)
     assert robot.app.pila[-1] is q
 

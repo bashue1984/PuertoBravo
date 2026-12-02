@@ -1766,7 +1766,7 @@ def al_concesionario(p, l, r):
         return p.decir(tr("La exposición de {c} está llena.").format(c=c.nombre), True)
     _quitar_restauracion(p, l, r)
     mo = p.modelos.get(r["modelo"]) or {"nombre": r["modelo"]}
-    e["coches"].append({"modelo": r["modelo"], "coste": precio_chatarra(mo), "robado": False, "dano": 0})
+    e["coches"].append({"modelo": r["modelo"], "coste": int(precio_chatarra(mo) * AJ("concesionario_pct") / 100.0), "robado": False, "dano": 0})
     p.j.stats["coches_restaurados"] = p.j.stats.get("coches_restaurados", 0) + 1
     p.decir(tr("El {coche} restaurado ya está en la exposición de {c}.").format(coche=mo["nombre"], c=c.nombre), True)
 

@@ -194,6 +194,27 @@
       ],
       "frases_mentira_pillada": [
         "{n} ha oído lo que se dice de ti en la calle. Te mira de otra manera: sabe que le mentiste."
+      ],
+      "frases_visita_llegada_bebe": [
+        "{n} te ve llegar y te echa los bracitos, balbuceando."
+      ],
+      "frases_visita_llegada_nino": [
+        "{n} te ve llegar y corre hacia ti."
+      ],
+      "frases_visita_llegada_adolescente": [
+        "{n} te ve llegar y sonríe, aunque intenta disimularlo."
+      ],
+      "frases_adopcion_a_casa": [
+        "Salís los tres de la mano. A casa, {n}."
+      ],
+      "frases_adopcion_a_casa_bebe": [
+        "Salís los tres; {n} se ha dormido en brazos. A casa."
+      ],
+      "frases_adopcion_a_casa_solo": [
+        "Salís de la mano. A casa, {n}."
+      ],
+      "frases_adopcion_a_casa_solo_bebe": [
+        "Sales con {n} dormid{o} en brazos. A casa."
       ]
     }
   ],

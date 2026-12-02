@@ -80,7 +80,23 @@ AJ = Ajustes("familia", {
     "frases_adopcion_retraso": [tr("El informe de la visita no es bueno: la adopción se retrasa unos días.")],
     "frases_visita": [tr("Pasas la tarde con {n}: un paseo por el puerto, un helado y mucha charla. Al despediros, no te suelta la mano.")],
     "frases_mentira_pillada": [tr("{n} ha oído lo que se dice de ti en la calle. Te mira de otra manera: sabe que le mentiste.")],
-})
+    "frases_visita_llegada_bebe": [tr("{n} te ve llegar y te echa los bracitos, balbuceando.")],
+    "frases_visita_llegada_nino": [tr("{n} te ve llegar y corre hacia ti.")],
+    "frases_visita_llegada_adolescente": [tr("{n} te ve llegar y sonríe, aunque intenta disimularlo.")],
+    "frases_adopcion_a_casa": [tr("Salís los tres de la mano. A casa, {n}.")],
+    "frases_adopcion_a_casa_bebe": [tr("Salís los tres; {n} se ha dormido en brazos. A casa.")],
+    "frases_adopcion_a_casa_solo": [tr("Salís de la mano. A casa, {n}.")],
+    "frases_adopcion_a_casa_solo_bebe": [tr("Sales con {n} dormid{o} en brazos. A casa.")],
+}, cero=(
+    # Los que se pueden poner a cero desde el editor: apagan esa parte (gratis, sin castigo, nunca...).
+    "afinidad_hablar", "citas_hablar", "dudas_afinidad", "no_quiere_prob", "dudas_prob", "propuesta_prob", "concebir_prob",
+    "tratamiento_coste", "tratamiento_prob", "visita_coste", "parto_escena_horas", "animo_nacer", "afinidad_parto_tarde",
+    "prestigio_nacer", "adopcion_coste", "adopcion_retraso_dias", "cuidado_inicial", "carino_inicial", "cuidado_bajo",
+    "pareja_ayuda_pct", "carino_dia", "afinidad_descuido", "carino_descuido", "colegio_desde", "salida_desde",
+    "colegio_falta_cuidado", "colegio_falta_carino", "medico_cuidado", "cumple_olvido", "pension_hijo", "visita_minutos",
+    "visita_carino", "peligro_estrellas_pts", "peligro_detencion", "peligro_baja_dia", "pregunta_fama", "pregunta_edad",
+    "mentira_pillada_prob", "mentira_pillada_carino"),
+    negativos=("verdad_carino", "mentira_carino", "evasiva_carino"))       # el cariño al contestar: puede restar
 
 # Las etapas, de serie: cuántos días del juego dura cada una, qué edades cubre, lo que cuesta a la semana y cuánto baja
 # el cuidado al día. La última (adulto) dura para siempre.
@@ -329,8 +345,9 @@ class Familia:
     def fam_dejarlo(self):
         f = self.fam()
         f.pop("plan", None)
-        if (f.get("adopcion") or {}).get("fase") in ("papeles", "visita", "espera"):
+        if self.fam_adopcion_retirable():
             f.pop("adopcion", None)
+            return tr("Retiráis la solicitud de adopción. Si algún día lo queréis, se puede volver a hablar.")
         return tr("Lo dejáis para más adelante.")
 
     # ------------------------------------------------------------------ el embarazo
@@ -408,8 +425,9 @@ class Familia:
         if l is not None:
             self.gps_a_lugar(l, callar=True)
 
-    def fam_nacer(self, nombre="", sexo=None, presente=True, via="parto", nacio=None, pareja=None):
-        """Nace (o llega) un hijo o una hija. Devuelve el hijo."""
+    def fam_nacer(self, nombre="", sexo=None, presente=True, via="parto", nacio=None, pareja=None, edad=None):
+        """Nace (o llega) un hijo o una hija, con `edad` días de ritmo normal (los que lleva vivos, si se adopta). Devuelve
+        el hijo."""
         f = self.fam()
         e = f.pop("embarazo", None) if via == "parto" else None
         pid = pareja or (e or {}).get("pareja") or self.j.pareja
@@ -417,6 +435,8 @@ class Familia:
         h = {"id": max([int(_n(x.get("id"), 0)) for x in f["hijos"]] + [0]) + 1, "nombre": str(nombre or "").strip()[:30], "genero": sexo,
              "nacio": self.dia if nacio is None else int(nacio), "pareja": pid or "", "via": via, "cuidado": AJ("cuidado_inicial"),
              "carino": AJ("carino_inicial"), "hoy": {}, "medico": self.dia, "custodia": "comun", "etapa": ""}
+        if edad is not None:
+            h["edad"], h["edad_dia"] = max(0.0, float(edad)), self.dia
         h["cumple"] = self.fam_anios(h)
         h["etapa"] = self.fam_etapa(h)["id"]
         f["hijos"].append(h)
@@ -470,17 +490,34 @@ class Familia:
         """Conocéis al niño o a la niña y se viene a casa."""
         a = self.fam().pop("adopcion", None) or {}
         anios = 0 if a.get("edad") == "bebe" else random.randint(3, 7)
-        h = self.fam_nacer(nombre, sexo=a.get("sexo"), via="adopcion", nacio=self.dia - self.fam_dias_para(anios), pareja=a.get("pareja"))
+        edad = self.fam_dias_para(anios) + 1e-6
+        h = self.fam_nacer(nombre, sexo=a.get("sexo"), via="adopcion", nacio=self.dia - int(edad * self.fam_ritmo()), pareja=a.get("pareja"), edad=edad)
         self.j.stats["adopciones"] = self.j.stats.get("adopciones", 0) + 1
         return h
 
     # ------------------------------------------------------------------ crecer
-    def _fam_duracion(self, e):
-        return max(0.01, e["dias"] * self.fam_ritmo())
+    @staticmethod
+    def _fam_duracion(e):
+        return max(0.01, e["dias"])
+
+    def fam_edad_dias(self, h):
+        """Lo que ha crecido, en días de ritmo normal. Cada día se suma con el ritmo que había ese día (dia_familia lo va
+        apuntando en «edad» y «edad_dia»), así que cambiar el ritmo a mitad de partida solo cambia lo que queda: ni
+        rejuvenece ni envejece de golpe. Un hijo de una partida anterior, sin «edad», cuenta desde que nació con el ritmo
+        de ahora, y desde la primera medianoche ya va por días."""
+        ritmo = max(0.01, self.fam_ritmo())
+        if "edad" in h:
+            return max(0.0, _n(h.get("edad"), 0)) + max(0.0, self.dia - _n(h.get("edad_dia"), self.dia)) / ritmo
+        return max(0.0, self.dia - _n(h.get("nacio"), self.dia)) / ritmo
+
+    def _fam_apuntar_edad(self, h, crece=True):
+        """A medianoche: deja apuntado lo crecido hasta hoy (con la opción apagada, la familia está en pausa: no crece)."""
+        h["edad"] = self.fam_edad_dias(h) if crece or "edad" not in h else max(0.0, _n(h.get("edad"), 0))
+        h["edad_dia"] = self.dia
 
     def fam_etapa(self, h):
         """La etapa en la que está ahora."""
-        d = max(0.0, self.dia - _n(h.get("nacio"), self.dia))
+        d = self.fam_edad_dias(h)
         for e in ETAPAS[:-1]:
             if d < self._fam_duracion(e):
                 return e
@@ -488,7 +525,7 @@ class Familia:
         return ETAPAS[-1]
 
     def fam_anios(self, h):
-        d = max(0.0, self.dia - _n(h.get("nacio"), self.dia))
+        d = self.fam_edad_dias(h)
         for e in ETAPAS[:-1]:
             dur = self._fam_duracion(e)
             if d < dur:
@@ -497,14 +534,14 @@ class Familia:
         return ETAPAS[-1]["edad_desde"]
 
     def fam_dias_para(self, anios):
-        """Los días del juego que lleva vivos quien tiene esa edad."""
+        """Los días de ritmo normal que lleva vivos quien tiene esa edad."""
         dias = 0.0
         for e in ETAPAS[:-1]:
             dur = self._fam_duracion(e)
             if anios <= e["edad_hasta"]:
-                return int(dias + dur * (anios - e["edad_desde"]) / (e["edad_hasta"] - e["edad_desde"] + 1))
+                return dias + dur * (anios - e["edad_desde"]) / (e["edad_hasta"] - e["edad_desde"] + 1)
             dias += dur
-        return int(dias)
+        return dias
 
     def fam_etapa_nombre(self, h):
         e = self.fam_etapa(h)
@@ -543,12 +580,31 @@ class Familia:
             return (self.dia // 7) % 2 == 0
         return False
 
-    def fam_casa(self, h):
-        """La casa donde vive contigo: la que compartís o, si no, la tuya."""
-        if self.fam_custodia(h) == "comun" and self.j.convive_casa:
+    def fam_casa_propia(self):
+        """Tu casa: la que compartes con quien vives, si vives con alguien; si no, la primera casa tuya. None si no hay."""
+        if self.j.convive and self.j.convive_casa and self.lug(self.j.convive_casa) is not None:
             return self.lug(self.j.convive_casa)
         casas = [self.lug(x) for x in self.j.propiedades if self.lug(x) is not None and self.lug(x).tipo == "casa"]
         return casas[0] if casas else None
+
+    def fam_casa(self, h):
+        """La casa donde vive contigo: la que compartís o, si no, la tuya (la de tu pareja de ahora, si vivís juntos)."""
+        if self.fam_custodia(h) == "comun" and self.j.convive_casa and self.lug(self.j.convive_casa) is not None:
+            return self.lug(self.j.convive_casa)
+        return self.fam_casa_propia()
+
+    def fam_casa_adopcion(self, l=None):
+        """Dónde se recibe a la trabajadora social: vuestra casa común o, sin ella, cualquier casa tuya (con `l`, si es esa)."""
+        comun = self.casa_comun()
+        if comun is not None:
+            return comun if l is None or l.id == comun.id else None
+        casas = [self.lug(x) for x in self.j.propiedades if self.lug(x) is not None and self.lug(x).tipo == "casa"]
+        if l is None:
+            return casas[0] if casas else None
+        return l if any(c.id == l.id for c in casas) else None
+
+    def fam_adopcion_retirable(self):
+        return (self.fam().get("adopcion") or {}).get("fase") in ("papeles", "visita", "espera")
 
     def fam_en_casa(self, h, l=None):
         """¿Estás con tu hijo en su casa? (en el menú de esa casa)"""
@@ -577,7 +633,9 @@ class Familia:
             elif esp == "hablar" and (self.fam_es_adulto(h) or not self.fam_contigo(h)):
                 pass                                             # por teléfono
             elif esp == "recoger":
-                if not self.fam_contigo(h) or not lectivo or not AJ("salida_desde") <= hora < AJ("salida_hasta") or (h.get("hoy") or {}).get("colegio") != self.dia:
+                hoy = h.get("hoy") or {}
+                if (not self.fam_contigo(h) or not lectivo or not AJ("salida_desde") <= hora < AJ("salida_hasta") or hoy.get("colegio") != self.dia
+                        or hoy.get("sin_colegio") == self.dia):          # si hoy no ha ido, no hay que recogerle
                     continue
             elif esp == "medico":
                 if not en_hospital:
@@ -629,7 +687,7 @@ class Familia:
             return huecos(tr("{n} se queda tan tranquil{o} con tu respuesta. Por ahora."), h)
         h.pop("mentira", None)
         if como == "verdad":
-            return huecos(tr("{n} se queda muy serio un rato. «¿Y es peligroso?», pregunta. Le prometes que tendrás cuidado."), h)
+            return huecos(tr("{n} se queda muy seri{o} un rato. «¿Y es peligroso?», pregunta. Le prometes que tendrás cuidado."), h)
         return huecos(tr("«Cosas de mayores», le dices. {n} no se queda nada convencid{o}."), h)
 
     # ------------------------------------------------------------------ separarse
@@ -741,52 +799,83 @@ class Familia:
             elif e.get("rompe") is not None and ahora - _n(e["rompe"], ahora) >= AJ("parto_horas") * 60 and not getattr(self, "fam_en_parto", False):
                 from . import menus_familia
                 menus_familia.parto_tarde(self)
-        hora = int(self.reloj // 60) % 24
-        if hora != f.get("hora"):
-            f["hora"] = hora
-            self._fam_hora(hora)
+        self._fam_horas_pasadas()
 
-    def _fam_hora(self, hora):
-        """Al cambiar la hora: recordar el colegio, y lo que pasa si nadie lleva o recoge al niño."""
+    def _fam_horas_pasadas(self):
+        """Cada hora que ha pasado desde la última vez, una por una: dormir o saltar horas (pasar_horas) no se salta el
+        colegio. Los recordatorios solo se dicen de la hora de ahora; lo que pasa si nadie le lleva o le recoge, de todas."""
+        f = self.fam()
+        ahora = self.dia * 24 + int(self.reloj // 60) % 24
+        ultima = f.get("hora_abs")
+        if not isinstance(ultima, (int, float)) or ultima > ahora:
+            ultima = ahora - (1 if f.get("hora") != ahora % 24 else 0)     # una partida de antes: como hasta ahora, solo la hora de ahora
+        ultima = max(int(ultima), ahora - 24 * 7)                          # tras una semana fuera, basta con la última
+        f["hora_abs"] = ahora
+        f["hora"] = ahora % 24
+        for k in range(ultima + 1, ahora + 1):
+            self._fam_hora(k % 24, dia=k // 24, avisar=k == ahora)
+
+    def _fam_hora(self, hora, dia=None, avisar=True):
+        """Al llegar una hora (de `dia`, hoy si no se dice): recordar el colegio, y lo que pasa si nadie lleva o recoge al
+        niño. Con «Cuánto te necesitan tus hijos: nada», solo los avisos: ni reproches ni castigos."""
         from .encuentros import dia_semana
-        if dia_semana(self) >= 5:
+        dia = self.dia if dia is None else int(dia)
+        if dia_semana(self, dia) >= 5:
             return
+        castigo = bool(self.fam_cuidados())
         for h in self.fam_hijos():
             if "colegio" not in [m["id"] for m in MOMENTOS if self.fam_etapa(h)["id"] in m["etapas"]] or not self.fam_contigo(h):
                 continue
             hoy = h.setdefault("hoy", {})
             pers = self.persona_social(h.get("pareja")) if self.fam_custodia(h) == "comun" else None
             kw = dict(pareja=(pers or {}).get("nombre", ""), pa=_pa(pers))
-            if hora == AJ.entero("colegio_desde") and hoy.get("colegio") != self.dia:
-                self.decir(frase("frases_recordar_colegio", h, hora=self.hora_txt()))
-            elif hora == AJ.entero("colegio_hasta") and hoy.get("colegio") != self.dia:
-                hoy["colegio"] = self.dia
+            if hora == AJ.entero("colegio_desde") and hoy.get("colegio") != dia:
+                if avisar:
+                    self.decir(frase("frases_recordar_colegio", h, hora=self.hora_txt()))
+            elif hora == AJ.entero("colegio_hasta") and hoy.get("colegio") != dia:
+                hoy["colegio"] = dia
                 if pers:
                     self.decir(frase("frases_colegio_falta_pareja", h, **kw))
-                    self.sumar_afinidad(h["pareja"], -1)
+                    if castigo:
+                        self._fam_reproche(h["pareja"], 1)
                 else:
-                    h["cuidado"] = max(0.0, _n(h.get("cuidado"), 50) - AJ("colegio_falta_cuidado"))
-                    h["carino"] = max(0.0, _n(h.get("carino"), 50) - AJ("colegio_falta_carino"))
-                    hoy["sin_colegio"] = self.dia
+                    if castigo:
+                        h["cuidado"] = max(0.0, _n(h.get("cuidado"), 50) - AJ("colegio_falta_cuidado"))
+                        h["carino"] = max(0.0, _n(h.get("carino"), 50) - AJ("colegio_falta_carino"))
+                    hoy["sin_colegio"] = dia
                     self.decir(frase("frases_colegio_falta", h))
-            elif hora == AJ.entero("salida_desde") and hoy.get("colegio") == self.dia and hoy.get("sin_colegio") != self.dia and hoy.get("recoger") != self.dia:
-                self.decir(frase("frases_recordar_recoger", h, hora=self.hora_txt()))
-            elif hora == AJ.entero("salida_hasta") and hoy.get("colegio") == self.dia and hoy.get("sin_colegio") != self.dia and hoy.get("recoger") != self.dia:
-                hoy["recoger"] = self.dia
+            elif hora == AJ.entero("salida_desde") and hoy.get("colegio") == dia and hoy.get("sin_colegio") != dia and hoy.get("recoger") != dia:
+                if avisar:
+                    self.decir(frase("frases_recordar_recoger", h, hora=self.hora_txt()))
+            elif hora == AJ.entero("salida_hasta") and hoy.get("colegio") == dia and hoy.get("sin_colegio") != dia and hoy.get("recoger") != dia:
+                hoy["recoger"] = dia
                 if pers:
                     self.decir(frase("frases_recoger_falta_pareja", h, **kw))
-                    self.sumar_afinidad(h["pareja"], -1)
+                    if castigo:
+                        self._fam_reproche(h["pareja"], 1)
                 else:
-                    h["carino"] = max(0.0, _n(h.get("carino"), 50) - AJ("colegio_falta_carino"))
+                    if castigo:
+                        h["carino"] = max(0.0, _n(h.get("carino"), 50) - AJ("colegio_falta_carino"))
                     self.decir(frase("frases_recoger_falta", h))
+
+    def _fam_reproche(self, pid, n):
+        """Tu pareja te lo echa en cara: baja la afinidad, sin el sonido ni la marca de haber estado juntos de sumar_afinidad."""
+        r = self.j.relaciones.get(pid)
+        if isinstance(r, dict):
+            r["afinidad"] = max(0, int(_n(r.get("afinidad"), 0)) - int(n))
 
     def dia_familia(self):
         """Cada medianoche: la propuesta de tu pareja, buscar el bebé, la adopción, crecer, cuidar, cumpleaños, gastos y
         pensión, y los servicios sociales."""
         if not activo(self):
+            if not self.en_servidor:
+                for h in self.fam_hijos():                       # en pausa: no crecen
+                    self._fam_apuntar_edad(h, crece=False)
             return
         f = self.fam()
         j = self.j
+        for h in self.fam_hijos():
+            self._fam_apuntar_edad(h)
         self._fam_dia_pareja()
         self._fam_dia_peligro()
         a = f.get("adopcion")
@@ -804,9 +893,11 @@ class Familia:
         cobra = self.dia >= int(_n(f.get("gasto_prox"), 0))
         for h in self.fam_hijos():
             et = self.fam_etapa(h)
-            if et["id"] != h.get("etapa"):                       # cambia de etapa
+            if et["id"] != h.get("etapa"):                       # cambia de etapa: se anuncia solo si es hacia delante
+                ids = [x["id"] for x in ETAPAS]
+                antes = ids.index(h["etapa"]) if h.get("etapa") in ids else -1
                 h["etapa"] = et["id"]
-                if AJ.l.get("frases_etapa_" + et["id"]):
+                if ids.index(et["id"]) > antes and AJ.l.get("frases_etapa_" + et["id"]):
                     self.decir(frase("frases_etapa_" + et["id"], h))
             if self.fam_retirado(h) is False and h.get("retirada") and int(_n(h.get("retirada"), 0)) <= self.dia:
                 h.pop("retirada", None)
@@ -825,16 +916,19 @@ class Familia:
                     h["carino"] = max(0.0, _n(h.get("carino"), 50) - AJ("cumple_olvido"))
                     self.decir(frase("frases_cumple_olvido", h))
             if anios > int(_n(h.get("cumple"), anios)):
-                h["cumple_hoy"] = self.dia
-                self.son("cumple_fiesta", cat="interfaz", vol=0.5)
-                self.decir(frase("frases_cumple", h, anios=tr("{a} años").format(a=anios) if anios != 1 else tr("un año")))
+                if self.fam_contigo(h):                          # se celebra en casa, contigo; si hoy no está contigo, ni aviso ni olvido
+                    h["cumple_hoy"] = self.dia
+                    self.son("cumple_fiesta", cat="interfaz", vol=0.5)
+                    self.decir(frase("frases_cumple", h, anios=tr("{a} años").format(a=anios) if anios != 1 else tr("un año")))
+                else:
+                    h["cumple"] = anios
             c = self.fam_custodia(h)
             if c == "pareja":
                 pension += AJ.entero("pension_hijo")
                 continue
             gasto += int(et["gasto_semana"] * (0.5 if c == "compartida" else 1.0))
-            if not self.fam_contigo(h):
-                continue
+            if not self.fam_contigo(h) or self.fam_casa(h) is None:
+                continue                                         # sin casa donde cuidarle, no se le descuida
             baja = et["cuidado_dia"] * mult * (1.0 - AJ("pareja_ayuda_pct") / 100.0 if c == "comun" else 1.0)
             h["cuidado"] = max(0.0, _n(h.get("cuidado"), 50) - baja)
             if mult and self.dia - int(_n(h.get("ultimo"), self.dia)) >= 2:
@@ -843,7 +937,7 @@ class Familia:
                 h["carino"] = max(0.0, _n(h.get("carino"), 50) - AJ("carino_descuido"))
                 pers = self.persona_social(h.get("pareja")) if c == "comun" else None
                 if pers:
-                    self.sumar_afinidad(pers["id"], -AJ.entero("afinidad_descuido"))
+                    self._fam_reproche(pers["id"], AJ.entero("afinidad_descuido"))
                     self.decir(frase("frases_descuido_pareja", h, pareja=pers["nombre"], pa=_pa(pers)))
                 else:
                     self.decir(frase("frases_descuido_hijo", h))

@@ -107,6 +107,13 @@ _FRASES = {
     "frases_custodia_pareja": (tr("Custodia para tu ex"), "{pareja}, {euros} {y} {dias}"),
     "frases_adopcion_lista": (tr("La adopción está lista"), _H), "frases_adopcion_retraso": (tr("Mal informe de la visita"), ""),
     "frases_visita": (tr("Una tarde con tu hijo"), _H), "frases_mentira_pillada": (tr("Descubre que le mentiste"), _H),
+    "frases_visita_llegada_bebe": (tr("Te ve llegar a pasar la tarde: un bebé"), _H),
+    "frases_visita_llegada_nino": (tr("Te ve llegar a pasar la tarde: un niño o una niña"), _H),
+    "frases_visita_llegada_adolescente": (tr("Te ve llegar a pasar la tarde: adolescente"), _H),
+    "frases_adopcion_a_casa": (tr("Os vais a casa con vuestro hijo adoptado"), _H),
+    "frases_adopcion_a_casa_bebe": (tr("Os vais a casa con vuestro bebé adoptado"), _H),
+    "frases_adopcion_a_casa_solo": (tr("Te vas a casa con tu hijo adoptado, sin la pareja"), _H),
+    "frases_adopcion_a_casa_solo_bebe": (tr("Te vas a casa con tu bebé adoptado, sin la pareja"), _H),
 }
 
 _ETAPAS_ID = [("bebe", tr("bebé")), ("nino", tr("niño")), ("adolescente", tr("adolescente")), ("adulto", tr("adulto"))]

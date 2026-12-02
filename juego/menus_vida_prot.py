@@ -469,10 +469,10 @@ def noticias(p, cn, pers, sofa):
     lista = p.vp_noticias()
 
     def fin():
-        p.pasar_horas(0.5)
+        p.pasar_horas(AJ("tele_horas") / 2)                     # el informativo, media «tele» (el número, en el editor: 1.8.3)
         _animo_tele(p, "noticias", AJ("tele_animo") / 2, sofa)
     c = Escena(p, tr("{n}, el informativo").format(n=cn["nombre"]), al_acabar=fin)
-    c.al_salir = lambda: p.pasar_horas(0.25)
+    c.al_salir = lambda: p.pasar_horas(AJ("tele_horas") / 4)
     c.paso(0.3, tr("la sintonía"), lambda: (c.son(cn.get("sonido") or "tele_noticias", vol=0.7), c.decir(AJ.frase("frases_noticias_entrada"))))
     for k, t in enumerate(lista):
         c.paso(AJ("seg_tele"), tr("noticia {k} de {n}").format(k=k + 1, n=len(lista)), lambda t=t: c.decir(t))

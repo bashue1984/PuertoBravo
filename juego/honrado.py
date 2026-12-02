@@ -887,7 +887,7 @@ class Honrado:
             h["vetos"][c["id"]] = self.dia + AJ.entero("veto_dias")
         j.stats["despidos"] = j.stats.get("despidos", 0) + 1
         self.son("despido", cat="interfaz")
-        self.decir(AJ.frase("frases_despido", jefe=ct["jefe"], empresa=c["empresa"] if c else "la empresa", motivo=motivo))
+        self.decir(AJ.frase("frases_despido", jefe=ct["jefe"], empresa=c["empresa"] if c else tr("la empresa"), motivo=motivo))
         self.cambiar_ciudadania(-AJ("prestigio_despido") * max(0.5, self.hon_f()))
         self.cambiar_animo(-10)
 

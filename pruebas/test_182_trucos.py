@@ -390,7 +390,7 @@ def test_policia_busqueda_detencion_y_antecedentes(robot):
 
 
 def test_atropellos_letales_y_el_helicoptero(robot):
-    p = _partida(robot)
+    p = _partida(robot, helicoptero_policia=True)
     x, y = p.pos()
     poli = _enemigo(p, x + 2, y, salud=300, tipo="policia")
     _poner(p, "atropellos_letales")

@@ -31,10 +31,14 @@ def _cuidado_txt(h):
 
 def _carino_txt(h):
     c = F._n(h.get("carino"), 50)
-    return tr("te adora") if c >= 70 else tr("te quiere") if c >= 40 else tr("está distante contigo") if c >= 20 else tr("apenas te habla")
+    return huecos(tr("te adora") if c >= 70 else tr("te quiere") if c >= 40 else tr("está distante contigo") if c >= 20 else tr("apenas te habla"), h)
 
 
 def _custodia_txt(p, h):
+    return huecos(_custodia_sin_huecos(p, h), h)               # las traducciones pueden llevar marcas {h:él|ella}
+
+
+def _custodia_sin_huecos(p, h):
     if p.fam_es_adulto(h):
         return huecos(tr("vive por su cuenta"), h)
     if p.fam_retirado(h):
@@ -119,6 +123,8 @@ def opciones_ficha(p, pers, refrescar):
     if plan.get("pareja") == pid:
         ops.append(Opcion(lambda: _plan_txt(p, pers) + tr(". Intro para dejarlo para más adelante"), lambda: _confirmar_dejarlo(p, refrescar),
                           ayuda=tr("Lo que habéis decidido juntos. Si lo dejáis, se puede volver a hablar cuando queráis.")))
+    elif (f.get("adopcion") or {}).get("pareja") == pid and p.fam_adopcion_retirable():
+        ops.append(_opcion_retirar(p, refrescar))
     elif not f.get("embarazo") and not f.get("adopcion") and len(p.fam_hijos()) < AJ.entero("max_hijos"):
         texto = tr("Hablar de tener un hijo") if not hijos else tr("Hablar de tener otro hijo")
         if f.get("propuesta") == pid:
@@ -148,16 +154,26 @@ def _plan_txt(p, pers):
     return tr("Habéis decidido adoptar: la solicitud se entrega en los servicios sociales, en {l}").format(l=(p.fam_servicios() or p).nombre if p.fam_servicios() else tr("el Ayuntamiento"))
 
 
-def _confirmar_dejarlo(p, refrescar):
+def _confirmar_dejarlo(p, refrescar, adopcion=False):
     app = p.app
 
     def si():
         app.cerrar(m)
         app.decir(p.fam_dejarlo(), True)
         refrescar()
-    m = Menu(app, tr("¿Lo dejáis para más adelante?"), [Opcion(tr("No, seguir con ello"), lambda: app.cerrar(m)),
-                                                       Opcion(tr("Sí, dejarlo"), si, ayuda=tr("Se cancela lo decidido. La solicitud de adopción, si la había, no se devuelve."))])
+    if adopcion:
+        m = Menu(app, tr("¿Retiráis la solicitud de adopción?"), [
+            Opcion(tr("No, seguir adelante"), lambda: app.cerrar(m), ayuda=tr("La adopción sigue su curso.")),
+            Opcion(tr("Sí, retirarla"), si, ayuda=tr("Se acaba la adopción en marcha. Lo que pagasteis por la solicitud no se devuelve; se puede volver a hablar cuando queráis."))])
+    else:
+        m = Menu(app, tr("¿Lo dejáis para más adelante?"), [Opcion(tr("No, seguir con ello"), lambda: app.cerrar(m)),
+                                                           Opcion(tr("Sí, dejarlo"), si, ayuda=tr("Se cancela lo decidido. La solicitud de adopción, si la había, no se devuelve."))])
     app.abrir(m)
+
+
+def _opcion_retirar(p, refrescar):
+    return Opcion(tr("Retirar la solicitud de adopción"), lambda: _confirmar_dejarlo(p, refrescar, adopcion=True),
+                  ayuda=tr("Mientras están los papeles, la visita o la espera, podéis echaros atrás. Pide confirmación."))
 
 
 def _hablar(p, pers, refrescar):
@@ -216,7 +232,8 @@ def menu_familia(p, l=None):
     def ops():
         lista = []
         if p.en_servidor:
-            return [Opcion(tr("En un servidor en línea no hay hijos: tu familia te espera en tu partida sin conexión"))]
+            return [Opcion(tr("En un servidor en línea no hay hijos: tu familia te espera en tu partida sin conexión"),
+                           ayuda=tr("Tus hijos son de tu partida sin conexión: siguen ahí, como los dejaste, cuando vuelvas a ella."))]
         f = p.fam()
         if not F.activo(p):
             lista.append(Opcion(tr("Tener hijos está desactivado en Opciones: tu familia está en pausa"),
@@ -227,8 +244,10 @@ def menu_familia(p, l=None):
                                 lambda: _gps(p, hosp), ayuda=tr("Intro marca el hospital en el GPS. Allí, las visitas del embarazo y, cuando llegue el momento, el parto.")))
         if f.get("adopcion"):
             s = p.fam_servicios()
-            lista.append(Opcion(lambda: _adopcion_txt(p).capitalize(), lambda: _gps(p, s if (f.get("adopcion") or {}).get("fase") == "lista" else p.casa_comun() or s),
+            lista.append(Opcion(lambda: _adopcion_txt(p).capitalize(), lambda: _gps(p, s if (f.get("adopcion") or {}).get("fase") == "lista" else p.fam_casa_adopcion() or s),
                                 ayuda=tr("Intro marca en el GPS adonde tienes que ir ahora.")))
+            if p.fam_adopcion_retirable() and (f.get("adopcion") or {}).get("pareja") == p.j.pareja:
+                lista.append(_opcion_retirar(p, lambda: m.refrescar(False)))
         for h in p.fam_hijos():
             lista.append(Opcion(lambda h=h: tr("{n}, {edad}: {estado}").format(n=h.get("nombre") or tr("tu bebé, aún sin nombre"), edad=p.fam_edad_txt(h),
                                                                               estado=_custodia_txt(p, h) if p.fam_es_adulto(h) else _cuidado_txt(h) + "; " + _carino_txt(h) + "; " + _custodia_txt(p, h)),
@@ -264,6 +283,9 @@ def menu_hijo(p, h, l=None):
             lista.append(Opcion(lambda: tr("Pasar la tarde con {n}").format(n=h.get("nombre") or tr("el bebé")) + (tr(": ya habéis estado juntos hoy") if (h.get("hoy") or {}).get("visita") == p.dia else ""),
                                 lambda: visita(p, h, al_acabar=lambda: mh.refrescar(False)),
                                 ayuda=tr("Cuando no vive contigo: quedáis, un paseo y una merienda. Una vez al día; pasan unas horas.")))
+        elif not p.fam_es_adulto(h) and not en_casa and p.fam_casa(h) is None:
+            lista.append(Opcion(huecos(tr("No tienes casa donde vivir con {n}: mientras no tengas una, no puedes cuidarl{lo} en casa, pero tampoco se descuida"), h),
+                                ayuda=tr("Consigue una casa, o vete a vivir con tu pareja: allí salen los momentos de cada día. Hasta entonces, su cuidado no baja.")))
         elif not p.fam_es_adulto(h) and not en_casa:
             casa = p.fam_casa(h)
             lista.append(Opcion(tr("Para cuidarle y estar con {n}, ve a casa: Intro la marca en el GPS").format(n=h.get("nombre") or tr("el bebé")), lambda: _gps(p, casa),
@@ -276,10 +298,18 @@ def menu_hijo(p, h, l=None):
 
 
 # ====================================================================== los momentos
+def _puede_pagar(p, euros):
+    """¿Llevas encima lo que cuesta? Se comprueba al empezar y se cobra al final de la escena; si no llega, pagar lo dice."""
+    if not euros or p.j.dinero >= euros:
+        return True
+    p.pagar_sin_fiar(euros)
+    return False
+
+
 def momento(p, h, m, al_acabar=None):
     """Un momento con tu hijo, por partes: lo que pasa, el rato que dura y cómo acaba."""
     app = p.app
-    if m["coste"] and not p.pagar_sin_fiar(m["coste"]):
+    if not _puede_pagar(p, m["coste"]):
         return
     if m["especial"] == "hablar":
         return hablar_hijo(p, h, m, al_acabar)
@@ -302,6 +332,8 @@ def momento(p, h, m, al_acabar=None):
         e.paso(4.0, tr("el camino"), lambda: e.decir(huecos(m["frases"][-1], h)))
 
     def acabar():
+        if m["coste"] and not p.pagar_sin_fiar(m["coste"]):     # se paga al final: con Escape antes, ni se paga ni cuenta
+            return
         if m["especial"] in ("colegio", "recoger", "cumple"):
             e.son(m["sonido"] or "nino_risa", vol=0.7)
         estado["hecho"] = True
@@ -335,7 +367,11 @@ def hablar_hijo(p, h, m, al_acabar=None):
                       (tr("Contarle una mentira"), huecos(tr("Se queda tranquil{o} hoy; pero con lo que se dice en la calle, puede acabar sabiéndolo, y le dolerá más."), h), resp("mentira")),
                       (tr("Cambiar de tema"), huecos(tr("Ni sí ni no. No se queda convencid{o}."), h), resp("evasiva"))])
         e.paso(3.0, tr("la pregunta"), preguntar)
-    e.paso(3.0, tr("se acaba"), lambda: e.decir(p.fam_hacer(h, m) or huecos(tr("Os despedís con un abrazo."), h)))
+    def fin():
+        if m["coste"] and not p.pagar_sin_fiar(m["coste"]):
+            return
+        e.decir(p.fam_hacer(h, m) or huecos(tr("Os despedís con un abrazo."), h))
+    e.paso(3.0, tr("se acaba"), fin)
     app.abrir(e)
 
 
@@ -346,7 +382,9 @@ def visita(p, h, al_acabar=None):
         app.decir(tr("Hoy ya habéis estado juntos."), True)
         return
     e = _ceremonia(p, tr("Una tarde con {n}").format(n=h.get("nombre") or tr("el bebé")), al_acabar=al_acabar)
-    e.paso(0.4, tr("el encuentro"), lambda: (e.son("nino_risa", vol=0.6), e.decir(huecos(tr("{n} te ve llegar y corre hacia ti."), h))))
+    etapa = p.fam_etapa(h)["id"]
+    clave = "frases_visita_llegada_" + (etapa if AJ.l.get("frases_visita_llegada_" + etapa) else "nino")
+    e.paso(0.4, tr("el encuentro"), lambda: (e.son("bebe_balbuceo" if etapa == "bebe" else "nino_risa", vol=0.6), e.decir(F.frase(clave, h))))
 
     def fin():
         h.setdefault("hoy", {})["visita"] = p.dia
@@ -375,16 +413,17 @@ def opciones_casa(p, l):
         ops.append(Opcion(lambda: tr("Tu familia en casa: {lista}").format(lista=", ".join(h.get("nombre") or tr("el bebé") for h in aqui)), lambda: menu_familia(p, l),
                           ayuda=tr("Cada hijo con lo que necesita hoy: comer, el baño, jugar, un cuento, el colegio o su cumpleaños.")))
     a = p.fam().get("adopcion") or {}
-    if a.get("fase") == "visita" and p.casa_comun() is not None and p.casa_comun().id == l.id:
-        ops.append(Opcion(tr("Recibir a la trabajadora social de la adopción"), lambda: visita_social(p), callado=True,
+    if a.get("fase") == "visita" and p.fam_casa_adopcion(l) is not None:         # vuestra casa o, si no tenéis una en común, cualquiera tuya
+        ops.append(Opcion(tr("Recibir a la trabajadora social de la adopción"), lambda: visita_social(p, l), callado=True,
                           ayuda=tr("Viene a conoceros y a ver la casa. Si en tu vida hay peligro, el informe no será bueno y la adopción se retrasa.")))
     return ops
 
 
-def visita_social(p):
+def visita_social(p, l=None):
     app = p.app
     from . import sistemas
-    muebles = len(sistemas.muebles_de(p.j, p.casa_comun())) if p.casa_comun() is not None else 0
+    casa = l if l is not None else p.fam_casa_adopcion()
+    muebles = len(sistemas.muebles_de(p.j, casa)) if casa is not None else 0
     pers = p.conviviente() or {"nombre": tr("tu pareja")}
     res = {}
     e = _ceremonia(p, tr("La visita de la trabajadora social"), final=lambda: res.get("t", ""))
@@ -499,14 +538,17 @@ def tratamiento(p):
     if f.get("trat_dia") == p.dia:
         app.decir(tr("Hoy ya lo habéis intentado. Mañana, otra vez."), True)
         return
-    if not p.pagar_sin_fiar(AJ.entero("tratamiento_coste")):
+    if not _puede_pagar(p, AJ.entero("tratamiento_coste")):
         return
-    f["trat_dia"] = p.dia
     res = {}
     c = _ceremonia(p, tr("El tratamiento de fertilidad"), final=lambda: res.get("t", ""))
     c.paso(0.4, tr("la consulta"), lambda: (c.son("puerta_entrar", vol=0.5), c.decir(tr("La doctora os explica cada paso con calma y os da la mano al acabar."))))
 
     def fin():
+        if not p.pagar_sin_fiar(AJ.entero("tratamiento_coste")):  # se paga al final: con Escape antes, ni se paga ni gasta el intento del día
+            res["t"] = ""
+            return
+        f["trat_dia"] = p.dia
         p.pasar_horas(2)
         if random.random() * 100 < AJ("tratamiento_prob"):
             res["t"] = p.fam_concebir(plan.get("quien") or "tu")
@@ -614,12 +656,21 @@ def conocer(p):
             hecho["h"] = p.fam_adoptar(nombre or nombre_antes)
             p.pasar_horas(2)
 
-    c = _ceremonia(p, tr("Conocer a vuestro hijo"), al_salir=nacer, final=lambda: huecos(tr("{n} ya está en casa con vosotros."), hecho["h"]) if hecho["h"] else "")
+    con_pareja = bool(a.get("pareja")) and p.j.pareja == a.get("pareja")       # si os separasteis, vas tú
+    bebe = a.get("edad") == "bebe"
+
+    def a_casa():
+        if not hecho["h"]:
+            return ""
+        clave = "frases_adopcion_a_casa" + ("" if con_pareja else "_solo") + ("_bebe" if bebe else "")
+        return F.frase(clave, hecho["h"])
+    c = _ceremonia(p, tr("Conocer a vuestro hijo"), al_salir=nacer,
+                   final=lambda: (huecos(tr("{n} ya está en casa con vosotros.") if con_pareja else tr("{n} ya está en casa contigo."), hecho["h"]) if hecho["h"] else ""))
     c.paso(0.4, tr("la sala"), lambda: (c.son("puerta_entrar", vol=0.5), c.decir(tr("Os llevan a una sala con juguetes. Alguien os mira desde detrás de un cojín."))))
     c.paso(3.5, tr("el encuentro"), lambda: (c.son("nino_risa" if a.get("edad") != "bebe" else "bebe_balbuceo", vol=0.6),
                                             c.decir(tr("Hasta ahora la llamaban {x}. Te da la mano, muy seria, y luego se ríe.").format(x=nombre_antes) if sexo == "m"
                                                     else tr("Hasta ahora lo llamaban {x}. Te da la mano, muy serio, y luego se ríe.").format(x=nombre_antes))))
     c.paso(3.5, tr("el nombre"), _nombrar_en(c, p, sexo, nacer))
-    c.paso(1.0, tr("a casa"), lambda: c.decir(huecos(tr("Salís los tres de la mano. A casa, {n}."), hecho["h"]) if hecho["h"] else ""))
+    c.paso(1.0, tr("a casa"), lambda: c.decir(a_casa()))
     app.abrir(c)
     return nombre_antes

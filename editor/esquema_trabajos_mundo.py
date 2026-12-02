@@ -228,7 +228,7 @@ ESQUEMAS = {
     "faena_campo": {"titulo": tr("Faena del campo"), "resumen": lambda d: tr('{get}: {get2}').format(get=d.get("nombre", "?"), get2=", ".join(d.get("estaciones") or []) or tr("todo el año")), "campos": [
         c("id", tr("Identificador"), req=True),
         c("nombre", tr("Nombre"), req=True),
-        c("tipo", tr("Cómo se juega"), "opcion", ops=[x[0] for x in TIPOS_FAENA], req=True, defecto="sacos"),
+        c("tipo", tr("Cómo se juega"), "opcion", ops=TIPOS_FAENA, req=True, defecto="sacos"),
         c("campo", tr("Solo en esta cooperativa"), "texto", tr("El identificador de la cooperativa. Sin valor, en todas.")),
         c("estaciones", tr("Estaciones en que se hace"), "refs", tr("Sin marcar ninguna, todo el año."), ref="estacion_campo"),
         c("lluvia", tr("Se puede hacer con lluvia"), "si_no"),

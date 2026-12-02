@@ -86,3 +86,14 @@ def test_el_perro_vuelve_al_pisar_tierra(robot):
     x, y = p.pos()
     p.cambiar_mapa(p.mundo.id, x, y)
     assert p.perro() is not None
+
+
+def test_fijar_a_otro_jugador_en_linea_no_cierra(robot):
+    from juego.online import Remoto
+    p = _partida(robot)
+    r = Remoto("x1", "Nora")
+    x, y = p.pos()
+    r.x, r.y = x + 4, y
+    p.objetivo = r
+    assert p.fijado_extra(r) == "" and "Nora" in p.fijado_txt(r)
+    p.actualizar_ayudas(0.1)
