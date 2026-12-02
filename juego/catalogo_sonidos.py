@@ -60,6 +60,7 @@ SONIDOS = {
         ("baliza_destino", tr("Baliza de destino"), tr("La baliza del GPS cambia a este sonido cuando lo siguiente ya es tu destino. También es el tono que marca el norte.")),
         ("gps_recalcula", tr("El GPS recalcula"), tr("Tres pitidos cortos que suben y un acorde suave: el GPS calcula de nuevo la ruta desde donde estás, por ejemplo al caer de un salto con rampa, y sigue guiándote.")),
         ("llegada", tr("Llegada"), tr("Has llegado al destino o has completado un paso de la misión.")),
+        ("tono_auriculares", tr("Prueba de auriculares"), tr("Tres golpes secos y brillantes: suenan por la izquierda, la derecha, delante o detrás en la prueba de auriculares del asistente de configuración.")),
         ("cruce", tr("Cruce"), tr("Entras en un cruce de calles, o te acercas a uno al volante.")),
         ("radar", tr("Radar"), tr("Suena desde la posición de lo que acaba de anunciar el radar.")),
         ("tono_pared", tr("Escáner, pared"), tr("El escáner direccional ha encontrado una pared. Suena más agudo cuanto más cerca está.")),
@@ -379,6 +380,8 @@ SONIDOS = {
         ("gallo", tr("Amanece"), tr("Son las siete de la mañana: canta un gallo.")),
         ("buho", tr("Anochece"), tr("Son las nueve de la noche: un búho.")),
         ("campanadas", tr("Medianoche"), tr("Empieza un día nuevo: cobras tus negocios y cambian los precios.")),
+        ("aprender_teclas", tr("Aprender las teclas"), tr("El clic de una tecla y dos notas suaves que suben: entras en el modo para aprender las teclas, con Control F1, o sales de él.")),
+        ("informe_fallo", tr("Informe del fallo preparado"), tr("Una cremallera que se cierra y dos notas: el registro de la sesión ya está comprimido en la carpeta data, informes_fallo, listo para adjuntarlo.")),
     ],
     "trabajo": [
         ("mision_ok", tr("Misión completada"), tr("Has completado una misión.")),

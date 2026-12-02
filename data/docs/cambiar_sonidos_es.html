@@ -19,7 +19,7 @@ li { margin-bottom: .3em; }
 <h2>1. Dónde está cada cosa</h2>
 <ul>
 <li><code>data\sonidos</code>: todos los efectos de sonido, repartidos en subcarpetas.</li>
-<li><code>data\sonidos\por_defecto</code>: los sonidos de serie, un archivo por sonido. Son 581 archivos. Si falta alguno o lo borras, el juego lo vuelve a crear.</li>
+<li><code>data\sonidos\por_defecto</code>: los sonidos de serie, un archivo por sonido. Son 584 archivos. Si falta alguno o lo borras, el juego lo vuelve a crear.</li>
 <li><code>data\radio</code>: la música de las emisoras, un archivo por emisora.</li>
 <li><code>data\radio\mi_musica</code>: tu propia emisora. Copia aquí las canciones que quieras.</li>
 <li><code>data\musica</code>: la música de ambiente, con una carpeta por situación y varias piezas en cada una.</li>
@@ -55,7 +55,7 @@ li { margin-bottom: .3em; }
 <p>Cada grabación viene a un volumen distinto. Para que eso no estropee el equilibrio del juego, al cargar un sonido que has cambiado el juego lo lleva al mismo nivel que tenía el original: mide el tramo más fuerte de tu archivo, lo compara con el del sonido original y lo sube o lo baja lo que haga falta, sin dejar que sature. Así unos pasos no pueden quedar más fuertes que un disparo, ni una baliza inaudible. Se puede desactivar en Opciones, Sonido y música, Igualar el volumen de los sonidos cambiados.</p>
 <p>Si aun así un sonido concreto te parece fuerte o flojo, ve a Opciones, Sonido y música, Ajustar el volumen de cada sonido. Están todos, por los mismos grupos que la lista del final de este documento: Intro lo hace sonar y las flechas izquierda y derecha lo bajan o lo suben, del 30 al 200 por ciento. Buscar un sonido lo encuentra por una palabra de su nombre, sin tener que saber en qué grupo está. El menú dice cuántos sonidos tienes cambiados, en total y en cada grupo, y deja devolver a su volumen de serie uno solo, un grupo entero o todos. El ajuste se guarda con tus opciones y va por el nombre del archivo, así que no se pierde al actualizar el juego.</p>
 <h3>Escuchar cualquier sonido dentro del juego</h3>
-<p>En el menú principal y en el de pausa, Aprender los sonidos tiene los 581 sonidos del juego: primero el grupo Los más importantes, después Buscar un sonido y después todos, por los mismos grupos que la lista del final de este documento y en el mismo orden. Entra en un grupo y pulsa Intro sobre un sonido: el juego dice cómo se llama y qué significa, y lo hace sonar a él solo, con el pack que tengas puesto. Con Buscar un sonido escribes una palabra, por ejemplo sirena, y salen todos los que la tienen en el nombre o en la explicación, con tildes o sin ellas. Sirve para comprobar cómo ha quedado una grabación tuya sin tener que provocar el sonido jugando.</p>
+<p>En el menú principal y en el de pausa, Aprender los sonidos tiene los 584 sonidos del juego: primero el grupo Los más importantes, después Buscar un sonido y después todos, por los mismos grupos que la lista del final de este documento y en el mismo orden. Entra en un grupo y pulsa Intro sobre un sonido: el juego dice cómo se llama y qué significa, y lo hace sonar a él solo, con el pack que tengas puesto. Con Buscar un sonido escribes una palabra, por ejemplo sirena, y salen todos los que la tienen en el nombre o en la explicación, con tildes o sin ellas. Sirve para comprobar cómo ha quedado una grabación tuya sin tener que provocar el sonido jugando.</p>
 
 <h2>3. Packs de sonidos</h2>
 <p>Un pack es una carpeta con archivos que se llaman igual que los sonidos del juego. Los packs van dentro de <code>data\sonidos</code>, cada uno en su subcarpeta, al lado de <code>por_defecto</code>, y se eligen dentro del juego en Opciones, Sonido y música, Pack de sonidos, con las flechas izquierda y derecha. El cambio se oye al momento y no toca tus archivos de <code>data\sonidos\por_defecto</code>: para volver atrás, elige «por defecto».</p>
@@ -64,7 +64,7 @@ li { margin-bottom: .3em; }
 <li>El volumen de cada sonido del pack se iguala al del original, como se explica arriba.</li>
 <li>Los packs que vienen con el juego traen exactamente los mismos archivos que <code>por_defecto</code>, con los mismos nombres: ni uno más ni uno menos. Sus grabaciones son de dominio público (licencia CC0) y salen de kenney.nl, opengameart.org, freesound.org y bigsoundbank.com.</li>
 <li>Los tonos de los canales de rol (<code>chat_personaje</code>, <code>chat_fuera</code> y <code>chat_accion</code>) y el de la espera al servidor (<code>espera_servidor</code>) son en todos los packs los de serie, a propósito: son un código de tonos y conviene que suenen siempre igual.</li>
-<li>De serie vienen instalados los packs «Alternativo», con 581 sonidos, «Envolvente», con 581 sonidos, «Realista», con 581 sonidos, «Retro», con 581 sonidos. Cada uno trae todos los sonidos del juego: sustituyen por grabaciones de dominio público todo lo que no es orientación, y conservan el original en los sonidos de orientación: balizas, tonos, semáforos, radar, localizadores y sonidos de los lugares. El archivo <code>CREDITOS.txt</code> de cada pack dice de dónde sale cada sonido y cuáles son originales.</li>
+<li>De serie vienen instalados los packs «Alternativo», con 584 sonidos, «Envolvente», con 584 sonidos, «Realista», con 584 sonidos, «Retro», con 584 sonidos. Cada uno trae todos los sonidos del juego: sustituyen por grabaciones de dominio público todo lo que no es orientación, y conservan el original en los sonidos de orientación: balizas, tonos, semáforos, radar, localizadores y sonidos de los lugares. El archivo <code>CREDITOS.txt</code> de cada pack dice de dónde sale cada sonido y cuáles son originales.</li>
 </ul>
 <h3>Hacer tu propio pack</h3>
 <ol>
@@ -130,7 +130,7 @@ li { margin-bottom: .3em; }
 
 <p>Son 29 grupos:</p>
 <ol>
-<li>Orientación y GPS: 21 sonidos.</li>
+<li>Orientación y GPS: 22 sonidos.</li>
 <li>Sonidos de los lugares: 38 sonidos.</li>
 <li>Moverse a pie y nadar: 27 sonidos.</li>
 <li>Vehículos y conducción: 30 sonidos.</li>
@@ -143,7 +143,7 @@ li { margin-bottom: .3em; }
 <li>Gente de la calle y animales: 15 sonidos.</li>
 <li>Casa, cocina y comida: 8 sonidos.</li>
 <li>Tiendas, dinero y objetos: 14 sonidos.</li>
-<li>Menús, móvil y avisos del juego: 17 sonidos.</li>
+<li>Menús, móvil y avisos del juego: 19 sonidos.</li>
 <li>Misiones, trabajo, reputación y ánimo: 21 sonidos.</li>
 <li>Territorios y bandas: 13 sonidos.</li>
 <li>Jugar en línea y rol: 7 sonidos.</li>
@@ -161,7 +161,7 @@ li { margin-bottom: .3em; }
 <li>Sustancias y trapicheo, solo con el contenido para adultos: 17 sonidos.</li>
 </ol>
 <h3>Orientación y GPS</h3>
-<p>21 sonidos. Son la base de la accesibilidad del juego. Si los cambias, que sigan siendo cortos, claros y fáciles de localizar en el espacio. Los localizadores suenan en bucle desde la posición de un objeto o de una misión.</p>
+<p>22 sonidos. Son la base de la accesibilidad del juego. Si los cambias, que sigan siendo cortos, claros y fáciles de localizar en el espacio. Los localizadores suenan en bucle desde la posición de un objeto o de una misión.</p>
 <ul>
 <li><code>baliza_destino</code>: Baliza de destino. La baliza del GPS cambia a este sonido cuando lo siguiente ya es tu destino. También es el tono que marca el norte. Dura 0,53 segundos.</li>
 <li><code>baliza</code>: Baliza del GPS. Suena en la dirección del siguiente punto de la ruta. Cuanto más cerca estás, más rápido se repite. Dura 0,35 segundos.</li>
@@ -176,6 +176,7 @@ li { margin-bottom: .3em; }
 <li><code>loc_mision</code>: Misión disponible. Suena desde un lugar donde hay una misión esperándote. Se reproduce en bucle. Dura 1,50 segundos.</li>
 <li><code>loc_casete</code>: Objeto de colección. Suena desde una de las cintas de casete escondidas por la ciudad, o desde otro objeto de colección. Se reproduce en bucle. Dura 1,60 segundos.</li>
 <li><code>loc_objeto</code>: Objeto que puedes recoger. Suena desde un objeto que hay en el suelo. Ponte encima y recógelo. Se reproduce en bucle. Dura 1,20 segundos.</li>
+<li><code>tono_auriculares</code>: Prueba de auriculares. Tres golpes secos y brillantes: suenan por la izquierda, la derecha, delante o detrás en la prueba de auriculares del asistente de configuración. Dura 0,62 segundos.</li>
 <li><code>loc_lugar</code>: Punto de interés. Suena desde un punto de interés que no tiene sonido propio. Se reproduce en bucle. Dura 2,00 segundos.</li>
 <li><code>radar</code>: Radar. Suena desde la posición de lo que acaba de anunciar el radar. Dura 0,06 segundos.</li>
 <li><code>semaforo_rojo</code>: Semáforo en rojo, al volante. Conduces tú y el semáforo del próximo cruce está en rojo, o se acaba de poner en rojo: dos notas graves que bajan. Dura 0,52 segundos.</li>
@@ -491,14 +492,16 @@ li { margin-bottom: .3em; }
 <li><code>sabotaje</code>: Sabotaje. Has saboteado un camión de una empresa de la bolsa: dos tijeretazos en el metal y el silbido del líquido de frenos. Dura 1,35 segundos.</li>
 </ul>
 <h3>Menús, móvil y avisos del juego</h3>
-<p>17 sonidos. Sonidos cortos de la interfaz. Conviene que sean breves y discretos.</p>
+<p>19 sonidos. Sonidos cortos de la interfaz. Conviene que sean breves y discretos.</p>
 <ul>
 <li><code>gallo</code>: Amanece. Son las siete de la mañana: canta un gallo. Dura 1,10 segundos.</li>
 <li><code>buho</code>: Anochece. Son las nueve de la noche: un búho. Dura 1,60 segundos.</li>
+<li><code>aprender_teclas</code>: Aprender las teclas. El clic de una tecla y dos notas suaves que suben: entras en el modo para aprender las teclas, con Control F1, o sales de él. Dura 0,55 segundos.</li>
 <li><code>notificacion</code>: Aviso. Aviso general: una misión nueva, un destino marcado o un mensaje. Lo que es se dice a continuación. Dura 0,54 segundos.</li>
 <li><code>reloj</code>: Cuenta atrás. Quedan menos de diez segundos: suena con cada segundo. Dura 0,03 segundos.</li>
 <li><code>error</code>: Error. Eso no se puede hacer ahora. Dura 0,22 segundos.</li>
 <li><code>dialogo</code>: Frase de un diálogo. Empieza una frase de un diálogo. Dura 0,05 segundos.</li>
+<li><code>informe_fallo</code>: Informe del fallo preparado. Una cremallera que se cierra y dos notas: el registro de la sesión ya está comprimido en la carpeta data, informes_fallo, listo para adjuntarlo. Dura 0,90 segundos.</li>
 <li><code>logro</code>: Logro conseguido. Has conseguido uno de los logros del juego. Dura 1,05 segundos.</li>
 <li><code>campanadas</code>: Medianoche. Empieza un día nuevo: cobras tus negocios y cambian los precios. Dura 4,20 segundos.</li>
 <li><code>menu_ajuste</code>: Menú, cambiar un valor. Cambias el valor de una opción con izquierda o derecha. Dura 0,03 segundos.</li>

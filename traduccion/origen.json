@@ -1955,6 +1955,9 @@
 "(fuera de personaje) %s": [
 "servidor/nucleo.py"
 ],
+"(la has puesto en lugar de {t})": [
+"juego/aprender_teclas.py"
+],
 "(sin valor)": [
 "editor/formulario.py"
 ],
@@ -2123,6 +2126,9 @@
 ", de {b}": [
 "juego/menus_justicia.py"
 ],
+", del editor de mods": [
+"juego/informe_fallo.py"
+],
 ", del mod": [
 "editor/modelo.py"
 ],
@@ -2137,6 +2143,9 @@
 ],
 ", el que llevas": [
 "juego/menus_vida_prot.py"
+],
+", el que tienes ahora": [
+"juego/asistente.py"
 ],
 ", el que vendiste tú": [
 "juego/trucos_mundo.py"
@@ -2229,6 +2238,9 @@
 ],
 ", escasez": [
 "juego/menus_adultos.py"
+],
+", esta sesión": [
+"juego/informe_fallo.py"
 ],
 ", ex": [
 "juego/menus_adultos.py"
@@ -2382,6 +2394,9 @@
 ],
 ", saltada": [
 "juego/menus_juego.py"
+],
+", se cerró por un fallo": [
+"juego/informe_fallo.py"
 ],
 ", segundo": [
 "editor/formulario.py"
@@ -2794,6 +2809,7 @@
 "juego/menus_lugares.py"
 ],
 ". Se aplica al volver a abrir el juego": [
+"juego/asistente.py",
 "juego/menus_juego.py"
 ],
 ". Se aplicará al volver a abrir el juego": [
@@ -3007,6 +3023,15 @@
 ],
 "1 sonido": [
 "juego/menus_juego.py"
+],
+"100 por ciento, la normal": [
+"juego/accesibilidad.py"
+],
+"200 es el doble.": [
+"editor/esquema_accesibilidad.py"
+],
+"50 es ni bien ni mal.": [
+"editor/esquema_accesibilidad.py"
 ],
 ": abre a las {hora}": [
 "juego/menus_justicia.py"
@@ -3984,6 +4009,9 @@
 "Abrir el portón": [
 "data/datos/talleres.json"
 ],
+"Abrir el puerto del router al abrir tu partida": [
+"juego/asistente.py"
+],
 "Abrir el puerto del router automáticamente: {v}": [
 "juego/menus_online.py"
 ],
@@ -4008,6 +4036,9 @@
 ],
 "Abrir la carpeta de las c&opias": [
 "panel_servidor/ventana.py"
+],
+"Abrir la carpeta de los archivos de opciones": [
+"juego/asistente.py"
 ],
 "Abrir la carpeta de mi música: {_canciones_txt}": [
 "juego/menus_juego.py",
@@ -4176,6 +4207,9 @@
 ],
 "Acciones": [
 "juego/mando.py"
+],
+"Acciones del modo IA": [
+"juego/asistente.py"
 ],
 "Acciones que se pueden vender en corto de cada empresa": [
 "editor/esquema_imperio.py"
@@ -4813,7 +4847,8 @@
 "data/datos/vida.json"
 ],
 "Aguante al correr": [
-"juego/menus_juego.py"
+"juego/menus_juego.py",
+"editor/esquema_accesibilidad.py"
 ],
 "Aguante de los vigilantes, por ciento del de su tipo": [
 "editor/esquema_mejoras.py"
@@ -4928,6 +4963,7 @@
 "Ahora no": [
 "juego/espectaculos.py",
 "juego/honrado.py",
+"juego/informe_fallo.py",
 "juego/menus.py",
 "juego/menus_actualizar.py",
 "juego/menus_actualizar.py",
@@ -5546,6 +5582,9 @@
 "Al volante, pita cuando tienes un obstáculo cerca: más agudo cuanto más cerca, y por el lado en que está. Al activarlo se oye una muestra.": [
 "juego/menus_juego.py"
 ],
+"Al volver a abrirlo te ofrecerá preparar el informe del fallo, sin datos personales, para ayudar a arreglarlo.": [
+"juego/app.py"
+],
 "Al volver a {casa}, la puerta está forzada. Falta {que}.": [
 "juego/capo.py",
 "data/datos/vida.json"
@@ -5943,6 +5982,9 @@
 "juego/museos.py",
 "data/datos/museos.json"
 ],
+"Algún cambio, como el motor de sonido, se nota al volver a abrir el juego.": [
+"juego/asistente.py"
+],
 "Algún día seré yo el de arriba.": [
 "juego/respuestas_datos2.py"
 ],
@@ -6103,6 +6145,7 @@
 "data/datos/vida.json"
 ],
 "Alt": [
+"juego/aprender_teclas.py",
 "editor/accesibilidad/revision_teclado.py",
 "editor/accesibilidad/revision_teclado.py",
 "editor/accesibilidad/revision_teclado.py"
@@ -6659,6 +6702,12 @@
 "Anulas el aviso. No pagas nada.": [
 "servidor/talleres.py"
 ],
+"Anunciar el suelo que pisas": [
+"editor/esquema_accesibilidad.py"
+],
+"Anunciar los barrios": [
+"editor/esquema_accesibilidad.py"
+],
 "Anunciar los cambios de barrio": [
 "juego/menus_juego.py"
 ],
@@ -6666,7 +6715,11 @@
 "juego/menus_juego.py"
 ],
 "Anunciar los cruces": [
-"juego/menus_juego.py"
+"juego/menus_juego.py",
+"editor/esquema_accesibilidad.py"
+],
+"Anunciar los lugares": [
+"editor/esquema_accesibilidad.py"
 ],
 "Anunciar los lugares al llegar a su puerta": [
 "juego/menus_juego.py"
@@ -6832,6 +6885,10 @@
 "Aplicado: %s.": [
 "servidor/nucleo.py"
 ],
+"Aplicar un perfil de ayudas": [
+"juego/asistente.py",
+"juego/asistente.py"
+],
 "Apodo, con su artículo": [
 "editor/esquema_justicia.py"
 ],
@@ -6900,6 +6957,12 @@
 ],
 "Aprender a jugar: tutoriales, manuales, vídeos y pódcast": [
 "data/datos/comunidad.json"
+],
+"Aprender las teclas": [
+"juego/catalogo_sonidos.py"
+],
+"Aprender las teclas: cada tecla dice lo que hace, sin hacerlo": [
+"juego/menus_juego.py"
 ],
 "Aprender los sonidos": [
 "juego/menus_juego.py",
@@ -7788,6 +7851,15 @@
 "Asistencia: sin policía": [
 "juego/menus_juego.py"
 ],
+"Asistente cerrado. Todo se cambia cuando quieras en Opciones, y el asistente está al principio de Opciones.": [
+"juego/asistente.py"
+],
+"Asistente de configuración": [
+"juego/asistente.py"
+],
+"Asistente de configuración, paso {n} de {t}: {que}": [
+"juego/asistente.py"
+],
 "Asistir al bautizo de {nombre}": [
 "juego/menus_iglesia.py"
 ],
@@ -8448,7 +8520,8 @@
 "editor/esquema_vehiculos.py"
 ],
 "Aviso al dar en el blanco": [
-"juego/menus_juego.py"
+"juego/menus_juego.py",
+"editor/esquema_accesibilidad.py"
 ],
 "Aviso al llegar a este nivel": [
 "editor/esquema.py"
@@ -8627,7 +8700,8 @@
 "data/datos/gente.json"
 ],
 "Ayuda de puntería": [
-"juego/menus_juego.py"
+"juego/menus_juego.py",
+"editor/esquema_accesibilidad.py"
 ],
 "Ayuda de teclas": [
 "juego/menus_juego.py"
@@ -8639,7 +8713,8 @@
 "editor/esquema_justicia.py"
 ],
 "Ayuda en las persecuciones": [
-"juego/menus_juego.py"
+"juego/menus_juego.py",
+"editor/esquema_accesibilidad.py"
 ],
 "Ayuda: lista de teclas": [
 "juego/menus_juego.py"
@@ -8650,9 +8725,16 @@
 "Ayudar, ayudo. Meterme en líos, no.": [
 "juego/respuestas_datos2.py"
 ],
+"Ayudas": [
+"editor/esquema_accesibilidad.py"
+],
 "Ayudas a {n} a subir las cajas a {casa}. Desde hoy vivís bajo el mismo techo.": [
 "juego/convivencia.py",
 "data/datos/vida.json"
+],
+"Ayudas de accesibilidad: números, listas y frases": [
+"editor/esquema_accesibilidad.py",
+"editor/esquema_accesibilidad.py"
 ],
 "Ayudas igual, y algo cae.": [
 "data/datos/vida.json"
@@ -10417,6 +10499,9 @@
 "Buscar al arrancar el juego: {v}": [
 "juego/menus_actualizar.py"
 ],
+"Buscar componentes nuevos al arrancar": [
+"juego/asistente.py"
+],
 "Buscar componentes nuevos al arrancar: {v}": [
 "juego/menus_actualizar.py"
 ],
@@ -10463,6 +10548,9 @@
 ],
 "Buscar una opción. Escribe una palabra de su nombre o de lo que hace": [
 "juego/opciones_dep.py"
+],
+"Buscar una versión nueva al arrancar": [
+"juego/asistente.py"
 ],
 "Buscar una versión nueva del juego e instalarla, y elegir de dónde se actualiza: el servidor del juego, GitHub, los dos o una dirección tuya.": [
 "juego/menus_juego.py"
@@ -10520,6 +10608,9 @@
 ],
 "Báscula": [
 "juego/catalogo_sonidos.py"
+],
+"Búfer de sonido más grande": [
+"juego/asistente.py"
 ],
 "Búscate la vida.": [
 "juego/respuestas_datos2.py"
@@ -10889,6 +10980,9 @@
 "Cada oleada trae uno más. En duro, uno más en todas.": [
 "editor/esquema.py"
 ],
+"Cada opción con tu valor y el de serie. Intro la devuelve a la de serie": [
+"juego/asistente.py"
+],
 "Cada opción se cambia aquí mismo con las flechas izquierda y derecha, o con Intro, y F1 la explica. Al final de cada una se dice en qué sección está": [
 "juego/opciones_dep.py"
 ],
@@ -11165,6 +11259,9 @@
 ],
 "Caer en una azotea": [
 "editor/esquema_vehiculos.py"
+],
+"Caerse de la moto": [
+"editor/esquema_accesibilidad.py"
 ],
 "Caerse de la moto al chocar": [
 "juego/menus_juego.py"
@@ -11588,6 +11685,9 @@
 "Cambia cada día.": [
 "editor/esquema_tactica.py"
 ],
+"Cambia cada opción con las flechas izquierda y derecha": [
+"juego/asistente.py"
+],
 "Cambia cada opción con las flechas izquierda y derecha. F1 explica la opción": [
 "juego/menus_juego.py"
 ],
@@ -11599,6 +11699,9 @@
 ],
 "Cambia cada valor con las flechas izquierda y derecha": [
 "juego/menus_trucos.py"
+],
+"Cambia cada volumen con las flechas izquierda y derecha": [
+"juego/asistente.py"
 ],
 "Cambia con las flechas izquierda y derecha lo que piensa de ti cada banda, de menos cien a cien, o todas a la vez.": [
 "data/datos/trucos.json"
@@ -11821,6 +11924,9 @@
 ],
 "Camello detenido": [
 "editor/esquema.py"
+],
+"Caminando solo, esperar a que pasen los vehículos": [
+"editor/esquema_accesibilidad.py"
 ],
 "Caminando solo, esperar a que pasen los vehículos y el tren": [
 "juego/menus_juego.py"
@@ -12391,6 +12497,7 @@
 "data/datos/justicia.json"
 ],
 "Carpeta abierta en el Explorador de Windows.": [
+"juego/asistente.py",
 "juego/menus_registro.py"
 ],
 "Carpeta de datos": [
@@ -13268,6 +13375,9 @@
 "Cera tibia, una tira de tela y un tirón seco. Otro. Escuece un segundo y se pasa.": [
 "juego/menus_vida_prot.py"
 ],
+"Cerca se oye claro; lejos, más flojo.": [
+"editor/esquema_accesibilidad.py"
+],
 "Cerca... prefiero no decir dónde.": [
 "juego/respuestas_datos2.py"
 ],
@@ -13678,9 +13788,6 @@
 ],
 "Cierra el juego.": [
 "juego/menus_juego.py"
-],
-"Cierra el juego. Entra en la carpeta data, logs, y busca la carpeta de la sesión en la que falló: lleva la fecha y la hora en el nombre. Comprímela en un ZIP: en el Explorador, menú contextual, Enviar a, Carpeta comprimida. Envíala, contando qué estabas haciendo, a través de la página de incidencias del proyecto en GitHub, o por Mastodon, a arroba HXeBoLaX en comunidad punto nvda punto es.": [
-"juego/menus_registro.py"
 ],
 "Cierra el panel. Si el servidor está en marcha, lo para antes.": [
 "panel_servidor/ventana.py"
@@ -14135,6 +14242,9 @@
 ],
 "Clásico Seiscientos Especial": [
 "data/mods/motor_y_asfalto.json"
+],
+"Clásico: suena en cualquier equipo. Envolvente: binaural, delante y detrás se distinguen mejor con auriculares, y cada sitio tiene su eco. Se aplica al volver a abrir el juego.": [
+"juego/asistente.py"
 ],
 "Clínica La Colina": [
 "data/datos/ciudad.json"
@@ -14996,6 +15106,12 @@
 "Como una sobredosis.": [
 "editor/esquema_sustancias.py"
 ],
+"Como viene el juego.": [
+"juego/accesibilidad.py"
+],
+"Como viene el juego: las ayudas de orientación y de conducción puestas, la dificultad normal y los minijuegos para jugarlos tú.": [
+"data/datos/accesibilidad.json"
+],
 "Compartes celda con {n}, a quien llaman {apodo}. {desc}": [
 "juego/justicia.py",
 "data/datos/justicia.json"
@@ -15321,6 +15437,12 @@
 "juego/tactica.py",
 "data/datos/tactica.json"
 ],
+"Comprime el registro de aquella sesión, sin datos personales, en la carpeta data, {c}, y abre la página para contarlo en GitHub. No se envía nada solo.": [
+"juego/informe_fallo.py"
+],
+"Comprime esta sesión en un ZIP en la carpeta data, {c}, y abre la página para contar el fallo. No envía nada solo.": [
+"juego/informe_fallo.py"
+],
 "Comprimir el muelle": [
 "data/datos/talleres.json"
 ],
@@ -15494,6 +15616,9 @@
 ],
 "Con amigos conectados no se puede frenar el tiempo.": [
 "juego/partida.py"
+],
+"Con amigos, la velocidad no se aplica": [
+"editor/esquema_accesibilidad.py"
 ],
 "Con antecedentes graves en vigor no te contrata nadie de fijo.": [
 "juego/honrado.py"
@@ -15768,8 +15893,14 @@
 "Con el motor clásico, el juego prepara el sonido en trozos más grandes. Los sonidos llegan unas centésimas de segundo más tarde, pero dejan de oírse chasquidos, cortes o tartamudeos en ordenadores justos de potencia o con tarjetas de sonido delicadas. Pruébalo si el audio te da tirones; otra solución es el motor envolvente. El cambio se aplica al cerrar y volver a abrir el juego.": [
 "juego/menus_juego.py"
 ],
+"Con el motor clásico, lo de detrás suena algo más apagado que lo de delante, y cuesta distinguirlos con unos auriculares normales. El motor envolvente, binaural, los separa mejor. Puedes ponerlo aquí mismo, en Motor de sonido: se aplica al volver a abrir el juego.": [
+"juego/asistente.py"
+],
 "Con el motor de sonido envolvente, se le oye por encima.": [
 "editor/esquema.py"
+],
+"Con el motor envolvente, delante y detrás se distinguen por cómo cambia el timbre. Al principio cuesta: prueba los cuatro seguidos unas cuantas veces. Jugando, la tecla K hace sonar un tono desde el norte para orientarte.": [
+"juego/asistente.py"
 ],
 "Con el motor envolvente, los sonidos del mundo llevan el eco del sitio donde estás: poco en el campo y en la playa, algo en la calle, más entre naves, largo en la montaña y corto y cercano dentro de un local. Además, lo que vuela suena por encima, y si vuelas tú, la ciudad suena por debajo. Con el motor clásico esta opción no hace nada.": [
 "juego/menus_juego.py"
@@ -16338,6 +16469,9 @@
 "Con mucho valor, se te encara si le insultas y grita pidiendo ayuda si le amenazas; con poco, huye o suelta el dinero.": [
 "editor/esquema.py"
 ],
+"Con mucho, en los menús se lee además la explicación de cada opción. Con poco, se quitan las frases que solo recuerdan qué tecla pulsar.": [
+"juego/asistente.py"
+],
 "Con más nivel aciertas más a menudo.": [
 "juego/menus_vida.py"
 ],
@@ -16373,6 +16507,9 @@
 ],
 "Con no, este truco no sale en el juego.": [
 "editor/esquema_trucos.py"
+],
+"Con no, habla tu lector de pantalla, y si no tienes ninguno abierto, la voz de Windows. Con sí, siempre la voz de Windows. Se cambia con las flechas izquierda y derecha.": [
+"juego/asistente.py"
 ],
 "Con no, los de la banda no os podéis herir entre vosotros.": [
 "juego/menus_enlinea.py"
@@ -16686,6 +16823,9 @@
 "Con sí, los jugadores pueden herirse y tumbarse entre ellos, y quien tumba a otro se lleva parte del dinero que llevaba encima.": [
 "juego/menus_enlinea.py"
 ],
+"Con sí, los minijuegos que son solo de reflejos y no el centro del juego salen solos, con un resultado medio, ni bien ni mal: {lista}. Nunca cuando hay una apuesta. Con no, que es lo de serie, los juegas tú.": [
+"juego/accesibilidad.py"
+],
 "Con sí, mientras sigues un destino marcado en el GPS, el juego te dice cuándo y hacia dónde girar. Con no, no dice nada por el camino y solo te guía la baliza, si la tienes activada.": [
 "juego/menus_juego.py"
 ],
@@ -16803,6 +16943,9 @@
 "Con sí, que es lo de serie, se trabaja donde el mundo ya lo cuenta. En la Mina La Esperanza de Monteferro, turnos de mañana, tarde y noche: la jaula, las galerías de oído, los barrenos, la pega, el pico y las vagonetas, con el entibado que cruje, el grisú, el cansancio y los accidentes; es el trabajo mejor pagado, y mejora cuando la mina pasa a la cooperativa de los mineros. En la cooperativa de Villaseca, los jornales del tío Anselmo según la estación y el tiempo (arar y cosechar con el tractor, varear la aceituna, vendimiar y cargar sacos) y una parcela alquilada para sembrar, cuidar y vender tu cosecha. Y el ferry a Isla Tortuga: billete y travesía de pasajero, de marinero o, con la licencia, de patrón. Cada sitio tiene su contrato fijo. Con no, la mina, la cooperativa y la terminal del ferry son lo que eran. En un servidor en línea solo se viaja en el ferry de pasajero.": [
 "juego/menus_juego.py"
 ],
+"Con sí, que es lo de serie, si el juego se cierra por un error, al volver a abrirlo te pregunta una vez si preparas el informe de aquel fallo. Con no, no pregunta: lo preparas cuando quieras desde aquí. Se cambia con las flechas izquierda y derecha.": [
+"juego/menus_registro.py"
+],
 "Con sí, que es lo de serie, si el juego se cierra por un fallo o para actualizarse mientras juegas, lo que llevabas sin guardar se guarda aparte, como Recuperado tras un cierre, y tu ranura queda como estaba. Al volver al menú principal el juego te pregunta si lo recuperas, que lo pone en su ranura con lo que había como copia anterior, si lo dejas para más tarde, que también está en Cargar partida, o si lo descartas, por ejemplo si estabas probando trucos que no querías guardar. Con no, como antes: va directo a la ranura de la partida, con su copia anterior.": [
 "juego/menus_juego.py"
 ],
@@ -16844,6 +16987,9 @@
 ],
 "Con sí, solo se puede firmar sin conexión o en un servidor en línea de la versión 1.8.1 o posterior, como el de los museos.": [
 "editor/esquema_museos.py"
+],
+"Con sí, todo suena igual por los dos lados. Solo si oyes por un oído o con un solo auricular.": [
+"juego/asistente.py"
 ],
 "Con sí, un enemigo caído deja a veces en el suelo el arma que llevaba, si tú no la tienes: te la quedas al pasar por encima. Hace el juego más fácil y la armería menos necesaria, por eso viene apagada. En un servidor en línea no cuenta.": [
 "juego/menus_juego.py"
@@ -17139,6 +17285,7 @@
 "Conducción": [
 "juego/extras2.py",
 "juego/menus_juego.py",
+"editor/esquema_accesibilidad.py",
 "editor/esquema_tren.py",
 "editor/esquema_tren.py",
 "editor/esquema_tren.py",
@@ -17589,6 +17736,7 @@
 "juego/menus_enlinea.py"
 ],
 "Contenido para mayores de 18 años": [
+"juego/asistente.py",
 "juego/menus_juego.py"
 ],
 "Contenido para mayores de 18 años (issue 51): los arquetipos de las sustancias de adultos.json y cómo se pasa cada efecto. Solo se usa con la opción activada. Todo es inventado para el juego: no son dosis, ni efectos reales, ni consejos. Cada sustancia dice su arquetipo; un mod puede añadir arquetipos o cambiarlos por id.": [
@@ -17791,6 +17939,10 @@
 "editor/esquema_honrado.py"
 ],
 "Control": [
+"juego/aprender_teclas.py",
+"juego/ayuda.py"
+],
+"Control F1": [
 "juego/ayuda.py"
 ],
 "Control F10": [
@@ -17978,6 +18130,9 @@
 "Correo urgente": [
 "juego/vuelo.py",
 "data/datos/vida.json"
+],
+"Correr con una pulsación": [
+"editor/esquema_accesibilidad.py"
 ],
 "Correr con una pulsación, sin mantener la tecla": [
 "juego/menus_juego.py"
@@ -19016,7 +19171,9 @@
 "servidor/opciones.py"
 ],
 "Cuánto explica el juego al hablar": [
-"juego/menus_juego.py"
+"juego/asistente.py",
+"juego/menus_juego.py",
+"editor/esquema_accesibilidad.py"
 ],
 "Cuánto falta, el rumbo, la altitud, el viento y el combustible. Lo mismo te dice Intro mientras vuelas.": [
 "juego/vuelo_pantalla.py"
@@ -19286,6 +19443,7 @@
 "juego/menus_juego.py"
 ],
 "Cómo conduce el piloto del GPS": [
+"juego/asistente.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
@@ -19627,6 +19785,9 @@
 ],
 "Cómo suena al andar: una capa que acompaña a cada paso. Sin valor, blanda.": [
 "editor/esquema.py"
+],
+"Cómo suena el motor al acelerar": [
+"juego/asistente.py"
 ],
 "Cómo suena el mundo (acustica.py): los grupos de la mezcla, el eco de los disparos en cada sitio, las suelas, la lluvia, los locales que se oyen desde la calle y el murmullo de la gente. Todos los sonidos que nombra son de serie y vienen en todos los packs. Las señales de orientación, y las que se añadan aquí como protegidas, suenan siempre igual. Se cambia con el editor de mods; un mod lo cambia por id.": [
 "data/datos/acustica.json"
@@ -20206,6 +20367,12 @@
 "De 1, leve, a 3, muy grave.": [
 "editor/esquema_iglesias.py"
 ],
+"De 10 a 100. Sin valor, no la toca.": [
+"editor/esquema_accesibilidad.py"
+],
+"De 100 a 1000. Sin valor, no lo toca.": [
+"editor/esquema_accesibilidad.py"
+],
 "De 100. La lluvia la sube.": [
 "editor/esquema_trabajos_mundo.py"
 ],
@@ -20414,6 +20581,9 @@
 "De dónde salen sus camiones": [
 "editor/esquema_imperio.py"
 ],
+"De dónde se actualiza": [
+"juego/asistente.py"
+],
 "De dónde son los pescadores que la nombran": [
 "editor/esquema_limpieza.py"
 ],
@@ -20537,6 +20707,9 @@
 ],
 "De menos cien a cien: con cero, ni amigos ni enemigos.": [
 "editor/esquema_banda_propia.py"
+],
+"De menos diez a diez, con las flechas izquierda y derecha.": [
+"juego/asistente.py"
 ],
 "De menos diez a diez. Solo afecta a la voz de Windows; si usas un lector de pantalla, la velocidad se cambia en el lector.": [
 "juego/menus_juego.py"
@@ -20864,6 +21037,9 @@
 "Decir cuándo la gente huye o se aparta": [
 "juego/menus_juego.py"
 ],
+"Decir la posición en los menús": [
+"editor/esquema_accesibilidad.py"
+],
 "Decir la posición en los menús, por ejemplo 3 de 9": [
 "juego/menus_juego.py"
 ],
@@ -20872,6 +21048,9 @@
 ],
 "Decir lo que este momento significa para ti": [
 "juego/escenas_privadas.py"
+],
+"Decir los botones del mando": [
+"juego/asistente.py"
 ],
 "Decir los botones del mando en lugar de las teclas: {v}": [
 "juego/menus_extra.py"
@@ -21057,6 +21236,9 @@
 "Deja dinero en la caja cada medianoche. Otra banda os lo puede quitar declarándoos la guerra.": [
 "juego/menus_enlinea.py"
 ],
+"Deja el asistente aquí. Lo que ya has cambiado se queda. Se vuelve a abrir desde Opciones, al principio.": [
+"juego/asistente.py"
+],
 "Deja las opciones como vienen de serie: las de esta pestaña o todas. No se guarda nada hasta que pulses Aceptar o Aplicar.": [
 "panel_servidor/configuracion.py"
 ],
@@ -21149,6 +21331,9 @@
 ],
 "Dejar la policía": [
 "juego/agente.py"
+],
+"Dejar las ayudas como están": [
+"juego/asistente.py"
 ],
 "Dejar pasar los días sin meterte en líos": [
 "juego/menus_justicia.py"
@@ -21450,8 +21635,14 @@
 "Del puesto de la puerta. Sube el ánimo, una vez al día.": [
 "juego/menus_museo.py"
 ],
+"Delante": [
+"juego/asistente.py"
+],
 "Delante de la ballena siempre te decía lo mismo: que era el único pasajero que no le había cabido en el taxi.": [
 "data/datos/museos.json"
+],
+"Delante y detrás suenan igual": [
+"juego/asistente.py"
 ],
 "Demasiado bajo": [
 "editor/esquema_vehiculos.py"
@@ -21668,6 +21859,7 @@
 "juego/ficha_vehiculo.py"
 ],
 "Derecha": [
+"juego/asistente.py",
 "editor/accesibilidad/revision_teclado.py",
 "editor/accesibilidad/revision_teclado.py",
 "editor/accesibilidad/revision_teclado.py"
@@ -21818,6 +22010,9 @@
 "juego/mando.py",
 "juego/menus_enlinea.py"
 ],
+"Describir los barrios la primera vez": [
+"editor/esquema_accesibilidad.py"
+],
 "Descripción": [
 "juego/alquiler.py",
 "juego/menus_extra.py",
@@ -21839,6 +22034,7 @@
 "editor/esquema.py",
 "editor/esquema.py",
 "editor/esquema.py",
+"editor/esquema_accesibilidad.py",
 "editor/esquema_honrado.py",
 "editor/esquema_honrado.py",
 "editor/esquema_imperio.py",
@@ -22465,6 +22661,9 @@
 "Detienen a quien cobra protección": [
 "editor/esquema_banda_propia.py"
 ],
+"Detrás": [
+"juego/asistente.py"
+],
 "Detrás de %s, si pones algo, tienen que ser los segundos de aviso.": [
 "servidor/nucleo.py"
 ],
@@ -22843,7 +23042,8 @@
 "data/mods/bahia_del_ocaso.json"
 ],
 "Dificultad": [
-"juego/menus_juego.py"
+"juego/menus_juego.py",
+"editor/esquema_accesibilidad.py"
 ],
 "Dificultad, puntería y asistencias.": [
 "juego/menus_juego.py"
@@ -23704,6 +23904,7 @@
 "editor/esquema.py",
 "editor/esquema.py",
 "editor/esquema.py",
+"editor/esquema_accesibilidad.py",
 "editor/esquema_acustica.py",
 "editor/esquema_aliento_motos.py",
 "editor/esquema_banda_propia.py",
@@ -25717,6 +25918,9 @@
 "El clic de una cerradura y un cristal que vibra: se abre una vitrina o llega una pieza.": [
 "juego/catalogo_sonidos.py"
 ],
+"El clic de una tecla y dos notas suaves que suben: entras en el modo para aprender las teclas, con Control F1, o sales de él.": [
+"juego/catalogo_sonidos.py"
+],
 "El cliente": [
 "juego/dependiente.py",
 "juego/locales.py",
@@ -26172,6 +26376,9 @@
 ],
 "El de siempre.": [
 "juego/tuneo.py"
+],
+"El de todo el juego. Las flechas izquierda y derecha lo bajan y lo suben; suena una muestra.": [
+"juego/asistente.py"
 ],
 "El de un barrio de cualquier localidad: playa, torres, sl_campus...": [
 "editor/esquema_tactica.py"
@@ -27460,6 +27667,9 @@
 "El motor": [
 "data/datos/talleres.json"
 ],
+"El motor arranca solo al subir": [
+"editor/esquema_accesibilidad.py"
+],
 "El motor de los superdeportivos, como el Zafiro Relámpago o el Tormenta Ónice: doce cilindros finos, más agudo y redondo que el de un deportivo.": [
 "juego/catalogo_sonidos.py"
 ],
@@ -27941,6 +28151,9 @@
 "El piloto sigue hacia {nombre}.": [
 "juego/conduccion.py"
 ],
+"El piloto sigue solo en los trabajos": [
+"editor/esquema_accesibilidad.py"
+],
 "El pirata del Mar de Poniente, entre lo que se cuenta y lo que se sabe. Gusta a los turistas.": [
 "data/datos/museos.json"
 ],
@@ -28406,6 +28619,9 @@
 ],
 "El semáforo del cruce en el que estás": [
 "editor/esquema_tactica.py"
+],
+"El semáforo del próximo cruce al conducir": [
+"editor/esquema_accesibilidad.py"
 ],
 "El semáforo más cercano hacia donde vas, su color y cuánto le falta para cambiar; y si te buscan, la patrulla más cercana y cuánto te falta para perderla.": [
 "juego/mando.py"
@@ -29314,6 +29530,9 @@
 "Elige contra quién y cuánto os jugáis": [
 "juego/ocio.py"
 ],
+"Elige cuántas ayudas quieres para empezar. F1 dice qué pone cada perfil. Luego todo se retoca a mano en Opciones": [
+"juego/asistente.py"
+],
 "Elige cuántas horas pasan, de una a veinticuatro, y confírmalo con Intro. Pasan como si esperaras: el hambre, los negocios y lo demás siguen.": [
 "data/datos/trucos.json"
 ],
@@ -29393,6 +29612,9 @@
 "Elige uno de la lista y va a tu mochila, si cabe. Se vende en las casas de empeños.": [
 "data/datos/trucos.json"
 ],
+"Elige uno de los archivos de la carpeta data, {c}, y pone sus opciones, después de preguntarte.": [
+"juego/asistente.py"
+],
 "Eliges abogado y si es de mutuo acuerdo, más barato y rápido, si aún os lleváis bien, o contencioso. Cuando esté listo, se firma en los juzgados. Si pasan unas semanas sin que nadie haga nada, lo pedirá tu pareja.": [
 "juego/menus_mejoras.py"
 ],
@@ -29431,6 +29653,9 @@
 ],
 "Eliges la ranura, como desde el menú de pausa.": [
 "juego/menus_trucos.py"
+],
+"Eliges la sesión en la que falló el juego y la comprime él solo en un ZIP, sin datos personales, en la carpeta data, informes_fallo. Te dice el nombre, copia su ruta y abre en tu navegador la página para contar el fallo en GitHub y adjuntarlo. No envía nada por su cuenta.": [
+"juego/menus_registro.py"
 ],
 "Eliges llevarlo tú": [
 "editor/esquema_locales.py"
@@ -29566,6 +29791,7 @@
 "juego/catalogo_sonidos.py"
 ],
 "Empezar": [
+"juego/asistente.py",
 "juego/ocio.py"
 ],
 "Empezar a trabajar con un vehículo de trabajo, con la J": [
@@ -29711,6 +29937,9 @@
 "Empieza la temporada {n} del Atlético Bravo en {liga}: el primer partido, el {dia}.": [
 "juego/estadio.py",
 "data/datos/estadio_universidad.json"
+],
+"Empieza por la voz.": [
+"juego/asistente.py"
 ],
 "Empieza un capítulo": [
 "editor/esquema_estadio_universidad.py"
@@ -31506,6 +31735,10 @@
 "En un servidor en línea la misa empieza cuando llegas.": [
 "juego/menus_iglesia.py"
 ],
+"En un servidor en línea la velocidad del juego y el tiempo de más no se aplican: el mundo y los relojes son los de todos. Los minijuegos de reflejos sí se pueden resolver solos.": [
+"juego/accesibilidad.py",
+"data/datos/accesibilidad.json"
+],
 "En un servidor en línea las armas que vendas a otro jugador se le dan en mano, desde el menú de los jugadores que tienes cerca, y que te pague con dinero.": [
 "juego/imperio.py"
 ],
@@ -31670,6 +31903,9 @@
 ],
 "En un servidor, esperar y volver a entrar solo si se corta o se reinicia": [
 "juego/menus_juego.py"
+],
+"En un servidor, la velocidad y el tiempo no se aplican": [
+"editor/esquema_accesibilidad.py"
 ],
 "En un servidor, los vehículos de la calle los guarda el servidor": [
 "juego/misvehiculos.py"
@@ -31883,6 +32119,9 @@
 ],
 "En {seccion} se ha quedado un estante vacío: habría que reponerlo.": [
 "data/datos/vida.json"
+],
+"En {seccion}. Intro la devuelve a como viene de serie, después de preguntarte.": [
+"juego/asistente.py"
 ],
 "En {taller} hoy ha entrado poco trabajo: los sueldos de tus mecánicos te cuestan {euros}.": [
 "juego/talleres.py"
@@ -32730,6 +32969,10 @@
 "Epílogos: los finales del buen camino": [
 "editor/esquema_honrado.py"
 ],
+"Equilibrado": [
+"juego/accesibilidad.py",
+"data/datos/accesibilidad.json"
+],
 "Equilibrado de ruedas": [
 "data/datos/vida.json"
 ],
@@ -32961,6 +33204,9 @@
 ],
 "Es la misión que estás haciendo. Intro vuelve a su objetivo de ahora: lo marca en el GPS, dejando cualquier desvío, y si está cerca lo deja elegido en el radar. Fuera del móvil se hace con Mayúsculas O.": [
 "juego/menus_juego.py"
+],
+"Es la sesión {sesion}, en data, logs.": [
+"juego/app.py"
 ],
 "Es la vida que llevas ahora. Cambia antes a otro de tus protagonistas y quítala desde su ficha, en Protagonistas.": [
 "juego/vida_protagonista.py"
@@ -33335,6 +33581,9 @@
 "Escape también. Al cerrar el menú de pausa vuelves aquí: mientras estés preso, la cárcel es tu mundo.": [
 "juego/menus_justicia.py"
 ],
+"Escape, en cualquier paso, sale del asistente.": [
+"juego/asistente.py"
+],
 "Escape: el motor suena más bajo y la policía te oye de menos lejos": [
 "editor/esquema.py"
 ],
@@ -33687,6 +33936,9 @@
 ],
 "Ese aparato es robado y está denunciado en toda la comarca: no te lo puedes quedar, ni guardarlo, venderlo o mejorarlo.": [
 "juego/misvehiculos.py"
+],
+"Ese archivo no es de opciones del juego, o está dañado.": [
+"juego/asistente.py"
 ],
 "Ese archivo no es un sonido que el juego sepa leer: valen WAV, OGG, FLAC y MP3.": [
 "editor/modelo.py"
@@ -35669,6 +35921,13 @@
 "Exportar coches: la nave del puerto": [
 "editor/esquema_imperio.py"
 ],
+"Exportar e importar tus opciones": [
+"juego/asistente.py",
+"juego/asistente.py"
+],
+"Exportar tus opciones a un archivo": [
+"juego/asistente.py"
+],
 "Exposiciones temporales": [
 "editor/esquema_museos.py"
 ],
@@ -35776,6 +36035,9 @@
 ],
 "F1 dice cómo queda, cuánto dura y qué efecto tiene. Tienes {d} euros": [
 "juego/menus_vida_prot.py"
+],
+"F1 dice qué pone cada uno. Intro lo pone, después de preguntarte": [
+"juego/asistente.py"
 ],
 "F1 dice todas las teclas en cualquier momento, y en el menú principal está Aprender los sonidos del juego, para oír qué significa cada uno.": [
 "data/datos/misiones.json"
@@ -35926,6 +36188,9 @@
 ],
 "Fallo en el juego": [
 "juego/catalogo_sonidos.py"
+],
+"Fallo en la versión {v}": [
+"juego/informe_fallo.py"
 ],
 "Fallo. Era {correcta}.": [
 "juego/vida_protagonista.py",
@@ -36582,6 +36847,9 @@
 "Fin del mapa: aquí empieza el océano abierto. Da la vuelta.": [
 "juego/conduccion.py"
 ],
+"Fin del modo para aprender las teclas. Vuelves al juego.": [
+"juego/aprender_teclas.py"
+],
 "Fin del servicio.": [
 "juego/trabajos.py"
 ],
@@ -37022,6 +37290,7 @@
 "editor/esquema.py",
 "editor/esquema.py",
 "editor/esquema.py",
+"editor/esquema_accesibilidad.py",
 "editor/esquema_aliento_motos.py",
 "editor/esquema_banda_propia.py",
 "editor/esquema_defensa.py",
@@ -37434,7 +37703,8 @@
 "editor/esquema.py"
 ],
 "Frenada automática": [
-"juego/ayuda.py"
+"juego/ayuda.py",
+"editor/esquema_accesibilidad.py"
 ],
 "Frenada automática ante el tráfico": [
 "juego/menus_juego.py"
@@ -37637,6 +37907,9 @@
 ],
 "Fuerza con la que una banda se decide a asaltar, como poco": [
 "editor/esquema.py"
+],
+"Fuerza de la vibración del mando": [
+"juego/asistente.py"
 ],
 "Fuerza de la vibración: {int} por ciento": [
 "juego/menus_extra.py"
@@ -38288,6 +38561,9 @@
 "Giras la llave y el motor baja de vueltas hasta pararse: lo has apagado con Mayúsculas E.": [
 "juego/catalogo_sonidos.py"
 ],
+"GitHub": [
+"juego/asistente.py"
+],
 "Gitana": [
 "data/datos/ocio.json"
 ],
@@ -38851,6 +39127,9 @@
 "Guarda los cambios realizados.": [
 "editor/accesibilidad/ayuda.py"
 ],
+"Guarda todas tus opciones, con tus teclas y los volúmenes de cada sonido, en un archivo de la carpeta data, {c}. Sirve para pasarlas a otro equipo o compartirlas.": [
+"juego/asistente.py"
+],
 "Guardacostas": [
 "editor/esquema_imperio.py",
 "editor/esquema_imperio.py",
@@ -38967,6 +39246,9 @@
 ],
 "Guardar todo el dinero que llevas": [
 "juego/mochila.py"
+],
+"Guardar tus opciones en un archivo para pasarlas a otro equipo o compartirlas, y poner las de un archivo.": [
+"juego/asistente.py"
 ],
 "Guardar un marcador en mi posición actual": [
 "juego/menus_extra.py"
@@ -41157,6 +41439,7 @@
 "juego/locales.py"
 ],
 "Horarios": [
+"juego/asistente.py",
 "juego/menus_juego.py",
 "editor/esquema.py",
 "editor/esquema.py",
@@ -42213,6 +42496,8 @@
 "editor/esquema.py",
 "editor/esquema.py",
 "editor/esquema.py",
+"editor/esquema_accesibilidad.py",
+"editor/esquema_accesibilidad.py",
 "editor/esquema_acustica.py",
 "editor/esquema_aliento_motos.py",
 "editor/esquema_banda_propia.py",
@@ -42359,6 +42644,7 @@
 "editor/esquema_aliento_motos.py"
 ],
 "Idioma de las voces grabadas": [
+"juego/asistente.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
@@ -42434,6 +42720,12 @@
 ],
 "Imponer suma confianza al saludar y más fama; dar risa resta.": [
 "juego/menus_vida_prot.py"
+],
+"Importar opciones de un archivo": [
+"juego/asistente.py"
+],
+"Importar opciones: elige el archivo": [
+"juego/asistente.py"
 ],
 "Importe de la multa": [
 "editor/esquema.py"
@@ -42521,6 +42813,12 @@
 ],
 "Informantes: nivel {informantes} de {entero}, {v} euros al día. {rec_informantes_txt}": [
 "juego/reconquista.py"
+],
+"Informe del fallo preparado": [
+"juego/catalogo_sonidos.py"
+],
+"Informe preparado: el archivo {a}, en la carpeta data, {c}. No lleva datos personales, y no se ha enviado nada.": [
+"juego/informe_fallo.py"
 ],
 "Inglés para el puerto y el turismo": [
 "data/datos/estadio_universidad.json"
@@ -42643,6 +42941,12 @@
 ],
 "Instalar la versión descargada, la {v}": [
 "juego/menus_actualizar.py"
+],
+"Instalar las versiones nuevas sin preguntar": [
+"juego/asistente.py"
+],
+"Instalar los componentes nuevos sin preguntar": [
+"juego/asistente.py"
 ],
 "Instalar solos los componentes nuevos de las categorías que te interesan: {v}": [
 "juego/menus_actualizar.py"
@@ -43413,6 +43717,7 @@
 "data/datos/justicia.json"
 ],
 "Izquierda": [
+"juego/asistente.py",
 "editor/accesibilidad/revision_teclado.py",
 "editor/accesibilidad/revision_teclado.py",
 "editor/accesibilidad/revision_teclado.py"
@@ -43425,6 +43730,9 @@
 ],
 "Izquierda y derecha para ver las demás. Solo puedes llevarte una.": [
 "juego/menus_vida.py"
+],
+"Izquierda, derecha, delante y detrás, diciendo cada uno.": [
+"juego/asistente.py"
 ],
 "Ja. Tú no pierdes el tiempo. Ya veremos.": [
 "juego/intimidad.py"
@@ -43657,6 +43965,10 @@
 ],
 "Jugadores del Atlético": [
 "editor/esquema_estadio_universidad.py"
+],
+"Jugando con amigos el mundo va a la velocidad de todos: tu velocidad del juego vuelve a contar cuando juegues por tu cuenta. El tiempo de más sí se aplica.": [
+"juego/accesibilidad.py",
+"data/datos/accesibilidad.json"
 ],
 "Jugando con amigos los golpes no se preparan con la banda. El atraco de siempre sigue funcionando.": [
 "juego/golpes.py"
@@ -44209,6 +44521,9 @@
 "La abogada del bufete Salgado desmonta con calma a uno de los agentes: no recuerda bien desde dónde lo vio todo.": [
 "data/datos/justicia.json"
 ],
+"La abre en el Explorador de Windows, para copiar o pegar archivos.": [
+"juego/asistente.py"
+],
 "La abuela detective": [
 "data/datos/vida_protagonista.json"
 ],
@@ -44326,6 +44641,9 @@
 ],
 "La baliza del GPS cambia a este sonido cuando lo siguiente ya es tu destino. También es el tono que marca el norte.": [
 "juego/catalogo_sonidos.py"
+],
+"La baliza del GPS, el radar, los tonos de puntería y los sonidos de los lugares.": [
+"juego/asistente.py"
 ],
 "La banca tiene {join}: {tb}. ": [
 "juego/menus_juego.py"
@@ -44667,6 +44985,9 @@
 ],
 "La canción de la mina, la que cantan los mineros a la salida del turno, con todo el cine coreándola.": [
 "data/datos/foro_183.json"
+],
+"La canción de la radio se queda en pausa": [
+"juego/asistente.py"
 ],
 "La canción del verano, la que suena en todos los chiringuitos, y la playa entera saltando.": [
 "data/datos/foro_183.json"
@@ -45821,6 +46142,9 @@
 "La invitación": [
 "data/datos/misiones.json"
 ],
+"La izquierda y la derecha salen al revés": [
+"juego/asistente.py"
+],
 "La jaula de la mina": [
 "juego/catalogo_sonidos.py"
 ],
@@ -46703,6 +47027,9 @@
 "editor/esquema_estadio_universidad.py",
 "editor/esquema_vida_protagonista.py"
 ],
+"La primera es la más reciente. Si el juego se cerró, elige la que dice que se cerró por un fallo": [
+"juego/informe_fallo.py"
+],
 "La primera impresión es buena: vas cuidad[o|a] y se nota.": [
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
@@ -47464,6 +47791,9 @@
 "La última sube de ritmo hasta que todo el mundo está bailando y la brisa del mar se lleva las voces.": [
 "data/datos/foro_183.json"
 ],
+"La última vez el juego se cerró por un error. ¿Preparas un informe del fallo para ayudar a arreglarlo?": [
+"juego/informe_fallo.py"
+],
 "La última vez no arrancó: ": [
 "panel_servidor/ventana.py"
 ],
@@ -47999,7 +48329,8 @@
 "Las misiones se ajustan a tu escolta": [
 "juego/menus_juego.py",
 "editor/esquema.py",
-"editor/esquema.py"
+"editor/esquema.py",
+"editor/esquema_accesibilidad.py"
 ],
 "Las mismas campanitas, bajando: has quitado un truco.": [
 "juego/catalogo_sonidos.py"
@@ -48184,6 +48515,9 @@
 ],
 "Las teclas W, A, S y D son tu bastón: dicen qué hay en cada dirección y a qué distancia está la pared.": [
 "juego/ayuda.py"
+],
+"Las teclas cambiadas valen también en los menús": [
+"juego/asistente.py"
 ],
 "Las teclas de este trabajo": [
 "juego/faenas.py"
@@ -49376,8 +49710,12 @@
 "editor/accesibilidad/ayuda.py"
 ],
 "Listas": [
+"editor/esquema_accesibilidad.py",
 "editor/esquema_aliento_motos.py",
 "editor/esquema_tactica.py"
+],
+"Listo. Todo se retoca cuando quieras en Opciones, y el asistente se vuelve a abrir desde Opciones, al principio. Jugando, Control F1 te deja aprender las teclas: cada una dice lo que hace sin hacerlo.": [
+"juego/asistente.py"
 ],
 "Listo. Tu sonido se llama {nombre} y ya sale en las listas de sonidos, por ejemplo en el sonido de un arma, el motor o el claxon de un vehículo o el sonido propio de un lugar. Está en data, mods, sonidos: si compartes tu mod, comparte también ese archivo.": [
 "editor/ventana.py"
@@ -50725,6 +51063,10 @@
 "Lo ganado durante el matrimonio es de los dos: al divorciaros se reparte a medias, y la casa en la que vivíais se compensa. Es el de serie.": [
 "data/datos/mejoras_foro.json"
 ],
+"Lo haces sin pensarlo mucho: sale normal, ni bien ni mal.": [
+"juego/accesibilidad.py",
+"data/datos/accesibilidad.json"
+],
 "Lo has atendido hoy": [
 "juego/honrado.py"
 ],
@@ -50874,6 +51216,9 @@
 "Lo más con que puede empezar un personaje nuevo, en euros.": [
 "servidor/opciones.py"
 ],
+"Lo más fácil es Preparar un informe de fallo, en este mismo menú: comprime la sesión que elijas y abre la página de incidencias del proyecto en GitHub. A mano: entra en la carpeta data, logs, y busca la carpeta de la sesión en la que falló, que lleva la fecha y la hora en el nombre. Comprímela en un ZIP: en el Explorador, menú contextual, Enviar a, Carpeta comprimida. Envíala, contando qué estabas haciendo, a través de la página de incidencias del proyecto en GitHub, o por Mastodon, a arroba HXeBoLaX en comunidad punto nvda punto es.": [
+"juego/menus_registro.py"
+],
 "Lo más limpio: pagas lo que debe al banco y a los proveedores, y no puede devolvértelo. Te guarda menos rencor y no te pueden denunciar.": [
 "juego/locales.py"
 ],
@@ -50922,6 +51267,9 @@
 ],
 "Lo normal es que sea menos que vivo.": [
 "editor/esquema_policia.py"
+],
+"Lo oigo todo bien: siguiente paso": [
+"juego/asistente.py"
 ],
 "Lo oirán todos los que están dentro ahora mismo, con «Aviso del servidor» delante.": [
 "panel_servidor/ventana.py"
@@ -51597,6 +51945,15 @@
 "Lo que has aprendido estudiando libros de la biblioteca, y lo que se nota en el juego.": [
 "juego/biblioteca.py"
 ],
+"Lo que has cambiado": [
+"juego/asistente.py"
+],
+"Lo que has cambiado: una opción": [
+"juego/asistente.py"
+],
+"Lo que has cambiado: {n} opciones": [
+"juego/asistente.py"
+],
 "Lo que has cazado y aún no has vendido.": [
 "juego/ocio.py"
 ],
@@ -52218,6 +52575,9 @@
 ],
 "Lo que se oye con las piezas del taller de tuneo, en las rampas, al saltar en paracaídas y al bucear junto a los barcos hundidos. El escape deportivo, la caída libre, el planeo y el propulsor se repiten sin corte: el final debe empalmar con el principio.": [
 "juego/catalogo_sonidos.py"
+],
+"Lo que se oye en el asistente y en Opciones.": [
+"editor/esquema_accesibilidad.py"
 ],
 "Lo que se paga cuando el seguro devuelve reparado un vehículo que ha explotado: este tanto por ciento de lo que cuesta el modelo en el concesionario.": [
 "editor/esquema.py"
@@ -53223,6 +53583,9 @@
 "Los cuatro pesos se comparan entre sí: el barrio con más puntos es el elegido.": [
 "editor/esquema.py"
 ],
+"Los cuatro seguidos": [
+"juego/asistente.py"
+],
 "Los cuenta el viaje y también la policía: si te detienen donde no hay comisaría, te llevan a la que esté a menos kilómetros siguiendo las salidas. Igual con el hospital.": [
 "editor/esquema.py"
 ],
@@ -53555,6 +53918,10 @@
 "Los mineros están en huelga": [
 "juego/menus_trabajos_mundo.py"
 ],
+"Los minijuegos de reflejos se resuelven solos": [
+"juego/accesibilidad.py",
+"editor/esquema_accesibilidad.py"
+],
 "Los mods se instalan en Opciones, Actualizaciones, Componentes, o se hacen con el editor de mods.": [
 "juego/gestor_mods.py"
 ],
@@ -53624,6 +53991,9 @@
 "Los partidos del Atlético: resultados y calendario": [
 "juego/menus_estadio.py",
 "juego/menus_estadio.py"
+],
+"Los pasos del primer arranque: la voz, la prueba de auriculares por la izquierda, la derecha, delante y detrás, el volumen y un perfil de ayudas.": [
+"juego/asistente.py"
 ],
 "Los pasos para poner la versión nueva tú mismo, descargándola con el navegador y descomprimiéndola encima de la carpeta del juego. Tus partidas y tus opciones se conservan.": [
 "juego/menus_actualizar.py"
@@ -53797,6 +54167,9 @@
 ],
 "Los segundos que hay que aguantar en la puerta para vaciar la caja del negocio de otro jugador. Al dueño le salta el aviso.": [
 "servidor/opciones.py"
+],
+"Los segundos que te dan las misiones y los trabajos con reloj, los avisos de servicio, las voces del contramaestre, los peligros de la mina, el golpe del pulso y las notas de los juegos de la consola duran más: con 150, la mitad más; con 200, el doble. Lo que el juego te dice que te queda sigue contando en segundos del juego, que ahora pasan más despacio. Con amigos se aplica; en un servidor en línea, no. Cámbialo con las flechas izquierda y derecha.": [
+"juego/accesibilidad.py"
 ],
 "Los sitios de las herramientas, para recogerlas": [
 "editor/esquema_talleres.py"
@@ -55073,6 +55446,9 @@
 "editor/accesibilidad/revision_teclado.py",
 "editor/accesibilidad/revision_teclado.py"
 ],
+"Mayúsculas": [
+"juego/aprender_teclas.py"
+],
 "Mayúsculas E": [
 "juego/ayuda.py",
 "juego/conduccion.py"
@@ -56196,6 +56572,9 @@
 "Metros a los que suele andar": [
 "editor/esquema_ocio.py"
 ],
+"Metros a los que suena cada lado en la prueba de auriculares": [
+"editor/esquema_accesibilidad.py"
+],
 "Metros a los que te alcanza": [
 "editor/esquema_imperio.py"
 ],
@@ -56844,6 +57223,9 @@
 "Minería": [
 "data/datos/vida.json"
 ],
+"Minijuegos de reflejos que se pueden resolver solos": [
+"editor/esquema_accesibilidad.py"
+],
 "Minuto {minuto}. Centro desde la derecha, {jugador} remata de cabeza... ¡dentro! ¡Goool del Atlético!": [
 "juego/estadio.py",
 "data/datos/estadio_universidad.json"
@@ -57458,8 +57840,14 @@
 "Modificador: policía más severa": [
 "juego/menus_juego.py"
 ],
+"Modo IA al hablar con la gente": [
+"juego/asistente.py"
+],
 "Modo IA al hablar con la gente: {v}": [
 "juego/menus_charla.py"
+],
+"Modo para aprender las teclas, {donde}. Pulsa cualquier tecla y te digo lo que hace, sin hacerlo. Escape o Control F1 sale.": [
+"juego/aprender_teclas.py"
 ],
 "Modo pasivo activado: no puedes herir a otros jugadores ni ellos a ti.": [
 "juego/enlinea.py"
@@ -57815,6 +58203,8 @@
 "juego/catalogo_sonidos.py"
 ],
 "Motor de sonido": [
+"juego/asistente.py",
+"juego/asistente.py",
 "juego/menus_juego.py"
 ],
 "Motor de sonido: {v}": [
@@ -58351,6 +58741,9 @@
 "Más tarde echas en falta {cosa} en el estante: te lo han robado.": [
 "juego/dependiente.py"
 ],
+"Más tiempo en las pruebas contra el reloj y en los minijuegos de reflejos": [
+"juego/accesibilidad.py"
+],
 "Más uno por pieza. Con cero, no paga.": [
 "editor/esquema_limpieza.py"
 ],
@@ -58646,6 +59039,7 @@
 ],
 "Narrador": [
 "juego/adultos.py",
+"juego/ayuda.py",
 "juego/ayuda.py",
 "juego/ayuda.py",
 "juego/ayuda.py",
@@ -59552,6 +59946,9 @@
 "juego/menus_banda.py",
 "juego/menus_juego.py"
 ],
+"No cambia nada. El asistente no vuelve a salir solo: lo tienes en Opciones, al principio.": [
+"juego/asistente.py"
+],
 "No cambias ni se guarda nada.": [
 "juego/menus_vida_prot.py"
 ],
@@ -59858,6 +60255,9 @@
 "No has anunciado la parada": [
 "editor/esquema_tren.py"
 ],
+"No has cambiado ninguna. Las cambiadas aparecen aquí.": [
+"juego/asistente.py"
+],
 "No has dejado ningún vehículo aparcado, o ya no está donde lo dejaste.": [
 "juego/partida.py"
 ],
@@ -60093,6 +60493,9 @@
 "juego/tactica.py",
 "data/datos/tactica.json"
 ],
+"No hay ninguna sesión guardada en la carpeta data, logs.": [
+"juego/informe_fallo.py"
+],
 "No hay ninguno": [
 "juego/biblioteca.py",
 "juego/menus_enlinea.py"
@@ -60102,6 +60505,9 @@
 ],
 "No hay ningún archivo %s. Con --ejemplo se escribe uno.": [
 "servidor/__main__.py"
+],
+"No hay ningún archivo de opciones en la carpeta data, {c}. Copia ahí el que exportaste en otro equipo o el que te han pasado.": [
+"juego/asistente.py"
 ],
 "No hay ningún coche aparcado a tu lado. Acércate a uno: el radar los encuentra con Tabulador.": [
 "juego/tactica.py"
@@ -60785,6 +61191,9 @@
 "No se ha podido descargar. Comprueba la conexión y el espacio en el disco, y vuelve a intentarlo.": [
 "juego/menus_charla.py"
 ],
+"No se ha podido escribir el archivo en la carpeta data.": [
+"juego/asistente.py"
+],
 "No se ha podido generar la prueba.": [
 "juego/app.py"
 ],
@@ -60805,6 +61214,9 @@
 ],
 "No se ha podido hacer: ": [
 "panel_servidor/ventana.py"
+],
+"No se ha podido preparar el informe: no se puede escribir en la carpeta data.": [
+"juego/informe_fallo.py"
 ],
 "No se ha podido recuperar {nombre}.": [
 "juego/destinos.py"
@@ -60865,6 +61277,7 @@
 "juego/online.py"
 ],
 "No se pudo abrir la carpeta.": [
+"juego/asistente.py",
 "juego/menus_registro.py"
 ],
 "No se pudo abrir la carpeta. Es la carpeta desde la que abres el juego.": [
@@ -61471,6 +61884,9 @@
 "No tienes {nombre}.": [
 "juego/combate.py"
 ],
+"No toca ninguna opción de ayudas.": [
+"juego/asistente.py"
+],
 "No traes pescado. Sal al mar en barco y pulsa P para pescar.": [
 "juego/menus_lugares.py"
 ],
@@ -61518,11 +61934,20 @@
 "juego/respuestas_datos1.py",
 "juego/respuestas_datos1.py"
 ],
+"No vuelve a preguntar por este fallo. El informe se prepara cuando quieras en Opciones, Registro para informar de fallos.": [
+"juego/informe_fallo.py"
+],
 "No vuelve a salir en unos días.": [
 "juego/menus_vida_prot.py"
 ],
 "No, conservarlo": [
 "juego/recuperado.py"
+],
+"No, dejar la mía": [
+"juego/asistente.py"
+],
+"No, dejar las mías": [
+"juego/asistente.py"
 ],
 "No, dejarla como está": [
 "juego/alquiler.py"
@@ -61531,6 +61956,7 @@
 "juego/menus_juego.py"
 ],
 "No, dejarlo como está": [
+"juego/asistente.py",
 "juego/convivencia.py",
 "juego/menus_charla.py"
 ],
@@ -61764,6 +62190,7 @@
 "editor/esquema.py",
 "editor/esquema.py",
 "editor/esquema.py",
+"editor/esquema_accesibilidad.py",
 "editor/esquema_banda_propia.py",
 "editor/esquema_estadio_universidad.py",
 "editor/esquema_estadio_universidad.py",
@@ -62268,6 +62695,9 @@
 "Nunca he jugado... me daría algo perder.": [
 "juego/respuestas_datos2.py"
 ],
+"Nunca más de 100: la velocidad solo baja.": [
+"editor/esquema_accesibilidad.py"
+],
 "Nunca sobra.": [
 "juego/respuestas_datos1.py"
 ],
@@ -62670,10 +63100,13 @@
 "editor/esquema_policia.py"
 ],
 "Opciones": [
+"juego/asistente.py",
+"juego/asistente.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/registro.py",
+"editor/esquema_accesibilidad.py",
 "editor/esquema_justicia.py"
 ],
 "Opciones con {texto}: {n}": [
@@ -62681,6 +63114,9 @@
 ],
 "Opciones entre las que elige": [
 "editor/esquema.py"
+],
+"Opciones importadas: {p} cambiadas.": [
+"juego/asistente.py"
 ],
 "Opciones restablecidas como vienen de serie. Se conservan tu idioma, tus servidores y tu nombre en la red. Algún cambio, como el motor de sonido, se nota al volver a abrir el juego.": [
 "juego/menus_juego.py"
@@ -63107,6 +63543,9 @@
 ],
 "Paciente, fármaco, dosis, vía y hora": [
 "data/datos/estadio_universidad.json"
+],
+"Pack de sonidos": [
+"juego/asistente.py"
 ],
 "Pack de sonidos: {nombre_pack}": [
 "juego/menus_juego.py"
@@ -63831,6 +64270,9 @@
 "Para elegir el color de la tienda": [
 "data/datos/estadio_universidad.json"
 ],
+"Para empezar con calma: dificultad fácil, puntería completa, el piloto del GPS, avisos de todo lo que hay, los menús con su posición y su explicación, correr sin cansarse y con una pulsación, la mitad más de tiempo en las pruebas con reloj y los minijuegos de reflejos resueltos solos.": [
+"data/datos/accesibilidad.json"
+],
 "Para empezar, llevarme a casa. Mi chófer ha tenido un accidente. Sin baches, sin prisas y sin un solo rasguño en el coche.": [
 "data/datos/misiones.json"
 ],
@@ -64128,6 +64570,9 @@
 ],
 "Para quien solo quiere conducir: tres coches y una moto nuevos, un concesionario y un taller de preparación, tres carreras por Puerto Bravo, un piloto para elegir y dos misiones al volante.": [
 "data/mods/motor_y_asfalto.json"
+],
+"Para quien ya se conoce el juego y quiere reto: sin asistencias, dificultad difícil, puntería manual, el volante en tus manos, menos frases y caídas de moto realistas. La baliza del GPS, los cruces y los lugares siguen avisando.": [
+"data/datos/accesibilidad.json"
 ],
 "Para quitarle el mando a Íñigo necesito que el consejo vea lo que ha firmado. El libro mayor de la Naviera está en el despacho de mi padre, en las oficinas del puerto.": [
 "data/mods/rocaviva.json"
@@ -64790,6 +65235,12 @@
 ],
 "Pasa a ser tuyo, como si lo hubieras comprado.": [
 "juego/menus_trucos.py"
+],
+"Pasa al paso siguiente. Lo que has cambiado aquí ya está guardado.": [
+"juego/asistente.py"
+],
+"Pasa al volumen.": [
+"juego/asistente.py"
 ],
 "Pasa el tiempo sentad[o|a] en la iglesia hasta que empieza la misa.": [
 "juego/menus_iglesia.py"
@@ -65715,8 +66166,20 @@
 "Perfecto. Ya sabes orientarte a pie. Queda conducir.": [
 "data/datos/misiones.json"
 ],
+"Perfil de ayudas": [
+"editor/esquema_accesibilidad.py"
+],
 "Perfil de la aplicación de citas": [
 "editor/esquema_vida_protagonista.py"
+],
+"Perfil {nombre} puesto: {n} opciones cambiadas.": [
+"juego/asistente.py"
+],
+"Perfil {nombre} puesto: {n} opciones cambiadas. Lo demás sigue como estaba, y todo se retoca a mano.": [
+"juego/asistente.py"
+],
+"Perfiles de ayudas del asistente": [
+"editor/esquema_accesibilidad.py"
 ],
 "Perfiles de gente que busca pareja: si os gustáis, os escribís y quedáis. Quien conoces así entra en tu vida social.": [
 "juego/menus_vida_prot.py"
@@ -66288,6 +66751,9 @@
 "Piloto con prisa: corre más, pero espera en los semáforos.": [
 "juego/conduccion.py"
 ],
+"Piloto del GPS": [
+"editor/esquema_accesibilidad.py"
+],
 "Piloto del GPS activado para cuando conduzcas en tierra. En el aire no lleva los mandos": [
 "juego/conduccion.py"
 ],
@@ -66799,6 +67265,9 @@
 "Pone el servidor en marcha. También con F5.": [
 "panel_servidor/ventana.py"
 ],
+"Pone el sonido mono, para no perderte nada.": [
+"juego/asistente.py"
+],
 "Pone las opciones de juego que tenía la partida que juegas cuando la guardaste, y dice cuáles cambia. Solo se ve con una partida cargada cuyas opciones de juego son distintas de las de ahora.": [
 "juego/menus_juego.py"
 ],
@@ -67002,6 +67471,9 @@
 ],
 "Pongo las mejores copas de la Gran Vía. La tuya, a cuenta de la casa si me haces reír.": [
 "data/datos/vida_protagonista.json"
+],
+"Ponte los auriculares. Con el motor de sonido {m}. Pulsa Intro en cada opción para oír de dónde viene el sonido.": [
+"juego/asistente.py"
 ],
 "Ponéis cinco minutos en su reloj. Cuando vibra seguís en el suelo, hombro con hombro. Andrés apaga la alarma a tientas y se queda exactamente donde está.": [
 "data/datos/relatos_privados.json"
@@ -67875,6 +68347,12 @@
 ],
 "Preparar el golpe con tu banda: repartir los papeles antes de atracar": [
 "juego/atracos.py"
+],
+"Preparar un informe de fallo": [
+"juego/menus_registro.py"
+],
+"Preparar un informe de fallo: elige la sesión": [
+"juego/informe_fallo.py"
 ],
 "Preparar {que}: {nombre}. Tienes al lado a {len} de {v}": [
 "juego/golpes.py"
@@ -68856,6 +69334,10 @@
 "Prueba a pescar. Engancha, y nunca mejor dicho.": [
 "juego/respuestas_datos2.py"
 ],
+"Prueba de auriculares": [
+"juego/catalogo_sonidos.py",
+"editor/esquema_accesibilidad.py"
+],
 "Prueba de salud sexual, gratis. El tratamiento, si hace falta, {precio} euros": [
 "juego/menus_juego.py"
 ],
@@ -69300,6 +69782,9 @@
 ],
 "Puesto de tiro": [
 "data/datos/mapas/galeria_tiro.json"
+],
+"Puesto el sonido mono: los dos oídos oyen lo mismo. Se pierde de qué lado viene cada cosa, pero no te pierdes nada. Si es que un auricular no suena, revisa el cable o la conexión. Se quita en Opciones, Sonido y música.": [
+"juego/asistente.py"
 ],
 "Puesto {v}: {nombre}. {int} turnos por periodo, {int2} euros de nómina": [
 "juego/menus_honrado.py"
@@ -70539,6 +71024,9 @@
 "Qué es. Un atraco de los de siempre, a un banco, a un local con caja o a un proveedor, lo puedes preparar antes si tienes a gente de tu banda al lado. No es obligatorio: sin prepararlo, el atraco es el de siempre.": [
 "juego/golpes.py"
 ],
+"Qué estaba haciendo cuando falló:\n\nQué pasó:\n\nAdjunto el informe del fallo (el archivo ZIP de la carpeta data, informes_fallo).": [
+"juego/informe_fallo.py"
+],
 "Qué estética hace, si no es toda": [
 "editor/esquema_vida_protagonista.py"
 ],
@@ -70637,6 +71125,9 @@
 ],
 "Qué pone": [
 "editor/esquema_vida_protagonista.py"
+],
+"Qué pone, en una o dos frases. Se dice al elegirlo.": [
+"editor/esquema_accesibilidad.py"
 ],
 "Qué público es": [
 "editor/esquema_museos.py"
@@ -71421,6 +71912,9 @@
 "Recoger al momento todo lo suelto del mapa": [
 "data/datos/trucos.json"
 ],
+"Recoger al pasar por encima": [
+"editor/esquema_accesibilidad.py"
+],
 "Recoger al pasar por encima lo que hay en el suelo": [
 "juego/menus_juego.py"
 ],
@@ -71745,6 +72239,9 @@
 ],
 "Reduces y el velero cruza por delante sin peligro.": [
 "juego/faenas.py"
+],
+"Reflejos": [
+"editor/esquema_accesibilidad.py"
 ],
 "Reforma del local": [
 "data/datos/vida.json"
@@ -72439,6 +72936,9 @@
 "Resulta que habíais pensado en dos canciones distintas con el mismo ritmo.": [
 "data/datos/escenas_privadas.json"
 ],
+"Resultado de un minijuego que se resuelve solo, por ciento": [
+"editor/esquema_accesibilidad.py"
+],
 "Resumen para el móvil": [
 "editor/esquema.py"
 ],
@@ -72648,6 +73148,10 @@
 ],
 "Risas en el puerto": [
 "data/datos/vida_protagonista.json"
+],
+"Ritmo": [
+"editor/esquema_accesibilidad.py",
+"editor/esquema_accesibilidad.py"
 ],
 "Ritmo del Puerto": [
 "data/datos/vida_protagonista.json"
@@ -74044,6 +74548,10 @@
 "Salir de un local": [
 "juego/catalogo_sonidos.py"
 ],
+"Salir del asistente": [
+"juego/asistente.py",
+"juego/asistente.py"
+],
 "Salir del servidor": [
 "juego/menus_enlinea.py"
 ],
@@ -74071,6 +74579,9 @@
 ],
 "Salta una alarma. Salís corriendo con las manos vacías y la policía detrás.": [
 "data/datos/vida_protagonista.json"
+],
+"Saltar el asistente": [
+"juego/asistente.py"
 ],
 "Saltar ya y correr": [
 "data/datos/justicia.json"
@@ -74486,6 +74997,9 @@
 "Se abre el telón.": [
 "juego/espectaculos.py",
 "data/datos/foro_183.json"
+],
+"Se abre en tu navegador la página para contar el fallo en GitHub: cuenta qué hacías y adjunta el archivo. También vale enviarlo por Mastodon.": [
+"juego/informe_fallo.py"
 ],
 "Se abre la carpeta del juego en el explorador de Windows: ahí es donde hay que copiar lo que trae el ZIP.": [
 "juego/menus_actualizar.py"
@@ -76090,6 +76604,9 @@
 "Segundos entre un hallazgo y el siguiente, dentro del pecio": [
 "editor/esquema_vehiculos.py"
 ],
+"Segundos entre un lado y el siguiente al probar los cuatro seguidos": [
+"editor/esquema_accesibilidad.py"
+],
 "Segundos entre un nitro y el siguiente": [
 "editor/esquema_vehiculos.py"
 ],
@@ -76743,6 +77260,9 @@
 "Sesión del planetario": [
 "juego/menus_museo.py"
 ],
+"Sesión del {fecha} a las {hora}": [
+"juego/informe_fallo.py"
+],
 "Setas": [
 "data/datos/adultos.json"
 ],
@@ -76996,6 +77516,9 @@
 ],
 "Si la conversación ha ido bien, te da su número: entra en tu vida social y elegís plan y hora.": [
 "juego/menus_vida_prot.py"
+],
+"Si la izquierda suena a la derecha, tienes los auriculares al revés: la L va en el oído izquierdo y la R en el derecho. Dales la vuelta y prueba otra vez. En el juego, lo de tu izquierda suena por la izquierda.": [
+"juego/asistente.py"
 ],
 "Si la nave tiene sus propias plazas en sus datos, valen esas.": [
 "editor/esquema_imperio.py"
@@ -77427,6 +77950,9 @@
 "Sigue abriéndose.": [
 "juego/misiones.py"
 ],
+"Sigue como la tienes: {mio}.": [
+"juego/asistente.py"
+],
 "Sigue en": [
 "juego/misvehiculos.py"
 ],
@@ -77491,6 +78017,9 @@
 ],
 "Siguiente cruce, hacia el {hacia}: {nombre}, a {metros}. Vas por {por}.": [
 "juego/partida.py"
+],
+"Siguiente paso": [
+"juego/asistente.py"
 ],
 "Siguiente puesto: {nombre}, {int} euros de nómina": [
 "juego/menus_honrado.py"
@@ -77637,6 +78166,9 @@
 "Sin enemigos.": [
 "juego/menus_juego.py"
 ],
+"Sin espacios. Con el de un perfil del juego (todas, equilibrado o sin_red), lo sustituye.": [
+"editor/esquema_accesibilidad.py"
+],
 "Sin fama, no te nombran: «un individuo sin identificar».": [
 "editor/esquema_vida_protagonista.py"
 ],
@@ -77772,6 +78304,9 @@
 "Sin puntos": [
 "editor/esquema_vehiculos.py"
 ],
+"Sin red": [
+"data/datos/accesibilidad.json"
+],
 "Sin rival ni apuesta. Se apunta tu mejor marca.": [
 "juego/ocio.py"
 ],
@@ -77807,6 +78342,9 @@
 ],
 "Sin valor, el mismo.": [
 "editor/esquema_banda_propia.py"
+],
+"Sin valor, el perfil no la toca.": [
+"editor/esquema_accesibilidad.py"
 ],
 "Sin valor, la de los números.": [
 "editor/esquema_trabajos_mundo.py",
@@ -78304,6 +78842,12 @@
 "Solo las de «%s»": [
 "panel_servidor/configuracion.py"
 ],
+"Solo las opciones que no están como vienen de serie, con tu valor y el de serie, para devolver una a la de serie.": [
+"juego/asistente.py"
+],
+"Solo lo oigo por un oído": [
+"juego/asistente.py"
+],
 "Solo lo oirá ese jugador.": [
 "panel_servidor/ventana.py"
 ],
@@ -78569,6 +79113,18 @@
 "Sonar de buceo": [
 "juego/catalogo_sonidos.py"
 ],
+"Sonar delante": [
+"juego/asistente.py"
+],
+"Sonar detrás": [
+"juego/asistente.py"
+],
+"Sonar por la derecha": [
+"juego/asistente.py"
+],
+"Sonar por la izquierda": [
+"juego/asistente.py"
+],
 "Sonar y ecosonda": [
 "juego/astillero.py",
 "data/datos/foro_183.json"
@@ -78642,6 +79198,9 @@
 ],
 "Sonido mono, lo mismo por los dos oídos": [
 "juego/menus_juego.py"
+],
+"Sonido mono, los dos oídos oyen lo mismo": [
+"juego/asistente.py"
 ],
 "Sonido propio": [
 "editor/esquema.py"
@@ -78797,6 +79356,9 @@
 ],
 "Su rival": [
 "editor/esquema_imperio.py"
+],
+"Su ruta está copiada: al adjuntar, pégala en el cuadro del nombre del archivo.": [
+"juego/informe_fallo.py"
 ],
 "Su sitio es un punto de una acera del barrio, distinto cada vez.": [
 "editor/esquema_policia.py"
@@ -79178,6 +79740,9 @@
 ],
 "Sucesos callejeros que admite": [
 "editor/esquema.py"
+],
+"Sucesos callejeros que no salen": [
+"juego/asistente.py"
 ],
 "Sucesos de la vía": [
 "editor/esquema_tren.py"
@@ -79661,11 +80226,23 @@
 "Sí, guardar y cambiar": [
 "juego/menus_vida_prot.py"
 ],
+"Sí, la de serie": [
+"juego/asistente.py"
+],
 "Sí, la dejo": [
 "juego/menus_enlinea.py"
 ],
 "Sí, pedirle que se vaya": [
 "juego/convivencia.py"
+],
+"Sí, ponerlas": [
+"juego/asistente.py"
+],
+"Sí, ponerlo": [
+"juego/asistente.py"
+],
+"Sí, preparar el informe": [
+"juego/informe_fallo.py"
 ],
 "Sí, presentar la dimisión": [
 "juego/menus_honrado.py"
@@ -80661,6 +81238,9 @@
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
 ],
+"Te dejas llevar y sale como sale: un resultado normal.": [
+"data/datos/accesibilidad.json"
+],
 "Te denuncia": [
 "editor/esquema.py"
 ],
@@ -80713,6 +81293,9 @@
 ],
 "Te dice cuál es el más cercano, a cuántos metros y hacia dónde, y te lo marca en el GPS. Si en esta localidad no hay, te lo dice.": [
 "juego/menus_charla.py"
+],
+"Te dice cómo arreglarlo.": [
+"juego/asistente.py"
 ],
 "Te dice dónde anda.": [
 "juego/menus_vida_prot.py"
@@ -80856,6 +81439,9 @@
 "Te explica de una vez la nave de exportación, el almacén de contrabando, el taller de armas y la discoteca.": [
 "juego/menus_imperio.py",
 "juego/menus_imperio.py"
+],
+"Te explica la diferencia y te ofrece el motor envolvente.": [
+"juego/asistente.py"
 ],
 "Te explica por qué el fútbol ya no es lo que era.": [
 "data/datos/vida.json"
@@ -81170,14 +81756,14 @@
 "Te lavas la cara. Mejor.": [
 "juego/sistemas.py"
 ],
+"Te lee cómo preparar el informe y dónde mandarlo.": [
+"juego/menus_registro.py"
+],
 "Te lee lo que se apunta en el registro y lo que nunca se apunta, para que sepas qué envías.": [
 "juego/menus_registro.py"
 ],
 "Te lee lo que trae la versión nueva antes de decidir si la instalas.": [
 "juego/menus_actualizar.py"
-],
-"Te lee los pasos para comprimir la carpeta de la sesión que falló y dónde mandarla.": [
-"juego/menus_registro.py"
 ],
 "Te levantas antes de que acabe: el corte se queda a medio repasar.": [
 "juego/menus_vida_prot.py"
@@ -82150,6 +82736,9 @@
 "Teclados, teléfonos y prisas. Aquí te atienden.": [
 "juego/sistemas.py"
 ],
+"Teclas cambiadas": [
+"juego/asistente.py"
+],
 "Teclas cambiadas: {len}": [
 "juego/menus_juego.py"
 ],
@@ -82598,6 +83187,12 @@
 "Thread ": [
 "juego/registro.py"
 ],
+"Tiempo de más en las pruebas y los reflejos, por ciento": [
+"editor/esquema_accesibilidad.py"
+],
+"Tiempo de más más alto que se puede poner, por ciento": [
+"editor/esquema_accesibilidad.py"
+],
 "Tiempo en segundos": [
 "editor/esquema.py"
 ],
@@ -82637,6 +83232,9 @@
 ],
 "Tiempo. Como siempre.": [
 "juego/respuestas_datos1.py"
+],
+"Tiempos de más que se ofrecen, por ciento": [
+"editor/esquema_accesibilidad.py"
 ],
 "Tienda": [
 "juego/catalogo_sonidos.py",
@@ -83292,6 +83890,12 @@
 "Todas las armas": [
 "data/datos/trucos.json"
 ],
+"Todas las ayudas": [
+"data/datos/accesibilidad.json"
+],
+"Todas las ayudas, Equilibrado o Sin red: cada uno pone de golpe un conjunto de opciones de ayudas. Luego todo se retoca a mano.": [
+"juego/asistente.py"
+],
 "Todas las bandas cambian.": [
 "juego/menus_trucos.py"
 ],
@@ -83331,6 +83935,9 @@
 ],
 "Todas tus habilidades están en el nivel diez.": [
 "juego/trucos.py"
+],
+"Todas tus opciones están como vienen de serie": [
+"juego/asistente.py"
 ],
 "Todavía es pronto para prometerse": [
 "editor/esquema_honrado.py"
@@ -84277,6 +84884,12 @@
 "Tras un cierre inesperado o al actualizar, guardar aparte sin pisar tu ranura": [
 "juego/menus_juego.py"
 ],
+"Tras un cierre inesperado, ofrecer el informe del fallo": [
+"juego/asistente.py"
+],
+"Tras un cierre inesperado, ofrecer preparar el informe": [
+"juego/menus_registro.py"
+],
 "Tras una pared o un vehículo parado. A cubierto te alcanzan mucho menos; si te mueves, sales.": [
 "juego/mando.py"
 ],
@@ -84480,6 +85093,9 @@
 "juego/menus_lugares.py"
 ],
 "Tres golpes en una puerta y un silbido corto: lo tienes en Tu banda, en los que piden entrar.": [
+"juego/catalogo_sonidos.py"
+],
+"Tres golpes secos y brillantes: suenan por la izquierda, la derecha, delante o detrás en la prueba de auriculares del asistente de configuración.": [
 "juego/catalogo_sonidos.py"
 ],
 "Tres negocios me deben la cuota de protección: el Club Neón, el Restaurante Sibarita y el Chiringuito El Espeto.": [
@@ -85669,6 +86285,12 @@
 "Tus notas en {carrera}: {notas}. Media: {media}": [
 "juego/universidad.py"
 ],
+"Tus opciones están en la carpeta data, {c}, en el archivo {a}. Cópialo a otro equipo, en esa misma carpeta, y allí impórtalo. No lleva tu idioma, ni tus servidores, ni tu nombre en la red.": [
+"juego/asistente.py"
+],
+"Tus opciones pasan a ser las del archivo. Tu idioma, tus servidores y tu nombre en la red no se tocan. Antes, si quieres, exporta las tuyas para poder volver a ellas.": [
+"juego/asistente.py"
+],
 "Tus pasos, uno a cada lado": [
 "juego/menus_juego.py"
 ],
@@ -86125,6 +86747,9 @@
 ],
 "Un apunte de la caja: quién metió o sacó dinero, cuánto y por qué.": [
 "juego/menus_enlinea.py"
+],
+"Un archivo de la carpeta data, {c}.": [
+"juego/asistente.py"
 ],
 "Un arma solo le alcanza si llega hasta ahí.": [
 "editor/esquema.py"
@@ -87164,6 +87789,9 @@
 "Un minijuego de oído. Suenan dos tonos: uno fijo, que es el punto bueno, y otro que se te va. Con flecha arriba y flecha abajo llevas el tuyo hasta igualarlo al fijo, y lo mantienes ahí. Cuanto más tiempo estén iguales, mejor sale la tanda y más unidades sacas. Si lo dejas irse muy arriba mucho rato, puede arder.": [
 "juego/laboratorio.py"
 ],
+"Un minijuego se resuelve solo": [
+"editor/esquema_accesibilidad.py"
+],
 "Un minuto del juego son dos segundos de reloj.": [
 "editor/esquema.py"
 ],
@@ -87781,6 +88409,18 @@
 "Un todoterreno viejo de los que arrancan siempre.": [
 "data/mods/valdeolmos.json"
 ],
+"Un tono a tu derecha.": [
+"juego/asistente.py"
+],
+"Un tono a tu izquierda.": [
+"juego/asistente.py"
+],
+"Un tono delante de ti.": [
+"juego/asistente.py"
+],
+"Un tono detrás de ti: algo más apagado.": [
+"juego/asistente.py"
+],
 "Un toque que suena desde la dirección que tienes que seguir. Al activarla se oye una muestra.": [
 "juego/menus_juego.py"
 ],
@@ -88028,6 +88668,9 @@
 ],
 "Una avioneta deja la carga en una pista de tierra de Villaseca. Ve a por ella como quieras: por carretera hay controles; volando alto, el radar te ve.": [
 "data/datos/vida.json"
+],
+"Una ayuda de accesibilidad: el mundo entero va más despacio, el tráfico, la gente, los enemigos, tú y los relojes, para que dé tiempo a orientarse de oído. Con 100 va a la velocidad normal; con 70, al setenta por ciento. Solo baja, nunca sube, y no es un truco: no marca la partida ni quita logros. Jugando con amigos o en un servidor en línea el mundo es de todos y va a la velocidad normal; el juego lo dice una vez. Cámbiala con las flechas izquierda y derecha.": [
+"juego/accesibilidad.py"
 ],
 "Una bala da en una pared, en un vehículo o en otra cosa.": [
 "juego/catalogo_sonidos.py"
@@ -88342,6 +88985,9 @@
 ],
 "Una cosa más. Me ha llamado la inspectora de San Lucero: lo que declaró el contable del Caimán nombra también a nuestro concejal. Tu nombre sale en los dos sumarios, y en los dos del lado bueno.": [
 "data/datos/misiones_extra2.json"
+],
+"Una cremallera que se cierra y dos notas: el registro de la sesión ya está comprimido en la carpeta data, informes_fallo, listo para adjuntarlo.": [
+"juego/catalogo_sonidos.py"
 ],
 "Una crupier del casino está dispuesta a contarlo todo. Tiene miedo, y con razón. Ve a buscarla al cine de verano y tráemela aquí.": [
 "data/mods/bahia_del_ocaso.json"
@@ -89513,6 +90159,9 @@
 "Una por línea, con {valor}, {cambio} y {balance}.": [
 "editor/esquema.py"
 ],
+"Una por línea, de 100 hacia abajo: 100, 90, 80, 70 y 60.": [
+"editor/esquema_accesibilidad.py"
+],
 "Una por línea, en minúscula y sin el nombre delante: saluda con la mano. El juego pone delante el nombre del personaje.": [
 "editor/esquema.py"
 ],
@@ -89730,6 +90379,7 @@
 "editor/esquema.py"
 ],
 "Una por línea; se dice una al azar.": [
+"editor/esquema_accesibilidad.py",
 "editor/esquema_iglesias.py",
 "editor/esquema_imperio.py",
 "editor/esquema_locales.py",
@@ -90320,6 +90970,9 @@
 "Uno por línea, con su identificador: billar, dardos, pulsos, poquer, bolos, golf, tenis o pruebas. Sin ninguno, a todos.": [
 "editor/esquema_ocio.py"
 ],
+"Uno por línea, de 100 hacia arriba: 100, 125, 150, 200 y 300.": [
+"editor/esquema_accesibilidad.py"
+],
 "Uno por línea, en euros.": [
 "editor/esquema_locales.py"
 ],
@@ -90438,6 +91091,9 @@
 "Uno por línea: lunes, martes, miércoles, jueves, viernes, sábado o domingo. Vacío, todos.": [
 "editor/esquema_foro_183.py"
 ],
+"Uno por línea: marinero (las voces del contramaestre y la estacha), laboratorio (la tanda del laboratorio) y pulsos (el pulso sin apuesta).": [
+"editor/esquema_accesibilidad.py"
+],
 "Uno por línea: modelo=euros, por ejemplo autobus=1800. Vale para los modelos que no tienen valor de mercado.": [
 "editor/esquema.py"
 ],
@@ -90507,6 +91163,9 @@
 "juego/vuelo.py",
 "data/datos/vida.json"
 ],
+"Unos pocos pasos para dejar el juego a tu gusto: la voz, una prueba de auriculares, el volumen y cuántas ayudas quieres. Todo se puede cambiar después en Opciones. Escape, en cualquier paso, sale del asistente.": [
+"juego/asistente.py"
+],
 "Unos prismáticos de navegación sacados de la avioneta hundida.": [
 "data/datos/museos.json"
 ],
@@ -90542,6 +91201,7 @@
 "data/datos/trucos.json"
 ],
 "Usar la voz de Windows en lugar del lector de pantalla": [
+"juego/asistente.py",
 "juego/menus_juego.py"
 ],
 "Usar las opciones de juego de esta partida": [
@@ -91690,6 +92350,7 @@
 "editor/esquema_imperio.py"
 ],
 "Velocidad de la voz de Windows": [
+"juego/asistente.py",
 "juego/menus_juego.py"
 ],
 "Velocidad de los rivales, en metros por segundo": [
@@ -91700,6 +92361,15 @@
 ],
 "Velocidad del barrido de la fuerza": [
 "editor/esquema_ocio.py"
+],
+"Velocidad del juego": [
+"juego/accesibilidad.py"
+],
+"Velocidad del juego más baja que se puede poner, por ciento": [
+"editor/esquema_accesibilidad.py"
+],
+"Velocidad del juego, por ciento": [
+"editor/esquema_accesibilidad.py"
 ],
 "Velocidad del mundo": [
 "data/datos/trucos.json"
@@ -91715,6 +92385,9 @@
 ],
 "Velocidad del mundo: {n} por ciento": [
 "juego/menus_trucos.py"
+],
+"Velocidad desde el {a} por ciento, resultado medio {b}": [
+"editor/esquema_accesibilidad.py"
 ],
 "Velocidad desde la que puede matar": [
 "editor/esquema_vehiculos_calle.py"
@@ -91776,11 +92449,17 @@
 "Velocidad que te queda al romperlo, por ciento": [
 "editor/esquema_policia.py"
 ],
+"Velocidad y tiempo": [
+"editor/esquema_accesibilidad.py"
+],
 "Velocidad, de 1 a 100": [
 "editor/esquema_ocio.py"
 ],
 "Velocidad, en metros por segundo, por debajo de la cual te oye a pie": [
 "editor/esquema.py"
+],
+"Velocidades del juego que se ofrecen, por ciento": [
+"editor/esquema_accesibilidad.py"
 ],
 "Ven con el vehículo, déjalo aparcado cerca o guárdalo en el garaje, y vuelve a entrar.": [
 "juego/menus_juego.py"
@@ -92147,6 +92826,9 @@
 ],
 "Vibración de prueba. Si no notas nada, tu mando no la admite o está desactivada.": [
 "juego/menus_extra.py"
+],
+"Vibración del mando": [
+"juego/asistente.py"
 ],
 "Vibración: {v}": [
 "juego/menus_extra.py"
@@ -92607,6 +93289,9 @@
 "Volumen de avisos y balizas": [
 "juego/menus_juego.py"
 ],
+"Volumen de cada sonido": [
+"juego/asistente.py"
+],
 "Volumen de combate": [
 "juego/menus_juego.py"
 ],
@@ -92637,6 +93322,9 @@
 "Volumen de las señales de ayuda": [
 "juego/menus_juego.py"
 ],
+"Volumen de las señales de orientación: {n} por ciento": [
+"juego/asistente.py"
+],
 "Volumen de vehículos": [
 "juego/menus_juego.py"
 ],
@@ -92648,6 +93336,9 @@
 ],
 "Volumen general": [
 "juego/menus_juego.py"
+],
+"Volumen general: {n} por ciento": [
+"juego/asistente.py"
 ],
 "Voluntarios que reparten comida por toda la comarca.": [
 "data/datos/mapas/san_lucero.json"
@@ -92981,6 +93672,9 @@
 "Vuelta a la Escoria": [
 "data/mods/rocaviva.json"
 ],
+"Vuelta a la de serie: {serie}.": [
+"juego/asistente.py"
+],
 "Vuelta al Cauce Seco": [
 "data/mods/bahia_del_ocaso.json"
 ],
@@ -93021,6 +93715,9 @@
 ],
 "Vuelve a cargar la información más reciente.": [
 "editor/accesibilidad/ayuda.py"
+],
+"Vuelve a como viene con el juego: {serie}.": [
+"juego/asistente.py"
 ],
 "Vuelve a decirle el precio.": [
 "juego/dependiente.py"
@@ -93252,6 +93949,9 @@
 ],
 "Vuelves al juego con el GPS puesto hacia ese punto. Si está en otra localidad, primero tienes que viajar allí.": [
 "juego/menus_extra.py"
+],
+"Vuelves al juego en un modo en el que cada tecla que pulsas dice lo que hace ahí, a pie o al volante, sin hacerlo, con tus teclas cambiadas. Escape, o Control F1 otra vez, sale. Jugando se entra también con Control F1.": [
+"juego/menus_juego.py"
 ],
 "Vuelves al juego y la propiedad sale a la venta para cualquiera. Si al servidor no le consta que la pagaras aquí, no te da dinero.": [
 "juego/menus_enlinea.py"
@@ -94888,6 +95588,7 @@
 "juego/mando.py"
 ],
 "a pie": [
+"juego/aprender_teclas.py",
 "juego/online.py",
 "juego/partida.py"
 ],
@@ -95079,6 +95780,7 @@
 "juego/procesador.py"
 ],
 "al volante": [
+"juego/aprender_teclas.py",
 "juego/online.py"
 ],
 "al volante esa tecla te baja del vehículo; sacar a otro jugador del suyo se hace a pie": [
@@ -95187,6 +95889,9 @@
 "apagada: está averiada": [
 "juego/ferrocarril.py"
 ],
+"apagado": [
+"juego/asistente.py"
+],
 "apagado, como en versiones anteriores": [
 "juego/menus_honrado.py"
 ],
@@ -95284,7 +95989,8 @@
 "juego/ocio_poquer.py"
 ],
 "asistida": [
-"juego/partida.py"
+"juego/partida.py",
+"editor/esquema_accesibilidad.py"
 ],
 "asistida, el coche sigue el carril solo": [
 "juego/menus_juego.py"
@@ -95328,6 +96034,12 @@
 ],
 "atrás, {n} de {t}, unos {v} nudos": [
 "juego/faenas.py"
+],
+"automático": [
+"juego/asistente.py"
+],
+"automático suave": [
+"juego/asistente.py"
 ],
 "automático suave, sin marchas": [
 "juego/menus_juego.py"
@@ -95485,6 +96197,9 @@
 "bienes gananciales": [
 "juego/divorcio.py",
 "data/datos/mejoras_foro.json"
+],
+"bienvenida": [
+"juego/asistente.py"
 ],
 "birdie, uno bajo par": [
 "juego/ocio_juegos.py"
@@ -95835,6 +96550,8 @@
 "data/datos/vida.json"
 ],
 "clásico": [
+"juego/asistente.py",
+"juego/asistente.py",
 "juego/menus_juego.py",
 "editor/esquema_vida_protagonista.py"
 ],
@@ -95933,6 +96650,9 @@
 "competitivo": [
 "juego/ocio.py"
 ],
+"completa, apunta sola": [
+"editor/esquema_accesibilidad.py"
+],
 "completa, apunta sola al enemigo más cercano": [
 "juego/menus_juego.py"
 ],
@@ -96012,6 +96732,9 @@
 "con mala fama": [
 "juego/talleres.py"
 ],
+"con marchas": [
+"juego/asistente.py"
+],
 "con marchas, como un coche de verdad": [
 "juego/menus_juego.py",
 "juego/menus_juego.py"
@@ -96019,9 +96742,15 @@
 "con marchas, sin el golpe de la palanca": [
 "juego/menus_juego.py"
 ],
+"con marchas, sin golpe": [
+"juego/asistente.py"
+],
 "con mucha hambre": [
 "juego/extras3.py",
 "juego/necesidades.py"
+],
+"con mucha prisa": [
+"juego/asistente.py"
 ],
 "con mucha prisa, sin parar en los semáforos": [
 "juego/menus_juego.py"
@@ -96036,6 +96765,7 @@
 "juego/talleres.py"
 ],
 "con prisa": [
+"juego/asistente.py",
 "juego/ia.py"
 ],
 "con prisa, pero para en los semáforos": [
@@ -96624,7 +97354,8 @@
 "servidor/nucleo.py"
 ],
 "difícil": [
-"juego/menus_juego.py"
+"juego/menus_juego.py",
+"editor/esquema_accesibilidad.py"
 ],
 "dinero fresco y pocas preguntas": [
 "juego/tactica.py",
@@ -97499,6 +98230,9 @@
 "el menú «{texto}»": [
 "editor/accesibilidad/revision_teclado.py"
 ],
+"el modo para aprender las teclas es del teclado; con mando, la ayuda de teclas y botones dice lo que hace cada botón": [
+"juego/mando.py"
+],
 "el molino": [
 "data/datos/ferrocarril.json"
 ],
@@ -97664,6 +98398,9 @@
 "el puerto|los barcos|la pesca|los pescadores|pescar|la lonja|los muelles|un barco|sales a pescar|el pescado fresco": [
 "juego/respuestas_datos1.py"
 ],
+"el pulso, cuando no os jugáis dinero": [
+"juego/accesibilidad.py"
+],
 "el punto marcado": [
 "juego/pantallas.py"
 ],
@@ -97752,6 +98489,7 @@
 ],
 "el servidor del juego": [
 "juego/actualizador.py",
+"juego/asistente.py",
 "juego/menus_actualizar.py"
 ],
 "el servidor del juego y GitHub": [
@@ -97874,6 +98612,9 @@
 ],
 "el volquete cargado de dinamita": [
 "data/mods/rocaviva.json"
+],
+"el volumen": [
+"juego/asistente.py"
 ],
 "el {dia}": [
 "juego/encuentros.py",
@@ -98242,10 +98983,14 @@
 "envenenar al socio de su marido": [
 "data/datos/vida.json"
 ],
+"envolvente": [
+"juego/asistente.py"
+],
 "envolvente, OpenAL Soft": [
 "juego/registro.py"
 ],
 "envolvente, binaural": [
+"juego/asistente.py",
 "juego/menus_juego.py"
 ],
 "eres [un ciudadano|una ciudadana] ejemplar": [
@@ -98653,7 +99398,8 @@
 ],
 "fuerte": [
 "juego/acrobacias.py",
-"juego/reconquista.py"
+"juego/reconquista.py",
+"editor/esquema_accesibilidad.py"
 ],
 "fuerte, bastante más oposición si vas acompañado": [
 "juego/menus_juego.py"
@@ -98680,7 +99426,8 @@
 "juego/respuestas_datos1.py"
 ],
 "fácil": [
-"juego/menus_juego.py"
+"juego/menus_juego.py",
+"editor/esquema_accesibilidad.py"
 ],
 "gallego": [
 "juego/i18n.py"
@@ -99666,6 +100413,9 @@
 "la galería de tiro": [
 "juego/sistemas.py"
 ],
+"la gente y los locales": [
+"juego/asistente.py"
+],
 "la gente y los locales: además, cada local abre y cierra a sus horas y cierra algún día": [
 "juego/menus_juego.py"
 ],
@@ -100070,6 +100820,9 @@
 "la tabla de atajos (instalar_atajos)": [
 "editor/accesibilidad/revision_teclado.py"
 ],
+"la tanda del laboratorio, con el contenido para adultos": [
+"juego/accesibilidad.py"
+],
 "la taquilla": [
 "juego/sistemas.py"
 ],
@@ -100135,6 +100888,9 @@
 "juego/menus_justicia.py",
 "juego/menus_justicia.py"
 ],
+"la voz": [
+"juego/asistente.py"
+],
 "la vuelta": [
 "juego/menus_iglesia.py"
 ],
@@ -100155,6 +100911,9 @@
 ],
 "las armas se eligen con arma siguiente y arma anterior, o en la lista de armas": [
 "juego/mando.py"
+],
+"las ayudas": [
+"juego/asistente.py"
 ],
 "las bandas descansan tras el último asalto, al menos hasta el día {descanso}": [
 "juego/reconquista.py"
@@ -100297,6 +101056,9 @@
 "las vitrinas": [
 "juego/sistemas.py"
 ],
+"las voces del contramaestre y la estacha del marinero del ferry": [
+"juego/accesibilidad.py"
+],
 "las {n} cajas del almacén": [
 "juego/ceder.py"
 ],
@@ -100357,6 +101119,9 @@
 "levanta las manos despacio": [
 "data/datos/gente.json"
 ],
+"leve": [
+"editor/esquema_accesibilidad.py"
+],
 "leve, menos daño y sin lesiones": [
 "juego/menus_juego.py"
 ],
@@ -100366,6 +101131,7 @@
 "libre": [
 "juego/menus_taller.py",
 "juego/partida.py",
+"editor/esquema_accesibilidad.py",
 "servidor/nucleo.py"
 ],
 "libre, aspecto, pareja, dinero, cuerpo, o el identificador de un suceso que haya pasado estos días.": [
@@ -100548,6 +101314,9 @@
 "los de serie": [
 "editor/esquema_tren.py"
 ],
+"los dos": [
+"juego/asistente.py"
+],
 "los empleos de confianza": [
 "juego/menus_honrado.py"
 ],
@@ -100698,6 +101467,9 @@
 ],
 "mantente detrás": [
 "juego/agente.py"
+],
+"manual": [
+"editor/esquema_accesibilidad.py"
 ],
 "manual, hay que encararse al enemigo": [
 "juego/menus_juego.py"
@@ -100889,6 +101661,9 @@
 "mod sin guardar": [
 "editor/ventana.py"
 ],
+"moderado": [
+"editor/esquema_accesibilidad.py"
+],
 "moderado, algo más de oposición si vas acompañado": [
 "juego/menus_juego.py"
 ],
@@ -100897,6 +101672,9 @@
 ],
 "moderno=moderno": [
 "juego/vida_protagonista.py"
+],
+"modo para aprender las teclas: cada tecla que pulses dice lo que hace aquí, a pie o al volante, sin hacerlo, con tus teclas cambiadas. Escape o Control F1 sale": [
+"juego/ayuda.py"
 ],
 "moneda": [
 "juego/mesa.py"
@@ -100911,7 +101689,9 @@
 "juego/mando.py"
 ],
 "mucho": [
-"juego/menus_vida_prot.py"
+"juego/menus_vida_prot.py",
+"editor/esquema_accesibilidad.py",
+"editor/esquema_accesibilidad.py"
 ],
 "mucho trabajo|trabajas mucho|te gusta tu trabajo|que tal el trabajo|como va el trabajo|el curro|tu jefe|te pagan bien|cuanto ganas|el sueldo|cobras": [
 "juego/respuestas_datos1.py"
@@ -100920,6 +101700,7 @@
 "juego/menus_juego.py"
 ],
 "mucho, con la explicación de cada opción": [
+"juego/asistente.py",
 "juego/menus_juego.py"
 ],
 "muelle": [
@@ -101091,6 +101872,9 @@
 "juego/menus_online.py"
 ],
 "ninguno": [
+"juego/asistente.py",
+"juego/asistente.py",
+"juego/asistente.py",
 "juego/locales.py"
 ],
 "ninguno, te llaman por tu nombre": [
@@ -101112,6 +101896,10 @@
 "juego/locales.py"
 ],
 "no": [
+"juego/accesibilidad.py",
+"juego/asistente.py",
+"juego/asistente.py",
+"juego/asistente.py",
 "juego/locales.py",
 "juego/locales.py",
 "juego/menus_actualizar.py",
@@ -101138,9 +101926,11 @@
 "juego/menus_juego.py",
 "juego/menus_justicia.py",
 "juego/menus_online.py",
+"juego/menus_registro.py",
 "juego/menus_trucos.py",
 "juego/partida.py",
-"juego/vuelo_pantalla.py"
+"juego/vuelo_pantalla.py",
+"editor/esquema_accesibilidad.py"
 ],
 "no caduca": [
 "juego/compra.py"
@@ -101283,6 +102073,8 @@
 "juego/mundo.py"
 ],
 "normal": [
+"juego/asistente.py",
+"juego/asistente.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py",
@@ -101291,7 +102083,11 @@
 "juego/menus_juego.py",
 "juego/menus_vida_prot.py",
 "juego/museos.py",
-"juego/talleres.py"
+"juego/talleres.py",
+"editor/esquema_accesibilidad.py",
+"editor/esquema_accesibilidad.py",
+"editor/esquema_accesibilidad.py",
+"editor/esquema_accesibilidad.py"
 ],
 "normal, a velocidad de ciudad": [
 "juego/menus_juego.py"
@@ -101678,7 +102474,9 @@
 "juego/menus_juego.py"
 ],
 "poco": [
-"juego/menus_vida_prot.py"
+"juego/menus_vida_prot.py",
+"editor/esquema_accesibilidad.py",
+"editor/esquema_accesibilidad.py"
 ],
 "poco corriente": [
 "juego/imperio.py"
@@ -101687,6 +102485,7 @@
 "juego/recompensas.py"
 ],
 "poco, sin recordar las teclas": [
+"juego/asistente.py",
 "juego/menus_juego.py"
 ],
 "poco, te cansas enseguida": [
@@ -101866,6 +102665,9 @@
 ],
 "prudente": [
 "juego/ocio.py"
+],
+"prueba de auriculares": [
+"juego/asistente.py"
 ],
 "préstamos de {get} días, multa de {get2} al día": [
 "editor/esquema_estadio_universidad.py"
@@ -102057,6 +102859,9 @@
 ],
 "raro": [
 "juego/imperio.py"
+],
+"realista": [
+"editor/esquema_accesibilidad.py"
 ],
 "realista, más daño y más lesiones": [
 "juego/menus_juego.py"
@@ -102481,8 +103286,14 @@
 "sin barba": [
 "juego/vida_protagonista.py"
 ],
+"sin cansancio": [
+"editor/esquema_accesibilidad.py"
+],
 "sin cansancio, corres sin límite como antes": [
 "juego/menus_juego.py"
+],
+"sin caída": [
+"editor/esquema_accesibilidad.py"
 ],
 "sin caída, como en un coche": [
 "juego/menus_juego.py"
@@ -102575,6 +103386,9 @@
 "sin terminar": [
 "juego/vozgen.py"
 ],
+"sin tiempo de más": [
+"juego/accesibilidad.py"
+],
 "sin tipos": [
 "editor/esquema.py"
 ],
@@ -102590,6 +103404,9 @@
 ],
 "solo": [
 "juego/ocio.py"
+],
+"solo de la gente": [
+"juego/asistente.py"
 ],
 "solo el hambre, la sed, el sueño y la higiene, con la vida realista activada": [
 "juego/ayuda.py"
@@ -102712,6 +103529,10 @@
 "juego/ocio_juegos.py"
 ],
 "sí": [
+"juego/accesibilidad.py",
+"juego/asistente.py",
+"juego/asistente.py",
+"juego/asistente.py",
 "juego/locales.py",
 "juego/locales.py",
 "juego/menus_actualizar.py",
@@ -102735,6 +103556,7 @@
 "juego/menus_juego.py",
 "juego/menus_justicia.py",
 "juego/menus_online.py",
+"juego/menus_registro.py",
 "juego/menus_trucos.py",
 "juego/vuelo_pantalla.py"
 ],
@@ -102892,6 +103714,9 @@
 "tecla {k}": [
 "juego/teclado.py",
 "juego/teclado.py"
+],
+"temerario": [
+"juego/asistente.py"
 ],
 "temerario, a toda velocidad y sin frenar por nada": [
 "juego/menus_juego.py"
@@ -103840,6 +104665,9 @@
 "una dirección personalizada": [
 "juego/actualizador.py",
 "juego/menus_actualizar.py"
+],
+"una dirección tuya": [
+"juego/asistente.py"
 ],
 "una dorada": [
 "data/datos/armas.json"
@@ -105561,6 +106389,9 @@
 "{d} metros": [
 "juego/mundo.py"
 ],
+"{d} no se han puesto porque este juego no las conoce o venían mal.": [
+"juego/asistente.py"
+],
 "{empresa} cae un {pct} por ciento: han atracado {lugar}, uno de sus locales.": [
 "juego/bolsa.py",
 "data/datos/vida.json"
@@ -106333,6 +107164,9 @@
 ],
 "{metros}, {diana} y {puntos}": [
 "editor/esquema_vehiculos.py"
+],
+"{mio}. De serie: {serie}": [
+"juego/asistente.py"
 ],
 "{modo}: quedan {q} metros. Llevas {t}. Fuerzas {a} por ciento.": [
 "juego/ocio_juegos.py"
@@ -107904,6 +108738,9 @@
 "{n} cajas salen por la puerta de atrás: {euros} euros en mano.": [
 "data/datos/vida.json"
 ],
+"{n} cambiados": [
+"juego/asistente.py"
+],
 "{n} canturrea en la cocina. Te da un beso al pasar.": [
 "juego/convivencia.py",
 "data/datos/vida.json"
@@ -108088,6 +108925,9 @@
 "{n} elige el dormitorio de {casa} antes de deshacer la primera maleta. Ya vivís allí.": [
 "juego/convivencia.py",
 "data/datos/vida.json"
+],
+"{n} en la lista": [
+"juego/asistente.py"
 ],
 "{n} encuentra una baraja a la que le falta un rey. Os inventáis una regla para sustituirlo.": [
 "data/datos/escenas_privadas.json"
@@ -108502,7 +109342,11 @@
 "data/datos/noches.json"
 ],
 "{n} por ciento": [
+"juego/accesibilidad.py",
 "juego/menus_trucos.py"
+],
+"{n} por ciento del tiempo": [
+"juego/accesibilidad.py"
 ],
 "{n} por ciento menos que la media": [
 "juego/tactica.py"
@@ -110191,6 +111035,12 @@
 ],
 "{tatuaje} {zona}": [
 "juego/vida_protagonista.py"
+],
+"{tecla}{cambiada}: aquí no hace nada.": [
+"juego/aprender_teclas.py"
+],
+"{tecla}{cambiada}: {que}.": [
+"juego/aprender_teclas.py"
 ],
 "{texto} El GPS vuelve a {nombre}.": [
 "juego/partida.py"
@@ -112728,6 +113578,9 @@
 "¿Descartar lo recuperado? Se borra para siempre; tus partidas guardadas no se tocan.": [
 "juego/recuperado.py"
 ],
+"¿Devolver a la de serie? {serie}": [
+"juego/asistente.py"
+],
 "¿Dinero? Si te cuento cómo está mi cuenta nos echamos a llorar los dos. Entre la hipoteca y el coche, que se me rompió el martes...": [
 "juego/respuestas_datos1.py"
 ],
@@ -112829,6 +113682,9 @@
 "¿Me podéis mirar el coche mañana por la mañana?": [
 "data/datos/talleres.json"
 ],
+"¿No recuerdas qué hace una tecla? Pulsa Control F1: cada tecla que pulses te dirá lo que hace, sin hacerlo. Escape vuelve al juego.": [
+"juego/ayuda.py"
+],
 "¿No sabes quién soy? {yo}. Pregunta por ahí.": [
 "juego/respuestas_datos1.py"
 ],
@@ -112856,6 +113712,12 @@
 ],
 "¿Pelear? Cuando quieras y donde quieras.": [
 "juego/respuestas_datos2.py"
+],
+"¿Poner el perfil {nombre}?": [
+"juego/asistente.py"
+],
+"¿Poner las opciones de {a}?": [
+"juego/asistente.py"
 ],
 "¿Por qué caen los bolos?": [
 "data/datos/museos.json"

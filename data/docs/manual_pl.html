@@ -79,6 +79,15 @@ li { margin-bottom: .3em; }
 <li>Naucz się grać ze znajomymi nie jest już misją, bo bez znajomego nie ma czego sprawdzać: to objaśnienie. Pojawia się na tej samej liście ze słowem Objaśnienie na początku, a także w telefonie, w Graj ze znajomymi, pod nazwą Jak się gra ze znajomymi. Czyta się je na miejscu, bez ruszania się.</li>
 </ul>
 
+<h3>Kreator przy pierwszym uruchomieniu</h3>
+<p>Przy pierwszym uruchomieniu gry pojawia się kreator konfiguracji: kilka mówionych kroków, żeby ustawić grę po swojemu. Kto już grał, ten go nie zobaczy. Escape na dowolnym kroku zamyka kreator, a już na pierwszym można go pominąć. Można go otworzyć ponownie w każdej chwili w Opcjach, na samej górze.</p>
+<ol>
+<li>Głos: czytnik ekranu albo głos Windows, z jego szybkością, oraz jak dużo gra wyjaśnia, gdy mówi.</li>
+<li>Test słuchawek: dźwięk z lewej, z prawej, z przodu i z tyłu albo wszystkie cztery po kolei, z silnikiem dźwięku, który masz. Jeśli są zamienione, mówi, jak to naprawić; jeśli słyszysz tylko jednym uchem, włącza dźwięk mono; jeśli przód i tył brzmią tak samo, wyjaśnia różnicę i pozwala włączyć silnik przestrzenny.</li>
+<li>Głośność ogólna i głośność sygnałów orientacji, z próbką.</li>
+<li>Profil ułatwień: Wszystkie ułatwienia (łatwy poziom trudności, autopilot GPS, wszystkie komunikaty, więcej czasu w próbach na czas i minigry refleksowe rozwiązywane same), Zrównoważony (jak gra jest domyślnie) albo Bez asekuracji (bez ułatwień, większe wyzwanie). Każdy profil ustawia naraz grupę opcji; potem wszystko można poprawić ręcznie.</li>
+</ol>
+
 <h2>3. Menu</h2>
 <ul>
 <li><kbd>Strzałka w górę</kbd> i <kbd>Strzałka w dół</kbd>: poruszanie się po opcjach.</li>
@@ -173,6 +182,7 @@ Szukaj dźwięku służy do tego, żeby nie zgadywać grupy: wpisz słowo albo j
 
 <h2>5. Klawisze</h2>
 <p>Ta lista pochodzi z samej gry, więc zawsze jest pełna. W grze masz ją pod <kbd>F1</kbd>, a także w dokumencie <a href="teclas_pl.html">teclas_pl.html</a>.</p>
+<p>Żeby bez obaw poznać klawisze, naciśnij w grze <kbd>Ctrl+F1</kbd> albo wybierz Poznaj klawisze w menu pauzy: wchodzisz w tryb, w którym każdy naciśnięty klawisz mówi, co robi w tym miejscu, pieszo albo za kierownicą, ale tego nie robi, jak pomoc klawiatury w NVDA. Jeśli zmieniłeś klawisz, mówi, który naciskasz i co do niego przypisałeś. Świat w tym czasie czeka. <kbd>Escape</kbd> albo ponownie <kbd>Ctrl+F1</kbd> wraca do gry.</p>
 <!-- TECLAS:INICIO -->
 <h3>W każdej chwili</h3>
 <ul>
@@ -213,6 +223,7 @@ Szukaj dźwięku służy do tego, żeby nie zgadywać grupy: wpisz słowo albo j
 <li><kbd>Ctrl+Page Up i Ctrl+Page Down</kbd>: przechodzą do pierwszej wiadomości w historii i do ostatniej. W Opcjach, Głos, wybierasz, czy każda nowa wiadomość przenosi cię na koniec.</li>
 <li><kbd>Shift+Page Up i Shift+Page Down</kbd>: przeglądają tylko wiadomości od innych graczy i serwera, osobno od całej reszty: czat, komunikaty i kto wchodzi i wychodzi. Shift i kropka podają ostatnią. Działają też w menu.</li>
 <li><kbd>F1</kbd>: ta pomoc.</li>
+<li><kbd>Ctrl+F1</kbd>: tryb nauki klawiszy: każdy naciśnięty klawisz mówi, co tu robi, pieszo albo za kierownicą, bez wykonywania tego, z twoimi zmienionymi klawiszami. Escape albo Ctrl+F1 wychodzi.</li>
 <li><kbd>F2</kbd>: przełącza między jazdą wspomaganą a swobodną.</li>
 <li><kbd>F3</kbd>: przełącza chodzenie pieszo między kompasem a obrotami.</li>
 <li><kbd>F4</kbd>: włącza albo wyłącza latarnię dźwiękową GPS.</li>
@@ -1661,6 +1672,22 @@ Przy zmianie sposobu to, co zostało w kasach, i tak do ciebie trafia.</li>
 <p>Spacer po lokalu jest opcjonalny: wszystko, co można kupić albo zrobić, nadal jest w jego menu, jak zawsze. Miejsca na świeżym powietrzu, jak place, nabrzeża czy przystanki, nie mają wnętrza.</p>
 <p>Sklepy spożywcze, supermarkety, targi i sklepy na stacjach benzynowych zwiedza się inaczej: alejka po alejce, z koszykiem, a płaci się przy kasie. Opisane w rozdziale Kupowanie ze spacerem po sklepie.</p>
 
+<h3>Twoje opcje: kreator, profile, to, co zmieniłeś, i przeniesienie ich na inny komputer</h3>
+<p>Na początku Opcji, zaraz po języku, są cztery pozycje:</p>
+<ul>
+<li>Kreator konfiguracji: kroki z pierwszego uruchomienia, opisane w rozdziale 2.</li>
+<li>Zastosuj profil ułatwień: Wszystkie ułatwienia, Zrównoważony albo Bez asekuracji. Mówi, który masz teraz, F1 wyjaśnia, co ustawia każdy, i pyta przed zastosowaniem.</li>
+<li>To, co zmieniłeś: tylko opcje, które nie mają wartości domyślnej, każda z twoją wartością i domyślną. Enter przywraca wartość domyślną, po zapytaniu. Pojawiają się też zmienione klawisze i głośność poszczególnych dźwięków.</li>
+<li>Eksport i import opcji: zapisuje wszystkie twoje opcje, z klawiszami, w pliku w folderze <strong>data\mis_opciones</strong>, żeby przenieść je na inny komputer albo się nimi podzielić. Żeby ich użyć, skopiuj plik do tego folderu na drugim komputerze i zaimportuj: gra najpierw pyta i ustawia tylko to, co zna. Plik nie zawiera twojego języka, serwerów ani nazwy w sieci.</li>
+</ul>
+<h3>Szybkość gry, dodatkowy czas i refleks rozwiązywany sam</h3>
+<p>W Opcjach, Walka i poziom trudności, są trzy ułatwienia dostępności:</p>
+<ul>
+<li>Szybkość gry: od 100 procent, normalnej, do 90, 80, 70 albo 60. Cały świat zwalnia, ty i zegary też, żeby był czas na orientację słuchem. Można ją tylko zmniejszyć i to nie jest kod: nie oznacza rozgrywki ani nie odbiera osiągnięć. Podczas gry ze znajomymi albo na serwerze online świat jest wspólny i działa z normalną szybkością; gra mówi o tym raz.</li>
+<li>Więcej czasu w próbach na czas i minigrach refleksowych: od 100 procent do 125, 150, 200 albo 300. Zegary misji i prac, wezwania na służbie, komendy bosmana na promie, zagrożenia w kopalni, rytm siłowania na rękę i nuty gier na konsoli trwają dłużej. Działa ze znajomymi; na serwerze nie.</li>
+<li>Minigry refleksowe rozwiązują się same: marynarz na promie, partia w laboratorium i siłowanie na rękę bez zakładu kończą się średnim wynikiem, ani dobrym, ani złym. Nigdy, gdy jest zakład.</li>
+</ul>
+
 <h2>15. Terytoria, twoja banda i pozostałe bandy</h2>
 <p>Dzielnice, które przejmujesz, banda, którą z nich tworzysz, skoki, które przygotowujesz, i to, co robią pozostałe bandy.</p>
 
@@ -3037,6 +3064,10 @@ Wszystko to liczy się przy włączonych konsekwencjach i podatkach; bez nich br
 <li>Wyślij go, opisując, co robiłeś. Najlepiej otworzyć zgłoszenie na stronie projektu, <a href="https://github.com/hxebolax/PuertoBravo/issues">github.com/hxebolax/PuertoBravo/issues</a>, i załączyć tam ZIP. Możesz też wysłać przez Mastodon do <a href="https://comunidad.nvda.es/@HXeBoLaX">@HXeBoLaX na comunidad.nvda.es</a>.</li>
 </ol>
 
+<h3>Przygotowanie raportu w jednym kroku</h3>
+<p>W Opcjach, Dziennik do zgłaszania błędów, pierwszą opcją jest Przygotuj raport o błędzie. Wybierasz sesję (każda podaje datę i godzinę oraz to, czy zamknęła się przez błąd), a gra sama pakuje ją do pliku ZIP w folderze <strong>data\informes_fallo</strong>, mówi nazwę pliku, kopiuje jego ścieżkę, żebyś wkleił ją przy dołączaniu, i otwiera w przeglądarce stronę zgłaszania błędów na GitHubie. Niczego nie wysyła sama: ty opisujesz, co robiłeś, i dołączasz plik, jeśli chcesz. Dziennik nie zawiera danych osobowych.</p>
+<p>Jeśli gra zamknie się przez błąd, po ponownym uruchomieniu zapyta raz, czy przygotować raport z tego błędu. Można to wyłączyć w tym samym menu: Po nieoczekiwanym zamknięciu proponuj przygotowanie raportu.</p>
+
 <h2>29. Twoje pliki</h2>
 <p>Gra niczego nie instaluje: to folder, który można skopiować tak jak jest na inny komputer albo na pamięć. Wszystko, czego używa, jest w folderze <strong>data</strong>, obok pliku exe.</p>
 <ul>
@@ -3047,6 +3078,7 @@ Wszystko to liczy się przy włączonych konsekwencjach i podatkach; bez nich br
 <li><strong>data\sonidos</strong>, <strong>data\radio</strong> i <strong>data\musica</strong>: dźwięki i muzyka, które możesz zmienić, jak wyjaśnia poradnik <a href="cambiar_sonidos_pl.html">cambiar_sonidos_pl.html</a>.</li>
 <li><strong>data\docs</strong>: ten podręcznik i poradniki, każdy z kodem swojego języka na końcu: manual_pl.html, manual_en.html.</li>
 <li><strong>data\logs</strong>: dzienniki pięciu ostatnich sesji, do zgłaszania błędów.</li>
+<li><strong>data\informes_fallo</strong>: przygotowane raporty o błędach, w ZIP. <strong>data\mis_opciones</strong>: wyeksportowane opcje.</li>
 <li><strong>data\voces</strong>: głosy scen, które są w grze, w folderze na każdą historię i język: <strong>historia_principal_es</strong> hiszpańskie, <strong>historia_principal_en</strong> angielskie. Twoje idą do <strong>data\voces\propias</strong>, którego aktualizacje nie ruszają.</li>
 <li><strong>data\idiomas</strong>: języki gry, jeden na folder. Zobacz „Tłumaczenie gry na inny język” w rozdziale o modach.</li>
 <li><strong>data\ia_local</strong>: lokalny model sztucznej inteligencji, jeśli go zainstalujesz.</li>

@@ -652,7 +652,8 @@ class _JuegoConsola:
     def __init__(self, p, jg, pers=None):
         self.p, self.app, self.jg, self.pers = p, p.app, jg, pers
         self.rondas = max(3, int(V._num(jg.get("rondas"), 12)))
-        self.vel = max(0.4, V._num(jg.get("velocidad"), 1.4))
+        from .accesibilidad import factor_tiempo
+        self.vel = max(0.4, V._num(jg.get("velocidad"), 1.4)) * factor_tiempo(p)      # con el tiempo de más de Opciones, más margen (1.8.3)
         self.ronda = 0
         self.puntos = 0
         self.t = 2.0

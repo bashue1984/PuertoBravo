@@ -1941,10 +1941,10 @@ def test_los_sonidos_nuevos_estan_en_las_cinco_carpetas_con_su_grupo_y_su_descri
     nuevos = ("despido", "inspeccion", "factura", "titulo")
     assert sintesis.VERSION_CACHE >= 24
     S = sintesis.generar()
-    assert len(S) == 581                                         # 279 hasta la 1.7.2; la 1.7.3 trae tres más; la 1.7.7, dos; la 1.8.0, 66; doce capas del sonido del mundo y el cinturón del acompañante, dos; y las sustancias de los arquetipos, cuatro; el agua limpia, siete; las iglesias, quince; el estadio, la universidad y la biblioteca, dieciocho; y el taller del mecánico, veintidós; y los mecánicos entre jugadores, cuatro; y la vida del protagonista, veinte; y las mejoras del foro de la 1.8.2, cuatro; y la igualdad de la 1.8.3, cinco; y las mejoras del foro de la 1.8.3, veinte; y a pie y en moto de la 1.8.3, cinco; y la policía y el cazarrecompensas de la 1.8.3, dos
+    assert len(S) == 584                                         # 279 hasta la 1.7.2; la 1.7.3 trae tres más; la 1.7.7, dos; la 1.8.0, 66; doce capas del sonido del mundo y el cinturón del acompañante, dos; y las sustancias de los arquetipos, cuatro; el agua limpia, siete; las iglesias, quince; el estadio, la universidad y la biblioteca, dieciocho; y el taller del mecánico, veintidós; y los mecánicos entre jugadores, cuatro; y la vida del protagonista, veinte; y las mejoras del foro de la 1.8.2, cuatro; y la igualdad de la 1.8.3, cinco; y las mejoras del foro de la 1.8.3, veinte; y a pie y en moto de la 1.8.3, cinco; y la policía y el cazarrecompensas de la 1.8.3, dos; y la accesibilidad de la 1.8.3, tres
     for carpeta in ("por_defecto", "realista", "alternativo", "retro", "envolvente"):
         archivos = {os.path.splitext(f)[0] for f in os.listdir(os.path.join(rutas.PACKS, carpeta)) if f.lower().endswith(rutas.EXT_AUDIO)}
-        assert set(nuevos) <= archivos and len(archivos) == 581, carpeta
+        assert set(nuevos) <= archivos and len(archivos) == 584, carpeta
     grupo = {s: t for t, lista in menus_juego.grupos_de_sonidos(sorted(S)) for s in lista}
     aprender = {x[0] for x in ayuda.SONIDOS}
     guia = open(rutas.data("docs", "cambiar_sonidos_es.html"), encoding="utf-8").read()

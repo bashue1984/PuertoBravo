@@ -593,7 +593,7 @@ class Agente:
         tipo = a["tipo"]
         if a["fase"] in ("ir", "seguir"):
             antes = a["limite"]
-            a["limite"] -= dt
+            a["limite"] -= __import__("juego.accesibilidad", fromlist=["x"]).reloj(self, dt)       # con el tiempo de más de Opciones (1.8.3)
             if antes > 30 >= a["limite"]:
                 self.decir(tr("Central: le quedan treinta segundos."))
             if a["limite"] <= 0:

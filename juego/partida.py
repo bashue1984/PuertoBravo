@@ -930,6 +930,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             return
         if k == pygame.K_ESCAPE:
             mj.pausa(self)
+        elif k == pygame.K_F1 and ctrl:
+            __import__("juego.aprender_teclas", fromlist=["x"]).abrir(self)      # cada tecla dice lo que hace, sin hacerlo (1.8.3)
         elif k == pygame.K_F1:
             mj.ayuda_teclas(self.app, "coche" if j.veh else "pie")
         elif k == pygame.K_c:

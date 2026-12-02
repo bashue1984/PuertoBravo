@@ -10,7 +10,7 @@ import os
 import numpy as np
 
 SR = 44100
-VERSION_CACHE = 46
+VERSION_CACHE = 47
 PI2 = 2 * np.pi
 
 
@@ -1470,6 +1470,7 @@ def _ocio():
     _sonidos_foro_183(S)
     _sonidos_aliento_motos(S)
     _sonidos_foro_183_policia(S)
+    _sonidos_investigacion_a(S)
     return S
 
 
@@ -3757,3 +3758,33 @@ def cargar(mezclador, carpeta):
 
 # Sonidos sin los que el juego no puede funcionar bien: si falta alguno, se regeneran todos los que falten.
 NOMBRES_BASICOS = ("menu_mover", "menu_ok", "baliza", "paso_acera0", "motor_coche", "disparo_pistola", "amb_ciudad", "cruce", "radar", "llegada")
+
+
+def _sonidos_investigacion_a(S):
+    """La 1.8.3, accesibilidad: el tono de la prueba de auriculares (un golpe seco con brillo, de banda ancha, que se
+    localiza bien a izquierda, derecha, delante y detrás), la entrada y salida del modo para aprender las teclas (dos notas
+    suaves de tecla de piano que suben) y el informe del fallo preparado (la cremallera de un archivo comprimido y una
+    nota). Semillas 10100 a 10102."""
+    r = np.random.default_rng(10100)                             # la prueba de auriculares: tres golpes secos de madera con un chasquido brillante
+    au = np.zeros(int(SR * 0.62))
+    for k in range(3):
+        d = 0.11
+        golpe = _filtro(r.standard_normal(int(SR * d)), 600, 9000) * _decae(d, 0.018, 0.001)
+        golpe += 0.6 * (_seno(1250.0, d) + 0.5 * _seno(2480.0, d)) * _decae(d, 0.03, 0.001)
+        _poner(au, golpe, 0.02 + 0.2 * k, 0.9 - 0.1 * k)
+    S["tono_auriculares"] = _norm(_bordes(au, 4), 0.6)
+    r = np.random.default_rng(10101)                             # aprender las teclas: el clic de una tecla y dos notas suaves que suben
+    at = np.zeros(int(SR * 0.55))
+    _poner(at, _filtro(r.standard_normal(int(SR * 0.025)), 1500, 7000) * _decae(0.025, 0.006, 0.0005), 0.0, 0.45)
+    _poner(at, _nota(659.3, 0.25, 0.12), 0.05, 0.5)
+    _poner(at, _nota(987.8, 0.3, 0.14), 0.2, 0.5)
+    S["aprender_teclas"] = _norm(_bordes(at, 6), 0.45)
+    r = np.random.default_rng(10102)                             # el informe: una cremallera rápida que se cierra y una nota que confirma
+    inf = np.zeros(int(SR * 0.9))
+    tz = _t(0.35)
+    dientes = np.abs(np.sin(np.pi * (40.0 * tz + 30.0 * tz * tz))) ** 8
+    zip_ = _filtro(r.standard_normal(len(tz)), 1800, 8000) * (0.2 + 0.8 * dientes) * np.sin(np.pi * tz / 0.35) ** 0.7
+    _poner(inf, zip_, 0.02, 0.4)
+    _poner(inf, _nota(880.0, 0.35, 0.16), 0.42, 0.45)
+    _poner(inf, _nota(1318.5, 0.4, 0.18), 0.52, 0.35)
+    S["informe_fallo"] = _norm(_bordes(inf, 6), 0.5)

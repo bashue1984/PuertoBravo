@@ -459,12 +459,14 @@ class Trucos:
             dano=int(dano), salud=salud, bajas=int(_num(d.get("bajas"), 0)), comidas=int(_num(d.get("comidas"), 0)))
 
     def truco_tiempo(self, dt):
-        """El tiempo del mundo con la concentración infinita y la velocidad del mundo. Se llama desde _paso_lento."""
+        """El tiempo del mundo con la concentración infinita, la velocidad del mundo y la velocidad del juego de Opciones. Se llama desde _paso_lento."""
         if self.truco("concentracion_infinita"):
             self.j.foco = 100.0
         if self.truco("velocidad_mundo"):
             return dt * max(AJ("velocidad_min"), min(AJ("velocidad_max"), _num(self.tru().get("velocidad"), AJ("velocidad_inicial")))) / 100.0
-        return dt
+        # la velocidad del juego como ayuda (1.8.3, accesibilidad.py): el mismo cálculo, pero solo hacia abajo y sin marcar la partida
+        from .accesibilidad import factor_mundo
+        return dt * factor_mundo(self)
 
     # ------------------------------------------------------------------ enganches: policía
     def truco_sin_busqueda(self):

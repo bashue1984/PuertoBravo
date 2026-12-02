@@ -93,6 +93,12 @@ POR_DEFECTO = {
     "motos_calle": True,           # las motos nuevas de la 1.8.3 también por la calle, en el tráfico y aparcadas (motos.py)
     "puertas_pasajeros": True,     # las puertas de los que suben o bajan contigo, cada una desde su asiento (pasajeros.py)
     "tutorial_visto": False,
+    "asistente_visto": False,      # el asistente del primer arranque ya ha salido (1.8.3, asistente.py); vuelve desde Opciones
+    "velocidad_juego": 100,        # la velocidad del juego como ayuda (1.8.3, accesibilidad.py): 100 es la normal; solo baja, nunca sube
+    "tiempo_extra": 100,           # más tiempo en las pruebas contra el reloj y en los minijuegos de reflejos, por ciento (1.8.3)
+    "reflejos_solos": False,       # los minijuegos de reflejos que no son el centro del juego se resuelven solos, con un resultado medio (1.8.3)
+    "informe_tras_fallo": True,    # tras un cierre inesperado, al volver a abrir el juego, ofrecer preparar el informe del fallo (1.8.3, informe_fallo.py)
+    "fallo_avisado": "",           # la sesión del último cierre inesperado por la que ya se ha preguntado
     "radar_filtro": "todo",
     "emisora": 1,
     "radio_pausa": True,           # al bajarte o cambiar de emisora, la canción se queda en pausa y sigue luego por donde iba;
@@ -258,7 +264,8 @@ class Config:
             pass
 
     # Lo que es tuyo y no una preferencia: no se toca al restablecer las opciones de serie.
-    CONSERVAR = ("idioma", "servidores", "red_nombre", "red_ultima", "act_url", "ia_url_otro", "ia_modelo_otro", "ia_servicio", "tutorial_visto")
+    CONSERVAR = ("idioma", "servidores", "red_nombre", "red_ultima", "act_url", "ia_url_otro", "ia_modelo_otro", "ia_servicio", "tutorial_visto",
+                "asistente_visto", "fallo_avisado")
 
     def restablecer(self):
         """Todas las opciones como vienen de serie, menos lo de CONSERVAR."""

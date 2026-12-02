@@ -264,7 +264,7 @@ def menu_buscar(app, registro):
 # ====================================================================== las opciones de juego de cada partida
 # Las que cambian las reglas del juego: viajan con la partida al guardarla y, al cargarla, se avisa si las de ahora son
 # otras o se ponen las suyas (Opciones, Partidas guardadas). Las de sonido, voz, orientación y teclas son de cada jugador.
-FOTO = ("dificultad", "punteria", "invulnerable", "sin_policia", "fuego_amigo", "escolta_misiones", "ayuda_persecucion", "guardias_robo",
+FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punteria", "invulnerable", "sin_policia", "fuego_amigo", "escolta_misiones", "ayuda_persecucion", "guardias_robo",
         "mod_enemigos", "mod_policia", "mod_dinero", "vida_realista",
         "aguante_correr", "motor_al_subir", "combustible", "averias", "normas_trafico", "motos_calle", "caidas_moto", "astillero",
         "viajes_trayecto", "vuelo_real", "vuelo_asistido", "vuelo_combustible",

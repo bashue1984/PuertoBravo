@@ -937,6 +937,11 @@ class Pulsos(JuegoSonoro):
                   "El golpe suena más agudo cuanto más ganas. Lo que has entrenado en el gimnasio te ayuda: vas al {g} por ciento. Tres, dos, uno…").format(r=self.nombre_rival(), g=g)
 
     def al_entrar(self):
+        from . import accesibilidad
+        if not self.empezado and not int(self.ctx.get("apuesta", 0) or 0) and accesibilidad.resuelve_solo(self.p, "pulsos"):
+            # sin apuesta, el pulso se resuelve solo con un resultado medio: ni ganas ni pierdes (1.8.3, nunca en las apuestas)
+            self.acabar(self.resultado_contra(1, 1), 0, accesibilidad.frase_resuelto())
+            return
         super().al_entrar()
         self.t_golpe = 4.0
 
@@ -973,9 +978,11 @@ class Pulsos(JuegoSonoro):
             return
         ritmo = AJ("pulso_ritmo")
         d = min(abs(self.reloj - self.ultimo_golpe), abs(self.ultimo_golpe + ritmo - self.reloj))
-        if d <= AJ("pulso_ventana"):
+        from .accesibilidad import factor_tiempo
+        ventana = min(ritmo * 0.45, AJ("pulso_ventana") * factor_tiempo(self.p))      # con el tiempo de más, más margen al golpe (1.8.3)
+        if d <= ventana:
             extra = 1.0 + ocio.fuerza_gimnasio(self.p) * AJ("pulso_gimnasio") / 100.0
-            self.pos += AJ("pulso_empuje") * extra * (1.0 - 0.5 * d / AJ("pulso_ventana"))
+            self.pos += AJ("pulso_empuje") * extra * (1.0 - 0.5 * d / ventana)
         else:
             self.pos -= AJ("pulso_empuje") * 0.4
             self.son("error", vol=0.25)

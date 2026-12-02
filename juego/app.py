@@ -276,6 +276,8 @@ class App:
         Nunca al escribir texto ni al elegir una tecla nueva."""
         if self._jugando():
             return True
+        if getattr(self.pila[-1], "teclas_crudas", False) if self.pila else False:
+            return False                                      # aprender las teclas: recibe la tecla física y la traduce ella (aprender_teclas.py)
         if not self.cfg["teclas_menus"] or not self.pila:
             return False
         return type(self.pila[-1]).__name__ not in ("EntradaTexto", "Captura")
@@ -292,7 +294,7 @@ class App:
         self.teclas.add(ev.key)
         if registro.activo():
             from .menus import EntradaTexto
-            if ev.key == pygame.K_F12 and not (self.pila and isinstance(self.pila[-1], EntradaTexto)):
+            if ev.key == pygame.K_F12 and not (self.pila and (isinstance(self.pila[-1], EntradaTexto) or getattr(self.pila[-1], "teclas_crudas", False))):
                 registro.marca()
                 self.son("guardado")
                 self.decir(tr("Marca añadida al registro de la sesión."), True)
@@ -423,8 +425,10 @@ class App:
         guardado = (tr("Lo que llevabas se ha guardado aparte, sin tocar tu ranura: al volver a abrir el juego te preguntará si lo recuperas. ") if hecho == "aparte" else
                     tr("Tu partida se ha guardado automáticamente. ") if hecho else "")
         self.voz.decir(tr("Ha ocurrido un error inesperado y el juego debe cerrarse. ") + guardado +
-                       tr("Para ayudar a arreglarlo, comprime la carpeta de esta sesión, que está dentro de data, logs") + (tr(', y se llama {sesion}').format(sesion=(sesion)) if sesion else "") +
-                       tr(", y envíala. No contiene datos personales."), True)
+                       (tr("Al volver a abrirlo te ofrecerá preparar el informe del fallo, sin datos personales, para ayudar a arreglarlo.") +
+                        (" " + tr("Es la sesión {sesion}, en data, logs.").format(sesion=sesion) if sesion else "") if self.cfg["informe_tras_fallo"] else
+                        tr("Para ayudar a arreglarlo, comprime la carpeta de esta sesión, que está dentro de data, logs") + (tr(', y se llama {sesion}').format(sesion=(sesion)) if sesion else "") +
+                        tr(", y envíala. No contiene datos personales.")), True)
         if not self.pruebas:
             pygame.time.wait(9000)
 

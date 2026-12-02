@@ -50,6 +50,7 @@ TECLAS = {
         (tr("Mayúsculas Re Pág y Mayúsculas Av Pág"), tr("repasan solo los mensajes de los demás jugadores y del servidor, aparte de todo lo demás: el chat, los avisos y quién entra y sale. "
                                                           "Mayúsculas y el punto dicen el último. Valen también dentro de los menús")),
         ("F1", tr("esta ayuda")),
+        (tr("Control F1"), tr("modo para aprender las teclas: cada tecla que pulses dice lo que hace aquí, a pie o al volante, sin hacerlo, con tus teclas cambiadas. Escape o Control F1 sale")),
         ("F2", tr("cambia entre conducción asistida y libre")),
         ("F3", tr("cambia el movimiento a pie entre brújula y giros")),
         ("F4", tr("activa o desactiva la baliza sonora del GPS")),
@@ -130,6 +131,7 @@ TUTORIAL = [
     (tr("Narrador"), tr("Para aprenderte una ciudad sin moverte, pulsa F9: el explorador de mapa mueve un cursor de cruce en cruce y te dice qué hay en cada uno.")),
     (tr("Narrador"), tr("Puedes trabajar con un taxi, repartir pizzas, conducir ambulancias, autobuses y camiones, pescar, correr carreras, comprar casas, negocios, coches y barcos, o jugarte el dinero en el casino. El móvil, con la tecla M, lo reúne todo.")),
     (tr("Narrador"), tr("Si tienes un mando de Xbox o de PlayStation, conéctalo: el juego lo reconoce solo, vibra con lo que pasa y la ayuda te dice qué hace cada botón.")),
+    (tr("Narrador"), tr("¿No recuerdas qué hace una tecla? Pulsa Control F1: cada tecla que pulses te dirá lo que hace, sin hacerlo. Escape vuelve al juego.")),
     (tr("Narrador"), tr("Eso es todo. Explora a tu ritmo: nadie te obliga a seguir la historia. Bienvenid[o|a] a Puerto Bravo.")),
 ]
 

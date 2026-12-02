@@ -455,7 +455,7 @@ def test_datos_editor_y_sonidos():
     S = sintesis.generar()
     for n in NUEVOS:
         assert n in S and n in catalogo_sonidos.FICHAS, n
-    assert sintesis.VERSION_CACHE >= 42 and len(S) == 581
+    assert sintesis.VERSION_CACHE >= 42 and len(S) == 584
     for pack in ("por_defecto", "alternativo", "envolvente", "realista", "retro"):
         carpeta = os.path.join(rutas.DATA, "sonidos", pack)
         assert all(os.path.exists(os.path.join(carpeta, n + ".flac")) for n in NUEVOS), pack

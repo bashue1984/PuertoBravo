@@ -319,6 +319,7 @@ def principal(app):
     app.abrir(Menu(app, tr('{NOMBRE}. Menú principal').format(NOMBRE=(NOMBRE)), ops, escapable=False,
                    intro=tr("Usa las flechas arriba y abajo para moverte y pulsa Intro para elegir")))
     __import__("juego.recuperado", fromlist=["x"]).preguntar_al_empezar(app)      # si el juego se cerró con una partida sin guardar (1.8.3)
+    __import__("juego.asistente", fromlist=["x"]).al_empezar(app)                  # el asistente del primer arranque y el informe tras un fallo (1.8.3)
 
 
 def acerca(app):
@@ -720,10 +721,16 @@ def menu_sucesos(app):
     app.abrir(m)
 
 
-def opciones(app, abrir=True):
+def _clave(o, clave):
+    """Apunta en la opción qué opción de la configuración cambia: así se pueden recorrer (asistente.py, Lo que has cambiado)."""
+    o.clave = clave
+    return o
+
+
+def opciones(app, abrir=True, construir=False):
     """Opciones organizadas por secciones. Cada sección termina con «Volver». Las opciones que dependen de otra no se ven
     cuando no tienen efecto (1.8.3, opciones_dep.py): cada constructor acepta depende=. Con abrir=False devuelve el menú
-    sin abrirlo, con su registro de opciones (para el buscador y las opciones de juego de cada partida)."""
+    sin abrirlo, con su registro de opciones (para el buscador y las opciones de juego de cada partida). Con construir, devuelve la lista de secciones (cada opción con o.clave y cada sección con o.hijas), para «Lo que has cambiado» (asistente.py)."""
     cfg = app.cfg
     from . import opciones_dep as dep
     reg = dep.Registro(cfg)
@@ -752,7 +759,7 @@ def opciones(app, abrir=True):
             app.aplicar_volumenes()
             if cfg["voz_sapi"]:
                 app.decir(f"{nombre}: {cfg[clave]}", True)
-        return dep.marcar(Opcion(lambda: f"{nombre}: {cfg[clave]}", ajuste=aj, ayuda=ayuda_), clave, nombre, depende)
+        return _clave(dep.marcar(Opcion(lambda: f"{nombre}: {cfg[clave]}", ajuste=aj, ayuda=ayuda_), clave, nombre, depende), clave)
     canal = {"vol_efectos": "efectos", "vol_ambiente": "ambiente", "vol_musica": "musica", "vol_interfaz": "interfaz", "vol_ambiente_musical": "musica"}
 
     def vol(clave, nombre, ayuda_=tr("Cámbialo con las flechas izquierda y derecha."), depende=None):
@@ -764,13 +771,13 @@ def opciones(app, abrir=True):
                 app.mez.sonar(muestras[clave], vol=.45)
                 return
             app.mez.sonar("baliza" if clave not in ("vol_musica", "vol_ambiente_musical") else "menu_ok", cat=canal.get(clave, "interfaz"))
-        return dep.marcar(Opcion(lambda: tr('{nombre}: {int} por ciento').format(nombre=(nombre), int=(int(cfg[clave] * 100))), ajuste=aj, ayuda=ayuda_), clave, nombre, depende)
+        return _clave(dep.marcar(Opcion(lambda: tr('{nombre}: {int} por ciento').format(nombre=(nombre), int=(int(cfg[clave] * 100))), ajuste=aj, ayuda=ayuda_), clave, nombre, depende), clave)
 
     def lista(clave, nombre, ayuda_=None, depende=None):
         def aj(d):
             ops = OPCIONES[clave]
             cfg[clave] = ops[(ops.index(cfg[clave]) + d) % len(ops)]
-        return dep.marcar(Opcion(lambda: f"{nombre}: {nombres[cfg[clave]]}", ajuste=aj, ayuda=ayuda_), clave, nombre, depende)
+        return _clave(dep.marcar(Opcion(lambda: f"{nombre}: {nombres[cfg[clave]]}", ajuste=aj, ayuda=ayuda_), clave, nombre, depende), clave)
 
     def lista_p(clave, nombre, propios, ayuda_=None, muestra=None, depende=None):
         """Una opción de varias, cada una con su nombre (1.8.3: el aguante, la respiración y las caídas de la moto)."""
@@ -779,7 +786,7 @@ def opciones(app, abrir=True):
             cfg[clave] = ops[(ops.index(cfg[clave]) + d) % len(ops)]
             if muestra:
                 muestra()
-        return dep.marcar(Opcion(lambda: f"{nombre}: {propios[cfg[clave]]}", ajuste=aj, ayuda=ayuda_), clave, nombre, depende)
+        return _clave(dep.marcar(Opcion(lambda: f"{nombre}: {propios[cfg[clave]]}", ajuste=aj, ayuda=ayuda_), clave, nombre, depende), clave)
 
     def muestra_respiracion():
         v = cfg["respiracion_volumen"]
@@ -792,14 +799,14 @@ def opciones(app, abrir=True):
         def aj(d):
             ops = OPCIONES[clave]
             cfg[clave] = ops[(ops.index(cfg[clave]) + d) % len(ops)]
-        return dep.marcar(Opcion(lambda: f"{nombre}: {propios[cfg[clave]]}", ajuste=aj, ayuda=ayuda_), clave, nombre, depende)
+        return _clave(dep.marcar(Opcion(lambda: f"{nombre}: {propios[cfg[clave]]}", ajuste=aj, ayuda=ayuda_), clave, nombre, depende), clave)
 
     def si_no(clave, nombre, ayuda_=None, al_cambiar=None, depende=None):
         def aj(d):
             cfg[clave] = not cfg[clave]
             if al_cambiar:
                 al_cambiar()
-        return dep.marcar(Opcion(lambda: f"{nombre}: {tr('sí') if cfg[clave] else tr('no')}", ajuste=aj, ayuda=ayuda_), clave, nombre, depende)
+        return _clave(dep.marcar(Opcion(lambda: f"{nombre}: {tr('sí') if cfg[clave] else tr('no')}", ajuste=aj, ayuda=ayuda_), clave, nombre, depende), clave)
 
     def estilo_piloto():
         from .conduccion import ESTILOS_PILOTO
@@ -859,7 +866,9 @@ def opciones(app, abrir=True):
             m = dep.MenuSeccion(app, titulo, ops + [volver], reg,
                                 al_cerrar=cfg.guardar, intro=tr("Cambia cada opción con las flechas izquierda y derecha. F1 explica la opción"))
             app.abrir(m)
-        return Opcion(titulo, abrir, ayuda=ayuda_)
+        o = Opcion(titulo, abrir, ayuda=ayuda_)
+        o.hijas = ops                                         # para recorrer las opciones sin abrirlas (asistente.py)
+        return o
 
     def nombre_pack():
         actual = cfg["pack_sonidos"]
@@ -924,6 +933,7 @@ def opciones(app, abrir=True):
                  "las del contenido para adultos, si está activado. Con no, que es lo de serie, esas opciones no se ven mientras no tienen efecto, y aparecen al momento "
                  "en cuanto cambias la opción de la que dependen; el menú dice cuántas aparecen o se ocultan, y no pierden lo que tenías elegido. "
                  "Con sí, se ven todas, y las que ahora no tienen efecto lo dicen. La ayuda F1 de cada opción dice de cuál depende o cuáles dependen de ella.")),
+        *__import__("juego.asistente", fromlist=["x"]).entradas_opciones(app),     # el asistente, los perfiles y tus opciones (1.8.3), tras el idioma
         seccion(tr("Voz"), [
             si_no("voz_sapi", tr("Usar la voz de Windows en lugar del lector de pantalla"),
                   tr("Con sí, el juego habla con la voz de Windows, que se ajusta justo debajo. Con no, habla tu lector de pantalla, y si no tienes ninguno abierto, la voz de Windows. Se aplica al momento."), al_cambiar=lambda: app.voz.cambiar(cfg["voz_sapi"])),
@@ -1175,6 +1185,7 @@ def opciones(app, abrir=True):
                   "con la calle y hacia dónde tira, y te canta cada giro; quien huye afloja antes si te quedas atrás, tienes algo más de tiempo cuando hay un límite, "
                   "y a pie se tarda un poco más en perder de vista a quien sigues. Es una ayuda suave: la persecución sigue habiendo que hacerla. "
                   "Con no, todo va como siempre: menos avisos y sin esas ventajas. No cuenta en un servidor en línea.")),
+            *__import__("juego.accesibilidad", fromlist=["x"]).opciones(app, Opcion),     # la velocidad del juego, el tiempo de más y los reflejos (1.8.3)
             si_no("guardias_robo", tr("Los guardias reaccionan al robo"),
                   tr("Para las misiones de sigilo en las que llegas sin que te oigan hasta algo que vigilan y lo coges. Con no, que es lo de serie, al cogerlo el paso queda hecho "
                   "y los vigilantes siguen con su ronda, como siempre: estas misiones están pensadas para no pelear, y la historia de algunas lo cuenta así. "
@@ -1508,6 +1519,9 @@ def opciones(app, abrir=True):
         Opcion(tr("Registro para informar de fallos"), lambda: __import__("juego.menus_registro", fromlist=["x"]).opciones(app),
                ayuda=tr("El juego anota lo que pasa en cada sesión para poder encontrar los fallos. Aquí ves dónde está, qué contiene y cómo enviarlo.")),
     ]
+    if construir:
+        return secciones
+
     def restablecer():
         def si():
             cfg.restablecer()
@@ -1575,6 +1589,9 @@ def pausa(p):
         Opcion(tr("Cargar partida"), lambda: menu_cargar(app), ayuda=tr("Elige una de tus partidas guardadas y sigues desde ahí. Lo que no hayas guardado de esta partida se pierde.")),
         Opcion(tr("Opciones"), lambda: opciones(app), ayuda=tr("Sonido, voz, movimiento, orientación, dificultad, teclas, mando y el resto de ajustes, por secciones. Los cambios se guardan al salir.")),
         Opcion(tr("Ayuda de teclas"), lambda: ayuda_teclas(app, "todo"), ayuda=tr("Todas las teclas del juego, a pie, al volante y en cualquier momento, y los botones del mando. Si has cambiado alguna tecla, dice la tuya.")),
+        Opcion(tr("Aprender las teclas: cada tecla dice lo que hace, sin hacerlo"), lambda: __import__("juego.aprender_teclas", fromlist=["x"]).abrir(p, desde_pausa=True),
+               ayuda=tr("Vuelves al juego en un modo en el que cada tecla que pulsas dice lo que hace ahí, a pie o al volante, sin hacerlo, con tus teclas cambiadas. "
+                        "Escape, o Control F1 otra vez, sale. Jugando se entra también con Control F1.")),
         Opcion(tr("Aprender los sonidos"), lambda: sonidos(app), ayuda=tr("Escucha cada sonido del juego con su explicación: primero los más importantes y después todos, por grupos, con un buscador.")),
         Opcion(tr("Mi música: poner tus canciones en la radio"), lambda: mi_musica(app),
                ayuda=tr("Los cuatro pasos para oír tu propia música en la radio de los vehículos, y la opción que abre la carpeta donde se copian las canciones.")),

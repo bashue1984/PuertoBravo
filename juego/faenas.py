@@ -172,6 +172,11 @@ class Faena:
     def fin(self, motivo):
         pass
 
+    def mas_tiempo(self):
+        """El tiempo de más de Opciones para reaccionar (1.8.3, accesibilidad.py): 1 es lo normal."""
+        from .accesibilidad import factor_tiempo
+        return factor_tiempo(self.p)
+
     def actualizar(self, dt):
         if self.hecho:
             return
@@ -220,7 +225,7 @@ class TurnoMina(Faena):
 
     def reaccion(self):
         s = AJ("mina_reaccion_s") + (AJ("mina_reaccion_coop") if self.estado_mina == "cooperativa" else 0.0)
-        return s * (0.6 if self.agotado() else 1.0)
+        return s * (0.6 if self.agotado() else 1.0) * self.mas_tiempo()
 
     def empezar(self):
         p = self.p
@@ -459,7 +464,7 @@ class TurnoMina(Faena):
             return self.decir(AJ.frase("frases_mina_crujido", lado=TM.lado_txt(pan)), True)
         if self.t_grisu <= 0 and self.fase != "galeria":
             self.t_grisu = self._siguiente("mina_grisu_cada")
-            self.peligro = {"tipo": "grisu", "t": AJ("mina_grisu_s") * (1.0 if self.estado_mina != "cooperativa" else 1.2), "pan": 0.0}
+            self.peligro = {"tipo": "grisu", "t": AJ("mina_grisu_s") * (1.0 if self.estado_mina != "cooperativa" else 1.2) * self.mas_tiempo(), "pan": 0.0}
             self.bucle("grisu", "alarma_grisu", vol=0.6)
             return self.decir(AJ.frase("frases_mina_grisu"), True)
 
@@ -877,6 +882,14 @@ class TurnoMarinero(Faena):
         self.estachas = 0
 
     def empezar(self):
+        from . import accesibilidad
+        if accesibilidad.resuelve_solo(self.p, "marinero"):     # los reflejos, resueltos solos con un resultado medio (1.8.3)
+            total = len(self.ordenes) + len(self.sucesos) + 1
+            self.mal = int(round(total * (1.0 - accesibilidad.medio())))
+            self.bien = total - self.mal
+            self.ordenes, self.sucesos = [], []
+            self.decir(accesibilidad.frase_resuelto(), True)
+            return self.terminar("fin")
         self.bucle("mar", "olas_casco", vol=0.3)
         self.bucle("motor", "ferry_motor", vol=0.2)
         self.decir(AJ.frase("frases_marinero", contramaestre=self.contramaestre) + " " + tr("Cada voz dice su tecla. F1, las teclas."), True)
@@ -988,7 +1001,7 @@ class TurnoMarinero(Faena):
                 self.reloj = 2.0
             return
         if self.fase == "amarrar":
-            self.fase_bolardo += dt * 1.6
+            self.fase_bolardo += dt * 1.6 / self.mas_tiempo()      # con el tiempo de más, el bolardo pasa más despacio (1.8.3)
             c = self.canales.get("bolardo")
             if c is not None:
                 c.pan = math.sin(self.fase_bolardo)
@@ -999,7 +1012,7 @@ class TurnoMarinero(Faena):
         if self.fase == "zarpar":
             if self.ordenes:
                 o = self.ordenes.pop(0)
-                self.orden, self.orden_t = o, AJ("marinero_orden_s")
+                self.orden, self.orden_t = o, AJ("marinero_orden_s") * self.mas_tiempo()
                 self.son("silbato", vol=0.4)
                 return self.decir(tr("{c}: «{o}»").format(c=self.contramaestre, o=o[2]) + " " + tr("Con {t}.").format(t=o[3]), True)
             self.fase = "travesia"
@@ -1010,7 +1023,7 @@ class TurnoMarinero(Faena):
         if self.fase == "travesia":
             if self.sucesos:
                 tipo = self.sucesos.pop(0)
-                self.suceso = {"tipo": tipo, "t": AJ("marinero_orden_s") * 2, "lado": self.rng.choice((-1, 1))}
+                self.suceso = {"tipo": tipo, "t": AJ("marinero_orden_s") * 2 * self.mas_tiempo(), "lado": self.rng.choice((-1, 1))}
                 self.baldeos = 0
                 if tipo == "hombre_agua":
                     self.son("grito", vol=0.7, pan=0.8 * self.suceso["lado"])

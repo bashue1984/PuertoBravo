@@ -79,6 +79,15 @@ li { margin-bottom: .3em; }
 <li>Learn to play with friends is no longer a mission, because without a friend there is nothing to check: it is a briefing. It appears in that same list with the word Briefing in front, and also on the phone, in Play with friends, under the name How to play with friends. You read it right there, without moving from where you are.</li>
 </ul>
 
+<h3>The first-launch wizard</h3>
+<p>The first time you open the game, the setup wizard appears: a few spoken steps to set it up your way. It does not appear if you were already playing. Escape, at any step, leaves the wizard, and you can skip it from the first step. Open it again whenever you want from Options, at the top.</p>
+<ol>
+<li>The voice: your screen reader or the Windows voice, with its speed, and how much the game explains when it speaks.</li>
+<li>The headphone test: a sound on the left, on the right, in front and behind, or all four in a row, with the sound engine you have. If they come out swapped, it tells you how to fix it; if you only hear with one ear, it turns on mono sound; if front and back sound the same, it explains the difference and lets you switch to the surround engine.</li>
+<li>The master volume and the volume of the orientation signals, with a sample.</li>
+<li>An assist profile: All assists (easy difficulty, the GPS autopilot, every announcement, more time in timed challenges and reflex minigames solved for you), Balanced (the game's defaults) or No safety net (no assists, more challenge). Each profile sets a group of options at once; afterwards you fine-tune anything by hand.</li>
+</ol>
+
 <h2>3. The menus</h2>
 <ul>
 <li><kbd>Up Arrow</kbd> and <kbd>Down Arrow</kbd>: move through the options.</li>
@@ -172,6 +181,7 @@ Search for a sound saves you from guessing the group: type a word or part of one
 
 <h2>5. Keys</h2>
 <p>This list comes from the game itself, so it is always complete. Inside the game you have it with <kbd>F1</kbd>, and also in the document <a href="teclas_en.html">teclas_en.html</a>.</p>
+<p>To learn the keys without fear, press <kbd>Ctrl F1</kbd> while playing, or choose Learn the keys in the pause menu: you enter a mode where every key you press says what it does right there, on foot or at the wheel, without doing it, like NVDA's input help. If you have remapped a key, it says the key you press and what you put on it. The world waits meanwhile. <kbd>Escape</kbd>, or <kbd>Ctrl F1</kbd> again, returns to the game.</p>
 <!-- TECLAS:INICIO -->
 <h3>Any time</h3>
 <ul>
@@ -212,6 +222,7 @@ Search for a sound saves you from guessing the group: type a word or part of one
 <li><kbd>Ctrl Page Up and Ctrl Page Down</kbd>: go to the first message in the history and to the last one. In Options, Voice, you choose whether each new message takes you to the end.</li>
 <li><kbd>Shift Page Up and Shift Page Down</kbd>: go through only the messages from other players and from the server, apart from everything else: the chat, the announcements and who joins and leaves. Shift and period say the last one. They also work inside menus.</li>
 <li><kbd>F1</kbd>: this help.</li>
+<li><kbd>Ctrl F1</kbd>: key learning mode: each key you press says what it does here, on foot or at the wheel, without doing it, with your remapped keys. Escape or Ctrl F1 exits.</li>
 <li><kbd>F2</kbd>: switches between assisted and free driving.</li>
 <li><kbd>F3</kbd>: switches walking between compass and turning.</li>
 <li><kbd>F4</kbd>: turns the GPS sound beacon on or off.</li>
@@ -1660,6 +1671,22 @@ When you change the method, whatever was left in the tills reaches you anyway.</
 <p>Walking around a place is optional: everything you can buy or do is still in its menu, as always. Outdoor spots, such as squares, piers or stops, have no inside.</p>
 <p>Food stores, supermarkets, markets and gas station stores are walked through differently: aisle by aisle, with a basket, and you pay at the checkout. It's explained in the section Shopping by walking around the store.</p>
 
+<h3>Your options: the wizard, the profiles, what you have changed and taking them to another computer</h3>
+<p>At the top of Options, right after the language, there are four entries:</p>
+<ul>
+<li>Setup wizard: the first-launch steps, explained in section 2.</li>
+<li>Apply an assist profile: All assists, Balanced or No safety net. It says which one you have now, F1 explains what each one sets, and it asks before applying it.</li>
+<li>What you have changed: only the options that are not at their default, each with your value and the default one. Enter sets it back to the default, after asking you. Remapped keys and the volume of each sound also appear.</li>
+<li>Export and import your options: saves all your options, with your keys, in a file in the <strong>data\mis_opciones</strong> folder, to take them to another computer or share them. To use them, copy the file into that folder on the other computer and import it: the game asks first and only sets what it knows. It does not carry your language, your servers or your network name.</li>
+</ul>
+<h3>Game speed, extra time and reflexes solved for you</h3>
+<p>In Options, Combat and difficulty, three accessibility assists:</p>
+<ul>
+<li>Game speed: from 100 percent, the normal one, to 90, 80, 70 or 60. The whole world goes slower, you and the clocks too, so there is time to find your way by ear. It only goes down, and it is not a cheat: it does not mark the save or take achievements away. Playing with friends or on an online server the world belongs to everyone and runs at normal speed; the game says so once.</li>
+<li>More time in timed challenges and reflex minigames: from 100 percent to 125, 150, 200 or 300. The clocks of missions and jobs, duty calls, the ferry bosun's orders, the dangers in the mine, the arm-wrestling beat and the notes of the console games last longer. It applies with friends; on a server, it does not.</li>
+<li>Reflex minigames are solved for you: the ferry deckhand, the lab batch and arm wrestling without a bet come out with an average result, neither good nor bad. Never when there is a bet.</li>
+</ul>
+
 <h2>15. Territories, your gang and the other gangs</h2>
 <p>The neighborhoods you conquer, the gang you build with them, the heists you plan and what the other gangs do.</p>
 
@@ -3048,6 +3075,10 @@ All this counts with consequences and taxes turned on; without them, dirty money
 <li>Send it, explaining what you were doing. The best thing is to open an issue on the project page, <a href="https://github.com/hxebolax/PuertoBravo/issues">github.com/hxebolax/PuertoBravo/issues</a>, and attach the ZIP there. You can also send it via Mastodon to <a href="https://comunidad.nvda.es/@HXeBoLaX">@HXeBoLaX on comunidad.nvda.es</a>.</li>
 </ol>
 
+<h3>Preparing the report in one step</h3>
+<p>In Options, Log for reporting bugs, the first option is Prepare a bug report. You choose the session (each one says its date and time, and whether it closed because of a crash) and the game compresses it by itself into a ZIP in the <strong>data\informes_fallo</strong> folder, tells you the file name, copies its path so you can paste it when attaching, and opens in your browser the page to report the bug on GitHub. It sends nothing on its own: you tell what you were doing and attach the file if you want. The log carries no personal data.</p>
+<p>If the game closes because of an error, when you open it again it asks you once whether to prepare the report of that crash. You can turn this off in that same menu: After an unexpected close, offer to prepare the report.</p>
+
 <h2>29. Your files</h2>
 <p>The game doesn't install anything: it's a folder that can be copied as is to another computer or to a USB drive. Everything it uses is in the <strong>data</strong> folder, next to the executable.</p>
 <ul>
@@ -3058,6 +3089,7 @@ All this counts with consequences and taxes turned on; without them, dirty money
 <li><strong>data\sonidos</strong>, <strong>data\radio</strong> and <strong>data\musica</strong>: the sounds and the music, which you can change as explained in the guide <a href="cambiar_sonidos_en.html">cambiar_sonidos_en.html</a>.</li>
 <li><strong>data\docs</strong>: this manual and the guides, each with its language code at the end: manual_es.html, manual_en.html.</li>
 <li><strong>data\logs</strong>: the logs of the last five sessions, for reporting bugs.</li>
+<li><strong>data\informes_fallo</strong>: the bug reports you prepare, as ZIP files. <strong>data\mis_opciones</strong>: your exported options.</li>
 <li><strong>data\voces</strong>: the scene voices that come with the game, in one folder per story and per language: <strong>historia_principal_es</strong> the Spanish ones, <strong>historia_principal_en</strong> the English ones. Yours go in <strong>data\voces\propias</strong>, which updates don't touch.</li>
 <li><strong>data\idiomas</strong>: the game's languages, one per folder. See "Translating the game into another language", in the mods section.</li>
 <li><strong>data\ia_local</strong>: the local artificial intelligence model, if you install it.</li>

@@ -258,7 +258,7 @@ class Trabajos:
         x, y = self.pos()
         if t.get("limite") is not None:
             antes = t["limite"]
-            t["limite"] -= dt
+            t["limite"] -= __import__("juego.accesibilidad", fromlist=["x"]).reloj(self, dt)       # con el tiempo de más de Opciones (1.8.3)
             for marca in (60, 30, 10):
                 if antes > marca >= t["limite"]:
                     self.decir(tr('Quedan {marca} segundos.').format(marca=(marca)))

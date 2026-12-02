@@ -750,11 +750,11 @@ def test_los_sonidos_nuevos_estan_en_todos_los_packs():
     from juego import catalogo_sonidos, rutas, sintesis
     nuevos = ("taller_aviso", "taller_aceptado", "taller_cliente", "taller_listo")
     S = sintesis.generar()
-    assert set(nuevos) <= set(S) and sintesis.VERSION_CACHE >= 40 and len(S) == 581
+    assert set(nuevos) <= set(S) and sintesis.VERSION_CACHE >= 40 and len(S) == 584
     nombres = {n for lista in catalogo_sonidos.SONIDOS.values() for n, _, _ in lista}
     assert set(nuevos) <= nombres
     for carpeta in ("por_defecto", "alternativo", "envolvente", "realista", "retro"):
         archivos = set(sintesis.archivos_de(os.path.join(rutas.DATA, "sonidos", carpeta)))
-        assert set(nuevos) <= archivos and len(archivos) == 581, carpeta
+        assert set(nuevos) <= archivos and len(archivos) == 584, carpeta
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
     assert set(nuevos) <= {os.path.splitext(f)[0] for f in os.listdir(genny)}

@@ -761,7 +761,7 @@ class Misiones:
         x, y = self.pos()
         if ms["limite"] is not None:
             antes = ms["limite"]
-            ms["limite"] -= dt
+            ms["limite"] -= __import__("juego.accesibilidad", fromlist=["x"]).reloj(self, dt)      # con el tiempo de más de Opciones, el reloj va más despacio (1.8.3)
             for marca in (120, 60, 30, 10):
                 if antes > marca >= ms["limite"]:
                     self.decir(tr('Quedan {marca} segundos.').format(marca=(marca)))

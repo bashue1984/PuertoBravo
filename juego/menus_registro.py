@@ -38,7 +38,18 @@ def opciones(app):
         app.son("guardado")
         app.decir(tr("Marca añadida al registro de la sesión."), True)
 
+    def tras_fallo(d=1):
+        app.cfg["informe_tras_fallo"] = not app.cfg["informe_tras_fallo"]
+        app.cfg.guardar()
+
+    from . import informe_fallo
     m = Menu(app, tr("Registro para informar de fallos"), [
+        Opcion(tr("Preparar un informe de fallo"), lambda: informe_fallo.menu(app),
+               ayuda=tr("Eliges la sesión en la que falló el juego y la comprime él solo en un ZIP, sin datos personales, en la carpeta data, informes_fallo. "
+                        "Te dice el nombre, copia su ruta y abre en tu navegador la página para contar el fallo en GitHub y adjuntarlo. No envía nada por su cuenta.")),
+        Opcion(lambda: tr("Tras un cierre inesperado, ofrecer preparar el informe") + ": " + (tr("sí") if app.cfg["informe_tras_fallo"] else tr("no")), ajuste=tras_fallo,
+               ayuda=tr("Con sí, que es lo de serie, si el juego se cierra por un error, al volver a abrirlo te pregunta una vez si preparas el informe de aquel fallo. "
+                        "Con no, no pregunta: lo preparas cuando quieras desde aquí. Se cambia con las flechas izquierda y derecha.")),
         Opcion(tr("Dónde está el registro de esta sesión"), donde,
                ayuda=tr("Te dice en qué carpeta se está guardando el registro de esta sesión y cuántas sesiones se conservan.")),
         Opcion(tr("Abrir la carpeta de esta sesión"), abrir(carpeta), ayuda=tr("Abre en el Explorador de Windows la carpeta con el registro de esta sesión.")),
@@ -51,10 +62,11 @@ def opciones(app):
             "Son archivos de texto: puedes leerlos antes de enviarlos."), True),
                ayuda=tr("Te lee lo que se apunta en el registro y lo que nunca se apunta, para que sepas qué envías.")),
         Opcion(tr("Cómo enviar un fallo"), lambda: app.decir(
-            tr("Cierra el juego. Entra en la carpeta data, logs, y busca la carpeta de la sesión en la que falló: lleva la fecha y la hora en el nombre. "
+            tr("Lo más fácil es Preparar un informe de fallo, en este mismo menú: comprime la sesión que elijas y abre la página de incidencias del proyecto en GitHub. "
+            "A mano: entra en la carpeta data, logs, y busca la carpeta de la sesión en la que falló, que lleva la fecha y la hora en el nombre. "
             "Comprímela en un ZIP: en el Explorador, menú contextual, Enviar a, Carpeta comprimida. "
             "Envíala, contando qué estabas haciendo, a través de la página de incidencias del proyecto en GitHub, o por Mastodon, a arroba HXeBoLaX en comunidad punto nvda punto es."), True),
-               ayuda=tr("Te lee los pasos para comprimir la carpeta de la sesión que falló y dónde mandarla.")),
+               ayuda=tr("Te lee cómo preparar el informe y dónde mandarlo.")),
         Opcion(tr("Poner una marca ahora"), marcar, ayuda=tr("Deja una señal en el registro para indicar que en este momento ha pasado algo raro. Jugando se hace con F12.")),
         Opcion(tr("Volver"), lambda: app.cerrar(m)),
     ])

@@ -190,12 +190,13 @@ def opciones_casa(p, lugar, Menu, Opcion):
                 app.decir(tr("No te cabe más mercancía encima. Vende antes."), True)
                 return
             j.material -= 1
-            if p.cfg["minijuego_laboratorio"]:
+            from . import accesibilidad
+            if p.cfg["minijuego_laboratorio"] and not accesibilidad.resuelve_solo(p, "laboratorio"):     # o resuelto solo, como sin el minijuego (1.8.3)
                 app.abrir(Coccion(p, lugar, s))
             else:
                 Coccion(p, lugar, s).sin_minijuego()
         return f
-    if p.cfg["minijuego_laboratorio"]:
+    if p.cfg["minijuego_laboratorio"] and not __import__("juego.accesibilidad", fromlist=["x"]).resuelve_solo(p, "laboratorio"):
         ayuda_fabricar = tr("Un minijuego de oído. Suenan dos tonos: uno fijo, que es el punto bueno, y otro que se te va. Con flecha arriba y flecha abajo llevas el tuyo "
                             "hasta igualarlo al fijo, y lo mantienes ahí. Cuanto más tiempo estén iguales, mejor sale la tanda y más unidades sacas. "
                             "Si lo dejas irse muy arriba mucho rato, puede arder.")
