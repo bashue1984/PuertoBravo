@@ -300,6 +300,9 @@ class Divorcio:
         if pension:
             r["pension"] = {"cuota": pension, "quedan": semanas, "prox": self.dia + AJ.entero("cuota_dias")}
             textos.append(tr("Además, le pasarás una pensión de {euros} euros cada {dias} días, {n} veces.").format(euros=pension, dias=AJ.entero("cuota_dias"), n=semanas))
+        hijos = self.fam_custodia_final(pid)                     # la custodia de vuestros hijos y la pensión de alimentos (familia.py)
+        if hijos:
+            textos.append(hijos)
         r.pop("sep", None)
         r.pop("compromiso", None)
         r["divorcio_dia"] = self.dia

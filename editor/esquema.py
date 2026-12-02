@@ -1648,6 +1648,8 @@ from . import esquema_foro_183c   # noqa: E402  (1.8.3, tercera tanda del foro: 
 esquema_foro_183c.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_agenda_ayudas  # noqa: E402  (1.8.3: la agenda del móvil, las ideas para ahora, los marcadores, la velocidad fija, la ráfaga, el enemigo fijado y los colores de la ventana)
 esquema_agenda_ayudas.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_familia       # noqa: E402  (1.8.3: los hijos: números, frases y nombres, etapas y momentos)
+esquema_familia.aplicar(ESQUEMAS, SECCIONES)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

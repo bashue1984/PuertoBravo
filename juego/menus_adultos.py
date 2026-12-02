@@ -459,6 +459,8 @@ def vida_social(p, directo=None):
                                         ayuda=tr("Es el último paso de la relación. Si rompéis, os separáis y seguís casados hasta que se firme el divorcio.") if divorcio.activo(p)
                                         else tr("Es el último paso de la relación. Si rompéis, se acaba también el matrimonio.")))
                     lista += menus_mejoras.opciones_casados(p, pers, lambda: mf.refrescar(False))
+                from . import menus_familia
+                lista += menus_familia.opciones_ficha(p, pers, lambda: mf.refrescar(False))     # tener un hijo y vuestra familia (familia.py)
                 lista.append(Opcion(tr("Romper la relación"), romper,
                                     ayuda=tr("Lo dejáis al momento, sin pedir confirmación. La relación cae mucho, tu ánimo baja y, si vivíais juntos, se va de casa.")))
             elif r.get("sep"):                                   # separados: reconciliarse o divorciarse (divorcio.py)
@@ -466,6 +468,9 @@ def vida_social(p, directo=None):
                 lista += menus_mejoras.opciones_separados(p, pers, lambda: mf.refrescar(False))
             elif atrae:
                 lista.append(Opcion(tr("Pedirle que sea tu pareja"), pedir, ayuda=tr("Hace falta mucha química. Tener pareja sube tu ánimo cada día, pero hay que cuidarla.")))
+            if j.pareja != pid and p.fam_hijos(pid):
+                from . import menus_familia
+                lista += menus_familia.opciones_ficha(p, pers, lambda: mf.refrescar(False))     # vuestros hijos (familia.py)
             if j.pareja != pid and not r.get("sep"):
                 lista.append(Opcion(tr('Quitar a {nombre} de tu móvil').format(nombre=pers["nombre"]), lambda: quitar_del_movil(pers),
                                     ayuda=tr("Deja de salir en Vida social. No se pierde lo que habéis vivido: al final de la lista, en Personas que has quitado, la puedes recuperar.")))
@@ -534,7 +539,8 @@ def vida_social(p, directo=None):
                     lista.append(Opcion(tr("Invitación de {n}").format(n=pers["nombre"]) + ": " + detalle,
                                         (lambda pers=pers: encuentros.atender_invitacion(p, pers)),
                                         ayuda=tr("Intro para contestar: aceptar el plan o decirle que mejor otro día.")))
-        from . import encuentros
+        from . import encuentros, menus_familia
+        lista += menus_familia.opcion_social(p)                  # tu familia (familia.py, 1.8.3)
         if encuentros.quedadas(p):
             lista.append(Opcion(tr('Tus quedadas: {len}').format(len=(len(encuentros.quedadas(p)))), lambda: encuentros.menu_quedadas(p),
                                 ayuda=tr("Con quién has quedado, dónde y a qué hora. Intro marca el sitio en el GPS; también puedes anularla.")))

@@ -405,6 +405,6 @@ class Policia:
         except (TypeError, ValueError):
             return
         a["salud"] -= n
-        if m.get("cae") or a["salud"] <= 0:
+        if a["salud"] <= 0:                                   # lo decide su salud, no lo que diga el juego (1.8.3)
             del self.agentes[a["id"]]
             self._a_todos({"t": "po_cae", "id": a["id"], "x": round(a["x"], 1), "y": round(a["y"], 1)}, menos=j, mapa=a["m"])

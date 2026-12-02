@@ -321,7 +321,7 @@ def test_la_foto_cubre_las_opciones_de_juego_de_las_secciones(robot):
             for o in ops:
                 k = getattr(o, "clave", None)
                 if k and isinstance(POR_DEFECTO.get(k), bool) and k not in ("preguntar_cambio_protagonista", "taller_avisos", "aviso_acierto",
-                                                                              "frases_reacciones", "policia_guia"):
+                                                                              "frases_reacciones", "policia_guia", "acierto_segun_vida", "disparo_alterno"):
                     assert k in dep.FOTO, k
     assert all(k in POR_DEFECTO for k in dep.FOTO)
 

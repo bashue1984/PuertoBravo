@@ -48,6 +48,9 @@ def guardar(p, motivo="fallo"):
     d["recuperado_de"] = r if r in mj.NUMERADAS else ""
     d["recuperado_motivo"] = motivo
     d.pop("ranura", None)
+    antes = leer()
+    if antes and antes.get("id_partida") != d["id_partida"]:
+        mj._apartar_anterior(RANURA)                             # lo recuperado de otra partida no se pierde: queda como copia (1.8.3)
     try:
         cifrado.escribir_json(mj._archivo(RANURA), d)
     except OSError:

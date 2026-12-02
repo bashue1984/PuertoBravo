@@ -1,0 +1,521 @@
+{
+  "nota": "Los hijos (1.8.3): números y frases (familia), las etapas por las que crece un hijo (etapas_familia) y los momentos que se viven con él (momentos_familia). Los días son días del juego; Opciones, Ritmo de la familia, los acorta o los alarga. Huecos en las frases: {n} el nombre del hijo, de la pareja o de quien corresponda; {o}, {lo}, {el} y {hijo} cambian si es niño o niña; {pa} si tu pareja es mujer; [o|a] según seas protagonista hombre o mujer.",
+  "familia": [
+    {
+      "id": "general",
+      "afinidad_hablar": 65,
+      "citas_hablar": 4,
+      "dudas_afinidad": 85,
+      "no_quiere_prob": 20,
+      "dudas_prob": 30,
+      "propuesta_prob": 4,
+      "concebir_prob": 35,
+      "tratamiento_coste": 2500,
+      "tratamiento_prob": 60,
+      "embarazo_dias": 9,
+      "visitas": 3,
+      "visita_coste": 0,
+      "parto_horas": 3,
+      "parto_escena_horas": 5,
+      "max_hijos": 4,
+      "animo_nacer": 30,
+      "afinidad_parto_tarde": 15,
+      "prestigio_nacer": 2,
+      "adopcion_coste": 1200,
+      "adopcion_visita_dias": 2,
+      "adopcion_espera_dias": 6,
+      "adopcion_retraso_dias": 3,
+      "ritmo_rapido": 0.5,
+      "ritmo_lento": 2,
+      "cuidados_poco": 0.5,
+      "cuidados_mucho": 1.6,
+      "cuidado_inicial": 75,
+      "carino_inicial": 60,
+      "cuidado_bajo": 30,
+      "pareja_ayuda_pct": 40,
+      "carino_dia": 3,
+      "afinidad_descuido": 4,
+      "carino_descuido": 6,
+      "colegio_desde": 7,
+      "colegio_hasta": 10,
+      "salida_desde": 16,
+      "salida_hasta": 19,
+      "colegio_falta_cuidado": 10,
+      "colegio_falta_carino": 5,
+      "medico_dias": 6,
+      "medico_cuidado": 20,
+      "cumple_olvido": 15,
+      "gasto_dias": 7,
+      "pension_hijo": 90,
+      "visita_minutos": 120,
+      "visita_carino": 8,
+      "peligro_estrellas": 3,
+      "peligro_estrellas_pts": 15,
+      "peligro_detencion": 30,
+      "peligro_umbral": 40,
+      "peligro_baja_dia": 5,
+      "retirada_dias": 4,
+      "pregunta_fama": 15,
+      "pregunta_edad": 8,
+      "verdad_carino": -5,
+      "mentira_carino": 2,
+      "evasiva_carino": -2,
+      "mentira_pillada_prob": 10,
+      "mentira_pillada_carino": 20,
+      "nombres_nino": [
+        "Pablo",
+        "Mateo",
+        "Lucas",
+        "Hugo",
+        "Daniel",
+        "Martín",
+        "Leo",
+        "Álvaro",
+        "Marcos",
+        "Bruno"
+      ],
+      "nombres_nina": [
+        "Lucía",
+        "Martina",
+        "Sofía",
+        "Paula",
+        "Julia",
+        "Valeria",
+        "Alba",
+        "Carmen",
+        "Noa",
+        "Vega"
+      ],
+      "frases_quiere": [
+        "{n} se queda callad{pa} un momento y sonríe: «Llevo tiempo pensándolo. Sí, quiero tener un hijo contigo.»"
+      ],
+      "frases_dudas": [
+        "{n} te coge de la mano: «Me hace ilusión, pero aún no. Cuando estemos todavía mejor, lo hablamos otra vez.»"
+      ],
+      "frases_no_quiere": [
+        "{n} niega con la cabeza, con cariño: «Te quiero, pero no quiero tener hijos. Nunca lo he querido.»"
+      ],
+      "frases_pronto": [
+        "{n} se ríe, algo nervios{pa}: «¿Hijos? Vamos poco a poco, que aún nos estamos conociendo.»"
+      ],
+      "frases_propuesta": [
+        "{n} te dice, medio en broma y medio en serio, que le gustaría tener un hijo contigo. Cuando quieras, habladlo en su ficha."
+      ],
+      "frases_embarazo_pareja": [
+        "{n} te espera con una prueba de embarazo en la mano y los ojos brillantes: «¡Vamos a tener un bebé!»"
+      ],
+      "frases_embarazo_tu": [
+        "Una prueba de embarazo, dos rayas. Se lo cuentas a {n}, que te abraza sin decir nada: vais a tener un bebé."
+      ],
+      "frases_rompe_aguas_pareja": [
+        "¡Te llama {n}: ha roto aguas! Ve al hospital cuanto antes; tienes unas {horas} horas."
+      ],
+      "frases_rompe_aguas_tu": [
+        "¡Has roto aguas! Ve al hospital cuanto antes; tienes unas {horas} horas. {n} va para allá."
+      ],
+      "frases_parto_sin_ti": [
+        "No llegaste a tiempo: {n} ha dado a luz sin ti. Te espera para que conozcas al bebé y le pongáis nombre."
+      ],
+      "frases_parto_ambulancia": [
+        "No llegas al hospital: una ambulancia te recoge y {n} va contigo. El parto es en el hospital."
+      ],
+      "frases_descuido_pareja": [
+        "{pareja} te dice que {n} te echa de menos: últimamente no le haces caso y lo nota.",
+        "{pareja} está cansad{pa} de ocuparse de todo: {n} necesita también de ti."
+      ],
+      "frases_descuido_hijo": [
+        "{n} está triste y apagad{o}: hace días que nadie le hace caso."
+      ],
+      "frases_colegio_falta_pareja": [
+        "{pareja} ha llevado a {n} al colegio: hoy te tocaba a ti."
+      ],
+      "frases_colegio_falta": [
+        "{n} no ha ido hoy al colegio: nadie le llevó."
+      ],
+      "frases_recoger_falta_pareja": [
+        "{pareja} ha ido a recoger a {n} al colegio: te estuvo esperando en la puerta."
+      ],
+      "frases_recoger_falta": [
+        "Del colegio llaman: nadie ha ido a recoger a {n}. Una maestra se queda con {el} hasta que llega un vecino."
+      ],
+      "frases_recordar_colegio": [
+        "Son las {hora}: hora de llevar a {n} al colegio."
+      ],
+      "frases_recordar_recoger": [
+        "A las {hora} sale {n} del colegio: alguien tiene que ir a recogerl{lo}."
+      ],
+      "frases_cumple": [
+        "¡Hoy es el cumpleaños de {n}: cumple {anios}! Celébralo con {el} antes de que acabe el día."
+      ],
+      "frases_cumple_olvido": [
+        "Se te pasó el cumpleaños de {n}. No dice nada, pero lo nota."
+      ],
+      "frases_etapa_nino": [
+        "{n} ya no es un bebé: ahora es {hijo} que corre por toda la casa y pregunta por todo."
+      ],
+      "frases_etapa_adolescente": [
+        "{n} ya es adolescente: menos abrazos, más puerta cerrada y mucha música."
+      ],
+      "frases_etapa_adulto": [
+        "{n} ya es adult{o}: tiene su vida. Llámal{lo} de vez en cuando; le hará ilusión."
+      ],
+      "frases_gasto": [
+        "Pañales, comida, ropa y colegio: criar a tus hijos te cuesta {euros} euros esta semana."
+      ],
+      "frases_pension": [
+        "Pagas {euros} euros de pensión de alimentos por vuestros hijos."
+      ],
+      "frases_aviso_servicios": [
+        "Llaman a tu puerta los servicios sociales: han oído cosas de esta casa y les preocupa {n}. Te avisan con buenas palabras: si sigue habiendo peligro, tendrán que intervenir."
+      ],
+      "frases_retirada": [
+        "Los servicios sociales se llevan a {n} unos días con {quien}, mientras tu casa no sea un lugar seguro. Puedes llamarl{lo}; volverá cuando las cosas se calmen."
+      ],
+      "frases_vuelve": [
+        "Los servicios sociales te devuelven a {n}: la casa vuelve a ser un lugar tranquilo. {n} entra corriendo a su cuarto."
+      ],
+      "frases_separacion": [
+        "Vuestros hijos se quedan una semana con cada uno mientras dura la separación."
+      ],
+      "frases_custodia_compartida": [
+        "La custodia de vuestros hijos es compartida: una semana con cada uno."
+      ],
+      "frases_custodia_pareja": [
+        "La custodia de vuestros hijos es para {pareja}; tú los verás cuando quieras y pagarás {euros} euros de pensión de alimentos cada {dias} días por cada uno."
+      ],
+      "frases_adopcion_lista": [
+        "Te llaman de los servicios sociales: hay {hijo} esperando una familia. Id a conocerl{lo}."
+      ],
+      "frases_adopcion_retraso": [
+        "El informe de la visita no es bueno: la adopción se retrasa unos días."
+      ],
+      "frases_visita": [
+        "Pasas la tarde con {n}: un paseo por el puerto, un helado y mucha charla. Al despediros, no te suelta la mano."
+      ],
+      "frases_mentira_pillada": [
+        "{n} ha oído lo que se dice de ti en la calle. Te mira de otra manera: sabe que le mentiste."
+      ]
+    }
+  ],
+  "etapas_familia": [
+    {
+      "id": "bebe",
+      "nombre": "bebé",
+      "dias": 4,
+      "edad_desde": 0,
+      "edad_hasta": 2,
+      "gasto_semana": 70,
+      "cuidado_dia": 25,
+      "frases_charla": [
+        "{n} te agarra un dedo y no lo suelta. Balbucea algo que parece tu nombre."
+      ]
+    },
+    {
+      "id": "nino",
+      "nombre": "niño",
+      "nombre_f": "niña",
+      "dias": 10,
+      "edad_desde": 3,
+      "edad_hasta": 12,
+      "gasto_semana": 90,
+      "cuidado_dia": 18,
+      "frases_charla": [
+        "{n} te cuenta lo que ha hecho hoy en el colegio sin respirar entre una cosa y otra.",
+        "{n} te pregunta por qué el mar es salado, y luego por qué el cielo es azul, y luego por qué."
+      ]
+    },
+    {
+      "id": "adolescente",
+      "nombre": "adolescente",
+      "dias": 6,
+      "edad_desde": 13,
+      "edad_hasta": 17,
+      "gasto_semana": 110,
+      "cuidado_dia": 12,
+      "frases_charla": [
+        "{n} se quita un auricular para escucharte. Al final se ríe de algo que dices, aunque no quiera."
+      ]
+    },
+    {
+      "id": "adulto",
+      "nombre": "adulto",
+      "nombre_f": "adulta",
+      "dias": 0,
+      "edad_desde": 18,
+      "edad_hasta": 18,
+      "gasto_semana": 0,
+      "cuidado_dia": 0,
+      "frases_charla": [
+        "Hablas un rato con {n}: te cuenta cómo le va la vida, y te da las gracias por llamar."
+      ]
+    }
+  ],
+  "momentos_familia": [
+    {
+      "id": "cuidar",
+      "nombre": "Cambiarle el pañal y bañarle",
+      "etapas": [
+        "bebe"
+      ],
+      "minutos": 30,
+      "cuidado": 20,
+      "carino": 3,
+      "sonido": "bebe_balbuceo",
+      "ayuda": "Lo que más necesita un bebé. Una vez al día.",
+      "frases": [
+        "Le cambias el pañal a {n} y le das un baño templado. Chapotea y se ríe."
+      ],
+      "finales": [
+        "{n} huele a limpio y se queda tranquil{o}."
+      ]
+    },
+    {
+      "id": "biberon",
+      "nombre": "Darle el biberón",
+      "etapas": [
+        "bebe"
+      ],
+      "minutos": 20,
+      "cuidado": 15,
+      "carino": 4,
+      "sonido": "bebe_balbuceo",
+      "ayuda": "Le da de comer. Una vez al día.",
+      "frases": [
+        "Calientas el biberón y lo pruebas en la muñeca. {n} se lo toma a sorbitos, mirándote."
+      ],
+      "finales": [
+        "Se le escapa un eructo y se queda dormid{o} en tus brazos."
+      ]
+    },
+    {
+      "id": "dormir",
+      "nombre": "Dormirle con una nana",
+      "etapas": [
+        "bebe"
+      ],
+      "minutos": 20,
+      "cuidado": 10,
+      "carino": 6,
+      "sonido": "nana_cajita",
+      "ayuda": "Una cajita de música y un poco de paciencia.",
+      "frases": [
+        "Das cuerda a la cajita de música y meces a {n} despacio."
+      ],
+      "finales": [
+        "Se le cierran los ojos poco a poco. Duerme."
+      ]
+    },
+    {
+      "id": "comer",
+      "nombre": "Comer juntos",
+      "etapas": [
+        "nino",
+        "adolescente"
+      ],
+      "minutos": 40,
+      "cuidado": 15,
+      "carino": 4,
+      "sonido": "comer",
+      "ayuda": "Le da de comer y se habla de todo un poco. Una vez al día.",
+      "frases": [
+        "Ponéis la mesa entre los dos y coméis juntos."
+      ],
+      "finales": [
+        "{n} recoge su plato sin que se lo pidas. Algo es algo."
+      ]
+    },
+    {
+      "id": "jugar",
+      "nombre": "Jugar con {n}",
+      "etapas": [
+        "bebe",
+        "nino"
+      ],
+      "minutos": 45,
+      "cuidado": 8,
+      "carino": 8,
+      "sonido": "nino_risa",
+      "ayuda": "Eliges a qué jugáis. Os acerca mucho.",
+      "opciones": [
+        "al escondite",
+        "a la pelota en el pasillo",
+        "a construir una torre",
+        "a los piratas"
+      ],
+      "frases": [
+        "Jugáis {opcion}. {n} se ríe a carcajadas."
+      ],
+      "finales": [
+        "Acabáis en el suelo, sin aliento, riéndoos."
+      ]
+    },
+    {
+      "id": "cuento",
+      "nombre": "Leerle un cuento",
+      "etapas": [
+        "bebe",
+        "nino"
+      ],
+      "minutos": 20,
+      "cuidado": 6,
+      "carino": 7,
+      "sonido": "cuento_pagina",
+      "ayuda": "Eliges el cuento. Antes de dormir es cuando más le gusta.",
+      "opciones": [
+        "el de la ballena que quería volar",
+        "el del faro que no se apagaba",
+        "el del gato marinero",
+        "uno que te inventas"
+      ],
+      "frases": [
+        "Abres el libro y le lees a {n} {opcion}. Pone voces contigo."
+      ],
+      "finales": [
+        "«Otro», pide {n}. Mañana, le dices."
+      ]
+    },
+    {
+      "id": "deberes",
+      "nombre": "Ayudarle con los deberes",
+      "etapas": [
+        "nino",
+        "adolescente"
+      ],
+      "minutos": 40,
+      "cuidado": 10,
+      "carino": 4,
+      "sonido": "cuento_pagina",
+      "ayuda": "Una hora de cuentas y de redacciones. Le va mejor en el colegio.",
+      "frases": [
+        "Os sentáis con los deberes de {n}: cuentas, una redacción y un mapa."
+      ],
+      "finales": [
+        "Lo terminan entre los dos. {n} cierra el cuaderno con cara de alivio."
+      ]
+    },
+    {
+      "id": "paga",
+      "nombre": "Darle la paga",
+      "etapas": [
+        "adolescente"
+      ],
+      "minutos": 5,
+      "cuidado": 5,
+      "carino": 5,
+      "coste": 20,
+      "sonido": "caja",
+      "ayuda": "Un poco de dinero para sus cosas, una vez al día.",
+      "frases": [
+        "Le das la paga a {n}, que la guarda sin contarla."
+      ],
+      "finales": [
+        "«Gracias», dice. Y esta vez lo dice mirándote."
+      ]
+    },
+    {
+      "id": "colegio",
+      "especial": "colegio",
+      "nombre": "Llevarle al colegio",
+      "etapas": [
+        "nino"
+      ],
+      "minutos": 40,
+      "cuidado": 12,
+      "carino": 4,
+      "sonido": "colegio_timbre",
+      "ayuda": "Por la mañana, entre semana. Si no le lleva nadie, no va.",
+      "frases": [
+        "Le pones la mochila a {n} y salís de casa de la mano.",
+        "Vais andando al colegio; {n} te cuenta un sueño muy raro por el camino."
+      ],
+      "finales": [
+        "Suena el timbre. {n} entra corriendo y se da la vuelta para decirte adiós."
+      ]
+    },
+    {
+      "id": "recoger",
+      "especial": "recoger",
+      "nombre": "Ir a recogerle al colegio",
+      "etapas": [
+        "nino"
+      ],
+      "minutos": 45,
+      "cuidado": 10,
+      "carino": 5,
+      "sonido": "colegio_timbre",
+      "ayuda": "Por la tarde, entre semana, estés donde estés: vas, le recoges y volvéis a casa.",
+      "frases": [
+        "Esperas en la puerta del colegio con los demás padres y madres."
+      ],
+      "finales": [
+        "{n} sale corriendo y se te tira encima. Volvéis a casa con la merienda."
+      ]
+    },
+    {
+      "id": "medico",
+      "especial": "medico",
+      "nombre": "Llevarle al médico",
+      "etapas": [
+        "bebe",
+        "nino",
+        "adolescente"
+      ],
+      "minutos": 60,
+      "cuidado": 20,
+      "carino": 2,
+      "sonido": "puerta_entrar",
+      "ayuda": "En el hospital: la revisión con el pediatra cada pocos días.",
+      "frases": [
+        "Esperáis en la sala del pediatra. {n} mira los peces de la pecera."
+      ],
+      "finales": [
+        "«Está estupendamente», dice el pediatra. {n} sale con una pegatina."
+      ]
+    },
+    {
+      "id": "hablar",
+      "especial": "hablar",
+      "nombre": "Hablar con {n}",
+      "etapas": [
+        "nino",
+        "adolescente",
+        "adulto"
+      ],
+      "minutos": 20,
+      "cuidado": 5,
+      "carino": 5,
+      "sonido": "",
+      "ayuda": "Un rato de charla. Puede salir lo que no esperas.",
+      "frases": [],
+      "finales": []
+    },
+    {
+      "id": "cumple",
+      "especial": "cumple",
+      "nombre": "Celebrar su cumpleaños",
+      "etapas": [
+        "bebe",
+        "nino",
+        "adolescente"
+      ],
+      "minutos": 90,
+      "cuidado": 10,
+      "carino": 15,
+      "coste": 120,
+      "sonido": "cumple_fiesta",
+      "opciones": [
+        "una bicicleta",
+        "un libro de aventuras",
+        "un balón",
+        "unos auriculares"
+      ],
+      "ayuda": "Solo el día de su cumpleaños: la tarta, las velas y un regalo.",
+      "frases": [
+        "Sacas la tarta con las velas encendidas y cantáis el cumpleaños feliz."
+      ],
+      "finales": [
+        "{n} sopla las velas con todas sus fuerzas y abre tu regalo: {opcion}. Aplausos."
+      ]
+    }
+  ]
+}

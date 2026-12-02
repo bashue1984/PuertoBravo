@@ -887,6 +887,8 @@ def _a_llamar_patrulla(p, t):
 def _a_llamar_helicoptero(p, t):
     if p.cfg["sin_policia"] or not p.mundo.policia or "helicoptero" not in p.modelos:
         raise _NoSePuede(tr("Aquí no hay helicóptero de la policía."))
+    if not p.heli_activo():
+        raise _NoSePuede(tr("Aquí no puede venir el helicóptero de la policía."))
     if p.heli is not None:
         raise _NoSePuede(tr("El helicóptero ya está aquí."))
     p.j.puntos_busqueda = max(p.j.puntos_busqueda, 20)
@@ -918,6 +920,7 @@ def _quitar_personas(p, cond):
                 p.objetivo = None
             if getattr(q, "canal", None) is not None:
                 q.canal.parar()
+            q.muerto, q.salud = True, 0.0     # que cuente como fuera en las misiones, las guerras y el GPS (1.8.3)
             p.personas.remove(q)
             n += 1
     return n
@@ -1082,6 +1085,10 @@ def _conquistar(p, b):
     j = p.j
     if b["id"] in j.territorios:
         return False
+    from . import foro_183c
+    if foro_183c.motivo_barrio(p, b):            # de tu otra vida y se respetan (1.8.3)
+        return False
+    foro_183c.al_conquistar(p, b["id"], b["nombre"])
     j.territorios.append(b["id"])
     j.barrios_banda.pop(b["id"], None)
     return True
@@ -1091,6 +1098,11 @@ def _a_conquistar_barrio(p, t):
     if p.mundo.tipo != "ciudad":
         raise _NoSePuede(tr("Aquí no hay barrios de bandas."))
     b = p.mundo.barrio(*p.pos())
+    if b["id"] not in p.j.territorios:
+        from . import foro_183c
+        motivo = foro_183c.motivo_barrio(p, b)
+        if motivo:
+            raise _NoSePuede(motivo)
     if not _conquistar(p, b):
         raise _NoSePuede(tr("Este barrio ya es tuyo."))
     return tr("{barrio} es tuyo.").format(barrio=b["nombre"])

@@ -198,7 +198,7 @@ class Adultos:
     def consumir(self, ident, de_inventario=True):
         j = self.j
         s = self.sustancia(ident)
-        if s is None:
+        if s is None or self.fam_bloquea_sustancias():         # embarazada, nada (familia.py)
             return
         if de_inventario:
             if j.sustancias.get(ident, 0) <= 0:
@@ -360,6 +360,9 @@ class Adultos:
         """Se acaba una relación, la dejes tú o te deje: pasa a ex y se apunta el día, para los días de hielo (hielo_ex)."""
         r["estado"] = "ex"
         r["ruptura_dia"] = self.dia
+        hijos = self.fam_ruptura(r)                              # vuestros hijos: la custodia (familia.py)
+        if hijos:
+            self.decir(hijos)
 
     def relacion_ia_txt(self, pid):
         """Lo que sois el jugador y esta persona, para la IA de conversación (foro, 1.8.1: tu mujer o tu marido contestaba
@@ -394,7 +397,7 @@ class Adultos:
                               (" " + tr('Os fuisteis a vivir juntos {hace}.').format(hace=hace(j.convive_desde)) if getattr(j, "convive_desde", None) is not None else ""))
             else:
                 partes.append(tr("No vivís juntos."))
-            partes.append(tr("No tenéis hijos."))
+            partes.append(self.fam_ia_txt(pid))                  # los hijos, el embarazo o la adopción (familia.py)
             partes.append(tr('Cómo os va ahora: {txt}.').format(txt=self.afinidad_txt(r)))
         elif r.get("estado") == "ex":
             partes.append(tr('{yo} fue tu pareja, pero lo dejasteis.').format(yo=yo) +

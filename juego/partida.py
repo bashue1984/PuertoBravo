@@ -84,6 +84,7 @@ from .pasajeros import Pasajeros
 from .agenda import Agenda
 from .marcadores import Marcadores
 from .ayudas_juego import AyudasJuego
+from .familia import Familia
 
 UMBRAL_ESTRELLAS = [1, 4, 8, 13, 20]
 
@@ -133,7 +134,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
               Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado,
               Alquiler, Mochila, Bolsa, Capo, Imperio, Persecucion, Recompensas, Tuneo, Acrobacias, Escuelas, Pecios, Limpieza, Tactica, Defensa, Iglesias, Estadio, Universidad, Biblioteca, TrabajosMundo, Museos, Justicia, Talleres, TallerRed, BandaPropia, VehiculosCalle, VidaProtagonista,
               Ceder, Divorcio, RoboGuardias, Trucos, Detenidos, Astillero, Espectaculos, Funeraria, Aliento, Motos, Pasajeros,
-              Agenda, Marcadores, AyudasJuego):
+              Agenda, Marcadores, AyudasJuego, Familia):
     pausa_mundo = False
 
     def __init__(self, app, guardado=None, personaje=None):
@@ -874,6 +875,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             j.x, j.y = self.mundo.punto_libre(x, y)
         for p in self.personas:
             p.x, p.y = self.mundo.punto_libre(x + random.uniform(-3, 3), y + random.uniform(-3, 3))
+        if j.perro and not j.perro_en_casa and self.mundo.tipo != "mar" and self.perro() is None:
+            self.crear_perro()                                   # el que se quedó en el barco vuelve contigo al pisar tierra (1.8.3)
         self._crear_casetes()
         if not getattr(self, "en_servidor", False):
             self._reponer_veh_fuera()
@@ -1794,6 +1797,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             accion = (tr("gira a la derecha") if giro > 0 else tr("gira a la izquierda")) + tr(' por {via}').format(via=(via))
         else:
             accion = tr('gira hacia el {cardinal} por {via}').format(cardinal=(M.cardinal(r2)), via=(via))
+        g["corto"] = (clave, tr('En {metros}, {accion}.').format(metros=(M.metros(d1)), accion=(accion)))     # para recordarlo en el cruce, en cualquier idioma (1.8.3)
         return (clave, tr('{pre}En {metros}, {accion}. Faltan {metros2} hasta {nombre}.').format(pre=(pre), metros=(M.metros(d1)), accion=(accion), metros2=(M.metros(total)), nombre=(g['nombre'])))
 
     def giro_gps(self):
@@ -1860,7 +1864,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                     p1 = (clave[0], clave[1])
                     if math.hypot(p1[0] - x, p1[1] - y) < (40 if self.j.veh else 10):
                         g["recordado"] = clave
-                        self.decir(texto.split(". Faltan")[0].replace("Da media vuelta: frena y pulsa U. ", "").rstrip(".") + ".")
+                        corto = g.get("corto")
+                        self.decir(corto[1] if corto and corto[0] == clave else texto)
         # baliza sonora hacia el siguiente punto
         if not self.cfg["baliza"] or not g["ruta"]:
             return
@@ -2339,6 +2344,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_ayudas(dt)                               # cómo va el enemigo fijado (ayudas_juego.py)
         self.actualizar_defensa(dt)                              # el gas pimienta: quien lo ha recibido tose hasta que se le pasa (defensa.py)
         self.actualizar_iglesias(dt)                             # las campanas de misa y la banda de la procesión (iglesias.py)
+        self.actualizar_familia(dt)                              # el parto que llega y los avisos del colegio (familia.py, 1.8.3)
         self.actualizar_vida_prot(dt)                            # lo que comenta la gente de tu aspecto y tus otros protagonistas en la calle
         self.actualizar_trucos(dt)                               # lo que se mueve solo con los trucos puestos (trucos_mundo.py)
         self.actualizar_estadio(dt)                              # el público del Municipal cuando juega en casa el Atlético (estadio.py)
@@ -2459,6 +2465,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.dia_funeraria()                                     # los tuyos que cayeron y nadie despidió (funeraria.py, 1.8.3)
         self.dia_ceder()                                         # desde cuándo es tuyo cada negocio, para la marca al cederlo (ceder.py)
         self.dia_divorcio()                                      # los trámites del divorcio, la firma y la pensión (divorcio.py)
+        self.dia_familia()                                       # tus hijos: crecer, cuidarlos, cumpleaños, gastos y servicios sociales (familia.py)
         from . import sistemas
         sistemas.paga(self)
         sistemas.sucesos_territorio(self)

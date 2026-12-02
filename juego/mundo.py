@@ -44,16 +44,16 @@ def dir_de_rumbo(grados):
 def texto_relativo(rel):
     """Describe un ángulo relativo (-180..180) en palabras."""
     a = abs(rel)
-    lado = "derecha" if rel > 0 else "izquierda"
+    lado = tr("derecha") if rel > 0 else tr("izquierda")
     if a <= 22:
-        return "delante"
+        return tr("delante")
     if a <= 67:
         return tr("delante a la ") + lado
     if a <= 112:
         return tr("a la ") + lado
     if a <= 157:
         return tr("detrás a la ") + lado
-    return "detrás"
+    return tr("detrás")
 
 
 def texto_reloj(rel):
@@ -145,6 +145,9 @@ SECCIONES_FORO_183C = ("foro_183c",)
 # La agenda del móvil, los marcadores, las ayudas al volante y en el combate y la ventana para baja visión (agenda_ayudas.json, 1.8.3):
 # agenda.py, marcadores.py, ayudas_juego.py y baja_vision.py
 SECCIONES_AGENDA_AYUDAS = ("agenda", "ideas_ahora", "marcadores_personales", "ayudas_juego", "temas_pantalla")
+# Los hijos (familia.json, familia.py, 1.8.3): los números, las frases y los nombres de ejemplo, las etapas por las que
+# crece un hijo y los momentos que se viven con él
+SECCIONES_FAMILIA = ("familia", "etapas_familia", "momentos_familia")
 # Los trucos (trucos.json, trucos.py, 1.8.2): los números y las frases, las categorías, la lista de trucos y sus armas. Un mod
 # puede quitar un truco ("disponible": false) o cambiar sus cantidades y textos, pero no añadir código
 SECCIONES_TRUCOS = ("ajustes_trucos", "categorias_trucos", "trucos", "armas_trucos")
@@ -455,6 +458,13 @@ def cargar_datos(con_mods=True, traducir=True):
         v = f183c.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
     try:
+        fam = _leer_json(os.path.join(rutas.DATOS, "familia.json"))
+    except (OSError, ValueError):
+        fam = {}                                               # unos datos antiguos, sin el archivo: los hijos valen lo de serie
+    for clave in SECCIONES_FAMILIA:
+        v = fam.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
         mej = _leer_json(os.path.join(rutas.DATOS, "mejoras_foro.json"))
     except (OSError, ValueError):
         mej = {}                                               # unos datos antiguos, sin el archivo: ceder, los guardias y el divorcio valen lo de serie
@@ -518,7 +528,7 @@ def cargar_datos(con_mods=True, traducir=True):
                 apuntar_sin_conexion(d, mod)
             for nuevo in mod.get("gente", []) if isinstance(mod.get("gente", []), list) else []:      # las listas de la gente se suman, o se sustituyen si el mod lo pide
                 d["gente"] = [gente.fusionar_gente(d["gente"][0] if d["gente"] else {}, nuevo)]
-            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS:
+            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA:
                 for nuevo in mod.get(clave, []):
                     lista = d[clave]
                     ident = nuevo.get("id")
@@ -635,6 +645,7 @@ def configurar_modulos(d):
     from . import aliento, motos, pasajeros                    # noqa: F401  (cansarse al correr, caerse de la moto y las puertas: apuntan sus ajustes al cargarse)
     from . import accesibilidad                                # la velocidad del juego, el tiempo de más y los reflejos (1.8.3): apunta sus ajustes al cargarse
     from . import agenda, ayudas_juego, baja_vision, marcadores      # noqa: F401  (la agenda, los marcadores y las ayudas de la 1.8.3: apuntan sus ajustes al cargarse)
+    from . import familia                                      # noqa: F401  (los hijos: apunta sus ajustes al cargarse)
     from . import agente, ajustes, alquiler, atracos, bolsa, capo, compra, contratos, convivencia, dependiente, desguace, domicilio, encuentros, escolta, honrado, locales, mochila, necesidades, ocio, pactos, persecucion, reacciones, recompensas, reconquista, vestuario      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
     from . import defensa                                      # noqa: F401  (el gas pimienta: apunta sus ajustes al cargarse)
     ajustes.configurar_todos(d)
@@ -660,6 +671,7 @@ def configurar_modulos(d):
     accesibilidad.configurar(d)                                # los perfiles de ayudas del asistente del primer arranque (1.8.3)
     agenda.configurar(d)                                       # las ideas para ahora de la agenda del móvil (1.8.3)
     baja_vision.configurar(d)                                  # los colores de la ventana para baja visión (1.8.3)
+    familia.configurar(d)                                      # las etapas de los hijos y los momentos con ellos (1.8.3)
     return d
 
 

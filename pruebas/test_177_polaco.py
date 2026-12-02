@@ -41,7 +41,7 @@ def test_el_polaco_esta_completo_y_se_reconoce():
 def test_cada_traduccion_polaca_vale_en_el_juego():
     malos = []
     for k, v in _catalogo().items():
-        if _huecos(v) - _huecos(k) - {"o", "a", "e", "os", "as"}:
+        if _huecos(v) - _huecos(k) - {"o", "a", "e", "os", "as", "h", "p"}:      # h y p: {h:él|ella} y {p:él|ella}, de los hijos (familia.py)
             malos.append(("hueco", k))
         if ("%s" in k or "%d" in k) and re.findall(r"%[sd]", k.replace("%%", "")) != re.findall(r"%[sd]", v.replace("%%", "")):
             malos.append(("%", k))

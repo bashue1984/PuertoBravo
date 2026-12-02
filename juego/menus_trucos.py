@@ -336,6 +336,7 @@ def _persona(p, q, padre):
         if p.objetivo is q:
             p.objetivo = None
         if q in p.personas:
+            q.muerto, q.salud = True, 0.0     # que cuente como fuera en las misiones y las guerras (1.8.3)
             p.personas.remove(q)
         hecho(tr("{n} se va.").format(n=q.nombre))
     mm = Menu(app, q.nombre, [Opcion(tr("Curarla o levantarla"), curar, callado=True, ayuda=tr("Le devuelve la salud entera; si estaba caída, se levanta.")), Opcion(tr("Traerla a tu lado"), traer, callado=True, ayuda=tr("La pone a un par de metros de ti.")),

@@ -195,6 +195,9 @@ POR_DEFECTO = {
     "justicia_carcel": False,      # el juicio y la cárcel (1.8.1): fianza, abogado, juicio vivido, la vida en Monteferro, fugas y contactos; con no, la detención de siempre
     "ceder_negocios": True,        # ceder un negocio tuyo y devolverlo a como estaba, con su recompensa (issue 74, 1.8.2, ceder.py)
     "separacion_divorcio": True,   # al romper un matrimonio, separación y divorcio con su reparto; con no, como antes (1.8.2, divorcio.py)
+    "tener_hijos": False,          # los hijos de las parejas (1.8.3, issue 78, familia.py): embarazo o adopción, crianza, custodia
+    "familia_ritmo": "normal",     # cuánto duran el embarazo y las etapas de los hijos: normal, rapido o lento (familia.py)
+    "familia_cuidados": "normal",  # cuánto te necesitan tus hijos: normal, poco, mucho o nada (familia.py)
     "guardias_robo": False,        # los vigilantes de una misión de sigilo te persiguen al coger lo que guardaban (1.8.2, robo_guardias.py)
     "vida_iglesias": True,         # la vida en las iglesias (1.8.1): misa, confesión, fiestas, coro, boda por la iglesia y, por el lado oscuro, el cepillo y la congregación
     "boda_iglesia_casados": True,  # casarse por la iglesia también después de la boda civil, con su ceremonia aparte (1.8.3)
@@ -249,6 +252,8 @@ OPCIONES = {
     "aliados_policia": ["defensa", "nunca", "siempre"],
     "busqueda_laboratorio": ["relacionan", "nunca", "siempre"],
     "barrios_otras_vidas": ["respetar", "rivales"],
+    "familia_ritmo": ["normal", "rapido", "lento"],
+    "familia_cuidados": ["normal", "poco", "mucho", "nada"],
     "ia_servicio": ["auto", "local", "gemini", "otro", "openai", "anthropic"],
 }
 
@@ -267,6 +272,8 @@ class Config:
                 base = os.path.splitext(origen)[0]
                 origen = next((base + e for e in (".json", rutas.EXT_CONFIG) if os.path.exists(base + e)), origen)
             datos = cifrado.leer_json(origen)
+            if not isinstance(datos, dict):                   # editado a mano y no es un objeto: como si no hubiera (1.8.3)
+                raise ValueError("config no es un objeto")
             for k, val in datos.items():
                 if k in POR_DEFECTO and isinstance(val, type(POR_DEFECTO[k])):
                     self.v[k] = val

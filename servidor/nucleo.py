@@ -1335,8 +1335,8 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres):
             j.rumbo, j.vel = rumbo, vel
             j.veh = e.get("v") if e.get("v") in self.mundo["modelos"] else ("utilitario" if e.get("v") else None)
             j.salud = max(0.0, min(999.0, finito(e.get("sa", j.salud))))
-            j.dinero = max(0, int(e.get("di", j.dinero)))
-            j.banco = max(0, int(e.get("ba", j.banco)))
+            j.dinero = max(0, int(finito(e.get("di", j.dinero))))     # finito: un infinito no deja el estado a medias (1.8.3)
+            j.banco = max(0, int(finito(e.get("ba", j.banco))))
             self._cuadrar_saldo(j)
             j.arma = e.get("ar") if e.get("ar") in self.mundo["armas"] else "punos"
             if j.arma == "punos" and isinstance(e.get("ar"), str) and e.get("ar") not in ("", "punos") and self.mundo["armas"]:
@@ -2543,7 +2543,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres):
         motivo = None
         if not si(self.cfg["pvp"]):
             motivo = es("En este servidor no hay combate entre jugadores.")
-        elif a.mapa != o.mapa:
+        elif a.mapa != o.mapa or a.mapa is None:
             motivo = es("Ya no está aquí.")
         elif a.pasivo:
             motivo = es("Estás en modo pasivo: no puedes herir a nadie.")

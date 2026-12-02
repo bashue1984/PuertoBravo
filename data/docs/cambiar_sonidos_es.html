@@ -19,7 +19,7 @@ li { margin-bottom: .3em; }
 <h2>1. Dónde está cada cosa</h2>
 <ul>
 <li><code>data\sonidos</code>: todos los efectos de sonido, repartidos en subcarpetas.</li>
-<li><code>data\sonidos\por_defecto</code>: los sonidos de serie, un archivo por sonido. Son 592 archivos. Si falta alguno o lo borras, el juego lo vuelve a crear.</li>
+<li><code>data\sonidos\por_defecto</code>: los sonidos de serie, un archivo por sonido. Son 602 archivos. Si falta alguno o lo borras, el juego lo vuelve a crear.</li>
 <li><code>data\radio</code>: la música de las emisoras, un archivo por emisora.</li>
 <li><code>data\radio\mi_musica</code>: tu propia emisora. Copia aquí las canciones que quieras.</li>
 <li><code>data\musica</code>: la música de ambiente, con una carpeta por situación y varias piezas en cada una.</li>
@@ -55,7 +55,7 @@ li { margin-bottom: .3em; }
 <p>Cada grabación viene a un volumen distinto. Para que eso no estropee el equilibrio del juego, al cargar un sonido que has cambiado el juego lo lleva al mismo nivel que tenía el original: mide el tramo más fuerte de tu archivo, lo compara con el del sonido original y lo sube o lo baja lo que haga falta, sin dejar que sature. Así unos pasos no pueden quedar más fuertes que un disparo, ni una baliza inaudible. Se puede desactivar en Opciones, Sonido y música, Igualar el volumen de los sonidos cambiados.</p>
 <p>Si aun así un sonido concreto te parece fuerte o flojo, ve a Opciones, Sonido y música, Ajustar el volumen de cada sonido. Están todos, por los mismos grupos que la lista del final de este documento: Intro lo hace sonar y las flechas izquierda y derecha lo bajan o lo suben, del 30 al 200 por ciento. Buscar un sonido lo encuentra por una palabra de su nombre, sin tener que saber en qué grupo está. El menú dice cuántos sonidos tienes cambiados, en total y en cada grupo, y deja devolver a su volumen de serie uno solo, un grupo entero o todos. El ajuste se guarda con tus opciones y va por el nombre del archivo, así que no se pierde al actualizar el juego.</p>
 <h3>Escuchar cualquier sonido dentro del juego</h3>
-<p>En el menú principal y en el de pausa, Aprender los sonidos tiene los 592 sonidos del juego: primero el grupo Los más importantes, después Buscar un sonido y después todos, por los mismos grupos que la lista del final de este documento y en el mismo orden. Entra en un grupo y pulsa Intro sobre un sonido: el juego dice cómo se llama y qué significa, y lo hace sonar a él solo, con el pack que tengas puesto. Con Buscar un sonido escribes una palabra, por ejemplo sirena, y salen todos los que la tienen en el nombre o en la explicación, con tildes o sin ellas. Sirve para comprobar cómo ha quedado una grabación tuya sin tener que provocar el sonido jugando.</p>
+<p>En el menú principal y en el de pausa, Aprender los sonidos tiene los 602 sonidos del juego: primero el grupo Los más importantes, después Buscar un sonido y después todos, por los mismos grupos que la lista del final de este documento y en el mismo orden. Entra en un grupo y pulsa Intro sobre un sonido: el juego dice cómo se llama y qué significa, y lo hace sonar a él solo, con el pack que tengas puesto. Con Buscar un sonido escribes una palabra, por ejemplo sirena, y salen todos los que la tienen en el nombre o en la explicación, con tildes o sin ellas. Sirve para comprobar cómo ha quedado una grabación tuya sin tener que provocar el sonido jugando.</p>
 
 <h2>3. Packs de sonidos</h2>
 <p>Un pack es una carpeta con archivos que se llaman igual que los sonidos del juego. Los packs van dentro de <code>data\sonidos</code>, cada uno en su subcarpeta, al lado de <code>por_defecto</code>, y se eligen dentro del juego en Opciones, Sonido y música, Pack de sonidos, con las flechas izquierda y derecha. El cambio se oye al momento y no toca tus archivos de <code>data\sonidos\por_defecto</code>: para volver atrás, elige «por defecto».</p>
@@ -64,7 +64,7 @@ li { margin-bottom: .3em; }
 <li>El volumen de cada sonido del pack se iguala al del original, como se explica arriba.</li>
 <li>Los packs que vienen con el juego traen exactamente los mismos archivos que <code>por_defecto</code>, con los mismos nombres: ni uno más ni uno menos. Sus grabaciones son de dominio público (licencia CC0) y salen de kenney.nl, opengameart.org, freesound.org y bigsoundbank.com.</li>
 <li>Los tonos de los canales de rol (<code>chat_personaje</code>, <code>chat_fuera</code> y <code>chat_accion</code>) y el de la espera al servidor (<code>espera_servidor</code>) son en todos los packs los de serie, a propósito: son un código de tonos y conviene que suenen siempre igual.</li>
-<li>De serie vienen instalados los packs «Alternativo», con 592 sonidos, «Envolvente», con 592 sonidos, «Realista», con 592 sonidos, «Retro», con 592 sonidos. Cada uno trae todos los sonidos del juego: sustituyen por grabaciones de dominio público todo lo que no es orientación, y conservan el original en los sonidos de orientación: balizas, tonos, semáforos, radar, localizadores y sonidos de los lugares. El archivo <code>CREDITOS.txt</code> de cada pack dice de dónde sale cada sonido y cuáles son originales.</li>
+<li>De serie vienen instalados los packs «Alternativo», con 602 sonidos, «Envolvente», con 602 sonidos, «Realista», con 602 sonidos, «Retro», con 602 sonidos. Cada uno trae todos los sonidos del juego: sustituyen por grabaciones de dominio público todo lo que no es orientación, y conservan el original en los sonidos de orientación: balizas, tonos, semáforos, radar, localizadores y sonidos de los lugares. El archivo <code>CREDITOS.txt</code> de cada pack dice de dónde sale cada sonido y cuáles son originales.</li>
 </ul>
 <h3>Hacer tu propio pack</h3>
 <ol>
@@ -128,7 +128,7 @@ li { margin-bottom: .3em; }
 <p>El nombre del archivo es el que aparece al principio de cada línea, con la extensión <code>.flac</code> en los que trae el juego. Los tuyos pueden llevar cualquiera de las admitidas. Detrás va el nombre con el que el juego lo dice en voz alta y lo que significa oírlo.</p>
 <p>Los grupos son los mismos, con los mismos nombres y en el mismo orden, que en Aprender los sonidos y en Opciones, Sonido y música, Ajustar el volumen de cada sonido. Van por lo que se hace en el juego. Dentro de cada grupo, los sonidos están por orden alfabético del nombre que se dice. Cada grupo es un encabezado: salta de uno a otro con la tecla H, o busca una palabra con la búsqueda de tu navegador.</p>
 
-<p>Son 29 grupos:</p>
+<p>Son 30 grupos:</p>
 <ol>
 <li>Orientación y GPS: 23 sonidos.</li>
 <li>Sonidos de los lugares: 38 sonidos.</li>
@@ -156,6 +156,7 @@ li { margin-bottom: .3em; }
 <li>El taller del mecánico: 26 sonidos.</li>
 <li>Tu imagen, la tele, la consola y el móvil: 23 sonidos.</li>
 <li>Los trucos: 9 sonidos.</li>
+<li>Familia e hijos: 10 sonidos.</li>
 <li>Ambientes y clima: 30 sonidos.</li>
 <li>Relaciones, solo con el contenido para adultos: 9 sonidos.</li>
 <li>Sustancias y trapicheo, solo con el contenido para adultos: 17 sonidos.</li>
@@ -799,6 +800,20 @@ li { margin-bottom: .3em; }
 <li><code>truco_accion</code>: Truco al momento. Un destello de chispas y un acorde: una acción de los trucos, como darte dinero o curarte. Dura 1,00 segundos.</li>
 <li><code>truco_activar</code>: Truco puesto. Unas campanitas que suben: acabas de poner un truco. Dura 0,90 segundos.</li>
 <li><code>truco_desactivar</code>: Truco quitado. Las mismas campanitas, bajando: has quitado un truco. Dura 0,80 segundos.</li>
+</ul>
+<h3>Familia e hijos</h3>
+<p>10 sonidos. Lo que suena con tus hijos: el bebé que llora o balbucea, la risa de un niño, la ecografía, la nana, el sonajero, el cuento, el colegio, el cumpleaños y el primer llanto en el parto. El latido de la ecografía se repite sin corte: el final debe empalmar con el principio.</p>
+<ul>
+<li><code>bebe_balbuceo</code>: Bebé contento. Balbuceos y gorjeos: tu bebé está a gusto contigo. Dura 1,80 segundos.</li>
+<li><code>bebe_llanto</code>: Bebé que llora. Tu bebé llora: necesita que le cuides, le des de comer o le duermas. Dura 3,20 segundos.</li>
+<li><code>cumple_fiesta</code>: Fiesta de cumpleaños. El matasuegras, el soplido de las velas y unas palmas: el cumpleaños de tu hijo. Dura 2,80 segundos.</li>
+<li><code>ecografia_latido</code>: Latido en la ecografía. Un galope rápido sobre el soplo del ecógrafo: el corazón de vuestro bebé, en las visitas del embarazo. Dura 2,48 segundos.</li>
+<li><code>nana_cajita</code>: Nana en la cajita de música. Una melodía lenta de púas de metal: duermes a tu bebé. Dura 5,96 segundos.</li>
+<li><code>cuento_pagina</code>: Página del cuento. El papel que pasa: le lees un cuento o le ayudas con los deberes. Dura 0,75 segundos.</li>
+<li><code>recien_nacido</code>: Primer llanto. Un llanto fino y agudo: acaba de nacer tu hijo o tu hija. Dura 2,00 segundos.</li>
+<li><code>nino_risa</code>: Risa de niño. Una risa que no para: jugáis, o tu hijo vuelve contento. Dura 1,60 segundos.</li>
+<li><code>sonajero</code>: Sonajero. Bolitas dentro de un plástico: juegas con tu bebé. Dura 1,30 segundos.</li>
+<li><code>colegio_timbre</code>: Timbre del colegio. El timbre eléctrico y los niños que entran: llevas a tu hijo al colegio o vas a recogerle. Dura 3,40 segundos.</li>
 </ul>
 <h3>Ambientes y clima</h3>
 <p>30 sonidos. Bucles largos que suenan de fondo en cada barrio, con la lluvia y de noche, y sonidos sueltos que aparecen de vez en cuando alrededor.</p>

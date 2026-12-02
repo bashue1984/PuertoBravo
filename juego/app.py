@@ -241,7 +241,18 @@ class App:
         registro.info("partida", "Empieza una partida", cargada=bool(guardado), personaje=(personaje or {}).get("id", "") if isinstance(personaje, dict) else str(personaje or ""))
         if self.partida:
             self.partida.sv_salir()
-        self.partida = Partida(self, guardado, personaje)
+        try:
+            self.partida = Partida(self, guardado, personaje)
+        except Exception:                                    # una partida con algo que no se puede leer: se dice, no se cierra el juego (1.8.3)
+            if not guardado:
+                raise
+            registro.excepcion("partida", "No se pudo cargar la partida")
+            self.partida = None
+            menus_juego.principal(self)
+            self.son("error")
+            self.decir(tr("No se pudo cargar la partida: tiene algo que esta versión del juego no sabe leer. "
+                          "El fallo queda en el registro de la sesión."), True)
+            return
         from . import vozgen
         vozgen.al_jugar(self.partida)                    # con un personaje propio, se le van generando las voces que le nombran
         self.mez.mundo_pausado = False

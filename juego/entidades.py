@@ -124,6 +124,7 @@ class Jugador:
         self.oficios = {}            # la mina, el campo y el ferry: {"hoy": {...}, "parcela": {...}, "huelga": ""} (trabajos_mundo.py)
         self.museo = {}              # los museos: {"oidas", "pistas", "donadas", "fama", "robadas", "expo", "golpe"...} (museos.py)
         self.cementerio = {}         # la tumba del padre: {"oidos": recuerdos oídos, "visitas", "hoy"} (museos.py)
+        self.familia = {}            # los hijos: {"hijos": [...], "plan", "embarazo", "adopcion", "alarma"...} (familia.py, 1.8.3)
         self.cesiones = {}           # los negocios cedidos: {"adquirido": {lugar: día}, "cedidos": {lugar: {...}}, "saludo": {...}} (ceder.py)
         self.trucos = {}             # los trucos: {"activos", "marcada", "avisado", "usos", "espiritu", "bajas", "minas", "noticias"...} (trucos.py)
         self.vida_prot = {}          # la vida del protagonista: {"pelo", "barba", "tatuajes", "peso", "forma", "red", "citas", "consola"...} (vida_protagonista.py)

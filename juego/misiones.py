@@ -549,6 +549,15 @@ class Misiones:
         p = ms["def"]["pasos"][ms["paso"]]
         tipo = p["tipo"]
         l = self._lugar_paso(p)
+        if l is None and tipo in ("seguir", "escoltar", "perseguir", "eliminar"):
+            # un mod con un lugar que no existe: sin él este paso no se puede jugar y se quedaría colgado (1.8.3)
+            import logging
+            logging.getLogger(__name__).warning("Misión %s, paso %s (%s): el lugar %r no existe; se salta.",
+                                                ms["def"].get("id"), ms["paso"], tipo, p.get("lugar"))
+            ms["pendiente"] = False
+            self.decir(tr("Este paso de la misión no tiene un lugar que exista en el mapa, y se salta."))
+            self._paso_hecho()
+            return
         if tipo == "policia":
             ms["pendiente"] = False
             # la policía puede tardar en llegar: lo que diga el paso, y en un golpe preparado, lo que la entretenga el vigilante
@@ -697,7 +706,7 @@ class Misiones:
         ms["generado"] = True
         en_coche = 0
         escolta = self.escolta_ajuste()                          # con la opción: más oposición si vienes con los tuyos
-        for grupo, n in self.escolta_grupos(p["enemigos"], escolta):
+        for grupo, n in self.escolta_grupos(p.get("enemigos") or [], escolta):
             f = G.enemigo(grupo)
             a_pie = None
             # Un grupo cuyo tipo va en vehículo llega en él: viene por la calle, para cerca de ti y se bajan. En un servidor, a pie.
@@ -732,6 +741,8 @@ class Misiones:
                 if e.dist(*self.pos()) > 60:                      # más lejos que nunca (con un rifle): esperan quietos a que te acerques o les dispares
                     e.activo = False
         n = ms["quedan"] = len(ms["enemigos"])
+        if not n:                                                # nadie a quien eliminar (un mod sin enemigos): el paso se da por hecho (1.8.3)
+            return
         self.escolta_endurecer(ms["enemigos"], escolta)
         if all(getattr(e, "inofensivo", False) for e in ms["enemigos"]):         # muñecos y dianas: no son enemigos
             x, y = self.pos()

@@ -26,7 +26,9 @@ GENERO = {"{o}", "{a}", "{e}", "{os}", "{as}"}                          # termin
 
 
 def huecos(t):
-    return sorted(h for h in HUECO.findall(t) if h not in GENERO)
+    # {h:él|ella} y {p:él|ella}: lo que cambia si el hijo es niño o niña, o según tu pareja (familia.py, 1.8.3); un idioma
+    # que lo necesite las pone aunque el español no las lleve
+    return sorted(h for h in HUECO.findall(t) if h not in GENERO and not h.startswith(("{h:", "{p:")))
 
 
 def bordes(es, en):

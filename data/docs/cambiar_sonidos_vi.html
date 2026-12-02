@@ -19,7 +19,7 @@ li { margin-bottom: .3em; }
 <h2>1. Vị trí của các thư mục</h2>
 <ul>
 <li><code>data\sonidos</code>: Tất cả các hiệu ứng âm thanh, được phân bổ vào các thư mục con.</li>
-<li><code>data\sonidos\por_defecto</code>: Các âm thanh mặc định nguyên bản, mỗi âm thanh là một tệp. Bao gồm 592 tệp. Nếu thiếu hoặc bị xóa, trò chơi sẽ tự động tái tạo lại.</li>
+<li><code>data\sonidos\por_defecto</code>: Các âm thanh mặc định nguyên bản, mỗi âm thanh là một tệp. Bao gồm 602 tệp. Nếu thiếu hoặc bị xóa, trò chơi sẽ tự động tái tạo lại.</li>
 <li><code>data\radio</code>: Nhạc của các đài phát thanh, mỗi đài là một tệp.</li>
 <li><code>data\radio\mi_musica</code>: Đài phát thanh của riêng bạn. Hãy sao chép những bài hát bạn yêu thích vào đây.</li>
 <li><code>data\musica</code>: Nhạc nền môi trường, mỗi tình huống có một thư mục riêng với nhiều bản nhạc bên trong.</li>
@@ -55,7 +55,7 @@ li { margin-bottom: .3em; }
 <p>Mỗi bản ghi âm có thể có mức âm lượng khác nhau. Để điều đó không phá vỡ sự cân bằng của trò chơi, khi tải một âm thanh do bạn thay thế, trò chơi sẽ tự động đưa nó về cùng mức âm lượng với âm thanh gốc: hệ thống đo đoạn âm thanh lớn nhất trong tệp của bạn, so sánh với âm thanh gốc và tự động tăng hoặc giảm âm lượng cho phù hợp mà không gây vỡ tiếng (clipping). Nhờ vậy, tiếng bước chân không bao giờ bị kêu to hơn tiếng súng, và âm định vị không bao giờ bị chìm nghỉm. Bạn có thể tắt tính năng này trong Tùy chọn, Âm thanh và âm nhạc, Cân bằng âm lượng các âm thanh tùy chỉnh.</p>
 <p>Nếu bạn vẫn thấy một âm thanh cụ thể kêu quá to hoặc quá nhỏ, hãy vào Tùy chọn, Âm thanh và âm nhạc, Điều chỉnh âm lượng từng âm thanh. Tất cả các âm thanh đều có ở đây, chia theo các nhóm giống hệt danh sách ở cuối tài liệu này: nhấn Enter để nghe thử và dùng phím Mũi tên trái / phải để giảm hoặc tăng từ 30% đến 200%. Mục Tìm kiếm âm thanh cho phép tìm nhanh theo từ khóa trong tên mà không cần biết nó thuộc nhóm nào. Menu sẽ hiển thị bạn đã thay đổi bao nhiêu âm thanh (tổng số và trong từng nhóm), cho phép đặt lại âm lượng mặc định cho một âm thanh, cả nhóm hoặc tất cả. Thiết lập này được lưu trong tùy chọn của bạn theo tên tệp nên sẽ không bị mất khi cập nhật game.</p>
 <h3>Nghe thử bất kỳ âm thanh nào ngay trong trò chơi</h3>
-<p>Tại menu chính và menu tạm dừng, mục Học các âm thanh chứa toàn bộ 592 âm thanh của trò chơi: đầu tiên là nhóm Các âm thanh quan trọng nhất, tiếp theo là Tìm kiếm âm thanh và sau đó là toàn bộ các âm thanh, chia theo các nhóm và thứ tự giống hệt danh sách ở cuối tài liệu này. Hãy vào một nhóm và nhấn Enter trên một âm thanh: trò chơi sẽ đọc tên và ý nghĩa của âm thanh đó, đồng thời phát thử riêng âm thanh đó với gói âm thanh bạn đang dùng. Với Tìm kiếm âm thanh, bạn chỉ cần gõ một từ (ví dụ: còi xe), trò chơi sẽ liệt kê tất cả các âm thanh có từ đó trong tên hoặc mô tả, không phân biệt dấu. Tính năng này giúp bạn kiểm tra ngay bản thu âm của mình mà không cần phải vào game tạo tình huống.</p>
+<p>Tại menu chính và menu tạm dừng, mục Học các âm thanh chứa toàn bộ 602 âm thanh của trò chơi: đầu tiên là nhóm Các âm thanh quan trọng nhất, tiếp theo là Tìm kiếm âm thanh và sau đó là toàn bộ các âm thanh, chia theo các nhóm và thứ tự giống hệt danh sách ở cuối tài liệu này. Hãy vào một nhóm và nhấn Enter trên một âm thanh: trò chơi sẽ đọc tên và ý nghĩa của âm thanh đó, đồng thời phát thử riêng âm thanh đó với gói âm thanh bạn đang dùng. Với Tìm kiếm âm thanh, bạn chỉ cần gõ một từ (ví dụ: còi xe), trò chơi sẽ liệt kê tất cả các âm thanh có từ đó trong tên hoặc mô tả, không phân biệt dấu. Tính năng này giúp bạn kiểm tra ngay bản thu âm của mình mà không cần phải vào game tạo tình huống.</p>
 
 <h2>3. Các gói âm thanh (Sound packs)</h2>
 <p>Một gói âm thanh là một thư mục chứa các tệp có tên giống hệt các âm thanh của trò chơi. Các gói nằm bên trong <code>data\sonidos</code>, mỗi gói nằm trong một thư mục con riêng bên cạnh thư mục <code>por_defecto</code>, và có thể chuyển đổi trong trò chơi tại mục Tùy chọn, Âm thanh và âm nhạc, Gói âm thanh bằng các phím Mũi tên trái và phải. Sự thay đổi có hiệu lực ngay lập tức và không đụng chạm đến các tệp trong <code>data\sonidos\por_defecto</code>: để quay lại, chỉ cần chọn «Mặc định».</p>
@@ -64,7 +64,7 @@ li { margin-bottom: .3em; }
 <li>Âm lượng của từng âm thanh trong gói sẽ được tự động cân bằng theo âm thanh gốc như đã giải thích ở trên.</li>
 <li>Các gói âm thanh đi kèm trò chơi có đầy đủ chính xác các tệp giống như <code>por_defecto</code>, trùng khớp từng tên gọi: không thừa, không thiếu một tệp nào. Các bản thu âm này đều thuộc phạm vi công cộng (giấy phép CC0) và được tổng hợp từ kenney.nl, opengameart.org, freesound.org và bigsoundbank.com.</li>
 <li>Các âm báo của các kênh roleplay (<code>chat_personaje</code>, <code>chat_fuera</code> và <code>chat_accion</code>) cũng như âm báo chờ máy chủ (<code>espera_servidor</code>) trong mọi gói âm thanh đều được giữ nguyên mặc định: đây là quy ước âm thanh chuẩn và cần phải luôn đồng nhất.</li>
-<li>Trò chơi đi kèm sẵn các gói âm thanh «Thay thế», với 592 âm thanh, «Âm thanh vòm», với 592 âm thanh, «Chân thực», với 592 âm thanh, «Retro», với 592 âm thanh. Mỗi gói đều có đầy đủ toàn bộ âm thanh của trò chơi: thay thế bằng các bản thu âm phạm vi công cộng cho mọi âm thanh ngoại trừ âm định hướng, và giữ nguyên âm thanh gốc cho các âm định hướng: âm định vị, tín hiệu âm thanh, đèn giao thông, radar, định vị vị trí và âm thanh các địa điểm. Tệp <code>CREDITOS.txt</code> trong mỗi gói nêu rõ nguồn gốc của từng âm thanh và âm thanh nào là nguyên bản.</li>
+<li>Trò chơi đi kèm sẵn các gói âm thanh «Thay thế», với 602 âm thanh, «Âm thanh vòm», với 602 âm thanh, «Chân thực», với 602 âm thanh, «Retro», với 602 âm thanh. Mỗi gói đều có đầy đủ toàn bộ âm thanh của trò chơi: thay thế bằng các bản thu âm phạm vi công cộng cho mọi âm thanh ngoại trừ âm định hướng, và giữ nguyên âm thanh gốc cho các âm định hướng: âm định vị, tín hiệu âm thanh, đèn giao thông, radar, định vị vị trí và âm thanh các địa điểm. Tệp <code>CREDITOS.txt</code> trong mỗi gói nêu rõ nguồn gốc của từng âm thanh và âm thanh nào là nguyên bản.</li>
 </ul>
 <h3>Tự tạo gói âm thanh của riêng bạn</h3>
 <ol>
@@ -128,7 +128,7 @@ li { margin-bottom: .3em; }
 <p>Tên tệp là tên xuất hiện ở đầu mỗi dòng, kèm đuôi <code>.flac</code> đối với các âm thanh đi kèm game. Các tệp của bạn có thể sử dụng bất kỳ định dạng nào được hỗ trợ. Phía sau là tên mà trò chơi sẽ đọc thành tiếng và ý nghĩa của âm thanh đó.</p>
 <p>Các nhóm âm thanh ở đây hoàn toàn trùng khớp về tên gọi và thứ tự với mục Học các âm thanh và Tùy chọn, Âm thanh và âm nhạc, Điều chỉnh âm lượng từng âm thanh. Được phân chia theo các hành động trong trò chơi. Trong mỗi nhóm, các âm thanh được sắp xếp theo thứ tự bảng chữ cái của tên đọc thành tiếng. Mỗi nhóm là một tiêu đề: bạn có thể nhảy giữa các nhóm bằng phím H, hoặc tìm kiếm một từ bằng tính năng tìm kiếm của trình duyệt.</p>
 
-<p>Gồm 29 nhóm:</p>
+<p>Gồm 30 nhóm:</p>
 <ol>
 <li>Định hướng và GPS: 23 âm thanh.</li>
 <li>Âm thanh các địa điểm: 38 âm thanh.</li>
@@ -156,6 +156,7 @@ li { margin-bottom: .3em; }
 <li>Xưởng của thợ máy: 26 âm thanh.</li>
 <li>Hình ảnh của bạn, tivi, máy chơi game và điện thoại: 23 âm thanh.</li>
 <li>Mã gian lận: 9 âm thanh.</li>
+<li>Gia đình và con cái: 10 âm thanh.</li>
 <li>Môi trường và thời tiết: 30 âm thanh.</li>
 <li>Quan hệ lãng mạn, chỉ có ở nội dung người lớn: 9 âm thanh.</li>
 <li>Chất kích thích và buôn hàng cấm, chỉ có ở nội dung người lớn: 17 âm thanh.</li>
@@ -799,6 +800,20 @@ li { margin-bottom: .3em; }
 <li><code>truco_activar</code>: Đã bật mã gian lận. Những tiếng chuông nhỏ đi lên: bạn vừa bật một mã gian lận. Thời lượng 0.90 giây.</li>
 <li><code>truco_desactivar</code>: Đã tắt mã gian lận. Cũng những tiếng chuông nhỏ ấy, nhưng đi xuống: bạn đã tắt một mã gian lận. Thời lượng 0.80 giây.</li>
 <li><code>mina_colocar</code>: Đặt một quả mìn. Một tiếng va kim loại xuống đất và hai tiếng tách: bạn đặt một quả mìn, hoặc dính nó vào một phương tiện. Thời lượng 0.60 giây.</li>
+</ul>
+<h3>Gia đình và con cái</h3>
+<p>10 âm thanh. Những âm thanh bên con: em bé khóc hoặc bi bô, tiếng cười trẻ con, siêu âm, lời ru, cái lúc lắc, truyện, trường học, sinh nhật và tiếng khóc đầu đời khi sinh. Nhịp tim siêu âm lặp lại liền mạch: đoạn cuối phải nối với đoạn đầu.</p>
+<ul>
+<li><code>sonajero</code>: Cái lúc lắc. Những viên bi trong vỏ nhựa: bạn chơi với bé. Thời lượng 1.30 giây.</li>
+<li><code>colegio_timbre</code>: Chuông trường. Chuông điện và bọn trẻ vào lớp: bạn đưa con đến trường hoặc đi đón con. Thời lượng 3.40 giây.</li>
+<li><code>bebe_llanto</code>: Em bé khóc. Bé đang khóc: bé cần bạn chăm sóc, cho ăn hoặc ru ngủ. Thời lượng 3.20 giây.</li>
+<li><code>bebe_balbuceo</code>: Em bé vui vẻ. Tiếng bi bô ê a: bé thấy dễ chịu bên bạn. Thời lượng 1.80 giây.</li>
+<li><code>nana_cajita</code>: Lời ru trong hộp nhạc. Một giai điệu chậm của những phím kim loại: bạn ru bé ngủ. Thời lượng 5.96 giây.</li>
+<li><code>ecografia_latido</code>: Nhịp tim khi siêu âm. Tiếng phi nhanh trên nền tiếng xì của máy siêu âm: trái tim của em bé, trong các lần khám thai. Thời lượng 2.48 giây.</li>
+<li><code>cumple_fiesta</code>: Tiệc sinh nhật. Tiếng kèn giấy, tiếng thổi nến và vài tràng vỗ tay: sinh nhật của con. Thời lượng 2.80 giây.</li>
+<li><code>nino_risa</code>: Tiếng cười trẻ con. Tiếng cười không dứt: hai bố con chơi, hoặc con về nhà vui vẻ. Thời lượng 1.60 giây.</li>
+<li><code>recien_nacido</code>: Tiếng khóc đầu đời. Tiếng khóc mảnh và cao: con trai hoặc con gái bạn vừa chào đời. Thời lượng 2.00 giây.</li>
+<li><code>cuento_pagina</code>: Trang truyện. Tiếng lật trang: bạn đọc truyện hoặc giúp con làm bài. Thời lượng 0.75 giây.</li>
 </ul>
 <h3>Môi trường và thời tiết</h3>
 <p>30 âm thanh. Các đoạn âm thanh lặp nền dài phát ở từng khu phố, khi trời mưa và ban đêm, cùng các âm thanh riêng lẻ thỉnh thoảng vang lên xung quanh.</p>

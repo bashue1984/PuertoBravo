@@ -10,7 +10,7 @@ import os
 import numpy as np
 
 SR = 44100
-VERSION_CACHE = 47
+VERSION_CACHE = 48
 PI2 = 2 * np.pi
 
 
@@ -1473,6 +1473,7 @@ def _ocio():
     _sonidos_investigacion_a(S)
     _sonidos_foro_183c(S)
     _sonidos_investigacion_b(S)
+    _sonidos_familia(S)
     return S
 
 
@@ -3122,6 +3123,117 @@ def _sonidos_investigacion_b(S):
     _poner(cq, _seno(1568.0, 0.09) * _decae(0.09, 0.05), 0.05, 0.5)
     _poner(cq, _seno(1046.0, 0.14) * _decae(0.14, 0.07), 0.17, 0.55)
     S["crucero_soltar"] = _norm(_bordes(cq, 4), 0.5)
+def _voz_nino(f0, r, formantes=((1000, 1.0), (2600, 0.6), (4200, 0.25)), aire=0.12):
+    """Una voz pequeña sin palabras: un tren de pulsos con su curva de tono (f0, un valor por muestra) y sus formantes."""
+    fase = PI2 * np.cumsum(f0) / SR
+    pulsos = sum((0.8 ** k) * np.sin(fase * k) for k in range(1, 14))
+    out = sum(g * _filtro(pulsos, f * 0.75, f * 1.3) for f, g in formantes)
+    return out + aire * _filtro(r.standard_normal(len(f0)), 1500, 6000)
+
+
+def _sonidos_familia(S):
+    """Los hijos (1.8.3, familia.py): el llanto del bebé, sus balbuceos, la risa de un niño, el timbre del colegio con
+    los niños, el latido en la ecografía, el sonajero, la cajita de música de la nana, la fiesta de cumpleaños, la página
+    del cuento y el primer llanto de un recién nacido. Todo sintetizado aquí, sin grabaciones de nadie. Cada uno con su
+    semilla (10050 a 10059), para no cambiar ningún otro."""
+    r = np.random.default_rng(10050)                             # el llanto: tres «ueeeh» que suben y caen, con su respiración entre medias
+    ll = np.zeros(int(SR * 3.2))
+    for k, (t0, d, pico) in enumerate(((0.05, 0.85, 560.0), (1.15, 0.7, 600.0), (2.15, 0.9, 540.0))):
+        t = _t(d)
+        f0 = 420 + (pico - 420) * np.sin(np.pi * np.minimum(1.0, t / d * 1.15)) + 18 * np.sin(PI2 * 7 * t)
+        env = np.minimum(1.0, t / 0.06) * np.minimum(1.0, (d - t) / 0.15) * (0.8 + 0.2 * np.sin(PI2 * 3 * t))
+        _poner(ll, _voz_nino(f0, r, ((1100, 1.0), (2900, 0.7), (4400, 0.3))) * env, t0, 1.0 - 0.1 * k)
+        tb = _t(0.22)
+        _poner(ll, _filtro(r.standard_normal(len(tb)), 600, 3500) * np.sin(np.pi * tb / 0.22) ** 2, t0 + d + 0.02, 0.25)
+    S["bebe_llanto"] = _norm(_bordes(np.tanh(ll * 1.2), 10), 0.6)
+    r = np.random.default_rng(10051)                             # los balbuceos: «ba», «ga», «aah», cortitos y contentos, con el tono que sube
+    ba = np.zeros(int(SR * 1.8))
+    for k, (t0, d, fa, fb) in enumerate(((0.05, 0.18, 330, 380), (0.3, 0.16, 360, 410), (0.62, 0.45, 300, 420), (1.2, 0.22, 400, 350))):
+        t = _t(d)
+        f0 = fa + (fb - fa) * t / d
+        env = np.minimum(1.0, t / 0.03) * np.exp(-np.maximum(0.0, t - d * 0.5) / (d * 0.3))
+        silaba = _voz_nino(f0, r, ((800 + 200 * (k % 2), 1.0), (2100, 0.5), (3500, 0.2)), aire=0.06) * env
+        _poner(ba, _filtro(r.standard_normal(int(SR * 0.012)), 200, 1500) * 0.3, t0, 1.0)      # la consonante: los labios
+        _poner(ba, silaba, t0 + 0.01, 0.8)
+    S["bebe_balbuceo"] = _norm(_bordes(ba, 8), 0.45)
+    r = np.random.default_rng(10052)                             # la risa de un niño: «ja-ja-ja-ja» rápido, que baja, y un suspiro al final
+    ri = np.zeros(int(SR * 1.6))
+    for k in range(8):
+        d = 0.1
+        t = _t(d)
+        f0 = 420 - 14 * k + 30 * np.sin(np.pi * t / d)
+        golpe = _voz_nino(f0, r, ((1200, 1.0), (2800, 0.5)), aire=0.3) * np.sin(np.pi * t / d) ** 1.5
+        _poner(ri, golpe, 0.05 + 0.15 * k, 1.0 - 0.06 * k)
+    ts = _t(0.4)
+    _poner(ri, _filtro(r.standard_normal(len(ts)), 500, 3000) * np.sin(np.pi * ts / 0.4) ** 2, 1.2, 0.3)
+    S["nino_risa"] = _norm(_bordes(ri, 8), 0.55)
+    r = np.random.default_rng(10053)                             # el timbre del colegio: un timbre eléctrico de campana y luego los niños que entran
+    ti = np.zeros(int(SR * 3.4))
+    tt = _t(1.4)
+    martillo = 0.5 + 0.5 * np.sign(np.sin(PI2 * 26 * tt))
+    campana = sum(a * np.sin(PI2 * f * tt) for f, a in ((1850, 1.0), (2380, 0.5), (4100, 0.3), (5300, 0.15)))
+    _poner(ti, campana * martillo * np.minimum(1.0, tt / 0.02) * np.minimum(1.0, (1.4 - tt) / 0.05), 0.0, 0.6)
+    tg = _t(2.4)
+    ninos = _gentio(r, 2.4, n=16, f_lo=260, f_hi=420, brillo=1.4) * np.minimum(1.0, tg / 0.6) * np.minimum(1.0, (2.4 - tg) / 0.9)
+    _poner(ti, ninos / max(1e-9, np.max(np.abs(ninos))), 0.9, 0.35)
+    S["colegio_timbre"] = _norm(_bordes(ti, 10), 0.6)
+    r = np.random.default_rng(10054)                             # el latido en la ecografía: un galope rápido, «fu-fum», sobre el soplo del ecógrafo; se repite sin corte
+    paso = 60.0 / 145.0
+    d = paso * 6
+    la = 0.12 * _filtro(r.standard_normal(int(SR * d)), 200, 1200)
+    tn = _t(0.09)
+    for k in range(6):
+        for off, g in ((0.0, 1.0), (0.11, 0.65)):
+            golpe = (_filtro(r.standard_normal(len(tn)), 120, 900) * 0.8 + 0.6 * np.sin(PI2 * 75 * tn)) * np.sin(np.pi * tn / 0.09) ** 2
+            i0 = int((k * paso + off) * SR) % len(la)
+            fin = min(len(la), i0 + len(tn))
+            la[i0:fin] += g * golpe[:fin - i0]
+    S["ecografia_latido"] = _norm(la, 0.55)
+    r = np.random.default_rng(10055)                             # el sonajero: tres sacudidas de bolitas dentro de un plástico
+    so = np.zeros(int(SR * 1.3))
+    for k, t0 in enumerate((0.05, 0.42, 0.78)):
+        for _ in range(45):
+            dd = r.uniform(0.004, 0.012)
+            _poner(so, _filtro(r.standard_normal(int(SR * dd)), 2500, 9000) * _decae(dd, dd / 3, 0.0005), t0 + r.uniform(0, 0.16), r.uniform(0.2, 1.0))
+        _poner(so, _seno(1900 + 120 * k, 0.12) * 0.3 * _decae(0.12, 0.03), t0, 0.4)
+    S["sonajero"] = _norm(_bordes(so, 6), 0.45)
+    r = np.random.default_rng(10056)                             # la nana: una cajita de música, púas de metal finas que se apagan, una melodía lenta
+    melodia = (784, 659, 784, 659, 587, 659, 523, 0, 587, 659, 698, 659, 587, 523)
+    na = np.zeros(int(SR * (0.34 * len(melodia) + 1.2)))
+    for k, f in enumerate(melodia):
+        if not f:
+            continue
+        pua = (_seno(f, 1.2) + 0.25 * _seno(f * 2.76, 1.2) + 0.1 * _seno(f * 5.4, 1.2)) * _decae(1.2, 0.35, 0.002)
+        _poner(na, pua, 0.34 * k, 0.8)
+        if k % 2 == 0:
+            _poner(na, _seno(f / 2, 1.2) * _decae(1.2, 0.4, 0.002) * 0.35, 0.34 * k, 0.6)
+    na += 0.01 * _filtro(r.standard_normal(len(na)), 3000, 8000)
+    S["nana_cajita"] = _norm(_bordes(na, 20), 0.45)
+    r = np.random.default_rng(10057)                             # la fiesta de cumpleaños: el matasuegras, el soplido de las velas y unas palmas
+    cu = np.zeros(int(SR * 2.8))
+    tm = _t(0.6)
+    f0 = 340 + 260 * np.minimum(1.0, tm / 0.15)
+    mata = (2 * ((np.cumsum(f0) / SR) % 1.0) - 1) * (1 + 0.3 * np.sin(PI2 * 32 * tm))
+    _poner(cu, _filtro(mata, 300, 3500) * np.minimum(1.0, tm / 0.02) * np.minimum(1.0, (0.6 - tm) / 0.1), 0.0, 0.5)
+    tv = _t(0.7)
+    _poner(cu, _filtro(r.standard_normal(len(tv)), 300, 2500) * np.sin(np.pi * tv / 0.7) ** 1.5, 0.85, 0.6)
+    ap = _aplausos(r, 1.3, n=70)
+    _poner(cu, ap / max(1e-9, np.max(np.abs(ap))), 1.45, 0.5)
+    S["cumple_fiesta"] = _norm(_bordes(cu, 8), 0.6)
+    r = np.random.default_rng(10058)                             # la página del cuento: el papel que se levanta, pasa y se asienta
+    tp = _t(0.55)
+    roce = _filtro(r.standard_normal(len(tp)), 900, 7000) * np.sin(np.pi * tp / 0.55) ** 2 * (0.6 + 0.4 * np.abs(np.sin(PI2 * 9 * tp)))
+    pa = np.concatenate([roce, np.zeros(int(SR * 0.2))])
+    _poner(pa, _filtro(r.standard_normal(int(SR * 0.05)), 300, 3000) * _decae(0.05, 0.012), 0.5, 0.5)
+    S["cuento_pagina"] = _norm(_bordes(pa, 6), 0.4)
+    r = np.random.default_rng(10059)                             # el primer llanto: un «eh-eh-eeeh» fino y agudo, muy cerca
+    rn = np.zeros(int(SR * 2.0))
+    for k, (t0, d, pico) in enumerate(((0.05, 0.22, 600.0), (0.35, 0.22, 620.0), (0.68, 0.95, 680.0))):
+        t = _t(d)
+        f0 = 500 + (pico - 500) * np.sin(np.pi * np.minimum(1.0, t / d * 1.1)) + 25 * np.sin(PI2 * 9 * t)
+        env = np.minimum(1.0, t / 0.03) * np.minimum(1.0, (d - t) / 0.08)
+        _poner(rn, _voz_nino(f0, r, ((1300, 1.0), (3300, 0.6), (5000, 0.25)), aire=0.18) * env, t0, 0.8 + 0.1 * k)
+    S["recien_nacido"] = _norm(_bordes(np.tanh(rn * 1.3), 8), 0.55)
 
 
 def _sonidos_aliento_motos(S):

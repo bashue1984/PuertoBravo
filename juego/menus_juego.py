@@ -100,6 +100,7 @@ def escribir_ranura(p, ranura):
         return False
     if ranura in NUMERADAS:
         p.ranura = ranura                                # desde ahora, esta partida es la de esta ranura
+    p.opciones_guardadas = dict(d["opciones_juego"])     # lo guardado ya lleva las opciones de ahora (1.8.3)
     return True
 
 
@@ -247,7 +248,7 @@ def menu_cargar(app):
 
 # Lo que pasa de una partida a la siguiente al empezar de nuevo conservando lo ganado.
 CONSERVA = ("dinero", "banco", "armas", "arma", "objetos", "mochila", "mochila_grande", "vestuario", "calzado", "hab", "logros", "propiedades", "garajes", "barcos", "salud_max", "ropa", "casetes", "stats",
-            "bolsa", "negocios", "personaje", "nombre", "apellido", "genero", "perro", "conocidos", "cobro_negocios")
+            "bolsa", "negocios", "personaje", "nombre", "apellido", "genero", "perro", "conocidos", "cobro_negocios", "voz", "nombre_dicho")
 
 
 def partida_mas(app):
@@ -277,6 +278,8 @@ def partida_mas(app):
             p.j.salud = p.j.salud_max
             if p.j.arma not in p.j.armas:
                 p.j.arma = "punos"
+            if p.j.perro and p.mundo.tipo != "mar" and p.perro() is None:
+                p.crear_perro()                                  # tu perro viene contigo a la partida nueva (1.8.3)
             conserva = p.truco_conservar(viejo)                  # con el truco de la partida de la que vienes, también los estudios (trucos.py)
             app.decir(tr('Empiezas de nuevo con lo que tenías: {dinero} euros, {len} armas y {len2} propiedades. Es tu vuelta número {v}: los enemigos de las misiones aguantan algo más.').format(dinero=(p.j.dinero), len=(len(p.j.armas)), len2=(len(p.j.propiedades)), v=(p.j.ciclo + 1)) + (" " + conserva if conserva else ""))
         return f
@@ -1437,6 +1440,23 @@ def opciones(app, abrir=True, construir=False):
                   "os separáis y seguís casados. Podéis reconciliaros, o pedir el divorcio con un abogado, de mutuo acuerdo o contencioso, y firmarlo en los juzgados, "
                   "con su coste, el reparto según vuestro régimen económico (gananciales de serie) y, a veces, una pensión. Hasta el divorcio no puedes volver a casarte. "
                   "Con no, una ruptura es como antes, como si no os hubierais casado. En un servidor en línea, como antes."), depende=SENTIMENTAL),
+            si_no("tener_hijos", tr("Tener hijos"),
+                  tr("Con sí, una pareja que vive junta puede tener hijos, igual si eres protagonista hombre o mujer y sea cual sea el sexo de tu pareja. Se decide entre los dos, "
+                     "en la ficha de tu pareja: cada persona tiene su opinión según su carácter y cómo os va, y a veces lo saca ella. Por embarazo, con sus visitas al hospital y el "
+                     "parto vivido allí por partes, o por adopción, que sirve a cualquier pareja: la solicitud en los servicios sociales del Ayuntamiento, la visita a casa, la espera "
+                     "y conocer al niño o a la niña. El nombre lo eliges tú. Tu hijo crece de bebé a niño, adolescente y adulto; en casa le cuidas, le das de comer, juegas, le lees un "
+                     "cuento, le llevas al colegio y le recoges, le llevas al médico y celebras su cumpleaños, y criar cuesta dinero cada semana. Si no le haces caso, lo nota, y tu pareja "
+                     "también. Si os separáis, la custodia y la pensión de alimentos. Si en tu casa hay peligro por tu vida delictiva, intervienen los servicios sociales. Con no, que es "
+                     "lo de serie, no hay hijos; si ya los tienes, quedan en pausa. En un servidor en línea no hay hijos.")),
+            lista_p("familia_ritmo", tr("Ritmo de la familia"),
+                    {"normal": tr("normal"), "rapido": tr("rápido, la mitad de días"), "lento": tr("lento, el doble de días")},
+                    tr("Cuántos días del juego duran el embarazo, la espera de la adopción y cada etapa de tus hijos. Con normal, que es lo de serie, el embarazo dura unos nueve días, "
+                       "un bebé lo es unos cuatro, la niñez unos diez y la adolescencia unos seis; luego es adulto. Con rápido, la mitad; con lento, el doble. Los días exactos están en los datos.")),
+            lista_p("familia_cuidados", tr("Cuánto te necesitan tus hijos"),
+                    {"normal": tr("normal"), "poco": tr("poco, se apañan con menos"), "mucho": tr("mucho, te necesitan a menudo"), "nada": tr("nada, sin descuidos ni servicios sociales")},
+                    tr("Cada día que vive contigo, tu hijo necesita que le cuides; si no, está triste, te quiere menos y tu pareja te lo reprocha. Con normal, que es lo de serie, basta con "
+                       "estar a su lado cada día o dos; con poco, se apaña con menos; con mucho, te necesita más a menudo. Con nada, nunca le falta nada y los servicios sociales no "
+                       "intervienen: los momentos con él siguen ahí, y criar sigue costando.")),
             si_no("red_social_movil", tr("La red social y la aplicación de citas del móvil"),
                   tr("Con sí, que es lo de serie, en el móvil está El Muelle, la red social de la ciudad: cotilleos, pistas de lo que pasa de verdad y lo que se dice de lo que has hecho; "
                      "publicas, ganas seguidores, fama o prestigio, y presumir de un delito lo lee también la policía. Y Brava Cita, para conocer gente: perfiles, coincidencias, "
@@ -2216,6 +2236,9 @@ def lugar(p, l):
     from . import menus_mejoras
     if f is None and not en_coche and menus_mejoras.tiene_menu(p, l):     # los juzgados con un divorcio pendiente, sin el juicio y la cárcel (divorcio.py)
         f = menus_mejoras.menu_lugar
+    from . import menus_familia
+    if f is None and not en_coche and menus_familia.tiene_menu(p, l):     # los servicios sociales con una adopción a medias (familia.py)
+        f = menus_familia.menu_lugar
     from . import acrobacias
     if f is None and not en_coche and l.id in acrobacias.SALTOS_EDIFICIO:     # un sitio alto desde el que se salta en paracaídas (issue 58)
         f = acrobacias.menu_edificio
@@ -2257,6 +2280,7 @@ def lugar(p, l):
         from . import menus_vida_prot
         menus_vida_prot.opciones_lugar(p, l, app.pila[-1])       # la peluquería, la barbería, los tatuajes y el láser (issue 60)
         menus_mejoras.opciones_lugar(p, l, app.pila[-1])         # ceder un negocio tuyo (issue 74) y el divorcio en los juzgados (1.8.2)
+        menus_familia.opciones_lugar(p, l, app.pila[-1])         # el embarazo, el parto y el médico en el hospital; la adopción (familia.py)
     # el menú del local: lo de abajo se le añade solo si sigue arriba (una cita interactiva abre el suyo encima)
     menu_local = app.pila[-1] if not en_coche and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p else None
     if p.acompanante:
@@ -2613,6 +2637,7 @@ def _casa(p, l):
             lista.append(Opcion(tr('Dejar a {perro} en casa').format(perro=(j.perro)), lambda: (p.mandar_perro_a_casa(l), m.refrescar(False)), ayuda=tr("Se queda aquí, con comida y agua, hasta que vuelvas a por él o lo llames desde el móvil.")))
         from . import convivencia, domicilio, laboratorio, sistemas
         lista += convivencia.opciones_casa(p, l, Menu, Opcion)
+        lista += __import__("juego.menus_familia", fromlist=["x"]).opciones_casa(p, l)     # tus hijos en casa (familia.py)
         if not p.domicilio_motivo() or j.pedido:
             lista.append(Opcion(lambda: tr("Pedir comida a domicilio") + (": " + p.pedido_txt() if j.pedido else ""), lambda: domicilio.menu_domicilio(p),
                                 ayuda=tr("Eliges de la carta, pagas el pedido y el envío, y al rato llaman al timbre. Quita el hambre y la sed de la vida realista y da algo de salud. "

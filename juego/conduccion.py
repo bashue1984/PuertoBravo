@@ -983,7 +983,7 @@ class Conduccion:
             self._pilotando = True
             temerario = self.estilo_piloto() == "temerario"     # lleva él los pedales y no frena por el que va delante
             self._pilotar(v, dt, freno)
-        elif (getattr(self, "_pilotando", False) or self.chofer_conduce()) and self.piloto_puesto() and not self.gps and v.vel > 0:
+        elif (getattr(self, "_pilotando", False) or self.chofer_conduce()) and self.piloto_puesto() and v.vel > 0                 and (not self.gps or getattr(self, "piloto_en_pausa", False)):     # en pausa también lo para: ya hay GPS nuevo (1.8.3)
             v.vel = max(0.0, v.vel - freno * dt)                 # el piloto ha llegado: no suelta el coche rodando, lo para
         elif self.crucero_paso(v, dt):
             pass                                                 # la velocidad fija la lleva el coche (ayudas_juego.py)

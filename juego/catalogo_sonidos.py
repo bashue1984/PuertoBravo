@@ -47,6 +47,8 @@ GRUPOS = [
     (tr("Tu imagen, la tele, la consola y el móvil"), tr("La peluquería, la estética y el estudio de tatuajes, la tele y la consola de casa, la red social y la aplicación de citas, la báscula y el cambio de protagonista. "
      "La aguja del tatuaje se repite sin corte: el final debe empalmar con el principio."), "vida_prot"),
     (tr("Los trucos"), tr("Poner y quitar un truco, las acciones al momento y lo que traen los trucos: aparecer en otro sitio, el extintor, el lanzallamas, las minas y el fuego que se extiende."), "trucos"),
+    (tr("Familia e hijos"), tr("Lo que suena con tus hijos: el bebé que llora o balbucea, la risa de un niño, la ecografía, la nana, el sonajero, el cuento, el colegio, "
+     "el cumpleaños y el primer llanto en el parto. El latido de la ecografía se repite sin corte: el final debe empalmar con el principio."), "familia"),
     (tr("Ambientes y clima"), tr("Bucles largos que suenan de fondo en cada barrio, con la lluvia y de noche, y sonidos sueltos que aparecen de vez en cuando alrededor."), "ambientes"),
     (tr("Relaciones, solo con el contenido para adultos"), tr("Relaciones sentimentales."), "relaciones"),
     (tr("Sustancias y trapicheo, solo con el contenido para adultos"), tr("Cada sustancia tiene su sonido al tomarla, para reconocerla sin mirar."), "sustancias"),
@@ -648,6 +650,18 @@ SONIDOS = {
         ("mina_colocar", tr("Dejar una mina"), tr("Un golpe metálico en el suelo y dos clics: dejas una mina, o la pegas a un vehículo.")),
         ("mina_armada", tr("Mina armada"), tr("Tres pitidos agudos y cortos: la mina ya está armada.")),
         ("fuego_propaga", tr("El fuego salta"), tr("Un soplo que prende y un crepitar: un fuego se extiende a su alrededor.")),
+    ],
+    "familia": [
+        ("bebe_llanto", tr("Bebé que llora"), tr("Tu bebé llora: necesita que le cuides, le des de comer o le duermas.")),
+        ("bebe_balbuceo", tr("Bebé contento"), tr("Balbuceos y gorjeos: tu bebé está a gusto contigo.")),
+        ("nino_risa", tr("Risa de niño"), tr("Una risa que no para: jugáis, o tu hijo vuelve contento.")),
+        ("colegio_timbre", tr("Timbre del colegio"), tr("El timbre eléctrico y los niños que entran: llevas a tu hijo al colegio o vas a recogerle.")),
+        ("ecografia_latido", tr("Latido en la ecografía"), tr("Un galope rápido sobre el soplo del ecógrafo: el corazón de vuestro bebé, en las visitas del embarazo.")),
+        ("sonajero", tr("Sonajero"), tr("Bolitas dentro de un plástico: juegas con tu bebé.")),
+        ("nana_cajita", tr("Nana en la cajita de música"), tr("Una melodía lenta de púas de metal: duermes a tu bebé.")),
+        ("cumple_fiesta", tr("Fiesta de cumpleaños"), tr("El matasuegras, el soplido de las velas y unas palmas: el cumpleaños de tu hijo.")),
+        ("cuento_pagina", tr("Página del cuento"), tr("El papel que pasa: le lees un cuento o le ayudas con los deberes.")),
+        ("recien_nacido", tr("Primer llanto"), tr("Un llanto fino y agudo: acaba de nacer tu hijo o tu hija.")),
     ],
     "ambientes": [
         ("amb_ciudad", tr("Ambiente de ciudad"), tr("Estás en el centro de la ciudad: tráfico lejano.")),
