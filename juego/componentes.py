@@ -139,32 +139,64 @@ def novedades_txt(c, desde=0):
     return " ".join(version_txt(n) for n in c.novedades_desde(desde))
 
 
-def _leer(nombre, clave):
+def _leer(nombre, clave, comprobar=True):
     try:
         with open(rutas.data(nombre), encoding="utf-8") as f:
             d = json.load(f)
-        return {str(k): int(v) for k, v in (d.get(clave) or {}).items()}
+        archivos = d.get("archivos") if isinstance(d.get("archivos"), dict) else {}
+        return {str(k): int(v) for k, v in (d.get(clave) or {}).items()
+                if not comprobar or k not in archivos or _archivos_presentes(archivos[k])}
     except (OSError, ValueError, AttributeError, TypeError):
         return {}
 
 
-def instalados(solo_propios=False):
+def _archivos_presentes(archivos):
+    """Los recibos nuevos detectan una instalación incompleta sin tocar sus archivos."""
+    if not isinstance(archivos, list) or not archivos:
+        return False
+    raiz = os.path.realpath(rutas.base())
+    for rel in archivos:
+        if not isinstance(rel, str):
+            return False
+        rel = rel.replace("\\", "/")
+        if not rel.startswith("data/") or ":" in rel or ".." in rel.split("/"):
+            return False
+        destino = os.path.realpath(os.path.join(raiz, *rel.split("/")))
+        if not destino.startswith(raiz + os.sep) or not os.path.isfile(destino):
+            return False
+    return True
+
+
+def instalados(solo_propios=False, comprobar=True):
     """La versión de cada componente que hay: la más alta entre lo que trae el juego de serie y lo instalado después."""
-    propios = _leer(ARCHIVO, "instalados")
+    propios = _leer(ARCHIVO, "instalados", comprobar=comprobar)
     if solo_propios:
         return propios
-    r = _leer(ARCHIVO_SERIE, "de_serie")
+    r = _leer(ARCHIVO_SERIE, "de_serie", comprobar=comprobar)
     for k, v in propios.items():
         r[k] = max(v, r.get(k, 0))
     return r
 
 
-def _apuntar(cid, version):
-    d = {"instalados": instalados(solo_propios=True)}
+def _apuntar(cid, version, archivos=None):
+    # Conserva también los recibos incompletos: otra instalación no debe borrar
+    # la versión que permite reparar sin pisar los archivos que aún existen.
+    d = {"instalados": instalados(solo_propios=True, comprobar=False)}
+    try:
+        with open(rutas.data(ARCHIVO), encoding="utf-8") as f:
+            anterior = json.load(f)
+        d["archivos"] = anterior.get("archivos", {}) if isinstance(anterior.get("archivos"), dict) else {}
+    except (OSError, ValueError, AttributeError):
+        d["archivos"] = {}
     if version is None:
         d["instalados"].pop(cid, None)
+        d["archivos"].pop(cid, None)
     else:
         d["instalados"][cid] = int(version)
+        if archivos is not None:
+            d["archivos"][cid] = archivos
+        else:
+            d["archivos"].pop(cid, None)
     tmp = rutas.data(ARCHIVO + ".tmp")
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, indent=1)
@@ -240,6 +272,7 @@ def _comprobar_zip(z, tipo):
 
 def instalar(c, progreso=None, cancelado=None, abrir=None):
     """Descarga, comprueba e instala un componente. Devuelve la frase para decir."""
+    reparar = instalados(comprobar=False).get(c.id) == c.version
     class _Info:
         archivo, sha256, tamano, urls = c.archivo, c.sha256, c.tamano, c.urls
     carpeta = os.path.join(A.carpeta_trabajo(), "componentes")
@@ -256,6 +289,8 @@ def instalar(c, progreso=None, cancelado=None, abrir=None):
                 if m.is_dir():
                     os.makedirs(destino, exist_ok=True)
                     continue
+                if reparar and os.path.isfile(destino):
+                    continue                    # misma versión: repón solo lo ausente, sin pisar ediciones locales
                 os.makedirs(os.path.dirname(destino), exist_ok=True)
                 tmp = destino + ".nuevo"
                 with z.open(m) as origen, open(tmp, "wb") as f:
@@ -270,7 +305,7 @@ def instalar(c, progreso=None, cancelado=None, abrir=None):
             os.remove(ruta)
         except OSError:
             pass
-    for b in c.borra:                                              # lo que esta versión ya no trae, dentro de su sitio
+    for b in (() if reparar else c.borra):                         # reparar no retira archivos locales existentes
         b = b.replace("\\", "/")
         if ".." in b or not any(b.startswith(p) for p in TIPOS[c.tipo]):
             continue
@@ -280,7 +315,7 @@ def instalar(c, progreso=None, cancelado=None, abrir=None):
                 os.remove(r)
             except OSError:
                 pass
-    _apuntar(c.id, c.version)
+    _apuntar(c.id, c.version, [m.filename.replace("\\", "/") for m in miembros if not m.is_dir()])
     return tr("{nombre} instalado, versión {version}.").format(nombre=c.nombre, version=c.version)
 
 

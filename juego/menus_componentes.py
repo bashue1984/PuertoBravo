@@ -292,7 +292,8 @@ def instalar(app, cuales, publicados=None):
 def mirar_al_arrancar(app):
     """En el hilo de la comprobación del arranque: apunta cuántos componentes nuevos hay, para avisar luego."""
     try:
-        app.comp_publicados = C.consultar(app.cfg["act_fuente"], app.cfg["act_url"])
+        app.comp_publicados = C.consultar(app.cfg["act_fuente"], app.cfg["act_url"],
+                                         abrir=_abrir(app), claves=getattr(app, "act_claves", None))
         app.comp_aviso = len(pendientes(app, app.comp_publicados))      # solo de las categorías que te interesan
         registro.info("componentes", "Comprobación al arrancar", nuevos=app.comp_aviso)
     except Exception as e:
@@ -301,9 +302,17 @@ def mirar_al_arrancar(app):
 
 
 def paso(app):
-    """El aviso de componentes nuevos, en el menú principal, cuando no hay otra cosa que decir."""
+    """El aviso en el menú principal; la instalación automática también en una pausa segura."""
     n = getattr(app, "comp_aviso", 0)
-    if not n or app.partida is not None or len(app.pila) != 1 or getattr(app, "act_aviso", None) is not None:
+    if (not n or not app.pila or getattr(app, "act_aviso", None) is not None
+            or getattr(app, "act_comprobando", False) or getattr(app, "enlace", None) is not None):
+        return
+    p = app.partida
+    principal = p is None and len(app.pila) == 1
+    pausa = (p is not None and app.cfg["comp_instalar_solo"] and isinstance(app.pila[-1], Menu)
+             and getattr(app.pila[-1], "pausa_mundo", False) and not p.en_servidor
+             and not p.online_activo() and getattr(app, "enlace", None) is None)
+    if not (principal or pausa) or any(isinstance(t, Tarea) for t in app.pila) or getattr(app, "tareas_fondo", []):
         return
     app.comp_aviso = 0
     app.son("evento")
