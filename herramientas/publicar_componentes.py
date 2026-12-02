@@ -315,7 +315,9 @@ def main(args):
         cambios.append((cid, tipo, nombre, arch, hu, version, antes.get("huella") != hu, antes.get("archivos", [])))
     if "de-serie" in args:                                            # la misma versión que tendrá cada uno al publicarlo
         with open(os.path.join(DIST, "data", C.ARCHIVO_SERIE), "w", encoding="utf-8") as f:
-            json.dump({"de_serie": {cid: v for cid, _t, _n, _a, _h, v, _x, _y in cambios if cid not in EXTRAS}}, f, ensure_ascii=False, indent=1)
+            json.dump({"de_serie": {cid: v for cid, _t, _n, _a, _h, v, _x, _y in cambios if cid not in EXTRAS},
+                       "archivos": {cid: [destino_de(a) for a in arch] for cid, _t, _n, arch, _h, _v, _x, _y in cambios if cid not in EXTRAS}},
+                      f, ensure_ascii=False, indent=1)
         print(f"Componentes que trae el juego apuntados: {sum(1 for c in cambios if c[0] not in EXTRAS)}.")
         return 0
     if "lista" in args:

@@ -473,26 +473,45 @@ def al_arrancar(app):
     if app.pruebas or not (app.cfg["act_auto"] or app.cfg["comp_auto"]):
         return
 
+    app.act_comprobando = True
+
     def mirar():
-        from . import comunidad                                  # la lista de la Comunidad de jugadores, al día
-        comunidad.poner_al_dia(app, en_segundo_plano=False)
-        if app.cfg["comp_auto"]:
-            from . import menus_componentes
-            menus_componentes.mirar_al_arrancar(app)
-        if not app.cfg["act_auto"]:
-            return
         try:
-            app.act_aviso = A.comprobar(app.cfg["act_fuente"], app.cfg["act_url"])
+            comprobar_arranque(app)
+        finally:
+            app.act_comprobando = False
+    threading.Thread(target=mirar, daemon=True).start()
+
+
+def comprobar_arranque(app):
+    """Una sola cola: versión del juego, componentes y tareas asociadas al arranque.
+
+    El menú no empieza a instalar mientras esta comprobación esté en curso. Cada
+    servicio conserva su error: un fallo de la comunidad no impide actualizar.
+    """
+    if app.cfg["act_auto"]:
+        try:
+            app.act_aviso = A.comprobar(app.cfg["act_fuente"], app.cfg["act_url"],
+                                        abrir=_abrir(app), claves=getattr(app, "act_claves", None))
             registro.info("actualizar", "Comprobación al arrancar", fuente=app.cfg["act_fuente"], encontrada=getattr(app.act_aviso, "version", "ninguna"))
         except Exception as e:
             registro.info("actualizar", "Comprobación al arrancar sin resultado", fuente=app.cfg["act_fuente"], motivo=f"{type(e).__name__}: {e}")
             app.act_aviso = None             # sin conexión o sin fuente: al arrancar no se molesta con errores,
             app.act_sin_red = str(e) if isinstance(e, A.ErrorActualizacion) else tr("no se pudo conectar.")      # pero queda dicho en Opciones, Actualizaciones
-    threading.Thread(target=mirar, daemon=True).start()
+    if app.cfg["comp_auto"]:
+        from . import menus_componentes
+        menus_componentes.mirar_al_arrancar(app)
+    try:
+        from . import comunidad
+        comunidad.poner_al_dia(app, en_segundo_plano=False)
+    except Exception as e:
+        registro.info("actualizar", "Comprobación de la comunidad sin resultado", motivo=f"{type(e).__name__}: {e}")
 
 
 def paso(app):
     """Llamado en cada vuelta del bucle: da el aviso cuando la búsqueda del arranque encuentra algo."""
+    if getattr(app, "act_comprobando", False):
+        return
     info = getattr(app, "act_aviso", None)
     if info is None and getattr(app, "comp_aviso", 0):
         from . import menus_componentes
