@@ -276,7 +276,7 @@ FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punt
         "varios_protagonistas", "pareja_familiar", "vida_en_persona", "citas_interactivas", "separacion_divorcio", "red_social_movil",
         "trabajos_mundo", "vida_talleres", "mercado_negro", "ceder_negocios", "coches_a_la_vista", "espectaculos", "vida_estadio",
         "vida_universidad", "vida_biblioteca", "vida_museos", "vida_iglesias",
-        "bomberos_manguera", "tener_hijos", "boda_iglesia_casados")
+        "bomberos_manguera", "tener_hijos", "boda_iglesia_casados", "hijos_noches")
 
 
 def foto(cfg):

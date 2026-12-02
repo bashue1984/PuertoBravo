@@ -260,19 +260,28 @@ def vida_social(p, directo=None):
             if coste and not p.pagar(coste):
                 return
             p._hecho_hoy(r, "noche")
+            p._noche_hijo = None                                 # lo que elijáis de buscar un hijo, para esta noche (menus_familia.antes_de_la_noche)
             from .intimidad import ENCUENTROS
 
             def elegir(tipo):
                 def f():
-                    gusta = tipo == pers.get("noche", "romantico")
-                    p.sumar_afinidad(pid, noches.AJ.entero("afinidad_preferida") if gusta else noches.AJ.entero("afinidad_noche"))
-                    p.encuentro(pers["nombre"], tipo, donde, pid=pid, sitio=sitio)
-                    if gusta:
-                        p.decir(tr('Era justo lo que le apetecía a {nombre}.').format(nombre=(pers['nombre'])))
-                    p.celos(pid)
+                    from .menus_familia import antes_de_la_noche
+                    antes_de_la_noche(p, pid, pers, lambda: empezar(tipo))
                 return f
 
+            def empezar(tipo):
+                gusta = tipo == pers.get("noche", "romantico")
+                p.sumar_afinidad(pid, noches.AJ.entero("afinidad_preferida") if gusta else noches.AJ.entero("afinidad_noche"))
+                p.encuentro(pers["nombre"], tipo, donde, pid=pid, sitio=sitio)
+                if gusta:
+                    p.decir(tr('Era justo lo que le apetecía a {nombre}.').format(nombre=(pers['nombre'])))
+                p.celos(pid)
+
             def fantasia(fid, preguntado):
+                from .menus_familia import antes_de_la_noche
+                antes_de_la_noche(p, pid, pers, lambda: fantasia_ya(fid))
+
+            def fantasia_ya(fid):
                 f = noches.fantasia(p, fid)
                 if f is None:
                     return

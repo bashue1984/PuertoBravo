@@ -359,6 +359,9 @@
 " Espera. {repetir} dice cómo va. {ayuda} lo explica. {salir} deja de esperar y sale al menú principal.": [
 "juego/reconexion.py"
 ],
+" Esta noche buscáis un hijo.": [
+"juego/intimidad.py"
+],
 " Estado del aparato, {int} por ciento.": [
 "juego/vuelo_pantalla.py"
 ],
@@ -6743,6 +6746,9 @@
 "Antes de empezar repartes los papeles: eliges a cada uno de los tuyos y le das uno. A quien no le des ninguno, viene contigo y pelea a tu lado, como siempre. Quien tiene un papel está en lo suyo.": [
 "juego/golpes.py"
 ],
+"Antes de empezar, {n} y tú habláis de si buscáis un hijo.": [
+"juego/menus_familia.py"
+],
 "Antes de firmar nada, date una vuelta. En el centro cívico del Barrio Viejo pregunta por Paulino: da las clases. Y pásate por el comedor social, que allí se conoce al barrio de verdad.": [
 "data/datos/misiones_honrada.json"
 ],
@@ -9010,6 +9016,9 @@
 "Aún no has sacado nada de este pecio.": [
 "juego/menus_juego.py"
 ],
+"Aún no lo habíais hablado. {n} tiene su opinión según su carácter y cómo os va: si dice que sí, decidís buscar un bebé y esta noche lo intentáis; si dice que no, se respeta y la noche sigue sin buscarlo.": [
+"juego/menus_familia.py"
+],
 "Aún no os conocéis. Ve a ese lugar y preséntate desde este mismo menú": [
 "juego/menus_adultos.py"
 ],
@@ -10780,6 +10789,9 @@
 ],
 "Buscar un bebé: lo gestas tú": [
 "juego/menus_familia.py"
+],
+"Buscar un hijo en la noche con tu pareja": [
+"juego/menus_juego.py"
 ],
 "Buscar un sonido": [
 "juego/menus_juego.py",
@@ -16209,6 +16221,9 @@
 "Con el contenido para adultos y las sustancias. Con cero, no cuenta.": [
 "editor/esquema_defensa.py"
 ],
+"Con el contenido para adultos y tener hijos activados. Con se decide en cada noche, que es lo de serie, al pasar la noche con tu pareja elegís antes de empezar si intentáis tener un hijo o si usáis protección, que gasta un preservativo; si aún no lo habíais hablado, se lo puedes proponer allí mismo, y tu pareja puede decir que no. El embarazo solo puede llegar tras una noche en la que lo intentasteis, y la noticia llega a medianoche. Con llega solo con los días, como antes: basta con decidir buscar un bebé en la ficha de tu pareja, y cada medianoche hay una posibilidad. Sin contenido para adultos, siempre es como llega solo con los días.": [
+"juego/menus_juego.py"
+],
 "Con el contrato de los talleres no se cobra: lo paga la nómina.": [
 "editor/esquema_talleres.py"
 ],
@@ -16996,6 +17011,9 @@
 ],
 "Con prisa: espera menos": [
 "editor/esquema_locales.py"
+],
+"Con protección": [
+"juego/menus_familia.py"
 ],
 "Con prudencia: defender a los comerciantes sin señalar a nadie": [
 "data/datos/misiones_honrada.json"
@@ -19052,6 +19070,9 @@
 ],
 "Cuando otro jugador te pase un marcador, saldrá aquí.": [
 "juego/marcadores.py"
+],
+"Cuando paséis la noche juntos, elegís si lo intentáis; si sale, la noticia llega a medianoche. Luego, las visitas al hospital y el parto.": [
+"juego/menus_familia.py"
 ],
 "Cuando quieras empezar, en cualquier academia de la comarca te matriculan. Y ahora ve al comedor, que Casilda te estará esperando con el cucharón.": [
 "data/datos/misiones_honrada.json"
@@ -21638,6 +21659,12 @@
 "editor/esquema_familia.py"
 ],
 "Decidís adoptar. El primer paso es la solicitud en los servicios sociales, en el Ayuntamiento.": [
+"juego/familia.py"
+],
+"Decidís buscar un bebé, y esta noche lo intentáis.": [
+"juego/menus_familia.py"
+],
+"Decidís buscar un bebé. Cuando paséis la noche juntos, podréis intentarlo; si sale, la noticia llega a medianoche.": [
 "juego/familia.py"
 ],
 "Decidís buscar un bebé. Puede tardar unos días; os avisará la noticia.": [
@@ -35472,11 +35499,20 @@
 "Esta noche hay carrera grande y me falta montura. En Motos Relámpago tienen una Tábano de cross recién llegada.": [
 "data/datos/misiones_extra.json"
 ],
+"Esta noche lo intentáis, sin protección. No siempre sale a la primera: si sale, la noticia llega a medianoche.": [
+"juego/menus_familia.py"
+],
 "Esta noche manda la otra persona: tú obedeces, con una palabra para parar acordada.": [
 "data/datos/noches.json"
 ],
 "Esta noche mandas tú, con su permiso y con una palabra para parar acordada.": [
 "data/datos/noches.json"
+],
+"Esta noche no buscar un hijo": [
+"juego/menus_familia.py"
+],
+"Esta noche no buscáis un hijo; elige cómo seguir.": [
+"juego/menus_familia.py"
 ],
 "Esta noche no hay plan. Uno propone, el otro dice que sí o que mejor no, y así vais descubriendo un mapa nuevo.": [
 "data/datos/noches.json"
@@ -44125,6 +44161,9 @@
 ],
 "Intentar sobornar al inspector: {soborno} euros": [
 "juego/honrado.py"
+],
+"Intentar tener un hijo": [
+"juego/menus_familia.py"
 ],
 "Intentar un soborno: {soborno} euros": [
 "juego/combate.py"
@@ -62563,6 +62602,9 @@
 "juego/acrobacias.py",
 "juego/acrobacias.py"
 ],
+"No llevas preservativos: os cuidáis de otra manera y esta noche no buscáis un hijo. Los preservativos se compran en la tienda discreta del club.": [
+"juego/menus_familia.py"
+],
 "No llevas rueda de repuesto. Se compran en los talleres y en las gasolineras.": [
 "juego/realismo.py"
 ],
@@ -69519,6 +69561,9 @@
 "Por ciento de que llegue el embarazo cada noche, buscándolo": [
 "editor/esquema_familia.py"
 ],
+"Por ciento de que llegue el embarazo tras una noche en la que lo intentáis (buscar un hijo en la noche)": [
+"editor/esquema_familia.py"
+],
 "Por ciento de que salga cada intento": [
 "editor/esquema_familia.py"
 ],
@@ -71291,6 +71336,9 @@
 ],
 "Proponer una cita": [
 "juego/menus_adultos.py"
+],
+"Proponerle intentar tener un hijo": [
+"juego/menus_familia.py"
 ],
 "Proponerle ir a tu casa": [
 "juego/menus_charla.py"
@@ -93979,6 +94027,9 @@
 "Uso excesivo de la fuerza": [
 "editor/esquema.py"
 ],
+"Usáis un preservativo: esta noche no buscáis un hijo. Llevas {n}.": [
+"juego/menus_familia.py"
+],
 "Uy, ": [
 "juego/respuestas.py"
 ],
@@ -104320,6 +104371,9 @@
 "llama al puesto de mando: para pedir paso ante una señal averiada, avisar de un viajero que se encuentra mal o repetir el último aviso": [
 "juego/ayuda.py"
 ],
+"llega solo con los días": [
+"juego/menus_juego.py"
+],
 "lleno": [
 "juego/astillero.py"
 ],
@@ -106392,6 +106446,9 @@
 ],
 "se baja de tu vehículo": [
 "juego/online.py"
+],
+"se decide en cada noche": [
+"juego/menus_juego.py"
 ],
 "se desploma: fuera de combate.": [
 "juego/combate.py"

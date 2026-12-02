@@ -1457,6 +1457,14 @@ def opciones(app, abrir=True, construir=False):
                     tr("Cada día que vive contigo, tu hijo necesita que le cuides; si no, está triste, te quiere menos y tu pareja te lo reprocha. Con normal, que es lo de serie, basta con "
                        "estar a su lado cada día o dos; con poco, se apaña con menos; con mucho, te necesita más a menudo. Con nada, nunca le falta nada y los servicios sociales no "
                        "intervienen: los momentos con él siguen ahí, y criar sigue costando.")),
+            lista_p("hijos_noches", tr("Buscar un hijo en la noche con tu pareja"),
+                    {"noches": tr("se decide en cada noche"), "aparte": tr("llega solo con los días")},
+                    tr("Con el contenido para adultos y tener hijos activados. Con se decide en cada noche, que es lo de serie, al pasar la noche con tu pareja elegís antes de "
+                       "empezar si intentáis tener un hijo o si usáis protección, que gasta un preservativo; si aún no lo habíais hablado, se lo puedes proponer allí mismo, y "
+                       "tu pareja puede decir que no. El embarazo solo puede llegar tras una noche en la que lo intentasteis, y la noticia llega a medianoche. "
+                       "Con llega solo con los días, como antes: basta con decidir buscar un bebé en la ficha de tu pareja, y cada medianoche hay una posibilidad. "
+                       "Sin contenido para adultos, siempre es como llega solo con los días."),
+                    depende=D("adultos", "tener_hijos", cuando=lambda c: c["adultos"] and c["tener_hijos"])),
             si_no("red_social_movil", tr("La red social y la aplicación de citas del móvil"),
                   tr("Con sí, que es lo de serie, en el móvil está El Muelle, la red social de la ciudad: cotilleos, pistas de lo que pasa de verdad y lo que se dice de lo que has hecho; "
                      "publicas, ganas seguidores, fama o prestigio, y presumir de un delito lo lee también la policía. Y Brava Cita, para conocer gente: perfiles, coincidencias, "

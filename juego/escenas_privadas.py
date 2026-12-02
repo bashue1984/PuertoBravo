@@ -156,7 +156,9 @@ def ofrecer(p, nombre, tipo, donde, completar, *, participante=None, pid=None):
 
         def aceptar():
             p.app.cerrar(menu)
-            if con_preservativo and not p.j.intimos.get("preservativos", 0):
+            nh = getattr(p, "_noche_hijo", None)
+            buscando = bool(nh and pid and nh[0] == pid and nh[1] == "intentar")      # buscáis un hijo: no hace falta (menus_familia)
+            if con_preservativo and not buscando and not p.j.intimos.get("preservativos", 0):
                 p.app.decir(hueco(sin_preservativo, n=nombre), True)
                 if pid:                                          # no ha pasado nada: la noche de hoy no se gasta (lo avisaron en el foro)
                     hoy = p.relacion(pid).get("hoy", {})

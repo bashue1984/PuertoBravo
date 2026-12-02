@@ -30,7 +30,7 @@ from .ajustes import Ajustes
 
 AJ = Ajustes("familia", {
     "afinidad_hablar": 65, "citas_hablar": 4, "dudas_afinidad": 85, "no_quiere_prob": 20, "dudas_prob": 30, "propuesta_prob": 4,
-    "concebir_prob": 35, "tratamiento_coste": 2500, "tratamiento_prob": 60, "embarazo_dias": 9, "visitas": 3, "visita_coste": 0,
+    "concebir_prob": 35, "concebir_noche_prob": 30, "tratamiento_coste": 2500, "tratamiento_prob": 60, "embarazo_dias": 9, "visitas": 3, "visita_coste": 0,
     "parto_horas": 3, "parto_escena_horas": 5, "max_hijos": 4, "animo_nacer": 30, "afinidad_parto_tarde": 15, "prestigio_nacer": 2,
     "adopcion_coste": 1200, "adopcion_visita_dias": 2, "adopcion_espera_dias": 6, "adopcion_retraso_dias": 3,
     "ritmo_rapido": 0.5, "ritmo_lento": 2.0, "cuidados_poco": 0.5, "cuidados_mucho": 1.6,
@@ -89,7 +89,7 @@ AJ = Ajustes("familia", {
     "frases_adopcion_a_casa_solo_bebe": [tr("Sales con {n} dormid{o} en brazos. A casa.")],
 }, cero=(
     # Los que se pueden poner a cero desde el editor: apagan esa parte (gratis, sin castigo, nunca...).
-    "afinidad_hablar", "citas_hablar", "dudas_afinidad", "no_quiere_prob", "dudas_prob", "propuesta_prob", "concebir_prob",
+    "afinidad_hablar", "citas_hablar", "dudas_afinidad", "no_quiere_prob", "dudas_prob", "propuesta_prob", "concebir_prob", "concebir_noche_prob",
     "tratamiento_coste", "tratamiento_prob", "visita_coste", "parto_escena_horas", "animo_nacer", "afinidad_parto_tarde",
     "prestigio_nacer", "adopcion_coste", "adopcion_retraso_dias", "cuidado_inicial", "carino_inicial", "cuidado_bajo",
     "pareja_ayuda_pct", "carino_dia", "afinidad_descuido", "carino_descuido", "colegio_desde", "salida_desde",
@@ -336,11 +336,32 @@ class Familia:
         f.pop("propuesta", None)
         n = pers["nombre"]
         if via == "natural":
+            if self.fam_por_noches():
+                return tr("Decidís buscar un bebé. Cuando paséis la noche juntos, podréis intentarlo; si sale, la noticia llega a medianoche.")
             return tr("Decidís buscar un bebé. Puede tardar unos días; os avisará la noticia.")
         if via == "tratamiento":
             return (tr("Decidís que lo gestes tú, con un tratamiento de fertilidad. Id al hospital cuando queráis intentarlo.") if quien == "tu"
                     else tr("Decidís que lo geste {n}, con un tratamiento de fertilidad. Id al hospital cuando queráis intentarlo.").format(n=n))
         return tr("Decidís adoptar. El primer paso es la solicitud en los servicios sociales, en el Ayuntamiento.")
+
+    # ------------------------------------------------------------------ buscar un hijo en la noche (mensaje 802 del foro)
+    def fam_por_noches(self):
+        """¿Buscar un bebé se decide en cada noche juntos? Con el contenido para adultos y la opción (de serie)."""
+        return activo(self) and not self.en_servidor and self.modo_adulto() and self.cfg["hijos_noches"] == "noches"
+
+    def fam_noche_caso(self, pers):
+        """Antes de una noche con esta persona: «plan» si ya buscáis un bebé con ella, «proponer» si se puede hablar de
+        buscarlo, o None si no hay nada que preguntar (sin la opción, sin vía natural, ya esperando uno...)."""
+        if not self.fam_por_noches() or self.fam_motivo_no(pers) or self.fam_quien_natural(pers) is None:
+            return None
+        plan = self.fam().get("plan") or {}
+        if plan.get("via") == "natural" and plan.get("pareja") == pers["id"]:
+            return "plan"
+        return None if plan else "proponer"
+
+    def fam_quien_natural(self, pers):
+        """Quién lo gestaría por la vía natural con esta pareja («tu» o «pareja»), o None si no la hay."""
+        return next((q for v, q in self.fam_vias(pers) if v == "natural"), None)
 
     def fam_dejarlo(self):
         f = self.fam()
@@ -963,7 +984,12 @@ class Familia:
         if plan and plan.get("pareja") != j.pareja:
             f.pop("plan", None)
             plan = {}
-        if plan.get("via") == "natural" and j.convive == plan.get("pareja") and random.random() * 100 < AJ("concebir_prob"):
+        intento = f.pop("intento", None)                         # la noche en la que lo intentasteis (buscar un hijo en la noche)
+        if self.fam_por_noches():
+            sale = intento is not None and random.random() * 100 < AJ("concebir_noche_prob")
+        else:
+            sale = random.random() * 100 < AJ("concebir_prob")
+        if plan.get("via") == "natural" and j.convive == plan.get("pareja") and sale:
             self.son("notificacion", cat="interfaz")
             self.decir(self.fam_concebir(plan.get("quien") or "pareja"))
             return

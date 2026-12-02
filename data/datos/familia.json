@@ -10,6 +10,7 @@
       "dudas_prob": 30,
       "propuesta_prob": 4,
       "concebir_prob": 35,
+      "concebir_noche_prob": 30,
       "tratamiento_coste": 2500,
       "tratamiento_prob": 60,
       "embarazo_dias": 9,

@@ -186,7 +186,8 @@ def _hablar(p, pers, refrescar):
     nombres = {("natural", "pareja"): tr("Buscar un bebé: lo gesta {n}"), ("natural", "tu"): tr("Buscar un bebé: lo gestas tú"),
                ("tratamiento", "tu"): tr("Un tratamiento de fertilidad: lo gestas tú"), ("tratamiento", "pareja"): tr("Un tratamiento de fertilidad: lo gesta {n}"),
                ("adopcion", ""): tr("Adoptar")}
-    ayudas = {"natural": tr("Cada noche hay una posibilidad; un día llega la noticia. Luego, las visitas al hospital y el parto."),
+    ayudas = {"natural": (tr("Cuando paséis la noche juntos, elegís si lo intentáis; si sale, la noticia llega a medianoche. Luego, las visitas al hospital y el parto.")
+                          if p.fam_por_noches() else tr("Cada noche hay una posibilidad; un día llega la noticia. Luego, las visitas al hospital y el parto.")),
               "tratamiento": tr("En el hospital, pagando el tratamiento; no siempre sale a la primera. Luego, como cualquier embarazo."),
               "adopcion": tr("La vía de cualquier pareja: la solicitud y el papeleo en los servicios sociales, la visita a casa de la trabajadora social, la espera y conocer al niño o a la niña.")}
 
@@ -200,6 +201,54 @@ def _hablar(p, pers, refrescar):
     ops = [Opcion(nombres[v].format(n=pers["nombre"]), elegir(*v), ayuda=ayudas[v[0]]) for v in p.fam_vias(pers)]
     ops.append(Opcion(tr("Pensarlo un poco más"), lambda: app.cerrar(m), ayuda=tr("Lo dejáis aquí. Se puede volver a hablar cuando queráis.")))
     m = Menu(app, tr("¿Cómo queréis tener vuestro hijo?"), ops)
+    app.abrir(m)
+
+
+# ====================================================================== buscar un hijo en la noche (mensaje 802 del foro)
+def antes_de_la_noche(p, pid, pers, seguir):
+    """Con el contenido para adultos y la opción, antes de la noche con tu pareja: intentar tener un hijo o con protección.
+    Si no hay nada que preguntar, la noche empieza sin más. Escape vuelve al menú de la noche."""
+    caso = p.fam_noche_caso(pers)
+    if caso is None:
+        seguir()
+        return
+    app = p.app
+    n = pers["nombre"]
+    quedan = p.j.intimos.get("preservativos", 0)
+
+    def empezar(eleccion):
+        app.cerrar(m)
+        p._noche_hijo = (pid, eleccion)
+        seguir()
+
+    def intentar():
+        app.son("pareja", cat="interfaz", vol=0.5)
+        empezar("intentar")
+
+    def proponer():
+        ok, texto = p.fam_hablar(pers)
+        if not ok:                                           # un no se respeta: la noche sigue, sin buscarlo
+            app.son("error")
+            app.decir(texto + " " + tr("Esta noche no buscáis un hijo; elige cómo seguir."), True)
+            return
+        p.fam_empezar(pers, "natural", p.fam_quien_natural(pers))
+        app.decir(texto + " " + tr("Decidís buscar un bebé, y esta noche lo intentáis."), True)
+        app.son("pareja", cat="interfaz", vol=0.5)
+        empezar("intentar")
+    if caso == "plan":
+        ops = [Opcion(tr("Intentar tener un hijo"), intentar,
+                      ayuda=tr("Esta noche lo intentáis, sin protección. No siempre sale a la primera: si sale, la noticia llega a medianoche."))]
+    else:
+        ops = [Opcion(tr("Proponerle intentar tener un hijo"), proponer,
+                      ayuda=tr("Aún no lo habíais hablado. {n} tiene su opinión según su carácter y cómo os va: si dice que sí, decidís buscar un bebé y esta noche lo "
+                               "intentáis; si dice que no, se respeta y la noche sigue sin buscarlo.").format(n=n))]
+    if quedan:
+        ops.append(Opcion(tr("Con protección"), lambda: empezar("proteccion"),
+                          ayuda=tr("Usáis un preservativo: esta noche no buscáis un hijo. Llevas {n}.").format(n=quedan)))
+    else:
+        ops.append(Opcion(tr("Esta noche no buscar un hijo"), lambda: empezar("sin"),
+                          ayuda=tr("No llevas preservativos: os cuidáis de otra manera y esta noche no buscáis un hijo. Los preservativos se compran en la tienda discreta del club.")))
+    m = Menu(app, tr("Antes de empezar, {n} y tú habláis de si buscáis un hijo.").format(n=n), ops)
     app.abrir(m)
 
 

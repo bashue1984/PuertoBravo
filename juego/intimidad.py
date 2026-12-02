@@ -298,7 +298,10 @@ class Intimidad:
         else:
             frase = noches.frase_de(self, "noche:" + tipo, frases, nombre)
         primera = tr('{titulo} con {nombre}, en {donde}. {choice}{extra}').format(titulo=(titulo), nombre=(nombre), donde=(donde), choice=(amb_txt + frase), extra=(extra))
-        cuenta = dict(nombre=nombre, desconocido=desconocido, escena=escena, horas=horas, animo=animo, primera=primera, extra=extra)
+        nh = getattr(self, "_noche_hijo", None)                 # buscar un hijo en la noche: solo vale para la noche con quien se habló
+        self._noche_hijo = None
+        cuenta = dict(nombre=nombre, desconocido=desconocido, escena=escena, horas=horas, animo=animo, primera=primera, extra=extra,
+                      hijo=nh[1] if nh and pid and nh[0] == pid else None)
         res = noches.resultado(self, pid, participante, fant) if fant is not None else None
         if res == "para":                                       # no era lo suyo: pide parar, y se para (no hay opción de seguir)
             self._pedir_parar(pid, participante, fant, cuenta)
@@ -329,11 +332,19 @@ class Intimidad:
             Opcion(tr("Parar sin decir nada"), lambda: parar(False), ayuda=tr("Paras, pero no preguntas."))], escapable=False)
         self.app.abrir(m)
 
-    def _contar_noche(self, nombre, desconocido, escena, horas, animo, primera, extra="", despues=""):
-        """Lo que pasa al acabar la noche: protección, las horas, la salud, el ánimo y lo que se cuenta."""
+    def _contar_noche(self, nombre, desconocido, escena, horas, animo, primera, extra="", despues="", hijo=None):
+        """Lo que pasa al acabar la noche: protección, las horas, la salud, el ánimo y lo que se cuenta. `hijo` es lo que
+        elegisteis antes (menus_familia.antes_de_la_noche): «intentar», «proteccion», «sin» o None."""
         from .menus import Dialogo
         j = self.j
-        proteccion = self._proteccion(desconocido)
+        if hijo == "intentar":                                  # lo intentáis: sin preservativo, y a medianoche se sabrá
+            proteccion = tr(" Esta noche buscáis un hijo.")
+            if hasattr(self, "fam"):
+                self.fam()["intento"] = self.dia
+        elif hijo == "sin":
+            proteccion = ""
+        else:
+            proteccion = self._proteccion(desconocido)
         self.pasar_horas(horas, dormir=True)
         j.salud = j.salud_max
         self.cambiar_animo(animo)

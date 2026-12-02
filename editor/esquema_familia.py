@@ -30,6 +30,7 @@ _NUM = {
     "propuesta_prob": (tr("Por ciento de que tu pareja lo saque cada día"), _G_DEC, "", 0, 100),
     "max_hijos": (tr("Hijos como mucho"), _G_DEC, "", 1, 20),
     "concebir_prob": (tr("Por ciento de que llegue el embarazo cada noche, buscándolo"), _G_EMB, "", 0, 100),
+    "concebir_noche_prob": (tr("Por ciento de que llegue el embarazo tras una noche en la que lo intentáis (buscar un hijo en la noche)"), _G_EMB, "", 0, 100),
     "tratamiento_coste": (tr("Lo que cuesta cada intento del tratamiento de fertilidad"), _G_EMB, "", 0, 1000000),
     "tratamiento_prob": (tr("Por ciento de que salga cada intento"), _G_EMB, "", 0, 100),
     "embarazo_dias": (tr("Días del juego que dura el embarazo"), _G_EMB, tr("Con el ritmo normal."), 1, 365),
