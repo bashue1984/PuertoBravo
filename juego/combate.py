@@ -404,7 +404,7 @@ class Combate:
 
     def _va_contigo(self, p):
         """Tu perro o un guardaespaldas que viaja contigo en el vehículo: va donde tú (extras.py, extras3.py)."""
-        return bool(self.j.veh) and p.tipo in ("aliado", "perro") and getattr(p, "puesto", None) is None
+        return bool(self.j.veh) and p.tipo in ("aliado", "perro") and getattr(p, "puesto", None) is None and getattr(p, "espera", None) is None
 
     def _estallar(self, e):
         j = self.j
@@ -539,8 +539,9 @@ class Combate:
                 self.delito(3 if atropello else 4, tr("atropello") if atropello else tr("homicidio"))
                 self.decir(tr("Has atropellado a un peatón.") if atropello else tr('{nombre} cae al suelo.').format(nombre=(p.nombre)))
             elif p.tipo == "policia":
-                self.delito(6, tr("atropello de un agente") if atropello else tr("agresión a un agente"), siempre=True)
-                self.decir(tr("Has atropellado a un agente.") if atropello else tr("Policía abatido."))
+                de_aliado = getattr(self, "_dano_aliado", None)  # lo ha abatido uno de los tuyos: te cae la parte que toca (foro_183c.py)
+                self.delito(6 * (1.0 if de_aliado is None else de_aliado), tr("atropello de un agente") if atropello else tr("agresión a un agente"), siempre=True)
+                self.decir(tr("Has atropellado a un agente.") if atropello else tr("Policía abatido.") if de_aliado is None else tr("Uno de los tuyos abate a un agente."))
             elif getattr(p, "inofensivo", False):                # un muñeco o una diana de prácticas: ni delito, ni botín, ni cuenta
                 self.decir(tr('{nombre}: al suelo.').format(nombre=(p.nombre)))
                 return
@@ -1049,6 +1050,10 @@ class Combate:
                 prob *= 0.45
             if j.veh:
                 prob *= 0.7
+                if getattr(self, "orden_aliados", "") == "agachados" and any(e.tipo == "aliado" and not e.muerto and getattr(e, "puesto", None) is None
+                                                                            and getattr(e, "espera", None) is None for e in self.personas):
+                    from .foro_183c import AJ as F                # los tuyos, agachados: el vehículo es peor blanco (1.8.3)
+                    prob *= F("agachados_punteria") / 100.0
             if random.random() < prob:
                 if j.veh:
                     self.son("bala_impacto", vol=0.6)

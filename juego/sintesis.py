@@ -1471,6 +1471,7 @@ def _ocio():
     _sonidos_aliento_motos(S)
     _sonidos_foro_183_policia(S)
     _sonidos_investigacion_a(S)
+    _sonidos_foro_183c(S)
     return S
 
 
@@ -3134,6 +3135,40 @@ def _sonidos_aliento_motos(S):
     el *= 1.0 + 0.05 * np.sin(PI2 * 4.0 * tt)
     el += 0.05 * _filtro(r.standard_normal(len(tt)), 2000, 6000)
     S["motor_electrico"] = _norm(el, 0.35)
+
+
+def _sonidos_foro_183c(S):
+    """La 1.8.3, tercera tanda del foro (foro_183c.py): la camilla de la ambulancia que se despliega y se recoge, y la orden
+    a los tuyos en el vehículo. Cada uno con su semilla (10000 a 10002), para no cambiar ningún otro."""
+    r = np.random.default_rng(10000)                             # la camilla se despliega: el pestillo, las patas de aluminio que bajan y encajan, y las ruedas
+    de = np.zeros(int(SR * 1.3))
+    _poner(de, (_seno(2300, 0.03) + _filtro(r.standard_normal(int(SR * 0.03)), 2000, 8000)) * _decae(0.03, 0.006), 0.0, 0.6)
+    tb = _t(0.45)
+    deslizar = _filtro(r.standard_normal(len(tb)), 700, 4500) * np.sin(np.pi * tb / 0.45) ** 1.5
+    _poner(de, deslizar, 0.06, 0.35)
+    _poner(de, _metal(520, 0.35, 0.08, r), 0.5, 0.65)
+    _poner(de, _metal(610, 0.3, 0.07, r), 0.58, 0.5)
+    tr_ = _t(0.55)
+    ruedas = _filtro(r.standard_normal(len(tr_)), 150, 1400) * (0.5 + 0.5 * np.abs(np.sin(PI2 * 9 * tr_))) * np.sin(np.pi * tr_ / 0.55)
+    _poner(de, ruedas, 0.72, 0.4)
+    S["camilla_desplegar"] = _norm(_bordes(de, 8), 0.7)
+    r = np.random.default_rng(10001)                             # la camilla se recoge: las ruedas, las patas que se pliegan y el golpe seco al encajar en la ambulancia
+    rc = np.zeros(int(SR * 1.3))
+    tr_ = _t(0.45)
+    _poner(rc, _filtro(r.standard_normal(len(tr_)), 150, 1400) * (0.5 + 0.5 * np.abs(np.sin(PI2 * 11 * tr_))) * np.sin(np.pi * tr_ / 0.45), 0.0, 0.4)
+    _poner(rc, _metal(480, 0.3, 0.07, r), 0.45, 0.55)
+    tb = _t(0.3)
+    _poner(rc, _filtro(r.standard_normal(len(tb)), 600, 4000) * np.sin(np.pi * tb / 0.3) ** 1.5, 0.55, 0.3)
+    _poner(rc, _filtro(r.standard_normal(int(SR * 0.18)), 50, 600) * _decae(0.18, 0.04, 0.001), 0.9, 0.9)
+    _poner(rc, _metal(300, 0.25, 0.06, r), 0.9, 0.4)
+    S["camilla_recoger"] = _norm(_bordes(rc, 8), 0.75)
+    r = np.random.default_rng(10002)                             # la orden a los tuyos: dos golpes de nudillos en la chapa y un silbido corto que sube
+    oa = np.zeros(int(SR * 0.7))
+    for k, t0 in enumerate((0.0, 0.12)):
+        golpe = (_seno(180 - 20 * k, 0.08) + 0.4 * _filtro(r.standard_normal(int(SR * 0.08)), 300, 2500)) * _decae(0.08, 0.02, 0.001)
+        _poner(oa, golpe, t0, 0.8)
+    _poner(oa, _barrido(1400, 2100, 0.22) * np.sin(np.pi * _t(0.22) / 0.22), 0.32, 0.35)
+    S["orden_acompanantes"] = _norm(_bordes(oa, 6), 0.6)
 
 
 def _aplausos(r, d, n=260, brillo=1.0):

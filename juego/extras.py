@@ -152,8 +152,8 @@ class Extras:
     def actualizar_aliado(self, a, dt):
         j = self.j
         px, py = self.pos()
-        puesto = getattr(a, "puesto", None)
-        if puesto is not None:          # en un golpe preparado: está en su sitio, no contigo
+        puesto = getattr(a, "puesto", None) or getattr(a, "espera", None)
+        if puesto is not None:          # en un golpe preparado, o le has dicho que espere (foro_183c.py): está en su sitio, no contigo
             if a.dist(*puesto) > 1.5:
                 self._andar_hacia(a, puesto[0], puesto[1], 5.6, dt)
         elif j.veh:
@@ -171,16 +171,27 @@ class Extras:
         a.t_disparo -= dt
         if a.t_disparo > 0:
             return
-        enemigos = [p for p in self.personas if p.hostil and not p.muerto and p.activo and p.dist(a.x, a.y) < 28
-                    and (p.tipo != "banda" or p.avisado)]
+        # Las órdenes que les das en el vehículo (Mayúsculas J) y, con la policía, lo que diga Opciones: antes disparaban a
+        # cualquier agente que te buscara y la búsqueda te caía entera sin saber por qué (issue 78).
+        from . import foro_183c as F
+        if F.no_disparan(self):
+            a.t_disparo = 0.5
+            return
+        radio, acierto = F.radio_y_acierto(self)
+        enemigos = [p for p in self.personas if F.vale_como_blanco(self, a, p, radio)]
         if not enemigos:
             a.t_disparo = 0.4
             return
         e = min(enemigos, key=lambda p: p.dist(a.x, a.y))
         a.t_disparo = random.uniform(0.9, 1.5)
         self.son("disparo_pistola", xy=(a.x, a.y), ref=10, maxd=150, vol=0.7)
-        if random.random() < 0.5:
-            self.danar_persona(e, 22)
+        factor = F.aliado_a_policia(self, a, e) if e.tipo == "policia" else None
+        if random.random() < acierto:
+            self._dano_aliado = factor
+            try:
+                self.danar_persona(e, 22)
+            finally:
+                self._dano_aliado = None
 
     # ------------------------------------------------------------------ sirena
     def alternar_sirena(self):

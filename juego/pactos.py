@@ -217,9 +217,16 @@ class Pactos:
     def comprar_barrio(self, b, euros):
         j = self.j
         banda = self.banda_interesada(b)
+        from . import foro_183c
+        motivo = foro_183c.motivo_barrio(self, b)                # es de tu otra vida y se respetan (1.8.3)
+        if motivo:
+            self.app.son("error")
+            self.decir(motivo, True)
+            return False
         if b["id"] in j.territorios or not self.pagar(euros):
             return False
         self.bp_invertir(euros)                                  # lo que has pagado por el barrio cuenta si disuelves la banda (banda_propia.py)
+        foro_183c.al_conquistar(self, b["id"], b["nombre"])
         j.territorios.append(b["id"])
         j.barrios_banda.pop(b["id"], None)
         self._apuntar_trato(banda, "comprar", b["id"])

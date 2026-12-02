@@ -1,0 +1,146 @@
+{
+  "foro_183c": [
+    {
+      "id": "general",
+      "retraso_minutos": 20,
+      "atasco_segundos": 25,
+      "atasco_vel": 2,
+      "comenta_cada": 60,
+      "tiroteo_radio": 70,
+      "huye_segundos": 30,
+      "cubrir_radio": 22,
+      "atacar_radio": 40,
+      "normal_radio": 28,
+      "atacar_acierto": 60,
+      "normal_acierto": 50,
+      "agachados_punteria": 80,
+      "recoger_metros": 25,
+      "policia_defensa_pct": 40,
+      "policia_cada": 15,
+      "lab_relaciona_pct": 25,
+      "lab_desleal_pct": 35,
+      "lab_puntos": 4,
+      "lab_cerca_metros": 120,
+      "bomberos_manguera_seg": 5,
+      "camilla_segundos": 3,
+      "camilla_vel": 1,
+      "boda_religiosa_animo": 15,
+      "boda_religiosa_afinidad": 10,
+      "boda_religiosa_prestigio": 1,
+      "boda_religiosa_horas": 3,
+      "frases_atasco": [
+        "{n} resopla: «Vaya atasco. A este paso llegamos más tarde, pero llegamos.»",
+        "{n} tamborilea en el volante: «No se mueve nada. Tranquilidad, que la cita no se va a ningún sitio: llegaremos más tarde.»"
+      ],
+      "frases_tiroteo": [
+        "{n} da un respingo al oír los tiros: «¡Madre mía! Agárrate, que salimos de aquí.» Acelera.",
+        "{n} se agacha sobre el volante: «¡Están disparando! Vámonos de aquí ya.» Pisa el acelerador."
+      ],
+      "frases_retraso": [
+        "{n}: «Se nos ha hecho tarde, pero ya vamos juntos. Llegaremos más tarde; les aviso de que nos guarden el sitio.»",
+        "{n} mira el reloj: «Vamos tarde, qué le vamos a hacer. Llegaremos más tarde y ya está.»"
+      ],
+      "frases_retraso_tiroteo": [
+        "{n}, todavía temblando: «Después del susto, la cita es lo de menos. Llegaremos más tarde.»"
+      ],
+      "frases_retraso_viene": [
+        "{n} te escribe: «Me he liado con el tráfico, pero ya llego. Llegaremos más tarde, no pasa nada.»"
+      ],
+      "frases_cubrir": [
+        "{n}: «Te cubrimos. Al que asome, se lo quitamos de encima.»"
+      ],
+      "frases_atacar": [
+        "{n} baja la ventanilla: «A por ellos.»",
+        "{n}: «Ventanillas abajo. Dadles.»"
+      ],
+      "frases_alto": [
+        "{n}: «Armas abajo. Nadie dispara si no lo dices tú.»"
+      ],
+      "frases_agachados": [
+        "{n}: «¡Todos abajo!» Se agachan en los asientos."
+      ],
+      "frases_bajar": [
+        "{n}: «Aquí te esperamos.» Se bajan del vehículo.",
+        "{n}: «Vale, nos quedamos aquí. Avísanos.» Se bajan."
+      ],
+      "frases_subir": [
+        "{n}: «Ya estamos.» Suben al vehículo.",
+        "{n}: «Vamos.» Vuelven a subir."
+      ],
+      "frases_policia_si": [
+        "{n}: «Entendido: a la policía también.»"
+      ],
+      "frases_policia_no": [
+        "{n}: «A la policía ni tocarla, entendido.»"
+      ],
+      "frases_normal": [
+        "{n}: «Como siempre: si nos atacan, respondemos.»"
+      ],
+      "frases_aliado_policia": [
+        "¡{n} abre fuego contra la policía! {por}",
+        "{n} dispara a los agentes. {por}"
+      ],
+      "frases_lab_investiga": [
+        "La policía investiga el incendio de {casa}, pero nadie te relaciona con él.",
+        "La policía precinta {casa} e investiga. Por ahora, tu nombre no sale."
+      ],
+      "frases_lab_relaciona": [
+        "La policía investiga el incendio de {casa} y te relaciona con el laboratorio: te buscan.",
+        "Un vecino ha hablado: la policía te relaciona con el laboratorio de {casa} y te busca."
+      ],
+      "frases_bomberos_llegas": [
+        "Llegas al incendio de {lugar}. El fuego sigue: abre la manguera con la X y aguanta junto a él hasta apagarlo."
+      ],
+      "frases_bomberos_aviso": [
+        "Aviso para ti, que vas en el camión: fuego en {nombre}. {situar}. Apágalo con la manguera, con la X."
+      ],
+      "frases_bomberos_falta": [
+        "El fuego de {lugar} sigue ardiendo: abre la manguera con la X."
+      ],
+      "frases_camilla_pide": [
+        "Para la ambulancia y despliega la camilla con la X para subir al herido."
+      ],
+      "frases_camilla_pide_hospital": [
+        "En urgencias: despliega la camilla con la X para bajar al herido."
+      ],
+      "frases_camilla_fuera": [
+        "Despliegas la camilla. Los sanitarios suben al herido con cuidado.",
+        "Sacas la camilla y la abres junto al herido."
+      ],
+      "frases_camilla_lista": [
+        "El herido ya está en la camilla: recógela con la X para meterlo en la ambulancia."
+      ],
+      "frases_camilla_lista_hospital": [
+        "El herido ya está en la camilla, a la puerta de urgencias: recógela con la X."
+      ],
+      "frases_camilla_dentro": [
+        "Recoges la camilla y la encajas en la ambulancia, con el herido."
+      ],
+      "frases_camilla_entregado": [
+        "Recoges la camilla vacía: el herido ya está en urgencias."
+      ],
+      "frases_camilla_sin": [
+        "Despliegas la camilla.",
+        "Recoges la camilla."
+      ],
+      "frases_boda_religiosa_entrada": [
+        "Entráis juntos, ya casados por lo civil, y {pareja} te aprieta la mano. Hoy lo celebráis ante el altar."
+      ],
+      "frases_boda_religiosa_homilia": [
+        "{cura} sonríe: «Ya os disteis el sí ante el juez. Hoy venís a pedir que ese sí tenga raíces.»"
+      ],
+      "frases_boda_religiosa_hecha": [
+        "Os habéis casado por la iglesia en {iglesia}. {pareja} no deja de sonreír: ahora sí, como siempre lo soñasteis."
+      ],
+      "frases_barrio_otra_vida": [
+        "{barrio} es de {banda}, la banda de tu otra vida, {n}. Mientras se respeten tus vidas, no se conquista."
+      ],
+      "frases_barrio_ganado_otra": [
+        "{barrio} ya no es de {banda}: lo has ganado para tu banda. {n} se enterará al volver a su vida."
+      ],
+      "frases_aviso_perdido": [
+        "Mientras no estabas, la banda de tu otra vida, {otro}, te quitó {barrio}."
+      ]
+    }
+  ]
+}

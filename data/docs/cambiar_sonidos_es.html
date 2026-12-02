@@ -19,7 +19,7 @@ li { margin-bottom: .3em; }
 <h2>1. Dónde está cada cosa</h2>
 <ul>
 <li><code>data\sonidos</code>: todos los efectos de sonido, repartidos en subcarpetas.</li>
-<li><code>data\sonidos\por_defecto</code>: los sonidos de serie, un archivo por sonido. Son 584 archivos. Si falta alguno o lo borras, el juego lo vuelve a crear.</li>
+<li><code>data\sonidos\por_defecto</code>: los sonidos de serie, un archivo por sonido. Son 587 archivos. Si falta alguno o lo borras, el juego lo vuelve a crear.</li>
 <li><code>data\radio</code>: la música de las emisoras, un archivo por emisora.</li>
 <li><code>data\radio\mi_musica</code>: tu propia emisora. Copia aquí las canciones que quieras.</li>
 <li><code>data\musica</code>: la música de ambiente, con una carpeta por situación y varias piezas en cada una.</li>
@@ -55,7 +55,7 @@ li { margin-bottom: .3em; }
 <p>Cada grabación viene a un volumen distinto. Para que eso no estropee el equilibrio del juego, al cargar un sonido que has cambiado el juego lo lleva al mismo nivel que tenía el original: mide el tramo más fuerte de tu archivo, lo compara con el del sonido original y lo sube o lo baja lo que haga falta, sin dejar que sature. Así unos pasos no pueden quedar más fuertes que un disparo, ni una baliza inaudible. Se puede desactivar en Opciones, Sonido y música, Igualar el volumen de los sonidos cambiados.</p>
 <p>Si aun así un sonido concreto te parece fuerte o flojo, ve a Opciones, Sonido y música, Ajustar el volumen de cada sonido. Están todos, por los mismos grupos que la lista del final de este documento: Intro lo hace sonar y las flechas izquierda y derecha lo bajan o lo suben, del 30 al 200 por ciento. Buscar un sonido lo encuentra por una palabra de su nombre, sin tener que saber en qué grupo está. El menú dice cuántos sonidos tienes cambiados, en total y en cada grupo, y deja devolver a su volumen de serie uno solo, un grupo entero o todos. El ajuste se guarda con tus opciones y va por el nombre del archivo, así que no se pierde al actualizar el juego.</p>
 <h3>Escuchar cualquier sonido dentro del juego</h3>
-<p>En el menú principal y en el de pausa, Aprender los sonidos tiene los 584 sonidos del juego: primero el grupo Los más importantes, después Buscar un sonido y después todos, por los mismos grupos que la lista del final de este documento y en el mismo orden. Entra en un grupo y pulsa Intro sobre un sonido: el juego dice cómo se llama y qué significa, y lo hace sonar a él solo, con el pack que tengas puesto. Con Buscar un sonido escribes una palabra, por ejemplo sirena, y salen todos los que la tienen en el nombre o en la explicación, con tildes o sin ellas. Sirve para comprobar cómo ha quedado una grabación tuya sin tener que provocar el sonido jugando.</p>
+<p>En el menú principal y en el de pausa, Aprender los sonidos tiene los 587 sonidos del juego: primero el grupo Los más importantes, después Buscar un sonido y después todos, por los mismos grupos que la lista del final de este documento y en el mismo orden. Entra en un grupo y pulsa Intro sobre un sonido: el juego dice cómo se llama y qué significa, y lo hace sonar a él solo, con el pack que tengas puesto. Con Buscar un sonido escribes una palabra, por ejemplo sirena, y salen todos los que la tienen en el nombre o en la explicación, con tildes o sin ellas. Sirve para comprobar cómo ha quedado una grabación tuya sin tener que provocar el sonido jugando.</p>
 
 <h2>3. Packs de sonidos</h2>
 <p>Un pack es una carpeta con archivos que se llaman igual que los sonidos del juego. Los packs van dentro de <code>data\sonidos</code>, cada uno en su subcarpeta, al lado de <code>por_defecto</code>, y se eligen dentro del juego en Opciones, Sonido y música, Pack de sonidos, con las flechas izquierda y derecha. El cambio se oye al momento y no toca tus archivos de <code>data\sonidos\por_defecto</code>: para volver atrás, elige «por defecto».</p>
@@ -64,7 +64,7 @@ li { margin-bottom: .3em; }
 <li>El volumen de cada sonido del pack se iguala al del original, como se explica arriba.</li>
 <li>Los packs que vienen con el juego traen exactamente los mismos archivos que <code>por_defecto</code>, con los mismos nombres: ni uno más ni uno menos. Sus grabaciones son de dominio público (licencia CC0) y salen de kenney.nl, opengameart.org, freesound.org y bigsoundbank.com.</li>
 <li>Los tonos de los canales de rol (<code>chat_personaje</code>, <code>chat_fuera</code> y <code>chat_accion</code>) y el de la espera al servidor (<code>espera_servidor</code>) son en todos los packs los de serie, a propósito: son un código de tonos y conviene que suenen siempre igual.</li>
-<li>De serie vienen instalados los packs «Alternativo», con 584 sonidos, «Envolvente», con 584 sonidos, «Realista», con 584 sonidos, «Retro», con 584 sonidos. Cada uno trae todos los sonidos del juego: sustituyen por grabaciones de dominio público todo lo que no es orientación, y conservan el original en los sonidos de orientación: balizas, tonos, semáforos, radar, localizadores y sonidos de los lugares. El archivo <code>CREDITOS.txt</code> de cada pack dice de dónde sale cada sonido y cuáles son originales.</li>
+<li>De serie vienen instalados los packs «Alternativo», con 587 sonidos, «Envolvente», con 587 sonidos, «Realista», con 587 sonidos, «Retro», con 587 sonidos. Cada uno trae todos los sonidos del juego: sustituyen por grabaciones de dominio público todo lo que no es orientación, y conservan el original en los sonidos de orientación: balizas, tonos, semáforos, radar, localizadores y sonidos de los lugares. El archivo <code>CREDITOS.txt</code> de cada pack dice de dónde sale cada sonido y cuáles son originales.</li>
 </ul>
 <h3>Hacer tu propio pack</h3>
 <ol>
@@ -139,13 +139,13 @@ li { margin-bottom: .3em; }
 <li>Tuneo, saltos, paracaídas y buceo: 27 sonidos.</li>
 <li>Armas, el disparo de cada una: 15 sonidos.</li>
 <li>Combate, puntería y heridas: 25 sonidos.</li>
-<li>Policía y emergencias: 22 sonidos.</li>
+<li>Policía y emergencias: 24 sonidos.</li>
 <li>Gente de la calle y animales: 15 sonidos.</li>
 <li>Casa, cocina y comida: 8 sonidos.</li>
 <li>Tiendas, dinero y objetos: 14 sonidos.</li>
 <li>Menús, móvil y avisos del juego: 19 sonidos.</li>
 <li>Misiones, trabajo, reputación y ánimo: 21 sonidos.</li>
-<li>Territorios y bandas: 13 sonidos.</li>
+<li>Territorios y bandas: 14 sonidos.</li>
 <li>Jugar en línea y rol: 7 sonidos.</li>
 <li>Pesca, casino y juegos: 39 sonidos.</li>
 <li>Iglesias, misa, fiestas y bodas: 15 sonidos.</li>
@@ -417,7 +417,7 @@ li { margin-bottom: .3em; }
 <li><code>amartillar</code>: Van a dispararte. Un enemigo prepara el arma: medio segundo después disparará. También suena cuando cambias de arma. Dura 0,32 segundos.</li>
 </ul>
 <h3>Policía y emergencias</h3>
-<p>22 sonidos. Avisos del nivel de búsqueda, sirenas y el helicóptero de la policía.</p>
+<p>24 sonidos. Avisos del nivel de búsqueda, sirenas y el helicóptero de la policía.</p>
 <ul>
 <li><code>megafono</code>: Altavoz del helicóptero. El helicóptero de la policía te habla por el altavoz: un acople y una voz metálica. Lo que dice se lee a continuación. Dura 1,10 segundos.</li>
 <li><code>estrella_baja</code>: Baja el nivel de búsqueda. La policía te busca con menos ganas. Dura 0,70 segundos.</li>
@@ -427,6 +427,8 @@ li { margin-bottom: .3em; }
 <li><code>esposas</code>: Esposas. Te detienen. Dura 0,45 segundos.</li>
 <li><code>fuego_apagado</code>: Fuego apagado. El siseo del vapor y unas gotas: un fuego se ha apagado. Dura 1,60 segundos.</li>
 <li><code>helicoptero_policia</code>: Helicóptero de la policía. Con el nivel de búsqueda más alto, el helicóptero de la policía: se le oye llegar y dar vueltas por encima. Se reproduce en bucle. Dura 2,00 segundos.</li>
+<li><code>camilla_desplegar</code>: La camilla se despliega. El pestillo, las patas de aluminio que bajan y las ruedas: en la ambulancia, sacas la camilla con la X; más agudo, el herido ya está encima. Dura 1,30 segundos.</li>
+<li><code>camilla_recoger</code>: La camilla se recoge. Las ruedas, las patas que se pliegan y el golpe al encajar: recoges la camilla con la X, con el herido dentro o ya en urgencias. Dura 1,30 segundos.</li>
 <li><code>manguera</code>: La manguera. Agua a presión: los bomberos apagan un fuego, o tú, con la manguera de tu camión de bomberos. Se reproduce en bucle. Dura 2,88 segundos.</li>
 <li><code>multa</code>: Multa. Te han puesto una multa: el silbato del agente. Dura 0,76 segundos.</li>
 <li><code>guardacostas</code>: Patrullera de los guardacostas. Llevas contrabando por mar y te han visto: el motor de la patrullera y su sirena, en el sitio por donde viene. Aléjate hasta dejar de oírla. Se reproduce en bucle. Dura 2,32 segundos.</li>
@@ -540,7 +542,7 @@ li { margin-bottom: .3em; }
 <li><code>titulo</code>: Título conseguido. Has terminado los estudios de un título: una fanfarria corta y un acorde largo. Dura 1,50 segundos.</li>
 </ul>
 <h3>Territorios y bandas</h3>
-<p>13 sonidos. Los avisos de los barrios que son tuyos.</p>
+<p>14 sonidos. Los avisos de los barrios que son tuyos.</p>
 <ul>
 <li><code>banda_candidato</code>: Alguien pide entrar en tu banda. Tres golpes en una puerta y un silbido corto: lo tienes en Tu banda, en los que piden entrar. Dura 1,10 segundos.</li>
 <li><code>amenaza_barrio</code>: Amenaza sobre un barrio tuyo. Una banda prepara un asalto a un barrio tuyo, o acaba de empezarlo: tambores graves, cada vez más seguidos, y dos notas tensas. Mira el móvil, en Territorios. Dura 1,15 segundos.</li>
@@ -554,6 +556,7 @@ li { margin-bottom: .3em; }
 <li><code>llaves_local</code>: Llaves de un local tomado. Un local pasa a ser tuyo sin comprarlo: un manojo de llaves y la cerradura que gira. Dura 0,95 segundos.</li>
 <li><code>territorio</code>: Territorio conquistado. Un barrio pasa a ser tuyo. Dura 1,56 segundos.</li>
 <li><code>banda_ascenso</code>: Un ascenso en tu banda. Alguien de los tuyos sube de rango: dos palmadas en la espalda y tres notas firmes que suben. Dura 1,10 segundos.</li>
+<li><code>orden_acompanantes</code>: Una orden a los tuyos. Dos golpes en la chapa y un silbido corto: das una orden a tu banda o a tus guardaespaldas en el vehículo, con Mayúsculas J. Dura 0,70 segundos.</li>
 <li><code>banda_sede</code>: Una sede nueva para tu banda. Un manojo de llaves, una persiana que sube y un acorde abierto: ahora cabe más gente. Dura 1,80 segundos.</li>
 </ul>
 <h3>Jugar en línea y rol</h3>

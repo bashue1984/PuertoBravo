@@ -142,7 +142,7 @@ class Trabajos:
             d = self._dist(l)
             if t.get("canal") is not None:
                 t["canal"].parar()
-            t.update(lugar=l, limite=60 + d / 6.0, apagando=0.0, canal=self.son("fuego", bucle=True, xy=(l.x, l.y), ref=10, maxd=120),
+            t.update(lugar=l, limite=60 + d / 6.0, apagando=0.0, llegado=False, t_falta=0.0, canal=self.son("fuego", bucle=True, xy=(l.x, l.y), ref=10, maxd=120),
                      texto=tr('Bomberos: hay un incendio en {nombre}. ¡Corre!').format(nombre=(l.nombre)))
             self.gps_a_lugar(l, auto=True, callar=True)
         elif tipo == "grua":
@@ -214,6 +214,63 @@ class Trabajos:
         t.update(lugar=l, limite=40 + d / 3.0, texto=tr('Pizzas: entrega en {nombre}. Quedan {quedan}.').format(nombre=(l.nombre), quedan=(t['quedan'])))
         self.decir(t["texto"])
         self.gps_a_lugar(l, auto=True)
+
+    # ------------------------------------------------------------- la ambulancia
+    def _amb_a_bordo(self):
+        """El herido ya va en la ambulancia: al hospital (a otro que el sitio del herido)."""
+        t = self.trabajo
+        x, y = self.pos()
+        l = t["lugar"]
+        hospitales = [q for q in self.mundo.lugares.values() if q.tipo == "hospital"]
+        otros = [q for q in hospitales if q is not l] or hospitales
+        h = min(otros, key=lambda q: math.hypot(q.x - x, q.y - y))
+        d = self._dist(h)
+        t.update(fase="llevar", lugar=h, limite=40 + d / 6.0, dist=d, pedida=False, texto=tr('Ambulancia: lleva al herido a {nombre}.').format(nombre=(h.nombre)))
+        self.decir(tr('Herido a bordo. Llévalo a {nombre} cuanto antes.').format(nombre=(h.nombre)))
+        self.gps_a_lugar(h, auto=True)
+
+    def _amb_entregado(self):
+        t = self.trabajo
+        self._cobrar(int(self.precio("paga_ambulancia", 60) + t["dist"] * 0.15 + _resto(t) * 2), tr("Herido entregado en urgencias"))
+        self._servicio_nuevo()
+
+    def camilla_x(self):
+        """La X en una ambulancia: despliega la camilla y, con el herido encima, la recoge (1.8.3). Fuera del trabajo,
+        o con la opción apagada, solo la sacas y la guardas."""
+        from .foro_183c import AJ as F
+        v = self.j.veh
+        if abs(v.vel) > F("camilla_vel"):
+            self.app.son("error")
+            return self.decir(tr("Para la ambulancia para sacar la camilla."), True)
+        t = self.trabajo
+        if not (t and t.get("tipo") == "ambulancia" and self.cfg["ambulancia_camilla"]):
+            fuera = not getattr(self, "_camilla_suelta", False)
+            self._camilla_suelta = fuera
+            self.son("camilla_desplegar" if fuera else "camilla_recoger", vol=0.8)
+            return self.decir(F.lista("frases_camilla_sin")[0 if fuera else -1], True)
+        cam = t.get("camilla")
+        if cam == "fuera":
+            return self.decir(tr("Espera: los sanitarios aún están con el herido."), True)
+        if cam == "lista":
+            t["camilla"] = None
+            self.son("camilla_recoger", vol=0.8)
+            self.pas_trabajo(t.get("veh") or v, "ambulancia")    # el portón de atrás (pasajeros.py)
+            if t["fase"] == "recoger":
+                self.decir(F.frase("frases_camilla_dentro"), True)
+                self._amb_a_bordo()
+            else:
+                self.decir(F.frase("frases_camilla_entregado"), True)
+                self._amb_entregado()
+            return None
+        if not self._parado_en(t["lugar"]):
+            self.app.son("error")
+            return self.decir(tr("Aquí no hay ningún herido. {texto}").format(texto=t.get("texto", "")) if t["fase"] == "recoger"
+                              else tr("Aún no estás en urgencias. {texto}").format(texto=t.get("texto", "")), True)
+        t["camilla"], t["t_camilla"] = "fuera", F("camilla_segundos")      # ya estás con él: con la camilla fuera no se lo lleva otra ambulancia
+        self.son("camilla_desplegar", vol=0.8)
+        self.pas_trabajo(t.get("veh") or v, "ambulancia")
+        self.decir(F.frase("frases_camilla_fuera"), True)
+        return None
 
     # --------------------------------------------------------------- carreras
     def empezar_carrera(self, c):
@@ -291,6 +348,23 @@ class Trabajos:
                     self.pas_trabajo(t.get("veh") or j.veh, "taxi")
                     self.decir(tr("El cliente se ha hartado de esperar y se baja sin pagar."))
                     self._servicio_nuevo()
+        elif tipo == "ambulancia" and self.cfg["ambulancia_camilla"]:
+            # La camilla, con la X (1.8.3): al llegar se pide, se despliega, suben (o bajan) al herido y se recoge
+            from .foro_183c import AJ as F
+            l = t["lugar"]
+            cam = t.get("camilla")
+            if cam == "fuera":
+                t["t_camilla"] = t.get("t_camilla", 0.0) - dt
+                if t["t_camilla"] <= 0:
+                    t["camilla"] = "lista"
+                    self.son("camilla_desplegar", vol=0.5, tono=1.15)
+                    self.decir(F.frase("frases_camilla_lista" if t["fase"] == "recoger" else "frases_camilla_lista_hospital"))
+            elif cam is None and _agotado(t):
+                self.decir(tr("Has llegado tarde. Otra ambulancia se ha hecho cargo."))
+                self._servicio_nuevo()
+            elif cam is None and self._parado_en(l) and not t.get("pedida"):
+                t["pedida"] = True
+                self.decir(F.frase("frases_camilla_pide" if t["fase"] == "recoger" else "frases_camilla_pide_hospital"))
         elif tipo == "ambulancia":
             l = t["lugar"]
             if _agotado(t):
@@ -299,16 +373,9 @@ class Trabajos:
             elif self._parado_en(l):
                 self.pas_trabajo(t.get("veh") or j.veh, "ambulancia")    # el portón de atrás (pasajeros.py)
                 if t["fase"] == "recoger":
-                    hospitales = [q for q in self.mundo.lugares.values() if q.tipo == "hospital"]
-                    otros = [q for q in hospitales if q is not l] or hospitales              # a otro hospital que el sitio del herido
-                    h = min(otros, key=lambda q: math.hypot(q.x - x, q.y - y))
-                    d = self._dist(h)
-                    t.update(fase="llevar", lugar=h, limite=40 + d / 6.0, dist=d, texto=tr('Ambulancia: lleva al herido a {nombre}.').format(nombre=(h.nombre)))
-                    self.decir(tr('Herido a bordo. Llévalo a {nombre} cuanto antes.').format(nombre=(h.nombre)))
-                    self.gps_a_lugar(h, auto=True)
+                    self._amb_a_bordo()
                 else:
-                    self._cobrar(int(self.precio("paga_ambulancia", 60) + t["dist"] * 0.15 + _resto(t) * 2), tr("Herido entregado en urgencias"))
-                    self._servicio_nuevo()
+                    self._amb_entregado()
         elif tipo == "mensajeria":
             l = t["lugar"]
             if self._parado_en(l, 32):
@@ -349,6 +416,28 @@ class Trabajos:
             if self._parado_en(l):
                 self.son("puerta_coche")
                 self._cobrar(random.randint(350, 600), tr('Carga entregada en {nombre}').format(nombre=(l.nombre)))
+                self._servicio_nuevo()
+        elif tipo == "bomberos" and self.cfg["bomberos_manguera"]:
+            # El fuego sigue hasta que lo apagas tú con la manguera, la X: antes bastaba con pararse al lado (foro, 1.8.3)
+            from .foro_183c import AJ as F
+            l = t["lugar"]
+            if not t.get("llegado") and self._parado_en(l, 50):           # el edificio puede estar al fondo de la manzana
+                t["llegado"], t["limite"] = True, None            # ya estás allí: el edificio no se quema entero mientras apagas
+                self.decir(F.frase("frases_bomberos_llegas", lugar=l.nombre))
+            if t.get("apagando", 0.0) >= F("bomberos_manguera_seg"):
+                if t.get("canal") is not None:
+                    t["canal"].parar()
+                    t["canal"] = None
+                self.son("fuego_apagado", xy=(l.x, l.y), ref=8, maxd=120)
+                self._cobrar(int(self.precio("paga_bomberos", 90) + _resto(t) * 1.5), tr("Incendio apagado"))
+                self._servicio_nuevo()
+            elif t.get("llegado") and not getattr(self, "vc_manguera", None) and self._dist(l) < 40:
+                t["t_falta"] = t.get("t_falta", 0.0) + dt
+                if t["t_falta"] >= 15:                           # si te quedas mirando, te lo recuerda
+                    t["t_falta"] = 0.0
+                    self.decir(F.frase("frases_bomberos_falta", lugar=l.nombre))
+            elif not t.get("llegado") and _agotado(t):
+                self.decir(tr("Has llegado tarde: el edificio ha ardido entero."))
                 self._servicio_nuevo()
         elif tipo == "bomberos":
             l = t["lugar"]

@@ -181,6 +181,7 @@ ESQUEMAS = {
         c("charla_boda", tr("Lo que dice cuando le contáis que os casáis"), "textos", grupo=_G_CHARLA)]},
     "sermon": {"titulo": tr("Sermón"), "resumen": lambda d: str(d.get("titulo", "?")), "campos": [
         c("id", tr("Identificador"), req=True), c("titulo", tr("De qué trata"), req=True),
+        c("evangelio", tr("El evangelio que se lee antes"), ayuda=tr("Lo que se lee en la misa justo antes de este sermón, para que la homilía case con él. Huecos: {cura}, {iglesia} y {patron}. Vacío, uno de los de serie al azar.")),
         c("partes", tr("Lo que dice, por partes"), "textos", tr("Una parte por línea: se dicen en orden, con un rato entre una y otra. Huecos: {cura}, {iglesia} y {patron}."), req=True),
         c("iglesias", tr("Solo en estas iglesias"), "refs", tr("Sin marcar ninguna, en todas."), ref="iglesia")]},
     "pecado": {"titulo": tr("Lo que se puede confesar"), "resumen": lambda d: tr('{get}: {get2}').format(get=d.get("id", "?"), get2=d.get("stat", "?")), "campos": [

@@ -1357,6 +1357,8 @@ class VidaProtagonista:
             if k in d:
                 actual[k] = d.pop(k)
         otros = [x for x in self.vp_otros if x is not o] + [actual]
+        from . import foro_183c
+        avisos = foro_183c.avisos_al_volver(o)                   # los barrios que le quitó tu otra banda mientras no estabas (1.8.3)
         jd = dict(o["jugador"])
         if aqui:                                                 # os habéis cruzado: aparece justo donde estabas
             x, y = self.pos()
@@ -1392,6 +1394,7 @@ class VidaProtagonista:
         nombre = f"{np_.j.nombre} {np_.j.apellido}".strip()
         texto = AJ.frase("frases_cambio", n=nombre) + (" " + AJ.frase("frases_mientras", n=np_.j.nombre) if dias else "") \
             + " " + tr("Estás en {donde}. Son las {hora}. Tienes {dinero} euros.").format(donde=np_.mundo.describir(np_.j.x, np_.j.y), hora=np_.hora_txt(), dinero=np_.j.dinero) \
+            + (" " + avisos if avisos else "") \
             + " " + (guardado or tr("El cambio no ha guardado nada.") + " " + np_.vp_guardado_txt())
         np_.j.stats["cambios_protagonista"] = np_.j.stats.get("cambios_protagonista", 0) + 1
         np_.decir(texto, True)

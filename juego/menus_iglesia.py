@@ -267,10 +267,15 @@ def misa(p, ig, l, minuto):
     c.frase(_seg("corto"), tr("el salmo"), "frases_misa_salmo", son="canto_asamblea", vol=0.7)
     if p.igl_en_coro(ig) and (domingo or fiesta):
         c.frase(_seg("corto"), tr("el salmo"), "frases_misa_coro")
-    c.frase(_seg("medio"), tr("el evangelio"), "frases_misa_evangelio", son="pasos_nave", vol=0.4, cura=cura)
+    # La homilía casa con el evangelio (issue 78): cada sermón trae el suyo en los datos; antes se elegían por separado.
     sermones = [s for s in I.SERMONES if not s["iglesias"] or ig["id"] in s["iglesias"]] or I.SERMONES
-    if sermones:
-        sermon = random.choice(sermones)
+    sermon = random.choice(sermones) if sermones else None
+    if sermon is not None and sermon.get("evangelio"):
+        evangelio = sermon["evangelio"]
+        c.paso(_seg("medio"), tr("el evangelio"), lambda: (c.son("pasos_nave", vol=0.4), c.decir(hueco(evangelio, cura=cura, iglesia=l.nombre, patron=ig["patron"] or l.nombre))))
+    else:
+        c.frase(_seg("medio"), tr("el evangelio"), "frases_misa_evangelio", son="pasos_nave", vol=0.4, cura=cura)
+    if sermon is not None:
         c.frase(_seg("largo"), tr("la homilía"), "frases_misa_homilia", cura=cura)
         for parte in sermon["partes"]:
             c.paso(_seg("medio"), tr("la homilía"), lambda t=parte: c.decir(hueco(t, cura=cura, iglesia=l.nombre, patron=ig["patron"] or l.nombre)))
@@ -451,13 +456,39 @@ def confesion(p, ig, l):
 
 
 # ====================================================================== la boda
+def religiosa(p, r):
+    """¿Es la boda por la iglesia de quien ya está casado por lo civil (1.8.3, issue 78)? Con la opción, y una sola vez."""
+    return r.get("compromiso") == "casados" and not r.get("boda_iglesia") and bool(p.cfg["boda_iglesia_casados"])
+
+
+def _motivo(p, pers, pronto=True):
+    """Por qué no os podéis casar por la iglesia ahora, o vacío. Ya casados por lo civil, solo pesan la policía y estar
+    separados; si no, lo de siempre (hon_boda_motivo)."""
+    r = p.relacion(pers["id"])
+    if r.get("boda_iglesia"):
+        return tr("Ya os casasteis por la iglesia.")
+    if r.get("compromiso") == "casados":
+        if not p.cfg["boda_iglesia_casados"]:
+            return tr("Ya estáis casados.")
+        if r.get("sep"):
+            return tr("Estáis separados: primero tendríais que reconciliaros.")
+        if p.j.pareja != pers["id"]:
+            return tr("Antes tenéis que volver a estar juntos.")
+        return tr("Con la policía buscándote no hay boda que valga.") if p.j.estrellas else ""
+    return p.hon_boda_motivo(pers, pronto=pronto)
+
+
 def boda(p, ig, l, pers):
     """La boda por la iglesia, vivida: entrada, lecturas, los votos que eliges, los anillos, el beso y el arroz. Acaba en la
-    misma boda de la vida honrada (hon_boda_celebrar): estáis casados."""
+    misma boda de la vida honrada (hon_boda_celebrar): estáis casados. Si ya lo estabais por lo civil (1.8.3), es vuestra
+    boda religiosa, con su entrada y su homilía, y seguís casados como estabais."""
+    from .foro_183c import AJ as F
     cura = _con_mayuscula(_cura(ig))
     nombre = pers["nombre"]
     precio = int(ig["boda_precio"])
-    motivo = p.hon_boda_motivo(pers)
+    r = p.relacion(pers["id"])
+    ya_casados = religiosa(p, r)
+    motivo = _motivo(p, pers)
     if motivo:
         p.app.son("error")
         p.app.decir(motivo, True)
@@ -468,17 +499,33 @@ def boda(p, ig, l, pers):
     def fin():
         p.igl().pop("boda", None)
         p.j.stats["bodas_iglesia"] = p.j.stats.get("bodas_iglesia", 0) + 1
+        r["boda_iglesia"] = p.dia
+        if ya_casados:                                           # ya casados por lo civil: seguís igual, y lo celebráis
+            p.pasar_horas(F("boda_religiosa_horas"))
+            p.sumar_afinidad(pers["id"], F.entero("boda_religiosa_afinidad"))
+            p.son("pareja", cat="interfaz")
+            p.cambiar_animo(F("boda_religiosa_animo"))
+            p.cambiar_ciudadania(F("boda_religiosa_prestigio") + AJ("boda_prestigio"))
+            p.decir(F.frase("frases_boda_religiosa_hecha", iglesia=l.nombre, pareja=nombre) + " " + tr("Son las {hora}.").format(hora=p.hora_txt()), True)
+            return
         p.hon_boda_celebrar(pers, frase=AJ.frase("frases_boda_hecha", iglesia=l.nombre, pareja=nombre), horas=AJ("boda_horas"), prestigio=AJ("boda_prestigio"))
 
     def salir():
         p.j.dinero += precio                                     # la boda queda a medias: no se cobra
         c.final = tr("La boda queda a medias. Podéis empezarla otra vez mientras dure la hora.")
-    c = Ceremonia(p, tr("Vuestra boda en {iglesia}").format(iglesia=l.nombre), al_acabar=fin, al_salir=salir)
+    c = Ceremonia(p, tr("Vuestra boda por la iglesia en {iglesia}").format(iglesia=l.nombre) if ya_casados else tr("Vuestra boda en {iglesia}").format(iglesia=l.nombre),
+                  al_acabar=fin, al_salir=salir)
     c.bucle("nave_iglesia", 0.2)
     c.frase(0.5, tr("las campanas"), "frases_boda_campanas", son="campanas_misa", vol=0.9)
-    c.frase(_seg("medio"), tr("la entrada"), "frases_boda_entrada", son="organo", vol=0.9, pareja=nombre)
+    if ya_casados:                                               # su ceremonia aparte: ya casados ante el juez, lo celebráis ante el altar
+        c.paso(_seg("medio"), tr("la entrada"), lambda: (c.son("organo", vol=0.9), c.decir(F.frase("frases_boda_religiosa_entrada", pareja=nombre))))
+    else:
+        c.frase(_seg("medio"), tr("la entrada"), "frases_boda_entrada", son="organo", vol=0.9, pareja=nombre)
     c.frase(_seg("largo"), tr("la lectura"), "frases_boda_lectura", pareja=nombre)
-    c.frase(_seg("largo"), tr("la homilía"), "frases_boda_homilia", cura=cura)
+    if ya_casados:
+        c.paso(_seg("largo"), tr("la homilía"), lambda: c.decir(F.frase("frases_boda_religiosa_homilia", cura=cura)))
+    else:
+        c.frase(_seg("largo"), tr("la homilía"), "frases_boda_homilia", cura=cura)
 
     def votos():
         ops = [(v, tr("Lo dices tú, mirando a {nombre}.").format(nombre=nombre), lambda v=v: c.decir(tr("Dices: «{v}»").format(v=v))) for v in [I.hueco(x) for x in AJ.lista("votos")]]
@@ -723,7 +770,11 @@ def menu_lugar(p, l):
 
 def _ops_boda(p, ig, l, refrescar):
     j = p.j
-    if not ig["bodas"] or not p.vida_sentimental() or not j.pareja or p.relacion(j.pareja).get("compromiso") != "prometidos":
+    if not ig["bodas"] or not p.vida_sentimental() or not j.pareja:
+        return []
+    r = p.relacion(j.pareja)
+    ya_casados = religiosa(p, r)
+    if r.get("compromiso") != "prometidos" and not ya_casados:
         return []
     pers = p.persona_social(j.pareja)
     if not pers:
@@ -733,25 +784,29 @@ def _ops_boda(p, ig, l, refrescar):
     b = p.igl_boda()
     if b and b.get("iglesia") == ig["id"] and p.igl_boda_ahora(ig):
         return [Opcion(tr("Celebrar vuestra boda: {n} euros").format(n=ig["boda_precio"]), lambda: boda(p, ig, l, pers), callado=True,
-                       ayuda=tr("La ceremonia, vivida: la entrada, la lectura, los votos que eliges, los anillos, el beso y el arroz a la salida. Al acabar, estáis casados."))]
+                       ayuda=tr("Ya casados por lo civil, es vuestra boda religiosa: la entrada, la lectura, la homilía, los votos que eliges, los anillos, el beso y el arroz. Seguís casados como estabais.")
+                       if ya_casados else tr("La ceremonia, vivida: la entrada, la lectura, los votos que eliges, los anillos, el beso y el arroz a la salida. Al acabar, estáis casados."))]
     if b:
         otra = next((x for x in I.IGLESIAS if x["id"] == b.get("iglesia")), ig)
         return [Opcion(tr("Vuestra boda: {cuando}, en {iglesia}").format(cuando=p.igl_cuando(b["dia"], b["hora"]), iglesia=I.nombre_iglesia(p, otra)),
                        ayuda=tr("Venid un rato antes. Si faltáis, se pierde la fecha y hay que fijar otra."))]
+    if ya_casados:
+        return [Opcion(tr("Hablar con {cura} de vuestra boda por la iglesia").format(cura=_con_mayuscula(_cura(ig))), lambda: fijar_boda(p, ig, l, pers, refrescar),
+                       ayuda=tr("Ya estáis casados por lo civil: elegís el día y {cura} celebra aquí vuestra boda religiosa, con su ceremonia. Cuesta {n} euros, que se pagan ese día.").format(cura=_cura(ig), n=ig["boda_precio"]))]
     return [Opcion(tr("Hablar con {cura} de vuestra boda").format(cura=_con_mayuscula(_cura(ig))), lambda: fijar_boda(p, ig, l, pers, refrescar),
                    ayuda=tr("Estáis prometidos: elegís el día y {cura} os casa aquí, en una ceremonia de verdad. Cuesta {n} euros, que se pagan el día de la boda.").format(cura=_cura(ig), n=ig["boda_precio"]))]
 
 
 def fijar_boda(p, ig, l, pers, refrescar):
     app = p.app
-    motivo = p.hon_boda_motivo(pers, pronto=False)
+    motivo = _motivo(p, pers, pronto=False)
     if motivo:
         app.son("error")
         app.decir(motivo, True)
         return
     from .honrado import AJ as HON
     r = p.relacion(pers["id"])
-    desde = max(p.dia + 1, int(r.get("compromiso_dia", p.dia)) + HON.entero("boda_dias"))
+    desde = p.dia + 1 if religiosa(p, r) else max(p.dia + 1, int(r.get("compromiso_dia", p.dia)) + HON.entero("boda_dias"))
     hora = int(AJ("boda_hora") * 60)
 
     def fijar(dia):
@@ -777,6 +832,9 @@ def opcion_boda_pareja(p, pers):
         if ig is not None:
             return [Opcion(tr("Vuestra boda por la iglesia: {cuando}, en {iglesia}").format(cuando=p.igl_cuando(b["dia"], b["hora"]), iglesia=I.nombre_iglesia(p, ig)),
                            ayuda=tr("Id a la iglesia ese día, un rato antes, y elegid Celebrar vuestra boda."))]
+    if religiosa(p, p.relacion(pers["id"])):
+        return [Opcion(tr("Casaros también por la iglesia: habla con el sacerdote de una iglesia"),
+                       ayuda=tr("Ya estáis casados por lo civil. En cualquier iglesia, el sacerdote fija con vosotros la fecha de vuestra boda religiosa, con su ceremonia aparte. Seguís casados como estabais."))]
     return [Opcion(tr("Casaros por la iglesia: habla con el sacerdote de una iglesia"),
                    ayuda=tr("En cualquier iglesia, el sacerdote fija con vosotros la fecha. La ceremonia se vive por partes, con los votos que eliges, y al acabar estáis casados, como con la boda sencilla."))]
 

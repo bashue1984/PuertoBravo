@@ -207,8 +207,9 @@ class Capo:
             j.laboratorios.remove(casa_id)
             f["baja"] = self.dia + 2
             f["tarea"] = ""
-            self.delito(4, tr("incendio en un laboratorio"), siempre=True)
-            return AJ.frase("frases_cocina_incendio", n=f["n"], casa=self.nombre_lugar(l))
+            from . import foro_183c                              # sin ti allí, no te «han visto»: la policía investiga (1.8.3)
+            policia = foro_183c.incendio_sin_ti(self, f, l)
+            return AJ.frase("frases_cocina_incendio", n=f["n"], casa=self.nombre_lugar(l)) + (" " + policia if policia else "")
         ilegales = [s for s in self.dato_adulto("sustancias") if not s.get("legal") and s["id"] != "hierba"] or \
             [s for s in self.dato_adulto("sustancias") if not s.get("legal")]
         if not ilegales:

@@ -452,7 +452,9 @@ def vida_social(p, directo=None):
                     from . import menus_iglesia
                     lista += menus_iglesia.opcion_boda_pareja(p, pers)     # o por la iglesia, con el sacerdote (iglesias.py)
                 else:
-                    from . import divorcio, menus_mejoras
+                    from . import divorcio, menus_mejoras, menus_iglesia
+                    if j.pareja == pid and menus_iglesia.religiosa(p, p.relacion(pid)):
+                        lista += menus_iglesia.opcion_boda_pareja(p, pers)          # casados por lo civil: también por la iglesia (1.8.3)
                     lista.append(Opcion(tr('Estáis casados desde el día {get}').format(get=(p.relacion(pid).get('boda_dia', p.dia))),
                                         ayuda=tr("Es el último paso de la relación. Si rompéis, os separáis y seguís casados hasta que se firme el divorcio.") if divorcio.activo(p)
                                         else tr("Es el último paso de la relación. Si rompéis, se acaba también el matrimonio.")))

@@ -377,12 +377,12 @@ def test_opciones_datos_editor_y_sonidos():
     campos = {c["k"] for c in esquema.ESQUEMAS["ajuste_cazarrecompensas"]["campos"]}
     assert {"zona_inicial", "pista_segundos", "frases_pista", "frases_cerca"} <= campos
     S = sintesis.generar()
-    assert {"rastro_objetivo", "caza_pista"} <= set(S) and sintesis.VERSION_CACHE >= 46 and len(S) == 584
+    assert {"rastro_objetivo", "caza_pista"} <= set(S) and sintesis.VERSION_CACHE >= 46 and len(S) == 587
     assert {"rastro_objetivo", "caza_pista"} <= set(FICHAS)
     import os
     for pack in ("por_defecto", "alternativo", "envolvente", "realista", "retro"):
         carpeta = rutas.data("sonidos", pack)
         archivos = set(sintesis.archivos_de(carpeta))
-        assert {"rastro_objetivo", "caza_pista"} <= archivos and len(archivos) == 584, pack
+        assert {"rastro_objetivo", "caza_pista"} <= archivos and len(archivos) == 587, pack
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
-    assert len(sintesis.archivos_de(genny)) == 584
+    assert len(sintesis.archivos_de(genny)) == 587

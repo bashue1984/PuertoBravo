@@ -269,7 +269,12 @@ class Extras3:
         return [b for b in self.mundo.barrios if b["id"] not in self.j.territorios]
 
     def banda_de_barrio(self, b):
-        """La banda que manda en un barrio que no es tuyo: la que te lo quitó, o la que dicen los datos del mapa. Puede no haber ninguna."""
+        """La banda que manda en un barrio que no es tuyo: la de tu otra vida, la que te lo quitó, o la que dicen los datos del
+        mapa. Puede no haber ninguna."""
+        from . import foro_183c
+        o = foro_183c.otra_vida_de_barrio(self, b["id"])         # es de la banda de otro de tus protagonistas (1.8.3)
+        if o is not None:
+            return foro_183c.banda_de_otra_vida(self, o)
         return self.j.barrios_banda.get(b["id"]) or b.get("banda") or self.banda_guerra(b)     # con la guerra en la calle, todos tienen una
 
     def barrio_dueno_txt(self, b, mapa=None):
@@ -296,6 +301,10 @@ class Extras3:
         banda = self.banda_de_barrio(b)
         if ms and ms["def"].get("territorio") == b["id"]:
             return tr('En guerra: se lo estás disputando a {v}.').format(v=(ms['def'].get('banda') or banda or tr('una banda')))
+        from . import foro_183c
+        o = foro_183c.otra_vida_de_barrio(self, b["id"])
+        if o is not None:                                        # la banda de tu otra vida (1.8.3)
+            return tr('Territorio de {banda}, la banda de tu otra vida, {n}.').format(banda=banda, n=self.vp_nombre_otro(o))
         return tr('Territorio de la banda de {banda}.').format(banda=(banda)) if banda else ""
 
     def barrio_cambiado(self, bid):
@@ -325,6 +334,12 @@ class Extras3:
         return " ".join(t for t in (str(desc).strip(), self.barrio_dueno_txt(b, mapa)) if t)
 
     def empezar_conquista(self, b):
+        from . import foro_183c
+        motivo = foro_183c.motivo_barrio(self, b)                # es de tu otra vida y se respetan (1.8.3)
+        if motivo:
+            self.app.son("error")
+            self.decir(motivo, True)
+            return
         banda = self.banda_de_barrio(b) or random.choice(G.nombres_bandas())
         tipos, refuerzo = G.tipos_de_banda(banda)
         if refuerzo and (self.en_servidor or G.tipo_enemigo(refuerzo).get("vehiculo") not in self.modelos):

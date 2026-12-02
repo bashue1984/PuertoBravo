@@ -3024,6 +3024,9 @@
 "1 sonido": [
 "juego/menus_juego.py"
 ],
+"100 es la de siempre.": [
+"editor/esquema_foro_183c.py"
+],
 "100 por ciento, la normal": [
 "juego/accesibilidad.py"
 ],
@@ -4380,6 +4383,12 @@
 "Aciertas.": [
 "juego/menus_justicia.py"
 ],
+"Acierto de serie, por ciento": [
+"editor/esquema_foro_183c.py"
+],
+"Acierto disparando por la ventanilla, por ciento": [
+"editor/esquema_foro_183c.py"
+],
 "Aciertos: {b}. Fallos: {m}.": [
 "juego/faenas.py"
 ],
@@ -4707,6 +4716,9 @@
 "Afinidad que se recupera si al parar le preguntas cómo está": [
 "editor/esquema_noches.py"
 ],
+"Afinidad que sube con tu pareja": [
+"editor/esquema_foro_183c.py"
+],
 "Afinidad que suma cada gesto con tu pareja en la visita": [
 "editor/esquema_museos.py"
 ],
@@ -4750,6 +4762,9 @@
 ],
 "Aflojas. {n} no dice nada, pero tarda en volver a acercarse. ": [
 "juego/laboratorio.py"
+],
+"Agachaos": [
+"juego/foro_183c.py"
 ],
 "Agacharte": [
 "juego/catalogo_sonidos.py"
@@ -5416,6 +5431,9 @@
 "Al llegar a él, con el truco del Espíritu letal, se derriba de un golpe.": [
 "editor/esquema_trucos.py"
 ],
+"Al llegar al herido, que despliegues la camilla": [
+"editor/esquema_foro_183c.py"
+],
 "Al llegar juntos a casa": [
 "editor/esquema.py"
 ],
@@ -5576,7 +5594,7 @@
 "Al volante, hay un vehículo delante: pita más rápido y más agudo cuanto más cerca está. También es el pitido de frío o caliente al buscar tesoros.": [
 "juego/catalogo_sonidos.py"
 ],
-"Al volante, la X abre la manguera de un camión de bomberos y engancha o suelta un coche con una grúa.": [
+"Al volante, la X abre la manguera de un camión de bomberos, engancha o suelta un coche con una grúa y, en una ambulancia, despliega y recoge la camilla.": [
 "juego/vehiculos_calle.py"
 ],
 "Al volante, pita cuando tienes un obstáculo cerca: más agudo cuanto más cerca, y por el lado en que está. Al activarlo se oye una muestra.": [
@@ -5584,6 +5602,9 @@
 ],
 "Al volver a abrirlo te ofrecerá preparar el informe del fallo, sin datos personales, para ayudar a arreglarlo.": [
 "juego/app.py"
+],
+"Al volver a la otra vida: qué barrio le quitaron": [
+"editor/esquema_foro_183c.py"
 ],
 "Al volver a {casa}, la puerta está forzada. Falta {que}.": [
 "juego/capo.py",
@@ -6674,6 +6695,9 @@
 "Antes tenéis que estar prometidos.": [
 "juego/honrado.py"
 ],
+"Antes tenéis que volver a estar juntos.": [
+"juego/menus_iglesia.py"
+],
 "Antes tienes que terminar de pagar su hipoteca: hasta entonces es del banco tanto como tuyo.": [
 "juego/ceder.py"
 ],
@@ -7280,6 +7304,9 @@
 ],
 "Aquí no hay ningún barrio que reclamar.": [
 "servidor/nucleo.py"
+],
+"Aquí no hay ningún herido. {texto}": [
+"juego/trabajos.py"
 ],
 "Aquí no hay pista. {nombre} necesita la de un aeropuerto o un aeródromo; si bajas aquí será un aterrizaje forzoso y el aparato sufrirá. Pulsa F otra vez para hacerlo de todos modos.": [
 "juego/vuelo.py"
@@ -7948,6 +7975,9 @@
 "Así que tú eres quien anda revolviendo mi ciudad. Siéntate. ¿Whisky?": [
 "data/datos/misiones.json"
 ],
+"Atacan a los agentes que tengan a tiro. Lo que hagan por orden tuya cuenta para tu búsqueda como si lo hicieras tú.": [
+"juego/foro_183c.py"
+],
 "Atacas con las manos arriba: se acabó la rendición.": [
 "juego/combate.py"
 ],
@@ -8609,6 +8639,10 @@
 "juego/reconquista.py",
 "data/datos/vida.json"
 ],
+"Aviso para ti, que vas en el camión: fuego en {nombre}. {situar}. Apágalo con la manguera, con la X.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "Aviso resuelto": [
 "juego/agente.py"
 ],
@@ -8788,6 +8822,9 @@
 ],
 "Aún no está: faltan pasos por hacer.": [
 "servidor/talleres.py"
+],
+"Aún no estás en urgencias. {texto}": [
+"juego/trabajos.py"
 ],
 "Aún no ha abierto contigo": [
 "juego/menus_imperio.py"
@@ -8978,6 +9015,9 @@
 ],
 "Bajando en la jaula a la planta {n}.": [
 "juego/faenas.py"
+],
+"Bajaos y esperad aquí": [
+"juego/foro_183c.py"
 ],
 "Bajar": [
 "editor/formulario.py"
@@ -9948,6 +9988,9 @@
 "Boda en la ciudad: {tu} se ha casado. Enhorabuena a los novios.": [
 "data/datos/vida_protagonista.json"
 ],
+"Boda por la iglesia también para quien ya está casado por lo civil": [
+"juego/menus_juego.py"
+],
 "Boda: el abrazo": [
 "editor/esquema_iglesias.py"
 ],
@@ -10626,6 +10669,9 @@
 ],
 "Búsqueda por romperla con alarma": [
 "editor/esquema_tactica.py"
+],
+"Búsqueda que te cae cuando tus aliados se defienden de la policía, por ciento": [
+"editor/esquema_foro_183c.py"
 ],
 "C&errar": [
 "editor/accesibilidad/dialogos.py"
@@ -12820,6 +12866,9 @@
 "juego/respuestas_datos1.py"
 ],
 "Casaros por la iglesia: habla con el sacerdote de una iglesia": [
+"juego/menus_iglesia.py"
+],
+"Casaros también por la iglesia: habla con el sacerdote de una iglesia": [
 "juego/menus_iglesia.py"
 ],
 "Casaros: una boda sencilla, {entero} euros": [
@@ -15085,6 +15134,9 @@
 "Como siempre: mucho trabajo y poco sueldo.": [
 "juego/respuestas_datos1.py"
 ],
+"Como siempre: si os atacan, responded": [
+"juego/foro_183c.py"
+],
 "Como sigas así, los vas a conocer.": [
 "juego/respuestas_datos1.py"
 ],
@@ -15586,6 +15638,9 @@
 ],
 "Con Mayúsculas E el jugador apaga el motor del vehículo y lo vuelve a arrancar. Solo se apaga con el vehículo parado o casi: por debajo de esta velocidad.": [
 "editor/esquema.py"
+],
+"Con Mayúsculas J, cuando pases a su lado, vuelven a subir.": [
+"juego/foro_183c.py"
 ],
 "Con Valentina Ortigosa, contra su hermano": [
 "data/mods/rocaviva.json"
@@ -16182,6 +16237,12 @@
 "Con la opción de soltar armas, de cada cien, cuántos la sueltan": [
 "editor/esquema.py"
 ],
+"Con la opción del bombero que apaga su fuego.": [
+"editor/esquema_foro_183c.py"
+],
+"Con la opción «si te relacionan», que es la de serie.": [
+"editor/esquema_foro_183c.py"
+],
 "Con la persiana bajada, el {coche} se queda en piezas sueltas en dos horas. Te dan {euros} en billetes que no puedes justificar.": [
 "juego/talleres.py",
 "data/datos/talleres.json"
@@ -16200,7 +16261,8 @@
 ],
 "Con la policía buscándote no hay boda que valga.": [
 "juego/honrado.py",
-"juego/honrado.py"
+"juego/honrado.py",
+"juego/menus_iglesia.py"
 ],
 "Con la policía buscándote no puedes cambiar de vida así como así.": [
 "juego/vida_protagonista.py"
@@ -16913,6 +16975,9 @@
 "Con sí, que es lo de serie, en el móvil hay una sección Mercado negro. Cada día, unos contactos piden una cantidad de una mercancía con un plazo: tú decides si asaltas el local que la guarda, si la compras o si la produces en un sitio tuyo, y la entregas en persona. Tras unos cuantos coches robados te llaman los receptadores: cada desguace busca hoy unos modelos y paga una prima por ellos. Y lo que se paga por la mercancía cambia cada día y en cada barrio, también lo de las sustancias con el contenido para adultos. Con no, nada de esto aparece y los precios son los de siempre. En un servidor en línea no hay mercado negro: el dinero lo arbitra el servidor.": [
 "juego/menus_juego.py"
 ],
+"Con sí, que es lo de serie, en el trabajo de bombero el fuego al que acudes no se apaga solo al llegar: sigue hasta que abres la manguera con la X y lo apagas. Y si vas al volante de un camión de bomberos, los fuegos de la calle son tuyos: te llega el aviso, no se apagan solos y el camión de la calle no sale. Con no, como antes: basta con pararte junto al incendio unos segundos. Solo jugando en solitario.": [
+"juego/menus_juego.py"
+],
 "Con sí, que es lo de serie, en la Biblioteca Municipal se escuchan audiolibros por capítulos, leídos por el lector de pantalla, que pasan el rato y suben el ánimo; y se estudian libros que se notan en el juego: mecánica, cocina, primeros auxilios, idiomas, pesca y conducción. Con el carné, gratis, te llevas libros en préstamo y los escuchas desde el móvil; si los devuelves tarde, multa. Con no, la biblioteca es un monumento, como antes, y lo aprendido en los libros no cuenta. En un servidor en línea de la versión 1.8.1 o posterior hay carné, préstamos y multas como sin conexión; en uno anterior solo se escucha y se estudia en la sala.": [
 "juego/menus_juego.py"
 ],
@@ -16955,10 +17020,16 @@
 "Con sí, que es lo de serie, si llevas un escáner de frecuencias, que se compra en algunas tiendas y bazares, o vas en un coche de la policía robado, cuando te buscan oyes la radio de la policía: un chasquido de la emisora y el lector dice lo que hablan. Describen tu vehículo y su color o tu ropa, hacia dónde vas y por qué calle, y avisan de los controles, los pinchos, los refuerzos y de cuando te pierden. Sirve para saber dónde te buscan. Funciona también en un servidor en línea, salvo lo que lleva allí el servidor.": [
 "juego/menus_juego.py"
 ],
+"Con sí, que es lo de serie, si os casasteis con la boda sencilla podéis celebrar después vuestra boda religiosa: se habla con el sacerdote de cualquier iglesia, se fija el día y se vive con su ceremonia aparte, la entrada, la homilía, los votos y los anillos. Seguís casados como estabais; sube el ánimo y la relación. Con no, quien ya está casado no puede, como antes.": [
+"juego/menus_juego.py"
+],
 "Con sí, que es lo de serie, si vas a pie y te buscan mucho, la policía suelta un perro: se le oye ladrar y acercarse. Si te alcanza te muerde, vas más despacio un rato y a veces te tira al suelo. Se le despista subiendo a un vehículo, entrando en un edificio, metiéndote en el agua o corriendo lejos hasta que se cansa; si llevas pienso, a veces se para a comérselo. Herirle es delito. En un servidor con policía común no sale.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, trabajando de taxista, en la ambulancia, en el autobús, en la grúa o de reparto, cuando el piloto del GPS llega y el trabajo marca el destino siguiente, por ejemplo adonde quiere ir el cliente que acaba de subir, el piloto sigue solo hasta allí, y al llegar cobras. Con no, se para y espera a que pulses la Y, como al acabar un paso de una misión. En las carreras el piloto nunca se para en los puntos de control.": [
+"juego/menus_juego.py"
+],
+"Con sí, que es lo de serie, trabajando en la ambulancia, al llegar junto al herido paras y despliegas la camilla con la X; los sanitarios lo suben y, con otra X, recoges la camilla con él dentro. En urgencias, lo mismo para bajarlo. Cada paso suena y se dice. Con no, el herido sube y baja solo al pararte, como antes.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, un coche aparcado o parado es un obstáculo, como una pared: si andas contra él suena el golpe contra la chapa y no pasas; rodéalo. Antes de llegar suena un aviso corto desde el coche, y el escáner, con W, A, S y D, también lo avisa. Los que circulan te atropellan, como siempre. Caminando solo, con la U, el personaje los rodea por su cuenta. Con no, se pasa a través de los coches, como antes.": [
@@ -17065,6 +17136,12 @@
 ],
 "Con tu Espíritu a cien, cualquier golpe o disparo que acierte derriba al enemigo o al rival del gimnasio, con cualquier arma, a pie o desde un vehículo. El Espíritu no se gasta. Se llena con el Espíritu vampírico.": [
 "data/datos/trucos.json"
+],
+"Con tu pareja o quien te acompaña, la conversación de siempre; con tu banda y tus guardaespaldas, órdenes: cubrirte, disparar por la ventanilla, no disparar, agacharse, bajarse a esperar o la policía.": [
+"juego/mando.py"
+],
+"Con tu pareja, alguien de tu vida social, tu banda o tus guardaespaldas a bordo, aquí hablas con ellos o les das órdenes.": [
+"juego/foro_183c.py"
 ],
 "Con tu pareja, {n}: dos entradas, {euros}": [
 "juego/menus_estadio.py"
@@ -18102,6 +18179,9 @@
 "Corre a la Viña Vieja antes de que empiece a llover. Tienes poco más de tres minutos.": [
 "data/mods/valdeolmos.json"
 ],
+"Corre más, pero para en los semáforos.": [
+"editor/esquema_foro_183c.py"
+],
 "Corre. Primero los girasoles, luego el molino.": [
 "data/datos/misiones_extra2.json"
 ],
@@ -18776,6 +18856,9 @@
 "juego/faenas.py",
 "juego/faenas.py"
 ],
+"Cubridme": [
+"juego/foro_183c.py"
+],
 "Cubrirte": [
 "juego/menus_justicia.py"
 ],
@@ -19382,6 +19465,15 @@
 "juego/menus_juego.py"
 ],
 "Cámbialo con las flechas. Con horarios, la ficha de cada persona dice cuándo está en su sitio y qué día libra; fuera de esas horas, llámale o proponle quedar. Con los locales, al llegar a uno cerrado el juego dice cuándo abre. Lo que pide una misión o un trabajo en curso está siempre abierto, y tus casas y negocios también. El primer día de la partida es lunes.": [
+"juego/menus_juego.py"
+],
+"Cámbialo con las flechas. Con varios protagonistas, cada uno puede tener su banda. Un barrio de la banda de tu otra vida se dice suyo en la N, el mapa y el móvil. Con «se respetan», que es lo de serie, no lo puedes conquistar ni comprar: el juego te dice que es de tu otra vida. Con «se pelean», es un barrio más: con la guerra en la calle andan los suyos por él, se conquista como cualquiera, y tu otra vida lo pierde y se entera al volver a ella.": [
+"juego/menus_juego.py"
+],
+"Cámbialo con las flechas. Cuando uno de los tuyos cocina en un laboratorio y se le quema estando tú en otra parte, el juego cuenta lo que ha pasado y que la policía investiga. Con «si te relacionan», que es lo de serie, la búsqueda solo te cae a veces, más si el cocinero no te es leal. Con «nunca», no te cae. Con «siempre», te cae siempre, como antes. Si estás allí mismo, te pueden ver como en cualquier delito.": [
+"juego/menus_juego.py"
+],
+"Cámbialo con las flechas. Qué hacen tu banda y tus guardaespaldas cuando te busca la policía. Con «solo se defienden», que es lo de serie, no disparan a los agentes salvo que la policía os esté disparando, y la búsqueda que te cae es solo una parte. Con «nunca», no lo hacen por su cuenta. Con «siempre», disparan a cualquier agente que te busque y la búsqueda te cae entera. En cualquier caso, si en el vehículo les ordenas con Mayúsculas J que disparen también a la policía, lo hacen, y te cuenta como si lo hicieras tú. Cada vez que disparan a un agente, el juego lo dice.": [
 "juego/menus_juego.py"
 ],
 "Cánticos de la grada": [
@@ -20412,6 +20504,9 @@
 "De armas no quiero saber nada.": [
 "juego/respuestas_datos2.py"
 ],
+"De bombero, el fuego lo apagas tú con la manguera": [
+"juego/menus_juego.py"
+],
 "De bota, grave y pesada": [
 "editor/esquema.py",
 "editor/esquema_acustica.py"
@@ -21260,6 +21355,9 @@
 "Deja una señal en el registro para indicar que en este momento ha pasado algo raro. Jugando se hace con F12.": [
 "juego/menus_registro.py"
 ],
+"Dejad en paz a la policía": [
+"juego/foro_183c.py"
+],
 "Dejar 1000 euros en el comedor social": [
 "data/datos/misiones_extra.json"
 ],
@@ -21634,6 +21732,9 @@
 ],
 "Del puesto de la puerta. Sube el ánimo, una vez al día.": [
 "juego/menus_museo.py"
+],
+"Del reloj del juego. Nunca se cansa de esperarte si vais juntos.": [
+"editor/esquema_foro_183c.py"
 ],
 "Delante": [
 "juego/asistente.py"
@@ -22516,6 +22617,17 @@
 "editor/esquema.py",
 "editor/esquema.py"
 ],
+"Despliegas la camilla": [
+"editor/esquema_foro_183c.py"
+],
+"Despliegas la camilla.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"Despliegas la camilla. Los sanitarios suben al herido con cuidado.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "Después baja al muelle y recíbelos como se merecen.": [
 "data/mods/isla_de_los_vientos.json"
 ],
@@ -23261,6 +23373,15 @@
 "Dispara varillas de acero. Silencioso y lento de recargar.": [
 "data/mods/isla_de_los_vientos.json"
 ],
+"Disparad a los enemigos por la ventanilla": [
+"juego/foro_183c.py"
+],
+"Disparad también a la policía": [
+"juego/foro_183c.py"
+],
+"Disparan a todos los enemigos que tengan a tiro, más lejos y con más puntería, también a los de una banda que aún no os ha visto.": [
+"juego/foro_183c.py"
+],
 "Disparar sin herir a nadie no sube la búsqueda más allá de este nivel. Herir o matar a gente o a policías sí. Con 5, sin límite.": [
 "editor/esquema.py"
 ],
@@ -23566,6 +23687,9 @@
 ],
 "Dos golondrinas que vuelan una hacia la otra.": [
 "data/datos/vida_protagonista.json"
+],
+"Dos golpes en la chapa y un silbido corto: das una orden a tu banda o a tus guardaespaldas en el vehículo, con Mayúsculas J.": [
+"juego/catalogo_sonidos.py"
 ],
 "Dos golpes secos de madera sobre el estrado: se abre la sesión o se lee la sentencia.": [
 "juego/catalogo_sonidos.py"
@@ -23911,6 +24035,7 @@
 "editor/esquema_defensa.py",
 "editor/esquema_estadio_universidad.py",
 "editor/esquema_foro_183.py",
+"editor/esquema_foro_183c.py",
 "editor/esquema_golpes.py",
 "editor/esquema_honrado.py",
 "editor/esquema_iglesias.py",
@@ -25605,6 +25730,9 @@
 "El bocadillo del descanso": [
 "editor/esquema_estadio_universidad.py"
 ],
+"El bombero y la camilla": [
+"editor/esquema_foro_183c.py"
+],
 "El borde del precipicio del Mirador del Águila.": [
 "data/datos/vida.json"
 ],
@@ -26696,6 +26824,9 @@
 "El estanque de los patos, en mitad del Parque de la Alameda. Bancos de madera y sombra de álamos.": [
 "data/datos/ciudad.json"
 ],
+"El evangelio que se lee antes": [
+"editor/esquema_iglesias.py"
+],
 "El expediente": [
 "data/datos/misiones_extra2.json"
 ],
@@ -26790,6 +26921,10 @@
 "El fuego amigo lo decide el jefe.": [
 "servidor/nucleo.py"
 ],
+"El fuego de {lugar} sigue ardiendo: abre la manguera con la X.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "El fuego pierde fuerza. Sigue.": [
 "juego/trucos_mundo.py"
 ],
@@ -26802,6 +26937,9 @@
 ],
 "El fuego se extiende.": [
 "juego/trucos_mundo.py"
+],
+"El fuego sigue: abre la manguera": [
+"editor/esquema_foro_183c.py"
 ],
 "El fuego sube deprisa. Desde el otro lado del muelle alguien grita tu nombre.": [
 "data/datos/misiones.json"
@@ -27110,6 +27248,20 @@
 ],
 "El helicóptero ya está aquí.": [
 "juego/trucos.py"
+],
+"El herido ya está en la camilla": [
+"editor/esquema_foro_183c.py"
+],
+"El herido ya está en la camilla, a la puerta de urgencias: recógela con la X.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"El herido ya está en la camilla: recógela con la X para meterlo en la ambulancia.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"El herido, en la camilla a la puerta de urgencias": [
+"editor/esquema_foro_183c.py"
 ],
 "El hermano Teodoro cuenta los billetes sin mirarte y te tiende un recibo de la Comunidad del Alba Serena.": [
 "data/datos/iglesias.json"
@@ -27462,6 +27614,9 @@
 ],
 "El laboratorio ha contestado, y Nerea necesita ojos en Los Miradores.": [
 "data/mods/bahia_del_ocaso.json"
+],
+"El laboratorio que arde sin ti": [
+"editor/esquema_foro_183c.py"
 ],
 "El laboratorio te da la razón. Tu jefe toma nota.": [
 "juego/museos.py",
@@ -28112,6 +28267,9 @@
 "El pesquero de la Punta Negra": [
 "juego/imperio.py",
 "data/datos/vida.json"
+],
+"El pestillo, las patas de aluminio que bajan y las ruedas: en la ambulancia, sacas la camilla con la X; más agudo, el herido ya está encima.": [
+"juego/catalogo_sonidos.py"
 ],
 "El pez come cuando cambia algo: al amanecer, al anochecer y cuando la marea empieza a moverse. Con el mar como un plato y a pleno sol, mejor quedarse a la sombra arreglando los aparejos.": [
 "data/datos/estadio_universidad.json"
@@ -30892,6 +31050,9 @@
 "En la acera hay una cartera. Dentro, un carné, unas fotos y bastantes billetes.": [
 "data/datos/vida.json"
 ],
+"En la ambulancia, la camilla con la X": [
+"juego/menus_juego.py"
+],
 "En la armería venden de todo, con papeles o sin ellos, según a quién preguntes.": [
 "juego/respuestas_datos2.py"
 ],
@@ -31334,6 +31495,8 @@
 ],
 "En metros por segundo.": [
 "editor/esquema_aliento_motos.py",
+"editor/esquema_foro_183c.py",
+"editor/esquema_foro_183c.py",
 "editor/esquema_vehiculos_calle.py",
 "editor/esquema_vehiculos_calle.py"
 ],
@@ -31611,7 +31774,7 @@
 "En un bar: «What would you like?», ¿qué desea tomar?, y «Anything else?», ¿algo más? Para cobrar: «That's eight euros, please», son ocho euros, por favor. Una sonrisa se entiende en todos los idiomas.": [
 "data/datos/estadio_universidad.json"
 ],
-"En un camión de bomberos abre o cierra la manguera; en una grúa engancha el coche parado de delante o de detrás, y otra vez lo suelta.": [
+"En un camión de bomberos abre o cierra la manguera; en una grúa engancha el coche parado de delante o de detrás, y otra vez lo suelta; en una ambulancia despliega y recoge la camilla.": [
 "juego/mando.py"
 ],
 "En un centro de estética": [
@@ -31836,6 +31999,9 @@
 "En un servidor en línea no se vende en corto.": [
 "juego/bolsa.py"
 ],
+"En un servidor en línea no viaja nadie de tu vida social contigo: las órdenes son para tu banda y tus guardaespaldas.": [
+"juego/foro_183c.py"
+],
 "En un servidor en línea se lee El Muelle, pero no se publica.": [
 "juego/menus_vida_prot.py",
 "juego/menus_vida_prot.py"
@@ -32006,6 +32172,13 @@
 ],
 "En unidades, repartidas al azar entre las sustancias. No puedes llevar más de cien en total.": [
 "editor/esquema.py"
+],
+"En urgencias, que despliegues la camilla": [
+"editor/esquema_foro_183c.py"
+],
+"En urgencias: despliega la camilla con la X para bajar al herido.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "En vatios": [
 "data/datos/estadio_universidad.json"
@@ -32926,6 +33099,10 @@
 ],
 "Entrevista: no te cogen": [
 "editor/esquema_vida_protagonista.py"
+],
+"Entráis juntos, ya casados por lo civil, y {pareja} te aprieta la mano. Hoy lo celebráis ante el altar.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "Entráis los dos. {n} enciende la luz del salón y se deja caer en el sofá.": [
 "juego/convivencia.py",
@@ -33952,6 +34129,9 @@
 "Ese aviso ya no está: lo ha cogido otro mecánico o lo han anulado.": [
 "servidor/talleres.py"
 ],
+"Ese barrio es de tu otra vida": [
+"editor/esquema_foro_183c.py"
+],
 "Ese barrio es de una banda aliada. Rompe antes la alianza.": [
 "servidor/nucleo.py"
 ],
@@ -34342,6 +34522,9 @@
 ],
 "Espera. Oigo motores. Tus amigos Calaveras te han seguido. Buen momento para probar el regalo, ¿no?": [
 "data/datos/misiones.json"
+],
+"Espera: los sanitarios aún están con el herido.": [
+"juego/trabajos.py"
 ],
 "Esperadme.": [
 "data/datos/gente.json"
@@ -35123,6 +35306,7 @@
 "juego/recompensas.py",
 "juego/trucos_mundo.py",
 "juego/vehiculos_calle.py",
+"juego/vehiculos_calle.py",
 "juego/vuelo.py",
 "editor/esquema.py",
 "data/datos/vida.json",
@@ -35261,7 +35445,11 @@
 "Estáis separados, pero la separación y el divorcio están desactivados en Opciones": [
 "juego/menus_mejoras.py"
 ],
+"Estáis separados: primero tendríais que reconciliaros.": [
+"juego/menus_iglesia.py"
+],
 "Están": [
+"juego/foro_183c.py",
 "data/datos/vida.json"
 ],
 "Están abiertos {lista}. Windows no deja sustituir un programa en marcha: ciérralos antes de actualizar.": [
@@ -37295,6 +37483,7 @@
 "editor/esquema_banda_propia.py",
 "editor/esquema_defensa.py",
 "editor/esquema_foro_183.py",
+"editor/esquema_foro_183c.py",
 "editor/esquema_iglesias.py",
 "editor/esquema_imperio.py",
 "editor/esquema_imperio.py",
@@ -37866,6 +38055,9 @@
 ],
 "Fuera de personaje": [
 "juego/menus_enlinea.py"
+],
+"Fuera del trabajo: la primera al sacarla, la última al guardarla": [
+"editor/esquema_foro_183c.py"
 ],
 "Fuera, entraría en tu banda": [
 "editor/esquema_justicia.py"
@@ -39601,14 +39793,23 @@
 "Hablar con los aficionados": [
 "juego/menus_estadio.py"
 ],
+"Hablar con quien viaja contigo y dar órdenes a los tuyos": [
+"juego/foro_183c.py"
+],
 "Hablar con {cura}": [
 "juego/menus_iglesia.py"
 ],
 "Hablar con {cura} de vuestra boda": [
 "juego/menus_iglesia.py"
 ],
+"Hablar con {cura} de vuestra boda por la iglesia": [
+"juego/menus_iglesia.py"
+],
 "Hablar con {fundador}": [
 "juego/menus_iglesia.py"
+],
+"Hablar con {n}": [
+"juego/foro_183c.py"
 ],
 "Hablar de la fe": [
 "juego/menus_iglesia.py"
@@ -39633,6 +39834,9 @@
 ],
 "Hablar un rato con {n}": [
 "juego/golpes.py"
+],
+"Hablar y dar órdenes a quien va contigo en el vehículo": [
+"juego/mando.py"
 ],
 "Hablarle": [
 "juego/menus_museo.py"
@@ -40276,9 +40480,11 @@
 "juego/partida.py"
 ],
 "Has llegado tarde. Otra ambulancia se ha hecho cargo.": [
+"juego/trabajos.py",
 "juego/trabajos.py"
 ],
 "Has llegado tarde: el edificio ha ardido entero.": [
+"juego/trabajos.py",
 "juego/trabajos.py"
 ],
 "Has llegado, pero este ejercicio es para aprender el radar. Pulsa Tabulador para oír lo que tienes cerca: con eso queda hecho.": [
@@ -41619,6 +41825,7 @@
 "editor/esquema_tactica.py"
 ],
 "Horas que pasan": [
+"editor/esquema_foro_183c.py",
 "editor/esquema_noches.py",
 "editor/esquema_noches.py"
 ],
@@ -42252,6 +42459,7 @@
 "editor/esquema_defensa.py",
 "editor/esquema_estadio_universidad.py",
 "editor/esquema_foro_183.py",
+"editor/esquema_foro_183c.py",
 "editor/esquema_golpes.py",
 "editor/esquema_honrado.py",
 "editor/esquema_iglesias.py",
@@ -42512,6 +42720,7 @@
 "editor/esquema_foro_183.py",
 "editor/esquema_foro_183.py",
 "editor/esquema_foro_183.py",
+"editor/esquema_foro_183c.py",
 "editor/esquema_golpes.py",
 "editor/esquema_golpes.py",
 "editor/esquema_honrado.py",
@@ -42767,6 +42976,7 @@
 "data/mods/bahia_del_ocaso.json"
 ],
 "Incendio apagado": [
+"juego/trabajos.py",
 "juego/trabajos.py"
 ],
 "Incendios que se extienden": [
@@ -44766,6 +44976,9 @@
 "editor/esquema_honrado.py",
 "editor/esquema_iglesias.py"
 ],
+"La boda por la iglesia": [
+"editor/esquema_foro_183c.py"
+],
 "La boda por la iglesia: ": [
 "juego/menus_iglesia.py"
 ],
@@ -44964,6 +45177,12 @@
 ],
 "La camarera del Chiringuito El Espeto tiene un problema con alguien que no acepta un no.": [
 "data/datos/misiones_adultos.json"
+],
+"La camilla se despliega": [
+"juego/catalogo_sonidos.py"
+],
+"La camilla se recoge": [
+"juego/catalogo_sonidos.py"
 ],
 "La camioneta de campo: resistente y sin pretensiones.": [
 "data/datos/vehiculos.json"
@@ -45206,6 +45425,18 @@
 "La ciruela": [
 "data/datos/vida_protagonista.json"
 ],
+"La cita se corre después de un tiroteo": [
+"editor/esquema_foro_183c.py"
+],
+"La cita se corre mientras viene a por ti": [
+"editor/esquema_foro_183c.py"
+],
+"La cita se corre {a} minutos; búsqueda por el laboratorio, {b} por ciento": [
+"editor/esquema_foro_183c.py"
+],
+"La cita se corre: llegaréis más tarde": [
+"editor/esquema_foro_183c.py"
+],
 "La ciudad": [
 "servidor/opciones.py"
 ],
@@ -45329,6 +45560,9 @@
 ],
 "La contraseña se pone antes de abrir la partida. Para cambiarla, cierra la partida a los amigos y vuelve a abrirla.": [
 "juego/menus_online.py"
+],
+"La conversación de siempre, como en su ficha de Vida social: charlar un rato, decirle lo que quieras con tus palabras o proponer un plan.": [
+"juego/foro_183c.py"
 ],
 "La conversación va sola: {n} te cuenta algo de su semana y tú le cuentas algo de la tuya.": [
 "juego/encuentros.py",
@@ -45600,6 +45834,9 @@
 ],
 "La entrada al puerto comercial de Puerto Bravo.": [
 "data/datos/mapas/mar.json"
+],
+"La entrada de la boda religiosa": [
+"editor/esquema_foro_183c.py"
 ],
 "La entrada de la mina vieja. Sale un aire frío que huele a hierro.": [
 "data/mods/penas_altas.json"
@@ -46072,6 +46309,9 @@
 ],
 "La hoja de una libreta, un lápiz que apunta y dos notas que suben: un vecino te ha dado una pista de quien buscas por una recompensa, y la zona del GPS se estrecha.": [
 "juego/catalogo_sonidos.py"
+],
+"La homilía de la boda religiosa": [
+"editor/esquema_foro_183c.py"
 ],
 "La hora de entrada": [
 "data/datos/estadio_universidad.json"
@@ -46917,6 +47157,17 @@
 "juego/museos.py",
 "data/datos/museos.json"
 ],
+"La policía investiga el incendio de {casa} y te relaciona con el laboratorio: te buscan.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"La policía investiga el incendio de {casa}, pero nadie te relaciona con él.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"La policía investiga y no te relaciona": [
+"editor/esquema_foro_183c.py"
+],
 "La policía lee tu publicación": [
 "editor/esquema_vida_protagonista.py"
 ],
@@ -46942,6 +47193,10 @@
 ],
 "La policía no te busca.": [
 "juego/trucos.py"
+],
+"La policía precinta {casa} e investiga. Por ahora, tu nombre no sale.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "La policía registra {local} y se lleva lo que guardabas allí.": [
 "data/datos/vida.json"
@@ -46973,6 +47228,9 @@
 ],
 "La policía te pasa por alto parte de las faltas": [
 "juego/honrado.py"
+],
+"La policía te relaciona con el laboratorio": [
+"editor/esquema_foro_183c.py"
 ],
 "La policía tiene precintado tu taller: hasta que lo abran, dentro de {n} días, no se puede traspasar.": [
 "juego/ceder.py"
@@ -48471,6 +48729,9 @@
 "juego/vuelo.py",
 "data/datos/vida.json"
 ],
+"Las ruedas, las patas que se pliegan y el golpe al encajar: recoges la camilla con la X, con el herido dentro o ya en urgencias.": [
+"juego/catalogo_sonidos.py"
+],
 "Las salinas se pueden volver a poner en marcha. Dan dinero cada medianoche.": [
 "data/mods/isla_de_los_vientos.json"
 ],
@@ -48586,6 +48847,9 @@
 ],
 "Las ánforas romanas": [
 "data/datos/museos.json"
+],
+"Las órdenes en el vehículo": [
+"editor/esquema_foro_183c.py"
 ],
 "Lata de refresco": [
 "data/datos/vida.json"
@@ -49006,6 +49270,9 @@
 ],
 "Le has dado {euros} de más.": [
 "juego/dependiente.py"
+],
+"Le has ganado un barrio a tu otra vida": [
+"editor/esquema_foro_183c.py"
 ],
 "Le has perdido la pista a {alias}: el encargo se acaba.": [
 "juego/recompensas.py",
@@ -50152,6 +50419,13 @@
 "Llegas al final del tramo de {de}. ¡Intro para pasar al de {a}!": [
 "data/datos/ocio.json"
 ],
+"Llegas al incendio de tu aviso": [
+"editor/esquema_foro_183c.py"
+],
+"Llegas al incendio de {lugar}. El fuego sigue: abre la manguera con la X y aguanta junto a él hasta apagarlo.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "Llegas al suelo con el paracaídas: unos pasos rápidos y la tela que cae.": [
 "juego/catalogo_sonidos.py"
 ],
@@ -50877,6 +51151,9 @@
 "juego/pactos.py",
 "data/datos/vida.json"
 ],
+"Lo de serie: disparan a quien os ataca, a una distancia normal.": [
+"juego/foro_183c.py"
+],
 "Lo de siempre.": [
 "juego/honrado.py",
 "juego/respuestas_datos2.py",
@@ -51076,6 +51353,9 @@
 ],
 "Lo has hecho por Encarna. Ganas fama en el barrio y te quedas a gusto.": [
 "data/datos/misiones.json"
+],
+"Lo has mandado tú: la policía te lo carga entero.": [
+"juego/foro_183c.py"
 ],
 "Lo has tomado. Aquí lo diriges, lo llevas en persona, lo defiendes y lo usas de tapadera.": [
 "juego/locales.py"
@@ -51313,6 +51593,9 @@
 ],
 "Lo profesional: cuenta a tu favor y puede irse servido.": [
 "juego/dependiente.py"
+],
+"Lo puedes cambiar en Opciones, Vida, reputación y consecuencias: tus otras vidas en los barrios.": [
+"juego/foro_183c.py"
 ],
 "Lo que abre el título": [
 "editor/esquema_estadio_universidad.py"
@@ -52033,6 +52316,9 @@
 "Lo que le pasa a un vehículo cuando no lo estás conduciendo sin más.": [
 "juego/catalogo_sonidos.py"
 ],
+"Lo que les mandas tú te cuenta entero.": [
+"editor/esquema_foro_183c.py"
+],
 "Lo que limpia como mucho una sola pieza": [
 "editor/esquema_limpieza.py"
 ],
@@ -52277,6 +52563,12 @@
 ],
 "Lo que piden, por ciento de lo que da el negocio a la semana": [
 "editor/esquema_honrado.py"
+],
+"Lo que pidieron los jugadores (1.8.3): números y frases": [
+"editor/esquema_foro_183c.py"
+],
+"Lo que pidieron los jugadores (1.8.3): pareja, órdenes, aliados, laboratorio, bombero, camilla, boda y bandas": [
+"editor/esquema_foro_183c.py"
 ],
 "Lo que pidió el juez y lo que pasará si no haces nada.": [
 "juego/detenidos.py"
@@ -52559,6 +52851,9 @@
 ],
 "Lo que se le pasa el rencor cada día": [
 "editor/esquema_locales.py"
+],
+"Lo que se lee en la misa justo antes de este sermón, para que la homilía case con él. Huecos: {cura}, {iglesia} y {patron}. Vacío, uno de los de serie al azar.": [
+"editor/esquema_iglesias.py"
 ],
 "Lo que se limpia la zona por cada kilo de basura que sale": [
 "editor/esquema_limpieza.py"
@@ -53427,6 +53722,9 @@
 "Los bancos refuerzan su seguridad tras los últimos atracos.": [
 "juego/extras2.py"
 ],
+"Los barrios de la banda de tu otra vida": [
+"juego/menus_juego.py"
+],
 "Los barrios de las bandas: conquistarlos, defender los tuyos, reclutar gente y hacer tratos. Cada barrio tuyo te paga cada medianoche.": [
 "juego/menus_juego.py"
 ],
@@ -54065,6 +54363,9 @@
 "Los que defienden echan un ataque": [
 "editor/esquema_banda_propia.py"
 ],
+"Los que esperan están lejos: {situar}. Acércate a menos de {m} metros.": [
+"juego/foro_183c.py"
+],
 "Los que explotan la mina a escondidas han bajado al pueblo a buscar al que les robó el volquete.": [
 "data/mods/penas_altas.json"
 ],
@@ -54268,6 +54569,10 @@
 ],
 "Los turnos de la mina, las faenas del campo y los trabajos del ferry. Dentro, F1 dice las teclas de cada uno.": [
 "juego/menus_juego.py"
+],
+"Los tuyos": [
+"juego/foro_183c.py",
+"juego/foro_183c.py"
 ],
 "Los tuyos detenidos": [
 "juego/detenidos.py"
@@ -54957,7 +55262,7 @@
 "Manguera cerrada.": [
 "data/datos/vehiculos_calle.json"
 ],
-"Manguera del camión de bomberos, o enganchar y soltar un coche con la grúa": [
+"Manguera del camión de bomberos, gancho de la grúa o camilla de la ambulancia": [
 "juego/mando.py"
 ],
 "Mangueras fuera. Aguanta junto al fuego unos segundos.": [
@@ -55469,6 +55774,7 @@
 "juego/ayuda.py"
 ],
 "Mayúsculas J": [
+"juego/ayuda.py",
 "juego/ayuda.py"
 ],
 "Mayúsculas L": [
@@ -56430,6 +56736,15 @@
 "Metros a los que cuenta uno de los tuyos": [
 "editor/esquema.py"
 ],
+"Metros a los que disparan cuando te cubren": [
+"editor/esquema_foro_183c.py"
+],
+"Metros a los que disparan de serie": [
+"editor/esquema_foro_183c.py"
+],
+"Metros a los que disparan por la ventanilla": [
+"editor/esquema_foro_183c.py"
+],
 "Metros a los que el gas te llega también a ti": [
 "editor/esquema_defensa.py"
 ],
@@ -56448,6 +56763,9 @@
 "Metros a los que empieza a aflojar": [
 "editor/esquema.py",
 "editor/esquema.py"
+],
+"Metros a los que estás allí y te pueden ver": [
+"editor/esquema_foro_183c.py"
 ],
 "Metros a los que hay que alejarse de todos para darles esquinazo": [
 "editor/esquema_mejoras.py"
@@ -56609,6 +56927,9 @@
 "Metros a los que tienen que estar del taller el coche, el cliente y el mecánico": [
 "editor/esquema_talleres.py"
 ],
+"Metros a los que tienen que estar los que esperan para volver a subir": [
+"editor/esquema_foro_183c.py"
+],
 "Metros a los que tienes que estar para subir con la F": [
 "editor/esquema_tren.py"
 ],
@@ -56626,6 +56947,9 @@
 ],
 "Metros a los que un agente te ve mirar y te avisa": [
 "editor/esquema_tactica.py"
+],
+"Metros a los que un tiroteo la asusta": [
+"editor/esquema_foro_183c.py"
 ],
 "Metros a los que una lancha no te deja despistar a la policía": [
 "editor/esquema_policia.py"
@@ -57128,6 +57452,10 @@
 "Mientras nadie lo ha cogido, te lo llevas sin pagar.": [
 "juego/taller_red.py"
 ],
+"Mientras no estabas, la banda de tu otra vida, {otro}, te quitó {barrio}.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "Mientras no estabas, tu gente ha aguantado en {nombre}, pero no puede más: te quedan {_rato} para defenderlo o enviar refuerzos.": [
 "juego/reconquista.py"
 ],
@@ -57351,6 +57679,9 @@
 ],
 "Minutos que lleva": [
 "editor/esquema_talleres.py"
+],
+"Minutos que se corre la cita cuando vais tarde en su coche": [
+"editor/esquema_foro_183c.py"
 ],
 "Minutos que se espera como mucho a que vuelva el servidor": [
 "juego/menus_juego.py"
@@ -58919,6 +59250,9 @@
 "juego/guerra.py",
 "data/datos/vida.json"
 ],
+"Nadie dispara hasta que des otra orden, aunque os ataquen.": [
+"juego/foro_183c.py"
+],
 "Nadie esperaba al viajero que se encontraba mal: sus acompañantes protestan.": [
 "juego/ferrocarril.py",
 "data/datos/ferrocarril.json"
@@ -60034,6 +60368,9 @@
 ],
 "No digo nada.": [
 "juego/respuestas_datos1.py"
+],
+"No disparéis": [
+"juego/foro_183c.py"
 ],
 "No empieza ya: empieza a los {get} minutos, para que a nadie le quiten un barrio mientras duerme, y dura {get2}. Gana la banda que más gente tenga dentro del barrio y más rivales tumbe. Si empatáis, se lo queda quien lo tenía.": [
 "juego/menus_enlinea.py"
@@ -61893,6 +62230,9 @@
 "No va a llegar.": [
 "data/datos/misiones.json"
 ],
+"No va nadie contigo en el vehículo": [
+"juego/foro_183c.py"
+],
 "No vas detrás de nadie.": [
 "juego/recompensas.py"
 ],
@@ -63161,6 +63501,30 @@
 "Orden en la línea de tranvía": [
 "editor/esquema.py"
 ],
+"Orden: agachaos": [
+"editor/esquema_foro_183c.py"
+],
+"Orden: bajaos y esperad": [
+"editor/esquema_foro_183c.py"
+],
+"Orden: como siempre": [
+"editor/esquema_foro_183c.py"
+],
+"Orden: cubridme": [
+"editor/esquema_foro_183c.py"
+],
+"Orden: dejad a la policía": [
+"editor/esquema_foro_183c.py"
+],
+"Orden: disparad por la ventanilla": [
+"editor/esquema_foro_183c.py"
+],
+"Orden: no disparéis": [
+"editor/esquema_foro_183c.py"
+],
+"Orden: también a la policía": [
+"editor/esquema_foro_183c.py"
+],
 "Orden: {o} Con {t}.": [
 "juego/faenas.py"
 ],
@@ -63283,6 +63647,10 @@
 "Os habéis casado en {iglesia}. {pareja} no suelta tu mano.": [
 "juego/iglesias.py",
 "data/datos/iglesias.json"
+],
+"Os habéis casado por la iglesia en {iglesia}. {pareja} no deja de sonreír: ahora sí, como siempre lo soñasteis.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "Os habéis estado provocando toda la tarde. Ahora se cobra cada mirada.": [
 "data/datos/noches.json"
@@ -64375,6 +64743,13 @@
 ],
 "Para jugarla como entonces, en Opciones, Partidas guardadas, elige Usar las opciones de juego de esta partida.": [
 "juego/opciones_dep.py"
+],
+"Para la ambulancia para sacar la camilla.": [
+"juego/trabajos.py"
+],
+"Para la ambulancia y despliega la camilla con la X para subir al herido.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "Para la cara y las manos cuando no hay ducha cerca.": [
 "juego/compra.py",
@@ -68427,6 +68802,9 @@
 "Prestigio de más con una marca perfecta": [
 "editor/esquema_mejoras.py"
 ],
+"Prestigio de más entre los vecinos": [
+"editor/esquema_foro_183c.py"
+],
 "Prestigio de más por devolver un local tomado": [
 "editor/esquema_mejoras.py"
 ],
@@ -68835,6 +69213,9 @@
 "Probabilidad de más por cada punto de atractivo": [
 "editor/esquema_vida_protagonista.py"
 ],
+"Probabilidad de más si el cocinero no te es leal, por ciento": [
+"editor/esquema_foro_183c.py"
+],
 "Probabilidad de oír al ladrón en cada paso, por ciento": [
 "editor/esquema_locales.py"
 ],
@@ -68936,6 +69317,9 @@
 ],
 "Probabilidad de que la policía llegue a ti, por ciento": [
 "editor/esquema_museos.py"
+],
+"Probabilidad de que la policía te relacione con el laboratorio, por ciento": [
+"editor/esquema_foro_183c.py"
 ],
 "Probabilidad de que lo comente alguien al saludarte, por ciento": [
 "editor/esquema_vida_protagonista.py"
@@ -69901,6 +70285,9 @@
 "Puntería por tono": [
 "juego/catalogo_sonidos.py"
 ],
+"Puntería que les queda a los enemigos con los tuyos agachados, por ciento": [
+"editor/esquema_foro_183c.py"
+],
 "Puntería, bien apuntado": [
 "juego/catalogo_sonidos.py"
 ],
@@ -69949,6 +70336,9 @@
 ],
 "Puntos avante del telégrafo": [
 "editor/esquema_trabajos_mundo.py"
+],
+"Puntos de búsqueda cuando te relacionan": [
+"editor/esquema_foro_183c.py"
 ],
 "Puntos de búsqueda hasta los que llega como mucho": [
 "editor/esquema_defensa.py"
@@ -70911,6 +71301,9 @@
 ],
 "Quién trae algo a vender": [
 "editor/esquema_museos.py"
+],
+"Quién va contigo": [
+"juego/foro_183c.py"
 ],
 "Quiénes son, con su artículo": [
 "editor/esquema_museos.py"
@@ -71950,6 +72343,24 @@
 ],
 "Recoges la caja de {nombre}: {n} euros, con el diez por ciento de más por venir en persona. Tienes {dinero}.": [
 "juego/extras3.py"
+],
+"Recoges la camilla con el herido": [
+"editor/esquema_foro_183c.py"
+],
+"Recoges la camilla vacía en urgencias": [
+"editor/esquema_foro_183c.py"
+],
+"Recoges la camilla vacía: el herido ya está en urgencias.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"Recoges la camilla y la encajas en la ambulancia, con el herido.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"Recoges la camilla.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "Recoges las llaves de {casa}. {inquilino} se va sin problemas y tú le devuelves {fianza} euros de fianza.": [
 "juego/alquiler.py",
@@ -73957,6 +74368,10 @@
 "Sacas género del almacén y llenas {seccion}.": [
 "data/datos/vida.json"
 ],
+"Sacas la camilla y la abres junto al herido.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "Sacas la cartera. Matilde aparta la vista.": [
 "data/datos/misiones_honrada.json"
 ],
@@ -75138,6 +75553,9 @@
 "Se admite si el juez está de buenas": [
 "data/datos/estadio_universidad.json"
 ],
+"Se agachan en los asientos y no disparan: a los enemigos les cuesta más acertar al vehículo.": [
+"juego/foro_183c.py"
+],
 "Se alegra de oírte.": [
 "juego/menus_adultos.py"
 ],
@@ -75204,6 +75622,9 @@
 ],
 "Se baja y te deja {nombre}: ahora conduces tú.": [
 "juego/misvehiculos.py"
+],
+"Se bajan y se quedan donde estáis. Para que vuelvan a subir, pasa a su lado y elige Subid con Mayúsculas J.": [
+"juego/foro_183c.py"
 ],
 "Se bajan {len}": [
 "juego/conduccion.py"
@@ -75322,6 +75743,9 @@
 ],
 "Se defiende": [
 "editor/esquema_policia.py"
+],
+"Se defienden porque la policía os dispara: te cae una parte de la búsqueda.": [
+"juego/foro_183c.py"
 ],
 "Se deja en el suelo con Espacio y se arma al segundo. Estalla cuando pasa alguien que no eres tú ni de los tuyos, y prende fuego.": [
 "data/datos/trucos.json"
@@ -75989,6 +76413,9 @@
 "Se suma a lo que costaría reparar el coche en un taller.": [
 "editor/esquema_talleres.py"
 ],
+"Se suma al de la boda por la iglesia.": [
+"editor/esquema_foro_183c.py"
+],
 "Se suma al valor del vehículo, según cómo esté. De uno robado, además, solo la parte de lo robado. Con 0, las mejoras no cuentan.": [
 "editor/esquema.py"
 ],
@@ -76415,6 +76842,9 @@
 "Segundos antes de que lleguen a los que avisa otra vez": [
 "editor/esquema_golpes.py"
 ],
+"Segundos casi parados para que comente el atasco": [
+"editor/esquema_foro_183c.py"
+],
 "Segundos como mucho": [
 "editor/esquema_vehiculos.py"
 ],
@@ -76447,6 +76877,9 @@
 ],
 "Segundos de la caja según el tipo de local": [
 "editor/esquema_golpes.py"
+],
+"Segundos de manguera para apagar el fuego de un aviso": [
+"editor/esquema_foro_183c.py"
 ],
 "Segundos de margen para llegar a la hora": [
 "editor/esquema_tren.py"
@@ -76598,6 +77031,9 @@
 "Segundos entre un aviso y el siguiente": [
 "editor/esquema_vehiculos_calle.py"
 ],
+"Segundos entre un aviso y otro de que disparan a la policía": [
+"editor/esquema_foro_183c.py"
+],
 "Segundos entre un control y el siguiente, como poco": [
 "editor/esquema_policia.py"
 ],
@@ -76730,6 +77166,9 @@
 "Segundos que arden los restos de un vehículo": [
 "editor/esquema_vehiculos_calle.py"
 ],
+"Segundos que conduce con prisa para salir de un tiroteo": [
+"editor/esquema_foro_183c.py"
+],
 "Segundos que corre antes de cansarse": [
 "editor/esquema_policia.py"
 ],
@@ -76835,6 +77274,9 @@
 "Segundos que tardan en apagarlo": [
 "editor/esquema_vehiculos_calle.py"
 ],
+"Segundos que tardan en subir o bajar al herido de la camilla": [
+"editor/esquema_foro_183c.py"
+],
 "Segundos que tardan en subir y bajar, en tren": [
 "editor/esquema_tren.py"
 ],
@@ -76896,6 +77338,9 @@
 ],
 "Segundos, como poco, entre dos giros cantados": [
 "editor/esquema.py"
+],
+"Segundos, como poco, entre un comentario y otro": [
+"editor/esquema_foro_183c.py"
 ],
 "Seguridad Búho": [
 "data/mods/noches_de_neon.json"
@@ -77345,6 +77790,9 @@
 ],
 "Si algún día me pasa algo, tú cuida de tu tía, que ella hace como que no lo necesita.": [
 "data/datos/museos.json"
+],
+"Si arde un laboratorio tuyo sin ti": [
+"juego/menus_juego.py"
 ],
 "Si atacan al jugador y no hay patrulla cerca, de cada cien veces, cuántas sale una": [
 "editor/esquema.py"
@@ -78608,6 +79056,9 @@
 "Solo a pie.": [
 "editor/esquema_policia.py"
 ],
+"Solo a quien se os echa encima.": [
+"editor/esquema_foro_183c.py"
+],
 "Solo a quien tiene un negocio y nadie respeta en la calle.": [
 "editor/esquema_honrado.py"
 ],
@@ -78705,6 +79156,9 @@
 ],
 "Solo desde una casa tuya, o en su puerta. Eliges de la carta, pagas el pedido y el envío, y al rato llaman al timbre. Lo que pidas quita el hambre y la sed de la vida realista y da algo de salud. Si no estás en casa cuando llegue, el repartidor espera un rato y se va.": [
 "juego/menus_juego.py"
+],
+"Solo disparan a quien se os echa encima, muy cerca. Así no empiezan ellos una pelea.": [
+"juego/foro_183c.py"
 ],
 "Solo el chat, los avisos del servidor y quién entra y sale, aparte del resto de mensajes. Con el teclado, Mayúsculas y el punto dicen el último.": [
 "juego/mando.py"
@@ -79081,6 +79535,7 @@
 "juego/faenas.py",
 "juego/faenas.py",
 "juego/faenas.py",
+"juego/menus_iglesia.py",
 "juego/menus_justicia.py",
 "juego/menus_trucos.py",
 "juego/trabajos_mundo.py"
@@ -79638,6 +80093,9 @@
 ],
 "Subfusil": [
 "data/datos/armas.json"
+],
+"Subid: {k} de los tuyos te esperan": [
+"juego/foro_183c.py"
 ],
 "Subida a la Curva del Diablo": [
 "data/datos/vehiculos.json"
@@ -83112,6 +83570,9 @@
 "Territorio de tu banda.": [
 "juego/extras3.py"
 ],
+"Territorio de {banda}, la banda de tu otra vida, {n}.": [
+"juego/extras3.py"
+],
 "Territorio tuyo.": [
 "juego/extras3.py"
 ],
@@ -84196,16 +84657,38 @@
 "Todos se calman y bajan las armas.": [
 "juego/trucos.py"
 ],
+"Todos se ponen en pie para el evangelio. {cura} lee la de Lázaro: Jesús llega a la casa de su amigo muerto y llora con sus hermanas.": [
+"data/datos/iglesias.json"
+],
+"Todos se ponen en pie para el evangelio. {cura} lee la de los pescadores que no habían pescado nada en toda la noche y que, al echar otra vez las redes, casi no podían sacarlas.": [
+"data/datos/iglesias.json"
+],
 "Todos se ponen en pie para el evangelio. {cura} lee la de los pescadores que no habían pescado nada en toda la noche.": [
 "juego/iglesias.py",
+"data/datos/iglesias.json"
+],
+"Todos se ponen en pie para el evangelio. {cura} lee la del anciano Simeón y la anciana Ana, que esperaron toda su vida en el templo sin cansarse de esperar.": [
+"data/datos/iglesias.json"
+],
+"Todos se ponen en pie para el evangelio. {cura} lee la del buen samaritano, el extranjero que se paró a curar al herido del camino cuando los demás pasaban de largo.": [
 "data/datos/iglesias.json"
 ],
 "Todos se ponen en pie para el evangelio. {cura} lee la del hijo que se fue y el padre que lo esperaba cada tarde.": [
 "juego/iglesias.py",
 "data/datos/iglesias.json"
 ],
+"Todos se ponen en pie para el evangelio. {cura} lee la del joven rico que se fue triste porque tenía muchos bienes, y aquello de que nadie puede servir a dos señores.": [
+"data/datos/iglesias.json"
+],
+"Todos se ponen en pie para el evangelio. {cura} lee la del trigo y la cizaña: el amo deja que crezcan juntos hasta la siega, para no arrancar el trigo con las prisas.": [
+"data/datos/iglesias.json"
+],
+"Todos se ponen en pie para el evangelio. {cura} lee la parábola del hijo que se fue de casa y del padre que salía cada tarde al camino a esperarlo.": [
+"data/datos/iglesias.json"
+],
 "Todos se ponen en pie para el evangelio. {cura} lee la parábola del sembrador, que echa la semilla en toda clase de tierra.": [
 "juego/iglesias.py",
+"data/datos/iglesias.json",
 "data/datos/iglesias.json"
 ],
 "Todos te miran: te toca decir unas palabras por {n}.": [
@@ -85420,6 +85903,9 @@
 "Tu banda va sin ti y el resultado se calcula al momento: la fuerza de ellos contra la defensa del barrio más lo que suma cada uno de los tuyos, y la suerte de cada bando. Se te dice con sus números. Puede caer alguno de los tuyos. Si sale mal, pierdes el barrio.": [
 "juego/reconquista.py"
 ],
+"Tu banda y tus guardaespaldas que viajan en el vehículo, y la última orden que les has dado. Las órdenes siguen al bajar.": [
+"juego/foro_183c.py"
+],
 "Tu banda ya está al completo: {tope} es lo más que puede mantener un jefe, tengas lo que tengas.": [
 "juego/sistemas.py"
 ],
@@ -85848,6 +86334,9 @@
 "Tu parcela. ": [
 "juego/menus_trabajos_mundo.py"
 ],
+"Tu pareja comenta el atasco": [
+"editor/esquema_foro_183c.py"
+],
 "Tu pareja juega a la consola contigo": [
 "editor/esquema_vida_protagonista.py"
 ],
@@ -85861,6 +86350,9 @@
 "Tu pareja pide el divorcio": [
 "editor/esquema_mejoras.py"
 ],
+"Tu pareja se asusta con un tiroteo y acelera": [
+"editor/esquema_foro_183c.py"
+],
 "Tu pareja siempre puede pasar a buscarte.": [
 "editor/esquema.py"
 ],
@@ -85872,6 +86364,9 @@
 ],
 "Tu pareja, de tu cuerpo": [
 "editor/esquema_vida_protagonista.py"
+],
+"Tu pareja, en su coche": [
+"editor/esquema_foro_183c.py"
 ],
 "Tu pareja, si le gusta tu cambio": [
 "editor/esquema_vida_protagonista.py"
@@ -86162,6 +86657,10 @@
 ],
 "Turnos trabajados con contrato, en total": [
 "editor/esquema_honrado.py"
+],
+"Tus aliados y la policía": [
+"juego/menus_juego.py",
+"editor/esquema_foro_183c.py"
 ],
 "Tus amigos te verán como {nombre_online}.": [
 "juego/menus_online.py"
@@ -87400,6 +87899,9 @@
 "Un frenazo": [
 "editor/esquema_tren.py"
 ],
+"Un fuego de la calle, para ti que vas en el camión": [
+"editor/esquema_foro_183c.py"
+],
 "Un fuego se apaga solo": [
 "editor/esquema_vehiculos_calle.py"
 ],
@@ -88478,6 +88980,10 @@
 ],
 "Un vecino del pueblo. La ceremonia se vive por partes; al acabar puedes saludar a la familia.": [
 "juego/menus_iglesia.py"
+],
+"Un vecino ha hablado: la policía te relaciona con el laboratorio de {casa} y te busca.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "Un vecino ha notado el olor y ha llamado a la policía.": [
 "juego/laboratorio.py"
@@ -89642,6 +90148,9 @@
 "Una opción por línea: nombre = valor. Las líneas que empiezan por almohadilla no cuentan.": [
 "servidor/opciones.py"
 ],
+"Una orden a los tuyos": [
+"juego/catalogo_sonidos.py"
+],
 "Una ovación": [
 "editor/esquema_foro_183.py"
 ],
@@ -90393,6 +90902,7 @@
 "editor/esquema_defensa.py",
 "editor/esquema_estadio_universidad.py",
 "editor/esquema_foro_183.py",
+"editor/esquema_foro_183c.py",
 "editor/esquema_golpes.py",
 "editor/esquema_honrado.py",
 "editor/esquema_iglesias.py",
@@ -90875,9 +91385,18 @@
 "Uno de los trucos que trae el juego: cada uno necesita su código, así que un mod no puede inventar otros.": [
 "editor/esquema_trucos.py"
 ],
+"Uno de los tuyos": [
+"juego/foro_183c.py"
+],
+"Uno de los tuyos abate a un agente.": [
+"juego/combate.py"
+],
 "Uno de los tuyos de verdad: cobra lo normal y rinde algo más en sus tareas.": [
 "juego/banda_propia.py",
 "data/datos/banda_propia.json"
+],
+"Uno de los tuyos dispara a la policía": [
+"editor/esquema_foro_183c.py"
 ],
 "Uno de los tuyos está en el calabozo de aquí. Pagas y sale contigo: su lealtad y la de la banda suben.": [
 "juego/detenidos.py"
@@ -91140,6 +91659,9 @@
 ],
 "Uno. Es muy bueno.": [
 "juego/respuestas_datos1.py"
+],
+"Unos 4 son dos estrellas.": [
+"editor/esquema_foro_183c.py"
 ],
 "Unos acordes de órgano que se pierden en la nave: la entrada del sacerdote, la bendición o la boda.": [
 "juego/catalogo_sonidos.py"
@@ -91676,6 +92198,9 @@
 "Van a por {persona}, que te espera en {lugar}. Llegan {n} en un vehículo: acaba con ellos y llévale a pie o en coche hasta {destino}.": [
 "juego/contratos.py",
 "data/datos/vida.json"
+],
+"Van contigo {k} de los tuyos, {como}": [
+"juego/foro_183c.py"
 ],
 "Van {a}, {b} y {c}.": [
 "juego/ocio_juegos.py"
@@ -92433,6 +92958,12 @@
 ],
 "Velocidad para romperlo, en metros por segundo": [
 "editor/esquema_policia.py"
+],
+"Velocidad por debajo de la que cuenta como parado": [
+"editor/esquema_foro_183c.py"
+],
+"Velocidad por debajo de la que se puede sacar la camilla": [
+"editor/esquema_foro_183c.py"
 ],
 "Velocidad por debajo de la que un vehículo cuenta como parado": [
 "editor/esquema_vehiculos_calle.py"
@@ -93367,6 +93898,7 @@
 "juego/ferrocarril.py",
 "juego/ferrocarril.py",
 "juego/ferrocarril.py",
+"juego/foro_183c.py",
 "juego/funeraria.py",
 "juego/gestor_mods.py",
 "juego/golpes.py",
@@ -93882,6 +94414,15 @@
 "Vuelve sin llamar la atención: a oscuras y despacio te ven menos los guardacostas. Si te ven, huye de su patrullera hasta que te pierdan.": [
 "juego/imperio.py"
 ],
+"Vuelven a lo que diga Opciones, Combate y dificultad: tus aliados y la policía.": [
+"juego/foro_183c.py"
+],
+"Vuelven a subir": [
+"editor/esquema_foro_183c.py"
+],
+"Vuelven a subir los que esperan cerca, a menos de {m} metros.": [
+"juego/foro_183c.py"
+],
 "Vuelven los equipos. Empieza la segunda parte.": [
 "juego/estadio.py",
 "data/datos/estadio_universidad.json"
@@ -93992,6 +94533,9 @@
 "data/datos/gente.json"
 ],
 "Vuestra boda en {iglesia}": [
+"juego/menus_iglesia.py"
+],
+"Vuestra boda por la iglesia en {iglesia}": [
 "juego/menus_iglesia.py"
 ],
 "Vuestra boda por la iglesia: {cuando}, en {iglesia}": [
@@ -94428,6 +94972,9 @@
 "editor/esquema_noches.py",
 "editor/esquema_noches.py"
 ],
+"Ya casados por lo civil, es vuestra boda religiosa: la entrada, la lectura, la homilía, los votos que eliges, los anillos, el beso y el arroz. Seguís casados como estabais.": [
+"juego/menus_iglesia.py"
+],
 "Ya casi estás.": [
 "juego/pantallas.py"
 ],
@@ -94509,8 +95056,15 @@
 "Ya está. Mañana descargan los barcos sin pagar a nadie, por primera vez en diez años.": [
 "data/datos/misiones_extra2.json"
 ],
+"Ya estáis casados por lo civil. En cualquier iglesia, el sacerdote fija con vosotros la fecha de vuestra boda religiosa, con su ceremonia aparte. Seguís casados como estabais.": [
+"juego/menus_iglesia.py"
+],
+"Ya estáis casados por lo civil: elegís el día y {cura} celebra aquí vuestra boda religiosa, con su ceremonia. Cuesta {n} euros, que se pagan ese día.": [
+"juego/menus_iglesia.py"
+],
 "Ya estáis casados.": [
-"juego/honrado.py"
+"juego/honrado.py",
+"juego/menus_iglesia.py"
 ],
 "Ya estáis {compromiso}.": [
 "juego/honrado.py"
@@ -94778,6 +95332,12 @@
 ],
 "Ya nos veremos.": [
 "data/datos/gente.json"
+],
+"Ya os casasteis por la iglesia.": [
+"juego/menus_iglesia.py"
+],
+"Ya os habéis casado por la iglesia": [
+"editor/esquema_foro_183c.py"
 ],
 "Ya pasará.": [
 "juego/respuestas_datos2.py"
@@ -95713,6 +96273,9 @@
 "aflojar un rato para recuperar fuerzas": [
 "juego/ayuda.py"
 ],
+"agachados": [
+"juego/foro_183c.py"
+],
 "agacharte o levantarte": [
 "juego/mando.py"
 ],
@@ -96641,6 +97204,10 @@
 "como llego": [
 "juego/charla.py"
 ],
+"como siempre": [
+"juego/foro_183c.py",
+"juego/foro_183c.py"
+],
 "como te llamas|tu nombre|quien eres|como es tu nombre|te llamas|con quien hablo": [
 "juego/respuestas_datos1.py"
 ],
@@ -96995,6 +97562,9 @@
 ],
 "cubres a quien abre la caja": [
 "juego/golpes.py"
+],
+"cubriéndote": [
+"juego/foro_183c.py"
 ],
 "cuerpo a cuerpo": [
 "juego/combate.py"
@@ -97383,6 +97953,12 @@
 "director[|a] del museo": [
 "data/datos/vida.json",
 "data/datos/vida.json"
+],
+"disparan a la policía como a cualquier enemigo, como antes": [
+"juego/menus_juego.py"
+],
+"disparando por la ventanilla": [
+"juego/foro_183c.py"
 ],
 "disparar desde el vehículo": [
 "juego/mando.py"
@@ -98078,6 +98654,7 @@
 "data/datos/vida.json"
 ],
 "el evangelio": [
+"juego/menus_iglesia.py",
 "juego/menus_iglesia.py"
 ],
 "el faro viejo": [
@@ -98888,7 +99465,7 @@
 "en tregua contigo hasta el día {tregua}": [
 "juego/reconquista.py"
 ],
-"en un camión de bomberos, abre o cierra la manguera: apaga los fuegos y los vehículos en llamas que tengas cerca y empapa a quien pase; el depósito se llena en el parque de bomberos. En una grúa, engancha el coche parado que tengas justo delante o detrás, y otra pulsación lo suelta: en un taller te pagan el servicio y en un desguace te lo compran": [
+"en un camión de bomberos, abre o cierra la manguera: apaga los fuegos y los vehículos en llamas que tengas cerca y empapa a quien pase; el depósito se llena en el parque de bomberos. En una grúa, engancha el coche parado que tengas justo delante o detrás, y otra pulsación lo suelta: en un taller te pagan el servicio y en un desguace te lo compran. En una ambulancia, parada, despliega la camilla para subir o bajar al herido, y otra pulsación la recoge": [
 "juego/ayuda.py"
 ],
 "en un servidor con canales de rol, describir lo que hace tu personaje: escribes «abre la puerta» y los que están cerca oyen tu nombre y «abre la puerta»": [
@@ -99556,6 +100133,9 @@
 "habas": [
 "juego/trabajos_mundo.py"
 ],
+"habla con quien va contigo en el vehículo y da órdenes a los tuyos: con tu pareja o quien te acompaña de la vida social, la conversación de siempre; con tu banda y tus guardaespaldas, cubrirte, disparar por la ventanilla, no disparar, agacharse, bajarse a esperar y volver a subir, o disparar también a la policía. También de pasajero, con tu chófer o tu pareja al volante": [
+"juego/ayuda.py"
+],
 "hablador": [
 "editor/esquema_vida_protagonista.py"
 ],
@@ -99747,7 +100327,7 @@
 "juego/honrado.py"
 ],
 "incendio en un laboratorio": [
-"juego/capo.py",
+"juego/foro_183c.py",
 "juego/laboratorio.py"
 ],
 "indonesio": [
@@ -100093,6 +100673,10 @@
 "la banda de antes": [
 "juego/ceder.py"
 ],
+"la banda de {n}": [
+"juego/foro_183c.py",
+"juego/foro_183c.py"
+],
 "la barba descuidada": [
 "juego/vida_protagonista.py"
 ],
@@ -100346,6 +100930,7 @@
 "juego/espectaculos.py",
 "juego/menus_iglesia.py",
 "juego/menus_iglesia.py",
+"juego/menus_iglesia.py",
 "juego/menus_museo.py",
 "juego/sistemas.py",
 "juego/universidad.py"
@@ -100430,6 +101015,7 @@
 "data/datos/vehiculos_calle.json"
 ],
 "la homilía": [
+"juego/menus_iglesia.py",
 "juego/menus_iglesia.py",
 "juego/menus_iglesia.py",
 "juego/menus_iglesia.py"
@@ -102139,6 +102725,12 @@
 "nunca cifra": [
 "servidor/opciones.py"
 ],
+"nunca disparan a la policía si no se lo ordenas": [
+"juego/menus_juego.py"
+],
+"nunca te buscan por eso": [
+"juego/menus_juego.py"
+],
 "nunca: el servidor se queda con el mundo que tiene": [
 "servidor/opciones.py"
 ],
@@ -103189,12 +103781,18 @@
 "se marcha sin decir nada": [
 "data/datos/gente.json"
 ],
+"se pelean como los de cualquier otra banda": [
+"juego/menus_juego.py"
+],
 "se queda en pausa y sigue luego por donde iba": [
 "juego/menus_juego.py"
 ],
 "se regatea mucho": [
 "juego/tactica.py",
 "data/datos/tactica.json"
+],
+"se respetan: no se conquistan": [
+"juego/menus_juego.py"
 ],
 "se rumorea un asalto para {cuando}": [
 "juego/reconquista.py"
@@ -103309,6 +103907,9 @@
 ],
 "sin definir": [
 "editor/formulario.py"
+],
+"sin disparar": [
+"juego/foro_183c.py"
 ],
 "sin efecto": [
 "juego/compra.py",
@@ -103428,6 +104029,9 @@
 ],
 "solo personas": [
 "juego/partida.py"
+],
+"solo se defienden si la policía os dispara": [
+"juego/menus_juego.py"
 ],
 "solo vehículos": [
 "juego/partida.py"
@@ -103632,6 +104236,12 @@
 "te busca la policía": [
 "juego/agente.py"
 ],
+"te buscan siempre, como antes": [
+"juego/menus_juego.py"
+],
+"te buscan solo si te relacionan con él": [
+"juego/menus_juego.py"
+],
 "te considera de los suyos": [
 "juego/charla.py"
 ],
@@ -103673,6 +104283,9 @@
 ],
 "te refrescas": [
 "juego/sistemas.py"
+],
+"te relacionan con el laboratorio que ardió en {casa}": [
+"juego/foro_183c.py"
 ],
 "te respetan": [
 "juego/adultos.py"
@@ -104062,6 +104675,12 @@
 ],
 "turquesa": [
 "juego/persecucion.py"
+],
+"tus aliados disparan a la policía": [
+"juego/foro_183c.py"
+],
+"tus aliados se defienden de la policía": [
+"juego/foro_183c.py"
 ],
 "tus antecedentes penales": [
 "juego/honrado.py"
@@ -105739,6 +106358,10 @@
 "juego/reconquista.py",
 "data/datos/vida.json"
 ],
+"{barrio} es de {banda}, la banda de tu otra vida, {n}. Mientras se respeten tus vidas, no se conquista.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "{barrio} es tuyo.": [
 "juego/trucos.py"
 ],
@@ -105753,6 +106376,10 @@
 "{barrio} vuelve a manos de {banda}.": [
 "juego/banda_propia.py",
 "data/datos/banda_propia.json"
+],
+"{barrio} ya no es de {banda}: lo has ganado para tu banda. {n} se enterará al volver a su vida.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "{barrio}, en {v}: de {nombre}": [
 "juego/menus_enlinea.py"
@@ -106014,6 +106641,10 @@
 "{cura} sonríe: «Lo que Dios ha unido, que no lo separe el hombre. Podéis besaros».": [
 "juego/iglesias.py",
 "data/datos/iglesias.json"
+],
+"{cura} sonríe: «Ya os disteis el sí ante el juez. Hoy venís a pedir que ese sí tenga raíces.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "{cura}: «Antes de decidir algo grande, duerma una noche. Y después, otra. Las prisas son malas consejeras».": [
 "data/datos/iglesias.json"
@@ -108715,6 +109346,10 @@
 "{n} baja la persiana hasta que deja de vibrar. Por fin podéis oíros sin levantar la voz.": [
 "data/datos/escenas_privadas.json"
 ],
+"{n} baja la ventanilla: «A por ellos.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "{n} baja la voz un momento. «Una cosa que no me apetece nada: {f}. Lo demás, lo hablamos.»": [
 "data/datos/noches.json"
 ],
@@ -108824,6 +109459,10 @@
 "juego/justicia.py",
 "data/datos/justicia.json"
 ],
+"{n} da un respingo al oír los tiros: «¡Madre mía! Agárrate, que salimos de aquí.» Acelera.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "{n} de base": [
 "juego/trabajos_mundo.py"
 ],
@@ -108904,6 +109543,10 @@
 "{n} dice que lo vio todo desde su portal: {que}.": [
 "juego/justicia.py",
 "data/datos/justicia.json"
+],
+"{n} dispara a los agentes. {por}": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "{n} disparos": [
 "juego/ocio_juegos.py"
@@ -109179,6 +109822,10 @@
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
 ],
+"{n} mira el reloj: «Vamos tarde, qué le vamos a hacer. Llegaremos más tarde y ya está.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "{n} ni se lo piensa: «No voy a ir a ningún sitio contigo.»": [
 "juego/encuentros.py",
 "data/datos/vida.json"
@@ -109419,6 +110066,10 @@
 "juego/estadio.py",
 "data/datos/estadio_universidad.json"
 ],
+"{n} resopla: «Vaya atasco. A este paso llegamos más tarde, pero llegamos.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "{n} saca del horno algo que huele de maravilla.": [
 "juego/convivencia.py",
 "data/datos/vida.json"
@@ -109458,6 +110109,10 @@
 "{n} se acurruca a tu lado y comenta lo que ve.": [
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
+],
+"{n} se agacha sobre el volante: «¡Están disparando! Vámonos de aquí ya.» Pisa el acelerador.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "{n} se aparta en seco: «Ni se te ocurra.»": [
 "juego/encuentros.py",
@@ -109721,6 +110376,10 @@
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
 ],
+"{n} tamborilea en el volante: «No se mueve nada. Tranquilidad, que la cita no se va a ningún sitio: llegaremos más tarde.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "{n} tarda en contestar, pero cuando lo hace, se enrolla.": [
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
@@ -109863,6 +110522,10 @@
 "{n} te escribe: «Ahora no puedo pasar a buscarte. Nos vemos allí.»": [
 "juego/recogida.py",
 "data/datos/vida.json"
+],
+"{n} te escribe: «Me he liado con el tráfico, pero ya llego. Llegaremos más tarde, no pasa nada.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "{n} te escribe: «Salgo ya a buscarte en mi coche. Tardo {cuanto}.»": [
 "juego/recogida.py",
@@ -110172,6 +110835,10 @@
 ],
 "{n}, por la radio: {frase}": [
 "juego/golpes.py"
+],
+"{n}, todavía temblando: «Después del susto, la cita es lo de menos. Llegaremos más tarde.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "{n}, tuyo. Ya puedes jugarlo.": [
 "juego/menus_vida_prot.py"
@@ -110499,9 +111166,57 @@
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
 ],
+"{n}: «A la policía ni tocarla, entendido.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"{n}: «Aquí te esperamos.» Se bajan del vehículo.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"{n}: «Armas abajo. Nadie dispara si no lo dices tú.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"{n}: «Como siempre: si nos atacan, respondemos.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"{n}: «Entendido: a la policía también.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"{n}: «Se nos ha hecho tarde, pero ya vamos juntos. Llegaremos más tarde; les aviso de que nos guarden el sitio.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"{n}: «Te cubrimos. Al que asome, se lo quitamos de encima.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"{n}: «Vale, nos quedamos aquí. Avísanos.» Se bajan.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"{n}: «Vamos.» Vuelven a subir.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"{n}: «Ventanillas abajo. Dadles.»": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
+"{n}: «Ya estamos.» Suben al vehículo.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "{n}: «Ya hemos llegado. Esperamos aquí a que sea la hora.»": [
 "juego/recogida.py",
 "data/datos/vida.json"
+],
+"{n}: «¡Todos abajo!» Se agachan en los asientos.": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
 ],
 "{n}: «¿Has visto {cosa}? Gracias otra vez». Lo dice de corazón.": [
 "juego/convivencia.py",
@@ -112505,6 +113220,10 @@
 "¡{nombre} te ataca! Pulsa Q para fijarlo.": [
 "juego/enlinea.py"
 ],
+"¡{n} abre fuego contra la policía! {por}": [
+"juego/foro_183c.py",
+"data/datos/foro_183c.json"
+],
 "¡{perro} salta sobre ti y caes de espaldas!": [
 "juego/persecucion.py",
 "data/datos/vida.json"
@@ -114237,6 +114956,9 @@
 ],
 "Ánimo que se pierde si pierde": [
 "editor/esquema_estadio_universidad.py"
+],
+"Ánimo que sube la boda religiosa": [
+"editor/esquema_foro_183c.py"
 ],
 "Ánimo que sube o baja una pelea": [
 "editor/esquema_justicia.py"

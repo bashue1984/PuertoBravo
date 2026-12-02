@@ -201,6 +201,8 @@ def test_comercios(robot):
 
 def test_trabajos_y_explosivos(robot):
     p = robot.nueva_partida()
+    p.cfg["ambulancia_camilla"] = False                          # aquí, el trabajo de siempre: la camilla con la X y el bombero
+    p.cfg["bomberos_manguera"] = False                           # que apaga su fuego tienen sus pruebas en test_183_foro_c.py
     j = p.j
     for modelo in ("taxi", "ambulancia", "autobus", "patrulla", "camion"):
         if j.veh:

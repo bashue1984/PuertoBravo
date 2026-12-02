@@ -473,8 +473,13 @@ class VehiculosCalle:
         if not self.vc_fuegos:
             return
         x, y = self.pos()
+        bombero = self.vc_bombero_tu()
         for f in list(self.vc_fuegos):
-            f["t"] -= dt
+            if f.get("tuyo") and not bombero:                    # has dejado el camión: ahora sí vienen los de la calle
+                f["tuyo"] = False
+                self._vc_avisar_bomberos(f)
+            if not f.get("tuyo"):                                # el fuego de tu aviso no se apaga solo: lo apagas tú (1.8.3)
+                f["t"] -= dt
             if f["t"] <= 0:
                 self.vc_apagar(f)
                 continue
@@ -485,7 +490,18 @@ class VehiculosCalle:
                     self.danar_jugador(AJ("restos_dano"), (f["x"], f["y"]))
                     self.decir(frase("frases_quema"))
 
+    def vc_bombero_tu(self):
+        """¿Eres tú el bombero? De servicio o al volante de un camión de bomberos, con la opción: el fuego es para ti."""
+        return bool(self.cfg["bomberos_manguera"]) and not self.en_servidor and es_manguera(self.j.veh)
+
     def _vc_avisar_bomberos(self, f):
+        if self.vc_bombero_tu() and self.cfg["bomberos_acuden"]:  # vas en el camión: el aviso es para ti y el de la calle no sale (1.8.3)
+            if not f.get("tuyo"):
+                f["tuyo"] = True
+                from .foro_183c import AJ as F
+                self.son("notificacion", cat="interfaz", vol=0.6)
+                self.decir(F.frase("frases_bomberos_aviso", nombre=f["nombre"], situar=self.situar(f["x"], f["y"], tr("Está"))))
+            return
         if not self.cfg["bomberos_acuden"] or self.en_servidor or self.vc_bomberos or "bomberos" not in self.modelos:
             return
         if self.mision and self.mision["def"].get("tutorial"):
@@ -505,8 +521,8 @@ class VehiculosCalle:
             return
         f = b["fuego"]
         if b["estado"] == "espera":
-            if f not in self.vc_fuegos:                          # se ha apagado antes de que salieran: ni vienen
-                otro = self.vc_fuegos[0] if self.vc_fuegos else None
+            if f not in self.vc_fuegos or f.get("tuyo"):        # se ha apagado antes de que salieran (o es tuyo, que vas de bombero): ni vienen
+                otro = next((g for g in self.vc_fuegos if not g.get("tuyo")), None)
                 if otro is None:
                     self.vc_bomberos = None
                     return
@@ -533,7 +549,7 @@ class VehiculosCalle:
                 if b.get("canal") is not None:
                     b["canal"].parar()
                     b["canal"] = None
-                for g in [g for g in self.vc_fuegos if math.hypot(g["x"] - f["x"], g["y"] - f["y"]) < 30]:
+                for g in [g for g in self.vc_fuegos if math.hypot(g["x"] - f["x"], g["y"] - f["y"]) < 30 and not g.get("tuyo")]:
                     self.vc_apagar(g)
                 self.son("puerta_coche", xy=(v.x, v.y), tono=0.75)
                 v.lat_obj = 0.0
@@ -553,7 +569,7 @@ class VehiculosCalle:
             return 0.0, self._decidir_trafico
         if b["estado"] == "viene":
             f = b["fuego"]
-            if f not in self.vc_fuegos:                          # ya lo has apagado tú: se dan la vuelta
+            if f not in self.vc_fuegos or f.get("tuyo"):        # ya lo has apagado tú, o es tuyo porque vas de bombero: se dan la vuelta
                 if v.sirena:
                     v.sirena.parar()
                     v.sirena = None
@@ -663,7 +679,7 @@ class VehiculosCalle:
                 self.j.stats["fuegos_apagados"] = self.j.stats.get("fuegos_apagados", 0) + 1
                 self.decir(frase("frases_apagas_coche", vehiculo=o.nombre.lower()))
         t = self.trabajo                                         # el incendio del trabajo de bombero: con la manguera, el doble de rápido
-        if t and t.get("tipo") == "bomberos" and t.get("lugar") is not None and self._dist(t["lugar"]) < alcance + 12:
+        if t and t.get("tipo") == "bomberos" and t.get("lugar") is not None and self._dist(t["lugar"]) < alcance + (30 if self.cfg["bomberos_manguera"] else 12):      # el edificio que arde puede estar al fondo de la manzana (1.8.3)
             t["apagando"] = t.get("apagando", 0.0) + dt
         for p in self.personas:                                  # y quien pase por delante, empapado
             if p.muerto or getattr(p, "vc_mojado", False) or p.tipo in ("aliado", "perro") or p.dist(v.x, v.y) >= AJ("mojar_alcance"):
@@ -782,14 +798,16 @@ class VehiculosCalle:
                 g.vel = tope
 
     def vc_tecla_x(self):
-        """La X al volante: la manguera en un camión de bomberos y el gancho en una grúa."""
+        """La X al volante: la manguera en un camión de bomberos, el gancho en una grúa y la camilla en una ambulancia."""
         v = self.j.veh
         if es_manguera(v):
             self.vc_alternar_manguera()
         elif es_grua(v):
             self.vc_grua()
+        elif v is not None and (v.modelo.get("trabajo") == "ambulancia" or v.modelo.get("id") == "ambulancia"):
+            self.camilla_x()                                     # la camilla de la ambulancia (trabajos.py, 1.8.3)
         else:
-            self.decir(tr("Al volante, la X abre la manguera de un camión de bomberos y engancha o suelta un coche con una grúa."), True)
+            self.decir(tr("Al volante, la X abre la manguera de un camión de bomberos, engancha o suelta un coche con una grúa y, en una ambulancia, despliega y recoge la camilla."), True)
 
     # ================================================================ cada fotograma
     def actualizar_vehiculos_calle(self, dt):

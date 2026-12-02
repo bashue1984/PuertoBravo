@@ -275,6 +275,10 @@ def cara_a_cara(p, pers):
     pid = pers["id"]
     if p.acompanante and p.acompanante.get("pid") == pid:
         return True
+    from . import recogida
+    c = recogida.es_suyo(p)
+    if c and c.get("pareja") == pid and c.get("estado") == "contigo" and p.j.veh is c.get("veh"):
+        return True                                              # vais juntos en su coche (1.8.3)
     aqui = p.lugar_cercano(16)
     if aqui is None:
         return False
@@ -796,8 +800,9 @@ def actualizar(p, dt):
         return
     p._t_quedadas = 1.0
     lista = quedadas(p)
-    from . import recogida
+    from . import recogida, foro_183c
     recogida.actualizar(p)                                       # tu pareja sale a buscarte a su hora, o se da la vuelta
+    foro_183c.en_camino(p)                                       # y con ella al volante, el atasco y los tiros (1.8.3)
     if not lista:
         return
     t = ahora(p)
@@ -816,6 +821,9 @@ def actualizar(p, dt):
             lista.remove(q)
             recogida.al_llegar(p, q)                             # si te ha traído, aparca y bajáis juntos
             _encuentro(p, q, l)
+            continue
+        if q.get("estado") == "pendiente" and t > q["min"] + AJ.entero("espera_minutos") and foro_183c.te_lleva(p, q):
+            foro_183c.retrasar(p, q)                             # vais juntos en su coche (o viene a por ti): nunca se cansa de esperarte
             continue
         if q.get("estado") == "pendiente" and t > q["min"] + AJ.entero("espera_minutos"):
             lista.remove(q)

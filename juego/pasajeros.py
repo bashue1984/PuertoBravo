@@ -43,7 +43,8 @@ class Pasajeros:
 
     def _pas_viajan(self):
         """Los tuyos que van contigo: los de tu banda, tus guardaespaldas y tu perro (no los que están en su puesto de un golpe)."""
-        return [p for p in self.personas if p.tipo in ("aliado", "perro") and not p.muerto and getattr(p, "puesto", None) is None]
+        return [p for p in self.personas if p.tipo in ("aliado", "perro") and not p.muerto and getattr(p, "puesto", None) is None
+                and getattr(p, "espera", None) is None]                  # los que esperan donde les dijiste no viajan (foro_183c.py)
 
     def pas_puertas(self, v=None, cuantos=1, asientos=None, retraso=None, modelo=None, xy=None, rumbo=None, quien="pasajero"):
         """Programa las puertas de «cuantos» pasajeros de v, cada una desde su asiento y un poco después de la anterior.

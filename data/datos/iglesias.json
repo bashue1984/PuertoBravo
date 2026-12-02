@@ -521,6 +521,7 @@
     {
       "id": "perdon",
       "titulo": "El perdón",
+      "evangelio": "Todos se ponen en pie para el evangelio. {cura} lee la parábola del hijo que se fue de casa y del padre que salía cada tarde al camino a esperarlo.",
       "partes": [
         "«Hoy quiero hablaros del perdón. No del que se pide, que es difícil, sino del que se da, que lo es todavía más».",
         "«El hijo que se fue lo gastó todo. Y el padre, cada tarde, salía al camino a mirar. No para echarle nada en cara: para verlo volver».",
@@ -531,6 +532,7 @@
     {
       "id": "mar",
       "titulo": "El trabajo y el mar",
+      "evangelio": "Todos se ponen en pie para el evangelio. {cura} lee la de los pescadores que no habían pescado nada en toda la noche y que, al echar otra vez las redes, casi no podían sacarlas.",
       "partes": [
         "«Los pescadores salen de noche y vuelven de madrugada. Muchas veces, con las redes vacías. Y al día siguiente, vuelven a salir».",
         "«Eso es la esperanza: no saber si va a haber pesca y echar las redes igual».",
@@ -541,6 +543,7 @@
     {
       "id": "mayores",
       "titulo": "Cuidar a los mayores",
+      "evangelio": "Todos se ponen en pie para el evangelio. {cura} lee la del anciano Simeón y la anciana Ana, que esperaron toda su vida en el templo sin cansarse de esperar.",
       "partes": [
         "«Esta semana he visitado a muchos de nuestros mayores. Algunos llevan días sin hablar con nadie».",
         "«Nos enseñaron a andar, a hablar, a pescar, a sembrar. Y ahora, a veces, no tenemos ni diez minutos para ellos».",
@@ -551,6 +554,7 @@
     {
       "id": "forastero",
       "titulo": "El forastero",
+      "evangelio": "Todos se ponen en pie para el evangelio. {cura} lee la del buen samaritano, el extranjero que se paró a curar al herido del camino cuando los demás pasaban de largo.",
       "partes": [
         "«El que llega de fuera no conoce las calles, ni las costumbres, ni a nadie. Todos hemos sido forasteros alguna vez».",
         "«En el evangelio, el que ayuda al herido del camino no es el sacerdote ni el importante: es un extranjero que pasaba por allí».",
@@ -561,6 +565,7 @@
     {
       "id": "paciencia",
       "titulo": "La paciencia",
+      "evangelio": "Todos se ponen en pie para el evangelio. {cura} lee la del trigo y la cizaña: el amo deja que crezcan juntos hasta la siega, para no arrancar el trigo con las prisas.",
       "partes": [
         "«Vivimos con prisa. Queremos todo ya: el dinero, el éxito, las respuestas».",
         "«El labrador no tira de la planta para que crezca antes. Si lo hace, la arranca».",
@@ -571,6 +576,7 @@
     {
       "id": "esperanza",
       "titulo": "La esperanza tras una pérdida",
+      "evangelio": "Todos se ponen en pie para el evangelio. {cura} lee la de Lázaro: Jesús llega a la casa de su amigo muerto y llora con sus hermanas.",
       "partes": [
         "«Muchos de los que estáis hoy aquí habéis perdido a alguien este año. Y venís con ese hueco dentro».",
         "«No os voy a decir que no duele. Duele. Jesús también lloró por su amigo».",
@@ -581,6 +587,7 @@
     {
       "id": "tierra",
       "titulo": "La tierra y la semilla",
+      "evangelio": "Todos se ponen en pie para el evangelio. {cura} lee la parábola del sembrador, que echa la semilla en toda clase de tierra.",
       "iglesias": [
         "san_isidro",
         "cumbre",
@@ -596,6 +603,7 @@
     {
       "id": "dinero",
       "titulo": "El dinero y lo que vale",
+      "evangelio": "Todos se ponen en pie para el evangelio. {cura} lee la del joven rico que se fue triste porque tenía muchos bienes, y aquello de que nadie puede servir a dos señores.",
       "iglesias": [
         "catedral",
         "san_telmo"

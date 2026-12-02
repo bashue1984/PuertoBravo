@@ -106,8 +106,12 @@ TECLAS = {
         ("R", tr("cambia de emisora. Mayúsculas R apaga la radio")),
         (tr("Control"), tr("disparar desde el vehículo sin bajarte, con un arma de fuego en la mano: primero la Q fija a quien tengas cerca, y Control le dispara. La I cambia de arma. Con un arma automática, mantenla pulsada")),
         ("J", tr("empieza o termina un trabajo con el vehículo: taxi, ambulancia, autobús, coche patrulla o camión. Si eres agente de policía, en un coche patrulla empieza o termina el turno")),
+        (tr("Mayúsculas J"), tr("habla con quien va contigo en el vehículo y da órdenes a los tuyos: con tu pareja o quien te acompaña de la vida social, la conversación de siempre; "
+                                 "con tu banda y tus guardaespaldas, cubrirte, disparar por la ventanilla, no disparar, agacharse, bajarse a esperar y volver a subir, o disparar también a la policía. "
+                                 "También de pasajero, con tu chófer o tu pareja al volante")),
         ("X", tr("en un camión de bomberos, abre o cierra la manguera: apaga los fuegos y los vehículos en llamas que tengas cerca y empapa a quien pase; el depósito se llena en el parque de bomberos. "
-              "En una grúa, engancha el coche parado que tengas justo delante o detrás, y otra pulsación lo suelta: en un taller te pagan el servicio y en un desguace te lo compran")),
+              "En una grúa, engancha el coche parado que tengas justo delante o detrás, y otra pulsación lo suelta: en un taller te pagan el servicio y en un desguace te lo compran. "
+              "En una ambulancia, parada, despliega la camilla para subir o bajar al herido, y otra pulsación la recoge")),
         (tr("Helicóptero"), tr("y avioneta: vuelan por encima de edificios y tráfico y se pilotan a mano, como un barco. Con el vuelo real, flecha arriba despega, la D sube, la A baja y una nota dice la altura; "
                         "para aterrizar, frena y pulsa F. Al llegar al borde de la localidad, o con Intro en un helipuerto o un aeropuerto, eliges destino y haces la travesía: allí, las flechas llevan el rumbo y la altitud, "
                         "Tabulador es el piloto automático, Intro dice cómo va el vuelo, la N lo acelera y F1 lo explica. Con el vuelo real quitado en Opciones, se vuela siempre a la misma altura e Intro en un helipuerto te lleva de un salto")),

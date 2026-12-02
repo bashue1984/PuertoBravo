@@ -41,6 +41,7 @@ POR_DEFECTO = {
     "cuerpo_cambia": False,        # el cuerpo cambia (1.8.2): comer mucho engorda y te hace más lento; entrenar te pone en forma y pega más
     "red_social_movil": True,      # la red social El Muelle y la aplicación de citas Brava Cita en el móvil (1.8.2)
     "varios_protagonistas": True,  # hasta tres protagonistas en la misma partida, cada uno con su dinero, sus casas y su historia (1.8.2)
+    "barrios_otras_vidas": "respetar",  # respetar | rivales: el barrio de la banda de tu otra vida se respeta o se pelea como otro (1.8.3)
     "preguntar_cambio_protagonista": True,   # al cambiar de protagonista, preguntar antes si se guarda o no (1.8.3, menus_vida_prot.cambiar_a)
     "permitir_trucos": False,      # los trucos (1.8.2): la sección Trucos del móvil; la partida que los usa no gana logros (trucos.py)
     "trucos_amigos": False,        # dejar usar trucos en la partida que abres a tus amigos (trucos.py)
@@ -82,8 +83,10 @@ POR_DEFECTO = {
     "noche_por_pasos": True,       # contenido para adultos: la noche con alguien se juega paso a paso
     "escenas_directas": False,     # contenido para adultos: la noche se cuenta con escenas privadas y relatos de cada persona (escenas_privadas.py); solo en solitario
     "minijuego_laboratorio": True,  # contenido para adultos: cada tanda del laboratorio se juega con el minijuego de oído; con no, sale al momento
+    "busqueda_laboratorio": "relacionan",  # nunca | relacionan | siempre: si arde un laboratorio tuyo sin ti, cuándo te busca la policía (1.8.3)
     "multas": True,                # con poca búsqueda, al cogerte puedes pagar la multa o intentar un soborno
     "fuego_amigo": True,           # tus balas y tus explosivos hieren también a tu perro, a tus guardaespaldas y a tu banda
+    "aliados_policia": "defensa",  # nunca | defensa | siempre: cuándo disparan tus aliados a la policía sin que se lo ordenes (1.8.3)
     "aviso_acierto": True,         # un toque y una vibración cuando das en el blanco
     "correr_alternar": False,      # correr con una pulsación de Mayúsculas en vez de mantenerla
     "aguante_correr": "normal",    # cansarse al correr (1.8.3): normal, poco, mucho o sin cansancio (aliento.py)
@@ -143,9 +146,11 @@ POR_DEFECTO = {
     "soltar_armas": False,         # dificultad: a veces sueltan el arma entera
     "patrullas_calle": True,       # coches patrulla que circulan aunque no te busquen
     "ambulancias": True,           # tras un tiroteo o un atropello acude una ambulancia
+    "ambulancia_camilla": True,    # en el trabajo de la ambulancia, la X despliega y recoge la camilla para subir y bajar al herido (1.8.3)
     "atropellos_realistas": True,  # el atropello según la masa y la velocidad: un camión o un tren matan, una moto rompe huesos (vehiculos_calle.py)
     "coches_obstaculo": True,      # a pie, los vehículos parados no se atraviesan: se chocan como una pared de chapa, con aviso antes
     "bomberos_acuden": True,       # los restos de un vehículo que revienta arden un rato y acude un camión de bomberos a apagarlos
+    "bomberos_manguera": True,     # de bombero, o en un camión de bomberos, el fuego al que acudes sigue hasta que lo apagas tú con la manguera (1.8.3)
     "helicoptero_policia": False,  # con el nivel de búsqueda más alto, un helicóptero te localiza desde el aire
     "controles_pinchos": True,     # con mucha búsqueda, la policía corta la calle por delante con un control y tira bandas de pinchos (persecucion.py)
     "perros_policia": True,        # a pie y con búsqueda alta, la policía suelta un perro que te persigue
@@ -182,6 +187,7 @@ POR_DEFECTO = {
     "separacion_divorcio": True,   # al romper un matrimonio, separación y divorcio con su reparto; con no, como antes (1.8.2, divorcio.py)
     "guardias_robo": False,        # los vigilantes de una misión de sigilo te persiguen al coger lo que guardaban (1.8.2, robo_guardias.py)
     "vida_iglesias": True,         # la vida en las iglesias (1.8.1): misa, confesión, fiestas, coro, boda por la iglesia y, por el lado oscuro, el cepillo y la congregación
+    "boda_iglesia_casados": True,  # casarse por la iglesia también después de la boda civil, con su ceremonia aparte (1.8.3)
     "trabajos_mundo": True,        # la mina de Monteferro, el campo de Villaseca con su parcela y el ferry a las islas (1.8.1, trabajos_mundo.py)
     "pareja_familiar": True,       # relaciones sentimentales aptas para todos: conocerse, citas, compromiso, convivir y boda
     "citas_interactivas": False,   # al llegar a una cita, elegir cómo pasar el rato y si pagáis a medias; con Escape, irte sin gastar
@@ -225,6 +231,9 @@ OPCIONES = {
     "respiracion_frecuencia": ["normal", "lenta", "rapida"],
     "caidas_moto": ["normal", "leve", "realista", "sin"],
     "opciones_partida": ["avisar", "recuperar", "no"],
+    "aliados_policia": ["defensa", "nunca", "siempre"],
+    "busqueda_laboratorio": ["relacionan", "nunca", "siempre"],
+    "barrios_otras_vidas": ["respetar", "rivales"],
     "ia_servicio": ["auto", "local", "gemini", "otro", "openai", "anthropic"],
 }
 

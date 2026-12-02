@@ -32,9 +32,11 @@ def test_trabajo_con_el_piloto_llega_y_cobra(robot, modelo, stat):
     assert t and t["tipo"] == modelo
     dinero = p.j.dinero
     tiempo = 0.0
-    for _ in range(600):                                             # hasta cinco minutos de juego, sin tocar una tecla
+    for _ in range(600):                                             # hasta cinco minutos de juego, sin tocar otra tecla
         robot.frames(15)
         tiempo += 0.5
+        if (t.get("pedida") and t.get("camilla") is None) or t.get("camilla") == "lista":
+            robot.tecla(pygame.K_x)                                  # la camilla de la ambulancia, con la X (1.8.3)
         if t["hechas"] >= 1:
             break
     l = t["lugar"]

@@ -658,6 +658,10 @@ class Conduccion:
     def tecla_coche(self, ev, mayus):
         k = ev.key
         v = self.j.veh
+        if k == pygame.K_j and mayus:                            # hablar con quien va contigo y dar órdenes a los tuyos (foro_183c.py, 1.8.3)
+            from . import foro_183c
+            foro_183c.menu_viaje(self)
+            return
         if self.chofer_tecla(k):                                 # conduce tu chófer: las teclas de conducir no hacen nada
             return
         if k in (pygame.K_LEFT, pygame.K_RIGHT) and self.modo_asistido():
@@ -799,7 +803,12 @@ class Conduccion:
         if self.piloto_en_carrera():
             return True
         t = self.trabajo
-        return bool(t and self.cfg["piloto_trabajos"] and t.get("veh") is not None and t.get("veh") is self.j.veh)
+        if not t or not self.cfg["piloto_trabajos"] or self.j.veh is None:
+            return False
+        # Los trabajos que se hacen con un vehículo suyo (taxi, ambulancia, moto de mensajería...) siguen con ese mismo; los
+        # que valen con cualquiera (el reparto de pizzas, la limpieza, el turno de policía), con el que lleves, propio,
+        # traído o de la empresa: antes el piloto se paraba en cada entrega de pizzas con un vehículo tuyo (foro, 1.8.3).
+        return t.get("veh") is self.j.veh if "veh" in t else True
 
     def piloto_ritmo(self):
         """(prisa, salta los semáforos, carrera sin parar) del piloto ahora: manda el estilo que elige el jugador; solo la
@@ -807,6 +816,10 @@ class Conduccion:
         estilo = self.estilo_piloto()
         carrera_sin_parar = self.piloto_en_carrera() and bool(self.cfg["piloto_carreras_sin_parar"])
         salta = bool(self.sirena_propia) or estilo in ("mucha_prisa", "temerario") or carrera_sin_parar
+        if self.chofer_conduce():
+            from . import foro_183c
+            if foro_183c.huye(self):                             # tu pareja sale de un tiroteo: corre más, pero para en rojo (1.8.3)
+                return True, salta, carrera_sin_parar
         return salta or estilo == "prisa", salta, carrera_sin_parar
 
     def _llegado_a(self, g):

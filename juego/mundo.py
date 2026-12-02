@@ -139,6 +139,9 @@ SECCIONES_ALIENTO_MOTOS = ("aliento", "caidas_moto", "puertas_pasajeros")
 # Las ayudas de accesibilidad de la 1.8.3 (accesibilidad.json, accesibilidad.py): los números y las frases de la velocidad del
 # juego, el tiempo de más y los minijuegos de reflejos, y los perfiles de ayudas del asistente del primer arranque
 SECCIONES_ACCESIBILIDAD = ("accesibilidad", "perfiles_ayudas")
+# Lo que contaron los jugadores tras la 1.8.2, tercera tanda (foro_183c.json, foro_183c.py, 1.8.3): la pareja en su coche, las órdenes
+# a quien va contigo, tus aliados y la policía, el laboratorio que arde sin ti, el bombero, la camilla, la boda religiosa y tus dos bandas
+SECCIONES_FORO_183C = ("foro_183c",)
 # Los trucos (trucos.json, trucos.py, 1.8.2): los números y las frases, las categorías, la lista de trucos y sus armas. Un mod
 # puede quitar un truco ("disponible": false) o cambiar sus cantidades y textos, pero no añadir código
 SECCIONES_TRUCOS = ("ajustes_trucos", "categorias_trucos", "trucos", "armas_trucos")
@@ -435,6 +438,13 @@ def cargar_datos(con_mods=True, traducir=True):
         v = acc.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
     try:
+        f183c = _leer_json(os.path.join(rutas.DATOS, "foro_183c.json"))
+    except (OSError, ValueError):
+        f183c = {}                                             # unos datos antiguos, sin el archivo: valen lo de serie
+    for clave in SECCIONES_FORO_183C:
+        v = f183c.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
         mej = _leer_json(os.path.join(rutas.DATOS, "mejoras_foro.json"))
     except (OSError, ValueError):
         mej = {}                                               # unos datos antiguos, sin el archivo: ceder, los guardias y el divorcio valen lo de serie
@@ -498,7 +508,7 @@ def cargar_datos(con_mods=True, traducir=True):
                 apuntar_sin_conexion(d, mod)
             for nuevo in mod.get("gente", []) if isinstance(mod.get("gente", []), list) else []:      # las listas de la gente se suman, o se sustituyen si el mod lo pide
                 d["gente"] = [gente.fusionar_gente(d["gente"][0] if d["gente"] else {}, nuevo)]
-            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_ACCESIBILIDAD:
+            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C:
                 for nuevo in mod.get(clave, []):
                     lista = d[clave]
                     ident = nuevo.get("id")

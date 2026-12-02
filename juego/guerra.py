@@ -76,6 +76,12 @@ class Guerra:
         """Quién de una banda anda por la calle en ese barrio: (datos de la banda, tipo de enemigo, probabilidad), o None."""
         if b["id"] in self.j.territorios:
             return None
+        from . import foro_183c
+        o = foro_183c.otra_vida_de_barrio(self, b["id"])
+        if o is not None:                                        # la banda de tu otra vida: con la opción de rivales, se ve por la calle (1.8.3)
+            if foro_183c.respetar(self) or not self.guerra_activa() or "pandillero" not in G.TIPOS:
+                return None
+            return {"nombre": foro_183c.banda_de_otra_vida(self, o), "callejero": "pandillero"}, "pandillero", aj("miembros_prob") / 100.0
         bd = G.banda(self.banda_de_barrio(b))
         if not bd:
             return None
@@ -127,6 +133,13 @@ class Guerra:
 
     def empezar_guerra(self, b, defensa=False, banda=None, rec=None):
         """rec: la defensa en persona de un asalto de la reconquista (reconquista.py), con sus oleadas, su tamaño y sus bandas."""
+        if not defensa and not rec:
+            from . import foro_183c
+            motivo = foro_183c.motivo_barrio(self, b)            # es de tu otra vida y se respetan (1.8.3)
+            if motivo:
+                self.app.son("error")
+                self.decir(motivo, True)
+                return
         if not self.puede_guerra(bool(rec)):
             return False
         banda = banda or self.banda_de_barrio(b) or random.choice(G.nombres_bandas())
@@ -333,6 +346,7 @@ class Guerra:
         self.app.son("mision_ok")
         if g["tipo"] == "conquista":
             if g["barrio"] not in j.territorios:
+                __import__("juego.foro_183c", fromlist=["x"]).al_conquistar(self, g["barrio"], g["nombre"])      # era de tu otra vida (1.8.3)
                 j.territorios.append(g["barrio"])
             j.barrios_banda.pop(g["barrio"], None)
             j.stats["conquistas"] = j.stats.get("conquistas", 0) + 1

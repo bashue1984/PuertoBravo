@@ -1540,6 +1540,8 @@ class Misiones:
         self.sv_mision_ok(m)
         self.sv_mision_fin(True, m)
         if m.get("territorio") and m["territorio"] not in self.j.territorios:
+            b = self.rec_buscar(m["territorio"])[1]
+            __import__("juego.foro_183c", fromlist=["x"]).al_conquistar(self, m["territorio"], (b or {}).get("nombre", ""))      # era de tu otra vida (1.8.3)
             self.j.territorios.append(m["territorio"])
             self.j.barrios_banda.pop(m["territorio"], None)
             self.son("territorio", cat="interfaz")

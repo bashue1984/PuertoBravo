@@ -949,7 +949,8 @@ def test_las_opciones_estan_en_el_menu_con_su_ayuda(robot):
              "atropellos_realistas": True, "coches_obstaculo": True, "bomberos_acuden": True,      # y las de los vehículos en la calle, de la 1.8.1
              "detenidos_banda": True, "funerales_banda": True,           # y las de los tuyos detenidos o caídos, de la 1.8.3
              "sucesos": True, "multas": True,                            # y las que en la 1.8.3 pasaron aquí desde Combate y dificultad
-             "policia_guia": True, "caza_pistas": True}                  # y la guía del policía y las pistas del cazarrecompensas, de la 1.8.3
+             "policia_guia": True, "caza_pistas": True,                  # y la guía del policía y las pistas del cazarrecompensas, de la 1.8.3
+             "bomberos_manguera": True, "busqueda_laboratorio": "relacionan"}      # y el bombero que apaga su fuego y el laboratorio que arde sin ti, de la 1.8.3
     for k, v in serie.items():
         assert config.POR_DEFECTO[k] == v, k
     menus_juego.opciones(robot.app)

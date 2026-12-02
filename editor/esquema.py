@@ -1644,6 +1644,8 @@ from . import esquema_aliento_motos  # noqa: E402  (1.8.3: cansarse al correr, c
 esquema_aliento_motos.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_accesibilidad  # noqa: E402  (1.8.3: la velocidad del juego, el tiempo de más, los reflejos y los perfiles de ayudas del asistente)
 esquema_accesibilidad.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_foro_183c   # noqa: E402  (1.8.3, tercera tanda del foro: la pareja en su coche, las órdenes, los aliados y la policía, el laboratorio, el bombero, la camilla, la boda y tus dos bandas)
+esquema_foro_183c.aplicar(ESQUEMAS, SECCIONES)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

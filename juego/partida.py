@@ -820,6 +820,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                 o.muerto = True
         self.vehiculos = [v] if v else []
         self.personas = [p for p in self.personas if p.tipo in ("aliado", "perro") and not p.muerto]
+        for p in self.personas:
+            p.espera = None                                      # los que esperaban donde les dijiste se vienen contigo (foro_183c.py)
         for o in self.objetos:
             if o.canal:
                 o.canal.parar()

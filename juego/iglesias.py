@@ -242,7 +242,7 @@ def configurar(datos):
     for s in datos.get("sermones") or []:
         if isinstance(s, dict) and s.get("id") and _textos(s.get("partes")):
             SERMONES.append({"id": str(s["id"]), "titulo": str(s.get("titulo") or s["id"]), "partes": _textos(s.get("partes")),
-                             "iglesias": _textos(s.get("iglesias"))})
+                             "iglesias": _textos(s.get("iglesias")), "evangelio": str(s.get("evangelio") or "").strip()})
     PECADOS.clear()
     for s in datos.get("pecados") or []:
         if isinstance(s, dict) and s.get("id") and s.get("stat") and s.get("confiesas"):

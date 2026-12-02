@@ -1098,6 +1098,9 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con sí, que es lo de serie, trabajando de taxista, en la ambulancia, en el autobús, en la grúa o de reparto, cuando el piloto del GPS llega y el trabajo marca el destino siguiente, "
                   "por ejemplo adonde quiere ir el cliente que acaba de subir, el piloto sigue solo hasta allí, y al llegar cobras. Con no, se para y espera a que pulses la Y, como al acabar un paso de una misión. "
                   "En las carreras el piloto nunca se para en los puntos de control."), depende="piloto_gps"),
+            si_no("ambulancia_camilla", tr("En la ambulancia, la camilla con la X"),
+                  tr("Con sí, que es lo de serie, trabajando en la ambulancia, al llegar junto al herido paras y despliegas la camilla con la X; los sanitarios lo suben y, "
+                  "con otra X, recoges la camilla con él dentro. En urgencias, lo mismo para bajarlo. Cada paso suena y se dice. Con no, el herido sube y baja solo al pararte, como antes.")),
             si_no("piloto_carreras_sin_parar", tr("En las carreras, el piloto no para en los semáforos"),
                   tr("Con sí, que es lo de serie, cuando corres una carrera, de una misión o en el sitio de carreras, el piloto del GPS va a toda velocidad y no espera en rojo, "
                   "como los rivales, aunque lo tengas en modo normal; lo dice al empezar. Con no, en las carreras también manda el modo que elijas con Mayúsculas Y, "
@@ -1175,6 +1178,13 @@ def opciones(app, abrir=True, construir=False):
             si_no("fuego_amigo", tr("Fuego amigo: puedes herir a tu perro, a tus guardaespaldas y a tu banda"),
                   tr("Con sí, que es lo realista, tus balas y tus explosivos les hacen daño: el perro te coge miedo hasta que hagáis las paces, y tu gente aguanta dos avisos antes de volverse contra ti. "
                   "Con no, no se les puede apuntar ni herir, ni por accidente.")),
+            lista_p("aliados_policia", tr("Tus aliados y la policía"),
+                    {"defensa": tr("solo se defienden si la policía os dispara"), "nunca": tr("nunca disparan a la policía si no se lo ordenas"),
+                     "siempre": tr("disparan a la policía como a cualquier enemigo, como antes")},
+                    tr("Cámbialo con las flechas. Qué hacen tu banda y tus guardaespaldas cuando te busca la policía. Con «solo se defienden», que es lo de serie, no disparan a los agentes "
+                       "salvo que la policía os esté disparando, y la búsqueda que te cae es solo una parte. Con «nunca», no lo hacen por su cuenta. Con «siempre», disparan a cualquier "
+                       "agente que te busque y la búsqueda te cae entera. En cualquier caso, si en el vehículo les ordenas con Mayúsculas J que disparen también a la policía, lo hacen, "
+                       "y te cuenta como si lo hicieras tú. Cada vez que disparan a un agente, el juego lo dice.")),
             lista("escolta_misiones", tr("Las misiones se ajustan a tu escolta"),
                   tr("Con toda tu banda y dos guardaespaldas, las misiones se hacían solas. Con esta opción, cuando llegas a una misión con gente a tu lado, te esperan algunos enemigos más, "
                   "que aguantan más y apuntan mejor, según cuántos lleves. El primero de los tuyos no cuenta, y hay un tope para que ninguna misión se vuelva imposible. "
@@ -1240,6 +1250,10 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con sí, que es lo de serie, cuando un vehículo revienta sus restos se quedan ardiendo un rato, y un local que arde también: se oye el fuego y quema si te acercas. "
                   "Al poco llega un camión de bomberos con su sirena, apaga el fuego con la manguera y se va. Si conduces un camión de bomberos, la X abre la manguera, "
                   "y puedes apagarlo tú, o salvar un coche en llamas antes de que explote. Con no, los restos desaparecen como antes. Solo jugando en solitario.")),
+            si_no("bomberos_manguera", tr("De bombero, el fuego lo apagas tú con la manguera"),
+                  tr("Con sí, que es lo de serie, en el trabajo de bombero el fuego al que acudes no se apaga solo al llegar: sigue hasta que abres la manguera con la X y lo apagas. "
+                  "Y si vas al volante de un camión de bomberos, los fuegos de la calle son tuyos: te llega el aviso, no se apagan solos y el camión de la calle no sale. "
+                  "Con no, como antes: basta con pararte junto al incendio unos segundos. Solo jugando en solitario.")),
             si_no("ambulancias", tr("Ambulancias que acuden cuando hay heridos"),
                   tr("Con sí, un rato después de un tiroteo o de un atropello llega una ambulancia con la sirena, se arrima a la acera, los sanitarios atienden y se va. Es ambiente: no te persigue, no te atropella y no cambia nada. "
                   "Solo jugando en solitario.")),
@@ -1248,6 +1262,11 @@ def opciones(app, abrir=True, construir=False):
                   "son quienes ponen las multas. Si te atacan y hay una cerca, acude. Con no, la policía solo aparece cuando te busca. En un servidor con policía común las lleva el servidor."), depende=CON_POLICIA),
             si_no("multas", tr("Multa o soborno cuando te cogen por poco"),
                   tr("Con uno o dos niveles de búsqueda y dinero suficiente, cuando un agente te coge puedes pagar la multa en el acto, intentar sobornarle o dejarte detener. Con no, te detienen siempre, como antes."), depende=CON_POLICIA),
+            lista_p("busqueda_laboratorio", tr("Si arde un laboratorio tuyo sin ti"),
+                    {"relacionan": tr("te buscan solo si te relacionan con él"), "nunca": tr("nunca te buscan por eso"), "siempre": tr("te buscan siempre, como antes")},
+                    tr("Cámbialo con las flechas. Cuando uno de los tuyos cocina en un laboratorio y se le quema estando tú en otra parte, el juego cuenta lo que ha pasado y que la policía investiga. "
+                       "Con «si te relacionan», que es lo de serie, la búsqueda solo te cae a veces, más si el cocinero no te es leal. Con «nunca», no te cae. Con «siempre», te cae siempre, como antes. "
+                       "Si estás allí mismo, te pueden ver como en cualquier delito.")),
             si_no("controles_pinchos", tr("Controles de carretera y bandas de pinchos"),
                   tr("Con sí, que es lo de serie, cuando te buscan mucho y vas en un vehículo la policía se adelanta mirando hacia dónde vas: corta la calle por delante con patrullas cruzadas, "
                   "y lo avisa el juego con los metros y el nombre de la calle; el control suena desde donde está. Puedes desviarte antes de llegar o romperlo a toda velocidad, "
@@ -1345,6 +1364,11 @@ def opciones(app, abrir=True, construir=False):
                      "os pasáis dinero y hacéis algún trabajo juntos. Cada vida nueva se hace a tu gusto con el creador del principio o es un personaje de la lista; "
                      "a una hecha a tu gusto le cambias después el nombre y la voz, y una vida que no es la primera se puede quitar de la partida. "
                      "Con no, solo llevas una y las demás quedan guardadas. En un servidor en línea no se cambia de protagonista.")),
+            lista_p("barrios_otras_vidas", tr("Los barrios de la banda de tu otra vida"),
+                    {"respetar": tr("se respetan: no se conquistan"), "rivales": tr("se pelean como los de cualquier otra banda")},
+                    tr("Cámbialo con las flechas. Con varios protagonistas, cada uno puede tener su banda. Un barrio de la banda de tu otra vida se dice suyo en la N, el mapa y el móvil. "
+                       "Con «se respetan», que es lo de serie, no lo puedes conquistar ni comprar: el juego te dice que es de tu otra vida. Con «se pelean», es un barrio más: "
+                       "con la guerra en la calle andan los suyos por él, se conquista como cualquiera, y tu otra vida lo pierde y se entera al volver a ella.")),
             si_no("preguntar_cambio_protagonista", tr("Preguntar antes de cambiar de protagonista"),
                   tr("Cambiar de protagonista o empezar otra vida nunca guarda tu partida por su cuenta. Con sí, que es lo de serie, antes de cambiar el juego te dice "
                      "cuándo guardaste por última vez y te pregunta si cambias sin guardar, si guardas antes en la ranura de la partida, con lo que había quedando como copia "
@@ -1445,6 +1469,10 @@ def opciones(app, abrir=True, construir=False):
                   "velas, rezos y donativos; las fiestas del patrón con su procesión por las calles; el coro; los bautizos y funerales de los vecinos; y la boda por la iglesia "
                   "si estáis prometidos. Para quien va por el lado oscuro, forzar el cepillo y una congregación de puerta abierta que blanquea donativos. "
                   "Con no, las iglesias son monumentos con su campana, como antes. En un servidor en línea no hay colecta, donativos, boda, cepillo ni congregación.")),
+            si_no("boda_iglesia_casados", tr("Boda por la iglesia también para quien ya está casado por lo civil"),
+                  tr("Con sí, que es lo de serie, si os casasteis con la boda sencilla podéis celebrar después vuestra boda religiosa: se habla con el sacerdote de cualquier iglesia, "
+                  "se fija el día y se vive con su ceremonia aparte, la entrada, la homilía, los votos y los anillos. Seguís casados como estabais; sube el ánimo y la relación. "
+                  "Con no, quien ya está casado no puede, como antes.")),
         ], tr("Ser buena persona, delincuente o las dos cosas: cuánto pesan el prestigio y la fama, los impuestos, los antecedentes y las relaciones.")),
         Opcion(tr("Personas e inteligencia artificial"), lambda: __import__("juego.menus_charla", fromlist=["x"]).opciones_ia(app),
                ayuda=tr("Cómo contestan las personas de la calle cuando les escribes lo que quieres: con el motor del juego o con una inteligencia artificial.")),

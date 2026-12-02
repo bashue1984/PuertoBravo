@@ -302,6 +302,8 @@ SONIDOS = {
         ("sirena_ambulancia", tr("Sirena de ambulancia"), tr("Una ambulancia: la tuya, o la que acude tras un tiroteo o un atropello.")),
         ("sirena_bomberos", tr("Sirena de bomberos"), tr("Un aullido grave que sube y baja despacio, con su bocina: el camión de bomberos que acude a un fuego, o el tuyo.")),
         ("manguera", tr("La manguera"), tr("Agua a presión: los bomberos apagan un fuego, o tú, con la manguera de tu camión de bomberos.")),
+        ("camilla_desplegar", tr("La camilla se despliega"), tr("El pestillo, las patas de aluminio que bajan y las ruedas: en la ambulancia, sacas la camilla con la X; más agudo, el herido ya está encima.")),
+        ("camilla_recoger", tr("La camilla se recoge"), tr("Las ruedas, las patas que se pliegan y el golpe al encajar: recoges la camilla con la X, con el herido dentro o ya en urgencias.")),
         ("fuego_apagado", tr("Fuego apagado"), tr("El siseo del vapor y unas gotas: un fuego se ha apagado.")),
         ("restos_ardiendo", tr("Restos ardiendo"), tr("Chisporroteo grave de plástico y goma: los restos de un vehículo, o un local, que arden. Quema si te acercas.")),
         ("helicoptero_policia", tr("Helicóptero de la policía"), tr("Con el nivel de búsqueda más alto, el helicóptero de la policía: se le oye llegar y dar vueltas por encima.")),
@@ -409,6 +411,7 @@ SONIDOS = {
     ],
     "territorios": [
         ("territorio", tr("Territorio conquistado"), tr("Un barrio pasa a ser tuyo.")),
+        ("orden_acompanantes", tr("Una orden a los tuyos"), tr("Dos golpes en la chapa y un silbido corto: das una orden a tu banda o a tus guardaespaldas en el vehículo, con Mayúsculas J.")),
         ("llaves_local", tr("Llaves de un local tomado"), tr("Un local pasa a ser tuyo sin comprarlo: un manojo de llaves y la cerradura que gira.")),
         ("amenaza_barrio", tr("Amenaza sobre un barrio tuyo"), tr("Una banda prepara un asalto a un barrio tuyo, o acaba de empezarlo: tambores graves, cada vez más seguidos, y dos notas tensas. "
          "Mira el móvil, en Territorios.")),
