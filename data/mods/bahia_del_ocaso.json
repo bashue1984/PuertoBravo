@@ -3672,7 +3672,6 @@
  "sustancias": [
   {
    "id": "oc_aguardiente",
-   "arquetipo": "depresor",
    "nombre": "Aguardiente de palma",
    "unidad": "botella",
    "legal": true,
@@ -3688,6 +3687,7 @@
     "animo": -4,
     "duracion": 60
    },
+   "arquetipo": "depresor",
    "desc": "Aguardiente de dátil, fuerte y dulzón. Sube mucho el ánimo y tumba pronto: a la cuarta seguida acabas en el hospital."
   }
  ],

@@ -1272,7 +1272,6 @@
  "sustancias": [
   {
    "id": "cd_licor",
-   "arquetipo": "depresor",
    "nombre": "Orujo de hierbas",
    "unidad": "botella",
    "legal": true,
@@ -1288,6 +1287,7 @@
     "animo": -4,
     "duracion": 60
    },
+   "arquetipo": "depresor",
    "desc": "Orujo de hierbas de contrabando. Sube el ánimo más que una copa y tumba antes: a la cuarta seguida acabas en el hospital."
   }
  ],

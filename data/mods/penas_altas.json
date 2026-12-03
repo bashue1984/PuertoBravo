@@ -1137,7 +1137,6 @@
  "sustancias": [
   {
    "id": "pa_endrinas",
-   "arquetipo": "depresor",
    "nombre": "Licor de endrinas",
    "unidad": "botella",
    "legal": true,
@@ -1153,6 +1152,7 @@
     "animo": -4,
     "duracion": 60
    },
+   "arquetipo": "depresor",
    "desc": "Licor casero de endrinas de la sierra. Dulce, engañoso y más fuerte de lo que parece."
   }
  ],
