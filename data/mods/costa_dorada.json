@@ -532,6 +532,8 @@
     },
     {
      "tipo": "dialogo",
+     "si_clave": "cd_patron",
+     "si_opcion": 1,
      "lineas": [
       [
        "Narrador",

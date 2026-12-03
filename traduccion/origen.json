@@ -12743,7 +12743,7 @@
 "juego/agente.py",
 "data/datos/vida.json"
 ],
-"Buen trabajo, socio. El papel, para mí. Mi hermana, a la villa. Y tú, a cobrar.": [
+"Buen trabajo, soci[o|a]. El papel, para mí. Mi hermana, a la villa. Y tú, a cobrar.": [
 "data/mods/rocaviva.json"
 ],
 "Buen trabajo. Y ahora escúchame bien: en mi ciudad, lo que antes se perdonaba ya no se perdona. Ni a ti.": [
@@ -12813,7 +12813,7 @@
 "juego/catalogo_sonidos.py",
 "juego/menus_juego.py"
 ],
-"Buenos días, dormilón. Hazme un favor: Paco, el de los ultramarinos, me guarda un paquete. Tráemelo.": [
+"Buenos días, dormil[ón|ona]. Hazme un favor: Paco, el de los ultramarinos, me guarda un paquete. Tráemelo.": [
 "data/datos/misiones.json"
 ],
 "Buenos días, vecin[o|a]. Hoy, café con calma: Puerto Bravo está tranquilo.": [
@@ -18519,7 +18519,7 @@
 "Completa la historia principal.": [
 "juego/extras2.py"
 ],
-"Completa todas las misiones.": [
+"Completa todas las misiones que dejan abiertas tus decisiones.": [
 "juego/extras2.py"
 ],
 "Completa tu primera misión.": [
@@ -19485,6 +19485,9 @@
 ],
 "Con el tiempo de más de Opciones, más; nunca más que un pulso.": [
 "editor/esquema_ocio_mesa.py"
+],
+"Con el tiempo de más, tienes {t}.": [
+"juego/misiones.py"
 ],
 "Con el tiempo, el rencor se le pasa solo; antes si te paga tributo.": [
 "juego/antiguo_dueno.py"
@@ -26566,7 +26569,7 @@
 "Deja los periódicos en la estación, el hospital, el ayuntamiento y el Gran Hotel, por ese orden, en cinco minutos.": [
 "data/mods/bahia_del_ocaso.json"
 ],
-"Deja los periódicos en la iglesia, la Plaza Mayor, el ayuntamiento y la estación de autobuses, por ese orden, en cinco minutos.": [
+"Deja los periódicos en la iglesia, la Fuente de los Delfines de la Plaza Mayor, el ayuntamiento y la estación de autobuses, por ese orden, en cinco minutos.": [
 "data/datos/misiones_extra2.json"
 ],
 "Deja pruebas también con la opción Solo los golpes grandes.": [
@@ -41111,7 +41114,7 @@
 "Entonces nos volveremos a ver en una inspección de hacienda. Y esa vez no pienso cerrar los ojos. Suerte con el negocio.": [
 "data/mods/new_calder.json"
 ],
-"Entonces se encienden los faros de tres coches negros. Silbatos, linternas y una voz por un megáfono de hojalata. La redada te ha pillado a ti solo.": [
+"Entonces se encienden los faros de tres coches negros. Silbatos, linternas y una voz por un megáfono de hojalata. La redada te ha pillado a ti sol[o|a].": [
 "data/mods/new_calder.json"
 ],
 "Entra %s%s. Hay %d.": [
@@ -50637,7 +50640,7 @@
 "Has hablado bien. Has hablado muy bien. Ojalá hubieras dicho algo.": [
 "data/datos/misiones_honrada.json"
 ],
-"Has hecho lo que un hijo de esta familia habría hecho, y con más cabeza. Desde hoy, en Piccola Irpinia se te sirve el primer café.": [
+"Has hecho lo que [un hijo|una hija] de esta familia habría hecho, y con más cabeza. Desde hoy, en Piccola Irpinia se te sirve el primer café.": [
 "data/mods/new_calder.json"
 ],
 "Has hecho mucho ruido. Empiezas a creerte que estas calles te pertenecen.": [
@@ -63857,11 +63860,11 @@
 "Lleva la furgoneta a la Arrocería La Barraca en cuatro minutos y sin destrozarla.": [
 "data/mods/costa_dorada.json"
 ],
-"Lleva la furgoneta al Chiringuito El Espeto antes de que se derrita la mercancía.": [
-"data/datos/misiones_extra2.json"
-],
 "Lleva la furgoneta al Hotel Miramar, en Playa Dorada, antes de que se acabe el tiempo.": [
 "data/datos/misiones.json"
+],
+"Lleva la furgoneta al Taller Costa, donde la espera el del Chiringuito El Espeto para pintarla, antes de que se derrita la mercancía.": [
+"data/datos/misiones_extra2.json"
 ],
 "Lleva la furgoneta con las cajas al Banco de Alimentos, sin golpes.": [
 "data/mods/oficios_y_recados.json"
@@ -72834,7 +72837,7 @@
 "Mi primo estuvo dentro. Salió y ahora tiene una frutería.": [
 "juego/respuestas_datos2.py"
 ],
-"Mi propia hija, con un forastero, en mi propia casa. Mi padre me habría roto el bastón en la espalda por menos.": [
+"Mi propia hija, con [un forastero|una forastera], en mi propia casa. Mi padre me habría roto el bastón en la espalda por menos.": [
 "data/mods/new_calder.json"
 ],
 "Mi sobrino estuvo dos años parado y al final se puso de repartidor. Ahora no para, el pobre. Dice que echa de menos aburrirse.": [
@@ -107023,6 +107026,9 @@
 "Tienes {txt}.": [
 "juego/misiones.py"
 ],
+"Tienes {t}.": [
+"juego/misiones.py"
+],
 "Tienes {v}": [
 "juego/ocio.py",
 "juego/ocio.py",
@@ -110688,7 +110694,7 @@
 "Tú no eres de aquí. Pisas como los que han andado mucho tiempo por la cubierta de un barco. Y eres quien ha parado los tiros de la puerta.": [
 "data/mods/new_calder.json"
 ],
-"Tú no sabes nada, Tano, solo lo sospechas, que no es lo mismo. Y tú, forastero, guárdate esto. En esta ciudad lo que se sabe vale más que lo que se bebe.": [
+"Tú no sabes nada, Tano, solo lo sospechas, que no es lo mismo. Y tú, foraster[o|a], guárdate esto. En esta ciudad lo que se sabe vale más que lo que se bebe.": [
 "data/mods/new_calder.json"
 ],
 "Tú no vas a ningún sitio, Chema, que hablas mucho y pegas poco. Mejor que vaya quien sepa callar.": [
@@ -126492,6 +126498,9 @@
 "el señor Ortega": [
 "data/datos/vida.json"
 ],
+"el señor del golpe de calor": [
+"data/mods/bahia_del_ocaso.json"
+],
 "el silbido del capataz": [
 "data/datos/golpes_oficios.json"
 ],
@@ -130698,6 +130707,9 @@
 "minutos": [
 "panel_servidor/ventana.py"
 ],
+"minut|segund": [
+"juego/misiones.py"
+],
 "mira alrededor": [
 "juego/gente.py",
 "data/datos/gente.json"
@@ -134626,8 +134638,14 @@
 "un mero enorme": [
 "data/datos/armas.json"
 ],
+"un minuto": [
+"juego/misiones.py"
+],
 "un minuto más o menos": [
 "juego/menus_actualizar.py"
+],
+"un minuto y {s} segundos": [
+"juego/misiones.py"
 ],
 "un médico que hace la residencia en el hospital": [
 "juego/alquiler.py",
@@ -138257,12 +138275,14 @@
 "{m} minutos": [
 "juego/ferrocarril.py",
 "juego/ferrocarril.py",
+"juego/misiones.py",
 "juego/reconexion.py"
 ],
 "{m} minutos de serie": [
 "editor/esquema_servidor_social.py"
 ],
 "{m} minutos y {s} segundos": [
+"juego/misiones.py",
 "juego/ocio.py"
 ],
 "{m}, nivel {n} de {tope}: {euros} de piezas": [
@@ -143715,6 +143735,7 @@
 "{s} segundos": [
 "juego/ferrocarril.py",
 "juego/ferrocarril.py",
+"juego/misiones.py",
 "juego/ocio.py"
 ],
 "{s} segundos para parar": [

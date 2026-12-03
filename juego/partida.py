@@ -1785,6 +1785,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             g["ruta"] = [g["dest"]]         # a pie y a la vista: directo al destino
         else:
             ruta = self.mundo.ruta(x, y, g["dest"][0], g["dest"][1])
+            if self.j.veh and len(ruta) > 1 and self.destino_en_calzada(g) != tuple(g["dest"]):
+                ruta.pop()                  # en vehículo, el último tramo hasta un sitio lejos de la calle no se puede hacer: se acaba en la calzada (1.8.4)
             cerca = 12 if not self.j.veh else 8
             # un cruce cuenta como alcanzado al llegar a él (a pie, a su esquina)
             while len(ruta) > 1 and math.hypot(ruta[0][0] - x, ruta[0][1] - y) < cerca:
