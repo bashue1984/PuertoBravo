@@ -360,7 +360,7 @@ class App:
             if self.partida is not None:
                 self.partida.red_paso(dt)          # los amigos conectados siguen oyéndote aunque tengas un menú abierto
             self._musica(dt)
-            if getattr(self, "act_aviso", None) is not None:
+            if getattr(self, "act_aviso", None) is not None or getattr(self, "comp_aviso", 0):
                 from . import menus_actualizar
                 menus_actualizar.paso(self)
         self.mez.actualizar()
