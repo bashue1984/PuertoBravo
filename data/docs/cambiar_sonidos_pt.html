@@ -19,7 +19,7 @@ li { margin-bottom: .3em; }
 <h2>1. Onde está tudo</h2>
 <ul>
 <li><code>data\sonidos</code>: todos os efeitos sonoros, espalhados em subpastas.</li>
-<li><code>data\sonidos\por_defecto</code>: os sons padrão, um arquivo por som. Existem arquivos 740. Se algum estiver faltando ou você o excluir, o jogo o criará novamente.</li>
+<li><code>data\sonidos\por_defecto</code>: os sons padrão, um arquivo por som. Existem arquivos 781. Se algum estiver faltando ou você o excluir, o jogo o criará novamente.</li>
 <li><code>data\radio</code>: a música das estações de rádio, um arquivo por estação.</li>
 <li><code>data\radio\mi_musica</code>: sua própria estação. Copie aqui as músicas que você deseja.</li>
 <li><code>data\musica</code>: a música ambiente, com uma pasta por situação e diversas peças em cada.</li>
@@ -55,7 +55,7 @@ li { margin-bottom: .3em; }
 <p>Cada gravação tem um volume diferente. Para que isso não prejudique o equilíbrio do jogo, ao carregar um som que você alterou o jogo o coloca no mesmo nível que o original tinha: mede o trecho mais alto do seu arquivo, compara-o com o som original e aumenta ou diminui conforme necessário, sem deixá-lo cortar. Dessa forma, alguns passos não podem ser mais altos que um tiro ou um sinal sonoro inaudível. Você pode desligar isso em Opções, Som e música, equilibrando o volume dos sons alterados.</p>
 <p>Se um som específico ainda parecer alto ou baixo para você, vá para Opções, Som e música, Ajuste o volume de cada som. Eles estão todos lá, nos mesmos grupos da lista no final deste documento: Enter reproduz e as setas esquerda e direita diminuem ou aumentam, de 30 a 200 por cento. A busca por um som o encontra por uma palavra de seu nome, sem precisar saber em qual grupo ele está. O menu diz quantos sons você alterou, no total e em cada grupo, e permite retornar um único, um grupo inteiro ou todos eles ao volume padrão. A configuração é salva com suas opções e atende pelo nome do arquivo, para que não seja perdida quando você atualizar o jogo.</p>
 <h3>Ouvir qualquer som dentro do jogo</h3>
-<p>No menu principal e no menu de pausa, Aprender os sons tem os sons 740 do jogo: primeiro o grupo O mais importante, depois Procurar um som e depois todos eles, nos mesmos grupos da lista no final deste documento e na mesma ordem. Entre em um grupo e pressione Enter em um som: o jogo diz como se chama e o que significa, e joga sozinho, com o pack que você escolheu. Com Procurar um som você digita uma palavra, por exemplo sirene, e obtém todas as que a possuem no nome ou na explicação. É útil verificar como ficou uma de suas gravações sem precisar acionar o som durante a reprodução.</p>
+<p>No menu principal e no menu de pausa, Aprender os sons tem os sons 781 do jogo: primeiro o grupo O mais importante, depois Procurar um som e depois todos eles, nos mesmos grupos da lista no final deste documento e na mesma ordem. Entre em um grupo e pressione Enter em um som: o jogo diz como se chama e o que significa, e joga sozinho, com o pack que você escolheu. Com Procurar um som você digita uma palavra, por exemplo sirene, e obtém todas as que a possuem no nome ou na explicação. É útil verificar como ficou uma de suas gravações sem precisar acionar o som durante a reprodução.</p>
 
 <h2>3. Pacotes de som</h2>
 <p>Um pacote é uma pasta com arquivos com o mesmo nome dos sons do jogo. Os pacotes vão dentro de <code>data\sonidos</code>, cada um em sua subpasta, ao lado de <code>por_defecto</code>, e você os escolhe dentro do jogo em Opções, Som e música, Pacote de sons, com as setas esquerda e direita. A mudança é ouvida imediatamente e não afeta seus arquivos em <code>data\sonidos\por_defecto</code>: para voltar, escolha «default».</p>
@@ -64,8 +64,17 @@ li { margin-bottom: .3em; }
 <li>O volume de cada som do pacote é igual ao original, conforme explicado acima.</li>
 <li>Os pacotes que acompanham o jogo trazem exatamente os mesmos arquivos do <code>por_defecto</code>, com os mesmos nomes: nem um a mais e nem um a menos. Suas gravações são de domínio público (licença CC0) e vêm de kenney.nl, opengameart.org, freesound.org e bigsoundbank.com.</li>
 <li>Os tons dos canais interpretação de personagem (<code>chat_personaje</code>, <code>chat_fuera</code> e <code>chat_accion</code>) e o de espera pelo servidor (<code>espera_servidor</code>) são os padrões em cada pack, propositalmente: são um código de tons e isso ajuda se eles soarem sempre iguais.</li>
-<li>Os pacotes instalados como padrão são «Alternativo», com sons 740, «Envolvente», com sons 740, «Realista», com sons 740, «Retrô», com sons 740. Cada um traz todos os sons do jogo: substituem por gravações de domínio público tudo o que não é orientação, e mantêm o original para os sons de orientação: balizas, tons, semáforos, radar, localizadores e sons de lugares. O arquivo <code>CREDITOS.txt</code> de cada pacote diz de onde vem cada som e quais são originais.</li>
+<li>Os pacotes instalados como padrão são «Alternativo», com sons 781, «Envolvente», com sons 781, «Realista», com sons 781, «Retrô», com sons 781. Cada um traz todos os sons do jogo: substituem por gravações de domínio público tudo o que não é orientação, e mantêm o original para os sons de orientação: balizas, tons, semáforos, radar, localizadores e sons de lugares. O arquivo <code>CREDITOS.txt</code> de cada pacote diz de onde vem cada som e quais são originais.</li>
 </ul>
+<h3>Pacotes normais e estendidos</h3>
+<p>Ao escolher um pacote em Opções, o jogo diz que tipo de pacote é. Um pacote normal traz sons do jogo com o mesmo nome. Um pacote estendido traz também sons que o jogo só usa se o pacote os tiver:</p>
+<ul>
+<li><code>&lt;sonido&gt;_lejos</code>: o mesmo som ouvido de longe, como <code>disparo_pistola_lejos</code> ou <code>explosion_lejos</code>: sem o estalo de perto e sem agudos. Toca no lugar do normal a partir da distância que você escolher.</li>
+<li><code>&lt;sonido&gt;_interior</code>: o mesmo som ouvido de dentro de um estabelecimento, através da parede e da janela: grave e abafado. Toca quando você está dentro de um estabelecimento e o que soa está lá fora.</li>
+<li><code>pitido_oidos_1</code>, <code>pitido_oidos_2</code>...: zumbidos nos ouvidos. Depois de uma explosão muito próxima toca um deles ao acaso, no centro e sem eco.</li>
+</ul>
+<p>Qualquer som do jogo pode ter sua versão distante ou interior, não só os tiros e a explosão: se estiver no pacote, o jogo a usa. Elas são igualadas ao volume do som normal, porque a distância e a parede o jogo já coloca. As variações da pasta <code>tomas</code> valem em qualquer pacote, normal ou estendido.</p>
+<p>Com um pacote estendido, as opções dele aparecem em Opções, Som e música, logo abaixo de Pacote de sons: Usar os sons estendidos do pacote, e dela dependem Tiros e explosões ouvidos de longe (com Metros a partir dos quais soa de longe), Tiros e explosões ouvidos de dentro de um estabelecimento e Zumbido nos ouvidos após uma explosão próxima. Com um pacote normal ou com os sons padrão elas não aparecem.</p>
 <h3>Fazendo seu próprio pacote</h3>
 <ol>
 <li>Crie uma pasta dentro de <code>data\sonidos</code> com o nome do pacote, sem espaços ímpares: por exemplo <code>mi_pack</code>.</li>
@@ -139,13 +148,13 @@ li { margin-bottom: .3em; }
 <li>Tunagem, saltos, paraquedas e mergulho: 27 sons.</li>
 <li>Armas, o tiro de cada uma: 16 sons.</li>
 <li>Combate, mira e ferimentos: 30 sons.</li>
-<li>Polícia e serviços de emergência: 29 sons.</li>
+<li>Polícia e serviços de emergência: 31 sons.</li>
 <li>Pessoas na rua e animais: 21 sons.</li>
-<li>Casa, cozinha e comida: 11 sons.</li>
+<li>Casa, cozinha e comida: 25 sons.</li>
 <li>Lojas, dinheiro e itens: 14 sons.</li>
 <li>Menus, telefone e alertas de jogos: 27 sons.</li>
 <li>Missões, trabalho, reputação e humor: 21 sons.</li>
-<li>Territórios e gangues: 17 sons.</li>
+<li>Territórios e gangues: 26 sons.</li>
 <li>Jogo on-line e interpretação de personagem: 13 sons.</li>
 <li>Jogos de mesa, karaokê e torneios: 22 sons.</li>
 <li>Pesca, cassino e jogos: 39 sons.</li>
@@ -157,7 +166,7 @@ li { margin-bottom: .3em; }
 <li>A oficina do mecânico: 26 sons.</li>
 <li>Sua imagem, a TV, o console e o celular: 23 sons.</li>
 <li>Os truques: 9 sons.</li>
-<li>Família e filhos: 10 sons.</li>
+<li>Família e filhos: 26 sons.</li>
 <li>Vozes interiores, estresse, gostos e testamento: 16 sons.</li>
 <li>Golpes, ofícios e encomendas: 22 sons.</li>
 <li>Ambiente e clima: 42 sons.</li>
@@ -449,7 +458,7 @@ li { margin-bottom: .3em; }
 <li><code>dolor</code>: Você foi ferido. Você sofreu danos. Dura 0.30 segundos.</li>
 </ul>
 <h3>Polícia e serviços de emergência</h3>
-<p>29 sons. Alertas de nível de procurado, sirenes e helicóptero da polícia.</p>
+<p>31 sons. Alertas de nível de procurado, sirenes e helicóptero da polícia.</p>
 <ul>
 <li><code>camilla_recoger</code>: A maca é recolhida. As rodas, as pernas que se dobram e a batida ao encaixar: você recolhe a maca com a X, com o ferido dentro ou já no pronto-socorro. Dura 1.30 segundos.</li>
 <li><code>camilla_desplegar</code>: A maca se abre. A trava, as pernas de alumínio que descem e as rodas: na ambulância, você tira a maca com a X; mais agudo, o ferido já está em cima. Dura 1.30 segundos.</li>
@@ -461,11 +470,13 @@ li { margin-bottom: .3em; }
 <li><code>control_policia</code>: Bloqueio policial. Viaturas atravessadas bloqueando a rua, com os motores em marcha lenta e as luzes de emergência: soa a partir do bloqueio. Desvie antes de chegar ou rompa-o a toda velocidade. Ele toca em loop. Dura 2.88 segundos.</li>
 <li><code>motor_ralenti</code>: Carro descaracterizado em marcha lenta. Um ronronar grave e regular, em loop, de um carro estacionado: um carro descaracterizado da polícia com o motor ligado. O que você fizer na frente, eles veem. Ele toca em loop. Dura 1.98 segundos.</li>
 <li><code>testigo_denuncia</code>: Denunciaram você. O estalo de um rádio e dois tons que descem: a testemunha chegou à polícia, ou ligou, e a busca aumenta. Dura 1.30 segundos.</li>
+<li><code>reserva_placa</code>: Distintivo novo da reserva. O clique de um estojo e três notas que sobem: com as missões cumpridas você ganha um distintivo novo, que paga mais. Dura 1.60 segundos.</li>
 <li><code>buscando</code>: Eles estão procurando por você. Eles estão procurando por você, mas não podem vê-lo: continue assim por alguns segundos e você os afastará. Mais agudo, é o helicóptero que não consegue ver você. Dura 0.12 segundos.</li>
 <li><code>pinchos</code>: Faixa de pregos. Uma viatura joga uma faixa de pregos na sua faixa: soa de onde caiu. Se você passar por cima, um pneu estoura. Dura 0.90 segundos.</li>
 <li><code>fuego_apagado</code>: Fogo apagado. O chiado do vapor e umas gotas: um fogo se apagou. Dura 1.60 segundos.</li>
 <li><code>helicoptero_policia</code>: Helicóptero da polícia. No ponto mais alto, nível de procurado, o helicóptero da polícia: você o ouve chegar e circular acima. Ele toca em loop. Dura 2.00 segundos.</li>
 <li><code>guardacostas</code>: Lancha patrulha da guarda costeira. Você leva contrabando por mar e foi visto: o motor da lancha patrulha e sua sirene, no lugar de onde ela vem. Afaste-se até deixar de ouvi-la. Ele toca em loop. Dura 2.32 segundos.</li>
+<li><code>reserva_encargo</code>: Missão da reserva. O bipe de um rádio criptografado: como agente especial da reserva, chega uma missão para você. No topo do celular você aceita ou recusa. Dura 1.10 segundos.</li>
 <li><code>multa</code>: Multa. Você recebeu uma multa: o apito do policial. Dura 0.76 segundos.</li>
 <li><code>estrella_baja</code>: O nível de procurado cai. A polícia está te procurando com menos zelo. Dura 0.70 segundos.</li>
 <li><code>estrella_sube</code>: O nível de procurado sobe. A polícia está te procurando com mais zelo. Dura 0.40 segundos.</li>
@@ -507,19 +518,33 @@ li { margin-bottom: .3em; }
 <li><code>carterista_tiron</code>: Um batedor de carteira. Um empurrão surdo, o roçar rápido da roupa e algumas moedas: no meio da multidão, um batedor de carteira tirou dinheiro de você. Dura 0.90 segundos.</li>
 </ul>
 <h3>Casa, cozinha e comida</h3>
-<p>11 sons. Comer, beber, cozinhar em casa e alguém bater à porta.</p>
+<p>25 sons. Comer, beber, cozinhar em casa e alguém bater à porta.</p>
 <ul>
 <li><code>lavadora</code>: A máquina de lavar. O tambor que gira, a água que chapinha e a centrifugação que sobe: sua roupa é lavada, em casa ou na lavanderia. Dura 3.00 segundos.</li>
+<li><code>mudanza_cajas</code>: A mudança. Duas caixas de papelão que caem, a fita adesiva que se rasga, uma caixa arrastada e outra por cima: você se muda para a casa do seu par. Dura 3.00 segundos.</li>
+<li><code>calle_policia</code>: A polícia te acorda. Duas batidas de lanterna no banco, um rádio de polícia que chia e um aviso curto: a polícia te acorda enquanto você dorme na rua. Dura 2.00 segundos.</li>
+<li><code>calle_manta</code>: Alguém te deixa um cobertor. Um cobertor que se estende sobre você e duas notas suaves: alguém gentil te cobriu enquanto você dormia na rua. Dura 1.80 segundos.</li>
+<li><code>llaves_pareja</code>: As chaves da casa. Um chaveiro que tilinta e se fecha na sua mão: seu par pede que você se mude para a casa dele ou dela e oferece uma cópia das chaves. Dura 1.30 segundos.</li>
+<li><code>gastos_casa</code>: As despesas da casa. Um recibo que se desdobra, algumas moedas sobre a mesa e um clique: você paga sua parte das despesas da semana na casa do seu par. Dura 1.70 segundos.</li>
 <li><code>beber</code>: Beber. Você toma alguns goles. Dura 0.33 segundos.</li>
 <li><code>timbre</code>: Campainha. Alguém toca a campainha: a comida que você pediu para entrega chegou. Duas notas, ding, dong. Dura 1.30 segundos.</li>
 <li><code>comer</code>: Comer. Você come alguma coisa: você recupera as forças. Dura 0.60 segundos.</li>
 <li><code>cocina_cortar</code>: Cozinhando, a faca. Você começa a cozinhar: cortando a faca na tábua. Dura 1.50 segundos.</li>
 <li><code>cocina_freir</code>: Cozinhando, a frigideira. Você cozinha na frigideira: o óleo fervendo. Dura 2.40 segundos.</li>
 <li><code>cocina_hervir</code>: Cozinhando, a panela. Você cozinha na panela: a água borbulha. Dura 2.40 segundos.</li>
+<li><code>coche_prestado</code>: Emprestam o carro a você. Um chaveiro que tilinta, o controle que abre o carro com dois bipes e duas notas que sobem: seu par empresta o carro a você, ou você empresta o seu ou dá um de presente. Dura 1.60 segundos.</li>
+<li><code>calle_frio</code>: Frio ou chuva na rua. Um vento que assobia, gotas sobre o papelão e um tremor: a chuva ou o frio não deixam você dormir bem na rua. Dura 2.60 segundos.</li>
 <li><code>nevera</code>: Geladeira. Você abre a geladeira em casa ou guarda as compras: a vedação da porta e o zumbido do motor. Dura 1.00 segundos.</li>
 <li><code>perfume</code>: Perfume. Dois jatos de spray: você passa perfume e as pessoas ganham mais confiança em você por algumas horas. Dura 0.80 segundos.</li>
 <li><code>plato_servido</code>: Prato servido. O prato está pronto: porcelana na mesa e talheres. Dura 0.90 segundos.</li>
+<li><code>calle_robo</code>: Roubam você enquanto dorme. Um zíper que se abre devagar, passos que se afastam correndo e duas notas que caem: roubaram você enquanto dormia na rua. Dura 2.40 segundos.</li>
+<li><code>casa_pareja_enfado</code>: Seu par se irrita na casa dele ou dela. A porta de um armário que se fecha com força, um bufo e duas notas que descem: você descumpriu uma das regras da casa do seu par. Dura 1.50 segundos.</li>
+<li><code>sueno_cumplido</code>: Um sonho realizado. Uma sineta e quatro notas que sobem e ficam soando: o sonho de alguém que você conhece se realizou. Dura 2.60 segundos.</li>
 <li><code>olisquear</code>: Um vigia fareja. Três inspirações curtas pelo nariz: numa passagem furtiva, um vigia te farejou antes de te ver. Fique parado ou se afaste. Dura 0.90 segundos.</li>
+<li><code>sueno_ayuda</code>: Você ajuda com o sonho. Notas sendo contadas e duas notas musicais calorosas: você dá dinheiro a alguém para o sonho e a pessoa aceita. Dura 1.60 segundos.</li>
+<li><code>coche_devuelto</code>: Você devolve o carro. O carro que se tranca com um bipe e chaves deixadas em uma mão: você devolve o carro do seu par, ou seu par devolve o seu. Dura 1.30 segundos.</li>
+<li><code>mudanza_irse</code>: Você sai da casa do seu par. Uma caixa que se levanta, chaves deixadas na mesa, uma porta que se fecha devagar e uma mala que rola e se afasta: você deixa de morar na casa do seu par. Dura 3.20 segundos.</li>
+<li><code>calle_acostarse</code>: Você se deita para dormir na rua. Papelões estendidos no chão, a roupa que roça e um suspiro longo, com o trânsito ao longe: você se deita para dormir na rua ou no seu carro. Dura 3.00 segundos.</li>
 </ul>
 <h3>Lojas, dinheiro e itens</h3>
 <p>14 sons. Comprar, receber e recolher coisas.</p>
@@ -596,7 +621,7 @@ li { margin-bottom: .3em; }
 <li><code>animo_baja</code>: Seu humor piora. Seu humor cai um nível: com um humor muito baixo você mira pior e corre menos. Dura 0.57 segundos.</li>
 </ul>
 <h3>Territórios e gangues</h3>
-<p>17 sons. Os alertas para os bairros que são seus.</p>
+<p>26 sons. Os alertas para os bairros que são seus.</p>
 <ul>
 <li><code>calabozo_puerta</code>: A porta da cela. Um ferrolho que corre, uma grade que se abre e a batida contra o batente: um dos seus sai da cela. Dura 3.00 segundos.</li>
 <li><code>rival_sintonia</code>: A vinheta do seu rival. Um bordão grave que cresce e três notas que caem, com um tremor: um rival que se lembra de você acaba de aparecer, ou escapou de novo. Se soa de um lugar, está lá. Dura 3.00 segundos.</li>
@@ -605,16 +630,25 @@ li { margin-bottom: .3em; }
 <li><code>banda_calma</code>: As gangues te esquecem. Depois de dissolver sua gangue, as que estavam atrás de você param de te procurar: a rua que se afasta e duas notas suaves que se resolvem. Dura 2.00 segundos.</li>
 <li><code>barrio_defendido</code>: Bairro defendido. Você lutou contra um ataque ou destruiu o esconderijo de uma gangue: um rufar de tambores e três notas crescentes. Dura 1.25 segundos.</li>
 <li><code>barrio_perdido</code>: Bairro perdido. Uma gangue tirou um bairro de você: um sino profundo e notas descendentes. Dura 1.60 segundos.</li>
+<li><code>prestamo_control</code>: Blitz policial na viagem. Uma sirene curta e um apito: uma blitz para quem da sua gangue levava a mercadoria. Dura 1.60 segundos.</li>
+<li><code>tarea_desmarca</code>: Caixa desmarcada. Você desmarca alguém da lista: o mesmo clique, mais abafado, com um tom que desce. Dura 0.16 segundos.</li>
+<li><code>tarea_marca</code>: Caixa marcada. Na lista de tarefas para vários, você marca alguém dos seus: um clique com um tom que sobe. Dura 0.16 segundos.</li>
 <li><code>llaves_local</code>: Chaves de um local tomado. Um estabelecimento passa a ser seu sem comprá-lo: um molho de chaves e a fechadura que gira. Dura 0.95 segundos.</li>
+<li><code>prot_cierre</code>: Fecha um negócio do seu bairro. Uma porta de aço que desce chacoalhando: um comércio do seu bairro fecha porque as contas não fecham com o que você cobra. Dura 1.50 segundos.</li>
 <li><code>banda_disuelta</code>: Gangue dissolvida. Você dissolve sua gangue: uma porta de metal que se fecha, passos que se afastam e três notas graves que se apagam. Dura 2.60 segundos.</li>
 <li><code>banda_caja</code>: O caixa da gangue. Entra ou sai dinheiro da caixa da sua gangue: notas sendo contadas e uma caixa de metal que se fecha à chave. Dura 1.00 segundos.</li>
 <li><code>furgon_traslado</code>: O camburão da transferência. Um diesel grosso que passa e as grades de dentro que chacoalham: o camburão que leva um dos seus para a prisão. Dura 4.00 segundos.</li>
+<li><code>prot_queja</code>: Reclamações pela proteção. Um bairro seu reclama do que você cobra de proteção: um murmúrio de vizinhos que cresce. Veja Territórios, no celular. Dura 1.60 segundos.</li>
+<li><code>prot_revuelta</code>: Revolta em um bairro. Uma multidão irritada e batidas em metal: um bairro seu se revolta pelo preço abusivo da proteção. Dura 2.40 segundos.</li>
+<li><code>prestamo_sale</code>: Sai um veículo emprestado. Duas portas batendo e um motor que se afasta: alguém da sua gangue sai com seu veículo e a mercadoria para outra localidade. Dura 2.20 segundos.</li>
 <li><code>territorio</code>: Território conquistado. Um bairro se torna seu. Dura 1.56 segundos.</li>
 <li><code>tiros_lejanos</code>: Tiros distantes. Rajadas surdas que ecoam entre os prédios, ao longe: uma gangue sem chefe briga pelo comando, na sua guerra de sucessão. Dura 2.60 segundos.</li>
 <li><code>orden_acompanantes</code>: Uma ordem aos seus. Duas batidas na lataria e um assobio curto: você dá uma ordem à sua gangue ou aos seus guarda-costas no veículo, com Shift J. Dura 0.70 segundos.</li>
 <li><code>conspiracion_pista</code>: Uma pista do que uma gangue trama. Uma batida grave dupla e um sussurro: chega uma dica de que uma gangue prepara algo contra o que é seu. Veja o celular, em A rua e a polícia. Dura 1.60 segundos.</li>
 <li><code>banda_ascenso</code>: Uma promoção na sua gangue. Alguém dos seus sobe de posto: dois tapinhas nas costas e três notas firmes que sobem. Dura 1.10 segundos.</li>
 <li><code>banda_sede</code>: Uma sede nova para sua gangue. Um molho de chaves, uma porta de aço que sobe e um acorde aberto: agora cabe mais gente. Dura 1.80 segundos.</li>
+<li><code>dueno_visita</code>: Visita ao antigo dono. Três batidas em uma porta e a sineta de uma loja: você vai ver o antigo dono de um local que tomou. Dura 1.50 segundos.</li>
+<li><code>prestamo_vuelve</code>: Volta um veículo emprestado. Um motor que se aproxima e um maço de notas: volta a viagem com a mercadoria e traz o que foi ganho. Dura 2.20 segundos.</li>
 </ul>
 <h3>Jogo on-line e interpretação de personagem</h3>
 <p>13 sons. Alertas do jogo compartilhado e dos canais do servidor interpretação de personagem.</p>
@@ -897,18 +931,34 @@ li { margin-bottom: .3em; }
 <li><code>truco_accion</code>: Truque na hora. Um clarão de faíscas e um acorde: uma ação dos truques, como te dar dinheiro ou te curar. Dura 1.00 segundos.</li>
 </ul>
 <h3>Família e filhos</h3>
-<p>10 sons. O que soa com seus filhos: o bebê que chora ou balbucia, a risada de uma criança, o ultrassom, a canção de ninar, o chocalho, a história, a escola, o aniversário e o primeiro choro no parto. O batimento do ultrassom se repete sem corte: o final deve emendar com o começo.</p>
+<p>26 sons. O que soa com seus filhos: o bebê que chora ou balbucia, a risada de uma criança, o ultrassom, a canção de ninar, o chocalho, a história, a escola, o aniversário e o primeiro choro no parto. O batimento do ultrassom se repete sem corte: o final deve emendar com o começo.</p>
 <ul>
+<li><code>fp_bolsa</code>: A bolsa do resgate. Uma bolsa esportiva que cai no chão e seu zíper: você deixa o dinheiro do resgate onde mandaram. Dura 1.20 segundos.</li>
+<li><code>fp_proteger</code>: Alguém protege sua casa. Um carro que estaciona, uma porta e um assobio grave: alguém da sua gangue vigia sua casa. Dura 1.60 segundos.</li>
+<li><code>fp_rondando</code>: Alguém rondando sua casa. Passos lentos sobre cascalho que param e voltam: alguém ronda sua casa. Se você estiver perto, soa de lá. Dura 4.00 segundos.</li>
 <li><code>ecografia_latido</code>: Batimento no ultrassom. Um galope rápido sobre o sopro do ultrassom: o coração do bebê de vocês, nas visitas da gravidez. Dura 2.48 segundos.</li>
 <li><code>bebe_balbuceo</code>: Bebê contente. Balbucios e gorjeios: seu bebê está bem com você. Dura 1.80 segundos.</li>
 <li><code>bebe_llanto</code>: Bebê que chora. Seu bebê chora: precisa que você cuide dele, o alimente ou o faça dormir. Dura 3.20 segundos.</li>
 <li><code>colegio_timbre</code>: Campainha da escola. A campainha elétrica e as crianças que entram: você leva seu filho à escola ou vai buscá-lo. Dura 3.40 segundos.</li>
 <li><code>nana_cajita</code>: Canção de ninar na caixinha de música. Uma melodia lenta de lâminas de metal: você faz seu bebê dormir. Dura 5.96 segundos.</li>
 <li><code>sonajero</code>: Chocalho. Bolinhas dentro de um plástico: você brinca com seu bebê. Dura 1.30 segundos.</li>
+<li><code>fp_denuncia</code>: Denúncia na delegacia. Um carimbo no papel e uma máquina de escrever: você denuncia as ameaças, ou chama a polícia pelo sequestro. Dura 1.40 segundos.</li>
+<li><code>fp_sobre</code>: Envelope debaixo da porta. Papel que roça a madeira e desliza: alguém deixou um envelope debaixo da sua porta. Um aviso. Dura 0.90 segundos.</li>
 <li><code>cumple_fiesta</code>: Festa de aniversário. A língua de sogra, o sopro das velas e umas palmas: o aniversário do seu filho. Dura 2.80 segundos.</li>
+<li><code>fp_secuestro</code>: Levaram alguém da sua família. A porta de uma van batendo e um motor que sai depressa: levaram seu par ou seu filho. Logo o telefone toca. Dura 2.60 segundos.</li>
+<li><code>fp_llamada</code>: Ligação de quem ameaça os seus. Dois toques de telefone insistentes: ligam para você os que ameaçam sua família, ou os que a levaram. Dura 2.40 segundos.</li>
+<li><code>fp_llamada_muda</code>: Ligação muda. Você atende e só se ouve a linha e uma respiração, e desligam: o primeiro aviso de que alguém está atrás dos seus. Dura 2.20 segundos.</li>
 <li><code>cuento_pagina</code>: Página da história. O papel que vira: você lê uma história ou ajuda com a lição de casa. Dura 0.75 segundos.</li>
 <li><code>recien_nacido</code>: Primeiro choro. Um choro fino e agudo: acaba de nascer seu filho ou sua filha. Dura 2.00 segundos.</li>
 <li><code>nino_risa</code>: Risada de criança. Uma risada que não para: vocês brincam, ou seu filho volta contente. Dura 1.60 segundos.</li>
+<li><code>fp_rehen</code>: Seu familiar trancado. Uma voz abafada atrás de uma porta, duas batidas e silêncio: soa em loop do quarto isolado onde está seu familiar no resgate. Vá na direção da voz e pressione Enter. Dura 3.00 segundos.</li>
+<li><code>fp_aviso</code>: Seus informantes avisam você. Duas notas graves que não chegam a se resolver: alguém prepara algo contra sua família, ou um aviso mais claro que o anterior. Dura 1.30 segundos.</li>
+<li><code>fp_soltado</code>: Soltam. Uma van que freia e vai embora, e passos inseguros: o prazo acabou e soltaram seu familiar, sem dano. Dura 2.40 segundos.</li>
+<li><code>fp_fuera</code>: Sua família vai para longe. Uma mala de rodinhas que se afasta e uma porta: sua família vai passar uns dias longe da cidade. Dura 2.20 segundos.</li>
+<li><code>fp_coche_sigue</code>: Um carro que segue vocês. Um motor grave que se aproxima devagar e fica em marcha lenta: um carro segue seu par ou espera na porta. Um aviso. Dura 3.00 segundos.</li>
+<li><code>fp_voz</code>: Uma voz ao telefone. Um murmúrio curto e distorcido, como por um aparelho que muda a voz: fala quem está com seu familiar. O que diz é lido pelo seu leitor de tela. Dura 1.10 segundos.</li>
+<li><code>fp_liberar</code>: Você liberta. Uma corda que se corta, uma porta que se abre e um suspiro de alívio: você libertou seu familiar. Agora saia daí. Dura 1.60 segundos.</li>
+<li><code>fp_reencuentro</code>: Voltam para casa. Um acorde caloroso que sobe e se abre: seu familiar volta para você são e salvo. Dura 2.00 segundos.</li>
 </ul>
 <h3>Vozes interiores, estresse, gostos e testamento</h3>
 <p>16 sons. O que soa dentro do seu protagonista e na vida dele que segue: as vozes interiores, um pensamento que amadurece, o estresse e seu alívio, a faísca ou a freada ao falar de gostos, os aniversários, a leitura do testamento e a foto de um fã. A batida e a respiração do estresse devem ser muito suaves: são ouvidas com frequência.</p>

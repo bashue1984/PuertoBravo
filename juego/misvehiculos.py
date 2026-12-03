@@ -887,6 +887,10 @@ class MisVehiculos:
             c["t"] = 6.0
             if c["intentos"] >= 5:
                 self.chofer = None
+                if c.get("conocido"):                            # quien te iba a llevar en su coche (llevar_conocido.py): no ha cobrado nada
+                    from .llevar_conocido import AJ as AJ_LLEVAR
+                    self.decir(AJ_LLEVAR.frase("frases_no_llega", n=c["nombre"]))
+                    return
                 if c.get("pareja"):                              # tu pareja no ha cobrado nada: os veis allí
                     from .recogida import AJ as AJ_RECOGIDA
                     self.decir(AJ_RECOGIDA.frase("frases_no_puede", n=c["nombre"]))
@@ -906,7 +910,7 @@ class MisVehiculos:
                 self.decir(tr('{nombre} no ha encontrado ese vehículo en el garaje: viene con uno de la banda.').format(nombre=(c['nombre'])))
             dueno = c.get("dueno") or self.j.banda_nombre or tr('tu banda')       # el de tu pareja, si es quien viene (recogida.py)
             v = self.crear_vehiculo(c["modelo"], pos[0], pos[1], pos[2], None, tr('{_modelo_nombre} de {v}').format(_modelo_nombre=(_modelo_nombre(self, c['modelo'])), v=dueno),
-                                    "pareja" if c.get("pareja") else "banda")
+                                    "pareja" if c.get("pareja") or c.get("conocido") else "banda")
             v.propio = True
         v.ia, v.ocupado, v.vel, v.con_chofer = "chofer", True, 9.0, True
         c.update(estado="viene", veh=v, t_limite=self.t + 75.0)
@@ -956,11 +960,17 @@ class MisVehiculos:
             if c.get("pareja"):                                  # tu pareja te lleva sola al sitio de la cita
                 from . import recogida
                 recogida.al_subir(self)
+            elif c.get("conocido"):                              # alguien de tu vida social te lleva a donde le pediste (llevar_conocido.py)
+                from . import llevar_conocido
+                llevar_conocido.al_subir(self)
             return True
         return False
 
     def chofer_texto_subir(self, v):
         c = self.chofer
+        if c.get("conocido"):                                    # alguien de tu vida social (llevar_conocido.py)
+            from . import llevar_conocido
+            return llevar_conocido.texto_subir(self, v)
         if c.get("pareja"):
             l = self.lug(c.get("lugar"))
             return tr('Subes al coche de {nombre}, de pasajero: te lleva a {lugar}. Con F te bajas.').format(nombre=c["nombre"], lugar=self.nombre_lugar(l) if l else "")
@@ -982,7 +992,7 @@ class MisVehiculos:
         if c["estado"] == "espera":
             c["t"] -= dt
             if c["t"] <= 0:
-                if not self.j.banda and not c.get("pareja"):          # tu pareja no es de la banda
+                if not self.j.banda and not c.get("pareja") and not c.get("conocido"):          # tu pareja o quien te lleva no son de la banda
                     self.chofer = None
                     self.decir(tr("Ya no queda nadie en tu banda para venir a recogerte."))
                 else:

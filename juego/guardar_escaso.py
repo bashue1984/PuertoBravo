@@ -44,7 +44,8 @@ def cuenta_para_guardar(p, l=None, tienda=False):
     m = modo(p)
     if m == "libre":
         return False
-    if l is not None and l.tipo == "casa" and l.id in p.j.propiedades:
+    from .mudanza import es_hogar
+    if es_hogar(p, l):                                           # una casa tuya, o la de tu pareja si vives allí (mudanza.py)
         return True
     if m != "casa_sitios":
         return False

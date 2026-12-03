@@ -1,0 +1,327 @@
+{
+  "nota": "Mudarte a casa de tu pareja (1.8.3, issue 83): números y frases (mudanza), las viviendas de las personas con las que puedes tener pareja (viviendas_pareja) y las normas de su casa (normas_casa). Cada persona (adultos.json, perfiles de Brava Cita) puede decir su vivienda, el nombre y la descripción de su casa, junto a qué lugar está y sus normas; lo que no diga se deduce siempre igual para esa persona. Huecos en las frases: {n} el nombre de tu pareja, {pa} su terminación (a si es mujer), {p:él|ella} lo que cambia con su sexo, {casa} el nombre de su casa, {euros}, {dias}, {normas}, {mueble} y {hijos}; [o|a] según seas protagonista hombre o mujer.",
+  "mudanza": [
+    {
+      "id": "general",
+      "afinidad_minima": 72,
+      "afinidad_variacion": 8,
+      "citas_minimas": 4,
+      "conviviendo_rebaja": 10,
+      "espera_dias": 5,
+      "pide_prob": 8,
+      "pide_dias_pareja": 5,
+      "pide_nunca_factor": 2,
+      "pide_conviviendo_factor": 0.6,
+      "plazo_dias": 3,
+      "tiempo_dias": 3,
+      "aceptar_afinidad": 8,
+      "aceptar_animo": 10,
+      "rechazar_afinidad": 6,
+      "tiempo_afinidad": 1,
+      "olvido_afinidad": 2,
+      "gasto_dias": 7,
+      "facturas_semana": 60,
+      "pct_poco": 25,
+      "pct_mitad": 50,
+      "pago_afinidad": 1,
+      "impago_afinidad": 8,
+      "falta_afinidad": 6,
+      "faltas_suaves": 5,
+      "faltas_normales": 3,
+      "faltas_estrictas": 2,
+      "perdon_dias": 6,
+      "normas_suaves": 1,
+      "normas_normales": 2,
+      "normas_estrictas": 3,
+      "dormir_dias": 2,
+      "madrugada_desde": 2,
+      "madrugada_hasta": 6,
+      "echar_afinidad": 15,
+      "irte_afinidad": 12,
+      "irte_animo": 6,
+      "mueble_afinidad": 6,
+      "hijos_con_ella": 1,
+      "frases_propone": [
+        "{n} te coge de la mano: «Tengo sitio de sobra en {casa}. ¿Y si te vienes a vivir conmigo?»",
+        "{n} juega con unas llaves entre los dedos: «Es una copia de las de {casa}. Son tuyas, si quieres. Vente a vivir conmigo».",
+        "{n}: «Estoy cansad{pa} de despedirnos en la puerta. Múdate a {casa}, conmigo».",
+        "{n} te lo suelta de golpe: «Quiero despertarme contigo todos los días. En {casa} cabemos los dos».",
+        "{n}: «Lo he pensado mucho. {casa} es pequeña, pero es nuestra si tú quieres. ¿Te vienes?»"
+      ],
+      "frases_propone_conviviendo": [
+        "{n}: «Me encanta vivir contigo, pero echo de menos {casa}. ¿Y si nos vamos a mi casa?»",
+        "{n}: «Aquí estamos bien, pero en {casa} estaríamos mejor. ¿Nos mudamos a mi casa?»"
+      ],
+      "frases_contestar": [
+        "Contéstale desde su ficha, en Vida social, o en persona. Tienes {dias}."
+      ],
+      "frases_aceptas": [
+        "Le dices que sí. {n} se te echa encima y casi os caéis los dos.",
+        "Sí. {n} te besa y empieza a hacer planes en voz alta.",
+        "{n} no se lo esperaba tan rápido: se ríe, te abraza y te da las llaves."
+      ],
+      "frases_tiempo": [
+        "Le pides unos días para pensarlo. {n} asiente: «Claro. Piénsalo con calma».",
+        "{n}: «Vale, no corre prisa. Pero no me tengas esperando mucho».",
+        "{n} intenta disimular, pero se le nota un poco la desilusión: «Tómate tu tiempo»."
+      ],
+      "frases_rechazas": [
+        "Le dices que no. {n} se queda callad{pa}: «Vale. Lo entiendo». Pero le ha dolido.",
+        "{n} se guarda las llaves en el bolsillo: «Bueno. Ya se verá más adelante».",
+        "{n}: «¿No? Pensaba que estábamos en otro punto». Y cambia de tema."
+      ],
+      "frases_olvido": [
+        "{n} no vuelve a sacar lo de vivir en su casa. No le has contestado, y eso también es una respuesta.",
+        "{n} te escribe: «Lo de mudarte... da igual, déjalo». No le has contestado a tiempo."
+      ],
+      "frases_tu_si": [
+        "{n} se ríe: «¿En serio? Pues claro que sí. Mañana te hago sitio en el armario».",
+        "{n}: «Creía que no me lo ibas a pedir nunca. Sí. Vente a {casa}».",
+        "{n} te abraza antes de contestar. Es que sí."
+      ],
+      "frases_tu_pronto": [
+        "{n}: «Me gustas mucho, pero mi casa es mi refugio. Todavía es pronto».",
+        "{n}: «Aún no. Vamos poco a poco, ¿vale?»",
+        "{n} te acaricia la cara: «Pregúntamelo más adelante»."
+      ],
+      "frases_mudanza": [
+        "Cargáis tus cajas entre los dos y las subís a {casa}. Cinta de embalar, una planta y muchas risas: desde hoy vives allí.",
+        "Una furgoneta y dos viajes. {n} te hace sitio en el armario y en el baño. Desde hoy vives en {casa}.",
+        "{n} te da un llavero con tus llaves de {casa}. Las cajas se quedan por abrir hasta mañana, pero ya vives allí."
+      ],
+      "frases_llaves": [
+        "Tienes las llaves de {casa}. La tienes en tu lista de sitios y en el GPS, en Mis casas y negocios."
+      ],
+      "frases_recuerda": [
+        "Recuerda: {casa} es de {n}. No se vende, no se alquila y los muebles los pone {p:él|ella}, aunque le puedes regalar alguno. Cada semana pagas tu parte de los gastos."
+      ],
+      "frases_normas": [
+        "{n} te explica sus normas de la casa: {normas}.",
+        "{n}, medio en broma y medio en serio: «En mi casa, mis normas: {normas}»."
+      ],
+      "frases_gastos": [
+        "Te toca tu parte de los gastos de {casa}: {euros} euros de alquiler y facturas. Pagado.",
+        "{n} te pasa las cuentas de la semana: tu parte son {euros} euros. Pagas.",
+        "Hoy tocaban los gastos de casa: pones tus {euros} euros, como cada semana."
+      ],
+      "frases_impago": [
+        "Esta semana no te llega para tu parte de los gastos de {casa}: {euros} euros. {n} lo paga {p:él|ella} y no dice nada, pero se le nota.",
+        "{n}: «¿Otra vez no puedes poner tu parte? Son {euros} euros. Así no»."
+      ],
+      "frases_aviso_echar": [
+        "{n} te mira muy seri{pa}: «Una más y te vas de mi casa. Lo digo en serio».",
+        "{n}: «Estoy hart{pa} de repetirte las cosas. La próxima, haces las maletas»."
+      ],
+      "frases_echa": [
+        "{n} te espera con tus cajas en el recibidor: «Se acabó. Vete de mi casa. Ya hablaremos».",
+        "{n} te devuelve tus cosas en dos bolsas: «Te lo avisé. Necesito mi casa de vuelta»."
+      ],
+      "frases_te_vas": [
+        "Recoges tus cosas de {casa}. {n} te ayuda con las cajas, pero no dice gran cosa.",
+        "Le devuelves las llaves de {casa} a {n}. Te vas, con tus cajas y un nudo en la garganta."
+      ],
+      "frases_te_vas_ruptura": [
+        "Lo vuestro se ha acabado, y {casa} es de {n}: eres tú quien se va. Recoges tus cosas en un par de cajas."
+      ],
+      "frases_vuelves": [
+        "Vuelves a vivir en {casa}.",
+        "Te vas a {casa}: vuelve a ser tu casa."
+      ],
+      "frases_sin_casa": [
+        "No tienes casa propia en la que vivir: te toca un hotel o comprarte una casa."
+      ],
+      "frases_hijos_se_quedan": [
+        "Vuestros hijos se quedan con {n}, en su casa: {hijos}. Los ves cuando quieras desde la ficha de {n}."
+      ],
+      "frases_hijos_vienen": [
+        "Vuestros hijos se vienen con vosotros a {casa}."
+      ],
+      "frases_mueble": [
+        "Le regalas {mueble} para {casa}. {n} no se lo esperaba y te da un beso.",
+        "Llega {mueble} para {casa}. A {n} le encanta: «¿Para mi casa? Gracias»."
+      ],
+      "frases_visita": [
+        "Es la casa de {n}.",
+        "{casa}. Aquí vive {n}."
+      ],
+      "frases_no_esconder": [
+        "En casa de {n} no te escondes de la policía: no quiere líos. Para eso tienes tus casas y tus escondites."
+      ]
+    }
+  ],
+  "viviendas_pareja": [
+    {
+      "id": "piso_alquiler",
+      "nombre": "piso de alquiler",
+      "propia": false,
+      "ofrece": true,
+      "gasto_semana": 220,
+      "peso": 34,
+      "nombres": [
+        "El piso de {n}"
+      ],
+      "descs": [
+        "Un piso de alquiler en {barrio}, pequeño y luminoso, con un balcón que da a la calle y el sofá más cómodo del mundo.",
+        "Un tercero sin ascensor en {barrio}. Paredes finas, buena luz y una cocina en la que no caben dos."
+      ]
+    },
+    {
+      "id": "piso_propio",
+      "nombre": "piso propio, con hipoteca",
+      "propia": true,
+      "ofrece": true,
+      "gasto_semana": 190,
+      "peso": 20,
+      "nombres": [
+        "El piso de {n}"
+      ],
+      "descs": [
+        "Un piso en {barrio} que {n} está pagando a plazos. Lo tiene todo muy cuidado: cada mueble lo eligió con calma."
+      ]
+    },
+    {
+      "id": "casa_propia",
+      "nombre": "casa propia, ya pagada",
+      "propia": true,
+      "ofrece": true,
+      "gasto_semana": 0,
+      "peso": 10,
+      "nombres": [
+        "La casa de {n}"
+      ],
+      "descs": [
+        "Una casa pequeña en {barrio}, ya pagada, con un patio y una puerta que cruje. Es de {n} y se nota en cada rincón."
+      ]
+    },
+    {
+      "id": "casa_alquiler",
+      "nombre": "casa de alquiler",
+      "propia": false,
+      "ofrece": true,
+      "gasto_semana": 260,
+      "peso": 10,
+      "nombres": [
+        "La casa de {n}"
+      ],
+      "descs": [
+        "Una casa de alquiler en {barrio}, vieja y con encanto, con un huerto diminuto en la parte de atrás."
+      ]
+    },
+    {
+      "id": "padres",
+      "nombre": "vive con sus padres",
+      "propia": false,
+      "ofrece": false,
+      "gasto_semana": 0,
+      "peso": 12,
+      "nombres": [],
+      "descs": [],
+      "motivo_no": [
+        "{n} se ríe: «¿A mi casa? Si vivo con mis padres. ¿Dónde te meto, en el cuarto de la plancha?»",
+        "{n}: «Me encantaría, pero vivo con mis padres. Ahora mismo, imposible»."
+      ]
+    },
+    {
+      "id": "compartido",
+      "nombre": "comparte piso",
+      "propia": false,
+      "ofrece": false,
+      "gasto_semana": 0,
+      "peso": 14,
+      "nombres": [],
+      "descs": [],
+      "motivo_no": [
+        "{n}: «Comparto piso con tres personas y un gato. No cabe ni un alfiler más».",
+        "{n}: «En mi piso compartido no podemos vivir los dos. Ya buscaremos algo»."
+      ]
+    }
+  ],
+  "normas_casa": [
+    {
+      "id": "armas",
+      "nombre": "nada de armas a la vista",
+      "grado": 1,
+      "caracteres": [
+        "amable",
+        "timido",
+        "elegante",
+        "clasico"
+      ],
+      "frases_falta": [
+        "{n} ve el arma que llevas en la mano y se queda blanc{pa}: «Te dije que en mi casa, armas no. Guárdala».",
+        "{n}: «¿Otra vez con eso en la mano? En mi casa no. Fuera»."
+      ]
+    },
+    {
+      "id": "sustancias",
+      "nombre": "nada de sustancias en casa",
+      "grado": 1,
+      "caracteres": [
+        "amable",
+        "seco",
+        "deportivo",
+        "clasico"
+      ],
+      "frases_falta": [
+        "{n} huele lo que llevas encima: «Eso no entra en mi casa. Ni una vez más».",
+        "{n}: «Te lo he dicho mil veces: en mi casa no quiero esas cosas»."
+      ]
+    },
+    {
+      "id": "policia",
+      "nombre": "que la policía no venga a buscarte a casa",
+      "grado": 2,
+      "caracteres": [
+        "timido",
+        "amable",
+        "elegante"
+      ],
+      "frases_falta": [
+        "Se oyen sirenas en la calle y {n} sabe que son por ti: «¿Me traes a la policía a la puerta de casa?»",
+        "{n} mira por la ventana: «Hay patrullas dando vueltas por aquí. Esto no lo quiero en mi casa»."
+      ]
+    },
+    {
+      "id": "visitas",
+      "nombre": "nada de traer a nadie sin avisar",
+      "grado": 2,
+      "caracteres": [
+        "seco",
+        "timido",
+        "chulo"
+      ],
+      "frases_falta": [
+        "{n} te mira, mira a quien viene contigo y te vuelve a mirar: «¿Y esto? En mi casa, avisa antes».",
+        "{n}: «No me gusta que me traigas gente a casa sin avisar. Es mi casa»."
+      ]
+    },
+    {
+      "id": "dormir",
+      "nombre": "avisar si no vienes a dormir",
+      "grado": 2,
+      "caracteres": [
+        "hablador",
+        "amable",
+        "fiesta"
+      ],
+      "frases_falta": [
+        "{n} te escribe: «Llevas días sin aparecer por casa, ni a dormir. Un mensaje no cuesta nada».",
+        "{n}: «¿Sigues viviendo aquí? Porque no lo parece»."
+      ]
+    },
+    {
+      "id": "madrugada",
+      "nombre": "nada de llegar de madrugada",
+      "grado": 3,
+      "caracteres": [
+        "seco",
+        "deportivo",
+        "clasico"
+      ],
+      "frases_falta": [
+        "{n} se despierta con la puerta: «¿Tú sabes qué hora es? Mañana madrugo».",
+        "Entras de puntillas, pero {n} está despiert{pa}: «Otra vez a estas horas. No»."
+      ]
+    }
+  ]
+}

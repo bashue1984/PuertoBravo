@@ -133,6 +133,9 @@ class Jugador:
         self.talleres = {}           # el oficio de mecánico y tus talleres: {"practica", "mios": {lugar: estado}, "arreglados"} (talleres.py)
         self.mundo_cuenta = {}       # lo tuyo del periódico, la tertulia, el seguro de la gota fría y la feria: {"comprados", "dueno", "tapar", "llamada", "parte"...} (mundo_cuenta.py, 1.8.3)
         self.mascotas = {}           # las mascotas perdidas de El Muelle: el aviso, si la buscas y dónde está (mascotas.py, 1.8.3)
+        self.social_foro = {}        # el coche de tu pareja, los sueños de la gente y tus contactos de la cárcel (social_foro.py, 1.8.3)
+        self.foro_banda = {}         # el precio de la protección, los vehículos prestados y la reserva de la policía: {"proteccion", "prestamos", "reserva"} (foro_banda.py, 1.8.3)
+        self.familia_peligro = {}    # tu familia en peligro: {"amenaza", "secuestro", "guardian", "fuera", "peticion"...} (familia_peligro.py, 1.8.3, issue 83)
         self.golpes_oficios = {}     # golpes, oficios y encargos: reconocimiento, uniformes, casos, sitios, recados, rituales, asignaturas y carreras (golpes_oficios.py, 1.8.3)
         self.poder = {}              # los secretos y favores de los poderosos: {"saber", "favores", "juicio", "venganzas", "testigo"} (poder.py, 1.8.3)
         self.mente = {}              # la mente y la vida que sigue: {"estres", "pens", "habitos", "diario", "gustos", "ropa", "edad", "testamento", "duelo"...} (mente.py, vida_sigue.py, 1.8.3)
@@ -164,6 +167,7 @@ class Jugador:
         self.convive_desde = 0
         self.convive_hoy = {}        # lo que ya habéis hecho hoy en casa: {cosa: día}
         self.peticion_pareja = None  # algo que te ha pedido quien vive contigo: {"que", "dia", ...}
+        self.mudanza = {}            # mudarte a casa de tu pareja: casas que conoces, su propuesta, gastos y normas (mudanza.py, issue 83)
         self.despensa = {}           # lo guardado en la cocina de cada casa tuya: {casa: [{"id" o "plato", "n", "cad": día en que caduca o 0}]}
         self.encima = []             # la comida y la compra que llevas encima, con el mismo formato
         self.cocina_practica = 0.0   # tu mano en la cocina, de 0 a 100: sube con cada plato

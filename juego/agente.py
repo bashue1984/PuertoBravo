@@ -18,6 +18,7 @@ import math
 import random
 
 from . import gente as G
+from . import mundo as M
 from .ajustes import Ajustes
 from .entidades import Persona
 
@@ -27,6 +28,10 @@ AJ = Ajustes("policia_oficio", {
     "temerario_obedece": 70, "temerario_segundos": 3, "persecucion_salud": 55, "multa_importe": 120, "multa_comision": 25,
     "apercibimientos": 3, "expulsion_dias": 7, "bono_rapidez": 40, "radio_fuerza": 120, "radio_fuerza_vehiculo": 300, "abandono_metros": 170,
     "temerario_metros": 35, "alto_pie_metros": 18, "alto_pie_vel": 6, "guia_segundos": 8,
+    # 1.8.3, foro: seguir a quien huye a pie y alcanzarle; la suspensión en vez de la expulsión, y los apercibimientos que caducan
+    "huida_perder_metros": 160, "alcance_metros": 3, "curso_reciclaje_horas": 4,
+    "caduca_servicios_lento": 10, "caduca_servicios_normal": 5, "caduca_servicios_rapido": 3,
+    "caduca_dias_lento": 14, "caduca_dias_normal": 7, "caduca_dias_rapido": 3,
 }, {
     "rangos": [tr("agente en prácticas"), tr("agente de policía"), tr("oficial de policía"), tr("subinspector[|a]"), tr("inspector[|a]"), tr("comisari[o|a]")],
     "frases_ingreso": [tr("Firmas, juras y te dan una placa que pesa más de lo que parece. Ya eres agente en prácticas."),
@@ -52,11 +57,23 @@ AJ = Ajustes("policia_oficio", {
     "frases_no_para": [tr("¡No para! Acelera y se salta el cruce: ahora es una persecución. Embístele hasta que se detenga."),
                        tr("Mira por el retrovisor y pisa a fondo. Persecución: hay que pararle a golpes.")],
     "frases_vehiculo_rinde": [tr("El vehículo echa humo y se queda cruzado en la calzada. Acércate y pulsa Intro."), tr("Se acabó: se le cala y no arranca. Acércate y pulsa Intro.")],
-    "frases_conductor_corre": [tr("¡El conductor abre la puerta y sale corriendo! Dale el alto con la H o alcánzale."), tr("Salta del coche y echa a correr. ¡A por él!")],
+    "frases_conductor_corre": [tr("El conductor se baja y huye a pie hacia el {direccion}. Síguele: el GPS y el pitido del rastro le marcan, y la Q le fija. Dale el alto con la H o alcánzale y pulsa Intro."),
+                               tr("¡Salta del coche y echa a correr hacia el {direccion}! A por él: el GPS le sigue. Alcánzale y pulsa Intro, o dale el alto con la H.")],
+    "frases_alcanzado": [tr("Le has alcanzado: pulsa Intro para reducirle y detenerle."), tr("Lo tienes al alcance de la mano. ¡Intro, y al suelo!")],
+    "frases_reducido": [tr("Le agarras del brazo y le tiras al suelo: {nombre} ya no corre."), tr("Te lanzas sobre {nombre} y le inmovilizas contra el suelo.")],
     "frases_multa": [tr("Firma la multa de mala gana: {euros} euros."), tr("Le entregas el boletín: {euros} euros y puntos. Protesta, pero firma.")],
     "frases_aviso": [tr("Le dejas ir con un aviso. Te da las gracias tres veces."), tr("Por esta vez, un aviso. Arranca despacio, como si llevara huevos.")],
     "frases_apercibimiento": [tr("Apercibimiento: {motivo}, estando de servicio. Llevas {n} de {tope}."), tr("La central toma nota: {motivo}. Apercibimiento {n} de {tope}.")],
     "frases_expulsion": [tr("Asuntos internos te quita la placa: {motivo}. Estás fuera del cuerpo."), tr("Se acabó: {motivo}. Entregas la placa y vacías la taquilla.")],
+    "frases_suspension": [tr("Asuntos internos te suspende de empleo y sueldo: {motivo}. {dias} días sin servicio; vuelves el día {dia}, con tu rango y tu historial."),
+                          tr("Se acabó por unos días: {motivo}. Suspensión de {dias} días sin sueldo. Conservas la placa y el rango: el día {dia} puedes volver.")],
+    "frases_curso_pendiente": [tr("Antes de volver al servicio tendrás que hacer un curso de reciclaje en cualquier comisaría."),
+                               tr("Para volver, además, te toca un curso de reciclaje en una comisaría.")],
+    "frases_suspendido": [tr("Estás suspendid[o|a] de empleo y sueldo: puedes volver al servicio el día {dia}.")],
+    "frases_falta_curso": [tr("Antes de volver al servicio tienes que hacer el curso de reciclaje en una comisaría.")],
+    "frases_curso_hecho": [tr("Terminas el curso de reciclaje: {horas} horas de normas, protocolo y uso de la fuerza. Sin apercibimientos y con tu rango: ya puedes volver al servicio."),
+                           tr("Firmas el último examen del curso de reciclaje. Expediente limpio: vuelves al servicio con tu rango.")],
+    "frases_caduca": [tr("Asuntos internos archiva un apercibimiento antiguo: te quedan {n}."), tr("Buen trabajo, agente: se borra un apercibimiento de tu expediente. Quedan {n}.")],
     "frases_ascenso": [tr("¡Ascenso! Desde hoy eres {rango}: cobras un {extra} por ciento más por aviso."), tr("El comisario te llama al despacho: te ascienden a {rango}.")],
     # 1.8.3: lo que se dice mientras sigues al conductor temerario, para que se sepa en todo momento cómo va
     "frases_detras": [tr("Estás pegad[o|a] a él con la sirena. Aguanta así unos {segundos} segundos, sin embestirle."),
@@ -164,6 +181,9 @@ class Agente:
         j = self.j
         if not self.es_agente():
             return tr("No eres agente de policía.")
+        suspension = self.suspension_motivo()
+        if suspension:
+            return suspension
         if self.mision or self.guerra:
             return tr("Termina antes lo que tienes entre manos.")
         if j.estrellas:
@@ -179,6 +199,7 @@ class Agente:
             self.app.son("error")
             self.decir(motivo, True)
             return False
+        self.caducar_apercibimientos()                           # los días sin faltas se cuentan al volver al servicio
         if self.trabajo:
             self.terminar_trabajo(None)
         while len(self.app.pila) > 1 and self.app.pila[-1] is not self:
@@ -244,19 +265,102 @@ class Agente:
         if puntos >= 2:
             self.expulsar_policia(motivo)
             return False
-        return not self.apercibir(motivo)
+        if self.apercibir(motivo):
+            return bool(self.j.policia.get("alta"))              # suspendid[o|a]: sigues siendo agente y no cuenta como delito; expulsad[o|a]: sí
+        return True
 
     def apercibir(self, motivo):
-        """Un apercibimiento. Devuelve True si con este te expulsan."""
+        """Un apercibimiento. Devuelve True si con este se acaba el servicio: al llegar al tope, según la opción
+        «Al llegar al tope de apercibimientos», te expulsan (como antes) o te suspenden unos días, con curso o sin él."""
         pol = self.j.policia
+        self.caducar_apercibimientos()
         pol["apercibimientos"] = int(pol.get("apercibimientos", 0)) + 1
+        pol["ultima_falta"] = self.dia
+        pol["limpios"] = 0
         tope = AJ.entero("apercibimientos")
         if pol["apercibimientos"] >= tope:
-            self.expulsar_policia(motivo)
+            modo = self.cfg["policia_tope"]
+            if modo == "expulsion":
+                self.expulsar_policia(motivo)
+            else:
+                self.suspender_policia(motivo, curso=modo == "curso")
             return True
         self.son("multa", cat="interfaz")
         self.decir(AJ.frase("frases_apercibimiento", motivo=motivo, n=pol["apercibimientos"], tope=tope))
         return False
+
+    def suspender_policia(self, motivo, curso=False):
+        """Suspensión de empleo y sueldo (1.8.3, foro): unos días sin servicio, y con «curso», la mitad de días y un curso de
+        reciclaje en una comisaría para volver. Conservas la placa, el rango y el historial; los apercibimientos vuelven a cero."""
+        j = self.j
+        pol = j.policia
+        if not pol.get("alta"):
+            return
+        dias = max(1, int(self.cfg["policia_suspension_dias"]))
+        if curso:
+            dias = max(1, (dias + 1) // 2)
+        pol["suspendido_hasta"] = self.dia + dias
+        pol["curso_pendiente"] = bool(curso)
+        pol["apercibimientos"] = 0
+        pol["suspensiones"] = int(pol.get("suspensiones", 0)) + 1
+        j.stats["suspensiones_policia"] = j.stats.get("suspensiones_policia", 0) + 1
+        if self.de_servicio():
+            self.terminar_trabajo(None)
+        self.son("mision_fallo", cat="interfaz")
+        self.cambiar_ciudadania(-2.0)
+        self.decir(AJ.frase("frases_suspension", motivo=motivo, dias=dias, dia=self.dia + dias + 1)
+                   + (" " + AJ.frase("frases_curso_pendiente") if curso else ""))
+
+    def suspension_motivo(self):
+        """Por qué no puedes entrar de servicio estando suspendid[o|a], o cadena vacía."""
+        pol = self.j.policia
+        if int(pol.get("suspendido_hasta", -1)) >= self.dia:
+            return AJ.frase("frases_suspendido", dia=int(pol["suspendido_hasta"]) + 1)
+        if pol.get("curso_pendiente"):
+            return AJ.frase("frases_falta_curso")
+        return ""
+
+    def hacer_curso_reciclaje(self):
+        pol = self.j.policia
+        if not pol.get("curso_pendiente"):
+            return False
+        horas = AJ("curso_reciclaje_horas")
+        self.pasar_horas(horas)
+        pol["curso_pendiente"] = False
+        pol["apercibimientos"] = 0
+        pol["ultima_falta"] = self.dia
+        self.son("diploma", cat="interfaz")
+        self.decir(AJ.frase("frases_curso_hecho", horas=AJ.entero("curso_reciclaje_horas")), True)
+        return True
+
+    def caducar_apercibimientos(self, servicio_limpio=False):
+        """Los apercibimientos caducan (1.8.3, foro), según la opción «Los apercibimientos caducan»: se borra uno cada tantos
+        avisos resueltos sin faltas, o cada tantos días sin ninguna falta. Con «nunca», se quedan como antes."""
+        pol = self.j.policia
+        modo = self.cfg["policia_caducan"]
+        if modo == "nunca" or not pol.get("alta"):
+            return
+        if servicio_limpio:
+            pol["limpios"] = int(pol.get("limpios", 0)) + 1
+        n = int(pol.get("apercibimientos", 0))
+        if n <= 0:
+            pol["limpios"], pol["ultima_falta"] = 0, self.dia
+            return
+        cada_serv = max(1, AJ.entero("caduca_servicios_" + modo))
+        cada_dia = max(1, AJ.entero("caduca_dias_" + modo))
+        quitar = 0
+        if int(pol.get("limpios", 0)) >= cada_serv:
+            quitar += int(pol["limpios"]) // cada_serv
+            pol["limpios"] = int(pol["limpios"]) % cada_serv
+        desde = int(pol.get("ultima_falta", pol.get("alta", self.dia)))
+        if self.dia - desde >= cada_dia:
+            k = (self.dia - desde) // cada_dia
+            quitar += k
+            pol["ultima_falta"] = desde + k * cada_dia
+        if quitar:
+            pol["apercibimientos"] = max(0, n - quitar)
+            self.son("notificacion", cat="interfaz")
+            self.decir(AJ.frase("frases_caduca", n=pol["apercibimientos"]))
 
     def expulsar_policia(self, motivo):
         j = self.j
@@ -401,6 +505,7 @@ class Agente:
         a = {"def": d, "tipo": d["tipo"], "lugar": l, "lugar_xy": (l.x, l.y), "fase": "ir", "sospechosos": [], "veh": None, "modelo": modelo,
              "limite": AJ("llegada_base") + dist * AJ("llegada_por_metro"), "plazo": AJ("llegada_base") + dist * AJ("llegada_por_metro"), "t0": self.t, "detenidos": 0, "abatidos": 0, "escapados": 0, "excesos": 0, "extra": 0, "pacifico": False}
         t["aviso"] = a
+        self.pol_progreso(a)                                    # los avisos suben de dificultad y de paga (reserva_policia.py, 1.8.3)
         frases = [str(f) for f in (d.get("frases") or []) if str(f).strip()] or [tr("Central a patrulla: aviso en {lugar}.")]
         texto = random.choice(frases).replace("{lugar}", l.nombre).replace("{modelo}", self.modelos[modelo]["nombre"])
         t["texto"] = f"{d.get('nombre', tr('Aviso'))}: {l.nombre}."
@@ -471,9 +576,11 @@ class Agente:
                 return
         if parte <= 0:
             return
+        if not a["excesos"]:
+            self.caducar_apercibimientos(servicio_limpio=True)  # un aviso bien resuelto acerca el borrado de un apercibimiento
         antes = self.rango_policia()
         rapido = AJ("bono_rapidez") if (self.t - a["t0"]) < a["plazo"] * 0.6 else 0          # resuelto en poco más de la mitad del plazo que se dio para llegar
-        paga = int((float(d.get("paga", 120)) * parte + rapido + a["extra"]) * (1.0 + AJ("rango_extra") / 100.0 * antes) * (1.1 if j.ciudadania >= 40 else 1.0))
+        paga = int((float(d.get("paga", 120)) * parte + rapido + a["extra"]) * (1.0 + AJ("rango_extra") / 100.0 * antes) * (1.1 if j.ciudadania >= 40 else 1.0) * float(a.get("paga_mult", 1.0)))
         t["hechas"] += 1
         t["ganado"] += paga
         pol["avisos"] = int(pol.get("avisos", 0)) + 1
@@ -492,8 +599,8 @@ class Agente:
         if not getattr(s, "ha_resistido", False) or getattr(s, "rendido", False):
             a["excesos"] += 1
 
-    def detener_sospechoso(self, s):
-        """Intro junto a un sospechoso rendido: esposas."""
+    def detener_sospechoso(self, s, antes=""):
+        """Intro junto a un sospechoso rendido: esposas. `antes` se dice delante (cómo le has reducido)."""
         t = self.trabajo or {}
         a = t.get("aviso")
         if not a or s not in a.get("sospechosos", []):
@@ -505,7 +612,7 @@ class Agente:
         self.j.policia["detenciones"] = int(self.j.policia.get("detenciones", 0)) + 1
         self.j.stats["detenidos"] = self.j.stats.get("detenidos", 0) + 1
         self.son("esposas", cat="interfaz")
-        self.decir(f"{s.nombre}: " + AJ.frase("frases_detenido"), True)
+        self.decir(antes + f"{s.nombre}: " + AJ.frase("frases_detenido"), True)
         return True
 
     def agente_intro(self):
@@ -520,6 +627,13 @@ class Agente:
             rendidos = [s for s in a["sospechosos"] if not s.muerto and getattr(s, "rendido", False) and s.dist(x, y) < 6.0]
             if rendidos:
                 self.detener_sospechoso(min(rendidos, key=lambda s: s.dist(x, y)))
+                return True
+            alcanzados = [s for s in self.huidos(a) if s.dist(x, y) <= AJ("alcance_metros")]
+            if alcanzados:                                       # le has dado alcance corriendo: Intro le reduce y le esposas (1.8.3)
+                s = min(alcanzados, key=lambda q: q.dist(x, y))
+                self.rendir_persona(s, frase=False)
+                self.son("golpe", xy=(s.x, s.y), ref=5, maxd=40, vol=0.6)
+                self.detener_sospechoso(s, antes=AJ.frase("frases_reducido", nombre=s.nombre) + " ")
                 return True
         v = a.get("veh")
         if v is not None and a.get("fase") == "parado" and not v.muerto and v.dist(x, y) < (14 if j.veh else 8) and (not j.veh or abs(j.veh.vel) < 3):
@@ -625,7 +739,7 @@ class Agente:
                 a["fase"], a["t_golpe"] = "pelea", 0.0
                 self.decir(tr('Ahí están: dos tipos pegándose delante de {nombre}. Bájate, acércate y da el alto con la H, o sepáralos como puedas.').format(nombre=(l.nombre)))
                 return
-            n = random.randint(*sorted((int(d.get("n_min", 1) or 1), int(d.get("n_max", 1) or 1))))
+            n = random.randint(*sorted((int(d.get("n_min", 1) or 1), int(d.get("n_max", 1) or 1)))) + int(a.get("n_mas", 0))      # más atracadores en los avisos difíciles (1.8.3)
             for k in range(n):
                 s = self._sospechoso(clase, l.x, l.y, tr("Atracador") if n == 1 else tr('Atracador {v}').format(v=(k + 1)))
                 r = random.random()
@@ -661,12 +775,13 @@ class Agente:
                 self._apuntar_baja(a, s)
             elif getattr(s, "plan", "") == "entrega" and not getattr(s, "rendido", False) and s.dist(x, y) < 14:
                 self.rendir_persona(s)
-            elif not getattr(s, "rendido", False) and s.dist(x, y) > 130:
+            elif not getattr(s, "rendido", False) and s.dist(x, y) > AJ("huida_perder_metros"):
                 a["sospechosos"].remove(s)
                 if s in self.personas:
                     self.personas.remove(s)
                 a["escapados"] += 1
                 self.decir(tr('{nombre} se ha perdido de vista.').format(nombre=(s.nombre)))
+        self._seguir_huidos(a, x, y, dt)
         if not a["sospechosos"]:
             if a["abatidos"] and not a["detenidos"]:
                 self._aviso_fin(AJ.frase("frases_abatido"))
@@ -674,6 +789,34 @@ class Agente:
                 self._aviso_fin(AJ.frase("frases_escapa"), pagar=False)
             else:
                 self._aviso_fin(tr("Central: recibido. Aviso resuelto."))
+
+    def huidos(self, a=None):
+        """Los sospechosos del aviso en curso que huyen a pie sin pelear: el conductor que se ha bajado, el atracador que corre."""
+        if a is None:
+            a = (self.trabajo or {}).get("aviso") if self.de_servicio() else None
+        if not a:
+            return []
+        return [s for s in a.get("sospechosos", []) if not s.muerto and not getattr(s, "rendido", False) and not s.hostil and s.estado == "huye"]
+
+    def _seguir_huidos(self, a, x, y, dt):
+        """Mientras alguien del aviso huye a pie (1.8.3, foro): el GPS le sigue, el pitido del rastro sale de él (con la
+        guía de Opciones), la O dice dónde va, y al alcanzarle se dice que Intro le reduce."""
+        huyen = self.huidos(a)
+        if not huyen:
+            return
+        s = min(huyen, key=lambda q: q.dist(x, y))
+        d = s.dist(x, y)
+        if self.gps is None or (self.gps.get("auto") and self.gps.get("sigue") not in huyen):
+            self.fijar_gps(s.x, s.y, s.nombre, sigue=s, auto=True, callar=True)
+        if self.policia_guia():
+            self.rastro_en(s.x, s.y, dt, alcance=AJ("huida_perder_metros"))
+        self.trabajo["texto"] = tr('{nombre} huye a pie: {situar}. El GPS le sigue; alcánzale y pulsa Intro, o dale el alto con la H.').format(
+            nombre=s.nombre, situar=self.situar(s.x, s.y, tr("va")))
+        if not self.j.veh and d <= AJ("alcance_metros") * 1.5 and not getattr(s, "dicho_alcance", False):
+            s.dicho_alcance = True
+            self.decir(AJ.frase("frases_alcanzado"), True)
+        elif d > AJ("alcance_metros") * 4:
+            s.dicho_alcance = False
 
     def _pelea_alto(self, a):
         if random.random() * 100 < AJ("pelea_alto_prob"):
@@ -751,8 +894,12 @@ class Agente:
                     a["sospechosos"], a["veh"], a["fase"] = [s], None, "actuar"
                     if self.gps:
                         self.quitar_gps_auto()
+                    # 1.8.3, foro: antes huía sin que se supiera adónde, y sin GPS ni Q. Ahora se dice hacia dónde (huye de ti),
+                    # el GPS le sigue y la Q le fija; _seguir_huidos le va marcando con el pitido del rastro.
+                    dx, dy = (s.x - x, s.y - y) if math.hypot(s.x - x, s.y - y) > 1.0 else (random.uniform(-1, 1), random.uniform(-1, 1))
+                    self.fijar_gps(s.x, s.y, s.nombre, sigue=s, auto=True, callar=True)
                     self.son("puerta_coche", xy=(v.x, v.y))
-                    self.decir(AJ.frase("frases_conductor_corre"))
+                    self.decir(AJ.frase("frases_conductor_corre", direccion=M.cardinal(M.rumbo_a(dx, dy))))
             return
         if a["fase"] == "actuar":
             self._aviso_a_pie(a, x, y, dt)
@@ -881,15 +1028,23 @@ def opciones_comisaria(p, l, Menu, Opcion, refrescar=None):
                        ayuda=tr("Te haces agente. Hace falta que los vecinos te aprecien algo y que no te busque nadie. Después, en cualquier comisaría empiezas el turno: "
                              "te dan un coche patrulla y la emisora te pasa avisos. Cada aviso resuelto se paga, y con ellos asciendes. Si delinques, te quitan la placa."))]
 
+    p.caducar_apercibimientos()
+
     def estado():
-        return (tr('Eres {rango_policia_txt}: {get} avisos resueltos, {get2} detenciones, {get3} multas. Apercibimientos: {get4} de {entero}').format(rango_policia_txt=(p.rango_policia_txt()), get=(j.stats.get('serv_policia', 0)), get2=(pol.get('detenciones', 0)), get3=(pol.get('multas', 0)), get4=(pol.get('apercibimientos', 0)), entero=(AJ.entero('apercibimientos'))))
+        return (tr('Eres {rango_policia_txt}: {get} avisos resueltos, {get2} detenciones, {get3} multas. Apercibimientos: {get4} de {entero}').format(rango_policia_txt=(p.rango_policia_txt()), get=(j.stats.get('serv_policia', 0)), get2=(pol.get('detenciones', 0)), get3=(pol.get('multas', 0)), get4=(pol.get('apercibimientos', 0)), entero=(AJ.entero('apercibimientos')))
+                + (". " + p.suspension_motivo() if p.suspension_motivo() else ""))
 
     def dejar():
         mm = Menu(app, tr("¿Entregas la placa? Podrás volver a ingresar pagando el curso"),
                   [Opcion(tr("No"), lambda: app.cerrar(mm)), Opcion(tr("Sí, dejar la policía"), lambda: (app.cerrar(mm), p.dejar_policia(), refrescar and refrescar()),
                                                      ayuda=tr("Entregas la placa sin castigo y dejas de recibir avisos. Si estás de servicio, el turno se acaba."))])
         app.abrir(mm)
-    ops = [Opcion(estado, ayuda=tr('Cada {entero} avisos resueltos asciendes y cobras un {entero2} por ciento más. Los apercibimientos llegan por faltas pequeñas estando de servicio o por usar más fuerza de la debida; con el último, pierdes la placa.').format(entero=(AJ.entero('ascenso_cada')), entero2=(AJ.entero('rango_extra'))))]
+    ops = [Opcion(estado, ayuda=tr('Cada {entero} avisos resueltos asciendes y cobras un {entero2} por ciento más. Los apercibimientos llegan por faltas pequeñas estando de servicio o por usar más fuerza de la debida; al llegar al tope, según lo que elijas en Opciones, te suspenden unos días o pierdes la placa. Con lo de serie, caducan: se borra uno cada pocos avisos bien resueltos o cada semana sin faltas.').format(entero=(AJ.entero('ascenso_cada')), entero2=(AJ.entero('rango_extra'))))]
+    if pol.get("curso_pendiente"):
+        ops.append(Opcion(lambda: tr('Hacer el curso de reciclaje: {horas} horas').format(horas=AJ.entero("curso_reciclaje_horas")),
+                          lambda: (p.hacer_curso_reciclaje(), refrescar and refrescar()),
+                          ayuda=tr("Te lo pidieron al suspenderte. Se puede hacer ya, durante la suspensión, o después; hasta hacerlo no puedes volver al servicio. "
+                                   "Al terminarlo, tu expediente queda sin apercibimientos y conservas tu rango.")))
     if p.de_servicio():
         ops.append(Opcion(tr("Terminar el turno"), lambda: ([app.cerrar(x) for x in list(app.pila) if x is not p], p.terminar_turno()),
                           ayuda=tr("Devuelves el coche patrulla y dejas el aviso que tuvieras a medias. Sigues siendo agente: el próximo turno lo empiezas en cualquier comisaría.")))

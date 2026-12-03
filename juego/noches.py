@@ -145,7 +145,8 @@ def sitio_noche(p):
     l = p.lugar_cercano(16) if activo(p) else None
     if l is not None and l.tipo in AJ.lista("tipos_hotel"):
         return "hotel", l.nombre, hotel
-    if l is not None and l.tipo == "casa" and l.id in j.propiedades:
+    from .mudanza import es_hogar
+    if l is not None and es_hogar(p, l):                         # una casa tuya, o la de tu pareja si vives allí (mudanza.py)
         return "casa", l.nombre, 0
     if activo(p) and v is None and p.es_noche():
         x, y = p.pos()

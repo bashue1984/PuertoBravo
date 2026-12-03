@@ -9,11 +9,17 @@ POR_DEFECTO = {
     "vol_efectos": 1.0,
     "vol_ambiente": 0.6,
     "vol_musica": 0.5,
+    "musica_igualar": "normal",    # igualar el volumen de la música propia y la radio: no | suave | normal | fuerte (1.8.3, foro, musica.py)
     "vol_interfaz": 0.8,
     "musica_ambiente": True,
     "vol_ambiente_musical": 0.6,
     "pack_sonidos": "",            # subcarpeta de data/sonidos; vacío = los sonidos por defecto
     "igualar_volumen": True,       # lleva los sonidos cambiados al nivel de los originales
+    "pack_extendido": True,        # usar lo que trae de más un pack extendido (1.8.3, packs.py): de lejos, desde dentro, pitido de oídos
+    "pack_ext_lejos": True,        # disparos y explosiones con su versión lejana, si el pack la trae
+    "pack_ext_lejos_m": 120,       # a partir de cuántos metros suena la versión lejana
+    "pack_ext_interior": True,     # dentro de un local, lo de fuera con su versión oída a través del muro
+    "pack_ext_pitido": "normal",   # pitido de oídos tras un estallido cercano: normal | solo_muy_cerca | a_menudo | no
     "vol_sonidos": {},             # ajuste del jugador por sonido: nombre -> factor
     "adultos": False,
     "movimiento": "brujula",       # brujula | giro
@@ -198,6 +204,17 @@ POR_DEFECTO = {
     "horarios": "apagado",         # horarios: apagado, solo de la gente, o de la gente y de los locales
     "detenidos_banda": True,       # sacar a los tuyos cuando los detienen (1.8.3): fianza, abogado, esperar o asaltar el furgón o la comisaría (detenidos.py)
     "funerales_banda": True,       # despedir a los tuyos que caen (1.8.3): el entierro en el cementerio (funeraria.py)
+    "precio_proteccion": True,     # poner el precio de la protección en tus barrios, con sus consecuencias (1.8.3, proteccion_barrios.py)
+    "proteccion_consecuencias": "normales",  # cuánto pesan: normales | suaves | duras | ninguna (foro_banda.json)
+    "proteccion_revueltas": True,  # con un precio abusivo y poca lealtad, el barrio se puede rebelar
+    "prestar_vehiculos": True,     # prestar coche, lancha, helicóptero o avioneta a uno de tu banda para llevar mercancía a otra localidad (1.8.3, prestamo_vehiculos.py)
+    "prestamo_riesgo": "normal",   # el riesgo del viaje: normal | bajo | alto
+    "prestamo_fugas": True,        # el poco leal puede escaparse con el vehículo y la mercancía
+    "tareas_en_grupo": True,       # dar o quitar una tarea a varios de tu banda a la vez, con casillas (1.8.3, tareas_grupo.py)
+    "tareas_grupo_orden": "rango", # cómo se ordena la lista: rango | nombre | lealtad | tarea
+    "tareas_grupo_confirmar": True,  # pedir confirmación antes de cambiar la tarea a varios
+    "antiguo_dueno": True,         # tener a raya al antiguo dueño de un local tomado: visita, silencio, susto, trabajo, parte o sus pandilleros (1.8.3, antiguo_dueno.py)
+    "antiguo_dueno_denuncias": "normal",  # si te denuncia: normal | pocas | muchas | nunca
     "astillero": True,             # el astillero (1.8.3): mejoras para tu barco en las náuticas (astillero.py)
     "espectaculos": True,          # teatro y conciertos (1.8.3): cartelera, funciones vividas y planes de Vida social (espectaculos.py)
     "vida_estadio": True,          # el estadio y el Atlético Bravo (1.8.1): partidos vividos, apuestas y una temporada con ascensos (estadio.py)
@@ -209,11 +226,30 @@ POR_DEFECTO = {
     "justicia_carcel": False,      # el juicio y la cárcel (1.8.1): fianza, abogado, juicio vivido, la vida en Monteferro, fugas y contactos; con no, la detención de siempre
     "ceder_negocios": True,        # ceder un negocio tuyo y devolverlo a como estaba, con su recompensa (issue 74, 1.8.2, ceder.py)
     "separacion_divorcio": True,   # al romper un matrimonio, separación y divorcio con su reparto; con no, como antes (1.8.2, divorcio.py)
+    "mudanza_pareja": "ambos",     # mudarte a casa de tu pareja: ambos (también te lo pide), tu (solo si se lo pides) o no (1.8.3, issue 83, mudanza.py)
+    "mudanza_normas": "normales",  # las normas de su casa: normales, suaves, estrictas o ninguna (mudanza.py)
+    "mudanza_gastos": "mitad",     # tu parte de los gastos de su casa cada semana: mitad, poco o nada (mudanza.py)
     "tener_hijos": False,          # los hijos de las parejas (1.8.3, issue 78, familia.py): embarazo o adopción, crianza, custodia
     "familia_ritmo": "normal",     # cuánto duran el embarazo y las etapas de los hijos: normal, rapido o lento (familia.py)
     "familia_cuidados": "normal",  # cuánto te necesitan tus hijos: normal, poco, mucho o nada (familia.py)
     "citas_vuelven": "normal",     # Brava Cita: cuándo vuelven los perfiles que pasaste (normal, pronto, tarde o nunca) (1.8.3, issue 82)
     "mascotas_perdidas": "normal", # las mascotas perdidas de El Muelle: normal, a_menudo, poco o nunca (1.8.3, issue 82, mascotas.py)
+    # la vida social del foro (1.8.3, social_foro.py y sus módulos)
+    "llevar_conocidos": "amigos",  # quién te lleva en coche si se lo pides: amigos (tu pareja y tus amistades), pareja, conocidos o no (llevar_conocido.py)
+    "llevar_confianza": "normal",  # la confianza que hace falta para pedírselo: normal, baja o alta (llevar_conocido.py)
+    "llevar_charla": "normal",     # la charla por el camino: normal, poca, mucha o no (llevar_conocido.py)
+    "prestar_coche": True,         # tu pareja te presta su coche, y a veces te pide el tuyo (coche_pareja.py)
+    "prestar_coche_plazo": "normal",  # cuánto tiempo te lo deja: normal, corto o largo (coche_pareja.py)
+    "prestar_coche_enfado": "normal",  # cuánto se enfada si se lo devuelves mal: normal, suave o fuerte (coche_pareja.py)
+    "prestar_coche_pide": "normal",  # cada cuánto te pide el tuyo: normal, pocas, a_menudo o nunca (coche_pareja.py)
+    "suenos_gente": True,          # los sueños de la gente de tu vida social, y ayudarles a cumplirlos (suenos.py)
+    "suenos_orgullo": "normal",    # lo que les cuesta aceptar tu ayuda: normal, facil o dificil (suenos.py)
+    "suenos_nuevos": "normal",     # cada cuánto tienen un sueño nuevo tras cumplir uno: normal, rapido, lento o nunca (suenos.py)
+    "dormir_calle": True,          # dormir en la calle o en tu coche, con sus riesgos (dormir_calle.py)
+    "dormir_calle_riesgo": "normal",  # el riesgo de dormir en la calle: normal, bajo o alto (dormir_calle.py)
+    "dormir_calle_donde": "todo",  # dónde se puede: todo (la calle y tu coche), calle o coche (dormir_calle.py)
+    "contactos_carcel": True,      # con el juicio y la cárcel: llamar a tus contactos, quedar, favores y soplos (contactos_carcel.py)
+    "contactos_carcel_favores": "normal",  # cada cuánto te piden favores o te dan soplos: normal, pocas, a_menudo o nunca (contactos_carcel.py)
     # golpes, oficios y encargos (1.8.3, golpes_oficios.py y sus módulos)
     "golpe_reconocimiento": "no",  # preparar el golpe escuchando: no (como siempre) o si (reconocimiento.py)
     "disfraces": "normal",         # disfraces y uniformes: normal, suave, atentos o no (disfraces.py)
@@ -241,6 +277,8 @@ POR_DEFECTO = {
     "pruebas_crimen": "grandes",   # huellas, casquillos, cámaras y el coche: no (como antes), grandes (solo los golpes grandes) o todo (pruebas_crimen.py)
     "rumores_calle": "normal",     # lo que haces se cuenta por la calle, con versiones por barrio: nunca, pocos, normal o muchos (rumores.py)
     "conspiraciones": "normal",    # las bandas preparan golpes contra lo tuyo y hay guerras de sucesión: nunca, pocas, normal o muchas (conspiraciones.py)
+    "familia_peligro": "normal",   # tu vida delictiva pone en peligro a tu pareja y a tus hijos: amenazas y secuestros: normal, a_menudo, pocas o nunca (familia_peligro.py, issue 83)
+    "secuestro_hijos": False,      # con «Tu familia en peligro», también pueden ir a por tus hijos (niños o adolescentes, nunca bebés); de serie, no (familia_peligro.py)
     "precios_receptador": "semana",  # los receptadores pagan según su semana (semana) o como antes (fijos) (mercado_semana.py)
     "vigilancia_fondo": "normal",  # cuánto se fija la policía en ti aunque no te busque: no, suave, normal o fuerte (vigilancia.py)
     "grupos_ciudad": True,         # pescadores, moteros, estudiantes... cada grupo con su opinión de ti (grupos_ciudad.py)
@@ -266,6 +304,8 @@ POR_DEFECTO = {
     "tertulia_radio": True,        # la tertulia de la noche en la emisora de noticias, y llamar desde el móvil (periodico.py)
     "cronica_ciudad": True,        # la crónica de Puerto Bravo y el título de tu vida (cronica.py)
     "tiempo_variado": "como_hoy",  # el tiempo: como_hoy (solo lluvia), variado o muy_variado (clima.py)
+    "duracion_dia": "normal",      # cuánto dura un día en minutos reales: normal 48 | corto 36 | largo 72 | muy_largo 96 | a_tu_gusto (1.8.3, duracion_dia.py); en un servidor, el del servidor
+    "duracion_dia_minutos": 60,    # a tu gusto: minutos reales por día (20 a 240)
     "temporales": True,            # con el tiempo variado, también temporal en la costa y gota fría (clima.py)
     "niebla_radar": False,         # con niebla, el radar y el escáner alcanzan menos (clima.py)
     "estaciones_ciudad": True,     # las estaciones del año en toda la ciudad: turistas en verano, costa vacía en invierno (clima.py)
@@ -280,6 +320,12 @@ POR_DEFECTO = {
     "citas_interactivas": False,   # al llegar a una cita, elegir cómo pasar el rato y si pagáis a medias; con Escape, irte sin gastar
     "oficio_policia": False,       # modo: poder ingresar en la policía y trabajar de agente
     "policia_guia": True,          # de servicio: avisos de distancia, pitido del rastro y recordatorios al parar a un conductor (1.8.3, agente.py)
+    "agente_especial": True,       # agente especial de reserva: encargos por el móvil con paga y placas (1.8.3, reserva_policia.py)
+    "encargos_especiales": "normal",  # cuántos encargos: normal | pocos | muchos
+    "avisos_suben": "normal",      # los avisos de servicio suben de dificultad y de paga: normal | suave | no
+    "policia_tope": "suspension",  # al llegar al tope de apercibimientos: expulsion | suspension | curso (1.8.3, foro, agente.py)
+    "policia_suspension_dias": 3,  # días de suspensión de empleo y sueldo (con curso, la mitad)
+    "policia_caducan": "normal",   # los apercibimientos caducan: nunca | lento | normal | rapido (vida.json, policia_oficio)
     "caza_pistas": True,           # cazarrecompensas: los vecinos dan pistas y la zona del GPS se estrecha con el tiempo (1.8.3, recompensas.py)
     "radio_coches": True,          # en un servidor, oír floja la emisora del juego que lleva el vehículo de otro jugador que está cerca
     "reconectar": True,            # en un servidor: si se corta o se reinicia, esperar y volver a entrar solo, con la partida tal cual
@@ -334,13 +380,32 @@ OPCIONES = {
     "caidas_moto": ["normal", "leve", "realista", "sin"],
     "opciones_partida": ["avisar", "recuperar", "no"],
     "aliados_policia": ["defensa", "nunca", "siempre"],
+    "policia_tope": ["expulsion", "suspension", "curso"],
+    "policia_suspension_dias": [1, 2, 3, 5, 7, 14],
+    "policia_caducan": ["nunca", "lento", "normal", "rapido"],
+    "musica_igualar": ["no", "suave", "normal", "fuerte"],
+    "pack_ext_pitido": ["normal", "solo_muy_cerca", "a_menudo", "no"],
     "busqueda_laboratorio": ["relacionan", "nunca", "siempre"],
     "barrios_otras_vidas": ["respetar", "rivales"],
     "familia_ritmo": ["normal", "rapido", "lento"],
+    "mudanza_pareja": ["ambos", "tu", "no"],
+    "mudanza_normas": ["normales", "suaves", "estrictas", "ninguna"],
+    "mudanza_gastos": ["mitad", "poco", "nada"],
     "familia_cuidados": ["normal", "poco", "mucho", "nada"],
     "hijos_noches": ["noches", "aparte"],
     "citas_vuelven": ["normal", "pronto", "tarde", "nunca"],
     "mascotas_perdidas": ["normal", "a_menudo", "poco", "nunca"],
+    "llevar_conocidos": ["amigos", "pareja", "conocidos", "no"],
+    "llevar_confianza": ["normal", "baja", "alta"],
+    "llevar_charla": ["normal", "poca", "mucha", "no"],
+    "prestar_coche_plazo": ["normal", "corto", "largo"],
+    "prestar_coche_enfado": ["normal", "suave", "fuerte"],
+    "prestar_coche_pide": ["normal", "pocas", "a_menudo", "nunca"],
+    "suenos_orgullo": ["normal", "facil", "dificil"],
+    "suenos_nuevos": ["normal", "rapido", "lento", "nunca"],
+    "dormir_calle_riesgo": ["normal", "bajo", "alto"],
+    "dormir_calle_donde": ["todo", "calle", "coche"],
+    "contactos_carcel_favores": ["normal", "pocas", "a_menudo", "nunca"],
     "notas_jugadores": ["todas", "valoradas", "nunca"],
     "radio_pirata": ["completa", "corta", "nunca"],
     "golpe_reconocimiento": ["no", "si"],
@@ -360,6 +425,7 @@ OPCIONES = {
     "pruebas_crimen": ["grandes", "todo", "no"],
     "rumores_calle": ["normal", "muchos", "pocos", "nunca"],
     "conspiraciones": ["normal", "muchas", "pocas", "nunca"],
+    "familia_peligro": ["normal", "a_menudo", "pocas", "nunca"],
     "precios_receptador": ["semana", "fijos"],
     "vigilancia_fondo": ["normal", "fuerte", "suave", "no"],
     "politica_municipal": ["efectos", "noticias", "no"],
@@ -370,6 +436,13 @@ OPCIONES = {
     "narrador_sucesos": ["como_hoy", "tranquilo", "escalada", "loco"],
     "calma_peligro": ["corta", "larga", "no"],
     "tiempo_variado": ["como_hoy", "variado", "muy_variado"],
+    "proteccion_consecuencias": ["normales", "suaves", "duras", "ninguna"],
+    "prestamo_riesgo": ["normal", "bajo", "alto"],
+    "tareas_grupo_orden": ["rango", "nombre", "lealtad", "tarea"],
+    "antiguo_dueno_denuncias": ["normal", "pocas", "muchas", "nunca"],
+    "encargos_especiales": ["normal", "pocos", "muchos"],
+    "avisos_suben": ["normal", "suave", "no"],
+    "duracion_dia": ["normal", "corto", "largo", "muy_largo", "a_tu_gusto"],
     "ia_servicio": ["auto", "local", "gemini", "otro", "openai", "anthropic"],
 }
 

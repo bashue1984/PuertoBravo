@@ -953,7 +953,12 @@ def test_las_opciones_estan_en_el_menu_con_su_ayuda(robot):
              "bomberos_manguera": True, "busqueda_laboratorio": "relacionan",      # y el bombero que apaga su fuego y el laboratorio que arde sin ti, de la 1.8.3
              "testigos": "momento", "rivales": "normal", "pruebas_crimen": "grandes", "rumores_calle": "normal", "conspiraciones": "normal",
              "vigilancia_fondo": "normal", "grupos_ciudad": True,       # y las del crimen con memoria, de la 1.8.3
-             "secretos_favores": True, "politica_municipal": "efectos"}  # y las del poder en la ciudad, de la 1.8.3
+             "secretos_favores": True, "politica_municipal": "efectos",  # y las del poder en la ciudad, de la 1.8.3
+             "agente_especial": True, "encargos_especiales": "normal", "familia_peligro": "normal",      # y las del foro y la issue 83, de la 1.8.3
+             "precio_proteccion": True, "proteccion_consecuencias": "normales", "proteccion_revueltas": True,
+             "prestar_vehiculos": True, "prestamo_riesgo": "normal", "prestamo_fugas": True,
+             "tareas_en_grupo": True, "tareas_grupo_orden": "rango", "tareas_grupo_confirmar": True,
+             "antiguo_dueno": True, "antiguo_dueno_denuncias": "normal"}
     for k, v in serie.items():
         assert config.POR_DEFECTO[k] == v, k
     menus_juego.opciones(robot.app)

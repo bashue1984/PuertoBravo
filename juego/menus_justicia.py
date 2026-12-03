@@ -1090,6 +1090,11 @@ def contactos(p):
             if not x:
                 continue
             que = tr("tiene encargos") if x["oficio"] == "encargos" else tr("entraría en tu banda")
+            from . import contactos_carcel                       # charlar, quedar, favores y soplos (1.8.3, con su opción)
+            if contactos_carcel.activo(p):
+                lista.append(Opcion(tr("{apodo}, {que}. {c}").format(apodo=x["apodo"], que=que, c=_may(confianza_txt(p.jus_confianza(x["id"])))),
+                                    (lambda x=x: contactos_carcel.menu_contacto(p, x, _contacto)), ayuda=x["desc"] or None))
+                continue
             lista.append(Opcion(tr("{apodo}, {que}").format(apodo=x["apodo"], que=que), (lambda x=x: _contacto(p, x)), ayuda=x["desc"] or None))
         lista.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))
         return lista

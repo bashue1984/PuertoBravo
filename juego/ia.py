@@ -91,6 +91,10 @@ _modelos = None                 # {servicio: {"modelo": ..., "t": ...}}
 _pausa = {}                     # servicio -> hasta cuándo no se intenta (tras un fallo)
 _local = {"base": "", "t": 0.0}
 _proceso = [None]
+_puerto = [PUERTO_PROPIO]       # el del modelo propio: otro libre si el 8791 lo tiene ocupado otro programa
+# Cómo fue el último arranque del modelo propio: cuándo, adónde va lo que escribe, y si murió, por qué y cuántas veces seguidas.
+_arranque = {"t": 0.0, "salida": None, "ruta": "", "motivo": "", "fallos": 0}
+REINTENTOS_LOCAL = 2            # tras tantos cierres seguidos al arrancar, ya no se relanza solo (solo al pulsar Probar ahora)
 
 
 class ErrorIA(Exception):
@@ -290,30 +294,182 @@ def local_en_marcha():
     return _proceso[0] is not None and _proceso[0].poll() is None
 
 
-def arrancar_local(calentar=True):
-    """Arranca en segundo plano el modelo de data/ia_local, si está y no está ya en marcha."""
+def base_propia():
+    """La dirección del modelo que arranca el propio juego."""
+    return f"http://127.0.0.1:{_puerto[0]}/v1"
+
+
+def _locales():
+    return (base_propia(),) + LOCALES[1:]
+
+
+def _puerto_ocupado(puerto):
+    """True si otro programa ya escucha en ese puerto de este ordenador (por ejemplo, un modelo que se quedó abierto)."""
+    import socket
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        s.bind(("127.0.0.1", puerto))
+        return False
+    except OSError:
+        return True
+    finally:
+        s.close()
+
+
+def ruta_salida_local():
+    """Archivo donde queda lo que escribe el programa del modelo: en la carpeta de registro de esta sesión, o en data/logs."""
+    carpeta = registro.carpeta_sesion() or registro.carpeta_logs()
+    try:
+        os.makedirs(carpeta, exist_ok=True)
+    except OSError:
+        pass
+    return os.path.join(carpeta, "ia_local.txt")
+
+
+def _leer_salida(ruta, maximo=20000):
+    try:
+        with open(ruta, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - maximo))
+            return f.read().decode("utf-8", "replace")
+    except OSError:
+        return ""
+
+
+def motivo_cierre(salida, codigo):
+    """Explica en palabras claras por qué se ha cerrado el programa del modelo, a partir de lo que escribió y su código de salida."""
+    t = (salida or "").lower()
+    if any(k in t for k in ("couldn't bind", "could not bind", "failed to bind", "address already in use", "only one usage of each socket", "bind failed")):
+        return tr('El puerto {puerto} de este ordenador ya lo usa otro programa, seguramente otro modelo local que se quedó abierto. '
+                  'Ciérralo desde el administrador de tareas, se llama llama-server, o reinicia el ordenador. El juego usará otro puerto libre la próxima vez.').format(puerto=_puerto[0])
+    if any(k in t for k in ("failed to allocate", "out of memory", "bad_alloc", "unable to allocate", "cannot allocate", "not enough memory", "failed to create context")):
+        return tr("No hay memoria libre suficiente para cargar el modelo. Cierra otros programas o descarga un modelo más ligero en el menú del modelo local.")
+    if any(k in t for k in ("failed to load model", "error loading model", "unexpectedly reached end of file", "tensor data is not within", "invalid magic",
+                            "failed to read", "gguf_init_from_file", "corrupted", "unable to load model")):
+        return tr("El archivo del modelo está incompleto o dañado. Vuelve a descargarlo desde el menú del modelo local.")
+    if codigo in (3221225781, -1073741515):           # STATUS_DLL_NOT_FOUND
+        return tr("A Windows le faltan bibliotecas de Visual C++ que necesita el programa del modelo. Instala el paquete redistribuible de Visual C++ de Microsoft y vuelve a probar.")
+    if codigo in (3221225501, -1073741795):           # STATUS_ILLEGAL_INSTRUCTION
+        return tr("El procesador de este ordenador no admite el programa del modelo local. Usa un servicio de internet.")
+    return tr('El programa del modelo local se ha cerrado solo al arrancar, con el código {codigo}. Lo que escribió está en la carpeta data, logs, en el archivo ia_local.txt.').format(codigo=codigo)
+
+
+def _cerrar_salida():
+    f, _arranque["salida"] = _arranque["salida"], None
+    if f is not None:
+        try:
+            f.close()
+        except Exception:
+            pass
+
+
+def vigilar_local():
+    """Si el modelo que arrancó el juego se ha cerrado solo, apunta por qué (una vez, también en el registro) y devuelve el motivo.
+    Devuelve cadena vacía si sigue en marcha o si no se arrancó."""
+    p = _proceso[0]
+    if p is None or p.poll() is None:
+        return ""
+    _proceso[0] = None
+    _cerrar_salida()
+    codigo = p.returncode
+    motivo = motivo_cierre(_leer_salida(_arranque["ruta"]), codigo)
+    _arranque["motivo"] = motivo
+    _arranque["fallos"] += 1
+    _local["t"] = 0.0
+    registro.aviso("ia", "El modelo local se ha cerrado solo", codigo=codigo, motivo=motivo, salida=_arranque["ruta"], seguidos=_arranque["fallos"])
+    return motivo
+
+
+def motivo_local():
+    """Por qué no está el modelo local, si se cerró solo; cadena vacía si no se sabe de ningún fallo."""
+    vigilar_local()
+    return _arranque["motivo"]
+
+
+def segundos_carga():
+    """Cuánto se espera, como mucho, a que el modelo cargue: más cuanto más grande es (de 60 a 90 segundos)."""
+    try:
+        gigas = os.path.getsize(_archivos_locales()[1]) / 2 ** 30
+    except OSError:
+        gigas = 1.0
+    return int(max(60, min(90, 45 + 25 * gigas)))
+
+
+def esperar_local(limite=None, progreso=None, cancelado=None, cada=5.0, dormir=None):
+    """Espera a que el modelo propio conteste, sondeando cada segundo. progreso(texto) recibe cómo va cada pocos segundos.
+    Devuelve True si está listo; False si se ha cerrado solo (el motivo queda en motivo_local), se ha cancelado o se acabó el tiempo."""
+    limite = segundos_carga() if limite is None else limite
+    t0 = time.time()
+    siguiente = cada
+    while True:
+        if vigilar_local() or not local_en_marcha():
+            return False
+        try:
+            _pedir("GET", base_propia() + "/models", {}, espera=2)
+            _local.update(base=base_propia(), t=time.time())
+            _arranque.update(fallos=0, motivo="")
+            return True
+        except ErrorIA:
+            pass
+        pasado = time.time() - t0
+        if pasado >= limite or (cancelado and cancelado()):
+            return False
+        if progreso and pasado >= siguiente:
+            progreso(tr('El modelo local sigue cargando: {s} segundos.').format(s=int(pasado)))
+            siguiente += cada
+        (dormir or time.sleep)(1.0)
+
+
+def arrancar_local(calentar=True, forzar=False):
+    """Arranca en segundo plano el modelo de data/ia_local, si está y no está ya en marcha.
+    Si se ha cerrado solo varias veces seguidas, no se relanza (no tiene arreglo solo) salvo que se pida con forzar."""
     if local_en_marcha():
         return True
+    vigilar_local()
     exe, modelo = _archivos_locales()
     if not (exe and modelo):
         return False
+    if _arranque["fallos"] >= REINTENTOS_LOCAL and not forzar:
+        return False
+    puerto = PUERTO_PROPIO
+    if _puerto_ocupado(puerto):
+        puerto = next((q for q in range(PUERTO_PROPIO + 1, PUERTO_PROPIO + 30) if not _puerto_ocupado(q)), 0)
+        registro.aviso("ia", "El puerto del modelo local lo usa otro programa", puerto=PUERTO_PROPIO, se_usa=puerto)
+        if not puerto:
+            _arranque["motivo"] = motivo_cierre("couldn't bind", None)
+            _arranque["fallos"] += 1
+            return False
+    _puerto[0] = puerto
     hilos = max(2, min(8, (os.cpu_count() or 4) // 2))
-    orden = [exe, "-m", modelo, "--host", "127.0.0.1", "--port", str(PUERTO_PROPIO), "-c", "2048", "-np", "1", "-t", str(hilos), "-ngl", "0",
+    orden = [exe, "-m", modelo, "--host", "127.0.0.1", "--port", str(puerto), "-c", "2048", "-np", "1", "-t", str(hilos), "-ngl", "0",
              "--no-webui", "--reasoning", "off"]
     # El programa del modelo necesita las bibliotecas de Visual C++ (VCRUNTIME140.dll y compañía). En un equipo que no
     # las tenga instaladas, Windows sacaba un error y la IA no arrancaba. El juego las trae en su carpeta: se le dice dónde.
     entorno = dict(os.environ)
     propias = [os.path.dirname(os.path.abspath(sys.executable)), os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "lib")]
     entorno["PATH"] = os.pathsep.join(propias + [entorno.get("PATH", "")])
+    # Lo que escribe el programa (cómo carga, y por qué falla si falla) queda en un archivo: antes se tiraba y no se sabía nada.
+    _cerrar_salida()
+    ruta = ruta_salida_local()
     try:
-        _proceso[0] = subprocess.Popen(orden, cwd=os.path.dirname(exe), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        salida = open(ruta, "wb")
+    except OSError:
+        salida = None
+    try:
+        _proceso[0] = subprocess.Popen(orden, cwd=os.path.dirname(exe), stdin=subprocess.DEVNULL,
+                                       stdout=salida if salida is not None else subprocess.DEVNULL, stderr=subprocess.STDOUT if salida is not None else subprocess.DEVNULL,
                                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), env=entorno)
     except OSError as e:
+        if salida is not None:
+            salida.close()
         registro.aviso("ia", "No se pudo arrancar el modelo local", error=type(e).__name__)
+        _arranque["motivo"] = tr("Windows no deja abrir el programa del modelo local. Puede que el antivirus lo bloquee: vuelve a descargarlo desde el menú del modelo local.")
+        _arranque["fallos"] += 1
         return False
+    _arranque.update(t=time.time(), salida=salida, ruta=ruta, motivo="")
     atado = _atar_al_juego(_proceso[0])
     atexit.register(parar_local)
-    registro.info("ia", "Modelo local arrancado", modelo=os.path.basename(modelo), hilos=hilos, atado_al_juego=atado)
+    registro.info("ia", "Modelo local arrancado", modelo=os.path.basename(modelo), hilos=hilos, atado_al_juego=atado, puerto=puerto, salida=ruta)
     _local["t"] = 0.0
     if calentar:
         threading.Thread(target=_calentar, daemon=True).start()
@@ -322,7 +478,7 @@ def arrancar_local(calentar=True):
 
 def _calentar():
     """Espera a que el modelo esté cargado y le hace leer las instrucciones, para que la primera respuesta no tarde."""
-    base = LOCALES[0]
+    base = base_propia()
     for _ in range(120):
         if not local_en_marcha():
             return
@@ -346,6 +502,7 @@ def parar_local():
     p, _proceso[0] = _proceso[0], None
     _local["t"] = 0.0
     if p is None or p.poll() is not None:
+        _cerrar_salida()
         return
     try:
         p.terminate()
@@ -355,32 +512,41 @@ def parar_local():
             p.kill()
         except Exception:
             pass
+    _cerrar_salida()
     registro.info("ia", "Modelo local cerrado")
 
 
 def ajustar_local(cfg):
-    """Deja el modelo local como piden las opciones: en marcha si el modo IA lo va a usar, y cerrado si no."""
+    """Deja el modelo local como piden las opciones: en marcha si el modo IA lo va a usar, y cerrado si no.
+    Cambiar las opciones o instalar otro modelo es una ocasión nueva: se olvidan los cierres anteriores."""
     if cfg["ia_activa"] and cfg["ia_servicio"] in ("auto", "local") and local_instalado():
+        _arranque.update(fallos=0, motivo="")
         arrancar_local()
     else:
         parar_local()
 
 
 def _buscar_local(espera=1.2):
-    """Mira si hay un servidor local escuchando: el propio, Ollama o LM Studio. Se recuerda medio minuto."""
+    """Mira si hay un servidor local escuchando: el propio, Ollama o LM Studio. Se recuerda medio minuto,
+    salvo que el propio esté arrancando: entonces no se recuerda el «no hay nadie» y se vuelve a mirar la próxima vez."""
     if time.time() - _local["t"] < 30:
         return _local["base"]
+    vigilar_local()
     _local["t"], _local["base"] = time.time(), ""
-    for base in LOCALES:
-        if base == LOCALES[0] and not local_en_marcha():
+    propia = base_propia()
+    for base in _locales():
+        if base == propia and not local_en_marcha():
             continue                                   # en ese puerto solo vale el modelo que ha arrancado este juego
         try:
             _pedir("GET", base + "/models", {}, espera=espera)
             _local["base"] = base
+            if base == propia:
+                _arranque.update(fallos=0, motivo="")
             break
-        except ErrorIA as e:
-            if e.estado == 503 and base == LOCALES[0]:                 # el propio, todavía cargando el modelo
-                _local["t"] = 0.0
+        except ErrorIA:
+            pass
+    if not _local["base"] and local_en_marcha():
+        _local["t"] = 0.0                              # el propio aún cargando (conexión rechazada o 503): no se recuerda el vacío
     return _local["base"]
 
 
@@ -753,7 +919,8 @@ def responder(p, q, texto):
                 continue
             if servicio == "local" and not _buscar_local():
                 arrancar_local()
-                ultimo_error[0] = tr("El modelo local está arrancando. Prueba dentro de unos segundos.")
+                ultimo_error[0] = motivo_local() or (tr("El modelo local está arrancando. Prueba dentro de unos segundos.") if local_en_marcha()
+                                                     else tr("No hay ningún modelo local en marcha."))
                 continue
             con_json = servicio != "local"
             t0 = time.time()
@@ -779,15 +946,43 @@ def responder(p, q, texto):
     return None
 
 
-def probar(cfg):
-    """Para el menú de opciones: una pregunta de prueba. Devuelve la frase que se le dice al jugador."""
+def _preparar_local_para_probar(progreso=None, cancelado=None):
+    """Arranca el modelo propio si hace falta y espera a que cargue, contando cómo va. Devuelve el motivo si no se puede, o ""."""
+    if _buscar_local():
+        return ""
+    if not local_instalado():
+        return tr("No hay ningún modelo local instalado ni abierto. Mira en esta misma sección cómo instalar uno, o abre Ollama o LM Studio.")
+    if not local_en_marcha():
+        if progreso:
+            progreso(tr("Arrancando el modelo local. Puede tardar hasta un minuto; te voy diciendo cómo va."))
+        if not arrancar_local(forzar=True):
+            return motivo_local() or tr("El modelo local no se ha podido arrancar.")
+    elif progreso:
+        progreso(tr("El modelo local está cargando. Te voy diciendo cómo va."))
+    limite = segundos_carga()
+    if esperar_local(limite, progreso, cancelado):
+        if progreso:
+            progreso(tr("El modelo local está listo. Le hago la pregunta de prueba."))
+        return ""
+    if cancelado and cancelado():
+        return tr("Prueba cancelada.")
+    return motivo_local() or tr('El modelo local no ha terminado de cargar en {s} segundos. Puede que el ordenador vaya justo de memoria; '
+                                'vuelve a probar dentro de un momento.').format(s=limite)
+
+
+def probar(cfg, progreso=None, cancelado=None):
+    """Para el menú de opciones: una pregunta de prueba. Devuelve la frase que se le dice al jugador.
+    Con el modelo local, lo arranca si hace falta y espera a que cargue (progreso(texto) cuenta cómo va), en vez de pedir que se vuelva a probar."""
     ultimo_error[0] = ""
     olvidar_modelos()
+    fallo_local = ""
+    if "local" in orden(cfg):
+        fallo_local = _preparar_local_para_probar(progreso, cancelado)      # fuera del candado: la espera no frena las charlas
     with _lock:
         for servicio in orden(cfg):
-            if servicio == "local" and not _buscar_local():
-                arrancar_local()
-                ultimo_error[0] = tr("El modelo local está arrancando. Vuelve a probar dentro de unos segundos.")
+            if servicio == "local" and (fallo_local or not _buscar_local()):
+                ultimo_error[0] = fallo_local or motivo_local() or tr("El modelo local no contesta.")
+                registro.aviso("ia", "La prueba del modelo local no ha podido hacerse", motivo=ultimo_error[0])
                 continue
             t0 = time.time()
             try:

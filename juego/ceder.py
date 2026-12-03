@@ -485,6 +485,8 @@ class Ceder:
         if not isinstance(x, dict) or self.ced_tipo(l) is not None or d["saludo"].get(l.id) == self.dia:
             return ""
         d["saludo"][l.id] = self.dia
+        if x.get("tipo") == "sueno" and hasattr(self, "sn_saludo"):       # se lo regalaste a alguien para su sueño (suenos.py): te invita
+            return self.sn_saludo(l, x)
         return AJ.frase("frases_recuerdo", local=l.nombre, gente=x.get("a") or AJ.frase("gente_negocio")).capitalize()
 
     def ced_txt(self):

@@ -67,18 +67,38 @@ def test_la_respiracion_se_oculta_sin_cansancio_y_aparece_al_volver(robot):
     assert not _hay(m, "Frecuencia de la respiración") and "Se oculta 1 opción" in app.voz.registro[-1]
 
 
+# Desde la 1.8.3 (foro) dependen del oficio de policía, además de la guía, el tope de apercibimientos, los días de
+# suspensión (solo si el tope no es la expulsión), la caducidad de los apercibimientos y los avisos que suben.
+HIJAS_POLICIA = ("De servicio, guía para parar a un conductor", "De agente, al llegar al tope de apercibimientos", "Días de suspensión",
+                 "De agente, los apercibimientos caducan", "De agente, los avisos suben de dificultad y de paga")
+
+
 def test_el_policia_y_su_guia(robot):
     cfg = robot.app.cfg
+    assert cfg["policia_tope"] != "expulsion"                                 # de serie, la suspensión: se ven los días
     _opciones(robot)
     m = _seccion(robot, "La calle")
-    assert not _hay(m, "De servicio, guía para parar a un conductor")         # sin el oficio de policía no se ve
+    for nombre in HIJAS_POLICIA:                                              # sin el oficio de policía no se ve ninguna
+        assert not _hay(m, nombre), nombre
     o = _ir(m, "Modo: poder trabajar de policía")
-    assert "De esta opción depende «De servicio, guía para parar a un conductor»" in o.ayuda
+    assert "De esta opción dependen" in o.ayuda
+    for nombre in HIJAS_POLICIA:
+        if nombre != "Días de suspensión":                                    # esta depende también del tope: la dice su madre
+            assert f"«{nombre}»" in o.ayuda, nombre
     robot.tecla(pygame.K_RIGHT)
-    assert cfg["oficio_policia"] and _hay(m, "De servicio, guía para parar a un conductor")
-    assert "Aparece 1 opción más en esta sección" in robot.app.voz.registro[-1]
+    assert cfg["oficio_policia"]
+    for nombre in HIJAS_POLICIA:
+        assert _hay(m, nombre), nombre
+    assert f"Aparecen {len(HIJAS_POLICIA)} opciones más en esta sección" in robot.app.voz.registro[-1]
     hija = next(x for x in m.opciones if _t(x).startswith("De servicio, guía"))
     assert "Depende de «Modo: poder trabajar de policía»" in hija.ayuda
+    # los días de suspensión dependen además del tope: con la expulsión se ocultan, y vuelven al quitarla
+    _ir(m, "De agente, al llegar al tope de apercibimientos")
+    while cfg["policia_tope"] != "expulsion":
+        robot.tecla(pygame.K_RIGHT)
+    assert not _hay(m, "Días de suspensión") and "Se oculta 1 opción" in robot.app.voz.registro[-1]
+    robot.tecla(pygame.K_RIGHT)
+    assert cfg["policia_tope"] != "expulsion" and _hay(m, "Días de suspensión")
 
 
 def test_sin_policia_oculta_lo_de_la_policia_en_otras_secciones(robot):

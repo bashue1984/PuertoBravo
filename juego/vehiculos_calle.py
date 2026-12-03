@@ -39,6 +39,10 @@ AJ = Ajustes("vehiculos_calle", {
     "frases_curada": [tr("Ya estás bien: {lesion} se ha curado.")],
     "frases_sangras": [tr("Sigues sangrando. Usa un botiquín con la Z o ve a un hospital.")],
     "frases_hospital": [tr("Te atienden en urgencias: {lesion}. Pasan {horas} horas y sales curad[o|a].")],
+    # la ambulancia que pides por el móvil (1.8.3, foro): antes solo subía la salud y no curaba la lesión
+    "frases_ambulancia": [tr("Llega la ambulancia con la sirena puesta. Te estabilizan, te suben en camilla y te llevan a {hospital}. Allí te atienden {lesion}: {horas} horas y {euros} euros en total. Sales curad[o|a] a las {hora}.")],
+    "frases_ambulancia_sitio": [tr("Llega la ambulancia. Los sanitarios te atienden en el sitio: salud al máximo. Pagas {euros} euros.")],
+    "frases_ambulancia_mision": [tr("Los sanitarios te estabilizan aquí mismo, pero {lesion} hay que tratarlo en un hospital: ve cuando acabes lo que tienes entre manos.")],
     "frases_choque_coche": [tr("Te das contra {vehiculo}: rodéalo.")],
     "frases_restos": [tr("Los restos de {vehiculo} siguen ardiendo.")],
     "frases_quema": [tr("¡Te quemas! Apártate del fuego.")],
@@ -325,6 +329,38 @@ class VehiculosCalle:
             return ""
         self.j.lesion = {}
         return " " + tr("La herida deja de sangrar.")
+
+    def vc_ambulancia_movil(self):
+        """Llamas a la ambulancia por el móvil (1.8.3, foro). Llega con su sirena y te estabiliza (salud al máximo). Si tienes
+        una lesión (un hueso roto, una herida), te lleva al hospital más cercano de la localidad, donde te la tratan como en
+        el propio hospital, con su coste y sus horas. Devuelve True si ha venido."""
+        j = self.j
+        x = self.vc_lesion()
+        if j.salud >= j.salud_max and x is None:
+            self.decir(tr("No tienes heridas ni ninguna lesión."), True)
+            return False
+        base = self.precio("ambulancia", 200)
+        llevar = x is not None and not self.mision and not self.transicion
+        total = base + (int(x["precio"]) if llevar else 0)
+        if not self.pagar(total):
+            return False
+        self.son("sirena_ambulancia", cat="interfaz", vol=0.45)
+        j.salud = j.salud_max
+        if not llevar:
+            self.son("curar", cat="interfaz")
+            self.decir(frase("frases_ambulancia_sitio", euros=total) + (" " + frase("frases_ambulancia_mision", lesion=x["nombre"]) if x is not None else ""), True)
+            return True
+        if j.veh:
+            self.salir_vehiculo(forzado=True)
+        if self.trabajo:
+            self.terminar_trabajo(None)
+        h = self._reaparecer("hospital")                         # el hospital más cercano de esta localidad (o el de la más cercana)
+        horas = AJ.entero("hospital_horas")
+        self.pasar_horas(horas)
+        j.lesion = {}
+        self.son("curar", cat="interfaz")
+        self.decir(frase("frases_ambulancia", hospital=h.nombre, lesion=x["nombre"], horas=horas, euros=total, hora=self.hora_txt()), True)
+        return True
 
     def vc_opciones_hospital(self, Opcion):
         """En el hospital: que te atiendan la lesión."""

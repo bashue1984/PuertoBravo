@@ -1,0 +1,403 @@
+{
+  "familia_peligro": [
+    {
+      "id": "general",
+      "pts_barrio": 6,
+      "pts_barrios_max": 30,
+      "pts_enemistad": 8,
+      "pts_enemistad_fuerte": 15,
+      "pts_guerra": 10,
+      "pts_conspira": 10,
+      "pts_rival": 6,
+      "pts_rival_fama": 3,
+      "pts_temen": 5,
+      "pts_leyenda": 10,
+      "pts_estrella": 2,
+      "pts_venganza": 5,
+      "pts_chantaje": 2,
+      "pts_chantaje_max": 10,
+      "pts_chivato": 12,
+      "respeto_rep": 30,
+      "calle_dias": 7,
+      "calle_pct": 40,
+      "lejos_pct": 50,
+      "proteger_pct": 60,
+      "escala": 0.5,
+      "prob_max": 35,
+      "pocas": 0.4,
+      "a_menudo": 1.8,
+      "calma_min": 6,
+      "calma_max": 10,
+      "informante_base": 30,
+      "informante_por": 25,
+      "avisos": 3,
+      "escala_min": 1,
+      "escala_max": 2,
+      "aviso_hora_min": 9,
+      "aviso_hora_max": 21,
+      "secuestro_hora_min": 10,
+      "secuestro_hora_max": 20,
+      "proteger_euros": 120,
+      "proteger_frustra": 55,
+      "proteger_lealtad": 0.4,
+      "vende_lealtad": 25,
+      "vende_prob": 50,
+      "fuera_dias": 3,
+      "fuera_afinidad": 2,
+      "fuera_carino": 3,
+      "fuera_animo": 2,
+      "hablar_euros": 1500,
+      "hablar_ok": 60,
+      "hablar_rep": 5,
+      "denuncia_dias": 5,
+      "denuncia_vigilancia": 15,
+      "adelantar_enemigos": 4,
+      "adelantar_paga": 300,
+      "adelantar_rep": 10,
+      "jefe_pct": 35,
+      "rescate_pct": 35,
+      "rescate_min": 2000,
+      "rescate_max": 60000,
+      "negocio_valor": 15000,
+      "plazo_horas": 24,
+      "negocia_rebaja": 15,
+      "negocia_temen": 10,
+      "negocia_leyenda": 10,
+      "negocia_endurece": 35,
+      "endurece_horas": 6,
+      "entrega_desde": 22,
+      "entrega_hasta": 5,
+      "entrega_metros": 8,
+      "entrega_mal": 75,
+      "rescate_oleada1": 3,
+      "rescate_oleada2": 3,
+      "rescate_aparte": 24,
+      "policia_base": 60,
+      "policia_estrella": 15,
+      "policia_prestigio": 5,
+      "policia_vigilancia": 20,
+      "policia_inspeccion": 50,
+      "policia_rep_banda": 15,
+      "chivato_dias": 10,
+      "afinidad_pago": 3,
+      "afinidad_rescate": 10,
+      "afinidad_policia": 4,
+      "afinidad_vencido": -30,
+      "ruptura_afinidad": 30,
+      "animo_pago": -6,
+      "animo_rescate": 10,
+      "animo_policia": -3,
+      "animo_vencido": -20,
+      "fama_rescate": 4,
+      "fama_vencido": 10,
+      "alarma_hijo": 25,
+      "alarma_vencido": 40,
+      "carino_vencido": -10,
+      "peticion_dias": 7,
+      "peticion_si": 3,
+      "peticion_cumple": 8,
+      "peticion_falla": 15,
+      "peticion_no": 8,
+      "motivo_barrios": [
+        "les quitaste {n} barrios"
+      ],
+      "motivo_enemistad": [
+        "estáis enfrentados",
+        "te la tienen jurada",
+        "no te perdonan lo que les hiciste"
+      ],
+      "motivo_guerra": [
+        "estáis en guerra por tus barrios"
+      ],
+      "motivo_conspira": [
+        "ya tramaban algo contra lo tuyo"
+      ],
+      "motivo_rival": [
+        "te la tiene jurada desde {donde}"
+      ],
+      "motivo_fama": [
+        "tu fama ha llegado demasiado lejos",
+        "en la calle todo el mundo sabe quién eres"
+      ],
+      "motivo_chivato": [
+        "saben que hablaste con la policía"
+      ],
+      "sitios_fuera": [
+        "a casa de sus padres, en el pueblo",
+        "con los abuelos, unos días",
+        "con su hermana, a la costa",
+        "a casa de una amiga, en la sierra"
+      ],
+      "tipos_entrega": [
+        "monumento",
+        "muelle",
+        "estacion",
+        "pesca",
+        "desguace"
+      ],
+      "tipos_escondite": [
+        "escondite",
+        "desguace",
+        "proveedor",
+        "contrabando",
+        "exportacion",
+        "muelle"
+      ],
+      "frases_informante": [
+        "Tus informantes te avisan: {quien} pregunta por {n}. Dicen que {motivo}.",
+        "Uno de tus informantes te para en la calle: «Ten cuidado. Los de {quien} andan preguntando por {n}. Dicen que {motivo}.»"
+      ],
+      "frases_amenaza_cede": [
+        "Parece que {quien} se ha olvidado de los tuyos. Por ahora.",
+        "Ya nadie ronda tu casa: {quien} tiene otras cosas en la cabeza."
+      ],
+      "frases_pista_movil": [
+        " Lo que puedes hacer, en el móvil: La calle y la policía, Los tuyos en peligro."
+      ],
+      "frases_voz_h": [
+        "Una voz de hombre, distorsionada",
+        "Una voz de hombre, ronca, que tapa el teléfono con algo"
+      ],
+      "frases_voz_m": [
+        "Una voz de mujer, distorsionada",
+        "Una voz de mujer, fría, que tapa el teléfono con algo"
+      ],
+      "frases_secuestro_pareja": [
+        "Te llama {n}, pero no es su voz la que habla. {voz}: «Tenemos a {n}. Está bien, y seguirá así si haces lo que te decimos. {euros} euros en efectivo. Tienes {horas} horas. Ni policía ni gente tuya.» Cuelgan."
+      ],
+      "frases_secuestro_hijo": [
+        "Llaman del colegio: a la salida nadie ha visto a {n}. Al momento suena tu móvil. {voz}: «{n} está con nosotros, tranquil{o} y sin un rasguño. Nadie le va a tocar. {euros} euros en efectivo y en {horas} horas le tienes en casa. Ni policía ni gente tuya.»"
+      ],
+      "frases_frustrado": [
+        "{guardian} ve un coche parado demasiado rato delante de tu casa y sale a preguntar. Arrancan a toda prisa: era la gente de {quien}. No volverán.",
+        "{guardian} pilla a dos de {quien} forzando tu portal. Salen corriendo: tus vecinos ya saben quién protege esa casa."
+      ],
+      "frases_vendido": [
+        "{guardian}, que tenía que proteger tu casa, se ha vendido a {quien} y ha desaparecido."
+      ],
+      "frases_fuera_nadie": [
+        "Alguien ha forzado tu puerta, pero en casa no había nadie: tu familia sigue fuera."
+      ],
+      "frases_policia_protege": [
+        "Una patrulla de paisano detiene a dos de {quien} que esperaban delante de tu casa. La denuncia ha servido."
+      ],
+      "frases_pagar_elegir": [
+        "Te escriben un sitio y una hora: {lugar}, de noche, entre las {desde} y las {hasta}. Lleva {euros} euros en efectivo, encima, y ve sol{pa}. El GPS te lleva."
+      ],
+      "frases_entrega_dia": [
+        "Aún es de día. La entrega es de noche, entre las {desde} y las {hasta}."
+      ],
+      "frases_entrega_sin_dinero": [
+        "No llevas el dinero encima: hacen falta {euros} euros en efectivo. Sácalo en un banco o en un cajero."
+      ],
+      "frases_entrega_vehiculo": [
+        "Bájate del vehículo: la bolsa se deja a pie."
+      ],
+      "frases_entrega_ok": [
+        "Dejas la bolsa junto a {lugar} y te apartas. Unos pasos, un motor que arranca y, al rato, un coche frena al otro lado de la calle: es {n}.",
+        "Dejas la bolsa donde te dijeron, en {lugar}, y te apartas unos pasos. Alguien pasa en moto, la recoge sin parar y, al poco, ves a {n} cruzando la calle hacia ti."
+      ],
+      "frases_entrega_mal": [
+        "Nadie viene a por la bolsa. Te suena el móvil. {voz}: «Te dijimos sol{pa}. Has venido con {con}. Ahora tienes menos tiempo.» Recoges la bolsa: el dinero sigue siendo tuyo."
+      ],
+      "frases_negocia_ok": [
+        "{voz}: «Está bien. {euros} euros. Ni uno menos.»"
+      ],
+      "frases_negocia_mal": [
+        "{voz}: «¿Regatear? Ahora tienes {horas} horas menos. Y la cifra es la misma.»"
+      ],
+      "frases_policia_ok": [
+        "La policía localiza el escondite y entra al amanecer. {n} sale con una manta por los hombros, sin un rasguño.",
+        "Una unidad especial entra en el escondite sin un tiro. Al rato te llaman de comisaría: {n} está con ellos, a salvo."
+      ],
+      "frases_policia_mal": [
+        "La policía no da con ellos, y ellos sí se enteran de que hablaste. {voz}: «Muy mal. Ahora tienes menos tiempo.»"
+      ],
+      "frases_policia_investiga": [
+        "Y de paso, la policía mira tu vida con lupa: de dónde sale tu dinero, quién entra en tu casa."
+      ],
+      "frases_rescatado": [
+        "Desatas a {n}, que te abraza sin decir nada. Salís de allí juntos."
+      ],
+      "frases_rescatado_hijo": [
+        "Abres la puerta del cuarto del fondo: {n} está sentad{o} en una silla, con una manta. Te ve y corre a abrazarte. No ha oído casi nada."
+      ],
+      "frases_vuelve_casa": [
+        "Al llegar a casa, {n} cierra la puerta con las dos vueltas de llave y se queda un rato apoyad{o} en ella.",
+        "En casa, {n} se da una ducha larga y se queda dormid{o} en el sofá. No quiere hablar todavía."
+      ],
+      "frases_vencido": [
+        "Se ha acabado el plazo. Al rato, una patrulla encuentra a {n} en un banco de {sitio}, asustad{o} pero sin un rasguño. Le soltaron sin más.",
+        "Se acaba el plazo y nadie vuelve a llamar. De madrugada, {n} llama a tu puerta, temblando: le dejaron en una parada de autobús de {sitio}, sin un rasguño."
+      ],
+      "frases_vencido_fama": [
+        "En la calle se dice que no protegiste a los tuyos."
+      ],
+      "frases_te_deja": [
+        "{n} no puede más: «No sé quién eres ni en qué andas metid[o|a], pero yo no vuelvo a pasar por esto.» Se ha terminado."
+      ],
+      "frases_peticion_calle": [
+        "{n} te coge de las manos: «Deja la calle. Por mí, por nosotros. Prométemelo.»",
+        "{n}, muy seri{o}, sin levantar la voz: «O dejas la calle, o esto se acaba. No quiero vivir con miedo.»"
+      ],
+      "frases_peticion_lejos": [
+        "{n}: «No puedo seguir viviendo aquí. Vámonos lejos, a otra ciudad, donde nadie sepa quién eres.»"
+      ],
+      "frases_peticion_si": [
+        "Se lo prometes. {n} asiente, sin terminar de creérselo."
+      ],
+      "frases_peticion_no": [
+        "Le dices que no. {n} no contesta; se va a la otra habitación."
+      ],
+      "frases_peticion_cumple": [
+        "Lo has cumplido. {n} se da cuenta, y se le nota en cómo te mira."
+      ],
+      "frases_peticion_falla": [
+        "{n} se ha enterado: has vuelto a las andadas. «Me lo prometiste.»",
+        "No has cumplido lo que le prometiste a {n}, y lo sabe."
+      ],
+      "frases_hijo_pregunta": [
+        "{n} te pregunta por qué alguien querría hacerle daño a vuestra familia. No sabes qué decirle.",
+        "{n} no quiere dormir con la luz apagada. Te pregunta si esos hombres van a volver.",
+        "{n} te abraza muy fuerte y no te suelta. Luego, bajito, te pregunta si es por tu culpa."
+      ],
+      "frases_proteger": [
+        "{guardian} se queda vigilando tu casa, día y noche. Te costará {euros} euros cada día."
+      ],
+      "frases_proteger_fin": [
+        "{guardian} deja de vigilar tu casa."
+      ],
+      "frases_proteger_impago": [
+        "No te llega para pagar a {guardian}, y deja de vigilar tu casa."
+      ],
+      "frases_fuera": [
+        "Tu familia se va {sitio}, unos días. La casa se queda muy callada."
+      ],
+      "frases_fuera_vuelve": [
+        "Tu familia vuelve a casa. Se oyen otra vez las voces en el pasillo."
+      ],
+      "frases_fuera_nota": [
+        "{n} te llama: echa de menos su casa. ¿Cuándo podrán volver?"
+      ],
+      "frases_hablar_ok": [
+        "{quien} coge el dinero. Por ahora, dejarán en paz a los tuyos."
+      ],
+      "frases_hablar_no": [
+        "{quien} no quiere tu dinero: «No es cuestión de dinero.» Y ahora tienen más prisa."
+      ],
+      "frases_adelanta_ok": [
+        "Has golpeado primero: el escondite de {quien} ya no existe, y nadie volverá a acercarse a los tuyos por ahora."
+      ],
+      "frases_denuncia": [
+        "Denuncias las amenazas en comisaría. Una patrulla vigilará tu casa unos días. Pero te hacen muchas preguntas sobre tu vida."
+      ]
+    }
+  ],
+  "avisos_familia": [
+    {
+      "id": "llamada_muda",
+      "nombre": "Una llamada en silencio",
+      "nivel": 1,
+      "para": "casa",
+      "sonido": "fp_llamada_muda",
+      "frases": [
+        "Suena el teléfono de casa. Al otro lado no habla nadie: solo una respiración, y cuelgan.",
+        "Una llamada de un número oculto. Contestas y nadie dice nada. Al rato, otra vez."
+      ]
+    },
+    {
+      "id": "coche_sigue",
+      "nombre": "Un coche que sigue a tu pareja",
+      "nivel": 1,
+      "para": "pareja",
+      "sonido": "fp_coche_sigue",
+      "frases": [
+        "{n} te cuenta que un coche oscuro l{lo} ha seguido desde el trabajo hasta casa, despacio, sin adelantar.",
+        "{n} está nervios{o}: dice que un coche con dos personas dentro lleva dos días aparcado frente a su portal."
+      ]
+    },
+    {
+      "id": "colegio",
+      "nombre": "Alguien a la salida del colegio",
+      "nivel": 1,
+      "para": "hijo",
+      "sonido": "colegio_timbre",
+      "frases": [
+        "{n} te cuenta que un señor le preguntó en la puerta del colegio cómo se llamaba su padre o su madre. No le contestó.",
+        "La maestra te avisa: alguien que nadie conoce estuvo mirando a {n} a la salida del colegio."
+      ]
+    },
+    {
+      "id": "sobre",
+      "nombre": "Un sobre bajo la puerta",
+      "nivel": 2,
+      "para": "casa",
+      "sonido": "fp_sobre",
+      "frases": [
+        "Alguien ha metido un sobre por debajo de la puerta de {casa}. Dentro, una foto de {n} saliendo de casa. Nada más.",
+        "Un sobre sin remite en el buzón de {casa}: una foto de {n}, de hace unos días, tomada desde lejos."
+      ]
+    },
+    {
+      "id": "pareja_cuenta",
+      "nombre": "Lo que cuenta tu pareja",
+      "nivel": 2,
+      "para": "pareja",
+      "sonido": "fp_llamada_muda",
+      "frases": [
+        "{n} te llama asustad{o}: alguien l{lo} ha parado por la calle y le ha dicho tu nombre. Solo eso, tu nombre, y se ha ido."
+      ]
+    },
+    {
+      "id": "colegio_claro",
+      "nombre": "Preguntan por tu hijo",
+      "nivel": 2,
+      "para": "hijo",
+      "sonido": "colegio_timbre",
+      "frases": [
+        "Del colegio te llaman: alguien ha intentado recoger a {n} diciendo que iba de tu parte. No se lo han dado."
+      ]
+    },
+    {
+      "id": "rondando",
+      "nombre": "Alguien rondando la casa",
+      "nivel": 3,
+      "para": "casa",
+      "sonido": "fp_rondando",
+      "frases": [
+        "De noche se oyen pasos en el portal de {casa}, alguien que se para delante de tu puerta y se va. Esto va en serio.",
+        "Un vecino te avisa: un hombre y una mujer llevan horas mirando las ventanas de {casa}."
+      ]
+    },
+    {
+      "id": "mensaje",
+      "nombre": "El mensaje claro",
+      "nivel": 3,
+      "para": "pareja",
+      "sonido": "fp_sobre",
+      "frases": [
+        "En el parabrisas del coche de {n}, una nota: «Dile a tu pareja que lo sentimos por lo que va a pasar». {n} está temblando."
+      ]
+    },
+    {
+      "id": "llamada_trabajo",
+      "nombre": "Preguntan en su trabajo",
+      "nivel": 2,
+      "para": "pareja",
+      "sonido": "fp_llamada_muda",
+      "frases": [
+        "A {n} le cuentan en el trabajo que alguien ha llamado preguntando a qué hora sale. No dejó nombre."
+      ]
+    },
+    {
+      "id": "coche_puerta",
+      "nombre": "Un coche a la puerta",
+      "nivel": 3,
+      "para": "casa",
+      "sonido": "fp_coche_sigue",
+      "frases": [
+        "Un coche con las luces apagadas lleva toda la noche parado frente a {casa}. Cuando sales a mirar, arranca despacio."
+      ]
+    }
+  ]
+}

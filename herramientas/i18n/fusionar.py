@@ -22,7 +22,7 @@ MARCA_ES = re.compile(r"\[[a-záéíóú]*\|[a-záéíóú]*\]")
 PALABRAS_ES = re.compile(r"\b(que|los|las|del|para|con|una|está|tienes|puedes|pero|cuando|también|más)\b", re.I)
 
 
-GENERO = {"{o}", "{a}", "{e}", "{os}", "{as}"}                          # terminaciones de género del español: en otro idioma pueden sobrar
+GENERO = {"{o}", "{a}", "{e}", "{os}", "{as}", "{lo}", "{pa}"}                          # terminaciones de género del español: en otro idioma pueden sobrar
 
 
 def huecos(t):

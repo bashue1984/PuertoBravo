@@ -314,7 +314,10 @@ def test_con_fama_la_gente_pide_entrar(robot, monkeypatch):
     ok, frase = p.bp_aceptar_candidato(c)
     assert ok and j.banda == 2 and p.banda_fichas()[-1]["n"] == c["n"] and p.banda_fichas()[-1]["rango"] == "novato"
     assert j.dinero == 1000 - p.bp_precio_candidato()
-    p._bp_candidatos([])
+    for _ in range(40):                                  # el mismo tope del 80 por ciento: se repite hasta que llega
+        p._bp_candidatos([])
+        if p.bp()["candidatos"]:
+            break
     d = p.bp()["candidatos"][0]
     assert "no" in p.bp_rechazar_candidato(d) and not p.bp()["candidatos"]
     # se cansan de esperar

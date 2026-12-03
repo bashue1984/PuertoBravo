@@ -1,0 +1,472 @@
+{
+  "proteccion_barrios": [
+    {
+      "id": "general",
+      "suaves_pct": 50,
+      "duras_pct": 170,
+      "queja_lealtad": 4,
+      "cierre_pct": 12,
+      "cierres_max": 4,
+      "reabre_dias": 4,
+      "denuncia_multa": 250,
+      "revuelta_lealtad": 30,
+      "revuelta_dias": 1,
+      "alianza_lealtad": 50,
+      "alianza_fuerza": 15,
+      "alianza_lealtad_resta": 8,
+      "rep_revuelta": 6,
+      "cantidad_max": 5000,
+      "banda_todos_pct": 50,
+      "frases_queja": [
+        "En {barrio} los vecinos se quejan de lo que les cobras: «Así no hay quien levante la persiana».",
+        "Te llega que en {barrio} no se habla de otra cosa: lo que pagan por la protección es un abuso."
+      ],
+      "frases_cierre": [
+        "Un comercio de {barrio} ha bajado la persiana para siempre: no le salían las cuentas con lo que le cobras. El barrio te dará menos.",
+        "En {barrio} cierra una tienda de toda la vida. Dicen que por lo que pagaba de protección."
+      ],
+      "frases_reabre": [
+        "En {barrio} vuelve a abrir uno de los comercios que habían cerrado.",
+        "Hay un local nuevo en {barrio}: con lo que cobras ahora, alguien se atreve a abrir."
+      ],
+      "frases_denuncia_multa": [
+        "Un comerciante de {barrio} te ha denunciado por extorsión: {euros} euros de multa y queda en tu ficha.",
+        "En {barrio} alguien se ha hartado y ha ido a la policía. Te cae una multa de {euros} euros."
+      ],
+      "frases_denuncia_detenido": [
+        "Un comerciante de {barrio} ha denunciado a {n}, que cobraba allí: se lo han llevado detenido.",
+        "La policía se lleva a {n} en {barrio}: un comerciante lo ha denunciado por lo que le cobra."
+      ],
+      "frases_alianza": [
+        "{banda} se ha aliado con los vecinos de {barrio}: les prometen cobrar menos si les ayudan a echarte.",
+        "Los vecinos de {barrio}, hartos de pagar, le han abierto la puerta a {banda}. Vigila ese barrio."
+      ],
+      "frases_revuelta_aviso": [
+        "Los vecinos de {barrio} se están organizando contra ti. Si no bajas el precio de la protección antes de la próxima medianoche, habrá revuelta.",
+        "En {barrio} hay asamblea de vecinos, y no es para darte las gracias. Baja lo que cobras antes de medianoche o se levantarán."
+      ],
+      "frases_revuelta": [
+        "Revuelta en {barrio}: los vecinos salen a la calle con cacerolas y echan a los tuyos. El barrio ya no es tuyo.",
+        "{barrio} se levanta contra ti. Nadie te paga ya nada allí: has perdido el barrio."
+      ],
+      "frases_revuelta_calma": [
+        "En {barrio} se calman los ánimos: con lo que cobras ahora, los vecinos lo dejan estar.",
+        "Los vecinos de {barrio} desconvocan la protesta. Por esta vez."
+      ],
+      "frases_gracias": [
+        "En {barrio} se habla bien de ti: con lo poco que cobras, los vecinos te tienen aprecio.",
+        "Los comerciantes de {barrio} te saludan al pasar: pagan poco y lo saben."
+      ],
+      "frases_banda_poco": [
+        "Los tuyos protestan: con lo poco que se cobra en tus barrios, a ellos apenas les llega nada.",
+        "Hay malas caras en la banda: con la protección tan barata, la comisión de cada uno es una miseria."
+      ]
+    }
+  ],
+  "niveles_proteccion": [
+    {
+      "id": "baja",
+      "nombre": "baja",
+      "pct": 60,
+      "barrio": 1.0,
+      "banda": -1.0,
+      "queja": 0,
+      "cierre": 0,
+      "denuncia": 0,
+      "alianza": 0,
+      "revuelta": 0,
+      "desc": "Cobras poco: los vecinos te aprecian y su lealtad sube, pero a los tuyos les toca menos y se enfrían."
+    },
+    {
+      "id": "normal",
+      "nombre": "normal",
+      "pct": 100,
+      "barrio": 0,
+      "banda": 0,
+      "queja": 0,
+      "cierre": 0,
+      "denuncia": 0,
+      "alianza": 0,
+      "revuelta": 0,
+      "desc": "Lo de siempre: nadie se queja y nadie da las gracias."
+    },
+    {
+      "id": "alta",
+      "nombre": "alta",
+      "pct": 140,
+      "barrio": -1.5,
+      "banda": 0.5,
+      "queja": 20,
+      "cierre": 5,
+      "denuncia": 4,
+      "alianza": 3,
+      "revuelta": 0,
+      "desc": "Cobras más: los vecinos se quejan y se enfrían, y algún comercio puede cerrar o denunciarte."
+    },
+    {
+      "id": "abusiva",
+      "nombre": "abusiva",
+      "pct": 200,
+      "barrio": -4.0,
+      "banda": 1.0,
+      "queja": 55,
+      "cierre": 14,
+      "denuncia": 10,
+      "alianza": 10,
+      "revuelta": 25,
+      "desc": "Un abuso: el barrio se harta deprisa, cierran comercios, llueven denuncias, otra banda puede aliarse con los vecinos y, si el barrio ya no te quiere, hay revuelta."
+    }
+  ],
+  "prestamo_vehiculos": [
+    {
+      "id": "general",
+      "dias": 1,
+      "comision_pct": 25,
+      "control_pct": 7,
+      "accidente_pct": 6,
+      "fuga_lealtad": 35,
+      "fuga_pct": 35,
+      "dano_min": 15,
+      "dano_max": 45,
+      "perdida_accidente_pct": 25,
+      "lealtad_bien": 2,
+      "merito": 2,
+      "riesgo_bajo_pct": 50,
+      "riesgo_alto_pct": 170,
+      "ganancia_minima_pct": 100,
+      "frases_sale": [
+        "{n} coge las llaves de {veh}, carga {u} unidades y sale hacia {destino}. Vuelve mañana a medianoche.",
+        "{n} arranca {veh} con {u} unidades bien escondidas. Rumbo a {destino}; mañana a medianoche estará de vuelta."
+      ],
+      "frases_vuelve": [
+        "{n} vuelve de {destino} con {veh}: ha vendido {u} unidades y te da {euros} euros, ya sin su parte.",
+        "Ya está aquí {n}. En {destino} se ha vendido todo: {euros} euros para ti, y {veh} de vuelta en su sitio."
+      ],
+      "frases_sisa": [
+        "Las cuentas de {n} no cuadran del todo: falta algo, pero no dice nada.",
+        "{n} te da menos de lo que debería. Se ha quedado con una parte."
+      ],
+      "frases_control": [
+        "Control de la policía camino de {destino}: a {n} le han encontrado la mercancía. Se quedan {veh} y a {n} se lo llevan detenido.",
+        "{n} no ha pasado el control de {destino}: mercancía y {veh} incautados, y {n} detenido."
+      ],
+      "frases_accidente": [
+        "{n} ha tenido un accidente con {veh} camino de {destino}. Ha salvado parte de la mercancía, pero el vehículo vuelve tocado.",
+        "Un golpe en la carretera: {veh} vuelve con abolladuras y {n} ha perdido algo de mercancía por el camino."
+      ],
+      "frases_fuga": [
+        "{n} no ha vuelto de {destino}. Ni contesta ni volverá: se ha quedado con la mercancía, con el dinero y con {veh}.",
+        "De {n} nunca más se supo: desapareció en {destino} con {veh} y todo lo que llevaba."
+      ],
+      "frases_sin_sitio": [
+        "{veh} no tiene dónde guardarse: {n} lo deja en el desguace y te da {euros} euros por él."
+      ]
+    }
+  ],
+  "clases_prestamo": [
+    {
+      "id": "tierra",
+      "nombre": "por carretera",
+      "carga": 40,
+      "ganancia_pct": 100,
+      "control_pct": 100,
+      "accidente_pct": 100
+    },
+    {
+      "id": "barco",
+      "nombre": "por mar",
+      "carga": 70,
+      "ganancia_pct": 112,
+      "control_pct": 70,
+      "accidente_pct": 110
+    },
+    {
+      "id": "aire",
+      "nombre": "por el aire",
+      "carga": 30,
+      "ganancia_pct": 125,
+      "control_pct": 45,
+      "accidente_pct": 140
+    }
+  ],
+  "localidades_prestamo": [
+    {
+      "mapa": "puerto_bravo",
+      "ganancia_pct": 125,
+      "control_pct": 120
+    },
+    {
+      "mapa": "san_lucero",
+      "ganancia_pct": 135,
+      "control_pct": 110
+    },
+    {
+      "mapa": "monteferro",
+      "ganancia_pct": 150,
+      "control_pct": 130
+    },
+    {
+      "mapa": "cala_brava",
+      "ganancia_pct": 130,
+      "control_pct": 70
+    },
+    {
+      "mapa": "villaseca",
+      "ganancia_pct": 135,
+      "control_pct": 60
+    },
+    {
+      "mapa": "fuentefria",
+      "ganancia_pct": 140,
+      "control_pct": 55
+    },
+    {
+      "mapa": "isla_tortuga",
+      "ganancia_pct": 175,
+      "control_pct": 45,
+      "solo": [
+        "barco",
+        "aire"
+      ]
+    }
+  ],
+  "tareas_grupo": [
+    {
+      "id": "general",
+      "aviso_marcados": 10,
+      "frases_hecho": [
+        "Hecho: {lista} ya tienen su tarea: {tarea}.",
+        "Dicho y hecho. {lista}: {tarea}."
+      ],
+      "frases_quitar": [
+        "{lista} dejan lo que hacían. Siguen en la banda y vienen cuando llamas.",
+        "Se acabó la tarea para {lista}."
+      ]
+    }
+  ],
+  "antiguo_dueno": [
+    {
+      "id": "general",
+      "fama_amenaza": 30,
+      "azar_amenaza": 10,
+      "silencio_pct": 8,
+      "silencio_rencor": 35,
+      "silencio_dias": 7,
+      "susto_horas": 2,
+      "susto_policia": 25,
+      "susto_botin_min": 80,
+      "susto_botin_max": 400,
+      "susto_delito": 2,
+      "trabajo_rencor": 45,
+      "parte_rencor": 30,
+      "rechazo_rencor": 8,
+      "pandilleros_rencor": 50,
+      "pandilleros_n": 3,
+      "pandilleros_salud": 70,
+      "pandilleros_rencor_baja": 40,
+      "multa_pct": 6,
+      "visita_horas": 1,
+      "denuncia_pocas_pct": 40,
+      "denuncia_muchas_pct": 170,
+      "frases_visita_baja": [
+        "Le haces una visita a {dueno}. Escucha sin levantar la vista y, al final, asiente: no va a dar problemas.",
+        "{dueno} te abre la puerta, te oye y traga saliva. Ha entendido el mensaje."
+      ],
+      "frases_visita_sube": [
+        "{dueno} te aguanta la mirada: «A mí no me asusta nadie». Le has picado el orgullo.",
+        "La visita sale al revés: {dueno} te echa de su casa y jura que esto no se queda así."
+      ],
+      "frases_denuncia": [
+        "{dueno} ha ido a la policía a contar tu visita: {euros} euros de multa, y queda en tu ficha.",
+        "Al día siguiente te llega una citación: {dueno} te ha denunciado por amenazas. {euros} euros de multa."
+      ],
+      "frases_silencio": [
+        "Le das a {dueno} un sobre con {euros} euros. Lo coge sin contarlo. Durante unos días no dirá nada.",
+        "{dueno} se guarda los {euros} euros y te da la mano. Mientras le dure, no abrirá la boca."
+      ],
+      "frases_susto": [
+        "Entras de noche en casa de {dueno} y te llevas {euros} euros de un cajón. Cuando lo descubra, sabrá que puedes entrar cuando quieras.",
+        "Le dejas la casa revuelta a {dueno} y te llevas {euros} euros. El mensaje está claro."
+      ],
+      "frases_susto_pillado": [
+        "Un vecino te ve salir de casa de {dueno} y llama a la policía.",
+        "Salta la alarma en casa de {dueno}: la policía viene para aquí."
+      ],
+      "frases_trabajo_si": [
+        "{dueno} se lo piensa y acepta: llevará {local} de encargado para ti. Al menos sigue en su sitio.",
+        "«Mejor esto que nada», dice {dueno}. Desde hoy es tu encargado en {local}."
+      ],
+      "frases_parte_si": [
+        "{dueno} acepta volver a llevar {local} y pagarte tu parte. Se le ve más tranquilo.",
+        "Trato hecho: {dueno} vuelve detrás de su mostrador y tú cobras tu parte cada noche."
+      ],
+      "frases_rechaza": [
+        "{dueno} no quiere nada tuyo: «Antes cierro que trabajar para ti».",
+        "{dueno} se ríe en tu cara. No hay trato."
+      ],
+      "frases_pandilleros": [
+        "Te enteras de dónde se reúnen los que ha contratado {dueno}: en {lugar}. Ve allí y que no quede ninguno.",
+        "Los matones de {dueno} paran en {lugar}. Si vas tú primero, se acabó el problema."
+      ],
+      "frases_pandilleros_fin": [
+        "Los matones de {dueno} no volverán. A {dueno} se le han acabado las ideas.",
+        "Sin su gente, {dueno} ya no tiene con qué recuperar {local}."
+      ]
+    }
+  ],
+  "caracteres_dueno": [
+    {
+      "id": "cobarde",
+      "nombre": "cobarde",
+      "amenaza": -35,
+      "susto": -45,
+      "denuncia": 6,
+      "dinero": 0.8,
+      "acepta": 70
+    },
+    {
+      "id": "orgulloso",
+      "nombre": "orgulloso",
+      "amenaza": 15,
+      "susto": 20,
+      "denuncia": 30,
+      "dinero": 1.6,
+      "acepta": 25
+    },
+    {
+      "id": "rencoroso",
+      "nombre": "rencoroso",
+      "amenaza": 5,
+      "susto": -10,
+      "denuncia": 20,
+      "dinero": 1.2,
+      "acepta": 20
+    },
+    {
+      "id": "practico",
+      "nombre": "práctico",
+      "amenaza": -15,
+      "susto": -20,
+      "denuncia": 10,
+      "dinero": 0.7,
+      "acepta": 85
+    }
+  ],
+  "reserva_policia": [
+    {
+      "id": "general",
+      "rango_minimo": 2,
+      "ciudadania_minima": 55,
+      "prob_pocos": 15,
+      "prob_normal": 35,
+      "prob_muchos": 70,
+      "hora_min": 9,
+      "hora_max": 20,
+      "caduca_horas": 4,
+      "placa_bono": 10,
+      "placa_bono_max": 60,
+      "ciudadania_cumplido": 1.5,
+      "fallos_baja": 3,
+      "placas": [
+        "1=la placa de agente especial",
+        "5=la placa especial de plata",
+        "12=la placa especial de oro"
+      ],
+      "personas": [
+        "Ramiro el Sastre",
+        "una mujer con gabardina gris",
+        "el contable de la naviera",
+        "Nieves Arroyo",
+        "un hombre con muletas",
+        "la abogada Prados",
+        "el Rubio",
+        "Encarna la del quiosco"
+      ],
+      "frases_pase": [
+        "El comisario firma tu pase a la reserva: «No dejes tu trabajo. Cuando te necesitemos, te llamaremos».",
+        "Te dan un número de teléfono que no sale en ninguna guía. Ya eres agente especial de la reserva."
+      ],
+      "frases_llamada": [
+        "Te llama la comisaría, desde un número oculto: tienen un encargo especial para ti. {encargo}. Pagan {euros} euros. Lo tienes en el móvil, arriba del todo.",
+        "Mensaje cifrado de la comisaría: «{encargo}». {euros} euros. Contesta desde el móvil antes de unas horas."
+      ],
+      "frases_caduca": [
+        "La comisaría ha pasado el encargo a otro agente: no contestaste a tiempo.",
+        "El encargo especial ya no está: se lo han dado a otro."
+      ],
+      "frases_cumplido": [
+        "Encargo especial cumplido. La comisaría te ingresa {euros} euros: «Buen trabajo».",
+        "La central confirma: encargo cumplido. {euros} euros para ti."
+      ],
+      "frases_placa": [
+        "El comisario te entrega {placa}. Desde hoy te pagan más por cada encargo.",
+        "Te llega {placa}, con tu nombre grabado. No lo enseñes por ahí."
+      ],
+      "frases_baja": [
+        "La comisaría te da de baja en la reserva: con antecedentes, no puedes seguir.",
+        "Te llaman para decirte que tu pase a la reserva queda anulado."
+      ],
+      "frases_nivel": [
+        "Central: con lo que llevas resuelto, desde hoy te pasamos avisos más duros. Y se pagan mejor.",
+        "La central sube tu nivel: avisos de más riesgo, menos margen y más paga."
+      ]
+    }
+  ],
+  "encargos_especiales": [
+    {
+      "id": "seguimiento",
+      "tipo": "seguir",
+      "nombre": "Un seguimiento",
+      "paga": 380,
+      "texto": "Ve a {lugar} y sigue a {persona} sin que te descubra hasta donde vaya. Guíate por sus pasos; la O te dice a cuánto va."
+    },
+    {
+      "id": "vigilancia",
+      "tipo": "vigilar",
+      "nombre": "Una vigilancia",
+      "paga": 300,
+      "segundos": 45,
+      "texto": "Vigila {lugar} desde cerca, sin que te vean. Cuando oigas pasos que se acercan, quédate quiet[o|a] o agáchate con la X.",
+      "resultado": "Lo tienes: has visto quién entra y quién sale. La comisaría ya sabe lo que necesitaba."
+    },
+    {
+      "id": "detencion",
+      "tipo": "perseguir",
+      "nombre": "Una detención",
+      "paga": 450,
+      "modelo": "sedan",
+      "texto": "{persona} va a huir en coche desde {lugar}. Persíguele y para el coche a golpes. Pulsa Q para fijarlo."
+    },
+    {
+      "id": "testigo",
+      "tipo": "escoltar",
+      "nombre": "Proteger a un testigo",
+      "paga": 420,
+      "texto": "Recoge en {lugar} a {persona}, testigo protegido, y acompáñale sin perderle hasta {destino}."
+    }
+  ],
+  "avisos_progreso": [
+    {
+      "id": "general",
+      "cada": 5,
+      "nivel_max": 8,
+      "paga_por_nivel": 8,
+      "plazo_por_nivel": 4,
+      "plazo_minimo_pct": 60,
+      "extra_cada": 3,
+      "extra_max": 2,
+      "suave_pct": 50
+    }
+  ],
+  "duracion_dia": [
+    {
+      "id": "general",
+      "corto": 36,
+      "normal": 48,
+      "largo": 72,
+      "muy_largo": 96,
+      "minimo": 20,
+      "maximo": 240
+    }
+  ]
+}

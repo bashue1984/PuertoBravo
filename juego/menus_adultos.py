@@ -406,6 +406,7 @@ def vida_social(p, directo=None):
                       Opcion(tr("Hacerle un regalo") if cara else tr("Mandarle un regalo a domicilio"), menu_regalo,
                              ayuda=tr("En mano, como siempre. A domicilio cuesta el envío y se agradece algo menos."))]
             lista += __import__("juego.menus_mente_vida", fromlist=["x"]).opciones_ficha_social(p, pid, pers)      # hablarle de algo y sus gustos (vida_sigue.py)
+            lista += __import__("juego.social_foro", fromlist=["x"]).opciones_ficha(p, pid, pers, lambda: mf.refrescar(False))      # que te lleve, su coche y su sueño (1.8.3)
             if herida:
                 lista.append(Opcion(tr("Pedirle perdón"), exige(lambda: (encuentros.pedir_perdon(p, pers), mf.refrescar(False))),
                                     ayuda=tr("En persona, una vez al día. Si te escucha, la herida se cierra antes; si no, insistir hoy no sirve.")))
@@ -438,7 +439,11 @@ def vida_social(p, directo=None):
                                     ayuda=tr("Planes para parejas: un paseo sin rumbo, el cine, una cena, una travesía en barco, una tarde de playa... Cada uno se cuenta con una escena distinta cada vez. Uno al día.")))
                 lista.append(Opcion(tr('Darle dinero a {nombre} para que se compre algo').format(nombre=(pers['nombre'])), lambda: convivencia.menu_dinero(p, pers, al_terminar=lambda: mf.refrescar(False)),
                                     ayuda=tr("Le das algo de dinero, a tu elección. Os acerca más cuanto más le das, una vez al día, y al día siguiente te cuenta qué se compró.")))
-                if j.convive == pid:
+                from . import mudanza
+                lista += mudanza.opciones_ficha(p, pers, lambda: mf.refrescar(False))     # mudarte a su casa, su propuesta o irte de ella (issue 83)
+                if j.convive == pid and p.mud_vive_en_su_casa():
+                    pass                                         # vives en su casa: lo dice mudanza.py, justo arriba
+                elif j.convive == pid:
                     casa = p.casa_comun()
                     lista.append(Opcion(tr('Vive contigo, en {v}').format(v=(p.nombre_lugar(casa) if casa else tr('tu casa'))) + (". " + p.peticion_txt() if p.peticion_txt() else "") + tr(". Intro para mudaros a otra casa tuya"),
                                         lambda: convivencia.menu_mudanza(p, pers, al_terminar=lambda: mf.refrescar(False)),

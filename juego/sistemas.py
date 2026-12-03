@@ -1299,7 +1299,8 @@ def visita_con_acompanante(p, lugar):
             if encuentros.vivir_cita(p, pers, act, lugar):
                 a["puntos"] += 2
             return
-    if lugar.tipo == "casa" and lugar.id in p.j.propiedades and (a["puntos"] or a["metros"] > 60):
+    from .mudanza import es_hogar
+    if es_hogar(p, lugar) and (a["puntos"] or a["metros"] > 60):     # una casa tuya, o la de tu pareja si vives allí (mudanza.py)
         # a casa juntos: si vivís aquí, el paseo termina dentro; si no, se despide en la puerta (issue 29)
         vive = getattr(p.j, "convive", None) == a["pid"] and getattr(p.j, "convive_casa", None) == lugar.id
         p._llegais_juntos = a["pid"] if vive else None

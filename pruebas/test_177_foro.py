@@ -21,10 +21,8 @@ def test_con_la_salud_llena_no_se_gasta_el_botiquin(robot):
 
 
 def test_el_desodorante_es_para_asearte():
-    import inspect
     from juego import compra
-    fuente = inspect.getsource(compra)
-    assert 'tr("Para asearte") if _num(prod, "aseo") > 0' in fuente
+    assert compra.clase({"aseo": 25}) == "aseo" and compra.uso_txt({"aseo": 25}) == "para asearte"      # 1.8.3: ya no «para comer tal cual»
     assert compra.comestible({"aseo": 25})                          # se usa desde lo que llevas, pero no se come
 
 

@@ -192,7 +192,33 @@ def _num(d, k, serie=0.0):
 
 
 def comestible(prod):
+    """¿Se usa tal cual, desde lo que llevas encima? Lo que se come o se bebe, y también lo de aseo (que no es comida: de_aseo)."""
     return any(_num(prod, k) > 0 for k in ("hambre", "sed", "salud", "animo", "aseo"))
+
+
+def de_aseo(prod):
+    """Lo de la droguería (desodorante, toallitas, colonia, perfume...): se usa para asearte, no se come ni se bebe."""
+    return _num(prod, "aseo") > 0 and _num(prod, "hambre") <= 0 and _num(prod, "sed") <= 0
+
+
+def clase(prod):
+    """Qué clase de cosa es, para decir bien lo que se hace con ella (1.8.3, foro: el desodorante salía «para comer tal
+    cual»): aseo, bebida, comida (se come tal cual) o cocinar (un ingrediente). Vale con un producto o con lote_info."""
+    if de_aseo(prod):
+        return "aseo"
+    if not comestible(prod):
+        return "cocinar"
+    return "bebida" if prod.get("bebida") else "comida"
+
+
+def uso_txt(prod):
+    """Para qué es, en minúscula: para asearte, para beber tal cual, para comer tal cual, para cocinar."""
+    return {"aseo": tr("para asearte"), "bebida": tr("para beber tal cual"), "comida": tr("para comer tal cual"), "cocinar": tr("para cocinar")}[clase(prod)]
+
+
+def verbo_txt(prod):
+    """Lo que hace Intro con ello: usar, beber o comer."""
+    return {"aseo": tr("usar"), "bebida": tr("beber"), "comida": tr("comer"), "cocinar": tr("cocinar")}[clase(prod)]
 
 
 def _cuantos(n, uno, varios):
@@ -290,7 +316,9 @@ class Compra:
         """Lo que dice F1 sobre un producto: para qué sirve, dónde se guarda y cuánto aguanta."""
         partes = [prod.get("desc") or ""]
         usan = [r["nombre"].lower() for r in recetas(self) if prod["id"] in r["ingredientes"]]
-        if comestible(prod):
+        if de_aseo(prod):
+            partes.append(tr('Se usa desde lo que llevas encima, en el móvil, Inventario: te asea un poco{animo}.').format(animo=tr(" y sube el ánimo") if _num(prod, "animo") > 0 else ""))
+        elif comestible(prod):
             partes.append(tr('{v} sin cocinar: {efecto_txt}.').format(v=(tr('Se bebe') if prod.get('bebida') else tr('Se come')), efecto_txt=(efecto_txt(prod))))
         partes.append(tr('Entra en: {_junta}.').format(_junta=(_junta(usan))) if usan else tr("No entra en ninguna receta."))
         dias = int(_num(prod, "caduca"))
@@ -501,7 +529,7 @@ class Compra:
 
     def limpiar_despensas(self):
         """Las casas que ya no son tuyas se llevan su despensa."""
-        for cid in [c for c in self.j.despensa if c not in self.j.propiedades]:
+        for cid in [c for c in self.j.despensa if c not in self.j.propiedades and not (c == self.j.convive_casa and self.j.convive)]:     # la de tu pareja, si vives allí, se queda
             del self.j.despensa[cid]
 
     def pasar_lote(self, origen, destino, lote, n, tope):
@@ -756,7 +784,8 @@ class Tienda(sistemas.Local):
                     t += tr(", de oferta")
                 if p.agotado(self.l, prod):
                     return tr('{nombre}: hoy no queda').format(nombre=(prod['nombre']))
-                t += ". " + (tr("Para asearte") if _num(prod, "aseo") > 0 else (tr("Para beber") if prod.get("bebida") else tr("Para comer")) + tr(" tal cual") if comestible(prod) else tr("Para cocinar"))
+                u = uso_txt(prod)
+                t += ". " + u[:1].upper() + u[1:]
                 return t + (tr('. En la cesta: {v}').format(v=(self.cesta[prod['id']])) if self.cesta.get(prod["id"]) else "")
             return f
 

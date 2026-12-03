@@ -71,6 +71,83 @@ CARPETA_SERVIDOR = "servidor"
 VIVO_SERVIDOR = ("en_marcha", "datos_servidor")
 ARCHIVOS_VIVOS_SERVIDOR = ("servidor.conf", "parar.txt")
 RAROS = '%"!^&'                                 # símbolos que un .bat no lleva bien en una ruta
+# Archivos y carpetas que traían versiones anteriores y la actual ya no usa. La instalación copia encima y nunca borra
+# (salvo lib y data\datos, que se reflejan enteros), así que esto se quedaba para siempre: la guía vieja del servidor
+# confundía a quien la abría, y un documento que ya no existe se seguía leyendo como si estuviera al día.
+# El instalador los borra al terminar de copiar, y el propio juego otra vez al abrirse tras actualizar (para quien venga de
+# una versión cuyo instalador aún no sabía hacerlo). Rutas relativas a la carpeta del juego, con barras «/».
+# Para mantenerla: cuando una versión deje de repartir algo, se añade aquí. Lo de la carpeta servidor sale además de
+# VIEJO en herramientas/preparar_carpeta_servidor.py (una prueba comprueba que estén todos).
+OBSOLETOS = (
+    "servidor/documentacion.html",            # la guía del servidor de antes: ahora es documentacion_es.html
+    "data/docs/crear_mods.html",              # la guía de mods de antes: ahora son editor_mods_<idioma>.html
+    "data/docs/novedades_pt.html",            # las novedades van solo en español y en inglés; los demás idiomas leen las inglesas
+    "data/docs/novedades_pl.html",
+    "data/voces_serie",                       # las voces de serie van en data/voces desde hace tiempo
+)
+# Lo que es de quien juega o lo pone un componente: nunca se borra, aunque alguien lo ponga en OBSOLETOS por error.
+PROTEGIDOS_DATA = ("partidas", "config", "mis_opciones", "mods", "musica", "mi_musica", "radio", "voces", "voces_generadas", "phonon",
+                   "sonidos", "idiomas", "ia_local", "logs", "actualizacion", "propias", "informes_fallo", "componentes.json")
+
+
+def _de_un_componente(programa):
+    """Las rutas (relativas, con «/» y en minúsculas) que algún componente instalado apunta como suyas en data/componentes.json."""
+    suyos = set()
+    try:
+        with open(os.path.join(programa, "data", "componentes.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        for lista in (d.get("archivos") or {}).values():
+            for rel in lista if isinstance(lista, list) else ():
+                if isinstance(rel, str):
+                    suyos.add(rel.replace("\\", "/").lower())
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    return suyos
+
+
+def obsoleto_borrable(rel, programa=None):
+    """¿Se puede borrar esta ruta obsoleta? No si se sale de la carpeta, toca algo de quien juega, del servidor vivo, o es de un componente."""
+    rel = str(rel).replace("\\", "/").strip("/")
+    partes = [p for p in rel.split("/") if p]
+    if not partes or ".." in partes or ":" in rel or any(c in rel for c in RAROS):
+        return False
+    bajo = [p.lower() for p in partes]
+    if bajo[0] in INTOCABLES or bajo[0] in ("lib",):
+        return False
+    if bajo[0] == "data" and (len(bajo) < 2 or bajo[1] in PROTEGIDOS_DATA or bajo[1] in INTOCABLES or bajo[1] == "datos"):
+        return False
+    if bajo[0] == CARPETA_SERVIDOR and (len(bajo) < 2 or bajo[1] in VIVO_SERVIDOR or bajo[1] in ARCHIVOS_VIVOS_SERVIDOR):
+        return False
+    if programa is not None and "/".join(bajo) in _de_un_componente(programa):
+        return False
+    return True
+
+
+def obsoletos_a_borrar(programa=None):
+    """Las rutas de OBSOLETOS que se pueden borrar sin riesgo, con barras de Windows (para el instalador)."""
+    return [r.replace("/", "\\") for r in OBSOLETOS if obsoleto_borrable(r, programa)]
+
+
+def borrar_obsoletos(programa=None):
+    """Borra lo obsoleto que quede en la carpeta del juego. Devuelve lo que ha borrado. Nunca toca nada del jugador."""
+    from . import registro
+    programa = programa or carpeta_programa()
+    borrados = []
+    for rel in obsoletos_a_borrar(programa):
+        ruta = os.path.join(programa, *rel.split("\\"))
+        try:
+            if os.path.isdir(ruta) and not os.path.islink(ruta):
+                shutil.rmtree(ruta)
+            elif os.path.isfile(ruta):
+                os.remove(ruta)
+            else:
+                continue
+            borrados.append(rel)
+        except OSError:
+            continue
+    if borrados:
+        registro.info("actualizar", "Archivos de versiones anteriores borrados", archivos=", ".join(borrados))
+    return borrados
 
 
 def de_windows(nombre):
@@ -618,6 +695,14 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
     lineas += paso("copiar_nueva", f'{robocopy} "%NUEVA%" "%APP%" /e /xd {excluir} /xf {" ".join(ARCHIVOS_VIVOS_SERVIDOR)} /r:3 /w:1 {callado}')
     lineas += paso("copiar_lib", f'{robocopy} "%NUEVA%\\lib" "%APP%\\lib" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\lib")
     lineas += paso("copiar_datos", f'{robocopy} "%NUEVA%\\data\\datos" "%APP%\\data\\datos" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\data\\datos")
+    # Lo que la versión nueva ya no usa (OBSOLETOS): se borra al
+    # terminar de copiar, y nunca nada de quien juega ni de un componente (obsoleto_borrable).
+    lineas += ["set PASO=borrar_obsoletos", apunta("PASO borrar_obsoletos")]
+    for rel in obsoletos_a_borrar(programa or carpeta_programa()):
+        if rel.lower() == "data\\voces_serie":
+            continue                                        # ya lo borra la línea de siempre, justo debajo
+        ruta = "%APP%\\" + rel
+        lineas.append(f'if exist "{ruta}\\" (rmdir /s /q "{ruta}") else if exist "{ruta}" del /f /q "{ruta}"')
     lineas += [
         'if exist "%APP%\\data\\voces_serie" rmdir /s /q "%APP%\\data\\voces_serie"',     # las voces van ahora en data\voces
         'rmdir /s /q "%NUEVA%"',

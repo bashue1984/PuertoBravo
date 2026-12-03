@@ -221,6 +221,13 @@ class Catalogo:
         if ref == "riesgo_mezcla":
             from .esquema_sustancias import RIESGOS
             return list(RIESGOS)
+        if ref in ("vivienda_pareja", "norma_casa"):              # mudarte a casa de tu pareja: las viviendas y las normas (issue 83)
+            clave = "viviendas_pareja" if ref == "vivienda_pareja" else "normas_casa"
+            out = {x["id"]: str(x.get("nombre", x["id"])) for x in b.get(clave, []) if x.get("id")}
+            for x in sec.get(clave, []):
+                if x.get("id"):
+                    out[x["id"]] = str(x.get("nombre", x["id"])) + tr(", del mod")
+            return sorted(out.items(), key=lambda e: e[1].lower())
         if ref == "habilidad":
             return [("conduccion", tr("Conducción")), ("punteria", tr("Puntería")), ("resistencia", tr("Resistencia")), ("pesca", tr("Pesca"))]
         if ref == "vendible":                                    # lo que una tienda puede vender además de comida

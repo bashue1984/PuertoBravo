@@ -1179,6 +1179,7 @@ def menu_local(p, l):
             return []
         c = clase_de(p, l) or {}
         lista = [Opcion(lambda: estado_txt(p, l, estado(p, l) or e), ayuda=tr("Cómo va: quién lo lleva, lo que da y lo que trama el dueño de antes."))]
+        lista += __import__("juego.antiguo_dueno", fromlist=["x"]).opcion_local(p, l)       # tener a raya al dueño de antes (1.8.3)
         if e.get("amenaza"):
             lista.append(Opcion(tr("Defenderlo ahora de {banda}").format(banda=e["amenaza"]["banda"]), h(defender, cerrar=True), callado=True,
                                 ayuda=tr("Empieza la pelea en la puerta. Si no lo defiendes antes de la medianoche que toca, lo pierdes.")))

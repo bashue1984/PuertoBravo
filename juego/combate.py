@@ -203,7 +203,9 @@ class Combate:
         lista = []
         radio = max(90.0, self.alcance_avistar())
         for p in self.personas:
-            if not p.muerto and (p.hostil or todos) and p.dist(x, y) < radio:
+            # los sospechosos de un aviso de policía cuentan aunque no ataquen: quien huye a pie también se fija (1.8.3, foro)
+            aviso = p.tag == "aviso" and getattr(p, "sospechoso", False)
+            if not p.muerto and (p.hostil or todos or aviso) and p.dist(x, y) < (max(radio, 160.0) if aviso else radio):
                 if p.tipo in ("aliado", "perro") and not self.cfg["fuego_amigo"]:
                     continue                                     # sin fuego amigo, a los tuyos ni se les apunta
                 lista.append(p)

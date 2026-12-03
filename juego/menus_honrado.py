@@ -340,7 +340,7 @@ def menu_negocios(p):
     ops = [Opcion(lambda l=l: f"{p.nombre_lugar(l)}. {p.hon_negocio_txt(l)}", (lambda l=l: (p.app.cerrar(m), p.gps_a_lugar(l)) if l.mapa == p.mundo.id else p.app.decir(tr("Está en otra localidad."), True)),
                   ayuda=tr("Intro lo marca en el GPS. Un negocio se dirige yendo a él.")) for l in negocios]
     from . import locales
-    ops += [Opcion(t, ayuda=tr("Un local que has tomado sin comprarlo. Para llevarlo, ve a él.")) for t in locales.propiedades_txt(p)]
+    ops += __import__("juego.antiguo_dueno", fromlist=["x"]).opciones_movil(p, tr("Un local que has tomado sin comprarlo. Para llevarlo, ve a él."))      # y su antiguo dueño (1.8.3)
     m = _abrir(p, tr("Tus negocios"), ops or [Opcion(tr("No tienes negocios"), ayuda=tr("Se compran yendo a ellos, al contado o con hipoteca. Cuando tengas alguno, aparecerá aquí."))])
 
 

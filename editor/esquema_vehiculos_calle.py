@@ -55,6 +55,9 @@ _FRASES = {
     "frases_atropello": (tr("Te atropellan"), "{vehiculo} o {Vehiculo}"), "frases_mortal": (tr("Un atropello mortal"), "{vehiculo} o {Vehiculo}"),
     "frases_leve": (tr("Sin nada roto"), ""), "frases_curada": (tr("Una lesión curada"), "{lesion} o {Lesion}"),
     "frases_sangras": (tr("Sigues sangrando"), ""), "frases_hospital": (tr("Te atienden en el hospital"), "{lesion} y {horas}"),
+    "frases_ambulancia": (tr("La ambulancia del móvil te lleva al hospital por una lesión"), "{hospital}, {lesion}, {horas}, {euros} y {hora}"),
+    "frases_ambulancia_sitio": (tr("La ambulancia del móvil te cura en el sitio"), "{euros}"),
+    "frases_ambulancia_mision": (tr("La ambulancia del móvil, con una misión en marcha"), "{lesion}"),
     "frases_choque_coche": (tr("Chocas a pie con un coche parado"), "{vehiculo}"), "frases_restos": (tr("Los restos que arden"), "{vehiculo}"),
     "frases_quema": (tr("Te quemas"), ""), "frases_bomberos_vienen": (tr("Vienen los bomberos"), ""),
     "frases_bomberos_apagan": (tr("Los bomberos apagan el fuego"), "{situar}"), "frases_bomberos_se_van": (tr("Los bomberos se van"), ""),
@@ -91,7 +94,10 @@ ESQUEMAS = {
         c("nombre", tr("Cómo se dice, con su artículo"), req=True, ayuda=tr("Va en mitad de una frase: un camión, una moto.")),
         c("masa", tr("Kilos que pesa"), "decimal", tr("Solo para leerlo y comparar: el daño lo deciden los campos de abajo."), minimo=1, maximo=1000000, defecto=1300),
         c("modelos", tr("Vehículos de esta clase"), "refs", tr("Los que se nombran aquí son de esta clase, digan lo que digan sus motores."), ref="modelo"),
-        c("motores", tr("Motores de esta clase"), "refs", tr("Un vehículo que no está en ninguna lista es de la clase de su motor."), ref="sonido"),
+        c("motores", tr("Sonidos de motor de esta clase"), "refs",
+          tr("Lista de sonidos de motor, no de vehículos: cada vehículo tiene en su modelo el sonido de motor que se oye al conducirlo. "
+             "Un vehículo que no se nombra en «Vehículos de esta clase» de ninguna clase es de la clase cuyo sonido de motor sea el suyo. "
+             "Por ejemplo, poner aquí el sonido de motor de camión hace que todos los vehículos que suenan así pesen y golpeen como esta clase."), ref="sonido"),
         c("vel_mortal", tr("Velocidad desde la que puede matar"), "decimal", tr("En metros por segundo. Con cero, nunca mata de golpe."), minimo=0, maximo=100, defecto=17),
         c("mortal_pct", tr("Probabilidad de que mate a esa velocidad, por ciento"), "decimal", minimo=0, maximo=100, defecto=50),
         c("dano_ms", tr("Daño por cada metro por segundo"), "decimal", tr("Si no mata: la velocidad por esto, con el daño mínimo de los números."), minimo=0, maximo=100, defecto=4),

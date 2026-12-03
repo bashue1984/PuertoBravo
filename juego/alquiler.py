@@ -60,7 +60,8 @@ class Alquiler:
             return tr("Vives allí con tu pareja. Para alquilarla, mudaos antes a otra casa.")
         if j.garajes.get(l.id):
             return tr("Saca antes tus vehículos del garaje: el inquilino lo usa también.")
-        if sum(1 for i in j.propiedades if self.lug(i) is not None and self.lug(i).tipo == "casa" and not self.alquilada(i)) <= 1 and not self.truco_ultima_casa():
+        from .mudanza import es_suya                             # si vives en casa de tu pareja, puedes alquilar también la última tuya (mudanza.py)
+        if sum(1 for i in j.propiedades if self.lug(i) is not None and self.lug(i).tipo == "casa" and not self.alquilada(i)) <= 1 and not self.truco_ultima_casa() and not (j.convive and es_suya(j.convive_casa)):
             return tr("Es la única casa que te queda para vivir: necesitas al menos otra libre.")
         return ""
 

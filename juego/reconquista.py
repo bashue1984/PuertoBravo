@@ -527,7 +527,7 @@ class Reconquista:
         g = self.guerra
         if g and g.get("rec"):
             return                                               # estás allí peleando: el plazo espera
-        a["quedan"] -= dt / 2.0
+        a["quedan"] -= dt * self.ritmo_reloj()                  # minutos del juego, con lo que dure el día (duracion_dia.py)
         if a["quedan"] <= 0:
             self._rec_vence()
             return

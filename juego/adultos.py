@@ -303,7 +303,7 @@ class Adultos:
 
     def pasar_efectos(self, segundos):
         """Al dormir o pasar horas de golpe, el efecto también pasa: lo que se acaba deja su bajón, como al despertar.
-        Un minuto del reloj del juego son dos segundos de efecto."""
+        Un minuto del reloj del juego son dos segundos de efecto con el día normal (lo que diga la duración del día, duracion_dia.py)."""
         for e in self.j.efectos:
             if e.get("bajon") or e["t"] <= segundos:
                 e["t"] = e["t"] - segundos if e.get("bajon") else 0.0

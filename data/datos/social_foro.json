@@ -1,0 +1,454 @@
+{
+  "nota": "La vida social que propuso el foro para la 1.8.3 (juego/llevar_conocido.py, coche_pareja.py, suenos.py, dormir_calle.py y contactos_carcel.py): que te lleve alguien que conoces, el coche de tu pareja, los sueños de la gente, dormir en la calle y llamar a quien conociste en la cárcel. Cada una con su opción en Opciones. Huecos de las frases: {n} el nombre de la otra persona, {o} lo que cambia si es hombre o mujer (o/a), [o|a] lo que cambia si eres protagonista hombre o mujer.",
+  "llevar_conocido": [
+    {
+      "id": "general",
+      "afinidad_amigos": 35,
+      "afinidad_conocidos": 20,
+      "confianza_baja": 0.6,
+      "confianza_alta": 1.5,
+      "si_base": 55,
+      "si_afinidad": 45,
+      "si_pareja": 30,
+      "noche_desde": 1,
+      "noche_hasta": 7,
+      "noche_resta": 45,
+      "busqueda_max": 0,
+      "espera_min": 20,
+      "espera_max": 50,
+      "metros_tu_coche": 30,
+      "charla_poca_min": 70,
+      "charla_poca_max": 110,
+      "charla_normal_min": 35,
+      "charla_normal_max": 60,
+      "charla_mucha_min": 18,
+      "charla_mucha_max": 32,
+      "afinidad_viaje": 2,
+      "despedida_segundos": 3,
+      "frases_si": [
+        "«Claro, te llevo», te dice {n}. «Voy a por el coche.»",
+        "«Venga, que te llevo yo», te dice {n}.",
+        "{n} se ríe: «¿Ahora soy tu chófer? Vale, pero eliges tú la música.»"
+      ],
+      "frases_si_telefono": [
+        "{n} te contesta enseguida: «Paso a por ti. Tardo {cuanto}.»",
+        "«Dame {cuanto} y estoy ahí», te escribe {n}."
+      ],
+      "frases_si_tu_coche": [
+        "«Dame las llaves, que conduzco yo», te dice {n}.",
+        "{n} te tiende la mano: «Las llaves. Tú hoy vas de copiloto.»"
+      ],
+      "frases_si_tu_coche_telefono": [
+        "«Voy para allá andando. En {cuanto} estoy junto a tu coche», te escribe {n}."
+      ],
+      "frases_no": [
+        "«Hoy no puedo, de verdad. Otro día», te dice {n}.",
+        "{n} lo piensa un momento: «Ahora me pilla fatal. Lo siento.»",
+        "«Uf, no. Tengo mil cosas», te contesta {n}."
+      ],
+      "frases_no_noche": [
+        "«¿Ahora? Son las tantas. Mañana, si quieres», te dice {n}, medio dormid{o}.",
+        "{n} contesta con voz de sueño: «Pídete un taxi, anda.»"
+      ],
+      "frases_no_policia": [
+        "«¿Con la policía buscándote? Ni loc{o}», te dice {n}.",
+        "{n} no quiere líos: «Cuando se calme lo tuyo, me llamas.»"
+      ],
+      "frases_llega": [
+        "{n} para a tu lado y baja la ventanilla: «Sube.»",
+        "{n} toca el claxon: «Aquí estoy. ¿Nos vamos?»"
+      ],
+      "frases_llega_a_pie": [
+        "{n} llega andando y te pide las llaves: «Venga, sube por tu lado.»"
+      ],
+      "frases_espera": [
+        "{n} te espera en el coche.",
+        "{n} se queda al volante, esperándote."
+      ],
+      "frases_marcha": [
+        "{n} arranca: «Allá vamos.»",
+        "{n} se pone el cinturón y sale despacio.",
+        "«Agárrate», bromea {n}, y arranca."
+      ],
+      "frases_llegada": [
+        "{n}: «Ya hemos llegado.»",
+        "«Pues aquí es», te dice {n}, y para el coche."
+      ],
+      "frases_destino": [
+        "{n}: «¿A dónde te llevo?»",
+        "«Tú dirás a dónde», te dice {n}."
+      ],
+      "frases_adios": [
+        "{n} se despide con la mano: «Ya me dirás.»",
+        "«Cuídate», te dice {n} antes de irse.",
+        "{n}: «Cuando quieras, aquí estoy.»"
+      ],
+      "frases_adios_tu_coche": [
+        "{n} se baja y te devuelve las llaves: «Tu coche, sano y salvo.»"
+      ],
+      "frases_parar": [
+        "{n} pone el intermitente y para en cuanto puede: «¿Aquí? Vale.»",
+        "«Paro aquí mismo», te dice {n}, y se arrima a la acera."
+      ],
+      "frases_no_llega": [
+        "{n} te escribe: «No encuentro cómo llegar hasta ahí. Lo siento.»"
+      ],
+      "frases_charla": [
+        "{n} te cuenta cómo le ha ido el día mientras conduce.",
+        "{n} sube un poco la radio: «Esta canción me encanta.»",
+        "{n} se queja del tráfico de Puerto Bravo, como todo el mundo.",
+        "«¿Y tú qué tal? Cuéntame algo», te dice {n} sin apartar la vista de la calzada.",
+        "{n} señala una terraza al pasar: «Ahí tenemos que ir un día.»",
+        "{n} se ríe de algo que le ha pasado en el trabajo y te lo cuenta con todo detalle."
+      ],
+      "frases_charla_pareja": [
+        "{n} te pone la mano en la rodilla en un semáforo, sin decir nada.",
+        "«Me gusta llevarte», te dice {n}, medio en broma, medio en serio.",
+        "{n} te pregunta qué hacemos luego. Lo dice con una sonrisa."
+      ],
+      "frases_charla_noche": [
+        "{n} conduce despacio por las calles vacías: «Me gusta la ciudad a estas horas.»",
+        "{n} bosteza: «Mañana me arrepiento de esto, ya verás.»"
+      ],
+      "frases_charla_lluvia": [
+        "{n} pone el limpiaparabrisas al máximo: «Menudo día.»"
+      ]
+    }
+  ],
+  "coche_pareja": [
+    {
+      "id": "general",
+      "afinidad_minima": 65,
+      "citas_minimas": 4,
+      "si_base": 50,
+      "si_afinidad": 40,
+      "noche_resta": 25,
+      "incidente_resta": 20,
+      "espera_dias": 1,
+      "plazo_corto": 4,
+      "plazo_normal": 10,
+      "plazo_largo": 24,
+      "metros_devolver": 40,
+      "dano_pct": 15,
+      "gasolina_pct": 25,
+      "tarde_minutos": 60,
+      "enfado_dano": 8,
+      "enfado_gasolina": 4,
+      "enfado_tarde": 5,
+      "enfado_policia": 12,
+      "enfado_perdido": 40,
+      "suave": 0.5,
+      "fuerte": 1.7,
+      "afinidad_bien": 3,
+      "pagar_pct": 60,
+      "pide_prob": 6,
+      "pide_pocas": 0.4,
+      "pide_a_menudo": 2.0,
+      "pide_dias_min": 1,
+      "pide_dias_max": 3,
+      "pide_afinidad_si": 4,
+      "pide_afinidad_no": 3,
+      "vuelve_dano_pct": 25,
+      "vuelve_dano": 15,
+      "incidentes_dias": 20,
+      "modelos": ["utilitario", "sedan", "todoterreno"],
+      "frases_si": [
+        "{n} te mira un momento y saca las llaves del bolso: «Toma. Pero me lo devuelves entero, ¿eh?» Lo tienes que devolver {plazo}.",
+        "«Vale, llévatelo», te dice {n}, y te pone las llaves en la mano. «Que no tenga que ir a buscarlo a ningún depósito.» Devuélveselo {plazo}."
+      ],
+      "frases_no": [
+        "«Mi coche no, cariño. No es nada personal», te dice {n}.",
+        "{n} se lo piensa demasiado: «Mejor no. Lo necesito.»"
+      ],
+      "frases_no_incidente": [
+        "«¿Después de lo de la última vez? Ni hablar», te dice {n}."
+      ],
+      "frases_no_policia": [
+        "«¿Para que me lo pare la policía? No», te dice {n}."
+      ],
+      "frases_esta_aqui": [
+        "Su coche, {coche}, está aparcado aquí al lado. {situar}."
+      ],
+      "frases_recordar": [
+        "{n} te escribe: «Acuérdate de que hoy me devuelves el coche.»"
+      ],
+      "frases_tarde": [
+        "{n} te escribe: «¿Y mi coche? Lo necesitaba hace rato.»"
+      ],
+      "frases_bien": [
+        "{n} da una vuelta alrededor del coche y asiente: «Perfecto. Gracias por cuidarlo.»",
+        "«Como lo dejé. Así da gusto prestarlo», te dice {n}."
+      ],
+      "frases_danado": [
+        "{n} ve el golpe y se le cambia la cara: «¿Qué le has hecho a mi coche?»"
+      ],
+      "frases_gasolina": [
+        "{n} arranca y mira el indicador: «¿Me lo devuelves en reserva? En serio...»"
+      ],
+      "frases_retraso": [
+        "«Llegas tarde. Te estaba esperando», te dice {n}, seria."
+      ],
+      "frases_policia": [
+        "«¿Me devuelves el coche con la policía detrás? ¿Tú estás bien de la cabeza?», te suelta {n}."
+      ],
+      "frases_perdido": [
+        "{n} se queda sin palabras cuando le cuentas lo de su coche. Luego, muchas palabras."
+      ],
+      "frases_pagar": [
+        "Le pagas {euros} euros para arreglar o reponer el coche."
+      ],
+      "frases_pide": [
+        "{n} te escribe: «¿Me dejarías tu {coche} unos días? El mío está en el taller.»",
+        "{n} te pregunta si le prestas tu {coche}: tiene que ir a ver a su familia."
+      ],
+      "frases_prestas": [
+        "Le dejas tu {coche} a {n}: «Eres un sol. Te lo devuelvo en unos días.»"
+      ],
+      "frases_no_prestas": [
+        "Le dices a {n} que no. «Vale, vale. Ya me apaño», contesta, un poco seca."
+      ],
+      "frases_vuelve": [
+        "{n} te devuelve tu {coche}, limpio y con el depósito lleno. Está en el garaje de {casa}."
+      ],
+      "frases_vuelve_dano": [
+        "{n} te devuelve tu {coche} con un arañazo en la puerta: «Lo siento muchísimo, de verdad.» Está en el garaje de {casa}."
+      ]
+    }
+  ],
+  "suenos_gente": [
+    {
+      "id": "general",
+      "afinidad_minima": 25,
+      "orgullo_base": 30,
+      "orgullo_afinidad": 50,
+      "orgullo_pareja": 25,
+      "orgullo_facil": 0.4,
+      "orgullo_dificil": 1.6,
+      "ahorro_dia_pct": 1.0,
+      "afinidad_cumplir": 20,
+      "afinidad_ayuda": 8,
+      "animo_cumplir": 10,
+      "prestigio_cumplir": 2,
+      "rechazo_dias": 1,
+      "nuevo_lento": 30,
+      "nuevo_normal": 12,
+      "nuevo_rapido": 4,
+      "invita_animo": 4,
+      "frases_sueno": [
+        "{n} te cuenta que su sueño es {sueno}. Ya tiene ahorrado {ahorro} de {total} euros."
+      ],
+      "frases_acepta_dinero": [
+        "{n} mira el dinero y luego a ti. Se le humedecen los ojos: «No sé qué decir. Gracias.»",
+        "«¿De verdad?», te dice {n}. «Te lo devolveré algún día. Te lo juro.»"
+      ],
+      "frases_rechaza": [
+        "{n} te aparta la mano con suavidad: «No. Esto lo quiero conseguir yo, ¿entiendes?»",
+        "«Te lo agradezco, pero no puedo aceptarlo», te dice {n}. Tiene su orgullo."
+      ],
+      "frases_cumplido": [
+        "¡{n} lo ha conseguido! Su sueño, {sueno}, ya es de verdad. Te abraza fuerte: «Esto es gracias a ti.»"
+      ],
+      "frases_cumplido_solo": [
+        "Te llega un mensaje de {n}: «¡Lo he conseguido! {Sueno}. Al final, con mucho esfuerzo.»"
+      ],
+      "frases_negocio": [
+        "Le das a {n} las llaves de {local}. Tarda en entenderlo. Luego no deja de reír y de llorar a la vez."
+      ],
+      "frases_vehiculo": [
+        "Le regalas a {n} tu {coche}. Da tres vueltas a su alrededor antes de atreverse a tocarlo."
+      ],
+      "frases_invita": [
+        "{n} te escribe: «Pásate por {local} cuando quieras. Tú no pagas aquí nunca.»"
+      ],
+      "frases_local": [
+        "{n} te ve entrar en {local} y viene a abrazarte: «¡Mira quién está aquí! Esta corre de mi cuenta.»",
+        "En {local}, {n} te pone algo sin preguntar: «Invita la casa. Bueno, invito yo.»"
+      ],
+      "frases_nuevo": [
+        "{n} te cuenta, con brillo en los ojos, que ya tiene otro sueño: {sueno}."
+      ],
+      "frases_ya_hoy": [
+        "Ya habéis hablado hoy de su sueño. Dale tiempo."
+      ]
+    }
+  ],
+  "suenos": [
+    {"id": "bar_propio", "nombre": "tener su propio bar", "tipo": "negocio", "dinero": 12000, "negocios": ["bar_puerto"], "tipos_local": ["bar", "taberna"], "cumplido": "Tiene su propio bar", "plazo": "largo", "cualquiera": true},
+    {"id": "taller_propio", "nombre": "montar su propio taller", "tipo": "negocio", "dinero": 15000, "negocios": ["taller_poligono"], "tipos_local": ["taller"], "cumplido": "Tiene su propio taller", "plazo": "largo"},
+    {"id": "coche_propio", "nombre": "tener un coche propio, aunque sea viejo", "tipo": "vehiculo", "dinero": 3000, "modelos": [], "cumplido": "Ya tiene coche propio", "plazo": "corto", "cualquiera": true},
+    {"id": "moto_propia", "nombre": "tener una moto para ir a trabajar", "tipo": "vehiculo", "dinero": 1800, "modelos": ["moto", "scooter", "trail", "chopper"], "cumplido": "Va a trabajar en su moto", "plazo": "corto", "cualquiera": true},
+    {"id": "universidad", "nombre": "estudiar en la universidad", "tipo": "estudios", "dinero": 4500, "cumplido": "Estudia en la universidad", "plazo": "largo", "cualquiera": true},
+    {"id": "academia", "nombre": "sacarse un título en una academia", "tipo": "estudios", "dinero": 1500, "cumplido": "Se ha sacado su título", "plazo": "corto", "cualquiera": true},
+    {"id": "viaje_japon", "nombre": "hacer un viaje a Japón", "tipo": "viaje", "dinero": 3500, "cumplido": "Ha hecho el viaje a Japón de su vida", "plazo": "corto", "cualquiera": true},
+    {"id": "viaje_familia", "nombre": "ir a ver a su familia al otro lado del mar", "tipo": "viaje", "dinero": 1200, "cumplido": "Ha ido a ver a su familia", "plazo": "corto", "cualquiera": true},
+    {"id": "deudas", "nombre": "quitarse de encima las deudas", "tipo": "dinero", "dinero": 2500, "cumplido": "Ya no debe nada a nadie", "plazo": "corto", "cualquiera": true},
+    {"id": "barco_propio", "nombre": "tener una barca propia", "tipo": "dinero", "dinero": 6000, "cumplido": "Ya tiene su barca", "plazo": "largo"},
+    {"id": "disco_grabar", "nombre": "grabar un disco con sus canciones", "tipo": "dinero", "dinero": 2800, "cumplido": "Ha grabado su disco", "plazo": "corto"},
+    {"id": "tienda_ropa", "nombre": "abrir su propia tienda de ropa", "tipo": "negocio", "dinero": 14000, "negocios": [], "tipos_local": ["ropa", "tienda"], "cumplido": "Tiene su propia tienda", "plazo": "largo"},
+    {"id": "restaurante", "nombre": "abrir su propio restaurante", "tipo": "negocio", "dinero": 18000, "negocios": [], "tipos_local": ["comida", "pizzeria"], "cumplido": "Tiene su propio restaurante", "plazo": "largo"},
+    {"id": "gimnasio_propio", "nombre": "tener su propio gimnasio de boxeo", "tipo": "negocio", "dinero": 16000, "negocios": [], "tipos_local": ["gimnasio", "club_deportivo"], "cumplido": "Tiene su propio gimnasio", "plazo": "largo"},
+    {"id": "casa_reformada", "nombre": "terminar de arreglar su casa", "tipo": "dinero", "dinero": 5000, "cumplido": "Ha terminado de arreglar su casa", "plazo": "largo"},
+    {"id": "doctorado", "nombre": "terminar el doctorado sin pasar hambre", "tipo": "estudios", "dinero": 3000, "cumplido": "Ha terminado el doctorado", "plazo": "largo"}
+  ],
+  "dormir_calle": [
+    {
+      "id": "general",
+      "horas_cabezada": 2,
+      "horas_noche": 7,
+      "riesgo_bajo": 0.5,
+      "riesgo_alto": 1.8,
+      "robo_pct": 14,
+      "policia_pct": 12,
+      "amable_pct": 12,
+      "noche_factor": 1.3,
+      "banda_factor": 1.5,
+      "busqueda_policia": 100,
+      "robo_min_pct": 30,
+      "robo_max_pct": 80,
+      "multa": 90,
+      "multa_pct": 50,
+      "descanso": 0.7,
+      "descanso_lluvia": 0.5,
+      "descanso_frio": 0.7,
+      "lluvia_salud": 8,
+      "lluvia_animo": 6,
+      "frio_salud": 6,
+      "frio_animo": 4,
+      "animo_dormir": 3,
+      "salud_dormir": 15,
+      "manta_alivio": 0.5,
+      "estaciones_frias": ["invierno"],
+      "barrios_peligrosos": [],
+      "barrios_tranquilos": [],
+      "frases_acostarse": [
+        "Te acomodas como puedes en {sitio}. Cierras los ojos y escuchas la ciudad.",
+        "Te tumbas en {sitio}, con la chaqueta de almohada. Cuesta dormirse."
+      ],
+      "frases_despertar": [
+        "Te despiertas en {sitio} a las {hora}, con el cuerpo dolorido. {descanso}",
+        "Abres los ojos a las {hora}. Sigues en {sitio}. {descanso}"
+      ],
+      "frases_robo": [
+        "Al despertar te falta algo: alguien te ha vaciado los bolsillos mientras dormías. Te han quitado {euros} euros.",
+        "Unos pasos rápidos te despiertan de golpe. Demasiado tarde: se han llevado {euros} euros de tu bolsillo."
+      ],
+      "frases_policia_multa": [
+        "Una linterna en la cara. Dos agentes te piden la documentación: aquí no se puede dormir. Te ponen una multa de {euros} euros."
+      ],
+      "frases_policia_circular": [
+        "Unos golpecitos con la porra: «Aquí no se puede dormir. Venga, circule.» Te levantas a las {hora}, sin haber descansado del todo."
+      ],
+      "frases_policia_buscado": [
+        "Te despierta una patrulla. Te miran, miran la tableta y te reconocen."
+      ],
+      "frases_lluvia": [
+        "La lluvia te cala hasta los huesos. Te levantas tiritando."
+      ],
+      "frases_frio": [
+        "El frío de la madrugada se te mete dentro. Apenas has pegado ojo."
+      ],
+      "frases_amable": [
+        "Al despertar tienes una manta por encima y un café caliente a tu lado. Alguien ha pasado por aquí y se ha acordado de ti.",
+        "Una vecina que vuelve del turno de noche te deja una manta: «Para que no te quedes helad[o|a].»"
+      ],
+      "descansos": [
+        "Has dormido fatal.",
+        "Has dormido regular.",
+        "No has dormido mal, para ser la calle."
+      ]
+    }
+  ],
+  "sitios_dormir": [
+    {"id": "coche", "nombre": "el asiento de atrás de tu coche", "coche": true, "riesgo": 0.5, "abrigo": 0.9, "descanso": 0.85},
+    {"id": "cajero", "nombre": "el cajero de {lugar}", "tipos_lugar": ["banco"], "metros": 25, "riesgo": 1.1, "abrigo": 0.7, "descanso": 0.6},
+    {"id": "portal", "nombre": "un portal junto a {lugar}", "tipos_lugar": ["casa", "tienda", "ropa", "farmacia", "comida", "periodico", "empenos"], "metros": 20, "riesgo": 0.9, "abrigo": 0.6, "descanso": 0.65},
+    {"id": "iglesia", "nombre": "los escalones de {lugar}", "tipos_lugar": ["iglesia", "monumento"], "metros": 25, "riesgo": 0.7, "abrigo": 0.3, "descanso": 0.6},
+    {"id": "playa", "nombre": "la arena de la playa", "barrios": ["playa"], "riesgo": 0.8, "abrigo": 0.0, "descanso": 0.75},
+    {"id": "banco_calle", "nombre": "un banco de la calle", "defecto": true, "riesgo": 1.0, "abrigo": 0.1, "descanso": 0.6}
+  ],
+  "contactos_carcel": [
+    {
+      "id": "general",
+      "llamada_confianza": 3,
+      "llamada_mal_pct": 15,
+      "llamada_mal_confianza": 4,
+      "quedar_confianza": 8,
+      "quedar_animo": 4,
+      "quedar_horas": 6,
+      "quedar_metros": 14,
+      "olvido_dias": 10,
+      "olvido_confianza": 2,
+      "favor_pct": 25,
+      "favor_pocas": 0.4,
+      "favor_a_menudo": 2.0,
+      "soplo_pct": 25,
+      "favor_min": 150,
+      "favor_max": 600,
+      "favor_confianza": 12,
+      "favor_negar": 8,
+      "favor_devuelve_pct": 70,
+      "favor_interes_pct": 20,
+      "favor_dias": 3,
+      "soplo_min": 300,
+      "soplo_max": 1200,
+      "soplo_metros": 10,
+      "soplo_horas": 12,
+      "soplo_estrella_pct": 20,
+      "tipos_quedar": ["taberna", "bar"],
+      "frases_llamada": [
+        "{apodo} contesta al tercer tono: «¿Qué pasa? Pensé que te habías olvidado de mí.»",
+        "{apodo} se alegra de oírte: «Aquí fuera todo va más rápido, ¿verdad? Cuesta acostumbrarse.»"
+      ],
+      "frases_llamada_encargos": [
+        "{apodo} baja la voz: «Hay movimiento en el puerto. Cuando haya algo para ti, te aviso.»",
+        "«Sigo con lo mío», te dice {apodo}. «Ni muy bien ni muy mal. Como siempre.»"
+      ],
+      "frases_llamada_banda": [
+        "{apodo} te habla de su gente: «Aquí fuera se respira distinto. Pero los míos siguen siendo los míos.»",
+        "«He vuelto a ver a los de antes», te cuenta {apodo}. «Algunos no han cambiado nada.»"
+      ],
+      "frases_llamada_mal": [
+        "{apodo} está de mal humor: «Ahora no es buen momento.» Y cuelga.",
+        "«¿Otra vez tú? Estoy liad{o}», te suelta {apodo}, cortante."
+      ],
+      "frases_quedar": [
+        "Quedas con {apodo} en {lugar}. «Allí estaré», te dice. Tienes unas horas.",
+        "{apodo}: «En {lugar}. No llegues tarde, que no me gusta esperar.»"
+      ],
+      "frases_quedada": [
+        "{apodo} te espera en una mesa del fondo. Pedís algo y habláis de los viejos tiempos en Monteferro. Se ríe por primera vez en mucho rato.",
+        "Te sientas con {apodo}. Te cuenta cómo le va fuera y tú le cuentas lo tuyo. Al final te da un golpe en el hombro: «Eres de los buenos.»"
+      ],
+      "frases_planton": [
+        "{apodo} te escribe: «Te he estado esperando. Muy bonito.»"
+      ],
+      "frases_favor": [
+        "{apodo} se pone serio: «Necesito que me prestes {euros} euros. Te los devuelvo en unos días, palabra.»",
+        "«Me hace falta un favor», te dice {apodo}. «{euros} euros. Es para algo importante.»"
+      ],
+      "frases_favor_si": [
+        "{apodo} se guarda el dinero: «No se me olvida. Nunca se me olvida.»"
+      ],
+      "frases_favor_no": [
+        "{apodo} se encoge de hombros, pero se nota que le ha sentado mal: «Ya veo.»"
+      ],
+      "frases_devuelve": [
+        "{apodo} te devuelve lo que le prestaste, y algo más: {euros} euros. «Te dije que cumplo.»"
+      ],
+      "frases_no_devuelve": [
+        "Pasan los días y {apodo} no te devuelve el dinero. Ni contesta."
+      ],
+      "frases_soplo": [
+        "{apodo} se acerca y te dice al oído: «Hay una bolsa que nadie vigila cerca de {lugar}. Date prisa, que no dura.»",
+        "«Te debo una», te dice {apodo}. «En {lugar} alguien ha dejado algo que no debería. Es tuyo si llegas antes que otros.»"
+      ],
+      "frases_soplo_cobrar": [
+        "Encuentras lo que dijo {apodo}: una bolsa con {euros} euros, bien escondida.",
+        "El soplo de {apodo} era bueno: {euros} euros en un sobre, detrás de una maceta."
+      ],
+      "frases_soplo_tarde": [
+        "Llegas tarde: alguien ya se ha llevado lo que te dijo {apodo}."
+      ]
+    }
+  ]
+}

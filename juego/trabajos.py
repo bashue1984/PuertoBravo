@@ -58,6 +58,56 @@ class Trabajos:
                 resumen = tr(' Has completado {hechas} servicios y ganado {ganado} euros.').format(hechas=(t['hechas']), ganado=(t['ganado']))
             self.decir(texto + resumen)
 
+    # ----------------------------------------------- el vehículo de oficio que da un local (1.8.3, foro: la heladería)
+    def vehiculo_oficio_del_lugar(self, l):
+        """El modelo del vehículo de trabajo que este local tiene en la puerta (campo «vehiculo» de sus datos), si es de un oficio."""
+        mod = l.get("vehiculo") if l is not None else None
+        m = self.modelos.get(mod) if mod else None
+        return m if m is not None and m.get("trabajo") in NOMBRE_TRABAJO and m.get("trabajo") != "vigilante" else None
+
+    def opciones_vehiculo_oficio(self, l, Opcion, cerrar):
+        """La opción del menú del local para coger su vehículo de oficio y empezar a trabajar («vehiculo_texto» de los datos)."""
+        m = self.vehiculo_oficio_del_lugar(l)
+        if m is None or self.mundo.tipo == "mar":
+            return []
+        texto = l.get("vehiculo_texto") or tr('Coger {nombre} y empezar a trabajar').format(nombre=m["nombre"].lower())
+
+        def f():
+            cerrar()
+            self.coger_vehiculo_oficio(l)
+        return [Opcion(texto, f, ayuda=tr('Sales a la puerta, te subes a {nombre}, que te prestan para el oficio (no es robarlo), y empiezas a trabajar de {oficio}. '
+                                              'La J, ya dentro, termina el servicio.').format(nombre=m["nombre"].lower(), oficio=NOMBRE_TRABAJO[m["trabajo"]]))]
+
+    def coger_vehiculo_oficio(self, l):
+        """Te subes al vehículo de oficio aparcado en la puerta del local (o a uno que sacan si no está) y empiezas a trabajar."""
+        m = self.vehiculo_oficio_del_lugar(l)
+        if m is None:
+            return False
+        j = self.j
+        if j.estrellas:
+            self.app.son("error")
+            self.decir(tr("No puedes trabajar mientras te busca la policía."), True)
+            return False
+        if self.mision and not self.practica_de("trabajar", "servicio"):
+            self.app.son("error")
+            self.decir(tr("No puedes trabajar durante una misión."), True)
+            return False
+        if j.veh:
+            self.salir_vehiculo(forzado=True)
+        clave = tr("L:") + l.id
+        v = self.plazas_activas.get(clave)
+        if v is None or v.muerto or v not in self.vehiculos or v.modelo.get("id") != m["id"]:
+            x, y, d = self.mundo.plaza_junto_a(l)
+            self._despejar_plaza(x, y)
+            v = self.crear_vehiculo(m["id"], x, y, d, "aparcado")
+        v.cerrado = False
+        v.propio = True                                          # te lo prestan para el oficio: subirte no es robarlo
+        self.salir_interior(silencio=True)
+        j.x, j.y = v.x, v.y
+        self._subir(v, False)
+        self.alternar_trabajo()
+        return True
+
     # ----------------------------------------------- trabajos con vehículo (J)
     def alternar_trabajo(self):
         j = self.j

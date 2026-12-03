@@ -8,11 +8,12 @@ from .menus import Menu, Opcion
 from . import (conspiraciones as CS, grupos_ciudad as GR, pruebas_crimen as PC, rivales as RV, rumores as RU, testigos as TM,
                vigilancia as VG)
 from .crimen_memoria import may
+from . import familia_peligro as FP
 
 
 def algo_activo(p):
     return not getattr(p, "en_servidor", False) and (VG.nivel(p) != "no" or PC.nivel(p) != "no" or RV.nivel(p) != "nunca" or RU.nivel(p) != "nunca"
-                                                     or CS.nivel(p) != "nunca" or GR.activo(p))
+                                                     or CS.nivel(p) != "nunca" or GR.activo(p) or FP.activo(p))
 
 
 def opciones_movil(p, Opcion_):
@@ -59,6 +60,9 @@ def menu(p):
         if CS.nivel(p) != "nunca":
             lista.append(Opcion(lambda: tr("Lo que traman las bandas: ") + p.cs_txt(), lambda: menu_conspiracion(p),
                                 ayuda=tr("Si una banda prepara un golpe contra lo tuyo y te ha llegado alguna pista, aquí puedes adelantarte, sobornar a uno o poner una trampa.")))
+        o = FP.opcion_movil(p, Opcion)                           # tu familia en peligro (familia_peligro.py, issue 83)
+        if o is not None:
+            lista.append(o)
         if GR.activo(p):
             lista.append(Opcion(tr("Grupos de la ciudad"), lambda: menu_grupos(p), ayuda=tr("Lo que piensa de ti cada grupo, y hacerles un favor.")))
         lista.append(Opcion(lambda: tr("Los testigos: ") + {"corren": tr("corren a denunciar"), "momento": tr("denuncian al momento"), "no": tr("no denuncian")}[TM.modo(p)],

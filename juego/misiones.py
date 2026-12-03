@@ -647,7 +647,11 @@ class Misiones:
                 x, y = self.mundo.punto_libre(x, y)
             else:
                 x, y = l.x, l.y
-            o = Objeto("mision", p["objeto"], x, y, "loc_objeto")
+            if p.get("aparte"):                                  # en un cuarto aparte, a unos metros del lugar (el rescate de tu familia, familia_peligro.py)
+                a = random.uniform(0, 2 * math.pi)
+                x, y = self.mundo.punto_libre(x + math.sin(a) * float(p["aparte"]), y + math.cos(a) * float(p["aparte"]))
+            o = Objeto("mision", p["objeto"], x, y, p.get("sonido") if p.get("sonido") in self.mez.sonidos else "loc_objeto")
+            o.rehen = bool(p.get("rehen"))                       # a quien se libera con Intro: se le desata, no se coge
             self.objetos.append(o)
             ms["objeto"] = o
             self.fijar_gps(x, y, p["objeto"], auto=True, radio=2)

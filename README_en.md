@@ -620,6 +620,7 @@ Thanks to everyone who has helped make Puerto Bravo better through GitHub. Whene
 - [SeanTerry01](https://github.com/SeanTerry01): the report that the Marisma Negra card was in Spanish with the game in English, the suggestion to translate the game's name and the one to know what each version of a component brings.
 - [Selak998](https://github.com/Selak998): the suggestion of vehicle specifications, to compare them before buying.
 - [ninhhoang-produc](https://github.com/ninhhoang-produc): the suggestions to disband your own gang and give back its neighbourhoods, to go independent again, and to hand over a business returning it as it was, even with tasks under way.
+- [e123-076](https://github.com/e123-076): the report that the U of the instant-arrival cheat closed the game with nothing targeted, and the suggestion that your partner can also ask you to move into their home.
 
 ---
 

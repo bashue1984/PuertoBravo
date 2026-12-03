@@ -183,6 +183,32 @@ def _num(x):
     return t.replace(".", ",") if tr("coma decimal") == "coma decimal" else t
 
 
+def _con_extendidos(cab):
+    """La sección de los packs normales y extendidos (1.8.3), justo antes de «Hacer tu propio pack» (el primer h3 tras el h2
+    de los packs), en un texto aparte para no tener que volver a traducir la cabecera entera."""
+    seccion = "\n".join([
+        tr("<h3>Packs normales y extendidos</h3>"),
+        tr("<p>Al elegir un pack en Opciones, el juego dice qué clase de pack es. Un pack normal trae sonidos del juego con su mismo nombre. "
+           "Un pack extendido trae además sonidos que el juego solo usa si el pack los tiene:</p>"),
+        "<ul>",
+        tr("<li><code>&lt;sonido&gt;_lejos</code>: el mismo sonido oído de lejos, como <code>disparo_pistola_lejos</code> o <code>explosion_lejos</code>: "
+           "sin el chasquido de cerca y sin agudos. Suena en vez del normal a partir de la distancia que elijas.</li>"),
+        tr("<li><code>&lt;sonido&gt;_interior</code>: el mismo sonido oído desde dentro de un local, a través del muro y la ventana: grave y apagado. "
+           "Suena cuando estás dentro de un local y lo que suena está fuera.</li>"),
+        tr("<li><code>pitido_oidos_1</code>, <code>pitido_oidos_2</code>...: pitidos de oídos. Tras un estallido muy cercano suena uno al azar, al centro y sin eco.</li>"),
+        "</ul>",
+        tr("<p>Cualquier sonido del juego puede tener su versión lejana o interior, no solo los disparos y la explosión: si está en el pack, el juego la usa. "
+           "Se igualan al nivel del sonido normal, porque la distancia y el muro ya los pone el juego. Las variaciones de la carpeta <code>tomas</code> "
+           "valen en cualquier pack, normal o extendido.</p>"),
+        tr("<p>Con un pack extendido aparecen sus opciones en Opciones, Sonido y música, justo debajo de Pack de sonidos: Usar los sonidos extendidos del pack, "
+           "y de ella dependen Disparos y explosiones oídos de lejos (con los metros a partir de los que suena de lejos), Disparos y explosiones oídos desde dentro "
+           "de un local y Pitido de oídos tras un estallido cercano. Con un pack normal o con los de serie no se ven.</p>"),
+    ])
+    i = cab.find("<h2>3.")
+    j = cab.find("<h3>", i) if i >= 0 else -1
+    return cab[:j] + seccion + "\n" + cab[j:] if j >= 0 else cab
+
+
 def generar_doc(sonidos):
     grupos = cat.clasificar(sonidos)                       # la misma clasificación que los menús del juego
     intros = {g[0]: g[1] for g in cat.GRUPOS}
@@ -190,6 +216,7 @@ def generar_doc(sonidos):
     from juego import packs
     instalados = [p for p in packs.listar() if not p["id"].startswith("_")]
     cab = cab.replace("__PACKS__", ", ".join(tr("«{nombre}», con {n} sonidos").format(nombre=html.escape(p['nombre']), n=p['n']) for p in instalados) or tr("que copies tú"))
+    cab = _con_extendidos(cab)
     cab = cab.replace("__EMISORAS__", "\n".join(f"<li><code>{e['id']}.mp3</code>: {html.escape(e['nombre'])}.</li>" for e in EMISORAS if "estilo" in e))
     cab = cab.replace("__AMBIENTES__", "\n".join(
         tr("<li><code>data\\musica\\{k}</code>: {desc}. De serie trae {n} piezas, de <code>{k}_1.mp3</code> a <code>{k}_{n}.mp3</code>.</li>").format(

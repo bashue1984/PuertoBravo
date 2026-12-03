@@ -594,6 +594,8 @@ class Familia:
         """¿Vive hoy contigo? (para cuidarle en casa)"""
         if self.fam_es_adulto(h) or self.fam_retirado(h):
             return False
+        if getattr(self, "fp_fuera", None) and self.fp_fuera(h):   # la mandaste fuera unos días (familia_peligro.py)
+            return False
         c = self.fam_custodia(h)
         if c in ("comun", "tuya"):
             return True

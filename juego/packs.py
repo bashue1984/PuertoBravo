@@ -18,7 +18,19 @@ que suena cada sonido original (data/sonidos/por_defecto/_niveles.json) y, al ca
 un pack o un archivo sustituido a mano en por_defecto, lo lleva a ese mismo nivel. Así un pack no
 puede dejar los pasos más fuertes que los disparos ni una baliza inaudible.
 Encima de eso, el jugador puede subir o bajar cada sonido desde Opciones (cfg["vol_sonidos"]).
+
+Packs normales y extendidos (1.8.3). Un pack normal trae sonidos del juego con su mismo nombre. Un pack extendido trae
+además sonidos que el juego usa solo si el pack los tiene, y el juego lo detecta al elegirlo:
+
+    <sonido>_lejos.flac      el mismo sonido oído de lejos (disparo_pistola_lejos, explosion_lejos...): suena en vez
+                             del normal a partir de la distancia que se elija en Opciones
+    <sonido>_interior.flac   el mismo sonido oído desde dentro de un local, a través del muro y la ventana
+    pitido_oidos_N.flac      pitidos de oídos (N = 1, 2...): uno al azar tras un estallido muy cercano
+    tomas/<sonido>/*.flac    variaciones de un sonido: el juego alterna entre ellas (esto vale también en un pack normal)
+
+<sonido> tiene que ser un sonido del juego; cualquier sonido que tenga su versión lejana o interior en el pack la usa.
 """
+import re
 import json
 import os
 
@@ -123,8 +135,76 @@ def listar():
         n = len(_archivos(ruta))
         if n:
             m = _meta(ruta)
-            out.append({"id": d, "nombre": tr(str(m.get("nombre") or d.replace("_", " "))), "descripcion": tr(str(m.get("descripcion") or "")), "n": n})
+            c = clase(ruta)
+            _CLASES[d] = c["tipo"] == "extendido"
+            out.append({"id": d, "nombre": tr(str(m.get("nombre") or d.replace("_", " "))), "descripcion": tr(str(m.get("descripcion") or "")),
+                        "n": n - c["lejos"] - c["interior"] - c["pitidos"], "clase": c})
     return out
+
+
+SUFIJOS_EXTENDIDOS = ("_lejos", "_interior")
+_PITIDO = re.compile(r"pitido_oidos_\d+$")
+
+
+def sonidos_del_juego():
+    """Los nombres de los sonidos del juego (los de serie), para saber qué es extendido en un pack."""
+    return set(referencias(carpeta_defecto()))
+
+
+def extra(nombre, juego):
+    """Qué clase de sonido extendido es ese nombre: "lejos", "interior", "pitido" o None si no lo es."""
+    if _PITIDO.match(nombre):
+        return "pitido"
+    for suf in SUFIJOS_EXTENDIDOS:
+        if nombre.endswith(suf) and nombre[:-len(suf)] in juego:
+            return suf[1:]
+    return None
+
+
+def clase(ruta, juego=None):
+    """Qué clase de pack es la carpeta: {"tipo": "normal" o "extendido", "lejos", "interior", "pitidos", "tomas"},
+    contando lo que trae. Es extendido si trae algún sonido extendido (lejano, interior o pitido de oídos)."""
+    juego = sonidos_del_juego() if juego is None else juego
+    out = {"lejos": 0, "interior": 0, "pitido": 0, "tomas": 0}
+    if ruta and os.path.isdir(ruta):
+        for nombre in _archivos(ruta):
+            k = extra(nombre, juego) if nombre not in juego else None
+            if k:
+                out[k] += 1
+        t = os.path.join(ruta, "tomas")
+        if os.path.isdir(t):
+            out["tomas"] = sum(1 for d in os.listdir(t) if os.path.isdir(os.path.join(t, d)))
+    out["pitidos"] = out.pop("pitido")
+    out["tipo"] = "extendido" if out["lejos"] or out["interior"] or out["pitidos"] else "normal"
+    return out
+
+
+_CLASES = {}
+
+
+def es_extendido(pack):
+    """¿El pack elegido (su id) es extendido? Para mostrar sus opciones solo con él (opciones_dep)."""
+    if not pack or pack == rutas.POR_DEFECTO:
+        return False
+    if pack not in _CLASES:
+        _CLASES[pack] = clase(os.path.join(carpeta_packs(), pack))["tipo"] == "extendido"
+    return _CLASES[pack]
+
+
+def clase_txt(c):
+    """La clase del pack dicha en una frase: «pack extendido: 26 sonidos lejanos, 13 desde dentro...»."""
+    if c["tipo"] != "extendido":
+        return tr("pack normal") + (tr(", con variaciones de {n} sonidos").format(n=c["tomas"]) if c["tomas"] else "")
+    partes = []
+    if c["lejos"]:
+        partes.append(tr("{n} sonidos oídos de lejos").format(n=c["lejos"]))
+    if c["interior"]:
+        partes.append(tr("{n} oídos desde dentro de un local").format(n=c["interior"]))
+    if c["pitidos"]:
+        partes.append(tr("{n} pitidos de oídos").format(n=c["pitidos"]))
+    if c["tomas"]:
+        partes.append(tr("variaciones de {n} sonidos").format(n=c["tomas"]))
+    return tr("pack extendido: {lista}").format(lista=", ".join(partes))
 
 
 def _lector(archivo, ref, vol_pack, vol_jugador):
@@ -152,8 +232,10 @@ def cargar(mez, cfg):
     S = sintesis.cargar(mez, carpeta)
     hacer = bool(cfg["igualar_volumen"])
     refs = referencias(carpeta) if hacer else {}
-    info = {"pack": "", "del_pack": 0, "igualados": 0}
+    info = {"pack": "", "del_pack": 0, "igualados": 0, "clase": {"tipo": "normal", "lejos": 0, "interior": 0, "pitidos": 0, "tomas": 0}}
     diferidos = {}
+    extendido = {"lejos": set(), "interior": set(), "pitidos": []}          # lo que el pack trae de más (1.8.3)
+    mez.extendido = extendido
     if hacer:
         for nombre, d in list(S.items()):
             ref = refs.get(nombre)
@@ -170,6 +252,36 @@ def cargar(mez, cfg):
         m = _meta(ruta)
         vol = m.get("volumenes") if isinstance(m.get("volumenes"), dict) else {}
         archivos_pack = _archivos(ruta)
+        juego = set(S)
+        for nombre, archivo in list(archivos_pack.items()):
+            k = extra(nombre, juego) if nombre not in juego else None
+            if not k:
+                continue                                    # un sonido del juego, o uno nuevo para un mod: como siempre
+            archivos_pack.pop(nombre)
+            try:
+                d = sintesis.leer_audio(archivo, mono=True, maximo=sintesis.MAX_EFECTO)
+            except Exception:
+                continue
+            if len(d) <= 8:
+                continue
+            base = nombre[:-len(k) - 1] if k != "pitido" else None
+            if base and hacer and m.get("igualar", True) and base in refs:
+                d = igualar(d, refs[base])                  # al nivel del normal: la distancia y el muro ya los pone el juego
+            try:
+                d = d * float(vol.get(nombre, 1.0))
+            except (TypeError, ValueError):
+                pass
+            mez.registrar(nombre, d)
+            if k == "pitido":
+                extendido["pitidos"].append(nombre)
+            else:
+                extendido[k].add(base)
+        c = info["clase"]
+        c["lejos"], c["interior"], c["pitidos"] = len(extendido["lejos"]), len(extendido["interior"]), len(extendido["pitidos"])
+        c["tipo"] = "extendido" if c["lejos"] or c["interior"] or c["pitidos"] else "normal"
+        if os.path.isdir(os.path.join(ruta, "tomas")):
+            c["tomas"] = sum(1 for x in os.listdir(os.path.join(ruta, "tomas")) if os.path.isdir(os.path.join(ruta, "tomas", x)))
+        _CLASES[pack] = c["tipo"] == "extendido"
         for nombre, archivo in archivos_pack.items():
             fondo = sintesis.es_fondo(nombre)
             if fondo and nombre in S and os.path.getsize(archivo) > 200000:

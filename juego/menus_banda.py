@@ -51,12 +51,29 @@ def opciones_banda(p, Menu, Opcion, refrescar):
                ayuda=tr("Lo que cobran los tuyos por protección va a la caja. La paga de cada medianoche sale primero de ahí y luego de tu bolsillo. Puedes meter y sacar.")),
         Opcion(candidatos_txt, lambda: menu_candidatos(p, Menu, Opcion, refrescar),
                ayuda=tr("Con fama, gente de la calle pide entrar en tu banda. Entran como novatos y piden menos que reclutar a alguien a ciegas. Se cansan de esperar en unos días.")),
+        *_opciones_foro(p, Opcion, refrescar),                    # las tareas a varios a la vez y prestar un vehículo (1.8.3)
         Opcion(tr("Cómo funciona una banda grande: rangos, mando, tareas, sede y caja"), lambda: como_funciona(p, Menu, Opcion),
                ayuda=tr("Una explicación corta, con las cifras de tu partida.")),
         Opcion(tr("Disolver la banda"), lambda: confirmar_disolver(p, Menu, Opcion),
                ayuda=tr("Te pregunta antes. Los tuyos se despiden, los barrios vuelven a quien los tenía, te quedas la caja y una parte de lo invertido, "
                         "y las bandas que iban a por ti tardan unos días en olvidarte. Puedes volver a fundar otra más adelante.")),
     ]
+
+
+def _opciones_foro(p, Opcion, refrescar=None):
+    """Tareas a varios a la vez (tareas_grupo.py) y prestar un vehículo a uno de los tuyos (prestamo_vehiculos.py), con sus opciones."""
+    from . import prestamo_vehiculos as PV, tareas_grupo as TG
+    ops = []
+    if TG.activo(p):
+        ops.append(Opcion(tr("Tareas, a varios a la vez"), lambda: TG.menu_tareas(p, refrescar),
+                          ayuda=tr("Eliges la tarea y sale la lista de los tuyos como casillas, con lo que hace cada uno: marcas con Espacio a los que quieras y confirmas. "
+                                   "También para quitarles la tarea a varios. Con filtros: sin tarea, con tarea, con esta tarea o con otra.")))
+    if PV.activo(p):
+        ops.append(Opcion(lambda: tr("Prestar un vehículo para llevar mercancía a otra localidad") + (tr(": {n} de viaje").format(n=len(p.pres_lista())) if p.pres_lista() else ""),
+                          lambda: PV.menu_prestar(p, None, refrescar),
+                          ayuda=tr("Uno de los tuyos se lleva un vehículo tuyo guardado y mercancía de tus armarios, y la vende en otra localidad, donde se paga mejor. "
+                                   "Vuelve al día siguiente a medianoche con el dinero. Por el camino puede haber un control, un accidente, o quedarse con todo si no te es leal.")))
+    return ops
 
 
 def menu_rangos(p, Menu, Opcion):
@@ -263,4 +280,8 @@ def opciones_tarea(p, f, Opcion, poner):
                           ayuda=tr("Suma defensa ante un asalto y planta cara a los ataques. En la pelea puede salir herido o caer.")))
         ops.append(Opcion(tr('Cobrar protección en {b}').format(b=nombre), poner("proteccion:" + bid, tr('{n} cobrará protección a los negocios de {b}. Lo traerá a la caja.').format(n=f["n"], b=nombre)),
                           ayuda=tr("Cada medianoche deja dinero en la caja de la banda. Al barrio no le gusta, y pueden detenerle por extorsión.")))
+    from . import prestamo_vehiculos as PV
+    if PV.activo(p) and p.modo_adulto() and p.capo_activo() and not p.pres_de(f):
+        ops.append(Opcion(tr("Llevar mercancía a otra localidad en un vehículo tuyo"), lambda: PV.menu_prestar(p, f),
+                          ayuda=tr("Eliges el vehículo y la localidad. Vuelve al día siguiente a medianoche con el dinero, si todo va bien.")))
     return ops

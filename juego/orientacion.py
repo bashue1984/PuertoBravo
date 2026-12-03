@@ -534,7 +534,8 @@ class Orientacion:
         x, y = self.pos()
         out = []
         if self.cfg["baliza_casa"]:
-            casas = [l for l in self.mundo.lugares.values() if l.tipo == "casa" and l.id in self.j.propiedades]
+            from .mudanza import es_hogar
+            casas = [l for l in self.mundo.lugares.values() if es_hogar(self, l)]      # también la de tu pareja, si vives allí (mudanza.py)
             if casas:
                 c = min(casas, key=lambda l: math.hypot(l.x - x, l.y - y))
                 out.append(("casa", "baliza_casa", c.nombre, c.x, c.y))

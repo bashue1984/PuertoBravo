@@ -451,6 +451,8 @@ def al_arrancar(app):
         registro._sanear(A.ruta_registro_instalador())           # y lo demás se limpia como el resto del registro
     if A.ARG_TRAS_ACTUALIZAR in sys.argv:
         A.limpiar()
+        if A.puede_instalar():                                   # solo en el juego compilado: quita lo que esta versión ya no usa
+            A.borrar_obsoletos()                                 # (por si el instalador de la versión anterior aún no lo sabía hacer)
         registro.info("actualizar", "Primera sesión tras actualizar", version=VERSION)
         servidores = A.texto_relanzados(A.leer_registro_instalador())
         app.decir(tr('Juego actualizado a la versión {VERSION}. Las novedades están en el menú principal, en Acerca de, Novedades de esta versión.').format(VERSION=(VERSION)) + (" " + servidores if servidores else ""))

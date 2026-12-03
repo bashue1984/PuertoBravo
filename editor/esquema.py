@@ -90,6 +90,9 @@ ESQUEMAS = {
         c("adultos", tr("Solo con el contenido para adultos"), "si_no", tr("Si se marca, el lugar solo existe con esa opción activada.")),
         c("requiere", tr("Misión necesaria para que abra"), "ref", ref="mision"),
         c("vehiculo", tr("Vehículo siempre aparcado en la puerta"), "ref", ref="modelo"),
+        c("vehiculo_texto", tr("Opción del menú para coger ese vehículo y trabajar"), ayuda=tr(
+            "Si el vehículo de la puerta es de un oficio (el de los helados, el taxi...), el menú del local ofrece cogerlo, como tuyo de servicio, "
+            "y empezar a trabajar al momento. Esto es lo que dice esa opción; vacío, «Coger» y el vehículo. Solo en los locales de comida, como la heladería.")),
         c("precio", tr("Precio"), "entero", tr("De compra en casas y negocios; del billete o del vuelo en estaciones y helipuertos."), si=_es("casa", "negocio", "estacion", "helipuerto", "aeropuerto")),
         c("aerodromo", tr("Es un aeródromo, con pista corta"), "si_no", tr("Con sí, es la pista pequeña de un pueblo: llegan y salen avionetas de línea, no aviones grandes, y solo se alquilan avionetas. "
           "Con no, es un aeropuerto de ciudad."), si=_es("aeropuerto")),
@@ -1455,15 +1458,36 @@ ESQUEMAS = {
         c("frases_saturado", tr("Lo que dice cuando ya le han traído otros iguales"), "textos", tr("Una por línea, con {modelo} y {n}, que dice cuántos van."), grupo=tr("Frases")),
         c("frases_oficial", tr("Lo que dice ante un vehículo oficial"), "textos", tr("Una por línea; puede llevar {modelo}."), grupo=tr("Frases")),
         c("frases_alquilado", tr("Lo que dice ante un vehículo alquilado"), "textos", tr("Una por línea; puede llevar {modelo}."), grupo=tr("Frases"))]},
-    "ajuste_policia": {"titulo": tr("El oficio de policía"), "resumen": lambda d: tr('Ascenso cada {get} avisos; {get2} apercibimientos y fuera').format(get=(d.get('ascenso_cada', 6)), get2=(d.get('apercibimientos', 3))), "campos": [
+    "ajuste_policia": {"titulo": tr("El oficio de policía"), "resumen": lambda d: tr('Ascenso cada {get} avisos; tope de {get2} apercibimientos').format(get=(d.get('ascenso_cada', 6)), get2=(d.get('apercibimientos', 3))), "campos": [
         c("id", tr("Identificador"), req=True, defecto="general", ayuda=tr("Déjalo en general: solo se usa el primero.")),
         c("ciudadania_minima", tr("Prestigio entre los vecinos para ingresar, de 0 a 100"), "entero", minimo=0, maximo=100, defecto=30),
         c("curso_horas", tr("Horas del curso de ingreso"), "entero", tr("Lo que cuesta está en las tarifas."), minimo=1, maximo=72, defecto=8),
         c("rangos", tr("Rangos, del primero al último"), "textos", tr("Uno por línea. Lo que cambie con el protagonista, entre corchetes: inspector[|a].")),
         c("ascenso_cada", tr("Avisos resueltos para cada ascenso"), "entero", minimo=1, maximo=200, defecto=6),
         c("rango_extra", tr("Tanto por ciento más que se cobra por cada rango"), "entero", minimo=0, maximo=200, defecto=15),
-        c("apercibimientos", tr("Apercibimientos con los que se pierde la placa"), "entero", minimo=1, maximo=20, defecto=3),
+        c("apercibimientos", tr("Tope de apercibimientos"), "entero",
+          tr("Al llegar a él, según la opción «Al llegar al tope de apercibimientos», te quitan la placa o te suspenden de empleo y sueldo."), minimo=1, maximo=20, defecto=3),
         c("expulsion_dias", tr("Días sin poder volver a ingresar"), "entero", minimo=1, maximo=365, defecto=7),
+        c("curso_reciclaje_horas", tr("Horas del curso de reciclaje para volver de una suspensión"), "decimal",
+          tr("Con la opción «Al llegar al tope de apercibimientos: suspensión y curso». Se hace en cualquier comisaría."), minimo=0.5, maximo=72, defecto=4, grupo=tr("Apercibimientos")),
+        c("caduca_servicios_lento", tr("Avisos bien resueltos para borrar un apercibimiento, caducidad lenta"), "entero", minimo=1, maximo=200, defecto=10, grupo=tr("Apercibimientos")),
+        c("caduca_servicios_normal", tr("Avisos bien resueltos para borrar un apercibimiento, caducidad normal"), "entero", tr("La de serie."), minimo=1, maximo=200, defecto=5, grupo=tr("Apercibimientos")),
+        c("caduca_servicios_rapido", tr("Avisos bien resueltos para borrar un apercibimiento, caducidad rápida"), "entero", minimo=1, maximo=200, defecto=3, grupo=tr("Apercibimientos")),
+        c("caduca_dias_lento", tr("Días sin faltas para borrar un apercibimiento, caducidad lenta"), "entero", minimo=1, maximo=365, defecto=14, grupo=tr("Apercibimientos")),
+        c("caduca_dias_normal", tr("Días sin faltas para borrar un apercibimiento, caducidad normal"), "entero", tr("La de serie."), minimo=1, maximo=365, defecto=7, grupo=tr("Apercibimientos")),
+        c("caduca_dias_rapido", tr("Días sin faltas para borrar un apercibimiento, caducidad rápida"), "entero", minimo=1, maximo=365, defecto=3, grupo=tr("Apercibimientos")),
+        c("frases_suspension", tr("Te suspenden de empleo y sueldo"), "textos", tr("Una por línea, con {motivo}, {dias} y {dia}, el día en que vuelves."), grupo=tr("Apercibimientos")),
+        c("frases_curso_pendiente", tr("Además, el curso de reciclaje"), "textos", tr("Una por línea. Se dice detrás de la suspensión cuando lleva curso."), grupo=tr("Apercibimientos")),
+        c("frases_suspendido", tr("Intentas entrar de servicio estando suspendido"), "textos", tr("Una por línea, con {dia}."), grupo=tr("Apercibimientos")),
+        c("frases_falta_curso", tr("Intentas entrar de servicio sin el curso de reciclaje"), "textos", tr("Una por línea."), grupo=tr("Apercibimientos")),
+        c("frases_curso_hecho", tr("Terminas el curso de reciclaje"), "textos", tr("Una por línea, con {horas}."), grupo=tr("Apercibimientos")),
+        c("frases_caduca", tr("Se borra un apercibimiento"), "textos", tr("Una por línea, con {n}, los que quedan."), grupo=tr("Apercibimientos")),
+        c("huida_perder_metros", tr("Metros a los que se pierde a quien huye a pie"), "entero",
+          tr("Mientras huye, el GPS le sigue y el pitido del rastro sale de él hasta esta distancia; más lejos, se escapa."), minimo=30, maximo=600, defecto=160, grupo=tr("Avisos")),
+        c("alcance_metros", tr("Metros a los que se alcanza a quien huye a pie"), "decimal",
+          tr("Así de cerca, Intro le reduce y le detiene."), minimo=1, maximo=10, defecto=3, grupo=tr("Avisos")),
+        c("frases_alcanzado", tr("Alcanzas a quien huye a pie"), "textos", tr("Una por línea."), grupo=tr("Frases con sospechosos")),
+        c("frases_reducido", tr("Le reduces con Intro"), "textos", tr("Una por línea, con {nombre}."), grupo=tr("Frases con sospechosos")),
         c("bono_rapidez", tr("Paga de más por llegar deprisa"), "entero", minimo=0, defecto=40),
         c("espera_min", tr("Segundos entre dos avisos, como poco"), "entero", minimo=1, maximo=600, defecto=12, grupo=tr("Avisos")),
         c("espera_max", tr("Y como mucho"), "entero", minimo=1, maximo=900, defecto=35, grupo=tr("Avisos")),
@@ -1484,7 +1508,7 @@ ESQUEMAS = {
         c("frases_para", tr("El conductor para"), "textos", tr("Una por línea."), grupo=tr("Tráfico")),
         c("frases_no_para", tr("El conductor no para"), "textos", tr("Una por línea."), grupo=tr("Tráfico")),
         c("frases_vehiculo_rinde", tr("El vehículo ya no puede más"), "textos", tr("Una por línea."), grupo=tr("Tráfico")),
-        c("frases_conductor_corre", tr("El conductor sale corriendo"), "textos", tr("Una por línea."), grupo=tr("Tráfico")),
+        c("frases_conductor_corre", tr("El conductor sale corriendo"), "textos", tr("Una por línea, con {direccion}, hacia dónde huye: norte, sureste..."), grupo=tr("Tráfico")),
         c("frases_multa", tr("Pones la multa"), "textos", tr("Una por línea, con {euros}."), grupo=tr("Tráfico")),
         c("frases_aviso", tr("Lo dejas en un aviso"), "textos", tr("Una por línea."), grupo=tr("Tráfico")),
         c("temerario_metros", tr("Metros detrás de él a los que cuenta que le sigues con la sirena"), "entero", minimo=5, maximo=200, defecto=35, grupo=tr("Tráfico")),
@@ -1671,6 +1695,14 @@ from . import esquema_golpes_oficios  # noqa: E402  (1.8.3: reconocimiento, unif
 esquema_golpes_oficios.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_servidor_social  # noqa: E402  (1.8.3: la calle entre jugadores en un servidor: notas y ecos, lonja, boletín económico y sucesos de temporada)
 esquema_servidor_social.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_mudanza  # noqa: E402  (1.8.3, issue 83: mudarte a casa de tu pareja: números, frases, viviendas, normas, y la casa de cada persona)
+esquema_mudanza.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_familia_peligro  # noqa: E402  (1.8.3, issue 83: tu familia en peligro: riesgo, avisos, secuestros y rescates)
+esquema_familia_peligro.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_foro_banda  # noqa: E402  (1.8.3: tu banda y tu placa: precio de la protección, préstamos, tareas a varios, antiguo dueño, reserva, avisos y duración del día)
+esquema_foro_banda.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_social_foro  # noqa: E402  (1.8.3: que te lleve alguien que conoces, el coche de tu pareja, los sueños de la gente, dormir en la calle y tus contactos de la cárcel)
+esquema_social_foro.aplicar(ESQUEMAS, SECCIONES)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

@@ -97,6 +97,8 @@ class App:
         registro.info("arranque", "Voz y mezclador listos", error_de_sonido=self.mez.error or "ninguno")
         self.info_sonidos = packs.cargar(self.mez, self.cfg)
         registro.info("arranque", "Sonidos cargados", cuantos=len(self.mez.sonidos), pack=self.cfg["pack_sonidos"] or "por defecto")
+        from . import musica as _musica
+        _musica.poner_igualar(self.cfg["musica_igualar"])       # cómo se iguala el volumen de cada canción (Opciones, Sonido)
         self.radio = Radio(self.mez, rutas.carpeta_data("radio"))
         self.ambiente = MusicaAmbiente(self.mez, rutas.carpeta_data("musica"))
         self.datos = mundo.cargar_datos()

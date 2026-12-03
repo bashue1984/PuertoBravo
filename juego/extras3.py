@@ -228,8 +228,9 @@ class Extras3:
         d.t_voz = 0.6
         if asustado:
             return
+        from .foro_183c import es_deporte
         for e in self.personas:
-            if e.hostil and not e.muerto and e.id not in d.avisados and e.dist(px, py) < 32 and (e.activo or e.dist(px, py) < 20):
+            if e.hostil and not e.muerto and e.id not in d.avisados and e.dist(px, py) < 32 and (e.activo or e.dist(px, py) < 20) and not es_deporte(self, e):     # al rival del ring no le gruñe
                 d.avisados.add(e.id)
                 self.son("ladrido", xy=(d.x, d.y), ref=4, maxd=40, tono=0.85)
                 self.decir(tr('{nombre} gruñe: {situar}.').format(nombre=(d.nombre), situar=(self.situar(e.x, e.y, 'peligro'))))
@@ -442,6 +443,7 @@ class Extras3:
     def ingresos_territorios(self):
         n = len(self.j.territorios)
         if n:
-            self.hon_negro(self.precio("tributo_territorio", 300) * n)
-            self.dar_dinero(self.precio("tributo_territorio", 300) * n, tr('Tus {n} territorios te pagan tributo').format(n=(n)) if n > 1 else tr("Tu territorio te paga tributo"))
+            total = sum(self.prot_tributo(bid) for bid in self.j.territorios)       # con el precio de la protección que hayas puesto (proteccion_barrios.py)
+            self.hon_negro(total)
+            self.dar_dinero(total, tr('Tus {n} territorios te pagan tributo').format(n=(n)) if n > 1 else tr("Tu territorio te paga tributo"))
 

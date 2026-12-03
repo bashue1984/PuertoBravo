@@ -87,6 +87,9 @@ from .marcadores import Marcadores
 from .ayudas_juego import AyudasJuego
 from .familia import Familia
 from .mascotas import Mascotas
+from .social_foro import SocialForo
+from .mudanza import Mudanza
+from .familia_peligro import FamiliaPeligro
 from .golpes_oficios import GolpesOficios
 from .mente import Mente
 from .vida_sigue import VidaSigue
@@ -106,6 +109,7 @@ from .amenazas import Amenazas
 from .mundo_cuenta import MundoCuenta
 from .poder import Poder
 from .politica import Politica
+from .foro_banda import ForoBanda
 
 UMBRAL_ESTRELLAS = [1, 4, 8, 13, 20]
 
@@ -155,8 +159,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
               Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado,
               Alquiler, Mochila, Bolsa, Capo, Imperio, Persecucion, Recompensas, Tuneo, Acrobacias, Escuelas, Pecios, Limpieza, Tactica, Defensa, Iglesias, Estadio, Universidad, Biblioteca, TrabajosMundo, Museos, Justicia, Talleres, TallerRed, SocialRed, BandaPropia, VehiculosCalle, VidaProtagonista,
               Ceder, Divorcio, RoboGuardias, Trucos, Detenidos, Astillero, Espectaculos, Funeraria, Aliento, Motos, Pasajeros,
-              Agenda, Marcadores, AyudasJuego, Familia, Mascotas, Torneos, Orientacion, Volante, Amenazas,
-              CrimenMemoria, Testigos, Rivales, PruebasCrimen, Rumores, Conspiraciones, MercadoSemana, Vigilancia, GruposCiudad, Mente, VidaSigue, MundoCuenta, Poder, Politica, GolpesOficios):
+              Agenda, Marcadores, AyudasJuego, Familia, Mascotas, SocialForo, Mudanza, FamiliaPeligro, Torneos, Orientacion, Volante, Amenazas,
+              CrimenMemoria, Testigos, Rivales, PruebasCrimen, Rumores, Conspiraciones, MercadoSemana, Vigilancia, GruposCiudad, Mente, VidaSigue, MundoCuenta, Poder, Politica, GolpesOficios, ForoBanda):
     pausa_mundo = False
 
     def __init__(self, app, guardado=None, personaje=None):
@@ -166,6 +170,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.mez = app.mez
         self.datos = app.datos
         self.mapas = app.mapas
+        __import__("juego.mudanza", fromlist=["x"]).limpiar_mapas(self.mapas)     # la casa de la pareja de otra partida, fuera (mudanza.py)
         self.lugares = {l.id: l for m in self.mapas.values() for l in m.lugares.values()}
         M.Lugar.cambiado = self.barrio_cambiado                 # los lugares que nombran a la banda del barrio preguntan si sigue mandando
         self.mundo = app.mundo
@@ -435,7 +440,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.ha_comido()             # comer en cualquier sitio quita el hambre (vida realista)
         elif nombre in ("beber", "trago"):
             self.ha_bebido()
-        canal = self.mez.sonar(nombre, xy=xy, **kw)
+        canal = self.mez.sonar(self.variante_pack(nombre, xy), xy=xy, **kw)      # de lejos o desde dentro, si el pack es extendido (1.8.3)
         if not canal.fin and nombre.startswith(("disparo_", "explosion", "lanzagranadas")):
             import time
             oyente = self.pos()
@@ -448,6 +453,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             ahora = time.monotonic()
             if self.mez.tinnitus and fuerza > .18:
                 self.mez.oido_hasta = max(self.mez.oido_hasta, ahora + fuerza * 2.4)
+            self.pitido_oidos(fuerza)                            # el pitido de oídos de un pack extendido (1.8.3)
             if distancia < 50 and self.mez.vol_grupos["combate"] * self.mez.vols["efectos"] > .01:
                 self.mez.combate_hasta = ahora + 1.2
             if self.cfg["eco_lugares"] and len(self.reflejos) < 8:
@@ -465,6 +471,32 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                         demora = max(.025, min(.16, extra / 343.)) if extra > 0 else demora
                     self.reflejos.append((self.t + demora, nombre, imagen, canal.vol * nivel, canal.maxd, canal.ref, canal.muestra))
         return canal
+
+    UMBRAL_PITIDO = {"normal": .5, "solo_muy_cerca": .75, "a_menudo": .3}
+
+    def variante_pack(self, nombre, xy):
+        """Con un pack extendido (packs.py), el sonido que toca según dónde estás: dentro de un local, lo de fuera con su
+        versión oída a través del muro; lejos, con su versión lejana. Sin pack extendido, o sin esa versión, el de siempre."""
+        ext = getattr(self.mez, "extendido", None)
+        if not ext or xy is None or not self.cfg["pack_extendido"]:
+            return nombre
+        if nombre in ext["interior"] and self.cfg["pack_ext_interior"] and getattr(self, "interior", None) is not None:
+            return nombre + "_interior"
+        if nombre in ext["lejos"] and self.cfg["pack_ext_lejos"] and math.dist(self.pos(), xy) >= self.cfg["pack_ext_lejos_m"]:
+            return nombre + "_lejos"
+        return nombre
+
+    def pitido_oidos(self, fuerza):
+        """Tras un estallido muy cercano, uno de los pitidos de oídos del pack extendido: al centro, sin eco, y solo uno a la vez."""
+        ext = getattr(self.mez, "extendido", None)
+        umbral = self.UMBRAL_PITIDO.get(self.cfg["pack_ext_pitido"])
+        if not ext or not ext["pitidos"] or umbral is None or not self.cfg["pack_extendido"] or fuerza < umbral:
+            return
+        previo = getattr(self, "_pitido", None)
+        if previo is not None and not previo.fin:
+            return
+        import random
+        self._pitido = self.mez.sonar(random.choice(ext["pitidos"]), vol=min(1., .35 + fuerza * .5), cat="interfaz")
 
     def pos(self):
         v = self.j.veh
@@ -696,6 +728,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self._rec_cargada = not self.j.reconquista.get("v") and bool(self.rec_fase())
         # una partida anterior a la vida con consecuencias: empieza en neutro, con su periodo de gracia y su aviso, una vez
         self._hon_cargada = not self.j.honra.get("v") and (len(self.j.propiedades) > 1 or self.dia > 2)
+        self.mud_colocar()                                       # si vives en casa de tu pareja, su casa vuelve a estar en el mapa (mudanza.py)
 
     def saltos_por_tierra(self, origen, destino):
         """Cuántas localidades hay que cruzar por carretera para ir de una a otra: 1 si son vecinas. None si hay mar por medio."""
@@ -2213,6 +2246,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         j = self.j
         if o.tipo == "mision" and self.mision_abrir(o):          # una caja que tarda en abrirse: empieza, y se coge sola al acabar
             return
+        if o.tipo == "mision" and getattr(o, "rehen", False):    # tu familiar, en el rescate: le desatas (familia_peligro.py)
+            self.fp_liberar(o)
+            return
         if o.tipo == "golpes_oficios":                           # un punto del golpe, una puerta de servicio, un escombro, un recado... (golpes_oficios.py)
             self.go_recoger(o)
             return
@@ -2401,6 +2437,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_iglesias(dt)                             # las campanas de misa y la banda de la procesión (iglesias.py)
         self.actualizar_familia(dt)                              # el parto que llega y los avisos del colegio (familia.py, 1.8.3)
         self.actualizar_mascotas(dt)                             # la mascota perdida que buscas: dónde está, el olfato de tu perro y la entrega (mascotas.py)
+        self.actualizar_social_foro(dt)                          # quien te lleva en coche, el coche de tu pareja, la quedada y el soplo (social_foro.py)
+        self.actualizar_foro_banda(dt)                           # la llamada de la reserva de la policía con un encargo especial (reserva_policia.py)
+        self.actualizar_familia_peligro(dt)                      # los avisos de la amenaza, el secuestro, el plazo y la entrega del rescate (familia_peligro.py)
         self.actualizar_golpes_oficios(dt)                       # el reconocimiento, los uniformes, los casos, los sitios, los recados y las carreras ilegales (golpes_oficios.py)
         self.actualizar_mente(dt)                                # el estrés que baja, el latido cuando aprieta y la crisis (mente.py, 1.8.3)
         self.actualizar_vida_sigue(dt)                           # la ropa que se mancha, la sangre que delata y los fans (vida_sigue.py, 1.8.3)
@@ -2427,6 +2466,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_reto(dt)
         self.actualizar_reacciones(dt)
         self.actualizar_convivencia(dt)
+        self.actualizar_mudanza(dt)                              # en los mapas, solo la casa de tu pareja que conoces (mudanza.py, issue 83)
         self.actualizar_agente(dt)
         self.actualizar_honrado(dt)
         self.actualizar_imperio(dt)                              # el viaje del contrabando y los pedidos de exportación (imperio.py)
@@ -2468,9 +2508,10 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
     def _tiempo(self, dt):
         minuto_antes = int(self.reloj)
         antes = int(self.reloj // 60)
-        self.reloj += dt / 2.0
-        self.pasar_necesidades(dt / 2.0)
-        self.pasar_perro(dt / 2.0)
+        minutos = dt * self.ritmo_reloj()                        # con el día de 48 minutos, un minuto del juego cada dos segundos (duracion_dia.py)
+        self.reloj += minutos
+        self.pasar_necesidades(minutos)
+        self.pasar_perro(minutos)
         self.sorteo_loteria()
         if self.en_servidor:
             self.reloj = min(self.reloj, 1439.9)                 # en un servidor, el día lo cambia el servidor para todos a la vez
@@ -2535,6 +2576,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.dia_divorcio()                                      # los trámites del divorcio, la firma y la pensión (divorcio.py)
         self.dia_familia()                                       # tus hijos: crecer, cuidarlos, cumpleaños, gastos y servicios sociales (familia.py)
         self.dia_mascotas()                                      # alguien pierde su gato o su perro y lo cuenta en El Muelle (mascotas.py)
+        self.dia_social_foro()                                   # el coche de tu pareja, los sueños de la gente y tus contactos de la cárcel (social_foro.py)
+        self.dia_foro_banda()                                    # el precio de la protección, los vehículos prestados y la reserva de la policía (foro_banda.py)
+        self.dia_familia_peligro()                               # tu vida delictiva pone en peligro a los tuyos: la amenaza que crece y el plazo (familia_peligro.py)
         self.dia_golpes_oficios()                                # los recados de los vecinos, la caja de los sitios recuperados y la carrera de esta noche (golpes_oficios.py)
         self.dia_mente()                                         # los pensamientos, los hábitos, las secuelas y el diario (mente.py, 1.8.3)
         self.dia_vida_sigue()                                    # los cumpleaños, la edad, el duelo y la ropa que se gasta (vida_sigue.py, 1.8.3)
@@ -2551,6 +2595,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.dia_adultos()
         self.dia_intimidad()
         self.dia_convivencia()
+        self.dia_mudanza()                                       # su propuesta de mudarte a su casa, los gastos y sus normas (mudanza.py, issue 83)
         self.dia_alquiler()
         self.dia_seguro()
         self.dia_capo()                                          # tu gente, tus laboratorios, tus casas y el gestor (capo.py)
@@ -2573,7 +2618,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.pasar_perro(horas * 60)
         if self.en_servidor:
             return                                               # en un servidor el reloj es de todos: dormir no lo adelanta
-        self.pasar_efectos(horas * 60 * 2.0)                     # las sustancias también se pasan (adultos.py)
+        self.pasar_efectos(horas * 60 * self.segundos_por_minuto())      # las sustancias también se pasan (adultos.py), con lo que dura el día (duracion_dia.py)
         self.reloj += horas * 60
         while self.reloj >= 1440:
             self.reloj -= 1440

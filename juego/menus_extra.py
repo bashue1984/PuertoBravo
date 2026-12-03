@@ -184,13 +184,9 @@ def servicios(p):
         if any(e.hostil and not e.muerto and e.activo and e.dist(x, y) < 45 for e in p.personas):
             app.son("error")
             app.decir(tr("La ambulancia no entra mientras haya tiros. Aléjate de los enemigos."), True)
-        elif j.salud >= j.salud_max:
-            app.decir(tr("No tienes heridas."), True)
-        elif p.pagar(p.precio("ambulancia", 200)):
-            j.salud = j.salud_max
-            p.son("sirena_ambulancia", cat="interfaz", vol=0.4)
-            p.son("curar", cat="interfaz")
-            app.decir(tr("Los sanitarios te atienden en el sitio. Salud al máximo."), True)
+        elif p.vc_ambulancia_movil() and p.vc_lesion() is None:  # estabiliza y, con una lesión, te lleva al hospital (vehiculos_calle.py)
+            _volver_al_juego(p)
+
     def asistencia():
         if p.asistencia_carretera():
             _volver_al_juego(p)
@@ -245,7 +241,9 @@ def servicios(p):
         Opcion(lambda: tr('Despedir a tus guardaespaldas: llevas {sum}').format(sum=(sum(1 for e in p.personas if e.tipo == 'aliado' and not e.muerto and not getattr(e, 'de_banda', False)))), despedir,
                ayuda=tr('Se marchan y dejan de cobrarte los {precio} euros de cada medianoche.').format(precio=(p.precio('guardaespaldas_sueldo', 200)))),
         Opcion(tr('Pedir una ambulancia: {precio} euros').format(precio=(p.precio('ambulancia', 200))), ambulancia,
-               ayuda=tr("Los sanitarios te curan donde estás y te dejan la salud al máximo. No vienen si hay enemigos cerca, y si no tienes heridas no te cobran.")),
+               ayuda=tr("Llega la ambulancia y los sanitarios te estabilizan: salud al máximo. Si tienes una lesión, un hueso roto o una herida que sangra, "
+                        "te llevan al hospital más cercano y allí te la tratan: pagas además la cura y pasan unas horas. Con una misión en marcha te atienden en el sitio. "
+                        "No vienen si hay enemigos cerca, y si no tienes heridas ni lesiones no te cobran.")),
         Opcion(tr("Pedir un taxi: viaje rápido"), taxi,
                ayuda=tr("Eliges un sitio de esta localidad y el taxi te lleva. El precio y las horas que pasan dependen de la distancia. Con la policía detrás o en mitad de una misión, no te recoge."))] + p.tlr_opciones_movil() + p.social_opciones_movil() + ([
         Opcion(lambda: tr('Asistencia en carretera: {LITROS_ASISTENCIA} litros de combustible por {PRECIO_ASISTENCIA} euros').format(LITROS_ASISTENCIA=(C.LITROS_ASISTENCIA), PRECIO_ASISTENCIA=(C.PRECIO_ASISTENCIA)), asistencia,
@@ -697,11 +695,11 @@ def territorios(p):
     for b in p.mundo.barrios if p.mundo.tipo == "ciudad" else []:
         if b["id"] in j.territorios:
             if p.rec_activa():                                   # con la reconquista: cómo está el barrio, que siempre se puede consultar
-                ops.append(Opcion(lambda b=b: tr('{nombre}: es tuyo. Te da {precio} euros al día. Lealtad {int} de 100, defensa {int2} de 100. Amenaza: {rec_amenaza_txt}').format(nombre=(b['nombre']), precio=(p.precio('tributo_territorio', 300)), int=(int(p.rec_barrio(b['id'])['lealtad'])), int2=(int(p.rec_defensa(b['id']))), rec_amenaza_txt=(p.rec_amenaza_txt(b['id']))),
+                ops.append(Opcion(lambda b=b: tr('{nombre}: es tuyo. Te da {precio} euros al día. Lealtad {int} de 100, defensa {int2} de 100. Amenaza: {rec_amenaza_txt}').format(nombre=(b['nombre']), precio=(p.prot_tributo(b['id'])), int=(int(p.prot_lealtad(b['id'])['lealtad'])), int2=(int(p.rec_defensa(b['id']))), rec_amenaza_txt=(p.rec_amenaza_txt(b['id']))),
                                   ayuda=tr("Las bandas vencidas intentan recuperar tus barrios. La lealtad baja si pasan días sin que pises el barrio; la defensa sube con guardias, refuerzos, lealtad y tu banda; "
                                         "y la amenaza dice si se prepara algo contra él. Todo se maneja más abajo, en Defensa de tus barrios.")))
                 continue
-            ops.append(Opcion(tr('{nombre}: es tuyo. Te da {precio} euros al día').format(nombre=(b['nombre']), precio=(p.precio('tributo_territorio', 300))),
+            ops.append(Opcion(tr('{nombre}: es tuyo. Te da {precio} euros al día').format(nombre=(b['nombre']), precio=(p.prot_tributo(b['id']))),
                               ayuda=tr("Te paga cada medianoche sin hacer nada. Si una banda lo ataca, tienes hasta la medianoche para defenderlo o lo pierdes.")))
         elif guerra:
             ops.append(Opcion(lambda b=b: tr('{nombre}: de {banda_de_barrio}. ').format(nombre=(b['nombre']), banda_de_barrio=(p.banda_de_barrio(b))) + (tr("Estás aquí: plantarles cara") if p.mundo.barrio(*p.pos())["id"] == b["id"] else tr("Se conquista en la calle: marcar en el GPS")),
@@ -720,6 +718,8 @@ def territorios(p):
     arriba, abajo = reconquista.opciones_territorios(p, Opcion)
     ops[0:0] = arriba
     ops += abajo
+    from . import proteccion_barrios
+    ops += proteccion_barrios.opciones_territorios(p, Opcion)           # el precio de la protección en tus barrios (1.8.3)
     from .menus import EntradaTexto
     if not p.en_servidor:
         ops.append(Opcion(lambda: tr("Negociar con las bandas") + (tr(': {len} te {v} tributo').format(len=(len(j.tributos)), v=(tr('paga') if len(j.tributos) == 1 else tr('pagan'))) if j.tributos else ""),

@@ -478,6 +478,11 @@
       "id": "abuelo",
       "nombre": "Tomás Ferrán",
       "apodo": "el Abuelo",
+      "fuera": [
+        "Te cuenta que ha vuelto a leer en el banco del paseo, como antes de entrar. «Lo que no me acostumbro es a que nadie me cuente los pasos.»",
+        "«Me han dado trabajo de vigilante en un almacén del puerto. A mi edad. Tiene gracia, ¿eh?»",
+        "Te habla de una nieta que no conocía. «Tiene tus años. Le he contado que en Monteferro conocí a gente buena. No se lo cree.»"
+      ],
       "genero": "h",
       "caracter": "tranquilo",
       "banda": "",
@@ -517,6 +522,10 @@
       "id": "rubio",
       "nombre": "Iván Moreno",
       "apodo": "el Rubio",
+      "fuera": [
+        "«Ya tengo la moto. La de la foto no, otra. Pero suena igual», te dice, y se ríe.",
+        "Te cuenta que los del puerto le han recibido como si no hubiera pasado el tiempo. «Pero yo sí he cambiado. Un poco.»"
+      ],
       "genero": "h",
       "caracter": "chulo",
       "banda": "puerto",
@@ -567,6 +576,10 @@
       "id": "chispas",
       "nombre": "Kevin Ruiz",
       "apodo": "el Chispas",
+      "fuera": [
+        "Te suelta tres noticias del puerto en un minuto: un barco que no descarga, un guardia nuevo y una boda. Una es verdad, seguro.",
+        "«Mi primo me ha metido en lo suyo. Lo de mover cosas. No preguntes qué cosas», te dice, muy deprisa."
+      ],
       "genero": "h",
       "caracter": "nervioso",
       "banda": "puerto",
@@ -584,6 +597,10 @@
       "id": "jefa",
       "nombre": "Rosa Dueñas",
       "apodo": "la Jefa",
+      "fuera": [
+        "Te escucha más de lo que habla, como siempre. Al final te dice: «Fuera hay más ruido, pero las reglas son las mismas.»",
+        "Te cuenta que ha vuelto a ver a su hija. No dice nada más, y no hace falta."
+      ],
       "genero": "m",
       "caracter": "seria",
       "banda": "serranos",
@@ -616,6 +633,10 @@
       "id": "nena",
       "nombre": "Nuria Bello",
       "apodo": "la Nena",
+      "fuera": [
+        "Se ríe al otro lado del teléfono: ha ido a una boda en el puerto y esta vez no ha acabado con la guardia civil. «Por poco.»",
+        "«He pagado a la mitad de los que debía. La otra mitad, que esperen», te cuenta, encantada de la vida."
+      ],
       "genero": "m",
       "caracter": "alegre",
       "banda": "puerto",

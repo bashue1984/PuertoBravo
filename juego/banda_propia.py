@@ -348,6 +348,8 @@ class BandaPropia:
             return tr('Defiende {barrio}').format(barrio=_barrio_nombre(self, bid))
         if que == "proteccion":
             return tr('Cobra protección en {barrio}').format(barrio=_barrio_nombre(self, bid))
+        if que == "prestamo":
+            return self.pres_tarea_txt(bid)                      # de viaje con un vehículo tuyo (prestamo_vehiculos.py, 1.8.3)
         return ""
 
     def bp_en_barrio(self, que, bid):
@@ -409,7 +411,8 @@ class BandaPropia:
                     avisos.append(AJ.frase("frases_proteccion_detenido", n=f["n"], barrio=_barrio_nombre(self, bid)))
                     self.det_detener(f, "proteccion")            # con la opción, se queda dentro hasta que hagas algo (detenidos.py, 1.8.3)
                     continue
-                euros = int(random.randint(*sorted((AJ.entero("proteccion_min"), AJ.entero("proteccion_max")))) * self.bp_rinde(f))
+                euros = int(random.randint(*sorted((AJ.entero("proteccion_min"), AJ.entero("proteccion_max")))) * self.bp_rinde(f)
+                            * self.prot_factor(bid))                 # con el precio que hayas puesto en ese barrio (proteccion_barrios.py, 1.8.3)
                 if int(f.get("lealtad", 50)) < self._capo_aj("sisa_lealtad"):
                     euros = int(euros * (1 - self._capo_aj("sisa_pct") / 100.0))     # uno poco leal se queda con algo
                 caja += euros

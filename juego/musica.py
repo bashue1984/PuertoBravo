@@ -262,18 +262,164 @@ def nivel_musica(d):
     return float(np.sqrt(fuertes.mean())) if len(fuertes) else 0.0
 
 
-def normalizar_musica(d, objetivo):
-    nv = nivel_musica(d)
+# Igualar el volumen de la música (1.8.3, foro; Opciones, Sonido: «Igualar el volumen de la música»). Antes se igualaba el
+# nivel medio y, si con eso el pico más alto pasaba de 0,98, se bajaba la canción entera: una canción con mucha dinámica
+# (un golpe de batería, un final fuerte) quedaba mucho más baja que las demás. Ahora:
+# - el nivel se mide como se oye (sonoridad, con la ponderación K de la norma EBU R128: los graves cuentan menos y los
+#   agudos algo más), por bloques de 0,4 s y sin contar los silencios ni los pasajes muy flojos;
+# - los picos no bajan la canción: un limitador suave los redondea. Solo si harían falta muchos decibelios de limitador
+#   (TECHO, por modo) se cede algo de nivel, para no deformar el sonido;
+# - con «normal» y «fuerte», un compresor suave acerca los pasajes flojos y los fuertes de una misma canción.
+# «no» deja la nivelación de antes (nivel medio y tope de pico), por si alguien la prefiere.
+IGUALAR = {"modo": "normal"}
+MODOS_IGUALAR = ("no", "suave", "normal", "fuerte")
+TECHO = {"suave": 1.4, "normal": 2.0, "fuerte": 2.8}          # cuánto puede pasar de 1 el pico típico antes del limitador (3, 6 y 9 dB)
+COMPRESOR = {"normal": (1.6, 4.0, 6.0), "fuerte": (2.6, 8.0, 10.0)}      # razón, decibelios que sube lo flojo como mucho, y que baja lo fuerte
+LIMITE_DESDE = 0.7        # a partir de aquí el limitador redondea la onda
+LIMITE_TECHO = 0.98       # y nunca pasa de aquí
+
+
+def poner_igualar(modo):
+    """Lo llama el juego al arrancar y al cambiar la opción: vale para la canción siguiente."""
+    IGUALAR["modo"] = modo if modo in MODOS_IGUALAR else "normal"
+
+
+def _peso_k(n):
+    """La ponderación K (EBU R128), al cuadrado, para las frecuencias de una transformada de n muestras."""
+    f = np.fft.rfftfreq(n, 1.0 / SR)
+    paso_alto = f ** 4 / (f ** 4 + 38.0 ** 4)                            # filtro de graves de 38 Hz
+    estante = 1.0 + (10 ** 0.4 - 1.0) * f ** 2 / (f ** 2 + 1680.0 ** 2)   # +4 dB en los agudos
+    return paso_alto * estante
+
+
+def _energias(x, bloque):
+    """Energía ponderada de cada bloque de la pista, sin copiarla entera: de diez segundos en diez segundos."""
+    x = np.asarray(x)
+    n = len(x) // bloque
+    e = np.empty(n, dtype=np.float64)
+    if n == 0:
+        return e
+    w = _peso_k(bloque)
+    paso = 25
+    for i in range(0, n, paso):
+        k = min(paso, n - i)
+        t = x[i * bloque:(i + k) * bloque]
+        t = (t.mean(axis=1) if t.ndim > 1 else t).astype(np.float32).reshape(k, bloque)
+        X = np.fft.rfft(t, axis=1)
+        e[i:i + k] = 2.0 * np.einsum("ij,j->i", (X.real ** 2 + X.imag ** 2), w) / (bloque * bloque)
+    return e
+
+
+def sonoridad(d):
+    """Lo fuerte que se oye una pista, en la misma escala que el nivel medio (RMS): con la ponderación K y las puertas
+    de la norma (fuera los bloques de silencio y los que quedan diez decibelios por debajo de la media)."""
+    x = np.asarray(d)
+    if not len(x):
+        return 0.0
+    bloque = int(0.4 * SR)
+    if len(x) < 2 * bloque:
+        return nivel_musica(x)
+    e = _energias(x, bloque)
+    e = e[e > 1e-7]                                  # -70 dB: silencio
+    if not len(e):
+        return 0.0
+    e = e[e > e.mean() * 0.1]                        # -10 dB por debajo de la media: pasajes que no cuentan
+    return float(np.sqrt(e.mean())) if len(e) else 0.0
+
+
+def pico_tipico(d):
+    """El pico que se repite en la canción (el de los bloques más fuertes, sin el golpe suelto más alto): lo que
+    decide cuánto trabajaría el limitador."""
+    x = np.asarray(d)
+    bloque = int(0.4 * SR)
+    n = len(x) // bloque
+    if n < 4:
+        return max(float(np.max(x)), -float(np.min(x))) if len(x) else 0.0
+    picos = np.empty(n, dtype=np.float64)
+    for i in range(0, n, 25):
+        k = min(25, n - i)
+        t = np.abs(x[i * bloque:(i + k) * bloque]).reshape(k, -1)
+        picos[i:i + k] = t.max(axis=1)
+    return float(np.percentile(picos, 95))
+
+
+def ganancia_igualar(nivel, pico, objetivo, modo=None):
+    """La ganancia que lleva una pista de ese nivel y ese pico típico al objetivo, con el modo de igualar."""
+    modo = modo or IGUALAR["modo"]
+    if nivel < 1e-5:
+        return 1.0
+    g = objetivo / nivel
+    techo = TECHO.get(modo, 0.98)
+    if pico * g > techo:
+        g = techo / max(pico, 1e-9)
+    return g
+
+
+def comprimir(y, objetivo, modo=None):
+    """El compresor suave, en el sitio: por bloques de 0,4 s, acerca al objetivo lo que se aparta (lo flojo sube y lo
+    fuerte baja), con la ganancia suavizada en dos segundos para que no se note el bombeo. El silencio no se sube."""
+    modo = modo or IGUALAR["modo"]
+    if modo not in COMPRESOR or not len(y):
+        return y
+    razon, subir, bajar = COMPRESOR[modo]
+    bloque = int(0.4 * SR)
+    n = len(y) // bloque
+    if n < 3:
+        return y
+    lv = np.sqrt(np.maximum(_energias(y, bloque), 1e-12))
+    db = 20.0 * np.log10(lv / objetivo)
+    k = 5
+    db_s = np.convolve(np.pad(db, (k // 2, k // 2), mode="edge"), np.ones(k) / k, mode="valid")
+    gan = np.clip(-db_s * (1.0 - 1.0 / razon), -bajar, subir)
+    gan = np.where(db_s < -30.0, np.minimum(gan, 0.0), gan)          # lo que es casi silencio no se sube
+    centros = (np.arange(n) + 0.5) * bloque
+    for i in range(0, len(y), 10 * SR):
+        idx = np.arange(i, min(len(y), i + 10 * SR))
+        g = (10.0 ** (np.interp(idx, centros, gan) / 20.0)).astype(np.float32)
+        if y.ndim > 1:
+            y[i:i + len(idx)] *= g[:, None]
+        else:
+            y[i:i + len(idx)] *= g
+    return y
+
+
+def limitar(y, desde=LIMITE_DESDE, techo=LIMITE_TECHO):
+    """El limitador suave, en el sitio: por encima de «desde», la onda se redondea con una tangente hiperbólica y nunca
+    pasa de «techo». Lo que no llega a «desde» no se toca."""
+    ancho = techo - desde
+    for i in range(0, len(y), 10 * SR):
+        t = y[i:i + 10 * SR]
+        a = np.abs(t)
+        m = a > desde
+        if m.any():
+            t[m] = np.sign(t[m]) * (desde + ancho * np.tanh((a[m] - desde) / ancho))
+    return y
+
+
+def normalizar_musica(d, objetivo, modo=None):
+    modo = modo or IGUALAR["modo"]
+    if modo == "no":                                 # como antes de la 1.8.3: nivel medio y tope de pico
+        nv = nivel_musica(d)
+        if nv < 1e-5:
+            return d
+        g = objetivo / nv
+        pico = max(float(d.max()), -float(d.min())) * g
+        if pico > 0.98:
+            g *= 0.98 / pico
+        if isinstance(d, np.ndarray) and d.dtype == np.float32 and d.flags.writeable and d.flags.owndata:
+            d *= np.float32(g)                       # en el sitio: sin otra copia de la pista
+            return d
+        return (d * g).astype(np.float32)
+    nv = sonoridad(d)
     if nv < 1e-5:
         return d
-    g = objetivo / nv
-    pico = max(float(d.max()), -float(d.min())) * g
-    if pico > 0.98:
-        g *= 0.98 / pico
+    g = ganancia_igualar(nv, pico_tipico(d), objetivo, modo)
     if isinstance(d, np.ndarray) and d.dtype == np.float32 and d.flags.writeable and d.flags.owndata:
-        d *= np.float32(g)                           # en el sitio: sin otra copia de la pista
-        return d
-    return (d * g).astype(np.float32)
+        d *= np.float32(g)
+    else:
+        d = (np.asarray(d) * g).astype(np.float32)
+    comprimir(d, objetivo, modo)
+    return limitar(d)
 
 
 class Radio:
@@ -506,7 +652,8 @@ class Radio:
                     return
                 if ruta.startswith("memoria:"):
                     datos = self.memoria.get(ruta[8:])
-                    datos = normalizar_musica(datos, NIVEL_RADIO) if datos is not None and len(datos) > 100 else None
+                    # una copia: el compresor y el limitador trabajan en el sitio, y la emisora compuesta se vuelve a usar
+                    datos = normalizar_musica(np.array(datos, dtype=np.float32), NIVEL_RADIO) if datos is not None and len(datos) > 100 else None
                 else:
                     from .sintesis import duracion_audio
                     dur = duracion_audio(ruta)
@@ -531,18 +678,22 @@ class Radio:
         """El volumen de una canción larga se decide con ocho muestras de cinco segundos repartidas por toda ella,
         para que todos los tramos suenen al mismo nivel sin tener que leerla entera."""
         from .sintesis import leer_audio
-        niveles, pico = [], 0.0
+        antes = IGUALAR["modo"] == "no"
+        niveles, picos, pico = [], [], 0.0
         for k in range(8):
             try:
                 m = leer_audio(ruta, mono=False, desde=dur * (k + 0.5) / 8.0, maximo=5.0)
             except Exception:
                 continue
             if len(m) > 100:
-                niveles.append(nivel_musica(m))
+                niveles.append(nivel_musica(m) if antes else sonoridad(m))
                 pico = max(pico, float(np.max(np.abs(m))))
+                picos.append(pico_tipico(m))
         niveles = [x for x in niveles if x > 1e-5]
         if not niveles:
             return 1.0
+        if not antes:                                # con la sonoridad y el pico típico; el limitador hace el resto (1.8.3)
+            return ganancia_igualar(sum(niveles) / len(niveles), float(np.median(picos)) if picos else pico, NIVEL_RADIO)
         g = NIVEL_RADIO / (sum(niveles) / len(niveles))
         return g * 0.98 / (pico * g) if pico * g > 0.98 else g
 
@@ -552,7 +703,12 @@ class Radio:
         d = leer_audio(larga["ruta"], mono=False, desde=larga.get("base", 0.0) + k * TROZO, maximo=TROZO + SOLAPE)
         if d is None or len(d) < 100:
             return None
-        d = np.clip(d * larga["g"], -1.0, 1.0).astype(np.float32)
+        if IGUALAR["modo"] == "no":
+            d = np.clip(d * larga["g"], -1.0, 1.0).astype(np.float32)
+        else:                                            # el compresor mira cada pasaje con el mismo objetivo: los tramos casan
+            d = (np.asarray(d) * larga["g"]).astype(np.float32)
+            comprimir(d, NIVEL_RADIO)
+            limitar(d)
         n = min(int(SOLAPE * SR), len(d) // 2)
         rampa = np.linspace(0.0, 1.0, n, dtype=np.float32)
         if d.ndim == 2:

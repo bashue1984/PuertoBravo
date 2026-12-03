@@ -41,7 +41,7 @@ def menu_rapido(p, l):
                     if p.agotado(l, prod):
                         return tr('{nombre}: hoy no queda').format(nombre=(prod['nombre']))
                     return (f"{prod['nombre']}: {C._euros(p.precio_producto(l, prod))}" + (tr(", de oferta") if prod["id"] == oferta else "") + tr('. De {nombre}, ').format(nombre=(pa['nombre']))
-                            + ((tr("para beber") if prod.get("bebida") else tr("para comer")) + tr(" tal cual") if C.comestible(prod) else tr("para cocinar")))
+                            + C.uso_txt(prod))
                 lista.append(Opcion(texto, comprar(prod), ayuda=p.producto_ayuda(prod), callado=True))
         return lista
     app.abrir(Menu(app, lambda: tr('Comida para llevar a casa, en {nombre}. Tienes {dinero} euros. Llevas encima {_total} cosas de {entero}').format(nombre=(l.nombre), dinero=(p.j.dinero), _total=(p._total(p.encima())), entero=(AJ.entero('capacidad_encima'))),
@@ -72,8 +72,8 @@ def menu_encima(p):
         lista = []
         for lote in p.encima():
             info = p.lote_info(lote)
-            lista.append(Opcion(lambda lote=lote, info=info: p.lote_txt(lote) + (tr(". Intro para ") + ("beber" if info["bebida"] else "comer") if info["comestible"] else tr(". Para cocinar")),
-                                usar(lote), ayuda=((tr('Una unidad {efecto_txt}. ').format(efecto_txt=(C.efecto_txt(info))) if info["comestible"] else tr("No se come tal cual: es un ingrediente. "))
+            lista.append(Opcion(lambda lote=lote, info=info: p.lote_txt(lote) + (tr(". Intro para ") + C.verbo_txt(info) if info["comestible"] else tr(". Para cocinar")),
+                                usar(lote), ayuda=((tr("Se usa para asearte, no se come. ") if C.de_aseo(info) else tr('Una unidad {efecto_txt}. ').format(efecto_txt=(C.efecto_txt(info))) if info["comestible"] else tr("No se come tal cual: es un ingrediente. "))
                                                    + tr("El hambre y la sed solo cuentan con la vida realista activada; la salud y el ánimo, siempre.")),
                                 callado=True))
         return lista or [Opcion(tr("No llevas comida ni compra encima"), ayuda=tr("Lo que compras en una tienda de comida lo llevas encima hasta que lo guardas en la cocina de una casa tuya."))]
@@ -227,7 +227,10 @@ def menu_sitio(p, casa, sitio):
                 app.cerrar(sub)
                 app.decir(tr('Tiras {lower} a la basura.').format(lower=(info['nombre'].lower())), True)
             ops = []
-            if info["comestible"]:
+            if C.de_aseo(info):                                  # el desodorante y la colonia: se usan, no se comen (1.8.3, foro)
+                ops.append(Opcion(tr("Usar una unidad"), comer, callado=True, ayuda=tr("Te aseas un poco. Mejor una ducha, pero ayuda.")))
+                ops.append(Opcion(tr("Llevarte una encima"), llevar, callado=True, ayuda=tr("Se usa desde el móvil, en Inventario, estés donde estés.")))
+            elif info["comestible"]:
                 ops.append(Opcion((tr("Beber") if info["bebida"] else tr("Comer")) + (tr(" una ración") if info["plato"] else tr(" una unidad")), comer, callado=True,
                                   ayuda=tr('{capitalize}. El hambre y la sed solo cuentan con la vida realista activada; la salud y el ánimo, siempre.').format(capitalize=(C.efecto_txt(info).capitalize()))))
                 ops.append(Opcion(tr("Llevarte una encima, para comer fuera"), llevar, callado=True, ayuda=tr("Se sigue caducando el mismo día. Se come desde el móvil, en Inventario.")))

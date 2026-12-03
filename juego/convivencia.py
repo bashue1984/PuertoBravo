@@ -158,6 +158,9 @@ class Convivencia:
     def fin_convivencia(self, motivo="pedido", callar=False):
         """Deja de vivir contigo: porque se lo pides, porque lo habéis dejado o porque se ha ido ella."""
         j = self.j
+        from . import mudanza
+        if j.convive and mudanza.es_suya(j.convive_casa):      # vivías en su casa: el que se va eres tú (mudanza.py, issue 83)
+            return self.mud_te_vas(motivo, callar)
         pers = self.persona_social(j.convive) if j.convive else None
         casa = self.lug(j.convive_casa)
         pid = j.convive
@@ -184,6 +187,8 @@ class Convivencia:
         en otro sitio, tampoco (issue 44): así la casa, la ficha del móvil y la nota de la cocina dicen lo mismo."""
         pers = self.conviviente()
         if not pers:
+            return False
+        if getattr(self, "fp_fuera", None) and self.fp_fuera():   # se fue fuera unos días (familia_peligro.py)
             return False
         from . import encuentros
         q = encuentros.quedada_en_curso(self, pers["id"])
@@ -445,7 +450,8 @@ class Convivencia:
         if j.pareja != j.convive:                                # lo habéis dejado: no se queda
             self.fin_convivencia("sola")
             return
-        if j.convive_casa not in j.propiedades or self.lug(j.convive_casa) is None:
+        from . import mudanza
+        if not mudanza.es_suya(j.convive_casa) and (j.convive_casa not in j.propiedades or self.lug(j.convive_casa) is None):    # en su casa, eso lo mira mudanza.py
             otra = next((l for l in (self.lug(i) for i in j.propiedades) if l is not None and l.tipo == "casa"), None)
             if otra is None:
                 self.fin_convivencia("sola")
@@ -534,9 +540,12 @@ def opciones_casa(p, casa, Menu, Opcion):
                       ayuda=tr("De vez en cuando te pide algo: una cena a domicilio, un plan, que duermas en casa, un mueble o un detalle. Si lo haces, os acerca; si lo dejas pasar, se resiente.")),
                Opcion(tr('Darle dinero a {n} para que se compre algo').format(n=(n)), dinero,
                       ayuda=tr("Le das algo de dinero, a tu elección. Os acerca más cuanto más le das, una vez al día, y al día siguiente te cuenta qué se compró.")),
-               Opcion(tr("Mudaros a otra casa tuya"), mudarse, ayuda=tr("Elige otra de tus casas, de esta localidad o de otra, y os vais a vivir allí los dos.")),
-               Opcion(tr("Pedirle que se vaya de casa"), irse, ayuda=tr("Deja de vivir contigo. No rompe la relación, pero la enfría mucho.")),
-               Opcion(tr("Volver"), lambda: app.cerrar(m))]
+               Opcion(tr("Mudaros a otra casa tuya"), mudarse, ayuda=tr("Elige otra de tus casas, de esta localidad o de otra, y os vais a vivir allí los dos."))]
+        from . import mudanza                                    # en su casa: irte tú; en la tuya, pedirle que se vaya o mudarte a la suya (issue 83)
+        ops += mudanza.opciones_ficha(p, pers, lambda: m.refrescar(False))
+        if not mudanza.es_suya(casa.id):
+            ops.append(Opcion(tr("Pedirle que se vaya de casa"), irse, ayuda=tr("Deja de vivir contigo. No rompe la relación, pero la enfría mucho.")))
+        ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         m = Menu(app, lambda: tr('{n}, en casa. {capitalize}').format(n=(n), capitalize=(p.afinidad_txt(p.relacion(pers['id'])).capitalize())), ops)
         app.abrir(m)
     return [Opcion(tr('{n} está en casa: estar con {n}').format(n=(n)), abrir, ayuda=tr("Vive aquí contigo. Hablar, comer juntos, hacer planes o pedirle que se vaya."))]

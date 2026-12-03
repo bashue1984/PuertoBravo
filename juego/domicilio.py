@@ -65,7 +65,8 @@ class Domicilio:
             return None
         x, y = self.pos()
         radio = AJ("radio_casa") if radio is None else radio
-        casas = [l for l in self.mundo.lugares.values() if l.tipo == "casa" and l.id in self.j.propiedades and math.hypot(l.x - x, l.y - y) <= radio]
+        from .mudanza import es_hogar                       # o la de tu pareja, si vives allí (mudanza.py)
+        casas = [l for l in self.mundo.lugares.values() if es_hogar(self, l) and math.hypot(l.x - x, l.y - y) <= radio]
         return min(casas, key=lambda l: math.hypot(l.x - x, l.y - y)) if casas else None
 
     def domicilio_motivo(self):
@@ -123,7 +124,7 @@ class Domicilio:
         d = self.j.pedido
         if not d or self.transicion:
             return
-        if self.lug(d.get("casa")) is None or d.get("casa") not in self.j.propiedades:      # la casa ya no es tuya, o era de un mod que no está
+        if self.lug(d.get("casa")) is None or (d.get("casa") not in self.j.propiedades and d.get("casa") != self.j.convive_casa):      # la casa ya no es tuya, o era de un mod que no está
             self.j.pedido = None
             return
         ahora = self._ahora()

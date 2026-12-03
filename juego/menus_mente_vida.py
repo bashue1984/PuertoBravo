@@ -168,7 +168,8 @@ def opciones_lugar(p, l, menu):
                             ayuda=tr("Toda tu ropa queda limpia en una hora. Cada lavado la gasta un poco.")))
     if p.vs_es_notaria(l) and not any(getattr(o, "testamento", False) for o in menu.opciones):     # el ayuntamiento con otro menú encima (divorcio, adopción)
         extra.append(_opcion_testamento(p))
-    if VS.ropa_activa(p) and l.tipo == "casa" and l.id in p.j.propiedades:
+    from .mudanza import es_hogar
+    if VS.ropa_activa(p) and es_hogar(p, l):                    # también en casa de tu pareja, si vives allí (mudanza.py)
         extra.append(Opcion(tr("Poner la lavadora"), lambda: app.decir(p.vs_lavar(False)[1], True), callado=True,
                             ayuda=tr("Gratis, en una hora: toda tu ropa limpia. Cada lavado la gasta un poco.")))
     pos = max(0, len(menu.opciones) - 1)

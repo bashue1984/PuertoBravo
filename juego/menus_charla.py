@@ -207,8 +207,25 @@ def opciones_ia(app):
             app.son("error")
             app.decir(ia.por_que_no(cfg), True)
             return
-        app.decir(tr("Probando. Espera un momento."), True)
-        app.decir(ia.probar(cfg), True)
+        # En una pantalla de espera: si el modelo local tiene que arrancar, la prueba espera a que cargue (hasta minuto y medio)
+        # sin congelar el juego, y va diciendo cómo va. Escape la cancela.
+        from .menus_actualizar import Tarea
+
+        def trabajo(tarea):
+            def progreso(texto):
+                tarea.estado = texto
+                tarea.decir(texto)
+            return ia.probar(cfg, progreso=progreso, cancelado=lambda: tarea.cancelada)
+
+        def fin(frase, error):
+            if error is not None:
+                if type(error).__name__ != "Cancelado":
+                    app.son("error")
+                app.decir(tr("Prueba cancelada.") if type(error).__name__ == "Cancelado" else tr("La prueba no ha podido terminar."), True)
+                return
+            app.son("error" if not str(frase).startswith(tr("Funciona")) else "guardado")
+            app.decir(frase, True)
+        app.abrir(Tarea(app, tr("Probando la inteligencia artificial"), trabajo, fin))
 
     def cual():
         u = ia.ultimo_uso

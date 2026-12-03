@@ -333,8 +333,20 @@ def contra_policia(p, e):
     return False
 
 
+def es_deporte(p, e):
+    """¿Es un rival de deporte o de una pelea a puñetazos? El del ring o la jaula del gimnasio (deportivo), cualquiera de una
+    misión que se pelea solo con los puños (los torneos, la pelea clandestina), y al que solo hay que asustar o es inofensivo.
+    Tus aliados no le disparan: antes los guardaespaldas le metían un tiro al rival del ring (1.8.3, foro)."""
+    if getattr(e, "deportivo", False) or getattr(e, "inofensivo", False) or getattr(e, "intimidar", False):
+        return True
+    m = getattr(p, "mision", None)
+    return bool(m and (m.get("def") or {}).get("solo_punos") and e.tipo == "enemigo")
+
+
 def vale_como_blanco(p, a, e, radio):
     if not (e.hostil and not e.muerto and e.activo and e.dist(a.x, a.y) < radio):
+        return False
+    if es_deporte(p, e):
         return False
     modo = getattr(p, "orden_aliados", "")
     if e.tipo == "banda" and not getattr(e, "avisado", False) and modo != "atacar":

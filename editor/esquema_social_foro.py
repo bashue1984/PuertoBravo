@@ -1,0 +1,316 @@
+"""Esquema del editor para la vida social del foro (1.8.3; data/datos/social_foro.json; juego/llevar_conocido.py,
+coche_pareja.py, suenos.py, dormir_calle.py y contactos_carcel.py): que te lleve alguien que conoces, el coche de tu
+pareja, los sueños de la gente y su catálogo, dormir en la calle y sus sitios, y tus contactos de la cárcel. Añade además
+a la ficha de las personas y de los perfiles de Brava Cita sus sueños, su orgullo y su coche, y a la de los presos lo que
+cuentan de su vida fuera."""
+from juego.i18n import tr
+from juego import coche_pareja, contactos_carcel, dormir_calle, llevar_conocido, suenos
+
+
+def c(k, e, t="texto", ayuda="", **kw):
+    d = {"k": k, "e": e, "t": t, "ayuda": ayuda}
+    d.update(kw)
+    return d
+
+
+_G_QUIEN = tr("Quién te lleva")
+_G_SI = tr("Si dice que sí")
+_G_VIAJE = tr("El viaje")
+_G_PRESTA = tr("El préstamo")
+_G_DEV = tr("Al devolverlo")
+_G_PIDE = tr("Te pide el tuyo")
+_G_ACEPTA = tr("Si acepta tu ayuda")
+_G_CUMPLE = tr("Al cumplirse")
+_G_RIESGO = tr("Los riesgos")
+_G_EFECTO = tr("Lo que te pasa")
+_G_HABLAR = tr("Hablar y quedar")
+_G_FAVOR = tr("Favores y soplos")
+
+_NUM_LLEVAR = {
+    "afinidad_amigos": (tr("Relación que hace falta, con tu pareja y tus amistades"), _G_QUIEN, tr("De 0 a 100. Tu pareja siempre puede."), 0, 100),
+    "afinidad_conocidos": (tr("Relación que hace falta, con cualquier conocido"), _G_QUIEN, tr("De 0 a 100."), 0, 100),
+    "confianza_baja": (tr("Multiplica esa relación con la confianza baja"), _G_QUIEN, tr("Opciones, La confianza que hace falta para que te lleven."), 0.05, 5),
+    "confianza_alta": (tr("Multiplica esa relación con la confianza alta"), _G_QUIEN, "", 0.05, 5),
+    "si_base": (tr("Probabilidad base de que diga que sí, por ciento"), _G_SI, "", 0, 100),
+    "si_afinidad": (tr("Lo que suma la relación"), _G_SI, tr("Con relación 100 suma esto entero; con 50, la mitad."), 0, 100),
+    "si_pareja": (tr("Lo que suma ser tu pareja"), _G_SI, "", 0, 100),
+    "noche_desde": (tr("Hora desde la que es de madrugada"), _G_SI, tr("De 0 a 23."), 0, 23),
+    "noche_hasta": (tr("Hora hasta la que es de madrugada"), _G_SI, "", 0, 24),
+    "noche_resta": (tr("Lo que resta pedirlo de madrugada"), _G_SI, "", 0, 100),
+    "busqueda_max": (tr("Con más estrellas de búsqueda que estas, no te lleva"), _G_SI, "", 0, 6),
+    "espera_min": (tr("Segundos que tarda en llegar, como poco"), _G_VIAJE, tr("Si se lo pides por teléfono."), 1, 600),
+    "espera_max": (tr("Segundos que tarda en llegar, como mucho"), _G_VIAJE, "", 1, 600),
+    "metros_tu_coche": (tr("Metros a los que tiene que estar tu coche"), _G_VIAJE, tr("Para que te lleve en el tuyo."), 1, 500),
+    "charla_poca_min": (tr("Segundos entre frase y frase con poca charla, como poco"), _G_VIAJE, tr("Opciones, La charla cuando te llevan en coche."), 1, 3600),
+    "charla_poca_max": (tr("Segundos entre frase y frase con poca charla, como mucho"), _G_VIAJE, "", 1, 3600),
+    "charla_normal_min": (tr("Segundos entre frase y frase de vez en cuando, como poco"), _G_VIAJE, "", 1, 3600),
+    "charla_normal_max": (tr("Segundos entre frase y frase de vez en cuando, como mucho"), _G_VIAJE, "", 1, 3600),
+    "charla_mucha_min": (tr("Segundos entre frase y frase con mucha charla, como poco"), _G_VIAJE, "", 1, 3600),
+    "charla_mucha_max": (tr("Segundos entre frase y frase con mucha charla, como mucho"), _G_VIAJE, "", 1, 3600),
+    "afinidad_viaje": (tr("Relación que sube con la charla de un viaje"), _G_VIAJE, tr("Una vez por viaje."), 0, 100),
+    "despedida_segundos": (tr("Segundos hasta que se despide al bajarte"), _G_VIAJE, "", 0, 60),
+}
+_FRASES_LLEVAR = {
+    "frases_si": tr("Dice que sí, en persona"), "frases_si_telefono": (tr("Dice que sí, por teléfono"), "{n} y {cuanto}"),
+    "frases_si_tu_coche": tr("Dice que sí, en tu coche"), "frases_si_tu_coche_telefono": (tr("Dice que sí, en tu coche, por teléfono"), "{n} y {cuanto}"),
+    "frases_no": tr("Dice que no"), "frases_no_noche": tr("Dice que no, de madrugada"), "frases_no_policia": tr("Dice que no, con la policía detrás"),
+    "frases_llega": tr("Llega con su coche"), "frases_llega_a_pie": tr("Llega andando a tu coche"), "frases_espera": tr("Te espera"),
+    "frases_marcha": tr("Arranca"), "frases_llegada": tr("Habéis llegado"), "frases_destino": tr("Pregunta a dónde"),
+    "frases_adios": tr("Se despide y se va con su coche"), "frases_adios_tu_coche": tr("Se despide y te devuelve las llaves"),
+    "frases_parar": tr("Para donde le pides"), "frases_no_llega": tr("No encuentra cómo llegar"),
+    "frases_charla": tr("La charla por el camino"), "frases_charla_pareja": tr("La charla, si es tu pareja"),
+    "frases_charla_noche": tr("La charla, de noche"), "frases_charla_lluvia": tr("La charla, con lluvia"),
+}
+
+_NUM_COCHE = {
+    "afinidad_minima": (tr("Relación que hace falta"), _G_PRESTA, tr("De 0 a 100."), 0, 100),
+    "citas_minimas": (tr("Citas que hace falta haber tenido"), _G_PRESTA, "", 0, 1000),
+    "si_base": (tr("Probabilidad base de que diga que sí, por ciento"), _G_PRESTA, "", 0, 100),
+    "si_afinidad": (tr("Lo que suma la relación"), _G_PRESTA, tr("Con relación 100 suma esto entero."), 0, 100),
+    "noche_resta": (tr("Lo que resta pedirlo de madrugada"), _G_PRESTA, tr("La madrugada es la de Que te lleve alguien que conoces."), 0, 100),
+    "incidente_resta": (tr("Lo que resta si la última vez se lo devolviste mal"), _G_PRESTA, "", 0, 100),
+    "incidentes_dias": (tr("Días que se acuerda de que se lo devolviste mal"), _G_PRESTA, "", 0, 3650),
+    "espera_dias": (tr("Días hasta poder volver a pedírselo"), _G_PRESTA, "", 0, 365),
+    "plazo_corto": (tr("Horas de plazo, cortas"), _G_PRESTA, tr("Opciones, Cuánto tiempo te deja su coche."), 1, 720),
+    "plazo_normal": (tr("Horas de plazo, normales"), _G_PRESTA, "", 1, 720),
+    "plazo_largo": (tr("Horas de plazo, largas"), _G_PRESTA, "", 1, 720),
+    "metros_devolver": (tr("Metros a los que tiene que estar su coche al devolverlo"), _G_DEV, "", 1, 1000),
+    "dano_pct": (tr("Golpes que nota: daño perdido, por ciento"), _G_DEV, "", 0, 100),
+    "gasolina_pct": (tr("Por debajo de este depósito, por ciento, se queja"), _G_DEV, "", 0, 100),
+    "tarde_minutos": (tr("Minutos de cortesía tras el plazo"), _G_DEV, "", 0, 1440),
+    "enfado_dano": (tr("Relación que baja por los golpes"), _G_DEV, "", 0, 100),
+    "enfado_gasolina": (tr("Relación que baja por la gasolina"), _G_DEV, "", 0, 100),
+    "enfado_tarde": (tr("Relación que baja por llegar tarde"), _G_DEV, "", 0, 100),
+    "enfado_policia": (tr("Relación que baja por la policía"), _G_DEV, "", 0, 100),
+    "enfado_perdido": (tr("Relación que baja si lo pierdes"), _G_DEV, tr("Si te lo roban o lo destrozas."), 0, 100),
+    "suave": (tr("Multiplica el enfado con poco enfado"), _G_DEV, tr("Opciones, Cuánto se enfada si le devuelves mal el coche."), 0.05, 5),
+    "fuerte": (tr("Multiplica el enfado con mucho enfado"), _G_DEV, "", 0.05, 5),
+    "afinidad_bien": (tr("Relación que sube si está como lo dejó"), _G_DEV, "", 0, 100),
+    "pagar_pct": (tr("Lo que le pagas si lo pierdes, por ciento de su precio"), _G_DEV, "", 0, 100),
+    "pide_prob": (tr("Probabilidad cada medianoche de que te pida el tuyo, por ciento"), _G_PIDE, "", 0, 100),
+    "pide_pocas": (tr("Multiplica esa probabilidad con pocas veces"), _G_PIDE, "", 0.05, 10),
+    "pide_a_menudo": (tr("Multiplica esa probabilidad con a menudo"), _G_PIDE, "", 0.05, 10),
+    "pide_dias_min": (tr("Días que se lo queda, como poco"), _G_PIDE, "", 1, 365),
+    "pide_dias_max": (tr("Días que se lo queda, como mucho"), _G_PIDE, "", 1, 365),
+    "pide_afinidad_si": (tr("Relación que sube si se lo dejas"), _G_PIDE, "", 0, 100),
+    "pide_afinidad_no": (tr("Relación que baja si no se lo dejas"), _G_PIDE, "", 0, 100),
+    "vuelve_dano_pct": (tr("Probabilidad de que te lo devuelva con un golpe, por ciento"), _G_PIDE, "", 0, 100),
+    "vuelve_dano": (tr("Daño de ese golpe"), _G_PIDE, "", 0, 1000),
+}
+_FRASES_COCHE = {
+    "frases_si": (tr("Te lo deja"), "{n} y {plazo}"), "frases_no": tr("No te lo deja"), "frases_no_incidente": tr("No, por lo de la última vez"),
+    "frases_no_policia": tr("No, con la policía detrás"), "frases_esta_aqui": (tr("Dónde está su coche"), "{coche} y {situar}"),
+    "frases_recordar": tr("Te recuerda que se lo devuelvas"), "frases_tarde": tr("Llegas tarde"), "frases_bien": tr("Se lo devuelves bien"),
+    "frases_danado": tr("Con golpes"), "frases_gasolina": tr("Sin gasolina"), "frases_retraso": tr("Tarde"), "frases_policia": tr("Con la policía detrás"),
+    "frases_perdido": tr("Lo has perdido"), "frases_pagar": (tr("Le pagas"), "{euros}"), "frases_pide": (tr("Te pide el tuyo"), "{n} y {coche}"),
+    "frases_prestas": (tr("Se lo dejas"), "{n} y {coche}"), "frases_no_prestas": (tr("No se lo dejas"), "{n} y {coche}"),
+    "frases_vuelve": (tr("Te lo devuelve"), "{n}, {coche} y {casa}"), "frases_vuelve_dano": (tr("Te lo devuelve con un golpe"), "{n}, {coche} y {casa}"),
+}
+_LISTAS_COCHE = {"modelos": (tr("Coches que puede tener una persona"), tr("Identificadores de vehículos, uno por línea. A cada persona le toca uno, siempre el mismo, salvo que sus datos digan el suyo."))}
+
+_NUM_SUENOS = {
+    "afinidad_minima": (tr("Relación con la que te cuenta su sueño"), _G_ACEPTA, tr("De 0 a 100. Tu pareja siempre."), 0, 100),
+    "orgullo_base": (tr("Orgullo de quien no lo dice en sus datos"), _G_ACEPTA, tr("De 0 a 100: más alto, más le cuesta aceptar."), 0, 100),
+    "orgullo_afinidad": (tr("Orgullo que quita la relación"), _G_ACEPTA, tr("Con relación 100 quita esto entero."), 0, 100),
+    "orgullo_pareja": (tr("Orgullo que quita ser tu pareja"), _G_ACEPTA, "", 0, 100),
+    "orgullo_facil": (tr("Multiplica el orgullo con poco orgullo"), _G_ACEPTA, tr("Opciones, Lo que les cuesta aceptar tu ayuda."), 0, 5),
+    "orgullo_dificil": (tr("Multiplica el orgullo con mucho orgullo"), _G_ACEPTA, "", 0, 5),
+    "rechazo_dias": (tr("Días hasta poder volver a ofrecerle ayuda si dice que no"), _G_ACEPTA, "", 0, 365),
+    "afinidad_ayuda": (tr("Relación que sube si acepta dinero"), _G_ACEPTA, tr("Si le das todo lo que cuesta su sueño, esto entero; si le das una parte, esa parte."), 0, 100),
+    "ahorro_dia_pct": (tr("Lo que ahorra cada día, por ciento de su sueño"), _G_CUMPLE, tr("Con 1, unos cien días para conseguirlo sola."), 0, 100),
+    "afinidad_cumplir": (tr("Relación que sube si se cumple con tu ayuda"), _G_CUMPLE, "", 0, 100),
+    "animo_cumplir": (tr("Ánimo que te sube"), _G_CUMPLE, "", 0, 100),
+    "prestigio_cumplir": (tr("Prestigio que te da"), _G_CUMPLE, "", 0, 100),
+    "invita_animo": (tr("Ánimo que te sube cuando te invita en su negocio"), _G_CUMPLE, "", 0, 100),
+    "nuevo_rapido": (tr("Días hasta otro sueño, enseguida"), _G_CUMPLE, tr("Opciones, Cada cuánto tienen un sueño nuevo."), 1, 3650),
+    "nuevo_normal": (tr("Días hasta otro sueño, a los pocos días"), _G_CUMPLE, "", 1, 3650),
+    "nuevo_lento": (tr("Días hasta otro sueño, al cabo de un mes"), _G_CUMPLE, "", 1, 3650),
+}
+_FRASES_SUENOS = {
+    "frases_sueno": (tr("Te cuenta su sueño"), "{n}, {sueno}, {ahorro} y {total}"), "frases_acepta_dinero": tr("Acepta tu dinero"),
+    "frases_rechaza": tr("No acepta tu ayuda"), "frases_cumplido": (tr("Se cumple con tu ayuda"), "{n} y {sueno}"),
+    "frases_cumplido_solo": (tr("Lo consigue sola"), "{n}, {sueno} y {Sueno}, lo que dice cuando se cumple"),
+    "frases_negocio": (tr("Le regalas un negocio"), "{n} y {local}"), "frases_vehiculo": (tr("Le regalas un vehículo"), "{n} y {coche}"),
+    "frases_invita": (tr("Te invita a su negocio"), "{n} y {local}"), "frases_local": (tr("Te saluda en su negocio"), "{n} y {local}"),
+    "frases_nuevo": (tr("Tiene otro sueño"), "{n} y {sueno}"), "frases_ya_hoy": tr("Ya habéis hablado hoy"),
+}
+
+_NUM_DORMIR = {
+    "horas_noche": (tr("Horas de una noche"), _G_EFECTO, "", 0.5, 24),
+    "horas_cabezada": (tr("Horas de una cabezada"), _G_EFECTO, "", 0.5, 24),
+    "riesgo_bajo": (tr("Multiplica el riesgo con el riesgo bajo"), _G_RIESGO, tr("Opciones, El riesgo de dormir en la calle."), 0, 10),
+    "riesgo_alto": (tr("Multiplica el riesgo con el riesgo alto"), _G_RIESGO, "", 0, 10),
+    "robo_pct": (tr("Probabilidad de que te roben, por ciento"), _G_RIESGO, tr("Antes del riesgo del sitio, el barrio y la hora."), 0, 100),
+    "policia_pct": (tr("Probabilidad de que te despierte la policía, por ciento"), _G_RIESGO, "", 0, 100),
+    "amable_pct": (tr("Probabilidad de que alguien te deje una manta, por ciento"), _G_RIESGO, "", 0, 100),
+    "noche_factor": (tr("Multiplica el riesgo de noche"), _G_RIESGO, "", 0, 10),
+    "banda_factor": (tr("Multiplica el riesgo en el barrio de una banda"), _G_RIESGO, tr("Y en los barrios peligrosos de la lista; divide en los tranquilos."), 0.1, 10),
+    "busqueda_policia": (tr("Si te busca la policía, probabilidad de que te encuentre, por ciento"), _G_RIESGO, tr("Y te detiene."), 0, 100),
+    "robo_min_pct": (tr("Lo que te roban de lo que llevas, por ciento, como poco"), _G_EFECTO, "", 0, 100),
+    "robo_max_pct": (tr("Lo que te roban de lo que llevas, por ciento, como mucho"), _G_EFECTO, "", 1, 100),
+    "multa": (tr("La multa, en euros"), _G_EFECTO, "", 0, 100000),
+    "multa_pct": (tr("Probabilidad de multa en vez de mandarte circular, por ciento"), _G_EFECTO, "", 0, 100),
+    "descanso": (tr("Lo que descansas en la calle"), _G_EFECTO, tr("De 0 a 1, y luego por lo del sitio: 1 es como en una cama."), 0.05, 1),
+    "descanso_lluvia": (tr("Multiplica el descanso con lluvia"), _G_EFECTO, "", 0.05, 1),
+    "descanso_frio": (tr("Multiplica el descanso con frío"), _G_EFECTO, "", 0.05, 1),
+    "lluvia_salud": (tr("Salud que quita la lluvia"), _G_EFECTO, "", 0, 100),
+    "lluvia_animo": (tr("Ánimo que quita la lluvia"), _G_EFECTO, "", 0, 100),
+    "frio_salud": (tr("Salud que quita el frío"), _G_EFECTO, "", 0, 100),
+    "frio_animo": (tr("Ánimo que quita el frío"), _G_EFECTO, "", 0, 100),
+    "animo_dormir": (tr("Ánimo que quita dormir en la calle"), _G_EFECTO, "", 0, 100),
+    "salud_dormir": (tr("Salud que recuperas durmiendo bien"), _G_EFECTO, tr("Por lo que descansas."), 0, 100),
+    "manta_alivio": (tr("Lo que deja la manta de la lluvia o el frío"), _G_EFECTO, tr("De 0 a 1: con 0,5, la mitad."), 0, 1),
+}
+_FRASES_DORMIR = {
+    "frases_acostarse": (tr("Te echas a dormir"), "{sitio}"), "frases_despertar": (tr("Te despiertas"), "{sitio}, {hora} y {descanso}"),
+    "frases_robo": (tr("Te han robado"), "{euros}"), "frases_policia_multa": (tr("La policía te multa"), "{euros}"),
+    "frases_policia_circular": (tr("La policía te manda circular"), "{hora}"), "frases_policia_buscado": tr("Te buscaban y te reconocen"),
+    "frases_lluvia": tr("La lluvia"), "frases_frio": tr("El frío"), "frases_amable": tr("Alguien te deja una manta"),
+    "descansos": tr("Cómo has dormido: mal, regular y bien, por ese orden"),
+}
+_LISTAS_DORMIR = {
+    "estaciones_frias": (tr("Estaciones en las que hace frío"), tr("Una por línea, como en los datos de la ciudad: invierno, otoño...")),
+    "barrios_peligrosos": (tr("Barrios peligrosos de más"), tr("Identificadores de barrios, uno por línea. Los de una banda ya lo son.")),
+    "barrios_tranquilos": (tr("Barrios tranquilos"), tr("Identificadores de barrios, uno por línea.")),
+}
+
+_NUM_CARCEL = {
+    "llamada_confianza": (tr("Confianza que sube al llamarle"), _G_HABLAR, "", 0, 100),
+    "llamada_mal_pct": (tr("Probabilidad de que te pille de mal humor, por ciento"), _G_HABLAR, "", 0, 100),
+    "llamada_mal_confianza": (tr("Confianza que baja si te pilla de mal humor"), _G_HABLAR, "", 0, 100),
+    "quedar_confianza": (tr("Confianza que sube al quedar"), _G_HABLAR, tr("Si no apareces, baja la mitad."), 0, 100),
+    "quedar_animo": (tr("Ánimo que te sube al quedar"), _G_HABLAR, "", 0, 100),
+    "quedar_horas": (tr("Horas que te espera"), _G_HABLAR, "", 0.5, 72),
+    "quedar_metros": (tr("Metros del sitio a los que se cuenta que has llegado"), _G_HABLAR, "", 1, 200),
+    "olvido_dias": (tr("Días sin hablar desde los que se enfría la confianza"), _G_HABLAR, "", 1, 3650),
+    "olvido_confianza": (tr("Confianza que baja cada día que pasa así"), _G_HABLAR, "", 0, 100),
+    "favor_pct": (tr("Probabilidad de que te pida un favor al hablar, por ciento"), _G_FAVOR, "", 0, 100),
+    "soplo_pct": (tr("Probabilidad de que te dé un soplo al hablar, por ciento"), _G_FAVOR, "", 0, 100),
+    "favor_pocas": (tr("Multiplica esas probabilidades con pocas veces"), _G_FAVOR, tr("Opciones, Favores y soplos de tus contactos de la cárcel."), 0, 10),
+    "favor_a_menudo": (tr("Multiplica esas probabilidades con a menudo"), _G_FAVOR, "", 0, 10),
+    "favor_min": (tr("Dinero que te pide, como poco"), _G_FAVOR, "", 1, 1000000),
+    "favor_max": (tr("Dinero que te pide, como mucho"), _G_FAVOR, "", 1, 1000000),
+    "favor_confianza": (tr("Confianza que sube si se lo prestas"), _G_FAVOR, "", 0, 100),
+    "favor_negar": (tr("Confianza que baja si no se lo prestas o no te lo devuelve"), _G_FAVOR, "", 0, 100),
+    "favor_devuelve_pct": (tr("Probabilidad de que te lo devuelva, por ciento"), _G_FAVOR, tr("Más con mucha confianza, menos con poca."), 0, 100),
+    "favor_interes_pct": (tr("Lo que te devuelve de más, por ciento"), _G_FAVOR, "", 0, 1000),
+    "favor_dias": (tr("Días hasta que te lo devuelve"), _G_FAVOR, "", 1, 365),
+    "soplo_min": (tr("Dinero de un soplo, como poco"), _G_FAVOR, "", 1, 1000000),
+    "soplo_max": (tr("Dinero de un soplo, como mucho"), _G_FAVOR, "", 1, 1000000),
+    "soplo_metros": (tr("Metros del sitio del soplo a los que lo encuentras"), _G_FAVOR, "", 1, 200),
+    "soplo_horas": (tr("Horas que dura un soplo"), _G_FAVOR, "", 0.5, 240),
+    "soplo_estrella_pct": (tr("Probabilidad de que la policía se fije al cogerlo, por ciento"), _G_FAVOR, "", 0, 100),
+}
+_FRASES_CARCEL = {
+    "frases_llamada": tr("Le llamas, sea quien sea"), "frases_llamada_encargos": tr("Le llamas, si pasa encargos"), "frases_llamada_banda": tr("Le llamas, si es de una banda"),
+    "frases_llamada_mal": tr("Te pilla de mal humor"), "frases_quedar": (tr("Quedáis"), "{apodo} y {lugar}"), "frases_quedada": tr("Os veis"),
+    "frases_planton": tr("No apareces"), "frases_favor": (tr("Te pide dinero"), "{apodo} y {euros}"), "frases_favor_si": tr("Se lo prestas"),
+    "frases_favor_no": tr("No se lo prestas"), "frases_devuelve": (tr("Te lo devuelve"), "{apodo} y {euros}"), "frases_no_devuelve": tr("No te lo devuelve"),
+    "frases_soplo": (tr("Te da un soplo"), "{apodo} y {lugar}"), "frases_soplo_cobrar": (tr("Encuentras lo del soplo"), "{apodo} y {euros}"),
+    "frases_soplo_tarde": tr("Llegas tarde al soplo"),
+}
+_LISTAS_CARCEL = {"tipos_quedar": (tr("Tipos de lugar donde se queda"), tr("Uno por línea: taberna, bar... Se queda en el más cercano."))}
+
+_ENTEROS = {"busqueda_max", "citas_minimas", "espera_dias", "pide_dias_min", "pide_dias_max", "rechazo_dias", "nuevo_rapido", "nuevo_normal", "nuevo_lento",
+            "favor_min", "favor_max", "soplo_min", "soplo_max", "favor_dias", "olvido_dias", "multa"}
+
+
+def _campos(aj, numeros, frases, listas=None, huecos_base="{n}"):
+    campos = [c("id", tr("Identificador"), req=True, defecto="general", ayuda=tr("Déjalo en general: solo se usa el primero."))]
+    for k, serie in aj._n.items():
+        e, grupo, ayuda, minimo, maximo = numeros[k]
+        campos.append(c(k, e, "entero" if k in _ENTEROS else "decimal", ayuda, minimo=minimo, maximo=maximo, grupo=grupo,
+                        defecto=int(serie) if float(serie).is_integer() else serie))
+    for k in aj._l:
+        if listas and k in listas:
+            e, ayuda = listas[k]
+            campos.append(c(k, e, "textos", ayuda, grupo=tr("Listas")))
+            continue
+        e, huecos = frases[k] if isinstance(frases[k], tuple) else (frases[k], huecos_base)
+        campos.append(c(k, e, "textos", (tr("Una por línea; se dice una al azar. ") + (tr("Huecos: ") + huecos + "." if huecos else "")
+                                         + tr(" {o} cambia si es hombre o mujer; [o|a], según seas protagonista hombre o mujer.")).strip(), grupo=tr("Frases")))
+    return campos
+
+
+ESQUEMAS = {
+    "ajuste_llevar_conocido": {"titulo": tr("Que te lleve alguien que conoces: números y frases"),
+                               "resumen": lambda d: tr("Con relación {a}, sí al {b} por ciento").format(a=d.get("afinidad_amigos", 35), b=d.get("si_base", 55)),
+                               "campos": _campos(llevar_conocido.AJ, _NUM_LLEVAR, _FRASES_LLEVAR)},
+    "ajuste_coche_pareja": {"titulo": tr("El coche de tu pareja: números y frases"),
+                            "resumen": lambda d: tr("Con relación {a}, {b} horas de plazo").format(a=d.get("afinidad_minima", 65), b=d.get("plazo_normal", 10)),
+                            "campos": _campos(coche_pareja.AJ, _NUM_COCHE, _FRASES_COCHE, _LISTAS_COCHE)},
+    "ajuste_suenos_gente": {"titulo": tr("Los sueños de la gente: números y frases"),
+                            "resumen": lambda d: tr("Ahorran el {a} por ciento al día").format(a=d.get("ahorro_dia_pct", 1)),
+                            "campos": _campos(suenos.AJ, _NUM_SUENOS, _FRASES_SUENOS)},
+    "sueno": {"titulo": tr("Sueño de una persona"), "resumen": lambda d: tr("{n}: {e} euros").format(n=d.get("nombre", "?"), e=d.get("dinero", "?")), "campos": [
+        c("id", tr("Identificador"), req=True, ayuda=tr("El que se pone en los sueños de una persona. Con el de uno que ya existe, el de tu mod lo sustituye.")),
+        c("nombre", tr("Qué sueña"), req=True, ayuda=tr("En minúscula, tras «su sueño es»: «tener su propio bar».")),
+        c("tipo", tr("Qué necesita"), "opcion", tr("Siempre se le puede ayudar con dinero. Con un negocio, también regalándole uno tuyo; con un vehículo, uno de tus garajes. "
+                                                   "Con estudios y viaje, el dinero se ofrece como pagarle los estudios o el viaje."),
+          ops=[("dinero", tr("Dinero")), ("negocio", tr("Un negocio")), ("vehiculo", tr("Un vehículo")), ("estudios", tr("Estudios")), ("viaje", tr("Un viaje"))], defecto="dinero"),
+        c("dinero", tr("Lo que cuesta, en euros"), "entero", tr("Lo que tiene que ahorrar, o lo que le das."), minimo=1, maximo=100000000, defecto=1000),
+        c("negocios", tr("Negocios comprados que le sirven"), "refs", tr("Negocios que se compran (tipo negocio). Si es un negocio tuyo de estos, se lo puedes regalar."), ref="lugar"),
+        c("tipos_local", tr("Tipos de local tomado que le sirven"), "textos", tr("Uno por línea: bar, taberna, taller... Los locales que has tomado de estos tipos, se los puedes regalar.")),
+        c("modelos", tr("Vehículos que le sirven"), "refs", tr("Sin marcar ninguno, cualquier coche o moto de tus garajes."), ref="modelo"),
+        c("cumplido", tr("Lo que dice su ficha cuando se cumple"), ayuda=tr("Con mayúscula: «Tiene su propio bar». Si fue con un negocio, se añade cuál.")),
+        c("plazo", tr("A corto o a largo plazo"), "opcion", tr("Solo para describirlo."), ops=[("corto", tr("Corto")), ("largo", tr("Largo"))], defecto="largo"),
+        c("cualquiera", tr("Lo puede soñar cualquiera"), "si_no", tr("A quien no tiene sueños en sus datos le tocan uno o dos de estos, siempre los mismos.")),
+    ]},
+    "ajuste_dormir_calle": {"titulo": tr("Dormir en la calle: números y frases"),
+                            "resumen": lambda d: tr("Robo {a} por ciento, policía {b}").format(a=d.get("robo_pct", 14), b=d.get("policia_pct", 12)),
+                            "campos": _campos(dormir_calle.AJ, _NUM_DORMIR, _FRASES_DORMIR, _LISTAS_DORMIR, huecos_base="")},
+    "sitio_dormir": {"titulo": tr("Sitio donde dormir en la calle"), "resumen": lambda d: str(d.get("nombre", "?")), "campos": [
+        c("id", tr("Identificador"), req=True),
+        c("nombre", tr("Cómo se dice"), req=True, ayuda=tr("En minúscula: «el cajero de {lugar}». {lugar} es el lugar que está cerca.")),
+        c("coche", tr("Es tu coche"), "si_no", tr("Dormir dentro de un coche tuyo parado.")),
+        c("defecto", tr("Es el sitio de siempre"), "si_no", tr("Donde duermes si no hay otro cerca: un banco de la calle.")),
+        c("tipos_lugar", tr("Junto a lugares de estos tipos"), "textos", tr("Uno por línea: banco, casa, tienda...")),
+        c("metros", tr("Metros a los que tiene que estar ese lugar"), "decimal", "", minimo=1, maximo=500, defecto=20),
+        c("barrios", tr("En estos barrios"), "textos", tr("Identificadores de barrios, uno por línea: playa.")),
+        c("riesgo", tr("Riesgo"), "decimal", tr("1 es lo normal; más alto, más fácil que te roben o te despierte la policía."), minimo=0, maximo=10, defecto=1),
+        c("abrigo", tr("Cuánto abriga"), "decimal", tr("De 0 a 1: con 1, ni la lluvia ni el frío."), minimo=0, maximo=1, defecto=0),
+        c("descanso", tr("Cuánto se descansa"), "decimal", tr("De 0 a 1: con 1, como en una cama, antes de lo de la calle."), minimo=0.05, maximo=1, defecto=0.6),
+    ]},
+    "ajuste_contactos_carcel": {"titulo": tr("Tus contactos de la cárcel, fuera: números y frases"),
+                                "resumen": lambda d: tr("Favores {a} por ciento, soplos {b}").format(a=d.get("favor_pct", 25), b=d.get("soplo_pct", 25)),
+                                "campos": _campos(contactos_carcel.AJ, _NUM_CARCEL, _FRASES_CARCEL, _LISTAS_CARCEL, huecos_base="{apodo}")},
+}
+SECCIONES = [("llevar_conocido", tr("Que te lleve alguien que conoces: números y frases"), "ajuste_llevar_conocido"),
+             ("coche_pareja", tr("El coche de tu pareja: números y frases"), "ajuste_coche_pareja"),
+             ("suenos_gente", tr("Los sueños de la gente: números y frases"), "ajuste_suenos_gente"),
+             ("suenos", tr("Los sueños de la gente: sueños"), "sueno"),
+             ("dormir_calle", tr("Dormir en la calle: números y frases"), "ajuste_dormir_calle"),
+             ("sitios_dormir", tr("Dormir en la calle: sitios"), "sitio_dormir"),
+             ("contactos_carcel", tr("Tus contactos de la cárcel, fuera: números y frases"), "ajuste_contactos_carcel")]
+
+_CAMPOS_PERSONA = [
+    c("suenos", tr("Sus sueños"), "refs", tr("Por orden: el primero es el de ahora y, cuando lo cumpla, vienen los demás. Sin ninguno, le tocan uno o dos de los que puede soñar cualquiera."),
+      ref="sueno"),
+    c("orgullo", tr("Su orgullo"), "entero", tr("De 0 a 100: más alto, más le cuesta aceptar tu ayuda para su sueño. Vacío, el de los números de los sueños."), minimo=0, maximo=100),
+    c("coche", tr("Su coche"), "ref", tr("El que lleva cuando te lleva o te lo presta. Sin valor, uno de los de los números del coche de tu pareja, siempre el mismo."), ref="modelo"),
+]
+_CAMPOS_PRESO = [
+    c("fuera", tr("Lo que cuenta de su vida fuera"), "textos", tr("Una por línea; si te dejó su contacto, te lo cuenta al llamarle. Huecos: {apodo}.")),
+]
+
+
+def aplicar(esquemas, secciones):
+    esquemas.update(ESQUEMAS)
+    for nombre in ("persona", "perfil_citas"):
+        esq = esquemas.get(nombre)
+        if esq is None:
+            continue
+        pos = next((k for k, x in enumerate(esq["campos"]) if x["k"] in ("desc", "bio")), len(esq["campos"]) - 1) + 1
+        for campo in _CAMPOS_PERSONA:
+            if not any(x["k"] == campo["k"] for x in esq["campos"]):
+                esq["campos"].insert(pos, dict(campo))
+                pos += 1
+    esq = esquemas.get("preso")
+    if esq is not None:
+        pos = next((k for k, x in enumerate(esq["campos"]) if x["k"] == "reencuentro"), len(esq["campos"]) - 1) + 1
+        for campo in _CAMPOS_PRESO:
+            if not any(x["k"] == campo["k"] for x in esq["campos"]):
+                esq["campos"].insert(pos, dict(campo))
+                pos += 1
+    pos = next((k for k, x in enumerate(secciones) if x[0] == "mascotas_perdidas"), len(secciones) - 1) + 1
+    secciones[pos:pos] = SECCIONES
