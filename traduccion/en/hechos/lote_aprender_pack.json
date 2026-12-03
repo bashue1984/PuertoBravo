@@ -1,0 +1,23 @@
+{
+  ", el que usas en el juego": ", the one you use in the game",
+  ", no es el que usas": ", not the one you use",
+  ". Sus opciones están en Opciones, Sonido y música, debajo de Pack de sonidos.": ". Its options are in Options, Sound and music, below Sound pack.",
+  "Con las flechas izquierda y derecha eliges de qué pack escuchas los sonidos aquí: el que usas en el juego, los de serie o cualquier pack instalado. No cambia el pack del juego, así puedes comparar cómo suena cada sonido en cada pack antes de elegir. Si un pack no trae un sonido, suena el de serie y se dice. Con un pack extendido aparece abajo el grupo de sus sonidos extendidos. Se recuerda para la próxima vez.": "With the left and right arrows you choose which pack you hear the sounds from here: the one you use in the game, the default ones or any installed pack. It doesn't change the game's pack, so you can compare how each sound sounds in each pack before choosing. If a pack doesn't have a sound, the default one plays and you are told. With an extended pack, the group of its extended sounds appears below. It is remembered for next time.",
+  "El juego tiene {total} sonidos. Arriba eliges de qué pack los escuchas; después están los más importantes, Buscar un sonido y todos, por grupos y en orden alfabético. Pulsa Intro para entrar en un grupo": "The game has {total} sounds. At the top you choose which pack you hear them from; then come the most important ones, Search for a sound and all of them, by groups and in alphabetical order. Press Enter to go into a group",
+  "Escuchar los sonidos de: {pack}": "Hear the sounds from: {pack}",
+  "Este pack no lo trae: suena el de serie.": "This pack doesn't have it: the default one plays.",
+  "Hecho: ahora usas {pack} en el juego.": "Done: now you use {pack} in the game.",
+  "Intro lo hace sonar otra vez, del pack que has elegido arriba en Aprender los sonidos. Su volumen se ajusta en Opciones, Sonido y música, Ajustar el volumen de cada sonido.": "Enter plays it again, from the pack you chose at the top of Learn the sounds. Its volume is adjusted in Options, Sound and music, Adjust the volume of each sound.",
+  "Lo que trae de más un pack extendido: disparos y explosiones oídos de lejos y desde dentro de un local, y pitidos de oídos. El juego los usa solos, según sus opciones de Opciones, Sonido y música.": "What an extended pack brings on top: gunshots and explosions heard from far away and from inside a venue, and ear ringing. The game uses them by itself, according to their options in Options, Sound and music.",
+  "Pitido de oídos {n}. Lo que se oye tras un estallido muy cercano, si está activado en Opciones, Sonido y música.": "Ear ringing {n}. What you hear after a very close blast, if it is turned on in Options, Sound and music.",
+  "Pone en el juego el pack que estás escuchando aquí, igual que en Opciones, Sonido y música, Pack de sonidos. Se puede cambiar cuando quieras.": "Puts the pack you are hearing here into the game, the same as Options, Sound and music, Sound pack. You can change it whenever you want.",
+  "Sonidos extendidos de este pack": "Extended sounds of this pack",
+  "Sonidos extendidos de este pack: {n}": "Extended sounds of this pack: {n}",
+  "Usar este pack en el juego": "Use this pack in the game",
+  "Ya es el pack que usas en el juego.": "It is already the pack you use in the game.",
+  "oído de lejos": "heard from far away",
+  "oído desde dentro de un local": "heard from inside a venue",
+  "{nombre}, {clase}": "{nombre}, {clase}",
+  "{nombre}, {como}. {describir}": "{nombre}, {como}. {describir}",
+  "{pack}, el que usas en el juego": "{pack}, the one you use in the game"
+}

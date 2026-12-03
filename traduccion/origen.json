@@ -2264,6 +2264,9 @@
 ", el que tienes ahora": [
 "juego/asistente.py"
 ],
+", el que usas en el juego": [
+"juego/menus_juego.py"
+],
 ", el que vendiste tú": [
 "juego/trucos_mundo.py"
 ],
@@ -2448,6 +2451,9 @@
 ],
 ", ni los encargos repetibles, como contratos, combates y atracos, hasta {int} por hora de cada tipo": [
 "juego/enlinea.py"
+],
+", no es el que usas": [
+"juego/menus_juego.py"
 ],
 ", no quiere": [
 "juego/noches.py"
@@ -3026,6 +3032,9 @@
 ],
 ". Subir cuesta {precio} euros": [
 "juego/sistemas.py"
+],
+". Sus opciones están en Opciones, Sonido y música, debajo de Pack de sonidos.": [
+"juego/menus_juego.py"
 ],
 ". Sus opciones están justo debajo": [
 "juego/menus_juego.py"
@@ -19979,6 +19988,9 @@
 "Con las flechas izquierda y derecha eliges de dónde se buscan y se descargan las versiones: el servidor del juego, GitHub, las dos o una dirección que escribas tú. Con las dos, se usa la versión más nueva y, si una falla, la otra. Venga de donde venga, solo se instala una versión firmada por quien publica el juego.": [
 "juego/menus_actualizar.py"
 ],
+"Con las flechas izquierda y derecha eliges de qué pack escuchas los sonidos aquí: el que usas en el juego, los de serie o cualquier pack instalado. No cambia el pack del juego, así puedes comparar cómo suena cada sonido en cada pack antes de elegir. Si un pack no trae un sonido, suena el de serie y se dice. Con un pack extendido aparece abajo el grupo de sus sonidos extendidos. Se recuerda para la próxima vez.": [
+"juego/menus_juego.py"
+],
 "Con las flechas izquierda y derecha. Solo cambia este vehículo.": [
 "juego/menus_trucos.py"
 ],
@@ -34341,7 +34353,7 @@
 "El juego te dice una dirección. En Cómo invitar a un amigo tienes dos: la de casa, para quien esté en tu misma red, y la de internet. Con Intro se copian, para pegarlas en un mensaje.": [
 "data/datos/misiones.json"
 ],
-"El juego tiene {total} sonidos. Primero están los más importantes, después Buscar un sonido, y después todos, por grupos y en orden alfabético. Pulsa Intro para entrar en un grupo": [
+"El juego tiene {total} sonidos. Arriba eliges de qué pack los escuchas; después están los más importantes, Buscar un sonido y todos, por grupos y en orden alfabético. Pulsa Intro para entrar en un grupo": [
 "juego/menus_juego.py"
 ],
 "El juego trae amable, hablador, seco, timido y chulo. Con uno de esos cambias ese carácter; con uno nuevo, añades otro, y la gente de la calle puede salir con él.": [
@@ -42664,6 +42676,9 @@
 "Escuchar la grabación del caso": [
 "juego/grabaciones.py"
 ],
+"Escuchar los sonidos de: {pack}": [
+"juego/menus_juego.py"
+],
 "Escuchar otra vez lo que se pierde": [
 "juego/menus_vida_prot.py"
 ],
@@ -43862,6 +43877,9 @@
 ],
 "Este no es el campo: el encargo es para {nombre}.": [
 "juego/vuelo.py"
+],
+"Este pack no lo trae: suena el de serie.": [
+"juego/menus_juego.py"
 ],
 "Este paso de la misión no tiene un lugar que exista en el mapa, y se salta.": [
 "juego/misiones.py"
@@ -51375,6 +51393,9 @@
 "Hecho. {apodo} te lo agradece con un gesto: ahora {c}.": [
 "juego/menus_justicia.py"
 ],
+"Hecho: ahora usas {pack} en el juego.": [
+"juego/menus_juego.py"
+],
 "Hecho: has zarpado, has llevado el timón y has atracado. Eso es todo lo que hace falta para moverse por mar.": [
 "data/datos/misiones.json"
 ],
@@ -54328,7 +54349,7 @@
 "Intro lo gasta.": [
 "juego/menus_poder.py"
 ],
-"Intro lo hace sonar otra vez. Su volumen se ajusta en Opciones, Sonido y música, Ajustar el volumen de cada sonido.": [
+"Intro lo hace sonar otra vez, del pack que has elegido arriba en Aprender los sonidos. Su volumen se ajusta en Opciones, Sonido y música, Ajustar el volumen de cada sonido.": [
 "juego/menus_juego.py"
 ],
 "Intro lo instala o lo actualiza.": [
@@ -67257,6 +67278,9 @@
 ],
 "Lo que trae al día quien cobra protección, como poco": [
 "editor/esquema_banda_propia.py"
+],
+"Lo que trae de más un pack extendido: disparos y explosiones oídos de lejos y desde dentro de un local, y pitidos de oídos. El juego los usa solos, según sus opciones de Opciones, Sonido y música.": [
+"juego/menus_juego.py"
 ],
 "Lo que trae la barca del martes, y poco más.": [
 "data/mods/isla_de_los_vientos.json"
@@ -85099,6 +85123,9 @@
 "Pitido de oídos tras un estallido cercano": [
 "juego/menus_juego.py"
 ],
+"Pitido de oídos {n}. Lo que se oye tras un estallido muy cercano, si está activado en Opciones, Sonido y música.": [
+"juego/menus_juego.py"
+],
 "Pitido final. {marcador}. Pitos al árbitro, un aplauso a los jugadores por el esfuerzo y a casa.": [
 "juego/estadio.py",
 "data/datos/estadio_universidad.json"
@@ -85536,6 +85563,9 @@
 ],
 "Pone el sonido mono, para no perderte nada.": [
 "juego/asistente.py"
+],
+"Pone en el juego el pack que estás escuchando aquí, igual que en Opciones, Sonido y música, Pack de sonidos. Se puede cambiar cuando quieras.": [
+"juego/menus_juego.py"
 ],
 "Pone las opciones de juego que tenía la partida que juegas cuando la guardaste, y dice cuáles cambia. Solo se ve con una partida cargada cuyas opciones de juego son distintas de las de ahora.": [
 "juego/menus_juego.py"
@@ -101251,6 +101281,12 @@
 "Sonidos de motor de esta clase": [
 "editor/esquema_vehiculos_calle.py"
 ],
+"Sonidos extendidos de este pack": [
+"juego/menus_juego.py"
+],
+"Sonidos extendidos de este pack: {n}": [
+"juego/menus_juego.py"
+],
 "Sonidos nuevos o cambiados, al día con la versión {juego} del juego.": [
 "juego/componentes.py"
 ],
@@ -116936,6 +116972,9 @@
 "Usar cualquier arma desde un vehículo": [
 "data/datos/trucos.json"
 ],
+"Usar este pack en el juego": [
+"juego/menus_juego.py"
+],
 "Usar la voz de Windows en lugar del lector de pantalla": [
 "juego/asistente.py",
 "juego/menus_juego.py"
@@ -120939,6 +120978,9 @@
 ],
 "Ya eres agente.": [
 "juego/agente.py"
+],
+"Ya es el pack que usas en el juego.": [
+"juego/menus_juego.py"
 ],
 "Ya es tarde para eso.": [
 "juego/respuestas_datos2.py"
@@ -129993,6 +130035,7 @@
 "juego/menus_museo.py"
 ],
 "los de serie": [
+"juego/menus_juego.py",
 "editor/esquema_tren.py"
 ],
 "los de siempre, blanco sobre negro": [
@@ -131322,6 +131365,12 @@
 ],
 "oye un silbido agudo al arrancar": [
 "data/datos/vida.json"
+],
+"oído de lejos": [
+"juego/menus_juego.py"
+],
+"oído desde dentro de un local": [
+"juego/menus_juego.py"
 ],
 "oír todas": [
 "juego/menus_juego.py"
@@ -138823,8 +138872,14 @@
 "{nombre}, {apodo}": [
 "juego/contactos_carcel.py"
 ],
+"{nombre}, {clase}": [
+"juego/menus_juego.py"
+],
 "{nombre}, {como}, en {v}": [
 "juego/online.py"
+],
+"{nombre}, {como}. {describir}": [
+"juego/menus_juego.py"
 ],
 "{nombre}, {edad} años, {oficio}. {capitalize}": [
 "juego/menus_charla.py"
@@ -142758,6 +142813,9 @@
 "{otra} se ha enterado de que vas contando sus cosas a {banda}. No lo olvidarán.": [
 "juego/rumores.py",
 "data/datos/crimen_memoria.json"
+],
+"{pack}, el que usas en el juego": [
+"juego/menus_juego.py"
 ],
 "{paga} y {destino}": [
 "editor/esquema_vuelo.py"

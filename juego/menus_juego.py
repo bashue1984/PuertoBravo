@@ -471,13 +471,72 @@ def buscar_sonido(app, mostrar):
                                  "Con varias palabras, salen los sonidos que las tienen todas.")))
 
 
+MUESTRA_APRENDER = "_aprender_muestra"        # el nombre con el que suena el sonido de otro pack en Aprender los sonidos
+
+
+def pack_aprender(cfg):
+    """El pack que se escucha en Aprender los sonidos (1.8.4): el id de un pack, o "" para los de serie. Con «actual», o si
+    el que elegiste ya no está instalado, el que usas en el juego."""
+    from . import packs
+    elegido = cfg["aprender_pack"]
+    if elegido == "actual" or (elegido and not packs.instalado(elegido)):
+        return pack_usado(cfg)
+    return elegido
+
+
+def pack_usado(cfg):
+    """El pack que usas en el juego, o "" si son los de serie (o el elegido ya no está instalado)."""
+    from . import packs
+    return cfg["pack_sonidos"] if packs.instalado(cfg["pack_sonidos"]) else ""
+
+
+def nombre_pack_aprender(app):
+    """«Realista, pack normal...», «los de serie»; y si es el que usas, lo dice."""
+    from . import packs
+    cfg = app.cfg
+    p = pack_aprender(cfg)
+    if not p:
+        txt = tr("los de serie")
+    else:
+        pk = next((x for x in packs.listar() if x["id"] == p), None)
+        txt = tr("{nombre}, {clase}").format(nombre=pk["nombre"], clase=packs.clase_txt(pk["clase"])) if pk else p
+    usas = pack_usado(cfg)
+    if cfg["aprender_pack"] == "actual":
+        return tr("{pack}, el que usas en el juego").format(pack=txt)
+    return txt + (tr(", el que usas en el juego") if p == usas else tr(", no es el que usas"))
+
+
 def sonidos(app):
-    """Aprender los sonidos: todos los del juego. Primero los más importantes y después todos, por grupos, y un buscador."""
+    """Aprender los sonidos: todos los del juego. Primero los más importantes y después todos, por grupos, y un buscador.
+    Arriba se elige de qué pack se escuchan (1.8.4, foro 861), sin cambiar el que usas; con uno extendido, sus sonidos de
+    más van en un grupo propio; y con Usar este pack en el juego te quedas con él."""
+    from . import packs
+    cfg = app.cfg
+
     def tocar(s):
-        return lambda: app.mez.sonar(s, cat="interfaz", vol=0.9)
+        def hacer():
+            p = pack_aprender(cfg)
+            usas = pack_usado(cfg)
+            if p == usas and s in app.mez.sonidos:
+                app.mez.sonar(s, cat="interfaz", vol=0.9)                # el del pack que usas: tal como suena en el juego
+                return
+            d, del_pack = packs.muestra(p, s, cfg)
+            if d is None:
+                d = packs.muestra_de_serie(s, cfg) if p != usas else None
+            if d is None:
+                if s in app.mez.sonidos:
+                    app.mez.sonar(s, cat="interfaz", vol=0.9)
+                else:
+                    app.son("menu_borde")
+                return
+            app.mez.registrar(MUESTRA_APRENDER, d)
+            app.mez.sonar(MUESTRA_APRENDER, cat="interfaz", vol=0.9)
+            if p and not del_pack:
+                app.decir(tr("Este pack no lo trae: suena el de serie."), False)
+        return hacer
 
     def lista_(titulo, pares, intro=tr("Pulsa Intro sobre cada elemento para escuchar su sonido. Una letra salta al siguiente que empieza por ella")):
-        m = Menu(app, f"{titulo}, {_n_sonidos(len(pares))}", [Opcion(texto, tocar(s), callado=True, ayuda=tr("Intro lo hace sonar otra vez. Su volumen se ajusta en Opciones, Sonido y música, Ajustar el volumen de cada sonido.")) for s, texto in pares] + [Opcion(tr("Volver"), lambda: app.cerrar(m))],      # solo suena el sonido que se está aprendiendo
+        m = Menu(app, f"{titulo}, {_n_sonidos(len(pares))}", [Opcion(texto, tocar(s), callado=True, ayuda=tr("Intro lo hace sonar otra vez, del pack que has elegido arriba en Aprender los sonidos. Su volumen se ajusta en Opciones, Sonido y música, Ajustar el volumen de cada sonido.")) for s, texto in pares] + [Opcion(tr("Volver"), lambda: app.cerrar(m))],      # solo suena el sonido que se está aprendiendo
                  intro=intro)
         app.abrir(m)
 
@@ -485,16 +544,64 @@ def sonidos(app):
         from . import catalogo_sonidos as cat
         lista_(tr('Sonidos con {texto}').format(texto=(texto)), [(s, tr('{nombre}, del grupo {titulo}. {describir}').format(nombre=(cat.nombre(s)), titulo=(titulo), describir=(cat.describir(s)))) for s, titulo in lista],
                intro=tr("Pulsa Intro sobre cada uno para escucharlo"))
-    partes = sonidos_aprender(app.mez.sonidos)
-    total = sum(len(lista) for _, lista in partes[1:])
-    ops = [Opcion(f"{titulo}: {_n_sonidos(len(lista))}", (lambda titulo=titulo, lista=lista: lista_(titulo, lista)),
-                  ayuda=tr("Los que más se oyen y más ayudan a orientarse, en el orden en que conviene aprenderlos.") if k == 0
-                  else tr("Dentro, los sonidos van por orden alfabético de su nombre."))
-           for k, (titulo, lista) in enumerate(partes)]
-    ops.insert(1, Opcion(tr("Buscar un sonido"), lambda: buscar_sonido(app, hallados),
-                         ayuda=tr("Escribe parte del nombre de un sonido o de lo que significa, y te salen los que coinciden, cada uno con su grupo. No hace falta poner las tildes.")))
-    principal_ = Menu(app, tr("Aprender los sonidos"), ops + [Opcion(tr("Volver"), lambda: app.cerrar(principal_))],
-                      intro=tr('El juego tiene {total} sonidos. Primero están los más importantes, después Buscar un sonido, y después todos, por grupos y en orden alfabético. Pulsa Intro para entrar en un grupo').format(total=(total)))
+
+    def cambiar(d):
+        ids = ["actual", ""] + [pk["id"] for pk in packs.listar()]
+        actual = cfg["aprender_pack"] if cfg["aprender_pack"] in ids else "actual"
+        cfg["aprender_pack"] = ids[(ids.index(actual) + d) % len(ids)]
+        cfg.guardar()
+        principal_.refrescar(False)                  # el menú lee después la opción: el pack, su clase y si es el que usas
+
+    def usar():
+        p = pack_aprender(cfg)
+        if p == cfg["pack_sonidos"]:
+            app.decir(tr("Ya es el pack que usas en el juego."), True)
+            return
+        cfg["pack_sonidos"] = p
+        cfg["aprender_pack"] = "actual"
+        app.recargar_sonidos()
+        cfg.guardar()
+        app.son("guardado")
+        principal_.refrescar(False)
+        c = (app.info_sonidos or {}).get("clase")
+        app.decir(tr("Hecho: ahora usas {pack} en el juego.").format(pack=nombre_pack_aprender(app).split(",")[0])
+                  + (" " + packs.clase_txt(c) + tr(". Sus opciones están en Opciones, Sonido y música, debajo de Pack de sonidos.") if p and c and c["tipo"] == "extendido" else ""), True)
+
+    juego = packs.sonidos_del_juego()
+
+    def del_juego():
+        """Los sonidos que se aprenden por grupos: los del juego y los de los mods; los extendidos del pack, aparte."""
+        return [s for s in app.mez.sonidos if s != MUESTRA_APRENDER and (s in juego or not packs.extra(s, juego))]
+
+    def ops():
+        partes = sonidos_aprender(del_juego())
+        r = [Opcion(lambda: tr("Escuchar los sonidos de: {pack}").format(pack=nombre_pack_aprender(app)), ajuste=cambiar,
+                    ayuda=tr("Con las flechas izquierda y derecha eliges de qué pack escuchas los sonidos aquí: el que usas en el juego, los de serie o cualquier pack instalado. "
+                             "No cambia el pack del juego, así puedes comparar cómo suena cada sonido en cada pack antes de elegir. Si un pack no trae un sonido, suena el de serie y se dice. "
+                             "Con un pack extendido aparece abajo el grupo de sus sonidos extendidos. Se recuerda para la próxima vez."))]
+        r += [Opcion(f"{titulo}: {_n_sonidos(len(lista))}", (lambda titulo=titulo, lista=lista: lista_(titulo, lista)),
+                     ayuda=tr("Los que más se oyen y más ayudan a orientarse, en el orden en que conviene aprenderlos.") if k == 0
+                     else tr("Dentro, los sonidos van por orden alfabético de su nombre."))
+              for k, (titulo, lista) in enumerate(partes)]
+        r.insert(2, Opcion(tr("Buscar un sonido"), lambda: buscar_sonido(app, hallados),
+                           ayuda=tr("Escribe parte del nombre de un sonido o de lo que significa, y te salen los que coinciden, cada uno con su grupo. No hace falta poner las tildes.")))
+        from . import catalogo_sonidos as cat
+        ext = packs.extendidos_de(pack_aprender(cfg))
+        if ext:
+            que = {"lejos": tr("oído de lejos"), "interior": tr("oído desde dentro de un local")}
+            pares = [(n, tr("{nombre}, {como}. {describir}").format(nombre=cat.nombre(b), como=que[k], describir=cat.describir(b)) if b
+                      else tr("Pitido de oídos {n}. Lo que se oye tras un estallido muy cercano, si está activado en Opciones, Sonido y música.").format(n=n.rsplit("_", 1)[-1]))
+                     for n, k, b in ext]
+            r.append(Opcion(tr("Sonidos extendidos de este pack: {n}").format(n=_n_sonidos(len(pares))), lambda pares=pares: lista_(tr("Sonidos extendidos de este pack"), pares),
+                            ayuda=tr("Lo que trae de más un pack extendido: disparos y explosiones oídos de lejos y desde dentro de un local, y pitidos de oídos. El juego los usa solos, según sus opciones de Opciones, Sonido y música.")))
+        if pack_aprender(cfg) != pack_usado(cfg):
+            r.append(Opcion(tr("Usar este pack en el juego"), usar,
+                            ayuda=tr("Pone en el juego el pack que estás escuchando aquí, igual que en Opciones, Sonido y música, Pack de sonidos. Se puede cambiar cuando quieras.")))
+        return r + [Opcion(tr("Volver"), lambda: app.cerrar(principal_))]
+
+    total = sum(len(lista) for _, lista in sonidos_aprender(del_juego())[1:])
+    principal_ = Menu(app, tr("Aprender los sonidos"), ops,
+                      intro=tr('El juego tiene {total} sonidos. Arriba eliges de qué pack los escuchas; después están los más importantes, Buscar un sonido y todos, por grupos y en orden alfabético. Pulsa Intro para entrar en un grupo').format(total=(total)))
     app.abrir(principal_)
 
 

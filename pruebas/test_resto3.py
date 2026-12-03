@@ -98,6 +98,7 @@ def test_cosas_del_foro(robot):
     # aprender los sonidos: al pulsar Intro solo suena el sonido elegido
     menus_juego.sonidos(app)
     m = app.pila[-1]
+    m.i = 1                                                                   # la primera elige el pack que escuchas (1.8.4)
     for _ in range(3):
         if any(o.callado for o in m.opciones):
             break

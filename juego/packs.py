@@ -207,6 +207,86 @@ def clase_txt(c):
     return tr("pack extendido: {lista}").format(lista=", ".join(partes))
 
 
+def muestra(pack, nombre, cfg):
+    """Un sonido tal como suena en otro pack, sin cambiar el que usas: para Aprender los sonidos (1.8.4, foro 861).
+    Devuelve (datos, del_pack): el del pack, al nivel del de serie si el pack se iguala y con tu ajuste de volumen de ese
+    sonido; o (None, False) si el pack no lo trae, y entonces suena el de serie. Vale también para sus sonidos extendidos."""
+    if not pack or pack == rutas.POR_DEFECTO:
+        return None, False
+    ruta = os.path.join(carpeta_packs(), pack)
+    archivo = _archivos(ruta).get(nombre) if os.path.isdir(ruta) else None
+    if not archivo:
+        return None, False
+    fondo = sintesis.es_fondo(nombre)
+    try:
+        d = sintesis.leer_audio(archivo, mono=not fondo, maximo=sintesis.MAX_FONDO if fondo else sintesis.MAX_EFECTO)
+    except Exception:
+        return None, False
+    if len(d) <= 8:
+        return None, False
+    m = _meta(ruta)
+    k = extra(nombre, sonidos_del_juego())
+    base = nombre[:-len(k) - 1] if k in ("lejos", "interior") else nombre
+    if cfg["igualar_volumen"] and m.get("igualar", True) and k != "pitido":
+        ref = referencias(carpeta_defecto()).get(base)
+        if ref:
+            d = igualar(d, ref)
+    vol = m.get("volumenes") if isinstance(m.get("volumenes"), dict) else {}
+    try:
+        d = d * float(vol.get(nombre, 1.0))
+    except (TypeError, ValueError):
+        pass
+    f = cfg["vol_sonidos"].get(nombre)
+    if isinstance(f, (int, float)):
+        d = d * max(AJUSTE_MIN, min(AJUSTE_MAX, float(f)))
+    return d.astype(np.float32), True
+
+
+def muestra_de_serie(nombre, cfg):
+    """Un sonido tal como es de serie, con tu ajuste de volumen: el que suena en Aprender los sonidos con «los de serie»
+    elegidos, o cuando el pack que escuchas no lo trae. None si no está."""
+    archivo = _archivos(carpeta_defecto()).get(nombre)
+    if not archivo:
+        return None
+    fondo = sintesis.es_fondo(nombre)
+    try:
+        d = sintesis.leer_audio(archivo, mono=not fondo, maximo=sintesis.MAX_FONDO if fondo else sintesis.MAX_EFECTO)
+    except Exception:
+        return None
+    if len(d) <= 8:
+        return None
+    f = cfg["vol_sonidos"].get(nombre)
+    if isinstance(f, (int, float)):
+        d = d * max(AJUSTE_MIN, min(AJUSTE_MAX, float(f)))
+    return d.astype(np.float32)
+
+
+def instalado(pack):
+    """¿Está instalado ese pack (su carpeta, con algún sonido)? Los de serie ("") no cuentan como pack."""
+    if not pack or pack == rutas.POR_DEFECTO:
+        return False
+    ruta = os.path.join(carpeta_packs(), pack)
+    return os.path.isdir(ruta) and bool(_archivos(ruta))
+
+
+def extendidos_de(pack):
+    """Los sonidos extendidos que trae un pack: [(nombre, clase, sonido base o None)], los lejanos, los de dentro y los
+    pitidos, en ese orden y cada clase por orden alfabético. Vacía con un pack normal o con los de serie."""
+    if not pack or pack == rutas.POR_DEFECTO:
+        return []
+    ruta = os.path.join(carpeta_packs(), pack)
+    if not os.path.isdir(ruta):
+        return []
+    juego = sonidos_del_juego()
+    r = []
+    for nombre in _archivos(ruta):
+        k = extra(nombre, juego) if nombre not in juego else None
+        if k:
+            r.append((nombre, k, nombre[:-len(k) - 1] if k != "pitido" else None))
+    orden = {"lejos": 0, "interior": 1, "pitido": 2}
+    return sorted(r, key=lambda x: (orden[x[1]], x[0]))
+
+
 def _lector(archivo, ref, vol_pack, vol_jugador):
     """La función que lee un ambiente largo cuando hace falta, con los mismos ajustes que si se cargara al arrancar."""
     def leer():

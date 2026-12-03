@@ -15,6 +15,7 @@ POR_DEFECTO = {
     "vol_ambiente_musical": 0.6,
     "pack_sonidos": "",            # subcarpeta de data/sonidos; vacío = los sonidos por defecto
     "igualar_volumen": True,       # lleva los sonidos cambiados al nivel de los originales
+    "aprender_pack": "actual",     # el pack que se escucha en Aprender los sonidos (1.8.4, foro 861): "actual" = el que usas, "" = los de serie, o el id de un pack
     "pack_extendido": True,        # usar lo que trae de más un pack extendido (1.8.3, packs.py): de lejos, desde dentro, pitido de oídos
     "pack_ext_lejos": True,        # disparos y explosiones con su versión lejana, si el pack la trae
     "pack_ext_lejos_m": 120,       # a partir de cuántos metros suena la versión lejana

@@ -1,0 +1,23 @@
+{
+  ", el que usas en el juego": ", gói bạn đang dùng trong trò chơi",
+  ", no es el que usas": ", không phải gói bạn đang dùng",
+  ". Sus opciones están en Opciones, Sonido y música, debajo de Pack de sonidos.": ". Các tùy chọn của gói nằm trong Tùy chọn, Âm thanh và âm nhạc, ngay dưới Gói âm thanh.",
+  "Con las flechas izquierda y derecha eliges de qué pack escuchas los sonidos aquí: el que usas en el juego, los de serie o cualquier pack instalado. No cambia el pack del juego, así puedes comparar cómo suena cada sonido en cada pack antes de elegir. Si un pack no trae un sonido, suena el de serie y se dice. Con un pack extendido aparece abajo el grupo de sus sonidos extendidos. Se recuerda para la próxima vez.": "Với phím mũi tên trái và phải, bạn chọn nghe âm thanh ở đây từ gói nào: gói bạn đang dùng trong trò chơi, loại nguyên bản hoặc bất kỳ gói nào đã cài. Gói của trò chơi không thay đổi, nên bạn có thể so sánh từng âm thanh nghe thế nào trong mỗi gói trước khi chọn. Nếu một gói không có một âm thanh, âm thanh nguyên bản sẽ phát và trò chơi sẽ báo cho bạn. Với một gói mở rộng, nhóm các âm thanh mở rộng của gói sẽ hiện ở bên dưới. Lựa chọn được ghi nhớ cho lần sau.",
+  "El juego tiene {total} sonidos. Arriba eliges de qué pack los escuchas; después están los más importantes, Buscar un sonido y todos, por grupos y en orden alfabético. Pulsa Intro para entrar en un grupo": "Trò chơi có {total} âm thanh. Ở trên cùng, bạn chọn nghe chúng từ gói nào; sau đó là các mục quan trọng nhất, Tìm kiếm một âm thanh và tất cả, theo nhóm và theo thứ tự chữ cái. Nhấn Enter để vào một nhóm",
+  "Escuchar los sonidos de: {pack}": "Nghe âm thanh từ: {pack}",
+  "Este pack no lo trae: suena el de serie.": "Gói này không có âm thanh đó: phát âm thanh nguyên bản.",
+  "Hecho: ahora usas {pack} en el juego.": "Xong: giờ bạn dùng {pack} trong trò chơi.",
+  "Intro lo hace sonar otra vez, del pack que has elegido arriba en Aprender los sonidos. Su volumen se ajusta en Opciones, Sonido y música, Ajustar el volumen de cada sonido.": "Enter phát lại, từ gói bạn đã chọn ở trên cùng của Tìm hiểu các âm thanh. Âm lượng của nó được điều chỉnh trong Tùy chọn, Âm thanh và âm nhạc, Điều chỉnh âm lượng từng âm thanh.",
+  "Lo que trae de más un pack extendido: disparos y explosiones oídos de lejos y desde dentro de un local, y pitidos de oídos. El juego los usa solos, según sus opciones de Opciones, Sonido y música.": "Những gì một gói mở rộng có thêm: tiếng súng và tiếng nổ nghe từ xa và từ bên trong một cơ sở, và tiếng ù tai. Trò chơi tự dùng chúng, theo các tùy chọn trong Tùy chọn, Âm thanh và âm nhạc.",
+  "Pitido de oídos {n}. Lo que se oye tras un estallido muy cercano, si está activado en Opciones, Sonido y música.": "Tiếng ù tai {n}. Những gì bạn nghe sau một vụ nổ rất gần, nếu được bật trong Tùy chọn, Âm thanh và âm nhạc.",
+  "Pone en el juego el pack que estás escuchando aquí, igual que en Opciones, Sonido y música, Pack de sonidos. Se puede cambiar cuando quieras.": "Đưa gói bạn đang nghe ở đây vào trò chơi, giống như Tùy chọn, Âm thanh và âm nhạc, Gói âm thanh. Bạn có thể đổi bất cứ lúc nào.",
+  "Sonidos extendidos de este pack": "Âm thanh mở rộng của gói này",
+  "Sonidos extendidos de este pack: {n}": "Âm thanh mở rộng của gói này: {n}",
+  "Usar este pack en el juego": "Dùng gói này trong trò chơi",
+  "Ya es el pack que usas en el juego.": "Đây đã là gói bạn đang dùng trong trò chơi.",
+  "oído de lejos": "nghe từ xa",
+  "oído desde dentro de un local": "nghe từ bên trong một cơ sở",
+  "{nombre}, {clase}": "{nombre}, {clase}",
+  "{nombre}, {como}. {describir}": "{nombre}, {como}. {describir}",
+  "{pack}, el que usas en el juego": "{pack}, gói bạn đang dùng trong trò chơi"
+}

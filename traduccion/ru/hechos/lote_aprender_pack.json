@@ -1,0 +1,23 @@
+{
+  ", el que usas en el juego": ", который вы используете в игре",
+  ", no es el que usas": ", не тот, что вы используете",
+  ". Sus opciones están en Opciones, Sonido y música, debajo de Pack de sonidos.": ". Его настройки находятся в разделе «Опции», «Звук и музыка», под пунктом «Звуковой пакет».",
+  "Con las flechas izquierda y derecha eliges de qué pack escuchas los sonidos aquí: el que usas en el juego, los de serie o cualquier pack instalado. No cambia el pack del juego, así puedes comparar cómo suena cada sonido en cada pack antes de elegir. Si un pack no trae un sonido, suena el de serie y se dice. Con un pack extendido aparece abajo el grupo de sus sonidos extendidos. Se recuerda para la próxima vez.": "Стрелками влево и вправо вы выбираете, из какого пакета слушать звуки здесь: тот, что вы используете в игре, стандартные или любой установленный пакет. Пакет в игре не меняется, поэтому можно сравнить, как звучит каждый звук в каждом пакете, прежде чем выбрать. Если в пакете нет какого-то звука, звучит стандартный, и об этом сообщается. С расширенным пакетом ниже появляется группа его расширенных звуков. Выбор запоминается на следующий раз.",
+  "El juego tiene {total} sonidos. Arriba eliges de qué pack los escuchas; después están los más importantes, Buscar un sonido y todos, por grupos y en orden alfabético. Pulsa Intro para entrar en un grupo": "В игре {total} звуков. Вверху вы выбираете, из какого пакета их слушать; дальше идут самые важные, «Поиск звука» и все звуки по группам в алфавитном порядке. Нажмите Enter, чтобы войти в группу",
+  "Escuchar los sonidos de: {pack}": "Слушать звуки из: {pack}",
+  "Este pack no lo trae: suena el de serie.": "В этом пакете его нет: звучит стандартный.",
+  "Hecho: ahora usas {pack} en el juego.": "Готово: теперь в игре используется {pack}.",
+  "Intro lo hace sonar otra vez, del pack que has elegido arriba en Aprender los sonidos. Su volumen se ajusta en Opciones, Sonido y música, Ajustar el volumen de cada sonido.": "Enter воспроизводит его снова, из пакета, выбранного вверху в «Изучите звуки». Его громкость настраивается в разделе «Опции», «Звук и музыка», «Отрегулируйте громкость каждого звука».",
+  "Lo que trae de más un pack extendido: disparos y explosiones oídos de lejos y desde dentro de un local, y pitidos de oídos. El juego los usa solos, según sus opciones de Opciones, Sonido y música.": "То, что расширенный пакет добавляет сверху: выстрелы и взрывы, слышимые издалека и изнутри заведения, и звон в ушах. Игра использует их сама, согласно их настройкам в разделе «Опции», «Звук и музыка».",
+  "Pitido de oídos {n}. Lo que se oye tras un estallido muy cercano, si está activado en Opciones, Sonido y música.": "Звон в ушах {n}. То, что слышно после очень близкого взрыва, если это включено в разделе «Опции», «Звук и музыка».",
+  "Pone en el juego el pack que estás escuchando aquí, igual que en Opciones, Sonido y música, Pack de sonidos. Se puede cambiar cuando quieras.": "Включает в игре пакет, который вы здесь слушаете, так же как «Опции», «Звук и музыка», «Звуковой пакет». Его можно поменять в любой момент.",
+  "Sonidos extendidos de este pack": "Расширенные звуки этого пакета",
+  "Sonidos extendidos de este pack: {n}": "Расширенные звуки этого пакета: {n}",
+  "Usar este pack en el juego": "Использовать этот пакет в игре",
+  "Ya es el pack que usas en el juego.": "Это уже пакет, который вы используете в игре.",
+  "oído de lejos": "слышно издалека",
+  "oído desde dentro de un local": "слышно изнутри заведения",
+  "{nombre}, {clase}": "{nombre}, {clase}",
+  "{nombre}, {como}. {describir}": "{nombre}, {como}. {describir}",
+  "{pack}, el que usas en el juego": "{pack}, который вы используете в игре"
+}

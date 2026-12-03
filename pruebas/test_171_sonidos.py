@@ -206,8 +206,9 @@ def test_la_misma_clasificacion_en_aprender_en_el_volumen_y_en_la_guia(app):
     menus_juego.sonidos(app)
     principal = app.pila[-1]
     textos = [o.texto for o in principal.opciones]
-    assert textos[0].startswith("Los más importantes: ") and textos[1] == "Buscar un sonido" and textos[-1] == "Volver"
-    assert textos[2:-1] == [f"{t}: {len(v)} sonidos" for t, v in patron]
+    assert textos[0].startswith("Escuchar los sonidos de: ")                  # el pack que escuchas (1.8.4)
+    assert textos[1].startswith("Los más importantes: ") and textos[2] == "Buscar un sonido" and textos[-1] == "Volver"
+    assert textos[3:-1] == [f"{t}: {len(v)} sonidos" for t, v in patron]
     app.cerrar(principal)
     # 2. el volumen de cada sonido
     app.cfg["vol_sonidos"].clear()
