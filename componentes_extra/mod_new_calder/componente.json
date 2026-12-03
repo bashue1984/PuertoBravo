@@ -50,6 +50,10 @@
   {
    "carpeta": "../../data/voces/new_calder_en",
    "destino": "data/voces/new_calder_en"
+  },
+  {
+   "carpeta": "../../data/voces/new_calder_pl",
+   "destino": "data/voces/new_calder_pl"
   }
  ]
 }
