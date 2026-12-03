@@ -737,10 +737,10 @@
     },
     {
      "tipo": "entregar",
-     "lugar": "chiringuito",
+     "lugar": "taller_playa",
      "limite": 150,
      "salud_min": 40,
-     "texto": "Lleva la furgoneta al Chiringuito El Espeto antes de que se derrita la mercancía."
+     "texto": "Lleva la furgoneta al Taller Costa, donde la espera el del Chiringuito El Espeto para pintarla, antes de que se derrita la mercancía."
     },
     {
      "tipo": "dialogo",
@@ -1126,7 +1126,7 @@
       "estacion_pb"
      ],
      "limite": 300,
-     "texto": "Deja los periódicos en la iglesia, la Plaza Mayor, el ayuntamiento y la estación de autobuses, por ese orden, en cinco minutos."
+     "texto": "Deja los periódicos en la iglesia, la Fuente de los Delfines de la Plaza Mayor, el ayuntamiento y la estación de autobuses, por ese orden, en cinco minutos."
     },
     {
      "tipo": "dialogo",
@@ -2487,7 +2487,7 @@
     {
      "tipo": "decision",
      "clave": "reparto",
-     "texto": "En la mesa están el concejal, el hombre del fondo y el segundo de Los Lagartos. Los tres te miran.",
+     "pregunta": "En la mesa están el concejal, el hombre del fondo y el segundo de Los Lagartos. Los tres te miran.",
      "opciones": [
       {
        "texto": "Repartir la comarca con ellos",

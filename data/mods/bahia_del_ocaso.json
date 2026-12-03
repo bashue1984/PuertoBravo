@@ -1738,9 +1738,11 @@
      "radio": 45
     },
     {
-     "tipo": "ir",
+     "tipo": "escoltar",
      "texto": "Acompaña al señor al Hospital de la Bahía.",
-     "lugar": "oc_hospital",
+     "lugar": "oc_playa",
+     "destino": "oc_hospital",
+     "persona": "el señor del golpe de calor",
      "limite": 150
     },
     {
@@ -2096,6 +2098,19 @@
      ]
     },
     {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Narrador",
+       "El conductor llega el último y se baja riéndose, sin rencor."
+      ],
+      [
+       "Nerea",
+       "Me ha dado el nombre de quien firma los pedidos. Entre tú y yo vamos a secarles el negocio."
+      ]
+     ]
+    },
+    {
      "tipo": "decision",
      "clave": "oc_nombre",
      "pregunta": "Tienes el nombre de quien firma los pedidos del agua. ¿Qué haces con él?",
@@ -2116,19 +2131,6 @@
        "animo": -4,
        "renta": 300
       }
-     ]
-    },
-    {
-     "tipo": "dialogo",
-     "lineas": [
-      [
-       "Narrador",
-       "El conductor llega el último y se baja riéndose, sin rencor."
-      ],
-      [
-       "Nerea",
-       "Me ha dado el nombre de quien firma los pedidos. Entre tú y yo vamos a secarles el negocio."
-      ]
      ]
     }
    ],

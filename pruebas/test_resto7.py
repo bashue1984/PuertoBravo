@@ -120,7 +120,10 @@ def test_mas_decisiones_en_la_historia_y_en_los_mods(robot):
         for o in d["opciones"]:
             assert o["texto"] and o["ayuda"] and o["dice"]
             assert not o.get("banda") or o["banda"] in ("Los Calaveras", "Los Lagartos", "Los Barrenos", "Los Tiburones", "Los Cuervos")
-        if ident != "fd1":
+        if ident in ("voo1", "ocs6"):
+            # desde la 1.8.4 la escena va antes de decidir: lo que se dice en ella vale para cualquier opción
+            assert k == len(m["pasos"]) - 1 and m["pasos"][-2]["tipo"] == "dialogo"
+        elif ident != "fd1":
             assert k == len(m["pasos"]) - 2 and m["pasos"][-1]["tipo"] == "dialogo"       # justo antes de la escena final
     assert len(con) >= 14
     # una de ellas, jugada: no cobrar al proveedor da fama y no dinero

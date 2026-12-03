@@ -14,6 +14,55 @@ HABILIDADES = {
     "pesca": (tr("Pesca"), tr("Cada nivel hace que piquen antes y que tus capturas valgan más.")),
 }
 
+def _decision_posible(p, m):
+    """¿Puede valer todavía esta misión con lo que has decidido? Lo que aún no has decidido, puede."""
+    from .misiones import pares_cruce
+    dec = p.decisiones
+    clave = m.get("si_clave")
+    if clave and isinstance(dec.get(clave), dict) and dec[clave].get("opcion") != int(m.get("si_opcion", 1)):
+        return False
+    pares = pares_cruce(m.get("si_cruce"))
+    if pares:
+        si = sum(1 for c, o in pares if isinstance(dec.get(c), dict) and dec[c].get("opcion") == o)
+        abiertas = sum(1 for c, o in pares if not isinstance(dec.get(c), dict))
+        minimo, maximo = m.get("si_cruce_min"), m.get("si_cruce_max")
+        if minimo is None and maximo is None:
+            minimo = len(pares)
+        if minimo is not None and si + abiertas < int(minimo):
+            return False
+        if maximo is not None and si > int(maximo):
+            return False
+    return True
+
+
+def misiones_por_hacer(p):
+    """Las misiones que te quedan y que todavía puedes jugar: ni cerradas por una decisión (la tuya o la de una misión que
+    piden antes), ni de adultos sin la opción, ni de las que solo se juegan sin conexión estando en un servidor. El logro
+    de completarlas todas pedía antes tantas como hay, y eso no se puede: cada decisión cierra una rama (1.8.4)."""
+    from .misiones import grupos_alguna
+    hechas = set(p.completadas)
+    por_id = {m["id"]: m for m in p.datos["misiones"]}
+    servidor = bool(getattr(p, "en_servidor", False))
+    sin_conexion = set(M.solo_sin_conexion(p.datos, "misiones")) if servidor else set()
+    memo = {}
+
+    def posible(mid, pila=()):
+        if mid in hechas:
+            return True
+        if mid in memo:
+            return memo[mid]
+        m = por_id.get(mid)
+        if m is None or mid in pila:
+            return False
+        ok = ((p.cfg["adultos"] or not m.get("adultos")) and m.get("lugar") in p.lugares and _decision_posible(p, m)
+              and not (servidor and (mid in sin_conexion or m.get("honrada"))))
+        ok = ok and all(posible(r, pila + (mid,)) for r in m.get("requiere", []))
+        ok = ok and all(any(posible(r, pila + (mid,)) for r in g) for g in grupos_alguna(m.get("requiere_alguna")))
+        memo[mid] = ok
+        return ok
+    return [m for m in p.datos["misiones"] if m["id"] not in hechas and posible(m["id"])]
+
+
 MODELOS_ENCARGO = ["sedan", "deportivo", "todoterreno", "furgoneta", "moto", "descapotable", "pickup", "utilitario", "buggy", "limusina"]
 ARENA = "arena"                  # el pabellón de los combates del gimnasio (data/datos/mapas/arena.json)
 ARENA_RING = "arena_ring"
@@ -22,7 +71,7 @@ SALIDA_RECINTO = {"galeria_tiro": "club_tiro"}   # a qué puerta se sale de cada
 LOGROS = [
     ("primera", tr("De vuelta a casa"), tr("Completa tu primera misión."), lambda p: len(p.completadas) >= 1),
     ("historia", tr("Ley del asfalto"), tr("Completa la historia principal."), lambda p: "m20" in p.completadas),
-    ("todas", tr("Leyenda de la comarca"), tr("Completa todas las misiones."), lambda p: len(p.completadas) >= len(p.datos["misiones"])),
+    ("todas", tr("Leyenda de la comarca"), tr("Completa todas las misiones que dejan abiertas tus decisiones."), lambda p: bool(p.completadas) and not misiones_por_hacer(p)),
     ("rico", tr("Primer millón de céntimos"), tr("Reúne 10000 euros entre efectivo y banco."), lambda p: p.j.dinero + p.j.banco >= 10000),
     ("millonario", tr("Magnate"), tr("Reúne 250000 euros entre efectivo y banco."), lambda p: p.j.dinero + p.j.banco >= 250000),
     ("casero", tr("Casero"), tr("Ten tres viviendas."), lambda p: sum(1 for i in p.j.propiedades if p.lug(i) and p.lug(i).tipo == "casa") >= 3),

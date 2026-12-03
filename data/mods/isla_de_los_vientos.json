@@ -329,6 +329,8 @@
     },
     {
      "tipo": "dialogo",
+     "si_clave": "iv_luces",
+     "si_opcion": 1,
      "lineas": [
       [
        "Chelo",

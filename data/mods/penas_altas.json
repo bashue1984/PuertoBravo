@@ -463,6 +463,8 @@
     },
     {
      "tipo": "dialogo",
+     "si_clave": "pa_albaran",
+     "si_opcion": 1,
      "lineas": [
       [
        "El cantinero",
