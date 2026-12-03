@@ -163,10 +163,13 @@ def definir_extra():
                 origen = os.path.normpath(os.path.join(base, a["carpeta"]))
                 if not os.path.isdir(origen):
                     raise SystemExit(f"{spec['id']}: falta la carpeta {origen}")
-                for n in sorted(os.listdir(origen)):
-                    rel = a["destino"].rstrip("/") + "/" + n
-                    ORIGEN[rel] = os.path.join(origen, n)
-                    arch.append(rel)
+                for dirpath, dirs, ficheros in os.walk(origen):          # con sus subcarpetas (las tomas de un pack)
+                    dirs.sort()
+                    sub = os.path.relpath(dirpath, origen).replace("\\", "/")
+                    for n in sorted(ficheros):
+                        rel = a["destino"].rstrip("/") + "/" + (n if sub == "." else sub + "/" + n)
+                        ORIGEN[rel] = os.path.join(dirpath, n)
+                        arch.append(rel)
                 continue
             origen = os.path.normpath(os.path.join(base, a["origen"]))
             if not os.path.exists(origen):

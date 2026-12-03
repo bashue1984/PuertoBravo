@@ -48156,6 +48156,9 @@
 "Generar las voces de tu propio personaje": [
 "juego/menus_juego.py"
 ],
+"Genny": [
+"componentes_extra/sonidos_genny/pack/pack.json"
+],
 "Gente": [
 "editor/esquema_acustica.py",
 "editor/esquema_acustica.py",
@@ -73554,6 +73557,9 @@
 ],
 "Modas Carmela": [
 "data/datos/ciudad.json"
+],
+"Modelado físico": [
+"componentes_extra/sonidos_modelado_fisico/pack/pack.json"
 ],
 "Modelo": [
 "editor/esquema.py",
@@ -107619,6 +107625,12 @@
 ],
 "Todos los lugares de la localidad, y de otras.": [
 "juego/social_foro.py"
+],
+"Todos los sonidos del juego calculados por modelado físico, sin grabaciones: motores con sus cilindros y su escape, disparos con su onda de boca, golpes según su material, agua con sus burbujas y salas con su eco. Con variaciones de los sonidos que más se repiten. Pack extendido: disparos y explosiones oídos de lejos y desde dentro de un local, y pitido de oídos tras un estallido cercano.": [
+"componentes_extra/sonidos_modelado_fisico/pack/pack.json"
+],
+"Todos los sonidos del juego hechos con genny, un generador de sonidos por síntesis: nada grabado, todo original.": [
+"componentes_extra/sonidos_genny/pack/pack.json"
 ],
 "Todos los sonidos del juego, por los mismos grupos que en Aprender los sonidos, y con un buscador. Intro los hace sonar y las flechas izquierda y derecha suben o bajan ese sonido en concreto, del 30 al 200 por ciento. Se suma a los volúmenes generales de arriba: primero se aplica el de cada sonido y encima el de efectos, ambiente o avisos. Dice cuántos tienes cambiados y deja restablecer uno, un grupo o todos.": [
 "juego/menus_juego.py"

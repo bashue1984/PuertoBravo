@@ -23,7 +23,7 @@ Este documento tiene cuatro partes, y al final los colaboradores y la licencia:
 
 Quiero ser sincero con quien llegue hasta aquí: como desarrollador, el sonido no es lo mío. Por falta de tiempo y de conocimientos, los sonidos del juego son, en su mayoría, generados por el propio programa o recogidos de páginas web de grabaciones libres de derechos. Sé que no están a la altura, y que en un audiojuego el sonido lo es casi todo: con sonidos buenos, elegidos por gente que entiende de esto y que conoce el juego, Puerto Bravo ganaría muchísimo.
 
-Hoy el juego tiene 549 sonidos. Además de los de serie vienen cuatro packs (Realista, Alternativo, Retro y Envolvente), y el pack Genny, todo sintetizado, se descarga como componente desde el propio juego.
+Hoy el juego tiene 549 sonidos. Además de los de serie vienen cuatro packs (Realista, Alternativo, Retro y Envolvente), y dos más se descargan como componentes desde el propio juego: Genny, todo sintetizado, y Modelado físico, un pack extendido calculado por modelado físico.
 
 Por eso estoy abierto a cualquier colaboración con packs de sonidos, completos o de unos pocos sonidos. Si te animas:
 
@@ -97,7 +97,7 @@ Las novedades de cada versión, con todo lo que trae, están en `data\docs\noved
 
 ### Componentes: lo que llega sin esperar a una versión
 
-Los idiomas, las voces, la documentación, los packs de sonidos y los mods se publican también como componentes sueltos, cada uno con su número de versión. Están en Opciones, Actualizaciones, Componentes: se instalan y se ponen al día desde el juego, F1 sobre cada uno dice lo que trae, y Novedades de los componentes cuenta lo nuevo. Así llegan, por ejemplo, el pack de sonidos Genny, el mod Marisma Negra (un pueblo de marisma con su historia, que no viene de serie) o una traducción corregida.
+Los idiomas, las voces, la documentación, los packs de sonidos y los mods se publican también como componentes sueltos, cada uno con su número de versión. Están en Opciones, Actualizaciones, Componentes: se instalan y se ponen al día desde el juego, F1 sobre cada uno dice lo que trae, y Novedades de los componentes cuenta lo nuevo. Así llegan, por ejemplo, los packs de sonidos Genny y Modelado físico, el mod Marisma Negra (un pueblo de marisma con su historia, que no viene de serie) o una traducción corregida.
 
 ### Comunidad de jugadores
 
@@ -153,7 +153,7 @@ Para colaborar, lee también `CONTRIBUTING.md` (en portugués, `CONTRIBUTING_pt.
 - `servidor/` y `panel_servidor/`: el servidor en línea y su panel.
 - `herramientas/`: generación de sonidos y guías, protección y comprobación de la compilación, montaje de packs, mods de serie, traducción (`herramientas/i18n`) y publicación.
 - `traduccion/`: el trabajo de traducción de cada idioma (lotes, correcciones y glosarios).
-- `componentes_extra/`: los componentes que no salen de la compilación tal cual: el pack Genny y los mods Marisma Negra, El Diablo, Rocaviva y New Calder con sus voces.
+- `componentes_extra/`: los componentes que no salen de la compilación tal cual: los packs Genny y Modelado físico, y los mods Marisma Negra, El Diablo, Rocaviva y New Calder con sus voces.
 - `pruebas/`: pruebas automáticas con pytest.
 - `data/datos/`: todo el contenido del juego, en JSON (ver el apartado siguiente).
 - `data/idiomas/`: los catálogos de cada idioma (`textos.json` y `palabras.json`).
@@ -551,6 +551,7 @@ La guía completa, con la descripción y la duración de cada uno de los 549 son
 - El pack se elige dentro del juego, en Opciones, Sonido y música, y se oye al momento.
 - Vienen cuatro packs completos: Realista y Alternativo, con grabaciones reales de dominio público; Retro, con sonido de consola antigua, y Envolvente, para el motor de sonido envolvente. Los cuatro conservan el original en los sonidos de orientación (balizas, tonos, semáforos, radar y sonidos de los lugares), porque de ellos depende moverse por el juego.
 - Un quinto pack, Genny, se instala como componente desde Opciones, Actualizaciones, Componentes: los 549 sonidos, todos sintetizados con [genny](https://github.com/ogomez92/genny), sin grabaciones, siguiendo la lógica del juego (lo bueno sube, lo malo baja y las señales de orientación son cortas y claras). Se monta con `herramientas/pack_genny.py` (`recetas`, `genny render` y `montar`) y su componente está en `componentes_extra/sonidos_genny`.
+- Un sexto pack, Modelado físico, también se instala como componente: es un pack extendido (desde la 1.8.3), con todos los sonidos del juego calculados por modelado físico, sin grabaciones, 180 variaciones y los sonidos extendidos (disparos y explosiones de lejos y desde dentro de un local, y pitidos de oídos). Su componente está en `componentes_extra/sonidos_modelado_fisico`; cuando el juego estrena sonidos se rehace con su generador (`--faltan`).
 - Para hacer el tuyo, crea una carpeta en `data\sonidos` y copia dentro tus grabaciones con el nombre exacto del sonido que sustituyen: `claxon.wav`, `paso_acera0.ogg`. Los sonidos del juego están en FLAC, sin pérdida; los tuyos pueden ser WAV, OGG, FLAC o MP3. No hace falta traerlos todos: lo que falte suena con el original.
 - Un archivo `pack.json` opcional da al pack su nombre, autor, licencia y retoques de volumen por sonido.
 - El volumen se iguala solo: cada sonido cambiado se lleva al nivel del original, y el jugador puede subir o bajar cualquiera por separado desde Opciones.

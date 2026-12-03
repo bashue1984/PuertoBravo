@@ -189,3 +189,24 @@ def test_las_opciones_solo_se_ven_con_un_pack_extendido_y_el_juego_dice_la_clase
     robot.tecla(pygame.K_RIGHT)
     app.cfg["pack_sonidos"] = ""
     app.recargar_sonidos()
+
+
+def test_el_pack_modelado_fisico_es_extendido_y_esta_completo():
+    """El pack «Modelado físico» (componente sonidos-modelado-fisico) trae todos los sonidos del juego, sus tomas y sus
+    sonidos extendidos; el publicador lo empaqueta con la subcarpeta de tomas. Si el juego estrena sonidos, hay que
+    rehacerlo con adjuntos/pack_sintetico_realista/generador/generar.py --faltan."""
+    import json
+    from herramientas import publicar_componentes as PC
+    base = os.path.join(rutas.base(), "componentes_extra", "sonidos_modelado_fisico")
+    pack = os.path.join(base, "pack")
+    c = packs.clase(pack)
+    assert c["tipo"] == "extendido" and c["lejos"] > 0 and c["interior"] > 0 and c["pitidos"] > 0 and c["tomas"] > 0
+    faltan = packs.sonidos_del_juego() - set(sintesis.archivos_de(pack))
+    assert not faltan, sorted(faltan)
+    meta = json.load(open(os.path.join(pack, "pack.json"), encoding="utf-8"))
+    assert meta["nombre"] == "Modelado físico" and meta["tipo"] == "extendido"
+    spec = json.load(open(os.path.join(base, "componente.json"), encoding="utf-8"))
+    assert spec["id"] == "sonidos-modelado-fisico" and set(spec["descripciones"]) >= {"en", "pt", "ru", "vi", "pl"}
+    comp = next(x for x in PC.definir_extra() if x[0] == "sonidos-modelado-fisico")
+    assert any(a.startswith("data/sonidos/modelado_fisico/tomas/") for a in comp[3])
+    assert all(os.path.isfile(PC.ORIGEN[a]) for a in comp[3])

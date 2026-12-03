@@ -7,7 +7,7 @@
 - Del código: cada tr("...") (y es("...") del servidor) de juego, editor, panel_servidor, servidor y las herramientas que
   escriben documentos (generar_datos, preparar_carpeta_servidor).
 - De los datos: cada texto de data\\datos y de los mods de data\\mods que sea para personas (los identificadores no), y el
-  nombre y la descripción de cada pack de sonidos (data\\sonidos\\<pack>\\pack.json).
+  nombre y la descripción de cada pack de sonidos (data\\sonidos\\<pack>\\pack.json y los de componentes_extra).
 - Escribe traduccion\\origen.json (cada texto con dónde aparece) y, para el idioma, traduccion\\<idioma>\\pendientes\\lote_NNN.json
   con los textos que aún no tienen traducción en data\\idiomas\\<idioma>.json, agrupados por archivo para dar contexto.
 """
@@ -89,7 +89,9 @@ def de_los_datos():
                 for v in o:
                     puestos(v)
         puestos(d)
-    for f in sorted(glob.glob(os.path.join(RAIZ, "data", "sonidos", "*", "pack.json"))):     # el nombre y la descripción de cada pack
+    packs_json = glob.glob(os.path.join(RAIZ, "data", "sonidos", "*", "pack.json"))
+    packs_json += glob.glob(os.path.join(RAIZ, "componentes_extra", "sonidos_*", "pack", "pack.json"))   # y los que solo llegan como componente
+    for f in sorted(packs_json):     # el nombre y la descripción de cada pack
         try:
             d = json.load(open(f, encoding="utf-8"))
         except (OSError, ValueError):
