@@ -1,0 +1,167 @@
+{
+ "protagonista": {
+  "dani_h": {
+   "tipo": "pura",
+   "id": "t-_TS1e-0GzDAX02",
+   "voz": "Iker"
+  },
+  "alex_h": {
+   "tipo": "pura",
+   "id": "Ejb29qHnSOK0cIHY",
+   "voz": "Izan"
+  },
+  "sam_h": {
+   "tipo": "pura",
+   "id": "tIjCgP8v3RY8UpgM",
+   "voz": "Borja"
+  },
+  "cris_h": {
+   "tipo": "pura",
+   "id": "jvPx8j8zLGQ3utZz",
+   "voz": "Marcos"
+  },
+  "dani_m": {
+   "tipo": "pura",
+   "id": "rmLBOdHrfkFym9MM",
+   "voz": "Celia"
+  },
+  "alex_m": {
+   "tipo": "pura",
+   "id": "u2UscyAnHilpiwmf",
+   "voz": "Alba"
+  },
+  "sam_m": {
+   "tipo": "pura",
+   "id": "c9wqBDmQiBie5q6Y",
+   "voz": "Candela"
+  },
+  "cris_m": {
+   "tipo": "pura",
+   "id": "b6FvJAiokjdqIti4",
+   "voz": "Noa"
+  }
+ },
+ "personajes": {
+  "Narrador": {
+   "tipo": "pura",
+   "id": "FaLVVqpFQcDOtq45",
+   "voz": "Guillermo",
+   "de": "es-es",
+   "sexo": "hombre",
+   "frases": 154
+  },
+  "Encarna": {
+   "tipo": "pura",
+   "id": "4701YgRXjkBcg6sL",
+   "voz": "Alicia",
+   "de": "es-es",
+   "sexo": "mujer",
+   "frases": 32
+  },
+  "Pilar": {
+   "tipo": "mezcla",
+   "id": "3p0eIGbkmny71GlA",
+   "con_id": "evfxKSxpDIhmsNoq",
+   "parte": 0.5,
+   "voz": "Lucía-Sol con Danae"
+  },
+  "Remedios": {
+   "tipo": "mezcla",
+   "id": "Sx8m6WdXBG06zwZT",
+   "con_id": "s58clrg2fe0MO7Y-",
+   "parte": 0.4,
+   "voz": "Rebeca con Regina"
+  },
+  "Lucia": {
+   "tipo": "mezcla",
+   "id": "KJpIQlbYrZPA4aLq",
+   "con_id": "VDwnGxAo68C8U8vC",
+   "parte": 0.6,
+   "voz": "Azucena con Ximena"
+  },
+  "Nunzia": {
+   "tipo": "mezcla",
+   "id": "qG5BXOJYrKEnXLIX",
+   "con_id": "EQcQFGkYfMn5YJgx",
+   "parte": 0.45,
+   "voz": "Jimena con Nerea"
+  },
+  "Maeve": {
+   "tipo": "mezcla",
+   "id": "3p0eIGbkmny71GlA",
+   "con_id": "KJpIQlbYrZPA4aLq",
+   "parte": 0.55,
+   "voz": "Lucía-Sol con Azucena"
+  },
+  "Callery": {
+   "tipo": "mezcla",
+   "id": "Sx8m6WdXBG06zwZT",
+   "con_id": "evfxKSxpDIhmsNoq",
+   "parte": 0.35,
+   "voz": "Rebeca con Danae"
+  },
+  "Chema": {
+   "tipo": "mezcla",
+   "id": "fghJGlv90qu8OJ36",
+   "con_id": "G5HLUsQd659UtRe7",
+   "parte": 0.5,
+   "voz": "Nuno con Ulises"
+  },
+  "Aurelio": {
+   "tipo": "mezcla",
+   "id": "F05gqkzX7WhKVpSL",
+   "con_id": "ALczEazoF4n6PmGl",
+   "parte": 0.4,
+   "voz": "Lalo con Yael"
+  },
+  "Tano": {
+   "tipo": "mezcla",
+   "id": "ax7dW1XB0eiMfHgO",
+   "con_id": "BkuASiOJRrJEB5qA",
+   "parte": 0.6,
+   "voz": "Aldo con Leonel"
+  },
+  "Fergus": {
+   "tipo": "mezcla",
+   "id": "F05gqkzX7WhKVpSL",
+   "con_id": "PwgPEaweQILZdGc4",
+   "parte": 0.45,
+   "voz": "Lalo con Nico"
+  },
+  "Briggs": {
+   "tipo": "mezcla",
+   "id": "fghJGlv90qu8OJ36",
+   "con_id": "BkuASiOJRrJEB5qA",
+   "parte": 0.55,
+   "voz": "Nuno con Leonel"
+  },
+  "Pell": {
+   "tipo": "mezcla",
+   "id": "ax7dW1XB0eiMfHgO",
+   "con_id": "G5HLUsQd659UtRe7",
+   "parte": 0.35,
+   "voz": "Aldo con Ulises"
+  },
+  "Isaac": {
+   "tipo": "mezcla",
+   "id": "ALczEazoF4n6PmGl",
+   "con_id": "PwgPEaweQILZdGc4",
+   "parte": 0.65,
+   "voz": "Yael con Nico"
+  },
+  "Halvorsen": {
+   "tipo": "mezcla",
+   "id": "F05gqkzX7WhKVpSL",
+   "con_id": "BkuASiOJRrJEB5qA",
+   "parte": 0.5,
+   "voz": "Lalo con Leonel"
+  },
+  "Ottavio": {
+   "tipo": "mezcla",
+   "id": "ax7dW1XB0eiMfHgO",
+   "con_id": "PwgPEaweQILZdGc4",
+   "parte": 0.4,
+   "voz": "Aldo con Nico"
+  }
+ }
+}

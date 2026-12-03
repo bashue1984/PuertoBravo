@@ -65,7 +65,7 @@ Todo lo que ocurre tiene su sonido, colocado a tu alrededor: lo que suena a la d
 
 - Nueve mapas de serie: las ciudades de Puerto Bravo, San Lucero y Monteferro; los pueblos de Villaseca, Cala Brava y Fuentefría; Isla Tortuga, la Plataforma Neptuno y el Mar de Poniente, navegable. Con los mods que vienen con el juego se suman seis localidades más: las ciudades de Bahía del Ocaso y Rocaviva, los pueblos de Costa Dorada, Valdeolmos y Peñas Altas, y la Isla de los Vientos. Aparte, el pabellón de los combates y la galería del club de tiro son recintos cerrados donde se juega lo suyo.
 - 327 lugares de serie, y 601 con los mods incluidos: casas, comercios, bancos, talleres, casinos, gimnasios, cines, hospitales, iglesias, el estadio, la universidad, la biblioteca, museos, el cementerio, la mina, embarcaderos, helipuertos, paradas de tranvía, estaciones de tren, aeropuertos y monumentos, cada uno con su sonido y su descripción. Casi todos los locales y las casas se recorren por dentro, sala por sala.
-- 101 misiones de serie entre la historia principal, las secundarias, la historia del buen camino y cinco tutoriales jugables, y encargos que se repiten sin fin. Los mods incluidos añaden 108 más. Hay misiones que se juegan de oído (seguir a alguien por sus pasos, vigilar, entrar sin hacer ruido, carreras con rivales) y decisiones que cambian lo que viene después: hay ramas que se cruzan entre sí, cada una con su final, la historia del buen camino tiene cuatro y Rocaviva cinco.
+- 101 misiones de serie entre la historia principal, las secundarias, la historia del buen camino y cinco tutoriales jugables, y encargos que se repiten sin fin. Los mods incluidos añaden 148 más. Hay misiones que se juegan de oído (seguir a alguien por sus pasos, vigilar, entrar sin hacer ruido, carreras con rivales) y decisiones que cambian lo que viene después: hay ramas que se cruzan entre sí, cada una con su final, la historia del buen camino tiene cuatro, Rocaviva cinco y New Calder seis.
 - 43 vehículos de serie (72 con los mods): coches, superdeportivos, motos, bicicleta, camiones, vehículos de emergencias, grúa, barcos, un helicóptero y una avioneta; y el tren y el tranvía, que también se conducen. 29 armas de serie (48 con los mods), de los puños al lanzagranadas, con silenciador, cargador ampliado y un espray de gas pimienta, legal, para defenderte.
 - Transporte público: tranvía con paradas en todos los barrios de las ciudades y vías que se cruzan a pie, tren entre localidades, autobús, taxi, aviones de pasajeros y el ferry a Isla Tortuga, todos con trayecto.
 - El mar se navega, y también se nada y se bucea, con pecios en el fondo.
@@ -153,7 +153,7 @@ Para colaborar, lee también `CONTRIBUTING.md` (en portugués, `CONTRIBUTING_pt.
 - `servidor/` y `panel_servidor/`: el servidor en línea y su panel.
 - `herramientas/`: generación de sonidos y guías, protección y comprobación de la compilación, montaje de packs, mods de serie, traducción (`herramientas/i18n`) y publicación.
 - `traduccion/`: el trabajo de traducción de cada idioma (lotes, correcciones y glosarios).
-- `componentes_extra/`: los componentes que no salen de la compilación tal cual: el pack Genny y los mods Marisma Negra, El Diablo y Rocaviva con sus voces.
+- `componentes_extra/`: los componentes que no salen de la compilación tal cual: el pack Genny y los mods Marisma Negra, El Diablo, Rocaviva y New Calder con sus voces.
 - `pruebas/`: pruebas automáticas con pytest.
 - `data/datos/`: todo el contenido del juego, en JSON (ver el apartado siguiente).
 - `data/idiomas/`: los catálogos de cada idioma (`textos.json` y `palabras.json`).
@@ -517,7 +517,7 @@ Un mod también es un archivo JSON. El formato está explicado, con ejemplos, en
 
 ### Mods de serie
 
-Vienen diez, ya activados, que además sirven de modelo. Ocho se generan con `herramientas/crear_mods_ejemplo.py`, donde se puede leer cómo está hecho cada uno; Rocaviva se escribe con `componentes_extra/mod_rocaviva/crear.py`, y El Diablo llegó aportado en GitHub:
+Vienen once, ya activados, que además sirven de modelo. Ocho se generan con `herramientas/crear_mods_ejemplo.py`, donde se puede leer cómo está hecho cada uno; Rocaviva se escribe con `componentes_extra/mod_rocaviva/crear.py`, New Calder con `componentes_extra/mod_new_calder/crear.py`, y El Diablo llegó aportado en GitHub:
 
 - Bahía del Ocaso: una ciudad grande de costa, con seis barrios, tres bandas y una historia de treinta y cuatro misiones (`herramientas/mod_bahia_ocaso.py`).
 - Costa Dorada: un pueblo pesquero con su historia y un ejemplo de todo lo que admite un mod.
@@ -528,6 +528,7 @@ Vienen diez, ya activados, que además sirven de modelo. Ocho se generan con `he
 - Oficios y recados: más vida honrada en Puerto Bravo.
 - Peñas Altas: un pueblo minero de montaña, con una mina que alguien explota de noche.
 - Rocaviva: Deudas de Sangre: la expansión de serie desde la 1.8.1, una ciudad minera de la sierra con ocho barrios, tres bandas, una historia ramificada de treinta y cinco misiones con voces y cinco finales. Solo se juega sin conexión.
+- New Calder, 1929: la expansión de serie desde la 1.8.3. Una herencia lleva a vivir, en el diario de un bisabuelo o una bisabuela, la Ley Seca en una ciudad portuaria de Estados Unidos: ocho barrios, tres familias, coches y armas de época, y una historia de cuarenta misiones con voces y seis finales que cambian la herencia en el presente. Se entra a pie por el baúl de la notaría de Puerto Bravo. Solo se juega sin conexión.
 - Valdeolmos: un pueblo de viñas, con un fraude de vino y una carrera de tractores.
 
 Además, Marisma Negra, un pueblo de marisma con su propia historia, se descarga como componente (`componentes_extra/mod_marisma_negra`), y los mods de serie se publican también como componentes, con sus voces y sus traducciones, para ponerlos al día sin esperar a una versión.

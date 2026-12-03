@@ -158,12 +158,12 @@ def colocar(mapas):
     a unos kilómetros de su vecina, hacia el lado por el que sale esa carretera. La que no se pueda deducir se queda
     donde la ponga punto_aire."""
     mar = next((m for m in mapas.values() if m.tipo == "mar"), None)
-    faltan = [m for m in mapas.values() if m.id not in MAPA_AIRE and m.tipo not in ("mar", "recinto")]
+    faltan = [m for m in mapas.values() if m.id not in MAPA_AIRE and m.tipo not in ("mar", "recinto") and not getattr(m, "epoca", None)]
     for _ in range(len(faltan) + 1):
         puestos = 0
         for m in [m for m in faltan if m.id not in MAPA_AIRE]:
             pos = None
-            por_tierra = any(l.tipo == "salida" for l in m.lugares.values())
+            por_tierra = any(l.tipo == "salida" and not l.get("a_pie") for l in m.lugares.values())
             if not por_tierra and mar is not None:               # una isla: queda donde esté su muelle en el mar
                 muelle = next((l for l in mar.lugares.values() if l.get("a_mapa") == m.id), None)
                 if muelle is not None:

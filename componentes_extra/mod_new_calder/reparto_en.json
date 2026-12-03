@@ -1,0 +1,165 @@
+{
+ "protagonista": {
+  "dani_h": {
+   "tipo": "pura",
+   "id": "d9XCyhjo4JhkHF1d",
+   "voz": "Miles"
+  },
+  "alex_h": {
+   "tipo": "pura",
+   "id": "LMDIYE0Oa377Qh6Z",
+   "voz": "Easton"
+  },
+  "sam_h": {
+   "tipo": "pura",
+   "id": "X6NceqF285Gr04gb",
+   "voz": "Alfie"
+  },
+  "cris_h": {
+   "tipo": "pura",
+   "id": "Zn7g6NxLqXlJb7Qi",
+   "voz": "Teddy"
+  },
+  "dani_m": {
+   "tipo": "pura",
+   "id": "4SZHfMpw-p46Ywgs",
+   "voz": "Harper"
+  },
+  "alex_m": {
+   "tipo": "pura",
+   "id": "NIWIOv5vTi5eRMj8",
+   "voz": "Juniper"
+  },
+  "sam_m": {
+   "tipo": "pura",
+   "id": "6PWnV0Nq4wu7RVBT",
+   "voz": "Maeve"
+  },
+  "cris_m": {
+   "tipo": "pura",
+   "id": "uem82D50GRv2Dwma",
+   "voz": "Pippa"
+  }
+ },
+ "personajes": {
+  "Narrador": {
+   "tipo": "pura",
+   "id": "qIxlZ7Ei8KvWlyQH",
+   "voz": "Preston",
+   "sexo": "hombre",
+   "frases": 154
+  },
+  "Encarna": {
+   "tipo": "pura",
+   "id": "bXwrkHhURL1VFJdG",
+   "voz": "Hadley",
+   "sexo": "mujer",
+   "frases": 32
+  },
+  "Pilar": {
+   "tipo": "mezcla",
+   "id": "NbpkqMVS3CJeq2j8",
+   "con_id": "GgfEkEJtxZR7gnpy",
+   "parte": 0.5,
+   "voz": "Zoey con Freya"
+  },
+  "Remedios": {
+   "tipo": "mezcla",
+   "id": "vjFyp2BcCyTlUmYb",
+   "con_id": "nGzMHMPAWGaJFHOo",
+   "parte": 0.4,
+   "voz": "Everly con Delia"
+  },
+  "Lucia": {
+   "tipo": "mezcla",
+   "id": "y9bQqIDnyxwqK01t",
+   "con_id": "m9MxpY6IUGXtWp76",
+   "parte": 0.6,
+   "voz": "Elodie-Rose con Lottie"
+  },
+  "Nunzia": {
+   "tipo": "mezcla",
+   "id": "gDT1nz7Ie36ZhL-C",
+   "con_id": "gfP44RlHwr2kEwk7",
+   "parte": 0.45,
+   "voz": "Imogen con Bryony"
+  },
+  "Maeve": {
+   "tipo": "mezcla",
+   "id": "NbpkqMVS3CJeq2j8",
+   "con_id": "y9bQqIDnyxwqK01t",
+   "parte": 0.55,
+   "voz": "Zoey con Elodie-Rose"
+  },
+  "Callery": {
+   "tipo": "mezcla",
+   "id": "vjFyp2BcCyTlUmYb",
+   "con_id": "GgfEkEJtxZR7gnpy",
+   "parte": 0.35,
+   "voz": "Everly con Freya"
+  },
+  "Chema": {
+   "tipo": "mezcla",
+   "id": "40QrMVgAxFiUnP9f",
+   "con_id": "YyKcxPG7iIgS3jsK",
+   "parte": 0.5,
+   "voz": "Micah con Hugh"
+  },
+  "Aurelio": {
+   "tipo": "mezcla",
+   "id": "0zLApsZfVLLNaEGl",
+   "con_id": "JOW0vchyswkQUMDS",
+   "parte": 0.4,
+   "voz": "Trevor con Spencer"
+  },
+  "Tano": {
+   "tipo": "mezcla",
+   "id": "_6Aslh2DxfmnRLmP",
+   "con_id": "dME3IWyZBvmh1n1q",
+   "parte": 0.6,
+   "voz": "Russell con Toby"
+  },
+  "Fergus": {
+   "tipo": "mezcla",
+   "id": "40QrMVgAxFiUnP9f",
+   "con_id": "zUCxzrOrugTSis03",
+   "parte": 0.45,
+   "voz": "Micah con Edwin"
+  },
+  "Briggs": {
+   "tipo": "mezcla",
+   "id": "0zLApsZfVLLNaEGl",
+   "con_id": "YyKcxPG7iIgS3jsK",
+   "parte": 0.55,
+   "voz": "Trevor con Hugh"
+  },
+  "Pell": {
+   "tipo": "mezcla",
+   "id": "_6Aslh2DxfmnRLmP",
+   "con_id": "JOW0vchyswkQUMDS",
+   "parte": 0.35,
+   "voz": "Russell con Spencer"
+  },
+  "Isaac": {
+   "tipo": "mezcla",
+   "id": "zUCxzrOrugTSis03",
+   "con_id": "dME3IWyZBvmh1n1q",
+   "parte": 0.65,
+   "voz": "Edwin con Toby"
+  },
+  "Halvorsen": {
+   "tipo": "mezcla",
+   "id": "40QrMVgAxFiUnP9f",
+   "con_id": "JOW0vchyswkQUMDS",
+   "parte": 0.5,
+   "voz": "Micah con Spencer"
+  },
+  "Ottavio": {
+   "tipo": "mezcla",
+   "id": "0zLApsZfVLLNaEGl",
+   "con_id": "dME3IWyZBvmh1n1q",
+   "parte": 0.4,
+   "voz": "Trevor con Toby"
+  }
+ }
+}

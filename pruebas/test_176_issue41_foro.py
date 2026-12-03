@@ -254,6 +254,7 @@ def test_un_encargado_lleva_el_negocio_sin_que_pases(robot):
     assert e["encargado"] and p.ingreso_negocio(l) == sin - int(int(l.get("ingresos", 0)) * 0.25)
     assert "Lo lleva un encargado" in p.hon_negocio_txt(l)
     rep = e["rep"]
+    p.hon()["inspeccion"] = 10 ** 9                                  # sin la inspección al azar, que suma 5 de buen nombre
     for _ in range(20):                                              # veinte días sin pasar
         p.dia += 1
         p._hon_dia_empresa()

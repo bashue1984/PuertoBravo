@@ -235,7 +235,7 @@ def camino_tierra(p, origen, destino):
         m = p.mapas.get(mid)
         if m is None or m.tipo == "mar":
             return []
-        return sorted({l.get("a_mapa") for l in m.lugares.values() if l.tipo == "salida" and l.get("a_mapa") in p.mapas and p.mapas[l.get("a_mapa")].tipo != "mar"})
+        return sorted({l.get("a_mapa") for l in m.lugares.values() if l.tipo == "salida" and not l.get("a_pie") and l.get("a_mapa") in p.mapas and p.mapas[l.get("a_mapa")].tipo != "mar"})
     previo, cola = {origen: None}, [origen]
     while cola:
         mid = cola.pop(0)
@@ -326,7 +326,7 @@ def _tramo(p, linea, a, b):
             lim = y.get("limite")
             break
     if not isinstance(km, (int, float)) or isinstance(km, bool) or km <= 0:
-        sal = next((l for l in p.mapas[a].lugares.values() if l.tipo == "salida" and l.get("a_mapa") == b), None) if a in p.mapas else None
+        sal = next((l for l in p.mapas[a].lugares.values() if l.tipo == "salida" and not l.get("a_pie") and l.get("a_mapa") == b), None) if a in p.mapas else None
         km = _num(sal.d, "km", 20) * AJ("km_escala") / 100.0 if sal is not None else AJ("km_defecto")
     lim = lim if isinstance(lim, (int, float)) and not isinstance(lim, bool) and lim > 0 else None
     return max(AJ("km_minimo"), float(km)), lim

@@ -219,6 +219,8 @@ class TallerRed:
             d["pedido"] = None
         if para == "auxilio":
             d["aviso_mio"] = None
+        if para in ("arreglado", "remolcar") and d.get("auxilio") is not None:
+            d["auxilio"].update(esperando=False, abierto=False)      # no ha valido: junto al coche, el menú vuelve a salir
         self.app.son("error")
         self.decir(tr_servidor(str(m.get("motivo", ""))))
 
@@ -666,7 +668,7 @@ class TallerRed:
             mx, my = self.pos()
             parado = self.j.veh is None or abs(self.j.veh.vel) < 2.5
             cerca = math.hypot(x - mx, y - my) <= AJ("metros_llegar")
-            if cerca and parado and not a["abierto"] and self.app.pila and self.app.pila[-1] is self:
+            if cerca and parado and not a["abierto"] and not a.get("esperando") and self.app.pila and self.app.pila[-1] is self:
                 a["abierto"] = True
                 self.menu_auxilio_red(a)
             elif not cerca:
@@ -698,7 +700,7 @@ class TallerRed:
                 app.cerrar(m)
                 h = T.herramienta(av["herramienta"]) if av else None
                 self.son(h["sonido"] if h else "reparar", cat="interfaz", vol=0.8)
-                self.tlr_enviar("arreglado", aviso=a["aviso"], averia=aid)
+                a["esperando"] = bool(self.tlr_enviar("arreglado", aviso=a["aviso"], averia=aid))     # hasta que conteste, el menú no se reabre
                 a["abierto"] = False
             return f
 

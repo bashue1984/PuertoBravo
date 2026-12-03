@@ -19,7 +19,7 @@ li { margin-bottom: .3em; }
 <h2>1. Vị trí của các thư mục</h2>
 <ul>
 <li><code>data\sonidos</code>: Tất cả các hiệu ứng âm thanh, được phân bổ vào các thư mục con.</li>
-<li><code>data\sonidos\por_defecto</code>: Các âm thanh mặc định nguyên bản, mỗi âm thanh là một tệp. Bao gồm 730 tệp. Nếu thiếu hoặc bị xóa, trò chơi sẽ tự động tái tạo lại.</li>
+<li><code>data\sonidos\por_defecto</code>: Các âm thanh mặc định nguyên bản, mỗi âm thanh là một tệp. Bao gồm 740 tệp. Nếu thiếu hoặc bị xóa, trò chơi sẽ tự động tái tạo lại.</li>
 <li><code>data\radio</code>: Nhạc của các đài phát thanh, mỗi đài là một tệp.</li>
 <li><code>data\radio\mi_musica</code>: Đài phát thanh của riêng bạn. Hãy sao chép những bài hát bạn yêu thích vào đây.</li>
 <li><code>data\musica</code>: Nhạc nền môi trường, mỗi tình huống có một thư mục riêng với nhiều bản nhạc bên trong.</li>
@@ -55,7 +55,7 @@ li { margin-bottom: .3em; }
 <p>Mỗi bản ghi âm có thể có mức âm lượng khác nhau. Để điều đó không phá vỡ sự cân bằng của trò chơi, khi tải một âm thanh do bạn thay thế, trò chơi sẽ tự động đưa nó về cùng mức âm lượng với âm thanh gốc: hệ thống đo đoạn âm thanh lớn nhất trong tệp của bạn, so sánh với âm thanh gốc và tự động tăng hoặc giảm âm lượng cho phù hợp mà không gây vỡ tiếng (clipping). Nhờ vậy, tiếng bước chân không bao giờ bị kêu to hơn tiếng súng, và âm định vị không bao giờ bị chìm nghỉm. Bạn có thể tắt tính năng này trong Tùy chọn, Âm thanh và âm nhạc, Cân bằng âm lượng các âm thanh tùy chỉnh.</p>
 <p>Nếu bạn vẫn thấy một âm thanh cụ thể kêu quá to hoặc quá nhỏ, hãy vào Tùy chọn, Âm thanh và âm nhạc, Điều chỉnh âm lượng từng âm thanh. Tất cả các âm thanh đều có ở đây, chia theo các nhóm giống hệt danh sách ở cuối tài liệu này: nhấn Enter để nghe thử và dùng phím Mũi tên trái / phải để giảm hoặc tăng từ 30% đến 200%. Mục Tìm kiếm âm thanh cho phép tìm nhanh theo từ khóa trong tên mà không cần biết nó thuộc nhóm nào. Menu sẽ hiển thị bạn đã thay đổi bao nhiêu âm thanh (tổng số và trong từng nhóm), cho phép đặt lại âm lượng mặc định cho một âm thanh, cả nhóm hoặc tất cả. Thiết lập này được lưu trong tùy chọn của bạn theo tên tệp nên sẽ không bị mất khi cập nhật game.</p>
 <h3>Nghe thử bất kỳ âm thanh nào ngay trong trò chơi</h3>
-<p>Tại menu chính và menu tạm dừng, mục Học các âm thanh chứa toàn bộ 730 âm thanh của trò chơi: đầu tiên là nhóm Các âm thanh quan trọng nhất, tiếp theo là Tìm kiếm âm thanh và sau đó là toàn bộ các âm thanh, chia theo các nhóm và thứ tự giống hệt danh sách ở cuối tài liệu này. Hãy vào một nhóm và nhấn Enter trên một âm thanh: trò chơi sẽ đọc tên và ý nghĩa của âm thanh đó, đồng thời phát thử riêng âm thanh đó với gói âm thanh bạn đang dùng. Với Tìm kiếm âm thanh, bạn chỉ cần gõ một từ (ví dụ: còi xe), trò chơi sẽ liệt kê tất cả các âm thanh có từ đó trong tên hoặc mô tả, không phân biệt dấu. Tính năng này giúp bạn kiểm tra ngay bản thu âm của mình mà không cần phải vào game tạo tình huống.</p>
+<p>Tại menu chính và menu tạm dừng, mục Học các âm thanh chứa toàn bộ 740 âm thanh của trò chơi: đầu tiên là nhóm Các âm thanh quan trọng nhất, tiếp theo là Tìm kiếm âm thanh và sau đó là toàn bộ các âm thanh, chia theo các nhóm và thứ tự giống hệt danh sách ở cuối tài liệu này. Hãy vào một nhóm và nhấn Enter trên một âm thanh: trò chơi sẽ đọc tên và ý nghĩa của âm thanh đó, đồng thời phát thử riêng âm thanh đó với gói âm thanh bạn đang dùng. Với Tìm kiếm âm thanh, bạn chỉ cần gõ một từ (ví dụ: còi xe), trò chơi sẽ liệt kê tất cả các âm thanh có từ đó trong tên hoặc mô tả, không phân biệt dấu. Tính năng này giúp bạn kiểm tra ngay bản thu âm của mình mà không cần phải vào game tạo tình huống.</p>
 
 <h2>3. Các gói âm thanh (Sound packs)</h2>
 <p>Một gói âm thanh là một thư mục chứa các tệp có tên giống hệt các âm thanh của trò chơi. Các gói nằm bên trong <code>data\sonidos</code>, mỗi gói nằm trong một thư mục con riêng bên cạnh thư mục <code>por_defecto</code>, và có thể chuyển đổi trong trò chơi tại mục Tùy chọn, Âm thanh và âm nhạc, Gói âm thanh bằng các phím Mũi tên trái và phải. Sự thay đổi có hiệu lực ngay lập tức và không đụng chạm đến các tệp trong <code>data\sonidos\por_defecto</code>: để quay lại, chỉ cần chọn «Mặc định».</p>
@@ -64,7 +64,7 @@ li { margin-bottom: .3em; }
 <li>Âm lượng của từng âm thanh trong gói sẽ được tự động cân bằng theo âm thanh gốc như đã giải thích ở trên.</li>
 <li>Các gói âm thanh đi kèm trò chơi có đầy đủ chính xác các tệp giống như <code>por_defecto</code>, trùng khớp từng tên gọi: không thừa, không thiếu một tệp nào. Các bản thu âm này đều thuộc phạm vi công cộng (giấy phép CC0) và được tổng hợp từ kenney.nl, opengameart.org, freesound.org và bigsoundbank.com.</li>
 <li>Các âm báo của các kênh roleplay (<code>chat_personaje</code>, <code>chat_fuera</code> và <code>chat_accion</code>) cũng như âm báo chờ máy chủ (<code>espera_servidor</code>) trong mọi gói âm thanh đều được giữ nguyên mặc định: đây là quy ước âm thanh chuẩn và cần phải luôn đồng nhất.</li>
-<li>Trò chơi đi kèm sẵn các gói âm thanh «Thay thế», với 730 âm thanh, «Âm thanh vòm», với 730 âm thanh, «Chân thực», với 730 âm thanh, «Retro», với 730 âm thanh. Mỗi gói đều có đầy đủ toàn bộ âm thanh của trò chơi: thay thế bằng các bản thu âm phạm vi công cộng cho mọi âm thanh ngoại trừ âm định hướng, và giữ nguyên âm thanh gốc cho các âm định hướng: âm định vị, tín hiệu âm thanh, đèn giao thông, radar, định vị vị trí và âm thanh các địa điểm. Tệp <code>CREDITOS.txt</code> trong mỗi gói nêu rõ nguồn gốc của từng âm thanh và âm thanh nào là nguyên bản.</li>
+<li>Trò chơi đi kèm sẵn các gói âm thanh «Thay thế», với 740 âm thanh, «Âm thanh vòm», với 740 âm thanh, «Chân thực», với 740 âm thanh, «Retro», với 740 âm thanh. Mỗi gói đều có đầy đủ toàn bộ âm thanh của trò chơi: thay thế bằng các bản thu âm phạm vi công cộng cho mọi âm thanh ngoại trừ âm định hướng, và giữ nguyên âm thanh gốc cho các âm định hướng: âm định vị, tín hiệu âm thanh, đèn giao thông, radar, định vị vị trí và âm thanh các địa điểm. Tệp <code>CREDITOS.txt</code> trong mỗi gói nêu rõ nguồn gốc của từng âm thanh và âm thanh nào là nguyên bản.</li>
 </ul>
 <h3>Tự tạo gói âm thanh của riêng bạn</h3>
 <ol>
@@ -131,13 +131,13 @@ li { margin-bottom: .3em; }
 <p>Gồm 33 nhóm:</p>
 <ol>
 <li>Định hướng và GPS: 38 âm thanh.</li>
-<li>Âm thanh các địa điểm: 38 âm thanh.</li>
+<li>Âm thanh các địa điểm: 39 âm thanh.</li>
 <li>Di chuyển đi bộ và bơi lội: 27 âm thanh.</li>
-<li>Phương tiện và lái xe: 32 âm thanh.</li>
+<li>Phương tiện và lái xe: 33 âm thanh.</li>
 <li>Hỏng hóc, xưởng sửa chữa, xăng xe và cướp trộm phương tiện: 13 âm thanh.</li>
-<li>Thuyền bè, trực thăng, tàu hỏa, tàu điện và máy bay: 24 âm thanh.</li>
+<li>Thuyền bè, trực thăng, tàu hỏa, tàu điện và máy bay: 25 âm thanh.</li>
 <li>Độ xe, nhảy dốc, nhảy dù và lặn: 27 âm thanh.</li>
-<li>Vũ khí, tiếng nổ của từng loại: 15 âm thanh.</li>
+<li>Vũ khí, tiếng nổ của từng loại: 16 âm thanh.</li>
 <li>Giao chiến, ngắm bắn và vết thương: 30 âm thanh.</li>
 <li>Cảnh sát và cấp cứu khẩn cấp: 29 âm thanh.</li>
 <li>Người đi đường và động vật: 21 âm thanh.</li>
@@ -158,9 +158,9 @@ li { margin-bottom: .3em; }
 <li>Hình ảnh của bạn, tivi, máy chơi game và điện thoại: 23 âm thanh.</li>
 <li>Mã gian lận: 9 âm thanh.</li>
 <li>Gia đình và con cái: 10 âm thanh.</li>
-<li>Giọng nói nội tâm, căng thẳng, sở thích và di chúc: 15 âm thanh.</li>
+<li>Giọng nói nội tâm, căng thẳng, sở thích và di chúc: 16 âm thanh.</li>
 <li>Các đòn đánh, nghề nghiệp và đơn đặt hàng: 22 âm thanh.</li>
-<li>Môi trường và thời tiết: 37 âm thanh.</li>
+<li>Môi trường và thời tiết: 42 âm thanh.</li>
 <li>Quan hệ lãng mạn, chỉ có ở nội dung người lớn: 9 âm thanh.</li>
 <li>Chất kích thích và buôn hàng cấm, chỉ có ở nội dung người lớn: 17 âm thanh.</li>
 </ol>
@@ -207,7 +207,7 @@ li { margin-bottom: .3em; }
 <li><code>tono_borde_via</code>: Đường ray, sân ga hoặc tàu điện. Tiếng «tinh» của thanh ray thép bị gõ, hai lần: phía trước bạn có đường ray tàu hỏa, mép sân ga hoặc một chiếc tàu điện đang đến. Thời lượng 0.70 giây.</li>
 </ul>
 <h3>Âm thanh các địa điểm</h3>
-<p>38 âm thanh. Mỗi loại địa điểm phát ra âm thanh lặp lại đặc trưng để bạn nhận biết khi đi ngang qua. Chúng cần phân biệt rõ ràng và không gây khó chịu, vì sẽ được nghe đi nghe lại nhiều lần.</p>
+<p>39 âm thanh. Mỗi loại địa điểm phát ra âm thanh lặp lại đặc trưng để bạn nhận biết khi đi ngang qua. Chúng cần phân biệt rõ ràng và không gây khó chịu, vì sẽ được nghe đi nghe lại nhiều lần.</p>
 <ul>
 <li><code>lugar_helipuerto</code>: Bãi đỗ trực thăng. Bạn đang ở cạnh bãi đỗ trực thăng: tiếng cánh quạt quay tít và tiếng bíp từ đài kiểm soát không lưu. Phát lặp lại liên tục. Thời lượng 3.00 giây.</li>
 <li><code>lugar_embarcadero</code>: Bến tàu hoặc cửa hàng đồ hàng hải. Bạn đang ở cạnh cầu tàu: sóng vỗ vào phao nổi và dây neo cót két. Phát lặp lại liên tục. Thời lượng 3.80 giây.</li>
@@ -224,6 +224,7 @@ li { margin-bottom: .3em; }
 <li><code>lugar_club</code>: Hộp đêm, nội dung người lớn. Bạn đang ở cạnh hộp đêm: tiếng nhạc dập dình trầm đục và tiếng ly cốc chạm nhau. Phát lặp lại liên tục. Thời lượng 1.96 giây.</li>
 <li><code>lugar_mina</code>: Khu mỏ. Bạn đang ở cạnh mỏ quặng: tiếng cuốc chim bổ chan chát vào vách đá. Phát lặp lại liên tục. Thời lượng 3.00 giây.</li>
 <li><code>lugar_salida</code>: Lối ra cao tốc. Bạn đang ở cạnh lối ra khỏi thành phố: xe cộ phóng vụt qua rào rào. Đường này dẫn sang khu vực khác. Phát lặp lại liên tục. Thời lượng 3.00 giây.</li>
+<li><code>lugar_nc_gramofono</code>: Máy hát, ở New Calder. Bạn đang ở cạnh một chiếc máy hát ở New Calder, năm 1929: một điệu foxtrot kèn clarinet và piano phát ra từ loa kèn, cùng tiếng lạo xạo của đĩa nhựa cánh kiến. Phát lặp lại liên tục. Thời lượng 8.00 giây.</li>
 <li><code>lugar_banco</code>: Ngân hàng hoặc tiệm cầm đồ. Bạn đang ở cạnh ngân hàng hoặc tiệm cầm đồ: tiếng bíp bíp của cây ATM. Phát lặp lại liên tục. Thời lượng 2.40 giây.</li>
 <li><code>lugar_casa</code>: Nhà. Bạn đang ở cạnh một ngôi nhà hoặc khách sạn, của bạn hoặc nơi bạn có thể mua: tiếng chuông gió leng keng. Phát lặp lại liên tục. Thời lượng 4.00 giây.</li>
 <li><code>lugar_proveedor</code>: Nhà cung cấp nguồn hàng, nội dung người lớn. Bạn đang ở cạnh đầu mối hàng, nơi mua bán hàng cấm: hai tiếng xì xì và tiếng cửa cuốn kim loại kéo lên. Phát lặp lại liên tục. Thời lượng 3.50 giây.</li>
@@ -280,7 +281,7 @@ li { margin-bottom: .3em; }
 <li><code>levantarse</code>: Đứng dậy. Bạn đứng dậy sau khi ngồi xổm. Thời lượng 0.25 giây.</li>
 </ul>
 <h3>Phương tiện và lái xe</h3>
-<p>32 âm thanh. Âm thanh động cơ được phát lặp lại liên tục và trò chơi sẽ tăng cao độ theo tốc độ di chuyển. Thu âm tiếng nổ cầm chừng của động cơ ở vòng tua ổn định.</p>
+<p>33 âm thanh. Âm thanh động cơ được phát lặp lại liên tục và trò chơi sẽ tăng cao độ theo tốc độ di chuyển. Thu âm tiếng nổ cầm chừng của động cơ ở vòng tua ổn định.</p>
 <ul>
 <li><code>claxon_bici</code>: Chuông xe đạp. Tiếng chuông xe đạp. Thời lượng 0.54 giây.</li>
 <li><code>claxon</code>: Còi xe hơi. Bạn bấm còi xe, hoặc tài xế khác bấm còi với bạn. Tài xế riêng của bạn sẽ bấm hai tiếng khi đến nơi, và thợ sửa xe bấm khi giao xe cho bạn. Thời lượng 0.45 giây.</li>
@@ -314,6 +315,7 @@ li { margin-bottom: .3em; }
 <li><code>motor_superdeportivo</code>: Động cơ siêu xe. Động cơ của siêu xe, như Zafiro Relámpago hay Tormenta Ónice: mười hai xi-lanh thanh mảnh, cao và tròn tiếng hơn xe thể thao. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
 <li><code>motor_chopper</code>: Động cơ xe custom. Hai xi-lanh chữ V nổ rền những nhịp trầm, không đều: xe custom Bisonte. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
 <li><code>motor_electrico</code>: Động cơ xe máy điện. Tiếng vo ve trong trẻo cao dần theo tốc độ, gần như không ồn: xe máy điện Voltio. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
+<li><code>motor_nc_berlina</code>: Động cơ xe sedan đời 1928. Chiếc xe hơi của New Calder năm 1929: bốn xi-lanh chậm và khàn, trầm hơn xe ngày nay, cùng tiếng lạch cạch của con đội xu páp và vỏ xe. Tiếng máy cao dần theo tốc độ. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
 </ul>
 <h3>Hỏng hóc, xưởng sửa chữa, xăng xe và cướp trộm phương tiện</h3>
 <p>13 âm thanh. Những gì diễn ra với một phương tiện khi bạn không lái nó nữa.</p>
@@ -333,7 +335,7 @@ li { margin-bottom: .3em; }
 <li><code>repostar</code>: Đổ xăng. Vòi bơm đang bơm nhiên liệu vào bình. Thời lượng 1.60 giây.</li>
 </ul>
 <h3>Thuyền bè, trực thăng, tàu hỏa, tàu điện và máy bay</h3>
-<p>24 âm thanh. Tiếng tàu hỏa, tàu điện và khoang máy bay phát lặp lại liên tục, y như tiếng động cơ.</p>
+<p>25 âm thanh. Tiếng tàu hỏa, tàu điện và khoang máy bay phát lặp lại liên tục, y như tiếng động cơ.</p>
 <ul>
 <li><code>tono_alineacion</code>: Âm báo căn chỉnh hướng. Khi lái máy bay thủ công, hai tiếng lách cách phát ra ở hướng bạn cần bẻ lái. Khi tiếng kêu ở chính giữa và âm thanh cao hơn nghĩa là bạn đang bay đúng hướng. Thời lượng 0.11 giây.</li>
 <li><code>tono_altitud</code>: Âm báo độ cao. Khi lái máy bay, một nốt âm vang lên mỗi khi thay đổi độ cao: âm càng bổng thì bạn bay càng cao. Thời lượng 0.13 giây.</li>
@@ -343,6 +345,7 @@ li { margin-bottom: .3em; }
 <li><code>silbato_anden</code>: Còi của trưởng ga. Khi lái tàu hỏa, trưởng ga thổi còi từ sân ga: được phép khởi hành. Thời lượng 1.30 giây.</li>
 <li><code>sirena_barco</code>: Còi tàu biển. Tàu nhổ neo rời bến. Ngoài biển, đây cũng là tín hiệu màn đêm buông xuống. Thời lượng 1.80 giây.</li>
 <li><code>tren_silbato</code>: Còi tàu hỏa. Tàu rời ga, hoặc kéo còi để bạn tránh khỏi đường ray. Khi lái tàu, đó là còi của nó. Thời lượng 1.60 giây.</li>
+<li><code>nc_sirena_vapor</code>: Còi tàu hơi nước chở khách. Hai hồi còi dài và rất trầm, vọng khắp bến cảng: một tàu hơi nước chở khách đang vào New Calder, năm 1929. Thời lượng 7.80 giây.</li>
 <li><code>puertas_abrir</code>: Cửa mở ra. Khi lái tàu hỏa hoặc tàu điện, bạn mở cửa ở sân ga: hai nốt nhạc cao dần và tiếng xì hơi. Thời lượng 1.40 giây.</li>
 <li><code>puertas_cerrar</code>: Cửa đóng lại. Khi lái tàu hỏa hoặc tàu điện, bạn đóng cửa: bốn tiếng bíp cảnh báo, tiếng xì hơi và tiếng các cánh cửa đóng sập. Thời lượng 2.20 giây.</li>
 <li><code>aterrizaje</code>: Hạ cánh. Máy bay chạm đất: tiếng va chạm, tiếng lốp rít lên ken két và tiếng lăn bánh lịm dần. Thời lượng 1.25 giây.</li>
@@ -392,7 +395,7 @@ li { margin-bottom: .3em; }
 <li><code>propulsor</code>: Động cơ đẩy khi lặn. Bạn lặn với động cơ đẩy: tiếng vo ve trầm đục của cánh quạt dưới nước, kèm bọt khí. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
 </ul>
 <h3>Vũ khí, tiếng nổ của từng loại</h3>
-<p>15 âm thanh. Tiếng súng của từng loại vũ khí phải nhận biết được mà không cần nhìn: hãy đảm bảo chúng không giống nhau.</p>
+<p>16 âm thanh. Tiếng súng của từng loại vũ khí phải nhận biết được mà không cần nhìn: hãy đảm bảo chúng không giống nhau.</p>
 <ul>
 <li><code>espray</code>: Bình xịt hơi cay. Bạn dùng bình xịt tự vệ: tiếng tách của nút bấm và tiếng xì của khí nén. Thời lượng 0.70 giây.</li>
 <li><code>lanzar</code>: Ném ra. Ai đó ném lựu đạn hoặc bom xăng Molotov, hoặc bắn nỏ. Thời lượng 0.30 giây.</li>
@@ -405,6 +408,7 @@ li { margin-bottom: .3em; }
 <li><code>disparo_escopeta</code>: Tiếng súng shotgun. Ai đó bắn súng hoa cải: tiếng nổ rền vang lan rộng. Thời lượng 0.70 giây.</li>
 <li><code>disparo_corredera</code>: Tiếng súng shotgun bơm đạn. Tiếng nổ trầm uy lực và tiếp sau là tiếng khóa nòng trượt. Thời lượng 1.10 giây.</li>
 <li><code>disparo_subfusil</code>: Tiếng súng tiểu liên. Ai đó bắn súng tiểu liên hoặc súng máy: loạt đạn liên thanh dồn dập. Thời lượng 0.20 giây.</li>
+<li><code>disparo_nc_tambor</code>: Tiếng súng tiểu liên băng trống. Ai đó bắn khẩu tiểu liên băng trống năm 1929, ở New Calder: dày và khô hơn tiểu liên ngày nay, với tiếng khóa nòng đập sau mỗi phát. Thời lượng 0.30 giây.</li>
 <li><code>disparo_rifle</code>: Tiếng súng trường. Ai đó bắn súng bắn tỉa hoặc súng carbine: tiếng nổ khô khốc và có độ vang. Thời lượng 0.80 giây.</li>
 <li><code>disparo_semiautomatico</code>: Tiếng súng trường bán tự động. Ai đó bắn súng trường bán tự động: từng phát đanh và uy lực. Thời lượng 0.42 giây.</li>
 <li><code>disparo_fusil</code>: Tiếng súng trường tấn công. Ai đó nổ súng trường tấn công. Thời lượng 0.30 giây.</li>
@@ -907,10 +911,11 @@ li { margin-bottom: .3em; }
 <li><code>cuento_pagina</code>: Trang truyện. Tiếng lật trang: bạn đọc truyện hoặc giúp con làm bài. Thời lượng 0.75 giây.</li>
 </ul>
 <h3>Giọng nói nội tâm, căng thẳng, sở thích và di chúc</h3>
-<p>15 âm thanh. Những gì vang lên bên trong nhân vật của bạn và trong cuộc sống tiếp diễn của họ: các giọng nói nội tâm, một suy nghĩ chín muồi, căng thẳng và sự nhẹ nhõm, tia lửa hay cú phanh gấp khi nói về sở thích, các sinh nhật, buổi đọc di chúc và ảnh của một người hâm mộ. Nhịp tim và nhịp thở căng thẳng phải thật nhẹ: chúng vang lên thường xuyên.</p>
+<p>16 âm thanh. Những gì vang lên bên trong nhân vật của bạn và trong cuộc sống tiếp diễn của họ: các giọng nói nội tâm, một suy nghĩ chín muồi, căng thẳng và sự nhẹ nhõm, tia lửa hay cú phanh gấp khi nói về sở thích, các sinh nhật, buổi đọc di chúc và ảnh của một người hâm mộ. Nhịp tim và nhịp thở căng thẳng phải thật nhẹ: chúng vang lên thường xuyên.</p>
 <ul>
 <li><code>camara_foto</code>: Ảnh chụp của một người hâm mộ. Hai tiếng bấm máy ảnh điện thoại: người đang theo bạn ở El Muelle chụp ảnh chung với bạn. Thời lượng 0.40 giây.</li>
 <li><code>testamento_lectura</code>: Buổi đọc di chúc. Một hợp âm organ trầm, chậm và trang nghiêm: ở văn phòng công chứng đang đọc di chúc. Thời lượng 3.00 giây.</li>
+<li><code>nc_baul</code>: Chiếc rương thừa kế. Ổ khóa đồng, bản lề kẽo kẹt và những trang nhật ký: bạn mở chiếc rương của cụ ông hoặc cụ bà và bước vào những ký ức năm 1929 của cụ. Thời lượng 4.30 giây.</li>
 <li><code>gusto_chispa</code>: Chispa. Một ánh chớp ngắn của những chiếc chuông nhỏ đi lên: người đó rất thích điều bạn vừa nói. Thời lượng 0.60 giây.</li>
 <li><code>estres_crisis</code>: Một cơn khủng hoảng căng thẳng. Một hợp âm chói tai lớn dần và một tiếng bíp thắt lại: bạn không chịu nổi nữa và phải chọn cách đối mặt. Thời lượng 2.00 giây.</li>
 <li><code>cumple_aviso</code>: Một sinh nhật. Bốn nốt của hộp nhạc: ngày mai là sinh nhật của một người thân của bạn, hoặc hôm nay là sinh nhật bạn. Thời lượng 1.30 giây.</li>
@@ -952,7 +957,7 @@ li { margin-bottom: .3em; }
 <li><code>go_moneda</code>: Đồng xu của các nghi lễ. Một đồng xu quay trên bàn rồi ngã xuống: tín hiệu trong cược ở quán cà phê, cú giật cần trong cuộc thi câu cá và nhịp đếm trong các môn học. Thời lượng 1.00 giây.</li>
 </ul>
 <h3>Môi trường và thời tiết</h3>
-<p>37 âm thanh. Các đoạn âm thanh lặp nền dài phát ở từng khu phố, khi trời mưa và ban đêm, cùng các âm thanh riêng lẻ thỉnh thoảng vang lên xung quanh.</p>
+<p>42 âm thanh. Các đoạn âm thanh lặp nền dài phát ở từng khu phố, khi trời mưa và ban đêm, cùng các âm thanh riêng lẻ thỉnh thoảng vang lên xung quanh.</p>
 <ul>
 <li><code>amb_playa</code>: Âm thanh môi trường bãi biển. Bạn đang ở bãi biển: tiếng sóng vỗ rì rào. Phát lặp lại liên tục. Thời lượng 8.70 giây.</li>
 <li><code>amb_noche</code>: Âm thanh môi trường ban đêm. Trời về đêm: tiếng dế kêu rả rích. Phát lặp lại liên tục. Thời lượng 5.80 giây.</li>
@@ -968,6 +973,11 @@ li { margin-bottom: .3em; }
 <li><code>amb_ciudad</code>: Âm thanh môi trường thành phố. Bạn đang ở trung tâm thành phố: tiếng xe cộ qua lại xa xa. Phát lặp lại liên tục. Thời lượng 7.70 giây.</li>
 <li><code>amb_campo</code>: Âm thanh môi trường vùng nông thôn. Bạn đang ở vùng đồng quê: tiếng chim hót và tiếng chuông đeo cổ bò leng keng. Phát lặp lại liên tục. Thời lượng 9.70 giây.</li>
 <li><code>amb_rv_fundicion</code>: Âm thanh môi trường xưởng đúc bỏ hoang, ở Rocaviva. Bạn đang ở Barrio del Horno của Rocaviva: gió lùa trong một nhà xưởng khổng lồ trống rỗng, một tấm tôn lỏng đập vào xà nhà và những giọt nước rơi từ mái xuống. Phát lặp lại liên tục. Thời lượng 9.70 giây.</li>
+<li><code>amb_nc_muelles</code>: Âm thanh nền bến cảng, ở New Calder. Bạn đang ở bến cảng New Calder, năm 1929: nước vỗ vào cọc cầu tàu, xích cần cẩu, hải âu và, thỉnh thoảng, tiếng còi xa xăm của một tàu hơi nước. Phát lặp lại liên tục. Thời lượng 16.00 giây.</li>
+<li><code>amb_nc_jazz</code>: Âm thanh nền câu lạc bộ jazz, ở New Calder. Bạn đang ở một câu lạc bộ lậu ở New Calder, năm 1929: tiếng piano stride và đàn contrabass, chổi trống, tiếng người trò chuyện và ly cốc ở quầy rượu. Phát lặp lại liên tục. Thời lượng 12.00 giây.</li>
+<li><code>amb_nc_gull</code>: Âm thanh nền Gull Point, ở New Calder. Bạn đang ở đường dạo biển của New Calder, năm 1929: tiếng sóng, đàn quay tay hội chợ chơi điệu valse, người đi dạo và tiếng cười. Phát lặp lại liên tục. Thời lượng 12.00 giây.</li>
+<li><code>amb_nc_irpinia</code>: Âm thanh nền Piccola Irpinia, ở New Calder. Bạn đang ở khu phố Ý của New Calder, năm 1929: đường lát đá, tiếng đàn mandolin xa xa, tiếng người nói vọng từ cửa sổ và một chiếc xe ngựa chạy qua. Phát lặp lại liên tục. Thời lượng 12.00 giây.</li>
+<li><code>amb_nc_saltmarsh</code>: Âm thanh nền Saltmarsh, ở New Calder. Bạn đang ở giữa những xưởng bia và nhà máy nước đá của New Calder, năm 1929: tiếng máy nén đập, nước nhỏ giọt, hơi nước xì ra và những thùng rượu lăn. Phát lặp lại liên tục. Thời lượng 12.00 giây.</li>
 <li><code>tiempo_temporal</code>: Bão trên bờ biển. Sóng vỗ vào đê chắn sóng cách vài giây một lần, kèm tiếng ầm: có bão. Phà không chạy và đi biển nguy hiểm. Phát lặp lại liên tục. Thời lượng 7.80 giây.</li>
 <li><code>pajaro</code>: Chim hót. Tiếng chim hót, trong công viên và các khu phố yên tĩnh. Thời lượng 0.90 giây.</li>
 <li><code>niebla_sirena</code>: Còi phà trong sương mù. Một tiếng gầm trầm và dài, từ phía biển: khi có sương mù, các tàu báo hiệu vị trí của mình. Thời lượng 3.00 giây.</li>

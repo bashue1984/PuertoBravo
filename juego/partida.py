@@ -558,6 +558,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         v = self.j.veh
         dest = self.lug(l.get("a_lugar")) if l.get("a_lugar") else None
         a = tr(' a {nombre}').format(nombre=(self.mapas[dest.mapa].nombre)) if dest is not None and dest.mapa in self.mapas else ""
+        if l.tipo == "salida" and l.get("a_pie"):
+            return tr("Bájate del vehículo con F y pulsa Intro.") if v else tr("Pulsa Intro.")
         if l.tipo == "salida":
             if v:
                 return tr('Ya estás en el sitio: no hace falta acercarse más. Sin bajarte del vehículo, pulsa Intro para tomar la carretera{a}.').format(a=(a))
@@ -701,7 +703,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             m = self.mapas.get(mid)
             if m is None or m.tipo == "mar":
                 return set()
-            return {l.get("a_mapa") for l in m.lugares.values() if l.tipo == "salida" and l.get("a_mapa") in self.mapas and self.mapas[l.get("a_mapa")].tipo != "mar"}
+            return {l.get("a_mapa") for l in m.lugares.values() if l.tipo == "salida" and not l.get("a_pie") and l.get("a_mapa") in self.mapas and self.mapas[l.get("a_mapa")].tipo != "mar"}
         if origen == destino:
             return None
         nivel, vistos, n = {origen}, {origen}, 0
@@ -729,7 +731,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             if d > dist.get(mid, d) or m is None or m.tipo == "mar":
                 continue
             for l in m.lugares.values():
-                dest = l.get("a_mapa") if l.tipo == "salida" else None
+                dest = l.get("a_mapa") if l.tipo == "salida" and not l.get("a_pie") else None
                 if dest not in self.mapas or self.mapas[dest].tipo == "mar":
                     continue
                 try:
@@ -748,7 +750,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             m = self.mapas.get(mid)
             if m is None or m.tipo == "mar":
                 return set()
-            return {l.get("a_mapa") for l in m.lugares.values() if l.tipo == "salida" and l.get("a_mapa") in self.mapas and self.mapas[l.get("a_mapa")].tipo != "mar"}
+            return {l.get("a_mapa") for l in m.lugares.values() if l.tipo == "salida" and not l.get("a_pie") and l.get("a_mapa") in self.mapas and self.mapas[l.get("a_mapa")].tipo != "mar"}
         if destino in vecinos(origen):
             return "tranvia"
         vistos, cola = {origen}, [origen]

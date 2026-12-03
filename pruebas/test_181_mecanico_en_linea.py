@@ -612,8 +612,8 @@ def test_en_el_juego_dos_mecanicos_trabajan_juntos(dos, banco):
     assert m.opciones[0].texto.startswith("Ayudar a Ana con el")
     b.tecla(pygame.K_RETURN)
     assert hasta(lambda: tb.coche is not None and tb.coche["fase"] == "desmontar" and tb.coche["red"]["mios"]
-                 and len(ta.coche["red"]["dueno"]) == len(tb.coche["red"]["dueno"]), a, b)
-    assert ta.coche["red"]["mios"].isdisjoint(tb.coche["red"]["mios"])
+                 and len(ta.coche["red"]["dueno"]) == len(tb.coche["red"]["dueno"])
+                 and ta.coche["red"]["mios"].isdisjoint(tb.coche["red"]["mios"]), a, b)      # el reparto llega a los dos en paquetes distintos
     assert "Te unes a Ana" in b.dicho()
     dinero_a, dinero_b = pa.j.dinero, pb.j.dinero
     while ta.coche is not None and ta.coche["fase"] in ("desmontar", "montar"):
@@ -661,6 +661,8 @@ def test_en_el_juego_un_aviso_de_averia_desde_el_movil(dos, banco):
     x, y = pb.pos()
     pa.teletransportar(x + 4, y)
     assert hasta(lambda: a.app.pila[-1] is not pa and "Llegas junto al" in a.dicho(), a, b)
+    # el servidor comprueba que estás al lado: que sepa ya dónde está Ana (quien juega llega conduciendo, sin saltos)
+    assert hasta(lambda: any(s.nombre == "Ana" and abs(s.x - pa.pos()[0]) < 1 and abs(s.y - pa.pos()[1]) < 1 for s in banco.srv.jugadores.values()), a, b)
     m = a.app.pila[-1]
     av = T.averia(pa.tlr()["auxilio"]["averia"])
     dinero_a = pa.j.dinero

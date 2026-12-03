@@ -350,7 +350,7 @@ def test_el_resumen_de_la_mision_dice_lo_del_vehiculo(robot):
     assert p.mision_vehiculo_txt(por_id["eo6"]) == "Tienes que ir con un vehículo: vale el tuyo."
     assert p.mision_vehiculo_txt(por_id["m01"]) == ""
     # las que ya había exigen su vehículo, salvo aquellas en las que da igual con qué se lleve la carga (tres más desde la tanda 11)
-    assert sorted(m["id"] for m in p.datos["misiones"] if m.get("vehiculo_libre")) == ["cd02", "m06", "of01", "rh1", "rvh1", "rvs2", "v02", "x05"]     # tres de Rocaviva (1.8.1)
+    assert sorted(m["id"] for m in p.datos["misiones"] if m.get("vehiculo_libre")) == ["cd02", "m06", "nc03", "nca2", "nk2", "of01", "rh1", "rvh1", "rvs2", "v02", "x05"]     # tres de Rocaviva (1.8.1) y tres de New Calder (1.8.3)
     # y se dice en la lista de misiones del móvil, antes de aceptarla
     p.completadas = [m["id"] for m in p.datos["misiones"] if m["id"] not in ("m06",) and m["id"] in por_id["m06"].get("requiere", [])]
     if por_id["m06"] in p.misiones_disponibles():

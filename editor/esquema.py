@@ -119,6 +119,11 @@ ESQUEMAS = {
         c("agua", tr("Qué agua es"), "opcion", tr("Decide qué peces pican aquí: cada pez dice en qué aguas vive. Sin valor, el mar, salvo si el lugar suena a río (el sonido lugar_rio), que es río."),
           ops=AGUAS, si=_es("pesca", "embarcadero")),
         c("horas", tr("Horas de viaje"), "decimal", si=_es("salida")),
+        c("a_pie", tr("Se cruza a pie, sin vehículo"), "si_no", tr("Una puerta a otro mapa que no es una carretera: una escalera, un pasadizo, un recuerdo. "
+          "Se entra andando y no cuenta para el tren ni para los autobuses. Así se entra en New Calder, desde el baúl de la notaría."), si=_es("salida")),
+        c("opcion", tr("Texto de la opción para cruzar"), "texto", tr("Lo que dice el menú del lugar. Vacío: «Ir a» y el nombre de la localidad."), si=lambda d: d.get("tipo") == "salida" and d.get("a_pie")),
+        c("llegada", tr("Frase al llegar"), "texto", tr("Lo que se oye al aparecer al otro lado; después se dicen la hora y el lugar."), si=lambda d: d.get("tipo") == "salida" and d.get("a_pie")),
+        c("sonido_paso", tr("Sonido al cruzar"), "ref", tr("Vacío, el de las salidas."), ref="sonido", si=lambda d: d.get("tipo") == "salida" and d.get("a_pie")),
         c("embarcadero", tr("Embarcadero donde se amarran los barcos comprados"), "ref", ref="lugar", si=_es("nautica")),
         c("modelos", tr("Modelos a la venta"), "refs", tr("Sin marcar ninguno, vende todos los que tienen precio."), ref="modelo", si=_es("concesionario")),
         c("cursos", tr("Cursos que se imparten"), "refs", tr("Sin marcar ninguno, se imparten los cuatro."), ref="habilidad", si=_es("academia")),
@@ -396,6 +401,8 @@ ESQUEMAS = {
           si=lambda d: d.get("tipo") != "mar", grupo=tr("Transporte")),
         c("transporte", tr("Poner el transporte público que falte"), "si_no", tr("Con sí, si la localidad no trae paradas de tranvía, estación de tren, aeropuerto o aeródromo, el juego se los pone al cargarla. "
           "Con no, la localidad tiene solo lo que tú le pongas."), defecto=True, si=lambda d: d.get("tipo") != "mar", grupo=tr("Transporte")),
+        c("epoca", tr("Año de otra época"), "entero", tr("Para una localidad de otro tiempo, como New Calder en 1929. Vacío, la de hoy. Con un año, no se llega volando "
+          "ni aparece en el mapa de la comarca: solo se entra por sus salidas, por ejemplo una salida a pie."), minimo=1000, maximo=2100, si=lambda d: d.get("tipo") != "mar", grupo=tr("Transporte")),
         c("lugares", tr("Lugares incluidos en el propio mapa"), "lista", tr("También puedes crearlos en la sección Lugares eligiendo esta localidad."), sub="lugar", grupo=tr("Vida")),
     ]},
     "barrio": {"titulo": tr("Barrio"), "resumen": lambda d: f"{d.get('nombre', '?')}", "campos": [

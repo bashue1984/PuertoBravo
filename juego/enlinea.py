@@ -1250,7 +1250,13 @@ class EnLinea:
             except (TypeError, ValueError, IndexError):
                 continue
             o = ecos.get(clave)
-            if o is None or o.muerto:
+            if o is not None and o.muerto:
+                # lo has abatido tú y el golpe ya va de camino a su juego: no se resucita ni se deja un muerto huérfano;
+                # cuando allí caiga también, deja de venir en la lista y se quita como los demás
+                o.t_visto = self.t
+                vistos.add(clave)
+                continue
+            if o is None:
                 if f[0] == "v":
                     if modelo not in self.modelos:
                         continue

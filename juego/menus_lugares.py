@@ -42,6 +42,8 @@ def salida(p, l):
         app.son("error")
         app.decir(f"{l.nombre}. " + p.aviso_sin_conexion(dest.mapa), True)
         return
+    if l.get("a_pie"):                                           # una puerta a otro mapa que se cruza andando (el baúl de New Calder, 1.8.3)
+        return _salida_a_pie(p, l, dest, mapa, horas)
     if not j.veh:
         final = p.lug(p.gps["final"]) if p.gps and p.gps.get("final") else None
         estacion_aqui = next((e for e in p.mundo.lugares.values() if e.tipo == "estacion"), None)
@@ -73,6 +75,31 @@ def salida(p, l):
         p.cambiar_mapa(mapa.id, x, y, d * 90.0,
                        tr('Tras {get} kilómetros de carretera llegas a {nombre}. Son las {hora_txt}. Vas hacia el {v} por {describir}.').format(get=(l.get('km', 20)), nombre=(mapa.nombre), hora_txt=(p.hora_txt()), v=(M.NOMBRE_DIR[d]), describir=(mapa.describir(x, y))))
     m = _menu(p, l, [Opcion(tr('Tomar la carretera hasta {nombre}, {get} kilómetros').format(nombre=(mapa.nombre), get=(l.get('km', 20))), ir, ayuda=p.desc_localidad(mapa))])
+
+
+def _salida_a_pie(p, l, dest, mapa, horas):
+    """Una salida que se cruza a pie («a_pie» en el lugar): una puerta, una escalera, un recuerdo. El texto de la opción
+    («opcion») y el de la llegada («llegada») vienen del lugar; sin ellos se dicen unos de serie."""
+    app = p.app
+    if p.j.veh:
+        app.decir(tr('{nombre}. Por aquí solo se pasa a pie: bájate del vehículo.').format(nombre=l.nombre), True)
+        return
+    if p.j.estrellas and _policia_cerca(p):
+        app.son("error")
+        app.decir(tr("¡Con la policía pegada no puedes irte! Despístalos primero."), True)
+        return
+
+    def ir():
+        app.cerrar(m)
+        p.pasar_horas(horas)
+        p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
+        from .ajustes import quien_es
+        llegada = quien_es(tr(l.get("llegada"))) if l.get("llegada") else tr('Llegas a {nombre}.').format(nombre=mapa.nombre)
+        p.cambiar_mapa(mapa.id, dest.x, dest.y, None,
+                       tr('{llegada} Son las {hora_txt}. Estás en {lugar}.').format(llegada=llegada, hora_txt=p.hora_txt(), lugar=dest.nombre))
+    from .ajustes import quien_es
+    texto = quien_es(tr(l.get("opcion"))) if l.get("opcion") else tr('Ir a {nombre}').format(nombre=mapa.nombre)
+    m = _menu(p, l, [Opcion(texto, ir, ayuda=p.desc_localidad(mapa))])
 
 
 def estacion(p, l):

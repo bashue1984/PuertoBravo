@@ -77,7 +77,7 @@ Everything that happens has its own sound, placed around you: what sounds on you
 
 - Nine standard maps: the cities of Puerto Bravo, San Lucero and Monteferro; the towns of Villaseca, Cala Brava and Fuentefría; Isla Tortuga, Neptuno Platform and the Mar de Poniente, which you can sail. The mods included with the game add six more locations: the cities of Bahía del Ocaso and Rocaviva, the towns of Costa Dorada, Valdeolmos and Peñas Altas, and the Isla de los Vientos. Apart from those, the fight arena and the shooting club's range are closed venues where you play what belongs there.
 - 327 standard places, and 601 with the included mods: houses, shops, banks, repair shops, casinos, gyms, cinemas, hospitals, churches, the stadium, the university, the library, museums, the cemetery, the mine, docks, heliports, tram stops, train stations, airports and monuments, each with its own sound and description. Almost all the venues and houses can be explored inside, room by room.
-- 101 standard missions across the main story, the side stories, the story of the honest path and five playable tutorials, plus jobs that repeat endlessly. The included mods add 108 more. Some missions are played by ear (following someone by their footsteps, keeping watch, sneaking in without a sound, races against rivals) and some decisions change what comes next: there are branches that cross each other, each with its own ending, the honest path has four endings and Rocaviva five.
+- 101 standard missions across the main story, the side stories, the story of the honest path and five playable tutorials, plus jobs that repeat endlessly. The included mods add 148 more. Some missions are played by ear (following someone by their footsteps, keeping watch, sneaking in without a sound, races against rivals) and some decisions change what comes next: there are branches that cross each other, each with its own ending, the honest path has four endings, Rocaviva five and New Calder six.
 - 43 standard vehicles (72 with the mods): cars, supercars, motorbikes, a bicycle, trucks, emergency vehicles, a tow truck, boats, a helicopter and a light aircraft; and the train and the tram, which you can also drive. 29 standard weapons (48 with the mods), from your fists to the grenade launcher, with silencer, extended magazine and a legal pepper spray to defend yourself.
 - Public transport: a tram with stops in every neighborhood of the cities and tracks you cross on foot, a train between towns, buses, taxis, passenger planes and the ferry to Isla Tortuga, all with a real journey.
 - The sea can be sailed, and you can also swim and dive, with shipwrecks on the bottom.
@@ -165,7 +165,7 @@ To contribute, also read `CONTRIBUTING.md` (in Portuguese, `CONTRIBUTING_pt.md`)
 - `servidor/` and `panel_servidor/`: the online server and its panel.
 - `herramientas/`: sound and guide generation, protection and checking of the build, pack assembly, built-in mods, translation (`herramientas/i18n`) and publishing.
 - `traduccion/`: the translation work for each language (batches, corrections and glossaries).
-- `componentes_extra/`: the components that do not come straight from the build: the Genny pack and the Marisma Negra, El Diablo and Rocaviva mods with their voices.
+- `componentes_extra/`: the components that do not come straight from the build: the Genny pack and the Marisma Negra, El Diablo, Rocaviva and New Calder mods with their voices.
 - `pruebas/`: automated tests with pytest.
 - `data/datos/`: all the game's content, in JSON (see the next section).
 - `data/idiomas/`: the catalog of each language (`textos.json` and `palabras.json`).
@@ -529,7 +529,7 @@ A mod is also a JSON file. The format is explained, with examples, in `desarroll
 
 ### Built-in mods
 
-Ten come with the game, already enabled, and they also serve as models. Eight are generated with `herramientas/crear_mods_ejemplo.py`, where you can read how each one is made; Rocaviva is written with `componentes_extra/mod_rocaviva/crear.py`, and El Diablo was contributed on GitHub:
+Eleven come with the game, already enabled, and they also serve as models. Eight are generated with `herramientas/crear_mods_ejemplo.py`, where you can read how each one is made; Rocaviva is written with `componentes_extra/mod_rocaviva/crear.py`, New Calder with `componentes_extra/mod_new_calder/crear.py`, and El Diablo was contributed on GitHub:
 
 - Bahía del Ocaso: a large coastal city, with six neighborhoods, three gangs and a story of thirty-four missions (`herramientas/mod_bahia_ocaso.py`).
 - Costa Dorada: a fishing town with its own story and an example of everything a mod can hold.
@@ -540,6 +540,7 @@ Ten come with the game, already enabled, and they also serve as models. Eight ar
 - Trades and Errands (Oficios y recados): more honest life in Puerto Bravo.
 - Peñas Altas: a mountain mining town, with a mine someone works at night.
 - Rocaviva: Blood Debts: the built-in expansion since 1.8.1, a mining city in the sierra with eight neighborhoods, three gangs and a branching story of thirty-five missions with voices and five endings. Offline play only.
+- New Calder, 1929: the built-in expansion since 1.8.3. An inheritance lets you live, through a great-grandparent's diary, Prohibition in an American port city: eight neighborhoods, three families, period cars and weapons, and a story of forty voiced missions with six endings that change the inheritance in the present. You enter on foot through the trunk at the Puerto Bravo notary's office. Offline play only.
 - Valdeolmos: a wine-growing town, with a wine fraud and a tractor race.
 
 In addition, Marisma Negra, a marshland town with its own story, is downloaded as a component (`componentes_extra/mod_marisma_negra`), and the built-in mods are also published as components, with their voices and translations, so they can be updated without waiting for a new version.

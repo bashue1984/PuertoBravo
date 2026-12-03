@@ -292,7 +292,7 @@ def test_recorrer_a_pie_todas_las_paradas_estaciones_y_aeropuertos(robot):
             # está en la lista de lugares y en el radar
             assert l.id in p.lugares and l in [x for x in p.mundo.lugares.values()]
             visitados[l.tipo] += 1
-    assert visitados == {"tranvia": 60, "tren": 11, "aeropuerto": 11}, visitados          # cinco aeropuertos (con Rocaviva, 1.8.1) y seis aeródromos
+    assert visitados == {"tranvia": 68, "tren": 11, "aeropuerto": 11}, visitados          # cinco aeropuertos (con Rocaviva, 1.8.1) y seis aeródromos; New Calder (1.8.3), ocho paradas
     assert metros > 6000
 
 
@@ -326,8 +326,9 @@ def test_el_transporte_esta_escrito_en_los_datos_y_se_puede_editar(robot):
             lugares = c.get("lugares", []) + [l for l in d.get("lugares", []) if l.get("mapa") == c["id"]]
             tipos = [l["tipo"] for l in lugares]
             if c.get("tipo", "ciudad") == "ciudad":
-                assert tipos.count("tranvia") >= len(c["barrios"]) and tipos.count("aeropuerto") == 1 and len(c["vias"]) >= 4, (ruta, c["id"])
-            assert tipos.count("tren") == (1 if "salida" in tipos else 0), (ruta, c["id"])
+                assert tipos.count("tranvia") >= len(c["barrios"]) and tipos.count("aeropuerto") == (0 if c.get("epoca") else 1) and len(c["vias"]) >= 4, (ruta, c["id"])
+            por_tierra = any(l["tipo"] == "salida" and not l.get("a_pie") for l in lugares)      # el paso a pie de New Calder no cuenta
+            assert tipos.count("tren") == (1 if por_tierra else 0), (ruta, c["id"])
     # editar: cambiar el orden, cambiar las vías y quitar paradas se nota en el juego
     c = json.load(open(os.path.join(rutas.DATOS, "mapas", "san_lucero.json"), encoding="utf-8"))
     original = M.Mundo(json.loads(json.dumps(c)))

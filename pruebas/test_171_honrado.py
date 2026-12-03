@@ -1573,7 +1573,7 @@ def test_el_buen_camino_se_ofrece_y_no_obliga_a_nadie(robot):
     assert p.mision and p.mision["def"]["id"] == "h01" and p._local is None
     p._limpiar_mision()
     # en un sitio sin menú, como el ayuntamiento, se pregunta; y decir que no, no pasa nada
-    p.completadas += [x for x in ("h01", "h02", "h03", "h04", "h05", "h06", "h07") if x not in p.completadas]
+    p.completadas += [x for x in ("h01", "h02", "h03", "h04", "h05", "h06", "h07", "nc00") if x not in p.completadas]     # nc00: la herencia de New Calder (1.8.3) también empieza aquí
     ayu = p.lugares["ayuntamiento"]
     j.x, j.y = ayu.x, ayu.y
     robot.tecla(pygame.K_RETURN)

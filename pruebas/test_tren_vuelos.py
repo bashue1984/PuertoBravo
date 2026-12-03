@@ -161,7 +161,7 @@ def test_aerodromos_en_los_pueblos_y_vuelos_a_todas_partes(robot):
         a = [l for l in m.lugares.values() if l.tipo == "aeropuerto"]
         assert len(a) == 1 and a[0].get("aerodromo") and a[0].nombre.startswith("Aeródromo"), m.id
     for m in p.mapas.values():
-        if m.tipo == "ciudad":
+        if m.tipo == "ciudad" and not m.epoca:                      # New Calder (1929) no tiene aeropuerto
             assert [bool(l.get("aerodromo")) for l in m.lugares.values() if l.tipo == "aeropuerto"] == [False], m.id
     # desde el aeropuerto de la ciudad: avión a las ciudades, avioneta a los pueblos, helicóptero a las islas
     _ir_a(robot, "puerto_bravo")

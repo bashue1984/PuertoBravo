@@ -1145,7 +1145,7 @@ def test_quien_vive_contigo_te_pide_cosas_y_nota_si_no_apareces(robot, datos_de_
     _a(p, casa, 2.0)
     saludo = p.saludo_de_casa(casa)
     pet = j.peticion_pareja
-    assert pet and pet["que"] in ("cena", "plan", "dormir", "regalo", "mueble") and pet["hasta"] == p.dia + CV.AJ("peticion_dias")
+    assert pet and pet["que"] in ("cena", "plan", "dormir", "regalo", "mueble", "dinero") and pet["hasta"] == p.dia + CV.AJ("peticion_dias")
     assert any(f.replace("{n}", n) in saludo for f in CV.AJ.lista("frases_peticion_" + pet["que"])) and n in p.peticion_txt()
     assert p.saludo_de_casa(casa) and j.peticion_pareja is pet       # no te pide dos cosas a la vez
     # una cena a domicilio, en casa: cumplido

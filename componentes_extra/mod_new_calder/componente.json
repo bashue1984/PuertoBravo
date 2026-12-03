@@ -1,0 +1,55 @@
+{
+ "id": "mod-new-calder",
+ "tipo": "mod",
+ "nombre": "New Calder, 1929",
+ "nombres": {
+  "en": "New Calder, 1929",
+  "vi": "New Calder, 1929",
+  "pt": "New Calder, 1929",
+  "ru": "New Calder, 1929",
+  "pl": "New Calder, 1929"
+ },
+ "descripcion": "Una herencia de Estados Unidos: el baúl de tu bisabuelo o bisabuela, que se fue de Puerto Bravo en 1929. Al abrir su diario vives sus memorias en New Calder, una ciudad portuaria en plena Ley Seca: ocho barrios, tres familias que se disputan el contrabando, clubs de jazz clandestinos, coches y armas de época, y una historia con voces, tres bandos, traiciones y seis finales en los que acabas mandando en la ciudad. Lo que pase allí cambia tu herencia en el presente. Solo se juega sin conexión.",
+ "descripciones": {
+  "en": "An inheritance from America: the trunk of your great-grandfather or great-grandmother, who left Puerto Bravo in 1929. Open the diary and live their memories in New Calder, a port city in the middle of Prohibition: eight districts, three families fighting over the bootleg trade, secret jazz clubs, period cars and weapons, and a voiced story with three sides, betrayals and six endings in which you end up running the city. What happens there changes your inheritance in the present. Offline only.",
+  "vi": "Một món thừa kế từ nước Mỹ: chiếc rương của cụ ông hoặc cụ bà của bạn, người rời Puerto Bravo năm 1929. Mở cuốn nhật ký và sống lại ký ức của họ ở New Calder, một thành phố cảng giữa thời Lệnh cấm rượu: tám khu phố, ba gia đình tranh giành buôn lậu, những câu lạc bộ nhạc jazz bí mật, xe và vũ khí cổ, cùng một câu chuyện có lồng tiếng với ba phe, những cuộc phản bội và sáu cái kết, trong đó bạn trở thành người cai quản thành phố. Những gì xảy ra ở đó thay đổi món thừa kế của bạn ở hiện tại. Chỉ chơi ngoại tuyến.",
+  "pt": "Uma herança dos Estados Unidos: o baú do seu bisavô ou bisavó, que saiu de Puerto Bravo em 1929. Ao abrir o diário, você vive as memórias dele em New Calder, uma cidade portuária em plena Lei Seca: oito bairros, três famílias disputando o contrabando, clubes de jazz clandestinos, carros e armas de época, e uma história com vozes, três lados, traições e seis finais em que você acaba mandando na cidade. O que acontece lá muda a sua herança no presente. Só se joga sem conexão.",
+  "ru": "Наследство из Америки: сундук вашего прадеда или прабабушки, которые уехали из Пуэрто-Браво в 1929 году. Откройте дневник и проживите их воспоминания в Нью-Калдере, портовом городе в разгар сухого закона: восемь районов, три семьи, делящие контрабанду, подпольные джаз-клубы, машины и оружие той эпохи и озвученная история с тремя сторонами, предательствами и шестью концовками, в которых вы становитесь хозяином города. То, что там произойдёт, меняет ваше наследство в настоящем. Только без подключения к сети.",
+  "pl": "Spadek z Ameryki: kufer twojego pradziadka lub prababci, którzy wyjechali z Puerto Bravo w 1929 roku. Otwórz pamiętnik i przeżyj ich wspomnienia w New Calder, mieście portowym w czasach prohibicji: osiem dzielnic, trzy rodziny walczące o przemyt, tajne kluby jazzowe, samochody i broń z epoki oraz udźwiękowiona historia z trzema stronami, zdradami i sześcioma zakończeniami, w których rządzisz miastem. To, co się tam wydarzy, zmienia twój spadek w teraźniejszości. Tylko w trybie offline."
+ },
+ "archivos": [
+  {
+   "origen": "../../data/mods/new_calder.json",
+   "destino": "data/mods/new_calder.pbm",
+   "proteger": true
+  },
+  {
+   "origen": "../../traduccion/en/mods/new_calder.json",
+   "destino": "data/idiomas/en/mods/new_calder.json"
+  },
+  {
+   "origen": "../../traduccion/vi/mods/new_calder.json",
+   "destino": "data/idiomas/vi/mods/new_calder.json"
+  },
+  {
+   "origen": "../../traduccion/pt/mods/new_calder.json",
+   "destino": "data/idiomas/pt/mods/new_calder.json"
+  },
+  {
+   "origen": "../../traduccion/ru/mods/new_calder.json",
+   "destino": "data/idiomas/ru/mods/new_calder.json"
+  },
+  {
+   "origen": "../../traduccion/pl/mods/new_calder.json",
+   "destino": "data/idiomas/pl/mods/new_calder.json"
+  },
+  {
+   "carpeta": "../../data/voces/new_calder_es",
+   "destino": "data/voces/new_calder_es"
+  },
+  {
+   "carpeta": "../../data/voces/new_calder_en",
+   "destino": "data/voces/new_calder_en"
+  }
+ ]
+}

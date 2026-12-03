@@ -25,7 +25,7 @@ def _elegir(robot, empieza):
 
 
 def _conexiones(p, tipos=("salida",)):
-    return [(m, l) for m in p.mapas.values() for l in m.lugares.values() if l.tipo in tipos and l.get("a_mapa")]
+    return [(m, l) for m in p.mapas.values() for l in m.lugares.values() if l.tipo in tipos and l.get("a_mapa") and not l.get("a_pie")]     # a pie: test_183_new_calder
 
 
 def _puntos_de_llegada(m, l, lejos=130.0):
@@ -1057,7 +1057,7 @@ def test_en_las_misiones_de_reparto_eliges_entre_el_vehiculo_que_te_dan_y_el_tuy
     from juego.menus import Dialogo
     p = _calle_vacia(robot)
     libres = sorted(m["id"] for m in p.datos["misiones"] if m.get("vehiculo_libre"))
-    assert libres == ["cd02", "m06", "of01", "rh1", "rvh1", "rvs2", "v02", "x05"]          # y tres de Rocaviva (1.8.1)
+    assert libres == ["cd02", "m06", "nc03", "nca2", "nk2", "of01", "rh1", "rvh1", "rvs2", "v02", "x05"]          # y tres de Rocaviva (1.8.1) y tres de New Calder (1.8.3)
     for m in p.datos["misiones"]:                                # y en todas ellas el vehículo se da abierto: no hay que robarlo
         if m.get("vehiculo_libre"):
             assert all(q.get("abierto") for q in m["pasos"] if q["tipo"] == "robar"), m["id"]

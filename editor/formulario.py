@@ -25,12 +25,17 @@ def letra_de(etiqueta):
 
 
 def con_letra(etiqueta, usadas):
-    """Pone la letra de acceso (&) en la primera letra libre de la etiqueta."""
+    """Pone la letra de acceso (&) en la primera letra libre de la etiqueta. Si todas las suyas están cogidas en la página,
+    añade al final, entre paréntesis, una letra libre, como hace Windows: «Tiene karaoke (&Q)»."""
     for i, ch in enumerate(etiqueta):
         b = ch.lower()
         if b in LETRAS and b not in usadas:
             usadas.add(b)
             return etiqueta[:i] + "&" + etiqueta[i:]
+    libre = next((b for b in LETRAS if b not in usadas), None)
+    if libre:
+        usadas.add(libre)
+        return f"{etiqueta} (&{libre.upper()})"
     return etiqueta
 
 

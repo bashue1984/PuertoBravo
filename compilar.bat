@@ -113,6 +113,7 @@ if exist "data\mods\noches_de_neon.json" copy /y "data\mods\noches_de_neon.json"
 if exist "data\mods\bahia_del_ocaso.json" copy /y "data\mods\bahia_del_ocaso.json" "%D%\data\mods" >nul
 if exist "data\mods\el_diablo.json" copy /y "data\mods\el_diablo.json" "%D%\data\mods" >nul
 if exist "data\mods\rocaviva.json" copy /y "data\mods\rocaviva.json" "%D%\data\mods" >nul
+if exist "data\mods\new_calder.json" copy /y "data\mods\new_calder.json" "%D%\data\mods" >nul
 if exist "LEEME.txt" copy /y "LEEME.txt" "%D%\LEEME.txt" >nul
 rem En cada idioma, su LEEME con nombre que se entienda en ese idioma: README_en.txt, README_vi.txt...
 if exist "README_*.txt" copy /y "README_*.txt" "%D%" >nul

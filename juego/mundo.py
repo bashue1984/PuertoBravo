@@ -948,6 +948,7 @@ class Mundo:
         self.trafico = int(c.get("trafico", 7))
         self.peatones = int(c.get("peatones", 7))
         self.policia = bool(c.get("policia", True))
+        self.epoca = c.get("epoca") or None          # el año de una localidad de otro tiempo (New Calder, 1929): no se llega volando, solo por sus salidas
         self.sucesos = [] if c.get("sin_sucesos") else c.get("sucesos") if isinstance(c.get("sucesos"), list) else None    # los sucesos callejeros que admite; None, todos
         self.nombre_objeto = c.get("nombre_objeto", tr("Cinta de casete"))
         self.nombre = c["nombre"]
