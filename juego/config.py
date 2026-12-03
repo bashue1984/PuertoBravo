@@ -161,6 +161,7 @@ POR_DEFECTO = {
     "menu_posicion": False,        # decir «3 de 9» al moverse por los menús
     "vibracion_fuerza": 1.0,       # intensidad de la vibración del mando, de 0.2 a 1
     "voces_grabadas": True,        # en las escenas, usar las voces grabadas que haya en data/voces
+    "voces_subtitulos": "no",      # con una voz grabada, que tu lector lea también el texto: no | otro_idioma | siempre (1.8.4, foro, voces.py)
     "voces_propias": True,         # con un personaje propio, generar en este equipo las frases que dicen su nombre
     "voces_idioma": "auto",        # idioma de las voces grabadas (1.8.3): auto (el del juego o, si no hay, inglés) o un código fijo: es, en, pl...
     "atraccion": "todos",          # contenido para adultos: quién te atrae
@@ -245,6 +246,7 @@ POR_DEFECTO = {
     "prestar_coche_pide": "normal",  # cada cuánto te pide el tuyo: normal, pocas, a_menudo o nunca (coche_pareja.py)
     "suenos_gente": True,          # los sueños de la gente de tu vida social, y ayudarles a cumplirlos (suenos.py)
     "suenos_orgullo": "normal",    # lo que les cuesta aceptar tu ayuda: normal, facil o dificil (suenos.py)
+    "suenos_plazo": "unos_dias",   # cuánto tarda en cumplirse un sueño pagado del todo: unos_dias, al_momento o una_semana (suenos.py, 1.8.4, issue 85)
     "suenos_nuevos": "normal",     # cada cuánto tienen un sueño nuevo tras cumplir uno: normal, rapido, lento o nunca (suenos.py)
     "dormir_calle": True,          # dormir en la calle o en tu coche, con sus riesgos (dormir_calle.py)
     "dormir_calle_riesgo": "normal",  # el riesgo de dormir en la calle: normal, bajo o alto (dormir_calle.py)
@@ -327,6 +329,7 @@ POR_DEFECTO = {
     "policia_tope": "suspension",  # al llegar al tope de apercibimientos: expulsion | suspension | curso (1.8.3, foro, agente.py)
     "policia_suspension_dias": 3,  # días de suspensión de empleo y sueldo (con curso, la mitad)
     "policia_caducan": "normal",   # los apercibimientos caducan: nunca | lento | normal | rapido (vida.json, policia_oficio)
+    "policia_rigor": "normal",     # el rigor de asuntos internos: normal | estricto | tolerante (1.8.4, foro, agente.py)
     "caza_pistas": True,           # cazarrecompensas: los vecinos dan pistas y la zona del GPS se estrecha con el tiempo (1.8.3, recompensas.py)
     "radio_coches": True,          # en un servidor, oír floja la emisora del juego que lleva el vehículo de otro jugador que está cerca
     "reconectar": True,            # en un servidor: si se corta o se reinicia, esperar y volver a entrar solo, con la partida tal cual
@@ -384,6 +387,8 @@ OPCIONES = {
     "policia_tope": ["expulsion", "suspension", "curso"],
     "policia_suspension_dias": [1, 2, 3, 5, 7, 14],
     "policia_caducan": ["nunca", "lento", "normal", "rapido"],
+    "policia_rigor": ["normal", "estricto", "tolerante"],
+    "voces_subtitulos": ["no", "otro_idioma", "siempre"],
     "musica_igualar": ["no", "suave", "normal", "fuerte"],
     "pack_ext_pitido": ["normal", "solo_muy_cerca", "a_menudo", "no"],
     "busqueda_laboratorio": ["relacionan", "nunca", "siempre"],
@@ -404,6 +409,7 @@ OPCIONES = {
     "prestar_coche_pide": ["normal", "pocas", "a_menudo", "nunca"],
     "suenos_orgullo": ["normal", "facil", "dificil"],
     "suenos_nuevos": ["normal", "rapido", "lento", "nunca"],
+    "suenos_plazo": ["unos_dias", "al_momento", "una_semana"],
     "dormir_calle_riesgo": ["normal", "bajo", "alto"],
     "dormir_calle_donde": ["todo", "calle", "coche"],
     "contactos_carcel_favores": ["normal", "pocas", "a_menudo", "nunca"],

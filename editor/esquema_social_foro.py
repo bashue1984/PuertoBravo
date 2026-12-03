@@ -125,6 +125,10 @@ _NUM_SUENOS = {
     "nuevo_rapido": (tr("Días hasta otro sueño, enseguida"), _G_CUMPLE, tr("Opciones, Cada cuánto tienen un sueño nuevo."), 1, 3650),
     "nuevo_normal": (tr("Días hasta otro sueño, a los pocos días"), _G_CUMPLE, "", 1, 3650),
     "nuevo_lento": (tr("Días hasta otro sueño, al cabo de un mes"), _G_CUMPLE, "", 1, 3650),
+    "plazo_min": (tr("Días mínimos hasta cumplirse un sueño pagado, en unos días"), _G_CUMPLE,
+                  tr("Opciones, Cuánto tarda en cumplirse un sueño pagado. Entre el mínimo y el máximo, al azar."), 1, 365),
+    "plazo_max": (tr("Días máximos hasta cumplirse un sueño pagado, en unos días"), _G_CUMPLE, "", 1, 365),
+    "plazo_semana": (tr("Días hasta cumplirse un sueño pagado, en una semana"), _G_CUMPLE, "", 1, 365),
 }
 _FRASES_SUENOS = {
     "frases_sueno": (tr("Te cuenta su sueño"), "{n}, {sueno}, {ahorro} y {total}"), "frases_acepta_dinero": tr("Acepta tu dinero"),
@@ -133,6 +137,9 @@ _FRASES_SUENOS = {
     "frases_negocio": (tr("Le regalas un negocio"), "{n} y {local}"), "frases_vehiculo": (tr("Le regalas un vehículo"), "{n} y {coche}"),
     "frases_invita": (tr("Te invita a su negocio"), "{n} y {local}"), "frases_local": (tr("Te saluda en su negocio"), "{n} y {local}"),
     "frases_nuevo": (tr("Tiene otro sueño"), "{n} y {sueno}"), "frases_ya_hoy": tr("Ya habéis hablado hoy"),
+    "frases_acepta_lejos": tr("Acepta tu dinero desde lejos, por transferencia"), "frases_rechaza_lejos": tr("No acepta tu ayuda desde lejos"),
+    "frases_en_camino": (tr("Ya lo tiene todo y lo prepara unos días"), "{n} y {sueno}"),
+    "frases_cumplido_lejos": (tr("Se cumple con tu ayuda y te lo cuenta por el móvil"), "{n}, {sueno} y {Sueno}"),
 }
 
 _NUM_DORMIR = {

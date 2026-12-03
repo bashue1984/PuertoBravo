@@ -1113,6 +1113,12 @@ def opciones(app, abrir=True, construir=False):
                          "Te llaman por el nombre del personaje con el que juegas y te hablan en masculino o en femenino, según hayas elegido. La frase que no tenga voz la dice tu lector. "
                          "Con no, todo lo dice tu lector de pantalla o, si no usas lector, la voz de Windows.")),
             idioma_voces(depende="voces_grabadas"),
+            lista_p("voces_subtitulos", tr("Con las voces grabadas, que tu lector lea también el texto"),
+                    {"no": tr("no"), "otro_idioma": tr("solo si la voz va en otro idioma"), "siempre": tr("siempre")},
+                    tr("Como unos subtítulos leídos. Con no, que es lo de serie, la frase que tiene voz grabada solo suena con esa voz, y el texto va al braille y al historial. "
+                       "Con solo si la voz va en otro idioma, cuando la escena suena en un idioma distinto del juego, por ejemplo el doblaje en inglés jugando en vietnamita, "
+                       "tu lector lee además la frase en el idioma del juego, a la vez que la voz. Con siempre, la lee también cuando la voz va en tu idioma. "
+                       "Con el idioma de las voces en automático, la voz va en otro idioma cuando una historia no está grabada en el del juego."), depende="voces_grabadas"),
             si_no("voces_propias", tr("Generar las voces de tu propio personaje"),
                   ayuda_=tr("Solo cuenta si juegas con un personaje hecho por ti. Con sí, las frases de la historia que dicen tu nombre se generan en tu ordenador, con las voces de los personajes, la primera vez que juegas con ese nombre: "
                          "unos segundos de espera al empezar y el resto mientras juegas. Con no, o si tu equipo no puede con el generador, esas frases las dice tu lector de pantalla. ") + __import__("juego.vozgen", fromlist=["x"]).motivo(),
@@ -1208,26 +1214,24 @@ def opciones(app, abrir=True, construir=False):
                        "pack_sonidos", tr("Pack de sonidos")),
             si_no("pack_extendido", tr("Usar los sonidos extendidos del pack"),
                   tr("Solo con un pack extendido. Con sí, que es lo de serie, el juego usa lo que el pack trae de más: los disparos y las explosiones oídos de lejos, "
-                     "los oídos desde dentro de un local y los pitidos de oídos, cada cosa según sus opciones de debajo. Con no, el pack suena como uno normal. "
-                     "Depende de Pack de sonidos: solo se ve con un pack extendido."),
+                     "los oídos desde dentro de un local y los pitidos de oídos, cada cosa según sus opciones de debajo. Con no, el pack suena como uno normal."),
                   depende=D("pack_sonidos", cuando=lambda c: packs.es_extendido(c["pack_sonidos"]))),
             si_no("pack_ext_lejos", tr("Disparos y explosiones oídos de lejos"),
                   tr("Con sí, que es lo de serie, a partir de cierta distancia un disparo o una explosión suena con su versión lejana: sin el chasquido de cerca, "
-                     "solo el estampido que rueda por la calle y sin agudos, como de verdad. Con no, suena el de cerca, más bajo. Depende de Usar los sonidos extendidos del pack."),
+                     "solo el estampido que rueda por la calle y sin agudos, como de verdad. Con no, suena el de cerca, más bajo."),
                   depende=D("pack_extendido", cuando=lambda c: packs.es_extendido(c["pack_sonidos"]) and c["pack_extendido"])),
             numero("pack_ext_lejos_m", tr("Metros a partir de los que suena de lejos"), 60, 300, 20,
-                   tr("La distancia, en metros, desde la que un disparo o una explosión suena con su versión lejana. De 60 a 300; de serie, 120. "
-                      "Depende de Disparos y explosiones oídos de lejos."),
+                   tr("La distancia, en metros, desde la que un disparo o una explosión suena con su versión lejana. De 60 a 300; de serie, 120."),
                    depende=D("pack_ext_lejos", cuando=lambda c: packs.es_extendido(c["pack_sonidos"]) and c["pack_extendido"] and c["pack_ext_lejos"])),
             si_no("pack_ext_interior", tr("Disparos y explosiones oídos desde dentro de un local"),
                   tr("Con sí, que es lo de serie, si estás dentro de un local y fuera hay tiros o una explosión, suenan con su versión oída a través del muro y la ventana: "
-                     "graves, apagados y con el eco corto de la habitación. Con no, suenan como en la calle. Depende de Usar los sonidos extendidos del pack."),
+                     "graves, apagados y con el eco corto de la habitación. Con no, suenan como en la calle."),
                   depende=D("pack_extendido", cuando=lambda c: packs.es_extendido(c["pack_sonidos"]) and c["pack_extendido"])),
             lista_p("pack_ext_pitido", tr("Pitido de oídos tras un estallido cercano"),
                     {"normal": tr("normal"), "solo_muy_cerca": tr("solo muy cerca"), "a_menudo": tr("a menudo"), "no": tr("no")},
                     tr("Tras un disparo o una explosión muy cerca de ti, suena uno de los pitidos de oídos del pack: un tono agudo y limpio que se apaga en unos segundos, "
                        "al centro y sin eco. Con normal, que es lo de serie, con un estallido cercano; con solo muy cerca, solo si es casi encima; con a menudo, también algo más lejos; "
-                       "con no, nunca. Suena uno a la vez. Va aparte de Oído amortiguado, que apaga el mundo un momento. Depende de Usar los sonidos extendidos del pack."),
+                       "con no, nunca. Suena uno a la vez. Va aparte de Oído amortiguado, que apaga el mundo un momento."),
                     depende=D("pack_extendido", cuando=lambda c: packs.es_extendido(c["pack_sonidos"]) and c["pack_extendido"])),
             si_no("igualar_volumen", tr("Igualar el volumen de los sonidos cambiados"), tr("Lleva cada sonido de un pack, o que hayas sustituido a mano, al mismo nivel que tenía el original, para que ninguno quede demasiado fuerte ni demasiado flojo."), al_cambiar=app.recargar_sonidos),
             Opcion(tr("Ajustar el volumen de cada sonido"), lambda: volumen_sonidos(app), ayuda=tr("Todos los sonidos del juego, por los mismos grupos que en Aprender los sonidos, y con un buscador. Intro los hace sonar y las flechas izquierda y derecha suben o bajan ese sonido en concreto, del 30 al 200 por ciento. Se suma a los volúmenes generales de arriba: primero se aplica el de cada sonido y encima el de efectos, ambiente o avisos. Dice cuántos tienes cambiados y deja restablecer uno, un grupo o todos.")),
@@ -1272,16 +1276,16 @@ def opciones(app, abrir=True, construir=False):
                     tr("Solo en conducción libre, yendo por una calle. Con el motor se va hacia el borde, el sonido de tu motor se desplaza hacia el lado del carril al que te acercas: "
                        "a la derecha, el bordillo; a la izquierda, la línea del centro; y del todo a la izquierda si invades el carril contrario. En el centro del carril suena en medio. "
                        "Con un toque desde el borde, el motor no se mueve y suena un toque corto desde ese lado, más seguido cuanto más te desvías. Con no, que es lo de serie, nada de esto. "
-                       "En los cruces y en diagonal no suena. Depende de la conducción libre. Cámbialo con las flechas izquierda y derecha; los números, en el editor de mods."),
+                       "En los cruces y en diagonal no suena. Cámbialo con las flechas izquierda y derecha; los números, en el editor de mods."),
                     muestra=lambda: cfg["volante_carril"] == "tono" and app.mez.sonar("tono_carril", cat="interfaz", pan=0.8, vol=0.6), depende=LIBRE),
             si_no("volante_cuenta", tr("Conducción libre: cuenta atrás antes de cada giro del GPS"),
                   tr("Con sí, que es lo de serie, en conducción libre y con un destino en el GPS, antes de cada giro suenan tres pitidos por el lado hacia el que hay que girar, "
                      "el último más agudo: gira justo después del último. La primera vez el juego lo explica. Con no, solo te guían la voz del GPS y la baliza. "
-                     "Depende de la conducción libre. Al activarla se oye una muestra."),
+                     "Al activarla se oye una muestra."),
                   al_cambiar=lambda: cfg["volante_cuenta"] and app.mez.sonar("tono_cuenta_giro", cat="interfaz", pan=0.7, vol=0.6, tono=1.5), depende=LIBRE),
             si_no("volante_frenada", tr("Conducción libre: tono de frenada"),
                   tr("Con sí, que es lo de serie, en conducción libre suena un tono cuando hay que frenar para tomar la próxima curva del GPS o para parar en el semáforo en rojo de delante: "
-                     "cuanto más hay que frenar, más agudo y más seguido. Si no suena, vas bien. Con no, no suena. Depende de la conducción libre. Al activarlo se oye una muestra."),
+                     "cuanto más hay que frenar, más agudo y más seguido. Si no suena, vas bien. Con no, no suena. Al activarlo se oye una muestra."),
                   al_cambiar=lambda: cfg["volante_frenada"] and app.mez.sonar("tono_frenada", cat="interfaz", vol=0.5, tono=1.6), depende=LIBRE),
             lista_p("copiloto", tr("Copiloto en las carreras y las persecuciones"),
                     {"no": tr("no"), "poco": tr("poco, solo las curvas cerradas y los peligros"), "normal": tr("normal, las curvas y los peligros"),
@@ -1365,7 +1369,7 @@ def opciones(app, abrir=True, construir=False):
             si_no("baliza_frente", tr("La baliza del GPS se afina al quedar de frente"),
                   tr("Con sí, que es lo de serie, cuando el punto al que te lleva la baliza queda delante de ti, justo después del toque de la baliza suena un segundo tono, limpio y agudo: "
                      "basta con girar hasta oírlo y seguir recto. Delante es hacia donde caminas o te has girado a pie, y hacia donde va el morro al volante. "
-                     "El ángulo que cuenta como de frente está en el editor de mods. Con no, la baliza suena como siempre. Depende de la baliza sonora. Al activarla se oye una muestra."),
+                     "El ángulo que cuenta como de frente está en el editor de mods. Con no, la baliza suena como siempre. Al activarla se oye una muestra."),
                   al_cambiar=lambda: cfg["baliza_frente"] and app.mez.sonar("baliza_frente", cat="interfaz", vol=0.7), depende="baliza"),
             lista_p("cuatro_lados", tr("Lo que tienes a los cuatro lados, con Mayúsculas K"),
                     {"uno_a_uno": tr("uno a uno, cada uno desde su lado"), "de_golpe": tr("todo en una frase, más deprisa")},
@@ -1398,14 +1402,14 @@ def opciones(app, abrir=True, construir=False):
                      "como baliza en Marcadores personales y quien va contigo, que es tu acompañante, los de tu banda o un amigo en línea. Cada una se quita aparte justo debajo. "
                      "Suenan más despacio que la del GPS y callan cuando estás encima. Con no, que es lo de serie, solo suena la del GPS. Al activarla se oyen sus timbres."),
                   al_cambiar=lambda: cfg["balizas_varias"] and [app.mez.sonar(s, cat="interfaz", vol=0.6) for s in ("baliza_casa", "baliza_marcador", "baliza_companero")]),
-            si_no("baliza_casa", tr("Baliza de tu casa"), tr("Con varias balizas, suena tu casa de esta localidad, la más cercana si tienes varias. Depende de varias balizas a la vez. Al activarla se oye una muestra."),
+            si_no("baliza_casa", tr("Baliza de tu casa"), tr("Con varias balizas, suena tu casa de esta localidad, la más cercana si tienes varias. Al activarla se oye una muestra."),
                   al_cambiar=lambda: cfg["baliza_casa"] and app.mez.sonar("baliza_casa", cat="interfaz", vol=0.6), depende="balizas_varias"),
             si_no("baliza_marcador", tr("Baliza de tu marcador elegido"),
-                  tr("Con varias balizas, suena el marcador que elijas como baliza en el móvil, Marcadores personales, si está en esta localidad. Depende de varias balizas a la vez. Al activarla se oye una muestra."),
+                  tr("Con varias balizas, suena el marcador que elijas como baliza en el móvil, Marcadores personales, si está en esta localidad. Al activarla se oye una muestra."),
                   al_cambiar=lambda: cfg["baliza_marcador"] and app.mez.sonar("baliza_marcador", cat="interfaz", vol=0.6), depende="balizas_varias"),
             si_no("baliza_companero", tr("Baliza de quien va contigo"),
                   tr("Con varias balizas, suena quien va contigo: tu acompañante de la vida social, los de tu banda (primero los que te esperan) o, si no, un amigo en línea. "
-                     "Depende de varias balizas a la vez. Al activarla se oye una muestra."),
+                     "Al activarla se oye una muestra."),
                   al_cambiar=lambda: cfg["baliza_companero"] and app.mez.sonar("baliza_companero", cat="interfaz", vol=0.6), depende="balizas_varias"),
             lista_p("agenda_avisos", tr("Recordatorios de la agenda"),
                     {"normal": tr("un rato antes y a la hora"), "pronto": tr("con más antelación y a la hora"), "solo_tuyos": tr("solo tus recordatorios"), "nada": tr("ninguno")},
@@ -1597,8 +1601,8 @@ def opciones(app, abrir=True, construir=False):
                     tr("Qué pasa cuando, de agente, llegas al tope de apercibimientos por faltas estando de servicio. Con expulsión, lo de antes: te quitan la placa, "
                        "no puedes volver a ingresar en unos días y empiezas desde agente en prácticas. Con suspensión de empleo y sueldo, que es lo de serie, no puedes entrar de servicio "
                        "los días que elijas debajo; luego vuelves con tu rango y tu historial, y sin apercibimientos. Con suspensión más corta y un curso, la suspensión dura la mitad, "
-                       "pero para volver tienes que hacer un curso de reciclaje de unas horas en cualquier comisaría. Un delito grave de servicio te quita la placa siempre. "
-                       "Depende del modo de trabajar de policía. Solo jugando en solitario."), depende="oficio_policia"),
+                       "pero para volver tienes que hacer un curso de reciclaje de unas horas en cualquier comisaría. Un delito muy grave de servicio te quita la placa sin más, según «De agente, el rigor de asuntos internos». "
+                       "Solo jugando en solitario."), depende="oficio_policia"),
             lista_p("policia_suspension_dias", tr("Días de suspensión"),
                     {1: tr("1 día"), 2: tr("2 días"), 3: tr("3 días"), 5: tr("5 días"), 7: tr("7 días"), 14: tr("14 días")},
                     tr("Cuántos días dura la suspensión de empleo y sueldo al llegar al tope de apercibimientos: 1, 2, 3, 5, 7 o 14. De serie, 3. Con el curso de reciclaje, "
@@ -1608,14 +1612,22 @@ def opciones(app, abrir=True, construir=False):
                     {"nunca": tr("nunca, se quedan para siempre"), "lento": tr("despacio"), "normal": tr("normal"), "rapido": tr("deprisa")},
                     tr("Si los apercibimientos se borran con el tiempo. Con nunca, lo de antes: se acumulan hasta el tope. Con despacio, se borra uno cada {sl} avisos resueltos sin faltas "
                        "o cada {dl} días sin ninguna falta; con normal, que es lo de serie, cada {sn} avisos o cada {dn} días; con deprisa, cada {sr} avisos o cada {dr} días. "
-                       "Lo que pase antes. Las cifras se cambian en el editor de mods. Depende del modo de trabajar de policía.").format(
+                       "Lo que pase antes. Las cifras se cambian en el editor de mods.").format(
                         sl=POL.entero("caduca_servicios_lento"), dl=POL.entero("caduca_dias_lento"), sn=POL.entero("caduca_servicios_normal"),
                         dn=POL.entero("caduca_dias_normal"), sr=POL.entero("caduca_servicios_rapido"), dr=POL.entero("caduca_dias_rapido")), depende="oficio_policia"),
+            lista_p("policia_rigor", tr("De agente, el rigor de asuntos internos"),
+                    {"normal": tr("normal"), "estricto": tr("estricto"), "tolerante": tr("tolerante")},
+                    tr("Cómo se toma asuntos internos lo que haces estando de servicio. Defenderte de quien te ataca, aunque no sea del aviso, y parar a los sospechosos nunca es falta. "
+                       "Con normal, que es lo de serie, un mismo lance cuenta como una sola falta, aunque dispares varias veces; solo te quitan la placa sin más por algo muy grave, "
+                       "como matar a alguien de la calle o agredir a otro agente. Con estricto, como antes: cada falta cuenta aparte y cualquier delito serio te quita la placa. "
+                       "Con tolerante, nada te quita la placa de golpe, todo se queda en apercibimientos, y de los excesos en un aviso solo cuenta abatir a quien se había rendido o no se resistía; "
+                       "parar a golpes a un conductor que no huía o detenerle cuando paró te lo dicen, pero no te lo apuntan. "
+                       "Al cerrar un aviso con un exceso, el juego te dice siempre qué hiciste de más. Solo jugando en solitario."), depende="oficio_policia"),
             lista_p("avisos_suben", tr("De agente, los avisos suben de dificultad y de paga"),
                     {"normal": tr("sí, poco a poco"), "suave": tr("sí, pero más despacio"), "no": tr("no, todos iguales")},
                     tr("Cada pocos avisos resueltos sube tu nivel: los avisos pagan más, dan menos tiempo para llegar y, en los robos, hay más atracadores. Al subir, la emisora te lo dice. "
                        "Con sí, poco a poco, que es lo de serie, como está en los datos; con más despacio, la mitad de rápido; con no, todos los avisos son iguales, como antes. "
-                       "Las cifras se cambian en el editor de mods. Depende del modo de trabajar de policía."), depende="oficio_policia"),
+                       "Las cifras se cambian en el editor de mods."), depende="oficio_policia"),
             si_no("agente_especial", tr("Agente especial de reserva"),
                   tr("Con sí, que es lo de serie, si eres agente con rango suficiente, o vives honradamente y te llevas bien con la policía, en la comisaría puedes pasar a la reserva "
                      "como agente especial. De vez en cuando te llega al móvil un encargo especial: seguir a alguien, vigilar un sitio, detener a un fugitivo o proteger a un testigo. "
@@ -1623,7 +1635,7 @@ def opciones(app, abrir=True, construir=False):
                      "Con no, no hay reserva. En un servidor en línea no hay.")),
             lista_p("encargos_especiales", tr("Cuántos encargos especiales"),
                     {"normal": tr("normal"), "pocos": tr("pocos"), "muchos": tr("muchos")},
-                    tr("Cada cuánto te llega un encargo de la reserva: normal, que es lo de serie, pocos o muchos. Solo de día. Depende de Agente especial de reserva."),
+                    tr("Cada cuánto te llega un encargo de la reserva: normal, que es lo de serie, pocos o muchos. Solo de día."),
                     depende="agente_especial"),
             si_no("caza_pistas", tr("Cazarrecompensas: pistas de los vecinos y rastro"),
                   tr("Con sí, que es lo de serie, cuando buscas a alguien del tablón de recompensas, mientras recorres la zona que marca el GPS los vecinos te dan pistas cada poco y la zona se estrecha "
@@ -1742,11 +1754,10 @@ def opciones(app, abrir=True, construir=False):
             lista_p("proteccion_consecuencias", tr("Consecuencias del precio de la protección"),
                     {"normales": tr("normales"), "suaves": tr("suaves, se nota poco"), "duras": tr("duras, el barrio lo nota mucho"), "ninguna": tr("ninguna, solo cambia lo que cobras")},
                     tr("Cuánto pesa en el barrio lo que cobras de protección: quejas, negocios que cierran, denuncias, alianzas con otra banda y lealtad. Con normales, que es lo de serie, "
-                       "como está en los datos; con suaves, la mitad; con duras, bastante más; con ninguna, solo cambia el dinero. Las cifras se cambian en el editor de mods. "
-                       "Depende de Poner el precio de la protección."), depende="precio_proteccion"),
+                       "como está en los datos; con suaves, la mitad; con duras, bastante más; con ninguna, solo cambia el dinero. Las cifras se cambian en el editor de mods."), depende="precio_proteccion"),
             si_no("proteccion_revueltas", tr("Revueltas en los barrios"),
                   tr("Con sí, que es lo de serie, si cobras un precio abusivo y la lealtad del barrio cae muy baja, el barrio se rebela: no paga ese día, tu fama baja y el barrio puede "
-                     "acabar en manos de quien lo quiera. Con no, no hay revueltas, aunque sigue habiendo quejas y cierres. Depende de Poner el precio de la protección."),
+                     "acabar en manos de quien lo quiera. Con no, no hay revueltas, aunque sigue habiendo quejas y cierres."),
                   depende=D("proteccion_consecuencias", "precio_proteccion", cuando=lambda c: c["precio_proteccion"] and c["proteccion_consecuencias"] != "ninguna")),
             si_no("prestar_vehiculos", tr("Prestar un vehículo a los tuyos para llevar mercancía"),
                   tr("Con sí, que es lo de serie, en Tu banda puedes prestar a uno de los tuyos un coche, una lancha, un helicóptero o una avioneta tuyos para que lleve mercancía de tus armarios "
@@ -1755,21 +1766,20 @@ def opciones(app, abrir=True, construir=False):
             lista_p("prestamo_riesgo", tr("Riesgo del viaje con mercancía"),
                     {"normal": tr("normal"), "bajo": tr("bajo, menos controles y accidentes"), "alto": tr("alto, más controles y accidentes")},
                     tr("Cuántos controles de policía y accidentes hay en los viajes con mercancía de los tuyos. Con normal, que es lo de serie, lo que dicen los datos; con bajo, la mitad; "
-                       "con alto, bastante más. Depende de Prestar un vehículo."), depende="prestar_vehiculos"),
+                       "con alto, bastante más."), depende="prestar_vehiculos"),
             si_no("prestamo_fugas", tr("El poco leal se puede escapar con el vehículo"),
                   tr("Con sí, que es lo de serie, si prestas un vehículo a alguien de tu banda con poca lealtad, puede no volver: se queda con el vehículo y la mercancía y deja la banda. "
-                     "Con no, nadie se escapa. Depende de Prestar un vehículo."), depende="prestar_vehiculos"),
+                     "Con no, nadie se escapa."), depende="prestar_vehiculos"),
             si_no("tareas_en_grupo", tr("Dar tareas a varios de tu banda a la vez"),
                   tr("Con sí, que es lo de serie, en Tu banda aparece Tareas a varios a la vez: eliges la tarea y luego una lista de casillas con los tuyos; con Espacio o Intro marcas "
                      "y desmarcas, y el lector dice si cada casilla está marcada. Arriba hay filtros: todos, sin tarea, con tarea, con esa tarea o con otra; y marcar o desmarcar a todos. "
                      "También sirve para quitar la tarea a varios. Con no, se cambia de uno en uno, como antes.")),
             lista_p("tareas_grupo_orden", tr("Orden de la lista de casillas"),
                     {"rango": tr("por rango"), "nombre": tr("por nombre"), "lealtad": tr("por lealtad"), "tarea": tr("por tarea")},
-                    tr("Cómo se ordenan los tuyos en la lista de casillas: por rango, que es lo de serie, por nombre, por lealtad o por la tarea que tienen. Depende de Dar tareas a varios."),
+                    tr("Cómo se ordenan los tuyos en la lista de casillas: por rango, que es lo de serie, por nombre, por lealtad o por la tarea que tienen."),
                     depende="tareas_en_grupo"),
             si_no("tareas_grupo_confirmar", tr("Confirmar antes de cambiar la tarea a varios"),
-                  tr("Con sí, que es lo de serie, antes de cambiar la tarea a los marcados te pregunta si estás seguro y te dice cuántos son. Con no, se hace al momento. "
-                     "Depende de Dar tareas a varios."), depende="tareas_en_grupo"),
+                  tr("Con sí, que es lo de serie, antes de cambiar la tarea a los marcados te pregunta si estás seguro y te dice cuántos son. Con no, se hace al momento."), depende="tareas_en_grupo"),
             si_no("antiguo_dueno", tr("Tener a raya al antiguo dueño de un local tomado"),
                   tr("Con sí, que es lo de serie, en cada local que has tomado, desde el móvil en Propiedades o en el propio local, puedes ocuparte de su antiguo dueño: hacerle una visita "
                      "y amenazarle, pagarle por su silencio, darle un susto, ofrecerle trabajo o una parte del negocio, o ir a por sus pandilleros en una misión. Cada dueño tiene su carácter "
@@ -1777,7 +1787,7 @@ def opciones(app, abrir=True, construir=False):
             lista_p("antiguo_dueno_denuncias", tr("El antiguo dueño te denuncia"),
                     {"normal": tr("normal"), "pocas": tr("pocas veces"), "muchas": tr("a menudo"), "nunca": tr("nunca")},
                     tr("Cuántas veces denuncia a la policía el antiguo dueño cuando le amenazas o le asustas: normal, que es lo de serie, pocas veces, a menudo o nunca. "
-                       "Una denuncia es una multa y búsqueda. Depende de Tener a raya al antiguo dueño."), depende="antiguo_dueno"),
+                       "Una denuncia es una multa y búsqueda."), depende="antiguo_dueno"),
             si_no("limpieza_agua", tr("El agua limpia: la basura que pescas, la limpieza y el agua que mejora o empeora"),
                   tr("Con sí, que es lo de serie, lo que sacas con la caña y no es un pez, como una bota vieja o un neumático, va a una bolsa de basura que se deja en un contenedor del puerto o de la lonja: "
                   "la cooperativa paga un poco o, si no cobras, sube tu prestigio. En el puerto, en la lonja, en los muelles y en los puntos de pesca hay trabajo de limpieza, pagado o de voluntario. "
@@ -1808,13 +1818,12 @@ def opciones(app, abrir=True, construir=False):
                      "si llegas en unas horas, pasáis un rato y sube mucho la confianza; si no, plantón. Al hablar, alguno te pide dinero prestado, que te devuelve con algo más "
                      "o no, o te da un soplo: una bolsa sin vigilar en un sitio de la ciudad, si llegas antes que otros. Si pasas muchos días sin dar señales, la confianza se enfría. "
                      "Se hace en el móvil, en Vida, reputación y consecuencias, El juicio y la cárcel, Tus contactos. Con no, solo encargos y banda, como antes. "
-                     "Depende de El juicio y la cárcel. En un servidor en línea no hay juicio ni cárcel."),
+                     "En un servidor en línea no hay juicio ni cárcel."),
                   depende=D("justicia_carcel", cuando=lambda c: c["justicia_carcel"])),
             lista_p("contactos_carcel_favores", tr("Favores y soplos de tus contactos de la cárcel"),
                     {"normal": tr("de vez en cuando"), "pocas": tr("pocas veces"), "a_menudo": tr("a menudo"), "nunca": tr("nunca")},
                     tr("Cada cuánto, al llamarles o al quedar, te piden un favor (dinero prestado) o te dan un soplo. Con de vez en cuando, que es lo de serie, una de cada cuatro "
-                       "veces más o menos cada cosa; con pocas veces, menos de la mitad de eso; con a menudo, el doble; con nunca, solo charláis. Los números están en los datos. "
-                       "Depende de Llamar a tus contactos de la cárcel."),
+                       "veces más o menos cada cosa; con pocas veces, menos de la mitad de eso; con a menudo, el doble; con nunca, solo charláis. Los números están en los datos."),
                     depende=D("contactos_carcel", cuando=lambda c: c["contactos_carcel"])),
             dep.marcar(Opcion(lambda: tr("Horarios: ") + {"apagado": tr("no, todo abre siempre y cada persona está siempre en su sitio, como antes"),
                                            "gente": tr("la gente: cada persona de tu vida social está en su sitio en sus horas, y libra un día a la semana"),
@@ -1905,13 +1914,13 @@ def opciones(app, abrir=True, construir=False):
             lista_p("familia_ritmo", tr("Ritmo de la familia"),
                     {"normal": tr("normal"), "rapido": tr("rápido, la mitad de días"), "lento": tr("lento, el doble de días")},
                     tr("Cuántos días del juego duran el embarazo, la espera de la adopción y cada etapa de tus hijos. Con normal, que es lo de serie, el embarazo dura unos nueve días, "
-                       "un bebé lo es unos cuatro, la niñez unos diez y la adolescencia unos seis; luego es adulto. Con rápido, la mitad; con lento, el doble. Los días exactos están en los datos. Depende de Tener hijos."),
+                       "un bebé lo es unos cuatro, la niñez unos diez y la adolescencia unos seis; luego es adulto. Con rápido, la mitad; con lento, el doble. Los días exactos están en los datos."),
                     depende=D("tener_hijos")),
             lista_p("familia_cuidados", tr("Cuánto te necesitan tus hijos"),
                     {"normal": tr("normal"), "poco": tr("poco, se apañan con menos"), "mucho": tr("mucho, te necesitan a menudo"), "nada": tr("nada, sin descuidos ni servicios sociales")},
                     tr("Cada día que vive contigo, tu hijo necesita que le cuides; si no, está triste, te quiere menos y tu pareja te lo reprocha. Con normal, que es lo de serie, basta con "
                        "estar a su lado cada día o dos; con poco, se apaña con menos; con mucho, te necesita más a menudo. Con nada, nunca le falta nada y los servicios sociales no "
-                       "intervienen: los momentos con él siguen ahí, y criar sigue costando. Depende de Tener hijos."),
+                       "intervienen: los momentos con él siguen ahí, y criar sigue costando."),
                     depende=D("tener_hijos")),
             lista_p("hijos_noches", tr("Buscar un hijo en la noche con tu pareja"),
                     {"noches": tr("se decide en cada noche"), "aparte": tr("llega solo con los días")},
@@ -1954,13 +1963,12 @@ def opciones(app, abrir=True, construir=False):
             lista_p("llevar_confianza", tr("La confianza que hace falta para que te lleven"),
                     {"normal": tr("normal"), "baja": tr("baja, te llevan antes"), "alta": tr("alta, cuesta más")},
                     tr("La relación que hace falta con alguien que no es tu pareja para pedirle que te lleve. Con normal, que es lo de serie, la que dicen los datos; con baja, "
-                       "algo más de la mitad; con alta, la mitad más. Tu pareja siempre puede. Depende de Quién te puede llevar en coche."),
+                       "algo más de la mitad; con alta, la mitad más. Tu pareja siempre puede."),
                     depende=D("llevar_conocidos", cuando=lambda c: c["llevar_conocidos"] not in ("no", "pareja"))),
             lista_p("llevar_charla", tr("La charla cuando te llevan en coche"),
                     {"normal": tr("de vez en cuando"), "poca": tr("poca"), "mucha": tr("mucha"), "no": tr("en silencio")},
                     tr("Cada cuánto te da conversación quien te lleva: cómo le ha ido el día, la música, el tráfico, la ciudad de noche o la lluvia; tu pareja, además, sus "
-                       "cosas. Con de vez en cuando, que es lo de serie, cada medio minuto o así; con poca, cada minuto y pico; con mucha, cada veinte segundos; en silencio, nada. "
-                       "Depende de Quién te puede llevar en coche."),
+                       "cosas. Con de vez en cuando, que es lo de serie, cada medio minuto o así; con poca, cada minuto y pico; con mucha, cada veinte segundos; en silencio, nada."),
                     depende=D("llevar_conocidos", cuando=lambda c: c["llevar_conocidos"] != "no")),
             si_no("prestar_coche", tr("Tu pareja te presta su coche"),
                   tr("Con sí, que es lo de serie, cuando la relación va muy en serio (mucha confianza y unas cuantas citas), en la ficha de tu pareja, en persona, le pides su "
@@ -1972,18 +1980,18 @@ def opciones(app, abrir=True, construir=False):
             lista_p("prestar_coche_plazo", tr("Cuánto tiempo te deja su coche"),
                     {"normal": tr("medio día"), "corto": tr("unas horas"), "largo": tr("un día entero")},
                     tr("El plazo para devolverle el coche a tu pareja. Con medio día, que es lo de serie, diez horas del juego; con unas horas, cuatro; con un día entero, "
-                       "veinticuatro. Dos horas antes te lo recuerda. Los números están en los datos. Depende de Tu pareja te presta su coche."),
+                       "veinticuatro. Dos horas antes te lo recuerda. Los números están en los datos."),
                     depende=D("prestar_coche", cuando=lambda c: c["prestar_coche"])),
             lista_p("prestar_coche_enfado", tr("Cuánto se enfada si le devuelves mal el coche"),
                     {"normal": tr("normal"), "suave": tr("poco"), "fuerte": tr("mucho")},
                     tr("Lo que baja la relación por cada cosa que no le gusta al devolverle el coche: golpes, sin gasolina, tarde o con la policía detrás, y si lo pierdes. "
-                       "Con normal, que es lo de serie, lo de los datos; con poco, la mitad; con mucho, casi el doble. Depende de Tu pareja te presta su coche."),
+                       "Con normal, que es lo de serie, lo de los datos; con poco, la mitad; con mucho, casi el doble."),
                     depende=D("prestar_coche", cuando=lambda c: c["prestar_coche"])),
             lista_p("prestar_coche_pide", tr("Tu pareja te pide tu coche"),
                     {"normal": tr("de vez en cuando"), "pocas": tr("pocas veces"), "a_menudo": tr("a menudo"), "nunca": tr("nunca")},
                     tr("A veces, a medianoche, tu pareja te escribe para pedirte uno de los coches de tus garajes unos días. Se lo dejas o no en su ficha, ese mismo día. "
                        "Dejárselo os acerca y te lo devuelve al garaje, casi siempre bien; decirle que no le sienta algo mal. Con de vez en cuando, que es lo de serie, alguna "
-                       "vez al mes del juego; con pocas veces, menos; con a menudo, el doble; con nunca, no te lo pide. Depende de Tu pareja te presta su coche."),
+                       "vez al mes del juego; con pocas veces, menos; con a menudo, el doble; con nunca, no te lo pide."),
                     depende=D("prestar_coche", cuando=lambda c: c["prestar_coche"])),
             si_no("suenos_gente", tr("Los sueños de la gente"),
                   tr("Con sí, que es lo de serie, cada persona de tu vida social tiene sus sueños (tener su propio bar, una moto para ir a trabajar, estudiar, un viaje, quitarse "
@@ -1996,12 +2004,18 @@ def opciones(app, abrir=True, construir=False):
             lista_p("suenos_orgullo", tr("Lo que les cuesta aceptar tu ayuda"),
                     {"normal": tr("normal"), "facil": tr("poco, la aceptan casi siempre"), "dificil": tr("mucho, son muy orgullosos")},
                     tr("Cuánto pesa el orgullo de cada cual al ofrecerle ayuda para su sueño. Siempre cuesta menos cuanto más os queréis y si es tu pareja, y más cuanto más le "
-                       "das. Con normal, que es lo de serie, lo de los datos; con poco, menos de la mitad; con mucho, la mitad más. Depende de Los sueños de la gente."),
+                       "das. Con normal, que es lo de serie, lo de los datos; con poco, menos de la mitad; con mucho, la mitad más."),
+                    depende=D("suenos_gente", cuando=lambda c: c["suenos_gente"])),
+            lista_p("suenos_plazo", tr("Cuánto tarda en cumplirse un sueño pagado"),
+                    {"unos_dias": tr("unos días"), "al_momento": tr("al momento"), "una_semana": tr("una semana")},
+                    tr("Cuando le das todo el dinero que le falta para su sueño, lo que tarda en hacerse realidad. Con unos días, que es lo de serie, de dos a cuatro días del juego "
+                       "de papeleo y preparativos, y luego te escribe para contártelo; con una semana, siete; con al momento, se cumple en el acto, como antes. "
+                       "Si se lo das sin estar con esa persona, es una transferencia, y lo que te dice llega por el móvil. Los días exactos están en los datos."),
                     depende=D("suenos_gente", cuando=lambda c: c["suenos_gente"])),
             lista_p("suenos_nuevos", tr("Cada cuánto tienen un sueño nuevo"),
                     {"normal": tr("a los pocos días"), "rapido": tr("enseguida"), "lento": tr("al cabo de un mes"), "nunca": tr("nunca, un sueño por persona")},
                     tr("Cuando alguien cumple su sueño, al cabo de un tiempo tiene otro, a corto o a largo plazo. Con a los pocos días, que es lo de serie, doce días del juego; "
-                       "con enseguida, cuatro; con al cabo de un mes, treinta; con nunca, no tiene más. Depende de Los sueños de la gente."),
+                       "con enseguida, cuatro; con al cabo de un mes, treinta; con nunca, no tiene más."),
                     depende=D("suenos_gente", cuando=lambda c: c["suenos_gente"])),
             si_no("dormir_calle", tr("Dormir en la calle"),
                   tr("Con sí, que es lo de serie, en el móvil, Dormir aquí, cuando no tienes casa o no llegas: pasas la noche o echas una cabezada donde estés. El sitio sale "
@@ -2013,12 +2027,12 @@ def opciones(app, abrir=True, construir=False):
             lista_p("dormir_calle_riesgo", tr("El riesgo de dormir en la calle"),
                     {"normal": tr("normal"), "bajo": tr("bajo"), "alto": tr("alto")},
                     tr("Cuánto más o menos fácil es que te roben o te despierte la policía al dormir en la calle. Con normal, que es lo de serie, lo de los datos; con bajo, "
-                       "la mitad; con alto, casi el doble. La lluvia, el frío y la manta no cambian. Depende de Dormir en la calle."),
+                       "la mitad; con alto, casi el doble. La lluvia, el frío y la manta no cambian."),
                     depende=D("dormir_calle", cuando=lambda c: c["dormir_calle"])),
             lista_p("dormir_calle_donde", tr("Dónde se puede dormir fuera de casa"),
                     {"todo": tr("en la calle y en tu coche"), "calle": tr("solo en la calle"), "coche": tr("solo en tu coche")},
                     tr("Con en la calle y en tu coche, que es lo de serie, donde estés: si estás dentro de un coche tuyo parado, en el asiento de atrás; si no, en la calle. "
-                       "Con solo en la calle, en el coche no. Con solo en tu coche, hay que estar dentro de un coche tuyo parado. Depende de Dormir en la calle."),
+                       "Con solo en la calle, en el coche no. Con solo en tu coche, hay que estar dentro de un coche tuyo parado."),
                     depende=D("dormir_calle", cuando=lambda c: c["dormir_calle"])),
             lista_p("voces_interiores", tr("Voces interiores"),
                     {"clave": tr("en momentos clave"), "siempre": tr("siempre"), "no": tr("no")},
@@ -2181,16 +2195,15 @@ def opciones(app, abrir=True, construir=False):
                     {"rival": tr("el de cada rival"), "facil": tr("todos fáciles"), "normal": tr("todos normales"), "dificil": tr("todos difíciles")},
                     tr("Cada rival de los juegos de mesa tiene su nivel: fácil se equivoca a menudo, normal de vez en cuando y difícil casi nunca, y en el ajedrez piensa más jugadas. "
                        "Con el de cada rival, que es lo de serie, juega cada uno con el suyo: lo dice al retarle. Con los otros valores, todos juegan con ese nivel, "
-                       "también tu pareja, tus hijos y tus amigos en casa y los rivales de los torneos. Depende de que haya algún juego de mesa activado."),
+                       "también tu pareja, tus hijos y tus amigos en casa y los rivales de los torneos."),
                     depende=D("mesa_brisca", "mesa_tute", "mesa_mus", "mesa_parchis", "mesa_ajedrez", cuando=lambda c: any(c[k] for k in ("mesa_brisca", "mesa_tute", "mesa_mus", "mesa_parchis", "mesa_ajedrez")), cadena=False)),
             si_no("mesa_apuestas", tr("Apostar dinero en los juegos de mesa"),
                   tr("Con sí, que es lo de serie, en los bares, las tabernas y los casinos se puede apostar antes de cada partida: cada uno pone lo mismo y quien gana se lo lleva; "
-                     "en un empate cada uno recupera lo suyo, y si la dejas a medias lo pierdes. En casa y en los torneos nunca se apuesta. Con no, se juega siempre sin dinero. "
-                     "Depende de que haya algún juego de mesa activado."),
+                     "en un empate cada uno recupera lo suyo, y si la dejas a medias lo pierdes. En casa y en los torneos nunca se apuesta. Con no, se juega siempre sin dinero."),
                   depende=D("mesa_brisca", "mesa_tute", "mesa_mus", "mesa_parchis", "mesa_ajedrez", cuando=lambda c: any(c[k] for k in ("mesa_brisca", "mesa_tute", "mesa_mus", "mesa_parchis", "mesa_ajedrez")), cadena=False)),
             si_no("mus_senas", tr("Mus: tu compañero te dice sus señas"),
                   tr("En el mus, los compañeros se avisan por señas de lo mejor que llevan: dos reyes, duples, la treinta y una. Con sí, que es lo de serie, al empezar los lances "
-                     "el juego te dice la seña que te hace tu compañero, y está en el menú de la partida. Con no, juegas sin saber lo que lleva. Depende del mus."),
+                     "el juego te dice la seña que te hace tu compañero, y está en el menú de la partida. Con no, juegas sin saber lo que lleva."),
                   depende=D("mesa_mus", cuando=lambda c: c["mesa_mus"])),
             si_no("karaoke", tr("Karaoke en los bares"),
                   tr("Con sí, que es lo de serie, en los bares que tienen karaoke se canta: suena la base de una canción inventada y, a cada nota que suena a la izquierda, en el centro o a la derecha, "
@@ -2209,11 +2222,10 @@ def opciones(app, abrir=True, construir=False):
                     tr("El ritmo de los sucesos callejeros: atracos, peleas, maletines perdidos y los demás. Con como siempre, que es lo de serie, salen como hasta ahora. "
                        "Con tranquilo, salen pocos y muy espaciados, y menos de los violentos. Con en escalada, la tensión sube y baja en una curva de unas horas del reloj del juego: "
                        "en lo alto salen más seguidos y más atracos y peleas, en lo bajo más objetos perdidos, y al final de cada curva hay un respiro sin sucesos. "
-                       "Con loco, azar puro: a veces dos seguidos y a veces nada en mucho rato. En un servidor en línea funciona igual. Depende de los sucesos callejeros al azar."),
+                       "Con loco, azar puro: a veces dos seguidos y a veces nada en mucho rato. En un servidor en línea funciona igual."),
                     depende=D("sucesos", cuando=lambda c: c["sucesos"])),
             si_no("narrador_buenos_dias", tr("Buenos días del narrador"),
-                  tr("Con sí, que es lo de serie, cada narrador menos el de como siempre te da los buenos días por la mañana, a las ocho, con su frase y su sonido. Con no, se calla. "
-                     "Depende de Cómo vienen los sucesos."),
+                  tr("Con sí, que es lo de serie, cada narrador menos el de como siempre te da los buenos días por la mañana, a las ocho, con su frase y su sonido. Con no, se calla."),
                   depende=D("narrador_sucesos", cuando=lambda c: c["narrador_sucesos"] != "como_hoy")),
             lista_p("calma_peligro", tr("Calma después del peligro"),
                     {"corta": tr("corta"), "larga": tr("larga"), "no": tr("no")},
@@ -2255,11 +2267,11 @@ def opciones(app, abrir=True, construir=False):
             si_no("temporales", tr("Temporales y gota fría"),
                   tr("Con sí, que es lo de serie, el tiempo variado trae también temporal en la costa, con olas contra el espigón, el ferry cerrado y el mar que golpea tu barco, "
                      "y gota fría, con las calles inundadas unas horas: el coche se cala en los charcos, tu garaje puede coger agua y el seguro lo paga, o lo hinchas a tu riesgo, "
-                     "y el agua arrastra género de las tiendas, que se puede coger. Con no, nada de esto. Depende de Tiempo variado."),
+                     "y el agua arrastra género de las tiendas, que se puede coger. Con no, nada de esto."),
                   depende=D("tiempo_variado", cuando=lambda c: c["tiempo_variado"] != "como_hoy")),
             si_no("niebla_radar", tr("La niebla acorta el radar y el escáner"),
                   tr("Con sí, con niebla el radar del Tabulador y el escáner de las letras encuentran a la gente, los vehículos y los objetos más cerca, como si de verdad se viera menos. "
-                     "Los lugares se siguen encontrando igual. Con no, que es lo de serie, no cambian. Depende de Tiempo variado."),
+                     "Los lugares se siguen encontrando igual. Con no, que es lo de serie, no cambian."),
                   depende=D("tiempo_variado", cuando=lambda c: c["tiempo_variado"] != "como_hoy")),
             si_no("estaciones_ciudad", tr("Estaciones del año"),
                   tr("Con sí, que es lo de serie, toda la ciudad sigue el calendario de las estaciones del campo y la caza: en verano hay turistas, más gente, más carteristas entre el gentío, "
@@ -2603,6 +2615,58 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
     app.abrir(mp)
 
 
+GRUPOS_MOVIL = ("ahora", "moverse", "tu", "gente", "calle", "ciudad", "final")
+
+
+def _prefijos_movil():
+    """Por temas, cómo empieza cada opción del móvil, en el orden en que van (1.8.4, issue 85). Son los textos enteros con
+    que se escriben las opciones, y de cada uno vale lo que va antes del primer hueco: así se reconocen igual en cualquier
+    idioma, aunque cambie lo que dicen detrás (Agenda: 1 cosa hoy)."""
+    temas = {
+        "ahora": (tr("Objetivo actual"), tr("Volver al objetivo: marcarlo en el GPS y en el radar"), tr("Llamar al 112, emergencias"), tr("Misiones disponibles"),
+                  tr("Diario: lo que ha pasado y repetir misiones"), tr("Agenda: {r}"), tr("Abandonar la misión en curso")),
+        "moverse": (tr("Lugares y GPS"), tr("Explorar el mapa con el cursor"), tr("Marcadores personales"), tr("Exploración: "), tr("Dónde está mi vehículo"),
+                    tr("Mis vehículos"), tr("Servicios: vehículo, chófer, guardaespaldas, ambulancia y taxi"), tr("Pedir comida a domicilio")),
+        "tu": (tr("Inventario"), tr("Propiedades"), tr("Tu perro. "), tr("Habilidades y logros"), tr("Sustancias y mercancía")),
+        "gente": (tr("Vida social: relaciones"), tr("Vida sentimental: conocer a alguien, citas, compromiso y boda"), tr("Brava Cita, la aplicación de citas"),
+                  tr("Tus conocidos: {len}"), tr("El Muelle, la red social: {n} seguidores")),
+        "calle": (tr("Tu carrera: vida honrada y vida delictiva"), tr("Encargos y oficios"), tr("Vida, reputación y consecuencias"), tr("Territorios: guerras de barrio")),
+        "ciudad": (tr("Política municipal: "), tr("Barrios"), tr("El agua: {kilos} sacados. Bolsa de basura: {n} de {max}"), tr("Lotería. "),
+                   tr("Acrobacias, medallas y buceo")),
+        "final": (tr("Jugar con amigos"), tr("Estadísticas")),
+    }
+    return {g: tuple(t.split("{")[0].strip() for t in lista) for g, lista in temas.items()}
+
+
+def _grupo_movil(ops, grupo):
+    """Apunta el tema de las opciones que un módulo añade al móvil, para las que no se reconocen por su texto."""
+    for o in ops:
+        o.grupo_movil = grupo
+    return ops
+
+
+def ordenar_movil(lista):
+    """El móvil, por temas (1.8.4, issue 85): lo de ahora (objetivo, misiones, agenda), moverse (lugares, GPS, vehículos),
+    tú (inventario, propiedades, tu cuerpo y tu cabeza), tu gente, el trabajo y la calle, la ciudad y, al final, jugar con
+    amigos y las estadísticas. Cada opción va a su tema por el principio de su texto o por el módulo que la añade; la que
+    no se reconoce, al final de la ciudad. Dentro de cada tema, en el orden de los prefijos."""
+    pref = _prefijos_movil()
+
+    def clave(par):
+        k, o = par
+        try:
+            t = str(o.texto)
+        except Exception:
+            t = ""
+        for g, lista_g in pref.items():
+            for n, x in enumerate(lista_g):
+                if len(x) >= 3 and t.startswith(x):
+                    return (GRUPOS_MOVIL.index(g), n, k)
+        g = getattr(o, "grupo_movil", None) or "ciudad"
+        return (GRUPOS_MOVIL.index(g), 99, k)
+    return [o for _, o in sorted(enumerate(lista), key=clave)]
+
+
 def movil(p):
     app = p.app
     j = p.j
@@ -2727,7 +2791,16 @@ def movil(p):
         ops.append(Opcion(tr('Botiquines: {get}').format(get=(j.objetos.get('botiquin', 0))), ayuda=desc_obj.get("botiquin")))
         ops.append(Opcion(tr('Ganzúas: {get}').format(get=(j.objetos.get('ganzua', 0))), ayuda=desc_obj.get("ganzua")))
         if j.perro:
-            ops.append(Opcion(tr('Raciones de pienso para {perro}: {get}').format(perro=(j.perro), get=(j.objetos.get('pienso', 0))), ayuda=desc_obj.get("pienso")))
+            def dar_pienso():
+                """1.8.4, foro: Intro en el pienso le da de comer, si está contigo; si no, se dice cómo traerlo."""
+                d = p.perro()
+                if d is None or d.dist(*p.pos()) > 15:
+                    app.son("error")
+                    p.decir(tr("{perro} no está a tu lado. Llámalo desde «Tu perro», en el móvil, y dale de comer cuando llegue.").format(perro=j.perro), True)
+                    return
+                p.alimentar_perro()
+            ops.append(Opcion(lambda: tr('Raciones de pienso para {perro}: {get}').format(perro=(j.perro), get=(j.objetos.get('pienso', 0))), dar_pienso,
+                              ayuda=(desc_obj.get("pienso") or "") + " " + tr("Pulsa Intro para darle una ración, si está a tu lado.")))
         ops.append(Opcion(tr('Blindaje: {int}').format(int=(int(j.blindaje))),
                           ayuda=tr("Lo que aguanta tu chaleco o tu protección antes de que el daño te llegue a la salud. Se repone en la armería.")))
         from . import mochila
@@ -2854,9 +2927,9 @@ def movil(p):
                                "las carreras aéreas y lo que has sacado de los pecios.")),
                   ] + ([Opcion(lambda: p.limpieza_txt(), lambda: menu_agua(p),
                                ayuda=tr("Cómo está el agua de cada zona, lo que has sacado de cada una y lo que llevas en la bolsa de basura."))] if p.cfg["limpieza_agua"] else []) + \
-                  __import__("juego.ciudad_viva", fromlist=["x"]).opciones_movil(p, Opcion) +                   __import__("juego.tactica", fromlist=["x"]).opciones_movil(p, Opcion) + __import__("juego.menus_crimen", fromlist=["x"]).opciones_movil(p, Opcion) + __import__("juego.menus_mundo_cuenta", fromlist=["x"]).opciones_movil(p, Opcion) + __import__("juego.menus_poder", fromlist=["x"]).opciones_movil(p, Opcion) +                   __import__("juego.menus_vida_prot", fromlist=["x"]).opciones_movil(p, Opcion) + __import__("juego.menus_mente_vida", fromlist=["x"]).opciones_movil(p, Opcion) + __import__("juego.social_foro", fromlist=["x"]).opciones_movil(p, Opcion) + __import__("juego.menus_trucos", fromlist=["x"]).opciones_movil(p, Opcion) + [
+                  _grupo_movil(__import__("juego.ciudad_viva", fromlist=["x"]).opciones_movil(p, Opcion), "ciudad") +                   _grupo_movil(__import__("juego.tactica", fromlist=["x"]).opciones_movil(p, Opcion), "calle") + _grupo_movil(__import__("juego.menus_crimen", fromlist=["x"]).opciones_movil(p, Opcion), "calle") + _grupo_movil(__import__("juego.menus_mundo_cuenta", fromlist=["x"]).opciones_movil(p, Opcion), "ciudad") + _grupo_movil(__import__("juego.menus_poder", fromlist=["x"]).opciones_movil(p, Opcion), "gente") +                   _grupo_movil(__import__("juego.menus_vida_prot", fromlist=["x"]).opciones_movil(p, Opcion), "tu") + _grupo_movil(__import__("juego.menus_mente_vida", fromlist=["x"]).opciones_movil(p, Opcion), "tu") + _grupo_movil(__import__("juego.social_foro", fromlist=["x"]).opciones_movil(p, Opcion), "gente") + _grupo_movil(__import__("juego.menus_trucos", fromlist=["x"]).opciones_movil(p, Opcion), "final") + [
                   Opcion(tr("Estadísticas"), estadisticas, ayuda=tr("Las cifras de tu partida: misiones, dinero, tiempo jugado, lugares visitados, distancias y más."))]
-        return lista
+        return ordenar_movil(lista)
     def ops_y_llamada():
         lista = ops()
         from . import encuentros                                  # te han llamado para invitarte a salir (1.7.7)

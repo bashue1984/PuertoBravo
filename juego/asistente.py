@@ -21,7 +21,8 @@ from .menus import Menu, Opcion
 PASOS = 5
 # Lo que no es una preferencia: no sale en «Lo que has cambiado», ni se exporta ni se importa.
 PRIVADAS = ("idioma", "servidores", "red_nombre", "red_ultima", "red_puerto", "act_url", "ia_url_otro", "ia_modelo_otro", "ia_servicio",
-            "tutorial_visto", "asistente_visto", "fallo_avisado", "comp_sin_interes", "emisora", "radar_filtro", "salida_sonido", "salida_extra")
+            "tutorial_visto", "asistente_visto", "fallo_avisado", "comp_sin_interes", "emisora", "radar_filtro", "salida_sonido", "salida_extra",
+            "aprender_pack")                     # el pack que escuchas en Aprender los sonidos: se recuerda, no es una opción (1.8.4)
 CARPETA = "mis_opciones"
 
 

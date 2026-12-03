@@ -304,7 +304,12 @@ def main(args):
     estado = json.load(open(ESTADO, encoding="utf-8")) if os.path.exists(ESTADO) else {}
     comps = definir()
     de_serie = {c[0] for c in comps}
+    mismo = {c.replace("-", "_"): c for c in de_serie}      # «mod-new-calder» y «mod-new_calder» son el mismo (1.8.4, issue 85)
     for extra in definir_extra():
+        if extra[0] not in de_serie and extra[0].replace("-", "_") in mismo:
+            print(f"{extra[0]}: es {mismo[extra[0].replace('-', '_')]}, que viene con el juego; cambia su id en su componente.json.")
+            EXTRAS.discard(extra[0])
+            continue
         if extra[0] in de_serie:                     # la compilación ya lo trae (El Diablo desde la 1.7.4): vale el de serie
             EXTRAS.discard(extra[0])
             print(f"{extra[0]}: viene con el juego; se publica el de la compilación, con sus voces y sus textos en los de cada idioma.")

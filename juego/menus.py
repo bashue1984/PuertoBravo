@@ -216,7 +216,10 @@ class Dialogo:
             from . import voces
             self.canal = voces.sonar(self.app, grabada)
             if self.canal is not None:
-                self.app.voz.mostrar(frase)          # la voz es la grabación; el texto va al braille y al historial
+                if voces.leer_subtitulo(self.app.cfg, grabada):
+                    self.app.decir(frase, True)      # el doblaje y, con la opción, el texto también con tu lector (1.8.4, foro)
+                else:
+                    self.app.voz.mostrar(frase)      # la voz es la grabación; el texto va al braille y al historial
                 return
         self.app.decir(frase, True)
 

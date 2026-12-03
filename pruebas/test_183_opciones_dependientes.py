@@ -70,7 +70,7 @@ def test_la_respiracion_se_oculta_sin_cansancio_y_aparece_al_volver(robot):
 # Desde la 1.8.3 (foro) dependen del oficio de policía, además de la guía, el tope de apercibimientos, los días de
 # suspensión (solo si el tope no es la expulsión), la caducidad de los apercibimientos y los avisos que suben.
 HIJAS_POLICIA = ("De servicio, guía para parar a un conductor", "De agente, al llegar al tope de apercibimientos", "Días de suspensión",
-                 "De agente, los apercibimientos caducan", "De agente, los avisos suben de dificultad y de paga")
+                 "De agente, los apercibimientos caducan", "De agente, el rigor de asuntos internos", "De agente, los avisos suben de dificultad y de paga")
 
 
 def test_el_policia_y_su_guia(robot):

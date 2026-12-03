@@ -143,7 +143,7 @@ def test_de_serie_y_como_componente():
     assert 'copy /y "data\\mods\\new_calder.json"' in open(os.path.join(RAIZ, "compilar.bat"), encoding="utf-8", errors="replace").read()
     assert "!data/mods/new_calder.json" in open(os.path.join(RAIZ, ".gitignore"), encoding="utf-8").read()
     spec = json.load(open(os.path.join(BASE, "componente.json"), encoding="utf-8"))
-    assert spec["id"] == "mod-new-calder" and spec["tipo"] == "mod"
+    assert spec["id"] == "mod-new_calder" and spec["tipo"] == "mod"         # 1.8.4, issue 85: el mismo id que el de serie, para no ofrecerlo dos veces
     for cod in ("en", "pt", "ru", "vi", "pl"):
         assert spec["nombres"][cod] and spec["descripciones"][cod]
         assert {"origen": f"../../traduccion/{cod}/mods/new_calder.json", "destino": f"data/idiomas/{cod}/mods/new_calder.json"} in spec["archivos"]

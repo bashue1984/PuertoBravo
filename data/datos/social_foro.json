@@ -269,6 +269,23 @@
       ],
       "frases_ya_hoy": [
         "Ya habéis hablado hoy de su sueño. Dale tiempo."
+      ],
+      "plazo_min": 2,
+      "plazo_max": 4,
+      "plazo_semana": 7,
+      "frases_acepta_lejos": [
+        "Le haces una transferencia a {n}. Al rato te llama, con la voz rota: «No sé qué decir. Gracias.»",
+        "Te llega un mensaje de {n} nada más recibir tu transferencia: «¿De verdad? Te lo devolveré algún día. Te lo juro.»"
+      ],
+      "frases_rechaza_lejos": [
+        "{n} te devuelve la transferencia con un mensaje: «No. Esto lo quiero conseguir yo, ¿entiendes?»",
+        "Te llama {n}: «Te lo agradezco, pero no puedo aceptarlo.» Y te devuelve el dinero."
+      ],
+      "frases_en_camino": [
+        "Con esto, {n} ya tiene todo lo que necesita para {sueno}. Le quedan unos días de papeleo y preparativos; cuando esté, te lo cuenta."
+      ],
+      "frases_cumplido_lejos": [
+        "Te llega un mensaje de {n}: su sueño, {sueno}, ya es de verdad. «Sin ti no lo habría conseguido. La próxima vez que nos veamos, te debo un abrazo.»"
       ]
     }
   ],

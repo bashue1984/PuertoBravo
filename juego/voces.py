@@ -326,6 +326,31 @@ def de_paso(mision, paso, cuantas):
     return lista if any(lista) else None
 
 
+def idioma_de_ruta(ruta):
+    """El idioma de una grabación por la carpeta en que está (historia_principal_en/oc01_1_2.ogg: en). None si no lo dice."""
+    try:
+        return idioma_de_carpeta(os.path.basename(os.path.dirname(str(ruta))))
+    except Exception:
+        return None
+
+
+def leer_subtitulo(cfg, ruta):
+    """¿Lee tu lector también el texto de una frase que suena grabada? (1.8.4, foro: oír el doblaje en un idioma y el texto
+    en el tuyo). Según la opción «Con las voces grabadas, que tu lector lea también el texto»: no, como antes; solo cuando la
+    voz va en otro idioma que el del juego; o siempre."""
+    try:
+        modo = cfg["voces_subtitulos"]
+    except (KeyError, TypeError):
+        return False
+    if modo == "siempre":
+        return True
+    if modo != "otro_idioma":
+        return False
+    from . import i18n
+    cod = idioma_de_ruta(ruta)
+    return cod is not None and cod != i18n.actual()
+
+
 def sonar(app, ruta):
     """Reproduce una grabación por el canal de la interfaz. Devuelve el canal, o None si no se pudo leer."""
     from .sintesis import leer_audio

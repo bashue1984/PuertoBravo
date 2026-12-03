@@ -3179,6 +3179,7 @@
 "1 día": [
 "juego/justicia.py",
 "juego/menus_juego.py",
+"juego/suenos.py",
 "juego/tactica.py"
 ],
 "1 elemento": [
@@ -4111,7 +4112,7 @@
 "A veces no hace falta decir nada.": [
 "juego/funeraria.py"
 ],
-"A veces, a medianoche, tu pareja te escribe para pedirte uno de los coches de tus garajes unos días. Se lo dejas o no en su ficha, ese mismo día. Dejárselo os acerca y te lo devuelve al garaje, casi siempre bien; decirle que no le sienta algo mal. Con de vez en cuando, que es lo de serie, alguna vez al mes del juego; con pocas veces, menos; con a menudo, el doble; con nunca, no te lo pide. Depende de Tu pareja te presta su coche.": [
+"A veces, a medianoche, tu pareja te escribe para pedirte uno de los coches de tus garajes unos días. Se lo dejas o no en su ficha, ese mismo día. Dejárselo os acerca y te lo devuelve al garaje, casi siempre bien; decirle que no le sienta algo mal. Con de vez en cuando, que es lo de serie, alguna vez al mes del juego; con pocas veces, menos; con a menudo, el doble; con nunca, no te lo pide.": [
 "juego/menus_juego.py"
 ],
 "A ver si arreglan de una vez el reloj de la plaza.": [
@@ -4251,6 +4252,7 @@
 "juego/sitios_abandonados.py"
 ],
 "Abandonar la misión en curso": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Abandonas el caso que llevas entre manos.": [
@@ -4265,6 +4267,10 @@
 ],
 "Abarata los abogados": [
 "editor/esquema_estadio_universidad.py"
+],
+"Abatiste a alguien que ya se había rendido o que no se resistía.": [
+"juego/agente.py",
+"data/datos/vida.json"
 ],
 "Abel": [
 "data/datos/golpes_oficios.json"
@@ -4865,6 +4871,9 @@
 "Acepta tu dinero": [
 "editor/esquema_social_foro.py"
 ],
+"Acepta tu dinero desde lejos, por transferencia": [
+"editor/esquema_social_foro.py"
+],
 "Aceptado. Empezará cuando lo diga quien lo ha propuesto.": [
 "juego/online.py"
 ],
@@ -5073,6 +5082,7 @@
 "juego/catalogo_sonidos.py"
 ],
 "Acrobacias, medallas y buceo": [
+"juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
@@ -5499,6 +5509,7 @@
 "data/datos/mundo_cuenta.json"
 ],
 "Agenda: {r}": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Agente con escopeta": [
@@ -8403,6 +8414,14 @@
 "data/datos/vida.json"
 ],
 "Apercibimientos": [
+"editor/esquema.py",
+"editor/esquema.py",
+"editor/esquema.py",
+"editor/esquema.py",
+"editor/esquema.py",
+"editor/esquema.py",
+"editor/esquema.py",
+"editor/esquema.py",
 "editor/esquema.py",
 "editor/esquema.py",
 "editor/esquema.py",
@@ -11486,6 +11505,7 @@
 ],
 "Barrios": [
 "juego/menus_juego.py",
+"juego/menus_juego.py",
 "editor/esquema.py",
 "servidor/nucleo.py"
 ],
@@ -12521,6 +12541,7 @@
 "juego/menus_vida_prot.py"
 ],
 "Brava Cita, la aplicación de citas": [
+"juego/menus_juego.py",
 "juego/menus_vida_prot.py"
 ],
 "Brava Cita: cuándo vuelven los perfiles que pasaste": [
@@ -13219,16 +13240,16 @@
 "Cada cuánto se repite tu respiración agitada mientras te falta el aliento: normal, más espaciada o más seguida.": [
 "juego/menus_juego.py"
 ],
-"Cada cuánto te da conversación quien te lleva: cómo le ha ido el día, la música, el tráfico, la ciudad de noche o la lluvia; tu pareja, además, sus cosas. Con de vez en cuando, que es lo de serie, cada medio minuto o así; con poca, cada minuto y pico; con mucha, cada veinte segundos; en silencio, nada. Depende de Quién te puede llevar en coche.": [
+"Cada cuánto te da conversación quien te lleva: cómo le ha ido el día, la música, el tráfico, la ciudad de noche o la lluvia; tu pareja, además, sus cosas. Con de vez en cuando, que es lo de serie, cada medio minuto o así; con poca, cada minuto y pico; con mucha, cada veinte segundos; en silencio, nada.": [
 "juego/menus_juego.py"
 ],
-"Cada cuánto te llega un encargo de la reserva: normal, que es lo de serie, pocos o muchos. Solo de día. Depende de Agente especial de reserva.": [
+"Cada cuánto te llega un encargo de la reserva: normal, que es lo de serie, pocos o muchos. Solo de día.": [
 "juego/menus_juego.py"
 ],
 "Cada cuánto tienen un sueño nuevo": [
 "juego/menus_juego.py"
 ],
-"Cada cuánto, al llamarles o al quedar, te piden un favor (dinero prestado) o te dan un soplo. Con de vez en cuando, que es lo de serie, una de cada cuatro veces más o menos cada cosa; con pocas veces, menos de la mitad de eso; con a menudo, el doble; con nunca, solo charláis. Los números están en los datos. Depende de Llamar a tus contactos de la cárcel.": [
+"Cada cuánto, al llamarles o al quedar, te piden un favor (dinero prestado) o te dan un soplo. Con de vez en cuando, que es lo de serie, una de cada cuatro veces más o menos cada cosa; con pocas veces, menos de la mitad de eso; con a menudo, el doble; con nunca, solo charláis. Los números están en los datos.": [
 "juego/menus_juego.py"
 ],
 "Cada cuántos días llega una reseña": [
@@ -13305,7 +13326,7 @@
 "Cada día piden más y pagan menos.": [
 "juego/respuestas_datos1.py"
 ],
-"Cada día que vive contigo, tu hijo necesita que le cuides; si no, está triste, te quiere menos y tu pareja te lo reprocha. Con normal, que es lo de serie, basta con estar a su lado cada día o dos; con poco, se apaña con menos; con mucho, te necesita más a menudo. Con nada, nunca le falta nada y los servicios sociales no intervienen: los momentos con él siguen ahí, y criar sigue costando. Depende de Tener hijos.": [
+"Cada día que vive contigo, tu hijo necesita que le cuides; si no, está triste, te quiere menos y tu pareja te lo reprocha. Con normal, que es lo de serie, basta con estar a su lado cada día o dos; con poco, se apaña con menos; con mucho, te necesita más a menudo. Con nada, nunca le falta nada y los servicios sociales no intervienen: los momentos con él siguen ahí, y criar sigue costando.": [
 "juego/menus_juego.py"
 ],
 "Cada día varía un poco.": [
@@ -13515,7 +13536,7 @@
 "Cada plan se cuenta de una manera, y no siempre igual": [
 "juego/convivencia.py"
 ],
-"Cada pocos avisos resueltos sube tu nivel: los avisos pagan más, dan menos tiempo para llegar y, en los robos, hay más atracadores. Al subir, la emisora te lo dice. Con sí, poco a poco, que es lo de serie, como está en los datos; con más despacio, la mitad de rápido; con no, todos los avisos son iguales, como antes. Las cifras se cambian en el editor de mods. Depende del modo de trabajar de policía.": [
+"Cada pocos avisos resueltos sube tu nivel: los avisos pagan más, dan menos tiempo para llegar y, en los robos, hay más atracadores. Al subir, la emisora te lo dice. Con sí, poco a poco, que es lo de serie, como está en los datos; con más despacio, la mitad de rápido; con no, todos los avisos son iguales, como antes. Las cifras se cambian en el editor de mods.": [
 "juego/menus_juego.py"
 ],
 "Cada primavera pasan frente a Puerto Bravo las ballenas de aleta, camino del norte. Desde el faro se oyen los soplidos.": [
@@ -13540,7 +13561,7 @@
 "editor/esquema.py",
 "editor/esquema.py"
 ],
-"Cada rival de los juegos de mesa tiene su nivel: fácil se equivoca a menudo, normal de vez en cuando y difícil casi nunca, y en el ajedrez piensa más jugadas. Con el de cada rival, que es lo de serie, juega cada uno con el suyo: lo dice al retarle. Con los otros valores, todos juegan con ese nivel, también tu pareja, tus hijos y tus amigos en casa y los rivales de los torneos. Depende de que haya algún juego de mesa activado.": [
+"Cada rival de los juegos de mesa tiene su nivel: fácil se equivoca a menudo, normal de vez en cuando y difícil casi nunca, y en el ajedrez piensa más jugadas. Con el de cada rival, que es lo de serie, juega cada uno con el suyo: lo dice al retarle. Con los otros valores, todos juegan con ese nivel, también tu pareja, tus hijos y tus amigos en casa y los rivales de los torneos.": [
 "juego/menus_juego.py"
 ],
 "Cada rival que te la tiene jurada": [
@@ -16260,6 +16281,10 @@
 "juego/agente.py",
 "data/datos/vida.json"
 ],
+"Central: esta vez queda en un aviso verbal, sin expediente.": [
+"juego/agente.py",
+"data/datos/vida.json"
+],
 "Central: ha abandonado el aviso. Otra unidad se hace cargo.": [
 "juego/agente.py",
 "data/datos/vida.json"
@@ -18429,6 +18454,9 @@
 "Como una sobredosis.": [
 "editor/esquema_sustancias.py"
 ],
+"Como unos subtítulos leídos. Con no, que es lo de serie, la frase que tiene voz grabada solo suena con esa voz, y el texto va al braille y al historial. Con solo si la voz va en otro idioma, cuando la escena suena en un idioma distinto del juego, por ejemplo el doblaje en inglés jugando en vietnamita, tu lector lee además la frase en el idioma del juego, a la vez que la voz. Con siempre, la lee también cuando la voz va en tu idioma. Con el idioma de las voces en automático, la voz va en otro idioma cuando una historia no está grabada en el del juego.": [
+"juego/menus_juego.py"
+],
 "Como viene el juego.": [
 "juego/accesibilidad.py"
 ],
@@ -19419,6 +19447,9 @@
 "Con el reclamo, se acerca y se oye más a menudo.": [
 "editor/esquema_ocio.py"
 ],
+"Con el rigor tolerante, el exceso que no se apunta": [
+"editor/esquema.py"
+],
 "Con el ritmo normal.": [
 "editor/esquema_familia.py",
 "editor/esquema_familia.py"
@@ -19491,7 +19522,7 @@
 "Con ella puedes trabajar de maquinista de tren y de mercancías y de conductor de tranvía, y sacar trenes y tranvías vacíos del depósito y de las cocheras.": [
 "data/datos/vida.json"
 ],
-"Con en la calle y en tu coche, que es lo de serie, donde estés: si estás dentro de un coche tuyo parado, en el asiento de atrás; si no, en la calle. Con solo en la calle, en el coche no. Con solo en tu coche, hay que estar dentro de un coche tuyo parado. Depende de Dormir en la calle.": [
+"Con en la calle y en tu coche, que es lo de serie, donde estés: si estás dentro de un coche tuyo parado, en el asiento de atrás; si no, en la calle. Con solo en la calle, en el coche no. Con solo en tu coche, hay que estar dentro de un coche tuyo parado.": [
 "juego/menus_juego.py"
 ],
 "Con encargado, nunca.": [
@@ -19563,12 +19594,19 @@
 "Con esto y lo que llevas puedes cocinar: {lower}": [
 "juego/menus_cocina.py"
 ],
+"Con esto ya lo tiene todo, si lo acepta. Se cumple cuando diga la opción Cuánto tarda en cumplirse un sueño pagado: de serie, en unos días, y te lo cuenta.": [
+"juego/social_foro.py"
+],
 "Con esto, lo de {barrio} se les ha acabado antes de empezar.": [
 "juego/reconquista.py",
 "data/datos/vida.json"
 ],
 "Con esto, tu antecedente más grave queda cancelado.": [
 "juego/honrado.py"
+],
+"Con esto, {n} ya tiene todo lo que necesita para {sueno}. Le quedan unos días de papeleo y preparativos; cuando esté, te lo cuenta.": [
+"juego/suenos.py",
+"data/datos/social_foro.json"
 ],
 "Con experiencia, vende algo más.": [
 "editor/esquema.py"
@@ -20028,6 +20066,9 @@
 ],
 "Con las rebajas, la gente compra lo que no necesita.": [
 "juego/respuestas_datos1.py"
+],
+"Con las voces grabadas, que tu lector lea también el texto": [
+"juego/menus_juego.py"
 ],
 "Con licencia, escaparate y precios de ciudad.": [
 "data/mods/bahia_del_ocaso.json"
@@ -20638,7 +20679,7 @@
 "Con sí, como viene, el motor arranca solo al subir. Con no, subes con el motor apagado y lo arrancas tú con Mayúsculas E; un coche forzado, sin llave, tarda un momento en arrancar porque hay que hacerle el puente. Un vehículo que dejaste apagado sigue apagado al volver, con sí o con no, y uno que le quitas a su conductor sigue en marcha.": [
 "juego/menus_juego.py"
 ],
-"Con sí, con niebla el radar del Tabulador y el escáner de las letras encuentran a la gente, los vehículos y los objetos más cerca, como si de verdad se viera menos. Los lugares se siguen encontrando igual. Con no, que es lo de serie, no cambian. Depende de Tiempo variado.": [
+"Con sí, con niebla el radar del Tabulador y el escáner de las letras encuentran a la gente, los vehículos y los objetos más cerca, como si de verdad se viera menos. Los lugares se siguen encontrando igual. Con no, que es lo de serie, no cambian.": [
 "juego/menus_juego.py"
 ],
 "Con sí, cuando al abrir el juego encuentra una versión nueva, la descarga, la comprueba y la instala sin preguntarte, en cuanto estás en el menú principal. Te lo dice antes de empezar, y Escape lo cancela. Hace falta tener activado Buscar al arrancar. Con no, que es como viene, solo te avisa.": [
@@ -20734,10 +20775,10 @@
 "Con sí, que es como viene, tus pasos suenan uno un poco a la izquierda y el siguiente un poco a la derecha, como los dos pies. Con no, todos suenan al centro, delante de ti. Vale con los dos motores de sonido.": [
 "juego/menus_juego.py"
 ],
-"Con sí, que es lo de serie, a los presos que te dejaron su contacto, además de pedirles un encargo o que entren en tu banda, les puedes llamar para charlar (te cuentan su vida fuera, una vez al día; a veces te pillan de mal humor y la confianza baja) y quedar con ellos en la taberna o el bar más cercano: si llegas en unas horas, pasáis un rato y sube mucho la confianza; si no, plantón. Al hablar, alguno te pide dinero prestado, que te devuelve con algo más o no, o te da un soplo: una bolsa sin vigilar en un sitio de la ciudad, si llegas antes que otros. Si pasas muchos días sin dar señales, la confianza se enfría. Se hace en el móvil, en Vida, reputación y consecuencias, El juicio y la cárcel, Tus contactos. Con no, solo encargos y banda, como antes. Depende de El juicio y la cárcel. En un servidor en línea no hay juicio ni cárcel.": [
+"Con sí, que es lo de serie, a los presos que te dejaron su contacto, además de pedirles un encargo o que entren en tu banda, les puedes llamar para charlar (te cuentan su vida fuera, una vez al día; a veces te pillan de mal humor y la confianza baja) y quedar con ellos en la taberna o el bar más cercano: si llegas en unas horas, pasáis un rato y sube mucho la confianza; si no, plantón. Al hablar, alguno te pide dinero prestado, que te devuelve con algo más o no, o te da un soplo: una bolsa sin vigilar en un sitio de la ciudad, si llegas antes que otros. Si pasas muchos días sin dar señales, la confianza se enfría. Se hace en el móvil, en Vida, reputación y consecuencias, El juicio y la cárcel, Tus contactos. Con no, solo encargos y banda, como antes. En un servidor en línea no hay juicio ni cárcel.": [
 "juego/menus_juego.py"
 ],
-"Con sí, que es lo de serie, a partir de cierta distancia un disparo o una explosión suena con su versión lejana: sin el chasquido de cerca, solo el estampido que rueda por la calle y sin agudos, como de verdad. Con no, suena el de cerca, más bajo. Depende de Usar los sonidos extendidos del pack.": [
+"Con sí, que es lo de serie, a partir de cierta distancia un disparo o una explosión suena con su versión lejana: sin el chasquido de cerca, solo el estampido que rueda por la calle y sin agudos, como de verdad. Con no, suena el de cerca, más bajo.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, a veces un barco o un camión tira basura cerca del agua donde estás: lo puedes denunciar a la policía, por una recompensa, o encargarte tú. Va con los sucesos callejeros y con el agua limpia: si quitas uno de los dos, no sale. Solo jugando en solitario: en un servidor en línea y con amigos no ocurre.": [
@@ -20749,7 +20790,7 @@
 "Con sí, que es lo de serie, al pasar por donde ha caído otro jugador hace poco suena un eco y se oye qué le pasó: si le tumbó otro jugador, la policía, el agua o un accidente. Duran unos minutos. Con no, no suenan al pasar, aunque se pueden repasar en el menú En línea, La calle. Depende de que el servidor tenga los ecos.": [
 "juego/menus_juego.py"
 ],
-"Con sí, que es lo de serie, antes de cambiar la tarea a los marcados te pregunta si estás seguro y te dice cuántos son. Con no, se hace al momento. Depende de Dar tareas a varios.": [
+"Con sí, que es lo de serie, antes de cambiar la tarea a los marcados te pregunta si estás seguro y te dice cuántos son. Con no, se hace al momento.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, cada amistad y cada persona de tu vida social tiene gustos y disgustos que descubres hablando, y su cumpleaños, que se avisa la víspera. En el móvil, Gustos y cumpleaños de tu gente. Regalar lo que le gusta vale el doble, y en su cumpleaños, mucho más; lo que no soporta, resta. En su ficha, Hablarle de algo: una chispa si le encanta, un frenazo si no. Con no, nada de esto. En un servidor en línea no hay gustos ni cumpleaños.": [
@@ -20761,7 +20802,7 @@
 "Con sí, que es lo de serie, cada medianoche sale el Diario de Puerto Bravo con lo que pasó ayer: tus delitos que alguien vio, con tu descripción y nunca tu nombre, los tiroteos, los atracos, las carreras, las bodas y los nacimientos, el fútbol, el día de los comercios, el tiempo, las fiestas y lo que se dice en la calle. A veces exagera o se equivoca de barrio. Se compra en el quiosco del periódico o en el móvil y se lee por secciones. Las noticias tienen efecto: si dice que la policía vigilará un barrio, allí hay más patrullas unos días; unas rebajas llevan más gente a ese barrio. En la redacción pagas para tapar lo tuyo de mañana o airear algo contra otro, y hasta puedes comprar el periódico. Con no, el quiosco es como antes. En un servidor en línea no hay periódico de la mañana.": [
 "juego/menus_juego.py"
 ],
-"Con sí, que es lo de serie, cada narrador menos el de como siempre te da los buenos días por la mañana, a las ocho, con su frase y su sonido. Con no, se calla. Depende de Cómo vienen los sucesos.": [
+"Con sí, que es lo de serie, cada narrador menos el de como siempre te da los buenos días por la mañana, a las ocho, con su frase y su sonido. Con no, se calla.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, cada noche se escribe solo una entrada en tu diario, con lo que piensas de tu día: cambia de tono con tu estrés, tu fama, tu pareja, tus hijos y lo que ha pasado. Se lee en el móvil, por días. Con no, no se escribe. En un servidor en línea no hay diario.": [
@@ -20788,7 +20829,7 @@
 "Con sí, que es lo de serie, cuando detienen a uno de tu banda te llega un aviso al móvil con la comisaría, la fianza y el día del traslado a Monteferro. En Tu banda, en los tuyos detenidos, decides: pagar la fianza en persona en el mostrador de esa comisaría, mandarle un abogado (el de pago le saca al día siguiente; el de oficio, gratis, acorta la espera), esperar a que salga solo, o ir a por él: el día del traslado, cortarle el paso al furgón; antes, entrar en la comisaría. Son misiones jugadas, con agentes armados y la policía detrás. Sacarle sube su lealtad y la de toda la banda, más a tiros; dejarle tirado las baja, y quien sale muy quemado se va. Con no, una detención es unos días fuera y vuelve solo, como antes. En un servidor en línea, la banda la lleva el servidor.": [
 "juego/menus_juego.py"
 ],
-"Con sí, que es lo de serie, cuando el punto al que te lleva la baliza queda delante de ti, justo después del toque de la baliza suena un segundo tono, limpio y agudo: basta con girar hasta oírlo y seguir recto. Delante es hacia donde caminas o te has girado a pie, y hacia donde va el morro al volante. El ángulo que cuenta como de frente está en el editor de mods. Con no, la baliza suena como siempre. Depende de la baliza sonora. Al activarla se oye una muestra.": [
+"Con sí, que es lo de serie, cuando el punto al que te lleva la baliza queda delante de ti, justo después del toque de la baliza suena un segundo tono, limpio y agudo: basta con girar hasta oírlo y seguir recto. Delante es hacia donde caminas o te has girado a pie, y hacia donde va el morro al volante. El ángulo que cuenta como de frente está en el editor de mods. Con no, la baliza suena como siempre. Al activarla se oye una muestra.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, cuando la relación va muy en serio (mucha confianza y unas cuantas citas), en la ficha de tu pareja, en persona, le pides su coche. Puede decir que sí o que no: según lo que os queréis, la hora y si la última vez se lo devolviste mal. Si dice que sí, te da las llaves y su coche está aparcado al lado. No es tuyo: se lo devuelves en su ficha, con el coche cerca, antes del plazo. Si tiene golpes, está sin gasolina, llegas tarde o con la policía detrás, se enfada y la relación baja; si está como lo dejó, os acerca. Si te lo roban o lo destrozas, se enfada mucho y le pagas buena parte de lo que vale. Al revés, a veces te pide uno de los coches de tus garajes unos días. Hace falta la vida sentimental. En un servidor en línea no existe.": [
@@ -20818,7 +20859,7 @@
 "Con sí, que es lo de serie, el Museo del Mar y el Museo de la Ciencia se visitan sala por sala con su audioguía, con el planetario y con quien vaya contigo, como una cita; en la sala del pirata Tuerto hay pistas de su tesoro; se puede trabajar de conservador, con visitas guiadas, conservación, guardias de noche, exposiciones, tasaciones y ascensos; lo que encuentras buceando se dona o se vende al museo; y en el Cementerio de la Alameda está la tumba de tu padre, con sus flores y sus recuerdos, que llegan según avanza la historia. Para quien va por el lado oscuro, un golpe al museo con ayuda desde dentro. Con no, son monumentos, como antes. En un servidor en línea se visitan sin pagar; en uno de la versión 1.8.1 o posterior se trabaja de conservador y se vende al museo, pero el golpe es solo sin conexión.": [
 "juego/menus_juego.py"
 ],
-"Con sí, que es lo de serie, el tiempo variado trae también temporal en la costa, con olas contra el espigón, el ferry cerrado y el mar que golpea tu barco, y gota fría, con las calles inundadas unas horas: el coche se cala en los charcos, tu garaje puede coger agua y el seguro lo paga, o lo hinchas a tu riesgo, y el agua arrastra género de las tiendas, que se puede coger. Con no, nada de esto. Depende de Tiempo variado.": [
+"Con sí, que es lo de serie, el tiempo variado trae también temporal en la costa, con olas contra el espigón, el ferry cerrado y el mar que golpea tu barco, y gota fría, con las calles inundadas unas horas: el coche se cala en los charcos, tu garaje puede coger agua y el seguro lo paga, o lo hinchas a tu riesgo, y el agua arrastra género de las tiendas, que se puede coger. Con no, nada de esto.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, el vehículo vuelve con todas sus mejoras del taller. Con no, vuelve de serie, sin ellas, y el juego lo dice al contratar el seguro, al llevarse el vehículo y al devolverlo.": [
@@ -20836,10 +20877,10 @@
 "Con sí, que es lo de serie, en cada local que has tomado, desde el móvil en Propiedades o en el propio local, puedes ocuparte de su antiguo dueño: hacerle una visita y amenazarle, pagarle por su silencio, darle un susto, ofrecerle trabajo o una parte del negocio, o ir a por sus pandilleros en una misión. Cada dueño tiene su carácter y reacciona a su manera, y el rencor que te guarda baja o sube. Con no, el dueño solo guarda rencor, como antes. En un servidor en línea no hay.": [
 "juego/menus_juego.py"
 ],
-"Con sí, que es lo de serie, en conducción libre suena un tono cuando hay que frenar para tomar la próxima curva del GPS o para parar en el semáforo en rojo de delante: cuanto más hay que frenar, más agudo y más seguido. Si no suena, vas bien. Con no, no suena. Depende de la conducción libre. Al activarlo se oye una muestra.": [
+"Con sí, que es lo de serie, en conducción libre suena un tono cuando hay que frenar para tomar la próxima curva del GPS o para parar en el semáforo en rojo de delante: cuanto más hay que frenar, más agudo y más seguido. Si no suena, vas bien. Con no, no suena. Al activarlo se oye una muestra.": [
 "juego/menus_juego.py"
 ],
-"Con sí, que es lo de serie, en conducción libre y con un destino en el GPS, antes de cada giro suenan tres pitidos por el lado hacia el que hay que girar, el último más agudo: gira justo después del último. La primera vez el juego lo explica. Con no, solo te guían la voz del GPS y la baliza. Depende de la conducción libre. Al activarla se oye una muestra.": [
+"Con sí, que es lo de serie, en conducción libre y con un destino en el GPS, antes de cada giro suenan tres pitidos por el lado hacia el que hay que girar, el último más agudo: gira justo después del último. La primera vez el juego lo explica. Con no, solo te guían la voz del GPS y la baliza. Al activarla se oye una muestra.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, en el Teatro Principal de San Lucero, el Cine Avenida, el Cine de verano, el Cine Minero y la Taberna La Sirena hay cartelera: comedia, drama y musical; conciertos de pop, rock, flamenco, música clásica y ópera, cada uno sus días y a su hora. En la taquilla compras la entrada para ti o también para tu pareja, quien va contigo o un amigo, y la función se vive por partes y con sonido: el público, el telón o la orquesta que afina, cada parte con su música, las risas o los aplausos, el intermedio y el final, con la ovación y a veces un bis. Intro adelanta, N repite, Tabulador dice el momento y Escape sale. Sube el ánimo y acerca a quien va contigo. Ir al teatro y a un concierto son además planes de Vida social: se queda para una función de la cartelera y cuenta como una cita. Con no, los cines ponen su película como siempre. En un servidor en línea la entrada es gratis.": [
@@ -20884,7 +20925,7 @@
 "Con sí, que es lo de serie, en los bares, las tabernas y los casinos se juega a la brisca, a dos o a cuatro por parejas, y en casa con tu familia. Es de baraja española: tres cartas, la muestra que dice el triunfo y gana quien pasa de sesenta puntos. Con no, la brisca no sale.": [
 "juego/menus_juego.py"
 ],
-"Con sí, que es lo de serie, en los bares, las tabernas y los casinos se puede apostar antes de cada partida: cada uno pone lo mismo y quien gana se lo lleva; en un empate cada uno recupera lo suyo, y si la dejas a medias lo pierdes. En casa y en los torneos nunca se apuesta. Con no, se juega siempre sin dinero. Depende de que haya algún juego de mesa activado.": [
+"Con sí, que es lo de serie, en los bares, las tabernas y los casinos se puede apostar antes de cada partida: cada uno pone lo mismo y quien gana se lo lleva; en un empate cada uno recupera lo suyo, y si la dejas a medias lo pierdes. En casa y en los torneos nunca se apuesta. Con no, se juega siempre sin dinero.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, en los talleres se trabaja de mecánico jugando el turno: los coches llegan de uno en uno, el cliente cuenta la avería con sus palabras y la encuentras tú, de oído (arrancando, en una prueba por la calle), con la máquina de diagnosis o mirando; la reparación se hace paso a paso, con el elevador y la herramienta y la pieza buenas, elegidas de oído; entre coches hay teléfono, pedidos y compañeros; y clientes con prisa, tacaños, desconfiados, mayores o pandilleros. Paga base y prima, un contrato fijo de los talleres, y tu mano con la mecánica sube y abarata tus reparaciones. La grúa trae coches averiados de la carretera. En tu propio taller, el dinero es tuyo: mecánicos, máquinas, piezas, precios y fama, tus mejoras de tuneo montadas por ti, coches restaurados y, de noche, el desguace clandestino con su riesgo de redada. El turno rápido de ayudante sigue estando. Con no, los talleres son lo que eran. En un servidor en línea se trabaja de mecánico con su nómina, pero tu propio taller es solo sin conexión.": [
@@ -20923,7 +20964,7 @@
 "Con sí, que es lo de serie, se trabaja donde el mundo ya lo cuenta. En la Mina La Esperanza de Monteferro, turnos de mañana, tarde y noche: la jaula, las galerías de oído, los barrenos, la pega, el pico y las vagonetas, con el entibado que cruje, el grisú, el cansancio y los accidentes; es el trabajo mejor pagado, y mejora cuando la mina pasa a la cooperativa de los mineros. En la cooperativa de Villaseca, los jornales del tío Anselmo según la estación y el tiempo (arar y cosechar con el tractor, varear la aceituna, vendimiar y cargar sacos) y una parcela alquilada para sembrar, cuidar y vender tu cosecha. Y el ferry a Isla Tortuga: billete y travesía de pasajero, de marinero o, con la licencia, de patrón. Cada sitio tiene su contrato fijo. Con no, la mina, la cooperativa y la terminal del ferry son lo que eran. En un servidor en línea solo se viaja en el ferry de pasajero.": [
 "juego/menus_juego.py"
 ],
-"Con sí, que es lo de serie, si cobras un precio abusivo y la lealtad del barrio cae muy baja, el barrio se rebela: no paga ese día, tu fama baja y el barrio puede acabar en manos de quien lo quiera. Con no, no hay revueltas, aunque sigue habiendo quejas y cierres. Depende de Poner el precio de la protección.": [
+"Con sí, que es lo de serie, si cobras un precio abusivo y la lealtad del barrio cae muy baja, el barrio se rebela: no paga ese día, tu fama baja y el barrio puede acabar en manos de quien lo quiera. Con no, no hay revueltas, aunque sigue habiendo quejas y cierres.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, si el juego se cierra por un error, al volver a abrirlo te pregunta una vez si preparas el informe de aquel fallo. Con no, no pregunta: lo preparas cuando quieras desde aquí. Se cambia con las flechas izquierda y derecha.": [
@@ -20938,7 +20979,7 @@
 "Con sí, que es lo de serie, si estáis casados y rompéis (tu pareja descubre que la engañas, lo dejas tú o la relación se apaga), no se borra la boda: os separáis y seguís casados. Podéis reconciliaros, o pedir el divorcio con un abogado, de mutuo acuerdo o contencioso, y firmarlo en los juzgados, con su coste, el reparto según vuestro régimen económico (gananciales de serie) y, a veces, una pensión. Hasta el divorcio no puedes volver a casarte. Con no, una ruptura es como antes, como si no os hubierais casado. En un servidor en línea, como antes.": [
 "juego/menus_juego.py"
 ],
-"Con sí, que es lo de serie, si estás dentro de un local y fuera hay tiros o una explosión, suenan con su versión oída a través del muro y la ventana: graves, apagados y con el eco corto de la habitación. Con no, suenan como en la calle. Depende de Usar los sonidos extendidos del pack.": [
+"Con sí, que es lo de serie, si estás dentro de un local y fuera hay tiros o una explosión, suenan con su versión oída a través del muro y la ventana: graves, apagados y con el eco corto de la habitación. Con no, suenan como en la calle.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, si llevas un escáner de frecuencias, que se compra en algunas tiendas y bazares, o vas en un coche de la policía robado, cuando te buscan oyes la radio de la policía: un chasquido de la emisora y el lector dice lo que hablan. Describen tu vehículo y su color o tu ropa, hacia dónde vas y por qué calle, y avisan de los controles, los pinchos, los refuerzos y de cuando te pierden. Sirve para saber dónde te buscan. Funciona también en un servidor en línea, salvo lo que lleva allí el servidor.": [
@@ -20947,7 +20988,7 @@
 "Con sí, que es lo de serie, si os casasteis con la boda sencilla podéis celebrar después vuestra boda religiosa: se habla con el sacerdote de cualquier iglesia, se fija el día y se vive con su ceremonia aparte, la entrada, la homilía, los votos y los anillos. Seguís casados como estabais; sube el ánimo y la relación. Con no, quien ya está casado no puede, como antes.": [
 "juego/menus_juego.py"
 ],
-"Con sí, que es lo de serie, si prestas un vehículo a alguien de tu banda con poca lealtad, puede no volver: se queda con el vehículo y la mercancía y deja la banda. Con no, nadie se escapa. Depende de Prestar un vehículo.": [
+"Con sí, que es lo de serie, si prestas un vehículo a alguien de tu banda con poca lealtad, puede no volver: se queda con el vehículo y la mercancía y deja la banda. Con no, nadie se escapa.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, si vas a pie y te buscan mucho, la policía suelta un perro: se le oye ladrar y acercarse. Si te alcanza te muerde, vas más despacio un rato y a veces te tira al suelo. Se le despista subiendo a un vehículo, entrando en un edificio, metiéndote en el agua o corriendo lejos hasta que se cansa; si llevas pienso, a veces se para a comérselo. Herirle es delito. En un servidor con policía común no sale.": [
@@ -21195,13 +21236,13 @@
 "Con uno, ir con un solo acompañante no cambia nada.": [
 "editor/esquema.py"
 ],
-"Con varias balizas, suena el marcador que elijas como baliza en el móvil, Marcadores personales, si está en esta localidad. Depende de varias balizas a la vez. Al activarla se oye una muestra.": [
+"Con varias balizas, suena el marcador que elijas como baliza en el móvil, Marcadores personales, si está en esta localidad. Al activarla se oye una muestra.": [
 "juego/menus_juego.py"
 ],
-"Con varias balizas, suena quien va contigo: tu acompañante de la vida social, los de tu banda (primero los que te esperan) o, si no, un amigo en línea. Depende de varias balizas a la vez. Al activarla se oye una muestra.": [
+"Con varias balizas, suena quien va contigo: tu acompañante de la vida social, los de tu banda (primero los que te esperan) o, si no, un amigo en línea. Al activarla se oye una muestra.": [
 "juego/menus_juego.py"
 ],
-"Con varias balizas, suena tu casa de esta localidad, la más cercana si tienes varias. Depende de varias balizas a la vez. Al activarla se oye una muestra.": [
+"Con varias balizas, suena tu casa de esta localidad, la más cercana si tienes varias. Al activarla se oye una muestra.": [
 "juego/menus_juego.py"
 ],
 "Con varios es un triatlón: entre uno y otro hay una transición.": [
@@ -22793,7 +22834,7 @@
 "Cuando aciertas": [
 "editor/esquema_golpes_oficios.py"
 ],
-"Cuando alguien cumple su sueño, al cabo de un tiempo tiene otro, a corto o a largo plazo. Con a los pocos días, que es lo de serie, doce días del juego; con enseguida, cuatro; con al cabo de un mes, treinta; con nunca, no tiene más. Depende de Los sueños de la gente.": [
+"Cuando alguien cumple su sueño, al cabo de un tiempo tiene otro, a corto o a largo plazo. Con a los pocos días, que es lo de serie, doce días del juego; con enseguida, cuatro; con al cabo de un mes, treinta; con nunca, no tiene más.": [
 "juego/menus_juego.py"
 ],
 "Cuando alguien deje una nota o caiga por aquí, aparecerá en esta lista.": [
@@ -22888,6 +22929,9 @@
 ],
 "Cuando le das el dinero": [
 "editor/esquema.py"
+],
+"Cuando le das todo el dinero que le falta para su sueño, lo que tarda en hacerse realidad. Con unos días, que es lo de serie, de dos a cuatro días del juego de papeleo y preparativos, y luego te escribe para contártelo; con una semana, siete; con al momento, se cumple en el acto, como antes. Si se lo das sin estar con esa persona, es una transferencia, y lo que te dice llega por el móvil. Los días exactos están en los datos.": [
+"juego/menus_juego.py"
 ],
 "Cuando le sale bien una jugada": [
 "editor/esquema_ocio_mesa.py"
@@ -23669,7 +23713,7 @@
 "Cuántas pensiones se pagan": [
 "editor/esquema_mejoras.py"
 ],
-"Cuántas veces denuncia a la policía el antiguo dueño cuando le amenazas o le asustas: normal, que es lo de serie, pocas veces, a menudo o nunca. Una denuncia es una multa y búsqueda. Depende de Tener a raya al antiguo dueño.": [
+"Cuántas veces denuncia a la policía el antiguo dueño cuando le amenazas o le asustas: normal, que es lo de serie, pocas veces, a menudo o nunca. Una denuncia es una multa y búsqueda.": [
 "juego/menus_juego.py"
 ],
 "Cuántas veces hace falta": [
@@ -23777,7 +23821,7 @@
 "Cuánto más cuenta un delito por cada punto de antecedentes, por ciento": [
 "editor/esquema_honrado.py"
 ],
-"Cuánto más o menos fácil es que te roben o te despierte la policía al dormir en la calle. Con normal, que es lo de serie, lo de los datos; con bajo, la mitad; con alto, casi el doble. La lluvia, el frío y la manta no cambian. Depende de Dormir en la calle.": [
+"Cuánto más o menos fácil es que te roben o te despierte la policía al dormir en la calle. Con normal, que es lo de serie, lo de los datos; con bajo, la mitad; con alto, casi el doble. La lluvia, el frío y la manta no cambian.": [
 "juego/menus_juego.py"
 ],
 "Cuánto más salen los peces de más valor con el sonar, por ciento": [
@@ -23792,13 +23836,13 @@
 "Cuánto pesa": [
 "editor/esquema_noches.py"
 ],
-"Cuánto pesa el orgullo de cada cual al ofrecerle ayuda para su sueño. Siempre cuesta menos cuanto más os queréis y si es tu pareja, y más cuanto más le das. Con normal, que es lo de serie, lo de los datos; con poco, menos de la mitad; con mucho, la mitad más. Depende de Los sueños de la gente.": [
+"Cuánto pesa el orgullo de cada cual al ofrecerle ayuda para su sueño. Siempre cuesta menos cuanto más os queréis y si es tu pareja, y más cuanto más le das. Con normal, que es lo de serie, lo de los datos; con poco, menos de la mitad; con mucho, la mitad más.": [
 "juego/menus_juego.py"
 ],
 "Cuánto pesa el tráfico aéreo": [
 "editor/esquema_vuelo.py"
 ],
-"Cuánto pesa en el barrio lo que cobras de protección: quejas, negocios que cierran, denuncias, alianzas con otra banda y lealtad. Con normales, que es lo de serie, como está en los datos; con suaves, la mitad; con duras, bastante más; con ninguna, solo cambia el dinero. Las cifras se cambian en el editor de mods. Depende de Poner el precio de la protección.": [
+"Cuánto pesa en el barrio lo que cobras de protección: quejas, negocios que cierran, denuncias, alianzas con otra banda y lealtad. Con normales, que es lo de serie, como está en los datos; con suaves, la mitad; con duras, bastante más; con ninguna, solo cambia el dinero. Las cifras se cambian en el editor de mods.": [
 "juego/menus_juego.py"
 ],
 "Cuánto pesa en el mundo cómo te ven los vecinos y la calle. Apagado: todo como en versiones anteriores; el prestigio solo cuenta en la paga, el banco y la policía. Suave, que es lo de serie: en las tiendas te rebajan si te aprecian, hasta un {entero} por ciento, y te fían; donde te evitan te cobran algo más; los vecinos a veces encubren una falta pequeña; un negocio atendido rinde más y uno abandonado, algo menos; sin fama ni escolta, alguna banda puede pedir dinero a tu negocio; y si llevas doble vida, lo que se va sabiendo puede acabar en el periódico. Normal: lo mismo con toda su fuerza, y con mala fama o antecedentes la policía te para de vez en cuando. Exigente: todo pesa la mitad más y, donde te evitan, hay comercios que no te atienden. Lo que eliges tú, como un contrato fijo, un título, un crédito o mejorar un negocio, está siempre, con cualquier nivel. En un servidor en línea no cuenta.": [
@@ -23887,6 +23931,9 @@
 "Cuánto sube, por ciento": [
 "editor/esquema_trabajos_mundo.py"
 ],
+"Cuánto tarda en cumplirse un sueño pagado": [
+"juego/menus_juego.py"
+],
 "Cuánto te necesitan tus hijos": [
 "juego/menus_juego.py"
 ],
@@ -23924,13 +23971,13 @@
 "Cuántos como mucho en un encargo": [
 "editor/esquema_servidor_social.py"
 ],
-"Cuántos controles de policía y accidentes hay en los viajes con mercancía de los tuyos. Con normal, que es lo de serie, lo que dicen los datos; con bajo, la mitad; con alto, bastante más. Depende de Prestar un vehículo.": [
+"Cuántos controles de policía y accidentes hay en los viajes con mercancía de los tuyos. Con normal, que es lo de serie, lo que dicen los datos; con bajo, la mitad; con alto, bastante más.": [
 "juego/menus_juego.py"
 ],
 "Cuántos de los tuyos no cuentan": [
 "editor/esquema.py"
 ],
-"Cuántos días del juego duran el embarazo, la espera de la adopción y cada etapa de tus hijos. Con normal, que es lo de serie, el embarazo dura unos nueve días, un bebé lo es unos cuatro, la niñez unos diez y la adolescencia unos seis; luego es adulto. Con rápido, la mitad; con lento, el doble. Los días exactos están en los datos. Depende de Tener hijos.": [
+"Cuántos días del juego duran el embarazo, la espera de la adopción y cada etapa de tus hijos. Con normal, que es lo de serie, el embarazo dura unos nueve días, un bebé lo es unos cuatro, la niñez unos diez y la adolescencia unos seis; luego es adulto. Con rápido, la mitad; con lento, el doble. Los días exactos están en los datos.": [
 "juego/menus_juego.py"
 ],
 "Cuántos días dura la suspensión de empleo y sueldo al llegar al tope de apercibimientos: 1, 2, 3, 5, 7 o 14. De serie, 3. Con el curso de reciclaje, la mitad, redondeando hacia arriba. Solo se ve si al llegar al tope no te expulsan.": [
@@ -24581,7 +24628,7 @@
 "Cómo se ordenan los lugares en la lista del móvil, la L: en orden alfabético, que es como viene, o de más cerca a más lejos, para encontrar enseguida la gasolinera, el taller o el hospital más próximos. Dentro de la lista, el Tabulador, o el botón Vista, Crear o Share del mando, cambia de uno a otro.": [
 "juego/menus_juego.py"
 ],
-"Cómo se ordenan los tuyos en la lista de casillas: por rango, que es lo de serie, por nombre, por lealtad o por la tarea que tienen. Depende de Dar tareas a varios.": [
+"Cómo se ordenan los tuyos en la lista de casillas: por rango, que es lo de serie, por nombre, por lealtad o por la tarea que tienen.": [
 "juego/menus_juego.py"
 ],
 "Cómo se pilota: la ayuda de esta pantalla": [
@@ -24604,6 +24651,9 @@
 ],
 "Cómo se rolea aquí": [
 "juego/menus_enlinea.py"
+],
+"Cómo se toma asuntos internos lo que haces estando de servicio. Defenderte de quien te ataca, aunque no sea del aviso, y parar a los sospechosos nunca es falta. Con normal, que es lo de serie, un mismo lance cuenta como una sola falta, aunque dispares varias veces; solo te quitan la placa sin más por algo muy grave, como matar a alguien de la calle o agredir a otro agente. Con estricto, como antes: cada falta cuenta aparte y cualquier delito serio te quita la placa. Con tolerante, nada te quita la placa de golpe, todo se queda en apercibimientos, y de los excesos en un aviso solo cuenta abatir a quien se había rendido o no se resistía; parar a golpes a un conductor que no huía o detenerle cuando paró te lo dicen, pero no te lo apuntan. Al cerrar un aviso con un exceso, el juego te dice siempre qué hiciste de más. Solo jugando en solitario.": [
+"juego/menus_juego.py"
 ],
 "Cómo se va a llamar tu hija": [
 "juego/menus_familia.py"
@@ -25465,6 +25515,9 @@
 "De agente, al llegar al tope de apercibimientos": [
 "juego/menus_juego.py"
 ],
+"De agente, el rigor de asuntos internos": [
+"juego/menus_juego.py"
+],
 "De agente, los apercibimientos caducan": [
 "juego/menus_juego.py"
 ],
@@ -26042,6 +26095,9 @@
 ],
 "De servicio como policía, o a quien buscas por una recompensa: das el alto a quien tengas cerca. A quien se rinde se le esposa con el botón de interactuar, a su lado.": [
 "juego/mando.py"
+],
+"De servicio, defenderte de quien te ataca a esta distancia, aunque no sea del aviso, no es falta.": [
+"editor/esquema.py"
 ],
 "De servicio, el coche se engancha solo al pararte a su lado y se suelta al llegar al destino.": [
 "juego/vehiculos_calle.py",
@@ -27206,7 +27262,10 @@
 "Depende de para qué. Dime.": [
 "juego/respuestas_datos2.py"
 ],
-"Depende de {madres}: cuando según cómo la tengas no tiene efecto, no se ve en el menú, salvo que en Opciones pidas mostrar también las que ahora no tienen efecto.": [
+"Depende de {madres}: mientras por cómo tienes esa opción esta no tenga efecto, no sale en el menú, salvo que actives «Mostrar también las opciones que ahora no tienen efecto».": [
+"juego/opciones_dep.py"
+],
+"Depende de {madres}: mientras por cómo tienes esas opciones esta no tenga efecto, no sale en el menú, salvo que actives «Mostrar también las opciones que ahora no tienen efecto».": [
 "juego/opciones_dep.py"
 ],
 "Dependencia que crea cada toma": [
@@ -28337,6 +28396,10 @@
 "Detrás del mostrador, un cliente se va enfadado o sin comprar: un gruñido grave que baja.": [
 "juego/catalogo_sonidos.py"
 ],
+"Detuviste a un conductor que solo conducía mal y que paró cuando se lo pediste: tocaba multa o aviso.": [
+"juego/agente.py",
+"data/datos/vida.json"
+],
 "Detén el barco antes de bucear.": [
 "juego/menus_extra.py"
 ],
@@ -28519,6 +28582,7 @@
 "juego/menus_juego.py"
 ],
 "Diario: lo que ha pasado y repetir misiones": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Dibujas los planos en una servilleta del hotel, con una puerta trasera que solo conoces tú. Pell la dobla y te desliza un sobre grueso.": [
@@ -30255,6 +30319,9 @@
 "Días hacia atrás de los delitos que entran en la causa": [
 "editor/esquema_justicia.py"
 ],
+"Días hasta cumplirse un sueño pagado, en una semana": [
+"editor/esquema_social_foro.py"
+],
 "Días hasta el juicio si te cogen o te entregas tras no ir": [
 "editor/esquema_justicia.py"
 ],
@@ -30357,6 +30424,12 @@
 ],
 "Días más que tarda en caducar un antecedente de cárcel": [
 "editor/esquema_justicia.py"
+],
+"Días máximos hasta cumplirse un sueño pagado, en unos días": [
+"editor/esquema_social_foro.py"
+],
+"Días mínimos hasta cumplirse un sueño pagado, en unos días": [
+"editor/esquema_social_foro.py"
 ],
 "Días para contestar a la oferta": [
 "editor/esquema_locales.py"
@@ -30744,6 +30817,7 @@
 "editor/esquema_familia_peligro.py"
 ],
 "Dónde está mi vehículo": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Dónde está quien sabe algo": [
@@ -31456,6 +31530,7 @@
 "editor/esquema_poder.py"
 ],
 "El Muelle, la red social: {n} seguidores": [
+"juego/menus_juego.py",
 "juego/menus_vida_prot.py"
 ],
 "El Museo del Mar y el Museo de la Ciencia: visitas guiadas, conservación y guardias de noche. Empleo de confianza: piden la ficha limpia.": [
@@ -31719,7 +31794,8 @@
 "data/datos/misiones_extra2.json"
 ],
 "El agua: {kilos} sacados. Bolsa de basura: {n} de {max}": [
-"juego/limpieza.py"
+"juego/limpieza.py",
+"juego/menus_juego.py"
 ],
 "El aguante del rival": [
 "editor/esquema_golpes_oficios.py"
@@ -32654,6 +32730,10 @@
 "El coche de tu pareja: números y frases": [
 "editor/esquema_social_foro.py",
 "editor/esquema_social_foro.py"
+],
+"El coche de un conductor que no huía quedó destrozado con él dentro.": [
+"juego/agente.py",
+"data/datos/vida.json"
 ],
 "El coche de {cliente}": [
 "juego/taller_red.py"
@@ -35450,7 +35530,7 @@
 "El plato se quema un poco": [
 "editor/esquema.py"
 ],
-"El plazo para devolverle el coche a tu pareja. Con medio día, que es lo de serie, diez horas del juego; con unas horas, cuatro; con un día entero, veinticuatro. Dos horas antes te lo recuerda. Los números están en los datos. Depende de Tu pareja te presta su coche.": [
+"El plazo para devolverle el coche a tu pareja. Con medio día, que es lo de serie, diez horas del juego; con unas horas, cuatro; con un día entero, veinticuatro. Dos horas antes te lo recuerda. Los números están en los datos.": [
 "juego/menus_juego.py"
 ],
 "El pleno": [
@@ -35911,7 +35991,7 @@
 "El ring, en el centro del pabellón. Al terminar el combate vuelves a la puerta del gimnasio.": [
 "data/datos/mapas/arena.json"
 ],
-"El ritmo de los sucesos callejeros: atracos, peleas, maletines perdidos y los demás. Con como siempre, que es lo de serie, salen como hasta ahora. Con tranquilo, salen pocos y muy espaciados, y menos de los violentos. Con en escalada, la tensión sube y baja en una curva de unas horas del reloj del juego: en lo alto salen más seguidos y más atracos y peleas, en lo bajo más objetos perdidos, y al final de cada curva hay un respiro sin sucesos. Con loco, azar puro: a veces dos seguidos y a veces nada en mucho rato. En un servidor en línea funciona igual. Depende de los sucesos callejeros al azar.": [
+"El ritmo de los sucesos callejeros: atracos, peleas, maletines perdidos y los demás. Con como siempre, que es lo de serie, salen como hasta ahora. Con tranquilo, salen pocos y muy espaciados, y menos de los violentos. Con en escalada, la tensión sube y baja en una curva de unas horas del reloj del juego: en lo alto salen más seguidos y más atracos y peleas, en lo bajo más objetos perdidos, y al final de cada curva hay un respiro sin sucesos. Con loco, azar puro: a veces dos seguidos y a veces nada en mucho rato. En un servidor en línea funciona igual.": [
 "juego/menus_juego.py"
 ],
 "El roce de la arpillera y un golpe sordo y pesado: cargas un saco, o guardas tu cosecha.": [
@@ -35996,6 +36076,10 @@
 ],
 "El sargento se ríe y dice que el capitán Briggs paga bien por las cosas que no se cuentan. Que paga desde hace dos inviernos, cada mes, como un reloj.": [
 "data/mods/new_calder.json"
+],
+"El sargento te lo dice a la cara, pero no lo apunta. Que no se repita.": [
+"juego/agente.py",
+"data/datos/vida.json"
 ],
 "El sargento te tira las llaves: «El de la puerta es el tuyo. Y devuélvelo entero».": [
 "juego/agente.py",
@@ -38408,7 +38492,7 @@
 "En el mercado, a pie": [
 "data/datos/golpes_oficios.json"
 ],
-"En el mus, los compañeros se avisan por señas de lo mejor que llevan: dos reyes, duples, la treinta y una. Con sí, que es lo de serie, al empezar los lances el juego te dice la seña que te hace tu compañero, y está en el menú de la partida. Con no, juegas sin saber lo que lleva. Depende del mus.": [
+"En el mus, los compañeros se avisan por señas de lo mejor que llevan: dos reyes, duples, la treinta y una. Con sí, que es lo de serie, al empezar los lances el juego te dice la seña que te hace tu compañero, y está en el menú de la partida. Con no, juegas sin saber lo que lleva.": [
 "juego/menus_juego.py"
 ],
 "En el móvil": [
@@ -40632,6 +40716,7 @@
 ],
 "Encargos y oficios": [
 "juego/golpes_oficios.py",
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Encarna": [
@@ -43775,6 +43860,7 @@
 ],
 "Estadísticas": [
 "juego/menus_juego.py",
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Estafa a una aseguradora": [
@@ -45137,6 +45223,18 @@
 "juego/ferrocarril.py",
 "data/datos/ferrocarril.json"
 ],
+"Exceso: abatir a quien se había rendido": [
+"editor/esquema.py"
+],
+"Exceso: destrozar el coche de quien no huía": [
+"editor/esquema.py"
+],
+"Exceso: detener al conductor que paró": [
+"editor/esquema.py"
+],
+"Exceso: parar a golpes a quien no huía": [
+"editor/esquema.py"
+],
 "Exclusiva: {banda} controla el trapicheo de {barrio}. La policía promete mano dura en el barrio.": [
 "juego/periodico.py",
 "data/datos/mundo_cuenta.json"
@@ -45191,6 +45289,7 @@
 "juego/orientacion.py"
 ],
 "Exploración: ": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Explorador": [
@@ -45203,6 +45302,7 @@
 "juego/pantallas.py"
 ],
 "Explorar el mapa con el cursor": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Explosivo": [
@@ -48899,6 +48999,9 @@
 "Gravedad máxima de la falta que encubren": [
 "editor/esquema_honrado.py"
 ],
+"Gravedad que te quita la placa sin más, con el rigor normal": [
+"editor/esquema.py"
+],
 "Grisú": [
 "data/datos/foro_183.json"
 ],
@@ -49616,6 +49719,7 @@
 ],
 "Habilidades y logros": [
 "juego/menus_extra.py",
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Habitaciones con chimenea y desayuno de pueblo.": [
@@ -52581,6 +52685,9 @@
 "Hoy es el día {dia} desde que volviste, que se dice pronto.": [
 "juego/charla.py"
 ],
+"Hoy es el día {hoy}.": [
+"juego/agente.py"
+],
 "Hoy es fiesta: las calles están llenas de gente y hay menos coches.": [
 "juego/azar.py"
 ],
@@ -54644,6 +54751,7 @@
 ],
 "Inventario": [
 "juego/menus_juego.py",
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Inventarla": [
@@ -55420,6 +55528,7 @@
 "juego/ocio_mesa.py"
 ],
 "Jugar con amigos": [
+"juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_online.py"
@@ -57371,7 +57480,7 @@
 "La distancia de seguridad se mide en segundos: cuando el de delante pase por una farola, cuenta dos segundos hasta que pases tú. Con lluvia, el doble.": [
 "data/datos/estadio_universidad.json"
 ],
-"La distancia, en metros, desde la que un disparo o una explosión suena con su versión lejana. De 60 a 300; de serie, 120. Depende de Disparos y explosiones oídos de lejos.": [
+"La distancia, en metros, desde la que un disparo o una explosión suena con su versión lejana. De 60 a 300; de serie, 120.": [
 "juego/menus_juego.py"
 ],
 "La doble vida. Ciento cincuenta euros cada noche y el respeto de Los Calaveras. Si se sabe, se acabó el aprecio del barrio.": [
@@ -59544,7 +59653,7 @@
 "La relación": [
 "editor/esquema_golpes_oficios.py"
 ],
-"La relación que hace falta con alguien que no es tu pareja para pedirle que te lleve. Con normal, que es lo de serie, la que dicen los datos; con baja, algo más de la mitad; con alta, la mitad más. Tu pareja siempre puede. Depende de Quién te puede llevar en coche.": [
+"La relación que hace falta con alguien que no es tu pareja para pedirle que te lleve. Con normal, que es lo de serie, la que dicen los datos; con baja, algo más de la mitad; con alta, la mitad más. Tu pareja siempre puede.": [
 "juego/menus_juego.py"
 ],
 "La relación va de menos cien a cien. Aparte, cada baja la empeora como siempre.": [
@@ -61908,6 +62017,10 @@
 "Le haces un {n} por ciento de descuento. Ahora, el precio: ¿cuánto es, con el descuento?": [
 "juego/dependiente.py"
 ],
+"Le haces una transferencia a {n}. Al rato te llama, con la voz rota: «No sé qué decir. Gracias.»": [
+"juego/suenos.py",
+"data/datos/social_foro.json"
+],
 "Le haces una visita a {dueno}. Escucha sin levantar la vista y, al final, asiente: no va a dar problemas.": [
 "juego/antiguo_dueno.py",
 "data/datos/foro_banda.json"
@@ -63006,6 +63119,7 @@
 "juego/menus_extra.py"
 ],
 "Llamar al 112, emergencias": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Llamar al funcionario": [
@@ -64978,7 +65092,7 @@
 "Lo que baja la nota de un coche un mal diagnóstico": [
 "editor/esquema_talleres.py"
 ],
-"Lo que baja la relación por cada cosa que no le gusta al devolverle el coche: golpes, sin gasolina, tarde o con la policía detrás, y si lo pierdes. Con normal, que es lo de serie, lo de los datos; con poco, la mitad; con mucho, casi el doble. Depende de Tu pareja te presta su coche.": [
+"Lo que baja la relación por cada cosa que no le gusta al devolverle el coche: golpes, sin gasolina, tarde o con la policía detrás, y si lo pierdes. Con normal, que es lo de serie, lo de los datos; con poco, la mitad; con mucho, casi el doble.": [
 "juego/menus_juego.py"
 ],
 "Lo que baja la sospecha en la nave del puerto": [
@@ -68805,6 +68919,9 @@
 "Los puntos de las bazas ganadas. El as vale 11; el tres, 10; el rey, 4; el caballo, 3; la sota, 2; las demás, nada.": [
 "juego/ocio_mesa.py"
 ],
+"Los puntos del delito, sin contar el modo de policía más dura: matar a alguien de la calle son 4 y agredir a un agente, 6. Con el rigor estricto basta con 2; con el tolerante, nunca.": [
+"editor/esquema.py"
+],
 "Los puntos son coordenadas, no cruces": [
 "editor/esquema.py"
 ],
@@ -69338,6 +69455,7 @@
 ],
 "Lotería. ": [
 "juego/loteria.py",
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Lotería: ": [
@@ -69651,6 +69769,7 @@
 "juego/menus_juego.py"
 ],
 "Lugares y GPS": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Lugares, «{get}»": [
@@ -70265,6 +70384,7 @@
 "editor/esquema_agenda_ayudas.py"
 ],
 "Marcadores personales": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Marcadores personales: {n}": [
@@ -71741,6 +71861,9 @@
 "editor/esquema_golpes.py"
 ],
 "Metros a los que alejarse de un aviso ya empezado lo da por perdido": [
+"editor/esquema.py"
+],
+"Metros a los que alguien que te ataca justifica la fuerza": [
 "editor/esquema.py"
 ],
 "Metros a los que alguien te ve poner una mina": [
@@ -73338,6 +73461,7 @@
 "juego/respuestas_datos1.py"
 ],
 "Mis vehículos": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Mis vehículos y chófer": [
@@ -73466,6 +73590,7 @@
 "juego/menus_vida.py"
 ],
 "Misiones disponibles": [
+"juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
@@ -76413,6 +76538,9 @@
 "editor/esquema_crimen_memoria.py"
 ],
 "No acepta tu ayuda": [
+"editor/esquema_social_foro.py"
+],
+"No acepta tu ayuda desde lejos": [
 "editor/esquema_social_foro.py"
 ],
 "No aceptas: la otra pareja se lleva un tanto, o lo último que se había querido.": [
@@ -80074,6 +80202,7 @@
 ],
 "Objetivo actual": [
 "juego/menus_juego.py",
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Objetivo con escolta motorizada": [
@@ -80430,6 +80559,9 @@
 "editor/esquema_aliento_motos.py"
 ],
 "Opciones, Cuánto se enfada si le devuelves mal el coche.": [
+"editor/esquema_social_foro.py"
+],
+"Opciones, Cuánto tarda en cumplirse un sueño pagado. Entre el mínimo y el máximo, al azar.": [
 "editor/esquema_social_foro.py"
 ],
 "Opciones, Cuánto te necesitan tus hijos: 1 es lo normal.": [
@@ -82782,6 +82914,10 @@
 "juego/noches.py",
 "data/datos/noches.json"
 ],
+"Paraste a golpes a un conductor que solo conducía mal: tocaba ponerse detrás con la sirena hasta que parase.": [
+"juego/agente.py",
+"data/datos/vida.json"
+],
 "Parcela labrada: lo que siembres crecerá con más fuerza. Son las {hora}.": [
 "juego/menus_trabajos_mundo.py"
 ],
@@ -83739,6 +83875,7 @@
 "juego/sistemas.py"
 ],
 "Pedir comida a domicilio": [
+"juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
@@ -85546,6 +85683,7 @@
 "juego/menus_poder.py"
 ],
 "Política municipal: ": [
+"juego/menus_juego.py",
 "juego/menus_poder.py"
 ],
 "Política municipal: elecciones y pleno": [
@@ -88368,6 +88506,7 @@
 "juego/menus_imperio.py"
 ],
 "Propiedades": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Propiedades, negocios y bandas": [
@@ -89090,6 +89229,9 @@
 "Pulsa Intro para continuar el viaje.": [
 "juego/partida.py",
 "juego/partida.py"
+],
+"Pulsa Intro para darle una ración, si está a tu lado.": [
+"juego/menus_juego.py"
 ],
 "Pulsa Intro para elegir barco y zarpar.": [
 "juego/partida.py"
@@ -90730,7 +90872,7 @@
 "Qué pasa": [
 "editor/esquema_tren.py"
 ],
-"Qué pasa cuando, de agente, llegas al tope de apercibimientos por faltas estando de servicio. Con expulsión, lo de antes: te quitan la placa, no puedes volver a ingresar en unos días y empiezas desde agente en prácticas. Con suspensión de empleo y sueldo, que es lo de serie, no puedes entrar de servicio los días que elijas debajo; luego vuelves con tu rango y tu historial, y sin apercibimientos. Con suspensión más corta y un curso, la suspensión dura la mitad, pero para volver tienes que hacer un curso de reciclaje de unas horas en cualquier comisaría. Un delito grave de servicio te quita la placa siempre. Depende del modo de trabajar de policía. Solo jugando en solitario.": [
+"Qué pasa cuando, de agente, llegas al tope de apercibimientos por faltas estando de servicio. Con expulsión, lo de antes: te quitan la placa, no puedes volver a ingresar en unos días y empiezas desde agente en prácticas. Con suspensión de empleo y sueldo, que es lo de serie, no puedes entrar de servicio los días que elijas debajo; luego vuelves con tu rango y tu historial, y sin apercibimientos. Con suspensión más corta y un curso, la suspensión dura la mitad, pero para volver tienes que hacer un curso de reciclaje de unas horas en cualquier comisaría. Un delito muy grave de servicio te quita la placa sin más, según «De agente, el rigor de asuntos internos». Solo jugando en solitario.": [
 "juego/menus_juego.py"
 ],
 "Qué patrón viene la semana siguiente": [
@@ -95447,6 +95589,9 @@
 "Salvas un vehículo en llamas": [
 "editor/esquema_vehiculos_calle.py"
 ],
+"Salvo con el rigor estricto.": [
+"editor/esquema.py"
+],
 "Salvo que su ficha diga otra cosa.": [
 "editor/esquema.py"
 ],
@@ -96145,6 +96290,9 @@
 "data/datos/crimen_memoria.json"
 ],
 "Se cumple con tu ayuda": [
+"editor/esquema_social_foro.py"
+],
+"Se cumple con tu ayuda y te lo cuenta por el móvil": [
 "editor/esquema_social_foro.py"
 ],
 "Se cumplen en orden.": [
@@ -97782,6 +97930,9 @@
 "Segundos en los que hay que empujar esas veces": [
 "editor/esquema_accesibilidad.py"
 ],
+"Segundos en los que un mismo lance cuenta como una sola falta": [
+"editor/esquema.py"
+],
 "Segundos en que una ráfaga de disparos cuenta como un solo delito": [
 "editor/esquema.py"
 ],
@@ -98643,6 +98794,7 @@
 "juego/menus_juego.py"
 ],
 "Servicios: vehículo, chófer, guardaespaldas, ambulancia y taxi": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Servidor": [
@@ -99183,7 +99335,7 @@
 "Si los Varrone se quedan sin dinero, Piccola Irpinia se va a llenar de cuchillos. Vamos al banco, Isaac, que hoy no espera nadie.": [
 "data/mods/new_calder.json"
 ],
-"Si los apercibimientos se borran con el tiempo. Con nunca, lo de antes: se acumulan hasta el tope. Con despacio, se borra uno cada {sl} avisos resueltos sin faltas o cada {dl} días sin ninguna falta; con normal, que es lo de serie, cada {sn} avisos o cada {dn} días; con deprisa, cada {sr} avisos o cada {dr} días. Lo que pase antes. Las cifras se cambian en el editor de mods. Depende del modo de trabajar de policía.": [
+"Si los apercibimientos se borran con el tiempo. Con nunca, lo de antes: se acumulan hasta el tope. Con despacio, se borra uno cada {sl} avisos resueltos sin faltas o cada {dl} días sin ninguna falta; con normal, que es lo de serie, cada {sn} avisos o cada {dn} días; con deprisa, cada {sr} avisos o cada {dr} días. Lo que pase antes. Las cifras se cambian en el editor de mods.": [
 "juego/menus_juego.py"
 ],
 "Si los estibadores no cobran, mañana arde el puerto entero. Vamos al banco, Isaac, que hoy no espera nadie.": [
@@ -100584,7 +100736,7 @@
 "Solo con preservativo": [
 "editor/esquema.py"
 ],
-"Solo con un pack extendido. Con sí, que es lo de serie, el juego usa lo que el pack trae de más: los disparos y las explosiones oídos de lejos, los oídos desde dentro de un local y los pitidos de oídos, cada cosa según sus opciones de debajo. Con no, el pack suena como uno normal. Depende de Pack de sonidos: solo se ve con un pack extendido.": [
+"Solo con un pack extendido. Con sí, que es lo de serie, el juego usa lo que el pack trae de más: los disparos y las explosiones oídos de lejos, los oídos desde dentro de un local y los pitidos de oídos, cada cosa según sus opciones de debajo. Con no, el pack suena como uno normal.": [
 "juego/menus_juego.py"
 ],
 "Solo conducía mal y ha parado cuando se lo has pedido: detenerle es pasarse, y te lo apuntarán.": [
@@ -100662,7 +100814,7 @@
 "Solo el nombre del fármaco": [
 "data/datos/estadio_universidad.json"
 ],
-"Solo en conducción libre, yendo por una calle. Con el motor se va hacia el borde, el sonido de tu motor se desplaza hacia el lado del carril al que te acercas: a la derecha, el bordillo; a la izquierda, la línea del centro; y del todo a la izquierda si invades el carril contrario. En el centro del carril suena en medio. Con un toque desde el borde, el motor no se mueve y suena un toque corto desde ese lado, más seguido cuanto más te desvías. Con no, que es lo de serie, nada de esto. En los cruces y en diagonal no suena. Depende de la conducción libre. Cámbialo con las flechas izquierda y derecha; los números, en el editor de mods.": [
+"Solo en conducción libre, yendo por una calle. Con el motor se va hacia el borde, el sonido de tu motor se desplaza hacia el lado del carril al que te acercas: a la derecha, el bordillo; a la izquierda, la línea del centro; y del todo a la izquierda si invades el carril contrario. En el centro del carril suena en medio. Con un toque desde el borde, el motor no se mueve y suena un toque corto desde ese lado, más seguido cuanto más te desvías. Con no, que es lo de serie, nada de esto. En los cruces y en diagonal no suena. Cámbialo con las flechas izquierda y derecha; los números, en el editor de mods.": [
 "juego/menus_juego.py"
 ],
 "Solo en conducción libre.": [
@@ -101517,10 +101669,10 @@
 "Su sueño no es un vehículo.": [
 "juego/suenos.py"
 ],
-"Su sueño se cumple al momento, si lo acepta.": [
-"juego/social_foro.py"
-],
 "Su sueño: {sueno}. Lleva ahorrado {ahorro} de {total} euros.": [
+"juego/suenos.py"
+],
+"Su sueño: {sueno}. Ya tiene todo el dinero y lo está preparando: se cumple en {d}.": [
 "juego/suenos.py"
 ],
 "Su tipo: da la ayuda de la enciclopedia, cuánto afecta, las frases de cada fase y con qué se suma al mezclar.": [
@@ -102481,6 +102633,7 @@
 "juego/menus_adultos.py"
 ],
 "Sustancias y mercancía": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Sustancias y trapicheo, solo con el contenido para adultos": [
@@ -104672,6 +104825,9 @@
 "juego/encuentros.py",
 "data/datos/vida.json"
 ],
+"Te llama {n}: «Te lo agradezco, pero no puedo aceptarlo.» Y te devuelve el dinero.": [
+"data/datos/social_foro.json"
+],
 "Te llama {quien}: «Te vi en {donde}. No quiero problemas: {euros} euros y me olvido. Tienes {dias} días.» Está en el móvil, en Lo que sé de la gente.": [
 "juego/poder.py",
 "data/datos/poder.json"
@@ -104733,6 +104889,13 @@
 ],
 "Te llega un aviso de avería": [
 "editor/esquema_talleres.py"
+],
+"Te llega un mensaje de {n} nada más recibir tu transferencia: «¿De verdad? Te lo devolveré algún día. Te lo juro.»": [
+"data/datos/social_foro.json"
+],
+"Te llega un mensaje de {n}: su sueño, {sueno}, ya es de verdad. «Sin ti no lo habría conseguido. La próxima vez que nos veamos, te debo un abrazo.»": [
+"juego/suenos.py",
+"data/datos/social_foro.json"
 ],
 "Te llega un mensaje de {n}: «Voy para allá. En {cuanto} estoy contigo.»": [
 "juego/recogida.py",
@@ -105406,7 +105569,10 @@
 "Te quitan la plaza de {nombre_lugar}, que estaba vacía.": [
 "juego/vuelo.py"
 ],
-"Te quitaron la placa. No puedes volver a presentarte hasta el día {v}.": [
+"Te quitaron la placa. Podrás volver a presentarte a partir del día {v}: hoy es el día {hoy}, así que falta 1 día.": [
+"juego/agente.py"
+],
+"Te quitaron la placa. Podrás volver a presentarte a partir del día {v}: hoy es el día {hoy}, así que faltan {n} días.": [
 "juego/agente.py"
 ],
 "Te quitas el problema de encima. Hoy.": [
@@ -106338,6 +106504,7 @@
 "juego/menus_extra.py"
 ],
 "Territorios: guerras de barrio": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Tertulia de la radio": [
@@ -108504,7 +108671,7 @@
 "Tras un cierre inesperado, ofrecer preparar el informe": [
 "juego/menus_registro.py"
 ],
-"Tras un disparo o una explosión muy cerca de ti, suena uno de los pitidos de oídos del pack: un tono agudo y limpio que se apaga en unos segundos, al centro y sin eco. Con normal, que es lo de serie, con un estallido cercano; con solo muy cerca, solo si es casi encima; con a menudo, también algo más lejos; con no, nunca. Suena uno a la vez. Va aparte de Oído amortiguado, que apaga el mundo un momento. Depende de Usar los sonidos extendidos del pack.": [
+"Tras un disparo o una explosión muy cerca de ti, suena uno de los pitidos de oídos del pack: un tono agudo y limpio que se apaga en unos segundos, al centro y sin eco. Con normal, que es lo de serie, con un estallido cercano; con solo muy cerca, solo si es casi encima; con a menudo, también algo más lejos; con no, nunca. Suena uno a la vez. Va aparte de Oído amortiguado, que apaga el mundo un momento.": [
 "juego/menus_juego.py"
 ],
 "Tras una pared o un vehículo parado. A cubierto te alcanzan mucho menos; si te mueves, sales.": [
@@ -109181,6 +109348,7 @@
 "juego/ciudad_viva.py"
 ],
 "Tu carrera: vida honrada y vida delictiva": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Tu cartera vale {int} euros: {balance_txt}. Dividendos cobrados: {get} euros": [
@@ -109842,6 +110010,7 @@
 "juego/menus_extra.py"
 ],
 "Tu perro. ": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Tu perro: que busque por el olfato": [
@@ -110205,6 +110374,7 @@
 "data/datos/trucos.json"
 ],
 "Tus conocidos: {len}": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Tus contactos de la cárcel": [
@@ -115535,6 +115705,9 @@
 "editor/esquema.py",
 "editor/esquema.py",
 "editor/esquema.py",
+"editor/esquema.py",
+"editor/esquema.py",
+"editor/esquema.py",
 "editor/esquema_acustica.py",
 "editor/esquema_estadio_universidad.py",
 "editor/esquema_golpes_oficios.py",
@@ -115611,7 +115784,13 @@
 "Una por línea. Para la compañía de pago y el pase privado.": [
 "editor/esquema_sustancias.py"
 ],
+"Una por línea. Se dice detrás de la frase de asuntos internos al cerrar el aviso.": [
+"editor/esquema.py"
+],
 "Una por línea. Se dice detrás de la suspensión cuando lleva curso.": [
+"editor/esquema.py"
+],
+"Una por línea. Se dice detrás del motivo.": [
 "editor/esquema.py"
 ],
 "Una por línea. Se dicen en otro orden en cada examen.": [
@@ -118993,16 +119172,19 @@
 "juego/menus_juego.py"
 ],
 "Vida sentimental: conocer a alguien, citas, compromiso y boda": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Vida social": [
 "juego/menus_adultos.py"
 ],
 "Vida social: relaciones": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Vida, reputación y consecuencias": [
 "juego/menus_honrado.py",
+"juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
@@ -119792,6 +119974,7 @@
 "juego/mando.py"
 ],
 "Volver al objetivo: marcarlo en el GPS y en el radar": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "Volver al taller": [
@@ -121268,6 +121451,9 @@
 "juego/poder.py",
 "data/datos/poder.json"
 ],
+"Ya lo tiene todo y lo prepara unos días": [
+"editor/esquema_social_foro.py"
+],
 "Ya lo tienes todo aprobado.": [
 "juego/universidad.py",
 "juego/universidad.py"
@@ -122664,6 +122850,9 @@
 "agresivo": [
 "juego/ocio.py"
 ],
+"agresión": [
+"juego/combate.py"
+],
 "agresión a un agente": [
 "juego/combate.py"
 ],
@@ -122721,6 +122910,9 @@
 ],
 "al límite": [
 "juego/mente.py"
+],
+"al momento": [
+"juego/menus_juego.py"
 ],
 "al par": [
 "juego/ocio_juegos.py"
@@ -124883,6 +125075,7 @@
 "juego/enlinea.py"
 ],
 "disparos en la vía pública": [
+"juego/agente.py",
 "juego/combate.py"
 ],
 "divorcio de {get} a {get2} euros": [
@@ -127143,6 +127336,9 @@
 "juego/faenas.py"
 ],
 "estrictas": [
+"juego/menus_juego.py"
+],
+"estricto": [
 "juego/menus_juego.py"
 ],
 "estudiante": [
@@ -130342,6 +130538,7 @@
 "editor/esquema_golpes_oficios.py"
 ],
 "matar a quien no te atacaba": [
+"juego/agente.py",
 "juego/combate.py"
 ],
 "mataste a su jefe y ahora manda él": [
@@ -130932,6 +131129,7 @@
 "juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py",
+"juego/menus_juego.py",
 "juego/menus_justicia.py",
 "juego/menus_online.py",
 "juego/menus_registro.py",
@@ -131134,6 +131332,7 @@
 "juego/golpes_oficios.py",
 "juego/golpes_oficios.py",
 "juego/golpes_oficios.py",
+"juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py",
@@ -132762,6 +132961,7 @@
 "juego/rivales.py"
 ],
 "siempre": [
+"juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
 "sientas un rato": [
@@ -133013,6 +133213,9 @@
 "juego/familia_peligro.py"
 ],
 "solo se defienden si la policía os dispara": [
+"juego/menus_juego.py"
+],
+"solo si la voz va en otro idioma": [
 "juego/menus_juego.py"
 ],
 "solo si se lo pides tú": [
@@ -133667,6 +133870,9 @@
 "juego/menus_enlinea.py"
 ],
 "todos normales": [
+"juego/menus_juego.py"
+],
+"tolerante": [
 "juego/menus_juego.py"
 ],
 "tomada de una variable de entorno": [
@@ -135024,6 +135230,9 @@
 "una sardina": [
 "data/datos/armas.json"
 ],
+"una semana": [
+"juego/menus_juego.py"
+],
 "una señal en rojo rebasada": [
 "juego/ferrocarril.py"
 ],
@@ -135140,6 +135349,9 @@
 ],
 "unos disparos": [
 "data/datos/crimen_memoria.json"
+],
+"unos días": [
+"juego/menus_juego.py"
 ],
 "unos gemelos de oro": [
 "juego/mochila.py",
@@ -139980,6 +140192,7 @@
 "juego/divorcio.py",
 "juego/imperio.py",
 "juego/justicia.py",
+"juego/suenos.py",
 "juego/tactica.py",
 "juego/vida_protagonista.py"
 ],
@@ -141583,6 +141796,10 @@
 "juego/duelos.py",
 "data/datos/golpes_oficios.json"
 ],
+"{n} te devuelve la transferencia con un mensaje: «No. Esto lo quiero conseguir yo, ¿entiendes?»": [
+"juego/suenos.py",
+"data/datos/social_foro.json"
+],
 "{n} te devuelve tu {coche} con un arañazo en la puerta: «Lo siento muchísimo, de verdad.» Está en el garaje de {casa}.": [
 "juego/coche_pareja.py",
 "data/datos/social_foro.json"
@@ -142880,6 +143097,9 @@
 ],
 "{perro} mueve el rabo y se aprieta contra tu pierna.": [
 "juego/extras3.py"
+],
+"{perro} no está a tu lado. Llámalo desde «Tu perro», en el móvil, y dale de comer cuando llegue.": [
+"juego/menus_juego.py"
 ],
 "{perro} no está aquí ahora mismo: vuelve contigo en cuanto pises tierra": [
 "juego/menus_extra.py"

@@ -1519,6 +1519,7 @@ def test_una_persecucion(robot, datos_de_serie):
 def test_delinquir_de_servicio_cuesta_la_placa(robot, datos_de_serie):
     p = _agente(robot)
     p.cfg["policia_tope"] = "expulsion"       # desde la 1.8.3 lo normal es una suspensión; aquí se prueba la expulsión
+    p.cfg["policia_rigor"] = "estricto"       # desde la 1.8.4, un mismo lance cuenta una vez; aquí, cada falta aparte, como antes
     j = p.j
     com = p.lugares["comisaria"]
     assert p.ingresar_policia() and p.empezar_turno(com)

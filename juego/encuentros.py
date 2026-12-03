@@ -273,9 +273,16 @@ def donde_txt(p, pers):
 
 
 def cara_a_cara(p, pers):
-    """¿Estáis juntos ahora mismo? En su sitio y a su hora, en vuestra casa si vivís juntos y está, mientras va contigo, o en vuestra cita."""
+    """¿Estáis juntos ahora mismo? En su sitio y a su hora, en vuestra casa si vivís juntos y está, mientras va contigo, o en vuestra cita.
+    Sin la opción de hacer las cosas en persona, siempre sí: todo se puede hacer desde el móvil."""
     if not en_persona_activo(p):
         return True
+    return juntos(p, pers)
+
+
+def juntos(p, pers):
+    """¿Estáis juntos de verdad, tenga o no la opción de hacer las cosas en persona? Para que lo que se narra cuadre: desde
+    lejos es una transferencia o un mensaje, no un abrazo (1.8.4, issue 85)."""
     pid = pers["id"]
     if p.acompanante and p.acompanante.get("pid") == pid:
         return True

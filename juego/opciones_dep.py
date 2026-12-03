@@ -156,8 +156,11 @@ class Registro:
                 nombres = [tr("«{n}»").format(n=self._nombre(m)) + (tr(", en {s}").format(s=self.titulo_de[id(m)])
                                                                      if self.titulo_de.get(id(m)) and self.titulo_de.get(id(m)) != titulo else "")
                            for m in madres]
-                o.ayuda = ((o.ayuda or "") + " " + tr("Depende de {madres}: cuando según cómo la tengas no tiene efecto, no se ve en el menú, "
-                                                      "salvo que en Opciones pidas mostrar también las que ahora no tienen efecto.").format(madres=_lista_y(nombres))).strip()
+                frase = (tr("Depende de {madres}: mientras por cómo tienes esa opción esta no tenga efecto, no sale en el menú, salvo que actives "
+                            "«Mostrar también las opciones que ahora no tienen efecto».") if len(nombres) == 1
+                         else tr("Depende de {madres}: mientras por cómo tienes esas opciones esta no tenga efecto, no sale en el menú, salvo que actives "
+                                 "«Mostrar también las opciones que ahora no tienen efecto»."))
+                o.ayuda = ((o.ayuda or "") + " " + frase.format(madres=_lista_y(nombres))).strip()
         for m, lista in hijas.values():
             tm = self.titulo_de.get(id(m))
             nombres = [tr("«{n}»").format(n=self._nombre(h)) + (tr(", en {s}").format(s=self.titulo_de[id(h)])
@@ -270,7 +273,7 @@ FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punt
         "viajes_trayecto", "vuelo_real", "vuelo_asistido", "vuelo_combustible",
         "sucesos", "defensa_propia", "charla_peatones", "gente_actua", "soltar_municion", "recoger_al_pasar", "soltar_armas",
         "atropellos_realistas", "coches_obstaculo", "bomberos_acuden", "ambulancias", "patrullas_calle", "multas", "controles_pinchos",
-        "perros_policia", "unidades_especiales", "radio_policia", "helicoptero_policia", "oficio_policia", "policia_tope", "policia_suspension_dias", "policia_caducan", "caza_pistas", "guerra_calle",
+        "perros_policia", "unidades_especiales", "radio_policia", "helicoptero_policia", "oficio_policia", "policia_tope", "policia_suspension_dias", "policia_caducan", "policia_rigor", "caza_pistas", "guerra_calle",
         "reconquista", "detenidos_banda", "funerales_banda", "limpieza_agua", "contaminadores",
         "precio_proteccion", "proteccion_consecuencias", "proteccion_revueltas", "prestar_vehiculos", "prestamo_riesgo", "prestamo_fugas",
         "tareas_en_grupo", "tareas_grupo_orden", "tareas_grupo_confirmar", "antiguo_dueno", "antiguo_dueno_denuncias",
@@ -282,7 +285,7 @@ FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punt
         "bomberos_manguera", "tener_hijos", "boda_iglesia_casados", "hijos_noches",
         "citas_vuelven", "mascotas_perdidas", "confesion_misa",
         "llevar_conocidos", "llevar_confianza", "llevar_charla", "prestar_coche", "prestar_coche_plazo", "prestar_coche_enfado", "prestar_coche_pide",
-        "suenos_gente", "suenos_orgullo", "suenos_nuevos", "dormir_calle", "dormir_calle_riesgo", "dormir_calle_donde", "contactos_carcel", "contactos_carcel_favores",
+        "suenos_gente", "suenos_orgullo", "suenos_nuevos", "suenos_plazo", "dormir_calle", "dormir_calle_riesgo", "dormir_calle_donde", "contactos_carcel", "contactos_carcel_favores",
         "golpe_reconocimiento", "disfraces", "duelos_navaja", "oficio_detective", "sitios_abandonados", "fraude_seguro", "recados_vecinos",
         "rituales_oficio", "asignaturas_sueltas", "carreras_ilegales", "carreras_riesgo",
         "voces_interiores", "estres", "diario_personal", "gustos_cumples", "ropa_olor", "envejecer", "muerte_permanente", "fans_prensa",

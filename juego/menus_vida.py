@@ -116,7 +116,10 @@ def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de=""):
             from . import voces
             ruta, texto = grabada
             if voces.sonar(app, ruta) is not None:
-                app.voz.mostrar(texto)
+                if voces.leer_subtitulo(app.cfg, ruta):
+                    app.decir(texto, True)
+                else:
+                    app.voz.mostrar(texto)
                 return
         pj = vozgen.Personaje(e["nombre"] or tr("Dani"), e["apellido"], e["genero"], voz_elegida, e["dicho"])
         archivo = vozgen.reparto()["protagonista"].get(f"{pj.voz}_{pj.genero}")

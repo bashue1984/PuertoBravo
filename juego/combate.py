@@ -595,7 +595,8 @@ class Combate:
             if p.tipo == "civil":
                 self.asustar(p, 12, grito=0.0)
                 self.cm_suceso("agresion", p.x, p.y, victima=p)  # rumores y familia (crimen_memoria.py)
-                self.delito(2, "agresión")
+                if not (self.es_agresor(p) and not getattr(p, "provocado", False)):      # 1.8.4, foro: devolverle el golpe a quien te ha pegado primero es defensa propia
+                    self.delito(2, tr("agresión"))
             else:
                 self.rv_herido(p, atropello)                     # si sale vivo, puede volver como tu rival (rivales.py)
                 if not p.hostil:
@@ -707,6 +708,8 @@ class Combate:
         if self.mision and self.mision["def"].get("tutorial"):        # en un tutorial no viene la policía
             return
         bruto = puntos
+        if self.fuerza_justificada(texto):                       # de servicio, contra quien hay que parar o quien te ataca: no es delito (agente.py)
+            return
         if self.cfg["mod_policia"]:
             puntos *= 1.5
         x, y = self.pos()
@@ -716,14 +719,15 @@ class Combate:
                           (p.tipo == "policia" and not p.muerto and p.dist(x, y) < 80 * vista) for p in self.personas)
             testigo = testigo or any(self.es_patrulla(v) and v.dist(x, y) < 80 * vista for v in self.vehiculos) or self.vg_te_ve(x, y)
             if not testigo:
-                self.vg_sin_testigos(puntos)                     # nadie lo ha visto, pero la policía acaba atando cabos (vigilancia.py)
+                if not self.de_servicio():                       # de servicio, lo que nadie ve no lo investiga nadie (1.8.4, foro)
+                    self.vg_sin_testigos(puntos)                 # nadie lo ha visto, pero la policía acaba atando cabos (vigilancia.py)
                 return
             if self.tm_corre(bruto, texto, tope, x, y):          # quien lo ha visto corre a denunciarte, o no denuncia (testigos.py)
                 return
             self.pe_apuntar("delito_visto", texto=texto or "")   # lo han visto: mañana sale en el periódico, con tu descripción (periodico.py)
         elif siempre or denuncia:                                # o te ha denunciado el testigo que corría (testigos.py)
             self.pe_apuntar("delito_visto", texto=texto or "")
-        if self.delito_de_servicio(puntos, texto):               # de servicio como policía: fuerza justificada, o un apercibimiento
+        if self.delito_de_servicio(puntos, texto, bruto):        # de servicio como policía: fuerza justificada, o un apercibimiento
             return
         agente = siempre or denuncia or self.vg_te_ve(x, y) or any(p.tipo == "policia" and not p.muerto and p.dist(x, y) < 80 * vista for p in self.personas) or any(self.es_patrulla(v) and v.dist(x, y) < 80 * vista for v in self.vehiculos)
         puntos = self.hon_delito(puntos, agente, forzado=siempre)      # los vecinos encubren o delatan según cómo te ven (honrado.py)
