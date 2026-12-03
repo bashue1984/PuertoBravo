@@ -56,15 +56,19 @@ class Azar:
         """Multiplicador del día para tráfico o peatones."""
         if not self.azar_activo():
             return 1.0
-        return float(self.dia_azar["efectos"].get(que, 1.0))
+        return float(self.dia_azar["efectos"].get(que, 1.0)) * self.mc_factor(que)      # el tiempo, la estación, las fiestas y las noticias (mundo_cuenta.py)
 
     def mercado(self, categoria, lugar_id=""):
         """Multiplicador de precio de hoy en un comercio: el del día por el vaivén propio de esa tienda."""
         trato = self.hon_trato(categoria)                        # donde te aprecian te rebajan; donde te evitan, te recargan (honrado.py)
+        trato *= self.po_factor("precios")                      # lo que ha decidido el ayuntamiento (politica.py)
         if not self.azar_activo():
             return trato
         propio = random.Random(f"{self.j.semilla}-{self.dia}-{categoria}-{lugar_id}").uniform(0.92, 1.1)
-        return round(float(self.dia_azar["efectos"].get(categoria, 1.0)) * propio * trato, 3)
+        base = float(self.dia_azar["efectos"].get(categoria, 1.0)) * propio * trato
+        f = base * self.mc_factor(categoria)                 # y la estación, el tiempo y las fiestas (mundo_cuenta.py), sin salirse de lo de siempre
+        f = min(f, max(base, 1.45)) if f > base else max(f, min(base, 0.6))
+        return round(f, 3)
 
     def dia_txt(self):
         return self.dia_azar["texto"] if self.azar_activo() else ""

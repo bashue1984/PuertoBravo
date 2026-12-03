@@ -343,6 +343,7 @@ class Golpes:
         g["cubrir"] = yo.get("dentro") == "cubrir" and self._golpe_de("caja") is not None
         g["pasajero"] = yo.get("huida") == "pasajero" and self._golpe_de("conductor") is not None
         self._golpe_sortear(g)
+        self.rec_aplicar(g, plan)                                # el plan de entrada del reconocimiento, si lo hay (reconocimiento.py, 1.8.3)
         self._golpe_fase("entrada")
         self._golpe_puestos(g, plan)
 
@@ -488,6 +489,7 @@ class Golpes:
                 factor = 1.0 + AJ("caja_nervios") / 100.0
             else:
                 factor = max(0.25, 1.0 - AJ("caja_ayuda") / 100.0 * self.aptitud(r["ficha"], r["papel"]["atributo"]))
+        factor *= max(0.25, 1.0 - g.get("rec_caja", 0.0) / 100.0)    # el plan de entrada del reconocimiento da más tiempo con la caja (1.8.3)
         solo = bool(g["cubrir"] and r)
         return {"factor": factor, "radio": AJ("cubrir_radio") if solo else AJ("caja_radio"), "solo": solo, "quien": r}
 
@@ -536,7 +538,7 @@ class Golpes:
             else:
                 retraso = AJ("vigilante_retraso") * (0.5 + 0.75 * self.aptitud(r["ficha"], r["papel"]["atributo"]))
                 self._golpe_radio(r, "radio_vigilante_alarma", segundos=int(round(retraso)))
-        g["llegan"] = self.t + retraso
+        g["llegan"] = self.t + retraso + g.get("rec_seg", 0.0)      # el plan de entrada del reconocimiento retrasa a la policía (1.8.3)
         if antes:
             self.son("alarma", vol=0.4)
 
@@ -749,6 +751,8 @@ class Golpes:
         if not g:
             return
         self.golpe = None
+        if exito:
+            self.cm_suceso("golpe", lugar=g.get("lugar"))         # pruebas, rumores, grupos y vigilancia (crimen_memoria.py)
         m = g.get("mision")
         for e in self.personas:
             if getattr(e, "puesto", None) is not None:
@@ -1088,7 +1092,8 @@ def preparar(p, l, empezar, que=tr("el golpe")):
             app.son("error")
             app.decir(tr("Nadie tiene papel todavía. Da al menos uno, o vuelve atrás y empieza el atraco de siempre."), True)
             return
-        copia = {"papeles": {str(b): pid for b, pid in plan["papeles"].items()}, "yo": dict(plan["yo"]), "veh_id": plan["veh_id"], "modelo": plan["modelo"]}
+        copia = {"papeles": {str(b): pid for b, pid in plan["papeles"].items()}, "yo": dict(plan["yo"]), "veh_id": plan["veh_id"], "modelo": plan["modelo"],
+                 "entrada": plan.get("entrada")}                  # el plan de entrada del reconocimiento (reconocimiento.py, 1.8.3)
         empezar(copia)
 
     def ops():
@@ -1109,6 +1114,7 @@ def preparar(p, l, empezar, que=tr("el golpe")):
                             ayuda=tr("Intro cambia. De pasajero conduce el conductor y tú disparas con la Q y Control. Si conduces tú, te encuentras el motor en marcha.")))
         if any(papel(x) and papel(x)["efecto"] == "conductor" for x in plan["papeles"].values()):
             lista.append(Opcion(veh_txt, elegir_veh, ayuda=tr("El conductor lo arrima a la puerta y te espera con el motor en marcha. Vale un vehículo tuyo que esté cerca, o uno de la banda.")))
+        lista += __import__("juego.reconocimiento", fromlist=["x"]).opciones_preparar(p, l, plan, lambda: m)      # salir a grabar y el plan de entrada (1.8.3)
         lista.append(Opcion(partes_txt, ayuda=tr("Cada uno cobra su parte al acabar, si el golpe sale bien. A quien detienen no cobra.")))
         lista.append(Opcion(tr('Empezar {que}').format(que=(que)), lanzar, ayuda=tr("Con el plan como está. Hace falta que al menos uno de los tuyos tenga papel.")))
         return lista

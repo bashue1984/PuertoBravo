@@ -12,6 +12,7 @@ import pygame
 from juego import catalogo_sonidos, enlinea, locales, menus_juego, menus_taller as MT, mundo as M, rutas, sintesis, talleres as T
 from juego.entidades import Jugador
 from juego.menus import Menu
+from pruebas.cuentas import SONIDOS
 
 NUEVOS = ("averia_bielas", "averia_turbo", "averia_encendido", "averia_correa", "averia_pastillas", "averia_rodamiento", "averia_caja", "averia_suspension",
           "ralenti_sano", "elevador_taller", "llave_impacto", "carraca", "gato_hidraulico", "compresor", "aceite_cae", "diagnosis_pitido", "pistola_pintura",
@@ -509,12 +510,12 @@ def test_los_datos_estan_completos_y_los_carga_el_mundo():
 
 def test_los_sonidos_nuevos_estan_en_todos_los_packs_con_su_grupo():
     S = sintesis.generar()
-    assert sintesis.VERSION_CACHE >= 39 and len(S) == 607
+    assert sintesis.VERSION_CACHE >= 39 and len(S) == SONIDOS
     for n in NUEVOS:
         assert n in S and catalogo_sonidos.grupo_de(n) and catalogo_sonidos.describir(n), n
     for carpeta in ("por_defecto", "realista", "alternativo", "retro", "envolvente"):
         archivos = {os.path.splitext(f)[0] for f in os.listdir(os.path.join(rutas.PACKS, carpeta)) if f.lower().endswith(rutas.EXT_AUDIO)}
-        assert set(NUEVOS) <= archivos and len(archivos) == 607, carpeta
+        assert set(NUEVOS) <= archivos and len(archivos) == SONIDOS, carpeta
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
     assert set(NUEVOS) <= {os.path.splitext(f)[0] for f in os.listdir(genny)}
     for a in T.AVERIAS:

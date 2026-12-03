@@ -12,6 +12,7 @@ from juego import catalogo_sonidos, menus_juego, menus_vida_prot as MV, mundo as
 from juego.ciudad_viva import Escena
 from juego.entidades import Jugador
 from juego.menus import Menu
+from pruebas.cuentas import SONIDOS
 
 NUEVOS = ("tijeras_pelo", "maquinilla_pelo", "aguja_tatuaje", "laser_tatuaje", "tele_encender", "tele_noticias", "tele_concurso", "concurso_acierto",
           "concurso_fallo", "tele_pelicula", "consola_encender", "consola_nota", "consola_choque", "consola_victoria", "red_notificacion", "red_publicar",
@@ -718,12 +719,12 @@ def test_el_editor_tiene_todas_las_secciones_y_los_mods_se_mezclan_por_id(app, t
 
 def test_los_sonidos_nuevos_estan_en_todos_los_packs_y_en_genny(app):
     S = sintesis.generar()
-    assert sintesis.VERSION_CACHE >= 41 and set(NUEVOS) <= set(S) and len(S) == 607
+    assert sintesis.VERSION_CACHE >= 41 and set(NUEVOS) <= set(S) and len(S) == SONIDOS
     grupo = {s for _, _, g in catalogo_sonidos.GRUPOS for s in [g]}
     assert "vida_prot" in grupo and [x[0] for x in catalogo_sonidos.SONIDOS["vida_prot"] if x[0] not in ("depilacion_cera", "lima_unas", "maquillaje_brocha")] == list(NUEVOS)      # y la estética de la 1.8.3
     for carpeta in ("por_defecto", "realista", "alternativo", "retro", "envolvente"):
         archivos = {os.path.splitext(f)[0] for f in os.listdir(os.path.join(rutas.PACKS, carpeta)) if f.lower().endswith(rutas.EXT_AUDIO)}
-        assert set(NUEVOS) <= archivos and len(archivos) == 607, carpeta
+        assert set(NUEVOS) <= archivos and len(archivos) == SONIDOS, carpeta
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny")
     assert {os.path.splitext(f)[0] for f in os.listdir(os.path.join(genny, "pack"))} >= set(NUEVOS)
     assert str(len(S)) in open(os.path.join(genny, "componente.json"), encoding="utf-8").read()     # la descripción dice cuántos sonidos trae

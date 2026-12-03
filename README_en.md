@@ -431,6 +431,23 @@ Eight modules from 1.7.1, each one a `Partida` mixin except `ajustes.py`:
 
 `probar.bat` runs the whole suite. The tests drive the game like a person would, with keys and frames: they play every mission, travel the maps with the GPS, go into every menu and place, play twenty days with time sped up, connect two games to each other, handle a simulated controller and check the editor's accessibility. They also fail if a sound is added without a description, a key without documentation or a text without translation. They use neither the network nor the sound card.
 
+In a single process the whole suite takes almost two hours. That is why `probar.bat` uses `herramientas/probar_rapido.py`, which spreads it over several pytest processes at once (by default, the computer's cores minus two) and at the end gives the result of all of them together: how many passed, how many failed, which ones, with their error, and the total time. It exits with code 1 if anything fails. Some processes take up several gigabytes of memory: on a computer with little memory, or if another run is going at the same time, lower the number of processes with `-n`, because without memory the tests fail with `MemoryError` or by timeout.
+
+```bat
+probar.bat                                  :: the whole suite, in parallel
+probar.bat pruebas\test_mando.py            :: only those files (or folders, or single tests with ::)
+probar.bat -k taller                        :: only the tests whose name matches the expression
+probar.bat -n 8                             :: with 8 processes
+probar.bat -- -x --tb=long                  :: whatever comes after "--" is passed as is to each pytest
+probar.bat serie                            :: the whole suite in a single process, with pytest, as before
+```
+
+How it splits the work: each test file goes to a process, the longest first, and the ones that take a long time are cut into consecutive chunks so that none is left running alone at the end. How long each test takes is saved in `pruebas/duraciones.json` after every run, to split the next one better; a new file with no data gets an estimate.
+
+So that the processes do not step on each other, each one carries `PUERTOBRAVO_PRUEBAS_ID` and `pruebas/conftest.py` sets up its own `data` folder for it in the temporary folder (`pruebas/datos_por_proceso.py`): a full copy of the small things the tests write (mods, config, saved games, mis_opciones, crash reports, logs), a copy of the default sounds, and directory junctions to the real `data` for the big things, which are only read. It is the same as the real `data`, so the tests see the same as in a single process. The servers the tests open listen on a free port given by the system, so they do not clash either. Without the variable (pytest by hand or `probar.bat serie`) everything works as always.
+
+Also, in the tests, the sounds from `data/sonidos` that have already been read, and how loud each one is, are remembered while the file does not change (`conftest.py`): every test opens the game, and this saves more than half a second per test without changing what the game receives.
+
 ### Building
 
 `compilar.bat` uses cx_Freeze and leaves in `dist\PuertoBravo` a portable folder with `PuertoBravo.exe`, `EditorMods.exe` and the server's two programs, `PuertoBravoServidor.exe` and `PuertoBravoServidorPanel.exe`. Beforehand it regenerates the built-in mods, any missing sounds and the guides (`herramientas\generar_datos.py`; with `docs`, only the documentation), and records which version of each component the game ships with (`publicar_componentes.py de-serie`). When it finishes:

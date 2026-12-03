@@ -1,0 +1,1177 @@
+{
+  "testigos_corren": [
+    {
+      "id": "general",
+      "radio": 35,
+      "segundos": 25,
+      "velocidad": 4.2,
+      "alcance": 2.5,
+      "parado_segundos": 10,
+      "patrulla_metros": 10,
+      "patrulla_busca": 160,
+      "no_corre_base": 5,
+      "no_corre_fama": 30,
+      "no_corre_barrio": 25,
+      "no_corre_grupo": 20,
+      "no_corre_max": 70,
+      "no_corre_aviso": 40,
+      "asustar_base": 50,
+      "asustar_fama": 35,
+      "asustar_arma": 20,
+      "asustar_puntos": 1,
+      "pagar_base": 40,
+      "pagar_punto": 30,
+      "pagar_ok": 85,
+      "dejar_calla": 30,
+      "joven": 30,
+      "mayor": 62,
+      "quien_h": [
+        "un hombre",
+        "un repartidor",
+        "un vecino",
+        "un camarero que salía a fumar"
+      ],
+      "quien_m": [
+        "una mujer",
+        "una vecina",
+        "una repartidora",
+        "una camarera que salía a fumar"
+      ],
+      "quien_joven_h": [
+        "un chaval",
+        "un estudiante",
+        "un chico con un patinete"
+      ],
+      "quien_joven_m": [
+        "una chica",
+        "una estudiante",
+        "una chica con un patinete"
+      ],
+      "quien_mayor_h": [
+        "un señor mayor",
+        "un jubilado con su bastón"
+      ],
+      "quien_mayor_m": [
+        "una señora mayor",
+        "una jubilada con el carro de la compra"
+      ],
+      "frases_sale": [
+        "{Quien} grita «¡Policía!» y sale corriendo hacia {calle}. Si l{o} alcanzas antes de que llegue a una patrulla, puedes hablar con {el}.",
+        "«¡Policía, policía!» {Quien} lo ha visto todo y corre hacia {calle}. El Tabulador l{o} encuentra; alcánzal{o} antes de que te denuncie.",
+        "{Quien} se tapa la boca, da un grito y echa a correr hacia {calle}, a buscar a la policía."
+      ],
+      "frases_no_corre": [
+        "{Quien} lo ha visto todo, pero baja la mirada y sigue su camino: aquí nadie quiere líos contigo.",
+        "{Quien} te reconoce, hace como que no ha visto nada y cruza a la otra acera.",
+        "{Quien} se queda quiet{o} un momento, te mira y decide que esto no va con {el}."
+      ],
+      "frases_alcanzado": [
+        "Alcanzas a {quien}, que se para jadeando. Pulsa Intro: asustarl{o}, pagarle o dejarl{o} ir.",
+        "Le cortas el paso a {quien}, que se queda pegad{o} a la pared. Pulsa Intro para decidir qué haces con {el}."
+      ],
+      "frases_sigue": [
+        "{Quien} aprovecha que dudas y vuelve a correr.",
+        "{Quien} se escurre por un lado y sale corriendo otra vez."
+      ],
+      "frases_asusta_ok": [
+        "Le dices muy despacio lo que les pasa a los que hablan. {Quien} asiente temblando: no ha visto nada.",
+        "Te acercas a un palmo de su cara. {Quien} traga saliva: «Yo no he visto nada, de verdad»."
+      ],
+      "frases_asusta_no": [
+        "{Quien} no se deja asustar: te esquiva y sale corriendo otra vez, gritando más fuerte.",
+        "«¡Encima amenazas!» {Quien} se zafa y vuelve a correr, y ahora tiene más que contar."
+      ],
+      "frases_paga_ok": [
+        "{Quien} mira los billetes, se los guarda y se va por donde ha venido. No ha visto nada.",
+        "{Quien} coge el dinero sin decir palabra y se pierde entre la gente."
+      ],
+      "frases_paga_no": [
+        "{Quien} te aparta la mano: «Con dinero no». Y vuelve a correr.",
+        "«¿Me quieres comprar?» {Quien} sale corriendo otra vez."
+      ],
+      "frases_deja_calla": [
+        "Le dejas ir. {Quien} te mira un momento, se lo piensa y se marcha a casa sin decir nada.",
+        "Te apartas. {Quien} no se lo esperaba: se va despacio, y no parece que vaya a contar nada."
+      ],
+      "frases_deja_denuncia": [
+        "Le dejas ir, y {quien} se va derech{o} a la policía.",
+        "Te apartas, y {quien} sale corriendo a buscar una patrulla."
+      ],
+      "frases_denuncia": [
+        "{Quien} ha llegado a una patrulla y te ha denunciado.",
+        "{Quien} se lo cuenta todo a los agentes, señalando hacia donde estabas."
+      ],
+      "frases_lejos": [
+        "{Quien} se ha perdido de vista: ya habrá llamado a la policía.",
+        "No has alcanzado a {quien}: ha llamado a la policía desde un portal."
+      ]
+    }
+  ],
+  "rivales": [
+    {
+      "id": "general",
+      "pocos_prob": 25,
+      "normal_prob": 45,
+      "muchos_prob": 75,
+      "pocos_max": 2,
+      "normal_max": 4,
+      "muchos_max": 7,
+      "vuelve_min": 2,
+      "vuelve_max": 5,
+      "noche_prob": 6,
+      "noche_desde": 21,
+      "noche_hasta": 6,
+      "mision_prob": 40,
+      "carcel_prob": 35,
+      "lejos_metros": 90,
+      "salud_extra": 25,
+      "fama_salud": 10,
+      "acompanantes_max": 2,
+      "carcel_dano": 10,
+      "carcel_animo": 5,
+      "vence_fama": 2,
+      "gana_animo": 3,
+      "armas_corte": [
+        "navaja",
+        "machete",
+        "katana",
+        "hacha"
+      ],
+      "frases_nace": [
+        "{n} se te ha escapado con vida. No lo va a olvidar: desde hoy te la tiene jurad{o}. En la calle le llamarán {apodo}.",
+        "{n} ha salido viv{o} de esta, y lleva tu recuerdo encima. Desde hoy es {apodo}, y te la tiene jurada."
+      ],
+      "frases_aparece": [
+        "Suena una música que ya conoces: {n}, {apodo}, está aquí.",
+        "Esa sintonía otra vez. {n}, {apodo}, ha vuelto a por ti."
+      ],
+      "frases_vence": [
+        "{n}, {apodo}, no se levanta. Se acabó lo que había entre vosotros.",
+        "{apodo} cae para no volver. Ya nadie te buscará con ese nombre."
+      ],
+      "frases_gana": [
+        "{n}, {apodo}, se te ha vuelto a escapar. En la calle se habla de {el}: su fama crece.",
+        "Otra vez se te escapa {apodo}. Ahora presume de ello en todos los bares."
+      ],
+      "frases_fama": [
+        "Y ya van {veces}.",
+        "Es la vez número {veces}, y sigo aquí."
+      ],
+      "frases_carcel": [
+        "En el patio, alguien te corta el paso: es {n}, {apodo}. Te da un empujón contra la valla.",
+        "{n}, {apodo}, también está dentro. Te busca en el patio y te deja un recuerdo en las costillas."
+      ]
+    }
+  ],
+  "apodos_rival": [
+    {
+      "id": "bala",
+      "que": "le metiste un tiro",
+      "apodos_h": [
+        "el Agujereado",
+        "el Plomo",
+        "el Colador"
+      ],
+      "apodos_m": [
+        "la Agujereada",
+        "la Plomo",
+        "la Coladora"
+      ],
+      "frases": [
+        "¿Te acuerdas de {donde}? Todavía llevo tu bala dentro.",
+        "Desde {donde} tengo una cicatriz con tu nombre. Hoy la cobro.",
+        "Hace {dias} días me metiste plomo en {donde}. Ahora me toca a mí."
+      ]
+    },
+    {
+      "id": "navaja",
+      "que": "le rajaste con un arma blanca",
+      "apodos_h": [
+        "el Rajado",
+        "el Costurón"
+      ],
+      "apodos_m": [
+        "la Rajada",
+        "la Costurona"
+      ],
+      "frases": [
+        "Mira esta cicatriz, {tu}. {donde}. ¿Te acuerdas?",
+        "Me cosieron veinte puntos por lo de {donde}. Te los voy a devolver todos."
+      ]
+    },
+    {
+      "id": "golpe",
+      "que": "le diste una paliza",
+      "apodos_h": [
+        "el Chato",
+        "el Tuerto",
+        "el Mellado"
+      ],
+      "apodos_m": [
+        "la Chata",
+        "la Tuerta",
+        "la Mellada"
+      ],
+      "frases": [
+        "Desde {donde} no respiro bien por la nariz. Hoy me la cobro.",
+        "Me dejaste sin dientes en {donde}. Ahora sonríe tú."
+      ]
+    },
+    {
+      "id": "atropello",
+      "que": "le atropellaste",
+      "apodos_h": [
+        "el Cojo",
+        "el Renqueante"
+      ],
+      "apodos_m": [
+        "la Coja",
+        "la Renqueante"
+      ],
+      "frases": [
+        "Por tu culpa camino así desde {donde}. Hoy no me escapo, {tu}: hoy vengo a por ti.",
+        "¿Sabes lo que es aprender a andar otra vez? Lo de {donde} me lo vas a pagar."
+      ]
+    },
+    {
+      "id": "explosion",
+      "que": "le pillaste en una explosión",
+      "apodos_h": [
+        "el Quemado",
+        "el Chamuscado"
+      ],
+      "apodos_m": [
+        "la Quemada",
+        "la Chamuscada"
+      ],
+      "frases": [
+        "Huelo a quemado desde {donde}, {tu}. Todavía me escuece.",
+        "Me dejaste la cara así en {donde}. Mírame bien."
+      ]
+    },
+    {
+      "id": "sucesion",
+      "que": "mataste a su jefe y ahora manda él",
+      "apodos_h": [
+        "el Heredero",
+        "el Nuevo"
+      ],
+      "apodos_m": [
+        "la Heredera",
+        "la Nueva"
+      ],
+      "frases": [
+        "Tú me hiciste jefe al cargarte al mío en {donde}. Gracias. Ahora te toca a ti.",
+        "Mando en {donde} gracias a ti. Pero lo de mi jefe no se perdona."
+      ]
+    }
+  ],
+  "clases_rival": [
+    {
+      "id": "banda",
+      "nombre_h": "pandillero",
+      "nombre_m": "pandillera",
+      "tipos": [
+        "banda"
+      ],
+      "tipo_enemigo": "pandillero_duro"
+    },
+    {
+      "id": "sicario",
+      "nombre_h": "sicario",
+      "nombre_m": "sicaria",
+      "tipos": [
+        "enemigo"
+      ],
+      "tipo_enemigo": "sicario"
+    },
+    {
+      "id": "policia",
+      "nombre_h": "policía corrupto",
+      "nombre_m": "policía corrupta",
+      "tipos": [
+        "policia"
+      ],
+      "tipo_enemigo": "maton"
+    }
+  ],
+  "pruebas_crimen": [
+    {
+      "id": "general",
+      "hallar_min": 20,
+      "hallar_max": 90,
+      "caduca_dias": 12,
+      "casquillos_segundos": 90,
+      "casquillos_metros": 40,
+      "camara_metros": 25,
+      "coche_segundos": 180,
+      "guantes_desgaste": 20,
+      "soborno_camara": 300,
+      "soborno_ok": 75,
+      "soborno_puntos": 1.5,
+      "soborno_metros": 30,
+      "quemar_segundos": 12,
+      "quemar_metros": 6,
+      "peso_absolucion": 11,
+      "sin_nada_absolucion": 20,
+      "sin_nada_pena": 75,
+      "vigilancia_hallada": 6,
+      "maximo": 20,
+      "tipos_camara": [
+        "tienda",
+        "banco",
+        "armeria",
+        "farmacia",
+        "joyeria",
+        "casino",
+        "loteria",
+        "empenos",
+        "hotel",
+        "concesionario",
+        "gasolinera"
+      ],
+      "nombre_huellas": [
+        "tus huellas en {donde}"
+      ],
+      "nombre_casquillos": [
+        "los casquillos de tus balas en {donde}"
+      ],
+      "nombre_camara": [
+        "la grabación de la cámara de {donde}"
+      ],
+      "nombre_coche": [
+        "el vehículo que llevabas, {vehiculo}"
+      ],
+      "frases_dejas": [
+        "Pruebas que quedan: {lista}. Lo que puedas limpiar, en el móvil: La calle y la policía.",
+        "Dejas rastro: {lista}. Mira en el móvil, en La calle y la policía, qué puedes limpiar antes de que llegue la policía."
+      ],
+      "frases_guantes": [
+        "Con los guantes puestos no dejas huellas."
+      ],
+      "frases_guantes_rotos": [
+        "Los guantes se han roto: tíralos y compra otros en la ferretería.",
+        "Se te rasga un guante. Necesitas otros: en la ferretería los venden."
+      ],
+      "radio_huellas": [
+        "Radio: la científica tiene una huella parcial en {donde}. La pasan por la base de datos.",
+        "Radio: hay huellas en {donde}. Que las cotejen con los fichados."
+      ],
+      "radio_casquillos": [
+        "Radio: recogemos casquillos en {donde}. Que balística mire de qué arma son.",
+        "Radio: tenemos los casquillos de {donde}, embolsados y etiquetados."
+      ],
+      "radio_camara": [
+        "Radio: el dueño de {donde} nos ha dado la grabación de la cámara. Se le ve la cara.",
+        "Radio: hay imágenes de {donde}. Pasadlas a todas las unidades."
+      ],
+      "radio_coche": [
+        "Radio: encontrado el vehículo usado, {vehiculo}. Lo llevamos al depósito para examinarlo.",
+        "Radio: localizado {vehiculo}, el de la huida. Que lo precinten."
+      ],
+      "causa_huellas": [
+        "Una huella tuya en {donde}, del día {dia}."
+      ],
+      "causa_casquillos": [
+        "Los casquillos recogidos en {donde}, que encajan con tu arma."
+      ],
+      "causa_camara": [
+        "La grabación de la cámara de {donde}, donde se te ve la cara."
+      ],
+      "causa_coche": [
+        "{vehiculo}, el vehículo que usaste, con tus restos dentro."
+      ],
+      "frases_recoges": [
+        "Te agachas y recoges los casquillos uno a uno. Ya no quedan en {donde}.",
+        "Barres los casquillos con la mano y te los guardas. {donde} queda limpio."
+      ],
+      "frases_quemar": [
+        "Rocías {vehiculo} con gasolina y le prendes fuego. ¡Aléjate, que va a explotar!",
+        "Un chorro de gasolina, una cerilla, y {vehiculo} arde. ¡Corre, que explota!"
+      ],
+      "frases_soborno_ok": [
+        "El dueño de {donde} coge el sobre y borra la grabación delante de ti.",
+        "En {donde}, el sobre cambia de mano y la grabación desaparece."
+      ],
+      "frases_soborno_no": [
+        "El dueño de {donde} se niega en redondo y coge el teléfono: va a llamar a la policía."
+      ]
+    }
+  ],
+  "sucesos_crimen": [
+    {
+      "id": "homicidio",
+      "nombre": "un homicidio",
+      "grande": true,
+      "pruebas": [
+        "huellas",
+        "casquillos",
+        "camara",
+        "coche"
+      ],
+      "vigilancia": 12,
+      "rumor": true,
+      "familia": true,
+      "frases_fiel": [
+        "Dicen que {tu} mató a alguien en {donde}.",
+        "En {donde} ha muerto alguien, y señalan a {tu}."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} se cargó a {n} en {donde}, a sangre fría.",
+        "Se cuenta que en {donde} {tu} dejó {n} muertos y ni se despeinó."
+      ],
+      "frases_suaviza": [
+        "Algo pasó en {donde}: dicen que fue un accidente, o en defensa propia.",
+        "Lo de {donde} fue una desgracia, dicen. Nadie sabe bien cómo pasó."
+      ]
+    },
+    {
+      "id": "atropello",
+      "nombre": "un atropello",
+      "grande": false,
+      "pruebas": [
+        "coche",
+        "camara"
+      ],
+      "vigilancia": 8,
+      "rumor": true,
+      "familia": true,
+      "frases_fiel": [
+        "Dicen que {tu} atropelló a alguien en {donde} y no paró.",
+        "En {donde} atropellaron a alguien: dicen que conducía {tu}."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} se llevó por delante a {n} en {donde}, a toda velocidad y sin frenar."
+      ],
+      "frases_suaviza": [
+        "En {donde} hubo un accidente de tráfico. Dicen que el peatón cruzó sin mirar."
+      ]
+    },
+    {
+      "id": "agresion",
+      "nombre": "una agresión",
+      "grande": false,
+      "pruebas": [],
+      "vigilancia": 2,
+      "rumor": true,
+      "familia": true,
+      "frases_fiel": [
+        "Dicen que {tu} le dio una paliza a alguien en {donde}."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} mandó al hospital a {n} en {donde}, a puñetazos."
+      ],
+      "frases_suaviza": [
+        "En {donde} hubo una discusión que acabó a empujones. Nada serio."
+      ]
+    },
+    {
+      "id": "disparos",
+      "nombre": "unos disparos",
+      "grande": false,
+      "pruebas": [
+        "casquillos",
+        "camara"
+      ],
+      "vigilancia": 3,
+      "rumor": true,
+      "familia": false,
+      "frases_fiel": [
+        "Anoche hubo tiros en {donde}. Dicen que fue {tu}."
+      ],
+      "frases_exagera": [
+        "En {donde} hubo un tiroteo de película: dicen que {tu} vació {n} cargadores."
+      ],
+      "frases_suaviza": [
+        "En {donde} se oyeron unos petardos. O eso dicen."
+      ]
+    },
+    {
+      "id": "atraco_local",
+      "nombre": "un atraco a un local",
+      "grande": false,
+      "pruebas": [
+        "huellas",
+        "casquillos",
+        "camara",
+        "coche"
+      ],
+      "vigilancia": 6,
+      "rumor": true,
+      "familia": false,
+      "frases_fiel": [
+        "Han atracado un local en {donde}. Dicen que fue {tu}."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} vació {n} cajas en {donde} en una sola tarde."
+      ],
+      "frases_suaviza": [
+        "En {donde} hubo un susto en una tienda, pero no se llevaron casi nada."
+      ]
+    },
+    {
+      "id": "atraco_calle",
+      "nombre": "un atraco por la calle",
+      "grande": false,
+      "pruebas": [
+        "huellas",
+        "camara"
+      ],
+      "vigilancia": 2,
+      "rumor": true,
+      "familia": false,
+      "frases_fiel": [
+        "En {donde} le han robado la cartera a alguien. Dicen que fue {tu}."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} atraca a {n} personas al día por {donde}."
+      ],
+      "frases_suaviza": [
+        "A alguien se le perdió la cartera en {donde}. O se la quitaron, quién sabe."
+      ]
+    },
+    {
+      "id": "atraco_banco",
+      "nombre": "un atraco a un banco",
+      "grande": true,
+      "pruebas": [
+        "huellas",
+        "casquillos",
+        "camara",
+        "coche"
+      ],
+      "vigilancia": 18,
+      "rumor": true,
+      "familia": false,
+      "frases_fiel": [
+        "¿Te has enterado? Han atracado el banco de {donde}. Dicen que fue {tu}."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} se llevó millones del banco de {donde} y que tenía {n} cómplices."
+      ],
+      "frases_suaviza": [
+        "Lo del banco de {donde} fue poca cosa, dicen. El seguro lo cubre todo."
+      ]
+    },
+    {
+      "id": "golpe",
+      "nombre": "un golpe preparado",
+      "grande": true,
+      "pruebas": [
+        "huellas",
+        "casquillos",
+        "camara",
+        "coche"
+      ],
+      "vigilancia": 15,
+      "rumor": true,
+      "familia": false,
+      "frases_fiel": [
+        "Dicen que {tu} y su banda dieron un golpe en {donde}.",
+        "Lo de {donde} fue un trabajo de profesionales. Dicen que lo montó {tu}."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} dio el golpe de {donde} con {n} hombres y sin disparar un tiro."
+      ],
+      "frases_suaviza": [
+        "Lo de {donde} fue un robo de poca monta, por lo que dicen."
+      ]
+    },
+    {
+      "id": "robo_coche",
+      "nombre": "un robo de coche con violencia",
+      "grande": false,
+      "pruebas": [
+        "huellas",
+        "camara"
+      ],
+      "vigilancia": 3,
+      "rumor": true,
+      "familia": false,
+      "frases_fiel": [
+        "En {donde} sacaron a alguien de su coche a la fuerza. Dicen que fue {tu}."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} roba {n} coches por noche en {donde}, con la gente dentro."
+      ],
+      "frases_suaviza": [
+        "En {donde} hubo un malentendido con un coche. Nada grave."
+      ]
+    },
+    {
+      "id": "abatido",
+      "nombre": "un enemigo abatido",
+      "grande": false,
+      "pruebas": [],
+      "vigilancia": 1,
+      "rumor": true,
+      "familia": false,
+      "frases_fiel": [
+        "Dicen que {tu} tumbó a uno de una banda en {donde}."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} acabó con {n} pandilleros en {donde}, sin despeinarse."
+      ],
+      "frases_suaviza": [
+        "Hubo una pelea entre bandas en {donde}. Uno no se levantó."
+      ]
+    },
+    {
+      "id": "buena_accion",
+      "nombre": "una buena acción",
+      "grande": false,
+      "pruebas": [],
+      "vigilancia": 0,
+      "rumor": true,
+      "familia": false,
+      "frases_fiel": [
+        "Dicen que {tu} echó una mano a la gente de {donde}. Buena persona."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} es un santo: en {donde} lo ayuda a todo el mundo."
+      ],
+      "frases_suaviza": [
+        "Algo bueno hizo {tu} en {donde}, aunque ya se sabe que nadie da nada gratis."
+      ]
+    }
+  ],
+  "rumores_calle": [
+    {
+      "id": "general",
+      "pocos_prob": 35,
+      "normal_prob": 70,
+      "muchos_prob": 100,
+      "maximo": 12,
+      "olvido_dia": 18,
+      "olvido_muchos": 0.7,
+      "olvido_pocos": 1.5,
+      "charla_prob": 25,
+      "conocido_prob": 3,
+      "conocido_max": 40,
+      "exagera_pct": 40,
+      "suaviza_pct": 30,
+      "exagera_min": 2,
+      "exagera_max": 4,
+      "fama_nombre": 30,
+      "chismes_dia": 2,
+      "venta_rep": 10,
+      "venta_euros": 60,
+      "venta_pillado": 20,
+      "venta_pillado_rep": 15,
+      "desmentir_base": 30,
+      "desmentir_prestigio": 50,
+      "desmentir_quita": 70,
+      "desmentir_coste": 0,
+      "familia_pocos": 20,
+      "familia_normal": 40,
+      "familia_muchos": 65,
+      "familia_herido": 40,
+      "familia_dias_min": 2,
+      "familia_dias_max": 5,
+      "familia_venganza": 60,
+      "familia_dura": 6,
+      "familia_prob_minuto": 20,
+      "barrios_exageran": [],
+      "barrios_suavizan": [],
+      "barrios_fieles": [],
+      "tu_h": [
+        "un tipo de fuera",
+        "uno nuevo en el barrio",
+        "un forastero"
+      ],
+      "tu_m": [
+        "una tipa de fuera",
+        "una nueva en el barrio",
+        "una forastera"
+      ],
+      "parentescos": [
+        "h=hermano",
+        "m=hermana",
+        "m=madre",
+        "h=padre",
+        "h=hijo",
+        "m=hija",
+        "primo=h",
+        "prima=m"
+      ],
+      "chismes": [
+        "Dicen que {banda} guarda armas en {barrio}.",
+        "Se comenta que {banda} le debe dinero a {otra}, y que no piensa pagar.",
+        "Dicen que uno de {banda} se ve a escondidas con gente de {otra}.",
+        "Se oye que {banda} va a mover mercancía por {barrio} esta noche.",
+        "Dicen que en {banda} hay un chivato de la policía.",
+        "Se comenta que a {banda} le han robado un alijo, y que culpan a {otra}."
+      ],
+      "frases_paso": [
+        "Al pasar oyes a alguien: «{rumor}»",
+        "Dos personas cuchichean al pasar: «{rumor}»",
+        "Pillas una conversación a medias: «{rumor}»"
+      ],
+      "frases_peluquero": [
+        "Mientras te corta, quien te atiende baja la voz: «{rumor}»",
+        "Entre tijeretazo y tijeretazo, te cuentan el último cotilleo: «{rumor}»"
+      ],
+      "frases_taxista": [
+        "El taxista te da conversación por el camino: «{rumor}»",
+        "El taxista te mira por el retrovisor: «¿Se ha enterado? {rumor}»"
+      ],
+      "frases_venta_ok": [
+        "Le cuentas a {banda} lo que se dice: «{chisme}». Toman nota y te dan {euros} euros.",
+        "{banda} escucha el chisme con mucho interés: «{chisme}». Te pagan {euros} euros y te lo agradecen."
+      ],
+      "frases_venta_pillado": [
+        "{otra} se ha enterado de que vas contando sus cosas a {banda}. No lo olvidarán."
+      ],
+      "frases_desmentir_ok": [
+        "Cuentas tu versión a quien quiere oírla. En {donde} ya casi nadie se lo cree.",
+        "Hablas con quien hay que hablar, y el rumor de {donde} se va desinflando."
+      ],
+      "frases_desmentir_no": [
+        "Intentas desmentirlo, pero nadie te cree: hasta parece que lo confirmas.",
+        "Cuanto más lo niegas, más se habla de ello."
+      ],
+      "frases_venganza": [
+        "¡Tú! ¡Tú le hiciste aquello a mi {parentesco}, {victima}, en {donde}! ¡Esto lo pagas!",
+        "¿Te acuerdas de {victima}? Era mi {parentesco}. {donde}. Hoy me lo cobro."
+      ],
+      "frases_venganza_aviso": [
+        "Alguien grita tu nombre a tu espalda: {quien} viene a por ti.",
+        "Una voz rota de rabia te llama: es {quien}, y no viene a hablar."
+      ],
+      "frases_rechazo": [
+        "{quien} te reconoce y se cruza de brazos: «Tú le hiciste daño a mi {parentesco}, {victima}. Aquí no te atiendo».",
+        "Detrás del mostrador está {quien}. Te señala la puerta: «Por lo de mi {parentesco}. Fuera»."
+      ],
+      "frases_rumor_familia": [
+        "Dicen que {quien} anda preguntando por ti. Algo de su {parentesco}, {victima}.",
+        "Se comenta que {quien} te busca por lo de {victima}."
+      ]
+    }
+  ],
+  "conspiraciones": [
+    {
+      "id": "general",
+      "pocas_prob": 6,
+      "normal_prob": 12,
+      "muchas_prob": 22,
+      "prepara_min": 3,
+      "prepara_max": 6,
+      "descanso_dias": 4,
+      "pista_base": 20,
+      "pista_informante": 25,
+      "pista_lealtad": 15,
+      "soborno_euros": 500,
+      "soborno_ok": 65,
+      "soborno_rep": 5,
+      "trampa_euros": 400,
+      "trampa_fama": 3,
+      "adelantar_enemigos": 4,
+      "adelantar_paga": 500,
+      "jefe_pct": 50,
+      "jefe_golpe_pct": 35,
+      "negocio_pierde_pct": 60,
+      "sucesion_min": 3,
+      "sucesion_max": 5,
+      "sucesion_precio": 80,
+      "sucesion_tiros_cada": 45,
+      "sucesion_tiros_prob": 50,
+      "rep_golpe": 10,
+      "respeto_rep": 30,
+      "frases_pista_1": [
+        "Dicen que los de {banda} preguntan por tu horario.",
+        "Un conocido te avisa: gente de {banda} pregunta por ti en los bares.",
+        "Se oye que {banda} anda haciendo preguntas sobre lo tuyo."
+      ],
+      "frases_pista_2": [
+        "Alguien ha visto a gente de {banda} rondando {objetivo}, mirando quién entra y quién sale.",
+        "Tu informante ha visto a dos de {banda} haciendo fotos de {objetivo}."
+      ],
+      "frases_pista_3": [
+        "Un chivato te lo confirma: {banda} va a por {objetivo} {cuando}.",
+        "Ya no hay duda: {banda} prepara un golpe contra {objetivo}, {cuando}."
+      ],
+      "frases_soborno_ok": [
+        "Uno de {banda} coge tu dinero y les convence de dejarlo. No habrá golpe contra {objetivo}."
+      ],
+      "frases_soborno_no": [
+        "El de {banda} se ríe en tu cara y se lo cuenta a los suyos: ahora van a adelantar el golpe."
+      ],
+      "frases_trampa": [
+        "Pones gente de confianza vigilando {objetivo} día y noche. Si vienen, les estarán esperando."
+      ],
+      "frases_trampa_funciona": [
+        "Los de {banda} llegan a {objetivo} y se encuentran a tu gente esperándoles. Salen corriendo, y en la calle se ríen de ellos."
+      ],
+      "frases_golpe_negocio": [
+        "{banda} ha reventado {objetivo}: cristales rotos y la caja vacía. Hoy pierdes {euros} euros."
+      ],
+      "frases_golpe_barrio": [
+        "Lo que tramaban era esto: {banda} ataca {objetivo}."
+      ],
+      "frases_golpe_local": [
+        "Lo que tramaban era esto: {banda} va a por {objetivo}. Defiéndelo desde su menú."
+      ],
+      "frases_adelanta_ok": [
+        "Has golpeado primero: el escondite de {banda} ya no existe y el golpe contra {objetivo} se queda en nada."
+      ],
+      "frases_jefe": [
+        "Entre los caídos está el jefe de {banda}.",
+        "El que mandaba en {banda} ya no se levanta."
+      ],
+      "frases_sucesion_empieza": [
+        "Sin jefe, {banda} se rompe: {a}, {b} y {c} se pelean por mandar en {barrio}. Habrá tiros unos días.",
+        "Con su jefe muerto, en {banda} todos quieren mandar: {a}, {b} y {c}. {barrio} va a arder unos días."
+      ],
+      "frases_sucesion_tiros": [
+        "Se oyen tiros a lo lejos: la guerra de sucesión de {banda} sigue.",
+        "Otra ráfaga a lo lejos. Los de {banda} se siguen matando entre ellos."
+      ],
+      "frases_sucesion_fin": [
+        "La guerra de sucesión de {banda} ha terminado: ahora manda {ganador}. Y no olvida quién mató a su jefe.",
+        "{ganador} se ha quedado con {banda}. Dicen que lo primero que ha preguntado es por ti."
+      ]
+    }
+  ],
+  "receptador_semana": [
+    {
+      "id": "general",
+      "pista_prob": 30,
+      "frases_pista": [
+        "Dicen que en {receptor} pagan poco el {bajo}, pero el {alto} se dispara.",
+        "Un chatarrero te lo cuenta: esta semana, en {receptor}, el {alto} es el día bueno; el {bajo}, ni te acerques.",
+        "Se comenta que en {receptor} el {bajo} pagan una miseria y el {alto} lo que pidas."
+      ],
+      "frases_menu": [
+        "Lo que has oído de esta semana: paga poco el {bajo} y mucho el {alto}."
+      ]
+    }
+  ],
+  "patrones_receptador": [
+    {
+      "id": "aleatorio",
+      "nombre": "al azar",
+      "lunes": 1,
+      "martes": 1,
+      "miercoles": 1,
+      "jueves": 1,
+      "viernes": 1,
+      "sabado": 1,
+      "domingo": 1,
+      "azar": 35,
+      "siguiente": [
+        "aleatorio=20",
+        "baja=30",
+        "pico_pequeno=35",
+        "pico_grande=15"
+      ]
+    },
+    {
+      "id": "baja",
+      "nombre": "bajando",
+      "lunes": 1.1,
+      "martes": 1,
+      "miercoles": 0.9,
+      "jueves": 0.8,
+      "viernes": 0.7,
+      "sabado": 0.65,
+      "domingo": 0.6,
+      "azar": 5,
+      "siguiente": [
+        "aleatorio=45",
+        "baja=5",
+        "pico_pequeno=25",
+        "pico_grande=25"
+      ]
+    },
+    {
+      "id": "pico_pequeno",
+      "nombre": "con un pico pequeño",
+      "lunes": 0.85,
+      "martes": 0.9,
+      "miercoles": 1.25,
+      "jueves": 1.45,
+      "viernes": 1.2,
+      "sabado": 0.9,
+      "domingo": 0.85,
+      "azar": 8,
+      "siguiente": [
+        "aleatorio=45",
+        "baja=15",
+        "pico_pequeno=15",
+        "pico_grande=25"
+      ]
+    },
+    {
+      "id": "pico_grande",
+      "nombre": "con un pico grande",
+      "lunes": 0.7,
+      "martes": 0.8,
+      "miercoles": 0.9,
+      "jueves": 2.2,
+      "viernes": 1.3,
+      "sabado": 0.75,
+      "domingo": 0.7,
+      "azar": 8,
+      "siguiente": [
+        "aleatorio=50",
+        "baja=20",
+        "pico_pequeno=25",
+        "pico_grande=5"
+      ]
+    }
+  ],
+  "vigilancia_fondo": [
+    {
+      "id": "general",
+      "suave": 0.5,
+      "fuerte": 1.6,
+      "sin_testigos": 2,
+      "mercancia": 0.4,
+      "baja_dia": 6,
+      "baja_quieto": 15,
+      "soborno_euros": 600,
+      "soborno_baja": 35,
+      "soborno_ok": 80,
+      "umbral_mostrar": 10,
+      "umbral_patrullas": 40,
+      "umbral_camuflado": 65,
+      "sirena_cada_min": 60,
+      "sirena_cada_max": 150,
+      "camuflado_cada": 120,
+      "camuflado_prob": 35,
+      "camuflado_min": 35,
+      "camuflado_max": 70,
+      "camuflado_ve": 60,
+      "camuflado_dura": 300,
+      "niveles": [
+        "La policía no se fija en ti.",
+        "Hay quien empieza a fijarse en ti.",
+        "La policía te tiene vist[o|a]: pasan más patrullas por donde andas.",
+        "Te vigilan de cerca: hay coches camuflados siguiéndote los pasos."
+      ],
+      "modelos_camuflado": [
+        "sedan",
+        "utilitario"
+      ],
+      "nombre_camuflado": [
+        "Coche camuflado de la policía, con el motor al ralentí",
+        "Coche aparcado con el motor al ralentí y dos agentes de paisano dentro"
+      ],
+      "frases_sube": [
+        "Notas que te miran más de la cuenta: {nivel}"
+      ],
+      "frases_camuflado": [
+        "Hay un coche aparcado con el motor al ralentí y dos personas dentro que no se bajan. Huele a policía.",
+        "Un coche sin distintivos lleva rato parado cerca, con el motor encendido. Te están mirando."
+      ],
+      "frases_soborno_ok": [
+        "El sobre llega a quien tiene que llegar. Durante un tiempo, miran a otro lado."
+      ],
+      "frases_soborno_no": [
+        "Nadie quiere tu dinero: se lo guardan, y se fijan en ti todavía más."
+      ]
+    }
+  ],
+  "grupos_ciudad_ajustes": [
+    {
+      "id": "general",
+      "inicial": 0,
+      "fuera_factor": 0.3,
+      "respeto": 40,
+      "aprecio": 15,
+      "desconfianza": -15,
+      "desprecio": -40,
+      "precio_aprecio": 8,
+      "precio_desprecio": 12,
+      "aviso_cada": 40,
+      "aviso_metros": 250,
+      "favor_sube": 12,
+      "favor_rival": 6,
+      "vuelve_dia": 2,
+      "fiado": 150,
+      "entrar_cada": 240,
+      "testigo_respeto": 1,
+      "frases_respeto": [
+        "{Grupo} te tienen respeto.",
+        "Entre {grupo} tu nombre pesa: te tienen respeto."
+      ],
+      "frases_aprecio": [
+        "{Grupo} te miran con buenos ojos.",
+        "{Grupo} te aprecian."
+      ],
+      "frases_neutral": [
+        "{Grupo} ni te miran: para ellos eres uno más."
+      ],
+      "frases_desconfianza": [
+        "{Grupo} desconfían de ti.",
+        "{Grupo} te miran de reojo."
+      ],
+      "frases_desprecio": [
+        "{Grupo} te dan la espalda al verte pasar.",
+        "Entre {grupo} no te quiere nadie: te dan la espalda."
+      ],
+      "frases_aviso": [
+        "Alguien de {grupo} te avisa en voz baja: «{policia}»",
+        "Uno de {grupo} te hace una seña: «{policia}»"
+      ],
+      "frases_favor": [
+        "{favor}. {Grupo} te lo agradecen."
+      ],
+      "frases_favor_rival": [
+        "A {rival} no les ha gustado nada que ayudes a {grupo}."
+      ]
+    }
+  ],
+  "grupos_ciudad": [
+    {
+      "id": "pescadores",
+      "nombre": "los pescadores",
+      "barrios": [
+        "puerto",
+        "sl_marina",
+        "cala_brava",
+        "isla_tortuga"
+      ],
+      "gusta": [
+        "buena_accion=4",
+        "homicidio=-8",
+        "atraco_local=-4",
+        "disparos=-3",
+        "abatido=1",
+        "atropello=-5"
+      ],
+      "rival": "moteros",
+      "favor": "Echas una mano descargando cajas en la lonja",
+      "favor_euros": 0,
+      "favor_horas": 2,
+      "frases_saludo": [
+        "Un pescador te saluda desde su barca.",
+        "Desde el muelle te gritan: «¡Buenas, jefe!»"
+      ]
+    },
+    {
+      "id": "moteros",
+      "nombre": "los moteros",
+      "barrios": [
+        "poligono",
+        "mf_fundicion",
+        "torres"
+      ],
+      "gusta": [
+        "abatido=3",
+        "robo_coche=1",
+        "disparos=1",
+        "buena_accion=-1",
+        "homicidio=-3",
+        "atropello=-6"
+      ],
+      "rival": "feligreses",
+      "favor": "Invitas a una ronda en el bar de los moteros",
+      "favor_euros": 120,
+      "favor_horas": 1,
+      "frases_saludo": [
+        "Un motero te saluda con un acelerón.",
+        "Te hacen sitio en la barra sin que lo pidas."
+      ]
+    },
+    {
+      "id": "estudiantes",
+      "nombre": "los estudiantes",
+      "barrios": [
+        "jardines",
+        "sl_campus"
+      ],
+      "gusta": [
+        "buena_accion=3",
+        "homicidio=-6",
+        "atraco_calle=-5",
+        "disparos=-4",
+        "agresion=-4"
+      ],
+      "rival": "comerciantes",
+      "favor": "Pagas la fiesta de fin de exámenes",
+      "favor_euros": 200,
+      "favor_horas": 1,
+      "frases_saludo": [
+        "Un grupo de estudiantes te saluda desde un banco.",
+        "Alguien te reconoce y te enseña el pulgar arriba."
+      ]
+    },
+    {
+      "id": "feligreses",
+      "nombre": "los feligreses",
+      "barrios": [
+        "viejo",
+        "sl_casco",
+        "villaseca",
+        "fuentefria"
+      ],
+      "gusta": [
+        "buena_accion=6",
+        "homicidio=-10",
+        "disparos=-4",
+        "atraco_local=-4",
+        "agresion=-5",
+        "abatido=-2"
+      ],
+      "rival": "moteros",
+      "favor": "Ayudas a montar el mercadillo de la parroquia",
+      "favor_euros": 0,
+      "favor_horas": 3,
+      "frases_saludo": [
+        "Una señora a la salida de misa te da los buenos días.",
+        "Te desean que Dios te bendiga al pasar."
+      ]
+    },
+    {
+      "id": "comerciantes",
+      "nombre": "los comerciantes",
+      "barrios": [
+        "centro",
+        "sl_ensanche",
+        "playa"
+      ],
+      "gusta": [
+        "buena_accion=3",
+        "atraco_local=-10",
+        "atraco_calle=-4",
+        "atraco_banco=-6",
+        "disparos=-3",
+        "homicidio=-6"
+      ],
+      "rival": "estudiantes",
+      "favor": "Pagas a medias la iluminación de la calle comercial",
+      "favor_euros": 250,
+      "favor_horas": 0,
+      "frases_saludo": [
+        "Un tendero te saluda desde la puerta de su tienda.",
+        "Te invitan a pasar: «Para usted, precio de amigo»."
+      ]
+    },
+    {
+      "id": "taxistas",
+      "nombre": "los taxistas",
+      "barrios": [
+        "centro",
+        "torres",
+        "colina",
+        "sl_casco"
+      ],
+      "gusta": [
+        "buena_accion=2",
+        "atropello=-8",
+        "robo_coche=-6",
+        "homicidio=-5",
+        "disparos=-2"
+      ],
+      "rival": "",
+      "favor": "Pagas una revisión del taxi a uno que andaba apurado",
+      "favor_euros": 150,
+      "favor_horas": 1,
+      "frases_saludo": [
+        "Un taxista te pita al pasar y levanta la mano.",
+        "Desde la parada te gritan: «¡Cuando quiera, le llevo!»"
+      ]
+    }
+  ]
+}

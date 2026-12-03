@@ -267,6 +267,7 @@ class Guerra:
             e.tag = "guerra"
             e.banda = banda
             e.activo = True
+        self.rv_en_grupo(gente_, banda)                          # a veces, uno de ellos es tu rival (rivales.py)
         g["vivos"] = gente_
         g["quedan"] = len(gente_)
         self.son("evento", cat="interfaz")

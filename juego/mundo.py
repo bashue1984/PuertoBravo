@@ -139,7 +139,7 @@ SECCIONES_FORO_183 = ("detenidos_banda", "astillero", "mejoras_barco", "espectac
 SECCIONES_ALIENTO_MOTOS = ("aliento", "caidas_moto", "puertas_pasajeros")
 # Las ayudas de accesibilidad de la 1.8.3 (accesibilidad.json, accesibilidad.py): los números y las frases de la velocidad del
 # juego, el tiempo de más y los minijuegos de reflejos, y los perfiles de ayudas del asistente del primer arranque
-SECCIONES_ACCESIBILIDAD = ("accesibilidad", "perfiles_ayudas")
+SECCIONES_ACCESIBILIDAD = ("accesibilidad", "perfiles_ayudas", "orientacion", "exploracion", "bordes", "volante", "copiloto", "amenazas", "mira")
 # Lo que contaron los jugadores tras la 1.8.2, tercera tanda (foro_183c.json, foro_183c.py, 1.8.3): la pareja en su coche, las órdenes
 # a quien va contigo, tus aliados y la policía, el laboratorio que arde sin ti, el bombero, la camilla, la boda religiosa y tus dos bandas
 SECCIONES_FORO_183C = ("foro_183c",)
@@ -149,6 +149,40 @@ SECCIONES_AGENDA_AYUDAS = ("agenda", "ideas_ahora", "marcadores_personales", "ay
 # Los hijos (familia.json, familia.py, 1.8.3): los números, las frases y los nombres de ejemplo, las etapas por las que
 # crece un hijo y los momentos que se viven con él
 SECCIONES_FAMILIA = ("familia", "etapas_familia", "momentos_familia")
+# Los juegos de mesa, el karaoke, los torneos y el modo de guardar (ocio_mesa.json, 1.8.3): ocio_mesa.py, mesa_ajedrez.py,
+# karaoke.py, torneos.py y guardar_escaso.py
+SECCIONES_OCIO_MESA = ("ocio_mesa", "juegos_mesa", "rivales_mesa", "caracteres_mesa", "karaoke", "canciones_karaoke", "ajustes_torneos", "torneos", "guardar_partida")
+# El crimen tiene memoria (crimen_memoria.json, 1.8.3): los testigos que corren, los rivales y sus apodos, las pruebas y los
+# sucesos, los rumores de la calle, las conspiraciones de las bandas, la semana de los receptadores, la vigilancia de fondo
+# y los grupos de la ciudad (crimen_memoria.py y sus módulos)
+SECCIONES_CRIMEN_MEMORIA = ("testigos_corren", "rivales", "apodos_rival", "clases_rival", "pruebas_crimen", "sucesos_crimen", "rumores_calle",
+                            "conspiraciones", "receptador_semana", "patrones_receptador", "vigilancia_fondo", "grupos_ciudad_ajustes", "grupos_ciudad")
+# El mundo cuenta lo que pasa, y el tiempo y el calendario (mundo_cuenta.json, 1.8.3): el narrador de los sucesos y la calma,
+# el periódico de cada mañana y sus titulares, contra quién se airea, la tertulia de la radio y lo que dices al llamar, la
+# crónica, sus hitos y los títulos de una vida, el clima, los tiempos, las estaciones de la ciudad y las fiestas con fecha
+# (mundo_cuenta.py, narrador.py, periodico.py, cronica.py, clima.py y fiestas.py)
+SECCIONES_MUNDO_CUENTA = ("narrador_sucesos", "narradores", "periodico_diario", "titulares_diario", "blancos_prensa", "tertulia_radio",
+                          "llamadas_tertulia", "cronica", "hitos_cronica", "titulos_vida", "clima", "tiempos", "estaciones_ciudad", "fiestas_calendario")
+# El poder en la ciudad (poder.json, 1.8.3): los secretos y favores de los poderosos (sus números y frases, las personas
+# con sus secretos y relevos, los caracteres y los favores) y la política municipal (sus números y frases, los programas
+# de los candidatos y las ordenanzas del pleno) (poder.py y politica.py)
+SECCIONES_PODER = ("poder", "personas_poder", "caracteres_poder", "favores_poder", "politica", "programas_poder", "ordenanzas_poder")
+# La calle entre jugadores en un servidor (servidor_social.json, 1.8.3): las notas y los ecos, la lonja de encargos, el
+# boletín económico del mercado negro y los sucesos de temporada (social_red.py; los arbitra servidor/social.py)
+SECCIONES_SERVIDOR_SOCIAL = ("notas_servidor", "notas_frases", "notas_causas", "lonja_servidor", "lonja_articulos", "mercado_servidor",
+                             "mercado_productos", "temporada_servidor", "temporada_sucesos")
+# Golpes, oficios y encargos (golpes_oficios.json, 1.8.3): el reconocimiento antes del golpe, sus puntos, planes y objetivos;
+# los disfraces y uniformes; los duelos a navaja y sus rivales; las grabaciones por capas y los casos del detective; los
+# sitios abandonados y sus materiales; el fraude al seguro; los recados de los vecinos; los rituales del oficio; las
+# asignaturas sueltas; y las carreras ilegales y sus pilotos (golpes_oficios.py y sus módulos)
+SECCIONES_GOLPES_OFICIOS = ("reconocimiento_golpe", "puntos_golpe", "planes_golpe", "objetivos_golpe", "disfraces_uniformes", "uniformes", "duelos_navaja",
+                            "rivales_navaja", "investigacion_grabaciones", "grabaciones_capas", "casos_detective", "sitios_recuperar", "sitios_abandonados",
+                            "materiales_sitio", "fraude_seguro", "agencia_recados", "encargos_recados", "rituales_turno", "rituales_oficio",
+                            "asignaturas_cortas", "asignaturas_sueltas", "carreras_ilegales", "pilotos_ilegales")
+# La mente y la vida que sigue (mente_vida.json, 1.8.3): las voces interiores y los pensamientos, el estrés y cómo afrontarlo,
+# el diario, los gustos y los cumpleaños, la ropa que se mancha y el olor, envejecer y el testamento, y los fans (mente.py y vida_sigue.py)
+SECCIONES_MENTE_VIDA = ("mente", "voces_interiores", "pensamientos", "estres", "afrontar_estres", "diario", "gustos", "temas_gustos",
+                        "ropa_olor", "manchas", "envejecer", "fans")
 # Los trucos (trucos.json, trucos.py, 1.8.2): los números y las frases, las categorías, la lista de trucos y sus armas. Un mod
 # puede quitar un truco ("disponible": false) o cambiar sus cantidades y textos, pero no añadir código
 SECCIONES_TRUCOS = ("ajustes_trucos", "categorias_trucos", "trucos", "armas_trucos")
@@ -438,11 +472,25 @@ def cargar_datos(con_mods=True, traducir=True):
         v = aga.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
     try:
+        sso = _leer_json(os.path.join(rutas.DATOS, "servidor_social.json"))
+    except (OSError, ValueError):
+        sso = {}                                               # unos datos antiguos, sin el archivo: la calle entre jugadores vale lo de serie
+    for clave in SECCIONES_SERVIDOR_SOCIAL:
+        v = sso.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
         alm = _leer_json(os.path.join(rutas.DATOS, "aliento_motos.json"))
     except (OSError, ValueError):
         alm = {}                                               # unos datos antiguos, sin el archivo: el aliento, las caídas y las puertas valen lo de serie
     for clave in SECCIONES_ALIENTO_MOTOS:
         v = alm.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        mvd = _leer_json(os.path.join(rutas.DATOS, "mente_vida.json"))
+    except (OSError, ValueError):
+        mvd = {}                                               # unos datos antiguos, sin el archivo: la mente y la vida que sigue valen lo de serie
+    for clave in SECCIONES_MENTE_VIDA:
+        v = mvd.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
     try:
         acc = _leer_json(os.path.join(rutas.DATOS, "accesibilidad.json"))
@@ -464,6 +512,41 @@ def cargar_datos(con_mods=True, traducir=True):
         fam = {}                                               # unos datos antiguos, sin el archivo: los hijos valen lo de serie
     for clave in SECCIONES_FAMILIA:
         v = fam.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        crm = _leer_json(os.path.join(rutas.DATOS, "crimen_memoria.json"))
+    except (OSError, ValueError):
+        crm = {}                                               # unos datos antiguos, sin el archivo: el crimen con memoria vale lo de serie
+    for clave in SECCIONES_CRIMEN_MEMORIA:
+        v = crm.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        mcu = _leer_json(os.path.join(rutas.DATOS, "mundo_cuenta.json"))
+    except (OSError, ValueError):
+        mcu = {}                                               # unos datos antiguos, sin el archivo: el tiempo, el periódico y las fiestas valen lo de serie
+    for clave in SECCIONES_MUNDO_CUENTA:
+        v = mcu.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        pod = _leer_json(os.path.join(rutas.DATOS, "poder.json"))
+    except (OSError, ValueError):
+        pod = {}                                               # unos datos antiguos, sin el archivo: los secretos y la política valen lo de serie
+    for clave in SECCIONES_PODER:
+        v = pod.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        gof = _leer_json(os.path.join(rutas.DATOS, "golpes_oficios.json"))
+    except (OSError, ValueError):
+        gof = {}                                               # unos datos antiguos, sin el archivo: los golpes, oficios y encargos valen lo de serie
+    for clave in SECCIONES_GOLPES_OFICIOS:
+        v = gof.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        mesa = _leer_json(os.path.join(rutas.DATOS, "ocio_mesa.json"))
+    except (OSError, ValueError):
+        mesa = {}                                              # unos datos antiguos, sin el archivo: los juegos de mesa y lo demás valen lo de serie
+    for clave in SECCIONES_OCIO_MESA:
+        v = mesa.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
     try:
         mej = _leer_json(os.path.join(rutas.DATOS, "mejoras_foro.json"))
@@ -493,6 +576,8 @@ def cargar_datos(con_mods=True, traducir=True):
             ex = _leer_json(ruta_extra)
             d["misiones"] += ex.get("misiones", [])
             d["capitulos"].update(ex.get("capitulos", {}))
+            if ex.get("solo_sin_conexion"):                      # una historia que no se juega en un servidor (La urna, 1.8.3):
+                apuntar_sin_conexion(d, ex)                      # fuera de la huella y de lo que se manda al servidor
     pendientes = []                                              # lugares de los mods, que se colocan cuando ya están todas las localidades
     for c in d["mapas"]:
         if isinstance(c, dict) and "bloques" in c:
@@ -529,7 +614,7 @@ def cargar_datos(con_mods=True, traducir=True):
                 apuntar_sin_conexion(d, mod)
             for nuevo in mod.get("gente", []) if isinstance(mod.get("gente", []), list) else []:      # las listas de la gente se suman, o se sustituyen si el mod lo pide
                 d["gente"] = [gente.fusionar_gente(d["gente"][0] if d["gente"] else {}, nuevo)]
-            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA:
+            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS:
                 for nuevo in mod.get(clave, []):
                     lista = d[clave]
                     ident = nuevo.get("id")
@@ -645,10 +730,15 @@ def configurar_modulos(d):
     from . import astillero, detenidos, espectaculos, funeraria      # noqa: F401  (las mejoras del foro de la 1.8.3: apuntan sus ajustes al cargarse)
     from . import aliento, motos, pasajeros                    # noqa: F401  (cansarse al correr, caerse de la moto y las puertas: apuntan sus ajustes al cargarse)
     from . import accesibilidad                                # la velocidad del juego, el tiempo de más y los reflejos (1.8.3): apunta sus ajustes al cargarse
+    from . import amenazas, orientacion, volante               # noqa: F401  (la orientación, el volante y el combate de oído de la 1.8.3: apuntan sus ajustes al cargarse)
     from . import agenda, ayudas_juego, baja_vision, marcadores      # noqa: F401  (la agenda, los marcadores y las ayudas de la 1.8.3: apuntan sus ajustes al cargarse)
     from . import familia                                      # noqa: F401  (los hijos: apunta sus ajustes al cargarse)
+    from . import ocio_mesa, karaoke, torneos, guardar_escaso  # noqa: F401  (juegos de mesa, karaoke, torneos y modo de guardar, 1.8.3: apuntan sus ajustes al cargarse)
+    from . import testigos, rivales, pruebas_crimen, rumores, conspiraciones, mercado_semana, vigilancia, grupos_ciudad      # noqa: F401  (el crimen tiene memoria, 1.8.3: apuntan sus ajustes al cargarse)
     from . import agente, ajustes, alquiler, atracos, bolsa, capo, compra, contratos, convivencia, dependiente, desguace, domicilio, encuentros, escolta, honrado, locales, mochila, necesidades, ocio, pactos, persecucion, reacciones, recompensas, reconquista, vestuario      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
     from . import defensa                                      # noqa: F401  (el gas pimienta: apunta sus ajustes al cargarse)
+    from . import golpes_oficios                               # noqa: F401  (golpes, oficios y encargos, 1.8.3: sus módulos apuntan sus ajustes al cargarse)
+    from . import social_red                                   # noqa: F401  (la calle entre jugadores en un servidor, 1.8.3: apunta sus ajustes al cargarse)
     ajustes.configurar_todos(d)
     from . import acustica                                       # cómo suena el mundo: grupos, ecos, suelas, lluvia y locales
     acustica.configurar(d)
@@ -673,8 +763,21 @@ def configurar_modulos(d):
     agenda.configurar(d)                                       # las ideas para ahora de la agenda del móvil (1.8.3)
     baja_vision.configurar(d)
     from . import mascotas
-    mascotas.configurar(d)                                     # las mascotas que se pueden perder (1.8.3, issue 82)                                  # los colores de la ventana para baja visión (1.8.3)
+    mascotas.configurar(d)                                     # las mascotas que se pueden perder (1.8.3, issue 82)
+    social_red.configurar(d)                                   # las frases de las notas, los artículos de la lonja, el mercado y los sucesos (1.8.3)
+    golpes_oficios.configurar(d)                               # puntos, planes, uniformes, rivales, grabaciones, casos, sitios, recados, rituales, asignaturas y pilotos (1.8.3)
+    from . import mente, vida_sigue
+    mente.configurar(d)                                        # las voces interiores, los pensamientos y las formas de afrontar el estrés (1.8.3)
+    vida_sigue.configurar(d)                                   # los temas de los gustos y las manchas de la ropa (1.8.3)                                  # los colores de la ventana para baja visión (1.8.3)
     familia.configurar(d)                                      # las etapas de los hijos y los momentos con ellos (1.8.3)
+    ocio_mesa.configurar(d)                                    # cuánto se equivoca cada nivel de los rivales de los juegos de mesa (1.8.3)
+    from . import crimen_memoria
+    crimen_memoria.configurar(d)                               # los sucesos, los apodos de los rivales, los patrones de los receptadores y los grupos (1.8.3)
+    from . import mundo_cuenta
+    mundo_cuenta.configurar(d)                                 # narradores, tiempos, estaciones, fiestas, titulares, blancos, llamadas, hitos y títulos (1.8.3)
+    from . import poder, politica
+    poder.configurar(d)                                        # las personas con poder, sus secretos y relevos, los caracteres y los favores (1.8.3)
+    politica.configurar(d)                                     # los programas de los candidatos y las ordenanzas del pleno (1.8.3)
     return d
 
 

@@ -103,6 +103,7 @@ a { color: #9fd0ff; }
 <li>Konta: wszystkie konta, które kiedykolwiek weszły. Stąd blokuje się konto, zdejmuje blokadę, nadaje albo odbiera uprawnienia administratora i usuwa konto, nawet gdy tej osoby nie ma w środku.</li>
 <li>Zaproszenia: kody zaproszeń, wolne i użyte. Tworzy się je, kopiuje i unieważnia.</li>
 <li>Dziennik: to, co mówi serwer, z najnowszymi wpisami na końcu. Pod spodem jest pole do wpisywania poleceń, tych samych co w konsoli.</li>
+<li>Ulica i sezon, od wersji 1.8.3: na górze stan, jedna rzecz w wierszu: trwające wydarzenie sezonowe, zaplanowane, ostatnio zakończone, ile jest notatek i zleceń oraz ceny na czarnym rynku. Pod spodem lista wydarzeń sezonowych z trzema przyciskami: Rozpocznij teraz, który pyta o minuty; Zaplanuj na godzinę, według godziny na twoim zegarze, na przykład 21:30; i Zakończ trwające. Dalej lista notatek graczy, z przyciskami Usuń notatkę i Usuń wszystkie notatki. A na końcu Ustaw cenę i Przeczytaj biuletyn teraz. Odświeża się, gdy na nią wchodzisz, i klawiszem F6.</li>
 </ul>
 <h3>Klawisze panelu</h3>
 <ul>
@@ -397,9 +398,29 @@ a { color: #9fd0ff; }
 <li><code>update (actualizar)</code>: ostrzega wszystkich, że serwer uruchamia się ponownie, żeby się zaktualizować, czeka na koniec odliczania, wszystko zapisuje i go zatrzymuje; gry czekają i same wchodzą ponownie, gdy go znów uruchomisz. Na końcu można podać sekundy ostrzeżenia.</li>
 <li><code>restart (reiniciar)</code>: to samo, ale z informacją, że chodzi o prace techniczne. Na końcu można podać sekundy ostrzeżenia.</li>
 <li><code>shutdown (apagar)</code>: ostrzega wszystkich, wszystko zapisuje i zatrzymuje serwer.</li>
+<li><code>notes (notas)</code>: notatki zostawione przez graczy; notas borrar i numer, todas albo imię gracza, usuwa je.</li>
+<li><code>market (mercado)</code>: ceny czarnego rynku; mercado boletin czyta biuletyn teraz; mercado, produkt i procent ustawia cenę.</li>
+<li><code>season (temporada)</code>: trwające wydarzenie sezonowe i lista; temporada lanzar i wydarzenie, temporada programar, wydarzenie i godzina, temporada parar i temporada quitar, które anuluje zaplanowane.</li>
 </ul>
 <!-- ORDENES:FIN -->
 <p>Nazwy graczy wpisuje się dokładnie tak, jak brzmią, ze spacjami. Na przykład <code>expulsar Ana la Rápida</code> albo <code>decir Ana la Rápida: baja la música</code>.</p>
+<p>Od wersji 1.8.3 trzy polecenia obsługują ulicę między graczami. Po angielsku to <code>notes</code>, <code>market</code> i <code>season</code>, z <code>delete</code>, <code>bulletin</code>, <code>launch</code>, <code>schedule</code>, <code>stop</code> i <code>unschedule</code>.</p>
+<ul>
+<li><code>notas</code> podaje notatki graczy z ich numerami. <code>notas borrar 12</code> usuwa notatkę 12; <code>notas borrar todas</code> usuwa wszystkie; a <code>notas borrar</code> z nazwą gracza usuwa jego notatki.</li>
+<li><code>mercado</code> podaje ceny na czarnym rynku. <code>mercado boletin</code> czyta biuletyn teraz. <code>mercado coches_robados 90</code> ustawia tę cenę na dziewięćdziesiąt procent zwykłej, w granicach podanych w danych.</li>
+<li><code>temporada</code> podaje stan i listę wydarzeń. <code>temporada lanzar cargamento 30</code> uruchamia to wydarzenie na trzydzieści minut; bez minut trwa tyle, ile mówią dane. <code>temporada programar cerco_puerto 21:30</code> planuje je na tę godzinę według twojego zegara, a na końcu możesz dopisać minuty. <code>temporada parar</code> kończy trwające, a <code>temporada quitar</code> unieważnia zaplanowane.</li>
+</ul>
+<h3>Ulica między graczami: notatki, echa, targ zleceń, biuletyn i sezon</h3>
+<p>Od wersji 1.8.3 serwer prowadzi pięć rzeczy wspólnych dla wszystkich graczy. Każdą z nich włącza się albo wyłącza w konfiguracji, w sekcji Ulica, rynek i sezon, i działa to bez ponownego uruchomienia.</p>
+<ul>
+<li>Notatki: gracz zostawia tam, gdzie stoi, notatkę złożoną z jednego albo dwóch zdań z zamkniętej listy, na przykład Uwaga: policja albo Dobra kryjówka; nie ma wolnego tekstu. Kto przechodzi obok, słyszy ją i ocenia. Wygasają same po dwóch dniach, każdy gracz ma ich tylko kilka, a te, które kilka osób oceni źle, znikają.</li>
+<li>Echa: tam, gdzie pada gracz, przez kilka minut zostaje echo, które mówi, co mu się stało: inny gracz, policja, woda, wypadek albo ulica.</li>
+<li>Targ zleceń: gracz zamawia przedmioty albo towary po jakiejś cenie, a inny realizuje zlecenie, nawet jeśli nie grają w tym samym czasie.</li>
+<li>Biuletyn ekonomiczny: ceny na czarnym rynku zależą od tego, co sprzedaje każdy z graczy, a w każdy poniedziałek w grze pirackie radio czyta biuletyn.</li>
+<li>Wydarzenia sezonowe: uruchamiasz je ty, z panelu albo poleceniem <code>temporada</code>. Domyślne to oblężenie portu, ładunek do przechwycenia, święto z premią za dostawy, nocna obława i strajk autobusów. Pirackie radio ogłasza je na początku i na końcu, a ich skutki są prawdziwe: podczas oblężenia poszukiwania policji rosną szybciej; ładunek bierze pierwszy, kto go przechwyci, stojąc przy nim; podczas święta prace z listy dają premię.</li>
+</ul>
+<p>Potrzebna jest gra 1.8.3 lub nowsza: serwer ogłasza, że to ma, a każda gra mówi, czy to obsługuje. Do starszej gry nic z tego nie jest wysyłane, poza ogłoszeniami pirackiego radia i biuletynem, które docierają jako zwykłe powiadomienie. To, czego potrzeba, czyli zdania, artykuły i wydarzenia, przynosi świat gry w sekcji, która nie wchodzi do odcisku, więc nie zmienia świata serwera; jeśli jej nie ma, serwer używa domyślnej kopii, którą ma u siebie.</p>
+<p>Serwer wszystko sprawdza. Notatki zawierają tylko zdania z listy, a każde konto głosuje raz. Echa zawierają tylko przyczyny z listy, jedno na dwadzieścia sekund na gracza, a przyczynę „inny gracz” ustawia tylko serwer. Na targu zleceń serwer pobiera depozyt według własnego zapisu pieniędzy, sprawdza artykuł, ilość i cenę i dokonuje wymiany za jednym razem: pieniądze wychodzą z depozytu i nigdy nie powstają z niczego, a to, co oddaje realizujący, wraca do niego, jeśli się nie nadaje. Ładunek można przechwycić tylko, stojąc przy nim.</p>
 
 <h2 id="versiones">17. Gra na różnych wersjach gry</h2>
 <p>Na twoim serwerze mogą grać razem osoby z różnymi wersjami gry. Nikt nie jest wyrzucany za to, że ma starszą albo nowszą wersję: odrzuca się kogoś z powodu wersji tylko wtedy, gdy tego chcesz, ustawiając wersję minimalną. A poza tym wszyscy są możliwie równo traktowani.</p>
@@ -449,6 +470,15 @@ a { color: #9fd0ff; }
 
 <h3>Nowości na ulicy w wersji 1.7.1, na serwerze</h3>
 <p>Od wersji 1.7.1 gra ma, dla grających w pojedynkę, patrole robiące obchód bez szukania nikogo, opcjonalny helikopter policyjny i możliwość poddania się z rękami w górze. Przy wspólnej policji, czyli opcji <code>policia</code> ustawionej na <code>si</code>, nic z tego nie pojawia się w grze poszczególnych graczy: patrole są patrolami serwera, a helikoptera ani poddania się nie ma. Przy tej opcji ustawionej na <code>no</code> każdy gracz ma je według swoich własnych opcji i widzi je tylko on. Karetki przyjeżdżające po strzelaninie i tryb wojny o dzielnice na ulicy również nie działają na serwerze. Samoobrona działa: komuś, kto broni się przed członkiem bandy, który zaatakował go pierwszy, gra nie zapisuje przestępstwa.</p>
+<h3>Nowości z wersji 1.8.3 na serwerze</h3>
+<p>Wersja 1.8.3 przynosi wiele nowych mechanik dla grających w pojedynkę. Na serwerze nie trzeba niczego zmieniać: każda gra wie, co tam działa, i mówi o tym w pomocy F1 przy każdej opcji.</p>
+<ul>
+<li>Działają tak samo, bo należą do każdego gracza: pomoc w orientacji i w prowadzeniu, pilot, ostrzeżenia przed ciosem i przed tym, kto w ciebie celuje, oraz ręczne celowanie. Jeśli gracz celuje ręcznie w innego i trafia, decyduje o tym serwer, jak zawsze. Zwiedzanie dzielnic się liczy, ale przejście całej dzielnicy nie daje pieniędzy.</li>
+<li>Gry planszowe i karaoke działają przeciwko rywalom z gry, za pieniądze każdego gracza. Tempo zdarzeń ulicznych i spokój po niebezpieczeństwie też działają, bo zdarzenia uliczne należą do każdej gry.</li>
+<li>Świadkowie zawsze zgłaszają od razu, bo poszukiwania prowadzi serwer.</li>
+<li>Nie ma ich i wyłączają się same: turnieje; rywale, którzy cię pamiętają, dowody przestępstwa, plotki, spiski band, tydzień paserów, tło inwigilacji i grupy w mieście; sekrety i przysługi wpływowych ludzi oraz polityka miejska; zmienna pogoda, pory roku, święta z kalendarza, poranna gazeta, rozmowa radiowa i kronika, bo czas prowadzi serwer; głosy wewnętrzne, stres, osobisty dziennik, upodobania i urodziny, brudne ubrania, starzenie się, śmierć permanentna i fani; oraz wszystko z działu Skoki, fachy i zlecenia. Zaliczone pojedyncze przedmioty się tam nie liczą.</li>
+<li>Wymagający tryb zapisu gry się nie liczy: postać zapisuje serwer.</li>
+</ul>
 <h2 id="dinero">18. Pieniądze graczy: limit na godzinę i zlecenia</h2>
 <p>Przy opcji <code>economia</code> ustawionej na <code>si</code>, czyli domyślnie, serwer prowadzi rachunek pieniędzy każdego gracza, żeby nikt ich nie wymyślił zmodyfikowaną grą. Wydawać można zawsze. Zarabianie zależy od tego, skąd pochodzą pieniądze.</p>
 <h3>Co serwer uznaje bez limitu</h3>
@@ -503,6 +533,13 @@ a { color: #9fd0ff; }
 <li>Uniwersytet i biblioteka nie ruszają innych pieniędzy niż te wydane (czesne i kary): idą z postacią każdego gracza, zapisaną na serwerze.</li>
 <li><code>escenas_a_salvo</code>: z <code>si</code>, jak domyślnie, kto jest w środku sceny rozgrywanej krok po kroku w budynku (zajęcia, egzamin, zmiana w muzeum, mecz, msza), nie może zostać zraniony ani obrabowany ani nikogo zranić: na serwerze świat się dla niego nie zatrzymuje, więc jest bezpieczny. Kto przychodzi prosto z bójki, nie schowa się w scenie: bezpieczny jest dopiero po pół minucie.</li>
 <li>Potrzebny jest świat z wersji 1.8.1 lub nowszej. Starsza gra działa tak samo, bez tego wszystkiego; a gra 1.8.1 na starszym serwerze działa jak dawniej: darmowy wstęp, bez zakładów, bez uniwersytetu i wypożyczeń i bez pracy w muzeum, i gra to mówi.</li>
+</ul>
+
+<h3>Targ zleceń, premie i ładunek z wersji 1.8.3</h3>
+<ul>
+<li>To, co gracz dostaje za wykonanie zlecenia na targu zleceń, podlega <code>lonja_tope_hora</code>, domyślnie 20 000 euro. To, co przekracza tę kwotę, nie przepada: czeka na następną godzinę. Przy 0 bez limitu.</li>
+<li>Zwracane depozyty, premie z wydarzeń sezonowych i przechwycony ładunek nie zużywają zarobku na godzinę: daje je serwer i są zapisywane jako uzasadnione pieniądze.</li>
+<li>Sprzedaż na czarnym rynku liczy się do biuletynu z limitem na gracza i godzinę, żeby nikt w pojedynkę nie zbił ani nie wywindował ceny. Premie podczas święta mają swój limit na raz i na gracza oraz odstęp między nimi.</li>
 </ul>
 
 <h2 id="rol">19. Gra fabularna przez tekst, głos i radio w pojazdach</h2>
@@ -651,6 +688,7 @@ a { color: #9fd0ff; }
 <li>Adres sieciowy łączącej się osoby jest zapisywany w dzienniku i widoczny w panelu tylko wtedy, gdy ustawisz <code>registro_ip = si</code>. Domyślnie nie.</li>
 <li>Wiadomości z czatu nie są przechowywane, także te z kanałów fabularnych. Zdanie z karty, które pisze każdy gracz, jest przechowywane, razem z jego kontem, i usuwane razem z nim.</li>
 <li>Z radia w pojazdach przez serwer przechodzi tylko krótka nazwa stacji z gry, i nie jest przechowywana.</li>
+<li>Od wersji 1.8.3 ulica między graczami: notatki, zlecenia z targu zleceń z ich depozytami i oczekującymi dostawami, ceny na czarnym rynku i wydarzenia sezonowe są zapisywane w danych serwera i przetrwają ponowne uruchomienia i przerwy w zasilaniu. Każda notatka ma nazwę tego, kto ją zostawił, i usuwa się sama, gdy wygaśnie. Echa tych, którzy padają, istnieją tylko w pamięci i nie są zapisywane.</li>
 <li>Hasło wejścia, jeśli go używasz, jest zapisane w <code>servidor.conf</code>: nie udostępniaj tego pliku.</li>
 <li>Jeśli prowadzisz serwer otwarty dla obcych, odpowiadasz za ich dane: powiedz o tym swoim ludziom i usuń konto każdego, kto o to poprosi. Robi się to przyciskiem Usuń konto, na karcie Konta w panelu, albo poleceniem <code>borrarcuenta</code> z nazwą.</li>
 </ul>
@@ -1326,6 +1364,50 @@ a { color: #9fd0ff; }
 </ul>
 <h4>Bezpieczeństwo w scenach: <code>escenas_a_salvo</code></h4>
 <p>Przy si ten, kto jest w środku sceny rozgrywanej krok po kroku w budynku (zajęcia, egzamin, zmiana w muzeum, mecz z trybun, msza), nie może zostać zraniony ani obrabowany ani nikogo zranić, dopóki z niej nie wyjdzie. Kto przychodzi z bójki, nie ucieknie, wchodząc w scenę. Przy no można go zaatakować jak każdego. Zauważają to gracze z wersją 1.8.1 lub nowszą.</p>
+<ul>
+<li>Wartości: si albo no.</li>
+<li>Domyślnie: <code>si</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h3>Ulica, rynek i sezon</h3>
+<p>Notatki i echa zostawiane przez graczy, targ zleceń, biuletyn ekonomiczny i wydarzenia sezonowe.</p>
+<h4>Notatki graczy: <code>notas_jugadores</code></h4>
+<p>Przy tak każdy gracz może zostawiać mówione notatki tam, gdzie jest, złożone ze zdań z listy (Uwaga: policja, Dobra kryjówka), bez dowolnego tekstu. Kto przechodzi blisko, je słyszy i może je ocenić; te, które wypadną źle, znikają, a wszystkie wygasają. Widać je i usuwa się je z panelu oraz poleceniem notas. Potrzebna jest wersja gry 1.8.3 lub nowsza. Przy nie nie można ich zostawiać ani słyszeć.</p>
+<ul>
+<li>Wartości: si albo no.</li>
+<li>Domyślnie: <code>si</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Echa tych, którzy padają: <code>ecos_caidas</code></h4>
+<p>Przy tak w miejscu, gdzie gracz pada, przez kilka minut zostaje echo: kto przechodzi blisko, słyszy dźwięk i może posłuchać, co się stało. Przy nie nic nie zostaje.</p>
+<ul>
+<li>Wartości: si albo no.</li>
+<li>Domyślnie: <code>si</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Targ zleceń między graczami: <code>lonja</code></h4>
+<p>Przy tak gracz może zamówić przedmioty lub towary za określoną cenę z telefonu. Serwer pobiera całość od razu i trzyma w depozycie; inny gracz to realizuje, nawet jeśli nie są w grze w tym samym czasie, a serwer robi wymianę za jednym razem. To, co nie zostanie zrealizowane na czas albo zostanie anulowane, wraca do tego, kto zamówił. Przy nie nie ma targu zleceń; istniejące zlecenia pozostają zachowane i wracają, gdy wygasną.</p>
+<ul>
+<li>Wartości: si albo no.</li>
+<li>Domyślnie: <code>si</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Limit wypłat z targu zleceń na godzinę: <code>lonja_tope_hora</code></h4>
+<p>Najwięcej, ile gracz może pobrać na godzinę z targu zleceń, w euro. To, co przekroczy limit, nie przepada: pobierze to w następnej godzinie. Wracające depozyty się nie liczą. Przy 0 bez limitu.</p>
+<ul>
+<li>Liczba całkowita od 0 do 100000000.</li>
+<li>Domyślnie: <code>20000</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Biuletyn gospodarczy: <code>boletin_economico</code></h4>
+<p>Przy tak ceny czarnego rynku (skradzione samochody ze złomowiska i skradzione przedmioty z lombardów) zależą od tego, co sprzedają wszyscy gracze, w granicach danych gry, a w każdy poniedziałek w grze radio czyta biuletyn o tym, jak się zmieniły. Ustawia się je i czyta poleceniem mercado. Przy nie ceny są jak zawsze.</p>
+<ul>
+<li>Wartości: si albo no.</li>
+<li>Domyślnie: <code>si</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Wydarzenia sezonowe: <code>sucesos_temporada</code></h4>
+<p>Przy tak administrator może uruchomić wydarzenie z listy w danych gry (obławę Gwardii Cywilnej, ładunek do przechwycenia, święto z premią za dostawy), od razu albo o określonej godzinie, z panelu lub poleceniem temporada. Zapowiada je pirackie radio, ma prawdziwy skutek i ogłasza się, jak się skończyło. Przy nie żadne nie jest uruchamiane, a trwające się kończy.</p>
 <ul>
 <li>Wartości: si albo no.</li>
 <li>Domyślnie: <code>si</code>.</li>

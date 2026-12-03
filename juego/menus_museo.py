@@ -736,6 +736,8 @@ def menu_lugar(p, l):
         ops.append(Opcion(lambda: tr("{museo}: {fama}").format(museo=_may(m["nombre"]), fama=p.mus_fama_txt(m["id"])),
                           ayuda=tr("La fama del museo sube con las buenas visitas, las exposiciones y las donaciones, y baja con los robos.")))
         ops += _ops_trabajo(p, m, l, abierto, refrescar)
+        if abierto:
+            ops += __import__("juego.menus_mundo_cuenta", fromlist=["x"]).opciones_cronica(p)      # la crónica de Puerto Bravo (cronica.py, 1.8.3)
         return ops
     intro = AJ.frase("frases_entrar", museo=m["nombre"]) if p.mus_una_vez("entrar:" + m["id"]) and abierto else None
     mm = Menu(app, titulo, opciones, intro=intro)

@@ -167,6 +167,7 @@ class Adultos:
 
     def mod_punteria(self):
         m = 0.04 if self.j.animo >= 75 else -0.06 if self.j.animo <= 25 else 0.0
+        m += self.mv_mod_punteria()                              # pensamientos, hábitos, manos que tiemblan o sangre fría (mente.py)
         for e in self.j.efectos:
             m += e.get("punteria", 0.0)
         if self._abstinencia():
@@ -174,7 +175,7 @@ class Adultos:
         return m
 
     def mod_velocidad(self):
-        m = (0.9 if self.j.animo <= 25 else 1.0) * self.vp_factor_velocidad()      # con kilos de más, más lento; en forma, más rápido
+        m = (0.9 if self.j.animo <= 25 else 1.0) * self.vp_factor_velocidad() * self.vs_factor_velocidad()      # y con los años (vida_sigue.py)      # con kilos de más, más lento; en forma, más rápido
         for e in self.j.efectos:
             m *= e.get("velocidad", 1.0)
         return m

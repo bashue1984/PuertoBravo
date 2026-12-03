@@ -457,6 +457,10 @@ class Misiones:
             if "sustancia" in p and self.sustancia(p["sustancia"]):
                 self.j.sustancias[p["sustancia"]] = self.j.sustancias.get(p["sustancia"], 0) + int(p.get("cantidad", 1))
                 self.decir(tr('Recibes {get} de {lower}.').format(get=(p.get('cantidad', 1)), lower=(self.sustancia(p['sustancia'])['nombre'].lower())))
+            if p.get("secreto"):                                 # te enteras de un secreto de alguien con poder (poder.py)
+                self.po_saber_mision(p["secreto"])
+            if p.get("gana") and not ms.get("repeticion"):       # unas elecciones que gana quien dice la historia (politica.py)
+                self.po_elecciones(forzado=p["gana"])
             self._siguiente_paso()
             return
         if p.get("texto"):
@@ -744,6 +748,9 @@ class Misiones:
         if not n:                                                # nadie a quien eliminar (un mod sin enemigos): el paso se da por hecho (1.8.3)
             return
         self.escolta_endurecer(ms["enemigos"], escolta)
+        d_mis = ms.get("def") or {}
+        if not d_mis.get("tutorial"):
+            self.rv_en_grupo(ms["enemigos"], d_mis.get("banda"))      # a veces, uno de ellos es tu rival (rivales.py)
         if all(getattr(e, "inofensivo", False) for e in ms["enemigos"]):         # muñecos y dianas: no son enemigos
             x, y = self.pos()
             cerca = min(ms["enemigos"], key=lambda e: e.dist(x, y))
@@ -1126,7 +1133,8 @@ class Misiones:
         quieto = antes is not None and math.hypot(x - antes[0], y - antes[1]) < 0.4 * max(dt, 1e-3)
         oido = 22.0 if j.veh else (D.AJ("sigilo_oido_quieto") if quieto else 2.6) if j.agachado else 11.0 if corriendo else 6.0
         cerca = 999.0
-        for g in ms.get("guardias", []):
+        guardias_sig = ms.get("guardias", [])
+        for g in guardias_sig:
             fase = g["fase"] + dt * 0.35 * g.get("sentido", 1)    # cada guardia pasea de un lado a otro de su puesto
             k = math.sin(fase) * 5.0
             nx, ny = g["x0"] + math.sin(g["a"]) * k, g["y0"] + math.cos(g["a"]) * k
@@ -1142,6 +1150,7 @@ class Misiones:
                 g["t_paso"] = 0.8
                 self.son("paso_npc", xy=(g["x"], g["y"]), ref=3, maxd=35, vol=1.0)
             cerca = min(cerca, math.hypot(g["x"] - x, g["y"] - y))
+        oido += self.vs_olor_sigilo(ms, cerca, oido) if guardias_sig else 0.0      # oliendo mal y sin perfume, te huelen antes (vida_sigue.py)
         ms["t_aviso"] = ms.get("t_aviso", 0.0) - dt
         ent = ms.get("sig_entrada")
         if ent is not None and not ms.get("sig_dentro") and l is not None and l.mapa == self.mundo.id and                 (math.hypot(ent[0] - x, ent[1] - y) <= 4 or math.hypot(l.x - x, l.y - y) <= 16):
@@ -1208,6 +1217,8 @@ class Misiones:
                         self.cambiar_ciudadania(o["prestigio"])
                     if o.get("banda"):
                         self.cambiar_rep_banda(o["banda"], o.get("banda_puntos", 0))
+                    if o.get("secreto_uso"):                     # lo que haces con un secreto de alguien con poder (poder.py)
+                        self.po_mision_uso(o.get("secreto"), o["secreto_uso"])
                     if o.get("renta"):                           # una consecuencia que dura: dinero cada medianoche, para siempre
                         self.decisiones[clave]["renta"] = int(o["renta"])
                         self.decir(tr('Desde hoy, esto te deja {int} euros cada medianoche.').format(int=(int(o['renta']))) if o["renta"] > 0 else

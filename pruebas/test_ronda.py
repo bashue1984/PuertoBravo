@@ -48,13 +48,17 @@ class Ronda:
 
     def volver_a(self, base):
         app = self.app
+        vistos = {}
         for _ in range(40):
             if not app.pila or base not in app.pila:
                 return False
             cima = app.pila[-1]
             if cima is base:
                 return True
-            if isinstance(cima, Menu) and not cima.escapable:
+            clave = getattr(cima, "titulo", id(cima))
+            vistos[clave] = vistos.get(clave, 0) + 1
+            # una confirmación en la que Escape vuelve al juego («¿Dejar la partida a medias?»): a la tercera, la última opción, que sale
+            if isinstance(cima, Menu) and (not cima.escapable or vistos[clave] > 2):
                 cima.i = len(cima.opciones) - 1
                 self.robot.tecla(pygame.K_RETURN)
             else:

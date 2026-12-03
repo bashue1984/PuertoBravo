@@ -46,6 +46,7 @@ class Extras:
         self.pesca = {"fase": "espera", "t": random.uniform(3, 10) * (1 - 0.05 * self.nivel("pesca")), "muelle": desde_muelle, "agua": agua or "mar", "mapa": self.mundo.id, "x": self.pos()[0], "y": self.pos()[1]}
         self.pesca["t"] *= self.limpieza_espera(self.pesca["agua"], self.pesca["x"], self.pesca["y"])      # en agua limpia pican antes (limpieza.py)
         self.pesca["t"] *= self.ast_pesca_espera()               # con el sonar de tu barco, antes aún (astillero.py)
+        self.pesca["t"] *= self.cl_pesca()                       # con levante o temporal, tardan más en picar (clima.py)
         self.son("pesca_lanzar", vol=0.7)
         self.decir(tr("Lanzas el anzuelo. Cuando oigas que pican, pulsa Espacio enseguida. No te muevas."), True)
 
@@ -136,6 +137,7 @@ class Extras:
         self.dar_dinero(botin)
         self.decir(tr('El peatón te da la cartera: {botin} euros, y sale corriendo.').format(botin=(botin)), True)
         self.moc_botin("atraco")                                 # a veces, algo más: un móvil, un reloj... (mochila.py)
+        self.cm_suceso("atraco_calle", p.x, p.y)                 # pruebas, rumores, grupos y vigilancia (crimen_memoria.py)
         self.delito(2, "atraco", siempre=random.random() < 0.3)
 
     # ---------------------------------------------------------- guardaespaldas

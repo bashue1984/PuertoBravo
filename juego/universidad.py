@@ -716,6 +716,7 @@ def menu_lugar(p, l):
                 continue
             ops.append(Opcion(tr("{carrera}: {n} asignaturas, {euros} cada una").format(carrera=cc["nombre"], n=len(cc["asignaturas"]), euros=euros(cc["precio"])),
                               lambda cc=cc: menu_carrera(p, cc, refrescar), ayuda=cc["desc"]))
+        ops += __import__("juego.asignaturas", fromlist=["x"]).opciones_universidad(p, l, refrescar)      # las asignaturas sueltas que abren algo (1.8.3)
         return ops
     m = Menu(app, titulo, opciones, intro=AJ.frase("frases_entrar") if p.uni_una_vez("entrar") else None)
     app.abrir(m)

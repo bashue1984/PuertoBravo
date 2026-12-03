@@ -36,8 +36,8 @@ def test_catalogo_completo_y_sincronizado():
     assert trabajo["_idioma"]["variante"] == "pt-BR"
     ingles = _leer("data/idiomas/en/textos.json")["textos"]
     for es, pt in instalado.items():
-        assert set(HUECOS.findall(pt)) <= set(HUECOS.findall(es)), es
-        assert set(HUECOS.findall(ingles[es])) <= set(HUECOS.findall(pt)), es
+        assert {h for h in HUECOS.findall(pt) if not h.startswith(("{h:", "{p:"))} <= set(HUECOS.findall(es)), es      # {h:ele|ela}: hijo o hija (familia.py)
+        assert {h for h in HUECOS.findall(ingles[es]) if not h.startswith(("{h:", "{p:"))} <= set(HUECOS.findall(pt)), es
         assert PORCIENTOS.findall(es) == PORCIENTOS.findall(pt), es
         assert es[:len(es) - len(es.lstrip(" "))] == pt[:len(pt) - len(pt.lstrip(" "))], es
         assert es[len(es.rstrip(" ")):] == pt[len(pt.rstrip(" ")):], es

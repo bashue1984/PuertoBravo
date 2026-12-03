@@ -10,6 +10,7 @@ import pytest
 
 from juego import accesibilidad as A, asistente, config, informe_fallo as IF, menus_juego, rutas, sintesis
 from juego.menus import Menu
+from pruebas.cuentas import SONIDOS
 
 
 def _cima(robot):
@@ -509,15 +510,15 @@ def test_los_sonidos_nuevos_en_todos_los_packs():
     from juego import catalogo_sonidos as cat
     nuevos = {"tono_auriculares", "aprender_teclas", "informe_fallo"}
     S = sintesis.generar()
-    assert nuevos <= set(S) and sintesis.VERSION_CACHE >= 47 and len(S) == 607
+    assert nuevos <= set(S) and sintesis.VERSION_CACHE >= 47 and len(S) == SONIDOS
     for s in nuevos:
         assert cat.nombre(s) != s and cat.describir(s)
     assert cat.es_orientacion("tono_auriculares")
     for pack in ("por_defecto", "realista", "alternativo", "retro", "envolvente"):
         archivos = set(sintesis.archivos_de(os.path.join(rutas.PACKS, pack)))
-        assert nuevos <= archivos and len(archivos) == 607, pack
+        assert nuevos <= archivos and len(archivos) == SONIDOS, pack
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
-    assert nuevos <= set(sintesis.archivos_de(genny)) and len(sintesis.archivos_de(genny)) == 607
+    assert nuevos <= set(sintesis.archivos_de(genny)) and len(sintesis.archivos_de(genny)) == SONIDOS
 
 
 def test_una_configuracion_antigua_sin_las_opciones_nuevas(tmp_path):

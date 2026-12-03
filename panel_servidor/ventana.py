@@ -359,6 +359,34 @@ class VentanaPanel(wx.Frame):
         self.b_vaciar = self._boton(p, fila, tr("&Vaciar el registro"), tr("Borra lo que hay en esta ventana. No borra nada del servidor."), self.vaciar_registro)
         self.b_guardar_reg = self._boton(p, fila, tr("Guardar en un arc&hivo..."), tr("Guarda en un archivo de texto lo que hay en el registro. También con Control+G."), self.guardar_registro)
         col.Add(fila, 0, wx.ALL, 2)
+        # ---- Calle y temporada (1.8.3, servidor/social.py): las notas de los jugadores, el mercado y los sucesos de temporada
+        p, col = self._pagina(tr("Calle y temporada"))
+        self.so_sucesos, self.so_notas, self.so_productos = [], [], []
+        _, self.so_estado = crear_campo(p, tr("&Calle, mercado y temporada:"), wx.TextCtrl, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(780, 110),
+                                        ayuda=tr("El suceso de temporada en marcha, los programados y los últimos que acabaron, cuántas notas y encargos hay, y los "
+                                              "precios del mercado negro. Una cosa por línea. Con el servidor parado no se ve nada."), sizer=col)
+        col.Detach(self.so_estado)
+        col.Add(self.so_estado, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 5)
+        _, self.lista_sucesos = crear_campo(p, tr("S&ucesos de temporada:"), wx.ListBox, style=wx.LB_SINGLE, size=(780, 110),
+                                            ayuda=tr("Los sucesos que se pueden lanzar, de los datos del juego: su nombre, qué hacen y cuánto duran. Los anuncia una radio "
+                                                  "pirata a todos y tienen efecto de verdad. Necesitan la opción sucesos_temporada."), sizer=col)
+        col.Detach(self.lista_sucesos)
+        col.Add(self.lista_sucesos, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 5)
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        self._boton(p, fila, tr("&Lanzar ahora..."), tr("Lanza ya el suceso elegido. Te pregunta cuántos minutos dura; vacío, lo que dicen los datos."), self.lanzar_suceso)
+        self._boton(p, fila, tr("&Programar a una hora..."), tr("Deja el suceso elegido programado para la próxima vez que tu reloj marque la hora que digas."), self.programar_suceso)
+        self._boton(p, fila, tr("&Terminar el que está en marcha"), tr("Acaba ya el suceso en marcha y se anuncia cómo ha ido. Los programados siguen."), self.terminar_suceso)
+        col.Add(fila, 0, wx.ALL, 2)
+        _, self.lista_notas = crear_campo(p, tr("&Notas de los jugadores:"), wx.ListBox, style=wx.LB_SINGLE, size=(780, 110),
+                                          ayuda=tr("Las notas que han dejado los jugadores, las más nuevas primero: quién, dónde, qué dice y su valoración. Caducan solas."), sizer=col)
+        col.Detach(self.lista_notas)
+        col.Add(self.lista_notas, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 5)
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        self._boton(p, fila, tr("&Borrar la nota"), tr("Quita la nota elegida."), self.borrar_nota)
+        self._boton(p, fila, tr("Borrar t&odas..."), tr("Quita todas las notas de los jugadores, después de preguntarte."), self.borrar_notas)
+        self._boton(p, fila, tr("Ajustar un pr&ecio..."), tr("Fija a mano el precio de un producto del mercado negro, en tanto por ciento de lo normal, entre los límites de los datos."), self.ajustar_precio)
+        self._boton(p, fila, tr("Leer el boletín a&hora"), tr("Mueve los precios con lo vendido hasta ahora y la radio pirata lee el boletín a todos, sin esperar al lunes del juego."), self.leer_boletin)
+        col.Add(fila, 0, wx.ALL, 2)
 
     # ---------------------------------------------------------------- registro
     def _linea(self, texto):
@@ -429,7 +457,7 @@ class VentanaPanel(wx.Frame):
 
     def _cambio_pestana(self, evento):
         evento.Skip()
-        if evento.GetSelection() in (2, 3):                    # cuentas e invitaciones: al entrar, al día
+        if evento.GetSelection() in (2, 3, 5):                 # cuentas, invitaciones, y la calle y la temporada: al entrar, al día
             wx.CallAfter(self.refrescar, True)
 
     def _poner_lista(self, lista, textos, claves, antes):
@@ -478,6 +506,8 @@ class VentanaPanel(wx.Frame):
                 if not vale and boton.HasFocus():              # el foco no se queda en un botón apagado
                     self.estado.SetFocus()
                 boton.Enable(vale)
+        if todo or not en_marcha:
+            self.refrescar_social()
         if not en_marcha:
             self.cuentas, self.invitaciones = [], []
             self._poner_lista(self.lista_cuentas, [], [], [])
@@ -495,6 +525,131 @@ class VentanaPanel(wx.Frame):
         antes = [i["codigo"] for i in self.invitaciones]
         self.invitaciones = invitaciones
         self._poner_lista(self.lista_invitaciones, [texto_invitacion(i) for i in invitaciones], [i["codigo"] for i in invitaciones], antes)
+
+    # ------------------------------------------------- la calle y la temporada
+    def refrescar_social(self):
+        if self.motor.estado != EN_MARCHA:
+            self._poner_social(None, "parado")
+            return
+        self.motor.pedir(lambda srv: srv.social_panel() if hasattr(srv, "social_panel") else None, lambda r, error: wx.CallAfter(self._poner_social, r, error))
+
+    def _poner_social(self, r, error):
+        if not self:
+            return
+        if error or not r:
+            r = {"estado": tr("El servidor está parado.") if error == "parado" else "", "sucesos": [], "notas": [], "productos": []}
+        if self.so_estado.GetValue().replace("\r\n", "\n") != r["estado"] and not self.so_estado.HasFocus():
+            self.so_estado.SetValue(r["estado"])
+        antes = [x["id"] for x in self.so_sucesos]
+        self.so_sucesos = r["sucesos"]
+        efectos = {"busqueda": tr("la búsqueda sube antes"), "botin": tr("un cargamento que interceptar"), "prima": tr("prima en los trabajos")}
+        self._poner_lista(self.lista_sucesos, [tr("%s: %s, %d minutos") % (x["nombre"], efectos.get(x["efecto"], x["efecto"]), x["minutos"]) for x in self.so_sucesos],
+                          [x["id"] for x in self.so_sucesos], antes)
+        antes = [x["id"] for x in self.so_notas]
+        self.so_notas = r["notas"]
+        self._poner_lista(self.lista_notas, [tr("De %s en %s: %s (%+d)") % (x["nombre"], x["lugar"], x["texto"], x["valor"]) for x in self.so_notas],
+                          [x["id"] for x in self.so_notas], antes)
+        self.so_productos = r["productos"]
+
+    def _social(self, funcion):
+        """Hace algo de la calle y la temporada en el hilo del servidor; dice el resultado y pone la pestaña al día."""
+        if not self._necesita_marcha():
+            return
+
+        def hecho(r, error):
+            wx.CallAfter(self._social_hecho, r, error)
+        self.motor.pedir(funcion, hecho)
+
+    def _social_hecho(self, r, error):
+        if not self:
+            return
+        self.decir((tr("No se ha podido hacer: ") + error) if error else str(r))
+        self.refrescar_social()
+
+    def _suceso_elegido(self):
+        i = self.lista_sucesos.GetSelection()
+        if 0 <= i < len(self.so_sucesos):
+            return self.so_sucesos[i]
+        self.decir(tr("Elige antes un suceso en la lista.") if self.so_sucesos else tr("No hay sucesos: arranca el servidor."))
+        return None
+
+    def _minutos(self, s):
+        t = pedir_texto(self, tr("&Minutos que dura (vacío: %d):") % s["minutos"], tr("Duración del suceso"), max_caracteres=5,
+                        ayuda=tr("De 1 a 10080 minutos, una semana. Vacío, lo que dicen los datos del juego."))
+        if t is None:
+            return False
+        t = t.strip()
+        if t and (not t.isdigit() or not 1 <= int(t) <= 10080):
+            self.decir(tr("Los minutos van de 1 a 10080."))
+            return False
+        return int(t) if t else None
+
+    def lanzar_suceso(self):
+        s = self._suceso_elegido()
+        if s is None or not self._necesita_marcha():
+            return
+        minutos = self._minutos(s)
+        if minutos is False:
+            return
+        self._social(lambda srv: srv.social_lanzar(s["id"], minutos))
+
+    def programar_suceso(self):
+        s = self._suceso_elegido()
+        if s is None or not self._necesita_marcha():
+            return
+        hora = pedir_texto(self, tr("&Hora a la que empieza, como 21:30:"), tr("Programar un suceso"), max_caracteres=5,
+                           ayuda=tr("La hora de tu reloj. Si ya ha pasado hoy, será mañana. Hace falta que el servidor siga en marcha a esa hora."))
+        if not hora or not hora.strip():
+            return
+        minutos = self._minutos(s)
+        if minutos is False:
+            return
+        self._social(lambda srv: srv.social_programar(s["id"], hora.strip(), minutos))
+
+    def terminar_suceso(self):
+        if not self._necesita_marcha():
+            return
+        if confirmar(self, tr("¿Acabar ya el suceso de temporada que está en marcha? Se anuncia a todos cómo ha ido."), tr("Terminar el suceso")) != wx.ID_YES:
+            return
+        self._social(lambda srv: srv.social_terminar())
+
+    def borrar_nota(self):
+        i = self.lista_notas.GetSelection()
+        if not 0 <= i < len(self.so_notas):
+            self.decir(tr("Elige antes una nota en la lista.") if self.so_notas else tr("No hay ninguna nota."))
+            return
+        ident = self.so_notas[i]["id"]
+        self._social(lambda srv: tr("Notas borradas: %d.") % srv.social_borrar_notas(str(ident)))
+
+    def borrar_notas(self):
+        if not self._necesita_marcha():
+            return
+        if confirmar(self, tr("¿Borrar todas las notas de los jugadores? No se puede deshacer."), tr("Borrar todas las notas"), peligroso=True) != wx.ID_YES:
+            return
+        self._social(lambda srv: tr("Notas borradas: %d.") % srv.social_borrar_notas("todas"))
+
+    def ajustar_precio(self):
+        if not self._necesita_marcha():
+            return
+        if not self.so_productos:
+            self.decir(tr("No hay productos en el mercado negro de este servidor."))
+            return
+        i = elegir_opcion(self, tr("¿Qué precio ajustas?"), tr("Ajustar un precio"),
+                          ["&%d. %s, %d%%" % (n + 1, x["nombre"], x["pct"]) for n, x in enumerate(self.so_productos[:9])])
+        if i is None:
+            return
+        x = self.so_productos[i]
+        t = pedir_texto(self, tr("&Tanto por ciento de lo normal:"), tr("Ajustar un precio"), str(x["pct"]), max_caracteres=4,
+                        ayuda=tr("100 es el precio de siempre; 80, un veinte por ciento menos. Se queda entre los límites de los datos del juego."))
+        if not t or not t.strip().isdigit():
+            return
+        pct = int(t.strip())
+        self._social(lambda srv: tr("Precio cambiado.") if srv.social_fijar_precio(x["id"], pct) else tr("No hay ningún producto con ese identificador."))
+
+    def leer_boletin(self):
+        if not self._necesita_marcha():
+            return
+        self._social(lambda srv: srv._so_boletin_texto(srv.social_boletin()) or tr("No hay productos en el mercado."))
 
     # --------------------------------------------------------- arrancar y parar
     def arrancar(self):

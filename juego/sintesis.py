@@ -10,7 +10,7 @@ import os
 import numpy as np
 
 SR = 44100
-VERSION_CACHE = 49
+VERSION_CACHE = 57
 PI2 = 2 * np.pi
 
 
@@ -1475,7 +1475,473 @@ def _ocio():
     _sonidos_investigacion_b(S)
     _sonidos_familia(S)
     _sonidos_mascotas(S)
+    _sonidos_mundo_cuenta(S)
+    _sonidos_ocio_mesa(S)
+    _sonidos_orientacion_183(S)
+    _sonidos_crimen_memoria(S)
+    _sonidos_mente_vida(S)
+    _sonidos_poder(S)
+    _sonidos_golpes_oficios(S)
+    _sonidos_servidor_social(S)
     return S
+
+
+def _sonidos_golpes_oficios(S):
+    """Golpes, oficios y encargos (1.8.3, golpes_oficios.py y sus módulos): el móvil que graba, lo que se oye en un
+    reconocimiento (la cámara que gira, la puerta de servicio, el cuadro de la luz, el perro de guardia), la sospecha de
+    quien te cala con un uniforme, el duelo a navaja, la cinta que se rebobina, los sitios abandonados, la caída sobre el
+    capó, la salida de una carrera ilegal, la abuela despistada y la moneda de los rituales. Todo sintetizado aquí. Cada
+    uno con su semilla (10500 a 10521), para no cambiar ningún otro."""
+    def tono(f, d, arm=4, caida=None):
+        t = _t(d)
+        x = sum(np.sin(PI2 * f * k * t) / k ** 1.5 for k in range(1, arm + 1))
+        env = np.minimum(1.0, t / 0.005) * (np.exp(-t / caida) if caida else np.minimum(1.0, (d - t) / 0.03))
+        return x * env
+
+    r = np.random.default_rng(10500)                             # empezar a grabar con el móvil: dos pitidos cortos que suben y un clic
+    gr = np.zeros(int(SR * 0.5))
+    _poner(gr, tono(1320.0, 0.07, 2), 0.0, 0.5)
+    _poner(gr, tono(1760.0, 0.09, 2), 0.1, 0.5)
+    _poner(gr, _filtro(r.standard_normal(int(SR * 0.01)), 2000, 8000) * _decae(0.01, 0.002), 0.25, 0.4)
+    S["go_grabar"] = _norm(_bordes(gr, 4), 0.5)
+    r = np.random.default_rng(10501)                             # algo queda grabado: un clic de obturador y una nota limpia
+    gd = np.zeros(int(SR * 0.6))
+    _poner(gd, _filtro(r.standard_normal(int(SR * 0.03)), 1200, 7000) * _decae(0.03, 0.006), 0.0, 0.7)
+    _poner(gd, tono(1047.0, 0.35, 3, 0.12), 0.06, 0.45)
+    S["go_grabado"] = _norm(_bordes(gd, 4), 0.55)
+    r = np.random.default_rng(10502)                             # la cámara de seguridad: el zumbido del motor que gira, se para, y vuelve (suena en bucle)
+    ca = np.zeros(int(SR * 3.6))
+    for t0 in (0.1, 1.9):
+        d = 0.9
+        t = _t(d)
+        f0 = 180 + 60 * np.sin(np.pi * t / d)
+        zum = np.sign(np.sin(PI2 * np.cumsum(f0) / SR)) * 0.4 + _filtro(r.standard_normal(len(t)), 1500, 5000) * 0.15
+        _poner(ca, _filtro(zum, 150, 3000) * np.sin(np.pi * t / d) ** 0.5, t0, 0.5)
+        _poner(ca, _filtro(r.standard_normal(int(SR * 0.008)), 2000, 7000) * _decae(0.008, 0.002), t0 + d, 0.6)
+    S["go_camara"] = _norm(_bordes(ca, 8), 0.45)
+    r = np.random.default_rng(10503)                             # la puerta de servicio: un chirrido metálico de bisagra y el golpe de la chapa (suena en bucle)
+    pu = np.zeros(int(SR * 4.0))
+    d = 0.8
+    t = _t(d)
+    f0 = 620 + 240 * np.sin(PI2 * 0.9 * t) + 40 * r.standard_normal(len(t)).cumsum() / np.sqrt(len(t))
+    chi = np.sin(PI2 * np.cumsum(f0) / SR) * (0.6 + 0.4 * np.sin(PI2 * 17 * t))
+    _poner(pu, _filtro(chi + 0.2 * r.standard_normal(len(t)), 400, 4000) * np.sin(np.pi * t / d), 0.1, 0.5)
+    tg = _t(0.5)
+    golpe = _filtro(r.standard_normal(len(tg)), 80, 900) * np.exp(-tg / 0.08) + 0.5 * np.sin(PI2 * 210 * tg) * np.exp(-tg / 0.2)
+    _poner(pu, golpe, 1.0, 0.9)
+    S["go_puerta_servicio"] = _norm(_bordes(pu, 8), 0.5)
+    r = np.random.default_rng(10504)                             # el cuadro de la luz: un zumbido eléctrico de cincuenta hercios con chasquidos (suena en bucle)
+    d = 3.0
+    t = _t(d)
+    cu = sum(np.sin(PI2 * 50 * k * t) / k for k in (1, 2, 3, 6)) * 0.4 + _filtro(r.standard_normal(len(t)), 3000, 9000) * 0.05
+    for t0 in r.uniform(0.2, 2.7, 4):
+        _poner(cu, _filtro(r.standard_normal(int(SR * 0.01)), 2000, 9000) * _decae(0.01, 0.002), float(t0), 0.6)
+    S["go_cuadro"] = _norm(_bordes(cu, 30), 0.35)
+    r = np.random.default_rng(10505)                             # el perro de guardia: un gruñido grave y dos ladridos fuertes, de perro grande (suena en bucle)
+    pg = np.zeros(int(SR * 4.4))
+    tg = _t(0.9)
+    gru = _filtro(r.standard_normal(len(tg)), 80, 400) * (0.5 + 0.5 * np.sin(PI2 * 28 * tg))
+    _poner(pg, gru * np.sin(np.pi * tg / 0.9), 0.05, 0.6)
+    for t0 in (1.1, 1.45):
+        d = 0.2
+        t = _t(d)
+        f0 = 240 - 80 * t / d
+        voz = sum(np.sin(k * PI2 * np.cumsum(f0) / SR) / k for k in range(1, 12)) * 0.6 + r.standard_normal(len(t)) * 0.5
+        _poner(pg, np.tanh(_filtro(voz, 250, 1400) * 2.5) * np.exp(-t / 0.08) * np.minimum(1.0, t / 0.006), t0, 1.0)
+    S["go_perro_guardia"] = _norm(_bordes(pg, 8), 0.55)
+    r = np.random.default_rng(10506)                             # la sospecha: un «hmm» grave y dudoso; sube de tono al reproducirse más agudo
+    d = 0.7
+    t = _t(d)
+    f0 = 140 + 25 * np.sin(np.pi * t / d)
+    hm = sum(np.sin(k * PI2 * np.cumsum(f0) / SR) / k ** 1.2 for k in range(1, 10))
+    S["go_sospecha"] = _norm(_bordes(_filtro(hm, 100, 1500) * np.sin(np.pi * t / d) ** 0.7 + 0.02 * r.standard_normal(len(t)), 8), 0.5)
+    r = np.random.default_rng(10507)                             # te descubren: un silbato y un «¡eh!» seco
+    de = np.zeros(int(SR * 1.0))
+    t = _t(0.5)
+    sil = np.sin(PI2 * (2900 + 120 * np.sign(np.sin(PI2 * 22 * t))) * t) + 0.3 * _filtro(r.standard_normal(len(t)), 2500, 5000)
+    _poner(de, sil * np.minimum(1.0, t / 0.01) * np.minimum(1.0, (0.5 - t) / 0.05), 0.0, 0.5)
+    t = _t(0.25)
+    eh = sum(np.sin(k * PI2 * (220 + 60 * t / 0.25) * t) / k for k in range(1, 8))
+    _poner(de, _filtro(eh, 300, 2500) * np.sin(np.pi * t / 0.25), 0.6, 0.8)
+    S["go_descubierto"] = _norm(_bordes(de, 6), 0.6)
+    r = np.random.default_rng(10508)                             # ponerte un uniforme: el roce de la tela, una cremallera y un toque en la gorra
+    un = np.zeros(int(SR * 1.2))
+    ts = _t(0.4)
+    _poner(un, _filtro(r.standard_normal(len(ts)), 500, 4000) * np.sin(np.pi * ts / 0.4) ** 2, 0.0, 0.5)
+    for k in range(14):
+        _poner(un, _filtro(r.standard_normal(int(SR * 0.006)), 2500, 9000) * _decae(0.006, 0.0015), 0.45 + k * 0.022, 0.5)
+    _poner(un, _filtro(r.standard_normal(int(SR * 0.04)), 200, 1500) * _decae(0.04, 0.01), 0.95, 0.6)
+    S["go_uniforme"] = _norm(_bordes(un, 4), 0.5)
+    r = np.random.default_rng(10509)                             # el roce del acero que viene: un silbido metálico que se acerca
+    d = 0.45
+    t = _t(d)
+    ac = _filtro(r.standard_normal(len(t)), 3000, 9000) * (t / d) ** 1.5 + 0.25 * np.sin(PI2 * (3200 + 1800 * t / d) * t) * (t / d)
+    S["go_acero"] = _norm(_bordes(ac, 4), 0.55)
+    r = np.random.default_rng(10510)                             # paras: el choque de dos hojas, un «cling» brillante
+    d = 0.6
+    t = _t(d)
+    pa = sum(np.sin(PI2 * f * t) * np.exp(-t / dec) for f, dec in ((2310.0, 0.25), (3420.0, 0.18), (5130.0, 0.1), (7020.0, 0.06)))
+    pa += _filtro(r.standard_normal(len(t)), 2000, 9000) * np.exp(-t / 0.01)
+    S["go_parada"] = _norm(_bordes(pa, 4), 0.55)
+    r = np.random.default_rng(10511)                             # el tajo: un corte rápido en la tela y algo que se rasga
+    d = 0.35
+    t = _t(d)
+    ta = _filtro(r.standard_normal(len(t)), 1200, 7000) * np.exp(-t / 0.08) * np.minimum(1.0, t / 0.003)
+    ta += 0.4 * _filtro(r.standard_normal(len(t)), 300, 1500) * np.exp(-t / 0.15)
+    S["go_tajo"] = _norm(_bordes(ta, 4), 0.6)
+    r = np.random.default_rng(10512)                             # el hueco: un respiro corto del rival y un tic de aviso, por el lado por donde atacar
+    hu = np.zeros(int(SR * 0.45))
+    t = _t(0.25)
+    _poner(hu, _filtro(r.standard_normal(len(t)), 400, 2500) * np.sin(np.pi * t / 0.25) ** 2, 0.0, 0.4)
+    _poner(hu, tono(880.0, 0.06, 2), 0.28, 0.5)
+    S["go_hueco"] = _norm(_bordes(hu, 4), 0.5)
+    r = np.random.default_rng(10513)                             # rebobinar la cinta: un chirrido que sube muy deprisa
+    d = 0.4
+    t = _t(d)
+    f0 = 400 + 3000 * (t / d) ** 2
+    rb = np.sin(PI2 * np.cumsum(f0) / SR) * 0.4 + _filtro(r.standard_normal(len(t)), 1500, 6000) * 0.4
+    S["go_rebobinar"] = _norm(_bordes(rb * np.minimum(1.0, (d - t) / 0.03), 4), 0.4)
+    r = np.random.default_rng(10514)                             # una pista: tres notas que suben, como un «¡eso es!»
+    pi = np.zeros(int(SR * 0.7))
+    for k, f in enumerate((784.0, 988.0, 1319.0)):
+        _poner(pi, tono(f, 0.22, 3, 0.09), k * 0.09, 0.45)
+    S["go_pista"] = _norm(_bordes(pi, 4), 0.5)
+    r = np.random.default_rng(10515)                             # escombros: cascotes y una chapa suelta que el viento mueve (suena en bucle)
+    es = np.zeros(int(SR * 3.0))
+    for t0 in r.uniform(0.0, 0.8, 6):
+        env = _decae(float(r.uniform(0.03, 0.09)), 0.02)
+        _poner(es, _filtro(r.standard_normal(len(env)), 200, 3000) * env, float(t0), float(r.uniform(0.3, 0.8)))
+    t = _t(0.7)
+    chapa = sum(np.sin(PI2 * f * t) * np.exp(-t / 0.25) for f in (310.0, 467.0, 733.0)) * 0.4
+    _poner(es, chapa, 1.6, 0.5)
+    S["go_escombro"] = _norm(_bordes(es, 8), 0.45)
+    r = np.random.default_rng(10516)                             # obras: martillazos a ritmo y el zumbido de una radial de fondo (suena en bucle)
+    ob = np.zeros(int(SR * 3.2))
+    for k in range(6):
+        t = _t(0.15)
+        _poner(ob, (_filtro(r.standard_normal(len(t)), 400, 4000) + 0.6 * np.sin(PI2 * 1700 * t)) * np.exp(-t / 0.03), 0.1 + k * 0.32, 0.6)
+    t = _t(1.1)
+    rad = (np.sin(PI2 * 2400 * t) * 0.3 + _filtro(r.standard_normal(len(t)), 2000, 7000) * 0.6) * np.sin(np.pi * t / 1.1) ** 0.5
+    _poner(ob, rad, 2.0, 0.25)
+    S["go_obras"] = _norm(_bordes(ob, 8), 0.45)
+    r = np.random.default_rng(10517)                             # un sitio abandonado: viento que silba entre ruinas y una chapa que golpea (suena en bucle)
+    d = 4.0
+    t = _t(d)
+    vi = _filtro(r.standard_normal(len(t)), 300, 1200) * (0.5 + 0.5 * np.sin(PI2 * 0.35 * t)) * 0.5
+    vi += 0.15 * np.sin(PI2 * (700 + 80 * np.sin(PI2 * 0.25 * t)) * t) * (0.5 + 0.5 * np.sin(PI2 * 0.35 * t + 1.0))
+    for t0 in (1.3, 1.55, 3.1):
+        tt = _t(0.3)
+        _poner(vi, _filtro(r.standard_normal(len(tt)), 150, 1500) * np.exp(-tt / 0.05), t0, 0.5)
+    S["go_abandonado"] = _norm(_bordes(vi, 40), 0.4)
+    r = np.random.default_rng(10518)                             # la caída sobre el capó: frenazo, golpe hueco de chapa y un cuerpo que rueda
+    cc = np.zeros(int(SR * 1.6))
+    t = _t(0.5)
+    _poner(cc, _filtro(r.standard_normal(len(t)), 800, 4000) * np.sin(PI2 * (900 + 300 * t) * t) * np.minimum(1.0, (0.5 - t) / 0.05), 0.0, 0.35)
+    t = _t(0.6)
+    golpe = _filtro(r.standard_normal(len(t)), 60, 700) * np.exp(-t / 0.06) + 0.5 * sum(np.sin(PI2 * f * t) for f in (180.0, 260.0)) * np.exp(-t / 0.15)
+    _poner(cc, golpe, 0.45, 1.0)
+    for k in range(4):
+        tt = _t(0.12)
+        _poner(cc, _filtro(r.standard_normal(len(tt)), 100, 1200) * np.exp(-tt / 0.04), 0.8 + k * 0.17, 0.5 - 0.08 * k)
+    S["go_caida_capo"] = _norm(_bordes(cc, 6), 0.65)
+    r = np.random.default_rng(10519)                             # la salida de una carrera ilegal: motores que suben de vueltas y un grito de la gente
+    sa = np.zeros(int(SR * 2.2))
+    t = _t(1.8)
+    for f_a, pan in ((70.0, 1.0), (85.0, 0.8)):
+        f0 = f_a + 90 * (t / 1.8) ** 1.5
+        mot = sum(np.sin(k * PI2 * np.cumsum(f0) / SR) / k for k in range(1, 9))
+        _poner(sa, np.tanh(mot * 1.5) * np.minimum(1.0, t / 0.2) * np.minimum(1.0, (1.8 - t) / 0.2), 0.0, 0.4 * pan)
+    tt = _t(0.8)
+    _poner(sa, _filtro(r.standard_normal(len(tt)), 400, 3000) * np.sin(np.pi * tt / 0.8), 1.3, 0.35)
+    S["go_salida_carrera"] = _norm(_bordes(sa, 6), 0.6)
+    r = np.random.default_rng(10520)                             # la abuela despistada: un tarareo agudo y tembloroso, una tos y silencio (suena en bucle)
+    ab = np.zeros(int(SR * 4.5))
+    t0 = 0.05
+    for f in (440.0, 494.0, 523.0, 494.0, 440.0):
+        d = 0.32
+        t = _t(d)
+        f0 = f + 8 * np.sin(PI2 * 6 * t)
+        voz = sum(np.sin(k * PI2 * np.cumsum(f0) / SR) / k ** 1.4 for k in range(1, 8))
+        _poner(ab, _filtro(voz, 300, 2600) * np.sin(np.pi * t / d) ** 0.8, t0, 0.5)
+        t0 += 0.3
+    tt = _t(0.18)
+    _poner(ab, _filtro(r.standard_normal(len(tt)), 300, 2500) * np.exp(-tt / 0.05), 2.0, 0.4)
+    S["go_abuela"] = _norm(_bordes(ab, 8), 0.45)
+    r = np.random.default_rng(10521)                             # la moneda de los rituales: una moneda que gira sobre la mesa y cae
+    mo = np.zeros(int(SR * 1.0))
+    t = _t(0.9)
+    tic = np.zeros(len(t))
+    paso, x = 0.09, 0.0
+    while x < 0.75:
+        i = int(x * SR)
+        n = min(len(t) - i, int(SR * 0.01))
+        tic[i:i + n] += np.sin(PI2 * 4200 * t[:n]) * np.exp(-t[:n] / 0.004)
+        x += paso
+        paso *= 0.8
+        if paso < 0.008:
+            break
+    _poner(mo, tic + 0.1 * _filtro(r.standard_normal(len(t)), 3000, 9000) * np.exp(-t / 0.3), 0.0, 0.6)
+    S["go_moneda"] = _norm(_bordes(mo, 4), 0.5)
+
+
+def _sonidos_mundo_cuenta(S):
+    """El mundo cuenta lo que pasa, y el tiempo y el calendario (1.8.3; narrador.py, periodico.py, cronica.py, clima.py y
+    fiestas.py): los buenos días del narrador, el respiro de la calma, el periódico, la tertulia de la radio, los tiempos
+    (niebla con su sirena, levante, calor, temporal con su ola y gota fría con el coche que se cala), las fiestas (hogueras,
+    barcos, charanga, campanadas de Nochevieja, feria, verbena y cohetes), el carterista y la pluma de la crónica. Todo
+    sintetizado aquí, cada uno con su semilla (10200 a 10221), para no cambiar ningún otro. Los fondos van en bucle."""
+
+    def gente(r, d, nivel=1.0):
+        """Un gentío lejano: murmullo de voces sin palabras que sube y baja."""
+        n = int(SR * d)
+        m = _filtro(r.standard_normal(n), 250, 1600)
+        t = np.arange(n) / SR
+        am = 0.6 + 0.25 * np.sin(PI2 * 0.37 * t + r.uniform(0, 6)) + 0.15 * np.sin(PI2 * 1.3 * t + r.uniform(0, 6))
+        return m * am * nivel
+
+    def golpe(r, d, f, tau):
+        """Un golpe grave de tambor."""
+        t = _t(d)
+        fq = f * (1 + 0.6 * np.exp(-t / 0.02))
+        return np.sin(PI2 * np.cumsum(fq) / SR) * np.exp(-t / tau) + 0.2 * _filtro(r.standard_normal(len(t)), 100, 2000) * np.exp(-t / 0.01)
+
+    def campana(f, d, tau=1.6):
+        x = sum(a * _seno(f * k, d) for k, a in ((1.0, 1.0), (2.0, 0.6), (2.76, 0.4), (5.4, 0.25), (8.9, 0.12)))
+        return x * _decae(d, tau, 0.002)
+
+    # 10200: los buenos días del narrador, tres notas suaves que suben, como una sintonía de madrugada
+    r = np.random.default_rng(10200)
+    bd = np.zeros(int(SR * 1.6))
+    for k, f in enumerate((523.25, 659.25, 783.99)):
+        _poner(bd, _nota(f, 0.9, 0.35, (1, 0.25, 0.08)), 0.02 + 0.22 * k, 0.6)
+    bd += 0.003 * r.standard_normal(len(bd))
+    S["narrador_buenos_dias"] = _norm(_bordes(bd, 10), 0.5)
+
+    # 10201: el respiro de la calma, un aire que se suelta y un acorde mayor que se abre despacio
+    r = np.random.default_rng(10201)
+    d = 2.2
+    t = _t(d)
+    aire = _filtro(r.standard_normal(len(t)), 300, 1800) * np.sin(np.pi * np.minimum(1.0, t / 1.2)) ** 2 * np.exp(-np.maximum(0, t - 1.2) / 0.4)
+    acorde = sum(_seno(f, d) for f in (261.63, 329.63, 392.0)) * np.minimum(1.0, t / 0.8) * np.exp(-np.maximum(0, t - 0.9) / 0.6)
+    S["calma_respiro"] = _norm(_bordes(0.5 * aire + 0.35 * acorde, 20), 0.45)
+
+    # 10202: el periódico, el golpe sordo de la rotativa y el papel que se abre
+    r = np.random.default_rng(10202)
+    pe = np.zeros(int(SR * 1.3))
+    for k in range(3):
+        _poner(pe, golpe(r, 0.18, 70, 0.05), 0.02 + 0.14 * k, 0.5)
+    tp = _t(0.6)
+    papel = _filtro(r.standard_normal(len(tp)), 1500, 7000) * (0.5 + 0.5 * np.abs(np.sin(PI2 * 9 * tp))) * np.sin(np.pi * tp / 0.6)
+    _poner(pe, papel, 0.55, 0.8)
+    S["periodico_diario"] = _norm(_bordes(pe, 6), 0.55)
+
+    # 10203: la sintonía de la tertulia, cuatro notas de metal, como sonando por la radio
+    r = np.random.default_rng(10203)
+    st = np.zeros(int(SR * 2.0))
+    for k, (f, dur) in enumerate(((392.0, 0.25), (523.25, 0.25), (659.25, 0.25), (587.33, 0.8))):
+        x = _sierra(f, dur) * np.minimum(1.0, _t(dur) / 0.02) * np.exp(-_t(dur) / (dur * 0.9))
+        _poner(st, x, 0.05 + 0.26 * k, 0.6)
+    st = _filtro(st + 0.01 * r.standard_normal(len(st)), 300, 3400)
+    S["tertulia_sintonia"] = _norm(_bordes(st, 8), 0.5)
+
+    # 10204: una llamada a la tertulia, el timbre del teléfono doble oído por la radio
+    r = np.random.default_rng(10204)
+    ll = np.zeros(int(SR * 1.5))
+    for t0 in (0.02, 0.5):
+        dur = 0.35
+        tt = _t(dur)
+        x = (_seno(440, dur) + _seno(480, dur)) * (0.5 + 0.5 * np.sign(np.sin(PI2 * 20 * tt)))
+        _poner(ll, x * np.minimum(1.0, tt / 0.01) * np.minimum(1.0, (dur - tt) / 0.02), t0, 0.5)
+    ll = _filtro(ll + 0.02 * r.standard_normal(len(ll)), 350, 3200)
+    S["tertulia_llamada"] = _norm(_bordes(ll, 6), 0.45)
+
+    # 10205: la niebla, un aire quieto y apagado, con gotas que caen de los aleros (en bucle)
+    r = np.random.default_rng(10205)
+    d = 8.0
+    t = _t(d)
+    ni = _filtro(r.standard_normal(len(t)), 80, 500) * (0.7 + 0.3 * np.sin(PI2 * 0.125 * t))
+    for _ in range(9):
+        gt = _t(0.08)
+        _poner(ni, np.sin(PI2 * r.uniform(900, 1400) * gt) * np.exp(-gt / 0.015), r.uniform(0.2, 7.6), 0.25)
+    S["tiempo_niebla"] = _norm(_bucle(ni, 300), 0.4)
+
+    # 10206: la sirena del ferry en la niebla, un bramido grave y largo que se apaga
+    r = np.random.default_rng(10206)
+    d = 3.0
+    t = _t(d)
+    fq = 138 + 3 * np.sin(PI2 * 4 * t)
+    fase = PI2 * np.cumsum(fq) / SR
+    si = sum(a * np.sin(k * fase) for k, a in ((1, 1.0), (2, 0.7), (3, 0.5), (4, 0.3), (5, 0.15)))
+    si = _filtro(si, 60, 1200) * np.minimum(1.0, t / 0.35) * np.minimum(1.0, (d - t) / 0.8)
+    S["niebla_sirena"] = _norm(_bordes(si + 0.01 * r.standard_normal(len(t)), 20), 0.6)
+
+    # 10207: el levante, ráfagas de viento que silban entre los edificios (en bucle)
+    r = np.random.default_rng(10207)
+    d = 8.0
+    t = _t(d)
+    racha = 0.45 + 0.35 * np.sin(PI2 * 0.25 * t) + 0.2 * np.sin(PI2 * 0.61 * t + 1.0)
+    le = _filtro(r.standard_normal(len(t)), 200, 2500) * racha
+    silbo = np.sin(PI2 * np.cumsum(780 + 160 * np.sin(PI2 * 0.25 * t)) / SR) * np.maximum(0.0, racha - 0.55) * 0.5
+    S["tiempo_levante"] = _norm(_bucle(le + silbo, 300), 0.45)
+
+    # 10208: el calor, las chicharras que chirrían a ratos (en bucle)
+    r = np.random.default_rng(10208)
+    d = 6.0
+    t = _t(d)
+    ch = np.zeros(len(t))
+    for k, (f0, vel) in enumerate(((5200, 38), (6100, 44))):
+        ciclo = (np.sin(PI2 * (0.33 + 0.07 * k) * t + k) > -0.2).astype(float)
+        ciclo = _filtro(ciclo, None, 3)
+        chirr = _filtro(r.standard_normal(len(t)), f0 - 900, f0 + 900) * (0.5 + 0.5 * np.sign(np.sin(PI2 * vel * t)))
+        ch += chirr * ciclo
+    S["tiempo_calor"] = _norm(_bucle(ch, 300), 0.3)
+
+    # 10209: el temporal en la costa, olas que rompen contra el espigón cada pocos segundos, con su retumbo (en bucle)
+    r = np.random.default_rng(10209)
+    d = 8.1
+    te = _filtro(r.standard_normal(int(SR * d)), 40, 300) * 0.5
+    for t0 in (0.2, 2.9, 5.6):
+        dur = 2.4
+        tt = _t(dur)
+        ola = _filtro(r.standard_normal(len(tt)), 150, 5000) * np.minimum(1.0, tt / 0.25) ** 2 * np.exp(-np.maximum(0, tt - 0.3) / 0.6)
+        _poner(te, ola, t0, 1.0)
+        _poner(te, golpe(r, 0.6, 45, 0.25), t0 + 0.25, 0.8)
+    S["tiempo_temporal"] = _norm(_bucle(te, 300), 0.5)
+
+    # 10210: una ola que golpea el barco, un golpe hueco y el agua que cae sobre la cubierta
+    r = np.random.default_rng(10210)
+    d = 1.8
+    t = _t(d)
+    ga = golpe(r, d, 55, 0.3) + 0.7 * _filtro(r.standard_normal(len(t)), 400, 6000) * np.minimum(1.0, t / 0.05) * np.exp(-t / 0.5)
+    S["temporal_ola"] = _norm(_bordes(ga, 8), 0.75)
+
+    # 10211: la gota fría, la tromba de agua y las calles que corren como ríos, con borbotones (en bucle)
+    r = np.random.default_rng(10211)
+    d = 7.0
+    t = _t(d)
+    gf = 0.7 * _filtro(r.standard_normal(len(t)), 800, 9000) + 0.6 * _filtro(r.standard_normal(len(t)), 60, 400) * (0.8 + 0.2 * np.sin(PI2 * 0.4 * t))
+    for _ in range(40):
+        dur = r.uniform(0.04, 0.09)
+        bt = _t(dur)
+        burbuja = np.sin(PI2 * np.cumsum(r.uniform(300, 700) * (1 + 1.5 * bt / dur)) / SR) * np.sin(np.pi * bt / dur)
+        _poner(gf, burbuja, r.uniform(0.1, d - 0.2), 0.35)
+    S["tiempo_gota_fria"] = _norm(_bucle(gf, 300), 0.5)
+
+    # 10212: el coche que se cala con el agua, el motor que tose cada vez más despacio y se para con un chapoteo
+    r = np.random.default_rng(10212)
+    ca = np.zeros(int(SR * 1.6))
+    t0, paso = 0.0, 0.07
+    for k in range(9):
+        tos = _filtro(r.standard_normal(int(SR * 0.06)), 60, 900) * _decae(0.06, 0.02)
+        _poner(ca, tos, t0, 1.0 - k * 0.08)
+        t0 += paso
+        paso *= 1.25
+    tc = _t(0.5)
+    _poner(ca, _filtro(r.standard_normal(len(tc)), 500, 5000) * np.exp(-tc / 0.15), 1.05, 0.5)
+    S["coche_calado"] = _norm(_bordes(ca, 6), 0.6)
+
+    # 10213: las hogueras de San Juan, el fuego que crepita y la gente alrededor (en bucle)
+    r = np.random.default_rng(10213)
+    d = 8.0
+    t = _t(d)
+    ho = 0.4 * _filtro(r.standard_normal(len(t)), 80, 600) * (0.8 + 0.2 * np.sin(PI2 * 0.7 * t)) + 0.35 * gente(r, d)
+    for _ in range(120):
+        _poner(ho, _filtro(r.standard_normal(int(SR * 0.006)), 1500, 8000), r.uniform(0, d - 0.01), r.uniform(0.2, 0.9))
+    S["fiesta_hogueras"] = _norm(_bucle(ho, 300), 0.55)
+
+    # 10214: la procesión de barcos de la Virgen del Carmen, sirenas de barco de varios tonos sobre el agua (en bucle)
+    r = np.random.default_rng(10214)
+    d = 8.0
+    ba = 0.25 * _filtro(r.standard_normal(int(SR * d)), 100, 800)
+    for t0, f, dur in ((0.3, 180, 1.8), (2.2, 240, 1.4), (4.0, 150, 2.2), (6.1, 300, 1.2)):
+        tt = _t(dur)
+        x = sum(a * _seno(f * k, dur) for k, a in ((1, 1.0), (2, 0.5), (3, 0.3)))
+        _poner(ba, x * np.minimum(1.0, tt / 0.2) * np.minimum(1.0, (dur - tt) / 0.3), t0, 0.45)
+    S["fiesta_barcos"] = _norm(_bucle(ba, 300), 0.55)
+
+    # 10215: la charanga del Carnaval, bombo, caja y una melodía de metales, con la gente (en bucle; también los Reyes)
+    r = np.random.default_rng(10215)
+    d = 8.0
+    cn = 0.25 * gente(r, d)
+    negra = 0.5
+    for k in range(16):
+        _poner(cn, golpe(r, 0.25, 60, 0.08), k * negra, 0.8 if k % 2 == 0 else 0.0)
+        if k % 2 == 1:
+            _poner(cn, _filtro(r.standard_normal(int(SR * 0.12)), 1500, 6000) * _decae(0.12, 0.04), k * negra, 0.5)
+    melodia = (392, 440, 494, 523, 494, 440, 392, 330, 349, 392, 440, 392, 349, 330, 294, 262)
+    for k, f in enumerate(melodia):
+        _poner(cn, _filtro(_sierra(f, 0.45), None, 2500) * np.minimum(1.0, _t(0.45) / 0.03) * np.exp(-_t(0.45) / 0.4), k * negra, 0.35)
+    S["fiesta_carnaval"] = _norm(_bucle(cn, 200), 0.55)
+
+    # 10216: las campanadas de Nochevieja, los cuartos y las doce campanadas, y el grito de feliz año
+    r = np.random.default_rng(10216)
+    nv = np.zeros(int(SR * 13.0))
+    for k in range(4):
+        _poner(nv, campana(880.0, 0.8, 0.5), 0.1 + 0.35 * k, 0.4)
+    for k in range(12):
+        _poner(nv, campana(392.0, 1.4, 1.0), 1.8 + 0.8 * k, 0.8)
+    tg = _t(2.0)
+    _poner(nv, gente(r, 2.0, 1.5) * np.minimum(1.0, tg / 0.1) * np.exp(-tg / 1.2) + 0.3 * _filtro(r.standard_normal(len(tg)), 2000, 7000) * np.exp(-tg / 0.6), 11.4, 1.0)
+    S["fiesta_nochevieja"] = _norm(_bordes(nv, 20), 0.7)
+
+    # 10217: la feria, un organillo de vals y la gente entre las casetas (en bucle)
+    r = np.random.default_rng(10217)
+    d = 7.2
+    fe = 0.3 * gente(r, d)
+    compas = 0.6
+    acordes = ((196, 247, 294), (220, 277, 330), (147, 185, 220), (196, 247, 294))
+    for k in range(12):
+        ac = acordes[(k // 3) % 4]
+        f = ac[0] if k % 3 == 0 else ac[1]
+        dur = 0.55
+        _poner(fe, _filtro(_cuadrada(f, dur) * 0.6 + _sierra(f * 2, dur) * 0.3, None, 2200) * np.minimum(1.0, _t(dur) / 0.02) * np.exp(-_t(dur) / 0.3),
+               k * compas, 0.3 if k % 3 == 0 else 0.18)
+    melodia = (587, 659, 587, 494, 440, 494, 587, 659, 740, 659, 587, 494)
+    for k, f in enumerate(melodia):
+        _poner(fe, _filtro(_cuadrada(f, 0.5), None, 3000) * np.minimum(1.0, _t(0.5) / 0.02) * np.exp(-_t(0.5) / 0.35), k * compas, 0.22)
+    S["fiesta_feria"] = _norm(_bucle(fe, 200), 0.5)
+
+    # 10218: la verbena, un acordeón de pasodoble con el bombo y la gente que baila (en bucle; fiestas mayores)
+    r = np.random.default_rng(10218)
+    d = 8.0
+    vb = 0.3 * gente(r, d)
+    for k in range(16):
+        _poner(vb, golpe(r, 0.2, 70, 0.07), k * 0.5, 0.5 if k % 2 == 0 else 0.25)
+    melodia = (330, 349, 392, 440, 392, 349, 330, 294, 262, 294, 330, 349, 330, 294, 262, 247)
+    for k, f in enumerate(melodia):
+        dur = 0.48
+        x = _sierra(f, dur) + _sierra(f * 1.004, dur) + 0.5 * _sierra(f * 1.5, dur)
+        _poner(vb, _filtro(x, 200, 2800) * np.minimum(1.0, _t(dur) / 0.04) * np.minimum(1.0, (dur - _t(dur)) / 0.05), k * 0.5, 0.25)
+    S["fiesta_verbena"] = _norm(_bucle(vb, 200), 0.5)
+
+    # 10219: los cohetes que anuncian la fiesta, el silbido que sube, el estallido y el chisporroteo
+    r = np.random.default_rng(10219)
+    co = np.zeros(int(SR * 2.6))
+    sube = _filtro(_barrido(800, 2600, 0.7) * 0.5 + 0.5 * r.standard_normal(int(SR * 0.7)), 600, 5000) * np.linspace(0.3, 1.0, int(SR * 0.7))
+    _poner(co, sube, 0.0, 0.4)
+    _poner(co, golpe(r, 0.8, 50, 0.2) + 0.8 * _filtro(r.standard_normal(int(SR * 0.8)), 200, 6000) * _decae(0.8, 0.12), 0.75, 1.0)
+    for _ in range(40):
+        _poner(co, _filtro(r.standard_normal(int(SR * 0.008)), 2000, 9000), r.uniform(0.9, 2.4), r.uniform(0.1, 0.4))
+    S["fiesta_cohetes"] = _norm(_bordes(co, 8), 0.7)
+
+    # 10220: el carterista, un empujón sordo, el roce rápido de la ropa y unas monedas
+    r = np.random.default_rng(10220)
+    ct = np.zeros(int(SR * 0.9))
+    _poner(ct, golpe(r, 0.2, 90, 0.05), 0.0, 0.7)
+    tr_ = _t(0.25)
+    _poner(ct, _filtro(r.standard_normal(len(tr_)), 1200, 6000) * np.sin(np.pi * tr_ / 0.25), 0.12, 0.5)
+    for k in range(3):
+        _poner(ct, _nota(r.uniform(2500, 3500), 0.15, 0.04, (1, 0.5, 0.3)), 0.4 + 0.07 * k, 0.25)
+    S["carterista_tiron"] = _norm(_bordes(ct, 6), 0.55)
+
+    # 10221: la pluma de la crónica, unos trazos rápidos sobre el papel
+    r = np.random.default_rng(10221)
+    pl = np.zeros(int(SR * 0.9))
+    for k in range(5):
+        dur = r.uniform(0.08, 0.14)
+        tt = _t(dur)
+        _poner(pl, _filtro(r.standard_normal(len(tt)), 2500, 8000) * np.sin(np.pi * tt / dur), 0.03 + 0.16 * k, 0.6)
+    S["cronica_pluma"] = _norm(_bordes(pl, 6), 0.4)
 
 
 def _sonidos_taller_red(S):
@@ -3303,6 +3769,307 @@ def _sonidos_mascotas(S):
     S["mascota_entregar"] = _norm(_bordes(en, 8), 0.5)
 
 
+def _sonidos_mente_vida(S):
+    """La mente y la vida que sigue (1.8.3, mente.py y vida_sigue.py): la entrada suave de cada voz interior, el pensamiento
+    que madura, el latido y la respiración del estrés, la crisis y el alivio, la chispa y el frenazo de los gustos, el aviso
+    de un cumpleaños, la lavadora, el vigilante que olisquea, el perfume, la lectura del testamento y la foto de un fan.
+    Todo sintetizado aquí, cada uno con su semilla (10300 a 10317), para no cambiar ningún otro. Las voces son susurros
+    cortos y bajos, distintos entre sí, para reconocer quién habla antes de la frase."""
+    def susurro(r, d, lo, hi):
+        t = _t(d)
+        return _filtro(r.standard_normal(len(t)), lo, hi) * np.sin(np.pi * t / d) ** 2
+
+    r = np.random.default_rng(10300)                             # la voz de la calle: un soplo grave y una nota de bajo que resbala hacia abajo
+    d = 0.6
+    t = _t(d)
+    x = 0.5 * susurro(r, d, 200, 1500) + 0.6 * np.sin(PI2 * np.cumsum(140 - 40 * t / d) / SR) * np.sin(np.pi * t / d) ** 2
+    S["voz_calle"] = _norm(_bordes(x, 8), 0.35)
+    r = np.random.default_rng(10301)                             # la del miedo: una inspiración rápida y un tono grave que tiembla
+    d = 0.7
+    t = _t(d)
+    x = 0.6 * susurro(r, 0.25, 1500, 6000)
+    x = np.concatenate([x, np.zeros(len(t) - len(x))])
+    x += 0.5 * np.sin(PI2 * 98 * t + 3 * np.sin(PI2 * 9 * t)) * np.minimum(1.0, t / 0.2) * np.minimum(1.0, (d - t) / 0.2)
+    S["voz_miedo"] = _norm(_bordes(x, 8), 0.35)
+    r = np.random.default_rng(10302)                             # la del corazón: dos notas cálidas, como un acorde de piano lejano
+    d = 0.9
+    x = np.zeros(int(SR * d))
+    for k, f in enumerate((392.0, 523.3)):
+        _poner(x, _nota(f, 0.7, 0.35, (1, 0.3, 0.1)), 0.08 * k, 0.5)
+    x += 0.08 * susurro(r, d, 300, 2000)
+    S["voz_corazon"] = _norm(_filtro(_bordes(x, 8), None, 3000), 0.32)
+    r = np.random.default_rng(10303)                             # la de la conciencia: una campanilla de cristal, clara y sola
+    d = 0.8
+    x = (_seno(1318.5, d) + 0.4 * _seno(2637.0, d) + 0.2 * _seno(3951.0, d)) * _decae(d, 0.25)
+    x += 0.04 * susurro(r, d, 3000, 8000)
+    S["voz_conciencia"] = _norm(_bordes(x, 8), 0.3)
+    r = np.random.default_rng(10304)                             # la del pulso: dos golpecitos secos de madera, como un metrónomo
+    x = np.zeros(int(SR * 0.5))
+    for k in range(2):
+        clic = _filtro(r.standard_normal(int(SR * 0.03)), 800, 3000) * _decae(0.03, 0.006) + _seno(1000.0, 0.03) * _decae(0.03, 0.01)
+        _poner(x, clic, 0.02 + 0.22 * k, 0.8 if k == 0 else 0.6)
+    S["voz_pulso"] = _norm(_bordes(x, 4), 0.35)
+    r = np.random.default_rng(10305)                             # el pensamiento que madura: tres notas suaves que suben y se quedan
+    x = np.zeros(int(SR * 1.3))
+    for k, f in enumerate((440.0, 554.4, 659.3)):
+        _poner(x, _nota(f, 0.8, 0.4, (1, 0.25)), 0.15 * k, 0.5)
+    x += 0.03 * _filtro(r.standard_normal(len(x)), 2000, 6000) * np.exp(-_t(1.3) / 0.5)
+    S["pensamiento_madura"] = _norm(_bordes(x, 8), 0.45)
+    r = np.random.default_rng(10306)                             # el latido del estrés: dos golpes graves y apagados, muy suaves
+    x = np.zeros(int(SR * 0.7))
+    for t0, g in ((0.0, 1.0), (0.22, 0.7)):
+        d = 0.12
+        t = _t(d)
+        golpe = np.sin(PI2 * np.cumsum(70 - 25 * t / d) / SR) * np.exp(-t / 0.035) * np.minimum(1.0, t / 0.004)
+        _poner(x, golpe + 0.05 * _filtro(r.standard_normal(len(t)), 40, 200) * np.exp(-t / 0.03), t0, g)
+    S["estres_latido"] = _norm(_filtro(x, None, 400), 0.4)
+    r = np.random.default_rng(10307)                             # la respiración del estrés: corta, por la nariz, entrecortada
+    x = np.zeros(int(SR * 1.2))
+    _poner(x, susurro(r, 0.35, 700, 3500), 0.0, 0.8)
+    _poner(x, susurro(r, 0.5, 400, 2500), 0.45, 0.6)
+    S["estres_respira"] = _norm(_bordes(x, 8), 0.35)
+    r = np.random.default_rng(10308)                             # la crisis: un acorde disonante que crece y un pitido que se cierra
+    d = 2.0
+    t = _t(d)
+    x = sum(np.sin(PI2 * f * t) for f in (220.0, 233.1, 311.1)) * (t / d) ** 2
+    x += 0.3 * np.sin(PI2 * 3800 * t) * np.minimum(1.0, t / 1.2) * 0.3
+    x += 0.15 * _filtro(r.standard_normal(len(t)), 100, 900) * (t / d)
+    S["estres_crisis"] = _norm(_bordes(x, 30), 0.5)
+    r = np.random.default_rng(10309)                             # el alivio: una exhalación larga y un acorde mayor que se abre
+    x = np.zeros(int(SR * 1.6))
+    _poner(x, susurro(r, 0.9, 300, 2500), 0.0, 0.7)
+    for f in (261.6, 329.6, 392.0):
+        _poner(x, _nota(f, 1.0, 0.5, (1, 0.2)), 0.5, 0.3)
+    S["estres_alivio"] = _norm(_bordes(x, 10), 0.45)
+    r = np.random.default_rng(10310)                             # la chispa: un destello agudo de campanitas que sube, muy breve
+    x = np.zeros(int(SR * 0.6))
+    for k, f in enumerate((1568.0, 2093.0, 2637.0, 3136.0)):
+        _poner(x, _seno(f, 0.2) * _decae(0.2, 0.06), 0.04 * k, 0.4)
+    x += 0.02 * _filtro(r.standard_normal(len(x)), 5000, 9000) * np.exp(-_t(0.6) / 0.15)
+    S["gusto_chispa"] = _norm(_bordes(x, 4), 0.35)
+    r = np.random.default_rng(10311)                             # el frenazo: un tono que cae de golpe y un roce sordo
+    d = 0.5
+    t = _t(d)
+    x = np.sin(PI2 * np.cumsum(500 * np.exp(-t / 0.12) + 90) / SR) * np.exp(-t / 0.2)
+    x += 0.2 * _filtro(r.standard_normal(len(t)), 200, 1200) * np.exp(-t / 0.1)
+    S["gusto_frenazo"] = _norm(_bordes(x, 4), 0.35)
+    r = np.random.default_rng(10312)                             # el cumpleaños: cuatro notas de cajita de música
+    x = np.zeros(int(SR * 1.3))
+    for k, f in enumerate((784.0, 784.0, 880.0, 784.0)):
+        _poner(x, (_seno(f, 0.4) + 0.3 * _seno(2 * f, 0.4)) * _decae(0.4, 0.12), 0.2 * k, 0.5)
+    x += 0.01 * r.standard_normal(len(x)) * np.exp(-_t(1.3) / 0.3)
+    S["cumple_aviso"] = _norm(_bordes(x, 6), 0.45)
+    r = np.random.default_rng(10313)                             # la lavadora: el tambor que gira, el agua que chapotea y el centrifugado
+    d = 3.0
+    t = _t(d)
+    giro = 0.5 + 0.5 * np.sin(PI2 * (0.8 + 2.5 * (t / d) ** 2) * t)
+    agua = _filtro(r.standard_normal(len(t)), 200, 1500) * giro * np.minimum(1.0, (d - t) / 1.0)
+    motor = np.sin(PI2 * np.cumsum(50 + 120 * (t / d) ** 2) / SR) * 0.4 * (t / d)
+    S["lavadora"] = _norm(_bordes(agua + motor, 40), 0.45)
+    r = np.random.default_rng(10314)                             # olisquear: tres inspiraciones cortas por la nariz
+    x = np.zeros(int(SR * 0.9))
+    for k in range(3):
+        _poner(x, susurro(r, 0.12, 1200, 5000), 0.05 + 0.2 * k, 0.8)
+    S["olisquear"] = _norm(_bordes(x, 4), 0.4)
+    r = np.random.default_rng(10315)                             # el perfume: dos pulsaciones de espray
+    x = np.zeros(int(SR * 0.8))
+    for k in range(2):
+        d = 0.22
+        t = _t(d)
+        _poner(x, _filtro(r.standard_normal(len(t)), 3000, 10000) * np.minimum(1.0, t / 0.01) * np.exp(-t / 0.12), 0.03 + 0.32 * k, 0.8)
+    S["perfume"] = _norm(_bordes(x, 4), 0.4)
+    r = np.random.default_rng(10316)                             # la lectura del testamento: un acorde grave de órgano, lento y solemne
+    d = 3.0
+    t = _t(d)
+    x = sum((np.sin(PI2 * f * t) + 0.3 * np.sin(PI2 * 2 * f * t)) for f in (110.0, 130.8, 164.8))
+    x *= np.minimum(1.0, t / 0.8) * np.minimum(1.0, (d - t) / 1.0)
+    x += 0.02 * _filtro(r.standard_normal(len(t)), 100, 800)
+    S["testamento_lectura"] = _norm(_bordes(x, 20), 0.45)
+    r = np.random.default_rng(10317)                             # la foto de un fan: el obturador del móvil, dos clics y un siseo
+    x = np.zeros(int(SR * 0.4))
+    for k in range(2):
+        _poner(x, _filtro(r.standard_normal(int(SR * 0.02)), 2000, 8000) * _decae(0.02, 0.004), 0.02 + 0.09 * k, 0.9)
+    _poner(x, _filtro(r.standard_normal(int(SR * 0.08)), 4000, 9000) * _decae(0.08, 0.03), 0.04, 0.2)
+    S["camara_foto"] = _norm(_bordes(x, 3), 0.45)
+
+
+def _sonidos_poder(S):
+    """Secretos y favores de los poderosos y la política municipal (1.8.3, poder.py y politica.py): el secreto que
+    descubres, el chantaje, el favor que se cobra, el mazo del pleno y el recuento de las elecciones. Todo sintetizado
+    aquí, cada uno con su semilla (10400 a 10404), para no cambiar ningún otro."""
+    r = np.random.default_rng(10400)                             # un secreto: un papel que se desliza y dos notas graves, misteriosas, de semitono
+    d = 0.9
+    x = np.zeros(int(SR * d))
+    _poner(x, _filtro(r.standard_normal(int(SR * 0.25)), 1500, 6000) * np.sin(np.pi * _t(0.25) / 0.25), 0.0, 0.25)
+    _poner(x, _nota(220.0, 0.6, 0.3, (1, 0.5, 0.2)), 0.18, 0.5)
+    _poner(x, _nota(233.1, 0.55, 0.3, (1, 0.5, 0.2)), 0.4, 0.45)
+    S["po_secreto"] = _norm(_filtro(_bordes(x, 8), None, 4000), 0.4)
+    r = np.random.default_rng(10401)                             # el chantaje: un sobre que se cierra y un acorde grave y tenso que baja
+    d = 0.9
+    x = np.zeros(int(SR * d))
+    _poner(x, _filtro(r.standard_normal(int(SR * 0.08)), 800, 4000) * _decae(0.08, 0.02), 0.0, 0.5)
+    t = _t(0.7)
+    tenso = sum(np.sin(PI2 * np.cumsum(f * (1 - 0.06 * t / 0.7)) / SR) for f in (146.8, 207.7)) * _decae(0.7, 0.35)
+    _poner(x, tenso, 0.1, 0.4)
+    S["po_chantaje"] = _norm(_filtro(_bordes(x, 8), None, 3000), 0.42)
+    r = np.random.default_rng(10402)                             # un favor que se cobra: un sello de goma sobre papel y una nota que sube
+    d = 0.6
+    x = np.zeros(int(SR * d))
+    golpe = _filtro(r.standard_normal(int(SR * 0.05)), 150, 1500) * _decae(0.05, 0.012) + 0.6 * _seno(110.0, 0.05) * _decae(0.05, 0.015)
+    _poner(x, golpe, 0.0, 0.9)
+    _poner(x, _nota(523.3, 0.25, 0.08), 0.12, 0.3)
+    _poner(x, _nota(784.0, 0.35, 0.12), 0.22, 0.3)
+    S["po_favor"] = _norm(_bordes(x, 4), 0.45)
+    r = np.random.default_rng(10403)                             # el mazo del pleno: dos golpes secos de madera en una sala que resuena
+    d = 1.0
+    x = np.zeros(int(SR * d))
+    for k in range(2):
+        g = _filtro(r.standard_normal(int(SR * 0.06)), 300, 2500) * _decae(0.06, 0.01) + 0.7 * _seno(180.0, 0.06) * _decae(0.06, 0.02)
+        _poner(x, g, 0.02 + 0.28 * k, 0.9 if k == 0 else 1.0)
+    eco = np.zeros_like(x)
+    for k, retraso in enumerate((0.07, 0.15, 0.24)):
+        i = int(SR * retraso)
+        eco[i:] += x[:len(x) - i] * (0.35 / (k + 1))
+    S["po_mazo"] = _norm(_bordes(x + _filtro(eco, None, 2000), 8), 0.5)
+    r = np.random.default_rng(10404)                             # el recuento: un murmullo de sala, el roce de papeletas y tres notas que suben
+    d = 1.4
+    t = _t(d)
+    x = 0.12 * _filtro(r.standard_normal(len(t)), 200, 1200) * np.sin(np.pi * t / d)
+    for k in range(5):
+        _poner(x, _filtro(r.standard_normal(int(SR * 0.03)), 2000, 7000) * _decae(0.03, 0.008), 0.05 + 0.11 * k + 0.03 * r.random(), 0.35)
+    for k, f in enumerate((392.0, 493.9, 587.3)):
+        _poner(x, _nota(f, 0.5, 0.2), 0.65 + 0.15 * k, 0.4)
+    S["po_recuento"] = _norm(_bordes(x, 10), 0.42)
+
+
+def _sonidos_orientacion_183(S):
+    """La orientación, el volante y el combate de oído de la 1.8.3 (orientacion.py, volante.py y amenazas.py): la baliza
+    que se afina de frente, los cuatro lados, la exploración, los bordes, el botín en el suelo, las demás balizas, el carril,
+    la cuenta atrás, la frenada, el golpe que viene, quién te apunta, esquivar y la mira a mano. Todo sintetizado aquí, cada
+    uno con su semilla (10700 a 10719), para no cambiar ningún otro. Las señales son cortas, limpias y distintas entre sí."""
+    r = np.random.default_rng(10700)                             # de frente: un tono puro, limpio y agudo, sin armónicos, que se abre suave
+    d = 0.22
+    t = _t(d)
+    fr = _seno(1760.0, d) * np.minimum(1.0, t / 0.015) * np.exp(-np.maximum(0.0, t - 0.03) / 0.07)
+    S["baliza_frente"] = _norm(_bordes(fr + 0.0005 * r.standard_normal(len(t)), 3), 0.55)
+    r = np.random.default_rng(10701)                             # los cuatro lados: un golpe de marimba, redondo y grave
+    d = 0.32
+    ma = (_seno(587.0, d) + 0.35 * _seno(587.0 * 3.98, d) * _decae(d, 0.03)) * _decae(d, 0.11, 0.002)
+    ma += 0.05 * _filtro(r.standard_normal(int(SR * d)), 1500, 5000) * _decae(d, 0.006, 0.0005)
+    S["tono_cuatro_lados"] = _norm(_bordes(ma, 3), 0.6)
+    r = np.random.default_rng(10702)                             # una calle nueva: un «tin» diminuto y brillante, muy corto
+    d = 0.09
+    ti = (_seno(2637.0, d) + 0.3 * _seno(3951.0, d)) * _decae(d, 0.022, 0.001)
+    S["tono_tramo_nuevo"] = _norm(_bordes(ti + 0.002 * r.standard_normal(len(ti)), 2), 0.4)
+    r = np.random.default_rng(10703)                             # un barrio entero: un arpegio de campanillas que sube, do, mi, sol y do
+    ex = np.zeros(int(SR * 1.6))
+    for k, f in enumerate((523.3, 659.3, 784.0, 1046.5)):
+        cam = sum(g * _seno(f * m, 0.9, r.uniform(0, 6)) * _decae(0.9, tau, 0.002) for m, g, tau in ((1.0, 1.0, 0.35), (2.76, 0.4, 0.12), (5.4, 0.2, 0.05)))
+        _poner(ex, cam, 0.02 + 0.13 * k, 0.7 + 0.1 * k)
+    _poner(ex, _nota(1046.5, 0.7, 0.3, (1, 0.5, 0.25)) + _nota(1318.5, 0.7, 0.3, (1, 0.4)), 0.62, 0.5)
+    S["explorado_barrio"] = _norm(_bordes(ex, 8), 0.6)
+    r = np.random.default_rng(10704)                             # el borde del agua: una ola que rompe contra la piedra y dos notas que bajan
+    d = 0.9
+    t = _t(d)
+    ola = _filtro(r.standard_normal(len(t)), 250, 1400) * np.sin(np.pi * np.minimum(1.0, t / 0.55)) ** 2 * (0.6 + 0.4 * np.sin(PI2 * 7 * t))
+    ag = 0.55 * ola
+    _poner(ag, _nota(587.0, 0.22, 0.1, (1, 0.3)), 0.12, 0.6)
+    _poner(ag, _nota(440.0, 0.3, 0.12, (1, 0.3)), 0.34, 0.6)
+    S["tono_borde_agua"] = _norm(_bordes(ag, 8), 0.6)
+    r = np.random.default_rng(10705)                             # la vía: el «tin» del raíl de acero golpeado, dos veces, inarmónico
+    vi = np.zeros(int(SR * 0.7))
+    for k in range(2):
+        rail = sum(g * _seno(f, 0.4, r.uniform(0, 6)) * _decae(0.4, tau, 0.0008) for f, g, tau in ((1840.0, 1.0, 0.12), (2710.0, 0.6, 0.07), (4430.0, 0.3, 0.04)))
+        _poner(vi, rail, 0.02 + 0.22 * k, 1.0 - 0.3 * k)
+    S["tono_borde_via"] = _norm(_bordes(vi, 4), 0.55)
+    r = np.random.default_rng(10706)                             # el dinero en el suelo: unas monedas que tintinean de vez en cuando (en bucle)
+    di = np.zeros(int(SR * 1.8))
+    for t0 in (0.05, 0.14, 0.2, 0.33):
+        mon = sum(g * _seno(f * r.uniform(0.97, 1.03), 0.15, r.uniform(0, 6)) * _decae(0.15, tau, 0.0005) for f, g, tau in ((3150.0, 1.0, 0.05), (4720.0, 0.6, 0.03), (6900.0, 0.3, 0.02)))
+        _poner(di, mon, t0, r.uniform(0.5, 1.0))
+    S["loc_botin_dinero"] = _norm(_bordes(di, 6), 0.45)
+    r = np.random.default_rng(10707)                             # un arma en el suelo: un golpe de metal pesado y apagado (en bucle)
+    ar = np.zeros(int(SR * 2.0))
+    _poner(ar, _filtro(_metal(420.0, 0.35, 0.09, r), 150, 3500), 0.05, 1.0)
+    _poner(ar, _filtro(r.standard_normal(int(SR * 0.04)), 200, 2000) * _decae(0.04, 0.01, 0.0005), 0.05, 0.6)
+    S["loc_botin_arma"] = _norm(_bordes(ar, 6), 0.45)
+    r = np.random.default_rng(10708)                             # munición en el suelo: tres casquillos de latón que ruedan y chocan (en bucle)
+    mu = np.zeros(int(SR * 1.7))
+    for k, t0 in enumerate((0.05, 0.11, 0.19)):
+        cas = sum(g * _seno(f * (1 + 0.04 * k), 0.12, r.uniform(0, 6)) * _decae(0.12, tau, 0.0005) for f, g, tau in ((5200.0, 1.0, 0.02), (7600.0, 0.5, 0.012)))
+        _poner(mu, cas, t0, 0.9 - 0.15 * k)
+    S["loc_botin_municion"] = _norm(_bordes(mu, 6), 0.4)
+    r = np.random.default_rng(10709)                             # la baliza de casa: dos notas cálidas que bajan, sol y do, como un timbre de puerta
+    ca = np.zeros(int(SR * 0.6))
+    _poner(ca, _nota(784.0, 0.3, 0.16, (1, 0.3, 0.1)), 0.0, 0.8)
+    _poner(ca, _nota(523.3, 0.35, 0.2, (1, 0.3, 0.1)), 0.17, 0.8)
+    S["baliza_casa"] = _norm(_bordes(ca + 0.0005 * r.standard_normal(len(ca)), 4), 0.55)
+    r = np.random.default_rng(10710)                             # la baliza del marcador: una cuerda punteada, aguda y con un leve vibrato
+    d = 0.3
+    t = _t(d)
+    fase = PI2 * np.cumsum(990.0 * (1 + 0.006 * np.sin(PI2 * 7 * t))) / SR
+    cu = (np.sin(fase) + 0.5 * np.sin(2 * fase) + 0.25 * np.sin(3 * fase)) * _decae(d, 0.08, 0.001)
+    S["baliza_marcador"] = _norm(_bordes(cu + 0.0005 * r.standard_normal(len(t)), 3), 0.5)
+    r = np.random.default_rng(10711)                             # la baliza de quien va contigo: un silbido de dos notas que suben, como quien te llama
+    co = np.zeros(int(SR * 0.45))
+    for k, (f0, f1) in enumerate(((1200.0, 1500.0), (1500.0, 1900.0))):
+        d = 0.14
+        t = _t(d)
+        sil = _barrido(f0, f1, d) * np.sin(np.pi * t / d) ** 1.5 + 0.08 * _filtro(r.standard_normal(len(t)), 1500, 5000) * np.sin(np.pi * t / d)
+        _poner(co, sil, 0.02 + 0.18 * k, 0.8)
+    S["baliza_companero"] = _norm(_bordes(co, 4), 0.5)
+    r = np.random.default_rng(10712)                             # el carril: el zumbido corto de una banda rugosa, como pisar la línea
+    d = 0.09
+    t = _t(d)
+    zu = np.sign(np.sin(PI2 * 170 * t)) * (0.5 + 0.5 * np.sign(np.sin(PI2 * 28 * t))) * np.sin(np.pi * t / d)
+    S["tono_carril"] = _norm(_filtro(zu + 0.2 * r.standard_normal(len(t)), 80, 2200), 0.5)
+    r = np.random.default_rng(10713)                             # la cuenta atrás: un pitido limpio de un décimo de segundo
+    d = 0.1
+    t = _t(d)
+    pi_ = (_seno(1000.0, d) + 0.15 * _seno(2000.0, d)) * np.minimum(1.0, np.minimum(t / 0.004, (d - t) / 0.02))
+    S["tono_cuenta_giro"] = _norm(pi_ + 0.0005 * r.standard_normal(len(t)), 0.55)
+    r = np.random.default_rng(10714)                             # la frenada: un «bip» triangular y suave, que el juego sube de tono
+    d = 0.08
+    t = _t(d)
+    tri = 2 * np.abs(2 * ((620.0 * t) % 1.0) - 1) - 1
+    S["tono_frenada"] = _norm(tri * np.sin(np.pi * t / d) + 0.0005 * r.standard_normal(len(t)), 0.5)
+    r = np.random.default_rng(10715)                             # el golpe que viene: un silbido de aire que sube deprisa, un brazo que se lanza
+    d = 0.3
+    t = _t(d)
+    go = np.zeros(len(t))
+    for k in range(6):
+        lo = 300 + 350 * k
+        tramo = _filtro(r.standard_normal(len(t)), lo, lo * 1.8) * np.exp(-((t - 0.04 * k - 0.05) / 0.045) ** 2)
+        go += tramo
+    S["tono_golpe"] = _norm(_bordes(go, 4), 0.6)
+    r = np.random.default_rng(10716)                             # te apuntan: el clic seco de un seguro y un chirrido agudo que sube, de mira láser
+    ap = np.zeros(int(SR * 0.32))
+    _poner(ap, _filtro(r.standard_normal(int(SR * 0.012)), 2500, 9000) * _decae(0.012, 0.003, 0.0003), 0.0, 1.0)
+    d = 0.2
+    t = _t(d)
+    _poner(ap, _barrido(2400.0, 3400.0, d) * np.sin(np.pi * t / d) ** 2, 0.06, 0.5)
+    S["tono_te_apuntan"] = _norm(_bordes(ap, 3), 0.55)
+    r = np.random.default_rng(10717)                             # esquivar: un roce de ropa y aire que baja, el cuerpo que se agacha a tiempo
+    d = 0.38
+    t = _t(d)
+    es = np.zeros(len(t))
+    for k in range(5):
+        lo = 2200 - 380 * k
+        es += _filtro(r.standard_normal(len(t)), lo, lo * 1.7) * np.exp(-((t - 0.05 * k - 0.06) / 0.05) ** 2)
+    es += 0.3 * _filtro(r.standard_normal(len(t)), 600, 4000) * np.sin(np.pi * t / d) ** 3
+    S["esquiva"] = _norm(_bordes(es, 4), 0.55)
+    r = np.random.default_rng(10718)                             # la mira a mano: un clic diminuto, de relojería, que el juego sube de tono
+    d = 0.025
+    cl = _filtro(r.standard_normal(int(SR * d)), 1800, 7000) * _decae(d, 0.004, 0.0003) + 0.4 * _seno(2200.0, d) * _decae(d, 0.006, 0.0005)
+    S["tono_mira"] = _norm(cl, 0.45)
+    r = np.random.default_rng(10719)                             # en el blanco: el doble clic más agudo y una nota corta encima
+    bl = np.zeros(int(SR * 0.16))
+    for t0 in (0.0, 0.05):
+        _poner(bl, _filtro(r.standard_normal(int(SR * 0.02)), 2500, 9000) * _decae(0.02, 0.004, 0.0003), t0, 0.8)
+    _poner(bl, _seno(2960.0, 0.08) * _decae(0.08, 0.025, 0.001), 0.05, 0.4)
+    S["tono_mira_blanco"] = _norm(_bordes(bl, 2), 0.5)
+
+
 def _sonidos_aliento_motos(S):
     """La 1.8.3, a pie y en moto: la respiración agitada al cansarte de correr, la caída de la moto, el cierre del casco
     y los motores de la custom (dos cilindros que retumban) y de la moto eléctrica (un zumbido que sube). Cada uno con su
@@ -3775,6 +4542,9 @@ def _sonidos_acustica(S):
 # Sonidos que el juego reproduce en bucle: si los sustituyes, el final debe empalmar con el principio.
 PREFIJOS_BUCLE = ("amb_", "motor_", "lugar_", "loc_")
 BUCLES = {"amb_pabellon", "control_policia", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia", "guardacostas", "freno_tren", "paso_nivel", "caballos_galope", "viento_caida", "paracaidas_planeo", "propulsor", "lluvia_suelo", "lluvia_charco", "lluvia_cabina", "lluvia_chapa", "musica_local", "charla", "nave_iglesia", "procesion_banda", "estadio_publico", "aula_clase", "biblioteca_sala", "galeria_mina", "perforadora", "alarma_grisu", "surco_tierra", "ferry_motor", "olas_casco", "museo_sala", "planetario", "grupo_visita", "cementerio", "carcel_ambiente", "sala_juicio", "radio_taller", "taller_ambiente", "sirena_bomberos", "manguera", "restos_ardiendo"}
+BUCLES |= {"karaoke_base_1", "karaoke_base_2", "karaoke_base_3"}      # las bases del karaoke (1.8.3): ocho pulsos exactos
+BUCLES |= {"tiempo_niebla", "tiempo_levante", "tiempo_calor", "tiempo_temporal", "tiempo_gota_fria",      # el tiempo y las fiestas (1.8.3, clima.py y fiestas.py)
+           "fiesta_hogueras", "fiesta_barcos", "fiesta_carnaval", "fiesta_feria", "fiesta_verbena"}
 
 
 def es_bucle(nombre):
@@ -4042,3 +4812,344 @@ def _sonidos_investigacion_a(S):
     _poner(inf, _nota(880.0, 0.35, 0.16), 0.42, 0.45)
     _poner(inf, _nota(1318.5, 0.4, 0.18), 0.52, 0.35)
     S["informe_fallo"] = _norm(_bordes(inf, 6), 0.5)
+
+
+def _sonidos_ocio_mesa(S):
+    """Los juegos de mesa, el karaoke y los torneos (1.8.3, ocio_mesa.py, mesa_ajedrez.py, karaoke.py y torneos.py): barajar,
+    repartir, la carta en la mesa, el cante, el dado, la ficha que avanza, come o llega a la meta, la pieza de ajedrez que se
+    mueve o come y el jaque, el órdago, los aplausos y los abucheos, las tres notas del karaoke (grave a la izquierda, media
+    en el centro y aguda a la derecha) con el fallo, las tres bases (rumba, balada y rock, de ocho pulsos exactos para que
+    empalmen) y la sintonía de los torneos. Cada uno con su semilla (10600 a 10621), para no cambiar ningún otro."""
+    def golpe_carta(r, d=0.05, lo=900, hi=7000):
+        return _filtro(r.standard_normal(int(SR * d)), lo, hi) * _decae(d, d / 4, 0.001)
+
+    r = np.random.default_rng(10600)                             # barajar: el riffle, decenas de cartas que caen rápidas, y el golpe del mazo al cuadrarlo
+    ba = np.zeros(int(SR * 1.3))
+    t0 = 0.05
+    for k in range(38):
+        _poner(ba, golpe_carta(r, 0.012, 1500, 8000), t0, 0.35 + 0.3 * r.random())
+        t0 += 0.022 + 0.006 * r.random()
+    _poner(ba, _filtro(r.standard_normal(int(SR * 0.08)), 200, 2500) * _decae(0.08, 0.02, 0.001), 1.12, 1.0)
+    S["mesa_barajar"] = _norm(_bordes(ba, 6), 0.55)
+    r = np.random.default_rng(10601)                             # repartir: varias cartas que se deslizan por el tapete, una tras otra
+    re_ = np.zeros(int(SR * 1.2))
+    for k in range(6):
+        d = 0.09
+        ts = _t(d)
+        roce = _filtro(r.standard_normal(len(ts)), 2500, 9000) * np.sin(np.pi * ts / d) ** 2
+        _poner(re_, roce, 0.04 + 0.18 * k, 0.5)
+        _poner(re_, golpe_carta(r, 0.03, 600, 4000), 0.04 + 0.18 * k + d * 0.9, 0.4)
+    S["mesa_repartir"] = _norm(_bordes(re_, 6), 0.5)
+    r = np.random.default_rng(10602)                             # la carta en la mesa: un roce corto y el golpe seco del cartón sobre el tapete
+    ca = np.zeros(int(SR * 0.3))
+    ts = _t(0.06)
+    _poner(ca, _filtro(r.standard_normal(len(ts)), 3000, 9000) * np.sin(np.pi * ts / 0.06), 0.0, 0.35)
+    _poner(ca, golpe_carta(r, 0.08, 400, 3500), 0.05, 1.0)
+    S["mesa_carta"] = _norm(_bordes(ca, 4), 0.55)
+    r = np.random.default_rng(10603)                             # el cante: dos cartas que se golpean contra la mesa y dos notas que suben, lo bueno
+    ct = np.zeros(int(SR * 0.9))
+    _poner(ct, golpe_carta(r, 0.07, 400, 3500), 0.0, 1.0)
+    _poner(ct, golpe_carta(r, 0.07, 400, 3500), 0.12, 0.9)
+    _poner(ct, _nota(784.0, 0.35, 0.14), 0.3, 0.45)
+    _poner(ct, _nota(1175.0, 0.4, 0.16), 0.45, 0.45)
+    S["mesa_cante"] = _norm(_bordes(ct, 6), 0.55)
+    r = np.random.default_rng(10604)                             # el dado: agitado en el cubilete y tres botes que se paran sobre el tablero
+    da = np.zeros(int(SR * 1.0))
+    for k in range(7):
+        _poner(da, _filtro(r.standard_normal(int(SR * 0.02)), 1200, 6000) * _decae(0.02, 0.005, 0.001), 0.02 + 0.045 * k + 0.01 * r.random(), 0.5)
+    t0, g = 0.42, 1.0
+    for k in range(4):
+        bote = _filtro(r.standard_normal(int(SR * 0.04)), 700, 5000) * _decae(0.04, 0.008, 0.0005) + 0.4 * _seno(1800 + 200 * k, 0.04) * _decae(0.04, 0.01)
+        _poner(da, bote, t0, g)
+        t0 += 0.16 * (0.65 ** k)
+        g *= 0.6
+    S["mesa_dado"] = _norm(_bordes(da, 4), 0.55)
+    r = np.random.default_rng(10605)                             # la ficha que avanza: unos toquecitos de plástico, casilla a casilla
+    av = np.zeros(int(SR * 0.6))
+    for k in range(5):
+        tq = _filtro(r.standard_normal(int(SR * 0.015)), 2000, 8000) * _decae(0.015, 0.003, 0.0005) + 0.5 * _seno(2400 + 120 * k, 0.015) * _decae(0.015, 0.004)
+        _poner(av, tq, 0.02 + 0.1 * k, 0.6 + 0.08 * k)
+    S["parchis_avanza"] = _norm(_bordes(av, 4), 0.45)
+    r = np.random.default_rng(10606)                             # comer: un golpe fuerte de ficha contra ficha y otra que se aleja rodando hacia su casa, bajando
+    co = np.zeros(int(SR * 1.1))
+    _poner(co, _filtro(r.standard_normal(int(SR * 0.05)), 600, 6000) * _decae(0.05, 0.01, 0.0005) + 0.6 * _seno(1500, 0.05) * _decae(0.05, 0.015), 0.0, 1.0)
+    for k in range(10):
+        _poner(co, _filtro(r.standard_normal(int(SR * 0.012)), 1500, 6000) * _decae(0.012, 0.003, 0.0005), 0.12 + 0.07 * k, 0.6 * (1 - k / 11.0))
+    tb = _t(0.6)
+    _poner(co, np.sin(PI2 * np.cumsum(700 - 400 * tb / 0.6) / SR) * np.exp(-tb / 0.3) * 0.4, 0.15, 0.5)
+    S["parchis_come"] = _norm(_bordes(co, 6), 0.55)
+    r = np.random.default_rng(10607)                             # llegar a la meta: la ficha que entra y un arpegio corto que sube
+    me = np.zeros(int(SR * 1.0))
+    _poner(me, _filtro(r.standard_normal(int(SR * 0.02)), 2000, 8000) * _decae(0.02, 0.005, 0.0005), 0.0, 0.6)
+    for k, f in enumerate((523.3, 659.3, 784.0, 1046.5)):
+        _poner(me, _nota(f, 0.4, 0.15), 0.08 + 0.09 * k, 0.4)
+    S["parchis_casa"] = _norm(_bordes(me, 6), 0.5)
+    r = np.random.default_rng(10608)                             # la pieza de ajedrez que se posa: madera hueca con fieltro, un toc grave
+    aj = np.zeros(int(SR * 0.35))
+    toc = (_seno(420, 0.12) + 0.4 * _seno(1130, 0.12)) * _decae(0.12, 0.03, 0.001) + 0.3 * _filtro(r.standard_normal(int(SR * 0.12)), 300, 2500) * _decae(0.12, 0.01, 0.0005)
+    _poner(aj, _filtro(r.standard_normal(int(SR * 0.05)), 1500, 6000) * np.sin(np.pi * _t(0.05) / 0.05) * 0.2, 0.0, 1.0)
+    _poner(aj, toc, 0.04, 1.0)
+    S["ajedrez_mueve"] = _norm(_bordes(aj, 4), 0.5)
+    r = np.random.default_rng(10609)                             # comer en el ajedrez: dos tocs de madera, uno contra otro, y la pieza comida que se retira deslizando
+    ac = np.zeros(int(SR * 0.7))
+    for k, (f, g) in enumerate(((520.0, 0.8), (380.0, 1.0))):
+        toc = (_seno(f, 0.12) + 0.4 * _seno(f * 2.7, 0.12)) * _decae(0.12, 0.025, 0.001)
+        _poner(ac, toc, 0.02 + 0.09 * k, g)
+    ts = _t(0.3)
+    _poner(ac, _filtro(r.standard_normal(len(ts)), 900, 5000) * np.sin(np.pi * ts / 0.3) ** 2 * 0.3, 0.3, 1.0)
+    S["ajedrez_captura"] = _norm(_bordes(ac, 6), 0.55)
+    r = np.random.default_rng(10610)                             # jaque: dos campanadas de aviso, la segunda más aguda y tensa
+    ja = np.zeros(int(SR * 1.0))
+    for k, f in enumerate((880.0, 1244.5)):
+        x = sum(a * _seno(f * m, 0.6) for a, m in ((1.0, 1.0), (0.5, 2.76), (0.25, 5.4)))
+        _poner(ja, x * _decae(0.6, 0.2, 0.002), 0.02 + 0.22 * k, 0.6)
+    S["ajedrez_jaque"] = _norm(_bordes(ja, 6), 0.55)
+    r = np.random.default_rng(10611)                             # el órdago: un puñetazo en la mesa que hace saltar los vasos y un acorde grave de tensión
+    od = np.zeros(int(SR * 1.3))
+    _poner(od, _filtro(r.standard_normal(int(SR * 0.15)), 50, 900) * _decae(0.15, 0.04, 0.001) + _seno(70, 0.15) * _decae(0.15, 0.06), 0.0, 1.0)
+    for k in range(3):
+        _poner(od, (_seno(2600 + 400 * k, 0.15) + 0.5 * _seno(4100 + 300 * k, 0.15)) * _decae(0.15, 0.05, 0.001), 0.03 + 0.02 * k, 0.15)
+    for f in (110.0, 130.8, 155.6):
+        _poner(od, _nota(f, 1.0, 0.45, (1, 0.6, 0.3, 0.15)), 0.2, 0.3)
+    S["mus_ordago"] = _norm(_bordes(od, 8), 0.6)
+    r = np.random.default_rng(10612)                             # aplausos: un bar entero que aplaude, cientos de palmadas sueltas que crecen y se apagan
+    n = 2.6
+    ap = np.zeros(int(SR * n))
+    for k in range(420):
+        t0 = r.uniform(0.0, n - 0.1)
+        env = np.sin(np.pi * min(1.0, t0 / n)) ** 0.6
+        palma = _filtro(r.standard_normal(int(SR * 0.025)), 700 + 900 * r.random(), 6000) * _decae(0.025, 0.006, 0.0005)
+        _poner(ap, palma, t0, env * (0.3 + 0.4 * r.random()))
+    S["aplausos"] = _norm(_bordes(ap, 30), 0.55)
+    r = np.random.default_rng(10613)                             # abucheos: voces graves que bajan en un «uuuh» largo y algún silbido
+    ab = np.zeros(int(SR * 2.2))
+    for k in range(9):
+        d = r.uniform(1.0, 1.8)
+        ts = _t(d)
+        f0 = r.uniform(140, 260) * (1 - 0.18 * ts / d) + 4 * np.sin(PI2 * r.uniform(4, 7) * ts)
+        fase = PI2 * np.cumsum(f0) / SR
+        voz = _filtro(sum(np.sin(m * fase) / m for m in range(1, 8)), 200, 900)
+        _poner(ab, voz * np.sin(np.pi * ts / d) ** 1.5, r.uniform(0.0, 0.4), 0.3)
+    ts = _t(0.5)
+    _poner(ab, np.sin(PI2 * np.cumsum(2400 - 900 * ts / 0.5) / SR) * np.sin(np.pi * ts / 0.5) * 0.2, 1.3, 1.0)
+    S["abucheos"] = _norm(_bordes(ab, 20), 0.5)
+    for semilla, nombre, f in ((10614, "karaoke_izq", 330.0), (10615, "karaoke_centro", 523.3), (10616, "karaoke_der", 880.0)):
+        r = np.random.default_rng(semilla)                       # las notas: grave a la izquierda, media en el centro y aguda a la derecha, timbre de campanita
+        d = 0.32
+        x = (_seno(f, d) + 0.35 * _seno(f * 2, d) + 0.12 * _seno(f * 3.01, d)) * _decae(d, 0.11, 0.002)
+        x += 0.05 * _filtro(r.standard_normal(len(x)), 3000, 9000) * _decae(d, 0.01, 0.0005)
+        S[nombre] = _norm(_bordes(x, 4), 0.6)
+    r = np.random.default_rng(10617)                             # el fallo del karaoke: un zumbido desafinado que baja, como un micro que se acopla mal
+    d = 0.3
+    ts = _t(d)
+    fa = _sierra(196, d) * 0.5 + _sierra(207, d) * 0.5
+    fa = _filtro(fa, 150, 2000) * np.exp(-ts / 0.15)
+    S["karaoke_fallo"] = _norm(_bordes(fa, 4), 0.4)
+
+    def base(semilla, bpm, acordes, estilo):
+        """Ocho pulsos exactos, para que el bucle empalme con el ritmo: bajo, acordes y percusión, sin melodía ni letra."""
+        rr = np.random.default_rng(semilla)
+        pulso = 60.0 / bpm
+        out = np.zeros(int(round(SR * pulso * 8)))
+        for k in range(8):
+            raiz = acordes[(k // 2) % len(acordes)]
+            t0 = k * pulso
+            bajo = (_seno(raiz / 2, pulso * 0.9) + 0.3 * _seno(raiz, pulso * 0.9)) * _decae(pulso * 0.9, pulso * 0.35, 0.005)
+            _poner(out, bajo, t0, 0.5)
+            if estilo == "balada":
+                if k % 2 == 0:
+                    for m in (1.0, 1.26, 1.5):
+                        _poner(out, _nota(raiz * m, pulso * 1.9, pulso * 0.9, (1, 0.3, 0.1)), t0, 0.12)
+                cl = _filtro(rr.standard_normal(int(SR * 0.04)), 2000, 8000) * _decae(0.04, 0.008, 0.0005)
+                _poner(out, cl, t0 + (pulso / 2 if k % 2 else 0), 0.08)
+            elif estilo == "rumba":
+                for sub in (0.0, 0.5, 0.75):                      # el rasgueo de la guitarra
+                    for m in (1.0, 1.26, 1.5, 2.0):
+                        _poner(out, _nota(raiz * m, pulso * 0.3, pulso * 0.1, (1, 0.5, 0.2)), t0 + sub * pulso + 0.004 * m, 0.06)
+                palma = _filtro(rr.standard_normal(int(SR * 0.03)), 1000, 6000) * _decae(0.03, 0.007, 0.0005)
+                if k % 2:
+                    _poner(out, palma, t0, 0.35)
+                _poner(out, _filtro(rr.standard_normal(int(SR * 0.08)), 60, 300) * _decae(0.08, 0.03, 0.001), t0, 0.3 if k % 2 == 0 else 0.0)
+            else:                                                 # rock: bombo, caja y una quinta distorsionada
+                _poner(out, (_seno(60, 0.15) * _decae(0.15, 0.05, 0.001)), t0, 0.6 if k % 2 == 0 else 0.0)
+                if k % 2:
+                    _poner(out, _filtro(rr.standard_normal(int(SR * 0.12)), 800, 7000) * _decae(0.12, 0.04, 0.001), t0, 0.35)
+                riff = np.tanh(3 * (_sierra(raiz, pulso * 0.45) + _sierra(raiz * 1.5, pulso * 0.45))) * _decae(pulso * 0.45, pulso * 0.3, 0.003)
+                _poner(out, _filtro(riff, 80, 2500), t0, 0.12)
+                _poner(out, _filtro(rr.standard_normal(int(SR * 0.02)), 6000, 12000) * _decae(0.02, 0.005, 0.0005), t0 + pulso / 2, 0.15)
+        return _norm(out, 0.55)
+    S["karaoke_base_1"] = base(10618, 100, (220.0, 196.0, 174.6, 164.8), "rumba")
+    S["karaoke_base_2"] = base(10619, 76, (261.6, 220.0, 174.6, 196.0), "balada")
+    S["karaoke_base_3"] = base(10620, 126, (164.8, 164.8, 196.0, 220.0), "rock")
+    r = np.random.default_rng(10621)                             # la sintonía de los torneos: un redoble corto y tres notas de trompeta que suben
+    to = np.zeros(int(SR * 1.5))
+    for k in range(10):
+        _poner(to, _filtro(r.standard_normal(int(SR * 0.03)), 900, 6000) * _decae(0.03, 0.008, 0.0005), 0.02 + 0.035 * k, 0.25 + 0.04 * k)
+    for k, (f, d) in enumerate(((523.3, 0.18), (659.3, 0.18), (784.0, 0.6))):
+        x = sum(a * _seno(f * m, d) for a, m in ((1.0, 1), (0.7, 2), (0.45, 3), (0.25, 4))) * np.minimum(1.0, _t(d) / 0.02) * np.minimum(1.0, (d - _t(d)) / 0.06)
+        _poner(to, x, 0.42 + 0.2 * k, 0.35)
+    S["torneo_anuncio"] = _norm(_bordes(to, 6), 0.55)
+
+
+def _sonidos_crimen_memoria(S):
+    """El crimen tiene memoria (1.8.3, crimen_memoria.py y sus módulos): alcanzar al testigo que corre, la denuncia que
+    llega a la policía, la sintonía de tu rival, los casquillos que recoges, el coche que quemas, la pista de lo que trama
+    una banda, el motor al ralentí del coche camuflado y los tiros lejanos de
+    una guerra de sucesión. Cada uno con su semilla (10100 a 10108, sin la 10106), para no cambiar ningún otro. La sirena lejana de la vigilancia de
+    fondo es la de siempre («sirena_lejana»)."""
+    r = np.random.default_rng(10100)                             # alcanzas al testigo: un frenazo de suelas en la acera y un jadeo asustado
+    al = np.zeros(int(SR * 1.2))
+    ts = _t(0.22)
+    _poner(al, _filtro(r.standard_normal(len(ts)), 900, 5000) * np.exp(-ts / 0.08) * np.minimum(1.0, ts / 0.004), 0.0, 0.8)
+    _poner(al, _filtro(r.standard_normal(len(ts)), 700, 4000) * np.exp(-ts / 0.06) * np.minimum(1.0, ts / 0.004), 0.12, 0.6)
+    for k in range(2):                                           # dos bocanadas de aire, entrecortadas
+        tj = _t(0.28)
+        jadeo = _filtro(r.standard_normal(len(tj)), 600, 3500) * np.sin(np.pi * tj / 0.28) ** 1.4
+        jadeo += 0.15 * _seno(320 - 30 * k, 0.28) * np.sin(np.pi * tj / 0.28) ** 2
+        _poner(al, jadeo, 0.35 + 0.38 * k, 0.7 - 0.2 * k)
+    S["testigo_alcanzado"] = _norm(_bordes(al, 6), 0.5)
+    r = np.random.default_rng(10101)                             # la denuncia: el chasquido de una emisora y dos tonos que bajan, algo que ya no tiene arreglo
+    de = np.zeros(int(SR * 1.3))
+    tc = _t(0.12)
+    _poner(de, _filtro(r.standard_normal(len(tc)), 1200, 6000) * np.exp(-tc / 0.03), 0.0, 0.6)
+    for k, f in enumerate((880.0, 660.0)):
+        tono = _seno(f, 0.32) + 0.25 * _seno(2 * f, 0.32) + 0.1 * _cuadrada(f, 0.32)
+        _poner(de, _filtro(tono, 300, 3500) * _decae(0.32, 0.25, 0.01), 0.15 + 0.36 * k, 0.55)
+    tc2 = _t(0.1)
+    _poner(de, _filtro(r.standard_normal(len(tc2)), 1500, 6000) * np.exp(-tc2 / 0.025), 1.0, 0.45)
+    S["testigo_denuncia"] = _norm(_bordes(de, 6), 0.5)
+    r = np.random.default_rng(10102)                             # la sintonía del rival: un bordón grave que crece y tres notas menores que caen, con un temblor
+    d = 3.0
+    si = np.zeros(int(SR * d))
+    tb = _t(d)
+    bordon = (_seno(41.2, d) + 0.5 * _seno(82.4, d) + 0.2 * _sierra(41.2, d)) * np.minimum(1.0, tb / 1.2) * np.minimum(1.0, (d - tb) / 0.6)
+    _poner(si, _filtro(bordon, 30, 400), 0.0, 0.55)
+    for k, f in enumerate((329.6, 311.1, 246.9)):                # mi, re sostenido, si: tres pasos que bajan
+        dn = 0.9 if k < 2 else 1.4
+        tn = _t(dn)
+        nota = (_seno(f, dn) + 0.4 * _seno(2 * f, dn) + 0.15 * _seno(3 * f, dn)) * (0.75 + 0.25 * np.sin(PI2 * 6.5 * tn))
+        _poner(si, nota * _decae(dn, 0.55 if k < 2 else 0.9, 0.02), 0.35 + 0.75 * k, 0.4)
+    _poner(si, _filtro(r.standard_normal(int(SR * 0.6)), 2000, 7000) * _decae(0.6, 0.2, 0.002), 0.33, 0.12)     # un roce metálico al empezar
+    S["rival_sintonia"] = _norm(_bordes(si, 10), 0.55)
+    r = np.random.default_rng(10103)                             # los casquillos: latón que tintinea y rebota en el suelo, y la mano que los barre
+    ca = np.zeros(int(SR * 1.3))
+    t0 = 0.05
+    for k in range(7):
+        f = r.uniform(3800, 6200)
+        dp = 0.09
+        ping = (_seno(f, dp) + 0.5 * _seno(f * 1.53, dp) + 0.3 * _seno(f * 2.41, dp)) * _decae(dp, 0.025, 0.0005)
+        _poner(ca, ping, t0, 0.55 * (1.0 - k / 9.0))
+        t0 += r.uniform(0.06, 0.16)
+    tr_ = _t(0.35)
+    _poner(ca, _filtro(r.standard_normal(len(tr_)), 1500, 6000) * np.sin(np.pi * tr_ / 0.35) ** 2, 0.85, 0.25)
+    S["casquillos"] = _norm(_bordes(ca, 6), 0.5)
+    r = np.random.default_rng(10104)                             # quemar el coche: la gasolina que gorgotea al salir del bidón y la llamarada que prende de golpe
+    qu = np.zeros(int(SR * 3.2))
+    tg = _t(1.6)
+    glu = _filtro(r.standard_normal(len(tg)), 250, 1800) * (0.5 + 0.5 * np.abs(np.sin(PI2 * 7.5 * tg))) * np.minimum(1.0, tg / 0.1) * np.minimum(1.0, (1.6 - tg) / 0.2)
+    _poner(qu, glu, 0.0, 0.55)
+    _poner(qu, _filtro(r.standard_normal(int(SR * 0.05)), 2000, 8000) * _decae(0.05, 0.01), 1.75, 0.6)     # la cerilla
+    tl = _t(1.4)
+    llama = _filtro(r.standard_normal(len(tl)), 80, 2500) * np.minimum(1.0, tl / 0.12) * np.exp(-np.maximum(0.0, tl - 0.3) / 0.6)
+    crepita = _filtro(r.standard_normal(len(tl)), 3000, 9000) * (r.random(len(tl)) < 0.004) * 6.0
+    _poner(qu, llama + crepita * np.exp(-tl / 0.8), 1.8, 0.9)
+    S["coche_quemar"] = _norm(_bordes(qu, 8), 0.6)
+    r = np.random.default_rng(10105)                             # una pista de lo que trama una banda: un latido grave doble y un susurro
+    pi = np.zeros(int(SR * 1.6))
+    for k in range(2):
+        tp = _t(0.25)
+        latido = _seno(55.0, 0.25) * np.exp(-tp / 0.07) * np.minimum(1.0, tp / 0.005)
+        _poner(pi, latido, 0.05 + 0.28 * k, 1.0 - 0.3 * k)
+    tw = _t(0.7)
+    susurro = _filtro(r.standard_normal(len(tw)), 2500, 7000) * np.sin(np.pi * tw / 0.7) ** 2 * (0.6 + 0.4 * np.sin(PI2 * 9 * tw))
+    _poner(pi, susurro, 0.75, 0.35)
+    S["conspiracion_pista"] = _norm(_bordes(pi, 6), 0.5)
+    r = np.random.default_rng(10107)                             # el motor al ralentí del coche camuflado: un runrún grave y regular (suena en bucle)
+    d = 2.06
+    tm = _t(d)
+    golpes = np.zeros(len(tm))
+    paso = 1.0 / 24.0                                            # explosiones a ritmo de ralentí
+    k = 0
+    while k * paso < d:
+        i = int(k * paso * SR)
+        n = min(int(SR * 0.03), len(golpes) - i)
+        golpes[i:i + n] += np.exp(-np.arange(n) / (SR * 0.008)) * (0.8 + 0.2 * r.random())
+        k += 1
+    motor = _filtro(golpes, 20, 220) + 0.1 * _filtro(r.standard_normal(len(tm)), 60, 500)
+    motor += 0.25 * _seno(48.0, d) * (0.8 + 0.2 * np.sin(PI2 * 1.3 * tm))
+    S["motor_ralenti"] = _norm(_bucle(motor, 80), 0.5)
+    r = np.random.default_rng(10108)                             # tiros lejanos: ráfagas sordas que rebotan entre los edificios
+    ti = np.zeros(int(SR * 2.6))
+    t0 = 0.05
+    for k in range(int(r.integers(4, 7))):
+        tt = _t(0.25)
+        pum = _filtro(r.standard_normal(len(tt)), 60, 900) * np.exp(-tt / 0.04) * np.minimum(1.0, tt / 0.002)
+        _poner(ti, pum, t0, r.uniform(0.6, 1.0))
+        _poner(ti, pum * 0.3, t0 + 0.18, 1.0)                    # el rebote en las fachadas
+        t0 += r.uniform(0.12, 0.45)
+    S["tiros_lejanos"] = _norm(_bordes(ti, 8), 0.5)
+
+
+def _sonidos_servidor_social(S):
+    """La calle entre jugadores en un servidor (1.8.3, social_red.py): el papel de una nota que alguien dejó, el eco de quien
+    cayó, el apretón de manos de un trato de la lonja, la sintonía del boletín económico, la radio pirata que se cuela en
+    el dial y el cierre de un suceso de temporada. Todo sintetizado aquí. Cada uno con su semilla (10800 a 10805), para no
+    cambiar ningún otro."""
+    r = np.random.default_rng(10800)                             # una nota: un papel que se desdobla, dos crujidos secos y un roce
+    no = np.zeros(int(SR * 0.9))
+    for t0, g in ((0.0, 0.8), (0.18, 1.0), (0.33, 0.6)):
+        d = 0.09
+        t = _t(d)
+        cr = _filtro(r.standard_normal(len(t)), 1800, 7000) * np.exp(-t / 0.025) * (0.6 + 0.4 * r.random(len(t)))
+        _poner(no, cr, t0, g)
+    ts = _t(0.4)
+    _poner(no, _filtro(r.standard_normal(len(ts)), 900, 4000) * np.sin(np.pi * ts / 0.4) ** 2, 0.42, 0.35)
+    S["social_nota"] = _norm(_bordes(no, 6), 0.5)
+    r = np.random.default_rng(10801)                             # un eco: un golpe sordo lejano que se repite cada vez más flojo, con un soplo frío
+    ec = np.zeros(int(SR * 2.2))
+    d = 0.35
+    t = _t(d)
+    golpe = (np.sin(PI2 * np.cumsum(110 - 50 * t / d) / SR) + 0.4 * _filtro(r.standard_normal(len(t)), 80, 900)) * np.exp(-t / 0.1)
+    for k in range(5):
+        _poner(ec, _filtro(golpe, 60, 1500 - 220 * k), 0.02 + 0.32 * k, 0.9 * 0.55 ** k)
+    tv = _t(2.0)
+    _poner(ec, _filtro(r.standard_normal(len(tv)), 300, 1200) * np.sin(np.pi * tv / 2.0) ** 2, 0.1, 0.12)
+    S["social_eco"] = _norm(_bordes(ec, 10), 0.45)
+    r = np.random.default_rng(10802)                             # un trato de la lonja: dos palmas que se chocan y un tintineo de monedas
+    tr_ = np.zeros(int(SR * 0.9))
+    for t0 in (0.0, 0.12):
+        d = 0.05
+        t = _t(d)
+        _poner(tr_, _filtro(r.standard_normal(len(t)), 500, 3500) * np.exp(-t / 0.012), t0, 0.8)
+    for k in range(5):
+        f = r.uniform(2800, 4200)
+        _poner(tr_, (_seno(f, 0.18) + 0.5 * _seno(f * 1.5, 0.18)) * _decae(0.18, 0.05), 0.3 + 0.07 * k + r.uniform(0, 0.02), 0.25)
+    S["social_trato"] = _norm(_bordes(tr_, 6), 0.5)
+    r = np.random.default_rng(10803)                             # la sintonía del boletín: un teletipo que repiquetea y tres notas de campanilla
+    bo = np.zeros(int(SR * 1.8))
+    for k in range(14):
+        d = 0.025
+        t = _t(d)
+        _poner(bo, _filtro(r.standard_normal(len(t)), 2000, 6000) * np.exp(-t / 0.006), 0.02 + 0.055 * k + r.uniform(0, 0.012), 0.5)
+    for k, f in enumerate((784.0, 988.0, 1175.0)):
+        nota = _seno(f, 0.6) + 0.25 * _seno(2 * f, 0.6) + 0.1 * _seno(3.01 * f, 0.6)
+        _poner(bo, nota * _decae(0.6, 0.25), 0.85 + 0.16 * k, 0.55)
+    S["boletin_radio"] = _norm(_bordes(bo, 8), 0.5)
+    r = np.random.default_rng(10804)                             # la radio pirata: el dial que se mueve entre interferencias y un tono que se engancha
+    rp = np.zeros(int(SR * 1.6))
+    t = _t(1.0)
+    barrido = np.sin(PI2 * np.cumsum(400 + 1800 * np.abs(np.sin(PI2 * 1.3 * t))) / SR)
+    ruido = _filtro(r.standard_normal(len(t)), 800, 6000) * (0.6 + 0.4 * np.sin(PI2 * 17 * t))
+    _poner(rp, (0.35 * barrido + ruido) * np.sin(np.pi * t / 1.0) ** 0.5, 0.0, 0.5)
+    t2 = _t(0.6)
+    tono = np.sign(np.sin(PI2 * 523.0 * t2)) * 0.3 + np.sin(PI2 * 1046.0 * t2) * 0.4
+    _poner(rp, _filtro(tono, 300, 3000) * np.minimum(1.0, t2 / 0.02) * np.exp(-t2 / 0.4), 0.95, 0.6)
+    S["radio_pirata"] = _norm(_bordes(rp, 8), 0.5)
+    r = np.random.default_rng(10805)                             # se acaba un suceso: un ruido de dial que se corta y dos notas que bajan, de cierre
+    fi = np.zeros(int(SR * 1.4))
+    t = _t(0.3)
+    _poner(fi, _filtro(r.standard_normal(len(t)), 900, 5000) * np.exp(-t / 0.08), 0.0, 0.5)
+    for k, f in enumerate((659.0, 494.0)):
+        nota = _seno(f, 0.7) + 0.3 * _seno(2 * f, 0.7) + 0.15 * _seno(3 * f, 0.7)
+        _poner(fi, nota * _decae(0.7, 0.3), 0.3 + 0.28 * k, 0.6)
+    S["temporada_fin"] = _norm(_bordes(fi, 8), 0.5)

@@ -763,6 +763,10 @@ def menu(p):
         if sv["info"].get("pvp") and sv["info"].get("pasivo"):
             out.append(Opcion(lambda: tr('Modo pasivo: {v}').format(v=(tr('sí') if sv['pasivo'] else tr('no'))), pasivo,
                               ayuda=tr("En modo pasivo no puedes herir a otros jugadores ni ellos a ti. No se puede cambiar en mitad de una pelea, ni más de una vez cada dos minutos.")))
+        if p.social_activo():                     # la calle entre jugadores (1.8.3): notas y ecos, lonja, boletín y temporada
+            out.append(Opcion(tr("La calle: notas, lonja de encargos, mercado y temporada"), lambda: __import__("juego.menus_social", fromlist=["x"]).menu(p),
+                              ayuda=tr("Las notas y los ecos que hay cerca y dejar una nota; la lonja de encargos entre jugadores; los precios del mercado negro y el último boletín; "
+                                       "y el suceso de temporada en marcha. Depende de lo que tenga este servidor.")))
         out += [Opcion(tr("Actividades en común: carrera y reparto en equipo"), lambda: actividades(p),
                        ayuda=tr("Proponer a los demás jugadores una carrera con apuesta o un reparto en equipo, o apuntarte a la que hayan propuesto.")),
                 Opcion(tr("Guardar ahora"), guardar, ayuda=tr("El personaje se guarda solo cada minuto y al salir. Esto lo guarda ya.")),

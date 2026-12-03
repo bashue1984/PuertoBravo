@@ -180,6 +180,9 @@ class Mochila:
         o = CATALOGO.get(x["id"], {"valor": 0})
         pct = AJ("robado_pct") if x.get("robado") else AJ("encontrado_pct")
         mult = self.mercado("empenos", l.id if l is not None else "") if l is not None else 1.0
+        if x.get("robado"):                                      # en un servidor, lo robado va según lo que venden todos (1.8.3)
+            from .social_red import factor_mercado
+            mult *= factor_mercado(self, "empenos_robado")
         return max(1, int(o["valor"] * pct / 100.0 * mult))
 
     def moc_robados(self):
@@ -416,6 +419,8 @@ def opciones_empenos(p, l, refrescar):
             n = p.moc_precio(x, l)
             if x.get("robado"):
                 p.hon_negro(n)                                    # lo robado es dinero que no puedes justificar
+                from .social_red import venta_mercado
+                venta_mercado(p, "empenos_robado")                # el boletín económico del servidor (1.8.3)
             p.dar_dinero(n, tr('Vendes {nombre}').format(nombre=(CATALOGO[x['id']]['nombre'])))
             refrescar()
         return f
@@ -427,9 +432,12 @@ def opciones_empenos(p, l, refrescar):
             n = p.moc_precio(x, l)
             total += n
             negro += n if x.get("robado") else 0
+        robados = len([x for x in j.mochila if x.get("robado")])
         j.mochila = []
         if negro:
             p.hon_negro(negro)
+            from .social_red import venta_mercado
+            venta_mercado(p, "empenos_robado", robados)         # el boletín económico del servidor (1.8.3)
         p.dar_dinero(total, tr("Vendes todo lo de la mochila"))
         refrescar()
 

@@ -54,7 +54,7 @@ class Necesidades:
             return
         h0, s0 = j.hambre, j.sueno
         d0, c0 = j.sed, j.suciedad
-        j.sed = min(100.0, j.sed + minutos * 100.0 / (realismo.aj("sed_horas") * 60) * (0.4 if durmiendo else 1.0))
+        j.sed = min(100.0, j.sed + minutos * 100.0 / (realismo.aj("sed_horas") * 60) * (0.4 if durmiendo else 1.0) * self.cl_sed())      # con calor, más sed (clima.py)
         j.suciedad = min(100.0, j.suciedad + minutos * 100.0 / (realismo.aj("higiene_horas") * 60))
         self._aviso_necesidad(d0, j.sed, ((60, tr("Tienes sed.")), (85, tr("Tienes mucha sed. Te cuesta correr.")), (100, tr("Llevas demasiado sin beber. Estás perdiendo salud."))))
         self._aviso_necesidad(c0, j.suciedad, ((70, tr("Te vendría bien una ducha.")), (90, tr("Hueles mal. La gente se aparta, y a ti tampoco te hace gracia."))))

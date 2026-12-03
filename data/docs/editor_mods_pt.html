@@ -83,6 +83,14 @@ li { margin-bottom: .3em; }
 <li>Combustível: o preço do litro, a distância percorrida pelo tanque, quando acende o aviso de reserva, a lata de combustível, a assistência rodoviária e os litros no tanque de acordo com o motor.</li>
 <li>Os negócios do crime, em oito seções, duas por negócio: Exportar carros: o galpão do porto e Pedidos de exportação de carros; Contrabando por mar e ar: números e frases e Rotas de contrabando; A oficina de armas: números e frases e Pedidos de armas das gangues; e A boate: números e frases e A boate: DJ, segurança, músicas e promoções.</li>
 <li>Tempo livre, em onze seções: Tempo livre: números e frases; Tempo livre: o que se joga e onde; Tempo livre: rivais e seu temperamento; Dardos: zonas do alvo; Golfe: tacos; Golfe: buracos; Pôquer: mesas; Cavalos de corrida; Caça: presas e temporadas; Licenças e permissões; e Corridas esportivas: provas, prêmios e recordes.</li>
+<li>Desde a 1.8.3, mais sete seções de acessibilidade, em accesibilidad.json: o sinal sonoro de frente, os quatro lados, os demais sinais sonoros e o saque; a exploração dos bairros; o protetor de bordas; as três ajudas ao volante; o copiloto; o golpe que vem e quem mira em você; e mirar à mão.</li>
+<li>Jogos de mesa, karaokê, torneios e o modo de salvar, desde a 1.8.3, em nove seções, em ocio_mesa.json.</li>
+<li>As testemunhas, os rivais, as provas, os boatos, as conspirações, os receptadores, a vigilância de fundo e os grupos da cidade, desde a 1.8.3, em treze seções, em crimen_memoria.json.</li>
+<li>O narrador dos acontecimentos, o jornal, o debate, a crônica, o clima, as estações e as festas, desde a 1.8.3, em catorze seções, em mundo_cuenta.json.</li>
+<li>As vozes interiores, o estresse, o diário, os gostos e aniversários, a roupa suja, envelhecer e os fãs, desde a 1.8.3, em doze seções, em mente_vida.json.</li>
+<li>Golpes, ofícios e encomendas, desde a 1.8.3, em vinte e três seções, em golpes_oficios.json.</li>
+<li>Os segredos e favores dos poderosos e a política municipal, desde a 1.8.3, em sete seções, em poder.json; e as missões de A urna, em misiones_urna.json.</li>
+<li>A rua entre jogadores de um servidor: notas, ecos, lonja, boletim e eventos de temporada, desde a 1.8.3, em nove seções, em servidor_social.json.</li>
 <li>Capítulos da história.</li>
 <li>Mapas: cidades inteiras, com seus bairros, ruas e ilhas.</li>
 <li>Para conteúdo adulto: pessoas, atividades, presentes e substâncias. Cada pessoa diz se é homem ou mulher: com a opção Estou atraído por, quem não atrai o jogador não pode receber convites românticos. Sem esse dado, aparece para qualquer um.</li>
@@ -409,10 +417,104 @@ li { margin-bottom: .3em; }
 <p>Estão em aliento_motos.json, com três seções de um único elemento. Cansar-se ao correr: números e frases: em O fôlego, o que se gasta por segundo correndo (o fôlego vai de 0 a 100), o que se recupera andando e parado, o aviso, o ponto em que se pode voltar a correr, o que soma cada nível de resistência, o que muda uma lesão e a adrenalina da fuga; em Conforme a opção, o gasto e a recuperação com pouco e muito fôlego; em A respiração, a cada quanto soa, como a mudam a frequência lenta e a rápida e os volumes baixo e alto, e o tom de uma protagonista. Cair da moto e o capacete: números e frases: em A queda, a velocidade a partir da qual você cai, o dano, os metros que sai voando e quando se lesiona; em Conforme a opção, o que mudam as quedas leves e as realistas; em O capacete, o dano e as lesões que evita; em Listas, as classes de massa que te derrubam (moto e bici), os veículos que não (o buggy), as motos novas que só aparecem na rua com sua opção e o objeto que faz de capacete (casco_moto, em Objetos). As frases levam {vehiculo} ou {Vehiculo}. As portas dos passageiros: números: o atraso da primeira porta, o que há entre uma e outra, quantas soam no máximo num carro e numa moto, e os passageiros de cada parada do ônibus. Num Veículo, É de duas rodas o trata como moto (sem porta nem cinto, e você cai ao bater) mesmo que o motor não diga, e Anda igual na terra, grama e areia faz com que não perca velocidade fora do asfalto, como a trail.</p>
 <h3>As ajudas de acessibilidade e os perfis do assistente</h3>
 <p>Estão em accesibilidad.json. Ajudas de acessibilidade: números, listas e frases tem um único elemento: em Teste de fones, a quantos metros soa cada lado e a pausa entre um e outro; em Velocidade e tempo, a menor velocidade do jogo e o maior tempo extra que se podem pôr; em Reflexos, o resultado de um minijogo resolvido sozinho (50 é nem bom nem ruim); em Listas, as velocidades e os tempos oferecidos em Opções e quais minijogos de reflexos podem se resolver sozinhos (marinero, laboratorio e pulsos); e as frases. Perfis de ajudas do assistente é uma lista: cada perfil tem seu identificador, seu nome, sua descrição e as opções que muda: a dificuldade, a mira, a direção, o quanto o jogo explica, o fôlego, as quedas da moto e a escolta (sem valor, não mexe), as ajudas de sim ou não, e a velocidade do jogo e o tempo extra. Com o identificador de um do jogo (todas, equilibrado ou sin_red), o substitui; com outro, se soma. A velocidade nunca passa de 100.</p>
+<p>Desde a 1.8.3, accesibilidad.json tem mais sete seções, cada uma com um único elemento:</p>
+<ul>
+<li>Orientação: o sinal sonoro de frente, os quatro lados, os demais sinais sonoros e o saque. Os graus que contam como de frente, o atraso e o volume do seu tom; para os quatro lados, até quantos metros se olha, a pausa entre um lado e outro, a escala da distância e o peso de cada coisa: inimigo, missão, destino, seu veículo, os seus, marcador, lugar, objeto, pessoa e veículo (com zero, essa coisa não aparece); os segundos e os metros dos demais sinais sonoros; o volume do saque; e os nomes dos quatro lados e suas frases.</li>
+<li>Orientação: a exploração dos bairros. A cada quanto se olha o que você pisa, o prêmio mínimo e o máximo, quantos bairros pede a conquista Guia de ruas ambulante, o volume do toque de cada rua nova e suas frases.</li>
+<li>Orientação: o protetor de bordas. Os metros de aviso da água e da via, quantas vezes e em quantos segundos é preciso insistir, os segundos entre avisos, os metros que contam como plataforma, a quantos metros o trem e o bonde são perigo, a quantos metros do cais você cai na água e se o controle vibra. E os pisos que estão à beira da água (cais e areia), os tipos de lugar com plataforma e as frases.</li>
+<li>Ao volante: a faixa, a contagem regressiva e a frenagem. A força, os limites, os segundos entre toques, os volumes, a velocidade de curva e os metros de cada uma das três ajudas, e a frase da primeira vez.</li>
+<li>Ao volante: o copiloto das corridas e das perseguições. A pausa entre avisos, a antecedência, os graus de cada tipo de curva, os metros para dizer duas curvas juntas e os dos perigos; como diz os lados, seu nome quando ninguém vai com você e as frases de cada curva e de cada perigo.</li>
+<li>Combate: o golpe que vem e quem mira em você. Os segundos de aviso, a janela para esquivar, os segundos entre avisos, os volumes e as frases.</li>
+<li>Combate: mirar à mão. Os graus que gira cada toque de tecla, o cone que conta como alvo, a mira a mais por mirar você mesmo, o ritmo, o volume e o tom do clique, e a frase da primeira vez.</li>
+</ul>
+<p>Em Perfis de ajudas do assistente, a ajuda de mira admite o valor novo, à mão.</p>
 <h3>O que os jogadores pediram (1.8.3): par, ordens, aliados, laboratório, bombeiro, maca, casamento e gangues</h3>
 <p>Está em foro_183c.json, com uma seção de um único elemento, agrupada assim: em O seu par, no carro dele, os minutos que o encontro é adiado quando vocês se atrasam, os segundos quase parados para comentar o engarrafamento, o raio de um tiroteio e os segundos que dirige com pressa; em As ordens no veículo, a quantos metros e com quanta pontaria os seus atiram por padrão, dando cobertura e pela janela, a pontaria que sobra aos inimigos com os seus abaixados e a quantos metros os que esperam voltam a subir; em Os seus aliados e a polícia, a parte da procura que cai em você quando eles se defendem e de quanto em quanto tempo se avisa; em O laboratório que pega fogo sem você, a probabilidade de relacionarem você, a extra se o cozinheiro não for leal, os pontos de procura e a quantos metros você está lá; em O bombeiro e a maca, os segundos de mangueira para apagar um aviso e os que demoram para subir ou descer o ferido; em O casamento na igreja, o ânimo, a afinidade, o prestígio e as horas do casamento religioso de quem já é casado. Em Frases, tudo o que se diz, com as suas lacunas. Além disso, cada sermão da missa tem o campo «O evangelho que se lê antes», para que a homilia combine com ele.</p>
 <h3>A agenda do celular, as ideias para agora, os marcadores, a velocidade fixa, a rajada, o inimigo travado e as cores da janela</h3>
 <p>Estão em agenda_ayudas.json (1.8.3). A agenda do celular: números e frases: os dias que aparecem, os minutos antes em que se avisa (com a opção padrão e com mais antecedência), a hora em que se avisa do que só tem dia, os minutos que continua aparecendo o que já começou, os dias de sessões que aparecem, os lembretes no máximo, e quantas ideias são sugeridas e a quantos metros são procuradas; e as suas frases, com {minutos}, {texto}, {n} e {cuando}. Ideias para agora: uma lista, que se mescla por identificador; cada ideia tem o que é sugerido, os tipos de lugar (o mais próximo que estiver aberto; mision sugere a missão da história mais próxima), de que hora até que hora (mais de 24 passa da meia-noite), o dinheiro que é preciso levar no mínimo e no máximo, a saúde abaixo da qual é sugerida, uma necessidade da vida realista e a partir de quanto, se só ao volante, a pé ou com o veículo danificado, se só sem procura, sem armas de fogo ou em lugares seus, e a prioridade; desmarque É sugerida em um mod para tirar uma que vem de série. Os marcadores pessoais: números e frases: a quantos metros aparecem no radar, quantos no máximo e quantos dos que te passam esperam no máximo. A velocidade fixa, a rajada e o inimigo travado: números e frases: de quanto em quanto sobe e desce a velocidade fixa, a mínima que se pode fixar e quanto freia para baixar até ela; abaixo de que vida, em porcentagem, está atingido, muito ferido ou prestes a cair, e o tom do acerto com a vida inteira e prestes a cair; e as frases de cada estado. Cores da janela para baixa visão: uma entrada por combinação de Opções (as de sempre, amarelo sobre preto, branco sobre azul, preto sobre branco e branco sobre preto), com a cor do fundo, do texto, do título, da linha de status e do fundo da linha de status, como #rrggbb.</p>
+<h3>As testemunhas, os rivais, as provas e a rua que lembra (1.8.3)</h3>
+<p>Estão em crimen_memoria.json, com treze seções:</p>
+<ul>
+<li>As testemunhas que correm: números e frases. Os segundos para alcançá-la, sua velocidade e sua distância, quem não corre, quanto custa pagá-la, as probabilidades de assustá-la, como se diz quem é e todas as frases.</li>
+<li>Os rivais que se lembram de você: números e frases. Quantos pode haver conforme a opção, quando voltam, o fôlego a mais, o que acontece na prisão e as frases.</li>
+<li>Os rivais: como terminou o encontro e seus apelidos. Um para cada forma: por bala, por navalha, por golpe, por atropelamento, por explosão e pela guerra de sucessão. Cada um diz o que você fez com ele, seus apelidos de homem e de mulher, e o que diz ao voltar.</li>
+<li>Os rivais: quem pode ser. Membros de gangue, matadores de aluguel e policiais corruptos: o tipo de pessoa e com que tipo de inimigo volta.</li>
+<li>As provas do crime: números e frases. Quando a polícia as encontra, as luvas, os subornos, queimar o carro, o peso no julgamento, os tipos de local com câmera, e as frases do rádio e do processo.</li>
+<li>Os acontecimentos que a cidade lembra. Cada acontecimento diz se é um golpe grande, que provas deixa, quanto sobe a vigilância, se há boato e família, e suas três versões: tal como foi, exagerada e suavizada.</li>
+<li>Os boatos da rua: números e frases. Quantos há, o esquecimento, como são ouvidos, os bairros que exageram ou suavizam, as fofocas, vender e desmentir, e a família da vítima.</li>
+<li>As conspirações das gangues: números e frases. Quando conspiram, as pistas, o suborno, a armadilha, antecipar-se, o chefe e a guerra de sucessão.</li>
+<li>A semana dos receptadores: números e frases, e A semana dos receptadores: padrões. Cada padrão diz o que multiplica cada dia da semana, o acaso, e que padrão vem depois, com seus pesos.</li>
+<li>A vigilância de fundo: números e frases. O que a faz subir e descer, os limites das sirenes e do carro descaracterizado, seus modelos e seu nome.</li>
+<li>Os grupos da cidade: números e frases, e Os grupos da cidade. Cada grupo diz seus bairros, o que gosta e o que não gosta, escrito como suceso=peso, seu rival, o favor e seu preço, e como cumprimenta.</li>
+</ul>
+<p>Na ficha de cada lugar há um campo novo, Tem câmera de segurança: sim, não ou, sem valor, o que disser o seu tipo. E em Objetos há um novo, Luvas de trabalho, à venda na Loja de ferragens Hierro.</p>
+<h3>Segredos e favores dos poderosos, e a política municipal (1.8.3)</h3>
+<p>Estão em poder.json, com sete seções:</p>
+<ul>
+<li>Segredos e favores: números e frases. O informante, gravar, a denúncia e a vingança, o que a imprensa paga, a partir de que gravidade alguém cai, os dias que fica abalado, a sucessão, os favores guardados, a ajuda no julgamento, as licenças, os votos na sessão plenária, quem chantageia você e todas as frases.</li>
+<li>As pessoas com poder. Seu nome, se é homem ou mulher, seu cargo, seu preço, seu medo, seu caráter, sua resistência, os favores que pode fazer, de onde sai e para onde vai, seu programa se concorrer à prefeitura, seus segredos com sua gravidade, e seus substitutos.</li>
+<li>Os caracteres das pessoas com poder: a probabilidade de denunciar, de se vingar e de aceitar um suborno.</li>
+<li>Os favores que se podem pedir: como se diz e o que faz cada um dos seis.</li>
+<li>Política municipal: números e frases. A cada quanto há eleições, a campanha, financiar, comprar votos, os escândalos, o fiscal, a fraude, a sessão plenária, os subornos, as mudanças de cargo e de preço, as notícias, quem manda ao começar, que locais fecham conforme a prefeitura e que lugares do porto têm câmera.</li>
+<li>Os programas dos candidatos: o lema e o que mudam: patrulhas, impostos, o fechamento dos bares, as câmeras no porto, as licenças e os preços.</li>
+<li>As ordenanças da sessão plenária: o mesmo, mais os dias que cada uma dura e os votos conforme quem manda.</li>
+</ul>
+<p>Nas missões, os passos do tipo dar têm mais dois campos: Segredo de que fica sabendo, escrito como persona:secreto, e Quem ganha as eleições. E as opções das decisões têm Segredo com que se decide e O que se faz com ele: chantagear, publicá-lo na imprensa ou vendê-lo a outro. As sete missões de A urna, o capítulo 17, estão em misiones_urna.json: são copiadas do jogo original como as demais.</p>
+<h3>O tempo, as notícias e as festas (1.8.3)</h3>
+<p>Estão em mundo_cuenta.json, com catorze seções:</p>
+<ul>
+<li>O narrador dos acontecimentos e da calmaria: números e frases. Quanto cada narrador espera, a curva da escalada e seu respiro, os minutos de calmaria e o que pede calmaria. E Os narradores e seus bons dias: o nome, o som e as frases de cada um.</li>
+<li>O jornal da manhã: números e frases. Os preços, o exagero e os erros, os efeitos, a redação, comprar o jornal, os nomes das seções e como descrevem você.</li>
+<li>O jornal: as manchetes. Cada uma diz sua seção, de onde sai, a estatística ou o tipo, quantas vezes, seu efeito, se fala de você, se vai na capa, e suas manchetes normais e exageradas.</li>
+<li>O jornal: contra quem se divulga. As manchetes, o efeito, o preço, e o que muda de prestígio e de fama.</li>
+<li>O debate do rádio: números e frases (os horários, a fama e o prestígio, os ouvintes e o que dizem), e O debate: o que você diz ao ligar (o texto, a resposta, e o que muda de fama e de prestígio).</li>
+<li>A crônica de Puerto Bravo: números e frases; A crônica: os marcos, com sua estatística, seus números e suas frases; e A crônica: os títulos de uma vida, com o título e suas marcas de gênero, a descrição, as condições e a prioridade.</li>
+<li>O clima e as estações: números e frases. Quanto dura cada estação para toda a cidade, o campo e a caça; as probabilidades, a previsão, a sirene, as ondas, as poças, o saque, a garagem, o seguro, os batedores de carteira e a sombra.</li>
+<li>O clima: os tempos. O nome, o que diz a T, os anúncios, o som, o que traz, quanto aparece em cada estação, quanto dura e seus efeitos.</li>
+<li>As estações na cidade: o anúncio, o ambiente, as pessoas, o trânsito, a comida, as patrulhas, os batedores de carteira e a praia.</li>
+<li>As festas do calendário: a cidade, o lugar, a estação e o dia, ou a igreja, os horários, o anúncio, as frases, os sons, as pessoas, as patrulhas, os batedores de carteira e a barraca.</li>
+</ul>
+<h3>A mente e a vida que continua (1.8.3)</h3>
+<p>Estão em mente_vida.json, com doze seções:</p>
+<ul>
+<li>Vozes interiores e pensamentos: números e frases. A probabilidade de que alguém esconda algo, as vagas, quanto custa tirar uma ideia e suas frases.</li>
+<li>Vozes interiores. O nome, o som, do que depende sua força, a partir de que força abre uma resposta, o que nota, a resposta e seu efeito, e suas frases em cada momento.</li>
+<li>Pensamentos. De onde surgem, a partir de quanto, os dias que demoram, a vantagem, o peso e seus efeitos.</li>
+<li>O estresse: números, acontecimentos e frases. Os limites, o que baixa por hora, os multiplicadores suave e forte, as sequelas, a terapia, os lugares com terapia e a lista de sons que estressam ou acalmam, escritos como disparo_=2 ou tomar_copa=-6.</li>
+<li>Formas de enfrentar uma crise. O alívio, o preço, as horas, o som, o requisito e seu hábito, com sua vantagem, seu peso e seus efeitos.</li>
+<li>O diário pessoal: frases.</li>
+<li>Gostos e aniversários: números e frases; e Gostos e assuntos de conversa: como se diz, o que você diz, e o presente e o programa que combinam com ele.</li>
+<li>Roupa suja e cheiro: números e frases, com as lavanderias e os pisos que sujam de lama; e Manchas da roupa: os sons que as causam, a distância, a quantidade, a probabilidade, se denunciam você e o que as pessoas comentam.</li>
+<li>Envelhecer, o testamento e a sucessão: números e frases. A idade, os dias por ano, as idades dos efeitos, o preço do tabelião, a herança das habilidades, o luto e os cartórios.</li>
+<li>Fãs e imprensa cor-de-rosa: números e frases.</li>
+</ul>
+<p>Os produtos das lojas têm um campo novo, Horas de perfume, se é um perfume.</p>
+<h3>Golpes, ofícios e encomendas (1.8.3)</h3>
+<p>Estão em golpes_oficios.json, com vinte e três seções. As de números e frases têm um único elemento; as demais são listas. Um mod pode acrescentar rivais, pilotos, uniformes, casos, gravações, lugares, recados, rituais e disciplinas, ou mudar os de fábrica usando o mesmo identificador.</p>
+<ul>
+<li>Preparar o golpe escutando: Preparar o golpe escutando: números e frases; Coisas que se gravam num reconhecimento; Planos de entrada de um golpe; e Lugares onde se faz um reconhecimento.</li>
+<li>Disfarces e uniformes: números e frases, e Uniformes.</li>
+<li>Duelos de navalha: números e frases, e Rivais de navalha.</li>
+<li>O detetive particular: Gravações e detetive particular: números e frases; Gravações por camadas, cada uma com seus momentos (o segundo, a camada, o som, a frase, se vai em voz baixa, o lado e a pista); e Casos do detetive particular.</li>
+<li>Lugares abandonados: números e frases; Lugares abandonados, cada um com suas fases; e Materiais para os lugares abandonados.</li>
+<li>Fraude ao seguro: números e frases.</li>
+<li>Favores dos vizinhos: números e frases, e Recados dos vizinhos.</li>
+<li>Rituais do ofício: números e frases, e Rituais do ofício.</li>
+<li>Disciplinas avulsas: números e frases, e Disciplinas avulsas, cada uma com suas perguntas.</li>
+<li>Corridas ilegais: números e frases, e Pilotos das corridas ilegais.</li>
+</ul>
+<h3>A rua entre jogadores de um servidor (1.8.3)</h3>
+<p>Estão em servidor_social.json, com nove seções. Quem as usa é o servidor: viajam com o mundo do jogo e, se não vierem, o servidor usa sua cópia de fábrica.</p>
+<ul>
+<li>Notas e ecos dos jogadores: números e frases. Quantas frases uma nota leva, quanto dura, quantas cada jogador pode deixar, a quantos metros é ouvida, quantos votos a removem e quanto dura um eco; e o que se diz ao ouvir uma nota, um eco, ao deixá-la e ao avaliá-la.</li>
+<li>Frases para os bilhetes dos jogadores: a lista fechada com que as notas são feitas.</li>
+<li>Como alguém caiu, para o seu eco: como se diz cada causa (outro jogador, a polícia, a água, um acidente, a rua).</li>
+<li>Lonja de encomendas: números e frases. As encomendas por jogador, quanto duram, o total máximo e a espera entre encomendas, e o que se diz em cada passo.</li>
+<li>O que se pode pedir na lonja: cada artigo, que é um objeto ou uma mercadoria, seu nome no plural, os preços mínimo e máximo e a quantidade máxima.</li>
+<li>Boletim econômico: números e frases. O dia e a hora do boletim, quanto um preço se move e o máximo que muda de uma vez, quantas vendas por jogador e hora contam, e as frases do rádio.</li>
+<li>Produtos do mercado negro: onde cada um conta (os carros roubados do ferro-velho ou o que foi roubado das casas de penhores), seus limites em porcentagem e as vendas de uma semana normal.</li>
+<li>Eventos de temporada: números e frases, e Eventos de temporada lançados por quem administra o servidor: cada um com seu efeito (busca, remessa ou bônus), seu valor, a duração, o objetivo entre todos, a cidade, os tipos de lugar da remessa, os trabalhos com bônus e seus tetos, e o que diz a rádio pirata ao começar e ao acabar.</li>
+</ul>
 <h3>Armas: onde são compradas</h3>
 <p>O campo Onde é comprada uma arma escolhe o tipo de local que a vende: lojas de armas, lojas ou casas de penhores. Sem valor, é vendido em lojas de armas. A munição também é comprada em lojas de armas, onde quer que a arma seja vendida. A caixa Não aceita silenciador remove a atualização dessa arma. E cada arma deve ter seu som: escolha uma do jogo ou coloque a sua na pasta de sons, conforme explica a seção sobre sons.</p>
 <h3>O gás de pimenta e o evento da noite</h3>
@@ -484,6 +586,18 @@ li { margin-bottom: .3em; }
 <li>Corridas esportivas: provas, prêmios e recordes: cada prova diz onde se inscreve, a inscrição, seus trechos, a pé, de bicicleta ou a nado, seus rivais, seus prêmios e seu recorde.</li>
 </ul>
 <p>Há quatro tipos de lugar novos: Boliche; Clube esportivo: tênis e corridas esportivas; Hipódromo ou casa de apostas de cavalos; e Reserva de caça. Um lugar pode dizer também, em Jogos do tempo livre que há aqui, quais jogos tem e, se for de apostas, se As corridas são vistas ao vivo. E em Planos para encontros, conteúdo adulto, um plano pode ser um jogo, com É um jogo do tempo livre: o encontro começa com uma partida, como no boliche.</p>
+<h3>Jogos de mesa, karaokê, torneios e o modo de salvar (1.8.3)</h3>
+<p>Estão em ocio_mesa.json, com nove seções, depois das do tempo livre:</p>
+<ul>
+<li>Jogos de mesa: números e frases. As cartas da brisca e do tute, os pontos e o envite do mus, as peças e os prêmios do parchís, quanto erra cada nível, o que o xadrez pensa em cada nível, as horas, o ânimo, a afinidade, a amizade e o carinho; as frases dos seus filhos, dos seus amigos e do seu par, e as dos sinais.</li>
+<li>Jogos de mesa: quais, onde e suas regras. Os tipos e os lugares onde se joga cada um, as apostas, se é jogado em casa, a explicação e as regras completas.</li>
+<li>Jogos de mesa: rivais e seu nível. O nome, o gênero, o nível, o caráter, os jogos e o cumprimento.</li>
+<li>Jogos de mesa: caracteres e suas frases. Como se diz, e suas frases ao sentar, ao jogar bem ou mal, ao ganhar, ao perder e ao envidar.</li>
+<li>Karaokê: números, frases e onde há; e Karaokê: músicas, cada uma com seu nome inventado, seu estilo, sua base, suas batidas por minuto e seu padrão de notas ou sua densidade.</li>
+<li>Torneios: números e frases; e Torneios: calendário, lugares e prêmios, cada um com seu jogo, seus lugares, a cada quantos dias, a hora, a inscrição, as rodadas e os prêmios.</li>
+<li>Salvar o jogo: lugares e frases do modo exigente. Os tipos e os lugares onde dormir salva, e a barraca de camping.</li>
+</ul>
+<p>Na ficha de cada lugar há dois campos novos: Tem karaokê, e Jogos de mesa que há aqui.</p>
 <h3>Dando voz aos personagens</h3>
 <p>As linhas de diálogo são lidas pelo leitor de tela do jogador. Se quiser que eles brinquem com vozes gravadas, não é necessário alterar nada no mod: basta colocar as gravações na pasta de vozes do jogo.</p>
 <ol>

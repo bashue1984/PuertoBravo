@@ -572,7 +572,7 @@ class Interior:
                 self.p.estado()
         elif k == pygame.K_t:
             p = self.p
-            self.app.decir(tr("Son las {hora}, {fecha}. {cielo} {dia_txt}").format(hora=p.hora_txt(), fecha=p.fecha_txt(), cielo=tr('Llueve.') if p.lluvia else tr('Cielo despejado.'), dia_txt=p.dia_txt()).strip(), True)
+            self.app.decir(tr("Son las {hora}, {fecha}. {cielo} {dia_txt}").format(hora=p.hora_txt(), fecha=p.fecha_txt(), cielo=p.cl_cielo_txt(), dia_txt=p.dia_txt()).strip(), True)
         else:
             self._decir()
 

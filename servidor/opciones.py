@@ -32,6 +32,7 @@ SECCIONES = (
     ("rol", tr("Rol y convivencia"), tr("Los canales de chat para interpretar a tu personaje y lo que se oye de los demás jugadores.")),
     ("vida", tr("Vida honrada"), tr("Los contratos fijos con su nómina, el trato de las tiendas según el prestigio de cada jugador y los mecánicos entre jugadores.")),
     ("ciudad", tr("La ciudad"), tr("La liga del Atlético Bravo con sus apuestas, y quedar a salvo en las escenas por partes.")),
+    ("social", tr("Calle, mercado y temporada"), tr("Las notas y los ecos que dejan los jugadores, la lonja de encargos, el boletín económico y los sucesos de temporada.")),
 )
 
 SI_NO = (("si", "sí"), ("no", "no"))
@@ -350,6 +351,32 @@ OPCIONES = (
        "un partido desde la grada, una misa) no puede ser herido ni atracado, ni herir a nadie, hasta que sale de ella. Quien "
        "viene de una pelea no se libra metiéndose en una escena. Con no, se le puede atacar como a cualquiera. Lo nota quien "
        "juega con la versión 1.8.1 o posterior."), SINO, "si"),
+    # ------------------------------------------------------------------- social
+    _o("notas_jugadores", "social", tr("Notas de los jugadores"),
+       tr("Con si, cada jugador puede dejar notas habladas donde está, hechas con frases de una lista (Cuidado: policía, Buen "
+       "escondite), sin texto libre. Quien pasa cerca las oye y puede valorarlas; las que salen mal paradas desaparecen, y todas "
+       "caducan. Se ven y se borran desde el panel y con la orden notas. Hace falta la versión 1.8.3 del juego o una posterior. "
+       "Con no, no se dejan ni se oyen."), SINO, "si"),
+    _o("ecos_caidas", "social", tr("Ecos de los que caen"),
+       tr("Con si, donde cae un jugador queda unos minutos un eco: quien pasa cerca oye un sonido y puede escuchar qué le pasó. "
+       "Con no, no queda nada."), SINO, "si"),
+    _o("lonja", "social", tr("Lonja de encargos entre jugadores"),
+       tr("Con si, un jugador puede pedir objetos o mercancías a un precio desde el móvil. El servidor le cobra el total al "
+       "momento y lo guarda en depósito; otro jugador lo cumple aunque no estén a la vez, y el servidor hace el cambio de una "
+       "vez. Lo que no se cumple a tiempo, o se anula, vuelve a quien lo pidió. Con no, no hay lonja; los encargos que ya hay "
+       "siguen guardados y vuelven cuando caducan."), SINO, "si"),
+    _o("lonja_tope_hora", "social", tr("Tope de cobro de la lonja por hora"),
+       tr("Lo más que puede cobrar un jugador por hora en la lonja, en euros. Lo que pase de ahí no se pierde: lo cobra en la "
+       "hora siguiente. Los depósitos que vuelven no cuentan. Con 0, sin tope."), ENTERO, 20000, 0, 100000000),
+    _o("boletin_economico", "social", tr("Boletín económico"),
+       tr("Con si, los precios del mercado negro (los coches robados del desguace y los objetos robados de las casas de empeños) "
+       "dependen de lo que venden todos los jugadores, entre los límites de los datos del juego, y cada lunes del juego la radio "
+       "lee un boletín con cómo han cambiado. Se ajustan y se lee con la orden mercado. Con no, los precios son los de siempre."), SINO, "si"),
+    _o("sucesos_temporada", "social", tr("Sucesos de temporada"),
+       tr("Con si, quien administra puede lanzar un suceso de la lista de los datos del juego (un cerco de la Guardia Civil, un "
+       "cargamento que interceptar, una fiesta con prima en los repartos), ya o a una hora, desde el panel o con la orden "
+       "temporada. Lo anuncia una radio pirata, tiene efecto de verdad y se anuncia cómo acaba. Con no, no se lanza ninguno y se "
+       "acaba el que esté en marcha."), SINO, "si"),
 )
 
 POR_CLAVE = {o.clave: o for o in OPCIONES}

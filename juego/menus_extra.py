@@ -247,7 +247,7 @@ def servicios(p):
         Opcion(tr('Pedir una ambulancia: {precio} euros').format(precio=(p.precio('ambulancia', 200))), ambulancia,
                ayuda=tr("Los sanitarios te curan donde estás y te dejan la salud al máximo. No vienen si hay enemigos cerca, y si no tienes heridas no te cobran.")),
         Opcion(tr("Pedir un taxi: viaje rápido"), taxi,
-               ayuda=tr("Eliges un sitio de esta localidad y el taxi te lleva. El precio y las horas que pasan dependen de la distancia. Con la policía detrás o en mitad de una misión, no te recoge."))] + p.tlr_opciones_movil() + ([
+               ayuda=tr("Eliges un sitio de esta localidad y el taxi te lleva. El precio y las horas que pasan dependen de la distancia. Con la policía detrás o en mitad de una misión, no te recoge."))] + p.tlr_opciones_movil() + p.social_opciones_movil() + ([
         Opcion(lambda: tr('Asistencia en carretera: {LITROS_ASISTENCIA} litros de combustible por {PRECIO_ASISTENCIA} euros').format(LITROS_ASISTENCIA=(C.LITROS_ASISTENCIA), PRECIO_ASISTENCIA=(C.PRECIO_ASISTENCIA)), asistencia,
                ayuda=tr("Para cuando te quedas sin combustible lejos de una gasolinera. Tienes que estar en tu vehículo o al lado. Tarda media hora y no viene si te busca la policía.")),
         Opcion(lambda: tr('Echar un bidón de gasolina al depósito: llevas {get}').format(get=(j.objetos.get('bidon', 0))), bidon,

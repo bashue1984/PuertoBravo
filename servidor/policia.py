@@ -83,6 +83,8 @@ class Policia:
             n = max(0.0, min(30.0, float(m.get("n", 0))))
         except (TypeError, ValueError):
             return
+        if n > 0 and hasattr(self, "social_delito"):          # un cerco de temporada (1.8.3): la búsqueda sube antes
+            n = min(30.0, self.social_delito(j, n))
         j.puntos = min(60.0, j.puntos + n)
         self._po_nivel(j, "delito")
 

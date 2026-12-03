@@ -10,6 +10,7 @@ from juego import familia as F
 from juego import menus_familia as MF
 from juego import menus_juego
 from juego.menus import Menu
+from pruebas.cuentas import SONIDOS
 
 NUEVOS = ("bebe_llanto", "bebe_balbuceo", "nino_risa", "colegio_timbre", "ecografia_latido", "sonajero", "nana_cajita", "cumple_fiesta",
           "cuento_pagina", "recien_nacido")
@@ -604,12 +605,12 @@ def test_sonidos_nuevos_en_todos_los_packs():
     import os
     from juego import catalogo_sonidos, rutas, sintesis
     S = sintesis.generar()
-    assert set(NUEVOS) <= set(S) and sintesis.VERSION_CACHE >= 47 and len(S) == 607
+    assert set(NUEVOS) <= set(S) and sintesis.VERSION_CACHE >= 47 and len(S) == SONIDOS
     for pack in ("por_defecto", "alternativo", "envolvente", "realista", "retro"):
         archivos = set(sintesis.archivos_de(os.path.join(rutas.PACKS, pack)))
-        assert set(NUEVOS) <= archivos and len(archivos) == 607, pack
+        assert set(NUEVOS) <= archivos and len(archivos) == SONIDOS, pack
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
-    assert set(NUEVOS) <= set(sintesis.archivos_de(genny)) and len(sintesis.archivos_de(genny)) == 607
+    assert set(NUEVOS) <= set(sintesis.archivos_de(genny)) and len(sintesis.archivos_de(genny)) == SONIDOS
     assert set(NUEVOS) <= set(catalogo_sonidos.FICHAS)
     assert all(catalogo_sonidos.grupo_de(n) == [g[2] for g in catalogo_sonidos.GRUPOS].index("familia") for n in NUEVOS)
 

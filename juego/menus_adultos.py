@@ -94,7 +94,8 @@ def vida_social(p, directo=None):
                 if comenta:
                     app.decir(comenta, True)
                     return
-                app.decir(tr('Charláis un rato. {choice} Ahora {afinidad_txt}.').format(choice=(random.choice([tr('Te cuenta cómo le ha ido el día.'), tr('Os reís de una tontería.'), tr('Te pregunta por tu vida.'), tr('Te habla de sus planes.')])), afinidad_txt=(p.afinidad_txt(r))), True)
+                gusto = p.vs_descubrir("s:" + pid, pers["nombre"], pers, pers.get("genero", "h"))      # a veces descubres un gusto suyo (vida_sigue.py)
+                app.decir(tr('Charláis un rato. {choice} Ahora {afinidad_txt}.').format(choice=(random.choice([tr('Te cuenta cómo le ha ido el día.'), tr('Os reís de una tontería.'), tr('Te pregunta por tu vida.'), tr('Te habla de sus planes.')])), afinidad_txt=(p.afinidad_txt(r))) + (" " + gusto if gusto else ""), True)
                 return
             p.son("movil", cat="interfaz", vol=0.6)
             p.sumar_afinidad(pid, encuentros.AJ.entero("llamada_afinidad"))
@@ -186,6 +187,7 @@ def vida_social(p, directo=None):
                 favorito = pers.get("regalo") == g["id"]
                 p.son("regalo", cat="interfaz")
                 afin = g["afinidad"] * (2 if favorito else 1)
+                afin, gusto_txt = p.vs_regalo(pid, pers, g["id"], afin)      # sus gustos y su cumpleaños (vida_sigue.py)
                 if not mano:                                     # a domicilio se agradece, pero no es lo mismo que en mano
                     afin = max(1, int(round(afin * encuentros.AJ("regalo_envio_pct") / 100.0)))
                 p.sumar_afinidad(pid, afin)
@@ -195,6 +197,8 @@ def vida_social(p, directo=None):
                     app.decir(tr('Le regalas {lower}. {v} Ahora {afinidad_txt}.').format(lower=(g['nombre'].lower()), v=(tr('¡Le encanta! Has acertado de lleno.') if favorito else tr('Lo agradece con una sonrisa.')), afinidad_txt=(p.afinidad_txt(r))), True)
                 else:
                     app.decir(tr('Le mandas {lower} a domicilio, con {envio} euros de envío. {nombre} te escribe para darte las gracias{v}. En mano le habría hecho más ilusión. Ahora {afinidad_txt}.').format(lower=(g['nombre'].lower()), envio=(envio), nombre=(pers['nombre']), v=(tr(': ha acertado de lleno') if favorito else ''), afinidad_txt=(p.afinidad_txt(r))), True)
+                if gusto_txt:
+                    app.decir(gusto_txt)
             return f
 
         def menu_regalo():
@@ -401,6 +405,7 @@ def vida_social(p, directo=None):
                                    "Si llegas a tiempo, el plan se vive allí; si no apareces, plantón, y le sienta mal.")),
                       Opcion(tr("Hacerle un regalo") if cara else tr("Mandarle un regalo a domicilio"), menu_regalo,
                              ayuda=tr("En mano, como siempre. A domicilio cuesta el envío y se agradece algo menos."))]
+            lista += __import__("juego.menus_mente_vida", fromlist=["x"]).opciones_ficha_social(p, pid, pers)      # hablarle de algo y sus gustos (vida_sigue.py)
             if herida:
                 lista.append(Opcion(tr("Pedirle perdón"), exige(lambda: (encuentros.pedir_perdon(p, pers), mf.refrescar(False))),
                                     ayuda=tr("En persona, una vez al día. Si te escucha, la herida se cierra antes; si no, insistir hoy no sirve.")))

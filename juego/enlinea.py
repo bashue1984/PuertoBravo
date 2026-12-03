@@ -37,7 +37,9 @@ SABE = ("rol", "radio", "pasajeros", "mis_vehiculos", "topes", "encargos",
         # 1.8.1: la liga del Atlético que lleva el servidor y sus apuestas, y quedar a salvo en las escenas por partes
         "ciudad",
         # 1.8.1: el oficio de mecánico entre jugadores: reparar el coche de otro, los avisos de avería y trabajar juntos
-        "talleres")
+        "talleres",
+        # 1.8.3: la calle entre jugadores: notas y ecos, la lonja de encargos, el boletín económico y los sucesos de temporada
+        "social")
 CANALES_ROL = {"ic": (tr("en personaje"), "chat_personaje"), "ooc": (tr("fuera de personaje"), "chat_fuera"), "yo": (tr("acción"), "chat_accion")}
 ORDENES_ROL = {"yo": "yo", "me": "yo", "ep": "ic", "ic": "ic", "fp": "ooc", "ooc": "ooc"}
 MAX_FICHA = 200
@@ -204,6 +206,10 @@ def _mundo_servidor():
     talleres = taller_red.para_servidor(datos)
     if talleres:
         out["talleres"] = talleres
+    from . import social_red                     # la calle entre jugadores (1.8.3): frases de las notas, lonja, mercado y sucesos
+    social = social_red.para_servidor(datos)
+    if social:
+        out["social"] = social
     return out
 
 
@@ -1091,6 +1097,7 @@ class EnLinea:
                     break
         self._sv_grupo_paso(dt)
         self.tlr_paso(dt)                         # el oficio de mecánico con otros jugadores (taller_red.py)
+        self.social_paso(dt)                      # la calle entre jugadores: notas, ecos, lonja y temporada (social_red.py)
 
     # ----------------------------------------------------------------- mensajes
     def sv_mensaje(self, m):
@@ -2184,6 +2191,8 @@ class EnLinea:
         """Has caído. Si ha sido ante otro jugador, el servidor reparte el botín."""
         if self.en_servidor and self.sv["agresor"] is not None and self.t - self.sv["t_agresor"] < 15:
             self.red.enviar({"t": "caido", "por": self.sv["agresor"]})
+        elif self.en_servidor:
+            self.social_caida()                  # queda un eco donde has caído, con lo que te ha pasado (1.8.3, social_red.py)
         if self.en_servidor:
             self.sv["agresor"] = None
             self.sv["protegido"] = time.time() + float(self.sv["info"].get("proteccion", 0))

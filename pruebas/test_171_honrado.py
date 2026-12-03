@@ -13,6 +13,7 @@ from juego import config, gente as G, honrado as H, menus_honrado as MH, menus_j
 from juego.entidades import Persona
 from juego.menus import Dialogo, Menu
 from test_misiones import _jugar_mision
+from pruebas.cuentas import SONIDOS
 
 AJ = H.AJ
 BAR = "bar_puerto"                   # un negocio de 12000 euros que da 350 al día
@@ -1579,7 +1580,10 @@ def test_el_buen_camino_se_ofrece_y_no_obliga_a_nadie(robot):
     m = robot.app.pila[-1]
     assert isinstance(m, Menu) and "«El sobre de las licencias», del buen camino" in m.titulo and [o.texto for o in m.opciones[:2]] == ["Empezar la misión", "Ahora no"]
     _elegir(robot, "Ahora no")
-    assert robot.app.pila[-1] is p and p.mision is None
+    # desde la 1.8.3 el ayuntamiento tiene la notaría (el testamento): al decir que no, quedas en su menú, sin misión
+    m = robot.app.pila[-1]
+    assert p.mision is None and (m is p or (isinstance(m, Menu) and m.titulo.startswith("Ayuntamiento")))
+    _cerrar(robot)
     p.completadas = [x for x in p.completadas if not x.startswith("h")]
     j.x, j.y = ofi.x, ofi.y
     # completar una misión del buen camino da prestigio, no fama en la calle
@@ -1829,7 +1833,7 @@ def test_en_un_servidor_en_linea_no_cuenta_lo_que_mueve_dinero_y_lo_dice(robot):
     from juego import enlinea
     mundo_sv = enlinea.mundo_servidor()
     assert "h01" not in mundo_sv["misiones"] and "m01" in mundo_sv["misiones"]
-    assert mundo_sv["huella"] == json.load(open(os.path.join(os.path.dirname(rutas.DATA), "servidor", "mundo.json"), encoding="utf-8"))["huella"]
+    assert mundo_sv["huella"] == json.load(open(os.path.join(rutas.base(), "servidor", "mundo.json"), encoding="utf-8"))["huella"]
 
 
 # ====================================================================== 13. con mando
@@ -1941,10 +1945,10 @@ def test_los_sonidos_nuevos_estan_en_las_cinco_carpetas_con_su_grupo_y_su_descri
     nuevos = ("despido", "inspeccion", "factura", "titulo")
     assert sintesis.VERSION_CACHE >= 24
     S = sintesis.generar()
-    assert len(S) == 607                                         # 279 hasta la 1.7.2; la 1.7.3 trae tres más; la 1.7.7, dos; la 1.8.0, 66; doce capas del sonido del mundo y el cinturón del acompañante, dos; y las sustancias de los arquetipos, cuatro; el agua limpia, siete; las iglesias, quince; el estadio, la universidad y la biblioteca, dieciocho; y el taller del mecánico, veintidós; y los mecánicos entre jugadores, cuatro; y la vida del protagonista, veinte; y las mejoras del foro de la 1.8.2, cuatro; y la igualdad de la 1.8.3, cinco; y las mejoras del foro de la 1.8.3, veinte; y a pie y en moto de la 1.8.3, cinco; y la policía y el cazarrecompensas de la 1.8.3, dos; y la accesibilidad de la 1.8.3, tres
+    assert len(S) == SONIDOS                                         # 279 hasta la 1.7.2; la 1.7.3 trae tres más; la 1.7.7, dos; la 1.8.0, 66; doce capas del sonido del mundo y el cinturón del acompañante, dos; y las sustancias de los arquetipos, cuatro; el agua limpia, siete; las iglesias, quince; el estadio, la universidad y la biblioteca, dieciocho; y el taller del mecánico, veintidós; y los mecánicos entre jugadores, cuatro; y la vida del protagonista, veinte; y las mejoras del foro de la 1.8.2, cuatro; y la igualdad de la 1.8.3, cinco; y las mejoras del foro de la 1.8.3, veinte; y a pie y en moto de la 1.8.3, cinco; y la policía y el cazarrecompensas de la 1.8.3, dos; y la accesibilidad de la 1.8.3, tres
     for carpeta in ("por_defecto", "realista", "alternativo", "retro", "envolvente"):
         archivos = {os.path.splitext(f)[0] for f in os.listdir(os.path.join(rutas.PACKS, carpeta)) if f.lower().endswith(rutas.EXT_AUDIO)}
-        assert set(nuevos) <= archivos and len(archivos) == 607, carpeta
+        assert set(nuevos) <= archivos and len(archivos) == SONIDOS, carpeta
     grupo = {s: t for t, lista in menus_juego.grupos_de_sonidos(sorted(S)) for s in lista}
     aprender = {x[0] for x in ayuda.SONIDOS}
     guia = open(rutas.data("docs", "cambiar_sonidos_es.html"), encoding="utf-8").read()
@@ -2011,7 +2015,7 @@ def test_la_documentacion_lo_cuenta(robot):
     from juego import ayuda
     textos = " ".join(str(x) for x in ayuda.__dict__.values() if isinstance(x, (str, list, tuple, dict)))
     assert "Vida, reputación y consecuencias" in textos
-    readme = open(os.path.join(os.path.dirname(rutas.DATA), "README.md"), encoding="utf-8").read()
+    readme = open(os.path.join(rutas.base(), "README.md"), encoding="utf-8").read()
     assert "honrado.py" in readme
     # nadie del foro, ni tecnicismos, en lo que lee el jugador
     for doc in (manual.split("Vida, reputación y consecuencias", 1)[1][:20000], v171):

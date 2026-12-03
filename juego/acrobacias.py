@@ -299,7 +299,7 @@ class Acrobacias:
         j.agachado = False
         x, y = j.x, j.y
         ang = random.uniform(0, 360)
-        fuerza = random.uniform(0, AJP("viento_max"))
+        fuerza = random.uniform(0, AJP("viento_max")) * self.cl_viento()      # con levante, más viento (clima.py)
         d = self.diana_cercana(x, y, diana or None)
         self.caida = {"alt": float(alt), "vz": 0.0, "abierto": False, "rumbo": float(j.rumbo), "diana": d, "auto": False, "frena": 0.0,
                       "viento": (math.sin(math.radians(ang)) * fuerza, math.cos(math.radians(ang)) * fuerza), "desde": desde}

@@ -439,8 +439,9 @@ class Tactica:
             return out
         a, b = sorted((AJ.entero("prima_min"), AJ.entero("prima_max")))
         for l in sorted((l for l in self.lugares.values() if l.tipo == "desguace"), key=lambda l: l.id):
+            f = self.ms_factor("desguace:" + l.id, self.mundo.barrio(l.x, l.y)["id"] if l.mapa == self.mundo.id else None)    # su semana y la guerra de sucesión (mercado_semana.py)
             for mid in rng.sample(ids, min(len(ids), max(0, AJ.entero("por_desguace")))):
-                out.append((l, self.modelos[mid], rng.randint(a, b)))
+                out.append((l, self.modelos[mid], max(1, int(round(rng.randint(a, b) * f)))))
         return out
 
     def prima_receptador(self, v, l):
@@ -474,7 +475,7 @@ class Tactica:
         rng = random.Random(f"{getattr(self.j, 'semilla', 0)}-{self.dia}-reventa-{barrio_id}")
         a, b = sorted((AJ("reventa_min"), AJ("reventa_max")))
         base = BARRIOS.get(barrio_id, {}).get("factor", 100.0) / 100.0
-        return base * rng.uniform(a, b) / 100.0
+        return base * rng.uniform(a, b) / 100.0 * self.ms_factor("barrio:" + str(barrio_id), barrio_id)     # su semana y la guerra de sucesión (mercado_semana.py)
 
     def precio_reventa(self, merc, barrio_id):
         return max(1, int(merc["precio"] * self.factor_barrio(barrio_id) * AJ("reventa_calle_pct") / 100.0))
@@ -514,6 +515,7 @@ class Tactica:
         n = min(libre, AJ.entero("reventa_lote"))
         euros = self.precio_reventa(merc, b["id"]) * n
         d["mercancia"][mid] = tengo - n
+        self.vg_mercancia(n)                                     # mover mercancía llama la atención (vigilancia.py)
         self.pasar_horas(AJ("reventa_horas"))
         self.son("trato", cat="interfaz")
         self.dar_dinero(euros)
@@ -731,6 +733,7 @@ class Tactica:
         d["hechos"] = int(d.get("hechos", 0)) + 1
         self.j.stats["suministros"] = self.j.stats.get("suministros", 0) + 1
         self.son("suministro_entrega", cat="interfaz")
+        self.vg_mercancia(int(s["cantidad"]))                    # mover mercancía llama la atención (vigilancia.py)
         self.dar_dinero(paga)
         if merc["ilegal"]:
             self.hon_negro(paga)
@@ -1030,7 +1033,10 @@ def menu_receptadores(p):
             texto = tr("{lugar}: {modelo}, un {pct} por ciento más; hasta unos {euros} euros").format(lugar=p.nombre_lugar(l), modelo=mo["nombre"], pct=pr, euros=hasta)
             if vendido:
                 texto = tr("{lugar}: {modelo}, ya le has vendido uno hoy").format(lugar=p.nombre_lugar(l), modelo=mo["nombre"])
-            lista.append(Opcion(texto, ayuda=tr("Lo que paga por uno robado y en buen estado. Llévalo montado en él al desguace y véndelo allí. Uno por modelo y día.")))
+            sabido = p.ms_sabido_txt("desguace:" + l.id)          # lo que has oído de su semana (mercado_semana.py)
+            lista.append(Opcion(texto + (". " + sabido if sabido else ""),
+                                ayuda=tr("Lo que paga por uno robado y en buen estado. Llévalo montado en él al desguace y véndelo allí. Uno por modelo y día. "
+                                         "Cada receptador tiene su semana: lo que oigas por la calle te dirá qué días paga más.")))
         if not lista:
             lista.append(Opcion(tr("Hoy nadie busca nada"), ayuda=tr("Mañana habrá otros modelos.")))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
@@ -1055,7 +1061,8 @@ def menu_reventa(p):
                 precios.append(tr("{mercancia}, {euros} euros el {unidad}").format(mercancia=merc["nombre"], euros=p.precio_reventa(merc, b["id"]), unidad=merc["unidad"]))
             if p.modo_adulto():
                 precios.append(tr("las sustancias, al {pct} por ciento de su precio en la calle").format(pct=int(round(f * 100))))
-            lista.append(Opcion(tr("{barrio}: {comp}").format(barrio=b["nombre"], comp=comp) + (". " + _may(nota) if nota else ""),
+            sabido = p.ms_sabido_txt("barrio:" + b["id"])         # lo que has oído de su semana (mercado_semana.py)
+            lista.append(Opcion(tr("{barrio}: {comp}").format(barrio=b["nombre"], comp=comp) + (". " + _may(nota) if nota else "") + (". " + sabido if sabido else ""),
                                 ayuda=". ".join(precios) + "."))
         tengo = {k: n for k, n in p.tac()["mercancia"].items() if n > 0 and k in MERCANCIAS}
         for mid, n in tengo.items():

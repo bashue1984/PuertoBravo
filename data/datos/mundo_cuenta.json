@@ -1,0 +1,1331 @@
+{
+  "narrador_sucesos": [
+    {
+      "id": "general",
+      "tranquilo_factor": 2.6,
+      "tranquilo_violentos": 0.5,
+      "escalada_ciclo": 240,
+      "escalada_alto": 0.5,
+      "escalada_bajo": 1.7,
+      "escalada_respiro_pct": 15,
+      "loco_min": 0.1,
+      "loco_max": 3.2,
+      "buenos_dias_hora": 8,
+      "calma_corta": 30,
+      "calma_larga": 75,
+      "calma_persecucion": 60,
+      "calma_abatidos": 3,
+      "calma_ventana": 90,
+      "clases_violentas": [
+        "atraco",
+        "banda",
+        "acoso"
+      ],
+      "frases_calma": [
+        "Respiras hondo. Por un rato, la calle te deja en paz.",
+        "Se acabó el jaleo. La ciudad parece darte un respiro."
+      ],
+      "frases_calma_fin": [
+        "La calle vuelve a su ritmo de siempre."
+      ]
+    }
+  ],
+  "narradores": [
+    {
+      "id": "tranquilo",
+      "nombre": "La vecina del quinto",
+      "sonido": "narrador_buenos_dias",
+      "frases_buenos_dias": [
+        "Buenos días. Hoy la ciudad amanece sin prisa: date un paseo, que no pasará gran cosa.",
+        "Buenos días, vecin[o|a]. Hoy, café con calma: Puerto Bravo está tranquilo."
+      ]
+    },
+    {
+      "id": "escalada",
+      "nombre": "El cronista del puerto",
+      "sonido": "narrador_buenos_dias",
+      "frases_buenos_dias": [
+        "Buenos días. La mañana empieza suave, pero ya sabes cómo es esta ciudad: a lo largo del día, las cosas se calientan.",
+        "Buenos días. Respira ahora, que luego vendrán curvas."
+      ]
+    },
+    {
+      "id": "loco",
+      "nombre": "La voz de la madrugada",
+      "sonido": "narrador_buenos_dias",
+      "frases_buenos_dias": [
+        "¡Buenos días! O no. Quién sabe lo que traerá hoy: ni yo lo sé.",
+        "Buenos días. Hoy puede pasar de todo, o nada. Tira una moneda."
+      ]
+    }
+  ],
+  "periodico_diario": [
+    {
+      "id": "general",
+      "precio": 2,
+      "precio_movil": 1,
+      "guardar_max": 10,
+      "exagera_pct": 25,
+      "error_pct": 10,
+      "titulares_seccion": 4,
+      "azar_n": 2,
+      "vigila_dias": 3,
+      "vigila_patrullas": 1,
+      "gente_dias": 2,
+      "gente_factor": 1.4,
+      "tapar_precio": 300,
+      "tapar_por_titular": 150,
+      "airear_precio": 500,
+      "comprar_precio": 60000,
+      "ingresos_dia": 250,
+      "exagera_min": 2,
+      "exagera_max": 4,
+      "nombre": [
+        "Diario de Puerto Bravo"
+      ],
+      "nombre_portada": [
+        "Portada"
+      ],
+      "nombre_sucesos": [
+        "Sucesos"
+      ],
+      "nombre_sociedad": [
+        "Sociedad"
+      ],
+      "nombre_deportes": [
+        "Deportes"
+      ],
+      "nombre_economia": [
+        "Economía"
+      ],
+      "nombre_tiempo": [
+        "El tiempo"
+      ],
+      "nombre_calle": [
+        "Lo que se dice en la calle"
+      ],
+      "descripcion": [
+        "[un hombre|una mujer] con {aspecto}"
+      ],
+      "descripcion_sin": [
+        "[un hombre|una mujer] de aspecto corriente",
+        "[un individuo|una mujer] a quien nadie supo describir bien"
+      ],
+      "frases_comprar": [
+        "Compras el {nombre} de hoy. Huele a tinta fresca."
+      ],
+      "frases_sin_noticias": [
+        "Un día tranquilo en Puerto Bravo: la portada la ocupa el reloj de la plaza, que sigue sin arreglar."
+      ],
+      "frases_tiempo_hoy": [
+        "Para hoy: {tiempo}."
+      ],
+      "frases_tiempo_manana": [
+        "Para mañana se espera {tiempo}."
+      ],
+      "frases_estacion": [
+        "Estamos en {estacion}: quedan {dias} días."
+      ],
+      "frases_fiesta": [
+        "Agenda: dentro de {dias} días, {fiesta}.",
+        "No se lo pierdan: en {dias} días, {fiesta}."
+      ],
+      "frases_fiesta_hoy": [
+        "Hoy, {fiesta}. La policía refuerza la vigilancia."
+      ],
+      "frases_tapar": [
+        "El redactor jefe cuenta los billetes sin mirarte: «Mañana no sale nada de eso.»"
+      ],
+      "frases_airear": [
+        "La periodista guarda el sobre: «Mañana, en portada.»"
+      ],
+      "frases_dueno": [
+        "Firmas los papeles: el {nombre} es tuyo. Cada medianoche te deja dinero, y tú decides lo que se tapa y lo que se airea."
+      ],
+      "frases_ingresos": [
+        "Tu periódico deja {euros} euros."
+      ]
+    }
+  ],
+  "titulares_diario": [
+    {
+      "id": "delito_visto",
+      "seccion": "sucesos",
+      "fuente": "registro",
+      "tipo": "delito_visto",
+      "minimo": 1,
+      "tuyo": true,
+      "portada": true,
+      "efecto": "patrullas",
+      "frases": [
+        "Los vecinos de {barrio} denuncian {delito}. Los testigos describen a {desc}. La policía vigilará la zona.",
+        "{delito} en {barrio}: buscan a {desc}."
+      ],
+      "exagera": [
+        "¡Ola de terror en {barrio}! {desc} siembra el pánico. La policía se vuelca en el barrio."
+      ]
+    },
+    {
+      "id": "abatidos",
+      "seccion": "sucesos",
+      "fuente": "stat",
+      "stat": "enemigos",
+      "minimo": 2,
+      "tuyo": true,
+      "portada": true,
+      "efecto": "patrullas",
+      "frases": [
+        "Tiroteo en {barrio}: {n} heridos graves. La policía apunta a un ajuste de cuentas."
+      ],
+      "exagera": [
+        "Matanza en {barrio}: hablan de {n} víctimas. La policía toma el barrio."
+      ]
+    },
+    {
+      "id": "atracos",
+      "seccion": "sucesos",
+      "fuente": "stat",
+      "stat": "atracos",
+      "minimo": 1,
+      "tuyo": true,
+      "portada": true,
+      "efecto": "patrullas",
+      "frases": [
+        "Golpe en {barrio}: unos atracadores se llevan el dinero de la caja y huyen."
+      ],
+      "exagera": [
+        "El golpe del siglo en {barrio}: dicen que se llevaron millones."
+      ]
+    },
+    {
+      "id": "coches",
+      "seccion": "sucesos",
+      "fuente": "stat",
+      "stat": "vehiculos_robados",
+      "minimo": 2,
+      "tuyo": true,
+      "frases": [
+        "Ayer robaron {n} vehículos en la ciudad. Los vecinos de {barrio} piden más vigilancia."
+      ],
+      "exagera": [
+        "Nadie está a salvo: {n} coches robados en un solo día."
+      ]
+    },
+    {
+      "id": "detenciones",
+      "seccion": "sucesos",
+      "fuente": "stat",
+      "stat": "detenciones",
+      "minimo": 1,
+      "tuyo": true,
+      "frases": [
+        "La policía detiene a una persona tras una persecución por {barrio}."
+      ]
+    },
+    {
+      "id": "buenas",
+      "seccion": "sociedad",
+      "fuente": "stat",
+      "stat": "buenas_acciones",
+      "minimo": 1,
+      "frases": [
+        "Un vecino anónimo ayuda a quien lo necesitaba en {barrio}. «Ojalá hubiera más gente así».",
+        "Buenas noticias desde {barrio}: alguien echa una mano sin pedir nada a cambio."
+      ]
+    },
+    {
+      "id": "bodas",
+      "seccion": "sociedad",
+      "fuente": "stat",
+      "stat": "bodas",
+      "minimo": 1,
+      "frases": [
+        "Sociedad: ayer se celebró una boda que dio que hablar en toda la ciudad."
+      ]
+    },
+    {
+      "id": "hijos",
+      "seccion": "sociedad",
+      "fuente": "stat",
+      "stat": "hijos",
+      "minimo": 1,
+      "frases": [
+        "Sociedad: Puerto Bravo da la bienvenida a un nuevo vecino. Enhorabuena a la familia."
+      ]
+    },
+    {
+      "id": "fiesta",
+      "seccion": "sociedad",
+      "fuente": "registro",
+      "tipo": "fiesta",
+      "minimo": 1,
+      "frases": [
+        "Éxito de las fiestas: miles de personas en la calle y ni un incidente grave. O casi."
+      ]
+    },
+    {
+      "id": "carreras",
+      "seccion": "deportes",
+      "fuente": "stat",
+      "stat": "carreras",
+      "minimo": 1,
+      "tuyo": true,
+      "frases": [
+        "Carreras ilegales: alguien vuelve a correr por las calles de {barrio}. La policía pone controles."
+      ],
+      "efecto": "patrullas"
+    },
+    {
+      "id": "peces",
+      "seccion": "economia",
+      "fuente": "stat",
+      "stat": "peces",
+      "minimo": 5,
+      "frases": [
+        "La lonja, contenta: ayer entraron {n} piezas de pescado de la bahía."
+      ]
+    },
+    {
+      "id": "tiempo",
+      "seccion": "tiempo",
+      "fuente": "registro",
+      "tipo": "tiempo",
+      "minimo": 1,
+      "frases": [
+        "El tiempo de ayer sorprendió a muchos: hubo {que}."
+      ]
+    },
+    {
+      "id": "vigila_azar",
+      "seccion": "sucesos",
+      "fuente": "azar",
+      "peso": 35,
+      "efecto": "patrullas",
+      "frases": [
+        "La policía anuncia que vigilará {barrio} los próximos días.",
+        "Más patrullas en {barrio}, tras las quejas de los vecinos."
+      ]
+    },
+    {
+      "id": "rebajas_azar",
+      "seccion": "economia",
+      "fuente": "azar",
+      "peso": 30,
+      "efecto": "gente",
+      "frases": [
+        "Rebajas en los comercios de {barrio}: se esperan colas.",
+        "Mercadillo en {barrio} este fin de semana: los vecinos, encantados."
+      ]
+    },
+    {
+      "id": "obras_azar",
+      "seccion": "sociedad",
+      "fuente": "azar",
+      "peso": 25,
+      "frases": [
+        "Obras en {barrio}: el Ayuntamiento promete acabar antes del verano. De qué verano, no lo dice.",
+        "Vecinos de {barrio} protestan por las farolas fundidas."
+      ]
+    }
+  ],
+  "blancos_prensa": [
+    {
+      "id": "banda",
+      "nombre": "una banda rival",
+      "efecto": "patrullas",
+      "dias": 4,
+      "precio": 0,
+      "ciudadania": 0,
+      "fama": 1,
+      "frases": [
+        "Exclusiva: {banda} controla el trapicheo de {barrio}. La policía promete mano dura en el barrio."
+      ]
+    },
+    {
+      "id": "concejal",
+      "nombre": "un concejal",
+      "efecto": "",
+      "dias": 0,
+      "precio": 700,
+      "ciudadania": 2,
+      "fama": 0,
+      "frases": [
+        "Escándalo en el Ayuntamiento: un concejal cobraba comisiones por las licencias de obra. La oposición pide su dimisión."
+      ]
+    },
+    {
+      "id": "empresario",
+      "nombre": "un empresario del puerto",
+      "efecto": "gente",
+      "dias": 2,
+      "precio": 0,
+      "ciudadania": 1,
+      "fama": 0,
+      "frases": [
+        "Un empresario del puerto, investigado por pagar en negro a sus trabajadores. Los vecinos de {barrio} salen a la calle."
+      ]
+    },
+    {
+      "id": "comisaria",
+      "nombre": "la comisaría",
+      "efecto": "patrullas",
+      "dias": 3,
+      "precio": 900,
+      "ciudadania": 0,
+      "fama": 2,
+      "frases": [
+        "Denuncian que la policía mira hacia otro lado en {barrio}. El comisario responde con más patrullas."
+      ]
+    }
+  ],
+  "tertulia_radio": [
+    {
+      "id": "general",
+      "hora_desde": 22,
+      "hora_hasta": 2,
+      "fama_alta": 50,
+      "fama_baja": 10,
+      "prestigio_alto": 60,
+      "programa": [
+        "La Tertulia del Faro"
+      ],
+      "oyentes": [
+        "Manoli",
+        "Pepe",
+        "Rocío",
+        "Antonio",
+        "Lourdes",
+        "Fermín",
+        "Inma",
+        "Julián",
+        "Charo",
+        "Iván",
+        "Maite",
+        "Quique"
+      ],
+      "frases_entrada": [
+        "Buenas noches, esto es {programa}. Los teléfonos están abiertos: llámennos y cuéntennos qué piensan de lo que pasa en Puerto Bravo."
+      ],
+      "frases_presenta": [
+        "Llama {nombre}, desde {barrio}. Adelante, {nombre}.",
+        "Tenemos en línea a {nombre}, de {barrio}. Te escuchamos."
+      ],
+      "frases_delitos": [
+        "Yo lo que digo es que ayer, en {barrio}, vi cómo {desc} hacía de las suyas, y nadie hizo nada.",
+        "¿Y la policía? Porque en {barrio} ya no se puede ni pasear. Dicen que era {desc}."
+      ],
+      "frases_tiroteo": [
+        "Ayer hubo tiros otra vez. Mi hija ya no quiere ni salir de casa.",
+        "Esto parece el lejano oeste: tiros a plena luz del día."
+      ],
+      "frases_tiempo": [
+        "Con este tiempo, con {tiempo}, yo no saco ni al perro.",
+        "Lo del tiempo es de locos: {tiempo}, y en la tele ni lo avisaron."
+      ],
+      "frases_fiesta": [
+        "Yo estoy deseando que llegue {fiesta}. Es lo mejor del año.",
+        "Todos los años igual con {fiesta}: mucho ruido y luego a limpiar."
+      ],
+      "frases_fama_alta": [
+        "Todo el mundo habla de {tu}. A mí me da miedo, la verdad.",
+        "Dicen que en esta ciudad ya no se mueve nada sin que {tu} lo sepa."
+      ],
+      "frases_fama_baja": [
+        "En esta ciudad nunca pasa nada interesante. Me aburro.",
+        "Yo vivo tranquilo: aquí los malos son cuatro gatos."
+      ],
+      "frases_prestigio_alto": [
+        "Quiero dar las gracias a {tu}: siempre echa una mano en el barrio. Hace falta más gente así."
+      ],
+      "frases_generico": [
+        "Yo llamo para quejarme del reloj de la plaza. Otra vez parado.",
+        "Lo que hace falta en esta ciudad es más aparcamiento, y menos discursos.",
+        "Mi vecino del cuarto pone la música a las tantas. ¿Eso es legal?",
+        "Un saludo a mi madre, que me está escuchando."
+      ],
+      "frases_tu_llamada": [
+        "Tenemos otra llamada. Buenas noches, estás en el aire.",
+        "Una llamada más antes de la pausa. Adelante, te escuchamos."
+      ],
+      "frases_ya_has_llamado": [
+        "Esta noche ya has llamado a la tertulia. Prueba mañana."
+      ],
+      "frases_fuera_hora": [
+        "La tertulia es de noche, de las {desde} a las {hasta}."
+      ]
+    }
+  ],
+  "llamadas_tertulia": [
+    {
+      "id": "vecinos",
+      "texto": "Que los vecinos tenemos que cuidarnos entre nosotros.",
+      "fama": 0,
+      "prestigio": 1,
+      "respuesta": [
+        "Bien dicho. Ojalá todos pensaran así. Gracias por llamar."
+      ]
+    },
+    {
+      "id": "policia",
+      "texto": "Que la policía no se entera de nada.",
+      "fama": 1,
+      "prestigio": -1,
+      "respuesta": [
+        "Hombre, tampoco hay que exagerar... Bueno, gracias por la llamada."
+      ]
+    },
+    {
+      "id": "miedo",
+      "texto": "Que quien manda en la calle soy yo, y que se vayan enterando.",
+      "fama": 3,
+      "prestigio": -3,
+      "respuesta": [
+        "¿Perdón? ... Vale, cortamos la llamada. Vamos con la publicidad."
+      ]
+    },
+    {
+      "id": "saludo",
+      "texto": "Solo quería saludar a mi gente. ¡Un abrazo, Puerto Bravo!",
+      "fama": 0,
+      "prestigio": 0,
+      "respuesta": [
+        "¡Un abrazo para ti también! Esto es lo que nos gusta."
+      ]
+    }
+  ],
+  "cronica": [
+    {
+      "id": "general",
+      "maximo": 400,
+      "portadas_ano": 12,
+      "frases_mision": [
+        "{titulo}."
+      ],
+      "frases_fiesta": [
+        "Puerto Bravo celebra {nombre}."
+      ],
+      "frases_clima_temporal": [
+        "Un temporal azota la costa y cierra el puerto."
+      ],
+      "frases_clima_gota_fria": [
+        "La gota fría inunda las calles."
+      ],
+      "frases_portada": [
+        "En portada del Diario: «{titular}»"
+      ],
+      "frases_periodico_dueno": [
+        "El Diario de Puerto Bravo cambia de manos: ahora es tuyo."
+      ],
+      "frases_fin_vida": [
+        "Termina una vida en Puerto Bravo: {nombre}, «{titulo}»."
+      ],
+      "frases_ano": [
+        "Año {n}"
+      ],
+      "frases_vacia": [
+        "La crónica todavía está en blanco: Puerto Bravo espera a que pase algo que contar."
+      ],
+      "frases_resumen": [
+        "{nombre}: {titulo}. {desc}"
+      ]
+    }
+  ],
+  "hitos_cronica": [
+    {
+      "id": "abatidos",
+      "stat": "enemigos",
+      "umbrales": [
+        10,
+        50,
+        200
+      ],
+      "frases": [
+        "Ya son {n} los enemigos que han caído a tus manos. En la calle se te teme."
+      ]
+    },
+    {
+      "id": "coches",
+      "stat": "vehiculos_robados",
+      "umbrales": [
+        10,
+        50,
+        150
+      ],
+      "frases": [
+        "{n} vehículos robados: no hay cerradura que se te resista."
+      ]
+    },
+    {
+      "id": "dinero",
+      "stat": "dinero",
+      "umbrales": [
+        10000,
+        100000,
+        1000000
+      ],
+      "frases": [
+        "Reúnes {n} euros entre el bolsillo y el banco."
+      ]
+    },
+    {
+      "id": "propiedades",
+      "stat": "propiedades",
+      "umbrales": [
+        1,
+        5,
+        10
+      ],
+      "frases": [
+        "Ya tienes {n} propiedades en la comarca."
+      ]
+    },
+    {
+      "id": "buenas",
+      "stat": "buenas_acciones",
+      "umbrales": [
+        5,
+        25
+      ],
+      "frases": [
+        "{n} buenas acciones: los vecinos hablan bien de ti."
+      ]
+    },
+    {
+      "id": "peces",
+      "stat": "peces",
+      "umbrales": [
+        25,
+        100
+      ],
+      "frases": [
+        "{n} peces sacados del mar: los de la lonja ya te conocen."
+      ]
+    },
+    {
+      "id": "hijos",
+      "stat": "hijos",
+      "umbrales": [
+        1,
+        3
+      ],
+      "frases": [
+        "La familia crece: ya son {n} los hijos."
+      ]
+    },
+    {
+      "id": "detenciones",
+      "stat": "detenciones",
+      "umbrales": [
+        1,
+        10
+      ],
+      "frases": [
+        "Detenido {n} veces: la comisaría ya tiene tu ficha bien gorda."
+      ]
+    }
+  ],
+  "titulos_vida": [
+    {
+      "id": "dos_caras",
+      "titulo": "Dos caras",
+      "prioridad": 95,
+      "condiciones": [
+        "prestigio>=60",
+        "fama>=50"
+      ],
+      "desc": "De día, gente de bien; de noche, alguien a quien temer. Nadie sabe del todo quién eres."
+    },
+    {
+      "id": "reina",
+      "titulo": "[El rey|La reina] del puerto",
+      "prioridad": 90,
+      "condiciones": [
+        "fama>=70",
+        "enemigos>=50"
+      ],
+      "desc": "Nada se mueve en los muelles sin tu permiso."
+    },
+    {
+      "id": "magnate",
+      "titulo": "[El magnate|La magnate] de la comarca",
+      "prioridad": 85,
+      "condiciones": [
+        "dinero>=250000"
+      ],
+      "desc": "Tu nombre está en los carteles de media ciudad."
+    },
+    {
+      "id": "vecina",
+      "titulo": "[El buen vecino|La buena vecina]",
+      "prioridad": 80,
+      "condiciones": [
+        "prestigio>=70",
+        "buenas_acciones>=5"
+      ],
+      "desc": "Siempre hay alguien que te da las gracias por la calle."
+    },
+    {
+      "id": "lobo_mar",
+      "titulo": "[El lobo|La loba] de mar",
+      "prioridad": 60,
+      "condiciones": [
+        "peces>=50"
+      ],
+      "desc": "Más horas en el agua que en tierra firme."
+    },
+    {
+      "id": "ladron",
+      "titulo": "[El ladrón|La ladrona] de coches",
+      "prioridad": 50,
+      "condiciones": [
+        "vehiculos_robados>=30"
+      ],
+      "desc": "Ningún coche aparcado está a salvo cuando pasas."
+    },
+    {
+      "id": "currante",
+      "titulo": "[El trabajador incansable|La trabajadora incansable]",
+      "prioridad": 40,
+      "condiciones": [
+        "servicios>=50"
+      ],
+      "desc": "Taxi, pizzas, repartos: la ciudad funciona un poco gracias a ti."
+    },
+    {
+      "id": "fiestas",
+      "titulo": "[El alma|El alma] de la fiesta",
+      "prioridad": 30,
+      "condiciones": [
+        "puestos_fiesta>=3"
+      ],
+      "desc": "No hay verbena sin tu puesto."
+    },
+    {
+      "id": "vecino_mas",
+      "titulo": "[Un vecino|Una vecina] más de Puerto Bravo",
+      "prioridad": 0,
+      "condiciones": [],
+      "desc": "Una vida tranquila, de las que no salen en los periódicos."
+    }
+  ],
+  "clima": [
+    {
+      "id": "general",
+      "dias_estacion": 0,
+      "cambia_variado": 14,
+      "cambia_muy": 30,
+      "muy_horas": 0.6,
+      "prevision_pct": 70,
+      "sirena_cada": 45,
+      "ola_cada": 22,
+      "ola_dano": 6,
+      "calado_cada": 20,
+      "calado_pct": 22,
+      "calado_vel": 4,
+      "saqueo_cada": 70,
+      "saqueo_pct": 35,
+      "garaje_pct": 50,
+      "garaje_dano": 25,
+      "seguro_min": 150,
+      "seguro_max": 600,
+      "inflar_factor": 2.2,
+      "inflar_pillado_pct": 35,
+      "inflar_multa": 300,
+      "carterista_cada": 80,
+      "carterista_min": 10,
+      "carterista_max": 70,
+      "carterista_gente": 4,
+      "sombra_desde": 13,
+      "sombra_hasta": 17,
+      "sombra_peatones": 0.5,
+      "frases_calado": [
+        "El agua te llega por los tapacubos y el motor tose y se cala. Arráncalo otra vez con {tecla}.",
+        "Una balsa de agua en mitad de la calle: el motor traga agua y se para. Prueba a arrancarlo con {tecla}."
+      ],
+      "frases_ola": [
+        "Una ola rompe contra el casco y te empapa. El barco cruje.",
+        "El mar te golpea de costado: agárrate."
+      ],
+      "frases_mar_peligro": [
+        "Hay temporal: navegar ahora es peligroso. Cada ola daña el barco."
+      ],
+      "frases_saqueo": [
+        "El agua arrastra género de una tienda inundada: {objeto}. {situar}.",
+        "De un escaparate roto por la riada sale flotando {objeto}. {situar}."
+      ],
+      "frases_garaje": [
+        "Mensaje de tu comunidad de vecinos: el garaje de {casa} se ha inundado con la gota fría. {vehiculo} ha cogido agua."
+      ],
+      "frases_seguro_ok": [
+        "Tu aseguradora acepta el parte de la gota fría: te ingresan {euros} euros."
+      ],
+      "frases_seguro_inflar_ok": [
+        "Hinchas el parte con cosas que no tenías. Cuela: la aseguradora te ingresa {euros} euros."
+      ],
+      "frases_seguro_inflar_mal": [
+        "El perito de la aseguradora no se cree el parte: lo rechazan y te ponen una multa de {euros} euros por intentar engañarles."
+      ],
+      "frases_sin_seguro": [
+        "No tienes seguro: lo de la gota fría lo pagas tú."
+      ],
+      "frases_ferry_cerrado": [
+        "Hoy no sale ningún ferry: hay temporal en la costa y Capitanía ha cerrado el puerto. Vuelve cuando amaine."
+      ],
+      "frases_carterista": [
+        "Notas un empujón entre la gente y, al momento, te falta algo del bolsillo: un carterista te ha quitado {euros} euros.",
+        "Alguien tropieza contigo y se disculpa con prisa. Luego te das cuenta: te han robado {euros} euros."
+      ],
+      "frases_prevision": [
+        "Previsión para mañana: {tiempo}."
+      ],
+      "nombre_despejado": [
+        "cielo despejado"
+      ],
+      "cielo_despejado": [
+        "Cielo despejado."
+      ]
+    }
+  ],
+  "tiempos": [
+    {
+      "id": "lluvia",
+      "nombre": "lluvia",
+      "cielo": "Llueve.",
+      "anuncio": [
+        "Empieza a llover. El asfalto mojado alarga las frenadas."
+      ],
+      "fin": [
+        "Deja de llover."
+      ],
+      "sonido": "",
+      "vol": 0,
+      "lluvia": true,
+      "peso_primavera": 30,
+      "peso_verano": 8,
+      "peso_otono": 35,
+      "peso_invierno": 30,
+      "horas_min": 2,
+      "horas_max": 7,
+      "vista": 0.9,
+      "sed": 1,
+      "viento": 1.2,
+      "pesca": 1,
+      "peatones": 0.8,
+      "trafico": 1
+    },
+    {
+      "id": "niebla",
+      "nombre": "niebla",
+      "cielo": "Hay niebla espesa: se ve muy poco.",
+      "anuncio": [
+        "Entra la niebla desde el mar. Se ve muy poco: la policía y los testigos tampoco ven bien."
+      ],
+      "fin": [
+        "La niebla se levanta."
+      ],
+      "sonido": "tiempo_niebla",
+      "vol": 0.35,
+      "sirena": true,
+      "peso_primavera": 15,
+      "peso_verano": 5,
+      "peso_otono": 25,
+      "peso_invierno": 25,
+      "horas_min": 2,
+      "horas_max": 6,
+      "vista": 0.55,
+      "sed": 1,
+      "viento": 0.6,
+      "pesca": 1.1,
+      "peatones": 0.85,
+      "trafico": 0.85
+    },
+    {
+      "id": "levante",
+      "nombre": "levante",
+      "cielo": "Sopla levante, fuerte y racheado.",
+      "anuncio": [
+        "Se levanta el viento de levante. Sopla fuerte: el mar se riza, en el golf y en el aire se nota, y los peces no pican."
+      ],
+      "fin": [
+        "Amaina el levante."
+      ],
+      "sonido": "tiempo_levante",
+      "vol": 0.35,
+      "peso_primavera": 20,
+      "peso_verano": 25,
+      "peso_otono": 15,
+      "peso_invierno": 10,
+      "horas_min": 3,
+      "horas_max": 10,
+      "vista": 1,
+      "sed": 1.15,
+      "viento": 2.2,
+      "pesca": 1.8,
+      "peatones": 0.8,
+      "trafico": 1
+    },
+    {
+      "id": "calor",
+      "nombre": "calor",
+      "cielo": "Hace un calor sofocante.",
+      "anuncio": [
+        "Aprieta el calor. Bebe agua: a mediodía la gente se refugia a la sombra."
+      ],
+      "fin": [
+        "Corre algo de brisa: el calor afloja."
+      ],
+      "sonido": "tiempo_calor",
+      "vol": 0.3,
+      "sombra": true,
+      "peso_primavera": 10,
+      "peso_verano": 45,
+      "peso_otono": 5,
+      "peso_invierno": 0,
+      "horas_min": 4,
+      "horas_max": 10,
+      "vista": 1,
+      "sed": 1.8,
+      "viento": 0.5,
+      "pesca": 1.2,
+      "peatones": 1,
+      "trafico": 1
+    },
+    {
+      "id": "temporal",
+      "nombre": "temporal en la costa",
+      "cielo": "Hay temporal en la costa: el mar está bravo.",
+      "temporal": true,
+      "anuncio": [
+        "Temporal en la costa: las olas saltan por encima del espigón. Capitanía cierra el puerto y no sale ningún ferry; navegar ahora es peligroso."
+      ],
+      "fin": [
+        "El temporal amaina. El ferry vuelve a salir."
+      ],
+      "sonido": "tiempo_temporal",
+      "vol": 0.45,
+      "lluvia": true,
+      "costa": true,
+      "peso_primavera": 6,
+      "peso_verano": 2,
+      "peso_otono": 12,
+      "peso_invierno": 14,
+      "horas_min": 4,
+      "horas_max": 12,
+      "vista": 0.8,
+      "sed": 1,
+      "viento": 2.6,
+      "pesca": 3,
+      "peatones": 0.6,
+      "trafico": 0.8,
+      "ferry_cierra": true,
+      "mar_peligro": true
+    },
+    {
+      "id": "gota_fria",
+      "nombre": "gota fría",
+      "cielo": "Gota fría: las calles están inundadas.",
+      "temporal": true,
+      "anuncio": [
+        "¡Gota fría! Cae una tromba de agua y las calles se inundan. Los coches se calan en los charcos, los garajes cogen agua, y en las tiendas inundadas el agua se lleva el género."
+      ],
+      "fin": [
+        "Deja de diluviar. El agua de las calles empieza a bajar."
+      ],
+      "sonido": "tiempo_gota_fria",
+      "vol": 0.45,
+      "lluvia": true,
+      "inunda": true,
+      "peso_primavera": 3,
+      "peso_verano": 0,
+      "peso_otono": 10,
+      "peso_invierno": 2,
+      "horas_min": 3,
+      "horas_max": 6,
+      "vista": 0.75,
+      "sed": 1,
+      "viento": 1.5,
+      "pesca": 2,
+      "peatones": 0.4,
+      "trafico": 0.5
+    }
+  ],
+  "estaciones_ciudad": [
+    {
+      "id": "primavera",
+      "nombre": "primavera",
+      "anuncio": [
+        "Empieza la primavera: los naranjos huelen a azahar y las terrazas se llenan otra vez."
+      ],
+      "ambiente": "Es primavera.",
+      "peatones": 1.05,
+      "trafico": 1,
+      "comida": 1,
+      "patrullas": 0,
+      "carteristas": 0,
+      "playa": 1
+    },
+    {
+      "id": "verano",
+      "nombre": "verano",
+      "anuncio": [
+        "Empieza el verano: llegan los turistas, abren los chiringuitos y la playa se llena. Hay más carteristas y más policía."
+      ],
+      "ambiente": "Es verano: la ciudad está llena de turistas.",
+      "peatones": 1.35,
+      "trafico": 1.15,
+      "comida": 1.15,
+      "patrullas": 1,
+      "carteristas": 12,
+      "playa": 1.6
+    },
+    {
+      "id": "otoño",
+      "nombre": "otoño",
+      "anuncio": [
+        "Empieza el otoño: se van los turistas y vuelven las lluvias."
+      ],
+      "ambiente": "Es otoño.",
+      "peatones": 1,
+      "trafico": 1,
+      "comida": 1,
+      "patrullas": 0,
+      "carteristas": 0,
+      "playa": 0.8
+    },
+    {
+      "id": "invierno",
+      "nombre": "invierno",
+      "anuncio": [
+        "Empieza el invierno: la costa se queda vacía y los chiringuitos echan el cierre."
+      ],
+      "ambiente": "Es invierno: la costa está vacía.",
+      "peatones": 0.85,
+      "trafico": 0.95,
+      "comida": 0.95,
+      "patrullas": 0,
+      "carteristas": 0,
+      "playa": 0.35
+    }
+  ],
+  "fiestas_calendario": [
+    {
+      "id": "san_juan",
+      "nombre": "la noche de San Juan",
+      "mapa": "puerto_bravo",
+      "lugar": "chiringuito",
+      "estacion": "verano",
+      "dia": 1,
+      "hora_desde": 21,
+      "hora_hasta": 3,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_hogueras",
+      "peatones": 1.6,
+      "patrullas": 1,
+      "carteristas": 12,
+      "frases_anuncio": [
+        "Dentro de {dias} días es {nombre}: hogueras en la Playa Dorada desde las nueve de la noche."
+      ],
+      "frases_empieza": [
+        "Empieza {nombre}: arden las hogueras en la playa y la gente salta sobre las brasas."
+      ],
+      "frases_ambiente": [
+        "Alguien echa a la hoguera un papel con sus deseos escritos.",
+        "Huele a sardinas asadas y a madera quemada."
+      ],
+      "frases_medianoche": [
+        "Medianoche de San Juan: la gente se mete en el mar para el primer baño del verano."
+      ]
+    },
+    {
+      "id": "virgen_carmen",
+      "nombre": "la Virgen del Carmen",
+      "mapa": "puerto_bravo",
+      "lugar": "emb_puerto",
+      "estacion": "verano",
+      "dia": 4,
+      "hora_desde": 19,
+      "hora_hasta": 22,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_barcos",
+      "peatones": 1.4,
+      "patrullas": 1,
+      "carteristas": 6,
+      "frases_anuncio": [
+        "Dentro de {dias} días es {nombre}: procesión de barcos desde el Embarcadero del puerto a las siete de la tarde."
+      ],
+      "frases_empieza": [
+        "Sale la procesión de {nombre}: la imagen va en la barca de los pescadores y todos los barcos del puerto la siguen haciendo sonar las sirenas."
+      ],
+      "frases_ambiente": [
+        "Las sirenas de los pesqueros saludan a la Virgen desde el agua.",
+        "Desde el muelle, la gente aplaude al paso de las barcas engalanadas."
+      ]
+    },
+    {
+      "id": "carnaval",
+      "nombre": "el Carnaval",
+      "mapa": "puerto_bravo",
+      "lugar": "plaza_mayor",
+      "estacion": "invierno",
+      "dia": 6,
+      "hora_desde": 18,
+      "hora_hasta": 2,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_carnaval",
+      "peatones": 1.6,
+      "patrullas": 1,
+      "carteristas": 10,
+      "frases_anuncio": [
+        "Dentro de {dias} días es {nombre}: comparsas y charangas en la Fuente de los Delfines desde las seis."
+      ],
+      "frases_empieza": [
+        "Empieza {nombre}: la charanga arranca en la plaza y todo el mundo va disfrazado."
+      ],
+      "frases_ambiente": [
+        "Pasa una comparsa cantando coplas contra el alcalde.",
+        "Alguien disfrazado de pulpo te saluda con los ocho brazos."
+      ]
+    },
+    {
+      "id": "nochevieja",
+      "nombre": "la Nochevieja",
+      "mapa": "puerto_bravo",
+      "lugar": "ayuntamiento",
+      "estacion": "invierno",
+      "dia": 3,
+      "hora_desde": 22,
+      "hora_hasta": 2,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_verbena",
+      "sonido_medianoche": "fiesta_nochevieja",
+      "peatones": 1.5,
+      "patrullas": 1,
+      "carteristas": 10,
+      "frases_anuncio": [
+        "Dentro de {dias} días es {nombre}: campanadas en la plaza del Ayuntamiento."
+      ],
+      "frases_empieza": [
+        "Es {nombre}: la plaza del Ayuntamiento se llena de gente con sus uvas, esperando las campanadas."
+      ],
+      "frases_ambiente": [
+        "Alguien reparte uvas a quien no las ha traído.",
+        "Suenan matasuegras y risas por toda la plaza."
+      ],
+      "frases_medianoche": [
+        "¡Las campanadas! Doce uvas, doce deseos, y un abrazo a quien tengas al lado. ¡Feliz año!"
+      ]
+    },
+    {
+      "id": "reyes",
+      "nombre": "la cabalgata de Reyes",
+      "mapa": "puerto_bravo",
+      "lugar": "plaza_mayor",
+      "estacion": "invierno",
+      "dia": 4,
+      "hora_desde": 17,
+      "hora_hasta": 21,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_carnaval",
+      "peatones": 1.5,
+      "patrullas": 1,
+      "carteristas": 8,
+      "frases_anuncio": [
+        "Dentro de {dias} días es {nombre}: sale de la Fuente de los Delfines a las cinco de la tarde."
+      ],
+      "frases_empieza": [
+        "Sale {nombre}: carrozas, música y caramelos que llueven sobre los niños."
+      ],
+      "frases_ambiente": [
+        "Un caramelo te rebota en el hombro: los Reyes no tienen puntería.",
+        "Los niños gritan los nombres de los Reyes al paso de las carrozas."
+      ]
+    },
+    {
+      "id": "feria",
+      "nombre": "la Feria de Puerto Bravo",
+      "mapa": "puerto_bravo",
+      "lugar": "noria",
+      "estacion": "otoño",
+      "dia": 2,
+      "hora_desde": 17,
+      "hora_hasta": 2,
+      "anuncio_dias": 3,
+      "sonido": "fiesta_feria",
+      "peatones": 1.5,
+      "patrullas": 1,
+      "carteristas": 10,
+      "puesto": true,
+      "puesto_precio": 40,
+      "puesto_min": 60,
+      "puesto_max": 260,
+      "puesto_horas": 3,
+      "frases_anuncio": [
+        "Dentro de {dias} días empieza {nombre} en la Feria de la Noria. Quien quiera montar un puesto, que vaya pensando qué vende."
+      ],
+      "frases_empieza": [
+        "Abre {nombre}: casetas, tómbolas, churros y la noria iluminada."
+      ],
+      "frases_ambiente": [
+        "En la tómbola gritan que hoy toca seguro.",
+        "Huele a churros y a algodón de azúcar."
+      ]
+    },
+    {
+      "id": "fiesta_san_telmo",
+      "nombre": "las fiestas de San Telmo",
+      "mapa": "puerto_bravo",
+      "lugar": "iglesia",
+      "iglesia": "san_telmo",
+      "hora_desde": 20,
+      "hora_hasta": 1,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_verbena",
+      "peatones": 1.3,
+      "patrullas": 1,
+      "carteristas": 6,
+      "puesto": true,
+      "puesto_precio": 25,
+      "puesto_min": 40,
+      "puesto_max": 160,
+      "puesto_horas": 2,
+      "frases_anuncio": [
+        "Dentro de {dias} días son {nombre}: verbena junto a la iglesia después de la procesión."
+      ],
+      "frases_empieza": [
+        "Empieza la verbena de {nombre}: orquesta, farolillos y baile en la calle."
+      ],
+      "frases_ambiente": [
+        "La orquesta toca un pasodoble y las parejas salen a bailar."
+      ]
+    },
+    {
+      "id": "fiesta_villaseca",
+      "nombre": "las fiestas de San Isidro",
+      "mapa": "villaseca",
+      "lugar": "vs_iglesia",
+      "iglesia": "san_isidro",
+      "hora_desde": 19,
+      "hora_hasta": 1,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_verbena",
+      "peatones": 1.5,
+      "patrullas": 0,
+      "carteristas": 3,
+      "puesto": true,
+      "puesto_precio": 20,
+      "puesto_min": 30,
+      "puesto_max": 140,
+      "puesto_horas": 2,
+      "frases_anuncio": [
+        "Dentro de {dias} días son {nombre} en Villaseca: romería, concurso de tractores y verbena."
+      ],
+      "frases_empieza": [
+        "Villaseca está de fiesta: {nombre}, con la orquesta en la plaza."
+      ],
+      "frases_ambiente": [
+        "Un tractor engalanado pasa tocando la bocina.",
+        "Los del pueblo se saludan a voces de un lado a otro de la plaza."
+      ]
+    },
+    {
+      "id": "fiesta_fuentefria",
+      "nombre": "la romería de la Virgen de la Cumbre",
+      "mapa": "fuentefria",
+      "lugar": "ff_ermita",
+      "iglesia": "cumbre",
+      "hora_desde": 11,
+      "hora_hasta": 20,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_verbena",
+      "peatones": 1.4,
+      "patrullas": 0,
+      "carteristas": 2,
+      "frases_anuncio": [
+        "Dentro de {dias} días es {nombre} en Fuentefría: se sube andando a la ermita."
+      ],
+      "frases_empieza": [
+        "Empieza {nombre}: la gente sube cantando hacia la ermita."
+      ],
+      "frases_ambiente": [
+        "Una familia comparte su merienda con quien pasa."
+      ]
+    },
+    {
+      "id": "fiesta_san_lucero",
+      "nombre": "las fiestas de San Lucero",
+      "mapa": "san_lucero",
+      "lugar": "sl_catedral",
+      "iglesia": "catedral",
+      "hora_desde": 20,
+      "hora_hasta": 2,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_verbena",
+      "peatones": 1.5,
+      "patrullas": 1,
+      "carteristas": 8,
+      "puesto": true,
+      "puesto_precio": 35,
+      "puesto_min": 50,
+      "puesto_max": 200,
+      "puesto_horas": 3,
+      "frases_anuncio": [
+        "Dentro de {dias} días son {nombre}: conciertos de las peñas de estudiantes y verbena ante la catedral."
+      ],
+      "frases_empieza": [
+        "San Lucero está en fiestas: {nombre}, con las tunas por las calles."
+      ],
+      "frases_ambiente": [
+        "Una tuna te canta una copla al pasar, y espera la propina.",
+        "Las peñas de estudiantes compiten a ver quién canta más alto."
+      ]
+    },
+    {
+      "id": "santa_barbara",
+      "nombre": "Santa Bárbara, la fiesta de los mineros",
+      "mapa": "monteferro",
+      "lugar": "mf_mirador",
+      "estacion": "invierno",
+      "dia": 1,
+      "hora_desde": 12,
+      "hora_hasta": 22,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_verbena",
+      "peatones": 1.3,
+      "patrullas": 0,
+      "carteristas": 2,
+      "frases_anuncio": [
+        "Dentro de {dias} días es {nombre} en Monteferro: los mineros no bajan al pozo y hay comida en la calle."
+      ],
+      "frases_empieza": [
+        "Monteferro celebra {nombre}: suenan las sirenas de la mina y luego, música."
+      ],
+      "frases_ambiente": [
+        "Los mineros brindan por los compañeros que ya no están."
+      ]
+    },
+    {
+      "id": "fiesta_faro",
+      "nombre": "la fiesta del Faro",
+      "mapa": "cala_brava",
+      "lugar": "cb_faro",
+      "estacion": "verano",
+      "dia": 6,
+      "hora_desde": 20,
+      "hora_hasta": 2,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_hogueras",
+      "peatones": 1.4,
+      "patrullas": 0,
+      "carteristas": 4,
+      "frases_anuncio": [
+        "Dentro de {dias} días es {nombre} en Cala Brava: sardinada y baile junto al faro."
+      ],
+      "frases_empieza": [
+        "Cala Brava celebra {nombre}: sardinas a la brasa y baile a la luz del faro."
+      ],
+      "frases_ambiente": [
+        "El faro barre la cala mientras la gente baila."
+      ]
+    }
+  ]
+}

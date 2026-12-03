@@ -49,21 +49,26 @@ def periodico_de_hoy(p):
     return limpio[:8]
 
 
+def comprar_faro(p):
+    """Compras El Faro de hoy, el de los trucos, y se lee entero (también desde el quiosco del Diario, periodico.py)."""
+    precio = AJ.entero("periodico_precio")
+    if not p.pagar(precio):
+        return
+    tit = periodico_de_hoy(p)
+    lista = p.tru().setdefault("periodicos", [])
+    lista.append({"dia": p.dia, "titulares": tit})
+    del lista[:-max(1, AJ.entero("periodicos_max"))]
+    p.son("pasar_pagina", cat="interfaz")
+    p.app.decir(tr("El Faro del {fecha}. ").format(fecha=p.fecha_txt()) + " ".join(tit), True)
+
+
 def menu_periodico(p, l, de_siempre):
     """El quiosco con el truco de las noticias: comprar el periódico de hoy o leer la portada, como siempre."""
     from .menus import Menu, Opcion
     app = p.app
 
     def comprar():
-        precio = AJ.entero("periodico_precio")
-        if not p.pagar(precio):
-            return
-        tit = periodico_de_hoy(p)
-        lista = p.tru().setdefault("periodicos", [])
-        lista.append({"dia": p.dia, "titulares": tit})
-        del lista[:-max(1, AJ.entero("periodicos_max"))]
-        p.son("pasar_pagina", cat="interfaz")
-        app.decir(tr("El Faro del {fecha}. ").format(fecha=p.fecha_txt()) + " ".join(tit), True)
+        comprar_faro(p)
 
     app.abrir(Menu(app, l.nombre, [
         Opcion(tr("Comprar El Faro de hoy: {precio} euros").format(precio=AJ.entero("periodico_precio")), comprar,

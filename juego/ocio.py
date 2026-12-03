@@ -130,7 +130,8 @@ def estacion(p, dia=None):
     """(nombre de la estación, día dentro de ella, días que tiene). El año de caza son las estaciones de los datos, cada una
     de los días que digan (caza_dias_estacion), una tras otra desde el primer día de la partida."""
     est = AJ.lista("estaciones") or ["otoño"]
-    n = max(1, AJ.entero("caza_dias_estacion"))
+    from .clima import dias_estacion                     # la ciudad sigue el mismo calendario; los datos del clima pueden cambiar cuánto dura (1.8.3)
+    n = max(1, dias_estacion() or AJ.entero("caza_dias_estacion"))
     d = (p.dia if dia is None else dia) - 1
     return est[(d // n) % len(est)], d % n + 1, n
 
@@ -169,6 +170,12 @@ def licencias_aqui(p, l):
     return [x for x in lista(p, "licencias_ocio") if l.tipo in (x.get("tipos") or []) or l.id in (x.get("lugares") or [])]
 
 
+def precio_licencia(p, lic):
+    """Lo que cuesta, con lo que haya decidido el ayuntamiento (politica.py)."""
+    f = p.po_factor("licencias") if hasattr(p, "po_factor") else 1.0
+    return int(round(int(lic.get("precio", 0)) * f))
+
+
 def sacar_licencia(p, lic):
     req = lic.get("requiere")
     if req and not licencia_vale(p, req):
@@ -176,7 +183,7 @@ def sacar_licencia(p, lic):
         p.app.son("error")
         p.decir(tr("Antes necesitas {v}.").format(v=(otra or {}).get("nombre", req)), True)
         return False
-    if not p.pagar(int(lic.get("precio", 0))):
+    if not p.pagar(precio_licencia(p, lic)):
         return False
     o = estado(p)
     o["licencias"][lic["id"]] = max(int(o["licencias"].get(lic["id"], 0) or 0), p.dia) + int(lic.get("dias", 28))
@@ -332,7 +339,7 @@ def opciones(p, l):
     for g in juegos_en(p, l):
         ops.append(Opcion(_titulo_juego(p, l, g), _entrar(p, l, g), ayuda=g.get("ayuda", "")))
     for lic in licencias_aqui(p, l):
-        ops.append(Opcion((lambda lic=lic: licencia_txt(p, lic) + ". " + tr("Sacarla: {v}").format(v=euros(lic.get("precio", 0)))), (lambda lic=lic: sacar_licencia(p, lic)),
+        ops.append(Opcion((lambda lic=lic: licencia_txt(p, lic) + ". " + tr("Sacarla: {v}").format(v=euros(precio_licencia(p, lic)))), (lambda lic=lic: sacar_licencia(p, lic)),
                           ayuda=lic.get("desc", "")))
     if l.tipo in AJ.lista("tipos_venta_caza") and estado(p)["capturas"]:
         ops.append(Opcion(lambda: venta_caza_txt(p), lambda: vender_caza(p), ayuda=tr("Te compran la carne y las pieles de lo que has cazado.")))

@@ -39,7 +39,7 @@ MINIJUEGOS = {"marinero": tr("las voces del contramaestre y la estacha del marin
 
 # Las opciones que puede tocar un perfil: clave -> valores posibles (None: sí o no; una tupla de enteros: de, a).
 CLAVES_PERFIL = {
-    "dificultad": ("facil", "normal", "dificil"), "punteria": ("completa", "manual"), "conduccion": ("asistida", "libre"),
+    "dificultad": ("facil", "normal", "dificil"), "punteria": ("completa", "manual", "a_mano"), "conduccion": ("asistida", "libre"),
     "detalle_voz": ("poco", "normal", "mucho"), "aguante_correr": ("normal", "poco", "mucho", "sin"),
     "caidas_moto": ("normal", "leve", "realista", "sin"), "escolta_misiones": ("no", "moderado", "fuerte"),
     "piloto_gps": None, "piloto_trabajos": None, "frenada_auto": None, "anunciar_cruces": None, "anunciar_lugares": None,

@@ -128,6 +128,7 @@ def test_el_piloto_normal_hace_rutas_largas_sin_chocar(robot, semilla):
     p.cfg["conduccion"] = "asistida"
     p.cfg["piloto_gps"] = True
     p.cfg["piloto_estilo"] = "normal"
+    p.cfg["sucesos"] = False                  # una pelea de bandas que dispara al coche no es cosa del piloto
     j = p.j
     v = p.crear_vehiculo("utilitario", j.x, j.y, 0, None)
     p._subir(v, False, callar=True)

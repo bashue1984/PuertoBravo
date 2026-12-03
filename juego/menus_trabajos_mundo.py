@@ -259,6 +259,9 @@ def opciones_ferry(p, l, refrescar=None):
         return []
     app = p.app
     out = []
+    cierre = p.cl_ferry_cerrado()                                # temporal en la costa: hoy no sale ningún ferry (clima.py)
+    if cierre and TM.ferris_de(l):
+        return [Opcion(cierre, ayuda=tr("Con temporal, Capitanía cierra el puerto. Cuando amaine, vuelven a salir a su hora."))]
     for linea, sentido in TM.ferris_de(l):
         salidas = p.ferry_salidas(linea, sentido)
         precio = int(TM._num(linea, "precio", 18))

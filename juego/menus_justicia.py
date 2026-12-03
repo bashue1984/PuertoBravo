@@ -209,9 +209,13 @@ def juicio(p, desde_prision=False):
     e.paso(_seg("medio"), tr("la declaración"), declarar)
 
     def ultima():
-        e.elegir(AJ.frase("frases_ultima"), [
+        ops = [
             (tr("Pedir perdón"), tr("Si te condenan, la pena baja un poco."), lambda: (estado.update(perdon=True), e.decir(AJ.frase("frases_perdon")))),
-            (tr("No decir nada más"), tr("El juicio queda visto para sentencia."), lambda: e.decir(tr("Niegas con la cabeza.")))])
+            (tr("No decir nada más"), tr("El juicio queda visto para sentencia."), lambda: e.decir(tr("Niegas con la cabeza.")))]
+        alegato = __import__("juego.asignaturas", fromlist=["x"]).opcion_alegato(p, e, estado)      # con Retórica aprobada (asignaturas.py, 1.8.3)
+        if alegato:
+            ops.insert(1, alegato)
+        e.elegir(AJ.frase("frases_ultima"), ops)
     e.paso(_seg("corto"), tr("la última palabra"), ultima)
 
     def sentencia():
@@ -241,6 +245,7 @@ def juicio(p, desde_prision=False):
 
 def _sentencia(p, c, estado, jn):
     ver, n = p.jus_sentencia(c, estado["culpable"], estado["perdon"])
+    n = __import__("juego.asignaturas", fromlist=["x"]).rebaja_sentencia(estado, ver, n)      # el alegato de Retórica rebaja la pena (1.8.3)
     estado["fallo"] = (ver, n)
     if ver == "absuelto":
         return AJ.frase("frases_sentencia_absuelto", juez=jn)
@@ -435,6 +440,7 @@ def patio(p):
         return
     p.son("patio_carcel", cat="interfaz", vol=0.6)
     p.decir(AJ.frase("frases_patio"))
+    p.rv_en_carcel()                                             # un rival que también está dentro (rivales.py)
     p.pasar_horas(AJ("patio_horas"))
     p.j.stats["patio_carcel"] = p.j.stats.get("patio_carcel", 0) + 1
     if _tras(p):
@@ -631,10 +637,15 @@ def pelea(p, x):
         def apartarte():
             p.cambiar_animo(-AJ("pelea_animo") / 2)
             e.decir(AJ.frase("frases_apartarte", n=x["apodo"]))
-        e.elegir(tr("¿Qué haces?"), [
+        from . import duelos
+        ops = [
             (tr("Plantar cara"), tr("Tres asaltos. Si ganas, te respetan; pelear baja la conducta, y si te pillan, aislamiento."), plantar),
             (tr("Llamar al funcionario"), tr("Sube tu conducta, pero los del patio se fían menos de ti."), avisar),
-            (tr("Apartarte sin decir nada"), tr("Te ahorras el lío y pierdes algo de ánimo."), apartarte)])
+            (tr("Apartarte sin decir nada"), tr("Te ahorras el lío y pierdes algo de ánimo."), apartarte)]
+        if duelos.activo(p):                                     # sacar el pincho: un duelo a navaja por oído decide la pelea (duelos.py, 1.8.3)
+            ops.insert(1, (tr("Sacar el pincho"), tr("Un duelo a navaja por oído: para por el lado del acero y ataca por el hueco. Gana o pierde la pelea entera."),
+                           lambda: duelos.carcel(p, e, x, estado, final, _seg("corto"))))
+        e.elegir(tr("¿Qué haces?"), ops)
     e.paso(_seg("corto"), tr("la provocación"), responder)
 
     def final():

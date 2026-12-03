@@ -205,6 +205,7 @@ def test_los_receptadores_llaman_tras_unos_robos_y_pagan_la_prima(robot):
 
 def test_lo_que_se_paga_cambia_por_barrio_y_se_vende_lo_que_sobra(robot):
     p = _partida(robot)
+    p.cfg["precios_receptador"] = "fijos"                       # sin la semana de cada receptador (1.8.3, mercado_semana.py), que mueve los márgenes
     f = {b: p.factor_barrio(b) for b in ("torres", "viejo")}
     assert f == {b: p.factor_barrio(b) for b in ("torres", "viejo")}                  # el mismo todo el día
     for b, base in (("torres", 1.4), ("viejo", 0.85)):                                 # cada barrio, alrededor de lo suyo

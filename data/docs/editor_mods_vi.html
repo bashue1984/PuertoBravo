@@ -83,6 +83,14 @@ li { margin-bottom: .3em; }
 <li>Nhiên liệu: giá mỗi lít xăng, quãng đường đi được với một bình xăng, khi nào cảnh báo dự trữ bật sáng, can xăng, cứu hộ bên đường và dung tích bình xăng theo từng loại động cơ.</li>
 <li>Các phi vụ làm ăn tội phạm, chia làm tám phần, mỗi loại hai phần: Xuất khẩu xe: nhà kho ở cảng và Các đơn hàng xuất khẩu xe; Buôn lậu đường biển và đường không: con số và câu thoại và Các tuyến buôn lậu; Xưởng chế súng: con số và câu thoại và Các đơn đặt súng của các băng đảng; và Vũ trường: con số và câu thoại và Vũ trường: DJ, bảo vệ, âm nhạc và khuyến mãi.</li>
 <li>Giải trí, chia làm mười một phần: Giải trí: số liệu và câu thoại; Giải trí: chơi gì và ở đâu; Giải trí: đối thủ và tính cách; Phi tiêu: các vùng của bia; Golf: các gậy; Golf: các hố; Poker: các bàn chơi; Các ngựa đua; Săn bắn: con mồi và mùa săn; Giấy phép và giấy cho phép; và Đua thể thao: các nội dung, giải thưởng và kỷ lục.</li>
+<li>Từ bản 1.8.3, thêm bảy phần trợ năng, trong accesibilidad.json: tín hiệu định vị phía trước, bốn phía, các tín hiệu định vị khác và chiến lợi phẩm; khám phá các khu phố; bộ bảo vệ mép; ba trợ giúp khi lái xe; người phụ lái; cú đánh sắp tới và ai đang nhắm vào bạn; và ngắm bằng tay.</li>
+<li>Trò chơi bàn, karaoke, giải đấu và chế độ lưu, từ bản 1.8.3, chia làm chín phần, trong ocio_mesa.json.</li>
+<li>Nhân chứng, đối thủ, bằng chứng, tin đồn, âm mưu, các đầu mối gom hàng, sự giám sát ngầm và các nhóm trong thành phố, từ bản 1.8.3, chia làm mười ba phần, trong crimen_memoria.json.</li>
+<li>Người dẫn chuyện về các sự việc, tờ báo, tọa đàm, biên niên sử, khí hậu, các mùa và các lễ hội, từ bản 1.8.3, chia làm mười bốn phần, trong mundo_cuenta.json.</li>
+<li>Giọng nói nội tâm, căng thẳng, nhật ký, sở thích và sinh nhật, quần áo bẩn, già đi và người hâm mộ, từ bản 1.8.3, chia làm mười hai phần, trong mente_vida.json.</li>
+<li>Các đòn đánh, nghề nghiệp và đơn đặt hàng, từ bản 1.8.3, chia làm hai mươi ba phần, trong golpes_oficios.json.</li>
+<li>Bí mật và ân huệ của giới quyền lực và chính trị địa phương, từ bản 1.8.3, chia làm bảy phần, trong poder.json; và các nhiệm vụ của Thùng phiếu, trong misiones_urna.json.</li>
+<li>Đường phố chung giữa người chơi trên máy chủ: ghi chú, tiếng vọng, chợ cá nhận đơn đặt hàng, bản tin và sự kiện theo mùa, từ bản 1.8.3, chia làm chín phần, trong servidor_social.json.</li>
 <li>Các chương của cốt truyện.</li>
 <li>Bản đồ: toàn bộ các thị trấn, đi kèm các khu phố, đường phố và hải đảo của chúng.</li>
 <li>Dành cho nội dung người lớn: nhân vật, hoạt động, quà tặng và chất kích thích. Mỗi nhân vật ghi rõ là nam hay nữ: với tùy chọn Tôi bị thu hút bởi, bạn không thể rủ những người không thu hút người chơi đi hẹn hò lãng mạn. Nếu không bật tùy chọn này, họ xuất hiện cho tất cả mọi người.</li>
@@ -409,10 +417,104 @@ li { margin-bottom: .3em; }
 <p>Chúng nằm trong aliento_motos.json, với ba mục mỗi mục một phần tử. Mệt khi chạy: con số và câu nói: trong Hơi thở, lượng tiêu hao mỗi giây khi chạy (hơi thở đi từ 0 đến 100), lượng hồi khi đi bộ và đứng yên, mức cảnh báo, mức có thể chạy lại, phần cộng thêm cho mỗi cấp bền bỉ, thay đổi khi bị thương và adrenaline khi chạy trốn; trong Tùy theo tùy chọn, tiêu hao và hồi phục khi sức bền ít và nhiều; trong Tiếng thở, bao lâu phát một lần, tần suất chậm và nhanh cùng âm lượng nhỏ và to thay đổi thế nào, và cao độ của nhân vật nữ. Ngã xe máy và mũ bảo hiểm: con số và câu nói: trong Cú ngã, tốc độ mà từ đó bạn ngã, sát thương, số mét bị văng và khi nào bị thương; trong Tùy theo tùy chọn, những gì ngã nhẹ và ngã thực tế thay đổi; trong Mũ bảo hiểm, sát thương và chấn thương nó ngăn được; trong Danh sách, các hạng khối lượng làm bạn ngã (moto và bici), các xe không làm ngã (buggy), xe máy mới chỉ chạy ngoài phố khi bật tùy chọn của chúng và vật phẩm dùng làm mũ bảo hiểm (casco_moto, trong Vật phẩm). Các câu nói dùng {vehiculo} hoặc {Vehiculo}. Cửa của hành khách: con số: độ trễ của cửa đầu tiên, khoảng cách giữa các cửa, số cửa tối đa trên ô tô và trên xe máy, và số hành khách ở mỗi điểm dừng xe buýt. Trong một Phương tiện, Là xe hai bánh coi nó như xe máy (không cửa, không dây an toàn, và bạn ngã khi va chạm) dù động cơ không nói vậy, còn Chạy như nhau trên đất, cỏ và cát giúp nó không bị chậm lại khi ra khỏi đường nhựa, như xe trail.</p>
 <h3>Các trợ giúp trợ năng và hồ sơ của trình hướng dẫn</h3>
 <p>Chúng nằm trong accesibilidad.json. Trợ giúp trợ năng: con số, danh sách và câu nói có một phần tử: trong Kiểm tra tai nghe, mỗi bên phát cách bao nhiêu mét và khoảng nghỉ giữa các bên; trong Tốc độ và thời gian, tốc độ trò chơi thấp nhất và thời gian thêm cao nhất có thể đặt; trong Phản xạ, kết quả của trò chơi nhỏ tự giải (50 là không tốt không xấu); trong Danh sách, các mức tốc độ và thời gian có trong Tùy chọn và những trò chơi nhỏ phản xạ nào có thể tự giải (marinero, laboratorio và pulsos); và các câu nói. Hồ sơ trợ giúp của trình hướng dẫn là một danh sách: mỗi hồ sơ có mã định danh, tên, mô tả và các tùy chọn nó đặt: độ khó, ngắm bắn, lái xe, mức giải thích của trò chơi, sức bền, ngã xe máy và hộ tống (để trống thì không đụng tới), các trợ giúp có hoặc không, tốc độ trò chơi và thời gian thêm. Với mã của một hồ sơ có sẵn (todas, equilibrado hoặc sin_red) thì thay thế nó; với mã khác thì được thêm vào. Tốc độ không bao giờ vượt quá 100.</p>
+<p>Từ bản 1.8.3, accesibilidad.json có thêm bảy phần, mỗi phần chỉ có một phần tử:</p>
+<ul>
+<li>Định hướng: tín hiệu định vị phía trước, bốn phía, các tín hiệu định vị khác và chiến lợi phẩm. Số độ được tính là phía trước, độ trễ và âm lượng của âm báo; với bốn phía, quét xa tới bao nhiêu mét, khoảng nghỉ giữa phía này và phía kia, thang khoảng cách và trọng số của từng thứ: kẻ thù, nhiệm vụ, điểm đến, phương tiện của bạn, người của bạn, điểm đánh dấu, địa điểm, đồ vật, người và phương tiện (với số không, thứ đó không được đọc); số giây và số mét của các tín hiệu định vị khác; âm lượng của chiến lợi phẩm; và tên của bốn phía cùng các câu thoại.</li>
+<li>Định hướng: khám phá các khu phố. Bao lâu thì kiểm tra nơi bạn đang đi, phần thưởng thấp nhất và cao nhất, thành tựu Bản đồ sống cần bao nhiêu khu phố, âm lượng của tiếng báo mỗi con phố mới và các câu thoại.</li>
+<li>Định hướng: bộ bảo vệ mép. Số mét cảnh báo với mặt nước và đường ray, phải cố đi tiếp bao nhiêu lần và trong bao nhiêu giây, số giây giữa các lần cảnh báo, số mét được tính là sân ga, cách bao nhiêu mét thì tàu hỏa và tàu điện là nguy hiểm, cách mép cầu tàu bao nhiêu mét thì bạn rơi xuống nước và tay cầm có rung không. Cùng với các loại mặt đất nằm sát mép nước (cầu tàu và cát), các loại địa điểm có sân ga và các câu thoại.</li>
+<li>Khi lái xe: làn đường, đếm ngược và phanh. Lực, các ngưỡng, số giây giữa các lần báo, âm lượng, tốc độ vào cua và số mét của từng trợ giúp trong ba trợ giúp, và câu thoại của lần đầu tiên.</li>
+<li>Khi lái xe: người phụ lái trong các cuộc đua và rượt đuổi. Khoảng nghỉ giữa các lần báo, thời gian báo trước, số độ của từng loại khúc cua, số mét để báo hai khúc cua liền nhau và số mét của các mối nguy hiểm; cách đọc các phía, tên của người phụ lái khi không có ai đi cùng bạn và các câu thoại của từng khúc cua và từng mối nguy hiểm.</li>
+<li>Chiến đấu: cú đánh sắp tới và ai đang nhắm vào bạn. Số giây báo trước, khoảng thời gian để né, số giây giữa các lần báo, âm lượng và các câu thoại.</li>
+<li>Chiến đấu: ngắm bằng tay. Số độ xoay mỗi lần nhấn, hình nón được tính là trúng mục tiêu, độ chính xác cộng thêm khi bạn tự ngắm, nhịp, âm lượng và cao độ của tiếng tách, và câu thoại của lần đầu tiên.</li>
+</ul>
+<p>Trong Các hồ sơ trợ giúp của trình hướng dẫn, trợ giúp ngắm bắn nhận giá trị mới, ngắm bằng tay.</p>
 <h3>Những điều người chơi yêu cầu (1.8.3): người yêu, mệnh lệnh, đồng minh, phòng điều chế, lính cứu hỏa, cáng, đám cưới và băng đảng</h3>
 <p>Nằm trong foro_183c.json, với một mục chỉ có một phần tử, được nhóm như sau: trong Người yêu của bạn, trên xe của họ, số phút buổi hẹn được dời khi các bạn đến trễ, số giây gần như đứng yên trước khi nhận xét về kẹt xe, bán kính của một cuộc đấu súng và số giây họ lái vội; trong Mệnh lệnh trên xe, người của bạn bắn ở khoảng cách bao nhiêu mét và chính xác đến đâu theo mặc định, khi yểm trợ bạn và khi bắn qua cửa sổ, độ chính xác còn lại của kẻ thù khi người của bạn cúi xuống và những người đang chờ lên xe lại ở khoảng cách bao nhiêu mét; trong Đồng minh của bạn và cảnh sát, phần mức truy nã bạn chịu khi họ tự vệ và bao lâu thì thông báo một lần; trong Phòng điều chế cháy khi không có bạn, xác suất bạn bị liên hệ, xác suất cộng thêm nếu người nấu không trung thành, số điểm truy nã và khoảng cách được tính là bạn có mặt; trong Lính cứu hỏa và cáng, số giây dùng vòi để dập một báo động và thời gian để đưa người bị thương lên hoặc xuống; trong Đám cưới ở nhà thờ, tâm trạng, độ thân thiết, uy tín và số giờ của đám cưới tôn giáo của người đã kết hôn. Trong Câu nói, mọi điều được nói ra, kèm các chỗ trống. Ngoài ra, mỗi bài giảng trong thánh lễ có trường «Bài Phúc Âm đọc trước đó», để bài giảng hợp với nó.</p>
 <h3>Lịch trình trên điện thoại, gợi ý cho lúc này, điểm đánh dấu, tốc độ cố định, bắn loạt, kẻ địch bị khóa mục tiêu và màu của cửa sổ</h3>
 <p>Chúng nằm trong agenda_ayudas.json (1.8.3). Lịch trình trên điện thoại: con số và câu nói: số ngày hiển thị, số phút báo trước (với tùy chọn mặc định và khi báo sớm hơn), giờ thông báo việc chỉ có ngày, số phút việc đã bắt đầu vẫn còn hiển thị, số ngày hiển thị các buổi diễn, số lời nhắc tối đa, và bao nhiêu gợi ý được đưa ra và tìm trong phạm vi bao nhiêu mét; cùng các câu nói của nó, với {minutos}, {texto}, {n} và {cuando}. Gợi ý cho lúc này: một danh sách, được trộn theo mã định danh; mỗi gợi ý có điều được gợi ý, các loại địa điểm (nơi gần nhất đang mở cửa; mision gợi ý nhiệm vụ cốt truyện gần nhất), từ mấy giờ đến mấy giờ (trên 24 là qua nửa đêm), số tiền cần mang theo tối thiểu và tối đa, mức sức khỏe mà dưới đó thì được gợi ý, một nhu cầu của đời sống chân thực và từ mức nào, có phải chỉ khi cầm lái, đi bộ hoặc khi xe bị hư hỏng, có phải chỉ khi không bị truy nã, không mang súng hoặc ở những nơi của bạn, và mức ưu tiên; bỏ chọn Được gợi ý trong một bản mod để loại bỏ một mục có sẵn. Điểm đánh dấu cá nhân: con số và câu nói: khoảng cách (mét) để hiện trên radar, số điểm tối đa và số điểm được chuyển cho bạn đang chờ tối đa. Tốc độ cố định, bắn loạt và kẻ địch bị khóa mục tiêu: con số và câu nói: mỗi nấc tăng giảm của tốc độ cố định, tốc độ tối thiểu có thể cố định và mức phanh để giảm xuống tốc độ đó; dưới mức máu nào, tính theo phần trăm, là bị thương nhẹ, bị thương nặng hoặc sắp gục, và cao độ âm trúng đích khi còn nguyên máu và khi sắp gục; cùng các câu nói cho mỗi tình trạng. Màu của cửa sổ cho người thị lực kém: một mục cho mỗi phối màu của Tùy chọn (như mọi khi, vàng trên nền đen, trắng trên nền xanh lam, đen trên nền trắng và trắng trên nền đen), với màu nền, màu chữ, màu tiêu đề, màu của dòng trạng thái và màu nền của dòng trạng thái, dạng #rrggbb.</p>
+<h3>Nhân chứng, đối thủ, bằng chứng và đường phố biết nhớ (1.8.3)</h3>
+<p>Chúng nằm trong crimen_memoria.json, với mười ba phần:</p>
+<ul>
+<li>Các nhân chứng bỏ chạy: con số và câu thoại. Số giây để đuổi kịp họ, tốc độ và khoảng cách của họ, ai không bỏ chạy, giá để mua chuộc họ, xác suất dọa được họ, cách nói họ là ai và tất cả các câu thoại.</li>
+<li>Các đối thủ nhớ đến bạn: con số và câu thoại. Có thể có bao nhiêu đối thủ tùy theo tùy chọn, khi nào họ quay lại, sức bền cộng thêm, chuyện gì xảy ra trong tù và các câu thoại.</li>
+<li>Các đối thủ: cuộc chạm trán kết thúc ra sao và biệt danh của họ. Mỗi cách một mục: bằng súng, bằng dao, bằng đòn đánh, bị xe tông, bằng vụ nổ và bằng cuộc chiến kế vị. Mỗi mục cho biết bạn đã làm gì với họ, biệt danh nam và nữ của họ, và họ nói gì khi quay lại.</li>
+<li>Các đối thủ: ai có thể là đối thủ. Thành viên băng đảng, sát thủ thuê và cảnh sát tham nhũng: loại người và họ quay lại cùng loại kẻ thù nào.</li>
+<li>Bằng chứng phạm tội: con số và câu thoại. Khi nào cảnh sát tìm ra chúng, găng tay, hối lộ, đốt xe, sức nặng trong phiên tòa, các loại cơ sở có camera, và các câu thoại của radio và của vụ án.</li>
+<li>Những sự việc thành phố còn nhớ. Mỗi sự việc cho biết nó có phải một vụ ra tay lớn không, để lại bằng chứng gì, sự giám sát tăng bao nhiêu, có tin đồn và gia đình nạn nhân không, và ba phiên bản của nó: nguyên văn, phóng đại và giảm nhẹ.</li>
+<li>Tin đồn đường phố: con số và câu thoại. Có bao nhiêu tin đồn, sự lãng quên, cách chúng được nghe thấy, các khu phố hay phóng đại hoặc giảm nhẹ, chuyện ngồi lê đôi mách, bán tin và cải chính, và gia đình nạn nhân.</li>
+<li>Các âm mưu của băng đảng: con số và câu thoại. Khi nào chúng âm mưu, các manh mối, hối lộ, cái bẫy, ra tay trước, trùm băng và cuộc chiến kế vị.</li>
+<li>Tuần của các đầu mối gom hàng: con số và câu thoại, và Tuần của các đầu mối gom hàng: các mẫu. Mỗi mẫu cho biết nó nhân lên bao nhiêu vào mỗi ngày trong tuần, yếu tố may rủi, và mẫu nào đến sau, kèm trọng số.</li>
+<li>Sự giám sát ngầm: con số và câu thoại. Những gì làm nó tăng và giảm, các ngưỡng của tiếng còi và của xe ngụy trang, các mẫu xe và tên của nó.</li>
+<li>Các nhóm trong thành phố: con số và câu thoại, và Các nhóm trong thành phố. Mỗi nhóm cho biết các khu phố của mình, những gì họ thích và không thích, viết dạng sự_việc=trọng_số, đối thủ của họ, ân huệ và giá của nó, và cách họ chào hỏi.</li>
+</ul>
+<p>Trong hồ sơ của mỗi địa điểm có một trường mới, Có camera an ninh: có, không hoặc, để trống, theo loại địa điểm của nó. Và trong Đồ vật có một món mới, Găng tay lao động, được bán ở Cửa hàng kim khí Hierro.</p>
+<h3>Bí mật và ân huệ của giới quyền lực, và chính trị địa phương (1.8.3)</h3>
+<p>Chúng nằm trong poder.json, với bảy phần:</p>
+<ul>
+<li>Bí mật và ân huệ: con số và câu thoại. Người chỉ điểm, ghi âm, tố cáo và trả thù, những gì báo chí trả, từ mức độ nghiêm trọng nào thì một người bị hạ bệ, số ngày người đó bị ảnh hưởng, người thay thế, các ân huệ được giữ lại, sự giúp đỡ trong phiên tòa, giấy phép, phiếu bầu trong phiên họp toàn thể, kẻ tống tiền chính bạn và tất cả các câu thoại.</li>
+<li>Những người có quyền lực. Tên, là nam hay nữ, chức vụ, cái giá, nỗi sợ, tính cách, sức chịu đựng, các ân huệ có thể làm, xuất hiện từ đâu và đi đâu, chương trình hành động nếu ra tranh cử thị trưởng, các bí mật cùng mức độ nghiêm trọng, và những người thay thế.</li>
+<li>Tính cách của những người có quyền lực: xác suất tố cáo, trả thù và nhận hối lộ.</li>
+<li>Những ân huệ có thể nhờ: cách nói và tác dụng của từng ân huệ trong sáu ân huệ.</li>
+<li>Chính trị địa phương: con số và câu thoại. Bao lâu có bầu cử một lần, chiến dịch tranh cử, tài trợ, mua phiếu, các vụ bê bối, giám sát viên bầu cử, gian lận, phiên họp toàn thể, hối lộ, thay đổi chức vụ và giá, tin tức, ai cầm quyền lúc bắt đầu, những cơ sở nào đóng cửa tùy theo hội đồng thành phố và những địa điểm nào ở cảng có camera.</li>
+<li>Các chương trình hành động của ứng cử viên: khẩu hiệu và những gì chúng thay đổi: tuần tra, thuế, giờ đóng cửa quán bar, camera ở cảng, giấy phép và giá cả.</li>
+<li>Các quy định của phiên họp toàn thể: những thứ như trên, cùng số ngày mỗi quy định kéo dài và số phiếu tùy theo ai cầm quyền.</li>
+</ul>
+<p>Trong các nhiệm vụ, các bước loại dar có thêm hai trường: Bí mật mà họ biết được, viết dạng người:bí_mật, và Ai thắng cuộc bầu cử. Còn các lựa chọn của quyết định có Bí mật dùng để quyết định và Làm gì với nó: tống tiền, đưa lên báo hoặc bán cho người khác. Bảy nhiệm vụ của Thùng phiếu, chương 17, nằm trong misiones_urna.json: được sao chép từ trò chơi gốc như các nhiệm vụ khác.</p>
+<h3>Thời tiết, tin tức và lễ hội (1.8.3)</h3>
+<p>Chúng nằm trong mundo_cuenta.json, với mười bốn phần:</p>
+<ul>
+<li>Người dẫn chuyện về các sự việc và sự yên ắng: con số và câu thoại. Mỗi người dẫn chuyện chờ bao lâu, đường cong leo thang và quãng nghỉ của nó, số phút yên ắng và những gì cần yên ắng. Và Các người dẫn chuyện và lời chào buổi sáng của họ: tên, âm thanh và các câu thoại của từng người.</li>
+<li>Báo buổi sáng: con số và câu thoại. Giá cả, sự phóng đại và sai sót, các tác động, tòa soạn, mua báo, tên các chuyên mục và cách họ mô tả bạn.</li>
+<li>Tờ báo: các tiêu đề. Mỗi tiêu đề cho biết chuyên mục, nguồn gốc, thống kê hoặc loại, bao nhiêu lần, tác động, có nói về bạn không, có lên trang nhất không, và các tiêu đề bình thường và phóng đại.</li>
+<li>Tờ báo: tung tin nhằm vào ai. Các tiêu đề, tác động, cái giá, và mức thay đổi về uy tín và danh tiếng.</li>
+<li>Tọa đàm trên radio: con số và câu thoại (giờ phát, danh tiếng và uy tín, thính giả và những gì họ nói), và Tọa đàm: điều bạn nói khi gọi điện (nội dung, câu trả lời, và mức thay đổi về danh tiếng và uy tín).</li>
+<li>Biên niên sử của Puerto Bravo: con số và câu thoại; Biên niên sử: các cột mốc, với thống kê, các con số và câu thoại của chúng; và Biên niên sử: các danh hiệu của một cuộc đời, với danh hiệu và các dấu giới tính của nó, mô tả, các điều kiện và mức ưu tiên.</li>
+<li>Khí hậu và các mùa: con số và câu thoại. Mỗi mùa kéo dài bao lâu cho cả thành phố, vùng nông thôn và việc săn bắn; các xác suất, dự báo, còi báo động, sóng biển, vũng nước, cướp bóc, nhà để xe, bảo hiểm, kẻ móc túi và bóng râm.</li>
+<li>Khí hậu: các kiểu thời tiết. Tên, những gì phím T đọc, các thông báo, âm thanh, những gì nó mang lại, tần suất xuất hiện trong mỗi mùa, kéo dài bao lâu và các tác động của nó.</li>
+<li>Các mùa trong thành phố: thông báo, không khí, người đi đường, giao thông, đồ ăn, tuần tra, kẻ móc túi và bãi biển.</li>
+<li>Các lễ hội trong lịch: thị trấn, địa điểm, mùa và ngày, hoặc nhà thờ, giờ, thông báo, các câu thoại, âm thanh, người đi đường, tuần tra, kẻ móc túi và quầy hàng.</li>
+</ul>
+<h3>Tâm trí và cuộc sống tiếp diễn (1.8.3)</h3>
+<p>Chúng nằm trong mente_vida.json, với mười hai phần:</p>
+<ul>
+<li>Tiếng nói bên trong và suy nghĩ: con số và câu thoại. Xác suất ai đó che giấu điều gì, các chỗ trống, cái giá để gạt bỏ một ý nghĩ và các câu thoại.</li>
+<li>Giọng nói nội tâm. Tên, âm thanh, sức mạnh của nó phụ thuộc vào gì, từ mức sức mạnh nào thì mở ra một câu trả lời, nó nhận ra điều gì, câu trả lời và tác động của nó, và các câu thoại của nó ở mỗi thời điểm.</li>
+<li>Suy nghĩ. Nảy sinh từ đâu, từ mức nào, bao nhiêu ngày để hình thành, lợi thế, gánh nặng và các tác động của nó.</li>
+<li>Căng thẳng: con số, sự việc và câu thoại. Các ngưỡng, mức giảm mỗi giờ, hệ số nhân nhẹ và mạnh, di chứng, trị liệu, các địa điểm có trị liệu và danh sách các âm thanh gây căng thẳng hoặc làm dịu, viết dạng disparo_=2 hoặc tomar_copa=-6.</li>
+<li>Các cách đối phó với một cơn khủng hoảng. Mức xoa dịu, cái giá, số giờ, âm thanh, điều kiện và thói quen đi kèm, với lợi thế, gánh nặng và các tác động của nó.</li>
+<li>Nhật ký cá nhân: câu thoại.</li>
+<li>Sở thích và sinh nhật: con số và câu thoại; và Sở thích và chủ đề trò chuyện: cách nói, bạn nói gì với họ, và món quà cùng kế hoạch đi kèm.</li>
+<li>Quần áo bẩn và mùi cơ thể: con số và câu thoại, với các tiệm giặt và các loại mặt đất làm dính bùn; và Các vết bẩn trên quần áo: các âm thanh gây ra chúng, khoảng cách, số lượng, xác suất, có tố giác bạn không và những gì người ta bình luận.</li>
+<li>Già đi, di chúc và người kế nghiệp: con số và câu thoại. Tuổi, số ngày mỗi năm, các độ tuổi có tác động, giá của công chứng viên, việc thừa kế các kỹ năng, tang chế và các văn phòng công chứng.</li>
+<li>Người hâm mộ và báo lá cải: con số và câu thoại.</li>
+</ul>
+<p>Các sản phẩm của cửa hàng có một trường mới, Số giờ lưu hương, nếu đó là nước hoa.</p>
+<h3>Các đòn đánh, nghề nghiệp và đơn đặt hàng (1.8.3)</h3>
+<p>Chúng nằm trong golpes_oficios.json, với hai mươi ba phần. Các phần con số và câu thoại chỉ có một phần tử; các phần còn lại là danh sách. Một bản mod có thể thêm đối thủ, tay đua, đồng phục, vụ án, bản ghi, địa điểm, việc vặt, nghi thức và môn học, hoặc thay đổi những thứ có sẵn bằng cách dùng cùng mã định danh.</p>
+<ul>
+<li>Chuẩn bị vụ ra tay bằng cách lắng nghe: Chuẩn bị vụ ra tay bằng cách lắng nghe: con số và câu thoại; Những thứ được ghi hình trong một buổi trinh sát; Các kế hoạch đột nhập của một vụ ra tay; và Các nơi thực hiện buổi trinh sát.</li>
+<li>Đồ hóa trang và đồng phục: con số và câu thoại, và Các bộ đồng phục.</li>
+<li>Đấu dao: con số và câu thoại, và Các đối thủ đấu dao.</li>
+<li>Thám tử tư: Ghi hình và thám tử tư: con số và câu thoại; Các bản ghi theo lớp, mỗi bản có các khoảnh khắc của nó (giây, lớp, âm thanh, câu thoại, có nói thầm không, phía và manh mối); và Các vụ án của thám tử tư.</li>
+<li>Các nơi bị bỏ hoang: con số và câu thoại; Các nơi bỏ hoang, mỗi nơi có các giai đoạn của nó; và Vật liệu cho các nơi bị bỏ hoang.</li>
+<li>Gian lận bảo hiểm: con số và câu thoại.</li>
+<li>Việc vặt của hàng xóm: con số và câu thoại, và Việc vặt của hàng xóm.</li>
+<li>Các nghi thức của nghề: con số và câu thoại, và Các nghi thức của nghề.</li>
+<li>Các môn học lẻ: con số và câu thoại, và Các môn học lẻ, mỗi môn có các câu hỏi của nó.</li>
+<li>Đua xe bất hợp pháp: con số và câu thoại, và Các tay đua của các cuộc đua bất hợp pháp.</li>
+</ul>
+<h3>Đường phố chung giữa người chơi trên máy chủ (1.8.3)</h3>
+<p>Chúng nằm trong servidor_social.json, với chín phần. Máy chủ dùng chúng: chúng đi cùng thế giới của trò chơi, và nếu thiếu, máy chủ dùng bản có sẵn của nó.</p>
+<ul>
+<li>Ghi chú và tiếng vọng của người chơi: số liệu và câu chữ. Một ghi chú có bao nhiêu câu, kéo dài bao lâu, mỗi người chơi để lại được bao nhiêu, nghe thấy từ cách bao nhiêu mét, bao nhiêu phiếu thì bị gỡ và một tiếng vọng kéo dài bao lâu; và những gì được nói khi nghe một ghi chú, một tiếng vọng, khi để lại và khi đánh giá nó.</li>
+<li>Các câu dùng cho ghi chú của người chơi: danh sách cố định dùng để tạo ghi chú.</li>
+<li>Cách ai đó đã gục ngã, dành cho tiếng vọng của họ: cách nói từng nguyên nhân (một người chơi khác, cảnh sát, nước, một tai nạn, đường phố).</li>
+<li>Chợ cá nhận đơn đặt hàng: số liệu và câu chữ. Số đơn mỗi người chơi, thời hạn, tổng tối đa và thời gian chờ giữa các đơn, và những gì được nói ở mỗi bước.</li>
+<li>Những gì có thể đặt hàng ở chợ cá: mỗi mặt hàng, là một đồ vật hoặc một loại hàng hóa, tên số nhiều của nó, giá thấp nhất và cao nhất và số lượng tối đa.</li>
+<li>Bản tin kinh tế: con số và câu thoại. Ngày và giờ của bản tin, một mức giá dao động bao nhiêu và thay đổi tối đa bao nhiêu mỗi lần, bao nhiêu lần bán của mỗi người chơi mỗi giờ được tính, và các câu thoại của radio.</li>
+<li>Các mặt hàng chợ đen: mỗi mặt hàng được tính ở đâu (xe ăn trộm ở bãi phá dỡ hoặc đồ ăn trộm ở các tiệm cầm đồ), giới hạn theo phần trăm của nó và số lần bán trong một tuần bình thường.</li>
+<li>Sự kiện theo mùa: số liệu và câu chữ, và Các sự kiện theo mùa do người điều hành máy chủ phát động: mỗi sự kiện có tác động riêng (truy nã, chuyến hàng hoặc tiền thưởng), giá trị, thời lượng, mục tiêu chung của mọi người, thị trấn, các loại địa điểm của chuyến hàng, các công việc có tiền thưởng và mức trần của chúng, và những gì đài phát thanh lậu nói khi bắt đầu và khi kết thúc.</li>
+</ul>
 <h3>Vũ khí: nơi mua sắm</h3>
 <p>Trường Nơi mua sắm của một vũ khí chọn loại địa điểm bán vũ khí đó: cửa hàng súng, cửa hàng bách hóa hoặc tiệm cầm đồ. Nếu không đặt giá trị, vũ khí được bán trong cửa hàng súng. Đạn dược luôn được mua ở cửa hàng súng bất kể vũ khí được bán ở đâu. Hộp kiểm Không gắn được ống giảm thanh sẽ loại bỏ nâng cấp đó cho vũ khí này. Và mỗi vũ khí cần có âm thanh riêng: hãy chọn một âm thanh có sẵn của trò chơi hoặc đặt tệp âm thanh của bạn vào thư mục âm thanh như cẩm nang âm thanh giải thích.</p>
 <h3>Hơi cay và biến cố ban đêm</h3>
@@ -484,6 +586,18 @@ li { margin-bottom: .3em; }
 <li>Đua thể thao: các nội dung, giải thưởng và kỷ lục: mỗi nội dung cho biết nơi đăng ký, lệ phí đăng ký, các chặng, chạy bộ, đạp xe hoặc bơi, các đối thủ, giải thưởng và kỷ lục.</li>
 </ul>
 <p>Có bốn loại địa điểm mới: Bowling; Câu lạc bộ thể thao: quần vợt và đua thể thao; Trường đua ngựa hoặc nhà cái cá cược đua ngựa; và Khu săn bắn. Ngoài ra, một địa điểm có thể cho biết, trong Các trò chơi giải trí có ở đây, nó có những trò nào và, nếu là nơi cá cược, Các cuộc đua được theo dõi trực tiếp hay không. Và trong Các kế hoạch hẹn hò, nội dung người lớn 18+, một kế hoạch có thể là một trò chơi, với Đây là một trò chơi giải trí: buổi hẹn bắt đầu bằng một ván đấu, như với bowling.</p>
+<h3>Trò chơi bàn, karaoke, giải đấu và chế độ lưu (1.8.3)</h3>
+<p>Chúng nằm trong ocio_mesa.json, với chín phần, đứng sau các phần giải trí:</p>
+<ul>
+<li>Trò chơi bàn: con số và câu thoại. Các lá bài của brisca và tute, điểm và lời tố của mus, quân cờ và giải thưởng của parchís, mỗi cấp độ sai bao nhiêu, cờ vua suy tính bao nhiêu ở mỗi cấp độ, số giờ, tinh thần, độ thân thiết, tình bạn và tình cảm; các câu thoại của con cái, bạn bè và người yêu của bạn, và các câu thoại của ám hiệu.</li>
+<li>Trò chơi bàn: trò nào, ở đâu và luật chơi. Các loại và địa điểm chơi từng trò, tiền cược, có chơi ở nhà không, phần giải thích và toàn bộ luật chơi.</li>
+<li>Trò chơi bàn: đối thủ và mức độ của họ. Tên, giới tính, cấp độ, tính cách, các trò chơi và lời chào.</li>
+<li>Trò chơi bàn: tính cách và câu thoại của họ. Cách nói, và các câu thoại khi ngồi vào bàn, khi chơi hay hoặc dở, khi thắng, khi thua và khi tố.</li>
+<li>Karaoke: con số, câu thoại và nơi có; và Karaoke: các bài hát, mỗi bài có tên hư cấu, phong cách, nền nhạc, số nhịp mỗi phút và mẫu nốt hoặc mật độ nốt của nó.</li>
+<li>Giải đấu: con số và câu thoại; và Giải đấu: lịch, địa điểm và giải thưởng, mỗi giải có trò chơi, các địa điểm, bao nhiêu ngày một lần, giờ, lệ phí đăng ký, các vòng đấu và giải thưởng.</li>
+<li>Lưu ván chơi: các nơi và câu thoại của chế độ khắt khe. Các loại và địa điểm nơi ngủ lại sẽ lưu ván chơi, và lều cắm trại.</li>
+</ul>
+<p>Trong hồ sơ của mỗi địa điểm có hai trường mới: Có karaoke, và Các trò chơi bàn có ở đây.</p>
 <h3>Lồng tiếng cho các nhân vật</h3>
 <p>Các câu thoại được trình đọc màn hình của người chơi đọc lên. Nếu bạn muốn chúng được phát bằng các giọng thu âm thực tế, bạn không cần phải thay đổi bất cứ điều gì trong bản mod: chỉ cần đặt các tệp thu âm vào thư mục giọng nói của trò chơi.</p>
 <ol>

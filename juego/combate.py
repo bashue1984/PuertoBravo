@@ -293,6 +293,7 @@ class Combate:
                 return
             if not self.truco_municion(a):
                 m["cargador"] -= 1
+            self.cm_disparo(x, y)                                # los casquillos quedan en el suelo (pruebas_crimen.py)
             self.app.vibrar(0.35, 0.1, 70)                       # el retroceso en el mando, se acierte o no
             if m.get("silenciador"):                             # con silenciador: un chasquido seco, y nadie se entera
                 self.son(a["sonido"], vol=0.3, tono=random.uniform(1.5, 1.6))
@@ -320,6 +321,11 @@ class Combate:
                 frente = j.veh.rumbo if j.veh else j.rumbo
                 enc = [e for e in cand if abs(M.norm180(M.rumbo_a(e.x - x, e.y - y) - frente)) < 25]
                 o = enc[0] if enc else None
+        if fuego and self.mira_a_mano():                         # apuntando a mano: va adonde mira la mira, sin fijado (amenazas.py, 1.8.3)
+            o = self.mira_blanco(a["alcance"])
+            if o is None:
+                self.mira_fallo(a)
+                return
         if o is None:
             return
         d = self.dist_tiro(o, x, y)                              # volando, la altura también cuenta
@@ -338,7 +344,7 @@ class Combate:
             prob *= 0.75
         if self.cfg["dificultad"] == "facil":
             prob = min(1.0, prob + 0.12)
-        prob = max(0.05, min(1.0, prob + 0.012 * self.nivel("punteria") + self.mod_punteria() + self.vc_punteria()))
+        prob = max(0.05, min(1.0, prob + 0.012 * self.nivel("punteria") + self.mod_punteria() + self.vc_punteria() + self.mira_bonus()))
         if getattr(self, "cubierto", None):
             prob *= 0.85                                         # desde detrás de algo se apunta peor
         if random.random() > prob:
@@ -499,6 +505,7 @@ class Combate:
             self._t_disparo_delito = self.t
             nivel = int(calle.aj("disparos_nivel_max"))
             self.delito(0.4, tr("disparos en la vía pública"), tope=UMBRAL[nivel] - 0.01 if 1 <= nivel <= 4 else None)
+            self.cm_suceso("disparos", x, y)                     # pruebas, rumores, grupos y vigilancia (crimen_memoria.py)
         self.susto_por_tiros(x, y)
 
     def susto_por_tiros(self, x, y, radio=40):
@@ -536,6 +543,7 @@ class Combate:
             if not getattr(p, "inofensivo", False) and not getattr(p, "deportivo", False):
                 self.aviso_ambulancia(p.x, p.y)                  # al rato acude una ambulancia
             if p.tipo == "civil":
+                self.cm_suceso("atropello" if atropello else "homicidio", p.x, p.y, victima=p)      # pruebas, rumores, familia... (crimen_memoria.py)
                 self.delito(3 if atropello else 4, tr("atropello") if atropello else tr("homicidio"))
                 self.decir(tr("Has atropellado a un peatón.") if atropello else tr('{nombre} cae al suelo.').format(nombre=(p.nombre)))
             elif p.tipo == "policia":
@@ -566,6 +574,7 @@ class Combate:
                         self.delito(0.6, tr("matar a quien no te atacaba"))
                 if not sin_guerra:
                     self.guerra_baja(p)
+                self.cm_suceso("abatido", p.x, p.y)              # la calle lo cuenta y los grupos lo opinan (crimen_memoria.py)
             if p.tipo != "civil" and random.random() < 0.6 or random.random() < 0.2:
                 o = Objeto("dinero", tr("Dinero en el suelo"), p.x, p.y)
                 o.valor = random.randint(20, 120) if p.tipo != "civil" else random.randint(5, 50)
@@ -583,10 +592,13 @@ class Combate:
                 p.provocado = True
             if p.tipo == "civil":
                 self.asustar(p, 12, grito=0.0)
+                self.cm_suceso("agresion", p.x, p.y, victima=p)  # rumores y familia (crimen_memoria.py)
                 self.delito(2, "agresión")
-            elif not p.hostil:
-                p.hostil = True
-                p.estado = "ataca"
+            else:
+                self.rv_herido(p, atropello)                     # si sale vivo, puede volver como tu rival (rivales.py)
+                if not p.hostil:
+                    p.hostil = True
+                    p.estado = "ataca"
 
     def danar_jugador(self, dano, origen):
         j = self.j
@@ -683,26 +695,35 @@ class Combate:
         self.quitar_vehiculo(v)
 
     # ---------------------------------------------------------------- delitos
-    def delito(self, puntos, texto=None, siempre=False, tope=None):
+    def delito(self, puntos, texto=None, siempre=False, tope=None, denuncia=False):
         """Un delito que suma «puntos» de búsqueda si alguien lo ve. Con «tope», no deja la cuenta por encima de él: un
-        delito menor no sube la búsqueda pasado cierto nivel."""
+        delito menor no sube la búsqueda pasado cierto nivel. Con «denuncia», lo cuenta un testigo que ha llegado a la
+        policía (testigos.py): ya no hace falta que nadie te vea ahora."""
         j = self.j
         if self.cfg["sin_policia"] or self.truco_sin_busqueda():
             return
         if self.mision and self.mision["def"].get("tutorial"):        # en un tutorial no viene la policía
             return
+        bruto = puntos
         if self.cfg["mod_policia"]:
             puntos *= 1.5
         x, y = self.pos()
-        if not siempre:
-            testigo = any((p.tipo == "civil" and not p.muerto and p.dist(x, y) < 35) or
-                          (p.tipo == "policia" and not p.muerto and p.dist(x, y) < 80) for p in self.personas)
-            testigo = testigo or any(self.es_patrulla(v) and v.dist(x, y) < 80 for v in self.vehiculos)
+        vista = self.cl_vista()                                  # con niebla se ve menos (clima.py)
+        if not siempre and not denuncia:
+            testigo = any((p.tipo == "civil" and not p.muerto and p.dist(x, y) < 35 * vista) or
+                          (p.tipo == "policia" and not p.muerto and p.dist(x, y) < 80 * vista) for p in self.personas)
+            testigo = testigo or any(self.es_patrulla(v) and v.dist(x, y) < 80 * vista for v in self.vehiculos) or self.vg_te_ve(x, y)
             if not testigo:
+                self.vg_sin_testigos(puntos)                     # nadie lo ha visto, pero la policía acaba atando cabos (vigilancia.py)
                 return
+            if self.tm_corre(bruto, texto, tope, x, y):          # quien lo ha visto corre a denunciarte, o no denuncia (testigos.py)
+                return
+            self.pe_apuntar("delito_visto", texto=texto or "")   # lo han visto: mañana sale en el periódico, con tu descripción (periodico.py)
+        elif siempre or denuncia:                                # o te ha denunciado el testigo que corría (testigos.py)
+            self.pe_apuntar("delito_visto", texto=texto or "")
         if self.delito_de_servicio(puntos, texto):               # de servicio como policía: fuerza justificada, o un apercibimiento
             return
-        agente = siempre or any(p.tipo == "policia" and not p.muerto and p.dist(x, y) < 80 for p in self.personas) or any(self.es_patrulla(v) and v.dist(x, y) < 80 for v in self.vehiculos)
+        agente = siempre or denuncia or self.vg_te_ve(x, y) or any(p.tipo == "policia" and not p.muerto and p.dist(x, y) < 80 * vista for p in self.personas) or any(self.es_patrulla(v) and v.dist(x, y) < 80 * vista for v in self.vehiculos)
         puntos = self.hon_delito(puntos, agente, forzado=siempre)      # los vecinos encubren o delatan según cómo te ven (honrado.py)
         if puntos <= 0:
             return
@@ -1023,6 +1044,7 @@ class Combate:
                 p.t_disparo = max(p.t_disparo, 0.6)
                 continue
             p.t_disparo -= dt
+            self.amen_paso(p, cuerpo)                            # el golpe que viene y quién te apunta (amenazas.py, 1.8.3)
             if not cuerpo and p.t_disparo < 0.45 and not getattr(p, "amartillado", False):
                 p.amartillado = True
                 self.son("amartillar", xy=(p.x, p.y), ref=5, maxd=50)
@@ -1034,6 +1056,8 @@ class Combate:
             p.t_disparo = (0.45 if a.get("automatica") else max(1.2, a["cadencia"] * 2.5)) + random.uniform(0, 0.6)
             if cuerpo:
                 self.son(a["sonido"], xy=(p.x, p.y), ref=4)
+                if self.amen_esquivado(p):                       # te has agachado a tiempo: el golpe pasa por encima (amenazas.py)
+                    continue
                 if random.random() < 0.7:
                     self.danar_jugador(a["dano"] * 0.5, (p.x, p.y))
                 continue
@@ -1121,6 +1145,13 @@ class Combate:
         if j.veh:
             self.salir_vehiculo(forzado=True)
         self._fin_persecucion()
+        if self.vs_al_morir():                                   # con la muerte permanente: el testamento y tu heredero (vida_sigue.py)
+            self.transicion = False
+            if self.trabajo:
+                self.terminar_trabajo(None)
+            if self.mision and not self.mision_en_escena():
+                self.fallar_mision(tr("Has muerto."))
+            return
         if self.trabajo:
             self.terminar_trabajo(None)
         coste = min(j.dinero, self.precio("hospital_urgencias", 150))
@@ -1174,7 +1205,7 @@ class Combate:
 
     def coste_multa(self):
         j = self.j
-        return self.precio("multa_estrella", 150) * max(1, j.estrellas) + j.dinero // 20
+        return int((self.precio("multa_estrella", 150) * max(1, j.estrellas) + j.dinero // 20) * self.asig_factor_multas())      # con Derecho práctico, menos (asignaturas.py)
 
     def detener(self, sin_trato=False, rendicion=False):
         """Te detienen. Con «rendicion», te has entregado tú con las manos arriba: con mucha búsqueda, la multa, el calabozo

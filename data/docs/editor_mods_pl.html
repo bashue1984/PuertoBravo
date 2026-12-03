@@ -83,6 +83,14 @@ li { margin-bottom: .3em; }
 <li>Paliwo: cena litra, na ile starcza bak, kiedy ostrzega rezerwa, kanister, pomoc drogowa i litry baku według silnika.</li>
 <li>Interesy przestępcze, w ośmiu sekcjach, po dwie na każdy interes: Eksport samochodów: hala w porcie i Zamówienia eksportowe samochodów; Przemyt morzem i powietrzem: liczby i zdania i Szlaki przemytnicze; Warsztat broni: liczby i zdania i Zamówienia broni od band; oraz Dyskoteka: liczby i zdania i Dyskoteka: DJ, ochrona, muzyka i promocje.</li>
 <li>Czas wolny, w jedenastu sekcjach: Czas wolny: liczby i komunikaty; Czas wolny: w co się gra i gdzie; Czas wolny: rywale i ich charakter; Rzutki: strefy tarczy; Golf: kije; Golf: dołki; Poker: stoły; Konie wyścigowe; Polowanie: zwierzyna i sezony; Licencje i pozwolenia; oraz Wyścigi sportowe: konkurencje, nagrody i rekordy.</li>
+<li>Od wersji 1.8.3 siedem kolejnych sekcji ułatwień dostępu, w accesibilidad.json: latarnia na wprost, cztery strony, pozostałe latarnie i łup; eksploracja dzielnic; ochrona krawędzi; trzy ułatwienia za kierownicą; pilot; nadchodzący cios i kto w ciebie celuje; oraz ręczne celowanie.</li>
+<li>Gry planszowe, karaoke, turnieje i tryb zapisu, od wersji 1.8.3, w dziewięciu sekcjach, w ocio_mesa.json.</li>
+<li>Świadkowie, rywale, dowody, plotki, spiski, paserzy, czujność w tle i grupy miejskie, od wersji 1.8.3, w trzynastu sekcjach, w crimen_memoria.json.</li>
+<li>Narrator zdarzeń, gazeta, audycja dyskusyjna, kronika, klimat, pory roku i święta, od wersji 1.8.3, w czternastu sekcjach, w mundo_cuenta.json.</li>
+<li>Głosy wewnętrzne, stres, dziennik, upodobania i urodziny, brudne ubrania, starzenie się i fani, od wersji 1.8.3, w dwunastu sekcjach, w mente_vida.json.</li>
+<li>Skoki, fachy i zlecenia, od wersji 1.8.3, w dwudziestu trzech sekcjach, w golpes_oficios.json.</li>
+<li>Sekrety i przysługi wpływowych ludzi oraz polityka miejska, od wersji 1.8.3, w siedmiu sekcjach, w poder.json; a misje z rozdziału Urna w misiones_urna.json.</li>
+<li>Ulica między graczami na serwerze: notatki, echa, targ zleceń, biuletyn i wydarzenia sezonowe, od wersji 1.8.3, w dziewięciu sekcjach, w servidor_social.json.</li>
 <li>Rozdziały historii.</li>
 <li>Mapy: całe miejscowości, z dzielnicami, ulicami i wyspami.</li>
 <li>Do treści dla dorosłych: osoby, zajęcia, prezenty i substancje. Przy każdej osobie jest, czy to mężczyzna, czy kobieta: przy opcji Pociągają mnie osoby, która nie pociąga gracza, nie można zaprosić na romantyczną randkę. Bez tej informacji dotyczy każdego.</li>
@@ -414,10 +422,104 @@ li { margin-bottom: .3em; }
 <p>Są w aliento_motos.json, w trzech sekcjach z jednym elementem. Zmęczenie biegiem: liczby i zdania: w Oddech, ile zużywa się na sekundę biegu (oddech wynosi od 0 do 100), ile odzyskuje się idąc i stojąc, ostrzeżenie, moment, od którego można znów biec, ile dodaje każdy poziom kondycji, co zmienia uraz i adrenalina ucieczki; w Zależnie od opcji, zużycie i regeneracja przy małej i dużej wytrzymałości; w Oddychanie, jak często słychać oddech, jak zmieniają go wolna i szybka częstotliwość oraz cicha i głośna głośność, i ton bohaterki. Upadek z motocykla i kask: liczby i zdania: w Upadek, prędkość, od której spadasz, obrażenia, metry, na które cię wyrzuca, i kiedy doznajesz urazu; w Zależnie od opcji, co zmieniają upadki lekkie i realistyczne; w Kask, obrażenia i urazy, którym zapobiega; w Listy, klasy masy, z których spadasz (moto i bici), pojazdy, z których nie (buggy), nowe motocykle, które pojawiają się na ulicach tylko z ich opcją, i przedmiot, który służy za kask (casco_moto, w Przedmiotach). Zdania używają {vehiculo} lub {Vehiculo}. Drzwi pasażerów: liczby: opóźnienie pierwszych drzwi, odstęp między kolejnymi, ile najwyżej słychać w samochodzie i na motocyklu oraz pasażerowie na każdym przystanku autobusu. W Pojeździe pole Jest jednośladem traktuje go jak motocykl (bez drzwi i pasów, a przy zderzeniu spadasz), nawet jeśli silnik tego nie mówi, a Jedzie tak samo po ziemi, trawie i piasku sprawia, że nie zwalnia poza asfaltem, jak motocykl turystyczny.</p>
 <h3>Ułatwienia dostępności i profile kreatora</h3>
 <p>Są w accesibilidad.json. Ułatwienia dostępności: liczby, listy i zdania ma jeden element: w Test słuchawek, z ilu metrów słychać każdą stronę i przerwa między nimi; w Szybkość i czas, najniższa szybkość gry i najwyższy dodatkowy czas, jakie można ustawić; w Refleks, wynik minigry rozwiązanej samej (50 to ani dobrze, ani źle); w Listy, szybkości i czasy oferowane w Opcjach oraz które minigry refleksowe mogą rozwiązywać się same (marinero, laboratorio i pulsos); oraz zdania. Profile ułatwień kreatora to lista: każdy profil ma identyfikator, nazwę, opis i opcje, które ustawia: poziom trudności, celowanie, jazdę, ile gra wyjaśnia, kondycję, upadki z motocykla i eskortę (bez wartości nie zmienia), ułatwienia tak albo nie oraz szybkość gry i dodatkowy czas. Z identyfikatorem jednego z profili gry (todas, equilibrado albo sin_red) zastępuje go; z innym zostaje dodany. Szybkość nigdy nie przekracza 100.</p>
+<p>Od wersji 1.8.3 accesibilidad.json ma siedem kolejnych sekcji, każdą z jednym elementem:</p>
+<ul>
+<li>Orientacja: latarnia na wprost, cztery strony, pozostałe latarnie i łup. Ile stopni liczy się jako na wprost, opóźnienie i głośność jej tonu; dla czterech stron, do ilu metrów się patrzy, przerwa między jedną stroną a drugą, skala odległości i waga każdej rzeczy: wróg, misja, cel podróży, twój pojazd, twoi ludzie, znacznik, miejsce, przedmiot, osoba i pojazd (przy zerze ta rzecz się nie pojawia); sekundy i metry pozostałych latarni; głośność łupu; oraz nazwy czterech stron i ich zdania.</li>
+<li>Orientacja: eksploracja dzielnic. Jak często sprawdza się, po czym idziesz, najmniejsza i największa nagroda, ilu dzielnic wymaga osiągnięcie Chodzący przewodnik po ulicach, głośność stuknięcia przy każdej nowej ulicy i jej zdania.</li>
+<li>Orientacja: ochrona krawędzi. Metry ostrzeżenia przed wodą i torami, ile razy i w ciągu ilu sekund trzeba nalegać, sekundy między ostrzeżeniami, ile metrów liczy się jako peron, z ilu metrów pociąg i tramwaj są niebezpieczne, z ilu metrów od nabrzeża wpadasz do wody i czy pad wibruje. Oraz podłoża na skraju wody (nabrzeże i piasek), rodzaje miejsc z peronem i zdania.</li>
+<li>Za kierownicą: pas, odliczanie i hamowanie. Siła, progi, sekundy między stuknięciami, głośności, prędkość na zakręcie i metry każdego z trzech ułatwień, oraz zdanie przy pierwszym razie.</li>
+<li>Za kierownicą: kopilot w wyścigach i pościgach. Przerwa między ostrzeżeniami, wyprzedzenie, stopnie każdego rodzaju zakrętu, metry, przy których mówi o dwóch zakrętach razem, i metry niebezpieczeństw; jak mówi o stronach, jego nazwa, gdy nikt z tobą nie jedzie, oraz zdania każdego zakrętu i każdego niebezpieczeństwa.</li>
+<li>Walka: nadchodzący cios i kto w ciebie celuje. Sekundy ostrzeżenia, okno na unik, sekundy między ostrzeżeniami, głośności i zdania.</li>
+<li>Walka: ręczne celowanie. O ile stopni obraca każde naciśnięcie, stożek liczony jako cel, dodatkowa celność za to, że celujesz sam, tempo, głośność i ton kliknięcia, oraz zdanie przy pierwszym razie.</li>
+</ul>
+<p>W Profilach ułatwień kreatora pomoc w celowaniu przyjmuje nową wartość: ręcznie.</p>
 <h3>O co prosili gracze (1.8.3): druga połówka, rozkazy, sojusznicy, laboratorium, strażak, nosze, ślub i bandy</h3>
 <p>Jest w foro_183c.json, w sekcji z jednym elementem, pogrupowanej tak: w Twoja druga połówka, w swoim aucie, o ile minut przesuwa się randka, gdy się spóźniacie, ile sekund prawie w miejscu, zanim skomentuje korek, promień strzelaniny i ile sekund jedzie w pośpiechu; w Rozkazy w pojeździe, z ilu metrów i z jaką celnością strzelają twoi domyślnie, gdy cię osłaniają i przez okno, jaka celność zostaje wrogom, gdy twoi się schylą, i z ilu metrów czekający wsiadają z powrotem; w Twoi sojusznicy i policja, jaka część poszukiwań spada na ciebie, gdy się bronią, i jak często się o tym mówi; w Laboratorium, które płonie bez ciebie, prawdopodobieństwo, że cię powiążą, dodatkowe, jeśli kucharz nie jest lojalny, punkty poszukiwań i z ilu metrów liczy się, że jesteś na miejscu; w Strażak i nosze, ile sekund węża trzeba, żeby ugasić zgłoszenie, i ile trwa wkładanie lub wyjmowanie rannego; w Ślub kościelny, nastrój, sympatia, prestiż i godziny ślubu kościelnego osób już po ślubie. W Frazach wszystko, co się mówi, z miejscami do wstawienia. Poza tym każde kazanie na mszy ma pole „Ewangelia czytana przed nim”, żeby homilia do niej pasowała.</p>
 <h3>Terminarz w telefonie, pomysły na teraz, znaczniki, stała prędkość, seria, namierzony wróg i kolory okna</h3>
 <p>Są w agenda_ayudas.json (1.8.3). Terminarz w telefonie: liczby i zdania: dni widoczne w terminarzu, ile minut wcześniej przypomina (przy opcji domyślnej i z większym wyprzedzeniem), godzina przypomnienia o tym, co ma tylko dzień, ile minut jeszcze widać to, co już się zaczęło, dni przedstawień, które widać, najwięcej przypomnień oraz ile pomysłów się proponuje i na ile metrów się ich szuka; i jego zdania, z {minutos}, {texto}, {n} i {cuando}. Pomysły na teraz: lista, łączona według identyfikatora; każdy pomysł ma to, co się proponuje, rodzaje miejsc (najbliższe otwarte; mision proponuje najbliższą misję fabularną), od której i do której godziny (powyżej 24 przechodzi za północ), pieniądze, które trzeba mieć przy sobie, co najmniej i najwyżej, zdrowie, poniżej którego się go proponuje, potrzebę z realistycznego życia i od jakiego poziomu, czy tylko za kierownicą, pieszo albo z uszkodzonym pojazdem, czy tylko bez poszukiwania, bez broni palnej albo w twoich miejscach, i priorytet; odznacz Proponowany w modzie, żeby usunąć jeden z domyślnych. Własne znaczniki: liczby i zdania: od ilu metrów pojawiają się w radarze, ile najwyżej i ile przesłanych najwyżej czeka. Stała prędkość, seria i namierzony wróg: liczby i zdania: o ile podnosi się i obniża stała prędkość, najmniejsza, którą można ustawić, i jak mocno hamuje, żeby do niej zejść; poniżej jakiego życia, w procentach, wróg jest trafiony, ciężko ranny albo bliski upadku, i ton trafienia przy wrogu nietkniętym i bliskim upadku; i zdania każdego stanu. Kolory okna dla słabowidzących: jeden wpis na każdy zestaw z Opcji (zwykłe, żółty na czarnym, biały na niebieskim, czarny na białym i biały na czarnym), z kolorem tła, tekstu, tytułu, paska stanu i tła paska stanu, w zapisie #rrggbb.</p>
+<h3>Świadkowie, rywale, dowody i ulica, która pamięta (1.8.3)</h3>
+<p>Są w crimen_memoria.json, w trzynastu sekcjach:</p>
+<ul>
+<li>Świadkowie, którzy uciekają: liczby i zdania. Sekundy na dogonienie, jego prędkość i odległość, kto nie ucieka, ile kosztuje zapłacenie mu, prawdopodobieństwa, że się przestraszy, jak się mówi, kim jest, i wszystkie zdania.</li>
+<li>Rywale, którzy cię pamiętają: liczby i zdania. Ilu może ich być zależnie od opcji, kiedy wracają, dodatkowa wytrzymałość, co dzieje się w więzieniu, i zdania.</li>
+<li>Rywale: jak skończyło się spotkanie i ich przezwiska. Po jednym na każdy sposób: od kuli, od noża, od ciosu, od potrącenia, od wybuchu i od wojny o sukcesję. Każdy mówi, co mu zrobiono, jego przezwiska męskie i żeńskie, i co mówi, gdy wraca.</li>
+<li>Rywale: kto może nim być. Członkowie band, płatni zabójcy i skorumpowani policjanci: rodzaj osoby i z jakim rodzajem wroga wraca.</li>
+<li>Dowody zbrodni: liczby i zdania. Kiedy policja je znajduje, rękawice, łapówki, spalenie samochodu, waga w procesie, rodzaje lokali z kamerą, oraz zdania z radia i ze sprawy.</li>
+<li>Zdarzenia, które miasto pamięta. Każde zdarzenie mówi, czy to duży skok, jakie dowody zostawia, o ile rośnie czujność, czy jest plotka i rodzina, oraz swoje trzy wersje: dokładną, przesadzoną i złagodzoną.</li>
+<li>Plotki ulicy: liczby i zdania. Ile ich jest, zapominanie, jak się je słyszy, dzielnice, które przesadzają albo łagodzą, plotkarze, sprzedawanie i dementowanie, oraz rodzina ofiary.</li>
+<li>Spiski gangów: liczby i zdania. Kiedy spiskują, tropy, łapówka, pułapka, uprzedzenie ich, szef i wojna o sukcesję.</li>
+<li>Tydzień paserów: liczby i zdania oraz Tydzień paserów: wzorce. Każdy wzorzec mówi, przez co mnoży każdy dzień tygodnia, losowość i jaki wzorzec przychodzi potem, z wagami.</li>
+<li>Czujność w tle: liczby i zdania. Co ją podnosi i obniża, progi syren i nieoznakowanego samochodu, jego modele i nazwa.</li>
+<li>Grupy miejskie: liczby i zdania oraz Grupy miejskie. Każda grupa mówi o swoich dzielnicach, o tym, co lubi, a czego nie, zapisanym jako zdarzenie=waga, o swoim rywalu, przysłudze i jej cenie, i o tym, jak się wita.</li>
+</ul>
+<p>W karcie każdego miejsca jest nowe pole, Ma kamerę monitoringu: tak, nie albo, bez wartości, to, co mówi jego rodzaj. A w Przedmiotach jest nowy: Rękawice robocze, do kupienia w miejscu Sklep żelazny Hierro.</p>
+<h3>Sekrety i przysługi wpływowych ludzi oraz polityka miejska (1.8.3)</h3>
+<p>Są w poder.json, w siedmiu sekcjach:</p>
+<ul>
+<li>Sekrety i przysługi: liczby i zdania. Informator, nagrywanie, donos i zemsta, ile płaci prasa, od jakiej wagi ktoś upada, dni, przez które pozostaje osłabiony, następca, zachowane przysługi, pomoc w procesie, licencje, głosy na sesji rady, ten, kto szantażuje ciebie, i wszystkie zdania.</li>
+<li>Osoby u władzy. Imię, czy to mężczyzna, czy kobieta, stanowisko, cena, strach, charakter, wytrzymałość, przysługi, które może wyświadczyć, skąd się bierze i dokąd idzie, program, jeśli kandyduje na burmistrza, sekrety z ich wagą oraz następcy.</li>
+<li>Charaktery osób u władzy: prawdopodobieństwo donosu, zemsty i przyjęcia łapówki.</li>
+<li>Przysługi, o które można prosić: jak się mówi i co robi każda z sześciu.</li>
+<li>Polityka miejska: liczby i zdania. Jak często są wybory, kampania, finansowanie, kupowanie głosów, skandale, mąż zaufania, oszustwo, sesja rady, łapówki, zmiany stanowisk i cen, wiadomości, kto rządzi na początku, jakie lokale zamykają się zależnie od ratusza i które miejsca w porcie mają kamerę.</li>
+<li>Programy kandydatów: hasło i to, co zmieniają: patrole, podatki, zamykanie barów, kamery w porcie, licencje i ceny.</li>
+<li>Uchwały sesji rady: to samo, plus dni, przez które obowiązuje każda z nich, i głosy zależnie od tego, kto rządzi.</li>
+</ul>
+<p>W misjach kroki typu daj mają dwa dodatkowe pola: Sekret, o którym się dowiaduje, zapisany jako osoba:sekret, oraz Kto wygrywa wybory. A opcje decyzji mają Sekret, którym się rozstrzyga, i Co się z nim robi: szantażować, wyciągnąć go w prasie albo sprzedać go komuś innemu. Siedem misji z rozdziału Urna, rozdziału 17, jest w misiones_urna.json: kopiuje się je z oryginalnej gry, jak pozostałe.</p>
+<h3>Pogoda, wiadomości i święta (1.8.3)</h3>
+<p>Są w mundo_cuenta.json, w czternastu sekcjach:</p>
+<ul>
+<li>Narrator zdarzeń i spokoju: liczby i zdania. Ile czeka każdy narrator, krzywa eskalacji i jej oddech, minuty spokoju i to, co wymaga spokoju. Oraz Narratorzy i ich dzień dobry: imię, dźwięk i zdania każdego z nich.</li>
+<li>Poranna gazeta: liczby i zdania. Ceny, przesada i błędy, skutki, redakcja, kupowanie gazety, nazwy działów i to, jak cię opisują.</li>
+<li>Gazeta: nagłówki. Każdy mówi o swoim dziale, skąd się bierze, o statystyce albo rodzaju, ile razy, o swoim skutku, czy mówi o tobie, czy idzie na pierwszą stronę, oraz o swoich zwykłych i przesadzonych nagłówkach.</li>
+<li>Gazeta: przeciw komu się rozpowszechnia. Nagłówki, skutek, cena oraz to, co zmienia się w prestiżu i sławie.</li>
+<li>Audycja dyskusyjna w radiu: liczby i zdania (godziny, sława i prestiż, słuchacze i to, co mówią) oraz Audycja dyskusyjna: co mówisz, dzwoniąc (tekst, odpowiedź oraz to, co zmienia się w sławie i prestiżu).</li>
+<li>Kronika Puerto Bravo: liczby i zdania; Kronika: kamienie milowe, z ich statystyką, liczbami i zdaniami; oraz Kronika: tytuły życia, z tytułem i jego oznaczeniami rodzaju, opisem, warunkami i priorytetem.</li>
+<li>Klimat i pory roku: liczby i zdania. Ile trwa każda pora roku dla całego miasta, wsi i polowania; prawdopodobieństwa, prognoza, syrena, fale, kałuże, plądrowanie, garaż, ubezpieczenie, kieszonkowcy i cień.</li>
+<li>Klimat: rodzaje pogody. Nazwa, to, co mówi T, ogłoszenia, dźwięk, co przynosi, jak często wypada w każdej porze roku, ile trwa i jakie ma skutki.</li>
+<li>Pory roku w mieście: ogłoszenie, atmosfera, ludzie, ruch uliczny, jedzenie, patrole, kieszonkowcy i plaża.</li>
+<li>Święta z kalendarza: miejscowość, miejsce, pora roku i dzień albo kościół, godziny, ogłoszenie, zdania, dźwięki, ludzie, patrole, kieszonkowcy i stoisko.</li>
+</ul>
+<h3>Umysł i życie, które toczy się dalej (1.8.3)</h3>
+<p>Są w mente_vida.json, w dwunastu sekcjach:</p>
+<ul>
+<li>Głosy wewnętrzne i myśli: liczby i zdania. Prawdopodobieństwo, że ktoś coś ukrywa, miejsca na wstawki, ile kosztuje porzucenie myśli, i ich zdania.</li>
+<li>Głosy wewnętrzne. Nazwa, dźwięk, od czego zależy jego siła, od jakiej siły otwiera odpowiedź, co zauważa, odpowiedź i jej skutek, oraz jego zdania w każdej chwili.</li>
+<li>Myśli. Skąd się biorą, od jakiego poziomu, ile dni trwają, korzyść, obciążenie i ich skutki.</li>
+<li>Stres: liczby, zdarzenia i zdania. Progi, ile spada na godzinę, mnożniki łagodny i silny, następstwa, terapia, miejsca z terapią oraz lista dźwięków, które stresują albo uspokajają, zapisanych jako disparo_=2 albo tomar_copa=-6.</li>
+<li>Sposoby radzenia sobie z kryzysem. Ulga, cena, godziny, dźwięk, wymaganie i jego nawyk, z korzyścią, obciążeniem i skutkami.</li>
+<li>Dziennik osobisty: zdania.</li>
+<li>Upodobania i urodziny: liczby i zdania; oraz Upodobania i tematy rozmów: jak się to mówi, co mówisz i jaki prezent i plan do tego pasują.</li>
+<li>Brudne ubrania i zapach: liczby i zdania, z pralniami i podłożami, które brudzą błotem; oraz Plamy na ubraniu: dźwięki, które je powodują, odległość, ilość, prawdopodobieństwo, czy zdradzają i co komentują ludzie.</li>
+<li>Starzenie się, testament i następca: liczby i zdania. Wiek, dni na rok, wiek, od którego działają skutki, cena notariusza, dziedziczenie umiejętności, żałoba i kancelarie notarialne.</li>
+<li>Fani i prasa plotkarska: liczby i zdania.</li>
+</ul>
+<p>Produkty w sklepach mają nowe pole, Godziny działania perfum, jeśli to perfumy.</p>
+<h3>Skoki, fachy i zlecenia (1.8.3)</h3>
+<p>Są w golpes_oficios.json, w dwudziestu trzech sekcjach. Te z liczbami i zdaniami mają jeden element; pozostałe są listami. Mod może dodać rywali, kierowców, mundury, sprawy, nagrania, miejsca, sprawunki, rytuały i przedmioty albo zmienić domyślne, podając ten sam identyfikator.</p>
+<ul>
+<li>Przygotowanie skoku na słuch: Przygotowanie skoku na słuch: liczby i zdania; Rzeczy nagrywane podczas rozpoznania; Plany wejścia do skoku; oraz Miejsca, w których robi się rozpoznanie.</li>
+<li>Przebrania i mundury: liczby i zdania oraz Mundury.</li>
+<li>Pojedynki na noże: liczby i zdania oraz Rywale w pojedynkach na noże.</li>
+<li>Prywatny detektyw: Nagrania i prywatny detektyw: liczby i zdania; Nagrania warstwowe, każde ze swoimi chwilami (sekunda, warstwa, dźwięk, zdanie, czy mówione cicho, strona i trop); oraz Sprawy prywatnego detektywa.</li>
+<li>Opuszczone miejsca: liczby i zdania; Opuszczone miejsca, każde ze swoimi etapami; oraz Materiały dla opuszczonych miejsc.</li>
+<li>Oszustwo ubezpieczeniowe: liczby i zdania.</li>
+<li>Sprawunki sąsiadów: liczby i zdania oraz Sprawunki dla sąsiadów.</li>
+<li>Rytuały zawodu: liczby i zdania oraz Rytuały zawodu.</li>
+<li>Pojedyncze przedmioty: liczby i zdania oraz Pojedyncze przedmioty, każdy ze swoimi pytaniami.</li>
+<li>Nielegalne wyścigi: liczby i zdania oraz Kierowcy nielegalnych wyścigów.</li>
+</ul>
+<h3>Ulica między graczami na serwerze (1.8.3)</h3>
+<p>Są w servidor_social.json, w dziewięciu sekcjach. Używa ich serwer: podróżują ze światem gry, a jeśli ich nie ma, serwer używa swojej domyślnej kopii.</p>
+<ul>
+<li>Notatki i echa graczy: liczby i zdania. Ile zdań ma notatka, ile trwa, ile może ich zostawić każdy gracz, z ilu metrów ją słychać, ile głosów ją usuwa i ile trwa echo; oraz to, co się mówi, gdy słyszy się notatkę albo echo, gdy się ją zostawia i gdy się ją ocenia.</li>
+<li>Zdania do notatek graczy: zamknięta lista, z której składa się notatki.</li>
+<li>Jak ktoś upadł, dla jego echa: jak mówi się o każdej przyczynie (inny gracz, policja, woda, wypadek, ulica).</li>
+<li>Targ zleceń: liczby i zdania. Zlecenia na gracza, ile trwają, największa łączna kwota i odstęp między zleceniami, oraz to, co mówi się na każdym kroku.</li>
+<li>Co można zamówić na targu rybnym: każdy artykuł, który jest przedmiotem albo towarem, jego nazwa w liczbie mnogiej, cena najniższa i najwyższa oraz największa ilość.</li>
+<li>Biuletyn gospodarczy: liczby i zdania. Dzień i godzina biuletynu, o ile porusza się cena i ile najwięcej zmienia się naraz, ile sprzedaży na gracza i godzinę się liczy, oraz zdania radia.</li>
+<li>Produkty z czarnego rynku: gdzie liczy się każdy z nich (kradzione samochody ze złomowiska albo łupy z lombardów), jego granice w procentach i sprzedaż w zwykłym tygodniu.</li>
+<li>Wydarzenia sezonowe: liczby i zdania oraz Wydarzenia sezonowe uruchamiane przez prowadzącego serwer: każde ze swoim skutkiem (poszukiwanie, ładunek albo premia), wartością, czasem trwania, wspólnym celem, miejscowością, rodzajami miejsc ładunku, pracami z premią i ich limitami, oraz tym, co mówi pirackie radio na początku i na końcu.</li>
+</ul>
 <h3>Broń: gdzie się ją kupuje</h3>
 <p>Pole Gdzie się kupuje w broni wybiera rodzaj lokalu, który ją sprzedaje: sklepy z bronią, sklepy albo lombardy. Bez wartości sprzedaje się ją w sklepach z bronią. Amunicję kupuje się też w sklepach z bronią, niezależnie od tego, gdzie sprzedaje się broń. Pole Nie przyjmuje tłumika usuwa to ulepszenie dla tej broni. I każda broń powinna mieć swój dźwięk: wybierz jeden z gry albo wstaw swój do folderu dźwięków, jak wyjaśnia rozdział o dźwiękach.</p>
 <h3>Gaz pieprzowy i zdarzenie nocą</h3>
@@ -489,6 +591,18 @@ li { margin-bottom: .3em; }
 <li>Wyścigi sportowe: konkurencje, nagrody i rekordy: każda konkurencja mówi, gdzie się zapisać, ile kosztuje zapis, jakie ma odcinki, biegiem, na rowerze albo wpław, rywali, nagrody i rekord.</li>
 </ul>
 <p>Są cztery nowe rodzaje miejsc: Kręgielnia; Klub sportowy: tenis i wyścigi sportowe; Hipodrom albo punkt zakładów na wyścigi konne; oraz Łowisko. Miejsce może też podać w polu Gry czasu wolnego, które tu są, jakie ma gry, a jeśli przyjmuje zakłady, czy Gonitwy ogląda się na żywo. A w Plany na randki, treści dla dorosłych plan może być grą, z polem To gra czasu wolnego: randka zaczyna się od partii, jak w kręgle.</p>
+<h3>Gry planszowe, karaoke, turnieje i tryb zapisu (1.8.3)</h3>
+<p>Są w ocio_mesa.json, w dziewięciu sekcjach, za sekcjami czasu wolnego:</p>
+<ul>
+<li>Gry planszowe: liczby i zdania. Karty briscy i tute, punkty i licytacja w mus, pionki i nagrody w parchís, jak bardzo myli się każdy poziom, jak długo myślą szachy na każdym poziomie, godziny, nastrój, sympatia, przyjaźń i czułość; zdania twoich dzieci, twoich przyjaciół i twojej drugiej połówki oraz zdania znaków.</li>
+<li>Gry planszowe: które, gdzie i ich zasady. Rodzaje i miejsca, w których gra się w każdą z nich, zakłady, czy gra się w domu, wyjaśnienie i pełne zasady.</li>
+<li>Gry planszowe: rywale i ich poziom. Imię, płeć, poziom, charakter, gry i powitanie.</li>
+<li>Gry planszowe: charaktery i ich zdania. Jak się to mówi, oraz ich zdania przy siadaniu, przy dobrej albo złej grze, przy wygranej, przy przegranej i przy licytacji.</li>
+<li>Karaoke: liczby, zdania i gdzie jest; oraz Karaoke: piosenki, każda ze swoim wymyślonym tytułem, stylem, podkładem, uderzeniami na minutę i wzorem nut albo gęstością.</li>
+<li>Turnieje: liczby i zdania; oraz Turnieje: kalendarz, miejsca i nagrody, każdy ze swoją grą, miejscami, co ile dni, godziną, wpisowym, rundami i nagrodami.</li>
+<li>Zapis gry: miejsca i zdania trybu wymagającego. Rodzaje i miejsca, w których sen zapisuje grę, oraz namiot.</li>
+</ul>
+<p>W karcie każdego miejsca są dwa nowe pola: Ma karaoke oraz Gry planszowe dostępne tutaj.</p>
 <h3>Nadawanie głosu postaciom</h3>
 <p>Zdania z dialogów czyta czytnik ekranu gracza. Jeśli chcesz, żeby brzmiały nagranymi głosami, w modzie nie trzeba niczego zmieniać: wystarczy zostawić nagrania w folderze nagrań gry.</p>
 <ol>

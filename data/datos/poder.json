@@ -1,0 +1,795 @@
+{
+  "poder": [
+    {
+      "id": "general",
+      "informante_factor": 0.5,
+      "informante_ok": 70,
+      "grabar_segundos": 40,
+      "denuncia_nivel": 2,
+      "denuncia_vigilancia": 15,
+      "venganza_dias_min": 2,
+      "venganza_dias_max": 6,
+      "venganza_multa": 800,
+      "prensa_factor": 1.2,
+      "caer_gravedad": 3,
+      "debil_dias": 10,
+      "debil_precio": 0.6,
+      "relevo_dias": 2,
+      "favores_max": 6,
+      "callar_prestigio": 2,
+      "prensa_prestigio": 1,
+      "juicio_absolucion": 35,
+      "juicio_pena": 50,
+      "licencia_dias": 30,
+      "pleno_votos": 3,
+      "testigo_prob": 20,
+      "testigo_euros_min": 200,
+      "testigo_euros_max": 900,
+      "testigo_dias": 2,
+      "testigo_asustar": 40,
+      "testigo_asustar_fama": 30,
+      "chantaje_animo": 2,
+      "soborno_denuncia": 50,
+      "cargo_alcalde_h": [
+        "alcalde"
+      ],
+      "cargo_alcalde_m": [
+        "alcaldesa"
+      ],
+      "frases_descubre": [
+        "Ya lo sabes: {n}, {cargo}, {secreto}. Está apuntado en el móvil, en Lo que sé de la gente.",
+        "Lo tienes: {secreto}. {n} no sabe que lo sabes. Lo apuntas en el móvil, en Lo que sé de la gente."
+      ],
+      "frases_nada_nuevo": [
+        "De {n} ya sabes todo lo que se puede saber."
+      ],
+      "frases_informante_ok": [
+        "El informante cobra y habla bajito: {n} {secreto}."
+      ],
+      "frases_informante_no": [
+        "El informante se guarda el dinero y se encoge de hombros: de {n} no ha oído nada que valga la pena.",
+        "El informante cobra, pero lo que te cuenta de {n} lo sabe todo el mundo. Dinero tirado."
+      ],
+      "frases_seguir": [
+        "{n} sale de {lugar}. Síguel{o} a pie, de oído, sin pegarte y sin perderl{o}: la tecla O te dice a cuánto va."
+      ],
+      "frases_grabar": [
+        "{n} se ve con alguien en {lugar}. Ponte cerca con el móvil grabando. Si oyes pasos que se acercan, quédate quiet[o|a] o agáchate con la X."
+      ],
+      "frases_grabar_ok": [
+        "Lo tienes grabado. {n} no ha notado nada."
+      ],
+      "frases_chantaje_ok": [
+        "Le cuentas a {n} lo que sabes. Se queda blanc{o}. «Está bien. Te debo una. Solo una.»",
+        "{n} escucha sin pestañear y al final asiente. «Lo que necesites. Pero esto no ha pasado.»"
+      ],
+      "frases_chantaje_denuncia": [
+        "{n} no se arruga: coge el teléfono delante de ti y llama a la policía. «A ver a quién creen.»"
+      ],
+      "frases_venganza_multa": [
+        "Te llega una multa de {euros} euros por algo que no recuerdas haber hecho. Es cosa de {n}, que no olvida."
+      ],
+      "frases_venganza_inspeccion": [
+        "Inspección sorpresa en {negocio}. Nadie lo dice, pero todos saben que la manda {n}."
+      ],
+      "frases_venganza_busqueda": [
+        "Alguien ha dado tu descripción a la policía. Es la forma que tiene {n} de devolvértela."
+      ],
+      "frases_prensa": [
+        "Le vendes a El Faro lo de {n}: {secreto}. Te pagan {euros} euros y mañana sale en portada."
+      ],
+      "frases_cae": [
+        "{n} dimite: no aguanta el escándalo. Su cargo, {cargo}, queda vacante unos días."
+      ],
+      "frases_debil": [
+        "{n} aguanta en el cargo, pero tocad{o}: durante unos días su precio baja y ya no da miedo a nadie."
+      ],
+      "frases_relevo": [
+        "Hay {cargo} nuev{o}: {n}. Lo que sabías de quien había antes ya no te sirve."
+      ],
+      "frases_callar": [
+        "Decides que lo de {n} se queda contigo para siempre. Te sientes un poco mejor."
+      ],
+      "frases_soborno_ok": [
+        "{n} coge el sobre de {euros} euros sin contarlo. «Considéralo hecho cuando lo necesites.»"
+      ],
+      "frases_soborno_no": [
+        "{n} aparta el sobre con dos dedos. «¿Por quién me has tomado?»"
+      ],
+      "frases_favor_busqueda": [
+        "Una llamada de {n} y las patrullas se olvidan de ti. Ya no te buscan."
+      ],
+      "frases_favor_inspeccion": [
+        "{n} archiva la inspección de {negocio}. Como si no hubiera pasado."
+      ],
+      "frases_favor_pruebas": [
+        "Las pruebas contra ti se pierden entre los papeles. {n} no pregunta y tú no lo cuentas."
+      ],
+      "frases_favor_juicio": [
+        "{n} te ayudará en el juicio: absolverte será más fácil y la pena, si la hay, más corta."
+      ],
+      "frases_favor_juicio_guardado": [
+        "{n} te ayudará en tu próximo juicio, si llega: lo tienes guardado."
+      ],
+      "frases_favor_licencia": [
+        "{n} firma tus licencias de caza y pesca sin pasar por caja. Valen hasta el día {dia}."
+      ],
+      "frases_favor_pleno": [
+        "{n} moverá {votos} votos en el próximo pleno, {lado}."
+      ],
+      "frases_testigo": [
+        "Te llama {quien}: «Te vi en {donde}. No quiero problemas: {euros} euros y me olvido. Tienes {dias} días.» Está en el móvil, en Lo que sé de la gente.",
+        "Un mensaje de {quien}: «Lo de {donde} lo vi todo. O me pagas {euros} euros o me haces un recado, tú eliges. Tienes {dias} días.» Está en el móvil, en Lo que sé de la gente."
+      ],
+      "frases_testigo_prueba": [
+        "Te llama {quien}: «Tengo {prueba}, y la policía todavía no. {euros} euros y es tuya. Tienes {dias} días.» Está en el móvil, en Lo que sé de la gente."
+      ],
+      "frases_testigo_paga": [
+        "Le das a {quien} sus {euros} euros. Se acabó: no volverás a saber de {el}."
+      ],
+      "frases_testigo_recado": [
+        "{Quien} quiere que le lleves un paquete a {lugar}. Ni preguntes qué lleva."
+      ],
+      "frases_testigo_recado_ok": [
+        "Paquete entregado. {Quien} cumple su palabra: se olvida de lo que vio."
+      ],
+      "frases_testigo_asusta_ok": [
+        "Le explicas a {quien} lo que le pasa a la gente que habla demasiado. Cuelga y no vuelve a llamar."
+      ],
+      "frases_testigo_asusta_no": [
+        "{Quien} no se asusta: «Muy bien. Tú lo has querido.» Y va directo a la policía."
+      ],
+      "frases_testigo_denuncia": [
+        "{Quien} ha ido a la policía con lo que vio. Ahora te buscan."
+      ],
+      "frases_testigo_prueba_policia": [
+        "{Quien} le ha dado a la policía {prueba}."
+      ],
+      "quien_testigo_h": [
+        "un vecino",
+        "un repartidor",
+        "un camarero"
+      ],
+      "quien_testigo_m": [
+        "una vecina",
+        "una repartidora",
+        "una camarera"
+      ],
+      "lado_favor": [
+        "a favor"
+      ],
+      "lado_contra": [
+        "en contra"
+      ]
+    }
+  ],
+  "personas_poder": [
+    {
+      "id": "llanes",
+      "nombre": "Rosario Llanes",
+      "genero": "m",
+      "cargo": "alcaldesa",
+      "precio": 6000,
+      "miedo": "perder la vara de mando",
+      "caracter": "frio",
+      "aguante": 60,
+      "favores": [
+        "inspeccion",
+        "licencia",
+        "pleno"
+      ],
+      "lugar": "ayuntamiento",
+      "destinos": [
+        "hotel",
+        "casino",
+        "torre"
+      ],
+      "programa": "continuidad",
+      "relevos": [],
+      "secretos": [
+        {
+          "id": "chalet",
+          "texto": "tiene un chalet en la costa que figura a nombre de su chófer",
+          "gravedad": 2
+        },
+        {
+          "id": "contrato",
+          "texto": "dio el contrato de la limpieza de la playa a la empresa de su cuñado",
+          "gravedad": 3
+        }
+      ]
+    },
+    {
+      "id": "salcedo",
+      "nombre": "Ramiro Salcedo",
+      "genero": "h",
+      "cargo": "concejal de urbanismo",
+      "precio": 2500,
+      "miedo": "que se sepa de dónde salen sus votos",
+      "caracter": "rencoroso",
+      "aguante": 45,
+      "favores": [
+        "licencia",
+        "pleno",
+        "inspeccion"
+      ],
+      "lugar": "ayuntamiento",
+      "destinos": [
+        "hotel",
+        "bar_puerto",
+        "casino"
+      ],
+      "programa": "puerto",
+      "relevos": [
+        {
+          "nombre": "Pilar Arcos",
+          "genero": "m",
+          "cargo": "concejala de urbanismo"
+        }
+      ],
+      "secretos": [
+        {
+          "id": "votos",
+          "texto": "compra votos por correo en el Barrio Viejo con dinero de las obras del paseo",
+          "gravedad": 3
+        },
+        {
+          "id": "recalificacion",
+          "texto": "recalificó unos terrenos del puerto días después de que los comprara su hermano",
+          "gravedad": 2
+        }
+      ]
+    },
+    {
+      "id": "rius",
+      "nombre": "Amparo Rius",
+      "genero": "m",
+      "cargo": "concejala de turismo",
+      "precio": 2200,
+      "miedo": "que los hoteleros dejen de invitarla",
+      "caracter": "cobarde",
+      "aguante": 30,
+      "favores": [
+        "licencia",
+        "pleno"
+      ],
+      "lugar": "ayuntamiento",
+      "destinos": [
+        "hotel",
+        "chiringuito",
+        "noria"
+      ],
+      "programa": "turismo",
+      "relevos": [
+        {
+          "nombre": "Joaquín Bernal",
+          "genero": "h",
+          "cargo": "concejal de turismo"
+        }
+      ],
+      "secretos": [
+        {
+          "id": "viajes",
+          "texto": "se paga viajes de lujo con la tarjeta de promoción turística",
+          "gravedad": 2
+        },
+        {
+          "id": "multas",
+          "texto": "hace desaparecer las multas de ruido de los hoteles que la invitan",
+          "gravedad": 1
+        }
+      ]
+    },
+    {
+      "id": "vidal",
+      "nombre": "Bernardo Vidal",
+      "genero": "h",
+      "cargo": "portavoz de la oposición",
+      "precio": 3000,
+      "miedo": "parecer blando",
+      "caracter": "recto",
+      "aguante": 70,
+      "favores": [
+        "busqueda",
+        "pleno"
+      ],
+      "lugar": "comisaria",
+      "destinos": [
+        "bar_gaviota",
+        "plaza_mayor",
+        "iglesia"
+      ],
+      "programa": "mano_dura",
+      "relevos": [
+        {
+          "nombre": "Lucía Prados",
+          "genero": "m",
+          "cargo": "portavoz de la oposición"
+        }
+      ],
+      "secretos": [
+        {
+          "id": "palizas",
+          "texto": "tapó, cuando era comisario, las palizas de dos agentes en los calabozos",
+          "gravedad": 3
+        }
+      ]
+    },
+    {
+      "id": "ferrer",
+      "nombre": "Julián Ferrer",
+      "genero": "h",
+      "cargo": "comisario jefe",
+      "precio": 3500,
+      "miedo": "que lo trasladen lejos del mar",
+      "caracter": "frio",
+      "aguante": 55,
+      "favores": [
+        "busqueda",
+        "pruebas"
+      ],
+      "lugar": "comisaria",
+      "destinos": [
+        "casino",
+        "bar_puerto",
+        "lonja"
+      ],
+      "relevos": [
+        {
+          "nombre": "Marta Esteve",
+          "genero": "m",
+          "cargo": "comisaria jefa"
+        },
+        {
+          "nombre": "Andrés Polo",
+          "genero": "h",
+          "cargo": "comisario jefe"
+        }
+      ],
+      "secretos": [
+        {
+          "id": "deudas",
+          "texto": "debe veinte mil euros en el Casino Belmonte y alguien se los está perdonando",
+          "gravedad": 2
+        },
+        {
+          "id": "almacen",
+          "texto": "cobra una parte de lo que entra por el Almacén de la Cofradía Vieja",
+          "gravedad": 3
+        }
+      ]
+    },
+    {
+      "id": "robledo",
+      "nombre": "Elena Robledo",
+      "genero": "m",
+      "cargo": "jueza de instrucción",
+      "precio": 5000,
+      "miedo": "un expediente del Consejo",
+      "caracter": "recto",
+      "aguante": 75,
+      "favores": [
+        "juicio"
+      ],
+      "lugar": "comisaria",
+      "destinos": [
+        "iglesia",
+        "plaza_vieja",
+        "hotel"
+      ],
+      "relevos": [
+        {
+          "nombre": "Gonzalo Ibarra",
+          "genero": "h",
+          "cargo": "juez de instrucción"
+        }
+      ],
+      "secretos": [
+        {
+          "id": "hijo",
+          "texto": "archivó la causa de un atropello en el que iba al volante su hijo",
+          "gravedad": 3
+        }
+      ]
+    },
+    {
+      "id": "quiles",
+      "nombre": "Tomás Quiles",
+      "genero": "h",
+      "cargo": "inspector de sanidad",
+      "precio": 1200,
+      "miedo": "quedarse sin las comidas gratis",
+      "caracter": "cobarde",
+      "aguante": 25,
+      "favores": [
+        "inspeccion"
+      ],
+      "lugar": "ayuntamiento",
+      "destinos": [
+        "pizzeria",
+        "chiringuito",
+        "bar_gaviota"
+      ],
+      "relevos": [
+        {
+          "nombre": "Nuria Campos",
+          "genero": "m",
+          "cargo": "inspectora de sanidad"
+        }
+      ],
+      "secretos": [
+        {
+          "id": "sobres",
+          "texto": "aprueba las cocinas que le dejan un sobre en la nevera",
+          "gravedad": 2
+        },
+        {
+          "id": "titulo",
+          "texto": "nunca terminó la carrera que dice tener",
+          "gravedad": 1
+        }
+      ]
+    },
+    {
+      "id": "soler",
+      "nombre": "Marga Soler",
+      "genero": "m",
+      "cargo": "jefa del puerto",
+      "precio": 2800,
+      "miedo": "que se abran ciertos contenedores",
+      "caracter": "rencoroso",
+      "aguante": 50,
+      "favores": [
+        "licencia",
+        "pruebas"
+      ],
+      "lugar": "ferry",
+      "destinos": [
+        "lonja",
+        "nave_exportacion",
+        "bar_puerto"
+      ],
+      "relevos": [
+        {
+          "nombre": "Ignacio Ruano",
+          "genero": "h",
+          "cargo": "jefe del puerto"
+        }
+      ],
+      "secretos": [
+        {
+          "id": "contenedores",
+          "texto": "deja salir sin abrir los contenedores de una naviera que le paga la hipoteca",
+          "gravedad": 3
+        },
+        {
+          "id": "amarres",
+          "texto": "vende los amarres del puerto deportivo a quien paga en negro",
+          "gravedad": 2
+        }
+      ]
+    }
+  ],
+  "caracteres_poder": [
+    {
+      "id": "cobarde",
+      "nombre": "cobarde",
+      "denuncia": 5,
+      "venganza": 10,
+      "soborno": 70
+    },
+    {
+      "id": "rencoroso",
+      "nombre": "rencoroso",
+      "denuncia": 10,
+      "venganza": 50,
+      "soborno": 55
+    },
+    {
+      "id": "frio",
+      "nombre": "frío y calculador",
+      "denuncia": 20,
+      "venganza": 25,
+      "soborno": 45
+    },
+    {
+      "id": "recto",
+      "nombre": "recto",
+      "denuncia": 55,
+      "venganza": 5,
+      "soborno": 10
+    }
+  ],
+  "favores_poder": [
+    {
+      "id": "busqueda",
+      "nombre": "que dejen de buscarte",
+      "desc": "Si te busca la policía, deja de buscarte al momento."
+    },
+    {
+      "id": "inspeccion",
+      "nombre": "cerrar una inspección",
+      "desc": "Archiva la inspección con irregularidades de uno de tus negocios, sin sanción."
+    },
+    {
+      "id": "pruebas",
+      "nombre": "hacer desaparecer las pruebas",
+      "desc": "Las pruebas que tiene o va a encontrar la policía contra ti se pierden."
+    },
+    {
+      "id": "juicio",
+      "nombre": "ayuda en el juicio",
+      "desc": "En tu juicio, el de ahora o el próximo, absolverte es más fácil y la pena es más corta."
+    },
+    {
+      "id": "licencia",
+      "nombre": "las licencias en regla",
+      "desc": "Todas tus licencias de caza y pesca en regla durante unos días, sin pagar."
+    },
+    {
+      "id": "pleno",
+      "nombre": "votos en el pleno",
+      "desc": "En el próximo pleno del ayuntamiento, unos cuantos concejales votan lo que tú digas."
+    }
+  ],
+  "politica": [
+    {
+      "id": "general",
+      "dias_elecciones": 30,
+      "primera_min": 10,
+      "primera_max": 20,
+      "campana_dias": 5,
+      "pleno_dias": 7,
+      "pleno_aviso": 2,
+      "concejales": 25,
+      "candidatos_max": 3,
+      "apoyo_min": 25,
+      "apoyo_max": 45,
+      "ruido": 6,
+      "financiar_euros": 2000,
+      "financiar_puntos": 4,
+      "comprar_euros": 1500,
+      "comprar_puntos": 7,
+      "comprar_pillado": 25,
+      "pillado_puntos": 12,
+      "escandalo_puntos": 15,
+      "interventor_paga": 150,
+      "interventor_prestigio": 2,
+      "fraude_prob": 30,
+      "fraude_puntos": 6,
+      "soborno_concejal": 800,
+      "soborno_pillado": 15,
+      "soborno_max": 4,
+      "pleno_ruido": 3,
+      "relevo_prob": 50,
+      "precio_min": 0.7,
+      "precio_max": 1.4,
+      "noticias_dias": 3,
+      "radio_prob": 50,
+      "muro_n": 2,
+      "alcalde_inicial": [
+        "llanes"
+      ],
+      "tipos_cierre": [
+        "bar",
+        "taberna",
+        "club",
+        "casino"
+      ],
+      "tipos_puerto": [
+        "exportacion",
+        "contrabando",
+        "pescaderia",
+        "muelle",
+        "embarcadero"
+      ],
+      "frases_campana": [
+        "Empieza la campaña: elecciones a la alcaldía dentro de {dias} días. Se presentan {lista}."
+      ],
+      "frases_encuesta": [
+        "Encuesta de El Faro para las municipales: {primero} va por delante, con un {pct} por ciento.",
+        "Campaña en Puerto Bravo: {primero} llena la plaza y {segundo} le pisa los talones."
+      ],
+      "frases_mitin": [
+        "{n}, candidat{o} {programa}: «{lema}»"
+      ],
+      "frases_recuento": [
+        "Recuento de las municipales, con todo escrutado. {lista}. {ganador} será {cargo}."
+      ],
+      "frases_recuento_uno": [
+        "{n}, {pct} por ciento y {esc} concejales"
+      ],
+      "frases_nuevo": [
+        "Cambio en el ayuntamiento: desde hoy manda {n}, {programa}. Notarás la diferencia en la calle."
+      ],
+      "frases_sigue": [
+        "{n} repite en la alcaldía: todo sigue como estaba."
+      ],
+      "frases_fraude": [
+        "En el recuento, alguien intenta colar un paquete de votos para {n}. Nadie lo nota."
+      ],
+      "frases_fraude_pillado": [
+        "Como interventor[|a], ves cómo alguien intenta colar un paquete de votos para {n}. Lo denuncias y se anula. Te pagan {euros} euros de dieta."
+      ],
+      "frases_interventor": [
+        "Haces de interventor[|a] en el recuento. Todo limpio. Te pagan {euros} euros de dieta."
+      ],
+      "frases_financiar": [
+        "Le das {euros} euros a la campaña de {n}. Esta semana habrá más carteles con su cara."
+      ],
+      "frases_comprar": [
+        "Repartes {euros} euros en sobres por el barrio. Unos cuantos votos más para {n}."
+      ],
+      "frases_comprar_pillado": [
+        "Te han pillado comprando votos. Sale en todas partes: {n} se hunde en las encuestas y la policía pregunta por ti."
+      ],
+      "frases_escandalo": [
+        "Sacas a la luz lo de {n}: {secreto}. Se le hunde la campaña."
+      ],
+      "frases_pleno_aviso": [
+        "El pleno del ayuntamiento vota dentro de {dias} días {ordenanza}."
+      ],
+      "frases_pleno": [
+        "Pleno del ayuntamiento sobre {ordenanza}: {a} votos a favor y {c} en contra. {resultado}"
+      ],
+      "frases_pleno_sale": [
+        "Sale adelante."
+      ],
+      "frases_pleno_cae": [
+        "Se rechaza."
+      ],
+      "frases_pleno_fin": [
+        "Se acaba {ordenanza}: deja de aplicarse."
+      ],
+      "frases_soborno_concejal": [
+        "{n} concejales cobran {euros} euros y votarán {lado}."
+      ],
+      "frases_soborno_pillado": [
+        "Uno de los concejales a los que sobornaste lo ha contado. Escándalo: el pleno anula lo que compraste y la policía se fija en ti."
+      ],
+      "radio_campana": [
+        "Campaña municipal: {n} promete {lema}.",
+        "Faltan {dias} días para las elecciones. {primero} sigue en cabeza."
+      ],
+      "muro_campana": [
+        "Yo voto a {n}. Lo tengo clarísimo.",
+        "¿Otra vez elecciones? Que gane {n} y que nos dejen en paz."
+      ],
+      "muro_alcalde": [
+        "Desde que manda {n} esto ha cambiado. Para bien o para mal, según a quién preguntes."
+      ]
+    }
+  ],
+  "programas_poder": [
+    {
+      "id": "continuidad",
+      "nombre": "de la continuidad",
+      "lema": "Puerto Bravo funciona: no lo toquemos",
+      "patrullas": 0,
+      "impuestos": 1.0,
+      "cierre_bares": 0,
+      "camaras_puerto": false,
+      "licencias": 1.0,
+      "precios": 1.0
+    },
+    {
+      "id": "mano_dura",
+      "nombre": "de la mano dura",
+      "lema": "Que se acabe el miedo en la calle",
+      "patrullas": 2,
+      "impuestos": 1.1,
+      "cierre_bares": -1,
+      "camaras_puerto": true,
+      "licencias": 1.2,
+      "precios": 1.0
+    },
+    {
+      "id": "turismo",
+      "nombre": "del turismo",
+      "lema": "Una ciudad abierta al mar y a quien venga",
+      "patrullas": -1,
+      "impuestos": 0.9,
+      "cierre_bares": 2,
+      "camaras_puerto": false,
+      "licencias": 1.0,
+      "precios": 1.12
+    },
+    {
+      "id": "puerto",
+      "nombre": "del puerto",
+      "lema": "El puerto, para los de aquí",
+      "patrullas": -1,
+      "impuestos": 0.85,
+      "cierre_bares": 0,
+      "camaras_puerto": false,
+      "licencias": 0.7,
+      "precios": 0.95
+    }
+  ],
+  "ordenanzas_poder": [
+    {
+      "id": "cierre_ocio",
+      "nombre": "la ordenanza del cierre del ocio nocturno",
+      "lema": "Los bares cierran una hora antes",
+      "patrullas": 0,
+      "impuestos": 1.0,
+      "cierre_bares": -1,
+      "camaras_puerto": false,
+      "licencias": 1.0,
+      "precios": 1.0,
+      "dias": 20,
+      "apoyos": [
+        "mano_dura=5",
+        "turismo=-6",
+        "puerto=-2"
+      ]
+    },
+    {
+      "id": "tasa_turistica",
+      "nombre": "la tasa turística",
+      "lema": "Más impuestos para pagar la limpieza de la playa",
+      "patrullas": 0,
+      "impuestos": 1.1,
+      "cierre_bares": 0,
+      "camaras_puerto": false,
+      "licencias": 1.0,
+      "precios": 1.05,
+      "dias": 20,
+      "apoyos": [
+        "turismo=-4",
+        "continuidad=2",
+        "puerto=1"
+      ]
+    },
+    {
+      "id": "plan_seguridad",
+      "nombre": "el plan de seguridad de barrios",
+      "lema": "Más patrullas y cámaras en el puerto",
+      "patrullas": 1,
+      "impuestos": 1.0,
+      "cierre_bares": 0,
+      "camaras_puerto": true,
+      "licencias": 1.0,
+      "precios": 1.0,
+      "dias": 15,
+      "apoyos": [
+        "mano_dura=7",
+        "puerto=-5",
+        "turismo=-1"
+      ]
+    },
+    {
+      "id": "licencias_rapidas",
+      "nombre": "las licencias rápidas",
+      "lema": "Licencias más baratas y sin colas",
+      "patrullas": 0,
+      "impuestos": 1.0,
+      "cierre_bares": 0,
+      "camaras_puerto": false,
+      "licencias": 0.75,
+      "precios": 1.0,
+      "dias": 20,
+      "apoyos": [
+        "puerto=5",
+        "turismo=3",
+        "mano_dura=-4"
+      ]
+    },
+    {
+      "id": "feria_verano",
+      "nombre": "la ampliación del horario de verano",
+      "lema": "Los bares abren hasta más tarde",
+      "patrullas": 0,
+      "impuestos": 1.0,
+      "cierre_bares": 1,
+      "camaras_puerto": false,
+      "licencias": 1.0,
+      "precios": 1.0,
+      "dias": 15,
+      "apoyos": [
+        "turismo=6",
+        "mano_dura=-5"
+      ]
+    }
+  ]
+}

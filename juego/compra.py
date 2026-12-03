@@ -110,6 +110,8 @@ PRODUCTOS = [
     _pr("desodorante", tr("Desodorante"), "drogueria", 3, aseo=25, desc=tr("Un espray para salir del paso. No sustituye a una ducha, pero ayuda. Se usa desde lo que llevas encima.")),
     _pr("toallitas", tr("Toallitas húmedas"), "drogueria", 2, aseo=15, desc=tr("Para la cara y las manos cuando no hay ducha cerca.")),
     _pr("colonia_bote", tr("Colonia en bote pequeño"), "drogueria", 5, aseo=10, animo=2, desc=tr("Un par de gotas y te sientes otra persona.")),
+    dict(_pr("perfume", tr("Perfume, un frasco"), "drogueria", 18, aseo=5, animo=2,
+             desc=tr("Con la ropa sucia y el olor en Opciones: unas horas en que la gente te coge más confianza y los vigilantes no te huelen. Se usa desde lo que llevas encima.")), perfume=6),
     _pr("cepillo", tr("Cepillo y pasta de dientes"), "drogueria", 3, aseo=10, animo=1, desc=tr("Boca fresca: se nota al hablar con la gente.")),
     _pr("agua_grande", tr("Garrafa de agua de cinco litros"), "bebidas", 2, sed=100, bebida=True, desc=tr("Para tener agua en casa para varios días.")),
     _pr("isotonica", tr("Bebida isotónica"), "bebidas", 2, sed=60, salud=4, bebida=True, desc=tr("Quita la sed y recupera un poco después de correr o entrenar.")),
@@ -324,7 +326,8 @@ class Compra:
         if prod is None:
             return None
         return {"nombre": prod["nombre"], "sitio": self.donde_va(prod), "comestible": comestible(prod), "bebida": bool(prod.get("bebida")), "plato": False, "unidad": ("unidad", "unidades"),
-                "hambre": _num(prod, "hambre"), "sed": _num(prod, "sed"), "salud": _num(prod, "salud"), "animo": _num(prod, "animo"), "aseo": _num(prod, "aseo")}
+                "hambre": _num(prod, "hambre"), "sed": _num(prod, "sed"), "salud": _num(prod, "salud"), "animo": _num(prod, "animo"), "aseo": _num(prod, "aseo"),
+                "perfume": _num(prod, "perfume")}
 
     def cad_txt(self, lote):
         cad = int(lote.get("cad") or 0)
@@ -428,6 +431,8 @@ class Compra:
         """Por qué no te lo comes ahora, o cadena vacía."""
         j = self.j
         lleno = j.salud >= j.salud_max
+        if info.get("perfume") and __import__("juego.vida_sigue", fromlist=["x"]).ropa_activa(self):
+            return ""                                            # el perfume se usa siempre que quieras (vida_sigue.py)
         if info.get("aseo"):                                     # lo de la droguería: se usa, no se come
             return "" if self.vida_realista() and j.suciedad > 15 else tr("Ahora no te hace falta.")
         if self.vida_realista():
@@ -451,6 +456,9 @@ class Compra:
         lote["n"] = int(lote["n"]) - 1
         if lote["n"] <= 0:
             lotes.remove(lote)
+        if info.get("perfume") and __import__("juego.vida_sigue", fromlist=["x"]).ropa_activa(self):
+            self.asearse(info.get("aseo") or 0)
+            return self.vs_perfumarse(info["perfume"])           # unas horas de mejor trato y sin olor (vida_sigue.py)
         if info.get("aseo"):                                     # desodorante, toallitas... (necesidades.py)
             self.asearse(info["aseo"])
             if info["animo"]:

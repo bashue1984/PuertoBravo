@@ -177,6 +177,10 @@ def horario_local(p, l):
     v = AJ.entero("variacion_horas")
     abre = max(0, min(23, h["abre"] + rng.randint(-v, v))) if v else h["abre"]
     cierra = h["cierra"] + (rng.randint(-v, v) if v else 0)
+    extra = p.po_cierre(l) if hasattr(p, "po_cierre") else 0      # la hora de cierre que ha decidido el ayuntamiento (politica.py)
+    if extra:
+        fin = cierra if cierra > abre else cierra + 24
+        cierra = max(abre + 1, min(abre + 23, fin + extra))
     return abre, cierra, [DIAS.index(d) for d in h["cierra_dias"]]
 
 

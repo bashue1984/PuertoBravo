@@ -116,5 +116,218 @@
       "velocidad_juego": 100,
       "tiempo_extra": 100
     }
+  ],
+  "orientacion": [
+    {
+      "id": "general",
+      "frente_grados": 20,
+      "frente_retraso": 0.14,
+      "frente_vol": 0.7,
+      "lados_radio": 90,
+      "lados_pausa": 1.1,
+      "lados_escala": 25,
+      "peso_hostil": 6,
+      "peso_mision": 5,
+      "peso_destino": 4,
+      "peso_tu_vehiculo": 3,
+      "peso_aliado": 3,
+      "peso_marcador": 2.5,
+      "peso_lugar": 2,
+      "peso_objeto": 2,
+      "peso_persona": 1,
+      "peso_vehiculo": 1,
+      "balizas_intervalo_min": 0.9,
+      "balizas_intervalo_max": 2.8,
+      "balizas_metros_min": 12,
+      "balizas_metros_max": 1500,
+      "balizas_vol": 0.6,
+      "botin_vol": 0.8,
+      "nombres_lados": ["Delante", "A la derecha", "Detrás", "A la izquierda"],
+      "frases_lado": ["{lado}: {que}, a {metros}."],
+      "frases_lado_nada": ["{lado}: nada cerca.", "{lado}: despejado."],
+      "frases_balizas": [
+        "Varias balizas: además del GPS suenan tu casa, tu marcador elegido y quien va contigo, cada uno con su timbre."
+      ]
+    }
+  ],
+  "exploracion": [
+    {
+      "id": "general",
+      "cada": 0.4,
+      "premio_min": 50,
+      "premio_max": 200,
+      "barrios_cartografo": 8,
+      "toque_vol": 0.3,
+      "frases_barrio": [
+        "Has recorrido entero {barrio}: no te queda ni una calle por pisar.",
+        "{barrio}, de punta a punta: ya conoces todas sus calles.",
+        "Ya no hay esquina de {barrio} que no hayas pisado."
+      ],
+      "frases_premio": [
+        "Por conocerte el barrio como la palma de la mano, te llevas {euros} euros.",
+        "Te ganas {euros} euros por patearte el barrio entero.",
+        "Un repartidor del barrio te paga {euros} euros por los atajos que le enseñas."
+      ],
+      "frases_sin_visitar": [
+        "Hay un tramo sin visitar {direccion}: {via}, entre {a} y {b}, a {metros}."
+      ],
+      "frases_todo_visto": [
+        "Te has recorrido entera {localidad}: no te queda ninguna calle sin pisar."
+      ],
+      "frases_servidor": [
+        "En un servidor en línea se cuenta lo que exploras, pero los barrios recorridos no dan dinero."
+      ]
+    }
+  ],
+  "bordes": [
+    {
+      "id": "general",
+      "metros_agua": 6,
+      "metros_via": 3,
+      "insistir_veces": 3,
+      "insistir_segundos": 5,
+      "aviso_cada": 5,
+      "metros_estacion": 30,
+      "tren_metros": 200,
+      "tranvia_metros": 35,
+      "nado_metros": 20,
+      "vibrar": 1,
+      "bloques_agua": ["muelle", "arena"],
+      "tipos_anden": ["estacion", "tranvia"],
+      "frases_muelle": [
+        "Cuidado: el borde del muelle, a {metros}. Más allá, el agua.",
+        "El muelle se acaba a {metros}: más allá, el agua."
+      ],
+      "frases_orilla": [
+        "Cuidado: la orilla, a {metros}. Más allá, el agua.",
+        "La arena se moja a {metros}: ahí empieza el agua."
+      ],
+      "frases_impedir": [
+        "No te dejo caer: el agua está ahí mismo. Si de verdad quieres tirarte, empuja hacia ella {n} veces seguidas."
+      ],
+      "frases_caer": [
+        "Te caes al agua. ¡Está fría! Nada hasta el muelle para salir: {situar}.",
+        "Das un paso de más y caes al agua. Nada hasta el muelle para salir: {situar}.",
+        "¡Al agua! Sales a flote. El muelle está {situar}."
+      ],
+      "frases_via": [
+        "Cuidado: la vía del tren, a {metros}."
+      ],
+      "frases_anden": [
+        "Borde del andén: la vía, a {metros}."
+      ],
+      "frases_tranvia": [
+        "Cuidado: viene el tranvía por la vía de delante."
+      ],
+      "frases_tren_viene": [
+        "¡Viene el tren! Espera en la acera a que pase. Si de verdad quieres cruzar, empuja {n} veces seguidas."
+      ],
+      "frases_cruzas": ["Cruzas la vía por tu cuenta."]
+    }
+  ],
+  "volante": [
+    {
+      "id": "general",
+      "carril_fuerza": 0.85,
+      "carril_umbral": 0.35,
+      "carril_cada_min": 0.18,
+      "carril_cada_max": 0.9,
+      "carril_vol": 0.45,
+      "cuenta_separacion": 0.7,
+      "cuenta_ultimo": 0.6,
+      "cuenta_vel_min": 3,
+      "cuenta_grados": 45,
+      "cuenta_vol": 0.6,
+      "frenada_umbral": 0.35,
+      "frenada_cada_min": 0.12,
+      "frenada_cada_max": 0.7,
+      "frenada_curva_vel": 9,
+      "frenada_metros": 120,
+      "frenada_vol": 0.5,
+      "frases_cuenta": [
+        "Antes de cada giro del GPS suenan tres pitidos por el lado del giro: gira tras el último."
+      ]
+    }
+  ],
+  "copiloto": [
+    {
+      "id": "general",
+      "pausa": 2,
+      "segundos_aviso": 4,
+      "metros_min": 30,
+      "metros_max": 160,
+      "grados_suave": 30,
+      "grados_normal": 55,
+      "grados_cerrada": 100,
+      "grados_horquilla": 150,
+      "luego_metros": 50,
+      "peligro_metros": 120,
+      "nombres_lado": ["derecha", "izquierda"],
+      "nombre_generico": ["Copiloto"],
+      "frases_suave": ["{lado} suave en {metros}"],
+      "frases_normal": ["{lado} en {metros}", "En {metros}, {lado}", "{lado} a {metros}"],
+      "frases_cerrada": [
+        "{lado} cerrada en {metros}",
+        "Ojo, {lado} cerrada en {metros}",
+        "Frena: {lado} cerrada en {metros}"
+      ],
+      "frases_horquilla": [
+        "Media vuelta a la {lado} en {metros}"
+      ],
+      "frases_luego": ["y luego {curva}"],
+      "frases_control": [
+        "Control de policía en {metros}",
+        "Hay un control en {metros}, ¡busca otra calle!"
+      ],
+      "frases_pinchos": [
+        "Pinchos en {metros}, por la {lado}"
+      ],
+      "frases_parado": [
+        "Coche parado delante, a {metros}",
+        "Cuidado, uno parado a {metros}"
+      ],
+      "frases_rojo": ["Rojo en {metros}"],
+      "frases_fin": [
+        "Se acaba la calle en {metros}: gira"
+      ],
+      "frases_empieza": [
+        "{n} va de copiloto: te canta las curvas y los peligros."
+      ]
+    }
+  ],
+  "amenazas": [
+    {
+      "id": "general",
+      "golpe_aviso": 0.55,
+      "esquiva_ventana": 0.7,
+      "apuntan_aviso": 1,
+      "apuntan_cada": 4,
+      "voz_cada": 5,
+      "golpe_vol": 0.9,
+      "apuntan_vol": 0.8,
+      "frases_esquiva": [
+        "¡Esquivas el golpe!",
+        "Te agachas y el golpe pasa por encima.",
+        "El golpe te pasa rozando: esquivado."
+      ],
+      "frases_apuntan": ["Te apuntan {direccion}."]
+    }
+  ],
+  "mira": [
+    {
+      "id": "general",
+      "paso_grados": 5,
+      "cono_min": 3,
+      "metros_blanco": 1,
+      "bonus_pct": 8,
+      "clic_cada_min": 0.1,
+      "clic_cada_max": 0.8,
+      "clic_vol": 0.5,
+      "tono_min": 0.8,
+      "tono_max": 2.2,
+      "frases_explica": [
+        "Apuntas a mano: la A y la D giran la mira, y el clic va más deprisa y más agudo al acercarte al blanco. Con el doble toque, dispara."
+      ]
+    }
   ]
 }

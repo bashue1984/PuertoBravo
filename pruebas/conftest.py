@@ -13,21 +13,92 @@ import pytest
 
 os.startfile = lambda *a, **k: None      # las pruebas no abren el navegador ni carpetas
 
-from juego import menus_juego, rutas
+from juego import rutas
+import datos_por_proceso
+
+# Con varios procesos a la vez (herramientas/probar_rapido.py), cada uno con su propia data: tiene que ir antes de importar
+# el resto del juego, que guarda algunas rutas al cargarse. En serie no hace nada.
+DATA_PROPIA = datos_por_proceso.montar(rutas.DATA)
+if DATA_PROPIA:
+    datos_por_proceso.usar(rutas, DATA_PROPIA)
+
+from juego import menus_juego, packs, sintesis
 from juego.i18n import tr
+
+
+def _recordar_sonidos():
+    """Cada prueba crea su App, y cada App lee del disco los seiscientos sonidos del juego y mide lo fuerte que suena cada
+    uno (packs.nivel): siempre los mismos archivos y las mismas cuentas, más de un segundo por prueba. En las pruebas:
+
+    - un sonido de data/sonidos (o de los mods) ya leído se recuerda mientras el archivo no cambie (misma ruta, tamaño y
+      fecha de modificación) y se entrega una copia: quien la modifique no toca la guardada. Un archivo nuevo, cambiado o
+      borrado se lee (o falla) como siempre. La música y la radio, que pesan mucho, se leen siempre del disco;
+    - el nivel de una de esas copias se recuerda solo si sigue siendo igual, muestra a muestra, a lo leído del disco.
+
+    El juego recibe exactamente las mismas muestras y los mismos niveles que sin esto."""
+    import functools
+    import weakref
+
+    import numpy as np
+    leer_original, nivel_original = sintesis.leer_audio, packs.nivel
+    guardados, niveles, entregados = {}, {}, {}
+
+    def _de_sonidos(ruta):
+        r = os.path.normcase(os.path.abspath(ruta))
+        return any(r.startswith(os.path.normcase(os.path.abspath(c)) + os.sep) for c in (rutas.PACKS, rutas.SONIDOS_MODS))
+
+    @functools.wraps(leer_original)
+    def leer_audio(ruta, mono=True, maximo=None, desde=0.0):
+        try:
+            ruta_txt = os.fspath(ruta)
+            if not _de_sonidos(ruta_txt):
+                return leer_original(ruta, mono, maximo, desde)
+            st = os.stat(ruta_txt)
+            clave = (os.path.normcase(os.path.abspath(ruta_txt)), st.st_size, st.st_mtime_ns, bool(mono), maximo, desde)
+        except (OSError, TypeError, ValueError):
+            return leer_original(ruta, mono, maximo, desde)
+        d = guardados.get(clave)
+        if d is None:
+            d = guardados[clave] = leer_original(ruta, mono, maximo, desde)
+        copia = d.copy()
+        ident = id(copia)
+        entregados[ident] = (weakref.ref(copia, lambda _r, i=ident: entregados.pop(i, None)), clave)
+        return copia
+
+    @functools.wraps(nivel_original)
+    def nivel(d):
+        e = entregados.get(id(d))
+        if e is not None and e[0]() is d:
+            orig = guardados[e[1]]
+            if d.shape == orig.shape and d.dtype == orig.dtype and np.array_equal(d, orig):
+                if e[1] not in niveles:
+                    niveles[e[1]] = nivel_original(orig)
+                return niveles[e[1]]
+        return nivel_original(d)
+
+    leer_audio.original, nivel.original = leer_original, nivel_original
+    sintesis.leer_audio, packs.nivel = leer_audio, nivel
+
+
+_recordar_sonidos()
+
+# Con herramientas/probar_rapido.py van varios procesos de pytest a la vez: cada uno trae su número en PUERTOBRAVO_PRUEBAS_ID
+# y guarda sus partidas en su propia carpeta, para no borrar las del vecino. Sin la variable, todo como siempre.
+ID_PRUEBAS = os.environ.get("PUERTOBRAVO_PRUEBAS_ID", "")
+CARPETA_PARTIDAS = "partidas_pruebas" + ("_" + ID_PRUEBAS if ID_PRUEBAS else "")
 
 
 @pytest.fixture
 def app():
-    menus_juego.CARPETA = "partidas_pruebas"
-    shutil.rmtree(rutas.data("partidas_pruebas"), ignore_errors=True)
+    menus_juego.CARPETA = CARPETA_PARTIDAS
+    shutil.rmtree(rutas.data(CARPETA_PARTIDAS), ignore_errors=True)
     from juego.app import App
     a = App(pruebas=True)
     yield a
     a.radio.cancelar()         # los hilos que cargan la música deben parar antes de cerrar: si no, el intérprete puede caerse al salir
     a.ambiente.cancelar()
     a.mez.cerrar()
-    shutil.rmtree(rutas.data("partidas_pruebas"), ignore_errors=True)
+    shutil.rmtree(rutas.data(CARPETA_PARTIDAS), ignore_errors=True)
 
 
 class Robot:

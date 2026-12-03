@@ -1650,6 +1650,20 @@ from . import esquema_agenda_ayudas  # noqa: E402  (1.8.3: la agenda del móvil,
 esquema_agenda_ayudas.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_familia       # noqa: E402  (1.8.3: los hijos: números, frases y nombres, etapas y momentos)
 esquema_familia.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_crimen_memoria  # noqa: E402  (1.8.3: el crimen tiene memoria: testigos, rivales, pruebas, sucesos, rumores, conspiraciones, receptadores, vigilancia y grupos)
+esquema_crimen_memoria.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_ocio_mesa    # noqa: E402  (1.8.3: los juegos de mesa, el karaoke, los torneos y el modo de guardar)
+esquema_ocio_mesa.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_mundo_cuenta  # noqa: E402  (1.8.3: el narrador de los sucesos, el periódico, la tertulia, la crónica, el clima, las estaciones y las fiestas)
+esquema_mundo_cuenta.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_mente_vida   # noqa: E402  (1.8.3: la mente y la vida que sigue: voces, pensamientos, estrés, diario, gustos, ropa, envejecer y fans)
+esquema_mente_vida.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_poder  # noqa: E402  (1.8.3: secretos y favores de los poderosos, y la política municipal)
+esquema_poder.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_golpes_oficios  # noqa: E402  (1.8.3: reconocimiento, uniformes, duelos, grabaciones y detective, sitios abandonados, fraude al seguro, recados, rituales, asignaturas y carreras ilegales)
+esquema_golpes_oficios.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_servidor_social  # noqa: E402  (1.8.3: la calle entre jugadores en un servidor: notas y ecos, lonja, boletín económico y sucesos de temporada)
+esquema_servidor_social.aplicar(ESQUEMAS, SECCIONES)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

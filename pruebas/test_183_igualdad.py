@@ -13,6 +13,7 @@ from juego import acrobacias, catalogo_sonidos, ceder as C, menus_adultos, menus
 from juego import vida_protagonista as V
 from juego.ciudad_viva import Escena
 from juego.menus import Menu
+from pruebas.cuentas import SONIDOS
 
 NUEVOS = ("tarea_cancelada", "gps_recalcula", "depilacion_cera", "lima_unas", "maquillaje_brocha")
 
@@ -523,7 +524,7 @@ def test_datos_editor_y_sonidos(app):
     S = sintesis.generar()
     for n in NUEVOS:
         assert n in S and n in catalogo_sonidos.FICHAS, n
-    assert sintesis.VERSION_CACHE >= 43 and len(S) == 607
+    assert sintesis.VERSION_CACHE >= 43 and len(S) == SONIDOS
     for pack in ("por_defecto", "alternativo", "envolvente", "realista", "retro"):
         carpeta = os.path.join(rutas.DATA, "sonidos", pack)
         assert all(os.path.exists(os.path.join(carpeta, n + ".flac")) for n in NUEVOS), pack

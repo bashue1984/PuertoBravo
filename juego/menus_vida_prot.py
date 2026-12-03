@@ -146,6 +146,9 @@ def sesion_pelo(p, l, est, cosa, tipo):
         c.paso(AJ("seg_corto"), tr("la maquinilla"), lambda: (c.son("maquinilla_pelo"), c.decir(tr("Zumba la maquinilla, despacio, de abajo arriba."))))
     if tipo == "pelo":
         c.paso(AJ("seg_medio"), tr("las tijeras"), lambda: (c.son("tijeras_pelo"), c.decir(tr("Las tijeras van y vienen junto a tu oreja. Cae pelo sobre la capa."))))
+    chisme = p.ru_contexto("frases_peluquero")                   # el cotilleo de la peluquería (rumores.py)
+    if chisme:
+        c.paso(AJ("seg_corto"), tr("el cotilleo"), lambda: (c.son("murmullo", vol=0.5), c.decir(chisme)))
     c.paso(AJ("seg_corto"), tr("el espejo"), lambda: c.decir(tr("Te ponen el espejo detrás para que lo veas. {d}").format(d=cosa.get("desc", "")).strip()))
     c.final = lambda: tr("Listo: {c}. Pagas {e}. {a}").format(c=cosa["nombre"].lower(), e=_euros(precio), a=_efecto_txt(cosa)).strip()
     p.app.abrir(c)

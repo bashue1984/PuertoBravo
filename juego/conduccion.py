@@ -366,6 +366,7 @@ class Conduccion:
             p.t_estado = 12
             self.personas.append(p)
             self.voz_persona(p, "grito", vol=1.0)
+            self.cm_suceso("robo_coche", v.x, v.y)                # pruebas, rumores, grupos y vigilancia (crimen_memoria.py)
             self.delito(2, tr("robo de vehículo con violencia"))
             v.ocupado = False
             v.en_marcha = True                                   # se lo quitas a su conductor: el motor sigue en marcha (issue 61)

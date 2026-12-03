@@ -186,6 +186,7 @@ MENU_ACCIONES = [
     (tr("Dónde está tu vehículo, y marcarlo en el GPS"), K.K_l, S, "ambos", None, tr("El último que has usado. Si tienes más, están en el móvil, en Mis vehículos."), False),
     (tr("Dónde estoy, con las coordenadas"), K.K_c, S, "ambos", None, None, False),
     (tr("Cambiar el filtro del radar"), K.K_F6, 0, "ambos", None, tr("Todo, solo lugares, solo vehículos, solo personas o solo objetos."), False),
+    (tr("Lo que tienes a los cuatro lados"), K.K_k, S, "ambos", None, tr("Lo más importante delante, a la derecha, detrás y a la izquierda, con su distancia, y un toque desde cada lado."), False),
     (tr("Cómo va el enemigo fijado"), K.K_HOME, 0, "ambos", None, None, False),
     (tr("Velocidad fija: fijarla o soltarla"), K.K_END, 0, "coche", None, tr("En conducción asistida, deja el coche a la velocidad que llevas, sin mantener el acelerador."), False),
     (tr("Velocidad fija al límite de la ciudad"), K.K_END, S, "coche", None, None, False),

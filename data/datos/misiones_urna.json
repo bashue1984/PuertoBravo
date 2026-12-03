@@ -1,0 +1,472 @@
+{
+ "solo_sin_conexion": true,
+ "capitulos": {
+  "17": "La urna"
+ },
+ "misiones": [
+  {
+   "id": "ur1",
+   "titulo": "Papeletas de difuntos",
+   "capitulo": 17,
+   "contacto": "Celia",
+   "lugar": "plaza_mayor",
+   "requiere": [
+    "m01"
+   ],
+   "resumen": "En la Plaza Mayor, la interventora del ayuntamiento sospecha que alguien compra votos para las elecciones a la alcaldía.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Narrador",
+       "En la Plaza Mayor, al pie de la escalinata del ayuntamiento, dos operarios bajan urnas vacías de una furgoneta. Una mujer con gafas de pasta las cuenta una a una."
+      ],
+      [
+       "Celia",
+       "¿Dani? Soy Celia Ortega, la interventora del ayuntamiento. Me han dicho que sabes moverte sin que te vean. Me hace falta alguien así."
+      ],
+      [
+       "Celia",
+       "Dentro de unas semanas hay elecciones a la alcaldía. Y en el Barrio Viejo ya hay votos por correo de gente que lleva años en el cementerio."
+      ],
+      [
+       "Celia",
+       "Creo que es cosa de Ramiro Salcedo, el concejal de urbanismo. Se presenta a alcalde. Ahora sale a comer: síguelo y mira con quién se ve."
+      ]
+     ]
+    },
+    {
+     "tipo": "seguir",
+     "lugar": "ayuntamiento",
+     "destino": "hotel",
+     "persona": "el concejal Salcedo",
+     "texto": "Ve a la puerta del ayuntamiento y sigue al concejal Salcedo sin que te descubra. Guíate por sus pasos; la tecla O te dice a cuánto va."
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Narrador",
+       "Salcedo entra en el Hotel Miramar. En el salón le espera un hombre con chaqueta de lona y una bolsa de deporte."
+      ],
+      [
+       "Narrador",
+       "No oyes lo que dicen. Pero la bolsa cambia de manos, y el concejal se va sin ella."
+      ],
+      [
+       "Celia",
+       "Una bolsa. Con eso no se convence a ningún juez. Necesito oírselo decir. Te llamo."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 300
+   }
+  },
+  {
+   "id": "ur2",
+   "titulo": "Lo que se dice en la barra",
+   "capitulo": 17,
+   "contacto": "Celia",
+   "lugar": "ayuntamiento",
+   "requiere": [
+    "ur1"
+   ],
+   "resumen": "Salcedo se ve esta noche con su repartidor de sobres en una taberna del puerto. Hay que grabarlo.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Celia",
+       "El hombre de la bolsa se llama Fermín. Reparte sobres en la Taberna El Ancla Oxidada, junto a los muelles. Esta noche va Salcedo en persona."
+      ],
+      [
+       "Celia",
+       "Ponte cerca con el móvil grabando. Y que no te vean, que en esa taberna todos se conocen."
+      ]
+     ]
+    },
+    {
+     "tipo": "vigilar",
+     "lugar": "bar_puerto",
+     "segundos": 50,
+     "radio": 25,
+     "texto": "Ve a la Taberna El Ancla Oxidada y vigílala desde cerca, con el móvil grabando. Cuando oigas pasos que se acercan, quédate quiet[o|a] o agáchate con la X.",
+     "resultado": "Lo tienes grabado: Salcedo le dice a Fermín que pague cincuenta euros por cada voto por correo, y que el dinero salga de las obras del paseo."
+    },
+    {
+     "tipo": "dar",
+     "secreto": "salcedo:votos"
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Celia",
+       "Cincuenta euros por voto, y con dinero de las obras. Dani, esto lo tumba."
+      ],
+      [
+       "Narrador",
+       "En el móvil, en Lo que sé de la gente, ya está apuntado lo de Salcedo. Por ahora, solo lo sabéis Celia y tú."
+      ],
+      [
+       "Celia",
+       "Guárdalo bien. Mañana te cuento quién más va a querer esa grabación."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 400
+   }
+  },
+  {
+   "id": "ur3",
+   "titulo": "Tres candidatos",
+   "capitulo": 17,
+   "contacto": "Celia",
+   "lugar": "plaza_mayor",
+   "requiere": [
+    "ur2"
+   ],
+   "resumen": "Alguien sigue a Celia desde la taberna. Acompáñala al ayuntamiento y entérate de quién se juega qué.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Celia",
+       "Fermín sabe que alguien grabó en la taberna. Desde esta mañana hay un coche detrás de mí."
+      ],
+      [
+       "Celia",
+       "Acompáñame al ayuntamiento. Por el camino te cuento quién se juega qué."
+      ]
+     ]
+    },
+    {
+     "tipo": "escoltar",
+     "lugar": "plaza_mayor",
+     "destino": "ayuntamiento",
+     "persona": "Celia",
+     "texto": "Recoge a Celia en la Fuente de los Delfines y acompáñala hasta el ayuntamiento. Te sigue a pie y sube al vehículo que cojas."
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Celia",
+       "Se presentan tres. Salcedo promete el puerto para los de aquí: impuestos bajos y licencias para quien pague."
+      ],
+      [
+       "Celia",
+       "Amparo Rius, la de turismo, quiere más terrazas y más cruceros, los bares abiertos hasta tarde y los precios por las nubes."
+      ],
+      [
+       "Celia",
+       "Y Bernardo Vidal, el comisario retirado: mano dura, patrullas en cada esquina y cámaras en el puerto."
+      ],
+      [
+       "Celia",
+       "Gane quien gane, la ciudad cambia. Por eso tu grabación vale tanto."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 300
+   }
+  },
+  {
+   "id": "ur4",
+   "titulo": "El sobre en la mesa",
+   "capitulo": 17,
+   "contacto": "Celia",
+   "lugar": "ayuntamiento",
+   "requiere": [
+    "ur3"
+   ],
+   "resumen": "Todos saben ya que tienes la grabación de Salcedo, y cada uno te ofrece algo por ella.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Narrador",
+       "Al salir del ayuntamiento, un coche oficial se para a tu lado. Baja la ventanilla y es el propio Salcedo."
+      ],
+      [
+       "Ramiro Salcedo",
+       "Sé lo que llevas en el móvil, [chaval|chica]. No te voy a amenazar: te voy a hacer una oferta."
+      ],
+      [
+       "Ramiro Salcedo",
+       "Si gano, tendrás en esta ciudad un amigo que firma licencias y cierra inspecciones. Y algo para ti cada noche. Solo tienes que guardarte eso."
+      ],
+      [
+       "Narrador",
+       "A la mañana siguiente, Bernardo Vidal te espera en la puerta de la comisaría."
+      ],
+      [
+       "Bernardo Vidal",
+       "Dicen que tienes algo de Salcedo. Te doy cinco mil euros por ello, y lo saco yo en el último debate. Con eso gano."
+      ],
+      [
+       "Celia",
+       "O me lo das a mí, y lo llevo a El Faro y a la Junta Electoral. Sin trucos. Como tiene que ser."
+      ]
+     ]
+    },
+    {
+     "tipo": "decision",
+     "clave": "urna",
+     "pregunta": "Tienes la grabación de Salcedo comprando votos. ¿Qué haces con ella?",
+     "opciones": [
+      {
+       "texto": "Dársela a Celia para que la publique El Faro",
+       "ayuda": "Lo honrado. Salcedo cae y la ciudad vota sin trampas; gana Amparo Rius, la del turismo. Los vecinos te lo agradecen, pero no cobras nada.",
+       "dice": "Celia guarda el móvil en el bolso como si fuera de cristal. «Gracias. De verdad.»",
+       "fama": 2,
+       "prestigio": 4,
+       "animo": 6,
+       "secreto": "salcedo:votos",
+       "secreto_uso": "prensa"
+      },
+      {
+       "texto": "Guardarte la grabación y tener a Salcedo cogido",
+       "ayuda": "Salcedo gana y te debe un favor, y además te deja dinero cada medianoche. Celia no volverá a fiarse de ti.",
+       "dice": "Salcedo sonríe sin enseñar los dientes. «Sabía que eras de fiar.»",
+       "renta": 150,
+       "fama": -2,
+       "animo": -4,
+       "secreto": "salcedo:votos",
+       "secreto_uso": "chantaje"
+      },
+      {
+       "texto": "Vendérsela a Vidal por cinco mil euros",
+       "ayuda": "Vidal destapa el escándalo en el debate y gana con su mano dura: más patrullas y cámaras en el puerto. Cobras cinco mil euros ahora.",
+       "dice": "Vidal cuenta los billetes delante de ti, despacio, como quien pone multas.",
+       "dinero": 5000,
+       "fama": 1,
+       "animo": -2,
+       "secreto": "salcedo:votos",
+       "secreto_uso": "vender"
+      }
+     ]
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Narrador",
+       "Hecho está. Ahora falta lo que digan las urnas."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 0
+   }
+  },
+  {
+   "id": "ur5a",
+   "titulo": "La noche del recuento",
+   "capitulo": 17,
+   "contacto": "Celia",
+   "lugar": "ayuntamiento",
+   "requiere": [
+    "ur4"
+   ],
+   "si_clave": "urna",
+   "si_opcion": 1,
+   "resumen": "Esta noche se cuentan los votos, y Celia tiene que llegar con las actas a la redacción de El Faro.",
+   "final_titulo": "Final de La urna: la ciudad vota limpio",
+   "final": "El Faro abre con la foto de Salcedo entrando en el juzgado. Amparo Rius es alcaldesa: más terrazas, más cruceros y los bares abiertos hasta más tarde. Celia te manda un mensaje: «Si algún día te presentas, tienes mi voto.»",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Celia",
+       "Esta noche se cuentan los votos. Fermín ha jurado que no llegaré a El Faro con las actas."
+      ],
+      [
+       "Celia",
+       "Quédate de [interventor|interventora] junto a la mesa y escucha el recuento. Si alguien mete un sobre de más, lo oirás."
+      ]
+     ]
+    },
+    {
+     "tipo": "vigilar",
+     "lugar": "ayuntamiento",
+     "segundos": 45,
+     "radio": 25,
+     "texto": "Quédate junto al ayuntamiento durante el recuento y escucha. Cuando oigas pasos que se acercan, quédate quiet[o|a] o agáchate con la X.",
+     "resultado": "Ni un sobre de más. Las papeletas caen en sus montones una a una, y nadie toca lo que no debe."
+    },
+    {
+     "tipo": "dar",
+     "gana": "rius"
+    },
+    {
+     "tipo": "escoltar",
+     "lugar": "ayuntamiento",
+     "destino": "periodico",
+     "persona": "Celia",
+     "texto": "Celia lleva las actas. Acompáñala hasta la redacción de El Faro, que los de Fermín esperan fuera."
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Narrador",
+       "En la redacción, Celia deja las actas sobre la mesa y se sienta por primera vez en toda la noche."
+      ],
+      [
+       "Celia",
+       "Salcedo está en el juzgado y Rius es alcaldesa. No es la que yo habría votado, pero es la que ha votado la gente."
+      ],
+      [
+       "Celia",
+       "Eso era lo que defendíamos, Dani. Que la urna diga la verdad."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 800
+   }
+  },
+  {
+   "id": "ur5b",
+   "titulo": "La noche del recuento",
+   "capitulo": 17,
+   "contacto": "Ramiro Salcedo",
+   "lugar": "ayuntamiento",
+   "requiere": [
+    "ur4"
+   ],
+   "si_clave": "urna",
+   "si_opcion": 2,
+   "resumen": "Esta noche se cuentan los votos, y los de Vidal quieren tu móvil antes de que acabe el recuento.",
+   "final_titulo": "Final de La urna: un alcalde en el bolsillo",
+   "final": "Salcedo es alcalde y el puerto es de los suyos. A ti te firma lo que pidas y te deja algo cada noche. En el Barrio Viejo siguen votando los muertos, y tú sabes por qué.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Ramiro Salcedo",
+       "Esta noche se cuentan los votos, y Celia no se ha rendido: ha montado guardia con los interventores de los demás."
+      ],
+      [
+       "Ramiro Salcedo",
+       "Y los de Vidal saben que tienes la grabación. Te esperan en la Taberna El Ancla Oxidada para quitarte el móvil. Que no lo consigan."
+      ]
+     ]
+    },
+    {
+     "tipo": "eliminar",
+     "lugar": "bar_puerto",
+     "enemigos": [
+      {
+       "n": 3,
+       "tipo": "Matón de Vidal",
+       "arma": "bate",
+       "salud": 60
+      }
+     ],
+     "texto": "Ve a la Taberna El Ancla Oxidada y quítate de encima a los matones de Vidal."
+    },
+    {
+     "tipo": "dar",
+     "gana": "salcedo"
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Narrador",
+       "A las dos de la madrugada, Salcedo sale al balcón del ayuntamiento con la vara de mando en la mano."
+      ],
+      [
+       "Ramiro Salcedo",
+       "Hemos ganado, Dani. Y no se me olvida quién me ha ayudado. Mañana tienes en el móvil mi número privado."
+      ],
+      [
+       "Narrador",
+       "Celia pasa a tu lado sin mirarte. Lleva las actas bajo el brazo, y nadie va a leerlas."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 1500
+   }
+  },
+  {
+   "id": "ur5c",
+   "titulo": "La noche del recuento",
+   "capitulo": 17,
+   "contacto": "Bernardo Vidal",
+   "lugar": "comisaria",
+   "requiere": [
+    "ur4"
+   ],
+   "si_clave": "urna",
+   "si_opcion": 3,
+   "resumen": "Vidal ha destapado el escándalo, pero los amigos de Salcedo quieren hacer desaparecer las actas del Barrio Viejo.",
+   "final_titulo": "Final de La urna: mano dura",
+   "final": "Bernardo Vidal es alcalde. Hay patrullas en cada esquina y cámaras en el puerto. Cobraste cinco mil euros, y ahora la ciudad entera te mira con lupa.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Bernardo Vidal",
+       "El debate fue un fusilamiento: Salcedo ni contestó. Pero esta noche sus amigos van a intentar tocar las actas."
+      ],
+      [
+       "Bernardo Vidal",
+       "Entra en el archivo del ayuntamiento antes que ellos y sácame las actas del Barrio Viejo. Sin ruido."
+      ]
+     ]
+    },
+    {
+     "tipo": "sigilo",
+     "lugar": "ayuntamiento",
+     "guardias": 3,
+     "objeto": "las actas del Barrio Viejo",
+     "texto": "Entra en el ayuntamiento y llega hasta el archivo sin que te oigan los vigilantes. Agáchate con la X y no corras."
+    },
+    {
+     "tipo": "dar",
+     "gana": "vidal"
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Narrador",
+       "Vidal gana por mucho. Esa misma noche hay dos coches patrulla más en cada barrio."
+      ],
+      [
+       "Bernardo Vidal",
+       "Buen trabajo. Y ahora escúchame bien: en mi ciudad, lo que antes se perdonaba ya no se perdona. Ni a ti."
+      ],
+      [
+       "Narrador",
+       "Celia te escribe un solo mensaje: «Vendiste la verdad al que más gritaba.»"
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 1000
+   }
+  }
+ ]
+}

@@ -719,7 +719,8 @@ def test_un_apagado_de_verdad_y_la_opcion_quitada_vuelven_al_menu_como_siempre(r
     robot.tecla(pygame.K_RETURN)
     textos = [(o.texto() if callable(o.texto) else o.texto) for o in robot.app.pila[-1].opciones]
     assert textos[0].startswith("En un servidor, esperar y volver a entrar solo") and textos[0].endswith(": no")
-    assert textos[1] == "Volver"                         # sin esperar, los minutos no se ven: no tienen efecto (1.8.3)
+    assert not any(t.startswith("Minutos que se espera") for t in textos)      # sin esperar, los minutos no se ven: no tienen efecto (1.8.3)
+    assert textos[1].startswith("En un servidor, notas de otros jugadores")     # detrás, lo de la calle entre jugadores (1.8.3, social_red.py)
     robot.app.pila[-1].i = 0
     robot.tecla(pygame.K_RIGHT)
     textos = [(o.texto() if callable(o.texto) else o.texto) for o in robot.app.pila[-1].opciones]

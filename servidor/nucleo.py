@@ -32,6 +32,7 @@ from .peatones import Peatones
 from .policia import Policia
 from .ciudad import Ciudad, liga_valida
 from .talleres import Talleres, talleres_validos
+from .social import Social
 
 VERSION_RED = 2                   # la versión del protocolo que habla este servidor
 PROTOCOLO_MIN = 2                 # la más antigua con la que todavía se entiende
@@ -52,7 +53,10 @@ FUNCIONES = ("vehiculos", "combate", "bandas", "barrios", "grupos", "propiedades
              "ciudad",
              # también de la 1.8.1: el oficio de mecánico entre jugadores (reparar el coche de otro, los avisos de avería
              # y trabajar juntos), con el dinero y el estado del coche en manos del servidor
-             "talleres")
+             "talleres",
+             # desde la 1.8.3: la calle entre jugadores (notas y ecos, la lonja de encargos con depósito, el boletín
+             # económico del mercado negro y los sucesos de temporada de quien administra)
+             "social")
 CANALES =("todos", "cerca", "banda", "priv", "grupo")
 CANALES_ROL = ("ic", "ooc", "yo")                 # en personaje, fuera de personaje y una acción
 # Órdenes que cualquiera puede escribir en el chat con una barra delante, también con un juego anterior a los canales de rol.
@@ -64,7 +68,8 @@ ORDENES_EN = {"help": "ayuda", "status": "estado", "players": "jugadores", "who"
               "kick": "expulsar", "ban": "vetar", "unban": "perdonar", "pardon": "perdonar", "op": "admin", "deop": "quitaradmin",
               "deleteaccount": "borrarcuenta", "rename": "renombrar", "invite": "invitar", "invites": "invitaciones", "revoke": "anular", "motd": "mensaje",
               "time": "hora", "gangs": "bandas", "save": "guardar", "backup": "copia", "backups": "copias", "reload": "recargar",
-              "update": "actualizar", "restart": "reiniciar", "shutdown": "apagar", "stop": "apagar", "quit": "apagar", "exit": "apagar"}
+              "update": "actualizar", "restart": "reiniciar", "shutdown": "apagar", "stop": "apagar", "quit": "apagar", "exit": "apagar",
+              "notes": "notas", "market": "mercado", "season": "temporada"}
 # Cómo se dice cada orden española en inglés, para la ayuda: el primero de los suyos.
 EN_DE_ORDEN = {}
 for _en, _es in ORDENES_EN.items():
@@ -254,7 +259,7 @@ class Jugador:
         return {"id": self.id, "nombre": self.nombre, "banda": self.banda, "ia": self.bot}
 
 
-class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres):
+class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
     def __init__(self, config=None, mundo=None, reloj_real=time.time):
         self.cfg = dict(CONFIG)
         self.cfg.update(config or {})
@@ -338,6 +343,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres):
         self.policia_iniciar()
         self.ciudad_iniciar()
         self.talleres_iniciar()
+        self.social_iniciar()
         try:                                                  # a quién buscaba la policía cuando el servidor se paró: no se libra por el reinicio
             for cuenta, puntos in dict(self.alm.meta("buscados", {})).items():
                 self.buscados_fuera[int(cuenta)] = (float(puntos), time.monotonic())
@@ -840,7 +846,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres):
     def _enviar(self, j, obj, hecho=None):
         """Pone un mensaje en la cola de un jugador. ``hecho`` es el mismo mensaje ya escrito, cuando va a muchos."""
         t = obj.get("t")
-        if t in ("dinero", "paga_mision", "nomina", "apuesta_cobro", "taller_paga") and not j.bot:      # lo que da el servidor queda apuntado: es dinero justificado
+        if t in ("dinero", "paga_mision", "nomina", "apuesta_cobro", "taller_paga", "social_paga") and not j.bot:      # lo que da el servidor queda apuntado: es dinero justificado
             j.credito += max(0, int(obj.get("n", 0)))
         elif t in ("baja", "atraco_ok", "robo_fin") and not j.bot:
             j.credito += max(0, int(obj.get("botin", 0)))
@@ -1243,6 +1249,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres):
         self.po_entra(j)
         self.ciudad_entra(j)                                  # sus apuestas al fútbol y cómo va la temporada (1.8.1)
         self.talleres_entra(j)                                # quién está de mecánico en cada taller (1.8.1)
+        self.social_entra(j)                                  # las notas, la lonja, los precios y el suceso de temporada (1.8.3)
         if self.parando and self.parando != "apagado" and self._parada_fin > time.monotonic():      # entra en plena cuenta atrás: que lo sepa
             self._anunciar_parada(j, self.parando, self._parada_fin - time.monotonic(), VUELVE.get(self.parando, 0))
         self.log(tr("Entra %s%s. Hay %d.") % (j.nombre, (tr(", con el juego %s") % j.juego) if j.juego else "", self._cuantos()))
@@ -2052,6 +2059,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres):
         self._robos_paso()
         self._misiones_grupo_paso(dt)
         self.talleres_paso()
+        self.social_paso(k)                                   # notas, ecos, lonja, boletín y sucesos de temporada (1.8.3)
         if k % 5 == 0:
             self.liga_paso()
         if k % 60 == 0:
@@ -2755,6 +2763,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres):
             caido.dinero = max(0, caido.dinero - botin)
         caido.golpeado.clear()
         caido.agredio.clear()
+        self.social_caida(caido, "jugador")                   # queda un eco donde ha caído (1.8.3)
         if caido.id in self.robos:
             self._robo_fin(caido, False, es("Te han tumbado antes de vaciar la caja."))
         self._guerra_baja(por, caido)
@@ -3261,6 +3270,10 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres):
                        "los juegos esperan y vuelven a entrar solos cuando lo arranques otra vez. Detrás se pueden poner los segundos de aviso")),
         ("reiniciar", tr("lo mismo, pero diciendo que es por mantenimiento. Detrás se pueden poner los segundos de aviso")),
         ("apagar", tr("avisa a todos, lo guarda todo y para el servidor")),
+        ("notas", tr("las notas que han dejado los jugadores; notas borrar y el número, todas o el nombre de un jugador, las quita")),
+        ("mercado", tr("los precios del mercado negro; mercado boletin lee el boletín ahora; mercado, el producto y un tanto por ciento fija un precio")),
+        ("temporada", tr("el suceso de temporada en marcha y la lista; temporada lanzar y el suceso, temporada programar, el suceso y la hora, "
+                         "temporada parar y temporada quitar, que anula los programados")),
     )
 
     @staticmethod
@@ -3360,6 +3373,8 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres):
                 return tr("Todavía no hay ninguna cuenta.")
             return (tr("Hay %d: ") % len(cs)) + ", ".join(c["nombre"] + (tr(" (administra)") if c["admin"] else "") + (tr(" (vetada)") if c["vetado"] else "")
                                                        + (tr(" (dentro)") if c["dentro"] else "") for c in cs) + "."
+        if que in ("notas", "mercado", "temporada"):           # la calle entre jugadores (1.8.3): servidor/social.py
+            return self.orden_social(que, resto)
         if que == "aviso" and resto:
             self._a_todos({"t": "aviso", "texto": es("Aviso del servidor: %s") % resto[:300], "son": "notificacion"})
             return tr("Aviso enviado.")

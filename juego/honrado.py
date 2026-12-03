@@ -259,6 +259,13 @@ class Honrado:
 
     # ------------------------------------------------------------------ cómo te ven: comercios, testigos y policía
     def hon_trato(self, categoria=""):
+        """Multiplicador de precio en los comercios según cómo te ven los vecinos, y según los grupos de la ciudad del
+        barrio (grupos_ciudad.py: menos donde te aprecian, más donde te dan la espalda)."""
+        f = self._hon_trato(categoria)
+        g = self.gr_trato()
+        return f if g == 1.0 else round(f * g, 3)
+
+    def _hon_trato(self, categoria=""):
         """Multiplicador de precio en los comercios según cómo te ven los vecinos. En un servidor que lo tenga puesto vale
         para todos por igual, como con el nivel suave, tengas la opción que tengas: lo decide el servidor, no cada juego."""
         if self.en_servidor:
@@ -284,7 +291,8 @@ class Honrado:
 
     def hon_fiado_limite(self):
         t = self.hon_tramo()
-        return AJ.entero("fiado_ejemplar") if t == 3 else AJ.entero("fiado_aprecian") if t == 2 else 0
+        return max(AJ.entero("fiado_ejemplar") if t == 3 else AJ.entero("fiado_aprecian") if t == 2 else 0,
+                   self.gr_fiado())                              # un grupo de la ciudad que te tiene respeto también te fía (grupos_ciudad.py)
 
     def hon_fiar(self, precio):
         """No te llega en un comercio donde te aprecian: te lo apuntan. Devuelve si se ha fiado."""
@@ -321,7 +329,10 @@ class Honrado:
             self._local = local
 
     def hon_negativa(self, l):
-        """Con el nivel exigente, donde te evitan, algún comercio se niega a atenderte ese día. Devuelve si te echan."""
+        """Con el nivel exigente, donde te evitan, algún comercio se niega a atenderte ese día. Devuelve si te echan.
+        También, el familiar de alguien a quien heriste, en el local donde trabaja (rumores.py)."""
+        if self.ru_familiar_niega(l):
+            return True
         if self.hon_nivel() < 3 or l.tipo not in COMERCIOS or self.hon_tramo() != 0:
             return False
         if random.Random(f"{self.j.semilla}-{self.dia}-veto-{l.id}").random() * 100 >= AJ("negativa_prob"):
@@ -652,6 +663,7 @@ class Honrado:
 
     def hon_turno(self, clave):
         """Has hecho un turno o un servicio: si es de tu contrato, se apunta, con su calidad."""
+        self.rit_tras_turno(clave)                               # a veces, un ritual con los compañeros al acabar (rituales.py, 1.8.3)
         j = self.j
         if not j.contrato or (self.en_servidor and not self.sv_honrado("nominas")) or not self.hon_cuenta_turno(clave):
             return
@@ -1150,6 +1162,7 @@ class Honrado:
         if not self.hon_impuestos():
             return []
         f = max(0.6, self.hon_f()) if self.hon_nivel() else 0.6
+        f *= self.po_factor("impuestos")                         # lo que ha decidido el ayuntamiento (politica.py)
         casas = [l for l in (self.lugares.get(pid) for pid in j.propiedades) if l is not None and l.tipo == "casa"]
         partes = []
         if casas:

@@ -721,7 +721,8 @@ def test_las_teclas_de_los_juegos_tienen_mando_y_estan_en_la_ayuda():
             assert teclas is not None, etiqueta
             for k, mod in teclas:
                 assert mod == 0 and k in mando.PANTALLA.values(), (juego, etiqueta)
-    assert set(ayuda.TECLAS_OCIO) - {"comunes"} == {"billar", "dardos", "bolos", "golf", "tenis", "pulsos", "caballos", "caza", "pruebas"}
+    assert set(ayuda.TECLAS_OCIO) - {"comunes"} == {"billar", "dardos", "bolos", "golf", "tenis", "pulsos", "caballos", "caza", "pruebas",
+                                                          "ajedrez", "karaoke", "pesca", "duelo", "grabacion", "oido"}      # los de la 1.8.3 (test_183_ocio_mesa.py y test_183_golpes_oficios.py)
     from herramientas import generar_datos
     html = generar_datos.html_teclas()
     assert "Tiempo libre: caza" in html and "el reclamo" in html

@@ -128,6 +128,10 @@ class Vida:
     def cambiar_ciudadania(self, n):
         antes = self.ciudadania_txt()
         self.j.ciudadania = max(0.0, min(100.0, self.j.ciudadania + n))
+        if n >= 1:
+            self.cm_suceso("buena_accion")                       # los grupos de la ciudad lo notan, y la calle lo cuenta (crimen_memoria.py)
+        elif n > 0:
+            self.gr_suceso("buena_accion", self.cm_barrio())
         ahora = self.ciudadania_txt()
         if ahora != antes:
             self.son("prestigio" if n > 0 else "animo_baja", cat="interfaz")

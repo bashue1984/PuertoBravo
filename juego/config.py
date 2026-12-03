@@ -18,7 +18,7 @@ POR_DEFECTO = {
     "adultos": False,
     "movimiento": "brujula",       # brujula | giro
     "conduccion": "asistida",      # asistida | libre
-    "punteria": "completa",        # completa | manual
+    "punteria": "completa",        # completa | manual | a_mano (sin fijado, con el clic de la mira: amenazas.py, 1.8.3)
     "dificultad": "normal",        # facil | normal | dificil
     "direcciones": "cardinal",     # cardinal | reloj | relativa
     "anunciar_cruces": True,
@@ -54,6 +54,20 @@ POR_DEFECTO = {
     "invulnerable": False,
     "sin_policia": False,
     "baliza": True,
+    "baliza_frente": True,         # la baliza del GPS da un segundo tono limpio cuando el punto queda delante (1.8.3, orientacion.py)
+    "cuatro_lados": "uno_a_uno",   # Mayúsculas K: lo de cada lado uno a uno, desde su lado, o de_golpe en una frase (1.8.3, orientacion.py)
+    "exploracion": "premio",       # los tramos de calle pisados: no, contar, premio o premio_toque (un toque en cada calle nueva) (1.8.3, orientacion.py)
+    "protector_bordes": "impedir", # el borde del muelle, la vía y el andén: no, avisar o impedir (no te deja caer salvo que insistas) (1.8.3, orientacion.py)
+    "botin_suena": "todo",         # lo que sueltan los enemigos suena con su timbre: no, todo, dinero o armas (y munición) (1.8.3, orientacion.py)
+    "balizas_varias": False,       # además del GPS, las balizas de tu casa, tu marcador elegido y quien va contigo (1.8.3, orientacion.py)
+    "baliza_casa": True,           # con balizas_varias: la de tu casa de esta localidad
+    "baliza_marcador": True,       # con balizas_varias: la del marcador que elijas como baliza
+    "baliza_companero": True,      # con balizas_varias: la de quien va contigo o un amigo en línea
+    "volante_carril": "no",        # conducción libre: el motor (motor) o un tono (tono) se va hacia el borde del carril al que te acercas (1.8.3, volante.py)
+    "volante_cuenta": True,        # conducción libre: tres pitidos antes de cada giro del GPS, se gira tras el último (1.8.3, volante.py)
+    "volante_frenada": True,       # conducción libre: un tono que sube cuanto más hay que frenar antes de una curva o un rojo (1.8.3, volante.py)
+    "copiloto": "normal",          # en carreras y persecuciones canta las curvas y los peligros: no, poco, normal o mucho (1.8.3, volante.py)
+    "avisos_amenaza": "todo",      # el golpe que viene y quién te apunta: no, golpes, todo o todo_voz (1.8.3, amenazas.py)
     "gps_voz": True,
     "sonar": True,
     "semaforos": True,
@@ -200,7 +214,63 @@ POR_DEFECTO = {
     "familia_cuidados": "normal",  # cuánto te necesitan tus hijos: normal, poco, mucho o nada (familia.py)
     "citas_vuelven": "normal",     # Brava Cita: cuándo vuelven los perfiles que pasaste (normal, pronto, tarde o nunca) (1.8.3, issue 82)
     "mascotas_perdidas": "normal", # las mascotas perdidas de El Muelle: normal, a_menudo, poco o nunca (1.8.3, issue 82, mascotas.py)
+    # golpes, oficios y encargos (1.8.3, golpes_oficios.py y sus módulos)
+    "golpe_reconocimiento": "no",  # preparar el golpe escuchando: no (como siempre) o si (reconocimiento.py)
+    "disfraces": "normal",         # disfraces y uniformes: normal, suave, atentos o no (disfraces.py)
+    "duelos_navaja": "normal",     # duelos a navaja por oído: normal, facil, dificil o no (duelos.py)
+    "oficio_detective": True,      # el oficio de detective privado y las grabaciones por capas (grabaciones.py)
+    "sitios_abandonados": True,    # recuperar sitios abandonados (sitios_abandonados.py)
+    "fraude_seguro": "normal",     # fraude al seguro: normal, suave, realista o no (fraude_seguro.py)
+    "recados_vecinos": "normal",   # recados de los vecinos: normal, a_menudo, poco o nunca (recados.py)
+    "rituales_oficio": "normal",   # rituales con los compañeros: normal, a_menudo, poco o nunca (rituales.py)
+    "asignaturas_sueltas": True,   # asignaturas sueltas de la universidad que abren algo (asignaturas.py)
+    "carreras_ilegales": "normal", # carreras callejeras ilegales: normal, muchas, pocas o nunca (carreras_ilegales.py)
+    "carreras_riesgo": "normal",   # cuánto aparece la policía en las carreras ilegales: normal, mucha o poca (carreras_ilegales.py)
+    # la mente y la vida que sigue (1.8.3, mente.py y vida_sigue.py)
+    "voces_interiores": "clave",   # las voces interiores y los pensamientos: no, clave (solo en momentos clave) o siempre (mente.py)
+    "estres": "suave",             # el estrés, sus crisis, sus hábitos y sus secuelas: no, suave o fuerte (mente.py)
+    "diario_personal": True,       # el diario que se escribe solo cada noche, en el móvil (mente.py)
+    "gustos_cumples": True,        # los gustos de cada persona, los cumpleaños y la chispa o el frenazo al hablar (vida_sigue.py)
+    "ropa_olor": "suave",          # la ropa que se mancha y se gasta, y el olor en el sigilo: no, suave o realista (vida_sigue.py)
+    "envejecer": "despacio",       # cumplir años: no, despacio o normal (vida_sigue.py)
+    "muerte_permanente": False,    # al morir, se lee el testamento y sigue tu heredero; si no hay, acaba la partida (vida_sigue.py)
+    "fans_prensa": True,           # con muchos seguidores, fans por la calle y titulares de tus citas en El Muelle (vida_sigue.py)
+    # el crimen tiene memoria (1.8.3, crimen_memoria.py y sus módulos)
+    "testigos": "momento",         # quien ve un delito: al momento (como antes), corren a denunciar (con unos segundos para alcanzarle) o no denuncian (testigos.py)
+    "rivales": "normal",           # enemigos que se te escapan y vuelven a por ti: nunca, pocos, normal o muchos (rivales.py)
+    "pruebas_crimen": "grandes",   # huellas, casquillos, cámaras y el coche: no (como antes), grandes (solo los golpes grandes) o todo (pruebas_crimen.py)
+    "rumores_calle": "normal",     # lo que haces se cuenta por la calle, con versiones por barrio: nunca, pocos, normal o muchos (rumores.py)
+    "conspiraciones": "normal",    # las bandas preparan golpes contra lo tuyo y hay guerras de sucesión: nunca, pocas, normal o muchas (conspiraciones.py)
+    "precios_receptador": "semana",  # los receptadores pagan según su semana (semana) o como antes (fijos) (mercado_semana.py)
+    "vigilancia_fondo": "normal",  # cuánto se fija la policía en ti aunque no te busque: no, suave, normal o fuerte (vigilancia.py)
+    "grupos_ciudad": True,         # pescadores, moteros, estudiantes... cada grupo con su opinión de ti (grupos_ciudad.py)
+    # el poder en la ciudad (1.8.3, poder.py y politica.py)
+    "secretos_favores": True,      # los secretos y favores de los poderosos: descubrirlos, chantajear, la prensa, y quien te chantajea a ti (poder.py)
+    "politica_municipal": "efectos",  # elecciones a la alcaldía y el pleno: no, noticias (cambia la ciudad sin que intervengas) o efectos (y puedes intervenir) (politica.py)
     "confesion_misa": "esperar",   # si falta poco para la misa, el sacerdote te pide que vuelvas al terminar (esperar) o te confiesa igual (libre) (1.8.3, issue 82)
+    "mesa_brisca": True,           # los juegos de mesa (1.8.3, ocio_mesa.py): cada uno se juega o no en los bares, los casinos y en casa
+    "mesa_tute": True,
+    "mesa_mus": True,
+    "mesa_parchis": True,
+    "mesa_ajedrez": True,
+    "mesa_dificultad": "rival",    # el nivel de los rivales de mesa: el de cada rival (rival) o uno fijo: facil, normal o dificil
+    "mesa_apuestas": True,         # en los juegos de mesa de los bares y casinos se apuesta dinero (con no, se juega sin dinero)
+    "mus_senas": True,             # en el mus, tu compañero te dice por señas lo mejor que lleva
+    "karaoke": True,               # el karaoke de los bares que lo tienen (1.8.3, karaoke.py)
+    "torneos": "normal",           # los torneos con calendario: no, pocos, normal o muchos (1.8.3, torneos.py)
+    # el mundo cuenta lo que pasa, y el tiempo y el calendario (1.8.3, mundo_cuenta.py y sus módulos)
+    "narrador_sucesos": "como_hoy",  # el ritmo de los sucesos callejeros: como_hoy (como siempre), tranquilo, escalada o loco (narrador.py)
+    "narrador_buenos_dias": True,  # el narrador da los buenos días por la mañana (menos el de como siempre)
+    "calma_peligro": "corta",      # tras una persecución larga o un tiroteo, un rato sin sucesos: corta, larga o no (narrador.py)
+    "periodico_manana": True,      # el Diario de Puerto Bravo de cada mañana, con efectos, la redacción y comprar el periódico (periodico.py)
+    "tertulia_radio": True,        # la tertulia de la noche en la emisora de noticias, y llamar desde el móvil (periodico.py)
+    "cronica_ciudad": True,        # la crónica de Puerto Bravo y el título de tu vida (cronica.py)
+    "tiempo_variado": "como_hoy",  # el tiempo: como_hoy (solo lluvia), variado o muy_variado (clima.py)
+    "temporales": True,            # con el tiempo variado, también temporal en la costa y gota fría (clima.py)
+    "niebla_radar": False,         # con niebla, el radar y el escáner alcanzan menos (clima.py)
+    "estaciones_ciudad": True,     # las estaciones del año en toda la ciudad: turistas en verano, costa vacía en invierno (clima.py)
+    "fiestas_calendario": True,    # las fiestas con fecha de cada localidad (fiestas.py)
+    "modo_guardar": "libre",       # guardar la partida: libre (de serie), casa (solo durmiendo en casa) o casa_sitios (en casa y en sitios contados) (1.8.3, guardar_escaso.py)
     "hijos_noches": "noches",      # con el contenido para adultos: buscar un bebé se decide en cada noche juntos (noches) o llega solo con los días (aparte) (1.8.3)
     "guardias_robo": False,        # los vigilantes de una misión de sigilo te persiguen al coger lo que guardaban (1.8.2, robo_guardias.py)
     "vida_iglesias": True,         # la vida en las iglesias (1.8.1): misa, confesión, fiestas, coro, boda por la iglesia y, por el lado oscuro, el cepillo y la congregación
@@ -214,6 +284,9 @@ POR_DEFECTO = {
     "radio_coches": True,          # en un servidor, oír floja la emisora del juego que lleva el vehículo de otro jugador que está cerca
     "reconectar": True,            # en un servidor: si se corta o se reinicia, esperar y volver a entrar solo, con la partida tal cual
     "reconectar_minutos": 10,      # cuánto se le espera como mucho
+    "notas_jugadores": "todas",    # en un servidor, oír las notas que dejan otros jugadores: todas, valoradas o nunca (1.8.3, social_red.py)
+    "ecos_caidas": True,           # en un servidor, oír el eco de quien ha caído cerca hace poco (1.8.3, social_red.py)
+    "radio_pirata": "completa",    # en un servidor, la radio pirata (boletín y sucesos de temporada): completa, corta o nunca (1.8.3)
     "red_nombre": "",              # cómo te ven tus amigos; vacío = el nombre de tu personaje
     "red_puerto": 47810,
     "red_ultima": "",              # última dirección a la que te uniste
@@ -229,7 +302,14 @@ OPCIONES = {
     "piloto_estilo": ["normal", "prisa", "mucha_prisa", "temerario"],
     "dia_semana": ["ambos", "numero", "nombre"],
     "orden_lugares": ["alfabetico", "cercania"],
-    "punteria": ["completa", "manual"],
+    "punteria": ["completa", "manual", "a_mano"],
+    "cuatro_lados": ["uno_a_uno", "de_golpe"],
+    "exploracion": ["premio", "premio_toque", "contar", "no"],
+    "protector_bordes": ["impedir", "avisar", "no"],
+    "botin_suena": ["todo", "dinero", "armas", "no"],
+    "volante_carril": ["no", "motor", "tono"],
+    "copiloto": ["normal", "poco", "mucho", "no"],
+    "avisos_amenaza": ["todo", "todo_voz", "golpes", "no"],
     "dificultad": ["facil", "normal", "dificil"],
     "direcciones": ["cardinal", "reloj", "relativa"],
     "radar_filtro": ["todo", "lugares", "vehiculos", "personas", "objetos", "marcadores"],
@@ -261,7 +341,35 @@ OPCIONES = {
     "hijos_noches": ["noches", "aparte"],
     "citas_vuelven": ["normal", "pronto", "tarde", "nunca"],
     "mascotas_perdidas": ["normal", "a_menudo", "poco", "nunca"],
+    "notas_jugadores": ["todas", "valoradas", "nunca"],
+    "radio_pirata": ["completa", "corta", "nunca"],
+    "golpe_reconocimiento": ["no", "si"],
+    "disfraces": ["normal", "suave", "atentos", "no"],
+    "duelos_navaja": ["normal", "facil", "dificil", "no"],
+    "fraude_seguro": ["normal", "suave", "realista", "no"],
+    "recados_vecinos": ["normal", "a_menudo", "poco", "nunca"],
+    "rituales_oficio": ["normal", "a_menudo", "poco", "nunca"],
+    "carreras_ilegales": ["normal", "muchas", "pocas", "nunca"],
+    "carreras_riesgo": ["normal", "mucha", "poca"],
+    "voces_interiores": ["clave", "siempre", "no"],
+    "estres": ["suave", "fuerte", "no"],
+    "ropa_olor": ["suave", "realista", "no"],
+    "envejecer": ["despacio", "normal", "no"],
+    "testigos": ["momento", "corren", "no"],
+    "rivales": ["normal", "muchos", "pocos", "nunca"],
+    "pruebas_crimen": ["grandes", "todo", "no"],
+    "rumores_calle": ["normal", "muchos", "pocos", "nunca"],
+    "conspiraciones": ["normal", "muchas", "pocas", "nunca"],
+    "precios_receptador": ["semana", "fijos"],
+    "vigilancia_fondo": ["normal", "fuerte", "suave", "no"],
+    "politica_municipal": ["efectos", "noticias", "no"],
     "confesion_misa": ["esperar", "libre"],
+    "mesa_dificultad": ["rival", "facil", "normal", "dificil"],
+    "torneos": ["normal", "pocos", "muchos", "no"],
+    "modo_guardar": ["libre", "casa", "casa_sitios"],
+    "narrador_sucesos": ["como_hoy", "tranquilo", "escalada", "loco"],
+    "calma_peligro": ["corta", "larga", "no"],
+    "tiempo_variado": ["como_hoy", "variado", "muy_variado"],
     "ia_servicio": ["auto", "local", "gemini", "otro", "openai", "anthropic"],
 }
 

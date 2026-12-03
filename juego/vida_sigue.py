@@ -1,0 +1,713 @@
+"""La vida que sigue (1.8.3): los gustos de cada persona y sus cumpleaños, la ropa que se mancha y el olor, envejecer con
+el testamento, la herencia y el relevo, y los fans y la prensa del corazón.
+
+- Gustos y cumpleaños (opción «Gustos y cumpleaños»): cada amistad y cada persona de tu vida social tiene sus gustos y
+  sus disgustos (cosas, planes y regalos), que descubres hablando. En el móvil, «Gustos de tu gente», con lo que sabes
+  y cuándo es su cumpleaños; la víspera te avisa. Regalar lo que le gusta vale el doble, y en su cumpleaños, mucho más.
+  Al hablarle de un tema, suena una chispa sutil si le encanta o un frenazo si no lo soporta.
+- Ropa sucia y olor (opción «Ropa sucia y olor»: no, suave o realista): la ropa que llevas se mancha (barro con la
+  lluvia por el campo, grasa en el taller, sangre de cerca, comida) y se gasta con los días. La gente lo comenta y te
+  coge menos confianza; una mancha de sangre puede delatarte ante un policía cercano. Se lava en casa (la lavadora) o en
+  la lavandería, pagando. Con poca higiene y sin perfume, en un paso de sigilo los vigilantes te huelen antes de
+  descubrirte; el perfume (en la droguería del súper) sube el trato unas horas y tapa el olor.
+- Envejecer (opción «Envejecer»: no, despacio o normal): cumples años con los días; con la edad, frases y efectos
+  suaves que nunca impiden jugar. En la notaría haces testamento por menú: quién hereda tus casas, tus negocios, tu dinero
+  y tu banda, y quién sigue tu historia. Con «Muerte permanente» (no, de serie), al morir se lee el testamento y sigues
+  como tu hija o tu hijo adulto (o quien elegiste), con su apellido, lo heredado, las deudas y los enemigos; si no hay
+  nadie, la partida acaba con el resumen de la vida. Quien queda vive el duelo unos días.
+- Fans y prensa del corazón (opción «Fans y prensa del corazón»): con muchos seguidores en El Muelle, gente que te para
+  por la calle para una foto o un autógrafo, y titulares de cotilleo sobre tus citas en El Muelle.
+
+Igual para protagonistas hombres y mujeres. En un servidor en línea no hay nada de esto. Todo el contenido está en
+data/datos/mente_vida.json (secciones gustos, temas_gustos, ropa_olor, manchas, envejecer y fans).
+"""
+from .i18n import tr
+import math
+import random
+import zlib
+
+from .ajustes import Ajustes, quien_es
+from .mente import huecos, _num, _textos
+
+AJG = Ajustes("gustos", {
+    "n_gustos": 3, "n_disgustos": 2, "descubrir_prob": 40, "anio_dias": 60, "cumple_mult": 3, "gusto_mult": 2, "disgusto_afinidad": 4,
+    "felicitar_afinidad": 6, "felicitar_amistad": 8, "chispa_afinidad": 3, "frenazo_afinidad": 3, "temas_cita": 4,
+}, {
+    "frases_gusta": [tr("A {n} le encanta {cosa}.")], "frases_disgusta": [tr("{n} no soporta {cosa}.")],
+    "frases_vispera": [tr("Mañana es el cumpleaños de {n}. Un regalo de lo que le gusta valdría mucho.")],
+    "frases_cumple_hoy": [tr("Hoy es el cumpleaños de {n}.")],
+    "frases_felicitar": [tr("Llamas a {n} para felicitarle. Se le nota en la voz que no se lo esperaba.")],
+    "frases_regalo_cumple": [tr("¡Y en su cumpleaños! A {n} se le saltan las lágrimas.")],
+    "frases_regalo_gusta": [tr("Justo algo que le encanta.")], "frases_regalo_disgusta": [tr("{n} lo coge por educación, pero no le gusta nada.")],
+    "frases_chispa": [tr("A {n} se le iluminan los ojos.")], "frases_frenazo": [tr("{n} tuerce el gesto. Mejor cambiar de tema.")],
+    "frases_neutro": [tr("{n} te escucha con educación, sin más.")],
+}, cero=("n_disgustos", "descubrir_prob", "disgusto_afinidad", "felicitar_afinidad", "felicitar_amistad", "chispa_afinidad", "frenazo_afinidad"))
+
+AJR = Ajustes("ropa_olor", {
+    "barro_cantidad": 4, "barro_cada": 5, "visible": 30, "comentario_prob": 30, "trato_pct": 30, "policia_prob": 20, "policia_metros": 14,
+    "policia_cada": 30, "sangre_umbral": 40, "desgaste_dia": 2, "desgaste_lavado": 3, "gastada": 80, "lavanderia_precio": 8, "lavado_horas": 1,
+    "suave": 0.5, "realista": 1.0, "olor_metros": 4, "perfume_horas": 6, "perfume_trato": 3,
+}, {
+    "suelos_barro": ["hierba", "arena"], "lugares_lavanderia": ["lavanderia"],
+    "frases_lavar": [tr("Pones la lavadora con todo lo tuyo. Una hora después, la ropa huele a limpio.")],
+    "frases_lavanderia": [tr("Echas las monedas, esperas con una revista vieja y sacas la ropa limpia y caliente.")],
+    "frases_gastada": [tr("Esa ropa ya está muy gastada: se le notan los años. Quizás toca otra.")],
+    "frases_olisquea": [tr("Un vigilante olisquea el aire y se vuelve hacia donde estás. Te ha olido antes de verte.")],
+    "frases_perfume": [tr("Unas gotas de perfume. Te sientes otra persona: la gente lo notará un rato.")],
+    "frases_policia_sangre": [tr("Un agente se fija en la mancha de sangre de tu ropa y se lleva la mano a la radio.")],
+}, cero=("comentario_prob", "trato_pct", "policia_prob", "desgaste_dia", "desgaste_lavado", "lavanderia_precio", "lavado_horas", "olor_metros",
+         "perfume_trato", "barro_cantidad"))
+
+AJV = Ajustes("envejecer", {
+    "edad_inicial": 32, "edad_azar": 4, "despacio_dias": 60, "normal_dias": 30, "madura": 50, "mayor": 65, "anciano": 80,
+    "velocidad_mayor": 0.95, "velocidad_anciano": 0.9, "notario_precio": 300, "herencia_habilidad": 0.5, "duelo_dias": 4, "duelo_animo": 6,
+    "relevo_estres": 50,
+}, {
+    "lugares_notario": ["ayuntamiento"],
+    "frases_cumple": [tr("Hoy cumples {edad} años. Nadie lo sabe, pero tú sí.")],
+    "frases_madura": [tr("Las rodillas avisan cuando llueve. Ya no tienes veinte años, pero sabes más que entonces.")],
+    "frases_mayor": [tr("Vas algo más despacio por la calle, y lo aceptas. La experiencia corre por ti.")],
+    "frases_anciano": [tr("El cuerpo pesa más cada año. Sigues en pie, y eso es lo que cuenta.")],
+    "frases_lectura": [tr("En la notaría, el notario carraspea y abre el sobre: «Yo, {difunto}, en pleno uso de mis facultades, dispongo lo siguiente».")],
+    "frases_relevo": [tr("Desde hoy, la historia sigue con {n}. El apellido, el dinero, las deudas y los enemigos van con {h:él|ella}.")],
+    "frases_duelo": [tr("Por un momento olvidas que {difunto} ya no está. Luego te acuerdas.")],
+    "frases_duelo_pareja": [tr("{n} llora a {difunto} a su manera, en silencio.")],
+    "frases_fin": [tr("{difunto} no dejó a nadie que siguiera su historia. Aquí termina la vida de {difunto} en Puerto Bravo.")],
+}, cero=("edad_azar", "notario_precio", "herencia_habilidad", "duelo_dias", "duelo_animo", "relevo_estres"))
+
+AJF = Ajustes("fans", {
+    "seguidores_fans": 400, "seguidores_prensa": 250, "cada_min": 45, "prob": 35, "metros": 15, "animo": 2, "seguidores_foto": 3, "prensa_prob": 60,
+}, {
+    "frases_foto": [tr("{n} se te acerca con el móvil en la mano: «¡Eres tú! ¿Una foto, por favor?» Sonreís y clic.")],
+    "frases_autografo": [tr("{n} te para con un papel y un boli: «¿Me firmas aquí? Es para mi hermana».")],
+    "frases_titular": [tr("Brava Corazón: ¡pillados! {tu} y {n}, muy juntos en {plan}.")],
+}, cero=("animo", "seguidores_foto", "prensa_prob"))
+
+TEMAS_SERIE = [
+    {"id": "flores", "nombre": tr("las flores"), "tema": tr("Hablarle de flores"), "regalo": "flores"},
+    {"id": "chocolate", "nombre": tr("el chocolate"), "tema": tr("Hablarle de chocolate"), "regalo": "bombones"},
+    {"id": "tabaco", "nombre": tr("el tabaco"), "tema": tr("Encenderte un cigarro mientras habláis")},
+    {"id": "cine", "nombre": tr("el cine"), "tema": tr("Hablarle de una película"), "plan": "cine"},
+    {"id": "perros", "nombre": tr("los perros"), "tema": tr("Hablarle de perros")},
+    {"id": "playa", "nombre": tr("la playa"), "tema": tr("Hablarle de la playa"), "plan": "paseo"},
+]
+MANCHAS_SERIE = [
+    {"id": "sangre", "nombre": tr("sangre"), "sonidos": ["muerte_npc", "dolor"], "metros": 4, "cantidad": 30, "prob": 60, "delata": True, "trato": 10,
+     "frases": [tr("{n} se aparta un paso: «¿Eso es sangre?»")]},
+    {"id": "barro", "nombre": tr("barro"), "lluvia": True, "cantidad": 4, "trato": 3, "frases": [tr("«Vienes perdid[o|a] de barro», te dice {n}.")]},
+]
+TEMAS, MANCHAS = [], []
+
+
+def configurar(datos):
+    def leer(clave, serie):
+        v = datos.get(clave)
+        lista = [dict(x) for x in v if isinstance(x, dict) and x.get("id") and x.get("nombre")] if isinstance(v, list) else []
+        return lista or [dict(x) for x in serie]
+    TEMAS[:] = leer("temas_gustos", TEMAS_SERIE)
+    MANCHAS[:] = leer("manchas", MANCHAS_SERIE)
+
+
+configurar({})
+
+
+def tema(ident):
+    return next((t for t in TEMAS if t["id"] == ident), None)
+
+
+def mancha(ident):
+    return next((m for m in MANCHAS if m["id"] == ident), None)
+
+
+def gustos_activo(p):
+    return bool(p.cfg["gustos_cumples"]) and not p.en_servidor
+
+
+def ropa_activa(p):
+    return p.cfg["ropa_olor"] != "no" and not p.en_servidor
+
+
+def envejecer_activo(p):
+    return p.cfg["envejecer"] != "no" and not p.en_servidor
+
+
+def muerte_permanente(p):
+    return bool(p.cfg["muerte_permanente"]) and not p.en_servidor
+
+
+def fans_activo(p):
+    return bool(p.cfg["fans_prensa"]) and not p.en_servidor and p.cfg["red_social_movil"]
+
+
+class VidaSigue:
+    """Mixin de Partida."""
+
+    # ================================================================== gustos y cumpleaños
+    def vs_gente(self):
+        """Tu gente: [(clave, nombre, persona, social)] con las amistades de la calle y quien conoces de tu vida social."""
+        out = []
+        if self.vida_sentimental() or self.modo_adulto():
+            for pid, r in self.j.relaciones.items():
+                if not isinstance(r, dict) or r.get("estado") == "ex":
+                    continue
+                pers = self.persona_social(pid)
+                if pers is not None:
+                    out.append(("s:" + pid, pers["nombre"], pers, True))
+        for k in self.j.conocidos:
+            if isinstance(k, dict) and k.get("nombre"):
+                out.append(("c:" + k["nombre"] + "|" + str(k.get("oficio", "")), k["nombre"], k, False))
+        return out
+
+    def vs_ficha(self, clave, pers=None):
+        """Lo que le gusta y no a una persona, y su cumpleaños; se decide una vez, con la suerte de la partida."""
+        g = self.mv()["gustos"]
+        f = g.get(clave)
+        if isinstance(f, dict) and TEMAS:
+            return f
+        rng = random.Random(zlib.crc32(f"{getattr(self.j, 'semilla', 0)}:{clave}".encode("utf-8")))
+        ids = [t["id"] for t in TEMAS]
+        gusta = []
+        pers = pers or {}
+        for t in TEMAS:                                          # lo que ya decían sus datos: su regalo favorito y sus planes
+            if (t.get("regalo") and t.get("regalo") == pers.get("regalo")) or (t.get("plan") and t.get("plan") in (pers.get("gustos") or [])):
+                gusta.append(t["id"])
+        rng.shuffle(ids)
+        gusta = gusta[:AJG.entero("n_gustos")]
+        for i in ids:
+            if len(gusta) >= AJG.entero("n_gustos"):
+                break
+            if i not in gusta:
+                gusta.append(i)
+        odia = [i for i in ids if i not in gusta][:AJG.entero("n_disgustos")]
+        f = g[clave] = {"g": gusta, "d": odia, "sabe": [], "cumple": rng.randrange(max(1, AJG.entero("anio_dias"))), "fel": -1}
+        return f
+
+    def vs_cumple_en(self, clave):
+        """Días que faltan para su cumpleaños (0, hoy)."""
+        f = self.vs_ficha(clave)
+        anio = max(1, AJG.entero("anio_dias"))
+        return (int(f["cumple"]) - self.dia) % anio
+
+    def vs_descubrir(self, clave, nombre, pers=None, genero="h", seguro=False):
+        """Al hablar: a veces descubres uno de sus gustos o disgustos. Devuelve la frase o ""."""
+        if not gustos_activo(self):
+            return ""
+        f = self.vs_ficha(clave, pers)
+        if not seguro and random.random() * 100 >= AJG("descubrir_prob"):
+            return ""
+        nuevos = [i for i in f["g"] + f["d"] if i not in f["sabe"] and tema(i)]
+        if not nuevos:
+            return ""
+        i = random.choice(nuevos)
+        f["sabe"].append(i)
+        t = tema(i)
+        quien = {"nombre": nombre, "genero": genero}
+        return huecos(AJG.frase("frases_gusta" if i in f["g"] else "frases_disgusta"), quien, cosa=t["nombre"])
+
+    def vs_sabe_txt(self, clave):
+        f = self.vs_ficha(clave)
+        g = [tema(i)["nombre"] for i in f["g"] if i in f["sabe"] and tema(i)]
+        d = [tema(i)["nombre"] for i in f["d"] if i in f["sabe"] and tema(i)]
+        partes = []
+        if g:
+            partes.append(tr("le gusta: {l}").format(l=", ".join(g)))
+        if d:
+            partes.append(tr("no soporta: {l}").format(l=", ".join(d)))
+        return "; ".join(partes) or tr("aún no sabes qué le gusta")
+
+    def vs_cumple_txt(self, clave):
+        n = self.vs_cumple_en(clave)
+        return tr("su cumpleaños es hoy") if n == 0 else tr("cumple años mañana") if n == 1 else tr("cumple años dentro de {n} días").format(n=n)
+
+    def vs_regalo(self, pid, pers, regalo_id, afin):
+        """Un regalo a alguien de tu vida social: lo que vale según sus gustos y si es su cumpleaños. (afinidad, frase)"""
+        if not gustos_activo(self):
+            return afin, ""
+        clave = "s:" + pid
+        f = self.vs_ficha(clave, pers)
+        quien = {"nombre": pers["nombre"], "genero": pers.get("genero", "h")}
+        partes = []
+        t = next((t for t in TEMAS if t.get("regalo") == regalo_id), None)
+        if t is not None and t["id"] in f["g"]:
+            afin = int(round(afin * AJG("gusto_mult")))
+            partes.append(huecos(AJG.frase("frases_regalo_gusta"), quien))
+            if t["id"] not in f["sabe"]:
+                f["sabe"].append(t["id"])
+        elif t is not None and t["id"] in f["d"]:
+            afin = -AJG.entero("disgusto_afinidad")
+            partes.append(huecos(AJG.frase("frases_regalo_disgusta"), quien))
+            if t["id"] not in f["sabe"]:
+                f["sabe"].append(t["id"])
+        if self.vs_cumple_en(clave) == 0 and afin > 0:
+            afin = int(round(afin * AJG("cumple_mult")))
+            partes.append(huecos(AJG.frase("frases_regalo_cumple"), quien))
+        return afin, " ".join(partes)
+
+    def vs_hablar_tema(self, clave, nombre, genero, tid, pid=None, pers=None):
+        """Le hablas de un tema: chispa si le encanta, frenazo si no lo soporta. Devuelve la frase."""
+        f = self.vs_ficha(clave, pers)
+        t = tema(tid)
+        quien = {"nombre": nombre, "genero": genero}
+        if t is None:
+            return ""
+        hoy = f.setdefault("temas_hoy", {})
+        if hoy.get("dia") != self.dia:
+            hoy.clear()
+            hoy["dia"] = self.dia
+        repetido = tid in hoy
+        hoy[tid] = 1
+        if tid not in f["sabe"] and (tid in f["g"] or tid in f["d"]):
+            f["sabe"].append(tid)
+        if tid in f["g"]:
+            self.son("gusto_chispa", cat="interfaz", vol=0.4)
+            if pid and not repetido:
+                self.sumar_afinidad(pid, AJG.entero("chispa_afinidad"))
+            return huecos(AJG.frase("frases_chispa"), quien) + " " + huecos(AJG.frase("frases_gusta"), quien, cosa=t["nombre"])
+        if tid in f["d"]:
+            self.son("gusto_frenazo", cat="interfaz", vol=0.4)
+            if pid and not repetido:
+                self.sumar_afinidad(pid, -AJG.entero("frenazo_afinidad"))
+            return huecos(AJG.frase("frases_frenazo"), quien)
+        return huecos(AJG.frase("frases_neutro"), quien)
+
+    def vs_temas_para(self, clave, pers=None):
+        """Unos cuantos temas para sacar hoy, con alguno que le guste o no, para que haya de todo."""
+        f = self.vs_ficha(clave, pers)
+        rng = random.Random(f"{clave}:{self.dia}")
+        ids = [t["id"] for t in TEMAS]
+        rng.shuffle(ids)
+        elegidos = ids[:max(1, AJG.entero("temas_cita"))]
+        extra = [i for i in f["g"][:1] + f["d"][:1] if i not in elegidos]
+        return [tema(i) for i in (elegidos[:-len(extra)] if extra else elegidos) + extra if tema(i)]
+
+    def vs_felicitar(self, clave, nombre, genero, pid=None, conocido=None):
+        f = self.vs_ficha(clave)
+        if f.get("fel") == self.dia:
+            return tr("Ya le has felicitado hoy.")
+        f["fel"] = self.dia
+        self.son("movil", cat="interfaz", vol=0.6)
+        if pid:
+            self.sumar_afinidad(pid, AJG.entero("felicitar_afinidad"))
+        if conocido is not None:
+            conocido["amistad"] = min(100, int(conocido.get("amistad", 0)) + AJG.entero("felicitar_amistad"))
+        self.cambiar_animo(2)
+        return huecos(AJG.frase("frases_felicitar"), {"nombre": nombre, "genero": genero})
+
+    def _vs_dia_cumples(self):
+        if not gustos_activo(self):
+            return
+        for clave, nombre, pers, social in self.vs_gente():
+            n = self.vs_cumple_en(clave)
+            if n == 1:
+                self.son("cumple_aviso", cat="interfaz", vol=0.5)
+                self.decir(huecos(AJG.frase("frases_vispera"), {"nombre": nombre, "genero": pers.get("genero", "h")}))
+            elif n == 0:
+                self.decir(huecos(AJG.frase("frases_cumple_hoy"), {"nombre": nombre, "genero": pers.get("genero", "h")}))
+
+    # ================================================================== la ropa y el olor
+    def vs_ropa(self):
+        """El estado de la ropa que llevas puesta: {"m": {mancha: 0-100}, "g": desgaste}."""
+        r = self.mv()["ropa"]
+        clave = str(getattr(self.j, "ropa", "") or "ropa")
+        e = r.get(clave)
+        if not isinstance(e, dict):
+            e = r[clave] = {"m": {}, "g": 0.0}
+        return e
+
+    def _vs_factor(self):
+        return AJR("realista") if self.cfg["ropa_olor"] == "realista" else AJR("suave")
+
+    def vs_manchar(self, ident, cantidad=None):
+        if not ropa_activa(self):
+            return
+        m = mancha(ident)
+        if m is None:
+            return
+        e = self.vs_ropa()
+        n = _num(m.get("cantidad"), 10) if cantidad is None else cantidad
+        e["m"][ident] = min(100.0, _num(e["m"].get(ident), 0) + n * self._vs_factor())
+
+    def vs_manchar_por_sonido(self, nombre, xy=None):
+        if not ropa_activa(self) or self.j.veh:
+            return
+        for m in MANCHAS:
+            if nombre in (m.get("sonidos") or []):
+                metros = _num(m.get("metros"), 0)
+                if metros and xy is not None:
+                    x, y = self.pos()
+                    if math.hypot(xy[0] - x, xy[1] - y) > metros:
+                        continue
+                if random.random() * 100 < _num(m.get("prob"), 100):
+                    self.vs_manchar(m["id"])
+
+    def vs_mancha_visible(self):
+        """La mancha que más se ve, o None."""
+        if not ropa_activa(self):
+            return None
+        e = self.vs_ropa()
+        cand = [(n, i) for i, n in e["m"].items() if _num(n) >= AJR("visible") and mancha(i)]
+        return mancha(max(cand)[1]) if cand else None
+
+    def vs_ropa_txt(self):
+        if not ropa_activa(self):
+            return ""
+        e = self.vs_ropa()
+        manchas = [mancha(i)["nombre"] for i, n in e["m"].items() if _num(n) >= AJR("visible") and mancha(i)]
+        partes = []
+        if manchas:
+            partes.append(tr("Llevas la ropa manchada de {l}.").format(l=", ".join(manchas)))
+        if _num(e.get("g")) >= AJR("gastada"):
+            partes.append(tr("La ropa está muy gastada."))
+        if self.vs_perfumado():
+            partes.append(tr("Llevas perfume."))
+        return " ".join(partes)
+
+    def vs_trato_ropa(self, n):
+        """Lo que resta (o suma, con perfume) a la confianza que te cogen al hablar. A veces lo comentan."""
+        if not ropa_activa(self) or n <= 0:
+            return 0
+        extra = 0.0
+        m = self.vs_mancha_visible()
+        if m is not None or _num(self.vs_ropa().get("g")) >= AJR("gastada"):
+            extra -= n * AJR("trato_pct") / 100.0 + (_num(m.get("trato"), 0) / 10.0 if m else 0)
+        if self.vs_perfumado():
+            extra += AJR("perfume_trato")
+        return extra
+
+    def vs_comentario_ropa(self, f):
+        """Lo que dice la gente de tu ropa al empezar a hablar, o ""."""
+        m = self.vs_mancha_visible()
+        if m is None or random.random() * 100 >= AJR("comentario_prob"):
+            if ropa_activa(self) and _num(self.vs_ropa().get("g")) >= AJR("gastada") and random.random() * 100 < AJR("comentario_prob") / 2:
+                return quien_es(AJR.frase("frases_gastada"))
+            return ""
+        return huecos(random.choice(_textos(m.get("frases")) or [""]), {"nombre": f.get("nombre", ""), "genero": f.get("genero", "h")})
+
+    def vs_lavar(self, en_lavanderia=False):
+        """La lavadora de casa o la lavandería: toda tu ropa limpia. Devuelve (hecho, frase)."""
+        if en_lavanderia and not self.pagar(AJR.entero("lavanderia_precio")):
+            return False, ""
+        for e in self.mv()["ropa"].values():
+            if isinstance(e, dict):
+                e["m"] = {}
+                e["g"] = min(100.0, _num(e.get("g")) + AJR("desgaste_lavado"))
+        self.son("lavadora", cat="interfaz", vol=0.6)
+        if AJR("lavado_horas"):
+            self.pasar_horas(AJR("lavado_horas"))
+        return True, quien_es(AJR.frase("frases_lavanderia" if en_lavanderia else "frases_lavar"))
+
+    def vs_es_lavanderia(self, l):
+        return ropa_activa(self) and l is not None and l.id in AJR.lista("lugares_lavanderia")
+
+    def vs_perfumado(self):
+        return int(_num(self.mv().get("perfume"), -1)) >= self.dia * 1440 + self.reloj
+
+    def vs_perfumarse(self, horas=None):
+        """Te echas perfume: unas horas de mejor trato y sin olor. Devuelve la frase."""
+        h = AJR("perfume_horas") if not horas else horas
+        self.mv()["perfume"] = self.dia * 1440 + self.reloj + h * 60
+        self.son("perfume", cat="interfaz", vol=0.5)
+        return quien_es(AJR.frase("frases_perfume"))
+
+    def vs_olor_sigilo(self, ms, cerca, oido):
+        """En un paso de sigilo: los metros de más a los que te huelen los vigilantes (poca higiene y sin perfume), y la
+        primera vez que te huelen se dice. Lo llama misiones._paso_sigilo."""
+        if not ropa_activa(self) or self.j.veh or not self.apesta() or self.vs_perfumado():
+            return 0.0
+        extra = AJR("olor_metros") * self._vs_factor()
+        if oido < cerca <= oido + extra and not ms.get("sig_olisquea"):
+            ms["sig_olisquea"] = True
+            self.son("olisquear", cat="interfaz", vol=0.6)
+            self.decir(quien_es(AJR.frase("frases_olisquea")), True)
+        return extra
+
+    def _vs_actualizar_ropa(self, dt):
+        if not ropa_activa(self):
+            return
+        self._vs_t_barro = getattr(self, "_vs_t_barro", 0.0) - dt
+        if self._vs_t_barro <= 0:
+            self._vs_t_barro = AJR("barro_cada")
+            x, y = self.pos()
+            antes = getattr(self, "_vs_pos_barro", None)
+            self._vs_pos_barro = (x, y)
+            if self.lluvia and not self.j.veh and antes is not None and math.hypot(x - antes[0], y - antes[1]) > 1.5 \
+                    and self.mundo.superficie(x, y) in AJR.lista("suelos_barro"):
+                for m in MANCHAS:
+                    if m.get("lluvia"):
+                        self.vs_manchar(m["id"], _num(m.get("cantidad"), AJR("barro_cantidad")))
+        m = mancha("sangre")
+        e = self.vs_ropa()
+        if m is None or not m.get("delata") or self.cfg["ropa_olor"] != "realista" or _num(e["m"].get("sangre")) < AJR("sangre_umbral") or self.j.estrellas or self.j.veh:
+            return
+        self._vs_t_poli = getattr(self, "_vs_t_poli", 0.0) - dt
+        if self._vs_t_poli > 0:
+            return
+        self._vs_t_poli = AJR("policia_cada")
+        x, y = self.pos()
+        poli = [q for q in self.personas if q.tipo == "policia" and not q.muerto and q.dist(x, y) <= AJR("policia_metros")]
+        if poli and random.random() * 100 < AJR("policia_prob"):
+            self.decir(quien_es(AJR.frase("frases_policia_sangre")), True)
+            self.delito(1, tr("ropa manchada de sangre"))
+
+    # ================================================================== envejecer
+    def vs_edad(self):
+        d = self.mv()
+        if "edad" not in d:
+            d["edad"] = int(AJV("edad_inicial") + random.randint(-AJV.entero("edad_azar"), AJV.entero("edad_azar")))
+            d["edad_dia"] = self.dia
+        return int(d["edad"])
+
+    def _vs_dias_anio(self):
+        return max(1, AJV.entero("normal_dias") if self.cfg["envejecer"] == "normal" else AJV.entero("despacio_dias"))
+
+    def _vs_dia_edad(self):
+        if not envejecer_activo(self):
+            return
+        d = self.mv()
+        edad = self.vs_edad()
+        if self.dia - int(d.get("edad_dia", self.dia)) >= self._vs_dias_anio():
+            d["edad"] = edad = edad + 1
+            d["edad_dia"] = self.dia
+            self.son("cumple_aviso", cat="interfaz", vol=0.5)
+            t = AJV.frase("frases_cumple", edad=edad)
+            for umbral, clave in ((AJV("anciano"), "frases_anciano"), (AJV("mayor"), "frases_mayor"), (AJV("madura"), "frases_madura")):
+                if edad == int(umbral):
+                    t += " " + AJV.frase(clave)
+                    break
+            self.decir(quien_es(t))
+
+    def vs_factor_velocidad(self):
+        """Con los años, algo más despacio a pie. Nunca impide jugar."""
+        if not envejecer_activo(self):
+            return 1.0
+        e = self.vs_edad()
+        return AJV("velocidad_anciano") if e >= AJV("anciano") else AJV("velocidad_mayor") if e >= AJV("mayor") else 1.0
+
+    # ================================================================== el testamento y el relevo
+    def vs_es_notaria(self, l):
+        return l is not None and l.id in AJV.lista("lugares_notario") and not self.en_servidor
+
+    def vs_testamento(self):
+        t = self.mv().get("testamento")
+        return t if isinstance(t, dict) else None
+
+    def vs_herederos(self):
+        """Quien puede heredar: [(clave, nombre)]. Tus hijos, tu pareja y una obra benéfica."""
+        out = []
+        if hasattr(self, "fam_hijos"):
+            for h in self.fam_hijos():
+                out.append(("h:" + str(h.get("id")), h.get("nombre") or tr("tu hijo")))
+        if self.j.pareja:
+            pers = self.persona_social(self.j.pareja)
+            if pers:
+                out.append(("p:" + self.j.pareja, pers["nombre"]))
+        out.append(("caridad", tr("el comedor social")))
+        return out
+
+    def vs_relevos(self):
+        """Quien puede seguir tu historia: tus hijos adultos y tu pareja. [(clave, nombre)]"""
+        out = []
+        if hasattr(self, "fam_hijos"):
+            for h in self.fam_hijos():
+                if self.fam_es_adulto(h):
+                    out.append(("h:" + str(h.get("id")), h.get("nombre") or tr("tu hijo")))
+        if self.j.pareja and self.persona_social(self.j.pareja):
+            out.append(("p:" + self.j.pareja, self.persona_social(self.j.pareja)["nombre"]))
+        return out
+
+    def vs_nombre_de(self, clave):
+        return next((n for k, n in self.vs_herederos() if k == clave), tr("nadie"))
+
+    def vs_firmar_testamento(self, reparto):
+        """Firmas el testamento ante notario. Devuelve (hecho, frase)."""
+        if not self.pagar(AJV.entero("notario_precio")):
+            return False, ""
+        self.mv()["testamento"] = dict(reparto, dia=self.dia)
+        self.son("firma_divorcio", cat="interfaz", vol=0.6)
+        return True, tr("Firmas el testamento ante notario. Queda guardado en la notaría, y lo puedes cambiar cuando quieras.")
+
+    def vs_relevo_elegido(self):
+        """Quien sigue tu historia: el del testamento si aún puede; si no, tu hijo adulto mayor; si no, tu pareja; o None."""
+        rel = self.vs_relevos()
+        t = self.vs_testamento() or {}
+        if t.get("relevo") and any(k == t["relevo"] for k, _ in rel):
+            return t["relevo"]
+        hijos = [k for k, _ in rel if k.startswith("h:")]
+        if hijos:
+            mayor = max((h for h in self.fam_hijos() if "h:" + str(h.get("id")) in hijos), key=self.fam_edad_dias)
+            return "h:" + str(mayor.get("id"))
+        return rel[0][0] if rel else None
+
+    def vs_al_morir(self):
+        """Con la muerte permanente: se lee el testamento y sigue tu heredero, o acaba la partida. True si se encarga."""
+        if not muerte_permanente(self):
+            return False
+        from .menus import Dialogo
+        j = self.j
+        difunto = (j.nombre + " " + j.apellido).strip()
+        t = self.vs_testamento() or {}
+        relevo = self.vs_relevo_elegido()
+        self.son("testamento_lectura", cat="interfaz", vol=0.7)
+        lineas = [(tr("Narrador"), quien_es(AJV.frase("frases_lectura", difunto=difunto)))]
+        if not relevo:
+            lineas.append((tr("Narrador"), quien_es(AJV.frase("frases_fin", difunto=difunto))))
+            lineas.append((tr("Narrador"), self.vs_resumen_vida()))
+            self.transicion = True
+            self.app.abrir(Dialogo(self.app, lineas, self.app.volver_al_menu))
+            return True
+        for que, nombre in (("casas", tr("Las casas")), ("negocios", tr("Los negocios")), ("dinero", tr("El dinero")), ("banda", tr("La banda"))):
+            quien = t.get(que) or relevo
+            lineas.append((tr("Narrador"), tr("{que}, para {quien}.").format(que=nombre, quien=self.vs_nombre_de(quien))))
+        nombre = self.vs_relevar(relevo, t, difunto)
+        lineas.append((tr("Narrador"), nombre))
+        self.app.abrir(Dialogo(self.app, lineas))
+        return True
+
+    def vs_relevar(self, relevo, t, difunto):
+        """Pasa la historia a quien hereda. Devuelve la frase del relevo."""
+        j = self.j
+        d = self.mv()
+        nuevo = {"nombre": tr("tu hijo"), "genero": "h"}
+        edad = AJV.entero("edad_inicial")
+        if relevo.startswith("h:"):
+            h = next((h for h in self.fam_hijos() if "h:" + str(h.get("id")) == relevo), None)
+            if h is not None:
+                nuevo = {"nombre": h.get("nombre") or (tr("tu hija") if h.get("genero") == "m" else tr("tu hijo")), "genero": h.get("genero", "h")}
+                edad = self.fam_anios(h)
+                self.fam()["hijos"].remove(h)
+        else:
+            pid = relevo[2:]
+            pers = self.persona_social(pid) or {}
+            nuevo = {"nombre": pers.get("nombre", tr("tu pareja")), "genero": pers.get("genero", "h")}
+            edad = int(_num(pers.get("edad"), edad))
+            j.relaciones.pop(pid, None)
+            j.pareja = ""
+            if j.convive == pid:
+                j.convive = ""
+            j.apellido = ""
+        superviviente = self.persona_social(j.pareja) if j.pareja else None
+        # lo que no le toca a quien sigue, se va con quien lo hereda
+        if (t.get("casas") or relevo) != relevo:
+            j.propiedades = [i for i in j.propiedades if not (self.lug(i) and self.lug(i).tipo == "casa")]
+        if (t.get("negocios") or relevo) != relevo:
+            j.propiedades = [i for i in j.propiedades if not (self.lug(i) and self.lug(i).tipo == "negocio")]
+        if (t.get("dinero") or relevo) != relevo:
+            j.dinero, j.banco = 0, 0
+        if (t.get("banda") or relevo) != relevo:
+            j.banda, j.banda_gente, j.territorios = 0, [], []
+        j.nombre, j.genero = nuevo["nombre"], nuevo["genero"]
+        j.nombre_dicho = ""
+        j.personaje = "propio"
+        for k in list(j.hab):
+            j.hab[k] = j.hab[k] * AJV("herencia_habilidad")
+        j.salud = j.salud_max
+        j.efectos, j.lesion = [], {}
+        j.stats["generacion"] = int(j.stats.get("generacion", 0)) + 1
+        d.update(edad=edad, edad_dia=self.dia, pens={}, habitos={}, afronta={}, secuelas={}, ofrecidos=[],
+                 estres=AJV("relevo_estres"), testamento=None, ropa={},
+                 duelo={"difunto": difunto, "hasta": self.dia + AJV.entero("duelo_dias")})
+        from . import genero
+        genero.poner(j.genero)
+        self.cambiar_animo(-AJV("duelo_animo") * 2)
+        self.mv_apuntar_diario(quien_es(AJD_frase("frases_relevo", difunto=difunto)))
+        t = huecos(AJV.frase("frases_relevo"), nuevo)
+        if superviviente:
+            t += " " + huecos(AJV.frase("frases_duelo_pareja"), superviviente, difunto=difunto)
+        return t
+
+    def vs_resumen_vida(self):
+        j, s = self.j, self.j.stats
+        hijos = len(self.fam_hijos()) if hasattr(self, "fam_hijos") else 0
+        return tr("Una vida de {dias} días en Puerto Bravo, hasta los {edad} años. {m} misiones, {h} hijos, {e} euros entre el bolsillo y el banco, "
+                  "y una fama en la calle de {f} sobre cien.").format(dias=self.dia, edad=self.vs_edad(), m=int(_num(s.get("misiones"))), h=hijos,
+                                                                       e=int(j.dinero + j.banco), f=int(min(100, j.reputacion)))
+
+    def _vs_dia_duelo(self):
+        du = self.mv().get("duelo")
+        if isinstance(du, dict) and int(du.get("hasta", -1)) >= self.dia:
+            self.cambiar_animo(-AJV("duelo_animo"))
+            self.decir(quien_es(AJV.frase("frases_duelo", difunto=du.get("difunto", ""))))
+
+    # ================================================================== fans y prensa del corazón
+    def vs_seguidores(self):
+        try:
+            return int(self.vp()["red"]["seguidores"])
+        except Exception:
+            return 0
+
+    def _vs_fans(self, dt):
+        if not fans_activo(self) or self.j.veh or self.j.estrellas or self.mision or self.vs_seguidores() < AJF("seguidores_fans"):
+            return
+        minuto = self.dia * 1440 + self.reloj
+        if minuto - int(self.mv().get("fan_min", -10 ** 9)) < AJF("cada_min"):
+            return
+        self.mv()["fan_min"] = minuto
+        if random.random() * 100 >= AJF("prob"):
+            return
+        x, y = self.pos()
+        cerca = [q for q in self.personas if q.tipo == "civil" and not q.muerto and not q.hostil and q.dist(x, y) <= AJF("metros")]
+        if not cerca:
+            return
+        q = random.choice(cerca)
+        from .charla import ficha
+        f = ficha(q)
+        foto = random.random() < 0.6
+        if foto:
+            self.son("camara_foto", xy=(q.x, q.y), vol=0.6)
+        t = huecos(AJF.frase("frases_foto" if foto else "frases_autografo"), {"nombre": f["nombre"], "genero": f["genero"]})
+        if AJF("animo"):
+            self.cambiar_animo(AJF("animo"))
+        try:
+            self.vp()["red"]["seguidores"] = self.vs_seguidores() + AJF.entero("seguidores_foto")
+        except Exception:
+            pass
+        self.decir(t)
+
+    def vs_cotilleo_cita(self):
+        """Tras una cita: el nombre para el diario y, con muchos seguidores, un titular de la prensa del corazón."""
+        pid = next((k for k, r in self.j.relaciones.items() if isinstance(r, dict) and (r.get("hoy") or {}).get("cita") == self.dia), None)
+        pers = self.persona_social(pid) if pid else None
+        if pers is None:
+            return
+        self.mv()["hoy_citas"].append(pers["nombre"])
+        if not fans_activo(self) or self.vs_seguidores() < AJF("seguidores_prensa") or random.random() * 100 >= AJF("prensa_prob"):
+            return
+        plan = tr("una cita")
+        sitio = self.lugar_cercano(30) if hasattr(self, "lugar_cercano") else None
+        if sitio is not None:
+            plan = sitio.nombre
+        titular = AJF.frase("frases_titular", tu=self.j.nombre, n=pers["nombre"], plan=plan)
+        c = self.mv()["cotilleos"]
+        c.append({"dia": self.dia, "texto": titular})
+        del c[:-6]
+
+    def vs_cotilleos_muro(self):
+        """Los titulares de estos días para El Muelle (vida_protagonista.vp_muro)."""
+        if not fans_activo(self):
+            return []
+        return [c["texto"] for c in self.mv()["cotilleos"] if isinstance(c, dict) and self.dia - int(c.get("dia", 0)) <= 3][-2:]
+
+    # ================================================================== cada fotograma y cada medianoche
+    def actualizar_vida_sigue(self, dt):
+        if self.en_servidor:
+            return
+        self._vs_actualizar_ropa(dt)
+        self._vs_fans(dt)
+
+    def dia_vida_sigue(self):
+        if self.en_servidor:
+            return
+        self._vs_dia_cumples()
+        self._vs_dia_edad()
+        self._vs_dia_duelo()
+        if ropa_activa(self):
+            e = self.vs_ropa()
+            antes = _num(e.get("g"))
+            e["g"] = min(100.0, antes + AJR("desgaste_dia") * self._vs_factor())
+            if antes < AJR("gastada") <= e["g"]:
+                self.decir(quien_es(AJR.frase("frases_gastada")))
+
+
+def AJD_frase(clave, **kw):
+    from .mente import AJD
+    return AJD.frase(clave, **kw)

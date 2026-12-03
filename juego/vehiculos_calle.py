@@ -209,6 +209,8 @@ class VehiculosCalle:
     # ================================================================ 1. atropellos
     def vc_atropello(self, v, origen=None):
         """Un vehículo del mundo te arrolla a pie."""
+        if self.fs_atropello(v):                                 # buscabas tu caída para el seguro: la valora el perito (fraude_seguro.py, 1.8.3)
+            return
         vel = abs(getattr(v, "vel", 0.0))
         self.vc_arrollado(clase_de(v.modelo), vel, origen or (v.x, v.y), vel * 2.2, tr("¡Te ha atropellado un vehículo!"), nombre=v.nombre.lower())
         v.vel *= 0.3

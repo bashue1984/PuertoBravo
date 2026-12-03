@@ -190,6 +190,19 @@ def menu(p):
         lista = p.marc_lista()
         return sorted(lista, key=lambda mk: (mk["mapa"] != p.mundo.id, math.hypot(mk["x"] - x, mk["y"] - y) if mk["mapa"] == p.mundo.id else 0, str(mk["nombre"]).lower()))
 
+    def baliza(mk):
+        """Elige este marcador como baliza (orientacion.py, 1.8.3), o lo quita. Solo uno a la vez."""
+        nuevo = not mk.get("baliza")
+        for otro in p.marc_lista():
+            otro.pop("baliza", None)
+        if nuevo:
+            mk["baliza"] = True
+        app.son("menu_ok")
+        if nuevo and not p.cfg["balizas_varias"]:
+            app.decir(tr("Marcador elegido como baliza. Para que suene, pon Varias balizas a la vez en Opciones, Orientación y avisos."), True)
+        else:
+            app.decir(tr("Marcador elegido como baliza.") if nuevo else tr("Ya no es tu baliza."), True)
+
     def abrir_marca(mk):
         def f():
             def ir():
@@ -232,6 +245,9 @@ def menu(p):
                 Opcion(tr("Cambiar el nombre"), renombrar, ayuda=tr("Cómo lo dicen la lista, el radar y el GPS.")),
                 Opcion(lambda: tr("Nota: {n}").format(n=mk.get("nota") or tr("ninguna")), nota, ayuda=tr("Intro para escribirla o cambiarla.")),
                 Opcion(tr("Pasárselo a un amigo"), compartir, ayuda=tr("Jugando con amigos o en un servidor, se lo pasas a otro jugador, que decide si lo guarda.")),
+                Opcion(lambda: tr("Usarlo como baliza: {v}").format(v=tr("sí") if mk.get("baliza") else tr("no")), lambda: baliza(mk),
+                       ayuda=tr("Con la opción Varias balizas a la vez, de Orientación y avisos, el marcador elegido como baliza suena con su timbre mientras estás en su localidad. "
+                                "Solo uno a la vez: elegir este quita el anterior.")),
                 Opcion(tr("Borrar este marcador"), borrar, ayuda=tr("Lo quita de la lista. No se puede deshacer.")),
                 Opcion(tr("Volver"), lambda: app.cerrar(sub))])
             app.abrir(sub)

@@ -83,6 +83,14 @@ li { margin-bottom: .3em; }
 <li>Fuel: the price per liter, how far a tank goes, when the reserve warning comes on, the fuel can, roadside assistance and the liters in the tank according to the engine.</li>
 <li>The criminal businesses, in eight sections, two per business: Exporting cars: the shed at the harbor and Car export orders; Smuggling by sea and air: numbers and phrases and Smuggling routes; The weapons workshop: numbers and phrases and Gang weapons orders; and The nightclub: numbers and phrases and The nightclub: DJ, security, music and promotions.</li>
 <li>Free time, in eleven sections: Free time: numbers and phrases; Free time: what is played and where; Free time: rivals and their character; Darts: dartboard zones; Golf: clubs; Golf: holes; Poker: tables; Racehorses; Hunting: game and seasons; Licenses and permits; and Sports races: events, prizes and records.</li>
+<li>Since 1.8.3, seven more accessibility sections, in accesibilidad.json: the beacon straight ahead, the four sides, the other beacons and the loot; neighborhood exploration; the edge protector; the three driving aids; the co-driver; the incoming hit and who is aiming at you; and aiming by hand.</li>
+<li>Board games, karaoke, tournaments and the saving mode, since 1.8.3, in nine sections, in ocio_mesa.json.</li>
+<li>Witnesses, rivals, evidence, rumors, plots, fences, background surveillance and the city groups, since 1.8.3, in thirteen sections, in crimen_memoria.json.</li>
+<li>The narrator of incidents, the newspaper, the talk show, the chronicle, the climate, the seasons and the festivals, since 1.8.3, in fourteen sections, in mundo_cuenta.json.</li>
+<li>Inner voices, stress, the diary, tastes and birthdays, dirty clothes, aging and fans, since 1.8.3, in twelve sections, in mente_vida.json.</li>
+<li>Heists, trades and jobs, since 1.8.3, in twenty-three sections, in golpes_oficios.json.</li>
+<li>The secrets and favors of the powerful and municipal politics, since 1.8.3, in seven sections, in poder.json; and the missions of The ballot box, in misiones_urna.json.</li>
+<li>The street between players on a server: notes, echoes, job exchange, bulletin and seasonal events, since 1.8.3, in nine sections, in servidor_social.json.</li>
 <li>Chapters of the story.</li>
 <li>Maps: entire towns, with their neighborhoods, their streets and their islands.</li>
 <li>For adult content: people, activities, gifts and substances. Each person says whether they are a man or a woman: with the I'm attracted to option, someone who does not attract the player cannot be asked for romantic dates. Without it, they show up for everyone.</li>
@@ -409,10 +417,104 @@ li { margin-bottom: .3em; }
 <p>They're in aliento_motos.json, with three sections of a single element. Getting tired from running: numbers and phrases: under Breath, what's spent per second running (breath goes from 0 to 100), what's recovered walking and standing still, the warning, the point at which you can run again, what each endurance level adds, what an injury changes and the adrenaline of fleeing; under Depending on the option, the spending and recovery with little and a lot of stamina; under Breathing, how often it sounds, how slow and fast frequency and soft and loud volume change it, and a female protagonist's pitch. Falling off the motorcycle and the helmet: numbers and phrases: under The fall, the speed from which you fall, the damage, the meters you're thrown and when you get injured; under Depending on the option, what mild and realistic falls change; under The helmet, the damage and injuries it prevents; under Lists, the mass classes that throw you (moto and bici), the vehicles that don't (the buggy), the new motorcycles that only appear on the street with their option and the object that works as a helmet (casco_moto, in Objects). The phrases use {vehiculo} or {Vehiculo}. Passenger doors: numbers: the delay of the first door, the one between doors, how many sound at most in a car and on a motorcycle, and the passengers at each bus stop. In a Vehicle, It's a two-wheeler treats it as a motorcycle (no door or seat belt, and you fall in a crash) even if its engine doesn't say so, and Handles dirt, grass and sand just the same keeps it from slowing down off the asphalt, like the trail bike.</p>
 <h3>The accessibility assists and the wizard profiles</h3>
 <p>They're in accesibilidad.json. Accessibility assists: numbers, lists and phrases has a single element: under Headphone test, how many meters away each side sounds and the pause between them; under Speed and time, the lowest game speed and the highest extra time that can be set; under Reflexes, the result of a minigame solved by itself (50 is neither good nor bad); under Lists, the speeds and times offered in Options and which reflex minigames can be solved by themselves (marinero, laboratorio and pulsos); and the phrases. Assist profiles of the wizard is a list: each profile has its identifier, its name, its description and the options it sets: difficulty, aiming, driving, how much the game explains, stamina, motorcycle falls and escort (with no value, it is left alone), the yes-or-no assists, and the game speed and the extra time. With the identifier of one of the game's profiles (todas, equilibrado or sin_red), it replaces it; with another one, it is added. The speed never goes above 100.</p>
+<p>Since 1.8.3, accesibilidad.json has seven more sections, each with a single element:</p>
+<ul>
+<li>Orientation: the beacon straight ahead, the four sides, the other beacons and the loot. The degrees that count as straight ahead, the delay and the volume of its tone; for the four sides, how many meters away it looks, the pause between one side and the next, the distance scale and the weight of each thing: enemy, mission, destination, your vehicle, your people, marker, place, item, person and vehicle (with zero, that thing doesn't come up); the seconds and meters of the other beacons; the volume of the loot; and the names of the four sides and their phrases.</li>
+<li>Orientation: neighborhood exploration. How often what you step on is checked, the minimum and maximum reward, how many neighborhoods the Walking street map achievement asks for, the volume of the tap for each new street and its phrases.</li>
+<li>Orientation: the edge protector. The warning meters for the water and the track, how many times and within how many seconds you have to insist, the seconds between warnings, the meters that count as a platform, how many meters away the train and the tram are a danger, how many meters from the pier you fall into the water and whether the controller vibrates. And the ground types at the water's edge (pier and sand), the place types with a platform and the phrases.</li>
+<li>Behind the wheel: the lane, the countdown and braking. The strength, the thresholds, the seconds between taps, the volumes, the cornering speed and the meters of each of the three aids, and the first-time phrase.</li>
+<li>Behind the wheel: the co-driver for races and chases. The pause between warnings, the lead time, the degrees of each kind of bend, the meters for calling two bends together and those for the hazards; how it says the sides, its name when nobody is riding with you and the phrases for each bend and each hazard.</li>
+<li>Combat: the incoming hit and who is aiming at you. The warning seconds, the window to dodge, the seconds between warnings, the volumes and the phrases.</li>
+<li>Combat: aiming by hand. The degrees each press turns, the cone that counts as a target, the extra aim for aiming yourself, the rhythm, the volume and pitch of the click, and the first-time phrase.</li>
+</ul>
+<p>In Wizard assist profiles, the aiming assist accepts the new value, by hand.</p>
 <h3>What the players asked for (1.8.3): partner, orders, allies, lab, firefighter, stretcher, wedding and gangs</h3>
 <p>It's in foro_183c.json, with a section of a single element, grouped like this: under Your partner, in their car, the minutes the date is moved when you are late, the seconds almost stopped before commenting on the traffic jam, the radius of a shootout and the seconds they drive in a hurry; under Orders in the vehicle, at how many metres and with what accuracy your people shoot by default, covering you and through the window, the aim enemies have left with your people ducking and at how many metres those who wait get back in; under Your allies and the police, the part of the wanted level you get when they defend themselves and how often it is announced; under The lab that burns without you, the probability that they link you, the extra one if the cook is not loyal, the wanted points and at how many metres you count as being there; under The firefighter and the stretcher, the seconds of hose to put out a call and the time it takes to lift the injured person on or off; under The church wedding, the mood, affinity, prestige and hours of the church wedding of those already married. Under Phrases, everything that is said, with its placeholders. Also, each mass sermon has the field "The gospel read before it", so the homily matches it.</p>
 <h3>The phone planner, ideas for now, markers, cruise control, bursts, the locked-on enemy and the window colors</h3>
 <p>They're in agenda_ayudas.json (1.8.3). The phone planner: numbers and phrases: the days shown, the minutes before the alert (with the default option and with more notice), the time of the alert for things that only have a day, the minutes something already started keeps showing, the days of shows shown, the reminders at most, and how many ideas are suggested and within how many meters they're searched for; and its phrases, with {minutos}, {texto}, {n} and {cuando}. Ideas for now: a list, merged by identifier; each idea has what is suggested, the place types (the nearest one that is open; mision suggests the nearest story mission), from and until what time (more than 24 goes past midnight), the money you need to carry at least and at most, the health below which it's suggested, a realistic life need and from how much, whether only at the wheel, on foot or with the vehicle damaged, whether only with no wanted level, no firearms or in places of yours, and the priority; uncheck Is suggested in a mod to remove a default one. Personal markers: numbers and phrases: within how many meters they show up on the radar, how many at most and how many of those sent to you wait at most. Cruise control, bursts and the locked-on enemy: numbers and phrases: the step by which cruise control goes up and down, the lowest speed that can be set and how hard it brakes to slow down to it; below what health, as a percentage, the enemy is hurt, badly hurt or about to go down, and the hit pitch at full health and about to go down; and the phrases for each state. Low vision window colors: one entry per combination in Options (the usual ones, yellow on black, white on blue, black on white and white on black), with the background, text, title, status line and status line background colors, as #rrggbb.</p>
+<h3>Witnesses, rivals, evidence and the street that remembers (1.8.3)</h3>
+<p>They're in crimen_memoria.json, with thirteen sections:</p>
+<ul>
+<li>The witnesses who run: numbers and phrases. The seconds to catch up with them, their speed and distance, who doesn't run, what it costs to pay them, the chances of scaring them, how to say who they are and all the phrases.</li>
+<li>The rivals who remember you: numbers and phrases. How many there can be depending on the option, when they come back, the extra stamina, what happens in prison and the phrases.</li>
+<li>The rivals: how the encounter ended and their nicknames. One for each way: by bullet, by knife, by blow, by running over, by explosion and by the succession war. Each one says what you did to them, their nicknames for a man and for a woman, and what they say when they come back.</li>
+<li>The rivals: who can be one. Gang members, hitmen and corrupt cops: the type of person and the type of enemy they come back as.</li>
+<li>Crime evidence: numbers and phrases. When the police find it, gloves, bribes, burning the car, the weight at the trial, the venue types with a camera, and the phrases of the radio and of the case.</li>
+<li>The incidents the city remembers. Each incident says whether it is a big heist, what evidence it leaves, how much surveillance goes up, whether there is a rumor and family, and its three versions: as it is, exaggerated and toned down.</li>
+<li>Street rumors: numbers and phrases. How many there are, forgetting, how they are heard, the neighborhoods that exaggerate or tone down, the gossip, selling and denying, and the victim's family.</li>
+<li>Gang plots: numbers and phrases. When they plot, the clues, the bribe, the trap, getting ahead of them, the boss and the succession war.</li>
+<li>The fences' week: numbers and phrases, and The fences' week: patterns. Each pattern says what it multiplies on each day of the week, the chance, and which pattern comes next, with their weights.</li>
+<li>Background surveillance: numbers and phrases. What raises and lowers it, the thresholds for the sirens and the unmarked car, its models and its name.</li>
+<li>The city groups: numbers and phrases, and The city groups. Each group says its neighborhoods, what it likes and what it doesn't, written as incident=weight, its rival, the favor and its price, and how it greets you.</li>
+</ul>
+<p>In each place's form there is a new field, Has a security camera: yes, no or, with no value, whatever its type says. And in Objects there is a new one, Work gloves, on sale at Hierro Hardware Store.</p>
+<h3>Secrets and favors of the powerful, and municipal politics (1.8.3)</h3>
+<p>They're in poder.json, with seven sections:</p>
+<ul>
+<li>Secrets and favors: numbers and phrases. The informant, recording, reporting and revenge, what the press pays, from what severity someone falls, the days they stay shaken, the replacement, the saved favors, the help at the trial, the licenses, the votes in the council session, whoever blackmails you and all the phrases.</li>
+<li>People in power. Their name, whether they are a man or a woman, their position, their price, their fear, their personality, their stamina, the favors they can do, where they come from and where they go, their program if they run for mayor, their secrets with their severity, and their replacements.</li>
+<li>The personalities of the people in power: the chance of reporting, of taking revenge and of accepting a bribe.</li>
+<li>The favors that can be asked: how each of the six is said and what it does.</li>
+<li>Municipal politics: numbers and phrases. How often there are elections, the campaign, funding, buying votes, the scandals, the election observer, the trap, the council session, the bribes, the changes of position and of price, the news, who is in charge at the start, which venues close depending on the town hall and which places at the port have a camera.</li>
+<li>The candidates' programs: the slogan and what they change: patrols, taxes, bar closing time, the cameras at the port, the licenses and the prices.</li>
+<li>The council session ordinances: the same, plus the days each one lasts and the votes depending on who is in charge.</li>
+</ul>
+<p>In missions, the give-type steps have two more fields: Secret they find out about, written as person:secret, and Who wins the elections. And the options of the decisions have Secret that decides it and What's done with it: blackmail, take it to the press or sell it to someone else. The seven missions of The ballot box, chapter 17, are in misiones_urna.json: they are copied from the original game like the others.</p>
+<h3>Weather, news and festivals (1.8.3)</h3>
+<p>They're in mundo_cuenta.json, with fourteen sections:</p>
+<ul>
+<li>The narrator of incidents and calm: numbers and phrases. How long each narrator waits, the escalation curve and its breather, the minutes of calm and what calls for calm. And The narrators and their good mornings: the name, the sound and the phrases of each one.</li>
+<li>The morning newspaper: numbers and phrases. The prices, the exaggeration and the mistakes, the effects, the newsroom, buying the newspaper, the names of the sections and how they describe you.</li>
+<li>The newspaper: the headlines. Each one says its section, where it comes from, the statistic or the type, how many times, its effect, whether it talks about you, whether it goes on the front page, and its normal and exaggerated headlines.</li>
+<li>The newspaper: against whom it's aired. The headlines, the effect, the price, and what changes in prestige and fame.</li>
+<li>The radio talk show: numbers and phrases (the hours, fame and prestige, the listeners and what they say), and The talk show: what you say when you call (the text, the answer, and what changes in fame and prestige).</li>
+<li>The Puerto Bravo chronicle: numbers and phrases; The chronicle: the milestones, with their statistic, their figures and their phrases; and The chronicle: the titles of a life, with the title and its gender marks, the description, the conditions and the priority.</li>
+<li>Climate and seasons: numbers and phrases. How long each season lasts for the whole city, the countryside and hunting; the chances, the forecast, the siren, the waves, the puddles, the looting, the garage, the insurance, the pickpockets and the shade.</li>
+<li>Climate: the weather types. The name, what the T says, the announcements, the sound, what it brings, how often it comes up in each season, how long it lasts and its effects.</li>
+<li>The seasons in the city: the announcement, the atmosphere, the people, the traffic, the food, the patrols, the pickpockets and the beach.</li>
+<li>The calendar festivals: the town, the place, the season and the day, or the church, the hours, the announcement, the phrases, the sounds, the people, the patrols, the pickpockets and the stall.</li>
+</ul>
+<h3>The mind and the life that goes on (1.8.3)</h3>
+<p>They're in mente_vida.json, with twelve sections:</p>
+<ul>
+<li>Inner voices and thoughts: numbers and phrases. The chance that someone is hiding something, the slots, what it costs to drop an idea and its phrases.</li>
+<li>Inner voices. The name, the sound, what its strength depends on, from what strength it opens an answer, what it notices, the answer and its effect, and its phrases at each moment.</li>
+<li>Thoughts. Where they arise from, from how much, the days they take, the advantage, the drawback and their effects.</li>
+<li>Stress: numbers, incidents and phrases. The thresholds, what goes down per hour, the mild and strong multipliers, the after-effects, therapy, the places with therapy and the list of sounds that cause or relieve stress, written as disparo_=2 or tomar_copa=-6.</li>
+<li>Ways of facing a crisis. The relief, the price, the hours, the sound, the requirement and its habit, with its advantage, its drawback and its effects.</li>
+<li>The personal diary: phrases.</li>
+<li>Tastes and birthdays: numbers and phrases; and Tastes and conversation topics: how it is said, what you tell them, and the gift and the plan that go with it.</li>
+<li>Dirty clothes and body odor: numbers and phrases, with the laundromats and the ground types that leave mud; and Clothes stains: the sounds that cause them, the distance, the amount, the chance, whether it gives you away and what people say.</li>
+<li>Aging, the will and the succession: numbers and phrases. The age, the days per year, the ages of the effects, the notary's price, the inheritance of skills, mourning and the notary offices.</li>
+<li>Fans and gossip press: numbers and phrases.</li>
+</ul>
+<p>Shop products have a new field, Hours of perfume, if it's a perfume.</p>
+<h3>Heists, trades and jobs (1.8.3)</h3>
+<p>They're in golpes_oficios.json, with twenty-three sections. The numbers and phrases ones have a single element; the rest are lists. A mod can add rivals, drivers, uniforms, cases, recordings, places, errands, rituals and subjects, or change the default ones by using the same identifier.</p>
+<ul>
+<li>Preparing the heist by listening: Preparing the heist by listening: numbers and phrases; Things recorded in a survey; Entry plans for a heist; and Places where a survey is done.</li>
+<li>Disguises and uniforms: numbers and phrases, and Uniforms.</li>
+<li>Knife duels: numbers and phrases, and Knife rivals.</li>
+<li>The private detective: Recordings and private detective: numbers and phrases; Layered recordings, each one with its moments (the second, the layer, the sound, the phrase, whether it is whispered, the side and the clue); and Private detective cases.</li>
+<li>Abandoned places: numbers and phrases; Abandoned sites, each one with its phases; and Materials for abandoned places.</li>
+<li>Insurance fraud: numbers and phrases.</li>
+<li>Neighbors' errands: numbers and phrases, and Neighbors' errands.</li>
+<li>Trade rituals: numbers and phrases, and Trade rituals.</li>
+<li>Single subjects: numbers and phrases, and Single subjects, each one with its questions.</li>
+<li>Illegal races: numbers and phrases, and Illegal race drivers.</li>
+</ul>
+<h3>The street between players on a server (1.8.3)</h3>
+<p>They're in servidor_social.json, with nine sections. The server uses them: they travel with the game world, and if they don't come, the server uses its default copy.</p>
+<ul>
+<li>Player notes and echoes: numbers and phrases. How many phrases a note carries, how long it lasts, how many each player can leave, how many meters away it is heard, how many votes remove it and how long an echo lasts; and what is said when hearing a note or an echo, when leaving one and when rating it.</li>
+<li>Phrases for the players' notes: the closed list notes are made from.</li>
+<li>How someone fell, for their echo: how each cause is said (another player, the police, the water, an accident, the street).</li>
+<li>Job exchange: numbers and phrases. The jobs per player, how long they last, the maximum total and the wait between jobs, and what is said at each step.</li>
+<li>What can be requested at the job exchange: each item, which is an object or goods, its plural name, the minimum and maximum prices and the maximum quantity.</li>
+<li>Economic bulletin: numbers and phrases. The day and time of the bulletin, how much a price moves and the most it changes at once, how many sales per player and hour count, and the radio phrases.</li>
+<li>Black market products: where each one counts (the stolen cars from the scrapyard or the stolen goods from the pawn shops), their limits as a percentage and the sales of a normal week.</li>
+<li>Seasonal events: numbers and phrases, and Seasonal events launched by whoever runs the server: each one with its effect (search, shipment or bonus), its value, the duration, the shared goal, the town, the place types for the shipment, the jobs with a bonus and their caps, and what the pirate radio says when it starts and when it ends.</li>
+</ul>
 <h3>Weapons: where they are bought</h3>
 <p>A weapon's Where it is bought field chooses the type of place that sells it: gun shops, stores or pawnshops. With no value, it's sold in gun shops. Ammunition is also bought in gun shops, wherever the weapon is sold. The Doesn't accept a silencer box removes that upgrade for that weapon. And every weapon should have its sound: choose one from the game or put your own in the sounds folder, as the section on sounds explains.</p>
 <h3>Pepper spray and the night-time event</h3>
@@ -484,6 +586,18 @@ li { margin-bottom: .3em; }
 <li>Sports races: events, prizes and records: each event says where you sign up, the entry fee, its stretches, on foot, by bike or swimming, its rivals, its prizes and its record.</li>
 </ul>
 <p>There are four new place types: Bowling alley; Sports club: tennis and sports races; Racetrack or horse betting shop; and Hunting reserve. A place can also say, in Free time games available here, which games it has and, if it is a betting place, whether The races are watched live. And in Plans for dates, adult content, a plan can be a game, with It's a free time game: the date starts with a match, as with bowling.</p>
+<h3>Board games, karaoke, tournaments and the saving mode (1.8.3)</h3>
+<p>They're in ocio_mesa.json, with nine sections, after the free time ones:</p>
+<ul>
+<li>Board games: numbers and phrases. The cards of brisca and tute, the points and the bid of mus, the pieces and the prizes of parcheesi, how often each level makes mistakes, how far chess thinks at each level, the hours, mood, affinity, friendship and affection; the phrases of your children, your friends and your partner, and those for the signals.</li>
+<li>Board games: which ones, where and their rules. The types and the places where each one is played, the bets, whether it is played at home, the explanation and the full rules.</li>
+<li>Board games: rivals and their level. The name, the gender, the level, the personality, the games and the greeting.</li>
+<li>Board games: personalities and their phrases. How it is said, and their phrases when sitting down, when playing well or badly, when winning, when losing and when raising the bid.</li>
+<li>Karaoke: numbers, phrases and where it's available; and Karaoke: songs, each one with its made-up name, its style, its backing track, its beats per minute and its note pattern or its density.</li>
+<li>Tournaments: numbers and phrases; and Tournaments: calendar, places and prizes, each one with its game, its places, every how many days, the time, the entry fee, the rounds and the prizes.</li>
+<li>Saving the game: strict mode places and phrases. The types and the places where sleeping saves, and the tent.</li>
+</ul>
+<p>In each place's form there are two new fields: Has karaoke, and Board games available here.</p>
 <h3>Giving the characters a voice</h3>
 <p>The dialogue lines are read by the player's screen reader. If you want them to play with recorded voices, you don't have to change anything in the mod: just put the recordings in the game's voices folder.</p>
 <ol>

@@ -36,6 +36,10 @@ LOGROS = [
     ("capitan", tr("Armador[|a]"), tr("Ten dos barcos."), lambda p: len(p.j.barcos) >= 2),
     ("piloto", tr("Piloto"), tr("Recorre cien kilómetros al volante."), lambda p: p.j.stats["metros_coche"] >= 100000),
     ("caminante", tr("Caminante"), tr("Recorre diez kilómetros a pie."), lambda p: p.j.stats["metros_pie"] >= 10000),
+    # la exploración de los barrios (orientacion.py, 1.8.3)
+    ("callejero", tr("Te conoces el barrio"), tr("Recorre enteras todas las calles de un barrio."), lambda p: p.expl_completos() >= 1),
+    ("callejero_mayor", tr("Callejero andante"), tr("Recorre enteros muchos barrios, de una localidad o de varias."),
+     lambda p: p.expl_completos() >= __import__("juego.orientacion", fromlist=["x"]).AJX.entero("barrios_cartografo")),
     ("ladron", tr("Manos rápidas"), tr("Roba veinticinco vehículos."), lambda p: p.j.stats["vehiculos_robados"] >= 25),
     ("taxista", tr("Taxista de toda la vida"), tr("Completa veinte servicios de trabajo."), lambda p: p.j.stats.get("servicios", 0) >= 20),
     ("campeon", tr("[Campeón|Campeona]"), tr("Gana todas las carreras."), lambda p: len(p.j.stats["carreras"]) >= len(p.datos["carreras"])),
@@ -162,6 +166,10 @@ class Extras2:
         if self.t_noticia > 0:
             return
         self.t_noticia = random.uniform(18, 28)
+        if self.pe_tertulia_ahora():                             # de noche, la tertulia: llaman los oyentes (periodico.py)
+            self.son("tertulia_llamada", cat="interfaz", vol=0.4)
+            self.decir(self.pe_tertulia_linea())
+            return
         self.decir(tr("El Faro Noticias. ") + self.noticia())
 
     def noticia(self):
@@ -201,6 +209,7 @@ class Extras2:
             botas = tr("Los pescadores de Cala Brava denuncian que cada vez hay más botas viejas en el mar.")
             ops = [o for o in ops if o != botas] + agua          # la queja de siempre la dice ya la zona, si está sucia
         ops += self.trucos_noticias()                            # lo que ha pasado en tu partida, con el truco de las noticias (trucos.py)
+        ops += self.po_noticias() * 2                           # la campaña, el recuento, el pleno y los escándalos (politica.py)
         return random.choice(ops)
 
     # --------------------------------------------------------- sucesos callejeros
@@ -218,7 +227,7 @@ class Extras2:
     def _fin_evento(self, texto=None, premio=0):
         ev = self.evento
         self.evento = None
-        self.t_evento = random.uniform(100, 220)
+        self.t_evento = self.nar_espera(random.uniform(100, 220))          # el ritmo, según el narrador (narrador.py)
         if not ev:
             return
         for p in ev.get("personas", []):
@@ -282,11 +291,14 @@ class Extras2:
         self.t_evento -= dt
         if self.t_evento > 0:
             return
+        if self.nar_bloquea():                                   # la calma después del peligro, o el respiro de la escalada (narrador.py)
+            self.t_evento = 10
+            return
         posibles = self.sucesos_posibles()
         if not posibles:
             self.t_evento = 60
             return
-        s = random.choices(posibles, weights=[max(0.0, float(x.get("peso", 1) or 0)) or 0.01 for x in posibles])[0]
+        s = random.choices(posibles, weights=[self.nar_peso(x) for x in posibles])[0]      # el peso de los datos, o el que pone el narrador
         pos = self._punto_cercano(45, 80)
         if pos is None:
             self.t_evento = 20
@@ -365,6 +377,8 @@ class Extras2:
     def empezar_atraco_banco(self, l, golpe=None):
         caja = self.caja_de_local(l) or {"dinero": random.randint(7000, 13000), "guardias": 5, "busqueda": 4}
         self.atracadas["banco:" + l.id] = self.dia
+        if not golpe:
+            self.cm_suceso("atraco_banco", lugar=l)              # pruebas, rumores, grupos y vigilancia (crimen_memoria.py)
         n = max(1, int(caja["guardias"]) or 5)
         armados = n * 2 // 5                                     # de cada cinco vigilantes, dos llevan subfusil
         m = {

@@ -131,6 +131,8 @@ class Atracos:
             return False
         self.atracadas[l.id] = self.dia
         self.recordar_atraco(l)
+        if not golpe:
+            self.cm_suceso("atraco_local", lugar=l)              # pruebas, rumores, grupos y vigilancia (crimen_memoria.py); el golpe preparado, al acabar
         self.bolsa_golpe(l.id, "atraco")                         # si el local es de una empresa de la bolsa, sus acciones caen (bolsa.py)
         quien = encargado(l.tipo)
         botin = int(caja["dinero"])

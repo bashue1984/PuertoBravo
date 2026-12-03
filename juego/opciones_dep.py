@@ -277,7 +277,15 @@ FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punt
         "trabajos_mundo", "vida_talleres", "mercado_negro", "ceder_negocios", "coches_a_la_vista", "espectaculos", "vida_estadio",
         "vida_universidad", "vida_biblioteca", "vida_museos", "vida_iglesias",
         "bomberos_manguera", "tener_hijos", "boda_iglesia_casados", "hijos_noches",
-        "citas_vuelven", "mascotas_perdidas", "confesion_misa")
+        "citas_vuelven", "mascotas_perdidas", "confesion_misa",
+        "golpe_reconocimiento", "disfraces", "duelos_navaja", "oficio_detective", "sitios_abandonados", "fraude_seguro", "recados_vecinos",
+        "rituales_oficio", "asignaturas_sueltas", "carreras_ilegales", "carreras_riesgo",
+        "voces_interiores", "estres", "diario_personal", "gustos_cumples", "ropa_olor", "envejecer", "muerte_permanente", "fans_prensa",
+        "testigos", "rivales", "pruebas_crimen", "rumores_calle", "conspiraciones", "precios_receptador", "vigilancia_fondo", "grupos_ciudad",
+        "secretos_favores", "politica_municipal",
+        "mesa_brisca", "mesa_tute", "mesa_mus", "mesa_parchis", "mesa_ajedrez", "mesa_dificultad", "mesa_apuestas", "mus_senas", "karaoke", "torneos", "modo_guardar", "exploracion",
+        "narrador_sucesos", "narrador_buenos_dias", "calma_peligro", "periodico_manana", "tertulia_radio", "cronica_ciudad", "tiempo_variado", "temporales",
+        "niebla_radar", "estaciones_ciudad", "fiestas_calendario", "protector_bordes", "avisos_amenaza")
 
 
 def foto(cfg):

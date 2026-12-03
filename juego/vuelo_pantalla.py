@@ -49,7 +49,7 @@ class Crucero:
         self.t_vuelo = 0.0               # segundos de vuelo, ya comprimidos
         self.despega = campo_origen
         self.alt = float(v.alt) if v.fase == "vuelo" else 0.0
-        self.viento_kmh = random.uniform(0, AJ("viento_max")) * (AJ("viento_lluvia") / 100.0 if p.lluvia else 1.0)
+        self.viento_kmh = random.uniform(0, AJ("viento_max")) * (AJ("viento_lluvia") / 100.0 if p.lluvia else 1.0) * p.cl_viento()      # con levante, más (clima.py)
         self.viento_de = random.uniform(0, 360)                  # de dónde sopla
         self.auto = True
         self.asistido = bool(p.cfg["vuelo_asistido"])

@@ -103,6 +103,7 @@ a { color: #9fd0ff; }
 <li>Tài khoản: tất cả tài khoản từng tham gia máy chủ. Tại đây bạn có thể cấm, gỡ bỏ lệnh cấm, cấp hoặc tước quyền quản trị viên và xóa tài khoản, ngay cả khi người đó đang không trực tuyến.</li>
 <li>Lời mời: các mã mời tham gia, gồm mã chưa dùng và mã đã dùng. Bạn tạo mới, sao chép và hủy bỏ mã mời tại đây.</li>
 <li>Nhật ký: những gì máy chủ ghi nhận trong quá trình hoạt động, thông tin mới nhất ở cuối cùng. Phía dưới có một ô để nhập lệnh cho máy chủ, tương tự như các lệnh trong giao diện dòng lệnh.</li>
+<li>Đường phố và mùa, từ bản 1.8.3: ở trên cùng là trạng thái, mỗi thông tin trên một dòng: sự kiện theo mùa đang diễn ra, các sự kiện đã lên lịch, những sự kiện vừa kết thúc, số ghi chú và số đơn đặt hàng hiện có, và giá ở chợ đen. Bên dưới là danh sách các sự kiện theo mùa, với ba nút: Phát động ngay, sẽ hỏi bạn số phút; Lên lịch vào một giờ, theo giờ đồng hồ của bạn, ví dụ 21:30; và Kết thúc sự kiện đang diễn ra. Tiếp theo là danh sách ghi chú của người chơi, với Xóa ghi chú và Xóa tất cả. Cuối cùng là Chỉnh một giá và Đọc bản tin ngay. Thẻ được cập nhật khi bạn vào đó và khi nhấn F6.</li>
 </ul>
 <h3>Các phím tắt trong bảng điều khiển</h3>
 <ul>
@@ -397,9 +398,29 @@ a { color: #9fd0ff; }
 <li><code>update (actualizar)</code>: thông báo cho toàn thể người chơi rằng máy chủ khởi động lại để cập nhật, đếm ngược, lưu dữ liệu và dừng lại; các máy khách sẽ chờ và tự động kết nối lại khi mở máy chủ. Có thể thêm số giây đếm ngược phía sau.</li>
 <li><code>restart (reiniciar)</code>: tương tự, nhưng thông báo lý do là bảo trì. Có thể thêm số giây đếm ngược phía sau.</li>
 <li><code>shutdown (apagar)</code>: thông báo cho toàn thể người chơi, lưu mọi dữ liệu và dừng máy chủ.</li>
+<li><code>notes (notas)</code>: các ghi chú người chơi đã để lại; notas borrar và số, tất cả hoặc tên người chơi, sẽ xóa chúng.</li>
+<li><code>market (mercado)</code>: giá chợ đen; mercado boletin đọc bản tin ngay; mercado, mặt hàng và một phần trăm đặt giá.</li>
+<li><code>season (temporada)</code>: sự kiện theo mùa đang diễn ra và danh sách; temporada lanzar và sự kiện, temporada programar, sự kiện và giờ, temporada parar và temporada quitar, hủy các sự kiện đã lên lịch.</li>
 </ul>
 <!-- ORDENES:FIN -->
 <p>Tên người chơi được gõ nguyên văn như vốn có, bao gồm cả khoảng trắng. Ví dụ: <code>expulsar Ana la Rápida</code> hoặc <code>decir Ana la Rápida: vặn nhỏ nhạc xuống</code>.</p>
+<p>Từ bản 1.8.3, ba lệnh quản lý đường phố chung giữa những người chơi. Trong tiếng Anh, chúng là <code>notes</code>, <code>market</code> và <code>season</code>, với <code>delete</code>, <code>bulletin</code>, <code>launch</code>, <code>schedule</code>, <code>stop</code> và <code>unschedule</code>.</p>
+<ul>
+<li><code>notas</code> đọc các ghi chú của người chơi, kèm số thứ tự. <code>notas borrar 12</code> xóa ghi chú số 12; <code>notas borrar todas</code> xóa tất cả; còn <code>notas borrar</code> kèm tên một người chơi sẽ xóa các ghi chú của người đó.</li>
+<li><code>mercado</code> đọc giá ở chợ đen. <code>mercado boletin</code> đọc bản tin ngay. <code>mercado coches_robados 90</code> đặt giá đó bằng chín mươi phần trăm mức bình thường, trong giới hạn của dữ liệu.</li>
+<li><code>temporada</code> đọc trạng thái và danh sách sự kiện. <code>temporada lanzar cargamento 30</code> phát động sự kiện đó trong ba mươi phút; không ghi số phút thì dùng số phút trong dữ liệu. <code>temporada programar cerco_puerto 21:30</code> hẹn nó vào giờ đó theo đồng hồ của bạn, và phía sau bạn có thể thêm số phút. <code>temporada parar</code> kết thúc sự kiện đang diễn ra, còn <code>temporada quitar</code> hủy các sự kiện đã lên lịch.</li>
+</ul>
+<h3>Đường phố chung giữa người chơi: ghi chú, tiếng vọng, chợ cá, bản tin và mùa</h3>
+<p>Từ bản 1.8.3, máy chủ quản lý năm thứ mà mọi người chơi cùng chia sẻ. Mỗi thứ được bật hoặc tắt trong cấu hình, ở mục Đường phố, chợ và mùa, và được áp dụng ngay mà không cần khởi động lại.</p>
+<ul>
+<li>Ghi chú: người chơi để lại tại chỗ mình đứng một ghi chú gồm một hoặc hai câu chọn từ một danh sách cố định, như Cẩn thận: cảnh sát hoặc Chỗ trốn tốt; không có văn bản tự do. Ai đi ngang qua gần đó sẽ nghe thấy và đánh giá nó. Ghi chú tự hết hạn sau hai ngày, mỗi người chơi chỉ có vài ghi chú, và những ghi chú bị nhiều người đánh giá xấu sẽ biến mất.</li>
+<li>Tiếng vọng: nơi một người chơi gục ngã sẽ còn lại trong vài phút một tiếng vọng cho biết chuyện gì đã xảy ra với họ: một người chơi khác, cảnh sát, nước, một tai nạn hay đường phố.</li>
+<li>Chợ cá nhận đơn đặt hàng: một người chơi đặt mua đồ vật hoặc hàng hóa với một mức giá, và người khác hoàn thành đơn đó dù hai người không cùng lúc trực tuyến.</li>
+<li>Bản tin kinh tế: giá ở chợ đen của mọi người phụ thuộc vào những gì mỗi người bán ra, và mỗi thứ Hai trong game, đài phát thanh lậu đọc bản tin.</li>
+<li>Các sự kiện theo mùa: do bạn phát động, từ bảng điều khiển hoặc bằng lệnh <code>temporada</code>. Các sự kiện có sẵn là một vòng vây ở cảng, một chuyến hàng cần chặn, một lễ hội có tiền thưởng cho các chuyến giao hàng, một cuộc đột kích ban đêm và một cuộc đình công xe buýt. Đài phát thanh lậu thông báo khi chúng bắt đầu và khi kết thúc, và chúng có tác dụng thật: trong một vòng vây, mức truy nã của cảnh sát tăng nhanh hơn; chuyến hàng thuộc về người đầu tiên chặn được nó, ngay bên cạnh nó; trong lễ hội, các công việc trong danh sách được trả thêm tiền thưởng.</li>
+</ul>
+<p>Cần trò chơi bản 1.8.3 trở lên: máy chủ thông báo là mình có những thứ này, và mỗi trò chơi cho biết nó có hiểu chúng không. Trò chơi bản cũ hơn không nhận được gì từ những thứ này, trừ các thông báo của đài phát thanh lậu và bản tin, được gửi tới như một thông báo bình thường. Những gì cần thiết, gồm các câu, các mặt hàng và các sự kiện, nằm trong thế giới của trò chơi ở một mục không tính vào dấu vân tay, nên không làm thay đổi thế giới của máy chủ; nếu thiếu, máy chủ dùng bản có sẵn mà nó mang theo.</p>
+<p>Máy chủ kiểm tra mọi thứ. Ghi chú chỉ được chứa các câu trong danh sách, và mỗi tài khoản chỉ bỏ phiếu một lần. Tiếng vọng chỉ được chứa các nguyên nhân trong danh sách, mỗi người chơi một tiếng vọng mỗi hai mươi giây, và nguyên nhân «một người chơi khác» chỉ máy chủ mới được ghi. Ở chợ cá, máy chủ thu tiền đặt cọc theo sổ sách tiền của chính nó, kiểm tra mặt hàng, số lượng và giá, rồi thực hiện trao đổi một lần duy nhất: tiền lấy từ khoản đặt cọc và không bao giờ được tạo ra từ hư không, còn những gì người hoàn thành đơn giao ra sẽ được trả lại cho họ nếu không hợp lệ. Chuyến hàng chỉ có thể bị chặn khi đứng ngay bên cạnh nó.</p>
 
 <h2 id="versiones">17. Chơi cùng các phiên bản khác nhau của trò chơi</h2>
 <p>Những người chơi sử dụng các phiên bản trò chơi khác nhau đều có thể chơi cùng nhau trên máy chủ của bạn. Không ai bị đuổi ra ngoài chỉ vì dùng bản cũ hơn hay mới hơn: một người chơi chỉ bị từ chối do phiên bản nếu bạn chủ động yêu cầu điều đó qua tùy chọn phiên bản tối thiểu. Và từ thời điểm đó, mọi người chơi đều được đồng bộ công bằng nhất có thể.</p>
@@ -449,6 +470,15 @@ a { color: #9fd0ff; }
 
 <h3>Những điểm mới trên đường phố trong phiên bản 1.7.1 khi chơi trên máy chủ</h3>
 <p>Kể từ phiên bản 1.7.1 đối với chế độ chơi đơn, trò chơi có các đội tuần tra đi tuần mà không săn tìm ai, trực thăng cảnh sát tùy chọn và tính năng đầu hàng giơ tay lên trời. Khi chia sẻ cảnh sát chung (tùy chọn <code>policia</code> đặt là <code>si</code>), các tính năng đó không bật riêng lẻ trong trò chơi của từng người: các đội tuần tra do máy chủ điều phối, không có trực thăng và không có tính năng đầu hàng. Khi tùy chọn đó đặt là <code>no</code>, mỗi người chơi sẽ có các tính năng đó theo cài đặt cá nhân của họ và chỉ họ nhìn thấy. Xe cứu thương xuất hiện sau vụ xả súng và chế độ chiến tranh khu phố trên đường phố cũng không áp dụng trên máy chủ. Quyền tự vệ chính đáng thì có: nếu ai đó tự vệ trước thành viên băng đảng tấn công họ trước, trò chơi của họ sẽ không ghi nhận tội phạm.</p>
+<h3>Những điểm mới của bản 1.8.3 khi chơi trên máy chủ</h3>
+<p>Bản 1.8.3 mang đến nhiều cơ chế mới cho người chơi một mình. Trên máy chủ, bạn không cần thay đổi gì: mỗi trò chơi biết điều gì có hiệu lực ở đó và cho biết điều đó trong trợ giúp F1 của từng tùy chọn.</p>
+<ul>
+<li>Hoạt động như bình thường, vì chúng thuộc về từng người chơi: các trợ giúp định hướng và lái xe, người phụ lái, các cảnh báo về cú đánh và về kẻ đang nhắm vào bạn, và tự ngắm bắn bằng tay. Nếu một người chơi tự ngắm bằng tay vào người chơi khác và bắn trúng, máy chủ quyết định, như mọi khi. Việc khám phá các khu phố được tính, nhưng đi hết một khu phố không được tiền.</li>
+<li>Các trò chơi trên bàn và karaoke hoạt động với các đối thủ của trò chơi, bằng tiền của mỗi người. Nhịp độ của các sự việc ngoài đường và sự yên ổn sau nguy hiểm cũng hoạt động, vì các sự việc ngoài đường thuộc về từng trò chơi.</li>
+<li>Nhân chứng luôn tố giác ngay lập tức, vì mức truy nã do máy chủ quản lý.</li>
+<li>Không có, và tự tắt: các giải đấu; các đối thủ nhớ mặt bạn, bằng chứng phạm tội, tin đồn, âm mưu của các băng đảng, tuần của những kẻ tiêu thụ đồ gian, sự giám sát ngầm và các nhóm trong thành phố; bí mật và ân huệ của giới quyền lực và chính trường thành phố; thời tiết đa dạng, các mùa, các ngày lễ trong lịch, tờ báo buổi sáng, buổi bàn luận và bản tin thời sự, vì thời gian do máy chủ quản lý; tiếng nói nội tâm, căng thẳng, nhật ký cá nhân, sở thích và sinh nhật, quần áo bẩn, già đi, cái chết vĩnh viễn và người hâm mộ; và mọi thứ trong Các đòn đánh, nghề nghiệp và đơn đặt hàng. Các môn học lẻ đã đỗ không được tính ở đó.</li>
+<li>Chế độ lưu trò chơi khắt khe không có tác dụng: nhân vật do máy chủ lưu.</li>
+</ul>
 <h2 id="dinero">18. Tiền bạc của người chơi: mức giới hạn theo giờ và các công việc</h2>
 <p>Khi tùy chọn <code>economia</code> đặt là <code>si</code> (mặc định), máy chủ sẽ theo dõi tiền bạc của từng người chơi để không ai có thể gian lận bằng bản game đã chỉnh sửa. Việc chi tiêu luôn luôn được cho phép. Việc kiếm tiền phụ thuộc vào nguồn gốc của số tiền đó.</p>
 <h3>Những khoản máy chủ chấp nhận không giới hạn</h3>
@@ -503,6 +533,13 @@ a { color: #9fd0ff; }
 <li>Trường đại học và thư viện không làm phát sinh tiền ngoài số tiền bỏ ra (học phí và tiền phạt): chúng đi cùng nhân vật của mỗi người, được lưu trên máy chủ.</li>
 <li><code>escenas_a_salvo</code>: với <code>si</code>, như mặc định, người đang ở giữa một cảnh diễn ra từng phần bên trong một tòa nhà (một buổi học, một bài thi, một ca làm ở bảo tàng, một trận đấu, một thánh lễ) không thể bị làm bị thương hay bị trấn lột, và cũng không thể làm hại ai: trên máy chủ thế giới không dừng lại vì họ, nên họ được giữ an toàn. Người vừa đánh nhau xong không thể trốn vào một cảnh: phải qua nửa phút mới được an toàn.</li>
 <li>Cần thế giới của bản 1.8.1 trở lên. Với trò chơi cũ hơn vẫn chơi như thường, không có những điều này; còn trò chơi bản 1.8.1 trên máy chủ cũ hơn vẫn như trước: vé miễn phí, không cá cược, không có đại học hay mượn sách và không có việc ở bảo tàng, và trò chơi sẽ nói rõ.</li>
+</ul>
+
+<h3>Chợ cá, tiền thưởng và chuyến hàng của bản 1.8.3</h3>
+<ul>
+<li>Số tiền một người chơi nhận được khi hoàn thành một đơn ở chợ cá tuân theo <code>lonja_tope_hora</code>, mặc định là 20.000 euro. Phần vượt quá không bị mất: nó chờ sang giờ tiếp theo. Với 0, không có mức trần.</li>
+<li>Tiền đặt cọc được trả lại, tiền thưởng của các sự kiện theo mùa và chuyến hàng bị chặn không tiêu tốn hạn mức kiếm tiền theo giờ: chúng do máy chủ trao và được ghi nhận là tiền có nguồn gốc rõ ràng.</li>
+<li>Các lần bán cho chợ đen được tính vào bản tin với một mức trần cho mỗi người chơi mỗi giờ, để không ai có thể một mình làm sụp hay đẩy vọt một mức giá. Tiền thưởng của lễ hội có mức trần cho mỗi lần và mỗi người chơi, và có thời gian chờ giữa các lần.</li>
 </ul>
 
 <h2 id="rol">19. Nhập vai qua văn bản, giọng nói và radio trên phương tiện</h2>
@@ -651,6 +688,7 @@ a { color: #9fd0ff; }
 <li>Địa chỉ mạng của người kết nối chỉ được ghi vào nhật ký và chỉ hiển thị trong bảng điều khiển nếu bạn đặt <code>registro_ip = si</code>. Mặc định là không.</li>
 <li>Tin nhắn trò chuyện không bao giờ được lưu lại, kể cả tin nhắn trên các kênh nhập vai. Dòng giới thiệu hồ sơ cá nhân của mỗi người chơi được lưu cùng tài khoản của họ và sẽ bị xóa khi tài khoản bị xóa.</li>
 <li>Từ radio trên phương tiện chỉ có tên viết tắt của kênh phát thanh trò chơi truyền qua máy chủ và không được lưu lại.</li>
+<li>Từ bản 1.8.3, đường phố chung giữa người chơi: các ghi chú, các đơn ở chợ cá cùng tiền đặt cọc và hàng chờ giao, giá ở chợ đen và các sự kiện theo mùa được lưu trong dữ liệu của máy chủ, và vẫn còn sau khi khởi động lại hay mất điện. Mỗi ghi chú mang tên người để lại nó, và tự xóa khi hết hạn. Tiếng vọng của những người gục ngã chỉ tồn tại trong bộ nhớ và không được lưu lại.</li>
 <li>Mật khẩu tham gia nếu bạn sử dụng được ghi trong <code>servidor.conf</code>: đừng chia sẻ tệp đó cho người khác.</li>
 <li>Nếu bạn vận hành máy chủ mở cho người lạ, bạn chịu trách nhiệm về dữ liệu của họ: hãy thông báo cho bạn bè và xóa tài khoản của bất kỳ ai yêu cầu. Thao tác thực hiện bằng nút Xóa tài khoản trên thẻ Tài khoản trong bảng điều khiển hoặc bằng lệnh <code>borrarcuenta</code> kèm tên người chơi.</li>
 </ul>
@@ -1326,6 +1364,50 @@ a { color: #9fd0ff; }
 </ul>
 <h4>An toàn trong các cảnh: <code>escenas_a_salvo</code></h4>
 <p>Với si, người đang ở giữa một cảnh diễn ra từng phần bên trong một tòa nhà (một buổi học, một bài thi, một ca làm ở bảo tàng, một trận đấu trên khán đài, một thánh lễ) không thể bị làm bị thương hay bị trấn lột, và cũng không thể làm hại ai, cho đến khi rời cảnh. Người vừa đánh nhau xong không thể thoát bằng cách vào một cảnh. Với no, họ có thể bị tấn công như bất kỳ ai. Người chơi bản 1.8.1 trở lên sẽ thấy điều này.</p>
+<ul>
+<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h3>Đường phố, chợ và mùa</h3>
+<p>Ghi chú và tiếng vọng người chơi để lại, chợ cá nhận đơn đặt hàng, bản tin kinh tế và các sự kiện theo mùa.</p>
+<h4>Ghi chú của người chơi: <code>notas_jugadores</code></h4>
+<p>Với si, mỗi người chơi có thể để lại ghi chú bằng giọng nói nơi họ đứng, làm từ các câu trong một danh sách (Cẩn thận: cảnh sát, Chỗ trốn tốt), không có văn bản tự do. Ai đi ngang gần sẽ nghe thấy và có thể đánh giá; ghi chú bị đánh giá kém sẽ biến mất, và tất cả đều hết hạn. Xem và xóa từ bảng điều khiển và bằng lệnh notas. Cần game phiên bản 1.8.3 trở lên. Với no, không để lại và không nghe được.</p>
+<ul>
+<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Tiếng vọng của những người gục ngã: <code>ecos_caidas</code></h4>
+<p>Với si, nơi một người chơi gục ngã sẽ còn một tiếng vọng trong vài phút: ai đi ngang gần nghe một âm thanh và có thể nghe chuyện gì đã xảy ra với họ. Với no, không còn gì.</p>
+<ul>
+<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Chợ cá nhận đơn đặt hàng giữa các người chơi: <code>lonja</code></h4>
+<p>Với si, một người chơi có thể đặt đồ hoặc hàng hóa với một mức giá từ điện thoại. Máy chủ thu tổng số tiền ngay lập tức và giữ trong kho; người chơi khác hoàn thành dù không cùng lúc, và máy chủ thực hiện trao đổi một lần. Những gì không hoàn thành kịp thời, hoặc bị hủy, trả lại cho người đã đặt. Với no, không có chợ cá; các đơn đã có vẫn được giữ và trả lại khi hết hạn.</p>
+<ul>
+<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Giới hạn thu của chợ cá mỗi giờ: <code>lonja_tope_hora</code></h4>
+<p>Số tiền tối đa một người chơi có thể thu mỗi giờ ở chợ cá, tính bằng euro. Phần vượt không mất: thu vào giờ kế tiếp. Các khoản gửi trả lại không tính. Với 0, không giới hạn.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 100000000.</li>
+<li>Mặc định: <code>20000</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Bản tin kinh tế: <code>boletin_economico</code></h4>
+<p>Với si, giá chợ đen (xe bị trộm ở bãi rã xe và đồ bị trộm ở các tiệm cầm đồ) phụ thuộc vào những gì tất cả người chơi bán, trong giới hạn của dữ liệu game, và mỗi thứ Hai trong game đài đọc một bản tin về những thay đổi. Chỉnh và đọc bằng lệnh mercado. Với no, giá như mọi khi.</p>
+<ul>
+<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Sự kiện theo mùa: <code>sucesos_temporada</code></h4>
+<p>Với si, người quản trị có thể phát động một sự kiện trong danh sách của dữ liệu game (một vòng vây của Guardia Civil, một chuyến hàng để chặn, một lễ hội có tiền thưởng ở các chuyến giao hàng), ngay hoặc vào một giờ, từ bảng điều khiển hoặc bằng lệnh temporada. Một đài phát thanh lậu thông báo, nó có tác dụng thật và kết quả cũng được thông báo. Với no, không phát động cái nào và cái đang diễn ra thì kết thúc.</p>
 <ul>
 <li>Các giá trị: si (có) hoặc no (không).</li>
 <li>Mặc định: <code>si</code>.</li>

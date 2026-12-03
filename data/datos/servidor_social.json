@@ -1,0 +1,399 @@
+{
+  "notas_servidor": [
+    {
+      "id": "general",
+      "frases_max": 2,
+      "caduca_horas": 48,
+      "por_jugador": 5,
+      "metros_oir": 12,
+      "votos_borrar": 3,
+      "saldo_borrar": 2,
+      "total_max": 500,
+      "segundos_entre": 20,
+      "eco_minutos": 10,
+      "eco_metros": 12,
+      "cerca_metros": 40,
+      "cerca_max": 10,
+      "caida_segundos": 20,
+      "frases_nota_oida": [
+        "Una nota de {nombre}: {texto}.",
+        "Alguien ha dejado aquí una nota. {nombre} dice: {texto}.",
+        "Oyes una nota que dejó {nombre}: {texto}."
+      ],
+      "frases_eco": [
+        "Aquí cayó {nombre} {hace}: {causa}.",
+        "Un eco en el aire: {nombre} {causa}, {hace}.",
+        "Queda el rastro de {nombre}: {causa}, {hace}."
+      ],
+      "frases_nota_dejada": [
+        "Dejas tu nota: {texto}. La oirá quien pase por aquí.",
+        "Nota dejada: {texto}. Se queda aquí hasta que caduque."
+      ],
+      "frases_valorada_util": [
+        "Le dices a {nombre} que su nota es útil.",
+        "Valoras la nota de {nombre} como útil."
+      ],
+      "frases_valorada_no": [
+        "Le dices a {nombre} que su nota no sirve.",
+        "Valoras la nota de {nombre} como inútil."
+      ],
+      "frases_borrada": [
+        "Con tu voto, la nota de {nombre} desaparece."
+      ]
+    }
+  ],
+  "notas_frases": [
+    {
+      "id": "policia",
+      "texto": "Cuidado: policía"
+    },
+    {
+      "id": "escondite",
+      "texto": "Buen escondite"
+    },
+    {
+      "id": "barato",
+      "texto": "Aquí venden barato"
+    },
+    {
+      "id": "peligro",
+      "texto": "Peligro"
+    },
+    {
+      "id": "banda",
+      "texto": "Zona de banda"
+    },
+    {
+      "id": "atajo",
+      "texto": "Hay un atajo"
+    },
+    {
+      "id": "vigilado",
+      "texto": "Te vigilan"
+    },
+    {
+      "id": "ayuda",
+      "texto": "Aquí ayudan"
+    },
+    {
+      "id": "coches",
+      "texto": "Buenos coches aparcados"
+    },
+    {
+      "id": "trampa",
+      "texto": "Es una trampa"
+    },
+    {
+      "id": "noche",
+      "texto": "Mejor de noche"
+    },
+    {
+      "id": "dia",
+      "texto": "Mejor de día"
+    },
+    {
+      "id": "agua",
+      "texto": "Cuidado con el agua"
+    },
+    {
+      "id": "gracias",
+      "texto": "Gracias"
+    },
+    {
+      "id": "sigue",
+      "texto": "Sigue adelante"
+    },
+    {
+      "id": "vuelve",
+      "texto": "Date la vuelta"
+    }
+  ],
+  "notas_causas": [
+    {
+      "id": "jugador",
+      "texto": "le tumbó otro jugador"
+    },
+    {
+      "id": "policia",
+      "texto": "le abatió la policía"
+    },
+    {
+      "id": "agua",
+      "texto": "se lo tragó el agua"
+    },
+    {
+      "id": "accidente",
+      "texto": "se mató con el vehículo"
+    },
+    {
+      "id": "calle",
+      "texto": "cayó en la calle"
+    }
+  ],
+  "lonja_servidor": [
+    {
+      "id": "general",
+      "por_jugador": 3,
+      "caduca_horas": 72,
+      "total_max": 20000,
+      "segundos_entre": 5,
+      "lista_max": 40,
+      "frases_hecho": [
+        "Dejas el encargo en la lonja: {n} {articulo} a {precio} euros cada uno. El servidor guarda {total} euros en depósito.",
+        "Encargo en la lonja: {n} {articulo} a {precio} euros. Quedan {total} euros en depósito hasta que alguien lo cumpla."
+      ],
+      "frases_vendido": [
+        "Entregas {n} {articulo} a {a} por la lonja. Te pagarán {euros} euros.",
+        "Cumples en la lonja: {n} {articulo} para {a}, por {euros} euros."
+      ],
+      "frases_recibe": [
+        "Te llegan de la lonja {n} {articulo}, de {de}.",
+        "{de} ha cumplido tu encargo: recibes {n} {articulo}."
+      ],
+      "frases_devuelve": [
+        "La entrega no ha valido: te devuelven {n} {articulo}."
+      ],
+      "frases_cobro": [
+        "Cobras {euros} euros: {motivo}."
+      ],
+      "frases_espera": [
+        "Lo demás lo cobrarás más tarde: has llegado al tope de cobro por hora de este servidor."
+      ]
+    }
+  ],
+  "lonja_articulos": [
+    {
+      "id": "botiquin",
+      "clase": "objeto",
+      "objeto": "botiquin",
+      "nombre": "botiquines",
+      "precio_min": 20,
+      "precio_max": 200,
+      "cantidad_max": 20
+    },
+    {
+      "id": "ganzua",
+      "clase": "objeto",
+      "objeto": "ganzua",
+      "nombre": "juegos de ganzúas",
+      "precio_min": 50,
+      "precio_max": 400,
+      "cantidad_max": 10
+    },
+    {
+      "id": "pienso",
+      "clase": "objeto",
+      "objeto": "pienso",
+      "nombre": "raciones de pienso",
+      "precio_min": 4,
+      "precio_max": 40,
+      "cantidad_max": 30
+    },
+    {
+      "id": "walkman",
+      "clase": "objeto",
+      "objeto": "walkman",
+      "nombre": "reproductores con auriculares",
+      "precio_min": 25,
+      "precio_max": 200,
+      "cantidad_max": 5
+    },
+    {
+      "id": "chaleco",
+      "clase": "objeto",
+      "objeto": "chaleco",
+      "nombre": "chalecos antibalas",
+      "precio_min": 120,
+      "precio_max": 900,
+      "cantidad_max": 5
+    },
+    {
+      "id": "casco_moto",
+      "clase": "objeto",
+      "objeto": "casco_moto",
+      "nombre": "cascos de moto",
+      "precio_min": 40,
+      "precio_max": 300,
+      "cantidad_max": 5
+    },
+    {
+      "id": "escaner",
+      "clase": "objeto",
+      "objeto": "escaner",
+      "nombre": "escáneres de la policía",
+      "precio_min": 150,
+      "precio_max": 1200,
+      "cantidad_max": 3
+    },
+    {
+      "id": "guantes",
+      "clase": "objeto",
+      "objeto": "guantes",
+      "nombre": "pares de guantes de trabajo",
+      "precio_min": 5,
+      "precio_max": 40,
+      "cantidad_max": 20
+    }
+  ],
+  "mercado_servidor": [
+    {
+      "id": "general",
+      "dia_boletin": 0,
+      "hora_boletin": 9,
+      "paso_pct": 8,
+      "cambio_max_pct": 15,
+      "jugador_hora": 6,
+      "frases_entrada": [
+        "Boletín económico de la radio pirata, lo que mueve la calle esta semana.",
+        "Aquí la radio pirata con el boletín de los lunes: así va el mercado negro.",
+        "Boletín de la calle. Cuentas claras, aunque el dinero no lo sea."
+      ],
+      "frases_sube": [
+        "{producto}: suben un {pct} por ciento.",
+        "{producto} se pagan un {pct} por ciento más.",
+        "Más demanda de {producto}: suben un {pct} por ciento."
+      ],
+      "frases_baja": [
+        "{producto}: bajan un {pct} por ciento.",
+        "Hay demasiado de {producto}: se pagan un {pct} por ciento menos.",
+        "{producto} caen un {pct} por ciento."
+      ],
+      "frases_igual": [
+        "{producto}: siguen igual.",
+        "{producto}, sin cambios esta semana."
+      ],
+      "frases_cierre": [
+        "Hasta el lunes que viene. Y cuidado ahí fuera.",
+        "Eso es todo. Vended con cabeza.",
+        "Fin del boletín. La calle sigue."
+      ]
+    }
+  ],
+  "mercado_productos": [
+    {
+      "id": "coches_robados",
+      "nombre": "los coches robados",
+      "gancho": "desguace_robado",
+      "min_pct": 60,
+      "max_pct": 130,
+      "referencia": 12
+    },
+    {
+      "id": "objetos_robados",
+      "nombre": "los objetos robados",
+      "gancho": "empenos_robado",
+      "min_pct": 60,
+      "max_pct": 130,
+      "referencia": 15
+    }
+  ],
+  "temporada_servidor": [
+    {
+      "id": "general",
+      "minutos": 60,
+      "metros_botin": 25,
+      "segundos_aporte": 20,
+      "historial": 20,
+      "frases_entrada": [
+        "Interrumpimos lo que suena: habla la radio pirata.",
+        "Ruido en el dial: entra la radio pirata.",
+        "Se cuela la radio pirata en tu emisora."
+      ],
+      "frases_fin": [
+        "La radio pirata vuelve a sonar.",
+        "La radio pirata cuenta cómo ha acabado."
+      ]
+    }
+  ],
+  "temporada_sucesos": [
+    {
+      "id": "cerco_puerto",
+      "nombre": "La Guardia Civil cerca el puerto",
+      "efecto": "busqueda",
+      "valor": 160,
+      "minutos": 60,
+      "objetivo": 15,
+      "mapa": "puerto_bravo",
+      "lugares_tipo": [],
+      "trabajos": [],
+      "aporte_max": 400,
+      "jugador_max": 4000,
+      "anuncio": "La Guardia Civil cerca el puerto: más controles, y la búsqueda sube antes. Si la calle se esconde, ganan ellos.",
+      "fin_bien": "Se acaba el cerco: la calle no se ha escondido, {n} golpes durante el cerco.",
+      "fin_mal": "Se acaba el cerco: la calle ha agachado la cabeza, solo {n} golpes."
+    },
+    {
+      "id": "cargamento",
+      "nombre": "Llega un cargamento grande",
+      "efecto": "botin",
+      "valor": 4000,
+      "minutos": 45,
+      "objetivo": 1,
+      "lugares_tipo": [
+        "muelle",
+        "embarcadero",
+        "contrabando",
+        "exportacion"
+      ],
+      "trabajos": [],
+      "aporte_max": 400,
+      "jugador_max": 4000,
+      "anuncio": "Llega un cargamento grande a {lugar}. Quien llegue primero y lo intercepte se lo queda.",
+      "fin_bien": "{jugador} ha interceptado el cargamento. Buen golpe.",
+      "fin_mal": "Nadie ha interceptado el cargamento: se lo han llevado limpio."
+    },
+    {
+      "id": "fiesta_repartos",
+      "nombre": "Fiesta en el puerto: dinero doble en los repartos",
+      "efecto": "prima",
+      "valor": 100,
+      "minutos": 60,
+      "objetivo": 20,
+      "lugares_tipo": [],
+      "trabajos": [
+        "pizza",
+        "paqueteria",
+        "mensajeria",
+        "camion",
+        "helados"
+      ],
+      "aporte_max": 400,
+      "jugador_max": 4000,
+      "anuncio": "Fiesta en el puerto: los repartos pagan el doble mientras dure. Pizzas, paquetes, mensajería, camión y helados.",
+      "fin_bien": "Se acaba la fiesta: {n} repartos entre todos. Así da gusto.",
+      "fin_mal": "Se acaba la fiesta: solo {n} repartos de {objetivo}. Poca fiesta."
+    },
+    {
+      "id": "redada_noche",
+      "nombre": "Redada en toda la provincia",
+      "efecto": "busqueda",
+      "valor": 130,
+      "minutos": 30,
+      "objetivo": 10,
+      "lugares_tipo": [],
+      "trabajos": [],
+      "aporte_max": 400,
+      "jugador_max": 4000,
+      "anuncio": "Redada en toda la provincia: la policía se pone nerviosa. Quien se atreva, que se atreva.",
+      "fin_bien": "Acaba la redada: {n} golpes en sus narices.",
+      "fin_mal": "Acaba la redada: solo {n} golpes. Han ganado ellos."
+    },
+    {
+      "id": "huelga_autobuses",
+      "nombre": "Huelga de autobuses: los taxis ganan más",
+      "efecto": "prima",
+      "valor": 50,
+      "minutos": 60,
+      "objetivo": 15,
+      "lugares_tipo": [],
+      "trabajos": [
+        "taxi"
+      ],
+      "aporte_max": 300,
+      "jugador_max": 3000,
+      "anuncio": "Huelga de autobuses: los taxis cobran la mitad más mientras dure.",
+      "fin_bien": "Se acaba la huelga: {n} carreras de taxi entre todos.",
+      "fin_mal": "Se acaba la huelga: solo {n} carreras. Nadie ha cogido el taxi."
+    }
+  ]
+}

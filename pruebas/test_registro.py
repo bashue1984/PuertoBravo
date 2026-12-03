@@ -6,9 +6,10 @@ import threading
 import pygame
 import pytest
 
-from conftest import Robot
+from conftest import CARPETA_PARTIDAS, Robot
 from juego import menus_juego, registro, rutas
 from juego.menus import EntradaTexto, Menu
+from pruebas.cuentas import SONIDOS
 
 SECRETOS = ["contraseña-secreta-123", "MiNombreReal", "AmigaLaura", "hola qué tal estás, mensaje privado", "83.45.12.7", "mi.servidor.example",
             "persona@correo.example", "sk-ant-api03-ABCDEFGHIJKLMNOP", "cancion_de_mi_boda"]
@@ -19,8 +20,8 @@ def con_registro(tmp_path):
     raiz = str(tmp_path / "logs")
     carpeta = registro.iniciar("juego", raiz=raiz, graves=False)
     assert carpeta and os.path.isdir(carpeta)
-    menus_juego.CARPETA = "partidas_pruebas"
-    shutil.rmtree(rutas.data("partidas_pruebas"), ignore_errors=True)
+    menus_juego.CARPETA = CARPETA_PARTIDAS
+    shutil.rmtree(rutas.data(CARPETA_PARTIDAS), ignore_errors=True)
     from juego.app import App
     a = App(pruebas=True)
     yield Robot(a), carpeta
@@ -28,7 +29,7 @@ def con_registro(tmp_path):
     a.ambiente.cancelar()
     a.mez.cerrar()
     registro.cerrar()
-    shutil.rmtree(rutas.data("partidas_pruebas"), ignore_errors=True)
+    shutil.rmtree(rutas.data(CARPETA_PARTIDAS), ignore_errors=True)
 
 
 def _leer(carpeta, nombre="sesion.log"):
@@ -128,7 +129,7 @@ def test_sesion_completa_sin_nada_personal(con_registro):
     os.makedirs(rutas.carpeta_data("radio", "mi_musica"), exist_ok=True)
     registro.escribir_sistema(registro.datos_del_juego(app))
     sistema = _leer(carpeta, "sistema.txt")
-    for dato in ("versión: ", "sistema: Windows", "memoria: ", "sonidos cargados: 602", "mods: ", "costa_dorada", "packs de sonidos: ", "realista", "conduccion: asistida",
+    for dato in ("versión: ", "sistema: Windows", "memoria: ", f"sonidos cargados: {SONIDOS}", "mods: ", "costa_dorada", "packs de sonidos: ", "realista", "conduccion: asistida",
                  "act_fuente: servidor", "adultos: False", "archivos de radio: ", "nombre propio en la red: sí"):
         assert dato in sistema, dato
     for no in ("red_nombre", "red_ultima", "act_url", "MiNombreReal", "83.45", "mi.servidor", ".mp3"):
@@ -146,7 +147,7 @@ def test_sesion_completa_sin_nada_personal(con_registro):
     assert isinstance(app.pila[-1], Menu)
     robot.tecla(pygame.K_ESCAPE)
     log = _leer(carpeta)
-    for dato in ("[sesion] Empieza la sesión de juego", "[arranque] Sonidos cargados | cuantos=602", "[arranque] Datos y mapas cargados", "[partida] Empieza una partida",
+    for dato in ("[sesion] Empieza la sesión de juego", f"[arranque] Sonidos cargados | cuantos={SONIDOS}", "[arranque] Datos y mapas cargados", "[partida] Empieza una partida",
                  "[pantalla] abre: Menu «Móvil", "[pantalla] cierra: Menu", "TECLA [tecla] c", "TECLA [tecla] mayús+tab", "TECLA [tecla] m", "VOZ   [voz] ",
                  "ESTAD [estado] ", "mapa=puerto_bravo", "vehiculo=a pie", "mision=ninguna", "red=no", "dia_tipo="):
         assert dato in log, dato

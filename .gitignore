@@ -13,6 +13,9 @@ adjuntos/
 # Lo personal de cada jugador
 data/partidas/
 data/partidas_pruebas/
+data/partidas_pruebas_*/
+pruebas/duraciones.json
+pruebas/duraciones.json.tmp
 data/mis_opciones/
 data/config/
 data/config_pruebas.json

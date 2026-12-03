@@ -192,7 +192,7 @@ class Realismo:
 
     def multar(self, motivo, importe, puntos):
         j = self.j
-        importe = int(importe)
+        importe = int(int(importe) * self.asig_factor_multas())    # con Derecho práctico sabes recurrirlas: menos (asignaturas.py, 1.8.3)
         pagado = min(j.dinero, importe)
         j.dinero -= pagado
         resto = importe - pagado

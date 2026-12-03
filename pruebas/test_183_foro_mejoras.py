@@ -12,6 +12,7 @@ from juego import (astillero as AST, catalogo_sonidos, detenidos as DET, encuent
 from juego.ciudad_viva import Escena
 from juego.entidades import Jugador
 from juego.menus import Menu
+from pruebas.cuentas import SONIDOS
 
 NUEVOS = ("calabozo_puerta", "furgon_traslado", "coche_funebre", "tierra_pala", "astillero_ambiente", "casco_lijado", "helice_montar", "ecosonda",
           "foco_barco", "bodega_cierre", "publico_sala", "telon", "aplausos_teatro", "risas_publico", "afinar_orquesta", "concierto_rock",
@@ -411,11 +412,11 @@ def test_los_datos_y_el_editor(robot):
 
 def test_los_sonidos_nuevos_en_todos_los_packs(robot):
     S = sintesis.generar()
-    assert set(NUEVOS) <= set(S) and sintesis.VERSION_CACHE >= 44 and len(S) == 607
+    assert set(NUEVOS) <= set(S) and sintesis.VERSION_CACHE >= 44 and len(S) == SONIDOS
     for n in NUEVOS:
         assert n in catalogo_sonidos.FICHAS, n
     for carpeta in ("por_defecto", "alternativo", "envolvente", "realista", "retro"):
         archivos = set(sintesis.archivos_de(os.path.join(rutas.DATA, "sonidos", carpeta)))
-        assert set(NUEVOS) <= archivos and len(archivos) == 607, carpeta
+        assert set(NUEVOS) <= archivos and len(archivos) == SONIDOS, carpeta
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
     assert set(NUEVOS) <= set(sintesis.archivos_de(genny))

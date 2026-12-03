@@ -1,0 +1,751 @@
+{
+  "nota": "La mente y la vida que sigue (1.8.3): voces interiores y pensamientos, el estrés, el diario, los gustos y los cumpleaños, la ropa que se mancha y el olor, envejecer con el testamento y el relevo, y los fans. Lo lee juego/mente.py y juego/vida_sigue.py.",
+  "mente": [
+    {
+      "id": "general",
+      "secreto_prob": 45,
+      "voz_prob_siempre": 70,
+      "momento_cada": 240,
+      "huecos": 3,
+      "quitar_animo": 10,
+      "quitar_estres": 12,
+      "frases_surge": [
+        "Una idea te ronda la cabeza: «{nombre}». Si quieres hacerla tuya, en el móvil, en Pensamientos.",
+        "Hay algo que no se te va de la cabeza: «{nombre}». Lo tienes en el móvil, en Pensamientos."
+      ],
+      "frases_empieza": [
+        "Le das vueltas a «{nombre}». En unos {dias} días será tuya.",
+        "Empiezas a hacer tuya la idea de «{nombre}». Tardará unos {dias} días en asentarse."
+      ],
+      "frases_madura": [
+        "La idea de «{nombre}» ya es tuya. {ventaja} Pero {lastre}",
+        "«{nombre}»: ya no es una idea, es parte de ti. {ventaja} Eso sí, {lastre}"
+      ],
+      "frases_quitar": [
+        "Te cuesta, pero dejas atrás «{nombre}». Te quedas con un vacío raro.",
+        "Arrancas de tu cabeza «{nombre}». No ha sido fácil."
+      ]
+    }
+  ],
+  "voces_interiores": [
+    {
+      "id": "calle",
+      "nombre": "La voz de la calle",
+      "sonido": "voz_calle",
+      "fuente": "reputacion",
+      "umbral": 4,
+      "secreto": "miente",
+      "respuesta": "Decirle a la cara que sabes que miente",
+      "confianza": 6,
+      "fama": 1,
+      "rumor": true,
+      "resultado": [
+        "{n} se queda callad{o} un momento, baja la mirada y acaba contándote la verdad.",
+        "{n} suelta una risa nerviosa: «Vale, vale. Te lo cuento como es»."
+      ],
+      "frases_charla": [
+        "Le tiembla la voz: miente.",
+        "Mira a todos lados menos a ti. Eso que dice no es verdad."
+      ],
+      "frases_policia": [
+        "Te han visto. Calles estrechas, nada de avenidas.",
+        "Las sirenas vienen por el norte. Muévete."
+      ],
+      "frases_pelea": [
+        "Esto se va a saber en todo el barrio."
+      ]
+    },
+    {
+      "id": "miedo",
+      "nombre": "La voz del miedo",
+      "sonido": "voz_miedo",
+      "fuente": "estres",
+      "umbral": 5,
+      "secreto": "arma",
+      "respuesta": "Plantarte: que vea que no te asusta",
+      "fama": 1,
+      "estres": -3,
+      "huye": true,
+      "resultado": [
+        "{n} saca la mano del bolsillo despacio, vacía, y se marcha sin decir nada.",
+        "Le aguantas la mirada. {n} se lo piensa mejor y se va."
+      ],
+      "frases_charla": [
+        "Tiene la mano en el bolsillo. No la saca.",
+        "Ojo: lleva algo bajo la chaqueta."
+      ],
+      "frases_policia": [
+        "Te van a coger. Te van a coger esta vez.",
+        "Respira. Si corres sin pensar, te atrapan."
+      ],
+      "frases_pelea": [
+        "Esto puede ser lo último que hagas.",
+        "Una bala más y no lo cuentas."
+      ],
+      "frases_crisis": [
+        "No vas a poder con todo. Para un momento."
+      ]
+    },
+    {
+      "id": "corazon",
+      "nombre": "La voz del corazón",
+      "sonido": "voz_corazon",
+      "fuente": "familia",
+      "umbral": 4,
+      "secreto": "triste",
+      "respuesta": "Preguntarle qué le pasa de verdad",
+      "confianza": 20,
+      "animo": 3,
+      "prestigio": 1,
+      "estres": -4,
+      "resultado": [
+        "{n} se sorprende de que alguien lo pregunte. Te lo cuenta, y al final hasta sonríe.",
+        "Escuchas un rato. {n} te da las gracias: hacía falta que alguien escuchara."
+      ],
+      "frases_charla": [
+        "Sonríe por fuera, pero está triste. Se le nota en los ojos.",
+        "Le pasa algo. Lo lleva encima como una mochila."
+      ],
+      "frases_cita": [
+        "Mírale bien. Esto puede ser importante.",
+        "No pienses en nada más esta noche."
+      ],
+      "frases_hijos": [
+        "Esto es lo que importa. Lo demás puede esperar."
+      ],
+      "frases_pelea": [
+        "Piensa en los tuyos. ¿Vale la pena?"
+      ],
+      "frases_crisis": [
+        "Piensa en quien te espera en casa.",
+        "No estás sol[o|a]. Llama a alguien."
+      ]
+    },
+    {
+      "id": "conciencia",
+      "nombre": "La voz de la conciencia",
+      "sonido": "voz_conciencia",
+      "fuente": "ciudadania",
+      "umbral": 5,
+      "secreto": "apuro",
+      "respuesta": "Ofrecerle una mano: veinte euros",
+      "confianza": 15,
+      "prestigio": 2,
+      "dinero": -20,
+      "animo": 2,
+      "resultado": [
+        "{n} no sabe qué decir. «No te olvidaré», te dice, y lo dice en serio.",
+        "{n} acepta el dinero con vergüenza y te aprieta la mano."
+      ],
+      "frases_charla": [
+        "Está en un apuro de dinero. Se le escapa en cada frase.",
+        "Cuenta las monedas antes de hablar. Lo está pasando mal."
+      ],
+      "frases_pelea": [
+        "¿Así quieres que te recuerden?"
+      ],
+      "frases_policia": [
+        "Esto tiene arreglo si dejas de huir."
+      ]
+    },
+    {
+      "id": "pulso",
+      "nombre": "La voz del pulso",
+      "sonido": "voz_pulso",
+      "fuente": "punteria",
+      "umbral": 3,
+      "secreto": "nervios",
+      "respuesta": "Calmarle con cuatro palabras",
+      "confianza": 10,
+      "estres": -2,
+      "rumor": true,
+      "resultado": [
+        "Le hablas despacio. {n} respira y te cuenta qué le tiene así.",
+        "{n} deja de mirar el reloj y, más tranquil{o}, te cuenta lo que sabe."
+      ],
+      "frases_charla": [
+        "Espera algo. Mira el reloj cada dos frases.",
+        "Está nervios{o}. Algo va a pasar por aquí."
+      ],
+      "frases_pelea": [
+        "Respira. Apunta. Ahora.",
+        "Las manos quietas. Un disparo, uno bueno."
+      ]
+    }
+  ],
+  "pensamientos": [
+    {
+      "id": "ciudad_mia",
+      "nombre": "La ciudad es mía",
+      "desc": "Has hecho mucho ruido. Empiezas a creerte que estas calles te pertenecen.",
+      "origen": "reputacion",
+      "umbral": 40,
+      "dias": 3,
+      "ventaja": "La voz del miedo te ayuda más a intimidar.",
+      "lastre": "la gente honrada te coge menos confianza.",
+      "voz": "miedo",
+      "voz_nivel": 2,
+      "trato": -3
+    },
+    {
+      "id": "primero_los_mios",
+      "nombre": "Primero los míos",
+      "desc": "Desde que tienes hijos, todo se mide por ellos.",
+      "origen": "hijos",
+      "umbral": 1,
+      "dias": 4,
+      "ventaja": "El estrés te pesa menos.",
+      "lastre": "en un tiroteo te tiembla algo el pulso.",
+      "voz": "corazon",
+      "voz_nivel": 2,
+      "estres": 0.8,
+      "punteria": -0.02
+    },
+    {
+      "id": "manos_manchadas",
+      "nombre": "Las manos manchadas",
+      "desc": "Ya has perdido la cuenta de cuántos han caído delante de ti.",
+      "origen": "enemigos",
+      "umbral": 25,
+      "dias": 3,
+      "ventaja": "Apuntas mejor.",
+      "lastre": "cada día te levantas con el ánimo algo más bajo.",
+      "punteria": 0.04,
+      "animo_dia": -1
+    },
+    {
+      "id": "vecino_de_bien",
+      "nombre": "Gente de bien",
+      "desc": "Los vecinos te saludan por la calle. Te gusta cómo suena eso.",
+      "origen": "ciudadania",
+      "umbral": 50,
+      "dias": 3,
+      "ventaja": "La gente te coge confianza antes.",
+      "lastre": "la voz de la calle te habla menos.",
+      "trato": 3,
+      "voz": "calle",
+      "voz_nivel": -1
+    },
+    {
+      "id": "nada_que_perder",
+      "nombre": "Nada que perder",
+      "desc": "Has tocado fondo más de una vez. Ya no te asusta caer.",
+      "origen": "crisis",
+      "umbral": 2,
+      "dias": 4,
+      "ventaja": "El estrés te sube mucho más despacio.",
+      "lastre": "te vuelves más sec[o|a] con la gente.",
+      "estres": 0.7,
+      "trato": -2
+    },
+    {
+      "id": "el_mar_lo_cura",
+      "nombre": "El mar lo cura todo",
+      "desc": "Llevas tiempo en Puerto Bravo y el ruido de las olas ya es tuyo.",
+      "origen": "dias",
+      "umbral": 15,
+      "dias": 2,
+      "ventaja": "Cada día empiezas con algo más de ánimo.",
+      "lastre": "el pulso se te relaja demasiado.",
+      "animo_dia": 1,
+      "punteria": -0.01
+    },
+    {
+      "id": "mil_caras",
+      "nombre": "Mil caras",
+      "desc": "Te han detenido más de una vez. Has aprendido a leer a la gente.",
+      "origen": "detenciones",
+      "umbral": 2,
+      "dias": 3,
+      "ventaja": "La voz de la calle te habla más.",
+      "lastre": "te cuesta fiarte de nadie, y el ánimo lo nota.",
+      "voz": "calle",
+      "voz_nivel": 2,
+      "animo_dia": -1
+    }
+  ],
+  "estres": [
+    {
+      "id": "general",
+      "crisis": 85,
+      "aviso": 60,
+      "baja_hora": 1.2,
+      "suave": 0.6,
+      "fuerte": 1.4,
+      "cada_seg": 20,
+      "crisis_dias": 1,
+      "habito_veces": 3,
+      "tras_crisis": 45,
+      "temblor_prob": 35,
+      "temblor_dias": 2,
+      "temblor_punteria": 0.08,
+      "insomnio_prob": 25,
+      "insomnio_dias": 2,
+      "insomnio_sueno": 20,
+      "sangre_fria_prob": 15,
+      "sangre_fria_dias": 3,
+      "sangre_fria_punteria": 0.05,
+      "latido_cada": 9,
+      "animo_dia_alto": 3,
+      "terapia_precio": 80,
+      "terapia_alivio": 40,
+      "terapia_horas": 1,
+      "sucesos": [
+        "disparo_=2",
+        "explosion=4",
+        "estrella_sube=3",
+        "esposas=10",
+        "celda=8",
+        "hospital_despertar=15",
+        "ruptura=12",
+        "toque_difuntos=10",
+        "recien_nacido=5",
+        "factura=3",
+        "mision_fallo=4",
+        "dolor=2",
+        "tomar_copa=-6",
+        "rezo_murmullo=-6",
+        "organo=-4",
+        "vela_encender=-3",
+        "lugar_gimnasio=-8",
+        "nino_risa=-5",
+        "cita=-8",
+        "pareja=-4",
+        "cumple_fiesta=-5",
+        "pez_pica=-3"
+      ],
+      "lugares_terapia": [
+        "clinica"
+      ],
+      "frases_aviso": [
+        "Te notas el pulso en las sienes. Llevas demasiado encima.",
+        "Te cuesta respirar hondo. Algo tendrás que hacer con tanto peso."
+      ],
+      "frases_calma": [
+        "Respiras hondo. Por fin, algo de calma.",
+        "Se te van destensando los hombros. Mejor así."
+      ],
+      "frases_crisis": [
+        "No puedes más: las manos te tiemblan y el pecho te aprieta. ¿Cómo lo afrontas?",
+        "Todo se te viene encima de golpe. Tienes que hacer algo ya. ¿Qué haces?"
+      ],
+      "frases_temblor": [
+        "Las manos no te dejan de temblar. Unos días vas a apuntar peor."
+      ],
+      "frases_insomnio": [
+        "Esta noche no vas a pegar ojo, y la siguiente tampoco."
+      ],
+      "frases_sangre_fria": [
+        "Algo se rompe y algo se templa: de pronto todo está muy claro. Sangre fría."
+      ],
+      "frases_habito": [
+        "Lo de {nombre} ya es costumbre. {ventaja} Pero {lastre}"
+      ],
+      "frases_terapia": [
+        "Una hora hablando con la terapeuta. Sales más liger[o|a], como si hubieras dejado una maleta en la consulta.",
+        "La terapeuta escucha sin juzgar. Al salir, la calle suena distinta."
+      ]
+    }
+  ],
+  "afrontar_estres": [
+    {
+      "id": "copa",
+      "nombre": "Una copa, o dos",
+      "desc": "Te tomas algo en el primer bar que encuentras.",
+      "alivio": 35,
+      "precio": 6,
+      "horas": 1,
+      "sonido": "tomar_copa",
+      "habito": "Beber para olvidar",
+      "ventaja": "El estrés te pesa menos.",
+      "lastre": "el pulso ya no es el que era.",
+      "estres": 0.85,
+      "punteria": -0.03
+    },
+    {
+      "id": "gimnasio",
+      "nombre": "Sudarlo en el gimnasio",
+      "desc": "Pesas y saco hasta que no queda nada dentro.",
+      "alivio": 30,
+      "precio": 10,
+      "horas": 2,
+      "sonido": "lugar_gimnasio",
+      "habito": "Sudar los problemas",
+      "ventaja": "Cada día empiezas con algo más de ánimo.",
+      "lastre": "si no entrenas, lo pagas con la gente.",
+      "animo_dia": 1,
+      "trato": -1
+    },
+    {
+      "id": "iglesia",
+      "nombre": "Entrar en una iglesia",
+      "desc": "Un rato en silencio, con una vela encendida.",
+      "alivio": 30,
+      "horas": 1,
+      "sonido": "vela_encender",
+      "habito": "Rezar cada noche",
+      "ventaja": "La gente te coge confianza antes.",
+      "lastre": "dudas un segundo antes de apretar el gatillo.",
+      "trato": 2,
+      "punteria": -0.02
+    },
+    {
+      "id": "llamar",
+      "nombre": "Llamar a alguien",
+      "desc": "Una voz conocida al otro lado del teléfono.",
+      "alivio": 25,
+      "horas": 0.5,
+      "sonido": "movil",
+      "requiere": "alguien",
+      "habito": "Siempre hay alguien al teléfono",
+      "ventaja": "Cada día empiezas con algo más de ánimo.",
+      "lastre": "sin esa voz, el estrés te sube antes.",
+      "animo_dia": 1,
+      "estres": 1.1
+    },
+    {
+      "id": "mar",
+      "nombre": "Salir a mirar el mar",
+      "desc": "El rompeolas, el viento y nada más.",
+      "alivio": 30,
+      "horas": 2,
+      "sonido": "salpicadura",
+      "habito": "Mirar al mar",
+      "ventaja": "El estrés te sube más despacio.",
+      "lastre": "te vuelves más callad[o|a] con la gente.",
+      "estres": 0.85,
+      "trato": -1
+    },
+    {
+      "id": "terapia",
+      "nombre": "Pedir hora en terapia",
+      "desc": "La consulta de la clínica. Te marca el sitio en el GPS: allí te atienden.",
+      "alivio": 10,
+      "terapia": true,
+      "habito": "Hablarlo todo",
+      "ventaja": "El estrés te pesa mucho menos.",
+      "lastre": "cuesta dinero, y lo notas en el bolsillo cada semana.",
+      "estres": 0.75,
+      "gasto_semana": 40
+    }
+  ],
+  "diario": [
+    {
+      "id": "general",
+      "max_entradas": 120,
+      "frases_calma": [
+        "Hoy ha sido un día tranquilo. Hacía falta.",
+        "Un día de los normales. Ojalá hubiera más."
+      ],
+      "frases_tension": [
+        "Llevo el cuerpo tenso desde que me he levantado.",
+        "No me quito de encima esta sensación de que algo va a salir mal."
+      ],
+      "frases_rota": [
+        "No puedo más. Escribo esto con las manos temblando.",
+        "Si alguien lee esto: no estoy bien."
+      ],
+      "frases_fama_alta": [
+        "En el barrio ya me miran distinto. No sé si me gusta.",
+        "Hoy alguien ha dicho mi nombre en voz baja al pasar."
+      ],
+      "frases_fama_baja": [
+        "Nadie sabe quién soy. A veces es mejor así."
+      ],
+      "frases_pareja": [
+        "Pienso en {pareja} más de lo que debería.",
+        "Con {pareja} todo pesa un poco menos."
+      ],
+      "frases_sin_pareja": [
+        "La casa está demasiado callada por las noches."
+      ],
+      "frases_hijos": [
+        "Hoy he vuelto a pensar en {hijo}. No sé si sabe todo lo que lo quiero.",
+        "{hijo} crece muy deprisa. Me da miedo perderme algo."
+      ],
+      "frases_tiros": [
+        "Hoy han caído {n} delante de mí. Intento no pensar en sus caras.",
+        "Otra vez los tiros. {n} menos en esta ciudad."
+      ],
+      "frases_detenido": [
+        "Una noche más en el calabozo. El olor a lejía no se va."
+      ],
+      "frases_dinero": [
+        "Hoy he ganado {euros} euros. No sé bien a qué precio.",
+        "{euros} euros más en el bolsillo. Mi madre no preguntaría de dónde."
+      ],
+      "frases_misiones": [
+        "He hecho lo que tocaba. Una cosa menos."
+      ],
+      "frases_crisis": [
+        "Hoy se me ha venido todo encima. He tenido que parar."
+      ],
+      "frases_cita": [
+        "Hoy he quedado con {quien}. Me he reído de verdad."
+      ],
+      "frases_duelo": [
+        "Echo de menos a {difunto}. Todo me recuerda a {difunto}."
+      ],
+      "frases_relevo": [
+        "Hoy empiezo a escribir yo. {difunto} ya no está, y me toca seguir."
+      ]
+    }
+  ],
+  "gustos": [
+    {
+      "id": "general",
+      "n_gustos": 3,
+      "n_disgustos": 2,
+      "descubrir_prob": 40,
+      "anio_dias": 60,
+      "cumple_mult": 3,
+      "gusto_mult": 2,
+      "disgusto_afinidad": 4,
+      "felicitar_afinidad": 6,
+      "felicitar_amistad": 8,
+      "chispa_afinidad": 3,
+      "frenazo_afinidad": 3,
+      "temas_cita": 4,
+      "frases_gusta": [
+        "A {n} le encanta {cosa}.",
+        "Ahora lo sabes: a {n} le chifla {cosa}."
+      ],
+      "frases_disgusta": [
+        "{n} no soporta {cosa}.",
+        "Apuntado: a {n} {cosa} le pone de los nervios."
+      ],
+      "frases_vispera": [
+        "Mañana es el cumpleaños de {n}. Un regalo de lo que le gusta valdría mucho.",
+        "Recuerda: mañana cumple años {n}."
+      ],
+      "frases_cumple_hoy": [
+        "Hoy es el cumpleaños de {n}."
+      ],
+      "frases_felicitar": [
+        "Llamas a {n} para felicitarle. Se le nota en la voz que no se lo esperaba.",
+        "«¡Te has acordado!», te dice {n}. Se ríe de lo contenta que está su voz."
+      ],
+      "frases_regalo_cumple": [
+        "¡Y en su cumpleaños! A {n} se le saltan las lágrimas.",
+        "Era su cumpleaños, y te has acordado. {n} no lo va a olvidar."
+      ],
+      "frases_regalo_gusta": [
+        "Justo algo que le encanta."
+      ],
+      "frases_regalo_disgusta": [
+        "{n} lo coge por educación, pero no le gusta nada."
+      ],
+      "frases_chispa": [
+        "A {n} se le iluminan los ojos.",
+        "{n} se inclina hacia ti: eso le encanta."
+      ],
+      "frases_frenazo": [
+        "{n} tuerce el gesto. Mejor cambiar de tema.",
+        "Se hace un silencio incómodo. A {n} eso no le gusta."
+      ],
+      "frases_neutro": [
+        "{n} te escucha con educación, sin más."
+      ]
+    }
+  ],
+  "temas_gustos": [
+    {"id": "anemonas", "nombre": "las anémonas del puerto", "tema": "Hablarle de las anémonas del puerto"},
+    {"id": "flores", "nombre": "las flores", "tema": "Hablarle de flores", "regalo": "flores"},
+    {"id": "chocolate", "nombre": "el chocolate", "tema": "Hablarle de chocolate", "regalo": "bombones"},
+    {"id": "libros", "nombre": "leer", "tema": "Hablarle de un libro que leíste", "regalo": "libro"},
+    {"id": "vino", "nombre": "el buen vino", "tema": "Hablarle de vinos", "regalo": "vino"},
+    {"id": "relojes", "nombre": "los relojes", "tema": "Hablarle de relojes antiguos", "regalo": "reloj"},
+    {"id": "joyas", "nombre": "las joyas", "tema": "Hablarle de joyas", "regalo": "joya"},
+    {"id": "tabaco", "nombre": "el tabaco", "tema": "Encenderte un cigarro mientras habláis"},
+    {"id": "futbol", "nombre": "el fútbol", "tema": "Hablarle del Atlético Bravo", "plan": "futbol"},
+    {"id": "bailar", "nombre": "bailar", "tema": "Contarle que te gusta bailar", "plan": "baile"},
+    {"id": "cine", "nombre": "el cine", "tema": "Hablarle de una película", "plan": "cine"},
+    {"id": "museos", "nombre": "los museos", "tema": "Hablarle de la última exposición", "plan": "museo"},
+    {"id": "teatro", "nombre": "el teatro", "tema": "Hablarle de una obra de teatro", "plan": "teatro"},
+    {"id": "conciertos", "nombre": "la música en directo", "tema": "Hablarle de un concierto", "plan": "concierto"},
+    {"id": "perros", "nombre": "los perros", "tema": "Hablarle de perros"},
+    {"id": "motos", "nombre": "las motos", "tema": "Hablarle de motos"},
+    {"id": "madrugar", "nombre": "madrugar", "tema": "Contarle que te levantas al alba"},
+    {"id": "playa", "nombre": "la playa", "tema": "Hablarle de la playa", "plan": "paseo"},
+    {"id": "cocina", "nombre": "la cocina", "tema": "Hablarle de recetas"},
+    {"id": "politica", "nombre": "hablar de política", "tema": "Sacar el tema del ayuntamiento"}
+  ],
+  "ropa_olor": [
+    {
+      "id": "general",
+      "barro_cantidad": 4,
+      "barro_cada": 5,
+      "visible": 30,
+      "comentario_prob": 30,
+      "trato_pct": 30,
+      "policia_prob": 20,
+      "policia_metros": 14,
+      "policia_cada": 30,
+      "sangre_umbral": 40,
+      "desgaste_dia": 2,
+      "desgaste_lavado": 3,
+      "gastada": 80,
+      "lavanderia_precio": 8,
+      "lavado_horas": 1,
+      "suave": 0.5,
+      "realista": 1.0,
+      "olor_metros": 4,
+      "perfume_horas": 6,
+      "perfume_trato": 3,
+      "suelos_barro": ["hierba", "arena"],
+      "lugares_lavanderia": ["lavanderia"],
+      "frases_lavar": [
+        "Pones la lavadora con todo lo tuyo. Una hora después, la ropa huele a limpio.",
+        "La lavadora centrifuga como un avión. Ya está: ropa limpia."
+      ],
+      "frases_lavanderia": [
+        "Echas las monedas, esperas con una revista vieja y sacas la ropa limpia y caliente.",
+        "Una hora en la lavandería, entre el ruido de los tambores. Ropa limpia."
+      ],
+      "frases_gastada": [
+        "Esa ropa ya está muy gastada: se le notan los años. Quizás toca otra.",
+        "Llevas la ropa raída por los bordes. Se nota."
+      ],
+      "frases_olisquea": [
+        "Un vigilante olisquea el aire y se vuelve hacia donde estás. Te ha olido antes de verte.",
+        "«¿A qué huele aquí?», murmura un vigilante. Viene hacia ti, despacio."
+      ],
+      "frases_perfume": [
+        "Unas gotas de perfume. Te sientes otra persona: la gente lo notará un rato.",
+        "Hueles de maravilla. Durante unas horas, la gente se acercará con gusto."
+      ],
+      "frases_policia_sangre": [
+        "Un agente se fija en la mancha de sangre de tu ropa y se lleva la mano a la radio.",
+        "«¡Eh, tú! ¿Eso es sangre?» Un policía te ha visto la ropa."
+      ]
+    }
+  ],
+  "manchas": [
+    {
+      "id": "sangre",
+      "nombre": "sangre",
+      "sonidos": ["muerte_npc", "dolor"],
+      "metros": 4,
+      "cantidad": 30,
+      "prob": 60,
+      "delata": true,
+      "trato": 10,
+      "frases": [
+        "{n} se aparta un paso: «¿Eso es sangre?»",
+        "{n} no te quita los ojos de la manga. Hay una mancha oscura."
+      ]
+    },
+    {
+      "id": "barro",
+      "nombre": "barro",
+      "lluvia": true,
+      "cantidad": 4,
+      "trato": 3,
+      "frases": [
+        "{n} mira tus pantalones: «Vaya, te has traído medio campo».",
+        "«Vienes perdid[o|a] de barro», te dice {n}."
+      ]
+    },
+    {
+      "id": "grasa",
+      "nombre": "grasa",
+      "sonidos": ["llave_impacto", "elevador_taller", "golpe_chapa"],
+      "cantidad": 15,
+      "prob": 50,
+      "trato": 4,
+      "frases": [
+        "{n} se ríe: «¿Vienes del taller? Tienes grasa hasta en la cara».",
+        "«Tienes una mancha de aceite enorme», te avisa {n}."
+      ]
+    },
+    {
+      "id": "comida",
+      "nombre": "comida",
+      "sonidos": ["comer"],
+      "cantidad": 12,
+      "prob": 20,
+      "trato": 3,
+      "frases": [
+        "{n} señala tu camisa: «Se te ha caído tomate, ¿eh?».",
+        "«Llevas la comida encima», te dice {n} sin poder aguantarse la risa."
+      ]
+    }
+  ],
+  "envejecer": [
+    {
+      "id": "general",
+      "edad_inicial": 32,
+      "edad_azar": 4,
+      "despacio_dias": 60,
+      "normal_dias": 30,
+      "madura": 50,
+      "mayor": 65,
+      "anciano": 80,
+      "velocidad_mayor": 0.95,
+      "velocidad_anciano": 0.9,
+      "notario_precio": 300,
+      "herencia_habilidad": 0.5,
+      "duelo_dias": 4,
+      "duelo_animo": 6,
+      "relevo_estres": 50,
+      "lugares_notario": ["ayuntamiento"],
+      "frases_cumple": [
+        "Hoy cumples {edad} años. Nadie lo sabe, pero tú sí.",
+        "{edad} años. Te miras al espejo del baño y te ríes: no está tan mal."
+      ],
+      "frases_madura": [
+        "Las rodillas avisan cuando llueve. Ya no tienes veinte años, pero sabes más que entonces."
+      ],
+      "frases_mayor": [
+        "Vas algo más despacio por la calle, y lo aceptas. La experiencia corre por ti."
+      ],
+      "frases_anciano": [
+        "El cuerpo pesa más cada año. Sigues en pie, y eso es lo que cuenta."
+      ],
+      "frases_lectura": [
+        "En la notaría, el notario carraspea y abre el sobre: «Yo, {difunto}, en pleno uso de mis facultades, dispongo lo siguiente».",
+        "La sala está en silencio. El notario se ajusta las gafas y lee el testamento de {difunto}."
+      ],
+      "frases_relevo": [
+        "Desde hoy, la historia sigue con {n}. El apellido, el dinero, las deudas y los enemigos van con {h:él|ella}.",
+        "{n} sale de la notaría con las llaves en la mano. Ahora le toca a {h:él|ella}."
+      ],
+      "frases_duelo": [
+        "Por un momento olvidas que {difunto} ya no está. Luego te acuerdas.",
+        "Hoy has oído una risa por la calle que parecía la de {difunto}."
+      ],
+      "frases_duelo_pareja": [
+        "{n} llora a {difunto} a su manera, en silencio."
+      ],
+      "frases_fin": [
+        "{difunto} no dejó a nadie que siguiera su historia. Aquí termina la vida de {difunto} en Puerto Bravo."
+      ]
+    }
+  ],
+  "fans": [
+    {
+      "id": "general",
+      "seguidores_fans": 400,
+      "seguidores_prensa": 250,
+      "cada_min": 45,
+      "prob": 35,
+      "metros": 15,
+      "animo": 2,
+      "seguidores_foto": 3,
+      "prensa_prob": 60,
+      "frases_foto": [
+        "{n} se te acerca con el móvil en la mano: «¡Eres tú! ¿Una foto, por favor?» Sonreís y clic.",
+        "«¡Te sigo en El Muelle!», te dice {n}. Os hacéis una foto juntos."
+      ],
+      "frases_autografo": [
+        "{n} te para con un papel y un boli: «¿Me firmas aquí? Es para mi hermana».",
+        "{n} te pide un autógrafo con la mano temblando. Se lo firmas."
+      ],
+      "frases_titular": [
+        "Brava Corazón: ¡pillados! {tu} y {n}, muy juntos en {plan}.",
+        "Brava Corazón: ¿romance a la vista? {tu} disfruta de {plan} con {n}.",
+        "Brava Corazón: {tu} y {n}, la pareja de la que todo el puerto habla."
+      ]
+    }
+  ]
+}

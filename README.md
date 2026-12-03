@@ -134,7 +134,7 @@ jugar.bat           :: abre el juego desde el código fuente
 editor.bat          :: abre el editor de mods
 servidor.bat        :: arranca el servidor en línea, en consola
 servidor_panel.bat  :: abre el panel del servidor
-probar.bat          :: ejecuta las pruebas automáticas
+probar.bat          :: ejecuta las pruebas automáticas, repartidas entre varios procesos a la vez
 probar_openal.bat   :: prueba el motor de sonido envolvente con la tarjeta de sonido
 compilar.bat        :: genera dist\PuertoBravo, portable y listo para repartir
 publicar.bat        :: comprime, firma y publica la versión compilada
@@ -418,6 +418,23 @@ Ocho módulos de la 1.7.1, cada uno un mixin de `Partida` salvo `ajustes.py`:
 ### Pruebas
 
 `probar.bat` ejecuta toda la batería. Las pruebas manejan el juego como una persona, con teclas y fotogramas: juegan todas las misiones, recorren los mapas con el GPS, entran en todos los menús y lugares, juegan veinte días con el tiempo acelerado, conectan dos juegos entre sí, manejan un mando simulado y revisan la accesibilidad del editor. También fallan si se añade un sonido sin describir, una tecla sin documentar o un texto sin traducir. No usan la red ni la tarjeta de sonido.
+
+En un solo proceso, la batería entera tarda casi dos horas. Por eso `probar.bat` usa `herramientas/probar_rapido.py`, que la reparte entre varios procesos de pytest a la vez (de serie, los núcleos del equipo menos dos) y al final da el resultado de todas juntas: cuántas han pasado, cuántas han fallado, cuáles, con su error, y el tiempo total. Sale con código 1 si algo falla. Algunos procesos llegan a ocupar varios gigas de memoria: en un equipo con poca, o si otra batería corre a la vez, conviene bajar el número de procesos con `-n`, porque sin memoria las pruebas fallan con `MemoryError` o por tiempo.
+
+```bat
+probar.bat                                  :: toda la batería, en paralelo
+probar.bat pruebas\test_mando.py            :: solo esos archivos (o carpetas, o pruebas sueltas con ::)
+probar.bat -k taller                        :: solo las pruebas cuyo nombre case con la expresión
+probar.bat -n 8                             :: con 8 procesos
+probar.bat -- -x --tb=long                  :: lo que va tras «--» se pasa tal cual a cada pytest
+probar.bat serie                            :: toda la batería en un solo proceso, con pytest, como antes
+```
+
+Cómo reparte: cada archivo de prueba va a un proceso, empezando por los más largos, y los que tardan mucho se parten en trozos seguidos para que ninguno se quede solo al final. Lo que tarda cada prueba se guarda en `pruebas/duraciones.json` después de cada pasada, para repartir mejor la siguiente; un archivo nuevo, sin dato, va con una estimación.
+
+Para que los procesos no se pisen, cada uno lleva `PUERTOBRAVO_PRUEBAS_ID` y `pruebas/conftest.py` le monta su propia carpeta `data` en la carpeta temporal (`pruebas/datos_por_proceso.py`): copia entera de lo pequeño que las pruebas escriben (mods, config, partidas, mis_opciones, informes de fallo, registros), copia de los sonidos de serie, y uniones de directorio a la `data` de verdad para lo grande, que solo se lee. Es igual que la `data` de verdad, así que las pruebas ven lo mismo que en serie. Los servidores que abren las pruebas escuchan en un puerto libre que da el sistema, así que tampoco chocan. Sin la variable (pytest a mano o `probar.bat serie`) todo funciona como siempre.
+
+Además, en las pruebas los sonidos de `data/sonidos` ya leídos y lo fuerte que suena cada uno se recuerdan mientras el archivo no cambie (`conftest.py`): cada prueba abre el juego, y eso ahorra más de medio segundo por prueba sin cambiar lo que recibe el juego.
 
 ### Compilar
 

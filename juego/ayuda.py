@@ -19,6 +19,8 @@ TECLAS = {
         (tr("Mayúsculas L"), tr("dónde está el vehículo del que te bajaste: lo dice y lo marca en el GPS. Si ibas a otro sitio, al llegar al vehículo el GPS vuelve solo a ese destino. "
                          "Si tienes más vehículos, dice cuántos: están en el móvil, en Mis vehículos")),
         ("K", tr("hacia dónde miras o conduces, y hace sonar un tono desde el norte para orientarte")),
+        (tr("Mayúsculas K"), tr("lo que tienes a los cuatro lados: lo más importante delante, a la derecha, detrás y a la izquierda, con su distancia, y un toque desde cada lado. "
+                             "Delante es hacia donde caminas o conduces. En Opciones, Orientación y avisos, eliges si va uno a uno o en una frase")),
         ("F10", tr("jugando con amigos o en un servidor, escribir un mensaje: se lee en voz alta a los demás. Para abrir tu partida a tus amigos o unirte a la de uno, abre el móvil con M y entra en Jugar con amigos")),
         (tr("Mayúsculas F10"), tr("en un servidor con canales de rol, hablar en personaje: lo oye solo quien está cerca de ti")),
         (tr("Control F10"), tr("en un servidor con canales de rol, describir lo que hace tu personaje: escribes «abre la puerta» y los que están cerca oyen tu nombre y «abre la puerta»")),
@@ -224,6 +226,55 @@ TECLAS_OCIO = {
         (tr("Flecha abajo"), tr("aflojar un rato para recuperar fuerzas")),
         (tr("Intro"), tr("en un triatlón, cambiar de tramo en la transición")),
     ],
+    # el ajedrez, el karaoke y el concurso de pesca de los torneos (1.8.3, mesa_ajedrez.py, karaoke.py y torneos.py)
+    "ajedrez": [
+        (tr("Flechas"), tr("recorrer el tablero casilla a casilla: dice la casilla y lo que hay; suena más aguda cuanto más arriba y desde su lado")),
+        (tr("Intro"), tr("coger una pieza tuya, que dice adónde puede ir, y moverla a la casilla en la que estás; en la misma casilla, soltarla")),
+        (tr("Escape"), tr("soltar la pieza cogida; sin pieza, pulsado dos veces, rendirte")),
+        (tr("Tabulador"), tr("el material de cada uno, lo comido, la jugada y de quién es el turno")),
+        ("N", tr("la última jugada, si hay jaque y dónde estás")),
+        ("D", tr("tus piezas y las suyas, con sus casillas")),
+        ("F1", tr("estas teclas")),
+    ],
+    "karaoke": [
+        (tr("Flecha izquierda, flecha arriba, flecha abajo y flecha derecha"), tr("la nota que acaba de sonar: izquierda, la grave; arriba o abajo, la del centro; derecha, la aguda")),
+        (tr("Tabulador"), tr("las notas que llevas acertadas")),
+        ("F1", tr("estas teclas")),
+        (tr("Escape"), tr("dejar la canción a medias")),
+    ],
+    "pesca": [
+        (tr("Intro"), tr("tirar de la caña cuando pican (también con Espacio); si tiras antes, espantas al pez")),
+        (tr("Tabulador"), tr("los kilos que llevas, tu puesto y el tiempo que queda")),
+        ("F1", tr("estas teclas")),
+        (tr("Escape"), tr("dejar el concurso")),
+    ],
+    # golpes, oficios y encargos (1.8.3): el duelo a navaja (duelos.py), la grabación por capas (grabaciones.py) y los juegos
+    # de oído de los rituales del oficio y las asignaturas sueltas (rituales.py)
+    "duelo": [
+        (tr("Flecha izquierda, flecha derecha y flecha arriba"), tr("parar el acero que suena por ese lado; flecha abajo también para lo de arriba")),
+        (tr("Flechas"), tr("después de parar, atacar por el hueco que suena")),
+        (tr("Tabulador"), tr("el aguante que os queda a los dos")),
+        ("F1", tr("estas teclas")),
+        (tr("Escape"), tr("rendirte")),
+    ],
+    "grabacion": [
+        (tr("Flechas izquierda y derecha"), tr("rebobinar y adelantar unos segundos")),
+        (tr("Flechas arriba y abajo"), tr("aislar una capa: todo, voces, motor, pasos o fondo")),
+        (tr("Inicio"), tr("pausar o seguir; también Espacio")),
+        (tr("Intro"), tr("apuntar una pista cuando la acabas de oír bien")),
+        ("N", tr("las pistas que llevas")),
+        (tr("Tabulador"), tr("el segundo de la grabación y la capa que escuchas")),
+        ("F1", tr("estas teclas")),
+        (tr("Escape"), tr("terminar de escuchar y decir qué pasó")),
+    ],
+    "oido": [
+        (tr("Intro"), tr("cuando suena la señal (también con Espacio); si te adelantas, pierdes la ronda. En el compás, a cada golpe")),
+        (tr("Flechas izquierda y derecha"), tr("en la carrera, alternando, para empujar")),
+        (tr("Flechas"), tr("en la serie, repetir los sonidos en el orden en que sonaron")),
+        (tr("Tabulador"), tr("cómo vas")),
+        ("F1", tr("estas teclas")),
+        (tr("Escape"), tr("dejarlo")),
+    ],
 }
 # Las teclas de las ceremonias de la iglesia (1.8.1): la misa, la confesión, la boda, la procesión, el ensayo del coro, los
 # bautizos y los funerales (menus_iglesia.py). Los momentos en que se participa son un menú pequeño, con sus teclas de siempre.
@@ -298,7 +349,9 @@ TECLAS_TALLER = [
 ]
 # Cómo se llama cada juego en la ayuda y en la lista de teclas.
 TITULOS_OCIO = {"comunes": tr("En todos los juegos del tiempo libre"), "billar": tr("Billar"), "dardos": tr("Dardos"), "bolos": tr("Bolos"), "golf": tr("Golf"),
-                "tenis": tr("Tenis"), "pulsos": tr("Pulsos"), "caballos": tr("Carreras de caballos"), "caza": tr("Caza"), "pruebas": tr("Carreras deportivas")}
+                "tenis": tr("Tenis"), "pulsos": tr("Pulsos"), "caballos": tr("Carreras de caballos"), "caza": tr("Caza"), "pruebas": tr("Carreras deportivas"),
+                "ajedrez": tr("Ajedrez"), "karaoke": tr("Karaoke"), "pesca": tr("Concurso de pesca de los torneos"),
+                "duelo": tr("Duelo a navaja"), "grabacion": tr("Escuchar una grabación por capas"), "oido": tr("Juegos de oído de los rituales y las asignaturas")}
 
 INTRO = [
     (tr("Narrador"), tr("Puerto Bravo. Una ciudad de mar, con un puerto que nunca duerme y una playa que nunca descansa.")),

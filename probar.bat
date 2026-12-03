@@ -6,7 +6,17 @@ if not exist ".venv\Scripts\python.exe" (
     pause
     exit /b 1
 )
-echo Ejecutando las pruebas automaticas. Tardan alrededor de un minuto...
-".venv\Scripts\python.exe" -m pytest pruebas -q
+rem probar.bat               toda la batería, repartida entre varios procesos a la vez (herramientas\probar_rapido.py)
+rem probar.bat -k taller     lo que se escriba detrás se pasa al lanzador: archivos, -k, -n...
+rem probar.bat serie         toda la batería en un solo proceso, con pytest, como antes (tarda mucho más)
+if /i "%~1"=="serie" (
+    echo Ejecutando las pruebas automaticas en serie, en un solo proceso. Tardan bastante.
+    ".venv\Scripts\python.exe" -m pytest pruebas -q
+) else (
+    echo Ejecutando las pruebas automaticas repartidas entre varios procesos a la vez.
+    ".venv\Scripts\python.exe" herramientas\probar_rapido.py %*
+)
+set RESULTADO=%ERRORLEVEL%
 echo.
 pause
+exit /b %RESULTADO%

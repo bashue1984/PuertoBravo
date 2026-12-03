@@ -842,6 +842,10 @@ def _tienda_campana(p, t):
         j.salud = j.salud_max
         p.son("pasan_horas", cat="interfaz")
         p.truco_hecho(tr("Duermes {n} horas en la tienda. Salud al máximo. Son las {hora}.").format(n=int(horas), hora=p.hora_txt()), None)
+        from . import guardar_escaso
+        guardado = guardar_escaso.al_dormir(p, tienda=True)      # con el modo exigente de guardar, la tienda cuenta como sitio (1.8.3)
+        if guardado:
+            app.decir(guardado.strip())
 
     def guardar():
         from . import menus_juego as mj

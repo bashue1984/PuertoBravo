@@ -738,6 +738,7 @@ def test_veinte_minutos_junto_a_las_vias_en_cada_ciudad(robot):
     app = robot.app
     p.cfg["sucesos"] = False
     p.cfg["anunciar_superficie"] = True
+    p.cfg["protector_bordes"] = "avisar"          # se cruza a propósito: con el de serie (1.8.3) no te deja pisar la vía con el tren encima
     for mapa in [m for m in p.mapas.values() if m.tipo == "ciudad"]:
         linea = mapa.linea_tranvia()
         t.ir(mapa.id, linea[0].x, linea[0].y)

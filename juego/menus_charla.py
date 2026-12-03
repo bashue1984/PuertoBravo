@@ -88,6 +88,8 @@ def conversar(p, q):
                  Opcion(tr("Pedirle un favor"), favor, ayuda=tr("Hace falta confianza, y uno al día por persona. Lo que haga depende de cómo estés: si te busca la policía con poco nivel, te esconde; "
                                                          "si vienes con poca salud, te apaña; si no, te da una pista de algo que hay cerca o habla bien de ti en el barrio.")),
                  Opcion(tr("Escribir lo que quieras decirle"), libre, ayuda=tr("Con el modo IA activado en Opciones, la persona contesta con total libertad a lo que escribas."))]
+        from . import menus_mente_vida                           # las respuestas que abren las voces interiores fuertes (mente.py)
+        lista += menus_mente_vida.opciones_charla(p, q, lambda: app.cerrar(menu))
         if not p.en_servidor:
             lista.append(Opcion(lambda: tr('Proponerle que se una a tu banda: prima de {prima_recluta} euros').format(prima_recluta=(p.prima_recluta())), reclutar,
                                 ayuda=tr("Necesitas un territorio y hueco en la banda. Además, que te tenga confianza, que tu nombre suene en la calle y que tenga carácter para ello: "
@@ -116,7 +118,9 @@ def conversar(p, q):
     if arma and not getattr(p, "_aviso_arma_charla", False):     # una vez por partida: que se sepa cómo ir sin que se asusten
         p._aviso_arma_charla = True
         aviso = tr('Llevas un arma en la mano y se ve. Si no quieres que te pregunten por ella, guárdala con el {tecla} y vas con los puños; la misma tecla la vuelve a sacar.').format(tecla=p.tecla_enfundar_txt())
-    intro = " ".join(x for x in ((intro if primera else None), aviso) if x) or None
+    voz = p.mv_voz_charla(q)                                    # una voz interior nota lo que esconde (mente.py)
+    ropa = p.vs_comentario_ropa(f) if f["frases"] <= 1 else ""   # y lo que dice de tu ropa manchada (vida_sigue.py)
+    intro = " ".join(x for x in ((intro if primera else None), ropa, aviso, voz) if x) or None
     menu = Menu(app, tr('Hablas con {nombre}').format(nombre=(f['nombre'])), ops, intro=intro)
     app.abrir(menu)
 

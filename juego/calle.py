@@ -438,6 +438,10 @@ class Calle:
     def frase_de_paso(self, a, b):
         """Lo que se oye al pasar junto a dos personas que hablan: una frase de la base de conversación, y a veces la respuesta."""
         from . import charla, respuestas
+        rumor = self.ru_de_paso()                                # a veces lo que se oye es lo que se dice de ti (rumores.py)
+        if rumor:
+            self.son("murmullo", xy=(a.x, a.y), ref=4, maxd=30, vol=0.8, tono=voz_tono(a))
+            return rumor
         fa, fb = charla.ficha(a), charla.ficha(b)
         bx = self.mundo.barrio(a.x, a.y)
         ctx = {"barrio": bx["nombre"], "ciudad": self.mundo.nombre, "hora": self.hora_txt(), "tu": ""}
@@ -503,7 +507,8 @@ class Calle:
     def _poner_patrullas(self):
         if not self.patrullas_activas() or self.j.estrellas or self.transicion:
             return
-        quiero = int(aj("patrullas_noche" if self.es_noche() else "patrullas"))
+        quiero = int(aj("patrullas_noche" if self.es_noche() else "patrullas")) + self.mc_patrullas()      # el verano, las fiestas y las noticias (mundo_cuenta.py)
+        quiero = max(0, quiero + self.po_patrullas())             # lo que ha decidido el ayuntamiento (politica.py)
         if sum(1 for v in self.vehiculos if getattr(v, "ronda", False) and not v.muerto) >= quiero:
             return
         self._crear_patrulla(*self.pos(), ronda=True)

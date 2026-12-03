@@ -130,7 +130,8 @@ def precio(p, v):
     estado = 0.3 + 0.7 * max(0.0, v.salud) / v.salud_max
     base = (valor(v) + gastado_en_mejoras(v) * AJ("mejoras_pct") / 100.0) * estado
     if robado(v):
-        base *= AJ("robado_pct") / 100.0
+        from .social_red import factor_mercado                 # en un servidor, según lo que venden todos (1.8.3)
+        base *= AJ("robado_pct") / 100.0 * factor_mercado(p, "desguace_robado")
     n = vendidos_recientes(p, v.modelo["id"])
     if n:
         base *= max(AJ("saturacion_min") / 100.0, 1.0 - n * AJ("saturacion_pct") / 100.0)
@@ -158,6 +159,9 @@ def apuntar_venta(p, l, v):
     d["ventas"].append([p.dia, v.modelo["id"]])
     dia, n = d["hoy"].get(l.id, [p.dia, 0])
     d["hoy"][l.id] = [p.dia, (n if dia == p.dia else 0) + 1]
+    if robado(v):
+        from .social_red import venta_mercado                  # el boletín económico del servidor (1.8.3)
+        venta_mercado(p, "desguace_robado")
 
 
 def frase_lleno():

@@ -16,6 +16,7 @@ from servidor import nucleo, opciones
 from servidor import talleres as ST
 from test_enlinea import banco, dos, entrar, hasta                      # noqa: F401  (banco y dos son fixtures)
 from test_servidor import Banco, Cli, mundo
+from pruebas.cuentas import SONIDOS
 
 SABE = ["rol", "radio", "pasajeros", "mis_vehiculos", "topes", "encargos", "reconexion", "ciudad", "talleres"]
 TALLER = "taller_chispas"
@@ -750,11 +751,11 @@ def test_los_sonidos_nuevos_estan_en_todos_los_packs():
     from juego import catalogo_sonidos, rutas, sintesis
     nuevos = ("taller_aviso", "taller_aceptado", "taller_cliente", "taller_listo")
     S = sintesis.generar()
-    assert set(nuevos) <= set(S) and sintesis.VERSION_CACHE >= 40 and len(S) == 607
+    assert set(nuevos) <= set(S) and sintesis.VERSION_CACHE >= 40 and len(S) == SONIDOS
     nombres = {n for lista in catalogo_sonidos.SONIDOS.values() for n, _, _ in lista}
     assert set(nuevos) <= nombres
     for carpeta in ("por_defecto", "alternativo", "envolvente", "realista", "retro"):
         archivos = set(sintesis.archivos_de(os.path.join(rutas.DATA, "sonidos", carpeta)))
-        assert set(nuevos) <= archivos and len(archivos) == 607, carpeta
+        assert set(nuevos) <= archivos and len(archivos) == SONIDOS, carpeta
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
     assert set(nuevos) <= {os.path.splitext(f)[0] for f in os.listdir(genny)}

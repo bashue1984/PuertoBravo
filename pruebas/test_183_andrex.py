@@ -8,6 +8,7 @@ from juego import catalogo_sonidos, mundo as M, rutas, sintesis
 from juego import aliento as AL, motos as MT, pasajeros as PA
 from juego.config import OPCIONES, POR_DEFECTO
 from juego.entidades import Persona
+from pruebas.cuentas import SONIDOS
 
 NUEVOS = ("respiracion_agitada", "caida_moto", "casco_moto", "motor_chopper", "motor_electrico")
 MOTOS = ("moto_rayo", "chopper", "trail", "ciclomotor", "moto_electrica")
@@ -383,11 +384,11 @@ def test_los_datos_y_el_editor():
 
 def test_los_sonidos_nuevos_en_todos_los_packs():
     S = sintesis.generar()
-    assert set(NUEVOS) <= set(S) and sintesis.VERSION_CACHE >= 45 and len(S) == 607
+    assert set(NUEVOS) <= set(S) and sintesis.VERSION_CACHE >= 45 and len(S) == SONIDOS
     for n in NUEVOS:
         assert n in catalogo_sonidos.FICHAS, n
     for carpeta in ("por_defecto", "alternativo", "envolvente", "realista", "retro"):
         archivos = set(sintesis.archivos_de(os.path.join(rutas.DATA, "sonidos", carpeta)))
-        assert set(NUEVOS) <= archivos and len(archivos) == 607, carpeta
+        assert set(NUEVOS) <= archivos and len(archivos) == SONIDOS, carpeta
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
     assert set(NUEVOS) <= set(sintesis.archivos_de(genny))

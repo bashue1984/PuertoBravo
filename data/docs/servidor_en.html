@@ -103,6 +103,7 @@ a { color: #9fd0ff; }
 <li>Accounts: every account that has ever joined. From here you can ban, pardon a ban, give or remove admin rights and delete an account, even if the person isn't on.</li>
 <li>Invitations: the invitation codes, free and used. You create, copy and cancel them here.</li>
 <li>Log: what the server says as it goes, with the newest at the end. Below it there is a field to type commands to it, the same ones as in the console.</li>
+<li>Street and season, since 1.8.3: at the top, the status, one thing per line: the seasonal event in progress, the scheduled ones, the last ones that ended, how many notes and jobs there are, and the black market prices. Below, the list of seasonal events, with three buttons: Launch now, which asks you for the minutes; Schedule for a time, with the time on your clock, like 21:30; and End the one in progress. Then the list of players' notes, with Delete the note and Delete all. And at the end, Adjust a price and Read the bulletin now. It updates when you go into it and with F6.</li>
 </ul>
 <h3>Panel keys</h3>
 <ul>
@@ -397,9 +398,29 @@ a { color: #9fd0ff; }
 <li><code>update (actualizar)</code>: warns everyone that the server is restarting to update, waits for the countdown, saves everything and stops it; the games wait and come back in on their own when you start it again. You can add the seconds of warning after it.</li>
 <li><code>restart (reiniciar)</code>: the same, but saying it is for maintenance. You can add the seconds of warning after it.</li>
 <li><code>shutdown (apagar)</code>: warns everyone, saves everything and stops the server.</li>
+<li><code>notes (notas)</code>: the notes players have left; notas borrar and the number, todas or a player&#x27;s name, removes them.</li>
+<li><code>market (mercado)</code>: the black market prices; mercado boletin reads the bulletin now; mercado, the product and a percentage sets a price.</li>
+<li><code>season (temporada)</code>: the seasonal event in progress and the list; temporada lanzar and the event, temporada programar, the event and the time, temporada parar and temporada quitar, which cancels the scheduled ones.</li>
 </ul>
 <!-- ORDENES:FIN -->
 <p>Player names are typed as they are, with their spaces. For example, <code>expulsar Ana la Rápida</code> or <code>decir Ana la Rápida: turn the music down</code>.</p>
+<p>Since 1.8.3, three commands handle the street between players. In English they are <code>notes</code>, <code>market</code> and <code>season</code>, with <code>delete</code>, <code>bulletin</code>, <code>launch</code>, <code>schedule</code>, <code>stop</code> and <code>unschedule</code>.</p>
+<ul>
+<li><code>notas</code> says the players' notes, with their number. <code>notas borrar 12</code> removes note 12; <code>notas borrar todas</code>, all of them; and <code>notas borrar</code> with a player's name, theirs.</li>
+<li><code>mercado</code> says the black market prices. <code>mercado boletin</code> reads the bulletin now. <code>mercado coches_robados 90</code> sets that price at ninety percent of normal, within the limits in the data.</li>
+<li><code>temporada</code> says the status and the list of events. <code>temporada lanzar cargamento 30</code> launches that event for thirty minutes; without the minutes, the ones in the data. <code>temporada programar cerco_puerto 21:30</code> sets it for that time on your clock, and you can add the minutes after it. <code>temporada parar</code> ends the one in progress, and <code>temporada quitar</code> cancels the scheduled ones.</li>
+</ul>
+<h3>The street between players: notes, echoes, job exchange, bulletin and season</h3>
+<p>Since 1.8.3, the server runs five things that all players share. Each one is turned on or off in the settings, in Street, market and season, and applies without restarting.</p>
+<ul>
+<li>Notes: a player leaves a note where they are, made of one or two phrases from a closed list, like Careful: police or Good hideout; there is no free text. Whoever passes nearby hears it and rates it. They expire by themselves after two days, each player has only a few, and the ones several people rate badly disappear.</li>
+<li>Echoes: where a player falls, an echo stays for a few minutes saying what happened to them: another player, the police, the water, an accident or the street.</li>
+<li>The job exchange: a player asks for items or goods at a price, and another one fulfills it even if they aren't on at the same time.</li>
+<li>The economic bulletin: everyone's black market prices depend on what each player sells, and every in-game Monday the pirate radio reads the bulletin.</li>
+<li>Seasonal events: you launch them, from the panel or with the <code>temporada</code> command. The built-in ones are a siege at the port, a shipment to intercept, a party with a bonus on deliveries, a night raid and a bus strike. The pirate radio announces them when they start and when they end, and they have a real effect: in a siege, the police search goes up sooner; a shipment goes to the first one who intercepts it, right next to it; at a party, the jobs on the list pay a bonus.</li>
+</ul>
+<p>It needs the 1.8.3 game or later: the server announces that it has it, and each game says whether it knows it. An older game is sent none of this, except the pirate radio announcements and the bulletin, which reach it as one of the usual notices. What it needs, the phrases, the items and the events, comes with the game world in a section that is not part of the fingerprint, so it does not change the server's world; if it is not there, the server uses the built-in copy it carries.</p>
+<p>The server validates everything. Notes only carry phrases from the list, and each account votes once. Echoes only carry causes from the list, one every twenty seconds per player, and the cause "another player" is only set by the server. In the job exchange, the server charges the deposit with its own record of the money, checks the item, the quantity and the price, and makes the exchange in one go: the money comes out of the deposit and is never created, and what the one fulfilling it delivers is given back to them if it is not valid. The shipment can only be intercepted right next to it.</p>
 
 <h2 id="versiones">17. Playing with different versions of the game</h2>
 <p>People with different versions of the game can play together on your server. Nobody is kicked for being behind or ahead: someone is only refused because of their version if you ask for it, with the minimum version. And from there, everyone is kept as even as possible.</p>
@@ -449,6 +470,15 @@ a { color: #9fd0ff; }
 
 <h3>What's new on the street in version 1.7.1, on a server</h3>
 <p>Since version 1.7.1, for solo play, the game has patrols that do their rounds without looking for anyone, an optional police helicopter and the option to surrender with your hands up. With shared police, which is the <code>policia</code> option set to <code>si</code>, none of that is turned on in each player's game: the patrols are the server's, and there's no helicopter and no surrendering. With that option set to <code>no</code>, each player has them according to their own options, and only they see them. The ambulances that come after a shootout and the neighborhood war mode on the street don't count on a server either. Self-defense does: if someone defends themselves from a gang member who attacked them first, their game doesn't record the crime.</p>
+<h3>What's new in 1.8.3, on a server</h3>
+<p>1.8.3 brings many new mechanics for solo play. On a server there is nothing to change: each game knows what applies there and says so in the F1 help of each option.</p>
+<ul>
+<li>They work the same, because they belong to each player: the orientation and driving aids, the co-driver, the warnings about a hit and about who is aiming at you, and manual aiming. If a player aims manually at another and hits them, the server decides it, as always. Exploring the neighborhoods is counted, but going through a whole neighborhood gives no money.</li>
+<li>Board games and karaoke work against the game's rivals, with each player's own money. The pace of street events and the calm after danger also work, because street events belong to each game.</li>
+<li>Witnesses always report right away, because the search is run by the server.</li>
+<li>Not available, and they turn off by themselves: the tournaments; rivals who remember you, crime evidence, rumors, gang conspiracies, the fences' week, background surveillance and the city's groups; the secrets and favors of the powerful and city politics; varied weather, the seasons, the calendar holidays, the morning newspaper, the talk show and the chronicle, because time is run by the server; inner voices, stress, the personal diary, likes and birthdays, dirty clothes, aging, permanent death and fans; and everything in Heists, trades and jobs. What you pass in single subjects doesn't count there.</li>
+<li>The strict way of saving the game doesn't count: the character is saved by the server.</li>
+</ul>
 <h2 id="dinero">18. Players' money: the hourly cap and the jobs</h2>
 <p>With the <code>economia</code> option set to <code>si</code>, which is how it comes, the server keeps track of each player's money so nobody can make it up with a hacked game. Spending is always allowed. Earning depends on where the money comes from.</p>
 <h3>What the server accepts with no limit</h3>
@@ -503,6 +533,13 @@ a { color: #9fd0ff; }
 <li>The university and the library move no money other than what is spent (enrolment and fines): they go with each player's character, which is saved on the server.</li>
 <li><code>escenas_a_salvo</code>: with <code>si</code>, the default, whoever is in the middle of a step-by-step scene inside a building (a class, an exam, a museum shift, a match, a mass) can't be hurt or robbed, nor hurt anyone: on a server the world doesn't stop for them, so they are kept safe. Coming straight from a fight doesn't let anyone hide in a scene: they aren't safe until half a minute has passed.</li>
 <li>It needs the 1.8.1 world or later. An older game plays the same, without any of this; and a 1.8.1 game on an older server works as before: free ticket, no bets, no university or loans and no museum work, and the game says so.</li>
+</ul>
+
+<h3>The 1.8.3 job exchange, bonuses and shipment</h3>
+<ul>
+<li>What a player collects when fulfilling a job from the job exchange respects <code>lonja_tope_hora</code>, which is 20,000 euros by default. Anything above that is not lost: it waits for the next hour. With 0, no cap.</li>
+<li>Deposits that come back, seasonal event bonuses and the intercepted shipment don't use up the hourly earnings: the server gives them and they are recorded as justified money.</li>
+<li>Sales to the black market count for the bulletin with a cap per player and per hour, so that nobody can sink or spike a price on their own. Party bonuses have their own cap per time and per player, and a wait between them.</li>
 </ul>
 
 <h2 id="rol">19. Text roleplay, voice and vehicle radio</h2>
@@ -651,6 +688,7 @@ a { color: #9fd0ff; }
 <li>The network address of whoever connects is only written to the log, and only shown in the panel, if you set <code>registro_ip = si</code>. By default, no.</li>
 <li>Chat messages are not kept, not even those on the role-play channels. The profile line each player writes is, with their account, and it is deleted with it.</li>
 <li>From vehicle radios only the short name of a game station goes through the server, and it is not kept.</li>
+<li>Since 1.8.3, the street between players: the notes, the job exchange jobs with their deposits and pending deliveries, the black market prices and the seasonal events are kept in the server's data, and they survive restarts and outages. Each note carries the name of whoever left it, and it is deleted by itself when it expires. The echoes of those who fall only live in memory and are not kept.</li>
 <li>The entry password, if you use one, is written in <code>servidor.conf</code>: don't share that file.</li>
 <li>If you run a server open to strangers, you are responsible for their data: tell your people and delete the account of anyone who asks you to. It is done with the Delete the account button, in the panel's Accounts tab, or with the <code>borrarcuenta</code> command and the name.</li>
 </ul>
@@ -1326,6 +1364,50 @@ a { color: #9fd0ff; }
 </ul>
 <h4>Safe during scenes: <code>escenas_a_salvo</code></h4>
 <p>With si, whoever is in the middle of a step-by-step scene inside a building (a class, an exam, a museum shift, a match from the stands, a mass) can&#x27;t be hurt or robbed, nor hurt anyone, until they leave it. Coming from a fight doesn&#x27;t let anyone escape by entering a scene. With no, they can be attacked like anyone else. Players on version 1.8.1 or later notice it.</p>
+<ul>
+<li>Values: si or no.</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h3>Street, market and season</h3>
+<p>The notes and echoes players leave, the job exchange, the economic bulletin and the seasonal events.</p>
+<h4>Player notes: <code>notas_jugadores</code></h4>
+<p>With si, each player can leave spoken notes where they are, made with phrases from a list (Careful: police, Good hideout), with no free text. Whoever passes nearby hears them and can rate them; the ones that fare badly disappear, and all of them expire. They are viewed and deleted from the panel and with the notas command. It needs game version 1.8.3 or later. With no, none are left or heard.</p>
+<ul>
+<li>Values: si or no.</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Echoes of those who fall: <code>ecos_caidas</code></h4>
+<p>With si, where a player falls an echo remains for a few minutes: whoever passes nearby hears a sound and can listen to what happened to them. With no, nothing remains.</p>
+<ul>
+<li>Values: si or no.</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Job exchange between players: <code>lonja</code></h4>
+<p>With si, a player can request items or product at a price from the phone. The server charges the total right away and holds it on deposit; another player fulfills it even if they aren&#x27;t there at the same time, and the server makes the exchange at once. Whatever is not fulfilled in time, or is canceled, goes back to whoever requested it. With no, there is no job exchange; the jobs that already exist stay saved and return when they expire.</p>
+<ul>
+<li>Values: si or no.</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Job exchange hourly payout cap: <code>lonja_tope_hora</code></h4>
+<p>The most a player can collect per hour at the exchange, in euros. Whatever goes over is not lost: it is collected in the next hour. Deposits that come back don&#x27;t count. With 0, no cap.</p>
+<ul>
+<li>A whole number between 0 and 100000000.</li>
+<li>Default: <code>20000</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Economic bulletin: <code>boletin_economico</code></h4>
+<p>With si, black market prices (stolen cars at the scrapyard and stolen items at pawn shops) depend on what all the players sell, within the limits of the game data, and every in-game Monday the radio reads a bulletin on how they have changed. They are adjusted and read with the mercado command. With no, prices are the usual ones.</p>
+<ul>
+<li>Values: si or no.</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Seasonal events: <code>sucesos_temporada</code></h4>
+<p>With si, whoever administers can launch an event from the list in the game data (a Guardia Civil cordon, a shipment to intercept, a festival with a delivery bonus), now or at a given time, from the panel or with the temporada command. A pirate radio announces it, it has a real effect and how it ends is announced. With no, none is launched and the one in progress ends.</p>
 <ul>
 <li>Values: si or no.</li>
 <li>Default: <code>si</code>.</li>

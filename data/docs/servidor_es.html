@@ -103,6 +103,7 @@ a { color: #9fd0ff; }
 <li>Cuentas: todas las cuentas que han entrado alguna vez. Desde aquí se veta, se perdona un veto, se da o se quita la administración y se borra una cuenta, aunque la persona no esté dentro.</li>
 <li>Invitaciones: los códigos de invitación, libres y usados. Se crean, se copian y se anulan.</li>
 <li>Registro: lo que va diciendo el servidor, con lo más nuevo al final. Debajo hay un campo para escribirle órdenes, las mismas de la consola.</li>
+<li>Calle y temporada, desde la 1.8.3: arriba, el estado, una cosa por línea: el suceso de temporada en marcha, los programados, los últimos que acabaron, cuántas notas y encargos hay, y los precios del mercado negro. Debajo, la lista de sucesos de temporada, con tres botones: Lanzar ahora, que te pregunta los minutos; Programar a una hora, con la hora de tu reloj, como 21:30; y Terminar el que está en marcha. Luego, la lista de notas de los jugadores, con Borrar la nota y Borrar todas. Y al final, Ajustar un precio y Leer el boletín ahora. Se pone al día al entrar en ella y con F6.</li>
 </ul>
 <h3>Teclas del panel</h3>
 <ul>
@@ -397,9 +398,29 @@ a { color: #9fd0ff; }
 <li><code>actualizar</code>: avisa a todos de que el servidor se reinicia para actualizarse, espera la cuenta atrás, lo guarda todo y lo para; los juegos esperan y vuelven a entrar solos cuando lo arranques otra vez. Detrás se pueden poner los segundos de aviso.</li>
 <li><code>reiniciar</code>: lo mismo, pero diciendo que es por mantenimiento. Detrás se pueden poner los segundos de aviso.</li>
 <li><code>apagar</code>: avisa a todos, lo guarda todo y para el servidor.</li>
+<li><code>notas</code>: las notas que han dejado los jugadores; notas borrar y el número, todas o el nombre de un jugador, las quita.</li>
+<li><code>mercado</code>: los precios del mercado negro; mercado boletin lee el boletín ahora; mercado, el producto y un tanto por ciento fija un precio.</li>
+<li><code>temporada</code>: el suceso de temporada en marcha y la lista; temporada lanzar y el suceso, temporada programar, el suceso y la hora, temporada parar y temporada quitar, que anula los programados.</li>
 </ul>
 <!-- ORDENES:FIN -->
 <p>Los nombres de jugador se escriben tal cual, con sus espacios. Por ejemplo, <code>expulsar Ana la Rápida</code> o <code>decir Ana la Rápida: baja la música</code>.</p>
+<p>Desde la 1.8.3, tres órdenes llevan la calle entre jugadores. En inglés son <code>notes</code>, <code>market</code> y <code>season</code>, con <code>delete</code>, <code>bulletin</code>, <code>launch</code>, <code>schedule</code>, <code>stop</code> y <code>unschedule</code>.</p>
+<ul>
+<li><code>notas</code> dice las notas de los jugadores, con su número. <code>notas borrar 12</code> quita la nota 12; <code>notas borrar todas</code>, todas; y <code>notas borrar</code> con el nombre de un jugador, las suyas.</li>
+<li><code>mercado</code> dice los precios del mercado negro. <code>mercado boletin</code> lee el boletín ahora. <code>mercado coches_robados 90</code> fija ese precio en el noventa por ciento de lo normal, entre los límites de los datos.</li>
+<li><code>temporada</code> dice el estado y la lista de sucesos. <code>temporada lanzar cargamento 30</code> lanza ese suceso durante treinta minutos; sin los minutos, los de los datos. <code>temporada programar cerco_puerto 21:30</code> lo deja para esa hora de tu reloj, y detrás puedes poner los minutos. <code>temporada parar</code> acaba el que está en marcha, y <code>temporada quitar</code> anula los programados.</li>
+</ul>
+<h3>La calle entre jugadores: notas, ecos, lonja, boletín y temporada</h3>
+<p>Desde la 1.8.3, el servidor lleva cinco cosas que comparten todos los jugadores. Cada una se enciende o se apaga en la configuración, en Calle, mercado y temporada, y se aplica sin reiniciar.</p>
+<ul>
+<li>Las notas: un jugador deja donde está una nota hecha con una o dos frases de una lista cerrada, como Cuidado: policía o Buen escondite; no hay texto libre. Quien pasa cerca la oye y la valora. Caducan solas a los dos días, cada jugador tiene unas pocas, y las que varios valoran mal desaparecen.</li>
+<li>Los ecos: donde cae un jugador queda unos minutos un eco que dice qué le pasó: otro jugador, la policía, el agua, un accidente o la calle.</li>
+<li>La lonja de encargos: un jugador pide objetos o mercancías a un precio, y otro los cumple aunque no estén a la vez.</li>
+<li>El boletín económico: los precios del mercado negro de todos dependen de lo que vende cada uno, y cada lunes del juego la radio pirata lee el boletín.</li>
+<li>Los sucesos de temporada: los lanzas tú, desde el panel o con la orden <code>temporada</code>. Los de serie son un cerco en el puerto, un cargamento que interceptar, una fiesta con prima en los repartos, una redada de noche y una huelga de autobuses. Los anuncia la radio pirata al empezar y al acabar, y tienen efecto de verdad: en un cerco, la búsqueda de la policía sube antes; un cargamento se lo queda el primero que lo intercepta, a su lado; en una fiesta, los trabajos de la lista pagan una prima.</li>
+</ul>
+<p>Hace falta el juego 1.8.3 o posterior: el servidor anuncia que lo tiene, y cada juego dice si lo sabe. A un juego anterior no se le manda nada de esto, salvo los anuncios de la radio pirata y el boletín, que le llegan como un aviso de los de siempre. Lo que necesita, las frases, los artículos y los sucesos, lo trae el mundo del juego en una sección que no entra en la huella, así que no cambia el mundo del servidor; si no viene, el servidor usa la copia de serie que trae.</p>
+<p>El servidor lo valida todo. Las notas solo llevan frases de la lista, y cada cuenta vota una vez. Los ecos solo llevan causas de la lista, uno cada veinte segundos por jugador, y la causa «otro jugador» solo la pone el servidor. En la lonja, el servidor cobra el depósito con su propio registro del dinero, comprueba el artículo, la cantidad y el precio, y hace el cambio de una sola vez: el dinero sale del depósito y nunca se crea, y lo que entrega quien cumple se le devuelve si no vale. El cargamento solo se intercepta a su lado.</p>
 
 <h2 id="versiones">17. Jugar con versiones distintas del juego</h2>
 <p>En tu servidor pueden jugar juntas personas con versiones distintas del juego. No se echa a nadie por ir por detrás ni por ir por delante: solo se rechaza por versión si tú lo pides, con la versión mínima. Y a partir de ahí, todos lo más igualados posible.</p>
@@ -449,6 +470,15 @@ a { color: #9fd0ff; }
 
 <h3>Lo nuevo de la calle en la versión 1.7.1, en un servidor</h3>
 <p>Desde la versión 1.7.1 el juego tiene, para quien juega en solitario, patrullas que hacen la ronda sin buscar a nadie, un helicóptero de la policía opcional y la posibilidad de rendirse con las manos arriba. Con la policía común, que es la opción <code>policia</code> en <code>si</code>, nada de eso se pone en el juego de cada jugador: las patrullas son las del servidor, y no hay helicóptero ni rendición. Con esa opción en <code>no</code>, cada jugador las tiene según sus propias opciones, y solo las ve él. Las ambulancias que acuden tras un tiroteo y el modo de guerra de barrios en la calle tampoco cuentan en un servidor. La defensa propia sí: a quien se defiende de un pandillero que le ha atacado primero, su juego no le apunta el delito.</p>
+<h3>Lo nuevo de la 1.8.3, en un servidor</h3>
+<p>La 1.8.3 trae muchas mecánicas nuevas para quien juega solo. En un servidor no hace falta cambiar nada: cada juego sabe lo que vale allí y lo dice en la ayuda F1 de cada opción.</p>
+<ul>
+<li>Funcionan igual, porque son de cada jugador: las ayudas de orientación y de conducción, el copiloto, los avisos del golpe y de quien te apunta, y apuntar a mano. Si un jugador apunta a mano a otro y le da, lo decide el servidor, como siempre. La exploración de los barrios se cuenta, pero recorrer un barrio entero no da dinero.</li>
+<li>Los juegos de mesa y el karaoke funcionan contra rivales del juego, con el dinero de cada uno. El ritmo de los sucesos callejeros y la calma después del peligro también funcionan, porque los sucesos callejeros son de cada juego.</li>
+<li>Los testigos denuncian siempre al momento, porque la búsqueda la lleva el servidor.</li>
+<li>No hay, y se apagan solas: los torneos; los rivales que te recuerdan, las pruebas del crimen, los rumores, las conspiraciones de las bandas, la semana de los receptadores, la vigilancia de fondo y los grupos de la ciudad; los secretos y favores de los poderosos y la política municipal; el tiempo variado, las estaciones, las fiestas del calendario, el periódico de la mañana, la tertulia y la crónica, porque el tiempo lo lleva el servidor; las voces interiores, el estrés, el diario personal, los gustos y cumpleaños, la ropa sucia, envejecer, la muerte permanente y los fans; y todo lo de Golpes, oficios y encargos. Lo aprobado en las asignaturas sueltas no cuenta allí.</li>
+<li>El modo exigente de guardar la partida no cuenta: el personaje lo guarda el servidor.</li>
+</ul>
 <h2 id="dinero">18. El dinero de los jugadores: el tope por hora y los encargos</h2>
 <p>Con la opción <code>economia</code> en <code>si</code>, que es como viene, el servidor lleva la cuenta del dinero de cada jugador para que nadie se lo invente con un juego trucado. Gastar se puede siempre. Ganar, depende de dónde venga el dinero.</p>
 <h3>Lo que el servidor da por bueno sin límite</h3>
@@ -505,6 +535,12 @@ a { color: #9fd0ff; }
 <li>Hace falta el mundo de la 1.8.1 o posterior. Con un juego anterior se juega igual, sin nada de esto; y un juego de la 1.8.1 en un servidor anterior sigue como antes: entrada gratis, sin apuestas, sin universidad ni préstamos y sin trabajo en el museo, y el juego lo dice.</li>
 </ul>
 
+<h3>La lonja, las primas y el cargamento de la 1.8.3</h3>
+<ul>
+<li>Lo que cobra un jugador al cumplir un encargo de la lonja respeta <code>lonja_tope_hora</code>, que de serie son 20.000 euros. Lo que pase de ahí no se pierde: espera a la hora siguiente. Con 0, sin tope.</li>
+<li>Los depósitos que vuelven, las primas de los sucesos de temporada y el cargamento interceptado no gastan la ganancia por hora: los da el servidor y quedan apuntados como dinero justificado.</li>
+<li>Las ventas al mercado negro cuentan para el boletín con un tope por jugador y hora, para que nadie hunda o dispare un precio él solo. Las primas de una fiesta tienen su tope por vez y por jugador, y una espera entre ellas.</li>
+</ul>
 <h2 id="rol">19. Rol por texto, la voz y la radio de los vehículos</h2>
 <h3>Los canales de rol</h3>
 <p>Con la opción <code>rol</code> en <code>si</code>, que es como viene, los jugadores tienen además del chat de siempre:</p>
@@ -651,6 +687,7 @@ a { color: #9fd0ff; }
 <li>La dirección de red de quien se conecta solo se anota en el registro, y solo se ve en el panel, si pones <code>registro_ip = si</code>. De serie, no.</li>
 <li>Los mensajes del chat no se guardan, tampoco los de los canales de rol. La frase de ficha que escribe cada jugador sí, con su cuenta, y se borra con ella.</li>
 <li>De la radio de los vehículos solo pasa por el servidor el nombre corto de una emisora del juego, y no se guarda.</li>
+<li>Desde la 1.8.3, la calle entre jugadores: las notas, los encargos de la lonja con sus depósitos y sus entregas pendientes, los precios del mercado negro y los sucesos de temporada se guardan en los datos del servidor, y sobreviven a reinicios y cortes. Cada nota lleva el nombre de quien la dejó, y se borra sola al caducar. Los ecos de los que caen solo viven en memoria y no se guardan.</li>
 <li>La contraseña de entrada, si la usas, está escrita en <code>servidor.conf</code>: no compartas ese archivo.</li>
 <li>Si llevas un servidor abierto a desconocidos, eres responsable de sus datos: dilo a tu gente y borra la cuenta de quien te lo pida. Se hace con el botón Borrar la cuenta, en la pestaña Cuentas del panel, o con la orden <code>borrarcuenta</code> y el nombre.</li>
 </ul>
@@ -1326,6 +1363,50 @@ a { color: #9fd0ff; }
 </ul>
 <h4>A salvo en las escenas: <code>escenas_a_salvo</code></h4>
 <p>Con si, quien está en mitad de una escena por partes dentro de un edificio (una clase, un examen, un turno del museo, un partido desde la grada, una misa) no puede ser herido ni atracado, ni herir a nadie, hasta que sale de ella. Quien viene de una pelea no se libra metiéndose en una escena. Con no, se le puede atacar como a cualquiera. Lo nota quien juega con la versión 1.8.1 o posterior.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h3>Calle, mercado y temporada</h3>
+<p>Las notas y los ecos que dejan los jugadores, la lonja de encargos, el boletín económico y los sucesos de temporada.</p>
+<h4>Notas de los jugadores: <code>notas_jugadores</code></h4>
+<p>Con si, cada jugador puede dejar notas habladas donde está, hechas con frases de una lista (Cuidado: policía, Buen escondite), sin texto libre. Quien pasa cerca las oye y puede valorarlas; las que salen mal paradas desaparecen, y todas caducan. Se ven y se borran desde el panel y con la orden notas. Hace falta la versión 1.8.3 del juego o una posterior. Con no, no se dejan ni se oyen.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Ecos de los que caen: <code>ecos_caidas</code></h4>
+<p>Con si, donde cae un jugador queda unos minutos un eco: quien pasa cerca oye un sonido y puede escuchar qué le pasó. Con no, no queda nada.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Lonja de encargos entre jugadores: <code>lonja</code></h4>
+<p>Con si, un jugador puede pedir objetos o mercancías a un precio desde el móvil. El servidor le cobra el total al momento y lo guarda en depósito; otro jugador lo cumple aunque no estén a la vez, y el servidor hace el cambio de una vez. Lo que no se cumple a tiempo, o se anula, vuelve a quien lo pidió. Con no, no hay lonja; los encargos que ya hay siguen guardados y vuelven cuando caducan.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Tope de cobro de la lonja por hora: <code>lonja_tope_hora</code></h4>
+<p>Lo más que puede cobrar un jugador por hora en la lonja, en euros. Lo que pase de ahí no se pierde: lo cobra en la hora siguiente. Los depósitos que vuelven no cuentan. Con 0, sin tope.</p>
+<ul>
+<li>Un número entero entre 0 y 100000000.</li>
+<li>De serie: <code>20000</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Boletín económico: <code>boletin_economico</code></h4>
+<p>Con si, los precios del mercado negro (los coches robados del desguace y los objetos robados de las casas de empeños) dependen de lo que venden todos los jugadores, entre los límites de los datos del juego, y cada lunes del juego la radio lee un boletín con cómo han cambiado. Se ajustan y se lee con la orden mercado. Con no, los precios son los de siempre.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Sucesos de temporada: <code>sucesos_temporada</code></h4>
+<p>Con si, quien administra puede lanzar un suceso de la lista de los datos del juego (un cerco de la Guardia Civil, un cargamento que interceptar, una fiesta con prima en los repartos), ya o a una hora, desde el panel o con la orden temporada. Lo anuncia una radio pirata, tiene efecto de verdad y se anuncia cómo acaba. Con no, no se lanza ninguno y se acaba el que esté en marcha.</p>
 <ul>
 <li>Valores: si o no.</li>
 <li>De serie: <code>si</code>.</li>

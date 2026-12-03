@@ -10,6 +10,7 @@ import pygame
 
 from juego import banda_propia as BP, catalogo_sonidos, menus_banda, mundo as M, rutas, sintesis, sistemas
 from juego.entidades import Jugador
+from pruebas.cuentas import SONIDOS
 
 NUEVOS = ("banda_disuelta", "banda_ascenso", "banda_caja", "banda_candidato", "banda_sede", "banda_calma")
 
@@ -542,11 +543,11 @@ def test_un_mod_cambia_los_rangos_y_las_sedes():
 
 def test_los_sonidos_nuevos_estan_en_todos_los_packs_con_su_grupo():
     S = sintesis.generar()
-    assert sintesis.VERSION_CACHE >= 40 and len(S) == 607
+    assert sintesis.VERSION_CACHE >= 40 and len(S) == SONIDOS
     for n in NUEVOS:
         assert n in S and catalogo_sonidos.grupo_de(n) < len(catalogo_sonidos.GRUPOS) and catalogo_sonidos.describir(n), n
     for carpeta in ("por_defecto", "realista", "alternativo", "retro", "envolvente"):
         archivos = {os.path.splitext(f)[0] for f in os.listdir(os.path.join(rutas.PACKS, carpeta)) if f.lower().endswith(rutas.EXT_AUDIO)}
-        assert set(NUEVOS) <= archivos and len(archivos) == 607, carpeta
+        assert set(NUEVOS) <= archivos and len(archivos) == SONIDOS, carpeta
     genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
     assert set(NUEVOS) <= {os.path.splitext(f)[0] for f in os.listdir(genny)}

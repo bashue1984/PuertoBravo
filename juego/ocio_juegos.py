@@ -622,7 +622,7 @@ class Golf(JuegoSonoro):
         self.golpes = 0
         self.green = False
         self.rough = False
-        kmh = self.rng.uniform(0, AJ("golf_viento_max"))
+        kmh = self.rng.uniform(0, AJ("golf_viento_max")) * self.p.cl_viento()      # con levante, más viento (clima.py)
         a = self.rng.uniform(0, 2 * math.pi)
         self.viento = (kmh, kmh * math.sin(a), kmh * math.cos(a))      # fuerza, de lado (positivo: de la izquierda) y de cara (positivo)
         self.palo = self._palo_bueno()

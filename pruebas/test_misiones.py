@@ -257,7 +257,7 @@ def test_todas_las_misiones(robot):
     with open(os.path.join(rutas.DATA, "mods", "rocaviva.json"), encoding="utf-8") as f:
         de_rocaviva = {m["id"] for m in json.load(f)["misiones"]}
     otras_rv = [i for i in otras_ramas if i in de_rocaviva]
-    assert len(p.completadas) == total - len(otras_ramas) and len(otras_ramas) - len(otras_rv) == 9          # seis de las encrucijadas, dos de los tres finales cruzados y una de las dos ramas del buen camino
+    assert len(p.completadas) == total - len(otras_ramas) and len(otras_ramas) - len(otras_rv) == 11          # seis de las encrucijadas, dos de los tres finales cruzados, una de las dos ramas del buen camino y dos de los tres finales de La urna (1.8.3)
     assert len(otras_rv) == 14 and {"rv_bando", "rv_carta"} <= set(p.decisiones)     # Rocaviva (1.8.1): dos de sus tres bandos, de cinco misiones, y cuatro de sus cinco finales
     assert set(p.decisiones) >= {"concejal", "cooperativa", "trono", "oc_nombre", "_final"}          # ha pasado por las cuatro encrucijadas
     assert set(p.decisiones) >= {"cartera", "proteccion", "mordida", "_final_honrado"}               # y por el buen camino, hasta uno de sus finales

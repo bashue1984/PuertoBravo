@@ -258,7 +258,22 @@ def _dinero(p, out):
         out.append(_entrada(f"pedido:{int(d['llega'])}", d["llega"], tr("Llega tu pedido de {local}").format(local=d.get("local", "")), d.get("casa")))
 
 
-FUENTES = (_quedadas, _iglesia, _estadio, _espectaculos, _trabajo_y_estudios, _justicia, _campo_y_encargos, _dinero)
+def _fiestas(p, out):
+    """Las fiestas del calendario que vienen (fiestas.py, 1.8.3)."""
+    if not p.fi_activo():
+        return
+    from .fiestas import FIESTAS
+    for f in FIESTAS:
+        d = p.fi_proximo(f, AJ.entero("dias_vista"))
+        if d is None:
+            continue
+        l = p.fi_lugar(f)
+        nombre = f["nombre"][:1].upper() + f["nombre"][1:]
+        out.append(_entrada(f"fiesta:{f['id']}:{d}", d * 1440 + int(f["hora_desde"]) * 60,
+                            nombre + (tr(", en {lugar}").format(lugar=l.nombre) if l else ""), l.id if l else None))
+
+
+FUENTES = (_quedadas, _iglesia, _estadio, _espectaculos, _trabajo_y_estudios, _justicia, _campo_y_encargos, _dinero, _fiestas)
 
 
 class Agenda:

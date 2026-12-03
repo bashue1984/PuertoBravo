@@ -116,6 +116,7 @@ class Charla:
             if random.random() < 0.3:
                 from .necesidades import AJ as NEC
                 self.decir(NEC.frase("frases_charla_sucio"))
+        n = self.mv_trato(n)                                     # pensamientos, hábitos, la ropa y el perfume (mente.py, vida_sigue.py)
         antes = f["confianza"]
         f["confianza"] = max(-100, min(100, f["confianza"] + n))
         if n and (f["confianza"] // 20) != (antes // 20):
@@ -259,6 +260,7 @@ class Charla:
             ops.append(tr("Contigo no quiero líos, que ya sé quién eres."))
         if j.territorios:
             ops.append(tr("Desde que cambió de manos el barrio, la cosa está más tranquila."))
+        ops += self.ru_charla()                                  # lo que se cuenta de ti, los chismes y los receptadores (rumores.py)
         disp = self.misiones_disponibles()
         if disp:
             l = self.lugares.get(disp[0]["lugar"])
@@ -272,7 +274,8 @@ class Charla:
             return tr('{nombre} ya te ha contado hoy todo lo que sabía.').format(nombre=(k['nombre']))
         k["ultimo"] = self.dia
         self.cambiar_animo(2)
-        return f"{k['nombre']}: {self.rumor()}"
+        gusto = self.vs_descubrir("c:" + k["nombre"] + "|" + str(k.get("oficio", "")), k["nombre"], genero=k.get("genero", "h"))      # sus gustos (vida_sigue.py)
+        return f"{k['nombre']}: {self.rumor()}" + (" " + gusto if gusto else "")
 
     # ------------------------------------------------------------------ modo IA
     def ia_disponible(self):

@@ -900,6 +900,8 @@ class Reconquista:
                     texto += tr(' {v} se queda sin su aliada.').format(v=(a['bandas'][0]))
             fin = self._rec_desmantelar(banda)
             self._rec_decir((texto + " " + fin).strip(), "barrio_defendido")
+            from . import conspiraciones
+            self.cs_jefe_caido(banda, conspiraciones.AJ("jefe_golpe_pct"))      # a veces cae su jefe: guerra de sucesión (conspiraciones.py)
         self._empezar_repetible({"id": "golpe_preventivo", "titulo": tr('Golpe al escondite de {banda}').format(banda=(banda)), "lugar": l1.id, "contador": "golpes_preventivos", "banda": banda,
                                  "variante": variante, "pasos": pasos, "recompensa": {"dinero": AJ.entero("golpe_paga")}, "al_completar": hecho})
         return True

@@ -16,6 +16,7 @@ PELICULAS = [
     tr("«La venganza del boquerón»: cine de terror marinero. Sales con hambre."),
 ]
 def _menu(p, l, ops, intro=None):
+    ops = __import__("juego.golpes_oficios", fromlist=["x"]).con_lugar(p, l, ops)      # uniformes, retos a navaja, sitios, materiales, asignaturas (1.8.3)
     m = Menu(p.app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(p.j.dinero)), ops, intro=intro)
     p.app.abrir(m)
     return m
@@ -739,6 +740,10 @@ def hotel(p, l):
             p.ha_bebido(100)
             p.son("pasan_horas", cat="interfaz")
             p.app.decir(tr('Duermes ocho horas en una cama estupenda. Salud al máximo. Son las {hora_txt} del día {dia}.').format(hora_txt=(p.hora_txt()), dia=(p.dia)), True)
+            from . import guardar_escaso
+            guardado = guardar_escaso.al_dormir(p, l)            # con el modo exigente de guardar, en los sitios contados (1.8.3)
+            if guardado:
+                p.app.decir(guardado.strip())
     from . import limpieza
     noche = [Opcion(tr('Pasar la noche: {int} euros').format(int=(int(l.get('precio_noche', p.precio('hotel_noche', 70))))), dormir,
                     ayuda=tr("Duermes ocho horas y sales con la salud al máximo, duchado y sin sed. Con la policía detrás no te admiten."))]

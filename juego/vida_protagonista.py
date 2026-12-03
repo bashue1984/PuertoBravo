@@ -923,6 +923,12 @@ class VidaProtagonista:
             posts.insert(0, aviso)                               # la mascota perdida: arriba del todo (mascotas.py)
         for t in pistas[:4]:
             posts.append(tr("{autor}: {texto}").format(autor=self._vp_autor(rng), texto=t))
+        for t in reversed(self.vs_cotilleos_muro()):             # la prensa del corazón: tus citas (vida_sigue.py)
+            posts.insert(0, t)
+        for t in self.ru_muro(rng):                              # El Muelle también se hace eco de lo que se dice (rumores.py)
+            posts.append(tr("{autor}: {texto}").format(autor=self._vp_autor(rng), texto=t))
+        for t in self.po_muro(rng):                              # y de la campaña, el pleno y los escándalos (politica.py)
+            posts.append(tr("{autor}: {texto}").format(autor=self._vp_autor(rng), texto=t))
         gente = list(AJ.lista("publicaciones_gente"))
         rng.shuffle(gente)
         for t in gente[:3]:
@@ -1370,6 +1376,7 @@ class VidaProtagonista:
             if not menus_juego.escribir_ranura(self, r):
                 return False, tr("No se pudo guardar la partida: no se ha cambiado de protagonista.")
             guardado = tr("Antes del cambio, tu partida se ha guardado en {donde}; lo que había queda como copia anterior y se recupera en Cargar partida.").format(donde=donde)
+        self.cr_fin_vida()                                       # la vida que dejas queda en la crónica, con su título (cronica.py)
         d = self.a_dict()
         d["id_partida"] = menus_juego.id_partida(self)
         ranura = getattr(self, "ranura", None)

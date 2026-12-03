@@ -419,6 +419,8 @@ class Justicia:
                 usados.add(nombre)
                 testigos.append({"n": nombre, "g": g, "caracter": random.choice(CARACTERES_TESTIGO), "que": random.choice(vistos), "estado": "firme"})
         self.jus()["sumario"] = []
+        self._jus_indicios = self.pc_para_causa()               # lo que encontró la policía: huellas, casquillos, cámaras, el coche (pruebas_crimen.py)
+        pruebas += self._jus_indicios
         return cargos, pruebas, testigos
 
     def jus_fianza(self, nivel):
@@ -464,6 +466,7 @@ class Justicia:
             c["cargos"] += cargos
             c["pruebas"] += pruebas
             c["testigos"] += testigos
+            c["indicios"] = int(c.get("indicios", 0)) + len(getattr(self, "_jus_indicios", []))
             c["nivel"] = max(int(c.get("nivel", 0)), nivel)
             if c["situacion"] == "rebelde":
                 texto += " " + AJ.frase("frases_rebelde_detenido")
@@ -484,7 +487,8 @@ class Justicia:
         d["causa"] = {"id": d["n"], "dia": self.dia, "nivel": nivel, "comisaria": comisaria.nombre, "cargos": cargos, "pruebas": pruebas,
                       "testigos": testigos, "fianza": self.jus_fianza(nivel), "situacion": "guardia", "juicio": self.dia + AJ.entero("juicio_dias"),
                       "abogado": "", "juez": juez["id"], "juzgado": z["id"] if z else "",
-                      "fiscal": f"{random.choice(G.nombres(fiscal_g))} {random.choice(G.lista('apellidos'))}", "pagada": 0}
+                      "fiscal": f"{random.choice(G.nombres(fiscal_g))} {random.choice(G.lista('apellidos'))}", "pagada": 0,
+                      "indicios": len(getattr(self, "_jus_indicios", []))}
 
         def guardia():
             fin()
@@ -498,7 +502,8 @@ class Justicia:
         juez = juez_def(c.get("juez"))
         base *= (juez["factor"] if juez else 100.0) / 100.0
         rebaja, _abs = self.jus_defensa(c)
-        pena = base * (1 - rebaja / 100.0)
+        pena = base * (1 - rebaja / 100.0) * self.pc_factor_pena(c)      # sin pruebas ni testigos, la pena baja (pruebas_crimen.py)
+        pena *= self.po_factor_pena(c)                           # un favor de quien puede ayudarte en el juicio (poder.py)
         if culpable:
             pena *= AJ("conformidad_pct") / 100.0
         return min(AJ("pena_max"), base), min(AJ("pena_max"), pena)
@@ -524,6 +529,8 @@ class Justicia:
         fuera = sum(1 for t in c["testigos"] if t.get("estado") in ("sobornado", "asustado"))
         firmes = sum(1 for t in c["testigos"] if t.get("estado") == "firme")
         p = AJ("absolucion_base") + absol + fuera * AJ("absolucion_testigo") - (len(c["pruebas"]) + firmes) * AJ("absolucion_prueba")
+        p += self.pc_absolucion(c, firmes)                       # las pruebas del crimen pesan como testigos; sin nada, mejor (pruebas_crimen.py)
+        p += self.po_absolucion(c)                               # un favor de quien puede ayudarte en el juicio (poder.py)
         return max(0.0, min(AJ("absolucion_max"), p))
 
     def jus_sentencia(self, c, culpable=False, perdon=False, rng=random):

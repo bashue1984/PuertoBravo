@@ -1,0 +1,1822 @@
+{
+  "reconocimiento_golpe": [
+    {
+      "id": "general",
+      "radio_min": 10,
+      "radio_max": 32,
+      "metros_grabar": 7,
+      "dias_valido": 3,
+      "minutos_max": 45,
+      "lejos_metros": 140,
+      "frases_empezar": [
+        "Sacas el móvil y le das a grabar, como quien graba la calle. Pasea cerca de {lugar} y acércate a lo que oigas: cada cosa que grabes abre un plan de entrada.",
+        "El móvil graba. Date una vuelta por {lugar} sin prisa, como un turista más, y arrímate a lo que suene."
+      ],
+      "frases_grabado": [
+        "Grabado: {cosa}. {desc}"
+      ],
+      "frases_todo": [
+        "Ya lo tienes todo grabado. Vuelve a preparar el golpe y elige por dónde entrar."
+      ],
+      "frases_fin": [
+        "Dejas de grabar. Tienes {n} de {total} cosas grabadas de {lugar}."
+      ],
+      "frases_lejos": [
+        "Te has alejado demasiado de {lugar}: el móvil deja de grabar."
+      ],
+      "frases_plan": [
+        "Plan de entrada: {plan}. {frase}"
+      ]
+    }
+  ],
+  "puntos_golpe": [
+    {
+      "id": "camara",
+      "nombre": "una cámara de seguridad",
+      "sonido": "go_camara",
+      "desc": "Gira sobre la puerta con un zumbido y deja un punto muerto cuando mira a la calle."
+    },
+    {
+      "id": "puerta_servicio",
+      "nombre": "la puerta de servicio",
+      "sonido": "go_puerta_servicio",
+      "desc": "Una puerta metálica en el callejón de atrás. Chirría, pero nadie la vigila."
+    },
+    {
+      "id": "cambio_turno",
+      "nombre": "el cambio de turno de los guardias",
+      "sonido": "charla",
+      "desc": "Los guardias se cuentan el día en la puerta: durante unos minutos nadie mira dentro."
+    },
+    {
+      "id": "perro",
+      "nombre": "el perro de guardia",
+      "sonido": "go_perro_guardia",
+      "desc": "Un perro grande atado en el patio. Ladra a todo, pero se calla con comida."
+    },
+    {
+      "id": "cuadro_luz",
+      "nombre": "el cuadro de la luz",
+      "sonido": "go_cuadro",
+      "desc": "Un armario eléctrico que zumba en la fachada. Si se corta, la alarma tarda en saltar."
+    }
+  ],
+  "planes_golpe": [
+    {
+      "id": "fuerza",
+      "nombre": "Por la fuerza, por la puerta principal",
+      "desc": "Como siempre: de frente, y que pase lo que tenga que pasar.",
+      "frase": ""
+    },
+    {
+      "id": "angulo_muerto",
+      "nombre": "Por el punto muerto de la cámara",
+      "requiere": "camara",
+      "alarma_pct": 35,
+      "heroe_pct": 0,
+      "policia_seg": 10,
+      "caja_pct": 0,
+      "desc": "Entráis cuando la cámara mira a la calle: tardan más en saber qué pasa.",
+      "frase": "Esperáis a que la cámara gire y entráis por su punto muerto."
+    },
+    {
+      "id": "puerta_servicio",
+      "nombre": "Por la puerta de servicio",
+      "requiere": "puerta_servicio",
+      "alarma_pct": 50,
+      "heroe_pct": 30,
+      "policia_seg": 0,
+      "caja_pct": 10,
+      "desc": "Entráis por detrás, sin que os vea la gente.",
+      "frase": "Entráis por la puerta de servicio, en silencio."
+    },
+    {
+      "id": "cambio_turno",
+      "nombre": "En el cambio de turno",
+      "requiere": "cambio_turno",
+      "alarma_pct": 20,
+      "heroe_pct": 60,
+      "policia_seg": 0,
+      "caja_pct": 0,
+      "desc": "Mientras los guardias charlan en la puerta, nadie se hace el héroe.",
+      "frase": "Los guardias siguen de cháchara en la puerta mientras entráis."
+    },
+    {
+      "id": "perro",
+      "nombre": "Con el perro callado",
+      "requiere": "perro",
+      "alarma_pct": 40,
+      "heroe_pct": 0,
+      "policia_seg": 5,
+      "caja_pct": 0,
+      "desc": "Un poco de carne y el perro no ladra: nadie da la voz de alarma.",
+      "frase": "Le tiras un trozo de carne al perro, que se olvida de vosotros."
+    },
+    {
+      "id": "cortar_luz",
+      "nombre": "Cortando la luz",
+      "requiere": "cuadro_luz",
+      "alarma_pct": 70,
+      "heroe_pct": 10,
+      "policia_seg": 15,
+      "caja_pct": 0,
+      "desc": "Sin luz, la alarma tarda en saltar y la policía en llegar.",
+      "frase": "Un tirón en el cuadro y todo se queda a oscuras."
+    },
+    {
+      "id": "disfrazado",
+      "nombre": "Disfrazad[o|a], con el uniforme puesto",
+      "uniforme": true,
+      "alarma_pct": 45,
+      "heroe_pct": 40,
+      "policia_seg": 0,
+      "caja_pct": 15,
+      "desc": "Con un uniforme que pega en el sitio, entras hasta la caja sin que nadie levante la vista.",
+      "frase": "Entras con tu uniforme como si fuera un día cualquiera."
+    }
+  ],
+  "objetivos_golpe": [
+    {
+      "id": "banco",
+      "nombre": "Una sucursal de banco",
+      "tipos": [
+        "banco"
+      ],
+      "lugares": [],
+      "puntos": [
+        "camara",
+        "puerta_servicio",
+        "cambio_turno",
+        "cuadro_luz"
+      ]
+    },
+    {
+      "id": "proveedor",
+      "nombre": "Un almacén con perro",
+      "tipos": [
+        "proveedor",
+        "exportacion"
+      ],
+      "lugares": [],
+      "puntos": [
+        "perro",
+        "puerta_servicio",
+        "cuadro_luz"
+      ]
+    },
+    {
+      "id": "casino",
+      "nombre": "Un casino",
+      "tipos": [
+        "casino"
+      ],
+      "lugares": [],
+      "puntos": [
+        "camara",
+        "cambio_turno",
+        "puerta_servicio"
+      ]
+    },
+    {
+      "id": "local",
+      "nombre": "Un local con caja",
+      "tipos": [
+        "tienda",
+        "joyeria",
+        "loteria",
+        "gasolinera"
+      ],
+      "lugares": [],
+      "puntos": [
+        "camara",
+        "puerta_servicio"
+      ]
+    }
+  ],
+  "disfraces_uniformes": [
+    {
+      "id": "general",
+      "radio_zona": 35,
+      "metros_mira": 10,
+      "sube": 16,
+      "baja": 14,
+      "suave": 0.6,
+      "atentos": 1.6,
+      "aviso_cada": 1.1,
+      "aviso_pct": 50,
+      "busqueda": 1,
+      "veto_dias": 3,
+      "robar_prob": 35,
+      "botin_min": 40,
+      "botin_max": 220,
+      "almacen_sospecha": 35,
+      "puerta_metros": 8,
+      "vigila_radio": 9,
+      "vigila_vueltas": 0.05,
+      "frases_comprar": [
+        "Te llevas {uniforme}. Desde el móvil, en Encargos y oficios, te lo pones cuando quieras."
+      ],
+      "frases_robar_bien": [
+        "Te cuelas en el vestuario del personal y sales con {uniforme} bajo el brazo. Nadie te ha visto."
+      ],
+      "frases_robar_mal": [
+        "Te pillan en el vestuario con {uniforme} en la mano. Sales corriendo y alguien llama a la policía."
+      ],
+      "frases_ponerse": [
+        "Te pones {uniforme}. Con él, algunas puertas de servicio se abren solas; pero hay quien se fija."
+      ],
+      "frases_quitarse": [
+        "Te quitas {uniforme} y vuelves a ser tú."
+      ],
+      "frases_mira": [
+        "{quien} te mira de arriba abajo. Mejor no quedarte ahí.",
+        "Notas los ojos de {quien} clavados en la nuca."
+      ],
+      "frases_alejado": [
+        "{quien} vuelve a lo suyo. Ya no te mira."
+      ],
+      "frases_descubierto": [
+        "«¡Tú no trabajas aquí!», grita {quien}. Te han calado: llaman a la policía.",
+        "{quien} te sujeta del brazo: «A ver, ¿de qué empresa dices que vienes?». Te zafas y sales corriendo."
+      ],
+      "frases_puerta": [
+        "La puerta de servicio de {lugar} está entornada. Con {uniforme}, nadie te pregunta."
+      ],
+      "frases_almacen": [
+        "Recorres el almacén con paso de quien sabe adónde va y te llevas {euros} euros de la caja de la trastienda."
+      ],
+      "frases_vetado": [
+        "En {lugar} ya te conocen la cara: no te dejan pasar por la puerta de servicio hasta dentro de unos días."
+      ]
+    }
+  ],
+  "uniformes": [
+    {
+      "id": "repartidor",
+      "nombre": "el uniforme de repartidor",
+      "desc": "Gorra, polo con logotipo y una caja de cartón vacía.",
+      "precio": 60,
+      "tienda": [
+        "ropa"
+      ],
+      "robar_en": [
+        "comida",
+        "pizzeria"
+      ],
+      "abre": [
+        "tienda",
+        "comida",
+        "pizzeria",
+        "farmacia"
+      ],
+      "calan": [
+        "el encargado",
+        "la encargada"
+      ]
+    },
+    {
+      "id": "basurero",
+      "nombre": "el mono de la limpieza",
+      "desc": "Mono fosforito, guantes y un cubo con ruedas.",
+      "precio": 45,
+      "tienda": [
+        "ropa"
+      ],
+      "robar_en": [
+        "deposito"
+      ],
+      "abre": [
+        "banco",
+        "hotel",
+        "hospital",
+        "proveedor"
+      ],
+      "calan": [
+        "un barrendero de verdad",
+        "una barrendera de verdad"
+      ]
+    },
+    {
+      "id": "sanitario",
+      "nombre": "el uniforme de enfermería",
+      "desc": "Pijama verde, zuecos y una tarjeta que no es tuya.",
+      "precio": 90,
+      "tienda": [
+        "ropa"
+      ],
+      "robar_en": [
+        "hospital",
+        "farmacia"
+      ],
+      "abre": [
+        "hospital",
+        "farmacia"
+      ],
+      "calan": [
+        "la enfermera jefa",
+        "el enfermero de guardia"
+      ]
+    },
+    {
+      "id": "vigilante",
+      "nombre": "el uniforme de vigilante",
+      "desc": "Camisa azul, placa de plástico y una linterna.",
+      "precio": 120,
+      "tienda": [
+        "ropa"
+      ],
+      "robar_en": [
+        "banco",
+        "casino"
+      ],
+      "abre": [
+        "banco",
+        "casino",
+        "hotel",
+        "museo"
+      ],
+      "calan": [
+        "el jefe de seguridad",
+        "la jefa de seguridad"
+      ]
+    },
+    {
+      "id": "operario",
+      "nombre": "el mono de operario",
+      "desc": "Mono gris, casco y un maletín de herramientas que pesa de verdad.",
+      "precio": 70,
+      "tienda": [
+        "ropa"
+      ],
+      "robar_en": [
+        "taller",
+        "nave"
+      ],
+      "abre": [
+        "proveedor",
+        "exportacion",
+        "banco",
+        "taller"
+      ],
+      "calan": [
+        "el encargado de obra",
+        "la ingeniera de la obra"
+      ]
+    }
+  ],
+  "duelos_navaja": [
+    {
+      "id": "general",
+      "aguante": 3,
+      "aguante_rival": 3,
+      "ventana": 0.9,
+      "facil": 1.5,
+      "dificil": 0.7,
+      "nivel_resta": 0.35,
+      "espera_min": 1.0,
+      "espera_max": 2.4,
+      "hueco": 0.8,
+      "apuesta_min": 30,
+      "apuesta_max": 150,
+      "fama": 1,
+      "animo": 4,
+      "dano_perder": 15,
+      "resolver": 1,
+      "tipos_reto": [
+        "taberna",
+        "bar"
+      ],
+      "lugares_reto": [],
+      "frases_reto": [
+        "{n}, {apodo}, abre una navaja sobre la barra: «¿Te atreves? {euros} euros a que no me tocas»."
+      ],
+      "frases_empieza": [
+        "Os ponéis frente a frente. Escucha el acero: viene por la izquierda, por la derecha o por arriba."
+      ],
+      "frases_paras": [
+        "¡Paras!",
+        "Acero contra acero.",
+        "Lo esquivas por poco."
+      ],
+      "frases_te_corta": [
+        "Te alcanza en el brazo.",
+        "Un tajo te roza el costado.",
+        "No llegas: te corta."
+      ],
+      "frases_aciertas": [
+        "¡Le alcanzas!",
+        "Le tocas en el hombro.",
+        "Entras por el hueco."
+      ],
+      "frases_fallas": [
+        "Lo para.",
+        "Se aparta a tiempo."
+      ],
+      "frases_ganas": [
+        "{n} suelta la navaja y levanta las manos: has ganado.",
+        "{n} retrocede sangrando y se rinde. El duelo es tuyo."
+      ],
+      "frases_pierdes": [
+        "Caes de rodillas y {n} te pone el filo en el cuello. Has perdido.",
+        "{n} te desarma de un golpe. Has perdido."
+      ],
+      "frases_rindes": [
+        "Tiras la navaja al suelo: te rindes."
+      ],
+      "frases_resuelto": [
+        "Peleas sin pensarlo mucho, a lo que salga."
+      ]
+    }
+  ],
+  "rivales_navaja": [
+    {
+      "id": "tajo",
+      "nombre": "Rufino",
+      "genero": "h",
+      "apodo": "el Tajo",
+      "nivel": 50
+    },
+    {
+      "id": "lija",
+      "nombre": "Lidia",
+      "genero": "m",
+      "apodo": "la Lija",
+      "nivel": 55
+    },
+    {
+      "id": "zurdo",
+      "nombre": "Eusebio",
+      "genero": "h",
+      "apodo": "el Zurdo",
+      "nivel": 65
+    },
+    {
+      "id": "gata",
+      "nombre": "Maribel",
+      "genero": "m",
+      "apodo": "la Gata",
+      "nivel": 70
+    },
+    {
+      "id": "chispa",
+      "nombre": "Quique",
+      "genero": "h",
+      "apodo": "Chispa",
+      "nivel": 35
+    },
+    {
+      "id": "sombra",
+      "nombre": "Herminia",
+      "genero": "m",
+      "apodo": "la Sombra",
+      "nivel": 80
+    }
+  ],
+  "investigacion_grabaciones": [
+    {
+      "id": "general",
+      "paso_seg": 3.0,
+      "marca_seg": 3.0,
+      "baja_vol": 0.25,
+      "licencia": 1200,
+      "pago_policia": 220,
+      "pago_pistas_pct": 60,
+      "prestigio": 1,
+      "testigo_metros": 25,
+      "seguir_seg": 45,
+      "seguir_cerca": 7,
+      "seguir_lejos": 40,
+      "seguir_vel": 1.3,
+      "perder_seg": 12,
+      "horas_caso": 30,
+      "capas": [
+        "todas=todas las capas",
+        "voces=solo las voces",
+        "motor=solo el motor",
+        "pasos=solo los pasos",
+        "fondo=solo el fondo de la calle"
+      ],
+      "frases_pista": [
+        "Anotas: {pista}."
+      ],
+      "frases_sin_pista": [
+        "Ahí no has oído nada que sirva. Rebobina y escucha otra vez."
+      ],
+      "frases_fin_cinta": [
+        "Fin de la grabación. Flecha izquierda para rebobinar; Escape cuando lo tengas."
+      ],
+      "frases_licencia": [
+        "Cuelgas la placa de tu agencia en el portal: detective privad[o|a]. Los encargos llegarán al móvil."
+      ],
+      "frases_encargo": [
+        "{cliente} te escribe: {encargo}"
+      ],
+      "frases_testigo_ir": [
+        "Quien sabe algo suele estar por {lugar}. Escucha su voz y habla con {el} con Intro."
+      ],
+      "frases_seguir": [
+        "Ahí sale. Síguel{o} sin que te vea: suena su rastro. Ni muy cerca, ni muy lejos."
+      ],
+      "frases_seguir_cerca": [
+        "¡Demasiado cerca! Se ha dado la vuelta y te ha visto. Hoy ya no vas a sacar nada más."
+      ],
+      "frases_seguir_lejos": [
+        "L{o} has perdido de vista. Hoy ya no vas a sacar nada más."
+      ],
+      "frases_seguir_bien": [
+        "Has visto adónde iba. Lo que pasó allí está grabado: ahora toca escucharlo."
+      ],
+      "frases_acierto": [
+        "Lo tienes. Cierras el caso y cobras {euros} euros."
+      ],
+      "frases_fallo": [
+        "No cuadra. {cliente} no se lo cree y te paga solo los gastos: {euros} euros."
+      ],
+      "frases_policia_acierto": [
+        "El comisario asiente: con eso se puede pedir una orden. Te pagan {euros} euros."
+      ],
+      "frases_policia_fallo": [
+        "El comisario niega con la cabeza: «Eso no hay quien lo sostenga en un juzgado»."
+      ],
+      "frases_caduca": [
+        "{cliente} ha buscado a otro detective. El encargo se cierra."
+      ]
+    }
+  ],
+  "grabaciones_capas": [
+    {
+      "id": "quiosco",
+      "titulo": "El atraco al quiosco del puerto",
+      "oficios": [
+        "policia",
+        "detective"
+      ],
+      "duracion": 24,
+      "fondo": "amb_puerto",
+      "eventos": [
+        {
+          "t": 2,
+          "capa": "motor",
+          "sonido": "motor_furgoneta"
+        },
+        {
+          "t": 5,
+          "capa": "voces",
+          "sonido": "murmullo",
+          "frase": "¡La caja, rápido!"
+        },
+        {
+          "t": 9,
+          "capa": "voces",
+          "sonido": "susurro",
+          "frase": "Cuatro, siete, dos, ka, ele... la de mi cuñado.",
+          "baja": true,
+          "pista": "la matrícula: cuatro, siete, dos, ka, ele"
+        },
+        {
+          "t": 14,
+          "capa": "fondo",
+          "sonido": "ferry_bocina",
+          "pista": "la bocina del ferry: fue junto a la terminal"
+        },
+        {
+          "t": 18,
+          "capa": "pasos",
+          "sonido": "paso_muelle0",
+          "pan": 0.6
+        }
+      ],
+      "pregunta": "¿Qué le cuentas a quien te lo encargó?",
+      "respuestas": [
+        "En la Plaza Mayor, en una moto sin matrícula",
+        "Junto a la terminal del ferry, en una furgoneta con matrícula cuatro siete dos ka ele",
+        "En el mercado, a pie"
+      ],
+      "correcta": 2
+    },
+    {
+      "id": "llamada_hotel",
+      "titulo": "Una llamada desde el hotel",
+      "oficios": [
+        "detective"
+      ],
+      "duracion": 26,
+      "fondo": "murmullo",
+      "eventos": [
+        {
+          "t": 2,
+          "capa": "fondo",
+          "sonido": "campana_ring",
+          "pista": "el timbre de recepción: llama desde un hotel"
+        },
+        {
+          "t": 6,
+          "capa": "voces",
+          "sonido": "susurro",
+          "frase": "Dile que estoy en la reunión de la tarde. Habitación doscientos doce.",
+          "baja": true,
+          "pista": "la habitación doscientos doce"
+        },
+        {
+          "t": 11,
+          "capa": "pasos",
+          "sonido": "paso_plaza0",
+          "pan": -0.5
+        },
+        {
+          "t": 15,
+          "capa": "fondo",
+          "sonido": "olas_casco",
+          "pista": "el mar muy cerca: un hotel de primera línea"
+        },
+        {
+          "t": 20,
+          "capa": "voces",
+          "sonido": "risa"
+        }
+      ],
+      "pregunta": "¿Dónde estaba en realidad?",
+      "respuestas": [
+        "En la oficina, trabajando",
+        "En la habitación doscientos doce de un hotel junto al mar",
+        "En casa de su madre"
+      ],
+      "correcta": 2
+    },
+    {
+      "id": "nave_fraude",
+      "titulo": "El accidente de la nave",
+      "oficios": [
+        "detective",
+        "policia"
+      ],
+      "duracion": 25,
+      "fondo": "amb_industrial",
+      "eventos": [
+        {
+          "t": 3,
+          "capa": "motor",
+          "sonido": "motor_camion"
+        },
+        {
+          "t": 7,
+          "capa": "voces",
+          "sonido": "murmullo",
+          "frase": "Tú tírate cuando llegue el del seguro, que yo grabo."
+        },
+        {
+          "t": 10,
+          "capa": "voces",
+          "sonido": "susurro",
+          "frase": "Y nada de cojear el lunes, que te ven en el fútbol.",
+          "baja": true,
+          "pista": "lo planean: la caída es teatro"
+        },
+        {
+          "t": 16,
+          "capa": "pasos",
+          "sonido": "pasos_nave",
+          "pista": "camina sin cojear después de la caída"
+        },
+        {
+          "t": 21,
+          "capa": "fondo",
+          "sonido": "martillo"
+        }
+      ],
+      "pregunta": "¿Qué pones en el informe para la aseguradora?",
+      "respuestas": [
+        "Que el accidente fue real",
+        "Que la caída fue preparada y camina sin problema",
+        "Que no se oye nada"
+      ],
+      "correcta": 2
+    },
+    {
+      "id": "desaparecida",
+      "titulo": "La última llamada de Clara",
+      "oficios": [
+        "detective",
+        "policia"
+      ],
+      "duracion": 26,
+      "fondo": "amb_mar",
+      "eventos": [
+        {
+          "t": 2,
+          "capa": "fondo",
+          "sonido": "gaviota"
+        },
+        {
+          "t": 6,
+          "capa": "voces",
+          "sonido": "murmullo",
+          "frase": "Mamá, estoy bien, no me busquéis. Solo necesito unos días."
+        },
+        {
+          "t": 10,
+          "capa": "fondo",
+          "sonido": "campanadas",
+          "pista": "las campanas de la iglesia de San Telmo"
+        },
+        {
+          "t": 14,
+          "capa": "motor",
+          "sonido": "motor_barco",
+          "pista": "un barco que sale: está en el puerto"
+        },
+        {
+          "t": 19,
+          "capa": "voces",
+          "sonido": "susurro",
+          "frase": "El de las once a la isla, ¿no?",
+          "baja": true,
+          "pista": "va a coger el barco de las once"
+        }
+      ],
+      "pregunta": "¿Dónde la buscas?",
+      "respuestas": [
+        "En la estación de tren",
+        "En el embarcadero del puerto, antes del barco de las once",
+        "En el aeropuerto"
+      ],
+      "correcta": 2
+    },
+    {
+      "id": "atropello",
+      "titulo": "El atropello de la avenida",
+      "oficios": [
+        "policia"
+      ],
+      "duracion": 22,
+      "fondo": "amb_ciudad",
+      "eventos": [
+        {
+          "t": 3,
+          "capa": "motor",
+          "sonido": "motor_deportivo",
+          "pan": -0.7,
+          "pista": "un deportivo que viene por la izquierda"
+        },
+        {
+          "t": 6,
+          "capa": "fondo",
+          "sonido": "frenazo"
+        },
+        {
+          "t": 8,
+          "capa": "voces",
+          "sonido": "murmullo",
+          "frase": "¡Que se escapa! ¡El amarillo!",
+          "pista": "el coche es amarillo"
+        },
+        {
+          "t": 13,
+          "capa": "pasos",
+          "sonido": "paso_acera0"
+        },
+        {
+          "t": 16,
+          "capa": "motor",
+          "sonido": "motor_escape_deportivo",
+          "pista": "lleva el escape trucado"
+        }
+      ],
+      "pregunta": "¿Qué coche buscáis?",
+      "respuestas": [
+        "Una furgoneta blanca",
+        "Un deportivo amarillo con el escape trucado",
+        "Un taxi"
+      ],
+      "correcta": 2
+    }
+  ],
+  "casos_detective": [
+    {
+      "id": "infiel_marido",
+      "tipo": "infidelidad",
+      "titulo": "Un marido que llega tarde",
+      "cliente": "Marisa",
+      "genero": "h",
+      "encargo": "Mi marido dice que hace horas extra, pero el taller cierra a las siete. Quiero saber la verdad.",
+      "testigo_tipos": [
+        "taberna",
+        "bar",
+        "comida"
+      ],
+      "testigo": [
+        "«Ese viene por aquí todas las tardes. Siempre pide dos cafés y mira el móvil.»",
+        "«Sí, lo conozco. Se va siempre hacia el hotel Miramar.»"
+      ],
+      "seguir": true,
+      "grabacion": "llamada_hotel",
+      "pago": 500
+    },
+    {
+      "id": "infiel_mujer",
+      "tipo": "infidelidad",
+      "titulo": "Una mujer con muchas reuniones",
+      "cliente": "Andrés",
+      "genero": "m",
+      "encargo": "Mi mujer tiene reuniones todas las tardes y vuelve oliendo a mar. No quiero pensar mal, pero...",
+      "testigo_tipos": [
+        "comida",
+        "taberna",
+        "monumento"
+      ],
+      "testigo": [
+        "«Viene casi todos los días. Pide un vermú y se va hacia el paseo.»"
+      ],
+      "seguir": true,
+      "grabacion": "llamada_hotel",
+      "pago": 500
+    },
+    {
+      "id": "desaparecida",
+      "tipo": "desaparecido",
+      "titulo": "Clara no ha vuelto a casa",
+      "cliente": "Pilar",
+      "genero": "m",
+      "encargo": "Mi hija Clara se fue hace dos días. Solo nos dejó un mensaje de voz. Por favor, encuéntrela.",
+      "testigo_tipos": [
+        "monumento",
+        "comida",
+        "tienda"
+      ],
+      "testigo": [
+        "«Una chica con mochila preguntó por los horarios de los barcos.»"
+      ],
+      "seguir": false,
+      "grabacion": "desaparecida",
+      "pago": 650
+    },
+    {
+      "id": "desaparecido",
+      "tipo": "desaparecido",
+      "titulo": "El abuelo que salió a pasear",
+      "cliente": "Rocío",
+      "genero": "h",
+      "encargo": "Mi abuelo salió a pasear ayer y no ha vuelto. Le dejó un mensaje a la vecina, y nada más.",
+      "testigo_tipos": [
+        "monumento",
+        "comida"
+      ],
+      "testigo": [
+        "«Un señor mayor muy educado estuvo dando de comer a las gaviotas en el puerto.»"
+      ],
+      "seguir": false,
+      "grabacion": "desaparecida",
+      "pago": 600
+    },
+    {
+      "id": "fraude_nave",
+      "tipo": "fraude",
+      "titulo": "Una baja muy sospechosa",
+      "cliente": "la aseguradora Faro Seguros",
+      "genero": "h",
+      "encargo": "Un operario cobra una baja por un accidente en la nave. Tenemos una grabación y dudas. Necesitamos un informe.",
+      "testigo_tipos": [
+        "taberna",
+        "comida",
+        "club_deportivo"
+      ],
+      "testigo": [
+        "«¿Ese? Si jugó el partido del domingo de delantero.»"
+      ],
+      "seguir": true,
+      "grabacion": "nave_fraude",
+      "pago": 800
+    },
+    {
+      "id": "fraude_nave_ella",
+      "tipo": "fraude",
+      "titulo": "La caída de la encargada",
+      "cliente": "la aseguradora Faro Seguros",
+      "genero": "m",
+      "encargo": "Una encargada dice que se cayó en la nave y no puede andar. Alguien grabó algo. Necesitamos saber si es verdad.",
+      "testigo_tipos": [
+        "taberna",
+        "gimnasio",
+        "comida"
+      ],
+      "testigo": [
+        "«Pues la vi ayer en el gimnasio, en la cinta, como una rosa.»"
+      ],
+      "seguir": true,
+      "grabacion": "nave_fraude",
+      "pago": 800
+    }
+  ],
+  "sitios_recuperar": [
+    {
+      "id": "general",
+      "radio": 30,
+      "escombros": 6,
+      "escombro_min": 6,
+      "escombro_max": 22,
+      "resena_dias": 2,
+      "resenas_max": 12,
+      "prestigio": 3,
+      "animo": 10,
+      "caja_max_dias": 7,
+      "horas_entregar": 1,
+      "frases_llegar": [
+        "{sitio}. {desc}"
+      ],
+      "frases_limpiar": [
+        "Primero hay que limpiar: quedan {n} montones de escombros. Suenan donde están; Intro junto a cada uno."
+      ],
+      "frases_escombro": [
+        "Quitas un montón de escombros. Quedan {n}."
+      ],
+      "frases_limpio": [
+        "¡Limpio! Ahora se puede empezar a arreglar: {fase}."
+      ],
+      "frases_fase": [
+        "Siguiente fase, {fase}: hace falta {pide}."
+      ],
+      "frases_entregar": [
+        "Entregas {cosas}."
+      ],
+      "frases_fase_hecha": [
+        "{fase}: hecho. {frase}"
+      ],
+      "frases_inauguracion": [
+        "¡Inauguración de {sitio}! Cortas la cinta entre aplausos. A partir de hoy da ingresos cada día."
+      ],
+      "frases_caja": [
+        "Recoges la caja de {sitio}: {euros} euros."
+      ],
+      "frases_resena": [
+        "Reseña de {quien}: {texto}"
+      ],
+      "frases_conseguir": [
+        "Consigues {cosa} para {sitio}. Llevas {n} de {total}."
+      ]
+    }
+  ],
+  "sitios_abandonados": [
+    {
+      "id": "camping_faro",
+      "nombre": "El camping del faro",
+      "lugar": "faro",
+      "desc": "Parcelas comidas por la maleza, una caseta sin tejado y un letrero que cuelga de un clavo.",
+      "escombros": 6,
+      "sonido_abandonado": "go_abandonado",
+      "sonido_abierto": "musica_local",
+      "ingresos": 120,
+      "fases": [
+        {
+          "nombre": "las parcelas",
+          "pide": [
+            "madera=3",
+            "herramientas=1"
+          ],
+          "frase": "Ya se oyen martillos y una radio de obra.",
+          "sonido": "go_obras"
+        },
+        {
+          "nombre": "la caseta y las duchas",
+          "pide": [
+            "pintura=2",
+            "tela=2"
+          ],
+          "frase": "La caseta tiene tejado y las duchas, agua caliente.",
+          "sonido": "go_obras"
+        },
+        {
+          "nombre": "la fiesta de apertura",
+          "pide": [
+            "farolillos=2",
+            "bebidas=2"
+          ],
+          "frase": "Farolillos entre los pinos y música junto al mar.",
+          "sonido": "musica_local"
+        }
+      ],
+      "resenas": [
+        "Dormir oyendo el mar no tiene precio. Volveremos.",
+        "Las duchas, de diez. El de recepción, un encanto.",
+        "Mucho mosquito, pero las vistas del faro lo compensan."
+      ],
+      "quienes": [
+        "Nuria",
+        "Tomás",
+        "Begoña",
+        "Iker"
+      ]
+    },
+    {
+      "id": "cine_ideal",
+      "nombre": "El cine Ideal",
+      "lugar": "fabrica",
+      "desc": "Junto a la fábrica abandonada, un cine de barrio cerrado hace treinta años: butacas rotas y palomas en el proyector.",
+      "escombros": 5,
+      "sonido_abandonado": "go_abandonado",
+      "sonido_abierto": "multitud",
+      "ingresos": 160,
+      "fases": [
+        {
+          "nombre": "la sala",
+          "pide": [
+            "madera=2",
+            "tela=3"
+          ],
+          "frase": "Butacas nuevas y telón de terciopelo.",
+          "sonido": "go_obras"
+        },
+        {
+          "nombre": "el proyector",
+          "pide": [
+            "piezas=3",
+            "herramientas=1"
+          ],
+          "frase": "El proyector vuelve a ronronear.",
+          "sonido": "go_obras"
+        },
+        {
+          "nombre": "la noche del estreno",
+          "pide": [
+            "farolillos=1",
+            "bebidas=2",
+            "pintura=1"
+          ],
+          "frase": "Cartel pintado a mano y palomitas en la entrada.",
+          "sonido": "multitud"
+        }
+      ],
+      "resenas": [
+        "Como cuando era niña: sesión doble y bocadillo.",
+        "Las butacas crujen un poco, pero tiene un encanto que no tienen los otros.",
+        "Pusieron una del oeste y aplaudimos al final."
+      ],
+      "quienes": [
+        "Encarna",
+        "Paco",
+        "Lucía",
+        "Abel"
+      ]
+    },
+    {
+      "id": "cala_pescadores",
+      "nombre": "La cala de los pescadores",
+      "lugar": "mirador_puerto",
+      "desc": "Junto al espigón, una cala con barcas podridas, redes enredadas y un chiringuito con las persianas oxidadas.",
+      "escombros": 7,
+      "sonido_abandonado": "go_abandonado",
+      "sonido_abierto": "musica_local",
+      "ingresos": 140,
+      "fases": [
+        {
+          "nombre": "la playa",
+          "pide": [
+            "redes=2",
+            "herramientas=1"
+          ],
+          "frase": "La arena se ve otra vez y las barcas están a flote.",
+          "sonido": "go_obras"
+        },
+        {
+          "nombre": "el chiringuito",
+          "pide": [
+            "madera=2",
+            "pintura=2",
+            "pescado=2"
+          ],
+          "frase": "El chiringuito huele a sardinas otra vez.",
+          "sonido": "go_obras"
+        },
+        {
+          "nombre": "la verbena",
+          "pide": [
+            "farolillos=2",
+            "bebidas=3"
+          ],
+          "frase": "Farolillos en las barcas y música hasta tarde.",
+          "sonido": "musica_local"
+        }
+      ],
+      "resenas": [
+        "Los espetos, los mejores de la costa.",
+        "Bañarse al atardecer aquí es otra cosa.",
+        "Mucha gente el domingo, pero merece la pena."
+      ],
+      "quienes": [
+        "Rosario",
+        "Joaquín",
+        "Inma",
+        "Darío"
+      ]
+    }
+  ],
+  "materiales_sitio": [
+    {
+      "id": "madera",
+      "nombre": "tablones de madera",
+      "precio": 20,
+      "tipos": [
+        "tienda"
+      ]
+    },
+    {
+      "id": "herramientas",
+      "nombre": "herramientas",
+      "precio": 35,
+      "tipos": [
+        "tienda",
+        "taller"
+      ]
+    },
+    {
+      "id": "pintura",
+      "nombre": "botes de pintura",
+      "precio": 15,
+      "tipos": [
+        "taller",
+        "tienda"
+      ]
+    },
+    {
+      "id": "tela",
+      "nombre": "rollos de tela",
+      "precio": 18,
+      "tipos": [
+        "ropa"
+      ]
+    },
+    {
+      "id": "piezas",
+      "nombre": "piezas de recambio",
+      "precio": 30,
+      "tipos": [
+        "taller"
+      ]
+    },
+    {
+      "id": "farolillos",
+      "nombre": "cajas de farolillos",
+      "precio": 12,
+      "tipos": [
+        "tienda",
+        "feria"
+      ]
+    },
+    {
+      "id": "bebidas",
+      "nombre": "cajas de bebidas",
+      "precio": 25,
+      "tipos": [
+        "comida",
+        "taberna"
+      ]
+    },
+    {
+      "id": "pescado",
+      "nombre": "cajas de pescado",
+      "precio": 22,
+      "tipos": [
+        "pescaderia",
+        "pesca",
+        "embarcadero"
+      ]
+    },
+    {
+      "id": "redes",
+      "nombre": "redes nuevas",
+      "precio": 28,
+      "tipos": [
+        "pesca",
+        "embarcadero",
+        "nautica"
+      ]
+    }
+  ],
+  "fraude_seguro": [
+    {
+      "id": "general",
+      "minutos": 30,
+      "vel_min": 3,
+      "vel_buena": 8,
+      "vel_max": 15,
+      "pago_min": 120,
+      "pago_max": 900,
+      "dano_min": 4,
+      "dano_ms": 1.6,
+      "lesion_pct": 25,
+      "pillado_pct": 12,
+      "sospecha_pct": 12,
+      "dia_max": 4,
+      "suave_dano": 0.5,
+      "suave_pillado": 0.3,
+      "realista_dano": 1.6,
+      "realista_pillado": 1.6,
+      "busqueda": 1,
+      "frases_empezar": [
+        "Te pones en el bordillo con cara de despistad[o|a]. Escucha los motores: cuando uno venga hacia ti, plántate en la calzada. Tienes {min} minutos."
+      ],
+      "frases_fin": [
+        "Lo dejas por hoy: no pasa ningún coche que te convenza."
+      ],
+      "frases_caida": [
+        "¡Pum! Ruedas por el capó y caes al asfalto con un quejido de película."
+      ],
+      "frases_perito_floja": [
+        "El perito mira el coche, te mira a ti y suspira: «Si eso es un atropello, yo soy bailarina». Nota: {nota}.",
+        "«Le ha rozado el retrovisor y se ha tirado usted solo», dice el perito. Nota: {nota}."
+      ],
+      "frases_perito_buena": [
+        "El perito apunta en su libreta: «Caída de manual. Tres vueltas y media, aterrizaje limpio». Nota: {nota}.",
+        "«Esto es arte», murmura el perito, «el jurado puntúa alto». Nota: {nota}."
+      ],
+      "frases_perito_bestia": [
+        "El perito se quita las gafas: «Hombre, esto ya no es teatro, esto es medicina». Nota: {nota}.",
+        "«Ha volado usted más que el ferry de las diez», dice el perito, impresionado. Nota: {nota}."
+      ],
+      "frases_cobras": [
+        "La aseguradora te ingresa {euros} euros de indemnización."
+      ],
+      "frases_pillado": [
+        "El perito saca su carpeta: «Usted ya se tiró ayer en la avenida. Y anteayer en el puerto». Te ha pillado: no cobras y llama a la policía."
+      ],
+      "frases_harto": [
+        "Hoy ya te has tirado demasiadas veces: en la aseguradora ya conocen tu cara. Mañana será otro día."
+      ]
+    }
+  ],
+  "agencia_recados": [
+    {
+      "id": "general",
+      "prob": 70,
+      "poco": 0.4,
+      "a_menudo": 1.6,
+      "max": 3,
+      "radio": 30,
+      "llegar_metros": 12,
+      "horas": 30,
+      "prestigio": 1,
+      "animo": 2,
+      "vecinos": [
+        "Remedios|m",
+        "Anselmo|h",
+        "Puri|m",
+        "Ginés|h",
+        "Charo|m",
+        "Fermín|h"
+      ],
+      "frases_aceptar": [
+        "Le dices a {vecino} que te encargas. «¡Gracias, de verdad!»"
+      ],
+      "frases_hecho": [
+        "{vecino} te da las gracias y {euros} euros por las molestias.",
+        "«Eres un sol», dice {vecino}, y te mete {euros} euros en el bolsillo."
+      ],
+      "frases_caduca": [
+        "{vecino} ya lo ha resuelto por su cuenta. El recado se cierra."
+      ],
+      "frases_dejar": [
+        "Le escribes a {vecino} que no puedes. Lo entiende."
+      ]
+    }
+  ],
+  "encargos_recados": [
+    {
+      "id": "gato_tejado",
+      "tipo": "buscar",
+      "titulo": "El gato que no baja del tejado",
+      "aviso": "{vecino}: mi gato lleva toda la mañana en el tejado, cerca de {lugar}, y no baja.",
+      "donde": [
+        "casa",
+        "tienda",
+        "comida"
+      ],
+      "sonido": "mascota_gato",
+      "cosa": "el gato",
+      "encontrar": "Subes por la escalera de mano y bajas con el gato en brazos.",
+      "volver": true,
+      "pago_min": 20,
+      "pago_max": 50
+    },
+    {
+      "id": "abuela_perdida",
+      "tipo": "buscar",
+      "titulo": "La abuela que salió a por el pan",
+      "aviso": "{vecino}: mi madre salió a por el pan hace dos horas y no vuelve. Suele ir por {lugar}.",
+      "donde": [
+        "monumento",
+        "tienda",
+        "comida"
+      ],
+      "sonido": "go_abuela",
+      "cosa": "la abuela despistada",
+      "encontrar": "La encuentras dando de comer a las palomas: «¡Ay, que se me ha ido el santo al cielo!». La acompañas de vuelta.",
+      "volver": true,
+      "pago_min": 30,
+      "pago_max": 70
+    },
+    {
+      "id": "llevar_compra",
+      "tipo": "llevar",
+      "titulo": "Llevarle la compra a quien no puede",
+      "aviso": "{vecino}: tengo la pierna escayolada. ¿Me traes la compra? Está pagada en {lugar}.",
+      "desde": [
+        "tienda"
+      ],
+      "encontrar": "Recoges dos bolsas llenas y una barra de pan.",
+      "pago_min": 15,
+      "pago_max": 35
+    },
+    {
+      "id": "llevar_medicinas",
+      "tipo": "llevar",
+      "titulo": "Las medicinas del vecino",
+      "aviso": "{vecino}: ¿me recoges las medicinas? Están encargadas en {lugar}.",
+      "desde": [
+        "farmacia"
+      ],
+      "encontrar": "La farmacéutica te da una bolsita con el nombre apuntado.",
+      "pago_min": 15,
+      "pago_max": 30
+    },
+    {
+      "id": "mudanza",
+      "tipo": "cargar",
+      "titulo": "Echar una mano en una mudanza",
+      "aviso": "{vecino}: me mudo hoy y el camión no espera. Las cajas están en la acera, junto a {lugar}.",
+      "donde": [
+        "casa"
+      ],
+      "sonido": "carga_cajas",
+      "cosa": "una caja de la mudanza",
+      "n": 4,
+      "encontrar": "La última caja entra en el camión. El conductor pita en señal de despedida.",
+      "pago_min": 40,
+      "pago_max": 90
+    },
+    {
+      "id": "perro_paseo",
+      "tipo": "buscar",
+      "titulo": "El perro que se soltó en el paseo",
+      "aviso": "{vecino}: se me ha soltado el perro por {lugar}. Ladra mucho, lo oirás.",
+      "donde": [
+        "monumento",
+        "comida"
+      ],
+      "sonido": "mascota_perro",
+      "cosa": "el perro",
+      "encontrar": "Le coges de la correa y te lame la mano.",
+      "volver": true,
+      "pago_min": 25,
+      "pago_max": 55
+    }
+  ],
+  "rituales_turno": [
+    {
+      "id": "general",
+      "prob": 35,
+      "a_menudo": 1.8,
+      "poco": 0.4,
+      "rel_gana": 8,
+      "rel_pierde": 2,
+      "rel_max": 100,
+      "umbral": 40,
+      "animo": 3,
+      "invitan_pct": 30,
+      "invitan_animo": 4,
+      "espera_min": 90,
+      "senal_min": 1.5,
+      "senal_max": 4.5,
+      "ventana": 0.8,
+      "rival_min": 0.35,
+      "rival_max": 0.75,
+      "rondas": 3,
+      "ritmo_seg": 6,
+      "compas_seg": 0.8,
+      "compas_golpes": 8,
+      "compas_margen": 0.18,
+      "frases_aviso": [
+        "Al acabar el turno, tus compañeros te proponen {nombre}. Si te apuntas, en el móvil, Encargos y oficios: te esperan {min} minutos."
+      ],
+      "frases_propuesta": [
+        "Tus compañeros te miran: «{nombre}. ¿Te apuntas?»"
+      ],
+      "frases_gana": [
+        "¡Has ganado! Los compañeros te dan palmadas en la espalda."
+      ],
+      "frases_pierde": [
+        "Has perdido. Las risas se oyen hasta en la calle, pero ya eres de la cuadrilla."
+      ],
+      "frases_no": [
+        "Les dices que hoy no. «Otro día», contestan."
+      ],
+      "frases_invitan": [
+        "Tus compañeros te invitan a algo al salir. Da gusto trabajar así."
+      ],
+      "frases_relacion": [
+        "Relación con los compañeros de este oficio: {n} de 100."
+      ]
+    }
+  ],
+  "rituales_oficio": [
+    {
+      "id": "cafe",
+      "nombre": "la apuesta del café",
+      "juego": "senal",
+      "oficios": [],
+      "intro": "Cuando pite la cafetera, Intro: quien llegue el último paga la ronda.",
+      "sonido": "go_moneda",
+      "fondo": "charla",
+      "objetivo": 0,
+      "apuesta": 6,
+      "premio": 0
+    },
+    {
+      "id": "carretillas",
+      "nombre": "la carrera de carretillas",
+      "juego": "ritmo",
+      "oficios": [
+        "jornada:",
+        "taller:",
+        "oficio:"
+      ],
+      "intro": "Flecha izquierda y derecha, alternando, para empujar la carretilla hasta el final del muelle antes que nadie.",
+      "sonido": "",
+      "fondo": "amb_puerto",
+      "objetivo": 20,
+      "apuesta": 0,
+      "premio": 15
+    },
+    {
+      "id": "pesca",
+      "nombre": "el concurso de pesca entre turnos",
+      "juego": "senal",
+      "oficios": [
+        "jornada:marinero",
+        "jornada:jornalero",
+        "oficio:",
+        "museo:"
+      ],
+      "intro": "Con la caña en el agua: cuando notes el tirón, Intro. Quien saque más peces, gana.",
+      "sonido": "go_moneda",
+      "fondo": "amb_mar",
+      "objetivo": 0,
+      "apuesta": 0,
+      "premio": 20
+    },
+    {
+      "id": "silbido",
+      "nombre": "el silbido del capataz",
+      "juego": "orden",
+      "oficios": [
+        "jornada:minero",
+        "jornada:",
+        "taller:"
+      ],
+      "intro": "El capataz silba una serie; repítela con las flechas. Quien más aguante, gana el bocadillo.",
+      "sonido": "",
+      "fondo": "",
+      "objetivo": 3,
+      "apuesta": 0,
+      "premio": 10
+    }
+  ],
+  "asignaturas_cortas": [
+    {
+      "id": "general",
+      "aprobado_pct": 60,
+      "repetir_dias": 1,
+      "retorica_pct": 30,
+      "derecho_pct": 25,
+      "quimica_coste": 15,
+      "quimica_horas": 1,
+      "guia_min": 40,
+      "guia_max": 110,
+      "guia_horas": 2,
+      "musica_min": 15,
+      "musica_max": 70,
+      "musica_horas": 1,
+      "prestigio": 1,
+      "tipos_guia": [
+        "monumento"
+      ],
+      "tipos_musica": [
+        "taberna",
+        "bar",
+        "comida"
+      ],
+      "frases_aprueba": [
+        "¡Aprobad[o|a]! El profesor firma tu hoja: {nombre} es tuya."
+      ],
+      "frases_suspende": [
+        "Esta vez no. «Vuelva otro día, que se nota que puede», dice el profesor."
+      ],
+      "frases_alegato": [
+        "Te levantas y hablas como te enseñaron en Retórica: pausas, mirada al tribunal y una historia que se entiende. La sala se queda en silencio.",
+        "Tu alegato empieza flojo y acaba como en las películas. Hasta la fiscal toma notas."
+      ],
+      "frases_quimica": [
+        "En el laboratorio mezclas alcohol, vendas y una pomada de tu receta. Botiquín casero listo."
+      ],
+      "frases_guia": [
+        "Un grupo de turistas te sigue de monumento en monumento. Les cuentas la historia de Puerto Bravo en su idioma y te dan {euros} euros de propina."
+      ],
+      "frases_musica": [
+        "Coges la guitarra del local y tocas un rato. La gente acompaña con palmas y el bote se llena: {euros} euros."
+      ]
+    }
+  ],
+  "asignaturas_sueltas": [
+    {
+      "id": "retorica",
+      "nombre": "Retórica",
+      "profesor": "la profesora Montalbán",
+      "efecto": "retorica",
+      "juego": "preguntas",
+      "precio": 180,
+      "horas": 2,
+      "intro": "Un examen corto sobre cómo convencer a quien te escucha.",
+      "abre": "Un alegato final en tu juicio que rebaja la pena.",
+      "preguntas": [
+        {
+          "p": "¿Qué conviene hacer antes de lo más importante de un discurso?",
+          "r": [
+            "Una pausa",
+            "Gritar",
+            "Cambiar de tema"
+          ],
+          "ok": 0
+        },
+        {
+          "p": "Para convencer a un tribunal, ¿qué funciona mejor?",
+          "r": [
+            "Una historia que se entienda",
+            "Insultar a la fiscal",
+            "Hablar muy deprisa"
+          ],
+          "ok": 0
+        },
+        {
+          "p": "¿Dónde se mira al hablar en público?",
+          "r": [
+            "Al suelo",
+            "A quien te escucha",
+            "Al techo"
+          ],
+          "ok": 1
+        },
+        {
+          "p": "Un buen final de discurso...",
+          "r": [
+            "Repite la idea principal",
+            "Se olvida",
+            "Cuenta un chiste verde"
+          ],
+          "ok": 0
+        },
+        {
+          "p": "Si no sabes una respuesta, lo mejor es...",
+          "r": [
+            "Inventarla",
+            "Reconocerlo con calma",
+            "Irte"
+          ],
+          "ok": 1
+        }
+      ]
+    },
+    {
+      "id": "derecho",
+      "nombre": "Derecho práctico",
+      "profesor": "el profesor Ibarra",
+      "efecto": "derecho",
+      "juego": "preguntas",
+      "precio": 220,
+      "horas": 2,
+      "intro": "Preguntas sobre multas, recursos y tus derechos.",
+      "abre": "Las multas te salen más baratas: sabes recurrirlas.",
+      "preguntas": [
+        {
+          "p": "Te ponen una multa que crees injusta. ¿Qué haces?",
+          "r": [
+            "Romperla",
+            "Recurrirla por escrito",
+            "Pagar el doble"
+          ],
+          "ok": 1
+        },
+        {
+          "p": "¿Qué plazo hay que vigilar en un recurso?",
+          "r": [
+            "El de presentación",
+            "El del bar",
+            "Ninguno"
+          ],
+          "ok": 0
+        },
+        {
+          "p": "Si te detienen, tienes derecho a...",
+          "r": [
+            "Un abogado",
+            "Un helado",
+            "Nada"
+          ],
+          "ok": 0
+        },
+        {
+          "p": "Pagar una multa pronto suele...",
+          "r": [
+            "Tener descuento",
+            "Costar más",
+            "Ser ilegal"
+          ],
+          "ok": 0
+        }
+      ]
+    },
+    {
+      "id": "quimica",
+      "nombre": "Química",
+      "profesor": "la doctora Salcedo",
+      "efecto": "quimica",
+      "juego": "orden",
+      "precio": 200,
+      "horas": 2,
+      "intro": "En el laboratorio, cada reactivo suena distinto: escucha el orden en que se echan y repítelo con las flechas.",
+      "abre": "En el laboratorio de la universidad puedes preparar un botiquín casero.",
+      "objetivo": 3,
+      "sonidos": []
+    },
+    {
+      "id": "idiomas",
+      "nombre": "Idiomas para el turismo",
+      "profesor": "el profesor Whitaker",
+      "efecto": "idiomas",
+      "juego": "preguntas",
+      "precio": 160,
+      "horas": 2,
+      "intro": "Un examen corto de frases útiles para atender a turistas.",
+      "abre": "En los monumentos puedes hacer de guía para turistas extranjeros.",
+      "preguntas": [
+        {
+          "p": "«Where is the beach?» quiere decir...",
+          "r": [
+            "¿Dónde está la playa?",
+            "¿Qué hora es?",
+            "¿Cuánto cuesta?"
+          ],
+          "ok": 0
+        },
+        {
+          "p": "«Merci beaucoup» es...",
+          "r": [
+            "Muchas gracias",
+            "Buenas noches",
+            "Lo siento"
+          ],
+          "ok": 0
+        },
+        {
+          "p": "«Wie viel kostet das?» pregunta...",
+          "r": [
+            "Cuánto cuesta",
+            "Dónde vives",
+            "Qué día es"
+          ],
+          "ok": 0
+        },
+        {
+          "p": "«Obrigado» se dice en...",
+          "r": [
+            "Portugués",
+            "Ruso",
+            "Inglés"
+          ],
+          "ok": 0
+        }
+      ]
+    },
+    {
+      "id": "musica",
+      "nombre": "Música y ritmo",
+      "profesor": "la maestra Lozano",
+      "efecto": "musica",
+      "juego": "compas",
+      "precio": 140,
+      "horas": 2,
+      "intro": "Sigue el compás: Intro a cada golpe del metrónomo, ni antes ni después.",
+      "abre": "En bares y tabernas puedes tocar un rato a cambio de las propinas.",
+      "sonido": "go_moneda",
+      "objetivo": 8
+    }
+  ],
+  "carreras_ilegales": [
+    {
+      "id": "general",
+      "prob": 45,
+      "muchas": 1.8,
+      "pocas": 0.4,
+      "desde": 22,
+      "hasta": 4,
+      "aviso": 20,
+      "radio_salida": 25,
+      "puntos": 4,
+      "tramo_min": 180,
+      "tramo_max": 650,
+      "radio_punto": 16,
+      "apuesta_min": 100,
+      "apuesta_max": 600,
+      "rivales_min": 1,
+      "rivales_max": 3,
+      "policia_pct": 15,
+      "mucha": 2.0,
+      "poca": 0.4,
+      "busqueda": 1,
+      "fama": 3,
+      "sin_coche_seg": 12,
+      "rechazo_min": 20,
+      "tipos_siempre": [
+        "taller"
+      ],
+      "lugares_quedada": [],
+      "frases_mensaje": [
+        "Mensaje sin firma: «Esta noche hay carrera en {lugar}, a partir de las {hora}. Trae algo que corra.»",
+        "Te escriben desde un número que no conoces: «{lugar}, esta noche desde las {hora}. Se apuesta fuerte.»"
+      ],
+      "frases_propuesta": [
+        "Hay motores rugiendo y gente alrededor. {rivales} te miran: «¿Corres? El bote es de {euros} euros cada uno.»"
+      ],
+      "frases_salida": [
+        "Alguien levanta los brazos en medio de la calle. Tres, dos, uno... ¡ya!"
+      ],
+      "frases_punto": [
+        "Punto {n} de {de}. Vas {puesto}."
+      ],
+      "frases_policia": [
+        "¡Sirenas! Una patrulla se ha unido a la fiesta."
+      ],
+      "frases_gana": [
+        "¡Llegas primer[o|a]! Te llevas el bote: {euros} euros. {rival} escupe al suelo: «La próxima es mía».",
+        "¡Ganas! La gente grita tu nombre y {rival} te da la mano de mala gana. Bote: {euros} euros."
+      ],
+      "frases_pierde": [
+        "Llegas {puesto}. {rival} se lleva el bote y te guiña un ojo.",
+        "{rival} cruza la meta antes que tú. Llegas {puesto}; el dinero se queda en otro bolsillo."
+      ],
+      "frases_abandona": [
+        "Abandonas la carrera. Tu apuesta se queda en el bote."
+      ],
+      "frases_no": [
+        "Dices que esta noche no. Alguien se ríe; otra vez será."
+      ]
+    }
+  ],
+  "pilotos_ilegales": [
+    {
+      "id": "rayo",
+      "nombre": "Toni",
+      "genero": "h",
+      "apodo": "el Rayo",
+      "coche": "un deportivo amarillo con el escape trucado",
+      "velocidad": 22
+    },
+    {
+      "id": "nieves",
+      "nombre": "Nieves",
+      "genero": "m",
+      "apodo": "la Bala",
+      "coche": "un compacto bajado que suena como un avispero",
+      "velocidad": 23
+    },
+    {
+      "id": "mecha",
+      "nombre": "Ramiro",
+      "genero": "h",
+      "apodo": "Mecha",
+      "coche": "una berlina vieja con un motor que no es suyo",
+      "velocidad": 20
+    },
+    {
+      "id": "loba",
+      "nombre": "Sandra",
+      "genero": "m",
+      "apodo": "la Loba",
+      "coche": "una moto deportiva negra",
+      "velocidad": 25
+    },
+    {
+      "id": "chino",
+      "nombre": "Matías",
+      "genero": "h",
+      "apodo": "el Chino",
+      "coche": "un coupé rojo con luces bajo el chasis",
+      "velocidad": 21
+    },
+    {
+      "id": "reina",
+      "nombre": "Valeria",
+      "genero": "m",
+      "apodo": "la Reina del Puerto",
+      "coche": "un clásico restaurado que ruge como un barco",
+      "velocidad": 24
+    }
+  ]
+}

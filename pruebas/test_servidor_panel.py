@@ -190,7 +190,9 @@ def test_cada_ventana_y_dialogo_se_maneja_con_teclado_sin_choques(ventana, wxapp
     # --- la ventana principal: sin errores y sin avisos
     problemas = revisar_teclado(ventana)
     assert not problemas, informe(problemas)
-    assert ventana.cuaderno.GetPageCount() == 5 and [ventana.cuaderno.GetPageText(n) for n in range(5)] == ["Estado", "Jugadores", "Cuentas", "Invitaciones", "Registro"]
+    # la sexta, la calle y la temporada, desde la 1.8.3 (servidor/social.py)
+    assert ventana.cuaderno.GetPageCount() == 6 and [ventana.cuaderno.GetPageText(n) for n in range(6)] == ["Estado", "Jugadores", "Cuentas", "Invitaciones", "Registro",
+                                                                                                         "Calle y temporada"]
     assert wx.Window.FindFocus() is None or True                 # sin mostrar la ventana no hay foco que comprobar
     # solo controles nativos, cada uno con su ayuda para Control+H
     def todos(w):
