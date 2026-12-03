@@ -240,3 +240,125 @@ def test_arranque_comprueba_juego_antes_de_componentes_y_comunidad_no_bloquea(ro
     MA.comprobar_arranque(app)
     assert orden == ['juego', 'componentes', 'comunidad']
     assert app.act_aviso is None and app.act_sin_red == 'Sin versión disponible'
+
+
+def _preparar_bucle_componentes(robot, monkeypatch, tmp_path, *, principal='actual',
+                               consultar=True, instalar=True, fuera=(), desactivado=False):
+    from juego import VERSION, config
+    from pruebas.test_actualizador import _manifiesto
+    aislar(monkeypatch, tmp_path)
+    app = robot.app
+    app.cfg.archivo = str(tmp_path / 'opciones.pbc')
+    opciones = dict(act_auto=principal != 'apagada', act_instalar_solo=False,
+                    comp_auto=consultar, comp_instalar_solo=instalar,
+                    comp_sin_interes=list(fuera), act_fuente='github')
+    for k, v in opciones.items():
+        app.cfg[k] = v
+    config.Config.guardar(app.cfg)
+    app.cfg = config.Config(app.cfg.archivo)
+    assert all(app.cfg[k] == v for k, v in opciones.items())
+    app.act_claves = (PUBLICA,)
+    archivo = tmp_path / 'data/mods/reparacion.json'
+    m, contenido = paquete()
+    if desactivado:
+        abrir = red(m, contenido)
+        c = C.consultar('github', abrir=abrir, claves=(PUBLICA,))['mod-reparacion']
+        C.instalar(c, abrir=abrir)
+        archivo.rename(str(archivo) + '.desactivado')
+    flujo = io.BytesIO()
+    with zipfile.ZipFile(flujo, 'w') as z:
+        z.writestr('data/mods/reparacion.json', '{"nombre":"Actualizado"}')
+        z.writestr('data/idiomas/en/reparacion.json', '{"hello":"updated"}')
+    contenido = flujo.getvalue()
+    m['componentes'][0].update(version=4, size=len(contenido), sha256=hashlib.sha256(contenido).hexdigest())
+    m.pop(A.CAMPO_FIRMA)
+    m[A.CAMPO_FIRMA] = base64.b64encode(ed25519.firmar(SEMILLA, A.serializar_canonico(m))).decode()
+    version = _manifiesto('99.0.0' if principal == 'nueva' else VERSION)
+    pedidos = []
+    def abrir(url, *args, **kwargs):
+        pedidos.append(url)
+        if url.endswith('version.json'):
+            if principal == 'fallo':
+                raise OSError('Fallo aislado de la lista de versiones')
+            return io.BytesIO(json.dumps(version).encode())
+        return io.BytesIO(contenido if url.endswith('.zip') else json.dumps(m).encode())
+    app.act_abrir = abrir
+    return archivo, pedidos
+
+
+@pytest.mark.parametrize('principal', ['actual', 'fallo', 'apagada', 'nueva'])
+def test_bucle_real_instala_componentes_sin_actualizacion_principal(robot, monkeypatch, tmp_path, principal):
+    from juego import menus_actualizar as MA
+    archivo, pedidos = _preparar_bucle_componentes(robot, monkeypatch, tmp_path, principal=principal)
+    app = robot.app
+    base = app.pila[-1]
+    assert isinstance(base, Menu) and len(app.pila) == 1
+    MA.comprobar_arranque(app)
+    assert app.comp_aviso == 1 and not archivo.exists()
+    assert (getattr(app, 'act_aviso', None) is not None) == (principal == 'nueva')
+    robot.frames(4)
+    assert json.loads(archivo.read_text(encoding='utf-8')) == {'nombre': 'Actualizado'}
+    assert C.instalados()['mod-reparacion'] == 4
+    assert app.comp_aviso == 0 and app.activo and app.pila == [base]
+    assert sum(u.endswith('.zip') for u in pedidos) == 1
+    if principal == 'apagada':
+        assert not any(u.endswith('version.json') for u in pedidos)
+    antes = list(pedidos)
+    robot.frames(5)
+    assert pedidos == antes
+
+
+@pytest.mark.parametrize('motivo', ['consulta_apagada', 'instalacion_apagada', 'categoria_excluida'])
+def test_bucle_real_respeta_opciones_guardadas_de_componentes(robot, monkeypatch, tmp_path, motivo):
+    from juego import menus_actualizar as MA
+    archivo, pedidos = _preparar_bucle_componentes(robot, monkeypatch, tmp_path,
+        consultar=motivo != 'consulta_apagada', instalar=motivo != 'instalacion_apagada',
+        fuera=['mod'] if motivo == 'categoria_excluida' else [])
+    app = robot.app
+    base = app.pila[-1]
+    MA.comprobar_arranque(app)
+    robot.frames(4)
+    assert app.activo and app.pila == [base] and not archivo.exists()
+    assert 'mod-reparacion' not in C.instalados()
+    assert not any(u.endswith('.zip') for u in pedidos)
+    if motivo == 'consulta_apagada':
+        assert not any(u.endswith('componentes.json') for u in pedidos)
+    elif motivo == 'instalacion_apagada':
+        assert 'Hay componentes nuevos' in robot.dicho()
+
+
+@pytest.mark.parametrize('partida', [False, True])
+def test_bucle_componentes_espera_menu_principal_sin_perder_cola(robot, monkeypatch, tmp_path, partida):
+    import pygame
+    from juego import menus_actualizar as MA
+    p = robot.nueva_partida() if partida else None
+    archivo, pedidos = _preparar_bucle_componentes(robot, monkeypatch, tmp_path)
+    app = robot.app
+    modal = Menu(app, 'Comprobación de espera', [Opcion('Volver', lambda: app.cerrar())])
+    app.abrir(modal)
+    MA.comprobar_arranque(app)
+    robot.frames(2)
+    assert app.pila[-1] is modal and app.comp_aviso == 1
+    assert not archivo.exists() and not any(u.endswith('.zip') for u in pedidos)
+    robot.tecla(pygame.K_ESCAPE)
+    if p is not None:
+        assert app.pila[-1] is p
+        robot.frames(2)
+        assert not archivo.exists() and app.comp_aviso == 1
+        app.volver_al_menu()
+    robot.frames(3)
+    assert app.partida is None and len(app.pila) == 1
+    assert json.loads(archivo.read_text(encoding='utf-8')) == {'nombre': 'Actualizado'}
+    assert sum(u.endswith('.zip') for u in pedidos) == 1
+
+
+def test_bucle_auto_actualiza_mod_desactivado_sin_activarlo(robot, monkeypatch, tmp_path):
+    from juego import menus_actualizar as MA
+    archivo, pedidos = _preparar_bucle_componentes(robot, monkeypatch, tmp_path, desactivado=True)
+    MA.comprobar_arranque(robot.app)
+    robot.frames(3)
+    assert not archivo.exists()
+    with open(str(archivo) + '.desactivado', encoding='utf-8') as f:
+        assert json.load(f) == {'nombre': 'Actualizado'}
+    assert C.instalados()['mod-reparacion'] == 4
+    assert sum(u.endswith('.zip') for u in pedidos) == 1
