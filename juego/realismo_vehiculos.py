@@ -109,6 +109,8 @@ def reparar_con_componentes(p, v, cantidad=None):
 
 
 def guardar_vehiculo(v, d, movimiento=False):
+    from . import agua_libre
+    agua_libre.guardar_vehiculo(v, d)
     from .vehiculos_delincuentes_policia import guardar_vehiculo as delitos
     delitos(v, d)
     if getattr(v, "conversion_reference", None) == "helicoptero_policia":
@@ -183,6 +185,8 @@ def cargar_vehiculo(v, d, movimiento=False):
                 setattr(v,k,max(0.,float(n)))
         if m.get("fase") in ("tierra","vuelo","despegue","aterrizando","sin_motor"):
             v.fase = m["fase"]
+    from . import agua_libre
+    agua_libre.cargar_vehiculo(v, d)
 
 
 def _aire(p, v):

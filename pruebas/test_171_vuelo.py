@@ -223,7 +223,7 @@ def test_la_avioneta_necesita_pista_o_es_un_aterrizaje_forzoso(robot, datos_de_s
     assert j.veh is v2 and "No puedes posarte sobre el mar" in robot.dicho()
 
 
-def test_con_el_vuelo_real_apagado_todo_es_como_antes(robot, datos_de_serie):
+def test_vuelo_sencillo_despega_antes_de_volar_y_conserva_los_viajes(robot, datos_de_serie):
     robot.app.vuelo_en_pruebas = True
     p = _empezar(robot)
     p.cfg["vuelo_real"] = False
@@ -231,13 +231,14 @@ def test_con_el_vuelo_real_apagado_todo_es_como_antes(robot, datos_de_serie):
     v, campo = _aparato(p)
     assert not p.vuelo_real()
     robot.frames(3)
-    assert robot.app.mez.altura == 35.0                          # siempre a la misma altura
+    assert robot.app.mez.altura == 0 and v.fase == "tierra" and not p.en_el_aire()
     v.rumbo = 0.0
     y0 = v.y
     robot.frames(60, mantener=(pygame.K_UP,))
-    assert v.y > y0 + 10 and getattr(v, "fase", None) is None and getattr(v, "queroseno", None) is None
-    robot.frames(30, mantener=(pygame.K_d,))                     # la D no hace nada
-    assert getattr(v, "alt", None) is None
+    assert v.y > y0 + 10 and v.fase == "vuelo" and v.queroseno == 100
+    assert p.en_el_aire() and robot.app.mez.altura == 35.0
+    robot.frames(30, mantener=(pygame.K_d,))                     # ya en vuelo sencillo, conserva la altura nominal
+    assert v.alt == 35.0
     v.x, v.y, v.vel = campo.x, campo.y, 0.0
     robot.frames(15)
     robot.tecla(pygame.K_RETURN)
@@ -247,7 +248,7 @@ def test_con_el_vuelo_real_apagado_todo_es_como_antes(robot, datos_de_serie):
     assert p.mundo.id == "monteferro" and j.veh is v            # el salto de siempre
     v.vel = 0.0
     robot.tecla(pygame.K_f)
-    assert j.veh is None
+    assert _hasta(robot, lambda: j.veh is None, 20)              # también se posa físicamente antes de salir
     # y sin pedirlo en las pruebas, también: las pruebas de antes siguen comprobando lo de antes
     robot.app.vuelo_en_pruebas = False
     p.cfg["vuelo_real"] = True

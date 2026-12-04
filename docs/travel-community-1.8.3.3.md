@@ -1,0 +1,29 @@
+# Flight and water travel in community 1.8.3.3
+
+This update builds on Puerto Bravo 1.8.3 and our community 1.8.3.2. The new cheats are separate, saved, local-game options and start off.
+
+## Vehicles in the air
+
+Press **D** while aboard an aircraft, or a vehicle using **Fly with any vehicle**, to begin takeoff. A stopped engine, empty required fuel tank or broken machinery can prevent takeoff. The vehicle counts as grounded until it actually gains height, and becomes grounded again after landing. In flight, D climbs and A descends; the arrow keys continue to steer and accelerate.
+
+In **Options → Movement**, choose **Vehicle descent with F**. Safe landing is the default and retains the normal landing approach. Free drop lets the vehicle fall at its current position and momentum. Without the appropriate protection, a crash can destroy the vehicle, damage nearby people and vehicles, and leave burning wreckage. Occupied-vehicle protection follows the player: it does not remain on a vehicle after the player leaves.
+
+Existing mounted weapons and thrown explosives retain their ammunition, ownership and consequences while flying. Mines dropped from altitude arm after reaching the ground; attached mines retain their own fuse and attachment rules. Weapon range cheats do not turn a physical vehicle impact into a map-wide collision.
+
+## Sailing, diving and swimming
+
+**Sail with any vehicle** lets the vehicle you occupy depart from a pier and dock at a connected port. The same physical vehicle travels with you, retaining its identity and condition. Normal boats can sail without this cheat.
+
+With **Submerge the occupied vehicle**, press **X** while on the water to dive or return to the surface. The player's air, scuba equipment and separately enabled survival cheats still matter. X keeps its ordinary vehicle-tool function on dry land.
+
+Piers also offer swimming without a boat. Move away deliberately after entering the water; swimming back to a pier returns you to shore. Converting an occupied vehicle into money at sea leaves you swimming at that location. It does not rescue you to port. Swimming, diving and vehicle depth are preserved by saves.
+
+## Jetpacks and personal flight
+
+Buy a **jetpack** at a nautical shop for 150,000 in-game euros. Open **I → Tools and equipment** to take off or manage it. It has its own fuel tank, refilled at a nautical shop or with a fuel can. A full tank provides about 33 minutes of powered movement, or up to 24 kilometres at the base speed. These are game balance values. Normal hunger, thirst and fatigue settings still apply. The jetpack grants no protection from attacks.
+
+The separate **Fly without a vehicle or jetpack** cheat offers unassisted flight from the same inventory category. The arrow keys move you, **D** climbs, **A** descends and **F** begins landing. Fuel exhaustion or disabling the flight cheat starts a descent. Your actual position and height matter for attacks and hazards.
+
+On-foot players can use local road exits. At an airport or helipad, the personal-flight menu offers journeys to actual destinations; jetpack fuel and travel time apply, including airborne road crossings. A journey beyond the remaining fuel range cannot start. These journeys preserve the character's identity and flight state without inventing a vehicle. Land before entering ground-level buildings.
+
+Existing saves remain readable. The author's separate installation and its update channel are unchanged.

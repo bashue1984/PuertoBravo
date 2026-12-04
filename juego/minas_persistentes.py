@@ -184,11 +184,11 @@ def attack(p, a):
     state = _state(p, True)
     state["next_id"] += 1
     from .riesgos_persistentes import mine_observed
-    landing = state["clock"] + (0 if carrier else math.sqrt(2 * z / 9.81))
+    landing = state["clock"] + (0 if carrier else math.sqrt(2 * max(0., z) / 9.81))
     from .defensa_propia import legitima
     from .trucos_armas import alcance_impacto
     defensa = legitima(p, carrier if carrier is not None else p.objetivo)
-    row = {"id": state["next_id"], "x": x, "y": y, "z": z if carrier else 0.0,
+    row = {"id": state["next_id"], "x": x, "y": y, "z": z if carrier or z < 0 else 0.0,
            "placed_at": state["clock"], "land_at": landing, "arm_at": landing + ARM_SECONDS,
            "blame": bool(mine_observed(p, x, y, alt=z)),
            "carrier": _carrier_token(p, carrier) if carrier else None, "defensa_uso": defensa,
@@ -567,7 +567,7 @@ def load(p, saved):
             values = [_number(row.get(k), -1) for k in ("x", "y", "z", "placed_at", "land_at", "arm_at")]
             x, y, z, placed, landed, armed = values
             if not (0 <= x <= scene.ancho and 0 <= y <= scene.alto
-                    and z >= 0 and 0 <= placed <= landed <= armed):
+                    and (z >= 0 or scene.tipo == "mar" and z >= -1000) and 0 <= placed <= landed <= armed):
                 continue
             token = _stored_token({"player_mine_carrier": row.get("carrier")})
             if token:

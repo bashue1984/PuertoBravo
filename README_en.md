@@ -1,8 +1,10 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Community edition — source version 1.8.3.2, based on official 1.8.3.**
+**Community edition — source version 1.8.3.3, based on official 1.8.3.**
 
 This is the full English manual for the [bashue1984 community fork](https://github.com/bashue1984/PuertoBravo). Puerto Bravo was created by **Héctor J. Benítez Corredera (hxebolax)**; the [original project](https://github.com/hxebolax/PuertoBravo), its author credit and its license are preserved.
+
+**New in this source version:** [vehicle flight, free drop, water travel and jetpacks](docs/travel-community-1.8.3.3.md). Download the version shown on the published release; source changes may be ahead of that release.
 
 **[Download published Windows builds from this community repository's Releases page](https://github.com/bashue1984/PuertoBravo/releases).** If no release is listed, a packaged build is not yet available.
 
@@ -14,7 +16,7 @@ Links below to hxebolax's issue tracker and Mastodon account are the original pr
 
 > *Este README también está en español: [léelo en español](README_es.md).*
 
-An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese and Polish, and fully accessible. It is played by ear alone: with the keyboard or with an Xbox or PlayStation controller, and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community edition 1.8.3.2, based on official version 1.8.3.
+An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese and Polish, and fully accessible. It is played by ear alone: with the keyboard or with an Xbox or PlayStation controller, and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community edition 1.8.3.3, based on official version 1.8.3.
 
 It is an original game. Its city, its story, its characters and its music are its own.
 

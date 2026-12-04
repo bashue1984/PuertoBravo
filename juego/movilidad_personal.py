@@ -1,0 +1,555 @@
+"""Local, physical on-foot flight; the jetpack is equipment, free flight a cheat.
+
+Partida owns the player and clock. This module never creates a carrier vehicle,
+changes a shared model, or teleports a landing. Explicit routes use its clock.
+"""
+import math
+
+import pygame
+
+from .i18n import tr
+from .menus import Opcion
+
+CHEAT = "vuelo_personal"
+JETPACK = "jetpack"
+PRICE = 150000
+REFUEL_PRICE = 1200
+MAX_ALT = 300.0
+CLEARANCE = 12.0
+SPEED = 12.0
+ASCENT = 6.0
+DESCENT = 4.0
+FUEL_RATE = .05
+
+
+def _numero(value, default=0.0, maximum=MAX_ALT):
+    try:
+        value = float(value) if not isinstance(value, bool) else default
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return min(maximum, max(0.0, value)) if math.isfinite(value) else default
+
+
+def _nuevo(p):
+    return dict(modo="", fase="tierra", alt=0.0, combustible=0.0,
+                mapa=p.mundo.id, x=p.j.x, y=p.j.y)
+
+
+def iniciar(p):
+    _silencio(p)
+    p._movilidad_personal = _nuevo(p)
+    p._movilidad_jugador = p.j
+    p._movilidad_credito = None
+
+
+def _estado(p):
+    if not isinstance(getattr(p, "_movilidad_personal", None), dict):
+        iniciar(p)
+    return p._movilidad_personal
+
+
+def _local(p):
+    return (not p.en_servidor and not p.online_activo() and not p.es_anfitrion()
+            and getattr(p.app, "enlace", None) is None)
+
+
+def _interior(p):
+    escena = getattr(p, "_combate_interior", None)
+    return bool(p.interior or escena and getattr(escena, "_contexto", None) is not None)
+
+
+def activo(p):
+    s = getattr(p, "_movilidad_personal", {})
+    return bool(s.get("modo") and getattr(p, "_movilidad_jugador", None) is p.j
+                and not p.j.veh and p.j.salud > 0 and not p.caida
+                and not _interior(p) and s.get("mapa") == p.mundo.id)
+
+
+def altura(p):
+    return _numero(p._movilidad_personal.get("alt")) if activo(p) else 0.0
+
+
+def _silencio(p):
+    canal = getattr(p, "_movilidad_canal", None)
+    if canal is not None:
+        canal.parar()
+    p._movilidad_canal = None
+
+
+def _terminar(p):
+    s = _estado(p)
+    s.update(modo="", fase="tierra", alt=0.0, mapa=p.mundo.id, x=p.j.x, y=p.j.y)
+    p._movilidad_credito = None
+    _silencio(p)
+
+
+def silenciar(p):
+    """Release only our loop; preserve the flight state while a menu is open."""
+    _silencio(p)
+
+
+def guardar(p):
+    s = _estado(p)
+    if (getattr(p, "_movilidad_jugador", None) is not p.j or p.j.veh
+            or p.j.salud <= 0 or p.caida or _interior(p) or s["mapa"] != p.mundo.id):
+        _terminar(p)
+    return dict(s, x=p.j.x, y=p.j.y, mapa=p.mundo.id)
+
+
+def cargar(p, data, *, original_jugador=None):
+    iniciar(p)
+    if not isinstance(data, dict):
+        return
+    s = p._movilidad_personal
+    s["combustible"] = _numero(data.get("combustible"), maximum=100.0)
+    modo = data.get("modo")
+    restaurar_punto = False
+    try:
+        x, y = float(data.get("x")), float(data.get("y"))
+        finito = math.isfinite(x) and math.isfinite(y)
+        dentro = finito and 0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto
+        mismo_punto = dentro and math.hypot(x - p.j.x, y - p.j.y) < .1
+        if isinstance(original_jugador, dict):
+            # The native loader moves a walker out of a building footprint.
+            # Airborne saves may restore that exact point only when both saved
+            # records bind the same finite actor/map coordinates.
+            ox, oy = float(original_jugador.get("x")), float(original_jugador.get("y"))
+            restaurar_punto = bool(dentro and original_jugador.get("mapa") == p.mundo.id
+                                  and math.isfinite(ox) and math.isfinite(oy)
+                                  and x == ox and y == oy
+                                  and (_numero(data.get("alt")) > 0 or _abierto(p, x, y)))
+            mismo_punto = restaurar_punto
+    except (TypeError, ValueError, OverflowError):
+        mismo_punto = False
+    if (not _local(p) or modo not in ("jetpack", "libre") or data.get("mapa") != p.mundo.id
+            or not mismo_punto or p.j.veh or p.j.salud <= 0 or p.caida or _interior(p)):
+        return
+    if modo == "jetpack" and not p.j.objetos.get(JETPACK, 0):
+        return
+    if restaurar_punto:
+        p.j.x, p.j.y = x, y
+    fase = data.get("fase")
+    s.update(modo=modo, alt=_numero(data.get("alt")),
+             fase=fase if fase in ("despegue", "vuelo", "aterrizando") else "aterrizando")
+    if modo == "libre" and not p.truco(CHEAT) or modo == "jetpack" and s["combustible"] <= 0:
+        s["fase"] = "aterrizando"
+    if s["alt"] <= 0 and s["fase"] != "despegue":
+        _terminar(p)
+
+
+def _aviso(p, texto):
+    p.decir(texto, True)
+    return False
+
+
+def requiere_aterrizar(p):
+    """Gate actual ground entry, without affecting phone/inventory menus."""
+    if not activo(p):
+        return False
+    _aviso(p, tr("Land first with F before entering a building or using a ground service."))
+    return True
+
+
+def despegar(p, modo="jetpack"):
+    s = _estado(p)
+    if not _local(p):
+        return _aviso(p, tr("Personal flight is available only in a local game."))
+    if activo(p):
+        return _aviso(p, tr("You are already flying. F starts a safe landing."))
+    if p.j.veh or p.j.salud <= 0 or p.caida or p.transicion or _interior(p):
+        return _aviso(p, tr("Take off on foot, outside, with no vehicle or parachute in use."))
+    from . import equipo_especial
+    if equipo_especial.incapacitado(p, p.j):
+        return _aviso(p, tr("You cannot take off while incapacitated."))
+    if modo == "libre":
+        if not p.truco(CHEAT):
+            return _aviso(p, tr("Enable the separate personal flight cheat first."))
+    elif modo != "jetpack" or not p.j.objetos.get(JETPACK, 0):
+        return _aviso(p, tr("You do not own a jetpack."))
+    elif s["combustible"] <= 0 and not p.truco("combustible_infinito"):
+        return _aviso(p, tr("The jetpack is empty. Refill it at a shop or use a fuel can."))
+    p.parar_paseo()
+    p._fin_agua()
+    p.j.agachado = False
+    p._paso_manual_credito = None
+    p._movilidad_jugador = p.j
+    s.update(modo=modo, fase="despegue", alt=0.0, mapa=p.mundo.id, x=p.j.x, y=p.j.y)
+    # A menu action must return control to the real simulation before takeoff.
+    if p in p.app.pila:
+        while p.app.pila and p.app.pila[-1] is not p:
+            p.app.cerrar(p.app.pila[-1])
+    p.decir(tr("Taking off. Arrows move, D climbs, A descends, F lands safely. W reports height and fuel."), True)
+    return True
+
+
+def aterrizar(p):
+    if not activo(p):
+        return False
+    _estado(p)["fase"] = "aterrizando"
+    p.decir(tr("Descending to land. You can steer towards open ground or water."), True)
+    return True
+
+
+def _agua(p, x, y):
+    return p.mundo.tipo == "mar" or p.mundo.superficie(x, y) == "agua"
+
+
+def _abierto(p, x, y):
+    return (0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto
+            and (_agua(p, x, y) or p.mundo.transitable(x, y)))
+
+
+def _mover(p, dt, teclas):
+    j = p.j
+    if p.cfg["movimiento"] == "brujula":
+        dx = int(pygame.K_RIGHT in teclas) - int(pygame.K_LEFT in teclas)
+        dy = int(pygame.K_UP in teclas) - int(pygame.K_DOWN in teclas)
+        n = math.hypot(dx, dy)
+        if not n:
+            return 0.0
+        dx, dy = dx / n, dy / n
+        j.rumbo = math.degrees(math.atan2(dx, dy)) % 360
+    else:
+        # Native key events turn the character in giro mode; Up/Down travel.
+        av = int(pygame.K_UP in teclas) - .6 * int(pygame.K_DOWN in teclas)
+        rad = math.radians(j.rumbo)
+        dx, dy = math.sin(rad) * av, math.cos(rad) * av
+    vel = SPEED * p.mod_necesidades()
+    ox, oy = j.x, j.y
+    nx = min(p.mundo.ancho, max(0.0, ox + dx * vel * dt))
+    ny = min(p.mundo.alto, max(0.0, oy + dy * vel * dt))
+    if altura(p) >= CLEARANCE or _abierto(p, nx, ny):
+        j.x, j.y = nx, ny
+    distancia = math.hypot(j.x - ox, j.y - oy)
+    j.stats["metros_vuelo_personal"] = j.stats.get("metros_vuelo_personal", 0.0) + distancia
+    return distancia
+
+
+def _tocar(p):
+    x, y = p.j.x, p.j.y
+    agua = _agua(p, x, y)
+    _terminar(p)
+    if agua:
+        from . import agua_libre
+        agua_libre.caer_al_agua(p, x, y, tr("You land in the water."))
+    else:
+        p.son("aterrizaje", vol=.6)
+        p.decir(tr("You have landed. Normal walking controls are restored."), True)
+
+
+def _costes(p, dt):
+    s = _estado(p)
+    if s["modo"] != "jetpack":
+        return
+    if p.truco("combustible_infinito"):
+        s["combustible"] = 100.0
+    else:
+        s["combustible"] = max(0.0, s["combustible"] - FUEL_RATE * dt)
+    # Physical exertion uses player time, so freezing the world does not remove
+    # equipment/survival costs. Existing independent survival choices still win.
+    if p.vida_realista() and not p.truco("sin_necesidades"):
+        p.j.hambre = min(100.0, p.j.hambre + dt * .015)
+        p.j.sed = min(100.0, p.j.sed + dt * .035)
+        p.j.sueno = min(100.0, p.j.sueno + dt * .01)
+
+
+def paso(p, dt):
+    s = _estado(p)
+    if not s["modo"]:
+        return False
+    if (getattr(p, "_movilidad_jugador", None) is not p.j or p.j.veh or p.j.salud <= 0
+            or p.caida or _interior(p) or s["mapa"] != p.mundo.id or not _local(p)):
+        _terminar(p)
+        return False
+    if p.transicion:
+        return True
+    dt = _numero(dt, maximum=.25)
+    if not dt:
+        return True
+    from . import equipo_especial
+    incapacitado = equipo_especial.incapacitado(p, p.j)
+    sin_motor = (s["modo"] == "libre" and not p.truco(CHEAT)
+                 or s["modo"] == "jetpack" and (not p.j.objetos.get(JETPACK, 0)
+                    or s["combustible"] <= 0 and not p.truco("combustible_infinito")))
+    if (sin_motor or incapacitado) and s["fase"] != "aterrizando":
+        aterrizar(p)
+    t = set() if incapacitado else p.app.teclas
+    movimiento = dt
+    credito = getattr(p, "_movilidad_credito", None)
+    flechas = frozenset(t & {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT})
+    if credito and credito["teclas"] == flechas and p.truco("pasos_manuales_libres"):
+        usado = min(movimiento, credito["tiempo"])
+        movimiento -= usado
+        credito["tiempo"] -= usado
+        if credito["tiempo"] <= 1e-9:
+            p._movilidad_credito = None
+    else:
+        p._movilidad_credito = None
+    _mover(p, movimiento, t)
+    if s["fase"] == "despegue":
+        s["alt"] = min(CLEARANCE, s["alt"] + ASCENT * dt)
+        if s["alt"] >= CLEARANCE:
+            s["fase"] = "vuelo"
+    elif s["fase"] == "aterrizando":
+        # Drift physically to the closest walkable point when above a roof.
+        # No snap to punto_libre and no crossing walls at ground height.
+        if not _abierto(p, p.j.x, p.j.y):
+            tx, ty = p.mundo.punto_libre(p.j.x, p.j.y)
+            dx, dy = tx - p.j.x, ty - p.j.y
+            d = math.hypot(dx, dy)
+            if d:
+                av = min(d, SPEED * dt)
+                p.j.x += dx / d * av
+                p.j.y += dy / d * av
+            s["alt"] = max(CLEARANCE, s["alt"] - DESCENT * dt)
+        else:
+            s["alt"] = max(0.0, s["alt"] - DESCENT * dt)
+            if s["alt"] <= 0:
+                _tocar(p)
+                return True
+    elif pygame.K_d in t:
+        s["alt"] = min(MAX_ALT, s["alt"] + ASCENT * dt)
+    elif pygame.K_a in t:
+        s["alt"] = max(CLEARANCE, s["alt"] - ASCENT * dt)
+    _costes(p, dt)
+    if getattr(p, "_movilidad_canal", None) is None and s["alt"] > 0:
+        p._movilidad_canal = p.son("propulsor" if s["modo"] == "jetpack" else "viento_caida", bucle=True, vol=.25)
+    return True
+
+
+def descripcion(p):
+    s = _estado(p)
+    return tr("Height {height} metres. Jetpack fuel {fuel} percent.").format(
+        height=int(altura(p)), fuel=int(s["combustible"]))
+
+
+def tecla(p, ev):
+    if not activo(p):
+        return False
+    k = ev.key
+    if k in (pygame.K_a, pygame.K_d):
+        return True  # Held state is consumed by paso; no scanner/aim side effect.
+    if k == pygame.K_f and not (getattr(ev, "mod", 0) & pygame.KMOD_SHIFT):
+        if not getattr(ev, "repeat", False):
+            aterrizar(p)
+        return True
+    if k == pygame.K_w:
+        p.decir(descripcion(p), True)
+        return True
+    flechas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT}
+    if k not in flechas or not p.truco("pasos_manuales_libres"):
+        return False
+    if p.cfg["movimiento"] == "giro" and k in (pygame.K_LEFT, pygame.K_RIGHT):
+        return False
+    if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
+        return True
+    teclas = set(p.app.teclas) | {k}
+    duracion = .85 / max(.1, SPEED * p.mod_necesidades())
+    _mover(p, duracion, teclas)
+    _costes(p, duracion)
+    p._movilidad_credito = dict(teclas=frozenset(teclas & flechas), tiempo=duracion)
+    return True
+
+
+def comprar(p):
+    if not _local(p) or p.j.salud <= 0 or activo(p) or p.j.objetos.get(JETPACK, 0):
+        return False
+    if not p.pagar(PRICE):
+        return False
+    p.j.objetos[JETPACK] = 1
+    _estado(p)["combustible"] = 100.0
+    p.decir(tr("Jetpack purchased with a full tank. Use I, Tools and equipment to take off."), True)
+    return True
+
+
+def repostar(p, tienda=False):
+    if not _local(p) or p.j.salud <= 0 or activo(p) or not p.j.objetos.get(JETPACK, 0):
+        return False
+    s = _estado(p)
+    if s["combustible"] >= 100:
+        return _aviso(p, tr("The jetpack tank is already full."))
+    if tienda:
+        precio = max(1, math.ceil(REFUEL_PRICE * (100 - s["combustible"]) / 100))
+        if not p.pagar(precio):
+            return False
+    else:
+        if p.j.objetos.get("bidon", 0) <= 0:
+            return _aviso(p, tr("You need a fuel can, or you can refill the jetpack at a shop."))
+        p.j.objetos["bidon"] -= 1
+    s["combustible"] = 100.0
+    p.son("repostar", vol=.5)
+    p.decir(tr("Jetpack fuel: 100 percent."), True)
+    return True
+
+
+def opciones_inventario(p):
+    if not _local(p):
+        return []
+    ops = []
+    if activo(p):
+        return [Opcion(lambda: descripcion(p), ayuda=tr("Arrows move, D climbs, A descends, W reports height and F lands. Your weapons remain available.")),
+                Opcion(tr("Land safely"), lambda: aterrizar(p), ayuda=tr("Descend physically to open ground, or enter the water where you touch down."))]
+    if p.j.objetos.get(JETPACK, 0):
+        ops += [Opcion(lambda: tr("Take off with jetpack: {fuel} percent fuel").format(fuel=int(_estado(p)["combustible"])),
+                       lambda: despegar(p, "jetpack"), ayuda=tr("Uses jetpack fuel and your normal realistic-life needs. It grants no protection from weapons.") + " " + autonomia()),
+                Opcion(tr("Refill jetpack using one fuel can"), lambda: repostar(p),
+                       ayuda=tr("Consumes one fuel can from your inventory, on the ground. A full tank consumes nothing."))]
+    if p.truco(CHEAT):
+        ops.append(Opcion(tr("Take off without equipment"), lambda: despegar(p, "libre"),
+                          ayuda=tr("Uses the separate saved personal flight cheat. Turning it off starts a safe descent.")))
+    return ops
+
+
+def opciones_tienda(p):
+    if not _local(p):
+        return []
+    if not p.j.objetos.get(JETPACK, 0):
+        return [Opcion(tr("Buy jetpack: {price} euros").format(price=PRICE), lambda: comprar(p),
+                       ayuda=tr("Personal flying equipment with a full fuel tank. Use it from the inventory in a local game.") + " " + autonomia())]
+    return [Opcion(lambda: tr("Refill jetpack: {price} euros").format(
+        price=max(0, math.ceil(REFUEL_PRICE * (100 - _estado(p)["combustible"]) / 100))),
+        lambda: repostar(p, tienda=True), ayuda=tr("Pay only for missing fuel. Land before refuelling."))]
+
+
+def puede_viajar(p):
+    return bool(_local(p) and not p.j.veh and p.j.salud > 0 and not p.caida and not _interior(p) and not p.transicion)
+
+
+def autonomia():
+    return tr("A full tank lasts {seconds} seconds, about {km} km at normal speed. Climbing, hovering and landing also use fuel.").format(
+        seconds=round(100.0 / FUEL_RATE), km=round(SPEED * 100.0 / FUEL_RATE / 1000.0, 1))
+
+
+def ayuda_viaje(p, horas):
+    return tr("Jetpack fuel required: {needed} percent; available: {available} percent, with a 100 percent tank. Insufficient fuel leaves time and fuel unchanged. Unassisted flight and infinite fuel ignore this cost.").format(
+        needed=round(float(horas) * 3600.0 * FUEL_RATE, 1),
+        available=round(_estado(p)["combustible"], 1))
+
+
+def _contexto_viaje(p, jugador, origen):
+    return (p.j is jugador and p.mundo is origen and puede_viajar(p)
+            and getattr(p.app, "partida", p) is p)
+
+
+def viajar(p, mapa, x, y, rumbo=None, *, horas=0.0, jugador=None, origen=None,
+           modo=None, alt=None):
+    """A timed road/air connection, charged only to its original live actor."""
+    jugador = p.j if jugador is None else jugador
+    origen = p.mundo if origen is None else origen
+    if (not _contexto_viaje(p, jugador, origen) or mapa not in p.mapas
+            or not p.mapa_jugable(mapa)):
+        return False
+    destino = p.mapas[mapa]
+    try:
+        horas = float(horas)
+    except (TypeError, ValueError, OverflowError):
+        return False
+    if not math.isfinite(horas) or horas < 0:
+        return False
+    estado = _estado(p)
+    # A superseded flight must never become an ordinary foot journey instead.
+    if estado["modo"] and not activo(p):
+        return False
+    s = dict(estado)
+    modo = s["modo"] if modo is None else modo
+    if modo not in ("", "jetpack", "libre"):
+        return False
+    combustible = horas * 3600.0 * FUEL_RATE if modo == "jetpack" else 0.0
+
+    def equipo_valido():
+        return ((modo != "libre" or p.truco(CHEAT))
+                and (modo != "jetpack" or jugador.objetos.get(JETPACK, 0)
+                     and (p.truco("combustible_infinito") or estado["combustible"] >= combustible)))
+
+    if not equipo_valido():
+        return _aviso(p, tr("You need your flight equipment and enough jetpack fuel for this journey."))
+    # No menu, clock, flight or fuel mutation occurs before these checks.
+    if horas:
+        p.pasar_horas(horas)
+    # Natural death, succession, hospitalisation or a map transition can happen
+    # while time passes. Never move or charge the resulting actor/context.
+    if (not _contexto_viaje(p, jugador, origen)
+            or p._movilidad_personal is not estado or not equipo_valido()
+            or p.mapas.get(mapa) is not destino or not p.mapa_jugable(mapa)):
+        return False
+    if s["modo"] and not activo(p):
+        return False
+    if p in p.app.pila:
+        while p.app.pila and p.app.pila[-1] is not p:
+            p.app.cerrar(p.app.pila[-1])
+    p.cambiar_mapa(mapa, x, y, rumbo)
+    if (p.j is not jugador or p.j.salud <= 0 or p.mundo is not destino
+            or p.j.veh or getattr(p.app, "partida", p) is not p):
+        return False
+    if modo:
+        p.parar_paseo()
+        p._fin_agua()
+        s.update(modo=modo, mapa=mapa, x=p.j.x, y=p.j.y)
+        if alt is not None:
+            s.update(alt=_numero(alt), fase="vuelo")
+        if modo == "jetpack":
+            s["combustible"] = (100.0 if p.truco("combustible_infinito")
+                                else max(0.0, estado["combustible"] - combustible))
+        cargar(p, s)
+    return True
+
+
+def destinos_vuelo(p):
+    """The author's actual regional map and airfields, with no invented carrier."""
+    from . import vuelo
+    origen = vuelo.punto_aire(p.mundo.id)
+    destinos = []
+    for mapa in p.mapas.values():
+        if (mapa.id == p.mundo.id or mapa.tipo in ("mar", "recinto")
+                or getattr(mapa, "epoca", None) or not p.mapa_jugable(mapa.id)):
+            continue
+        campos = sorted((l for l in mapa.lugares.values() if l.tipo in vuelo.CAMPOS), key=lambda l: l.id)
+        if campos:
+            km = vuelo.distancia(origen, vuelo.punto_aire(mapa.id))
+            destinos.append(dict(mapa=mapa.id, campo=campos[0].id, km=km,
+                                 horas=km / (SPEED * 3.6), nombre=mapa.nombre))
+    return sorted(destinos, key=lambda d: (d["km"], d["mapa"]))
+
+
+def vuelo_regional(p, destino, *, jugador=None, origen=None):
+    """Explicit timed travel like native simplified routes, with real costs/maps."""
+    jugador = p.j if jugador is None else jugador
+    origen = p.mundo if origen is None else origen
+    if not _contexto_viaje(p, jugador, origen):
+        return False
+    # Re-resolve the selected actual field at activation; stale menus cannot
+    # invent a destination, modify its duration or enter an unavailable mod.
+    ruta = next((d for d in destinos_vuelo(p) if d["mapa"] == destino), None)
+    if ruta is None:
+        return False
+    s = _estado(p)
+    modo = s["modo"] if activo(p) else "libre" if p.truco(CHEAT) else "jetpack"
+    if modo == "jetpack" and not p.j.objetos.get(JETPACK, 0):
+        return _aviso(p, tr("You need your jetpack or the personal flight cheat."))
+    destino_mapa = p.mapas[ruta["mapa"]]
+    campo = destino_mapa.lugares.get(ruta["campo"])
+    if campo is None:
+        return False
+    alt = max(CLEARANCE, altura(p))
+    x, y = destino_mapa.punto_libre(campo.x, campo.y)
+    if not viajar(p, destino_mapa.id, x, y, horas=ruta["horas"],
+                  jugador=jugador, origen=origen, modo=modo, alt=alt):
+        return False
+    p.decir(tr("After {minutes} minutes of personal flight, you arrive above {place}. F lands safely.").format(
+        minutes=max(1, round(ruta["horas"] * 60)), place=campo.nombre), True)
+    return True
+
+
+def opciones_vuelo(p, lugar=None):
+    if not puede_viajar(p) or not (p.j.objetos.get(JETPACK, 0) or p.truco(CHEAT)):
+        return []
+    if lugar is not None:
+        from . import vuelo
+        if lugar.tipo not in vuelo.CAMPOS or lugar.mapa != p.mundo.id:
+            return []
+    jugador, origen = p.j, p.mundo
+    return [Opcion(tr("Personal flight to {place}: {km} km, {minutes} minutes").format(
+        place=d["nombre"], km=round(d["km"], 1), minutes=max(1, round(d["horas"] * 60))),
+        lambda mapa=d["mapa"]: vuelo_regional(p, mapa, jugador=jugador, origen=origen),
+        ayuda=tr("A timed regional journey between real airfields. It uses normal game time and jetpack fuel; you arrive airborne without a vehicle. Local movement and landing use your normal flight controls.") + " " + ayuda_viaje(p, d["horas"]))
+        for d in destinos_vuelo(p)]

@@ -46,7 +46,9 @@ def es_edificio(l):
 
 
 def permitido(p, l):
+    from . import movilidad_personal
     return (local(p) and not p.transicion and es_edificio(l)
+            and not movilidad_personal.activo(p)
             and (p.j.veh is None or p.truco("edificios_desde_vehiculo")))
 
 
@@ -78,6 +80,9 @@ def motivo_puerta(p, l):
 
 def entrada_cercana(p):
     """Elección expresa, junto a una puerta real; nunca teletransporta ni inicia misiones."""
+    from . import movilidad_personal
+    if movilidad_personal.requiere_aterrizar(p):
+        return False
     if not local(p) or p.transicion or getattr(p, "_combate_interior", None) is not None:
         return False
     if p not in p.app.pila or getattr(p.app, "partida", p) is not p:
@@ -159,6 +164,9 @@ def antes_transicion(p):
 
 
 def abrir(p, l):
+    from . import movilidad_personal
+    if movilidad_personal.requiere_aterrizar(p):
+        return False
     if not permitido(p, l):
         p.decir(tr("Para combatir dentro, entra a pie o activa el truco de edificios desde el vehículo. Solo en una partida local."), True)
         return False

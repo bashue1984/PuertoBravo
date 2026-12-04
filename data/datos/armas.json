@@ -31,6 +31,7 @@
     {"id": "gas_pimienta", "nombre": "Espray de defensa de gas pimienta", "tipo": "defensa", "dano": 0, "alcance": 3.0, "cadencia": 1.2, "precision": 0.9, "cargador": 5, "aturde": 12, "sonido": "espray", "ruido": 0, "precio": 25, "donde": "farmacia", "tambien_en": ["tienda"], "desc": "Un espray pequeño para defenderte. Es legal llevarlo y se vende en las farmacias y en algunas tiendas, como la ferretería y el bazar. Llega a unos tres metros: a quien le da en la cara le hace toser, no le deja ver y durante unos segundos no puede atacarte ni seguirte, pero no le quita vida. Trae cinco pulverizaciones; cuando se acaba, compra otro. Usarlo para defenderte no es delito; usarlo contra quien no te ha hecho nada, sí. Muy de cerca o con el viento en contra, te llega a ti un poco."}
   ],
   "objetos": [
+    {"id": "jetpack", "nombre": "Mochila propulsora", "precio": 150000, "desc": "Equipo de vuelo personal. Se compra en las náuticas y se usa desde Inventario, Herramientas y equipo. Consume su propio combustible; D sube, A baja y F inicia el aterrizaje."},
     {"id": "botiquin", "nombre": "Botiquín", "precio": 60, "desc": "Recupera cincuenta puntos de salud. Se usa con la tecla Z."},
     {"id": "ganzua", "nombre": "Juego de ganzúas", "precio": 150, "desc": "Abre los coches aparcados en la mitad de tiempo y sin que salte la alarma. Se gasta una por coche."},
     {"id": "pienso", "nombre": "Ración de pienso para perro", "precio": 12, "desc": "Comida para tu perro. Una ración le quita el hambre de casi un día. Se la das desde su menú, con Mayúsculas Y."},

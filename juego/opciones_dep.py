@@ -267,7 +267,7 @@ def menu_buscar(app, registro):
 FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punteria", "invulnerable", "sin_policia", "fuego_amigo", "escolta_misiones", "ayuda_persecucion", "guardias_robo",
         "mod_enemigos", "mod_policia", "mod_dinero", "vida_realista", "velocidad_edad", "brotes_ficticios", "brotes_delictivos",
         "aguante_correr", "motor_al_subir", "combustible", "averias", "normas_trafico", "motos_calle", "caidas_moto", "astillero",
-        "viajes_trayecto", "vuelo_real", "vuelo_asistido", "vuelo_combustible",
+        "viajes_trayecto", "vuelo_real", "vuelo_asistido", "vuelo_combustible", "vuelo_descenso",
         "sucesos", "defensa_propia", "charla_peatones", "gente_actua", "soltar_municion", "recoger_al_pasar", "soltar_armas",
         "atropellos_realistas", "coches_obstaculo", "bomberos_acuden", "ambulancias", "patrullas_calle", "multas", "controles_pinchos",
         "perros_policia", "unidades_especiales", "radio_policia", "helicoptero_policia", "oficio_policia", "policia_tope", "policia_suspension_dias", "policia_caducan", "caza_pistas", "guerra_calle",

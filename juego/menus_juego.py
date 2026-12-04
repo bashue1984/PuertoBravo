@@ -1248,6 +1248,9 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con sí, un helicóptero o una avioneta despegan, tienen altura, que se sube con la D y se baja con la A, y aterrizan con la F; y al salir volando de una localidad, o con Intro en un helipuerto o un aeropuerto, "
                   "se hace una travesía de verdad hasta otra, con rumbo, altitud, viento, torre y aproximación. Hay piloto automático y se puede acelerar. Con no, es como antes: se vuela siempre a la misma altura y "
                   "se cambia de localidad de un salto desde un helipuerto. La explicación entera está en cualquier helipuerto o aeropuerto, en Cómo funciona volar.")),
+            lista_p("vuelo_descenso", tr("Descenso de los vehículos con F"),
+                    {"seguro": tr("aterrizaje seguro"), "caida": tr("caída libre")},
+                    tr("Aterrizaje seguro conserva la aproximación habitual. Caída libre deja caer el vehículo: sin protección, el impacto puede destruirlo y provocar fuego. La protección solo corresponde al vehículo que ocupas.")),
             si_no("vuelo_asistido", tr("Aterrizaje asistido en las travesías"),
                   tr("Con sí, al acercarte al campo de destino el aparato baja y se encara solo, aunque pilotes a mano. Con no, lo haces tú: bajas a la altitud que dice la torre y mantienes en el centro los chasquidos de alineación; "
                   "si entras alto o torcido, la torre te manda dar otra vuelta, y a la segunda te guía ella. Se cambia también durante el vuelo, en el menú de vuelo."), depende="vuelo_real"),
@@ -2849,6 +2852,16 @@ def _ampliar_edificio(p, l, menu):
 def lugar(p, l, *, ampliar_sin_menu=False):
     app = p.app
     j = p.j
+    from . import movilidad_personal
+    if movilidad_personal.activo(p) and l.tipo != "salida":
+        if l.tipo in ("helipuerto", "aeropuerto") and not ampliar_sin_menu:
+            # Airborne visitors can choose their own air route, but cannot
+            # enter a ground hangar, passenger aircraft or lesson from above.
+            app.abrir(Menu(app, l.nombre, movilidad_personal.opciones_vuelo(p, l),
+                           intro=tr("Personal flight routes. Land with F to use ground services.")))
+        else:
+            movilidad_personal.requiere_aterrizar(p)
+        return
     if not p.lugar_abierto(l):
         app.son("error")
         app.decir(tr('{nombre}. Está cerrado: aquí todavía no te conocen.').format(nombre=(l.nombre)), True)

@@ -199,6 +199,7 @@ POR_DEFECTO = {
     "ayuda_persecucion": True,     # persecuciones: avisos más seguidos de por dónde va quien huye, cada giro, y afloja antes si te quedas atrás
     "vuelo_real": True,            # helicópteros y avionetas con altura, y travesías de verdad entre localidades; con no, como antes: un salto desde el helipuerto
     "vuelo_asistido": True,        # en una travesía, al acercarte al campo el aparato baja y se encara solo
+    "vuelo_descenso": "seguro",    # F: aterrizaje normal o caída libre con consecuencias reales
     "vuelo_combustible": True,     # con el vuelo real, las aeronaves gastan combustible y hay que repostar
     "reconquista": "normal",       # sin conexión, las bandas vencidas intentan recuperar tus barrios: apagado | tranquilo | normal | duro
     "consecuencias": "suave",      # vida, reputación y consecuencias: apagado | suave | normal | exigente
@@ -387,6 +388,7 @@ OPCIONES = {
     "respiracion_volumen": ["normal", "baja", "alta", "apagada"],
     "respiracion_frecuencia": ["normal", "lenta", "rapida"],
     "caidas_moto": ["normal", "leve", "realista", "sin"],
+    "vuelo_descenso": ["seguro", "caida"],
     "opciones_partida": ["avisar", "recuperar", "no"],
     "aliados_policia": ["defensa", "nunca", "siempre"],
     "policia_tope": ["expulsion", "suspension", "curso"],

@@ -44,6 +44,8 @@ def salida(p, l):
         return
     if l.get("a_pie"):                                           # una puerta a otro mapa que se cruza andando (el baúl de New Calder, 1.8.3)
         return _salida_a_pie(p, l, dest, mapa, horas)
+    if not j.veh and not getattr(p, "en_servidor", False):
+        return _salida_a_pie(p, l, dest, mapa, horas)
     if not j.veh:
         final = p.lug(p.gps["final"]) if p.gps and p.gps.get("final") else None
         estacion_aqui = next((e for e in p.mundo.lugares.values() if e.tipo == "estacion"), None)
@@ -89,17 +91,42 @@ def _salida_a_pie(p, l, dest, mapa, horas):
         app.decir(tr("¡Con la policía pegada no puedes irte! Despístalos primero."), True)
         return
 
+    from . import movilidad_personal
+    jugador, origen = p.j, p.mundo
+    vuelo_personal = movilidad_personal.activo(p)
+
+    def vigente():
+        return (p.j is jugador and p.mundo is origen and jugador.salud > 0
+                and jugador.veh is None and not p.transicion
+                and getattr(app, "partida", p) is p
+                and p.mapas.get(mapa.id) is mapa and p.lug(l.get("a_lugar")) is dest
+                and p.mapa_jugable(mapa.id))
+
     def ir():
-        app.cerrar(m)
-        p.pasar_horas(horas)
+        if not vigente():
+            return
+        if vuelo_personal and not movilidad_personal.activo(p):
+            return
+        if movilidad_personal.activo(p):
+            if not movilidad_personal.viajar(p, mapa.id, dest.x, dest.y, horas=horas,
+                                            jugador=jugador, origen=origen):
+                return
+        else:
+            app.cerrar(m)
+            p.pasar_horas(horas)
+            if not vigente():
+                return
+            p.cambiar_mapa(mapa.id, dest.x, dest.y)
         p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
         from .ajustes import quien_es
         llegada = quien_es(tr(l.get("llegada"))) if l.get("llegada") else tr('Llegas a {nombre}.').format(nombre=mapa.nombre)
-        p.cambiar_mapa(mapa.id, dest.x, dest.y, None,
-                       tr('{llegada} Son las {hora_txt}. Estás en {lugar}.').format(llegada=llegada, hora_txt=p.hora_txt(), lugar=dest.nombre))
+        p.decir(tr('{llegada} Son las {hora_txt}. Estás en {lugar}.').format(llegada=llegada, hora_txt=p.hora_txt(), lugar=dest.nombre))
     from .ajustes import quien_es
     texto = quien_es(tr(l.get("opcion"))) if l.get("opcion") else tr('Ir a {nombre}').format(nombre=mapa.nombre)
-    m = _menu(p, l, [Opcion(texto, ir, ayuda=p.desc_localidad(mapa))])
+    ayuda = p.desc_localidad(mapa)
+    if movilidad_personal.activo(p):
+        ayuda += " " + movilidad_personal.ayuda_viaje(p, horas)
+    m = _menu(p, l, [Opcion(texto, ir, ayuda=ayuda)])
 
 
 def estacion(p, l):
@@ -348,6 +375,11 @@ def embarcadero(p, l):
     app = p.app
     j = p.j
     if j.veh:
+        from . import agua_libre
+        opciones = agua_libre.opciones_embarcadero(p, l, Opcion)
+        if opciones:
+            _menu(p, l, opciones)
+            return
         app.decir(tr('{nombre}. Bájate del vehículo para subir a un barco.').format(nombre=(l.nombre)), True)
         return
     if not p.lug(l.get("a_lugar")):
@@ -387,7 +419,8 @@ def embarcadero(p, l):
         _zarpar(p, l, "lancha", nombre=tr("Lancha de prácticas"))
 
     def ops():
-        lista = []
+        from . import agua_libre
+        lista = agua_libre.opciones_embarcadero(p, l, Opcion)
         if p.practica_de("zarpar", "timon", "atracar"):          # el tutorial de navegar presta una lancha
             lista.append(Opcion(tr("Zarpar con la lancha de prácticas del tutorial: gratis"), practicas, ayuda=tr("Para los ejercicios del tutorial de navegar. Se devuelve sola al atracar en cualquier muelle.")))
         for k, b in enumerate(j.barcos):
@@ -412,6 +445,9 @@ def embarcadero(p, l):
 
 
 def muelle(p, l):
+    from . import agua_libre
+    if agua_libre.muelle(p, l):
+        return
     app = p.app
     j = p.j
     v = j.veh
@@ -481,7 +517,8 @@ def nautica(p, l):
                 app.decir(tr('¡{nombre} es tuyo! Te espera amarrado en {nombre2}.').format(nombre=(mo['nombre']), nombre2=(emb.nombre)), True)
         return f
     ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo)) for mo in p.datos["vehiculos"] if mo.get("barco") and mo.get("precio")]
-    from . import pecios
+    from . import pecios, movilidad_personal
+    ops.extend(movilidad_personal.opciones_tienda(p))
     ops.append(pecios.opcion_nautica(p))                         # el equipo de buceo con propulsor (issue 58)
     from . import astillero
     ast = astillero.opcion_nautica(p, l, Menu, Opcion)           # el astillero: mejoras para tu barco (1.8.3)

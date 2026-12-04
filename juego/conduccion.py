@@ -48,7 +48,7 @@ class Conduccion:
     # ------------------------------------------------------------- utilidades
     def modo_asistido(self):
         v = self.j.veh
-        if v is not None and v.modelo.get("vuela"):
+        if v is not None and v.modelo.get("vuela") and (float(getattr(v, "alt", 0.0)) > 0 or not getattr(v, "_truco_modelo", None)):
             return False
         return (self.cfg["conduccion"] == "asistida" or self.chofer_conduce()) and not self.libre_temp and self.mundo.tipo != "mar"
 
@@ -302,19 +302,26 @@ class Conduccion:
         j = self.j
         if self.truco_entrar():                                  # la F te sube al vehículo fijado, esté donde esté (trucos.py)
             return
+        from . import agua_libre
+        if j.veh and j.veh.modelo.get("vuela") and self.vuelo_aterrizar(j.veh):
+            return                                               # también en vuelo sencillo o al soltar sobre el mar
         if self.mundo.tipo == "mar" and j.veh:
-            if j.veh.modelo.get("vuela"):
+            if j.veh.modelo.get("vuela") and not agua_libre.en_agua(self, j.veh):
                 self.decir(tr("No puedes bajarte de un helicóptero sobre el mar.") if not self.vuelo_real() else tr("No puedes posarte sobre el mar."), True)
                 return
             if abs(j.veh.vel) > 3:
                 self.decir(tr("Frena antes de tirarte al agua."), True)
                 return
+            v = j.veh
+            profundidad = agua_libre.profundidad(v)
+            salida_agua = agua_libre.estado_salida(self, v)
+            x, y = v.x, v.y
             self.salir_vehiculo()                               # te tiras al agua: el barco se queda donde está
-            self.empezar_a_nadar(tr("Te tiras al agua."))
+            agua_libre.caer_al_agua(self, x, y, tr("Te tiras al agua."), estado=salida_agua)
+            if profundidad > 0:
+                v.profundidad, v.alt = profundidad, -profundidad
             return
         if j.veh:
-            if j.veh.modelo.get("vuela") and self.vuelo_real() and self.vuelo_aterrizar(j.veh):
-                return                                           # en el aire: la F aterriza, y al tocar tierra te bajas
             if abs(j.veh.vel) > 3:
                 self.decir(tr("Frena antes de bajarte."), True)
                 return
@@ -491,7 +498,7 @@ class Conduccion:
         from . import misiones_captura
         misiones_captura.subir(self, v)
         RV.al_subir(self, v)
-        if v.modelo.get("vuela") and self.vuelo_real():
+        if v.modelo.get("vuela"):
             self.vuelo_prep(v)                                   # altura, fase y combustible (vuelo.py)
         con_chofer = self.chofer_al_subir(v)                     # si lo trae tu chófer, vas de pasajero
         j.agachado = False
@@ -557,7 +564,7 @@ class Conduccion:
         if v.modelo.get("sirena"):
             txt += tr(" La tecla P enciende la sirena.")
         if v.modelo.get("vuela"):
-            txt += self.vuelo_texto_subir(v) if self.vuelo_real() else tr(" Vuelas por encima de todo: izquierda y derecha giran, arriba acelera. Para bajarte, detente sobre una calle o un espacio abierto.")
+            txt += self.vuelo_texto_subir(v) if self.vuelo_real() else tr(" Estás en tierra. D despega; arriba acelera. Para posarte, pulsa F. El descenso seguro o la caída libre se eligen en Opciones.")
         elif self.cfg["piloto_gps"] and not v.modelo.get("barco") and self.mundo.tipo != "mar":
             # el piloto se puede dejar puesto en Opciones: que se sepa por qué no arranca solo
             if not self.modo_asistido():
@@ -693,7 +700,7 @@ class Conduccion:
         k = ev.key
         v = self.j.veh
         from . import equipo_especial
-        if equipo_especial.incapacitado(self,self.j) and k in (pygame.K_LEFT,pygame.K_RIGHT,pygame.K_UP,pygame.K_DOWN,pygame.K_u,pygame.K_s):
+        if equipo_especial.incapacitado(self,self.j) and k in (pygame.K_LEFT,pygame.K_RIGHT,pygame.K_UP,pygame.K_DOWN,pygame.K_u,pygame.K_s,pygame.K_d):
             return
         if k == pygame.K_j and mayus:                            # hablar con quien va contigo y dar órdenes a los tuyos (foro_183c.py, 1.8.3)
             from . import foro_183c
@@ -703,6 +710,10 @@ class Conduccion:
             return
         if self.crucero_tecla(k, mayus):                         # con la velocidad fija, Mayúsculas flechas la cambian (ayudas_juego.py)
             return
+        if k == pygame.K_d and not mayus and v.modelo.get("vuela"):
+            from . import vuelo_libre
+            if vuelo_libre.despegar(self, v):
+                return
         if k in (pygame.K_LEFT, pygame.K_RIGHT) and self.modo_asistido():
             g = 1 if k == pygame.K_RIGHT else -1
             self._parar_intermitente()
@@ -997,7 +1008,10 @@ class Conduccion:
             t = frozenset()
         mo = v.modelo
         velocidad_anterior, rumbo_anterior = abs(v.vel), v.rumbo
-        if mo.get("vuela") and self.vuelo_real():       # volar de verdad: despegue, altura, combustible y aterrizaje (vuelo.py)
+        from . import vuelo_libre, agua_libre
+        if getattr(v, "fase", None) == vuelo_libre.FASE and vuelo_libre.paso(self, v, dt):
+            return
+        if mo.get("vuela"):                             # ambos modos conservan una altura física, también en tierra
             t = self.vuelo_controles(v, dt, t)
             if self.j.veh is not v:                              # el aterrizaje puede dejar al jugador a pie
                 return
@@ -1166,6 +1180,7 @@ class Conduccion:
                 self.decir(txt + ".")
 
     def _conducir_libre(self, v, dt, t):
+        from . import agua_libre
         giro = (1 if pygame.K_RIGHT in t else 0) - (1 if pygame.K_LEFT in t else 0)
         mar = self.mundo.tipo == "mar"
         if giro:
@@ -1177,7 +1192,7 @@ class Conduccion:
         sx, sy = math.sin(rad), math.cos(rad)
         nx, ny = v.x + sx * v.vel * dt, v.y + sy * v.vel * dt
         s = self.mundo.superficie(nx, ny)
-        if v.modelo.get("vuela"):
+        if v.modelo.get("vuela") and float(getattr(v, "alt", 0.0)) > 0 and not agua_libre.en_agua(self, v):
             if s == "fuera" or (mar and not (0 <= nx <= self.mundo.ancho and 0 <= ny <= self.mundo.alto)):
                 if self.vuelo_real():                            # el borde de la localidad: de aquí sale la travesía a otra
                     self.vuelo_borde(v)
@@ -1240,7 +1255,7 @@ class Conduccion:
 
     def _sonar(self, v, dt):
         """Sensor de proximidad: pita más rápido cuanto más cerca está el obstáculo de delante."""
-        if not self.cfg["sonar"] or abs(v.vel) < 1 or v.modelo.get("vuela"):
+        if not self.cfg["sonar"] or abs(v.vel) < 1 or self.en_el_aire(v):
             return
         self.t_sonar -= dt
         if self.t_sonar > 0:
@@ -1263,12 +1278,15 @@ class Conduccion:
 
     def _choques_jugador(self, v):
         from . import trucos_contacto
+        from .trucos_armas import posicion
         if trucos_contacto.choque(self, v):
             return
-        if v.t_choque > self.t or v.modelo.get("vuela"):
+        if v.t_choque > self.t or self.en_el_aire(v):
             return
         for o in self.vehiculos:
             if o is v or o.muerto or getattr(o, "volando", False) or getattr(o, "remolcado_por", None) is v:
+                continue
+            if abs(posicion(self, v)[2] - posicion(self, o)[2]) > 2.5:
                 continue
             if abs(o.x - v.x) < 4 and abs(o.y - v.y) < 4 and o.dist(v.x, v.y) < 3.4:
                 rad = math.radians(v.rumbo)
@@ -1302,7 +1320,8 @@ class Conduccion:
                 return
         if abs(v.vel) > 3:
             for p in self.personas:
-                if not p.muerto and p.tipo not in ("aliado", "perro") and abs(p.x - v.x) < 3 and abs(p.y - v.y) < 3 and p.dist(v.x, v.y) < 2.3:
+                if (not p.muerto and p.tipo not in ("aliado", "perro") and abs(p.x - v.x) < 3 and abs(p.y - v.y) < 3
+                        and p.dist(v.x, v.y) < 2.3 and abs(posicion(self, v)[2] - posicion(self, p)[2]) <= 2.5):
                     self.son("golpe", xy=(p.x, p.y))
                     from . import realismo_npc
                     if not realismo_npc.impacto(self, p, v, responsable=True):

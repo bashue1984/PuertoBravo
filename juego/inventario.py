@@ -40,8 +40,8 @@ def herramientas(p):
     catalogo = _objetos(p)
 
     def opciones():
-        from . import rehabilitacion
-        lista = []
+        from . import rehabilitacion, movilidad_personal
+        lista = movilidad_personal.opciones_inventario(p)
         acciones = {"pienso": p.alimentar_perro}
         acciones[rehabilitacion.COMPONENTES] = lambda: rehabilitacion.menu_componentes(p)
         if p.combustible_activo():
@@ -54,7 +54,7 @@ def herramientas(p):
         ayudas = {"bidon": tr("Con el combustible activado, Intro vierte un bidón en tu vehículo o en el que has dejado cerca. Conserva las condiciones normales para repostar."),
                   rehabilitacion.COMPONENTES: tr("Consulta los componentes recuperados y utilízalos para reparar un vehículo."),
                   "rueda": tr("Con las averías activadas o una rueda pinchada por pinchos, Intro cambia la rueda usando el repuesto. El vehículo debe estar parado y cerca; tarda el tiempo habitual.")}
-        excluidos = {"botiquin", "chaleco", "walkman", "televisor_portatil", "mascara_gas", "tapones_oidos", "organos_recolectados", "carne_recolectada"}
+        excluidos = {"botiquin", "chaleco", "walkman", "televisor_portatil", "mascara_gas", "tapones_oidos", "organos_recolectados", "carne_recolectada", "jetpack"}
         for ident in sorted(p.j.objetos):
             if ident in excluidos or p.j.objetos[ident] <= 0:
                 continue

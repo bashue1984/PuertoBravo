@@ -111,15 +111,20 @@ def test_conversion_barco_en_mar_no_remolca_ni_restaura_el_vendido(robot):
     menus_lugares._zarpar(p, l, "lancha", propio={"modelo":"lancha", "nombre":"Propia", "salud":100})
     v = p.j.veh
     assert p.mundo.tipo == "mar"
+    mapa, posicion = p.mundo.id, (v.x, v.y)
     saldo = p.j.dinero
     barcos = copy.deepcopy(p.j.barcos)
     robot.tecla(pygame.K_BACKQUOTE, pygame.KMOD_SHIFT)
-    assert p.mundo.tipo != "mar" and p.j.veh is None and p.j.barco_actual is None
+    assert p.mundo.id == mapa and p.nadando and p.pos() == posicion
+    assert p.j.veh is None and p.j.barco_actual is None
     assert p.j.barcos == barcos and v.muerto and p.j.dinero == saldo + VV.REFERENCE_EUROS["lancha"]
+    p.nadar(.01)
+    assert p.mundo.id == mapa and p.nadando and p.pos() == posicion
     d = json.loads(json.dumps(p.a_dict()))
     assert not d.get("veh") and not d.get("veh_fuera")
     robot.app.empezar_partida(d)
     assert robot.p.j.veh is None and robot.p.j.barcos == barcos
+    assert robot.p.mundo.id == mapa and robot.p.pos() == posicion and robot.p.nadando
 
 
 def test_conversion_retira_identidad_y_cierra_callback_mercado_antiguo(robot):

@@ -124,6 +124,7 @@ TIPOS = {
     "traer_vehiculo": (M, "amigos"), "vehiculos_cercanos": (M, "solo"), "ajustar_vehiculo": (M, "amigos"), "hacer_mio": (A, "amigos"),
     "explotar_fijado": (A, "solo"), "limpiar_trafico": (A, "solo"), "vender_vehiculo": (A, "solo"), "convertir_vehiculo": (I, "solo"), "vehiculo_indestructible": (I, "personaje"),
     "combustible_infinito": (I, "servidor"), "volar_con_cualquiera": (I, "solo"), "entrar_en_cualquiera": (I, "solo"),
+    "navegar_con_cualquiera": (I, "solo"), "sumergir_vehiculos": (I, "solo"), "vuelo_personal": (I, "solo"),
     "edificios_desde_vehiculo": (I, "servidor"), "piloto_barcos": (I, "servidor"), "piloto_aviones": (I, "servidor"), "mercado_vehiculos": (I, "solo"),
     # mundo y tiempo
     "ir_al_gps": (A, "servidor"), "ir_a_lugar": (M, "servidor"), "teletransporte_u": (I, "servidor"), "poner_hora": (M, "personaje"),

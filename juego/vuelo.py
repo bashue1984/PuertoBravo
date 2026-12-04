@@ -112,7 +112,7 @@ MAPA_SERIE = [
 AERONAVES = {}
 MAPA_AIRE = {}
 CAMPOS = ("helipuerto", "aeropuerto")
-FASES = ("tierra", "despegue", "vuelo", "aterrizando", "sin_motor")
+FASES = ("tierra", "despegue", "vuelo", "aterrizando", "sin_motor", "caida_libre")
 
 
 def _num(d, k, serie):
@@ -252,32 +252,34 @@ class Vuelo:
     def vuelo_alt(self):
         """A qué altura va el jugador, en metros; 0 si no vuela o está en tierra."""
         v = self.j.veh
-        if v is None or not v.modelo.get("vuela"):
-            return 0.0
-        if not self.vuelo_real():
-            return 35.0
+        if v is None:
+            from . import movilidad_personal
+            return movilidad_personal.altura(self)
+        if not v.modelo.get("vuela"):
+            return -max(0.0, float(getattr(v, "profundidad", 0.0)))
         return float(getattr(v, "alt", 0.0))
 
     def en_el_aire(self, v=None):
         """¿Va el jugador (o el vehículo v) volando por encima de la calle? Entonces ni el tranvía, ni el tren, ni el
         tráfico le alcanzan (foro, 1.8.1: a sesenta metros, el tranvía chocaba con el helicóptero). En tierra, sí."""
         v = v if v is not None else self.j.veh
-        if v is None or not v.modelo.get("vuela"):
+        if v is None:
+            from . import movilidad_personal
+            return movilidad_personal.altura(self) > 2.0
+        if not v.modelo.get("vuela"):
             return False
-        if not self.vuelo_real():
-            return True                                          # sin el vuelo real, siempre a la misma altura
-        return getattr(v, "fase", "tierra") != "tierra" and float(getattr(v, "alt", 0.0)) > 2.0
+        return float(getattr(v, "alt", 0.0)) > 2.0
 
     def altura_txt(self, v):
         """La altura, para la W y Mayúsculas W en un aparato que vuela (foro, 1.8.1: solo se sabía por la nota que suena al
         cambiar de altura). Vacío si no vuela."""
         if v is None or not v.modelo.get("vuela"):
             return ""
-        if not self.vuelo_real():
-            return " " + tr("Vuelas a la altura de siempre: sin el vuelo real, no se sube ni se baja.")
         fase = getattr(v, "fase", "tierra")
-        if fase == "tierra":
+        if float(getattr(v, "alt", 0.0)) <= 0:
             return " " + tr("En tierra.")
+        if not self.vuelo_real() and fase == "vuelo":
+            return " " + tr("Vuelas a la altura de siempre: sin el vuelo real, no se sube ni se baja.")
         alt = int(round(float(getattr(v, "alt", 0.0))))
         txt = tr('A {m} metros de altura.').format(m=alt)
         if fase == "despegue":
@@ -286,6 +288,8 @@ class Vuelo:
             txt += " " + tr("Aterrizando.")
         elif fase == "sin_motor":
             txt += " " + tr("Sin motor, planeando.")
+        elif fase == "caida_libre":
+            txt += " " + tr("En caída libre.")
         elif self.vuelo_alto():
             txt += " " + tr("Vuelo alto: desde el suelo no te siguen.")
         return " " + txt
@@ -300,7 +304,7 @@ class Vuelo:
     def vuelo_texto_subir(self, v):
         self.vuelo_prep(v)
         a = aeronave(v.modelo)
-        t = tr(" Estás en tierra. Flecha arriba despega; en el aire, izquierda y derecha giran, la D sube y la A baja. Para aterrizar, frena y pulsa F")
+        t = tr(" Estás en tierra. Flecha arriba despega; D inicia el despegue directamente. En el aire, izquierda y derecha giran, la D sube y la A baja. Para aterrizar, frena y pulsa F")
         t += tr(": con este aparato hace falta una pista, la de un aeropuerto o un aeródromo.") if a["pista"] else tr(" sobre una calle, un helipuerto o un espacio abierto.")
         if self.vuelo_con_combustible():
             t += tr(' Combustible, {int} por ciento.').format(int=(int(v.queroseno)))
@@ -311,30 +315,44 @@ class Vuelo:
         """Cada fotograma, antes de mover el aparato: despegue, altura, combustible y motor parado. Devuelve las teclas
         que valen (en tierra o aterrizando, ninguna de las de moverse)."""
         self.vuelo_prep(v)
+        from . import vuelo_libre, agua_libre
+        if agua_libre.en_agua(self, v) and v.fase != "despegue":
+            if pygame.K_d in t:
+                vuelo_libre.despegar(self, v)
+            if agua_libre.en_agua(self, v) and v.fase != "despegue":
+                return t
         a = aeronave(v.modelo)
-        if self._con_averias(v) and getattr(v,"rv_averiado",False) and not self.truco_veh_intacto(v) and v.alt > 0:
+        if not vuelo_libre.motor_disponible(self, v) and v.alt > 0 and v.fase not in ("aterrizando", "caida_libre"):
             v.fase = "sin_motor"
         fase = v.fase
         sin = frozenset(k for k in t if k not in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_SPACE))
         if fase == "tierra":
             v.alt = 0.0
+            if pygame.K_d in t:
+                vuelo_libre.despegar(self, v)
+                return sin
             if pygame.K_UP in t:
-                if (self.vuelo_con_combustible() and v.queroseno <= 0 and not self.truco_sin_gasto(v)
-                        or self._con_averias(v) and getattr(v,"rv_averiado",False) and not self.truco_veh_intacto(v)):
+                if not vuelo_libre.motor_disponible(self, v, avisar=True):
                     v.vel = 0.0
-                    if self.t - getattr(self, "t_aviso_seco", -99) > 6:
-                        self.t_aviso_seco = self.t
-                        self.son("motor_seco", cat="interfaz")
-                        self.decir(tr("El motor no arranca: no queda combustible. Se reposta en un helipuerto, un aeropuerto o un aeródromo, o desde el móvil, en Mis vehículos."))
+                    return sin
+                if not self.vuelo_real():
+                    vuelo_libre.despegar(self, v)
                     return sin
                 v.fase = "despegue"
+                v._vl_despegue_directo = False
                 self.decir(tr("Coges carrera: mantén flecha arriba hasta que se levante.") if a["pista"] else tr("Despegas."), True)
                 self._tono_alt(10, a["techo"])
                 return t
             v.vel = 0.0
             return sin
         if fase == "despegue":
-            if a["pista"]:                                       # con carrera: sube mientras lleve velocidad; si la pierdes en el suelo, no has despegado
+            if not vuelo_libre.motor_disponible(self, v):
+                v.fase = "sin_motor" if v.alt > 0 else "tierra"
+                return sin
+            if not self.vuelo_real():
+                v.alt, v.fase = 35.0, "vuelo"
+                return t
+            if a["pista"] and not getattr(v, "_vl_despegue_directo", False):  # la flecha arriba conserva la carrera original
                 if abs(v.vel) >= 0.3 * v.modelo["vel_max"]:
                     v.alt += a["ascenso"] * dt
                 elif v.alt <= 0 and pygame.K_UP not in t and abs(v.vel) < 1.0:
@@ -365,6 +383,10 @@ class Vuelo:
             if v.alt <= 0:
                 self._vuelo_caida(v)
             return frozenset(k for k in t if k not in (pygame.K_UP,))
+        if fase == "caida_libre":
+            return sin
+        if not self.vuelo_real():
+            return t
         # en vuelo
         antes = v.alt
         if pygame.K_d in t:
@@ -417,8 +439,11 @@ class Vuelo:
     def vuelo_aterrizar(self, v):
         """La F en el aire. Devuelve True si se ha encargado (aterriza, o dice por qué no)."""
         self.vuelo_prep(v)
-        if v.fase == "tierra":
+        if v.alt <= 0:
             return False
+        from . import vuelo_libre
+        if v.fase == vuelo_libre.FASE or self.cfg["vuelo_descenso"] == "caida":
+            return vuelo_libre.soltar(self, v)
         if v.fase in ("aterrizando", "sin_motor"):
             self.decir(tr("Ya estás bajando."), True)
             return True
@@ -432,11 +457,13 @@ class Vuelo:
         if not self.mundo.transitable(v.x, v.y) and self.mundo.tipo != "mar":
             self.decir(tr("No puedes aterrizar aquí: debajo hay un edificio. Busca una calle o un espacio abierto; la tecla C te dice sobre qué estás."), True)
             return True
-        if self.mundo.tipo == "mar":
+        from . import agua_libre
+        ameriza = self.mundo.tipo == "mar" and (agua_libre.puede_navegar(self, v) or self.truco_veh_intacto(v))
+        if self.mundo.tipo == "mar" and not ameriza:
             self.decir(tr("No puedes posarte sobre el mar."), True)
             return True
         v.forzoso = False
-        if a["pista"] and self._campo_cerca(v, pista=True) is None:
+        if self.vuelo_real() and not ameriza and a["pista"] and self._campo_cerca(v, pista=True) is None:
             if self.t - getattr(v, "t_forzoso", -99) > 8:
                 v.t_forzoso = self.t
                 self.son("alarma_cabina", cat="interfaz", vol=0.6)
@@ -454,8 +481,15 @@ class Vuelo:
 
     def _vuelo_toca_tierra(self, v):
         v.alt, v.fase, v.vel = 0.0, "tierra", 0.0
+        v._vl_despegue_directo = False
         self.son("aterrizaje", vol=0.8)
         self.app.vibrar(0.5, 0.3, 250)
+        from . import agua_libre
+        if agua_libre.al_posarse(self, v):
+            v.bajar_al_tocar = False
+            v._toca_forzoso = False
+            self.vuelo_al_posarse(v, None)
+            return
         v._toca_forzoso = bool(getattr(v, "forzoso", False))
         if getattr(v, "forzoso", False):
             v.forzoso = False

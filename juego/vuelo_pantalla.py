@@ -868,7 +868,8 @@ def opciones_campo(p, l):
     if not p.j.veh and not p.en_servidor and p.vuelo_real():
         lista.append(Opcion(tr("Secuestrar el aparato de línea que está a punto de salir"), lambda: menu_secuestro(p, l),
                             ayuda=tr("Con un arma de fuego en la mano. Es un delito mayor: búsqueda muy alta, un antecedente grave y el radar siguiéndote. Dentro se explica.")))
-    from . import escuelas
+    from . import escuelas, movilidad_personal
+    lista += movilidad_personal.opciones_vuelo(p, l)
     lista += escuelas.opciones_campo(p, l)                       # escuela de vuelo, carreras aéreas y paracaídas (issue 58)
     lista.append(Opcion(tr("Cómo funciona volar: la travesía, la altura, el combustible, los hangares y el radar"), lambda: como_funciona(p),
                         ayuda=tr("Abre la explicación completa, por apartados, para leerla con las flechas.")))

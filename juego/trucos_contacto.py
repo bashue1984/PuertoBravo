@@ -7,15 +7,9 @@ from .i18n import tr
 
 
 def altura(p, v=None):
-    if v is None:
-        return float((getattr(p, "caida", None) or {}).get("alt", 0.0))
-    if v is p.j.veh:
-        return p.vuelo_alt()
-    if getattr(v, "volando", False):
-        return float(getattr(v, "alt", 35.0))
-    if v.modelo.get("vuela") and getattr(v, "fase", "tierra") != "tierra":
-        return float(getattr(v, "alt", 0.0))
-    return 0.0
+    # Contact remains physical even with map-wide weapon targeting enabled.
+    from .trucos_armas import posicion
+    return posicion(p, v)[2]
 
 
 def _tripulacion(p, v):

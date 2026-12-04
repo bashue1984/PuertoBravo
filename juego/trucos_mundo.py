@@ -151,12 +151,17 @@ def _contacto(p):
 
 # ====================================================================== volar con cualquier vehículo
 def volar_sincronizar(p):
+    from . import agua_libre
     v = p.j.veh
     viejo = p.tr_volador
     quiere = p.truco("volar_con_cualquiera")
     if viejo is not None and (viejo is not v or not quiere):
-        if viejo is v and p.vuelo_real() and float(getattr(v, "alt", 0.0)) > 0:      # quitado en el aire: primero aterriza
-            if v.fase not in ("aterrizando", "sin_motor"):
+        if viejo is v and float(getattr(v, "alt", 0.0)) > 0:      # conservar la caída o aterrizar antes de quitar la conversión
+            if v.fase not in ("aterrizando", "sin_motor", "caida_libre"):
+                if p.cfg["vuelo_descenso"] == "caida":
+                    from . import vuelo_libre
+                    vuelo_libre.soltar(p, v)
+                    return
                 if p.mundo.tipo == "mar" and not viejo._truco_modelo.get("barco"):
                     if not getattr(v, "_truco_aviso_mar", False):
                         v._truco_aviso_mar = True
@@ -166,18 +171,24 @@ def volar_sincronizar(p):
                 v.fase, v.vel = "aterrizando", 0.0
                 p.decir(tr("Sin el truco, el vehículo baja a tierra."), True)
             return
+        en_agua = agua_libre.en_agua(p, viejo)
+        altura = -agua_libre.profundidad(viejo) if en_agua else 0.0
         viejo.modelo = getattr(viejo, "_truco_modelo", viejo.modelo)
-        viejo.alt, viejo.fase = 0.0, "tierra"
+        viejo.alt, viejo.fase = altura, "tierra"
         p.tr_volador = None
         if viejo is v:
             v.vel = 0.0
-            v.x, v.y = p.mundo.punto_libre(v.x, v.y)
+            if not en_agua:
+                v.x, v.y = p.mundo.punto_libre(v.x, v.y)
             p.preparar_conduccion()
         return
     if v is not None and viejo is None and quiere and not v.modelo.get("vuela") and not getattr(v, "volando", False):
+        altura = -agua_libre.profundidad(v) if agua_libre.en_agua(p, v) else 0.0
         v._truco_modelo = v.modelo
         v.modelo = dict(v.modelo, vuela=True)                    # una copia para este vehículo: el modelo de los demás no cambia
-        v.fase, v.alt = "tierra", 0.0
+        # La capacidad de vuelo no es un despegue ni una salida del agua. Poner
+        # primero una fase válida impide que vuelo_prep reinicie la profundidad.
+        v.fase, v.alt = "tierra", altura
         p.vuelo_prep(v)
         p.tr_volador = v
         from . import trucos_trabajos
@@ -297,7 +308,7 @@ def pilotar(p, v, dt, teclas):
         return False
     if any(k in teclas for k in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_SPACE)):
         return False                                             # tus manos mandan
-    if aire and p.vuelo_real() and getattr(v, "fase", "vuelo") != "vuelo":
+    if aire and (getattr(v, "fase", "tierra") != "vuelo" or float(getattr(v, "alt", 0.0)) <= 0):
         return False                                             # despegar y aterrizar, a mano
     g = p.gps
     sigue = g.get("sigue") or g.get("cosa")

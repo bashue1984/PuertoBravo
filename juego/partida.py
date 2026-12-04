@@ -216,6 +216,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.buceando = False
         self.aguante = 100.0            # fuerzas para nadar
         self.aire = 100.0               # aire que te queda buceando
+        from . import movilidad_personal
+        movilidad_personal.iniciar(self)
         self.t_brazada = 0.0
         self.t_fondo = 0.0
         self.agua_canal = None
@@ -321,8 +323,14 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             elif any((d.get("mejoras") or {}).values()):         # el de una partida anterior, si lo habías mejorado, es tuyo
                 self.hacer_mio(v, callar=True)
             self._subir(v, False, callar=True)
-        elif self.mundo.tipo == "mar":
-            self.naufragar(callar=True)
+        elif not guardado and self.mundo.tipo == "mar" and not movilidad_personal.activo(self):
+            from . import agua_libre
+            agua_libre.caer_al_agua(self, self.j.x, self.j.y)
+        from . import agua_libre
+        if guardado:
+            agua_libre.cargar(self, guardado)
+            from . import vuelo_libre
+            vuelo_libre.cargar(self, guardado)
         self._reponer_veh_fuera()
         self._reponer_mis_vehiculos()
         for _ in range(int(self.j.guardaespaldas)):
@@ -735,6 +743,12 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         misiones_captura.guardar(self, d)
         from . import misiones_seguimiento
         misiones_seguimiento.guardar(self, d)
+        from . import movilidad_personal
+        d["movilidad_personal"] = movilidad_personal.guardar(self)
+        from . import agua_libre
+        agua_libre.guardar(self, d)
+        from . import vuelo_libre
+        vuelo_libre.guardar(self, d)
         return d
 
     def tu_vehiculo(self, radio=None):
@@ -822,6 +836,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         familia_cuidados.cargar(self)
         from . import equipo_especial
         equipo_especial.cargar(self, d.get("equipo_nubes"))
+        from . import movilidad_personal
+        movilidad_personal.cargar(self, d.get("movilidad_personal"), original_jugador=d.get("jugador"))
         from . import guerras_persistentes
         guerras_persistentes.cargar(self)
         from . import riesgos_persistentes
@@ -1130,6 +1146,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         from . import vehicle_conversion
         if vehicle_conversion.tecla(self, ev):
             return
+        from . import movilidad_personal, agua_libre
+        if movilidad_personal.tecla(self, ev) or agua_libre.tecla(self, ev):
+            return
         if self.caida and self.tecla_caida(ev):                  # en el aire, con el paracaídas (acrobacias.py)
             return
         if self.paso_manual(ev):
@@ -1326,6 +1345,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.bano_en_el_mar()                                    # el agua del mar quita algo de suciedad (necesidades.py)
         self.nadando = True
         self.buceando = False
+        self._agua_profundidad = 0.
         self.aguante = 100.0
         self.aire = 100.0
         self.j.agachado = False
@@ -1335,6 +1355,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
 
     def _fin_agua(self):
         self.nadando = self.buceando = False
+        self._agua_profundidad = 0.
         self.propulsor_sonido(False)
         if self.agua_canal is not None:
             self.agua_canal.parar()
@@ -1345,6 +1366,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         sin_limite = aire(self)
         if self.buceando:
             self.buceando = False
+            self._agua_profundidad = 0.
             if self.agua_canal is not None:
                 self.agua_canal.parar()
                 self.agua_canal = None
@@ -1355,6 +1377,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.decir(tr("Aún no has recuperado el aliento."), True)
         else:
             self.buceando = True
+            from . import agua_libre
+            self._agua_profundidad = agua_libre.PROFUNDIDAD
             self.t_fondo = 5.0
             self.son("salpicadura", vol=0.6, tono=0.7)
             self.agua_canal = self.son("bajo_agua", bucle=True, vol=0.6, cat="ambiente")
@@ -1434,7 +1458,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self._fin_agua()
             self.naufragar()
             return True
-        if not self.buceando:
+        from . import agua_libre
+        if not self.buceando and agua_libre.puede_salir_nadando(self):
             for l in self.mundo.lugares.values():               # llegar nadando a un muelle te saca a tierra
                 dest = self.lug(l.get("a_lugar")) if l.get("a_mapa") in self.mapas else None
                 if dest is not None and math.hypot(l.x - j.x, l.y - j.y) < 14:
@@ -2693,7 +2718,12 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         elif tiempo_mundo:
             from . import trucos_mundo
             trucos_mundo.volar_sincronizar(self)                  # poner o quitar el vuelo propio también responde con el mundo parado
-        if self.caida:
+        from . import movilidad_personal, agua_libre
+        agua_libre.paso(self, dt_jugador)
+        vuelo_personal = movilidad_personal.paso(self, dt_jugador)
+        if vuelo_personal:
+            pass                                                # movimiento y altura personales, sin vehículo ficticio
+        elif self.caida:
             self.paso_caida(dt_jugador)                         # en el aire, con el paracaídas (acrobacias.py)
         elif j.veh:
             self.conducir(dt_jugador)
@@ -3378,9 +3408,12 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.objetivo = None
 
     def silenciar(self):
+        """Detiene todos los sonidos del mundo (al salir de la partida)."""
+        from . import agua_libre, movilidad_personal
+        agua_libre.silenciar(self)
+        movilidad_personal.silenciar(self)
         from . import seguimiento_remoto
         seguimiento_remoto.cerrar(self)
-        """Detiene todos los sonidos del mundo (al salir de la partida)."""
         from . import air_services
         air_services.reset(self)
         from . import incendios_persistentes

@@ -69,9 +69,11 @@ def _gps_sin(gps, v):
 
 
 def _limpiar(p, v):
-    from . import air_services, trucos_trabajos, trucos_servicio_ferro
+    from . import air_services, trucos_trabajos, trucos_servicio_ferro, agua_libre
     ocupado = p.j.veh is v
     mar = p.mundo.tipo == "mar"
+    posicion_agua = (v.x, v.y)
+    salida_agua = agua_libre.estado_salida(p, v) if mar and ocupado else None
     model = getattr(v, "_truco_modelo", None) or v.modelo
     barco = p.j.barco_actual
     if (ocupado and model.get("barco") and barco and barco.get("modelo") == model.get("id")
@@ -131,7 +133,7 @@ def _limpiar(p, v):
     p.gps_cancelado = _gps_sin(getattr(p, "gps_cancelado", None), v)
     p.radar_lista, p.radar_idx = [], -1
     if mar and ocupado:
-        p.naufragar(callar=True)
+        agua_libre.caer_al_agua(p, *posicion_agua, estado=salida_agua)
     return p.j.veh is not v and v not in p.vehiculos and v.muerto
 
 

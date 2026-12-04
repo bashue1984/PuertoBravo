@@ -77,6 +77,15 @@ def posicion(p, o=None):
         v = p.j.veh
         interior = getattr(p, "_combate_interior", None)
         alt = p.vuelo_alt() if v else float((getattr(p, "caida", None) or {}).get("alt", 0.0))
+        if not v:
+            from . import movilidad_personal, agua_libre
+            alt = max(alt, movilidad_personal.altura(p))
+            if p.nadando and p.buceando and not movilidad_personal.activo(p):
+                alt = -agua_libre.profundidad_jugador(p)
+        else:
+            from . import agua_libre
+            if agua_libre.en_agua(p, v):
+                alt = -agua_libre.profundidad(v)
         if interior and interior._contexto is not None:
             alt = 0.0
         return x, y, alt
