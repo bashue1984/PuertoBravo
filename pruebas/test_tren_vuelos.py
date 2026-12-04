@@ -1,6 +1,4 @@
 """Vías de tren que cruzan cada localidad, con trenes que pasan y se oyen, y vuelos a los pueblos y a las islas."""
-import glob
-import json
 import math
 import os
 
@@ -9,9 +7,6 @@ import pygame
 from juego import menus_extra, menus_lugares, pantallas, rutas, transporte
 from juego import mundo as M
 from juego.menus import Menu
-
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
 
 def _ir_a(robot, mapa):
     p = robot.p
@@ -40,20 +35,25 @@ def test_todas_las_estaciones_tienen_su_via(robot):
         assert m.tren_donde()
     assert con >= 10
     # queda escrito en los datos, del juego y de los mods, para poder cambiarlo
-    archivos = [os.path.join(rutas.DATOS, "ciudad.json")] + sorted(glob.glob(os.path.join(rutas.DATOS, "mapas", "*.json")))
+    carpeta_mapas = os.path.join(rutas.DATOS, "mapas")
+    archivos = [os.path.join(rutas.DATOS, "ciudad.json")] + [
+        os.path.join(carpeta_mapas, n) for n in sorted(os.listdir(carpeta_mapas)) if M._es_dato(n)]
     for ruta in archivos:
-        d = json.load(open(ruta, encoding="utf-8"))
+        d = M._leer_json(ruta)
         if any(l.get("tipo") == "tren" for l in d.get("lugares", [])):
             assert d.get("tren_eje") in ("H", "V") and isinstance(d.get("tren_n"), int), os.path.basename(ruta)
-    for ruta in glob.glob(os.path.join(RAIZ, "data", "mods", "*.json")):
-        d = json.load(open(ruta, encoding="utf-8"))
+    for nombre in sorted(os.listdir(rutas.MODS)):
+        if not nombre.lower().endswith((".json", rutas.EXT_MOD)):
+            continue
+        ruta = os.path.join(rutas.MODS, nombre)
+        d = M._leer_json(ruta)
         for mapa in d.get("mapas", []):
             if any(l.get("tipo") == "tren" and l.get("mapa") == mapa["id"] for l in d.get("lugares", [])):
                 assert mapa.get("tren_eje") in ("H", "V"), (os.path.basename(ruta), mapa["id"])
 
 
 def test_la_via_se_puede_escribir_a_mano():
-    base = json.load(open(os.path.join(rutas.DATOS, "mapas", "villaseca.json"), encoding="utf-8"))
+    base = M._leer_json(os.path.join(rutas.DATOS, "mapas", "villaseca.json"))
     c = dict(base, tren_eje="V", tren_n=1)
     m = M.Mundo(c)
     assert (m.tren_eje, m.tren_n) == ("V", 1) and m.tren_largo == m.alto and m.en_via_tren(1 * M.B, m.alto / 2) and m.avenidas[1] in m.tren_donde()

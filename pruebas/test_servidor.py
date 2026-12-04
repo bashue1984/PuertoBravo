@@ -26,9 +26,15 @@ MUNDO = None
 def mundo():
     global MUNDO
     if MUNDO is None:
-        from herramientas import exportar_mundo_servidor as ex
-        import tempfile
-        MUNDO = ex.exportar(os.path.join(tempfile.mkdtemp(), "mundo.json"))
+        if getattr(sys, "frozen", False):
+            # El exportador devuelve este mismo mundo; en el juego compilado
+            # lo prepara el bytecode del candidato sin importar herramientas fuente.
+            from juego.enlinea import mundo_servidor
+            MUNDO = mundo_servidor()
+        else:
+            from herramientas import exportar_mundo_servidor as ex
+            import tempfile
+            MUNDO = ex.exportar(os.path.join(tempfile.mkdtemp(), "mundo.json"))
     return MUNDO
 
 

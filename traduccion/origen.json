@@ -9986,6 +9986,9 @@
 "Aterrizando.": [
 "juego/vuelo.py"
 ],
+"Aterrizar en cualquier lugar": [
+"data/datos/trucos.json"
+],
 "Aterrizar. Frena y pulsa F: el aparato baja solo y, al tocar tierra, te bajas. Un helicóptero se posa en un helipuerto, una calle o un espacio abierto. Una avioneta necesita la pista de un aeropuerto o un aeródromo; en otro sitio es un aterrizaje forzoso, que el juego te hace confirmar y que daña el aparato.": [
 "juego/vuelo_pantalla.py"
 ],
@@ -19525,6 +19528,9 @@
 ],
 "Con defensa propia encendida: sus miembros a veces te dejan pasar, y tumbar a quien te ataca primero no trae guerra.": [
 "editor/esquema_honrado.py"
+],
+"Con descenso seguro, F aterriza en cualquier punto de tierra, incluidos patios y zonas de edificios, sin exigir una pista. Permaneces a bordo en ese punto; D vuelve a despegar. No concede flotación, inmersión ni protección: el agua conserva sus permisos habituales y la caída libre sigue causando impactos.": [
+"data/datos/trucos.json"
 ],
 "Con dinero negro, el banco solo admite cada día hasta cierta cantidad sin preguntar: por encima, pide explicaciones, no te lo admite y avisa a Hacienda. Ingresar poco a poco, día a día, es una manera de blanquear.": [
 "juego/menus_lugares.py"
@@ -38559,6 +38565,9 @@
 "En Fuentefría, por la Calle del Balneario hacia el norte.": [
 "data/datos/vida.json"
 ],
+"En Inventario, Herramientas y equipo, inicia el vuelo personal. Las flechas mueven, D sube, A baja y F aterriza. No concede invulnerabilidad.": [
+"data/datos/trucos.json"
+],
 "En La Colina, por la Avenida Belmonte hacia el norte, donde sacan la piedra.": [
 "data/datos/vida.json"
 ],
@@ -38808,6 +38817,9 @@
 ],
 "En el aeropuerto": [
 "data/datos/golpes_oficios.json"
+],
+"En el agua, X sumerge el vehículo que ocupas o lo devuelve a la superficie. Conserva las reglas de aire y protección del jugador.": [
+"data/datos/trucos.json"
 ],
 "En el aire": [
 "editor/esquema_vuelo.py",
@@ -77005,6 +77017,9 @@
 "Navegación, meteorología, radio y horas de vuelo con instructor.": [
 "data/datos/vida.json"
 ],
+"Navegar con cualquier vehículo": [
+"data/datos/trucos.json"
+],
 "Naves industriales, talleres y desguaces. De noche no pasa ni un alma.": [
 "data/datos/ciudad.json"
 ],
@@ -104216,6 +104231,9 @@
 "Suma lo que vale cada cosa. Si cobras de menos, faltará en la caja; si cobras de más, puede que se dé cuenta.": [
 "juego/dependiente.py"
 ],
+"Sumergir el vehículo ocupado": [
+"data/datos/trucos.json"
+],
 "Supermercado": [
 "juego/compra.py",
 "data/datos/vida.json"
@@ -121610,6 +121628,9 @@
 "Volar con cualquier vehículo": [
 "data/datos/trucos.json"
 ],
+"Volar sin vehículo ni mochila propulsora": [
+"data/datos/trucos.json"
+],
 "Volar: cómo funciona. Recorre la explicación con las flechas": [
 "juego/vuelo_pantalla.py"
 ],
@@ -124397,6 +124418,9 @@
 ],
 "Zapatos sobre losas de piedra, con su eco: alguien se pone en pie o va hacia el altar.": [
 "juego/catalogo_sonidos.py"
+],
+"Zarpa desde un embarcadero con el vehículo que ocupas y atraca con él. No convierte los vehículos de otros conductores ni cambia su modelo compartido.": [
+"data/datos/trucos.json"
 ],
 "Zarpa en barco": [
 "juego/partida.py"
