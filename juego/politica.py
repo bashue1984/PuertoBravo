@@ -24,6 +24,7 @@ import random
 
 from .ajustes import Ajustes
 from . import poder as PO
+from .alcaldia import Alcaldia, JUG             # ser alcalde o alcaldesa (1.8.4, issue 87): tú también te presentas y gobiernas
 
 AJP = Ajustes("politica", {
     "dias_elecciones": 30, "primera_min": 10, "primera_max": 20, "campana_dias": 5, "pleno_dias": 7, "pleno_aviso": 2, "concejales": 25,
@@ -149,7 +150,9 @@ def programa_def(pid):
 
 
 def ordenanza_def(oid):
-    return next((x for x in ORDENANZAS if x["id"] == oid), None)
+    """Las del pleno de siempre, y las que propones tú siendo alcalde (alcaldia.py)."""
+    from . import alcaldia
+    return next((x for x in ORDENANZAS if x["id"] == oid), None) or alcaldia.ordenanza_def(oid)
 
 
 def apoyos(o):
@@ -172,7 +175,7 @@ def escanos(votos, n):
     return out
 
 
-class Politica:
+class Politica(Alcaldia):
     """Mixin de Partida: el estado es de la ciudad (Partida.poder_ciudad) y sigue aunque cambies de protagonista."""
 
     def poc(self):
@@ -197,6 +200,8 @@ class Politica:
     def po_alcalde(self):
         """La persona que manda (con su relevo), o None. La primera vez, la de los datos."""
         d = self.poc()
+        if d["alcalde"] == JUG and self.alc_persona():          # mandas tú (alcaldia.py)
+            return self.po_persona(JUG)
         if d["alcalde"] is None or PO.persona_def(d["alcalde"]) is None:
             ini = next((x for x in AJP.lista("alcalde_inicial") if PO.persona_def(x)), None)
             if ini is None:
@@ -207,7 +212,13 @@ class Politica:
 
     def po_programa(self):
         a = self.po_alcalde()
-        return programa_def((PO.persona_def(a["id"]) or {}).get("programa")) if a else None
+        return self._po_prog(a["id"]) if a else None
+
+    def _po_prog(self, cid):
+        """El programa de un candidato: el de sus datos o, si eres tú, el tuyo (alcaldia.py)."""
+        if cid == JUG:
+            return self.alc_programa(self.alc_pb()) if self.alc_pb() and self.alc_persona() else None
+        return programa_def((PO.persona_def(cid) or {}).get("programa"))
 
     def po_al_caer(self, pid):
         """poder.py: cae alguien. Si era candidato, sale de la campaña; si era el alcalde, elecciones anticipadas."""
@@ -226,6 +237,7 @@ class Politica:
         if nivel(self) == "no":
             return ef
         fuentes = [self.po_programa()] + [ordenanza_def(o.get("id")) for o in self.poc()["ordenanzas"] if int(o.get("hasta", 0)) >= self.dia]
+        fuentes += self.alc_efectos_extra()                      # las obras, el presupuesto y lo demás de la alcaldía (alcaldia.py, 1.8.4)
         for f in [f for f in fuentes if f]:
             ef["patrullas"] += int(f.get("patrullas", 0))
             ef["cierre_bares"] += int(f.get("cierre_bares", 0))
@@ -267,6 +279,7 @@ class Politica:
             return
         self._po_t = 5.0
         self._po_camaras()
+        self.alc_actualizar_mundo()                              # el tráfico, los peatones, las cámaras y las tarifas de tu localidad (alcaldia.py)
 
     # ------------------------------------------------------------------ las noticias
     def po_noticia(self, texto, portada=False):
@@ -284,7 +297,7 @@ class Politica:
         ca = self.poc().get("campana")
         if ca and ca["cands"] and rng.random() * 100 < AJP("radio_prob"):
             q = self.po_persona(rng.choice(ca["cands"]))
-            pr = programa_def(PO.persona_def(q["id"]).get("programa")) if q else None
+            pr = self._po_prog(q["id"]) if q else None
             primero = self.po_persona(max(ca["apoyo"], key=ca["apoyo"].get)) if ca["apoyo"] else q
             if q and pr:
                 out.append(AJP.frase("radio_campana", rng=rng, n=q["nombre"], lema=pr["lema"], dias=max(0, int(self.poc()["eleccion"] or self.dia) - self.dia),
@@ -343,11 +356,12 @@ class Politica:
         ca = {"cands": cands, "apoyo": {c: rng.uniform(*sorted((AJP("apoyo_min"), AJP("apoyo_max")))) for c in cands},
               "fraude": rng.choice(cands) if rng.random() * 100 < AJP("fraude_prob") and len(cands) > 1 else None, "interventor": False}
         d["campana"] = ca
+        self.alc_en_campana_pb(ca, rng)                          # si te presentas, o vas a la reelección (alcaldia.py)
         return ca
 
     def _po_anunciar_campana(self, ca):
         nombres = [self.po_persona(c) for c in ca["cands"]]
-        lista = ", ".join(f"{q['nombre']} ({programa_def(PO.persona_def(q['id'])['programa'])['nombre']})" for q in nombres if q)
+        lista = ", ".join(f"{q['nombre']} ({(self._po_prog(q['id']) or {}).get('nombre', '')})" for q in nombres if q)
         t = AJP.frase("frases_campana", dias=max(0, int(self.poc()["eleccion"]) - self.dia), lista=lista)
         self.po_noticia(t, portada=True)
         self.son("po_recuento", cat="interfaz", vol=0.5)
@@ -465,6 +479,7 @@ class Politica:
             x = self.po_persona(c)
             partes.append(AJP.frase("frases_recuento_uno", n=x["nombre"], pct=pct[c], esc=esc[c]))
         cargo = PO.AJ.frase("cargo_alcalde_m" if q["genero"] == "m" else "cargo_alcalde_h")
+        pr = self._po_prog(ganador)
         t = AJP.frase("frases_recuento", lista="; ".join(partes), ganador=q["nombre"], cargo=cargo)
         d["resultados"].append({"dia": self.dia, "ganador": ganador, "pct": pct, "esc": esc})
         del d["resultados"][:-10]
@@ -473,9 +488,11 @@ class Politica:
         if nivel(self) != "no":
             self.po_noticia(t, portada=True)
         cambio = self._po_nuevo_alcalde(ganador, rng)
+        pb = self.alc_pb()
+        if pb:
+            self.alc_tras_recuento(pb, ganador, votos, esc, pct, hablar=hablar and JUG in votos)      # si te presentabas, tu resultado (alcaldia.py)
         if hablar and nivel(self) != "no":
             self.son("po_recuento", cat="interfaz")
-            pr = programa_def(PO.persona_def(ganador).get("programa"))
             extra = PO.huecos(AJP.frase("frases_nuevo"), q["genero"], n=q["nombre"], programa=tr("la alcaldía {v}").format(v=pr["nombre"]) if pr else "") if cambio else \
                 PO.huecos(AJP.frase("frases_sigue"), q["genero"], n=q["nombre"])
             self.decir(" ".join([t] + avisos + [extra] + cambio_txt(self, cambio)))
@@ -567,6 +584,9 @@ class Politica:
         n = AJP.entero("concejales")
         prog = (PO.persona_def(d.get("alcalde")) or {}).get("programa", "")
         base = n / 2.0 + apoyos(o).get(prog, 0) + rng.uniform(-AJP("pleno_ruido"), AJP("pleno_ruido"))
+        pb = self.alc_pb() if pl.get("alc") else None
+        if pb:                                                   # la propones tú: tus concejales y lo que guste (alcaldia.py)
+            base = self.alc_base_pleno(pb, o, rng)
         a = max(0, min(n, int(round(base)) + int(pl.get("votos", 0))))
         c = n - a
         sale = a > c
@@ -574,6 +594,8 @@ class Politica:
             d["ordenanzas"] = [x for x in d["ordenanzas"] if x.get("id") != o["id"]] + [{"id": o["id"], "hasta": self.dia + o["dias"]}]
         t = AJP.frase("frases_pleno", ordenanza=o["nombre"], a=a, c=c, resultado=AJP.frase("frases_pleno_sale" if sale else "frases_pleno_cae"))
         self.po_noticia(t)
+        if pb:
+            self.alc_tras_pleno(pb, o, sale)
         if hablar:
             self.son("po_mazo", cat="interfaz")
             self.decir(t)
@@ -584,6 +606,7 @@ class Politica:
         """A medianoche: la campaña, el recuento, el pleno, las ordenanzas que se acaban y lo de hoy en el periódico."""
         if nivel(self) == "no":
             return
+        self.dia_alcaldia(rng)                                   # las demás localidades, tu gobierno, las obras y tu juicio (alcaldia.py, 1.8.4)
         d = self.poc()
         self.po_alcalde()
         if d["eleccion"] is None:
@@ -611,7 +634,7 @@ class Politica:
                     self.po_noticia(AJP.frase("frases_encuesta", rng=rng, primero=q1["nombre"], segundo=q2["nombre"], pct=int(round(100 * ca["apoyo"][orden[0]] / tot))))
         elif d.get("pleno") and self.dia >= int(d["pleno"]["dia"]):
             self.po_votar_pleno(rng)
-        elif not d.get("pleno") and self.dia >= int(d["pleno_dia"]) - AJP.entero("pleno_aviso"):
+        elif not d.get("pleno") and self.dia >= int(d["pleno_dia"]) - AJP.entero("pleno_aviso") and d.get("alcalde") != JUG:      # si mandas tú, los plenos los convocas tú
             self._po_convocar_pleno(rng)
         self._po_al_periodico()
         self._po_camaras()

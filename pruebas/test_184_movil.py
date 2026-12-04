@@ -27,7 +27,8 @@ def test_por_temas(robot):
     _orden(t, "Objetivo actual", "Llamar al 112", "Misiones disponibles", "Agenda", "Lugares y GPS", "Mis vehículos", "Pedir comida",
            "Inventario", "Propiedades", "Tu aspecto", "Vida social", "Brava Cita", "Tus conocidos", "Tu carrera", "Encargos y oficios",
            "La calle y la policía", "Política municipal", "Barrios", "Lotería", "Jugar con amigos", "Estadísticas")
-    assert t[-1] == "Volver" and t[-2] == "Estadísticas" and t[-3] == "Jugar con amigos"
+    assert t[-1] == "Volver" and t[-3] == "Estadísticas" and t[-4] == "Jugar con amigos"
+    assert t[-2].startswith("Aplicaciones de tus aparatos")          # al final, dónde va cada aplicación (portatil.py, 1.8.4)
 
 
 @pytest.fixture
@@ -45,7 +46,7 @@ def test_en_otro_idioma_igual(robot, en_ingles):
     tr = i18n.tr
     _orden(t, tr("Objetivo actual"), tr("Misiones disponibles"), tr("Lugares y GPS"), tr("Inventario"), tr("Vida social: relaciones"),
            tr("Tu carrera: vida honrada y vida delictiva"), tr("Barrios"), tr("Jugar con amigos"), tr("Estadísticas"))
-    assert t[-2] == tr("Estadísticas")
+    assert t[-3] == tr("Estadísticas")
 
 
 def test_lo_que_no_se_reconoce_va_con_la_ciudad():

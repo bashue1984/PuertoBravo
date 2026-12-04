@@ -76,6 +76,11 @@ def de_los_datos():
                 if isinstance(c, dict) and isinstance(c.get("desc"), str) and c["desc"].strip():
                     r.setdefault(c["desc"], []).append(rel)
 
+        if os.path.basename(f) == "vida_protagonista.json" and isinstance(d, dict):     # el oficio de los perfiles de las citas:
+            for pf in d.get("perfiles_citas", []):                                          # una palabra en minúscula que se lee
+                if isinstance(pf, dict) and isinstance(pf.get("oficio"), str) and pf["oficio"].strip():
+                    r.setdefault(pf["oficio"], []).append(rel)
+
         def puestos(o):                                                  # los puestos de las carreras: «gerente», «operari[o|a]»
             if isinstance(o, dict):
                 for k, v in o.items():

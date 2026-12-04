@@ -56,7 +56,9 @@ FUNCIONES = ("vehiculos", "combate", "bandas", "barrios", "grupos", "propiedades
              "talleres",
              # desde la 1.8.3: la calle entre jugadores (notas y ecos, la lonja de encargos con depósito, el boletín
              # económico del mercado negro y los sucesos de temporada de quien administra)
-             "social")
+             "social",
+             # desde la 1.8.4: rendirse ante la policía común con las manos arriba; lo decide el servidor (issue 90)
+             "rendicion")
 CANALES =("todos", "cerca", "banda", "priv", "grupo")
 CANALES_ROL = ("ic", "ooc", "yo")                 # en personaje, fuera de personaje y una acción
 # Órdenes que cualquiera puede escribir en el chat con una barra delante, también con un juego anterior a los canales de rol.

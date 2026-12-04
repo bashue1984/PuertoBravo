@@ -116,7 +116,10 @@ def _rodear(p, v, o, a):
     nx, ny = v.x + dx * avance, v.y + dy * avance
     if not p.mundo.transitable(nx, ny):
         return False
-    if any(q is not v and q is not o and not q.muerto and math.hypot(q.x - nx, q.y - ny) < 5.0 for q in p.vehiculos):
+    def estorba(q):                     # solo lo que está en tu carril: los aparcados en el bordillo no impiden rodear
+        rx, ry = q.x - nx, q.y - ny
+        return abs(rx * dx + ry * dy) < 5.0 and abs(rx * dy - ry * dx) < 2.4
+    if any(q is not v and q is not o and not q.muerto and estorba(q) for q in p.vehiculos):
         return False
     v.x, v.y = nx, ny
     return True

@@ -359,6 +359,7 @@
    "precio": 700,
    "balas": 8,
    "precio_balas": 45,
+   "epoca": "siempre",
    "desc": "Dispara varillas de acero. Silencioso y lento de recargar."
   },
   {

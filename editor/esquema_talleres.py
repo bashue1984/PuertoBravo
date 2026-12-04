@@ -140,7 +140,8 @@ def _campos(aj):
 
 ESPECIALIDADES = [("general", tr("Un taller general")), ("chapa", tr("Chapa y pintura")), ("neumaticos", tr("Neumáticos y lo rápido")), ("agricola", tr("Un taller agrícola"))]
 CLASES = [("pequena", tr("Un trabajo pequeño")), ("grande", tr("Un trabajo grande, con elevador")), ("chapa", tr("Chapa y pintura")), ("tractor", tr("Un tractor")),
-          ("tuneo", tr("Una mejora de tuneo, en tu taller")), ("propia", tr("La puesta a punto de tu vehículo")), ("restauracion", tr("Una fase de una restauración"))]
+          ("tuneo", tr("Una mejora de tuneo, en tu taller")), ("propia", tr("La puesta a punto de tu vehículo")), ("restauracion", tr("Una fase de una restauración")),
+          ("domicilio", tr("A domicilio o en la carretera, con tu caja")), ("campo", tr("En el campo: un tractor, a domicilio"))]
 PRUEBAS = [("motor", tr("Arrancar y escuchar")), ("carretera", tr("Una prueba por la calle")), ("diagnosis", tr("La máquina de diagnosis")), ("vista", tr("Mirar y tocar"))]
 CLIENTES = [("normal", tr("Normal")), ("prisa", tr("Con prisa")), ("barato", tr("Lo quiere barato")), ("desconfiado", tr("No se cree el precio")),
             ("mayor", tr("Una persona mayor")), ("pandillero", tr("Un pandillero"))]
@@ -169,7 +170,7 @@ ESQUEMAS = {
         c("codigo", tr("Código de la máquina de diagnosis"), grupo=_G_PRUEBAS, ayuda=tr("Sin valor, la máquina no da código.")),
         c("codigo_txt", tr("Lo que significa el código"), grupo=_G_PRUEBAS), c("vista", tr("Lo que se ve al mirar y tocar"), "largo", grupo=_G_PRUEBAS),
         c("herramienta", tr("Herramienta buena"), "ref", ref="herramienta_taller", req=True, grupo=_G_REPARAR),
-        c("pieza", tr("Pieza nueva"), "ref", ref="pieza_taller", req=True, grupo=_G_REPARAR),
+        c("pieza", tr("Pieza nueva"), "ref", tr("Sin valor, no lleva pieza nueva: un arranque con pinzas, cambiar la rueda."), ref="pieza_taller", grupo=_G_REPARAR),
         c("desmontar", tr("Pasos para desmontar, en orden"), "lista", sub="paso_taller", req=True, grupo=_G_REPARAR),
         c("montar", tr("Pasos para montar, en orden"), "lista", sub="paso_taller", req=True, grupo=_G_REPARAR),
         c("precio", tr("Precio para el cliente"), "entero", minimo=0, maximo=1000000, defecto=100, grupo=_G_REPARAR),

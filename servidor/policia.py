@@ -45,6 +45,7 @@ class Policia:
     def po_limpiar(self, j, motivo, quitar=False):
         """Deja de estar buscado. Con quitar, los que iban a por él desaparecen ya: le han cogido o ha caído."""
         j.puntos, j.t_evasion, j.detenido = 0.0, 0.0, 0.0
+        j.rendido = None
         if j.estrellas:
             j.estrellas = 0
             self._enviar(j, {"t": "nivel_busqueda", "es": 0, "pu": 0, "motivo": motivo})
@@ -114,9 +115,11 @@ class Policia:
         for j in dentro:
             n = j.estrellas
             if n == 0:
+                j.rendido = None
                 continue
             if j.detenido and ahora > j.detenido:
                 j.detenido = 0.0
+            self._po_vigilar_rendicion(j, ahora)
             r_p, r_v = (70.0, 80.0) if j.veh else (38.0, 45.0)      # a pie se le ve menos que en un coche
             cerca = any(a["m"] == j.mapa and math.hypot(a["x"] - j.x, a["y"] - j.y) < r_p for a in self.agentes.values())
             if not cerca:
@@ -350,6 +353,9 @@ class Policia:
             if o.detenido or o.interior or o.escena:             # ya le tienen, o se ha metido en un local: esperan
                 continue
             d = math.hypot(o.x - a["x"], o.y - a["y"])
+            if getattr(o, "rendido", None) is not None:          # con las manos arriba: no disparan, van a esposarle (1.8.4, issue 90)
+                self._po_esposar(a, o, d, dt, ahora)
+                continue
             arma = self.mundo["armas"].get(a["arma"]) or {"dano": 18, "alcance": 30, "cadencia": 0.5}
             alcance = min(float(arma.get("alcance", 30)), 30.0)
             arresto = o.estrellas == 1
@@ -402,6 +408,8 @@ class Policia:
         a = self.agentes.get(m.get("id"))
         if a is None or a["m"] != j.mapa:
             return
+        if getattr(j, "rendido", None) is not None:              # atacar con las manos arriba rompe la rendición
+            self._po_romper_rendicion(j, "ataque")
         try:
             n = max(0.0, min(500.0, float(m.get("n", 0))))
         except (TypeError, ValueError):
@@ -410,3 +418,73 @@ class Policia:
         if a["salud"] <= 0:                                   # lo decide su salud, no lo que diga el juego (1.8.3)
             del self.agentes[a["id"]]
             self._a_todos({"t": "po_cae", "id": a["id"], "x": round(a["x"], 1), "y": round(a["y"], 1)}, menos=j, mapa=a["m"])
+
+    # ------------------------------------------------------------ rendirse (1.8.4, issue 90)
+    # Mayúsculas H también en un servidor: el juego lo pide y el servidor decide. Los agentes dejan de disparar y van a
+    # esposarle; si se mueve o ataca, se acaba, y durante un rato no se fían. Así no sirve para escaparse.
+    RENDICION_MOVER = 2.0                                       # metros que puede moverse con las manos arriba (lo que se mueve al girar)
+    RENDICION_ROTA = 25.0                                       # segundos sin poder volver a rendirse tras romper una
+    RENDICION_ESPERA = 50.0                                     # si en este tiempo no llega nadie, baja las manos
+    RENDICION_ESPOSAR = 1.2                                     # segundos a su lado para esposarle
+
+    def _m_po_rendirse(self, j, m):
+        ahora = time.monotonic()
+        if not self._po_activo() or j.bot or j.mapa is None:
+            return self._enviar(j, {"t": "po_rendicion", "ok": False, "motivo": "sin_policia"})
+        if j.estrellas == 0:
+            return self._enviar(j, {"t": "po_rendicion", "ok": False, "motivo": "busqueda"})
+        if ahora < getattr(j, "t_rendicion_rota", 0.0):
+            return self._enviar(j, {"t": "po_rendicion", "ok": False, "motivo": "rota"})
+        if j.veh and abs(j.vel) > 2:
+            return self._enviar(j, {"t": "po_rendicion", "ok": False, "motivo": "vehiculo"})
+        if not self._po_agente_cerca(j, 70.0):
+            return self._enviar(j, {"t": "po_rendicion", "ok": False, "motivo": "nadie"})
+        j.rendido = {"x": j.x, "y": j.y, "t": ahora}
+        self._enviar(j, {"t": "po_rendicion", "ok": True})
+
+    def _m_po_manos_abajo(self, j, m):
+        if getattr(j, "rendido", None) is None:
+            return
+        if m.get("ataque"):
+            self._po_romper_rendicion(j, "ataque")
+        else:
+            j.rendido = None                                   # las baja él: sin castigo de espera, como en el juego solo
+
+    def _po_agente_cerca(self, j, radio):
+        if any(a["m"] == j.mapa and math.hypot(a["x"] - j.x, a["y"] - j.y) < radio for a in self.agentes.values()):
+            return True
+        for c in self.trafico.values():
+            if c["m"] == j.mapa and c.get("poli"):
+                x, y, _ = self.tr_pos(c)
+                if math.hypot(x - j.x, y - j.y) < radio:
+                    return True
+        return False
+
+    def _po_romper_rendicion(self, j, motivo):
+        j.rendido = None
+        j.t_rendicion_rota = time.monotonic() + self.RENDICION_ROTA
+        self._enviar(j, {"t": "po_rendicion_rota", "motivo": motivo})
+
+    def _po_vigilar_rendicion(self, j, ahora):
+        r = getattr(j, "rendido", None)
+        if r is None:
+            return
+        if math.hypot(j.x - r["x"], j.y - r["y"]) > self.RENDICION_MOVER or (j.veh and abs(j.vel) > 2):
+            self._po_romper_rendicion(j, "movido")
+        elif ahora - r["t"] > self.RENDICION_ESPERA and not self._po_agente_cerca(j, 90.0):
+            j.rendido = None
+            self._enviar(j, {"t": "po_rendicion_rota", "motivo": "nadie"})
+
+    def _po_esposar(self, a, o, d, dt, ahora):
+        """Un agente va a por quien se ha rendido: no dispara; a su lado, le esposa."""
+        if d > 1.8:
+            self._po_andar(a, o.x, o.y, 3.7, dt)
+        if d < 3.0:
+            a["t_arresto"] += dt
+            if a["t_arresto"] > self.RENDICION_ESPOSAR:
+                a["t_arresto"] = 0.0
+                o.rendido = None
+                o.detenido = ahora + 45
+                self._enviar(o, {"t": "detenido", "rendido": True})
+        else:
+            a["t_arresto"] = 0.0

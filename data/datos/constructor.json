@@ -1,0 +1,1629 @@
+{
+  "constructor": [
+    {
+      "id": "general",
+      "metros_casilla": 20,
+      "trabajo_casilla": 2,
+      "equipo_empresa": 6,
+      "obra_dias_min": 3,
+      "licencia_base": 300,
+      "licencia_pct": 4,
+      "licencia_dias": 4,
+      "licencia_recargo_pct": 50,
+      "soborno_licencia_pct": 60,
+      "soborno_riesgo": 20,
+      "soborno_puntos": 60,
+      "alcalde_prestigio": 3,
+      "alcalde_escandalo": 30,
+      "inspeccion_pct": 12,
+      "inspeccion_con_licencia_pct": 2,
+      "inspeccion_terminada_pct": 3,
+      "inspeccion_pocas": 0.4,
+      "inspeccion_muchas": 2,
+      "multa_pct": 15,
+      "multa_robado": 400,
+      "plazo_legalizar": 6,
+      "plazo_derribo": 5,
+      "derribo_pct": 10,
+      "soborno_inspector_pct": 50,
+      "soborno_inspector_riesgo": 30,
+      "obrero_jornal": 70,
+      "obreros_max": 8,
+      "obrero_calidad": 70,
+      "vigilante_jornal": 50,
+      "robo_obra_pct": 8,
+      "robo_obra_parte": 30,
+      "jornada_tu": 2,
+      "jornada_horas": 6,
+      "compas_golpes": 8,
+      "peon_paga": 75,
+      "peon_horas": 6,
+      "portes_base": 60,
+      "portes_unidad": 1,
+      "entrega_dias": 1,
+      "robo_material_riesgo": 30,
+      "robo_material_puntos": 40,
+      "robo_material_max": 30,
+      "noche_desde": 22,
+      "noche_hasta": 6,
+      "defecto_pct": 40,
+      "averias_max": 4,
+      "incendio_pct": 0.3,
+      "incendio_chapuza": 3,
+      "incendio_dano": 30,
+      "seguro_milesimas": 3,
+      "seguro_franquicia": 150,
+      "valor_calidad_min": 60,
+      "venta_pct": 115,
+      "venta_ilegal_pct": 50,
+      "parcela_venta_pct": 85,
+      "alquiler_parcela_impagos": 3,
+      "renta_piso_casilla": 6,
+      "piso_impago_pct": 6,
+      "piso_vacio_pct": 10,
+      "plazas_banda_casilla": 0.5,
+      "escondite_estrellas": 4,
+      "escondite_horas": 3,
+      "cambio_uso_pct": 25,
+      "sin_certificado_ingresos_pct": 60,
+      "averia_ingresos_pct": 10,
+      "tiempo_rapido": 0.6,
+      "tiempo_lento": 1.6,
+      "precios_baratos": 0.75,
+      "precios_caros": 1.35,
+      "sencillo": 0.5,
+      "exigente": 1.5,
+      "prensa_dias": 3,
+      "frases_entrar_urbanismo": [
+        "Un mostrador largo, una máquina de números que pita y carpetas de colores hasta el techo. Detrás del cristal, alguien sella papeles sin levantar la vista.",
+        "Huele a papel y a café de máquina. En la pared, un plano enorme de la localidad lleno de chinchetas."
+      ],
+      "frases_entrar_inmobiliaria": [
+        "Fotos de casas en el escaparate y una moqueta que amortigua los pasos. Te reciben con una sonrisa ensayada.",
+        "Suena un teléfono que nadie coge. En la mesa, un catálogo de parcelas con los precios escritos a lápiz."
+      ],
+      "frases_entrar_materiales": [
+        "Palés de ladrillos, sacos de cemento apilados y el pitido de una carretilla que va marcha atrás.",
+        "Un patio enorme con montañas de arena y grava. En la caseta, el encargado apunta pedidos en una libreta grasienta."
+      ],
+      "frases_comprar_parcela": [
+        "Firmas en tres sitios distintos y te dan una carpeta con el plano: {parcela} es tuya.",
+        "Apretón de manos y las escrituras en un sobre: {parcela} es tuya. Ahora, a pensar qué levantar."
+      ],
+      "frases_alquilar_parcela": [
+        "Firmas el contrato de alquiler de {parcela}: {renta} euros cada semana. Lo que construyas es tuyo mientras pagues."
+      ],
+      "frases_licencia_pedida": [
+        "Dejas el plano y pagas la tasa: {euros} euros. «Vuelva dentro de {dias} días; si todo está en orden, tendrá su permiso».",
+        "Te sellan la copia del plano: {euros} euros de tasa. El permiso tardará unos {dias} días."
+      ],
+      "frases_licencia_concedida": [
+        "Te llega una carta del ayuntamiento: el permiso de obra para {parcela} está concedido.",
+        "Buenas noticias de urbanismo: ya tienes el permiso de obra de {parcela}."
+      ],
+      "frases_licencia_denegada": [
+        "Urbanismo deniega el permiso de {parcela}: {motivo}. Corrige el plano y vuelve a pedirlo."
+      ],
+      "frases_soborno_ok": [
+        "Un sobre pasa por debajo del cristal. El funcionario lo guarda sin mirarte: «Mañana tiene su permiso»."
+      ],
+      "frases_soborno_mal": [
+        "El funcionario mira el sobre, mira la cámara del techo y llama a su jefe. Te han pillado intentando comprar un permiso."
+      ],
+      "frases_alcalde_firma": [
+        "Firmas tú mism[o|a] el permiso de {parcela}, con el sello de la alcaldía. Nadie en la oficina se atreve a decir nada.",
+        "Un garabato, el sello de la alcaldía y listo: {parcela} tiene permiso de obra. Firmado por ti."
+      ],
+      "frases_prensa_alcalde": [
+        "[El alcalde|La alcaldesa] se concede a sí mism[o|a] un permiso de obra en {parcela}. La oposición pide explicaciones.",
+        "Polémica en el ayuntamiento: quien ocupa la alcaldía firma su propio permiso de obra para {parcela}."
+      ],
+      "frases_prensa_soborno": [
+        "Detenido un particular por intentar sobornar a un funcionario de urbanismo con un sobre de billetes."
+      ],
+      "frases_prensa_derribo": [
+        "Las máquinas derriban una construcción ilegal en {parcela}. Los vecinos lo graban con el móvil."
+      ],
+      "frases_prensa_obra": [
+        "Nueva construcción en {parcela}: {edificio} abre sus puertas.",
+        "Se termina la obra de {edificio} en {parcela}. Los vecinos comentan el cambio en la calle."
+      ],
+      "frases_obra_empieza": [
+        "Llega la primera furgoneta a {parcela}: vallas, una caseta y una hormigonera. La obra ha empezado.",
+        "Suena la primera máquina en {parcela}. Ya hay obra."
+      ],
+      "frases_fase": [
+        "En la obra de {parcela} empieza una nueva fase: {fase}.",
+        "La obra de {parcela} avanza: ahora toca {fase}."
+      ],
+      "frases_falta_material": [
+        "La obra de {parcela} está parada: faltan materiales para {fase}. Hace falta {falta}."
+      ],
+      "frases_obra_terminada": [
+        "Se retira la última valla de {parcela}: {edificio} está terminado. Ya está en el mapa, en el GPS y en tu lista de sitios.",
+        "Te dan las llaves de {edificio}. Huele a pintura fresca. Ya sale en el GPS y en tus propiedades."
+      ],
+      "frases_obreros_sin_paga": [
+        "Hoy no llega para pagar a la cuadrilla de {parcela}: se van a casa. Vuelve a contratarlos cuando tengas dinero."
+      ],
+      "frases_robo_obra": [
+        "Esta noche han entrado en la obra de {parcela}: se han llevado {que}.",
+        "Al amanecer, la valla de {parcela} está cortada: faltan {que}."
+      ],
+      "frases_inspector": [
+        "Un inspector municipal se presenta en {parcela} con su carpeta. No hay permiso de obra: multa de {euros} euros y la obra queda precintada. Tienes {dias} días para legalizarla.",
+        "Llega un coche del ayuntamiento a {parcela}. El inspector pregunta por el permiso y no lo hay: {euros} euros de multa y precinto. Plazo para legalizar: {dias} días."
+      ],
+      "frases_inspector_robado": [
+        "El inspector pide los albaranes de los materiales de {parcela} y no cuadran: hay material robado. Multa de {euros} euros."
+      ],
+      "frases_inspector_limpio": [
+        "Un inspector pasa por {parcela}, revisa el permiso y se va sin decir nada."
+      ],
+      "frases_orden_derribo": [
+        "Ha vencido el plazo: hay orden de derribo para lo construido en {parcela}. Tienes {dias} días para legalizarlo o lo tirarán."
+      ],
+      "frases_derribo": [
+        "Las máquinas del ayuntamiento tiran lo que habías construido en {parcela}. Te pasan la factura del derribo: {euros} euros."
+      ],
+      "frases_soborno_inspector_ok": [
+        "El inspector cuenta los billetes, rompe el acta y se va silbando. El expediente de {parcela} no existe."
+      ],
+      "frases_soborno_inspector_mal": [
+        "El inspector levanta la vista del sobre: «Esto también va al acta». La multa se dobla y te denuncia."
+      ],
+      "frases_jornada": [
+        "Una jornada en la obra: {tarea}. La obra avanza un {avance} por ciento. Son las {hora}.",
+        "Te pones el casco y los guantes: {tarea}. Avanzas un {avance} por ciento. Son las {hora}."
+      ],
+      "frases_peon": [
+        "Una jornada de peón en la obra de la promotora: carretillas, sacos y andamio. Te pagan {euros} euros. Son las {hora}."
+      ],
+      "frases_robar_material": [
+        "Saltas la valla a oscuras y cargas {n} unidades de {material} en el vehículo. Nadie te ha visto, de momento."
+      ],
+      "frases_robar_pillado": [
+        "Se enciende un foco y ladra un perro: el vigilante de la obra te ha visto cargar material. Llama a la policía."
+      ],
+      "frases_averia": [
+        "En {edificio} aparece un problema: {averia}. Arreglarlo cuesta unos {euros} euros.",
+        "Te avisan de {edificio}: {averia}. Saldrá por unos {euros} euros."
+      ],
+      "frases_incendio": [
+        "Fuego en {edificio}: un cortocircuito y humo por las ventanas. Los bomberos lo apagan, pero los daños son de {euros} euros."
+      ],
+      "frases_seguro_paga": [
+        "El seguro de {edificio} cubre los daños: pagas solo la franquicia, {euros} euros."
+      ],
+      "frases_pisos": [
+        "Alquileres de los pisos de {edificio}: {euros} euros de {n}.",
+        "Te llegan las rentas de {edificio}: {euros} euros de {n}."
+      ],
+      "frases_piso_impago": [
+        "En {edificio}, un inquilino no paga este mes. Dice que la semana que viene."
+      ],
+      "frases_parcela_renta": [
+        "Pagas el alquiler semanal de {parcela}: {euros} euros."
+      ],
+      "frases_parcela_impago": [
+        "No llega para el alquiler de {parcela}: {euros} euros. Van {n} semanas sin pagar."
+      ],
+      "frases_parcela_perdida": [
+        "El dueño de {parcela} recupera el terreno por impago. Lo que habías construido allí se queda con él."
+      ],
+      "frases_vender": [
+        "Firmas la venta de {cosa} por {euros} euros. Ya no es tuyo."
+      ],
+      "frases_escondite": [
+        "Bajas al cuarto secreto, cierras la trampilla y esperas a oscuras. Arriba, las sirenas pasan de largo. Son las {hora}."
+      ],
+      "frases_arreglo": [
+        "Arreglado: {averia} en {edificio}."
+      ],
+      "tareas_jornada": [
+        "mezclar cemento en la hormigonera y subirlo en cubos",
+        "levantar una hilera de ladrillos con la paleta y el nivel",
+        "montar el andamio y atar las vigas",
+        "cargar sacos y vaciar carretillas",
+        "tirar cable y meter las tuberías por las rozas",
+        "alicatar una pared y lechar las juntas"
+      ],
+      "inquilinos_pisos": [
+        "una pareja de enfermeros",
+        "un estudiante con su gato",
+        "una familia con tres niños",
+        "un jubilado que toca el violín",
+        "dos compañeras de piso",
+        "un pescador del puerto",
+        "una profesora recién llegada",
+        "un repartidor que trabaja de noche"
+      ],
+      "oficina_abre": 8,
+      "oficina_cierra": 20,
+      "habilidad_jornada": 2
+    }
+  ],
+  "parcelas_constructor": [
+    {
+      "id": "par_pb_puerto",
+      "nombre": "el Solar del Puerto",
+      "sitio": "del Puerto",
+      "mapa": "puerto_bravo",
+      "junto": "casa_puerto",
+      "zona": "ciudad",
+      "suelo": "urbano",
+      "ancho": 4,
+      "fondo": 3,
+      "plantas_max": 3,
+      "usos": [
+        "vivienda",
+        "comercio"
+      ],
+      "precio": 9000,
+      "alquiler_semana": 180,
+      "oficina": "cons_inmo_pb",
+      "revalorizacion": 10,
+      "desc": "Un solar entre dos edificios viejos, a dos calles de los muelles. Huele a salitre y a gasoil."
+    },
+    {
+      "id": "par_pb_colina",
+      "nombre": "la Parcela de La Colina",
+      "sitio": "de La Colina",
+      "mapa": "puerto_bravo",
+      "junto": "atico",
+      "zona": "ciudad",
+      "suelo": "urbano",
+      "ancho": 5,
+      "fondo": 4,
+      "plantas_max": 2,
+      "usos": [
+        "vivienda"
+      ],
+      "precio": 16000,
+      "alquiler_semana": 300,
+      "oficina": "cons_inmo_pb",
+      "revalorizacion": 25,
+      "desc": "En lo alto de la ciudad, con vistas al mar y vecinos que se quejan de todo. Solo para viviendas."
+    },
+    {
+      "id": "par_pb_poligono",
+      "nombre": "la Parcela del Polígono",
+      "sitio": "del Polígono",
+      "mapa": "puerto_bravo",
+      "junto": "taller_poligono",
+      "zona": "ciudad",
+      "suelo": "industrial",
+      "ancho": 6,
+      "fondo": 5,
+      "plantas_max": 2,
+      "usos": [
+        "industria",
+        "comercio"
+      ],
+      "precio": 12000,
+      "alquiler_semana": 220,
+      "oficina": "cons_urbanismo_pb",
+      "revalorizacion": 5,
+      "desc": "Terreno municipal en el polígono, junto a talleres y naves. Para industria o comercio grande."
+    },
+    {
+      "id": "par_pb_ensanche",
+      "nombre": "el Solar del Ensanche",
+      "sitio": "del Ensanche",
+      "mapa": "puerto_bravo",
+      "junto": "lavanderia",
+      "zona": "ciudad",
+      "suelo": "urbano",
+      "ancho": 4,
+      "fondo": 4,
+      "plantas_max": 4,
+      "usos": [
+        "vivienda",
+        "comercio"
+      ],
+      "precio": 14000,
+      "alquiler_semana": 260,
+      "oficina": "cons_urbanismo_pb",
+      "revalorizacion": 15,
+      "desc": "Un solar municipal en una calle con mucho paso. Se puede subir hasta cuatro plantas."
+    },
+    {
+      "id": "par_mf_ladera",
+      "nombre": "la Parcela de la Ladera",
+      "sitio": "de la Ladera",
+      "mapa": "monteferro",
+      "junto": "mf_chale",
+      "zona": "montaña",
+      "suelo": "urbano",
+      "ancho": 5,
+      "fondo": 4,
+      "plantas_max": 2,
+      "usos": [
+        "vivienda",
+        "comercio"
+      ],
+      "precio": 8000,
+      "alquiler_semana": 150,
+      "oficina": "cons_urbanismo_mf",
+      "revalorizacion": 10,
+      "desc": "En la ladera, con el monte detrás y la mina a lo lejos. Tierra dura: los cimientos cuestan."
+    },
+    {
+      "id": "par_mf_mina",
+      "nombre": "el Terreno de la Mina",
+      "sitio": "de la Mina",
+      "mapa": "monteferro",
+      "junto": "mf_fundicion_n",
+      "zona": "montaña",
+      "suelo": "industrial",
+      "ancho": 6,
+      "fondo": 6,
+      "plantas_max": 1,
+      "usos": [
+        "industria"
+      ],
+      "precio": 7000,
+      "alquiler_semana": 120,
+      "oficina": "cons_urbanismo_mf",
+      "revalorizacion": 0,
+      "desc": "Una explanada de escoria junto a la fundición. Ruido día y noche; para naves y talleres."
+    },
+    {
+      "id": "par_sl_marina",
+      "nombre": "la Parcela de la Marina",
+      "sitio": "de la Marina",
+      "mapa": "san_lucero",
+      "junto": "sl_chalet",
+      "zona": "costa",
+      "suelo": "urbano",
+      "ancho": 5,
+      "fondo": 4,
+      "plantas_max": 2,
+      "usos": [
+        "vivienda",
+        "comercio"
+      ],
+      "precio": 15000,
+      "alquiler_semana": 280,
+      "oficina": "cons_inmo_sl",
+      "revalorizacion": 20,
+      "desc": "Junto al puerto deportivo: mástiles que tintinean y turistas que pagan bien."
+    },
+    {
+      "id": "par_sl_centro",
+      "nombre": "el Solar del Centro",
+      "sitio": "del Centro",
+      "mapa": "san_lucero",
+      "junto": "sl_libreria",
+      "zona": "ciudad",
+      "suelo": "urbano",
+      "ancho": 4,
+      "fondo": 3,
+      "plantas_max": 4,
+      "usos": [
+        "vivienda",
+        "comercio"
+      ],
+      "precio": 13000,
+      "alquiler_semana": 240,
+      "oficina": "cons_inmo_sl",
+      "revalorizacion": 15,
+      "desc": "En pleno centro universitario. Estudiantes buscando piso a todas horas."
+    },
+    {
+      "id": "par_vs_finca",
+      "nombre": "la Finca de los Almendros",
+      "sitio": "de los Almendros",
+      "mapa": "villaseca",
+      "junto": "vs_granja",
+      "zona": "campo",
+      "suelo": "rustico",
+      "ancho": 8,
+      "fondo": 6,
+      "plantas_max": 2,
+      "usos": [
+        "agricola",
+        "vivienda"
+      ],
+      "precio": 5000,
+      "alquiler_semana": 90,
+      "oficina": "cons_urbanismo_vs",
+      "revalorizacion": 5,
+      "desc": "Tierra de labor con almendros viejos y un pozo. En suelo rústico solo se permite el campo y una vivienda."
+    },
+    {
+      "id": "par_cb_acantilado",
+      "nombre": "la Parcela del Acantilado",
+      "sitio": "del Acantilado",
+      "mapa": "cala_brava",
+      "junto": "cb_casa",
+      "zona": "costa",
+      "suelo": "urbano",
+      "ancho": 4,
+      "fondo": 4,
+      "plantas_max": 2,
+      "usos": [
+        "vivienda",
+        "comercio"
+      ],
+      "precio": 10000,
+      "alquiler_semana": 190,
+      "oficina": "cons_urbanismo_cb",
+      "revalorizacion": 20,
+      "desc": "Sobre el acantilado, con el mar rompiendo abajo. El viento se lleva lo que no esté bien atado."
+    },
+    {
+      "id": "par_ff_pinar",
+      "nombre": "el Prado del Pinar",
+      "sitio": "del Pinar",
+      "mapa": "fuentefria",
+      "junto": "ff_cabana",
+      "zona": "montaña",
+      "suelo": "rustico",
+      "ancho": 5,
+      "fondo": 5,
+      "plantas_max": 2,
+      "usos": [
+        "vivienda",
+        "agricola"
+      ],
+      "precio": 4500,
+      "alquiler_semana": 80,
+      "oficina": "cons_urbanismo_ff",
+      "revalorizacion": 10,
+      "desc": "Un prado entre pinos, con nieve en invierno. Suelo rústico: una casa de monte o una granja."
+    }
+  ],
+  "lugares_constructor": [
+    {
+      "id": "cons_urbanismo_pb",
+      "nombre": "Oficina de Urbanismo de Puerto Bravo",
+      "tipo": "urbanismo",
+      "mapa": "puerto_bravo",
+      "junto": "piso_centro",
+      "desc": "La ventanilla del ayuntamiento para las obras: permisos, parcelas municipales, inspecciones y multas."
+    },
+    {
+      "id": "cons_inmo_pb",
+      "nombre": "Inmobiliaria Faro Azul",
+      "tipo": "inmobiliaria",
+      "mapa": "puerto_bravo",
+      "junto": "casa_puerto",
+      "desc": "Compran, venden y alquilan solares y parcelas. También te compran lo que hayas construido."
+    },
+    {
+      "id": "cons_materiales_pb",
+      "nombre": "Almacén de materiales El Ladrillo",
+      "tipo": "materiales",
+      "mapa": "puerto_bravo",
+      "junto": "taller_poligono",
+      "desc": "Ladrillos, cemento, vigas y todo lo de la obra. Lo cargas en tu furgoneta o te lo lleva su camión."
+    },
+    {
+      "id": "cons_obra_pb",
+      "nombre": "Obra de la promotora Altamar",
+      "tipo": "obra_ajena",
+      "mapa": "puerto_bravo",
+      "junto": "casa_ronda",
+      "desc": "Un bloque a medio hacer, con su grúa y su valla. De día buscan peones; de noche solo hay un vigilante y un perro."
+    },
+    {
+      "id": "cons_urbanismo_mf",
+      "nombre": "Oficina de Urbanismo de Monteferro",
+      "tipo": "urbanismo",
+      "mapa": "monteferro",
+      "junto": "mf_casa",
+      "desc": "La ventanilla municipal de obras de Monteferro: permisos, parcelas e inspecciones."
+    },
+    {
+      "id": "cons_materiales_mf",
+      "nombre": "Materiales y Áridos La Escoria",
+      "tipo": "materiales",
+      "mapa": "monteferro",
+      "junto": "mf_fundicion_n",
+      "desc": "Áridos, cemento y acero de la fundición. Su camión llega a cualquier obra de la comarca."
+    },
+    {
+      "id": "cons_obra_mf",
+      "nombre": "Obra de las viviendas de la mina",
+      "tipo": "obra_ajena",
+      "mapa": "monteferro",
+      "junto": "mf_chale",
+      "desc": "Unas casas para los mineros que no se terminan nunca. Material apilado a la vista."
+    },
+    {
+      "id": "cons_urbanismo_sl",
+      "nombre": "Oficina de Urbanismo de San Lucero",
+      "tipo": "urbanismo",
+      "mapa": "san_lucero",
+      "junto": "sl_discoteca",
+      "desc": "La ventanilla de obras de San Lucero: permisos, inspecciones y multas."
+    },
+    {
+      "id": "cons_inmo_sl",
+      "nombre": "Inmobiliaria Costa Lucero",
+      "tipo": "inmobiliaria",
+      "mapa": "san_lucero",
+      "junto": "sl_piso",
+      "desc": "Parcelas junto al mar y en el centro, para comprar o alquilar."
+    },
+    {
+      "id": "cons_obra_sl",
+      "nombre": "Obra del hotel de la Marina",
+      "tipo": "obra_ajena",
+      "mapa": "san_lucero",
+      "junto": "sl_chalet",
+      "desc": "Un hotel que crece planta a planta. De día, ruido; de noche, silencio y material."
+    },
+    {
+      "id": "cons_urbanismo_vs",
+      "nombre": "Ayuntamiento de Villaseca: obras y terrenos",
+      "tipo": "urbanismo",
+      "mapa": "villaseca",
+      "junto": "vs_bodega",
+      "desc": "Una oficina pequeña donde lo mismo te venden una finca que te dan el permiso de obra."
+    },
+    {
+      "id": "cons_urbanismo_cb",
+      "nombre": "Ayuntamiento de Cala Brava: obras y terrenos",
+      "tipo": "urbanismo",
+      "mapa": "cala_brava",
+      "junto": "cb_casa",
+      "desc": "Un despacho junto al puerto: terrenos, permisos e inspecciones."
+    },
+    {
+      "id": "cons_urbanismo_ff",
+      "nombre": "Ayuntamiento de Fuentefría: obras y terrenos",
+      "tipo": "urbanismo",
+      "mapa": "fuentefria",
+      "junto": "ff_cabana",
+      "desc": "Una casona de piedra con estufa de leña. Aquí se piden los permisos de obra del valle."
+    }
+  ],
+  "edificios_constructor": [
+    {
+      "id": "casa",
+      "nombre": "casa",
+      "un": "una casa",
+      "uso": "vivienda",
+      "tipo_lugar": "casa",
+      "coste_casilla": 700,
+      "plantas_max": 3,
+      "obligatorias": [
+        "cocina",
+        "bano",
+        "dormitorio"
+      ],
+      "sonido": "lugar_casa",
+      "desc": "Una vivienda para ti: dormir, guardar la partida, el garaje, amueblarla o alquilarla.",
+      "corto": "casa"
+    },
+    {
+      "id": "chale",
+      "nombre": "chalé con jardín",
+      "un": "un chalé con jardín",
+      "uso": "vivienda",
+      "tipo_lugar": "casa",
+      "coste_casilla": 900,
+      "plantas_max": 3,
+      "obligatorias": [
+        "cocina",
+        "bano",
+        "dormitorio",
+        "salon",
+        "jardin"
+      ],
+      "sonido": "lugar_casa",
+      "desc": "Una casa grande con su jardín y, si quieres, piscina. Vale más al venderla.",
+      "corto": "chalé"
+    },
+    {
+      "id": "bloque",
+      "nombre": "bloque de pisos",
+      "un": "un bloque de pisos",
+      "uso": "vivienda",
+      "tipo_lugar": "casa",
+      "coste_casilla": 650,
+      "plantas_max": 6,
+      "plantas_min": 2,
+      "obligatorias": [
+        "portal",
+        "escalera",
+        "piso"
+      ],
+      "sonido": "lugar_casa",
+      "desc": "Pisos para alquilar: cada piso que dibujes tiene su inquilino y su renta. El resto, para ti.",
+      "corto": "bloque"
+    },
+    {
+      "id": "tienda",
+      "nombre": "tienda",
+      "un": "una tienda",
+      "uso": "comercio",
+      "tipo_lugar": "negocio",
+      "coste_casilla": 600,
+      "plantas_max": 2,
+      "obligatorias": [
+        "sala_tienda",
+        "almacen"
+      ],
+      "sonido": "lugar_tienda",
+      "desc": "Un comercio tuyo: da dinero cada día y se lleva con empleados y clientes, como tus otros negocios.",
+      "corto": "tienda"
+    },
+    {
+      "id": "bar",
+      "nombre": "bar o restaurante",
+      "un": "un bar",
+      "uso": "comercio",
+      "tipo_lugar": "negocio",
+      "coste_casilla": 750,
+      "plantas_max": 2,
+      "obligatorias": [
+        "barra",
+        "cocina",
+        "aseo"
+      ],
+      "sonido": "lugar_bar",
+      "desc": "Barra, cocina y comedor. Cuanto más grande el comedor, más gente cabe.",
+      "corto": "bar"
+    },
+    {
+      "id": "taller",
+      "nombre": "taller mecánico",
+      "un": "un taller mecánico",
+      "uso": "industria",
+      "tipo_lugar": "negocio",
+      "coste_casilla": 550,
+      "plantas_max": 1,
+      "obligatorias": [
+        "foso",
+        "oficina"
+      ],
+      "sonido": "lugar_taller",
+      "desc": "Fosos para arreglar coches y una oficina para las facturas.",
+      "corto": "taller"
+    },
+    {
+      "id": "nave",
+      "nombre": "nave industrial",
+      "un": "una nave industrial",
+      "uso": "industria",
+      "tipo_lugar": "negocio",
+      "coste_casilla": 400,
+      "plantas_max": 1,
+      "obligatorias": [
+        "nave_almacen",
+        "oficina"
+      ],
+      "sonido": "lugar_taller",
+      "desc": "Mucho espacio para almacenar: se alquila por metros a empresas de la zona.",
+      "corto": "nave"
+    },
+    {
+      "id": "gimnasio",
+      "nombre": "gimnasio",
+      "un": "un gimnasio",
+      "uso": "comercio",
+      "tipo_lugar": "negocio",
+      "coste_casilla": 650,
+      "plantas_max": 2,
+      "obligatorias": [
+        "sala_gimnasio",
+        "vestuario"
+      ],
+      "sonido": "lugar_gimnasio",
+      "desc": "Salas de máquinas y vestuarios. Socios que pagan cada mes.",
+      "corto": "gimnasio"
+    },
+    {
+      "id": "granja",
+      "nombre": "granja con establo",
+      "un": "una granja con establo",
+      "uso": "agricola",
+      "tipo_lugar": "negocio",
+      "coste_casilla": 350,
+      "plantas_max": 2,
+      "obligatorias": [
+        "establo",
+        "almacen"
+      ],
+      "sonido": "lugar_casa",
+      "desc": "Animales, pienso y leche fresca cada mañana. Solo en suelo de campo.",
+      "corto": "granja"
+    },
+    {
+      "id": "gasolinera",
+      "nombre": "gasolinera",
+      "un": "una gasolinera",
+      "uso": "comercio",
+      "tipo_lugar": "negocio",
+      "coste_casilla": 800,
+      "plantas_max": 1,
+      "obligatorias": [
+        "surtidor",
+        "sala_tienda"
+      ],
+      "surtidor": true,
+      "sonido": "lugar_taller",
+      "desc": "Surtidores y una tiendita. Repostas gratis tú, y los demás pagan.",
+      "corto": "gasolinera"
+    },
+    {
+      "id": "hotel",
+      "nombre": "hotel pequeño",
+      "un": "un hotel pequeño",
+      "uso": "comercio",
+      "tipo_lugar": "negocio",
+      "coste_casilla": 850,
+      "plantas_max": 4,
+      "obligatorias": [
+        "recepcion",
+        "habitacion_hotel",
+        "bano"
+      ],
+      "sonido": "lugar_casa",
+      "desc": "Una recepción y habitaciones para los viajeros. Cuantas más habitaciones, más ingresos.",
+      "corto": "hotel"
+    },
+    {
+      "id": "escondite",
+      "nombre": "escondite de la banda",
+      "un": "un escondite para tu banda",
+      "uso": "vivienda",
+      "tipo_lugar": "casa",
+      "coste_casilla": 600,
+      "plantas_max": 2,
+      "obligatorias": [
+        "cuarto_secreto",
+        "garaje"
+      ],
+      "banda": true,
+      "sonido": "lugar_casa",
+      "desc": "Por fuera, una casa normal. Dentro, un cuarto secreto donde esconderte y un garaje para los coches robados. Hace sitio a más gente de tu banda.",
+      "corto": "casa"
+    }
+  ],
+  "estancias_constructor": [
+    {
+      "id": "salon",
+      "nombre": "el salón",
+      "letra": "S",
+      "accion": "salon",
+      "accion_local": "sentarse",
+      "ventana": true,
+      "desc": "Un salón amplio, con sitio para el sofá y la tele."
+    },
+    {
+      "id": "cocina",
+      "nombre": "la cocina",
+      "letra": "C",
+      "accion": "cocina",
+      "accion_local": "mirar",
+      "desc": "Encimera, fogones y fregadero. Huele a obra nueva."
+    },
+    {
+      "id": "bano",
+      "nombre": "el baño",
+      "letra": "B",
+      "accion": "bano",
+      "accion_local": "aseo",
+      "desc": "Azulejos, lavabo y ducha."
+    },
+    {
+      "id": "dormitorio",
+      "nombre": "el dormitorio",
+      "letra": "D",
+      "accion": "dormitorio",
+      "accion_local": "mirar",
+      "ventana": true,
+      "desc": "Un cuarto tranquilo para la cama y el armario."
+    },
+    {
+      "id": "pasillo",
+      "nombre": "el pasillo",
+      "letra": "P",
+      "accion": "mirar",
+      "accion_local": "mirar",
+      "desc": "Un pasillo que une las habitaciones."
+    },
+    {
+      "id": "garaje",
+      "nombre": "el garaje",
+      "letra": "G",
+      "accion": "garaje",
+      "accion_local": "mirar",
+      "solo_baja": true,
+      "garaje": 0.5,
+      "desc": "Una puerta basculante y sitio para los vehículos. Cada dos casillas, una plaza."
+    },
+    {
+      "id": "jardin",
+      "nombre": "el jardín",
+      "letra": "J",
+      "accion": "jardin",
+      "accion_local": "mirar",
+      "solo_baja": true,
+      "sin_techo": true,
+      "desc": "Césped, un par de árboles y pájaros por la mañana."
+    },
+    {
+      "id": "piscina",
+      "nombre": "la piscina",
+      "letra": "L",
+      "accion": "piscina",
+      "accion_local": "mirar",
+      "solo_baja": true,
+      "sin_techo": true,
+      "coste_extra": 400,
+      "desc": "Agua clara, el borde de piedra y el zumbido de la depuradora."
+    },
+    {
+      "id": "escalera",
+      "nombre": "la escalera",
+      "letra": "E",
+      "accion": "escalera",
+      "accion_local": "mirar",
+      "desc": "Peldaños que suben y bajan de planta."
+    },
+    {
+      "id": "oficina",
+      "nombre": "la oficina",
+      "letra": "O",
+      "accion": "oficina",
+      "accion_local": "mostrador",
+      "desc": "Una mesa, un ordenador y los papeles del negocio."
+    },
+    {
+      "id": "almacen",
+      "nombre": "el almacén",
+      "letra": "A",
+      "accion": "mirar",
+      "accion_local": "escuchar",
+      "desc": "Estanterías metálicas y cajas apiladas."
+    },
+    {
+      "id": "sala_tienda",
+      "nombre": "la sala de la tienda",
+      "letra": "T",
+      "accion": "mirar",
+      "accion_local": "mostrador",
+      "rinde": 35,
+      "ventana": true,
+      "desc": "Estanterías, el mostrador y la caja. Aquí se vende."
+    },
+    {
+      "id": "barra",
+      "nombre": "la barra",
+      "letra": "R",
+      "accion": "mirar",
+      "accion_local": "mostrador",
+      "rinde": 45,
+      "desc": "Una barra larga, la cafetera y los grifos de cerveza."
+    },
+    {
+      "id": "comedor",
+      "nombre": "el comedor",
+      "letra": "M",
+      "accion": "mirar",
+      "accion_local": "sentarse",
+      "rinde": 40,
+      "ventana": true,
+      "desc": "Mesas con mantel y sillas. Cuanto más grande, más cubiertos."
+    },
+    {
+      "id": "aseo",
+      "nombre": "los aseos",
+      "letra": "W",
+      "accion": "bano",
+      "accion_local": "aseo",
+      "desc": "Lavabos y retretes para los clientes."
+    },
+    {
+      "id": "foso",
+      "nombre": "el foso",
+      "letra": "F",
+      "accion": "mirar",
+      "accion_local": "mirar",
+      "rinde": 50,
+      "solo_baja": true,
+      "desc": "Un foso para meterse debajo de los coches, con su elevador."
+    },
+    {
+      "id": "nave_almacen",
+      "nombre": "la nave",
+      "letra": "N",
+      "accion": "mirar",
+      "accion_local": "escuchar",
+      "rinde": 30,
+      "solo_baja": true,
+      "desc": "Un espacio diáfano, alto, con eco. Se alquila por metros."
+    },
+    {
+      "id": "sala_gimnasio",
+      "nombre": "la sala de máquinas",
+      "letra": "Y",
+      "accion": "mirar",
+      "accion_local": "escuchar",
+      "rinde": 35,
+      "desc": "Pesas, cintas de correr y espejos."
+    },
+    {
+      "id": "vestuario",
+      "nombre": "los vestuarios",
+      "letra": "V",
+      "accion": "bano",
+      "accion_local": "aseo",
+      "desc": "Taquillas, bancos y duchas."
+    },
+    {
+      "id": "establo",
+      "nombre": "el establo",
+      "letra": "Q",
+      "accion": "establo",
+      "accion_local": "escuchar",
+      "rinde": 25,
+      "solo_baja": true,
+      "desc": "Paja, comederos y animales que se mueven y resoplan."
+    },
+    {
+      "id": "surtidor",
+      "nombre": "la zona de surtidores",
+      "letra": "U",
+      "accion": "mirar",
+      "accion_local": "mirar",
+      "rinde": 60,
+      "solo_baja": true,
+      "sin_techo": true,
+      "desc": "Los surtidores bajo una marquesina, y el olor a gasolina."
+    },
+    {
+      "id": "recepcion",
+      "nombre": "la recepción",
+      "letra": "X",
+      "accion": "mirar",
+      "accion_local": "mostrador",
+      "desc": "Un mostrador con su campanilla y el casillero de las llaves."
+    },
+    {
+      "id": "habitacion_hotel",
+      "nombre": "una habitación del hotel",
+      "letra": "H",
+      "accion": "dormitorio",
+      "accion_local": "mirar",
+      "rinde": 30,
+      "ventana": true,
+      "desc": "Una cama, un armario y un baño pequeño. Para los huéspedes."
+    },
+    {
+      "id": "portal",
+      "nombre": "el portal",
+      "letra": "Z",
+      "accion": "mirar",
+      "accion_local": "mirar",
+      "desc": "Los buzones, el telefonillo y la puerta de la calle del bloque."
+    },
+    {
+      "id": "piso",
+      "nombre": "un piso de alquiler",
+      "letra": "I",
+      "accion": "mirar",
+      "accion_local": "mirar",
+      "rinde": 0,
+      "ventana": true,
+      "desc": "Un piso para alquilar, con su puerta y su número."
+    },
+    {
+      "id": "cuarto_secreto",
+      "nombre": "el cuarto secreto",
+      "letra": "K",
+      "accion": "secreto",
+      "accion_local": "mirar",
+      "solo_baja": true,
+      "coste_extra": 300,
+      "desc": "Detrás de un armario que se corre, una habitación sin ventanas. Nadie sabe que existe."
+    }
+  ],
+  "fases_obra": [
+    {
+      "id": "terreno",
+      "nombre": "preparar el terreno",
+      "pct": 8,
+      "sonido": "palada_mineral",
+      "materiales": {},
+      "solo_suelo": true
+    },
+    {
+      "id": "cimientos",
+      "nombre": "los cimientos",
+      "pct": 15,
+      "sonido": "hormigonera",
+      "materiales": {
+        "cemento": 2,
+        "arena": 1,
+        "acero": 1
+      },
+      "solo_suelo": true
+    },
+    {
+      "id": "estructura",
+      "nombre": "la estructura: pilares, vigas y forjados",
+      "pct": 22,
+      "sonido": "hormigonera",
+      "materiales": {
+        "cemento": 2,
+        "acero": 1,
+        "ladrillos": 0.5
+      }
+    },
+    {
+      "id": "cerramientos",
+      "nombre": "las paredes y el tejado",
+      "pct": 20,
+      "sonido": "ladrillo_paleta",
+      "materiales": {
+        "ladrillos": 1.5,
+        "tejas": 0.5,
+        "cemento": 1
+      }
+    },
+    {
+      "id": "instalaciones",
+      "nombre": "el agua, la luz y los desagües",
+      "pct": 15,
+      "sonido": "martillo",
+      "materiales": {
+        "tuberias": 1,
+        "cable": 1
+      }
+    },
+    {
+      "id": "acabados",
+      "nombre": "los acabados: suelos, puertas, ventanas y pintura",
+      "pct": 20,
+      "sonido": "ladrillo_paleta",
+      "materiales": {
+        "azulejos": 1,
+        "madera": 1,
+        "pintura": 1
+      }
+    }
+  ],
+  "materiales_constructor": [
+    {
+      "id": "ladrillos",
+      "nombre": "palés de ladrillos",
+      "un": "un palé de ladrillos",
+      "precio": 45
+    },
+    {
+      "id": "cemento",
+      "nombre": "sacos de cemento",
+      "un": "un saco de cemento",
+      "precio": 9
+    },
+    {
+      "id": "arena",
+      "nombre": "sacas de arena y grava",
+      "un": "una saca de arena",
+      "precio": 12
+    },
+    {
+      "id": "acero",
+      "nombre": "haces de varilla de acero",
+      "un": "un haz de varilla",
+      "precio": 30
+    },
+    {
+      "id": "tejas",
+      "nombre": "palés de tejas",
+      "un": "un palé de tejas",
+      "precio": 40
+    },
+    {
+      "id": "tuberias",
+      "nombre": "lotes de tuberías",
+      "un": "un lote de tuberías",
+      "precio": 25
+    },
+    {
+      "id": "cable",
+      "nombre": "rollos de cable",
+      "un": "un rollo de cable",
+      "precio": 20
+    },
+    {
+      "id": "azulejos",
+      "nombre": "cajas de azulejos",
+      "un": "una caja de azulejos",
+      "precio": 15
+    },
+    {
+      "id": "madera",
+      "nombre": "tablones y puertas",
+      "un": "un lote de tablones",
+      "precio": 20
+    },
+    {
+      "id": "pintura",
+      "nombre": "botes de pintura",
+      "un": "un bote de pintura",
+      "precio": 12
+    }
+  ],
+  "constructoras": [
+    {
+      "id": "solida",
+      "nombre": "Construcciones Roble",
+      "tipo": "empresa",
+      "precio_pct": 140,
+      "dias_pct": 130,
+      "calidad_min": 85,
+      "calidad_max": 98,
+      "desc": "La más cara y la más lenta, pero lo que hacen dura cien años."
+    },
+    {
+      "id": "media",
+      "nombre": "Obras Hermanos Pardo",
+      "tipo": "empresa",
+      "precio_pct": 100,
+      "dias_pct": 100,
+      "calidad_min": 62,
+      "calidad_max": 82,
+      "desc": "Ni caros ni baratos. Cumplen los plazos casi siempre."
+    },
+    {
+      "id": "barata",
+      "nombre": "Reformas Rapidín",
+      "tipo": "empresa",
+      "precio_pct": 75,
+      "dias_pct": 80,
+      "calidad_min": 25,
+      "calidad_max": 50,
+      "desc": "Baratos y rápidos. Recortan donde no se ve: luego vienen las goteras."
+    },
+    {
+      "id": "obreros",
+      "nombre": "una cuadrilla contratada por ti",
+      "tipo": "obreros",
+      "precio_pct": 0,
+      "dias_pct": 100,
+      "calidad_min": 55,
+      "calidad_max": 80,
+      "desc": "Pagas el jornal de cada obrero cada día y pones tú los materiales. Tú decides cuántos."
+    },
+    {
+      "id": "tu",
+      "nombre": "tú, con tus manos",
+      "tipo": "tu",
+      "precio_pct": 0,
+      "dias_pct": 100,
+      "calidad_min": 30,
+      "calidad_max": 90,
+      "desc": "Solo pagas los materiales. Avanza cuando vas a trabajar, y sale tan bien como tu mano. Se pueden sumar obreros."
+    }
+  ],
+  "averias_constructor": [
+    {
+      "id": "gotera",
+      "nombre": "una gotera en el techo",
+      "coste_pct": 2,
+      "desc": "Cuando llueve, cae agua en un cubo."
+    },
+    {
+      "id": "grieta",
+      "nombre": "una grieta en una pared",
+      "coste_pct": 4,
+      "desc": "Una raja que crece de una esquina a la ventana."
+    },
+    {
+      "id": "humedad",
+      "nombre": "humedades en las paredes",
+      "coste_pct": 2,
+      "desc": "Manchas negras y olor a cerrado."
+    },
+    {
+      "id": "electrica",
+      "nombre": "un enchufe que echa chispas",
+      "coste_pct": 1,
+      "desc": "Salta el automático cada dos por tres.",
+      "incendio": true
+    },
+    {
+      "id": "atasco",
+      "nombre": "un desagüe atascado",
+      "coste_pct": 1,
+      "desc": "El agua no baja y huele mal."
+    }
+  ],
+  "vehiculos_carga": [
+    {
+      "id": "furgoneta",
+      "carga": 40
+    },
+    {
+      "id": "pickup",
+      "carga": 25
+    },
+    {
+      "id": "camion",
+      "carga": 120
+    },
+    {
+      "id": "caravana",
+      "carga": 10
+    },
+    {
+      "id": "todoterreno",
+      "carga": 8
+    },
+    {
+      "id": "tractor",
+      "carga": 20
+    },
+    {
+      "id": "utilitario",
+      "carga": 4
+    },
+    {
+      "id": "heladero",
+      "carga": 15
+    }
+  ],
+  "planos_constructor": [
+    {
+      "id": "casa_pequena",
+      "nombre": "Casa pequeña de una planta",
+      "edificio": "casa",
+      "ancho": 4,
+      "fondo": 3,
+      "plantas": [
+        {
+          "filas": [
+            "SSCC",
+            "PPPB",
+            "DDDG"
+          ]
+        }
+      ],
+      "puertas": [
+        "1,0,0"
+      ],
+      "ventanas": [
+        "0,0,0",
+        "0,2,0",
+        "2,2,0"
+      ]
+    },
+    {
+      "id": "casa_dos_plantas",
+      "nombre": "Casa de dos plantas con garaje",
+      "edificio": "casa",
+      "ancho": 4,
+      "fondo": 3,
+      "plantas": [
+        {
+          "filas": [
+            "SSEG",
+            "SSCG",
+            "BCCP"
+          ]
+        },
+        {
+          "filas": [
+            "DDED",
+            "DDPD",
+            "BPPD"
+          ]
+        }
+      ],
+      "puertas": [
+        "0,0,0"
+      ],
+      "ventanas": [
+        "0,0,0",
+        "0,0,1",
+        "3,0,1",
+        "3,2,1"
+      ]
+    },
+    {
+      "id": "chale_jardin",
+      "nombre": "Chalé con jardín y piscina",
+      "edificio": "chale",
+      "ancho": 5,
+      "fondo": 4,
+      "plantas": [
+        {
+          "filas": [
+            "JJSSS",
+            "JLSCC",
+            "JLEBG",
+            "JJDDG"
+          ]
+        },
+        {
+          "filas": [
+            ".....",
+            ".....",
+            "..EDB",
+            "..DD."
+          ]
+        }
+      ],
+      "puertas": [
+        "2,0,0"
+      ],
+      "ventanas": [
+        "2,0,0",
+        "3,3,0",
+        "4,2,1",
+        "3,3,1"
+      ]
+    },
+    {
+      "id": "bloque_tres",
+      "nombre": "Bloque de tres plantas con dos pisos por planta",
+      "edificio": "bloque",
+      "ancho": 4,
+      "fondo": 3,
+      "plantas": [
+        {
+          "filas": [
+            "ZZEA",
+            "IIPP",
+            "IIII"
+          ]
+        },
+        {
+          "filas": [
+            "IIEI",
+            "IIPI",
+            "IIII"
+          ]
+        },
+        {
+          "filas": [
+            "IIEI",
+            "IIPI",
+            "IIII"
+          ]
+        }
+      ],
+      "puertas": [
+        "0,0,0"
+      ],
+      "ventanas": [
+        "0,2,0",
+        "3,2,0",
+        "0,0,1",
+        "3,0,1",
+        "0,0,2",
+        "3,0,2"
+      ]
+    },
+    {
+      "id": "tienda_barrio",
+      "nombre": "Tienda de barrio",
+      "edificio": "tienda",
+      "ancho": 4,
+      "fondo": 3,
+      "plantas": [
+        {
+          "filas": [
+            "TTTT",
+            "TTTW",
+            "AAOO"
+          ]
+        }
+      ],
+      "puertas": [
+        "1,0,0"
+      ],
+      "ventanas": [
+        "0,0,0",
+        "3,0,0"
+      ]
+    },
+    {
+      "id": "bar_esquina",
+      "nombre": "Bar de esquina con comedor",
+      "edificio": "bar",
+      "ancho": 4,
+      "fondo": 3,
+      "plantas": [
+        {
+          "filas": [
+            "RRMM",
+            "RMMM",
+            "CCWA"
+          ]
+        }
+      ],
+      "puertas": [
+        "2,0,0"
+      ],
+      "ventanas": [
+        "3,0,0",
+        "3,1,0"
+      ]
+    },
+    {
+      "id": "taller_dos_fosos",
+      "nombre": "Taller con dos fosos",
+      "edificio": "taller",
+      "ancho": 4,
+      "fondo": 3,
+      "plantas": [
+        {
+          "filas": [
+            "FFFF",
+            "FFFF",
+            "AAOW"
+          ]
+        }
+      ],
+      "puertas": [
+        "0,0,0"
+      ],
+      "ventanas": [
+        "3,2,0"
+      ]
+    },
+    {
+      "id": "nave_grande",
+      "nombre": "Nave de almacenaje",
+      "edificio": "nave",
+      "ancho": 6,
+      "fondo": 5,
+      "plantas": [
+        {
+          "filas": [
+            "NNNNNN",
+            "NNNNNN",
+            "NNNNNN",
+            "NNNNNN",
+            "OOWAAA"
+          ]
+        }
+      ],
+      "puertas": [
+        "0,0,0"
+      ],
+      "ventanas": [
+        "0,4,0"
+      ]
+    },
+    {
+      "id": "gimnasio_barrio",
+      "nombre": "Gimnasio de barrio",
+      "edificio": "gimnasio",
+      "ancho": 4,
+      "fondo": 4,
+      "plantas": [
+        {
+          "filas": [
+            "XYYY",
+            "YYYY",
+            "YYYY",
+            "VVVO"
+          ]
+        }
+      ],
+      "puertas": [
+        "0,0,0"
+      ],
+      "ventanas": [
+        "3,0,0",
+        "3,1,0"
+      ]
+    },
+    {
+      "id": "granja_establo",
+      "nombre": "Granja con establo y casita",
+      "edificio": "granja",
+      "ancho": 6,
+      "fondo": 5,
+      "plantas": [
+        {
+          "filas": [
+            "QQQQAA",
+            "QQQQAA",
+            "QQQQOO",
+            "JJCCBB",
+            "JJSSDD"
+          ]
+        }
+      ],
+      "puertas": [
+        "4,0,0"
+      ],
+      "ventanas": [
+        "5,4,0",
+        "2,4,0"
+      ]
+    },
+    {
+      "id": "gasolinera_carretera",
+      "nombre": "Gasolinera de carretera",
+      "edificio": "gasolinera",
+      "ancho": 5,
+      "fondo": 4,
+      "plantas": [
+        {
+          "filas": [
+            "UUUUU",
+            "UUUUU",
+            "TTTWA",
+            "TTOOA"
+          ]
+        }
+      ],
+      "puertas": [
+        "0,2,0"
+      ],
+      "ventanas": [
+        "1,3,0"
+      ]
+    },
+    {
+      "id": "hotel_pequeno",
+      "nombre": "Hotel pequeño de dos plantas",
+      "edificio": "hotel",
+      "ancho": 4,
+      "fondo": 4,
+      "plantas": [
+        {
+          "filas": [
+            "XXEW",
+            "MMPB",
+            "HHPH",
+            "HHHH"
+          ]
+        },
+        {
+          "filas": [
+            "HHEH",
+            "HBPB",
+            "HHPH",
+            "HHHH"
+          ]
+        }
+      ],
+      "puertas": [
+        "0,0,0"
+      ],
+      "ventanas": [
+        "0,1,0",
+        "0,2,0",
+        "3,3,0",
+        "0,0,1",
+        "3,0,1",
+        "0,3,1"
+      ]
+    },
+    {
+      "id": "escondite_banda",
+      "nombre": "Escondite con garaje doble",
+      "edificio": "escondite",
+      "ancho": 4,
+      "fondo": 3,
+      "plantas": [
+        {
+          "filas": [
+            "GGSS",
+            "GGCB",
+            "KKDD"
+          ]
+        }
+      ],
+      "puertas": [
+        "2,0,0"
+      ],
+      "ventanas": [
+        "3,0,0",
+        "3,2,0"
+      ]
+    }
+  ]
+}

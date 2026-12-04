@@ -59,6 +59,7 @@ ACCIONES = {
     "rumbo": (tr("hacia dónde miro, con tono del norte"), K.K_k, 0, False),
     "hora": (tr("hora y tiempo"), K.K_t, 0, False),
     "movil": (tr("abrir el móvil"), K.K_m, 0, False),
+    "portatil": (tr("abrir el ordenador portátil"), K.K_m, S, False),
     "lugares": (tr("lista de lugares"), K.K_l, 0, False),
     "mapa": (tr("explorador de mapa"), K.K_F9, 0, False),
     "pausa": (tr("menú de pausa"), K.K_ESCAPE, 0, False),
@@ -133,6 +134,10 @@ PALANCAS_AYUDA = {
              tr("En la cabina de un tren o de un tranvía: gatillo derecho o cruceta arriba, más tracción; gatillo izquierdo o cruceta abajo, menos tracción y freno; pulsar la palanca izquierda, freno de emergencia; "
              "X o Cuadrado, la bocina; Y o Triángulo, las puertas; RB o R1, la megafonía; LB o L1, el puesto de mando; A o Equis, cómo vas; cruceta izquierda, lo que viene; cruceta derecha, la velocidad; "
              "pulsar la palanca derecha, el horario; B o Círculo, el menú de la cabina; y el botón Vista, Crear o Share, la ayuda"),
+             tr("Trabajando de mecánico: A o Equis, lo que toca; la cruceta, las cuatro pruebas (arriba, el motor; derecha, la calle; abajo, la diagnosis; izquierda, mirar); "
+             "LB o L1, las herramientas; gatillo izquierdo, las piezas; gatillo derecho, el elevador; RB o R1, decir la avería; pulsar la palanca izquierda, lo que dijo el cliente; "
+             "pulsar la palanca derecha, devolver la herramienta a su sitio; el panel táctil o el botón extra, el banco; X o Cuadrado, cómo vas; Y o Triángulo, repetir; "
+             "B o Círculo, el menú del taller, con las horas extra; y el botón Vista, Crear o Share, la ayuda"),
              tr("Recorriendo una tienda de comida por dentro: X o Cuadrado dice lo que llevas en la cesta. En cada pasillo, A o Equis, o cruceta derecha, echa el producto a la cesta, y cruceta izquierda lo devuelve"),
              tr("Trabajando detrás del mostrador: X o Cuadrado dice qué pide el cliente, qué llevas y las tareas pendientes. En cada sección, A o Equis, o cruceta derecha, coge un artículo, y cruceta izquierda lo devuelve"),
              tr("Para escribir un texto con el mando: cruceta arriba y abajo recorren las letras, cruceta derecha escribe la letra elegida y cruceta izquierda borra la última. "
@@ -183,6 +188,8 @@ MENU_ACCIONES = [
     (tr("Volver al objetivo de la misión: GPS y radar"), K.K_o, S, "ambos", None, tr("Deja cualquier desvío, marca en el GPS lo que pide la misión o el trabajo y, si está cerca, lo deja elegido en el radar."), False),
     (tr("Recuperar el último destino que quitaste del GPS"), K.K_g, C, "ambos", None, tr("El destino o el desvío que cancelaste por última vez vuelve al GPS, sin tener que buscarlo otra vez."), False),
     (tr("Lista de lugares, para marcar un destino"), K.K_l, 0, "ambos", None, None, False),
+    (tr("Abrir el ordenador portátil"), K.K_m, S, "ambos", None,
+     tr("Si tienes uno: las mismas aplicaciones que el móvil, cada una en el aparato que elijas. Al volante, solo con el vehículo parado."), False),
     (tr("Explorador de mapa"), K.K_F9, 0, "ambos", None, tr("Recorre la localidad con un cursor, cruce a cruce, sin mover al personaje."), False),
     (tr("Descripción del lugar o del barrio en el que estás"), K.K_n, 0, "ambos", None, None, False),
     (tr("Dónde está tu vehículo, y marcarlo en el GPS"), K.K_l, S, "ambos", None, tr("El último que has usado. Si tienes más, están en el móvil, en Mis vehículos."), False),

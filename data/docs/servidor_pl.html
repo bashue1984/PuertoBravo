@@ -480,6 +480,14 @@ a { color: #9fd0ff; }
 <li>Wymagający tryb zapisu gry się nie liczy: postać zapisuje serwer.</li>
 <li>Nie ma też, i wyłączają się same: przeprowadzki do domu partnera, zagrożenia rodziny, podwożenia przez znajomego, samochodu partnera, marzeń ludzi, spania na ulicy, kontaktów z więzienia, ceny ochrony, pożyczania pojazdów bandzie, zadań dla kilku osób naraz, dawnego właściciela lokalu ani agenta specjalnego w rezerwie. Długość dnia wybrana przez każdego gracza się nie liczy: rządzi zegar serwera. Nic z tego nie dodaje miejsc do map, więc nie trzeba ponownie eksportować świata.</li>
 </ul>
+<h3>Nowości wersji 1.8.4 na serwerze</h3>
+<p>Na serwerze nie trzeba niczego zmieniać: każda gra wie, co tam obowiązuje, i mówi to w pomocy F1 każdej opcji.</p>
+<ul>
+<li>Poddanie się: przy wspólnej policji, czyli opcji <code>policia</code> ustawionej na <code>si</code>, poszukiwany gracz może się poddać klawiszami Shift H. Decyduje serwer: gracz musi być poszukiwany, mieć w pobliżu funkcjonariusza albo patrol serwera i nie jechać pojazdem w ruchu. Funkcjonariusze przestają strzelać i idą go zakuć w kajdanki; jeśli się ruszy albo zaatakuje, poddanie się zostaje zerwane i przez jakiś czas nie może poddać się ponownie. Na starszym serwerze nadal nie ma poddania się.</li>
+<li>Nowe zlecenia mechanika: pół zmiany, nocna zmiana, nadgodziny, prace dorywcze, wezwania z dojazdem i fuchy dla sąsiadów to zlecenia powtarzalne, z limitami <code>encargos_hora</code> i <code>encargo_max</code>, a najwyższa stawka każdego z nich pochodzi z danych gry. Żeby je rozpoznać, serwer potrzebuje świata z wersji 1.8.4, który przynosi pierwszy gracz wchodzący z tą wersją, przy domyślnym ustawieniu <code>actualizar_mundo</code>.</li>
+<li>Laptop: każdy gracz ma go zawsze, bez kupowania i bez baterii. Nie można go kupić, bo pieniędzmi zarządza serwer.</li>
+<li>Tylko offline, i same wyłączają się na serwerze: urząd burmistrza, tryb budowy, niszczenie pojazdów i nowe reakcje atakowanych ludzi, policja próbująca zatrzymać podczas skoków, jubiler, wyjścia z dziećmi i życie dorosłych dzieci.</li>
+</ul>
 <h2 id="dinero">18. Pieniądze graczy: limit na godzinę i zlecenia</h2>
 <p>Przy opcji <code>economia</code> ustawionej na <code>si</code>, czyli domyślnie, serwer prowadzi rachunek pieniędzy każdego gracza, żeby nikt ich nie wymyślił zmodyfikowaną grą. Wydawać można zawsze. Zarabianie zależy od tego, skąd pochodzą pieniądze.</p>
 <h3>Co serwer uznaje bez limitu</h3>

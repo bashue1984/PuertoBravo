@@ -1741,9 +1741,9 @@
      "tipo": "escoltar",
      "texto": "Acompaña al señor al Hospital de la Bahía.",
      "lugar": "oc_playa",
+     "limite": 150,
      "destino": "oc_hospital",
-     "persona": "el señor del golpe de calor",
-     "limite": 150
+     "persona": "el señor del golpe de calor"
     },
     {
      "tipo": "dialogo",

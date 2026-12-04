@@ -1,0 +1,2163 @@
+{
+  "alcaldia": [
+    {
+      "id": "general",
+      "antecedentes_peso_max": 2,
+      "experiencia_prestigio": 10,
+      "experiencia_apoyo": 3,
+      "fianza_devuelve_pct": 10,
+      "firmas_paradas": 3,
+      "firmas_euros": 12,
+      "firmas_falsas_pct": 25,
+      "firmas_banda": 3,
+      "apoyo_base": 20,
+      "apoyo_prestigio": 0.25,
+      "apoyo_factor": 0.8,
+      "grupo_ciudad_factor": 0.15,
+      "programa_max": 3,
+      "programa_factor": 1,
+      "mitin_puntos": 5,
+      "mitin_horas": 2,
+      "puerta_puntos": 3,
+      "puerta_horas": 3,
+      "radio_factor": 1,
+      "debate_factor": 1.5,
+      "debate_rival": 3,
+      "periodista_prob": 40,
+      "periodista_silencio": 3,
+      "facil": 0.85,
+      "dificil": 1.2,
+      "comprar_euros": 1500,
+      "comprar_puntos": 6,
+      "comprar_pillado": 20,
+      "trapos_euros": 800,
+      "trapos_ok": 55,
+      "trapos_puntos": 8,
+      "trapos_pillado": 15,
+      "banda_min": 3,
+      "banda_puntos": 7,
+      "banda_pillado": 20,
+      "pillado_estrellas": 2,
+      "rivales": 2,
+      "promesa_cumplida": 3,
+      "promesa_rota": 4,
+      "arcas_dias": 10,
+      "gasto_fijo_pct": 70,
+      "deuda_dias": 5,
+      "olvido_pct": 3,
+      "reposo": 45,
+      "prestigio_dia": 0.3,
+      "aprobacion_alta": 60,
+      "aprobacion_baja": 30,
+      "encuesta_dias": 5,
+      "pleno_aviso": 2,
+      "pleno_afinidad": 35,
+      "pleno_ruido": 2,
+      "negociar_euros": 3000,
+      "negociar_votos": 2,
+      "negociar_grupo": 2,
+      "sobornar_euros": 1000,
+      "sobornar_pillado": 15,
+      "sobornar_max": 4,
+      "convencer_prob": 35,
+      "convencer_votos": 2,
+      "obra_barata_coste": 60,
+      "obra_barata_defecto": 45,
+      "mordida_pct": 10,
+      "obra_ver_dias": 1,
+      "obra_ver_pillar": 70,
+      "obra_reparar_pct": 40,
+      "obras_max": 2,
+      "asuntos_normal": 1,
+      "asuntos_muchos": 2,
+      "asuntos_pocos": 0.4,
+      "asuntos_max": 5,
+      "asunto_plazo": 2,
+      "crisis_normal": 6,
+      "crisis_a_menudo": 12,
+      "crisis_pocas": 2.5,
+      "crisis_plazo": 1,
+      "servicio_ahorro": 50,
+      "inv_baja": 1,
+      "inv_rumor": 30,
+      "inv_periodista": 55,
+      "inv_juez": 85,
+      "riesgo_alto": 1.6,
+      "riesgo_bajo": 0.5,
+      "periodista_soborno": 3000,
+      "periodista_pillado": 30,
+      "periodista_baja": 25,
+      "causa_dias": 4,
+      "causa_aprobacion": 15,
+      "inhabilitacion_dias": 60,
+      "multa_corrupcion": 5000,
+      "corrupcion_estrellas": 2,
+      "mocion_aprobacion": 25,
+      "mocion_prob": 15,
+      "mocion_soborno": 2500,
+      "mocion_pillado": 15,
+      "titere_hilo": 2,
+      "titere_aviso": 60,
+      "titere_caer": 100,
+      "titere_informante": 1500,
+      "titere_informante_ok": 60,
+      "titere_corte": 30,
+      "dv_dia": 0.5,
+      "dv_fama_min": 20,
+      "dv_corrupcion": 6,
+      "dv_aprobacion": 0.1,
+      "tipos_localidad": [
+        "ciudad",
+        "pueblo"
+      ],
+      "niveles_txt": [
+        "muy bajo",
+        "bajo",
+        "normal",
+        "alto",
+        "muy alto"
+      ],
+      "secretos_alcalde": [
+        "cobra un tanto por ciento de cada contrato de las fiestas",
+        "tiene a media familia colocada en el ayuntamiento sin oposición",
+        "se quedó con un solar municipal a través de una empresa de su cuñado"
+      ],
+      "frases_registro": [
+        "En la ventanilla del registro sellan tus papeles: {firmas} firmas y la fianza de {euros} euros. Eres candidat[o|a] a la alcaldía de {loc}. La campaña empieza unos días antes de las elecciones."
+      ],
+      "frases_firmas_mision": [
+        "Recoger firmas para tu candidatura en {loc}: ve a {lugar}. Habla con la gente: cada parada, un buen puñado de firmas."
+      ],
+      "frases_firmas_ok": [
+        "Llevas {n} firmas de las {total} que piden en {loc}."
+      ],
+      "frases_firmas_pagadas": [
+        "Una gestoría te trae {n} firmas por {euros} euros. Llevas {total}."
+      ],
+      "frases_firmas_falsas": [
+        "En el registro revisan las firmas que pagaste: {n} son falsas o repetidas. Las quitan y te miran raro."
+      ],
+      "frases_firmas_banda": [
+        "Los tuyos pasan la tarde con una carpeta por los bares. Vuelven con {n} firmas."
+      ],
+      "frases_campana_tuya": [
+        "Empieza la campaña en {loc}: elecciones dentro de {dias} días. Te presentas contra {rivales}. Tu campaña está en el móvil, en La alcaldía."
+      ],
+      "frases_mitin_ir": [
+        "Mitin en {lugar}: ve allí. Te esperan con un megáfono y unas cuantas sillas."
+      ],
+      "frases_mitin": [
+        "Hablas de {tema} en {lugar}. {reaccion}"
+      ],
+      "frases_mitin_bien": [
+        "Aplauden con ganas; alguien grita tu nombre.",
+        "Te cuesta acabar: te interrumpen los aplausos.",
+        "Una señora mayor se acerca a darte la mano al bajar del estrado."
+      ],
+      "frases_mitin_mal": [
+        "Hay más silbidos que aplausos.",
+        "Alguien te tira un tomate que no llega. La gente se ríe, pero no contigo.",
+        "A media frase se va la mitad del público."
+      ],
+      "frases_mitin_tibio": [
+        "Te escuchan con educación; algunos se llevan un folleto.",
+        "Aplausos de compromiso y poco más."
+      ],
+      "frases_puerta": [
+        "Tres horas de timbre en timbre por {loc}. {grupo} te abren la puerta más que nadie."
+      ],
+      "frases_radio": [
+        "Entrevista en la radio. La periodista te pregunta:"
+      ],
+      "frases_debate": [
+        "Debate en la radio con {rivales}. Pregunta del moderador:"
+      ],
+      "frases_debate_fin": [
+        "Se acaba el debate. {veredicto}"
+      ],
+      "frases_debate_bien": [
+        "En la calle dicen que lo ganaste tú."
+      ],
+      "frases_debate_mal": [
+        "Los oyentes se quedan con lo de tus rivales."
+      ],
+      "frases_periodista": [
+        "Una periodista de El Faro te deja una pregunta en el móvil para mañana: {pregunta}"
+      ],
+      "frases_periodista_silencio": [
+        "No contestaste a la prensa. «{n} no responde», titula El Faro."
+      ],
+      "frases_comprar": [
+        "Sobres con {euros} euros por los portales de {loc}. Unos cuantos votos más para ti."
+      ],
+      "frases_pillado": [
+        "Te han pillado: {que}. La comisión electoral anula tu candidatura y la policía pregunta por ti."
+      ],
+      "frases_trapos_ok": [
+        "Lo de {n} sale en la radio: {secreto}. Se le hunde la campaña."
+      ],
+      "frases_trapos_no": [
+        "El informante cobra y no trae nada que sirva contra {n}."
+      ],
+      "frases_banda": [
+        "Los tuyos pasan por {loc} explicando a quién conviene votar. Nadie quiere problemas."
+      ],
+      "frases_ganas": [
+        "Eres {cargo} de {loc}: {esc} de los {n} concejales son tuyos. Mañana tienes el despacho esperándote, con {sec}."
+      ],
+      "frases_ganas_minoria": [
+        "Tu lista es la más votada en {loc}: eres {cargo} con {esc} de {n} concejales, en minoría. El pleno no te lo pondrá fácil."
+      ],
+      "frases_reelegid": [
+        "Los vecinos de {loc} repiten contigo: sigues de {cargo}, con {esc} concejales."
+      ],
+      "frases_pierdes": [
+        "No ha podido ser en {loc}: {pct} por ciento de los votos. {concejal}"
+      ],
+      "frases_concejal": [
+        "Entras en el pleno con {esc} concejales, en la oposición."
+      ],
+      "frases_fianza_vuelve": [
+        "Te devuelven la fianza: {euros} euros."
+      ],
+      "frases_fianza_pierde": [
+        "No llegas al mínimo de votos: la fianza se queda en las arcas del ayuntamiento."
+      ],
+      "frases_npc_elecciones": [
+        "Elecciones en {loc}: gana {n}, {programa}."
+      ],
+      "frases_despacho": [
+        "Tu despacho en {loc}. {sec} te espera con la agenda: {asuntos}."
+      ],
+      "frases_asunto_movil": [
+        "{sec} te deja un asunto en el móvil, en La alcaldía: {texto}"
+      ],
+      "frases_crisis": [
+        "Crisis en {loc}: {texto} Decide en el móvil, en La alcaldía, o en el despacho."
+      ],
+      "frases_crisis_sola": [
+        "Nadie decidió nada sobre {nombre} en {loc}. {texto}"
+      ],
+      "frases_obra_empieza": [
+        "Firmado el contrato: {obra} en {loc}, con {empresa}. Tardará {dias} días."
+      ],
+      "frases_obra_fin": [
+        "Inauguración en {loc}: {obra}. Cortas la cinta entre aplausos.",
+        "Ya está: {obra} en {loc}. Banda de música, tijeras y una foto para El Faro."
+      ],
+      "frases_obra_defecto": [
+        "Escándalo en {loc}: {obra} sale con grietas y fallos el mismo día de la inauguración. La empresa barata recortó por todas partes."
+      ],
+      "frases_obra_ver": [
+        "Visitas las obras de {obra}. Los obreros aceleran cuando te ven y sales en la foto."
+      ],
+      "frases_obra_pillas": [
+        "En la visita lo ves claro: {empresa} está poniendo material de saldo en {obra}. Les obligas a rehacerlo."
+      ],
+      "frases_mordida": [
+        "Un sobre de {euros} euros de {empresa}, por las molestias. Te lo guardas."
+      ],
+      "frases_pleno_propuesta": [
+        "Llevas al pleno de {loc} {ordenanza}. Se vota dentro de {dias} días: busca los votos."
+      ],
+      "frases_pleno_tuyo": [
+        "Pleno de {loc} sobre {ordenanza}, a propuesta tuya: {a} a favor y {c} en contra. {resultado}"
+      ],
+      "frases_negociar": [
+        "Pactas con la oposición: a cambio de una partida para {grupo}, {votos} concejales más votarán a favor."
+      ],
+      "frases_convencer_ok": [
+        "Te reúnes con los indecisos y les convences: {votos} votos más."
+      ],
+      "frases_convencer_no": [
+        "Los indecisos te escuchan y siguen indecisos."
+      ],
+      "frases_soborno_ok": [
+        "{n} concejales cobran {euros} euros y votarán lo que digas."
+      ],
+      "frases_soborno_pillado": [
+        "Uno de los concejales lo cuenta en la radio. Se anula lo comprado, se abre una investigación y la policía pregunta por ti."
+      ],
+      "frases_encuesta": [
+        "Encuesta de El Faro en {loc}: la gestión de {n} aprueba un {pct} por ciento.",
+        "Radio Puerto: en {loc}, {pct} de cada cien vecinos aprueban a {n}.",
+        "Sondeo a pie de calle en {loc}: {pct} por ciento contentos con {n}."
+      ],
+      "frases_muro_bien": [
+        "Hay que reconocerlo: desde que {n} está en el ayuntamiento de {loc} las cosas van mejor.",
+        "Por fin alguien en {loc} que cumple lo que dice. Bien por {n}.",
+        "Mi madre dice que con {n} se puede volver a pasear por {loc}. Y mi madre no regala nada."
+      ],
+      "frases_muro_mal": [
+        "¿Alguien sabe para qué cobra {n} en el ayuntamiento de {loc}? Porque yo no lo veo.",
+        "En {loc} cada día peor. Gracias, {n}.",
+        "Que alguien le explique a {n} que {loc} no es su cortijo."
+      ],
+      "frases_deuda": [
+        "Las arcas de {loc} están en números rojos: los bancos no prestan más y los servicios se recortan solos."
+      ],
+      "frases_rumor": [
+        "Corre por {loc} que en el ayuntamiento hay sobres. Aún nadie da nombres.",
+        "En los bares de {loc} se habla de contratos raros en el ayuntamiento."
+      ],
+      "frases_periodista_inv": [
+        "Un periodista de El Faro te llama: está preguntando por tus sobres y quiere tu versión. Decide en el móvil, en La alcaldía."
+      ],
+      "frases_periodista_pagado": [
+        "El periodista coge el dinero y el reportaje se queda en un cajón. De momento."
+      ],
+      "frases_periodista_pagado_mal": [
+        "El periodista graba la conversación en la que le ofreces dinero. Sale mañana en portada."
+      ],
+      "frases_periodista_niegas": [
+        "Lo niegas todo. Publica lo que tiene, que no es mucho, pero los vecinos se quedan con la duda."
+      ],
+      "frases_limpiarte": [
+        "Cortas por lo sano: se acabaron los sobres. La investigación se enfría."
+      ],
+      "frases_causa": [
+        "Una jueza abre diligencias contra ti por {delitos}. Juicio el {dia} en los juzgados. Mientras, sigues en el cargo, con todo el mundo mirando."
+      ],
+      "frases_causa_sin_juicio": [
+        "Te condenan por {delitos}: {euros} euros de multa, antecedentes y fuera del cargo. No podrás presentarte en {dias} días."
+      ],
+      "frases_absuelto": [
+        "Absuelt[o|a]. Vuelves al ayuntamiento con la cabeza alta, aunque hay quien no se lo cree."
+      ],
+      "frases_condenado": [
+        "Condenad[o|a]: pierdes el cargo y quedas inhabilitad[o|a] {dias} días para cualquier cargo público."
+      ],
+      "frases_cese_dimision": [
+        "Dimites como {cargo} de {loc}. Gobierna en funciones {n} hasta las elecciones."
+      ],
+      "frases_cese_mocion": [
+        "Moción de censura en {loc}: la oposición suma los votos y te echa. Ahora manda {n}."
+      ],
+      "frases_cese_elecciones": [
+        "Dejas la alcaldía de {loc} a {n}."
+      ],
+      "frases_cese_condena": [
+        "Fuera de la alcaldía de {loc} por la condena. Gobierna en funciones {n}."
+      ],
+      "frases_titere_ok": [
+        "{n} escucha lo que sabes, traga saliva y asiente: desde hoy, en {loc} se hace lo que tú digas. Se lo dices por el móvil."
+      ],
+      "frases_titere_denuncia": [
+        "{n} no se deja: llama a la policía delante de ti."
+      ],
+      "frases_titere_secreto_ok": [
+        "El informante cobra y habla bajito: {n} {secreto}."
+      ],
+      "frases_titere_secreto_no": [
+        "El informante cobra, pero de {n} no sabe nada que valga."
+      ],
+      "frases_mocion_compra": [
+        "Un concejal de {loc} cobra {euros} euros y firmará la moción. Tienes {votos} de los {mayoria} que hacen falta."
+      ],
+      "frases_mocion_ok": [
+        "Prospera la moción de censura en {loc}, con {votos} votos. Nuev{o} {cargo}: {n}."
+      ],
+      "frases_titere_aviso": [
+        "Un periodista pregunta por qué {n} te llama tanto. Hay quien empieza a atar cabos en {loc}."
+      ],
+      "frases_titere_cae": [
+        "Una jueza tira del hilo en {loc}: {n} lo cuenta todo y cae. La causa es para ti."
+      ],
+      "frases_titere_corte": [
+        "Dejas de llamar a {n}. En {loc} se gobierna sin ti."
+      ],
+      "frases_inauguracion_sin_ti": [
+        "En {loc} terminan {obra}."
+      ]
+    }
+  ],
+  "localidades_alcaldia": [
+    {
+      "id": "puerto_bravo",
+      "politica": true,
+      "despacho": "ayuntamiento",
+      "concejales": 25,
+      "prestigio": 55,
+      "firmas": 300,
+      "fianza": 3000,
+      "presupuesto": 9000,
+      "sueldo": 150,
+      "secretaria": {
+        "nombre": "Doña Remedios, la secretaria de alcaldía",
+        "genero": "m"
+      },
+      "grupos": {
+        "comerciantes": 28,
+        "pescadores": 22,
+        "jovenes": 18,
+        "mayores": 18,
+        "mineros": 4,
+        "transportistas": 10
+      }
+    },
+    {
+      "id": "san_lucero",
+      "despacho": "sl_fuente",
+      "concejales": 21,
+      "prestigio": 50,
+      "firmas": 220,
+      "fianza": 2200,
+      "presupuesto": 7500,
+      "sueldo": 130,
+      "alcalde": {
+        "nombre": "Aurora Valcárcel",
+        "genero": "m",
+        "programa": "turismo"
+      },
+      "secretaria": {
+        "nombre": "Tu secretario, Ismael",
+        "genero": "h"
+      },
+      "grupos": {
+        "comerciantes": 30,
+        "jovenes": 30,
+        "mayores": 20,
+        "pescadores": 15,
+        "transportistas": 5
+      }
+    },
+    {
+      "id": "monteferro",
+      "despacho": "mf_oficinas",
+      "concejales": 17,
+      "prestigio": 45,
+      "firmas": 160,
+      "fianza": 1600,
+      "presupuesto": 5500,
+      "sueldo": 110,
+      "alcalde": {
+        "nombre": "Ramiro Belmonte",
+        "genero": "h",
+        "programa": "mano_dura"
+      },
+      "grupos": {
+        "mineros": 45,
+        "comerciantes": 20,
+        "mayores": 20,
+        "jovenes": 10,
+        "transportistas": 5
+      }
+    },
+    {
+      "id": "bahia_ocaso",
+      "despacho": "oc_ayuntamiento",
+      "concejales": 21,
+      "prestigio": 50,
+      "firmas": 220,
+      "fianza": 2200,
+      "presupuesto": 7000,
+      "sueldo": 130,
+      "grupos": {
+        "comerciantes": 30,
+        "pescadores": 25,
+        "jovenes": 20,
+        "mayores": 20,
+        "transportistas": 5
+      }
+    },
+    {
+      "id": "rocaviva",
+      "despacho": "rv_ayuntamiento",
+      "concejales": 21,
+      "prestigio": 50,
+      "firmas": 220,
+      "fianza": 2200,
+      "presupuesto": 7000,
+      "sueldo": 130,
+      "grupos": {
+        "mineros": 30,
+        "comerciantes": 20,
+        "pescadores": 15,
+        "mayores": 20,
+        "jovenes": 15
+      }
+    },
+    {
+      "id": "villaseca",
+      "despacho": "vs_fuente",
+      "concejales": 9,
+      "prestigio": 25,
+      "firmas": 35,
+      "fianza": 350,
+      "presupuesto": 1100,
+      "sueldo": 45,
+      "alcalde": {
+        "nombre": "Eusebio Morán",
+        "genero": "h",
+        "programa": "continuidad"
+      },
+      "grupos": {
+        "campo": 45,
+        "mayores": 30,
+        "comerciantes": 15,
+        "jovenes": 10
+      }
+    },
+    {
+      "id": "fuentefria",
+      "despacho": "ff_fuente",
+      "concejales": 7,
+      "prestigio": 20,
+      "firmas": 25,
+      "fianza": 250,
+      "presupuesto": 900,
+      "sueldo": 40,
+      "grupos": {
+        "mayores": 40,
+        "campo": 25,
+        "comerciantes": 25,
+        "jovenes": 10
+      }
+    },
+    {
+      "id": "cala_brava",
+      "despacho": "cb_faro",
+      "concejales": 9,
+      "prestigio": 25,
+      "firmas": 35,
+      "fianza": 350,
+      "presupuesto": 1200,
+      "sueldo": 45,
+      "alcalde": {
+        "nombre": "Marisa Ojeda",
+        "genero": "m",
+        "programa": "puerto"
+      },
+      "grupos": {
+        "pescadores": 45,
+        "mayores": 25,
+        "comerciantes": 20,
+        "jovenes": 10
+      }
+    },
+    {
+      "id": "costa_dorada",
+      "despacho": "cd_plaza",
+      "concejales": 11,
+      "prestigio": 30,
+      "firmas": 50,
+      "fianza": 500,
+      "presupuesto": 1600,
+      "sueldo": 55,
+      "grupos": {
+        "pescadores": 30,
+        "comerciantes": 30,
+        "mayores": 25,
+        "jovenes": 15
+      }
+    },
+    {
+      "id": "penas_altas",
+      "despacho": "pa_plaza",
+      "concejales": 9,
+      "prestigio": 25,
+      "firmas": 35,
+      "fianza": 350,
+      "presupuesto": 1100,
+      "sueldo": 45,
+      "grupos": {
+        "mineros": 45,
+        "mayores": 30,
+        "comerciantes": 15,
+        "jovenes": 10
+      }
+    },
+    {
+      "id": "valdeolmos",
+      "despacho": "vo_plaza",
+      "concejales": 7,
+      "prestigio": 20,
+      "firmas": 25,
+      "fianza": 250,
+      "presupuesto": 900,
+      "sueldo": 40,
+      "grupos": {
+        "campo": 50,
+        "mayores": 30,
+        "comerciantes": 15,
+        "jovenes": 5
+      }
+    },
+    {
+      "id": "_ciudad",
+      "concejales": 21,
+      "prestigio": 55,
+      "firmas": 250,
+      "fianza": 2500,
+      "presupuesto": 7000,
+      "sueldo": 130,
+      "grupos": {
+        "comerciantes": 30,
+        "jovenes": 25,
+        "mayores": 25,
+        "pescadores": 10,
+        "mineros": 10
+      }
+    },
+    {
+      "id": "_pueblo",
+      "concejales": 9,
+      "prestigio": 30,
+      "firmas": 40,
+      "fianza": 400,
+      "presupuesto": 1200,
+      "sueldo": 50,
+      "grupos": {
+        "comerciantes": 25,
+        "mayores": 45,
+        "jovenes": 15,
+        "pescadores": 15
+      }
+    }
+  ],
+  "grupos_alcaldia": [
+    {
+      "id": "comerciantes",
+      "nombre": "los comerciantes",
+      "grupo_ciudad": "comerciantes"
+    },
+    {
+      "id": "pescadores",
+      "nombre": "los pescadores",
+      "grupo_ciudad": "pescadores"
+    },
+    {
+      "id": "mineros",
+      "nombre": "los mineros",
+      "grupo_ciudad": ""
+    },
+    {
+      "id": "jovenes",
+      "nombre": "la gente joven",
+      "grupo_ciudad": "estudiantes"
+    },
+    {
+      "id": "mayores",
+      "nombre": "los mayores",
+      "grupo_ciudad": "feligreses"
+    },
+    {
+      "id": "campo",
+      "nombre": "la gente del campo",
+      "grupo_ciudad": ""
+    },
+    {
+      "id": "transportistas",
+      "nombre": "los taxistas y transportistas",
+      "grupo_ciudad": "taxistas"
+    }
+  ],
+  "promesas_alcaldia": [
+    {
+      "id": "mas_policia",
+      "nombre": "más policía en la calle",
+      "lema": "Que se acabe el miedo",
+      "patrullas": 1,
+      "grupos": {
+        "mayores": 6,
+        "comerciantes": 3,
+        "jovenes": -5
+      },
+      "cumple": {
+        "ordenanza": "mas_patrullas"
+      }
+    },
+    {
+      "id": "bajar_impuestos",
+      "nombre": "bajar los impuestos",
+      "lema": "Tu dinero, en tu bolsillo",
+      "impuestos": 0.85,
+      "grupos": {
+        "comerciantes": 7,
+        "mayores": 3,
+        "jovenes": 1
+      }
+    },
+    {
+      "id": "centro_peatonal",
+      "nombre": "un centro para ir a pie",
+      "lema": "Las calles, para la gente",
+      "peatones": 1,
+      "trafico": -1,
+      "grupos": {
+        "jovenes": 5,
+        "mayores": 3,
+        "comerciantes": -3,
+        "transportistas": -6
+      },
+      "cumple": {
+        "ordenanza": "calle_peatonal"
+      }
+    },
+    {
+      "id": "parque_nuevo",
+      "nombre": "un parque en cada barrio",
+      "lema": "Más verde, menos gris",
+      "grupos": {
+        "mayores": 4,
+        "jovenes": 4
+      },
+      "cumple": {
+        "obra": "parque"
+      }
+    },
+    {
+      "id": "autobus",
+      "nombre": "un transporte público digno",
+      "lema": "Llegar a tiempo sin coche",
+      "grupos": {
+        "jovenes": 5,
+        "mayores": 4,
+        "transportistas": -3
+      },
+      "cumple": {
+        "obra": "linea_autobus"
+      }
+    },
+    {
+      "id": "playa_limpia",
+      "nombre": "las playas y el puerto limpios",
+      "lema": "Un mar del que presumir",
+      "grupos": {
+        "pescadores": 6,
+        "jovenes": 3,
+        "comerciantes": 2
+      },
+      "cumple": {
+        "obra": "limpiar_playa"
+      }
+    },
+    {
+      "id": "noche_tranquila",
+      "nombre": "noches tranquilas",
+      "lema": "Que se pueda dormir",
+      "cierre_bares": -1,
+      "grupos": {
+        "mayores": 6,
+        "jovenes": -6,
+        "comerciantes": -2
+      },
+      "cumple": {
+        "ordenanza": "cierre_temprano"
+      }
+    },
+    {
+      "id": "noche_viva",
+      "nombre": "una noche con vida",
+      "lema": "Una ciudad que no se apaga",
+      "cierre_bares": 1,
+      "grupos": {
+        "jovenes": 7,
+        "comerciantes": 3,
+        "mayores": -5
+      },
+      "cumple": {
+        "ordenanza": "horario_ampliado"
+      }
+    },
+    {
+      "id": "empleo_mina",
+      "nombre": "empleo en la mina y la industria",
+      "lema": "Trabajo antes que promesas",
+      "grupos": {
+        "mineros": 8,
+        "jovenes": 2
+      },
+      "cumple": {
+        "obra": "poligono"
+      }
+    },
+    {
+      "id": "puerto_vivo",
+      "nombre": "un puerto que dé trabajo",
+      "lema": "Del mar vivimos todos",
+      "licencias": 0.9,
+      "grupos": {
+        "pescadores": 7,
+        "comerciantes": 3
+      },
+      "cumple": {
+        "obra": "ampliar_puerto"
+      }
+    },
+    {
+      "id": "regadio",
+      "nombre": "agua para los campos",
+      "lema": "Sin agua no hay pueblo",
+      "grupos": {
+        "campo": 9,
+        "mayores": 2
+      },
+      "cumple": {
+        "obra": "regadio"
+      }
+    },
+    {
+      "id": "camaras",
+      "nombre": "cámaras en el puerto",
+      "lema": "Ojos donde hacen falta",
+      "camaras_puerto": true,
+      "grupos": {
+        "mayores": 4,
+        "comerciantes": 2,
+        "jovenes": -3,
+        "pescadores": -2
+      },
+      "cumple": {
+        "ordenanza": "camaras_puerto"
+      }
+    }
+  ],
+  "partidas_alcaldia": [
+    {
+      "id": "impuestos",
+      "nombre": "Impuestos y tasas",
+      "tipo": "ingreso",
+      "ingresos_nivel": 12,
+      "efectos_nivel": {
+        "impuestos": 0.1
+      },
+      "grupos_nivel": {
+        "comerciantes": -0.6,
+        "mayores": -0.4
+      }
+    },
+    {
+      "id": "licencias",
+      "nombre": "Licencias de obra y de apertura",
+      "tipo": "ingreso",
+      "ingresos_nivel": 6,
+      "efectos_nivel": {
+        "licencias": 0.12
+      },
+      "grupos_nivel": {
+        "comerciantes": -0.5,
+        "transportistas": -0.2
+      }
+    },
+    {
+      "id": "multas",
+      "nombre": "Multas de tráfico y de policía",
+      "tipo": "ingreso",
+      "ingresos_nivel": 5,
+      "tarifas_nivel": {
+        "multa_estrella": 0.15,
+        "multa_minima": 0.15
+      },
+      "grupos_nivel": {
+        "jovenes": -0.4,
+        "transportistas": -0.5
+      }
+    },
+    {
+      "id": "policia",
+      "nombre": "Policía local",
+      "tipo": "servicio",
+      "coste_nivel": 8,
+      "efectos_nivel": {
+        "patrullas": 1
+      },
+      "grupos_nivel": {
+        "mayores": 0.4,
+        "comerciantes": 0.2,
+        "jovenes": -0.3
+      }
+    },
+    {
+      "id": "bomberos",
+      "nombre": "Bomberos y emergencias",
+      "tipo": "servicio",
+      "coste_nivel": 5,
+      "tarifas_nivel": {
+        "ambulancia": -0.15,
+        "hospital_urgencias": -0.1
+      },
+      "grupos_nivel": {
+        "mayores": 0.3,
+        "comerciantes": 0.2
+      }
+    },
+    {
+      "id": "limpieza",
+      "nombre": "Limpieza de calles y playas",
+      "tipo": "servicio",
+      "coste_nivel": 5,
+      "limpieza_nivel": 3,
+      "efectos_nivel": {
+        "peatones": 0.5
+      },
+      "grupos_nivel": {
+        "mayores": 0.3,
+        "pescadores": 0.3,
+        "jovenes": 0.2
+      }
+    },
+    {
+      "id": "autobuses",
+      "nombre": "Autobuses y tranvía",
+      "tipo": "servicio",
+      "coste_nivel": 6,
+      "efectos_nivel": {
+        "trafico": -0.5
+      },
+      "tarifas_nivel": {
+        "autobus": -0.2,
+        "tranvia": -0.2
+      },
+      "grupos_nivel": {
+        "jovenes": 0.4,
+        "mayores": 0.3,
+        "transportistas": -0.3
+      }
+    }
+  ],
+  "ordenanzas_alcaldia": [
+    {
+      "id": "calle_peatonal",
+      "nombre": "la calle peatonal del centro",
+      "lema": "El centro, para quien va a pie",
+      "dias": 30,
+      "trafico": -1,
+      "peatones": 1,
+      "grupos": {
+        "comerciantes": -3,
+        "jovenes": 3,
+        "mayores": 3,
+        "transportistas": -4
+      }
+    },
+    {
+      "id": "cierre_temprano",
+      "nombre": "el cierre temprano de los bares",
+      "lema": "A dormir, que mañana se trabaja",
+      "dias": 25,
+      "cierre_bares": -1,
+      "grupos": {
+        "mayores": 5,
+        "jovenes": -6,
+        "comerciantes": -3
+      }
+    },
+    {
+      "id": "horario_ampliado",
+      "nombre": "el horario ampliado del ocio",
+      "lema": "La noche también da de comer",
+      "dias": 25,
+      "cierre_bares": 1,
+      "grupos": {
+        "jovenes": 6,
+        "comerciantes": 3,
+        "mayores": -5
+      }
+    },
+    {
+      "id": "camaras_puerto",
+      "nombre": "las cámaras del puerto",
+      "lema": "Que nadie descargue a escondidas",
+      "dias": 40,
+      "camaras_puerto": true,
+      "camaras": [
+        "embarcadero",
+        "pescaderia"
+      ],
+      "grupos": {
+        "mayores": 3,
+        "pescadores": -3,
+        "comerciantes": 2
+      }
+    },
+    {
+      "id": "mas_patrullas",
+      "nombre": "el plan de patrullas de barrio",
+      "lema": "Un agente en cada esquina",
+      "dias": 30,
+      "patrullas": 1,
+      "grupos": {
+        "mayores": 4,
+        "comerciantes": 2,
+        "jovenes": -3
+      }
+    },
+    {
+      "id": "tasa_terrazas",
+      "nombre": "la tasa de terrazas",
+      "lema": "Quien ocupa la calle, que pague",
+      "dias": 30,
+      "ingresos": 1.08,
+      "precios": 1.03,
+      "grupos": {
+        "comerciantes": -5,
+        "mayores": 1
+      }
+    },
+    {
+      "id": "licencias_baratas",
+      "nombre": "las licencias rápidas y baratas",
+      "lema": "Abrir un negocio no puede costar un año",
+      "dias": 30,
+      "licencias": 0.75,
+      "grupos": {
+        "comerciantes": 5,
+        "jovenes": 2,
+        "mayores": -1
+      }
+    },
+    {
+      "id": "bono_transporte",
+      "nombre": "el bono de transporte para mayores y jóvenes",
+      "lema": "Moverse no es un lujo",
+      "dias": 30,
+      "tarifas": {
+        "autobus": 0.6,
+        "tranvia": 0.6
+      },
+      "ingresos": 0.96,
+      "grupos": {
+        "jovenes": 4,
+        "mayores": 5,
+        "transportistas": -3
+      }
+    }
+  ],
+  "obras_alcaldia": [
+    {
+      "id": "parque",
+      "nombre": "un parque nuevo",
+      "desc": "Árboles, bancos, una fuente y columpios donde había un solar.",
+      "coste": 30000,
+      "dias": 4,
+      "peatones": 1,
+      "grupos": {
+        "mayores": 4,
+        "jovenes": 3
+      },
+      "concejales_min": 15
+    },
+    {
+      "id": "plaza_arreglada",
+      "nombre": "la plaza arreglada",
+      "desc": "Losas nuevas, bancos a la sombra y la fuente funcionando.",
+      "coste": 6000,
+      "dias": 3,
+      "peatones": 1,
+      "grupos": {
+        "mayores": 5,
+        "comerciantes": 2
+      },
+      "concejales_max": 13
+    },
+    {
+      "id": "alumbrado",
+      "nombre": "el alumbrado nuevo con cámaras",
+      "desc": "Farolas que alumbran de verdad y una cámara en cada cruce del centro.",
+      "coste": 25000,
+      "dias": 3,
+      "camaras": [
+        "banco",
+        "joyeria",
+        "tienda"
+      ],
+      "patrullas": 0.5,
+      "grupos": {
+        "mayores": 4,
+        "comerciantes": 4,
+        "jovenes": -1
+      },
+      "concejales_min": 15
+    },
+    {
+      "id": "linea_autobus",
+      "nombre": "la línea de autobús nueva",
+      "desc": "Autobuses nuevos, más frecuencias y paradas con banco y techo.",
+      "coste": 40000,
+      "dias": 5,
+      "trafico": -1,
+      "tarifas": {
+        "autobus": 0.8,
+        "tranvia": 0.85
+      },
+      "grupos": {
+        "jovenes": 4,
+        "mayores": 4,
+        "transportistas": -2
+      },
+      "concejales_min": 15
+    },
+    {
+      "id": "limpiar_playa",
+      "nombre": "la limpieza de la playa y del puerto",
+      "desc": "Barcos de limpieza, redes nuevas para la basura y duchas en la arena.",
+      "coste": 18000,
+      "dias": 3,
+      "limpieza": 25,
+      "requiere": [
+        "embarcadero",
+        "pesca"
+      ],
+      "grupos": {
+        "pescadores": 5,
+        "jovenes": 3,
+        "comerciantes": 2
+      }
+    },
+    {
+      "id": "ala_hospital",
+      "nombre": "el ala nueva del hospital",
+      "desc": "Más camas, urgencias sin esperas y una ambulancia más.",
+      "coste": 60000,
+      "dias": 7,
+      "tarifas": {
+        "cura_punto": 0.8,
+        "hospital_urgencias": 0.75,
+        "ambulancia": 0.8
+      },
+      "requiere": [
+        "hospital"
+      ],
+      "grupos": {
+        "mayores": 7,
+        "jovenes": 2,
+        "comerciantes": 2
+      }
+    },
+    {
+      "id": "polideportivo",
+      "nombre": "el polideportivo municipal",
+      "desc": "Piscina, pista cubierta y un gimnasio con precio de vecino.",
+      "coste": 35000,
+      "dias": 5,
+      "tarifas": {
+        "gimnasio": 0.7
+      },
+      "grupos": {
+        "jovenes": 6,
+        "mayores": 2
+      },
+      "concejales_min": 11
+    },
+    {
+      "id": "mercado",
+      "nombre": "el mercado municipal reformado",
+      "desc": "Puestos nuevos, cámaras de frío y un tejado que no gotea.",
+      "coste": 22000,
+      "dias": 4,
+      "precios": 0.97,
+      "grupos": {
+        "comerciantes": 6,
+        "pescadores": 3,
+        "mayores": 3
+      }
+    },
+    {
+      "id": "comisaria_barrio",
+      "nombre": "una comisaría de barrio",
+      "desc": "Un local con agentes de guardia día y noche.",
+      "coste": 28000,
+      "dias": 4,
+      "patrullas": 1,
+      "grupos": {
+        "mayores": 5,
+        "comerciantes": 3,
+        "jovenes": -3
+      },
+      "concejales_min": 15
+    },
+    {
+      "id": "ampliar_puerto",
+      "nombre": "la ampliación del puerto",
+      "desc": "Un muelle más, grúas nuevas y sitio para los barcos de pesca.",
+      "coste": 70000,
+      "dias": 8,
+      "ingresos": 1.08,
+      "requiere": [
+        "embarcadero",
+        "pescaderia"
+      ],
+      "grupos": {
+        "pescadores": 7,
+        "comerciantes": 4,
+        "transportistas": 3
+      },
+      "concejales_min": 15
+    },
+    {
+      "id": "variante",
+      "nombre": "la carretera de circunvalación",
+      "desc": "Los camiones dejan de cruzar el centro.",
+      "coste": 50000,
+      "dias": 6,
+      "trafico": -2,
+      "peatones": 0.5,
+      "grupos": {
+        "transportistas": 5,
+        "mayores": 3,
+        "comerciantes": 1
+      },
+      "concejales_min": 15
+    },
+    {
+      "id": "poligono",
+      "nombre": "el polígono industrial",
+      "desc": "Naves para fábricas y talleres: empleo, y algo más de ruido.",
+      "coste": 45000,
+      "dias": 6,
+      "ingresos": 1.1,
+      "trafico": 1,
+      "grupos": {
+        "mineros": 6,
+        "jovenes": 3,
+        "mayores": -2
+      },
+      "concejales_min": 15
+    },
+    {
+      "id": "barrio_nuevo",
+      "nombre": "un barrio de viviendas asequibles",
+      "desc": "Pisos de alquiler a precio de sueldo normal.",
+      "coste": 80000,
+      "dias": 9,
+      "peatones": 1,
+      "precios": 0.98,
+      "grupos": {
+        "jovenes": 8,
+        "mayores": 2,
+        "comerciantes": 2
+      },
+      "concejales_min": 15
+    },
+    {
+      "id": "regadio",
+      "nombre": "el regadío y la balsa de agua",
+      "desc": "Acequias nuevas y una balsa para los veranos secos.",
+      "coste": 9000,
+      "dias": 4,
+      "ingresos": 1.06,
+      "grupos": {
+        "campo": 9,
+        "mayores": 2
+      },
+      "concejales_max": 13
+    },
+    {
+      "id": "consultorio",
+      "nombre": "el consultorio médico del pueblo",
+      "desc": "Un médico que viene tres días por semana y una enfermera fija.",
+      "coste": 8000,
+      "dias": 3,
+      "tarifas": {
+        "cura_punto": 0.85
+      },
+      "grupos": {
+        "mayores": 8
+      },
+      "concejales_max": 13
+    },
+    {
+      "id": "camino_asfaltado",
+      "nombre": "el camino asfaltado hasta la estación",
+      "desc": "Se acabó el barro hasta el tren.",
+      "coste": 7000,
+      "dias": 3,
+      "trafico": 0.5,
+      "grupos": {
+        "campo": 4,
+        "comerciantes": 3,
+        "transportistas": 3
+      },
+      "concejales_max": 13
+    }
+  ],
+  "crisis_alcaldia": [
+    {
+      "id": "temporal",
+      "nombre": "el temporal",
+      "texto": "Un temporal inunda las calles bajas.",
+      "sonido": "tiempo_temporal",
+      "opciones": [
+        {
+          "texto": "Todos los servicios a la calle y pagar las reparaciones",
+          "arcas": -12000,
+          "aprobacion": 4,
+          "servicio": "bomberos"
+        },
+        {
+          "texto": "Esperar a que pase",
+          "aprobacion": -6,
+          "precios": 1.05,
+          "dias": 5
+        }
+      ],
+      "ignorar": 1
+    },
+    {
+      "id": "huelga_mina",
+      "nombre": "la huelga de la mina",
+      "texto": "Los mineros paran: piden seguridad en los pozos y mejores sueldos.",
+      "grupo": "mineros",
+      "sonido": "multitud",
+      "opciones": [
+        {
+          "texto": "Mediar y poner dinero para la seguridad",
+          "arcas": -8000,
+          "grupos": {
+            "mineros": 8,
+            "comerciantes": -1
+          },
+          "aprobacion": 2
+        },
+        {
+          "texto": "Ponerte del lado de la empresa",
+          "grupos": {
+            "mineros": -12,
+            "comerciantes": 2
+          },
+          "aprobacion": -3
+        },
+        {
+          "texto": "No meterte",
+          "grupos": {
+            "mineros": -6
+          },
+          "ingresos": 0.9,
+          "dias": 4
+        }
+      ],
+      "ignorar": 2
+    },
+    {
+      "id": "huelga_pesca",
+      "nombre": "el paro de la flota",
+      "texto": "Los pescadores amarran los barcos: el gasóleo les come el jornal.",
+      "grupo": "pescadores",
+      "sonido": "multitud",
+      "opciones": [
+        {
+          "texto": "Una ayuda al gasóleo de la flota",
+          "arcas": -6000,
+          "grupos": {
+            "pescadores": 8
+          }
+        },
+        {
+          "texto": "Prometer que lo estudiarás",
+          "grupos": {
+            "pescadores": -3
+          },
+          "precios": 1.03,
+          "dias": 3
+        },
+        {
+          "texto": "Que se arreglen con los armadores",
+          "grupos": {
+            "pescadores": -8,
+            "comerciantes": -2
+          },
+          "precios": 1.06,
+          "dias": 5
+        }
+      ],
+      "ignorar": 2
+    },
+    {
+      "id": "incendio",
+      "nombre": "el incendio",
+      "texto": "Arde un almacén en las afueras y el humo llega al centro.",
+      "sonido": "fuego",
+      "opciones": [
+        {
+          "texto": "Todos los bomberos y ayudas a los vecinos",
+          "arcas": -9000,
+          "aprobacion": 5,
+          "servicio": "bomberos"
+        },
+        {
+          "texto": "Los bomberos de guardia y nada más",
+          "arcas": -2000,
+          "aprobacion": -4,
+          "grupos": {
+            "mayores": -2
+          }
+        }
+      ],
+      "ignorar": 1
+    },
+    {
+      "id": "escandalo",
+      "nombre": "el escándalo del concejal",
+      "texto": "El Faro publica que un concejal de tu equipo cobró comisiones.",
+      "sonido": "boletin_radio",
+      "opciones": [
+        {
+          "texto": "Cesarlo hoy mismo y pedir perdón",
+          "aprobacion": 3,
+          "grupos": {
+            "mayores": 2
+          }
+        },
+        {
+          "texto": "Defenderlo: es una campaña contra ti",
+          "aprobacion": -6,
+          "investigacion": 10,
+          "delito": "trafico_influencias"
+        },
+        {
+          "texto": "No decir nada",
+          "aprobacion": -4
+        }
+      ],
+      "ignorar": 2
+    },
+    {
+      "id": "guerra_bandas",
+      "nombre": "la guerra de bandas",
+      "texto": "Dos bandas se disputan las calles a tiros. Los vecinos no salen de casa.",
+      "sonido": "notificacion",
+      "opciones": [
+        {
+          "texto": "Toda la policía a la calle durante una semana",
+          "arcas": -7000,
+          "patrullas": 2,
+          "dias": 7,
+          "aprobacion": 4,
+          "servicio": "policia"
+        },
+        {
+          "texto": "Toque de queda para los bares",
+          "cierre_bares": -2,
+          "dias": 5,
+          "grupos": {
+            "jovenes": -5,
+            "comerciantes": -4,
+            "mayores": 3
+          }
+        },
+        {
+          "texto": "Esperar a que se cansen",
+          "aprobacion": -8,
+          "peatones": -1,
+          "dias": 5
+        }
+      ],
+      "ignorar": 2
+    },
+    {
+      "id": "sequia",
+      "nombre": "la sequía",
+      "texto": "No llueve desde hace semanas: el agua se raciona.",
+      "grupo": "campo",
+      "opciones": [
+        {
+          "texto": "Traer agua en camiones cisterna",
+          "arcas": -5000,
+          "grupos": {
+            "campo": 6,
+            "mayores": 2
+          }
+        },
+        {
+          "texto": "Cortes de agua por barrios",
+          "grupos": {
+            "campo": -3,
+            "mayores": -3,
+            "comerciantes": -2
+          }
+        },
+        {
+          "texto": "Rezar para que llueva",
+          "grupos": {
+            "campo": -8
+          },
+          "precios": 1.05,
+          "dias": 5
+        }
+      ],
+      "ignorar": 2
+    },
+    {
+      "id": "basura",
+      "nombre": "la basura sin recoger",
+      "texto": "Los de la limpieza paran y la basura se amontona en las esquinas.",
+      "opciones": [
+        {
+          "texto": "Pagar lo que piden",
+          "arcas": -4000,
+          "aprobacion": 2,
+          "servicio": "limpieza"
+        },
+        {
+          "texto": "Contratar una empresa de fuera",
+          "arcas": -6000,
+          "grupos": {
+            "jovenes": -1
+          },
+          "limpieza": -5
+        },
+        {
+          "texto": "Aguantar el pulso",
+          "aprobacion": -7,
+          "peatones": -1,
+          "limpieza": -10,
+          "dias": 4
+        }
+      ],
+      "ignorar": 2
+    }
+  ],
+  "asuntos_alcaldia": [
+    {
+      "id": "paso_peatones",
+      "texto": "Una vecina pide un paso de peatones delante del colegio.",
+      "movil": true,
+      "opciones": [
+        {
+          "texto": "Que lo pinten esta semana",
+          "arcas": -1500,
+          "grupos": {
+            "mayores": 2
+          }
+        },
+        {
+          "texto": "No hay presupuesto",
+          "grupos": {
+            "mayores": -1
+          }
+        }
+      ],
+      "ignorar": 1
+    },
+    {
+      "id": "fiestas",
+      "texto": "La comisión de fiestas pide dinero para la orquesta y los fuegos.",
+      "opciones": [
+        {
+          "texto": "Fiestas por todo lo alto",
+          "arcas": -5000,
+          "grupos": {
+            "jovenes": 4,
+            "comerciantes": 3,
+            "mayores": 2
+          }
+        },
+        {
+          "texto": "Unas fiestas modestas",
+          "arcas": -1500,
+          "grupos": {
+            "jovenes": 1
+          }
+        },
+        {
+          "texto": "Este año no hay fiestas",
+          "grupos": {
+            "jovenes": -4,
+            "comerciantes": -3
+          }
+        }
+      ],
+      "ignorar": 2
+    },
+    {
+      "id": "terraza",
+      "texto": "Un bar quiere ampliar su terraza hasta media acera.",
+      "movil": true,
+      "opciones": [
+        {
+          "texto": "Concederlo, cobrando la tasa",
+          "arcas": 800,
+          "grupos": {
+            "comerciantes": 2,
+            "mayores": -2
+          }
+        },
+        {
+          "texto": "Denegarlo",
+          "grupos": {
+            "comerciantes": -2,
+            "mayores": 1
+          }
+        }
+      ],
+      "ignorar": 1
+    },
+    {
+      "id": "bache",
+      "texto": "Los taxistas se quejan de un bache enorme en la avenida principal.",
+      "movil": true,
+      "opciones": [
+        {
+          "texto": "Asfaltarla entera",
+          "arcas": -3000,
+          "grupos": {
+            "transportistas": 4
+          }
+        },
+        {
+          "texto": "Un parche y listo",
+          "arcas": -400,
+          "grupos": {
+            "transportistas": 1
+          }
+        },
+        {
+          "texto": "Que esperen",
+          "grupos": {
+            "transportistas": -3
+          }
+        }
+      ],
+      "ignorar": 2
+    },
+    {
+      "id": "banco_alimentos",
+      "texto": "El comedor social pide ayuda: este invierno viene más gente que nunca.",
+      "opciones": [
+        {
+          "texto": "Una partida para el comedor",
+          "arcas": -2500,
+          "aprobacion": 2,
+          "prestigio": 1
+        },
+        {
+          "texto": "Que lo cubran las parroquias",
+          "aprobacion": -2
+        }
+      ],
+      "ignorar": 1
+    },
+    {
+      "id": "ruido",
+      "texto": "Los vecinos del centro no pueden dormir por el ruido de un local.",
+      "movil": true,
+      "opciones": [
+        {
+          "texto": "Multar al local",
+          "arcas": 500,
+          "grupos": {
+            "mayores": 3,
+            "jovenes": -2
+          }
+        },
+        {
+          "texto": "Mediar entre las dos partes",
+          "grupos": {
+            "mayores": 1
+          }
+        },
+        {
+          "texto": "No es asunto del ayuntamiento",
+          "grupos": {
+            "mayores": -3
+          }
+        }
+      ],
+      "ignorar": 2
+    },
+    {
+      "id": "barca_cofradia",
+      "texto": "La cofradía de pescadores pide que el ayuntamiento arregle la rampa de varar las barcas.",
+      "grupo": "pescadores",
+      "opciones": [
+        {
+          "texto": "Arreglarla",
+          "arcas": -2500,
+          "grupos": {
+            "pescadores": 4
+          }
+        },
+        {
+          "texto": "Que la paguen ellos",
+          "grupos": {
+            "pescadores": -3
+          }
+        }
+      ],
+      "ignorar": 1
+    },
+    {
+      "id": "pozo",
+      "texto": "Los mineros piden un autobús hasta el pozo para el turno de noche.",
+      "grupo": "mineros",
+      "opciones": [
+        {
+          "texto": "Ponerlo",
+          "arcas": -2000,
+          "grupos": {
+            "mineros": 4
+          }
+        },
+        {
+          "texto": "No hay dinero",
+          "grupos": {
+            "mineros": -3
+          }
+        }
+      ],
+      "ignorar": 1
+    },
+    {
+      "id": "caminos",
+      "texto": "Los del campo piden que se arreglen los caminos de las fincas después de las lluvias.",
+      "grupo": "campo",
+      "movil": true,
+      "opciones": [
+        {
+          "texto": "Mandar la máquina",
+          "arcas": -1200,
+          "grupos": {
+            "campo": 4
+          }
+        },
+        {
+          "texto": "Más adelante",
+          "grupos": {
+            "campo": -2
+          }
+        }
+      ],
+      "ignorar": 1
+    },
+    {
+      "id": "conciertos",
+      "texto": "Una asociación juvenil pide la plaza para un festival gratuito.",
+      "opciones": [
+        {
+          "texto": "Prestar la plaza y el escenario",
+          "arcas": -800,
+          "grupos": {
+            "jovenes": 5,
+            "mayores": -2
+          }
+        },
+        {
+          "texto": "Denegarlo",
+          "grupos": {
+            "jovenes": -3
+          }
+        }
+      ],
+      "ignorar": 1
+    },
+    {
+      "id": "regalo_empresa",
+      "texto": "Una constructora te manda una caja de vino caro con su tarjeta: quiere verte para hablar de un concurso.",
+      "movil": true,
+      "opciones": [
+        {
+          "texto": "Devolverla con una nota seca",
+          "aprobacion": 1
+        },
+        {
+          "texto": "Quedártela y reunirte con ellos",
+          "euros": 600,
+          "investigacion": 6,
+          "delito": "soborno"
+        }
+      ],
+      "ignorar": 0
+    },
+    {
+      "id": "funcionario",
+      "texto": "Un funcionario de urbanismo lleva semanas sin aparecer por la oficina y cobrando.",
+      "opciones": [
+        {
+          "texto": "Abrirle expediente",
+          "aprobacion": 2,
+          "arcas": 300
+        },
+        {
+          "texto": "Dejarlo estar: es primo de un concejal",
+          "aprobacion": -1,
+          "investigacion": 3,
+          "delito": "abuso_cargo"
+        }
+      ],
+      "ignorar": 1
+    }
+  ],
+  "corrupcion_alcaldia": [
+    {
+      "id": "recalificacion",
+      "nombre": "Recalificar unos terrenos para un constructor amigo",
+      "desc": "Un sobre grande, de una vez. Si sale, es de los que hunden carreras.",
+      "euros": 25000,
+      "investigacion": 35,
+      "delito": "abuso_cargo"
+    },
+    {
+      "id": "adjudicar_amigo",
+      "nombre": "Dar los contratos de limpieza a una empresa amiga",
+      "desc": "Un tanto por ciento cada día, mientras dure. La limpieza empeora un poco.",
+      "euros_dia": 250,
+      "arcas_dia": 300,
+      "investigacion_dia": 1.2,
+      "limpieza": -5,
+      "delito": "trafico_influencias"
+    },
+    {
+      "id": "vista_gorda_puerto",
+      "nombre": "Hacer la vista gorda en el puerto",
+      "desc": "Menos policía donde se descarga de noche; alguien te lo agradece cada día.",
+      "euros_dia": 300,
+      "patrullas": -1,
+      "investigacion_dia": 1.5,
+      "delito": "soborno"
+    },
+    {
+      "id": "empleos_banda",
+      "nombre": "Colocar a los de tu banda en el ayuntamiento",
+      "requiere": "banda",
+      "desc": "Sueldos públicos para los tuyos, que siguen haciendo lo de siempre.",
+      "arcas_dia": 400,
+      "investigacion_dia": 1,
+      "patrullas": -0.5,
+      "delito": "desvio_fondos"
+    },
+    {
+      "id": "caja_fiestas",
+      "nombre": "Sacar dinero de la caja de las fiestas",
+      "desc": "Facturas infladas de orquestas y casetas. Nadie cuenta los fuegos.",
+      "euros": 8000,
+      "investigacion": 20,
+      "delito": "desvio_fondos"
+    }
+  ],
+  "delitos_alcaldia": [
+    {
+      "id": "soborno",
+      "nombre": "aceptar sobornos",
+      "dias": 8,
+      "inhabilitacion": 60
+    },
+    {
+      "id": "abuso_cargo",
+      "nombre": "abuso del cargo",
+      "dias": 6,
+      "inhabilitacion": 80
+    },
+    {
+      "id": "desvio_fondos",
+      "nombre": "desvío de dinero público",
+      "dias": 10,
+      "inhabilitacion": 90
+    },
+    {
+      "id": "trafico_influencias",
+      "nombre": "tráfico de influencias",
+      "dias": 5,
+      "inhabilitacion": 50
+    },
+    {
+      "id": "fraude_electoral",
+      "nombre": "fraude electoral",
+      "dias": 6,
+      "inhabilitacion": 60
+    },
+    {
+      "id": "coacciones",
+      "nombre": "coacciones a cargos públicos",
+      "dias": 7,
+      "inhabilitacion": 60
+    }
+  ],
+  "preguntas_alcaldia": [
+    {
+      "id": "seguridad",
+      "tipo": "radio",
+      "texto": "¿Qué hará con la inseguridad?",
+      "respuestas": [
+        {
+          "texto": "Más policía y mano firme",
+          "grupos": {
+            "mayores": 4,
+            "jovenes": -3
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "Más alumbrado y más vida en la calle",
+          "grupos": {
+            "jovenes": 3,
+            "comerciantes": 2
+          },
+          "fuerza": 1
+        }
+      ]
+    },
+    {
+      "id": "impuestos",
+      "tipo": "radio",
+      "texto": "¿Subirá los impuestos?",
+      "respuestas": [
+        {
+          "texto": "Ni un céntimo más",
+          "grupos": {
+            "comerciantes": 4,
+            "mayores": 2
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "Pagará más quien más tiene",
+          "grupos": {
+            "jovenes": 3,
+            "mayores": 1,
+            "comerciantes": -3
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "Depende de cómo estén las cuentas",
+          "grupos": {},
+          "fuerza": 0
+        }
+      ]
+    },
+    {
+      "id": "empleo",
+      "tipo": "radio",
+      "texto": "¿Dónde va a trabajar la gente joven de aquí?",
+      "respuestas": [
+        {
+          "texto": "En el puerto y en el turismo",
+          "grupos": {
+            "pescadores": 2,
+            "comerciantes": 3,
+            "jovenes": 2
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "En la industria y la mina",
+          "grupos": {
+            "mineros": 4,
+            "jovenes": 1
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "Eso no lo arregla un ayuntamiento",
+          "grupos": {
+            "jovenes": -4
+          },
+          "fuerza": 0
+        }
+      ]
+    },
+    {
+      "id": "noche",
+      "tipo": "debate",
+      "texto": "¿Cerrarán antes los bares?",
+      "respuestas": [
+        {
+          "texto": "Sí: los vecinos tienen derecho a dormir",
+          "grupos": {
+            "mayores": 5,
+            "jovenes": -4
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "No: la noche da trabajo",
+          "grupos": {
+            "jovenes": 4,
+            "comerciantes": 2,
+            "mayores": -3
+          },
+          "fuerza": 1
+        }
+      ]
+    },
+    {
+      "id": "rival_corrupto",
+      "tipo": "debate",
+      "texto": "Su rival dice que usted no tiene experiencia. ¿Qué responde?",
+      "respuestas": [
+        {
+          "texto": "La experiencia de mi rival la conocemos todos: por eso estamos así",
+          "grupos": {
+            "jovenes": 2,
+            "comerciantes": 1
+          },
+          "fuerza": 2
+        },
+        {
+          "texto": "Tengo ganas, un equipo y un programa",
+          "grupos": {
+            "mayores": 1,
+            "jovenes": 1
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "Me quedo callad[o|a] y sonrío",
+          "grupos": {},
+          "fuerza": -1
+        }
+      ]
+    },
+    {
+      "id": "transporte",
+      "tipo": "debate",
+      "texto": "¿Qué hará con el tráfico del centro?",
+      "respuestas": [
+        {
+          "texto": "Peatonalizar y más autobuses",
+          "grupos": {
+            "jovenes": 3,
+            "mayores": 2,
+            "transportistas": -3
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "Más aparcamientos",
+          "grupos": {
+            "comerciantes": 3,
+            "transportistas": 3,
+            "jovenes": -2
+          },
+          "fuerza": 1
+        }
+      ]
+    },
+    {
+      "id": "sobres",
+      "tipo": "periodista",
+      "texto": "¿Es verdad que se ha reunido con constructores durante la campaña?",
+      "respuestas": [
+        {
+          "texto": "Me reúno con todo el mundo, a la vista",
+          "grupos": {
+            "mayores": 1
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "Eso es mentira y lo llevaré a los tribunales",
+          "grupos": {
+            "mayores": -1
+          },
+          "fuerza": 0
+        },
+        {
+          "texto": "Sin comentarios",
+          "grupos": {
+            "jovenes": -1,
+            "mayores": -2
+          },
+          "fuerza": -1
+        }
+      ]
+    },
+    {
+      "id": "barrios",
+      "tipo": "periodista",
+      "texto": "¿Qué piensa hacer por los barrios del extrarradio?",
+      "respuestas": [
+        {
+          "texto": "Lo primero que haré será ir a escucharles",
+          "grupos": {
+            "jovenes": 2,
+            "mayores": 2
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "El centro es el motor: si va bien, va bien todo",
+          "grupos": {
+            "comerciantes": 3,
+            "jovenes": -2
+          },
+          "fuerza": 1
+        }
+      ]
+    },
+    {
+      "id": "mar",
+      "tipo": "periodista",
+      "texto": "Los pescadores dicen que nadie se acuerda de ellos. ¿Y usted?",
+      "respuestas": [
+        {
+          "texto": "Del mar vivimos todos: ampliaremos el puerto",
+          "grupos": {
+            "pescadores": 5
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "Hay que mirar también hacia el turismo",
+          "grupos": {
+            "comerciantes": 3,
+            "pescadores": -2
+          },
+          "fuerza": 1
+        }
+      ]
+    }
+  ],
+  "escenarios_alcaldia": [
+    {
+      "id": "plaza",
+      "nombre": "la plaza",
+      "tipos": [
+        "monumento"
+      ],
+      "grupos": {
+        "mayores": 1.2,
+        "comerciantes": 1,
+        "jovenes": 1
+      }
+    },
+    {
+      "id": "mercado",
+      "nombre": "el mercado",
+      "tipos": [
+        "tienda"
+      ],
+      "grupos": {
+        "comerciantes": 1.5,
+        "mayores": 1.2,
+        "campo": 1.2
+      }
+    },
+    {
+      "id": "lonja",
+      "nombre": "la lonja",
+      "tipos": [
+        "pescaderia"
+      ],
+      "grupos": {
+        "pescadores": 1.8,
+        "comerciantes": 1
+      }
+    },
+    {
+      "id": "taberna",
+      "nombre": "la taberna",
+      "tipos": [
+        "taberna",
+        "bar"
+      ],
+      "grupos": {
+        "mineros": 1.5,
+        "campo": 1.3,
+        "transportistas": 1.2,
+        "jovenes": 1
+      }
+    },
+    {
+      "id": "aulas",
+      "nombre": "las aulas",
+      "tipos": [
+        "academia"
+      ],
+      "grupos": {
+        "jovenes": 1.8
+      }
+    }
+  ]
+}

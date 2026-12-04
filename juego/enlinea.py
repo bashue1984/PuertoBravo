@@ -286,6 +286,8 @@ def encargos_para_servidor(datos):
     try:                                                         # el oficio de mecánico (issue 72): la prima de un turno bien hecho
         from . import talleres
         out["taller_prima"] = int((talleres.AJ("prima_bien") + talleres.AJ("prima_contento")) * (talleres.AJ("coches_max") + 4))
+        from . import mecanico_mas                               # medio turno, noche, horas extra, suelto, a domicilio y chapuzas (1.8.4)
+        out.update(mecanico_mas.encargos_servidor())
     except (KeyError, TypeError, ValueError, AttributeError):
         pass
     return {k: int(v) for k, v in out.items() if isinstance(v, (int, float)) and v > 0}

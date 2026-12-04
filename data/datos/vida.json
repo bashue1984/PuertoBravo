@@ -111,10 +111,14 @@
   "combates": [
     {"id": "boxeo", "nombre": "Combate de boxeo", "deportivo": true, "inscripcion": 50, "asaltos": 1, "salud": 60, "salud_asalto": 0, "salud_victoria": 22, "premio": 150, "premio_victoria": 110, "victorias_tope": 10,
      "rivales": ["el Martillo", "la Apisonadora", "Puños de Hierro", "el Yunque", "la Cobra", "Mandíbula de Cristal"],
-     "ayuda": "Un combate a puñetazos. Cada victoria sube el premio y la dureza del siguiente rival."},
+     "ayuda": "Un combate de boxeo reglado, en el ring del gimnasio, con guantes, árbitro y médico. Cada victoria sube el premio y la dureza del siguiente rival. Ganar da reconocimiento en el barrio y forma física; la fama en la calle es de las peleas sin reglas.",
+     "prestigio": 1, "forma": 2, "fama": 0,
+     "frases_victoria": ["El árbitro te levanta el brazo. En el gimnasio te aplauden hasta los que entrenan en los sacos del fondo.", "Ganas a los puntos. Tu entrenador te pasa la toalla: «Así se boxea: con la cabeza». Llevas {n} victorias.", "El médico del club te revisa la ceja antes de dejarte ir. En la puerta, unos chavales del barrio te piden que les enseñes a poner la guardia."]},
     {"id": "mma", "nombre": "Velada de artes marciales mixtas", "deportivo": true, "inscripcion": 120, "asaltos": 3, "salud": 55, "salud_asalto": 18, "salud_victoria": 20, "premio": 480, "premio_victoria": 260, "victorias_tope": 10,
      "rivales": ["el Carnicero", "la Guillotina", "Rodilla de Acero", "el Estrangulador", "la Tormenta", "Codo Loco", "el Muro", "la Víbora"],
-     "ayuda": "Tres asaltos en la jaula, cada uno contra un rival más duro que el anterior, sin descanso entre ellos y solo con los puños. Si caes en cualquiera, pierdes la velada. Paga bastante más que el boxeo, y cada velada ganada sube el premio y la dureza de la siguiente."}
+     "ayuda": "Tres asaltos en la jaula, cada uno contra un rival más duro que el anterior, sin descanso entre ellos y solo con los puños. Si caes en cualquiera, pierdes la velada. Paga bastante más que el boxeo, y cada velada ganada sube el premio y la dureza de la siguiente. Es deporte reglado: da reconocimiento y forma física, no fama en la calle.",
+     "prestigio": 2, "forma": 3, "fama": 0,
+     "frases_victoria": ["Se abre la jaula y el árbitro te levanta el brazo. El público del pabellón se pone en pie.", "Tres asaltos y sigues de pie. En el vestuario, los demás luchadores te dan la mano uno a uno. Llevas {n} veladas ganadas."]}
   ],
   "combustible": [{
     "id": "general",

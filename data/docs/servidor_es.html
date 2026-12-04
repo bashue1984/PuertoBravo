@@ -480,6 +480,14 @@ a { color: #9fd0ff; }
 <li>El modo exigente de guardar la partida no cuenta: el personaje lo guarda el servidor.</li>
 <li>Tampoco hay, y se apagan solas: mudarse a casa de la pareja, la familia en peligro, que te lleve un conocido, el coche de la pareja, los sueños de la gente, dormir en la calle, los contactos de la cárcel, el precio de la protección, prestar vehículos a la banda, las tareas a varios, el antiguo dueño de un local y el agente especial de reserva. La duración del día que elige cada jugador no cuenta: manda el reloj del servidor. Nada de esto añade lugares a los mapas, así que no hace falta volver a exportar el mundo.</li>
 </ul>
+<h3>Lo nuevo de la 1.8.4, en un servidor</h3>
+<p>En un servidor no hace falta cambiar nada: cada juego sabe lo que vale allí y lo dice en la ayuda F1 de cada opción.</p>
+<ul>
+<li>La rendición: con la policía común, que es la opción <code>policia</code> en <code>si</code>, un jugador buscado puede rendirse con Mayúsculas H. Lo decide el servidor: hace falta que le busquen, que tenga cerca un agente o una patrulla del servidor y que no vaya en un vehículo en marcha. Los agentes dejan de disparar y van a esposarle; si se mueve o ataca, la rendición se rompe y durante un rato no puede volver a rendirse. Con un servidor anterior sigue sin haber rendición.</li>
+<li>Los encargos nuevos del mecánico: el medio turno, el turno de noche, las horas extra, los trabajos sueltos, los avisos a domicilio y las chapuzas de los vecinos son encargos repetibles, con los límites de <code>encargos_hora</code> y <code>encargo_max</code>, y lo más que paga cada uno sale de los datos del juego. Para reconocerlos, el servidor necesita el mundo de la 1.8.4, que trae el primer jugador que entra con esa versión, con <code>actualizar_mundo</code> como viene.</li>
+<li>El portátil: cada jugador lo tiene siempre, sin comprarlo y sin batería. No se vende, porque el dinero lo lleva el servidor.</li>
+<li>Solo sin conexión, y se apagan solas en un servidor: la alcaldía, el modo constructor, destrozar vehículos y las reacciones nuevas de la gente a la que se ataca, la policía que intenta detener en los golpes, la joyería, las salidas con los hijos y la vida de los hijos adultos.</li>
+</ul>
 <h2 id="dinero">18. El dinero de los jugadores: el tope por hora y los encargos</h2>
 <p>Con la opción <code>economia</code> en <code>si</code>, que es como viene, el servidor lleva la cuenta del dinero de cada jugador para que nadie se lo invente con un juego trucado. Gastar se puede siempre. Ganar, depende de dónde venga el dinero.</p>
 <h3>Lo que el servidor da por bueno sin límite</h3>

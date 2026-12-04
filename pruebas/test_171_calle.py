@@ -958,7 +958,8 @@ def test_las_opciones_estan_en_el_menu_con_su_ayuda(robot):
              "precio_proteccion": True, "proteccion_consecuencias": "normales", "proteccion_revueltas": True,
              "prestar_vehiculos": True, "prestamo_riesgo": "normal", "prestamo_fugas": True,
              "tareas_en_grupo": True, "tareas_grupo_orden": "rango", "tareas_grupo_confirmar": True,
-             "antiguo_dueno": True, "antiguo_dueno_denuncias": "normal"}
+             "antiguo_dueno": True, "antiguo_dueno_denuncias": "normal",
+             "policia_golpes": "detener", "golpes_condenas": "normales", "golpes_negociador": "a_veces"}   # y la policía en los golpes, de la 1.8.4 (issue 90)
     for k, v in serie.items():
         assert config.POR_DEFECTO[k] == v, k
     menus_juego.opciones(robot.app)

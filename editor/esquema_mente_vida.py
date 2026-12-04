@@ -12,7 +12,7 @@ def c(k, e, t="texto", ayuda="", **kw):
     return d
 
 
-_ENTEROS = {"secreto_prob", "voz_prob_siempre", "momento_cada", "huecos", "quitar_animo", "quitar_estres", "crisis", "aviso", "cada_seg",
+_ENTEROS = {"secreto_prob", "voz_prob_siempre", "momento_cada", "huecos", "quitar_animo", "quitar_estres", "crisis", "aviso", "cada_seg", "pelea_propia_seg",
             "crisis_dias", "habito_veces", "tras_crisis", "temblor_prob", "temblor_dias", "insomnio_prob", "insomnio_dias", "insomnio_sueno",
             "sangre_fria_prob", "sangre_fria_dias", "animo_dia_alto", "terapia_precio", "terapia_alivio", "max_entradas", "n_gustos",
             "n_disgustos", "descubrir_prob", "anio_dias", "disgusto_afinidad", "felicitar_afinidad", "felicitar_amistad", "chispa_afinidad",
@@ -30,6 +30,7 @@ _NUM = {
     "huecos": (tr("Pensamientos que caben a la vez"), "", 1, 20),
     "quitar_animo": (tr("Ánimo que cuesta quitar un pensamiento"), "", 0, 100),
     "quitar_estres": (tr("Estrés que da quitar un pensamiento"), "", 0, 100),
+    "pelea_propia_seg": (tr("Segundos tras tu último ataque en que un tiroteo cuenta como tuyo"), tr("Pasado ese rato sin atacar, si se oyen disparos, solo huyes: las voces dicen sus frases de huida, no las de tiroteo."), 0, 600),
     # el estrés
     "crisis": (tr("Estrés con el que llega una crisis"), tr("De 0 a 100."), 1, 100),
     "aviso": (tr("Estrés desde el que se oye el latido y se avisa"), tr("De 0 a 100."), 1, 100),
@@ -178,7 +179,8 @@ ESQUEMAS = {
         c("resultado", tr("Lo que pasa al usar la respuesta"), "textos", tr("Una por línea. Huecos: {n} y {o} de la otra persona."), grupo=tr("Frases")),
         c("frases_charla", tr("Lo que susurra al notarlo"), "textos", tr("Una por línea. Huecos: {n} y {o} de la otra persona."), grupo=tr("Frases")),
         c("frases_policia", tr("Con la policía detrás"), "textos", tr("Vacío, no habla."), grupo=tr("Frases")),
-        c("frases_pelea", tr("En un tiroteo"), "textos", grupo=tr("Frases")),
+        c("frases_pelea", tr("En un tiroteo en el que has atacado"), "textos", tr("Cuando disparas tú o has atacado hace poco."), grupo=tr("Frases")),
+        c("frases_huida", tr("En un tiroteo del que solo huyes"), "textos", tr("Cuando se oyen disparos y tú no has atacado: huyes, o vas con quien te lleva mientras os disparan."), grupo=tr("Frases")),
         c("frases_cita", tr("En una cita"), "textos", grupo=tr("Frases")),
         c("frases_hijos", tr("Con tus hijos"), "textos", grupo=tr("Frases")),
         c("frases_crisis", tr("En una crisis de estrés"), "textos", grupo=tr("Frases"))]},
