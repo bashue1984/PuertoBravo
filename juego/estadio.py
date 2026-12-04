@@ -98,6 +98,9 @@ AJ = Ajustes("vida_estadio", {
                           tr("{n} se sabe todos los cánticos y te los va enseñando antes de que empiece el partido.")],
     "frases_cita_sin_partido": [tr("El Atlético no juega en casa estos días. El próximo partido en el Municipal es {cuando}: quedad para ese día.")],
     "frases_cita_sin_temporada": [tr("Esta temporada ya no le quedan partidos en casa al Atlético. Cuando empiece la siguiente, podréis ir juntos.")],
+    # el mismo día del partido, si ya no da tiempo a quedar en la puerta, o si quien va contigo trabaja a esa hora (1.8.4)
+    "frases_cita_ya_no_da_tiempo": [tr("El partido de hoy en el Municipal es {cuando}, y ya no da tiempo a quedar en la puerta. Si {n} está contigo, id ya al estadio, que todavía se puede entrar; si no, el próximo en casa es {proximo}.")],
+    "frases_cita_trabaja": [tr("El Atlético juega en casa {cuando}, pero a esa hora {n} trabaja. Mira si libra otro día de partido o id al siguiente.")],
     # la temporada
     "frases_radio_gana": [tr("El Atlético Bravo gana {goles} al {rival} y es {puesto} en {liga}."), tr("Victoria del Atlético Bravo ante el {rival}, {goles}. La afición ya se ve en la categoría de arriba.")],
     "frases_radio_empata": [tr("El Atlético Bravo empata {goles} con el {rival}. Sigue {puesto} en {liga}, soñando con el ascenso.")],

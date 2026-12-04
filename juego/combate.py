@@ -560,6 +560,8 @@ class Combate:
                 de_aliado = getattr(self, "_dano_aliado", None)  # lo ha abatido uno de los tuyos: te cae la parte que toca (foro_183c.py)
                 self.delito(6 * (1.0 if de_aliado is None else de_aliado), tr("atropello de un agente") if atropello else tr("agresión a un agente"), siempre=True)
                 self.decir(tr("Has atropellado a un agente.") if atropello else tr("Policía abatido.") if de_aliado is None else tr("Uno de los tuyos abate a un agente."))
+                if de_aliado is None and not getattr(p, "po_id", None):
+                    self.sup_policia_muerto(p)                   # a veces lleva la placa encima (suplantacion.py, 1.8.4)
             elif getattr(p, "inofensivo", False):                # un muñeco o una diana de prácticas: ni delito, ni botín, ni cuenta
                 self.decir(tr('{nombre}: al suelo.').format(nombre=(p.nombre)))
                 return
@@ -733,6 +735,8 @@ class Combate:
             if not testigo:
                 if not self.de_servicio():                       # de servicio, lo que nadie ve no lo investiga nadie (1.8.4, foro)
                     self.vg_sin_testigos(puntos)                 # nadie lo ha visto, pero la policía acaba atando cabos (vigilancia.py)
+                return
+            if self.sup_testigo_calla(x, y):                     # con el disfraz de policía, de lejos te toman por agente (suplantacion.py, 1.8.4)
                 return
             if self.tm_corre(bruto, texto, tope, x, y):          # quien lo ha visto corre a denunciarte, o no denuncia (testigos.py)
                 return

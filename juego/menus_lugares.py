@@ -36,6 +36,8 @@ def salida(p, l):
     if dest is None:
         app.decir(tr('{nombre}. La carretera está cortada.').format(nombre=(l.nombre)), True)
         return
+    if l.get("a_pie"):
+        dest = epocas.destino_vuelta(p, dest)[0]                   # el baúl en tu casa: al cerrar el diario, vuelves allí (1.8.4)
     mapa = p.mapas[dest.mapa]
     horas = float(l.get("horas", 1))
     if not p.mapa_jugable(dest.mapa):                            # una expansión que solo se juega sin conexión
@@ -81,25 +83,53 @@ def _salida_a_pie(p, l, dest, mapa, horas):
     """Una salida que se cruza a pie («a_pie» en el lugar): una puerta, una escalera, un recuerdo. El texto de la opción
     («opcion») y el de la llegada («llegada») vienen del lugar; sin ellos se dicen unos de serie."""
     app = p.app
-    if p.j.veh:
-        app.decir(tr('{nombre}. Por aquí solo se pasa a pie: bájate del vehículo.').format(nombre=l.nombre), True)
-        return
-    if p.j.estrellas and _policia_cerca(p):
-        app.son("error")
-        app.decir(tr("¡Con la policía pegada no puedes irte! Despístalos primero."), True)
+    if not _puede_cruzar_a_pie(p, l):
         return
 
     def ir():
         app.cerrar(m)
-        p.pasar_horas(horas)
-        p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
-        from .ajustes import quien_es
-        llegada = quien_es(tr(l.get("llegada"))) if l.get("llegada") else tr('Llegas a {nombre}.').format(nombre=mapa.nombre)
-        p.cambiar_mapa(mapa.id, dest.x, dest.y, None,
-                       tr('{llegada} Son las {hora_txt}. Estás en {lugar}.').format(llegada=llegada, hora_txt=p.hora_txt(), lugar=dest.nombre))
+        _cruzar(p, l, dest, mapa, horas)
     from .ajustes import quien_es
     texto = quien_es(tr(l.get("opcion"))) if l.get("opcion") else tr('Ir a {nombre}').format(nombre=mapa.nombre)
-    m = _menu(p, l, [Opcion(texto, ir, ayuda=p.desc_localidad(mapa))] + epocas.opciones_baul(p, l, Opcion))      # lo guardado en el baúl (1.8.4)
+    m = _menu(p, l, epocas.opciones_baul(p, l, Opcion, Opcion(texto, ir, ayuda=p.desc_localidad(mapa))))      # el baúl: mirar dentro y llevártelo a casa (1.8.4)
+
+
+def _puede_cruzar_a_pie(p, l):
+    app = p.app
+    if p.j.veh:
+        app.decir(tr('{nombre}. Por aquí solo se pasa a pie: bájate del vehículo.').format(nombre=l.nombre), True)
+        return False
+    if p.j.estrellas and _policia_cerca(p):
+        app.son("error")
+        app.decir(tr("¡Con la policía pegada no puedes irte! Despístalos primero."), True)
+        return False
+    return True
+
+
+def _cruzar(p, l, dest, mapa, horas):
+    p.pasar_horas(horas)
+    p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
+    from .ajustes import quien_es
+    llegada = epocas.destino_vuelta(p, p.lug(l.get("a_lugar")))[1] if l.get("a_lugar") else ""     # vuelves a tu casa, si el baúl está allí
+    if not llegada:
+        llegada = quien_es(tr(l.get("llegada"))) if l.get("llegada") else tr('Llegas a {nombre}.').format(nombre=mapa.nombre)
+    p.cambiar_mapa(mapa.id, dest.x, dest.y, None,
+                   tr('{llegada} Son las {hora_txt}. Estás en {lugar}.').format(llegada=llegada, hora_txt=p.hora_txt(), lugar=dest.nombre))
+
+
+def cruzar_a_pie(p, l):
+    """Cruzar una puerta a pie desde otro sitio, como el baúl que te has llevado a casa (epocas.py, 1.8.4)."""
+    app = p.app
+    dest = p.lug(l.get("a_lugar"))
+    if dest is None or not _puede_cruzar_a_pie(p, l):
+        return
+    if not p.mapa_jugable(dest.mapa):
+        app.son("error")
+        app.decir(p.aviso_sin_conexion(dest.mapa), True)
+        return
+    while app.pila and app.pila[-1] is not p:
+        app.cerrar(app.pila[-1])
+    _cruzar(p, l, dest, p.mapas[dest.mapa], float(l.get("horas", 1)))
 
 
 def estacion(p, l):

@@ -59,6 +59,7 @@ POR_DEFECTO = {
     "comp_sin_interes": [],        # categorías de componentes que no quieres ver ni que te avisen: idioma, voces, documentacion, sonidos, mod              # servidores en línea guardados: nombre, dirección y huella de su certificado
     "mando_vibracion": True,
     "mando_textos": True,          # con un mando conectado, decir los botones en lugar de las teclas
+    "mando_nombres": "auto",       # cómo se llaman los botones del mando: auto | xbox | ps | nintendo | posicion (1.8.4)
     "invulnerable": False,
     "sin_policia": False,
     "baliza": True,
@@ -138,6 +139,8 @@ POR_DEFECTO = {
     "reflejos_solos": False,       # los minijuegos de reflejos que no son el centro del juego se resuelven solos, con un resultado medio (1.8.3)
     "informe_tras_fallo": True,    # tras un cierre inesperado, al volver a abrir el juego, ofrecer preparar el informe del fallo (1.8.3, informe_fallo.py)
     "fallo_avisado": "",           # la sesión del último cierre inesperado por la que ya se ha preguntado
+    "entrada_compatible": "auto",  # modo compatible del teclado y el mando: auto | si | no (1.8.4, foro 914, entrada_compatible.py)
+    "entrada_compatible_puesta": False,   # en automático, se puso solo tras un cierre al leer el teclado
     "radar_filtro": "todo",
     "emisora": 1,
     "radio_pausa": True,           # al bajarte o cambiar de emisora, la canción se queda en pausa y sigue luego por donde iba;
@@ -169,6 +172,7 @@ POR_DEFECTO = {
     "vibracion_fuerza": 1.0,       # intensidad de la vibración del mando, de 0.2 a 1
     "voces_grabadas": True,        # en las escenas, usar las voces grabadas que haya en data/voces
     "voces_subtitulos": "no",      # con una voz grabada, que tu lector lea también el texto: no | otro_idioma | siempre (1.8.4, foro, voces.py)
+    "voces_seguidas": True,        # las escenas con voces grabadas siguen solas hasta el final, sin el sonido de cada frase (1.8.4, foro, menus.Dialogo)
     "voces_propias": True,         # con un personaje propio, generar en este equipo las frases que dicen su nombre
     "voces_idioma": "auto",        # idioma de las voces grabadas (1.8.3): auto (el del juego o, si no hay, inglés) o un código fijo: es, en, pl...
     "atraccion": "todos",          # contenido para adultos: quién te atrae
@@ -200,6 +204,9 @@ POR_DEFECTO = {
     "unidades_especiales": True,   # con el nivel más alto: furgones blindados, lanchas en el mar y controles en las salidas de la localidad
     "policia_golpes": "detener",   # en los golpes, la policía intenta detenerte: detener | como_antes (1.8.4, issue 90, policia_golpes.py)
     "golpes_condenas": "normales", # dureza del castigo si te cogen en un golpe: normales | blandas | duras
+    "disfraz_policia": "normal",   # el disfraz de policía de las tiendas de ropa: normal | suave | atentos | no (1.8.4, foro, suplantacion.py)
+    "placa_policia": "normal",     # coger la placa de un agente muerto y usarla: normal | creible | dudosa | no (1.8.4, foro)
+    "placa_busqueda": "normal",    # la búsqueda especial cuando se descubre la placa robada: normal | suave | dura (1.8.4, foro)
     "golpes_negociador": "a_veces",  # el negociador en un cerco: a_veces | siempre | pocas | nunca
     "radio_policia": True,         # con un escáner o en una patrulla robada, se oye la radio de la policía cuando te buscan
     "guerra_calle": False,         # modo: las bandas se ven por la calle y los barrios se conquistan peleando allí
@@ -248,6 +255,9 @@ POR_DEFECTO = {
     "justicia_carcel": False,      # el juicio y la cárcel (1.8.1): fianza, abogado, juicio vivido, la vida en Monteferro, fugas y contactos; con no, la detención de siempre
     "ceder_negocios": True,        # ceder un negocio tuyo y devolverlo a como estaba, con su recompensa (issue 74, 1.8.2, ceder.py)
     "separacion_divorcio": True,   # al romper un matrimonio, separación y divorcio con su reparto; con no, como antes (1.8.2, divorcio.py)
+    "pareja_se_entera": "realista",  # cómo se entera tu pareja de lo que haces a sus espaldas: realista | al_momento | dificil (1.8.4, foro, pareja_se_entera.py)
+    "cafeina": "normal",           # el café y las bebidas energéticas contra el sueño: normal | suave | fuerte | apagado (1.8.4, foro, cafeina.py)
+    "venta_casas": "normal",       # vender tus casas: normal | barata | cara | no (1.8.4, foro, venta_casa.py)
     "mudanza_pareja": "ambos",     # mudarte a casa de tu pareja: ambos (también te lo pide), tu (solo si se lo pides) o no (1.8.3, issue 83, mudanza.py)
     "mudanza_normas": "normales",  # las normas de su casa: normales, suaves, estrictas o ninguna (mudanza.py)
     "mudanza_gastos": "mitad",     # tu parte de los gastos de su casa cada semana: mitad, poco o nada (mudanza.py)
@@ -376,6 +386,8 @@ POR_DEFECTO = {
     "epoca_reacciones": "a_veces",  # la gente comenta lo que llevas y no es de su época: a_veces | a_menudo | no
     "epoca_coleccion": True,       # en el presente, el empeño paga más por las piezas de otra época
     "epoca_guia": "primera",       # al llegar a otra época, el diario dice qué se puede hacer: primera | siempre | no
+    "epoca_baul_casa": True,       # el baúl de la herencia se puede llevar de la notaría a una de tus casas (1.8.4, foro, epocas.py)
+    "epoca_misiones": "epoca",     # la lista de misiones y el diario: solo las de la época en la que estás | todas (1.8.4, foro, epocas.py)
     "aparatos_reparto": "los_dos",  # dónde van las aplicaciones del móvil que no has movido a mano: los_dos | recomendado (1.8.4, portatil.py)
     "portatil_bateria": "normal",  # la batería del portátil: normal | larga | corta | no
     "portatil_perdida": "normal",  # te pueden robar el portátil (en la calle durmiendo o en casa): normal | a_menudo | no
@@ -445,15 +457,24 @@ OPCIONES = {
     "robo_vehiculos_recuperar": ["mixto", "pacifico", "duro"],
     "policia_golpes": ["detener", "como_antes"],
     "golpes_condenas": ["normales", "blandas", "duras"],
+    "disfraz_policia": ["normal", "suave", "atentos", "no"],
+    "placa_policia": ["normal", "creible", "dudosa", "no"],
+    "placa_busqueda": ["normal", "suave", "dura"],
     "golpes_negociador": ["a_veces", "siempre", "pocas", "nunca"],
     "epoca_equipo": ["todo", "armas", "epoca"],
     "epoca_reacciones": ["a_veces", "a_menudo", "no"],
     "epoca_guia": ["primera", "siempre", "no"],
+    "epoca_misiones": ["epoca", "todas"],
     "aparatos_reparto": ["los_dos", "recomendado"],
     "portatil_bateria": ["normal", "larga", "corta", "no"],
+    "pareja_se_entera": ["realista", "al_momento", "dificil"],
+    "cafeina": ["normal", "suave", "fuerte", "apagado"],
+    "venta_casas": ["normal", "barata", "cara", "no"],
+    "mando_nombres": ["auto", "xbox", "ps", "nintendo", "posicion"],
     "portatil_perdida": ["normal", "a_menudo", "no"],
     "mision_fallida_margen": ["no", "corto", "normal", "largo"],
     "voces_subtitulos": ["no", "otro_idioma", "siempre"],
+    "entrada_compatible": ["auto", "si", "no"],
     "musica_igualar": ["no", "suave", "normal", "fuerte"],
     "pack_ext_pitido": ["normal", "solo_muy_cerca", "a_menudo", "no"],
     "busqueda_laboratorio": ["relacionan", "nunca", "siempre"],
@@ -585,7 +606,7 @@ class Config:
 
     # Lo que es tuyo y no una preferencia: no se toca al restablecer las opciones de serie.
     CONSERVAR = ("idioma", "servidores", "red_nombre", "red_ultima", "act_url", "ia_url_otro", "ia_modelo_otro", "ia_servicio", "tutorial_visto",
-                "asistente_visto", "fallo_avisado")
+                "asistente_visto", "fallo_avisado", "entrada_compatible_puesta")
 
     def restablecer(self):
         """Todas las opciones como vienen de serie, menos lo de CONSERVAR."""

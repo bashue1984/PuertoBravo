@@ -282,7 +282,7 @@ def vida_social(p, directo=None):
                 p.encuentro(pers["nombre"], tipo, donde, pid=pid, sitio=sitio)
                 if gusta:
                     p.decir(tr('Era justo lo que le apetecía a {nombre}.').format(nombre=(pers['nombre'])))
-                p.celos(pid)
+                p.celos(pid, "noche")
 
             def fantasia(fid, preguntado):
                 from .menus_familia import antes_de_la_noche
@@ -294,7 +294,7 @@ def vida_social(p, directo=None):
                     return
                 p.sumar_afinidad(pid, noches.AJ.entero("afinidad_noche"))
                 p.encuentro(pers["nombre"], f.get("tipo") or "romantico", donde, pid=pid, fantasia=fid, sitio=sitio)
-                p.celos(pid)
+                p.celos(pid, "noche")
 
             def ops_noche():
                 lista = []
@@ -694,7 +694,7 @@ def club(p, l):
             robo = int(j.dinero * 0.1)
             j.dinero -= robo
             p.decir(tr('Al salir notas la cartera más ligera: te faltan {robo} euros.').format(robo=(robo)))
-        p.celos()
+        p.celos(tipo="club")
     def bailar():
         if not p.pagar(p.precio("club_baile", 5)):
             return

@@ -81,6 +81,8 @@ _FR_ESTADIO = {
     "frases_cita_grada": (tr("Ir al fútbol como plan: os sentáis juntos en la grada"), "{n}"),
     "frases_cita_sin_partido": (tr("Ir al fútbol como plan: no hay partido en casa estos días"), "{cuando}"),
     "frases_cita_sin_temporada": (tr("Ir al fútbol como plan: no quedan partidos en casa esta temporada"), ""),
+    "frases_cita_ya_no_da_tiempo": (tr("Ir al fútbol como plan: el partido es hoy y ya no da tiempo a quedar"), "{cuando}, {n} y {proximo}"),
+    "frases_cita_trabaja": (tr("Ir al fútbol como plan: quien va contigo trabaja a la hora del partido"), "{cuando} y {n}"),
     "frases_radio_gana": (tr("Radio: ganó el Atlético"), "{goles}, {rival}, {puesto} y {liga}"), "frases_radio_empata": (tr("Radio: empató"), "{goles}, {rival}, {puesto} y {liga}"),
     "frases_radio_pierde": (tr("Radio: perdió"), "{goles}, {rival}, {puesto} y {liga}"), "frases_radio_ascenso": (tr("Radio: va en puesto de ascenso"), ""),
     "frases_radio_proximo": (tr("Radio: el próximo partido"), "{dia}, {hora} y {rival}"), "frases_ascenso": (tr("Sube de categoría"), "{puesto} y {liga}"),

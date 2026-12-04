@@ -1,0 +1,137 @@
+{
+  "nota": "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1).",
+  "pareja_se_entera": [
+    {
+      "id": "general",
+      "al_momento_pct": 35,
+      "ver_metros": 120,
+      "ver_pct": 100,
+      "conocido_misma_pct": 12,
+      "conocido_otra_pct": 3,
+      "noche_vista": 0.5,
+      "prensa_pct": 35,
+      "cuenta_pct": 5,
+      "pistas_pct": 8,
+      "pistas_noche": 2,
+      "pista_confirma_pct": 40,
+      "sospecha_pista": 12,
+      "sospecha_baja_dia": 3,
+      "confianza_alta": 75,
+      "confianza_baja": 40,
+      "factor_alta": 0.4,
+      "factor_baja": 1.8,
+      "detective_confianza": 45,
+      "detective_pct": 20,
+      "detective_dias": 5,
+      "detective_pilla_pct": 70,
+      "detective_pasado_pct": 30,
+      "detective_aviso_pct": 25,
+      "olvido_dias": 10,
+      "dificil": 0.4,
+      "frases_te_ve": [
+        "{n} estaba cerca y lo ha visto todo con sus propios ojos: tú y {quien}.",
+        "Te das la vuelta y ahí está {n}, a unos metros, mirándote. Lo ha visto todo."
+      ],
+      "frases_conocido": [
+        "Alguien que os conoce te ha visto con {quien} y se lo ha contado a {n}.",
+        "Una amistad de {n} pasaba por allí y te vio con {quien}. A {n} le ha faltado tiempo para enterarse."
+      ],
+      "frases_prensa": [
+        "La prensa del corazón publica una foto tuya con {quien}. {n} la ha visto.",
+        "Un titular en El Muelle: tú y {quien}, muy juntos. {n} lo ha leído."
+      ],
+      "frases_detective": [
+        "{n} había contratado a un detective privado. Le ha llevado fotos tuyas con {quien}.",
+        "El detective que contrató {n} ha hecho bien su trabajo: fotos, horas y sitios. Tú con {quien}."
+      ],
+      "frases_cuenta": [
+        "{quien} se lo ha contado a {n}. No ha sabido callarse.",
+        "A {n} le llega un mensaje de {quien}. Te ha delatado."
+      ],
+      "frases_pistas": [
+        "Las piezas encajan: las horas que no cuadran, el olor a otro perfume, los mensajes del móvil. {n} lo ha descubierto.",
+        "{n} ha cogido tu móvil y ha leído lo que no debía. Ya lo sabe."
+      ],
+      "frases_pista": [
+        "{n} te pregunta dónde estuviste anoche. Lo dice como quien no quiere la cosa, pero te mira fijamente.",
+        "{n} arruga la nariz al abrazarte: «¿Ese perfume?». No dice nada más.",
+        "Suena tu móvil y {n} mira la pantalla antes que tú. Se pasa un buen rato sin decir nada.",
+        "«Últimamente llegas tarde», te dice {n}. Algo le ronda la cabeza."
+      ],
+      "frases_detective_aviso": [
+        "Te parece que alguien te sigue desde hace un rato: unos pasos que se paran cuando te paras tú.",
+        "Oyes el clic de una cámara a tu espalda. Cuando te vuelves, ya no hay nadie."
+      ],
+      "frases_detective_colega": [
+        "Ese que te sigue sabe lo que hace: es un detective privado. Alguien quiere saber qué haces."
+      ]
+    }
+  ],
+  "cafeina": [
+    {
+      "id": "general",
+      "quita_sueno": 10,
+      "suelo": 25,
+      "freno_minutos": 120,
+      "freno_pct": 50,
+      "vida_media_horas": 5,
+      "nervios": 3,
+      "temblor": 0.1,
+      "insomnio": 2,
+      "insomnio_pct": 50,
+      "corazon": 6,
+      "corazon_salud": 8,
+      "corazon_animo": 6,
+      "tolerancia_dosis": 5,
+      "tolerancia_max": 60,
+      "tolerancia_baja_dia": 8,
+      "tolerancia_aviso": 35,
+      "suave": 0.5,
+      "fuerte": 1.5,
+      "frases_despeja": [
+        "Notas cómo te despejas.",
+        "Se te abren los ojos: el sueño se aparta un rato."
+      ],
+      "frases_poco": [
+        "Te sabe bien, pero con lo descansad[o|a] que estás apenas lo notas."
+      ],
+      "frases_tolerancia": [
+        "Ya casi no te hace efecto: el cuerpo se ha acostumbrado. Unos días con menos café y volverá a despejarte."
+      ],
+      "frases_nervios": [
+        "Te tiemblan las manos y no paras quiet[o|a]: demasiada cafeína. Así apuntas peor.",
+        "Tienes los nervios a flor de piel y el pulso acelerado. Al disparar, te tiembla la mano."
+      ],
+      "frases_corazon": [
+        "El corazón te da un vuelco y luego se dispara. Te mareas: te has pasado mucho con la cafeína.",
+        "Palpitaciones, sudor frío y un nudo en el pecho. Demasiada cafeína: para ya."
+      ],
+      "frases_insomnio": [
+        "Das vueltas en la cama sin pegar ojo: la cafeína todavía corre por tu cuerpo. Descansas menos.",
+        "Duermes a ratos, con el corazón acelerado. Tanto café se paga a la hora de dormir."
+      ]
+    }
+  ],
+  "venta_casa": [
+    {
+      "id": "general",
+      "precio_pct": 75,
+      "barata_pct": 55,
+      "cara_pct": 90,
+      "muebles_pct": 40,
+      "frases_vendida": [
+        "Firmas en la inmobiliaria y entregas las llaves: {casa} ya no es tuya. Te ingresan {euros} euros.",
+        "Vendes {casa}. Después de las firmas y los papeles, cobras {euros} euros."
+      ],
+      "frases_hipoteca": [
+        "Con la venta se cancela la hipoteca que quedaba: {deuda} euros que se descuentan."
+      ],
+      "frases_mudanza": [
+        "Tus cosas se van a {otra}: el armario, la despensa y lo que había en el garaje."
+      ],
+      "frases_mudanza_pareja": [
+        "{n} y tú os mudáis a {otra}."
+      ]
+    }
+  ]
+}

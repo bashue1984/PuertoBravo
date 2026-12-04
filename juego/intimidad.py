@@ -213,7 +213,7 @@ class Intimidad:
         self.encuentro(n, random.choice(tipos), donde, desconocido=True, perfil=f, sitio=sitio)
         self.cambiar_reputacion(1)
         if j.pareja:
-            self.celos()
+            self.celos(tipo="aventura", nombre=n)
         return True
 
     # --------------------------------------------------------- encuentros
@@ -402,7 +402,7 @@ class Intimidad:
         self.son("cita" if clave != "beso" else "afinidad_sube", cat="interfaz", vol=0.7)
         self.decir(frase.format(n=pers["nombre"]) + tr(' Ahora {afinidad_txt}.').format(afinidad_txt=(self.afinidad_txt(r))), True)
         if clave != "susurro":                                   # un beso o un baile con otra persona también se ven (encuentros.py)
-            self.celos(pid)
+            self.celos(pid, "gesto")
         return True
 
     # ------------------------------------------------------------- salud

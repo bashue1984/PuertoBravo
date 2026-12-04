@@ -667,7 +667,8 @@ class Plano:
     """Dibujar el plano de la parcela de oído: una cuadrícula que se recorre con las flechas, planta a planta."""
     pausa_mundo = True
     botones_mando = {"a": K.K_RETURN, "b": K.K_ESCAPE, "start": K.K_ESCAPE, "y": K.K_F1, "back": K.K_F1, "x": K.K_TAB, "lb": K.K_PAGEDOWN, "rb": K.K_PAGEUP,
-                     "arriba": K.K_UP, "abajo": K.K_DOWN, "izquierda": K.K_LEFT, "derecha": K.K_RIGHT}
+                     "arriba": K.K_UP, "abajo": K.K_DOWN, "izquierda": K.K_LEFT, "derecha": K.K_RIGHT,
+                     "rt": K.K_p, "lt": K.K_DELETE, "r3": K.K_l, "l3": K.K_HOME}      # 1.8.4: lo que solo se hacía con el teclado
 
     def __init__(self, p, pid):
         self.p, self.app, self.pid = p, p.app, pid
@@ -691,9 +692,7 @@ class Plano:
         return tr("El plano de {p}, de {w} casillas de ancho por {h} de fondo; cada casilla, unos {m} metros cuadrados. La fila 1 da a la calle. "
                   "Flechas para moverte de casilla en casilla: te dice qué hay. Intro abre lo que se puede poner aquí: una estancia, la puerta de la calle o una ventana, "
                   "o vaciarla. La P repite aquí la última estancia que pusiste. Suprimir o Retroceso vacía la casilla. Re Pág sube de planta y Av Pág baja. "
-                  "Tabulador lee el plano entero y lo que falta; la L lee la fila. Inicio vuelve a la esquina. Escape termina: el plano se guarda solo. "
-                  "Con mando: la cruceta para moverte, A para el menú de la casilla, X para leer el plano, los botones de los hombros para cambiar de planta, "
-                  "Y para esta ayuda y B para terminar.").format(p=self.par.get("nombre", ""), w=self.plano["ancho"], h=self.plano["fondo"], m=C.AJ.entero("metros_casilla"))
+                  "Tabulador lee el plano entero y lo que falta; la L lee la fila. Inicio vuelve a la esquina. Escape termina: el plano se guarda solo.").format(p=self.par.get("nombre", ""), w=self.plano["ancho"], h=self.plano["fondo"], m=C.AJ.entero("metros_casilla"))
 
     def al_entrar(self):
         self.app.mez.entorno = "interior"

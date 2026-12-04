@@ -203,13 +203,10 @@ class JuegoSonoro:
     def ayuda(self):
         from . import ayuda as A
         lineas = A.TECLAS_OCIO.get(self.juego, []) + A.TECLAS_OCIO.get("comunes", [])
-        t = ". ".join(f"{tecla}: {que}" for tecla, que in lineas) + "."
         mando = getattr(self.app, "mando", None)
-        if mando is not None and mando.habla_botones():
-            t += " " + tr("Con el mando: la cruceta son las flechas; {a}, Intro; {b}, Escape; {x}, el Tabulador; {y}, la N; {rb}, la D; y {back}, esta ayuda.").format(
-                a=mando.boton_pantalla(pygame.K_RETURN, "Intro"), b=mando.boton_pantalla(pygame.K_ESCAPE, "Escape"), x=mando.boton_pantalla(pygame.K_TAB, "Tabulador"),
-                y=mando.boton_pantalla(pygame.K_n, "N"), rb=mando.boton_pantalla(pygame.K_d, "D"), back=mando.boton_pantalla(pygame.K_F1, "F1"))
-        return t
+        if mando is not None:                                    # con mando, cada tecla dicha con su botón (1.8.4)
+            return mando.lineas_teclas(lineas, getattr(self, "botones_mando", None) or __import__("juego.mando", fromlist=["x"]).PANTALLA)
+        return ". ".join(f"{tecla}: {que}" for tecla, que in lineas) + "."
 
     def marcador(self):
         return ""

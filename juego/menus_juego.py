@@ -658,13 +658,14 @@ def ayuda_teclas(app, contexto):
             if k is not None and teclado.tecla_de(app.cfg, k) != k:
                 tecla = teclado.nombre(teclado.tecla_de(app.cfg, k)).capitalize()        # la ayuda dice la tecla que has puesto tú
             ops.append(Opcion(f"{titulos[g]}. {tecla}: {que}.", ayuda=tr("Solo informa: Intro lo vuelve a leer. Las teclas se cambian en Opciones, Teclado: cambiar las teclas.")))
+    from . import mando as mando_                            # los nombres de los botones, con la nomenclatura elegida (1.8.4)
     if contexto == "todo":                                   # la cabina del tren y del tranvía tiene sus propias teclas
         ops += [Opcion(tr("En la cabina de un tren o de un tranvía. {tecla}: {que}.").format(tecla=tecla, que=que), ayuda=tr("Solo informa. Estas teclas valen dentro de la cabina y no se cambian."))
                 for tecla, que in ayuda.TECLAS_CABINA]
     if contexto == "todo":                                       # los juegos del tiempo libre (1.8.0): dentro de cada uno, F1 las dice
         for g, lista in ayuda.TECLAS_OCIO.items():
             for tecla, que in lista:
-                ops.append(Opcion(f"{ayuda.TITULOS_OCIO.get(g, g)}. {tecla}: {que}.", ayuda=tr("Dentro de cada juego del tiempo libre, F1 dice sus teclas. Con el mando, la cruceta son las flechas, A o Equis es Intro y B o Círculo, Escape.")))
+                ops.append(Opcion(f"{ayuda.TITULOS_OCIO.get(g, g)}. {tecla}: {que}.", ayuda=tr("Dentro de cada juego del tiempo libre, F1 dice sus teclas. Con el mando, la cruceta son las flechas, {a} es Intro y {b}, Escape.").format(a=mando_.boton_txt("a"), b=mando_.boton_txt("b"))))
     if contexto == "todo":                                       # el juicio y las escenas de la cárcel (1.8.1)
         ops += [Opcion(tr("En el juicio y en las escenas de la cárcel. {tecla}: {que}.").format(tecla=tecla, que=que),
                        ayuda=tr("El juez de guardia, el juicio, el ingreso, las peleas, las visitas y la fuga. Dentro, F1 dice estas teclas. La vida en la cárcel es un menú, con sus teclas de siempre."))
@@ -675,7 +676,7 @@ def ayuda_teclas(app, contexto):
                 for tecla, que in ayuda.TECLAS_CONSOLA]
     if contexto == "todo":                                       # las ceremonias de la iglesia (1.8.1): la misa, la confesión, la boda...
         ops += [Opcion(tr("En una ceremonia de la iglesia. {tecla}: {que}.").format(tecla=tecla, que=que),
-                       ayuda=tr("La misa, la confesión, la boda, la procesión, el coro, los bautizos y los funerales. Dentro, F1 dice estas teclas. Con el mando, A o Equis es Intro y B o Círculo, Escape."))
+                       ayuda=tr("La misa, la confesión, la boda, la procesión, el coro, los bautizos y los funerales. Dentro, F1 dice estas teclas. Con el mando, {a} es Intro y {b}, Escape.").format(a=mando_.boton_txt("a"), b=mando_.boton_txt("b")))
                 for tecla, que in ayuda.TECLAS_CEREMONIA]
         ops += [Opcion(tr("En un partido, una clase, un examen o un audiolibro. {tecla}: {que}.").format(tecla=tecla, que=que),
                        ayuda=tr("El fútbol en el estadio o por la radio, las clases y los exámenes de la universidad y los libros de la biblioteca. Dentro, F1 dice estas teclas."))
@@ -1138,6 +1139,12 @@ def opciones(app, abrir=True, construir=False):
                        "Con solo si la voz va en otro idioma, cuando la escena suena en un idioma distinto del juego, por ejemplo el doblaje en inglés jugando en vietnamita, "
                        "tu lector lee además la frase en el idioma del juego, a la vez que la voz. Con siempre, la lee también cuando la voz va en tu idioma. "
                        "Con el idioma de las voces en automático, la voz va en otro idioma cuando una historia no está grabada en el del juego."), depende="voces_grabadas"),
+            si_no("voces_seguidas", tr("Reproducir los diálogos seguidos hasta el final"),
+                  ayuda_=tr("Como una película. Con sí, que es lo de serie, en una escena con voces grabadas cada frase empieza sola al acabar la anterior, sin el sonido "
+                         "de aviso de cada frase; y si usas la voz de Windows en lugar del lector, también las frases sin grabar. Cada frase va igual al braille, al historial "
+                         "y a la pantalla. Intro o flecha abajo pasan a la siguiente, flecha arriba la repite, flecha izquierda vuelve a la anterior, Espacio para o sigue, "
+                         "F1 para y dice las teclas, y Escape salta la escena entera. Una frase sin voz grabada que lee tu lector de pantalla espera a que pulses Intro, "
+                         "porque el juego no sabe cuándo acaba de hablar tu lector. Con no, cada frase se pasa a mano, como antes."), depende="voces_grabadas"),
             si_no("voces_propias", tr("Generar las voces de tu propio personaje"),
                   ayuda_=tr("Solo cuenta si juegas con un personaje hecho por ti. Con sí, las frases de la historia que dicen tu nombre se generan en tu ordenador, con las voces de los personajes, la primera vez que juegas con ese nombre: "
                          "unos segundos de espera al empezar y el resto mientras juegas. Con no, o si tu equipo no puede con el generador, esas frases las dice tu lector de pantalla. ") + __import__("juego.vozgen", fromlist=["x"]).motivo(),
@@ -1572,6 +1579,7 @@ def opciones(app, abrir=True, construir=False):
             si_no("vida_realista", tr("Vida realista: hambre, sed, sueño e higiene"), tr("Hay que comer, beber, dormir y lavarse. Con hambre, con sed o con sueño vas más despacio y apuntas peor, y si los ignoras pierdes salud. "
                   "Se bebe en bares, tiendas y en tu cocina; la ducha, en tu casa o en un hotel. Ir sucio baja el ánimo. La tecla V te dice cómo estás, y Mayúsculas V, solo eso. "
                   "Además de comer fuera o pedir a domicilio, puedes hacer la compra en las tiendas de comida, guardarla en la cocina de tu casa y cocinar: es lo que más alimenta y lo más barato.")),
+            *__import__("juego.cafeina", fromlist=["x"]).opciones(lista_p, D),      # el café y las bebidas energéticas contra el sueño (1.8.4, foro)
             *__import__("juego.caos", fromlist=["x"]).opciones(lista_p, si_no, D),      # atacar a la gente y destrozar vehículos, con consecuencias (1.8.4, issue 92)
         ], tr("Dificultad, puntería y asistencias.")),
         seccion(tr("La calle: gente, policía y bandas"), [
@@ -1656,6 +1664,7 @@ def opciones(app, abrir=True, construir=False):
                   "pero entonces la policía tarda el doble en olvidarte y el helicóptero se paga al ser detenido. Hace el nivel 5 bastante más difícil: por eso viene apagado. "
                   "En un servidor con policía común no sale."), depende=CON_POLICIA),
             *__import__("juego.policia_golpes", fromlist=["x"]).opciones(lista_p, si_no, D, depende=CON_POLICIA),      # la policía en los golpes (1.8.4, issue 90)
+            *__import__("juego.suplantacion", fromlist=["x"]).opciones(lista_p, si_no, D, depende=CON_POLICIA),      # el disfraz de policía y la placa de un agente muerto (1.8.4, foro)
             si_no("oficio_policia", tr("Modo: poder trabajar de policía"),
                   tr("Con sí, en las comisarías puedes ingresar en la policía y, ya de agente, empezar un turno: te dan un coche patrulla y la emisora te pasa avisos de robos, peleas, "
                   "conductores temerarios y persecuciones. Los resuelves dando el alto, reduciendo, deteniendo o multando, cobras por cada uno y asciendes. De servicio, la fuerza contra los sospechosos no es delito; "
@@ -1893,6 +1902,7 @@ def opciones(app, abrir=True, construir=False):
                   tr('Con sí, cada {entero} días te cobran la luz y el agua de tus casas, su contribución y un impuesto sobre lo que han dado tus negocios, y de vez en cuando pasa una inspección por alguno. Son cantidades pequeñas, se avisan {entero2} días antes, se cobran solas y se pueden consultar en el móvil. Si no llega el dinero, queda a deber con recargo; a los {entero3} impagos te embargan parte de lo que ganes hasta saldarlo, pero nunca te quitan nada de golpe. Una partida ya empezada tiene {entero4} días de gracia. Con no, no hay facturas, impuestos ni inspecciones, como antes.').format(entero=(HON.entero('cobro_dias')), entero2=(HON.entero('aviso_dias')), entero3=(HON.entero('impagos_embargo')), entero4=(HON.entero('gracia_dias')))),
             si_no("antecedentes", tr("Antecedentes penales"),
                   tr('Con sí, cada detención y cada multa que pagas a un agente queda en tu ficha, más grave cuanto más te buscaban. Los antecedentes cierran los empleos de confianza, el ingreso en la policía y, si son graves, los créditos; y cada delito cuenta algo más mientras estés fichado. Caducan solos: a los {entero} días los leves, a los {entero2} los medios y a los {entero3} los graves, y se atenúan con servicios a la comunidad o con un abogado. Lo que hiciste antes de esta versión no cuenta. Con no, no se apunta nada, como antes.').format(entero=(HON.entero('caduca_leve')), entero2=(HON.entero('caduca_media')), entero3=(HON.entero('caduca_grave')))),
+            *__import__("juego.venta_casa", fromlist=["x"]).opciones(lista_p),      # vender tus casas (1.8.4, foro)
             si_no("justicia_carcel", tr("El juicio y la cárcel"),
                   tr("Con sí, una detención grave, con nivel de búsqueda tres o más, no acaba en una noche de calabozo: el juez de guardia, un abogado que eliges (y el que ya tengas contratado), "
                   "la fianza para esperar fuera o la prisión provisional, y un juicio que se vive por partes, con la acusación, las pruebas de lo que de verdad hiciste, los testigos "
@@ -1964,6 +1974,7 @@ def opciones(app, abrir=True, construir=False):
                   "os separáis y seguís casados. Podéis reconciliaros, o pedir el divorcio con un abogado, de mutuo acuerdo o contencioso, y firmarlo en los juzgados, "
                   "con su coste, el reparto según vuestro régimen económico (gananciales de serie) y, a veces, una pensión. Hasta el divorcio no puedes volver a casarte. "
                   "Con no, una ruptura es como antes, como si no os hubierais casado. En un servidor en línea, como antes."), depende=SENTIMENTAL),
+            *__import__("juego.pareja_se_entera", fromlist=["x"]).opciones(lista_p, D),      # cómo se entera tu pareja (1.8.4, foro)
             lista_p("mudanza_pareja", tr("Mudarte a casa de tu pareja"),
                     {"ambos": tr("también te lo pide tu pareja"), "tu": tr("solo si se lo pides tú"), "no": tr("no")},
                     tr("Cada persona con la que puedes tener pareja tiene su casa: un piso o una casa, suya o de alquiler, en su barrio; y hay quien no tiene casa que ofrecer, "
@@ -2678,7 +2689,7 @@ def _cambiar_salida(app, clave, d):
 
 
 def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
-    from . import encuentros
+    from . import encuentros, mando as mando_
     app = p.app
     mundo = mapa or p.mundo
     titulo = titulo or tr('Lugares de {nombre}').format(nombre=(mundo.nombre))
@@ -2705,6 +2716,8 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
 
     class MenuLugares(Menu):
         """Un grupo de la lista: el Tabulador, o el botón Vista del mando, cambia el orden y lo deja apuntado en Opciones."""
+        botones_mando = mando_.MENU_LUGARES                  # con mando, el gatillo derecho es la F2: el horario (1.8.4)
+        textos_mando = True                                  # y lo que dice nombra los botones, no las teclas
 
         def tecla(self, ev):
             import pygame
@@ -2780,6 +2793,7 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
         grupos.append(Opcion(tr("Otras localidades"), otras_localidades,
                               ayuda=tr("Las demás localidades del juego, cada una con sus lugares. El GPS te guía hasta la salida que lleva a la que elijas.")))
     mp = Menu(app, titulo, grupos)
+    mp.textos_mando = True                                   # con mando, lo que dice nombra los botones (1.8.4)
     app.abrir(mp)
 
 
@@ -2855,7 +2869,9 @@ def movil(p, aparato="movil", enchufe=None):
                 lista.append(Opcion(lambda: tr('En curso: {titulo}. {v}').format(titulo=(en_curso['titulo']), v=(p.objetivo_posicion_txt() or tr('Pulsa Intro para oír qué toca ahora.'))), volver_al_objetivo,
                                     ayuda=tr("Es la misión que estás haciendo. Intro vuelve a su objetivo de ahora: lo marca en el GPS, dejando cualquier desvío, y si está cerca lo deja elegido en el radar. "
                                           "Fuera del móvil se hace con Mayúsculas O.")))
-            for m in p.misiones_disponibles():
+            from . import epocas as _ep
+            disponibles, otras = _ep.filtrar_misiones(p, p.misiones_disponibles())      # solo las de tu época, con la opción (1.8.4)
+            for m in disponibles:
                 if en_curso is not None and m.get("id") == en_curso.get("id"):
                     continue
                 l = p.lugares[m["lugar"]]
@@ -2882,7 +2898,11 @@ def movil(p, aparato="movil", enchufe=None):
                     lista.append(Opcion(tr('Tutorial: {titulo}. {txt} {mision_vehiculo_txt}').format(titulo=(m['titulo']), txt=(p.txt(m['resumen'])), mision_vehiculo_txt=(p.mision_vehiculo_txt(m))).rstrip(), empezar, ayuda=tr("Pulsa Intro para empezarlo ahora, estés donde estés. Si estás lejos de donde se hace, el tutorial te lleva allí él mismo.")))
                     continue
                 lista.append(Opcion(f"{m['titulo']}. {p.txt(m['resumen'])} {p.mision_vehiculo_txt(m)} {donde}".replace("  ", " "), ir, ayuda=tr("Pulsa Intro para marcar el lugar en el GPS.")))
-            return lista or [Opcion(tr("No hay misiones disponibles ahora mismo"), ayuda=tr("Ahora mismo no te espera ninguna misión. Vuelve a mirar más adelante."))]
+            if not lista:
+                lista.append(Opcion(tr("No hay misiones disponibles ahora mismo"), ayuda=tr("Ahora mismo no te espera ninguna misión. Vuelve a mirar más adelante.")))
+            if otras:
+                lista.append(Opcion(_ep.otras_epocas_txt(p, otras), ayuda=tr("Las misiones de otra época se ven cuando estás en ella. Se cambia en Opciones, Las épocas.")))
+            return lista
         mm = Menu(app, tr("Misiones disponibles"), ops, intro=tr("Intro marca en el GPS el lugar donde empieza") + (tr(". La primera es la que tienes en curso: Intro vuelve a su objetivo de ahora") if p.mision else ""))
         app.abrir(mm)
 
@@ -3014,12 +3034,14 @@ def movil(p, aparato="movil", enchufe=None):
                     renta = int(valor.get("renta", 0))
                     lista.append(Opcion(tr('Decisión: {texto}').format(texto=(valor['texto'])) + (tr('. Te deja {renta} euros cada medianoche').format(renta=(renta)) if renta > 0 else tr('. Te cuesta {v} euros cada medianoche').format(v=(-renta)) if renta < 0 else ""),
                                         ayuda=tr("Algo que decidiste en la historia y, si es el caso, lo que te sigue dando o costando cada medianoche.")))
-            for ident in reversed(p.completadas):
-                m = por_id.get(ident)
-                if m is None or (m.get("adultos") and not app.cfg["adultos"]):
-                    continue
-                nota = tr(", saltada") if ident in p.saltadas else ""
+            from . import epocas as _ep
+            hechas = [por_id[i] for i in reversed(p.completadas) if i in por_id and not (por_id[i].get("adultos") and not app.cfg["adultos"])]
+            hechas, otras = _ep.filtrar_misiones(p, hechas)          # solo las de tu época, con la opción (1.8.4)
+            for m in hechas:
+                nota = tr(", saltada") if m["id"] in p.saltadas else ""
                 lista.append(Opcion(f"{m['titulo']}{nota}. {p.txt(m.get('resumen', ''))}", repetir(m), ayuda=tr("Intro para volver a jugar esta misión. Repetirla no da recompensa ni cambia la historia.")))
+            if otras:
+                lista.append(Opcion(_ep.otras_epocas_txt(p, otras), ayuda=tr("Las misiones de otra época se ven cuando estás en ella. Se cambia en Opciones, Las épocas.")))
             return lista
         app.abrir(Menu(app, tr('Diario. {len} misiones hechas').format(len=(len(p.completadas))), ops_d, intro=tr("Arriba, por dónde vas. Debajo, lo que has hecho, de lo último a lo primero. Intro repite una misión")))
 
@@ -3116,6 +3138,7 @@ def movil(p, aparato="movil", enchufe=None):
         lista[0:0] = __import__("juego.reserva_policia", fromlist=["x"]).opciones_encargo(p, Opcion, lambda: menu.refrescar(False))      # un encargo especial de la reserva (1.8.3)
         lista[0:0] = __import__("juego.foro_banda", fromlist=["x"]).opciones_movil(p, Opcion, lambda: menu.refrescar(False))      # un robo sin denunciar y, de agente, un soborno (1.8.4)
         lista[0:0] = __import__("juego.policia_golpes", fromlist=["x"]).opciones_movil(p, Opcion, lambda: menu.refrescar(False))      # en un cerco, llamar al negociador (1.8.4, issue 90)
+        lista[0:0] = __import__("juego.suplantacion", fromlist=["x"]).opciones_movil(p, Opcion, lambda: menu.refrescar(False))      # tirar la placa robada (1.8.4, foro)
         return lista
     if aparato == "movil":
         titulo = lambda: tr('Móvil. {hora_txt}. {dinero} euros').format(hora_txt=(p.hora_txt()), dinero=(j.dinero))
@@ -3404,6 +3427,8 @@ def _comprar_comida(p, c, factor=1.0):
             apetece = p.vida_realista() and ((j.hambre >= 15 and c.get("hambre", 0) > 0) or (j.sed >= 15 and c.get("sed", 0) > 0))
         else:
             apetece = p.vida_realista() and j.hambre >= 15           # con vida realista se come por hambre, aunque la salud esté entera
+        from . import cafeina
+        apetece = apetece or (cafeina.unidades(c) > 0 and cafeina.activo(p))     # un café se toma sin sed (cafeina.py, 1.8.4)
         if j.salud >= j.salud_max and not apetece:
             if not p.vida_realista():
                 p.app.decir(tr("No tienes hambre: tu salud está al máximo."), True)
@@ -3419,7 +3444,8 @@ def _comprar_comida(p, c, factor=1.0):
                 p.tomar(c.get("hambre", 0), c.get("sed", 0))
             else:
                 p.son("comer", cat="interfaz")
-            p.app.decir(tr('{nombre}. Salud {int}.{hambre}').format(nombre=(c['nombre']), int=(int(j.salud)), hambre=(p.necesidades_txt())), True)
+            cafe = cafeina.tomar(p, c)                           # el café, el té o la bebida energética (cafeina.py, 1.8.4)
+            p.app.decir(tr('{nombre}. Salud {int}.{hambre}').format(nombre=(c['nombre']), int=(int(j.salud)), hambre=(p.necesidades_txt())) + cafe, True)
     return f
 
 
@@ -3445,7 +3471,7 @@ def _que_quita(p, c):
     if c.get("salud"):
         partes.append(tr("te da {v} de salud").format(v=int(c["salud"])))
     txt = (c.get("desc", "") + " ") if c.get("desc") else ""
-    return txt + (tr("Se toma al momento: ") + ", ".join(partes) + "." if partes else tr("Se toma al momento."))
+    return txt + (tr("Se toma al momento: ") + ", ".join(partes) + "." if partes else tr("Se toma al momento.")) + __import__("juego.cafeina", fromlist=["x"]).ayuda_txt(p, c)
 
 
 def opciones_carta(p, l, factor=1.0):
@@ -3690,6 +3716,8 @@ def _casa(p, l):
         lista += mudanza.opciones_casa(p, l)                     # en casa de tu pareja: un mueble de regalo, tus cosas e irte (issue 83)
         lista += __import__("juego.menus_familia", fromlist=["x"]).opciones_casa(p, l)     # tus hijos en casa (familia.py)
         lista += __import__("juego.ocio_mesa", fromlist=["x"]).opciones_casa(p, l)         # juegos de mesa con tu pareja, tus hijos o un amigo (1.8.3)
+        if not ajena:
+            lista += __import__("juego.epocas", fromlist=["x"]).opciones_casa(p, l, Opcion)    # el baúl de la herencia, si te lo has llevado a casa (1.8.4)
         if not p.domicilio_motivo() or j.pedido:
             lista.append(Opcion(lambda: tr("Pedir comida a domicilio") + (": " + p.pedido_txt() if j.pedido else ""), lambda: domicilio.menu_domicilio(p),
                                 ayuda=tr("Eliges de la carta, pagas el pedido y el envío, y al rato llaman al timbre. Quita el hambre y la sed de la vida realista y da algo de salud. "
@@ -3713,6 +3741,7 @@ def _casa(p, l):
                                   "Lo que está en casa no te lo quita la policía ni se pierde si te tumban.")))
         from . import alquiler
         lista += alquiler.opciones_casa(p, l, Menu, Opcion, lambda: app.cerrar(m))
+        lista += __import__("juego.venta_casa", fromlist=["x"]).opciones_casa(p, l, Menu, Opcion, lambda: app.cerrar(m))     # venderla y mudarte a otra (1.8.4, foro)
         lista += __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l)
         if not j.veh:
             lista.append(Opcion(tr("Recorrer la casa por dentro"), recorrer,

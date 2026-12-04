@@ -518,6 +518,7 @@ class Interior:
     """Recorrer una casa tuya: flechas izquierda y derecha para ir de una habitación a otra, Intro para usarla."""
     pausa_mundo = True
     pared = tr("Pared. No hay más casa por ahí.")
+    botones_mando = __import__("juego.mando", fromlist=["x"]).INTERIOR     # con mando: el móvil, el estado y la hora sin salir (1.8.4)
 
     def ayuda(self):
         return tr("Estás dentro de tu casa. Flechas izquierda y derecha para ir de una habitación a otra, Intro para usar la habitación en la que estás y Escape para salir. "

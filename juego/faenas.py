@@ -41,6 +41,7 @@ def _mayus(t):
 class Faena:
     """Lo común: hablar, sonar en bucle, el cansancio, las teclas comunes, el menú y el final."""
     pausa_mundo = True
+    botones_mando = __import__("juego.mando", fromlist=["x"]).FAENA     # con mando: gatillo derecho Espacio, gatillo izquierdo descansar (1.8.4)
     titulo = ""
     con_descanso = True
 

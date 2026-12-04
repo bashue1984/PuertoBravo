@@ -273,7 +273,7 @@ FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punt
         "viajes_trayecto", "vuelo_real", "vuelo_asistido", "vuelo_combustible",
         "sucesos", "defensa_propia", "charla_peatones", "gente_actua", "soltar_municion", "recoger_al_pasar", "soltar_armas",
         "atropellos_realistas", "coches_obstaculo", "bomberos_acuden", "ambulancias", "patrullas_calle", "multas", "controles_pinchos",
-        "perros_policia", "unidades_especiales", "radio_policia", "helicoptero_policia", "oficio_policia", "policia_tope", "policia_suspension_dias", "policia_caducan", "policia_rigor", "policia_bandas", "policia_sobornos", "policia_represalias", "robo_vehiculos", "robo_vehiculos_recuperar", "policia_golpes", "golpes_condenas", "golpes_negociador","epoca_equipo", "epoca_reacciones", "epoca_coleccion", "epoca_guia", "caza_pistas", "guerra_calle",
+        "perros_policia", "unidades_especiales", "radio_policia", "helicoptero_policia", "oficio_policia", "policia_tope", "policia_suspension_dias", "policia_caducan", "policia_rigor", "policia_bandas", "policia_sobornos", "policia_represalias", "robo_vehiculos", "robo_vehiculos_recuperar", "policia_golpes", "disfraz_policia", "placa_policia", "placa_busqueda","golpes_condenas", "golpes_negociador","epoca_equipo", "epoca_reacciones", "epoca_coleccion", "epoca_guia", "epoca_baul_casa", "caza_pistas", "guerra_calle",
         "reconquista", "detenidos_banda", "funerales_banda", "limpieza_agua", "contaminadores",
         "precio_proteccion", "proteccion_consecuencias", "proteccion_revueltas", "prestar_vehiculos", "prestamo_riesgo", "prestamo_fugas",
         "tareas_en_grupo", "tareas_grupo_orden", "tareas_grupo_confirmar", "antiguo_dueno", "antiguo_dueno_denuncias",
@@ -295,7 +295,8 @@ FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punt
         "mesa_brisca", "mesa_tute", "mesa_mus", "mesa_parchis", "mesa_ajedrez", "mesa_dificultad", "mesa_apuestas", "mus_senas", "karaoke", "torneos", "modo_guardar", "exploracion",
         "narrador_sucesos", "narrador_buenos_dias", "calma_peligro", "periodico_manana", "tertulia_radio", "cronica_ciudad", "tiempo_variado", "temporales",
         "niebla_radar", "estaciones_ciudad", "fiestas_calendario", "protector_bordes", "avisos_amenaza",
-        "caos_peatones", "caos_vehiculos", "caos_reacciones", "caos_consecuencias")
+        "caos_peatones", "caos_vehiculos", "caos_reacciones", "caos_consecuencias",
+        "pareja_se_entera", "cafeina", "venta_casas")
 
 
 def foto(cfg):

@@ -208,8 +208,9 @@ class Espera:
                 "mientras esperas. El juego prueba a entrar otra vez cada pocos segundos, cada vez con más calma, y cuando el servidor vuelve entra solo "
                 "con tu identidad de siempre, sin pedirte nada. El tono de dos notas flojas quiere decir que sigue esperando. De vez en cuando dice cuánto llevas. "
                 "Cualquier tecla repite cómo va. Escape deja de esperar y sale al menú principal: tu personaje se queda en el servidor como estaba en su último guardado. "
-                "Con mando: A o Equis repite cómo va, B o Círculo deja de esperar, e Y o Triángulo da esta explicación. "
-                "Cuánto se espera como mucho, y si se espera o no, se elige en Opciones, Jugar en línea."))
+                "Con mando: {a} repite cómo va, {b} deja de esperar, e {y} da esta explicación. "
+                "Cuánto se espera como mucho, y si se espera o no, se elige en Opciones, Jugar en línea.").format(
+                    **{b: __import__("juego.mando", fromlist=["x"]).boton_txt(b) for b in ("a", "b", "y")}))
 
     # ------------------------------------------------------------------------- teclas
     def tecla(self, ev):

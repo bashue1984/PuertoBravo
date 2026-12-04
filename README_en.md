@@ -626,6 +626,7 @@ Thanks to everyone who has helped make Puerto Bravo better through GitHub. Whene
 - [Sujan-DKL](https://github.com/Sujan-DKL): the report that, in 1.8.3, the game said on opening that it had closed because of a crash that had not happened.
 - [Alejandro Sánchez](https://github.com/sanagui-dj): the same report of a crash on opening that had not happened, with its log.
 - [jesushumbertoreyes0015](https://github.com/jesushumbertoreyes0015): the proposal to hit and wreck vehicles and attack people in the street, with their reactions and consequences.
+- [gobernadordiego181-commits](https://github.com/gobernadordiego181-commits): the offer of engine sounds for a sound pack.
 - [anhloc LCBoy](https://github.com/anhlocvu): the report that, on a server, the vehicle upgraded at the workshop came back without its upgrades after leaving and coming back in, and showed up twice.
 
 ---

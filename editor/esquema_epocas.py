@@ -13,6 +13,7 @@ def c(k, e, t="texto", ayuda="", **kw):
 
 _G_GENTE = tr("La gente")
 _G_COLECCION = tr("Coleccionistas")
+_G_BAUL = tr("El baúl de la herencia")
 
 # clave: (etiqueta, grupo, ayuda, mínimo, máximo)
 _NUMEROS = {
@@ -22,6 +23,9 @@ _NUMEROS = {
     "reaccion_pct_mucho": (tr("Probabilidad de que alguien lo comente, a menudo, por ciento"), _G_GENTE, "", 0, 100),
     "reaccion_metros": (tr("Metros a los que se fijan en tu arma"), _G_GENTE, tr("En un vehículo, el doble."), 2, 60),
     "coleccion_pct": (tr("Lo que paga un coleccionista, por ciento del precio normal"), _G_COLECCION, tr("En el presente, en la casa de empeños, por un arma o un objeto de otra época. 100 es lo normal."), 100, 2000),
+    "robo_baul_pct": (tr("Probabilidad de que los ladrones abran el baúl de la herencia, por ciento"), _G_BAUL,
+                      tr("Cuando entran a robar en la casa donde lo tienes. El diario y los recuerdos de la herencia no se los llevan nunca. Con cero, no lo tocan."), 0, 100),
+    "robo_baul_cosas": (tr("Cuántas cosas guardadas se llevan del baúl"), _G_BAUL, tr("Como mucho. Con cero, ninguna."), 0, 50),
 }
 _FRASES = {
     "frases_ida_dejas": (tr("Al ir a otra época, lo que se queda en el baúl"), "{epoca} y {dejas}"),
@@ -34,6 +38,14 @@ _FRASES = {
     "frases_reaccion_presente": (tr("En el presente, alguien ve algo de otra época"), "{n} y {cosa}"),
     "frases_mecanico": (tr("Tu mecánico no lleva un vehículo a otra época"), "{vehiculo} y {epoca}"),
     "frases_coleccion": (tr("En el empeño, una pieza de otra época"), "{epoca}"),
+    "frases_baul_llevar": (tr("Te llevas el baúl de la herencia a casa"), "{casa}"),
+    "frases_baul_devolver": (tr("Devuelves el baúl a la notaría"), ""),
+    "frases_baul_sin_casa": (tr("No tienes casa para el baúl"), ""),
+    "frases_baul_en_casa": (tr("En la notaría: el baúl está en tu casa"), "{casa}"),
+    "frases_vuelta_casa": (tr("Al cerrar el diario, vuelves a tu casa"), "{casa}"),
+    "frases_robo_baul": (tr("Los ladrones se llevan algo del baúl"), "{cosas}"),
+    "frases_baul_sacas": (tr("Sacas algo del baúl"), "{cosa}"),
+    "frases_baul_no_sacar": (tr("Algo del baúl que aquí no se puede sacar"), "{cosa} y {epoca}"),
 }
 
 

@@ -643,8 +643,11 @@ class Conduccion:
         if not v.tag and not v.muerto:
             self.ultimo_veh = v
             self.veh_fuera = None                                # el que cuenta es el último del que te bajas
+            self.ultimo_veh_trabajo = None
             for d in self.mis_lejos:
                 d.pop("ultimo", None)
+        elif not v.muerto and getattr(v, "de_trabajo", False):   # el coche patrulla del turno y los demás que te prestan para trabajar (foro, 1.8.4): Mayúsculas L lo encuentra
+            self.ultimo_veh_trabajo = v
         self.sv_bajado(v)
         self.mt_al_bajar(v)                                      # te quitas el casco (motos.py)
         if not forzado:

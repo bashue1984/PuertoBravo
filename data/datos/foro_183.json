@@ -657,6 +657,32 @@
    ],
    "frases_coleccion": [
     "Pieza de {epoca}: el prestamista llama a un coleccionista y paga más."
+   ],
+   "robo_baul_pct": 50,
+   "robo_baul_cosas": 2,
+   "frases_baul_llevar": [
+    "En la notaría firmas el recibo y dos mozos suben el baúl a una furgoneta. Ya está en {casa}, con todo lo que tenía dentro."
+   ],
+   "frases_baul_devolver": [
+    "Llamas a la notaría y vienen a por el baúl. Vuelve a estar allí, con todo lo que tenía dentro."
+   ],
+   "frases_baul_sin_casa": [
+    "No tienes ninguna casa en el presente donde guardarlo: el baúl se queda en la notaría."
+   ],
+   "frases_baul_en_casa": [
+    "El baúl de la herencia está en {casa}. El diario se abre allí."
+   ],
+   "frases_vuelta_casa": [
+    "Cierras el diario. El olor a papel viejo se va, y vuelves a estar en {casa}, con el baúl abierto delante."
+   ],
+   "frases_robo_baul": [
+    "Del baúl de la herencia se han llevado {cosas}. El diario y los recuerdos de la familia no les han interesado."
+   ],
+   "frases_baul_sacas": [
+    "Sacas del baúl {cosa}."
+   ],
+   "frases_baul_no_sacar": [
+    "{cosa} es de {epoca}: aquí no la puedes sacar. Vuelve contigo cuando abras el diario y cruces a su época."
    ]
   }
  ]

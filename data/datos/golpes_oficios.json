@@ -362,6 +362,22 @@
         "el encargado de obra",
         "la ingeniera de la obra"
       ]
+    },
+    {
+      "id": "policia",
+      "nombre": "el disfraz de policía",
+      "desc": "De tienda de disfraces: camisa azul, gorra con escudo y una placa de plástico. De lejos da el pego; de cerca, la tela brilla demasiado. Llevarlo delante de un agente es un delito.",
+      "precio": 85,
+      "policia": true,
+      "tienda": [
+        "ropa"
+      ],
+      "robar_en": [],
+      "abre": [],
+      "calan": [
+        "un agente de verdad",
+        "una agente de verdad"
+      ]
     }
   ],
   "duelos_navaja": [

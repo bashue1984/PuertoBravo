@@ -502,3 +502,10 @@ def al_idioma_de_ahora(obj, respetar=()):
                     rec(v, clave)
     rec(obj)
     return obj
+
+
+def fuentes_ventana():
+    """Las letras de la ventana del juego según el idioma: Segoe UI no tiene los caracteres del chino (1.8.4)."""
+    if actual() == "zh":
+        return "microsoftyaheiui,microsoftyahei,simhei,simsun,segoeui,arial"
+    return "segoeui,arial"

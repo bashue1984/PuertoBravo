@@ -283,7 +283,7 @@ def test_las_pistas_estrechan_la_zona(robot):
     c["t_pista"] = 0.05
     robot.frames(5)
     if p.caza_obj is None:
-        assert c["zr"] < zr and "caza_pista" in sonados and "La zona" in _todo(robot)
+        assert c["zr"] < zr and "caza_pista" in sonados and "la zona" in _todo(robot).lower()
         assert math.hypot(c["zx"] - c["x"], c["zy"] - c["y"]) <= c["zr"]
         assert p.gps["dest"] == (c["zx"], c["zy"])
 

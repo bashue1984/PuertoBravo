@@ -74,9 +74,9 @@ def _fuentes(app):
     import pygame
     f = TAMANOS.get(app.cfg["vista_letra"], 1.0)
     app._vista_f = f
-    app.fuente = pygame.font.SysFont("segoeui,arial", int(26 * f))
-    app.fuente_g = pygame.font.SysFont("segoeui,arial", int(38 * min(f, 2.0)), bold=True)
-    app.fuente_e = pygame.font.SysFont("segoeui,arial", int(22 * f), bold=True)
+    app.fuente = pygame.font.SysFont(__import__("juego.i18n", fromlist=["x"]).fuentes_ventana(), int(26 * f))
+    app.fuente_g = pygame.font.SysFont(__import__("juego.i18n", fromlist=["x"]).fuentes_ventana(), int(38 * min(f, 2.0)), bold=True)
+    app.fuente_e = pygame.font.SysFont(__import__("juego.i18n", fromlist=["x"]).fuentes_ventana(), int(22 * f), bold=True)
 
 
 def estado_txt(app):

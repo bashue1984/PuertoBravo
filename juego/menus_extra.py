@@ -769,7 +769,7 @@ def territorios(p):
 
 # ======================================================================== mando
 def opciones_mando(app):
-    from .mando import ACCIONES, COMBINAR, ORDEN_BOTONES
+    from .mando import ACCIONES, COMBINAR, NOMENCLATURAS, ORDEN_BOTONES
     md = app.mando
     cfg = app.cfg
 
@@ -814,13 +814,21 @@ def opciones_mando(app):
     def ayuda_mando():
         app.abrir(Menu(app, tr("Qué hace cada botón del mando"), [Opcion(t, ayuda=tr("Un botón y lo que hace. Se cambia en Reasignar, en el menú del mando.")) for t in md.lineas_ayuda()]))
 
-    def tipo(d):
-        md.tipo = "ps" if md.tipo == "xbox" else "xbox"
+    def tipo(d):                                             # la nomenclatura de los botones (1.8.4): automática, Xbox, PlayStation, Nintendo o por posición
+        from .config import OPCIONES
+        ops = OPCIONES["mando_nombres"]
+        actual = cfg["mando_nombres"] if cfg["mando_nombres"] in ops else "auto"
+        cfg["mando_nombres"] = ops[(ops.index(actual) + (d or 1)) % len(ops)]
     estado = (lambda: tr('Mando conectado: {nombre}').format(nombre=(md.nombre)) if md.ctrl is not None else tr("No hay ningún mando conectado. Conéctalo por cable o Bluetooth y se detecta solo"))
     app.abrir(Menu(app, tr("Mando"), [
         Opcion(estado, ayuda=tr("Si hay un mando conectado y cuál es. Se detecta solo al conectarlo, sin salir del juego.")),
         Opcion(tr("Qué hace cada botón"), ayuda_mando, ayuda=tr("La lista de lo que hace cada botón a pie, al volante y en los menús, con tu asignación de ahora.")),
-        Opcion(lambda: tr('Nombres de los botones: {v}').format(v=(tr('PlayStation') if md.tipo == 'ps' else tr('Xbox'))), ajuste=tipo, ayuda=tr("Se detecta solo al conectar el mando, pero puedes cambiarlo a mano.")),
+        Opcion(lambda: tr('Nombres de los botones del mando: {v}').format(v=NOMENCLATURAS.get(cfg["mando_nombres"], NOMENCLATURAS["auto"])), ajuste=tipo,
+               ayuda=tr("Cómo dice el juego los botones del mando, en lo que cuenta, en las ayudas y en las listas de botones. Automático, el de serie, usa los nombres del mando que se detecta: "
+                        "Xbox o PlayStation. Xbox: A, B, X e Y. PlayStation: Equis, Círculo, Cuadrado y Triángulo. Nintendo: las mismas letras que Xbox en otro sitio, la B abajo, la A a la derecha, "
+                        "la Y a la izquierda y la X arriba. Por posición, que vale para cualquier mando: botón de acción inferior, derecho, izquierdo y superior; botones superiores izquierdo y derecho; "
+                        "gatillos, palancas, cruceta y los botones de menú y de vista o compartir. Solo cambia el nombre: cada botón sigue haciendo lo mismo según dónde está. "
+                        "Izquierda y derecha pasan de una a otra.")),
         Opcion(lambda: tr('Decir los botones del mando en lugar de las teclas: {v}').format(v=(tr('sí') if cfg['mando_textos'] else tr('no'))),
                ajuste=lambda d: cfg.__setitem__("mando_textos", not cfg["mando_textos"]),
                ayuda=tr("Con un mando conectado, lo que el juego cuenta mientras juegas y lo que explican los tutoriales y las escenas nombra el botón que hace cada cosa: "
