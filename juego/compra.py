@@ -115,7 +115,12 @@ PRODUCTOS = [
     _pr("cepillo", tr("Cepillo y pasta de dientes"), "drogueria", 3, aseo=10, animo=1, desc=tr("Boca fresca: se nota al hablar con la gente.")),
     _pr("agua_grande", tr("Garrafa de agua de cinco litros"), "bebidas", 2, sed=100, bebida=True, desc=tr("Para tener agua en casa para varios días.")),
     _pr("isotonica", tr("Bebida isotónica"), "bebidas", 2, sed=60, salud=4, bebida=True, desc=tr("Quita la sed y recupera un poco después de correr o entrenar.")),
-    _pr("cafe_lata", tr("Café frío en lata"), "bebidas", 2, sed=30, animo=2, bebida=True, desc=tr("Despierta un poco y quita algo de sed.")),
+    dict(_pr("cafe_lata", tr("Café frío en lata"), "bebidas", 2, sed=30, animo=2, bebida=True, desc=tr("Despierta un poco y quita algo de sed.")), cafeina=1),
+    # lo que lleva cafeína contra el sueño (cafeina.py, 1.8.4, foro)
+    dict(_pr("bebida_energetica", tr("Bebida energética en lata"), "bebidas", 2, hambre=4, sed=40, bebida=True, desc=tr("Muy dulce y con mucha cafeína: despeja, pero no abuses.")), cafeina=1.6),
+    dict(_pr("te_frio", tr("Té frío en botella"), "bebidas", 2, sed=50, bebida=True, desc=tr("Quita la sed y despeja un poco.")), cafeina=0.5),
+    dict(_pr("pastillas_cafeina", tr("Pastillas de cafeína"), "drogueria", 4,
+             desc=tr("Cada pastilla, como dos cafés. Despeja un rato; no sustituye a dormir, y tomar muchas pone nervioso.")), cafeina=2),
     _pr("refresco_lata", tr("Refresco de naranja"), "bebidas", 2, sed=50, hambre=4, animo=1, bebida=True, desc=tr("Quita la sed y anima un poco.")),
     _pr("zumo", tr("Zumo, un brik"), "bebidas", 2, 10, "nevera", sed=45, hambre=6, salud=4, bebida=True, desc=tr("Quita la sed y da algo de salud.")),
     _pr("sandwich", tr("Sándwich envasado"), "preparados", 3, 3, "nevera", hambre=28, salud=6, desc=tr("Para comer sin cocinar, en casa o por la calle.")),
@@ -193,7 +198,7 @@ def _num(d, k, serie=0.0):
 
 def comestible(prod):
     """¿Se usa tal cual, desde lo que llevas encima? Lo que se come o se bebe, y también lo de aseo (que no es comida: de_aseo)."""
-    return any(_num(prod, k) > 0 for k in ("hambre", "sed", "salud", "animo", "aseo"))
+    return any(_num(prod, k) > 0 for k in ("hambre", "sed", "salud", "animo", "aseo", "cafeina"))      # y lo que solo despeja: las pastillas de cafeína (cafeina.py)
 
 
 def de_aseo(prod):
@@ -217,7 +222,9 @@ def uso_txt(prod):
 
 
 def verbo_txt(prod):
-    """Lo que hace Intro con ello: usar, beber o comer."""
+    """Lo que hace Intro con ello: usar, beber o comer (una pastilla de cafeína, tomar)."""
+    if clase(prod) == "comida" and _num(prod, "cafeina") > 0 and _num(prod, "hambre") <= 0 and _num(prod, "sed") <= 0:
+        return tr("tomar")
     return {"aseo": tr("usar"), "bebida": tr("beber"), "comida": tr("comer"), "cocinar": tr("cocinar")}[clase(prod)]
 
 
@@ -248,6 +255,8 @@ def efecto_txt(d, realista=True):
         partes.append(tr("sube el ánimo"))
     elif _num(d, "animo") < 0:
         partes.append(tr("baja el ánimo"))
+    if _num(d, "cafeina") > 0:
+        partes.append(tr("despeja el sueño un rato"))           # con la vida realista y la opción del café (cafeina.py, 1.8.4)
     return _junta(partes) if partes else tr("sin efecto")
 
 
@@ -355,7 +364,7 @@ class Compra:
             return None
         return {"nombre": prod["nombre"], "sitio": self.donde_va(prod), "comestible": comestible(prod), "bebida": bool(prod.get("bebida")), "plato": False, "unidad": ("unidad", "unidades"),
                 "hambre": _num(prod, "hambre"), "sed": _num(prod, "sed"), "salud": _num(prod, "salud"), "animo": _num(prod, "animo"), "aseo": _num(prod, "aseo"),
-                "perfume": _num(prod, "perfume")}
+                "perfume": _num(prod, "perfume"), "cafeina": _num(prod, "cafeina")}
 
     def cad_txt(self, lote):
         cad = int(lote.get("cad") or 0)
@@ -463,6 +472,9 @@ class Compra:
             return ""                                            # el perfume se usa siempre que quieras (vida_sigue.py)
         if info.get("aseo"):                                     # lo de la droguería: se usa, no se come
             return "" if self.vida_realista() and j.suciedad > 15 else tr("Ahora no te hace falta.")
+        from . import cafeina
+        if info.get("cafeina") and cafeina.activo(self):        # un café se toma aunque no tengas sed (cafeina.py, 1.8.4)
+            return ""
         if self.vida_realista():
             if info["bebida"]:
                 return tr("Ahora no tienes sed.") if j.sed < 15 and lleno else ""
@@ -502,7 +514,10 @@ class Compra:
             self.cambiar_animo(info["animo"])
         self.mez.sonar("beber" if info["bebida"] else "comer", cat="interfaz")
         j.stats["comidas_caseras" if info["plato"] else "tentempies"] = j.stats.get("comidas_caseras" if info["plato"] else "tentempies", 0) + 1
-        return tr('{v} {lower}. Salud {int}.{necesidades_txt}').format(v=(tr('Te bebes') if info['bebida'] else tr('Te comes')), lower=(info['nombre'].lower()), int=(int(j.salud)), necesidades_txt=(self.necesidades_txt()))
+        from . import cafeina
+        cafe = cafeina.tomar(self, info)                         # el café, el té, la bebida energética o la pastilla (1.8.4)
+        v = tr('Te bebes') if info['bebida'] else tr('Te tomas una de las') if info.get("cafeina") and not info["hambre"] and not info["sed"] else tr('Te comes')
+        return tr('{v} {lower}. Salud {int}.{necesidades_txt}').format(v=v, lower=(info['nombre'].lower()), int=(int(j.salud)), necesidades_txt=(self.necesidades_txt())) + cafe
 
     # ================================================================== la despensa y la nevera de cada casa
     def despensa(self, casa):

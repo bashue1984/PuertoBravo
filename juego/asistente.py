@@ -22,7 +22,7 @@ PASOS = 5
 # Lo que no es una preferencia: no sale en «Lo que has cambiado», ni se exporta ni se importa.
 PRIVADAS = ("idioma", "servidores", "red_nombre", "red_ultima", "red_puerto", "act_url", "ia_url_otro", "ia_modelo_otro", "ia_servicio",
             "tutorial_visto", "asistente_visto", "fallo_avisado", "comp_sin_interes", "emisora", "radar_filtro", "salida_sonido", "salida_extra",
-            "aprender_pack")                     # el pack que escuchas en Aprender los sonidos: se recuerda, no es una opción (1.8.4)
+            "aprender_pack", "entrada_compatible_puesta")                     # el pack que escuchas en Aprender los sonidos: se recuerda, no es una opción (1.8.4)
 CARPETA = "mis_opciones"
 
 
@@ -345,10 +345,11 @@ NOMBRES_SUELTOS = {
     "teclas": tr("Teclas cambiadas"), "vol_sonidos": tr("Volumen de cada sonido"), "piloto_estilo": tr("Cómo conduce el piloto del GPS"),
     "voces_idioma": tr("Idioma de las voces grabadas"), "pack_sonidos": tr("Pack de sonidos"), "adultos": tr("Contenido para mayores de 18 años"),
     "sucesos_apagados": tr("Sucesos callejeros que no salen"), "ia_activa": tr("Modo IA al hablar con la gente"), "ia_acciones": tr("Acciones del modo IA"), "ia_local_arranque": tr("El modelo local al abrir el juego"),
-    "mando_vibracion": tr("Vibración del mando"), "mando_textos": tr("Decir los botones del mando"), "vibracion_fuerza": tr("Fuerza de la vibración del mando"),
+    "mando_vibracion": tr("Vibración del mando"), "mando_textos": tr("Decir los botones del mando"), "mando_nombres": tr("Nombres de los botones del mando"), "vibracion_fuerza": tr("Fuerza de la vibración del mando"),
     "teclas_menus": tr("Las teclas cambiadas valen también en los menús"), "act_auto": tr("Buscar una versión nueva al arrancar"),
     "comp_auto": tr("Buscar componentes nuevos al arrancar"), "act_fuente": tr("De dónde se actualiza"), "act_instalar_solo": tr("Instalar las versiones nuevas sin preguntar"),
     "comp_instalar_solo": tr("Instalar los componentes nuevos sin preguntar"), "informe_tras_fallo": tr("Tras un cierre inesperado, ofrecer el informe del fallo"),
+    "entrada_compatible": tr("Modo compatible del teclado y el mando"),
     "red_upnp": tr("Abrir el puerto del router al abrir tu partida"), "radio_pausa": tr("La canción de la radio se queda en pausa"),
     "motor_sonido": tr("Motor de sonido"), "sonido_marchas": tr("Cómo suena el motor al acelerar"), "sonido_holgado": tr("Búfer de sonido más grande"),
     "horarios": tr("Horarios"),
@@ -357,7 +358,7 @@ NOMBRES_SUELTOS = {
 VALORES = {"clasico": tr("clásico"), "envolvente": tr("envolvente"), "marchas": tr("con marchas"), "sin_golpe": tr("con marchas, sin golpe"),
            "continuo": tr("automático suave"), "apagado": tr("apagado"), "gente": tr("solo de la gente"), "todo": tr("la gente y los locales"),
            "servidor": tr("el servidor del juego"), "github": tr("GitHub"), "ambas": tr("los dos"), "personalizada": tr("una dirección tuya"),
-           "normal": tr("normal"), "prisa": tr("con prisa"), "mucha_prisa": tr("con mucha prisa"), "temerario": tr("temerario"), "auto": tr("automático")}
+           "normal": tr("normal"), "prisa": tr("con prisa"), "mucha_prisa": tr("con mucha prisa"), "temerario": tr("temerario"), "auto": tr("automático"), "si": tr("sí")}
 
 
 def _valor_txt(v):

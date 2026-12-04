@@ -61,10 +61,12 @@ class Necesidades:
         if j.suciedad >= 90 and c0 < 90:
             self.cambiar_animo(-4)
         j.hambre = min(100.0, j.hambre + minutos * HAMBRE_POR_MINUTO * (0.5 if durmiendo else 1.0))
+        from . import cafeina                                    # el café: el sueño vuelve más despacio, y con él encima se duerme peor (1.8.4)
         if durmiendo:
-            j.sueno = max(0.0, j.sueno - minutos * 100.0 / (7 * 60))       # siete horas de sueño reparan del todo
+            j.sueno = max(0.0, j.sueno - minutos * 100.0 / (7 * 60) * cafeina.factor_descanso(self))       # siete horas de sueño reparan del todo
         else:
-            j.sueno = min(100.0, j.sueno + minutos * SUENO_POR_MINUTO)
+            j.sueno = min(100.0, j.sueno + minutos * SUENO_POR_MINUTO * cafeina.factor_sueno(self))
+        cafeina.pasar(self, minutos)
         self._aviso_necesidad(h0, j.hambre, ((60, tr("Empiezas a tener hambre.")), (82, tr("Tienes mucha hambre. Te cuesta moverte.")), (100, tr("Llevas demasiado sin comer. Estás perdiendo salud."))))
         if h0 < 60 <= j.hambre and "comer_en_casa" not in j.recordado:      # la primera vez que aprieta el hambre, una sola vez por partida
             j.recordado.append("comer_en_casa")
@@ -165,7 +167,8 @@ class Necesidades:
     def mod_punteria_necesidades(self):
         if not self.vida_realista():
             return 0.0
-        return -0.12 if self.j.sueno >= 85 else 0.0
+        from . import cafeina                                    # con demasiado café te tiembla el pulso (1.8.4)
+        return (-0.12 if self.j.sueno >= 85 else 0.0) + cafeina.temblor(self)
 
     def necesidades_txt(self):
         if not self.vida_realista():
@@ -175,4 +178,5 @@ class Necesidades:
         s = tr("sin sueño") if j.sueno < 40 else tr("con algo de cansancio") if j.sueno < 65 else tr("con sueño") if j.sueno < 85 else tr("con muchísimo sueño")
         d = tr("sin sed") if j.sed < 40 else tr("con algo de sed") if j.sed < 60 else tr("con sed") if j.sed < 85 else tr("con muchísima sed")
         c = "" if j.suciedad < AJ("sucio_umbral") else tr(" Te hace falta una ducha.") if j.suciedad < AJ("apesta_umbral") else tr(" Hueles mal: dúchate. La gente lo nota.")
-        return tr(' Estás {h}, {d} y {s}.{c}').format(h=(h), d=(d), s=(s), c=(c))
+        from . import cafeina
+        return tr(' Estás {h}, {d} y {s}.{c}').format(h=(h), d=(d), s=(s), c=(c)) + cafeina.estado_txt(self)

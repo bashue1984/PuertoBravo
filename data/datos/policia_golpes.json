@@ -1,5 +1,5 @@
 {
-  "nota": "La policía en los golpes (1.8.4, issue 90): el cerco, el negociador, los medios para detenerte (espray, táser, pelotas de goma, perro y pinchos), cuándo disparan a matar y el castigo si te cogen. Las penas son las del propio juego. Lo usa juego/policia_golpes.py; se edita con el editor de mods.",
+  "nota": "La policía en los golpes (1.8.4, issue 90): el cerco, el negociador, los medios para detenerte (espray, táser, pelotas de goma, perro y pinchos), cuándo disparan a matar y el castigo si te cogen. Las penas son las del propio juego. Lo usa juego/policia_golpes.py; se edita con el editor de mods. La sección suplantacion es el disfraz de policía y la placa de un agente muerto (juego/suplantacion.py, 1.8.4): las distancias en metros, los tiempos de la sospecha en segundos, los de la placa y la búsqueda especial en minutos del juego, y las probabilidades de 0 a 100; en las frases, {agente} es el nombre de quien llevaba la placa, {quien} y {Quien} alguien de la calle, {rumor} lo que cuenta, {h:él|ella} y {o} cambian según sea hombre o mujer, y [o|a] según lo seas tú.",
   "policia_golpes": [
     {
       "id": "general",
@@ -240,6 +240,141 @@
       ],
       "prueba_delator": [
         "La declaración de {n}, detenido contigo, que te señala como quien dirigía el golpe."
+      ]
+    }
+  ],
+  "suplantacion": [
+    {
+      "id": "general",
+      "disfraz_metros": 14,
+      "disfraz_sube": 30,
+      "disfraz_baja": 20,
+      "comisaria_metros": 22,
+      "disfraz_puntos": 3,
+      "suave": 0.5,
+      "atentos": 1.8,
+      "sospecha_cada": 1,
+      "testigo_prob": 60,
+      "testigo_metros": 12,
+      "aparta_metros": 8,
+      "aparta_cada": 30,
+      "placa_prob": 75,
+      "descubre_min": 90,
+      "descubre_max": 240,
+      "uso_visto": 25,
+      "visto_minutos": 10,
+      "duda_normal": 25,
+      "duda_creible": 10,
+      "duda_dudosa": 45,
+      "duda_llama": 40,
+      "duda_puntos": 1.5,
+      "placa_puntos": 4,
+      "requisa_vel": 6,
+      "requisa_metros": 6,
+      "persona_metros": 3.5,
+      "caza_nivel_suave": 2,
+      "caza_nivel_normal": 3,
+      "caza_nivel_dura": 4,
+      "caza_minutos_suave": 120,
+      "caza_minutos_normal": 240,
+      "caza_minutos_dura": 480,
+      "unidad_cada_normal": 90,
+      "unidad_cada_dura": 50,
+      "control_cada": 60,
+      "caza_puntos": 4,
+      "frases_aparta": [
+        "La gente se aparta a tu paso: de lejos, te toman por agente.",
+        "Un par de personas se hacen a un lado al ver el uniforme."
+      ],
+      "frases_testigo": [
+        "Quien lo ha visto te toma por agente y no llama a nadie.",
+        "Desde lejos, con ese uniforme, nadie piensa en denunciarte."
+      ],
+      "frases_mira": [
+        "Un agente de verdad se te queda mirando el uniforme. Aléjate.",
+        "Notas los ojos de un agente en la gorra y en la placa de plástico."
+      ],
+      "frases_calado": [
+        "«¿De qué comisaría eres tú?». El agente te ha calado: es un disfraz. Te lo quitan y te buscan por suplantar a un agente.",
+        "La agente te mira la placa de plástico y echa mano a la emisora: «Suplantación de agente». Te quitan el disfraz."
+      ],
+      "frases_comisaria": [
+        "En la puerta de la comisaría se conocen todos: te calan el disfraz en el acto. Te lo quitan y te buscan por suplantar a un agente."
+      ],
+      "frases_placa_cuerpo": [
+        "{h:El agente|La agente} lleva la placa en el cinturón. Pulsa Intro junto al cuerpo para cogerla."
+      ],
+      "frases_placa_coger": [
+        "Coges la placa de {h:el agente|la agente} {agente}. Con ella, Intro junto a alguien de la calle o a un coche parado con su conductor. Cuando se descubra que {h:su dueño|su dueña} está muert{o}, la policía irá a por ti en serio: arriba del móvil puedes tirarla."
+      ],
+      "frases_descubierta": [
+        "La emisora no para: han encontrado a {h:el agente|la agente} {agente}, y su placa no estaba. Saben que la llevas tú. Búsqueda especial: unidades de intervención y controles, y no se dejan despistar."
+      ],
+      "frases_visto": [
+        "Alguien se ha fijado demasiado en la placa. La noticia correrá antes."
+      ],
+      "frases_fin_caza": [
+        "La búsqueda especial por la placa se afloja. La de siempre sigue, si te buscan."
+      ],
+      "frases_tirar": [
+        "Tiras la placa a una alcantarilla. Ya no te pueden pillar con ella."
+      ],
+      "frases_tirar_caza": [
+        " La búsqueda especial se afloja; la de siempre sigue."
+      ],
+      "frases_requisa": [
+        "«Policía, necesito su vehículo». {h:El conductor|La conductora} mira la placa, se baja sin rechistar y te deja las llaves puestas.",
+        "Enseñas la placa por la ventanilla. {h:El conductor|La conductora} se baja con las manos a la vista: «Todo suyo, agente»."
+      ],
+      "frases_requisa_duda": [
+        "{h:El conductor|La conductora} mira la placa, te mira a ti y sube la ventanilla: «¿Y el uniforme?». Arranca y se va.",
+        "«Enséñeme otra identificación». No te cree: echa el seguro y se aleja."
+      ],
+      "frases_paso": [
+        "{Quien} se aparta enseguida: «Perdone, agente».",
+        "{Quien} ve la placa y te deja pasar sin una palabra."
+      ],
+      "frases_paso_duda": [
+        "{Quien} mira la placa de arriba abajo y no se mueve: «Eso lo vende cualquiera».",
+        "{Quien} se cruza de brazos: «Usted no es policía»."
+      ],
+      "frases_info": [
+        "{Quien} baja la voz al ver la placa: «{rumor}»",
+        "{Quien} mira a los lados y te cuenta lo que sabe: «{rumor}»"
+      ],
+      "frases_info_nada": [
+        "Por aquí todo está tranquilo, agente. No he visto nada raro.",
+        "Yo no sé nada, de verdad. Pregunte en el bar."
+      ],
+      "frases_info_duda": [
+        "{Quien} retrocede: «No hablo con nadie que no lleve uniforme».",
+        "{Quien} no se fía de la placa y se marcha sin contestar."
+      ],
+      "frases_llama": [
+        " Y saca el móvil para llamar a la policía."
+      ],
+      "frases_policia_reconoce": [
+        "{h:El agente|La agente} mira la placa y se le cambia la cara: «Esta placa era de {agente}». Echa mano al arma.",
+        "«¿De dónde has sacado tú la placa de {agente}?». Te ha reconocido: aquí todos se conocen."
+      ],
+      "frases_detenido": [
+        " Te quitan la placa robada: va a la causa."
+      ],
+      "frases_disfraz_detenido": [
+        " Y se quedan con el disfraz de policía."
+      ],
+      "frases_servidor": [
+        "En un servidor en línea no se puede hacer: la policía la lleva el servidor."
+      ],
+      "quien_h": [
+        "un hombre",
+        "un señor",
+        "un chaval"
+      ],
+      "quien_m": [
+        "una mujer",
+        "una señora",
+        "una chica"
       ]
     }
   ]

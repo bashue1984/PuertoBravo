@@ -391,7 +391,11 @@ def huecos_plan(p, pers, act):
     lista = []
     for k, a, b, m in p.est_casa_proximos(t):
         cita = m - E.entero("cita_antes")
-        if cita <= t + 15 or m // 1440 > p.dia + E.entero("plan_dias"):
+        if cita <= t + 15:                                       # el partido de hoy y falta poco: en la puerta en cuanto se pueda
+            cita = int(math.ceil((t + 15) / 5.0)) * 5             # llegar, antes del pitido (foro: «no hay partidos» con uno hoy)
+            if cita > m:
+                continue
+        if m // 1440 > p.dia + E.entero("plan_dias"):
             continue
         if _trabaja(p, pers, cita):
             continue
@@ -399,6 +403,24 @@ def huecos_plan(p, pers, act):
         lista.append((tr("{cuando}, {partido}: quedáis a las {hora} en la puerta").format(
             cuando=cuando[:1].upper() + cuando[1:], partido=p.est_partido_txt(k, a, b), hora=hora_dicha(cita % 1440)), cita))
     return lista
+
+
+def sin_futbol_txt(p, pers):
+    """Por qué no se puede quedar para ir al fútbol: el partido de hoy ya está encima, quien va contigo trabaja a esa hora,
+    o cuándo es el próximo en casa (estadio.py). Antes, con el partido de hoy a punto, decía que no había partidos (1.8.4)."""
+    from . import estadio
+    E = estadio.AJ
+    t = ahora(p)
+    hoy = p.est_cita_partido()
+    if hoy is not None:
+        prox = next((x for x in p.est_casa_proximos(t + 1) if x[0] != hoy[0]), None)
+        return E.frase("frases_cita_ya_no_da_tiempo", cuando=p.est_cuando(hoy[0]), n=pers["nombre"],
+                       proximo=p.est_cuando(prox[0]) if prox else tr("la temporada que viene"))
+    trabaja = next((x for x in p.est_casa_proximos(t) if x[3] // 1440 <= p.dia + E.entero("plan_dias")
+                    and _trabaja(p, pers, x[3] - E.entero("cita_antes"))), None)
+    if trabaja is not None:
+        return E.frase("frases_cita_trabaja", cuando=p.est_cuando(trabaja[0]), n=pers["nombre"])
+    return p.est_sin_partido_txt()
 
 
 def sirve(lugar, act):
@@ -1007,7 +1029,7 @@ def menu_quedar(p, pers, al_terminar=None):
             from . import estadio
             if not lista and estadio.es_plan(act):                # sin partido en casa a la vista: se dice cuándo es el próximo
                 app.son("error")
-                app.decir(p.est_sin_partido_txt(), True)
+                app.decir(sin_futbol_txt(p, pers), True)
                 return
 
             def fijar(m):

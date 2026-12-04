@@ -255,9 +255,9 @@ def rol(p):
             return [Opcion(p.sv_rol_motivo(), ayuda=tr("Sin canales de rol, los mensajes van por el chat de siempre: para todos, para los que están cerca, para tu banda o para tu grupo."))]
         metros = sv["info"].get("rol_metros", 30)
         return [Opcion(tr("Hablar en personaje"), lambda: chat(p, "ic"),
-                       ayuda=tr('Lo que dice tu personaje. Lo oye quien esté a menos de {metros} metros. También con Mayúsculas F10 durante el juego y, con mando, en el menú de acciones. Hay frases ya escritas: Tabulador, o el botón X o Cuadrado, pasa por ellas.').format(metros=(metros))),
+                       ayuda=tr('Lo que dice tu personaje. Lo oye quien esté a menos de {metros} metros. También con Mayúsculas F10 durante el juego y, con mando, en el menú de acciones. Hay frases ya escritas: Tabulador, o el botón {x}, pasa por ellas.').format(metros=(metros), x=__import__("juego.mando", fromlist=["x"]).boton_txt("x"))),
                 Opcion(tr("Describir lo que hace tu personaje"), lambda: chat(p, "yo"),
-                       ayuda=tr('Escribes, por ejemplo, abre la puerta, y los que están a menos de {metros} metros oyen tu nombre y abre la puerta. También con Control F10 y, con mando, en el menú de acciones. Hay acciones ya escritas: Tabulador, o el botón X o Cuadrado, pasa por ellas.').format(metros=(metros))),
+                       ayuda=tr('Escribes, por ejemplo, abre la puerta, y los que están a menos de {metros} metros oyen tu nombre y abre la puerta. También con Control F10 y, con mando, en el menú de acciones. Hay acciones ya escritas: Tabulador, o el botón {x}, pasa por ellas.').format(metros=(metros), x=__import__("juego.mando", fromlist=["x"]).boton_txt("x"))),
                 Opcion(tr("Hablar fuera de personaje"), lambda: chat(p, "ooc"),
                        ayuda=tr("Para hablar como jugador y no como tu personaje: dudas, avisos, quedar. Lo oye todo el servidor.")),
                 Opcion(lambda: tr("Tu ficha: ") + (sv.get("ficha") or tr("sin escribir")), lambda: ficha_propia(p),

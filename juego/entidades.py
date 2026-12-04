@@ -140,6 +140,7 @@ class Jugador:
         self.familia_peligro = {}    # tu familia en peligro: {"amenaza", "secuestro", "guardian", "fuera", "peticion"...} (familia_peligro.py, 1.8.3, issue 83)
         self.portatil = {}           # el ordenador portátil y las aplicaciones de tus aparatos: {"modelo", "bateria", "donde", "externa", "apps"...} (portatil.py, 1.8.4)
         self.caos = {}               # el caos: {"deuda", "reclamado", "rencores", "avisado"} (caos.py, 1.8.4, issue 92)
+        self.cafeina = {}            # el café y las bebidas energéticas: {"cuerpo", "freno", "tolerancia", "avisos"} (cafeina.py, 1.8.4, foro)
         self.joyeria = {}            # la joyería: {"metales", "piedras", "piezas", "habilidad", "encargos", "hoy", "n"} (joyeria.py, 1.8.4)
         self.constructor = {}        # el modo constructor: {"proyectos", "habilidad", "carga", "pedidos", "prensa", "vendidas", "xy"...} (constructor.py, 1.8.4, issue 91)
         self.golpes_oficios = {}     # golpes, oficios y encargos: reconocimiento, uniformes, casos, sitios, recados, rituales, asignaturas y carreras (golpes_oficios.py, 1.8.3)

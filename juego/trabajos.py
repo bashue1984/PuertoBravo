@@ -102,6 +102,7 @@ class Trabajos:
             v = self.crear_vehiculo(m["id"], x, y, d, "aparcado")
         v.cerrado = False
         v.propio = True                                          # te lo prestan para el oficio: subirte no es robarlo
+        v.de_trabajo = True                                      # Mayúsculas L dice que es el del trabajo (1.8.4)
         self.salir_interior(silencio=True)
         j.x, j.y = v.x, v.y
         self._subir(v, False)

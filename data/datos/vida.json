@@ -421,7 +421,8 @@
       {"id": "boquerones", "nombre": "Tapa de boquerones en vinagre", "tipo": "comida", "precio": 4, "hambre": 25, "sed": 0, "salud": 8},
       {"id": "bravas", "nombre": "Ración de patatas bravas", "tipo": "comida", "precio": 5, "hambre": 35, "sed": 0, "salud": 10, "desc": "Picantes: dan un poco de sed."},
       {"id": "pincho_tortilla", "nombre": "Pincho de tortilla de patatas", "tipo": "comida", "precio": 3, "hambre": 30, "sed": 0, "salud": 8},
-      {"id": "cafe_leche", "nombre": "Café con leche", "tipo": "bebida", "precio": 2, "hambre": 5, "sed": 30, "salud": 3},
+      {"id": "cafe_leche", "nombre": "Café con leche", "tipo": "bebida", "precio": 2, "hambre": 5, "sed": 30, "salud": 3, "cafeina": 1},
+      {"id": "cafe_solo_bar", "nombre": "Café solo", "tipo": "bebida", "precio": 1, "hambre": 0, "sed": 15, "salud": 2, "cafeina": 1.2, "desc": "Corto y cargado."},
       {"id": "refresco_bar", "nombre": "Refresco", "tipo": "bebida", "precio": 2, "hambre": 0, "sed": 55, "salud": 3}
     ]},
     {"id": "taberna", "nombre": "Taberna", "platos": [
@@ -479,8 +480,10 @@
       {"id": "refresco_asador", "nombre": "Refresco grande", "tipo": "bebida", "precio": 3, "hambre": 0, "sed": 60, "salud": 3}
     ]},
     {"id": "cafeteria", "nombre": "Cafetería", "platos": [
-      {"id": "cafe_solo", "nombre": "Café solo", "tipo": "bebida", "precio": 2, "hambre": 0, "sed": 20, "salud": 2, "desc": "Despeja un poco."},
-      {"id": "desayuno", "nombre": "Café con leche y tostada", "tipo": "comida", "precio": 4, "hambre": 25, "sed": 25, "salud": 8},
+      {"id": "cafe_solo", "nombre": "Café solo", "tipo": "bebida", "precio": 2, "hambre": 0, "sed": 20, "salud": 2, "cafeina": 1.2, "desc": "Despeja un poco."},
+      {"id": "te_negro", "nombre": "Té negro", "tipo": "bebida", "precio": 2, "hambre": 0, "sed": 35, "salud": 2, "cafeina": 0.6, "desc": "Despeja, más suave que el café."},
+      {"id": "energetica_cafeteria", "nombre": "Bebida energética", "tipo": "bebida", "precio": 3, "hambre": 5, "sed": 40, "salud": 2, "cafeina": 1.6, "desc": "Muy dulce y con mucha cafeína."},
+      {"id": "desayuno", "nombre": "Café con leche y tostada", "tipo": "comida", "precio": 4, "hambre": 25, "sed": 25, "salud": 8, "cafeina": 1},
       {"id": "croissant", "nombre": "Cruasán", "tipo": "comida", "precio": 2, "hambre": 20, "sed": 0, "salud": 5},
       {"id": "sandwich", "nombre": "Sándwich mixto", "tipo": "comida", "precio": 4, "hambre": 35, "sed": 0, "salud": 12},
       {"id": "zumo", "nombre": "Zumo de naranja natural", "tipo": "bebida", "precio": 3, "hambre": 5, "sed": 55, "salud": 5}
@@ -494,12 +497,14 @@
     {"id": "churreria", "nombre": "Churrería", "platos": [
       {"id": "chocolate_churros", "nombre": "Chocolate con churros", "tipo": "comida", "precio": 4, "hambre": 45, "sed": 15, "salud": 15},
       {"id": "porras", "nombre": "Ración de porras", "tipo": "comida", "precio": 3, "hambre": 35, "sed": 0, "salud": 10},
-      {"id": "cafe_churreria", "nombre": "Café con leche", "tipo": "bebida", "precio": 2, "hambre": 5, "sed": 30, "salud": 3}
+      {"id": "cafe_churreria", "nombre": "Café con leche", "tipo": "bebida", "precio": 2, "hambre": 5, "sed": 30, "salud": 3, "cafeina": 1}
     ]},
     {"id": "maquina", "nombre": "Máquina expendedora", "platos": [
       {"id": "bocadillo_maquina", "nombre": "Bocadillo envasado", "tipo": "comida", "precio": 4, "hambre": 30, "sed": 0, "salud": 8},
       {"id": "chocolatina", "nombre": "Chocolatina", "tipo": "comida", "precio": 2, "hambre": 15, "sed": 0, "salud": 4},
-      {"id": "lata_refresco", "nombre": "Lata de refresco", "tipo": "bebida", "precio": 2, "hambre": 0, "sed": 50, "salud": 2}
+      {"id": "lata_refresco", "nombre": "Lata de refresco", "tipo": "bebida", "precio": 2, "hambre": 0, "sed": 50, "salud": 2},
+      {"id": "cafe_maquina", "nombre": "Café de máquina", "tipo": "bebida", "precio": 1, "hambre": 0, "sed": 15, "salud": 1, "cafeina": 1, "desc": "En vaso de plástico, y quema."},
+      {"id": "energetica_maquina", "nombre": "Lata de bebida energética", "tipo": "bebida", "precio": 3, "hambre": 5, "sed": 40, "salud": 2, "cafeina": 1.6, "desc": "Muy dulce y con mucha cafeína."}
     ]},
     {"id": "bocateria", "nombre": "Bocatería", "platos": [
       {"id": "bocata_lomo", "nombre": "Bocadillo gigante de lomo con queso", "tipo": "comida", "precio": 6, "hambre": 65, "sed": 0, "salud": 20},
@@ -1172,7 +1177,10 @@
     {"id": "cepillo", "nombre": "Cepillo y pasta de dientes", "pasillo": "drogueria", "precio": 3, "sitio": "despensa", "aseo": 10, "animo": 1, "desc": "Boca fresca: se nota al hablar con la gente."},
     {"id": "agua_grande", "nombre": "Garrafa de agua de cinco litros", "pasillo": "bebidas", "precio": 2, "sitio": "despensa", "sed": 100, "bebida": true, "desc": "Para tener agua en casa para varios días."},
     {"id": "isotonica", "nombre": "Bebida isotónica", "pasillo": "bebidas", "precio": 2, "sitio": "despensa", "sed": 60, "salud": 4, "bebida": true, "desc": "Quita la sed y recupera un poco después de correr o entrenar."},
-    {"id": "cafe_lata", "nombre": "Café frío en lata", "pasillo": "bebidas", "precio": 2, "sitio": "despensa", "sed": 30, "animo": 2, "bebida": true, "desc": "Despierta un poco y quita algo de sed."},
+    {"id": "cafe_lata", "nombre": "Café frío en lata", "pasillo": "bebidas", "precio": 2, "sitio": "despensa", "sed": 30, "animo": 2, "bebida": true, "cafeina": 1, "desc": "Despierta un poco y quita algo de sed."},
+    {"id": "bebida_energetica", "nombre": "Bebida energética en lata", "pasillo": "bebidas", "precio": 2, "sitio": "despensa", "hambre": 4, "sed": 40, "bebida": true, "cafeina": 1.6, "desc": "Muy dulce y con mucha cafeína: despeja, pero no abuses."},
+    {"id": "te_frio", "nombre": "Té frío en botella", "pasillo": "bebidas", "precio": 2, "sitio": "despensa", "sed": 50, "bebida": true, "cafeina": 0.5, "desc": "Quita la sed y despeja un poco."},
+    {"id": "pastillas_cafeina", "nombre": "Pastillas de cafeína", "pasillo": "drogueria", "precio": 4, "sitio": "despensa", "cafeina": 2, "desc": "Cada pastilla, como dos cafés. Despeja un rato; no sustituye a dormir, y tomar muchas pone nervioso."},
     {"id": "refresco_lata", "nombre": "Refresco de naranja", "pasillo": "bebidas", "precio": 2, "sitio": "despensa", "hambre": 4, "sed": 50, "animo": 1, "bebida": true, "desc": "Quita la sed y anima un poco."},
     {"id": "zumo", "nombre": "Zumo, un brik", "pasillo": "bebidas", "precio": 2, "sitio": "nevera", "caduca": 10, "hambre": 6, "sed": 45, "salud": 4, "bebida": true, "desc": "Quita la sed y da algo de salud."},
     {"id": "sandwich", "nombre": "Sándwich envasado", "pasillo": "preparados", "precio": 3, "sitio": "nevera", "caduca": 3, "hambre": 28, "salud": 6, "desc": "Para comer sin cocinar, en casa o por la calle."},

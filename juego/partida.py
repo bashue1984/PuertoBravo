@@ -111,6 +111,7 @@ from .poder import Poder
 from .politica import Politica
 from .foro_banda import ForoBanda
 from .policia_golpes import PoliciaGolpes      # la policía en los golpes (1.8.4, issue 90): va la primera, para mirarse antes que lo de siempre
+from .suplantacion import Suplantacion         # el disfraz de policía y la placa de un agente muerto (1.8.4, foro)
 
 UMBRAL_ESTRELLAS = [1, 4, 8, 13, 20]
 
@@ -156,7 +157,7 @@ def migrar(d):
     return d
 
 
-class Partida(PoliciaGolpes, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3, Adultos, Vida, Online, EnLinea, Charla, Intimidad, Necesidades, Azar, Combustible, Realismo, MisVehiculos, Calle, Guerra,
+class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajos, Extras, Extras2, Extras3, Adultos, Vida, Online, EnLinea, Charla, Intimidad, Necesidades, Azar, Combustible, Realismo, MisVehiculos, Calle, Guerra,
               Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado,
               Alquiler, Mochila, Bolsa, Capo, Imperio, Persecucion, Recompensas, Tuneo, Acrobacias, Escuelas, Pecios, Limpieza, Tactica, Defensa, Iglesias, Estadio, Universidad, Biblioteca, TrabajosMundo, Museos, Justicia, Talleres, TallerRed, SocialRed, BandaPropia, VehiculosCalle, VidaProtagonista,
               Ceder, Divorcio, RoboGuardias, Trucos, Detenidos, Astillero, Espectaculos, Funeraria, Aliento, Motos, Pasajeros,
@@ -350,6 +351,16 @@ class Partida(PoliciaGolpes, Conduccion, Combate, Misiones, Trabajos, Extras, Ex
         if j.veh:
             self.decir(tr('Vas en {nombre}. Cuando te bajes, con Mayúsculas L sabrás dónde lo has dejado.').format(nombre=(j.veh.nombre)) + self.mas_vehiculos_txt(j.veh), True)
             return False
+        w = self.veh_trabajo_fuera()
+        if w is not None:                                        # el del trabajo, si es el último del que te bajaste (foro, 1.8.4)
+            self.fijar_gps(w.x, w.y, w.nombre, desvio=True, cosa=w)
+            t = tr('{situar}. {describir}. Es el vehículo del trabajo. Marcado en el GPS.').format(
+                situar=self.situar(w.x, w.y, w.nombre), describir=self.mundo.describir(w.x, w.y))
+            u = self.tu_vehiculo()
+            if u is not None:
+                t += " " + tr('Tu vehículo, {nombre}: {situar}.').format(nombre=u.nombre, situar=self.situar(u.x, u.y, tr("está")))
+            self.decir(t, True)
+            return True
         u = self.tu_vehiculo()
         if u is None:
             d = self.veh_fuera or next((x for x in self.mis_lejos if x.get("ultimo")), None)
@@ -361,6 +372,10 @@ class Partida(PoliciaGolpes, Conduccion, Combate, Misiones, Trabajos, Extras, Ex
             return False
         self.fijar_gps(u.x, u.y, u.nombre, desvio=True, cosa=u)
         t = tr('{situar}. {describir}. Marcado en el GPS.').format(situar=(self.situar(u.x, u.y, u.nombre)), describir=(self.mundo.describir(u.x, u.y)))
+        if getattr(u, "de_trabajo", False):
+            t += " " + tr("Es el vehículo del trabajo.")
+        elif getattr(u, "prestado_de", None) is not None:
+            t += " " + tr("Es el vehículo que te han prestado.")
         antes = (self.gps or {}).get("anterior")
         if antes is not None:
             t += tr(' Al llegar, el GPS vuelve a {nombre}.').format(nombre=(antes['nombre']))
@@ -669,6 +684,13 @@ class Partida(PoliciaGolpes, Conduccion, Combate, Misiones, Trabajos, Extras, Ex
         elif self.veh_fuera and self.veh_fuera.get("mapa") != self.mundo.id:
             d["veh_fuera"] = dict(self.veh_fuera)             # lo dejaste en otra localidad y allí sigue
         return d
+
+    def veh_trabajo_fuera(self):
+        """El vehículo del trabajo (el coche patrulla del turno...) del que te has bajado el último, si sigue ahí (1.8.4)."""
+        w = getattr(self, "ultimo_veh_trabajo", None)
+        if w is None or w.muerto or w not in self.vehiculos or w is self.j.veh or w.ardiendo >= 0:
+            return None
+        return w
 
     def tu_vehiculo(self, radio=None):
         """El vehículo del que te has bajado, si sigue entero y en esta localidad. Con `radio`, solo si está así de cerca."""
@@ -2215,6 +2237,8 @@ class Partida(PoliciaGolpes, Conduccion, Combate, Misiones, Trabajos, Extras, Ex
             return
         if self.tm_intro():                                      # el testigo que has alcanzado: asustarlo, pagarle o dejarlo ir (testigos.py)
             return
+        if self.sup_intro():                                     # con la placa de un agente muerto: requisar, pedir paso o sacar información (suplantacion.py)
+            return
         mar = self.mundo.tipo == "mar"
         if not j.veh or mar:
             for o in sorted(self.objetos, key=lambda o: o.dist(x, y)):
@@ -2284,6 +2308,9 @@ class Partida(PoliciaGolpes, Conduccion, Combate, Misiones, Trabajos, Extras, Ex
             return
         if o.tipo == "valor":                                    # un objeto de valor: a la mochila, si cabe (mochila.py)
             self.moc_recoger(o)
+            return
+        if o.tipo == "placa_policia":                            # la placa de un agente muerto (suplantacion.py, 1.8.4)
+            self.sup_coger_placa(o)
             return
         self.son("recoger", cat="interfaz")
         if o.tipo == "dinero":
@@ -2456,6 +2483,7 @@ class Partida(PoliciaGolpes, Conduccion, Combate, Misiones, Trabajos, Extras, Ex
         self.actualizar_foro_banda(dt)                           # la llamada de la reserva de la policía con un encargo especial (reserva_policia.py)
         self.actualizar_familia_peligro(dt)                      # los avisos de la amenaza, el secuestro, el plazo y la entrega del rescate (familia_peligro.py)
         self.actualizar_golpes_oficios(dt)                       # el reconocimiento, los uniformes, los casos, los sitios, los recados y las carreras ilegales (golpes_oficios.py)
+        self.actualizar_suplantacion(dt)                         # el disfraz de policía y la placa de un agente muerto (suplantacion.py, 1.8.4)
         self.actualizar_mente(dt)                                # el estrés que baja, el latido cuando aprieta y la crisis (mente.py, 1.8.3)
         self.actualizar_vida_sigue(dt)                           # la ropa que se mancha, la sangre que delata y los fans (vida_sigue.py, 1.8.3)
         self.actualizar_torneos(dt)                              # por la mañana, la radio anuncia los torneos de hoy (torneos.py)
@@ -2468,6 +2496,7 @@ class Partida(PoliciaGolpes, Conduccion, Combate, Misiones, Trabajos, Extras, Ex
         __import__("juego.epocas", fromlist=["x"]).actualizar(self, dt)      # la gente se fija en lo que no es de su época (epocas.py, 1.8.4)
         __import__("juego.mecanico_mas", fromlist=["x"]).actualizar(self, dt)   # llamadas de mecánico a domicilio y chapuzas (mecanico_mas.py, 1.8.4)
         __import__("juego.caos", fromlist=["x"]).actualizar(self, dt)        # humos, dueños que salen, denuncias y quien te la tiene jurada (caos.py, 1.8.4)
+        __import__("juego.pareja_se_entera", fromlist=["x"]).actualizar(self, dt)   # notar que te sigue el detective de tu pareja (1.8.4, foro)
         self.actualizar_vida_prot(dt)                            # lo que comenta la gente de tu aspecto y tus otros protagonistas en la calle
         self.actualizar_trucos(dt)                               # lo que se mueve solo con los trucos puestos (trucos_mundo.py)
         self.actualizar_estadio(dt)                              # el público del Municipal cuando juega en casa el Atlético (estadio.py)
@@ -2598,6 +2627,8 @@ class Partida(PoliciaGolpes, Conduccion, Combate, Misiones, Trabajos, Extras, Ex
         self.dia_social_foro()                                   # el coche de tu pareja, los sueños de la gente y tus contactos de la cárcel (social_foro.py)
         self.dia_foro_banda()                                    # el precio de la protección, los vehículos prestados y la reserva de la policía (foro_banda.py)
         __import__("juego.caos", fromlist=["x"]).dia(self)       # la carta de la aseguradora por tus destrozos (caos.py, 1.8.4)
+        __import__("juego.pareja_se_entera", fromlist=["x"]).dia(self)   # lo que tu pareja descubre días después y su detective (1.8.4, foro)
+        __import__("juego.cafeina", fromlist=["x"]).dia(self)    # la tolerancia al café baja si no abusas (1.8.4, foro)
         self.dia_familia_peligro()                               # tu vida delictiva pone en peligro a los tuyos: la amenaza que crece y el plazo (familia_peligro.py)
         self.dia_golpes_oficios()                                # los recados de los vecinos, la caja de los sitios recuperados y la carrera de esta noche (golpes_oficios.py)
         self.dia_mente()                                         # los pensamientos, los hábitos, las secuelas y el diario (mente.py, 1.8.3)

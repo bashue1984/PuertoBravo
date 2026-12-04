@@ -69,6 +69,8 @@ class Disfraces:
 
     def dis_puesto(self):
         u = uniforme(self.dis()["puesto"]) if activo(self) else None
+        if u and u.get("policia") and self.cfg["disfraz_policia"] == "no":
+            return None                                          # el disfraz de policía, apagado en Opciones (suplantacion.py, 1.8.4)
         return u if u and u["id"] in self.dis()["tienes"] else None
 
     def dis_vale_en(self, l):
@@ -203,6 +205,11 @@ class Disfraces:
         app.abrir(m)
 
 
+def _ayuda_policia():
+    return tr("No abre ninguna puerta. De lejos, la gente de la calle te toma por agente: se aparta y, si ve algo, a veces no te denuncia. "
+              "Un agente de verdad que se te acerque, o la puerta de una comisaría, te cala: es un delito, suplantar a un agente, y te lo quitan.")
+
+
 def _may(t):
     t = quien_es(t)
     return t[:1].upper() + t[1:] if t else t
@@ -217,7 +224,7 @@ def opciones_lugar(p, l):
     d = p.dis()
     ops = []
     for u in UNIFORMES:
-        if u["id"] in d["tienes"]:
+        if u["id"] in d["tienes"] or (u.get("policia") and p.cfg["disfraz_policia"] == "no"):
             continue
         if l.tipo in (u.get("tienda") or []):
             def comprar(u=u):
@@ -225,7 +232,8 @@ def opciones_lugar(p, l):
                     p.dis_dar(u["id"])
                     p.decir(quien_es(AJ.frase("frases_comprar", uniforme=u["nombre"])), True)
             ops.append(Opcion(tr("Comprar {u}: {e}").format(u=u["nombre"], e=C.euros(C.num(u.get("precio"), 50))), comprar,
-                              ayuda=quien_es(u.get("desc", "")) + " " + tr("Abre la puerta de servicio de: {t}.").format(t=", ".join(u.get("abre") or []))))
+                              ayuda=quien_es(u.get("desc", "")) + " " + (_ayuda_policia() if u.get("policia") else
+                                                                       tr("Abre la puerta de servicio de: {t}.").format(t=", ".join(u.get("abre") or [])))))
         if l.tipo in (u.get("robar_en") or []):
             def robar(u=u):
                 if random.random() * 100 < AJ("robar_prob") * p._dis_factor():
@@ -254,8 +262,11 @@ def menu_movil(p):
         for i in d["tienes"]:
             u = uniforme(i)
             if u and i != d["puesto"]:
+                if u.get("policia") and p.cfg["disfraz_policia"] == "no":
+                    continue
                 lista.append(Opcion(tr("Ponerte {u}").format(u=u["nombre"]), (lambda i=i: (p.dis_poner(i), m.refrescar(False))),
-                                    ayuda=tr("Abre la puerta de servicio de: {t}. Te puede calar: {q}.").format(t=", ".join(u.get("abre") or []), q=C.lista_txt(C.textos(u.get("calan"))))))
+                                    ayuda=_ayuda_policia() if u.get("policia") else
+                                    tr("Abre la puerta de servicio de: {t}. Te puede calar: {q}.").format(t=", ".join(u.get("abre") or []), q=C.lista_txt(C.textos(u.get("calan"))))))
         if not lista:
             lista.append(Opcion(tr("No tienes ningún uniforme"), ayuda=tr("Se compran en las tiendas de ropa o se cogen del vestuario del personal de algunos sitios.")))
         return lista

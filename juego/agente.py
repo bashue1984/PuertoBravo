@@ -231,6 +231,8 @@ class Agente:
             patrulla = self.crear_vehiculo("patrulla", x, y, d, "aparcado", tr("Tu coche patrulla"), "servicio")
             patrulla.sirena = self.son("loc_vehiculo", bucle=True, xy=(x, y), ref=5, maxd=70)
             patrulla.propio = True                               # te lo han dado: subirte no es robarlo
+        if patrulla is not None:
+            patrulla.de_trabajo = True                           # Mayúsculas L lo encuentra, y dice que es el del trabajo (1.8.4)
         self.trabajo = {"tipo": "policia", "patrulla": patrulla, "prestada": veh is None and patrulla is not None, "hechas": 0, "ganado": 0, "limite": None,
                         "aviso": None, "espera": AJ.entre("espera_min", "espera_max") * 0.5, "texto": tr("Estás de servicio: a la espera de un aviso de la emisora.")}
         self.son("emisora", cat="interfaz")
@@ -693,7 +695,7 @@ class Agente:
             if rendidos:
                 self.detener_sospechoso(min(rendidos, key=lambda s: s.dist(x, y)))
                 return True
-            alcanzados = [s for s in self.huidos(a) if s.dist(x, y) <= AJ("alcance_metros")]
+            alcanzados = [s for s in self.huidos(a) if s.dist(x, y) <= self.alcance_intro()]
             if alcanzados:                                       # le has dado alcance corriendo: Intro le reduce y le esposas (1.8.3)
                 s = min(alcanzados, key=lambda q: q.dist(x, y))
                 self.rendir_persona(s, frase=False)
@@ -864,7 +866,15 @@ class Agente:
             a = (self.trabajo or {}).get("aviso") if self.de_servicio() else None
         if not a:
             return []
-        return [s for s in a.get("sospechosos", []) if not s.muerto and not getattr(s, "rendido", False) and not s.hostil and s.estado == "huye"]
+        # 1.8.4, foro: quien huía y se ha parado sin aliento (se le acaba el «huye» si le pierdes un rato) sigue siendo un
+        # huido: antes dejaba de contar, Intro ya no le detenía y el aviso no se cerraba nunca.
+        return [s for s in a.get("sospechosos", []) if not s.muerto and not getattr(s, "rendido", False) and not s.hostil
+                and (s.estado == "huye" or getattr(s, "plan", "") == "huye")]
+
+    def alcance_intro(self):
+        """Hasta dónde llega Intro para reducir a quien huye: lo mismo que el aviso de «le has alcanzado» (1.8.4, foro:
+        el aviso salía a metro y medio más que lo que Intro alcanzaba, y quien corre se alejaba entre una cosa y otra)."""
+        return AJ("alcance_metros") * 1.6
 
     def _seguir_huidos(self, a, x, y, dt):
         """Mientras alguien del aviso huye a pie (1.8.3, foro): el GPS le sigue, el pitido del rastro sale de él (con la
@@ -880,6 +890,9 @@ class Agente:
             self.rastro_en(s.x, s.y, dt, alcance=AJ("huida_perder_metros"))
         self.trabajo["texto"] = tr('{nombre} huye a pie: {situar}. El GPS le sigue; alcánzale y pulsa Intro, o dale el alto con la H.').format(
             nombre=s.nombre, situar=self.situar(s.x, s.y, tr("va")))
+        if s.estado != "huye" and not getattr(s, "dicho_parado", False):
+            s.dicho_parado = True                                # se ha quedado sin aliento: ahí sigue, para alcanzarle
+            self.decir(tr('{nombre} se ha parado sin aliento: {situar}. Alcánzale y pulsa Intro.').format(nombre=s.nombre, situar=self.situar(s.x, s.y, tr("está"))))
         if not self.j.veh and d <= AJ("alcance_metros") * 1.5 and not getattr(s, "dicho_alcance", False):
             s.dicho_alcance = True
             self.decir(AJ.frase("frases_alcanzado"), True)
@@ -958,7 +971,7 @@ class Agente:
                         v.canal.parar()
                         v.canal = None
                     s = self._sospechoso(a["def"].get("sospechoso") or "atracador", v.x, v.y, tr("Conductor fugado"))
-                    s.estado, s.t_estado, s.arma, s.ha_resistido = "huye", 60.0, None, True
+                    s.estado, s.t_estado, s.arma, s.ha_resistido, s.plan = "huye", 60.0, None, True, "huye"
                     a["sospechosos"], a["veh"], a["fase"] = [s], None, "actuar"
                     if self.gps:
                         self.quitar_gps_auto()

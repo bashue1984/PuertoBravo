@@ -626,6 +626,10 @@ class PoliciaGolpes:
         """Te cogen en un golpe: el castigo duro. motivo: detenido, reducido, rendicion, entrega o caido."""
         if self.transicion:
             return
+        if hasattr(self, "sup_al_detener"):                      # la placa robada y el disfraz de policía se quedan en comisaría (1.8.4)
+            t_sup = self.sup_al_detener().strip()
+            if t_sup:
+                previo = (previo + " " + t_sup).strip()
         from .menus import Dialogo
         j = self.j
         pd = self.pd_estado() or {}

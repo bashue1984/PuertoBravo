@@ -171,10 +171,19 @@ def menu(app):
 def ofrecer_tras_fallo(app):
     """Al abrir el juego después de un cierre inesperado, una vez por sesión cerrada, ofrece preparar el informe."""
     cfg = app.cfg
+    antes = ""
+    if getattr(app, "entrada_recien", False):              # se acaba de poner solo el modo compatible del teclado (1.8.4)
+        app.entrada_recien = False
+        from . import entrada_compatible
+        antes = entrada_compatible.aviso() + " "
     if not cfg["informe_tras_fallo"]:
+        if antes:
+            app.decir(antes.strip())
         return
     ultimo = ultimo_fallo()
     if not ultimo or cfg["fallo_avisado"] == ultimo[0]:
+        if antes:
+            app.decir(antes.strip())
         return
     cfg["fallo_avisado"] = ultimo[0]
     cfg.guardar()
@@ -186,7 +195,7 @@ def ofrecer_tras_fallo(app):
 
     def no():
         app.cerrar(m)
-    m = Menu(app, tr("La última vez el juego se cerró por un error. ¿Preparas un informe del fallo para ayudar a arreglarlo?"), [
+    m = Menu(app, antes + tr("La última vez el juego se cerró por un error. ¿Preparas un informe del fallo para ayudar a arreglarlo?"), [
         Opcion(tr("Sí, preparar el informe"), si, ayuda=tr("Comprime el registro de aquella sesión, sin datos personales, en la carpeta data, {c}, y abre la página para contarlo en GitHub. "
                                                             "No se envía nada solo.").format(c=CARPETA)),
         Opcion(tr("Ahora no"), no, ayuda=tr("No vuelve a preguntar por este fallo. El informe se prepara cuando quieras en Opciones, Registro para informar de fallos.")),

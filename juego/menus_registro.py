@@ -42,6 +42,26 @@ def opciones(app):
         app.cfg["informe_tras_fallo"] = not app.cfg["informe_tras_fallo"]
         app.cfg.guardar()
 
+    def entrada(d=1):
+        from . import entrada_compatible as EC
+        v = app.cfg["entrada_compatible"] if app.cfg["entrada_compatible"] in EC.VALORES else "auto"
+        app.cfg["entrada_compatible"] = EC.VALORES[(EC.VALORES.index(v) + d) % len(EC.VALORES)]
+        if app.cfg["entrada_compatible"] != "auto":
+            app.cfg["entrada_compatible_puesta"] = False        # al volver a automático, vuelve a mirar desde cero
+        app.cfg.guardar()
+
+    def entrada_txt():
+        v = app.cfg["entrada_compatible"]
+        if v == "si":
+            t = tr("sí, siempre")
+        elif v == "no":
+            t = tr("no, nunca")
+        elif app.cfg["entrada_compatible_puesta"]:
+            t = tr("automático, ahora puesto")
+        else:
+            t = tr("automático, ahora sin poner")
+        return tr("Modo compatible del teclado y el mando") + ": " + t
+
     from . import informe_fallo
     m = Menu(app, tr("Registro para informar de fallos"), [
         Opcion(tr("Preparar un informe de fallo"), lambda: informe_fallo.menu(app),
@@ -50,6 +70,11 @@ def opciones(app):
         Opcion(lambda: tr("Tras un cierre inesperado, ofrecer preparar el informe") + ": " + (tr("sí") if app.cfg["informe_tras_fallo"] else tr("no")), ajuste=tras_fallo,
                ayuda=tr("Con sí, que es lo de serie, si el juego se cierra por un error, al volver a abrirlo te pregunta una vez si preparas el informe de aquel fallo. "
                         "Con no, no pregunta: lo preparas cuando quieras desde aquí. Se cambia con las flechas izquierda y derecha.")),
+        Opcion(entrada_txt, ajuste=entrada,
+               ayuda=tr("Para los equipos en los que el juego se cierra de golpe al leer el teclado o el mando. Con el modo compatible, el juego busca los mandos solo por las vías clásicas de Windows, "
+                        "XInput y DirectInput, y no por las más nuevas, que en algún equipo chocan con el controlador de un aparato o con un antivirus. Los mandos de Xbox y de PlayStation siguen funcionando. "
+                        "Con automático, que es lo de serie, se pone solo si la última vez el juego se cerró justo al leer el teclado o el mando, y se queda puesto. Con sí, siempre; con no, nunca. "
+                        "Se cambia con las flechas izquierda y derecha y se nota al volver a abrir el juego.")),
         Opcion(tr("Dónde está el registro de esta sesión"), donde,
                ayuda=tr("Te dice en qué carpeta se está guardando el registro de esta sesión y cuántas sesiones se conservan.")),
         Opcion(tr("Abrir la carpeta de esta sesión"), abrir(carpeta), ayuda=tr("Abre en el Explorador de Windows la carpeta con el registro de esta sesión.")),

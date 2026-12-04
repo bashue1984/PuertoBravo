@@ -293,7 +293,7 @@ class Misiones:
                 self.dar_dinero(paga, tr("Por leerla entera"))
         if not lineas:
             return False
-        self.app.abrir(Dialogo(self.app, lineas, fin, voces=grabadas if any(grabadas) else None))
+        self.app.abrir(Dialogo(self.app, lineas, fin, voces=grabadas if any(grabadas) else None, escena=True))
         return True
 
     def practica_de(self, *cuales):
@@ -450,7 +450,7 @@ class Misiones:
         if tipo == "dialogo":
             from . import voces
             ms["pantalla"] = Dialogo(self.app, [(self.txt(q), self.txt(tx)) for q, tx in p["lineas"]], self._seguir_si(ms),
-                                     voces=voces.de_dialogo(ms["def"]["id"], ms["paso"], p["lineas"], self.j) if self.voces_activas() else None)
+                                     voces=voces.de_dialogo(ms["def"]["id"], ms["paso"], p["lineas"], self.j) if self.voces_activas() else None, escena=True)
             self.app.abrir(ms["pantalla"])
             return
         if tipo == "decision":

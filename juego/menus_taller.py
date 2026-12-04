@@ -1058,7 +1058,12 @@ class PantallaTaller:
 
     def ayuda_txt(self):
         from . import ayuda
-        return ". ".join(f"{tecla}: {que}" for tecla, que in ayuda.TECLAS_TALLER) + "."
+        md = getattr(self.app, "mando", None)
+        if md is None:
+            return ". ".join(f"{tecla}: {que}" for tecla, que in ayuda.TECLAS_TALLER) + "."
+        # con mando, cada tecla con su botón; lo que no lo tiene (las horas extra, y en un servidor los avisos y unirte) va en el menú
+        menu = md.boton_pantalla(pygame.K_ESCAPE, tr("Escape"), BOTONES_MANDO)
+        return md.lineas_teclas(ayuda.TECLAS_TALLER, BOTONES_MANDO, sin_boton=lambda t: tr("En el menú del taller, que abre {menu} (con el teclado, {tecla})").format(menu=menu, tecla=t))
 
     def estado_txt(self):
         t = self.turno
@@ -1247,6 +1252,11 @@ class PantallaTaller:
         if MM.puede_extra(t):
             mas.append(Opcion(tr("Pedir horas extra: un coche más"), hacer(lambda: MM.horas_extra(self)), callado=True,
                               ayuda=tr("Como la tecla O, al acabar los coches del turno: uno más, pagado aparte, si no estás demasiado cansad[o|a].")))
+        if t.propio is None and not t.suelto and t.modo not in MM.APARTE and self.p.tlr_activo():      # en un servidor: lo de las teclas A y J, también con mando (1.8.4)
+            mas.append(Opcion(tr("Avisos de avería de otros jugadores"), hacer(self.avisos), callado=True,
+                              ayuda=tr("Como la tecla A: aceptar uno acaba el turno y el GPS te lleva hasta el coche.")))
+            mas.append(Opcion(tr("Unirte a un compañero de turno"), hacer(self.juntos), callado=True,
+                              ayuda=tr("Como la tecla J: la reparación grande del coche de otro jugador, entre los dos.")))
         m = Menu(app, tr("Menú del taller"), [
             Opcion(tr("Seguir trabajando"), seguir),
             Opcion(lambda: self.estado_txt(), ayuda=tr("Solo informa. Intro lo vuelve a leer."))] + mas + [
