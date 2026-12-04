@@ -521,13 +521,14 @@ class Interior:
 
     def ayuda(self):
         return tr("Estás dentro de tu casa. Flechas izquierda y derecha para ir de una habitación a otra, Intro para usar la habitación en la que estás y Escape para salir. "
-                  "Sin salir, la M abre el móvil, la V dice cómo estás y la T la hora.")
+                  "Sin salir, la M abre el móvil, Mayúsculas M el portátil, la V dice cómo estás y la T la hora.")
 
     def __init__(self, p, lugar, acciones):
         self.p, self.app, self.l, self.acciones = p, p.app, lugar, acciones
         self.habitaciones = list(HABITACIONES)
         if int(lugar.get("garaje", 0)):
             self.habitaciones.append((tr("el garaje"), tr('Sitio para {int} vehículos. Huele a gasolina.').format(int=(int(lugar.get('garaje', 0)))), "garaje"))
+        self.habitaciones = __import__("juego.constructor", fromlist=["x"]).habitaciones_casa(p, lugar, self.habitaciones)     # la que construiste: las de su plano (issue 91)
         self.muebles = muebles_de(p.j, lugar)
         for mu in MUEBLES:                                # lo que has comprado se nota al entrar en cada habitación
             if mu[0] in self.muebles:
@@ -567,6 +568,8 @@ class Interior:
             self.app.cerrar(self)
         elif k == pygame.K_F1:
             self.app.decir(self.ayuda(), True)
+        elif k == pygame.K_m and getattr(ev, "mod", 0) & pygame.KMOD_SHIFT:      # el portátil, enchufado en casa (portatil.py, 1.8.4)
+            __import__("juego.portatil", fromlist=["x"]).abrir(self.p, casa=self.l)
         elif k == pygame.K_m:                           # sin salir de casa: el móvil, cómo estás y la hora (issue 29)
             from . import menus_juego
             self.app.son("movil")
@@ -601,6 +604,8 @@ class Interior:
             self.acciones["descansar"]()
         elif que == "garaje":
             self.acciones["garaje"]()
+        else:                                                    # el jardín, la piscina, el cuarto secreto... de una casa construida por ti (constructor.py)
+            __import__("juego.constructor", fromlist=["x"]).usar_estancia(p, self, que)
 
     def _tele(self):
         """Ver la tele un rato, de canal en canal: una hora y algo de ánimo, el doble con un buen sofá."""
@@ -779,7 +784,7 @@ TABLONES = {"tablon_policia": tablon_policia, "tablon_premios": tablon_premios, 
 
 
 def salas_de(lugar):
-    return SALAS.get(getattr(lugar, "tipo", ""))
+    return __import__("juego.constructor", fromlist=["x"]).salas_de(lugar) or SALAS.get(getattr(lugar, "tipo", ""))      # un negocio construido por ti: las de su plano (issue 91)
 
 
 class Local(Interior):

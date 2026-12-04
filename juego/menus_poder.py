@@ -18,6 +18,8 @@ def opciones_movil(p, Opcion_):
     if PL.nivel(p) != "no":
         lista.append(Opcion_(lambda: tr("Política municipal: ") + _resumen(p), lambda: menu_politica(p),
                              ayuda=tr("Quién manda en el ayuntamiento y qué ha cambiado en la ciudad por ello, la campaña y las elecciones, el próximo pleno y las ordenanzas en vigor.")))
+    from . import menus_alcaldia
+    lista += menus_alcaldia.opciones_movil(p, Opcion_)          # ser alcalde o alcaldesa (alcaldia.py, 1.8.4, issue 87)
     return lista
 
 
@@ -286,8 +288,8 @@ def menu_politica(p):
                 ca = p.poc()["campana"]
                 for c in ca["cands"]:
                     q = p.po_persona(c)
-                    if q:
-                        prog = PL.programa_def(PO.persona_def(c).get("programa"))
+                    if q and c != PL.JUG:                        # tu campaña está en La alcaldía (menus_alcaldia.py)
+                        prog = p._po_prog(c)
                         lista.append(Opcion(tr("{n}, candidat{o} {programa}: «{lema}»").format(n=q["nombre"], o="a" if q["genero"] == "m" else "o",
                                                                                           programa=prog["nombre"] if prog else "", lema=prog["lema"] if prog else ""),
                                             (lambda c=c: menu_candidato(p, c, m)), ayuda=tr("Intro: financiar su campaña, comprarle votos o destapar un escándalo.")))

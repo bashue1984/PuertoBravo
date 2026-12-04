@@ -308,10 +308,13 @@ class Capo:
             a["objetos"].pop(random.randrange(len(a["objetos"])))
         if n:
             partes.append(tr("un objeto") if n == 1 else tr('{n} objetos').format(n=(n)))
-        if not partes:
+        portatil = __import__("juego.portatil", fromlist=["x"]).al_robo_casa(self, casa_id)      # el portátil, si lo dejaste enchufado allí (1.8.4)
+        if not partes and not portatil:
             return ""
         j.stats["robos_en_casa"] = j.stats.get("robos_en_casa", 0) + 1
-        return AJ.frase("frases_robo_casa", casa=self.nombre_lugar(self.lug(casa_id)), que=" y ".join(partes))
+        if not partes:
+            return AJ.frase("frases_robo_casa", casa=self.nombre_lugar(self.lug(casa_id)), que=tr("tu portátil"))
+        return (AJ.frase("frases_robo_casa", casa=self.nombre_lugar(self.lug(casa_id)), que=" y ".join(partes)) + (" " + portatil if portatil else "")).strip()
 
     # ------------------------------------------------------------------ cada medianoche
     def dia_capo(self):

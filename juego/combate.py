@@ -5,6 +5,7 @@ import random
 
 import pygame
 
+from . import caos
 from . import gente as G
 from . import mundo as M
 from .entidades import Objeto, Persona, Vehiculo
@@ -208,11 +209,13 @@ class Combate:
             if not p.muerto and (p.hostil or todos or aviso) and p.dist(x, y) < (max(radio, 160.0) if aviso else radio):
                 if p.tipo in ("aliado", "perro") and not self.cfg["fuego_amigo"]:
                     continue                                     # sin fuego amigo, a los tuyos ni se les apunta
+                if todos and caos.excluir_peaton(self, p):       # sin poder atacar a la gente, a quien no te ha hecho nada ni se le fija (caos.py, 1.8.4)
+                    continue
                 lista.append(p)
         for v in self.vehiculos:
             if v.muerto or v is self.j.veh:
                 continue
-            if (v.hostil or v.tag == "objetivo" or (todos and v.ia != "aparcado")) and v.dist(x, y) < 250:
+            if ((v.hostil or v.tag == "objetivo" or (todos and v.ia != "aparcado")) and v.dist(x, y) < 250) or (todos and caos.fijable(self, v, x, y)):      # y los aparcados cercanos (caos.py)
                 lista.append(v)
         lista += self.sv_objetivos(todos)                        # en un servidor, también los otros jugadores
         lista.sort(key=lambda e: e.dist(x, y))
@@ -313,7 +316,7 @@ class Combate:
         if o is None or (not fuego and o.dist(x, y) > a["alcance"]):
             cand = [e for e in self._objetivos(False) if e.dist(x, y) <= a["alcance"]]
             if not cand and not fuego:
-                cand = [p for p in self.personas if not p.muerto and p.tipo not in ("aliado", "perro") and p.dist(x, y) <= a["alcance"]]
+                cand = [p for p in self.personas if not p.muerto and p.tipo not in ("aliado", "perro") and p.dist(x, y) <= a["alcance"] and not caos.excluir_peaton(self, p)]
             if cand and (self.cfg["punteria"] == "completa" or not fuego):
                 o = cand[0]
                 if fuego:
@@ -329,6 +332,8 @@ class Combate:
                 self.mira_fallo(a)
                 return
         if o is None:
+            if not fuego:
+                caos.golpe_a_mano(self, a, x, y)                 # nadie a tu alcance: el vehículo que tienes pegado (caos.py, 1.8.4, issue 92)
             return
         d = self.dist_tiro(o, x, y)                              # volando, la altura también cuenta
         if d > a["alcance"]:
@@ -356,7 +361,9 @@ class Combate:
         if self.cfg["aviso_acierto"]:                        # has dado: un toque agudo y un golpe corto en el mando
             self.son("tono_objetivo", cat="interfaz", vol=0.45, tono=self.tono_acierto(o, a["dano"]))      # más agudo cuanto menos le queda, con su opción
             self.app.vibrar(0.15, 0.8, 90)
-        if isinstance(o, Vehiculo):
+        if isinstance(o, Vehiculo) and caos.vehiculo_herido(self, o, a, fuego):      # uno de la calle: chapa, cristales, quien va dentro y la ley (caos.py)
+            pass
+        elif isinstance(o, Vehiculo):
             self.son("bala_impacto", xy=(o.x, o.y), ref=10, maxd=150)
             self.danar_vehiculo(o, a["dano"] * 0.55)
         else:
@@ -547,6 +554,7 @@ class Combate:
             if p.tipo == "civil":
                 self.cm_suceso("atropello" if atropello else "homicidio", p.x, p.y, victima=p)      # pruebas, rumores, familia... (crimen_memoria.py)
                 self.delito(3 if atropello else 4, tr("atropello") if atropello else tr("homicidio"))
+                caos.peaton_muere(self, p, atropello)            # la fama y la conciencia (caos.py)
                 self.decir(tr("Has atropellado a un peatón.") if atropello else tr('{nombre} cae al suelo.').format(nombre=(p.nombre)))
             elif p.tipo == "policia":
                 de_aliado = getattr(self, "_dano_aliado", None)  # lo ha abatido uno de los tuyos: te cae la parte que toca (foro_183c.py)
@@ -593,7 +601,8 @@ class Combate:
             if not getattr(p, "agresor", False):                 # le has dado tú primero: ya no vale decir que fue defensa propia
                 p.provocado = True
             if p.tipo == "civil":
-                self.asustar(p, 12, grito=0.0)
+                if not caos.peaton_herido(self, p, dano, atropello):     # cada cual reacciona a su manera (caos.py, 1.8.4, issue 92)
+                    self.asustar(p, 12, grito=0.0)
                 self.cm_suceso("agresion", p.x, p.y, victima=p)  # rumores y familia (crimen_memoria.py)
                 if not (self.es_agresor(p) and not getattr(p, "provocado", False)):      # 1.8.4, foro: devolverle el golpe a quien te ha pegado primero es defensa propia
                     self.delito(2, tr("agresión"))
@@ -662,6 +671,7 @@ class Combate:
     def explotar(self, v):
         j = self.j
         x, y = v.x, v.y
+        caos.al_explotar(self, v)                                # un coche de la calle que has destrozado: el incendio y quien iba dentro (caos.py)
         self.son("explosion", xy=(x, y), ref=30, maxd=400)
         self.app.vibrar(1.0, 1.0, 600)
         if self.es_mio(v):
@@ -1026,6 +1036,12 @@ class Combate:
                 if self.agente_detiene(p, d, dt):
                     return
                 continue
+            if p.tipo == "policia":                              # en un golpe, te quieren coger con vida (policia_golpes.py, 1.8.4, issue 90)
+                r = self.pd_agente(p, d, dt)
+                if r == "fin":
+                    return
+                if r:
+                    continue
             if d < 32 and not getattr(p, "agresor", False):
                 # Viene a por ti sin que le hayas tocado: no hay que esperar al primer navajazo para que defenderse sea
                 # defensa propia. Antes, si disparabas tú primero a quien se te echaba encima, el delito era tuyo.
@@ -1280,6 +1296,8 @@ class Combate:
             j.dinero -= extra
             multa += extra
             j.cargos_helicoptero = 0
+        caos_euros, caos_txt = caos.al_detener(self)           # los destrozos que te reclama la aseguradora (caos.py, 1.8.4)
+        multa += caos_euros
         c = self._reaparecer("comisaria")
         j.agachado = False
         self.pasar_horas(horas)
@@ -1292,12 +1310,16 @@ class Combate:
         self.son("celda", cat="interfaz")
         j.ciudadania = max(0.0, j.ciudadania - 5)
         if juez:                                                 # el calabozo, el juez de guardia, la fianza o la cárcel (justicia.py)
+            if caos_txt:
+                self.decir(caos_txt.strip())
             return self.jus_tras_detencion(c, nivel, quitadas, requisado, robados, cargos, fin)
         self.hon_antecedente(1 if nivel <= 2 else 2 if nivel == 3 else 3, tr('Detención con búsqueda de nivel {max}').format(max=(max(1, nivel))) + (tr(", con ingreso en prisión") if nivel >= 4 else ""))
         if dura:
             texto = (tr('Te entregas con las manos arriba y nadie dispara. Te esposan y te llevan a {nombre}. Con nivel de búsqueda {nivel} no hay trato que valga: sales {horas} horas después, con {multa} euros menos y sin tus armas de fuego').format(nombre=(c.nombre), nivel=(nivel), horas=(horas), multa=(multa)) + (tr(", ni las demás armas, ni el chaleco") if todas else "") + tr('. Son las {hora_txt}.').format(hora_txt=(self.hora_txt())))
         else:
             texto = tr('Te esposan y te llevan a {nombre}. Tras una noche en el calabozo sales con {multa} euros menos de multa y sin tus armas de fuego. Son las {hora_txt}.').format(nombre=(c.nombre), multa=(multa), hora_txt=(self.hora_txt()))
+        if caos_txt:
+            texto += caos_txt                                    # lo que reclamaba la aseguradora por tus destrozos (caos.py)
         if cargos:
             texto += tr(' En la multa van {v} que derribaste.').format(v=(tr('el helicóptero') if cargos == 1 else tr('los {cargos} helicópteros').format(cargos=(cargos))))
         if quitado:

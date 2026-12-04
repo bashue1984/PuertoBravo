@@ -36,6 +36,8 @@ TECLAS = {
         (tr("Control G"), tr("recupera el último destino o desvío que quitaste con Mayúsculas G, sin tener que buscarlo otra vez. Si ahora vas a otro sitio, entra como desvío")),
         ("M", tr("abre el móvil: misiones, lugares, explorador de mapa, marcadores, servicios, habilidades, logros, propiedades y estadísticas. En Vida, reputación y consecuencias "
               "está cómo te ve la ciudad, cómo te ve la calle y qué ganas o pierdes por ello, con tus antecedentes, tu contrato, tus estudios, tus negocios y lo que te van a cobrar")),
+        (tr("Mayúsculas M"), tr("abre el ordenador portátil, si tienes uno: las mismas aplicaciones que el móvil, cada una en el aparato que elijas en «Aplicaciones de tus aparatos». "
+                             "Gasta batería y se carga en casa o en un sitio con enchufe. Al volante con el vehículo en marcha o corriendo, no; andando, te paras. Se compra en algunas tiendas y bazares")),
         (tr("Intro"), tr("interactuar: entrar en un lugar, empezar una misión, recoger un objeto o hablar")),
         ("F", tr("subir a un vehículo o bajarte. También a un tranvía parado en su parada o al tren parado en la estación, para llevártelo")),
         (tr("Mayúsculas F"), tr("en un servidor, sacar a otro jugador de su vehículo y quedártelo: tiene que ir despacio y estar a tu lado")),
@@ -343,6 +345,10 @@ TECLAS_TALLER = [
     ("E", tr("subir o bajar el coche en el elevador")),
     ("H", tr("la estantería de las herramientas: al moverte suena cada una, e Intro la coge")),
     ("P", tr("la estantería de las piezas")),
+    ("G", tr("devolver la herramienta que llevas en la mano a su sitio en la estantería, o a tu caja")),
+    ("B", tr("el banco o el carrito: dejar ahí la herramienta de la mano, o coger una que dejaste. Lo que queda fuera al acabar lo ve el jefe, y a domicilio se pierde")),
+    ("O", tr("al acabar los coches del turno, pedir horas extra: un coche más, pagado aparte, si el cansancio te deja")),
+    (tr("4, ya montado"), tr("repasar el vano del motor por si te dejas una herramienta dentro antes de probarlo")),
     ("A", tr("en un servidor, los avisos de avería de otros jugadores: aceptar uno acaba el turno y el GPS te lleva hasta el coche")),
     ("J", tr("en un servidor, unirte a un compañero de turno con la reparación grande del coche de otro jugador")),
     (tr("Tabulador"), tr("cómo vas: el coche, la fase y los coches que quedan")),

@@ -110,6 +110,7 @@ from .mundo_cuenta import MundoCuenta
 from .poder import Poder
 from .politica import Politica
 from .foro_banda import ForoBanda
+from .policia_golpes import PoliciaGolpes      # la policía en los golpes (1.8.4, issue 90): va la primera, para mirarse antes que lo de siempre
 
 UMBRAL_ESTRELLAS = [1, 4, 8, 13, 20]
 
@@ -155,7 +156,7 @@ def migrar(d):
     return d
 
 
-class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3, Adultos, Vida, Online, EnLinea, Charla, Intimidad, Necesidades, Azar, Combustible, Realismo, MisVehiculos, Calle, Guerra,
+class Partida(PoliciaGolpes, Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3, Adultos, Vida, Online, EnLinea, Charla, Intimidad, Necesidades, Azar, Combustible, Realismo, MisVehiculos, Calle, Guerra,
               Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado,
               Alquiler, Mochila, Bolsa, Capo, Imperio, Persecucion, Recompensas, Tuneo, Acrobacias, Escuelas, Pecios, Limpieza, Tactica, Defensa, Iglesias, Estadio, Universidad, Biblioteca, TrabajosMundo, Museos, Justicia, Talleres, TallerRed, SocialRed, BandaPropia, VehiculosCalle, VidaProtagonista,
               Ceder, Divorcio, RoboGuardias, Trucos, Detenidos, Astillero, Espectaculos, Funeraria, Aliento, Motos, Pasajeros,
@@ -171,6 +172,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.datos = app.datos
         self.mapas = app.mapas
         __import__("juego.mudanza", fromlist=["x"]).limpiar_mapas(self.mapas)     # la casa de la pareja de otra partida, fuera (mudanza.py)
+        __import__("juego.constructor", fromlist=["x"]).limpiar_mapas(self.mapas)  # las parcelas y edificios de otra partida, fuera (constructor.py, issue 91)
         self.lugares = {l.id: l for m in self.mapas.values() for l in m.lugares.values()}
         M.Lugar.cambiado = self.barrio_cambiado                 # los lugares que nombran a la banda del barrio preguntan si sigue mandando
         self.mundo = app.mundo
@@ -734,6 +736,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         # una partida anterior a la vida con consecuencias: empieza en neutro, con su periodo de gracia y su aviso, una vez
         self._hon_cargada = not self.j.honra.get("v") and (len(self.j.propiedades) > 1 or self.dia > 2)
         self.mud_colocar()                                       # si vives en casa de tu pareja, su casa vuelve a estar en el mapa (mudanza.py)
+        __import__("juego.constructor", fromlist=["x"]).colocar(self, forzar=True)     # tus parcelas, tus obras y tus edificios, en el mapa (constructor.py, issue 91)
 
     def saltos_por_tierra(self, origen, destino):
         """Cuántas localidades hay que cruzar por carretera para ir de una a otra: 1 si son vecinas. None si hay mar por medio."""
@@ -1052,6 +1055,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         elif k == pygame.K_F9:
             from .pantallas import ExploradorMapa
             self.app.abrir(ExploradorMapa(self.app, self))
+        elif k == pygame.K_m and mayus:
+            __import__("juego.portatil", fromlist=["x"]).abrir(self)      # el ordenador portátil (portatil.py, 1.8.4)
         elif k == pygame.K_m:
             self.app.son("movil")
             mj.movil(self)
@@ -2461,6 +2466,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_mundo_cuenta(dt)                         # la calma, los buenos días, el tiempo, las fiestas y sus carteristas (mundo_cuenta.py, 1.8.3)
         self.actualizar_politica(dt)                             # las cámaras del puerto, si las ha puesto el ayuntamiento (politica.py, 1.8.3)
         __import__("juego.epocas", fromlist=["x"]).actualizar(self, dt)      # la gente se fija en lo que no es de su época (epocas.py, 1.8.4)
+        __import__("juego.mecanico_mas", fromlist=["x"]).actualizar(self, dt)   # llamadas de mecánico a domicilio y chapuzas (mecanico_mas.py, 1.8.4)
+        __import__("juego.caos", fromlist=["x"]).actualizar(self, dt)        # humos, dueños que salen, denuncias y quien te la tiene jurada (caos.py, 1.8.4)
         self.actualizar_vida_prot(dt)                            # lo que comenta la gente de tu aspecto y tus otros protagonistas en la calle
         self.actualizar_trucos(dt)                               # lo que se mueve solo con los trucos puestos (trucos_mundo.py)
         self.actualizar_estadio(dt)                              # el público del Municipal cuando juega en casa el Atlético (estadio.py)
@@ -2478,6 +2485,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_reacciones(dt)
         self.actualizar_convivencia(dt)
         self.actualizar_mudanza(dt)                              # en los mapas, solo la casa de tu pareja que conoces (mudanza.py, issue 83)
+        __import__("juego.constructor", fromlist=["x"]).actualizar(self, dt)      # las oficinas, los solares y lo que has construido, en los mapas (constructor.py, issue 91)
         self.actualizar_agente(dt)
         self.actualizar_honrado(dt)
         self.actualizar_imperio(dt)                              # el viaje del contrabando y los pedidos de exportación (imperio.py)
@@ -2589,6 +2597,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.dia_mascotas()                                      # alguien pierde su gato o su perro y lo cuenta en El Muelle (mascotas.py)
         self.dia_social_foro()                                   # el coche de tu pareja, los sueños de la gente y tus contactos de la cárcel (social_foro.py)
         self.dia_foro_banda()                                    # el precio de la protección, los vehículos prestados y la reserva de la policía (foro_banda.py)
+        __import__("juego.caos", fromlist=["x"]).dia(self)       # la carta de la aseguradora por tus destrozos (caos.py, 1.8.4)
         self.dia_familia_peligro()                               # tu vida delictiva pone en peligro a los tuyos: la amenaza que crece y el plazo (familia_peligro.py)
         self.dia_golpes_oficios()                                # los recados de los vecinos, la caja de los sitios recuperados y la carrera de esta noche (golpes_oficios.py)
         self.dia_mente()                                         # los pensamientos, los hábitos, las secuelas y el diario (mente.py, 1.8.3)
@@ -2607,6 +2616,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.dia_intimidad()
         self.dia_convivencia()
         self.dia_mudanza()                                       # su propuesta de mudarte a su casa, los gastos y sus normas (mudanza.py, issue 83)
+        __import__("juego.constructor", fromlist=["x"]).dia(self)      # tus obras: permisos, materiales, obreros, el inspector, averías, pisos y alquileres (issue 91)
         self.dia_alquiler()
         self.dia_seguro()
         self.dia_capo()                                          # tu gente, tus laboratorios, tus casas y el gestor (capo.py)
@@ -2748,7 +2758,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                         extra = " " + self.pista_de_llegada(nuevo)
                     elif nuevo.tipo in ("muelle", "embarcadero", "estacion", "pesca"):
                         extra = tr(" Pulsa Intro.")
-                    elif nuevo.tipo != "monumento" or self.es_iglesia_activa(nuevo) or self.es_ciudad_activa(nuevo) or self.es_trabajo_mundo(nuevo) or self.es_museo_activo(nuevo) or self.es_juzgado_activo(nuevo):
+                    elif nuevo.tipo != "monumento" or self.es_iglesia_activa(nuevo) or self.es_ciudad_activa(nuevo) or self.es_trabajo_mundo(nuevo) or self.es_museo_activo(nuevo) or self.es_juzgado_activo(nuevo) or self.alc_es_despacho(nuevo):
                         extra = tr(" Pulsa Intro para entrar.")
                     self.decir(nuevo.nombre + "." + extra)
         # objetos: bucle localizador y recogida automática del dinero

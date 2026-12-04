@@ -503,6 +503,10 @@ ESQUEMAS = {
         c("victorias_tope", tr("Victorias que cuentan para subir el premio y la dureza"), "entero", tr("Pasadas esas victorias, el premio y la dureza del rival ya no suben más. De serie, 10."), minimo=0, defecto=10),
         c("deportivo", tr("Es un combate deportivo"), "si_no", tr("Con sí, que es lo normal, tumbar a los rivales no es delito ni baja tu prestigio entre los vecinos. "
           "Con no, es una pelea ilegal: cada rival que cae cuenta como una agresión si alguien lo ve."), defecto=True),
+        c("prestigio", tr("Prestigio que da ganar, si es deportivo"), "decimal", tr("Reconocimiento entre los vecinos por cada victoria (issue 96). Una pelea ilegal da fama en la calle, como cualquier encargo."), minimo=0, maximo=20, defecto=1),
+        c("forma", tr("Forma física que da ganar, si es deportivo"), "decimal", tr("Puntos de forma física, sobre cien, con la opción de que el cuerpo cambie."), minimo=0, maximo=20, defecto=2),
+        c("fama", tr("Fama en la calle que da ganar, si es deportivo"), "decimal", tr("De serie, cero: el deporte reglado no da fama en la calle."), minimo=0, maximo=20, defecto=0),
+        c("frases_victoria", tr("Al ganar, si es deportivo"), "textos", tr("Una por línea; se dice una al azar. Hueco: {n}, las victorias que llevas.")),
         c("ayuda", tr("Explicación"), "largo", tr("Lo que se oye con la ayuda de la opción."))]},
     "ajuste_combustible": {"titulo": tr("Combustible"), "resumen": lambda d: tr('Litro a {get} euros').format(get=(d.get('precio_litro', '?'))), "campos": [
         c("id", tr("Identificador"), req=True, defecto="general", ayuda=tr("Déjalo en general: solo se usa el primero.")),
@@ -1670,6 +1674,8 @@ from . import esquema_justicia     # noqa: E402  (el juicio y la cárcel, 1.8.1:
 esquema_justicia.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_talleres     # noqa: E402  (el oficio de mecánico y tu taller, issue 72: números y frases, talleres, averías, herramientas, piezas, clientes, máquinas y tareas)
 esquema_talleres.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_mecanico_mas  # noqa: E402  (1.8.4, issue 89: medio turno, noche, horas extra, trabajos sueltos, a domicilio, chapuzas y tu caja)
+esquema_mecanico_mas.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_tactica      # noqa: E402  (información táctica y mercado negro, 1.8.1: números y frases, lo que se ve en los coches, mercancías, contactos y barrios; y los muebles del alquiler)
 esquema_tactica.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_banda_propia  # noqa: E402  (tu banda como organización, issue 73: números y frases, rangos y sedes)
@@ -1710,6 +1716,8 @@ from . import esquema_mudanza  # noqa: E402  (1.8.3, issue 83: mudarte a casa de
 esquema_mudanza.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_familia_peligro  # noqa: E402  (1.8.3, issue 83: tu familia en peligro: riesgo, avisos, secuestros y rescates)
 esquema_familia_peligro.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_familia_vida  # noqa: E402  (1.8.4, issue 96: las salidas en familia y la vida de los hijos adultos)
+esquema_familia_vida.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_foro_banda  # noqa: E402  (1.8.3: tu banda y tu placa: precio de la protección, préstamos, tareas a varios, antiguo dueño, reserva, avisos y duración del día)
 esquema_foro_banda.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_social_foro  # noqa: E402  (1.8.3: que te lleve alguien que conoces, el coche de tu pareja, los sueños de la gente, dormir en la calle y tus contactos de la cárcel)
@@ -1718,6 +1726,16 @@ from . import esquema_epocas  # noqa: E402  (1.8.4: las épocas: la época de ar
 esquema_epocas.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_joyeria  # noqa: E402  (1.8.4, foro: la joyería, sus materiales y sus piezas; y el tipo de lugar «joyeria» con su seguridad)
 esquema_joyeria.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
+from . import esquema_constructor  # noqa: E402  (1.8.4, issue 91: el modo constructor: parcelas, oficinas, edificios, estancias, obra, materiales y planos)
+esquema_constructor.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_policia_golpes  # noqa: E402  (1.8.4, issue 90: la policía en los golpes: cerco, negociador, medios para detenerte, cuándo disparan a matar y el castigo)
+esquema_policia_golpes.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_caos  # noqa: E402  (1.8.4, issue 92: el caos: destrozar vehículos y atacar a la gente, con sus consecuencias)
+esquema_caos.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_portatil  # noqa: E402  (1.8.4: el ordenador portátil: números, frases, reparto de las aplicaciones, modelos y tiendas)
+esquema_portatil.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_alcaldia  # noqa: E402  (1.8.4, issue 87: ser alcalde o alcaldesa: localidades, grupos, promesas, presupuesto, ordenanzas, obras, crisis, asuntos, corrupción y prensa)
+esquema_alcaldia.aplicar(ESQUEMAS, SECCIONES)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

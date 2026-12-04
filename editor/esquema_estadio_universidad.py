@@ -122,7 +122,8 @@ _NUM_UNI = {
 _ENT_UNI = ("abre", "cierra", "clase_desde", "clase_hasta", "preguntas_examen", "recuperar_dias", "beca_renta", "fiesta_dia", "fiesta_hora", "atajo_ascenso")
 _FR_UNI = {
     "lugares": (tr("Lugares que son la universidad"), tr("identificadores de lugar")), "frases_entrar": (tr("Al entrar"), ""),
-    "frases_cerrada": (tr("Está cerrada"), "{abre}"), "frases_clase_entra": (tr("Empieza la clase"), "{profesor} y {asignatura}"),
+    "frases_cerrada": (tr("Está cerrada"), "{abre}"),
+    "frases_fuera_horario": (tr("Ahora no hay clase (fuera de horario)"), "{desde}, {ultima} (la hora a la que empieza la última clase) y {acaba}"), "frases_clase_entra": (tr("Empieza la clase"), "{profesor} y {asignatura}"),
     "frases_clase_fin": (tr("Acaba la clase"), "{profesor}"), "frases_apuntes": (tr("Tomas apuntes"), ""), "frases_preguntar": (tr("Preguntas"), "{profesor}"),
     "frases_charlar": (tr("Charlas con un compañero"), "{companero}"), "frases_numero": (tr("Un compañero te da su número"), "{companero}"),
     "frases_dormir": (tr("Te duermes"), ""), "frases_examen_entra": (tr("Empieza el examen"), "{asignatura} y {profesor}"),
@@ -215,8 +216,13 @@ ESQUEMAS = {
         c("jornada_paga", tr("Lo que paga ese trabajo"), "entero", minimo=0, maximo=100000),
         c("asignaturas", tr("Asignaturas, en orden"), "textos", tr("Una por línea."), req=True),
         c("profesores", tr("Profesores"), "textos", tr("Uno por línea, con su artículo: la profesora Ibáñez.")),
-        c("lecciones", tr("Lo que explican en clase"), "textos", tr("Una por línea; en cada clase se dicen dos. Huecos: {profesor} y {asignatura}.")),
+        c("lecciones", tr("Lo que explican en clase, en general"), "textos", tr("Una por línea. Se usan en las asignaturas que no tienen sus propios temas. Huecos: {profesor} y {asignatura}.")),
+        c("temas", tr("Los temas de cada asignatura"), "lista", tr("Lo que se explica en clase de cada asignatura. En cada clase se cuentan unas cuantas (la opción Lecciones por clase), sin repetir hasta haberlas oído todas."),
+          sub="tema_asignatura"),
         c("preguntas", tr("Preguntas de examen"), "lista", tr("En cada examen salen unas cuantas al azar."), sub="pregunta_examen")]},
+    "tema_asignatura": {"titulo": tr("Temas de una asignatura"), "resumen": lambda d: tr("{a}: {n} lecciones").format(a=d.get("asignatura", "?"), n=len(d.get("lecciones") or [])), "campos": [
+        c("asignatura", tr("Asignatura"), req=True, ayuda=tr("Su nombre, tal como está en la lista de asignaturas de la carrera.")),
+        c("lecciones", tr("Lecciones"), "textos", tr("Una por línea: lo que explica el profesor. Huecos: {profesor} y {asignatura}."), req=True)]},
     "pregunta_examen": {"titulo": tr("Pregunta de examen"), "resumen": lambda d: str(d.get("pregunta", "?")), "campos": [
         c("pregunta", tr("Pregunta"), req=True), c("opciones", tr("Respuestas"), "textos", tr("Una por línea. Se dicen en otro orden en cada examen."), req=True),
         c("correcta", tr("Cuál es la buena"), "entero", tr("La primera es la 0, la segunda la 1..."), minimo=0, maximo=20, defecto=0)]},

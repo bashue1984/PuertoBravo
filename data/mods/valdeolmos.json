@@ -384,6 +384,7 @@
    "precio": 950,
    "balas": 12,
    "precio_balas": 70,
+   "epoca": "siempre",
    "desc": "Dos cañones, largo alcance para ser escopeta y un retroceso que se nota."
   },
   {

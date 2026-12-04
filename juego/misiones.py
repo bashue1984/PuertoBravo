@@ -1669,6 +1669,8 @@ class Misiones:
         self.cambiar_animo(4 if m.get("repetible") else 8)
         if m.get("honrada"):                                     # el buen camino da prestigio entre los vecinos, no fama en la calle
             self.hon_mision_completada(m)
+        elif m.get("club"):                                      # un combate del gimnasio: es deporte, no calle (issue 96, extras2.py)
+            self.combate_club_ganado(m)
         else:
             self.cambiar_reputacion(1 if m.get("repetible") else 2)
         for pid, n in (r.get("afinidad") or {}).items():

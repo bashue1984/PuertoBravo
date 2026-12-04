@@ -216,7 +216,7 @@ def cupo(j):
     if not j.territorios:
         return 0
     s = sede(j)
-    n = AJ.entero("cupo_base") + int(round(AJ("por_barrio") * len(j.territorios))) + (s["plazas"] if s else 0) + plazas_fama(j)
+    n = AJ.entero("cupo_base") + int(round(AJ("por_barrio") * len(j.territorios))) + (s["plazas"] if s else 0) + plazas_fama(j) + __import__("juego.constructor", fromlist=["x"]).plazas_banda(j)      # tus escondites construidos (issue 91)
     return max(1, min(tope(), n))
 
 

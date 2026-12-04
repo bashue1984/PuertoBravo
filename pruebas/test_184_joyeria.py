@@ -259,6 +259,7 @@ def _pareja(p):
 def test_regalar_una_joya_grabada_con_su_nombre_acerca_mas(robot):
     p = _partida(robot)
     pers, r = _pareja(p)
+    p.cfg["gustos_cumples"] = False          # sin gustos: a veces le disgustan las joyas, al azar, y el regalo resta
     p.j.dinero = 100000
     a = J.comprar_pieza(p, _joyeria(p), "sortija", "plata")
     b = J.comprar_pieza(p, _joyeria(p), "sortija", "plata")

@@ -375,7 +375,7 @@ def crear(ARMAS, VEHICULOS, SUSTANCIAS, clon):
          "pasos": [D(("El socorrista", "Tengo a un señor con un golpe de calor en la arena y el botiquín de la caseta vacío. Corre a la farmacia y luego ven a la playa.")),
                    {"tipo": "recoger", "lugar": "oc_farmacia", "objeto": "el suero y las compresas", "limite": 150, "texto": "Recoge el suero en la Farmacia del Cauce. Tienes dos minutos y medio."},
                    {"tipo": "ir", "lugar": "oc_playa", "radio": 45, "limite": 150, "texto": "Llévalo a la Playa de las Palmeras."},
-                   {"tipo": "ir", "lugar": "oc_hospital", "limite": 150, "texto": "Acompaña al señor al Hospital de la Bahía."},
+                   {"tipo": "escoltar", "lugar": "oc_playa", "destino": "oc_hospital", "persona": "el señor del golpe de calor", "limite": 150, "texto": "Acompaña al señor al Hospital de la Bahía."},
                    D(("El socorrista", "Ha llegado consciente, y eso es gracias a ti. El ayuntamiento paga poco, pero paga."))],
          "recompensa": {"dinero": 400}},
         {"id": "och4", "titulo": "La colecta de las fuentes", "capitulo": 44, "contacto": "El concejal", "lugar": "oc_ayuntamiento", "requiere": ["och2", "och3"],

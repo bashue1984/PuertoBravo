@@ -566,6 +566,7 @@
    "precio": 900,
    "balas": 6,
    "precio_balas": 60,
+   "epoca": "siempre",
    "desc": "Un solo arpón por disparo y tarda en recargar, pero casi no hace ruido y donde da, se queda."
   },
   {

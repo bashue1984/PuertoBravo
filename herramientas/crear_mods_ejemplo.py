@@ -796,6 +796,9 @@ DECISIONES = {
                   "El hombre no discute el precio. Tiene el dinero preparado.", {"dinero": 2500, "fama": -4, "animo": -4, "renta": 300})),
 }
 
+# Misiones en las que la escena de cierre va antes de decidir: lo que se cuenta en ella no depende de la decisión.
+ESCENA_ANTES = {"voo1", "ocs6"}
+
 # Las dos ramas que abre esa decisión en Bahía del Ocaso, cada una con su final.
 RAMAS = {
     "bahia_del_ocaso.json": [
@@ -837,7 +840,13 @@ def escribir(nombre, crudo):
     for mi in crudo.get("misiones", []):
         paso = DECISIONES.get(mi.get("id"))
         if paso and not any(x.get("tipo") == "decision" for x in mi["pasos"]):
-            mi["pasos"].insert(len(mi["pasos"]) - 1, paso)
+            if mi["id"] in ESCENA_ANTES:                 # la escena va antes y se decide al final
+                mi["pasos"].append(paso)
+            else:                                        # la escena final solo si se cumple lo encargado (la primera opción)
+                fin = mi["pasos"][-1]
+                mi["pasos"].insert(len(mi["pasos"]) - 1, paso)
+                if fin.get("tipo") == "dialogo":
+                    fin["si_clave"], fin["si_opcion"] = paso["clave"], 1
     from editor import modelo
     mod = modelo.Mod.desde_crudo(crudo)
     ruta = os.path.join(rutas.carpeta_data("mods"), nombre)

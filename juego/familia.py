@@ -693,6 +693,7 @@ class Familia:
             if isinstance(r, dict) and m["carino"] > 0:
                 r["afinidad"] = min(100, int(r.get("afinidad", 0)) + 1)       # a tu pareja le gusta verte con vuestro hijo
         self.j.stats["momentos_hijos"] = self.j.stats.get("momentos_hijos", 0) + 1
+        __import__("juego.familia_vida", fromlist=["x"]).al_momento(self, h, m)     # lo que deja en cómo crece (issue 96)
         if m["minutos"]:
             self.pasar_horas(m["minutos"] / 60.0)
         self.cambiar_animo(2)
@@ -975,6 +976,7 @@ class Familia:
                 h.pop("mentira", None)
                 h["carino"] = max(0.0, h["carino"] - AJ("mentira_pillada_carino"))
                 self.decir(frase("frases_mentira_pillada", h))
+        __import__("juego.familia_vida", fromlist=["x"]).al_dia(self)       # cómo crecen y la vida de los hijos adultos (issue 96)
         if cobra:
             f["gasto_prox"] = self.dia + AJ.entero("gasto_dias")
             if gasto:

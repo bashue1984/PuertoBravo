@@ -1,0 +1,207 @@
+{
+  "nota": "El arte de crear caos (1.8.4, issue 92): golpear y destrozar vehículos y atacar a la gente de la calle, con sus consecuencias. Los números y las frases de juego/caos.py. Los porcentajes van de 0 a 100. En las frases, {quien} y {Quien} es quien reacciona (un hombre, una mujer o su nombre), {coche} el vehículo, {euros} una cantidad; {o}, {el}, {lo} y {h:él|ella} cambian si quien reacciona es hombre o mujer, y [o|a] si lo eres tú.",
+  "caos": [
+    {
+      "id": "general",
+      "factor_punos": 0.35,
+      "factor_cuerpo": 0.8,
+      "factor_bala": 0.55,
+      "margen_coche": 2,
+      "fijar_aparcados_metros": 40,
+      "mano_prob": 30,
+      "mano_dano": 3,
+      "cristal_prob_punos": 12,
+      "cristal_prob": 35,
+      "cristal_prob_bala": 25,
+      "cristales": 4,
+      "alarma_prob": 35,
+      "alarma_segundos": 20,
+      "humo_pct": 30,
+      "danos_pct_valor": 60,
+      "precio_serie": 6000,
+      "leve_euros": 400,
+      "puntos_leve": 0.8,
+      "puntos_grave": 2,
+      "puntos_incendio": 3.5,
+      "puntos_patrulla": 3,
+      "puntos_ocupante": 4,
+      "puntos_denuncia": 1.5,
+      "conductor_huye": 40,
+      "conductor_baja": 25,
+      "conductor_ataca": 20,
+      "conductor_llama": 15,
+      "conductor_bate_prob": 25,
+      "con_arma_valor": 20,
+      "huye_vel": 16,
+      "dueno_prob": 40,
+      "dueno_alarma_prob": 30,
+      "dueno_min": 5,
+      "dueno_max": 14,
+      "dueno_radio": 70,
+      "dueno_encara": 35,
+      "dueno_llama": 45,
+      "dueno_graba": 20,
+      "llamada_segundos": 25,
+      "peaton_huye": 50,
+      "peaton_defiende": 20,
+      "peaton_auxilio": 30,
+      "valiente_caracter": 60,
+      "mayor_edad": 68,
+      "rendirse_pct": 35,
+      "herido_pct": 50,
+      "herido_prob": 45,
+      "intervenir_prob": 25,
+      "intervenir_radio": 22,
+      "graban_prob": 30,
+      "denuncia_victima_prob": 65,
+      "reconocer_prob": 40,
+      "seguro_pct": 100,
+      "fama_vehiculo": 0.5,
+      "fama_peaton": 1,
+      "fama_quemado": 2,
+      "prestigio_vehiculo": 1,
+      "prestigio_peaton": 2,
+      "sospecha_vehiculo": 3,
+      "sospecha_peaton": 5,
+      "estres_vehiculo": 2,
+      "estres_peaton": 4,
+      "conciencia_prob": 50,
+      "conciencia_cada": 90,
+      "rencor_prob": 35,
+      "rencor_dias": 10,
+      "rencor_max": 8,
+      "rencor_cada": 25,
+      "rencor_encuentro_prob": 12,
+      "rencor_encara": 50,
+      "suave": 0.5,
+      "dura": 1.6,
+      "valientes_factor": 2,
+      "aviso_cada": 6,
+      "frases_abollado": [
+        "{coche}: la chapa, abollada.",
+        "{coche} ya tiene la puerta hundida."
+      ],
+      "frases_destrozado": [
+        "{coche}: sin lunas y con la chapa destrozada.",
+        "A {coche} ya no le queda un cristal sano."
+      ],
+      "frases_humo": [
+        "{coche} echa humo por el capó: un poco más y arde.",
+        "Sale humo del motor de {coche}."
+      ],
+      "frases_alarma": [
+        "¡Salta la alarma de {coche}!",
+        "La alarma de {coche} empieza a aullar."
+      ],
+      "frases_mano": [
+        "Te duelen los nudillos: la chapa es más dura que tu mano.",
+        "Un pinchazo en la muñeca. Pegarle a un coche con los puños duele."
+      ],
+      "frases_conductor_huye": [
+        "{h:El conductor|La conductora} pisa a fondo y se larga de allí.",
+        "Un acelerón y {h:el conductor|la conductora} sale huyendo."
+      ],
+      "frases_conductor_baja": [
+        "{h:El conductor|La conductora} abre la puerta, salta del coche y echa a correr.",
+        "{h:El conductor|La conductora} deja el coche en mitad de la calle y huye a pie."
+      ],
+      "frases_conductor_ataca": [
+        "{h:El conductor|La conductora} se baja hech{o} una furia: «¡Te vas a enterar!».",
+        "Se abre la puerta de golpe: {h:el conductor|la conductora} viene a por ti."
+      ],
+      "frases_conductor_llama": [
+        "{h:El conductor|La conductora} echa el seguro y llama a la policía sin quitarte ojo.",
+        "Desde dentro del coche, {h:el conductor|la conductora} te mira y marca un número en el móvil."
+      ],
+      "frases_dueno_sale": [
+        "{Quien} sale corriendo de un portal: es {h:el dueño|la dueña} de {coche}.",
+        "{Quien} se asoma a la calle gritando: {coche} es suyo."
+      ],
+      "frases_dueno_encara": [
+        "«¡Mi coche!». {h:El dueño|La dueña} se te echa encima.",
+        "{h:El dueño|La dueña} no se lo piensa: viene a por ti con los puños apretados."
+      ],
+      "frases_dueno_llama": [
+        "{h:El dueño|La dueña} se queda a distancia y llama a la policía. Te ha visto bien la cara.",
+        "«¡Policía! ¡Me están destrozando el coche!», grita {h:el dueño|la dueña} al teléfono."
+      ],
+      "frases_dueno_graba": [
+        "{h:El dueño|La dueña} te graba con el móvil desde la acera.",
+        "{h:El dueño|La dueña} levanta el móvil y te saca fotos: tu cara y la matrícula de tu coche, si lo llevas."
+      ],
+      "frases_denuncia": [
+        "La llamada ha llegado a la policía: te han denunciado.",
+        "Alguien ha dado tu descripción a la policía."
+      ],
+      "frases_peaton_defiende": [
+        "{Quien} no se deja: te planta cara a puñetazos.",
+        "«¿Pero tú de qué vas?». {Quien} se revuelve y te devuelve el golpe."
+      ],
+      "frases_peaton_auxilio": [
+        "{Quien} grita: «¡Socorro! ¡Que alguien llame a la policía!».",
+        "«¡Ayuda! ¡Me están pegando!», grita {quien} mientras se aparta."
+      ],
+      "frases_peaton_rinde": [
+        "{Quien} no puede más y sale corriendo.",
+        "{Quien} se cubre la cara y huye como puede."
+      ],
+      "frases_herido": [
+        "{Quien} se queda en el suelo, malherid{o}, y pide a gritos una ambulancia.",
+        "{Quien} no se levanta: «¡Una ambulancia, por favor!»."
+      ],
+      "frases_interviene": [
+        "{Quien} se mete por medio: «¡Déjal{lo} en paz!».",
+        "{Quien} no se queda mirando: viene a por ti para defender a quien atacas."
+      ],
+      "frases_graban": [
+        "Alguien lo graba todo con el móvil desde la otra acera.",
+        "Un par de móviles en alto: te están grabando."
+      ],
+      "frases_ocupante": [
+        "{h:El conductor|La conductora} seguía dentro de {coche}. No ha salido.",
+        "Dentro de {coche} había alguien. Ya no."
+      ],
+      "frases_conciencia": [
+        "¿Y eso para qué? No te había hecho nada.",
+        "Mañana alguien tendrá que pagar esto. Y no vas a ser tú.",
+        "Te miraba con miedo. ¿Es eso lo que querías?",
+        "Lo que rompes hoy, mañana lo arregla otro."
+      ],
+      "frases_seguro": [
+        "Una carta de la aseguradora de {quien}: han pagado los destrozos y te reclaman {euros} euros. Si te detienen, se cobrará con la multa.",
+        "La aseguradora del vehículo que destrozaste sabe quién eres: te reclama {euros} euros por la reparación."
+      ],
+      "frases_indemnizacion": [
+        " Además, pagas {euros} euros por los destrozos que reclamaba la aseguradora.",
+        " Y te cobran {euros} euros de los daños que causaste."
+      ],
+      "frases_rencor_aparece": [
+        "{Quien} te reconoce en la calle: «¡Tú! ¡Tú eres quien me {que}!».",
+        "{Quien} se para en seco al verte. Te reconoce: eres quien le {que}."
+      ],
+      "frases_rencor_encara": [
+        "Y no se queda en palabras: viene a por ti.",
+        "«Esta me la pagas», dice, y se te echa encima."
+      ],
+      "frases_rencor_denuncia": [
+        "Saca el móvil y llama a la policía delante de ti.",
+        "«Ahora mismo te denuncio». Y lo hace."
+      ],
+      "que_peaton": [
+        "pegó el otro día",
+        "dio una paliza"
+      ],
+      "que_coche": [
+        "destrozó el coche",
+        "dejó el coche hecho un desastre"
+      ],
+      "frases_solo_sin_conexion": [
+        "Destrozar vehículos y las reacciones nuevas de la gente al atacarla solo se juegan sin conexión: aquí lo arbitra el servidor."
+      ],
+      "frases_reconocido": [
+        "Te han reconocido: ya saben quién eres.",
+        "Te han visto bien la cara."
+      ]
+    }
+  ]
+}

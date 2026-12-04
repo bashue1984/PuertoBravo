@@ -190,6 +190,10 @@ def _ir_al_juzgado(robot, p):
         p.cambiar_mapa(l.mapa, l.x, l.y)
     p.j.x, p.j.y = l.x, l.y
     menus_juego.lugar(p, l)
+    m = robot.app.pila[-1]
+    ir = [o for o in getattr(m, "opciones", []) if o.texto == "Ir a los juzgados"]
+    if ir:                                    # desde la 1.8.4 el ayuntamiento es un recibidor: la alcaldía, los juzgados...
+        ir[0].accion()
     return robot.app.pila[-1]
 
 

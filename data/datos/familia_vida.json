@@ -1,0 +1,444 @@
+{
+  "nota": "Salidas en familia y la vida de los hijos adultos (1.8.4, issue 96; familia_vida.py). planes_hijos: las salidas con tus hijos (el sitio y el precio salen del plan de pareja que nombran, en adultos.json, o de sus propios lugares y precio). sucesos_salida: lo que puede pasar por el camino. crianza_hijos: lo que deja cada momento en cómo crece. ocupaciones_hijo, parejas_hijo, problemas_hijo, consejos_hijo y contactos_hijo: la vida de un hijo o una hija adulta. Huecos: {n} el nombre, {o} su terminación (o/a), {el} él o ella, {lo} lo o la, {h:él|ella} lo que cambia si es hijo o hija, [o|a] y [papá|mamá] lo que cambia si eres hombre o mujer, {pareja} y {novio} su pareja.",
+  "familia_vida": [
+    {
+      "id": "general",
+      "salida_desde": 10,
+      "salida_hasta": 21,
+      "salida_lectivo_desde": 17,
+      "precio_bebe_pct": 0,
+      "precio_nino_pct": 60,
+      "precio_adolescente_pct": 100,
+      "precio_adulto_pct": 100,
+      "camino_horas": 0.5,
+      "suceso_pct": 45,
+      "suceso_movidas_pct": 80,
+      "pareja_afinidad": 4,
+      "animo_salida": 5,
+      "carino_hermanos": 2,
+      "crianza_inicial": 50,
+      "fama_umbral": 40,
+      "fama_valores_dia": 0.6,
+      "prestigio_umbral": 50,
+      "prestigio_valores_dia": 0.4,
+      "peligro_valores_dia": 1.0,
+      "descuido_confianza_dia": 0.5,
+      "cambio_dias": 3,
+      "agitada_dias": 2,
+      "tranquila_dias": 4,
+      "avanza_pct": 40,
+      "pareja_pct": 30,
+      "problema_pct": 20,
+      "problema_tranquila": 0.4,
+      "problema_agitada": 1.8,
+      "problema_dias": 4,
+      "resuelve_pct": 20,
+      "empeora_pct": 25,
+      "noticia_carino": 40,
+      "consejo_base": 40,
+      "consejo_carino_pct": 50,
+      "consejo_ok_carino": 4,
+      "consejo_mal_carino": 3,
+      "rato_carino": 8,
+      "saber_minutos": 20,
+      "dinero_carino_cada": 100,
+      "dinero_carino_max": 12,
+      "sueldo_negocio": 350,
+      "negocio_dias": 7,
+      "negocio_carino": 6,
+      "contacto_prestigio": 50,
+      "contacto_fama": 40,
+      "contacto_carino": 4,
+      "frases_salida": [
+        "Salís de casa. {n} va delante, a ratos corriendo y a ratos volviéndose para ver si le sigues.",
+        "Os ponéis en marcha hacia {lugar}. Por el camino, {n} no para de preguntar cuánto falta."
+      ],
+      "frases_salida_adulto": [
+        "Quedas con {n} en {lugar}. Llega puntual y te da un abrazo de los de antes.",
+        "{n} te espera en la puerta de {lugar}, mirando el móvil. Lo guarda en cuanto te ve."
+      ],
+      "frases_pareja_viene": [
+        "{pareja} viene también: salís los de casa, en familia.",
+        "{pareja} se apunta en cuanto lo oye. Hoy salís todos juntos."
+      ],
+      "frases_vuelta": [
+        "Volvéis a casa a las {hora}, cansados y contentos.",
+        "De vuelta, {n} va callad{o}, con la cabeza llena de lo que ha visto. Son las {hora}."
+      ],
+      "frases_vuelta_adulto": [
+        "Os despedís en la puerta. {n}: «Tenemos que hacer esto más a menudo». Son las {hora}.",
+        "Al despediros, {n} te da las gracias por el rato. Son las {hora}."
+      ],
+      "frases_saber": [
+        "Llamas a {n} y te pone al día de su vida.",
+        "Te tomas un café con {n}, que te cuenta en qué anda."
+      ],
+      "frases_saber_distante": [
+        "{n} contesta con frases cortas. Te cuenta lo justo: hace tiempo que no estáis cerca.",
+        "Te cuesta sacarle a {n} más de cuatro palabras. Algo te cuenta, pero no todo."
+      ],
+      "frases_noticia_llamada": [
+        "Te llama {n}: {noticia}",
+        "Un mensaje de {n}: {noticia}"
+      ],
+      "frases_sin_problema": [
+        "No hay nada que le preocupe de verdad. Le va bien.",
+        "Por ahora, ningún problema a la vista."
+      ],
+      "frases_consejo_ok": [
+        "{n} se queda pensando un buen rato. Luego asiente: «Tienes razón. Lo voy a hacer».",
+        "«Ya sabía que me lo ibas a decir», dice {n}, medio sonriendo. Te hace caso."
+      ],
+      "frases_consejo_mal": [
+        "{n} se cruza de brazos: «Ya soy mayor, [papá|mamá]. Sé lo que hago».",
+        "«No me sermonees», te corta {n}. La conversación se acaba ahí."
+      ],
+      "frases_dinero": [
+        "Le das a {n} {euros} euros. «Te lo devolveré», te dice. Sabes que no hace falta.",
+        "{n} coge el sobre con {euros} euros sin saber dónde mirar: «Gracias. De verdad»."
+      ],
+      "frases_dinero_empeora": [
+        "Le das {euros} euros a {n}. Por cómo los guarda, sabes que no van a ir a donde dice.",
+        "{n} coge los {euros} euros demasiado deprisa. Algo te dice que no le has ayudado."
+      ],
+      "frases_negocio_si": [
+        "{n} empieza a trabajar en {negocio}. El primer día llega antes que nadie.",
+        "Le das un puesto a {n} en {negocio}. Los demás empleados le miran con curiosidad; {el} no se deja amilanar."
+      ],
+      "frases_negocio_deja": [
+        "{n} deja su puesto en {negocio}. Os dais la mano como dos socios, y luego un abrazo como lo que sois.",
+        "Hablas con {n}: deja de trabajar en {negocio}. Lo entiende."
+      ],
+      "frases_negocio_sueldo": [
+        "Pagas a {n} su sueldo de la semana en tu negocio: {euros} euros."
+      ],
+      "frases_contacto": [
+        "Haces un par de llamadas por {n}. {resultado}"
+      ],
+      "frases_rato_fin": [
+        "Ha sido un buen rato. {n} te mira de una manera que hacía tiempo que no veías."
+      ]
+    }
+  ],
+  "planes_hijos": [
+    {
+      "id": "paseo",
+      "nombre": "Dar un paseo",
+      "plan": "paseo",
+      "etapas": ["bebe", "nino", "adolescente", "adulto"],
+      "horas": 1.5,
+      "ambiente": "amb_puerto",
+      "carino": 5,
+      "cuidado": 6,
+      "desarrollo": {"salud": 1},
+      "ayuda": "Un paseo sin prisa, cerca de donde estáis. Gratis. Os acerca y se habla de todo.",
+      "escenas_bebe": ["Empujas el carrito por el paseo. {n} mira las gaviotas con los ojos muy abiertos y las señala con todo el brazo.", "Al cabo de un rato, el traqueteo del carrito puede con {el}: se queda dormid{o} con la boca abierta."],
+      "escenas_nino": ["{n} va de tu mano contándote todo lo que ve: los barcos, un perro con jersey, un señor que pesca desde el muelle.", "Os paráis a mirar cómo descargan un barco. {n} quiere saber qué hay dentro de cada caja."],
+      "escenas_adolescente": ["Al principio {n} va con los auriculares puestos. A la segunda calle se los quita y empieza a hablar.", "Sin que se lo preguntes, {n} te cuenta algo que le preocupa del instituto. Escuchas sin interrumpir."],
+      "escenas_adulto": ["Paseáis despacio, como cuando {n} era pequeñ{o}, pero ahora es quien marca el paso.", "{n} te habla de sus planes, y tú de los tuyos. Hace mucho que no hablabais así."]
+    },
+    {
+      "id": "parque",
+      "nombre": "Ir al parque",
+      "lugares": ["parque", "quiosco"],
+      "precio": 0,
+      "etapas": ["bebe", "nino"],
+      "horas": 2,
+      "ambiente": "amb_parque",
+      "sonido": "nino_risa",
+      "carino": 7,
+      "cuidado": 8,
+      "desarrollo": {"salud": 2, "confianza": 1},
+      "ayuda": "Los columpios, el tobogán y la arena. Gratis. Lo que más le gusta a un niño o una niña pequeña.",
+      "escenas_bebe": ["Le sientas en el columpio de los pequeños y le empujas despacito. Cada vez que vuelve hacia ti, se ríe.", "Le dejas en la arena con un cubo. Se pasa media hora llenándolo y vaciándolo, muy concentrad{o}."],
+      "escenas_nino": ["«¡Más alto!», grita {n} desde el columpio. Le empujas un poco más, y un poco más.", "{n} sube al tobogán grande por primera vez. Arriba duda; te mira; se tira. Abajo, los brazos en alto.", "Hace amigos en dos minutos: al rato juega al pilla pilla con otros tres niños y una niña que no conocía de nada."]
+    },
+    {
+      "id": "cine",
+      "nombre": "Ir al cine",
+      "plan": "cine",
+      "etapas": ["nino", "adolescente", "adulto"],
+      "horas": 2.5,
+      "ambiente": "lugar_cine",
+      "carino": 6,
+      "cuidado": 4,
+      "desarrollo": {"estudios": 1},
+      "ayuda": "Una película juntos, con palomitas. Se paga la entrada de cada uno.",
+      "escenas_nino": ["Elegís una película de dibujos. {n} se pasa media película agarrad{o} a tu brazo y la otra media riéndose.", "Las palomitas se acaban antes de que empiece la película. {n} jura que han sido las de los anuncios."],
+      "escenas_adolescente": ["{n} elige la película: una que tú no habrías visto nunca. Al final, te ha gustado.", "A la salida, {n} te explica todo lo que no has entendido de la película. Que es casi todo."],
+      "escenas_adulto": ["Veis una película que os hace reír a los dos en los mismos sitios. Eso también se hereda.", "A la salida la comentáis en una terraza. {n} tiene opiniones muy firmes; te recuerdan a las tuyas."]
+    },
+    {
+      "id": "comer",
+      "nombre": "Comer fuera",
+      "plan": "cena",
+      "etapas": ["bebe", "nino", "adolescente", "adulto"],
+      "horas": 1.5,
+      "ambiente": "lugar_comida",
+      "sonido": "comer",
+      "carino": 5,
+      "cuidado": 10,
+      "desarrollo": {"valores": 1},
+      "ayuda": "Comer en un restaurante juntos. Le da de comer, y aprende a estar en la mesa. Se paga el menú de cada uno.",
+      "escenas_bebe": ["Os ponen una trona. {n} prueba el puré con cara de sospecha y luego abre la boca como un pajarito.", "{n} tira la cuchara al suelo tres veces. El camarero, muy paciente, le trae otra."],
+      "escenas_nino": ["{n} pide solo, mirando al camarero, muy seri{o}. Luego te mira a ti, orgullos{o}.", "Le dejas elegir el postre. Tarda más en decidirlo que en comérselo."],
+      "escenas_adolescente": ["{n} come como si no hubiera comido en una semana. Entre plato y plato te cuenta algo de sus amigos.", "Por una vez, {n} deja el móvil boca abajo en la mesa. Habláis de verdad."],
+      "escenas_adulto": ["{n} insiste en pagar la mitad. Le dejas ganar esa discusión.", "Comer con {n} es como comer con alguien a quien acabas de conocer y conoces de siempre."]
+    },
+    {
+      "id": "feria",
+      "nombre": "Ir a la feria",
+      "lugares": ["feria"],
+      "precio": 20,
+      "etapas": ["nino", "adolescente"],
+      "horas": 2,
+      "ambiente": "fiesta_feria",
+      "carino": 8,
+      "cuidado": 4,
+      "desarrollo": {"confianza": 2},
+      "ayuda": "La noria, los coches de choque y el algodón de azúcar.",
+      "escenas_nino": ["Desde lo alto de la noria se ve toda la ciudad. {n} busca vuestra casa y jura que la ha encontrado.", "En los coches de choque, {n} te persigue sin piedad. Al bajar, le tiemblan las piernas de risa."],
+      "escenas_adolescente": ["{n} te reta en la caseta de tiro. Te gana por un punto y no te deja olvidarlo.", "{n} se sube a la atracción más alta. Tú te quedas abajo, sujetando el algodón de azúcar."]
+    },
+    {
+      "id": "museo",
+      "nombre": "Visitar un museo",
+      "plan": "museo",
+      "etapas": ["nino", "adolescente", "adulto"],
+      "horas": 2,
+      "ambiente": "museo_sala",
+      "carino": 4,
+      "cuidado": 3,
+      "desarrollo": {"estudios": 3},
+      "ayuda": "Una visita juntos. Despierta la curiosidad y se nota en los estudios.",
+      "escenas_nino": ["{n} se para delante de cada pieza y pregunta qué es, de quién era y si se puede tocar.", "Le explicas lo que sabes de una pieza antigua. Lo que no sabes, lo leéis juntos en el cartel."],
+      "escenas_adolescente": ["{n} finge aburrirse en las dos primeras salas. En la tercera, te arrastra a ver algo que le ha llamado la atención.", "{n} hace preguntas que no sabes contestar. Eso, en el fondo, te gusta."],
+      "escenas_adulto": ["Recorréis las salas sin prisa. {n} se acuerda de la primera vez que le trajiste, y tú también.", "Discutís en voz baja sobre un cuadro. Ninguno convence al otro, y los dos salís contentos."]
+    },
+    {
+      "id": "bolos",
+      "nombre": "Jugar a los bolos",
+      "plan": "bolos",
+      "etapas": ["nino", "adolescente", "adulto"],
+      "horas": 1.5,
+      "ambiente": "amb_ciudad",
+      "sonido": "bolos_rodar",
+      "carino": 6,
+      "cuidado": 3,
+      "desarrollo": {"confianza": 1, "salud": 1},
+      "ayuda": "Una partida juntos en la bolera.",
+      "escenas_nino": ["{n} lanza la bola con las dos manos, despacísimo. Tarda una eternidad en llegar, y tira siete bolos.", "Le ayudas a apuntar. Pleno. Lo celebra como si hubiera ganado un campeonato."],
+      "escenas_adolescente": ["{n} se toma la partida muy en serio. Te gana, y lo apunta en el móvil para que conste.", "Os picáis toda la partida. La revancha queda pendiente."],
+      "escenas_adulto": ["Jugáis como dos amigos. {n} te deja ganar la última; tú haces como que no te das cuenta.", "Entre tirada y tirada, {n} te cuenta cómo le va. La bolera hace ruido; vosotros no os perdéis palabra."]
+    },
+    {
+      "id": "pistas",
+      "nombre": "Jugar un partido en las pistas",
+      "lugares": ["club_deportivo"],
+      "precio": 10,
+      "etapas": ["nino", "adolescente", "adulto"],
+      "horas": 1.5,
+      "ambiente": "amb_ciudad",
+      "sonido": "balon_poste",
+      "carino": 5,
+      "cuidado": 5,
+      "desarrollo": {"salud": 3},
+      "ayuda": "Un partido juntos en las pistas de un club. Hace mucho por su salud.",
+      "escenas_nino": ["Jugáis un uno contra uno. {n} corre detrás de la pelota como si le fuera la vida en ello.", "{n} marca y sale corriendo con los brazos abiertos, como en la tele."],
+      "escenas_adolescente": ["{n} ya corre más que tú, y te lo hace notar en cada jugada.", "Acabáis sentados en el banco, sin aliento, compartiendo una botella de agua."],
+      "escenas_adulto": ["El partido es igualado hasta el final. Os dais la mano como dos rivales y os reís como lo que sois.", "{n} te espera en cada carrera. No dice nada; tú tampoco."]
+    }
+  ],
+  "sucesos_salida": [
+    {
+      "id": "helados",
+      "etapas": ["nino"],
+      "sonido": "claxon_helados",
+      "texto": "Suena la musiquilla de la furgoneta de los helados. {n} se para en seco y te mira.",
+      "opciones": [
+        {"texto": "Comprarle un helado", "ayuda": "Tres euros.", "coste": 3, "carino": 3, "frase": "{n} elige el de chocolate y se mancha hasta las cejas."},
+        {"texto": "Decirle que hoy no, con cariño", "ayuda": "Aprende que no siempre se puede.", "carino": -1, "desarrollo": {"valores": 1}, "frase": "{n} protesta un poco, pero se le pasa en la siguiente esquina."}
+      ]
+    },
+    {
+      "id": "perro",
+      "etapas": ["bebe", "nino"],
+      "sonido": "ladrido",
+      "texto": "Un perro suelto se acerca moviendo la cola. {n} se pega a tus piernas.",
+      "opciones": [
+        {"texto": "Enseñarle a acercarse con calma", "ayuda": "Despacio, la mano abajo, que el perro huela primero.", "desarrollo": {"confianza": 2}, "carino": 1, "frase": "{n} le deja olerle la mano y al final le acaricia el lomo, muy despacio. Se le ha pasado el miedo."},
+        {"texto": "Apartarle y seguir", "ayuda": "Sin riesgos.", "frase": "Cogéis otra acera. {n} mira al perro de reojo hasta que lo pierde de vista."}
+      ]
+    },
+    {
+      "id": "caida",
+      "etapas": ["nino"],
+      "texto": "{n} tropieza con un bordillo y se cae. Se mira la rodilla raspada y empiezan a temblarle los labios.",
+      "opciones": [
+        {"texto": "Agacharte, limpiarle y quitarle hierro", "ayuda": "«No ha sido nada; mira qué valiente.»", "carino": 2, "desarrollo": {"confianza": 2}, "frase": "Le soplas en la rodilla y le dices que esa herida es de las de presumir. Se levanta y sigue, cojeando con orgullo."},
+        {"texto": "Cogerle en brazos el resto del camino", "ayuda": "Mucho mimo.", "carino": 3, "frase": "{n} llora un poco en tu hombro y se le pasa. Llegáis con {el} en brazos."}
+      ]
+    },
+    {
+      "id": "alguien_pide",
+      "etapas": ["nino", "adolescente"],
+      "texto": "En una esquina, alguien pide unas monedas. {n} te mira, esperando a ver qué haces.",
+      "opciones": [
+        {"texto": "Darle unas monedas y saludarle", "ayuda": "Dos euros. {n} lo ve.", "coste": 2, "desarrollo": {"valores": 2}, "frase": "Le das unas monedas y le deseas buen día. {n} no dice nada, pero se queda con ello."},
+        {"texto": "Explicarle a {n} por qué hay gente así", "ayuda": "Una conversación difícil.", "desarrollo": {"valores": 1, "estudios": 1}, "frase": "Le explicas a {n} que a cualquiera le puede ir mal. Te hace preguntas el resto del camino."},
+        {"texto": "Seguir sin pararte", "ayuda": "No es asunto tuyo.", "desarrollo": {"valores": -1}, "frase": "Pasáis de largo. {n} se vuelve una vez a mirar."}
+      ]
+    },
+    {
+      "id": "pregunta_dificil",
+      "etapas": ["nino"],
+      "texto": "Pasa una ambulancia con la sirena puesta. {n}: «¿Adónde va? ¿Alguien se va a morir?»",
+      "opciones": [
+        {"texto": "Contestarle la verdad, con palabras sencillas", "ayuda": "Que va a ayudar a alguien, y que casi siempre llega a tiempo.", "desarrollo": {"estudios": 1, "confianza": 1}, "carino": 1, "frase": "Le explicas que va a ayudar a alguien y que la gente de la ambulancia sabe mucho. Se queda más tranquil{o}."},
+        {"texto": "Cambiar de tema", "ayuda": "No es momento.", "frase": "Le señalas un barco enorme. Funciona, por ahora."}
+      ]
+    },
+    {
+      "id": "lluvia",
+      "etapas": ["nino", "adolescente", "adulto"],
+      "texto": "Empieza a llover de golpe, con ganas.",
+      "opciones": [
+        {"texto": "Correr bajo la lluvia, riendo", "ayuda": "Os vais a empapar.", "carino": 3, "frase": "Llegáis calados hasta los huesos y muertos de risa. {n} se acordará de esto."},
+        {"texto": "Refugiaros en un portal hasta que pase", "ayuda": "Un rato de charla.", "carino": 1, "frase": "Esperáis en un portal, apretados, contando cuántos paraguas pasan. Al rato escampa."}
+      ]
+    },
+    {
+      "id": "escaparate",
+      "etapas": ["adolescente"],
+      "texto": "{n} se queda mirando un escaparate: unas zapatillas carísimas. No pide nada. No hace falta.",
+      "opciones": [
+        {"texto": "Comprárselas", "ayuda": "Ciento veinte euros.", "coste": 120, "carino": 4, "desarrollo": {"valores": -1}, "frase": "{n} no se lo cree. Sale de la tienda con las zapatillas puestas."},
+        {"texto": "Proponerle ahorrar para ellas", "ayuda": "Le ayudas con la mitad cuando junte la otra mitad.", "desarrollo": {"valores": 2}, "frase": "{n} hace cuentas en voz alta. «Dos meses de paga», dice. Lo va a conseguir."},
+        {"texto": "Seguir andando", "ayuda": "Hoy no.", "frase": "Seguís andando. {n} vuelve la cabeza una vez."}
+      ]
+    },
+    {
+      "id": "amigos",
+      "etapas": ["adolescente"],
+      "texto": "Os cruzáis con un grupo de amigos de {n}. Le saludan; {el} se pone colorad{o}.",
+      "opciones": [
+        {"texto": "Saludar con naturalidad y apartarte un poco", "ayuda": "Que hable con sus amigos sin ti encima.", "carino": 2, "desarrollo": {"confianza": 1}, "frase": "Saludas, te alejas unos pasos y esperas. Al volver, {n} te dice bajito: «Gracias»."},
+        {"texto": "Presentarte a todos y hacer un chiste", "ayuda": "Arriesgado.", "carino": -2, "frase": "Tu chiste no hace gracia a nadie. {n} quiere que se le trague la tierra. Ya os reiréis de esto dentro de unos años."}
+      ]
+    },
+    {
+      "id": "conocido_calle",
+      "etapas": ["nino", "adolescente"],
+      "fama_min": 20,
+      "texto": "Un tipo de la calle te saluda con demasiada confianza: «¿Qué pasa, jef[e|a]? ¿Lo de siempre?». {n} te mira.",
+      "opciones": [
+        {"texto": "Cortarle en seco y alejaros", "ayuda": "Que no lo vea.", "desarrollo": {"valores": 1}, "frase": "Le cortas con una mirada y seguís. {n} no pregunta, pero lo ha oído."},
+        {"texto": "Contarle a {n} quién es, sin mentir", "ayuda": "La verdad, aunque cueste.", "carino": -1, "desarrollo": {"valores": 2}, "frase": "Le cuentas a {n}, sin adornos, que hay cosas de tu vida que no te enorgullecen. Se queda muy callad{o}."},
+        {"texto": "Saludarle como si nada", "ayuda": "Es tu gente.", "desarrollo": {"valores": -2}, "frase": "Charláis un momento. {n} lo mira todo con mucha atención."}
+      ]
+    },
+    {
+      "id": "recuerdo",
+      "etapas": ["adulto"],
+      "texto": "Pasáis por delante del colegio al que iba {n}. Se para un momento.",
+      "opciones": [
+        {"texto": "Recordar juntos aquellos años", "ayuda": "Un rato de nostalgia.", "carino": 3, "frase": "{n} se acuerda de cosas que tú habías olvidado, y tú de cosas que {el} no sabía. Os reís mucho."},
+        {"texto": "Seguir sin decir nada", "ayuda": "Hay cosas que no hace falta decir.", "frase": "Seguís andando. {n} te coge del brazo un momento."}
+      ]
+    },
+    {
+      "id": "sueno_carrito",
+      "etapas": ["bebe"],
+      "texto": "Por el camino, {n} se pone a balbucear a todo el que pasa. Una señora mayor se para a hacerle carantoñas.",
+      "frase": "La señora te dice que tiene tus ojos. {n} le regala una sonrisa sin dientes."
+    }
+  ],
+  "crianza_hijos": [
+    {"id": "deberes", "desarrollo": {"estudios": 3}},
+    {"id": "cuento", "desarrollo": {"estudios": 1, "confianza": 1}},
+    {"id": "jugar", "desarrollo": {"confianza": 2}},
+    {"id": "comer", "desarrollo": {"valores": 1}},
+    {"id": "colegio", "desarrollo": {"estudios": 1}},
+    {"id": "recoger", "desarrollo": {"confianza": 1}},
+    {"id": "medico", "desarrollo": {"salud": 2}},
+    {"id": "paga", "desarrollo": {"valores": 1}},
+    {"id": "hablar", "desarrollo": {"confianza": 1, "valores": 1}},
+    {"id": "cumple", "desarrollo": {"confianza": 2}}
+  ],
+  "ocupaciones_hijo": [
+    {"id": "universidad", "nombre": "Estudia una carrera en la universidad", "inicio": true, "requiere": {"estudios": 60}, "peso": 3, "siguientes": ["recien_titulado"],
+     "texto": "{n} está en la universidad: exámenes, apuntes prestados y noches sin dormir. Le va bien."},
+    {"id": "oficio", "nombre": "Aprende un oficio", "inicio": true, "requiere": {"estudios": 30}, "peso": 3, "siguientes": ["trabajo_oficio"],
+     "texto": "{n} está aprendiendo un oficio: electricidad, cocina, mecánica... Dice que le gusta trabajar con las manos."},
+    {"id": "busca_trabajo", "nombre": "Busca trabajo", "inicio": true, "peso": 2, "siguientes": ["trabajo_temporal", "oficio", "trabajo_oficio"],
+     "texto": "{n} está buscando trabajo: currículums, entrevistas y muchas llamadas que no llegan."},
+    {"id": "trabajo_temporal", "nombre": "Trabaja de lo que sale", "peso": 2, "siguientes": ["trabajo_oficio", "busca_trabajo", "negocio_propio"],
+     "texto": "{n} trabaja de lo que sale: de camarer{o} los fines de semana, de repartidor{h:|a} entre semana. Llega justo a fin de mes."},
+    {"id": "recien_titulado", "nombre": "Tiene su título y su primer empleo", "peso": 1, "siguientes": ["profesional"],
+     "texto": "{n} ya tiene su título y su primer trabajo de lo suyo. Está nervios{o} y feliz a partes iguales."},
+    {"id": "trabajo_oficio", "nombre": "Trabaja de lo suyo", "peso": 1, "siguientes": ["negocio_propio", "profesional"],
+     "texto": "{n} trabaja de lo suyo, con un buen jefe y unos compañeros que le aprecian. Va ahorrando."},
+    {"id": "profesional", "nombre": "Le va muy bien en su trabajo", "peso": 1, "siguientes": ["negocio_propio"],
+     "texto": "A {n} le va muy bien: le han subido el sueldo y le piden opinión. Habla de su trabajo con orgullo."},
+    {"id": "negocio_propio", "nombre": "Tiene su propio negocio", "requiere": {"confianza": 55}, "peso": 1, "siguientes": [],
+     "texto": "{n} ha abierto su propio negocio, pequeño y suyo. Trabaja más que nunca, y no se queja."},
+    {"id": "en_tu_negocio", "nombre": "Trabaja en tu negocio", "tuyo": true, "siguientes": [],
+     "texto": "{n} trabaja en {negocio}. Aprende rápido, y los clientes le conocen ya por su nombre."},
+    {"id": "trapicheos", "nombre": "Anda en trapicheos", "mal": true, "inicio": true, "requiere_bajo": {"valores": 35}, "peso": 2, "siguientes": ["banda", "trabajo_temporal"],
+     "texto": "{n} dice que trabaja «por su cuenta», pero no explica en qué. Lleva dinero que no cuadra y unas compañías que no te gustan."},
+    {"id": "banda", "nombre": "Se ha metido en una banda", "mal": true, "requiere_bajo": {"valores": 25}, "peso": 1, "siguientes": ["trapicheos"],
+     "texto": "{n} anda con una banda del barrio. Lo sabes por cómo te mira cuando le preguntas, y por lo que se dice en la calle."}
+  ],
+  "parejas_hijo": [
+    {"id": "sin_pareja", "nombre": "Sin pareja", "inicio": true, "siguientes": ["conociendo"], "texto": "No sale con nadie. Dice que ya llegará, que no tiene prisa."},
+    {"id": "conociendo", "nombre": "Conociendo a alguien", "siguientes": ["pareja", "sin_pareja"], "nueva": true,
+     "texto": "Está conociendo a alguien: {pareja}. Se le nota en cómo sonríe al mirar el móvil."},
+    {"id": "pareja", "nombre": "Tiene pareja", "siguientes": ["convive", "sin_pareja"],
+     "texto": "Sale con {pareja}, {novio}. Ya te lo ha presentado; parece buena persona."},
+    {"id": "convive", "nombre": "Vive en pareja", "siguientes": ["boda", "sin_pareja"],
+     "texto": "Vive con {pareja}, {novio}, en un piso pequeño con mucha luz. Te han invitado a cenar."},
+    {"id": "boda", "nombre": "Se ha casado", "siguientes": [],
+     "texto": "Se ha casado con {pareja}. Aún te emociona acordarte de la boda."}
+  ],
+  "problemas_hijo": [
+    {"id": "deudas", "nombre": "Tiene deudas", "dinero": 600, "texto": "Debe dinero: un préstamo que pidió y que no llega a pagar. Le quita el sueño.", "peor": "",
+     "noticia": "«Tengo un problema con el banco. No sé cómo voy a pagar este mes.»"},
+    {"id": "piso", "nombre": "Busca piso", "dinero": 900, "texto": "Le echan del piso donde vive y no encuentra otro que pueda pagar. Necesita la fianza.", "peor": "",
+     "noticia": "«Me echan del piso a final de mes. Estoy buscando, pero todo es carísimo.»"},
+    {"id": "despido", "nombre": "Se ha quedado sin trabajo", "ocupacion": "busca_trabajo", "texto": "Le han despedido. Está desanimad{o} y no sabe por dónde tirar.", "peor": "",
+     "noticia": "«Me han echado del trabajo. Sin más.»"},
+    {"id": "ruptura", "nombre": "Le han dejado", "pareja": "sin_pareja", "texto": "Le ha dejado su pareja. Está hundid{o}, aunque intente disimularlo.", "peor": "",
+     "noticia": "«Lo hemos dejado. Bueno, me ha dejado. Prefiero no hablar de ello.»"},
+    {"id": "apuestas", "nombre": "Apuesta demasiado", "dinero_empeora": true, "mal": true, "texto": "Apuesta demasiado: en las carreras, en el fútbol, en las máquinas. Pide dinero prestado y no dice para qué.", "peor": "deudas",
+     "noticia": "«¿Me podrías dejar algo de dinero? Es solo hasta la semana que viene.»"},
+    {"id": "malas_companias", "nombre": "Anda con malas compañías", "mal": true, "texto": "Anda con gente que no le conviene. Vuelve tarde, contesta mal y esquiva tus preguntas.", "peor": "lio_policia",
+     "noticia": "«No te preocupes por mí. Sé con quién ando.»"},
+    {"id": "lio_policia", "nombre": "Tiene un lío con la policía", "mal": true, "dinero": 1200, "texto": "L{lo} han detenido por una pelea, o por algo peor. Necesita un abogado y alguien que dé la cara por {el}.", "peor": "",
+     "noticia": "«Estoy en comisaría. Necesito un abogado. Por favor, no me grites.»"},
+    {"id": "agotamiento", "nombre": "No puede con todo", "texto": "Trabaja demasiado y duerme poco. Está irritable y apagad{o}; le hace falta parar.", "peor": "",
+     "noticia": "«Estoy reventad{o}. No sé ni qué día es.»"}
+  ],
+  "consejos_hijo": [
+    {"id": "estudiar", "texto": "Animarle a estudiar algo", "ayuda": "Una carrera o un oficio: le abrirá puertas.", "para": ["busca_trabajo", "trabajo_temporal"], "ocupacion": "oficio", "base": 50},
+    {"id": "universidad", "texto": "Animarle a ir a la universidad", "ayuda": "Si le gustaba estudiar, es su momento.", "para": ["busca_trabajo", "trabajo_temporal", "oficio"], "ocupacion": "universidad", "requiere": {"estudios": 55}, "base": 45},
+    {"id": "emprender", "texto": "Animarle a montar algo suyo", "ayuda": "Con lo que sabe, podría.", "para": ["trabajo_oficio", "profesional"], "ocupacion": "negocio_propio", "base": 30},
+    {"id": "dejarlo", "texto": "Pedirle que lo deje, que se aparte de eso", "ayuda": "Hablarle claro, sin gritos. Cuanto más te quiera, más te escucha.", "para": ["trapicheos", "banda"], "ocupacion": "busca_trabajo", "base": 30},
+    {"id": "ejemplo", "texto": "Contarle tu vida, lo bueno y lo malo, para que no repita tus errores", "ayuda": "Si tu vida ha sido dura, puede que le llegue más que un sermón.", "para": ["trapicheos", "banda", "malas_companias"], "resuelve": true, "ocupacion_si_mal": "busca_trabajo", "base": 35},
+    {"id": "alejarse", "texto": "Aconsejarle que se aleje de esa gente", "ayuda": "Antes de que sea tarde.", "para": ["malas_companias"], "resuelve": true, "base": 45},
+    {"id": "pedir_ayuda", "texto": "Aconsejarle que pida ayuda para dejar de apostar", "ayuda": "Hay grupos y profesionales que ayudan.", "para": ["apuestas"], "resuelve": true, "base": 40},
+    {"id": "organizarse", "texto": "Ayudarle a organizarse para pagar lo que debe", "ayuda": "Un plan, mes a mes.", "para": ["deudas"], "resuelve": true, "base": 40},
+    {"id": "animo", "texto": "Darle ánimos y escucharle", "ayuda": "A veces es lo único que hace falta.", "para": ["ruptura", "despido", "agotamiento"], "resuelve": true, "base": 55},
+    {"id": "descansar", "texto": "Convencerle de que se tome unos días", "ayuda": "La salud primero.", "para": ["agotamiento"], "resuelve": true, "base": 50},
+    {"id": "abogado", "texto": "Aconsejarle que diga la verdad y busque un buen abogado", "ayuda": "Lo mejor para salir de esto, aunque cueste.", "para": ["lio_policia"], "resuelve": true, "base": 40},
+    {"id": "ahorrar", "texto": "Aconsejarle que ahorre", "ayuda": "Un poco cada mes. Para lo que venga.", "para": ["trabajo_oficio", "profesional", "recien_titulado", "en_tu_negocio"], "carino": 1, "base": 60},
+    {"id": "pareja", "texto": "Preguntarle por su pareja y aconsejarle", "ayuda": "Con tacto.", "para_pareja": ["conociendo", "pareja", "convive"], "pareja_avanza": true, "base": 35}
+  ],
+  "contactos_hijo": [
+    {"id": "honrado", "nombre": "Recomendarle a gente que te aprecia", "requiere": "prestigio", "ocupacion": "trabajo_oficio", "carino": 4,
+     "ayuda": "Con buen prestigio, tus vecinos y conocidos le dan una oportunidad de trabajo honrado.",
+     "resultado": "Un vecino que te debe un favor le ofrece un puesto de verdad. {n} empieza el lunes."},
+    {"id": "calle", "nombre": "Presentarle a tu gente de la calle", "requiere": "fama", "ocupacion": "trapicheos", "carino": 2, "valores": -10,
+     "ayuda": "Con fama en la calle, tu gente le da trabajo. Dinero rápido, y el camino que conoces.",
+     "resultado": "Tu gente le recibe con los brazos abiertos. {n} gana dinero desde el primer día, y no pregunta de dónde sale."}
+  ]
+}

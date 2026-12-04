@@ -599,6 +599,49 @@
       ]
     },
     {
+      "id": "vandalismo",
+      "nombre": "unos destrozos en un coche",
+      "grande": false,
+      "pruebas": [
+        "huellas",
+        "camara"
+      ],
+      "vigilancia": 2,
+      "rumor": true,
+      "familia": false,
+      "frases_fiel": [
+        "En {donde} alguien la tomó con un coche aparcado. Dicen que fue {tu}."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} destrozó {n} coches de una sentada en {donde}, a golpes."
+      ],
+      "frases_suaviza": [
+        "En {donde} apareció un coche con un retrovisor roto. Cosas que pasan."
+      ]
+    },
+    {
+      "id": "coche_quemado",
+      "nombre": "un coche quemado",
+      "grande": true,
+      "pruebas": [
+        "huellas",
+        "camara",
+        "casquillos"
+      ],
+      "vigilancia": 6,
+      "rumor": true,
+      "familia": false,
+      "frases_fiel": [
+        "Anoche ardió un coche en {donde}. Dicen que lo quemó {tu}."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} le prendió fuego a media calle en {donde}: {n} coches calcinados."
+      ],
+      "frases_suaviza": [
+        "En {donde} se quemó un coche. Dicen que fue un cortocircuito."
+      ]
+    },
+    {
       "id": "abatido",
       "nombre": "un enemigo abatido",
       "grande": false,

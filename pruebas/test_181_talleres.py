@@ -501,7 +501,7 @@ def test_los_datos_estan_completos_y_los_carga_el_mundo():
     d = M.cargar_datos()
     assert len(T.TALLERES) >= 8 and {t["lugar"] for t in T.TALLERES} >= {"taller_chispas", "pintura", "taller_playa", "mf_taller", "sl_taller", "sl_taller2", "vs_taller"}
     for a in T.AVERIAS:
-        assert T.herramienta(a["herramienta"]) and T.pieza(a["pieza"]), a["id"]
+        assert T.herramienta(a["herramienta"]) and (T.pieza(a["pieza"]) or (not a["pieza"] and a["clase"] in ("domicilio", "campo"))), a["id"]   # 1.8.4: a domicilio, sin pieza
         assert not a["sonido"] or a["sonido"] in sintesis.generar.__globals__ or True
     assert {a["clase"] for a in T.AVERIAS} >= {"pequena", "grande", "chapa", "tractor", "tuneo", "restauracion"}
     assert {c["clase"] for c in T.CLIENTES} == set(T.CLASES_CLIENTE)

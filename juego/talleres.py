@@ -129,7 +129,7 @@ AJ = Ajustes("talleres", {
          "calor_exportar", "exportar_quita", "exportar_precio", "calor_baja", "redada_calor", "redada_multa", "redada_prestigio", "noche_hasta",
          "propio_piezas_pct", "mejora_piezas_pct", "pandillero_paga"))
 
-CLASES_AVERIA = ("pequena", "grande", "chapa", "tractor", "tuneo", "propia", "restauracion")
+CLASES_AVERIA = ("pequena", "grande", "chapa", "tractor", "tuneo", "propia", "restauracion", "domicilio", "campo")      # las dos últimas, a domicilio (1.8.4, mecanico_mas.py)
 PRUEBAS = ("motor", "carretera", "diagnosis", "vista")
 CLASES_CLIENTE = ("normal", "prisa", "barato", "desconfiado", "mayor", "pandillero")
 TIPOS_TAREA = ("telefono", "pedido", "herramientas", "companero")
@@ -146,6 +146,8 @@ _HERRAMIENTAS_SERIE = [{"id": "llave_impacto", "nombre": tr("La llave de impacto
 _PIEZAS_SERIE = [{"id": "pastillas", "nombre": tr("Pastillas de freno"), "coste": 30}]
 _CLIENTES_SERIE = [{"id": "normal", "nombre": tr("El cliente"), "clase": "normal", "peso": 1, "entra": [tr("Se baja un vecino del barrio, con las llaves en la mano.")],
                     "contento": [tr("«Perfecto, muchas gracias. Volveré».")], "enfado": [tr("«Vaya servicio», murmura, y se va.")]}]
+
+from . import mecanico_mas  # noqa: E402,F401  (más formas de trabajar y dejar las herramientas, 1.8.4: apunta sus ajustes al cargarse)
 
 TALLERES = []
 _POR_LUGAR = {}
@@ -244,6 +246,7 @@ def configurar(datos):
     for d in datos.get("tareas_taller") or []:
         if isinstance(d, dict) and d.get("id") and d.get("tipo") in TIPOS_TAREA:
             TAREAS.append({"id": str(d["id"]), "tipo": d["tipo"], "pide": str(d.get("pide") or ""), "franja": "tarde" if d.get("franja") == "tarde" else "manana"})
+    mecanico_mas.configurar(datos)                              # las llamadas a domicilio, las chapuzas y tu caja de herramientas (1.8.4)
 
 
 # ====================================================================== consultas

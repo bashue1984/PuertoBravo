@@ -540,6 +540,7 @@
    "precio": 520,
    "balas": 10,
    "precio_balas": 40,
+   "epoca": "siempre",
    "desc": "Dos tiros y a recargar. Cabe en cualquier bolsillo."
   }
  ],

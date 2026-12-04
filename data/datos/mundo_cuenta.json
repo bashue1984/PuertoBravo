@@ -212,6 +212,37 @@
       ]
     },
     {
+      "id": "coches_destrozados",
+      "seccion": "sucesos",
+      "fuente": "stat",
+      "stat": "coches_destrozados",
+      "minimo": 2,
+      "tuyo": true,
+      "efecto": "patrullas",
+      "frases": [
+        "Noche de vandalismo en {barrio}: {n} coches destrozados a golpes. Los vecinos piden más patrullas."
+      ],
+      "exagera": [
+        "¡Calles arrasadas! En {barrio} no queda un coche entero: hablan de {n} destrozados."
+      ]
+    },
+    {
+      "id": "coches_quemados",
+      "seccion": "sucesos",
+      "fuente": "stat",
+      "stat": "coches_quemados",
+      "minimo": 1,
+      "tuyo": true,
+      "portada": true,
+      "efecto": "patrullas",
+      "frases": [
+        "Arden {n} coches en {barrio}. La policía investiga si fue intencionado."
+      ],
+      "exagera": [
+        "Infierno en {barrio}: {n} coches calcinados y el barrio con miedo."
+      ]
+    },
+    {
       "id": "detenciones",
       "seccion": "sucesos",
       "fuente": "stat",

@@ -304,6 +304,8 @@ def menu_familia(p, l=None):
         if not lista:
             lista.append(Opcion(tr("Aún no tenéis hijos. Se habla en la ficha de tu pareja, en Vida social"),
                                 ayuda=tr("Hace falta vivir juntos y que los dos queráis.")))
+        if F.activo(p):
+            lista += __import__("juego.familia_vida", fromlist=["x"]).opciones_familia(p, l, lambda: m.refrescar(False))     # salir en familia (issue 96)
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
     m = Menu(app, tr("Tu familia"), ops)
@@ -340,6 +342,7 @@ def menu_hijo(p, h, l=None):
             lista.append(Opcion(tr("Para cuidarle y estar con {n}, ve a casa: Intro la marca en el GPS").format(n=h.get("nombre") or tr("el bebé")), lambda: _gps(p, casa),
                                 ayuda=tr("En casa salen los momentos de cada día: comer, jugar, el baño, un cuento, el colegio. Recogerle del colegio se hace desde aquí, estés donde estés, "
                                          "y el médico, en el hospital.")))
+        lista += __import__("juego.familia_vida", fromlist=["x"]).opciones_hijo(p, h, l, lambda: mh.refrescar(False))     # salir juntos y su vida de adulto (issue 96)
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(mh)))
         return lista
     mh = Menu(app, h.get("nombre") or tr("Tu bebé"), ops)
