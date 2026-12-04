@@ -50,6 +50,10 @@
   {
    "carpeta": "../../data/voces/rocaviva_en",
    "destino": "data/voces/rocaviva_en"
+  },
+  {
+   "carpeta": "../../data/voces/rocaviva_pl",
+   "destino": "data/voces/rocaviva_pl"
   }
  ]
 }
