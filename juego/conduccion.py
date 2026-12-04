@@ -48,6 +48,9 @@ class Conduccion:
     # ------------------------------------------------------------- utilidades
     def modo_asistido(self):
         v = self.j.veh
+        from . import vuelo_libre
+        if vuelo_libre.aterrizado_aqui(self, v):
+            return False  # no lane centering can move a courtyard landing toward a road
         if v is not None and v.modelo.get("vuela") and (float(getattr(v, "alt", 0.0)) > 0 or not getattr(v, "_truco_modelo", None)):
             return False
         return (self.cfg["conduccion"] == "asistida" or self.chofer_conduce()) and not self.libre_temp and self.mundo.tipo != "mar"
@@ -305,6 +308,12 @@ class Conduccion:
         from . import agua_libre
         if j.veh and j.veh.modelo.get("vuela") and self.vuelo_aterrizar(j.veh):
             return                                               # también en vuelo sencillo o al soltar sobre el mar
+        from . import vuelo_libre
+        if vuelo_libre.aterrizado_aqui(self, j.veh) and not self.mundo.transitable(j.veh.x, j.veh.y):
+            self.decir(tr("Has aterrizado aquí. No hay espacio para bajar a pie; permanece a bordo y usa D para despegar.")
+                       if j.veh.modelo.get("vuela") else
+                       tr("Has aterrizado aquí. No hay espacio para bajar a pie; permanece a bordo. Para despegar con D, activa primero Volar con cualquier vehículo."), True)
+            return
         if self.mundo.tipo == "mar" and j.veh:
             if j.veh.modelo.get("vuela") and not agua_libre.en_agua(self, j.veh):
                 self.decir(tr("No puedes bajarte de un helicóptero sobre el mar.") if not self.vuelo_real() else tr("No puedes posarte sobre el mar."), True)
@@ -650,6 +659,7 @@ class Conduccion:
         if not v:
             return
         j.veh = None
+        v._vl_aterrizar_aqui = False
         self._parar_intermitente()
         if v.canal:
             v.canal.parar()
@@ -1080,6 +1090,8 @@ class Conduccion:
             self._conducir_libre(v, dt, t)
             self._aviso_semaforo(v)
         self.saltos_paso(v, x0, y0, dt)                 # las rampas escondidas (acrobacias.py)
+        if vuelo_libre.aterrizado_aqui(self, v) and (v.x != x0 or v.y != y0):
+            v._vl_aterrizar_aqui = False  # explicit ground movement resumes ordinary driving
         j.stats["metros_coche"] += math.hypot(v.x - x0, v.y - y0)
         self.ganar_xp("conduccion", math.hypot(v.x - x0, v.y - y0) / 60.0)
         ruedas = not (mo.get("vuela") or mo.get("barco") or mo["motor"] == "motor_bici")

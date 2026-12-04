@@ -65,9 +65,9 @@ def conversar(p, q):
         if p.intercambiar_numero(q):
             menu.refrescar(False)
 
-    def proponer(hotel):
+    def proponer(hotel, actual=False):
         def hacer():
-            if not p.proponer_aventura(q, en_hotel=hotel):
+            if not p.proponer_aventura(q, en_hotel=hotel, aqui=actual):
                 if q.estado == "huye":
                     app.cerrar(menu)
         return hacer
@@ -109,6 +109,8 @@ def conversar(p, q):
                                 ayuda=tr("Si le interesas y te tiene algo de confianza, pasa a tu Vida social: desde ahí podéis quedar, y a veces te llamará para proponerte un plan.")))
         if p.modo_adulto():
             if p.puede_proponer(q):
+                lista.append(Opcion(tr("Proponer pasar un rato juntos aquí"), proponer(False, actual=True),
+                                    ayuda=tr("Usa este lugar, sin viajar ni pagar un hotel. Ambos debéis ser adultos y estar presentes. Puede rechazar la propuesta y cualquiera puede parar.")))
                 lista.append(Opcion(tr("Proponerle ir a tu casa"), proponer(False), ayuda=tr('Si no tienes casa en esta localidad, vais a un hotel por {precio} euros.').format(precio=(p.precio('hotel_cita', 70)))))
                 lista.append(Opcion(tr('Proponerle ir a un hotel: {precio} euros').format(precio=(p.precio('hotel_cita', 70))), proponer(True),
                                     ayuda=tr("Pagas tú la habitación, aunque tengas casa. Puede decir que no, según la confianza y lo que busque.")))

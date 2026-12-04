@@ -340,6 +340,7 @@ class Vuelo:
                     return sin
                 v.fase = "despegue"
                 v._vl_despegue_directo = False
+                v._vl_aterrizar_aqui = False
                 self.decir(tr("Coges carrera: mantén flecha arriba hasta que se levante.") if a["pista"] else tr("Despegas."), True)
                 self._tono_alt(10, a["techo"])
                 return t
@@ -454,16 +455,17 @@ class Vuelo:
             self.decir(tr("Frena antes de aterrizar."), True)
             return True
         a = aeronave(v.modelo)
-        if not self.mundo.transitable(v.x, v.y) and self.mundo.tipo != "mar":
+        aqui = vuelo_libre.puede_aterrizar_aqui(self, v)
+        if not aqui and not self.mundo.transitable(v.x, v.y) and self.mundo.tipo != "mar":
             self.decir(tr("No puedes aterrizar aquí: debajo hay un edificio. Busca una calle o un espacio abierto; la tecla C te dice sobre qué estás."), True)
             return True
         from . import agua_libre
         ameriza = self.mundo.tipo == "mar" and (agua_libre.puede_navegar(self, v) or self.truco_veh_intacto(v))
-        if self.mundo.tipo == "mar" and not ameriza:
+        if self.mundo.tipo == "mar" and not ameriza and not aqui:
             self.decir(tr("No puedes posarte sobre el mar."), True)
             return True
         v.forzoso = False
-        if self.vuelo_real() and not ameriza and a["pista"] and self._campo_cerca(v, pista=True) is None:
+        if self.vuelo_real() and not ameriza and not aqui and a["pista"] and self._campo_cerca(v, pista=True) is None:
             if self.t - getattr(v, "t_forzoso", -99) > 8:
                 v.t_forzoso = self.t
                 self.son("alarma_cabina", cat="interfaz", vol=0.6)
@@ -471,7 +473,11 @@ class Vuelo:
                 return True
             v.forzoso = True
         v.fase = "aterrizando"
-        v.bajar_al_tocar = True
+        v._vl_aterrizar_aqui = aqui
+        v.bajar_al_tocar = not aqui
+        if aqui:
+            v.vel = 0.0  # descend at the chosen XY, without residual speed or cruise
+            self.crucero_quitar(hablar=False)
         from . import air_services
         if (air_services.role(v) == air_services.MEDICAL and self.trabajo
                 and self.trabajo.get("veh") is v and self.trabajo.get("tipo") == "ambulancia"):
@@ -498,7 +504,8 @@ class Vuelo:
                 v.salud = max(1.0, v.salud - dano)
             self.son("choque", vol=0.7)
             self.decir(AJ.frase("frases_forzoso") + tr(' Estado, {int} por ciento.').format(int=(int(100 * v.salud / v.salud_max))))
-        campo = self._campo_cerca(v)
+        # A building footprint does not become an airport merely by using a cheat.
+        campo = self._campo_cerca(v) if not getattr(v, "_vl_aterrizar_aqui", False) or self.mundo.transitable(v.x, v.y) else None
         self.vuelo_al_posarse(v, campo)
         if getattr(v, "bajar_al_tocar", False) and self.j.veh is v:
             v.bajar_al_tocar = False

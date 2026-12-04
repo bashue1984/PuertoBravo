@@ -83,6 +83,14 @@ def test_tienda_nautica_compra_equipo_y_el_inventario_despega_sin_trucos(robot):
     assert p.j.x > x and p.j.y == pytest.approx(y)
     assert MP.guardar(p)["combustible"] < fuel
     assert p.j.dinero == dinero - MP.PRICE and p.j.veh is None
+    altura = MP.altura(p)
+    robot.tecla(pygame.K_i)
+    _elegir(robot, "Herramientas y equipo")
+    _elegir(robot, "Land safely")
+    assert p.app.pila[-1] is p
+    robot.frames(2, dt=.05)
+    assert 0 < MP.altura(p) < altura
+    assert MP.guardar(p)["fase"] == "aterrizando"
 
 
 @pytest.mark.parametrize("modelo", ["sedan", "autobus", "lancha"])

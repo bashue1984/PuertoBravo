@@ -171,6 +171,20 @@ def test_edificio_desde_intro_movil_y_entrada_directa_exige_aterrizar(robot):
     assert not MP.activo(robot.p) and MP.altura(robot.p) == 0
 
 
+def test_aterrizaje_desde_inventario_viejo_no_cierra_menus_de_otra_partida(robot):
+    p = _volar(robot)
+    robot.tecla(pygame.K_i)
+    _elegir(robot, "Herramientas y equipo")
+    opcion = next(o for o in p.app.pila[-1].opciones if o.texto == "Land safely")
+    p.app.volver_al_menu()
+    nuevo = robot.nueva_partida()
+    robot.tecla(pygame.K_i)
+    pila = list(robot.app.pila)
+    antes = _estado(nuevo)
+    assert opcion.accion() is False
+    assert robot.app.pila == pila and _estado(nuevo) == antes
+
+
 def test_inventario_y_ruta_aerea_nativa_siguen_disponibles_al_volar(robot):
     p = _volar(robot)
     antes = _estado(p)

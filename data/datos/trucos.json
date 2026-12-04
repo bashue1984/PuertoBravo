@@ -809,6 +809,14 @@
       "ayuda": "El coche, la moto o el barco en el que vas se maneja como un aparato que vuela mientras vas en él. Al bajarte vuelve a ser lo que era; si lo quitas en el aire, aterriza."
     },
     {
+      "id": "aterrizar_donde_sea",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Aterrizar en cualquier lugar",
+      "ayuda": "Con descenso seguro, F aterriza en cualquier punto de tierra, incluidos patios y zonas de edificios, sin exigir una pista. Permaneces a bordo en ese punto; D vuelve a despegar. No concede flotación, inmersión ni protección: el agua conserva sus permisos habituales y la caída libre sigue causando impactos."
+    },
+    {
       "id": "navegar_con_cualquiera",
       "categoria": "vehiculos",
       "tipo": "interruptor",

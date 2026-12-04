@@ -10,6 +10,7 @@ from .i18n import tr
 
 GRAVEDAD = 9.81
 FASE = "caida_libre"
+ATERRIZAJE = "aterrizar_donde_sea"
 
 
 def _finito(valor):
@@ -19,13 +20,28 @@ def _finito(valor):
         return False
 
 
+def puede_aterrizar_aqui(p, v):
+    """The saved cheat permits an occupied landing on land, never flotation."""
+    return (v is p.j.veh and v in p.vehiculos and not v.muerto
+            and p.truco(ATERRIZAJE) and 0 <= v.x <= p.mundo.ancho and 0 <= v.y <= p.mundo.alto
+            and p.mundo.superficie(v.x, v.y) not in ("agua", "fuera"))
+
+
+def aterrizado_aqui(p, v):
+    """Keep an accepted vertical landing still until explicit takeoff or exit."""
+    return bool(v is not None and v is p.j.veh and not v.muerto
+                and getattr(v, "_vl_aterrizar_aqui", False)
+                and getattr(v, "fase", None) in ("aterrizando", "tierra"))
+
+
 def _estado_guardable(p, v):
     from .defensa_propia import local
     return (local(p) and v is not None and v in p.vehiculos and not v.muerto
-            and v.salud > 0 and p.j.salud > 0 and not v.tag and v.modelo.get("vuela")
-            and getattr(v, "fase", None) in ("despegue", "vuelo", "aterrizando", "sin_motor", FASE)
+            and v.salud > 0 and p.j.salud > 0 and not v.tag
+            and (v.modelo.get("vuela") or aterrizado_aqui(p, v) and v.fase == "tierra" and v.alt == 0)
+            and getattr(v, "fase", None) in ("tierra", "despegue", "vuelo", "aterrizando", "sin_motor", FASE)
             and _finito(getattr(v, "alt", None))
-            and (v.alt > 0 or v.alt == 0 and v.fase == "despegue"))
+            and (v.alt > 0 or v.alt == 0 and (v.fase == "despegue" or aterrizado_aqui(p, v))))
 
 
 def guardar(p, d):
@@ -46,10 +62,11 @@ def guardar(p, d):
     ficha.setdefault("realismo_vehiculo", {})["_rv_id"] = ident
     d["vuelo_ocupado"] = dict(numeros, v=1, id=ident, modelo=v.modelo["id"], mapa=p.mundo.id,
                               momento=d.get("momento"), fase=v.fase,
-                              convertido=getattr(v, "_truco_modelo", None) is not None,
+                              convertido=bool(v.modelo.get("vuela") and getattr(v, "_truco_modelo", None) is not None),
                               directo=bool(getattr(v, "_vl_despegue_directo", False)),
                               bajar=bool(getattr(v, "bajar_al_tocar", False)),
-                              forzoso=bool(getattr(v, "forzoso", False)))
+                              forzoso=bool(getattr(v, "forzoso", False)),
+                              aqui=aterrizado_aqui(p, v))
 
 
 def cargar(p, d):
@@ -70,17 +87,23 @@ def cargar(p, d):
         return False
     if (not all(_finito(e.get(k)) for k in ("x", "y", "alt", "vel", "rumbo", "caida"))
             or not all(_finito(jugador.get(k)) for k in ("x", "y"))
-            or not all(type(e.get(k)) is bool for k in ("convertido", "directo", "bajar", "forzoso"))):
+            or not all(type(e.get(k)) is bool for k in ("convertido", "directo", "bajar", "forzoso"))
+            or type(e.get("aqui", False)) is not bool):
         return False
+    aqui = e.get("aqui", False)
     if (e["x"] != jugador["x"] or e["y"] != jugador["y"]
             or not 0 <= e["x"] <= p.mundo.ancho or not 0 <= e["y"] <= p.mundo.alto
             or not 0 <= e["alt"] <= 100000 or abs(e["vel"]) > 10000
             or not 0 <= e["caida"] <= 10000 or not 0 <= e["rumbo"] < 360
-            or e.get("fase") not in ("despegue", "vuelo", "aterrizando", "sin_motor", FASE)
-            or e["alt"] == 0 and e["fase"] != "despegue"):
+            or e.get("fase") not in ("tierra", "despegue", "vuelo", "aterrizando", "sin_motor", FASE)
+            or e["alt"] == 0 and e["fase"] != "despegue" and not (aqui and e["fase"] == "tierra")
+            or e["fase"] == "tierra" and (not aqui or e["alt"] != 0)
+            or aqui and (e["fase"] not in ("aterrizando", "tierra") or e["bajar"] or e["forzoso"]
+                        or p.mundo.superficie(e["x"], e["y"]) in ("agua", "fuera"))):
         return False
     original = p.modelos.get(e["modelo"])
-    if original is None or e["convertido"] == bool(original.get("vuela")):
+    if (original is None or e["convertido"] and original.get("vuela")
+            or not e["convertido"] and not original.get("vuela") and not (aqui and e["fase"] == "tierra")):
         return False
     if e["convertido"]:
         from . import trucos_mundo
@@ -88,14 +111,17 @@ def cargar(p, d):
             # A disabled conversion may already be completing its descent.
             # Recreate that same local physical vehicle, without enabling the
             # saved option or admitting a new powered takeoff.
-            if e["fase"] not in ("aterrizando", "sin_motor", FASE):
+            if aqui and e["fase"] == "tierra":
+                pass  # only restore a grounded native vehicle, never grant disabled flight
+            elif e["fase"] not in ("aterrizando", "sin_motor", FASE):
                 return False
-            v._truco_modelo = v.modelo
-            v.modelo = dict(v.modelo, vuela=True)
-            p.tr_volador = v
+            else:
+                v._truco_modelo = v.modelo
+                v.modelo = dict(v.modelo, vuela=True)
+                p.tr_volador = v
         else:
             trucos_mundo.volar_sincronizar(p)
-    if not v.modelo.get("vuela"):
+    if not v.modelo.get("vuela") and not (aqui and e["fase"] == "tierra"):
         return False
     p.vuelo_prep(v)
     from . import agua_libre
@@ -106,6 +132,7 @@ def cargar(p, d):
     v._vl_vel_caida, v._vl_despegue_directo = float(e["caida"]), e["directo"]
     v._vl_tocados = set()  # live contacts cannot retain object references across a reload
     v.bajar_al_tocar, v.forzoso = e["bajar"], e["forzoso"]
+    v._vl_aterrizar_aqui = aqui
     p.preparar_conduccion()
     return True
 
@@ -151,6 +178,7 @@ def despegar(p, v):
     v.fase = "despegue"
     v.alt = max(0.0, float(getattr(v, "alt", 0.0)))
     v._vl_despegue_directo = True
+    v._vl_aterrizar_aqui = False
     v.bajar_al_tocar = False
     p.decir(tr("Despegas con D. El vehículo sigue en tierra hasta que gana altura."), True)
     p._tono_alt(10)
@@ -169,6 +197,7 @@ def soltar(p, v):
         p.decir(tr("La caída libre de vehículos solo está disponible en una partida local."), True)
         return True
     v.fase = FASE
+    v._vl_aterrizar_aqui = False
     v._vl_vel_caida = 0.0
     v._vl_tocados = set()
     v.bajar_al_tocar = False

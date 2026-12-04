@@ -151,7 +151,7 @@ def _contacto(p):
 
 # ====================================================================== volar con cualquier vehículo
 def volar_sincronizar(p):
-    from . import agua_libre
+    from . import agua_libre, vuelo_libre
     v = p.j.veh
     viejo = p.tr_volador
     quiere = p.truco("volar_con_cualquiera")
@@ -178,7 +178,7 @@ def volar_sincronizar(p):
         p.tr_volador = None
         if viejo is v:
             v.vel = 0.0
-            if not en_agua:
+            if not en_agua and not vuelo_libre.aterrizado_aqui(p, v):
                 v.x, v.y = p.mundo.punto_libre(v.x, v.y)
             p.preparar_conduccion()
         return

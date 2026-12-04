@@ -17,6 +17,7 @@ ninguna opción para insistir. Nada de esto funciona sin el contenido para adult
 Los números y las frases están en la sección ajustes_noches; lo de aquí es solo la copia de serie por si faltan.
 """
 import random
+import math
 
 from .ajustes import Ajustes, hueco
 from .i18n import tr
@@ -133,6 +134,76 @@ def nombre_de(f):
 
 
 # ===================================================================== el sitio y el ambiente
+def contexto_actual(p):
+    """Bind a choice to this actor, room/map, carrier and actual position."""
+    escena = getattr(p, "_combate_interior", None)
+    if escena and escena in p.app.pila and not escena.terminada:
+        xy = p.pos() if escena._contexto is not None else escena.xy
+        return p.j, escena, p.j.veh, tuple(xy)
+    return p.j, p.mundo, p.j.veh, p.pos()
+
+
+def presencia_actual(p, *, pers=None, q=None, solo_estado=False):
+    """Actual consenting-capable adults together, independent of phone settings."""
+    from . import familia_cuidados, encuentros, equipo_especial
+    if (not activo(p) or p.online_activo() or p.es_anfitrion() or p.transicion or p.j.salud <= 0
+            or not familia_cuidados.jugador_adulto(p) or equipo_especial.incapacitado(p, p.j)):
+        return False
+    if pers is not None:
+        if not familia_cuidados.social_vivo(p, pers["id"]):
+            return False
+        actual = p.persona_social(pers["id"])
+        for perfil in (pers, actual):
+            edad = perfil.get("edad", 30) if isinstance(perfil, dict) else None
+            if not isinstance(edad, (int, float)) or not math.isfinite(edad) or edad < 18:
+                return False
+        if solo_estado:
+            return True
+        # A ground contact is not present in an aircraft above their address.
+        acompanante = p.acompanante and p.acompanante.get("pid") == pers["id"]
+        if acompanante:
+            if p.j.veh:
+                return True
+            return math.hypot(p.acompanante["x"] - p.j.x, p.acompanante["y"] - p.j.y) <= 5 and p.vuelo_alt() <= 2
+        from . import recogida
+        c = recogida.es_suyo(p)
+        if c and c.get("pareja") == pers["id"] and c.get("estado") == "contigo" and p.j.veh is c.get("veh"):
+            return True
+        return not p.j.veh and p.vuelo_alt() <= 2 and encuentros.cara_a_cara(p, pers, estricto=True)
+    if q is None or not familia_cuidados.romance_permitido(p, q) or equipo_especial.incapacitado(p, q):
+        return False
+    from .charla import ficha
+    edad = ficha(q).get("edad")
+    if not isinstance(edad, (int, float)) or not math.isfinite(edad) or edad < 18:
+        return False
+    if q.hostil or q.estado in ("huye", "ataca"):
+        return False
+    if solo_estado:
+        return True
+    escena = getattr(p, "_combate_interior", None)
+    if escena and escena in p.app.pila and not escena.terminada:
+        if q not in escena.gente:
+            return False
+        xy = p.pos() if escena._contexto is not None else escena.xy
+        qxy = (q.x, q.y) if escena._contexto is not None else escena.posiciones.get(q)
+        return qxy is not None and math.dist(xy, qxy) <= 3.5
+    if p.j.veh:
+        return q in getattr(p.j.veh, "pasajeros", ())
+    from . import trucos_armas
+    return q in p.personas and math.dist(trucos_armas.posicion(p), trucos_armas.posicion(p, q)) <= 3.5
+
+
+def sitio_actual(p):
+    """Describe the real current place; never book a room or invent a journey."""
+    escena = getattr(p, "_combate_interior", None)
+    if escena and escena in p.app.pila and not escena.terminada:
+        return "actual", escena.l.nombre, 0
+    if p.j.veh:
+        return "actual", p.j.veh.nombre, 0
+    lugar = getattr(p, "_local", None) or p.lugar_cercano(16)
+    return "actual", lugar.nombre if lugar else p.mundo.describir(*p.pos()), 0
+
+
 def sitio_noche(p):
     """Dónde pasáis la noche, de verdad: (sitio, cómo se dice, lo que cuesta). En tu barco, si vas en él; en el hotel o en tu
     casa si estás en la puerta; de noche, en la playa si estás en ella. Si no, como siempre: en una casa tuya de esta

@@ -339,6 +339,9 @@ def tecla(p, ev):
     flechas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT}
     if k not in flechas or not p.truco("pasos_manuales_libres"):
         return False
+    from . import equipo_especial
+    if equipo_especial.incapacitado(p, p.j):
+        return True
     if p.cfg["movimiento"] == "giro" and k in (pygame.K_LEFT, pygame.K_RIGHT):
         return False
     if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
@@ -387,8 +390,18 @@ def opciones_inventario(p):
         return []
     ops = []
     if activo(p):
+        jugador, estado, origen = p.j, _estado(p), p.mundo
+        def bajar():
+            if (p.j is not jugador or _estado(p) is not estado or p.mundo is not origen
+                    or getattr(p.app, "partida", p) is not p or p not in p.app.pila or not _local(p)):
+                return False
+            if not aterrizar(p):
+                return False
+            while p.app.pila and p.app.pila[-1] is not p:
+                p.app.cerrar(p.app.pila[-1])
+            return True
         return [Opcion(lambda: descripcion(p), ayuda=tr("Arrows move, D climbs, A descends, W reports height and F lands. Your weapons remain available.")),
-                Opcion(tr("Land safely"), lambda: aterrizar(p), ayuda=tr("Descend physically to open ground, or enter the water where you touch down."))]
+                Opcion(tr("Land safely"), bajar, ayuda=tr("Descend physically to open ground, or enter the water where you touch down."))]
     if p.j.objetos.get(JETPACK, 0):
         ops += [Opcion(lambda: tr("Take off with jetpack: {fuel} percent fuel").format(fuel=int(_estado(p)["combustible"])),
                        lambda: despegar(p, "jetpack"), ayuda=tr("Uses jetpack fuel and your normal realistic-life needs. It grants no protection from weapons.") + " " + autonomia()),

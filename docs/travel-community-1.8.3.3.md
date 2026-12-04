@@ -8,9 +8,11 @@ Press **D** while aboard an aircraft, or a vehicle using **Fly with any vehicle*
 
 In **Options → Movement**, choose **Vehicle descent with F**. Safe landing is the default and retains the normal landing approach. Free drop lets the vehicle fall at its current position and momentum. Without the appropriate protection, a crash can destroy the vehicle, damage nearby people and vehicles, and leave burning wreckage. Occupied-vehicle protection follows the player: it does not remain on a vehicle after the player leaves.
 
+The separate **Land anywhere** cheat lets safe descent with **F** land at any land position, including courtyards and building footprints, without requiring a runway. Brake first. You descend vertically at the chosen coordinates and remain aboard; **D** takes off again. Where the ground does not permit walking, another F keeps you aboard instead of moving you to a nearby street. This cheat grants no damage protection or mission completion, and free drop still causes a real impact. Open water still requires a boat, **Sail with any vehicle**, or occupied-vehicle protection; diving remains a separate option.
+
 Existing mounted weapons and thrown explosives retain their ammunition, ownership and consequences while flying. Mines dropped from altitude arm after reaching the ground; attached mines retain their own fuse and attachment rules. Weapon range cheats do not turn a physical vehicle impact into a map-wide collision.
 
-New saves preserve occupied flight height and movement, including direct takeoff and free drop. Older saves without flight state continue to load grounded.
+New saves preserve occupied flight height and movement, including direct takeoff and free drop, and the exact location of a Land anywhere touchdown. Older saves without flight state continue to load grounded.
 
 ## Sailing, diving and swimming
 

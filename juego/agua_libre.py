@@ -56,6 +56,7 @@ def estado_salida(p, v):
 def en_agua(p, v=None):
     v = p.j.veh if v is None else v
     return bool(v is not None and not v.muerto and p.mundo.tipo == "mar"
+                and p.mundo.superficie(v.x, v.y) == "agua"
                 and _numero(getattr(v, "alt", 0)) <= 0
                 and getattr(v, "fase", None) != "despegue"
                 and (getattr(v, "_agua_libre", False) or modelo(v).get("barco")))

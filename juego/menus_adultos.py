@@ -234,8 +234,14 @@ def vida_social(p, directo=None):
                 p.cambiar_animo(20)
                 app.decir(tr('{nombre} dice que sí. Desde hoy sois pareja. Cuida la relación: si pasas días sin dar señales, o si se entera de que hay alguien más, lo vuestro se resentirá.').format(nombre=(pers['nombre'])), True)
 
-        def noche():
+        def noche(actual=False):
+            from . import noches
+            if p.j is not j or not p.modo_adulto() or not familia_cuidados.jugador_adulto(p) or not familia_cuidados.social_vivo(p, pid):
+                return
             r = p.relacion(pid)
+            if actual and not noches.presencia_actual(p, pers=pers):
+                app.decir(tr("Para pasar un rato aquí tenéis que estar juntos en persona, con ambos adultos y en condiciones de decidir."), True)
+                return
             if encuentros.en_persona_activo(p) and not en_persona():
                 app.son("error")
                 app.decir(encuentros.lejos_txt(p, pers), True)
@@ -250,7 +256,7 @@ def vida_social(p, directo=None):
                 return
             if p.sin_consentimiento(pers["nombre"]):              # muy afectado, nada íntimo (issue 51)
                 return
-            if not en_mi_mapa():
+            if not en_mi_mapa() and not noches.presencia_actual(p, pers=pers):
                 return lejos()
             if r["afinidad"] < 55 and j.pareja != pid:
                 app.decir(tr('{nombre} te dice que prefiere ir despacio.').format(nombre=(pers['nombre'])), True)
@@ -263,37 +269,66 @@ def vida_social(p, directo=None):
             if r.get("hoy", {}).get("noche") == p.dia:
                 app.decir(tr("Hoy ya habéis estado juntos."), True)
                 return
-            sitio, donde, coste = noches.sitio_noche(p)          # dónde estáis de verdad: casa, hotel, tu barco o la playa (issue 53)
+            sitio, donde, coste = noches.sitio_actual(p) if actual else noches.sitio_noche(p)
             if coste and not p.pagar(coste):
                 return
             p._hecho_hoy(r, "noche")
             p._noche_hijo = None                                 # lo que elijáis de buscar un hijo, para esta noche (menus_familia.antes_de_la_noche)
             from .intimidad import ENCUENTROS
+            contexto = noches.contexto_actual(p)
+
+            def valido():
+                return (p.j is j and p.modo_adulto() and familia_cuidados.jugador_adulto(p)
+                        and familia_cuidados.social_vivo(p, pid) and not p.sin_consentimiento(pers["nombre"])
+                        and not p.hielo_ex(r) and (r["afinidad"] >= 55 or j.pareja == pid)
+                        and (not actual or noches.contexto_actual(p) == contexto
+                             and noches.presencia_actual(p, pers=pers)))
 
             def elegir(tipo):
                 def f():
+                    if not valido():
+                        return
                     from .menus_familia import antes_de_la_noche
                     antes_de_la_noche(p, pid, pers, lambda: empezar(tipo))
                 return f
 
             def empezar(tipo):
+                if not valido():
+                    return
                 gusta = tipo == pers.get("noche", "romantico")
-                p.sumar_afinidad(pid, noches.AJ.entero("afinidad_preferida") if gusta else noches.AJ.entero("afinidad_noche"))
-                p.encuentro(pers["nombre"], tipo, donde, pid=pid, sitio=sitio)
+                afinidad = noches.AJ.entero("afinidad_preferida") if gusta else noches.AJ.entero("afinidad_noche")
+                if not actual:
+                    p.sumar_afinidad(pid, afinidad)
+                empezo = p.encuentro(pers["nombre"], tipo, donde, pid=pid, sitio=sitio, validar=valido if actual else None,
+                                    vigente=(lambda: noches.presencia_actual(p, pers=pers, solo_estado=True)) if actual else None)
+                if actual:
+                    if not empezo:
+                        return
+                    p.sumar_afinidad(pid, afinidad)
                 if gusta:
                     p.decir(tr('Era justo lo que le apetecía a {nombre}.').format(nombre=(pers['nombre'])))
                 p.celos(pid)
 
             def fantasia(fid, preguntado):
+                if not valido():
+                    return
                 from .menus_familia import antes_de_la_noche
                 antes_de_la_noche(p, pid, pers, lambda: fantasia_ya(fid))
 
             def fantasia_ya(fid):
+                if not valido():
+                    return
                 f = noches.fantasia(p, fid)
                 if f is None:
                     return
-                p.sumar_afinidad(pid, noches.AJ.entero("afinidad_noche"))
-                p.encuentro(pers["nombre"], f.get("tipo") or "romantico", donde, pid=pid, fantasia=fid, sitio=sitio)
+                if not actual:
+                    p.sumar_afinidad(pid, noches.AJ.entero("afinidad_noche"))
+                empezo = p.encuentro(pers["nombre"], f.get("tipo") or "romantico", donde, pid=pid, fantasia=fid, sitio=sitio, validar=valido if actual else None,
+                                    vigente=(lambda: noches.presencia_actual(p, pers=pers, solo_estado=True)) if actual else None)
+                if actual:
+                    if not empezo:
+                        return
+                    p.sumar_afinidad(pid, noches.AJ.entero("afinidad_noche"))
                 p.celos(pid)
 
             def ops_noche():
@@ -438,6 +473,8 @@ def vida_social(p, directo=None):
                 lista += [
                       Opcion(tr("Pasar la noche juntos"), noche, ayuda=tr('Necesitáis mucha confianza. Vais a una de tus casas en esta localidad o, si no tienes, a un hotel por {precio} euros.').format(precio=(p.precio('hotel_cita', 70)))
                              + tr(" Si estás en tu barco, en la puerta de un hotel o de una casa tuya, o de noche en la playa, la noche es allí, y el ambiente cambia con el sitio, la hora y el tiempo."))]
+                lista.append(Opcion(tr("Pasar un rato juntos aquí"), lambda: noche(actual=True),
+                                    ayuda=tr("Proponerlo en el lugar o vehículo actual, sin viajar ni pagar un hotel. Debéis estar juntos en persona. La confianza, la edad y el consentimiento siguen siendo necesarios; podéis decir que no o parar.")))
                 if noches.fantasias(p) and pers.get("edad", 18) >= 18:
                     lista += [Opcion(tr("Preguntarle qué le gustaría probar"), lambda: noches.contar_deseo(p, pid, pers),
                                      ayuda=tr("En persona o por teléfono, una vez al día, cuando ya hay confianza. Te cuenta una fantasía, que luego le puedes proponer una noche; "

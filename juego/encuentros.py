@@ -275,12 +275,12 @@ def donde_txt(p, pers):
     return base + tr(" Ahora no está allí: anda a lo suyo. Puedes llamarle o proponerle quedar.")
 
 
-def cara_a_cara(p, pers):
+def cara_a_cara(p, pers, *, estricto=False):
     """¿Estáis juntos ahora mismo? En su sitio y a su hora, en vuestra casa si vivís juntos y está, mientras va contigo, o en vuestra cita."""
     from . import familia_cuidados
     if not familia_cuidados.social_vivo(p, pers["id"]):
         return False
-    if not en_persona_activo(p):
+    if not estricto and not en_persona_activo(p):
         return True
     pid = pers["id"]
     if p.acompanante and p.acompanante.get("pid") == pid:
@@ -289,7 +289,8 @@ def cara_a_cara(p, pers):
     c = recogida.es_suyo(p)
     if c and c.get("pareja") == pid and c.get("estado") == "contigo" and p.j.veh is c.get("veh"):
         return True                                              # vais juntos en su coche (1.8.3)
-    aqui = p.lugar_cercano(16)
+    escena = getattr(p, "_combate_interior", None)
+    aqui = escena.l if escena and escena in p.app.pila and not escena.terminada else p.lugar_cercano(16)
     if aqui is None:
         return False
     if aqui.id == pers.get("lugar") and presente(p, pers):

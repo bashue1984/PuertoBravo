@@ -18,7 +18,7 @@ NUEVOS = ("robar_agresores", "robar_objetivo", "aire_infinito", "capacidad_ilimi
           "explorar_recintos_justicia", "detonar_vehiculo_al_tocar", "choque_explosivo",
           "helicopteros_ataque", "enemigos_priorizan_policia", "guerras_entre_bandas", "policias_rebeldes", "directos_portatiles",
           "ataques_manuales_libres", "pasos_manuales_libres", "armas_arrojadizas", "alcance_mapa", "nitro_infinito", "obstaculos_jugador", "misiones_continuas",
-          "navegar_con_cualquiera", "sumergir_vehiculos", "vuelo_personal")
+          "navegar_con_cualquiera", "sumergir_vehiculos", "vuelo_personal", "aterrizar_donde_sea")
 
 
 def _finitos(p):

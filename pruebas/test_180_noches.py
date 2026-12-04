@@ -4,14 +4,151 @@ Los tipos de noche y la tienda íntima en los datos, las fantasías, los ambient
 gustos de cada persona, preguntarle qué le gustaría probar, los objetos nuevos, las consecuencias, la pareja que propone y
 las frases en rueda. Siempre con el contenido para adultos, nunca con menores y siempre con consentimiento."""
 import contextlib
+import copy
 import json
 import os
 import random
 
 import pygame
+import pytest
 
 from juego import intimidad, menus_adultos, noches
 from juego.menus import Dialogo, Menu
+
+
+def _cerrar_hasta(robot, pantalla):
+    while robot.app.pila[-1] is not pantalla:
+        robot.app.cerrar(robot.app.pila[-1])
+
+
+@pytest.mark.parametrize("vehiculo", [False, True])
+def test_rato_actual_con_acompanante_en_otra_localidad_sin_hotel(robot, vehiculo):
+    from juego import sistemas
+    with _adultos(robot, vida_en_persona=True, horarios="apagado") as p:
+        _lucia(robot, p)
+        _cerrar_hasta(robot, p)
+        pers = p.persona_social("lucia")
+        assert sistemas.empezar_paseo(p, pers)
+        p.cambiar_mapa("cala_brava", 120, 120)
+        p.acompanante["x"], p.acompanante["y"] = p.pos()
+        v = None
+        if vehiculo:
+            v = p.crear_vehiculo("sedan", *p.pos(), 0, None)
+            p._subir(v, False, callar=True)
+        assert noches.presencia_actual(p, pers=pers)
+        lugar = noches.sitio_actual(p)[1]
+        dinero, posicion, mapa = p.j.dinero, p.pos(), p.mundo
+        menus_adultos.vida_social(p, directo="lucia")
+        _elegir(robot, "Pasar un rato juntos aquí")
+        assert lugar in p.app.pila[-1].titulo
+        _elegir(robot, "noche romántica")
+        robot.saltar_dialogos()
+        assert p.j.stats["noches"] == 1 and p.j.dinero == dinero
+        assert p.mundo is mapa and p.pos() == posicion and p.j.veh is v
+
+
+def test_rato_actual_no_admite_telefono_remoto_aunque_modo_antiguo_lo_permita(robot):
+    from juego import encuentros
+    with _adultos(robot, vida_en_persona=False, horarios="apagado") as p:
+        _lucia(robot, p)
+        _cerrar_hasta(robot, p)
+        p.cambiar_mapa("cala_brava", 120, 120)
+        pers = p.persona_social("lucia")
+        assert encuentros.cara_a_cara(p, pers) and not noches.presencia_actual(p, pers=pers)
+        menus_adultos.vida_social(p, directo="lucia")
+        m = p.app.pila[-1]
+        antes = p.j.dinero, p.dia, p.reloj, dict(p.relacion("lucia").get("hoy", {}))
+        _elegir(robot, "Pasar un rato juntos aquí")
+        assert p.app.pila[-1] is m
+        assert (p.j.dinero, p.dia, p.reloj, dict(p.relacion("lucia").get("hoy", {}))) == antes
+        assert not p.j.stats.get("noches", 0)
+
+
+@pytest.mark.parametrize("cambio", ["adultos", "menor", "edad_nan", "lejos", "rechazo"])
+def test_rato_actual_revalida_menu_abierto_antes_de_cualquier_resultado(robot, cambio):
+    with _adultos(robot, horarios="apagado") as p:
+        r = _lucia(robot, p)
+        _elegir(robot, "Pasar un rato juntos aquí")
+        menu = p.app.pila[-1]
+        accion = next(o.accion for o in menu.opciones if "noche romántica" in o.texto.lower())
+        pers = p.persona_social("lucia")
+        edad = pers["edad"]
+        try:
+            if cambio == "adultos":
+                p.cfg["adultos"] = False
+            elif cambio == "menor":
+                pers["edad"] = 17
+            elif cambio == "edad_nan":
+                pers["edad"] = float("nan")
+            elif cambio == "lejos":
+                p.j.x += 100
+            else:
+                r["afinidad"] = 0
+            antes = p.j.dinero, p.dia, p.reloj, r["afinidad"], p.j.stats.get("noches", 0)
+            accion()
+            assert (p.j.dinero, p.dia, p.reloj, r["afinidad"], p.j.stats.get("noches", 0)) == antes
+            assert p.app.pila[-1] is menu
+        finally:
+            pers["edad"] = edad
+
+
+def test_rato_actual_con_persona_real_dentro_conserva_sala_y_no_hace_desaparecer_al_npc(robot):
+    from juego import combate_interiores as CI
+    from juego.charla import ficha
+    from juego.entidades import Persona
+    with _adultos(robot) as p:
+        p.reloj = 12 * 60
+        p.personas = []
+        local = p.mundo.lugares["tienda_centro"]
+        p.j.x, p.j.y = local.x, local.y
+        q = Persona("civil", local.x, local.y, "Persona adulta")
+        q.hostil, q.estado = False, "quieto"
+        q.necesidades_lugar, q.necesidades_mapa = local.id, local.mapa
+        f = ficha(q)
+        f.update(edad=30, confianza=100, interes=True, calabazas=False, ofendido=False)
+        p.personas.append(q)
+        assert CI.abrir(p, local)
+        sala = p.app.pila[-1]
+        sala.posiciones[q] = sala.xy[0], sala.xy[1] + 1
+        assert noches.presencia_actual(p, q=q)
+        assert noches.sitio_actual(p) == ("actual", local.nombre, 0)
+        dinero = p.j.dinero
+        robot.tecla(pygame.K_j)
+        assert isinstance(p.app.pila[-1], Menu)
+        _elegir(robot, "Proponer pasar un rato juntos aquí")
+        assert isinstance(p.app.pila[-1], Dialogo)
+        robot.saltar_dialogos()
+        assert p.app.pila[-1] is sala and not sala.terminada and p._combate_interior is sala
+        assert q in sala.gente and not q.muerto and p.j.dinero == dinero
+        assert p.j.stats["aventuras"] == 1 and p.j.stats["noches"] == 1
+        robot.tecla(pygame.K_ESCAPE)
+        assert p.app.pila[-1] is p and p._combate_interior is None
+
+
+@pytest.mark.parametrize("cambio", ["actor", "mapa", "muerte"])
+def test_rato_actual_no_aplica_resultados_a_contexto_reemplazado_durante_horas(robot, monkeypatch, cambio):
+    with _adultos(robot, horarios="apagado") as p:
+        r = _lucia(robot, p)
+        _elegir(robot, "Pasar un rato juntos aquí")
+        pasar = p.pasar_horas
+        despues = []
+
+        def avanzar(horas, dormir=False):
+            pasar(horas, dormir=dormir)
+            if cambio == "actor":
+                p.j = copy.deepcopy(p.j)
+            elif cambio == "mapa":
+                p.cambiar_mapa("cala_brava", 120, 120)
+            else:
+                p.j.salud = 0
+            despues.append((p.j, p.mundo, p.pos(), p.j.salud, p.j.animo,
+                            dict(p.j.stats), r["afinidad"], tuple(p.app.pila)))
+
+        monkeypatch.setattr(p, "pasar_horas", avanzar)
+        _elegir(robot, "noche romántica")
+        assert len(despues) == 1
+        assert (p.j, p.mundo, p.pos(), p.j.salud, p.j.animo,
+                dict(p.j.stats), r["afinidad"], tuple(p.app.pila)) == despues[0]
 
 EXPLICITO = ("pene", "vagina", "follar", "polla", "coño", "orgasmo", "desnud", "sexo oral", "penetr", "eyacul")
 

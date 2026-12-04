@@ -191,10 +191,13 @@ class Intimidad:
         f = ficha(q)
         return bool(f.get("interes")) and f["confianza"] >= 35 and not f.get("calabazas")
 
-    def proponer_aventura(self, q, en_hotel=False):
+    def proponer_aventura(self, q, en_hotel=False, *, aqui=False):
         """Proponerle a alguien que acaba de conocer pasar la noche juntos. Devuelve True si acepta."""
         from . import familia_cuidados
-        if not familia_cuidados.romance_permitido(self, q):
+        from . import noches
+        if not self.modo_adulto() or not familia_cuidados.romance_permitido(self, q):
+            return False
+        if aqui and not noches.presencia_actual(self, q=q):
             return False
         j = self.j
         f = ficha(q)
@@ -213,7 +216,9 @@ class Intimidad:
             self.decir(tr('{n}: Hoy no. Pero quédate con mi número.').format(n=(n)), True)
             return False
         casa = next((l for l in self.mundo.lugares.values() if l.tipo == "casa" and l.id in j.propiedades), None)
-        if casa is None or en_hotel:
+        if aqui:
+            sitio, donde, _ = noches.sitio_actual(self)
+        elif casa is None or en_hotel:
             if not self.pagar(self.precio("hotel_cita", 70)):
                 return False
             donde, sitio = tr("un hotel"), "hotel"
@@ -221,10 +226,19 @@ class Intimidad:
             donde, sitio = casa.nombre, "casa"
             if self.aventura_en_casa(casa):                      # tu pareja vive ahí, y estaba en casa
                 return False
-        j.stats["aventuras"] = j.stats.get("aventuras", 0) + 1
-        self.personas = [x for x in self.personas if x is not q]
+        contexto = noches.contexto_actual(self)
+        def valido():
+            return (self.j is j and noches.contexto_actual(self) == contexto
+                    and noches.presencia_actual(self, q=q) and self.puede_proponer(q)
+                    and not self.sin_consentimiento(n))
+        if not aqui:
+            self.personas = [x for x in self.personas if x is not q]
         tipos = [t for t in ENCUENTROS if TIPOS.get(t, {}).get("aventura")] or list(ENCUENTROS)      # los tipos de una aventura, en los datos
-        self.encuentro(n, random.choice(tipos), donde, desconocido=True, perfil=f, sitio=sitio)
+        if not self.encuentro(n, random.choice(tipos), donde, desconocido=True, perfil=f, sitio=sitio,
+                             validar=valido if aqui else None,
+                             vigente=(lambda: noches.presencia_actual(self, q=q, solo_estado=True)) if aqui else None):
+            return False
+        j.stats["aventuras"] = j.stats.get("aventuras", 0) + 1
         self.cambiar_reputacion(1)
         if j.pareja:
             self.celos()
@@ -242,7 +256,7 @@ class Intimidad:
             return tr(" No habéis usado protección.")
         return tr(" No lleváis protección.") if desconocido else ""
 
-    def encuentro(self, nombre, tipo, donde, desconocido=False, pid=None, sintonia=None, perfil=None, escena=None, fantasia=None, sitio=None):
+    def encuentro(self, nombre, tipo, donde, desconocido=False, pid=None, sintonia=None, perfil=None, escena=None, fantasia=None, sitio=None, validar=None, vigente=None):
         """Una noche con alguien. Se cuenta sin detalles explícitos y tiene efectos en el ánimo, la salud y la relación.
 
         Con la opción «la noche, paso a paso», antes se juega: decides tú qué haces y la otra persona responde. Lo bien
@@ -257,6 +271,8 @@ class Intimidad:
         """
         from . import noches
         from . import familia_cuidados
+        if validar is not None and not validar():
+            return False
         if not familia_cuidados.jugador_adulto(self) or (pid and not familia_cuidados.social_vivo(self, pid)):
             return False
         j = self.j
@@ -269,16 +285,16 @@ class Intimidad:
         if fant is None and escena is None and sintonia is None and self.cfg["escenas_directas"] and self.modo_adulto() and not self.en_servidor:
             from .escenas_privadas import escena_de, ofrecer
             if escena_de(self, tipo) is not None:
-                self._a_la_partida()
+                self._a_la_partida(conservar_escena=validar is not None)
                 self.son("puerta_entrar", cat="interfaz", vol=0.6)
-                if ofrecer(self, nombre, tipo, donde, lambda lineas, s: self.encuentro(nombre, tipo, donde, desconocido, pid, sintonia=s, perfil=perfil, escena=lineas, sitio=sitio),
+                if ofrecer(self, nombre, tipo, donde, lambda lineas, s: self.encuentro(nombre, tipo, donde, desconocido, pid, sintonia=s, perfil=perfil, escena=lineas, sitio=sitio, validar=validar, vigente=vigente),
                            participante=participante, pid=pid):
                     return True
         if self.cfg["noche_por_pasos"] and sintonia is None and escena is None:
             from .laboratorio import Noche
-            self._a_la_partida()
+            self._a_la_partida(conservar_escena=validar is not None)
             self.son("puerta_entrar", cat="interfaz", vol=0.6)
-            Noche(self, nombre, donde, lambda s: self.encuentro(nombre, tipo, donde, desconocido, pid, sintonia=s, perfil=perfil, fantasia=fantasia, sitio=sitio),
+            Noche(self, nombre, donde, lambda s: self.encuentro(nombre, tipo, donde, desconocido, pid, sintonia=s, perfil=perfil, fantasia=fantasia, sitio=sitio, validar=validar, vigente=vigente),
                   habitual=participante.get("ritmo")).empezar()
             return True
         if tipo not in ENCUENTROS:                              # un tipo que un mod ha quitado: el primero que haya
@@ -323,7 +339,7 @@ class Intimidad:
         nh = getattr(self, "_noche_hijo", None)                 # buscar un hijo en la noche: solo vale para la noche con quien se habló
         self._noche_hijo = None
         cuenta = dict(nombre=nombre, desconocido=desconocido, escena=escena, horas=horas, animo=animo, primera=primera, extra=extra,
-                      hijo=nh[1] if nh and pid and nh[0] == pid else None)
+                      hijo=nh[1] if nh and pid and nh[0] == pid else None, validar=validar, vigente=vigente)
         res = noches.resultado(self, pid, participante, fant) if fant is not None else None
         if res == "para":                                       # no era lo suyo: pide parar, y se para (no hay opción de seguir)
             self._pedir_parar(pid, participante, fant, cuenta)
@@ -332,18 +348,21 @@ class Intimidad:
         if res:
             mas, despues = noches.aplicar_resultado(self, pid, participante, fant, res)
             cuenta["animo"] += mas
-        self._contar_noche(despues=despues, **cuenta)
-        return True
+        terminado = self._contar_noche(despues=despues, **cuenta)
+        return terminado if validar is not None else True
 
     def _pedir_parar(self, pid, pers, fant, cuenta):
         """A mitad de una fantasía que no era lo suyo, la otra persona pide parar. Se para siempre: lo que eliges es cómo."""
         from . import noches
         from .menus import Menu, Opcion
-        self._a_la_partida()
+        self._a_la_partida(conservar_escena=cuenta.get("validar") is not None)
         self.son("noche_para", cat="interfaz", vol=0.8)
         n = cuenta["nombre"]
 
         def parar(preguntando):
+            if cuenta.get("validar") is not None and not cuenta["validar"]():
+                self.app.cerrar(m)
+                return
             self.app.cerrar(m)
             mas, despues = noches.aplicar_resultado(self, pid, pers, fant, "para", preguntando=preguntando)
             cuenta["animo"] = max(0, cuenta["animo"] // 2 + mas)
@@ -354,11 +373,16 @@ class Intimidad:
             Opcion(tr("Parar sin decir nada"), lambda: parar(False), ayuda=tr("Paras, pero no preguntas."))], escapable=False)
         self.app.abrir(m)
 
-    def _contar_noche(self, nombre, desconocido, escena, horas, animo, primera, extra="", despues="", hijo=None):
+    def _contar_noche(self, nombre, desconocido, escena, horas, animo, primera, extra="", despues="", hijo=None, validar=None, vigente=None):
         """Lo que pasa al acabar la noche: protección, las horas, la salud, el ánimo y lo que se cuenta. `hijo` es lo que
         elegisteis antes (menus_familia.antes_de_la_noche): «intentar», «proteccion», «sin» o None."""
         from .menus import Dialogo
+        if validar is not None and not validar():
+            return False
         j = self.j
+        if validar is not None:
+            from . import noches
+            contexto = noches.contexto_actual(self)
         if hijo == "intentar":                                  # lo intentáis: sin preservativo, y a medianoche se sabrá
             proteccion = tr(" Esta noche buscáis un hijo.")
             if hasattr(self, "fam"):
@@ -368,28 +392,38 @@ class Intimidad:
         else:
             proteccion = self._proteccion(desconocido)
         self.pasar_horas(horas, dormir=True)
+        if validar is not None and (self.j is not j or j.salud <= 0 or self.transicion
+                or getattr(self.app, "partida", self) is not self
+                or noches.contexto_actual(self) != contexto or vigente is not None and not vigente()):
+            return False
         j.salud = j.salud_max
         self.cambiar_animo(animo)
         j.stats["noches"] = j.stats.get("noches", 0) + 1
         self.son("puerta_entrar", cat="interfaz", vol=0.6)
         self.son("noche_juntos", cat="interfaz")
-        self._a_la_partida()
+        self._a_la_partida(conservar_escena=validar is not None)
         if escena:                                              # la escena privada: lo que ha contado, y la mañana
             primera_escena, *resto = escena
             lineas = [primera_escena + proteccion + extra, *resto,
                       tr('Por la mañana, son las {hora_txt} y te sientes {animo_txt}.').format(hora_txt=self.hora_txt(), animo_txt=self.animo_txt())]
             self.app.abrir(Dialogo(self.app, [(tr("Narrador"), x) for x in lineas]))
-            return
+            return True
         lineas = [primera]
         if despues:
             lineas.append(despues)
         lineas.append(tr('Lo que pasa después es solo vuestro.{proteccion} Por la mañana, son las {hora_txt} y te sientes {animo_txt}.').format(proteccion=(proteccion), hora_txt=(self.hora_txt()), animo_txt=(self.animo_txt())))
         self.app.abrir(Dialogo(self.app, [(tr("Narrador"), x) for x in lineas]))
+        return True
 
-    def _a_la_partida(self):
+    def _a_la_partida(self, conservar_escena=False):
         """Cierra los menús abiertos (el móvil, la charla) para que la noche se cuente sobre el juego."""
-        while len(self.app.pila) > 1 and self.app.pila[-1] is not self:
-            self.app.pila.pop()
+        escena = getattr(self, "_combate_interior", None)
+        destino = escena if conservar_escena and escena in self.app.pila and not escena.terminada else self
+        while len(self.app.pila) > 1 and self.app.pila[-1] is not destino:
+            if conservar_escena:
+                self.app.cerrar(self.app.pila[-1])
+            else:
+                self.app.pila.pop()
         self.app.teclas.clear()
 
     def gesto(self, pid, pers, clave):

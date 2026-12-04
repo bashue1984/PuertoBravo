@@ -95,6 +95,27 @@ def test_pulsacion_manual_mueve_una_vez_y_mantenida_resta_credito(robot):
     p.app.teclas.discard(pygame.K_RIGHT)
 
 
+@pytest.mark.parametrize("efecto", ["aturdido", "dormido"])
+@pytest.mark.parametrize("movimiento", ["brujula", "giro"])
+def test_incapacitado_no_se_mueve_con_pulsaciones_manuales_ni_teclas_mantenidas(robot, efecto, movimiento):
+    from juego import equipo_especial as E
+    p = _jetpack(robot, movimiento=movimiento)
+    _poner(p, "pasos_manuales_libres")
+    _elevar(robot)
+    E.estado(p.j)[efecto] = 10.0
+    assert E.incapacitado(p, p.j)
+    punto, rumbo = p.pos(), p.j.rumbo
+    fuel = MP.guardar(p)["combustible"]
+    for k in (pygame.K_UP, pygame.K_RIGHT):
+        p.tecla(pygame.event.Event(pygame.KEYDOWN, key=k, mod=0,
+                                  repeat=False, nueva_pulsacion=True))
+    assert p.pos() == punto and p.j.rumbo == rumbo
+    assert MP.guardar(p)["combustible"] == fuel
+    robot.frames(2, mantener=(pygame.K_UP, pygame.K_RIGHT), dt=.05)
+    assert p.pos() == punto and MP.guardar(p)["fase"] == "aterrizando"
+    assert 0 < MP.altura(p) < MP.CLEARANCE
+
+
 def test_falta_combustible_desciende_sin_teletransporte_y_repostar_cuesta(robot):
     p = _jetpack(robot, trucos=False)
     _elevar(robot)
