@@ -1,6 +1,7 @@
 """El cuerpo pisa las islas sin cambiar las colisiones marinas de los barcos."""
 import copy
 import json
+import math
 
 import pygame
 import pytest
@@ -135,3 +136,38 @@ def test_vender_vehiculo_en_arena_de_isla_deja_cuerpo_seco_en_xy(robot):
     assert not p.nadando and not p.buceando
     robot.frames(3, dt=.05)
     assert p.pos() == xy and not p.nadando and not mapa.transitable(*xy)
+
+
+def test_paracaidas_real_desde_jetpack_toca_isla_sin_tratarla_como_tejado(robot, monkeypatch):
+    from juego.acrobacias import AJP
+    p, _, xy = _isla(robot, invulnerable=False, vida_realista=False, vuelo_descenso="caida")
+    p.j.dinero = MP.PRICE
+    assert MP.comprar(p)
+    p.j.paracaidas = 1
+    p.j.rumbo = 0.
+    monkeypatch.setattr(p, "cl_viento", lambda: 0.)  # Calma: trayectoria nativa reproducible.
+    assert MP.despegar(p)
+    robot.frames(60, dt=.05)
+    assert MP.altura(p) == MP.CLEARANCE and p.pos() == xy
+    robot.tecla(pygame.K_f)
+    robot.frames(2, dt=.05)
+    robot.tecla(pygame.K_s)
+    assert p.caida and p.caida["abierto"] and not p.caida["auto"]
+    assert p.caida["desde"] == "vuelo_personal" and p.j.paracaidas == 0 and not MP.activo(p)
+    avance = AJP("avance_lento")
+    alcance = p.caida["alt"] / AJP("bajada_frenando") * avance
+    assert A.tierra_firme(p, p.j.x, p.j.y + alcance)
+    salud, mapa = p.j.salud, p.mundo
+    for _ in range(400):
+        if p.caida is None:
+            break
+        antes = p.pos()
+        robot.frames(1, mantener=(pygame.K_DOWN,), dt=.05)
+        # La toma de tierra no añade el salto de punto_libre al agua.
+        assert math.dist(p.pos(), antes) <= avance * .05 + 1e-7
+    assert p.caida is None and p.mundo is mapa and A.tierra_firme(p)
+    assert p.j.salud == salud and not p.nadando and not p.buceando
+    assert not mapa.transitable(*p.pos())  # Sigue siendo suelo vedado a barcos.
+    aterrizaje = p.pos()
+    robot.frames(2, dt=.05)
+    assert p.pos() == aterrizaje and p.j.salud == salud and not p.nadando

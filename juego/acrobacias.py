@@ -395,7 +395,8 @@ class Acrobacias:
             self.decir(AJP.frase("frases_agua"))
             self.empezar_a_nadar()
             return
-        if not self.mundo.transitable(j.x, j.y):
+        from . import agua_libre
+        if not self.mundo.transitable(j.x, j.y) and not agua_libre.tierra_firme(self, j.x, j.y):
             j.x, j.y = self.mundo.punto_libre(j.x, j.y)
             self.son("paracaidas_toma", vol=0.8)
             self.danar_jugador(AJP("dano_tejado"), None)

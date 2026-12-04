@@ -150,6 +150,27 @@ def test_arena_de_isla_es_tierra_no_flotacion_ni_buceo(robot, modelo):
     assert v.alt > 0 and p.pos() == xy
 
 
+def test_f_cambia_de_convertido_y_d_despega_sin_fotograma_intermedio(robot):
+    from pruebas.test_vuelo_libre import _preparar
+    p, anterior = _preparar(robot, "sedan")
+    assert p.tr_volador is anterior and anterior.modelo is not p.modelos["sedan"]
+    robot.tecla(pygame.K_f)
+    assert p.j.veh is None and p.tr_volador is anterior
+    siguiente = p.crear_vehiculo("autobus", p.j.x, p.j.y, 0, None)
+    siguiente.propio = True
+    p.ultimo_veh = None
+    robot.tecla(pygame.K_f)
+    assert p.j.veh is siguiente and p.tr_volador is anterior
+    siguiente.motor_apagado, siguiente.arranque_hasta = False, None
+    xy = p.pos()
+    robot.tecla(pygame.K_d)
+    assert p.tr_volador is siguiente and siguiente.fase == "despegue"
+    assert anterior.modelo is p.modelos["sedan"] and anterior.alt == 0
+    assert siguiente.modelo is not p.modelos["autobus"] and not p.modelos["autobus"].get("vuela")
+    robot.frames(1)
+    assert siguiente.alt > 0 and p.pos() == xy and p.j.veh is siguiente
+
+
 def test_posarse_fuera_de_pista_no_paga_vuelo_ni_protege_ni_arranca_sin_motor(robot):
     p, v = _aire(robot, "avioneta")
     _poner(p, VL.ATERRIZAJE)

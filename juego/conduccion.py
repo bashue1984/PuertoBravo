@@ -728,9 +728,14 @@ class Conduccion:
             return
         if self.crucero_tecla(k, mayus):                         # con la velocidad fija, Mayúsculas flechas la cambian (ayudas_juego.py)
             return
-        if k == pygame.K_d and not mayus and v.modelo.get("vuela"):
-            from . import vuelo_libre
-            if vuelo_libre.despegar(self, v):
+        if k == pygame.K_d and not mayus:
+            from . import trucos_mundo, vuelo_libre
+            # F and D can arrive in one event batch, before the next world frame.
+            # Retire any previous occupied conversion before preparing this one.
+            if self.tr_volador is not None and self.tr_volador is not v:
+                trucos_mundo.volar_sincronizar(self)
+            trucos_mundo.volar_sincronizar(self)
+            if v.modelo.get("vuela") and vuelo_libre.despegar(self, v):
                 return
         if k in (pygame.K_LEFT, pygame.K_RIGHT) and self.modo_asistido():
             g = 1 if k == pygame.K_RIGHT else -1

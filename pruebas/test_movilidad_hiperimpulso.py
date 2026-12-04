@@ -211,7 +211,12 @@ def test_guardar_equipo_y_aterrizaje_conserva_identidad_y_funciona_en_otro_vehic
 @pytest.mark.parametrize("bomberos", [False, True])
 def test_caida_sobre_isla_deja_restos_ardiendo_pero_mar_abierto_no(robot, isla, bomberos):
     p, v = _preparar(robot, bomberos_acuden=bomberos)
+    # Native crash damage followed by the first real fire tick must not send
+    # this observer to hospital and unload the scene before checking wreckage.
+    # Ordinary armour still takes damage; no player/vehicle immunity is enabled.
+    p.j.blindaje = 100.0
     p.cambiar_mapa("mar", 900, 900)
+    mapa, salud, blindaje = p.mundo, p.j.salud, p.j.blindaje
     if isla:
         terreno = p.mundo.islas[0]
         v.x, v.y = p.j.x, p.j.y = float(terreno["x"]), float(terreno["y"])
@@ -225,12 +230,19 @@ def test_caida_sobre_isla_deja_restos_ardiendo_pero_mar_abierto_no(robot, isla, 
     robot.tecla(pygame.K_f)
     _hasta(robot, lambda: v.muerto)
     assert v not in p.vehiculos and p.j.veh is None and "explosion" in sonidos
+    assert p.mundo is mapa and not p.transicion
+    assert 0 < p.j.salud < salud and 0 <= p.j.blindaje < blindaje
     fuegos = [f for f in p.vc_fuegos if math.hypot(f["x"] - xy[0], f["y"] - xy[1]) < 1]
     assert bool(fuegos) is isla
     assert p.vc_bomberos is None  # road firefighters cannot teleport onto an island
     if isla:
         fuego = fuegos[0]
         assert not fuego.get("persistente") and fuego["fuerza"] > 0 and fuego["t"] > 0
+        p.j.x, p.j.y = xy
+        fuego["t_quema"] = 0.0
+        salud, blindaje = p.j.salud, p.j.blindaje
+        p._vc_fuegos_paso(.25)
+        assert p.mundo is mapa and 0 < p.j.salud < salud and p.j.blindaje <= blindaje
         antes = fuego["t"]
         p.j.x, p.j.y = 900, 900
         p._vc_fuegos_paso(.25)
