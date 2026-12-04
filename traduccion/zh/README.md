@@ -1,22 +1,10 @@
-# 简体中文语言包（zh）说明
-
-**Resumen en español (para quien mantiene el repositorio):** paquete de traducción al chino simplificado
-para Puerto Bravo 1.8.3, puesto al día con la cabeza actual de `main`. Incluye `data/idiomas/zh/textos.json`
-(45.192 entradas: las 45.135 de `main` más 57 cadenas antiguas de 1.8.3 que se conservan por compatibilidad),
-`palabras.json` (778), la traducción del mod Marisma Negra (`data/idiomas/zh/mods/marisma_negra.json`,
-188 entradas) y las seis guías de `data/docs/*_zh.html`. Todas las claves son las del español de origen;
-ningún valor está vacío y los huecos `{nombre}` se conservan. No incluye packs de sonido ni mods propios.
-El código `zh` ya existe en `juego/i18n.py`, así que la carpeta se reconoce sola: no hace falta `idioma.json`.
-
----
-
-## 一、这是什么
+# 简体中文语言包（zh）
 
 这是《Puerto Bravo: Ley del Asfalto》1.8.3 的简体中文语言包，按游戏现有的语言包格式整理，可直接放进
 `data/idiomas/zh/` 使用。译文以西班牙语原文为准，参考英语、葡萄牙语、俄语、越南语、波兰语等既有语言包
 统一口径，按中国大陆玩家的说话习惯重写，不逐句硬译。
 
-## 二、文件清单
+## 一、文件清单
 
 | 路径 | 内容 | 数量 |
 |---|---|---:|
@@ -29,8 +17,9 @@ El código `zh` ya existe en `juego/i18n.py`, así que la carpeta se reconoce so
 | `data/docs/servidor_zh.html` | 服务器与联机手册 | 1 份 |
 | `data/docs/cambiar_sonidos_zh.html` | 音效包制作指南 | 1 份 |
 | `data/docs/novedades_zh.html` | 各版本更新说明（中文参考版） | 1 份 |
+| `traduccion/zh/README.md` | 本说明文件 | 1 份 |
 
-## 三、数量与校验
+## 二、数量与校验
 
 - `textos.json`：45,192 条，空值 0 条；其中 8,452 条含 `{占位符}`。
 - `palabras.json`：778 条，与上游英语包 778 条逐条对齐，无缺项、无多项。
@@ -41,14 +30,14 @@ El código `zh` ya existe en `juego/i18n.py`, así que la carpeta se reconoce so
   且没有新增原文不存在的占位符。
 - 编码：全部 UTF-8（无 BOM），JSON 合法，可直接被 `juego/i18n.py` 读取。
 
-## 四、如何启用
+## 三、如何启用
 
 1. 把本包的 `data/idiomas/zh/` 与 `data/docs/*_zh.html` 按相同路径放进游戏目录。
 2. 启动游戏，在「选项 → 语言」里选「中文」；语言列表由 `data/idiomas` 下的文件夹自动生成。
 3. `zh` 已写在 `juego/i18n.py` 的 `NOMBRES` 里（显示名「中文」），因此不需要 `idioma.json`。
 4. 未翻译的条目会自动回落到西班牙语原文，不会报错、不会显示空白。
 
-## 五、翻译口径
+## 四、翻译口径
 
 - **专有名词**：地名、人名、势力名、车名、枪名沿用同一套译名，全部语言包与帮助文档一致。
 - **人称与性别**：西语的 `[o|a]`、`{o}` 等性别标记在中文里改为中性表达或直接省略，避免出现
@@ -57,7 +46,7 @@ El código `zh` ya existe en `juego/i18n.py`, así que la carpeta se reconoce so
 - **语气**：提示信息短、直、可朗读，适合读屏；剧情文本保留人物口吻，不用书面腔。
 - **不增删内容**：只做表达重组，不添加原文没有的信息，不省略原文有的条件与后果。
 
-## 六、与上游 `main` 的关系
+## 五、与上游 `main` 的关系
 
 - 本包对应 **1.8.3 正式版**的字符串集：对 `v1.8.3` 标签的 45,054 条，**缺 0 条**；另含 138 条该版之后的
   条目（134 条为 `main` 新增，4 条为 `main` 重新启用的碎片串）。
@@ -66,7 +55,7 @@ El código `zh` ya existe en `juego/i18n.py`, así que la carpeta se reconoce so
 - 另有 **57 条**是 1.8.3 时期的旧措辞（上游后来改写，例如补上「Depende de ...」说明、加入 `[o|a]`
   性别标记）。这些旧键在新版本中不会被调用，保留只为兼容 1.8.3 存档与旧版客户端。
 
-## 七、本包不包含
+## 六、本包不包含
 
 - 自制音效包（`data/sonidos/` 下的第三方或自制音频）。
 - 自制模组（如「魔都上海」等内容模组及其语言包）。
@@ -74,14 +63,14 @@ El código `zh` ya existe en `juego/i18n.py`, así que la carpeta se reconoce so
 
 仓库里只放玩家和维护者真正需要的语言包与文档。
 
-## 八、复现与更新
+## 七、复现与更新
 
 1. 上游新增字符串后，用 `herramientas/i18n/extraer.py` 提取待译条目。
 2. 只补新增与改写的键，不改已定稿的译文，避免无意义的大 diff。
 3. 提交前跑一遍自检：JSON 合法、无空值、占位符与原文一致、`palabras.json` 键集与英语包一致。
 4. 帮助文档随语言包一起更新，文件名保持 `*_zh.html`，与 `juego/i18n.py` 的 `doc()` 规则一致。
 
-## 九、说明
+## 八、说明
 
 - `novedades_zh.html` 为中文参考版。当前代码里更新说明只读西班牙语和英语
   （`juego/i18n.py` 的 `SOLO_ES_EN`），所以这个文件暂时不会被游戏调用，保留是为了日后开放中文更新说明时直接可用。
