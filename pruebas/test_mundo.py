@@ -327,7 +327,21 @@ def test_helicoptero_y_helipuertos(robot):
     _elegir(robot, "Monteferro")
     assert p.mundo.id == "monteferro" and j.veh is v
     v.vel = 0
+    altura, salud = v.alt, v.salud
+    assert altura > 0 and p.en_el_aire()
     robot.tecla(pygame.K_f)
+    assert j.veh is v and v.fase == "aterrizando" and v.alt == altura
+    robot.frames(1)
+    assert j.veh is v and 0 < v.alt < altura
+    # El descenso seguro se completa físicamente antes de la salida nativa.
+    # No se pulsa F de nuevo: al tocar tierra ya se baja del aparato.
+    for _ in range(30 * 10):
+        if v.alt <= 0:
+            break
+        assert j.veh is v
+        robot.frames(1)
+    assert v.alt == 0 and v.fase == "tierra" and v.salud == salud
+    assert v in p.vehiculos and not v.muerto
     assert j.veh is None and p.mundo.transitable(j.x, j.y)
     # a pie, vuelo de pago
     j.dinero = 1000

@@ -202,7 +202,14 @@ def test_avioneta(robot):
     a = p.crear_vehiculo("avioneta", j.x, j.y, 0, None)
     p._subir(a, False, callar=True)
     robot.frames(5)
+    assert j.veh is a and a.canal is not None and a.canal.nombre == "motor_avioneta"
+    assert a.fase == "tierra" and a.alt == 0 and app.mez.altura == 0.0
+    a.motor_apagado, a.arranque_hasta = False, None
+    robot.tecla(pygame.K_d)
+    assert a.fase == "despegue" and a.alt == 0 and app.mez.altura == 0.0
+    robot.frames(3)
     assert j.veh is a and a.canal is not None and a.canal.nombre == "motor_avioneta" and app.mez.altura > 0
+    assert a.fase == "vuelo" and a.alt > 0 and p.en_el_aire()
 
 
 def test_sonidos_nuevos_en_todos_los_packs():

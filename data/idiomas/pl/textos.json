@@ -45840,6 +45840,14 @@
 "áéíóúüñÁÉÍÓÚÜÑ¿¡": "áéíóúüñÁÉÍÓÚÜÑ¿¡",
 "él": "nim",
 "ópera": "opera",
-"órdago": "órdago"
+"órdago": "órdago",
+"Aterrizar en cualquier lugar": "Lądować w dowolnym miejscu",
+"Con descenso seguro, F aterriza en cualquier punto de tierra, incluidos patios y zonas de edificios, sin exigir una pista. Permaneces a bordo en ese punto; D vuelve a despegar. No concede flotación, inmersión ni protección: el agua conserva sus permisos habituales y la caída libre sigue causando impactos.": "W trybie bezpiecznego opadania klawisz F pozwala wylądować w dowolnym miejscu na lądzie, także na dziedzińcach i w obrębie zabudowań, bez potrzeby korzystania z pasa startowego. Pozostajesz w pojeździe w tym miejscu; D pozwala ponownie wystartować. Nie zapewnia pływalności, zanurzania ani ochrony: na wodzie nadal obowiązują zwykłe ograniczenia, a swobodny spadek nadal powoduje uderzenie przy lądowaniu.",
+"Navegar con cualquier vehículo": "Pływać dowolnym pojazdem",
+"Zarpa desde un embarcadero con el vehículo que ocupas y atraca con él. No convierte los vehículos de otros conductores ni cambia su modelo compartido.": "Odpływaj od przystani pojazdem, w którym się znajdujesz, i przybijaj nim do przystani. Nie przekształca pojazdów innych kierowców ani nie zmienia wspólnych parametrów modelu.",
+"Sumergir el vehículo ocupado": "Zanurzać pojazd, w którym się znajdujesz",
+"En el agua, X sumerge el vehículo que ocupas o lo devuelve a la superficie. Conserva las reglas de aire y protección del jugador.": "Na wodzie klawisz X zanurza pojazd, w którym się znajdujesz, lub wynurza go na powierzchnię. Nadal obowiązują zwykłe zasady zapasu powietrza i ochrony gracza.",
+"Volar sin vehículo ni mochila propulsora": "Latać bez pojazdu i plecaka odrzutowego",
+"En Inventario, Herramientas y equipo, inicia el vuelo personal. Las flechas mueven, D sube, A baja y F aterriza. No concede invulnerabilidad.": "W menu „Ekwipunek”, w sekcji „Narzędzia i wyposażenie”, rozpocznij samodzielny lot. Strzałki służą do poruszania się, D do wznoszenia, A do obniżania lotu, a F do lądowania. Nie zapewnia niewrażliwości na obrażenia."
 }
 }

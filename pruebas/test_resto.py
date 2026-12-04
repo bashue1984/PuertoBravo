@@ -251,10 +251,24 @@ def test_eco_segun_el_lugar_y_altura(robot):
     v = p.crear_vehiculo("helicoptero", p.j.x, p.j.y, 0, None)
     p._subir(v, False, callar=True)
     robot.frames(3)
-    assert mez.altura > 0                                                     # volando, el mundo suena por debajo
+    assert v.alt == 0 and p.vuelo_alt() == 0 and mez.altura == 0.0  # subir no inventa altura sonora
+    v.motor_apagado, v.arranque_hasta = False, None
+    robot.tecla(pygame.K_d)
+    assert v.fase == "despegue" and v.alt == 0 and mez.altura == 0.0
+    robot.frames(3)
+    assert p.j.veh is v and p.vuelo_alt() > 0 and mez.altura > 0     # al despegar, el mundo sí queda debajo
     c = mez.sonar("claxon", xy=(p.j.x + 5, p.j.y))
     assert c.alto == 0.0 and c.eco is False
     assert "eco_lugares" in robot.app.cfg.datos if hasattr(robot.app.cfg, "datos") else robot.app.cfg["eco_lugares"] is True
+    v.vel = 0.0
+    robot.tecla(pygame.K_f)
+    assert v.fase == "aterrizando" and p.j.veh is v
+    for _ in range(30 * 10):
+        if v.alt <= 0:
+            break
+        robot.frames(1)
+    assert v.alt == 0 and v.fase == "tierra" and p.j.veh is None
+    assert p.vuelo_alt() == 0 and mez.altura == 0.0 and mez.entorno in audio_al.ENTORNOS
 
 
 def test_misiones_nuevas_bien_formadas(robot):

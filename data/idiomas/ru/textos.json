@@ -45840,6 +45840,14 @@
 "áéíóúüñÁÉÍÓÚÜÑ¿¡": "áéíóúüñÁÉÍÓÚÜÑ¿",
 "él": "ним",
 "ópera": "опера",
-"órdago": "ва-банк"
+"órdago": "ва-банк",
+"Aterrizar en cualquier lugar": "Приземляться в любом месте",
+"Con descenso seguro, F aterriza en cualquier punto de tierra, incluidos patios y zonas de edificios, sin exigir una pista. Permaneces a bordo en ese punto; D vuelve a despegar. No concede flotación, inmersión ni protección: el agua conserva sus permisos habituales y la caída libre sigue causando impactos.": "В режиме безопасного снижения клавиша F сажает транспорт в любой точке суши, включая дворы и застроенные участки, без необходимости во взлётно-посадочной полосе. Вы остаётесь в транспорте в этой точке; D снова поднимает его в воздух. Не даёт плавучести, возможности погружения или защиты: на воде действуют обычные ограничения, а свободное падение по-прежнему приводит к удару при приземлении.",
+"Navegar con cualquier vehículo": "Плавать на любом транспорте",
+"Zarpa desde un embarcadero con el vehículo que ocupas y atraca con él. No convierte los vehículos de otros conductores ni cambia su modelo compartido.": "Отплывайте от причала на транспорте, в котором вы находитесь, и причаливайте на нём же. Не преобразует транспорт других водителей и не меняет общие параметры модели.",
+"Sumergir el vehículo ocupado": "Погружать под воду транспорт, в котором вы находитесь",
+"En el agua, X sumerge el vehículo que ocupas o lo devuelve a la superficie. Conserva las reglas de aire y protección del jugador.": "На воде клавиша X погружает транспорт, в котором вы находитесь, или возвращает его на поверхность. Сохраняются обычные правила запаса воздуха и защиты игрока.",
+"Volar sin vehículo ni mochila propulsora": "Летать без транспорта и реактивного ранца",
+"En Inventario, Herramientas y equipo, inicia el vuelo personal. Las flechas mueven, D sube, A baja y F aterriza. No concede invulnerabilidad.": "В меню «Инвентарь», в разделе «Инструменты и снаряжение», начните самостоятельный полёт. Стрелки — движение, D — подъём, A — снижение, F — посадка. Не даёт неуязвимости."
 }
 }

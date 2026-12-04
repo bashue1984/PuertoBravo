@@ -414,7 +414,9 @@ def test_velocidad_del_mundo_no_cambia_los_mandos_de_cada_vehiculo(robot, modelo
     p = _partida(robot)
     _calle_despejada(p)
     if modelo == "lancha":
-        p.cambiar_mapa("mar", 600, 600)
+        from juego import agua_libre
+        p.cambiar_mapa("mar", 900, 900)
+        assert p.mundo.superficie(*p.pos()) == "agua" and agua_libre.agua_real(p)
         p.personas = []
         for otro in list(p.vehiculos):
             p.quitar_vehiculo(otro)
@@ -432,9 +434,13 @@ def test_velocidad_del_mundo_no_cambia_los_mandos_de_cada_vehiculo(robot, modelo
         v.rumbo, v.vel, v.arranque_hasta, v.motor_apagado = 0, 0, None, False
         if v.modelo.get("vuela"):
             v.fase, v.alt, v.queroseno = "vuelo", 300.0, 100.0
+        if modelo == "lancha":
+            assert agua_libre.en_agua(p, v) and not p.en_el_aire()
         reloj = p.reloj
         robot.frames(8, mantener=(pygame.K_UP,), dt=0.05)
         assert p.j.veh is v and not v.muerto
+        if modelo == "lancha":
+            assert p.mundo.superficie(v.x, v.y) == "agua" and agua_libre.en_agua(p, v)
         recorridos.append(math.dist(origen, (v.x, v.y)))
         assert p.reloj - reloj == pytest.approx(0.2 * velocidad / 100)
     assert recorridos[0] > 0.1, (modelo, recorridos)

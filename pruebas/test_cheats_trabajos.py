@@ -88,18 +88,29 @@ def test_barco_mensajero_conserva_oficio_y_entrega_al_convertirse(robot, modelo)
     assert v.modelo.get("trabajo") == "mensajeria"
     robot.tecla(pygame.K_j)
     t = p.trabajo
+    assert t is not None and t["tipo"] == "mensajeria" and t["veh"] is v
     _poner(p, "volar_con_cualquiera")
     robot.frames(1)
+    # La conversión conserva el barco en superficie; D inicia el vuelo real.
+    assert p.j.veh is v and p.trabajo is t and v.modelo.get("vuela")
+    assert v.fase == "tierra" and v.alt == 0 and not p.en_el_aire()
+    robot.tecla(pygame.K_d)
+    robot.frames(1)
+    assert p.j.veh is v and p.trabajo is t and t["veh"] is v
+    assert v.alt > 0 and v.fase in ("despegue", "vuelo")
     for _ in range(600):
         robot.frames(1, mantener=(pygame.K_UP,))
         if v.fase == "vuelo":
             break
     assert v.fase == "vuelo" and p.trabajo is t
+    assert p.en_el_aire()
     robot.tecla(pygame.K_j)
     _elegir(robot, "Continuar el servicio")
+    assert p.j.veh is v and p.trabajo is t and t["veh"] is v
     v.x, v.y, v.vel = t["lugar"].x, t["lugar"].y, 0
     robot.frames(1)
     assert t["hechas"] == 1 and p.trabajo is t and v.alt > 0
+    assert p.j.veh is v and t["veh"] is v
 
 
 def test_pizza_continua_solo_tras_cuatro_entregas_y_una_vez(robot):

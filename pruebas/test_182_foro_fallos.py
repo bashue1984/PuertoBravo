@@ -244,6 +244,22 @@ def test_la_w_dice_la_altura_volando(robot):
     assert "En tierra" in robot.app.voz.registro[-1]
     p.cfg["vuelo_real"] = False
     robot.tecla(pygame.K_w)
+    assert "En tierra" in robot.app.voz.registro[-1]
+    robot.tecla(pygame.K_w, pygame.KMOD_SHIFT)
+    assert "En tierra" in robot.app.voz.registro[-1]
+    assert v.alt == 0 and not p.en_el_aire()
+    # El vuelo sencillo también exige un despegue real: cambiar la opción
+    # no pone en el aire un aparato que acaba de quedar en tierra.
+    v.motor_apagado, v.arranque_hasta = False, None
+    robot.tecla(pygame.K_d)
+    assert v.fase == "despegue" and v.alt == 0
+    robot.tecla(pygame.K_w)
+    assert "En tierra" in robot.app.voz.registro[-1]
+    robot.frames(1)
+    assert v.fase == "vuelo" and v.alt > 0 and p.en_el_aire()
+    robot.tecla(pygame.K_w)
+    assert "altura de siempre" in robot.app.voz.registro[-1]
+    robot.tecla(pygame.K_w, pygame.KMOD_SHIFT)
     assert "altura de siempre" in robot.app.voz.registro[-1]
 
 

@@ -123,7 +123,7 @@ def test_en_cualquier_punto_de_la_calzada_junto_a_una_salida_intro_es_la_salida(
 
 
 def test_de_viaje_a_otra_localidad_el_gps_no_manda_al_este_cuando_ya_estas_en_la_salida(robot):
-    """Lo que contaban: en coche, parado en la salida, el GPS decía «queda al este» y a pie pedía un vehículo."""
+    """Parado en la salida, el GPS confirma la llegada y Intro toma la carretera con el mismo vehículo."""
     p = robot.nueva_partida()
     m = p.mapas["puerto_bravo"]
     l = m.lugares["salida_este"]
@@ -142,25 +142,46 @@ def test_de_viaje_a_otra_localidad_el_gps_no_manda_al_este_cuando_ya_estas_en_la
     assert rep.startswith(f"Estás en {l.nombre}.") and "pulsa Intro" in rep and "metros" not in rep and "queda" not in rep
     robot.frames(120)                                            # y no lo repite sin parar
     assert sum("Has llegado" in t for t in robot.app.voz.registro[n0:]) == 0
-    # a pie en la misma salida: explica que es con vehículo y te guía al autobús
-    p.salir_vehiculo(forzado=True)
-    p.teletransportar(l.x, l.y)
-    robot.frames(40)
-    n0 = len(robot.app.voz.registro)
-    robot.tecla(pygame.K_RETURN)
-    t = " | ".join(robot.app.voz.registro[n0:])
-    assert "solo en un vehículo" in t and "pulsa Intro sin bajarte" in t and "A pie se viaja en autobús" in t
-    assert p._lugar_del_gps().tipo == "estacion" and p.gps["final"] == final.id
-    # sin viaje en marcha, a pie, dice dónde está la estación
-    p.gps = None
-    robot.tecla(pygame.K_RETURN)
-    assert "desde " + next(e.nombre for e in m.lugares.values() if e.tipo == "estacion") in robot.app.voz.registro[-1]
-    # y de vuelta al volante, Intro viaja
-    p._subir(v, False, callar=True)
+    # Intro toma la salida real conservando el mismo vehículo.
     v.x, v.y, v.vel = l.x - 4, l.y + 6, 0.0
     robot.tecla(pygame.K_RETURN)
     _elegir(robot, "Tomar la carretera")
     assert p.mundo.id == otro.mapa and p.j.veh is v
+
+
+@pytest.mark.parametrize("con_gps", [False, True])
+def test_salida_de_carretera_local_se_cruza_a_pie_con_o_sin_destino_gps(robot, con_gps):
+    """La salida local admite caminar; recomendar el autobús no impide usarla."""
+    p = robot.nueva_partida()
+    p.cfg["permitir_trucos"] = False
+    m = p.mapas["puerto_bravo"]
+    l = m.lugares["salida_este"]
+    dest = p.lug(l.get("a_lugar"))
+    destino = p.mapas[dest.mapa]
+    final = next(x for x in destino.lugares.values() if x.tipo not in ("salida", "estacion"))
+    _limpio(p, m, l.x, l.y)
+    p.reloj = 12 * 60
+    if con_gps:
+        p.gps_a_lugar(final, callar=True)
+        assert p.gps["final"] == final.id and p._lugar_del_gps().tipo == "estacion"
+    assert p.j.veh is None and p.lugar_al_alcance() is l
+    jugador, dinero, reloj = p.j, p.j.dinero, (p.dia, p.reloj)
+    robot.tecla(pygame.K_RETURN)
+    menu = robot.app.pila[-1]
+    assert isinstance(menu, Menu)
+    assert any(o.texto == "Ir a " + destino.nombre for o in menu.opciones)
+    assert p.mundo is m and p.j is jugador and p.j.veh is None
+    if con_gps:
+        assert p.gps["final"] == final.id
+    _elegir(robot, "Ir a " + destino.nombre)
+    assert robot.app.pila[-1] is p and p.mundo is destino
+    assert p.j is jugador and p.j.veh is None and not p.cfg["permitir_trucos"]
+    assert p.pos() == destino.punto_libre(dest.x, dest.y)
+    assert (p.dia, p.reloj) != reloj and p.j.dinero == dinero
+    if con_gps:
+        assert p._lugar_del_gps() is final
+    else:
+        assert p.gps is None
 
 
 def test_al_volante_se_va_por_carretera_aunque_haya_que_cruzar_varias_localidades(robot):

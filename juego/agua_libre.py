@@ -52,12 +52,13 @@ def tierra_firme(p, x=None, y=None):
 
 
 def transitable_pie(p, x, y):
-    superficie = _superficie(p, x, y)
     if p.mundo.tipo == "mar":
         # El paso de orilla a agua cambia a nado en Partida; Mar.transitable
         # sigue siendo exclusivamente navegable para el resto del mundo.
-        return superficie in ("arena", "agua")
-    return superficie != "fuera" and p.mundo.transitable(x, y)
+        return _superficie(p, x, y) in ("arena", "agua")
+    # Las aceras nativas se extienden hasta +/- ACERA fuera de 0..ancho/alto.
+    # Conserva ese acceso: borde_paso decide el aviso, bloqueo o salto al agua.
+    return p.mundo.transitable(x, y)
 
 
 def modelo(v):

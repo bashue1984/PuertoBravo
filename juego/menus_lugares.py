@@ -420,9 +420,10 @@ def embarcadero(p, l):
 
     def ops():
         from . import agua_libre
-        lista = agua_libre.opciones_embarcadero(p, l, Opcion)
+        lista = []
         if p.practica_de("zarpar", "timon", "atracar"):          # el tutorial de navegar presta una lancha
             lista.append(Opcion(tr("Zarpar con la lancha de prácticas del tutorial: gratis"), practicas, ayuda=tr("Para los ejercicios del tutorial de navegar. Se devuelve sola al atracar en cualquier muelle.")))
+        lista += agua_libre.opciones_embarcadero(p, l, Opcion)
         for k, b in enumerate(j.barcos):
             if b.get("en") == l.id:
                 lista.append(Opcion(tr('Zarpar con tu barco: {get}').format(get=(b.get('nombre', b['modelo']))), con_propio(k),

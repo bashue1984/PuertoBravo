@@ -1,6 +1,7 @@
 """Arma arrojada única, recuperación real y alcance de Q con altura física."""
 import copy
 
+import pygame
 import pytest
 
 from juego import trucos_armas as A, trucos_mundo as TM
@@ -262,5 +263,27 @@ def test_alcance_diferencia_de_altura_misma_altura_y_red(robot):
     assert not A.fijado(p)
     p.app.enlace = None
     p.cfg["vuelo_real"] = False
-    assert A.posicion(p)[2] == p.vuelo_alt() == 35.0
-    assert A.distancia(p, otro) == pytest.approx(p.dist_tiro(otro, *p.pos()))
+    # Cambiar los mandos no teletransporta el aparato de 90 a 35 metros.
+    assert A.posicion(p)[2] == p.vuelo_alt() == propio.alt == 90.0
+    distancia_suelo = (3 ** 2 + 90 ** 2) ** .5
+    assert A.distancia(p, otro) == pytest.approx(distancia_suelo)
+    assert p.dist_tiro(otro, *p.pos()) == pytest.approx(distancia_suelo)
+    otro.alt = 90.0
+    assert A.distancia(p, otro) == pytest.approx(3)
+    assert p.dist_tiro(otro, *p.pos()) == pytest.approx(3)
+    # Un nuevo despegue sencillo sí establece su altura normal de 35 metros.
+    propio.fase, propio.alt, propio.vel = "tierra", 0.0, 0.0
+    propio.motor_apagado, propio.arranque_hasta = False, None
+    otro.ia = None  # el blanco geométrico no se desplaza durante este fotograma
+    assert A.posicion(p)[2] == p.vuelo_alt() == 0.0
+    robot.tecla(pygame.K_d)
+    assert propio.fase == "despegue" and A.posicion(p)[2] == 0.0
+    robot.frames(1)
+    assert propio.fase == "vuelo" and A.posicion(p)[2] == p.vuelo_alt() == propio.alt == 35.0
+    otro.alt = 35.0
+    assert A.distancia(p, otro) == pytest.approx(3)
+    assert p.dist_tiro(otro, *p.pos()) == pytest.approx(3)
+    otro.alt = 0.0
+    distancia_suelo = (3 ** 2 + 35 ** 2) ** .5
+    assert A.distancia(p, otro) == pytest.approx(distancia_suelo)
+    assert p.dist_tiro(otro, *p.pos()) == pytest.approx(distancia_suelo)
