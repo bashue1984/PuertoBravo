@@ -11,6 +11,7 @@ language shows up in the selector as **中文**.
 |---|---|---:|
 | `data/idiomas/zh/textos.json` | Main catalog, `{"textos": {"Spanish source": "Chinese translation"}}` | 45,192 |
 | `data/idiomas/zh/palabras.json` | Words used by the editor and the lists | 778 |
+| `data/idiomas/zh/idioma.json` | Optional language metadata for older builds (the current engine names `zh` itself) | 1 |
 | `data/idiomas/zh/mods/marisma_negra.json` | Translation of the Marisma Negra mod (merged at runtime by `_textos_de_mods()`) | 188 |
 | `data/docs/manual_zh.html` | Game manual | 1 |
 | `data/docs/teclas_zh.html` | Key bindings | 1 |
@@ -18,7 +19,8 @@ language shows up in the selector as **中文**.
 | `data/docs/servidor_zh.html` | Server and online play | 1 |
 | `data/docs/cambiar_sonidos_zh.html` | Sound pack guide | 1 |
 | `data/docs/novedades_zh.html` | Changelog (Chinese reference copy) | 1 |
-| `traduccion/zh/README.md` | This file | 1 |
+| `traduccion/zh/README.md` | This file (English, for repository maintainers) | 1 |
+| `traduccion/zh/README_zh.md` | Chinese package and installation guide | 1 |
 
 ## Coverage
 
@@ -64,7 +66,8 @@ are not in the base catalog and are therefore shipped as `data/idiomas/zh/mods/m
 ## Language detection and language names
 
 - The folder code is `zh`, and `juego/i18n.py` already lists `"zh": "中文"` in `NOMBRES`, so the language is
-  detected automatically and shown in the selector as **中文**. No `idioma.json` is needed.
+  detected automatically and shown in the selector as **中文**. `idioma.json` is included only as a fallback for
+  older engine builds; the current 1.8.3 engine does not require it.
 - The selector prints every language in its own language (`English`, `Русский`, `日本語`, `中文`…). Those names
   come from `NOMBRES`; this package does not rename or translate other languages.
 - Untranslated keys, if any appear in a future build, fall back to the Spanish source instead of showing a
@@ -77,6 +80,11 @@ are not in the base catalog and are therefore shipped as `data/idiomas/zh/mods/m
   structure as their Spanish originals.
 - `novedades_zh.html` is a Chinese reference copy: the game currently opens the changelog only in Spanish and
   English (`SOLO_ES_EN` in `juego/i18n.py`), so this file is not loaded by the game yet.
+
+## Chinese guide
+
+The player-facing installation, coverage and terminology notes are in [`README_zh.md`](README_zh.md).
+That file is intentionally written entirely in Chinese; this English README stays as the maintainer entry point.
 
 ## Not included
 
