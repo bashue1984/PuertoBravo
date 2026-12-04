@@ -258,6 +258,23 @@ class MezcladorAL(Mezclador):
         self._buffers[nombre] = (b.value, weakref.ref(datos))
         return b.value
 
+    def purgar_buffers(self):
+        """Suelta las copias en OpenAL de los sonidos que ya no existen (tras cambiar de pack): antes se quedaban en la
+        memoria las de cada pack que se probaba, hasta cerrar el juego. Las que aún suenan, no."""
+        with self._lock:
+            en_uso = {getattr(c, "muestra", None) for c in self.canales if not c.fin}
+        sueltos = 0
+        self.al.alGetError()
+        for nombre, (b, ref) in list(self._buffers.items()):
+            if ref() is not None or nombre in en_uso:
+                continue
+            u = ctypes.c_uint(b)
+            self.al.alDeleteBuffers(1, ctypes.byref(u))
+            if not self.al.alGetError():                 # si una fuente aún lo tiene, OpenAL no lo borra: se queda
+                del self._buffers[nombre]
+                sueltos += 1
+        return sueltos
+
     def _crear_fuente(self, c):
         b = self._buffer(c.muestra, c.datos)
         if not b:

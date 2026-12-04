@@ -303,13 +303,34 @@ def _lector(archivo, ref, vol_pack, vol_jugador):
     return leer
 
 
+def _diferible(nombre, archivo):
+    """¿Es un ambiente largo, de los que se cargan cuando suenan?"""
+    try:
+        return sintesis.es_fondo(nombre) and os.path.getsize(archivo) > 200000
+    except OSError:
+        return False
+
+
 def cargar(mez, cfg):
     """Carga los sonidos del juego, el pack elegido encima y los ajustes del jugador.
 
     Devuelve un dict con lo que ha hecho: {"pack": id o "", "del_pack": n, "igualados": n}.
     """
     carpeta = carpeta_defecto()
-    S = sintesis.cargar(mez, carpeta)
+    pack = cfg["pack_sonidos"]
+    ruta = os.path.join(carpeta_packs(), pack) if pack else ""
+    con_pack = bool(pack and pack != rutas.POR_DEFECTO and os.path.isdir(ruta))
+    archivos_pack = _archivos(ruta) if con_pack else {}
+    de_serie = sintesis.archivos_de(carpeta)
+    # Lo que el pack sustituye no se lee de serie para tirarlo al momento (salvo los ambientes largos, que se cargan
+    # cuando suenan y mientras tanto suena el de serie). Y lo que se va a volver a cargar se suelta antes: así no
+    # están en memoria a la vez los sonidos de dos packs (1.8.4, foro: equipos modestos).
+    saltar = {n for n, a in archivos_pack.items() if n in de_serie and not _diferible(n, a)}
+    for n in set(de_serie) | set(archivos_pack):
+        if n not in mez.diferidos:
+            mez.sonidos.pop(n, None)
+    mez._var.clear()
+    S = sintesis.cargar(mez, carpeta, saltar=saltar)
     hacer = bool(cfg["igualar_volumen"])
     refs = referencias(carpeta) if hacer else {}
     info = {"pack": "", "del_pack": 0, "igualados": 0, "clase": {"tipo": "normal", "lejos": 0, "interior": 0, "pitidos": 0, "tomas": 0}}
@@ -324,15 +345,12 @@ def cargar(mez, cfg):
                 if r < 0.8 or r > 1.25:               # más de dos decibelios de diferencia: es un sonido cambiado
                     S[nombre] = igualar(d, ref)
                     info["igualados"] += 1
-    pack = cfg["pack_sonidos"]
-    archivos_pack = {}
-    ruta = os.path.join(carpeta_packs(), pack) if pack else ""
-    if pack and pack != rutas.POR_DEFECTO and os.path.isdir(ruta):
+    if con_pack:
         sintesis.limpiar_formato_anterior(ruta)               # los WAV de una versión anterior que ya están en FLAC
         m = _meta(ruta)
         vol = m.get("volumenes") if isinstance(m.get("volumenes"), dict) else {}
         archivos_pack = _archivos(ruta)
-        juego = set(S)
+        juego = set(S) | saltar
         for nombre, archivo in list(archivos_pack.items()):
             k = extra(nombre, juego) if nombre not in juego else None
             if not k:
@@ -364,7 +382,7 @@ def cargar(mez, cfg):
         _CLASES[pack] = c["tipo"] == "extendido"
         for nombre, archivo in archivos_pack.items():
             fondo = sintesis.es_fondo(nombre)
-            if fondo and nombre in S and os.path.getsize(archivo) > 200000:
+            if _diferible(nombre, archivo) and nombre in S:
                 # Un ambiente largo: no se carga hasta que suene. Once a la vez son unos doscientos megas de memoria.
                 diferidos[nombre] = _lector(archivo, refs.get(nombre) if hacer and m.get("igualar", True) else None,
                                             vol.get(nombre, 1.0), cfg["vol_sonidos"].get(nombre))

@@ -444,6 +444,12 @@ class Adultos:
             n = max(1, n // 2)                                   # mientras no se fía de ti, lo que hacéis juntos acerca la mitad (encuentros.py)
         r["afinidad"] = max(0, min(100, r["afinidad"] + n))
         r["ultimo"] = self.dia
+        j = self.j
+        if n > 0 and pid and pid == j.convive and hasattr(self, "visto_con_pareja"):     # lo que hacéis juntos, cara a cara, cuenta como pasar por casa (1.8.4, foro)
+            from . import encuentros
+            pers = self.persona_social(pid)
+            if pers is not None and encuentros.juntos(self, pers):
+                self.visto_con_pareja(pid)
         self.son("afinidad_sube" if n >= 0 else "afinidad_baja", cat="interfaz")
         return r
 

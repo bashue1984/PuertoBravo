@@ -193,7 +193,12 @@ class Intimidad:
         if f["confianza"] + random.uniform(-10, 20) < 45:
             self.decir(tr('{n}: Hoy no. Pero quédate con mi número.').format(n=(n)), True)
             return False
-        casa = next((l for l in self.mundo.lugares.values() if l.tipo == "casa" and l.id in j.propiedades), None)
+        from .noches import casa_para_la_noche
+        from .mudanza import es_hogar
+        aqui = self.lugar_cercano(16)
+        casa = aqui if aqui is not None and aqui.tipo == "casa" and es_hogar(self, aqui) else casa_para_la_noche(self)     # la de la puerta, o la nueva (1.8.4, foro)
+        if casa is not None and casa.id not in j.propiedades:    # la de tu pareja no es sitio para una aventura: otra tuya, o el hotel
+            casa = next((self.mundo.lugares[i] for i in reversed(j.propiedades) if i in self.mundo.lugares and self.mundo.lugares[i].tipo == "casa"), None)
         if casa is None or en_hotel:
             if not self.pagar(self.precio("hotel_cita", 70)):
                 return False

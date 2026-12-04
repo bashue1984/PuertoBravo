@@ -194,16 +194,20 @@ def _preparar_filtro():
 
 # Excepciones de Windows que el programa recoge y sigue como si nada, pero que Python anota igual en fallo_grave.log:
 # 0xe0000002 la lanza por dentro la voz de Windows (SAPI) al hablar. No son caídas: se quitan para no confundir.
+# Lo que escribe Python va siempre en inglés: estas marcas no se traducen.
 INOFENSIVAS = ("0xe0000002",)
+# Las líneas que siguen dentro del mismo bloque. Desde Python 3.14 cada bloque acaba con «Current thread's C stack trace»:
+# sin contarla, quedaba sola en el archivo y el juego creía que la sesión se había caído.
+DENTRO_DEL_BLOQUE = ("Thread ", "Current thread ", "Current thread's ", "Stack ", "Extension modules")
 
 
 def _sin_inofensivas(lineas):
     """Quita los bloques de excepciones de Windows que no tiraron el programa."""
     fuera, salta = [], False
     for l in lineas:
-        if l.startswith(tr("Windows fatal exception:")):
+        if l.startswith("Windows fatal exception:"):
             salta = any(c in l.lower() for c in INOFENSIVAS)
-        elif l.startswith(tr("Fatal Python error")) or (l and not l[0].isspace() and not l.startswith((tr("Thread "), tr("Current thread "), tr("Stack "), tr("Extension modules")))):
+        elif l.startswith("Fatal Python error") or (l and not l[0].isspace() and not l.startswith(DENTRO_DEL_BLOQUE)):
             salta = False
         if not salta:
             fuera.append(l)

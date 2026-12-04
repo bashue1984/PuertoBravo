@@ -425,12 +425,15 @@ class Familia:
             e["visitas"].append(k)
 
     def fam_hospital_cercano(self):
-        """El hospital más cercano en esta localidad, o el primero que haya."""
+        """El hospital más cercano en esta localidad, o el primero que haya. Tu familia es del presente: aunque estés en
+        otra época (New Calder, 1929), un hospital de hoy (epocas.py, 1.8.4)."""
+        from . import epocas
         x, y = self.pos()
-        aqui = [l for l in self.mundo.lugares.values() if l.tipo == "hospital"]
+        aqui = [l for l in self.mundo.lugares.values() if l.tipo == "hospital"] if not epocas.en_otra(self) else []
         if aqui:
             return min(aqui, key=lambda l: (l.x - x) ** 2 + (l.y - y) ** 2)
-        return next((l for l in self.lugares.values() if l.tipo == "hospital"), None)
+        hoy = [l for l in self.lugares.values() if l.tipo == "hospital" and epocas.del_presente(self, l)]
+        return next((l for l in hoy if l.mapa == "puerto_bravo"), hoy[0] if hoy else None)
 
     def fam_romper_aguas(self):
         """Llega el momento: aviso, GPS al hospital y un plazo para llegar."""
@@ -607,7 +610,8 @@ class Familia:
         """Tu casa: la que compartes con quien vives, si vives con alguien; si no, la primera casa tuya. None si no hay."""
         if self.j.convive and self.j.convive_casa and self.lug(self.j.convive_casa) is not None:
             return self.lug(self.j.convive_casa)
-        casas = [self.lug(x) for x in self.j.propiedades if self.lug(x) is not None and self.lug(x).tipo == "casa"]
+        from . import epocas                                     # una casa de otra época (New Calder, 1929) no es tu casa de hoy (1.8.4)
+        casas = [self.lug(x) for x in self.j.propiedades if self.lug(x) is not None and self.lug(x).tipo == "casa" and epocas.del_presente(self, self.lug(x))]
         return casas[0] if casas else None
 
     def fam_casa(self, h):
@@ -621,7 +625,8 @@ class Familia:
         comun = self.casa_comun()
         if comun is not None:
             return comun if l is None or l.id == comun.id else None
-        casas = [self.lug(x) for x in self.j.propiedades if self.lug(x) is not None and self.lug(x).tipo == "casa"]
+        from . import epocas
+        casas = [self.lug(x) for x in self.j.propiedades if self.lug(x) is not None and self.lug(x).tipo == "casa" and epocas.del_presente(self, self.lug(x))]
         if l is None:
             return casas[0] if casas else None
         return l if any(c.id == l.id for c in casas) else None

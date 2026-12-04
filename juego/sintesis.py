@@ -5381,16 +5381,22 @@ def limpiar_formato_anterior(carpeta):
     return borrados
 
 
-def cargar(mezclador, carpeta):
+def cargar(mezclador, carpeta, saltar=()):
     """Carga todos los sonidos de data/sonidos. Los que falten se generan y se guardan en FLAC.
 
     Cada sonido es un archivo con su nombre: para cambiar uno basta con poner al lado un archivo con el mismo
     nombre (WAV, OGG, FLAC o MP3). Si se borra un archivo, el juego vuelve a crear el original.
+
+    Los de `saltar` (los que va a poner el pack elegido) no se leen: leerlos para tirarlos al momento era la mitad
+    de lo que tardaba cambiar de pack en un equipo modesto (1.8.4, foro). Su archivo sigue ahí, y no se regenera.
     """
     os.makedirs(carpeta, exist_ok=True)
     limpiar_formato_anterior(carpeta)
+    saltar = set(saltar)
     S = {}
     for nombre, ruta in archivos_de(carpeta).items():
+        if nombre in saltar:
+            continue
         try:
             d = leer_audio(ruta, mono=not es_fondo(nombre), maximo=MAX_FONDO if es_fondo(nombre) else MAX_EFECTO)
             if len(d) > 8:
@@ -5405,7 +5411,7 @@ def cargar(mezclador, carpeta):
     if not al_dia or not S:
         originales = generar()
         for nombre, d in originales.items():
-            if nombre not in S:
+            if nombre not in S and nombre not in saltar:
                 S[nombre] = d
                 try:
                     escribir_audio(os.path.join(carpeta, nombre), d)
@@ -5419,7 +5425,7 @@ def cargar(mezclador, carpeta):
         # si el jugador ha borrado algún archivo, se recupera el original
         faltan = None
         for nombre in NOMBRES_BASICOS:
-            if nombre not in S:
+            if nombre not in S and nombre not in saltar:
                 faltan = faltan or generar()
                 if nombre in faltan:
                     S[nombre] = faltan[nombre]
@@ -5429,7 +5435,7 @@ def cargar(mezclador, carpeta):
                         pass
         if faltan:
             for nombre, d in faltan.items():
-                if nombre not in S:
+                if nombre not in S and nombre not in saltar:
                     S[nombre] = d
                     try:
                         escribir_audio(os.path.join(carpeta, nombre), d)

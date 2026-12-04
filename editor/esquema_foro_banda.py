@@ -4,7 +4,7 @@ locales y sus caracteres, la reserva de la policía con sus encargos, los avisos
 import re
 
 from juego.i18n import tr
-from juego import proteccion_barrios, prestamo_vehiculos, tareas_grupo, antiguo_dueno, reserva_policia, duracion_dia
+from juego import proteccion_barrios, prestamo_vehiculos, tareas_grupo, antiguo_dueno, reserva_policia, duracion_dia, robo_vehiculos, policia_bandas
 
 
 def c(k, e, t="texto", ayuda="", **kw):
@@ -18,6 +18,7 @@ _E = tr("En euros.")
 _H = tr("Horas del reloj del juego.")
 _D = tr("Días del juego.")
 _L = tr("Puntos de lealtad, de 0 a 100.")
+_X = tr("Por ciento sobre lo de serie: 100 es igual, 200 el doble.")
 
 # clave: (etiqueta, ayuda, mínimo, máximo)
 _NUM = {
@@ -112,13 +113,117 @@ _NUM = {
         "minimo": (tr("A tu gusto, como poco"), "", 5, 1440),
         "maximo": (tr("A tu gusto, como mucho"), "", 5, 1440),
     },
+    "robo_vehiculos": {
+        "base_hora": (tr("Riesgo de robo por hora, de base"), tr("Por ciento por hora para un vehículo aparcado en la calle, antes de multiplicar por lo demás."), 0, 100),
+        "bajo_pct": (tr("Con riesgo bajo, cuánto queda"), _X, 0, 100),
+        "alto_pct": (tr("Con riesgo alto, cuánto sube"), _X, 100, 1000),
+        "noche_pct": (tr("De noche, cuánto sube"), _X, 0, 1000),
+        "noche_desde": (tr("La noche empieza a esta hora"), "", 0, 23),
+        "noche_hasta": (tr("La noche acaba a esta hora"), "", 0, 23),
+        "banda_pct": (tr("En el barrio de una banda"), _X, 0, 1000),
+        "tuyo_pct": (tr("En un barrio tuyo"), _X, 0, 1000),
+        "desarticulada_pct": (tr("En el barrio de una banda desarticulada por la policía"), _X, 0, 1000),
+        "caro_precio": (tr("Desde este precio, un vehículo es caro"), _E, 0, 10000000),
+        "caro_pct": (tr("Un vehículo caro"), _X, 0, 1000),
+        "barato_precio": (tr("Hasta este precio, un vehículo es barato"), _E, 0, 10000000),
+        "barato_pct": (tr("Un vehículo barato"), _X, 0, 1000),
+        "fama_respeto": (tr("Lo que baja con toda la fama en la calle"), _P, 0, 100),
+        "enemigo_pct": (tr("Lo que sube por cada enemigo"), _P, 0, 1000),
+        "enemigos_max": (tr("Lo que suben los enemigos, como mucho"), _P, 0, 1000),
+        "alarma_pct": (tr("Con alarma, cuánto queda"), _X, 0, 100),
+        "gracia_dias": (tr("Días sin robos al empezar la partida"), _D, 0, 30),
+        "calma_horas": (tr("Horas, como poco, entre un robo y otro"), _H, 0, 720),
+        "cerca_metros": (tr("A menos de estos metros de ti, no lo tocan"), "", 0, 1000),
+        "horas_max": (tr("Horas que se cuentan de golpe, como mucho"), _H, 1, 240),
+        "alarma_metros": (tr("Metros a los que oyes la alarma"), "", 0, 2000),
+        "alarma_frustra": (tr("Con alarma, probabilidad de que el ladrón huya"), _P, 0, 100),
+        "inmov_frustra": (tr("Con inmovilizador, probabilidad de que no pueda arrancarlo"), _P, 0, 100),
+        "inmov_represalia": (tr("Lo mismo, si es una represalia"), _P, 0, 100),
+        "represalia_pct": (tr("Con enemigos, probabilidad de que sea una represalia"), _P, 0, 100),
+        "banda_robo_pct": (tr("En el barrio de una banda, probabilidad de que sean ellos"), _P, 0, 100),
+        "vigilado_metros": (tr("Metros del aparcamiento vigilado"), "", 1, 200),
+        "aviso_riesgo": (tr("Desde este riesgo al día, se avisa al aparcar"), tr("Por ciento. Con cero, no se avisa."), 0, 100),
+        "plazo_dias": (tr("Días hasta que lo despiezan"), _D, 0, 60),
+        "denuncia_dias_min": (tr("Días que tarda la policía, como poco"), _D, 1, 60),
+        "denuncia_dias_max": (tr("Días que tarda la policía, como mucho"), _D, 1, 60),
+        "policia_base": (tr("Probabilidad de que la policía lo encuentre"), _P, 0, 100),
+        "policia_localizador": (tr("Lo que sube con localizador"), _P, 0, 100),
+        "policia_banda": (tr("Lo que baja si fue una banda"), _P, 0, 100),
+        "policia_agente": (tr("Lo que sube si eres agente"), _P, 0, 100),
+        "seguro_robo_pct": (tr("Lo que paga el seguro si se pierde"), tr("Por ciento del precio del modelo."), 0, 100),
+        "dano_min": (tr("Daño al recuperarlo, como poco"), _P, 0, 100),
+        "dano_max": (tr("Daño al recuperarlo, como mucho"), _P, 0, 100),
+        "pacifico_pct": (tr("Probabilidad de que lo hayan dejado tirado"), _P, 0, 100),
+        "ladron_salud": (tr("Salud del ladrón"), "", 1, 1000),
+        "banda_n": (tr("Gente de la banda en el escondite"), "", 1, 20),
+        "banda_salud": (tr("Salud de la gente de la banda"), "", 1, 1000),
+        "represalia_n": (tr("Gente en el escondite si es una represalia"), "", 1, 20),
+        "rep_banda": (tr("Lo que te odia la banda tras recuperarlo"), "", 0, 100),
+        "descubre_metros": (tr("Metros a los que te das cuenta de que no está"), "", 1, 200),
+    },
+    "policia_bandas": {
+        "rango_infiltrar": (tr("Rango para infiltrarte"), tr("0 es agente en prácticas, 1 agente, 2 oficial, 3 subinspector..."), 0, 10),
+        "rango_redada": (tr("Rango para una redada"), "", 0, 10),
+        "rango_cabecilla": (tr("Rango para detener a un cabecilla"), "", 0, 10),
+        "infiltrar_intel": (tr("Información que da infiltrarte"), "", 0, 100),
+        "descubierto_pct": (tr("Probabilidad de que te descubran"), _P, 0, 100),
+        "descubierto_n": (tr("Los que van a por ti si te descubren"), "", 0, 20),
+        "redada_n": (tr("Los que hay en una redada"), "", 1, 20),
+        "redada_presion": (tr("Presión que da una redada"), "", 0, 100),
+        "redada_rep": (tr("Lo que te odia la banda tras una redada"), "", 0, 100),
+        "redada_fuerza": (tr("Fuerza que pierde la banda en una redada"), "", 0, 100),
+        "cabecilla_intel": (tr("Información para ir a por el cabecilla"), "", 0, 100),
+        "cabecilla_n": (tr("Escolta del cabecilla"), "", 0, 20),
+        "cabecilla_rep": (tr("Lo que te odia la banda al caer su cabecilla"), "", 0, 100),
+        "desarticula_min": (tr("Días desarticulada, como poco"), _D, 1, 365),
+        "desarticula_max": (tr("Días desarticulada, como mucho"), _D, 1, 365),
+        "paga_infiltrar": (tr("Paga por infiltrarte"), _E, 0, 100000),
+        "paga_redada": (tr("Paga por una redada"), _E, 0, 100000),
+        "paga_cabecilla": (tr("Paga por detener a un cabecilla"), _E, 0, 100000),
+        "servicios_operacion": (tr("Avisos que cuenta cada operación para ascender"), "", 0, 20),
+        "presion_baja": (tr("Presión que baja cada día"), "", 0, 100),
+        "intel_baja": (tr("Información que baja cada día"), "", 0, 100),
+        "soborno_rango": (tr("Rango desde el que te sobornan"), "", 0, 10),
+        "soborno_pct": (tr("Probabilidad de un soborno cada día"), _P, 0, 100),
+        "soborno_base": (tr("Lo que ofrecen, de base"), _E, 0, 100000),
+        "soborno_por_rango": (tr("Lo que ofrecen de más por cada rango"), _E, 0, 100000),
+        "soborno_pillado": (tr("Probabilidad de que asuntos internos se entere"), _P, 0, 100),
+        "soborno_denuncia_paga": (tr("Gratificación por denunciar un soborno"), _E, 0, 100000),
+        "soborno_presion": (tr("Presión que cambia con un soborno"), "", 0, 100),
+        "soborno_dias": (tr("Días que no vas a por ellos tras aceptarlo"), _D, 0, 60),
+        "corrupto_rango": (tr("Rango desde el que descubres a un corrupto"), "", 0, 10),
+        "corrupto_pct": (tr("Probabilidad de descubrirlo cada día"), _P, 0, 100),
+        "corrupto_denuncia_ok": (tr("Probabilidad de que la denuncia salga bien"), _P, 0, 100),
+        "corrupto_pruebas_ok": (tr("Lo mismo, con pruebas"), _P, 0, 100),
+        "corrupto_paga": (tr("Gratificación por denunciarle"), _E, 0, 100000),
+        "corrupto_parte": (tr("Tu parte cada semana si callas"), _E, 0, 100000),
+        "corrupto_aviso_pct": (tr("Probabilidad de que avise a la banda"), _P, 0, 100),
+        "corrupto_aviso_n": (tr("Los que hay de más si avisa"), "", 0, 20),
+        "corrupto_pillado": (tr("Probabilidad de que te pillen callando, cada semana"), _P, 0, 100),
+        "represalia_ascenso": (tr("Probabilidad de represalia al ascender"), _P, 0, 100),
+        "represalia_golpe": (tr("Probabilidad de represalia tras una redada"), _P, 0, 100),
+        "represalia_cabecilla": (tr("Probabilidad de represalia al caer un cabecilla"), _P, 0, 100),
+        "represalia_denuncia": (tr("Probabilidad de represalia al denunciar"), _P, 0, 100),
+        "represalia_dias": (tr("Días que van a por los tuyos"), _D, 1, 60),
+        "emboscada_n": (tr("Los que vienen en una emboscada"), "", 1, 20),
+        "emboscada_metros": (tr("Metros de un portal para la emboscada"), "", 5, 200),
+        "emboscada_min": (tr("Minutos hasta la emboscada, como poco"), tr("Minutos del reloj del juego."), 0, 2880),
+        "emboscada_max": (tr("Minutos hasta la emboscada, como mucho"), tr("Minutos del reloj del juego."), 0, 2880),
+        "calma_dias": (tr("Días entre una represalia y otra"), _D, 0, 60),
+        "pocos_pct": (tr("Con pocos o pocas, cuánto queda"), _X, 0, 100),
+        "muchos_pct": (tr("Con muchos o muchas, cuánto sube"), _X, 100, 1000),
+    },
 }
-_DECIMALES = {"ciudadania_cumplido"}
+_DECIMALES = {"ciudadania_cumplido", "base_hora"}
 
 _FR = tr("Una por línea; se dice una al azar.")
 _LISTAS = {
     "placas": tr("Una por línea: encargos cumplidos, un igual y el nombre de la placa: 5=la placa especial de plata."),
     "personas": tr("Una por línea: nombres de la gente de los encargos."),
+    "tipos_escondite": tr("Una por línea: los tipos de lugar donde esconden un vehículo robado (desguace, taller, bar...)."),
+    "tipos_pista": tr("Una por línea: los tipos de lugar donde preguntas por él sin localizador."),
+    "armas_ladron": tr("Una por línea: las armas del ladrón; se elige una al azar."),
+    "companeros": tr("Una por línea: los compañeros que pueden ser corruptos, con su artículo: el agente Ruiz."),
 }
 
 
@@ -206,6 +311,18 @@ ESQUEMAS = {
                                "campos": _ajuste(reserva_policia, reserva_policia.AJP, "avisos_progreso")},
     "ajuste_duracion_dia": {"titulo": tr("La duración del día: números"), "resumen": _resumen_ajuste,
                             "campos": _ajuste(duracion_dia, duracion_dia.AJ, "duracion_dia")},
+    "ajuste_robo_vehiculos": {"titulo": tr("Te roban el vehículo: números y frases"), "resumen": _resumen_ajuste,
+                              "campos": _ajuste(robo_vehiculos, robo_vehiculos.AJ, "robo_vehiculos")},
+    "barrio_robo": {"titulo": tr("El riesgo de robo de un barrio"), "resumen": lambda d: f"{d.get('barrio', '?')}: {d.get('factor', 100)} %", "campos": [
+        c("barrio", tr("Barrio"), req=True, ayuda=tr("El identificador del barrio: puerto, colina, sl_marina...")),
+        c("factor", tr("Riesgo"), "entero", _PESO, minimo=0, maximo=1000, defecto=100),
+    ]},
+    "aparcamiento_vigilado": {"titulo": tr("Un aparcamiento vigilado"), "resumen": lambda d: f"{d.get('tipo', '?')}: {d.get('cuota', 0)} €", "campos": [
+        c("tipo", tr("Tipo de lugar"), req=True, ayuda=tr("Junto a un lugar de este tipo se aparca vigilado: hotel, hospital, comisaria...")),
+        c("cuota", tr("Cuota cada medianoche"), "entero", _E, minimo=0, maximo=10000, defecto=0),
+    ]},
+    "ajuste_policia_bandas": {"titulo": tr("De agente, las bandas: números y frases"), "resumen": _resumen_ajuste,
+                              "campos": _ajuste(policia_bandas, policia_bandas.AJ, "policia_bandas")},
 }
 SECCIONES = [("proteccion_barrios", tr("Precio de la protección: números y frases"), "ajuste_proteccion_barrios"),
              ("niveles_proteccion", tr("Precio de la protección: los niveles"), "nivel_proteccion"),
@@ -218,7 +335,11 @@ SECCIONES = [("proteccion_barrios", tr("Precio de la protección: números y fra
              ("reserva_policia", tr("Agente especial de reserva: números y frases"), "ajuste_reserva_policia"),
              ("encargos_especiales", tr("Agente especial de reserva: los encargos"), "encargo_especial"),
              ("avisos_progreso", tr("Los avisos de servicio que suben"), "ajuste_avisos_progreso"),
-             ("duracion_dia", tr("La duración del día"), "ajuste_duracion_dia")]
+             ("duracion_dia", tr("La duración del día"), "ajuste_duracion_dia"),
+             ("robo_vehiculos", tr("Te roban el vehículo: números y frases"), "ajuste_robo_vehiculos"),
+             ("barrios_robo", tr("Te roban el vehículo: el riesgo de cada barrio"), "barrio_robo"),
+             ("aparcamientos_vigilados", tr("Te roban el vehículo: los aparcamientos vigilados"), "aparcamiento_vigilado"),
+             ("policia_bandas", tr("De agente, las bandas: números y frases"), "ajuste_policia_bandas")]
 
 
 def aplicar(esquemas, secciones):

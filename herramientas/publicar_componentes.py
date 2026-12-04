@@ -312,6 +312,8 @@ def main(args):
             continue
         if extra[0] in de_serie:                     # la compilación ya lo trae (El Diablo desde la 1.7.4): vale el de serie
             EXTRAS.discard(extra[0])
+            for a in extra[3]:                       # sus archivos salen de la compilación, no del componente extra, que puede
+                ORIGEN.pop(a, None)                  # ir ya por la versión siguiente (New Calder de la 1.8.4 con la 1.8.3 publicada)
             print(f"{extra[0]}: viene con el juego; se publica el de la compilación, con sus voces y sus textos en los de cada idioma.")
             continue
         comps.append(extra)

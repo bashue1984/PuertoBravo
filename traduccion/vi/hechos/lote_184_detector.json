@@ -1,0 +1,8 @@
+{
+ "El detector de radares avisa": "Máy dò radar cảnh báo",
+ "El detector de radares es una mejora del taller: con el vehículo en marcha, si hay policía cerca, pita más rápido y más agudo cuanto más cerca está, por el lado en que está, y de vez en cuando la voz dice dónde. Con pitido y voz, que es lo de serie, avisa de las dos formas; solo con el pitido o solo con la voz, de una; con no, el detector se queda apagado en todos tus vehículos, sin quitarlo del taller.": "Máy dò radar là một nâng cấp ở xưởng: khi xe đang chạy, nếu có cảnh sát ở gần, nó kêu bíp nhanh hơn và cao hơn khi họ càng gần, ở phía họ đang ở, và thỉnh thoảng giọng nói cho biết họ ở đâu. Với tiếng bíp và giọng nói, mặc định, nó cảnh báo cả hai cách; chỉ tiếng bíp hoặc chỉ giọng nói, một cách; với không, máy dò tắt trên mọi xe của bạn mà không cần tháo ở xưởng.",
+ "con pitido y voz": "bằng tiếng bíp và giọng nói",
+ "no, apagado": "không, tắt",
+ "solo con el pitido": "chỉ bằng tiếng bíp",
+ "solo con la voz": "chỉ bằng giọng nói"
+}

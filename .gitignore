@@ -54,6 +54,7 @@ data/mods/*
 !data/mods/README_mods_en.txt
 !data/mods/README_mods_vi.txt
 !data/mods/README_mods_pt.txt
+!data/mods/README_mods_zh.txt
 
 # Sistema y editores
 desktop.ini

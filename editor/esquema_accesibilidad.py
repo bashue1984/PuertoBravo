@@ -17,6 +17,7 @@ def c(k, e, t="texto", ayuda="", **kw):
 _G_RIT = tr("Velocidad y tiempo")
 _G_REF = tr("Reflejos")
 _G_AUR = tr("Prueba de auriculares")
+_G_MIS = tr("Misión fallida")
 
 # clave: (etiqueta, grupo, ayuda, mínimo, máximo)
 _NUMEROS = {
@@ -25,6 +26,10 @@ _NUMEROS = {
     "velocidad_minima": (tr("Velocidad del juego más baja que se puede poner, por ciento"), _G_RIT, tr("Nunca más de 100: la velocidad solo baja."), 10, 100),
     "tiempo_maximo": (tr("Tiempo de más más alto que se puede poner, por ciento"), _G_RIT, tr("200 es el doble."), 100, 1000),
     "reflejos_medio_pct": (tr("Resultado de un minijuego que se resuelve solo, por ciento"), _G_REF, tr("50 es ni bien ni mal."), 0, 100),
+    # 1.8.4, foro: los segundos en que el Espacio no elige nada en el menú de misión fallida (opción mision_fallida_margen)
+    "margen_fallo_corto": (tr("Misión fallida: segundos en que el Espacio no elige, con un momento corto"), _G_MIS, "", 0.1, 5),
+    "margen_fallo_normal": (tr("Misión fallida: segundos en que el Espacio no elige, con un momento"), _G_MIS, tr("Lo de serie."), 0.1, 5),
+    "margen_fallo_largo": (tr("Misión fallida: segundos en que el Espacio no elige, con un momento largo"), _G_MIS, "", 0.1, 5),
 }
 _LISTAS = {
     "velocidades": (tr("Velocidades del juego que se ofrecen, por ciento"), tr("Una por línea, de 100 hacia abajo: 100, 90, 80, 70 y 60.")),
@@ -41,7 +46,7 @@ def _campos_ajustes():
     campos = [c("id", tr("Identificador"), req=True, defecto="general", ayuda=tr("Déjalo en general: solo se usa el primero."))]
     for k, serie in aj._n.items():
         e, grupo, ayuda, minimo, maximo = _NUMEROS[k]
-        campos.append(c(k, e, "decimal" if k == "auriculares_pausa" else "entero", ayuda, minimo=minimo, maximo=maximo, grupo=grupo,
+        campos.append(c(k, e, "decimal" if k == "auriculares_pausa" or k.startswith("margen_fallo_") else "entero", ayuda, minimo=minimo, maximo=maximo, grupo=grupo,
                         defecto=int(serie) if float(serie).is_integer() else serie))
     for k in aj._l:
         if k in _LISTAS:

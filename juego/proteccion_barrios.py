@@ -305,7 +305,8 @@ class ProteccionBarrios:
 
     def _prot_alianza(self, bid, barrio, azar):
         from . import gente
-        bandas = [b for b in gente.nombres_bandas() if b != self.j.banda_nombre and b not in (self.j.tributos or {})]
+        from . import epocas                                     # las de la época del barrio (1.8.4)
+        bandas = [b for b in gente.nombres_bandas(epocas.epoca_barrio(self, bid)) if b != self.j.banda_nombre and b not in (self.j.tributos or {})]
         if not bandas:
             return ""
         banda = azar.choice(bandas)

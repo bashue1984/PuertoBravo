@@ -131,6 +131,7 @@
     {"id": "taberna", "minimo": 180, "maximo": 600, "guardias": 1, "guardia": "maton", "busqueda": 2},
     {"id": "ropa", "minimo": 250, "maximo": 900, "busqueda": 2},
     {"id": "empenos", "minimo": 600, "maximo": 2200, "guardias": 1, "guardia": "vigilante", "busqueda": 3},
+    {"id": "joyeria", "minimo": 1500, "maximo": 4000, "guardias": 2, "guardia": "vigilante_armado", "busqueda": 4},
     {"id": "casino", "minimo": 3000, "maximo": 7000, "guardias": 4, "guardia": "vigilante_armado", "busqueda": 4},
     {"id": "loteria", "minimo": 400, "maximo": 1500, "busqueda": 2},
     {"id": "pescaderia", "minimo": 100, "maximo": 350, "busqueda": 1},

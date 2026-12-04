@@ -8779,8 +8779,8 @@
   ]
  },
  "mod-marisma_negra": {
-  "version": 7,
-  "huella": "22f499e72fb2bca0533b6547240c54cab120e4711d86ca73cce0f15425cbf4bd",
+  "version": 8,
+  "huella": "983115abe28180aff715c8632954010a26fbfae5b8e5e367b463eeb4a5529086",
   "archivos": [
    "data/mods/marisma_negra.pbm",
    "data/idiomas/en/mods/marisma_negra.json",
@@ -8788,6 +8788,7 @@
    "data/idiomas/pt/mods/marisma_negra.json",
    "data/idiomas/ru/mods/marisma_negra.json",
    "data/idiomas/pl/mods/marisma_negra.json",
+   "data/idiomas/zh/mods/marisma_negra.json",
    "data/voces/marisma_negra_es/mn01_1_1.ogg",
    "data/voces/marisma_negra_es/mn01_1_2.ogg",
    "data/voces/marisma_negra_es/mn01_1_2@alex_h.ogg",
@@ -9189,7 +9190,22 @@
    "data/voces/marisma_negra_pl/mn05_6_2@sam_h.ogg",
    "data/voces/marisma_negra_pl/mn05_6_2@sam_m.ogg"
   ],
-  "novedades": []
+  "novedades": [
+   {
+    "version": 8,
+    "juego": "1.8.3",
+    "texto": "Ahora también en chino simplificado.",
+    "textos": {
+     "es": "Ahora también en chino simplificado.",
+     "en": "Now also in Simplified Chinese.",
+     "pl": "Teraz także po chińsku uproszczonym.",
+     "pt": "Agora também em chinês simplificado.",
+     "ru": "Теперь и на упрощённом китайском.",
+     "vi": "Giờ có thêm tiếng Trung giản thể.",
+     "zh": "现已提供简体中文版。"
+    }
+   }
+  ]
  },
  "idioma-vi": {
   "version": 15,
@@ -14334,6 +14350,36 @@
      "pt": "Primeira versão publicada.",
      "ru": "Первая опубликованная версия.",
      "vi": "Phiên bản phát hành đầu tiên."
+    }
+   }
+  ]
+ },
+ "idioma-zh": {
+  "version": 1,
+  "huella": "536b741d90e58eb4b3543980f23b58f66eec14d76148064180b10a56c33097c5",
+  "archivos": [
+   "data/idiomas/zh/idioma.json",
+   "data/idiomas/zh/palabras.json",
+   "data/idiomas/zh/textos.json",
+   "data/docs/cambiar_sonidos_zh.html",
+   "data/docs/editor_mods_zh.html",
+   "data/docs/manual_zh.html",
+   "data/docs/servidor_zh.html",
+   "data/docs/teclas_zh.html"
+  ],
+  "novedades": [
+   {
+    "version": 1,
+    "juego": "1.8.3",
+    "texto": "Primera versión: el juego entero en chino simplificado, con sus guías y los mods El Diablo, New Calder y Rocaviva. Las novedades de cada versión se abren en inglés.",
+    "textos": {
+     "es": "Primera versión: el juego entero en chino simplificado, con sus guías y los mods El Diablo, New Calder y Rocaviva. Las novedades de cada versión se abren en inglés.",
+     "en": "First version: the whole game in Simplified Chinese, with its guides and the El Diablo, New Calder and Rocaviva mods. What's new in each version opens in English.",
+     "pl": "Pierwsza wersja: cała gra po chińsku uproszczonym, z poradnikami i modami El Diablo, New Calder i Rocaviva. Nowości każdej wersji otwierają się po angielsku.",
+     "pt": "Primeira versão: o jogo inteiro em chinês simplificado, com os seus guias e os mods El Diablo, New Calder e Rocaviva. As novidades de cada versão abrem em inglês.",
+     "ru": "Первая версия: вся игра на упрощённом китайском, со справками и модами El Diablo, New Calder и Rocaviva. Новое в каждой версии открывается на английском.",
+     "vi": "Phiên bản đầu tiên: toàn bộ trò chơi bằng tiếng Trung giản thể, cùng các tài liệu hướng dẫn và các mod El Diablo, New Calder và Rocaviva. Phần có gì mới của mỗi phiên bản mở bằng tiếng Anh.",
+     "zh": "首个版本：整个游戏的简体中文版，包括各份指南以及“魔鬼”“新卡尔德，1929”和“罗卡维瓦：血债”三个模组。各版本更新内容以英文打开。"
     }
    }
   ]

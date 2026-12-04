@@ -84,10 +84,10 @@ def test_idioma_de_las_voces_automatico_y_fijo_por_historia(robot, monkeypatch):
     # automático: en ruso, sin grabaciones en ruso, inglés; en español, español
     assert voces.idioma_de_historia("historia_principal", "auto", "ru") == "en"
     assert voces.idioma_de_historia("historia_principal", "auto", "es") == "es"
-    # fijo: polaco donde lo hay; Rocaviva no tiene polaco y sigue con el siguiente que tenga (el del juego, inglés)
+    # fijo: polaco donde lo hay (desde la PR 86 también Rocaviva); donde no lo hay (Bahía del Ocaso), el siguiente que tenga
     assert voces.idioma_de_historia("historia_principal", "pl", "ru") == "pl"
-    assert voces.idioma_de_historia("rocaviva", "pl", "ru") == "en"
-    assert voces.idioma_de_historia("rocaviva", "pl", "es") == "es"
+    assert voces.idioma_de_historia("rocaviva", "pl", "ru") == "pl"
+    assert voces.idioma_de_historia("valdeolmos", "ru", "ru") == "en"
     # las grabaciones que se buscan de verdad: con el juego en ruso, las de la carpeta inglesa; con polaco fijo, las polacas
     monkeypatch.setattr(i18n, "actual", lambda: "ru")
     voces.refrescar()
@@ -98,7 +98,7 @@ def test_idioma_de_las_voces_automatico_y_fijo_por_historia(robot, monkeypatch):
     ruta = voces.buscar("m01", 0, 0)
     assert ruta and os.sep + "historia_principal_pl" + os.sep in ruta
     rc = voces.buscar("rc1", 0, 0)
-    assert rc and os.sep + "rocaviva_en" + os.sep in rc                # sin polaco: el siguiente que tiene
+    assert rc and os.sep + "rocaviva_pl" + os.sep in rc                # desde la PR 86, Rocaviva también en polaco
     # el generador del protagonista, en el mismo idioma que las voces, si lo tiene (Phonon: español e inglés)
     assert vozgen.idioma() == "en"
     p.cfg["voces_idioma"] = "es"

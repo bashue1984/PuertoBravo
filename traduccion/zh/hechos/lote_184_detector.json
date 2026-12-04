@@ -1,0 +1,8 @@
+{
+ "El detector de radares avisa": "雷达探测器提醒方式",
+ "El detector de radares es una mejora del taller: con el vehículo en marcha, si hay policía cerca, pita más rápido y más agudo cuanto más cerca está, por el lado en que está, y de vez en cuando la voz dice dónde. Con pitido y voz, que es lo de serie, avisa de las dos formas; solo con el pitido o solo con la voz, de una; con no, el detector se queda apagado en todos tus vehículos, sin quitarlo del taller.": "雷达探测器是修车厂的改装项目：车辆行驶时，如果附近有警察，警察越近，它的哔声就越快越高，并从警察所在的一侧传来，语音还会不时说出警察的位置。选择哔声和语音（默认）时两种方式都提醒；只用哔声或只用语音时只用一种；选择否时，你所有车辆上的探测器都会关闭，但不必在修车厂拆掉。",
+ "con pitido y voz": "哔声和语音",
+ "no, apagado": "否，关闭",
+ "solo con el pitido": "只用哔声",
+ "solo con la voz": "只用语音"
+}

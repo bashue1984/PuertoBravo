@@ -108,7 +108,7 @@ def rama_varrone():
                        "Le cuentas a Lucia la mitad de lo que viste. La otra mitad la escribes esa noche en tu diario, con letra pequeña.",
                        {"dinero": 1500})),
                  si(D(("Narrador", "Esa noche, en la trastienda, Lucia deja el papel firmado sobre la mesa de don Aurelio. Tú estás detrás de ella, en silencio."),
-                      ("Aurelio", "Mi propia hija, con un forastero, en mi propia casa. Mi padre me habría roto el bastón en la espalda por menos."),
+                      ("Aurelio", "Mi propia hija, con [un forastero|una forastera], en mi propia casa. Mi padre me habría roto el bastón en la espalda por menos."),
                       ("Lucia", "Tu padre no tenía a Pell comprándole el barrio a trozos. Siéntate, papá. Desde mañana firmo yo, y tú vas a misa de verdad."),
                       ("Aurelio", "Está bien. Pero el día que te equivoques, que será pronto, me sentaré en esta silla a verlo.")), "nc_trato_v", 1),
                  si(D(("Narrador", "Esa noche, en la trastienda, se oyen gritos en italiano hasta muy tarde. Al salir, Lucia te da las gracias sin saber lo que callaste."),

@@ -67,6 +67,11 @@ AJ = Ajustes("policia_oficio", {
     "frases_aviso": [tr("Le dejas ir con un aviso. Te da las gracias tres veces."), tr("Por esta vez, un aviso. Arranca despacio, como si llevara huevos.")],
     "frases_apercibimiento": [tr("Apercibimiento: {motivo}, estando de servicio. Llevas {n} de {tope}."), tr("La central toma nota: {motivo}. Apercibimiento {n} de {tope}.")],
     "frases_expulsion": [tr("Asuntos internos te quita la placa: {motivo}. Estás fuera del cuerpo."), tr("Se acabó: {motivo}. Entregas la placa y vacías la taquilla.")],
+    # 1.8.4, foro: al quitarte la placa o al acabar el turno porque te buscan, siempre el motivo y cuándo puedes volver
+    "frases_expulsion_vuelta": [tr("Podrás volver a presentarte a la policía a partir del día {dia}; hoy es el día {hoy}.")],
+    "frases_buscado_servicio": [tr("Central: con la policía buscándote no puedes seguir de servicio. Motivo: {motivo}. Se acaba el turno."),
+                                tr("Fin del turno: te busca la policía por {motivo}. Así no puedes llevar la placa en la calle.")],
+    "frases_volver_sin_busqueda": [tr("Sigues siendo agente: cuando dejen de buscarte, empieza el turno en cualquier comisaría.")],
     "frases_suspension": [tr("Asuntos internos te suspende de empleo y sueldo: {motivo}. {dias} días sin servicio; vuelves el día {dia}, con tu rango y tu historial."),
                           tr("Se acabó por unos días: {motivo}. Suspensión de {dias} días sin sueldo. Conservas la placa y el rango: el día {dia} puedes volver.")],
     "frases_curso_pendiente": [tr("Antes de volver al servicio tendrás que hacer un curso de reciclaje en cualquier comisaría."),
@@ -211,6 +216,7 @@ class Agente:
             self.decir(motivo, True)
             return False
         self.caducar_apercibimientos()                           # los días sin faltas se cuentan al volver al servicio
+        self._motivo_busqueda = None                             # lo de antes del turno no se dice al acabarlo
         if self.trabajo:
             self.terminar_trabajo(None)
         while len(self.app.pila) > 1 and self.app.pila[-1] is not self:
@@ -398,13 +404,29 @@ class Agente:
         j = self.j
         if not j.policia.get("alta"):
             return
-        j.policia = {"expulsado": self.dia + AJ.entero("expulsion_dias")}
+        j.policia = {"expulsado": self.dia + AJ.entero("expulsion_dias"), "motivo": motivo}      # el motivo, para repetirlo en la comisaría (1.8.4, foro)
         j.stats["expulsiones_policia"] = j.stats.get("expulsiones_policia", 0) + 1
         if self.de_servicio():
             self.terminar_trabajo(None)
         self.son("mision_fallo", cat="interfaz")
         self.cambiar_ciudadania(-6.0)
-        self.decir(AJ.frase("frases_expulsion", motivo=motivo))
+        self.decir(AJ.frase("frases_expulsion", motivo=motivo) + " " + AJ.frase("frases_expulsion_vuelta", dia=int(j.policia["expulsado"]) + 1, hoy=self.dia))
+
+    def buscado_de_servicio(self):
+        """De servicio y con la policía buscándote (1.8.4, foro): antes te quitaban la placa en el acto, sin decir por qué
+        ni contar como falta. Ahora se acaba el turno con el motivo dicho y cuenta como un apercibimiento; al llegar al tope,
+        suspensión o expulsión según Opciones. Con el rigor estricto de asuntos internos, la placa, como antes."""
+        motivo = getattr(self, "_motivo_busqueda", None) or tr("te busca la policía")
+        self._motivo_busqueda = None
+        if self.cfg["policia_rigor"] == "estricto":
+            self.expulsar_policia(motivo)
+            return
+        self.son("emisora", cat="interfaz")
+        self.terminar_trabajo(None)
+        self.decir(AJ.frase("frases_buscado_servicio", motivo=motivo), True)
+        if self.apercibir(motivo):
+            return                                               # suspensión o expulsión: lo dicen ellas, con el día de volver
+        self.decir(AJ.frase("frases_volver_sin_busqueda"))
 
     # ------------------------------------------------------------------ rendirse: sospechosos y morosos
     def se_rinde_con(self, p, dano):
@@ -733,7 +755,7 @@ class Agente:
         j = self.j
         if j.estrellas or self.mundo.tipo in ("mar", "isla") or not self.mundo.policia:
             if j.estrellas and j.policia.get("alta"):
-                self.expulsar_policia(tr("te busca la policía"))
+                self.buscado_de_servicio()
             else:
                 self.terminar_trabajo(tr("Aquí no hay servicio de patrulla. Fin del turno."))
             return
@@ -1070,7 +1092,12 @@ def opciones_comisaria(p, l, Menu, Opcion, refrescar=None):
     j = p.j
     pol = j.policia
     if not pol.get("alta"):
-        return [Opcion(lambda: tr('Ingresar en la policía: curso de {precio} euros y {entero} horas').format(precio=(p.precio('academia_policia', 400)), entero=(AJ.entero('curso_horas'))), lambda: (p.ingresar_policia(), refrescar and refrescar()),
+        def ingreso_txt():
+            txt = tr('Ingresar en la policía: curso de {precio} euros y {entero} horas').format(precio=(p.precio('academia_policia', 400)), entero=(AJ.entero('curso_horas')))
+            if int(pol.get("expulsado", 0)) >= p.dia:            # 1.8.4, foro: por qué te quitaron la placa y cuándo puedes volver, sin tener que probar
+                txt += ". " + p.ingreso_motivo() + (" " + tr("Motivo: {motivo}.").format(motivo=pol["motivo"]) if pol.get("motivo") else "")
+            return txt
+        return [Opcion(ingreso_txt, lambda: (p.ingresar_policia(), refrescar and refrescar()),
                        ayuda=tr("Te haces agente. Hace falta que los vecinos te aprecien algo y que no te busque nadie. Después, en cualquier comisaría empiezas el turno: "
                              "te dan un coche patrulla y la emisora te pasa avisos. Cada aviso resuelto se paga, y con ellos asciendes. Si delinques, te quitan la placa."))]
 
@@ -1095,7 +1122,7 @@ def opciones_comisaria(p, l, Menu, Opcion, refrescar=None):
         ops.append(Opcion(tr("Terminar el turno"), lambda: ([app.cerrar(x) for x in list(app.pila) if x is not p], p.terminar_turno()),
                           ayuda=tr("Devuelves el coche patrulla y dejas el aviso que tuvieras a medias. Sigues siendo agente: el próximo turno lo empiezas en cualquier comisaría.")))
     else:
-        ops.append(Opcion(tr("Empezar el turno"), lambda: p.empezar_turno(l),
+        ops.append(Opcion(lambda: tr("Empezar el turno") + (". " + p.turno_motivo() if p.turno_motivo() else ""), lambda: p.empezar_turno(l),      # si no se puede, por qué (1.8.4, foro)
                           ayuda=tr("Te dan un coche patrulla, que te espera en la puerta. La emisora te pasa avisos: acude antes de que se acabe el tiempo. A pie, la H da el alto; "
                                 "a quien se resista, redúcele sin matarle, y cuando se rinda, Intro para detenerle. Al conductor temerario se le para poniéndose detrás con la sirena, que es la P, "
                                 "unos segundos y sin embestirle; cuando para, Intro a su lado para multarle. La O dice en todo momento cómo vas.")))

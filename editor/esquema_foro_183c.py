@@ -59,6 +59,8 @@ _FRASES = {
     "frases_agachados": (tr("Orden: agachaos"), "{n}"), "frases_bajar": (tr("Orden: bajaos y esperad"), "{n}"), "frases_subir": (tr("Vuelven a subir"), "{n}"),
     "frases_policia_si": (tr("Orden: también a la policía"), "{n}"), "frases_policia_no": (tr("Orden: dejad a la policía"), "{n}"),
     "frases_normal": (tr("Orden: como siempre"), "{n}"),
+    "frases_atacar_pie": (tr("Orden a pie: disparad a los enemigos"), "{n}"), "frases_esperar_pie": (tr("Orden a pie: esperad aquí"), "{n}"),
+    "frases_venir_pie": (tr("Orden a pie: venid conmigo"), "{n}"),
     "frases_aliado_policia": (tr("Uno de los tuyos dispara a la policía"), "{n} y {por}, quién carga con la búsqueda"),
     "frases_lab_investiga": (tr("La policía investiga y no te relaciona"), "{casa}"), "frases_lab_relaciona": (tr("La policía te relaciona con el laboratorio"), "{casa}"),
     "frases_bomberos_llegas": (tr("Llegas al incendio de tu aviso"), "{lugar}"), "frases_bomberos_aviso": (tr("Un fuego de la calle, para ti que vas en el camión"), "{nombre} y {situar}"),

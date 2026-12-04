@@ -1490,6 +1490,9 @@ ESQUEMAS = {
         c("frases_falta_curso", tr("Intentas entrar de servicio sin el curso de reciclaje"), "textos", tr("Una por línea."), grupo=tr("Apercibimientos")),
         c("frases_curso_hecho", tr("Terminas el curso de reciclaje"), "textos", tr("Una por línea, con {horas}."), grupo=tr("Apercibimientos")),
         c("frases_caduca", tr("Se borra un apercibimiento"), "textos", tr("Una por línea, con {n}, los que quedan."), grupo=tr("Apercibimientos")),
+        c("frases_expulsion_vuelta", tr("Al quitarte la placa, cuándo puedes volver"), "textos", tr("Una por línea, con {dia}, el día en que puedes volver a presentarte, y {hoy}."), grupo=tr("Apercibimientos")),
+        c("frases_buscado_servicio", tr("De servicio, te busca la policía: se acaba el turno"), "textos", tr("Una por línea, con {motivo}. Cuenta como un apercibimiento."), grupo=tr("Apercibimientos")),
+        c("frases_volver_sin_busqueda", tr("Después, cuándo puedes volver al servicio"), "textos", tr("Una por línea. Se dice si con ese apercibimiento no llegas al tope."), grupo=tr("Apercibimientos")),
         c("huida_perder_metros", tr("Metros a los que se pierde a quien huye a pie"), "entero",
           tr("Mientras huye, el GPS le sigue y el pitido del rastro sale de él hasta esta distancia; más lejos, se escapa."), minimo=30, maximo=600, defecto=160, grupo=tr("Avisos")),
         c("alcance_metros", tr("Metros a los que se alcanza a quien huye a pie"), "decimal",
@@ -1711,6 +1714,10 @@ from . import esquema_foro_banda  # noqa: E402  (1.8.3: tu banda y tu placa: pre
 esquema_foro_banda.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_social_foro  # noqa: E402  (1.8.3: que te lleve alguien que conoces, el coche de tu pareja, los sueños de la gente, dormir en la calle y tus contactos de la cárcel)
 esquema_social_foro.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_epocas  # noqa: E402  (1.8.4: las épocas: la época de armas, vehículos, objetos y bandas, la guía al llegar, el baúl, la gente y los coleccionistas)
+esquema_epocas.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_joyeria  # noqa: E402  (1.8.4, foro: la joyería, sus materiales y sus piezas; y el tipo de lugar «joyeria» con su seguridad)
+esquema_joyeria.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

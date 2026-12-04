@@ -206,9 +206,9 @@ def menu_testamento(p):
     viejo = p.vs_testamento() or {}
     herederos = p.vs_herederos()
     relevos = p.vs_relevos()
-    rep = {k: viejo.get(k) for k in ("casas", "negocios", "dinero", "banda", "relevo")}
+    rep = {k: viejo.get(k) for k in ("casas", "negocios", "dinero", "banda", "joyas", "relevo")}
     claves = [k for k, _ in herederos]
-    for k in ("casas", "negocios", "dinero", "banda"):
+    for k in ("casas", "negocios", "dinero", "banda", "joyas"):
         if rep.get(k) not in claves:
             rep[k] = claves[0]
     if rep.get("relevo") not in [k for k, _ in relevos]:
@@ -231,7 +231,8 @@ def menu_testamento(p):
             app.decir(frase, True)
     ops = [Opcion(lambda que=que, txt=txt: tr("{q}: para {n}").format(q=txt, n=nombre(rep[que], herederos)), ajuste=cambiar(que, herederos),
                   ayuda=tr("Izquierda y derecha para elegir quién lo hereda: tus hijos, tu pareja o el comedor social."))
-           for que, txt in (("casas", tr("Tus casas")), ("negocios", tr("Tus negocios")), ("dinero", tr("Tu dinero")), ("banda", tr("Tu banda")))]
+           for que, txt in (("casas", tr("Tus casas")), ("negocios", tr("Tus negocios")), ("dinero", tr("Tu dinero")), ("banda", tr("Tu banda")))
+           + ((("joyas", tr("Tus joyas")),) if __import__("juego.joyeria", fromlist=["x"]).activo(p) else ())]      # las joyas de tu joyero (joyeria.py, 1.8.4)
     ops.append(Opcion(lambda: tr("Quién sigue tu historia: {n}").format(n=nombre(rep["relevo"], relevos) if relevos else tr("nadie, aún no hay quien pueda")),
                       ajuste=cambiar("relevo", relevos) if relevos else None,
                       ayuda=tr("Solo cuenta con la muerte permanente. Puede ser una hija o un hijo adulto, o tu pareja. Lo que no le dejes a quien sigue, lo pierde.")))

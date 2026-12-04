@@ -134,7 +134,8 @@ def _sortear(p, sorteo, callado=False):
     r = _azar(p, "vecinos", sorteo)
     cae = None
     if not acertado and r.random() < 0.06:                       # de vez en cuando le toca a alguien de la comarca
-        sitios = [l for l in p.lugares.values() if l.tipo in VENDEN]
+        from . import epocas                                     # el bote cae en una administración de hoy, no en la de 1929 (1.8.4)
+        sitios = [l for l in p.lugares.values() if l.tipo in VENDEN and epocas.del_presente(p, l)]
         cae = r.choice(sitios) if sitios else None
     if not callado:
         p.son("ruleta", cat="interfaz", vol=0.5)

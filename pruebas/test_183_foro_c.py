@@ -148,7 +148,7 @@ def test_el_laboratorio_arde_sin_ti_y_no_te_han_visto(robot):
         robot.frames(2)
         dicho = _dicho(robot, n) + " | " + texto
         assert "Te han visto" not in dicho, dicho
-        assert casa not in p.j.laboratorios and "investiga" in dicho
+        assert casa not in p.j.laboratorios and ("investiga" in dicho or "te relaciona" in dicho), dicho
     finally:
         capo.AJ.n["cocinero_incendio"] = capo.AJ._n["cocinero_incendio"]
 

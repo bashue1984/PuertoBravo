@@ -760,6 +760,7 @@ a { color: #9fd0ff; }
 <li><code>pt</code>: Português do Brasil.</li>
 <li><code>ru</code>: Русский.</li>
 <li><code>vi</code>: Tiếng Việt.</li>
+<li><code>zh</code>: 简体中文.</li>
 </ul></li>
 <li>Default: <code>auto</code>.</li>
 <li>Needs a server restart.</li>
@@ -1165,7 +1166,7 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Parked vehicles per player: <code>vehiculos_por_jugador</code></h4>
-<p>How many vehicles each player can have parked on the street. When one more is left, the oldest disappears.</p>
+<p>How many vehicles each player can have parked on the street. When one more is left, the oldest disappears. Since 1.8.4, the server saves repair shop upgrades as soon as they are bought, and when each player logs back in they get back the same vehicle, without copies: before, on reconnecting, a copy without upgrades was left behind that counted toward this limit and could make real vehicles disappear. For this, both the server and the game must be updated.</p>
 <ul>
 <li>A whole number between 1 and 100.</li>
 <li>Default: <code>3</code>.</li>

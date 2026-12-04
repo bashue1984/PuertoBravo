@@ -1111,7 +1111,9 @@ class Conduccion:
             v.vel = max(seguro if hueco > 0 else 0.0, v.vel - freno * 1.6 * dt)
         if v.vel < 0.5 and vel_o < 0.5:
             self.t_atasco = getattr(self, "t_atasco", 0.0) + dt
-            if self.t_atasco > 2.5 and not getattr(delante, "no_embestir", False) and self.t - getattr(self, "t_aviso_atasco", -99) > 25:
+            # con tu pareja o tu chófer al volante no puedes adelantar con la A: ese aviso no es para ti (1.8.4)
+            if self.t_atasco > 2.5 and not getattr(delante, "no_embestir", False) and self.t - getattr(self, "t_aviso_atasco", -99) > 25 \
+                    and not self.chofer_conduce():
                 self.t_aviso_atasco = self.t
                 self.decir(tr("Tráfico detenido delante. Espera, o mantén pulsada la A para adelantar por la izquierda."))
         else:
@@ -1315,7 +1317,11 @@ class Conduccion:
                 jdx, jdy = M.DIRS[jv.dir]
                 falta = (cx - jv.x) * jdx + (cy - jv.y) * jdy          # lo que te queda hasta el centro del cruce (negativo: ya pasado)
                 lado = abs((cx - jv.x) * jdy - (cy - jv.y) * jdx)
-                if lado < 10.0 and -10.0 < falta < 10.0 + max(0.0, jv.vel) * 0.8:   # dentro, o entrando lanzado
+                # Dentro, o entrando lanzado. Parado en la línea de parada (a unos ocho metros y medio del centro) no está
+                # cruzando: antes contaba como dentro, el otro esperaba en medio del cruce y tu piloto le cedía el paso a
+                # él, los dos parados hasta que el del tráfico se desvanecía (foro, 1.8.4: atascos eternos de pasajero).
+                entrando = jv.vel > 1.0 and falta < 10.0 + jv.vel * 0.8
+                if lado < 10.0 and -10.0 < falta and (falta < 7.0 or entrando):
                     return True
         return False
 
@@ -1601,6 +1607,8 @@ class Conduccion:
             if not j.veh and v.vel > 3 and d < 2.4 and self.t > v.t_choque and v.ia not in ("ambulancia", "bomberos") and getattr(self, "pasajero", None) is None:
                 v.t_choque = self.t + 1.5
                 self.vc_atropello(v)                             # según su masa y su velocidad, o lo de siempre (vehiculos_calle.py)
+        from . import atascos
+        atascos.paso(self, dt)                                   # quien lleva demasiado parado sin un semáforo delante sale del atasco (1.8.4)
 
     def _ia_patrulla(self, v, d, dt):
         j = self.j

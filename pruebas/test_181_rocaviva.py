@@ -122,7 +122,7 @@ def test_de_serie_y_como_componente():
     assert "!data/mods/rocaviva.json" in open(os.path.join(RAIZ, ".gitignore"), encoding="utf-8").read()
     spec = json.load(open(os.path.join(BASE, "componente.json"), encoding="utf-8"))
     assert spec["id"] == "mod-rocaviva" and spec["tipo"] == "mod"
-    for cod in ("en", "pt", "ru", "vi", "pl"):
+    for cod in ("en", "pt", "ru", "vi", "pl", "zh"):
         assert spec["nombres"][cod] and spec["descripciones"][cod]
         assert {"origen": f"../../traduccion/{cod}/mods/rocaviva.json", "destino": f"data/idiomas/{cod}/mods/rocaviva.json"} in spec["archivos"]
     for cod in ("es", "en"):
@@ -253,7 +253,7 @@ def test_cada_frase_tiene_su_voz(idioma):
     assert not faltan, faltan[:20]
 
 
-@pytest.mark.parametrize("idioma", ["en", "pt", "ru", "vi", "pl"])
+@pytest.mark.parametrize("idioma", ["en", "pt", "ru", "vi", "pl", "zh"])
 def test_esta_traducida_entera(idioma):
     sys.path.insert(0, os.path.join(RAIZ, "herramientas", "i18n"))
     import extraer

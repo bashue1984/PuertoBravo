@@ -33,6 +33,10 @@
       "grua_vel_factor": 0.7,
       "grua_delito": 2,
       "grua_taller": 70,
+      "atasco_normal": 20,
+      "atasco_rapido": 10,
+      "atasco_paciente": 45,
+      "atasco_lejos": 60,
       "frases_atropello": ["¡Te arrolla {vehiculo}!", "¡{Vehiculo} se te lleva por delante!", "¡Te golpea {vehiculo} y sales despedid[o|a]!"],
       "frases_mortal": ["{Vehiculo} te arrolla a toda velocidad. El golpe es brutal y todo se apaga.", "No da tiempo a nada: {vehiculo} te pasa por encima."],
       "frases_leve": ["Te levantas dolorid[o|a], pero sin nada roto.", "Ha sido un buen golpe, pero puedes seguir."],
@@ -63,7 +67,9 @@
       "frases_taller_tuyo": ["Dejas tu {vehiculo} en la puerta del taller.", "Tu {vehiculo}, en la puerta del taller."],
       "frases_desguace": ["El desguace se queda {vehiculo} para despiece: {euros} euros.", "Bajan {vehiculo} al patio del desguace. Te pagan {euros} euros."],
       "frases_sin_nada": ["No hay ningún coche que enganchar a tu lado. Párate justo delante o detrás de él.", "Nada que enganchar aquí: arrímate a un coche parado."],
-      "frases_grua_servicio": ["De servicio, el coche se engancha solo al pararte a su lado y se suelta al llegar al destino."]
+      "frases_grua_servicio": ["De servicio, el coche se engancha solo al pararte a su lado y se suelta al llegar al destino."],
+      "frases_atasco_aparta": ["{quien} pita y {vehiculo} se aparta. Seguís.", "{Vehiculo} se aparta por fin y {quien} sigue."],
+      "frases_atasco_rodea": ["{quien} rodea {vehiculo}, que no se mueve, y sigue."]
     }
   ],
   "masas_vehiculo": [

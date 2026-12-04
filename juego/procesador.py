@@ -45,6 +45,26 @@ def moderno(ins=None):
     return bool(ins) and all(ins.get(n) for n in NECESARIAS)
 
 
+def memoria():
+    """(gigas en total, gigas libres) de la memoria del equipo, o (None, None) si no se puede saber."""
+    if os.name != "nt":
+        return None, None
+    try:
+        import ctypes
+
+        class Estado(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong), ("ullTotalPhys", ctypes.c_ulonglong),
+                        ("ullAvailPhys", ctypes.c_ulonglong), ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong), ("sullAvailExtendedVirtual", ctypes.c_ulonglong)]
+        e = Estado()
+        e.dwLength = ctypes.sizeof(Estado)
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(e)):
+            return None, None
+        return e.ullTotalPhys / 2 ** 30, e.ullAvailPhys / 2 ** 30
+    except Exception:
+        return None, None
+
+
 def carpeta_antigua():
     return os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "lib_antiguo")
 
@@ -92,7 +112,7 @@ def preparar(cargar=None):
             estado["numpy"] = cual
             estado["motivo"] = (tr("forzada para pruebas") if forzada in ("antigua", "oficial") and hay_antigua else
                                 tr("no hay otra") if not hay_antigua else
-                                tr("el procesador tiene todas las instrucciones") if cual == "oficial" and not errores else
+                                tr("el procesador tiene las instrucciones que pide, hasta SSE4.2; AVX no hace falta") if cual == "oficial" and not errores else
                                 tr("al procesador le faltan instrucciones") if cual == "antigua" and not errores else
                                 tr("la otra no ha cargado: ") + "; ".join(errores))
             return True

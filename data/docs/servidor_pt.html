@@ -759,6 +759,7 @@ a { color: #9fd0ff; }
 <li><code>pt</code>: Português do Brasil.</li>
 <li><code>ru</code>: Русский.</li>
 <li><code>vi</code>: Tiếng Việt.</li>
+<li><code>zh</code>: 简体中文.</li>
 </ul></li>
 <li>Padrão: <code>auto</code>.</li>
 <li>Precisa de uma reinicialização do servidor.</li>
@@ -1164,7 +1165,7 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Veículos estacionados por jogador: <code>vehiculos_por_jugador</code></h4>
-<p>Quantos veículos cada jogador pode ter estacionados na rua. Quando sobra mais um, o mais antigo desaparece.</p>
+<p>Quantos veículos cada jogador pode ter estacionados na rua. Quando sobra mais um, o mais antigo desaparece. Desde a 1.8.4, o servidor guarda as melhorias da oficina assim que são compradas, e ao entrar de novo cada jogador recupera o mesmo veículo, sem cópias: antes, ao reconectar, ficava uma cópia sem melhorias que contava para este limite e podia fazer sumir veículos de verdade. Para isso é preciso atualizar o servidor e o jogo.</p>
 <ul>
 <li>Um número inteiro entre 1 e 100.</li>
 <li>Padrão: <code>3</code>.</li>

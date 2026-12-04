@@ -67,6 +67,7 @@ class Voz:
                     pass
 
     def cambiar(self, sapi):
+        self.callar()                    # que la voz de antes no se quede a media frase con su hilo de sonido en marcha (1.8.4)
         self._iniciar(sapi)
 
     def ajustar_sapi(self, velocidad, tono, volumen):

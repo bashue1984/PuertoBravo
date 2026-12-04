@@ -746,7 +746,7 @@ def test_los_canales_de_rol_la_ficha_y_mirar_a_otro_jugador_con_el_mando(dos, tm
         md.combinar("rt")
         textos = [o.texto for o in a.app.pila[-1].opciones]
         assert textos[:3] == ["Gritar para espantar a los peatones", "Hablar en personaje, para quien está cerca", "Describir lo que hace tu personaje"]
-        assert "Escribir un mensaje a los demás jugadores" in textos and "Cómo va vestido el jugador de al lado, y su ficha" in textos
+        assert "Escribir un mensaje a los demás jugadores" in textos and "Hablar y dar órdenes a quien va contigo a pie, o cómo va vestido el jugador de al lado" in textos
         # hablar en personaje, con una frase ya escrita
         md.elegir("Hablar en personaje")
         e = a.app.pila[-1]
@@ -786,7 +786,7 @@ def test_los_canales_de_rol_la_ficha_y_mirar_a_otro_jugador_con_el_mando(dos, tm
         md.al_juego()
         # el otro, también con mando, le mira: la ropa y la ficha
         mdb = Md(b, "xbox")
-        mdb.accion("Cómo va vestido el jugador de al lado")
+        mdb.accion("o cómo va vestido el jugador de al lado")
         assert hasta(lambda: "pescadora" in b.dicho(), a, b), b.dicho()
     finally:
         for r in dos:

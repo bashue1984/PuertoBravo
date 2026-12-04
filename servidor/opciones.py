@@ -281,7 +281,10 @@ OPCIONES = (
     _o("vehiculos_horas", "economia", tr("Horas que dura un vehículo en la calle"),
        tr("Horas de verdad que un vehículo dejado en la calle sigue ahí."), ENTERO, 12, 1, 8760),
     _o("vehiculos_por_jugador", "economia", tr("Vehículos aparcados por jugador"),
-       tr("Cuántos vehículos puede tener aparcados en la calle cada jugador. Al dejar uno más, desaparece el más antiguo."),
+       tr("Cuántos vehículos puede tener aparcados en la calle cada jugador. Al dejar uno más, desaparece el más antiguo. "
+          "Desde la 1.8.4, el servidor guarda las mejoras del taller en cuanto se compran, y al volver a entrar cada jugador recupera su mismo vehículo, "
+          "sin copias: antes, al reconectar, quedaba una copia sin mejoras que contaba para este tope y podía hacer desaparecer vehículos de verdad. "
+          "Para eso hay que actualizar el servidor y el juego."),
        ENTERO, 3, 1, 100),
     # ------------------------------------------------------------------- bandas
     _o("precio_banda", "bandas", tr("Precio de fundar una banda"), tr("En euros."), ENTERO, 2000, 0, 1000000000),

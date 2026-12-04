@@ -200,6 +200,28 @@ def test_el_detector_avisa_de_la_policia_cerca(robot):
     assert _dijo(robot, tuneo.AJ, "frases_detector")
 
 
+def test_el_aviso_del_detector_se_elige_en_opciones(robot, monkeypatch):
+    """Foro, 1.8.4: «suena un constante beep... ¿hay forma de quitarlo?». Opción El detector de radares avisa."""
+    from juego.config import OPCIONES, POR_DEFECTO
+    assert POR_DEFECTO["detector_aviso"] == "todo" and OPCIONES["detector_aviso"] == ["todo", "pitido", "voz", "no"]
+    p = _partida(robot)
+    v = _coche(robot, p, mejoras={"detector": 1})
+    sonados = []
+    original = p.son
+    monkeypatch.setattr(p, "son", lambda nombre, *a, **k: (sonados.append(nombre), original(nombre, *a, **k))[1])
+    trozos = [f.split("{")[0].strip()[:30] for f in tuneo.AJ.lista("frases_detector")]
+    for aviso, pita, habla in (("no", False, False), ("pitido", True, False), ("voz", False, True), ("todo", True, True)):
+        p.cfg["detector_aviso"] = aviso
+        sonados.clear()
+        n = len(robot.app.voz.registro)
+        p.personas.append(Persona("policia", v.x + 60, v.y, "Agente"))
+        p._t_detector, p._t_detector_voz = 0.0, -1e9
+        p.tuneo_paso(v, 0.016, set())
+        dicho = " ".join(str(r) for r in robot.app.voz.registro[n:])
+        assert ("detector_radar" in sonados) == pita, aviso
+        assert any(t in dicho for t in trozos) == habla, aviso
+
+
 def test_el_compartimento_oculto_esconde_lo_que_llevas(robot, monkeypatch):
     p = _partida(robot)
     v = _coche(robot, p, mejoras={"compartimento": 3})

@@ -707,6 +707,8 @@ class Combate:
             return
         if self.mision and self.mision["def"].get("tutorial"):        # en un tutorial no viene la policía
             return
+        if (self.mision and self.mision["def"].get("operacion_policial") and texto in (tr("disparos en la vía pública"), tr("matar a quien no te atacaba"))):
+            return                                               # de agente, en una operación contra una banda o en su emboscada (policia_bandas.py, 1.8.4)
         bruto = puntos
         if self.fuerza_justificada(texto):                       # de servicio, contra quien hay que parar o quien te ataca: no es delito (agente.py)
             return
@@ -745,6 +747,8 @@ class Combate:
         elif texto:
             self._ultimo_delito = (texto, self.t)                # si con esto sube el nivel, se dice por qué (actualizar_policia)
         j.puntos_busqueda += puntos
+        if texto:
+            self._motivo_busqueda = texto                        # por qué te buscan: de agente, se dice al acabar el turno (agente.py, 1.8.4, foro)
         self.sv_delito(puntos)                                   # en un servidor, la cuenta la lleva él
         self.jus_apuntar(texto, puntos)                          # por si te detienen estos días, va a la causa (justicia.py)
 

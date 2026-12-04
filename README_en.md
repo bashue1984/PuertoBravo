@@ -1,12 +1,12 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Language of this document:** [Español](README.md) · English · [Tiếng Việt](README_vi.md) · [Português do Brasil](README_pt.md) · [Русский](README_ru.txt) · [Polski](README_pl.txt)
+**Language of this document:** [Español](README.md) · English · [Tiếng Việt](README_vi.md) · [Português do Brasil](README_pt.md) · [Русский](README_ru.txt) · [Polski](README_pl.txt) · [简体中文](README_zh.txt)
 
-**Short plain-text summary, the one that comes with the game:** [Español](LEEME.txt) · [English](README_en.txt) · [Tiếng Việt](README_vi.txt) · [Português do Brasil](README_pt.txt) · [Русский](README_ru.txt) · [Polski](README_pl.txt)
+**Short plain-text summary, the one that comes with the game:** [Español](LEEME.txt) · [English](README_en.txt) · [Tiếng Việt](README_vi.txt) · [Português do Brasil](README_pt.txt) · [Русский](README_ru.txt) · [Polski](README_pl.txt) · [简体中文](README_zh.txt)
 
 > *Este README también está en español: [léelo en español](README.md).*
 
-An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese and Polish, and fully accessible. It is played by ear alone: with the keyboard or with an Xbox or PlayStation controller, and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. The current release is 1.8.2.
+An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with an Xbox or PlayStation controller, and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. The current release is 1.8.3.
 
 It is an original game. Its city, its story, its characters and its music are its own.
 
@@ -601,10 +601,11 @@ Thanks to everyone who has helped make Puerto Bravo better through GitHub. Whene
 - [Daoductrung](https://github.com/Daoductrung): the Vietnamese translation of the game, all of its documentation and the Marisma Negra mod, and the fix so that the mod card and the workshop upgrades are in the game's language.
 - [leoguimaoficial](https://github.com/leoguimaoficial): the complete Brazilian Portuguese translation and its corrections.
 - [dimasya34](https://github.com/dimasya34): the Russian translation of the game, its README and its corrections, the fix for the update installer, which could not run with the game in Russian, and the controller names in Russian.
-- [MichalBrajer123](https://github.com/MichalBrajer123): the Polish translation of the game, its guides and the Marisma Negra mod, with the scene voices in Polish, and the suggestions to start and switch off the vehicle's engine and to get in with it off; nights with a partner with fantasies, moods and tastes, driving the train and the tram, working as a shop assistant and running your own places, smarter police chases with their radio, more free-time activities, more for vehicles (nitro, tuning, jumps, parachute and challenges) and criminal businesses with their stock market; the report that the GPS pilot drove off on its own to a new destination, and the suggestion to clean the water: the rubbish you fish up, the cleanup job and a sea that gets better or worse; the jobs in the mine, the fields and the ferry, life at the stadium, the university, the library, the museums and the cemetery, the trial and prison as something you play, the mechanic's job played in the workshops, your own workshop and working as a mechanic with other players on a server, the protagonist's life (looks, TV and console, the social network and dating, several protagonists and a changing body), and the reports that the combat tutorial was played in the street and that the dealership you run didn't take the stolen car you brought.
+- [MichalBrajer123](https://github.com/MichalBrajer123): the Polish translation of the game, its guides and the Marisma Negra mod, with the scene voices in Polish, and the suggestions to start and switch off the vehicle's engine and to get in with it off; nights with a partner with fantasies, moods and tastes, driving the train and the tram, working as a shop assistant and running your own places, smarter police chases with their radio, more free-time activities, more for vehicles (nitro, tuning, jumps, parachute and challenges) and criminal businesses with their stock market; the report that the GPS pilot drove off on its own to a new destination, and the suggestion to clean the water: the rubbish you fish up, the cleanup job and a sea that gets better or worse; the jobs in the mine, the fields and the ferry, life at the stadium, the university, the library, the museums and the cemetery, the trial and prison as something you play, the mechanic's job played in the workshops, your own workshop and working as a mechanic with other players on a server, the protagonist's life (looks, TV and console, the social network and dating, several protagonists and a changing body),, the reports that the combat tutorial was played in the street and that the dealership you run didn't take the stolen car you brought, and the Polish voices for New Calder, Rocaviva and the new lines of the main story.
 - [Inanis7787](https://github.com/Inanis7787): the private scenes with direct language of the adult content, the stories of each person in your social life, interactive dates, phone invitations and calls, swapping numbers with people in the street, the sound of the world (buildings that block, corners, echoes, rain, soles, venues and the mix) your companion getting in and out on their own side, and substances by archetype, with their phases, mixes and consent.
 - [bashue1984](https://github.com/bashue1984): the in-game cheats proposal, with dozens of options and systems, one of the foundations of the 1.8.2 cheat system; repairing components that are missing a file, without overwriting what you changed; and making automatic component updates run even when the game is already up to date.
 - [Reyes2005](https://github.com/Reyes2005): the cheat menu, the other foundation of the 1.8.2 cheat system, with its actions and the server owner's permission.
+- [gxmygm-stack](https://github.com/gxmygm-stack): the Simplified Chinese translation of the game, its guides and the Marisma Negra mod.
 
 ### Bug reports and suggestions
 
@@ -622,6 +623,9 @@ Thanks to everyone who has helped make Puerto Bravo better through GitHub. Whene
 - [Selak998](https://github.com/Selak998): the suggestion of vehicle specifications, to compare them before buying.
 - [ninhhoang-produc](https://github.com/ninhhoang-produc): the suggestions to disband your own gang and give back its neighbourhoods, to go independent again, and to hand over a business returning it as it was, even with tasks under way.
 - [e123-076](https://github.com/e123-076): the report that the U of the instant-arrival cheat closed the game with nothing targeted, and the suggestion that your partner can also ask you to move into their home.
+- [Sujan-DKL](https://github.com/Sujan-DKL): the report that, in 1.8.3, the game said on opening that it had closed because of a crash that had not happened.
+- [Alejandro Sánchez](https://github.com/sanagui-dj): the same report of a crash on opening that had not happened, with its log.
+- [anhloc LCBoy](https://github.com/anhlocvu): the report that, on a server, the vehicle upgraded at the workshop came back without its upgrades after leaving and coming back in, and showed up twice.
 
 ---
 

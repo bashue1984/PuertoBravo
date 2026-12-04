@@ -593,6 +593,8 @@ class EnLinea:
         self.mis_al_servidor()
         if vuelta:
             self._sv_vehiculos_de_vuelta()
+        else:
+            self._sv_vehiculo_guardado()                         # el vehículo en el que ibas al salir: el mismo, no otro (issue 94)
         self.sv_poner_vehiculos()
         if not vuelta:
             self.hon_sv_al_entrar(ok.get("contrato"))               # tu contrato fijo, como lo tiene apuntado el servidor
@@ -708,6 +710,44 @@ class EnLinea:
             else:
                 mio.red_ref = None
                 self.sv["reenganche"] = {"id": None, "pedido": False}
+
+    def _sv_vehiculo_guardado(self):
+        """Al entrar en el servidor (no al volver de un corte), si tu personaje se guardó yendo en un vehículo: el servidor
+        lo tiene aparcado a tu nombre desde que saliste. Es el mismo, así que se le pide otra vez por su número, en vez de
+        dejar su copia de la calle al lado y dar de alta otro (issue 94: salían dos, y el de la calle sin las mejoras). Si
+        el servidor ya no lo tiene, se da de alta como la primera vez."""
+        v = self.j.veh
+        if v is None or v.tag or getattr(v, "id_red", None) is not None:
+            return
+        guardado, v.red_guardado = getattr(v, "red_guardado", None), None
+        mios = self.sv.get("mios") or set()
+        sabe = self.sv_sabe("mis_vehiculos")
+
+        def vale(d):
+            return (isinstance(d, dict) and d.get("por") is None and d.get("modelo") == v.modelo["id"] and d.get("m") == self.mundo.id
+                    and (d.get("id") in mios or not sabe))
+        d = self.sv["vehs"].get(guardado) if isinstance(guardado, int) and not isinstance(guardado, bool) else None
+        if not vale(d) and guardado is None:
+            # un personaje guardado antes de que se apuntara el número: el tuyo de ese modelo que haya aparcado ahí mismo
+            cerca = [o for o in self.sv["vehs"].values() if vale(o) and o.get("id") in mios and math.hypot(float(o.get("x", 0)) - v.x, float(o.get("y", 0)) - v.y) <= 30]
+            d = min(cerca, key=lambda o: math.hypot(float(o.get("x", 0)) - v.x, float(o.get("y", 0)) - v.y)) if cerca else None
+        self.t_red = 1.0                                         # tu posición, antes que nada: el servidor mira que estés a su lado
+        if vale(d):
+            v.id_red, v.red_mio = d["id"], False
+            self.sv["reenganche"] = {"id": d["id"], "pedido": False}
+        else:
+            self.sv["reenganche"] = {"id": None, "pedido": False}
+
+    def _sv_vigilar_mejoras(self):
+        """Las mejoras del vehículo que llevas, en cuanto cambian (el taller, el nitro gastado), también al servidor: así
+        un corte o un reinicio no te lo devuelve como estaba (issue 94). Un servidor anterior no sabe de esto y lo ignora."""
+        v = self.j.veh
+        if v is None or not getattr(v, "red_mio", False) or getattr(v, "id_red", None) is None:
+            return
+        mejoras = dict(getattr(v, "mejoras", {}) or {})
+        if mejoras != getattr(v, "red_mejoras", None):
+            v.red_mejoras = mejoras
+            self.red.enviar({"t": "veh_mejoras", "id": v.id_red, "mejoras": mejoras})
 
     def _sv_reenganche_paso(self):
         """Tras volver, y con tu posición ya enviada: pide al servidor el vehículo en el que ibas."""
@@ -864,7 +904,8 @@ class EnLinea:
         if self.red is not None and self.red.conectado:
             v = self.j.veh
             if v is not None and getattr(v, "red_mio", False):
-                self.red.enviar({"t": "veh_dejar", "id": v.id_red, "x": round(v.x, 1), "y": round(v.y, 1), "r": round(v.rumbo), "salud": round(v.salud, 1)})
+                self.red.enviar({"t": "veh_dejar", "id": v.id_red, "x": round(v.x, 1), "y": round(v.y, 1), "r": round(v.rumbo), "salud": round(v.salud, 1),
+                                 "mejoras": dict(getattr(v, "mejoras", {}) or {})})
             self.sv_guardar(ya=True)
             time.sleep(0.15)
         self.en_servidor = False
@@ -1053,6 +1094,7 @@ class EnLinea:
         sv = self.sv
         if sv.get("reenganche"):
             self._sv_reenganche_paso()
+        self._sv_vigilar_mejoras()
         if sv.get("regrupo"):
             self._sv_regrupo_paso()
         sv["t_guardar"] -= dt
@@ -2270,7 +2312,9 @@ class EnLinea:
         if self.en_servidor and getattr(v, "red_mio", False) and not v.muerto:
             v.red_mio, v.red_dueno = False, True
             d = {"id": v.id_red, "modelo": v.modelo["id"], "nombre": v.nombre, "m": self.mundo.id, "x": round(v.x, 1), "y": round(v.y, 1),
-                 "r": round(v.rumbo), "salud": round(v.salud, 1), "por": None}
+                 "r": round(v.rumbo), "salud": round(v.salud, 1), "por": None,
+                 "mejoras": dict(getattr(v, "mejoras", {}) or {})}      # issue 94: con las del taller (un servidor anterior no las mira)
+            v.red_mejoras = d["mejoras"]
             self.sv["vehs"][v.id_red] = d
             self.sv.setdefault("mios", set()).add(v.id_red)
             self.red.enviar(dict(d, t="veh_dejar"))
@@ -2465,7 +2509,7 @@ class EnLinea:
                 v.id_red, v.red_mio, v.red_ref = None, False, None
                 self.sv_subido(v)
                 return
-            v.red_mio = True
+            v.red_mio, v.red_mejoras = True, None                # sus mejoras, como las llevas: el servidor puede tener otras
             self.sv["vehs"].pop(v.id_red, None)
             return
         x, y = self.pos()

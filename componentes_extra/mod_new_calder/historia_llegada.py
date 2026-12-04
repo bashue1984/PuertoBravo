@@ -128,7 +128,7 @@ def llegada():
              ir("nc_casa_scarano", "Vuelve a la Casa Scarano, en Saltmarsh, y cuéntaselo a Nunzia."),
              D(("Nunzia", "Pell. El concejal que sale en el periódico cortando cintas. Así que los Varrone y Pell tienen cuentas juntas en el mismo banco."),
                ("Tano", "Entonces Pell también tuvo que ver con lo de mi padre. Lo sabía. Lo sabía desde el entierro."),
-               ("Nunzia", "Tú no sabes nada, Tano, solo lo sospechas, que no es lo mismo. Y tú, forastero, guárdate esto. En esta ciudad lo que se sabe vale más que lo que se bebe."))],
+               ("Nunzia", "Tú no sabes nada, Tano, solo lo sospechas, que no es lo mismo. Y tú, foraster[o|a], guárdate esto. En esta ciudad lo que se sabe vale más que lo que se bebe."))],
          "recompensa": {"dinero": 700}},
         # ------------------------------------------------------------------------------------ nc05: los muelles de Kinnane
         {"id": "nc05", "titulo": "Los muelles de Kinnane", "capitulo": 71, "contacto": "Fergus", "lugar": "nc_almacen_9", "requiere": ["nc04"],
@@ -159,7 +159,7 @@ def llegada():
                ("Dani", "Gracias por el aviso, agente. En Puerto Bravo decimos que quien avisa no es traidor, pero tampoco es amigo.")),
              ir("nc_cala", "Corre a la Cala del Contrabando a avisar a los pescadores de la Gaviota Negra antes de que lleguen los federales."),
              D(("Narrador", "Llegas a la Cala cuando los pescadores ya bajan las primeras cajas. Gritas. La goleta suelta amarras y se pierde en la niebla sin luces."),
-               ("Narrador", "Entonces se encienden los faros de tres coches negros. Silbatos, linternas y una voz por un megáfono de hojalata. La redada te ha pillado a ti solo.")),
+               ("Narrador", "Entonces se encienden los faros de tres coches negros. Silbatos, linternas y una voz por un megáfono de hojalata. La redada te ha pillado a ti sol[o|a].")),
              {"tipo": "policia", "nivel": 2, "texto": "Los federales te persiguen por los Patios del Ferrocarril. Huye y despístalos."},
              ir("nc_cine", "Ya a salvo, un chico te da una nota firmada con una C. Ve al Cine Majestic, en el Centro, y siéntate en la última fila."),
              D(("Narrador", "En la pantalla corre una película muda con un pianista de fondo. Alguien se sienta a tu lado en la oscuridad. Huele a gabardina mojada."),

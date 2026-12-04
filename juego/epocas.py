@@ -1,0 +1,453 @@
+"""Las épocas (1.8.4, foro): el presente y las localidades de otro tiempo, como New Calder en 1929, cada uno con lo suyo.
+
+Una localidad de otro tiempo lleva su año en los datos («epoca» en el mapa; sin él, es de hoy). Aquí está lo que lo
+respeta:
+
+- Lo que pasa en segundo plano no mezcla las épocas: los tuyos detenidos van a una comisaría de hoy, las bandas de 1929
+  solo pelean por los barrios de 1929 (y las de hoy por los de hoy), y tu casa, tu familia y tu pareja son del presente.
+  Las funciones de abajo (mapas_de, del_presente, de_aqui...) son las que usan esos sistemas para elegir sitio.
+- Lo que llevas encima según la época (opción «epoca_equipo»): con «todo», como siempre, te lo llevas todo; con «armas»,
+  al cruzar a otra época las armas que no son de allí se quedan guardadas en el baúl y te las devuelven al volver; con
+  «epoca», además, lo moderno de la mochila se queda en el baúl al ir al pasado (lo antiguo sí viene al presente: es una
+  antigüedad) y tu mecánico no te lleva un vehículo de una época a otra. Al cruzar, la voz dice qué se queda y qué te llevas.
+- La época de cada arma, vehículo y objeto de valor está en los datos («epoca»: un año, o «siempre»). Sin marca, un arma
+  cuerpo a cuerpo vale para cualquier época y todo lo demás es de hoy. Las tiendas solo venden lo de su época.
+- La gente reacciona, si quieres (opción «epoca_reacciones»), cuando llevas en la mano o conduces algo que en esa época
+  no existe: en 1929, un arma de hoy; en el presente, una antigualla de 1929.
+- Coleccionismo (opción «epoca_coleccion»): en el presente, la casa de empeños paga más por las piezas de otra época.
+- La guía de llegada (opción «epoca_guia»): al llegar a una localidad de otra época, el diario dice qué se puede hacer
+  allí (el texto, «guia_llegada», viene en el mapa).
+
+Los números y las frases están en los datos (foro_183.json, sección epocas) y en el editor de mods.
+"""
+from .i18n import tr
+import random
+
+from .ajustes import Ajustes
+
+SIEMPRE = "siempre"
+PRESENTE = "presente"            # la clave del baúl para lo de hoy
+
+AJ = Ajustes("epocas", {
+    "reaccion_cada": 80, "reaccion_cada_mucho": 35, "reaccion_pct": 40, "reaccion_pct_mucho": 75, "reaccion_metros": 9,
+    "coleccion_pct": 250,
+}, {
+    "frases_ida_dejas": [tr("Lo que en {epoca} no existe se queda guardado en el baúl: {dejas}."),
+                         tr("Antes de abrir el diario dejas en el baúl lo que no es de {epoca}: {dejas}.")],
+    "frases_vuelta_dejas": [tr("Lo que era de {antes} se queda entre las páginas del diario, en el baúl: {dejas}. Lo recuperas cuando vuelvas."),
+                            tr("Al cerrar el diario, lo de {antes} se queda guardado en el baúl: {dejas}. Te espera para la próxima vez.")],
+    "frases_recuperas": [tr("Recuperas del baúl lo que habías dejado: {recuperas}."),
+                         tr("Sacas del baúl lo tuyo: {recuperas}.")],
+    "frases_llevas": [tr("Te llevas: {llevas}."), tr("Llevas encima: {llevas}.")],
+    "frases_llevas_nada": [tr("Te llevas solo los puños y lo puesto.")],
+    "frases_aviso_anacronismo": [tr("Llevas encima cosas que en {epoca} no existen: {cosas}. Si las enseñas, la gente lo notará.")],
+    "frases_reaccion_pasado": [tr("{n} se queda mirando tu {cosa}: «¿Qué demonios es eso? No he visto nada igual en mi vida»."),
+                               tr("Al ver tu {cosa}, {n} da un paso atrás: «Santo cielo, ¿de dónde has sacado ese cacharro?»."),
+                               tr("{n} silba bajito: «Vaya invento. Eso no lo venden ni en los almacenes del centro»."),
+                               tr("{n} cuchichea con quien va al lado y señala tu {cosa}: «Eso es cosa de los federales, seguro»."),
+                               tr("{n} se santigua al ver tu {cosa}: «Eso parece cosa del demonio, o de los ingenieros»."),],
+    "frases_reaccion_presente": [tr("{n} se fija en tu {cosa}: «¡Hala! ¿Eso es de verdad? Parece sacado de una película en blanco y negro»."),
+                                 tr("{n} se ríe: «¿Y esa antigualla? Mi bisabuelo tenía algo así en una foto»."),
+                                 tr("{n} se acerca a mirar tu {cosa}: «Eso vale una fortuna para un coleccionista, ¿lo sabías?»."),
+                                 tr("{n} saca el móvil para hacerle una foto a tu {cosa}: «Esto no lo ve uno todos los días»."),],
+    "frases_mecanico": [tr("Tu mecánico no puede llevarte {vehiculo} a {epoca}: es de otra época, y allí no se puede llegar con él."),],
+    "frases_coleccion": [tr("Pieza de {epoca}: el prestamista llama a un coleccionista y paga más.")],
+}, cero=("reaccion_pct", "reaccion_pct_mucho"))
+
+
+# ====================================================================== las épocas de los mapas
+def _anio(v):
+    """Un año de otra época, o None si es la de hoy. «siempre» y 0 no son una época."""
+    try:
+        n = int(v)
+    except (TypeError, ValueError):
+        return None
+    return n if n > 0 else None
+
+
+def epoca_mapa(p, mapa):
+    """La época de una localidad (su id o la localidad): el año, o None si es la de hoy."""
+    m = p.mapas.get(mapa) if isinstance(mapa, str) else mapa
+    return _anio(getattr(m, "epoca", None)) if m is not None else None
+
+
+def actual(p):
+    """La época de la localidad donde estás."""
+    return epoca_mapa(p, getattr(p, "mundo", None))
+
+
+def en_otra(p):
+    return actual(p) is not None
+
+
+def de_lugar(p, l):
+    return epoca_mapa(p, getattr(l, "mapa", None)) if l is not None else None
+
+
+def del_presente(p, l):
+    """¿Ese lugar es de hoy? Lo que es de tu vida de ahora (tu casa, tu familia, tu banda) solo usa lugares así."""
+    return l is not None and getattr(l, "mapa", None) in p.mapas and de_lugar(p, l) is None
+
+
+def de_aqui(p, l):
+    """¿Ese lugar es de la época en la que estás?"""
+    return l is not None and getattr(l, "mapa", None) in p.mapas and de_lugar(p, l) == actual(p)
+
+
+def mapas_de(p, epoca):
+    """Las localidades de una época (None, las de hoy)."""
+    return [m for m in p.mapas.values() if epoca_mapa(p, m) == epoca]
+
+
+def mapa_presente(p):
+    """La localidad de hoy de referencia: la tuya si estás en el presente; si no, Puerto Bravo."""
+    if actual(p) is None:
+        return p.mundo
+    return p.mapas.get("puerto_bravo") or next((m for m in p.mapas.values() if epoca_mapa(p, m) is None and m.tipo != "mar"), p.mundo)
+
+
+def epoca_barrio(p, bid):
+    """La época del barrio (por su id): la de su localidad. None si es de hoy o no se encuentra."""
+    for m in p.mapas.values():
+        for b in getattr(m, "barrios", []) or []:
+            if b.get("id") == bid:
+                return epoca_mapa(p, m)
+    return None
+
+
+def misma_epoca_barrio(p, bid, epoca):
+    """¿El barrio (por su id) es de una localidad de esa época?"""
+    return epoca_barrio(p, bid) == epoca
+
+
+def nombre(epoca):
+    """Cómo se dice una época en una frase: «1929», o «el presente»."""
+    return tr("el presente") if epoca is None else str(epoca)
+
+
+# ====================================================================== la época de lo que llevas
+def epoca_de(d, clase="arma"):
+    """La época de un arma, un vehículo o un objeto de valor: SIEMPRE, un año, o None (de hoy). Sin marca en los datos,
+    un arma cuerpo a cuerpo vale para cualquier época y todo lo demás es de hoy."""
+    if not isinstance(d, dict):
+        return None
+    v = d.get("epoca")
+    if isinstance(v, str) and v.strip().lower() in (SIEMPRE, "todas", "cualquiera"):
+        return SIEMPRE
+    if v not in (None, ""):
+        n = _anio(v)
+        if n is not None:
+            return n
+        try:
+            if int(v) == 0:
+                return SIEMPRE
+        except (TypeError, ValueError):
+            pass
+    if clase == "arma" and d.get("tipo") == "cuerpo":
+        return SIEMPRE
+    return None
+
+
+def vale_en(d, epoca, clase="arma"):
+    """¿Eso existe en esa época?"""
+    e = epoca_de(d, clase)
+    return e == SIEMPRE or e == epoca
+
+
+def se_vende_aqui(p, d, clase="arma"):
+    """Las tiendas solo venden lo de su época: en 1929 no hay subfusiles compactos, y hoy no se hacen berlinas de 1928."""
+    return vale_en(d, actual(p), clase)
+
+
+def _clave(e):
+    return PRESENTE if e is None else str(e)
+
+
+# ====================================================================== las opciones
+def modo(p):
+    v = p.cfg["epoca_equipo"]
+    return v if v in ("todo", "armas", "epoca") else "todo"
+
+
+def separa_armas(p):
+    return modo(p) in ("armas", "epoca") and not getattr(p, "en_servidor", False)
+
+
+def separa_objetos(p):
+    return modo(p) == "epoca" and not getattr(p, "en_servidor", False)
+
+
+def separa_vehiculos(p):
+    return modo(p) == "epoca" and not getattr(p, "en_servidor", False)
+
+
+# ====================================================================== el baúl
+def baul(p):
+    j = p.j
+    if not isinstance(getattr(j, "baul_epoca", None), dict):
+        j.baul_epoca = {}
+    b = j.baul_epoca
+    for k in ("armas", "objetos", "arma"):
+        if not isinstance(b.get(k), dict):
+            b[k] = {}
+    if not isinstance(b.get("vistas"), list):
+        b["vistas"] = []
+    return b
+
+
+def _nombre_arma(p, ident):
+    a = p.armas_d.get(ident) or {}
+    return a.get("nombre") or ident
+
+
+def _nombre_objeto(ident):
+    from .mochila import CATALOGO
+    return (CATALOGO.get(ident) or {}).get("nombre") or ident
+
+
+def _objeto_d(ident):
+    from .mochila import CATALOGO
+    return CATALOGO.get(ident) or {}
+
+
+def _lista(cosas):
+    cosas = [c for c in cosas if c]
+    if not cosas:
+        return ""
+    return cosas[0] if len(cosas) == 1 else ", ".join(cosas[:-1]) + tr(" y ") + cosas[-1]
+
+
+def guardado_txt(p):
+    """Lo que hay guardado en el baúl, dicho en una frase. Vacío si no hay nada."""
+    b = baul(p)
+    partes = []
+    for k in sorted(set(b["armas"]) | set(b["objetos"])):
+        cosas = [_nombre_arma(p, i) for i in b["armas"].get(k, {})] + [_nombre_objeto(x.get("id")) for x in b["objetos"].get(k, [])]
+        if cosas:
+            partes.append(tr("de {epoca}: {cosas}").format(epoca=nombre(None if k == PRESENTE else k), cosas=_lista(cosas)))
+    return "; ".join(partes)
+
+
+def cruzar(p, antes, despues):
+    """Cruzas de la época `antes` a `despues` (años, o None para hoy): según la opción, lo que no es de allí se queda en
+    el baúl y lo de allí que habías dejado vuelve contigo. Devuelve lo que dice la voz."""
+    if antes == despues or getattr(p, "en_servidor", False):
+        return ""
+    j = p.j
+    b = baul(p)
+    dejas, recuperas = [], []
+    # 1. lo que no es de la época a la que vas, al baúl
+    if separa_armas(p):
+        for ident in [i for i in list(j.armas) if i != "punos"]:
+            a = p.armas_d.get(ident)
+            if a is None or vale_en(a, despues, "arma"):
+                continue
+            k = _clave(epoca_de(a, "arma"))
+            b["armas"].setdefault(k, {})[ident] = dict(j.armas.pop(ident))
+            if j.arma == ident:
+                b["arma"][k] = ident
+                j.arma = "punos"
+            if getattr(j, "arma_guardada", "") == ident:
+                j.arma_guardada = ""
+            dejas.append(_nombre_arma(p, ident))
+    if separa_objetos(p) and despues is not None:            # lo antiguo puede llegar a hoy; lo moderno no va al pasado
+        quedan = []
+        for x in list(j.mochila):
+            o = _objeto_d(x.get("id"))
+            if not o or vale_en(o, despues, "objeto"):
+                quedan.append(x)
+                continue
+            b["objetos"].setdefault(_clave(epoca_de(o, "objeto")), []).append(dict(x))
+            dejas.append(_nombre_objeto(x.get("id")))
+        j.mochila = quedan
+    # 2. lo de la época a la que vas, del baúl a tus manos
+    k = _clave(despues)
+    for ident, mun in (b["armas"].pop(k, None) or {}).items():
+        if ident not in p.armas_d:
+            continue
+        if ident in j.armas:                                     # la conseguiste otra vez allí: se junta la munición
+            j.armas[ident]["reserva"] = int(j.armas[ident].get("reserva", 0)) + int(mun.get("cargador", 0)) + int(mun.get("reserva", 0))
+        else:
+            j.armas[ident] = mun
+        recuperas.append(_nombre_arma(p, ident))
+    for x in b["objetos"].pop(k, None) or []:
+        j.mochila.append(x)
+        recuperas.append(_nombre_objeto(x.get("id")))
+    mano = b["arma"].pop(k, None)
+    if mano and mano in j.armas and j.arma == "punos":
+        j.arma = mano
+    # 3. la guía hablada
+    textos = []
+    if dejas:
+        clave = "frases_ida_dejas" if despues is not None else "frases_vuelta_dejas"
+        textos.append(AJ.frase(clave, epoca=nombre(despues), antes=nombre(antes), dejas=_lista(dejas)))
+    if recuperas:
+        textos.append(AJ.frase("frases_recuperas", recuperas=_lista(recuperas)))
+    if dejas or recuperas:
+        llevas = [_nombre_arma(p, i) for i in j.armas if i != "punos"]
+        if j.mochila:
+            llevas.append(tr("un objeto en la mochila") if len(j.mochila) == 1 else tr("{n} objetos en la mochila").format(n=len(j.mochila)))
+        textos.append(AJ.frase("frases_llevas", llevas=_lista(llevas)) if llevas else AJ.frase("frases_llevas_nada"))
+    elif p.cfg["epoca_reacciones"] != "no":
+        raras = anacronismos(p, despues)
+        if raras:
+            textos.append(AJ.frase("frases_aviso_anacronismo", epoca=nombre(despues), cosas=_lista(raras)))
+    return " ".join(t for t in textos if t)
+
+
+def anacronismos(p, epoca):
+    """Lo que llevas encima que en esa época no existe: [nombre]."""
+    j = p.j
+    out = [_nombre_arma(p, i) for i in j.armas if i != "punos" and i in p.armas_d and not vale_en(p.armas_d[i], epoca, "arma")]
+    if epoca is not None:                                        # en el pasado se nota lo moderno de la mochila; en el presente, lo antiguo no llama la atención
+        out += [_nombre_objeto(x.get("id")) for x in j.mochila if _objeto_d(x.get("id")) and not vale_en(_objeto_d(x.get("id")), epoca, "objeto")]
+    return out
+
+
+def guia_llegada(p, mapa):
+    """Lo que el diario cuenta al llegar a una localidad de otra época: qué se puede hacer allí (opción «epoca_guia»)."""
+    cual = p.cfg["epoca_guia"]
+    texto = str(getattr(mapa, "guia_llegada", "") or "")
+    if cual == "no" or not texto or epoca_mapa(p, mapa) is None:
+        return ""
+    b = baul(p)
+    if cual == "primera" and mapa.id in b["vistas"]:
+        return ""
+    if mapa.id not in b["vistas"]:
+        b["vistas"].append(mapa.id)
+    from .ajustes import quien_es
+    return quien_es(tr(texto))
+
+
+def al_cambiar_mapa(p, antes_id):
+    """Lo llama la partida después de cambiar de localidad. Si ha cambiado la época, el baúl y la guía hablada."""
+    from . import gente
+    gente.EPOCA[0] = actual(p)
+    antes = epoca_mapa(p, antes_id) if antes_id in p.mapas else None
+    despues = actual(p)
+    if antes == despues:
+        return
+    textos = [cruzar(p, antes, despues), guia_llegada(p, p.mundo)]
+    textos = [t for t in textos if t]
+    if textos:
+        p.son("menu_ok", cat="interfaz", vol=0.5)
+        p.decir(" ".join(textos))
+
+
+# ====================================================================== el vehículo y el mecánico
+def motivo_traer(p, modelo, mapa_origen):
+    """Por qué tu mecánico no te trae ese vehículo aquí (cadena vacía si puede): con la opción en «epoca», ni un coche
+    de hoy a 1929 ni uno de 1929 a hoy."""
+    if not separa_vehiculos(p):
+        return ""
+    aqui = actual(p)
+    origen = epoca_mapa(p, mapa_origen) if mapa_origen in p.mapas else aqui
+    if origen == aqui and vale_en(modelo or {}, aqui, "vehiculo"):
+        return ""
+    return AJ.frase("frases_mecanico", vehiculo=(modelo or {}).get("nombre", tr("ese vehículo")), epoca=nombre(aqui))
+
+
+# ====================================================================== la gente reacciona
+def _visible(p):
+    """Lo que se ve de otra época: el vehículo que conduces o el arma que llevas en la mano. (nombre, es_vehiculo) o None."""
+    j = p.j
+    e = actual(p)
+    if j.veh is not None and not vale_en(j.veh.modelo, e, "vehiculo"):
+        return j.veh.nombre, True
+    a = p.armas_d.get(j.arma)
+    if a is not None and j.arma != "punos" and not vale_en(a, e, "arma"):
+        return a["nombre"].lower(), False
+    return None
+
+
+def actualizar(p, dt):
+    """De vez en cuando, alguien de la calle se fija en lo que llevas y no es de su época (opción «epoca_reacciones»)."""
+    cual = p.cfg["epoca_reacciones"]
+    if cual == "no" or getattr(p, "en_servidor", False):
+        return
+    mucho = cual == "a_menudo"
+    t = getattr(p, "_ep_t", None)
+    if t is None:
+        t = AJ("reaccion_cada_mucho" if mucho else "reaccion_cada") * random.uniform(0.3, 0.7)
+    t -= dt
+    p._ep_t = t
+    if t > 0:
+        return
+    p._ep_t = max(8.0, AJ("reaccion_cada_mucho" if mucho else "reaccion_cada")) * random.uniform(0.7, 1.3)
+    j = p.j
+    if j.estrellas or p.mision or random.random() * 100 >= AJ("reaccion_pct_mucho" if mucho else "reaccion_pct"):
+        return
+    cosa = _visible(p)
+    if cosa is None:
+        return
+    x, y = p.pos()
+    radio = AJ("reaccion_metros") * (2.0 if cosa[1] else 1.0)
+    cerca = [q for q in p.personas if q.tipo == "civil" and not q.muerto and not getattr(q, "hostil", False) and not getattr(q, "tag", None) and q.dist(x, y) < radio]
+    if not cerca:
+        return
+    q = min(cerca, key=lambda o: o.dist(x, y))
+    from .charla import ficha
+    n = ficha(q)["nombre"]
+    frase = AJ.frase("frases_reaccion_pasado" if actual(p) is not None else "frases_reaccion_presente", n=n, cosa=cosa[0])
+    p.son("murmullo", xy=(q.x, q.y), vol=0.4)
+    p.decir(frase)
+
+
+# ====================================================================== coleccionismo
+def prima_coleccion(p, d, clase="objeto"):
+    """Cuánto más paga la casa de empeños del presente por una pieza de otra época (veces lo normal). 1.0 si nada."""
+    if not p.cfg["epoca_coleccion"] or actual(p) is not None or getattr(p, "en_servidor", False):
+        return 1.0
+    e = epoca_de(d, clase)
+    if e in (None, SIEMPRE):
+        return 1.0
+    return max(1.0, AJ("coleccion_pct") / 100.0)
+
+
+def coleccion_txt(p, d, clase="objeto"):
+    """Lo que se añade a lo que se vende en el empeño si es pieza de coleccionista. Vacío si no."""
+    if prima_coleccion(p, d, clase) <= 1.0:
+        return ""
+    return " " + AJ.frase("frases_coleccion", epoca=nombre(epoca_de(d, clase)))
+
+
+# ====================================================================== en el baúl, en persona
+def opciones_baul(p, l, Opcion):
+    """En la salida de otra época (el baúl): lo que hay guardado dentro."""
+    if not l.get("a_pie") or l.get("a_mapa") not in p.mapas or epoca_mapa(p, l.get("a_mapa")) == de_lugar(p, l):
+        return []
+    txt = guardado_txt(p)
+    return [Opcion(tr("Guardado en el baúl: {cosas}").format(cosas=txt) if txt else tr("En el baúl no tienes nada guardado"),
+                   ayuda=tr("Con la opción «Lo que llevas encima al viajar en el tiempo», lo que no es de la época a la que vas se queda aquí y te lo devuelven al volver. "
+                            "Se cambia en Opciones, en Las épocas."))]
+
+
+# ====================================================================== Opciones
+def opciones(lista_p, si_no, D):
+    """Las entradas de la sección «Las épocas: viajar en el tiempo» de Opciones (menus_juego.opciones)."""
+    return [
+        lista_p("epoca_equipo", tr("Lo que llevas encima al viajar en el tiempo"),
+                {"todo": tr("todo, como siempre"), "armas": tr("las armas son de su época"), "epoca": tr("todo es de su época")},
+                tr("Qué pasa con lo que llevas al cruzar a otra época, por ejemplo al abrir el diario del baúl y viajar a New Calder, en 1929. "
+                   "Con todo, como siempre, que es lo de serie, te lo llevas todo y lo traes todo de vuelta. "
+                   "Con las armas son de su época, las armas que no existen en la época a la que vas se quedan guardadas en el baúl, y te las devuelven al volver: "
+                   "a 1929 no te llevas un subfusil de hoy, y al presente no te traes la navaja de barbero. Las de cuerpo a cuerpo de siempre, como los puños o el bate, van contigo. "
+                   "Con todo es de su época, además, lo moderno de la mochila se queda en el baúl al ir al pasado (lo antiguo sí viene al presente, como una antigüedad), "
+                   "y tu mecánico no te lleva un vehículo de una época a otra. Al cruzar, la voz te dice qué se queda en el baúl, qué recuperas y qué te llevas. "
+                   "Junto al baúl, una opción dice lo que tienes guardado. Solo jugando en solitario.")),
+        lista_p("epoca_reacciones", tr("La gente reacciona a lo que no es de su época"),
+                {"a_veces": tr("a veces"), "a_menudo": tr("a menudo"), "no": tr("no")},
+                tr("Si llevas en la mano un arma o conduces un vehículo que en esa época no existe, quien pasa cerca a veces lo comenta: en 1929, "
+                   "un arma de hoy les asusta y les asombra; en el presente, una antigualla de 1929 les hace gracia o les recuerda a su bisabuelo. "
+                   "Con a veces, que es lo de serie, de vez en cuando; con a menudo, más; con no, nadie dice nada. Al cruzar a otra época llevando cosas así, "
+                   "la voz te avisa. Solo jugando en solitario.")),
+        si_no("epoca_coleccion", tr("Las piezas de otra época valen más en el presente"),
+              tr("Con sí, que es lo de serie, en el presente la casa de empeños paga bastante más por un arma o un objeto de otra época, por ejemplo un reloj de "
+                 "bolsillo o un revólver de 1929: el prestamista llama a un coleccionista. Al venderlo, la opción lo dice. Los objetos de 1929 salen en 1929, al "
+                 "atracar o en el bolsillo de alguien. Con no, se pagan como cualquier otra cosa.")),
+        lista_p("epoca_guia", tr("Al llegar a otra época, el diario te dice qué puedes hacer"),
+                {"primera": tr("la primera vez"), "siempre": tr("cada vez"), "no": tr("nunca")},
+                tr("Al llegar a una localidad de otra época, como New Calder en 1929, la voz te cuenta qué se puede hacer allí: dónde sigue la historia, "
+                   "dónde dormir y guardar tus cosas, cómo ganarte la vida y cómo volver al presente. Con la primera vez, que es lo de serie, solo al llegar "
+                   "por primera vez; con cada vez, siempre que llegas; con nunca, no lo dice.")),
+    ]

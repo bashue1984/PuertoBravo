@@ -111,9 +111,13 @@ def test_elegir_pack_y_ajustar_un_sonido_en_opciones(robot, pack_prueba):
     assert pack_prueba in visto and "" in visto and app.cfg["pack_sonidos"] == ""
     while app.cfg["pack_sonidos"] != pack_prueba:
         robot.tecla(pygame.K_RIGHT)
-    assert "Pack de prueba, 3 sonidos" in m.opciones[m.i].texto and app.info_sonidos["pack"] == pack_prueba
+    # Recorrer la lista no carga cada pack (1.8.4, foro): se carga al pararse en uno
+    assert "Pack de prueba, 3 sonidos" in m.opciones[m.i].texto and app.info_sonidos["pack"] != pack_prueba
+    robot.frames(40)
+    assert app.info_sonidos["pack"] == pack_prueba and "Pack de sonidos cargado" in robot.dicho()
     while app.cfg["pack_sonidos"]:
         robot.tecla(pygame.K_LEFT)
+    robot.frames(40)                                                             # parado en «por defecto»: se carga
     # ajustar un sonido concreto
     _ir(robot, "Ajustar el volumen de cada sonido")
     robot.tecla(pygame.K_RETURN)

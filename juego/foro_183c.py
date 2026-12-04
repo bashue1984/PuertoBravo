@@ -69,6 +69,10 @@ AJ = Ajustes("foro_183c", {
     "frases_policia_si": [tr("{n}: «Entendido: a la policía también.»")],
     "frases_policia_no": [tr("{n}: «A la policía ni tocarla, entendido.»")],
     "frases_normal": [tr("{n}: «Como siempre: si nos atacan, respondemos.»")],
+    # las mismas órdenes a pie, por la calle (1.8.4, foro)
+    "frases_atacar_pie": [tr("{n} saca el arma: «A por ellos.»"), tr("{n}: «Entendido. Al que veamos, le damos.»")],
+    "frases_esperar_pie": [tr("{n}: «Aquí te esperamos.» Se quedan donde están."), tr("{n}: «Vale, nos quedamos aquí. Avísanos.»")],
+    "frases_venir_pie": [tr("{n}: «Vamos contigo.» Vuelven a tu lado."), tr("{n}: «Ya vamos.» Echan a andar hacia ti.")],
     # tus aliados y la policía
     "frases_aliado_policia": [tr("¡{n} abre fuego contra la policía! {por}"), tr("{n} dispara a los agentes. {por}")],
     # el laboratorio que arde sin ti
@@ -205,6 +209,12 @@ def bajar(p):
     lista = aliados_contigo(p)
     if not lista:
         return
+    if p.j.veh is None:                                          # a pie: se quedan donde están (1.8.4, foro)
+        for a in lista:
+            a.espera = (a.x, a.y)
+        p.son("orden_acompanantes", cat="interfaz", vol=0.7)
+        p.decir(AJ.frase("frases_esperar_pie", n=_nombre(lista[0])) + " " + tr("Con Mayúsculas J, Venid conmigo, vuelven a tu lado."), True)
+        return
     x, y = p.pos()
     for k, a in enumerate(lista):
         a.espera = p.mundo.punto_libre(x + 1.5 + k, y + 1.5)
@@ -217,6 +227,14 @@ def bajar(p):
 
 def subir(p):
     lista = aliados_esperando(p)
+    if not lista:
+        return
+    if p.j.veh is None:                                          # a pie: vuelven andando a tu lado, estén donde estén (1.8.4, foro)
+        for a in lista:
+            a.espera = None
+        p.son("orden_acompanantes", cat="interfaz", vol=0.7)
+        p.decir(AJ.frase("frases_venir_pie", n=_nombre(lista[0])), True)
+        return
     x, y = p.pos()
     cerca = [a for a in lista if a.dist(x, y) <= AJ("recoger_metros")]
     if not cerca:
@@ -245,10 +263,12 @@ def _con_quien(p):
 
 
 def menu_viaje(p):
-    """Mayúsculas J en el vehículo: hablar con quien va contigo y dar órdenes a los tuyos."""
+    """Mayúsculas J: hablar con quien va contigo y dar órdenes a los tuyos. En el vehículo y, desde la 1.8.4, también a pie,
+    por la calle (foro): antes a pie la misma tecla solo miraba la ropa de otro jugador."""
     from .menus import Menu, Opcion
     app = p.app
-    if getattr(p, "en_servidor", False) and not aliados_contigo(p) and not aliados_esperando(p):
+    a_pie = p.j.veh is None
+    if getattr(p, "en_servidor", False) and not aliados_contigo(p) and not aliados_esperando(p) and not a_pie:
         app.son("error")
         p.decir(tr("En un servidor en línea no viaja nadie de tu vida social contigo: las órdenes son para tu banda y tus guardaespaldas."), True)
         return None
@@ -268,23 +288,33 @@ def menu_viaje(p):
                                 ayuda=tr("La conversación de siempre, como en su ficha de Vida social: charlar un rato, decirle lo que quieras con tus palabras o proponer un plan.")))
         va = aliados_contigo(p)
         if va:
-            actual = {"": tr("como siempre"), "cubrir": tr("cubriéndote"), "atacar": tr("disparando por la ventanilla"), "alto": tr("sin disparar"),
-                      "agachados": tr("agachados")}.get(getattr(p, "orden_aliados", ""), tr("como siempre"))
+            actual = {"": tr("como siempre"), "cubrir": tr("cubriéndote"), "atacar": tr("disparando a los enemigos") if a_pie else tr("disparando por la ventanilla"),
+                      "alto": tr("sin disparar"), "agachados": tr("agachados")}.get(getattr(p, "orden_aliados", ""), tr("como siempre"))
             lista.append(Opcion(tr("Van contigo {k} de los tuyos, {como}").format(k=len(va), como=actual),
-                                ayuda=tr("Tu banda y tus guardaespaldas que viajan en el vehículo, y la última orden que les has dado. Las órdenes siguen al bajar.")))
+                                ayuda=tr("Tu banda y tus guardaespaldas que van a tu lado, y la última orden que les has dado.") if a_pie else
+                                tr("Tu banda y tus guardaespaldas que viajan en el vehículo, y la última orden que les has dado. Las órdenes siguen al bajar.")))
             lista += [
                 Opcion(tr("Cubridme"), cerrar_y(lambda: _orden(p, "cubrir", "frases_cubrir")),
-                       ayuda=tr("Solo disparan a quien se os echa encima, muy cerca. Así no empiezan ellos una pelea.")),
-                Opcion(tr("Disparad a los enemigos por la ventanilla"), cerrar_y(lambda: _orden(p, "atacar", "frases_atacar")),
-                       ayuda=tr("Disparan a todos los enemigos que tengan a tiro, más lejos y con más puntería, también a los de una banda que aún no os ha visto.")),
-                Opcion(tr("No disparéis"), cerrar_y(lambda: _orden(p, "alto", "frases_alto")),
-                       ayuda=tr("Nadie dispara hasta que des otra orden, aunque os ataquen.")),
-                Opcion(tr("Agachaos"), cerrar_y(lambda: _orden(p, "agachados", "frases_agachados")),
-                       ayuda=tr("Se agachan en los asientos y no disparan: a los enemigos les cuesta más acertar al vehículo.")),
-                Opcion(tr("Como siempre: si os atacan, responded"), cerrar_y(lambda: _orden(p, "", "frases_normal")),
-                       ayuda=tr("Lo de serie: disparan a quien os ataca, a una distancia normal.")),
-                Opcion(tr("Bajaos y esperad aquí"), cerrar_y(lambda: bajar(p)),
-                       ayuda=tr("Se bajan y se quedan donde estáis. Para que vuelvan a subir, pasa a su lado y elige Subid con Mayúsculas J."))]
+                       ayuda=tr("Solo disparan a quien se os echa encima, muy cerca. Así no empiezan ellos una pelea."))]
+            if a_pie:
+                lista.append(Opcion(tr("Disparad a los enemigos"), cerrar_y(lambda: _orden(p, "atacar", "frases_atacar_pie")),
+                                    ayuda=tr("Disparan a todos los enemigos que tengan a tiro, más lejos y con más puntería, también a los de una banda que aún no os ha visto.")))
+            else:
+                lista.append(Opcion(tr("Disparad a los enemigos por la ventanilla"), cerrar_y(lambda: _orden(p, "atacar", "frases_atacar")),
+                                    ayuda=tr("Disparan a todos los enemigos que tengan a tiro, más lejos y con más puntería, también a los de una banda que aún no os ha visto.")))
+            lista.append(Opcion(tr("No disparéis"), cerrar_y(lambda: _orden(p, "alto", "frases_alto")),
+                                ayuda=tr("Nadie dispara hasta que des otra orden, aunque os ataquen.")))
+            if not a_pie:
+                lista.append(Opcion(tr("Agachaos"), cerrar_y(lambda: _orden(p, "agachados", "frases_agachados")),
+                                    ayuda=tr("Se agachan en los asientos y no disparan: a los enemigos les cuesta más acertar al vehículo.")))
+            lista.append(Opcion(tr("Como siempre: si os atacan, responded"), cerrar_y(lambda: _orden(p, "", "frases_normal")),
+                                ayuda=tr("Lo de serie: disparan a quien os ataca, a una distancia normal.")))
+            if a_pie:
+                lista.append(Opcion(tr("Esperad aquí"), cerrar_y(lambda: bajar(p)),
+                                    ayuda=tr("Se quedan donde están mientras tú sigues. Para que vuelvan a tu lado, elige Venid conmigo con Mayúsculas J.")))
+            else:
+                lista.append(Opcion(tr("Bajaos y esperad aquí"), cerrar_y(lambda: bajar(p)),
+                                    ayuda=tr("Se bajan y se quedan donde estáis. Para que vuelvan a subir, pasa a su lado y elige Subid con Mayúsculas J.")))
         if va or aliados_esperando(p):
             if getattr(p, "orden_policia", False):
                 lista.append(Opcion(tr("Dejad en paz a la policía"), cerrar_y(lambda: orden_policia(p, False)),
@@ -293,17 +323,45 @@ def menu_viaje(p):
                 lista.append(Opcion(tr("Disparad también a la policía"), cerrar_y(lambda: orden_policia(p, True)),
                                     ayuda=tr("Atacan a los agentes que tengan a tiro. Lo que hagan por orden tuya cuenta para tu búsqueda como si lo hicieras tú.")))
         esperan = aliados_esperando(p)
-        if esperan:
+        if esperan and a_pie:
+            lista.append(Opcion(tr("Venid conmigo: {k} de los tuyos te esperan").format(k=len(esperan)), cerrar_y(lambda: subir(p)),
+                                ayuda=tr("Dejan de esperar y vuelven andando a tu lado, estén donde estén.")))
+        elif esperan:
             lista.append(Opcion(tr("Subid: {k} de los tuyos te esperan").format(k=len(esperan)), cerrar_y(lambda: subir(p)),
                                 ayuda=tr("Vuelven a subir los que esperan cerca, a menos de {m} metros.").format(m=AJ.entero("recoger_metros"))))
+        if a_pie and hasattr(p, "online_activo") and p.online_activo():
+            lista.append(Opcion(tr("Cómo va vestido el jugador de al lado"), cerrar_y(p.mirar_jugador),
+                                ayuda=tr("Dice la ropa del jugador más cercano y, en un servidor con canales de rol, su ficha si la ha escrito.")))
         if not lista:
-            lista.append(Opcion(tr("No va nadie contigo en el vehículo"),
-                                ayuda=tr("Con tu pareja, alguien de tu vida social, tu banda o tus guardaespaldas a bordo, aquí hablas con ellos o les das órdenes.")))
+            lista.append(Opcion(tr("No va nadie contigo") if a_pie else tr("No va nadie contigo en el vehículo"),
+                                ayuda=tr("Con alguien de tu vida social que te acompaña, tu banda o tus guardaespaldas a tu lado, aquí hablas con ellos o les das órdenes. "
+                                         "Los guardaespaldas se llaman desde el móvil, en Servicios.") if a_pie else
+                                tr("Con tu pareja, alguien de tu vida social, tu banda o tus guardaespaldas a bordo, aquí hablas con ellos o les das órdenes.")))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
-    m = Menu(app, tr("Quién va contigo"), ops, intro=tr("Hablar con quien viaja contigo y dar órdenes a los tuyos"))
+    m = Menu(app, tr("Quién va contigo"), ops, intro=tr("Hablar con quien va contigo y dar órdenes a los tuyos") if a_pie else tr("Hablar con quien viaja contigo y dar órdenes a los tuyos"))
     app.abrir(m)
     return m
+
+
+def hay_tuyos_a_pie(p, metros=None):
+    """¿Va alguien contigo por la calle? Tu banda o tus guardaespaldas a tu lado (o esperando una orden), o quien te acompaña
+    de la vida social. Con metros, solo si está a esa distancia o menos."""
+    x, y = p.pos()
+    if any(metros is None or a.dist(x, y) <= metros for a in aliados_contigo(p)):
+        return True
+    if metros is None and aliados_esperando(p):
+        return True
+    a = getattr(p, "acompanante", None)
+    return bool(a) and (metros is None or math.hypot(a.get("x", x) - x, a.get("y", y) - y) <= metros)
+
+
+def mayus_j_a_pie(p):
+    """Mayúsculas J a pie (1.8.4, foro): las órdenes a los tuyos, como en el vehículo. Jugando con amigos o en un servidor y
+    sin nadie tuyo cerca, lo de antes: cómo va vestido el jugador de al lado (que también está en el menú)."""
+    if hasattr(p, "online_activo") and p.online_activo() and not hay_tuyos_a_pie(p):
+        return p.mirar_jugador()
+    return menu_viaje(p)
 
 
 # ====================================================================== tus aliados en el combate
