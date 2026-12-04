@@ -21,6 +21,7 @@ def _vuela(robot, modelo):
     if not v.modelo.get("vuela"):
         _poner(p, "volar_con_cualquiera")
     robot.frames(1)
+    robot.tecla(pygame.K_d)  # This pilot fixture starts off-runway; direct D supplies real lift.
     for _ in range(600):
         robot.frames(1, mantener=(pygame.K_UP,))
         if v.fase == "vuelo":

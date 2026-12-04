@@ -1372,7 +1372,8 @@ def test_una_partida_anterior_carga_y_lo_nuevo_se_guarda(robot, datos_de_serie):
     assert r.j.veh.queroseno == 63.4 and next(x for x in r.vehiculos if x.nombre == "Vencejo").queroseno == 12.5
     assert r.j.hangares[aero.id]["propia"] and r.hangares_naves()[0][2]["nombre"] == "Gaviota vieja"
     r.vuelo_prep(r.j.veh)
-    assert r.j.veh.fase == "tierra"                              # al cargar, el aparato está posado: no se guarda una partida en el aire
+    assert r.j.veh.fase == v.fase == "vuelo" and r.j.veh.alt == v.alt > 0
+    assert r.pos() == p.pos()                                   # los nuevos guardados conservan el vuelo físico
     # una partida con basura en los hangares no rompe nada
     d["jugador"]["hangares"] = {"no_existe": {"naves": [1, 2]}, aero.id: "roto", campo.id: {"naves": [None, {"modelo": "helicoptero"}, {"sin": "modelo"}]}}
     s = Partida(robot.app, d)

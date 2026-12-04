@@ -252,11 +252,14 @@ def test_recargar_despegue_d_conserva_ascenso_directo_sin_inventar_carrera(robot
 
 def test_recargar_vuelo_sobre_edificio_conserva_coordenadas_antes_del_ajuste_peatonal(robot):
     p, v, _ = _guardar_caida(robot)
-    lugar = next(l for l in p.mundo.lugares.values() if not p.mundo.transitable(l.x, l.y))
-    v.x, v.y = lugar.x, lugar.y
+    punto = next((l.x + dx, l.y + dy) for l in p.mundo.lugares.values()
+                 for dx in (-10, -5, 5, 10) for dy in (-10, -5, 5, 10)
+                 if 0 < l.x + dx < p.mundo.ancho and 0 < l.y + dy < p.mundo.alto
+                 and p.mundo.superficie(l.x + dx, l.y + dy) == "pared")
+    v.x, v.y = punto
     d = json.loads(json.dumps(p.a_dict()))
     robot.app.empezar_partida(d)
-    assert robot.p.pos() == (lugar.x, lugar.y)
+    assert robot.p.pos() == punto
     assert robot.p.j.veh.fase == VL.FASE and robot.p.j.veh.alt == d["vuelo_ocupado"]["alt"]
 
 

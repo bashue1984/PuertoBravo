@@ -100,6 +100,7 @@ def test_callback_viejo_de_carretera_no_mueve_ni_cobra_al_contexto_nuevo(robot, 
     elif cambio == "mapa":
         p.cambiar_mapa(destino.mapa, destino.x, destino.y)
     else:
+        robot.app.volver_al_menu()
         robot.nueva_partida()
     antes = _estado(p)
     actual = robot.p

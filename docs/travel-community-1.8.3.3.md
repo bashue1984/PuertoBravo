@@ -10,6 +10,8 @@ In **Options → Movement**, choose **Vehicle descent with F**. Safe landing is 
 
 Existing mounted weapons and thrown explosives retain their ammunition, ownership and consequences while flying. Mines dropped from altitude arm after reaching the ground; attached mines retain their own fuse and attachment rules. Weapon range cheats do not turn a physical vehicle impact into a map-wide collision.
 
+New saves preserve occupied flight height and movement, including direct takeoff and free drop. Older saves without flight state continue to load grounded.
+
 ## Sailing, diving and swimming
 
 **Sail with any vehicle** lets the vehicle you occupy depart from a pier and dock at a connected port. The same physical vehicle travels with you, retaining its identity and condition. Normal boats can sail without this cheat.
