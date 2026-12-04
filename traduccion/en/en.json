@@ -45894,6 +45894,11 @@
 "Aterrizar en cualquier lugar": "Land anywhere",
 "Con descenso seguro, F aterriza en cualquier punto de tierra, incluidos patios y zonas de edificios, sin exigir una pista. Permaneces a bordo en ese punto; D vuelve a despegar. No concede flotación, inmersión ni protección: el agua conserva sus permisos habituales y la caída libre sigue causando impactos.": "With safe descent, F lands at any land location, including courtyards and building footprints, without requiring a runway. You remain aboard at that position; D takes off again. This does not grant flotation, diving or protection: water retains its usual permissions and free drop still causes impacts.",
 "Has aterrizado aquí. No hay espacio para bajar a pie; permanece a bordo y usa D para despegar.": "You have landed here. There is no room to get out on foot; remain aboard and use D to take off.",
-"Has aterrizado aquí. No hay espacio para bajar a pie; permanece a bordo. Para despegar con D, activa primero Volar con cualquier vehículo.": "You have landed here. There is no room to get out on foot; stay aboard. To take off with D, first enable Fly with any vehicle."
+"Has aterrizado aquí. No hay espacio para bajar a pie; permanece a bordo. Para despegar con D, activa primero Volar con cualquier vehículo.": "You have landed here. There is no room to get out on foot; stay aboard. To take off with D, first enable Fly with any vehicle.",
+"Hiperimpulsor portátil": "Portable hyperdrive",
+"No tienes un hiperimpulsor disponible. Se mantiene el descenso seguro; una caída en curso continúa.": "No hyperdrive is available. Safe descent is retained; an existing free fall continues.",
+"No puedes aterrizar fuera del mapa.": "You cannot land outside the map.",
+"El hiperimpulsor no sustituye la pista: busca un aeropuerto o activa Aterrizar en cualquier lugar.": "A hyperdrive does not replace a runway: find an airport or enable Land anywhere.",
+"El hiperimpulsor completa el aterrizaje al instante en el mismo punto.": "The hyperdrive completes the landing instantly at the same position."
 }
 }

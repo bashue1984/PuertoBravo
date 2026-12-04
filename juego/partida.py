@@ -818,7 +818,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             puntos = 0.0
         self.j.puntos_busqueda = 0.0 if self.cfg["sin_policia"] else puntos
         self.j.estrellas = 0
-        self.j.x, self.j.y = self.mundo.punto_libre(self.j.x, self.j.y)
+        from . import agua_libre
+        if self.veh_guardado or not agua_libre.tierra_firme(self, self.j.x, self.j.y):
+            self.j.x, self.j.y = self.mundo.punto_libre(self.j.x, self.j.y)
         from . import trucos_armas
         if self.j.arma not in self.j.armas and not trucos_armas.pendiente(self, self.j.arma):
             self.j.arma = "punos"
@@ -1070,7 +1072,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.oy_rumbo = v.rumbo
             self.preparar_conduccion()
         else:
-            j.x, j.y = self.mundo.punto_libre(x, y)
+            from . import agua_libre
+            j.x, j.y = ((x, y) if agua_libre.tierra_firme(self, x, y)
+                        else self.mundo.punto_libre(x, y))
         for p in self.personas:
             p.x, p.y = self.mundo.punto_libre(x + random.uniform(-3, 3), y + random.uniform(-3, 3))
         if j.perro and not j.perro_en_casa and self.mundo.tipo != "mar" and self.perro() is None:
@@ -1356,6 +1360,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
     def _fin_agua(self):
         self.nadando = self.buceando = False
         self._agua_profundidad = 0.
+        self._agua_entrada = None
         self.propulsor_sonido(False)
         if self.agua_canal is not None:
             self.agua_canal.parar()
@@ -1392,6 +1397,10 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
 
     def nadar(self, dt):
         """Un fotograma en el agua sin barco. Devuelve True si ha cambiado el mapa (te has ahogado o has llegado a tierra)."""
+        from . import agua_libre
+        if agua_libre.tierra_firme(self):
+            self._fin_agua()
+            return False
         from .trucos_supervivencia import aire
         sin_limite = aire(self)
         j = self.j
@@ -1406,10 +1415,14 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             from . import pecios
             vel = (pecios.AJ("vel_propulsor") if self.con_propulsor() else 1.1) if self.buceando else 1.7
             nx, ny = j.x + dx / n * vel * dt, j.y + dy / n * vel * dt
-            if self.mundo.transitable(nx, ny):
+            if self.mundo.transitable(nx, ny) or (not self.buceando and agua_libre.tierra_firme(self, nx, ny)):
                 j.x, j.y = nx, ny
             j.rumbo = M.rumbo_a(dx, dy)
             j.stats["metros_nadando"] = j.stats.get("metros_nadando", 0.0) + vel * dt
+            if agua_libre.tierra_firme(self):
+                self._fin_agua()
+                self.son("salpicadura", vol=.6)
+                return False
             self.t_brazada -= dt
             if self.t_brazada <= 0:
                 self.t_brazada = 0.85
@@ -2252,9 +2265,11 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         No sustituye las colisiones ni la marcha normal. Las flechas de giro
         conservan su función y ninguna otra pantalla puede mover al personaje.
         """
+        from . import agua_libre
         flechas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT}
         if (ev.key not in flechas or self.j.veh or self.caida or self.nadando
-                or self.mundo.tipo == "mar" or self.transicion or self.j.salud <= 0
+                or (self.mundo.tipo == "mar" and not agua_libre.tierra_firme(self))
+                or self.transicion or self.j.salud <= 0
                 or not self.app.pila or self.app.pila[-1] is not self
                 or self.en_servidor or self.online_activo() or self.es_anfitrion()
                 or getattr(self.app, "enlace", None) is not None
@@ -2398,7 +2413,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             return
 
         def libre(x, y):                                         # un vehículo parado tampoco se atraviesa (vehiculos_calle.py)
-            return self.mundo.transitable(x, y) and self.vc_bloquea(x, y, ox, oy) is None
+            from . import agua_libre
+            return agua_libre.transitable_pie(self, x, y) and self.vc_bloquea(x, y, ox, oy) is None
         if libre(nx, ny):
             movido = paso
             j.x, j.y = nx, ny
@@ -2436,6 +2452,10 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         if movido <= 0:
             return
         j.stats["metros_pie"] += movido
+        from . import agua_libre
+        if self.mundo.tipo == "mar" and agua_libre.agua_real(self):
+            agua_libre.caer_al_agua(self, j.x, j.y)
+            return
         self.al_marcar(correr)                                   # corriendo gasta aliento; andando lo recupera (aliento.py)
         if correr:
             self.ganar_xp("resistencia", movido / 25.0)
@@ -2727,10 +2747,12 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.paso_caida(dt_jugador)                         # en el aire, con el paracaídas (acrobacias.py)
         elif j.veh:
             self.conducir(dt_jugador)
-        elif self.mundo.tipo == "mar":
+        elif self.mundo.tipo == "mar" and not agua_libre.tierra_firme(self):
             if self.nadar(dt_jugador):
                 return                                          # te has ahogado o has llegado a un muelle: ha cambiado el mapa
         else:
+            if self.nadando and agua_libre.tierra_firme(self):
+                self._fin_agua()
             self.caminar(dt_jugador)
         if self.pesca:
             self.actualizar_pesca(dt_jugador)

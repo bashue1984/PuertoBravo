@@ -29,6 +29,37 @@ def local(p):
             and not p.es_anfitrion() and getattr(p.app, "enlace", None) is None)
 
 
+def _superficie(p, x=None, y=None):
+    if x is None or y is None:
+        x, y = p.pos()
+    try:
+        x, y = float(x), float(y)
+        if (not math.isfinite(x) or not math.isfinite(y)
+                or not (0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto)):
+            return "fuera"
+    except (TypeError, ValueError, OverflowError):
+        return "fuera"
+    return p.mundo.superficie(x, y)
+
+
+def agua_real(p, x=None, y=None):
+    return _superficie(p, x, y) == "agua"
+
+
+def tierra_firme(p, x=None, y=None):
+    """La arena de una isla es suelo para el cuerpo, no para los barcos."""
+    return p.mundo.tipo == "mar" and _superficie(p, x, y) == "arena"
+
+
+def transitable_pie(p, x, y):
+    superficie = _superficie(p, x, y)
+    if p.mundo.tipo == "mar":
+        # El paso de orilla a agua cambia a nado en Partida; Mar.transitable
+        # sigue siendo exclusivamente navegable para el resto del mundo.
+        return superficie in ("arena", "agua")
+    return superficie != "fuera" and p.mundo.transitable(x, y)
+
+
 def modelo(v):
     return getattr(v, "_truco_modelo", None) or v.modelo
 
@@ -117,7 +148,13 @@ def caer_al_agua(p, x, y, antes="", *, estado=None):
     if not local(p) or p.j.veh is not None:
         return False
     x, y = _numero(x, p.j.x), _numero(y, p.j.y)
-    if p.mundo.tipo != "mar" and p.mundo.superficie(x, y) != "agua":
+    if tierra_firme(p, x, y):
+        # Una venta o salida en una isla no manda el cuerpo al punto libre
+        # de los barcos. Conserva el lugar seco aunque la salida nativa lo moviera.
+        p.j.x, p.j.y = x, y
+        p._fin_agua()
+        return False
+    if not agua_real(p, x, y):
         return False
     p.j.x, p.j.y = x, y
     p._agua_entrada = (x, y)
@@ -384,6 +421,10 @@ def cargar(p, d):
         y = _numero(jugador.get("y"), p.j.y) if isinstance(jugador, dict) else p.j.y
         if not (0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto):
             x, y = p.j.x, p.j.y
+        if tierra_firme(p, x, y):
+            p.j.x, p.j.y = x, y
+            p._fin_agua()
+            return
         caer_al_agua(p, x, y)
     if isinstance(e, dict) and e.get("v") == 1 and e.get("mapa") == p.mundo.id:
         p.aire = max(0., min(100., _numero(e.get("aire"), 100)))

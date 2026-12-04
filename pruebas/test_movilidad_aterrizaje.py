@@ -138,7 +138,13 @@ def test_arena_de_isla_es_tierra_no_flotacion_ni_buceo(robot, modelo):
     assert p.j.veh is v and p.pos() == xy and not A.en_agua(p, v)
     assert not A.puede_sumergir(p, v)
     robot.tecla(pygame.K_f)
+    assert p.j.veh is None and p.pos() == xy and A.tierra_firme(p)
+    assert not p.nadando and not p.buceando and (v.x, v.y) == xy
+    robot.frames(2)
+    assert p.j.veh is None and p.pos() == xy and not p.nadando
+    robot.tecla(pygame.K_f)
     assert p.j.veh is v and p.pos() == xy
+    v.motor_apagado, v.arranque_hasta = False, None
     robot.tecla(pygame.K_d)
     robot.frames(1)
     assert v.alt > 0 and p.pos() == xy

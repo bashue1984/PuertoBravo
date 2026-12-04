@@ -4,7 +4,7 @@
 
 This is the full English manual for the [bashue1984 community fork](https://github.com/bashue1984/PuertoBravo). Puerto Bravo was created by **Héctor J. Benítez Corredera (hxebolax)**; the [original project](https://github.com/hxebolax/PuertoBravo), its author credit and its license are preserved.
 
-**New in this source version:** [vehicle flight, landing anywhere, water travel and jetpacks](docs/travel-community-1.8.3.3.md), and [romance in your current location](docs/romance-current-location.md). Download the version shown on the published release; source changes may be ahead of that release.
+**New in this source version:** [vehicle flight, landing anywhere, water travel, jetpacks and hyperdrives](docs/travel-community-1.8.3.3.md), and [romance in your current location](docs/romance-current-location.md). Download the version shown on the published release; source changes may be ahead of that release.
 
 **[Download published Windows builds from this community repository's Releases page](https://github.com/bashue1984/PuertoBravo/releases).** If no release is listed, a packaged build is not yet available.
 

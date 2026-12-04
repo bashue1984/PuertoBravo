@@ -1,7 +1,8 @@
 """Local, physical on-foot flight; the jetpack is equipment, free flight a cheat.
 
 Partida owns the player and clock. This module never creates a carrier vehicle,
-changes a shared model, or teleports a landing. Explicit routes use its clock.
+changes a shared model. Equipped hyperdrives land at the exact safe XY;
+ordinary descent and freefall use real height. Explicit routes use its clock.
 """
 import math
 
@@ -20,6 +21,7 @@ SPEED = 12.0
 ASCENT = 6.0
 DESCENT = 4.0
 FUEL_RATE = .05
+FREEFALL = "caida_libre"
 
 
 def _numero(value, default=0.0, maximum=MAX_ALT):
@@ -31,7 +33,7 @@ def _numero(value, default=0.0, maximum=MAX_ALT):
 
 
 def _nuevo(p):
-    return dict(modo="", fase="tierra", alt=0.0, combustible=0.0,
+    return dict(modo="", fase="tierra", alt=0.0, vz=0.0, combustible=0.0,
                 mapa=p.mundo.id, x=p.j.x, y=p.j.y)
 
 
@@ -78,7 +80,7 @@ def _silencio(p):
 
 def _terminar(p):
     s = _estado(p)
-    s.update(modo="", fase="tierra", alt=0.0, mapa=p.mundo.id, x=p.j.x, y=p.j.y)
+    s.update(modo="", fase="tierra", alt=0.0, vz=0.0, mapa=p.mundo.id, x=p.j.x, y=p.j.y)
     p._movilidad_credito = None
     _silencio(p)
 
@@ -124,14 +126,17 @@ def cargar(p, data, *, original_jugador=None):
     if (not _local(p) or modo not in ("jetpack", "libre") or data.get("mapa") != p.mundo.id
             or not mismo_punto or p.j.veh or p.j.salud <= 0 or p.caida or _interior(p)):
         return
-    if modo == "jetpack" and not p.j.objetos.get(JETPACK, 0):
+    if modo == "jetpack" and not p.j.objetos.get(JETPACK, 0) and data.get("fase") != FREEFALL:
         return
     if restaurar_punto:
         p.j.x, p.j.y = x, y
     fase = data.get("fase")
+    from .acrobacias import AJP
     s.update(modo=modo, alt=_numero(data.get("alt")),
-             fase=fase if fase in ("despegue", "vuelo", "aterrizando") else "aterrizando")
-    if modo == "libre" and not p.truco(CHEAT) or modo == "jetpack" and s["combustible"] <= 0:
+             vz=_numero(data.get("vz"), maximum=AJP("terminal")) if fase == FREEFALL else 0.0,
+             fase=fase if fase in ("despegue", "vuelo", "aterrizando", FREEFALL) else "aterrizando")
+    if s["fase"] != FREEFALL and (modo == "libre" and not p.truco(CHEAT)
+                                  or modo == "jetpack" and s["combustible"] <= 0):
         s["fase"] = "aterrizando"
     if s["alt"] <= 0 and s["fase"] != "despegue":
         _terminar(p)
@@ -155,7 +160,7 @@ def despegar(p, modo="jetpack"):
     if not _local(p):
         return _aviso(p, tr("Personal flight is available only in a local game."))
     if activo(p):
-        return _aviso(p, tr("You are already flying. F starts a safe landing."))
+        return _aviso(p, tr("You are already flying. F uses your selected descent mode."))
     if p.j.veh or p.j.salud <= 0 or p.caida or p.transicion or _interior(p):
         return _aviso(p, tr("Take off on foot, outside, with no vehicle or parachute in use."))
     from . import equipo_especial
@@ -173,30 +178,100 @@ def despegar(p, modo="jetpack"):
     p.j.agachado = False
     p._paso_manual_credito = None
     p._movilidad_jugador = p.j
-    s.update(modo=modo, fase="despegue", alt=0.0, mapa=p.mundo.id, x=p.j.x, y=p.j.y)
+    s.update(modo=modo, fase="despegue", alt=0.0, vz=0.0, mapa=p.mundo.id, x=p.j.x, y=p.j.y)
     # A menu action must return control to the real simulation before takeoff.
     if p in p.app.pila:
         while p.app.pila and p.app.pila[-1] is not p:
             p.app.cerrar(p.app.pila[-1])
-    p.decir(tr("Taking off. Arrows move, D climbs, A descends, F lands safely. W reports height and fuel."), True)
+    p.decir(tr("Taking off. Arrows move, D climbs, A descends, F uses your selected descent mode. W reports height and fuel."), True)
     return True
 
 
 def aterrizar(p):
-    if not activo(p):
+    """Forced safe descent never arrests a fall that the player chose."""
+    if not activo(p) or _estado(p)["fase"] == FREEFALL:
         return False
-    _estado(p)["fase"] = "aterrizando"
+    _estado(p).update(fase="aterrizando", vz=0.0)
     p.decir(tr("Descending to land. You can steer towards open ground or water."), True)
     return True
 
 
+def descender(p):
+    """F and inventory share the saved descent preference, with real gear."""
+    if (not activo(p) or not _local(p) or p.transicion
+            or getattr(p.app, "partida", p) is not p):
+        return False
+    from . import equipo_especial
+    if equipo_especial.incapacitado(p, p.j):
+        return aterrizar(p)
+    s = _estado(p)
+    modo = p.cfg["vuelo_descenso"]
+    if modo == "caida":
+        if s["fase"] != FREEFALL:
+            s.update(fase=FREEFALL, vz=0.0)
+            _silencio(p)
+        p.decir(tr("Freefall. Impact can injure or kill you. Arrows steer; S opens one parachute if you carry one."), True)
+        return True
+    if modo == "hiperimpulso":
+        from . import hiperimpulso
+        if (s["modo"] != "jetpack" or not p.j.objetos.get(JETPACK, 0)
+                or not hiperimpulso.disponible(p)):
+            razon = tr("Hyperdrive descent requires your jetpack and a portable hyperdrive.")
+        elif not _abierto(p, p.j.x, p.j.y):
+            razon = tr("There is no safe touchdown at your exact position for the hyperdrive.")
+        else:
+            _tocar(p)
+            return True
+        if s["fase"] == FREEFALL:
+            p.decir(razon + " " + tr("Freefall continues."), True)
+            return False
+        aterrizar(p)
+        p.decir(razon + " " + tr("Descending physically to safe ground or water."), True)
+        return True
+    if s["fase"] == FREEFALL:
+        # Selecting safe descent cannot conjure a working engine in mid-fall.
+        motor = (s["modo"] == "libre" and p.truco(CHEAT)
+                 or s["modo"] == "jetpack" and p.j.objetos.get(JETPACK, 0)
+                 and (s["combustible"] > 0 or p.truco("combustible_infinito")))
+        if not motor:
+            return _aviso(p, tr("You cannot arrest freefall without working flight equipment. S opens a parachute if you carry one."))
+        s["fase"] = "vuelo"
+        _silencio(p)
+    return aterrizar(p)
+
+
+def paracaidas(p):
+    """Use one owned parachute through the native fall and opening methods."""
+    if (not activo(p) or _estado(p)["fase"] != FREEFALL or p.transicion
+            or not _local(p) or getattr(p.app, "partida", p) is not p):
+        return False
+    from . import equipo_especial
+    if equipo_especial.incapacitado(p, p.j):
+        return False
+    if p.j.paracaidas <= 0:
+        return _aviso(p, tr("You do not have a parachute. Freefall continues."))
+    alt = altura(p)
+    _terminar(p)
+    p.empezar_caida(alt, "vuelo_personal")
+    p._abrir_paracaidas()
+    return True
+
+
 def _agua(p, x, y):
-    return p.mundo.tipo == "mar" or p.mundo.superficie(x, y) == "agua"
+    return p.mundo.superficie(x, y) == "agua"
 
 
 def _abierto(p, x, y):
+    from . import agua_libre
     return (0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto
-            and (_agua(p, x, y) or p.mundo.transitable(x, y)))
+            and agua_libre.transitable_pie(p, x, y))
+
+
+def _velocidad(p):
+    if _estado(p)["fase"] == FREEFALL:
+        from .acrobacias import AJP
+        return AJP("caida_lateral") * p.mod_necesidades()
+    return SPEED * p.mod_necesidades()
 
 
 def _mover(p, dt, teclas):
@@ -214,7 +289,7 @@ def _mover(p, dt, teclas):
         av = int(pygame.K_UP in teclas) - .6 * int(pygame.K_DOWN in teclas)
         rad = math.radians(j.rumbo)
         dx, dy = math.sin(rad) * av, math.cos(rad) * av
-    vel = SPEED * p.mod_necesidades()
+    vel = _velocidad(p)
     ox, oy = j.x, j.y
     nx = min(p.mundo.ancho, max(0.0, ox + dx * vel * dt))
     ny = min(p.mundo.alto, max(0.0, oy + dy * vel * dt))
@@ -237,13 +312,36 @@ def _tocar(p):
         p.decir(tr("You have landed. Normal walking controls are restored."), True)
 
 
+def _impactar(p, velocidad):
+    """Use the native player damage path, including its existing protection."""
+    jugador, mundo, punto, estado = p.j, p.mundo, p.pos(), _estado(p)
+    _terminar(p)
+    p.son("paracaidas_toma", vol=.9)
+    # Impact energy grows with the actual vertical speed. Unlike a parachute
+    # landing, an unprotected freefall has no artificial five-health floor.
+    dano = max(0.0, (velocidad * velocidad - DESCENT * DESCENT) / 10.0)
+    if dano:
+        p.danar_jugador(dano, None)
+    if (p.j is not jugador or p.mundo is not mundo or p.pos() != punto
+            or jugador.salud <= 0 or p.transicion or jugador.veh
+            or p.caida or _interior(p) or _estado(p) is not estado or estado["modo"]
+            or getattr(p.app, "partida", p) is not p):
+        return
+    if not _abierto(p, jugador.x, jugador.y):
+        # Native parachute landings descend from a roof by its fire escape.
+        # Only the surviving original actor may use that ground recovery.
+        jugador.x, jugador.y = mundo.punto_libre(jugador.x, jugador.y)
+        p.decir(tr("You hit a roof and make your way down to open ground."), True)
+    _tocar(p)
+
+
 def _costes(p, dt):
     s = _estado(p)
     if s["modo"] != "jetpack":
         return
     if p.truco("combustible_infinito"):
         s["combustible"] = 100.0
-    else:
+    elif s["fase"] != FREEFALL:
         s["combustible"] = max(0.0, s["combustible"] - FUEL_RATE * dt)
     # Physical exertion uses player time, so freezing the world does not remove
     # equipment/survival costs. Existing independent survival choices still win.
@@ -271,7 +369,7 @@ def paso(p, dt):
     sin_motor = (s["modo"] == "libre" and not p.truco(CHEAT)
                  or s["modo"] == "jetpack" and (not p.j.objetos.get(JETPACK, 0)
                     or s["combustible"] <= 0 and not p.truco("combustible_infinito")))
-    if (sin_motor or incapacitado) and s["fase"] != "aterrizando":
+    if (sin_motor or incapacitado) and s["fase"] not in ("aterrizando", FREEFALL):
         aterrizar(p)
     t = set() if incapacitado else p.app.teclas
     movimiento = dt
@@ -286,7 +384,14 @@ def paso(p, dt):
     else:
         p._movilidad_credito = None
     _mover(p, movimiento, t)
-    if s["fase"] == "despegue":
+    if s["fase"] == FREEFALL:
+        from .acrobacias import AJP
+        s["vz"] = min(AJP("terminal"), s.get("vz", 0.0) + AJP("gravedad") * dt)
+        s["alt"] = max(0.0, s["alt"] - s["vz"] * dt)
+        if s["alt"] <= 0:
+            _impactar(p, s["vz"])
+            return True
+    elif s["fase"] == "despegue":
         s["alt"] = min(CLEARANCE, s["alt"] + ASCENT * dt)
         if s["alt"] >= CLEARANCE:
             s["fase"] = "vuelo"
@@ -313,13 +418,13 @@ def paso(p, dt):
         s["alt"] = max(CLEARANCE, s["alt"] - ASCENT * dt)
     _costes(p, dt)
     if getattr(p, "_movilidad_canal", None) is None and s["alt"] > 0:
-        p._movilidad_canal = p.son("propulsor" if s["modo"] == "jetpack" else "viento_caida", bucle=True, vol=.25)
+        p._movilidad_canal = p.son("propulsor" if s["modo"] == "jetpack" and s["fase"] != FREEFALL else "viento_caida", bucle=True, vol=.25)
     return True
 
 
 def descripcion(p):
     s = _estado(p)
-    return tr("Height {height} metres. Jetpack fuel {fuel} percent.").format(
+    return (tr("Freefall.") + " " if s["fase"] == FREEFALL else "") + tr("Height {height} metres. Jetpack fuel {fuel} percent.").format(
         height=int(altura(p)), fuel=int(s["combustible"]))
 
 
@@ -331,7 +436,11 @@ def tecla(p, ev):
         return True  # Held state is consumed by paso; no scanner/aim side effect.
     if k == pygame.K_f and not (getattr(ev, "mod", 0) & pygame.KMOD_SHIFT):
         if not getattr(ev, "repeat", False):
-            aterrizar(p)
+            descender(p)
+        return True
+    if k == pygame.K_s and _estado(p)["fase"] == FREEFALL:
+        if not getattr(ev, "repeat", False):
+            paracaidas(p)
         return True
     if k == pygame.K_w:
         p.decir(descripcion(p), True)
@@ -347,7 +456,7 @@ def tecla(p, ev):
     if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
         return True
     teclas = set(p.app.teclas) | {k}
-    duracion = .85 / max(.1, SPEED * p.mod_necesidades())
+    duracion = .85 / max(.1, _velocidad(p))
     _mover(p, duracion, teclas)
     _costes(p, duracion)
     p._movilidad_credito = dict(teclas=frozenset(teclas & flechas), tiempo=duracion)
@@ -395,13 +504,15 @@ def opciones_inventario(p):
             if (p.j is not jugador or _estado(p) is not estado or p.mundo is not origen
                     or getattr(p.app, "partida", p) is not p or p not in p.app.pila or not _local(p)):
                 return False
-            if not aterrizar(p):
+            if not descender(p):
                 return False
             while p.app.pila and p.app.pila[-1] is not p:
                 p.app.cerrar(p.app.pila[-1])
             return True
-        return [Opcion(lambda: descripcion(p), ayuda=tr("Arrows move, D climbs, A descends, W reports height and F lands. Your weapons remain available.")),
-                Opcion(tr("Land safely"), bajar, ayuda=tr("Descend physically to open ground, or enter the water where you touch down."))]
+        nombre = {"caida": tr("Start freefall"), "hiperimpulso": tr("Land with hyperdrive")}.get(p.cfg["vuelo_descenso"], tr("Land safely"))
+        ayuda = tr("Uses your selected descent mode. Safe descent is physical; freefall can injure or kill. Hyperdrive needs a jetpack, your portable unit and safe ground or water at your exact position. Missing equipment or blocked ground falls back to safe descent, except an existing freefall continues. S uses one parachute during freefall.")
+        return [Opcion(lambda: descripcion(p), ayuda=tr("Arrows move, D climbs, A descends, W reports height and F uses your selected descent mode. Your weapons remain available.")),
+                Opcion(nombre, bajar, ayuda=ayuda)]
     if p.j.objetos.get(JETPACK, 0):
         ops += [Opcion(lambda: tr("Take off with jetpack: {fuel} percent fuel").format(fuel=int(_estado(p)["combustible"])),
                        lambda: despegar(p, "jetpack"), ayuda=tr("Uses jetpack fuel and your normal realistic-life needs. It grants no protection from weapons.") + " " + autonomia()),
@@ -425,7 +536,8 @@ def opciones_tienda(p):
 
 
 def puede_viajar(p):
-    return bool(_local(p) and not p.j.veh and p.j.salud > 0 and not p.caida and not _interior(p) and not p.transicion)
+    return bool(_local(p) and not p.j.veh and p.j.salud > 0 and not p.caida and not _interior(p)
+                and not p.transicion and not (activo(p) and _estado(p)["fase"] == FREEFALL))
 
 
 def autonomia():
@@ -548,7 +660,7 @@ def vuelo_regional(p, destino, *, jugador=None, origen=None):
     if not viajar(p, destino_mapa.id, x, y, horas=ruta["horas"],
                   jugador=jugador, origen=origen, modo=modo, alt=alt):
         return False
-    p.decir(tr("After {minutes} minutes of personal flight, you arrive above {place}. F lands safely.").format(
+    p.decir(tr("After {minutes} minutes of personal flight, you arrive above {place}. F uses your selected descent mode.").format(
         minutes=max(1, round(ruta["horas"] * 60)), place=campo.nombre), True)
     return True
 

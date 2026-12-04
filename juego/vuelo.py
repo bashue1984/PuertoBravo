@@ -440,22 +440,30 @@ class Vuelo:
     def vuelo_aterrizar(self, v):
         """La F en el aire. Devuelve True si se ha encargado (aterriza, o dice por qué no)."""
         self.vuelo_prep(v)
-        if v.alt <= 0:
+        from . import vuelo_libre, hiperimpulso
+        if not vuelo_libre._finito(v.alt) or v.alt <= 0:
             return False
-        from . import vuelo_libre
-        if v.fase == vuelo_libre.FASE or self.cfg["vuelo_descenso"] == "caida":
+        hiper = (self.cfg["vuelo_descenso"] == "hiperimpulso" and hiperimpulso.disponible(self)
+                 and v is self.j.veh and v in self.vehiculos and not v.muerto and v.salud > 0)
+        if self.cfg["vuelo_descenso"] == "hiperimpulso" and not hiper:
+            self.decir(tr("No tienes un hiperimpulsor disponible. Se mantiene el descenso seguro; una caída en curso continúa."), True)
+        if not hiper and (v.fase == vuelo_libre.FASE or self.cfg["vuelo_descenso"] == "caida"):
             return vuelo_libre.soltar(self, v)
-        if v.fase in ("aterrizando", "sin_motor"):
+        if not hiper and v.fase in ("aterrizando", "sin_motor"):
             self.decir(tr("Ya estás bajando."), True)
             return True
-        if v.fase == "despegue":
+        if not hiper and v.fase == "despegue":
             self.decir(tr("Estás despegando: espera a estar en el aire."), True)
             return True
-        if abs(v.vel) > 3:
+        if not hiper and abs(v.vel) > 3:
             self.decir(tr("Frena antes de aterrizar."), True)
             return True
         a = aeronave(v.modelo)
         aqui = vuelo_libre.puede_aterrizar_aqui(self, v)
+        if hiper and (not 0 <= v.x <= self.mundo.ancho or not 0 <= v.y <= self.mundo.alto
+                      or self.mundo.superficie(v.x, v.y) == "fuera"):
+            self.decir(tr("No puedes aterrizar fuera del mapa."), True)
+            return True
         if not aqui and not self.mundo.transitable(v.x, v.y) and self.mundo.tipo != "mar":
             self.decir(tr("No puedes aterrizar aquí: debajo hay un edificio. Busca una calle o un espacio abierto; la tecla C te dice sobre qué estás."), True)
             return True
@@ -464,14 +472,28 @@ class Vuelo:
         if self.mundo.tipo == "mar" and not ameriza and not aqui:
             self.decir(tr("No puedes posarte sobre el mar."), True)
             return True
+        sin_pista = self.vuelo_real() and not ameriza and not aqui and a["pista"] and self._campo_cerca(v, pista=True) is None
+        if hiper and sin_pista:
+            self.decir(tr("El hiperimpulsor no sustituye la pista: busca un aeropuerto o activa Aterrizar en cualquier lugar."), True)
+            return True
         v.forzoso = False
-        if self.vuelo_real() and not ameriza and not aqui and a["pista"] and self._campo_cerca(v, pista=True) is None:
+        if sin_pista:
             if self.t - getattr(v, "t_forzoso", -99) > 8:
                 v.t_forzoso = self.t
                 self.son("alarma_cabina", cat="interfaz", vol=0.6)
                 self.decir(tr('Aquí no hay pista. {nombre} necesita la de un aeropuerto o un aeródromo; si bajas aquí será un aterrizaje forzoso y el aparato sufrirá. Pulsa F otra vez para hacerlo de todos modos.').format(nombre=(v.nombre)), True)
                 return True
             v.forzoso = True
+        if hiper:
+            # Equipment stops the actual descent without moving XY, changing the
+            # vehicle model or inventing a runway, immunity or a mission arrival.
+            v._vl_aterrizar_aqui = self.mundo.superficie(v.x, v.y) not in ("agua", "fuera")
+            v.bajar_al_tocar, v.forzoso = False, False
+            v._vl_vel_caida, v._vl_tocados = 0.0, set()
+            self.crucero_quitar(hablar=False)
+            self._vuelo_toca_tierra(v)
+            self.decir(tr("El hiperimpulsor completa el aterrizaje al instante en el mismo punto."), True)
+            return True
         v.fase = "aterrizando"
         v._vl_aterrizar_aqui = aqui
         v.bajar_al_tocar = not aqui

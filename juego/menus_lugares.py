@@ -517,8 +517,9 @@ def nautica(p, l):
                 app.decir(tr('¡{nombre} es tuyo! Te espera amarrado en {nombre2}.').format(nombre=(mo['nombre']), nombre2=(emb.nombre)), True)
         return f
     ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo)) for mo in p.datos["vehiculos"] if mo.get("barco") and mo.get("precio")]
-    from . import pecios, movilidad_personal
+    from . import pecios, movilidad_personal, hiperimpulso
     ops.extend(movilidad_personal.opciones_tienda(p))
+    ops.extend(hiperimpulso.opciones_tienda(p))
     ops.append(pecios.opcion_nautica(p))                         # el equipo de buceo con propulsor (issue 58)
     from . import astillero
     ast = astillero.opcion_nautica(p, l, Menu, Opcion)           # el astillero: mejoras para tu barco (1.8.3)

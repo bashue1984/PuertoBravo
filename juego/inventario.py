@@ -40,8 +40,9 @@ def herramientas(p):
     catalogo = _objetos(p)
 
     def opciones():
-        from . import rehabilitacion, movilidad_personal
+        from . import rehabilitacion, movilidad_personal, hiperimpulso
         lista = movilidad_personal.opciones_inventario(p)
+        lista.extend(hiperimpulso.opciones_inventario(p))
         acciones = {"pienso": p.alimentar_perro}
         acciones[rehabilitacion.COMPONENTES] = lambda: rehabilitacion.menu_componentes(p)
         if p.combustible_activo():
@@ -54,7 +55,7 @@ def herramientas(p):
         ayudas = {"bidon": tr("Con el combustible activado, Intro vierte un bidón en tu vehículo o en el que has dejado cerca. Conserva las condiciones normales para repostar."),
                   rehabilitacion.COMPONENTES: tr("Consulta los componentes recuperados y utilízalos para reparar un vehículo."),
                   "rueda": tr("Con las averías activadas o una rueda pinchada por pinchos, Intro cambia la rueda usando el repuesto. El vehículo debe estar parado y cerca; tarda el tiempo habitual.")}
-        excluidos = {"botiquin", "chaleco", "walkman", "televisor_portatil", "mascara_gas", "tapones_oidos", "organos_recolectados", "carne_recolectada", "jetpack"}
+        excluidos = {"botiquin", "chaleco", "walkman", "televisor_portatil", "mascara_gas", "tapones_oidos", "organos_recolectados", "carne_recolectada", "jetpack", hiperimpulso.OBJETO}
         for ident in sorted(p.j.objetos):
             if ident in excluidos or p.j.objetos[ident] <= 0:
                 continue
@@ -66,7 +67,7 @@ def herramientas(p):
                                 ayuda=o.get("desc") or ayudas.get(ident) or tr("Objeto que llevas contigo. Se utiliza en su situación habitual; Intro vuelve a leerlo.")))
         if p.j.paracaidas:
             lista.append(Opcion(lambda: tr("Paracaídas: {cantidad}").format(cantidad=p.j.paracaidas),
-                                ayuda=tr("Se abre con F durante una caída libre. Mirarlo en el inventario no gasta ninguno.")))
+                                ayuda=tr("During personal-flight free fall, S opens a real parachute and consumes one. Looking at your parachutes in the inventory consumes nothing.")))
         if p.j.equipo_buceo:
             lista.append(Opcion(tr("Equipo de buceo con propulsor"),
                                 ayuda=tr("Funciona al bucear. En el agua, X empieza o termina la inmersión; conserva el aire y los controles normales del equipo.")))

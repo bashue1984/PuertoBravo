@@ -486,7 +486,8 @@ class VehiculosCalle:
         F.vehicle_explosion(self, v, owner=owner, culpable=getattr(v, "_world_fire_blame", True))
         impacto = getattr(v, "_vl_impacto", (v.x, v.y, 0.0))
         caida = bool(getattr(v, "_vl_siniestro", False) and impacto[2] <= 4.0)
-        if self.en_servidor or self.mundo.tipo == "mar" or (not caida and (not self.cfg["bomberos_acuden"] or v.modelo.get("barco") or v.modelo.get("vuela"))):
+        isla = caida and self.mundo.tipo == "mar" and self.mundo.superficie(v.x, v.y) not in ("agua", "fuera")
+        if self.en_servidor or self.mundo.tipo == "mar" and not isla or (not caida and (not self.cfg["bomberos_acuden"] or v.modelo.get("barco") or v.modelo.get("vuela"))):
             return
         f = self.vc_incendio(v.x, v.y, tr("los restos de {vehiculo}").format(vehiculo=v.nombre.lower()), AJ("restos_segundos"),
                              responsable=getattr(v, "_rn_causa_jugador", None) is not False,
@@ -496,7 +497,8 @@ class VehiculosCalle:
 
     def vc_incendio(self, x, y, nombre, segundos=None, *, responsable=False, autor=None, forzar=False):
         """Algo arde en (x, y): suena, quema a quien se acerca y, en solitario, acuden los bomberos. Devuelve el fuego."""
-        if (not self.cfg["bomberos_acuden"] and not forzar) or self.en_servidor or self.mundo.tipo == "mar":
+        isla = forzar and self.mundo.tipo == "mar" and self.mundo.superficie(x, y) not in ("agua", "fuera")
+        if (not self.cfg["bomberos_acuden"] and not forzar) or self.en_servidor or self.mundo.tipo == "mar" and not isla:
             return None
         from . import incendios_persistentes as F
         if F.enabled(self) and sum(bool(f.get("persistente")) for f in self.vc_fuegos) >= 32:
@@ -581,6 +583,8 @@ class VehiculosCalle:
         return bool(self.cfg["bomberos_manguera"]) and not self.en_servidor and es_manguera(self.j.veh)
 
     def _vc_avisar_bomberos(self, f):
+        if self.mundo.tipo == "mar":
+            return  # island wreckage burns; road fire engines cannot reach it
         if self.vc_bombero_tu() and self.cfg["bomberos_acuden"]:  # vas en el camión: el aviso es para ti y el de la calle no sale (1.8.3)
             if not f.get("tuyo"):
                 f["tuyo"] = True

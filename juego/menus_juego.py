@@ -1248,9 +1248,9 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con sí, un helicóptero o una avioneta despegan, tienen altura, que se sube con la D y se baja con la A, y aterrizan con la F; y al salir volando de una localidad, o con Intro en un helipuerto o un aeropuerto, "
                   "se hace una travesía de verdad hasta otra, con rumbo, altitud, viento, torre y aproximación. Hay piloto automático y se puede acelerar. Con no, es como antes: se vuela siempre a la misma altura y "
                   "se cambia de localidad de un salto desde un helipuerto. La explicación entera está en cualquier helipuerto o aeropuerto, en Cómo funciona volar.")),
-            lista_p("vuelo_descenso", tr("Descenso de los vehículos con F"),
-                    {"seguro": tr("aterrizaje seguro"), "caida": tr("caída libre")},
-                    tr("Aterrizaje seguro conserva la aproximación habitual. Caída libre deja caer el vehículo: sin protección, el impacto puede destruirlo y provocar fuego. La protección solo corresponde al vehículo que ocupas.")),
+            lista_p("vuelo_descenso", tr("Descent with F"),
+                    {"seguro": tr("aterrizaje seguro"), "caida": tr("caída libre"), "hiperimpulso": tr("Hyperdrive")},
+                    tr("Safe landing descends physically. Free fall uses gravity and can cause injury, destruction or fire. Hyperdrive lands instantly only with a purchased portable unit and a vehicle or jetpack. Landing permissions and separate protection options still apply. Without the equipment, safe descent is used; an existing free fall continues.")),
             si_no("vuelo_asistido", tr("Aterrizaje asistido en las travesías"),
                   tr("Con sí, al acercarte al campo de destino el aparato baja y se encara solo, aunque pilotes a mano. Con no, lo haces tú: bajas a la altitud que dice la torre y mantienes en el centro los chasquidos de alineación; "
                   "si entras alto o torcido, la torre te manda dar otra vuelta, y a la segunda te guía ella. Se cambia también durante el vuelo, en el menú de vuelo."), depende="vuelo_real"),

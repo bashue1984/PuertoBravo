@@ -309,12 +309,20 @@ class Conduccion:
         if j.veh and j.veh.modelo.get("vuela") and self.vuelo_aterrizar(j.veh):
             return                                               # también en vuelo sencillo o al soltar sobre el mar
         from . import vuelo_libre
-        if vuelo_libre.aterrizado_aqui(self, j.veh) and not self.mundo.transitable(j.veh.x, j.veh.y):
+        if vuelo_libre.aterrizado_aqui(self, j.veh) and not agua_libre.transitable_pie(self, j.veh.x, j.veh.y):
             self.decir(tr("Has aterrizado aquí. No hay espacio para bajar a pie; permanece a bordo y usa D para despegar.")
                        if j.veh.modelo.get("vuela") else
                        tr("Has aterrizado aquí. No hay espacio para bajar a pie; permanece a bordo. Para despegar con D, activa primero Volar con cualquier vehículo."), True)
             return
         if self.mundo.tipo == "mar" and j.veh:
+            if agua_libre.local(self) and agua_libre.tierra_firme(self, j.veh.x, j.veh.y) and getattr(j.veh, "alt", 0) <= 0:
+                if abs(j.veh.vel) > 3:
+                    self.decir(tr("Frena antes de bajarte."), True)
+                    return
+                x, y = j.veh.x, j.veh.y
+                self.salir_vehiculo()
+                agua_libre.caer_al_agua(self, x, y)  # dry island footing preserves the exact exit point
+                return
             if j.veh.modelo.get("vuela") and not agua_libre.en_agua(self, j.veh):
                 self.decir(tr("No puedes bajarte de un helicóptero sobre el mar.") if not self.vuelo_real() else tr("No puedes posarte sobre el mar."), True)
                 return

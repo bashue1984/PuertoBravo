@@ -173,7 +173,8 @@ def test_caida_y_despegue_convertidos_en_mar_respetan_altura_y_modo_agua(robot):
     from juego import agua_libre
     p, v = _preparar(robot, "lancha")
     _poner(p, "vehiculo_indestructible")
-    p.cambiar_mapa("mar", 600, 600)
+    p.cambiar_mapa("mar", 900, 900)
+    assert p.mundo.superficie(*p.pos()) == "agua"
     p.cfg["vuelo_descenso"] = "caida"
     v.fase, v.alt, v.vel = "vuelo", 30.0, 0.0
     robot.tecla(pygame.K_f)
