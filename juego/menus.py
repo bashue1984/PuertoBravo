@@ -39,6 +39,53 @@ SALIDAS = (tr("Volver"), tr("Salir"), tr("Dejarlo"), tr("Cancelar"), tr("Seguir"
            tr("Continuar"), tr("Levantarte"), tr("Plantarte"), tr("Retirarte"), tr("Terminar"), tr("Reanudar"))
 
 
+def ampliar_menu(menu, clave, generar):
+    """Añade opciones sin perder los servicios que el lugar ya incorporó.
+
+    Los servicios nativos pueden añadir filas a ``opciones`` después de abrir
+    el menú. Se conservan esas mismas acciones, mientras la fuente original
+    sigue regenerando precios, existencias y condiciones al volver.
+    """
+    datos = getattr(menu, "_ampliacion_menu", None)
+    if datos is None:
+        datos = menu._ampliacion_menu = {"fuente": menu._fuente, "generadores": {}, "nativas": [],
+                                        "base": tuple(getattr(menu, "_opciones_base", ()))}
+    conocidas = getattr(menu, "_opciones_base", ())
+    base = datos["base"]
+    final = next((i for i, o in enumerate(base) if getattr(o, "_final_del_local", False)),
+                 len(base) - 1 if base and base[-1].texto.startswith(SALIDAS) else len(base))
+    nuevas = []
+    for i, o in enumerate(menu.opciones):
+        if o in conocidas or any(o is fila[2] for fila in datos["nativas"]):
+            continue
+        posicion = sum(fila in base for fila in menu.opciones[:i])
+        tipo = "inicio" if posicion == 0 else "final" if posicion >= final else "dentro"
+        nuevas.append((tipo, posicion, o))
+    if clave in datos["generadores"] and not nuevas:
+        return
+    datos["nativas"].extend(nuevas)
+    datos["generadores"].setdefault(clave, generar)
+
+    def opciones():
+        fuente = datos["fuente"]
+        ops = list(fuente() if callable(fuente) else fuente)
+        datos["base"] = tuple(ops)
+        corte = next((i for i, o in enumerate(ops) if getattr(o, "_final_del_local", False)),
+                     len(ops) - 1 if ops and ops[-1].texto.startswith(SALIDAS) else len(ops))
+        nativas = [fila for fila in datos["nativas"] if fila[2] not in ops]
+        resultado = [o for tipo, _, o in nativas if tipo == "inicio"]
+        for i in range(corte + 1):
+            resultado += [o for tipo, pos, o in nativas if tipo == "dentro" and min(pos, corte) == i]
+            if i < corte:
+                resultado.append(ops[i])
+        for proveedor in datos["generadores"].values():
+            resultado.extend(proveedor())
+        resultado += [o for tipo, _, o in nativas if tipo == "final"]
+        return resultado + ops[corte:]
+    menu._fuente = opciones
+    menu.refrescar(False)
+
+
 class Menu:
     pausa_mundo = True
     antes = None                           # una frase que se dice una sola vez, delante del título, al volver a este menú
@@ -64,6 +111,7 @@ class Menu:
         if self.escapable and not any(o.texto.startswith(SALIDAS) for o in self.opciones[-2:]):
             self.opciones.append(Opcion(tr("Volver"), self._volver, ayuda=tr("Vuelve atrás. También sirve Escape.")))
         self.i = max(0, min(self.i, len(self.opciones) - 1))
+        self._opciones_base = tuple(self.opciones)
         if hablar:
             self.leer()
 

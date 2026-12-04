@@ -574,6 +574,7 @@ def test_la_cocina_de_casa_el_menu_la_nevera_y_la_despensa(robot, datos_de_serie
     j.sed = 80.0
     robot.tecla(pygame.K_m)
     _elegir(robot, "Inventario")
+    _elegir(robot, "Comida y bebida")
     inv = robot.app.pila[-1]
     assert _texto(_opcion(inv, "Comida y compra que llevas")) == "Comida y compra que llevas: 1 de 20"
     assert _texto(_opcion(inv, f"En {casa.nombre}")) == f"En {casa.nombre}. Nevera: 2 de 14. Despensa: 1 de 30"

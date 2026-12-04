@@ -1,0 +1,405 @@
+"""Equipo local comprado: proyectiles nativos y efectos limitados al mundo real."""
+import copy
+import math
+import uuid
+
+from .i18n import tr
+from .menus import Opcion
+from .entidades import Persona
+from . import defensa_propia as D, necesidades_npc as N, trucos_armas as A
+
+DATOS = (
+    ("aturdidora", tr("Granada aturdidora"), 350, tr("El estallido fuerte desorienta durante ocho segundos sin quitar salud. Los tapones protegen los oídos.")),
+    ("humo", tr("Granada de humo"), 180, tr("Una nube de humo durante veinte segundos impide ver y fijar a través de ella. No quita salud.")),
+    ("somnifero", tr("Granada de gas somnífero"), 450, tr("Una nube durante quince segundos duerme sin quitar salud. Una máscara equipada protege de sus efectos.")),
+    ("gas_doloroso", tr("Granada de gas letal doloroso"), 700, tr("Una nube durante quince segundos causa doce puntos de daño por segundo. La máscara equipada protege.")),
+    ("gas_indoloro", tr("Granada de gas letal indoloro"), 850, tr("Una nube durante quince segundos causa doce puntos de daño por segundo sin gritos de dolor. La muerte conserva su sonido normal. La máscara equipada protege.")),
+    ("chaff", tr("Granada de interferencias electrónicas"), 600, tr("Interrumpe durante treinta segundos el GPS, el radar y el seguimiento electrónico de los vehículos alcanzados. No destruye motores ni carrocerías.")),
+)
+ARMAS = [{"id": "especial_" + k, "nombre": n, "tipo": "explosivo", "especial": k,
+          "dano": 0, "alcance": 30, "radio": 8, "cadencia": 1.3, "precision": 1,
+          "cargador": 1, "sonido": "lanzar", "ruido": 3, "precio": precio,
+          "balas": 2, "precio_balas": precio, "unidad": tr("granada|granadas"), "desc": desc}
+         for k, n, precio, desc in DATOS]
+TIPOS = {k for k, *_ in DATOS}
+EQUIPO = {
+    "mascara_gas": (tr("Máscara de gas"), 120, tr("Equipada protege del gas somnífero y de ambos gases letales. No hace desaparecer el humo ni protege de balas o explosiones.")),
+    "tapones_oidos": (tr("Tapones protectores"), 25, tr("Equipados impiden la desorientación de las granadas aturdidoras. No silencian al lector de pantalla ni cambian tu volumen.")),
+}
+
+
+def local(p):
+    return D.local(p)
+
+
+def registrar(p):
+    if not local(p):
+        return
+    nuevas = [copy.deepcopy(a) for a in ARMAS if a["id"] not in p.armas_d]
+    if not nuevas:
+        return
+    p.armas_d.update((a["id"], a) for a in nuevas)
+    p.orden_armas += [a["id"] for a in nuevas]
+
+
+def especial(p, ident):
+    a = p.armas_d.get(ident, {})
+    return a.get("especial") if local(p) and a.get("especial") in TIPOS else None
+
+
+def estado(q):
+    if not isinstance(getattr(q, "equipo_especial", None), dict):
+        q.equipo_especial = {}
+    return q.equipo_especial
+
+
+def fuente_id(q):
+    """Identidad plana del autor real, conservada por su propio guardado."""
+    if not isinstance(q,Persona):
+        return None
+    e=estado(q)
+    try:
+        token=str(uuid.UUID(str(e.get("id_fuente"))))
+    except (ValueError,TypeError,AttributeError):
+        token=str(uuid.uuid4())
+    e["id_fuente"]=token
+    return token
+
+
+def resolver_fuente(p, token):
+    """Solo enlaza un actor que ya existe; nunca reconstruye a un fallecido."""
+    if not local(p) or not isinstance(token,str):
+        return None
+    return next((q for q in _personas(p) if estado(q).get("id_fuente")==token),None)
+
+
+def _num(x):
+    try:
+        n = float(x)
+        return n if math.isfinite(n) else 0.
+    except (ValueError, TypeError, OverflowError):
+        return 0.
+
+
+def inmune(p, q):
+    return local(p) and (q is p.j or q is p.j.veh) and p.truco("inmunidad_equipo_especial")
+
+
+def incapacitado(p, q):
+    e = getattr(q, "equipo_especial", {}) or {}
+    if not isinstance(e,dict):
+        return False
+    return local(p) and not inmune(p, q) and max(_num(e.get("aturdido")), _num(e.get("dormido"))) > 0
+
+
+def electronica(p, v=None):
+    v = p.j.veh if v is None else v
+    if not local(p) or v is None or inmune(p, v):
+        return False
+    e = getattr(v, "equipo_especial", {}) or {}
+    if not isinstance(e,dict):
+        return False
+    return e.get("chaff_permanente") is True or _num(e.get("chaff")) > 0
+
+
+def _escena(p):
+    s = getattr(p, "_combate_interior", None)
+    return "interior:" + s.l.id if s is not None and s._contexto is not None else p.mundo.id
+
+
+def _nubes(p):
+    if not isinstance(getattr(p, "_equipo_nubes", None), dict):
+        p._equipo_nubes = {}
+    return p._equipo_nubes.setdefault(_escena(p), [])
+
+
+def vision(p, origen, destino):
+    """Intersección exacta segmento/esfera; no muros ni alcances inventados."""
+    if not local(p) or inmune(p, origen):
+        return True
+    a, b = A.posicion(p, origen), A.posicion(p, destino)
+    for e in _nubes(p):
+        if e["tipo"] != "humo" or e["t"] <= 0:
+            continue
+        c = (e["x"], e["y"], e["z"])
+        dimensiones = 2 if A.altura_libre(p, jugador=e.get("jugador"), alcance=e.get("tr_alcance", False)) else 3
+        delta = tuple(b[i]-a[i] for i in range(dimensiones))
+        norma = sum(x*x for x in delta)
+        u = max(0., min(1., sum((c[i]-a[i])*delta[i] for i in range(dimensiones))/norma)) if norma else 0.
+        cercano = tuple(a[i]+u*(b[i]-a[i]) for i in range(3))
+        if A.distancia_area(p, c, cercano, jugador=e.get("jugador"), alcance=e.get("tr_alcance", False)) <= e["radio"]:
+            return False
+    return True
+
+
+def _personas(p):
+    # Incluye tripulación real, nunca el número anónimo de plazas ocupadas.
+    return list(N.actores(p))
+
+
+def observa(p, q, destino):
+    """La protección del observado no devuelve la vista a sus testigos."""
+    if not local(p):
+        return True
+    if getattr(q,"muerto",False) or incapacitado(p,q):
+        return False
+    if isinstance(q,Persona) and N.oculto(p,q):
+        return False
+    tripulantes=getattr(q,"pasajeros",())
+    if tripulantes and not any(not getattr(a,"muerto",False) and not incapacitado(p,a) for a in tripulantes):
+        return False
+    return vision(p,q,destino)
+
+
+def _protegido(p,q,ident):
+    return bool(estado(q).get(ident) and (q is not p.j or p.j.objetos.get(ident,0)>0))
+
+
+def _ley(p, q, jugador):
+    if not jugador or q is p.j:
+        return
+    legitima = D.iniciar(p, q)
+    if not legitima and q.tipo in ("civil", "policia", "familiar"):
+        p.delito(3 if q.tipo == "policia" else 2, tr("agresión con equipo especial"), siempre=q.tipo == "policia")
+
+
+def _herir(p, q, dano, e):
+    anterior = getattr(p, "_ee_sin_dolor", None)
+    autor_cm = getattr(p, "_cm_autor_npc", None)
+    p._ee_sin_dolor = q if e["tipo"] == "gas_indoloro" else None
+    if e.get("cm_autor_npc"):
+        p._cm_autor_npc = e["cm_autor_npc"]
+    try:
+        if q is p.j:
+            if isinstance(e.get("autor"),Persona) and not e.get("jugador"):
+                D.recibir(p,e["autor"])
+            p.danar_jugador(dano, (e["x"], e["y"]))
+        elif e.get("jugador"):
+            p.danar_persona(q, dano)
+        else:
+            autor = e.get("autor")
+            p.herir_por_otro(q, dano, autor if isinstance(autor, Persona) else None)
+    finally:
+        p._ee_sin_dolor = anterior
+        p._cm_autor_npc = autor_cm
+
+
+def _afectar(p, e, dt):
+    if e.get("autor") is None and e.get("autor_id"):
+        e["autor"] = resolver_fuente(p,e["autor_id"])
+    tipo = e["tipo"]
+    if tipo == "humo":
+        return
+    centro = (e["x"], e["y"], e["z"])
+    escena = _escena(p)
+    if tipo == "chaff":
+        for v in p.vehiculos:
+            if not v.muerto and not inmune(p, v) and A.distancia_area(p, centro, A.posicion(p, v), jugador=e.get("jugador"), alcance=e.get("tr_alcance", False)) <= e["radio"]:
+                _denunciar(p, v, e)
+                s = estado(v)
+                s["chaff"] = max(_num(s.get("chaff")), 30.)
+                if e.get("jugador") and p.truco("chaff_permanente"):
+                    s["chaff_permanente"] = True
+        return
+    for q in [p.j] + _personas(p):
+        if (getattr(q, "muerto", False) or getattr(q, "salud", 0) <= 0 or inmune(p, q)
+                or q is not p.j and N.oculto(p, q) or A.distancia_area(p, centro, A.posicion(p, q), jugador=e.get("jugador"), alcance=e.get("tr_alcance", False)) > e["radio"]):
+            continue
+        s = estado(q)
+        if tipo == "aturdidora":
+            if not _protegido(p,q,"tapones_oidos"):
+                _denunciar(p, q, e)
+                _ley(p, q, e.get("jugador"))
+                s["aturdido"] = max(_num(s.get("aturdido")), 8.)
+        elif not _protegido(p,q,"mascara_gas"):
+            if tipo == "somnifero":
+                _denunciar(p, q, e)
+                if _num(s.get("dormido")) <= 0:
+                    _ley(p, q, e.get("jugador"))
+                s["dormido"] = max(_num(s.get("dormido")), 15.)
+            elif tipo in ("gas_doloroso", "gas_indoloro"):
+                _denunciar(p, q, e)
+                from . import justicia_npc as J
+                with J.con_evento(p, e.get("jn_evento"), testigo=e.get("jn_testigo", False)):
+                    _herir(p, q, 12*dt, e)
+        if p.transicion or p.app.partida is not p or _escena(p) != escena:
+            return
+
+
+def _denunciar(p, victima, e):
+    if not e.get("jugador"):
+        from . import justicia_npc
+        justicia_npc.registrar(p, e.get("autor"), victima, tipo="equipo_especial",
+                              evento=e.get("jn_evento"), testigo=e.get("jn_testigo", False))
+
+
+def estallar(p, proyectil):
+    tipo = especial(p, proyectil.get("arma"))
+    if tipo is None:
+        return False
+    blanco = proyectil.get("sigue")
+    xyz = A.posicion(p, blanco) if blanco is not None and not blanco.muerto else (
+        proyectil["x"], proyectil["y"], proyectil.get("z", 0.))
+    e = {"tipo": tipo, "x": xyz[0], "y": xyz[1], "z": xyz[2], "radio": 8.,
+         "t": 20. if tipo == "humo" else 15., "jugador": proyectil.get("jugador", True),
+         "tr_alcance": A.altura_libre(p, jugador=proyectil.get("jugador", True), alcance=proyectil.get("tr_alcance", False)),
+         "defensa_uso": bool(proyectil.get("defensa_uso")),
+         "autor": proyectil.get("autor") or resolver_fuente(p,proyectil.get("autor_id"))}
+    if not e["jugador"]:
+        from . import justicia_npc
+        e["jn_evento"] = proyectil.get("jn_evento") or "equipo:" + uuid.uuid4().hex
+        e["jn_testigo"] = (proyectil.get("jn_testigo") is True if "jn_testigo" in proyectil
+                            else justicia_npc.observado(p, e["autor"], None))
+    if isinstance(e["autor"],Persona):
+        e["autor_id"] = fuente_id(e["autor"])
+    elif isinstance(proyectil.get("autor_id"),str):
+        e["autor_id"] = proyectil["autor_id"]
+    if e.get("autor_id") and proyectil.get("cm_autor_npc") == e["autor_id"]:
+        e["cm_autor_npc"] = e["autor_id"]
+    p.son("explosion" if tipo == "aturdidora" else "espray", xy=xyz[:2], ref=30 if tipo == "aturdidora" else 8, maxd=400 if tipo == "aturdidora" else 80)
+    _afectar(p, e, .1)
+    if tipo in ("humo", "somnifero", "gas_doloroso", "gas_indoloro"):
+        _nubes(p).append(e)
+    return True
+
+
+def paso(p, dt):
+    if not local(p) or dt <= 0:
+        return
+    for q in [p.j] + _personas(p) + list(p.vehiculos):
+        e = getattr(q, "equipo_especial", None)
+        if isinstance(e, dict):
+            for k in ("aturdido", "dormido", "chaff", "recarga_npc"):
+                if k in e:
+                    e[k] = max(0., _num(e[k])-dt)
+    escena, nubes = _escena(p), _nubes(p)
+    for e in list(nubes):
+        transcurre = min(dt, e["t"])
+        e["t"] -= transcurre
+        _afectar(p, e, transcurre)
+        if p.transicion or p.app.partida is not p or _escena(p) != escena:
+            return
+        if e["t"] <= 0:
+            nubes.remove(e)
+
+
+def turno_npc(p, q, dt, objetivo=None, jugador=False):
+    """Una asignación real de arma especial usa su cadencia y objetivo real."""
+    if not especial(p, q.arma):
+        return False
+    destino = p.j if objetivo is None else objetivo
+    if incapacitado(p, q) or not q.activo or (objetivo is None and not q.hostil) or not vision(p, q, destino):
+        return True
+    if destino is p.j and q.tipo == "policia" and not p.j.estrellas and not getattr(q, "tr_atacante", False):
+        return True
+    a = p.armas_d[q.arma]
+    if math.dist(A.posicion(p, q), A.posicion(p,destino)) > a["alcance"]:
+        return True
+    s = estado(q)
+    if _num(s.get("recarga_npc")) <= 0:
+        # El aliado conserva el reparto de daño nativo, pero no inventa un acto
+        # personal del protagonista. Se captura antes de una posible devolución.
+        autor_cm = fuente_id(q) if jugador and isinstance(q, Persona) else None
+        from . import trucos_robo
+        from . import justicia_npc as J
+        evento = "equipo:" + uuid.uuid4().hex
+        visto = J.observado(p, q, destino)
+        if not jugador and especial(p, a["id"]) != "humo":
+            J.registrar(p, q, destino, tipo="equipo_especial", evento=evento, testigo=visto)
+        if destino is p.j:
+            with J.con_evento(p, evento, testigo=visto):
+                trucos_robo.al_atacar(p, q)
+        if q.muerto:
+            return True
+        if destino is p.j and p.truco("devolver_disparos") and J.contexto(p, evento, trucos_robo.antes_de_devolver, p, q):
+            destino, jugador = q, True
+        defensa = D.iniciar(p, destino) if jugador else False
+        x, y, z = A.posicion(p,destino)
+        p.explosiones.append({"t": .35+math.dist(A.posicion(p, q),(x,y,z))/45., "x": x,"y": y,"z": z,
+                             "arma": a["id"],"radio": 8,"dano": 0,"jugador": bool(jugador),"autor": q,
+                             "tr_alcance": A.altura_libre(p, jugador=jugador),
+                             "autor_id":fuente_id(q),"defensa_uso":defensa})
+        if autor_cm is not None:
+            p.explosiones[-1]["cm_autor_npc"] = autor_cm
+        if not jugador:
+            p.explosiones[-1].update(jn_evento=evento, jn_testigo=visto)
+        p.son(a["sonido"], xy=(q.x,q.y), ref=8)
+        s["recarga_npc"] = max(1.3,float(a["cadencia"]))
+    return True
+
+
+def guardar(p):
+    if not local(p):
+        return None
+    return {m: [{k: copy.deepcopy(v) for k,v in e.items() if k != "autor"} for e in filas]
+            for m, filas in getattr(p,"_equipo_nubes",{}).items() if filas} or None
+
+
+def cargar(p, d):
+    p._equipo_nubes = {}
+    if not local(p) or not isinstance(d,dict):
+        return
+    for mapa, filas in d.items():
+        if not isinstance(mapa,str) or not isinstance(filas,list):
+            continue
+        out=[]
+        for f in filas:
+            if not isinstance(f,dict) or f.get("tipo") not in TIPOS:
+                continue
+            e={k:_num(f.get(k)) for k in ("x","y","z","radio","t")}
+            if not 0 < e["radio"] <= 8 or not 0 < e["t"] <= 20:
+                continue
+            e.update(tipo=f["tipo"],jugador=f.get("jugador") is True,defensa_uso=f.get("defensa_uso") is True,
+                     tr_alcance=f.get("tr_alcance") is True and f.get("jugador") is True)
+            if isinstance(f.get("autor_id"),str) and len(f["autor_id"])<=64:
+                e["autor_id"]=f["autor_id"]
+                if e["autor_id"] and f.get("cm_autor_npc") == e["autor_id"]:
+                    e["cm_autor_npc"] = e["autor_id"]
+            if isinstance(f.get("jn_evento"),str) and len(f["jn_evento"])<=256:
+                e["jn_evento"]=f["jn_evento"]
+            e["jn_testigo"]=f.get("jn_testigo") is True
+            out.append(e)
+        if out:
+            p._equipo_nubes[mapa]=out
+
+
+def comprar_equipo(p, ident):
+    if not local(p) or ident not in EQUIPO or p.j.objetos.get(ident,0):
+        return False
+    if not p.pagar(EQUIPO[ident][1]):
+        return False
+    p.j.objetos[ident]=1
+    p.son("dinero",cat="interfaz")
+    return True
+
+
+def opciones_tienda(p):
+    if not local(p):
+        return []
+    return [Opcion(lambda k=k,n=n,precio=precio: tr("{nombre}: {precio} euros; tienes {cantidad}").format(nombre=n,precio=precio,cantidad=p.j.objetos.get(k,0)),
+                   lambda k=k: comprar_equipo(p,k),ayuda=desc) for k,(n,precio,desc) in EQUIPO.items()]
+
+
+def opciones_armas(p, comprar, factor):
+    if not local(p):
+        return []
+    from .combate import ayuda_arma
+    ops=[]
+    for original in ARMAS:
+        a=p.armas_d.get(original["id"],{})
+        if not a.get("especial"):
+            continue
+        precio=int((a["precio_balas"] if a["id"] in p.j.armas else a["precio"])*factor)
+        ops.append(Opcion(tr("{nombre}: {precio} euros").format(nombre=a["nombre"],precio=precio),comprar(a),ayuda=ayuda_arma(a)))
+    return ops
+
+
+def opciones_proteccion(p):
+    if not local(p):
+        return []
+    def alternar(k):
+        if local(p) and p.j.objetos.get(k,0):
+            estado(p.j)[k]=not estado(p.j).get(k,False)
+    return [Opcion(lambda k=k,n=n: tr("{nombre}: {estado}").format(nombre=n,estado=tr("equipado") if estado(p.j).get(k) else tr("guardado")),
+                   lambda k=k: alternar(k),ayuda=desc+tr(" Intro lo equipa o lo guarda."))
+            for k,(n,precio,desc) in EQUIPO.items() if p.j.objetos.get(k,0)]

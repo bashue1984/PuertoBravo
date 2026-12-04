@@ -22,6 +22,12 @@ class Ronda:
     def __init__(self, robot):
         self.robot = robot
         self.app = robot.app
+        # La ronda recorre también Instalar modelo. No es una prueba de red:
+        # sin este abridor, Tarea ejecuta una descarga real y síncrona en pruebas.
+        # Los casos dedicados de IA conservan sus propios paquetes y abridores.
+        def sin_red(*args, **kwargs):
+            raise OSError("sin red en la ronda de menús")
+        self.app.ia_abrir = sin_red
         self.pulsadas = 0
         self.menus = 0
         self.vistas = 0

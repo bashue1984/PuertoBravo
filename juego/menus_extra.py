@@ -78,12 +78,14 @@ def ruleta(p):
             p.son("ruleta", cat="interfaz")
             color = "verde" if n == 0 else "rojo" if n in ROJOS else "negro"
             txt = tr('Sale el {n}, {color}. ').format(n=(n), color=(color))
+            from . import trucos_juegos
+            practica = trucos_juegos.resultado(p, "ruleta", bool(gana(n)), apuesta)
             if gana(n):
                 premio = apuesta * (pago + 1)
                 p.dar_dinero(premio)
                 txt += tr('¡Ganas {v} euros!').format(v=(apuesta * pago))
             else:
-                txt += tr('Pierdes {apuesta} euros.').format(apuesta=(apuesta))
+                txt += practica or tr('Pierdes {apuesta} euros.').format(apuesta=(apuesta))
             app.decir(txt + tr(' Tienes {dinero}.').format(dinero=(p.j.dinero)), True)
         return f
 
@@ -402,13 +404,17 @@ def feria(p, l):
         if p.pagar(p.precio("feria_memoria", 10)):
             from .pantallas import SimonSonoro
             _volver_al_juego(p)
-            app.abrir(SimonSonoro(app, p))
+            pantalla = SimonSonoro(app, p)
+            pantalla.coste_practica = p.precio("feria_memoria", 10)
+            app.abrir(pantalla)
 
     def tiro():
         if p.pagar(p.precio("feria_tiro", 20)):
             from .pantallas import TiroAlBlanco
             _volver_al_juego(p)
-            app.abrir(TiroAlBlanco(app, p))
+            pantalla = TiroAlBlanco(app, p)
+            pantalla.coste_practica = p.precio("feria_tiro", 20)
+            app.abrir(pantalla)
 
     def algodon():
         if p.pagar(p.precio("feria_algodon", 3)):

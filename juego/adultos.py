@@ -136,6 +136,9 @@ class Adultos:
         return {r: (n, len(d)) for r, (n, d) in out.items()}
 
     def persona_social(self, ident):
+        from . import familia_cuidados
+        if not familia_cuidados.social_vivo(self, ident):
+            return None
         return next((p for p in self.dato_adulto("personas") if p["id"] == ident), None)
 
     # ------------------------------------------------------ ánimo y reputación
@@ -399,6 +402,10 @@ class Adultos:
             else:
                 partes.append(tr("No vivís juntos."))
             partes.append(self.fam_ia_txt(pid))                  # los hijos, el embarazo o la adopción (familia.py)
+            from . import familia_cuidados
+            hijos = familia_cuidados.texto_hijos(self, pid)
+            if hijos != tr("No tenéis hijos."):
+                partes.append(hijos)
             partes.append(tr('Cómo os va ahora: {txt}.').format(txt=self.afinidad_txt(r)))
         elif r.get("estado") == "ex":
             partes.append(tr('{yo} fue tu pareja, pero lo dejasteis.').format(yo=yo) +

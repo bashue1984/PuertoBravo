@@ -111,12 +111,15 @@ class Pecios:
             self._t_ping = AJ("ping_min") + (AJ("ping_max") - AJ("ping_min")) * d / AJ("deteccion")
             self.son("pecio_sonar", xy=(pe["x"], pe["y"]), ref=40, maxd=AJ("deteccion") + 60, vol=0.8)
 
-    def _hallazgo(self, pe):
+    def _hallazgo(self, pe, cosa=None):
         j = self.j
-        c = random.choice(self._pendientes(pe))
+        pendientes = self._pendientes(pe)
+        if not pendientes or (cosa is not None and cosa not in pendientes):
+            return False
+        c = random.choice(pendientes) if cosa is None else cosa
         if c["objeto"]:
             if not self.moc_meter(c["objeto"], False):
-                return                                        # la mochila va llena: ya lo dice moc_meter, y la cosa sigue ahí
+                return False                                  # la mochila va llena: la cosa sigue ahí
         if c["euros"]:
             if self.en_servidor:
                 self.decir(tr("En un servidor en línea el dinero del fondo no cuenta: el dinero lo lleva el servidor."))
@@ -129,6 +132,7 @@ class Pecios:
             self.decir(AJ.frase("frases_vacio", nombre=pe["nombre"]))
             if all(not self._pendientes(q) for q in PECIOS):
                 self.decir(AJ.frase("frases_todos"))
+        return True
 
     def pecios_txt(self):
         n = sum(1 for x in self.j.pecios if any(x == pe["id"] + ":" + c["id"] for pe in PECIOS for c in pe["cosas"]))

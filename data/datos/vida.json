@@ -198,6 +198,8 @@
     {"id": "taxi_base", "nombre": "Viaje en taxi: bajada de bandera, a la que se suma la distancia", "precio": 10},
     {"id": "hotel_noche", "nombre": "Noche de hotel, si el hotel no dice su precio", "precio": 70},
     {"id": "cura_punto", "nombre": "Hospital: cada punto de salud que te curan", "precio": 2},
+    {"id": "fiebre_brava_tratamiento", "nombre": "Tratamiento de la fiebre brava", "precio": 250},
+    {"id": "plaga_delictiva", "nombre": "Provocar una plaga ficticia", "precio": 5000},
     {"id": "hospital_urgencias", "nombre": "Hospital: lo más que te cobran cuando caes y te recogen", "precio": 150},
     {"id": "hospital_sobredosis", "nombre": "Hospital: lo más que te cobran por una sobredosis, contenido para adultos", "precio": 400},
     {"id": "desintoxicacion", "nombre": "Desintoxicación en la clínica, contenido para adultos", "precio": 800},

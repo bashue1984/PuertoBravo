@@ -312,12 +312,15 @@ class Vuelo:
         que valen (en tierra o aterrizando, ninguna de las de moverse)."""
         self.vuelo_prep(v)
         a = aeronave(v.modelo)
+        if self._con_averias(v) and getattr(v,"rv_averiado",False) and not self.truco_veh_intacto(v) and v.alt > 0:
+            v.fase = "sin_motor"
         fase = v.fase
         sin = frozenset(k for k in t if k not in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_SPACE))
         if fase == "tierra":
             v.alt = 0.0
             if pygame.K_UP in t:
-                if self.vuelo_con_combustible() and v.queroseno <= 0:
+                if (self.vuelo_con_combustible() and v.queroseno <= 0 and not self.truco_sin_gasto(v)
+                        or self._con_averias(v) and getattr(v,"rv_averiado",False) and not self.truco_veh_intacto(v)):
                     v.vel = 0.0
                     if self.t - getattr(self, "t_aviso_seco", -99) > 6:
                         self.t_aviso_seco = self.t
@@ -390,6 +393,8 @@ class Vuelo:
 
     def _vuelo_gastar(self, v, pct):
         """Gasta combustible, con sus avisos. Devuelve False cuando se acaba."""
+        if self.truco_sin_gasto(v):
+            return True
         antes = v.queroseno
         v.queroseno = max(0.0, v.queroseno - pct)
         for umbral, clave, alarma in ((AJ("reserva"), "frases_reserva", False), (AJ("critico"), "frases_critico", True)):
@@ -440,6 +445,10 @@ class Vuelo:
             v.forzoso = True
         v.fase = "aterrizando"
         v.bajar_al_tocar = True
+        from . import air_services
+        if (air_services.role(v) == air_services.MEDICAL and self.trabajo
+                and self.trabajo.get("veh") is v and self.trabajo.get("tipo") == "ambulancia"):
+            v.bajar_al_tocar = False  # Aterrizar recoge/entrega; otra F en tierra abandona el aparato.
         self.decir(tr('Desciendes desde {int} metros.').format(int=(int(v.alt))), True)
         return True
 
@@ -451,7 +460,8 @@ class Vuelo:
         if getattr(v, "forzoso", False):
             v.forzoso = False
             dano = v.salud_max * random.uniform(*sorted((AJ("forzoso_min"), AJ("forzoso_max")))) / 100.0
-            v.salud = max(1.0, v.salud - dano)
+            if not self.truco_veh_intacto(v):
+                v.salud = max(1.0, v.salud - dano)
             self.son("choque", vol=0.7)
             self.decir(AJ.frase("frases_forzoso") + tr(' Estado, {int} por ciento.').format(int=(int(100 * v.salud / v.salud_max))))
         campo = self._campo_cerca(v)
@@ -467,7 +477,8 @@ class Vuelo:
         if not libre:
             v.x, v.y = self.mundo.punto_libre(v.x, v.y)
         pct = random.uniform(*sorted((AJ("forzoso_min"), AJ("forzoso_max")))) if libre else random.uniform(*sorted((AJ("caida_min"), AJ("caida_max"))))
-        v.salud = max(1.0, v.salud - v.salud_max * pct / 100.0)
+        if not self.truco_veh_intacto(v):
+            v.salud = max(1.0, v.salud - v.salud_max * pct / 100.0)
         self.son("choque", vol=0.9)
         self.son("aterrizaje", vol=0.7)
         self.app.vibrar(1.0, 0.8, 600)
@@ -550,7 +561,8 @@ class Vuelo:
             self.son("aterrizaje", vol=0.8)
             self.app.vibrar(0.5, 0.3, 250)
             if d.get("duro"):
-                v.salud = max(1.0, v.salud - v.salud_max * AJ("duro_dano") / 100.0)
+                if not self.truco_veh_intacto(v):
+                    v.salud = max(1.0, v.salud - v.salud_max * AJ("duro_dano") / 100.0)
                 self.decir(AJ.frase("frases_aterrizaje_duro", campo=campo.nombre) + tr(' Estado, {int} por ciento. Son las {hora_txt}.').format(int=(int(100 * v.salud / v.salud_max)), hora_txt=(self.hora_txt())))
             else:
                 self.decir(AJ.frase("frases_aterrizaje", campo=campo.nombre) + tr(' Son las {hora_txt}. Con F te bajas; con Intro, el menú del campo.').format(hora_txt=(self.hora_txt())))
@@ -801,6 +813,8 @@ class Vuelo:
             if cosa in self.mis_lejos:
                 self.mis_lejos.remove(cosa)
             d = {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "queroseno", "km", "pinchada", "revision") if k in cosa}
+            from . import trucos_robo
+            trucos_robo.guardar_vehiculo(cosa, d)
             d.setdefault("queroseno", 100.0)
             h["naves"].append(d)
             nombre = cosa.get("nombre") or self.modelos[cosa["modelo"]]["nombre"]
@@ -1162,6 +1176,8 @@ class Vuelo:
                 self.salir_vehiculo(forzado=True)
             self.quitar_vehiculo(v)
             self.decir(tr("Entregas el aparato de la compañía en el hangar."))
+        from . import trucos_trabajos
+        trucos_trabajos.completado(self, "vuelo", {"campo": campo.id, "veh": v if trab["propio"] else None})
 
     def _piloto_paso(self, dt):
         trab = self.vuelo_trabajo

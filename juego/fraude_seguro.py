@@ -81,15 +81,22 @@ class FraudeSeguro:
         self.son("go_caida_capo", xy=(v.x, v.y), vol=1.0)
         self.app.vibrar(0.9, 0.9, 400)
         dano = (AJ("dano_min") + vel * AJ("dano_ms")) * self._fs_grado("dano")
-        self.j.salud = max(1.0 if self.cfg["fraude_seguro"] != "realista" else 0.0, self.j.salud - dano)
+        from . import guerras_persistentes, trucos_contacto
+        causa = guerras_persistentes.causa(self, v)
+        protegida = self.cfg["invulnerable"] or self.truco("invencible") or trucos_contacto.protegido(self, self.j)
+        if not protegida and not self.transicion:
+            antes = self.j.salud
+            self.j.salud = max(1.0 if self.cfg["fraude_seguro"] != "realista" else 0.0, antes - dano)
+            from . import vehiculos_delincuentes
+            vehiculos_delincuentes.dano_jugador(self, antes, self.j.salud)
         texto = [quien_es(AJ.frase("frases_caida"))]
         if self.j.salud <= 0:
             self.decir(" ".join(texto), True)
-            self.morir()
+            self.morir(causa=causa)
             return True
-        if vel > AJ("vel_buena") and random.random() * 100 < AJ("lesion_pct") * (vel - AJ("vel_buena")) / max(1.0, AJ("vel_max") - AJ("vel_buena")) * self._fs_grado("dano"):
+        if not protegida and vel > AJ("vel_buena") and random.random() * 100 < AJ("lesion_pct") * (vel - AJ("vel_buena")) / max(1.0, AJ("vel_max") - AJ("vel_buena")) * self._fs_grado("dano"):
             try:
-                self.vc_lesionar("herida")
+                self.vc_lesionar("herida", causa=causa)
             except Exception:
                 pass
         nota = self.fs_nota(vel)

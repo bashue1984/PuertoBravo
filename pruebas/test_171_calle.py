@@ -121,10 +121,13 @@ def test_defenderte_de_quien_te_ataca_primero_no_es_delito(robot, datos_de_serie
     assert not getattr(e2, "agresor", False)
     p.danar_persona(e2, 999)
     assert p.j.puntos_busqueda > 0
-    # los enemigos de una misión tampoco: ahí vas tú a por ellos
+    # Una etiqueta de misión no borra el ataque real que acaba de iniciar.
     e3 = _enemigo(p, tag="mision")
     robot.frames(30)
-    assert not getattr(e3, "agresor", False)
+    assert getattr(e3, "agresor", False)
+    anteriores = p.j.puntos_busqueda
+    p.danar_persona(e3, 999)
+    assert e3.muerto and p.j.puntos_busqueda == anteriores
 
 
 def test_sin_la_opcion_todo_es_como_antes(robot, datos_de_serie):
@@ -386,6 +389,7 @@ def test_hay_patrullas_que_circulan_sin_buscarte(robot, datos_de_serie):
     assert len(rondas) == 2 and all(v.ia == "policia" and v.ocupado and not v.hostil and v.sirena is None for v in rondas)
     assert all(v.dist(*p.pos()) > 100 for v in rondas)           # no aparecen encima
     donde = [(v.x, v.y) for v in rondas]
+    sentidos = [(v.dir, v.rumbo) for v in rondas]
     p.t_poblar = 0.0
     robot.frames(240)
     p.t_poblar = 1e9
@@ -394,6 +398,11 @@ def test_hay_patrullas_que_circulan_sin_buscarte(robot, datos_de_serie):
     assert all(v in p.vehiculos and v.sirena is None for v in rondas) and p.j.estrellas == 0       # siguen ahí, sin sirena, y nadie te busca
     assert any(abs(v.x - x) + abs(v.y - y) > 20 for v, (x, y) in zip(rondas, donde))              # y se mueven
     # ven los delitos que cometes cerca, y dan pie a las multas de tráfico
+    # Tras comprobar la ronda, restablece sus posiciones reales de salida:
+    # en ocho segundos pueden haberse acercado al radio de testigos.
+    for v, (x, y), (direccion, rumbo) in zip(rondas, donde, sentidos):
+        v.x, v.y, v.dir, v.rumbo = x, y, direccion, rumbo
+    assert all(v.dist(*p.pos()) > 100 for v in rondas)
     p.delito(2, "prueba")
     lejos = p.j.puntos_busqueda
     v = rondas[0]

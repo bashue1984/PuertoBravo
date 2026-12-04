@@ -1273,7 +1273,7 @@ def terminar(p, t):
         p.dar_dinero(cobro)
         partes.append(AJ.frase("frases_fin", t.rng, coches=t.hechos, contentos=t.contentos, euros=euros(cobro), hora=p.hora_txt()))
         partes.append(tr("Sueldo {sueldo}, prima {prima}, propinas {propinas}.").format(sueldo=euros(sueldo), prima=euros(prima), propinas=euros(t.propinas)))
-    p.servicio_hecho("jornada", "trabajador")
+    p.servicio_hecho("jornada", "trabajador", base_pension=0 if contrato else max(0, sueldo))
     p.cambiar_ciudadania(1.0)
     p.cambiar_animo(3 if nota >= AJ("nota_buena") else -3 if nota < AJ("nota_mala") else 0)
     partes.append(tr("Tu nota de hoy: {nota} de 100.").format(nota=nota))
@@ -1787,6 +1787,26 @@ def taller_destino(p, x, y):
     return min(mios or ls, key=lambda l: (l.x - x) ** 2 + (l.y - y) ** 2)
 
 
+def auxilio_reparado(p, t, retener=None, objetivo=None):
+    """La misma liquidación, una vez, también cuando se repara el objetivo real."""
+    if p.trabajo is not t or t.get("fase") != "averia":
+        return False
+    o = t.get("objetivo")
+    if (o is None or o.muerto or getattr(o, "_rv_auxilio_cobrado", False)
+            or retener is not None and o is not retener or objetivo is not None and o is not objetivo):
+        return False
+    o._rv_auxilio_cobrado = True
+    if o is not retener:
+        p.quitar_vehiculo(o)
+    t["objetivo"] = None
+    p.tal_practicar(AJ("practica_buena") / 2)
+    p.decir(AJ.frase("frases_auxilio_arreglado"))
+    p._cobrar(int(AJ("paga_auxilio") + AJ("prima_auxilio")), tr("Avería arreglada en la carretera"),
+              base_pension=int(AJ("paga_auxilio")))
+    p._servicio_nuevo()
+    return True
+
+
 def menu_auxilio(p, t):
     """Has llegado al coche averiado: escuchar, arreglarlo allí o remolcarlo."""
     app = p.app
@@ -1808,13 +1828,7 @@ def menu_auxilio(p, t):
             app.cerrar(m)
             if aid == a["id"] and a["clase"] == "pequena":
                 p.son(T.herramienta(a["herramienta"])["sonido"] if T.herramienta(a["herramienta"]) else "reparar", cat="interfaz", vol=0.8)
-                if o is not None and not o.muerto:
-                    p.quitar_vehiculo(o)
-                t["objetivo"] = None
-                p.tal_practicar(AJ("practica_buena") / 2)
-                p.decir(AJ.frase("frases_auxilio_arreglado"))
-                p._cobrar(int(AJ("paga_auxilio") + AJ("prima_auxilio")), tr("Avería arreglada en la carretera"))
-                p._servicio_nuevo()
+                auxilio_reparado(p, t, objetivo=o)
             elif aid == a["id"]:
                 p.decir(AJ.frase("frases_auxilio_no"))
                 remolcar()
@@ -1864,7 +1878,8 @@ def remolque_entregado(p, t):
         e = p.tal_mio(dest)
         e["cola"].append(t.get("averia") or T.AVERIAS[0]["id"])
         p.decir(AJ.frase("frases_auxilio_tuyo", coche=t.get("modelo", tr("coche"))))
-        p._cobrar(int(AJ("paga_remolque") + t.get("dist", 0) * 0.15 + AJ("remolque_tuyo")), tr("Remolque a tu taller"))
+        p._cobrar(int(AJ("paga_remolque") + t.get("dist", 0) * 0.15 + AJ("remolque_tuyo")), tr("Remolque a tu taller"),
+                  base_pension=int(AJ("paga_remolque") + t.get("dist", 0) * 0.15))
     else:
         p.decir(AJ.frase("frases_auxilio_entregado", coche=t.get("modelo", tr("coche")), taller=dest.nombre))
         p._cobrar(int(AJ("paga_remolque") + t.get("dist", 0) * 0.18), tr("Coche remolcado al taller"))

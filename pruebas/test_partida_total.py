@@ -577,7 +577,7 @@ def test_las_tres_ramas_de_la_historia(robot):
     assert len(finales) == 3
 
 
-def test_muchos_dias_con_barrios_banda_y_sucesos(robot):
+def test_muchos_dias_con_barrios_banda_y_sucesos(robot, monkeypatch):
     """Cuarenta días seguidos con territorios, banda, sucesos, laboratorio no, y todo lo que pasa a medianoche."""
     p = robot.nueva_partida()
     t = Total(robot)
@@ -589,6 +589,26 @@ def test_muchos_dias_con_barrios_banda_y_sucesos(robot):
     p.cfg["reconquista"] = "normal"
     p.rec_activa = lambda: False
     random.seed(21)
+    # Los dos primeros sorteos cubren ataque y policía; el resto de los cuarenta días sigue al azar.
+    # Solo cambia la entrada del sorteo: los plazos, la elegibilidad y sus efectos siguen siendo los nativos.
+    class AzarSuceso:
+        def __init__(self, tipo):
+            self.tipo = tipo
+
+        def random(self):
+            return 0.0
+
+        def choice(self, lista):
+            return self.tipo if self.tipo in lista else lista[0]
+
+    suceso_original = sistemas.sucesos_territorio
+    programados = iter(("ataque", "policia"))
+
+    def sucesos_controlados(partida, azar=None):
+        tipo = next(programados, None)
+        return suceso_original(partida, AzarSuceso(tipo) if tipo else azar)
+
+    monkeypatch.setattr(sistemas, "sucesos_territorio", sucesos_controlados)
     for b in p.mundo.barrios[:4]:
         j.territorios.append(b["id"])
     j.banda, j.banda_nombre = 3, "Los del Muelle"
@@ -633,6 +653,8 @@ def test_muchos_dias_con_barrios_banda_y_sucesos(robot):
             j.banda = 3
         for banda, x in j.rep_bandas.items():
             assert -100 <= x <= 100, (banda, x)
+        if dia < 2:
+            assert ("ataque", "policia")[dia] in vistos
         _coherente(p, f"día {dia}")
         t.voz(f"día {dia}")
     assert p.dia >= 40 and vistos >= {"ataque", "policia"}, vistos

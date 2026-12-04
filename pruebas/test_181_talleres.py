@@ -119,11 +119,13 @@ def test_el_taller_a_pie_ofrece_el_turno_jugado_y_el_rapido(robot):
     assert p.j.dinero > dinero and p.j.jornada_dia == p.dia and (p.reloj - reloj) % 1440 == 480
 
 
-def test_un_turno_entero_con_las_teclas_cobra_y_da_practica(robot):
+def test_un_turno_entero_con_las_teclas_cobra_y_da_practica(robot, monkeypatch):
     p = _partida(robot)
     l = _ir(robot, p, "taller_chispas")
     _entrar(robot, p, l)
     random.seed(7)
+    # Este caso completa dos reparaciones; las negativas se prueban por separado.
+    monkeypatch.setattr(T, "CLIENTES", [next(c for c in T.CLIENTES if c["clase"] == "normal")])
     _elegir(robot, "Trabajar aquí de mecánico")
     pant = robot.app.pila[-1]
     assert isinstance(pant, MT.PantallaTaller) and pant.a_salvo and p.j.jornada_dia == p.dia
@@ -137,7 +139,7 @@ def test_un_turno_entero_con_las_teclas_cobra_y_da_practica(robot):
             if t.tarea:
                 t.tarea = None
             robot.tecla(pygame.K_RETURN)
-        _reparar_entero(robot, t, pant)
+        assert _reparar_entero(robot, t, pant)
     t.tarea = None
     robot.tecla(pygame.K_RETURN)                                 # ya no quedan coches: se acaba el turno
     assert pant not in robot.app.pila and t.terminado
@@ -356,13 +358,15 @@ def _mi_taller(p, lugar="taller_chispas"):
     return l
 
 
-def test_tu_taller_en_persona_cobra_tu_y_gana_fama(robot):
+def test_tu_taller_en_persona_cobra_tu_y_gana_fama(robot, monkeypatch):
     p = _partida(robot)
     l = _ir(robot, p, "taller_chispas")
     _mi_taller(p)
     assert T.es_mio(p, l)
     _entrar(robot, p, l)
     assert any(t.startswith("Abrir hoy tu taller y reparar en persona") for t in _textos(robot))
+    # Este caso repara un coche aceptado: los clientes con prisa o violentos pueden irse.
+    monkeypatch.setattr(T, "CLIENTES", [next(c for c in T.CLIENTES if c["clase"] == "normal")])
     _elegir(robot, "Abrir hoy tu taller")
     pant = robot.app.pila[-1]
     t = pant.turno
@@ -374,10 +378,12 @@ def test_tu_taller_en_persona_cobra_tu_y_gana_fama(robot):
         t.coche = None
         t.atendidos = 0
         t.nuevo_coche()
-    _reparar_entero(robot, t, pant)
+    assert _reparar_entero(robot, t, pant)
+    assert t.hechos == t.contentos == 1 and t.errores == 0
     t.tarea = None
     robot.tecla(pygame.K_RETURN)
     assert pant not in robot.app.pila and p.j.dinero > dinero and p.tal_fama(l) != fama
+    assert p.tal_fama(l) == fama + T.AJ("fama_contento")
     assert "Hoy ya has llevado" in p.tal_motivo_turno(l)
 
 

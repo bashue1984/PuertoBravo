@@ -2015,7 +2015,7 @@ def test_la_documentacion_lo_cuenta(robot):
     from juego import ayuda
     textos = " ".join(str(x) for x in ayuda.__dict__.values() if isinstance(x, (str, list, tuple, dict)))
     assert "Vida, reputación y consecuencias" in textos
-    readme = open(os.path.join(rutas.base(), "README.md"), encoding="utf-8").read()
+    readme = open(os.path.join(rutas.base(), "README_es.md"), encoding="utf-8").read()
     assert "honrado.py" in readme
     # nadie del foro, ni tecnicismos, en lo que lee el jugador
     for doc in (manual.split("Vida, reputación y consecuencias", 1)[1][:20000], v171):

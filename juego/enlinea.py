@@ -144,7 +144,7 @@ def _mundo_servidor():
 
     El servidor no trae esto de fábrica atado a una versión: se lo da el juego. Así un mismo servidor vale para las
     versiones que vayan saliendo, sin tener que actualizarlo."""
-    from . import VERSION
+    from . import VERSION_BASE as VERSION
     datos = M.cargar_datos(traducir=False)
     mapas = M.crear_mapas(datos)
     out = {"version": VERSION, "huella": huella_datos(datos), "mapas": {}, "armas": {}, "modelos": {}, "misiones": {}}

@@ -78,8 +78,10 @@ def menu_quiosco(p, l, portada="", de_siempre=None):
             out.append(Opcion(tr("Comprar el {nombre} de hoy: {euros} euros").format(nombre=p.pe_nombre(), euros=PE.AJ.entero("precio")), lambda: _comprar_y_leer(p),
                               callado=True, ayuda=tr("Lo que pasó ayer en la ciudad, por secciones. Se queda en el móvil para releerlo.")))
         if p.truco("noticias_mundo"):
-            from . import trucos_mundo
-            out.append(Opcion(tr("Comprar El Faro de hoy: {precio} euros").format(precio=trucos_mundo.AJ.entero("periodico_precio")), lambda: trucos_mundo.comprar_faro(p),
+            from . import trucos_mundo, world_news
+            out.append(Opcion(lambda: (tr("Leer El Faro de hoy, ya comprado") if world_news.purchased(p) else
+                                       tr("Comprar El Faro de hoy: {precio} euros").format(precio=trucos_mundo.AJ.entero("periodico_precio"))),
+                              lambda: trucos_mundo.comprar_faro(p),
                               ayuda=tr("Lo que ha pasado de verdad en tu partida, con el truco de las noticias.")))
         out.append(Opcion(tr("Hablar con la redacción: tapar o airear una noticia"), lambda: menu_redaccion(p),
                           ayuda=tr("Pagas para que mañana no salga lo tuyo, o para que salga algo contra otro, con su efecto en la ciudad.")))

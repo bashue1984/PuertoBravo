@@ -128,7 +128,8 @@ def clase_de(p, l):
     for c in clases(p):
         if l.id not in (c.get("excepto") or []) and l.tipo in (c.get("tipos_lugar") or []):
             return c
-    return None
+    from . import sucesion_laboral
+    return sucesion_laboral.clase_generica(p, l)
 
 
 def base(p, l):
@@ -270,7 +271,7 @@ def elegir_modo(p, l, antes=None):
 
 def cambiar_modo(p, l, modo):
     e = estado(p, l)
-    if not e or modo not in MODOS:
+    if not e or modo not in MODOS or e.get("sucesion") and modo != "propio":
         return
     e["modo"] = modo
     e["visto"] = p.dia
@@ -641,7 +642,7 @@ def sacar_alijo(p, l):
     a = e.setdefault("alijo", {})
     n = 0
     for s, c in list(a.items()):
-        cabe = min(c, p.hueco_mercancia())
+        cabe = min(c, p.hueco_mercancia(c))
         if cabe <= 0:
             break
         j.sustancias[s] = j.sustancias.get(s, 0) + cabe
@@ -851,7 +852,7 @@ def compradores(p):
 
 def modelos_de(p, l):
     marcas = l.get("modelos")
-    return [mo for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and not mo.get("vuela") and (not marcas or mo["id"] in marcas)]
+    return [mo for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and not mo.get("vuela") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas)]
 
 
 def margen_pct(e):
@@ -1188,9 +1189,10 @@ def menu_local(p, l):
                              ayuda=tr("Cobras y se acaba todo.")),
                       Opcion(tr("Rechazar su oferta"), h(rechazar_oferta), callado=True, ayuda=tr("Sigue siendo tuyo, pero le guardará más rencor y puede sabotearlo."))]
         otro = "propio" if e["modo"] == "tributo" else "tributo"
-        lista.append(Opcion(tr("Pasar a llevarlo tú") if otro == "propio" else tr("Dejar que {dueno} lo lleve y te pague tributo").format(dueno=e["dueno"]),
-                            lambda: (cambiar_modo(p, l, otro), m.refrescar(False)), callado=True,
-                            ayuda=tr("Cambia entre cobrar tributo, sin hacer nada, y llevarlo tú, que da más pero hay que atenderlo.")))
+        if not e.get("sucesion"):
+            lista.append(Opcion(tr("Pasar a llevarlo tú") if otro == "propio" else tr("Dejar que {dueno} lo lleve y te pague tributo").format(dueno=e["dueno"]),
+                                lambda: (cambiar_modo(p, l, otro), m.refrescar(False)), callado=True,
+                                ayuda=tr("Cambia entre cobrar tributo, sin hacer nada, y llevarlo tú, que da más pero hay que atenderlo.")))
         if e["modo"] == "propio":
             if c.get("concesionario"):
                 lista.append(Opcion(tr("La exposición: comprar coches, traer robados, el margen y atender"), lambda: menu_concesionario(p, l),
@@ -1228,7 +1230,11 @@ def menu_local(p, l):
             lista.append(Opcion(tr("Esconderte en la trastienda"), h(esconderse), callado=True,
                                 ayuda=tr("Con la policía detrás, tu gente te esconde. Cuantas más estrellas, más difícil. Si sale mal, sales a la calle.")))
         from . import ceder
-        if ceder.activo(p):                                      # devolverlo como está, con su gente, y con su recompensa (issue 74, ceder.py)
+        if e.get("sucesion"):
+            from . import sucesion_laboral
+            lista.append(Opcion(tr("Renunciar a la gestión de este centro"), h(sucesion_laboral.renunciar), callado=True,
+                                ayuda=tr("Dejas de dirigirlo y de cobrar sus ingresos. No revive el jefe ni se puede reclamar otra vez la misma herencia.")))
+        elif ceder.activo(p):                                      # devolverlo como está, con su gente, y con su recompensa (issue 74, ceder.py)
             from . import menus_mejoras
             lista.append(menus_mejoras.opcion_ceder(p, l, al_ceder=lambda: app.cerrar(m) if m in app.pila else None))
         else:
@@ -1274,7 +1280,8 @@ def opciones_lugar(p, l, menu):
     if not isinstance(menu, Menu) or menu is p:
         return
     j = p.j
-    extra = []
+    from . import sucesion_laboral
+    extra = sucesion_laboral.opciones_lugar(p, l)
     mo = dependiente.mostrador_de(p, l, empleo=True)
     if mo and not es_tomado(p, l) and l.id not in j.propiedades:
         nombre = mo.get("nombre", tr("dependiente"))

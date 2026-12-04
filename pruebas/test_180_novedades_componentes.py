@@ -5,7 +5,7 @@ import sys
 
 import pygame
 
-from juego import componentes as C
+from juego import componentes as C, edicion_comunidad as E
 
 URL = "https://ejemplo.invalid/componentes/componentes.json"
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -18,7 +18,13 @@ def _comp(**k):
                        {"version": 3, "juego": "1.8.0", "texto": "Arreglado el final.", "textos": {"en": "The ending is fixed."}},
                        {"version": "mal"}, "nada"]}
     d.update(k)
-    return C.Componente(d, URL, "servidor")
+    url = URL
+    # Las notas usan el canal permitido de esta edición; aquí no se consulta la red.
+    if E.activa():
+        url = E.BASE_URL + C.ARCHIVO
+        if "url" not in k:
+            d["url"] = E.BASE_URL + d["file"]
+    return C.Componente(d, url, "servidor")
 
 
 def test_el_componente_lee_sus_novedades_de_la_mas_nueva_a_la_mas_antigua():

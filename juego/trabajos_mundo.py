@@ -330,13 +330,14 @@ class TrabajosMundo:
     def tm_apuntar_hoy(self, que):
         self.tm()["hoy"][que] = self.dia
 
-    def tm_cobrar(self, euros, tipo, clave_turno):
+    def tm_cobrar(self, euros, tipo, clave_turno, *, base_pension=None):
         """Cobra un trabajo de estos: el dinero, el rango del oficio, el turno del contrato fijo y el prestigio."""
         euros = int(max(0, euros))
         if euros:
             self.dar_dinero(euros)
         self.j.stats["servicios"] = self.j.stats.get("servicios", 0) + 1
-        self.servicio_hecho(tipo, NOMBRE_TRABAJO.get(tipo, tr("trabajador[|a]")))
+        self.servicio_hecho(tipo, NOMBRE_TRABAJO.get(tipo, tr("trabajador[|a]")),
+                            base_pension=euros if base_pension is None else max(0, min(euros, int(base_pension))))
         self.hon_turno("jornada:" + clave_turno)
         return euros
 

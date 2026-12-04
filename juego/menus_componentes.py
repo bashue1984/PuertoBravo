@@ -1,6 +1,7 @@
 """Opciones, Actualizaciones, Componentes: idiomas, voces, documentación, packs de sonidos y mods sueltos.
 
-Se buscan en la misma fuente que las versiones del juego (componentes.py) y se instalan sin cerrar el juego. La lista
+Se buscan en la misma fuente que las versiones del juego (componentes.py). Los datos se instalan sin cerrar el juego;
+los lotes de voces del juego compilado se comprueban primero y se instalan entre un cierre y un reinicio. La lista
 solo trae lo que hay que hacer: los componentes que no tienes y los que tienen una versión nueva; lo que ya trae el juego
 o ya instalaste, al día, no sale. Si no hay nada, se dice y no se abre ninguna lista. Intro instala o actualiza el elegido,
 e «Instalar todo» los pone todos de una vez. Al arrancar, si está activado, se mira si hay componentes nuevos y se avisa.
@@ -246,11 +247,30 @@ def elegir_categorias(app, al_cambiar=None):
 
 def instalar(app, cuales, publicados=None):
     """Instala uno o varios componentes, uno tras otro, con su progreso. Al terminar dice qué ha quedado y si hay que reiniciar."""
+    cuales = list(cuales)
+    if not cuales:
+        app.decir(tr("No se ha instalado nada."), True)
+        return
     estado = {"hechos": [], "reiniciar": False}
     while publicados is not None and app.pila and getattr(app.pila[-1], "es_componentes", False):
         app.cerrar(app.pila[-1])          # la lista (y la categoría) se rehacen al terminar, con lo que quede: no se vuelve a leer la de antes
 
+    def cancelar_preparacion():
+        from . import componentes_reinicio as R
+        try:
+            R.cancelar(estado["plan"])
+        except Exception:
+            registro.excepcion("componentes", "No se pudo apuntar la cancelación del lote preparado")
+
     def trabajo(tarea):
+        estado["tarea"] = tarea
+        from . import componentes_reinicio as R
+        if R.necesita(cuales):
+            def progreso(hecho, total):
+                tarea.estado = texto_progreso(hecho, total)
+            tarea.decir(tr("Este lote incluye voces. Primero se descarga y comprueba; después el juego se cierra, lo instala y vuelve a abrirse."))
+            estado["plan"] = R.preparar(cuales, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app))
+            return estado
         for i, c in enumerate(cuales, 1):
             if tarea.cancelada:
                 break
@@ -266,6 +286,12 @@ def instalar(app, cuales, publicados=None):
         return estado
 
     def fin(r, error):
+        if estado.get("terminada"):
+            return
+        estado["terminada"] = True
+        if estado.get("plan") and getattr(estado.get("tarea"), "cancelada", False):
+            cancelar_preparacion()
+            error = C.A.Cancelado(tr("Descarga cancelada."))
         hechos = estado["hechos"]
         if estado.get("sonidos"):
             try:
@@ -273,9 +299,27 @@ def instalar(app, cuales, publicados=None):
             except Exception:
                 registro.excepcion("componentes", "No se pudieron recargar los sonidos tras instalar un pack")
         if error is not None:
-            app.son("error")
+            if not isinstance(error, C.A.Cancelado):
+                app.son("error")
             motivo = str(error) if isinstance(error, C.A.ErrorActualizacion) else tr("No se pudo instalar el componente.")
             app.decir(" ".join(hechos + [motivo]), True)
+            return
+        if estado.get("plan"):
+            from . import componentes_reinicio as R
+            if app.pruebas:
+                cancelar_preparacion()
+                app.decir(tr("Los componentes están descargados y comprobados. En las pruebas no se ejecuta la instalación ni se reinicia el juego."), True)
+                return
+            try:
+                R.lanzar(estado["plan"])
+            except Exception:
+                cancelar_preparacion()
+                registro.excepcion("componentes", "No se pudo iniciar la instalación de componentes con el juego cerrado")
+                app.son("error")
+                app.decir(tr("No se pudo iniciar la instalación de componentes. El juego sigue abierto y los archivos instalados no han cambiado. Puedes volver a intentarlo desde Componentes."), True)
+                return
+            app.decir(tr("Los componentes están descargados y comprobados. El juego se cierra para instalarlos y volverá a abrirse si la instalación o la recuperación se verifica correctamente."), True)
+            app.salir()
             return
         app.son("guardado")
         fin_txt = tr(" Se nota la próxima vez que abras el juego.") if estado["reiniciar"] else ""
@@ -314,9 +358,14 @@ def paso(app):
     app.son("evento")
     publicados = getattr(app, "comp_publicados", None)
     cuales = pendientes(app, publicados) if publicados else []
+    from . import componentes_reinicio as R
+    permitidos = R.bloqueados(cuales)
+    bloqueados = len(cuales) - len(permitidos)
+    cuales = permitidos
+    aviso = tr("Hay {n} componentes cuyo intento anterior no terminó correctamente. No se reintentan solos en este arranque; puedes revisarlos y volver a intentarlo desde Componentes.").format(n=bloqueados) if bloqueados else ""
     if app.cfg["comp_instalar_solo"] and cuales:                 # se instalan solos, pero solo de las categorías que te interesan
         registro.info("componentes", "Instalación sola al arrancar", n=len(cuales))
-        app.decir(tr("Hay componentes nuevos: {n}. Se instalan solos, como pediste en Opciones, Actualizaciones. Escape lo cancela.").format(n=len(cuales)))
+        app.decir((aviso + " " + tr("Hay componentes nuevos: {n}. Se instalan solos, como pediste en Opciones, Actualizaciones. Escape lo cancela.").format(n=len(cuales))).strip())
         instalar(app, cuales)
         return
-    app.decir(tr("Hay componentes nuevos: {n}. Puede ser un idioma, unas voces o un pack de sonidos. Están en Opciones, Actualizaciones, Componentes.").format(n=n))
+    app.decir((aviso + " " + tr("Hay componentes nuevos: {n}. Puede ser un idioma, unas voces o un pack de sonidos. Están en Opciones, Actualizaciones, Componentes.").format(n=n)).strip())

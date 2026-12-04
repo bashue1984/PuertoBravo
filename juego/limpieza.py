@@ -328,7 +328,7 @@ class Limpieza:
         if not self.cfg["limpieza_agua"] or not es_basura(pez):
             return False
         d = self.limpieza_estado()
-        if len(d["bolsa"]) >= AJ.entero("bolsa_max"):
+        if len(d["bolsa"]) >= self.limpieza_bolsa_capacidad():
             self.son("error", cat="interfaz")
             self.decir(AJ.frase("frases_bolsa_llena", nombre=pez["nombre"]), True)
             return True
@@ -337,7 +337,7 @@ class Limpieza:
         d["bolsa"].append({"n": pez["nombre"], "kg": round(kg, 2), "z": z["id"]})
         self.j.stats["basura_pescada"] = self.j.stats.get("basura_pescada", 0) + 1
         self.son("basura_bolsa", cat="interfaz")
-        self.decir(AJ.frase("frases_bolsa", nombre=pez["nombre"], n=len(d["bolsa"]), max=AJ.entero("bolsa_max")), True)
+        self.decir(AJ.frase("frases_bolsa", nombre=pez["nombre"], n=len(d["bolsa"]), max=self.limpieza_bolsa_tope_txt()), True)
         self._limpieza_quitar(z, kg)
         return True
 
@@ -513,6 +513,8 @@ class Limpieza:
             return
         if not t["piezas"]:
             return
+        if self.limpieza_recoger_todo():
+            return
         vel = abs(j.veh.vel) if j.veh else 0.0
         for q in list(t["piezas"]):
             d = math.hypot(q["x"] - x, q["y"] - y)
@@ -542,7 +544,27 @@ class Limpieza:
         if self.gps is None and t["piezas"]:
             self._limpieza_siguiente(t)
 
+    def limpieza_recoger_todo(self):
+        """Recoge una tanda ya activa; no mueve plazos, vertidos ni viajes."""
+        from .trucos_supervivencia import activo
+        t = self.trabajo
+        if (not activo(self, "recoger_hallazgos") or not t or t.get("tipo") != "limpieza"
+                or t.get("fase") == "zarpar" or t.get("mapa") != self.mundo.id or not t.get("piezas")):
+            return False
+        z = self.limpieza_zona_id(t.get("zona"))
+        if z is None:
+            return False
+        # El último objeto termina el trabajo por su camino normal,
+        # conservando kilos, primas y voluntariado, una sola vez.
+        for q in list(t["piezas"]):
+            if self.trabajo is not t or q not in t["piezas"]:
+                break
+            self._limpieza_recoger(t, z, q)
+        return True
+
     def _limpieza_recoger(self, t, z, q):
+        if self.trabajo is not t or q not in t["piezas"]:
+            return
         t["piezas"].remove(q)
         t["n"] += 1
         t["kilos"] = round(t["kilos"] + q["kg"], 2)
@@ -571,17 +593,22 @@ class Limpieza:
         self.app.son("mision_ok")
         fin = AJ.frase("frases_ronda_fin", zona=z["nombre"], kilos=kilos_txt(t["kilos"]))
         if t["pagado"]:
+            ordinaria = t["ganado"]
             prima = int(round(AJ("prima_ronda") * self.mult_trabajo("limpieza")))
             if prima:
                 t["ganado"] += prima
                 self.dar_dinero(prima, tr("Prima por la ronda completa"))
-            self.servicio_hecho("limpieza", NOMBRE_TRABAJO)
+            self.servicio_hecho("limpieza", NOMBRE_TRABAJO, base_pension=ordinaria)
         else:
             self.j.stats["buenas_acciones"] = self.j.stats.get("buenas_acciones", 0) + 1
             self.son("donativo", cat="interfaz")
             self.cambiar_ciudadania(AJ("voluntario_ronda"))
         self.limpieza_cambiar(z, 0.0)                                # que diga cómo queda el agua si ha cambiado de grado
         self.terminar_trabajo(self.limpieza_resumen(t, fin))
+        if not t.get("origen"):
+            from . import trucos_trabajos
+            trucos_trabajos.completado(self, "limpieza", {"zona": z["id"], "pagado": t["pagado"],
+                                                        "lugar": t.get("lugar"), "cuantas": t.get("cuantas"), "veh": self.j.veh})
 
     # ------------------------------------------------------------------ el balneario
     def _limpieza_balnearios(self, hablar=True):
@@ -654,10 +681,18 @@ class Limpieza:
                 out.append(AJ.frase("frases_radio_sucia", lugar=z["gente"], zona=z["nombre"]))
         return out
 
+    def limpieza_bolsa_capacidad(self):
+        from .trucos_supervivencia import capacidad
+        return capacidad(self, AJ.entero("bolsa_max"), len(self.limpieza_estado()["bolsa"]))
+
+    def limpieza_bolsa_tope_txt(self):
+        from .trucos_supervivencia import activo
+        return tr("sin límite") if activo(self, "capacidad_ilimitada") else str(AJ.entero("bolsa_max"))
+
     def limpieza_txt(self):
         d = self.limpieza_estado()
         kg = sum(_num(x.get("kg"), 0.0) for x in d["bolsa"])
-        return tr("El agua: {kilos} sacados. Bolsa de basura: {n} de {max}").format(kilos=kilos_txt(_num(self.j.stats.get("basura_kilos"), 0.0)), n=len(d["bolsa"]), max=AJ.entero("bolsa_max")) + \
+        return tr("El agua: {kilos} sacados. Bolsa de basura: {n} de {max}").format(kilos=kilos_txt(_num(self.j.stats.get("basura_kilos"), 0.0)), n=len(d["bolsa"]), max=self.limpieza_bolsa_tope_txt()) + \
             (" (" + kilos_txt(kg) + ")" if d["bolsa"] else "")
 
     # ------------------------------------------------------------------ la gente que tira basura

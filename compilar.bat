@@ -73,8 +73,19 @@ if errorlevel 1 (
     exit /b 1
 )
 
+rem El instalador de la comunidad usa un verificador nativo, sin PowerShell.
+echo Compilando el verificador de actualizaciones de la comunidad...
+".venv\Scripts\python.exe" herramientas\compilar_actualizador_comunidad.py --output "%D%\PuertoBravoActualizar.exe" --receipt "build\actualizador_comunidad.json"
+if errorlevel 1 (
+    echo ERROR: no se pudo compilar el verificador de actualizaciones.
+    pause
+    exit /b 1
+)
+
 echo Copiando la carpeta data junto a los ejecutables...
 xcopy /e /i /y /q "data\datos" "%D%\data\datos" >nul
+rem La edicion de la comunidad conserva su canal de actualizacion al recompilar las fuentes distribuidas.
+if exist "data\edicion_comunidad.json" copy /y "data\edicion_comunidad.json" "%D%\data\edicion_comunidad.json" >nul
 xcopy /e /i /y /q "data\docs" "%D%\data\docs" >nul
 rem Los idiomas: el catalogo de cada uno, legible para quien quiera revisar o hacer una traduccion
 xcopy /e /i /y /q "data\idiomas" "%D%\data\idiomas" >nul

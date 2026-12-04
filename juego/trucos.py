@@ -33,7 +33,14 @@ import random
 from .ajustes import Ajustes
 
 AJ = Ajustes("ajustes_trucos", {
-    "velocidad_inicial": 50, "velocidad_min": 10, "velocidad_max": 500, "espiritu_max": 100,
+    "obstaculos_max": 12, "obstaculos_radio": 3, "obstaculos_delante": 4, "obstaculos_explosion": 6, "obstaculos_dano": 80,
+    "lanzamiento_metros": 25, "lanzamiento_velocidad": 35,
+    "conflictos_radio": 60, "conflictos_escuadra": 3, "conflictos_inicio": 45, "conflictos_descanso": 180, "conflictos_noticias_max": 40,
+    "helicoptero_ataque_cada": 1.2, "helicoptero_ataque_dano": 12, "helicoptero_ataque_alcance": 120, "helicoptero_ataque_precision": 65,
+    "policia_rebelde_bajas": 3, "policia_rebelde_escalada": 2, "policia_rebelde_max": 4, "policia_rebelde_radio": 55,
+    "policia_rebelde_cada": 1.2, "policia_rebelde_dano_pct": 60,
+    "robo_dinero_min": 5, "robo_dinero_max": 70, "conversion_persona_euros": 1000,
+    "velocidad_inicial": 25, "velocidad_min": 0, "velocidad_max": 500, "espiritu_max": 100,
     "crecer_dano": 2, "crecer_salud": 1, "crecer_practica": 60, "comer_dano": 1, "comer_salud": 1, "comer_practica": 30,
     "contacto_metros": 2, "recoger_cada": 0.5, "aliados_metros": 120, "aliados_velocidad": 16,
     "mina_armado": 1, "mina_radio": 1.8, "mina_dano": 220, "mina_explosion": 7, "mina_metros_vehiculo": 12, "mina_testigos": 30,
@@ -45,6 +52,8 @@ AJ = Ajustes("ajustes_trucos", {
     "npc_sueldo_min": 40, "npc_sueldo_max": 160, "npc_comida": 15, "npc_estudio": 90, "npc_gimnasio": 25, "npc_negocio_pct": 12,
     "muerte_banda_metros": 40, "tienda_horas": 8,
 }, {
+    "noticias_policia_rebelde": [tr("{agente} ha atacado a {victima}; la policía busca al agente rebelde.")],
+    "policia_rebelde_armas": ["uzi", "escopeta", "fusil", "minigun"],
     "frases_marcada": [tr("Esta partida queda marcada con trucos: desde ahora no gana logros.")],
     "frases_prensa_llega": [tr("Se oye un helicóptero de la tele por encima: Canal Bravo sigue la persecución en directo."),
                             tr("Un helicóptero de la prensa se pone encima de la persecución. Te están sacando en directo.")],
@@ -70,6 +79,24 @@ AJ = Ajustes("ajustes_trucos", {
 # servidor que deja solo los que no dan ventaja). Los datos pueden bajarlo, nunca subirlo.
 I, A, M = "interruptor", "accion", "menu"
 TIPOS = {
+    "inmunidad_equipo_especial": (I, "solo"), "chaff_permanente": (I, "solo"),
+    "inmortal": (I, "solo"), "inmunidad_enfermedades": (I, "solo"),
+    "envejecimiento_instantaneo": (I, "solo"), "plaga_instantanea": (A, "solo"),
+    "misiones_continuas": (I, "solo"),
+    "nitro_infinito": (I, "solo"), "obstaculos_jugador": (I, "solo"),
+    "colocar_pinchos": (A, "solo"), "colocar_barrera": (A, "solo"), "quitar_obstaculos": (A, "solo"),
+    "ataques_manuales_libres": (I, "solo"), "pasos_manuales_libres": (I, "solo"),
+    "armas_arrojadizas": (I, "solo"), "alcance_mapa": (I, "solo"),
+    "helicopteros_ataque": (I, "solo"), "enemigos_priorizan_policia": (I, "solo"),
+    "guerras_entre_bandas": (I, "solo"), "policias_rebeldes": (I, "solo"), "directos_portatiles": (I, "solo"),
+    "vehiculos_delincuentes": (I, "solo"),
+    "robar_agresores": (I, "solo"), "robar_objetivo": (I, "solo"),
+    "aire_infinito": (I, "solo"), "capacidad_ilimitada": (I, "solo"),
+    "recoger_hallazgos": (I, "solo"), "detector_tesoro": (I, "solo"),
+    "negocios_preferidos": (I, "solo"),
+    "dia_marmota": (I, "solo"), "practicar_al_perder": (I, "solo"),
+    "explorar_recintos_justicia": (I, "solo"),
+    "detonar_vehiculo_al_tocar": (I, "solo"), "choque_explosivo": (I, "solo"),
     # dinero y objetos
     "dar_dinero": (A, "amigos"), "dar_banco": (A, "amigos"), "soltar_maletin": (A, "amigos"), "dar_arma": (M, "amigos"),
     "todas_las_armas": (A, "amigos"), "llenar_municion": (A, "personaje"), "dar_botiquines": (A, "amigos"), "dar_ganzuas": (A, "amigos"),
@@ -88,13 +115,14 @@ TIPOS = {
     # combate y gente
     "eliminar_al_contacto": (I, "amigos"), "devolver_disparos": (I, "amigos"), "armas_desde_vehiculo": (I, "amigos"), "armas_gimnasio": (I, "amigos"),
     "vehiculos_aliados": (I, "solo"), "categorias_objetivo": (I, "servidor"), "elegir_categoria_objetivo": (M, "servidor"),
+    "bugs_protegidos": (I, "solo"),
     "categorias_atraco": (I, "amigos"), "elegir_categoria_atraco": (M, "amigos"), "minas": (I, "solo"), "minas_vehiculos": (I, "solo"),
     "minas_teletransporte": (I, "solo"), "armas_incendio": (I, "solo"), "eliminar_hostiles": (A, "solo"), "pacificar": (A, "solo"),
     "personas_cercanas": (M, "solo"), "hacer_aparecer": (M, "solo"), "quitar_caidos": (A, "solo"), "despejar_civiles": (A, "solo"),
     # vehículos
     "reparar_vehiculo": (A, "servidor"), "llenar_combustible": (A, "servidor"), "quitar_averias": (A, "servidor"), "mejoras_al_maximo": (A, "amigos"),
     "traer_vehiculo": (M, "amigos"), "vehiculos_cercanos": (M, "solo"), "ajustar_vehiculo": (M, "amigos"), "hacer_mio": (A, "amigos"),
-    "explotar_fijado": (A, "solo"), "limpiar_trafico": (A, "solo"), "vender_vehiculo": (A, "solo"), "vehiculo_indestructible": (I, "personaje"),
+    "explotar_fijado": (A, "solo"), "limpiar_trafico": (A, "solo"), "vender_vehiculo": (A, "solo"), "convertir_vehiculo": (I, "solo"), "vehiculo_indestructible": (I, "personaje"),
     "combustible_infinito": (I, "servidor"), "volar_con_cualquiera": (I, "solo"), "entrar_en_cualquiera": (I, "solo"),
     "edificios_desde_vehiculo": (I, "servidor"), "piloto_barcos": (I, "servidor"), "piloto_aviones": (I, "servidor"), "mercado_vehiculos": (I, "solo"),
     # mundo y tiempo
@@ -296,6 +324,23 @@ class Trucos:
         return tr("{nombre}: puesto.").format(nombre=t["nombre"])
 
     def _truco_al_poner(self, ident):
+        if ident == "vehiculo_indestructible" and self.j.veh is not None:
+            from . import realismo_vehiculos
+            realismo_vehiculos.al_subir(self, self.j.veh)
+        if ident == "obstaculos_jugador":
+            from . import trucos_obstaculos
+            trucos_obstaculos.sincronizar(self)
+        if ident == "nitro_infinito":
+            from . import tuneo
+            tuneo.mantener_nitro(self)
+        if ident in ("sin_necesidades", "aire_infinito"):
+            from . import trucos_supervivencia as TS
+            (TS.necesidades if ident == "sin_necesidades" else TS.aire)(self)
+        elif ident == "negocios_preferidos":
+            for mapa in self.mapas.values():
+                for lugar in mapa.lugares.values():
+                    if lugar.id in self.j.propiedades and (lugar.tipo == "negocio" or lugar.get("ingresos", 0)):
+                        self.hon_emp(lugar)
         if ident == "sin_busqueda" and (self.j.estrellas or self.j.puntos_busqueda):
             self.limpiar_busqueda()
         elif ident == "ultima_casa_y_tienda":
@@ -306,6 +351,9 @@ class Trucos:
             self.truco_crecer_sincronizar()
 
     def _truco_al_quitar(self, ident):
+        if ident == "obstaculos_jugador":
+            from . import trucos_obstaculos
+            trucos_obstaculos.sincronizar(self)
         if ident in ("crecer_con_bajas", "comer_saciado"):
             self.truco_crecer_sincronizar()
         elif ident == "vehiculos_aliados":
@@ -415,23 +463,43 @@ class Trucos:
             self.j.hab[k] = float(self.j.hab.get(k, 0.0)) + practica
         self.truco_crecer_sincronizar()
 
-    def truco_golpe(self, p, dano, atropello=False):
+    def truco_golpe(self, p, dano, atropello=False, crecimiento_aplicado=False):
         """El daño que haces a alguien, cambiado por los trucos: crecer, el Espíritu y los atropellos. Devuelve el daño."""
         d = getattr(self.j, "trucos", None)
-        if not d or not d.get("activos") or p.muerto:
+        if not d or not d.get("activos") or p.muerto or dano <= 0:
             return dano
         enemigo = not getattr(p, "inofensivo", False) and (getattr(p, "deportivo", False) or p.hostil or p.tipo in ("enemigo", "banda"))
         if atropello and self.truco("atropellos_letales") and p.tipo in ("enemigo", "banda", "policia"):
             return max(dano, p.salud + 1)
         if not enemigo or p.tipo in ("aliado", "perro", "civil"):
             return dano
-        if dano > 0:
+        if dano > 0 and not crecimiento_aplicado:
             dano += self.truco_bonus()[0]
         if self.truco("espiritu_letal") and self.truco_espiritu() >= AJ("espiritu_max"):
             dano = max(dano, p.salud + 1)
         if self.truco("espiritu_vampiro") and dano > 0:
             d["espiritu"] = round(min(AJ("espiritu_max"), self.truco_espiritu() + min(dano, max(0.0, p.salud))), 2)
         return dano
+
+    def truco_golpe_vehiculo(self, v, dano, crecimiento_aplicado=False):
+        """Solo lo llama un impacto real de tu arma, nunca un choque ni un disparo enemigo."""
+        if dano <= 0 or v.muerto or v is self.j.veh:
+            return dano
+        if not crecimiento_aplicado and (self.truco("crecer_con_bajas") or self.truco("comer_saciado")):
+            dano += self.truco_bonus()[0]
+        if not self.truco("espiritu_letal") or self.truco_espiritu() < AJ("espiritu_max"):
+            return dano
+        enemigo = v.hostil or any(not q.muerto and q.hostil and q.tipo not in ("civil", "aliado", "perro")
+                                  and not getattr(q, "inofensivo", False) and not getattr(q, "deportivo", False)
+                                  for q in getattr(v, "pasajeros", ()))
+        return max(dano, v.salud + 1) if enemigo else dano
+
+    def truco_explosion(self, e):
+        """Una copia del daño base: crecimiento una vez, antes de atenuar por distancia."""
+        if (e.get("crecimiento_aplicado") or e.get("dano", 0) <= 0
+                or not (self.truco("crecer_con_bajas") or self.truco("comer_saciado"))):
+            return e
+        return dict(e, dano=e["dano"] + self.truco_bonus()[0], crecimiento_aplicado=True)
 
     def truco_baja(self, p):
         """Has abatido a alguien: con el truco de crecer, creces."""
@@ -463,7 +531,8 @@ class Trucos:
         if self.truco("concentracion_infinita"):
             self.j.foco = 100.0
         if self.truco("velocidad_mundo"):
-            return dt * max(AJ("velocidad_min"), min(AJ("velocidad_max"), _num(self.tru().get("velocidad"), AJ("velocidad_inicial")))) / 100.0
+            from .trucos_tiempo import porcentaje
+            return dt * porcentaje(self) / 100.0
         # la velocidad del juego como ayuda (1.8.3, accesibilidad.py): el mismo cálculo, pero solo hacia abajo y sin marcar la partida
         from .accesibilidad import factor_mundo
         return dt * factor_mundo(self)
@@ -486,6 +555,9 @@ class Trucos:
         """Un enemigo te dispara: con el truco, el disparo vuelve a él. Devuelve True si ha vuelto."""
         if not self.truco("devolver_disparos") or tirador.muerto:
             return False
+        from . import trucos_robo
+        if trucos_robo.local(self) and not trucos_robo.antes_de_devolver(self, tirador):
+            return False
         self.son("bala_impacto", xy=(tirador.x, tirador.y), ref=10, maxd=150)
         self.danar_persona(tirador, float(a.get("dano", 10)))
         return True
@@ -496,16 +568,18 @@ class Trucos:
             return None
         from .entidades import Vehiculo
         cat = self.tru().get("cat_objetivo", "enemigos")
+        from . import trucos_armas
+        mapa = trucos_armas.activo(self, "alcance_mapa")
         x, y = self.pos()
         if cat == "enemigos":
             return None
         if cat == "mision":
-            lista = [q for q in self.personas if not q.muerto and q.tag in ("objetivo", "mision", "evento") and q.dist(x, y) < 250]
+            lista = [q for q in self.personas if not q.muerto and q.tag in ("objetivo", "mision", "evento") and (mapa or q.dist(x, y) < 250)]
             lista += [v for v in self.vehiculos if not v.muerto and v.tag == "objetivo" and v is not self.j.veh]
         elif cat == "personas":
-            lista = [q for q in self.personas if not q.muerto and q.dist(x, y) < 90]
+            lista = [q for q in self.personas if not q.muerto and (mapa or q.dist(x, y) < 90)]
         elif cat == "vehiculos":
-            lista = [v for v in self.vehiculos if not v.muerto and v is not self.j.veh and v.dist(x, y) < 150 and isinstance(v, Vehiculo)]
+            lista = [v for v in self.vehiculos if not v.muerto and v is not self.j.veh and (mapa or v.dist(x, y) < 150) and isinstance(v, Vehiculo)]
         else:
             return []                                                    # los objetos van por el GPS (truco_fijar_objeto)
         lista.sort(key=lambda e: e.dist(x, y))
@@ -524,6 +598,8 @@ class Trucos:
         self.tru()["i_objeto"] = i
         o = lista[i]
         self.fijar_gps(o.x, o.y, o.nombre, callar=True)
+        self.gps["cosa"] = o
+        self.objetivo = None
         self.decir(tr("Objeto marcado en el GPS: ") + self.situar(o.x, o.y, o.nombre) + tr('. {n} en total.').format(n=len(lista)), True)
         return True
 
@@ -567,11 +643,15 @@ class Trucos:
         """La F con un vehículo fijado lejos: te sube a él. Devuelve True si se ha encargado."""
         from .entidades import Vehiculo
         o = self.objetivo
+        if not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
+            gps = self.gps or {}
+            o = gps.get("sigue") or gps.get("cosa")
         if not self.truco("entrar_en_cualquiera") or not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
             return False
         if self.j.veh is not None:
             self.salir_vehiculo(forzado=True)
-        if getattr(o, "pasajeros", None):                        # quien iba dentro se baja, como al llegar (conduccion.py)
+        from . import realismo_vehiculos
+        if getattr(o, "pasajeros", None) and not realismo_vehiculos.consentimiento(self, o):
             self.bajar_enemigos(o)
         o.cerrado = False
         o.vel = 0.0
@@ -592,15 +672,15 @@ class Trucos:
 
     # ------------------------------------------------------------------ enganches: mundo
     def truco_u(self):
-        """La U a pie con el truco del teletransporte. Devuelve True si se ha encargado."""
-        if not self.truco("teletransporte_u") or self.j.veh:
+        """Mayúsculas U, a pie o dentro de un vehículo. True si se ha encargado."""
+        if not self.truco("teletransporte_u"):
             return False
         try:
             texto = _ir_al_objetivo(self)
-        except _NoSePuede as e:                                  # sin nada fijado ni destino: se dice, no se cierra el juego (foro, 1.8.2)
+        except _NoSePuede as e:
             self.app.son("error")
             self.decir(str(e), True)
-            return True
+            return True                                         # no empieza un paseo ni da media vuelta al fallar
         self.trucos_usar()
         self.decir(texto, True)
         return True
@@ -622,26 +702,14 @@ class Trucos:
         """¿Se salva el barrio que ibas a perder? Con el truco, sí, salvo que hayas caído a manos de una banda."""
         if not self.truco("territorios_protegidos"):
             return False
-        if self.tru().get("muerte_banda") == self.dia:
-            return False
         self.son("truco_accion", cat="interfaz")
         self.decir(tr("Tus barrios aguantan: nadie te los quita mientras no caigas a manos de una banda."))
         return True
 
     def truco_guerra_se_va(self):
         """Te vas de una guerra de barrio (cambias de localidad o te detienen): con el truco, queda pendiente."""
-        g = getattr(self, "guerra", None)
-        if not g or not getattr(self.j, "trucos", None):
-            return
-        if self.j.salud <= 0:                                    # has caído en la pelea: eso sí cuenta como derrota
-            self.tru()["muerte_banda"] = self.dia
-            return
-        if not self.truco("guerras_persistentes") or g.get("tipo") == "pelea" or not g.get("barrio"):
-            return
-        self.tru()["guerra"] = {"mapa": self.mundo.id, "barrio": g["barrio"], "nombre": g.get("nombre", ""), "banda": g.get("banda") or "",
-                                "defensa": g.get("tipo") == "defensa", "dia": self.dia}
-        from . import trucos_mundo
-        trucos_mundo.noticia(self, "noticias_guerra", barrio=g.get("nombre", ""))
+        from . import guerras_persistentes
+        return guerras_persistentes.guardar(self)
 
     def truco_opciones_negocio(self, l, Opcion, cerrar):
         from . import trucos_mundo
@@ -663,15 +731,20 @@ class Trucos:
         d["salud_aplicada"] = 0
         d["marcada"] = True
         d["avisado"] = True
+        from . import world_news, tienda_portatil
+        world_news.carry_over(self, viejo)
+        tienda_portatil.carry_over(self, viejo)
         self.truco_crecer_sincronizar()
         return tr("Te llevas también tus títulos, la universidad, las mejoras de tus negocios y lo ganado con los trucos. La partida sigue marcada con trucos.")
 
     def trucos_noticias(self):
         """Lo que ha pasado en tu partida, para la radio y el informativo de la tele (con el truco de las noticias)."""
+        from . import desapariciones_noticias
+        propias = desapariciones_noticias.titulares(self, 2)
         if not self.truco("noticias_mundo"):
-            return []
+            return propias[:3]
         from . import trucos_mundo
-        return trucos_mundo.titulares(self, 2)[:3]
+        return list(dict.fromkeys(propias + trucos_mundo.titulares(self, 2)))[:3]
 
     # ------------------------------------------------------------------ cada fotograma y cada día
     def actualizar_trucos(self, dt):
@@ -712,14 +785,36 @@ def _ir_al_objetivo(p):
         nombre = p.gps.get("nombre") or tr("el destino")
     else:
         raise _NoSePuede(tr("No tienes nada fijado con la Q ni ningún destino en el GPS."))
-    if hasattr(p, "parar_paseo"):
-        p.parar_paseo()
     v = p.j.veh
-    if v is not None and (v.modelo.get("vuela") or p.mundo.transitable(x, y)):
-        v.x, v.y = (x, y) if v.modelo.get("vuela") else p.mundo.punto_libre(x, y)
+    if v is not None:
+        if v.modelo.get("vuela"):
+            destino = (x, y)                                   # conserva la fase y la altura de vuelo
+        elif v.modelo.get("barco"):
+            agua = p.mundo.transitable(x, y) if p.mundo.tipo == "mar" else p.mundo.superficie(x, y) == "agua"
+            if not agua:
+                raise _NoSePuede(tr("Ese destino no está en el agua. El barco se queda contigo donde está."))
+            destino = (x, y)
+        elif p.mundo.transitable(x, y):
+            destino = p.mundo.punto_libre(x, y)
+        else:
+            raise _NoSePuede(tr("No hay sitio para el vehículo en ese destino. Sigues dentro, en el mismo lugar."))
+        v.x, v.y = destino
+        p.j.x, p.j.y = destino
         v.vel = 0.0
+        v.aviso_cruce = None
+        v._truco_ruta_clave = None
+        for q in p.personas:
+            if p._va_contigo(q) or q in (getattr(v, "pasajeros", None) or []):
+                q.x, q.y = destino
+        remolque = getattr(v, "remolque", None)
+        if remolque is not None and not remolque.muerto:
+            p._vc_poner_detras(v, remolque)
+        if v.canal is not None:
+            v.canal.mover(*destino)
     else:
         p.teletransportar(x, y)
+    if hasattr(p, "parar_paseo"):
+        p.parar_paseo()
     p.son("teletransporte", cat="interfaz")
     p.cruce_act = p.mundo.cruce(*p.pos())
     p.lugar_act = p.lugar_cercano(7)
@@ -755,9 +850,13 @@ def _armas_de_verdad(p):
 
 
 def _a_todas_las_armas(p, t):
+    from .defensa_propia import local
     n = cantidad(t, 200)
     nuevas = 0
-    for a in _armas_de_verdad(p):
+    armas = p.armas_d.values() if local(p) else _armas_de_verdad(p)
+    for a in armas:
+        if a.get("id") == "punos":
+            continue
         if a["id"] in p.j.armas:
             continue
         nuevas += 1
@@ -765,7 +864,7 @@ def _a_todas_las_armas(p, t):
         p.j.armas[a["id"]] = {"cargador": cap, "reserva": max(n, cap * 4) if a.get("tipo") in ("fuego", "explosivo") else 0}
     if not nuevas:
         raise _NoSePuede(tr("Ya tienes todas las armas."))
-    return tr("Tienes {n} armas nuevas, con su munición. La I las recorre.").format(n=nuevas)
+    return tr("Tienes {n} armas nuevas, con su munición. Abre I y elige Armas.").format(n=nuevas)
 
 
 def _a_llenar_municion(p, t):
@@ -973,6 +1072,9 @@ def _a_reparar_vehiculo(p, t):
 def reparar(v):
     v.salud = float(v.salud_max)
     v.ardiendo = -1.0
+    for key in ("_world_fire_attached", "_world_fire_owner", "_world_fire_blame", "_world_fire_exploded", "_gp_causa", "_tr_alcance_area"):
+        v.__dict__.pop(key, None)
+    v.__dict__.pop("_tr_obstaculo_proteccion", None)
     if getattr(v, "fuego", None) is not None:
         v.fuego.parar()
         v.fuego = None
@@ -1039,24 +1141,11 @@ def _a_limpiar_trafico(p, t):
 
 
 def _a_vender_vehiculo(p, t):
-    v = p.j.veh
-    if v is None:
-        raise _NoSePuede(tr("No vas en ningún vehículo."))
-    if p.mundo.tipo == "mar":
-        raise _NoSePuede(tr("En mitad del mar te quedarías nadando: hazlo en tierra."))
-    if getattr(v, "modelo", {}).get("vuela") and p.vuelo_alt() > 0:
-        raise _NoSePuede(tr("Aterriza antes."))
-    precio = int(_num(v.modelo.get("precio"), 0) or _num(p.modelos.get(v.modelo.get("id"), {}).get("precio"), 0))
-    euros = max(100, int(precio * AJ("vender_pct") / 100.0))
-    nombre = v.nombre
-    p.salir_vehiculo(forzado=True)
-    v.mio = False                                                # deja de ser tuyo: no vuelve en Mis vehículos
-    if getattr(p, "ultimo_veh", None) is v:
-        p.ultimo_veh = None
-    p.quitar_vehiculo(v)
-    p.j.dinero += euros
-    p.son("dinero", cat="interfaz")
-    return tr("{nombre} desaparece y te pagan {euros} euros por él.").format(nombre=nombre, euros=euros)
+    from . import vehicle_conversion
+    ok, texto = vehicle_conversion.convert_occupied(p, action=True)
+    if not ok:
+        raise _NoSePuede(texto)
+    return texto
 
 
 def _a_ir_al_gps(p, t):
@@ -1128,6 +1217,10 @@ def _a_llamar_banda(p, t):
 
 
 ACCIONES = {
+    "plaga_instantanea": lambda p, t: __import__("juego.ciclo_vida", fromlist=["x"]).plaga_instantanea(p),
+    "colocar_pinchos": lambda p, t: __import__("juego.trucos_obstaculos", fromlist=["x"]).desplegar(p, "pinchos"),
+    "colocar_barrera": lambda p, t: __import__("juego.trucos_obstaculos", fromlist=["x"]).desplegar(p, "barrera"),
+    "quitar_obstaculos": lambda p, t: __import__("juego.trucos_obstaculos", fromlist=["x"]).quitar(p),
     "dar_dinero": _a_dar_dinero, "dar_banco": _a_dar_banco, "soltar_maletin": _a_soltar_maletin, "todas_las_armas": _a_todas_las_armas,
     "llenar_municion": _a_llenar_municion, "dar_botiquines": _a_objetos("botiquin", 5), "dar_ganzuas": _a_objetos("ganzua", 5),
     "dar_chaleco": _a_dar_chaleco, "mochila_grande": _a_mochila_grande, "limpiar_robados": _a_limpiar_robados,

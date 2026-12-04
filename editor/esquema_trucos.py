@@ -20,8 +20,32 @@ _G_NEGOCIOS = tr("Negocios, mercado y conocidos")
 
 # clave: (etiqueta, grupo, ayuda, mínimo, máximo)
 _NUMEROS = {
-    "velocidad_inicial": (tr("Velocidad del mundo al poner su truco, por ciento"), _G_GENERAL, "", 10, 500),
-    "velocidad_min": (tr("Velocidad del mundo más baja, por ciento"), _G_GENERAL, "", 1, 100),
+    "obstaculos_max": (tr("Tus obstáculos simultáneos por mapa"), _G_COMBATE, "", 1, 100),
+    "obstaculos_radio": (tr("Radio de tus pinchos y barreras, en metros"), _G_COMBATE, "", 0.5, 30),
+    "obstaculos_delante": (tr("Metros delante al colocar tus obstáculos"), _G_COMBATE, "", 1, 30),
+    "obstaculos_explosion": (tr("Radio de la explosión de un control policial"), _G_COMBATE, "", 1, 30),
+    "obstaculos_dano": (tr("Daño al hacer explotar un control policial"), _G_COMBATE, "", 0, 1000),
+    "lanzamiento_metros": (tr("Alcance normal de las armas cuerpo a cuerpo lanzadas, en metros"), _G_COMBATE, "", 1, 500),
+    "lanzamiento_velocidad": (tr("Velocidad de las armas lanzadas, en metros por segundo"), _G_COMBATE, "", 1, 500),
+    "conflictos_radio": (tr("Metros a los que los enemigos priorizan policías y bandas rivales"), _G_COMBATE, "", 1, 500),
+    "conflictos_escuadra": (tr("Miembros de cada bando en una guerra autónoma"), _G_COMBATE, "", 1, 12),
+    "conflictos_inicio": (tr("Segundos hasta la primera guerra autónoma"), _G_COMBATE, "", 1, 3600),
+    "conflictos_descanso": (tr("Segundos entre guerras autónomas"), _G_COMBATE, "", 1, 3600),
+    "conflictos_noticias_max": (tr("Sucesos de bandas que se recuerdan"), _G_CIUDAD, "", 1, 100),
+    "helicoptero_ataque_cada": (tr("Segundos entre disparos del helicóptero armado"), _G_CIUDAD, "", 0.1, 60),
+    "helicoptero_ataque_dano": (tr("Daño de cada disparo del helicóptero armado"), _G_CIUDAD, "", 0, 500),
+    "helicoptero_ataque_alcance": (tr("Alcance del helicóptero armado en metros"), _G_CIUDAD, "", 1, 500),
+    "helicoptero_ataque_precision": (tr("Aciertos del helicóptero armado, por ciento"), _G_CIUDAD, "", 0, 100),
+    "policia_rebelde_bajas": (tr("Bajas policiales antes de la primera rebelión"), _G_CIUDAD, "", 1, 100),
+    "policia_rebelde_escalada": (tr("Bajas adicionales para la siguiente rebelión"), _G_CIUDAD, "", 1, 100),
+    "policia_rebelde_max": (tr("Policías rebeldes simultáneos por mapa"), _G_CIUDAD, "", 1, 30),
+    "policia_rebelde_radio": (tr("Metros a los que reaccionan los policías rebeldes"), _G_CIUDAD, "", 1, 500),
+    "policia_rebelde_cada": (tr("Segundos entre ataques de policías rebeldes"), _G_CIUDAD, "", 0.1, 60),
+    "policia_rebelde_dano_pct": (tr("Daño del arma de un policía rebelde, por ciento"), _G_CIUDAD, "", 0, 200),
+    "robo_dinero_min": (tr("Dinero mínimo de un bolsillo sin importe conocido"), _G_COMBATE, "", 0, 1000000),
+    "robo_dinero_max": (tr("Dinero máximo de un bolsillo sin importe conocido"), _G_COMBATE, "", 0, 1000000),
+    "velocidad_inicial": (tr("Velocidad del mundo al poner su truco, por ciento"), _G_GENERAL, "", 0, 500),
+    "velocidad_min": (tr("Velocidad del mundo más baja, por ciento"), _G_GENERAL, "", 0, 100),
     "velocidad_max": (tr("Velocidad del mundo más alta, por ciento"), _G_GENERAL, "", 100, 1000),
     "recoger_cada": (tr("Segundos entre una pasada y otra de recoger lo suelto"), _G_GENERAL, "", 0.1, 10),
     "tienda_horas": (tr("Horas que se duerme en la tienda de campaña"), _G_GENERAL, "", 1, 24),
@@ -63,6 +87,7 @@ _NUMEROS = {
     "mercado_lotes": (tr("Vehículos de segunda mano a la venta"), _G_NEGOCIOS, "", 1, 40),
     "mercado_estado_min": (tr("Estado más bajo de un vehículo de segunda mano, por ciento"), _G_NEGOCIOS, "", 1, 100),
     "vender_pct": (tr("Lo que te pagan al convertir en dinero tu vehículo, por ciento de su precio"), _G_NEGOCIOS, "", 1, 500),
+    "conversion_persona_euros": (tr("Conversión ficticia de una persona, en euros"), _G_NEGOCIOS, "", 1, 100000000),
     "npc_sueldo_min": (tr("Lo que gana al día un conocido, como poco"), _G_NEGOCIOS, "", 0, 100000),
     "npc_sueldo_max": (tr("Lo que gana al día un conocido, como mucho"), _G_NEGOCIOS, "", 0, 100000),
     "npc_comida": (tr("Lo que gasta al día en comer"), _G_NEGOCIOS, "", 0, 10000),
@@ -72,6 +97,8 @@ _NUMEROS = {
     "muerte_banda_metros": (tr("Metros a los que se considera que te ha abatido una banda"), _G_NEGOCIOS, "", 1, 500),
 }
 _FRASES = {
+    "noticias_policia_rebelde": (tr("Noticia de un ataque de policía rebelde"), tr("Usa {agente} y {victima}.")),
+    "policia_rebelde_armas": (tr("Armas no reglamentarias de los policías rebeldes"), tr("Identificadores de armas que ya existen en los datos.")),
     "frases_marcada": (tr("La partida queda marcada con trucos"), ""),
     "frases_prensa_llega": (tr("Llega el helicóptero de la prensa"), ""),
     "frases_prensa_directo": (tr("El helicóptero de la prensa cuenta la persecución"), "{barrio} y {rumbo}"),
@@ -87,8 +114,9 @@ _FRASES = {
     "noticias_mercado": (tr("Noticia: se vende un vehículo de segunda mano"), "{modelo} y {sitio}"),
     "noticias_guerra": (tr("Noticia: una guerra de barrio que sigue abierta"), "{barrio}"),
 }
-_ENTEROS = ("velocidad_inicial", "velocidad_min", "velocidad_max", "espiritu_max", "prensa_estrellas", "periodico_precio", "periodicos_max", "noticias_max",
-            "mercado_lotes", "npc_sueldo_min", "npc_sueldo_max", "npc_comida", "npc_estudio", "npc_gimnasio", "fuegos_max")
+_ENTEROS = ("obstaculos_max", "conflictos_escuadra", "conflictos_noticias_max", "policia_rebelde_bajas", "policia_rebelde_escalada", "policia_rebelde_max",
+            "velocidad_inicial", "velocidad_min", "velocidad_max", "espiritu_max", "prensa_estrellas", "periodico_precio", "periodicos_max", "noticias_max",
+            "mercado_lotes", "npc_sueldo_min", "npc_sueldo_max", "npc_comida", "npc_estudio", "npc_gimnasio", "fuegos_max", "conversion_persona_euros")
 
 
 def _campos_ajuste():

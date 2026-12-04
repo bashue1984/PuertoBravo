@@ -188,11 +188,11 @@ class Defensa:
         d = p.dist(x, y)
         dio = random.random() <= float(a.get("precision", 0.9))
         legitimo = self.gas_legitimo(p)
+        self._gas_ley(p, legitimo)  # Los testigos ven el ataque antes de quedar cegados.
         if dio:
             self.gasear(p, a)
         else:
             self.decir(AJ.frase("frases_falla", nombre=p.nombre))
-        self._gas_ley(p, legitimo)
         rebote = None
         if d < AJ("rebote_cerca") and random.random() * 100 < AJ("rebote_cerca_pct"):
             rebote = "frases_rebote_cerca"
@@ -210,6 +210,12 @@ class Defensa:
 
     def gas_legitimo(self, p):
         """¿Te estabas defendiendo? De quien te ataca, te atraca o te acosa, y de quien viene a por ti. No de un vecino ni de un agente."""
+        from . import defensa_propia
+        if defensa_propia.local(self):
+            if getattr(p, "provocado", False):
+                return False
+            if defensa_propia.legitima(self, p):
+                return True
         if getattr(p, "acoso", False):
             return True
         if p.tipo == "civil":                                    # un vecino, solo si es él quien se te ha echado encima

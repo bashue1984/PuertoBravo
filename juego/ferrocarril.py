@@ -664,6 +664,10 @@ class Cabina:
         self.rodar = app.son(self.mod["rodar"], bucle=True, vol=0.0, tono=0.5)
         self.freno_c = app.son("freno_tren", bucle=True, vol=0.0)
         self.canales = [self.motor, self.rodar, self.freno_c]
+        if getattr(self, "_tr_reanudada", False):
+            self._tr_reanudada = False
+            self.decir(self.estado_txt(), True)
+            return
         P = self.R["paradas"]
         destino = P[-1]["nombre"]
         k = self._k
@@ -692,7 +696,7 @@ class Cabina:
             self.app.son("aviso_senal", vol=0.5, tono=TONO_SENAL["verde"])
 
     def cerrado(self):
-        if not self.hecho:                                    # si algo cierra la cabina por fuera, te bajas donde estés
+        if not self.hecho and not getattr(self, "_tr_suspendida", False):
             self._terminar("fuera", cerrar=False)
 
     def _callar(self):
@@ -826,6 +830,9 @@ class Cabina:
 
     # ------------------------------------------------------------- teclas
     def tecla(self, ev):
+        from . import vehicle_conversion
+        if vehicle_conversion.tecla(self.p, ev, self):
+            return
         k = ev.key
         if self.hecho or self.terminando is not None:
             return
@@ -853,6 +860,11 @@ class Cabina:
             self.decir(self.reloj_txt(), True)
         elif k == pygame.K_HOME:
             self._puesto_de_mando()
+        elif k == pygame.K_j:
+            menu_cabina(self, confirmar=True)
+        elif k == pygame.K_i:
+            from . import inventario
+            inventario.abrir(self.p)
         elif k in (pygame.K_ESCAPE, pygame.K_d):
             menu_cabina(self)
         elif k in (pygame.K_LEFT, pygame.K_RIGHT):
@@ -1019,7 +1031,10 @@ class Cabina:
             return
         self.t += dt
         self.s_previa, self.v_previa = self.s, self.v
-        self._fisica(dt)
+        from . import realismo_vehiculos as RV
+        if not RV.cabina_antes(self,dt):
+            self._fisica(dt)
+            RV.cabina_despues(self,dt,self.s-self.s_previa)
         self._sonido(dt)
         self._senales(dt)
         self._pasos()
@@ -1438,12 +1453,16 @@ class Cabina:
         """Se acaba la cabina: te bajas donde toque, pasa el tiempo y, si era un servicio, se cobra."""
         if self.hecho:
             return
+        from . import trucos_servicio_ferro
+        if getattr(self, "_tr_libre", False):
+            trucos_servicio_ferro.finalizar(self, motivo)
+            return
         self.hecho = True
         self._callar()
         if cerrar:
             self.app.cerrar(self)
         p = self.p
-        p.pasar_horas(self.t * AJ("reloj") / 3600.0)
+        p.pasar_horas(max(0., self.t - getattr(self, "_tr_t_acreditado", 0.)) * AJ("reloj") / 3600.0)
         p.j.stats["ferro_km"] = int(p.j.stats.get("ferro_km", 0)) + int(self.s // 1000)
         textos = []
         P = self.R["paradas"]
@@ -1482,6 +1501,7 @@ class Cabina:
         elif self.modo == "robo":
             p.j.stats["trenes_robados"] = int(p.j.stats.get("trenes_robados", 0)) + 1
         p.decir(" ".join(t for t in textos if t))
+        trucos_servicio_ferro.cabina_terminada(self, motivo)
 
     def _cobrar(self):
         p = self.p
@@ -1522,7 +1542,8 @@ class Cabina:
         textos.append(tr("Marcha suave: {n} de 100. Puntualidad: {a} de {b} paradas.").format(n=int(self.suavidad), a=self.puntuales, b=self.llegadas))
         p.j.stats["servicios"] = p.j.stats.get("servicios", 0) + 1
         p.j.stats["trenes_conducidos"] = int(p.j.stats.get("trenes_conducidos", 0)) + 1
-        p.servicio_hecho(tipo, NOMBRE_TRABAJO[tipo])
+        ordinaria = int(max(0.0, base - resta) * p.mult_trabajo(tipo)) - self.multas
+        p.servicio_hecho(tipo, NOMBRE_TRABAJO[tipo], base_pension=max(0, min(paga, ordinaria)))
         return " ".join(textos)
 
 
@@ -1556,7 +1577,7 @@ def _paradas_txt(n):
 
 
 # ====================================================================== menús
-def menu_cabina(c):
+def menu_cabina(c, confirmar=False):
     app = c.app
 
     def seguir():
@@ -1566,13 +1587,29 @@ def menu_cabina(c):
         if not c.puede_bajar():
             app.son("error")
             return app.decir(tr("Para antes del todo para bajarte."), True)
-        app.cerrar(m)
-        c._terminar("bajar")
+        def terminar():
+            from . import trucos_trabajos
+            trucos_trabajos.cancelar(c.p)
+            while app.pila and app.pila[-1] is not c:
+                app.cerrar()
+            c._terminar("bajar")
+        if confirmar:
+            app.abrir(Menu(app, tr("¿Dejar el servicio ferroviario sin cobrar?"), [
+                Opcion(tr("No, seguir con el servicio"), lambda: app.cerrar()),
+                Opcion(tr("Sí, terminar el servicio"), terminar,
+                       ayuda=tr("Dejas este servicio sin cobrar lo pendiente. No se acepta otro automáticamente."))]))
+        else:
+            app.cerrar(m)
+            terminar()
 
     def ops():
+        from . import trucos_ferrocarril
         out = [Opcion(tr("Seguir conduciendo"), seguir),
+               Opcion(tr("Inventario"), lambda: __import__("juego.inventario", fromlist=["x"]).abrir(c.p),
+                      ayuda=tr("Abre tus objetos y armas sin terminar el servicio ni bajarte de la cabina.")),
                Opcion(lambda: c.estado_txt(), ayuda=tr("Solo informa. Intro lo vuelve a leer.")),
                Opcion(lambda: c.delante_txt(), ayuda=tr("Lo que viene por delante, de lo más cercano a lo más lejano."))]
+        out += trucos_ferrocarril.opciones(c, Opcion)
         if c.modo == "trabajo":
             out.append(Opcion(tr("Dejar el servicio y bajarte aquí: no cobras"), bajar, ayuda=tr("Con el vehículo parado. El servicio se queda a medias y no se cobra nada.")))
         else:

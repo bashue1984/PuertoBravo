@@ -159,7 +159,9 @@ def test_comercios(robot):
     j.dinero = 500000
     p.completadas.append("m05")
     vistos = set()
-    for l in list(p.lugares.values()):
+    # Entrenar antes de comprar barcos: el catálogo completo puede agotar
+    # el presupuesto de la ruta antes de pagar los 60 euros del gimnasio.
+    for l in sorted(p.lugares.values(), key=lambda l: l.tipo != "gimnasio"):
         if l.tipo in vistos or l.tipo in ("salida", "muelle", "embarcadero", "estacion", "pesca", "carrera", "taller", "desguace"):
             continue
         vistos.add(l.tipo)

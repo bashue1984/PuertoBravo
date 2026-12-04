@@ -163,7 +163,7 @@ def juicio(p, desde_prision=False):
     juez = J.juez_def(c.get("juez"))
     jn = _may(juez["nombre"])
     z = next((x for x in J.JUZGADOS if x["id"] == c.get("juzgado")), J.JUZGADOS[0] if J.JUZGADOS else None)
-    estado = {"culpable": False, "perdon": False, "fallo": None}
+    estado = {"culpable": bool(c.get("entrega_voluntaria")), "perdon": False, "fallo": None}
     e = Escena(p, tr("Tu juicio en {juzgado}").format(juzgado=z["nombre"] if z else tr("los juzgados")))
     e.bucle("sala_juicio", 0.25)
     if desde_prision:
@@ -204,8 +204,8 @@ def juicio(p, desde_prision=False):
             (tr("Declararte culpable"), tr("Con la conformidad, la fiscal rebaja lo que pide: te caerían unos {d}. No hay absolución posible.").format(d=dias_txt(max(1, round(conf)))),
              lambda: (estado.update(culpable=True), e.decir(AJ.frase("frases_culpable")))),
             (tr("Declararte inocente"), tr("Con lo que hay en tu contra, la absolución tiene un {a} por ciento. Si te condenan, la pena es algo mayor que si te declaras culpable.").format(a=absol),
-             lambda: e.decir(AJ.frase("frases_inocente"))),
-            (tr("No decir nada: que hable tu abogado"), tr("Es como declararte inocente, sin abrir la boca."), lambda: e.decir(AJ.frase("frases_silencio")))])
+             lambda: (estado.update(culpable=False), c.update(entrega_voluntaria=False), e.decir(AJ.frase("frases_inocente")))),
+            (tr("No decir nada: que hable tu abogado"), tr("Es como declararte inocente, sin abrir la boca."), lambda: (estado.update(culpable=False), c.update(entrega_voluntaria=False), e.decir(AJ.frase("frases_silencio"))))])
     e.paso(_seg("medio"), tr("la declaración"), declarar)
 
     def ultima():

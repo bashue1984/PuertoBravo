@@ -937,6 +937,8 @@ def menu_movil(p):
                                 ayuda=tr("Cuando hayas robado unos {n} vehículos, te llamarán para decirte qué modelos buscan los desguaces.").format(n=AJ.entero("receptadores_robos"))))
         lista.append(Opcion(tr("Reventa: lo que se paga hoy en cada barrio"), lambda: menu_reventa(p),
                             ayuda=tr("Cuánto pagan hoy por la mercancía en cada barrio de esta localidad, y vender aquí lo que te sobra.")))
+        from . import recoleccion_cuerpos
+        lista += recoleccion_cuerpos.opciones_mercado(p)
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
     m = Menu(app, tr("Mercado negro"), ops)

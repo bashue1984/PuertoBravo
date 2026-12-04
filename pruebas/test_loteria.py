@@ -42,7 +42,7 @@ def test_comprar_en_la_administracion_con_tu_numero(robot):
     for c in "4712":
         robot.tecla(getattr(pygame, "K_" + c), unicode=c)
     robot.tecla(pygame.K_RETURN)
-    assert j.boletos == [{"n": "04712", "sorteo": p.dia, "donde": l.id}] and j.dinero == 990
+    assert j.boletos == [{"n": "04712", "sorteo": p.dia, "donde": l.id, "coste": 10}] and j.dinero == 990
     assert "Boleto comprado: el 0 4 7 1 2" in robot.dicho() and "esta noche a las nueve" in robot.dicho()
     # el mismo número no se vende dos veces, y hay un tope por sorteo
     assert not loteria.comprar(p, "4712", l) and j.dinero == 990

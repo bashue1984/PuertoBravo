@@ -46,7 +46,7 @@ ACCIONES = {
     "agacharse": (tr("agacharte o levantarte"), K.K_x, 0, False),
     "arma_sig": (tr("arma siguiente"), K.K_COMMA, 0, False),
     "arma_ant": (tr("arma anterior"), K.K_COMMA, S, False),
-    "armas": (tr("lista de armas"), K.K_i, 0, False),
+    "armas": (tr("inventario"), K.K_i, 0, False),
     "botiquin": (tr("usar un botiquín"), K.K_z, 0, False),
     "donde": (tr("dónde estoy"), K.K_c, 0, False),
     "estado": (tr("estado: salud, dinero y arma"), K.K_v, 0, False),
@@ -72,6 +72,7 @@ ACCIONES = {
     "radio": (tr("emisora siguiente"), K.K_r, 0, False),
     "radio_off": (tr("apagar la radio"), K.K_r, S, False),
     "media_vuelta": (tr("media vuelta"), K.K_u, 0, False),
+    "teletransporte": (tr("teletransportarte al objetivo o al GPS, con su truco"), K.K_u, S, False),
     "disparar_veh": (tr("disparar desde el vehículo"), K.K_LCTRL, 0, True),
     "trabajo": (tr("empezar o terminar un trabajo con el vehículo"), K.K_j, 0, False),
     "piloto": (tr("piloto del GPS"), K.K_y, 0, False),
@@ -129,7 +130,7 @@ PALANCAS_AYUDA = {
              tr("En la lista de lugares, el botón Vista, Crear o Share cambia el orden: alfabético, o de más cerca a más lejos"),
              tr("En la pantalla de espera de un servidor: A o Equis repite cómo va, B o Círculo deja de esperar, e Y o Triángulo lo explica"),
              tr("En una travesía en vuelo: cruceta arriba y abajo, altitud; cruceta izquierda y derecha, rumbo; X o Cuadrado, piloto automático; A o Equis, cómo va el vuelo; Y o Triángulo, acelerar; "
-             "LB o L1, repetir a la torre; RB o R1, o B o Círculo, el menú de vuelo; y el botón Vista, Crear o Share, la ayuda"),
+             "LB o L1, repetir a la torre; RB o R1, o B o Círculo, el menú de vuelo; pulsar la palanca derecha, el inventario; y el botón Vista, Crear o Share, la ayuda"),
              tr("En la cabina de un tren o de un tranvía: gatillo derecho o cruceta arriba, más tracción; gatillo izquierdo o cruceta abajo, menos tracción y freno; pulsar la palanca izquierda, freno de emergencia; "
              "X o Cuadrado, la bocina; Y o Triángulo, las puertas; RB o R1, la megafonía; LB o L1, el puesto de mando; A o Equis, cómo vas; cruceta izquierda, lo que viene; cruceta derecha, la velocidad; "
              "pulsar la palanca derecha, el horario; B o Círculo, el menú de la cabina; y el botón Vista, Crear o Share, la ayuda"),
@@ -146,6 +147,11 @@ C = pygame.KMOD_CTRL
 # El menú de acciones: lo que el mando no tiene en un botón. Se abre con el botón de combinar y el gatillo derecho.
 # (frase, tecla, modificador, dónde vale: pie, coche o ambos, condición, explicación, se queda abierto)
 MENU_ACCIONES = [
+    (tr("Teletransporte al objetivo o al GPS"), K.K_u, S, "ambos", "teletransporte", tr("Mayúsculas U, a pie o sin abandonar tu vehículo. Requiere el truco de teletransporte."), False),
+    (tr("Acento grave o Mayúsculas U: teletransporte"), K.K_BACKQUOTE, 0, "ambos", "teletransporte_local",
+     tr("La tecla de acento grave, también llamada backtick, o Mayúsculas U te lleva al objetivo Q o al GPS sin abandonar tu vehículo ni su tripulación. Funciona con el motor apagado y antes de despegar, sin arrancar ni forzar el vuelo. Conserva altura y fase; los barcos requieren agua. U mantiene sus controles normales. En viajes públicos llega al destino elegido; en cabina ferroviaria llega a la siguiente parada real, sin saltarse puertas ni descarga. Las teclas se pueden cambiar."), False),
+    (tr("Mayúsculas y acento grave: convertir en dinero"), K.K_BACKQUOTE, S, "ambos", "conversion_local",
+     tr("Mayúsculas con acento grave, también llamado backtick, convierte una vez el vehículo ocupado; a pie, convierte el objetivo real fijado con Q, incluidos vehículos, personas y objetos. Los vehículos conservan su valor de referencia; las personas y los objetivos de seguimiento usan un importe ficticio ajustable, y los objetos su valor nativo, que puede ser cero. Una persona desaparece sin muerte, botín ni herencia. Los objetivos pendientes cancelan su misión o servicio sin premio; solo convertir con éxito el vehículo de un objetivo de destrucción conserva la recompensa normal de esa misión, sin primas de entrega. Empieza apagado y solo funciona sin conexión. El acento grave sin Mayúsculas conserva su teletransporte."), False),
     (tr("Dar el alto a los sospechosos"), K.K_h, 0, "pie", "policia", tr("De servicio como policía, o a quien buscas por una recompensa: das el alto a quien tengas cerca. A quien se rinde se le esposa con el botón de interactuar, a su lado."), False),
     (tr("Gritar para espantar a los peatones"), K.K_h, 0, "pie", "sin_placa", tr("Un grito: los peatones de alrededor se apartan."), False),
     (tr("Hablar en personaje, para quien está cerca"), K.K_F10, S, "ambos", "servidor", tr("En un servidor con canales de rol: lo que dice tu personaje. Lo oye solo quien está cerca."), False),
@@ -156,9 +162,10 @@ MENU_ACCIONES = [
     (tr("Atracar al peatón que tienes al lado"), K.K_e, 0, "pie", None, tr("Con un arma en la mano."), False),
     (tr("Ponerte a cubierto, o salir"), K.K_x, S, "pie", None, tr("Tras una pared o un vehículo parado. A cubierto te alcanzan mucho menos; si te mueves, sales."), False),
     (tr("Tiempo lento: ponerlo o quitarlo"), K.K_BACKSPACE, 0, "ambos", None, tr("Todo va más despacio mientras te quede concentración."), False),
-    (tr("Fijar a cualquiera, no solo a los enemigos"), K.K_q, S, "ambos", None, tr("Recorre a todos los que hay cerca, también a quien no te ha atacado."), False),
+    (tr("Fijar a cualquiera, no solo a los enemigos"), K.K_q, S, "ambos", "sin_categorias_objetivo", tr("Recorre a todos los que hay cerca, también a quien no te ha atacado."), False),
+    (tr("Categoría de la Q"), K.K_q, S, "ambos", "categorias_objetivo", tr("Elige con Intro qué recorre la Q mientras está puesto el truco de elegir qué fija la Q."), False),
     (tr("Guardar el arma, o volver a sacarla"), K.K_0, 0, "ambos", None, tr("Te quedas con los puños sin perderla, para que nadie te pregunte por ella al hablar. Otra vez, la vuelves a sacar."), False),
-    (tr("Lista de armas"), K.K_i, 0, "ambos", None, tr("Abre la lista de tus armas para elegir una."), False),
+    (tr("Inventario"), K.K_i, 0, "ambos", None, tr("Abre el inventario por categorías. En Armas eliges qué empuñar; la tienda de campaña tiene su propia entrada."), False),
     (tr("Información táctica: el semáforo y la policía"), K.K_t, S, "ambos", None, tr("El semáforo más cercano hacia donde vas, su color y cuánto le falta para cambiar; y si te buscan, la patrulla más cercana y cuánto te falta para perderla."), False),
     (tr("Mirar por la ventanilla del coche aparcado"), K.K_i, S, "pie", None, tr("El modelo, el color, cómo está, si tiene alarma o el seguro puesto y si se ve algo de valor dentro. Otra vez enseguida, rompes la ventanilla y coges lo que se ve."), False),
     (tr("Usar un botiquín"), K.K_z, 0, "ambos", None, None, False),
@@ -208,7 +215,7 @@ MENU_ACCIONES = [
 # Lo que sale en la ayuda de teclas y no necesita botón, con el porqué. Lo vigila una prueba: una tecla nueva tiene que
 # tener botón, combinación o sitio en el menú de acciones, o estar aquí con su razón.
 SIN_BOTON = {
-    "Números del 1 al 9": tr("las armas se eligen con arma siguiente y arma anterior, o en la lista de armas"),
+    "Números del 1 al 9": tr("las armas se eligen con arma siguiente y arma anterior, o en Inventario, Armas"),
     "Re Pág y Av Pág": tr("los mensajes anteriores se repasan con LB y RB, o L1 y R1, dentro de cualquier menú, también en el de acciones"),
     "Frenada automática": tr("no es una tecla: es una ayuda de la conducción asistida"),
     "Control F1": tr("el modo para aprender las teclas es del teclado; con mando, la ayuda de teclas y botones dice lo que hace cada botón"),
@@ -226,6 +233,16 @@ ALIAS_PANTALLA = {K.K_c: K.K_TAB}
 def _condicion(p, cual):
     """¿Tiene sentido ofrecer ahora esa acción del menú de acciones?"""
     j = p.j
+    if cual == "teletransporte":
+        return p.truco("teletransporte_u")
+    if cual in ("teletransporte_local", "conversion_local"):
+        from . import vehicle_conversion
+        return (vehicle_conversion.local(p) and p.truco("teletransporte_u")
+                if cual == "teletransporte_local" else vehicle_conversion.enabled(p))
+    if cual in ("categorias_objetivo", "sin_categorias_objetivo"):
+        from . import trucos_armas
+        categorias = trucos_armas.local(p) and p.truco("categorias_objetivo")
+        return categorias if cual == "categorias_objetivo" else not categorias
     if cual == "policia":
         return bool(p.de_servicio()) or bool(getattr(p, "caza_obj", None))      # de servicio, o con quien buscas por una recompensa a la vista
     if cual == "sin_placa":

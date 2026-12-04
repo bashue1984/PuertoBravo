@@ -40,6 +40,8 @@ class Crucero:
 
     def __init__(self, p, v, destino, modo="campo", campo_origen=None):
         self.p, self.app, self.v = p, p.app, v
+        from .mando import PANTALLA
+        self.botones_mando = dict(PANTALLA, r3=pygame.K_i)
         self.a = V.aeronave(v.modelo)
         p.vuelo_prep(v)
         self.origen = p.mundo
@@ -171,6 +173,9 @@ class Crucero:
 
     def aire_kmh(self):
         """La velocidad del aparato respecto al aire: la de crucero, menos si vuelas bajo o sin motor."""
+        if (self.p.tr_volador is self.v and getattr(self.v, "_truco_modelo", None) is not None
+                and self.p.truco("volar_con_cualquiera") and self.alt > 0 and self.v.fase != "tierra"):
+            return self.v.modelo["vel_max"] * 3.6 * (0.55 if self.sin_motor else 1.0)
         return self.a["crucero"] * (AJ("bajo_lento") / 100.0 if self.alt < AJ("alt_alta") else 1.0) * (0.55 if self.sin_motor else 1.0)
 
     def rumbo_bueno(self):
@@ -211,10 +216,14 @@ class Crucero:
 
     def ayuda_txt(self):
         k = self._tecla_txt
-        return (tr('Travesía en vuelo. {k} y {k2} suben y bajan cien metros. {k3} y {k4} viran diez grados. {k5} pone o quita el piloto automático, que lleva solo el rumbo y la altitud. {k6} dice cuánto falta, el rumbo, la altitud, el viento y el combustible. {k7} acelera la travesía o la deja a su ritmo. {k8} repite lo último que dijo la torre. {k9}, o {k10}, abre el menú de vuelo: cambiar de destino, cómo quieres llegar y el aterrizaje asistido. Sin piloto automático, dos chasquidos te dicen hacia qué lado virar: por el centro y agudos, vas encarado. Una nota suena al cambiar de altitud: cuanto más aguda, más alto. Por debajo de {entero} metros el piloto automático no vuela: el aparato va más despacio, gasta más y hay obstáculos que saltar, pero el radar no te ve.').format(k=(k(pygame.K_UP, tr('Flecha arriba'))), k2=(k(pygame.K_DOWN, tr('flecha abajo'))), k3=(k(pygame.K_LEFT, tr('Flecha izquierda'))), k4=(k(pygame.K_RIGHT, tr('flecha derecha'))), k5=(k(pygame.K_TAB, tr('Tabulador'))), k6=(k(pygame.K_RETURN, tr('Intro'))), k7=(k(pygame.K_n, tr('La N'))), k8=(k(pygame.K_HOME, tr('Inicio'))), k9=(k(pygame.K_d, tr('La D'))), k10=(k(pygame.K_ESCAPE, tr('Escape'))), entero=(AJ.entero('alt_alta'))))
+        extra = tr("{tecla} abre el inventario sin abandonar el vuelo.").format(tecla=k(pygame.K_i, tr("La I")))
+        return extra + " " + (tr('Travesía en vuelo. {k} y {k2} suben y bajan cien metros. {k3} y {k4} viran diez grados. {k5} pone o quita el piloto automático, que lleva solo el rumbo y la altitud. {k6} dice cuánto falta, el rumbo, la altitud, el viento y el combustible. {k7} acelera la travesía o la deja a su ritmo. {k8} repite lo último que dijo la torre. {k9}, o {k10}, abre el menú de vuelo: cambiar de destino, cómo quieres llegar y el aterrizaje asistido. Sin piloto automático, dos chasquidos te dicen hacia qué lado virar: por el centro y agudos, vas encarado. Una nota suena al cambiar de altitud: cuanto más aguda, más alto. Por debajo de {entero} metros el piloto automático no vuela: el aparato va más despacio, gasta más y hay obstáculos que saltar, pero el radar no te ve.').format(k=(k(pygame.K_UP, tr('Flecha arriba'))), k2=(k(pygame.K_DOWN, tr('flecha abajo'))), k3=(k(pygame.K_LEFT, tr('Flecha izquierda'))), k4=(k(pygame.K_RIGHT, tr('flecha derecha'))), k5=(k(pygame.K_TAB, tr('Tabulador'))), k6=(k(pygame.K_RETURN, tr('Intro'))), k7=(k(pygame.K_n, tr('La N'))), k8=(k(pygame.K_HOME, tr('Inicio'))), k9=(k(pygame.K_d, tr('La D'))), k10=(k(pygame.K_ESCAPE, tr('Escape'))), entero=(AJ.entero('alt_alta'))))
 
     # ------------------------------------------------------------- teclas
     def tecla(self, ev):
+        from . import vehicle_conversion
+        if vehicle_conversion.tecla(self.p, ev, self):
+            return
         k = ev.key
         if self.hecho:
             return
@@ -233,6 +242,12 @@ class Crucero:
             self.decir(self.ultima_torre or tr("La torre no ha dicho nada todavía."), True)
         elif k in (pygame.K_d, pygame.K_ESCAPE):
             menu_de_vuelo(self)
+        elif k == pygame.K_j:
+            from . import trucos_trabajos
+            trucos_trabajos.menu_j(self.p, pantalla=self)
+        elif k == pygame.K_i:
+            from . import inventario
+            inventario.abrir(self.p)
         elif k in (pygame.K_UP, pygame.K_DOWN):
             self._cambiar_altitud(1 if k == pygame.K_UP else -1)
         elif k in (pygame.K_LEFT, pygame.K_RIGHT):
@@ -409,7 +424,8 @@ class Crucero:
 
     def _dano(self, pct, texto):
         v = self.v
-        v.salud = max(1.0, v.salud - v.salud_max * pct / 100.0)
+        if not self.p.truco_veh_intacto(v):
+            v.salud = max(1.0, v.salud - v.salud_max * pct / 100.0)
         self.app.son("choque_leve", vol=0.8)
         self.app.vibrar(0.9, 0.7, 350)
         self.decir(texto + tr(' Estado del aparato, {int} por ciento.').format(int=(int(100 * v.salud / v.salud_max))))
@@ -562,7 +578,8 @@ class Crucero:
         self._callar()
         self.app.cerrar(self)
         pct = random.uniform(*sorted((AJ("caida_min"), AJ("caida_max"))))
-        v.salud = max(1.0, v.salud - v.salud_max * pct / 100.0)
+        if not p.truco_veh_intacto(v):
+            v.salud = max(1.0, v.salud - v.salud_max * pct / 100.0)
         rumbo = V.rumbo_entre(self.pos, V.punto_aire(cerca.id))
         rad = math.radians(rumbo)
         cx, cy = cerca.ancho / 2.0, cerca.alto / 2.0

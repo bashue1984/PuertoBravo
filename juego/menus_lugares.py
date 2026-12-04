@@ -334,6 +334,8 @@ def _zarpar(p, l, modelo, salud=None, nombre=None, propio=None):
         v.salud = min(v.salud_max, float(salud))
     v.rumbo = M.rumbo_a(mar.ancho / 2 - x, mar.alto / 2 - y)
     v.propio = True
+    from . import trucos_robo
+    trucos_robo.cargar_vehiculo(v, propio or {})
     j.barco_actual = propio
     from . import astillero
     astillero.al_zarpar(p, v, propio, salud)                     # las mejoras del astillero y el gasóleo que le quedaba (1.8.3)
@@ -356,7 +358,9 @@ def embarcadero(p, l):
         def f():
             b = j.barcos.pop(k)
             app.cerrar(m)
-            _zarpar(p, l, b["modelo"], b.get("salud"), b.get("nombre"), {k: x for k, x in b.items() if k not in ("en", "salud")})
+            from . import trucos_robo
+            propio = trucos_robo.guardar_vehiculo(b, {k: x for k, x in b.items() if k not in ("en", "salud")})
+            _zarpar(p, l, b["modelo"], b.get("salud"), b.get("nombre"), propio)
         return f
 
     def alquilar():
@@ -428,7 +432,7 @@ def muelle(p, l):
         extra = ""
         if j.barco_actual:
             from . import astillero
-            j.barcos.append(astillero.guardar(j.barco_actual, v, dest.id))      # con sus mejoras y su gasóleo
+            j.barcos.append(p.averias_a_dict(v, astillero.guardar(j.barco_actual, v, dest.id)))
             extra = tr(' Tu barco queda amarrado en {nombre}.').format(nombre=(dest.nombre))
         j.barco_actual = None
         p.salir_vehiculo(forzado=True)
@@ -507,7 +511,7 @@ def concesionario(p, l):
 
     def elegir_para_llevarse():
         """Antes te llevabas siempre el mismo, el de precio medio: ahora eliges cuál pides para «probarlo»."""
-        caros = sorted((mo for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and (not marcas or mo["id"] in marcas)), key=lambda mo: mo["precio"])
+        caros = sorted((mo for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas)), key=lambda mo: mo["precio"])
         if not caros:
             return
         if p.mision:
@@ -540,7 +544,7 @@ def concesionario(p, l):
         app.decir(tr('{situar}. Sube con F y sal de aquí.').format(situar=(p.situar(v.x, v.y, tr('El coche está')))))
     marcas = l.get("modelos")
     ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo))
-           for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and (not marcas or mo["id"] in marcas)]
+           for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas)]
     from . import motos
     casco = motos.opcion_casco(p, l, Opcion)                     # en las tiendas de motos, el casco (1.8.3)
     if casco is not None:

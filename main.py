@@ -31,6 +31,28 @@ def ya_abierto():
 
 
 def main():
+    # Este proceso solo instala el lote firmado: no crea App, audio, voz ni el cerrojo del juego.
+    if len(sys.argv) > 1 and sys.argv[1] == "--componentes-preparados":
+        if len(sys.argv) != 3:
+            return 2
+        from juego import componentes_reinicio
+        return componentes_reinicio.entrada(sys.argv[2])
+    if len(sys.argv) > 1 and sys.argv[1] == "--componentes-reiniciados":
+        if len(sys.argv) != 4:
+            return 2
+        try:
+            from juego import componentes_reinicio
+            if not componentes_reinicio.registrar_reinicio(sys.argv[2], sys.argv[3]):
+                return 2
+        except Exception:
+            return 2
+    try:
+        from juego import componentes_reinicio
+        if not componentes_reinicio.inicio_seguro():
+            return 5
+    except Exception:
+        # Un diario inaccesible tampoco autoriza cargar DLL que podrían estar a medio actualizar.
+        return 5
     if len(sys.argv) > 1 and sys.argv[1] == "--probar-motor-voz":
         # El juego se lanza a sí mismo así para probar el motor de voz en un proceso aparte: si el motor se cae de golpe,
         # se cae este proceso y no el juego. No abre ventana, ni registro, ni cuenta como «ya abierto».
@@ -59,6 +81,13 @@ def main():
         registro.excepcion("arranque", "El juego no ha podido arrancar")
         registro.cerrar()
         raise
+    try:
+        from juego import componentes_reinicio
+        aviso = componentes_reinicio.aviso()
+        if aviso:
+            app.decir(aviso, True)
+    except Exception:
+        registro.excepcion("componentes", "No se pudo leer el resultado de la instalación de componentes")
     app.bucle()
     return 0
 

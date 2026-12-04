@@ -82,7 +82,8 @@ def frase_grabada(app, voz, gen):
 CREAR, OTRA_VIDA, EDITAR = "crear", "otra_vida", "editar"
 
 
-def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de=""):
+def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de="", *,
+                    al_elegir=None, titulo=None, accion=None, ayuda_accion=None):
     """El jugador se hace su protagonista: nombre, apellido, cómo le hablan, las habilidades y con qué empieza.
 
     El mismo creador sirve (1.8.3) para otra vida de la misma partida (modo OTRA_VIDA: al acabar llama a al_terminar con el
@@ -90,7 +91,15 @@ def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de=""):
     EDITAR: nombre, apellido, cómo se pronuncia y voz, a partir de `inicial`; el trato, las habilidades y la ventaja no)."""
     from . import vozgen
     e = {"nombre": "", "apellido": "", "genero": "h", "niveles": {h: 0 for h in HAB_NOMBRE}, "ventaja": 0, "voz": 0, "dicho": ""}
-    if inicial:
+    if al_elegir is not None and isinstance(inicial, dict):
+        pj = personaje_propio(inicial.get("nombre"), inicial.get("apellido"), inicial.get("genero"),
+                              {h: inicial.get(h, 0) for h in HAB_NOMBRE}, inicial.get("ventaja"),
+                              inicial.get("voz"), inicial.get("dicho", ""))
+        e.update(nombre=pj["nombre"], apellido=pj["apellido"], genero=pj["genero"], dicho=pj["dicho"],
+                 niveles={h: pj.get(h, 0) for h in HAB_NOMBRE},
+                 ventaja=next((n for n, v in enumerate(VENTAJAS) if v[0] == pj["ventaja"]), 0),
+                 voz=vozgen.VOCES_PROTA.index(pj["voz"]))
+    elif inicial:
         e.update({k: inicial[k] for k in ("nombre", "apellido", "dicho") if inicial.get(k)})
         if inicial.get("genero") in genero.GENEROS:
             e["genero"] = inicial["genero"]
@@ -165,9 +174,10 @@ def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de=""):
             app.son("menu_borde")
             app.decir(tr('Te quedan {aviso} niveles de habilidad sin repartir. Pulsa Intro otra vez para empezar así, o repártelos antes.').format(aviso=(aviso)), True)
             return
-        if al_terminar is not None:                          # otra vida o un retoque: quien llama decide qué hacer con él
+        terminar = al_elegir if al_elegir is not None else al_terminar
+        if terminar is not None:
             app.cerrar(m)
-            al_terminar(pj)
+            terminar(pj)
             return
         if app.cfg["voces_grabadas"] and app.cfg["voces_propias"] and not app.pruebas and vozgen.disponible():
             quien = vozgen.Personaje(pj["nombre"], pj["apellido"], pj["genero"], pj["voz"], pj["dicho"])
@@ -198,14 +208,16 @@ def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de=""):
             lista.append(Opcion((lambda h=h, nombre=nombre: tr('{capitalize}: nivel {v}. Quedan {quedan} por repartir').format(capitalize=(nombre.capitalize()), v=(e['niveles'][h]), quedan=(quedan()))), ajuste=nivel(h),
                                 ayuda=tr('{get} Derecha sube e izquierda baja. Tienes {PUNTOS} niveles para repartir y como mucho {MAX_NIVEL} en cada habilidad. Después se sigue subiendo con la práctica y en las academias, hasta el diez.').format(get=(AYUDA_HAB.get(h, '')), PUNTOS=(PUNTOS), MAX_NIVEL=(MAX_NIVEL))))
         lista.append(Opcion(lambda: tr('Ventaja de salida: {v}. {v2}').format(v=(VENTAJAS[e['ventaja']][1]), v2=(VENTAJAS[e['ventaja']][2])), ajuste=ventaja, ayuda=tr("Izquierda y derecha para ver las demás. Solo puedes llevarte una.")))
-        if modo == OTRA_VIDA:
+        if accion is not None:
+            lista.append(Opcion(accion, empezar, ayuda=ayuda_accion or tr("Empieza la historia con el personaje tal como está.")))
+        elif modo == OTRA_VIDA:
             lista.append(Opcion(tr("Empezar esta vida"), empezar,
                                 ayuda=tr("Esta vida empieza en la misma ciudad, a la misma hora, sin historia y con una casa libre si queda alguna. Sigues con la vida que llevas: cambias a ella cuando quieras. No guarda tu partida.")))
         else:
             lista.append(Opcion(tr("Empezar la partida"), empezar, ayuda=tr("Empieza la historia con el personaje tal como está.")))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
-    titulo = tr("Cambiar el nombre y la voz de {n}").format(n=de) if editar else tr("Crea otro protagonista") if modo == OTRA_VIDA else tr("Crea tu personaje")
+    titulo = titulo or (tr("Cambiar el nombre y la voz de {n}").format(n=de) if editar else tr("Crea otro protagonista") if modo == OTRA_VIDA else tr("Crea tu personaje"))
     intro = tr("Arriba y abajo para recorrer los datos. Intro para escribir el nombre; izquierda y derecha para cambiar la voz") if editar else \
         tr("Arriba y abajo para recorrer los datos. Intro para escribir el nombre; izquierda y derecha para cambiar lo demás")
     m = Menu(app, titulo, ops, intro=intro)

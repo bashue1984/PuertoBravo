@@ -29,7 +29,7 @@ def menu_rapido(p, l):
                 app.son("error")
                 app.decir(tr('{nombre}: hoy no queda.').format(nombre=(prod['nombre'])), True)
             elif p.comprar_productos(l, {prod["id"]: 1}):
-                app.decir(tr('{nombre}, comprado. Llevas encima {_cuantos} de {entero}. Te quedan {dinero} euros.').format(nombre=(prod['nombre']), _cuantos=(_cuantos(p._total(p.encima()), 'cosa', 'cosas')), entero=(AJ.entero('capacidad_encima')), dinero=(p.j.dinero)), True)
+                app.decir(tr('{nombre}, comprado. Llevas encima {_cuantos} de {entero}. Te quedan {dinero} euros.').format(nombre=(prod['nombre']), _cuantos=(_cuantos(p._total(p.encima()), 'cosa', 'cosas')), entero=(p.encima_tope_txt()), dinero=(p.j.dinero)), True)
         return f
 
     def ops():
@@ -44,7 +44,7 @@ def menu_rapido(p, l):
                             + C.uso_txt(prod))
                 lista.append(Opcion(texto, comprar(prod), ayuda=p.producto_ayuda(prod), callado=True))
         return lista
-    app.abrir(Menu(app, lambda: tr('Comida para llevar a casa, en {nombre}. Tienes {dinero} euros. Llevas encima {_total} cosas de {entero}').format(nombre=(l.nombre), dinero=(p.j.dinero), _total=(p._total(p.encima())), entero=(AJ.entero('capacidad_encima'))),
+    app.abrir(Menu(app, lambda: tr('Comida para llevar a casa, en {nombre}. Tienes {dinero} euros. Llevas encima {_total} cosas de {entero}').format(nombre=(l.nombre), dinero=(p.j.dinero), _total=(p._total(p.encima())), entero=(p.encima_tope_txt())),
                    ops, intro=tr("Intro compra una unidad y te la llevas encima")))
 
 
@@ -77,7 +77,7 @@ def menu_encima(p):
                                                    + tr("El hambre y la sed solo cuentan con la vida realista activada; la salud y el ánimo, siempre.")),
                                 callado=True))
         return lista or [Opcion(tr("No llevas comida ni compra encima"), ayuda=tr("Lo que compras en una tienda de comida lo llevas encima hasta que lo guardas en la cocina de una casa tuya."))]
-    m = Menu(app, lambda: tr('Comida y compra que llevas: {_total} cosas de {entero}').format(_total=(p._total(p.encima())), entero=(AJ.entero('capacidad_encima'))), ops, intro=aviso or None)
+    m = Menu(app, lambda: tr('Comida y compra que llevas: {_total} cosas de {entero}').format(_total=(p._total(p.encima())), entero=(p.encima_tope_txt())), ops, intro=aviso or None)
     app.abrir(m)
 
 
@@ -86,7 +86,7 @@ def opciones_movil(p):
     j = p.j
     p.limpiar_despensas()
     p.limpiar_almacenes()
-    lista = [Opcion(lambda: tr('Comida y compra que llevas: {_total} de {entero}').format(_total=(p._total(p.encima())), entero=(AJ.entero('capacidad_encima'))), lambda: menu_encima(p),
+    lista = [Opcion(lambda: tr('Comida y compra que llevas: {_total} de {entero}').format(_total=(p._total(p.encima())), entero=(p.encima_tope_txt())), lambda: menu_encima(p),
                     ayuda=tr("Lo que has comprado en las tiendas de comida y todavía no has guardado en casa. Lo que se come tal cual, te lo comes desde aquí, estés donde estés. "
                           "Lo de cocinar se guarda en la cocina de una casa tuya."))]
     for cid in j.propiedades:
@@ -166,9 +166,9 @@ def menu_cocina(p, casa, de_siempre=None):
         lista = [Opcion(lambda: tr('Cocinar: puedes hacer {posibles} de {_cuantos}').format(posibles=(posibles), _cuantos=(_cuantos(len(recs), 'receta', 'recetas'))), lambda: menu_recetas(p, casa),
                         ayuda=tr("Elige una receta. Gasta sus ingredientes, de lo guardado aquí o de lo que traes, y tarda su tiempo del juego. Salen varias raciones: te comes una "
                               "y las demás van a la nevera. Lo cocinado alimenta mucho más que lo envasado, y con la práctica sale mejor.")),
-                 Opcion(lambda: tr('Nevera: {_total} de {sitio_capacidad}').format(_total=(p._total(p.de_sitio(casa, 'nevera'))), sitio_capacidad=(p.sitio_capacidad(casa, 'nevera'))), lambda: menu_sitio(p, casa, "nevera"),
+                 Opcion(lambda: tr('Nevera: {_total} de {sitio_capacidad}').format(_total=(p._total(p.de_sitio(casa, 'nevera'))), sitio_capacidad=(p.sitio_tope_txt(casa, 'nevera'))), lambda: menu_sitio(p, casa, "nevera"),
                         ayuda=tr("Lo fresco y lo que has cocinado. Desde aquí comes, te llevas algo encima o tiras lo que sobre. Lo caducado se tira solo al abrirla, avisando.")),
-                 Opcion(lambda: tr('Despensa: {_total} de {sitio_capacidad}').format(_total=(p._total(p.de_sitio(casa, 'despensa'))), sitio_capacidad=(p.sitio_capacidad(casa, 'despensa'))), lambda: menu_sitio(p, casa, "despensa"),
+                 Opcion(lambda: tr('Despensa: {_total} de {sitio_capacidad}').format(_total=(p._total(p.de_sitio(casa, 'despensa'))), sitio_capacidad=(p.sitio_tope_txt(casa, 'despensa'))), lambda: menu_sitio(p, casa, "despensa"),
                         ayuda=tr("Lo que no necesita frío: latas, pasta, arroz, legumbres, patatas, pan y fruta."))]
         if p.encima():
             lista.append(Opcion(lambda: tr('Guardar lo que llevas encima: {_cuantos}').format(_cuantos=(_cuantos(p._total(p.encima()), 'cosa', 'cosas'))), guardar, callado=True,
@@ -212,7 +212,7 @@ def menu_sitio(p, casa, sitio):
                 n = p.pasar_lote(lotes, j.encima, lote, 1, p.encima_cabe())
                 if not n:
                     app.son("error")
-                    app.decir(tr('No puedes cargar con más: llevas {_total} cosas y caben {entero}.').format(_total=(p._total(p.encima())), entero=(AJ.entero('capacidad_encima'))), True)
+                    app.decir(tr('No puedes cargar con más: llevas {_total} cosas y caben {entero}.').format(_total=(p._total(p.encima())), entero=(p.encima_tope_txt())), True)
                     return
                 app.son("cesta", vol=0.7)
                 if lote not in lotes:
@@ -246,7 +246,7 @@ def menu_sitio(p, casa, sitio):
         lista = [Opcion(lambda lote=lote: p.lote_txt(lote), acciones(lote),
                         ayuda=tr("Con Intro eliges qué hacer con ello: comerlo, si se come tal cual, llevarte una encima o tirarlo.")) for lote in sorted(p.de_sitio(casa, sitio), key=lambda x: (int(x.get("cad") or 10 ** 9), p.lote_info(x)["nombre"]))]
         return lista or [Opcion(tr('{nombre} está vacía').format(nombre=(nombre)), ayuda=tr("Lo que compres para casa en una tienda de comida se guarda desde el menú de la cocina, con Guardar lo que llevas encima."))]
-    app.abrir(Menu(app, lambda: tr('{nombre}: {_total} de {sitio_capacidad}').format(nombre=(nombre), _total=(p._total(p.de_sitio(casa, sitio))), sitio_capacidad=(p.sitio_capacidad(casa, sitio))), ops, intro=aviso or None))
+    app.abrir(Menu(app, lambda: tr('{nombre}: {_total} de {sitio_capacidad}').format(nombre=(nombre), _total=(p._total(p.de_sitio(casa, sitio))), sitio_capacidad=(p.sitio_tope_txt(casa, sitio))), ops, intro=aviso or None))
 
 
 def menu_recetas(p, casa):

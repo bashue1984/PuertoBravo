@@ -94,6 +94,11 @@ def paso(p, dt):
     for t in p.tranvias:
         if t["a_bordo"]:
             continue
+        from . import realismo_vehiculos as RV
+        if RV.rail_parado(p,t,dt):
+            if t.get("canal"):
+                t["canal"].volumen(.15)
+            continue
         tx, ty = m.via_punto(t["s"])
         d = math.hypot(tx - x, ty - y)
         andando = t["espera"] <= 0
@@ -111,6 +116,7 @@ def paso(p, dt):
                     if d < OIR:
                         p.son("tranvia_campana", xy=(tx, ty), ref=10, maxd=120, vol=0.8)
                     break
+            RV.rail_rodar(p,t,(t["s"]-antes)%largo)
             tx, ty = m.via_punto(t["s"])
             d = math.hypot(tx - x, ty - y)
         # el sonido del tranvía, desde donde está
@@ -201,6 +207,11 @@ def _paso_tren(p, dt, x, y):
             p.t_tren = random.uniform(75, 120)
             lanzar_tren(p)
         return
+    from . import realismo_vehiculos as RV
+    if RV.rail_parado(p,t,dt):
+        if t.get("canal"):
+            t["canal"].volumen(.15)
+        return
     tx, ty = m.tren_punto(t["s"])
     d = math.hypot(tx - x, ty - y)
     if t["parado"]:
@@ -216,6 +227,7 @@ def _paso_tren(p, dt, x, y):
             t["s"], t["parado"], t["ha_parado"], t["espera"] = m.tren_parada, True, True, PARADA_TREN
             if d < OIR_TREN:
                 p.son("tren_silbato", xy=m.tren_punto(t["s"]), ref=25, maxd=OIR_TREN, vol=0.8)
+        RV.rail_rodar(p,t,t["s"]-antes)
         tx, ty = m.tren_punto(t["s"])
         d = math.hypot(tx - x, ty - y)
         if t["s"] < -LEJOS - 1 or t["s"] > m.tren_largo + LEJOS + 1:                            # ya se ha ido

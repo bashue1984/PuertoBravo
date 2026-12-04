@@ -253,6 +253,16 @@ def terminar(p, ctx, resultado, puntos=0.0, texto=""):
     g = ctx["juego"]
     r = ctx.get("rival") or {"tipo": "solo"}
     apuesta = int(ctx.get("apuesta", 0) or 0)
+    from . import trucos_juegos
+    practica = trucos_juegos.resultado(p, g, True if resultado == "gana" else False if resultado in ("pierde", "abandona") else None,
+                                      ctx.get("coste_practica", apuesta))
+    if practica:
+        p.decir(" ".join(x for x in (texto, practica) if x), True)
+        if ctx.get("horas"):
+            p.pasar_horas(float(ctx["horas"]))
+        if ctx.get("al_terminar"):
+            ctx["al_terminar"]("practica", puntos)
+        return
     o["jugadas"][g] = int(o["jugadas"].get(g, 0)) + 1
     partes = [texto] if texto else []
     if resultado == "gana":
@@ -790,7 +800,8 @@ def menu_pruebas(p, l, g, intro=None):
                 return
             app.cerrar(m)
             from . import ocio_juegos as oj
-            app.abrir(oj.Prueba(app, p, {"juego": "pruebas", "prueba": pr, "lugar": l.id, "rival": {"tipo": "solo"}, "apuesta": 0}))
+            app.abrir(oj.Prueba(app, p, {"juego": "pruebas", "prueba": pr, "lugar": l.id, "rival": {"tipo": "solo"}, "apuesta": 0,
+                                        "coste_practica": int(pr.get("inscripcion", 0))}))
         return f
 
     def ops():

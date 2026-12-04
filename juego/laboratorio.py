@@ -297,7 +297,7 @@ class Coccion:
             app.decir(tr("Lo dejas a medias. La tanda se ha echado a perder."), True)
             return
         unidades = max(1, int(round(4 + 12 * calidad)))
-        encima = min(unidades, p.hueco_mercancia())             # lo que cabe en la mochila; el resto, al armario de esta casa (mochila.py)
+        encima = min(unidades, p.hueco_mercancia(unidades))      # lo que cabe en la mochila; el resto, al armario de esta casa
         j.sustancias[self.s["id"]] = j.sustancias.get(self.s["id"], 0) + encima
         resto = unidades - encima
         if resto:

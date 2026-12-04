@@ -902,6 +902,9 @@ def _intentar(servicio, cfg, sistema, turnos):
 
 def responder(p, q, texto):
     """Pide la respuesta del personaje. Devuelve un dict con respuesta, confianza y accion, o None si falla todo."""
+    from . import familia_cuidados
+    if familia_cuidados.protegido(p, q):
+        return None
     from .charla import ficha
     cfg = p.cfg
     f = ficha(q)

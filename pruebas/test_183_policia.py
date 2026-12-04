@@ -281,9 +281,12 @@ def test_las_pistas_estrechan_la_zona(robot):
     if math.hypot(c["x"] - p.j.x, c["y"] - p.j.y) < RC.AJ("radio_aparece"):
         p.j.x, p.j.y = p.mundo.punto_libre(c["zx"] + (c["zx"] - c["x"]) * 0.5, c["zy"] + (c["zy"] - c["y"]) * 0.5)
     c["t_pista"] = 0.05
+    desde = len(robot.app.voz.registro)
     robot.frames(5)
     if p.caza_obj is None:
-        assert c["zr"] < zr and "caza_pista" in sonados and "La zona" in _todo(robot)
+        dicho = " | ".join(robot.app.voz.registro[desde:])
+        assert c["zr"] < zr and "caza_pista" in sonados and "la zona" in dicho.casefold()
+        assert f"{c['zr']} metros" in dicho
         assert math.hypot(c["zx"] - c["x"], c["zy"] - c["y"]) <= c["zr"]
         assert p.gps["dest"] == (c["zx"], c["zy"])
 

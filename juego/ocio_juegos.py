@@ -1074,7 +1074,7 @@ class CarreraCaballos(JuegoSonoro):
             txt += " " + tr("¡Cobras {v}!").format(v=ocio.euros(premio))
         else:
             txt += " " + tr("Pierdes la apuesta.")
-        ctx = dict(self.ctx, apuesta=0)
+        ctx = dict(self.ctx, apuesta=0, coste_practica=self.ctx["apuesta"])
         self.ctx = ctx
         self.acabar("gana" if premio else "pierde", premio, txt)
 
@@ -1522,6 +1522,12 @@ class Prueba(JuegoSonoro):
         p = self.p
         pr = self.pr
         puesto = 1 + sum(1 for r in self.rivales if r["total"] < self.t)
+        premios = pr.get("premios") or []
+        sin_premio = puesto > len(premios) or not int(premios[puesto - 1])
+        if self.rivales and puesto > 1 and sin_premio and p.truco("practicar_al_perder"):
+            p.pasar_horas(min(4.0, self.t / 3600.0 + 0.5))
+            self.acabar("pierde", round(self.t, 1), tr("¡Meta! {t}.").format(t=ocio.tiempo_txt(self.t)))
+            return
         txt = tr("¡Meta! {t}.").format(t=ocio.tiempo_txt(self.t))
         if self.rivales:
             txt += " " + tr("Llegas {p} de {n}.").format(p=_ordinal(puesto), n=len(self.rivales) + 1)

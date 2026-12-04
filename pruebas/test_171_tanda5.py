@@ -1187,6 +1187,26 @@ def test_quien_vive_contigo_te_pide_cosas_y_nota_si_no_apareces(robot, datos_de_
     assert j.convive == ""
 
 
+def test_dar_dinero_cumple_la_peticion_una_sola_vez(robot, datos_de_serie):
+    p = _empezar(robot, adultos=True, pareja_convive=True)
+    j = p.j
+    pers, r = _pareja(p, afinidad=50)
+    j.convive, j.convive_casa, j.convive_desde = pers["id"], "casa_abuela", p.dia
+    j.dinero = 500
+    j.peticion_pareja = {"que": "dinero", "dia": p.dia, "hasta": p.dia + 2, "muebles": 0}
+    euros = CV.AJ.entero("dinero_minimo")
+    afinidad = r["afinidad"]
+    regalo = min(CV.AJ.entero("dinero_tope"), int(round(CV.AJ("dinero_afinidad") * euros / 100.0)) + 1)
+    assert pers["nombre"] in p.dar_dinero_pareja(pers, euros)
+    assert j.dinero == 500 - euros
+    assert j.peticion_pareja is None
+    assert r["afinidad"] == afinidad + regalo + CV.AJ.entero("peticion_premio")
+    assert j.convive_hoy["ultima_peticion"] == ["dinero", p.dia]
+    saldo, afinidad = j.dinero, r["afinidad"]
+    assert "Hoy ya" in p.dar_dinero_pareja(pers, euros)
+    assert j.dinero == saldo and r["afinidad"] == afinidad and j.peticion_pareja is None
+
+
 def test_planes_en_pareja_con_escenas_que_cambian(robot, datos_de_serie):
     from juego import menus_adultos
     p = _empezar(robot, adultos=True)

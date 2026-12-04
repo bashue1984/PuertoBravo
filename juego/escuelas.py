@@ -150,6 +150,8 @@ def menu_carreras_aire(p, l):
                 p._subir(v, False, callar=True)
                 p.vuelo_prep(v)
             p.empezar_carrera(c)
+            if p.trabajo and p.trabajo.get("def") is c:
+                p.trabajo["tr_coste_practica"] = int(c.get("inscripcion", 0) or 0)
             p.decir(tr("Despega y pasa por cada punto a la altura que pide: el GPS te lleva y te dice la altura."))
         return f
     ops = [Opcion(tr('{nombre}: premio de {premio} euros, {tiempo} segundos, inscripción {ins}').format(nombre=c['nombre'], premio=c['premio'], tiempo=c['tiempo'], ins=int(c.get('inscripcion', 0) or 0))
@@ -229,10 +231,12 @@ class Escuelas:
             self.decir(AJ.frase("frases_final_aterrizar" if r["final"] == "aterrizar" else "frases_final_atracar"))
 
     def _reto_fallar(self, motivo):
+        from . import trucos_juegos
+        practica = trucos_juegos.resultado(self, "reto_" + self.reto["def"]["id"], False) if self.reto else ""
         self.reto = None
         self.quitar_gps_auto()
         self.app.son("mision_fallo")
-        self.decir(AJ.frase("frases_fallo", motivo=motivo))
+        self.decir(practica or AJ.frase("frases_fallo", motivo=motivo))
 
     def actualizar_reto(self, dt):
         rt = self.reto
@@ -323,6 +327,11 @@ class Escuelas:
         self.quitar_gps_auto()
         nota = rt["t"] + metros * AJ("penal_metro") + castigo
         medalla = 3 if nota <= r["notas"][0] else 2 if nota <= r["notas"][1] else 1 if nota <= r["notas"][2] else 0
+        from . import trucos_juegos
+        practica = trucos_juegos.resultado(self, "reto_" + r["id"], bool(medalla))
+        if practica:
+            self.decir(practica)
+            return
         self.decir(AJ.frase("frases_nota", tiempo=int(rt["t"]), metros=M.metros(metros), nota=int(nota)))
         antes = j.retos.get(r["id"]) or {}
         mejor = int(antes.get("m", 0) or 0)

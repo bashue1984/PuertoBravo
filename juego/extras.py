@@ -96,6 +96,9 @@ class Extras:
 
     # ------------------------------------------------------ atracar peatones
     def atracar_peaton(self):
+        from . import trucos_robo
+        if trucos_robo.objetivo(self):                          # el truco usa exactamente a la persona fijada con Q
+            return
         j = self.j
         if j.veh:
             return
@@ -122,9 +125,11 @@ class Extras:
             return
         p.atracado = True
         self.sv_peaton_atracado(p)
-        p.provocado = True                                       # has empezado tú: si se revuelve, lo suyo no es una agresión
+        if not getattr(p, "agresor", False):
+            p.provocado = True                                   # un atraco no reescribe quién inició antes una agresión
         self.asustar(p, 14, grito=1.0, callar=True)
         if random.random() < 0.12:
+            p._atraco_rechazado = True
             p.hostil = True
             p.estado = "ataca"
             p.arma = "navaja"
@@ -133,6 +138,7 @@ class Extras:
             self.decir(tr("¡Este no se deja! Saca una navaja."), True)
             return
         botin = random.randint(5, 70)
+        p._atraco_pagado = True
         self.hon_negro(botin)
         self.dar_dinero(botin)
         self.decir(tr('El peatón te da la cartera: {botin} euros, y sale corriendo.').format(botin=(botin)), True)
@@ -152,6 +158,9 @@ class Extras:
         return a
 
     def actualizar_aliado(self, a, dt):
+        from . import equipo_especial
+        if equipo_especial.incapacitado(self,a):
+            return
         j = self.j
         px, py = self.pos()
         puesto = getattr(a, "puesto", None) or getattr(a, "espera", None)
@@ -180,20 +189,27 @@ class Extras:
             a.t_disparo = 0.5
             return
         radio, acierto = F.radio_y_acierto(self)
-        enemigos = [p for p in self.personas if F.vale_como_blanco(self, a, p, radio)]
+        from . import necesidades_npc
+        enemigos = [p for p in self.personas if F.vale_como_blanco(self, a, p, radio)
+                    and not necesidades_npc.oculto(self, p) and equipo_especial.vision(self, a, p)]
         if not enemigos:
             a.t_disparo = 0.4
             return
         e = min(enemigos, key=lambda p: p.dist(a.x, a.y))
+        if equipo_especial.turno_npc(self,a,dt,e,jugador=True):
+            return
         a.t_disparo = random.uniform(0.9, 1.5)
         self.son("disparo_pistola", xy=(a.x, a.y), ref=10, maxd=150, vol=0.7)
         factor = F.aliado_a_policia(self, a, e) if e.tipo == "policia" else None
-        if random.random() < acierto:
+        if random.random() < acierto * necesidades_npc.punteria_total(self, a):
             self._dano_aliado = factor
+            autor_anterior = getattr(self, "_cm_autor_npc", None)
+            self._cm_autor_npc = a
             try:
                 self.danar_persona(e, 22)
             finally:
                 self._dano_aliado = None
+                self._cm_autor_npc = autor_anterior
 
     # ------------------------------------------------------------------ sirena
     def alternar_sirena(self):

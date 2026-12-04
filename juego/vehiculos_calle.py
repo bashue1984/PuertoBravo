@@ -195,6 +195,9 @@ class VehiculosCalle:
         self.vc_ultimo_pie = None
 
     def vc_cambio_mapa(self):
+        from .incendios_persistentes import stop_audio
+        stop_audio(self)
+        self._world_fire_elapsed, self._world_fire_audio_timer = 0., 0.
         """Al cambiar de localidad no queda nada de lo de la calle anterior, y el coche remolcado se suelta."""
         for f in getattr(self, "vc_fuegos", []):
             if f.get("canal") is not None:
@@ -216,17 +219,18 @@ class VehiculosCalle:
         if self.fs_atropello(v):                                 # buscabas tu caída para el seguro: la valora el perito (fraude_seguro.py, 1.8.3)
             return
         vel = abs(getattr(v, "vel", 0.0))
-        self.vc_arrollado(clase_de(v.modelo), vel, origen or (v.x, v.y), vel * 2.2, tr("¡Te ha atropellado un vehículo!"), nombre=v.nombre.lower())
+        from . import guerras_persistentes
+        self.vc_arrollado(clase_de(v.modelo), vel, origen or (v.x, v.y), vel * 2.2, tr("¡Te ha atropellado un vehículo!"), nombre=v.nombre.lower(), causa=guerras_persistentes.causa(self, v))
         v.vel *= 0.3
 
-    def vc_arrollado(self, c, vel, origen, dano_antes, texto_antes, nombre=None):
+    def vc_arrollado(self, c, vel, origen, dano_antes, texto_antes, nombre=None, *, causa=None):
         """Te arrolla algo de la clase c (un dict o su id) a vel metros por segundo. Con la opción apagada, lo de antes:
         dano_antes de daño y texto_antes. Devuelve True si mata."""
         if isinstance(c, str):
             c = clase(c)
         if not self.cfg["atropellos_realistas"]:
             self.son("golpe")
-            self.danar_jugador(dano_antes, origen)
+            self.danar_jugador(dano_antes, origen, causa=causa)
             self.decir(texto_antes)
             return False
         quien = nombre or c["nombre"]
@@ -240,20 +244,20 @@ class VehiculosCalle:
             self.decir(frase("frases_mortal", vehiculo=quien), True)
             self.son("hueso_roto", vol=0.9)
             self.j.salud = 0.0
-            self.morir()
+            self.morir(causa=causa)
             return True
         dano = max(AJ("dano_min"), vel * c["dano_ms"])
         self.decir(frase("frases_atropello", vehiculo=quien), True)
-        self.danar_jugador(dano, origen)
+        self.danar_jugador(dano, origen, causa=causa)
         if self.transicion or self.j.salud <= 0:
             return True
         if c["fractura_pct"] > 0 and vel >= c["fractura_vel"] and random.random() * 100 < c["fractura_pct"]:
             ops = [x for x in LESIONES if x["fractura"] and x["peso"] > 0]
             if ops:
-                self.vc_lesionar(random.choices(ops, weights=[x["peso"] for x in ops])[0]["id"])
+                self.vc_lesionar(random.choices(ops, weights=[x["peso"] for x in ops])[0]["id"], causa=causa)
                 return False
         if random.random() * 100 < c["herida_pct"] and lesion("herida"):
-            self.vc_lesionar("herida")
+            self.vc_lesionar("herida", causa=causa)
         else:
             self.decir(frase("frases_leve"))
         return False
@@ -280,7 +284,7 @@ class VehiculosCalle:
         le = getattr(self.j, "lesion", None) or {}
         return lesion(le.get("id")) if le else None
 
-    def vc_lesionar(self, ident):
+    def vc_lesionar(self, ident, *, causa=None):
         x = lesion(ident)
         if x is None:
             return
@@ -288,6 +292,10 @@ class VehiculosCalle:
         if actual is not None and actual["horas"] > x["horas"]:
             return                                                # ya tienes algo peor: se queda eso
         self.j.lesion = {"id": x["id"], "hasta": self._vc_ahora() + x["horas"] * 60}
+        from . import guerras_persistentes
+        c = guerras_persistentes.causa(self, causa)
+        if c["tipo"] == "banda":
+            self.j.lesion["causa"] = c
         self.son(x.get("sonido") or "dolor", vol=0.9)
         self.decir(x["aviso"])
 
@@ -396,7 +404,7 @@ class VehiculosCalle:
                 self.decir(frase("frases_sangras"))
             if self.j.salud <= 0:
                 self.j.salud = 0.0
-                self.morir()
+                self.morir(causa=self.j.lesion.get("causa"))
 
     # ================================================================ 2. coches que no se atraviesan
     def _vc_caja(self, v):
@@ -473,19 +481,41 @@ class VehiculosCalle:
     # ================================================================ 3. fuegos y bomberos
     def vc_restos(self, v):
         """Un vehículo acaba de reventar: sus restos arden un rato, y llaman a los bomberos."""
+        from . import incendios_persistentes as F
+        owner = getattr(v, "_world_fire_owner", "player" if getattr(v, "_rn_causa_jugador", None) is not False else getattr(v, "_rn_autor", None))
+        F.vehicle_explosion(self, v, owner=owner, culpable=getattr(v, "_world_fire_blame", True))
         if not self.cfg["bomberos_acuden"] or self.en_servidor or self.mundo.tipo == "mar" or v.modelo.get("barco") or v.modelo.get("vuela"):
             return
-        f = self.vc_incendio(v.x, v.y, tr("los restos de {vehiculo}").format(vehiculo=v.nombre.lower()), AJ("restos_segundos"))
+        f = self.vc_incendio(v.x, v.y, tr("los restos de {vehiculo}").format(vehiculo=v.nombre.lower()), AJ("restos_segundos"),
+                             responsable=getattr(v, "_rn_causa_jugador", None) is not False,
+                             autor=getattr(v, "_rn_autor", None))
         if f is not None and f["d"] < 120:
             self.decir(frase("frases_restos", vehiculo=v.nombre.lower()))
 
-    def vc_incendio(self, x, y, nombre, segundos=None):
+    def vc_incendio(self, x, y, nombre, segundos=None, *, responsable=False, autor=None):
         """Algo arde en (x, y): suena, quema a quien se acerca y, en solitario, acuden los bomberos. Devuelve el fuego."""
         if not self.cfg["bomberos_acuden"] or self.en_servidor or self.mundo.tipo == "mar":
+            return None
+        from . import incendios_persistentes as F
+        if F.enabled(self) and sum(bool(f.get("persistente")) for f in self.vc_fuegos) >= 32:
+            F.ignite(self, x, y, owner="player" if responsable else autor,
+                     culpable=not getattr(self, "_riesgo_sin_testigo", False))
             return None
         f = {"x": x, "y": y, "nombre": nombre, "t": float(segundos or AJ("incendio_segundos")), "fuerza": 100.0, "t_quema": 0.0,
              "canal": self.son("restos_ardiendo", bucle=True, xy=(x, y), ref=8, maxd=120, vol=0.8)}
         f["d"] = math.hypot(x - self.pos()[0], y - self.pos()[1])
+        f["rn_jugador"], f["rn_autor"] = bool(responsable), autor
+        from . import incendios_persistentes as F
+        if F.enabled(self):
+            F.ignite(self, x, y, owner="player" if responsable else autor,
+                     culpable=not getattr(self, "_riesgo_sin_testigo", False))
+            f["persistente"] = True
+            if f.get("canal") is not None:
+                f["canal"].parar()
+                f["canal"] = None
+        causa = getattr(self, "_tr_contacto_explosion", None)
+        if causa and causa.get("proteger_jugador"):
+            f["tr_contacto_proteccion"] = dict(causa, origen=(x, y, 0.), radio=2.5)
         self.vc_fuegos.append(f)
         self._vc_avisar_bomberos(f)
         return f
@@ -493,7 +523,11 @@ class VehiculosCalle:
     def vc_apagar(self, f, por_ti=False):
         if f not in self.vc_fuegos:
             return
-        self.vc_fuegos.remove(f)
+        if f.get("persistente"):
+            from .incendios_persistentes import extinguish
+            extinguish(self, f["x"], f["y"], radius=12, power=100)
+        if f in self.vc_fuegos:
+            self.vc_fuegos.remove(f)
         if f.get("canal") is not None:
             f["canal"].parar()
         self.son("fuego_apagado", xy=(f["x"], f["y"]), ref=8, maxd=120)
@@ -510,9 +544,12 @@ class VehiculosCalle:
     def _vc_fuegos_paso(self, dt):
         if not self.vc_fuegos:
             return
+        escena = self.mundo
         x, y = self.pos()
         bombero = self.vc_bombero_tu()
         for f in list(self.vc_fuegos):
+            if f.get("persistente"):
+                continue
             if f.get("tuyo") and not bombero:                    # has dejado el camión: ahora sí vienen los de la calle
                 f["tuyo"] = False
                 self._vc_avisar_bomberos(f)
@@ -521,12 +558,21 @@ class VehiculosCalle:
             if f["t"] <= 0:
                 self.vc_apagar(f)
                 continue
+            from . import realismo_npc
+            realismo_npc.fuego(self, f, dt)
+            if self.transicion or self.mundo is not escena:
+                return
             if not self.j.veh and AJ("restos_dano") > 0 and math.hypot(f["x"] - x, f["y"] - y) < AJ("restos_radio"):
                 f["t_quema"] -= dt
                 if f["t_quema"] <= 0:
                     f["t_quema"] = 1.0
-                    self.danar_jugador(AJ("restos_dano"), (f["x"], f["y"]))
-                    self.decir(frase("frases_quema"))
+                    from . import trucos_obstaculos
+                    causa = f.get("tr_contacto_proteccion")
+                    trucos_obstaculos.con_proteccion(self, causa, self.danar_jugador, AJ("restos_dano"), (f["x"], f["y"]))
+                    if self.transicion or self.mundo is not escena:
+                        return
+                    if not causa:
+                        self.decir(frase("frases_quema"))
 
     def vc_bombero_tu(self):
         """¿Eres tú el bombero? De servicio o al volante de un camión de bomberos, con la opción: el fuego es para ti."""
@@ -589,6 +635,8 @@ class VehiculosCalle:
                     b["canal"] = None
                 for g in [g for g in self.vc_fuegos if math.hypot(g["x"] - f["x"], g["y"] - f["y"]) < 30 and not g.get("tuyo")]:
                     self.vc_apagar(g)
+                from . import vigilancia_bugs
+                vigilancia_bugs.servicio_completado(self, v, 'bomberos', str(f['x']) + ':' + str(f['y']) + ':' + str(self.dia))
                 self.son("puerta_coche", xy=(v.x, v.y), tono=0.75)
                 v.lat_obj = 0.0
                 b.update(estado="se_va", limite=45.0)
@@ -698,17 +746,25 @@ class VehiculosCalle:
             self.decir(frase("frases_sin_agua"), True)
             return
         alcance = AJ("manguera_alcance")
+        from . import incendios_persistentes as F, trucos_armas as A
+        x, y, z = A.posicion(self)
+        if z <= F.FLAME_HEIGHT or A.altura_libre(self, jugador=True):
+            F.extinguish(self, x, y, radius=alcance, power=AJ("manguera_potencia") * dt)
+        for o in self.vehiculos:
+            if not o.muerto and A.distancia_area(self, A.posicion(self, o), (x, y, z), jugador=True) < alcance:
+                F.extinguish_vehicle(self, o, AJ("manguera_potencia") * dt)
         for f in list(self.vc_fuegos):                           # los fuegos de la calle
-            if math.hypot(f["x"] - v.x, f["y"] - v.y) < alcance:
+            if A.distancia_area(self, (f["x"], f["y"], 0.), (x, y, z), jugador=True) < alcance:
                 f["fuerza"] -= AJ("manguera_potencia") * dt
-                if f["fuerza"] <= 0:
+                if f["fuerza"] <= 0 or f.get("persistente") and not F.proxy_viva(self, f):
                     self.vc_apagar(f, por_ti=True)
         for o in self.vehiculos:                                 # los vehículos en llamas, antes de que revienten
-            if o is v or o.muerto or o.ardiendo < 0 or o.dist(v.x, v.y) >= alcance:
+            if o is v or o.muerto or o.ardiendo < 0 or A.distancia_area(self, A.posicion(self, o), (x, y, z), jugador=True) >= alcance:
                 continue
             o.vc_agua = getattr(o, "vc_agua", 0.0) + dt
             if o.vc_agua >= AJ("manguera_coche"):
                 o.ardiendo = -1.0
+                o.__dict__.pop("_tr_obstaculo_proteccion", None)
                 if o.fuego is not None:
                     o.fuego.parar()
                     o.fuego = None
@@ -848,12 +904,15 @@ class VehiculosCalle:
             self.decir(tr("Al volante, la X abre la manguera de un camión de bomberos, engancha o suelta un coche con una grúa y, en una ambulancia, despliega y recoge la camilla."), True)
 
     # ================================================================ cada fotograma
-    def actualizar_vehiculos_calle(self, dt):
+    def actualizar_vehiculos_calle(self, dt, dt_jugador=None):
         self._vc_lesion_paso(dt)
         if self.transicion:
             return
+        from . import realismo_npc
+        realismo_npc.paso(self, dt)
         self._vc_fuegos_paso(dt)
         self._vc_bomberos_paso(dt)
-        self._vc_manguera_paso(dt)
-        self._vc_remolque_paso(dt)
+        paso_propio = dt if dt_jugador is None else dt_jugador
+        self._vc_manguera_paso(paso_propio)
+        self._vc_remolque_paso(paso_propio)
         self._vc_aviso_pie()

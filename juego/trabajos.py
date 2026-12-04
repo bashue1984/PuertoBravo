@@ -36,13 +36,23 @@ class Trabajos:
 
     def _parado_en(self, l, radio=18):
         v = self.j.veh
+        from . import air_services
+        if air_services.role(v) == air_services.MEDICAL and (getattr(v, "alt", 0) > 1 or getattr(v, "fase", "tierra") != "tierra"):
+            return False
         return self._dist(l) <= radio and (v is None or abs(v.vel) < 2.5)
 
     def terminar_trabajo(self, texto):
+        from . import trucos_trabajos
+        trucos_trabajos.cancelar(self)
         if not self.trabajo:
             return
         t = self.trabajo
         self.trabajo = None
+        if t.get("tipo") == "carrera":
+            from . import trucos_juegos
+            practica = trucos_juegos.resultado(self, "carrera_" + t["def"]["id"], False, t.get("tr_coste_practica", 0))
+            if practica:
+                texto = practica
         if t.get("tipo") == "policia":                           # fin del turno: se retira lo del aviso y se devuelve el coche patrulla
             self.fin_turno_limpieza(t)
         if self.gps:
@@ -112,6 +122,10 @@ class Trabajos:
     def alternar_trabajo(self):
         j = self.j
         v = j.veh
+        from . import air_services
+        if air_services.role(v) == air_services.MEDICAL and air_services._networked(self):
+            self.decir(tr("El servicio médico aéreo está disponible en partidas locales."), True)
+            return
         if self.de_servicio():                                   # de policía: la J termina el turno
             self.terminar_turno()
             return
@@ -237,14 +251,17 @@ class Trabajos:
         if self.trabajo and self.gps:
             self.repetir_gps_suave()
 
-    def _cobrar(self, paga, texto):
+    def _cobrar(self, paga, texto, *, base_pension=None):
         t = self.trabajo
-        paga = int(paga * self.mult_trabajo(t["tipo"]))
+        factor = self.mult_trabajo(t["tipo"])
+        ordinaria = int((paga if base_pension is None else base_pension) * factor)
+        paga = int(paga * factor)
         t["hechas"] += 1
         t["ganado"] += paga
         self.j.stats["servicios"] = self.j.stats.get("servicios", 0) + 1
         self.dar_dinero(paga, texto)
-        self.servicio_hecho(t["tipo"], NOMBRE_TRABAJO.get(t["tipo"], "trabajador[|a]"))
+        self.servicio_hecho(t["tipo"], NOMBRE_TRABAJO.get(t["tipo"], "trabajador[|a]"),
+                            base_pension=max(0, min(paga, ordinaria)))
 
     # ----------------------------------------------------------------- pizzas
     def empezar_pizzas(self):
@@ -281,7 +298,8 @@ class Trabajos:
 
     def _amb_entregado(self):
         t = self.trabajo
-        self._cobrar(int(self.precio("paga_ambulancia", 60) + t["dist"] * 0.15 + _resto(t) * 2), tr("Herido entregado en urgencias"))
+        self._cobrar(int(self.precio("paga_ambulancia", 60) + t["dist"] * 0.15 + _resto(t) * 2), tr("Herido entregado en urgencias"),
+                     base_pension=int(self.precio("paga_ambulancia", 60) + t["dist"] * 0.15))
         self._servicio_nuevo()
 
     def camilla_x(self):
@@ -361,6 +379,10 @@ class Trabajos:
         t = self.trabajo
         if not t:
             return
+        from . import air_services
+        if t.get("tipo") == "ambulancia" and air_services.role(t.get("veh")) == air_services.MEDICAL and air_services._networked(self):
+            self.terminar_trabajo(tr("El servicio médico aéreo termina al conectarte; está disponible en partidas locales."))
+            return
         j = self.j
         x, y = self.pos()
         if t.get("limite") is not None:
@@ -392,7 +414,8 @@ class Trabajos:
                 if self._parado_en(l):
                     j.stats["carreras_taxi"] += 1
                     self.pas_trabajo(t.get("veh") or j.veh, "taxi")
-                    self._cobrar(int(self.precio("paga_taxi", 15) + t["dist"] * 0.12 + _resto(t) * 1.5), tr("Carrera cobrada"))
+                    self._cobrar(int(self.precio("paga_taxi", 15) + t["dist"] * 0.12 + _resto(t) * 1.5), tr("Carrera cobrada"),
+                                 base_pension=int(self.precio("paga_taxi", 15) + t["dist"] * 0.12))
                     self._servicio_nuevo()
                 elif _agotado(t):
                     self.pas_trabajo(t.get("veh") or j.veh, "taxi")
@@ -437,8 +460,9 @@ class Trabajos:
             if self._parado_en(l):
                 self.son("lugar_estacion" if tipo == "autobus" else "claxon_helados", vol=0.5)
                 if tipo == "autobus":
-                    self.pas_trabajo(t.get("veh") or j.veh, "autobus")   # bajan y suben viajeros por la puerta (pasajeros.py)
-                self._cobrar(int(self.precio("paga_parada", 18) + _resto(t) * 0.6), tr("Parada hecha"))
+                    self.pas_trabajo(t.get("veh") or j.veh, "autobus")
+                self._cobrar(int(self.precio("paga_parada", 18) + _resto(t) * 0.6), tr("Parada hecha"),
+                             base_pension=self.precio("paga_parada", 18))
                 t["n"] += 1
                 if t["n"] >= len(t["paradas"]):
                     self.dar_dinero(self.precio("prima_linea", 100), tr("Línea completa, prima"))
@@ -454,7 +478,8 @@ class Trabajos:
             o = t.get("objetivo")
             if o is None or o.muerto:
                 t["objetivo"] = None
-                self._cobrar(int(self.precio("paga_vigilante", 220) + _resto(t)), tr("Sospechoso detenido"))
+                self._cobrar(int(self.precio("paga_vigilante", 220) + _resto(t)), tr("Sospechoso detenido"),
+                             base_pension=self.precio("paga_vigilante", 220))
                 self._servicio_nuevo()
             elif _agotado(t) or o.dist(x, y) > 700:
                 self.quitar_vehiculo(o)
@@ -499,7 +524,8 @@ class Trabajos:
                     t["canal"].parar()
                     t["canal"] = None
                     self.son("salpicadura", vol=0.6)
-                    self._cobrar(int(self.precio("paga_bomberos", 90) + _resto(t) * 1.5), tr("Incendio apagado"))
+                    self._cobrar(int(self.precio("paga_bomberos", 90) + _resto(t) * 1.5), tr("Incendio apagado"),
+                                 base_pension=self.precio("paga_bomberos", 90))
                     self._servicio_nuevo()
             elif _agotado(t):
                 self.decir(tr("Has llegado tarde: el edificio ha ardido entero."))
@@ -536,7 +562,8 @@ class Trabajos:
         elif tipo == "paqueteria":
             l = t["lugar"]
             if self._parado_en(l):
-                self._cobrar(int(self.precio("paga_paqueteria", 15) + _resto(t) * 0.8), tr("Paquete entregado"))
+                self._cobrar(int(self.precio("paga_paqueteria", 15) + _resto(t) * 0.8), tr("Paquete entregado"),
+                             base_pension=self.precio("paga_paqueteria", 15))
                 self._servicio_nuevo()
             elif _agotado(t):
                 self.decir(tr("Vas tarde: este paquete ya no tiene propina."))
@@ -553,6 +580,8 @@ class Trabajos:
                     propina = self.precio("propina_reparto", 60)
                     self.dar_dinero(propina, tr("Propina por completar el reparto"))
                     self.terminar_trabajo(tr('Reparto terminado. Has ganado {v} euros.').format(v=(t['ganado'] + propina)))
+                    from . import trucos_trabajos
+                    trucos_trabajos.completado(self, "pizza", {"veh": j.veh})
                 else:
                     self._pizza_siguiente()
             elif _agotado(t):
@@ -574,9 +603,13 @@ class Trabajos:
                         j.stats["carreras"].append(c["id"])
                     self.trabajo = None
                     self.cancelar_gps()
+                    from . import trucos_juegos
+                    trucos_juegos.resultado(self, "carrera_" + c["id"], True)
                     self.app.son("mision_ok")
                     self.decir(tr('¡Meta! Has terminado {nombre} en {int} segundos.').format(nombre=(c['nombre']), int=(int(tiempo))))
                     self.dar_dinero(premio, tr("Premio"))
+                    from . import trucos_trabajos
+                    trucos_trabajos.completado(self, "carrera", {"id": c["id"], "veh": j.veh})
                 else:
                     self._carrera_punto()
             elif _agotado(t):

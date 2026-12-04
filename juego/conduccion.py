@@ -171,7 +171,8 @@ class Conduccion:
         if dx == 0:
             i = m._idx(v.x, m.NX)
             obj = m.carril("V", i, v.dir, lat_obj)
-            v.x += max(-6 * dt, min(6 * dt, obj - v.x))
+            if not (v is self.j.veh and getattr(self, "_directo_portatil", False) and abs(v.vel) < 1e-9):
+                v.x += max(-6 * dt, min(6 * dt, obj - v.x))
             a0 = v.y
             v.y += dy * v.vel * dt
             if v.vel > 0:
@@ -184,7 +185,8 @@ class Conduccion:
         else:
             jj = m._idx(v.y, m.NY)
             obj = m.carril("H", jj, v.dir, lat_obj)
-            v.y += max(-6 * dt, min(6 * dt, obj - v.y))
+            if not (v is self.j.veh and getattr(self, "_directo_portatil", False) and abs(v.vel) < 1e-9):
+                v.y += max(-6 * dt, min(6 * dt, obj - v.y))
             a0 = v.x
             v.x += dx * v.vel * dt
             if v.vel > 0:
@@ -334,6 +336,11 @@ class Conduccion:
             self.decir(tr("No hay ningún vehículo a tu lado. Usa el radar con Tabulador para encontrar uno."), True)
             return
         v = min(cerca, key=lambda v: (v.tag != "mision", not self._tuyo_para_subir(v), v.dist(j.x, j.y)))
+        from . import realismo_vehiculos as RV
+        if RV.consentimiento(self, v):
+            v.cerrado = False
+            self._subir(v, False)
+            return
         if v.ardiendo >= 0:
             self.decir(tr("¡Ese vehículo está ardiendo!"), True)
             return
@@ -361,12 +368,14 @@ class Conduccion:
                 self.decir(tr("Va demasiado rápido para abrir la puerta."), True)
                 return
             self.son_puerta(v, xy=(v.x, v.y))
-            p = Persona("civil", *self.mundo.punto_libre(v.x + 2, v.y + 2), nombre=tr("Conductor"))
-            p.estado = "huye"
-            p.t_estado = 12
-            self.personas.append(p)
-            self.voz_persona(p, "grito", vol=1.0)
-            self.cm_suceso("robo_coche", v.x, v.y)                # pruebas, rumores, grupos y vigilancia (crimen_memoria.py)
+            from . import misiones_captura
+            if not misiones_captura.desembarcar(self, v):
+                p = Persona("civil", *self.mundo.punto_libre(v.x + 2, v.y + 2), nombre=tr("Conductor"))
+                p.estado = "huye"
+                p.t_estado = 12
+                self.personas.append(p)
+                self.voz_persona(p, "grito", vol=1.0)
+            self.cm_suceso("robo_coche", v.x, v.y)
             self.delito(2, tr("robo de vehículo con violencia"))
             v.ocupado = False
             v.en_marcha = True                                   # se lo quitas a su conductor: el motor sigue en marcha (issue 61)
@@ -427,13 +436,32 @@ class Conduccion:
                 self.delito(1.2, tr("robo de vehículo"), siempre=bool(v.tag))
             else:
                 self.delito(0.5, tr("robo de vehículo"))
-            if not v.tag:
+            if not v.tag and not getattr(v, "tr_guantera_tomada", False):
+                v.tr_guantera_tomada = True
                 self.moc_botin("guantera")                       # a veces hay algo en la guantera (mochila.py)
             v.puente = True                                      # forzado: sin llave, arrancarlo a mano lleva un momento (issue 61)
             self._subir(v, True)
 
     def _subir(self, v, robado, callar=False):
+        from . import air_services
+        if (getattr(self, "heli", None) or {}).get("veh") is v:
+            v.conversion_reference = "helicoptero_policia"
+        air_services.detach(self, v)
         j = self.j
+        from . import realismo_vehiculos as RV
+        prestado = RV.consentimiento(self, v)
+        propietario = bool(getattr(v, "propio", False))
+        robado_antes = bool(getattr(v, "robado", False))
+        if prestado:
+            robado = False
+            v.puente = False
+            v.cerrado = False
+            v._rv_propietario = propietario
+            v._rv_prestamo_ia = v.ia
+            v._rv_prestamo_ocupado = v.ocupado
+        elif robado:
+            for clave in ("_rv_propietario","_rv_prestamo_ia","_rv_prestamo_ocupado"):
+                v.__dict__.pop(clave,None)
         if getattr(self, "nadando", False):                  # sales del agua
             self._fin_agua()
             self.son("salpicadura", vol=0.6)
@@ -447,7 +475,7 @@ class Conduccion:
             self.plazas_usadas.add(v.plaza)
             self.plazas_activas.pop(v.plaza, None)
             v.plaza = None
-        if v.ia == "policia":
+        if v.ia == "policia" and not prestado:
             self.delito(3, tr("robo de un coche patrulla"), siempre=True)
         v.ia = None
         v.ocupado = False
@@ -456,8 +484,13 @@ class Conduccion:
             j.stats["vehiculos_robados"] += 1
             v.robado = True                                      # para el desguace: no es tuyo, con papeles, hasta que lo mejores
             self.ventanilla_al_robar(v)                          # lo que se veía dentro, a la mochila (tactica.py)
-        v.propio = True
+        v.propio = propietario if prestado else True
+        if prestado:
+            v.robado = robado_antes
         j.veh = v
+        from . import misiones_captura
+        misiones_captura.subir(self, v)
+        RV.al_subir(self, v)
         if v.modelo.get("vuela") and self.vuelo_real():
             self.vuelo_prep(v)                                   # altura, fase y combustible (vuelo.py)
         con_chofer = self.chofer_al_subir(v)                     # si lo trae tu chófer, vas de pasajero
@@ -659,6 +692,9 @@ class Conduccion:
     def tecla_coche(self, ev, mayus):
         k = ev.key
         v = self.j.veh
+        from . import equipo_especial
+        if equipo_especial.incapacitado(self,self.j) and k in (pygame.K_LEFT,pygame.K_RIGHT,pygame.K_UP,pygame.K_DOWN,pygame.K_u,pygame.K_s):
+            return
         if k == pygame.K_j and mayus:                            # hablar con quien va contigo y dar órdenes a los tuyos (foro_183c.py, 1.8.3)
             from . import foro_183c
             foro_183c.menu_viaje(self)
@@ -678,6 +714,8 @@ class Conduccion:
                 self.intermitente = self.son("intermitente", bucle=True, pan=0.7 * g, vol=0.6)
                 self.decir(tr("Girarás a la ") + (tr("derecha") if g > 0 else tr("izquierda")) + tr(" en el próximo cruce."), True)
         elif k == pygame.K_u:
+            if mayus and self.truco_u():
+                return
             if abs(v.vel) > 6:
                 self.decir(tr("Frena para dar media vuelta."), True)
             elif self.modo_asistido():
@@ -716,7 +754,9 @@ class Conduccion:
                 v.rumbo = round(v.rumbo / 90.0) * 90 % 360
                 self.decir(tr('Enderezas hacia el {cardinal}.').format(cardinal=(M.cardinal(v.rumbo))), True)
         elif k == pygame.K_j:
-            self.alternar_trabajo()
+            from . import trucos_trabajos
+            if not trucos_trabajos.menu_j(self):
+                self.alternar_trabajo()
         elif k == pygame.K_w and mayus:
             self.decir(self.vehiculo_estado_txt(v), True)
         elif k == pygame.K_w:
@@ -728,10 +768,14 @@ class Conduccion:
             self.decir(tr('El piloto sigue hacia {nombre}.').format(nombre=(self.gps or {}).get("nombre", tr("el destino"))) if self.gps
                        else tr("Piloto del GPS activado. Marca un destino en el GPS y el coche irá solo."), True)
         elif k == pygame.K_y:
+            from . import trucos_mundo
             self.piloto_en_pausa = False
             self.cfg["piloto_gps"] = not self.cfg["piloto_gps"]
             if not self.cfg["piloto_gps"]:
                 self.decir(tr("Piloto del GPS desactivado."), True)
+            elif trucos_mundo.piloto_tipo(self, v):
+                self.decir(tr("Piloto del GPS activado: dirige el vehículo hasta el destino marcado. Con cualquier flecha o el espacio mandas tú.")
+                           + (tr(" Para despegar y aterrizar, usa los mandos de vuelo.") if v.modelo.get("vuela") else ""), True)
             elif v.modelo.get("barco") or self.mundo.tipo == "mar":
                 self.decir(tr("Piloto del GPS activado, pero en el agua no conduce: solo en tierra."), True)
             elif v.modelo.get("vuela"):
@@ -759,6 +803,9 @@ class Conduccion:
 
     def piloto_puesto(self):
         """El piloto del GPS está activado, o conduce tu chófer, que usa el mismo piloto."""
+        from . import equipo_especial
+        if equipo_especial.electronica(self):
+            return False
         return bool(self.cfg["piloto_gps"]) or self.chofer_conduce()
 
     def piloto_completo(self):
@@ -943,14 +990,19 @@ class Conduccion:
         j = self.j
         v = j.veh
         t = self.app.teclas
+        from . import equipo_especial
+        if equipo_especial.incapacitado(self,j):
+            t = frozenset()
         if self.chofer_conduce():                       # conduce tu chófer: los pedales y el volante son suyos
             t = frozenset()
-        if self.truco_pilotar(v, dt, t):                         # el piloto del GPS para barcos y aviones (trucos_mundo.py)
-            return
         mo = v.modelo
         velocidad_anterior, rumbo_anterior = abs(v.vel), v.rumbo
         if mo.get("vuela") and self.vuelo_real():       # volar de verdad: despegue, altura, combustible y aterrizaje (vuelo.py)
             t = self.vuelo_controles(v, dt, t)
+            if self.j.veh is not v:                              # el aterrizaje puede dejar al jugador a pie
+                return
+        if not equipo_especial.electronica(self,v) and self.truco_pilotar(v, dt, t):  # interferencias no paran la física
+            return
         if self.salto_en_el_aire(v, dt):                # en el aire tras una rampa: sin mandos hasta caer (acrobacias.py)
             return
         t = self.crucero_teclas(t)                      # la velocidad fija: Mayúsculas con las flechas no acelera ni frena (ayudas_juego.py)
@@ -1052,8 +1104,6 @@ class Conduccion:
             self.rodadura.tono((.7 + velocidad / 40.) * rt * friccion)
         self._choques_jugador(v)
         self._sonar(v, dt)
-        if (pygame.K_LCTRL in t or pygame.K_RCTRL in t or self.rafaga_activa(True)) and self.arma().get("automatica"):
-            self.atacar()
 
     def _frenada_auto(self, v, dt, freno):
         """Asistente: frena solo para no embestir al vehículo que va delante en tu carril."""
@@ -1212,6 +1262,9 @@ class Conduccion:
         self.t_sonar = max(0.08, mejor[0] / 45.0 * 0.8)
 
     def _choques_jugador(self, v):
+        from . import trucos_contacto
+        if trucos_contacto.choque(self, v):
+            return
         if v.t_choque > self.t or v.modelo.get("vuela"):
             return
         for o in self.vehiculos:
@@ -1251,17 +1304,19 @@ class Conduccion:
             for p in self.personas:
                 if not p.muerto and p.tipo not in ("aliado", "perro") and abs(p.x - v.x) < 3 and abs(p.y - v.y) < 3 and p.dist(v.x, v.y) < 2.3:
                     self.son("golpe", xy=(p.x, p.y))
-                    self.danar_persona(p, abs(v.vel) * 8, atropello=True)
+                    from . import realismo_npc
+                    if not realismo_npc.impacto(self, p, v, responsable=True):
+                        self.danar_persona(p, abs(v.vel) * 8, atropello=True)
                     v.vel *= 0.8
 
     # ------------------------------------------------- vehículos del mundo
-    def _obstaculo(self, v, alcance=13.0):
+    def _obstaculo(self, v, alcance=13.0, ignorar=None):
         dx, dy = M.DIRS[v.dir]
         j = self.j
         px, py = self.pos()
         cand = [(px, py, 2.4)] if ((j.veh and not self.en_el_aire()) or (not j.veh and self.mundo.superficie(px, py) == "calzada")) else []
         for o in self.vehiculos:
-            if o is not v and o is not j.veh and o.ia != "aparcado" and not o.muerto and not getattr(o, "volando", False):
+            if o is not v and o is not ignorar and o is not j.veh and o.ia != "aparcado" and not o.muerto and not getattr(o, "volando", False):
                 # Uno parado que no conduce nadie (el que dejas al bajarte) solo estorba si ocupa el carril: arrimado a la
                 # acera con la D se queda a unos dos metros del centro, y el tráfico pasa a su lado en vez de esperar detrás.
                 quieto = o.ia is None and abs(getattr(o, "vel", 0.0)) < 0.5
@@ -1306,7 +1361,8 @@ class Conduccion:
     def _aviso_semaforo(self, v):
         """Conduciendo tú (sin el piloto), el semáforo del próximo cruce: se dice una vez al acercarte si está en rojo o en
         verde, con su sonido, y si esperas en rojo, cuándo se pone en verde. Con la opción Semáforos al conducir."""
-        if not self.cfg["semaforos_coche"] or self.mundo.tipo == "mar" or v.modelo.get("barco") or getattr(v, "volando", False):
+        if (not self.cfg["semaforos_coche"] or self.mundo.tipo == "mar" or v.modelo.get("barco") or getattr(v, "volando", False)
+                or (self.tr_volador is v and getattr(v, "alt", 0) > 0 and getattr(v, "fase", "tierra") != "tierra")):
             return
         m = self.mundo
         if self.modo_asistido():
@@ -1474,6 +1530,8 @@ class Conduccion:
     def actualizar_vehiculos(self, dt):
         j = self.j
         px, py = self.pos()
+        from . import vehiculos_delincuentes as VD
+        VD.preparar(self, dt)
         for v in list(self.vehiculos):
             if v.muerto:
                 continue
@@ -1492,30 +1550,40 @@ class Conduccion:
                     v.alarma = None
             if v is j.veh:
                 continue
+            if VD.conducir(self, v, dt):
+                continue
             d = v.dist(px, py)
             if v.ia in ("aparcado", None):
                 if v.sirena:
                     v.sirena.mover(v.x, v.y)
                 continue
-            if v.ia in ("heli_policia", "lancha_policia"):       # el helicóptero de la policía lo mueve calle.py; las lanchas, persecucion.py
+            if v.ia in ("heli_policia", "lancha_policia", "heli_noticias", "heli_medico"):       # el helicóptero de la policía lo mueve calle.py; las lanchas, persecucion.py
                 continue
             if v.ia == "servidor":                               # tráfico común: lo mueve el servidor
                 self.sv_trafico_paso(v, d, dt)
                 continue
+            from . import realismo_vehiculos as RV, realismo_npc as RN
+            if RV.npc_motor(self, v, dt):
+                continue
+            from . import equipo_especial
+            sin_guia = equipo_especial.electronica(self,v)
             if v.ia == "barco":
+                antes_movimiento = (v.x, v.y)
                 tx, ty = v.destino
-                if math.hypot(tx - v.x, ty - v.y) < 30:
+                if not sin_guia and math.hypot(tx - v.x, ty - v.y) < 30:
                     v.destino = self.mundo.punto_libre(random.uniform(0, self.mundo.ancho), random.uniform(0, self.mundo.alto))
                 desv = M.norm180(M.rumbo_a(tx - v.x, ty - v.y) - v.rumbo)
-                v.rumbo = (v.rumbo + max(-30 * dt, min(30 * dt, desv))) % 360
-                v.vel += max(-2 * dt, min(2 * dt, v.vel_obj - v.vel))
+                if not sin_guia:
+                    v.rumbo = (v.rumbo + max(-30 * dt, min(30 * dt, desv))) % 360
+                    v.vel += max(-2 * dt, min(2 * dt, v.vel_obj * self.factor_averia_velocidad(v) - v.vel))
                 rad = math.radians(v.rumbo)
                 nx, ny = v.x + math.sin(rad) * v.vel * dt, v.y + math.cos(rad) * v.vel * dt
                 if self.mundo.transitable(nx, ny):
                     v.x, v.y = nx, ny
                 else:
                     v.rumbo = (v.rumbo + 90) % 360
-                if d < 220:
+                RN.trayecto(self, v, *antes_movimiento, dt)
+                if __import__("juego.seguimiento_remoto", fromlist=["x"]).distancia_audio(self, v.x, v.y) < 220:
                     if v.canal is None:
                         v.canal = self.son(v.modelo["motor"], bucle=True, xy=(v.x, v.y), ref=10, maxd=220, vol=0.8)
                         v.canal.alto = 35.0 if v.modelo.get("vuela") else 0.0          # un helicóptero suena por encima
@@ -1527,13 +1595,20 @@ class Conduccion:
                 continue
             obj = v.vel_obj
             decidir = self._decidir_trafico
+            from . import vigilancia_bugs
             if v.ardiendo >= 0:
                 obj = 0.0
+            elif sin_guia:
+                # Sigue rodando y respeta obstáculos, sin consultar el destino
+                # ni la posición del perseguido para dirigir la marcha.
+                obj = 0.0 if self._obstaculo(v) or self._semaforo_rojo(v) else v.vel
+            elif (mando_bug := vigilancia_bugs.mando_vehiculo(self, v, dt)) is not None:
+                obj, decidir = mando_bug
             elif v.ia == "trafico":
                 if self._obstaculo(v) or self._semaforo_rojo(v):
                     obj = 0.0
                     v.t_parado += dt
-                    if v.t_parado > 3 and self.t > v.t_claxon and d < 30 and self._obstaculo(v, 9):
+                    if v.t_parado > 3 and self.t > v.t_claxon and __import__("juego.seguimiento_remoto", fromlist=["x"]).distancia_audio(self, v.x, v.y) < 30 and self._obstaculo(v, 9):
                         v.t_claxon = self.t + random.uniform(3, 6)
                         self.son(v.modelo.get("claxon", "claxon"), xy=(v.x, v.y), ref=8)
                 else:
@@ -1555,10 +1630,16 @@ class Conduccion:
                 obj, decidir = self._ia_ambulancia(v, d, dt)
             elif v.ia == "bomberos":                             # el camión de bomberos que acude a un fuego (vehiculos_calle.py)
                 obj, decidir = self._ia_bomberos(v, d, dt)
-            v.vel += max(-v.modelo["freno"] * dt, min(v.modelo["acel"] * dt, obj - v.vel))
+            obj *= self.factor_averia_velocidad(v)
+            v.vel += max(-v.modelo["freno"] * self.factor_averia_frenos(v) * dt, min(v.modelo["acel"] * dt, obj - v.vel))
+            antes_obstaculo = (v.x, v.y, v.dir, v.rumbo)
             if v.vel > 0.05:
                 self._mover_via(v, dt, getattr(v, "lat_obj", 0.0), decidir)
-            if d < 100:
+            from . import trucos_obstaculos
+            if trucos_obstaculos.vehiculo(self, v, antes_obstaculo[:2]):
+                v.dir, v.rumbo = antes_obstaculo[2:]
+            RN.trayecto(self, v, *antes_obstaculo[:2], dt)
+            if __import__("juego.seguimiento_remoto", fromlist=["x"]).distancia_audio(self, v.x, v.y) < 100:
                 self._motor(v, False)
                 v.canal.mover(v.x, v.y)
                 v.canal.tono(v.modelo["tono"] * (0.6 + 1.3 * abs(v.vel) / v.modelo["vel_max"]))
@@ -1570,7 +1651,7 @@ class Conduccion:
             # atropello del jugador a pie (quien va de pasajero con otro jugador no está en la calzada)
             if not j.veh and v.vel > 3 and d < 2.4 and self.t > v.t_choque and v.ia not in ("ambulancia", "bomberos") and getattr(self, "pasajero", None) is None:
                 v.t_choque = self.t + 1.5
-                self.vc_atropello(v)                             # según su masa y su velocidad, o lo de siempre (vehiculos_calle.py)
+                VD.atropellar_jugador(self, v)                  # registra el descuento real antes del traslado al hospital
 
     def _ia_patrulla(self, v, d, dt):
         j = self.j
@@ -1609,6 +1690,8 @@ class Conduccion:
         if j.veh and d < 4.6 and self.t > v.t_choque and not j.veh.modelo.get("vuela"):
             v.t_choque = self.t + 2.5
             self.son("choque_leve")
+            from . import trucos_robo
+            trucos_robo.al_atacar_vehiculo(self, v)
             self.danar_vehiculo(j.veh, 7)
             j.veh.vel *= 0.75
             v.vel *= 0.5
@@ -1682,7 +1765,9 @@ class Conduccion:
         if j.veh and d < 4.6 and self.t > v.t_choque and not j.veh.modelo.get("vuela"):      # te embiste
             v.t_choque = self.t + 2.5
             self.son("choque_leve")
-            self.danar_vehiculo(j.veh, 6)
+            from . import trucos_robo
+            trucos_robo.al_atacar_vehiculo(self, v)
+            self.danar_vehiculo(j.veh, 6, responsable=False, autor=v)
             j.veh.vel *= 0.8
             v.vel *= 0.5
         lim = v.modelo["vel_max"] * 0.7

@@ -65,7 +65,7 @@ An action works the same way, but in step 3 you write `_a_lluvia(p, t)` and add 
 - **Deleting saved games** from a cheats menu: it is not a cheat and it deletes the player's data.
 - **The extinguisher recording from another game**: the extinguisher sound is synthesised.
 - **Setting the day number**: many systems count days; you can make hours pass instead.
-- **New keys that clashed with existing ones** (Space at the wheel is the handbrake, Shift Q locks onto anyone): turning your vehicle into money is a phone action, and the Q and E categories are chosen on the phone.
+- **Shortcuts in this community edition:** Space at the wheel retains the handbrake and Control retains attack. Shift Q opens categories only when `categorias_objetivo` is enabled in a local game; with it off or online, native any-person selection remains. Q keeps actual mission/job references selectable across distance and category filters without extending weapon range; objects remain GPS destinations. Shift+backtick uses `convertir_vehiculo` for the occupied vehicle or, on foot, the exact Q target. Plain backtick retains teleportation under its own option.
 - **Robbing the officer who arrests you** and **ambulance work with a helicopter**: they change arrests and the ambulance job deeply; they remain ideas for a small pull request.
 
 If you want to propose a new cheat, open an issue or a small pull request with one cheat and its test. Thank you for helping.

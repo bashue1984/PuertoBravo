@@ -13,6 +13,9 @@ class Jugador:
         self.salud_max = 100.0
         self.mapa = "puerto_bravo"
         self.banco = 0
+        self.herencia_personaje = {}  # transición natural de vida, sin sobrescribir su ranura
+        self.ciclo_vida = {}          # edades, enfermedad ficticia y árbol familiar local
+        self.equipo_especial = {}     # protección equipada y efectos locales guardados
         self.barcos = []            # [{"modelo", "salud", "nombre", "en": id del embarcadero}]
         self.barco_actual = None    # barco con el que has zarpado (None si es alquilado o robado)
         self.pescado = []           # [{"nombre", "valor"}]
@@ -127,6 +130,7 @@ class Jugador:
         self.familia = {}            # los hijos: {"hijos": [...], "plan", "embarazo", "adopcion", "alarma"...} (familia.py, 1.8.3)
         self.cesiones = {}           # los negocios cedidos: {"adquirido": {lugar: día}, "cedidos": {lugar: {...}}, "saludo": {...}} (ceder.py)
         self.trucos = {}             # los trucos: {"activos", "marcada", "avisado", "usos", "espiritu", "bajas", "minas", "noticias"...} (trucos.py)
+        self.rehabilitaciones = {}    # edificios comprados y restaurados; solo de esta partida local
         self.vida_prot = {}          # la vida del protagonista: {"pelo", "barba", "tatuajes", "peso", "forma", "red", "citas", "consola"...} (vida_protagonista.py)
         self.banda_propia = {}       # tu banda como organización: {"sede", "caja", "invertido", "candidatos", "calma", "refundar", "historial", "caidos"} (banda_propia.py, funeraria.py)
         self.espectaculos = {}       # el teatro y los conciertos: {"vistas": [función], "hoy": {...}} (espectaculos.py, 1.8.3)
@@ -286,6 +290,11 @@ class Persona:
         self.t_voz = 0.0
         self.t_arresto = 0.0
         self.activo = True
+        # Necesidades normales de las personas: el reloj local las actualiza
+        # solo con vida realista. Una partida anterior empieza en neutro.
+        self.hambre = self.sed = self.sueno = self.suciedad = 0.0
+        self.necesidades_npc = {}
+        self.necesidades_lugar = self.necesidades_mapa = None
         # cada persona tiene su voz: unas más graves y otras más agudas. Con ella suenan sus quejas y sus gritos
         self.tono = _voces.uniform(0.80, 0.98) if _voces.random() < 0.5 else _voces.uniform(1.22, 1.42)
 

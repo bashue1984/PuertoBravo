@@ -230,7 +230,7 @@ def test_mejoras_de_armas(robot):
     assert j.armas["pistola"]["cargador"] == int(base * 1.5)
     # con silenciador el disparo no hace ruido: nadie huye ni llama a la policía
     ruidos = []
-    p._ruido_disparo = lambda x, y: ruidos.append(1)
+    p._ruido_disparo = lambda x, y, defensa=None: ruidos.append(1)
     j.t_ataque = 0
     p.atacar()
     assert not ruidos

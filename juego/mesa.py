@@ -51,7 +51,11 @@ def domino(p, Menu, Opcion, azar=None):
             est["der"] = f[0] if f[1] == est["der"] else f[1]
 
     def acabar(gano, texto):
+        if est["fin"]:
+            return
         est["fin"] = True
+        from . import trucos_juegos
+        practica = trucos_juegos.resultado(p, "domino", gano, est["apuesta"])
         if gano is None:
             p.dar_dinero(est["apuesta"])
             app.decir(texto + tr(' Empate: recuperas tus {apuesta} euros.').format(apuesta=(est['apuesta'])), True)
@@ -61,7 +65,7 @@ def domino(p, Menu, Opcion, azar=None):
             app.decir(texto + tr(' Ganas {v} euros. Tienes {dinero}.').format(v=(est['apuesta'] * 2), dinero=(j.dinero)), True)
         else:
             app.son("error")
-            app.decir(texto + tr(' Pierdes {apuesta} euros. Tienes {dinero}.').format(apuesta=(est['apuesta']), dinero=(j.dinero)), True)
+            app.decir(texto + " " + (practica or tr('Pierdes {apuesta} euros. Tienes {dinero}.').format(apuesta=(est['apuesta']), dinero=(j.dinero))), True)
         m.refrescar(False)
 
     def cierre():
@@ -149,6 +153,8 @@ def domino(p, Menu, Opcion, azar=None):
                             ayuda=tr("Las que te quedan en la mano. Al cerrarse la partida, gana quien sume menos puntos en ellas.")))
         return lista
     m = Menu(app, lambda: tr('Dominó. Tienes {dinero} euros').format(dinero=(j.dinero)), ops, intro=tr("Elige cuánto os jugáis"))
+    from . import trucos_juegos
+    m.al_cerrar = lambda: trucos_juegos.abandono_menu(p, "domino", lambda: est.update(fin=True), lambda: not est["fin"], lambda: est["apuesta"])
     app.abrir(m)
     return m, est
 
@@ -182,6 +188,8 @@ def chinos(p, Menu, Opcion, azar=None):
             suyas = azar.randint(0, 3)
             suyo = azar.choice([x for x in range(suyas, suyas + 4) if x != total])     # el rival nunca repite tu número
             real = est["mias"] + suyas
+            from . import trucos_juegos
+            practica = trucos_juegos.resultado(p, "chinos", True if total == real else False if suyo == real else None, est["apuesta"])
             relato = tr('Dices {total}. Tu rival dice {suyo}. Abrís los puños: tú {mias}, tu rival {suyas}. Son {real}.').format(total=(total), suyo=(suyo), mias=(est['mias']), suyas=(suyas), real=(real))
             if total == real:
                 p.dar_dinero(est["apuesta"] * 2)
@@ -190,7 +198,7 @@ def chinos(p, Menu, Opcion, azar=None):
                 est["fase"] = "apuesta"
             elif suyo == real:
                 app.son("error")
-                app.decir(relato + tr(' Acierta tu rival. Pierdes {apuesta} euros. Tienes {dinero}.').format(apuesta=(est['apuesta']), dinero=(j.dinero)), True)
+                app.decir(relato + " " + (practica or tr('Acierta tu rival. Pierdes {apuesta} euros. Tienes {dinero}.').format(apuesta=(est['apuesta']), dinero=(j.dinero))), True)
                 est["fase"] = "apuesta"
             else:
                 app.decir(relato + tr(" No acierta nadie: otra ronda con la misma apuesta. ¿Cuántas escondes?"), True)
@@ -209,5 +217,7 @@ def chinos(p, Menu, Opcion, azar=None):
         return [Opcion(tr('Decir {t}').format(t=(t)), decir(t), ayuda=tr("Tu apuesta por el total de los dos puños. Si aciertas, ganas el doble de lo apostado; si acierta tu rival, lo pierdes; si nadie, se repite."))
                 for t in range(est["mias"], est["mias"] + 4)]
     m = Menu(app, lambda: tr('Los chinos. Tienes {dinero} euros').format(dinero=(j.dinero)), ops, intro=tr("Elige cuánto os jugáis"))
+    from . import trucos_juegos
+    m.al_cerrar = lambda: trucos_juegos.abandono_menu(p, "chinos", lambda: est.update(fase="apuesta"), lambda: est["fase"] != "apuesta", lambda: est["apuesta"])
     app.abrir(m)
     return m, est

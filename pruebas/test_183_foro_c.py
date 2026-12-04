@@ -136,19 +136,52 @@ def _cocinero(p):
     return casa, f
 
 
-def test_el_laboratorio_arde_sin_ti_y_no_te_han_visto(robot):
-    from juego import capo
+def test_el_laboratorio_arde_sin_ti_y_no_te_han_visto(robot, monkeypatch):
+    from juego import capo, foro_183c
     p = _partida(robot)
+    p.cfg["busqueda_laboratorio"] = "relacionan"
+    # Esta prueba cubre el incendio remoto que la investigación no te atribuye.
+    monkeypatch.setitem(foro_183c.AJ.n, "lab_relaciona_pct", 0)
+    monkeypatch.setitem(foro_183c.AJ.n, "lab_desleal_pct", 0)
     casa, f = _cocinero(p)
     l = p.lug(casa)
     p.j.x, p.j.y = p.mundo.punto_libre(l.x + 600, l.y)           # estás lejos, en otra parte
     try:
+        assert l.mapa != p.mundo.id or math.hypot(l.x - p.pos()[0], l.y - p.pos()[1]) >= foro_183c.AJ("lab_cerca_metros")
         n = len(robot.app.voz.registro)
         texto = p._cocinar_cocinero(f, casa)
         robot.frames(2)
         dicho = _dicho(robot, n) + " | " + texto
-        assert "Te han visto" not in dicho, dicho
+        # Rechaza el aviso de delito visto, no una frase de las voces interiores.
+        assert "Te han visto. Delito:" not in dicho, dicho
         assert casa not in p.j.laboratorios and "investiga" in dicho
+        assert p.j.puntos_busqueda == 0, dicho
+    finally:
+        capo.AJ.n["cocinero_incendio"] = capo.AJ._n["cocinero_incendio"]
+
+
+def test_el_laboratorio_remoto_puede_relacionarte_sin_testigos(robot, monkeypatch):
+    from juego import capo, foro_183c
+    p = _partida(robot)
+    p.cfg["busqueda_laboratorio"] = "relacionan"
+    # La opción del autor también permite que una investigación remota te relacione.
+    monkeypatch.setitem(foro_183c.AJ.n, "lab_relaciona_pct", 100)
+    monkeypatch.setitem(foro_183c.AJ.n, "lab_desleal_pct", 0)
+    casa, f = _cocinero(p)
+    l = p.lug(casa)
+    p.j.x, p.j.y = p.mundo.punto_libre(l.x + 600, l.y)
+    try:
+        assert l.mapa != p.mundo.id or math.hypot(l.x - p.pos()[0], l.y - p.pos()[1]) >= foro_183c.AJ("lab_cerca_metros")
+        n = len(robot.app.voz.registro)
+        texto = p._cocinar_cocinero(f, casa)
+        assert p.j.puntos_busqueda > 0
+        assert "te relacionan con el laboratorio" in p._ultimo_delito[0]
+        robot.frames(2)
+        dicho = _dicho(robot, n) + " | " + texto
+        # Rechaza el aviso de delito visto, no una frase de las voces interiores.
+        assert "Te han visto. Delito:" not in dicho, dicho
+        assert casa not in p.j.laboratorios
+        assert "te relaciona" in texto, texto
     finally:
         capo.AJ.n["cocinero_incendio"] = capo.AJ._n["cocinero_incendio"]
 

@@ -2,7 +2,8 @@
 
 Idiomas, voces, documentación, packs de sonidos, mods y lo que venga después se publican como componentes sueltos, cada
 uno con su número de versión. El juego los busca en la misma fuente que las actualizaciones (Opciones, Actualizaciones:
-el servidor del juego, GitHub, las dos o una dirección personalizada) y los instala sin cerrarse.
+el servidor del juego, GitHub, las dos o una dirección personalizada). Los datos se instalan sin cerrarse; el juego
+compilado descarga y comprueba los lotes de voces, se cierra para liberar su motor, los instala y vuelve a abrirse.
 
 Cómo funciona:
 1. Se lee componentes/componentes.json, junto al version.json de cada fuente (en GitHub, componentes.json en la
@@ -17,6 +18,7 @@ Cómo funciona:
 6. Cada componente lleva sus novedades: qué trae cada versión, de la más nueva a la más antigua, en cada idioma
    («novedades» del manifiesto). Se leen antes de instalar y en Opciones, Actualizaciones, Novedades de los componentes.
 """
+import copy
 import json
 import os
 import shutil
@@ -78,7 +80,7 @@ NOMBRE_TIPO = {"idioma": tr("Idiomas"), "voces": tr("Voces"), "documentacion": t
 
 
 class Componente:
-    def __init__(self, d, url_manifiesto, fuente):
+    def __init__(self, d, url_manifiesto, fuente, origen=None):
         self.id = str(d["id"])
         self.tipo = str(d["tipo"])
         from . import i18n                                          # el nombre y la descripción, en el idioma del juego si los trae
@@ -105,10 +107,14 @@ class Componente:
         espejo = str((d.get("espejos") or {}).get("github") or "")
         orden = [espejo or junto, principal] if fuente == "github" else [junto, principal, espejo] if fuente == "personalizada" else [principal or junto, espejo]
         self.urls = []
+        from . import edicion_comunidad as E
         for u in orden:
             if u and u not in self.urls:
                 try:
                     A.comprobar_url(u)
+                    if E.activa():
+                        from . import componentes_comunidad as CC
+                        CC.validar_url(u, origen or "comunidad")
                     self.urls.append(u)
                 except A.ErrorActualizacion:
                     pass
@@ -212,6 +218,11 @@ def _apuntar(cid, version, archivos=None):
 
 
 def fuentes(fuente, url_personalizada=""):
+    from . import edicion_comunidad as E
+    if E.activa():
+        E.validar()
+        from . import componentes_comunidad as CC
+        return [(nombre, url) for nombre, url, _ in CC.fuentes()]
     if fuente == "github":
         return [("github", URL_GITHUB)]
     if fuente == "ambas":
@@ -227,6 +238,10 @@ def fuentes(fuente, url_personalizada=""):
 
 def consultar(fuente="servidor", url_personalizada="", abrir=None, claves=None):
     """Los componentes publicados: {id: Componente}, el de versión más alta de cada uno entre las fuentes."""
+    from . import edicion_comunidad as E
+    if E.activa():
+        from . import componentes_comunidad as CC
+        return CC.consultar(abrir=abrir)
     abrir = abrir or A.abrir_red
     todos, errores = {}, []
     for nombre, url in fuentes(fuente if fuente in A.FUENTES else "servidor", url_personalizada):
@@ -236,6 +251,7 @@ def consultar(fuente="servidor", url_personalizada="", abrir=None, claves=None):
             for d in m.get("componentes") or []:
                 try:
                     c = Componente(d, url, nombre)
+                    c._componente_firmado = (copy.deepcopy(m), url, nombre, "autor")
                 except (KeyError, TypeError, ValueError, A.ErrorActualizacion):
                     continue
                 if c.id not in todos or c.version > todos[c.id].version:
@@ -278,15 +294,26 @@ def _comprobar_zip(z, tipo):
     return miembros
 
 
-def instalar(c, progreso=None, cancelado=None, abrir=None):
+def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None):
     """Descarga, comprueba e instala un componente. Devuelve la frase para decir."""
+    from . import edicion_comunidad as E
+    if E.activa():
+        from . import componentes_comunidad as CC
+        return CC.instalar(c, progreso=progreso, cancelado=cancelado, abrir=abrir, _archivo=_archivo)
+    if _archivo is not None:
+        _reinicio_comprobar(c)
+        _reinicio_archivo(c, _archivo)
+    if cancelado and cancelado():
+        raise A.Cancelado(tr("Descarga cancelada."))
     reparar = instalados(comprobar=False).get(c.id) == c.version
     class _Info:
         archivo, sha256, tamano, urls = c.archivo, c.sha256, c.tamano, c.urls
     carpeta = os.path.join(A.carpeta_trabajo(), "componentes")
-    ruta = A.descargar(_Info, carpeta, progreso=progreso, cancelado=cancelado, abrir=abrir)
+    ruta = _archivo or A.descargar(_Info, carpeta, progreso=progreso, cancelado=cancelado, abrir=abrir)
     raiz = os.path.realpath(rutas.base())
     try:
+        if cancelado and cancelado():
+            raise A.Cancelado(tr("Descarga cancelada."))
         with zipfile.ZipFile(ruta) as z:
             miembros = _comprobar_zip(z, c.tipo)
             for m in miembros:
@@ -332,3 +359,60 @@ def instalar(c, progreso=None, cancelado=None, abrir=None):
 def reinicio_necesario(c):
     """Un idioma o unas voces del idioma en uso se notan al reiniciar; lo demás, al momento o al volver a abrirlo."""
     return c.tipo in ("idioma", "voces")
+
+
+
+def _reinicio_componente(firma):
+    """Reconstruye la autoridad desde el manifiesto firmado, nunca desde el plan editable."""
+    from . import edicion_comunidad as E
+    try:
+        m, url, fuente, origen, cid = firma
+        if fuente not in A.FUENTES or origen not in ("autor", "comunidad"):
+            raise ValueError()
+        if E.activa():
+            from . import componentes_comunidad as CC
+            CC._firma(m, origen)
+            CC.validar_url(url, origen)
+        else:
+            if origen != "autor":
+                raise ValueError()
+            A.comprobar_url(url)
+            A.verificar_firma(m)
+        filas = [d for d in m["componentes"] if d.get("id") == cid]
+        if len(filas) != 1:
+            raise ValueError()
+        c = Componente(filas[0], url, fuente, origen=origen)
+        if A.clave_version(VERSION) < A.clave_version(c.requiere):
+            raise ValueError()
+        c._componente_firmado = (copy.deepcopy(m), url, fuente, origen)
+        return c
+    except (AttributeError, KeyError, TypeError, ValueError):
+        raise A.ErrorFirma(tr("El componente preparado no coincide con su manifiesto firmado. No se instala.")) from None
+
+
+def _reinicio_comprobar(c):
+    try:
+        real = _reinicio_componente([*c._componente_firmado, c.id])
+        campos = ("id", "tipo", "version", "archivo", "sha256", "tamano", "urls", "borra", "requiere")
+        if any(getattr(c, k) != getattr(real, k) for k in campos):
+            raise ValueError()
+        return real
+    except (AttributeError, TypeError, ValueError):
+        raise A.ErrorFirma(tr("El componente preparado no coincide con su manifiesto firmado. No se instala.")) from None
+
+
+def _reinicio_archivo(c, archivo):
+    from . import edicion_comunidad as E
+    E.sin_enlaces(archivo)
+    if os.path.getsize(archivo) != c.tamano or A.sha256_de(archivo) != c.sha256:
+        raise A.ErrorFirma(tr("El componente preparado no coincide con su manifiesto firmado. No se instala."))
+
+
+def _reinicio_descargar(c, carpeta, progreso=None, cancelado=None, abrir=None):
+    from . import edicion_comunidad as E
+    c = _reinicio_comprobar(c)
+    if E.activa():
+        from . import componentes_comunidad as CC
+        origen = CC._comprobar(c)
+        return A._descargar_paquete(c, carpeta, progreso, cancelado, abrir or CC._abridor(origen))
+    return A.descargar(c, carpeta, progreso, cancelado, abrir)

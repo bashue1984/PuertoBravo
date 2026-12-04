@@ -280,6 +280,7 @@ ESQUEMAS = {
         c("claxon", tr("Claxon"), "ref", ref="sonido"), c("sirena", tr("Sirena"), "ref", ref="sonido"),
         c("trabajo", tr("Trabajo con la tecla J"), "opcion", ops=TRABAJOS),
         c("barco", tr("Es una embarcación"), "si_no"), c("vuela", tr("Vuela"), "si_no"),
+        c("ferroviario", tr("Es un vehículo ferroviario"), "si_no", tr("Modelo local de un tren o tranvía que conserva su servicio fuera de la línea. No se publica en el mundo del servidor.")),
         c("deposito", tr("Litros que caben en el depósito"), "entero", tr("Solo cuenta con la opción de combustible activada. Vacío, el juego lo pone según el motor: 45 litros un coche, "
           "14 una moto, 70 una furgoneta, 60 un deportivo y 160 un camión. Los barcos y lo que vuela no gastan."), minimo=1, maximo=600),
         c("sin_motor", tr("No gasta combustible"), "si_no", tr("Para bicicletas, patinetes y cualquier cosa que no lleve motor de gasolina.")),

@@ -204,13 +204,15 @@ def test_el_menu_de_acciones_cambia_al_volante_con_perro_y_con_el_contenido_para
     p.preparar_conduccion()
     md.combinar("rt")
     textos = [o.texto for o in robot.app.pila[-1].opciones]
-    assert "Enderezar el vehículo hacia el punto cardinal más cercano" in textos and "Lista de armas" in textos and "Usar un botiquín" in textos
+    assert "Enderezar el vehículo hacia el punto cardinal más cercano" in textos and "Inventario" in textos and "Usar un botiquín" in textos
     assert not any("perro" in t or "Atracar" in t or "cubierto" in t for t in textos)
     v.rumbo = 80.0
     md.elegir("Enderezar")
     assert v.rumbo == 90.0 and robot.app.pila[-1] is p
-    md.accion("Lista de armas")
-    assert isinstance(robot.app.pila[-1], Menu)
+    md.accion("Inventario")
+    assert isinstance(robot.app.pila[-1], Menu) and robot.app.pila[-1].titulo == "Inventario"
+    md.elegir("Armas", empieza=True)
+    assert isinstance(robot.app.pila[-1], Menu) and robot.app.pila[-1].titulo == "Tus armas"
     md.al_juego()
 
 
@@ -821,7 +823,7 @@ def test_la_ayuda_del_juego_y_la_documentacion_cuentan_todo_lo_del_mando(robot):
 
 
 # ====================================================================== 11. la prueba vigilante: ninguna tecla sin mando
-_SUELTAS = {"intro": pygame.K_RETURN, "escape": pygame.K_ESCAPE, "espacio": pygame.K_SPACE, "tabulador": pygame.K_TAB, "retroceso": pygame.K_BACKSPACE,
+_SUELTAS = {"`": pygame.K_BACKQUOTE, "intro": pygame.K_RETURN, "escape": pygame.K_ESCAPE, "espacio": pygame.K_SPACE, "tabulador": pygame.K_TAB, "retroceso": pygame.K_BACKSPACE,
             "control": pygame.K_LCTRL, "re pág": pygame.K_PAGEUP, "av pág": pygame.K_PAGEDOWN, "flecha arriba": pygame.K_UP, "flecha abajo": pygame.K_DOWN, "flecha izquierda": pygame.K_LEFT, "flecha derecha": pygame.K_RIGHT,
             "inicio": pygame.K_HOME, "fin": pygame.K_END}
 _ENTERAS = {"Flechas": [pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT], "Flechas izquierda y derecha": [pygame.K_LEFT, pygame.K_RIGHT], "Flechas arriba y abajo": [pygame.K_UP, pygame.K_DOWN],

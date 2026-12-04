@@ -1,10 +1,10 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Ngôn ngữ của tài liệu này:** [Español](README.md) · [English](README_en.md) · Tiếng Việt · [Português do Brasil](README_pt.md) · [Русский](README_ru.txt) · [Polski](README_pl.txt)
+**Ngôn ngữ của tài liệu này:** [Español](README_es.md) · [English](README_en.md) · Tiếng Việt · [Português do Brasil](README_pt.md) · [Русский](README_ru.txt) · [Polski](README_pl.txt)
 
-> *Tài liệu này cũng có bản tiếng Tây Ban Nha ([Español](README.md)) và tiếng Anh ([English](README_en.md)).*
+> *Tài liệu này cũng có bản tiếng Tây Ban Nha ([Español](README_es.md)) và tiếng Anh ([English](README_en.md)).*
 
-Trò chơi âm thanh thế giới mở, hỗ trợ tiếng Việt, tiếng Anh và tiếng Tây Ban Nha, hoàn toàn tiếp cận. Trò chơi được trải nghiệm hoàn toàn bằng thính giác: sử dụng bàn phím hoặc tay cầm Xbox / PlayStation, kết hợp cùng trình đọc màn hình (NVDA, JAWS hoặc giọng đọc Windows). Bạn hoàn toàn không cần nhìn vào màn hình để chơi.
+Trò chơi âm thanh thế giới mở, hỗ trợ tiếng Việt, tiếng Anh và tiếng Tây Ban Nha, hoàn toàn tiếp cận. Trò chơi được trải nghiệm hoàn toàn bằng thính giác: sử dụng bàn phím hoặc tay cầm Xbox / PlayStation, kết hợp cùng trình đọc màn hình (NVDA, JAWS hoặc giọng đọc Windows). Bạn hoàn toàn không cần nhìn vào màn hình để chơi. Bản cộng đồng 1.8.3.2, dựa trên phiên bản chính thức 1.8.3.
 
 Đây là một trò chơi nguyên bản. Thành phố, cốt truyện, các nhân vật và âm nhạc đều là sáng tạo riêng của tác phẩm.
 
@@ -103,7 +103,7 @@ Hãy tải về phiên bản mới nhất, giải nén thư mục vào bất k�
 
 Nếu gặp sự cố, trò chơi sẽ lưu nhật ký của từng phiên trong thư mục `data\logs`, hoàn toàn không chứa thông tin cá nhân: hãy nén thư mục của phiên bị lỗi thành tệp ZIP và đính kèm vào một [GitHub issue](https://github.com/hxebolax/PuertoBravo/issues), hoặc gửi qua Mastodon cho tác giả [@HXeBoLaX](https://comunidad.nvda.es/@HXeBoLaX). Cẩm nang hướng dẫn có giải thích chi tiết.
 
-Trò chơi tự cập nhật từ ngay bên trong menu Tùy chọn. Bạn có thể chọn nguồn tải: máy chủ trò chơi, GitHub, cả hai hoặc địa chỉ riêng của bạn. Các màn chơi đã lưu, tùy chọn cài đặt, âm nhạc và bản mod của bạn sẽ được giữ nguyên vẹn.
+Trong bản này, các bản cập nhật tệp thực thi và mã chính của trò chơi chỉ đến từ kho mã cộng đồng và phải có chữ ký của cộng đồng. Các thành phần được phép, không thay thế trò chơi chính, bao gồm gói âm thanh và giọng nói, cũng có thể đến từ GitHub hoặc máy chủ của tác giả khi chữ ký của tác giả đã được xác minh. Các thay đổi cục bộ được giữ nguyên; xung đột được lưu lại để xem xét.
 
 ---
 
@@ -159,7 +159,7 @@ Tập lệnh `probar.bat` thực thi toàn bộ bộ kiểm thử. Các bài ki�
 - Dữ liệu trò chơi được bảo vệ: mỗi tệp JSON được nén, mã hóa và ký số, đổi phần mở rộng (`.pbd` dữ liệu, `.pbm` mod, `.pbs` file lưu, `.pbc` cấu hình). Mã nguồn hỗ trợ đọc cả hai định dạng nên trong quá trình phát triển mọi thứ vẫn là JSON văn bản rõ ràng.
 - Tự động kiểm tra bản dựng: đảm bảo thư mục đầy đủ, được bảo vệ và sạch sẽ (không chứa file lưu thử, cấu hình cá nhân, nhật ký hay tài liệu nội bộ).
 
-Việc cập nhật trò chơi được xác thực qua tệp `version.json` có chữ ký điện tử Ed25519, tuân thủ tiêu chuẩn RFC 8032. Bất kể tải từ máy chủ, GitHub hay nguồn riêng, chỉ những bản cập nhật có chữ ký hợp lệ từ khóa riêng của nhà phát hành mới được chấp nhận cài đặt.
+Việc cập nhật trò chơi được xác thực qua tệp `version.json` có chữ ký điện tử Ed25519, tuân thủ tiêu chuẩn RFC 8032. Trong bản này, các bản cập nhật tệp thực thi và mã chính của trò chơi chỉ đến từ kho mã cộng đồng và phải có chữ ký của cộng đồng. Các thành phần được phép, không thay thế trò chơi chính, bao gồm gói âm thanh và giọng nói, cũng có thể đến từ GitHub hoặc máy chủ của tác giả khi chữ ký của tác giả đã được xác minh. Các thay đổi cục bộ được giữ nguyên; xung đột được lưu lại để xem xét.
 
 ### Khả năng tiếp cận và Bản địa hóa (i18n)
 

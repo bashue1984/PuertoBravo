@@ -462,6 +462,11 @@ class Radio:
         self._leyendo = False
         self._nombre_pista = ""
         self._cargador = None
+        self._lector = None
+        self._carga_lock = threading.Lock()
+        self._trabajadores = set()
+        self._carga_activa = False
+        self._por_cargar = None
         os.makedirs(self.usuario, exist_ok=True)
         fijas = [e for e in EMISORAS if "estilo" in e]
         ids = sorted((e["id"] for e in fijas), key=len, reverse=True)
@@ -515,12 +520,22 @@ class Radio:
             self.actualizar(0.0)
 
     def cancelar(self):
-        """Deja de cargar y espera a que los hilos terminen lo que tengan a medias. Para cerrar el programa."""
-        self.cancelado = True
-        self._pedido += 1
-        self._hilo.join(10)
-        if self._cargador is not None:
-            self._cargador.join(10)
+        """Invalida lo pendiente y espera a todos los lectores antes de cerrar."""
+        with self._carga_lock:
+            self.cancelado = True
+            self._pedido += 1
+            self._por_cargar = None
+            self._listo = self._prox = None
+            self.pendiente = False
+            hilos = [self._hilo, *self._trabajadores]
+        # No se mata un decodificador en marcha ni se afirma que haya terminado si no lo hizo.
+        import time
+        limite = time.monotonic() + 10.0
+        for hilo in hilos:
+            if hilo is not threading.current_thread():
+                hilo.join(max(0.0, limite - time.monotonic()))
+        if any(hilo.is_alive() for hilo in hilos):
+            raise TimeoutError("Radio: quedan lectores activos al cancelar")
 
     def id_actual(self):
         return self.emisoras[self.actual % len(self.emisoras)]["id"]
@@ -613,11 +628,14 @@ class Radio:
 
     def apagar(self):
         self._recordar()
-        self._pedido += 1                # lo que se estuviera cargando ya no interesa
-        self.pendiente = False
-        self.sonando = None
-        self._larga = None
-        self._prox = None
+        with self._carga_lock:
+            self._pedido += 1                # invalida también la petición aún no leída
+            self._por_cargar = None
+            self._listo = None
+            self.pendiente = False
+            self.sonando = None
+            self._larga = None
+            self._prox = None
         if self.canal is not None:
             self.canal.parar()
             self.canal = None
@@ -637,52 +655,96 @@ class Radio:
         return len(self.pistas.get(ident, [])) > 1
 
     def _pedir(self, ruta, desde=0.0):
-        """Carga una canción en segundo plano. Empieza a sonar en cuanto está lista. Con `desde`, una canción larga empieza
-        por el tramo en el que caen esos segundos."""
-        from .sintesis import leer_audio
-        self._pedido += 1
-        n = self._pedido
-        self.pendiente = True
+        """Carga la última canción pedida; cambiar deprisa no acumula lecturas."""
+        with self._carga_lock:
+            if self.cancelado:
+                return
+            self._pedido += 1
+            self._por_cargar = (self._pedido, ruta, desde)
+            self._listo = None
+            self.pendiente = True
+            if not self._carga_activa:
+                self._carga_activa = True
+                try:
+                    self._iniciar_lector(self._cargar_pendientes, "_cargador")
+                except Exception:
+                    self._carga_activa = self.pendiente = False
+                    self._por_cargar = None
+                    raise
 
-        def cargar():
-            larga = None
-            baja_prioridad()
-            try:
-                if n != self._pedido:                # ya se ha pedido otra: cambiar deprisa de emisora no amontona lecturas
+    def _iniciar_lector(self, funcion, atributo):
+        """Con _carga_lock tomado: conserva cada hilo que todavía puede trabajar."""
+        self._trabajadores = {h for h in self._trabajadores if h.is_alive()}
+        hilo = threading.Thread(target=funcion, daemon=True)
+        setattr(self, atributo, hilo)
+        self._trabajadores.add(hilo)
+        try:
+            hilo.start()
+        except Exception:
+            self._trabajadores.discard(hilo)
+            setattr(self, atributo, None)
+            raise
+
+    def _vigente(self, pedido):
+        with self._carga_lock:
+            return not self.cancelado and pedido == self._pedido
+
+    def _cargar_pendientes(self):
+        from .sintesis import leer_audio, duracion_audio
+        baja_prioridad()
+        while True:
+            with self._carga_lock:
+                tarea = self._por_cargar
+                if self.cancelado or tarea is None:
+                    self._carga_activa = False
                     return
+                self._por_cargar = None
+            n, ruta, desde = tarea
+            larga = None
+            try:
+                if not self._vigente(n):
+                    continue
                 if ruta.startswith("memoria:"):
                     datos = self.memoria.get(ruta[8:])
-                    # una copia: el compresor y el limitador trabajan en el sitio, y la emisora compuesta se vuelve a usar
+                    # Copia: el compresor y el limitador trabajan en el sitio.
                     datos = normalizar_musica(np.array(datos, dtype=np.float32), NIVEL_RADIO) if datos is not None and len(datos) > 100 else None
                 else:
-                    from .sintesis import duracion_audio
                     dur = duracion_audio(ruta)
-                    if n != self._pedido:
-                        return
-                    if dur > LARGA:                  # larga: solo el primer tramo, y la ganancia para toda la canción
+                    if not self._vigente(n):
+                        continue
+                    if dur > LARGA:
                         base = max(0.0, min(float(desde), dur - 5.0)) if desde else 0.0
                         total = max(1, int(math.ceil((dur - base) / TROZO)))
-                        larga = {"ruta": ruta, "trozo": 0, "total": total, "g": self._ganancia_larga(ruta, dur), "base": base, "dur": dur}
-                        datos = self._leer_trozo(larga, 0)
+                        g = self._ganancia_larga(ruta, dur, pedido=n)
+                        if not self._vigente(n):
+                            continue
+                        larga = {"ruta": ruta, "trozo": 0, "total": total, "g": g, "base": base, "dur": dur}
+                        datos = self._leer_trozo(larga, 0, pedido=n)
                     else:
                         datos = leer_audio(ruta, mono=False)
+                        if not self._vigente(n):
+                            continue
                         datos = normalizar_musica(datos, NIVEL_RADIO) if datos is not None and len(datos) > 100 else None
             except Exception:
                 datos, larga = None, None
-            self._listo = (n, datos, ruta, larga)
-        self._cargador = threading.Thread(target=cargar, daemon=True)
-        self._cargador.start()
+            with self._carga_lock:
+                if not self.cancelado and n == self._pedido:
+                    self._listo = (n, datos, ruta, larga)
 
     # ------------------------------------------------------------- canciones largas, por tramos
-    def _ganancia_larga(self, ruta, dur):
+    def _ganancia_larga(self, ruta, dur, pedido=None):
         """El volumen de una canción larga se decide con ocho muestras de cinco segundos repartidas por toda ella,
         para que todos los tramos suenen al mismo nivel sin tener que leerla entera."""
         from .sintesis import leer_audio
         antes = IGUALAR["modo"] == "no"
         niveles, picos, pico = [], [], 0.0
         for k in range(8):
+            if pedido is not None and not self._vigente(pedido):
+                return None
             try:
                 m = leer_audio(ruta, mono=False, desde=dur * (k + 0.5) / 8.0, maximo=5.0)
+                if pedido is not None and not self._vigente(pedido):
+                    return None
             except Exception:
                 continue
             if len(m) > 100:
@@ -697,10 +759,14 @@ class Radio:
         g = NIVEL_RADIO / (sum(niveles) / len(niveles))
         return g * 0.98 / (pico * g) if pico * g > 0.98 else g
 
-    def _leer_trozo(self, larga, k):
+    def _leer_trozo(self, larga, k, pedido=None):
         """Lee del disco solo el tramo k, ya nivelado y con los fundidos de sus extremos."""
         from .sintesis import leer_audio
+        if pedido is not None and not self._vigente(pedido):
+            return None
         d = leer_audio(larga["ruta"], mono=False, desde=larga.get("base", 0.0) + k * TROZO, maximo=TROZO + SOLAPE)
+        if pedido is not None and not self._vigente(pedido):
+            return None
         if d is None or len(d) < 100:
             return None
         if IGUALAR["modo"] == "no":
@@ -721,22 +787,27 @@ class Radio:
 
     def _pedir_trozo(self, k):
         """Lee en segundo plano el tramo siguiente, con un minuto de margen."""
-        larga, pedido = self._larga, self._pedido
-        if larga is None or self._leyendo:
-            return
-        self._leyendo = True
+        with self._carga_lock:
+            larga, pedido = self._larga, self._pedido
+            if self.cancelado or larga is None or self._leyendo:
+                return
+            self._leyendo = True
 
-        def leer():
-            baja_prioridad()
+            def leer():
+                baja_prioridad()
+                try:
+                    d = self._leer_trozo(larga, k, pedido=pedido) if self._vigente(pedido) else None
+                except Exception:
+                    d = None
+                with self._carga_lock:
+                    if not self.cancelado and pedido == self._pedido:
+                        self._prox = (pedido, k, d)
+                    self._leyendo = False
             try:
-                d = self._leer_trozo(larga, k)
+                self._iniciar_lector(leer, "_lector")
             except Exception:
-                d = None
-            if pedido == self._pedido:
-                self._prox = (pedido, k, d)
-            self._leyendo = False
-        self._lector = threading.Thread(target=leer, daemon=True)
-        self._lector.start()
+                self._leyendo = False
+                raise
 
     def _tocar(self, datos, bucle, tras=None):
         """Hace sonar unos datos. Los tramos alternan entre dos nombres: uno entra mientras el otro aún se apaga.
@@ -752,16 +823,18 @@ class Radio:
 
     def actualizar(self, dt):
         """Se llama en cada fotograma: arranca la canción recién cargada y pasa a la siguiente cuando acaba una."""
-        listo = self._listo
-        if listo is not None:
+        with self._carga_lock:
+            listo = self._listo
             self._listo = None
+        if listo is not None:
             n, datos, ruta, larga = listo
-            if n == self._pedido and self.pendiente:
+            if self._vigente(n) and self.pendiente:
                 self.pendiente = False
                 if self.canal is not None:
                     self.canal.parar()
                     self.canal = None
-                self._larga, self._prox = None, None
+                with self._carga_lock:
+                    self._larga, self._prox = None, None
                 if datos is None:
                     self._siguiente()                    # archivo ilegible: se prueba con otro
                 else:
@@ -781,9 +854,13 @@ class Radio:
             ultimo = larga["trozo"] >= larga["total"] - 1
             por_donde = self.mez.posicion(self.canal)    # se va por lo que de verdad ha sonado, no por el reloj
             if not ultimo and (por_donde >= TROZO * SR or self.canal.fin):       # toca empalmar con el tramo siguiente
-                prox = self._prox
-                if prox is not None and prox[0] == self._pedido and prox[1] == larga["trozo"] + 1:
-                    self._prox = None
+                with self._carga_lock:
+                    prox = self._prox
+                    if prox is not None and prox[0] == self._pedido and prox[1] == larga["trozo"] + 1:
+                        self._prox = None
+                    else:
+                        prox = None
+                if prox is not None:
                     if prox[2] is None:                  # el archivo se acaba antes de lo que decía: se da por terminado
                         larga["trozo"] = larga["total"] - 1
                     else:

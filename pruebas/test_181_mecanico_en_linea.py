@@ -660,6 +660,7 @@ def test_en_el_juego_un_aviso_de_averia_desde_el_movil(dos, banco):
     assert hasta(lambda: pb.j.dinero < dinero_b, a, b), (b.dicho()[-700:], dinero_b, pb.j.dinero)
     x, y = pb.pos()
     pa.teletransportar(x + 4, y)
+    _visto(banco, pa, a, b)                                     # la reparación comprueba la cercanía en el servidor
     assert hasta(lambda: a.app.pila[-1] is not pa and "Llegas junto al" in a.dicho(), a, b)
     # el servidor comprueba que estás al lado: que sepa ya dónde está Ana (quien juega llega conduciendo, sin saltos)
     assert hasta(lambda: any(s.nombre == "Ana" and abs(s.x - pa.pos()[0]) < 1 and abs(s.y - pa.pos()[1]) < 1 for s in banco.srv.jugadores.values()), a, b)

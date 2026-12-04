@@ -1,10 +1,11 @@
-"""Combustible (opcional): los vehículos de tierra gastan y hay que repostar.
+"""Combustible (opcional): los motores de combustión gastan y hay que repostar.
 
 Con la opción activada, cada coche, moto o camión tiene su depósito. Gasta al rodar, más cuanto más deprisa, y un poco
 al ralentí. Avisa al entrar en reserva y cuando queda muy poco; con el depósito vacío, el motor se para y el vehículo se
 queda donde esté. Se reposta en las gasolineras (tiendas con surtidor), con un bidón comprado en ellas, o llamando a la
-asistencia en carretera desde el móvil. Viene desactivada. No cuenta en los barcos, en lo que vuela, en las bicicletas,
-en los vehículos de las misiones ni jugando en un servidor.
+asistencia en carretera desde el móvil. Viene desactivada. En partidas locales también se aplica a barcos y motores
+diésel ferroviarios y a los vehículos de otros conductores y trabajos. Las aeronaves conservan su queroseno y opción
+de vuelo; bicicletas y ferrocarriles eléctricos no consumen gasolina. El servidor conserva sus propias reglas.
 """
 from .i18n import tr
 import random
@@ -45,7 +46,8 @@ def configurar(datos):
 
 def deposito(modelo):
     """Los litros que caben. Cero si el vehículo no gasta combustible."""
-    if modelo.get("barco") or modelo.get("vuela") or modelo.get("id") in SIN_MOTOR or modelo.get("sin_motor"):
+    if (modelo.get("vuela") or modelo.get("id") in SIN_MOTOR or modelo.get("sin_motor")
+            or modelo.get("motor") in ("motor_bici", "tranvia") or modelo.get("electrico")):
         return 0.0
     return float(modelo.get("deposito") or DEPOSITOS.get(modelo.get("motor"), DEPOSITOS.get("otros", 45)))
 
@@ -53,7 +55,7 @@ def deposito(modelo):
 def capacidad(v):
     """Los litros que caben en un vehículo concreto: los de su modelo, y más si lleva el depósito ampliado en el taller."""
     from . import sistemas
-    return (deposito(v.modelo) or float(getattr(v, "deposito_barco", 0) or 0)) * sistemas.factor_deposito(v)
+    return (float(getattr(v, "deposito_barco", 0) or 0) or deposito(v.modelo)) * sistemas.factor_deposito(v)
 
 
 def tiene_surtidor(lugar):
@@ -84,12 +86,17 @@ class Combustible:
         return v.litros
 
     def gasta(self, v):
-        if v is not None and v.modelo.get("barco"):              # tu barco, con el astillero, gasta gasóleo en el mar (astillero.py)
-            return self.combustible_activo() and self.ast_gasta(v)
-        return self.combustible_activo() and v is not None and not v.tag and deposito(v.modelo) > 0
+        from . import realismo_vehiculos
+        if v is not None and v.modelo.get("barco") and self.ast_gasta(v):
+            return self.combustible_activo()
+        ampliado = realismo_vehiculos.local(self)
+        return (self.combustible_activo() and v is not None and deposito(v.modelo) > 0
+                and (ampliado or not v.tag and not v.modelo.get("barco")))
 
-    def gastar_combustible(self, v, dt):
+    def gastar_combustible(self, v, dt, metros=None):
         """Se llama mientras conduces. Devuelve False si el motor está parado por falta de combustible."""
+        if self._con_averias(v) and getattr(v,"rv_averiado",False) and not self.truco_veh_intacto(v):
+            return False
         if not self.gasta(v) or self.truco_sin_gasto(v):
             v.seco = False
             return True
@@ -98,12 +105,14 @@ class Combustible:
         if antes <= 0:
             v.seco = True
             return False
-        ritmo = abs(v.vel) / max(1.0, v.modelo["vel_max"])
-        metros = abs(v.vel) * dt
+        metros = abs(v.vel) * dt if metros is None else max(0., metros)
+        ritmo = metros / max(.000001, dt) / max(1.0, v.modelo["vel_max"])
         v.litros = max(0.0, antes - cap / AUTONOMIA * metros * (0.75 + 0.9 * ritmo * ritmo) - cap / 5400.0 * dt * 0.15)
         a, b = antes / cap, v.litros / cap
         if b <= 0:
             v.seco = True
+            if v is not self.j.veh:
+                return False
             self.son("motor_seco", cat="interfaz")
             if v.modelo.get("barco"):
                 from .astillero import AJ as AST
@@ -112,6 +121,8 @@ class Combustible:
             self.decir(tr("Te has quedado sin combustible. El motor se para. Con el móvil, en Servicios, puedes llamar a la asistencia en carretera, "
                        "o echarle un bidón si llevas uno."))
             return False
+        if v is not self.j.veh:
+            return True
         if a > 0.05 >= b:
             self.son("reserva", cat="interfaz")
             self.decir(tr("Casi no queda combustible. Reposta ya."))

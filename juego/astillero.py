@@ -230,7 +230,9 @@ class Astillero:
             return True
         v.litros = max(float(getattr(v, "litros", 0) or 0), AJ("remolque_litros"))
         j = self.j
-        j.barcos.append(guardar(j.barco_actual, v, dest.id))
+        ficha = guardar(j.barco_actual, v, dest.id)
+        self.averias_a_dict(v, ficha)
+        j.barcos.append(ficha)
         j.barco_actual = None
         self.salir_vehiculo(forzado=True)
         self.quitar_vehiculo(v)

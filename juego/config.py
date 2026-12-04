@@ -5,6 +5,8 @@ import os
 from . import rutas
 
 POR_DEFECTO = {
+    "ngplus_preferencias": {},    # perfil nativo guardado para una continuación sin descendientes
+
     "vol_maestro": 0.8,
     "vol_efectos": 1.0,
     "vol_ambiente": 0.6,
@@ -166,6 +168,9 @@ POR_DEFECTO = {
     "social_solo_atrae": False,    # en Vida social solo sale quien te atrae (Me atraen); con no, quien no te atrae sale como amistad
     "mi_genero": "x",              # contenido para adultos: cómo te ven los demás (x = no dicho)
     "vida_realista": False,        # hambre y sueño
+    "velocidad_edad": 1.0,         # días de edad por día del calendario local
+    "brotes_ficticios": False,     # enfermedades inventadas de la simulación
+    "brotes_delictivos": False,    # sabotaje abstracto del jugador y los criminales NPC
     "combustible": False,          # los vehículos gastan combustible y hay que repostar
     "averias": False,              # pinchazos y revisiones: los vehículos se desgastan con los kilómetros
     "normas_trafico": False,       # multas y carné por puntos por saltarte semáforos o correr delante de la policía
@@ -337,7 +342,11 @@ POR_DEFECTO = {
     "red_puerto": 47810,
     "red_ultima": "",              # última dirección a la que te uniste
     "comp_auto": True,             # buscar componentes nuevos al arrancar: idiomas, voces, packs... (solo avisa)
+    "fuentes_auto": False,         # copia pasiva de la etiqueta oficial de la versión instalada; nunca pisa data/source
+    "fuentes_version": "",         # última copia oficial completada; evita red y hashes costosos en cada arranque
+    "fuentes_ruta": "",
     "act_auto": True,              # buscar una versión nueva al arrancar (solo avisa)
+    "edicion_actualizaciones": "", # migración de preferencias de la edición separada; no fuerza opciones ya elegidas
     "act_fuente": "servidor",      # servidor | github | ambas | personalizada
     "act_url": "",                 # dirección de version.json para la fuente personalizada
 }
@@ -452,6 +461,8 @@ class Config:
         self.archivo = archivo or rutas.archivo_config("config")
         self.v = {k: (dict(v) if isinstance(v, dict) else v) for k, v in POR_DEFECTO.items()}
         self.cargar()
+        from . import edicion_comunidad
+        edicion_comunidad.migrar_config(self)
 
     def cargar(self):
         try:

@@ -12,6 +12,7 @@ from .i18n import tr
 import math
 import random
 
+from . import mundo as M
 from .trucos import AJ, ARMAS, _num
 
 
@@ -36,7 +37,8 @@ def titulares(p, dias=3):
 
 def periodico_de_hoy(p):
     """Los titulares del periódico de hoy: lo de los trucos y lo que cuenta el informativo (lo tuyo y la ciudad)."""
-    out = titulares(p, 2)
+    from . import desapariciones_noticias
+    out = desapariciones_noticias.titulares(p, 2) + titulares(p, 2)
     try:
         out += list(p.vp_noticias() or [])
     except Exception:
@@ -50,35 +52,22 @@ def periodico_de_hoy(p):
 
 
 def comprar_faro(p):
-    """Compras El Faro de hoy, el de los trucos, y se lee entero (también desde el quiosco del Diario, periodico.py)."""
-    precio = AJ.entero("periodico_precio")
-    if not p.pagar(precio):
-        return
-    tit = periodico_de_hoy(p)
-    lista = p.tru().setdefault("periodicos", [])
-    lista.append({"dia": p.dia, "titulares": tit})
-    del lista[:-max(1, AJ.entero("periodicos_max"))]
-    p.son("pasar_pagina", cat="interfaz")
-    p.app.decir(tr("El Faro del {fecha}. ").format(fecha=p.fecha_txt()) + " ".join(tit), True)
+    """El quiosco nativo y el del truco compran el mismo ejemplar del día."""
+    from . import world_news
+    return world_news.buy(p)
 
 
 def menu_periodico(p, l, de_siempre):
-    """El quiosco con el truco de las noticias: comprar el periódico de hoy o leer la portada, como siempre."""
-    from .menus import Menu, Opcion
-    app = p.app
-
-    def comprar():
-        comprar_faro(p)
-
-    app.abrir(Menu(app, l.nombre, [
-        Opcion(tr("Comprar El Faro de hoy: {precio} euros").format(precio=AJ.entero("periodico_precio")), comprar,
-               ayuda=tr("Lo que ha pasado de verdad en tu partida. Se queda en el móvil, en Trucos, Una ciudad más viva, para releerlo.")),
-        Opcion(tr("Mirar la portada"), lambda: de_siempre(p, l), ayuda=tr("El titular grande del día, como siempre.")),
-        Opcion(tr("Volver"), lambda: app.cerrar(), ayuda=tr("Sales del quiosco."))]))
+    from . import world_news
+    return world_news.shop(p, l, de_siempre)
 
 
 # ====================================================================== cada fotograma
 def paso(p, dt):
+    from . import trucos_obstaculos
+    trucos_obstaculos.sincronizar(p)
+    from .trucos_supervivencia import paso as supervivencia
+    supervivencia(p, dt)
     if p.transicion:
         return
     p.tr_t_recoger -= dt
@@ -98,10 +87,25 @@ def paso(p, dt):
     if p.tr_aliados or p.truco("vehiculos_aliados"):
         _aliados(p, dt)
     _minas(p, dt)
-    if p.truco("fuego_propagable"):
-        _fuego(p, dt)
+    _fuego(p, dt)
     _prensa(p, dt)
     _medico(p, dt)
+
+
+def paso_jugador_parado(p):
+    from . import trucos_obstaculos
+    trucos_obstaculos.sincronizar(p)
+    """Tus trucos pasivos siguen respondiendo sin ejecutar la simulación del mundo."""
+    from . import trucos_supervivencia as S
+    S.necesidades(p)
+    S.aire(p)
+    if p.transicion:
+        return
+    S.recoger_pecios(p)
+    _recoger(p)
+    p.limpieza_recoger_todo()
+    if p.truco("eliminar_al_contacto"):
+        _contacto(p)
 
 
 def dia(p):
@@ -125,7 +129,7 @@ def _recoger(p):
             continue
         if o.tipo == "mision" and (p.mision or {}).get("abriendo"):
             continue
-        if o.tipo == "valor" and not p.truco("mochila_ilimitada"):
+        if o.tipo == "valor" and not (p.truco("mochila_ilimitada") or p.truco("capacidad_ilimitada")):
             it = CATALOGO.get(getattr(o, "item", ""))
             if it and p.moc_libre() < it["peso"]:
                 continue                                         # con la mochila llena, se queda en el suelo, sin repetir el aviso
@@ -140,6 +144,8 @@ def _contacto(p):
     for q in list(p.personas):
         if (not q.muerto and q.hostil and q.tipo not in ("civil", "aliado", "perro", "policia") and not getattr(q, "inofensivo", False)
                 and not getattr(q, "deportivo", False) and q.dist(x, y) <= r):
+            from . import trucos_robo
+            trucos_robo.antes_de_contacto(p, q)
             p.danar_persona(q, q.salud + 1)
 
 
@@ -174,6 +180,8 @@ def volar_sincronizar(p):
         v.fase, v.alt = "tierra", 0.0
         p.vuelo_prep(v)
         p.tr_volador = v
+        from . import trucos_trabajos
+        trucos_trabajos.marcar(p)
         p.preparar_conduccion()
         p.decir(tr("{nombre} vuela mientras vas en él: se maneja como un aparato que vuela.").format(nombre=v.nombre))
 
@@ -262,13 +270,27 @@ def _ruta_agua(mundo, desde, hasta, paso=6.0, tope=4000):
     return []
 
 
+def piloto_tipo(p, v):
+    """El GPS normal también lleva lo convertido en aeronave, mientras siga ese truco."""
+    if v is None or v is not p.j.veh:
+        return None
+    if v.modelo.get("vuela"):
+        convertido = (p.tr_volador is v and getattr(v, "_truco_modelo", None) is not None
+                      and p.truco("volar_con_cualquiera"))
+        return "aire" if convertido or p.truco("piloto_aviones") else None
+    if (v.modelo.get("barco") or p.mundo.tipo == "mar") and p.truco("piloto_barcos"):
+        return "agua"
+    return None
+
+
 def pilotar(p, v, dt, teclas):
     """El piloto del GPS para barcos y aviones (truco). True si este fotograma conduce él."""
     import pygame
-    aire = bool(v.modelo.get("vuela"))
-    agua = not aire and (v.modelo.get("barco") or p.mundo.tipo == "mar")
-    truco = "piloto_aviones" if aire else "piloto_barcos" if agua else None
-    if truco is None or not p.truco(truco) or not p.piloto_puesto() or not p.gps:
+    tipo = piloto_tipo(p, v)
+    aire = tipo == "aire"
+    if (tipo is None or not p.piloto_puesto() or not p.gps
+            or p.gps.get("mapa", p.mundo.id) != p.mundo.id
+            or v.muerto or v.ardiendo >= 0 or getattr(v, "motor_apagado", False)):
         if getattr(v, "_truco_pilota", False):
             v._truco_pilota = False
             v.vel = 0.0
@@ -289,6 +311,8 @@ def pilotar(p, v, dt, teclas):
             p.decir(tr("El piloto no encuentra un camino por el agua hasta ese destino."), True)
     ruta = v._truco_ruta
     v._truco_pilota = True
+    if v._truco_llegado and math.hypot(meta[0] - v.x, meta[1] - v.y) > float(g.get("radio") or 12.0):
+        v._truco_llegado = False                                # volver a ponerlo tras alejarse a mano sigue el mismo destino
     if not ruta or v._truco_llegado:
         v.vel = 0.0
         return True
@@ -305,16 +329,24 @@ def pilotar(p, v, dt, teclas):
     if not aire and not p.gastar_combustible(v, dt):
         v.vel = 0.0
         return True
-    vel = min(float(v.modelo["vel_max"]) * 0.7, max(3.0, d))
+    convertido = (aire and p.tr_volador is v and getattr(v, "_truco_modelo", None) is not None
+                  and getattr(v, "alt", 0) > 0 and getattr(v, "fase", "tierra") == "vuelo")
+    vel = min(float(v.modelo["vel_max"]) * (1.0 if convertido else 0.7), max(3.0, d))
     v.vel = min(vel, abs(v.vel) + float(v.modelo["acel"]) * dt)
     paso_ = min(d, v.vel * dt)
     nx, ny = v.x + (tx - v.x) / d * paso_, v.y + (ty - v.y) / d * paso_
     v.rumbo = math.degrees(math.atan2(tx - v.x, ty - v.y)) % 360
-    if aire or p.mundo.transitable(nx, ny):
+    x0, y0 = v.x, v.y
+    if aire:
+        # La misma frontera y travesía que al pilotar a mano; nunca se sale del mapa por asignar x/y.
+        v.vel = min(v.vel, d / dt) if dt > 0 else 0.0
+        p._conducir_libre(v, dt, frozenset())
+    elif p.mundo.transitable(nx, ny):
         v.x, v.y = nx, ny
+        v.dir = M.dir_de_rumbo(v.rumbo)
     else:
         v._truco_ruta_clave = None                               # algo en medio: se vuelve a calcular la ruta
-    p.j.stats["metros_coche"] += paso_
+    p.j.stats["metros_coche"] += math.hypot(v.x - x0, v.y - y0)
     if v.canal:
         v.canal.tono(v.modelo["tono"] * (0.6 + 1.3 * abs(v.vel) / max(1, v.modelo["vel_max"])))
     return True
@@ -330,7 +362,7 @@ def usar_arma(p, a):
         p.decir(tr("{nombre} solo funciona con su truco puesto.").format(nombre=a["nombre"]), True)
         j.t_ataque = 0.5
         return True
-    if j.veh and tipo != "mina" and not p.truco("armas_desde_vehiculo"):
+    if j.veh and not p.truco("armas_desde_vehiculo"):
         p.decir(tr("Desde un vehículo, solo con el truco de usar cualquier arma desde un vehículo."), True)
         j.t_ataque = 0.5
         return True
@@ -373,146 +405,29 @@ def _frente(p, metros):
 
 
 def poner_mina(p, a):
-    j = p.j
-    x, y = p.pos()
-    if j.veh:                                                    # desde un vehículo, cae detrás
-        rad = math.radians(j.veh.rumbo)
-        x, y = x - math.sin(rad) * 4, y - math.cos(rad) * 4
-    if p.mundo.tipo == "mar" and not j.veh:
-        p.decir(tr("En el agua no se puede dejar una mina."), True)
-        return
-    pegada = None
-    if p.truco("minas_vehiculos"):
-        cand = [v for v in p.vehiculos if v is not j.veh and not v.muerto and not getattr(v, "volando", False)
-                and math.hypot(v.x - x, v.y - y) <= AJ("mina_metros_vehiculo")]
-        if not cand:
-            p.app.son("error")
-            p.decir(tr("No hay ningún vehículo a {n} metros al que pegarla. No la gastas.").format(n=AJ.entero("mina_metros_vehiculo")), True)
-            return
-        pegada = min(cand, key=lambda v: math.hypot(v.x - x, v.y - y))
-    if not _gastar(p, a, tr("No te quedan minas.")):
-        return
-    j.t_ataque = a.get("cadencia", 1.2)
-    mina = {"mapa": p.mundo.id, "x": pegada.x if pegada else x, "y": pegada.y if pegada else y, "espera": AJ("mina_armado"), "veh": pegada.id if pegada else None}
-    p.tru().setdefault("minas", []).append(mina)
-    p.son("mina_colocar", xy=(mina["x"], mina["y"]), ref=4, maxd=40)
-    m = j.armas[a["id"]]
-    quedan = int(m.get("cargador", 0)) + int(m.get("reserva", 0))
-    p.decir((tr("Pegas una mina a {nombre}.").format(nombre=pegada.nombre) if pegada else tr("Dejas una mina a tus pies.")) + " " +
-            tr("Se arma en un segundo. Te quedan {n}.").format(n=quedan))
-    p.delito(3, tr("poner una mina"))                            # solo si alguien te ve ponerla
+    from .minas_persistentes import attack
+    return attack(p, a)
 
 
 def _minas(p, dt):
-    d = getattr(p.j, "trucos", None)
-    lista = [m for m in (d or {}).get("minas", []) if isinstance(m, dict) and m.get("mapa") == p.mundo.id]
-    if not lista or not p.truco("minas"):
-        return                                                   # sin el truco, las minas puestas esperan quietas
-    x0, y0 = p.pos()
-    for m in lista:
-        if m["espera"] > 0:
-            m["espera"] -= dt
-            if m["espera"] <= 0:
-                p.son("mina_armada", xy=(m["x"], m["y"]), ref=4, maxd=40)
-            continue
-        portador = None
-        if m.get("veh") is not None:
-            portador = next((v for v in p.vehiculos if v.id == m["veh"]), None)
-            if portador is None or portador.muerto:
-                continue                                         # su vehículo no está en la calle: la mina espera
-            m["x"], m["y"] = portador.x, portador.y
-            if portador is not p.j.veh and abs(portador.vel) > 2:
-                _estalla(p, m)
-                continue
-        if p.truco("minas_teletransporte"):
-            enemigos = [q for q in p.personas if not q.muerto and q.hostil and q.tipo in ("enemigo", "banda")]
-            if enemigos:
-                q = min(enemigos, key=lambda e: math.hypot(e.x - m["x"], e.y - m["y"]))
-                m["x"], m["y"] = q.x, q.y
-                _estalla(p, m)
-                continue
-        r = AJ("mina_radio")
-        pisa = any(not q.muerto and q.tipo not in ("aliado", "perro") and not getattr(q, "inofensivo", False) and math.hypot(q.x - m["x"], q.y - m["y"]) < r
-                   for q in p.personas)
-        pisa = pisa or any(v is not p.j.veh and v is not portador and not v.muerto and not getattr(v, "volando", False) and (v.ocupado or abs(v.vel) > 0.5)
-                           and math.hypot(v.x - m["x"], v.y - m["y"]) < r + 1.5 for v in p.vehiculos)
-        if pisa:
-            _estalla(p, m)
+    from .minas_persistentes import step
+    return step(p, dt)
 
 
 def _estalla(p, m):
-    lista = p.tru().get("minas", [])
-    if m in lista:
-        lista.remove(m)
-    x, y = m["x"], m["y"]
-    p.explosiones.append({"t": 0.0, "x": x, "y": y, "radio": AJ("mina_explosion"), "dano": AJ("mina_dano"), "arma": "mina_incendiaria", "sigue": None})
-    prender(p, x, y, tr("el fuego de una mina"))
-    noticia(p, "noticias_mina", barrio=p.mundo.barrio(x, y)["nombre"])
+    from .riesgos_persistentes import explosion_mina
+    return explosion_mina(p, (m["x"], m["y"], m.get("z", 0.)), m.get("blame") is True,
+                          m.get("defensa_uso") is True, alcance=m.get("alcance") is True)
 
 
 def _llama(p, a):
-    j = p.j
-    if not _gastar(p, a, tr("El lanzallamas está vacío. Pulsa R para recargar.")):
-        return
-    j.t_ataque = a.get("cadencia", 0.6)
-    p.son("lanzallamas", vol=0.8)
-    p._ruido_disparo(*p.pos())
-    alcance = AJ("llama_metros")
-    x, y = p.pos()
-    o = p.objetivo
-    if o is None or getattr(o, "muerto", False) or o.dist(x, y) > alcance:
-        cand = [e for e in p._objetivos(False) if e.dist(x, y) <= alcance]
-        o = cand[0] if cand else None
-    tx, ty = (o.x, o.y) if o is not None else _frente(p, alcance * 0.7)
-    dio = False
-    for q in list(p.personas):
-        if not q.muerto and q.tipo not in ("aliado", "perro") and math.hypot(q.x - tx, q.y - ty) < 2.5:
-            p.danar_persona(q, AJ("llama_dano"))
-            dio = True
-    for v in list(p.vehiculos):
-        if v is not j.veh and not v.muerto and not getattr(v, "volando", False) and math.hypot(v.x - tx, v.y - ty) < 3.0:
-            p.danar_vehiculo(v, AJ("llama_dano") * 2)
-            dio = True
-    if random.random() * 100 < AJ("llama_fuego_pct") or p.truco("fuego_propagable"):
-        prender(p, tx, ty, tr("las llamas del lanzallamas"))
-    if not dio:
-        p.decir(tr("Las llamas no alcanzan a nadie."))
+    from .riesgos_persistentes import herramienta
+    return herramienta(p, a)
 
 
 def _extintor(p, a):
-    j = p.j
-    m = j.armas[a["id"]]
-    if m["cargador"] <= 0:
-        p.son("sin_balas")
-        p.decir(tr("El extintor está vacío. En una armería venden otro."), True)
-        j.t_ataque = 0.4
-        return
-    m["cargador"] -= 1
-    j.t_ataque = a.get("cadencia", 0.6)
-    p.son("extintor", vol=0.8)
-    x, y = p.pos()
-    r = AJ("extintor_metros")
-    apagados = 0
-    for f in list(getattr(p, "vc_fuegos", [])):
-        if math.hypot(f["x"] - x, f["y"] - y) < r:
-            f["fuerza"] = float(f.get("fuerza", 100.0)) - AJ("extintor_fuerza")
-            if f["fuerza"] <= 0:
-                p.vc_apagar(f, por_ti=True)
-                apagados += 1
-    for v in p.vehiculos:
-        if not v.muerto and v.ardiendo >= 0 and v.dist(x, y) < r:
-            v.ardiendo = -1.0
-            if getattr(v, "fuego", None) is not None:
-                v.fuego.parar()
-                v.fuego = None
-            v.salud = max(v.salud, 1.0)
-            apagados += 1
-            p.decir(tr("Apagas el fuego de {nombre}.").format(nombre=v.nombre))
-    cerca = any(math.hypot(f["x"] - x, f["y"] - y) < r for f in getattr(p, "vc_fuegos", []))
-    if not apagados and not cerca:
-        p.decir(tr("No hay nada ardiendo a tu alcance."))
-    elif cerca and not apagados:
-        p.decir(tr("El fuego pierde fuerza. Sigue."))
+    from .riesgos_persistentes import herramienta
+    return herramienta(p, a, extintor=True)
 
 
 def armeria(p, Opcion, comprar, factor, refrescar):
@@ -546,19 +461,33 @@ def armeria(p, Opcion, comprar, factor, refrescar):
 
 
 # ====================================================================== el fuego
-def prender(p, x, y, nombre):
+def prender(p, x, y, nombre, proteccion=None, *, responsable=True, autor=None):
     """Algo empieza a arder: el fuego de vehiculos_calle.py, con sus bomberos. Sin los bomberos de La calle, arde igual."""
-    if getattr(p, "en_servidor", False) or p.mundo.tipo == "mar" or not hasattr(p, "vc_fuegos"):
+    from . import incendios_persistentes as F, riesgos_persistentes as R
+    if F.enabled(p):
+        owner = R.fuente(p, "player" if responsable else autor, proteccion)
+        F.ignite(p, x, y, owner=owner, culpable=not getattr(p, "_riesgo_sin_testigo", False))
+        if sum(bool(f.get("persistente")) for f in getattr(p, "vc_fuegos", [])) >= 32:
+            return None
+    if getattr(p, "en_servidor", False) or not hasattr(p, "vc_fuegos"):
         return None
     for f in p.vc_fuegos:
         if math.hypot(f["x"] - x, f["y"] - y) < 3:
             return f                                             # ya arde ahí
-    f = p.vc_incendio(x, y, nombre)
+    f = p.vc_incendio(x, y, nombre, responsable=responsable, autor=autor)
     if f is None:
         from .vehiculos_calle import AJ as VC
         f = {"x": x, "y": y, "nombre": nombre, "t": float(VC("incendio_segundos")), "fuerza": 100.0, "t_quema": 0.0,
              "canal": p.son("restos_ardiendo", bucle=True, xy=(x, y), ref=8, maxd=120, vol=0.8), "d": math.hypot(x - p.pos()[0], y - p.pos()[1])}
         p.vc_fuegos.append(f)
+    f["rn_jugador"], f["rn_autor"] = bool(responsable), autor
+    f["persistente"] = F.enabled(p)
+    if f["persistente"] and f.get("canal") is not None:
+        f["canal"].parar()
+        f["canal"] = None
+    causa = proteccion or getattr(p, "_tr_contacto_explosion", None)
+    if causa and causa.get("proteger_jugador"):
+        f["tr_contacto_proteccion"] = dict(causa, origen=(x, y, 0.), radio=2.5)
     return f
 
 
@@ -569,140 +498,39 @@ def explosion(p, x, y):
 
 
 def _fuego(p, dt):
-    fuegos = list(getattr(p, "vc_fuegos", []))
-    if not fuegos:
-        return
-    for f in fuegos:
-        f["vida"] = float(f.get("vida", 0.0)) + dt
-        if f["vida"] < AJ("fuego_vida_max"):
-            f["t"] = max(float(f["t"]), 5.0)                      # sigue ardiendo hasta que lo apaguen
-        f["t_propaga"] = float(f.get("t_propaga", AJ("propaga_segundos"))) - dt
-        if f["t_propaga"] <= 0 and len(p.vc_fuegos) < AJ("fuegos_max"):
-            f["t_propaga"] = AJ("propaga_segundos") * random.uniform(0.8, 1.3)
-            ang = random.uniform(0, 2 * math.pi)
-            dd = AJ("propaga_metros") * random.uniform(0.6, 1.0)
-            nx, ny = f["x"] + math.sin(ang) * dd, f["y"] + math.cos(ang) * dd
-            if 0 <= nx <= p.mundo.ancho and 0 <= ny <= p.mundo.alto:
-                nuevo = prender(p, nx, ny, f["nombre"])
-                if nuevo is not None and nuevo is not f:
-                    p.son("fuego_propaga", xy=(nx, ny), ref=8, maxd=120)
-                    if math.hypot(nx - p.pos()[0], ny - p.pos()[1]) < 80:
-                        p.decir(tr("El fuego se extiende."))
-                    if len(p.vc_fuegos) == 3:
-                        noticia(p, "noticias_fuego", barrio=p.mundo.barrio(nx, ny)["nombre"])
-        f["t_arde"] = float(f.get("t_arde", 1.0)) - dt
-        if f["t_arde"] > 0:
-            continue
-        f["t_arde"] = 1.0
-        for q in list(p.personas):
-            if q.muerto or math.hypot(q.x - f["x"], q.y - f["y"]) > 2.5:
-                continue
-            if q.tipo == "civil":
-                p.asustar(q, 12)
-            elif q.hostil and q.tipo in ("enemigo", "banda"):
-                p.danar_persona(q, 6)
-        for v in list(p.vehiculos):
-            if v is not p.j.veh and not v.muerto and v.ardiendo < 0 and not getattr(v, "volando", False) and math.hypot(v.x - f["x"], v.y - f["y"]) < 2.5:
-                p.danar_vehiculo(v, v.salud + 1)
+    from .incendios_persistentes import step
+    return step(p, dt)
 
 
 # ====================================================================== los helicópteros de la prensa y médicos
-def _sonido_heli(p):
-    return (p.modelos.get("helicoptero") or {}).get("motor", "motor_helicoptero")
-
-
 def _prensa(p, dt):
-    activo = p.truco("helicopteros_prensa") and p.j.estrellas >= AJ("prensa_estrellas")
-    h = p.tr_prensa
-    if activo and h is None:
-        x, y = p.pos()
-        c = p.son(_sonido_heli(p), bucle=True, xy=(x, y + AJ("prensa_metros")), ref=35, maxd=460, vol=0.55)
-        try:
-            c.alto = 60.0
-        except Exception:
-            pass
-        p.tr_prensa = {"canal": c, "t": random.uniform(20, 35), "ang": random.uniform(0, 2 * math.pi), "barrio": p.mundo.barrio(x, y)["nombre"]}
-        p.son("notificacion", cat="interfaz")
-        p.decir(AJ.frase("frases_prensa_llega"))
-        return
-    if h is None:
-        return
-    if not activo:
-        prensa_fuera(p)
-        return
-    x, y = p.pos()
-    h["ang"] += 0.35 * dt
-    if h["canal"] is not None:
-        h["canal"].mover(x + math.sin(h["ang"]) * AJ("prensa_metros"), y + math.cos(h["ang"]) * AJ("prensa_metros"))
-    h["barrio"] = p.mundo.barrio(x, y)["nombre"]
-    h["t"] -= dt
-    if h["t"] <= 0:
-        h["t"] = random.uniform(25, 40)
-        from . import mundo as M
-        rumbo = M.cardinal(p.j.veh.rumbo if p.j.veh else p.j.rumbo)
-        p.decir(AJ.frase("frases_prensa_directo", barrio=h["barrio"], rumbo=rumbo))
+    from . import air_services
+    air_services.step(p, dt)
 
 
 def prensa_fuera(p, callar=False):
-    h = p.tr_prensa
-    if h is None:
-        return
-    p.tr_prensa = None
-    if h.get("canal") is not None:
-        h["canal"].parar()
-    if not callar:
-        p.decir(AJ.frase("frases_prensa_se_va"))
-    noticia(p, "noticias_persecucion", barrio=h.get("barrio", ""))
+    from . import air_services
+    air_services.stop_news(p)
 
 
 def medico_aviso(p, x, y):
-    """Ha caído alguien (calle.aviso_ambulancia): con el truco, a veces viene un helicóptero médico."""
-    if not p.truco("helicopteros_medicos") or p.tr_medico is not None or p.mundo.tipo == "mar" or random.random() > 0.5:
-        return
-    p.tr_medico = {"x": x, "y": y, "t": AJ("medico_espera"), "estado": "espera", "canal": None, "barrio": p.mundo.barrio(x, y)["nombre"]}
+    from . import air_services
+    return air_services.alert_medical(p, x, y)
 
 
 def _medico(p, dt):
-    m = p.tr_medico
-    if m is None:
-        return
-    if not p.truco("helicopteros_medicos"):
-        if m.get("canal") is not None:
-            m["canal"].parar()
-        p.tr_medico = None
-        return
-    cerca = math.hypot(m["x"] - p.pos()[0], m["y"] - p.pos()[1]) < 150
-    if m["estado"] == "espera":
-        if any(not q.muerto and q.hostil and math.hypot(q.x - m["x"], q.y - m["y"]) < 60 for q in p.personas):
-            return                                               # hasta que no acaba el peligro, no baja
-        m["t"] -= dt
-        if m["t"] <= 0:
-            m["estado"], m["t"] = "posado", AJ("medico_dura")
-            m["canal"] = p.son(_sonido_heli(p), bucle=True, xy=(m["x"], m["y"]), ref=30, maxd=400, vol=0.6)
-            if cerca:
-                p.decir(AJ.frase("frases_medico_llega", nombre=tr("la persona herida")))
-        return
-    m["t"] -= dt
-    if m["t"] <= 0:
-        if m.get("canal") is not None:
-            m["canal"].parar()
-        if cerca:
-            p.decir(AJ.frase("frases_medico_se_va"))
-        noticia(p, "noticias_medico", barrio=m["barrio"])
-        p.tr_medico = None
+    # Ambos despachos físicos avanzan una sola vez, en _prensa.
+    pass
 
 
 # ====================================================================== la guerra que se reanuda
 def _guerra_pendiente(p):
     g = (getattr(p.j, "trucos", None) or {}).get("guerra")
-    if not g or getattr(p, "guerra", None) or p.mundo.id != g.get("mapa") or not p.truco("guerras_persistentes"):
+    if not g or getattr(p, "guerra", None) or not p.truco("guerras_persistentes"):
         return
-    b = p.mundo.barrio(*p.pos())
-    if b["id"] != g.get("barrio"):
-        return
-    del p.tru()["guerra"]
-    if p.empezar_guerra(b, defensa=bool(g.get("defensa")), banda=g.get("banda") or None):
-        p.decir(tr("La guerra por {barrio} sigue donde la dejaste.").format(barrio=b["nombre"]))
+    from . import guerras_persistentes
+    if guerras_persistentes.cargar(p, reemplazar=False):
+        p.decir(tr("La guerra por {barrio} sigue donde la dejaste.").format(barrio=g["nombre"]))
 
 
 # ====================================================================== los negocios
@@ -781,7 +609,7 @@ def _mejoras(p):
 
 # ====================================================================== el mercado de segunda mano
 def _modelos_mercado(p):
-    return [m for m in p.datos["vehiculos"] if _num(m.get("precio"), 0) > 0 and not m.get("barco") and not m.get("vuela") and not m.get("sirena")]
+    return [m for m in p.datos["vehiculos"] if _num(m.get("precio"), 0) > 0 and not m.get("barco") and not m.get("vuela") and not m.get("sirena") and not m.get("ferroviario")]
 
 
 def _lote(p, mo, de=""):
@@ -824,6 +652,9 @@ def opciones_mercado(p, l, Opcion, cerrar):
         precio = max(50, int(_num(v.modelo.get("precio"), 0) * AJ("mercado_venta_pct") / 100.0 * max(0.2, v.salud / max(1.0, v.salud_max))))
 
         def vender():
+            if (p.j is not j or j.veh is not v or v.muerto or v not in p.vehiculos
+                    or not p.truco("mercado_vehiculos") or getattr(v, "_convertido", False)):
+                return
             nombre = v.nombre
             p.salir_vehiculo(forzado=True)
             v.mio = False

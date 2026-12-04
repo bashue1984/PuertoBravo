@@ -130,6 +130,10 @@ class Misiones:
         if not self.mision and self.rec_asalto_txt():            # te están asaltando un barrio: es lo urgente
             return self.rec_asalto_txt()
         if self.mision:
+            from . import misiones_captura
+            capturado = misiones_captura.texto(self)
+            if capturado:
+                return capturado
             p = self.mision["def"]["pasos"][self.mision["paso"]]
             donde = self.objetivo_posicion_txt()                 # lo primero, dónde está: con prisa no hay tiempo para oír lo demás
             t = (donde + " " if donde else "") + tr('Misión {titulo}. {get}').format(titulo=(self.mision['def']['titulo']), get=(p.get('texto', '')))
@@ -138,7 +142,13 @@ class Misiones:
             x, y = self.pos()
             o = self.mision.get("movil")
             if p["tipo"] == "seguir" and o:
-                t += tr(" Síguele por el sonido de sus pasos, sin acercarte a menos de seis metros.")
+                from . import misiones_seguimiento
+                if misiones_seguimiento.estado(self):
+                    t += tr(" El micrófono sigue su recorrido real. Escúchalo desde el móvil; acercarte demasiado todavía puede delatarte. En otra localidad queda en pausa.")
+                else:
+                    t += tr(" Síguele por el sonido de sus pasos, sin acercarte a menos de seis metros.")
+                    if misiones_seguimiento.local(self):
+                        t += tr(" También puedes fijarlo con Q y atacar para colocarle un micrófono y localizador a cualquier distancia, sin dañarlo.")
             if p["tipo"] == "sigilo" and self.mision.get("robo"):
                 t += " " + self.robo_txt(self.mision) + tr(" Aléjate de todos o acaba con ellos.")
             elif p["tipo"] == "sigilo" and self.mision.get("guardias"):
@@ -186,6 +196,10 @@ class Misiones:
 
     # ----------------------------------------------------------------- inicio
     def iniciar_mision(self, m, reintento=False, repeticion=False):
+        from . import guerras_persistentes
+        if guerras_persistentes.activo(self) and self.guerra:
+            self.decir(self.guerra_txt(), True)
+            return False
         if self.trabajo:
             self.terminar_trabajo(tr("Dejas el trabajo para empezar la misión."))
         self.guerra_retirada(tr("Dejas la pelea para empezar la misión."))
@@ -369,6 +383,9 @@ class Misiones:
         ms = self.mision
         if not ms or not (0 <= ms["paso"] < len(ms["def"]["pasos"])):
             return
+        from . import misiones_seguimiento
+        if misiones_seguimiento.registro(self):
+            return  # conserva el mismo móvil; no se simula una localidad ausente
         p = ms["def"]["pasos"][ms["paso"]]
         tipo = p["tipo"]
         if tipo == "sigilo" and ms.get("robo"):                 # huyendo de los vigilantes (robo_guardias.py): en otra localidad ya no te siguen
@@ -378,6 +395,11 @@ class Misiones:
             self._robo_fin(ms, "")
             return
         if tipo == "perseguir" and ms.get("veh_objetivo") is not None:
+            from . import misiones_captura
+            c = misiones_captura.estado(self)
+            if c and c["fase"] == "devolver" and self.j.veh is ms["veh_objetivo"]:
+                misiones_captura.gps(self)
+                return
             self.fallar_mision(tr("Has dejado escapar al objetivo."))
             return
         if tipo == "carrera" and (ms.get("carrera") or {}).get("fase") in ("cuenta", "corre"):
@@ -503,6 +525,9 @@ class Misiones:
     def gps_mision(self, hablar=True):
         """Vuelve a marcar en el GPS lo que pide el paso actual de la misión. Sirve cuando te has desviado a otra cosa
         (has marcado otro sitio, has seguido algo con el radar) y el GPS se ha quedado sin destino. No crea nada."""
+        from . import misiones_captura
+        if misiones_captura.gps(self):
+            return True
         ms = self.mision
         if not ms or not (0 <= ms["paso"] < len(ms["def"]["pasos"])) or ms.get("pendiente"):
             return False
@@ -596,6 +621,8 @@ class Misiones:
                            "vel": float(p.get("velocidad", 2.3)), "nombre": self.txt(p.get("persona") or tr("tu objetivo")), "espera": 6.0,
                            "visto": False, "rumbo": None,
                            "aguante": 9.0 + 3.0 * min(3, self.fallos.get(ms["def"]["id"], 0)) + (D.AJ("ayuda_seguir_aguante") if self.ayuda_persecucion() else 0.0)}
+            from . import misiones_seguimiento
+            misiones_seguimiento.preparar(self, ms)
             self.gps_a_lugar(l, auto=True, callar=True)           # todavía no ha salido: el GPS te lleva hasta donde está
             return
         if tipo == "escoltar" and l:
@@ -675,6 +702,8 @@ class Misiones:
             ms["t_canta"] = self.pers("canta_cada")
             ms["rumbo_obj"] = None
             ms["veh_objetivo"] = v
+            from . import misiones_captura
+            misiones_captura.iniciar(self, ms, v)
             self.objetivo = v
             self.fijar_gps(x, y, v.nombre, sigue=v, auto=True)
             self.pers_explicar(v)
@@ -774,6 +803,9 @@ class Misiones:
     def actualizar_mision(self, dt):
         ms = self.mision
         if not ms or ms["paso"] < 0 or ms["paso"] >= len(ms["def"]["pasos"]):
+            return
+        from . import misiones_seguimiento
+        if misiones_seguimiento.fuera_de_mapa(self):
             return
         j = self.j
         p = ms["def"]["pasos"][ms["paso"]]
@@ -914,6 +946,9 @@ class Misiones:
             elif j.estrellas == 0 and j.puntos_busqueda < 1:
                 self._paso_hecho()
         elif tipo == "perseguir":
+            from . import misiones_captura
+            if misiones_captura.paso(self):
+                return
             vo = ms.get("veh_objetivo")
             if vo is None or vo.muerto:
                 if ms["restos"] is None and vo is not None:
@@ -964,6 +999,10 @@ class Misiones:
         o = ms.get("movil")
         if o is None:
             return
+        from . import misiones_seguimiento
+        microfono = misiones_seguimiento.estado(self)
+        if dt <= 0 or misiones_seguimiento.fuera_de_mapa(self):
+            return
         j = self.j
         d = math.hypot(o["x"] - x, o["y"] - y)
         if not o.get("visto", True):                          # no echa a andar hasta que das con él: da igual lo lejos que te pille la misión
@@ -1002,7 +1041,7 @@ class Misiones:
         # mientras espera quieto, todavía no mira a su alrededor: solo cuenta que te pegues a él cuando ya anda
         o["cerca"] = o["cerca"] + dt if d < limite_cerca and o["espera"] <= 0 else 0.0
         tope = self.pers("seguir_lejos")
-        o["lejos"] = o["lejos"] + dt if d > tope else 0.0
+        o["lejos"] = o["lejos"] + dt if d > tope and not microfono else 0.0
         o["t_aviso"] -= dt
         if self.ayuda_persecucion() and o["espera"] <= 0 and o["i"] < len(o["ruta"]):      # con la ayuda puesta, cada vez que dobla una esquina
             tx, ty = o["ruta"][o["i"]]
@@ -1013,14 +1052,14 @@ class Misiones:
                     self.decir(tr('{capitalize} tuerce hacia el {rumbo}').format(capitalize=(o['nombre'].capitalize()), rumbo=(rumbo)) + (tr(' por {calle}').format(calle=(calle)) if calle else "") + tr('. Va a {int} metros, {direccion_txt}.').format(int=(int(d)), direccion_txt=(self.direccion_txt(o['x'], o['y']))))
                     o["t_aviso"] = max(o["t_aviso"], 2.5)
                 o["rumbo"] = rumbo
-        if o["t_aviso"] <= 0 and (d < limite_cerca + 4 or d > tope - 15):
+        if o["t_aviso"] <= 0 and (d < limite_cerca + 4 or not microfono and d > tope - 15):
             o["t_aviso"] = self.pers("seguir_aviso")
             self.decir(tr("Estás demasiado cerca. Quédate atrás.") if d < limite_cerca + 4 else tr('Se te aleja: va a {int} metros, {direccion_txt}.').format(int=(int(d)), direccion_txt=(self.direccion_txt(o['x'], o['y']))))
         if o["cerca"] > 1.5:
             self.fallar_mision(tr('{capitalize} se ha dado cuenta de que le seguías.').format(capitalize=(o['nombre'].capitalize())))
         elif o["lejos"] > o.get("aguante", 9.0):
             self.fallar_mision(tr('Has perdido de vista a {nombre}.').format(nombre=(o['nombre'])))
-        elif o["i"] >= len(o["ruta"]) and d < 55:
+        elif o["i"] >= len(o["ruta"]) and (d < 55 or microfono):
             self._paso_hecho()
 
     def _paso_escoltar(self, ms, p, x, y, dt):
@@ -1530,7 +1569,11 @@ class Misiones:
             self.quitar_vehiculo(v)
         vo = ms.get("veh_objetivo")
         if vo is not None and not vo.muerto:
+            if self.j.veh is vo:
+                self.salir_vehiculo(forzado=True)
             self.quitar_vehiculo(vo)
+        from . import misiones_captura
+        misiones_captura.limpiar(self)
         self._parar_rivales(ms)
         self._cerrar_escena(ms)
         for e in ms["enemigos"]:
@@ -1595,6 +1638,8 @@ class Misiones:
         txt = f"{tr('Encargo cumplido') if m.get('repetible') else tr('Misión completada')}: {m['titulo']}."
         if r.get("dinero"):
             paga = int(r["dinero"] * (0.5 if self.cfg["mod_dinero"] else 1.0))
+            if ms.get("captura_prima"):
+                paga += round(paga * ms["captura_prima"])
             self.j.dinero += paga
             self.j.stats["dinero_ganado"] += paga
             txt += tr(' Recompensa: {paga} euros.').format(paga=(paga))

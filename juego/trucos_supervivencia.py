@@ -1,0 +1,62 @@
+"""Trucos locales de aire, almacenamiento y hallazgos, sin duplicar sus premios.
+
+Los límites calculados son enteros finitos: ningún inventario ni partida guarda
+infinito, ni se modifican los modelos compartidos de otros personajes.
+"""
+
+
+def activo(p, ident):
+    if (getattr(p, "en_servidor", False) or getattr(p.app, "enlace", None) is not None
+            or p.online_activo()):
+        return False
+    return p.truco(ident)
+
+
+def necesidades(p):
+    """El interruptor original conserva su permiso y la suciedad sigue contando."""
+    if p.vida_realista() and p.truco("sin_necesidades"):
+        p.j.hambre = p.j.sed = p.j.sueno = 0.0
+
+
+def aire(p):
+    if activo(p, "aire_infinito"):
+        p.aire = 100.0
+        p._avisos_agua = set()
+        return True
+    return False
+
+
+def capacidad(p, base, usado, cantidad=1):
+    """Capacidad suficiente para la operación, sin un tope artificial nuevo."""
+    if activo(p, "capacidad_ilimitada"):
+        return max(base, usado + max(base, int(cantidad)))
+    return base
+
+
+def recoger_pecios(p):
+    if not activo(p, "recoger_hallazgos"):
+        return
+    from .pecios import PECIOS
+    from .mochila import CATALOGO
+    # Solo los objetos que ya existen en este mapa. Cada hallazgo usa su recibo
+    # normal y no se marca como recogido hasta que haya entrado en la mochila.
+    for pe in PECIOS:
+        if pe["mapa"] != p.mundo.id:
+            continue
+        for c in list(p._pendientes(pe)):
+            if c["objeto"]:
+                item = CATALOGO.get(c["objeto"])
+                if item is None or (not activo(p, "capacidad_ilimitada") and p.moc_libre() < item["peso"]):
+                    continue
+            p._hallazgo(pe, c)
+
+
+def paso(p, dt):
+    necesidades(p)
+    aire(p)
+    if p.transicion:
+        return
+    p._t_recoger_hallazgos = getattr(p, "_t_recoger_hallazgos", 0.0) - dt
+    if p._t_recoger_hallazgos <= 0:
+        p._t_recoger_hallazgos = 0.5
+        recoger_pecios(p)

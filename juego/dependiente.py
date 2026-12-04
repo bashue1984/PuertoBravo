@@ -1008,10 +1008,12 @@ def terminar(p, t):
     extra = AJ.entero("extra_contento") * t.contentos + (AJ.entero("extra_caja") if not t.falta and not t.sobra and t.servidos else 0)
     paga = max(0, sueldo + extra + t.propinas - t.falta)
     p.dar_dinero(paga)
-    p.servicio_hecho("jornada", "trabajador")
+    p.servicio_hecho("jornada", "trabajador", base_pension=max(0, min(paga, sueldo - t.falta)))
     if nota >= AJ("nota_buena"):
         for _ in range(AJ.entero("servicio_extra")):
             j.stats["serv_jornada"] = p.servicios_de("jornada") + 1
+        from . import pensiones, vida
+        pensiones.ajustar_servicio(p, "jornada", p.rango("jornada"), maximo=len(vida.RANGOS) - 1)
     p.cambiar_ciudadania(1.0)
     p.cambiar_animo(3 if nota >= AJ("nota_buena") else -3 if nota < AJ("nota_mala") else 0)
     partes.append(_frase(AJ.lista("frases_fin"), t.rng, clientes=t.servidos, contentos=t.contentos, euros=paga, hora=p.hora_txt()))

@@ -585,6 +585,12 @@ class Agente:
         t["ganado"] += paga
         pol["avisos"] = int(pol.get("avisos", 0)) + 1
         j.stats["serv_policia"] = int(j.stats.get("serv_policia", 0)) + 1
+        from . import pensiones
+        base_pension = int(float(d.get("paga", 120)) * parte *
+                           (1.0 + AJ("rango_extra") / 100.0 * antes) * (1.1 if j.ciudadania >= 40 else 1.0) * float(a.get("paga_mult", 1.0)))
+        pensiones.servicio(self, "policia", tr("agente de policía"), base_pension, antes,
+                           self.rango_policia(), cada=max(1, AJ.entero("ascenso_cada")),
+                           maximo=len(AJ.lista("rangos")) - 1)
         j.stats["servicios"] = j.stats.get("servicios", 0) + 1
         self.dar_dinero(paga, tr("Aviso resuelto"))
         self.cambiar_ciudadania(0.8)

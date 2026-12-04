@@ -190,7 +190,7 @@ def test_acciones_de_dinero_y_objetos(robot):
     p.truco_hacer("soltar_maletin")
     assert any(o.tipo == "dinero" and o.valor == 1000 for o in p.objetos)
     p.truco_hacer("todas_las_armas")
-    assert "fusil" in j.armas and "mina_incendiaria" not in j.armas
+    assert "fusil" in j.armas and "mina_incendiaria" in j.armas
     j.armas["fusil"]["reserva"] = 0
     p.truco_hacer("llenar_municion")
     assert j.armas["fusil"]["reserva"] >= 200
@@ -297,7 +297,7 @@ def test_concentracion_infinita_y_velocidad_del_mundo(robot):
     assert abs(p._paso_lento(0.1) - 0.2) < 1e-6
     MT.SUBMENUS["ajustar_velocidad"](p, T.POR_ID["ajustar_velocidad"])
     robot.app.pila[-1].opciones[0].ajuste(1)
-    assert p.tru()["velocidad"] == 210
+    assert p.tru()["velocidad"] == 205
 
 
 def test_espiritu_vampiro_y_letal(robot):
@@ -489,13 +489,14 @@ def test_minas_se_compran_se_ponen_y_estallan_con_fuego(robot):
     p.dar_arma("mina_incendiaria", 2)
     j.arma = "mina_incendiaria"
     p.atacar()
-    minas = p.tru()["minas"]
+    from juego import minas_persistentes as MP
+    minas = MP._state(p)["mines"]
     assert len(minas) == 1
     robot.frames(40)                                               # se arma
-    m = minas[0]
+    m = next(iter(minas.values()))
     _enemigo(p, m["x"] + 0.5, m["y"], salud=40)
     robot.frames(3)
-    assert not p.tru()["minas"]
+    assert not MP._state(p)["mines"]
     assert p.vc_fuegos                                             # la explosión prende fuego
 
 
@@ -505,16 +506,26 @@ def test_minas_pegadas_a_un_vehiculo_y_minas_que_buscan_enemigos(robot):
     x, y = p.pos()
     _poner(p, "minas", "minas_vehiculos")
     v = p.crear_vehiculo("sedan", *p.mundo.punto_libre(x + 5, y), 0, "aparcado")
+    p.objetivo = v                                             # the exact targeted carrier, not the nearest model
     p.dar_arma("mina_incendiaria", 2)
     j.arma = "mina_incendiaria"
     p.atacar()
-    assert p.tru()["minas"][0]["veh"] == v.id
+    from juego import minas_persistentes as MP
+    assert next(iter(MP._state(p)["mines"].values()))["carrier"] == v._player_mine_carrier
     p.truco_alternar("minas_vehiculos")
     _poner(p, "minas_teletransporte")
+    j.x, j.y = p.mundo.punto_libre(x + 200, y)
+    j.t_ataque = 0
+    p.atacar()                                                 # otra mina, ahora en el suelo: esta sí se teletransporta
+    assert len(MP._state(p)["mines"]) == 2
     lejos = _enemigo(p, *p.mundo.punto_libre(x + 150, y), salud=30)
-    robot.frames(40)
-    assert not p.tru()["minas"]
+    robot.frames(40, dt=.05)
     assert lejos.muerto or lejos.salud < 30
+    assert not v.muerto and len(MP._state(p)["mines"]) == 1
+    assert next(iter(MP._state(p)["mines"].values()))["carrier"] == v._player_mine_carrier
+    robot.frames(60, dt=.05)                                    # cinco segundos desde la primera colocación, no desde armarse
+    assert v.muerto and not MP._state(p)["mines"]
+    assert MP._state(p)["detonations"] == 2
 
 
 def test_lanzallamas_y_extintor(robot):
@@ -547,10 +558,11 @@ def test_el_fuego_se_extiende_y_quema_los_vehiculos(robot):
     _poner(p, "fuego_propagable")
     TM.prender(p, x + 20, y, "un fuego")
     v = p.crear_vehiculo("sedan", x + 20, y, 0, "aparcado")
-    for f in p.vc_fuegos:
-        f["t_propaga"] = 0.01
-    robot.frames(60)
-    assert len(p.vc_fuegos) >= 2
+    from juego import incendios_persistentes as IP
+    initial = len(IP._state(p)["cells"])
+    p.j.x, p.j.y = x + 200, y + 200
+    robot.frames(360)                                         # physical heat damage, not an instant zero-health patch
+    assert len(IP._state(p)["cells"]) > initial
     assert v.ardiendo >= 0 or v.muerto
 
 
@@ -697,7 +709,7 @@ def test_ir_al_gps_y_a_un_lugar_y_la_u(robot):
     _poner(p, "teletransporte_u")
     q = _enemigo(p, *p.mundo.punto_libre(p.j.x + 100, p.j.y))
     p.objetivo = q
-    p.tecla_pie(type("E", (), {"key": pygame.K_u, "mod": 0})(), False)
+    p.tecla_pie(type("E", (), {"key": pygame.K_u, "mod": pygame.KMOD_SHIFT})(), True)
     assert math.hypot(p.j.x - q.x, p.j.y - q.y) < 10
 
 
@@ -829,6 +841,7 @@ def test_noticias_periodicos_radio_y_tele(robot):
 
 
 def test_helicopteros_de_la_prensa_y_medicos(robot):
+    from juego import air_services as A
     p = _partida(robot)
     _poner(p, "helicopteros_prensa", "helicopteros_medicos")
     p.poner_busqueda(3)
@@ -837,16 +850,25 @@ def test_helicopteros_de_la_prensa_y_medicos(robot):
     p.limpiar_busqueda(hablar=False)
     robot.frames(2)
     assert p.tr_prensa is None and p.tru().get("noticias")
-    import random
-    random.seed(1)
     for _ in range(10):
         TM.medico_aviso(p, *p.pos())
-    assert p.tr_medico is not None
-    p.tr_medico["t"] = 0.01
+    request = A._state(p)["medical_request"]
+    assert request is not None and p.ambulancia is None
+    request["wait"] = 0.01
     robot.frames(3)
-    assert p.tr_medico["estado"] == "posado"
-    p.tr_medico["t"] = 0.01
+    flight = A._state(p)["flights"][A.MEDICAL]
+    v = flight["veh"]
+    assert v in p.vehiculos and not v.hostil
+    v.x, v.y = flight["destination"]
+    v.alt = 0.01
     robot.frames(3)
+    assert flight["phase"] == "attend" and v.alt == 0
+    flight["attend"] = 0.01
+    robot.frames(3)
+    assert flight["phase"] == "leave"
+    flight["remaining"] = 0.01
+    robot.frames(3)
+    assert v.muerto and v not in p.vehiculos
     assert p.tr_medico is None
 
 

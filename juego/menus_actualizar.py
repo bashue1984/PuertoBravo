@@ -329,6 +329,7 @@ def _instalar(app, bat, confirmado=False):
 
 
 def opciones(app):
+    from . import edicion_comunidad as E
     cfg = app.cfg
 
     def fuente(d):
@@ -382,13 +383,15 @@ def opciones(app):
                ajuste=lambda d: cfg.__setitem__("act_instalar_solo", not cfg["act_instalar_solo"]),
                ayuda=tr("Con sí, cuando al abrir el juego encuentra una versión nueva, la descarga, la comprueba y la instala sin preguntarte, en cuanto estás en el menú principal. "
                      "Te lo dice antes de empezar, y Escape lo cancela. Hace falta tener activado Buscar al arrancar. Con no, que es como viene, solo te avisa.")),
-        Opcion(lambda: tr('Actualizar desde: {v}').format(v=(TEXTO_FUENTE[cfg['act_fuente']])), ajuste=fuente,
+        *([Opcion(lambda: tr('Actualizar desde: {v}').format(v=(TEXTO_FUENTE[cfg['act_fuente']])), ajuste=fuente,
                ayuda=tr("Con las flechas izquierda y derecha eliges de dónde se buscan y se descargan las versiones: el servidor del juego, GitHub, las dos o una dirección que escribas tú. "
                      "Con las dos, se usa la versión más nueva y, si una falla, la otra. Venga de donde venga, solo se instala una versión firmada por quien publica el juego.")),
-        Opcion(lambda: tr("Dirección personalizada: ") + (cfg["act_url"] or "ninguna"), direccion, ayuda=tr("Solo se usa si eliges actualizar desde una dirección personalizada. Intro para escribirla.")),
+        Opcion(lambda: tr("Dirección personalizada: ") + (cfg["act_url"] or "ninguna"), direccion, ayuda=tr("Solo se usa si eliges actualizar desde una dirección personalizada. Intro para escribirla."))] if not E.activa() else [
+        Opcion(tr("PuertoBravo cheats: actualizaciones solo de bashue1984/PuertoBravo"),
+               ayuda=tr("Canal propio de GitHub, con firma verificada. Nunca recurre al canal del autor. La instalación oficial queda separada; puedes elegir arriba si solo avisa o instala automáticamente."))]),
         Opcion(tr("Componentes: idiomas, voces, documentación, sonidos y mods"), lambda: __import__("juego.menus_componentes", fromlist=["x"]).buscar(app),
-               ayuda=tr("Lo que se publica aparte del juego, sin esperar a una versión nueva: un idioma, sus voces, la documentación corregida, un pack de sonidos o un mod. "
-                     "Se busca en la misma fuente que las versiones, y se instala sin cerrar el juego. Todo va firmado por quien publica el juego.")),
+               ayuda=(tr("PuertoBravo cheats acepta componentes firmados de su propio canal y del GitHub o servidor oficial del autor. Solo pueden cambiar las carpetas de su tipo: nunca el programa, sus fuentes ni la identidad de esta edición. Conserva los cambios locales; combina los cambios compatibles de JSON y guarda aparte los conflictos. Los mods desactivados siguen desactivados.") if E.activa() else tr("Lo que se publica aparte del juego, sin esperar a una versión nueva: un idioma, sus voces, la documentación corregida, un pack de sonidos o un mod. "
+                     "Se busca en la misma fuente que las versiones. Los lotes sin voces se instalan sin cerrar el juego. En la versión compilada, un lote con voces se descarga y comprueba antes de cerrar el juego, instalarse y volver a abrirlo. Todo va firmado por quien publica el juego."))),
         Opcion(tr("Novedades de los componentes"), lambda: __import__("juego.menus_componentes", fromlist=["x"]).buscar_novedades(app),
                ayuda=tr("Qué ha traído cada versión de cada componente publicado, lo tengas o no: un idioma, unas voces, un pack de sonidos o un mod. "
                      "Intro abre uno y lees sus versiones, de la más nueva a la más antigua. Hace falta conexión.")),
@@ -399,6 +402,16 @@ def opciones(app):
                ajuste=lambda d: cfg.__setitem__("comp_instalar_solo", not cfg["comp_instalar_solo"]),
                ayuda=tr("Con sí, al abrir el juego se instalan solos, sin preguntarte, los componentes nuevos o con versión nueva, pero solo de las categorías que marcaste en Componentes, "
                      "Categorías que te interesan. Si no quieres mods, no se instala ninguno. Hace falta tener activado Buscar componentes nuevos al arrancar. Con no, que es como viene, solo te avisa.")),
+        *([Opcion(lambda: tr("Guardar las fuentes oficiales de cada versión: {v}").format(v=tr("sí") if cfg["fuentes_auto"] else tr("no")),
+               ajuste=lambda d: cfg.__setitem__("fuentes_auto", not cfg["fuentes_auto"]),
+               ayuda=tr("Viene apagado. Con sí, después de las comprobaciones del juego y sus componentes, descarga la etiqueta v de la versión oficial en la que se basa esta instalación del GitHub de hxebolax/PuertoBravo. "
+                        "Verifica cada archivo y guarda una copia en data/fuentes_oficiales. Conserva data/source y las copias editadas; no ejecuta lo descargado. Escape cancela.")),
+        Opcion(tr("Comprobar o reintentar las fuentes oficiales ahora"), lambda: __import__("juego.fuentes_oficiales", fromlist=["x"]).abrir_menu(app),
+               ayuda=tr("Busca solo las fuentes de la versión oficial en la que se basa esta instalación, no la rama de desarrollo. Si hay una copia modificada, crea otra sin sobrescribirla. "
+                        "Una tecla dice el progreso y Escape cancela. Los errores se explican y puedes reintentar aquí."))] if not E.activa() else [
+        Opcion(tr("Fuentes incluidas con esta edición"), lambda: app.decir(E.fuentes_texto(), True), ayuda=E.fuentes_texto())]),
+        *([Opcion(tr("Último error al comprobar las fuentes oficiales"), lambda: app.decir(app.fuentes_error, True),
+                  ayuda=tr("Dice por qué no se pudo guardar la copia oficial. La opción anterior permite reintentar."))] if getattr(app, "fuentes_error", None) and not E.activa() else []),
         Opcion(tr("Actualizar a mano, si desde aquí no hay manera"), lambda: a_mano(app),
                ayuda=tr("Los pasos para poner la versión nueva tú mismo, descargándola con el navegador y descomprimiéndola encima de la carpeta del juego. Tus partidas y tus opciones se conservan.")),
         Opcion(tr("Volver"), lambda: app.cerrar(m)),
@@ -419,13 +432,14 @@ PASOS_A_MANO = (
 
 def a_mano(app):
     """Los pasos para actualizar sin el actualizador: para cuando un antivirus, un filtro de red o los permisos no dejan."""
+    from . import edicion_comunidad as E
     def abrir_pagina():
         try:
-            os.startfile(A.PAGINA_DESCARGAS)
+            os.startfile(E.PAGINA if E.activa() else A.PAGINA_DESCARGAS)
             app.decir(tr("Se abre la página de descargas en tu navegador. El juego sigue aquí."), True)
         except (OSError, AttributeError):
             app.son("error")
-            app.decir(tr("No se pudo abrir el navegador. La dirección es github punto com, barra, ") + A.REPOSITORIO_GITHUB.replace("/", ", barra, ") + tr(", barra, releases."), True)
+            app.decir(tr("No se pudo abrir el navegador. La dirección es github punto com, barra, ") + (E.REPOSITORIO if E.activa() else A.REPOSITORIO_GITHUB).replace("/", ", barra, ") + tr(", barra, releases."), True)
 
     def abrir_carpeta():
         try:
@@ -434,7 +448,11 @@ def a_mano(app):
         except (OSError, AttributeError):
             app.son("error")
             app.decir(tr("No se pudo abrir la carpeta. Es la carpeta desde la que abres el juego."), True)
-    ops = [Opcion(t.rstrip("."), ayuda=tr("Un paso para actualizar a mano. Con flecha abajo pasas al siguiente.")) for t in PASOS_A_MANO]         # el menú pone el punto
+    pasos = list(PASOS_A_MANO)
+    if E.activa():
+        pasos[0] = tr("Uno. Abre las versiones de bashue1984/PuertoBravo con la opción de abajo y descarga el ZIP de actualización de PuertoBravo cheats. Usa siempre el paquete de esta edición.")
+        pasos[2] = tr("Tres. Copia el contenido del ZIP de actualización solo dentro de la carpeta de PuertoBravo cheats, reemplazando sus archivos. No lo copies en la instalación oficial. No borres la carpeta: tus partidas y opciones se conservan.")
+    ops = [Opcion(t.rstrip("."), ayuda=tr("Un paso para actualizar a mano. Con flecha abajo pasas al siguiente.")) for t in pasos]         # el menú pone el punto
     ops += [Opcion(tr("Abrir la página de descargas en el navegador"), abrir_pagina,
                    ayuda=tr("Abre en tu navegador la página donde está el ZIP de cada versión. El juego sigue abierto.")),
             Opcion(tr("Abrir la carpeta del juego"), abrir_carpeta, ayuda=tr("La carpeta donde hay que copiar lo que trae el ZIP.")),
@@ -466,6 +484,8 @@ def al_arrancar(app):
         app.decir(tr('La actualización no se pudo instalar y se ha dejado la versión que tenías, la {VERSION}. {motivo} Lo tienes otra vez en Opciones, Actualizaciones, y el detalle está en la carpeta de registros, en el archivo actualizacion punto log.').format(VERSION=(VERSION), motivo=(motivo))
                   + (" " + servidores if servidores else ""))
     app.act_aviso = None
+    from . import fuentes_oficiales
+    app.fuentes_pendientes = fuentes_oficiales.pendiente(app)
     if not app.pruebas:
         # Si el juego se actualizó porque un servidor pedía una versión más nueva, se ofrece volver a ese servidor.
         from . import reconexion
@@ -518,6 +538,9 @@ def paso(app):
     if info is None and getattr(app, "comp_aviso", 0):
         from . import menus_componentes
         menus_componentes.paso(app)
+    if info is None:
+        from . import fuentes_oficiales
+        fuentes_oficiales.paso(app)
     if info is None or app.partida is not None or len(app.pila) != 1:
         return
     app.act_aviso = None

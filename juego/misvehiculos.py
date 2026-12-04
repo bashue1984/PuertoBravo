@@ -165,6 +165,10 @@ class MisVehiculos:
 
     def _ficha_garaje(self, v):
         d = {"modelo": v.modelo["id"], "salud": v.salud, "nombre": v.nombre, "mejoras": dict(getattr(v, "mejoras", {}))}
+        from . import trucos_servicio_ferro
+        trucos_servicio_ferro.marca(v, d)
+        from . import ajustes_vehiculo
+        ajustes_vehiculo.guardar(v, d)
         if getattr(v, "litros", None) is not None:
             d["litros"] = round(v.litros, 1)
         return self.averias_a_dict(v, d)
@@ -187,6 +191,8 @@ class MisVehiculos:
         if isinstance(viejo, dict):
             self.mis_lejos.remove(viejo)
             ficha = {k: viejo[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision") if k in viejo}
+            from . import trucos_robo
+            trucos_robo.guardar_vehiculo(viejo, ficha)
             nombre = viejo.get("nombre") or _modelo_nombre(self, viejo["modelo"])
         else:
             ficha, nombre = self._ficha_garaje(viejo), viejo.nombre
@@ -247,6 +253,9 @@ class MisVehiculos:
             return False
         ficha = self._ficha_garaje(v)
         ficha["salud"] = float(v.salud_max)
+        ficha.pop("equipo_especial", None)  # el seguro entrega otro vehículo, sin las interferencias del destruido
+        for riesgo in ("world_burn", "world_fire", "player_mine_carrier", "delitos_vehiculo"):
+            ficha.pop(riesgo, None)        # tampoco hereda el incendio ni las minas del vehículo anterior
         ficha.pop("pinchada", None)
         ficha.pop("pinchos", None)
         mejoras = any((ficha.get("mejoras") or {}).values())
@@ -357,6 +366,10 @@ class MisVehiculos:
         v = self.crear_vehiculo(d["modelo"], float(d.get("x", self.j.x)) if x is None else x, float(d.get("y", self.j.y)) if y is None else y,
                                 M.dir_de_rumbo(d.get("rumbo", 0)), None, d.get("nombre"))
         sistemas.poner(v, d.get("mejoras"))
+        from . import ajustes_vehiculo
+        ajustes_vehiculo.cargar(v, d)
+        from . import trucos_servicio_ferro
+        trucos_servicio_ferro.restaurar_marca(v, d)
         v.salud = min(v.salud_max, float(d.get("salud", v.salud_max)))
         v.rumbo = float(d.get("rumbo", 0))
         v.propio = True
@@ -494,8 +507,12 @@ class MisVehiculos:
         if emb is None:
             return ""
         salud = v.salud if v is not None and not v.muerto else b.get("salud", 100)
-        from . import astillero
-        j.barcos.append(dict(astillero.guardar(b, v if v is not None and not v.muerto else None, emb.id), salud=salud))      # con sus mejoras (1.8.3)
+        from . import astillero, trucos_robo
+        ficha = dict(astillero.guardar(b, v if v is not None and not v.muerto else None, emb.id), salud=salud)
+        ficha = trucos_robo.guardar_vehiculo(b, ficha)
+        if v is not None:
+            self.averias_a_dict(v, ficha)
+        j.barcos.append(ficha)
         if v is not None and v is not j.veh:
             self.quitar_vehiculo(v)
         return tr('A tu barco, {nombre}, lo remolcan hasta un amarre de {nombre_lugar}: allí puedes volver a zarpar con él.').format(
@@ -510,8 +527,10 @@ class MisVehiculos:
             emb = next((l for l in self.mapas[mapa].lugares.values() if l.tipo == "embarcadero"), None) or \
                 next((l for m in self.mapas.values() for l in m.lugares.values() if l.tipo == "embarcadero"), None)
             if emb is not None:
-                from . import astillero
-                j.barcos.append(astillero.guardar(j.barco_actual, u, emb.id))      # con sus mejoras y su gasóleo (1.8.3)
+                from . import astillero, trucos_robo
+                ficha = astillero.guardar(j.barco_actual, u, emb.id)
+                self.averias_a_dict(u, ficha)
+                j.barcos.append(ficha)
                 self.decir(tr('Tu barco, {nombre}, queda amarrado en {nombre_lugar}.').format(nombre=(u.nombre), nombre_lugar=(self.nombre_lugar(emb))))
             j.barco_actual = None
             self.salir_vehiculo(forzado=True)
@@ -736,7 +755,8 @@ class MisVehiculos:
             return False
         if es_ficha:
             self.mis_lejos.remove(cosa)
-            g.append({k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision") if k in cosa})
+            from . import trucos_robo
+            g.append(trucos_robo.guardar_vehiculo(cosa, {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision") if k in cosa}))
             nombre = cosa.get("nombre") or _modelo_nombre(self, cosa["modelo"])
         else:
             g.append(self._ficha_garaje(cosa))
@@ -1119,6 +1139,14 @@ def lista_mis_vehiculos(p):
     def ficha_d(d, tipo, donde, **kw):
         nombre = d.get("nombre") or _modelo_nombre(p, d["modelo"])
         smax = _salud_max(p, d["modelo"], d.get("mejoras"))
+        ajuste = d.get("ajustes_truco")
+        if isinstance(ajuste, dict):
+            try:
+                resistencia = float(ajuste.get("salud", smax))
+                if 50 <= resistencia <= 5000:
+                    smax = resistencia
+            except (TypeError, ValueError, OverflowError):
+                pass
         fichas.append(dict(kw, tipo=tipo, datos=d, nombre=nombre,
                            texto=f"{nombre_completo(p, nombre, d['modelo'])}. {donde}. {_estado_txt(d.get('salud', smax), smax).capitalize()}. {_mejoras_txt(d.get('mejoras'))}"))
 

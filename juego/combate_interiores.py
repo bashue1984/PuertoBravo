@@ -1,0 +1,479 @@
+"""Combate local en un recinto: actores reales, listas físicas aisladas.
+
+La calle se conserva entre cada tecla/fotograma. Nunca se ejecuta el bucle de
+misiones, tráfico o población con coordenadas temporales de una habitación.
+"""
+import copy
+import math
+from contextlib import contextmanager
+
+import pygame
+
+from .entidades import Objeto, Persona
+from .i18n import tr
+from .menus import Menu, Opcion
+from . import necesidades_npc as N
+
+_AUSENTE = object()
+_OBJETO = ("tipo", "nombre", "x", "y", "sonido", "tag", "valor", "arma", "item", "alt", "_tr_arrojada")
+_FUEGO = ("x", "y", "nombre", "t", "fuerza", "t_quema", "d", "rn_jugador", "rn_quema", "vida", "t_propaga", "t_arde")
+_EXPLOSION = ("t", "x", "y", "z", "radio", "dano", "arma", "tr_alcance", "jugador", "defensa_uso", "autor_id", "cm_autor_npc")
+_POSE = ("x", "y", "rumbo", "vel", "alt", "vz", "fase", "volando", "mapa")
+
+
+def local(p):
+    return N.local(p)
+
+
+def es_edificio(l):
+    if l is None:
+        return False
+    if l.get("edificio") is not None:
+        return bool(l.get("edificio"))
+    if l.get("interior") is not None:
+        return bool(l.get("interior"))
+    if l.tipo == "monumento":
+        # Los datos usan «monumento» tanto para edificios como para fuentes.
+        # No se decide por la descripción traducida ni por tener un menú.
+        return l.id in {"iglesia", "ayuntamiento", "torre", "guarida", "faro", "hotel", "fabrica", "ferry",
+                        "mansion", "biblioteca", "museo", "estadio", "bomberos", "deposito", "cb_faro",
+                        "ff_ermita", "it_cueva", "it_faro", "mf_prision", "mf_mina", "mf_oficinas",
+                        "pl_control", "sl_universidad", "sl_catedral", "sl_museo", "vs_iglesia",
+                        "vs_cooperativa", "vs_molino"}
+    return l.tipo not in {"salida", "fuente", "feria", "tesoro", "pesca", "tranvia", "tren", "taxi",
+                          "muelle", "embarcadero", "carrera", "parque", "plaza", "playa", "campo", "camping",
+                          "salto", "rampa", "escondite", "pecio", "banco_parque", "arbol", "monumento"}
+
+
+def permitido(p, l):
+    return (local(p) and not p.transicion and es_edificio(l)
+            and (p.j.veh is None or p.truco("edificios_desde_vehiculo")))
+
+
+def motivo_puerta(p, l):
+    """Horarios y precintos nativos que se comprueban dentro de sus propios menús."""
+    from . import iglesias, biblioteca, universidad, museos
+    from .encuentros import dia_semana
+    from .iglesias import hora_dicha
+    if iglesias.es_suyo(p, l):
+        ig, cg = iglesias.templo(l), iglesias.congregacion(l)
+        if ig is not None and not p.igl_abierta(ig):
+            return iglesias.AJ.frase("frases_cerrada", iglesia=l.nombre, abre=hora_dicha(ig["abre"] * 60))
+        if cg is not None and int(p.igl()["cerradas"].get(cg["id"], 0)) > p.dia:
+            return tr("{nombre}. Está precintado.").format(nombre=l.nombre)
+    if biblioteca.es_biblioteca(p, l) and not p.bib_abierta():
+        return biblioteca.AJ.frase("frases_cerrada", abre=f"{biblioteca.AJ.entero('abre')}:00", cierra=f"{biblioteca.AJ.entero('cierra')}:00")
+    if universidad.es_universidad(p, l):
+        fiesta = dia_semana(p) == universidad.AJ.entero("fiesta_dia") and p.reloj >= universidad.AJ("fiesta_hora") * 60
+        if not p.uni_abierta() and not fiesta:
+            return universidad.AJ.frase("frases_cerrada", abre=f"{universidad.AJ.entero('abre')}:00")
+    if museos.es_museo(p, l):
+        m = museos.museo(l)
+        if not p.mus_abierto(m) and not (p.mus_puesto() >= 0 and p.mus_de_noche()):
+            if m["descanso"] and museos.DIAS[dia_semana(p)] == m["descanso"]:
+                return museos.AJ.frase("frases_descanso", dia=tr(m["descanso"]), museo=m["nombre"])
+            return museos.AJ.frase("frases_cerrado", museo=m["nombre"], abre=hora_dicha(m["abre"] * 60))
+    return ""
+
+
+def entrada_cercana(p):
+    """Elección expresa, junto a una puerta real; nunca teletransporta ni inicia misiones."""
+    if not local(p) or p.transicion or getattr(p, "_combate_interior", None) is not None:
+        return False
+    if p not in p.app.pila or getattr(p.app, "partida", p) is not p:
+        return False
+    if any(not isinstance(s, Menu) for s in p.app.pila[p.app.pila.index(p) + 1:]):
+        p.decir(tr("Vuelve a la calle antes de entrar en otro edificio."), True)
+        return False
+    radio = 26 if p.mundo.tipo == "mar" else 16 if p.j.veh else 7
+    x, y = p.pos()
+    cerca = [l for l in p.mundo.lugares.values() if es_edificio(l) and math.hypot(l.x - x, l.y - y) <= radio]
+    if not cerca:
+        p.decir(tr("No estás junto a la puerta de un edificio. Acércate y vuelve a elegir esta opción."), True)
+        return False
+    l = min(cerca, key=lambda l: math.hypot(l.x - x, l.y - y))
+    if not permitido(p, l):
+        p.decir(tr("Para entrar con un vehículo, activa el truco de edificios desde el vehículo; si no, baja primero."), True)
+        return False
+    while p.app.pila and p.app.pila[-1] is not p:
+        p.app.cerrar(p.app.pila[-1])
+    from . import menus_juego
+    menus_juego.lugar(p, l, ampliar_sin_menu=True)
+    return bool(p.app.pila and p.app.pila[-1] is not p)
+
+
+def opciones_movil(p):
+    if not local(p):
+        return []
+    return [Opcion(tr("Entrar en un edificio cercano"), lambda: entrada_cercana(p),
+        ayuda=tr("Junto a una puerta, abre su menú y la opción de caminar y combatir dentro, aunque su actividad esté desactivada. Respeta los horarios, precintos y demás requisitos de entrada. No inicia misiones. Con un vehículo necesitas el truco de edificios desde el vehículo."))]
+
+
+def _cache(p):
+    if not isinstance(getattr(p, "_combates_interiores", None), dict):
+        p._combates_interiores = {}
+    return p._combates_interiores
+
+
+def _clave(l):
+    return str(l.mapa) + "::interior::" + str(l.id)
+
+
+def _plano(d, campos):
+    return {k: copy.deepcopy(d[k]) for k in campos if k in d
+            and (d[k] is None or isinstance(d[k], (str, bool, int, float)))}
+
+
+def guardar(p):
+    """Solo objetos ya existentes y sus efectos; nunca guarda una segunda persona."""
+    if not local(p) or not getattr(p, "_combates_interiores", None):
+        return None
+    salida = {}
+    for clave, estado in _cache(p).items():
+        if isinstance(estado, Escena):
+            salida[clave] = estado.a_dict()
+        elif isinstance(estado, dict):
+            salida[clave] = copy.deepcopy(estado)
+    return salida
+
+
+def cargar(p, d):
+    p._combates_interiores = {}
+    if not local(p) or not isinstance(d, dict):
+        return
+    permitidas = {_clave(l) for l in p.lugares.values()}
+    p._combates_interiores = {k: copy.deepcopy(v) for k, v in d.items()
+                             if k in permitidas and isinstance(v, dict)}
+
+
+def antes_transicion(p):
+    s = getattr(p, "_combate_interior", None)
+    if s is None:
+        return
+    s.restaurar()
+    s.terminada = True
+    p._combate_interior = None
+    # Hospital, arresto o viaje no deben devolver al menú antiguo del local.
+    while p.app.pila and p.app.pila[-1] is not p:
+        p.app.cerrar(p.app.pila[-1])
+
+
+def abrir(p, l):
+    if not permitido(p, l):
+        p.decir(tr("Para combatir dentro, entra a pie o activa el truco de edificios desde el vehículo. Solo en una partida local."), True)
+        return False
+    motivo = motivo_puerta(p, l)
+    if motivo:
+        p.decir(motivo, True)
+        return False
+    anterior = getattr(p, "_combate_interior", None)
+    if anterior is not None:
+        return False
+    clave = _clave(l)
+    estado = _cache(p).get(clave)
+    s = estado if isinstance(estado, Escena) else Escena(p, l, estado)
+    s.terminada = False
+    s.actualizar_actores()
+    _cache(p)[clave] = s
+    p._combate_interior = s
+    p.app.abrir(s)
+    return True
+
+
+def con_menu(p, l, menu):
+    """Sirve para cualquier menú de edificio, incluidos los de mods sin salas."""
+    if not local(p) or not es_edificio(l) or getattr(menu, "_combate_interior_anadido", False):
+        return
+    menu._combate_interior_anadido = True
+    def opciones():
+        return [Opcion(tr("Combatir dentro del edificio"), lambda: abrir(p, l),
+            ayuda=tr("Abre un recinto con las personas que están realmente dentro. Flechas para moverte, Q para apuntar, Espacio para atacar a pie, Control desde el vehículo, I para inventario y E para atracar. Intro recoge botín cercano; Escape vuelve al lugar. Las armas y los daños son reales. El vehículo permanece quieto dentro y conserva su posición y vuelo exterior al salir."))]
+    from .menus import ampliar_menu
+    ampliar_menu(menu, "combate_interior", opciones)
+
+
+class Recinto:
+    def __init__(self, origen, lugar):
+        self.origen, self.lugar = origen, lugar
+        self.id, self.nombre, self.tipo = _clave(lugar), lugar.nombre, "interior"
+        self.ancho = self.alto = 100.0
+        self.lugares = self.lugares_todos = {}
+        self.peatones = self.trafico = 0
+        self.casetes = self.aparcados = []
+        self.barrios = [origen.barrio(lugar.x, lugar.y)]
+
+    def __getattr__(self, nombre):
+        return getattr(self.origen, nombre)
+
+    def superficie(self, x, y):
+        return "acera" if 38 <= x <= 62 and 38 <= y <= 62 else "pared"
+
+    def transitable(self, x, y):
+        return self.superficie(x, y) != "pared"
+
+    def punto_libre(self, x, y):
+        return max(38., min(62., x)), max(38., min(62., y))
+
+    def ruta(self, x0, y0, x1, y1):
+        return [self.punto_libre(x1, y1)]
+
+    def barrio(self, x, y):
+        return self.barrios[0]
+
+    def describir(self, x, y):
+        return self.nombre
+
+    def cruce(self, x, y, margen=0):
+        return None
+
+    def sobre_vias(self, x, y):
+        return False
+
+    def ancla(self, x, y):
+        return self.punto_libre(x, y), []
+
+
+class Escena:
+    pausa_mundo = False
+    _recinto_control = True
+
+    def __init__(self, p, lugar, guardado=None):
+        self.p, self.app, self.l = p, p.app, lugar
+        self.mundo = Recinto(p.mundo, lugar)
+        self.posiciones = {}
+        self.gente = []
+        self.objetos, self.explosiones, self.fuegos = [], [], []
+        self.objetivo = None
+        self.proyectiles = {}
+        self.reflejos = []
+        self.xy = (50., 44.)
+        self.rumbo = 0.
+        self._contexto = None
+        self.terminada = False
+        d = guardado if isinstance(guardado, dict) else {}
+        for fila in d.get("objetos", []) if isinstance(d.get("objetos", []), list) else []:
+            if not isinstance(fila, dict) or fila.get("tipo") not in ("dinero", "municion", "arma", "valor"):
+                continue
+            f = _plano(fila, _OBJETO)
+            if not all(isinstance(f.get(k), (int, float)) and math.isfinite(f[k]) for k in ("x", "y")):
+                continue
+            o = Objeto(f["tipo"], str(f.get("nombre", "")), *self.mundo.punto_libre(f["x"], f["y"]))
+            o.__dict__.update(f)
+            o.x, o.y = self.mundo.punto_libre(o.x, o.y)
+            self.objetos.append(o)
+        explosiones = d.get("explosiones", []) if isinstance(d.get("explosiones", []), list) else []
+        fuegos = d.get("fuegos", []) if isinstance(d.get("fuegos", []), list) else []
+        self.explosiones = [_plano(f, _EXPLOSION) for f in explosiones if isinstance(f, dict)
+                            and all(isinstance(f.get(k), (int, float)) and math.isfinite(f[k]) for k in ("t", "x", "y", "radio", "dano"))]
+        self.fuegos = [dict(_plano(f, _FUEGO), canal=None) for f in fuegos if isinstance(f, dict)
+                       and all(isinstance(f.get(k), (int, float)) and math.isfinite(f[k]) for k in ("x", "y", "t", "fuerza", "t_quema"))]
+
+    def actualizar_actores(self):
+        actuales = list(N.actores(self.p))
+        # Un cadáver que sigue físicamente en esta escena continúa disponible
+        # al salir y entrar. No se reconstruye ninguno al cargar una partida.
+        presentes = list(self.p.personas) + [q for v in self.p.vehiculos for q in getattr(v, "pasajeros", ())]
+        for q in presentes:
+            if (isinstance(q, Persona) and q.muerto and q not in actuales
+                    and q.tipo not in ("perro", "perro_policia", "jugador")
+                    and all(getattr(q, k, None) is None for k in ("po_id", "pe_id", "id_red"))):
+                actuales.append(q)
+        self.gente = [q for q in actuales if getattr(q, "necesidades_lugar", None) == self.l.id
+                      and getattr(q, "necesidades_mapa", None) == self.l.mapa]
+        for i, q in enumerate(self.gente):
+            self.posiciones.setdefault(q, (44. + (i % 5) * 3, 50. + ((i // 5) % 4) * 3))
+
+    def al_entrar(self):
+        self.app.mez.entorno = "interior"
+        self.app.decir(tr("Combate en {lugar}. {n} personas presentes. Q apunta; Espacio ataca a pie y Control desde el vehículo. I abre el inventario. Escape vuelve al menú del edificio.").format(lugar=self.l.nombre, n=sum(not q.muerto for q in self.gente)), True)
+
+    def a_dict(self):
+        return {"objetos": [_plano(o.__dict__, _OBJETO) for o in self.objetos if not getattr(o, "recogido", False)],
+                "explosiones": [_plano(e, _EXPLOSION) for e in self.explosiones],
+                "fuegos": [_plano(f, _FUEGO) for f in self.fuegos]}
+
+    @contextmanager
+    def contexto(self):
+        if self._contexto is not None:
+            yield
+            return
+        self.activar()
+        try:
+            yield
+        finally:
+            self.restaurar()
+
+    def activar(self):
+        p, j = self.p, self.p.j
+        campos = ("mundo", "personas", "vehiculos", "objetos", "explosiones", "vc_fuegos", "vc_bomberos",
+                  "objetivo", "cubierto", "gps", "paseo_auto", "forzando", "reflejos", "_tr_arrojados_objetivos", "_necesidades_mapa_exterior")
+        anterior = {k: getattr(p, k, _AUSENTE) for k in campos}
+        cuerpos = {q: {k: getattr(q, k, _AUSENTE) for k in ("x", "y", "bloque", "mapa", "_interior_pos_original")}
+                   for q in self.gente}
+        v = j.veh
+        self._contexto = (anterior, cuerpos, (j.x, j.y, j.rumbo), v,
+                          {k: getattr(v, k, _AUSENTE) for k in _POSE} if v else {})
+        p.mundo, p.personas, p.vehiculos = self.mundo, list(self.gente), [v] if v else []
+        p.objetos, p.explosiones, p.vc_fuegos = self.objetos, self.explosiones, self.fuegos
+        p.objetivo, p.vc_bomberos, p.cubierto = self.objetivo, None, None
+        p.gps, p.paseo_auto, p.forzando = None, False, None
+        p._tr_arrojados_objetivos = self.proyectiles
+        p.reflejos = self.reflejos
+        p._necesidades_mapa_exterior = self.l.mapa
+        j.x, j.y, j.rumbo = *self.xy, self.rumbo
+        if v is not None:
+            v.x, v.y, v.rumbo, v.vel, v.alt, v.vz, v.fase, v.volando = *self.xy, self.rumbo, 0., 0., 0., "tierra", False
+        for q, antes in cuerpos.items():
+            q._interior_pos_original = (antes["x"], antes["y"])
+            q.x, q.y = self.posiciones[q]
+            q.bloque, q.mapa = None, self.mundo.id
+        from . import ciclo_vida
+        ciclo_vida.soltar_pendientes(p, self.l)
+    def guardado(self, funcion):
+        """Una llamada nativa a guardar durante un golpe conserva la escena exterior."""
+        dentro = self._contexto is not None
+        if dentro:
+            self.restaurar()
+        try:
+            return funcion()
+        finally:
+            if dentro and not self.terminada:
+                self.activar()
+
+    def restaurar(self):
+        if self._contexto is None:
+            return
+        anterior, cuerpos, pose, v, vp = self._contexto
+        self._contexto = None
+        p, j = self.p, self.p.j
+        self.xy, self.rumbo = p.pos(), v.rumbo if v else j.rumbo
+        self.objetos, self.explosiones, self.fuegos = p.objetos, p.explosiones, p.vc_fuegos
+        self.objetivo, self.proyectiles = p.objetivo, p._tr_arrojados_objetivos
+        self.reflejos = p.reflejos
+        for q, campos in cuerpos.items():
+            self.posiciones[q] = q.x, q.y
+            for k, valor in campos.items():
+                if valor is _AUSENTE:
+                    q.__dict__.pop(k, None)
+                else:
+                    setattr(q, k, valor)
+        for k, valor in anterior.items():
+            if valor is _AUSENTE:
+                p.__dict__.pop(k, None)
+            else:
+                setattr(p, k, valor)
+        j.x, j.y, j.rumbo = pose
+        if v is not None:
+            for k, valor in vp.items():
+                if valor is _AUSENTE:
+                    v.__dict__.pop(k, None)
+                else:
+                    setattr(v, k, valor)
+        self.app.mez.situar_oyente(*self.xy, self.rumbo)
+        self.app.mez.mapa_acustico = self.mundo
+
+    def cerrado(self):
+        from .incendios_persistentes import stop_audio
+        stop_audio(self.p)
+        self.restaurar()
+        self.terminada = True
+        if getattr(self.p, "_combate_interior", None) is self:
+            self.p._combate_interior = None
+        self.app.mez.situar_oyente(*self.p.pos(), self.p.frente())
+        self.app.mez.mapa_acustico = self.p.mundo
+        for f in self.fuegos:
+            if f.get("canal"):
+                f["canal"].parar()
+                f["canal"] = None
+
+    def tecla(self, ev):
+        p, k = self.p, ev.key
+        if not permitido(p, self.l):
+            antes_transicion(p)
+            return
+        if k == pygame.K_ESCAPE:
+            self.app.cerrar(self)
+            return
+        if k == pygame.K_F1:
+            self.app.decir(tr("Las flechas mueven a pie dentro de las paredes. Q fija un objetivo; Mayúsculas Q abre las categorías con su truco local activo y, si no, incluye civiles. Espacio ataca a pie y Control desde el vehículo. I abre todas tus pertenencias; M abre el móvil y los micrófonos de esta escena; J permite conversar con las personas presentes; E conserva las reglas normales del atraco. Intro recoge un objeto cercano. El tiempo del mundo afecta a los NPC; tus armas mantienen su tiempo. Escape vuelve al edificio. La calle y sus proyectiles esperan fuera."), True)
+            return
+        permitidas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_LSHIFT,
+                      pygame.K_RSHIFT, pygame.K_SPACE, pygame.K_LCTRL, pygame.K_RCTRL, pygame.K_q,
+                      pygame.K_e, pygame.K_i, pygame.K_j, pygame.K_m, pygame.K_r, pygame.K_v, pygame.K_t, pygame.K_c,
+                      pygame.K_o, pygame.K_x, pygame.K_z, pygame.K_BACKSPACE, pygame.K_TAB,
+                      pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d, pygame.K_RETURN, pygame.K_KP_ENTER}
+        if k == pygame.K_BACKQUOTE and ev.mod & pygame.KMOD_SHIFT and p.j.veh is None:
+            permitidas.add(k)  # solo la conversión del objetivo de esta sala
+        if k not in permitidas:
+            return
+        with self.contexto():
+            if k in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                cerca = [o for o in p.objetos if o.dist(*p.pos()) < 3]
+                if cerca:
+                    p.recoger(min(cerca, key=lambda o: o.dist(*p.pos())))
+                else:
+                    p.decir(tr("No hay objetos a tu alcance."), True)
+            elif k == pygame.K_SPACE and p.j.veh is not None:
+                return  # no vender ni abandonar el vehículo aparcado fuera
+            else:
+                p.tecla(ev)
+
+    def actualizar(self, dt):
+        p = self.p
+        if self.terminada or not permitido(p, self.l):
+            antes_transicion(p)
+            return
+        tripulantes = set(getattr(p.j.veh, "pasajeros", ())) if p.j.veh else set()
+        exteriores = [q for q in N.actores(p) if q not in self.gente and q not in tripulantes]
+        with self.contexto():
+            dt = max(0., min(float(dt), .05))
+            from . import riesgos_persistentes
+            riesgos_persistentes.antes(p)
+            propio = dt
+            mundo = p._paso_lento(dt)
+            if not p.truco("velocidad_mundo"):
+                propio = mundo
+            p.t += mundo
+            p._t_audio += propio
+            for reflejo in list(p.reflejos):
+                cuando, sonido, pos, ganancia, maxd, ref, toma = reflejo
+                if p._t_audio >= cuando:
+                    p.reflejos.remove(reflejo)
+                    c = p.mez.sonar(sonido, xy=pos, vol=ganancia, maxd=maxd, ref=ref, tono=.94, toma=toma, reflejo=True)
+                    c.velo = .55
+            p.mayus_soltada()
+            if p.j.veh is None:
+                p.caminar(propio)
+            p.actualizar_combate(propio)
+            if self.terminada or p.transicion:
+                return
+            from . import trucos_mundo as TM, realismo_npc
+            if mundo > 0:
+                from . import equipo_especial
+                equipo_especial.paso(p, mundo)
+                p._tiempo(mundo)
+                from . import denuncias_npc
+                denuncias_npc.paso(p, mundo)
+                from . import vigilancia_bugs
+                vigilancia_bugs.paso(p, mundo)
+                p.actualizar_personas(mundo, entorno=False)
+                if self.terminada or p.transicion:
+                    return
+                p.actualizar_defensa(mundo)
+                realismo_npc.paso(p, mundo)
+                p._vc_fuegos_paso(mundo)
+                if self.terminada or p.transicion:
+                    return
+                TM._minas(p, mundo)
+                TM._fuego(p, mundo)
+            TM._recoger(p)
+            p.mez.situar_oyente(*p.pos(), p.frente())
+        if mundo > 0 and not self.terminada:
+            N.avanzar_fisiologia(p, mundo * p.ritmo_reloj(), exteriores)
+            from . import justicia_npc
+            justicia_npc.avanzar(p, mundo * p.ritmo_reloj(), actores=exteriores)
+            realismo_npc.paso(p, mundo, personas=exteriores)
+        from . import ciclo_vida
+        if getattr(p.j, "ciclo_vida", {}).get("muerte_pendiente"):
+            antes_transicion(p)
+            ciclo_vida.procesar_muerte(p)

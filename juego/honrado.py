@@ -645,6 +645,8 @@ class Honrado:
             h["cartas"] = []
         j.contrato = {"empleo": c["id"], "puesto": k, "jefe": jefe, "caracter": caracter, "desde": self.dia, "fin": self.dia + AJ.entero("periodo_dias"),
                       "turnos": 0, "calidad": [], "avisos": 0, "meritos": 0, "periodos": 0}
+        from . import pensiones
+        pensiones.firmado(self, c, j.contrato)
         p = c["puestos"][k]
         self._hon_sv_contrato("firmar", empleo=c["id"], puesto=k)       # en un servidor, la nómina la paga él: que lo sepa
         self.son("mision_ok", cat="interfaz")
@@ -681,6 +683,10 @@ class Honrado:
             calidad -= NEC("turno_sucio")
         ct["calidad"].append(max(0.0, min(100.0, calidad)))
         ct["turnos"] += 1
+        from . import pensiones
+        pensiones.turno(self, c, ct)
+        from . import sucesion_laboral
+        sucesion_laboral.turno(self, c, ct)
         self._hon_sv_contrato("turno")                                # en un servidor, los turnos que valen para la nómina los cuenta él
         j.stats["turnos_contrato"] = j.stats.get("turnos_contrato", 0) + 1
         self.decir(AJ.frase("frases_turno", jefe=ct["jefe"], hechos=ct["turnos"], cupo=int(_n(p, "cupo", 3))))
@@ -863,6 +869,8 @@ class Honrado:
             self.son("animo_baja", cat="interfaz")
             self._hon_nomina(0, mala=True)
             self.decir(AJ.frase("frases_eval_mala", avisos=min(tope, ct["avisos"]), **kw))
+        from . import sucesion_laboral
+        sucesion_laboral.cerrar_turnos(self, ct)
         ct.update(turnos=0, calidad=[], fin=self.dia + AJ.entero("periodo_dias"))
         if ct["avisos"] >= tope:
             return self.hon_despedir(tr("demasiados avisos por faltar o por hacerlo mal"))
@@ -880,6 +888,8 @@ class Honrado:
                 ct["ascenso_dicho"] = k
                 self.decir(AJ.frase("frases_ascenso_falta", jefe=ct["jefe"], puesto=nuevo["nombre"], falta=falta))
             return
+        from . import pensiones
+        pensiones.ascenso(self, c, ct)
         ct["puesto"], ct["meritos"] = k + 1, 0
         self._hon_sv_contrato("ascenso")
         self.j.stats["ascensos"] = self.j.stats.get("ascensos", 0) + 1
@@ -934,8 +944,11 @@ class Honrado:
     # ------------------------------------------------------------------ la empresa: tus negocios
     def hon_emp(self, l):
         """El estado de un negocio tuyo."""
-        return self.j.empresa.setdefault(l.id, {"nivel": 1, "emp": 0, "rep": AJ("rep_inicial"), "precios": "normales", "horario": "normal", "tapadera": False,
+        e = self.j.empresa.setdefault(l.id, {"nivel": 1, "emp": 0, "rep": AJ("rep_inicial"), "precios": "normales", "horario": "normal", "tapadera": False,
                                                  "visto": self.dia, "dano": 0})
+        if l.id in self.j.propiedades and self.truco("negocios_preferidos"):
+            e.update(precios="bajos", horario="ampliado")
+        return e
 
     def hon_mejoras(self):
         return sorted((m for m in self.datos.get("mejoras_negocio", []) if isinstance(m, dict) and _n(m, "nivel") >= 2), key=lambda m: _n(m, "nivel"))
@@ -959,7 +972,8 @@ class Honrado:
 
     def ingreso_negocio(self, l, detalle=False):
         """Lo que da un negocio tuyo al día: la base de los datos por sus mejoras, su gente, su nombre y tus decisiones."""
-        base = int(l.get("ingresos", 0))
+        from .rehabilitacion import dato_negocio
+        base = int(dato_negocio(self, l, "ingresos", 0))
         if self.en_servidor or l.id not in self.j.empresa:
             return (base, 0) if detalle else base
         e = self.hon_emp(l)
@@ -968,7 +982,7 @@ class Honrado:
         bruto *= 1.0 + e["emp"] * AJ("empleado_rinde") / 100.0
         bruto *= self.hon_rep_factor(e)
         bruto *= 1.0 + {"bajos": -AJ("precios_bajos_ingreso"), "altos": AJ("precios_altos_ingreso")}.get(e["precios"], 0.0) / 100.0
-        if e["horario"] == "ampliado" and e["emp"]:
+        if e["horario"] == "ampliado" and (e["emp"] or self.truco("negocios_preferidos")):
             bruto *= 1.0 + AJ("horario_ingreso") / 100.0
         if e.get("dano", 0) > 0:
             bruto *= 1.0 - AJ("extorsion_dano") / 100.0
@@ -1010,7 +1024,8 @@ class Honrado:
         negocio no se da nunca por abandonado y su nombre sube solo, poco a poco, hasta encargado_tope. Atender tú sigue
         subiéndolo más."""
         e = self.hon_emp(l)
-        sueldo = int(int(l.get("ingresos", 0)) * AJ("encargado_sueldo") / 100.0)
+        from .rehabilitacion import dato_negocio
+        sueldo = int(int(dato_negocio(self, l, "ingresos", 0)) * AJ("encargado_sueldo") / 100.0)
         e["encargado"] = not e.get("encargado")
         if e["encargado"]:
             return self.decir(tr('Contratas a un encargado para {nombre}: cobra {sueldo} euros al día, que salen de la caja. Ya no hace falta que pases a diario: el negocio no se descuida y su nombre sube solo, poco a poco. Cómo va lo ves en el móvil, en Vida, reputación y consecuencias, Negocios. Ahora da {ingreso_negocio} euros al día.').format(
@@ -1018,7 +1033,8 @@ class Honrado:
         return self.decir(tr('Despides al encargado de {nombre}. Si no pasas por aquí, el negocio se resentirá. Ahora da {ingreso_negocio} euros al día.').format(nombre=(l.nombre), ingreso_negocio=(self.ingreso_negocio(l))), True)
 
     def hon_mejora_coste(self, l, m):
-        return int(int(l.get("precio", 0)) * _n(m, "coste") / 100.0)
+        from .rehabilitacion import dato_negocio
+        return int(int(dato_negocio(self, l, "precio", 0)) * _n(m, "coste") / 100.0)
 
     def hon_mejora_motivo(self, l):
         e = self.hon_emp(l)
@@ -1055,7 +1071,8 @@ class Honrado:
         e["emp"] = n
         if not n and e["horario"] == "ampliado":
             e["horario"] = "normal"
-        sueldo = int(int(l.get("ingresos", 0)) * AJ("empleado_sueldo") / 100.0)
+        from .rehabilitacion import dato_negocio
+        sueldo = int(int(dato_negocio(self, l, "ingresos", 0)) * AJ("empleado_sueldo") / 100.0)
         self.decir((tr('Contratas a una persona: cobra {sueldo} euros al día, que salen de la caja. ').format(sueldo=(sueldo)) if d > 0 else tr("Despides a una persona. ")) + tr('Tienes {n}. El negocio da ahora {ingreso_negocio} euros al día.').format(n=(n), ingreso_negocio=(self.ingreso_negocio(l))), True)
 
     def hon_precios(self, l):
@@ -1823,12 +1840,20 @@ class Honrado:
             self.salir_interior(silencio=True)
             if not self.mision:
                 self.iniciar_mision(m)
-        if l.tipo == "monumento":                                # aquí no hay nada más que hacer: se pregunta
+        if l.tipo == "monumento":                                # la misión se ofrece antes de entrar
             def no():
                 app.cerrar(menu)
-                mj.lugar(self, l)
+                mj.lugar(self, l, ampliar_sin_menu=False)
+            def entrar():
+                app.cerrar(menu)
+                mj.lugar(self, l, ampliar_sin_menu=True)
+            ops = [Opcion(tr("Empezar la misión"), empezar, ayuda=ayuda), Opcion(tr("Ahora no"), no, ayuda=tr("La misión seguirá esperándote aquí."))]
+            from . import rehabilitacion, combate_interiores
+            if rehabilitacion.local(self) and (rehabilitacion.ficha(l) or combate_interiores.es_edificio(l)):
+                ops.append(Opcion(tr('Entrar en {nombre} sin empezar ninguna').format(nombre=l.nombre), entrar,
+                                  ayuda=tr("Abre el menú del sitio, como cualquier otro día.")))
             menu = Menu(app, tr('{nombre}. Aquí te esperan para «{titulo}», del buen camino').format(nombre=(l.nombre), titulo=(m['titulo'])),
-                        [Opcion(tr("Empezar la misión"), empezar, ayuda=ayuda), Opcion(tr("Ahora no"), no, ayuda=tr("La misión seguirá esperándote aquí."))])
+                        ops)
             return app.abrir(menu)
         antes = app.pila[-1]
         mj.lugar(self, l)

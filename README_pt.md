@@ -1,12 +1,12 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Idioma deste documento:** [Español](README.md) · [English](README_en.md) · [Tiếng Việt](README_vi.md) · Português do Brasil · [Русский](README_ru.txt) · [Polski](README_pl.txt)
+**Idioma deste documento:** [Español](README_es.md) · [English](README_en.md) · [Tiếng Việt](README_vi.md) · Português do Brasil · [Русский](README_ru.txt) · [Polski](README_pl.txt)
 
 > *Este README também está disponível em espanhol, inglês e vietnamita nos links acima.*
 
 Documentação adicional em português: [como contribuir](CONTRIBUTING_pt.md), [formato técnico dos mods](desarrollo/formato_de_los_mods_pt.html), [instruções do servidor](servidor/despliegue/LEEME_servidor_pt.txt) e [servidor em outros sistemas](servidor/despliegue/LEEME_otros_sistemas_pt.txt).
 
-Um audiogame de mundo aberto, em espanhol, inglês, vietnamita e português do Brasil, totalmente acessível. Você joga só pelo som, com o teclado ou um controle Xbox ou PlayStation e um leitor de tela (NVDA, JAWS ou a voz do Windows). Não é preciso enxergar a tela.
+Um audiogame de mundo aberto, em espanhol, inglês, vietnamita e português do Brasil, totalmente acessível. Você joga só pelo som, com o teclado ou um controle Xbox ou PlayStation e um leitor de tela (NVDA, JAWS ou a voz do Windows). Não é preciso enxergar a tela. Edição comunitária 1.8.3.2, baseada na versão oficial 1.8.3.
 
 É um jogo original. Sua cidade, sua história, seus personagens e sua música são seus.
 
@@ -109,7 +109,7 @@ Baixe a versão mais recente, descompacte a pasta onde quiser e execute `PuertoB
 
 Se algo der errado, o jogo mantém um log de cada sessão em `data\logs`, sem dados pessoais: compacte a pasta da sessão e anexe-a a um [issue](https://github.com/hxebolax/PuertoBravo/issues), ou envie em Mastodon para [@HXeBoLaX](https://comunidad.nvda.es/@HXeBoLaX). O manual explica como.
 
-O jogo se atualiza a partir de suas próprias opções. Você pode escolher de onde: o servidor do jogo, GitHub, ambos, ou um endereço próprio. Seus jogos salvos, suas opções, suas músicas e seus mods permanecem intactos.
+Nesta edição, as atualizações do executável e do código principal vêm apenas do repositório comunitário e exigem sua assinatura. Componentes permitidos que não substituem o jogo principal, incluindo pacotes de sons e vozes, também podem vir do GitHub ou do servidor do autor, com a assinatura do autor verificada. As alterações locais são preservadas; os conflitos são salvos para revisão.
 
 ---
 
@@ -371,7 +371,7 @@ A proteção utiliza uma chave que fica dentro do próprio programa. Impede a ed
 
 ### Publicando uma versão
 
-O jogo é atualizado lendo um arquivo `version.json` assinado com Ed25519. A fonte (o servidor, GitHub, ambos ou um endereço personalizado) apenas decide de onde será baixado: o que estiver instalado deve ser assinado com a chave privada do editor, cuja chave pública está em `juego/actualizador.py`.
+O jogo é atualizado lendo um arquivo `version.json` assinado com Ed25519. Nesta edição, as atualizações do executável e do código principal vêm apenas do repositório comunitário e exigem sua assinatura. Componentes permitidos que não substituem o jogo principal, incluindo pacotes de sons e vozes, também podem vir do GitHub ou do servidor do autor, com a assinatura do autor verificada. As alterações locais são preservadas; os conflitos são salvos para revisão.
 
 1. Insira `VERSION` em `juego/__init__.py` e adicione as notas de versão na parte superior de `data/docs/novedades_es.html` e de `data/docs/novedades_en.html` (as novidades ficam só em espanhol e em inglês).
 2. Execute `compilar.bat`.

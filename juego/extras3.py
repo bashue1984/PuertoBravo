@@ -80,9 +80,12 @@ class Extras3:
         if self.objetivo is p:
             self.objetivo = None
         if p.tipo == "perro":
-            j.perro_confianza = max(0.0, j.perro_confianza - 35.0)
+            if not getattr(self, "_riesgo_sin_testigo", False):
+                j.perro_confianza = max(0.0, j.perro_confianza - 35.0)
             self.son("ladrido", xy=(p.x, p.y), ref=5, maxd=50, vol=0.9, tono=1.8)       # un gañido agudo
             self.app.vibrar(0.5, 0.5, 250)
+            if getattr(self, "_riesgo_sin_testigo", False):
+                return
             if self.perro_asustado():
                 self.decir(tr('¡Le has dado a {nombre}! Gañe y se aparta de ti. Ya no se fía: no te avisará ni buscará nada hasta que hagáis las paces. Con caricias, comida y tiempo se le pasa: Mayúsculas Y.').format(nombre=(p.nombre)), True)
             else:
@@ -90,12 +93,14 @@ class Extras3:
             return
         if self.t - getattr(p, "t_agravio", -999.0) > 120:        # con el tiempo se olvida
             p.agravios = 0
-        p.agravios = getattr(p, "agravios", 0) + 1
+        p.agravios = getattr(p, "agravios", 0) + int(not getattr(self, "_riesgo_sin_testigo", False))
         p.t_agravio = self.t
         p.salud -= dano
         de_banda = getattr(p, "de_banda", False)
         if p.salud <= 0:
             p.muerto = True
+            from . import causas_combate
+            causas_combate.baja(self, p, True)
             p.t_estado = self.t
             self.son("muerte_npc", xy=(p.x, p.y), ref=6, tono=p.tono)
             if de_banda:
@@ -105,9 +110,12 @@ class Extras3:
                 self.decir(tr('Has matado a uno de {banda_nombre}, de los tuyos. Quedan {banda}.').format(banda_nombre=(j.banda_nombre), banda=(j.banda)), True)
             else:
                 self.decir(tr("Has matado a tu guardaespaldas."), True)
-            self.delito(4, "homicidio")
+            if not self.es_agresor(p):
+                self.delito(4, "homicidio")
             return
         self.son("dolor_npc", xy=(p.x, p.y), ref=6, tono=p.tono)
+        if getattr(self, "_riesgo_sin_testigo", False):
+            return
         if p.agravios >= 3:                                      # tres veces ya no es un accidente
             p.tipo = "enemigo"
             p.hostil = True
@@ -374,7 +382,9 @@ class Extras3:
 
     # ---------------------------------------------------------------- negocios
     def negocios_tuyos(self):
-        return [l for l in (self.lugares.get(pid) for pid in self.j.propiedades) if l is not None and l.tipo == "negocio"]
+        from .rehabilitacion import restaurado
+        return [l for l in (self.lugares.get(pid) for pid in self.j.propiedades)
+                if l is not None and (l.tipo == "negocio" or restaurado(self, l))]
 
     def cobro_txt(self):
         return COBROS[self.j.cobro_negocios if self.j.cobro_negocios in COBROS else "mano"][0]

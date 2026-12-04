@@ -44,6 +44,15 @@ def oficio_para(edad, rng=random, genero="h"):
 
 def ficha(persona, rng=random):
     """Da a una persona de la calle su identidad, la primera vez que hace falta."""
+    if getattr(persona, "_familia_id", None):
+        # Identidad ya existente: jamás sortear una edad adulta ni una
+        # disponibilidad romántica para un familiar o profesional de cuidados.
+        persona.ficha = {"nombre": persona.nombre, "apellido": getattr(persona, "apellido", ""),
+            "genero": getattr(persona, "genero", "h"), "edad": int(persona.ciclo_vida["edad_dias"] / 365),
+            "oficio": tr("Familia y cuidados"), "caracter": "amable", "confianza": 0, "frases": 0,
+            "disponible": False, "le_atraen": "", "invitado": False, "limosna": False,
+            "presentado": True, "ofendido": False}
+        return persona.ficha
     if getattr(persona, "ficha", None):
         return persona.ficha
     g = rng.choice("hm")
@@ -81,7 +90,10 @@ class Charla:
         j = self.j
         if j.veh:
             return None
-        cerca = [q for q in self.personas if q.tipo == "civil" and not q.muerto and not q.hostil and q.dist(j.x, j.y) < 5.0]
+        from . import necesidades_npc
+        cerca = [q for q in self.personas if q.tipo == "civil"
+                 and (not getattr(q, "_familia_id", None) or not necesidades_npc.oculto(self, q))
+                 and not q.muerto and not q.hostil and q.dist(j.x, j.y) < 5.0]
         return min(cerca, key=lambda q: q.dist(j.x, j.y)) if cerca else None
 
     def hablar(self):
@@ -98,6 +110,9 @@ class Charla:
         if q is None:
             self.decir(tr("No tienes a nadie al lado para hablar. Acércate a alguien: el radar, con Tabulador, te dice quién hay cerca."), True)
             return
+        from . import familia_cuidados
+        if familia_cuidados.protegido(self, q):
+            return familia_cuidados.menu_persona(self, q)
         f = ficha(q)
         if f["ofendido"]:
             self.son("rechazo", cat="interfaz")
@@ -136,6 +151,9 @@ class Charla:
 
     def responder(self, q, intencion, dato=None):
         """Lo que contesta una persona a una intención. Devuelve el texto y aplica las consecuencias."""
+        from . import familia_cuidados
+        if familia_cuidados.protegido(self, q):
+            return tr("Puedes saludar y ocuparte de sus cuidados desde Familia y cuidados.")
         j = self.j
         f = ficha(q)
         c = G.caracter(f["caracter"])
@@ -284,6 +302,9 @@ class Charla:
 
     def responder_libre(self, q, texto):
         """Respuesta a un texto libre: con el modo IA si está activo; si no, con el motor propio."""
+        from . import familia_cuidados
+        if familia_cuidados.protegido(self, q):
+            return tr("Puedes saludar y ocuparte de sus cuidados desde Familia y cuidados.")
         f = ficha(q)
         if self.ia_disponible():
             from . import ia

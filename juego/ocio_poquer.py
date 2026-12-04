@@ -371,6 +371,12 @@ class Mesa:
             j["fichas"] += n
             self.relato.append(tr("Te llevas {n} fichas").format(n=n) if j["yo"] else tr("{n} se lleva {f} fichas").format(n=j["nombre"], f=n))
         self.ultima_ganancia = gana.get(0, 0)
+        from . import trucos_juegos
+        neto = self.ultima_ganancia - self.yo()["total"]
+        practica = trucos_juegos.resultado(self.p, "poquer", True if neto > 0 else False if neto < 0 else None)
+        if practica:
+            self.yo()["fichas"] -= neto          # repone solo lo perdido en esta mano, no todas las compras de fichas
+            self.relato.append(practica)
         self.fase = "espera"
         for j in self.jugadores:
             if not j["yo"] and j["fichas"] <= 0:
@@ -434,7 +440,7 @@ def jugar(p, mesa_d, rng=None):
         app.cerrar(m)
         if f:
             p.dar_dinero(f)
-        dif = f - entrada
+        dif = f - est["entrada"]
         ocio.estado(p)["jugadas"]["poquer"] = int(ocio.estado(p)["jugadas"].get("poquer", 0)) + 1
         p.pasar_horas(min(4.0, 0.25 * max(1, mesa.manos)))
         p.decir(tr("Te levantas con {f} fichas: {r}. Tienes {v}.").format(f=f, r=tr("ganas {v}").format(v=ocio.euros(dif)) if dif > 0 else tr("pierdes {v}").format(v=ocio.euros(-dif)) if dif < 0 else tr("ni ganas ni pierdes"),

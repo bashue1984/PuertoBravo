@@ -84,6 +84,10 @@ def _estado_txt(p):
     from .trucos_mundo import deuda_total
     if deuda_total(p):
         partes.append(tr("Debes {n} euros de negocios a plazos.").format(n=deuda_total(p)))
+    from . import trucos_juegos
+    juegos = trucos_juegos.resumen(p)
+    if juegos:
+        partes.append(juegos)
     return " ".join(partes)
 
 
@@ -511,28 +515,8 @@ def _ajustar_vehiculo(p, t):
         p.app.decir(tr("Súbete antes al vehículo que quieras ajustar."), True)
         return
 
-    def propio():
-        if not getattr(v, "_truco_modelo_propio", False):
-            v.modelo = dict(v.modelo)                            # solo este vehículo: los demás del modelo no cambian
-            v._truco_modelo_propio = True
-
-    def op(clave, nombre, paso, lo, hi):
-        def aj(d):
-            propio()
-            if clave == "salud":
-                v.salud_max = max(lo, min(hi, float(v.salud_max) + paso * d))
-                v.salud = min(float(v.salud_max), max(float(v.salud), 1.0))
-                valor = v.salud_max
-            else:
-                v.modelo[clave] = round(max(lo, min(hi, float(v.modelo.get(clave, 1)) + paso * d)), 1)
-                valor = v.modelo[clave]
-            p.trucos_usar()
-            p.app.decir("{n}: {v}".format(n=nombre, v=valor), True)
-        return Opcion(lambda: "{n}: {v}".format(n=nombre, v=v.salud_max if clave == "salud" else v.modelo.get(clave)), ajuste=aj,
-                      ayuda=tr("Con las flechas izquierda y derecha. Solo cambia este vehículo."))
-    _lista(p, tr("Ajustar {nombre}").format(nombre=v.nombre), [
-        op("vel_max", tr("Velocidad máxima, en metros por segundo"), 5, 5, 200), op("acel", tr("Aceleración"), 0.5, 0.5, 60),
-        op("freno", tr("Frenada"), 1, 1, 80), op("salud", tr("Resistencia"), 50, 50, 5000)], intro=tr("Cambia cada valor con las flechas izquierda y derecha"))
+    from . import ajustes_vehiculo
+    return ajustes_vehiculo.abrir(p, v)
 
 
 def _ir_a_lugar(p, t):
@@ -617,14 +601,8 @@ def _tipo_de_dia(p, t):
 
 
 def _ajustar_velocidad(p, t):
-    d = p.tru()
-
-    def aj(x):
-        v = int(T._num(d.get("velocidad"), T.AJ("velocidad_inicial")))
-        d["velocidad"] = int(max(T.AJ("velocidad_min"), min(T.AJ("velocidad_max"), v + 10 * x)))
-        p.app.decir(tr("{n} por ciento").format(n=d["velocidad"]), True)
-    _lista(p, tr("A qué velocidad va el mundo"), [Opcion(lambda: tr("Velocidad del mundo: {n} por ciento").format(n=int(T._num(d.get("velocidad"), T.AJ("velocidad_inicial")))),
-                                                         ajuste=aj, ayuda=t.get("ayuda", ""))])
+    from . import trucos_tiempo
+    return trucos_tiempo.abrir(p)
 
 
 def _provocar_suceso(p, t):
@@ -708,7 +686,7 @@ def _provocar_suceso(p, t):
         if not p.guerra:
             app.son("error")
             return app.decir(tr("No hay ninguna guerra en marcha."), True)
-        p.guerra_retirada(callar=True)
+        p.guerra_retirada(callar=True, definitiva=True)
         hecho(tr("La guerra de barrio se acaba."))
 
     def atraco_local():
@@ -823,22 +801,18 @@ class _Tienda:
 
 
 def _tienda_campana(p, t):
+    from . import tienda_portatil
     app = p.app
     j = p.j
-    if not p.tru().get("tienda"):
-        app.son("error")
-        return app.decir(tr("Aún no tienes tienda de campaña: te la da el truco de alquilar la última casa."), True)
-    if j.veh or p.mundo.tipo in ("mar", "recinto") or getattr(p, "interior", None) or p.nadando:
-        app.son("error")
-        return app.decir(tr("La tienda se monta a pie, al aire libre y en tierra firme."), True)
-    if j.estrellas:
-        app.son("error")
-        return app.decir(tr("Con la policía detrás no hay tiempo de montar la tienda."), True)
+    if not tienda_portatil.check(p):
+        return
 
     def descansar():
         horas = T.AJ("tienda_horas")
         app.cerrar(m)
         p.pasar_horas(horas, dormir=True)
+        if p.app.partida is not p or p.j is not j or j.salud <= 0 or (getattr(j, "ciclo_vida", None) or {}).get("muerte_pendiente"):
+            return
         j.salud = j.salud_max
         p.son("pasan_horas", cat="interfaz")
         p.truco_hecho(tr("Duermes {n} horas en la tienda. Salud al máximo. Son las {hora}.").format(n=int(horas), hora=p.hora_txt()), None)
@@ -850,6 +824,8 @@ def _tienda_campana(p, t):
     def guardar():
         from . import menus_juego as mj
         mj.menu_guardar(p)
+        if app.pila[-1] is not m:
+            tienda_portatil.guard_menu(p, app.pila[-1], saving=True)
 
     def armario():
         from . import mochila
@@ -861,6 +837,7 @@ def _tienda_campana(p, t):
         Opcion(tr("El armario de la tienda"), armario, ayuda=tr("Guardar y sacar objetos, mercancía y armas, como en el armario de una casa.")),
         Opcion(tr("Recoger la tienda"), lambda: app.cerrar(m), ayuda=tr("La recoges y sigues."))])
     app.abrir(m)
+    tienda_portatil.guard_menu(p, m)
 
 
 def _mis_periodicos(p, t):
@@ -869,10 +846,8 @@ def _mis_periodicos(p, t):
     def lista():
         ops = [Opcion(tr("Lo último que ha pasado"), lambda: p.app.decir(" ".join(TM.titulares(p, 7)) or tr("No ha pasado nada que contar."), True),
                       ayuda=tr("Lo que ha pasado en los últimos días en tu partida."))]
-        for per in reversed(p.tru().get("periodicos", [])):
-            ops.append(Opcion(tr("El Faro del {fecha}").format(fecha=p.fecha_txt(int(per.get("dia", p.dia)))),
-                              (lambda per=per: p.app.decir(" ".join(per.get("titulares", [])) or tr("Sin noticias."), True)),
-                              ayuda=tr("Intro lo vuelve a leer.")))
+        from . import world_news
+        ops.extend(world_news.archive_options(p, Opcion))
         return ops
     _lista(p, tr("Tus periódicos"), lista)
 

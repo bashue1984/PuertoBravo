@@ -128,7 +128,8 @@ class Calle:
 
     # ------------------------------------------------------------------ 1. defensa propia
     def es_agresor(self, p):
-        return bool(self.cfg["defensa_propia"]) and getattr(p, "agresor", False)
+        from . import defensa_propia
+        return defensa_propia.legitima(self, p)
 
     def en_defensa_propia(self):
         """¿Hay cerca alguien que te ha atacado primero? Entonces disparar para defenderte no es delito."""
@@ -191,15 +192,29 @@ class Calle:
         return v
 
     def _agresores(self, x, y, radio):
-        if not self.cfg["defensa_propia"]:
-            return []
-        return [e for e in self.personas if getattr(e, "agresor", False) and not e.muerto and e.tipo not in ("policia", "aliado", "perro") and e.dist(x, y) < radio]
+        from . import necesidades_npc, justicia_npc
+        a_bordo = {id(q) for v in self.vehiculos if not v.muerto for q in getattr(v, "pasajeros", ())}
+        return [e for e in self.personas if (justicia_npc.denunciado(self, e)
+                or e.tipo not in ("policia", "aliado", "perro") and ((self.cfg["defensa_propia"] and getattr(e, "agresor", False))
+                or necesidades_npc.local(self) and getattr(e, "plaga_denunciada", False)))
+                and not e.muerto and id(e) not in a_bordo and not necesidades_npc.oculto(self, e)
+                and not justicia_npc.sometido(self, e)
+                and e.dist(x, y) < radio]
 
     def agente_auxilia(self, p, dt):
         """Un agente con un agresor a la vista va a por él. Si además te buscan a ti, va a por quien tenga más cerca.
         Devuelve True si en este fotograma se ha ocupado del agresor."""
         if getattr(p, "po_id", None) is not None or getattr(self, "rendido", None):
             return False
+        from . import justicia_npc
+        if justicia_npc.agente_rendicion(self, p, dt):
+            return True
+        from . import denuncias_npc
+        if denuncias_npc.agente(self, p, dt):
+            return True
+        from . import vehiculos_delincuentes_policia
+        if vehiculos_delincuentes_policia.agente(self, p, dt):
+            return True
         cand = self._agresores(p.x, p.y, 45)
         if not cand:
             return False
@@ -208,6 +223,9 @@ class Calle:
         px, py = self.pos()
         if self.j.estrellas > 0 and p.dist(px, py) < de:
             return False
+        from . import equipo_especial
+        if equipo_especial.incapacitado(self,p) or not equipo_especial.vision(self,p,e) or equipo_especial.turno_npc(self,p,dt,e):
+            return True
         a = self.armas_d.get(p.arma or "pistola", self.armas_d["punos"])
         cuerpo = a["tipo"] == "cuerpo"
         alcance = 1.8 if cuerpo else min(a["alcance"], 28.0)
@@ -226,31 +244,61 @@ class Calle:
         if de > alcance or p.t_disparo > 0:
             return True
         p.t_disparo = random.uniform(0.9, 1.6)
+        from . import justicia_npc
+        justicia_npc.registrar(self, p, e, tipo="ataque")
         self.son(a["sonido"], xy=(p.x, p.y), ref=4 if cuerpo else 12, maxd=200, vol=0.8)
-        if random.random() < getattr(p, "punteria", G.PUNTERIA) * (1.0 - 0.5 * de / alcance):
+        from . import necesidades_npc
+        if random.random() < getattr(p, "punteria", G.PUNTERIA) * (1.0 - 0.5 * de / alcance) * necesidades_npc.punteria_total(self, p):
             self.herir_por_otro(e, a["dano"] * 0.6, p)
         return True
 
     def herir_por_otro(self, e, dano, autor):
-        """A alguien le da otro que no eres tú (un agente): ni es delito tuyo, ni cuenta entre tus enemigos, ni deja botín."""
-        if e.muerto:
+        """Daño ajeno sin crédito del jugador; el robo de sus agresores sigue siendo independiente."""
+        from . import necesidades_npc
+        if e.muerto or dano <= 0 or (necesidades_npc.oculto(self, e) and getattr(self, "_rn_lesion_en_curso", None) is not e):
             return
+        necesidades_npc.salud_referencia(self, e)
+        from . import justicia_npc
+        legal = justicia_npc.legal(self, autor, e)
+        visto = justicia_npc.testigo_actual(self)
+        if visto is None:
+            visto = justicia_npc.observado(self, autor, e)
+        from . import trucos_robo
+        if trucos_robo.activo(self, "robar_agresores") and trucos_robo.atacante(self, e):
+            trucos_robo.antes_de_dano(self, e, dano)
         e.salud -= dano
+        if not legal:
+            justicia_npc.registrar(self, autor, e, puntos=3 if e.salud <= 0 else 1,
+                                  tipo="agresion", testigo=visto, justificable=False)
         if e.salud > 0:
-            self.voz_persona(e, "dolor")
+            if getattr(self, "_ee_sin_dolor", None) is not e:
+                self.voz_persona(e, "dolor")
             return
         e.muerto = True
+        from . import causas_combate
+        causas_combate.baja(self, e, getattr(self, "_ciclo_causa_jugador", None) is e, autor)
         e.t_estado = self.t
+        from . import trucos_policia, trucos_conflictos
+        trucos_policia.baja(self, e, autor)
+        trucos_conflictos.baja(self, e, autor)
         self.son("muerte_npc", xy=(e.x, e.y), ref=6, tono=e.tono)
-        self.decir(tr('{nombre} abate a {nombre2}.').format(nombre=(autor.nombre), nombre2=(e.nombre)))
+        if autor is None:
+            self.decir(tr('{nombre} cae al suelo.').format(nombre=e.nombre))
+        else:
+            self.decir(tr('{nombre} abate a {nombre2}.').format(nombre=autor.nombre, nombre2=e.nombre))
         if self.objetivo is e:
             self.objetivo = None
-            if self.cfg["punteria"] == "completa":
+            from . import trucos_armas
+            if self.cfg["punteria"] == "completa" and not trucos_armas.activo(self, "alcance_mapa"):
                 self.fijar(callar=True)
         self.aviso_ambulancia(e.x, e.y)
 
     def patrulla_sin_busqueda(self, v, d, dt):
         """Lo que hace un coche patrulla cuando no te buscan: nada, hacer su ronda, o acudir a una pelea en la que te han atacado."""
+        from . import vehiculos_delincuentes_policia
+        mando = vehiculos_delincuentes_policia.patrulla(self, v, dt)
+        if mando is not None:
+            return mando
         aux = getattr(v, "auxilio", None)
         if not aux:
             if v.sirena:
@@ -301,7 +349,7 @@ class Calle:
             return False
         return d < cerca and self.t - v.t_mejor > 5.0
 
-    def _desplegar_auxilio(self, v):
+    def _desplegar_auxilio(self, v, vehiculo_denunciado=False):
         v.desplegado = True
         v.ocupado = False
         v.t_calma = 0.0
@@ -316,7 +364,10 @@ class Calle:
             p.t_disparo = random.uniform(0.4, 1.0)
             self.personas.append(p)
         self.son("puerta_coche", xy=(v.x, v.y))
-        self.decir(tr('Llega una patrulla y se bajan {ocupantes} agentes. {situar}. Van a por quien te ha atacado, no a por ti.').format(ocupantes=(e['ocupantes']), situar=(self.situar(v.x, v.y, tr('Está')))))
+        if vehiculo_denunciado:
+            self.decir(tr("Los agentes bajan de la patrulla para detener el vehículo denunciado."))
+        else:
+            self.decir(tr('Llega una patrulla y se bajan {ocupantes} agentes. {situar}. Van a por quien te ha atacado, no a por ti.').format(ocupantes=(e['ocupantes']), situar=(self.situar(v.x, v.y, tr('Está')))))
 
     def _recoger_agentes(self, v):
         for p in [p for p in self.personas if p.tipo == "policia" and getattr(p, "coche", None) is v]:
@@ -455,6 +506,9 @@ class Calle:
     # ------------------------------------------------------------------ 4. munición y armas de los caídos
     def soltar_botin(self, p):
         """Un enemigo caído suelta munición de su arma, si tú llevas una igual; con la opción de dificultad, a veces el arma entera."""
+        from . import trucos_robo
+        if trucos_robo.tomado(p):
+            return None
         a = self.armas_d.get(p.arma or "")
         if not a or a["id"] == "punos" or p.tipo in ("civil", "aliado", "perro"):
             return None
@@ -516,7 +570,8 @@ class Calle:
     # ------------------------------------------------------------------ 6. ambulancias
     def aviso_ambulancia(self, x, y):
         """Ha caído alguien: al rato acude una ambulancia, atiende y se va. Solo ambiente; una cada vez."""
-        __import__("juego.trucos_mundo", fromlist=["x"]).medico_aviso(self, x, y)      # y con el truco, a veces un helicóptero médico
+        if __import__("juego.trucos_mundo", fromlist=["x"]).medico_aviso(self, x, y):
+            return  # Un único despacho reclama este incidente.
         if not self.cfg["ambulancias"] or self.en_servidor or self.ambulancia or self.t < self.t_ambulancia or self.mundo.tipo == "mar":
             return
         if "ambulancia" not in self.modelos or (self.mision and self.mision["def"].get("tutorial")) or random.random() >= aj("ambulancia_prob") / 100.0:
@@ -563,6 +618,8 @@ class Calle:
                 for p in [p for p in self.personas if p.muerto and not p.tag and p.dist(a["x"], a["y"]) < 30]:
                     self.personas.remove(p)                      # se los llevan
                 self.son("curar", xy=(v.x, v.y), ref=8, maxd=60)
+                from . import vigilancia_bugs
+                vigilancia_bugs.servicio_completado(self, v, 'medico', str(a['x']) + ':' + str(a['y']) + ':' + str(self.dia))
                 self.son("puerta_coche", xy=(v.x, v.y), tono=0.82)
                 v.lat_obj = 0.0
                 a.update(estado="se_va", limite=45.0)
@@ -696,6 +753,12 @@ class Calle:
     def agente_detiene(self, p, d, dt):
         """Con las manos arriba, el agente no dispara: se acerca y te esposa. Devuelve True si te ha detenido."""
         r = self.rendido
+        if r.get("rehabilitacion"):
+            from . import justicia_entrega, trucos_armas
+            if not justicia_entrega.agente(self, p):
+                r["arresto"] = 0.0
+                return False
+            d = math.dist(trucos_armas.posicion(self, p), trucos_armas.posicion(self))
         if not r["dicho"] and d < 25:
             r["dicho"] = True
             self.decir(f"{p.nombre}: {random.choice(LISTAS['frases_rendicion'])}")
@@ -708,19 +771,22 @@ class Calle:
         if d < 3.0:
             r["arresto"] += dt
             if r["arresto"] > 1.2:
-                self.detener(rendicion=True)
+                self.detener(rendicion=True, sin_trato=bool(r.get("rehabilitacion")), voluntaria=bool(r.get("rehabilitacion")))
                 return True
         return False
 
     # ------------------------------------------------------------------ 8. helicóptero de la policía
     def heli_activo(self):
-        return bool(self.cfg["helicoptero_policia"]) and not self.cfg["sin_policia"] and self.mundo.policia and self.mundo.tipo != "mar" \
+        from . import trucos_policia
+        return (bool(self.cfg["helicoptero_policia"]) or trucos_policia.habilitado(self, trucos_policia.HELICOPTEROS)) and not self.cfg["sin_policia"] and self.mundo.policia and self.mundo.tipo != "mar" \
             and not self.sv_policia_comun() and "helicoptero" in self.modelos
 
     def heli_te_tiene(self):
         """El helicóptero te tiene localizado: mientras sea así, no hay manera de despistar a la policía."""
         h = self.heli
-        return bool(h and h["estado"] == "vigila")
+        from . import equipo_especial
+        return bool(h and h["estado"] == "vigila" and not equipo_especial.electronica(self,h.get("veh"))
+                    and equipo_especial.vision(self,h["veh"],self.j))
 
     def _aspecto(self):
         v = self.j.veh
@@ -803,12 +869,18 @@ class Calle:
         if v.muerto:
             self.heli = None
             return
+        from . import realismo_vehiculos
+        if v is j.veh or realismo_vehiculos.npc_motor(self, v, dt):
+            return
         if j.estrellas < nivel or not self.heli_activo():
             self._heli_fuera(None if self.transicion or j.estrellas == 0 else tr("El helicóptero de la policía se retira."))
             return
+        from . import equipo_especial
+        if equipo_especial.electronica(self,v):
+            return  # conserva vuelo/motor; sin seguimiento electrónico no persigue ni dispara
         x, y = self.pos()
         radio = aj("helicoptero_radio")
-        oculto = self.oculto_del_cielo()
+        oculto = self.oculto_del_cielo() or not equipo_especial.vision(self,v,j)
         if h["estado"] == "llega":
             tx, ty, vel = x, y, 42.0
             if v.dist(x, y) < radio + 12:
@@ -868,6 +940,8 @@ class Calle:
                 h["t_visto"] = 0.0
             if h["estado"] == "busca" and h["t_busca"] <= 0:
                 self._heli_fuera(tr("El helicóptero no te encuentra y se retira."))
+        from . import trucos_policia
+        trucos_policia.helicoptero(self, h, dt)
 
     def heli_danado(self, v, dano):
         """Le das al helicóptero. Las armas ligeras no le hacen nada: hace falta un rifle, una carabina o un explosivo."""
@@ -894,6 +968,13 @@ class Calle:
         self.quitar_vehiculo(v)
         self.heli = {"estado": "cae", "veh": v, "t": 2.2, "x": x, "y": y}
         j.stats["helicopteros"] = j.stats.get("helicopteros", 0) + 1
+        from . import defensa_propia
+        if defensa_propia.local(self) and defensa_propia.legitima(self, v):
+            self.app.vibrar(1.0, 1.0, 500)
+            self.decir(tr("Has derribado al helicóptero que te atacaba. Cae en llamas: apártate. La defensa propia no borra otros cargos ni búsquedas pendientes."), True)
+            return
+        if getattr(self, "_riesgo_sin_testigo", False):
+            return
         j.cargos_helicoptero = int(getattr(j, "cargos_helicoptero", 0)) + 1
         self.cambiar_ciudadania(-8.0)
         self.cambiar_reputacion(4)
@@ -903,7 +984,18 @@ class Calle:
         self.decir(tr('¡Has derribado el helicóptero de la policía! Cae envuelto en llamas, {metros}, {direccion_txt}: apártate. Toda la policía de la comarca se vuelca en buscarte: durante dos minutos tardarás el doble en despistarla, y si te cogen pagarás {int} euros más por el helicóptero.').format(metros=(M.metros(math.hypot(x - self.pos()[0], y - self.pos()[1]))), direccion_txt=(self.direccion_txt(x, y)), int=(int(aj('helicoptero_multa')))), True)
 
     def _heli_se_estrella(self, h):
+        v = h["veh"]
+        from . import trucos_armas as A
+        if getattr(self, "_tr_area_vehiculo", None) is not v:
+            return A.con_vehiculo(self, v, self._heli_se_estrella, h)
+        if getattr(v, "_world_fire_blame", True) is False and not getattr(self, "_riesgo_sin_testigo", False):
+            from .riesgos_persistentes import con_causa
+            return con_causa(self, False, self._heli_se_estrella, h)
         x, y = h["x"], h["y"]
+        from . import incendios_persistentes as F
+        owner = getattr(v, "_world_fire_owner", "player" if A.area_vehiculo(self, v)[0] else getattr(v, "_rn_autor", None))
+        F.vehicle_explosion(self, v, x, y, owner=owner,
+                            culpable=getattr(v, "_world_fire_blame", True))
         self.heli = None
         self.t_heli = self.t + aj("helicoptero_vuelve")
         self.son("explosion", xy=(x, y), ref=30, maxd=400)
@@ -911,12 +1003,15 @@ class Calle:
         self.app.vibrar(1.0, 1.0, 600)
         j = self.j
         px, py = self.pos()
-        d = math.hypot(px - x, py - y)
+        riesgo = A.local(self) or getattr(v, "_world_fire_owner", None) is not None
+        jugador, alcance = A.area_vehiculo(self, v)
+        d = A.distancia_area(self, (x, y, 0.), A.posicion(self), jugador=jugador, alcance=alcance) if riesgo else math.hypot(px - x, py - y)
         for o in list(self.vehiculos):
-            if not o.muerto and not getattr(o, "volando", False) and o.dist(x, y) < 10:
-                self.danar_vehiculo(o, 90 * (1 - o.dist(x, y) / 10.0))
+            distancia = A.distancia_area(self, (x, y, 0.), A.posicion(self, o), jugador=jugador, alcance=alcance) if riesgo else o.dist(x, y)
+            if not o.muerto and (not getattr(o, "volando", False) or A.altura_libre(self, jugador=jugador, alcance=alcance)) and distancia < 10:
+                self.danar_vehiculo(o, 90 * (1 - distancia / 10.0), responsable=jugador, autor=getattr(v, "_rn_autor", None))
         if d < 10 and not j.veh:
-            self.danar_jugador(15 + 50 * (1 - d / 10.0), (x, y))
+            self.danar_jugador(15 + 50 * (1 - d / 10.0), (x, y), causa=getattr(v, "_gp_causa", None))
         for p in self.personas:
             if p.tipo == "civil" and not p.muerto and p.dist(x, y) < 50:
                 self.asustar(p, 14)

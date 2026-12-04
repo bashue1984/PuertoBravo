@@ -65,7 +65,7 @@ Para una acción es igual, pero en el paso 3 escribes `_a_lluvia(p, t)` y la añ
 - **Borrar las partidas guardadas** desde un menú de trucos: no es un truco y borra datos del jugador.
 - **La grabación del extintor de otro juego**: el sonido del extintor se sintetiza.
 - **Poner el número de día**: muchos sistemas cuentan los días; se puede hacer pasar horas.
-- **Teclas nuevas que chocaban con las de siempre** (Espacio al volante es el freno de mano, Mayúsculas Q fija a cualquiera): convertir el vehículo en dinero es una acción del móvil, y las categorías de la Q y de la E se eligen en el móvil.
+- **Atajos de esta edición comunitaria:** Espacio al volante conserva el freno de mano y Control el ataque. Mayúsculas Q abre las categorías solo con `categorias_objetivo` activo en una partida local; apagado o en red conserva la selección nativa de cualquiera. La Q mantiene seleccionables las referencias reales de la misión o el trabajo aunque estén lejos o fuera de la categoría, sin ampliar el alcance de las armas; los objetos siguen siendo destinos GPS. Mayúsculas con acento grave usa `convertir_vehiculo`: el vehículo ocupado o, a pie, el objetivo real de Q. El acento grave solo conserva su teletransporte con su opción.
 - **Atracar al agente que te detiene** y **el trabajo de ambulancia con un helicóptero**: tocan a fondo la detención y el trabajo de ambulancia; quedan como ideas para una PR pequeña.
 
 Si quieres proponer un truco nuevo, abre una incidencia o una PR pequeña con un solo truco y su prueba. Gracias por ayudar.

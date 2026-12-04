@@ -21,7 +21,8 @@ from .menus import Menu, Opcion
 PASOS = 5
 # Lo que no es una preferencia: no sale en «Lo que has cambiado», ni se exporta ni se importa.
 PRIVADAS = ("idioma", "servidores", "red_nombre", "red_ultima", "red_puerto", "act_url", "ia_url_otro", "ia_modelo_otro", "ia_servicio",
-            "tutorial_visto", "asistente_visto", "fallo_avisado", "comp_sin_interes", "emisora", "radar_filtro", "salida_sonido", "salida_extra")
+            "tutorial_visto", "asistente_visto", "fallo_avisado", "comp_sin_interes", "emisora", "radar_filtro", "salida_sonido", "salida_extra",
+            "ngplus_preferencias", "fuentes_version", "fuentes_ruta", "edicion_actualizaciones")
 CARPETA = "mis_opciones"
 
 
@@ -350,7 +351,7 @@ NOMBRES_SUELTOS = {
     "comp_instalar_solo": tr("Instalar los componentes nuevos sin preguntar"), "informe_tras_fallo": tr("Tras un cierre inesperado, ofrecer el informe del fallo"),
     "red_upnp": tr("Abrir el puerto del router al abrir tu partida"), "radio_pausa": tr("La canción de la radio se queda en pausa"),
     "motor_sonido": tr("Motor de sonido"), "sonido_marchas": tr("Cómo suena el motor al acelerar"), "sonido_holgado": tr("Búfer de sonido más grande"),
-    "horarios": tr("Horarios"),
+    "horarios": tr("Horarios"), "fuentes_auto": tr("Guardar las fuentes oficiales de cada versión"),
 }
 # Cómo se dicen los valores de esas opciones sueltas que no son sí o no.
 VALORES = {"clasico": tr("clásico"), "envolvente": tr("envolvente"), "marchas": tr("con marchas"), "sin_golpe": tr("con marchas, sin golpe"),

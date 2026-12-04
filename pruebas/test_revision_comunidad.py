@@ -1,0 +1,30 @@
+"""La revisión local no ocupa una versión oficial ni busca una etiqueta inventada."""
+from juego import VERSION, VERSION_BASE, actualizador as A, fuentes_oficiales as F
+from pruebas.test_fuentes_oficiales import instalacion, servidor
+from pruebas.test_171_reconquista import datos_de_serie
+
+
+def test_revision_local_y_siguiente_version_oficial_se_ordenan():
+    assert VERSION == '1.8.3.2' and VERSION_BASE == '1.8.3'
+    assert A.es_mas_nueva(VERSION, VERSION_BASE)
+    assert A.es_mas_nueva('1.8.4', VERSION)
+    assert not A.es_mas_nueva(VERSION_BASE, VERSION)
+
+
+def test_fuentes_predeterminadas_son_la_base_oficial_no_la_revision(instalacion):
+    red = servidor(version=VERSION_BASE)
+    resultado = F.sincronizar(abrir=red)
+    assert resultado['receipt']['tag'] == 'v1.8.3'
+    assert any('/git/ref/tags/v1.8.3' in u for u in red.pedidos)
+    assert not any('v1.8.3.2' in u for u in red.pedidos)
+
+
+def test_catalogo_en_linea_conserva_el_mundo_oficial_y_excluye_los_trenes_locales(datos_de_serie):
+    import json
+    from pathlib import Path
+    from juego import enlinea, rutas
+    oficial = json.loads((Path(rutas.base()) / 'servidor/mundo.json').read_text(encoding='utf-8'))
+    actual = enlinea.mundo_servidor()
+    assert enlinea.mundo_canonico(actual) == enlinea.mundo_canonico(oficial)
+    assert actual['version'] == VERSION_BASE
+    assert not any(k.startswith('ferro_') for k in actual['modelos'])

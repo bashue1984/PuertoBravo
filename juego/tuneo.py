@@ -77,6 +77,13 @@ def cargas(v):
     return max(0, cargas_totales(v) - int(_mejoras(v).get("nitro_usado", 0) or 0))
 
 
+def mantener_nitro(p):
+    """Las botellas instaladas del jugador permanecen llenas con su opción local."""
+    v = p.j.veh
+    if v is not None and p.truco("nitro_infinito") and cargas_totales(v) > 0:
+        v.mejoras = dict(_mejoras(v), nitro_usado=0)
+
+
 def tiene(v, efecto):
     from . import sistemas
     return sistemas.nivel_efecto(v, efecto) > 0
@@ -186,6 +193,7 @@ class Tuneo:
 
     def usar_nitro(self):
         """La tecla S al volante."""
+        mantener_nitro(self)
         v = self.j.veh
         if v is None:
             return
@@ -204,7 +212,7 @@ class Tuneo:
             self.son("error", cat="interfaz")
             return self.decir(tr("Arranca antes: el nitro empuja cuando ya vas rodando."), True)
         mej = dict(_mejoras(v))
-        mej["nitro_usado"] = int(mej.get("nitro_usado", 0) or 0) + 1
+        mej["nitro_usado"] = 0 if self.truco("nitro_infinito") else int(mej.get("nitro_usado", 0) or 0) + 1
         v.mejoras = mej
         self._nitro_t = AJ("nitro_segundos")
         self._t_nitro_usado = self.t
@@ -250,6 +258,7 @@ class Tuneo:
 
     def actualizar_tuneo(self, dt):
         """Cada fotograma: sin vehículo, o con el motor parado, el escape deportivo deja de sonar."""
+        mantener_nitro(self)
         v = self.j.veh
         if self._escape_canal is not None and (v is None or v.canal is None or not tiene(v, "deportivo")):
             self._parar_escape()
@@ -279,7 +288,7 @@ class Tuneo:
     # ------------------------------------------------------------------ disparos y cacheos
     def tiro_a_ruedas(self, v):
         """Una bala ha dado en tu vehículo: a veces, en una rueda."""
-        if v is None or v.modelo.get("vuela") or v.modelo.get("barco") or getattr(v, "pinchada", False):
+        if v is None or self.truco_veh_intacto(v) or v.modelo.get("vuela") or v.modelo.get("barco") or getattr(v, "pinchada", False):
             return
         if random.random() * 100 >= AJ("rueda_tiro_pct"):
             return

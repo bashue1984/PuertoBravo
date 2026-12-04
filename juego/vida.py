@@ -149,9 +149,12 @@ class Vida:
         from .biblioteca import plus_idiomas
         return (1.0 + 0.12 * self.rango(tipo)) * (1.2 if c >= 75 else 1.1 if c >= 40 else 1.0) * (1.0 + plus_idiomas(self))      # con idiomas, los turistas (biblioteca.py)
 
-    def servicio_hecho(self, tipo, nombre):
+    def servicio_hecho(self, tipo, nombre, base_pension=None):
         antes = self.rango(tipo)
         self.j.stats["serv_" + tipo] = self.servicios_de(tipo) + 1
+        from . import pensiones
+        pensiones.servicio(self, tipo, nombre, base_pension, antes, self.rango(tipo),
+                           cada=8, maximo=len(RANGOS) - 1)
         self.cambiar_ciudadania(0.5)
         if tipo != "jornada":
             self.hon_turno("oficio:" + str(tipo))
@@ -175,7 +178,7 @@ class Vida:
         j.salud = max(10.0, j.salud + salud)
         self.son("jornada", cat="interfaz")
         self.dar_dinero(cobro)
-        self.servicio_hecho("jornada", "trabajador")
+        self.servicio_hecho("jornada", "trabajador", base_pension=cobro)
         self.cambiar_ciudadania(1.0)
         self.cambiar_animo(-2)
         self.decir(tr('{nombre}: ocho horas de trabajo y {cobro} euros. Son las {hora_txt}.').format(nombre=(nombre), cobro=(cobro), hora_txt=(self.hora_txt())), True)
@@ -198,7 +201,7 @@ class Vida:
                    + __import__("juego.vestuario", fromlist=["x"]).bono_vendedor(self)      # y más con ropa elegante (vestuario.py)
                    - (__import__("juego.necesidades", fromlist=["x"]).AJ("vendedor_sucio") / 100.0 if self.sucio() else 0.0))      # y menos sin ducharte
         marcas = l.get("modelos")
-        modelos = [mo for mo in self.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and (not marcas or mo["id"] in marcas)]
+        modelos = [mo for mo in self.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas)]
         vendidos = [random.choice(modelos) for _ in range(4) if modelos and random.random() < prob]
         comision = sum(int(mo["precio"] * 0.02) for mo in vendidos)
         sueldo = int(self.precio("sueldo_vendedor", 90) * self.mult_trabajo("jornada"))
@@ -206,7 +209,7 @@ class Vida:
         self.son("jornada", cat="interfaz")
         self.dar_dinero(sueldo + comision)
         j.stats["coches_vendidos"] = j.stats.get("coches_vendidos", 0) + len(vendidos)
-        self.servicio_hecho("jornada", "trabajador")
+        self.servicio_hecho("jornada", "trabajador", base_pension=sueldo)
         self.cambiar_ciudadania(1.0)
         self.cambiar_animo(2 if vendidos else -2)
         if vendidos:

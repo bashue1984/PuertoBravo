@@ -971,6 +971,10 @@ def test_mis_vehiculos_conectado_renombrar_traer_y_mandar_al_garaje_desde_la_lis
     assert dict(copia_b.mejoras) == {"motor": 2, "suspension": 1}
     assert not pa.hacer_mio(v)                                   # en un servidor, los de la calle los lleva el servidor
     pa.teletransportar(x + 220, y + 10)
+    # La orden se valida con la posición del servidor, no con la del cliente.
+    assert hasta(lambda: banco.srv.jugadores[pa.red.id].mapa == pa.mundo.id
+                 and abs(banco.srv.jugadores[pa.red.id].x - pa.pos()[0]) < 2
+                 and abs(banco.srv.jugadores[pa.red.id].y - pa.pos()[1]) < 2, a, b)
     pa.j.dinero = 1000
     precio_traer, precio_garaje = pa.precio("traer_vehiculo", 150), pa.precio("mandar_vehiculo", 100)
 

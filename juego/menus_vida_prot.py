@@ -510,6 +510,10 @@ def concurso(p, cn, pers, sofa):
         p.j.stats["concursos"] = p.j.stats.get("concursos", 0) + 1
         _animo_tele(p, "concurso", AJ("concurso_animo") * max(1, marcador["bien"]), sofa)
         partes = [AJ.frase("frases_concurso_final", n=marcador["bien"], total=len(preguntas))]
+        from . import trucos_juegos
+        practica = trucos_juegos.resultado(p, "concurso_tele", marcador["bien"] == len(preguntas))
+        if practica:
+            partes.append(practica)
         if marcador["bien"] == len(preguntas) and AJ.entero("concurso_premio"):
             if getattr(p, "en_servidor", False):
                 partes.append(tr("En un servidor en línea no se llama al concurso: el dinero lo lleva el servidor."))
@@ -679,6 +683,11 @@ class _JuegoConsola:
         p, d = self.p, self.p.vp()
         rec = int(V._num(d["records"].get(self.jg["id"]), 0))
         partes = [tr("Fin de la partida: {n} puntos.").format(n=self.puntos)]
+        from . import trucos_juegos
+        gana = False if salir or getattr(self, "vidas", 1) <= 0 else None
+        practica = trucos_juegos.resultado(p, "consola_" + self.jg["id"], gana)
+        if practica:
+            partes.append(practica)
         if self.puntos > rec and not salir:
             d["records"][self.jg["id"]] = self.puntos
             partes.append(tr("¡Nuevo récord! Antes tenías {r}.").format(r=rec))

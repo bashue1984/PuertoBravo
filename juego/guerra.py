@@ -14,6 +14,7 @@ import random
 import zlib
 
 from . import gente as G
+from . import guerras_persistentes as GP
 
 _AJUSTES = {"miembros_prob": 35, "bajas_para_empezar": 2, "ventana_bajas": 180, "oleadas": 3, "oleada_base": 3, "defensa_oleadas": 2,
             "pausa_min": 8, "pausa_max": 15, "fuera_max": 25, "premio_conquista": 2500, "premio_defensa": 800,
@@ -105,9 +106,13 @@ class Guerra:
         vivos = sum(1 for e in g["vivos"] if not e.muerto)
         if g["oleada"] == 0:
             if g["total"] == 1:
+                if GP.activo(self):
+                    return tr('{que}. Están al caer.').format(que=que) + GP.aviso()
                 return tr('{que}. Están al caer. No salgas del barrio.').format(que=(que))
+            if GP.activo(self):
+                return tr('{que}. Vienen {total} oleadas: la primera está al caer.').format(que=que, total=g['total']) + GP.aviso()
             return tr('{que}. Vienen {total} oleadas: la primera está al caer. No salgas del barrio.').format(que=(que), total=(g['total']))
-        return tr('{que}. Oleada {oleada} de {total}').format(que=(que), oleada=(g['oleada']), total=(g['total'])) + (tr(': quedan {vivos}.').format(vivos=(vivos)) if vivos else tr(": superada.")) + tr(" No salgas del barrio.")
+        return tr('{que}. Oleada {oleada} de {total}').format(que=(que), oleada=(g['oleada']), total=(g['total'])) + (tr(': quedan {vivos}.').format(vivos=(vivos)) if vivos else tr(": superada.")) + (GP.aviso() if GP.activo(self) else tr(" No salgas del barrio."))
 
     # ------------------------------------------------------------------ empezar
     def puede_guerra(self, forzar=False):
@@ -149,9 +154,11 @@ class Guerra:
         self.guerra = {"tipo": "defensa" if defensa else "conquista", "barrio": b["id"], "nombre": b["nombre"], "banda": banda, "oleada": 0, "total": n,
                        "vivos": [], "veh": [], "t": random.uniform(3.0, 5.0), "fuera": 0.0, "quedan": None, "limpia": True, "avisado": False,
                        "rec": bool(rec), "base": int(rec["base"]) if rec else 0, "bandas": list(rec["bandas"]) if rec else [banda]}
+        GP.iniciar(self)
         self.son("territorio", cat="interfaz")
         self.decir(random.choice(LISTAS["frases_defensa" if defensa else "frases_empieza"]).format(banda=banda, barrio=b["nombre"])
-                   + tr(' Son {n} oleadas, cada una más dura. No salgas del barrio, o se dará la pelea por perdida. La tecla O te dice cómo va.').format(n=(n)))
+                   + (tr(' Son {n} oleadas, cada una más dura. La tecla O te dice cómo va.').format(n=n) + GP.aviso() if GP.activo(self)
+                      else tr(' Son {n} oleadas, cada una más dura. No salgas del barrio, o se dará la pelea por perdida. La tecla O te dice cómo va.').format(n=(n))))
         if self.j.banda:                                         # los tuyos acuden a pelear a tu lado
             from . import sistemas
             llegan, frase = sistemas.llamar(self)
@@ -202,13 +209,15 @@ class Guerra:
         self.guerra = {"tipo": "pelea", "barrio": b["id"], "nombre": b["nombre"], "banda": banda, "oleada": 0, "total": len(tandas),
                        "vivos": [], "veh": [], "t": random.uniform(4.0, 7.0), "fuera": 0.0, "quedan": None, "limpia": True, "avisado": False,
                        "rec": False, "base": tandas[0], "bandas": [banda]}
+        GP.iniciar(self)
         self.son("amenaza_barrio", cat="interfaz")
         if hasattr(self, "romper_tregua"):
             self.romper_tregua(banda)                            # buscarles pelea rompe la tregua
         self.cambiar_rep_banda(banda, -float(aj("pelea_enfado")))
         self.decir(random.choice(LISTAS["frases_pelea"]).format(banda=banda, barrio=b["nombre"])
                    + (tr(' Vienen {v}, de una vez.').format(v=(tandas[0])) if len(tandas) == 1 else tr(' Vienen en {len} tandas: {v} primero y más después.').format(len=(len(tandas)), v=(tandas[0])))
-                   + tr(" No hay barrio en juego. No salgas de aquí o se dará por perdida. La tecla O te dice cómo va."))
+                   + (tr(" No hay barrio en juego. La tecla O te dice cómo va.") + GP.aviso() if GP.activo(self)
+                      else tr(" No hay barrio en juego. No salgas de aquí o se dará por perdida. La tecla O te dice cómo va.")))
         if self.j.banda:
             from . import sistemas
             llegan, frase = sistemas.llamar(self)
@@ -269,6 +278,7 @@ class Guerra:
             e.activo = True
         self.rv_en_grupo(gente_, banda)                          # a veces, uno de ellos es tu rival (rivales.py)
         g["vivos"] = gente_
+        GP.iniciar(self, g)
         g["quedan"] = len(gente_)
         self.son("evento", cat="interfaz")
         self.decir((tr('Ya están aquí: {len} de {banda}.').format(len=(len(gente_)), banda=(banda)) if g["total"] == 1 else tr('Oleada {k} de {total}: {len} de {banda}.').format(k=(k), total=(g['total']), len=(len(gente_)), banda=(banda))) + f" {self.situar(pos[0], pos[1], tr('Vienen'))}."
@@ -290,7 +300,8 @@ class Guerra:
             return
         if self.transicion:
             return
-        if self.mundo.barrio(*self.pos())["id"] != g["barrio"]:
+        GP.paso(self, dt)
+        if not GP.activo(self) and self.mundo.barrio(*self.pos())["id"] != g["barrio"]:
             g["fuera"] += dt
             if g["fuera"] > 3 and not g["avisado"]:
                 g["avisado"] = True
@@ -322,6 +333,8 @@ class Guerra:
     # ------------------------------------------------------------------ final
     def _guerra_ganada(self):
         g, j = self.guerra, self.j
+        if not g or not GP.finalizar(self, g, ganada=True):
+            return
         self.guerra = None
         if g["rec"]:                                             # era la defensa de un asalto de la reconquista: lo cuenta ella
             self.app.son("mision_ok")
@@ -367,12 +380,17 @@ class Guerra:
         from . import menus_juego
         menus_juego.autoguardar(self)
 
-    def guerra_retirada(self, texto=None, callar=False):
+    def guerra_retirada(self, texto=None, callar=False, *, definitiva=False):
         """La guerra se acaba sin ganarla: te vas del barrio, caes, te detienen o te metes en otra cosa."""
         g = self.guerra
         if not g:
             return
-        self.truco_guerra_se_va()                                # con el truco, la guerra queda pendiente para cuando vuelvas (trucos.py)
+        if GP.activo(self) and not definitiva:
+            GP.iniciar(self, g)
+            GP.guardar(self)
+            g["fuera"], g["avisado"] = 0., False
+            return False
+        GP.finalizar(self, g)
         self.guerra = None
         self.t_guerra_enfria = self.t + 40.0
         for e in g["vivos"]:

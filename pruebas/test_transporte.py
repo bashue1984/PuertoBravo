@@ -159,8 +159,26 @@ def test_tren_entre_localidades(robot):
     robot.tecla(pygame.K_RETURN)
     app.viajes_en_pruebas = False
     assert p.mundo.id == "puerto_bravo" and j.stats["trenes"] == 2
+    p.teletransportar(bus.x, bus.y)
     menus_juego.lugar(p, bus)
-    assert all(o.texto.startswith(("Autobús a ", "Volver", "Cajero automático")) for o in app.pila[-1].opciones)      # y el cajero de la estación
+    m = app.pila[-1]
+    textos = [o.texto for o in m.opciones]
+    combatir = "Combatir dentro del edificio"
+    assert textos.count(combatir) == 1
+    servicios = [t for t in textos if t != combatir]
+    assert any(t.startswith("Autobús a ") for t in servicios)
+    assert all(t.startswith(("Autobús a ", "Volver", "Cajero automático")) for t in servicios)      # y el cajero de la estación
+    # La nueva entrada al recinto no sustituye rutas, cobra otro billete ni mueve la puerta.
+    from juego import combate_interiores as CI
+    dinero, posicion = j.dinero, p.pos()
+    m.i = textos.index(combatir)
+    robot.tecla(pygame.K_RETURN)
+    s = app.pila[-1]
+    assert isinstance(s, CI.Escena) and s.l is bus and p._combate_interior is s
+    robot.tecla(pygame.K_ESCAPE)
+    assert app.pila[-1] is m and p._combate_interior is None
+    assert [o.texto for o in m.opciones] == textos
+    assert p.pos() == posicion and j.dinero == dinero and j.stats["trenes"] == 2
     _al_juego(app)
 
 

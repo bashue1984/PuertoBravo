@@ -40,7 +40,7 @@ def test_direcciones():
     assert red.direcciones_locales()
 
 
-def test_servidor_con_contrasena_y_expulsion():
+def test_servidor_con_contrasena_y_expulsion(monkeypatch):
     srv = red.Servidor(0, "secreta")
     srv.iniciar()
     try:
@@ -85,8 +85,17 @@ def test_servidor_con_contrasena_y_expulsion():
         assert ok and not abierto.protegido
     finally:
         abierto.detener()
-    ok, motivo = red.Cliente().conectar("127.0.0.1", 9, "Nadie", timeout=1)
+    # El puerto 9 puede tener un servicio o un filtro que acepte y luego corte.
+    # Solo esta comprobación del aviso simula el rechazo; lo anterior usa sockets reales.
+    llamadas = []
+    def rechazar(direccion, timeout):
+        llamadas.append((direccion, timeout))
+        raise ConnectionRefusedError(10061, "Conexión rechazada para comprobar el aviso")
+    with monkeypatch.context() as m:
+        m.setattr(red.socket, "create_connection", rechazar)
+        ok, motivo = red.Cliente().conectar("127.0.0.1", 9, "Nadie", timeout=1)
     assert not ok and "No se pudo conectar" in motivo and "AdGuard" in motivo
+    assert llamadas == [(("127.0.0.1", 9), 1)]
 
 
 def test_cortes_de_conexion_como_los_de_un_filtro_de_red(robot):

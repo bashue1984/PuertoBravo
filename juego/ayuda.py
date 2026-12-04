@@ -39,11 +39,11 @@ TECLAS = {
         (tr("Intro"), tr("interactuar: entrar en un lugar, empezar una misión, recoger un objeto o hablar")),
         ("F", tr("subir a un vehículo o bajarte. También a un tranvía parado en su parada o al tren parado en la estación, para llevártelo")),
         (tr("Mayúsculas F"), tr("en un servidor, sacar a otro jugador de su vehículo y quedártelo: tiene que ir despacio y estar a tu lado")),
-        ("Q", tr("fija al enemigo más cercano; púlsala otra vez para pasar al siguiente. Mayúsculas Q fija a cualquiera")),
+        ("Q", tr("recorre los objetivos; los de la misión o el trabajo activo siguen disponibles aunque estén lejos, sin aumentar el alcance de las armas. Mayúsculas Q fija a cualquiera cuando no está activo el truco local de categorías; con él activo abre su menú")),
         (tr("Inicio"), tr("cómo va el enemigo fijado: entero, tocado, malherido, a punto de caer o huyendo, y a cuántos metros está")),
         (tr("Números del 1 al 9"), tr("eligen arma. La coma pasa a la siguiente y Mayúsculas coma a la anterior")),
         ("0", tr("guarda el arma que llevas en la mano y te quedas con los puños, sin perderla: así nadie te pregunta por ella al hablar. Otra pulsación la vuelve a sacar")),
-        ("I", tr("abre la lista de tus armas para elegir una")),
+        ("I", tr("abre el inventario: Armas para elegir qué empuñar, Tienda de campaña y las demás categorías de objetos")),
         ("P", tr("en el mar, lanza la caña para pescar; cuando oigas que pican, pulsa Espacio. En vehículos de emergencias, enciende la sirena")),
         ("Z", tr("usa un botiquín. Con tu salud al máximo, cura a uno de los tuyos que tengas al lado")),
         (tr("Mayúsculas H"), tr("rendirte: con la policía buscándote y un agente cerca, levantas las manos. Los agentes dejan de disparar y vienen a detenerte; no te muevas ni ataques. "
@@ -60,6 +60,9 @@ TECLAS = {
         ("F5", tr("guardado rápido, fuera de las misiones")),
         (tr("F7 y F8"), tr("bajan y suben el volumen de la música")),
         ("F12", tr("pone una marca en el registro de la sesión. Púlsala cuando notes algo raro: así, quien revise el registro sabrá en qué momento fue")),
+        (tr("Mayúsculas U"), tr("teletransportarte al objetivo o al GPS, con su truco: funciona a pie y sin abandonar el vehículo que ocupas")),
+        ("`", tr("con el truco de teletransporte, ir al objetivo o al GPS a pie o dentro del mismo vehículo, también con el motor apagado o antes de despegar. U conserva sus controles normales")),
+        (tr("Mayúsculas `"), tr("con su truco local, convertir una vez en dinero el vehículo ocupado; a pie, convertir el objetivo real fijado con Q, incluyendo personas, vehículos y objetos. Empieza desactivado")),
         (tr("Escape"), tr("menú de pausa")),
     ],
     "pie": [

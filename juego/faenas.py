@@ -1272,5 +1272,6 @@ class PuenteFerry(Faena):
         detalle = (tr("Incluye {lista}.").format(lista=", ".join(partes)) if partes else "")
         p.j.stats["travesias_patron"] = p.j.stats.get("travesias_patron", 0) + 1
         p.pasar_horas(TM._num(self.linea, "minutos", 50) / 60.0)
-        p.tm_cobrar(max(0, euros), "patron", "patron")
+        ordinaria = int(max(0.0, base - resta) * p.mult_trabajo("patron")) - self.multas
+        p.tm_cobrar(max(0, euros), "patron", "patron", base_pension=max(0, ordinaria))
         p.ferry_llegar(self.linea, self.sentido, AJ.frase("frases_patron_paga", destino=self.dest.nombre if self.dest else "", euros=max(0, euros), detalle=detalle) + " " + tr("Son las {hora}.").format(hora=p.hora_txt()))

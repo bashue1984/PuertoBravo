@@ -52,7 +52,7 @@ def test_detenido_justo_al_acabar_no_falla_ni_regala_la_mision(robot):
     robot.frames(3)
     ms = p.mision
     assert ms["def"]["pasos"][ms["paso"]]["tipo"] == "perseguir" and ms["veh_objetivo"] is not None
-    p.quitar_vehiculo(ms["veh_objetivo"])                        # destruido
+    p.explotar(ms["veh_objetivo"])                        # destruido
     p.actualizar_mision(0.03)
     assert isinstance(robot.app.pila[-1], Dialogo) and p.mision_en_escena()
     j.estrellas = 3
@@ -70,7 +70,7 @@ def test_una_escena_vieja_no_hace_avanzar_la_mision_reintentada(robot):
     _pasar_escenas(robot)
     robot.frames(3)
     ms = p.mision
-    p.quitar_vehiculo(ms["veh_objetivo"])
+    p.explotar(ms["veh_objetivo"])
     p.actualizar_mision(0.03)
     vieja = robot.app.pila[-1]
     assert isinstance(vieja, Dialogo)

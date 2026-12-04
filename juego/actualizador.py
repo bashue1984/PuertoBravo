@@ -212,7 +212,12 @@ def serializar_canonico(manifiesto):
 
 
 def verificar_firma(manifiesto, claves=None):
-    claves = CLAVES_PUBLICAS if claves is None else claves
+    from . import edicion_comunidad as E
+    if E.activa():
+        E.validar()
+        claves = E.CLAVES_PUBLICAS                    # el canal de esta edición no acepta la clave de otro editor
+    else:
+        claves = CLAVES_PUBLICAS if claves is None else claves
     firma_b64 = manifiesto.get(CAMPO_FIRMA)
     if not isinstance(firma_b64, str) or not firma_b64:
         raise ErrorFirma(tr("La información de la versión no está firmada."))
@@ -227,6 +232,8 @@ def verificar_firma(manifiesto, claves=None):
         except ValueError:
             continue
         if ed25519.verificar(pub, mensaje, firma):
+            if E.activa():
+                E.manifiesto(manifiesto)
             return
     raise ErrorFirma(tr("La firma de la versión no es válida. No se actualiza."))
 
@@ -243,6 +250,9 @@ def comprobar_url(url):
 class _SoloHttps(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         comprobar_url(newurl)
+        from . import edicion_comunidad as E
+        if E.activa():
+            E.url(newurl, redireccion=True)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -250,6 +260,10 @@ def abrir_red(url, tiempo=TIEMPO, desde=0):
     """Abre una dirección https y devuelve el objeto de lectura. Es lo único que toca la red.
     Con `desde`, pide el archivo a partir de ese byte, para seguir una descarga que se cortó."""
     comprobar_url(url)
+    from . import edicion_comunidad as E
+    if E.activa():
+        E.validar()
+        E.url(url)
     abridor = urllib.request.build_opener(_SoloHttps)
     cabeceras = {"User-Agent": "PuertoBravo-Actualizador", "Accept": "*/*"}
     if desde:
@@ -317,6 +331,10 @@ def _leer_manifiesto(url, nombre, abrir):
 
 
 def fuentes_a_consultar(fuente, url_personalizada=""):
+    from . import edicion_comunidad as E
+    if E.activa():
+        E.validar()
+        return [("github", E.BASE_URL + "version.json")]
     if fuente == "github":
         return [("github", URL_GITHUB)]
     if fuente == "ambas":
@@ -331,6 +349,7 @@ def fuentes_a_consultar(fuente, url_personalizada=""):
 
 
 def _info(m, url_manifiesto, fuente, ambas):
+    from . import edicion_comunidad as E
     version = str(m.get("version", ""))
     archivo = str(m.get("file", ""))
     sha = str(m.get("sha256", "")).lower()
@@ -357,6 +376,8 @@ def _info(m, url_manifiesto, fuente, ambas):
         if u and u not in urls:
             try:
                 comprobar_url(u)
+                if E.activa():
+                    E.url(u)
                 urls.append(u)
             except ErrorActualizacion:
                 pass
@@ -419,6 +440,16 @@ def sha256_de(ruta):
 
 def descargar(info, carpeta=None, progreso=None, cancelado=None, abrir=None):
     """Descarga el ZIP probando las direcciones en orden y comprueba tamaño y SHA-256. Devuelve su ruta."""
+    from . import edicion_comunidad as E
+    if E.activa():
+        E.validar()
+        for u in info.urls:
+            E.url(u)
+    return _descargar_paquete(info, carpeta, progreso, cancelado, abrir)
+
+
+def _descargar_paquete(info, carpeta=None, progreso=None, cancelado=None, abrir=None):
+    """Transporte con tamaño/hash; cada llamador valida antes su canal firmado."""
     abrir = abrir or abrir_red
     carpeta = carpeta or carpeta_trabajo()
     destino = os.path.join(carpeta, info.archivo)
@@ -542,6 +573,9 @@ def extraer(ruta_zip, carpeta):
             raise ErrorDisco(tr("El programa del juego venía en la descarga, pero ha desaparecido nada más sacarlo: casi siempre es el antivirus, que lo ha puesto en cuarentena. "
                              "Añade la carpeta del juego a las excepciones del antivirus y vuelve a intentarlo. ") + A_MANO)
         raise ErrorFirma(tr("El paquete de la versión no contiene el juego."))
+    from . import edicion_comunidad as E
+    if E.activa():
+        E.validar(raiz, instalada=False)
     for base, dirs, _ in os.walk(raiz):               # por si acaso: lo personal no viaja en una versión
         for d in list(dirs):
             if d in INTOCABLES and os.path.basename(base) in ("data", "radio"):
@@ -613,13 +647,42 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
     """Escribe el .bat que sustituye el programa cuando el juego se haya cerrado. Devuelve su ruta.
     El .bat apunta cada paso en data\\logs\\actualizacion.log: qué hace, con qué resultado y, si falla, qué archivo y por qué."""
     programa = programa or carpeta_programa()
+    from . import edicion_comunidad as E
+    comunitaria = E.activa()
+    if comunitaria:
+        programa, nueva = os.path.abspath(programa), os.path.abspath(nueva)
+        destino = os.path.normcase(os.path.abspath(programa))
+        extraida = os.path.normcase(os.path.abspath(nueva))
+        temporal = os.path.join(destino, "data", "actualizacion")
+        try:
+            comun = os.path.commonpath((destino, extraida))
+            insegura = (comun == extraida or
+                        (comun == destino and (extraida == temporal or os.path.commonpath((temporal, extraida)) != temporal)))
+        except ValueError:                                      # carpetas en unidades distintas
+            insegura = False
+        if insegura:
+            raise ErrorFirma(tr("La actualización no pertenece a PuertoBravo cheats. No se instala."))
+        E.validar(programa)
+        marca = E.validar(nueva, instalada=False)
+        fuente = E.validar(os.path.join(nueva, "data", "source"), instalada=False)
+        if marca != fuente or (version and version != marca["version"]):
+            raise ErrorFirma(tr("La actualización no pertenece a PuertoBravo cheats. No se instala."))
+        E.sin_enlaces(programa)
+        E.sin_enlaces(nueva)
     pid = os.getpid() if pid is None else pid
     for ruta in (nueva, programa):
         if any(c in ruta for c in '%"!^&'):
             raise ErrorActualizacion(tr("El juego está en una carpeta con símbolos especiales en el nombre y no se puede actualizar solo. Descarga la versión nueva a mano."))
+    if comunitaria and any(c in version for c in '%"!^&<>|\r\n'):
+        raise ErrorFirma(tr("La actualización no pertenece a PuertoBravo cheats. No se instala."))
     trabajo = os.path.dirname(nueva)
-    copia = os.path.join(trabajo, "anterior")
+    copia = (os.path.join(programa, "data", "recuperacion_actualizaciones", str(time.time_ns())) if comunitaria
+             else os.path.join(trabajo, "anterior"))
     excluir = " ".join(INTOCABLES + VIVO_SERVIDOR)           # lo vivo de un servidor no lo trae una versión; si lo trajera, no se copia
+    if comunitaria:
+        excluir += " recuperacion_actualizaciones"
+        from . import instalador_comunidad
+        guardia = instalador_comunidad.preparar(programa, nueva, copia, trabajo, plan_copia(nueva))
     callado = '/njh /njs /ndl /nfl /np /log+:"%REG%"'        # robocopy no lista lo que va bien: en el registro solo quedan los errores
     # Las utilidades de Windows, con su ruta entera: con otro «find» por delante en el PATH (Git Bash, Cygwin), las esperas no esperaban.
     robocopy, tasklist, find, ping = ('"%SYS%\\' + n + '"' for n in ("robocopy.exe", "tasklist.exe", "find.exe", "ping.exe"))
@@ -636,6 +699,12 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
             salto = f"sin_{nombre}"
             lineas = [f'if not exist "{si}" goto {salto}'] + lineas + [f":{salto}"]
         return lineas
+
+    def comprobar_comunidad(accion, fallo):
+        return [f'set PASO=comunidad_{accion}', apunta(f'PASO comunidad_{accion}'),
+                f'"{guardia}" "{os.path.join(trabajo, "comunidad-instalar.json")}" {accion} >>"%REG%" 2>&1',
+                "set RC=%errorlevel%", apunta(f'RESULTADO comunidad_{accion} codigo=%RC%'),
+                f'if not "%RC%"=="0" goto {fallo}']
 
     lineas = [
         "@echo off", "setlocal", 'set "SYS=%SystemRoot%\\System32"', 'if not exist "%SYS%\\robocopy.exe" set "SYS=%windir%\\System32"',
@@ -670,10 +739,18 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
         f'{ping} -n 2 127.0.0.1 >nul', "goto mirar",
         ":no_cierra",
         apunta("FALLO paso=%PASO% codigo=0 motivo=sigue_abierto"),
+        # Si sigue vivo el mismo juego, no se intenta abrir otra instancia. Si
+        # solo queda otro programa, el juego anterior sigue intacto y puede volver.
+        f'{tasklist} /fi "PID eq {pid}" 2>nul | {find} " {pid} " >nul',
+        "if not errorlevel 1 goto fallo_sin_reabrir",
         "goto abrir",
         ":copiar",
-        'if exist "%COPIA%" rmdir /s /q "%COPIA%"',
     ]
+    if comunitaria:
+        lineas += ['if exist "%COPIA%" goto copia_fallida']
+        lineas += comprobar_comunidad("preparar", "copia_fallida")
+    else:
+        lineas += ['if exist "%COPIA%" rmdir /s /q "%COPIA%"']
     # La copia de seguridad: solo programa, y solo lo que la versión nueva va a sustituir (plan_copia). De data, los datos del
     # juego, los mods y los manuales. No entran data\sonidos, musica, radio ni phonon, y es a propósito: son cientos de megas,
     # llevan archivos de quien juega que no se tocan jamás, y son solo audio y modelos de voz, que se cargan por su nombre y
@@ -689,12 +766,23 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
             nombres = " ".join(f'"{n}"' for n in archivos[k:k + 12])
             copias.append(f'{robocopy} "{origen}" "{destino}" {nombres} /r:2 /w:1 {callado}')
     copias += [f'if exist "%APP%\\data\\{sub_}\\" {robocopy} "%APP%\\data\\{sub_}" "%COPIA%\\data\\{sub_}" /e /r:2 /w:1 {callado}' for sub_ in ("datos", "mods", "docs")]
+    if comunitaria:
+        copias += [f'if exist "%APP%\\data\\source\\" {robocopy} "%APP%\\data\\source" "%COPIA%\\data\\source" /e /r:2 /w:1 {callado}',
+                   f'if exist "%APP%\\data\\idiomas\\" {robocopy} "%APP%\\data\\idiomas" "%COPIA%\\data\\idiomas" /e /r:2 /w:1 {callado}',
+                   f'{robocopy} "%APP%\\data" "%COPIA%\\data" "{E.MARCADOR}" /r:2 /w:1 {callado}']
     for orden in copias:
         lineas += [orden, "if %errorlevel% gtr %RC% set RC=%errorlevel%"]
     lineas.append(apunta("RESULTADO copia_seguridad codigo=%RC%"))
+    if comunitaria:
+        lineas += ["if %RC% geq 8 goto copia_fallida"]
+        lineas += comprobar_comunidad("copia", "copia_fallida")
     lineas += paso("copiar_nueva", f'{robocopy} "%NUEVA%" "%APP%" /e /xd {excluir} /xf {" ".join(ARCHIVOS_VIVOS_SERVIDOR)} /r:3 /w:1 {callado}')
     lineas += paso("copiar_lib", f'{robocopy} "%NUEVA%\\lib" "%APP%\\lib" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\lib")
     lineas += paso("copiar_datos", f'{robocopy} "%NUEVA%\\data\\datos" "%APP%\\data\\datos" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\data\\datos")
+    if comunitaria:
+        lineas += paso("copiar_idiomas", f'{robocopy} "%NUEVA%\\data\\idiomas" "%APP%\\data\\idiomas" /mir /r:3 /w:1 {callado}')
+        lineas += paso("copiar_fuentes", f'{robocopy} "%NUEVA%\\data\\source" "%APP%\\data\\source" /mir /r:3 /w:1 {callado}')
+        lineas += comprobar_comunidad("nueva", "fallo")
     # Lo que la versión nueva ya no usa (OBSOLETOS): se borra al
     # terminar de copiar, y nunca nada de quien juega ni de un componente (obsoleto_borrable).
     lineas += ["set PASO=borrar_obsoletos", apunta("PASO borrar_obsoletos")]
@@ -706,7 +794,7 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
     lineas += [
         'if exist "%APP%\\data\\voces_serie" rmdir /s /q "%APP%\\data\\voces_serie"',     # las voces van ahora en data\voces
         'rmdir /s /q "%NUEVA%"',
-        'rmdir /s /q "%COPIA%"',
+        apunta("RECUPERACION %COPIA%") if comunitaria else 'rmdir /s /q "%COPIA%"',
         apunta("TERMINADA bien %date% %time%"),
         # Si antes de actualizar había un servidor en línea abierto, se vuelve a arrancar igual que estaba. Lo hace el
         # propio juego, ya actualizado, que sabe leer la nota y lo apunta en este mismo registro.
@@ -718,13 +806,28 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
         "echo La actualizacion ha fallado. Se restaura la version anterior.",
     ]
     # Se devuelve lo que se guardó, que es solo programa: lo que el servidor guardó al cerrarse se queda como lo dejó.
-    lineas += paso("restaurar", f'{robocopy} "%COPIA%" "%APP%" /e /r:3 /w:1 {callado}', vital=False)
+    if comunitaria:
+        lineas += comprobar_comunidad("restaurar", "restauracion_fallida")
+        lineas += ["goto abrir", ":copia_fallida", apunta("FALLO paso=%PASO% codigo=%RC% motivo=copia"),
+                   "goto abrir"]
+    else:
+        lineas += paso("restaurar", f'{robocopy} "%COPIA%" "%APP%" /e /r:3 /w:1 {callado}', vital=False)
+        lineas += ["if %RC% geq 8 goto restauracion_fallida"]
     lineas += [
         ":abrir",
         apunta("TERMINADA mal %date% %time%"),
         # La instalación ha fallado, pero el servidor que hubiera abierto vuelve a arrancar igualmente, con la versión de antes.
         f'if exist "%NOTA%" start "" /wait "%APP%\\{EJECUTABLE}" {ARG_RELANZAR} "%NOTA%"',
         f'start "" "%APP%\\{EJECUTABLE}" --actualizacion-fallida',
+        "goto fin",
+        ":restauracion_fallida",
+        apunta("FALLO paso=%PASO% codigo=%RC% motivo=restauracion"),
+        apunta("RECUPERACION %COPIA%"),
+        ":fallo_sin_reabrir",
+        apunta("TERMINADA mal %date% %time%"),
+        # El registro se abre con un programa independiente y accesible: nunca
+        # se carga un juego cuya recuperación no ha podido completarse.
+        'start "" "%SYS%\\notepad.exe" "%REG%"',
         ":fin",
         "endlocal",
         '(goto) 2>nul & del "%~f0"',
@@ -970,6 +1073,11 @@ def tamano_copia(programa, nueva=None):
     manuales. Con la versión nueva ya extraída se cuenta justo lo que se va a guardar (plan_copia); antes de descargarla,
     el programa entero, y de la carpeta servidor solo sus archivos sueltos: los datos de un servidor nunca van en la copia."""
     de_data = sum(tamano(os.path.join(programa, "data", s)) for s in ("datos", "mods", "docs"))
+    from . import edicion_comunidad as E
+    if E.activa():
+        de_data += tamano(os.path.join(programa, "data", "source"))
+        de_data += tamano(os.path.join(programa, "data", "idiomas"))
+        de_data += _tamano_archivos(os.path.join(programa, "data"), [E.MARCADOR])
     if nueva is None:
         return tamano(programa, excluir=("data", CARPETA_SERVIDOR)) + _tamano_archivos(os.path.join(programa, CARPETA_SERVIDOR)) + de_data
     return de_data + sum(tamano(os.path.join(programa, sub)) if archivos is None else _tamano_archivos(os.path.join(programa, sub), archivos)
@@ -1062,6 +1170,15 @@ def problemas_para_instalar(nueva, programa=None, libre=None, tareas=None, servi
     servidores = servidores_en_marcha(programa) if servidores is None else servidores
     controlados = {os.path.basename(f["exe"]) for f in servidores}
     problemas = []
+    from . import edicion_comunidad as E
+    if E.activa():
+        try:
+            E.validar(programa)
+            E.validar(nueva, instalada=False)
+            E.sin_enlaces(programa)
+            E.sin_enlaces(nueva)
+        except ErrorActualizacion as e:
+            problemas.append(str(e))
     if (copias_del_juego() if copias is None else copias) > 1:
         problemas.append(tr("El juego está abierto dos veces. Windows no deja sustituir un programa en marcha: cierra la otra ventana de Puerto Bravo antes de actualizar."))
     if not carpeta_escribible(programa):

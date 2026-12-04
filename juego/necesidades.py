@@ -45,6 +45,8 @@ class Necesidades:
                 self.decir(texto)
 
     def pasar_necesidades(self, minutos, durmiendo=False):
+        from .trucos_supervivencia import necesidades
+        necesidades(self)
         if not self.vida_realista() or minutos <= 0:
             return
         j = self.j
@@ -157,17 +159,23 @@ class Necesidades:
 
     def mod_necesidades(self):
         """Factor de velocidad a pie por hambre y sueño."""
+        from .trucos_supervivencia import necesidades
+        necesidades(self)
         if not self.vida_realista():
             return 1.0
         j = self.j
         return (0.88 if j.hambre >= 82 else 1.0) * (0.85 if j.sueno >= 85 else 1.0) * (0.88 if j.sed >= 85 else 1.0)
 
     def mod_punteria_necesidades(self):
+        from .trucos_supervivencia import necesidades
+        necesidades(self)
         if not self.vida_realista():
             return 0.0
         return -0.12 if self.j.sueno >= 85 else 0.0
 
     def necesidades_txt(self):
+        from .trucos_supervivencia import necesidades
+        necesidades(self)
         if not self.vida_realista():
             return ""
         j = self.j

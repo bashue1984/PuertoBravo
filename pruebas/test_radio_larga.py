@@ -118,3 +118,326 @@ def test_las_canciones_normales_siguen_como_siempre(tmp_path):
     texto = r.siguiente_pista()
     _esperar_carga(r)
     assert texto == "Mi música: a corta" and r._larga is None and r._prox is None
+
+
+# Solicitudes obsoletas: coordinación por eventos, sin pausas ni semillas aleatorias.
+def _radio_lectores_controlados(tmp_path, monkeypatch):
+    monkeypatch.setattr(musica, "EMISORAS", [{"id": "apagada", "nombre": "Apagada"},
+                                             {"id": "usuario", "nombre": "Mi música"}])
+    m = Mezclador(dispositivo=False)
+    r = Radio(m, str(tmp_path / "radio_controlada"))
+    r.esperar()
+    return m, r
+
+
+def _muestras_lector():
+    return np.linspace(-0.1, 0.1, 1024, dtype=np.float32)
+
+
+def _limpiar_lectores(r, hilos, eventos=()):
+    for evento in eventos:
+        evento.set()
+    r.cancelar()
+    for hilo in set(hilos):
+        hilo.join(10)
+        assert not hilo.is_alive(), "La prueba dejó un lector vivo"
+
+
+def test_pedidos_rapidos_coalescen_la_lectura_sin_acumular_hilos(tmp_path, monkeypatch):
+    import threading
+    m, r = _radio_lectores_controlados(tmp_path, monkeypatch)
+    dentro, soltar = threading.Event(), threading.Event()
+    lock = threading.Lock()
+    leidas, hilos = [], []
+    activos = maximos = 0
+    monkeypatch.setattr(sintesis, "duracion_audio", lambda ruta: 1.0)
+
+    def leer(ruta, **kw):
+        nonlocal activos, maximos
+        with lock:
+            leidas.append(ruta)
+            hilos.append(threading.current_thread())
+            activos += 1
+            maximos = max(maximos, activos)
+        try:
+            if ruta == "primera":
+                dentro.set()
+                assert soltar.wait(10), "Faltó liberar la primera lectura"
+            return _muestras_lector()
+        finally:
+            with lock:
+                activos -= 1
+    monkeypatch.setattr(sintesis, "leer_audio", leer)
+    try:
+        r._pedir("primera")
+        assert dentro.wait(10)
+        primera = hilos[0]
+        r._pedir("intermedia")
+        r._pedir("ultima")
+        soltar.set()
+        primera.join(10)
+        assert not primera.is_alive()
+        r.esperar()
+        assert leidas == ["primera", "ultima"]
+        assert maximos == 1
+        assert r.sonando == "ultima" and not r.pendiente
+        assert r.canal is not None and not r.canal.fin
+    finally:
+        _limpiar_lectores(r, hilos, (soltar,))
+        m.cerrar()
+
+
+def test_resultado_obsoleto_no_pisa_la_cancion_nueva_ya_cargada(tmp_path, monkeypatch):
+    import threading
+    m, r = _radio_lectores_controlados(tmp_path, monkeypatch)
+    dentro = threading.Event()
+    hilos, leidas = [], []
+    monkeypatch.setattr(sintesis, "duracion_audio", lambda ruta: 1.0)
+
+    def leer(ruta, **kw):
+        hilos.append(threading.current_thread())
+        leidas.append(ruta)
+        if ruta == "vieja":
+            dentro.set()
+            r._pedir("nueva")
+            nueva = r._cargador
+            # Si arranca otro hilo, acaba primero: la vieja no debe pisar su resultado.
+            # La carga coalescida conserva este mismo hilo: no se espera a sí misma.
+            if nueva is not threading.current_thread():
+                nueva.join(10)
+                assert not nueva.is_alive()
+        return _muestras_lector()
+    monkeypatch.setattr(sintesis, "leer_audio", leer)
+    try:
+        r._pedir("vieja")
+        assert dentro.wait(10)
+        vieja = hilos[0]
+        vieja.join(10)
+        assert not vieja.is_alive()
+        r.esperar()
+        assert leidas == ["vieja", "nueva"]
+        assert r.sonando == "nueva", "Un resultado obsoleto perdió la canción válida"
+        assert not r.pendiente and r._listo is None
+        assert r.canal is not None and not r.canal.fin
+    finally:
+        _limpiar_lectores(r, hilos)
+        m.cerrar()
+
+
+def test_cancelar_espera_tambien_al_cargador_obsoleto(tmp_path, monkeypatch):
+    import threading
+    m, r = _radio_lectores_controlados(tmp_path, monkeypatch)
+    dentro, soltar = threading.Event(), threading.Event()
+    aviso_join, cerrado = threading.Event(), threading.Event()
+    hilos, errores = [], []
+    cierre = None
+    monkeypatch.setattr(sintesis, "duracion_audio", lambda ruta: 1.0)
+
+    def leer(ruta, **kw):
+        hilos.append(threading.current_thread())
+        if ruta == "vieja":
+            r._pedir("nueva")
+            nueva = r._cargador
+            if nueva is not threading.current_thread():
+                nueva.join(10)
+                assert not nueva.is_alive()
+            dentro.set()
+            assert soltar.wait(10)
+        return _muestras_lector()
+    monkeypatch.setattr(sintesis, "leer_audio", leer)
+    try:
+        r._pedir("vieja")
+        assert dentro.wait(10)
+        vieja = hilos[0]
+        join_original = vieja.join
+
+        def join_observado(*a, **kw):
+            aviso_join.set()
+            return join_original(*a, **kw)
+        monkeypatch.setattr(vieja, "join", join_observado)
+
+        def cancelar():
+            try:
+                r.cancelar()
+            except BaseException as exc:
+                errores.append(exc)
+            finally:
+                cerrado.set()
+                aviso_join.set()
+        cierre = threading.Thread(target=cancelar)
+        cierre.start()
+        assert aviso_join.wait(10)
+        assert not cerrado.is_set(), "cancelar volvió dejando al lector obsoleto vivo"
+        soltar.set()
+        cierre.join(10)
+        assert not cierre.is_alive() and not errores
+        assert not vieja.is_alive() and cerrado.is_set()
+        assert r._listo is None and r._prox is None and not r.pendiente
+    finally:
+        soltar.set()
+        if cierre is not None:
+            cierre.join(10)
+            assert not cierre.is_alive()
+        _limpiar_lectores(r, hilos)
+        m.cerrar()
+
+
+def test_cancelar_espera_al_lector_del_siguiente_tramo(tmp_path, monkeypatch):
+    import threading
+    m, r = _radio_lectores_controlados(tmp_path, monkeypatch)
+    dentro, soltar = threading.Event(), threading.Event()
+    aviso_join, cerrado = threading.Event(), threading.Event()
+    hilos, errores = [], []
+    cierre = None
+
+    def leer(ruta, **kw):
+        hilos.append(threading.current_thread())
+        dentro.set()
+        assert soltar.wait(10)
+        return _muestras_lector()
+    monkeypatch.setattr(sintesis, "leer_audio", leer)
+    try:
+        r._larga = {"ruta": "larga", "base": 0.0, "g": 1.0, "total": 3}
+        r._pedir_trozo(1)
+        assert dentro.wait(10)
+        lector = r._lector
+        join_original = lector.join
+
+        def join_observado(*a, **kw):
+            aviso_join.set()
+            return join_original(*a, **kw)
+        monkeypatch.setattr(lector, "join", join_observado)
+
+        def cancelar():
+            try:
+                r.cancelar()
+            except BaseException as exc:
+                errores.append(exc)
+            finally:
+                cerrado.set()
+                aviso_join.set()
+        cierre = threading.Thread(target=cancelar)
+        cierre.start()
+        assert aviso_join.wait(10)
+        assert not cerrado.is_set(), "cancelar no esperó al lector de tramos"
+        soltar.set()
+        cierre.join(10)
+        assert not cierre.is_alive() and not errores
+        assert not lector.is_alive() and not r._leyendo and r._prox is None
+    finally:
+        soltar.set()
+        if cierre is not None:
+            cierre.join(10)
+            assert not cierre.is_alive()
+        _limpiar_lectores(r, hilos)
+        m.cerrar()
+
+
+def test_apagar_corta_muestras_obsoletas_y_permite_volver_a_sintonizar(tmp_path, monkeypatch):
+    import threading
+    m, r = _radio_lectores_controlados(tmp_path, monkeypatch)
+    dentro, soltar = threading.Event(), threading.Event()
+    hilos, leidas = [], []
+    monkeypatch.setattr(sintesis, "duracion_audio", lambda ruta: musica.LARGA + 60 if ruta == "larga" else 1.0)
+
+    def leer(ruta, **kw):
+        leidas.append((ruta, kw.get("maximo")))
+        hilos.append(threading.current_thread())
+        if ruta == "larga":
+            dentro.set()
+            assert soltar.wait(10)
+        return _muestras_lector()
+    monkeypatch.setattr(sintesis, "leer_audio", leer)
+    try:
+        r._pedir("larga")
+        assert dentro.wait(10)
+        primero = hilos[0]
+        r.apagar()
+        soltar.set()
+        primero.join(10)
+        assert not primero.is_alive()
+        assert leidas == [("larga", 5.0)], "La petición apagada siguió leyendo muestras o el primer tramo"
+        assert r._listo is None and not r.pendiente and r.canal is None
+        r._pedir("corta")
+        r.esperar()
+        assert r.sonando == "corta" and r.canal is not None and not r.pendiente
+    finally:
+        _limpiar_lectores(r, hilos, (soltar,))
+        m.cerrar()
+
+
+def test_cancelar_es_terminal_y_repetible_sin_nuevas_lecturas(tmp_path, monkeypatch):
+    m, r = _radio_lectores_controlados(tmp_path, monkeypatch)
+    leidas = []
+    monkeypatch.setattr(sintesis, "duracion_audio", lambda ruta: 1.0)
+    monkeypatch.setattr(sintesis, "leer_audio", lambda ruta, **kw: leidas.append(ruta) or _muestras_lector())
+    try:
+        r.cancelar()
+        r.cancelar()
+        r._pedir("despues_del_cierre")
+        r.esperar()
+        assert leidas == [] and not r.pendiente and r._listo is None
+        assert r.canal is None
+    finally:
+        r.cancelar()
+        m.cerrar()
+
+
+def test_fallo_de_lectura_no_bloquea_la_siguiente_cancion(tmp_path, monkeypatch):
+    m, r = _radio_lectores_controlados(tmp_path, monkeypatch)
+    monkeypatch.setattr(sintesis, "duracion_audio", lambda ruta: 1.0)
+
+    def leer(ruta, **kw):
+        if ruta == "rota":
+            raise OSError("Archivo de prueba ilegible")
+        return _muestras_lector()
+    monkeypatch.setattr(sintesis, "leer_audio", leer)
+    try:
+        r._pedir("rota")
+        r.esperar()
+        assert not r.pendiente and r.canal is None
+        r._pedir("valida")
+        r.esperar()
+        assert r.sonando == "valida" and not r.pendiente
+        assert r.canal is not None and not r.canal.fin
+    finally:
+        r.cancelar()
+        m.cerrar()
+
+
+def test_cancelar_no_declara_drenado_un_lector_que_agota_el_plazo(tmp_path, monkeypatch):
+    import threading
+    import pytest
+    m, r = _radio_lectores_controlados(tmp_path, monkeypatch)
+    dentro, soltar = threading.Event(), threading.Event()
+    hilos, plazos = [], []
+    join_original = None
+
+    def leer(ruta, **kw):
+        hilos.append(threading.current_thread())
+        dentro.set()
+        assert soltar.wait(10)
+        return _muestras_lector()
+    monkeypatch.setattr(sintesis, "leer_audio", leer)
+    try:
+        r._larga = {"ruta": "larga", "base": 0.0, "g": 1.0, "total": 3}
+        r._pedir_trozo(1)
+        assert dentro.wait(10)
+        lector = r._lector
+        join_original = lector.join
+        # Simula que join devuelve por su plazo, sin esperar diez segundos ni terminar el hilo.
+        monkeypatch.setattr(lector, "join", lambda timeout=None: plazos.append(timeout))
+        with pytest.raises(TimeoutError, match="lectores activos"):
+            r.cancelar()
+        assert lector.is_alive() and lector in r._trabajadores
+        assert len(plazos) == 1 and 0 <= plazos[0] <= 10
+        monkeypatch.setattr(lector, "join", join_original)
+        soltar.set()
+        r.cancelar()
+        assert not lector.is_alive() and r._prox is None
+    finally:
+        soltar.set()
+        if join_original is not None:
+            monkeypatch.setattr(hilos[0], "join", join_original)
+        _limpiar_lectores(r, hilos)
+        m.cerrar()

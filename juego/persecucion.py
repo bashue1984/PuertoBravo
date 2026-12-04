@@ -365,6 +365,9 @@ class Persecucion:
         d = math.hypot(c["x"] - x, c["y"] - y)
         if c["roto"]:
             return
+        from . import trucos_obstaculos
+        if v is not None and trucos_obstaculos.choque(self, v, c):
+            return
         if v is None or not self._pol_coche():
             if d < AJ("control_despliegue"):
                 self._pol_control_agentes(c)
@@ -554,6 +557,8 @@ class Persecucion:
             self.son("pinchos", xy=(b["x"], b["y"]), ref=6, maxd=180, vol=0.55)
 
     def _pol_pisar(self, v, b):
+        if self.truco_veh_intacto(v):
+            return
         from . import sistemas
         prob = max(0.0, AJ("pinchos_prob") / 100.0) * sistemas.factor_pinchazo(v)
         if random.random() < prob:
@@ -682,6 +687,8 @@ class Persecucion:
                 d.t_come = float(AJ("perro_come"))
                 self.decir(AJ.frase("frases_perro_pienso", perro=nombre))
                 return
+        from . import defensa_propia
+        defensa_propia.recibir(self, d)
         d.t_muerde = self.t + AJ("perro_muerde_cada")
         self.son("mordisco", xy=(d.x, d.y), ref=3, maxd=40)
         self.app.vibrar(0.9, 0.9, 300)
@@ -699,14 +706,19 @@ class Persecucion:
         """Le das al perro policía: es delito, y se queja con un gañido."""
         if d.muerto:
             return
+        from . import defensa_propia
+        defensa = defensa_propia.iniciar(self, d) if dano > 0 else defensa_propia.legitima(self, d)
         d.salud -= dano
         self.son("ladrido", xy=(d.x, d.y), ref=5, maxd=60, vol=0.9, tono=1.8)
         if not d.herido and AJ("perro_busqueda") > 0:
             d.herido = True
-            self.delito(AJ("perro_busqueda"), tr("herir a un perro policía"), siempre=True)
+            if not defensa:
+                self.delito(AJ("perro_busqueda"), tr("herir a un perro policía"), siempre=True)
         if d.salud > 0:
             return
         d.muerto = True
+        from . import causas_combate
+        causas_combate.baja(self, d, True)
         d.t_estado = self.t
         self.pol_perro = None
         self._pol_espera("perro", "perro_vuelve")
@@ -801,29 +813,40 @@ class Persecucion:
 
     def _pol_lancha_paso(self, v, dt):
         j = self.j
+        from . import realismo_vehiculos, realismo_npc
+        if v is j.veh or realismo_vehiculos.npc_motor(self, v, dt):
+            return
+        antes_movimiento = (v.x, v.y)
         px, py = self.pos()
         d = v.dist(px, py)
+        from . import equipo_especial
+        sin_guia = equipo_especial.electronica(self,v)
         desv = M.norm180(M.rumbo_a(px - v.x, py - v.y) - v.rumbo)
-        v.rumbo = (v.rumbo + max(-70 * dt, min(70 * dt, desv))) % 360
+        if not sin_guia:
+            v.rumbo = (v.rumbo + max(-70 * dt, min(70 * dt, desv))) % 360
         meta = AJ("lancha_vel") if d > 15 else max(4.0, abs(j.veh.vel) if j.veh else 4.0)
-        v.vel += max(-6 * dt, min(6 * dt, meta - v.vel))
+        if not sin_guia:
+            v.vel += max(-6 * self.factor_averia_frenos(v) * dt, min(6 * dt, meta * self.factor_averia_velocidad(v) - v.vel))
         rad = math.radians(v.rumbo)
         nx, ny = v.x + math.sin(rad) * v.vel * dt, v.y + math.cos(rad) * v.vel * dt
         if self.mundo.transitable(nx, ny):
             v.x, v.y = nx, ny
         else:
             v.rumbo = (v.rumbo + 90) % 360
+        realismo_npc.trayecto(self, v, *antes_movimiento, dt)
         for c in (v.canal, v.sirena):
             if c is not None:
                 c.mover(v.x, v.y)
         if v.canal is not None:
             v.canal.tono(v.modelo["tono"] * (0.7 + v.vel / 20.0))
-        if j.veh and d < 5 and self.t > v.t_choque:              # te embiste
+        if not sin_guia and j.veh and d < 5 and self.t > v.t_choque:              # te embiste
+            from . import trucos_robo
+            trucos_robo.al_atacar_vehiculo(self, v)
             v.t_choque = self.t + 2.5
             self.son("choque_leve", xy=(v.x, v.y))
             self.danar_vehiculo(j.veh, 6)
             v.vel *= 0.5
-        if d > AJ("lancha_alcance"):
+        if d > AJ("lancha_alcance") or sin_guia or not equipo_especial.vision(self,v,j):
             return
         v.t_disparo -= dt
         if v.t_disparo > 0:
@@ -831,7 +854,11 @@ class Persecucion:
         v.t_disparo = AJ("lancha_disparo_cada") + random.uniform(0, 0.8)
         arma = self.armas_d.get("subfusil") or self.armas_d.get("pistola") or {}
         self.son(arma.get("sonido", "disparo_subfusil"), xy=(v.x, v.y), ref=14, maxd=220, vol=0.9)
-        if random.random() < max(0.0, AJ("lancha_punteria") / 100.0) * (1.0 - 0.6 * d / max(1.0, AJ("lancha_alcance"))):
+        from . import trucos_robo
+        trucos_robo.al_atacar_vehiculo(self, v)
+        if trucos_robo.antes_de_devolver(self, v):
+            self.danar_vehiculo(v, AJ("lancha_dano"), arma_jugador=True)
+        elif random.random() < max(0.0, AJ("lancha_punteria") / 100.0) * (1.0 - 0.6 * d / max(1.0, AJ("lancha_alcance"))):
             if j.veh:
                 self.son("bala_impacto", vol=0.6)
                 self.danar_vehiculo(j.veh, AJ("lancha_dano"))

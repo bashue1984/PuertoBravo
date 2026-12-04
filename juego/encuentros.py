@@ -247,6 +247,9 @@ def horario_persona(p, pers):
 
 def presente(p, pers):
     """¿Está ahora en su sitio? Con los horarios apagados, siempre, como antes."""
+    from . import familia_cuidados
+    if not familia_cuidados.social_vivo(p, pers["id"]):
+        return False
     if modo(p) == "apagado":
         return True
     if quedada_en_curso(p, pers["id"]) is not None:
@@ -274,6 +277,9 @@ def donde_txt(p, pers):
 
 def cara_a_cara(p, pers):
     """¿Estáis juntos ahora mismo? En su sitio y a su hora, en vuestra casa si vivís juntos y está, mientras va contigo, o en vuestra cita."""
+    from . import familia_cuidados
+    if not familia_cuidados.social_vivo(p, pers["id"]):
+        return False
     if not en_persona_activo(p):
         return True
     pid = pers["id"]
@@ -414,6 +420,9 @@ def iniciar_cita(p, pers, act, lugar=None, al_confirmar=None):
     vivir_cita. Con ella, primero eliges qué hacer y luego cómo pagáis; lo que pasa se aplica al pagar.
     Un plan que es un juego del tiempo libre (su campo «ocio», como los bolos, 1.8.0) se juega primero, contra quien
     tienes la cita, y después la cita sigue como siempre."""
+    from . import familia_cuidados
+    if not familia_cuidados.social_vivo(p, pers["id"]) or not familia_cuidados.jugador_adulto(p):
+        return False
     from . import estadio
     if estadio.es_plan(act) and estadio.activo(p):              # ir al fútbol: el partido de casa juntos (menus_estadio.py)
         from . import menus_estadio
@@ -490,6 +499,9 @@ def vivir_cita(p, pers, act, lugar=None, cobrar=True, al_confirmar=None, solo_de
     `al_confirmar`, si lo hay, se llama justo después de pagar, antes de que pase nada (las citas interactivas).
     `previo`, lo que se dice antes, en el mismo diálogo (cómo acabó el partido, si la cita era ir al fútbol)."""
     from .menus import Dialogo
+    from . import familia_cuidados
+    if not familia_cuidados.social_vivo(p, pers["id"]) or not familia_cuidados.jugador_adulto(p):
+        return False
     pid = pers["id"]
     r = p.relacion(pid)
     if cobrar and act.get("precio") and not p.pagar(int(act["precio"])):

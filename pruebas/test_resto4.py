@@ -153,7 +153,10 @@ def test_nueva_partida_conservando_y_modificadores(robot):
     try:
         menus_juego.partida_mas(app)
         m = app.pila[-1]
-        m.i = len(m.opciones) - 2 if m.opciones[-1].texto == "Volver" else len(m.opciones) - 1       # la ranura 5 es la última
+        ranura = [k for k, o in enumerate(m.opciones) if o.texto == menus_juego.texto_ranura("5")]
+        assert len(ranura) == 1
+        m.i = ranura[0]
+        assert callable(m.opciones[m.i].accion)
         robot.tecla(pygame.K_RETURN)
         robot.saltar_dialogos()
         q = app.partida

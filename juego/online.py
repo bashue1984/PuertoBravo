@@ -264,8 +264,9 @@ class Online:
             self.t_red = 0.0
             x, y = self.pos()
             v = self.j.veh
+            from .air_services import network_model_id
             e = {"m": self.mundo.id, "x": round(x, 1), "y": round(y, 1), "r": round(v.rumbo if v else self.j.rumbo, 0),
-                 "v": v.modelo["id"] if v else None, "s": round(abs(v.vel), 1) if v else 0.0}
+                 "v": network_model_id(self, v) if v else None, "s": round(abs(v.vel), 1) if v else 0.0}
             if getattr(self, "en_servidor", False):
                 e.update(self.sv_estado())
             self._contar_aspecto(dt)

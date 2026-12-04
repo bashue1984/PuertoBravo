@@ -46,24 +46,30 @@ class Realismo:
         return bool(self.cfg["averias"]) and not getattr(self, "en_servidor", False)
 
     def _con_averias(self, v):
+        from . import realismo_vehiculos
         from .combustible import deposito
-        return self.averias_activas() and v is not None and not v.tag and (deposito(v.modelo) > 0 or v.modelo.get("id") == "bici")
+        return (self.averias_activas() and v is not None and (realismo_vehiculos.local(self)
+                or not v.tag and not v.modelo.get("barco") and (deposito(v.modelo) > 0 or v.modelo.get("id") == "bici")))
 
-    def rodar(self, v, dt):
+    def rodar(self, v, dt, metros=None):
         """Se llama mientras conduces: cuenta kilómetros y, de tarde en tarde, pincha."""
-        if not self._con_averias(v):
+        if not self._con_averias(v) or self.truco_veh_intacto(v):
             return
-        metros = abs(v.vel) * dt
+        metros = abs(v.vel) * dt if metros is None else max(0., metros)
         if metros <= 0:
             return
         antes = getattr(v, "km", 0.0)
         v.km = antes + metros / 1000.0
         rev = aj("revision_km")
-        if int(antes // rev) < int(v.km // rev) and not getattr(v, "revision_debida", False):
+        if v.km - getattr(v, "km_revision", 0.) >= rev and not getattr(v, "revision_debida", False):
             v.revision_debida = True
-            self.son("reserva", cat="interfaz")
-            self.decir(tr('{nombre} lleva {int} kilómetros: le toca revisión. Si no la pasas en un taller, los frenos irán a peor.').format(nombre=(v.nombre), int=(int(v.km))))
-        if not getattr(v, "pinchada", False) and abs(v.vel) > 4 and random.random() < metros / (aj("pinchazo_km") * 1000.0) * self._riesgo_pinchazo(v):
+            if v is self.j.veh:
+                self.son("reserva", cat="interfaz")
+                self.decir(tr('{nombre} lleva {int} kilómetros: le toca revisión. Si no la pasas en un taller, los frenos irán a peor.').format(nombre=(v.nombre), int=(int(v.km))))
+        from . import realismo_vehiculos as RV
+        if not RV.ruedas(v) and v.km - getattr(v, "km_revision", 0.) >= 2 * rev:
+            v.rv_averiado = True
+        if RV.ruedas(v) and not getattr(v, "pinchada", False) and abs(v.vel) > 4 and random.random() < metros / (aj("pinchazo_km") * 1000.0) * self._riesgo_pinchazo(v):
             self.pinchar(v)
 
     @staticmethod
@@ -73,6 +79,8 @@ class Realismo:
         return sistemas.factor_pinchazo(v)
 
     def pinchar(self, v):
+        if self.truco_veh_intacto(v):
+            return
         v.pinchada = True
         self.son("pinchazo", xy=(v.x, v.y))
         if v is self.j.veh:
@@ -126,6 +134,7 @@ class Realismo:
         return True
 
     def pasar_revision(self, v):
+        v.rv_averiado = False
         v.revision_debida = False
         v.pinchada = False
         v.pinchos = False
@@ -145,6 +154,8 @@ class Realismo:
 
     def averias_a_dict(self, v, d):
         """Lo que se guarda del desgaste con el vehículo."""
+        from . import trucos_robo
+        trucos_robo.guardar_vehiculo(v, d)
         if getattr(v, "km", None):
             d["km"] = round(v.km, 2)
         if getattr(v, "pinchada", False):
@@ -159,9 +170,13 @@ class Realismo:
             d["robado"] = True
         if getattr(v, "alquilado", False):
             d["alquilado"] = True
+        from . import realismo_vehiculos
+        realismo_vehiculos.guardar_vehiculo(v, d)
         return d
 
     def averias_de_dict(self, v, d):
+        from . import trucos_robo, realismo_vehiculos
+        trucos_robo.cargar_vehiculo(v, d)
         if d.get("km"):
             v.km = float(d["km"])
         v.pinchada = bool(d.get("pinchada"))
@@ -173,6 +188,7 @@ class Realismo:
             except (TypeError, ValueError):
                 pass
         v.robado = bool(d.get("robado"))
+        realismo_vehiculos.cargar_vehiculo(v, d)
         v.alquilado = bool(d.get("alquilado"))
 
     # ------------------------------------------------------------------ normas de tráfico

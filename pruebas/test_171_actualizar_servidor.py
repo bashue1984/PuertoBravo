@@ -1055,7 +1055,7 @@ def test_el_sonido_de_espera_esta_en_todos_los_packs_y_todo_esta_documentado():
     assert "--actualizar" in leeme and "parar.txt" in leeme and "75" in leeme
     with open(os.path.join(RAIZ, "servidor", "despliegue", "LEEME_servidor.txt"), encoding="utf-8") as f:
         assert "vuelve a arrancar solo" in f.read()
-    with open(os.path.join(RAIZ, "README.md"), encoding="utf-8") as f:
+    with open(os.path.join(RAIZ, "README_es.md"), encoding="utf-8") as f:
         readme = f.read()
     for trozo in ("reconexion", "`parada`", "en_marcha", "--relanzar-servidores", "parar.txt"):
         assert trozo in readme, trozo

@@ -724,16 +724,16 @@ class Reconquista:
         b.update(fuerza=0.0, moral=0.0, derrotas=0, fuera=self.dia + dias, tregua=0)
         return AJ.frase("frases_desmantelada", banda=nombre) + tr(' No sabrás de ellos en unos {dias} días.').format(dias=(dias))
 
-    def _rec_perdido(self, texto=""):
+    def _rec_perdido(self, texto="", *, forzar=False, banda=None):
         j = self.j
         a = self.rec()["asalto"]
         if not a:
             return
-        bid, banda = a["barrio"], a["bandas"][0]
+        bid, banda = a["barrio"], banda or a["bandas"][0]
         if self.guerra and self.guerra.get("rec"):
-            self.guerra_retirada(callar=True)
+            self.guerra_retirada(callar=True, definitiva=forzar)
         self._rec_cerrar_asalto()
-        if bid in j.territorios and self.truco_proteger_barrio():  # con el truco, el barrio aguanta (trucos.py)
+        if bid in j.territorios and not forzar and self.truco_proteger_barrio():  # con el truco, el barrio aguanta (trucos.py)
             return
         if bid in j.territorios:
             j.territorios.remove(bid)

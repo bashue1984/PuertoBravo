@@ -139,6 +139,8 @@ def menu_contrato(p):
     def ops():
         ct = j.contrato
         lista = [Opcion(p.hon_contrato_txt, ayuda=tr('Con contrato, al acabar cada periodo te evalúan por los turnos cumplidos y por cómo los has hecho, y cobras la nómina según la nota. Con {entero} avisos te despiden.').format(entero=(AJ.entero('avisos_despido'))))]
+        from . import pensiones
+        lista += pensiones.opciones(p, lambda: m.refrescar(False))
         if not ct:
             return lista + [Opcion(tr("Los contratos fijos se firman en las oficinas de empleo. Sin contrato, trabajas cuando quieres, como siempre"),
                                    ayuda=tr("En la oficina de empleo eliges la empresa y ves sus puestos, lo que pagan y lo que piden."))]
@@ -155,6 +157,8 @@ def menu_contrato(p):
                 lista.append(Opcion(tr('Siguiente puesto: {nombre}, {int} euros de nómina').format(nombre=(sig['nombre']), int=(int(_n(sig, 'sueldo')))) + (tr('. Te falta {falta}').format(falta=(falta)) if falta else tr(". Cumples lo que pide")),
                                     ayuda=tr("El puesto al que subes con las evaluaciones buenas. Si pide un título o más prestigio, no asciendes hasta tenerlo.")))
             lista += opciones_ir_a_trabajar(p, c)
+        from . import sucesion_laboral
+        lista += sucesion_laboral.opciones_contrato(p)
         lista.append(Opcion(tr("Presentar la dimisión"), dimitir,
                             ayuda=tr("Te pregunta antes. Al dejarlo te quedas sin contrato y vuelves a trabajar por tu cuenta, cuando quieras.")))
         return lista
@@ -346,6 +350,7 @@ def menu_negocios(p):
 
 def opciones_negocio(p, l, refrescar):
     """Las opciones de dirección de un negocio tuyo, para su menú."""
+    from .rehabilitacion import dato_negocio
     if p.en_servidor:
         return []
     e = p.hon_emp(l)
@@ -367,7 +372,7 @@ def opciones_negocio(p, l, refrescar):
                   ayuda=tr('Cada empleado cobra al día un {entero} por ciento de lo que da el negocio de base y hace que dé un {entero2} por ciento más. Con gente contratada, el negocio aguanta aunque tú no pases.').format(entero=(AJ.entero('empleado_sueldo')), entero2=(AJ.entero('empleado_rinde')))),
            Opcion(tr("Despedir a un empleado"), hacer(p.hon_empleado, -1),
                   ayuda=tr("Te ahorras su sueldo, pero el negocio da menos. Si te quedas sin nadie, el horario ampliado vuelve a ser normal.")),
-           Opcion(lambda: (tr('Encargado: sí. Cobra {sueldo} euros al día') if e.get("encargado") else tr('Encargado: no. Contratarlo cuesta {sueldo} euros al día')).format(sueldo=(int(int(l.get("ingresos", 0)) * AJ("encargado_sueldo") / 100.0))),
+           Opcion(lambda: (tr('Encargado: sí. Cobra {sueldo} euros al día') if e.get("encargado") else tr('Encargado: no. Contratarlo cuesta {sueldo} euros al día')).format(sueldo=(int(int(dato_negocio(p, l, "ingresos", 0)) * AJ("encargado_sueldo") / 100.0))),
                   hacer(p.hon_encargado),
                   ayuda=tr('Intro lo contrata o lo despide. El encargado lleva el negocio por ti: no hace falta que pases ni que eches horas, nunca se da por abandonado y su nombre sube solo hasta un {entero} sobre 100. Cobra al día un {entero2} por ciento de lo que da el negocio de base. Cómo va cada negocio lo ves en el móvil, en Vida, reputación y consecuencias, Negocios.').format(entero=(AJ.entero('encargado_tope')), entero2=(AJ.entero('encargado_sueldo')))),
            Opcion(lambda: tr('Precios: {precios}').format(precios=(e['precios'])), hacer(p.hon_precios), ayuda=tr("Intro cambia entre bajos, normales y altos. Bajos: ganas menos y sube el nombre. Altos: ganas más y baja.")),

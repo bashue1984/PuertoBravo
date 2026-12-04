@@ -45,6 +45,9 @@ def vida_social(p, directo=None):
 
     def ficha(pers):
         pid = pers["id"]
+        from . import familia_cuidados
+        if not familia_cuidados.social_vivo(p, pid) or not familia_cuidados.jugador_adulto(p):
+            return
         nuevo = pid not in j.relaciones
         from . import encuentros
 
@@ -348,8 +351,14 @@ def vida_social(p, directo=None):
             x, y = p.pos()
             q = Persona("civil", x, y, pers["nombre"])
             q.ficha = f
+            q._vida_social_id = pid
+            from . import ciclo_vida
+            if familia_cuidados.local(p) and (getattr(p.j, "ciclo_vida", None) or ciclo_vida.activo(p)):
+                ciclo_vida.cuerpo(p, q)
 
             def hecho(texto):
+                if not familia_cuidados.social_vivo(p, pid) or not familia_cuidados.jugador_adulto(p):
+                    return
                 if not texto.strip():
                     return
                 if p.hielo_ex(r):                                # recién rota la relación: no contesta, o te corta
@@ -371,6 +380,8 @@ def vida_social(p, directo=None):
                                          (tr("Con el modo IA, contesta con libertad.") if p.ia_disponible() else tr("El juego entiende de qué va lo que escribes y contesta a eso."))))
 
         def ops():
+            if not familia_cuidados.social_vivo(p, pid) or not familia_cuidados.jugador_adulto(p):
+                return [Opcion(tr("Esta relación ya no está disponible."), ayuda=tr("La vida y la edad actuales de las personas se respetan también al volver a un menú abierto."))]
             r = j.relaciones.get(pid)
             l = p.lug(pers["lugar"])
             from . import vestuario
@@ -494,6 +505,13 @@ def vida_social(p, directo=None):
                 lista.append(Opcion(tr('Quitar a {nombre} de tu móvil').format(nombre=pers["nombre"]), lambda: quitar_del_movil(pers),
                                     ayuda=tr("Deja de salir en Vida social. No se pierde lo que habéis vivido: al final de la lista, en Personas que has quitado, la puedes recuperar.")))
             lista.append(Opcion(tr("Volver"), lambda: app.cerrar()))
+            for opcion in lista[:-1]:
+                if opcion.accion is not None:
+                    accion = opcion.accion
+                    def vigente(accion=accion):
+                        if familia_cuidados.social_vivo(p, pid) and familia_cuidados.jugador_adulto(p):
+                            return accion()
+                    opcion.accion = vigente
             return lista
         if nuevo and aqui is not None and aqui.id == pers["lugar"]:
             p.relacion(pid)
@@ -528,6 +546,9 @@ def vida_social(p, directo=None):
         lista = []
         ocultas = 0
         for pers in p.dato_adulto("personas"):
+            from . import familia_cuidados
+            if not familia_cuidados.social_vivo(p, pers["id"]):
+                continue
             l = p.lug(pers["lugar"])
             if l is None:
                 continue
@@ -624,7 +645,7 @@ def menu_sustancias(p):
                             ayuda=tr("A partir de 40 necesitas tomar cada día o sufres abstinencia. Baja sola poco a poco, y en un hospital te desintoxican.")))
         lista.append(Opcion(tr("Enciclopedia de sustancias"), lambda: enciclopedia(p),
                             ayuda=tr("Los tipos de sustancia del juego, con lo que hace cada uno, sus riesgos y qué sustancias son de ese tipo.")))
-        lista.append(Opcion(tr('Llevas {carga} de {v} unidades de mercancía; te caben {hueco_mercancia} más. {moc_txt}. Para vender, ponte junto a un peatón sin arma en la mano y pulsa E').format(carga=(p.carga()), v=(100), hueco_mercancia=(p.hueco_mercancia()), moc_txt=(p.moc_txt())),
+        lista.append(Opcion(tr('Llevas {carga} de {v} unidades de mercancía; te caben {hueco_mercancia} más. {moc_txt}. Para vender, ponte junto a un peatón sin arma en la mano y pulsa E').format(carga=(p.carga()), v=(p.mercancia_tope_txt()), hueco_mercancia=(p.mercancia_libre_txt()), moc_txt=(p.moc_txt())),
                             ayuda=tr("La mercancía va en la mochila: cada diez unidades ocupan un hueco. Lo que no quieras llevar encima, guárdalo en el armario de una de tus casas.")))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar()))
         return lista
@@ -747,7 +768,7 @@ def proveedor(p, l):
     def comprar(s, n):
         def f():
             precio, _ = p.precio_sustancia(s["id"], l)
-            if n > p.hueco_mercancia():                          # el tope de cien y el sitio de la mochila (mochila.py)
+            if n > p.hueco_mercancia(n):                         # los límites activos de la mochila
                 app.son("error")
                 app.decir(tr('No te cabe: llevas {carga} de 100 unidades y te caben {hueco_mercancia} más. {moc_txt}.').format(carga=(p.carga()), hueco_mercancia=(p.hueco_mercancia()), moc_txt=(p.moc_txt())), True)
                 return

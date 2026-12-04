@@ -140,8 +140,10 @@ class Reacciones:
         f = ficha(q)
         valor = G.caracter(f["caracter"])["valor"]
         f["ha_pegado"] = True
+        from . import trucos_robo
+        trucos_robo.al_atacar(self, q)                           # la bofetada también es un ataque, aun con invencibilidad
         self.son("golpe", xy=(q.x, q.y), ref=4)
-        self.danar_jugador(AJ("pegar_dano") * random.uniform(0.7, 1.3), (q.x, q.y))
+        self.danar_jugador(AJ("pegar_dano") * random.uniform(0.7, 1.3), (q.x, q.y), atacante=q)
         self.j.stats["bofetadas"] = self.j.stats.get("bofetadas", 0) + 1
         q.agresor = True                                         # ha empezado esa persona: si respondes, es defensa propia
         if valor >= 0.6:                                         # con carácter: se queda a pelear, a puñetazos
@@ -203,6 +205,9 @@ class Reacciones:
 
     def recluta_motivo(self, q):
         """Por qué esta persona no se une a tu banda: ("", "") si se uniría, o (clave de la frase, explicación para ti)."""
+        from . import familia_cuidados
+        if familia_cuidados.protegido(self, q):
+            return "x", tr("Esta relación solo permite conversaciones familiares y cuidados.")
         from .charla import ficha
         j = self.j
         f = ficha(q)

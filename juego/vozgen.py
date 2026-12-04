@@ -101,9 +101,9 @@ def texto_en_idioma(texto):
     return es_texto if cod == "es" else i18n.en_idioma(es_texto, cod)
 
 
-def carpeta_voces_motor():
+def carpeta_voces_motor(cod=None):
     """Las voces del generador para el idioma del juego: data/phonon/voces las españolas; voces_en, las inglesas..."""
-    cod = idioma() or "es"
+    cod = cod or idioma() or "es"
     return os.path.join(carpeta_motor(), "voces" if cod == "es" else "voces_" + cod)
 
 
@@ -465,8 +465,13 @@ class Generador:
 
     def __init__(self):
         self.cola = []
+        self.cola_dialogos = []
+        self._en_curso = None
+        self._en_dialogo = False
+        self.hechas_dialogos = 0
         self.cerrojo = threading.Lock()
         self.hilo = None
+        self._trabajando = False
         self.total = 0
         self.hechas = 0
         self.fallos = 0
@@ -490,9 +495,51 @@ class Generador:
             self.total = cuantas
             self.hechas = 0
             self.parar = False
-        if cuantas and (self.hilo is None or not self.hilo.is_alive()):
-            self.hilo = hilo_con_pila(self._correr, "voces")
+            if cuantas:
+                self._arrancar()
         return cuantas
+
+    def _arrancar(self):
+        """Con el cerrojo adquirido: una sola cola activa y un solo motor."""
+        if not self._trabajando:
+            self._trabajando = True
+            try:
+                self.hilo = hilo_con_pila(self._correr, "voces")
+            except Exception:
+                self._trabajando = False
+                raise
+
+    def pedir_dialogos(self, frases, permitido, idioma_motor=None):
+        """Añade frases completas sin sustituir ni reordenar la historia.
+
+        Cada petición conserva su permiso de sesión/idioma. La cola es finita;
+        la frase en curso también cuenta al evitar duplicados.
+        """
+        if not permitido() or not disponible():
+            return 0
+        with self.cerrojo:
+            if self.fallos >= 5:
+                return 0
+            existentes = {f[0] for f, _, _ in self.cola_dialogos}
+            existentes.update(f[0] for f in self.cola)
+            if self._en_curso is not None:
+                existentes.add(self._en_curso[0])
+            nuevas = 0
+            for f in frases:
+                if len(self.cola_dialogos) >= 64:
+                    break
+                if f[0] not in existentes and not self._vale(f):
+                    self.cola_dialogos.append((f, permitido, idioma_motor or idioma() or "es"))
+                    existentes.add(f[0])
+                    nuevas += 1
+            if nuevas:
+                self.parar = False
+                self._arrancar()
+            return nuevas
+
+    def historia_activa(self):
+        with self.cerrojo:
+            return bool(self.cola or (self._en_curso is not None and not self._en_dialogo))
 
     def priorizar(self, mision):
         with self.cerrojo:
@@ -501,6 +548,7 @@ class Generador:
     def detener(self):
         with self.cerrojo:
             self.cola = []
+            self.cola_dialogos = []
             self.parar = True
 
     def activo(self):
@@ -523,22 +571,23 @@ class Generador:
         except OSError:
             return False
 
-    def _motor(self):
-        if self._tts is not None and getattr(self, "_lang", None) != (idioma() or "es"):
-            self._tts = None                          # se ha cambiado el idioma de las voces: el motor, en el nuevo
+    def _motor(self, idioma_motor=None):
+        cod = idioma_motor or idioma() or "es"
+        if self._tts is not None and getattr(self, "_idioma_motor", None) != cod:
+            self._tts = None
         if self._tts is None:
             _carga_a_medias(1)                        # si el juego se cierra de golpe aquí dentro, queda apuntado
             import ptts
             self._hilos_puestos = None
-            self._lang = idioma() or "es"
-            self._tts = ptts.TTS(carpeta_motor(), lang=self._lang, quant="q8")
+            self._tts = ptts.TTS(carpeta_motor(), lang=cod, quant="q8")
+            self._idioma_motor = cod
             self._voces = set()
             self._estrenado = False
         return self._tts
 
-    def sintetizar(self, voz, texto):
+    def sintetizar(self, voz, texto, *, idioma_motor=None):
         """Una frase, con una voz del reparto. Devuelve (audio, frecuencia)."""
-        tts = self._motor()
+        tts = self._motor(idioma_motor)
         if getattr(self, "_hilos_puestos", None) != self.hilos_motor:      # en la pantalla de espera, a toda máquina; jugando, sin estorbar
             self._hilos_puestos = self.hilos_motor
             try:
@@ -547,7 +596,7 @@ class Generador:
             except Exception:
                 pass
         if voz not in self._voces:
-            tts.add_voice(voz, os.path.join(carpeta_voces_motor(), voz + ".safetensors"))
+            tts.add_voice(voz, os.path.join(carpeta_voces_motor(idioma_motor), voz + ".safetensors"))
             self._voces.add(voz)
         mejor = None
         for semilla in (7, 23, 51):                               # si sale con un ritmo raro es que se ha comido algo o ha metido ruido: otra vez
@@ -562,14 +611,18 @@ class Generador:
                 return pcm, tts.sample_rate
         return mejor, tts.sample_rate
 
-    def _guardar(self, f):
-        pcm, sr = self.sintetizar(f[1], f[2])
+    def _guardar(self, f, *, permitido=None, idioma_motor=None):
+        pcm, sr = (self.sintetizar(f[1], f[2], idioma_motor=idioma_motor) if idioma_motor
+                   else self.sintetizar(f[1], f[2]))
+        if permitido is not None and not permitido():
+            return False                         # no publicar una petición cancelada durante la síntesis
         os.makedirs(os.path.dirname(f[0]), exist_ok=True)
         tmp = f[0] + ".tmp"
         escribir_ogg(tmp, pcm, sr)
         os.replace(tmp, f[0])                                     # entera o nada: nunca suena una frase a medio escribir
         with open(f[0] + ".txt", "w", encoding="ascii") as g:
             g.write(self._marca(f))
+        return True
 
     def _correr(self):
         try:
@@ -580,26 +633,42 @@ class Generador:
         t0 = time.time()
         while True:
             with self.cerrojo:
-                if self.parar or not self.cola:
-                    break
-                if not self.permitido():                          # se ha quitado en Opciones: se deja de generar en el acto
+                if not self.permitido():                          # las opciones de la historia conservan su permiso propio
                     self.cola = []
+                f, adicional = None, False
+                if not self.parar and self.cola:
+                    f = self.cola.pop(0)
+                while not self.parar and f is None and self.cola_dialogos:
+                    candidato, permitido, cod = self.cola_dialogos.pop(0)
+                    if permitido() and not self._vale(candidato):
+                        f, adicional = candidato, True
+                if f is None:
+                    # Publish idle only after releasing the model, under the same
+                    # lock used by enqueue: a late request cannot be stranded.
+                    self._tts = None
+                    self._voces = set()
+                    self._trabajando = False
                     break
-                f = self.cola.pop(0)
+                self._en_curso, self._en_dialogo = f, adicional
             try:
-                self._guardar(f)
-                self.hechas += 1
+                guardada = (self._guardar(f, permitido=permitido, idioma_motor=cod) if adicional
+                            else self._guardar(f))
+                if adicional:
+                    self.hechas_dialogos += guardada is not False
+                else:
+                    self.hechas += 1
             except Exception as e:
                 self.fallos += 1
                 registro.una_vez("vozgen", "Una frase no se pudo generar", error=type(e).__name__)
                 if self.fallos >= 5:                              # algo va mal de verdad: no se insiste
                     with self.cerrojo:
                         self.cola = []
-                    break
+                        self.cola_dialogos = []
+            finally:
+                with self.cerrojo:
+                    self._en_curso, self._en_dialogo = None, False
         if self.hechas:
             registro.info("vozgen", "Voces generadas para el personaje propio", cuantas=self.hechas, segundos=round(time.time() - t0))
-        self._tts = None                                          # el modelo ocupa memoria: se suelta al terminar
-        self._voces = set()
 
 
 generador = Generador()
@@ -612,7 +681,7 @@ def al_jugar(p, primero=None):
         return 0
     cfg = p.cfg
     generador.permitido = lambda: bool(cfg["voces_grabadas"] and cfg["voces_propias"])
-    if primero and generador.activo():
+    if primero and generador.activo() and generador.historia_activa():
         generador.priorizar(primero)
         return generador.quedan()
     pj, misiones = Personaje.de_jugador(p.j), p.datos.get("misiones", [])

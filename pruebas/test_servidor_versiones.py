@@ -499,7 +499,7 @@ def test_el_juego_avisa_si_el_personaje_se_guardo_con_una_version_mas_nueva(robo
         app = robot.app
         p = entrar(robot, banco, "Marina")
         cuenta = p.sv["cuenta"]
-        assert banco.hacer(lambda: banco.srv.alm.cuenta(cuenta)["juego"]) == enlinea.mundo_servidor()["version"]     # el servidor apunta con qué versión entró
+        assert banco.hacer(lambda: banco.srv.alm.cuenta(cuenta)["juego"]) == VERSION     # el servidor apunta con qué versión entró
         assert p.sv_guardar(ya=True)
         menus_enlinea.menu(p)
         m = app.pila[-1]

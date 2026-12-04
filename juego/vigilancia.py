@@ -102,7 +102,7 @@ class Vigilancia:
     def vg_te_ve(self, x, y):
         """¿Hay un coche camuflado lo bastante cerca para verte? Cuenta como un agente."""
         v = self.vg_camuflado()
-        return v is not None and v.dist(x, y) <= AJ("camuflado_ve")
+        return v is not None and self.tm_ve(v, x, y, AJ("camuflado_ve"))
 
     def _vg_quitar(self):
         v = self.vg_camuflado()

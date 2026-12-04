@@ -399,14 +399,22 @@ class Compra:
     def encima(self):
         return self._sanear(self.j.encima)
 
-    def encima_cabe(self):
-        return max(0, AJ.entero("capacidad_encima") - self._total(self.encima()))
+    def encima_capacidad(self, cantidad=1):
+        from .trucos_supervivencia import capacidad
+        return capacidad(self, AJ.entero("capacidad_encima"), self._total(self.encima()), cantidad)
+
+    def encima_tope_txt(self):
+        from .trucos_supervivencia import activo
+        return tr("sin límite") if activo(self, "capacidad_ilimitada") else str(self.encima_capacidad())
+
+    def encima_cabe(self, cantidad=1):
+        return max(0, self.encima_capacidad(cantidad) - self._total(self.encima()))
 
     def encima_txt(self):
         lotes = self.encima()
         if not lotes:
             return tr("No llevas comida ni compra encima.")
-        return tr('Llevas encima {_cuantos} de comida, de {entero} que puedes cargar: ').format(_cuantos=(_cuantos(self._total(lotes), 'cosa', 'cosas')), entero=(AJ.entero('capacidad_encima'))) + "; ".join(self.lote_txt(x) for x in lotes) + "."
+        return tr('Llevas encima {_cuantos} de comida, de {entero} que puedes cargar: ').format(_cuantos=(_cuantos(self._total(lotes), 'cosa', 'cosas')), entero=(self.encima_tope_txt())) + "; ".join(self.lote_txt(x) for x in lotes) + "."
 
     def compra_total(self, l, cosas):
         return sum(self.precio_producto(l, self.producto(pid)) * n for pid, n in cosas.items() if self.producto(pid) is not None)
@@ -417,9 +425,9 @@ class Compra:
         if not cosas:
             return False
         n = sum(cosas.values())
-        if n > self.encima_cabe():
+        if n > self.encima_cabe(n):
             self.app.son("error")
-            self.decir(tr('No puedes cargar con tanto: llevas {_total} cosas y caben {entero}. Guarda antes la compra en la cocina de una casa tuya.').format(_total=(self._total(self.encima())), entero=(AJ.entero('capacidad_encima'))), True)
+            self.decir(tr('No puedes cargar con tanto: llevas {_total} cosas y caben {entero}. Guarda antes la compra en la cocina de una casa tuya.').format(_total=(self._total(self.encima())), entero=(self.encima_tope_txt())), True)
             return False
         total = self.compra_total(l, cosas)
         if self.j.dinero < total:
@@ -438,7 +446,7 @@ class Compra:
         baja tu prestigio y la tienda te recuerda unos días. Devuelve (te_han_visto, frase)."""
         cosas = {pid: int(n) for pid, n in cosas.items() if int(n) > 0 and self.producto(pid) is not None}
         n = sum(cosas.values())
-        quedan = self.encima_cabe()
+        quedan = self.encima_cabe(n)
         for pid, k in cosas.items():                             # lo que no puedes cargar se queda en la tienda
             k = min(k, quedan)
             quedan -= k
@@ -512,16 +520,23 @@ class Compra:
     def de_sitio(self, casa, sitio):
         return [x for x in self.despensa(casa) if self.lote_info(x)["sitio"] == sitio]
 
-    def sitio_capacidad(self, casa, sitio):
+    def sitio_capacidad(self, casa, sitio, cantidad=1):
+        from .trucos_supervivencia import activo, capacidad
         if sitio == "nevera":
-            return AJ.entero("capacidad_nevera") + (AJ.entero("nevera_grande") if "cocina" in sistemas.muebles_de(self.j, casa) else 0)
-        return AJ.entero("capacidad_despensa")
+            base = AJ.entero("capacidad_nevera") + (AJ.entero("nevera_grande") if "cocina" in sistemas.muebles_de(self.j, casa) else 0)
+        else:
+            base = AJ.entero("capacidad_despensa")
+        return capacidad(self, base, self._total(self.de_sitio(casa, sitio)), cantidad) if casa.id in self.j.propiedades and activo(self, "capacidad_ilimitada") else base
 
-    def sitio_cabe(self, casa, sitio):
-        return max(0, self.sitio_capacidad(casa, sitio) - self._total(self.de_sitio(casa, sitio)))
+    def sitio_tope_txt(self, casa, sitio):
+        from .trucos_supervivencia import activo
+        return tr("sin límite") if casa.id in self.j.propiedades and activo(self, "capacidad_ilimitada") else str(self.sitio_capacidad(casa, sitio))
+
+    def sitio_cabe(self, casa, sitio, cantidad=1):
+        return max(0, self.sitio_capacidad(casa, sitio, cantidad) - self._total(self.de_sitio(casa, sitio)))
 
     def cocina_txt(self, casa):
-        return (tr('Nevera: {_total} de {sitio_capacidad}. Despensa: {_total2} de {sitio_capacidad2}').format(_total=(self._total(self.de_sitio(casa, 'nevera'))), sitio_capacidad=(self.sitio_capacidad(casa, 'nevera')), _total2=(self._total(self.de_sitio(casa, 'despensa'))), sitio_capacidad2=(self.sitio_capacidad(casa, 'despensa'))))
+        return (tr('Nevera: {_total} de {sitio_capacidad}. Despensa: {_total2} de {sitio_capacidad2}').format(_total=(self._total(self.de_sitio(casa, 'nevera'))), sitio_capacidad=(self.sitio_tope_txt(casa, 'nevera')), _total2=(self._total(self.de_sitio(casa, 'despensa'))), sitio_capacidad2=(self.sitio_tope_txt(casa, 'despensa'))))
 
     def hay_cocina(self, casa):
         """¿Hay algo con lo que usar la cocina de esta casa? Algo guardado en ella, o comida que traes encima."""
@@ -550,7 +565,7 @@ class Compra:
         casa_l = self.despensa(casa)
         guardado = 0
         for lote in list(self.j.encima):
-            guardado += self.pasar_lote(self.j.encima, casa_l, lote, lote["n"], self.sitio_cabe(casa, self.lote_info(lote)["sitio"]))
+            guardado += self.pasar_lote(self.j.encima, casa_l, lote, lote["n"], self.sitio_cabe(casa, self.lote_info(lote)["sitio"], lote["n"]))
         return guardado, self._total(self.j.encima)
 
     # ================================================================== cocinar
@@ -634,13 +649,13 @@ class Compra:
         else:
             partes.append(tr("Ahora no tienes hambre: lo guardas todo."))
         if raciones > 0:
-            cabe = min(raciones, self.sitio_cabe(casa, "nevera"))
+            cabe = min(raciones, self.sitio_cabe(casa, "nevera", raciones))
             if cabe:
                 self._meter(self.despensa(casa), dict(plato, n=cabe))
                 partes.append(tr('Guardas {_cuantos} en la nevera: {cad_txt}.').format(_cuantos=(_cuantos(cabe, 'ración', 'raciones')), cad_txt=(self.cad_txt(plato))))
             resto = raciones - cabe
             if resto:
-                llevo = min(resto, self.encima_cabe())
+                llevo = min(resto, self.encima_cabe(resto))
                 if llevo:
                     self._meter(j.encima, dict(plato, n=llevo))
                     partes.append(tr('En la nevera no cabe más: te llevas {_cuantos} encima, en una fiambrera.').format(_cuantos=(_cuantos(llevo, 'ración', 'raciones'))))
@@ -696,9 +711,9 @@ class Tienda(sistemas.Local):
                 app.son("error")
                 app.decir(tr('{nombre}: hoy no queda. El estante está vacío.').format(nombre=(prod['nombre'])), True)
                 return False
-            if self.n_cesta() + 1 > p.encima_cabe():
+            if self.n_cesta() + 1 > p.encima_cabe(self.n_cesta() + 1):
                 app.son("error")
-                app.decir(tr('No puedes cargar con más: llevas encima {_total} cosas, en la cesta {n_cesta}, y caben {entero}.').format(_total=(p._total(p.encima())), n_cesta=(self.n_cesta()), entero=(AJ.entero('capacidad_encima'))), True)
+                app.decir(tr('No puedes cargar con más: llevas encima {_total} cosas, en la cesta {n_cesta}, y caben {entero}.').format(_total=(p._total(p.encima())), n_cesta=(self.n_cesta()), entero=(p.encima_tope_txt())), True)
                 return False
             self.cesta[pid] = self.cesta.get(pid, 0) + 1
             app.son("cesta")

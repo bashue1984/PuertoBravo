@@ -174,6 +174,7 @@ def poner(v, mejoras):
     v.mejoras = mejoras
     base = float(v.modelo["salud"])
     nueva = base * factor_blindaje(v)
+    nueva = getattr(v, "_tr_ajustes", {}).get("salud", nueva)
     if nueva != v.salud_max:
         v.salud = min(nueva, v.salud + max(0.0, nueva - base * antes))
         v.salud_max = nueva
@@ -863,6 +864,7 @@ def con_recorrido(p, lugar, menu, Opcion):
                 pos = 0 if p.modo_adulto() else (len(lista) - 1 if lista and lista[-1].texto.startswith(SALIDAS) else len(lista))
                 lista.insert(pos, Opcion(tr('{nombre} está aquí: acercarte a hablar').format(nombre=(pers['nombre'])), lambda pid=pers["id"]: menus_adultos.vida_social(p, directo=pid),
                                        ayuda=tr("Lo mismo que desde el móvil, pero en persona: charlar, quedar, hacerle un regalo o proponerle salir a dar una vuelta contigo.")))
+                lista[pos]._final_del_local = not p.modo_adulto()
         if p.surtido(lugar):                                     # una tienda de comida: se recorre pasillo a pasillo, con cesta y caja
             from . import compra
             o = Opcion(tr("Recorrer el local por dentro: los pasillos, con una cesta"), lambda: p.app.abrir(compra.Tienda(p, lugar)),
@@ -871,6 +873,7 @@ def con_recorrido(p, lugar, menu, Opcion):
         else:
             o = Opcion(tr("Recorrer el local por dentro"), lambda: p.app.abrir(Local(p, lugar)),
                        ayuda=tr("Entras y vas de una sala a otra con las flechas izquierda y derecha. En el mostrador te atienden: vuelves a este menú, que es donde se compra o se pide. Dentro, F1 te explica dónde estás."))
+        o._final_del_local = True
         lista.insert(len(lista) - 1 if lista and lista[-1].texto.startswith(SALIDAS) else len(lista), o)
         return lista
     menu._fuente = ops
@@ -1097,6 +1100,9 @@ def personas_aqui(p, lugar):
 
 def empezar_paseo(p, pers, plan=None):
     """Se viene contigo. Con `plan` (una actividad), es una cita: el plan pasa al llegar a un sitio que sirve para él."""
+    from . import familia_cuidados
+    if not familia_cuidados.social_vivo(p, pers["id"]) or not familia_cuidados.jugador_adulto(p):
+        return False
     j = p.j
     r = p.relacion(pers["id"])
     if p.acompanante:
@@ -1176,6 +1182,10 @@ def paso_acompanante(p, dt):
     """Cada fotograma: te sigue, cuenta el paseo y reacciona a los sitios a los que le llevas."""
     import math
     a = p.acompanante
+    from . import familia_cuidados
+    if not familia_cuidados.social_vivo(p, a["pid"]):
+        p.acompanante = None
+        return
     j = p.j
     x, y = p.pos()
     d = math.hypot(a["x"] - x, a["y"] - y)
@@ -1243,13 +1253,14 @@ def con_acompanante_en_local(p, lugar, menu, Opcion):
         p.son("trato", cat="interfaz")
         p.app.decir(hecho.format(nombre=a["nombre"]), True)
     pos = max(0, len(menu.opciones) - 1)
-    menu.opciones.insert(pos, Opcion(texto, hacer, ayuda=ayuda))
+    opcion = Opcion(texto, hacer, ayuda=ayuda)
+    menu.opciones.insert(pos, opcion)
     fuente = menu._fuente                                        # que siga ahí si el menú se refresca
 
     def ops():
         lista = list(fuente() if callable(fuente) else fuente)
         if not any(o.texto == texto for o in lista):
-            lista.insert(max(0, len(lista) - 1), Opcion(texto, hacer, ayuda=ayuda))
+            lista.insert(max(0, len(lista) - 1), opcion)
         return lista
     menu._fuente = ops
 
@@ -1342,7 +1353,13 @@ def siete_y_media(p, Menu, Opcion, azar=None):
     est = {"apuesta": 0, "mazo": [], "mias": 0.0, "fin": True}
 
     def cerrar_mano(texto, gano):
+        if est["fin"]:
+            return
         est["fin"] = True
+        from . import trucos_juegos
+        practica = trucos_juegos.resultado(p, "siete_y_media", gano > 0, est["apuesta"])
+        if practica:
+            texto = practica
         if gano > 0:
             p.dar_dinero(gano)
             app.son("dinero")
@@ -1397,6 +1414,8 @@ def siete_y_media(p, Menu, Opcion, azar=None):
                        ayuda=tr("Te dan otra carta y se suma a lo que llevas. Las figuras valen medio punto. Si pasas de siete y media, pierdes la apuesta.")),
                 Opcion(tr("Plantarte"), plantarse, ayuda=tr("Te quedas con lo que llevas y juega la banca. Si se pasa, ganas; si te iguala o te supera, gana ella."))]
     m = Menu(app, lambda: tr('Siete y media. Tienes {dinero} euros').format(dinero=(j.dinero)), ops, intro=tr("Baraja española. Elige cuánto apuestas"))
+    from . import trucos_juegos
+    m.al_cerrar = lambda: trucos_juegos.abandono_menu(p, "siete_y_media", lambda: est.update(fin=True), lambda: not est["fin"], lambda: est["apuesta"])
     app.abrir(m)
     return m, est
 

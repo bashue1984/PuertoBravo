@@ -275,7 +275,12 @@ def test_recorrer_a_pie_todas_las_paradas_estaciones_y_aeropuertos(robot):
                 if math.hypot(j.x - l.x, j.y - l.y) < 2.5 or not getattr(p, "paseo_auto", False):
                     break                                                     # el paseo te deja en la puerta
             llegada = math.hypot(j.x - l.x, j.y - l.y)
-            assert llegada < 9, f"{l.id}: el paseo se queda a {llegada:.0f} metros. {app.voz.registro[-12:]} {getattr(p, "paseo_auto", None)} {p.gps and p.gps.get("nombre")}"
+            diagnostico = {"lesion": getattr(j,"lesion",None), "velocidad": p._velocidad_pie(False),
+                           "espera_trafico": getattr(p,"paseo_esperando_coche",None),
+                           "espera_tren": getattr(p,"paseo_esperando_tren",None),
+                           "atasco": getattr(p,"t_paseo_atasco",None), "posicion": (j.x,j.y),
+                           "destino": (l.x,l.y), "ruta": p.gps and p.gps.get("ruta")}
+            assert llegada < 9, f"{l.id}: el paseo se queda a {llegada:.0f} metros. {app.voz.registro[-12:]} {getattr(p, "paseo_auto", None)} {p.gps and p.gps.get("nombre")} {diagnostico}"
             metros += inicio
             robot.frames(15)
             assert p.lugar_cercano(16) is l, l.id                             # es el lugar que tienes delante

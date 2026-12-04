@@ -299,7 +299,10 @@ def partida_mas(app):
             app.decir(tr('Empiezas de nuevo con lo que tenías: {dinero} euros, {len} armas y {len2} propiedades. Es tu vuelta número {v}: los enemigos de las misiones aguantan algo más.').format(dinero=(p.j.dinero), len=(len(p.j.armas)), len2=(len(p.j.propiedades)), v=(p.j.ciclo + 1)) + (" " + conserva if conserva else ""))
         return f
     ops = [Opcion(texto_ranura(r), empezar(r), ayuda=tr("Empiezas la historia desde el principio con el dinero, las armas, las propiedades y lo demás que tenías en esta partida. La partida guardada no se toca.")) for r in RANURAS if leer_ranura(r) is not None]
-    app.abrir(Menu(app, tr("Nueva partida conservando lo ganado. Elige de qué partida guardada"), ops or [Opcion(tr("No hay ninguna partida guardada"), ayuda=tr("Para esto hace falta una partida guardada. Guarda una desde el menú de pausa o en una casa tuya y vuelve aquí."))]))
+    from . import herencia_personaje
+    app.abrir(Menu(app, tr("Nueva partida conservando lo ganado. Elige de qué partida guardada"),
+                  (ops or [Opcion(tr("No hay ninguna partida guardada"), ayuda=tr("Para esto hace falta una partida guardada. Guarda una desde el menú de pausa o en una casa tuya y vuelve aquí."))])
+                  + [herencia_personaje.opcion_preferencias(app)]))
 
 
 # ====================================================================== principal
@@ -1192,11 +1195,15 @@ def opciones(app, abrir=True, construir=False):
             si_no("combustible", tr("Combustible: los vehículos gastan y hay que repostar"),
                   tr("Cada coche, moto o camión tiene su depósito y gasta al rodar, más cuanto más deprisa. Avisa al entrar en reserva; con el depósito vacío, el motor se para. "
                   "Se reposta en las gasolineras sin bajarte del vehículo, con un bidón comprado en ellas o llamando a la asistencia en carretera desde el móvil, en Servicios. "
-                  "La tecla V te dice cuánto queda. No cuenta en los barcos, en lo que vuela, en las bicicletas ni en los vehículos de las misiones.")),
+                  "La tecla V te dice cuánto queda. En las partidas locales también gastan los barcos con motor, los vehículos de las misiones y los de otros conductores, incluida la policía. "
+                  "Bicicletas y trenes eléctricos no consumen gasolina; las aeronaves usan su opción propia de combustible. Los NPC sin combustible paran para recibir asistencia. "
+                  "Los trucos personales de combustible solo eximen al vehículo que ocupas. Esta opción viene apagada.")),
             si_no("averias", tr("Averías: pinchazos y revisiones"),
-                  tr("Cada vehículo cuenta los kilómetros que rueda. De tarde en tarde pincha una rueda: se oye, y el coche no pasa de media velocidad hasta que la cambias, "
+                  tr("Cada vehículo cuenta los kilómetros que recorre. De tarde en tarde pincha una rueda de carretera: se oye, y el coche no pasa de media velocidad hasta que la cambias, "
                   "con una de repuesto desde el móvil, en un taller o llamando a la asistencia. Cada cierto número de kilómetros toca revisión en un taller; si no la pasas, los frenos van a peor. "
-                  "La tecla V, al volante, dice los kilómetros y lo que le pasa.")),
+                  "La tecla V, al volante, dice los kilómetros y lo que le pasa. En las partidas locales también se desgastan los vehículos de otros conductores y los de trabajos. "
+                  "Barcos, aeronaves y ferrocarriles necesitan mantenimiento, sin pinchazos ficticios; una revisión muy atrasada puede detener su motor. Los NPC paran para recibir asistencia. "
+                  "El truco de vehículo indestructible solo protege y repara el vehículo que ocupas. Esta opción viene apagada.")),
             si_no("normas_trafico", tr("Normas de tráfico: multas y carné por puntos"),
                   tr("Saltarte un semáforo en rojo o ir muy por encima del límite cuesta una multa y puntos del carné, pero solo si te ve la policía. "
                   "Sin puntos te retiran el carné, y conducir delante de un agente pasa a ser un delito. Los puntos se recuperan con un curso en una academia. "
@@ -1247,7 +1254,9 @@ def opciones(app, abrir=True, construir=False):
             si_no("vuelo_combustible", tr("Las aeronaves gastan combustible"),
                   tr("Con el vuelo real. Con sí, cada aparato tiene su depósito; el juego avisa en la reserva, y si se acaba, el motor se para y planeas. Se reposta aterrizado en un helipuerto, un aeropuerto o un aeródromo, con Intro, "
                   "en Repostar; en tu hangar; o desde el móvil, en Mis vehículos, donde te lo traen. Las gasolineras no sirven para lo que vuela. "
-                  "Con no, el depósito no se gasta nunca, y sigues pilotando igual: despegue, altura, aterrizaje y travesías. Lo único que quita el pilotaje es el vuelo real."), depende="vuelo_real"),
+                  "Con no, el depósito no se gasta nunca, y sigues pilotando igual: despegue, altura, aterrizaje y travesías. Lo único que quita el pilotaje es el vuelo real. "
+                  "En las partidas locales también gastan combustible las aeronaves de otros pilotos, incluida la policía. Sin combustible descienden antes de recibir asistencia. "
+                  "El truco de combustible infinito solo protege la aeronave que controlas."), depende="vuelo_real"),
         ], tr("Cómo caminas y cómo conduces.")),
         seccion(tr("Orientación y avisos"), [
             lista("direcciones", tr("Formato de las direcciones"), tr("Cómo se dicen las direcciones del radar y del GPS.")),
@@ -1392,7 +1401,16 @@ def opciones(app, abrir=True, construir=False):
             si_no("mod_dinero", tr("Modificador: misiones peor pagadas"), tr("Las misiones pagan la mitad. Cada modificador activo te hace ganar experiencia un veinticinco por ciento más deprisa.")),
             si_no("vida_realista", tr("Vida realista: hambre, sed, sueño e higiene"), tr("Hay que comer, beber, dormir y lavarse. Con hambre, con sed o con sueño vas más despacio y apuntas peor, y si los ignoras pierdes salud. "
                   "Se bebe en bares, tiendas y en tu cocina; la ducha, en tu casa o en un hotel. Ir sucio baja el ánimo. La tecla V te dice cómo estás, y Mayúsculas V, solo eso. "
-                  "Además de comer fuera o pedir a domicilio, puedes hacer la compra en las tiendas de comida, guardarla en la cocina de tu casa y cocinar: es lo que más alimenta y lo más barato.")),
+                  "Además de comer fuera o pedir a domicilio, puedes hacer la compra en las tiendas de comida, guardarla en la cocina de tu casa y cocinar: es lo que más alimenta y lo más barato. "
+                  "En las partidas locales los NPC también tienen necesidades, gastan su propio dinero y buscan comida, bebida, descanso o aseo cuando su trabajo y el combate lo permiten. "
+                  "Los pasajeros reales conservan sus necesidades sin abandonar el vehículo. Los trucos personales no satisfacen las necesidades de los demás.")),
+            _clave(Opcion(lambda: tr("Velocidad de envejecimiento: {n} días de edad por día del calendario").format(n=cfg["velocidad_edad"]),
+                   ajuste=lambda d: __import__("juego.ciclo_vida", fromlist=["x"]).cambiar_velocidad(app, d),
+                   ayuda=tr("Con vida realista, 1 equivale a un año de edad por año del calendario. Puedes elegir 0,1, 1, 12, 365 o 3650. El día de la marmota detiene el envejecimiento normal. La muerte natural permite continuar como un hijo real adulto; sin hijos empieza Nueva partida conservando lo ganado con tus preferencias guardadas.")), "velocidad_edad"),
+            si_no("brotes_ficticios", tr("Brotes de enfermedades ficticias"),
+                  tr("En la simulación local puede aparecer fiebre brava. La enfermedad es inventada; los enfermos pueden recuperarse, recibir cuidados o morir. Los trucos de inmunidad y de inmortalidad solo protegen al jugador.")),
+            si_no("brotes_delictivos", tr("Plagas ficticias provocadas por criminales"),
+                  tr("Permite acciones criminales abstractas del jugador y de los NPC para iniciar brotes. La opción Edad, salud y familia del teléfono permite hacerlo por 5000 euros; los testigos pueden denunciar al responsable.")),
         ], tr("Dificultad, puntería y asistencias.")),
         seccion(tr("La calle: gente, policía y bandas"), [
             si_no("sucesos", tr("Sucesos callejeros al azar"), tr("Atracos, pandilleros y maletines perdidos que aparecen de vez en cuando por la calle.")),
@@ -1400,9 +1418,8 @@ def opciones(app, abrir=True, construir=False):
                               ayuda=tr("Cada suceso, del juego y de tus mods, con sí o no: por ejemplo, los maletines sí y los atracos no. Algunas localidades solo admiten unos cuantos.")),
                        None, tr("Qué sucesos callejeros salen"), "sucesos"),
             si_no("defensa_propia", tr("Defensa propia: defenderte de quien te ataca primero no es delito"),
-                  tr("Con sí, si un atracador, un pandillero o cualquiera te ataca sin que tú le hayas tocado antes, dispararle o tumbarle no cuenta como delito, ni tampoco parar a los de un suceso callejero. "
-                  "Además, si hay agentes cerca o llega una patrulla, van también a por él y no solo a por ti. No vale para los enemigos de las misiones ni para quien has atacado tú primero, "
-                  "y los explosivos siguen siendo delito. Con no, todo es como antes: cualquier disparo y cualquier baja cuentan.")),
+                  tr("Con sí, responder a una persona que te atacó primero sin provocación es defensa propia, también si es policía o participa en una misión. Se aplica al combate cuerpo a cuerpo, a los disparos devueltos, a los explosivos y al fuego contra ese agresor. "
+                  "Herir a otras personas inocentes o dañar bienes sigue teniendo sus consecuencias; no borra delitos anteriores. Atacar primero no se convierte en defensa propia. Con no, se aplican las reglas ordinarias de delitos.")),
             si_no("frases_reacciones", tr("Decir cuándo la gente huye o se aparta"),
                   tr("Los gritos y las quejas de la gente, con voz de hombre o de mujer, se oyen siempre. Con sí, además el juego dice con palabras quién sale corriendo o se aparta y hacia dónde, "
                   "como mucho una vez cada pocos segundos; si son varios, lo dice de una vez. Con no, solo se oyen.")),
@@ -1427,7 +1444,8 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con sí, que es lo de serie, cuenta qué te arrolla y a qué velocidad. Un tren, un tranvía, un camión o un autobús lanzados te matan casi siempre; un coche rápido puede matarte; "
                   "una moto o una bicicleta te dejan malherido. Puedes quedarte con una pierna rota, que te hace cojear y no te deja correr, un brazo roto, que te hace apuntar peor, "
                   "costillas rotas o una herida que sangra hasta que la taponas con un botiquín. Todo se cura solo con los días, o en un hospital pagando. La tecla V dice lo que tienes. "
-                  "Con no, un atropello solo quita algo de salud, como antes. Los números, las clases de vehículo y las lesiones están en los datos y en el editor de mods.")),
+                  "Con no, un atropello solo quita algo de salud, como antes. Los números, las clases de vehículo y las lesiones están en los datos y en el editor de mods. "
+                  "En las partidas locales los NPC también sufren impactos, lesiones y hemorragias según la masa y la velocidad reales. Tus protecciones personales no se extienden a todos los peatones.")),
             si_no("coches_obstaculo", tr("A pie, los vehículos parados no se atraviesan"),
                   tr("Con sí, que es lo de serie, un coche aparcado o parado es un obstáculo, como una pared: si andas contra él suena el golpe contra la chapa y no pasas; rodéalo. "
                   "Antes de llegar suena un aviso corto desde el coche, y el escáner, con W, A, S y D, también lo avisa. Los que circulan te atropellan, como siempre. Caminando solo, con la U, el personaje los rodea por su cuenta. "
@@ -1435,7 +1453,8 @@ def opciones(app, abrir=True, construir=False):
             si_no("bomberos_acuden", tr("Bomberos que acuden a los incendios"),
                   tr("Con sí, que es lo de serie, cuando un vehículo revienta sus restos se quedan ardiendo un rato, y un local que arde también: se oye el fuego y quema si te acercas. "
                   "Al poco llega un camión de bomberos con su sirena, apaga el fuego con la manguera y se va. Si conduces un camión de bomberos, la X abre la manguera, "
-                  "y puedes apagarlo tú, o salvar un coche en llamas antes de que explote. Con no, los restos desaparecen como antes. Solo jugando en solitario.")),
+                  "y puedes apagarlo tú, o salvar un coche en llamas antes de que explote. Las llamas también dañan a los NPC y vehículos locales que alcanzan, respetando su altura. "
+                  "Tus protecciones personales no hacen invulnerables a los demás. Con no, los restos desaparecen como antes. Solo jugando en solitario.")),
             si_no("bomberos_manguera", tr("De bombero, el fuego lo apagas tú con la manguera"),
                   tr("Con sí, que es lo de serie, en el trabajo de bombero el fuego al que acudes no se apaga solo al llegar: sigue hasta que abres la manguera con la X y lo apagas. "
                   "Y si vas al volante de un camión de bomberos, los fuegos de la calle son tuyos: te llega el aviso, no se apagan solos y el camión de la calle no sale. "
@@ -2167,6 +2186,8 @@ def opciones(app, abrir=True, construir=False):
         Opcion(tr("Personas e inteligencia artificial"), lambda: __import__("juego.menus_charla", fromlist=["x"]).opciones_ia(app),
                ayuda=tr("Cómo contestan las personas de la calle cuando les escribes lo que quieres: con el motor del juego o con una inteligencia artificial.")),
         seccion(tr("Partidas guardadas"), [
+            __import__("juego.herencia_personaje", fromlist=["x"]).opcion_preferencias(app),
+            __import__("juego.saved_games", fromlist=["x"]).menu_option(app),
             si_no("guardado_por_ranura", tr("Cada partida en su ranura, con su guardado automático y el rápido"),
                   tr("Con sí, que es como viene, cada partida es la de su ranura: el guardado automático, el rápido y el de un cierre inesperado van a la ranura de la partida que juegas, "
                   "y nunca pisan la de otro personaje. Una partida nueva toma la primera ranura libre al guardarse. Antes de escribir encima, lo que había queda como copia anterior, "
@@ -2607,27 +2628,8 @@ def movil(p):
         app.abrir(Menu(app, tr("Barrios y localidades"), ops))
 
     def inventario():
-        ops = []
-        desc_obj = {o["id"]: o.get("desc", "") for o in p.datos["objetos"]}      # la ayuda de cada objeto está en sus datos
-        for ident in p.orden_armas:
-            if ident in j.armas:
-                a = p.armas_d[ident]
-                t = f"{p.orden_armas.index(ident) + 1}: {a['nombre']}"
-                if a["tipo"] in ("fuego", "explosivo", "defensa"):
-                    from .combate import municion_txt
-                    t += ", " + municion_txt(a, j.armas[ident])
-                ops.append(Opcion(t + ", " + ficha_corta(a), ayuda=ayuda_arma(a)))
-        ops.append(Opcion(tr('Botiquines: {get}').format(get=(j.objetos.get('botiquin', 0))), ayuda=desc_obj.get("botiquin")))
-        ops.append(Opcion(tr('Ganzúas: {get}').format(get=(j.objetos.get('ganzua', 0))), ayuda=desc_obj.get("ganzua")))
-        if j.perro:
-            ops.append(Opcion(tr('Raciones de pienso para {perro}: {get}').format(perro=(j.perro), get=(j.objetos.get('pienso', 0))), ayuda=desc_obj.get("pienso")))
-        ops.append(Opcion(tr('Blindaje: {int}').format(int=(int(j.blindaje))),
-                          ayuda=tr("Lo que aguanta tu chaleco o tu protección antes de que el daño te llegue a la salud. Se repone en la armería.")))
-        from . import mochila
-        ops.append(Opcion(p.moc_txt() + tr(". Intro la abre"), lambda: mochila.menu_mochila(p),
-                          ayuda=tr("Lo que llevas encima: objetos de valor encontrados o robados, y la mercancía. Se venden en las casas de empeños y se guardan en el armario de tus casas.")))
-        ops += __import__("juego.menus_cocina", fromlist=["x"]).opciones_movil(p)
-        app.abrir(Menu(app, tr("Inventario"), ops))
+        from . import inventario as inv
+        inv.abrir(p)
 
     def diario():
         """Lo que ha pasado en la historia, de lo último a lo primero. Desde aquí se repite cualquier misión ya hecha."""
@@ -2672,10 +2674,13 @@ def movil(p):
         app.abrir(Menu(app, tr('Diario. {len} misiones hechas').format(len=(len(p.completadas))), ops_d, intro=tr("Arriba, por dónde vas. Debajo, lo que has hecho, de lo último a lo primero. Intro repite una misión")))
 
     def ops():
+        from . import justicia_entrega
         lista = [Opcion(tr("Objetivo actual"), lambda: app.decir(p.objetivo_txt(), True), ayuda=tr("Dice qué tienes que hacer ahora en la misión o el trabajo en curso, o qué misión te espera si no tienes ninguna.")),
                  Opcion(tr("Llamar al 112, emergencias"), lambda: (app.cerrar(menu), p.llamar_112()),
                         ayuda=tr("Si alguien te sigue o te está atacando, viene una patrulla o avisan a la más cercana. Si ya ha pasado, lo cuentas y toman nota. "
                               "Para que te curen, la ambulancia está en Servicios.")),
+                 Opcion(tr("Policía: denuncias y entrega voluntaria"), lambda: justicia_entrega.menu(p, cerrar_origen=lambda: app.cerrar(menu)),
+                        ayuda=tr("Consulta o presenta denuncias y, si te buscan, solicita confesar y rehabilitarte ante un agente disponible. Las sospechas no son condenas y entregarte no borra las multas, la custodia ni los antecedentes. Solo en partidas locales.")),
                  Opcion(tr("Misiones disponibles"), misiones, ayuda=tr("Las misiones que puedes hacer ahora, con dónde empieza cada una. Intro marca el sitio en el GPS.")),
                  Opcion(tr("Diario: lo que ha pasado y repetir misiones"), diario,
                         ayuda=tr("Un resumen de por dónde vas en la historia y la lista de las misiones que has hecho. Desde ahí puedes repetir cualquiera.")),
@@ -2718,6 +2723,8 @@ def movil(p):
                          ayuda=tr("Abre tu partida para que entren tus amigos, o únete a la de uno. Tu propio juego hace de servidor: no hace falta nada más.")),
                   Opcion(lambda: tr('Tus conocidos: {len}').format(len=(len(j.conocidos))), lambda: __import__("juego.menus_charla", fromlist=["x"]).conocidos(p),
                          ayuda=tr("La gente de la calle que te ha dado su número. Hablas con cualquiera con la tecla J.")),
+                  Opcion(tr("Edad, salud y familia"), lambda: __import__("juego.ciclo_vida", fromlist=["x"]).menu(p),
+                         ayuda=tr("Consulta tu edad, la enfermedad ficticia, tus hijos, la escuela y los cuidados de mayores.")),
                   Opcion(tr("Tu carrera: vida honrada y vida delictiva"), lambda: __import__("juego.menus_vida", fromlist=["x"]).carrera(p),
                          ayuda=tr("Un resumen de tu vida: cómo te ven, lo que has trabajado de forma honrada y lo que has hecho fuera de la ley.")),
                   Opcion(tr("Encargos y oficios"), lambda: __import__("juego.golpes_oficios", fromlist=["x"]).menu_movil(p),
@@ -2739,7 +2746,7 @@ def movil(p):
                        [Opcion(tr("Vida sentimental: conocer a alguien, citas, compromiso y boda"), lambda: __import__("juego.menus_adultos", fromlist=["x"]).vida_social(p),
                                ayuda=tr("Personas a las que puedes conocer, con las que quedar y, si la cosa va bien, ser pareja, prometeros, vivir juntos y casaros. Sin contenido para adultos."))]
                        if p.vida_sentimental() and not p.en_servidor else []) + [
-                  Opcion(tr("Inventario"), inventario, ayuda=tr("Tus armas con su munición, los botiquines, las ganzúas, el blindaje y la mochila.")),
+                  Opcion(tr("Inventario"), inventario, ayuda=tr("El mismo inventario de I: armas, tienda de campaña, comida, salud, herramientas y mochila, por categorías.")),
                   Opcion(tr("Propiedades"), propiedades, ayuda=tr("Tus casas, tus negocios con lo que dan al día, tus barcos y lo que tienes en el banco.")),
                   Opcion(tr("Barrios"), barrios, ayuda=tr("Todos los barrios y localidades del juego, con cómo es cada uno y cuáles te faltan por visitar.")),
                   Opcion(tr("Acrobacias, medallas y buceo"), lambda: menu_acrobacias(p),
@@ -2752,6 +2759,10 @@ def movil(p):
         return lista
     def ops_y_llamada():
         lista = ops()
+        lista += __import__("juego.retransmisiones", fromlist=["x"]).opciones_movil(p)
+        lista += __import__("juego.seguimiento_remoto", fromlist=["x"]).opciones_movil(p)
+        lista += __import__("juego.desapariciones_noticias", fromlist=["x"]).opciones_movil(p)
+        lista += __import__("juego.combate_interiores", fromlist=["x"]).opciones_movil(p)
         from . import encuentros                                  # te han llamado para invitarte a salir (1.7.7)
         llamada = encuentros.llamada_social(p)
         if llamada and "suena_hasta" in llamada[1]:
@@ -2790,13 +2801,15 @@ def menu_viaje(p):
     lista_lugares(p, viajar, tr("Taxi: ¿a dónde te llevo? El precio depende de la distancia"), otras=False)
 
 
-def menu_armas(p):
+def menu_armas(p, al_elegir=None):
     app = p.app
     j = p.j
 
     def elegir(ident):
         def f():
             app.cerrar(m)
+            if al_elegir is not None:
+                al_elegir()
             p.elegir_arma(ident)
         return f
     ops = []
@@ -2804,7 +2817,10 @@ def menu_armas(p):
         if ident in j.armas:
             a = p.armas_d[ident]
             t = a["nombre"]
-            if a["tipo"] in ("fuego", "explosivo"):
+            if a.get("vigilancia"):
+                from .combate import municion_txt
+                t += ", " + municion_txt(a, j.armas[ident])
+            elif a["tipo"] in ("fuego", "explosivo"):
                 t += tr(', {v} disparos').format(v=(j.armas[ident]['cargador'] + j.armas[ident]['reserva']))
             elif a["tipo"] == "defensa":
                 from .combate import municion_txt
@@ -2816,7 +2832,21 @@ def menu_armas(p):
 
 
 # ========================================================================= lugares
-def lugar(p, l):
+def _ampliar_edificio(p, l, menu):
+    if not isinstance(menu, Menu):
+        return
+    from . import rehabilitacion, combate_interiores
+    rehabilitacion.opciones_lugar(p, l, menu)
+    combate_interiores.con_menu(p, l, menu)
+    from . import ciclo_vida, familia_cuidados
+    ciclo_vida.opciones_lugar(p, l, menu)
+    if not getattr(menu, "_familia_cuidados_anadido", False):
+        menu._familia_cuidados_anadido = True
+        from .menus import ampliar_menu
+        ampliar_menu(menu, "familia_cuidados", lambda: familia_cuidados.opciones_lugar(p, l))
+
+
+def lugar(p, l, *, ampliar_sin_menu=False):
     app = p.app
     j = p.j
     if not p.lugar_abierto(l):
@@ -2848,6 +2878,18 @@ def lugar(p, l):
         return
     if en_coche and abs(j.veh.vel) > 3 and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr("Detén el vehículo primero."), True)
+        return
+    if ampliar_sin_menu:
+        from . import combate_interiores
+        motivo = combate_interiores.motivo_puerta(p, l)
+        if motivo:
+            app.son("error")
+            app.decir(motivo, True)
+            return
+    from . import trucos_justicia
+    if trucos_justicia.abrir(p, l):
+        if app.pila:
+            _ampliar_edificio(p, l, app.pila[-1])
         return
     p.entrar_bajo_techo(l)                                       # si te sigue el helicóptero de la policía, al entrar deja de verte
     from . import menus_lugares as ml
@@ -2903,12 +2945,20 @@ def lugar(p, l):
     if f is None and not en_coche and l.id in acrobacias.SALTOS_EDIFICIO:     # un sitio alto desde el que se salta en paracaídas (issue 58)
         f = acrobacias.menu_edificio
     if f is None and p.vida_realista() and p.tiene_fuente(l):        # en un parque o una plaza hay una fuente (necesidades.py)
-        _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer.")), Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True),
+        m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer.")), Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True),
                                                                 ayuda=tr("Gratis. Quita la sed, con la vida realista."))])
+        _ampliar_edificio(p, l, m)
         return
     if f is None:
         from . import ocio
         if not en_coche and ocio.menu_lugar(p, l):              # la bolera, el club deportivo, el hipódromo, el coto o el campo de golf (1.8.0)
+            if app.pila:
+                _ampliar_edificio(p, l, app.pila[-1])
+            return
+        from . import rehabilitacion, combate_interiores
+        if ampliar_sin_menu and rehabilitacion.local(p) and (rehabilitacion.ficha(l) or combate_interiores.es_edificio(l)):
+            m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
+            _ampliar_edificio(p, l, m)
             return
         app.decir(f"{l.nombre}. {l.desc}", True)
         return
@@ -2920,6 +2970,13 @@ def lugar(p, l):
     f(p, l)
     if app.pila and app.pila[-1] is p:
         p.salir_interior(silencio=True)
+        from . import rehabilitacion, combate_interiores
+        if (ampliar_sin_menu and combate_interiores.permitido(p, l)
+                and (rehabilitacion.ficha(l) or combate_interiores.es_edificio(l))):
+            # La actividad original puede limitarse a una descripción. Las
+            # obras y la gestión del inmueble conservan su propio menú.
+            m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
+            _ampliar_edificio(p, l, m)
     elif not en_coche and app.pila and isinstance(app.pila[-1], Menu):
         from . import atracos, sistemas
         sistemas.con_recorrido(p, l, app.pila[-1], Opcion)
@@ -2957,6 +3014,9 @@ def lugar(p, l):
         ocio.con_ocio(p, l, menu_local)                          # billar, dardos, pulsos, póquer, licencias y la venta de la caza (1.8.0)
         from . import ocio_mesa
         ocio_mesa.con_mesa(p, l, menu_local)                     # brisca, tute, mus, parchís, ajedrez, el karaoke y el tablón de los torneos (1.8.3)
+        _ampliar_edificio(p, l, menu_local)
+    elif en_coche and app.pila and isinstance(app.pila[-1], Menu):
+        _ampliar_edificio(p, l, app.pila[-1])
 
 
 def menu_acrobacias(p):
@@ -3419,6 +3479,9 @@ def _armeria(p, l):
 
     def comprar(a):
         def f():
+            from . import equipo_especial
+            if (a.get("especial") or a.get("vigilancia")) and not equipo_especial.local(p):
+                return
             if a["id"] not in j.armas:
                 if p.pagar(int(a["precio"] * factor)):
                     p.dar_arma(a["id"], a.get("balas", 0))
@@ -3428,7 +3491,11 @@ def _armeria(p, l):
                 if p.pagar(int(a["precio_balas"] * factor)):
                     j.armas[a["id"]]["reserva"] += a["balas"]
                     p.son("recarga", cat="interfaz")
-                    app.decir(tr('Munición comprada. Reserva: {reserva} balas.').format(reserva=(j.armas[a['id']]['reserva'])), True)
+                    if a.get("especial") or a.get("vigilancia"):
+                        from .combate import unidad
+                        app.decir(tr("Munición comprada. Reserva: {cantidad} {unidad}.").format(cantidad=j.armas[a["id"]]["reserva"],unidad=unidad(a,j.armas[a["id"]]["reserva"])),True)
+                    else:
+                        app.decir(tr('Munición comprada. Reserva: {reserva} balas.').format(reserva=(j.armas[a['id']]['reserva'])), True)
         return f
 
     def mejorar(a, cual, precio):
@@ -3466,6 +3533,11 @@ def _armeria(p, l):
             lista.append(Opcion(tr('{nombre}: {int} euros').format(nombre=(pr['nombre']), int=(int(pr['precio'] * factor))),
                                 (lambda pr=pr: _proteccion(p, pr["nombre"], int(pr["precio"] * factor), int(pr.get("blindaje", 100)))), ayuda=pr.get("desc", "")))
         lista.append(_comprar_objeto(p, "ganzua"))
+        from . import equipo_especial
+        lista += equipo_especial.opciones_tienda(p)
+        lista += equipo_especial.opciones_armas(p,comprar,factor)
+        from . import vigilancia_armas
+        lista += vigilancia_armas.opciones_armas(p, comprar, factor)
         lista += __import__("juego.trucos_mundo", fromlist=["x"]).armeria(p, Opcion, comprar, factor, lambda: m.refrescar(False))      # las minas, el lanzallamas y el extintor (trucos)
         lista.append(Opcion(tr('Galería de tiro: {precio} euros la tanda').format(precio=(p.precio('galeria_tiro', 20))), tiro, ayuda=tr("Diez dianas que suenan a la izquierda, al centro o a la derecha. Mejora tu puntería y da premio con siete aciertos.")))
         return lista
@@ -3554,6 +3626,8 @@ def _tienda(p, l):
         + ([_comprar_walkman(p)] if hay("walkman") else []) + ([_comprar_escaner(p)] if hay("escaner") else []) + [o for a, o in armas_en_venta(p, l, con_arma=True) if hay(a["id"])] \
         + ([_comprar_objeto(p, "pienso")] if p.j.perro and hay("pienso") else []) \
         + [__import__("juego.loteria", fromlist=["x"]).opcion_en_local(p, l), Opcion(tr("Atracar la tienda"), atracar, ayuda=tr("Necesitas un arma de fuego en la mano. La policía te buscará, y la tienda te recuerda: durante unos días no te dejan entrar."))]
+    from . import equipo_especial
+    ops += equipo_especial.opciones_tienda(p)
     m = _menu_lugar(p, l, ops)
 
 
@@ -3944,7 +4018,9 @@ def _portada_txt(p, l):
                  tr("Hoy en El Faro: el comisario Varela, detenido. Las grabaciones que hunden a Belmonte."),
                  tr("Hoy en El Faro: Puerto Bravo respira. Belmonte, a disposición judicial.")]
     deportes = p.est_titular() if hasattr(p, "est_titular") else ""          # el Atlético Bravo (estadio.py)
-    return f"{l.nombre}. {titulares[min(len(titulares) - 1, n * len(titulares) // 21)]}" + (" " + deportes if deportes else "")
+    from . import desapariciones_noticias
+    desapariciones = desapariciones_noticias.titulares(p, 2)
+    return f"{l.nombre}. {titulares[min(len(titulares) - 1, n * len(titulares) // 21)]}" + (" " + deportes if deportes else "") + (" " + desapariciones[0] if desapariciones else "")
 
 
 def _bar(p, l):
@@ -3989,6 +4065,8 @@ def _tragaperras(p):
             r = [random.choices(simbolos, weights=[30, 26, 20, 14, 10])[0] for _ in range(3)]
             p.son("lugar_casino", cat="interfaz", vol=0.5)
             txt = ", ".join(r) + ". "
+            from . import trucos_juegos
+            practica = trucos_juegos.resultado(p, "tragaperras", len(set(r)) < 3, apuesta)
             if r[0] == r[1] == r[2]:
                 g = apuesta * premios[r[0]]
                 p.dar_dinero(g)
@@ -3998,7 +4076,7 @@ def _tragaperras(p):
                 p.dar_dinero(g)
                 txt += tr('Pareja. Ganas {g} euros.').format(g=(g))
             else:
-                txt += tr("Nada.")
+                txt += practica or tr("Nada.")
             app.decir(txt + tr(' Tienes {dinero} euros.').format(dinero=(p.j.dinero)), True)
         return f
     app.abrir(Menu(app, tr("Tragaperras. Elige la apuesta"), [Opcion(tr('Tirar por {a} euros').format(a=(a)), tirar(a),
@@ -4023,7 +4101,11 @@ def _blackjack(p):
         return t
 
     def fin(resultado):
+        if e["fase"] != "juego":
+            return
         a = e["apuesta"]
+        from . import trucos_juegos
+        practica = trucos_juegos.resultado(p, "blackjack", None if resultado == "empate" else resultado in ("gana", "blackjack"), a)
         tb = total(e["banca"])
         txt = tr('La banca tiene {join}: {tb}. ').format(join=(', '.join(nom(c) for c in e['banca'])), tb=(tb))
         if resultado == "gana":
@@ -4036,7 +4118,7 @@ def _blackjack(p):
             p.j.dinero += a
             txt += tr("Empate. Recuperas la apuesta.")
         else:
-            txt += tr('Pierdes {a} euros.').format(a=(a))
+            txt += practica or tr('Pierdes {a} euros.').format(a=(a))
         e["fase"] = "apuesta"
         m.i = 0
         m.refrescar(False)
@@ -4080,7 +4162,10 @@ def _blackjack(p):
                 Opcion(tr("Plantarse"), plantarse, ayuda=tr("Te quedas con lo que tienes. La banca saca cartas hasta llegar a 17 o más, y gana quien se acerque más a 21 sin pasarse.")),
                 Opcion(lambda: tr('Tu mano: {join}: {total}. La banca enseña {nom}').format(join=(', '.join(nom(c) for c in e['yo'])), total=(total(e['yo'])), nom=(nom(e['banca'][0]))),
                        ayuda=tr("Tus cartas, lo que suman y la carta que enseña la banca. Intro lo vuelve a leer."))]
-    m = Menu(app, tr("Blackjack. Gana quien se acerque más a 21 sin pasarse"), ops)
+    from . import trucos_juegos
+    m = Menu(app, tr("Blackjack. Gana quien se acerque más a 21 sin pasarse"), ops,
+             al_cerrar=lambda: trucos_juegos.abandono_menu(p, "blackjack", lambda: e.update(fase="apuesta"),
+                                                         lambda: e["fase"] == "juego", lambda: e["apuesta"]))
     app.abrir(m)
 
 

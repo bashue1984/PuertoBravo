@@ -2,8 +2,42 @@
   "ajustes_trucos": [
     {
       "id": "general",
-      "velocidad_inicial": 50,
-      "velocidad_min": 10,
+      "conversion_persona_euros": 1000,
+      "obstaculos_max": 12,
+      "obstaculos_radio": 3,
+      "obstaculos_delante": 4,
+      "obstaculos_explosion": 6,
+      "obstaculos_dano": 80,
+      "lanzamiento_metros": 25,
+      "lanzamiento_velocidad": 35,
+      "noticias_policia_rebelde": [
+        "{agente} ha atacado a {victima}; la policía busca al agente rebelde."
+      ],
+      "conflictos_radio": 60,
+      "conflictos_escuadra": 3,
+      "conflictos_inicio": 45,
+      "conflictos_descanso": 180,
+      "conflictos_noticias_max": 40,
+      "helicoptero_ataque_cada": 1.2,
+      "helicoptero_ataque_dano": 12,
+      "helicoptero_ataque_alcance": 120,
+      "helicoptero_ataque_precision": 65,
+      "policia_rebelde_bajas": 3,
+      "policia_rebelde_escalada": 2,
+      "policia_rebelde_max": 4,
+      "policia_rebelde_radio": 55,
+      "policia_rebelde_cada": 1.2,
+      "policia_rebelde_dano_pct": 60,
+      "policia_rebelde_armas": [
+        "uzi",
+        "escopeta",
+        "fusil",
+        "minigun"
+      ],
+      "velocidad_inicial": 25,
+      "robo_dinero_min": 5,
+      "robo_dinero_max": 70,
+      "velocidad_min": 0,
       "velocidad_max": 500,
       "espiritu_max": 100,
       "crecer_dano": 2,
@@ -52,162 +86,1384 @@
       "npc_negocio_pct": 12,
       "muerte_banda_metros": 40,
       "tienda_horas": 8,
-      "frases_marcada": ["Esta partida queda marcada con trucos: desde ahora no gana logros."],
-      "frases_prensa_llega": ["Se oye un helicóptero de la tele por encima: Canal Bravo sigue la persecución en directo.", "Un helicóptero de la prensa se pone encima de la persecución. Te están sacando en directo."],
-      "frases_prensa_directo": ["En la radio de un coche: «Seguimos en directo la persecución por {barrio}».", "El helicóptero de la tele baja un poco: «{barrio}, la persecución sigue».", "Desde el aire, el reportero cuenta que vas hacia el {rumbo}."],
-      "frases_prensa_se_va": ["El helicóptero de la prensa se retira: la persecución ha terminado."],
-      "noticias_persecucion": ["Persecución en directo por {barrio}: la policía tuvo que dejarlo.", "Canal Bravo emitió en directo una persecución por {barrio}."],
-      "frases_medico_llega": ["Llega un helicóptero médico y se posa cerca de {nombre}."],
-      "frases_medico_se_va": ["El helicóptero médico despega con el herido hacia el hospital."],
-      "noticias_medico": ["Un helicóptero médico atendió a una persona herida en {barrio}."],
-      "noticias_fuego": ["Un incendio se extiende por {barrio}. Los bomberos piden que nadie se acerque."],
-      "noticias_mina": ["Una explosión en {barrio}: la policía habla de un artefacto incendiario."],
-      "noticias_negocio": ["{nombre} se queda con {negocio}. Dicen que lleva años ahorrando."],
-      "noticias_estudio": ["{nombre} termina sus estudios y lo celebra con los amigos."],
-      "noticias_mercado": ["Se vende de segunda mano un {modelo} en {sitio}: los compradores hacen cola."],
-      "noticias_guerra": ["La guerra por {barrio} sigue abierta: nadie da su brazo a torcer."]
+      "frases_marcada": [
+        "Esta partida queda marcada con trucos: desde ahora no gana logros."
+      ],
+      "frases_prensa_llega": [
+        "Se oye un helicóptero de la tele por encima: Canal Bravo sigue la persecución en directo.",
+        "Un helicóptero de la prensa se pone encima de la persecución. Te están sacando en directo."
+      ],
+      "frases_prensa_directo": [
+        "En la radio de un coche: «Seguimos en directo la persecución por {barrio}».",
+        "El helicóptero de la tele baja un poco: «{barrio}, la persecución sigue».",
+        "Desde el aire, el reportero cuenta que vas hacia el {rumbo}."
+      ],
+      "frases_prensa_se_va": [
+        "El helicóptero de la prensa se retira: la persecución ha terminado."
+      ],
+      "noticias_persecucion": [
+        "Persecución en directo por {barrio}: la policía tuvo que dejarlo.",
+        "Canal Bravo emitió en directo una persecución por {barrio}."
+      ],
+      "frases_medico_llega": [
+        "Llega un helicóptero médico y se posa cerca de {nombre}."
+      ],
+      "frases_medico_se_va": [
+        "El helicóptero médico despega con el herido hacia el hospital."
+      ],
+      "noticias_medico": [
+        "Un helicóptero médico atendió a una persona herida en {barrio}."
+      ],
+      "noticias_fuego": [
+        "Un incendio se extiende por {barrio}. Los bomberos piden que nadie se acerque."
+      ],
+      "noticias_mina": [
+        "Una explosión en {barrio}: la policía habla de un artefacto incendiario."
+      ],
+      "noticias_negocio": [
+        "{nombre} se queda con {negocio}. Dicen que lleva años ahorrando."
+      ],
+      "noticias_estudio": [
+        "{nombre} termina sus estudios y lo celebra con los amigos."
+      ],
+      "noticias_mercado": [
+        "Se vende de segunda mano un {modelo} en {sitio}: los compradores hacen cola."
+      ],
+      "noticias_guerra": [
+        "La guerra por {barrio} sigue abierta: nadie da su brazo a torcer."
+      ]
     }
   ],
   "categorias_trucos": [
-    {"id": "dinero", "nombre": "Dinero y objetos", "ayuda": "Dinero en mano o en el banco, armas, munición, botiquines, la mochila y lo que recoges del suelo."},
-    {"id": "salud", "nombre": "Salud, cuerpo y habilidades", "ayuda": "Curarte, el hambre y el sueño, no recibir daño, la concentración, el Espíritu, crecer con cada baja y tus estadísticas."},
-    {"id": "policia", "nombre": "Policía y antecedentes", "ayuda": "La búsqueda, las estrellas, que no te detengan, los antecedentes, las patrullas, el helicóptero y los vetos de los locales."},
-    {"id": "combate", "nombre": "Combate y gente", "ayuda": "Disparos que vuelven, enemigos que caen al tocarlos, armas desde el vehículo, minas, el lanzallamas y el extintor, y la gente de alrededor."},
-    {"id": "vehiculos", "nombre": "Vehículos", "ayuda": "Reparar, combustible, traer cualquier vehículo, volar con cualquiera, entrar en cualquiera, pilotos del GPS para barcos y aviones y el mercado de segunda mano."},
-    {"id": "mundo", "nombre": "Mundo, tiempo y viajes", "ayuda": "Ir a cualquier sitio al momento, la hora, la lluvia, el tipo de día, la velocidad del mundo y hacer que pase algo."},
-    {"id": "propiedades", "nombre": "Propiedades, negocios y bandas", "ayuda": "Casas y negocios, la tienda de campaña, negocios a plazos y que se gestionen solos, barrios y guerras de bandas."},
-    {"id": "estudios", "nombre": "Estudios", "ayuda": "Estudiar sin esperar al día siguiente, entrar en cualquier academia y empezar de nuevo conservando lo estudiado."},
-    {"id": "ciudad", "nombre": "Una ciudad más viva", "ayuda": "Noticias de lo que pasa en tu partida, helicópteros de la prensa y médicos, incendios que se extienden y personajes que viven su vida."}
+    {
+      "id": "dinero",
+      "nombre": "Dinero y objetos",
+      "ayuda": "Dinero en mano o en el banco, armas, munición, botiquines, la mochila y lo que recoges del suelo."
+    },
+    {
+      "id": "salud",
+      "nombre": "Salud, cuerpo y habilidades",
+      "ayuda": "Curarte, el hambre y el sueño, no recibir daño, la concentración, el Espíritu, crecer con cada baja y tus estadísticas."
+    },
+    {
+      "id": "policia",
+      "nombre": "Policía y antecedentes",
+      "ayuda": "La búsqueda, las estrellas, que no te detengan, los antecedentes, las patrullas, el helicóptero y los vetos de los locales."
+    },
+    {
+      "id": "combate",
+      "nombre": "Combate y gente",
+      "ayuda": "Disparos que vuelven, enemigos que caen al tocarlos, armas desde el vehículo, minas, el lanzallamas y el extintor, y la gente de alrededor."
+    },
+    {
+      "id": "vehiculos",
+      "nombre": "Vehículos",
+      "ayuda": "Reparar, combustible, traer cualquier vehículo, volar con cualquiera, entrar en cualquiera, pilotos del GPS para barcos y aviones y el mercado de segunda mano."
+    },
+    {
+      "id": "mundo",
+      "nombre": "Mundo, tiempo y viajes",
+      "ayuda": "Ir a cualquier sitio al momento, la hora, la lluvia, el tipo de día, la velocidad del mundo y hacer que pase algo."
+    },
+    {
+      "id": "propiedades",
+      "nombre": "Propiedades, negocios y bandas",
+      "ayuda": "Casas y negocios, la tienda de campaña, negocios a plazos y que se gestionen solos, barrios y guerras de bandas."
+    },
+    {
+      "id": "estudios",
+      "nombre": "Estudios",
+      "ayuda": "Estudiar sin esperar al día siguiente, entrar en cualquier academia y empezar de nuevo conservando lo estudiado."
+    },
+    {
+      "id": "ciudad",
+      "nombre": "Una ciudad más viva",
+      "ayuda": "Noticias de lo que pasa en tu partida, helicópteros de la prensa y médicos, incendios que se extienden y personajes que viven su vida."
+    }
   ],
   "trucos": [
-    {"id": "dar_dinero", "categoria": "dinero", "tipo": "accion", "cantidad": 10000, "donde": "amigos", "nombre": "Dar dinero en mano", "ayuda": "Te da al momento la cantidad que dice, en efectivo."},
-    {"id": "dar_banco", "categoria": "dinero", "tipo": "accion", "cantidad": 50000, "donde": "amigos", "nombre": "Ingresar dinero en tu cuenta del banco", "ayuda": "Suma al momento esa cantidad a lo que tienes en el banco."},
-    {"id": "soltar_maletin", "categoria": "dinero", "tipo": "accion", "cantidad": 1000, "donde": "amigos", "nombre": "Un maletín con dinero a tus pies", "ayuda": "Cae a tu lado un maletín con dinero. Lo recoges con Intro, como cualquier dinero del suelo."},
-    {"id": "dar_arma", "categoria": "dinero", "tipo": "menu", "cantidad": 200, "donde": "amigos", "nombre": "Darte un arma con su munición", "ayuda": "Elige un arma de la lista: la tienes al momento, en la mano y con munición de reserva."},
-    {"id": "todas_las_armas", "categoria": "dinero", "tipo": "accion", "cantidad": 200, "donde": "amigos", "nombre": "Todas las armas", "ayuda": "Te da todas las armas del juego que aún no tienes, con munición. No incluye las minas, el lanzallamas ni el extintor, que tienen sus propios trucos."},
-    {"id": "llenar_municion", "categoria": "dinero", "tipo": "accion", "cantidad": 200, "donde": "personaje", "nombre": "Llenar la munición de tus armas", "ayuda": "Llena el cargador de cada arma que llevas y le suma munición de reserva."},
-    {"id": "dar_botiquines", "categoria": "dinero", "tipo": "accion", "cantidad": 5, "donde": "amigos", "nombre": "Darte botiquines", "ayuda": "Te da esa cantidad de botiquines. Se usan con la Z."},
-    {"id": "dar_ganzuas", "categoria": "dinero", "tipo": "accion", "cantidad": 5, "donde": "amigos", "nombre": "Darte ganzúas", "ayuda": "Te da esa cantidad de juegos de ganzúas para abrir coches."},
-    {"id": "dar_chaleco", "categoria": "dinero", "tipo": "accion", "donde": "amigos", "nombre": "Ponerte un chaleco antibalas nuevo", "ayuda": "Tu blindaje vuelve a cien."},
-    {"id": "mochila_grande", "categoria": "dinero", "tipo": "accion", "donde": "amigos", "nombre": "Darte la mochila grande", "ayuda": "Te da la mochila grande, con más sitio, como si la hubieras comprado."},
-    {"id": "dar_objeto_valor", "categoria": "dinero", "tipo": "menu", "donde": "amigos", "nombre": "Meter un objeto de valor en la mochila", "ayuda": "Elige uno de la lista y va a tu mochila, si cabe. Se vende en las casas de empeños."},
-    {"id": "dar_sustancias", "categoria": "dinero", "tipo": "menu", "cantidad": 5, "donde": "amigos", "nombre": "Darte sustancias", "ayuda": "Solo con el contenido para adultos. Elige una sustancia de la lista y te da esa cantidad."},
-    {"id": "limpiar_robados", "categoria": "dinero", "tipo": "accion", "donde": "amigos", "nombre": "Que nada de tu mochila conste como robado", "ayuda": "Lo que llevas en la mochila deja de estar marcado como robado: no te lo quitan si te detienen y se vende como algo tuyo."},
-    {"id": "municion_infinita", "categoria": "dinero", "tipo": "interruptor", "donde": "personaje", "nombre": "Munición infinita", "ayuda": "Disparas sin gastar balas con cualquier arma de fuego que tengas, aunque el cargador esté a cero. No te da armas."},
-    {"id": "explosivos_infinitos", "categoria": "dinero", "tipo": "interruptor", "donde": "amigos", "nombre": "Explosivos infinitos", "ayuda": "Las granadas, los cócteles molotov, los cohetes y las minas que tienes no se gastan al usarlos."},
-    {"id": "municion_a_dinero", "categoria": "dinero", "tipo": "interruptor", "donde": "amigos", "nombre": "La munición que recoges se cobra en dinero", "ayuda": "Con la munición o los explosivos infinitos puestos, la munición de esa arma que recoges del suelo no te sirve, así que se cobra: cada unidad, a lo que vale en la armería. No paga lo que compras ni lo que sacas del armario."},
-    {"id": "mochila_ilimitada", "categoria": "dinero", "tipo": "interruptor", "donde": "personaje", "nombre": "Mochila sin límite", "ayuda": "En la mochila cabe todo lo que recojas. Al quitarlo conservas lo que llevas, pero no cabe nada más hasta que haya sitio."},
-    {"id": "recoger_todo", "categoria": "dinero", "tipo": "interruptor", "donde": "amigos", "nombre": "Recoger al momento todo lo suelto del mapa", "ayuda": "Recoges solo, estés donde estés, el dinero, la munición, las armas, los objetos de valor, los objetos de colección y los de las misiones que haya sueltos en la localidad, a pie o en un vehículo. Con la mochila llena, los objetos de valor se quedan en el suelo."},
-    {"id": "conservar_inventario", "categoria": "dinero", "tipo": "interruptor", "donde": "amigos", "nombre": "Conservar lo que llevas si te detienen", "ayuda": "Si te detienen no te quitan las armas, la munición, el chaleco, la mercancía ni lo robado de la mochila. Las multas y las penas siguen contando."},
-
-    {"id": "curar", "categoria": "salud", "tipo": "accion", "donde": "servidor", "nombre": "Curarte del todo", "ayuda": "Salud al máximo, chaleco nuevo, concentración llena, ánimo alto, las fuerzas y el aire para nadar, y sin lesiones."},
-    {"id": "llenar_necesidades", "categoria": "salud", "tipo": "accion", "donde": "servidor", "nombre": "Quitarte el hambre, la sed, el sueño y la suciedad", "ayuda": "Con la vida realista: te deja como recién comido, bebido, dormido y duchado."},
-    {"id": "invencible", "categoria": "salud", "tipo": "interruptor", "donde": "personaje", "nombre": "No recibir daño", "ayuda": "Nada te quita salud: ni disparos, ni golpes, ni caídas, ni el fuego. Es como la asistencia de Opciones, pero solo en esta partida y cuenta como truco."},
-    {"id": "sin_necesidades", "categoria": "salud", "tipo": "interruptor", "donde": "servidor", "nombre": "Sin hambre, sed ni sueño", "ayuda": "Con la vida realista, nunca tienes hambre, sed ni sueño. La suciedad sigue como siempre."},
-    {"id": "concentracion_infinita", "categoria": "salud", "tipo": "interruptor", "donde": "solo", "nombre": "Concentración infinita para el tiempo lento", "ayuda": "La concentración se queda al cien por cien: el tiempo lento, con Retroceso, dura lo que quieras. Con amigos conectados no hay tiempo lento."},
-    {"id": "espiritu_vampiro", "categoria": "salud", "tipo": "interruptor", "donde": "amigos", "nombre": "Espíritu vampírico: el daño que haces te llena el Espíritu", "ayuda": "El daño que haces a tus enemigos o a tu rival del gimnasio se suma a tu Espíritu, de cero a cien. No cura ni baja nunca, y se guarda con la partida. La V te dice cuánto llevas. No cuenta lo que haces a civiles, aliados ni caídos."},
-    {"id": "espiritu_letal", "categoria": "salud", "tipo": "interruptor", "donde": "amigos", "nombre": "Espíritu a cien: derribar de un golpe", "ayuda": "Con tu Espíritu a cien, cualquier golpe o disparo que acierte derriba al enemigo o al rival del gimnasio, con cualquier arma, a pie o desde un vehículo. El Espíritu no se gasta. Se llena con el Espíritu vampírico."},
-    {"id": "crecer_con_bajas", "categoria": "salud", "tipo": "interruptor", "donde": "amigos", "nombre": "Crecer con cada enemigo abatido", "ayuda": "Cada enemigo que abates te da más daño en tus golpes y disparos, más salud máxima y práctica en todas tus habilidades. Lo ganado se guarda; al quitarlo, el daño y la salud de más quedan en suspenso hasta que lo vuelvas a poner."},
-    {"id": "comer_saciado", "categoria": "salud", "tipo": "interruptor", "donde": "amigos", "nombre": "Crecer comiendo sin hambre", "ayuda": "Cada comida que tomas sin tener hambre te da algo más de daño, de salud máxima y de práctica en tus habilidades, como el truco de las bajas. Lo ganado se guarda."},
-    {"id": "max_habilidades", "categoria": "salud", "tipo": "accion", "donde": "amigos", "nombre": "Todas las habilidades al máximo", "ayuda": "Conducción, puntería, resistencia, pesca y las demás suben al nivel diez, y la práctica de cocina al cien."},
-    {"id": "habilidades", "categoria": "salud", "tipo": "menu", "donde": "amigos", "nombre": "Poner el nivel de cada habilidad", "ayuda": "La lista de tus habilidades: cambia el nivel de cada una, de cero a diez, con las flechas izquierda y derecha."},
-    {"id": "estadisticas", "categoria": "salud", "tipo": "menu", "donde": "amigos", "nombre": "Cambiar tus estadísticas", "ayuda": "Salud máxima, blindaje, concentración, ánimo, prestigio, fama, puntos del carné, práctica de cocina y gente de tu banda: cada una se cambia con las flechas izquierda y derecha."},
-    {"id": "adoptar_perro", "categoria": "salud", "tipo": "accion", "donde": "amigos", "nombre": "Adoptar un perro que ya te quiere", "ayuda": "Si no tienes perro, adoptas uno; si lo tienes, le quita el hambre y le sube la confianza al máximo. Viene a tu lado."},
-    {"id": "guardaespaldas", "categoria": "salud", "tipo": "menu", "cantidad": 2, "donde": "amigos", "nombre": "Guardaespaldas", "ayuda": "Cuántos guardaespaldas te acompañan, sin pagarles. Se cambia con las flechas izquierda y derecha."},
-
-    {"id": "quitar_busqueda", "categoria": "policia", "tipo": "accion", "donde": "amigos", "nombre": "Que la policía deje de buscarte", "ayuda": "Te quita todas las estrellas al momento."},
-    {"id": "poner_estrellas", "categoria": "policia", "tipo": "menu", "donde": "solo", "nombre": "Poner el nivel de búsqueda", "ayuda": "Elige de cero a cinco estrellas. Para practicar huidas."},
-    {"id": "sin_busqueda", "categoria": "policia", "tipo": "interruptor", "donde": "amigos", "nombre": "La policía no te busca", "ayuda": "Hagas lo que hagas, no te sube la búsqueda. Al ponerlo, se te quita la que tengas."},
-    {"id": "no_detienen", "categoria": "policia", "tipo": "interruptor", "donde": "amigos", "nombre": "No te detienen", "ayuda": "Si la policía te iba a detener, se le escapa: te sueltan, sin multa y sin quitarte nada, y deja de buscarte."},
-    {"id": "borrar_antecedentes", "categoria": "policia", "tipo": "accion", "donde": "amigos", "nombre": "Borrar tus antecedentes penales", "ayuda": "Tu ficha queda limpia: sin antecedentes, sin sospechas de Hacienda ni dinero negro apuntado, y sin cargos por helicópteros. Las estadísticas de toda la partida no se borran."},
-    {"id": "antecedentes_comisaria", "categoria": "policia", "tipo": "interruptor", "donde": "amigos", "nombre": "Poder borrar los antecedentes en una comisaría", "ayuda": "Añade en las comisarías una opción para borrar tus antecedentes. Nunca se borran solos: lo decides tú, en el mostrador."},
-    {"id": "llamar_patrulla", "categoria": "policia", "tipo": "accion", "donde": "solo", "nombre": "Que venga una patrulla", "ayuda": "Una patrulla de la policía llega hasta donde estás."},
-    {"id": "llamar_helicoptero", "categoria": "policia", "tipo": "accion", "donde": "solo", "nombre": "Que venga el helicóptero de la policía", "ayuda": "Te pone el nivel de búsqueda más alto y llega el helicóptero, para practicar a esconderte de él."},
-    {"id": "quitar_helicoptero", "categoria": "policia", "tipo": "accion", "donde": "solo", "nombre": "Que se vaya el helicóptero de la policía", "ayuda": "El helicóptero que te sigue se marcha."},
-    {"id": "atropellos_letales", "categoria": "policia", "tipo": "interruptor", "donde": "amigos", "nombre": "Atropellos que derriban a enemigos y policías", "ayuda": "Un golpe con el vehículo derriba al momento a un enemigo, un pandillero o un policía. A tu gente no la atropellas. Atropellar a un policía sigue siendo un delito."},
-    {"id": "limpiar_vetos", "categoria": "policia", "tipo": "accion", "donde": "solo", "nombre": "Que te vuelvan a abrir los locales que atracaste", "ayuda": "Los locales y bancos que atracaste olvidan lo que pasó y te vuelven a atender; también los proveedores que no querían saber nada de ti."},
-
-    {"id": "eliminar_al_contacto", "categoria": "combate", "tipo": "interruptor", "donde": "amigos", "nombre": "Derribar a los enemigos al tocarlos", "ayuda": "A pie, cualquier enemigo que quiera atacarte cae en cuanto está a dos metros. No toca a la gente de la calle ni a los tuyos."},
-    {"id": "devolver_disparos", "categoria": "combate", "tipo": "interruptor", "donde": "amigos", "nombre": "Los disparos vuelven a quien te los dispara", "ayuda": "Cada disparo de un enemigo hacia ti o hacia tu vehículo vuelve al tirador, acierte o no. Los golpes cuerpo a cuerpo y las explosiones no cambian."},
-    {"id": "armas_desde_vehiculo", "categoria": "combate", "tipo": "interruptor", "donde": "amigos", "nombre": "Usar cualquier arma desde un vehículo", "ayuda": "Desde cualquier vehículo, de tierra, de agua o de aire, puedes usar con Control también las armas cuerpo a cuerpo, el lanzallamas, el extintor y las minas. La I elige el arma y la Q fija el objetivo."},
-    {"id": "armas_gimnasio", "categoria": "combate", "tipo": "interruptor", "donde": "amigos", "nombre": "Armas en los combates del gimnasio", "ayuda": "En los combates del gimnasio, que son a puñetazos, puedes elegir y usar las armas que ya tienes. El rival, la victoria y el premio son los de siempre."},
-    {"id": "vehiculos_aliados", "categoria": "combate", "tipo": "interruptor", "donde": "solo", "nombre": "Los vehículos vacíos embisten a tus enemigos", "ayuda": "Los vehículos aparcados y vacíos de alrededor arrancan solos y embisten a los enemigos que te atacan. Nunca los ocupados ni los de una misión. Al quitarlo, se paran."},
-    {"id": "categorias_objetivo", "categoria": "combate", "tipo": "interruptor", "donde": "servidor", "nombre": "Elegir qué fija la Q", "ayuda": "La Q recorre solo la categoría que elijas debajo: enemigos, objetivos de la misión, personas, vehículos u objetos. Con objetos, la Q marca el siguiente en el GPS."},
-    {"id": "elegir_categoria_objetivo", "categoria": "combate", "tipo": "menu", "donde": "servidor", "nombre": "Categoría de la Q", "ayuda": "Elige con Intro qué recorre la Q mientras está puesto el truco de elegir qué fija la Q."},
-    {"id": "categorias_atraco", "categoria": "combate", "tipo": "interruptor", "donde": "amigos", "nombre": "Elegir a quién atracas con la E", "ayuda": "La E atraca a quien está a tu lado según la categoría que elijas debajo: peatones, cualquiera, enemigos, policías, pandilleros, objetivos de la misión o los tuyos. La distancia y tener un arma en la mano siguen haciendo falta."},
-    {"id": "elegir_categoria_atraco", "categoria": "combate", "tipo": "menu", "donde": "amigos", "nombre": "A quién atraca la E", "ayuda": "Elige con Intro a quién atraca la E mientras está puesto el truco de elegir a quién atracas."},
-    {"id": "minas", "categoria": "combate", "tipo": "interruptor", "donde": "solo", "nombre": "Minas incendiarias en la armería", "ayuda": "Las armerías venden minas incendiarias. Con la mina en la mano, Espacio la deja a tus pies, o Control desde un vehículo. Se arma al segundo; tú, tu vehículo y tu gente no la pisáis, pero cualquier otro sí, y la explosión prende fuego. Si alguien te ve ponerla, es un delito. Al quitar el truco, las minas puestas se quedan quietas sin estallar."},
-    {"id": "minas_vehiculos", "categoria": "combate", "tipo": "interruptor", "donde": "solo", "nombre": "Pegar las minas a un vehículo", "ayuda": "Con las minas puestas, la mina se pega al vehículo más cercano a doce metros que no sea el tuyo y viaja con él. Estalla cuando otro lo mueve o alguien se acerca."},
-    {"id": "minas_teletransporte", "categoria": "combate", "tipo": "interruptor", "donde": "solo", "nombre": "Minas que buscan a un enemigo", "ayuda": "Con las minas puestas, una mina armada busca a un enemigo que quiera atacarte en toda la localidad, aparece a sus pies y estalla. No elige a la gente de la calle, a los tuyos ni a la policía."},
-    {"id": "armas_incendio", "categoria": "combate", "tipo": "interruptor", "donde": "solo", "nombre": "Lanzallamas y extintor en la armería", "ayuda": "Las armerías venden un lanzallamas y un extintor. Espacio los usa a pie; desde un vehículo, Control, con el truco de usar cualquier arma desde un vehículo. El lanzallamas quema a quien tienes delante y puede prender fuego; el extintor apaga los fuegos y los vehículos que arden cerca de ti, y no hace daño a nadie. R recarga el lanzallamas."},
-    {"id": "eliminar_hostiles", "categoria": "combate", "tipo": "accion", "donde": "solo", "nombre": "Quitar a todos los enemigos de la localidad", "ayuda": "Desaparecen todos los que te atacan en la localidad, menos la policía, tus aliados y tu perro."},
-    {"id": "pacificar", "categoria": "combate", "tipo": "accion", "donde": "solo", "nombre": "Que se calmen los que te atacan", "ayuda": "Los enemigos y pandilleros de alrededor dejan de atacarte y se quedan quietos. Para la policía, quita la búsqueda."},
-    {"id": "personas_cercanas", "categoria": "combate", "tipo": "menu", "donde": "solo", "nombre": "La gente de alrededor", "ayuda": "La gente que tienes cerca, de la más cercana a la más lejana. Con Intro sobre una: curarla, traerla a tu lado, que te ataque, que se calme, derribarla o que se vaya."},
-    {"id": "hacer_aparecer", "categoria": "combate", "tipo": "menu", "donde": "solo", "nombre": "Hacer aparecer gente", "ayuda": "Enemigos, pandilleros, policías, aliados, gente de la calle o un perro, cerca de ti o llegando en un vehículo. La cantidad se cambia con las flechas izquierda y derecha."},
-    {"id": "quitar_caidos", "categoria": "combate", "tipo": "accion", "donde": "solo", "nombre": "Quitar a los caídos", "ayuda": "Se retiran todas las personas caídas de la localidad."},
-    {"id": "despejar_civiles", "categoria": "combate", "tipo": "accion", "donde": "solo", "nombre": "Vaciar la calle de gente", "ayuda": "La gente de la calle de la localidad se va. Vuelve poco a poco, como siempre."},
-
-    {"id": "reparar_vehiculo", "categoria": "vehiculos", "tipo": "accion", "donde": "servidor", "nombre": "Reparar tu vehículo", "ayuda": "El vehículo en el que vas, o el último que dejaste, queda como nuevo: apaga el fuego y cambia la rueda pinchada."},
-    {"id": "llenar_combustible", "categoria": "vehiculos", "tipo": "accion", "donde": "servidor", "nombre": "Llenar el depósito", "ayuda": "Llena el depósito del vehículo en el que vas, o el queroseno si vuela."},
-    {"id": "quitar_averias", "categoria": "vehiculos", "tipo": "accion", "donde": "servidor", "nombre": "Pasar la revisión y quitar las averías", "ayuda": "Tu vehículo queda revisado y sin averías, como si lo hubieras llevado al taller."},
-    {"id": "mejoras_al_maximo", "categoria": "vehiculos", "tipo": "accion", "donde": "amigos", "nombre": "Todas las mejoras del taller al máximo", "ayuda": "El vehículo en el que vas recibe todas las mejoras del taller en su nivel más alto."},
-    {"id": "traer_vehiculo", "categoria": "vehiculos", "tipo": "menu", "donde": "amigos", "nombre": "Traer cualquier vehículo", "ayuda": "Elige un modelo de la lista: aparece a tu lado, abierto y tuyo. En el mar, solo barcos y aparatos que vuelan."},
-    {"id": "vehiculos_cercanos", "categoria": "vehiculos", "tipo": "menu", "donde": "solo", "nombre": "Los vehículos de alrededor", "ayuda": "Los vehículos que tienes cerca. Con Intro sobre uno: subirte, traerlo a tu lado, hacerlo tuyo, repararlo, hacerlo explotar o quitarlo."},
-    {"id": "ajustar_vehiculo", "categoria": "vehiculos", "tipo": "menu", "donde": "amigos", "nombre": "Ajustar tu vehículo", "ayuda": "La velocidad máxima, la aceleración, la frenada y la resistencia del vehículo en el que vas, solo de ese. Se cambian con las flechas izquierda y derecha."},
-    {"id": "hacer_mio", "categoria": "vehiculos", "tipo": "accion", "donde": "amigos", "nombre": "Hacer tuyo el vehículo", "ayuda": "El vehículo en el que vas, o el que tengas fijado con la Q, pasa a ser tuyo y sale en Mis vehículos."},
-    {"id": "explotar_fijado", "categoria": "vehiculos", "tipo": "accion", "donde": "solo", "nombre": "Hacer explotar el vehículo fijado", "ayuda": "El vehículo que tienes fijado con la Q revienta. No vale con el tuyo."},
-    {"id": "limpiar_trafico", "categoria": "vehiculos", "tipo": "accion", "donde": "solo", "nombre": "Vaciar las calles de tráfico", "ayuda": "Desaparecen los vehículos de la localidad que no son tuyos ni de una misión. El tráfico vuelve poco a poco."},
-    {"id": "vender_vehiculo", "categoria": "vehiculos", "tipo": "accion", "donde": "solo", "nombre": "Convertir en dinero el vehículo en el que vas", "ayuda": "El vehículo desaparece y te pagan lo que dice la ficha de su modelo, por el porcentaje de los ajustes, sin descontar los golpes. Vale cualquiera, también uno de la policía o de emergencias. Te deja a pie y a salvo."},
-    {"id": "vehiculo_indestructible", "categoria": "vehiculos", "tipo": "interruptor", "donde": "personaje", "nombre": "Tu vehículo no se rompe", "ayuda": "El vehículo en el que vas no recibe daño, no se pincha y no arde. Al subir a otro, también vale para él."},
-    {"id": "combustible_infinito", "categoria": "vehiculos", "tipo": "interruptor", "donde": "servidor", "nombre": "Combustible infinito", "ayuda": "El vehículo en el que vas no gasta combustible ni queroseno."},
-    {"id": "volar_con_cualquiera", "categoria": "vehiculos", "tipo": "interruptor", "donde": "solo", "nombre": "Volar con cualquier vehículo", "ayuda": "El coche, la moto o el barco en el que vas se maneja como un aparato que vuela mientras vas en él. Al bajarte vuelve a ser lo que era; si lo quitas en el aire, aterriza."},
-    {"id": "entrar_en_cualquiera", "categoria": "vehiculos", "tipo": "interruptor", "donde": "solo", "nombre": "La F te sube al vehículo fijado, esté donde esté", "ayuda": "Con un vehículo fijado con la Q, la F te sube a él aunque esté lejos, cerrado, ocupado, en marcha o en el aire. Sin ninguno fijado, la F hace lo de siempre."},
-    {"id": "edificios_desde_vehiculo", "categoria": "vehiculos", "tipo": "interruptor", "donde": "servidor", "nombre": "Entrar en los sitios sin bajarte del vehículo", "ayuda": "Intro junto a una entrada abre el sitio sin bajarte, aunque vayas en marcha o volando. Al salir sigues en el mismo vehículo. Las horas, la propiedad y lo demás se respetan."},
-    {"id": "piloto_barcos", "categoria": "vehiculos", "tipo": "interruptor", "donde": "servidor", "nombre": "Piloto del GPS para barcos", "ayuda": "Con el piloto del GPS puesto con la Y y un destino marcado, el barco navega solo hasta él rodeando la tierra. Las flechas y Espacio te devuelven el mando."},
-    {"id": "piloto_aviones", "categoria": "vehiculos", "tipo": "interruptor", "donde": "servidor", "nombre": "Piloto del GPS para aparatos que vuelan", "ayuda": "Con el piloto del GPS puesto con la Y y un destino marcado, el helicóptero o la avioneta, ya en el aire, vuela solo hasta él y se para encima. Para aterrizar, la F, como siempre. Las flechas te devuelven el mando."},
-    {"id": "mercado_vehiculos", "categoria": "vehiculos", "tipo": "interruptor", "donde": "solo", "nombre": "Mercado de vehículos de segunda mano", "ayuda": "Los desguaces y los concesionarios compran tu vehículo entero, sin desguazarlo, y venden vehículos de segunda mano, más baratos y con algún golpe. Lo que vendes vuelve a la venta, y la gente de la ciudad también compra: cada día cambian los que hay."},
-
-    {"id": "ir_al_gps", "categoria": "mundo", "tipo": "accion", "donde": "servidor", "nombre": "Ir al momento al destino del GPS o al objetivo fijado", "ayuda": "Te lleva al instante a lo que tienes fijado con la Q o, si no hay nada, al destino del GPS. Si vas en un vehículo y allí cabe, vas con él."},
-    {"id": "ir_a_lugar", "categoria": "mundo", "tipo": "menu", "donde": "servidor", "nombre": "Ir al momento a cualquier lugar", "ayuda": "Los lugares de cada localidad, por grupos: Intro te lleva allí al instante, también a otra localidad."},
-    {"id": "teletransporte_u", "categoria": "mundo", "tipo": "interruptor", "donde": "servidor", "nombre": "La U te lleva al momento en vez de caminar", "ayuda": "A pie, la U te lleva al instante al enemigo fijado con la Q o, si no hay ninguno, al destino del GPS, en vez de caminar sola. Al volante, la U es la de siempre."},
-    {"id": "poner_hora", "categoria": "mundo", "tipo": "menu", "donde": "personaje", "nombre": "Poner la hora", "ayuda": "Elige la hora del día con las flechas izquierda y derecha y confírmala con Intro. El día no cambia."},
-    {"id": "pasar_horas", "categoria": "mundo", "tipo": "menu", "donde": "solo", "nombre": "Hacer pasar unas horas", "ayuda": "Elige cuántas horas pasan, de una a veinticuatro, y confírmalo con Intro. Pasan como si esperaras: el hambre, los negocios y lo demás siguen."},
-    {"id": "cambiar_lluvia", "categoria": "mundo", "tipo": "accion", "donde": "solo", "nombre": "Que llueva o que pare de llover", "ayuda": "Si llueve, para; si no llueve, empieza a llover."},
-    {"id": "tipo_de_dia", "categoria": "mundo", "tipo": "menu", "donde": "solo", "nombre": "Cambiar el tipo de día", "ayuda": "Rebajas, mercado, fiesta, huelga y los demás días especiales: el que elijas vale para hoy."},
-    {"id": "velocidad_mundo", "categoria": "mundo", "tipo": "interruptor", "donde": "solo", "nombre": "Velocidad del mundo", "ayuda": "Todo el juego va a la velocidad que elijas debajo, más despacio o más deprisa, sin gastar concentración. El tiempo lento de Retroceso se suma. Con amigos conectados no se puede."},
-    {"id": "ajustar_velocidad", "categoria": "mundo", "tipo": "menu", "donde": "solo", "nombre": "A qué velocidad va el mundo", "ayuda": "Cámbiala con las flechas izquierda y derecha, de diez en diez. Solo cuenta con el truco de la velocidad del mundo puesto."},
-    {"id": "provocar_suceso", "categoria": "mundo", "tipo": "menu", "donde": "solo", "nombre": "Hacer que pase algo", "ayuda": "Un atraco en la calle, una pelea de bandas, un maletín perdido, una persecución, una guerra de barrio, un atraco a un local o a un banco, una ambulancia, un contrato o un encargo de coche, ahora mismo y cerca de ti."},
-
-    {"id": "todas_las_propiedades", "categoria": "propiedades", "tipo": "accion", "donde": "solo", "nombre": "Todas las casas y negocios", "ayuda": "Todas las casas y negocios del juego pasan a ser tuyos."},
-    {"id": "conquistar_barrio", "categoria": "propiedades", "tipo": "accion", "donde": "solo", "nombre": "Quedarte con el barrio en el que estás", "ayuda": "El barrio en el que estás pasa a ser tuyo y te paga cada medianoche."},
-    {"id": "conquistar_todos", "categoria": "propiedades", "tipo": "accion", "donde": "solo", "nombre": "Quedarte con todos los barrios", "ayuda": "Todos los barrios de las ciudades pasan a ser tuyos."},
-    {"id": "llamar_banda", "categoria": "propiedades", "tipo": "accion", "cantidad": 4, "donde": "amigos", "nombre": "Llamar a tu banda", "ayuda": "Si no tienes banda, te da una con esa gente y te la trae; si la tienes, viene a tu lado."},
-    {"id": "reputacion_bandas", "categoria": "propiedades", "tipo": "menu", "donde": "solo", "nombre": "Cómo te ven las bandas", "ayuda": "Cambia con las flechas izquierda y derecha lo que piensa de ti cada banda, de menos cien a cien, o todas a la vez."},
-    {"id": "guerras_persistentes", "categoria": "propiedades", "tipo": "interruptor", "donde": "solo", "nombre": "Las guerras de bandas no se pierden al irte", "ayuda": "Si te vas del barrio, cambias de localidad o te detienen en mitad de una guerra de barrio, la guerra no se pierde: se reanuda al volver. Solo pierdes si te abate uno de la banda."},
-    {"id": "territorios_protegidos", "categoria": "propiedades", "tipo": "interruptor", "donde": "solo", "nombre": "No perder tus barrios", "ayuda": "Los plazos, la ausencia y las defensas fallidas no te quitan los barrios conquistados. Solo los pierdes si caes en una defensa a manos de una banda. Devolverlos por tu cuenta sigue pudiéndose."},
-    {"id": "negocios_sin_prestigio", "categoria": "propiedades", "tipo": "interruptor", "donde": "amigos", "nombre": "Mejorar los negocios sin prestigio", "ayuda": "Las mejoras de tus negocios no piden prestigio entre los vecinos. Los títulos, el coste y el nivel máximo siguen igual."},
-    {"id": "negocios_a_plazos", "categoria": "propiedades", "tipo": "interruptor", "donde": "solo", "nombre": "Comprar negocios a plazos y sin entrada", "ayuda": "En cada negocio en venta aparece la opción de comprarlo a plazos, sin pagar nada al principio y con un pequeño recargo. Cada medianoche lo que te dan tus negocios, tu efectivo y tu cuenta van a pagar lo que debes hasta saldarlo. Lo firmado se sigue debiendo aunque quites el truco."},
-    {"id": "personal_automatico", "categoria": "propiedades", "tipo": "interruptor", "donde": "amigos", "nombre": "Contratar solo al personal de tus negocios", "ayuda": "Cada medianoche se completa la plantilla de tus negocios hasta lo que admite su nivel. Los sueldos son los de siempre."},
-    {"id": "mejoras_automaticas", "categoria": "propiedades", "tipo": "interruptor", "donde": "amigos", "nombre": "Mejorar solos tus negocios con lo que ganan", "ayuda": "Cada medianoche, después de las deudas, el dinero que llevas paga la siguiente mejora que se pueda hacer en tus negocios, hasta tenerlos todos al máximo."},
-    {"id": "ultima_casa_y_tienda", "categoria": "propiedades", "tipo": "interruptor", "donde": "solo", "nombre": "Alquilar la última casa y llevar una tienda de campaña", "ayuda": "Puedes alquilar tu última casa libre, y tienes una tienda de campaña que se monta en cualquier sitio al aire libre: descansar, guardar la partida y un armario propio. No se vende ni se alquila, y se queda contigo aunque quites el truco."},
-    {"id": "tienda_campana", "categoria": "propiedades", "tipo": "menu", "donde": "solo", "nombre": "Montar tu tienda de campaña", "ayuda": "Al aire libre, sin policía detrás y a pie: descansar ocho horas, guardar la partida o abrir su armario."},
-
-    {"id": "estudiar_sin_espera", "categoria": "estudios", "tipo": "interruptor", "donde": "amigos", "nombre": "Estudiar sin esperar al día siguiente", "ayuda": "Las sesiones de los títulos, las clases y el estudio de la universidad y las lecciones de la biblioteca se pueden repetir en cuanto acaban. Se pagan y pasa el tiempo de siempre."},
-    {"id": "admision_libre", "categoria": "estudios", "tipo": "interruptor", "donde": "amigos", "nombre": "Entrar en cualquier academia", "ayuda": "Las academias no miran tu prestigio ni si te busca la policía. Los títulos que hacen falta antes siguen haciendo falta."},
-    {"id": "partida_nueva_con_estudios", "categoria": "estudios", "tipo": "interruptor", "donde": "solo", "nombre": "Al empezar de nuevo, conservar los estudios y las mejoras", "ayuda": "Si luego empiezas una partida nueva conservando lo ganado desde esta partida guardada, también te llevas tus títulos, la universidad, las mejoras de tus negocios y lo ganado con los trucos de crecer."},
-
-    {"id": "noticias_mundo", "categoria": "ciudad", "tipo": "interruptor", "donde": "solo", "nombre": "Periódicos, radio y tele con lo que pasa en tu partida", "ayuda": "En los quioscos se compra el periódico del día con lo que ha pasado de verdad en tu partida: incendios, persecuciones, minas, la vida de los personajes y lo tuyo. El Faro Noticias en la radio y el informativo de la tele lo cuentan también. Los periódicos comprados se releen en el móvil, en Trucos."},
-    {"id": "mis_periodicos", "categoria": "ciudad", "tipo": "menu", "donde": "solo", "nombre": "Tus periódicos y las últimas noticias", "ayuda": "Los periódicos que has comprado, del último al primero, y lo último que ha pasado."},
-    {"id": "helicopteros_prensa", "categoria": "ciudad", "tipo": "interruptor", "donde": "solo", "nombre": "Helicópteros de la prensa en las persecuciones", "ayuda": "Con tres estrellas o más, un helicóptero de la tele sigue la persecución desde arriba y la cuenta en directo. No te ataca ni ayuda a la policía. Luego sale en las noticias."},
-    {"id": "helicopteros_medicos", "categoria": "ciudad", "tipo": "interruptor", "donde": "solo", "nombre": "Helicópteros médicos", "ayuda": "Cuando cae alguien y ya no hay peligro, a veces llega un helicóptero médico que se posa cerca, atiende y se va. Nunca es enemigo."},
-    {"id": "fuego_propagable", "categoria": "ciudad", "tipo": "interruptor", "donde": "solo", "nombre": "Incendios que se extienden", "ayuda": "Las explosiones y las llamas prenden fuego, y los fuegos se extienden poco a poco a su alrededor hasta que los apagan los bomberos o tu extintor. Queman a quien se acerca y a los vehículos. Al cambiar de localidad se apagan."},
-    {"id": "vida_personajes", "categoria": "ciudad", "tipo": "interruptor", "donde": "solo", "nombre": "Tus conocidos viven su vida", "ayuda": "La gente que te ha dado su número trabaja, come, estudia y entrena cada día con su propio dinero, y sus progresos se guardan. Lo ves debajo, en La vida de tus conocidos."},
-    {"id": "negocios_personajes", "categoria": "ciudad", "tipo": "interruptor", "donde": "solo", "nombre": "Tus conocidos compran negocios", "ayuda": "Con lo que ahorran, tus conocidos compran negocios que no son tuyos y viven de lo que les dan. Sale en las noticias y debajo, en La vida de tus conocidos."},
-    {"id": "vida_conocidos", "categoria": "ciudad", "tipo": "menu", "donde": "solo", "nombre": "La vida de tus conocidos", "ayuda": "Cada conocido con su dinero, lo que ha estudiado, cómo está de forma y su negocio, si tiene."}
+    {
+      "id": "dar_dinero",
+      "categoria": "dinero",
+      "tipo": "accion",
+      "cantidad": 10000,
+      "donde": "amigos",
+      "nombre": "Dar dinero en mano",
+      "ayuda": "Te da al momento la cantidad que dice, en efectivo."
+    },
+    {
+      "id": "dar_banco",
+      "categoria": "dinero",
+      "tipo": "accion",
+      "cantidad": 50000,
+      "donde": "amigos",
+      "nombre": "Ingresar dinero en tu cuenta del banco",
+      "ayuda": "Suma al momento esa cantidad a lo que tienes en el banco."
+    },
+    {
+      "id": "soltar_maletin",
+      "categoria": "dinero",
+      "tipo": "accion",
+      "cantidad": 1000,
+      "donde": "amigos",
+      "nombre": "Un maletín con dinero a tus pies",
+      "ayuda": "Cae a tu lado un maletín con dinero. Lo recoges con Intro, como cualquier dinero del suelo."
+    },
+    {
+      "id": "dar_arma",
+      "categoria": "dinero",
+      "tipo": "menu",
+      "cantidad": 200,
+      "donde": "amigos",
+      "nombre": "Darte un arma con su munición",
+      "ayuda": "Elige un arma de la lista: la tienes al momento, en la mano y con munición de reserva."
+    },
+    {
+      "id": "todas_las_armas",
+      "categoria": "dinero",
+      "tipo": "accion",
+      "cantidad": 200,
+      "donde": "amigos",
+      "nombre": "Todas las armas",
+      "ayuda": "Te da las armas que aún no tienes, cargadas y con munición. En una partida local incluye todo el catálogo registrado: minas, lanzallamas, extintor y las seis granadas especiales y el micrófono y localizador. No cambia la munición ni las mejoras de las armas que ya posees. Las opciones de minas y de lanzallamas y extintor siguen siendo independientes. Abre I y elige Armas."
+    },
+    {
+      "id": "llenar_municion",
+      "categoria": "dinero",
+      "tipo": "accion",
+      "cantidad": 200,
+      "donde": "personaje",
+      "nombre": "Llenar la munición de tus armas",
+      "ayuda": "Llena el cargador de cada arma que llevas y le suma munición de reserva."
+    },
+    {
+      "id": "dar_botiquines",
+      "categoria": "dinero",
+      "tipo": "accion",
+      "cantidad": 5,
+      "donde": "amigos",
+      "nombre": "Darte botiquines",
+      "ayuda": "Te da esa cantidad de botiquines. Se usan con la Z."
+    },
+    {
+      "id": "dar_ganzuas",
+      "categoria": "dinero",
+      "tipo": "accion",
+      "cantidad": 5,
+      "donde": "amigos",
+      "nombre": "Darte ganzúas",
+      "ayuda": "Te da esa cantidad de juegos de ganzúas para abrir coches."
+    },
+    {
+      "id": "dar_chaleco",
+      "categoria": "dinero",
+      "tipo": "accion",
+      "donde": "amigos",
+      "nombre": "Ponerte un chaleco antibalas nuevo",
+      "ayuda": "Tu blindaje vuelve a cien."
+    },
+    {
+      "id": "mochila_grande",
+      "categoria": "dinero",
+      "tipo": "accion",
+      "donde": "amigos",
+      "nombre": "Darte la mochila grande",
+      "ayuda": "Te da la mochila grande, con más sitio, como si la hubieras comprado."
+    },
+    {
+      "id": "dar_objeto_valor",
+      "categoria": "dinero",
+      "tipo": "menu",
+      "donde": "amigos",
+      "nombre": "Meter un objeto de valor en la mochila",
+      "ayuda": "Elige uno de la lista y va a tu mochila, si cabe. Se vende en las casas de empeños."
+    },
+    {
+      "id": "dar_sustancias",
+      "categoria": "dinero",
+      "tipo": "menu",
+      "cantidad": 5,
+      "donde": "amigos",
+      "nombre": "Darte sustancias",
+      "ayuda": "Solo con el contenido para adultos. Elige una sustancia de la lista y te da esa cantidad."
+    },
+    {
+      "id": "limpiar_robados",
+      "categoria": "dinero",
+      "tipo": "accion",
+      "donde": "amigos",
+      "nombre": "Que nada de tu mochila conste como robado",
+      "ayuda": "Lo que llevas en la mochila deja de estar marcado como robado: no te lo quitan si te detienen y se vende como algo tuyo."
+    },
+    {
+      "id": "municion_infinita",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "personaje",
+      "nombre": "Munición infinita",
+      "ayuda": "Disparas sin gastar balas con cualquier arma de fuego que tengas, aunque el cargador esté a cero. No te da armas."
+    },
+    {
+      "id": "explosivos_infinitos",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Explosivos infinitos",
+      "ayuda": "Las granadas, los cócteles molotov, los cohetes y las minas que tienes no se gastan al usarlos."
+    },
+    {
+      "id": "municion_a_dinero",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "La munición que recoges se cobra en dinero",
+      "ayuda": "Con la munición o los explosivos infinitos puestos, la munición de esa arma que recoges del suelo no te sirve, así que se cobra: cada unidad, a lo que vale en la armería. No paga lo que compras ni lo que sacas del armario."
+    },
+    {
+      "id": "mochila_ilimitada",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "personaje",
+      "nombre": "Mochila sin límite",
+      "ayuda": "En la mochila cabe todo lo que recojas. Al quitarlo conservas lo que llevas, pero no cabe nada más hasta que haya sitio."
+    },
+    {
+      "id": "recoger_todo",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Recoger al momento todo lo suelto del mapa",
+      "ayuda": "Recoges solo, estés donde estés, el dinero, la munición, las armas, los objetos de valor, los objetos de colección y los de las misiones que haya sueltos en la localidad, a pie o en un vehículo. Con la mochila llena, los objetos de valor se quedan en el suelo."
+    },
+    {
+      "id": "conservar_inventario",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Conservar lo que llevas si te detienen",
+      "ayuda": "Si te detienen no te quitan las armas, la munición, el chaleco, la mercancía ni lo robado de la mochila. Las multas y las penas siguen contando."
+    },
+    {
+      "id": "curar",
+      "categoria": "salud",
+      "tipo": "accion",
+      "donde": "servidor",
+      "nombre": "Curarte del todo",
+      "ayuda": "Salud al máximo, chaleco nuevo, concentración llena, ánimo alto, las fuerzas y el aire para nadar, y sin lesiones."
+    },
+    {
+      "id": "llenar_necesidades",
+      "categoria": "salud",
+      "tipo": "accion",
+      "donde": "servidor",
+      "nombre": "Quitarte el hambre, la sed, el sueño y la suciedad",
+      "ayuda": "Con la vida realista: te deja como recién comido, bebido, dormido y duchado."
+    },
+    {
+      "id": "invencible",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "personaje",
+      "nombre": "No recibir daño",
+      "ayuda": "Nada te quita salud: ni disparos, ni golpes, ni caídas, ni el fuego. Es como la asistencia de Opciones, pero solo en esta partida y cuenta como truco."
+    },
+    {
+      "id": "sin_necesidades",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "servidor",
+      "nombre": "Sin hambre, sed ni sueño",
+      "ayuda": "Con la vida realista, nunca tienes hambre, sed ni sueño. La suciedad sigue como siempre."
+    },
+    {
+      "id": "concentracion_infinita",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Concentración infinita para el tiempo lento",
+      "ayuda": "La concentración se queda al cien por cien: el tiempo lento, con Retroceso, dura lo que quieras. Con amigos conectados no hay tiempo lento."
+    },
+    {
+      "id": "espiritu_vampiro",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Espíritu vampírico: el daño que haces te llena el Espíritu",
+      "ayuda": "El daño que haces a tus enemigos o a tu rival del gimnasio se suma a tu Espíritu, de cero a cien. No cura ni baja nunca, y se guarda con la partida. La V te dice cuánto llevas. No cuenta lo que haces a civiles, aliados ni caídos."
+    },
+    {
+      "id": "espiritu_letal",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Espíritu a cien: derribar de un golpe",
+      "ayuda": "Con tu Espíritu guardado a cien, un impacto dañino de cualquier arma derriba al enemigo o al rival del gimnasio, a pie o desde un vehículo, y destruye los vehículos hostiles, incluido el helicóptero policial. Los fallos y el extintor no hacen daño. Se conservan las protecciones de civiles, aliados y personas que deben rendirse. El golpe que llena el Espíritu no se vuelve letal: lo es el siguiente. El Espíritu no se gasta ni depende del ánimo."
+    },
+    {
+      "id": "crecer_con_bajas",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Crecer con cada enemigo abatido",
+      "ayuda": "Cada enemigo que abates te da más daño en tus golpes y disparos, más salud máxima y práctica en todas tus habilidades. Lo ganado se guarda; al quitarlo, el daño y la salud de más quedan en suspenso hasta que lo vuelvas a poner."
+    },
+    {
+      "id": "comer_saciado",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Crecer comiendo sin hambre",
+      "ayuda": "Cada comida que tomas sin tener hambre te da algo más de daño, de salud máxima y de práctica en tus habilidades, como el truco de las bajas. Lo ganado se guarda."
+    },
+    {
+      "id": "max_habilidades",
+      "categoria": "salud",
+      "tipo": "accion",
+      "donde": "amigos",
+      "nombre": "Todas las habilidades al máximo",
+      "ayuda": "Conducción, puntería, resistencia, pesca y las demás suben al nivel diez, y la práctica de cocina al cien."
+    },
+    {
+      "id": "habilidades",
+      "categoria": "salud",
+      "tipo": "menu",
+      "donde": "amigos",
+      "nombre": "Poner el nivel de cada habilidad",
+      "ayuda": "La lista de tus habilidades: cambia el nivel de cada una, de cero a diez, con las flechas izquierda y derecha."
+    },
+    {
+      "id": "estadisticas",
+      "categoria": "salud",
+      "tipo": "menu",
+      "donde": "amigos",
+      "nombre": "Cambiar tus estadísticas",
+      "ayuda": "Salud máxima, blindaje, concentración, ánimo, prestigio, fama, puntos del carné, práctica de cocina y gente de tu banda: cada una se cambia con las flechas izquierda y derecha."
+    },
+    {
+      "id": "adoptar_perro",
+      "categoria": "salud",
+      "tipo": "accion",
+      "donde": "amigos",
+      "nombre": "Adoptar un perro que ya te quiere",
+      "ayuda": "Si no tienes perro, adoptas uno; si lo tienes, le quita el hambre y le sube la confianza al máximo. Viene a tu lado."
+    },
+    {
+      "id": "guardaespaldas",
+      "categoria": "salud",
+      "tipo": "menu",
+      "cantidad": 2,
+      "donde": "amigos",
+      "nombre": "Guardaespaldas",
+      "ayuda": "Cuántos guardaespaldas te acompañan, sin pagarles. Se cambia con las flechas izquierda y derecha."
+    },
+    {
+      "id": "quitar_busqueda",
+      "categoria": "policia",
+      "tipo": "accion",
+      "donde": "amigos",
+      "nombre": "Que la policía deje de buscarte",
+      "ayuda": "Te quita todas las estrellas al momento."
+    },
+    {
+      "id": "poner_estrellas",
+      "categoria": "policia",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "Poner el nivel de búsqueda",
+      "ayuda": "Elige de cero a cinco estrellas. Para practicar huidas."
+    },
+    {
+      "id": "sin_busqueda",
+      "categoria": "policia",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "La policía no te busca",
+      "ayuda": "Hagas lo que hagas, no te sube la búsqueda. Al ponerlo, se te quita la que tengas."
+    },
+    {
+      "id": "no_detienen",
+      "categoria": "policia",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "No te detienen",
+      "ayuda": "Si la policía te iba a detener, se le escapa: te sueltan, sin multa y sin quitarte nada, y deja de buscarte."
+    },
+    {
+      "id": "borrar_antecedentes",
+      "categoria": "policia",
+      "tipo": "accion",
+      "donde": "amigos",
+      "nombre": "Borrar tus antecedentes penales",
+      "ayuda": "Tu ficha queda limpia: sin antecedentes, sin sospechas de Hacienda ni dinero negro apuntado, y sin cargos por helicópteros. Las estadísticas de toda la partida no se borran."
+    },
+    {
+      "id": "antecedentes_comisaria",
+      "categoria": "policia",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Poder borrar los antecedentes en una comisaría",
+      "ayuda": "Añade en las comisarías una opción para borrar tus antecedentes. Nunca se borran solos: lo decides tú, en el mostrador."
+    },
+    {
+      "id": "llamar_patrulla",
+      "categoria": "policia",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Que venga una patrulla",
+      "ayuda": "Una patrulla de la policía llega hasta donde estás."
+    },
+    {
+      "id": "llamar_helicoptero",
+      "categoria": "policia",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Que venga el helicóptero de la policía",
+      "ayuda": "Te pone el nivel de búsqueda más alto y llega el helicóptero, para practicar a esconderte de él."
+    },
+    {
+      "id": "quitar_helicoptero",
+      "categoria": "policia",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Que se vaya el helicóptero de la policía",
+      "ayuda": "El helicóptero que te sigue se marcha."
+    },
+    {
+      "id": "atropellos_letales",
+      "categoria": "policia",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Atropellos que derriban a enemigos y policías",
+      "ayuda": "Un golpe con el vehículo derriba al momento a un enemigo, un pandillero o un policía. A tu gente no la atropellas. Atropellar a un policía sigue siendo un delito."
+    },
+    {
+      "id": "limpiar_vetos",
+      "categoria": "policia",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Que te vuelvan a abrir los locales que atracaste",
+      "ayuda": "Los locales y bancos que atracaste olvidan lo que pasó y te vuelven a atender; también los proveedores que no querían saber nada de ti."
+    },
+    {
+      "id": "eliminar_al_contacto",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Derribar a los enemigos al tocarlos",
+      "ayuda": "A pie, cualquier enemigo que quiera atacarte cae en cuanto está a dos metros. En una partida sin conexión, recoges primero una sola vez su dinero, objetos de valor y arma. No toca a la gente de la calle ni a los tuyos."
+    },
+    {
+      "id": "devolver_disparos",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Los disparos vuelven a quien te los dispara",
+      "ayuda": "Cada disparo de un enemigo hacia ti o hacia tu vehículo vuelve al tirador, acierte o no. Sin conexión, primero recoges una sola vez su dinero, objetos de valor y arma; solo después vuelve el disparo y puede dañarlo. Los golpes cuerpo a cuerpo y las explosiones no cambian."
+    },
+    {
+      "id": "armas_desde_vehiculo",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Usar cualquier arma desde un vehículo",
+      "ayuda": "Desde cualquier vehículo, de tierra, de agua o de aire, puedes usar con Control también las armas cuerpo a cuerpo, el lanzallamas, el extintor y las minas. La I elige el arma y la Q fija el objetivo."
+    },
+    {
+      "id": "armas_gimnasio",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Armas en los combates del gimnasio",
+      "ayuda": "En los combates del gimnasio, que son a puñetazos, puedes elegir y usar las armas que ya tienes. El rival, la victoria y el premio son los de siempre."
+    },
+    {
+      "id": "vehiculos_aliados",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Los vehículos vacíos embisten a tus enemigos",
+      "ayuda": "Los vehículos aparcados y vacíos de alrededor arrancan solos y embisten a los enemigos que te atacan. Nunca los ocupados ni los de una misión. Al quitarlo, se paran."
+    },
+    {
+      "id": "categorias_objetivo",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "servidor",
+      "nombre": "Elegir qué fija la Q",
+      "ayuda": "La Q recorre la categoría elegida: enemigos, objetivos de misión, personas, vehículos u objetos. Los objetivos reales de la misión o el trabajo activo siguen seleccionables aunque estén lejos o pertenezcan a otra categoría; esto no amplía el alcance de las armas. Los objetos se marcan en el GPS. En una partida local, Mayúsculas Q abre el menú de categorías mientras este truco esté activo; con él apagado mantiene la selección normal de cualquier persona."
+    },
+    {
+      "id": "elegir_categoria_objetivo",
+      "categoria": "combate",
+      "tipo": "menu",
+      "donde": "servidor",
+      "nombre": "Categoría de la Q",
+      "ayuda": "Elige con Intro qué recorre la Q mientras está puesto el truco de elegir qué fija la Q."
+    },
+    {
+      "id": "categorias_atraco",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Elegir a quién atracas con la E",
+      "ayuda": "La E atraca a quien está a tu lado según la categoría que elijas debajo: peatones, cualquiera, enemigos, policías, pandilleros, objetivos de la misión o los tuyos. La distancia y tener un arma en la mano siguen haciendo falta."
+    },
+    {
+      "id": "elegir_categoria_atraco",
+      "categoria": "combate",
+      "tipo": "menu",
+      "donde": "amigos",
+      "nombre": "A quién atraca la E",
+      "ayuda": "Elige con Intro a quién atraca la E mientras está puesto el truco de elegir a quién atracas."
+    },
+    {
+      "id": "minas",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Minas incendiarias en la armería",
+      "ayuda": "Las armerías venden minas incendiarias. Espacio a pie o Control desde cualquier vehículo con armas montadas. En el suelo, caen hasta la superficie y se arman un segundo después. Solo tú, el vehículo que ocupas y sus pasajeros no activáis esas minas de contacto; los demás personajes y vehículos sí. La explosión conserva las protecciones habituales. Solo un testigo de la colocación identifica al autor. Se guardan por localidad y esperan con el truco apagado o fuera del mapa activo."
+    },
+    {
+      "id": "minas_vehiculos",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Pegar las minas a un vehículo",
+      "ayuda": "Con las minas activadas, adhiere la bomba al vehículo físico fijado con Q a doce metros o, si no hay otro blanco válido, al que ocupas. Sirve en tierra, mar y aire. La cuenta atrás empieza al colocarla: cinco segundos del mundo para salir y alejarte. Al vencer, la bomba estalla y destruye el vehículo salvo que lo ocupes con Tu vehículo no se rompe activado. Ningún contacto, tripulante ni teletransporte la dispara antes. Conserva el tiempo restante al guardar y cambiar de mapa; espera mientras el vehículo está guardado, fuera del mapa activo o las minas están apagadas. Una venta definitiva la retira. Las minas del suelo mantienen su activación por contacto. Desactivar solo Pegar las minas a un vehículo cambia las colocaciones futuras, no cancela las bombas ya adheridas."
+    },
+    {
+      "id": "minas_teletransporte",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Minas que buscan a un enemigo",
+      "ayuda": "Una mina armada busca a un enemigo o vehículo hostil real en toda la localidad, incluida la policía que te persigue. Aparece a su altura y estalla una sola vez. No elige a tu vehículo, sus pasajeros ni a los helicópteros civiles de prensa o médicos."
+    },
+    {
+      "id": "armas_incendio",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Lanzallamas y extintor en la armería",
+      "ayuda": "Las armerías venden un lanzallamas y un extintor. Espacio los usa a pie; desde un vehículo, Control, con el truco de usar cualquier arma desde un vehículo. El lanzallamas quema a quien tienes delante y puede prender fuego; el extintor apaga los fuegos y los vehículos que arden cerca de ti, y no hace daño a nadie. R recarga el lanzallamas."
+    },
+    {
+      "id": "eliminar_hostiles",
+      "categoria": "combate",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Quitar a todos los enemigos de la localidad",
+      "ayuda": "Desaparecen todos los que te atacan en la localidad, menos la policía, tus aliados y tu perro."
+    },
+    {
+      "id": "pacificar",
+      "categoria": "combate",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Que se calmen los que te atacan",
+      "ayuda": "Los enemigos y pandilleros de alrededor dejan de atacarte y se quedan quietos. Para la policía, quita la búsqueda."
+    },
+    {
+      "id": "personas_cercanas",
+      "categoria": "combate",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "La gente de alrededor",
+      "ayuda": "La gente que tienes cerca, de la más cercana a la más lejana. Con Intro sobre una: curarla, traerla a tu lado, que te ataque, que se calme, derribarla o que se vaya."
+    },
+    {
+      "id": "hacer_aparecer",
+      "categoria": "combate",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "Hacer aparecer gente",
+      "ayuda": "Enemigos, pandilleros, policías, aliados, gente de la calle o un perro, cerca de ti o llegando en un vehículo. La cantidad se cambia con las flechas izquierda y derecha."
+    },
+    {
+      "id": "quitar_caidos",
+      "categoria": "combate",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Quitar a los caídos",
+      "ayuda": "Se retiran todas las personas caídas de la localidad."
+    },
+    {
+      "id": "despejar_civiles",
+      "categoria": "combate",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Vaciar la calle de gente",
+      "ayuda": "La gente de la calle de la localidad se va. Vuelve poco a poco, como siempre."
+    },
+    {
+      "id": "reparar_vehiculo",
+      "categoria": "vehiculos",
+      "tipo": "accion",
+      "donde": "servidor",
+      "nombre": "Reparar tu vehículo",
+      "ayuda": "El vehículo en el que vas, o el último que dejaste, queda como nuevo: apaga el fuego y cambia la rueda pinchada."
+    },
+    {
+      "id": "llenar_combustible",
+      "categoria": "vehiculos",
+      "tipo": "accion",
+      "donde": "servidor",
+      "nombre": "Llenar el depósito",
+      "ayuda": "Llena el depósito del vehículo en el que vas, o el queroseno si vuela."
+    },
+    {
+      "id": "quitar_averias",
+      "categoria": "vehiculos",
+      "tipo": "accion",
+      "donde": "servidor",
+      "nombre": "Pasar la revisión y quitar las averías",
+      "ayuda": "Tu vehículo queda revisado y sin averías, como si lo hubieras llevado al taller."
+    },
+    {
+      "id": "mejoras_al_maximo",
+      "categoria": "vehiculos",
+      "tipo": "accion",
+      "donde": "amigos",
+      "nombre": "Todas las mejoras del taller al máximo",
+      "ayuda": "El vehículo en el que vas recibe todas las mejoras del taller en su nivel más alto."
+    },
+    {
+      "id": "traer_vehiculo",
+      "categoria": "vehiculos",
+      "tipo": "menu",
+      "donde": "amigos",
+      "nombre": "Traer cualquier vehículo",
+      "ayuda": "Elige un modelo de la lista: aparece a tu lado, abierto y tuyo. En el mar, solo barcos y aparatos que vuelan."
+    },
+    {
+      "id": "vehiculos_cercanos",
+      "categoria": "vehiculos",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "Los vehículos de alrededor",
+      "ayuda": "Los vehículos que tienes cerca. Con Intro sobre uno: subirte, traerlo a tu lado, hacerlo tuyo, repararlo, hacerlo explotar o quitarlo."
+    },
+    {
+      "id": "ajustar_vehiculo",
+      "categoria": "vehiculos",
+      "tipo": "menu",
+      "donde": "amigos",
+      "nombre": "Ajustar tu vehículo",
+      "ayuda": "La velocidad máxima, la aceleración, la frenada y la resistencia del vehículo en el que vas, solo de ese. Se cambian con las flechas izquierda y derecha."
+    },
+    {
+      "id": "hacer_mio",
+      "categoria": "vehiculos",
+      "tipo": "accion",
+      "donde": "amigos",
+      "nombre": "Hacer tuyo el vehículo",
+      "ayuda": "El vehículo en el que vas, o el que tengas fijado con la Q, pasa a ser tuyo y sale en Mis vehículos."
+    },
+    {
+      "id": "explotar_fijado",
+      "categoria": "vehiculos",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Hacer explotar el vehículo fijado",
+      "ayuda": "El vehículo que tienes fijado con la Q revienta. No vale con el tuyo."
+    },
+    {
+      "id": "limpiar_trafico",
+      "categoria": "vehiculos",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Vaciar las calles de tráfico",
+      "ayuda": "Desaparecen los vehículos de la localidad que no son tuyos ni de una misión. El tráfico vuelve poco a poco."
+    },
+    {
+      "id": "vender_vehiculo",
+      "categoria": "vehiculos",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Convertir en dinero el vehículo en el que vas",
+      "ayuda": "Convierte una vez el vehículo ocupado por su valor de referencia completo en euros, sin descuento por daños. Incluye tierra, agua, aire y servicios públicos. Termina su servicio sin premio, retira su identidad y te deja a salvo; no duplica seguros ni vehículos guardados. Las estimaciones están documentadas en vehicle_reference_values.txt."
+    },
+    {
+      "id": "vehiculo_indestructible",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "personaje",
+      "nombre": "Tu vehículo no se rompe",
+      "ayuda": "Con esta opción activada, el vehículo que ocupas se repara al subir y no recibe daños por choques, disparos, explosiones, incendios ni aterrizajes bruscos, también si es una aeronave. No se pincha ni arde mientras vas dentro. Al salir, cambiar de vehículo o desactivar la opción, el anterior vuelve a ser vulnerable: la protección solo sigue al que ocupas."
+    },
+    {
+      "id": "combustible_infinito",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "servidor",
+      "nombre": "Combustible infinito",
+      "ayuda": "El vehículo en el que vas no gasta combustible ni queroseno."
+    },
+    {
+      "id": "volar_con_cualquiera",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Volar con cualquier vehículo",
+      "ayuda": "El coche, la moto o el barco en el que vas se maneja como un aparato que vuela mientras vas en él. Al bajarte vuelve a ser lo que era; si lo quitas en el aire, aterriza."
+    },
+    {
+      "id": "entrar_en_cualquiera",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "La F te sube al vehículo fijado o seguido por GPS",
+      "ayuda": "La F usa el vehículo fijado con Q; si no hay uno válido, usa el vehículo que sigue el GPS. Te sube aunque esté lejos, cerrado, ocupado, en marcha o en el aire. Sin vehículo válido conserva su función normal."
+    },
+    {
+      "id": "edificios_desde_vehiculo",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "servidor",
+      "nombre": "Entrar en los sitios sin bajarte del vehículo",
+      "ayuda": "Intro junto a una entrada abre el sitio sin bajarte, aunque vayas en marcha o volando. Al salir sigues en el mismo vehículo. Las horas, la propiedad y lo demás se respetan."
+    },
+    {
+      "id": "piloto_barcos",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "servidor",
+      "nombre": "Piloto del GPS para barcos",
+      "ayuda": "Con el piloto del GPS puesto con la Y y un destino marcado, el barco navega solo hasta él rodeando la tierra. Las flechas y Espacio te devuelven el mando."
+    },
+    {
+      "id": "piloto_aviones",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "servidor",
+      "nombre": "Piloto del GPS para aparatos que vuelan",
+      "ayuda": "Con el piloto del GPS puesto con la Y y un destino marcado, el helicóptero o la avioneta, ya en el aire, vuela solo hasta él y se para encima. Para aterrizar, la F, como siempre. Las flechas te devuelven el mando."
+    },
+    {
+      "id": "mercado_vehiculos",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Mercado de vehículos de segunda mano",
+      "ayuda": "Los desguaces y los concesionarios compran tu vehículo entero, sin desguazarlo, y venden vehículos de segunda mano, más baratos y con algún golpe. Lo que vendes vuelve a la venta, y la gente de la ciudad también compra: cada día cambian los que hay."
+    },
+    {
+      "id": "ir_al_gps",
+      "categoria": "mundo",
+      "tipo": "accion",
+      "donde": "servidor",
+      "nombre": "Ir al momento al destino del GPS o al objetivo fijado",
+      "ayuda": "Te lleva al instante a lo que tienes fijado con la Q o, si no hay nada, al destino del GPS. Si vas en un vehículo y allí cabe, vas con él."
+    },
+    {
+      "id": "ir_a_lugar",
+      "categoria": "mundo",
+      "tipo": "menu",
+      "donde": "servidor",
+      "nombre": "Ir al momento a cualquier lugar",
+      "ayuda": "Los lugares de cada localidad, por grupos: Intro te lleva allí al instante, también a otra localidad."
+    },
+    {
+      "id": "teletransporte_u",
+      "categoria": "mundo",
+      "tipo": "interruptor",
+      "donde": "servidor",
+      "nombre": "Acento grave o Mayúsculas U: teletransporte",
+      "ayuda": "La tecla de acento grave, también llamada backtick, o Mayúsculas U te lleva al objetivo Q o al GPS sin abandonar tu vehículo ni su tripulación. Funciona con el motor apagado y antes de despegar, sin arrancar ni forzar el vuelo. Conserva altura y fase; los barcos requieren agua. U mantiene sus controles normales. En viajes públicos llega al destino elegido; en cabina ferroviaria llega a la siguiente parada real, sin saltarse puertas ni descarga. Las teclas se pueden cambiar."
+    },
+    {
+      "id": "poner_hora",
+      "categoria": "mundo",
+      "tipo": "menu",
+      "donde": "personaje",
+      "nombre": "Poner la hora",
+      "ayuda": "Elige la hora del día con las flechas izquierda y derecha y confírmala con Intro. El día no cambia."
+    },
+    {
+      "id": "pasar_horas",
+      "categoria": "mundo",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "Hacer pasar unas horas",
+      "ayuda": "Elige cuántas horas pasan, de una a veinticuatro, y confírmalo con Intro. Pasan como si esperaras: el hambre, los negocios y lo demás siguen."
+    },
+    {
+      "id": "cambiar_lluvia",
+      "categoria": "mundo",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Que llueva o que pare de llover",
+      "ayuda": "Si llueve, para; si no llueve, empieza a llover."
+    },
+    {
+      "id": "tipo_de_dia",
+      "categoria": "mundo",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "Cambiar el tipo de día",
+      "ayuda": "Rebajas, mercado, fiesta, huelga y los demás días especiales: el que elijas vale para hoy."
+    },
+    {
+      "id": "velocidad_mundo",
+      "categoria": "mundo",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Velocidad del mundo",
+      "ayuda": "Retroceso abre el control del mundo: izquierda y derecha cambian cinco puntos; Inicio pone cero y Fin quinientos en el control. Espacio restaura cien, quita el tiempo lento temporal y cierra. Intro confirma y Escape conserva el cambio. Empieza en veinticinco si no había un valor guardado. No gasta concentración: cero mantiene detenido el reloj, los personajes y el entorno, mientras tus movimientos, vehículos, sonidos y ataques conservan su velocidad normal. Solo sin conexión. Dormir, estudiar o dar cuidados son saltos de tiempo elegidos: adelantan el reloj y la vida incluso al cero por ciento."
+    },
+    {
+      "id": "ajustar_velocidad",
+      "categoria": "mundo",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "A qué velocidad va el mundo",
+      "ayuda": "Cámbiala con las flechas izquierda y derecha, de diez en diez. Solo cuenta con el truco de la velocidad del mundo puesto."
+    },
+    {
+      "id": "provocar_suceso",
+      "categoria": "mundo",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "Hacer que pase algo",
+      "ayuda": "Un atraco en la calle, una pelea de bandas, un maletín perdido, una persecución, una guerra de barrio, un atraco a un local o a un banco, una ambulancia, un contrato o un encargo de coche, ahora mismo y cerca de ti."
+    },
+    {
+      "id": "todas_las_propiedades",
+      "categoria": "propiedades",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Todas las casas y negocios",
+      "ayuda": "Todas las casas y negocios del juego pasan a ser tuyos."
+    },
+    {
+      "id": "conquistar_barrio",
+      "categoria": "propiedades",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Quedarte con el barrio en el que estás",
+      "ayuda": "El barrio en el que estás pasa a ser tuyo y te paga cada medianoche."
+    },
+    {
+      "id": "conquistar_todos",
+      "categoria": "propiedades",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Quedarte con todos los barrios",
+      "ayuda": "Todos los barrios de las ciudades pasan a ser tuyos."
+    },
+    {
+      "id": "llamar_banda",
+      "categoria": "propiedades",
+      "tipo": "accion",
+      "cantidad": 4,
+      "donde": "amigos",
+      "nombre": "Llamar a tu banda",
+      "ayuda": "Si no tienes banda, te da una con esa gente y te la trae; si la tienes, viene a tu lado."
+    },
+    {
+      "id": "reputacion_bandas",
+      "categoria": "propiedades",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "Cómo te ven las bandas",
+      "ayuda": "Cambia con las flechas izquierda y derecha lo que piensa de ti cada banda, de menos cien a cien, o todas a la vez."
+    },
+    {
+      "id": "guerras_persistentes",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Las guerras de bandas no se pierden al irte",
+      "ayuda": "Conserva la oleada actual, sus supervivientes y el progreso al salir, cambiar de localidad, ser detenido o guardar y cargar. La guerra se reagrupa contigo sin revivir caídos ni repetir premios. Solo una muerte causada realmente por un miembro de una banda pierde la apuesta; puedes terminar la guerra voluntariamente."
+    },
+    {
+      "id": "territorios_protegidos",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "No perder tus barrios",
+      "ayuda": "Los plazos, la ausencia y las defensas fallidas no te quitan los barrios conquistados. Solo una muerte causada realmente por una banda puede hacerte perder el barrio disputado o, si no hay otro en juego, el barrio propio donde caes. Devolverlo por tu cuenta sigue siendo posible."
+    },
+    {
+      "id": "negocios_sin_prestigio",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Mejorar los negocios sin prestigio",
+      "ayuda": "Las mejoras de tus negocios no piden prestigio entre los vecinos. Los títulos, el coste y el nivel máximo siguen igual."
+    },
+    {
+      "id": "negocios_a_plazos",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Comprar negocios a plazos y sin entrada",
+      "ayuda": "En cada negocio en venta aparece la opción de comprarlo a plazos, sin pagar nada al principio y con un pequeño recargo. Cada medianoche lo que te dan tus negocios, tu efectivo y tu cuenta van a pagar lo que debes hasta saldarlo. Lo firmado se sigue debiendo aunque quites el truco."
+    },
+    {
+      "id": "personal_automatico",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Contratar solo al personal de tus negocios",
+      "ayuda": "Cada medianoche se completa la plantilla de tus negocios hasta lo que admite su nivel. Los sueldos son los de siempre."
+    },
+    {
+      "id": "mejoras_automaticas",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Mejorar solos tus negocios con lo que ganan",
+      "ayuda": "Cada medianoche, después de las deudas, el dinero que llevas paga la siguiente mejora que se pueda hacer en tus negocios, hasta tenerlos todos al máximo."
+    },
+    {
+      "id": "ultima_casa_y_tienda",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Alquilar la última casa y llevar una tienda de campaña",
+      "ayuda": "Puedes alquilar tu última casa libre, y tienes una tienda de campaña que se monta en cualquier sitio al aire libre: descansar, guardar la partida y un armario propio. No se vende ni se alquila, y se queda contigo aunque quites el truco."
+    },
+    {
+      "id": "tienda_campana",
+      "categoria": "propiedades",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "Montar tu tienda de campaña",
+      "ayuda": "Descansar, guardar y usar el armario privado de tu tienda. A pie se usa al aire libre y en tierra firme; dentro de cualquier vehículo requiere el truco de acceso a edificios y conserva su posición y altura. No permite guardar durante una misión ni usarla con búsqueda policial o en red. El armario viaja contigo y pasa a la nueva partida si eliges conservar tus progresos."
+    },
+    {
+      "id": "estudiar_sin_espera",
+      "categoria": "estudios",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Estudiar sin esperar al día siguiente",
+      "ayuda": "Las sesiones de los títulos, las clases y el estudio de la universidad y las lecciones de la biblioteca se pueden repetir en cuanto acaban. Se pagan y pasa el tiempo de siempre."
+    },
+    {
+      "id": "admision_libre",
+      "categoria": "estudios",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Entrar en cualquier academia",
+      "ayuda": "Las academias no miran tu prestigio ni si te busca la policía. Los títulos que hacen falta antes siguen haciendo falta."
+    },
+    {
+      "id": "partida_nueva_con_estudios",
+      "categoria": "estudios",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Al empezar de nuevo, conservar los estudios y las mejoras",
+      "ayuda": "Si luego empiezas una partida nueva conservando lo ganado desde esta partida guardada, también te llevas tus títulos, la universidad, las mejoras de tus negocios y lo ganado con los trucos de crecer."
+    },
+    {
+      "id": "noticias_mundo",
+      "categoria": "ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Periódicos, radio y tele con lo que pasa en tu partida",
+      "ayuda": "En los quioscos se compra el periódico del día con lo que ha pasado de verdad en tu partida: incendios, persecuciones, minas, la vida de los personajes y lo tuyo. El Faro Noticias en la radio y el informativo de la tele lo cuentan también. Los periódicos comprados se releen en el móvil, en Trucos."
+    },
+    {
+      "id": "mis_periodicos",
+      "categoria": "ciudad",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "Tus periódicos y las últimas noticias",
+      "ayuda": "Los periódicos que has comprado, del último al primero, y lo último que ha pasado."
+    },
+    {
+      "id": "helicopteros_prensa",
+      "categoria": "ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Helicópteros de la prensa en las persecuciones",
+      "ayuda": "Con tres estrellas o más, un helicóptero de la tele sigue la persecución desde arriba y la cuenta en directo. No te ataca ni ayuda a la policía. Luego sale en las noticias."
+    },
+    {
+      "id": "helicopteros_medicos",
+      "categoria": "ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Helicópteros médicos y ambulancia aérea",
+      "ayuda": "Un helicóptero real atiende los incidentes cuando termina el peligro, sin duplicar la ambulancia de tierra. Hay un aparato aparcado junto al hospital: súbete y usa J para el trabajo normal de ambulancia. Aterriza para recoger y entregar pacientes; otra F en tierra permite salir. Conserva el oficio, su pago y sus requisitos normales. Nunca es enemigo."
+    },
+    {
+      "id": "fuego_propagable",
+      "categoria": "ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Incendios que se extienden",
+      "ayuda": "Las explosiones y las llamas alimentan incendios que pueden extenderse por todo el mapa, también en el mar, hasta apagarlos. El trabajo se reparte entre fotogramas sin limitar la distancia al jugador. El fuego, su autor y las zonas extinguidas se guardan; otra localidad o el truco apagado detienen su propagación. El extintor y la manguera usan la distancia 3D normal, salvo con Armas sin límite de distancia en el mapa encendido: entonces ignoran la altura y conservan su alcance horizontal. Cada aplicación usa el valor actual de esa opción, sea cual sea el origen del fuego."
+    },
+    {
+      "id": "vida_personajes",
+      "categoria": "ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Tus conocidos viven su vida",
+      "ayuda": "La gente que te ha dado su número trabaja, come, estudia y entrena cada día con su propio dinero, y sus progresos se guardan. Lo ves debajo, en La vida de tus conocidos."
+    },
+    {
+      "id": "negocios_personajes",
+      "categoria": "ciudad",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Tus conocidos compran negocios",
+      "ayuda": "Con lo que ahorran, tus conocidos compran negocios que no son tuyos y viven de lo que les dan. Sale en las noticias y debajo, en La vida de tus conocidos."
+    },
+    {
+      "id": "vida_conocidos",
+      "categoria": "ciudad",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "La vida de tus conocidos",
+      "ayuda": "Cada conocido con su dinero, lo que ha estudiado, cómo está de forma y su negocio, si tiene."
+    },
+    {
+      "id": "misiones_continuas",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Misiones de vehículos seguidas",
+      "ayuda": "Después de completar con éxito un recorrido finito, intenta empezar el siguiente trabajo compatible del mismo vehículo por sus reglas normales. No cobra ni completa trabajos a distancia, no repite premios y no reinicia después de abandonar, fallar o morir. J permite gestionar o terminar el trabajo. Los turnos que ya repetían servicios conservan su funcionamiento habitual. Solo sin conexión."
+    },
+    {
+      "id": "nitro_infinito",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Nitro siempre lleno",
+      "ayuda": "Las botellas de nitro instaladas en el vehículo que conduces permanecen a su capacidad máxima y no gastan cargas. S conserva el empujón y su duración normales; no instala una mejora que aún no tienes. Al quitarlo, vuelve el consumo normal. Solo sin conexión."
+    },
+    {
+      "id": "obstaculos_jugador",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Tus pinchos y barreras",
+      "ayuda": "Permite colocar tus propias bandas de pinchos y barreras desde las acciones de esta categoría. Frenan a los demás personajes y vehículos, incluida la policía; nunca bloquean al jugador, su vehículo ni a quienes viajan con él. Se guardan por mapa; al quitarlo quedan inactivos. Solo sin conexión."
+    },
+    {
+      "id": "colocar_pinchos",
+      "categoria": "vehiculos",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Colocar una banda de pinchos",
+      "ayuda": "Con Tus pinchos y barreras activado, coloca una banda en tierra delante de ti. Pincha las ruedas de los otros vehículos que la cruzan. El jugador y su vehículo pasan sin daño. Solo sin conexión."
+    },
+    {
+      "id": "colocar_barrera",
+      "categoria": "vehiculos",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Colocar una barrera",
+      "ayuda": "Con Tus pinchos y barreras activado, coloca una barrera en tierra delante de ti. Detiene a otros vehículos y personajes que intenten cruzarla; el jugador y su vehículo pasan libremente. Solo sin conexión."
+    },
+    {
+      "id": "quitar_obstaculos",
+      "categoria": "vehiculos",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Retirar tus pinchos y barreras del mapa",
+      "ayuda": "Retira solo tus obstáculos del mapa actual. No retira controles policiales ni cambia los demás mapas. Solo sin conexión."
+    },
+    {
+      "id": "ataques_manuales_libres",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Ataques manuales sin espera entre pulsaciones",
+      "ayuda": "Cada pulsación nueva de Espacio a pie o Control desde un vehículo ataca inmediatamente con un arma manual, cuerpo a cuerpo o arrojadiza. Mantener la tecla repite a su cadencia normal. Las armas automáticas conservan siempre su cadencia. No crea munición. Solo sin conexión."
+    },
+    {
+      "id": "pasos_manuales_libres",
+      "categoria": "mundo",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Un paso inmediato con cada pulsación de flecha",
+      "ayuda": "A pie, cada pulsación nueva de una flecha da un paso inmediato al andar o correr. Mantener la flecha conserva la velocidad normal. Respeta obstáculos, postura y controles de giro. No acelera el reloj ni al resto del mundo. Solo sin conexión."
+    },
+    {
+      "id": "armas_arrojadizas",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Lanzar las armas cuerpo a cuerpo",
+      "ayuda": "Espacio a pie o Control desde cualquier vehículo lanza el arma cuerpo a cuerpo que llevas, salvo los puños. El arma sale del inventario, viaja a velocidad normal y golpea al llegar. Queda una sola arma recuperable con sus mejoras; Recoger todo puede devolverla automáticamente. Sin ese truco, recógela al aterrizar. Solo sin conexión."
+    },
+    {
+      "id": "alcance_mapa",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Armas sin límite de distancia en el mapa",
+      "ayuda": "Las armas dañinas pueden alcanzar al objetivo vivo fijado con Q en cualquier punto del mapa actual, también desde cualquier altura. No cambia de objetivo ni convierte herramientas inofensivas en armas. Conserva la munición, la cadencia, la posibilidad de fallar y el tiempo de viaje de los proyectiles; elimina la penalización por distancia. Tus explosiones, fuego, gases y demás efectos de área ignoran la separación vertical cuando este truco está encendido, pero conservan su radio horizontal. Apagado, los efectos nuevos usan la distancia 3D normal. Cada efecto conserva el valor que tenías al lanzarlo o activarlo, incluso al guardar y cargar o provocar reacciones en cadena; las minas lo toman al colocarlas. No cambia los efectos causados por NPC. El extintor y la manguera usan el valor actual en cada aplicación. Solo sin conexión."
+    },
+    {
+      "id": "helicopteros_ataque",
+      "categoria": "policia",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Helicópteros policiales de ataque",
+      "ayuda": "Los helicópteros de la policía disparan al jugador cuando lo ven y está a su alcance durante una persecución. Los helicópteros de prensa y médicos conservan su función. Al quitarlo, la policía vuelve a vigilar desde el aire. Solo sin conexión."
+    },
+    {
+      "id": "enemigos_priorizan_policia",
+      "categoria": "mundo",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Los enemigos atacan primero a la policía",
+      "ayuda": "Los enemigos y las bandas buscan primero policías visibles dentro de su radio de percepción, de serie sesenta metros. Si no hay, pueden luchar con bandas rivales; solo buscan al jugador cuando no queda uno de esos objetivos. No dirige a tus aliados ni a tu propia banda. Solo sin conexión."
+    },
+    {
+      "id": "guerras_entre_bandas",
+      "categoria": "mundo",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Guerras autónomas entre bandas",
+      "ayuda": "Las bandas ajenas disputan físicamente barrios del mapa actual que no sean tuyos. El resultado depende de sus combatientes reales; tus barrios y tu banda quedan fuera. Al cambiar de mapa, quitar el truco o conectarte, se pausa y se conserva el conflicto. Solo sin conexión."
+    },
+    {
+      "id": "policias_rebeldes",
+      "categoria": "policia",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Policías que se vuelven criminales",
+      "ayuda": "Las bajas policiales reales a manos del jugador o de otros personajes pueden hacer que algunos agentes se rebelen. Usan armas no reglamentarias y cometen agresiones propias; la policía leal reacciona contra ellos. Sus delitos no se atribuyen al jugador. Las bajas y los agentes supervivientes se guardan. Solo sin conexión."
+    },
+    {
+      "id": "vehiculos_delincuentes",
+      "categoria": "mundo",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Vehículos y conductores delincuentes",
+      "ayuda": "Hasta seis vehículos de carretera y barcos aparcados buscan embestir a enemigos hostiles o policías cercanos del mapa actual, con sus colisiones, combustible y averías normales. No dirige aeronaves, vehículos ferroviarios, vehículos tuyos o con tus acompañantes, ni vehículos de servicio o controlados en red. Al apagarlo recuperan su conducta normal; los delitos y niveles de búsqueda denunciados se conservan. Solo sin conexión."
+    },
+    {
+      "id": "bugs_protegidos",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Proteger tus micrófonos y localizadores",
+      "ayuda": "Impide que desactiven los dispositivos de vigilancia que has colocado. No regala dispositivos, no impide colocar los ajenos ni elimina la necesidad de estar en el mapa y la escena que se simulan para escuchar. Empieza desactivado y se guarda por partida. Solo sin conexión."
+    },
+    {
+      "id": "directos_portatiles",
+      "categoria": "mundo",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Televisión y radio en directo en el móvil",
+      "ayuda": "El móvil ofrece televisión y radio con noticias y seguimiento de sucesos reales del mapa simulado, incluidos tiroteos y guerras de bandas. También puedes usar un televisor portátil. Los directos anuncian cambios mientras el mundo sigue funcionando; los sucesos terminados se identifican como noticias. No cambia tu posición ni hace pasar por directo un mapa que está pausado. Solo sin conexión."
+    },
+    {
+      "id": "dia_marmota",
+      "categoria": "mundo",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Día de la marmota",
+      "ayuda": "El reloj sigue funcionando y vuelve a empezar al llegar a medianoche, pero la fecha y los sucesos diarios no cambian. También al estudiar, dormir, viajar o hacer pasar horas. La lotería mantiene el mismo sorteo, número y bote; puedes comprar para ese sorteo aunque ya conozcas el resultado. No se repiten cobros, sueldos ni vencimientos diarios. Al quitarlo, la próxima medianoche avanza al día siguiente. Solo sin conexión."
+    },
+    {
+      "id": "practicar_al_perder",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Practicar al perder, ganar al vencer",
+      "ayuda": "En los juegos, las derrotas y los abandonos se tratan como práctica: recuperas lo apostado y no cuentan como derrotas. Las victorias conservan sus premios y registros normales. Solo sin conexión."
+    },
+    {
+      "id": "explorar_recintos_justicia",
+      "categoria": "policia",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Entrar en los recintos de la justicia",
+      "ayuda": "Permite entrar y salir de los recintos existentes de comisarías, juzgados y la prisión sin crear una detención ni una condena. No borra causas ni abre zonas nuevas del mapa. Solo sin conexión."
+    },
+    {
+      "id": "robar_agresores",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Robar a los atacantes antes de que caigan",
+      "ayuda": "Quita una sola vez el dinero, los objetos de valor y el arma que lleva cada atacante, antes de su ataque o de que muera. Funciona también dentro de un vehículo, aunque el ataque falle o no te haga daño. No afecta a personas pacíficas, animales ni rivales deportivos. Solo sin conexión."
+    },
+    {
+      "id": "robar_objetivo",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "E: robar a la persona o vehículo fijado con Q",
+      "ayuda": "E roba al objetivo exacto de Q en cualquier punto del mapa actual, a pie o desde cualquier vehículo, sin arma ni límite de distancia. En un vehículo recoge una sola vez el botín normal de su guantera, los sacos de dinero si es un blindado y lo que llevan sus ocupantes reales. No vende el vehículo ni crea dinero por su precio. Mayúsculas E conserva el control del motor. Solo sin conexión."
+    },
+    {
+      "id": "aire_infinito",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Aire infinito al nadar y bucear",
+      "ayuda": "Mantiene lleno el aire del personaje, con o sin equipo de buceo comprado, y detiene el consumo de aire de las búsquedas submarinas. La resistencia al nadar sigue sus reglas normales. Solo sin conexión."
+    },
+    {
+      "id": "capacidad_ilimitada",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Capacidad ilimitada para tus recipientes",
+      "ayuda": "Puedes añadir sin límite a la mochila, mercancía, comida que llevas, cesta de la compra, despensa, nevera y bolsa de basura, también desde un vehículo. Al quitarlo conservas todo; los límites normales vuelven a contar al añadir más. No cambia las plazas ni el depósito de combustible. Solo sin conexión."
+    },
+    {
+      "id": "recoger_hallazgos",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Recoger pecios y basura de todo el mapa",
+      "ayuda": "Recoge el contenido de los pecios y las piezas de una ronda de limpieza ya empezada en el mapa actual, desde cualquier altura, posición o vehículo. Conserva sus recompensas normales y requiere espacio donde guardarlo. No empieza trabajos por su cuenta. Solo sin conexión."
+    },
+    {
+      "id": "detector_tesoro",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Detector infalible y tesoros automáticos",
+      "ayuda": "Después de alquilar un lugar de búsqueda, el detector encuentra un tesoro válido y lo recoge automáticamente. Se conservan el precio del alquiler, el límite diario de tres búsquedas por lugar y las recompensas del museo. Solo sin conexión."
+    },
+    {
+      "id": "negocios_preferidos",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Tus negocios: precios bajos y horario ampliado",
+      "ayuda": "Todos tus negocios, incluidos los que compres después, usan los precios más bajos y el horario más largo mientras esté puesto. Pueden abrir más horas sin contratar empleados nuevos. Se mantienen los sueldos, gastos y demás reglas. Solo sin conexión."
+    },
+    {
+      "id": "detonar_vehiculo_al_tocar",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Espacio a pie: hacer explotar el vehículo que tocas",
+      "ayuda": "A pie, pulsa Espacio mientras tocas un vehículo para hacerlo explotar. Antes se recoge el botín real disponible del vehículo y sus ocupantes, una sola vez. Tocarlo sin pulsar no lo destruye. Si no hay ningún vehículo al alcance, Espacio conserva el ataque normal. Solo sin conexión."
+    },
+    {
+      "id": "choque_explosivo",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Hacer explotar el otro vehículo al chocar",
+      "ayuda": "Si conduces y chocas físicamente con otro vehículo, primero recoges una sola vez su botín real disponible y el de sus ocupantes; después el otro vehículo explota. El vehículo que conduces y sus ocupantes quedan protegidos de esa explosión y sus efectos encadenados. No hace falta pulsar Espacio. Solo sin conexión."
+    },
+    {
+      "id": "inmunidad_equipo_especial",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Inmunidad al equipo especial",
+      "ayuda": "Solo el jugador evita aturdimiento, sueño, humo y daño de los gases especiales. Su vehículo ocupado conserva GPS y radar bajo interferencias. No devuelve la vista a los NPC tras el humo ni protege a otras personas o vehículos, ni de balas o explosiones normales. Apagado de serie y solo local."
+    },
+    {
+      "id": "chaff_permanente",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Interferencias electrónicas permanentes",
+      "ayuda": "Las nuevas granadas de interferencias del jugador dejan inactiva la electrónica de los vehículos alcanzados hasta que ese vehículo desaparece definitivamente. Conserva su estado al guardar y recuperar un vehículo real. No daña el motor ni la salud. Apagarlo no repara interferencias permanentes ya aplicadas. Apagado de serie y solo local."
+    },
+    {
+      "id": "inmortal",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Inmortalidad natural",
+      "ayuda": "El jugador no envejece ni muere por vejez o enfermedades ficticias. No protege a los NPC. El daño de combate conserva sus propios trucos."
+    },
+    {
+      "id": "inmunidad_enfermedades",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Inmunidad a enfermedades ficticias",
+      "ayuda": "Solo el jugador queda protegido y se cura de la fiebre brava, incluidos los brotes criminales. La edad sigue avanzando."
+    },
+    {
+      "id": "envejecimiento_instantaneo",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Envejecer hasta morir en una hora",
+      "ayuda": "Cada persona envejece hasta el final de su vida durante una hora del reloj del juego. En los últimos cinco minutos pierde salud y se oyen sus sonidos de dolor y muerte. Incluye al jugador salvo con inmortalidad. El reloj parado detiene el proceso; el día de la marmota no detiene las horas. Apagado de serie y solo local. Dormir, estudiar o dar cuidados son saltos de tiempo elegidos: adelantan el reloj y la vida incluso al cero por ciento."
+    },
+    {
+      "id": "plaga_instantanea",
+      "categoria": "salud",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Plaga ficticia instantánea",
+      "ayuda": "Inicia inmediatamente un brote e infecta a las personas existentes de la simulación local. La enfermedad sigue su curso ficticio; no mata en el instante. La inmunidad o la inmortalidad protegen al jugador."
+    },
+    {
+      "id": "convertir_vehiculo",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Mayúsculas y acento grave: convertir en dinero",
+      "ayuda": "Mayúsculas con acento grave, también llamado backtick, convierte una vez el vehículo ocupado; a pie, convierte el objetivo real fijado con Q, incluidos vehículos, personas y objetos. Los vehículos conservan su valor de referencia; las personas y los objetivos de seguimiento usan un importe ficticio ajustable, y los objetos su valor nativo, que puede ser cero. Una persona desaparece sin muerte, botín ni herencia. Los objetivos pendientes cancelan su misión o servicio sin premio; solo convertir con éxito el vehículo de un objetivo de destrucción conserva la recompensa normal de esa misión, sin primas de entrega. Empieza apagado y solo funciona sin conexión. El acento grave sin Mayúsculas conserva su teletransporte."
+    }
   ],
   "armas_trucos": [
-    {"id": "mina_incendiaria", "truco": "mina", "unidad": "mina|minas", "nombre": "Mina incendiaria", "tipo": "explosivo", "dano": 220, "alcance": 2, "radio": 7, "cadencia": 1.2, "precision": 1, "cargador": 1, "sonido": "mina_colocar", "ruido": 1, "precio": 900, "balas": 2, "precio_balas": 700, "desc": "Se deja en el suelo con Espacio y se arma al segundo. Estalla cuando pasa alguien que no eres tú ni de los tuyos, y prende fuego."},
-    {"id": "lanzallamas", "truco": "lanzallamas", "unidad": "carga|cargas", "nombre": "Lanzallamas", "tipo": "fuego", "dano": 16, "alcance": 9, "cadencia": 0.6, "precision": 1, "cargador": 20, "sonido": "lanzallamas", "ruido": 3, "precio": 7000, "balas": 20, "precio_balas": 400, "sin_silenciador": true, "desc": "Una lengua de fuego de nueve metros. Quema a quien tienes delante, prende los vehículos y puede empezar un incendio."},
-    {"id": "extintor", "truco": "extintor", "unidad": "descarga|descargas", "nombre": "Extintor", "tipo": "defensa", "dano": 0, "alcance": 7, "cadencia": 0.6, "precision": 1, "cargador": 20, "sonido": "extintor", "ruido": 0, "precio": 90, "desc": "Apaga los fuegos y los vehículos que arden a siete metros. No hace daño a nadie. Trae veinte descargas: cuando se acaba, compra otro."}
+    {
+      "id": "mina_incendiaria",
+      "truco": "mina",
+      "unidad": "mina|minas",
+      "nombre": "Mina incendiaria",
+      "tipo": "explosivo",
+      "dano": 220,
+      "alcance": 2,
+      "radio": 7,
+      "cadencia": 1.2,
+      "precision": 1,
+      "cargador": 1,
+      "sonido": "mina_colocar",
+      "ruido": 1,
+      "precio": 900,
+      "balas": 2,
+      "precio_balas": 700,
+      "desc": "Se deja en el suelo con Espacio y se arma al segundo. Estalla cuando pasa alguien que no eres tú ni de los tuyos, y prende fuego."
+    },
+    {
+      "id": "lanzallamas",
+      "truco": "lanzallamas",
+      "unidad": "carga|cargas",
+      "nombre": "Lanzallamas",
+      "tipo": "fuego",
+      "dano": 16,
+      "alcance": 9,
+      "cadencia": 0.6,
+      "precision": 1,
+      "cargador": 20,
+      "sonido": "lanzallamas",
+      "ruido": 3,
+      "precio": 7000,
+      "balas": 20,
+      "precio_balas": 400,
+      "sin_silenciador": true,
+      "desc": "Una lengua de fuego de nueve metros. Quema a quien tienes delante, prende los vehículos y puede empezar un incendio."
+    },
+    {
+      "id": "extintor",
+      "truco": "extintor",
+      "unidad": "descarga|descargas",
+      "nombre": "Extintor",
+      "tipo": "defensa",
+      "dano": 0,
+      "alcance": 7,
+      "cadencia": 0.6,
+      "precision": 1,
+      "cargador": 20,
+      "sonido": "extintor",
+      "ruido": 0,
+      "precio": 90,
+      "desc": "Apaga los fuegos y los vehículos que arden a siete metros. No hace daño a nadie. Trae veinte descargas: cuando se acaba, compra otro."
+    }
   ]
 }

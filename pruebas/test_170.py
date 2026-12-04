@@ -354,7 +354,10 @@ def test_mi_musica_sigue_por_donde_iba(robot):
 
 # ------------------------------------------------------------------ combustible
 def test_depositos():
-    assert C.deposito({"id": "bici"}) == 0 and C.deposito({"id": "lancha", "barco": True}) == 0
+    assert C.deposito({"id": "bici"}) == 0
+    assert C.deposito({"id": "lancha", "barco": True}) == C.DEPOSITOS["otros"]
+    assert C.deposito({"id": "tranvia", "motor": "tranvia"}) == 0
+    assert C.deposito({"id": "remo", "barco": True, "sin_motor": True}) == 0
     assert C.deposito({"id": "moto", "motor": "motor_moto"}) == 14 and C.deposito({"id": "sedan", "motor": "motor_coche"}) == 45
     assert C.deposito({"id": "raro", "deposito": 90}) == 90
 

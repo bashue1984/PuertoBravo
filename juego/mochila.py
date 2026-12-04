@@ -96,7 +96,8 @@ class Mochila:
     # ------------------------------------------------------------------ sitio
     def moc_capacidad(self):
         base = AJ.entero("capacidad_grande") if getattr(self.j, "mochila_grande", False) else AJ.entero("capacidad")
-        return self.truco_capacidad(base)                        # con el truco, sin límite (trucos.py)
+        from .trucos_supervivencia import capacidad
+        return capacidad(self, self.truco_capacidad(base), self.moc_usado(), max((o["peso"] for o in CATALOGO.values()), default=1))
 
     def moc_huecos_mercancia(self):
         return int(math.ceil(self.carga() / max(1, AJ.entero("unidades_por_hueco")))) if self.carga() > 0 else 0
@@ -107,14 +108,28 @@ class Mochila:
     def moc_libre(self):
         return max(0, self.moc_capacidad() - self.moc_usado())
 
-    def hueco_mercancia(self):
+    def hueco_mercancia(self, cantidad=1):
         """Cuántas unidades de mercancía caben todavía: lo que deja el tope de cien y lo que deja la mochila."""
+        from .trucos_supervivencia import activo
+        if activo(self, "capacidad_ilimitada"):
+            return max(100, int(cantidad))
         por = max(1, AJ.entero("unidades_por_hueco"))
         sobra = self.moc_huecos_mercancia() * por - self.carga()           # lo que queda del último hueco empezado
         return max(0, min(100 - self.carga(), self.moc_libre() * por + sobra))
 
     def moc_txt(self):
+        from .trucos_supervivencia import activo
+        if activo(self, "capacidad_ilimitada"):
+            return tr("Mochila: {usado} huecos ocupados, sin límite.").format(usado=self.moc_usado())
         return tr('Mochila: {moc_usado} de {moc_capacidad} huecos ocupados').format(moc_usado=(self.moc_usado()), moc_capacidad=(self.moc_capacidad()))
+
+    def mercancia_tope_txt(self):
+        from .trucos_supervivencia import activo
+        return tr("sin límite") if activo(self, "capacidad_ilimitada") else "100"
+
+    def mercancia_libre_txt(self):
+        from .trucos_supervivencia import activo
+        return tr("sin límite") if activo(self, "capacidad_ilimitada") else str(self.hueco_mercancia())
 
     # ------------------------------------------------------------------ meter y sacar
     def moc_meter(self, ident, robado=False, callar=False):
@@ -216,6 +231,9 @@ class Mochila:
     def limpiar_almacenes(self):
         """Las casas que ya no son tuyas se llevan lo que había en el armario."""
         for cid in [c for c in self.j.almacen if c not in self.j.propiedades]:
+            d = getattr(self.j, "trucos", None)
+            if cid == "tienda_trucos" and isinstance(d, dict) and d.get("tienda"):
+                continue                                        # el armario del objeto ganado no es una vivienda
             del self.j.almacen[cid]
 
     def almacen_txt(self, casa):
@@ -316,7 +334,7 @@ def menu_armario(p, l):
         a = p.almacen(l.id)
         n = 0
         for s, c in list(a["sust"].items()):
-            cabe = min(c, p.hueco_mercancia())
+            cabe = min(c, p.hueco_mercancia(c))
             if cabe <= 0:
                 break
             j.sustancias[s] = j.sustancias.get(s, 0) + cabe

@@ -67,6 +67,9 @@ class Intimidad:
     # ------------------------------------------------------------- ligar
     def ligar(self, q):
         """Coquetear con una persona de la calle. Puede salir bien, regular o mal; un no es un no."""
+        from . import familia_cuidados
+        if not familia_cuidados.romance_permitido(self, q):
+            return tr("Esta relación solo permite conversaciones familiares y cuidados.")
         j = self.j
         f = ficha(q)
         n = f["nombre"]
@@ -99,6 +102,9 @@ class Intimidad:
         """Sin el contenido para adultos, con la vida sentimental apta para todos: decirle a alguien de la calle que te
         gustaría tener una cita. Lo mismo que coquetear en cuanto a quién puede decir que sí, pero contado sin nada de
         coqueteo, con las frases de los datos (vida.json, encuentros). Un no es un no."""
+        from . import familia_cuidados
+        if not familia_cuidados.romance_permitido(self, q):
+            return tr("Esta relación solo permite conversaciones familiares y cuidados.")
         from .encuentros import AJ
         j = self.j
         f = ficha(q)
@@ -134,6 +140,9 @@ class Intimidad:
     def intercambiar_numero(self, q):
         """Daros el número para una cita: esa persona pasa a tu Vida social, con una ficha hecha de lo que sabes de ella
         (nunca lo que habéis hablado), y desde ahí podéis quedar y te puede llamar para invitarte. True si ya lo tenéis."""
+        from . import familia_cuidados
+        if not familia_cuidados.romance_permitido(self, q):
+            return False
         from uuid import uuid4
         from .encuentros import AJ
         f = ficha(q)
@@ -167,16 +176,26 @@ class Intimidad:
         r = self.relacion(pid)
         r.update(contacto=pers, afinidad=min(AJ.entero("numero_afinidad"), max(5, int(f["confianza"]))))
         f["contacto_id"] = pid
+        q._vida_social_id = pid
+        from . import ciclo_vida
+        if familia_cuidados.local(self) and (getattr(self.j, "ciclo_vida", None) or ciclo_vida.activo(self)):
+            ciclo_vida.cuerpo(self, q)
         self.son("movil", cat="interfaz", vol=0.5)
         self.decir(AJ.frase("frases_numero_si", n=pers["nombre"]), True)
         return True
 
     def puede_proponer(self, q):
+        from . import familia_cuidados
+        if not familia_cuidados.romance_permitido(self, q):
+            return False
         f = ficha(q)
         return bool(f.get("interes")) and f["confianza"] >= 35 and not f.get("calabazas")
 
     def proponer_aventura(self, q, en_hotel=False):
         """Proponerle a alguien que acaba de conocer pasar la noche juntos. Devuelve True si acepta."""
+        from . import familia_cuidados
+        if not familia_cuidados.romance_permitido(self, q):
+            return False
         j = self.j
         f = ficha(q)
         n = f["nombre"]
@@ -237,6 +256,9 @@ class Intimidad:
         hotel, barco, playa): con él la noche toma el ambiente que toque por el sitio, la hora y el tiempo.
         """
         from . import noches
+        from . import familia_cuidados
+        if not familia_cuidados.jugador_adulto(self) or (pid and not familia_cuidados.social_vivo(self, pid)):
+            return False
         j = self.j
         participante = (self.persona_social(pid) if pid else None) or perfil or {}
         if participante.get("edad", 18) < 18:                  # nunca con menores, por si un mod o unos datos lo intentan

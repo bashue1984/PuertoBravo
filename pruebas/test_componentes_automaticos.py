@@ -17,6 +17,13 @@ PUBLICA = ed25519.publica(SEMILLA).hex()
 URL = 'https://ejemplo.invalid/reparacion.zip'
 
 
+@pytest.fixture
+def _edicion_oficial(monkeypatch):
+    """Estos paquetes y claves de prueba ejercitan el canal original, también en la copia compilada."""
+    from juego import edicion_comunidad as E
+    monkeypatch.setattr(E, 'activa', lambda: False)
+
+
 def paquete():
     flujo = io.BytesIO()
     with zipfile.ZipFile(flujo, 'w') as z:
@@ -44,7 +51,7 @@ def aislar(monkeypatch, tmp_path):
     monkeypatch.setattr(A, 'carpeta_trabajo', lambda: str(tmp_path / 'trabajo'))
 
 
-def test_componente_firmado_repara_misma_version_con_archivo_ausente(monkeypatch, tmp_path):
+def test_componente_firmado_repara_misma_version_con_archivo_ausente(_edicion_oficial, monkeypatch, tmp_path):
     aislar(monkeypatch, tmp_path)
     m, contenido = paquete()
     abrir = red(m, contenido)
@@ -68,7 +75,7 @@ def test_componente_firmado_repara_misma_version_con_archivo_ausente(monkeypatch
     assert not C.novedades(publicados)
 
 
-def test_version_nueva_actualiza_normalmente_y_reparar_no_borra_ediciones(monkeypatch, tmp_path):
+def test_version_nueva_actualiza_normalmente_y_reparar_no_borra_ediciones(_edicion_oficial, monkeypatch, tmp_path):
     aislar(monkeypatch, tmp_path)
     m, contenido = paquete()
     c = C.consultar('github', abrir=red(m, contenido), claves=(PUBLICA,))['mod-reparacion']
@@ -94,7 +101,7 @@ def test_version_nueva_actualiza_normalmente_y_reparar_no_borra_ediciones(monkey
     assert not antiguo.exists() and C.instalados()[c.id] == 4
 
 
-def test_apuntar_otro_componente_conserva_version_de_reparacion_pendiente(monkeypatch, tmp_path):
+def test_apuntar_otro_componente_conserva_version_de_reparacion_pendiente(_edicion_oficial, monkeypatch, tmp_path):
     aislar(monkeypatch, tmp_path)
     m, contenido = paquete()
     abrir = red(m, contenido)
@@ -125,7 +132,7 @@ def test_inventario_de_serie_y_recibos_antiguos_no_se_confunden(monkeypatch, tmp
     assert not C._archivos_presentes(['../fuera'])
 
 
-def test_componente_sin_firma_valida_no_llega_a_instalar(monkeypatch, tmp_path):
+def test_componente_sin_firma_valida_no_llega_a_instalar(_edicion_oficial, monkeypatch, tmp_path):
     aislar(monkeypatch, tmp_path)
     m, contenido = paquete()
     m['componentes'][0]['version'] = 99
@@ -134,7 +141,7 @@ def test_componente_sin_firma_valida_no_llega_a_instalar(monkeypatch, tmp_path):
     assert not (tmp_path / 'data/componentes.json').exists()
 
 
-def test_consulta_automatica_usa_la_misma_red_y_firma_que_la_manual(robot, monkeypatch):
+def test_consulta_automatica_usa_la_misma_red_y_firma_que_la_manual(_edicion_oficial, robot, monkeypatch):
     app = robot.app
     m, contenido = paquete()
     monkeypatch.setattr(app, 'act_abrir', red(m, contenido), raising=False)
@@ -145,7 +152,7 @@ def test_consulta_automatica_usa_la_misma_red_y_firma_que_la_manual(robot, monke
     assert app.comp_aviso == 1 and list(app.comp_publicados) == ['mod-reparacion']
 
 
-def test_instalacion_tardia_espera_al_menu_principal(robot, monkeypatch):
+def test_instalacion_tardia_espera_al_menu_principal(_edicion_oficial, robot, monkeypatch):
     """Con una partida cargada no se instala nada, ni en un menú que pausa el mundo: espera al menú principal."""
     p = robot.nueva_partida()
     app = robot.app
@@ -174,7 +181,7 @@ def test_instalacion_tardia_espera_al_menu_principal(robot, monkeypatch):
     assert hechos == [c.id] and app.comp_aviso == 0
 
 
-def test_un_mod_desactivado_no_se_reinstala_ni_se_activa(monkeypatch, tmp_path):
+def test_un_mod_desactivado_no_se_reinstala_ni_se_activa(_edicion_oficial, monkeypatch, tmp_path):
     aislar(monkeypatch, tmp_path)
     m, contenido = paquete()
     abrir = red(m, contenido)

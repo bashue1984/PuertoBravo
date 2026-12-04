@@ -615,6 +615,8 @@ class Estadio:
             sale = "1" if ga > gb else "X" if ga == gb else "2"
             eq = self.est_equipos(ap["liga"], ap.get("fuerza"))
             rival = eq[ap["b"] if ap["a"] == 0 else ap["a"]]["nombre"]
+            from . import trucos_juegos
+            practica = trucos_juegos.resultado(self, "apuestas_futbol", sale == ap["sel"], ap["euros"])
             if sale == ap["sel"]:
                 cobro = int(ap["euros"] * float(ap["cuota"]))
                 self.j.dinero += cobro
@@ -623,7 +625,7 @@ class Estadio:
                 if decir:
                     self.son("dinero", cat="interfaz")
             else:
-                dicho.append(AJ.frase("frases_apuesta_pierde", rival=rival, goles=goles_txt(ga, gb)))
+                dicho.append(practica or AJ.frase("frases_apuesta_pierde", rival=rival, goles=goles_txt(ga, gb)))
         for _ in range(20):                                       # por si han pasado varias temporadas (una partida antigua, un viaje largo)
             if not self._est_fin_temporada(dicho):
                 break

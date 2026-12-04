@@ -267,7 +267,7 @@ class Atracos:
 
         def hecho():
             ilegales = [s for s in self.dato_adulto("sustancias") if not s.get("legal")]
-            hueco = self.hueco_mercancia()                       # el tope de cien y el sitio de la mochila (mochila.py)
+            hueco = self.hueco_mercancia(max(AJ.entero("proveedor_mercancia_min"), AJ.entero("proveedor_mercancia_max")))
             cuanto = min(hueco, random.randint(*sorted((AJ.entero("proveedor_mercancia_min"), AJ.entero("proveedor_mercancia_max")))))
             cogido = {}
             for _ in range(cuanto if ilegales else 0):
@@ -277,7 +277,7 @@ class Atracos:
                 j.sustancias[ident] = j.sustancias.get(ident, 0) + n
             if cogido:
                 self.son("trato", cat="interfaz")
-                self.decir(tr("Te llevas la mercancía: ") + ", ".join(tr('{n} de {lower}').format(n=(n), lower=(self.sustancia(i)['nombre'].lower())) for i, n in cogido.items()) + tr('. Llevas {carga} de 100 unidades.').format(carga=(self.carga())))
+                self.decir(tr("Te llevas la mercancía: ") + ", ".join(tr('{n} de {lower}').format(n=(n), lower=(self.sustancia(i)['nombre'].lower())) for i, n in cogido.items()) + tr('. Llevas {carga} de {tope} unidades.').format(carga=self.carga(), tope=self.mercancia_tope_txt()))
             elif ilegales:
                 self.decir(tr("La mercancía no te cabe: llevas la mochila llena."))
             self.cambiar_reputacion(3)

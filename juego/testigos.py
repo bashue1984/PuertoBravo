@@ -59,25 +59,69 @@ class Testigos:
     def tm_testigo(self):
         return getattr(self, "_tm", None)
 
-    def tm_corre(self, puntos, texto, tope, x, y):
+    def tm_disponible(self, q):
+        """Un testigo real consciente; una persona transportada no corre por la calle."""
+        from . import equipo_especial as E, necesidades_npc as N, justicia_npc as J
+        from .entidades import Persona
+        from .trucos_robo import portador
+        if (getattr(q, "muerto", False) or getattr(q, "desaparecido", False)
+                or getattr(q, "dormido", False) or getattr(q, "inconsciente", False)
+                or getattr(q, "t_gas", 0) or E.incapacitado(self, q)):
+            return False
+        if isinstance(q, Persona) and (N.oculto(self, q) or J.sometido(self, q) or portador(self, q) is not None):
+            return False
+        tripulantes = getattr(q, "pasajeros", ())
+        return not tripulantes or any(not getattr(a, "muerto", False)
+                and not getattr(a, "dormido", False) and not getattr(a, "inconsciente", False)
+                and not getattr(a, "t_gas", 0) and not E.incapacitado(self, a) for a in tripulantes)
+
+    def tm_ve(self, q, x, y, radio):
+        from . import equipo_especial
+        return (self.tm_disponible(q) and q.dist(x, y) < radio * self.cl_vista()
+                and equipo_especial.observa(self, q, self.j))
+
+    def tm_hecho_denunciado(self, ident, q):
+        """El testigo original relata un hecho guardado; no fabrica una nueva agresión."""
+        from . import denuncias_npc as D, justicia_npc as J
+        if not J.local(self) or not self.tm_disponible(q):
+            return None
+        token = J._identidad(self, q)
+        return next((h for h in D._estado(self).get("hechos", [])
+                     if h["id"] == ident and h["autor"] == "jugador"
+                     and not h.get("aplicado") and token in h["testigos"]), None)
+
+    def tm_corre(self, puntos, texto, tope, x, y, *, hecho=None):
         """Desde combate.delito, cuando un civil ha visto el delito y ningún agente: ¿se lo lleva un testigo que corre (o
         que no denuncia)? Devuelve True si el delito no cuenta ahora."""
         m = modo(self)
         if m == "momento" or self.de_servicio() or self.mundo.tipo == "mar":
             return False
-        agente = any(q.tipo == "policia" and not q.muerto and q.dist(x, y) < 80 for q in self.personas) or \
-            any(self.es_patrulla(v) and v.dist(x, y) < 80 for v in self.vehiculos) or self.vg_te_ve(x, y)
+        agente = any(q.tipo == "policia" and self.tm_ve(q, x, y, 80) for q in self.personas) or \
+            any(self.es_patrulla(v) and self.tm_ve(v, x, y, 80) for v in self.vehiculos) or self.vg_te_ve(x, y)
         if agente:
             return False
         if m == "no":
             return True
         t = self.tm_testigo()
-        if t is not None:                                        # ya corre alguien a denunciarte: lo suma a lo que va a contar
-            t["puntos"] += puntos
-            t["texto"] = texto or t["texto"]
-            return True
+        if t is not None:                                        # sólo suma hechos que este testigo realmente vio
+            from . import justicia_npc as J
+            if (self.tm_ve(t["p"], x, y, AJ("radio")) if hecho is None
+                    else J._identidad(self, t["p"]) in hecho["testigos"]):
+                if hecho is None:
+                    t["anonimos"] = t.get("anonimos", t["puntos"]) + puntos
+                elif hecho["id"] in t.setdefault("hechos", []):
+                    return True
+                else:
+                    t["hechos"].append(hecho["id"])
+                t["puntos"] += puntos
+                t["texto"] = texto or t["texto"]
+                return True
+            return False
         civiles = [q for q in self.personas if q.tipo == "civil" and not q.muerto and not q.tag and not getattr(q, "acecha", False)
-                   and q.dist(x, y) < AJ("radio")]
+                   and self.tm_ve(q, x, y, AJ("radio"))]
+        if hecho is not None:
+            from . import justicia_npc as J
+            civiles = [q for q in civiles if J._identidad(self, q) in hecho["testigos"]]
         if not civiles:
             return False
         q = min(civiles, key=lambda q: q.dist(x, y))
@@ -91,7 +135,8 @@ class Testigos:
                 self.decir(huecos(AJ.frase("frases_no_corre"), g, quien=quien))
             return True
         self._tm = {"p": q, "puntos": float(puntos), "texto": texto, "tope": tope, "g": g, "quien": quien, "hasta": self.t + AJ("segundos"),
-                    "parado": 0.0, "alcanzado": False, "t_paso": 0.0, "nombre": q.nombre}
+                    "parado": 0.0, "alcanzado": False, "t_paso": 0.0, "nombre": q.nombre,
+                    "hechos": [hecho["id"]] if hecho else [], "anonimos": 0.0 if hecho else float(puntos)}
         q.acecha = True                                          # lo mueve este módulo, no la calle
         q.estado = "huye"
         q.bloque = None
@@ -128,8 +173,8 @@ class Testigos:
     # ------------------------------------------------------------------ la carrera
     def _tm_hacia_policia(self, q):
         """La patrulla o el agente más cercano al testigo, si hay alguno a su alcance: (x, y) o None."""
-        cand = [(v.x, v.y) for v in self.vehiculos if self.es_patrulla(v) and not v.muerto]
-        cand += [(e.x, e.y) for e in self.personas if e.tipo == "policia" and not e.muerto]
+        cand = [(v.x, v.y) for v in self.vehiculos if self.es_patrulla(v) and self.tm_disponible(v)]
+        cand += [(e.x, e.y) for e in self.personas if e.tipo == "policia" and self.tm_disponible(e)]
         cand = [c for c in cand if math.hypot(c[0] - q.x, c[1] - q.y) <= AJ("patrulla_busca")]
         return min(cand, key=lambda c: math.hypot(c[0] - q.x, c[1] - q.y)) if cand else None
 
@@ -138,8 +183,11 @@ class Testigos:
         if t is None:
             return
         q = t["p"]
-        if q.muerto:                                             # ya no va a contar nada
+        if q.muerto or getattr(q, "desaparecido", False):          # ya no va a contar nada
             self._tm = None
+            return
+        if not self.tm_disponible(q):
+            t["hasta"] += max(0.0, dt)
             return
         if q not in self.personas:                               # se ha ido de la calle: ha llegado a algún sitio
             self._tm_denunciar("frases_lejos")
@@ -200,7 +248,11 @@ class Testigos:
         self._tm_soltar()
         self.son("testigo_denuncia", cat="interfaz", vol=0.7)
         self.decir(huecos(AJ.frase(clave), t["g"], quien=t["quien"]), True)
-        self.delito(t["puntos"], t["texto"], tope=t["tope"], denuncia=True)
+        for ident in t.get("hechos", ()):
+            self.delito(0, denuncia=True, tope=t["tope"], hecho_denunciado=ident, testigo_denuncia=t["p"])
+        anonimos = t.get("anonimos", t["puntos"])
+        if anonimos > 0:
+            self.delito(anonimos, t["texto"], tope=t["tope"], denuncia=True)
 
     # ------------------------------------------------------------------ a su lado: Intro
     def tm_intro(self):
@@ -256,6 +308,7 @@ class Testigos:
             self.j.stats["testigos_callados"] = self.j.stats.get("testigos_callados", 0) + 1
             return
         t["puntos"] += AJ("asustar_puntos")
+        t["anonimos"] = t.get("anonimos", 0.0) + AJ("asustar_puntos")
         t["alcanzado"], t["parado"] = False, 0.0
         t["hasta"] = max(t["hasta"], self.t + AJ("segundos") / 2)
         self.voz_persona(t["p"], "grito", vol=0.9)

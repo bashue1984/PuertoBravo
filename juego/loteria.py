@@ -33,11 +33,18 @@ def cifras(n):
 
 def sorteo_abierto(p):
     """El número del sorteo en el que entra un boleto comprado ahora: el de hoy, o el de mañana si ya se ha sorteado."""
+    if p.truco("dia_marmota"):
+        return p.dia
     return p.dia if p.reloj < HORA_SORTEO else p.dia + 1
 
 
 def ultimo_celebrado(p):
-    return p.dia if p.reloj >= HORA_SORTEO else p.dia - 1
+    ultimo = p.dia if p.reloj >= HORA_SORTEO else p.dia - 1
+    if p.truco("dia_marmota") or getattr(p.j, "trucos", {}).get("marmota_sorteado") == p.dia:
+        # Al volver a la mañana no se deshace el sorteo de esta misma fecha:
+        # conserva el número y el bote, sin celebrarlo ni aumentarlo otra vez.
+        ultimo = max(ultimo, min(p.dia, p.j.lot_ultimo))
+    return ultimo
 
 
 def cuando_txt(p, sorteo=None):
@@ -102,7 +109,7 @@ def comprar(p, numero, l=None):
     coste = p.precio("boleto_loteria", PRECIO)
     if not p.pagar(coste):
         return False
-    j.boletos.append({"n": numero, "sorteo": sorteo, "donde": l.id if l is not None else ""})
+    j.boletos.append({"n": numero, "sorteo": sorteo, "donde": l.id if l is not None else "", "coste": coste})
     j.lot_bote += coste // 2                                    # la mitad de lo que se juega va al bote
     p.son("caja", cat="interfaz")
     p.decir(tr('Boleto comprado: el {cifras}. Juega en el sorteo de {cuando_txt}. Después compruébalo en el móvil, en Lotería, o donde vendan boletos.').format(cifras=(cifras(numero)), cuando_txt=(cuando_txt(p, sorteo))), True)
@@ -113,6 +120,8 @@ def al_dia(p):
     """Celebra los sorteos que toquen. Se llama cada vez que avanza el reloj, también al dormir o al viajar."""
     j = p.j
     hasta = ultimo_celebrado(p)
+    if p.truco("dia_marmota") and hasta == p.dia:
+        p.tru()["marmota_sorteado"] = p.dia
     if j.lot_ultimo < 0 or j.lot_ultimo > hasta or hasta - j.lot_ultimo > 30:       # partida nueva o antigua: no se sortea hacia atrás
         j.lot_ultimo = hasta
         return
@@ -168,11 +177,15 @@ def comprobar(p, l=None, hablar=True):
         ganador = premiado(p, b["sorteo"])
         if euros <= 0:
             j.boletos.remove(b)
-            frases.append(tr('El {cifras}, del día {sorteo}: salió el {cifras2}. Sin premio').format(cifras=(cifras(b['n'])), sorteo=(b['sorteo']), cifras2=(cifras(ganador))))
+            from . import trucos_juegos
+            practica = trucos_juegos.resultado(p, "loteria", False, b.get("coste", p.precio("boleto_loteria", PRECIO)))
+            frases.append(practica or tr('El {cifras}, del día {sorteo}: salió el {cifras2}. Sin premio').format(cifras=(cifras(b['n'])), sorteo=(b['sorteo']), cifras2=(cifras(ganador))))
             continue
         puede = l is not None and (l.tipo == "loteria" or euros <= tope)
         if puede:
             j.boletos.remove(b)
+            from . import trucos_juegos
+            trucos_juegos.resultado(p, "loteria", True)
             cobrado += euros
             frases.append(tr('El {cifras}, del día {sorteo}: premiado con {euros} euros por {que}. Cobrado').format(cifras=(cifras(b['n'])), sorteo=(b['sorteo']), euros=(euros), que=(que)))
         else:

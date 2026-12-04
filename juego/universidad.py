@@ -412,6 +412,12 @@ class Universidad:
     def uni_corregir(self, c, nota):
         """La nota de un examen: aprobada, la asignatura siguiente; suspensa, a repetir. Devuelve lo dicho."""
         pr = self.uni_prog(c["id"])
+        from . import trucos_juegos
+        practica = trucos_juegos.resultado(self, "examen_" + c["id"], nota >= AJ("nota_aprobado"))
+        if practica:
+            if self.uni()["hoy"].get("examen") == self.dia:
+                self.uni()["hoy"].pop("examen", None)
+            return practica
         asignatura = self.uni_asignatura(c)
         profesor = self.uni_profesor(c)
         self.j.stats["examenes"] = self.j.stats.get("examenes", 0) + 1
@@ -541,8 +547,14 @@ def examen(p, l, c):
         nota = p.uni_nota(c, estado["bien"], len(preguntas))
         e.final = p.uni_corregir(c, nota)
     e.al_acabar = fin
-    e.al_salir = lambda: (p.pasar_horas(AJ("examen_horas") * max(0.1, e.hechos / max(1, e.total))),
-                          setattr(e, "final", tr("Entregas en blanco y sales. No cuenta como suspenso, pero hoy ya no puedes volver a presentarte.")))
+    def abandonar():
+        p.pasar_horas(AJ("examen_horas") * max(0.1, e.hechos / max(1, e.total)))
+        from . import trucos_juegos
+        practica = trucos_juegos.resultado(p, "examen_" + c["id"], False)
+        if practica and p.uni()["hoy"].get("examen") == p.dia:
+            p.uni()["hoy"].pop("examen", None)
+        e.final = practica or tr("Entregas en blanco y sales. No cuenta como suspenso, pero hoy ya no puedes volver a presentarte.")
+    e.al_salir = abandonar
     e.bucle("aula_clase", 0.12)
     e.paso(0.5, tr("el reparto"), lambda: (e.son("pasar_pagina", vol=0.7), e.decir(AJ.frase("frases_examen_entra", asignatura=asignatura, profesor=profesor))))
     for n, q in enumerate(preguntas):

@@ -16,6 +16,19 @@ SEMILLA = bytes(range(32))
 PUBLICA = ed25519.publica(SEMILLA).hex()
 
 
+@pytest.fixture
+def _edicion_oficial(monkeypatch):
+    """Estos casos heredados ejercitan el actualizador del autor, no el canal comunitario."""
+    from juego import edicion_comunidad as E
+    monkeypatch.setattr(E, "activa", lambda: False)
+
+
+@pytest.fixture
+def _ejecucion_desde_fuentes(monkeypatch):
+    """La prueba de menú comprueba expresamente que desde fuentes no se instala."""
+    monkeypatch.setattr(A, "puede_instalar", lambda: False)
+
+
 def _zip(extra=None, con_exe=True):
     b = io.BytesIO()
     with zipfile.ZipFile(b, "w") as z:
@@ -91,7 +104,7 @@ def test_versiones():
         A.clave_version("la última")
 
 
-def test_firma_del_manifiesto():
+def test_firma_del_manifiesto(_edicion_oficial):
     m = _manifiesto()
     A.verificar_firma(m, (PUBLICA,))
     for campo, valor in (("version", "100.0.0"), ("sha256", "0" * 64), ("size", 1), ("url", "https://malo.example/x.zip"), ("novedades", "otra cosa")):
@@ -109,7 +122,7 @@ def test_firma_del_manifiesto():
         A.verificar_firma(m)
 
 
-def test_solo_https():
+def test_solo_https(_edicion_oficial):
     for mala in ("http://servidor.example/version.json", "ftp://x/y", "file:///c:/version.json", "servidor.example/version.json", "https://usuario:clave@servidor.example/v.json"):
         with pytest.raises(A.ErrorActualizacion):
             A.comprobar_url(mala)
@@ -121,7 +134,7 @@ def test_solo_https():
     assert [n for n, _ in A.fuentes_a_consultar("ambas")] == ["servidor", "github"]
 
 
-def test_comprobar_en_cada_fuente():
+def test_comprobar_en_cada_fuente(_edicion_oficial):
     nuevo = json.dumps(_manifiesto("99.0.0")).encode()
     viejo = json.dumps(_manifiesto("0.0.1")).encode()
     mas = json.dumps(_manifiesto("99.5.0")).encode()
@@ -161,7 +174,7 @@ def test_comprobar_en_cada_fuente():
         A.comprobar("servidor", abrir=_red({A.URL_SERVIDOR: raro}), claves=(PUBLICA,))
 
 
-def test_descarga_comprobada(tmp_path):
+def test_descarga_comprobada(_edicion_oficial, tmp_path):
     datos = _zip()
     m = _manifiesto(datos=datos)
     info = A.comprobar("ambas", abrir=_red({A.URL_SERVIDOR: json.dumps(m).encode()}), claves=(PUBLICA,))
@@ -183,7 +196,7 @@ def test_descarga_comprobada(tmp_path):
     assert os.listdir(tmp_path) == []
 
 
-def test_extraccion_segura(tmp_path):
+def test_extraccion_segura(_edicion_oficial, tmp_path):
     bueno = tmp_path / "bueno.zip"
     bueno.write_bytes(_zip({"lib/modulo.pyc": b"x", "data/radio/mi_musica/cancion.mp3": b"y"}))
     raiz = A.extraer(str(bueno), str(tmp_path / "nueva"))
@@ -206,7 +219,7 @@ def test_extraccion_segura(tmp_path):
         A.extraer(str(roto), str(tmp_path / "nueva4"))
 
 
-def test_instalador(tmp_path):
+def test_instalador(_edicion_oficial, tmp_path):
     nueva = tmp_path / "actualizacion" / "nueva"
     nueva.mkdir(parents=True)
     programa = tmp_path / "Puerto Bravo"
@@ -236,7 +249,7 @@ def test_instalador(tmp_path):
         A.escribir_instalador(str(nueva), str(tmp_path / "100% mío"), pid=1)
 
 
-def test_publicar_firma_lo_que_el_juego_acepta(tmp_path):
+def test_publicar_firma_lo_que_el_juego_acepta(_edicion_oficial, tmp_path):
     from herramientas import publicar
     m = publicar.firmar({"version": "99.0.0", "file": "x.zip", "sha256": "a" * 64, "size": 5}, SEMILLA)
     A.verificar_firma(m, (PUBLICA,))
@@ -254,7 +267,7 @@ def _elegir(robot, texto):
     robot.tecla(pygame.K_RETURN)
 
 
-def test_menu_de_actualizaciones(robot):
+def test_menu_de_actualizaciones(_edicion_oficial, _ejecucion_desde_fuentes, robot):
     app = robot.app
     cfg = app.cfg
     assert cfg["act_fuente"] == "servidor" and cfg["act_auto"] is True
@@ -304,7 +317,7 @@ def test_menu_de_actualizaciones(robot):
     assert app.pila[-1] is m
 
 
-def test_descargar_e_instalar_de_principio_a_fin(robot, tmp_path, monkeypatch):
+def test_descargar_e_instalar_de_principio_a_fin(_edicion_oficial, robot, tmp_path, monkeypatch):
     """Como en el juego compilado: descarga, comprueba, extrae, escribe el instalador y se cierra. Sin tocar nada real."""
     from juego import menus_actualizar
     app = robot.app
@@ -333,3 +346,153 @@ def test_descargar_e_instalar_de_principio_a_fin(robot, tmp_path, monkeypatch):
     menus_actualizar.descargar(app, info)
     robot.frames(3)
     assert app.activo is True and "no coincide" in robot.dicho() and not os.path.exists(trabajo)
+
+
+def _instalador_oficial_controlado(monkeypatch, tmp_path):
+    """Paquete inerte: el arranque deja un recibo, nunca abre el juego real."""
+    from juego import edicion_comunidad as E
+    monkeypatch.setattr(E, "activa", lambda: False)
+    monkeypatch.setattr(A, "EJECUTABLE", "continuar.cmd")
+    monkeypatch.setattr(A, "OTROS_PROGRAMAS", {})
+    programa, nueva = tmp_path / "programa", tmp_path / "trabajo" / "nueva"
+    programa.mkdir()
+    nueva.mkdir(parents=True)
+    # START opens a .cmd through cmd /K; end that inert shell as an EXE would.
+    arranque = '@echo off\r\necho %*>>"%~dp0arranque.txt"\r\nexit 0\r\n'
+    for carpeta in (programa, nueva):
+        (carpeta / "continuar.cmd").write_text(arranque, encoding="utf-8", newline="")
+    (programa / "biblioteca.dll").write_bytes(b"biblioteca anterior")
+    (nueva / "biblioteca.dll").write_bytes(b"biblioteca nueva y distinta")
+    return programa, nueva
+
+
+def _rama_instalador(monkeypatch, tmp_path, etiqueta, pid, restaurar=None):
+    """Ejecuta el control de flujo generado; solo simula el resultado de copia y el visor."""
+    import subprocess
+    from pathlib import Path
+    programa, nueva = _instalador_oficial_controlado(monkeypatch, tmp_path)
+    bat = Path(A.escribir_instalador(str(nueva), str(programa), pid=pid, version="99.0.0"))
+    lineas = bat.read_text(encoding="utf-8").splitlines()
+    inicio = lineas.index(etiqueta)
+    cuerpo = lineas[inicio:]
+    visor = 'start "" "%SYS%\\notepad.exe" "%REG%"'
+    assert cuerpo.count(visor) == 1
+    cuerpo[cuerpo.index(visor)] = '>>"%APP%\\aviso.txt" echo "%REG%"'
+    if restaurar is not None:
+        indices = [i for i, s in enumerate(cuerpo) if s.startswith('"%SYS%\\robocopy.exe" "%COPIA%" "%APP%"')]
+        assert len(indices) == 1
+        cuerpo[indices[0]] = '"%SYS%\\cmd.exe" /d /c exit /b ' + str(restaurar)
+    cabecera = ["@echo off", "setlocal", 'set "SYS=%SystemRoot%\\System32"',
+                f'set "APP={programa}"', f'set "NUEVA={nueva}"',
+                f'set "COPIA={nueva.parent / "anterior"}"', f'set "REG={programa / "actualizacion.log"}"',
+                f'set "NOTA={nueva.parent / "sin_servidores.json"}"', "set PASO=copiar_nueva", "set RC=8"]
+    bat.write_text("\n".join(cabecera + cuerpo) + "\n", encoding="utf-8", newline="\r\n")
+    r = subprocess.run([A.de_windows("cmd.exe"), "/d", "/c", str(bat)], cwd=str(bat.parent),
+                       capture_output=True, timeout=20, creationflags=subprocess.CREATE_NO_WINDOW)
+    assert r.returncode == 0, (r.stdout, r.stderr)
+    return programa
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Control de flujo del instalador de Windows")
+@pytest.mark.parametrize("restaurar", [0, 7, 8, 16])
+def test_instalador_solo_reabre_despues_de_recuperar_con_exito(monkeypatch, tmp_path, restaurar):
+    import time
+    programa = _rama_instalador(monkeypatch, tmp_path, ":fallo", 2147483647, restaurar)
+    registro = (programa / "actualizacion.log").read_text(encoding="utf-8", errors="replace")
+    assert "RESULTADO restaurar codigo=" + str(restaurar) in registro
+    limite = time.monotonic() + 5
+    while restaurar < 8 and not (programa / "arranque.txt").exists() and time.monotonic() < limite:
+        time.sleep(.02)
+    if restaurar >= 8:
+        assert "motivo=restauracion" in registro and "RECUPERACION " in registro
+        assert not (programa / "arranque.txt").exists()
+        assert str(programa / "actualizacion.log") in (programa / "aviso.txt").read_text()
+    else:
+        assert (programa / "arranque.txt").read_text().splitlines() == ["--actualizacion-fallida"]
+        assert not (programa / "aviso.txt").exists()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Control de flujo del instalador de Windows")
+@pytest.mark.parametrize("juego_vivo", [False, True])
+def test_instalador_no_reabre_otro_juego_si_el_pid_original_sigue_vivo(monkeypatch, tmp_path, juego_vivo):
+    import time
+    programa = _rama_instalador(monkeypatch, tmp_path, ":no_cierra", os.getpid() if juego_vivo else 2147483647)
+    registro = (programa / "actualizacion.log").read_text(encoding="utf-8", errors="replace")
+    assert "motivo=sigue_abierto" in registro and "PASO copia_seguridad" not in registro
+    assert (programa / "biblioteca.dll").read_bytes() == b"biblioteca anterior"
+    limite = time.monotonic() + 5
+    while not juego_vivo and not (programa / "arranque.txt").exists() and time.monotonic() < limite:
+        time.sleep(.02)
+    if juego_vivo:
+        assert not (programa / "arranque.txt").exists() and (programa / "aviso.txt").exists()
+    else:
+        assert (programa / "arranque.txt").read_text().splitlines() == ["--actualizacion-fallida"]
+        assert not (programa / "aviso.txt").exists()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Espera real del PID y biblioteca bloqueada en Windows")
+def test_instalador_espera_cierre_del_pid_y_dll_antes_de_copiar_y_reabre_una_vez(monkeypatch, tmp_path):
+    import subprocess
+    import sys
+    import time
+    from pathlib import Path
+    programa, nueva = _instalador_oficial_controlado(monkeypatch, tmp_path)
+    listo, cerrar = tmp_path / "listo", tmp_path / "cerrar"
+    codigo = r'''
+import ctypes, pathlib, sys, time
+k = ctypes.WinDLL("kernel32", use_last_error=True)
+k.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p,
+                         ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p]
+k.CreateFileW.restype = ctypes.c_void_p
+k.CloseHandle.argtypes = [ctypes.c_void_p]
+archivo = str(pathlib.Path(sys.argv[1]).absolute())
+archivo = archivo if archivo.startswith("\\\\?\\") else "\\\\?\\" + archivo
+h = k.CreateFileW(archivo, 0x80000000, 1, None, 3, 0, None)
+assert h != ctypes.c_void_p(-1).value, ctypes.get_last_error()
+try:
+    pathlib.Path(sys.argv[2]).write_text("listo")
+    limite = time.monotonic() + 30
+    while not pathlib.Path(sys.argv[3]).exists() and time.monotonic() < limite:
+        time.sleep(.02)
+finally:
+    k.CloseHandle(h)
+'''
+    hijo = subprocess.Popen([getattr(sys, "_base_executable", sys.executable), "-c", codigo, str(programa / "biblioteca.dll"), str(listo), str(cerrar)],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=subprocess.CREATE_NO_WINDOW)
+    instalador = None
+    try:
+        limite = time.monotonic() + 10
+        while not listo.exists() and hijo.poll() is None and time.monotonic() < limite:
+            time.sleep(.02)
+        assert listo.exists() and hijo.poll() is None
+        bat = A.escribir_instalador(str(nueva), str(programa), pid=hijo.pid, version="99.0.0")
+        instalador = subprocess.Popen([A.de_windows("cmd.exe"), "/d", "/c", bat], cwd=str(Path(bat).parent),
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=subprocess.CREATE_NO_WINDOW)
+        registro = Path(A.ruta_registro_instalador(str(programa)))
+        limite = time.monotonic() + 10
+        while (not registro.exists() or "PASO esperar_cierre" not in registro.read_text(errors="replace")) and time.monotonic() < limite:
+            time.sleep(.02)
+        time.sleep(1.2)  # el instalador ya tuvo oportunidad de consultar el PID vivo
+        assert hijo.poll() is None and instalador.poll() is None
+        assert "PASO copia_seguridad" not in registro.read_text(errors="replace")
+        assert (programa / "biblioteca.dll").read_bytes() == b"biblioteca anterior"
+        cerrar.write_text("cierre normal")
+        salida, error = hijo.communicate(timeout=10)
+        assert hijo.returncode == 0, (salida, error)
+        salida, error = instalador.communicate(timeout=30)
+        assert instalador.returncode == 0, (salida, error)
+        limite = time.monotonic() + 5
+        while not (programa / "arranque.txt").exists() and time.monotonic() < limite:
+            time.sleep(.02)
+        assert (programa / "arranque.txt").read_text().splitlines() == [A.ARG_TRAS_ACTUALIZAR]
+        assert (programa / "biblioteca.dll").read_bytes() == b"biblioteca nueva y distinta"
+        assert "TERMINADA bien" in registro.read_text(errors="replace")
+    finally:
+        cerrar.write_text("cierre normal")
+        for proceso in (hijo, instalador):
+            if proceso is not None:
+                try:
+                    proceso.communicate(timeout=35)
+                except subprocess.TimeoutExpired:
+                    proceso.kill()  # solo el hijo privado exacto de esta prueba fallida
+                    proceso.communicate(timeout=10)

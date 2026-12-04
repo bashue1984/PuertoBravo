@@ -1,12 +1,20 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Language of this document:** [Español](README.md) · English · [Tiếng Việt](README_vi.md) · [Português do Brasil](README_pt.md) · [Русский](README_ru.txt) · [Polski](README_pl.txt)
+**Community edition — source version 1.8.3.2, based on official 1.8.3.**
+
+This is the full English manual for the [bashue1984 community fork](https://github.com/bashue1984/PuertoBravo). Puerto Bravo was created by **Héctor J. Benítez Corredera (hxebolax)**; the [original project](https://github.com/hxebolax/PuertoBravo), its author credit and its license are preserved.
+
+**[Download published Windows builds from this community repository's Releases page](https://github.com/bashue1984/PuertoBravo/releases).** If no release is listed, a packaged build is not yet available.
+
+Links below to hxebolax's issue tracker and Mastodon account are the original project's contact channels. Community-specific reports should go to the community maintainer, **bashue1984**, and include the edition and version.
+
+**Language of this document:** [Español](README_es.md) · English · [Tiếng Việt](README_vi.md) · [Português do Brasil](README_pt.md) · [Русский](README_ru.txt) · [Polski](README_pl.txt)
 
 **Short plain-text summary, the one that comes with the game:** [Español](LEEME.txt) · [English](README_en.txt) · [Tiếng Việt](README_vi.txt) · [Português do Brasil](README_pt.txt) · [Русский](README_ru.txt) · [Polski](README_pl.txt)
 
-> *Este README también está en español: [léelo en español](README.md).*
+> *Este README también está en español: [léelo en español](README_es.md).*
 
-An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese and Polish, and fully accessible. It is played by ear alone: with the keyboard or with an Xbox or PlayStation controller, and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. The current release is 1.8.2.
+An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese and Polish, and fully accessible. It is played by ear alone: with the keyboard or with an Xbox or PlayStation controller, and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community edition 1.8.3.2, based on official version 1.8.3.
 
 It is an original game. Its city, its story, its characters and its music are its own.
 
@@ -121,11 +129,11 @@ In the main menu, Player community gathers what the players themselves create an
 - Stereo headphones.
 - A screen reader running, such as NVDA or JAWS. If there is none, the game speaks with the Windows voice.
 
-Download the latest version, unzip the folder wherever you like and run `PuertoBravo.exe`. It installs nothing: it is portable. Inside the game, `F1` tells you the keys at any time and explains every option in every menu, and the main menu opens the full manual, which is in `data\docs\manual_en.html` (in each language, `manual_<code>.html`) and can be navigated by headings. The game uses the language of Windows, Spanish, English, Vietnamese, Brazilian Portuguese, Russian or Polish, and you can choose it in Options, Language; your saved games work in any language. The release notes of each version are written in Spanish and in English: with the game in Spanish you read them in Spanish, and with any other language, in English.
+Download a published Windows build from the [community Releases page](https://github.com/bashue1984/PuertoBravo/releases). If no release is listed, a packaged build is not yet available. Read the chosen release's notes, download its game package under **Assets**, and follow its installation or update instructions. For a fresh install, choose the portable Windows game package, extract it into its own folder, and run `PuertoBravo.exe`. GitHub's automatic **Source code (zip)** and **Source code (tar.gz)** downloads are source snapshots, not ready-to-play Windows builds. Inside the game, `F1` tells you the keys at any time and explains every option in every menu, and the main menu opens the full manual, which is in `data\docs\manual_en.html` (in each language, `manual_<code>.html`) and can be navigated by headings. The game uses the language of Windows, Spanish, English, Vietnamese, Brazilian Portuguese, Russian or Polish, and you can choose it in Options, Language; your saved games work in any language. The release notes of each version are written in Spanish and in English: with the game in Spanish you read them in Spanish, and with any other language, in English.
 
-If something goes wrong, the game keeps a log of each session in `data\logs`, with no personal data: zip the session's folder and attach it to an [issue](https://github.com/hxebolax/PuertoBravo/issues), or send it on Mastodon to [@HXeBoLaX](https://comunidad.nvda.es/@HXeBoLaX). The manual explains how.
+If something goes wrong, the game keeps a log of each session in `data\logs`. For a problem with this community build, send a report to the community maintainer, **bashue1984**, with the exact edition and version and the relevant session log; the manual explains how to collect it. For the original project, its author's contact channels remain the [original project's issue tracker](https://github.com/hxebolax/PuertoBravo/issues) and Mastodon at [@HXeBoLaX](https://comunidad.nvda.es/@HXeBoLaX).
 
-The game updates itself from its own options. You can choose where from: the game's server, GitHub, both, or an address of your own, and whether the new version and the components install themselves at startup. Your saved games, your options, your music and your mods are left untouched.
+In this edition, updates to the executable and main game code come only from the community repository and require its signature. Permitted components that do not replace the main game, including sound and voice packs, may also come from the author’s GitHub or server with a verified author signature. Local changes are preserved; conflicts are saved for review.
 
 ## 2. For developers
 
@@ -459,7 +467,7 @@ The protection uses a key that is inside the program itself. It prevents casual 
 
 ### Publishing a version
 
-The game updates by reading a `version.json` file signed with Ed25519. The source (the server, GitHub, both or a custom address) only decides where it is downloaded from: what gets installed must be signed with the publisher's private key, whose public key is in `juego/actualizador.py`.
+The game updates by reading a `version.json` file signed with Ed25519. In this edition, updates to the executable and main game code come only from the community repository and require its signature. Permitted components that do not replace the main game, including sound and voice packs, may also come from the author’s GitHub or server with a verified author signature. Local changes are preserved; conflicts are saved for review.
 
 1. Raise `VERSION` in `juego/__init__.py` and add the release notes at the top of `data/docs/novedades_es.html` and `data/docs/novedades_en.html`.
 2. Run `compilar.bat`.

@@ -134,6 +134,8 @@ class TiroAlBlanco:
         self.p = p
         self.ronda = 0
         self.aciertos = 0
+        self.coste_practica = 0
+        self.acabado = False
         self.estado = "intro"
         self.t = 2.5
         self.dir = 0
@@ -152,17 +154,22 @@ class TiroAlBlanco:
         self.t = random.uniform(0.9, 2.0)
 
     def _fin(self):
+        if self.acabado:
+            return
+        self.acabado = True
         p = self.p
         n = self.aciertos
         premio = p.precio("tiro_premio_9", 200) if n >= 9 else p.precio("tiro_premio_7", 80) if n >= 7 else 0
         self.app.cerrar(self)
         p.ganar_xp("punteria", n * 6)
         txt = tr('Fin de la tanda: {n} dianas de {RONDAS}.').format(n=(n), RONDAS=(self.RONDAS))
+        from . import trucos_juegos
+        practica = trucos_juegos.resultado(p, "tiro_feria", bool(premio), self.coste_practica)
         if premio:
             p.dar_dinero(premio)
             txt += tr(' Premio de {premio} euros.').format(premio=(premio))
         else:
-            txt += tr(" Con siete o más hay premio.")
+            txt += " " + (practica or tr("Con siete o más hay premio."))
         p.decir(txt, True)
 
     def actualizar(self, dt):
@@ -184,8 +191,13 @@ class TiroAlBlanco:
     def tecla(self, ev):
         k = ev.key
         if k == pygame.K_ESCAPE:
+            if self.acabado:
+                return
+            self.acabado = True
+            from . import trucos_juegos
+            texto = trucos_juegos.resultado(self.p, "tiro_feria", False, self.coste_practica)
             self.app.cerrar(self)
-            self.p.decir(tr("Dejas la galería de tiro."), True)
+            self.p.decir(texto or tr("Dejas la galería de tiro."), True)
             return
         d = {pygame.K_LEFT: -1, pygame.K_UP: 0, pygame.K_RIGHT: 1}.get(k)
         if d is None:
@@ -215,6 +227,8 @@ class SimonSonoro:
     def __init__(self, app, p):
         self.app = app
         self.p = p
+        self.coste_practica = 0
+        self.acabado = False
         self.sec = []
         self.pos = 0
         self.estado = "intro"
@@ -235,17 +249,22 @@ class SimonSonoro:
         self.t = 0.9
 
     def _fin(self):
+        if self.acabado:
+            return
+        self.acabado = True
         p = self.p
         rondas = len(self.sec) - 1
         premio = p.precio("memoria_premio_12", 1000) if rondas >= 12 else p.precio("memoria_premio_8", 250) if rondas >= 8 else p.precio("memoria_premio_5", 60) if rondas >= 5 else 0
         self.app.cerrar(self)
         p.j.stats["simon"] = max(p.j.stats.get("simon", 0), rondas)
         txt = tr('Fallo. Has aguantado {rondas} rondas.').format(rondas=(rondas))
+        from . import trucos_juegos
+        practica = trucos_juegos.resultado(p, "simon", bool(premio), self.coste_practica)
         if premio:
             p.dar_dinero(premio)
             txt += tr(' Premio de {premio} euros.').format(premio=(premio))
         else:
-            txt += tr(" Con cinco rondas hay premio.")
+            txt += " " + (practica or tr("Con cinco rondas hay premio."))
         p.decir(txt, True)
 
     def actualizar(self, dt):
@@ -269,8 +288,13 @@ class SimonSonoro:
 
     def tecla(self, ev):
         if ev.key == pygame.K_ESCAPE:
+            if self.acabado:
+                return
+            self.acabado = True
+            from . import trucos_juegos
+            texto = trucos_juegos.resultado(self.p, "simon", False, self.coste_practica)
             self.app.cerrar(self)
-            self.p.decir(tr("Dejas la máquina."), True)
+            self.p.decir(texto or tr("Dejas la máquina."), True)
             return
         n = self.TECLAS.get(ev.key)
         if n is None:
@@ -332,6 +356,7 @@ class BuscaTesoro:
         self.intentos = 3
         self.t_ping = 1.0
         self.empezado = False
+        self.terminado = False
 
     def al_entrar(self):
         que = tr("Buceas hasta el fondo") if self.buceo else tr("Enciendes el detector de metales")
@@ -341,9 +366,16 @@ class BuscaTesoro:
         return math.hypot(self.tx - self.x, self.ty - self.y)
 
     def actualizar(self, dt):
+        if self.terminado:
+            return
+        from .trucos_supervivencia import activo
+        if activo(self.p, "detector_tesoro"):
+            self._fin(True, "")
+            return
         if not self.empezado:
             return
-        self.tiempo -= dt
+        if not (self.buceo and activo(self.p, "aire_infinito")):
+            self.tiempo -= dt
         if self.tiempo <= 0:
             self._fin(False, tr("Se acabó el aire. Subes con las manos vacías.") if self.buceo else tr("Se acabó la batería del detector."))
             return
@@ -355,6 +387,9 @@ class BuscaTesoro:
             self.t_ping = 0.12 + d * 0.11
 
     def _fin(self, ok, texto):
+        if self.terminado:
+            return
+        self.terminado = True
         p = self.p
         self.app.cerrar(self)
         if ok:
@@ -372,6 +407,8 @@ class BuscaTesoro:
             p.decir(texto, True)
 
     def tecla(self, ev):
+        if self.terminado:
+            return
         k = ev.key
         mov = {pygame.K_UP: (0, 1), pygame.K_DOWN: (0, -1), pygame.K_RIGHT: (1, 0), pygame.K_LEFT: (-1, 0)}.get(k)
         if mov:
@@ -385,7 +422,8 @@ class BuscaTesoro:
                 self.app.son("menu_borde")
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
             self.empezado = True
-            if self.x == self.tx and self.y == self.ty:
+            from .trucos_supervivencia import activo
+            if activo(self.p, "detector_tesoro") or (self.x == self.tx and self.y == self.ty):
                 self._fin(True, "")
             else:
                 self.intentos -= 1
@@ -467,6 +505,9 @@ class Viaje:
         self.al_llegar()
 
     def tecla(self, ev):
+        from . import vehicle_conversion
+        if vehicle_conversion.tecla(self.app.partida, ev, self):
+            return
         if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_ESCAPE):
             self._fin()
         else:
@@ -556,6 +597,9 @@ class LineaTranvia:
         app.decir(tr('Subes al tranvía. Vas hasta {nombre}, {len} {v}. La primera: {nombre2}. Pulsa Intro cuando quieras bajarte en la próxima.').format(nombre=(self.nombre(final)), len=(len(self.paradas)), v=(tr('parada') if len(self.paradas) == 1 else tr('paradas')), nombre2=(self.nombre(self.paradas[0]))), True)
 
     def tecla(self, ev):
+        from . import vehicle_conversion
+        if vehicle_conversion.tecla(self.app.partida, ev, self):
+            return
         if self.hecho:
             return
         prox = self.paradas[self.i]

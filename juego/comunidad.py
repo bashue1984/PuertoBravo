@@ -64,9 +64,11 @@ def descargar(fuente="servidor", url_personalizada="", abrir=None, claves=None):
     """Baja la lista publicada de cada fuente, se queda con la de revisión más alta y, si es más nueva que la guardada, la
     guarda. Devuelve la publicada (o None si ninguna fuente responde con una lista firmada)."""
     from . import componentes as C
+    from . import edicion_comunidad as E
     abrir = abrir or A.abrir_red
     mejor = None
-    for nombre, url in C.fuentes(fuente if fuente in A.FUENTES else "servidor", url_personalizada):
+    fuentes = [("github", E.BASE_URL + C.ARCHIVO)] if E.activa() else C.fuentes(fuente if fuente in A.FUENTES else "servidor", url_personalizada)
+    for nombre, url in fuentes:
         u = url.rsplit("/", 1)[0] + "/" + ARCHIVO
         try:
             m = A._leer_manifiesto(u, A.NOMBRE_FUENTE[nombre], abrir)

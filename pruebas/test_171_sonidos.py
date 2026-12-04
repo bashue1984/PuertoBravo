@@ -663,7 +663,7 @@ def test_la_documentacion_cuenta_lo_de_los_sonidos():
     manual = open(rutas.data("docs", "manual_es.html"), encoding="utf-8").read()
     guia = open(rutas.data("docs", "cambiar_sonidos_es.html"), encoding="utf-8").read()
     novedades = open(rutas.data("docs", "novedades_es.html"), encoding="utf-8").read()
-    leeme = open(os.path.join(rutas.base(), "README.md"), encoding="utf-8").read()
+    leeme = open(os.path.join(rutas.base(), "README_es.md"), encoding="utf-8").read()
     assert "Aprender los sonidos" in manual and "Los más importantes" in manual
     assert "BigSoundBank" in guia or "bigsoundbank" in guia
     for n in _serie():

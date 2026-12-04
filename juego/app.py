@@ -290,7 +290,8 @@ class App:
     def _teclas_propias(self):
         """¿Se aplican aquí las teclas cambiadas? Jugando, siempre. En menús y diálogos, si el jugador lo ha pedido.
         Nunca al escribir texto ni al elegir una tecla nueva."""
-        if self._jugando():
+        from .combate_interiores import Escena
+        if self._jugando() or (self.pila and (isinstance(self.pila[-1], Escena) or type(self.pila[-1]).__name__ in ("Viaje", "LineaTranvia", "Cabina", "Crucero"))):
             return True
         if getattr(self.pila[-1], "teclas_crudas", False) if self.pila else False:
             return False                                      # aprender las teclas: recibe la tecla física y la traduce ella (aprender_teclas.py)
@@ -299,6 +300,7 @@ class App:
         return type(self.pila[-1]).__name__ not in ("EntradaTexto", "Captura")
 
     def evento_tecla(self, ev):
+        repetida = bool(getattr(ev, "repeat", False))
         if self.cfg["teclas"] and not getattr(ev, "mando", False) and self._teclas_propias():      # lo del mando ya viene como función, no como tecla física
             # cada tecla hace la función que el jugador le haya puesto
             from . import teclado
@@ -307,6 +309,9 @@ class App:
             mod2 = teclado.modificadores(self.cfg, mod, self.teclas | {k})
             if k != ev.key or mod2 != mod:
                 ev = EventoFalso(k, mod2, getattr(ev, "unicode", ""))
+        # Una pulsación nueva conserva su identidad después de reasignar la
+        # tecla. Repeticiones del sistema o inyecciones mantenidas no son taps.
+        ev.nueva_pulsacion = not repetida and ev.key not in self.teclas
         self.teclas.add(ev.key)
         if registro.activo():
             from .menus import EntradaTexto
@@ -360,7 +365,8 @@ class App:
             if self.partida is not None:
                 self.partida.red_paso(dt)          # los amigos conectados siguen oyéndote aunque tengas un menú abierto
             self._musica(dt)
-            if getattr(self, "act_aviso", None) is not None:
+            if (getattr(self, "act_aviso", None) is not None or getattr(self, "comp_aviso", 0)
+                    or getattr(self, "fuentes_pendientes", False)):
                 from . import menus_actualizar
                 menus_actualizar.paso(self)
         self.mez.actualizar()
