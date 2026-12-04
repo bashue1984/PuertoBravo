@@ -250,13 +250,12 @@ def test_fantasias_ambientes_y_gustos_de_la_issue(robot):
 
 
 def test_un_mod_cambia_tipos_fantasias_y_tienda(monkeypatch, tmp_path):
-    from juego import mundo as M, rutas
+    from juego import cifrado, mundo as M, rutas
     mod = {"tipos_noche": [{"id": "romantico", "nombre": "Una noche del mod", "frases": ["Frase del mod."]}],
            "fantasias": [{"id": "del_mod", "nombre": "Fantasía del mod", "propuesta": "algo del mod", "tipo": "tranquilo", "frases": ["Pasa algo."]}],
            "articulos_intimos": [{"id": "plumas", "nombre": "Unas plumas", "precio": 5}],
            "ambientes_noche": [{"id": "playa", "nombre": "Playa del mod", "sitios": ["playa"], "frases": ["Arena del mod."]}]}
-    with open(os.path.join(tmp_path, "noches.json"), "w", encoding="utf-8") as fh:
-        json.dump(mod, fh)
+    cifrado.escribir_json(os.path.join(tmp_path, "noches" + rutas.EXT_MOD), mod, cifrado=True)
     monkeypatch.setattr(rutas, "MODS", str(tmp_path))
     try:
         d = M.cargar_datos(traducir=False)

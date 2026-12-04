@@ -830,19 +830,28 @@ def test_jugar_con_amigos_es_una_explicacion_y_no_una_mision(robot, datos_de_ser
 def test_las_voces_de_los_tutoriales_siguen_cuadrando_con_sus_frases(datos_de_serie):
     """Los tutoriales tocados conservan sus grabaciones solo donde la frase sigue siendo la misma, y no queda ninguna
     grabación de un tutorial apuntando a un paso que ya no es un diálogo o a una frase que no existe."""
+    from juego import voces
     d = M.cargar_datos(con_mods=False)
     por_id = {m["id"]: m for m in d["misiones"]}
     carpeta = os.path.join(rutas.DATA, "voces", "historia_principal_es")
     if not os.path.isdir(carpeta):
-        pytest.skip("sin voces grabadas")
+        # La copia compilada sin estrenar conserva las mismas voces en el
+        # puente de actualización. Leerlo no ejecuta ni simula el primer inicio.
+        carpeta = os.path.join(voces.carpeta_puente(), "historia_principal_es")
+    assert os.path.isdir(carpeta), "Faltan las voces de los tutoriales"
+    revisadas = 0
     for f in os.listdir(carpeta):
+        if os.path.splitext(f)[1].lower() not in voces.EXT or not os.path.isfile(os.path.join(carpeta, f)):
+            continue
         base = os.path.splitext(f)[0].split("@")[0]
         if not base.startswith(("tut03_", "tut04_", "tut05_")):
             continue
+        revisadas += 1
         ident, paso, frase = base.split("_")
         pasos = por_id[ident]["pasos"]
         assert int(paso) <= len(pasos) and pasos[int(paso) - 1]["tipo"] == "dialogo", f
         assert int(frase) <= len(pasos[int(paso) - 1]["lineas"]), f
+    assert revisadas > 0, "No se ha comprobado ninguna grabación de los tutoriales"
 
 
 # ====================================================================== 7. la gente actúa

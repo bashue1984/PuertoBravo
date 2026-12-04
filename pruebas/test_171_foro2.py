@@ -738,22 +738,38 @@ def test_defenderte_a_tiros_de_un_atracador_con_un_agente_delante_no_es_delito(r
     assert "defenderte de quien te ataca no cuenta como delito" in " | ".join(robot.app.voz.registro)
 
 
-def test_parar_al_atracador_de_un_suceso_disparando_tu_primero_tampoco(robot, datos_de_serie):
-    import random
+def test_parar_al_atracador_de_un_suceso_disparando_tu_primero_tampoco(robot, datos_de_serie, monkeypatch):
     from juego import calle as C
     C.AJUSTES["auxilio_prob"] = 0
     p = _armado(robot)
-    original = random.choice
     p.cfg["sucesos"] = True
     p.t_evento = 0.0
     p.cfg["sucesos_apagados"] = ["maletin", "banda"]                # desde la 1.7.6 los sucesos son datos: solo queda el atraco
-    try:
-        for _ in range(300):
-            p.actualizar_extras(1 / 30)
-            if p.evento:
-                break
-    finally:
-        random.choice = original
+    assert not (p.mision or p.trabajo or p.guerra or p.j.estrellas or p.transicion)
+    assert p.j.veh is None and p.mundo.tipo not in ("mar", "isla")
+    assert not p.nar_bloquea()
+    assert [s["id"] for s in p.sucesos_posibles()] == ["atraco"]
+    # El combate no debe depender de que treinta muestras aleatorias encuentren
+    # acera: si no la encuentran, el motor espera veinte segundos para reintentar.
+    # Elegimos una acera real a distancia legal; el suceso y sus actores siguen
+    # naciendo en actualizar_extras/_eventos con todas sus reglas normales.
+    x0, y0 = p.pos()
+    puntos = ((x0 + math.sin(math.radians(a)) * d, y0 + math.cos(math.radians(a)) * d)
+              for d in (60., 50., 70., 79.) for a in range(360))
+    punto = next((xy for xy in puntos if p.mundo.superficie(*xy) == "acera"), None)
+    assert punto is not None and p.mundo.transitable(*punto)
+    assert 45 <= math.dist((x0, y0), punto) <= 80
+    solicitudes = []
+    def acera_real(minimo, maximo, acera=True):
+        solicitudes.append((minimo, maximo, acera))
+        assert (minimo, maximo, acera) == (45, 80, True)
+        assert p.mundo.superficie(*punto) == "acera" and p.mundo.transitable(*punto)
+        assert minimo <= math.dist(p.pos(), punto) <= maximo
+        return punto
+    with monkeypatch.context() as contexto:
+        contexto.setattr(p, "_punto_cercano", acera_real)
+        p.actualizar_extras(1 / 30)
+    assert solicitudes == [(45, 80, True)]
     assert p.evento and p.evento["tipo"] == "atraco"
     malos = [q for q in p.evento["personas"] if q.tipo == "enemigo"]
     x, y = p.pos()
