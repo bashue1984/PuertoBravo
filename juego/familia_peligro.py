@@ -394,7 +394,7 @@ class FamiliaPeligro:
         glob += min(AJ("pts_chantaje_max"), AJ("pts_chantaje") * chant)
         lista = sorted(fuentes.values(), key=lambda f: -f["pts"])
         if glob and not lista:                                   # sin enemigos con nombre, tu fama atrae a cualquiera que no te respete
-            cand = [n for n in G.nombres_bandas() if n not in ok and self.rep_banda(n) < AJ("respeto_rep")]
+            cand = [n for n in G.nombres_bandas(None) if n not in ok and self.rep_banda(n) < AJ("respeto_rep")]      # tu familia vive hoy: las bandas de hoy (1.8.4)
             if cand:
                 n = min(cand, key=lambda x: (self.rep_banda(x), x))
                 lista = [{"tipo": "banda", "nombre": n, "banda": n, "rid": None, "g": "", "pts": 0.0, "motivos": motivos_glob or [AJ.frase("motivo_fama")]}]
@@ -610,11 +610,12 @@ class FamiliaPeligro:
     def _fp_lugar(self, tipos, mapa=None):
         """Un lugar de esos tipos en la localidad de tu familia (o en la tuya), que no sea tuyo ni tu barrio."""
         casa = self.fp_casa()
-        m = mapa or (casa.mapa if casa is not None else self.mundo.id)
+        m = mapa or (casa.mapa if casa is not None else __import__("juego.epocas", fromlist=["x"]).mapa_presente(self).id)      # nunca en 1929 (1.8.4)
         mios = set(self.j.propiedades)
         todos = [l for l in self.lugares.values() if l.mapa == m and l.tipo not in ("salida", "embarcadero", "casa") and l.id not in mios]
         ok = [l for l in todos if l.tipo in tipos]
-        lista = ok or todos or [l for l in self.lugares.values() if l.mapa == self.mundo.id and l.tipo not in ("salida", "embarcadero")]
+        hoy = __import__("juego.epocas", fromlist=["x"]).mapa_presente(self).id      # tu familia vive hoy: nunca en 1929 (1.8.4)
+        lista = ok or todos or [l for l in self.lugares.values() if l.mapa == hoy and l.tipo not in ("salida", "embarcadero")]
         return random.choice(lista) if lista else None
 
     def fp_secuestrar(self):

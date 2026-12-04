@@ -29,6 +29,7 @@ def _jugar_ruta(robot, ident):
     p.iniciar_mision(dict(m, pasos=[paso, {"tipo": "ir", "texto": "Vuelve.", "lugar": lejos.id}], requiere=[]))
     vistos, pausas = {0}, 0
     for _ in range(int(paso.get("limite", 300) * 60)):
+        p.j.puntos_busqueda, p.j.estrellas = 0, 0       # lo que se mide es el piloto: que la policía de otras pruebas no detenga por el camino
         robot.frames(1)
         if robot.app.pila[-1] is not p:                   # un aviso que se abre por el camino: se cierra, como haría el jugador
             robot.saltar_dialogos()

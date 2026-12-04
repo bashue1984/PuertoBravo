@@ -174,6 +174,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.lugares = {l.id: l for m in self.mapas.values() for l in m.lugares.values()}
         M.Lugar.cambiado = self.barrio_cambiado                 # los lugares que nombran a la banda del barrio preguntan si sigue mandando
         self.mundo = app.mundo
+        __import__("juego.gente", fromlist=["x"]).EPOCA[0] = __import__("juego.epocas", fromlist=["x"]).actual(self)      # las bandas de la época donde estás (epocas.py, 1.8.4)
         self.pesca = None
         self.interior = None
         self.explosiones = []
@@ -313,6 +314,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                 v.mio, v.mio_n = True, int(d["mio"]) if isinstance(d["mio"], (int, float)) else 1
             elif any((d.get("mejoras") or {}).values()):         # el de una partida anterior, si lo habías mejorado, es tuyo
                 self.hacer_mio(v, callar=True)
+            v.red_guardado = d.get("red")                        # en un servidor, el número que tenía allí (enlinea.py, issue 94)
             self._subir(v, False, callar=True)
         elif self.mundo.tipo == "mar":
             self.naufragar(callar=True)
@@ -655,6 +657,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.averias_a_dict(v, d["veh"])
             if self.es_mio(v):
                 d["veh"]["mio"] = int(getattr(v, "mio_n", 0)) or 1
+            if getattr(self, "en_servidor", False) and isinstance(getattr(v, "id_red", None), int):
+                d["veh"]["red"] = v.id_red                       # su número en el servidor: al volver a entrar es el mismo (issue 94)
         u = self.tu_vehiculo()
         self.mis_a_dict(d, u)
         self.vp_a_dict(d)                                        # tus otros protagonistas, si los hay (vida_protagonista.py)
@@ -702,6 +706,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.resumen_pendiente = isinstance(fecha, (int, float)) and time.time() - fecha > 2 * 86400
         self.mundo = self.mapas.get(self.j.mapa) or self.app.mundo
         self.j.mapa = self.mundo.id
+        __import__("juego.gente", fromlist=["x"]).EPOCA[0] = __import__("juego.epocas", fromlist=["x"]).actual(self)      # las bandas de la época donde estás (epocas.py, 1.8.4)
         self.veh_guardado = d.get("veh")
         self.veh_fuera = d.get("veh_fuera")
         self.mis_cargar(d)
@@ -923,6 +928,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.vc_cambio_mapa()                                   # los fuegos, los bomberos y el coche remolcado (vehiculos_calle.py)
         self.reflejos.clear()
         self.mez.mapa_acustico = None
+        antes_mapa = self.mundo.id
         self.mundo = self.mapas[mapa_id]
         j.mapa = mapa_id
         if por_mar:
@@ -953,6 +959,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.sup_act = None
         if texto:
             self.decir(texto)
+        __import__("juego.epocas", fromlist=["x"]).al_cambiar_mapa(self, antes_mapa)      # otra época: el baúl, lo que te llevas y la guía (epocas.py, 1.8.4)
         self.mision_cambio_mapa()
         self.sv_poner_vehiculos()
         if gps_final and self.lug(gps_final) and (not self.gps or (self.gps["auto"] and not gps_auto)):      # tu viaje sigue, aunque la misión haya marcado lo suyo
@@ -1410,8 +1417,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             if not self.truco_u():                               # con el truco, la U te lleva al momento (trucos.py)
                 self.alternar_paseo()
         elif k == pygame.K_j:
-            if mayus:
-                self.mirar_jugador()
+            if mayus:                                            # las órdenes a los tuyos, también a pie (1.8.4, foro)
+                from . import foro_183c
+                foro_183c.mayus_j_a_pie(self)
             else:
                 self.hablar()
         elif k == pygame.K_h:
@@ -2452,6 +2460,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_amenazas(dt)                             # el clic de la mira apuntando a mano (amenazas.py, 1.8.3)
         self.actualizar_mundo_cuenta(dt)                         # la calma, los buenos días, el tiempo, las fiestas y sus carteristas (mundo_cuenta.py, 1.8.3)
         self.actualizar_politica(dt)                             # las cámaras del puerto, si las ha puesto el ayuntamiento (politica.py, 1.8.3)
+        __import__("juego.epocas", fromlist=["x"]).actualizar(self, dt)      # la gente se fija en lo que no es de su época (epocas.py, 1.8.4)
         self.actualizar_vida_prot(dt)                            # lo que comenta la gente de tu aspecto y tus otros protagonistas en la calle
         self.actualizar_trucos(dt)                               # lo que se mueve solo con los trucos puestos (trucos_mundo.py)
         self.actualizar_estadio(dt)                              # el público del Municipal cuando juega en casa el Atlético (estadio.py)

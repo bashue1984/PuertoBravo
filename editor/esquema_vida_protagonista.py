@@ -209,6 +209,65 @@ def _campos_mascotas():
     return campos
 
 
+_G_PERRO = tr("Tu perro: adiestramiento y defensa")
+_NUM_PERRO = {
+    "nivel_atacar": (tr("Adiestramiento que pide la orden de atacar, de 0 a 100"), "", 0, 100),
+    "sesion_puntos": (tr("Lo que enseña una sesión tuya a un perro de inteligencia 5"), tr("Se multiplica por la inteligencia entre cinco."), 0.1, 100),
+    "sesion_horas": (tr("Horas de una sesión"), "", 0.1, 12), "sesiones_dia": (tr("Sesiones tuyas al día, como mucho"), "", 1, 24),
+    "sesion_confianza": (tr("Confianza que gana con cada sesión"), "", 0, 100),
+    "clase_precio": (tr("Precio de una clase con el adiestrador de la protectora"), "", 0, 100000),
+    "clase_factor": (tr("Veces lo que enseña una clase frente a una sesión tuya"), "", 0.1, 20),
+    "factor_rapido": (tr("Veces lo que aprende con la opción aprende deprisa"), "", 0.1, 20),
+    "factor_lento": (tr("Veces lo que aprende con la opción aprende despacio"), "", 0.01, 5),
+    "proteccion_guardian": (tr("Protección desde la que una raza es guardiana, de 1 a 10"), "", 1, 10),
+    "confianza_atacar": (tr("Confianza que hace falta para lanzarse, con lealtad 5"), "", 0, 100),
+    "lealtad_rebaja": (tr("Confianza de menos que pide por cada punto de lealtad por encima de 5"), tr("Y de más por cada punto por debajo."), 0, 50),
+    "radio": (tr("Metros alrededor de ti en los que busca a quien te agrede"), "", 5, 200),
+    "mordisco_dano": (tr("Daño de un mordisco con fuerza 5"), tr("Se multiplica por la fuerza entre cinco, y algo más con el adiestramiento."), 0.1, 500),
+    "mordisco_cada": (tr("Segundos entre mordiscos"), "", 0.2, 30), "aturde": (tr("Segundos que pierde al disparar quien recibe un mordisco"), "", 0, 30),
+    "carrera": (tr("Metros por segundo que corre al atacar, con velocidad 5"), "", 1, 30),
+    "persigue_segundos": (tr("Segundos que insiste antes de volver a tu lado"), "", 3, 600),
+    "derribar_salud": (tr("Salud con la que deja a alguien de la calle al derribarlo"), tr("No lo mata: lo tira y sale corriendo."), 1, 100),
+    "hambre_max": (tr("Hambre desde la que no tiene fuerzas para pelear, de 0 a 100"), "", 0, 100),
+}
+_FRASES_PERRO = {
+    "frases_ataca": (tr("Se lanza a por quien te agrede"), "{perro}, {n} y {o}"), "frases_muerde": (tr("Muerde"), "{perro} y {n}"),
+    "frases_derriba": (tr("Derriba a alguien de la calle"), "{perro}, {n} y {o}"), "frases_abatido": (tr("Abate a un enemigo"), "{perro} y {n}"),
+    "frases_vuelve": (tr("Vuelve a tu lado"), "{perro}"), "frases_quieto": (tr("Le dices quieto"), "{perro} y {o}"),
+    "frases_sesion": (tr("Una sesión tuya de adiestramiento"), "{perro} y {o}"), "frases_clase": (tr("Una clase con el adiestrador"), "{perro}"),
+    "frases_aprende": (tr("Aprende a atacar a quien te agrede"), "{perro}"),
+}
+
+
+def _campos_perro():
+    from juego import perros
+    aj = perros.AJ
+    campos = [c("id", tr("Identificador"), req=True, defecto="general", ayuda=tr("Déjalo en general: solo se usa el primero."))]
+    for k, serie in aj._n.items():
+        e, ayuda, minimo, maximo = _NUM_PERRO[k]
+        decimal = not float(serie).is_integer() or k in ("clase_factor", "factor_rapido", "factor_lento", "mordisco_cada", "aturde", "sesion_horas")
+        campos.append(c(k, e, "decimal" if decimal else "entero", ayuda, minimo=minimo, maximo=maximo, grupo=_G_PERRO,
+                        defecto=int(serie) if float(serie).is_integer() else serie))
+    for k in aj._l:
+        e, huecos = _FRASES_PERRO[k]
+        campos.append(c(k, e, "textos", tr("Una por línea; se dice una al azar. ") + tr("Huecos: ") + huecos + ".", grupo=tr("Frases y listas")))
+    return campos
+
+
+_DE_DIEZ = tr("De 1 a 10.")
+
+
+def _campos_raza():
+    return [c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True, ayuda=tr("En minúscula, sin artículo: «pastor alemán».")),
+            c("desc", tr("Cómo es"), "largo", tr("Se dice en la protectora y en el menú de tu perro.")),
+            c("fuerza", tr("Fuerza: lo que muerde"), "entero", _DE_DIEZ, minimo=1, maximo=10, defecto=5),
+            c("velocidad", tr("Velocidad: lo que corre al atacar"), "entero", _DE_DIEZ, minimo=1, maximo=10, defecto=5),
+            c("inteligencia", tr("Inteligencia: lo que aprende en cada sesión"), "entero", _DE_DIEZ, minimo=1, maximo=10, defecto=5),
+            c("lealtad", tr("Lealtad: lo poco que necesita fiarse de ti para lanzarse"), "entero", _DE_DIEZ, minimo=1, maximo=10, defecto=5),
+            c("proteccion", tr("Protección: si es guardián"), "entero", tr("De 1 a 10. Desde la protección de guardián (de serie, 7), te defiende con la opción de serie."), minimo=1, maximo=10, defecto=5),
+            c("peso", tr("Lo que sale en la protectora"), "entero", tr("Cuanto más, más a menudo. Con cero, no sale."), minimo=0, maximo=100, defecto=2)]
+
+
 ESTILOS = [("clasico", tr("clásico")), ("moderno", tr("moderno")), ("rebelde", tr("rebelde")), ("deportivo", tr("deportivo"))]
 ESTILOS_ROPA = [("calle", tr("de calle")), ("deporte", tr("deportivo")), ("elegante", tr("elegante")), ("trabajo", tr("de trabajo")), ("fiesta", tr("de fiesta")),
                 ("playa", tr("de playa")), ("abrigo", tr("abrigado")), ("tactica", tr("táctico"))]
@@ -321,6 +380,10 @@ ESQUEMAS = {
         c("genero", tr("Macho o hembra"), "opcion", tr("Cambia {o} en las frases: perdido o perdida."), ops=[("h", tr("Macho")), ("m", tr("Hembra"))], defecto="h"),
         c("sonido", tr("Sonido donde está"), "ref", tr("Suena en bucle en su sitio. Sin valor, el del gato o el del perro."), ref="sonido"),
     ]},
+    "ajuste_perro": {"titulo": tr("Tu perro: adiestramiento, defensa y frases"), "resumen": lambda d: tr("atacar con un adiestramiento de {n}").format(n=d.get("nivel_atacar", 30)),
+                     "campos": _campos_perro()},
+    "raza_perro": {"titulo": tr("Raza de perro"), "resumen": lambda d: tr("{n}: fuerza {f}, protección {p}").format(n=d.get("nombre", "?"), f=d.get("fuerza", 5), p=d.get("proteccion", 5)),
+                   "campos": _campos_raza()},
     "trabajo_juntos": {"titulo": tr("Trabajo a dos entre protagonistas"), "resumen": lambda d: str(d.get("nombre", "?")), "campos": [
         c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True), c("desc", tr("De qué va"), "largo"),
         c("habilidad", tr("Habilidad que cuenta"), "ref", ref="habilidad", defecto="conduccion"),
@@ -338,7 +401,8 @@ SECCIONES = [("vida_protagonista", tr("La vida del protagonista: números y fras
              ("juegos_consola", tr("Juegos de la consola"), "juego_consola"), ("sucesos_vida", tr("Sucesos que cuentan la tele y la red"), "suceso_vida"),
              ("publicaciones_red", tr("Lo que se puede publicar en la red"), "publicacion_red"), ("perfiles_citas", tr("Perfiles de la aplicación de citas"), "perfil_citas"),
              ("trabajos_juntos", tr("Trabajos a dos entre protagonistas"), "trabajo_juntos"),
-             ("mascotas", tr("Mascotas perdidas: números, frases y dueños"), "ajuste_mascotas"), ("mascotas_perdidas", tr("Mascotas que se pueden perder"), "mascota_perdida")]
+             ("mascotas", tr("Mascotas perdidas: números, frases y dueños"), "ajuste_mascotas"), ("mascotas_perdidas", tr("Mascotas que se pueden perder"), "mascota_perdida"),
+             ("perro_adiestrado", tr("Tu perro: adiestramiento, defensa y frases"), "ajuste_perro"), ("razas_perro", tr("Razas de perro"), "raza_perro")]
 
 
 def aplicar(esquemas, secciones):

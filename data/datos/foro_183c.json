@@ -76,6 +76,18 @@
       "frases_normal": [
         "{n}: «Como siempre: si nos atacan, respondemos.»"
       ],
+      "frases_atacar_pie": [
+        "{n} saca el arma: «A por ellos.»",
+        "{n}: «Entendido. Al que veamos, le damos.»"
+      ],
+      "frases_esperar_pie": [
+        "{n}: «Aquí te esperamos.» Se quedan donde están.",
+        "{n}: «Vale, nos quedamos aquí. Avísanos.»"
+      ],
+      "frases_venir_pie": [
+        "{n}: «Vamos contigo.» Vuelven a tu lado.",
+        "{n}: «Ya vamos.» Echan a andar hacia ti."
+      ],
       "frases_aliado_policia": [
         "¡{n} abre fuego contra la policía! {por}",
         "{n} dispara a los agentes. {por}"

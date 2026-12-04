@@ -123,6 +123,8 @@ def configurar(datos):
     CARACTERES.update(car or {k: dict(v, habla=k) for k, v in _CARACTERES_SERIE.items()})
     ban = [dict(b, nombre=str(b["nombre"]).strip()) for b in datos.get("bandas", []) if isinstance(b, dict) and str(b.get("nombre", "")).strip()]
     BANDAS[:] = ban or [{"id": n, "nombre": n} for n in _BANDAS_SERIE]
+    _epocas_bandas(datos, BANDAS)                           # las de New Calder son de 1929 (1.8.4)
+    EPOCA[0] = None
     TIPOS.clear()
     for t in datos.get("tipos_enemigo", []):
         if isinstance(t, dict) and t.get("id"):
@@ -175,8 +177,49 @@ def habla_de(ident):
 
 
 # ------------------------------------------------------------------------- bandas
-def nombres_bandas():
-    return [b["nombre"] for b in BANDAS]
+ACTUAL, TODAS = "actual", "todas"
+EPOCA = [None]              # la época de la localidad donde estás (None, la de hoy): la pone la partida al cambiar de localidad (epocas.py)
+
+
+def epoca_banda(b):
+    """La época de una banda (sus datos o su nombre): el año, o None si es de hoy."""
+    b = banda(b) if isinstance(b, str) else b
+    return (b or {}).get("_epoca")
+
+
+def nombres_bandas(epoca=ACTUAL):
+    """Las bandas de una época: por defecto, las de la época donde estás (en 1929, las de 1929; hoy, las de hoy). Con
+    TODAS, todas. Si en esa época no hay ninguna, las de hoy, para que nunca venga vacía si hay bandas."""
+    if epoca == TODAS:
+        return [b["nombre"] for b in BANDAS]
+    e = EPOCA[0] if epoca == ACTUAL else (epoca or None)
+    return ([b["nombre"] for b in BANDAS if b.get("_epoca") == e] or [b["nombre"] for b in BANDAS if not b.get("_epoca")]
+            or [b["nombre"] for b in BANDAS])
+
+
+def _epocas_bandas(datos, bandas):
+    """Una banda es de otra época si lo dicen sus datos («epoca», un año) o si solo manda en barrios de localidades de esa
+    época (las de New Calder, en 1929). Si no, es de hoy."""
+    donde = {}
+    for m in datos.get("mapas", []) or []:
+        if not isinstance(m, dict):
+            continue
+        try:
+            e = int(m.get("epoca") or 0) or None
+        except (TypeError, ValueError):
+            e = None
+        for b in m.get("barrios", []) or []:
+            if isinstance(b, dict) and str(b.get("banda") or "").strip():
+                donde.setdefault(str(b["banda"]).strip(), set()).add(e)
+    for b in bandas:
+        try:
+            e = int(b.get("epoca") or 0) or None
+        except (TypeError, ValueError):
+            e = None
+        if e is None:
+            es = donde.get(b["nombre"]) or set()
+            e = next(iter(es)) if len(es) == 1 else None
+        b["_epoca"] = e
 
 
 def banda(nombre):

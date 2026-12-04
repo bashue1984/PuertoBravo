@@ -6,14 +6,16 @@
   "en": "El Diablo",
   "vi": "El Diablo",
   "pt": "El Diablo",
-  "ru": "El Diablo"
+  "ru": "El Diablo",
+  "zh": "魔鬼"
  },
  "descripcion": "Una agencia de sicarios en la trastienda de El Purgatorio, un bar del puerto de Puerto Bravo, y el hombre que la lleva: El Diablo, que no avisa ni negocia. Cuatro misiones con voces, de muertes y persecuciones, cinco contratos nuevos en los tablones de encargos y un revólver silenciado, el Cuerno del Diablo.",
  "descripciones": {
   "en": "A hitman agency in the back room of El Purgatorio, a harbor bar in Puerto Bravo, and the man who runs it: El Diablo, who doesn't warn and doesn't negotiate. Four voiced missions of kills and chases, five new contracts on the job boards and a silenced revolver, the Devil's Horn.",
   "pt": "Uma agência de matadores nos fundos de El Purgatorio, um bar do porto de Puerto Bravo, e o homem que a comanda: El Diablo, que não avisa nem negocia. Quatro missões com vozes, de mortes e perseguições, cinco contratos novos nos quadros de empregos e um revólver com silenciador, o Chifre do Diabo. As cenas em português são faladas pelo leitor de tela.",
   "vi": "Một văn phòng sát thủ trong gian phòng sau của El Purgatorio, quán bar ở bến cảng Puerto Bravo, cùng người điều hành: El Diablo, kẻ không bao giờ cảnh báo hay thương lượng. Bốn nhiệm vụ có lồng tiếng về ám sát và truy đuổi nghẹt thở, năm hợp đồng mới trên bảng thông báo và một khẩu súng lục ổ quay giảm thanh: Sừng Quỷ. Bằng tiếng Việt, các đoạn đối thoại được trình đọc màn hình xướng âm.",
-  "ru": "Агентство наёмных убийц в подсобке Эль Пургаторио, портового бара в Пуэрто Браво, и человек, который им руководит: Эль Дьябло, который не предупреждает и не торгуется. Четыре миссии с убийствами и погонями, пять новых контрактов на досках заказов и револьвер с глушителем, Рог Дьявола. По-русски сцены читает программа чтения экрана."
+  "ru": "Агентство наёмных убийц в подсобке Эль Пургаторио, портового бара в Пуэрто Браво, и человек, который им руководит: Эль Дьябло, который не предупреждает и не торгуется. Четыре миссии с убийствами и погонями, пять новых контрактов на досках заказов и револьвер с глушителем, Рог Дьявола. По-русски сцены читает программа чтения экрана.",
+  "zh": "布拉沃港港口的炼狱酒吧后屋藏着一家杀手事务所，掌柜的就是“魔鬼”：他从不提前警告，也不讨价还价。四个有配音的暗杀与追逐任务，委托公告板上的五份新合约，还有一把消音左轮“魔鬼之角”。"
  },
  "archivos": [
   {
@@ -36,6 +38,10 @@
   {
    "origen": "../../traduccion/ru/mods/el_diablo.json",
    "destino": "data/idiomas/ru/mods/el_diablo.json"
+  },
+  {
+   "origen": "../../traduccion/zh/mods/el_diablo.json",
+   "destino": "data/idiomas/zh/mods/el_diablo.json"
   },
   {
    "carpeta": "../../data/voces/el_diablo_es",

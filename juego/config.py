@@ -14,6 +14,7 @@ POR_DEFECTO = {
     "musica_ambiente": True,
     "vol_ambiente_musical": 0.6,
     "pack_sonidos": "",            # subcarpeta de data/sonidos; vacío = los sonidos por defecto
+    "pack_cambio": "al_pararse",   # al elegir pack con las flechas, cuándo se carga: al_pararse en uno | al_momento (1.8.4, foro)
     "igualar_volumen": True,       # lleva los sonidos cambiados al nivel de los originales
     "aprender_pack": "actual",     # el pack que se escucha en Aprender los sonidos (1.8.4, foro 861): "actual" = el que usas, "" = los de serie, o el id de un pack
     "pack_extendido": True,        # usar lo que trae de más un pack extendido (1.8.3, packs.py): de lejos, desde dentro, pitido de oídos
@@ -139,6 +140,7 @@ POR_DEFECTO = {
                                    # con no, la emisora sigue «sonando» sin ti, como una radio de verdad
     "ia_activa": False,            # modo IA al hablar con la gente
     "ia_servicio": "auto",         # auto | local | gemini | otro | openai | anthropic
+    "ia_local_arranque": "normal", # el modelo local al abrir el juego: normal (arranca, salvo en un equipo justo: avisa y espera a usarlo) | siempre | al_usar (1.8.4, ia.py)
     "ia_url_otro": "",             # dirección de un servicio compatible con OpenAI; vacío = OpenRouter
     "ia_modelo_otro": "",          # modelo de ese servicio; vacío = lo elige el juego
     "teclas_menus": False,         # las teclas cambiadas valen también en los menús y los diálogos
@@ -156,6 +158,7 @@ POR_DEFECTO = {
     "vol_dialogo": 1.0,
     "sonido_mono": False,          # los dos oídos oyen lo mismo
     "sonido_holgado": False,       # con el motor clásico, un búfer de sonido más grande: quita chasquidos y cortes en equipos justos
+    "sonidos_a_la_vez": "normal",  # cuántos sonidos a la vez, con prioridad para lo importante: normal | reducido | minimo (1.8.4, audio.py)
     "atenuar_al_hablar": True,     # bajar ambiente y música mientras habla la voz
     "describir_zonas": True,       # la primera vez que entras en un barrio, lo describe
     "menu_posicion": False,        # decir «3 de 9» al moverse por los menús
@@ -170,7 +173,11 @@ POR_DEFECTO = {
     "vida_realista": False,        # hambre y sueño
     "combustible": False,          # los vehículos gastan combustible y hay que repostar
     "averias": False,              # pinchazos y revisiones: los vehículos se desgastan con los kilómetros
+    "robo_vehiculos": "moderado",  # te pueden robar el vehículo aparcado en la calle: moderado | bajo | alto | no (1.8.4, foro, robo_vehiculos.py)
+    "robo_vehiculos_recuperar": "mixto",  # al ir a por él: mixto (a veces lo han dejado tirado) | pacifico | duro
     "normas_trafico": False,       # multas y carné por puntos por saltarte semáforos o correr delante de la policía
+    "detector_aviso": "todo",      # el detector de radares del taller: todo | pitido | voz | no (1.8.4, foro, tuneo.py)
+    "atascos_salida": "normal",    # salir de un atasco: normal | rapido | paciente | no (1.8.4, foro, atascos.py)
     "defensa_propia": True,        # defenderte de quien te ataca primero no es delito, y los agentes van también a por él
     "frases_reacciones": True,     # el lector dice cuándo alguien huye o se aparta (sin saturar)
     "charla_peatones": "pocas",    # frases que se oyen al pasar junto a dos personas: nada | pocas | algunas | muchas
@@ -193,6 +200,7 @@ POR_DEFECTO = {
     "ia_acciones": False,          # con el modo IA: el modelo puede proponer una acción de una lista cerrada, y el juego decide si pasa
     "pareja_convive": False,       # contenido para adultos: poder pedirle a tu pareja que se venga a vivir contigo
     "escolta_misiones": "moderado",  # las misiones se ajustan a tu escolta: no | moderado | fuerte
+    "mision_fallida_margen": "normal",  # al fallar una misión, el Espacio no elige nada un momento: no | corto | normal | largo (1.8.4, foro, misiones.py)
     "ayuda_persecucion": True,     # persecuciones: avisos más seguidos de por dónde va quien huye, cada giro, y afloja antes si te quedas atrás
     "vuelo_real": True,            # helicópteros y avionetas con altura, y travesías de verdad entre localidades; con no, como antes: un salto desde el helipuerto
     "vuelo_asistido": True,        # en una travesía, al acercarte al campo el aparato baja y se encara solo
@@ -236,6 +244,8 @@ POR_DEFECTO = {
     "familia_cuidados": "normal",  # cuánto te necesitan tus hijos: normal, poco, mucho o nada (familia.py)
     "citas_vuelven": "normal",     # Brava Cita: cuándo vuelven los perfiles que pasaste (normal, pronto, tarde o nunca) (1.8.3, issue 82)
     "mascotas_perdidas": "normal", # las mascotas perdidas de El Muelle: normal, a_menudo, poco o nunca (1.8.3, issue 82, mascotas.py)
+    "perro_defensa": "guardianes", # tu perro ataca a quien te agrede, si se lo ordenas: guardianes, todos o no (1.8.4, foro, perros.py)
+    "perro_adiestramiento": "normal",  # lo que aprende tu perro en cada sesión: normal, rapido, lento o sin (ya lo sabe todo) (perros.py)
     # la vida social del foro (1.8.3, social_foro.py y sus módulos)
     "llevar_conocidos": "amigos",  # quién te lleva en coche si se lo pides: amigos (tu pareja y tus amistades), pareja, conocidos o no (llevar_conocido.py)
     "llevar_confianza": "normal",  # la confianza que hace falta para pedírselo: normal, baja o alta (llevar_conocido.py)
@@ -265,6 +275,9 @@ POR_DEFECTO = {
     "asignaturas_sueltas": True,   # asignaturas sueltas de la universidad que abren algo (asignaturas.py)
     "carreras_ilegales": "normal", # carreras callejeras ilegales: normal, muchas, pocas o nunca (carreras_ilegales.py)
     "carreras_riesgo": "normal",   # cuánto aparece la policía en las carreras ilegales: normal, mucha o poca (carreras_ilegales.py)
+    "joyeria": "normal",           # joyería, oro y piedras preciosas: normal, generosa, exigente o no (1.8.4, foro, joyeria.py)
+    "joyeria_seguridad": "normal", # la seguridad de las joyerías al atracarlas: normal, baja o alta (joyeria.py)
+    "joyeria_investigacion": "normal",  # cuánto investiga la policía las joyas robadas: normal, poca, mucha o nunca (joyeria.py)
     # la mente y la vida que sigue (1.8.3, mente.py y vida_sigue.py)
     "voces_interiores": "clave",   # las voces interiores y los pensamientos: no, clave (solo en momentos clave) o siempre (mente.py)
     "estres": "suave",             # el estrés, sus crisis, sus hábitos y sus secuelas: no, suave o fuerte (mente.py)
@@ -330,6 +343,13 @@ POR_DEFECTO = {
     "policia_suspension_dias": 3,  # días de suspensión de empleo y sueldo (con curso, la mitad)
     "policia_caducan": "normal",   # los apercibimientos caducan: nunca | lento | normal | rapido (vida.json, policia_oficio)
     "policia_rigor": "normal",     # el rigor de asuntos internos: normal | estricto | tolerante (1.8.4, foro, agente.py)
+    "policia_bandas": True,        # de agente, operaciones contra las bandas: infiltrarte, redadas y cabecillas (1.8.4, foro, policia_bandas.py)
+    "policia_sobornos": "normal",  # de agente, sobornos de las bandas y el compañero corrupto: normal | pocos | muchos | nunca
+    "policia_represalias": "normal",  # de agente, represalias contra ti y los tuyos: normal | pocas | muchas | nunca
+    "epoca_equipo": "todo",        # al cruzar a otra época (New Calder, 1929): todo | armas | epoca, lo que no es de allí se queda en el baúl (1.8.4, epocas.py)
+    "epoca_reacciones": "a_veces",  # la gente comenta lo que llevas y no es de su época: a_veces | a_menudo | no
+    "epoca_coleccion": True,       # en el presente, el empeño paga más por las piezas de otra época
+    "epoca_guia": "primera",       # al llegar a otra época, el diario dice qué se puede hacer: primera | siempre | no
     "caza_pistas": True,           # cazarrecompensas: los vecinos dan pistas y la zona del GPS se estrecha con el tiempo (1.8.3, recompensas.py)
     "radio_coches": True,          # en un servidor, oír floja la emisora del juego que lleva el vehículo de otro jugador que está cerca
     "reconectar": True,            # en un servidor: si se corta o se reinicia, esperar y volver a entrar solo, con la partida tal cual
@@ -388,6 +408,14 @@ OPCIONES = {
     "policia_suspension_dias": [1, 2, 3, 5, 7, 14],
     "policia_caducan": ["nunca", "lento", "normal", "rapido"],
     "policia_rigor": ["normal", "estricto", "tolerante"],
+    "policia_sobornos": ["normal", "pocos", "muchos", "nunca"],
+    "policia_represalias": ["normal", "pocas", "muchas", "nunca"],
+    "robo_vehiculos": ["moderado", "bajo", "alto", "no"],
+    "robo_vehiculos_recuperar": ["mixto", "pacifico", "duro"],
+    "epoca_equipo": ["todo", "armas", "epoca"],
+    "epoca_reacciones": ["a_veces", "a_menudo", "no"],
+    "epoca_guia": ["primera", "siempre", "no"],
+    "mision_fallida_margen": ["no", "corto", "normal", "largo"],
     "voces_subtitulos": ["no", "otro_idioma", "siempre"],
     "musica_igualar": ["no", "suave", "normal", "fuerte"],
     "pack_ext_pitido": ["normal", "solo_muy_cerca", "a_menudo", "no"],
@@ -401,6 +429,8 @@ OPCIONES = {
     "hijos_noches": ["noches", "aparte"],
     "citas_vuelven": ["normal", "pronto", "tarde", "nunca"],
     "mascotas_perdidas": ["normal", "a_menudo", "poco", "nunca"],
+    "perro_defensa": ["guardianes", "todos", "no"],
+    "perro_adiestramiento": ["normal", "rapido", "lento", "sin"],
     "llevar_conocidos": ["amigos", "pareja", "conocidos", "no"],
     "llevar_confianza": ["normal", "baja", "alta"],
     "llevar_charla": ["normal", "poca", "mucha", "no"],
@@ -423,6 +453,9 @@ OPCIONES = {
     "rituales_oficio": ["normal", "a_menudo", "poco", "nunca"],
     "carreras_ilegales": ["normal", "muchas", "pocas", "nunca"],
     "carreras_riesgo": ["normal", "mucha", "poca"],
+    "joyeria": ["normal", "generosa", "exigente", "no"],
+    "joyeria_seguridad": ["normal", "baja", "alta"],
+    "joyeria_investigacion": ["normal", "poca", "mucha", "nunca"],
     "voces_interiores": ["clave", "siempre", "no"],
     "estres": ["suave", "fuerte", "no"],
     "ropa_olor": ["suave", "realista", "no"],
@@ -451,6 +484,11 @@ OPCIONES = {
     "avisos_suben": ["normal", "suave", "no"],
     "duracion_dia": ["normal", "corto", "largo", "muy_largo", "a_tu_gusto"],
     "ia_servicio": ["auto", "local", "gemini", "otro", "openai", "anthropic"],
+    "pack_cambio": ["al_pararse", "al_momento"],
+    "ia_local_arranque": ["normal", "siempre", "al_usar"],
+    "sonidos_a_la_vez": ["normal", "reducido", "minimo"],
+    "detector_aviso": ["todo", "pitido", "voz", "no"],
+    "atascos_salida": ["normal", "rapido", "paciente", "no"],
 }
 
 

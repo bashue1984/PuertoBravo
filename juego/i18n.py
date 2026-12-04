@@ -31,7 +31,7 @@ _estado = {"idioma": None, "textos": {}, "info": {}}
 NOMBRES = {"es": "Español", "en": "English", "it": "Italiano", "fr": "Français", "pt": "Português do Brasil", "de": "Deutsch", "ca": "Català",
            "eu": "Euskara", "gl": "Galego", "nl": "Nederlands", "pl": "Polski", "ru": "Русский", "uk": "Українська", "tr": "Türkçe",
            "ro": "Română", "sv": "Svenska", "da": "Dansk", "no": "Norsk", "nb": "Norsk bokmål", "fi": "Suomi", "cs": "Čeština", "sk": "Slovenčina",
-           "hu": "Magyar", "el": "Ελληνικά", "ar": "العربية", "he": "עברית", "hi": "हिन्दी", "ja": "日本語", "ko": "한국어", "zh": "中文",
+           "hu": "Magyar", "el": "Ελληνικά", "ar": "العربية", "he": "עברית", "hi": "हिन्दी", "ja": "日本語", "ko": "한국어", "zh": "简体中文",
            "vi": "Tiếng Việt", "id": "Bahasa Indonesia", "eo": "Esperanto", "hr": "Hrvatski", "sr": "Српски", "bg": "Български", "sl": "Slovenščina"}
 
 
@@ -46,7 +46,7 @@ NOMBRES_ES = {"es": es("español"), "en": es("inglés"), "it": es("italiano"), "
               "ca": es("catalán"), "eu": es("euskera"), "gl": es("gallego"), "nl": es("neerlandés"), "pl": es("polaco"), "ru": es("ruso"),
               "uk": es("ucraniano"), "tr": es("turco"), "ro": es("rumano"), "sv": es("sueco"), "da": es("danés"), "no": es("noruego"),
               "nb": es("noruego bokmål"), "fi": es("finés"), "cs": es("checo"), "sk": es("eslovaco"), "hu": es("húngaro"), "el": es("griego"),
-              "ar": es("árabe"), "he": es("hebreo"), "hi": es("hindi"), "ja": es("japonés"), "ko": es("coreano"), "zh": es("chino"),
+              "ar": es("árabe"), "he": es("hebreo"), "hi": es("hindi"), "ja": es("japonés"), "ko": es("coreano"), "zh": es("chino simplificado"),
               "vi": es("vietnamita"), "id": es("indonesio"), "eo": es("esperanto"), "hr": es("croata"), "sr": es("serbio"), "bg": es("búlgaro"),
               "sl": es("esloveno")}
 _catalogos = {}

@@ -169,6 +169,8 @@ def test_saltar_repetir_diario_y_resumen(robot):
     dinero = p.j.dinero
     menu.i = textos.index("Saltarte esta misión")
     robot.tecla(pygame.K_RETURN)
+    robot.tecla(pygame.K_DOWN)                                                # pide confirmarlo (1.8.4): «Sí, saltarme la misión»
+    robot.tecla(pygame.K_RETURN)
     assert "m01" in p.completadas and "m01" in p.saltadas and p.j.dinero == dinero and "m01" not in p.fallos and p.mision is None
     assert "Llevas 1 misión de la historia" in p.resumen_historia()
     # el diario la muestra como saltada y deja repetirla, sin recompensa

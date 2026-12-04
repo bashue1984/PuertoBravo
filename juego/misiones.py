@@ -1739,6 +1739,16 @@ class Misiones:
             self.fallos[m["id"]] = self.fallos.get(m["id"], 0) + 1
 
         def saltar():
+            # Saltarse una misión no tiene vuelta atrás: se pide confirmarlo, con «No» primero (1.8.4, foro)
+            conf = Menu(self.app, tr('¿Seguro que te saltas {titulo}? Cuenta como hecha, pero no cobras la recompensa.').format(titulo=m['titulo']),
+                        [Opcion(tr("No, volver al menú anterior"), lambda: self.app.cerrar(conf),
+                                ayuda=tr("Vuelves al menú de la misión fallida sin saltarte nada.")),
+                         Opcion(tr("Sí, saltarme la misión"), lambda: (self.app.cerrar(conf), saltar_ya()),
+                                ayuda=tr("La misión cuenta como hecha y la historia sigue, sin recompensa. Luego puedes repetirla desde el diario del móvil."))])
+            conf.margen_espacio = menu.margen_espacio
+            self.app.abrir(conf)
+
+        def saltar_ya():
             self.app.cerrar(menu)
             antes = {x["id"] for x in self.misiones_disponibles()}
             self.completadas.append(m["id"])
@@ -1785,12 +1795,17 @@ class Misiones:
 
         extra = [Opcion(tr("Reintentar desde el último punto de control"), desde_control,
                         ayuda=tr("Vuelves al momento en que empezó el último tramo que habías alcanzado, con lo que tenías entonces. No repites lo anterior."))] if control else []
+        ultima = []                                              # saltarla va al final, antes de «Dejarlo», y pide confirmación: nunca la primera opción (1.8.4, foro)
         if not repeticion and not m.get("repetible") and self.fallos.get(m["id"], 0) >= 3:
-            extra.append(Opcion(tr("Saltarte esta misión"), saltar,
-                                ayuda=tr("La has fallado tres veces o más. Si te la saltas, cuenta como hecha y la historia sigue, pero no cobras la recompensa. Luego puedes repetirla desde el diario del móvil.")))
+            ultima.append(Opcion(tr("Saltarte esta misión"), saltar,
+                                 ayuda=tr("La has fallado tres veces o más. Si te la saltas, cuenta como hecha y la historia sigue, pero no cobras la recompensa. Luego puedes repetirla desde el diario del móvil. "
+                                          "Antes te pide confirmarlo.")))
         menu = Menu(self.app, tr('Misión fallida: {titulo}. {motivo}').format(titulo=(m['titulo']), motivo=(motivo)),
-                    extra + [Opcion(tr("Reintentar desde el principio de la misión"), reintentar, ayuda=tr("Vuelves al lugar donde empieza la misión, con el dinero, la salud y las armas que tenías al aceptarla.")),
-                     Opcion(tr("Dejarlo por ahora"), abandonar, ayuda=tr("Sigues jugando sin la misión. Queda pendiente: puedes volver a intentarla cuando quieras desde el mismo lugar."))], escapable=False)
+                    extra + [Opcion(tr("Reintentar desde el principio de la misión"), reintentar, ayuda=tr("Vuelves al lugar donde empieza la misión, con el dinero, la salud y las armas que tenías al aceptarla."))] + ultima +
+                    [Opcion(tr("Dejarlo por ahora"), abandonar, ayuda=tr("Sigues jugando sin la misión. Queda pendiente: puedes volver a intentarla cuando quieras desde el mismo lugar."))],
+                    escapable=False)
+        from . import accesibilidad
+        menu.margen_espacio = accesibilidad.margen_fallo(self.cfg)      # el Espacio que venía de disparar no elige nada sin querer
         self.app.abrir(menu)
 
     def abandonar_mision(self):

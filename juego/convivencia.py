@@ -194,8 +194,8 @@ class Convivencia:
         q = encuentros.quedada_en_curso(self, pers["id"])
         if q is not None:
             return q.get("lugar") == self.j.convive_casa
-        if encuentros.modo(self) != "apagado" and self.lug(pers.get("lugar")) is not None and encuentros.presente(self, pers):
-            return False
+        if encuentros.modo(self) != "apagado" and encuentros.base(self, pers) is not None and not encuentros.sin_otro_sitio(self, pers)                 and encuentros.presente(self, pers):
+            return False                                         # en su sitio; si su sitio es vuestra casa, está en casa (foro 907)
         h = int(self.reloj // 60) % 24
         if h >= 19 or h < 9:
             return True
@@ -210,8 +210,8 @@ class Convivencia:
         n = pers["nombre"]
         if not self.pareja_en_casa() and getattr(self, "_llegais_juntos", None) != j.convive:
             from . import encuentros
-            l = self.lug(pers.get("lugar"))
-            if l is None or not encuentros.presente(self, pers):  # si tampoco está en su sitio, no se dice uno donde no la encontrarías (issue 29)
+            l = encuentros.base(self, pers)
+            if l is None or l.id == j.convive_casa or not encuentros.presente(self, pers):  # si tampoco está en su sitio, no se dice uno donde no la encontrarías (issue 29)
                 return AJ.frase("frases_ausente_fuera", n=n)
             return AJ.frase("frases_ausente", n=n, lugar=self.nombre_lugar(l))
         primera = j.convive_hoy.get("visto") != self.dia
@@ -271,7 +271,8 @@ class Convivencia:
     # ------------------------------------------------------------------ elegir casa, mudarse y dinero (1.7.2)
     def casas_para_vivir(self):
         """Tus casas en las que se puede vivir en pareja, primero las de esta localidad."""
-        casas = [c for c in (self.lug(i) for i in self.j.propiedades) if c is not None and c.tipo == "casa" and not self.alquilada(c.id)]
+        from . import epocas                                     # tu pareja es del presente: no se muda a una casa de 1929 (1.8.4)
+        casas = [c for c in (self.lug(i) for i in self.j.propiedades) if c is not None and c.tipo == "casa" and not self.alquilada(c.id) and epocas.del_presente(self, c)]
         return sorted(casas, key=lambda c: c.mapa != self.mundo.id)
 
     def mudar_convivencia(self, casa):
@@ -399,8 +400,9 @@ class Convivencia:
         j = self.j
         pid, n = pers["id"], pers["nombre"]
         r = self.relacion(pid)
-        l = self.lug(pers.get("lugar"))
-        junto = j.convive == pid or (l is not None and l.mapa == self.mundo.id)
+        from . import encuentros
+        l = encuentros.base(self, pers)
+        junto = encuentros.juntos(self, pers) or encuentros.misma_localidad(self, pers)     # vivir juntos no basta si está en otra localidad (foro 907)
         if not junto:
             self.app.son("error")
             self.decir(tr('{n} está en {v}. Para hacer planes tenéis que estar en la misma localidad.').format(n=(n), v=(self.nombre_lugar(l) if l else tr('otra localidad'))), True)
@@ -483,8 +485,30 @@ class Convivencia:
             self.son("afinidad_baja", cat="interfaz", vol=0.5)
             self.decir(AJ.frase("frases_peticion_mal", n=n))
 
+    def visto_con_pareja(self, pid):
+        """Habéis estado juntos de verdad: en casa, en una cita, una noche, paseando o en su coche. Para quien vive contigo
+        cuenta como pasar por casa, y para tu pareja, como saber de ti. Antes solo contaba entrar en casa y os reñía aunque
+        os vierais a diario o fuera a tu lado (1.8.4, foro)."""
+        j = self.j
+        if not pid:
+            return
+        if j.convive == pid and isinstance(j.convive_hoy, dict):
+            j.convive_hoy["visto"] = self.dia
+        if j.pareja == pid and pid in j.relaciones:
+            j.relaciones[pid]["ultimo"] = self.dia
+
     def actualizar_convivencia(self, dt):
-        pass
+        """Cada pocos segundos: si tu pareja, o quien vive contigo, está a tu lado, os habéis visto hoy."""
+        self._t_convive = getattr(self, "_t_convive", 0.0) - dt
+        if self._t_convive > 0:
+            return
+        self._t_convive = 3.0
+        j = self.j
+        from . import encuentros
+        for pid in {j.pareja, j.convive} - {"", None}:
+            pers = self.persona_social(pid)
+            if pers is not None and encuentros.juntos(self, pers):
+                self.visto_con_pareja(pid)
 
 
 def opciones_casa(p, casa, Menu, Opcion):
@@ -497,8 +521,8 @@ def opciones_casa(p, casa, Menu, Opcion):
     n = pers["nombre"]
     if not p.pareja_en_casa():
         from . import encuentros
-        l = p.lug(pers.get("lugar"))
-        if l is not None and encuentros.presente(p, pers):
+        l = encuentros.base(p, pers)
+        if l is not None and l.id != j.convive_casa and encuentros.presente(p, pers):
             donde = tr('{n} no está en casa ahora: anda por {v}').format(n=(n), v=(p.nombre_lugar(l)))
         else:
             donde = tr('{n} no está en casa ahora: ha salido a sus cosas').format(n=(n))

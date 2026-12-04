@@ -32,6 +32,10 @@ EFECTOS = {
     "antibalas": 100.0,    # neumáticos a prueba de balas: los disparos no te revientan una rueda
     "detector": 50.0,      # detector de radares: avisa de la policía cerca; cada nivel alarga el alcance
     "oculto": 30.0,        # compartimento oculto: lo que llevas puede pasar un cacheo; cada nivel, más difícil de encontrar
+    # contra el robo del vehículo aparcado (1.8.4, foro): lo que hace cada una está en robo_vehiculos.py
+    "alarma": 0.0,         # el ladrón suele salir corriendo; con el segundo nivel, te avisa al móvil
+    "inmovilizador": 0.0,  # casi nunca consiguen arrancarlo
+    "localizador": 0.0,    # si te lo roban, sabes dónde está
 }
 _SERIE = (("motor", tr("Motor"), 900, tr("Más velocidad punta y más aceleración. Se oye: el motor suena más agudo.")),
           ("frenos", tr("Frenos"), 500, tr("Frena en menos metros.")),
@@ -215,10 +219,12 @@ def opciones_taller(p, v, Opcion):
             n = nivel(v, cual)
             return tr('Mejorar {lower}: nivel {n} de {niveles}').format(lower=(tr(MEJORAS[cual]['nombre']).lower()), n=(n), niveles=(niveles(cual))) + (tr('. Subir cuesta {precio} euros').format(precio=(precio(v, cual))) if n < niveles(cual) else tr(". Al máximo"))
         return f
-    from . import tuneo
+    from . import robo_vehiculos, tuneo
     ops = []
     for k in MEJORAS:
         if v.modelo.get("vuela") and not MEJORAS[k].get("aeronaves"):         # a un helicóptero, nada de neumáticos ni frenos (foro, 1.7.6)
+            continue
+        if MEJORAS[k]["efecto"] in robo_vehiculos.SEGURIDAD and not robo_vehiculos.activo(p):      # sin robos (o en 1929), ni alarma ni localizador (1.8.4)
             continue
         if MEJORAS[k]["efecto"] in tuneo.ESPECIALES:                           # el claxon se elige de oído, y el nitro se recarga (issue 58)
             ops += tuneo.opciones_taller(p, v, k, Opcion, comprar(k), texto(k))
@@ -935,7 +941,11 @@ def sucesos_territorio(p, azar=None):
     if tipo == "ataque" and hasattr(p, "en_tregua") and p.en_tregua(banda):
         return                                                    # tienes una tregua con esa banda: la respeta mientras dure
     if tipo == "ataque":
-        t = azar.choice(j.territorios)
+        from . import epocas                                     # cada banda ataca los barrios de su época: las de hoy no van a 1929 (1.8.4)
+        suyos = [x for x in j.territorios if epocas.epoca_barrio(p, x) == gente.epoca_banda(banda)]
+        if not suyos:
+            return
+        t = azar.choice(suyos)
         nombre = _nombre_barrio(p, t)[0]
         frenado = p.bp_repele(t, banda, azar)                    # los que vigilan o defienden ese barrio (banda_propia.py)
         if frenado:

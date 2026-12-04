@@ -517,6 +517,7 @@ class TurnoMina(Faena):
             euros, detalle = p.mina_paga(self.mina, self.turno, self.vagonetas, self.errores)
             p.tm_cobrar(euros, "minero", "minero")
             p.decir(AJ.frase("frases_mina_paga", euros=euros, detalle=detalle) + " " + tr("Son las {hora}.").format(hora=p.hora_txt()), True)
+            __import__("juego.joyeria", fromlist=["x"]).hallazgo_mina(p, self.mina, self.vagonetas)      # oro, plata o una piedra entre el mineral (1.8.4)
             return
         euros, detalle = p.mina_paga(self.mina, self.turno, self.vagonetas, self.errores, completo=False)
         euros = int(euros * self.vagonetas / max(1, AJ.entero("mina_vagonetas")))

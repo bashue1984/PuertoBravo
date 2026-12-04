@@ -468,5 +468,423 @@
       "minimo": 20,
       "maximo": 240
     }
+  ],
+  "robo_vehiculos": [
+    {
+      "id": "general",
+      "base_hora": 0.15,
+      "bajo_pct": 45,
+      "alto_pct": 220,
+      "noche_pct": 200,
+      "noche_desde": 22,
+      "noche_hasta": 6,
+      "banda_pct": 130,
+      "tuyo_pct": 35,
+      "desarticulada_pct": 60,
+      "caro_precio": 25000,
+      "caro_pct": 140,
+      "barato_precio": 6000,
+      "barato_pct": 70,
+      "fama_respeto": 50,
+      "enemigo_pct": 40,
+      "enemigos_max": 150,
+      "alarma_pct": 70,
+      "gracia_dias": 2,
+      "calma_horas": 24,
+      "cerca_metros": 60,
+      "horas_max": 48,
+      "alarma_metros": 260,
+      "alarma_frustra": 50,
+      "inmov_frustra": 80,
+      "inmov_represalia": 35,
+      "represalia_pct": 45,
+      "banda_robo_pct": 30,
+      "vigilado_metros": 35,
+      "aviso_riesgo": 6,
+      "plazo_dias": 3,
+      "denuncia_dias_min": 2,
+      "denuncia_dias_max": 4,
+      "policia_base": 45,
+      "policia_localizador": 40,
+      "policia_banda": 15,
+      "policia_agente": 15,
+      "seguro_robo_pct": 60,
+      "dano_min": 10,
+      "dano_max": 45,
+      "pacifico_pct": 35,
+      "ladron_salud": 60,
+      "banda_n": 3,
+      "banda_salud": 75,
+      "represalia_n": 5,
+      "rep_banda": 5,
+      "descubre_metros": 25,
+      "tipos_escondite": [
+        "desguace",
+        "contrabando",
+        "proveedor",
+        "taller",
+        "bar",
+        "taberna",
+        "club",
+        "empenos",
+        "pesca",
+        "exportacion"
+      ],
+      "tipos_pista": [
+        "bar",
+        "taberna",
+        "comida",
+        "club",
+        "apuestas",
+        "tienda",
+        "loteria"
+      ],
+      "armas_ladron": [
+        "navaja",
+        "navaja",
+        "pistola"
+      ],
+      "frases_alarma_huye": [
+        "¡Salta la alarma de {coche}! Quien intentaba llevárselo sale corriendo. Sigue en su sitio.",
+        "La alarma de {coche} chilla en mitad de la calle y alguien se aleja a toda prisa. Tu vehículo sigue ahí."
+      ],
+      "frases_inmovilizador": [
+        "Alguien ha intentado llevarse {coche}, pero el inmovilizador no le ha dejado arrancarlo. Sigue en su sitio.",
+        "Han forzado la puerta de {coche}, pero con el inmovilizador no hay manera de arrancarlo. Lo han dejado donde estaba."
+      ],
+      "frases_alarma_tarde": [
+        "¡Salta la alarma de {coche}! Llegas tarde: se lo están llevando a toda velocidad.",
+        "La alarma de {coche} suena y se aleja calle abajo: te lo acaban de robar."
+      ],
+      "frases_movil_alarma": [
+        "Mensaje de la alarma de {coche}: alguien lo ha arrancado sin la llave. Te lo están robando."
+      ],
+      "frases_localizador": [
+        "Aviso de tu localizador: {coche} se está moviendo sin ti. Te lo han robado; el localizador sabe dónde está."
+      ],
+      "frases_descubres": [
+        "{coche} ya no está donde lo dejaste: te lo han robado.",
+        "Vuelves adonde dejaste {coche} y no está. Te lo han robado."
+      ],
+      "frases_al_dia": [
+        "Un vecino de {donde} te llama: anoche vio cómo se llevaban {coche}. Te lo han robado."
+      ],
+      "frases_que_hacer": [
+        "Puedes denunciarlo a la policía o buscarlo por tu cuenta: en el móvil, arriba del todo o en Mis vehículos, o en cualquier comisaría."
+      ],
+      "frases_represalia": [
+        "No ha sido un robo cualquiera: es cosa de {quien}. Te lo han quitado para que sepas que van a por ti.",
+        "Dejan una nota en el suelo, donde estaba {coche}: «Saludos de {quien}»."
+      ],
+      "frases_banda": [
+        "En la calle se dice que se lo ha llevado gente de {quien}."
+      ],
+      "frases_ladron": [
+        "Alguien del barrio dice que se lo llevó {quien}, que roba coches para venderlos por piezas."
+      ],
+      "frases_sin_localizador": [
+        "Sin localizador, toca preguntar. En {lugar} conocen a quien mueve coches robados por {barrio}: ve allí y pregunta.",
+        "Nadie sabe nada, pero en {lugar} siempre hay quien se entera de todo. Empieza por ahí."
+      ],
+      "frases_pista": [
+        "Te cuentan que {coche} está en {lugar}. Ve allí a por él.",
+        "Por unas monedas, alguien te susurra que han escondido {coche} en {lugar}."
+      ],
+      "frases_con_localizador": [
+        "Tu localizador marca {coche} en {lugar}. Ve allí a por él.",
+        "El localizador lo tiene claro: {coche} está en {lugar}."
+      ],
+      "frases_abandonado": [
+        "Parece que lo han dejado tirado: puede que no quede nadie vigilándolo.",
+        "Quien se lo llevó no tenía interés en quedárselo: ve a por él."
+      ],
+      "frases_ladron_espera": [
+        "Quien se lo llevó, {quien}, sigue allí, con {arma} en la mano.",
+        "Allí está {quien}, y no lo va a devolver por las buenas: lleva {arma}."
+      ],
+      "frases_banda_espera": [
+        "Lo guarda gente de {quien}, y no están solos. Ve con cuidado."
+      ],
+      "frases_represalia_espera": [
+        "Es una trampa de {quien}: te esperan unos cuantos de los suyos, armados."
+      ],
+      "frases_recuperado": [
+        "Recuperas {coche}: está a la puerta de {lugar}. {estado}",
+        "{coche} vuelve a ser tuyo. Lo tienes a la puerta de {lugar}. {estado}"
+      ],
+      "frases_policia_ok": [
+        "Mensaje de la policía: hemos encontrado {coche}. Te lo dejamos {donde}. {estado}"
+      ],
+      "frases_policia_no": [
+        "Mensaje de la policía: cerramos la investigación del robo de {coche} sin encontrarlo. Lo sentimos."
+      ],
+      "frases_perdido": [
+        "Ya es tarde para {coche}: lo han despiezado y vendido por partes. Lo has perdido.",
+        "De {coche} ya no queda nada: a estas horas está repartido por los desguaces. Lo has perdido."
+      ],
+      "frases_seguro_paga": [
+        "Mensaje de tu aseguradora: por el robo de {coche} te ingresamos {euros} euros en el banco."
+      ],
+      "frases_denuncia": [
+        "Denuncias el robo de {coche}. El agente lo apunta todo: «Le diremos algo en unos días». Será el día {dia}.",
+        "Pones la denuncia por el robo de {coche}. La policía lo buscará; sabrás algo el día {dia}."
+      ],
+      "frases_vigilado": [
+        "Dejas {coche} en el aparcamiento vigilado de {lugar}: {cuota} euros cada medianoche, y a salvo de ladrones.",
+        "{coche} se queda en el aparcamiento vigilado de {lugar}. Cuesta {cuota} euros al día y aquí no lo toca nadie."
+      ],
+      "frases_vigilado_gratis": [
+        "Dejas {coche} junto a {lugar}: con los agentes en la puerta, aquí no lo toca nadie."
+      ],
+      "frases_riesgo": [
+        "Cuidado: en {barrio} roban coches, y más de noche. Un garaje, un aparcamiento vigilado o la seguridad del taller lo protegen.",
+        "Esta zona de {barrio} no es buena para dejar el coche en la calle. Piénsalo, o móntale una alarma en el taller."
+      ],
+      "frases_impago": [
+        "No te llega para el aparcamiento vigilado: {euros} euros. Hoy tus vehículos de allí se quedan sin vigilancia."
+      ]
+    }
+  ],
+  "barrios_robo": [
+    {
+      "barrio": "puerto",
+      "factor": 170
+    },
+    {
+      "barrio": "poligono",
+      "factor": 150
+    },
+    {
+      "barrio": "torres",
+      "factor": 130
+    },
+    {
+      "barrio": "viejo",
+      "factor": 110
+    },
+    {
+      "barrio": "playa",
+      "factor": 100
+    },
+    {
+      "barrio": "centro",
+      "factor": 90
+    },
+    {
+      "barrio": "jardines",
+      "factor": 70
+    },
+    {
+      "barrio": "colina",
+      "factor": 55
+    },
+    {
+      "barrio": "sl_marina",
+      "factor": 140
+    },
+    {
+      "barrio": "sl_casco",
+      "factor": 90
+    },
+    {
+      "barrio": "sl_ensanche",
+      "factor": 80
+    },
+    {
+      "barrio": "sl_campus",
+      "factor": 100
+    },
+    {
+      "barrio": "mf_penal",
+      "factor": 120
+    },
+    {
+      "barrio": "villaseca",
+      "factor": 50
+    }
+  ],
+  "aparcamientos_vigilados": [
+    {
+      "tipo": "hotel",
+      "cuota": 10
+    },
+    {
+      "tipo": "aeropuerto",
+      "cuota": 12
+    },
+    {
+      "tipo": "hospital",
+      "cuota": 6
+    },
+    {
+      "tipo": "estacion",
+      "cuota": 8
+    },
+    {
+      "tipo": "casino",
+      "cuota": 10
+    },
+    {
+      "tipo": "concesionario",
+      "cuota": 5
+    },
+    {
+      "tipo": "comisaria",
+      "cuota": 0
+    }
+  ],
+  "policia_bandas": [
+    {
+      "id": "general",
+      "rango_infiltrar": 1,
+      "rango_redada": 2,
+      "rango_cabecilla": 3,
+      "infiltrar_intel": 35,
+      "descubierto_pct": 30,
+      "descubierto_n": 2,
+      "redada_n": 3,
+      "redada_presion": 30,
+      "redada_rep": 12,
+      "redada_fuerza": 25,
+      "cabecilla_intel": 60,
+      "cabecilla_n": 4,
+      "cabecilla_rep": 30,
+      "desarticula_min": 10,
+      "desarticula_max": 15,
+      "paga_infiltrar": 250,
+      "paga_redada": 400,
+      "paga_cabecilla": 1200,
+      "servicios_operacion": 1,
+      "presion_baja": 3,
+      "intel_baja": 2,
+      "soborno_rango": 1,
+      "soborno_pct": 6,
+      "soborno_base": 300,
+      "soborno_por_rango": 250,
+      "soborno_pillado": 20,
+      "soborno_denuncia_paga": 150,
+      "soborno_presion": 15,
+      "soborno_dias": 3,
+      "corrupto_rango": 2,
+      "corrupto_pct": 3,
+      "corrupto_denuncia_ok": 50,
+      "corrupto_pruebas_ok": 90,
+      "corrupto_paga": 300,
+      "corrupto_parte": 150,
+      "corrupto_aviso_pct": 50,
+      "corrupto_aviso_n": 2,
+      "corrupto_pillado": 10,
+      "represalia_ascenso": 40,
+      "represalia_golpe": 25,
+      "represalia_cabecilla": 60,
+      "represalia_denuncia": 30,
+      "represalia_dias": 10,
+      "emboscada_n": 3,
+      "emboscada_metros": 45,
+      "emboscada_min": 60,
+      "emboscada_max": 360,
+      "calma_dias": 4,
+      "pocos_pct": 40,
+      "muchos_pct": 180,
+      "companeros": [
+        "el agente Ruiz",
+        "la agente Ferrer",
+        "el oficial Marín",
+        "la oficial Campos",
+        "el agente Soler",
+        "la agente Navarro"
+      ],
+      "frases_infiltrar": [
+        "Ve de paisano a {lugar}, donde se mueve gente de {banda}, y gánate su confianza. Que no se note que eres policía.",
+        "Operación encubierta: en {lugar} hay gente de {banda}. Ve sin uniforme, escucha y gánate su confianza."
+      ],
+      "frases_descubierto": [
+        "¡Te han reconocido! Uno de {banda} grita «¡es poli!» y sacan las armas.",
+        "Alguien te ha visto en la comisaría: los de {banda} van a por ti."
+      ],
+      "frases_infiltrar_ok": [
+        "Sales de allí con nombres, horarios y escondites de {banda}. Información: {intel} de 100.",
+        "Te has ganado su confianza: ya sabes cómo se mueve {banda}. Información: {intel} de 100."
+      ],
+      "frases_redada": [
+        "Redada contra un punto de {banda} en {lugar}. Entra con tu unidad y reduce a los que se resistan.",
+        "Orden de entrada en {lugar}, donde {banda} guarda la mercancía. Entra y que no quede nadie armado."
+      ],
+      "frases_redada_ok": [
+        "Redada cumplida: {banda} pierde un punto, mercancía y gente. Presión sobre ellos: {presion} de 100.",
+        "El punto de {banda} en {lugar} queda cerrado. Presión sobre la banda: {presion} de 100."
+      ],
+      "frases_cabecilla": [
+        "Con lo que sabes, la orden es clara: detener a {jefe}, cabecilla de {banda}, en {lugar}. Va con escolta.",
+        "{jefe}, cabecilla de {banda}, se esconde en {lugar}. Ve a por {jefe}, con cuidado: no está solo."
+      ],
+      "frases_cabecilla_ok": [
+        "Cae {jefe}, y con su cabecilla, {banda} se desarticula. Sus calles estarán tranquilas hasta el día {dia}.",
+        "Sin {jefe}, {banda} se viene abajo. Hasta el día {dia} no se reorganizan."
+      ],
+      "frases_avisados": [
+        "Alguien les ha avisado: te esperan más de los que debería haber.",
+        "Cuando llegas, ya lo saben. Alguien de dentro les ha dado el soplo."
+      ],
+      "frases_soborno": [
+        "Te para un desconocido a la salida: «De parte de {banda}. {euros} euros por mirar hacia otro lado». Lo decides en el móvil, arriba del todo, antes de mañana.",
+        "Un sobre sin remite en tu taquilla: {euros} euros y una nota de {banda}: «Para que no nos molestes». Lo decides en el móvil, arriba del todo."
+      ],
+      "frases_soborno_si": [
+        "Te guardas los {euros} euros de {banda}. Unos días no irás a por ellos.",
+        "Aceptas el dinero de {banda}: {euros} euros. Mejor que nadie se entere."
+      ],
+      "frases_soborno_pillado": [
+        "Asuntos internos te ha visto con el sobre de {banda}."
+      ],
+      "frases_soborno_no": [
+        "Llevas el sobre de {banda} a asuntos internos. Te dan una gratificación de {euros} euros, y la banda se entera de que no te vendes.",
+        "Denuncias el soborno de {banda}. El comisario te felicita: {euros} euros de gratificación. A la banda no le ha gustado."
+      ],
+      "frases_corrupto": [
+        "Algo no cuadra: cada vez que se prepara algo contra {banda}, {companero} hace una llamada. Le están pagando. En la comisaría, en la unidad contra las bandas, decides qué hacer.",
+        "Ves a {companero} guardarse un sobre de {banda} en el aparcamiento de la comisaría. Ahora lo sabes. Decide en la comisaría qué hacer."
+      ],
+      "frases_corrupto_seguir": [
+        "Sigue a {companero} sin que te vea hasta {lugar}, donde se reúne con los de {banda}. Con eso tendrás pruebas."
+      ],
+      "frases_corrupto_pruebas": [
+        "Lo tienes: {companero} recibe el dinero de {banda} delante de ti. Con estas pruebas, la denuncia no tiene vuelta atrás."
+      ],
+      "frases_corrupto_cae": [
+        "Asuntos internos detiene a {companero}. Te dan {euros} euros de gratificación; {banda} se queda sin su chivato.",
+        "Asuntos internos se lleva a {companero} de la comisaría. Te dan {euros} euros de gratificación."
+      ],
+      "frases_corrupto_falla": [
+        "Asuntos internos no ve pruebas contra {companero}, y {companero} ya sabe que le vigilas. Ten cuidado."
+      ],
+      "frases_corrupto_parte": [
+        "{companero} te pasa tu parte: {euros} euros. Mejor no preguntar de dónde salen."
+      ],
+      "frases_corrupto_calla": [
+        "Decides no decir nada. {companero} te guiña un ojo: «Te tocará una parte cada semana».",
+        "Callas. Desde ahora, {companero} te pasará algo cada semana."
+      ],
+      "frases_represalia_aviso": [
+        "Un compañero te avisa: {banda} anda preguntando por ti. Ten cuidado estos días.",
+        "Mensaje de la comisaría: se oye que {banda} quiere devolvértela."
+      ],
+      "frases_emboscada": [
+        "¡Un coche frena de golpe a tu lado y se bajan los de {banda}! Es una emboscada: defiéndete.",
+        "¡Te estaban esperando! Gente de {banda} sale de un portal, armada. Es una represalia."
+      ],
+      "frases_emboscada_ok": [
+        "Se acabó la emboscada. {banda} se lo pensará antes de volver a intentarlo."
+      ],
+      "frases_familia": [
+        "Tus compañeros te avisan: {banda} sabe dónde vive tu familia. Van a ir a por los tuyos. Lo tienes en el móvil, en La calle y la policía, Los tuyos en peligro."
+      ],
+      "frases_coche": [
+        "Ha sido cosa de {banda}: van a por ti por ser policía."
+      ],
+      "frases_denuncia_falsa": [
+        "{companero} te ha denunciado ante asuntos internos con pruebas falsas: te abren expediente."
+      ]
+    }
   ]
 }

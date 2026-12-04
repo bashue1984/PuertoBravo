@@ -4859,6 +4859,7 @@
    "precio": 2600,
    "balas": 60,
    "precio_balas": 90,
+   "epoca": 1929,
    "desc": "El subfusil de los gánsteres: un cargador redondo de cincuenta balas y un tableteo que se oye en todo el barrio. Mantén pulsado el disparo."
   },
   {
@@ -4875,6 +4876,7 @@
    "precio": 380,
    "balas": 24,
    "precio_balas": 40,
+   "epoca": 1929,
    "desc": "Un revólver de tambor, pesado y fiable. Seis balas y a recargar."
   },
   {
@@ -4891,6 +4893,7 @@
    "precio": 700,
    "balas": 12,
    "precio_balas": 70,
+   "epoca": 1929,
    "desc": "Una escopeta de dos cañones serrados para que quepa bajo el abrigo. De cerca no perdona."
   },
   {
@@ -4904,6 +4907,7 @@
    "sonido": "navaja",
    "ruido": 0,
    "precio": 40,
+   "epoca": 1929,
    "desc": "Una navaja de afeitar con mango de nácar. En la barbería afeita; en el callejón, otra cosa."
   }
  ],
@@ -4919,6 +4923,7 @@
    "tono": 0.85,
    "valor": 900,
    "precio": 6200,
+   "epoca": 1929,
    "desc": "Una berlina negra de cuatro puertas con estribos, faros redondos y una bocina que suena a pato. El coche de todo el mundo en 1929."
   },
   {
@@ -4933,6 +4938,7 @@
    "valor": 600,
    "precio": 4800,
    "trabajo": "paqueteria",
+   "epoca": 1929,
    "desc": "Una camioneta blanca con botellas que tintinean. Lleva leche por la mañana y otra cosa por la noche. Con la tecla J haces el reparto."
   },
   {
@@ -4948,6 +4954,7 @@
    "precio": 11000,
    "claxon": "claxon_camion",
    "trabajo": "camion",
+   "epoca": 1929,
    "desc": "Un camión con caja aislada y barras de hielo envueltas en arpillera. Debajo del hielo cabe un cargamento entero. Con la tecla J haces transportes."
   },
   {
@@ -4961,6 +4968,7 @@
    "tono": 0.75,
    "valor": 5200,
    "precio": 48000,
+   "epoca": 1929,
    "desc": "Una limusina larga y blindada en secreto, con cristales gruesos y asientos de cuero. El coche de los jefes."
   },
   {
@@ -4975,6 +4983,7 @@
    "valor": 700,
    "precio": 3600,
    "trabajo": "paqueteria",
+   "epoca": 1929,
    "desc": "Una motocicleta verde con sidecar, gafas de piloto y un claxon de pera. Rápida por los callejones."
   }
  ],
@@ -5331,6 +5340,7 @@
    ],
    "transporte": false,
    "epoca": 1929,
+   "guia_llegada": "Lo que se puede hacer en New Calder. La historia del diario sigue con Remedios Ugarte, en su Casa de Huéspedes del Barrio de los Bravos: ella te da los primeros encargos, y después las familias te buscan a ti. Para dormir y guardar tus cosas, Remedios te deja un cuarto en su pensión cuando la ayudes con el vapor; hay también cuartos y casas en venta, y el Hotel Marlowe para pasar una noche. Para ganarte la vida: la Oficina de colocación del puerto, la camioneta de la leche y el camión del hielo, las carreras de los contrabandistas y el casino de Gull Point. Los barrios son de la Familia Varrone, la Familia Scarano y Los de Kinnane, y se pueden conquistar. Lo que encuentres aquí es de 1929: en el presente, un coleccionista lo paga bien. Para volver al presente, ve a la salida «El diario de 1929: volver al presente».",
    "lugares": [
     {
      "id": "nc_caffe_varrone",
@@ -5844,6 +5854,21 @@
      "desc": "Una plazuela con una fuente de hierro que los emigrantes pagaron entre todos. Tiene grabado el escudo de Puerto Bravo.",
      "sonido": "lugar_fuente",
      "fuente": true
+    },
+    {
+     "id": "nc_cuarto_ugarte",
+     "nombre": "Tu cuarto en la Casa de Huéspedes Ugarte",
+     "tipo": "casa",
+     "bloque": [
+      0,
+      3
+     ],
+     "lado": "E",
+     "pos": 36,
+     "desc": "Un cuarto pequeño en el tercer piso de la pensión de Remedios, con una cama de hierro, un lavamanos, un baúl para tus cosas y una ventana que da a la calle de los Emigrantes. Remedios te lo deja por poco a los de Puerto Bravo: aquí puedes dormir, guardar lo tuyo y la partida.",
+     "sonido": "lugar_casa",
+     "requiere": "nc01",
+     "precio": 300
     },
     {
      "id": "nc_casa_bravos",
@@ -6433,7 +6458,8 @@
     "nc_varrone",
     "nc_varrone_duro"
    ],
-   "refuerzo": "nc_varrone_duro"
+   "refuerzo": "nc_varrone_duro",
+   "epoca": 1929
   },
   {
    "id": "nc_scarano",
@@ -6442,7 +6468,8 @@
     "nc_scarano",
     "nc_scarano_duro"
    ],
-   "refuerzo": "nc_scarano_duro"
+   "refuerzo": "nc_scarano_duro",
+   "epoca": 1929
   },
   {
    "id": "nc_kinnane",
@@ -6451,7 +6478,8 @@
     "nc_kinnane",
     "nc_estibador"
    ],
-   "refuerzo": "nc_estibador"
+   "refuerzo": "nc_estibador",
+   "epoca": 1929
   }
  ],
  "tipos_enemigo": [
@@ -6583,6 +6611,84 @@
     "¡Alto, en nombre del capitán!",
     "El capitán quiere hablar contigo. Muert[o|a] o viv[o|a]."
    ]
+  }
+ ],
+ "objetos_valor": [
+  {
+   "id": "nc_reloj_bolsillo",
+   "nombre": "un reloj de bolsillo de plata",
+   "peso": 1,
+   "valor": 140,
+   "donde": [
+    "atraco",
+    "caido"
+   ],
+   "epoca": 1929
+  },
+  {
+   "id": "nc_petaca",
+   "nombre": "una petaca de plata con ron de contrabando",
+   "peso": 1,
+   "valor": 60,
+   "donde": [
+    "atraco",
+    "guantera"
+   ],
+   "epoca": 1929
+  },
+  {
+   "id": "nc_pitillera",
+   "nombre": "una pitillera de plata grabada",
+   "peso": 1,
+   "valor": 90,
+   "donde": [
+    "atraco",
+    "caido"
+   ],
+   "epoca": 1929
+  },
+  {
+   "id": "nc_alfiler",
+   "nombre": "un alfiler de corbata con una perla",
+   "peso": 1,
+   "valor": 160,
+   "donde": [
+    "atraco",
+    "caido"
+   ],
+   "epoca": 1929
+  },
+  {
+   "id": "nc_disco_jazz",
+   "nombre": "un disco de pizarra de jazz",
+   "peso": 1,
+   "valor": 40,
+   "donde": [
+    "guantera"
+   ],
+   "epoca": 1929
+  },
+  {
+   "id": "nc_fichas_casino",
+   "nombre": "unas fichas del Casino del Faro",
+   "peso": 1,
+   "valor": 70,
+   "donde": [
+    "caido",
+    "guantera"
+   ],
+   "epoca": 1929
+  },
+  {
+   "id": "nc_acciones",
+   "nombre": "unos títulos de acciones de 1929",
+   "peso": 1,
+   "valor": 30,
+   "donde": [
+    "guantera",
+    "caido"
+   ],
+   "epoca": 1929
   }
  ]
 }

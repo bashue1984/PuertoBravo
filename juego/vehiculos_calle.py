@@ -32,6 +32,8 @@ AJ = Ajustes("vehiculos_calle", {
     "manguera_agua": 90, "manguera_alcance": 22, "manguera_potencia": 22, "manguera_coche": 1.5, "manguera_vel": 5,
     "mojar_alcance": 14, "mojar_agente": 1, "apagar_ciudadania": 1.5, "apagar_paga": 60,
     "grua_alcance": 9, "grua_vel": 2, "grua_distancia": 7.5, "grua_vel_factor": 0.7, "grua_delito": 2, "grua_taller": 70,
+    # la salida de los atascos (1.8.4, foro; atascos.py): segundos parado antes de salir de él, según la opción
+    "atasco_normal": 20, "atasco_rapido": 10, "atasco_paciente": 45, "atasco_lejos": 60,
 }, {
     "frases_atropello": [tr("¡Te arrolla {vehiculo}!")],
     "frases_mortal": [tr("{Vehiculo} te arrolla a toda velocidad. El golpe es brutal y todo se apaga.")],
@@ -65,6 +67,8 @@ AJ = Ajustes("vehiculos_calle", {
     "frases_desguace": [tr("El desguace se queda {vehiculo} para despiece: {euros} euros.")],
     "frases_sin_nada": [tr("No hay ningún coche que enganchar a tu lado. Párate justo delante o detrás de él.")],
     "frases_grua_servicio": [tr("De servicio, el coche se engancha solo al pararte a su lado y se suelta al llegar al destino.")],
+    "frases_atasco_aparta": [tr("{quien} pita y {vehiculo} se aparta. Seguís."), tr("{Vehiculo} se aparta por fin y {quien} sigue.")],
+    "frases_atasco_rodea": [tr("{quien} rodea {vehiculo}, que no se mueve, y sigue.")],
 }, cero=("restos_dano", "mojar_agente", "apagar_ciudadania", "apagar_paga", "grua_delito", "grua_taller", "sangra_aviso", "holgura"))
 
 # Las clases de masa de serie, por si faltan los datos. Cada vehículo es de la clase que lo nombra, o la de su motor.

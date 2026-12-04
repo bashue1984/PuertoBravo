@@ -314,7 +314,7 @@ def finales():
                          ("Dani", "No quiero nada suyo, Pell. Quiero que mi familia duerma tranquila. Y mientras ese libro exista, usted nunca la va a dejar dormir."),
                          ("Narrador", "Pell se lleva la mano al pecho, se apoya en la mesa de la biblioteca y cae sobre la alfombra. El corazón, dirá mañana el juez. Nadie le contradice.")),
                        {"tipo": "policia", "nivel": 2, "texto": "Alguien ha oído los disparos en Ashford Hill. Despista a la policía."},
-                       si(D(("Aurelio", "Has hecho lo que un hijo de esta familia habría hecho, y con más cabeza. Desde hoy, en Piccola Irpinia se te sirve el primer café."),
+                       si(D(("Aurelio", "Has hecho lo que [un hijo|una hija] de esta familia habría hecho, y con más cabeza. Desde hoy, en Piccola Irpinia se te sirve el primer café."),
                             ("Lucia", "Mi padre manda, y yo llevaré los números. Pero las decisiones de verdad las tomaremos contigo, en la trastienda, donde nadie mira.")), "nc_bando", 1),
                        si(D(("Nunzia", "Pell pagó por la muerte de mi marido, y ahora Pell está muerto. No pregunto cómo. En Saltmarsh, a partir de hoy, tu palabra vale como la mía."),
                             ("Tano", "Mi madre manda en la casa. Pero si un día te hace falta alguien que no pregunte, ya sabes dónde encontrarme.")), "nc_bando", 2),

@@ -670,6 +670,14 @@ class MisVehiculos:
                 return None
         elif cosa.muerto or cosa is self.j.veh:
             return None
+        from . import epocas                                     # de una época a otra no se lleva un coche (opción, 1.8.4)
+        modelo = self.modelos.get(cosa.get("modelo")) if isinstance(cosa, dict) else cosa.modelo
+        origen = (self.lug(garaje).mapa if self.lug(garaje) is not None else None) if garaje is not None else (cosa.get("mapa") if isinstance(cosa, dict) else self.mundo.id)
+        motivo = epocas.motivo_traer(self, modelo, origen)
+        if motivo:
+            self.app.son("error")
+            self.decir(motivo, True)
+            return None
         if not self.pagar(self.precio("traer_vehiculo", 150)):
             return None
         x, y, di = self.plaza_cercana()
@@ -1366,6 +1374,7 @@ def menu_mis_vehiculos(p):
     def ops():
         fichas = lista_mis_vehiculos(p)
         lista = [Opcion(f["texto"], acciones(f), ayuda=tr("Intro abre lo que puedes hacer con él: marcarlo en el GPS, que te lo traigan, mandarlo a un garaje o cambiarle el nombre.")) for f in fichas]
+        lista += __import__("juego.robo_vehiculos", fromlist=["x"]).opciones_lista(p, lambda: m)      # los que te han robado: denunciarlos o buscarlos (1.8.4)
         if not lista:
             lista.append(Opcion(tr("No tienes ningún vehículo. Son tuyos los que compras, los que mejoras en un taller, los que sacas de un garaje y los que bautizas con un nombre"),
                                 ayuda=tr("Cuando tengas alguno, aparece aquí y lo puedes marcar en el GPS, pedir que te lo traigan o mandarlo a un garaje.")))

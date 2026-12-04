@@ -42,6 +42,8 @@ SALIDAS = (tr("Volver"), tr("Salir"), tr("Dejarlo"), tr("Cancelar"), tr("Seguir"
 class Menu:
     pausa_mundo = True
     antes = None                           # una frase que se dice una sola vez, delante del título, al volver a este menú
+    margen_espacio = 0.0                   # segundos tras abrirse en que el Espacio no elige: el menú que sale en pleno tiroteo (1.8.4, foro)
+    _abierto = 0.0
 
     def __init__(self, app, titulo, opciones, al_cerrar=None, escapable=True, intro=None):
         self.app = app
@@ -119,6 +121,8 @@ class Menu:
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
             if not self.opciones:
                 return
+            if k == pygame.K_SPACE and self._abierto < self.margen_espacio:
+                return                                           # el Espacio venía de disparar: no elige nada sin querer
             o = self.opciones[self.i]
             if o.accion:
                 if not o.callado:
@@ -169,7 +173,8 @@ class Menu:
                         break
 
     def actualizar(self, dt):
-        pass
+        if self.margen_espacio:
+            self._abierto += dt
 
     def cerrado(self):
         if self.al_cerrar:

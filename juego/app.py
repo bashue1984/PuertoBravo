@@ -81,6 +81,13 @@ class App:
         self.fuente = None
         self.fuente_g = None
         pygame.init()
+        try:
+            # pygame.init() abre también el sonido de SDL, con su propio hilo y su propia salida de Windows, que el juego
+            # no usa (los motores son sounddevice y OpenAL). Era un hilo nativo más que podía caerse en un equipo con
+            # poca memoria (1.8.4, foro: «access violation» en un hilo que no era el del juego).
+            pygame.mixer.quit()
+        except Exception:
+            pass
         if not pruebas:
             self.pantalla = pygame.display.set_mode((900, 420))
             pygame.display.set_caption(NOMBRE)
@@ -128,7 +135,7 @@ class App:
         menus_actualizar.al_arrancar(self)
         if self.cfg["ia_activa"] and self.cfg["ia_servicio"] in ("auto", "local") and not self.pruebas:
             from . import ia
-            ia.ajustar_local(self.cfg)           # si el modo IA usa el modelo local, que vaya cargando; al salir se cierra siempre
+            ia.al_abrir_el_juego(self)           # que vaya cargando, salvo en un equipo justo (1.8.4); al salir se cierra siempre
 
     # ------------------------------------------------------------------ audio
     def aplicar_volumenes(self):
@@ -136,6 +143,7 @@ class App:
             self.mez.vols[k] = self.cfg["vol_" + k]
         self.voz.ajustar_sapi(self.cfg["voz_velocidad"], self.cfg["voz_tono"], self.cfg["voz_volumen"])
         self.mez.tinnitus = self.cfg["tinnitus"]
+        self.mez.poner_limite(self.cfg["sonidos_a_la_vez"])        # cuántos sonidos a la vez (1.8.4, equipos modestos)
         if not self.mez.tinnitus:
             self.mez.oido_hasta = 0.
         for grupo in ("vehiculos", "combate", "dialogo"):
@@ -162,8 +170,25 @@ class App:
 
     def recargar_sonidos(self):
         """Vuelve a cargar los sonidos: tras elegir otro pack o cambiar el igualado de volumen."""
+        self.recarga_pendiente = None
         self.info_sonidos = packs.cargar(self.mez, self.cfg)
+        if hasattr(self.mez, "purgar_buffers"):
+            self.mez.purgar_buffers()                    # el motor envolvente suelta las copias de los sonidos del pack anterior
         return self.info_sonidos
+
+    ESPERA_PACK = 0.8                                    # segundos parado en un pack antes de cargarlo
+
+    def recargar_sonidos_luego(self):
+        """Carga los sonidos cuando el jugador se para en un pack: recorrer la lista no carga cada uno (1.8.4, foro)."""
+        self.recarga_pendiente = self.ESPERA_PACK
+
+    def _recarga_pendiente(self, dt):
+        if getattr(self, "recarga_pendiente", None) is None:
+            return
+        self.recarga_pendiente -= dt
+        if self.recarga_pendiente <= 0:
+            self.recargar_sonidos()
+            self.decir(tr("Pack de sonidos cargado."), False)
 
     def aplicar_adultos(self):
         """Muestra u oculta en todos los mapas los lugares del contenido para adultos."""
@@ -342,6 +367,7 @@ class App:
             if self.t_estado >= registro.CADA_ESTADO:
                 self.t_estado = 0.0
                 registro.estado()
+        self._recarga_pendiente(dt)                              # el pack de sonidos en el que te has parado (1.8.4)
         for tarea in list(getattr(self, "tareas_fondo", ())):    # descargas que siguen mientras juegas
             if tarea.paso_fondo():
                 self.tareas_fondo.remove(tarea)

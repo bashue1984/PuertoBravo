@@ -558,7 +558,10 @@ class VidaSigue:
         for que, nombre in (("casas", tr("Las casas")), ("negocios", tr("Los negocios")), ("dinero", tr("El dinero")), ("banda", tr("La banda"))):
             quien = t.get(que) or relevo
             lineas.append((tr("Narrador"), tr("{que}, para {quien}.").format(que=nombre, quien=self.vs_nombre_de(quien))))
+        joyas = __import__("juego.joyeria", fromlist=["x"]).al_heredar(self, t.get("joyas"), relevo, difunto)      # las joyas, con sus recuerdos (1.8.4)
         nombre = self.vs_relevar(relevo, t, difunto)
+        if joyas:
+            lineas.append((tr("Narrador"), joyas))
         lineas.append((tr("Narrador"), nombre))
         self.app.abrir(Dialogo(self.app, lineas))
         return True

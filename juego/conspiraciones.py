@@ -70,7 +70,8 @@ class Conspiraciones:
         """Lo tuyo que se puede atacar: barrios, locales tomados y negocios. [{"tipo", "id", "nombre", "mapa"}]"""
         out = []
         reconquista = self.rec_activa()                          # con la reconquista en marcha, los asaltos a tus barrios los lleva ella
-        for m in self.mapas.values():
+        from . import epocas
+        for m in epocas.mapas_de(self, epocas.actual(self)):     # lo de tu época: en 1929 no se trama contra tus barrios de hoy (1.8.4)
             for b in getattr(m, "barrios", []) or []:
                 if b["id"] in self.j.territorios and not reconquista:
                     out.append({"tipo": "barrio", "id": b["id"], "nombre": b["nombre"], "mapa": m.id})
@@ -277,6 +278,8 @@ class Conspiraciones:
             return None
         barrios = []
         for m in self.mapas.values():
+            if (getattr(m, "epoca", None) or None) != G.epoca_banda(banda):      # la sucesión es en un barrio de su época (1.8.4)
+                continue
             for b in getattr(m, "barrios", []) or []:
                 if b["id"] not in self.j.territorios and (self.j.barrios_banda.get(b["id"]) or b.get("banda")) == banda:
                     barrios.append((m, b))

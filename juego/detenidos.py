@@ -72,12 +72,21 @@ class Detenidos:
         return [f for f in self.banda_fichas() if isinstance(f.get("det"), dict)]
 
     def det_comisaria(self):
-        """La comisaría a la que se lo llevan: la de esta localidad, o la primera que haya."""
-        cand = [l for l in self.mundo.lugares.values() if l.tipo == "comisaria"] or [l for l in self.lugares.values() if l.tipo == "comisaria"]
-        if not cand:
-            return None
-        x, y = self.pos()
-        return min(cand, key=lambda l: (l.x - x) ** 2 + (l.y - y) ** 2)
+        """La comisaría a la que se lo llevan: la más cercana de esta localidad; si aquí no hay, la de la localidad más
+        cercana por carretera, y si no, la de Puerto Bravo. Tu banda es del presente: aunque estés en otra época (New
+        Calder, 1929), se lo llevan a una comisaría de hoy (1.8.4, foro: acababa en la de 1929)."""
+        from . import epocas
+        base = epocas.mapa_presente(self)
+        hoy = [l for l in self.lugares.values() if l.tipo == "comisaria" and epocas.del_presente(self, l)]
+        cand = [l for l in hoy if l.mapa == base.id]
+        if cand:
+            x, y = self.pos() if base is self.mundo else (cand[0].x, cand[0].y)
+            return min(cand, key=lambda l: (l.x - x) ** 2 + (l.y - y) ** 2)
+        km = self.km_por_tierra(base.id)
+        cerca = [l for l in hoy if l.mapa in km]
+        if cerca:
+            return min(cerca, key=lambda l: (km[l.mapa], l.id))
+        return next((l for l in hoy if l.mapa == "puerto_bravo"), hoy[0] if hoy else None)
 
     def det_detener(self, f, motivo=""):
         """Le acaban de detener (ya tiene su baja de siempre): con la opción, se queda dentro hasta que hagas algo."""

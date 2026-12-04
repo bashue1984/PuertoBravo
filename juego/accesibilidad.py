@@ -21,6 +21,7 @@ from .ajustes import Ajustes
 
 AJ = Ajustes("accesibilidad", {
     "auriculares_metros": 4, "auriculares_pausa": 1.4, "velocidad_minima": 50, "tiempo_maximo": 400, "reflejos_medio_pct": 50,
+    "margen_fallo_corto": 0.4, "margen_fallo_normal": 0.8, "margen_fallo_largo": 1.5,     # segundos en que el Espacio no elige al fallar una misión (1.8.4, foro)
 }, {
     "velocidades": ["100", "90", "80", "70", "60"],
     "tiempos_extra": ["100", "125", "150", "200", "300"],
@@ -124,6 +125,17 @@ def velocidades():
 def tiempos_extra():
     """Los tiempos que se ofrecen, por ciento: 100 es el normal; 150, la mitad más."""
     return sorted(_niveles("tiempos_extra", 100, max(100, AJ.entero("tiempo_maximo")), 100))
+
+
+def margen_fallo(cfg):
+    """Los segundos en que el Espacio no elige nada en el menú de misión fallida (opción mision_fallida_margen)."""
+    v = cfg["mision_fallida_margen"]
+    return 0.0 if v == "no" else AJ.n.get("margen_fallo_" + str(v), AJ.n["margen_fallo_normal"])
+
+
+def margenes_txt():
+    """Los tres márgenes en segundos, con coma decimal, para la ayuda F1 de la opción."""
+    return {k: f"{AJ.n['margen_fallo_' + n]:g}".replace(".", ",") for k, n in (("n", "normal"), ("c", "corto"), ("l", "largo"))}
 
 
 def _cfg(p):

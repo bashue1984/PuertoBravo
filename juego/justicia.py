@@ -375,6 +375,9 @@ class Justicia:
         esperando juicio en libertad con una grave."""
         if not activo(self):
             return False
+        from . import epocas
+        if epocas.en_otra(self):                                 # en 1929 no hay juez de hoy ni Monteferro: la detención es la de allí (1.8.4)
+            return False
         d = self.jus()
         if d.get("fugado") or (d.get("causa") and d["causa"].get("situacion") == "rebelde"):
             return True

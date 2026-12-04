@@ -55,7 +55,8 @@ AJT = Ajustes("tertulia_radio", {
     "hora_desde": 22, "hora_hasta": 2, "fama_alta": 50, "fama_baja": 10, "prestigio_alto": 60,
 }, {
     "programa": [tr("La Tertulia del Faro")],
-    "oyentes": ["Manoli", "Pepe", "Rocío", "Antonio", "Lourdes", "Fermín", "Inma", "Julián", "Charo", "Iván", "Maite", "Quique"],
+    "oyentes": [tr("Manoli"), tr("Pepe"), tr("Rocío"), tr("Antonio"), tr("Lourdes"), tr("Fermín"), tr("Inma"), tr("Julián"), tr("Charo"),
+                tr("Iván"), tr("Maite"), tr("Quique")],    # los nombres, en cada idioma como los escribe (en chino o en ruso, con sus letras)
     "frases_entrada": [tr("Buenas noches, esto es {programa}. Los teléfonos están abiertos: llámennos y cuéntennos qué piensan de lo que pasa en Puerto Bravo.")],
     "frases_presenta": [tr("Llama {nombre}, desde {barrio}. Adelante, {nombre}."), tr("Tenemos en línea a {nombre}, de {barrio}. Te escuchamos.")],
     "frases_delitos": [tr("Yo lo que digo es que ayer, en {barrio}, vi cómo {desc} hacía de las suyas, y nadie hizo nada."),
@@ -248,7 +249,7 @@ class Periodico:
         """Un barrio al azar de la localidad (o de Puerto Bravo si estás en el mar): {"id", "nombre", "mapa"}."""
         m = self.mapas.get(mapa) if mapa else None
         if m is None or not getattr(m, "barrios", None) or m.tipo in ("mar", "recinto"):
-            m = self.mundo if self.mundo.tipo not in ("mar", "recinto") else (self.mapas.get("puerto_bravo") or self.app.mundo)
+            m = self.mundo if self.mundo.tipo not in ("mar", "recinto") and not getattr(self.mundo, "epoca", None) else (self.mapas.get("puerto_bravo") or self.app.mundo)      # el periódico es de hoy (1.8.4)
         b = rng.choice(m.barrios) if m.barrios else {"id": "", "nombre": m.nombre}
         return {"id": b["id"], "nombre": b["nombre"], "mapa": m.id}
 
@@ -311,7 +312,7 @@ class Periodico:
             if bl:
                 b = self.pe_barrio(rng=rng)
                 from . import gente as G
-                bandas = [x for x in G.nombres_bandas() if x != getattr(self.j, "banda_nombre", "")] or [tr("una banda")]
+                bandas = [x for x in G.nombres_bandas(None) if x != getattr(self.j, "banda_nombre", "")] or [tr("una banda")]      # el periódico es de hoy (1.8.4)
                 texto = _rellenar(rng.choice(bl["frases"]), barrio=b["nombre"], banda=rng.choice(bandas))
                 secs["portada"].insert(0, texto)
                 secs["sucesos"].append(texto)

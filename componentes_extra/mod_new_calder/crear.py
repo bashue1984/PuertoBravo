@@ -59,6 +59,7 @@ def new_calder():
         "armas": C.armas(),
         "vehiculos": C.vehiculos(),
         "bandas": C.bandas(),
+        "objetos_valor": C.objetos_valor(),
         "tipos_enemigo": C.tipos_enemigo(),
         "iglesias": C.iglesias(),
         "talleres_mapa": C.talleres_mapa(),
