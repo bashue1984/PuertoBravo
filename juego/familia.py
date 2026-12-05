@@ -22,6 +22,7 @@ En un servidor en línea no hay hijos. Todo el contenido (números, frases, nomb
 data/datos/familia.json (secciones familia, etapas_familia y momentos_familia), que un mod puede cambiar.
 """
 from .i18n import tr
+from . import presente_pausa
 import random
 import re
 import zlib
@@ -811,7 +812,7 @@ class Familia:
 
     def actualizar_familia(self, dt):
         """Cada poco: la búsqueda más alta del día (para los servicios sociales), el parto y los avisos del colegio."""
-        if not activo(self):
+        if not activo(self) or presente_pausa.pausado(self):    # en otra época, tu familia de hoy no te llama (foro 965)
             return
         f = self.fam()
         if self.j.estrellas > f["max_estrellas"]:

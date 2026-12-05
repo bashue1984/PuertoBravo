@@ -4,6 +4,7 @@ import math
 import random
 
 from .estado_loteria import EstadoLoteria
+from .presente_pausa import EstadoPresente
 from .subsistemas import Estado
 
 
@@ -20,6 +21,7 @@ class Jugador:
         self.barco_actual = None    # barco con el que has zarpado (None si es alquilado o robado)
         self.pescado = []           # [{"nombre", "valor"}]
         self.loteria = EstadoLoteria()   # la lotería: boletos, bote y sorteos (estado_loteria.py; issue 102, 1.8.5)
+        self.presente = EstadoPresente()  # el día en que dejaste el presente para ir a otra época (presente_pausa.py, foro 965)
         self.ropa = tr("ropa de calle")
         self.calzado = tr("zapatillas de calle")
         self.vestuario = {}              # lo que tienes: {"prendas", "calzado", "complementos"} (vestuario.py)

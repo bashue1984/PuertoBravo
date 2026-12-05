@@ -1,5 +1,6 @@
 """Segunda ampliación: habilidades, logros, eventos callejeros, encargos repetibles y noticias."""
 from .i18n import tr
+from . import presente_pausa
 import math
 import random
 
@@ -209,8 +210,8 @@ class Extras2:
 
     # ----------------------------------------------------------------- noticias
     def _noticias(self, dt):
-        if not self.j.veh or self.app.radio.id_actual() != "noticias":
-            return
+        if not self.j.veh or self.app.radio.id_actual() != "noticias" or presente_pausa.pausado(self):
+            return                                               # en otra época, ni una noticia de hoy (foro 965)
         self.t_noticia -= dt
         if self.t_noticia > 0:
             return

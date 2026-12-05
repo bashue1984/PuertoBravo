@@ -18,6 +18,7 @@ Los números, las frases y las ideas están en data/datos/agenda_ayudas.json (se
 import math
 
 from .i18n import tr
+from . import presente_pausa
 from .ajustes import Ajustes
 
 AJ = Ajustes("agenda", {
@@ -323,7 +324,7 @@ class Agenda:
             return
         self._t_agenda = 3.0
         modo = self.cfg["agenda_avisos"]
-        if modo == "nada":
+        if modo == "nada" or presente_pausa.pausado(self):      # en otra época, la agenda de hoy no avisa (foro 965)
             return
         antel = AJ.entero("antelacion_pronto") if modo == "pronto" else AJ.entero("antelacion_normal")
         ya = ahora(self)

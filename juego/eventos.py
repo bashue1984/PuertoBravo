@@ -7,6 +7,8 @@ Los eventos que emite la partida (añade aquí los nuevos, con lo que llevan):
 
     tiempo       cada vuelta del reloj del juego, con minutos= (los minutos del juego que han pasado).
     dia_nuevo    al pasar la medianoche, también durmiendo y en un servidor, con dia= (el día que empieza).
+    epoca_cambia al cruzar de una época a otra (epocas.al_cambiar_mapa), con antes= y despues= (el año, o None para hoy) y
+                 textos= (la lista de lo que dirá la voz al llegar, a la que se puede añadir una frase).
 
 Un error en quien escucha no se esconde: sale igual que si se le hubiera llamado directamente.
 """

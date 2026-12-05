@@ -46,6 +46,7 @@ _FRASES = {
     "frases_robo_baul": (tr("Los ladrones se llevan algo del baúl"), "{cosas}"),
     "frases_baul_sacas": (tr("Sacas algo del baúl"), "{cosa}"),
     "frases_baul_no_sacar": (tr("Algo del baúl que aquí no se puede sacar"), "{cosa} y {epoca}"),
+    "frases_presente_vuelta": (tr("Al volver al presente, con el presente en pausa"), ""),
 }
 
 

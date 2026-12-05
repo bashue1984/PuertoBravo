@@ -683,6 +683,9 @@
    ],
    "frases_baul_no_sacar": [
     "{cosa} es de {epoca}: aquí no la puedes sacar. Vuelve contigo cuando abras el diario y cruces a su época."
+   ],
+   "frases_presente_vuelta": [
+    "Cierras el diario. En el presente no ha pasado el tiempo mientras estabas fuera: todo sigue como lo dejaste."
    ]
   }
  ]

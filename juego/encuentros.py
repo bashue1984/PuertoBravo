@@ -21,6 +21,7 @@ Los números, las frases, los horarios de los locales y las escenas de cada plan
 secciones encuentros y horarios_locales; adultos.json, las actividades).
 """
 from .i18n import tr
+from . import presente_pausa
 import math
 import random
 
@@ -737,8 +738,8 @@ def llamada_social(p):
 
 def puede_sonar(p):
     """¿Puede sonar ahora el móvil sin estorbar? Como los demás avisos que no deben interrumpir."""
-    if p.en_servidor or p.mision or getattr(p, "trabajo", None) or p.j.estrellas:
-        return False
+    if p.en_servidor or p.mision or getattr(p, "trabajo", None) or p.j.estrellas or presente_pausa.pausado(p):
+        return False                                             # en otra época no te llama la gente de hoy (foro 965)
     if getattr(p.mundo, "tipo", "") == "recinto":               # el pabellón de los combates
         return False
     if not AJ.entero("llamada_desde") * 60 <= p.reloj < AJ.entero("llamada_hasta") * 60:

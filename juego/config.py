@@ -395,6 +395,7 @@ POR_DEFECTO = {
     "epoca_guia": "primera",       # al llegar a otra época, el diario dice qué se puede hacer: primera | siempre | no
     "epoca_baul_casa": True,       # el baúl de la herencia se puede llevar de la notaría a una de tus casas (1.8.4, foro, epocas.py)
     "epoca_misiones": "epoca",     # la lista de misiones y el diario: solo las de la época en la que estás | todas (1.8.4, foro, epocas.py)
+    "epoca_presente": "pausa",     # mientras estás en otra época, el presente: pausa | sigue (1.8.5, foro 965, presente_pausa.py)
     "aparatos_reparto": "los_dos",  # dónde van las aplicaciones del móvil que no has movido a mano: los_dos | recomendado (1.8.4, portatil.py)
     "portatil_bateria": "normal",  # la batería del portátil: normal | larga | corta | no
     "portatil_perdida": "normal",  # te pueden robar el portátil (en la calle durmiendo o en casa): normal | a_menudo | no
@@ -473,6 +474,7 @@ OPCIONES = {
     "epoca_reacciones": ["a_veces", "a_menudo", "no"],
     "epoca_guia": ["primera", "siempre", "no"],
     "epoca_misiones": ["epoca", "todas"],
+    "epoca_presente": ["pausa", "sigue"],
     "aparatos_reparto": ["los_dos", "recomendado"],
     "portatil_bateria": ["normal", "larga", "corta", "no"],
     "pareja_se_entera": ["realista", "al_momento", "dificil"],

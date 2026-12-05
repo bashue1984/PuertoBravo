@@ -23,6 +23,8 @@ respeta:
   llevarse algo de lo guardado, nunca los recuerdos. Sin esa casa, o sin la opción, vuelve solo a la notaría.
 - Las misiones de cada época (opción «epoca_misiones»): la lista del móvil y el diario muestran solo las de la época
   en la que estás; la de una misión es la del sitio donde empieza.
+- El presente en pausa (opción «epoca_presente», 1.8.5, foro 965): mientras estás en otra época, lo de hoy ni corre ni
+  te avisa; está en presente_pausa.py, que se entera de cada cruce por el evento «epoca_cambia».
 
 Los números y las frases están en los datos (foro_183.json, sección epocas) y en el editor de mods.
 """
@@ -66,6 +68,7 @@ AJ = Ajustes("epocas", {
     "frases_robo_baul": [tr("Del baúl de la herencia se han llevado {cosas}. El diario y los recuerdos de la familia no les han interesado.")],
     "frases_baul_sacas": [tr("Sacas del baúl {cosa}.")],
     "frases_baul_no_sacar": [tr("{cosa} es de {epoca}: aquí no la puedes sacar. Vuelve contigo cuando abras el diario y cruces a su época.")],
+    "frases_presente_vuelta": [tr("Cierras el diario. En el presente no ha pasado el tiempo mientras estabas fuera: todo sigue como lo dejaste.")],
 }, cero=("reaccion_pct", "reaccion_pct_mucho", "robo_baul_pct", "robo_baul_cosas"))
 
 
@@ -342,6 +345,8 @@ def al_cambiar_mapa(p, antes_id):
     if antes == despues:
         return
     textos = [cruzar(p, antes, despues), guia_llegada(p, p.mundo)]
+    if getattr(p, "eventos", None) is not None:
+        p.eventos.emitir("epoca_cambia", antes=antes, despues=despues, textos=textos)     # el presente en pausa (presente_pausa.py)
     textos = [t for t in textos if t]
     if textos:
         p.son("menu_ok", cat="interfaz", vol=0.5)
@@ -734,6 +739,14 @@ def opciones(lista_p, si_no, D):
                 tr("Con solo las de tu época, que es lo de serie, en el móvil la lista de misiones disponibles y el diario muestran solo las misiones de la época en la "
                    "que estás: en New Calder, en 1929, las del diario de tu bisabuelo o tu bisabuela; en el presente, las de hoy. Al final de la lista se dice cuántas "
                    "hay de otras épocas. La época de una misión es la del sitio donde empieza. Con las de todas las épocas, se ven todas, como antes.")),
+        lista_p("epoca_presente", tr("El presente mientras estás en otra época"),
+                {"pausa": tr("en pausa"), "sigue": tr("sigue su curso")},
+                tr("Mientras estás en otra época, como New Calder en 1929, eres tu bisabuelo o tu bisabuela leyendo su diario. Con en pausa, que es lo de serie, "
+                   "el presente se detiene: no te llegan los avisos de la agenda, ni las llamadas e invitaciones de tu gente, ni las noticias de hoy en la radio, "
+                   "y no pasan los días de tus negocios, tu trabajo, tu pareja, tu familia ni tus pagos. Nada te despide ni se cobra, y por eso tampoco baja lo que "
+                   "los vecinos piensan de ti. Al volver, los días que has pasado fuera no cuentan como días sin ver a los tuyos, ni sin pasar por tus negocios o tus "
+                   "barrios, y el diario te dice que todo sigue como lo dejaste. Con sigue su curso, el presente sigue corriendo mientras estás fuera, como antes "
+                   "de la versión 1.8.5. Solo jugando en solitario.")),
     ]
 
 

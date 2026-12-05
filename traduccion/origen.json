@@ -7783,6 +7783,9 @@
 "Al volver al mostrador podrás pararle o llamar a la policía.": [
 "juego/dependiente.py"
 ],
+"Al volver al presente, con el presente en pausa": [
+"editor/esquema_epocas.py"
+],
 "Al volver al presente, lo de la otra época que se queda en el baúl": [
 "editor/esquema_epocas.py"
 ],
@@ -18937,6 +18940,10 @@
 "data/mods/new_calder.json"
 ],
 "Cierras el diario. El olor a papel viejo se va, y vuelves a estar en {casa}, con el baúl abierto delante.": [
+"juego/epocas.py",
+"data/datos/foro_183.json"
+],
+"Cierras el diario. En el presente no ha pasado el tiempo mientras estabas fuera: todo sigue como lo dejaste.": [
 "juego/epocas.py",
 "data/datos/foro_183.json"
 ],
@@ -40073,6 +40080,9 @@
 ],
 "El premio por el barrio": [
 "editor/esquema_accesibilidad.py"
+],
+"El presente mientras estás en otra época": [
+"juego/epocas.py"
 ],
 "El prestamista despacha en la Taberna La Sirena, en el puerto de Puerto Bravo. Habla con él. Si no quiere hablar, ya sabes.": [
 "data/mods/rocaviva.json"
@@ -81566,6 +81576,9 @@
 ],
 "Mientras están los papeles, la visita o la espera, podéis echaros atrás. Pide confirmación.": [
 "juego/menus_familia.py"
+],
+"Mientras estás en otra época, como New Calder en 1929, eres tu bisabuelo o tu bisabuela leyendo su diario. Con en pausa, que es lo de serie, el presente se detiene: no te llegan los avisos de la agenda, ni las llamadas e invitaciones de tu gente, ni las noticias de hoy en la radio, y no pasan los días de tus negocios, tu trabajo, tu pareja, tu familia ni tus pagos. Nada te despide ni se cobra, y por eso tampoco baja lo que los vecinos piensan de ti. Al volver, los días que has pasado fuera no cuentan como días sin ver a los tuyos, ni sin pasar por tus negocios o tus barrios, y el diario te dice que todo sigue como lo dejaste. Con sigue su curso, el presente sigue corriendo mientras estás fuera, como antes de la versión 1.8.5. Solo jugando en solitario.": [
+"juego/epocas.py"
 ],
 "Mientras hablaba Severino, alguien se ha llevado la caja de resistencia: tres mil euros de cuotas de los jubilados.": [
 "data/mods/rocaviva.json"
@@ -142802,6 +142815,9 @@
 "en paso": [
 "juego/ocio_mesa.py"
 ],
+"en pausa": [
+"juego/epocas.py"
+],
 "en personaje": [
 "juego/enlinea.py"
 ],
@@ -149675,6 +149691,9 @@
 ],
 "sigue sonando sin ti, como una emisora de verdad": [
 "juego/menus_opciones.py"
+],
+"sigue su curso": [
+"juego/epocas.py"
 ],
 "siguiente cruce: qué calle es la próxima que te vas a cruzar hacia donde miras o conduces, y a cuántos metros está": [
 "juego/ayuda.py"

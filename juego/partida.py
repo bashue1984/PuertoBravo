@@ -2607,7 +2607,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         el evento «dia_nuevo» para quien lo escuche (eventos.py, issue 102)."""
         self.dia = dia
         self.plazas_usadas.clear()
-        self._cobrar_negocios()
+        self.sis.presente.dia(self._cobrar_negocios)      # en otra época, con el presente en pausa, no (presente_pausa.py)
         self.sortear_dia()
         self.eventos.emitir("dia_nuevo", dia=dia)
 
