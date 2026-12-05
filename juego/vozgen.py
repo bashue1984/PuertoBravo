@@ -118,6 +118,7 @@ NECESARIAS = ("AVX2", "FMA", "F16C")             # lo que el motor pide al proce
 PROBANDO = tr("El generador de voces se está comprobando en este equipo. Solo pasa la primera vez y tarda unos segundos: prueba otra vez enseguida.")
 _prueba = {"hilo": None, "proc": None, "al_saber": []}
 _cerrojo = threading.Lock()
+TIEMPO_CIERRE_PRUEBA = 5
 
 
 def capacidades():
@@ -241,9 +242,16 @@ def _ejecutar_prueba(orden, tiempo):
     except Exception:
         pass
     banderas = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
-    proc = subprocess.Popen(orden, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=banderas, env=entorno,
-                            cwd=os.path.dirname(os.path.abspath(sys.executable)) if getattr(sys, "frozen", False) else rutas.base())
-    _prueba["proc"] = proc
+    # Crear y registrar forman una sola operación: el cierre no puede perder un
+    # proceso que esté naciendo. Cargar el modelo y esperar ocurren fuera del cerrojo.
+    with _cerrojo:
+        sesion = _prueba
+        if sesion.get("cerrada", False):
+            return None
+        proc = subprocess.Popen(orden, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=banderas, env=entorno,
+                                cwd=os.path.dirname(os.path.abspath(sys.executable)) if getattr(sys, "frozen", False) else rutas.base())
+        sesion.setdefault("procesos", set()).add(proc)
+        sesion["proc"] = proc
     try:
         return proc.wait(timeout=tiempo)
     except subprocess.TimeoutExpired:
@@ -251,7 +259,11 @@ def _ejecutar_prueba(orden, tiempo):
         proc.wait(10)
         return None
     finally:
-        _prueba["proc"] = None
+        with _cerrojo:
+            if proc.poll() is not None:
+                sesion["procesos"].discard(proc)
+                if sesion["proc"] is proc:
+                    sesion["proc"] = None
 
 
 def _motivo_de(codigo):
@@ -269,37 +281,58 @@ def _motivo_de(codigo):
 SE_REPETIRA = tr(" Las frases que te nombran las dirá el lector de pantalla. Se volverá a probar cuando actualices el juego.")
 
 
-def probar_motor(ejecutar=None):
+def _vigente(sesion, generacion):
+    return sesion is _prueba and not sesion.get("cerrada", False) and sesion.get("generacion", 0) == generacion
+
+
+def probar_motor(ejecutar=None, _sesion=None):
     """Prueba el motor en un proceso aparte y apunta el resultado. Devuelve True si funciona. Tarda: no llamar desde el hilo del juego."""
     ejecutar = ejecutar or _ejecutar_prueba
+    with _cerrojo:
+        sesion, generacion = _sesion or (_prueba, _prueba.get("generacion", 0))
+        if not _vigente(sesion, generacion):
+            return False
     t0 = time.time()
     try:
         codigo = ejecutar(orden_prueba(), TIEMPO_PRUEBA)
     except Exception as e:                           # ni siquiera se pudo lanzar el proceso
-        registro.una_vez("vozgen", "No se pudo lanzar la prueba del motor de voz", error=type(e).__name__)
-        _estado.update(ok=False, motivo=tr("El generador de voces no se ha podido probar en este equipo.") + SE_REPETIRA)
+        with _cerrojo:
+            if not _vigente(sesion, generacion):
+                return False
+            registro.una_vez("vozgen", "No se pudo lanzar la prueba del motor de voz", error=type(e).__name__)
+            _estado.update(ok=False, motivo=tr("El generador de voces no se ha podido probar en este equipo.") + SE_REPETIRA)
         return False                                 # no se apunta: puede ser pasajero, se intentará la próxima vez
     ok = codigo == 0
     texto = _motivo_de(codigo)
-    guardar_recuerdo(ok, texto, -1 if codigo is None else codigo)
-    (registro.info if ok else registro.aviso)("vozgen", tr("Prueba del motor de voz en un proceso aparte"), resultado="bien" if ok else "mal",
-                                              codigo=tr("sin terminar") if codigo is None else hex(codigo & 0xFFFFFFFF), segundos=round(time.time() - t0, 1))
-    _estado.update(ok=ok, motivo="" if ok else texto + SE_REPETIRA)
+    with _cerrojo:
+        if not _vigente(sesion, generacion):
+            return False                             # cancelar no significa que el motor haya fallado
+        guardar_recuerdo(ok, texto, -1 if codigo is None else codigo)
+        (registro.info if ok else registro.aviso)("vozgen", tr("Prueba del motor de voz en un proceso aparte"), resultado="bien" if ok else "mal",
+                                                  codigo=tr("sin terminar") if codigo is None else hex(codigo & 0xFFFFFFFF), segundos=round(time.time() - t0, 1))
+        _estado.update(ok=ok, motivo="" if ok else texto + SE_REPETIRA)
     return ok
 
 
-def _hilo_prueba(ejecutar=None):
+def _hilo_prueba(ejecutar=None, sesion=None, generacion=0):
+    sesion = _prueba if sesion is None else sesion
     try:
-        probar_motor(ejecutar)
-    finally:
+        probar_motor(ejecutar, (sesion, generacion))
         with _cerrojo:
-            _prueba["hilo"] = None
-            avisar, _prueba["al_saber"] = _prueba["al_saber"], []
-        for f in avisar:                             # quien preguntó mientras se probaba, ya puede seguir
+            avisar, sesion["al_saber"] = sesion["al_saber"], []
+        for f in avisar:                             # el cierre también espera a este hilo mientras avisa
+            with _cerrojo:
+                if not _vigente(sesion, generacion):
+                    break
+                funciona = bool(_estado["ok"])
             try:
-                f(bool(_estado["ok"]))
+                f(funciona)
             except Exception:
                 registro.excepcion("vozgen", "Fallo al seguir tras la prueba del motor de voz")
+    finally:
+        with _cerrojo:
+            if sesion["hilo"] is threading.current_thread():
+                sesion["hilo"] = None
 
 
 def probando():
@@ -309,7 +342,9 @@ def probando():
 def cuando_se_sepa(f):
     """Llama a f(funciona) en cuanto se sepa si el motor vale. Si ya se sabe, ahora mismo."""
     with _cerrojo:
-        if _prueba["hilo"] is not None:
+        if _prueba.get("cerrada", False):
+            return
+        if _estado["ok"] is None and _prueba["hilo"] is not None:
             _prueba["al_saber"].append(f)
             return
     if _estado["ok"] is not None:
@@ -318,45 +353,90 @@ def cuando_se_sepa(f):
 
 def parar_prueba():
     """Al cerrar el juego o antes de actualizarlo: el proceso de prueba no puede quedarse abierto, que es el propio programa."""
-    proc = _prueba["proc"]
     with _cerrojo:
-        _prueba["al_saber"] = []
-    if proc is not None:
+        sesion = _prueba
+        sesion["cerrada"] = True
+        sesion["generacion"] = sesion.get("generacion", 0) + 1
+        sesion["al_saber"] = []
+        procesos = set(sesion.get("procesos", ()))
+        if sesion["proc"] is not None:
+            procesos.add(sesion["proc"])
+        hilo = sesion["hilo"]
+    limite = time.monotonic() + TIEMPO_CIERRE_PRUEBA
+    for proc in procesos:
         try:
-            proc.kill()
+            if proc.poll() is None:
+                proc.kill()
         except Exception:
             pass
+    for proc in procesos:
+        try:
+            proc.wait(timeout=max(0, limite - time.monotonic()))
+        except Exception:
+            pass
+    if hilo is not None and hilo is not threading.current_thread():
+        hilo.join(max(0, limite - time.monotonic()))
+    with _cerrojo:
+        vivos = {p for p in procesos if p.poll() is None}
+        sesion.setdefault("procesos", set()).difference_update(procesos - vivos)
+        if sesion["proc"] in procesos - vivos:
+            sesion["proc"] = None
+        return not vivos and (hilo is None or hilo is threading.current_thread() or not hilo.is_alive())
+
+
+def reanudar_prueba():
+    """Una nueva App o un instalador que no llegó a abrirse permite volver a comprobar."""
+    with _cerrojo:
+        if not _prueba.get("cerrada", False):
+            return True
+        hilo = _prueba["hilo"]
+        if (hilo is not None and hilo.is_alive()) or any(p.poll() is None for p in _prueba.get("procesos", ())):
+            return False
+        _prueba["cerrada"] = False
+        return True
 
 
 def disponible(esperar=False, ejecutar=None):
     """¿Se pueden generar voces en este equipo? Lo que se puede saber al momento, se dice al momento y se recuerda. Si hay
     que probar el motor, se prueba en segundo plano y mientras tanto la respuesta es que no (con `esperar`, se aguarda al resultado)."""
-    if _estado["ok"] is None and not probando():
+    with _cerrojo:
+        if _prueba.get("cerrada", False):
+            return False
+        sesion, generacion = _prueba, _prueba.get("generacion", 0)
+        consultar = _estado["ok"] is None and not probando()
+    if consultar:
         c = carpeta_motor()
         caps = capacidades()
         faltan = [n for n in NECESARIAS if caps[n] is False]
         rec = None
+        resultado = None
         if any(not os.path.exists(os.path.join(c, n)) for n in ARCHIVOS_MOTOR):
-            _estado.update(ok=False, motivo=tr("Esta copia del juego no trae el generador de voces."))
+            resultado = False, tr("Esta copia del juego no trae el generador de voces.")
         elif idioma() is None:
-            _estado.update(ok=False, motivo=tr("El generador de voces aún no tiene voces en este idioma."))
+            resultado = False, tr("El generador de voces aún no tiene voces en este idioma.")
         elif faltan:
-            _estado.update(ok=False, motivo=tr("El procesador de este equipo no puede con el generador de voces: le falta ") + tr(" y ").join(faltan) + ".")
+            resultado = False, tr("El procesador de este equipo no puede con el generador de voces: le falta ") + tr(" y ").join(faltan) + "."
             registro.una_vez("vozgen", "El procesador no tiene lo que pide el motor de voz", faltan=", ".join(faltan))
         else:
             rec = leer_recuerdo()
-            if rec is None:                           # nunca se ha probado con esta versión: a probarlo, aparte
-                with _cerrojo:
-                    _prueba["hilo"] = hilo_con_pila(_hilo_prueba, "voz-comprobar", (ejecutar,))
-            elif rec["ok"] and int(rec.get("a_medias", 0)) >= 2:
-                _estado.update(ok=False, motivo=tr("Las dos últimas veces, el juego se cerró mientras cargaba el generador de voces, así que se ha desactivado en este equipo.") + SE_REPETIRA)
+            if rec is not None and rec["ok"] and int(rec.get("a_medias", 0)) >= 2:
+                resultado = False, tr("Las dos últimas veces, el juego se cerró mientras cargaba el generador de voces, así que se ha desactivado en este equipo.") + SE_REPETIRA
                 registro.una_vez("vozgen", "Motor de voz desactivado: el juego se cerró dos veces mientras lo cargaba")
-            else:
-                _estado.update(ok=rec["ok"], motivo="" if rec["ok"] else str(rec.get("motivo", "")) + SE_REPETIRA)
-    hilo = _prueba["hilo"]
-    if esperar and hilo is not None:
+            elif rec is not None:
+                resultado = rec["ok"], "" if rec["ok"] else str(rec.get("motivo", "")) + SE_REPETIRA
+        with _cerrojo:
+            # Otra consulta puede haber arrancado mientras se leían los archivos.
+            if _vigente(sesion, generacion) and _estado["ok"] is None and sesion["hilo"] is None:
+                if resultado is not None:
+                    _estado.update(ok=resultado[0], motivo=resultado[1])
+                else:
+                    sesion["hilo"] = hilo_con_pila(_hilo_prueba, "voz-comprobar", (ejecutar, sesion, generacion))
+    with _cerrojo:
+        hilo = _prueba["hilo"]
+    if esperar and hilo is not None and hilo is not threading.current_thread():
         hilo.join()
-    return bool(_estado["ok"])
+    with _cerrojo:
+        return _vigente(sesion, generacion) and bool(_estado["ok"])
 
 
 def motivo():
