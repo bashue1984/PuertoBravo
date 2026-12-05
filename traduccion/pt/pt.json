@@ -5,6 +5,10 @@
 "variante": "pt-BR"
 },
 "textos": {
+"Borra este personaje de la lista. Tus partidas y sus voces se conservan.": "Exclui este personagem da lista. Suas partidas salvas e as vozes delas são preservadas.",
+"Pide confirmación antes de borrar este personaje de la lista. Tus partidas y sus voces se conservan.": "Pede confirmação antes de excluir este personagem da lista. Suas partidas salvas e as vozes delas são preservadas.",
+"Usa una copia de este personaje para empezar una partida o una nueva vida. El personaje guardado se conserva.": "Usa uma cópia deste personagem para começar uma partida ou uma nova vida. O personagem salvo é preservado.",
+"Abre el creador para guardar un personaje reutilizable. No empieza ni cambia una partida.": "Abre o criador de personagens para salvar um personagem reutilizável. Não inicia nem altera uma partida.",
 "Borrar este personaje guardado": "Excluir este personagem salvo",
 "Cambia este personaje para futuras elecciones. No modifica vidas empezadas ni partidas guardadas.": "Altera este personagem para escolhas futuras. Não modifica vidas já iniciadas nem partidas salvas.",
 "Cambiar este personaje guardado": "Editar este personagem salvo",

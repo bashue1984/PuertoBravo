@@ -1,5 +1,9 @@
 {
 "textos": {
+"Borra este personaje de la lista. Tus partidas y sus voces se conservan.": "Удаляет этого персонажа из списка. Ваши сохранённые игры и их голоса сохраняются.",
+"Pide confirmación antes de borrar este personaje de la lista. Tus partidas y sus voces se conservan.": "Запрашивает подтверждение перед удалением этого персонажа из списка. Ваши сохранённые игры и их голоса сохраняются.",
+"Usa una copia de este personaje para empezar una partida o una nueva vida. El personaje guardado se conserva.": "Использует копию этого персонажа, чтобы начать игру или новую жизнь. Сохранённый персонаж сохраняется.",
+"Abre el creador para guardar un personaje reutilizable. No empieza ni cambia una partida.": "Открывает редактор создания персонажа, чтобы сохранить его для повторного использования. Игра не начинается и не изменяется.",
 "Borrar este personaje guardado": "Удалить этого сохранённого персонажа",
 "Cambia este personaje para futuras elecciones. No modifica vidas empezadas ni partidas guardadas.": "Изменить этого персонажа для будущего выбора. Уже начатые жизни и сохранённые игры не изменятся.",
 "Cambiar este personaje guardado": "Изменить этого сохранённого персонажа",

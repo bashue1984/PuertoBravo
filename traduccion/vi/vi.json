@@ -4,6 +4,10 @@
 "nombre": "vi"
 },
 "textos": {
+"Borra este personaje de la lista. Tus partidas y sus voces se conservan.": "Xóa nhân vật này khỏi danh sách. Các bản lưu trò chơi và giọng nói trong đó vẫn được giữ lại.",
+"Pide confirmación antes de borrar este personaje de la lista. Tus partidas y sus voces se conservan.": "Yêu cầu xác nhận trước khi xóa nhân vật này khỏi danh sách. Các bản lưu trò chơi và giọng nói trong đó vẫn được giữ lại.",
+"Usa una copia de este personaje para empezar una partida o una nueva vida. El personaje guardado se conserva.": "Dùng một bản sao của nhân vật này để bắt đầu lượt chơi hoặc cuộc đời mới. Nhân vật đã lưu vẫn được giữ lại.",
+"Abre el creador para guardar un personaje reutilizable. No empieza ni cambia una partida.": "Mở trình tạo nhân vật để lưu một nhân vật có thể dùng lại. Không bắt đầu hay thay đổi lượt chơi.",
 "Borrar este personaje guardado": "Xóa nhân vật đã lưu này",
 "Cambia este personaje para futuras elecciones. No modifica vidas empezadas ni partidas guardadas.": "Thay đổi nhân vật này cho những lần chọn sau. Không thay đổi các cuộc đời đã bắt đầu hay các bản lưu trò chơi.",
 "Cambiar este personaje guardado": "Chỉnh sửa nhân vật đã lưu này",

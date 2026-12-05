@@ -1,5 +1,9 @@
 {
 "textos": {
+"Borra este personaje de la lista. Tus partidas y sus voces se conservan.": "Deletes this character from the list. Your saved games and their voices are preserved.",
+"Pide confirmación antes de borrar este personaje de la lista. Tus partidas y sus voces se conservan.": "Asks for confirmation before deleting this character from the list. Your saved games and their voices are preserved.",
+"Usa una copia de este personaje para empezar una partida o una nueva vida. El personaje guardado se conserva.": "Uses a copy of this character to start a game or a new life. The saved character is preserved.",
+"Abre el creador para guardar un personaje reutilizable. No empieza ni cambia una partida.": "Opens the character creator to save a reusable character. It does not start or change a game.",
 "Borrar este personaje guardado": "Delete this saved character",
 "Cambia este personaje para futuras elecciones. No modifica vidas empezadas ni partidas guardadas.": "Change this character for future selections. This does not alter lives already started or saved games.",
 "Cambiar este personaje guardado": "Edit this saved character",

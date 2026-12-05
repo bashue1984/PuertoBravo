@@ -148,7 +148,8 @@ def personajes_guardados(app, al_elegir=None):
 
                 confirmacion = Menu(app, tr("¿Borrar este personaje de la lista? Tus partidas no se borran."), [
                     Opcion(tr("No, conservarlo"), lambda: app.cerrar(confirmacion)),
-                    Opcion(tr("Sí, borrar el personaje guardado"), confirmar),
+                    Opcion(tr("Sí, borrar el personaje guardado"), confirmar,
+                           ayuda=tr("Borra este personaje de la lista. Tus partidas y sus voces se conservan.")),
                 ])
                 app.abrir(confirmacion)
 
@@ -157,9 +158,12 @@ def personajes_guardados(app, al_elegir=None):
                 return
             nombre = (pj["nombre"] + " " + pj["apellido"]).strip()
             f = Menu(app, nombre, [
-                Opcion(tr("Elegir este personaje"), elegir),
-                Opcion(tr("Cambiar este personaje guardado"), editar),
-                Opcion(tr("Borrar este personaje guardado"), borrar),
+                Opcion(tr("Elegir este personaje"), elegir,
+                       ayuda=tr("Usa una copia de este personaje para empezar una partida o una nueva vida. El personaje guardado se conserva.")),
+                Opcion(tr("Cambiar este personaje guardado"), editar,
+                       ayuda=tr("Cambia este personaje para futuras elecciones. No modifica vidas empezadas ni partidas guardadas.")),
+                Opcion(tr("Borrar este personaje guardado"), borrar,
+                       ayuda=tr("Pide confirmación antes de borrar este personaje de la lista. Tus partidas y sus voces se conservan.")),
                 Opcion(tr("Volver"), lambda: app.cerrar(f)),
             ], intro=tr("Los cambios y el borrado solo afectan a la lista de personajes reutilizables. Tus partidas siguen intactas."))
             app.abrir(f)
@@ -179,7 +183,8 @@ def personajes_guardados(app, al_elegir=None):
             if nombres.count(nombre) > 1:
                 nombre = tr("{n}. Personaje guardado {i}").format(n=nombre, i=k + 1)
             lista.append(Opcion(nombre, ficha(registro), ayuda=tr("Intro para elegir, cambiar o borrar este personaje propio.")))
-        lista += [Opcion(tr("Crear un personaje guardado"), crear), Opcion(tr("Volver"), lambda: app.cerrar(m))]
+        lista += [Opcion(tr("Crear un personaje guardado"), crear,
+                       ayuda=tr("Abre el creador para guardar un personaje reutilizable. No empieza ni cambia una partida.")), Opcion(tr("Volver"), lambda: app.cerrar(m))]
         return lista
 
     m = Menu(app, tr("Tus personajes guardados"), opciones,

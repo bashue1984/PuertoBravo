@@ -1,4 +1,16 @@
 {
+"Borra este personaje de la lista. Tus partidas y sus voces se conservan.": [
+"juego/menus_vida.py"
+],
+"Pide confirmación antes de borrar este personaje de la lista. Tus partidas y sus voces se conservan.": [
+"juego/menus_vida.py"
+],
+"Usa una copia de este personaje para empezar una partida o una nueva vida. El personaje guardado se conserva.": [
+"juego/menus_vida.py"
+],
+"Abre el creador para guardar un personaje reutilizable. No empieza ni cambia una partida.": [
+"juego/menus_vida.py"
+],
 "Borrar este personaje guardado": [
 "juego/menus_vida.py"
 ],

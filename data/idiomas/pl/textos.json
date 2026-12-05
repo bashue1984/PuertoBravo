@@ -1,5 +1,9 @@
 {
 "textos": {
+"Borra este personaje de la lista. Tus partidas y sus voces se conservan.": "Usuwa tę postać z listy. Twoje zapisane gry i ich głosy zostają zachowane.",
+"Pide confirmación antes de borrar este personaje de la lista. Tus partidas y sus voces se conservan.": "Prosi o potwierdzenie przed usunięciem tej postaci z listy. Twoje zapisane gry i ich głosy zostają zachowane.",
+"Usa una copia de este personaje para empezar una partida o una nueva vida. El personaje guardado se conserva.": "Używa kopii tej postaci do rozpoczęcia gry lub nowego życia. Zapisana postać zostaje zachowana.",
+"Abre el creador para guardar un personaje reutilizable. No empieza ni cambia una partida.": "Otwiera kreator postaci, aby zapisać postać do ponownego użycia. Nie rozpoczyna ani nie zmienia gry.",
 "Borrar este personaje guardado": "Usuń tę zapisaną postać",
 "Cambia este personaje para futuras elecciones. No modifica vidas empezadas ni partidas guardadas.": "Zmień tę postać na potrzeby przyszłych wyborów. Nie zmienia to rozpoczętych żyć ani zapisanych gier.",
 "Cambiar este personaje guardado": "Edytuj tę zapisaną postać",
