@@ -51,6 +51,8 @@ class EventoFalso:
 class App:
     def __init__(self, pruebas=False):
         self.pruebas = pruebas
+        from . import vozgen
+        vozgen.reanudar_prueba()
         from . import enlinea
         _perfil = enlinea.perfil()                          # solo en las copias de pruebas: cada instancia, sus opciones
         self.cfg = Config(os.path.join(rutas.DATA, "config_pruebas.json") if pruebas else (rutas.archivo_config("config_" + _perfil) if _perfil else None))
