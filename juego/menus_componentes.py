@@ -249,11 +249,15 @@ def elegir_categorias(app, al_cambiar=None):
 
 def instalar(app, cuales, publicados=None):
     """Instala uno o varios componentes, uno tras otro, con su progreso. Al terminar dice qué ha quedado y si hay que reiniciar."""
+    if (getattr(app, 'act_tarea', None) is not None or getattr(app, 'act_lista', None)
+            or getattr(app, 'tareas_fondo', [])):
+        app.decir(tr('Termina o cancela la actualización pendiente antes de instalar componentes.'), True)
+        return
     estado = {"hechos": [], "reiniciar": False}
     while publicados is not None and app.pila and getattr(app.pila[-1], "es_componentes", False):
         app.cerrar(app.pila[-1])          # la lista (y la categoría) se rehacen al terminar, con lo que quede: no se vuelve a leer la de antes
 
-    def trabajo(tarea):
+    def trabajo_componentes(tarea):
         for i, c in enumerate(cuales, 1):
             if tarea.cancelada:
                 break
@@ -264,7 +268,16 @@ def instalar(app, cuales, publicados=None):
 
             def progreso(hecho, total, c=c, i=i):
                 tarea.estado = (tr("{i} de {n}, {nombre}: ").format(i=i, n=len(cuales), nombre=c.nombre) if len(cuales) > 1 else "") + texto_progreso(hecho, total)
-            frase = C.instalar(c, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app))
+            diferir = None
+            if c.tipo == 'voces':
+                from . import componentes_pendientes as CP
+                if not estado.get('preparada'):
+                    estado['preparada'] = CP.crear()
+                diferir = estado['preparada']
+            frase = C.instalar(c, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app), diferir=diferir)
+            if diferir is not None:
+                estado['hechos'].append(tr('{nombre}: preparado para instalar al cerrar el juego.').format(nombre=c.nombre))
+                continue
             if c.tipo in musica.TIPOS and frase == musica.aviso(c):
                 estado['hechos'].append(frase)
                 continue
@@ -274,6 +287,18 @@ def instalar(app, cuales, publicados=None):
             if c.tipo == "sonidos" and hasattr(app, "recargar_sonidos"):
                 estado["sonidos"] = True
         return estado
+
+    def trabajo(tarea):
+        try:
+            result = trabajo_componentes(tarea)
+            if tarea.cancelada:
+                raise C.A.Cancelado(tr('Cancelado.'))
+            return result
+        except Exception:
+            if estado.get('preparada'):
+                from . import componentes_pendientes as CP
+                CP.cancelar(estado.pop('preparada'))
+            raise
 
     def fin(r, error):
         hechos = estado["hechos"]
@@ -287,6 +312,19 @@ def instalar(app, cuales, publicados=None):
             motivo = str(error) if isinstance(error, C.A.ErrorActualizacion) else tr("No se pudo instalar el componente.")
             app.decir(" ".join(hechos + [motivo]), True)
             return
+        if estado.get('preparada'):
+            from . import componentes_pendientes as CP, menus_actualizar
+            try:
+                nueva = estado['preparada']
+                plan = CP.finalizar(nueva)
+                bat = C.A.escribir_instalador(nueva, version=C.VERSION, componentes=plan)
+                # Reuse native save/server/shutdown/reopen checks and consent.
+                menus_actualizar._instalar(app, bat)
+            except Exception as exc:
+                registro.excepcion('componentes', 'No se pudo preparar el reinicio para las voces')
+                app.son('error')
+                app.decir(str(exc), True)
+            return
         app.son("guardado")
         fin_txt = tr(" Se nota la próxima vez que abras el juego.") if estado["reiniciar"] else ""
         texto = " ".join(hechos) + fin_txt if hechos else tr("No se ha instalado nada.")
@@ -296,7 +334,9 @@ def instalar(app, cuales, publicados=None):
             texto += " " + tr("Ya tienes todos los componentes al día.")
         app.decir(texto, True)
     nombre = cuales[0].nombre if len(cuales) == 1 else tr("{n} componentes").format(n=len(cuales))
-    app.abrir(Tarea(app, tr("Instalando {nombre}").format(nombre=nombre), trabajo, fin))
+    tarea = Tarea(app, tr("Instalando {nombre}").format(nombre=nombre), trabajo, fin)
+    tarea.cancelacion_segura = True
+    app.abrir(tarea)
 
 
 def mirar_al_arrancar(app):

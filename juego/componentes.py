@@ -278,7 +278,7 @@ def _comprobar_zip(z, tipo):
     return miembros
 
 
-def instalar(c, progreso=None, cancelado=None, abrir=None):
+def instalar(c, progreso=None, cancelado=None, abrir=None, diferir=None):
     """Descarga, comprueba e instala un componente. Devuelve la frase para decir."""
     from . import musica_componentes as musica
     if c.tipo in musica.TIPOS and musica.leer(raiz=rutas.base())[c.tipo] == 'conservar':
@@ -292,6 +292,9 @@ def instalar(c, progreso=None, cancelado=None, abrir=None):
     try:
         with zipfile.ZipFile(ruta) as z:
             miembros = _comprobar_zip(z, c.tipo)
+            if diferir is not None:
+                from . import componentes_pendientes
+                return componentes_pendientes.preparar(c, z, miembros, diferir, reparar, cancelado)
             if c.tipo in musica.TIPOS:
                 if not musica.instalar(c, z, miembros, cancelado):
                     return musica.aviso(c)

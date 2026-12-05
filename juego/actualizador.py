@@ -611,7 +611,7 @@ def plan_copia(nueva):
     return plan
 
 
-def escribir_instalador(nueva, programa=None, pid=None, version=""):
+def escribir_instalador(nueva, programa=None, pid=None, version="", componentes=None):
     """Escribe el .bat que sustituye el programa cuando el juego se haya cerrado. Devuelve su ruta.
     El .bat apunta cada paso en data\\logs\\actualizacion.log: qué hace, con qué resultado y, si falla, qué archivo y por qué."""
     programa = programa or carpeta_programa()
@@ -620,8 +620,14 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
         if any(c in ruta for c in '%"!^&'):
             raise ErrorActualizacion(tr("El juego está en una carpeta con símbolos especiales en el nombre y no se puede actualizar solo. Descarga la versión nueva a mano."))
     from . import musica_componentes
-    musica_componentes.preparar_principal(nueva, programa)
-    guardia_musica = musica_componentes.guardia_principal(nueva)
+    if componentes is None:
+        musica_componentes.preparar_principal(nueva, programa)
+    else:
+        from . import componentes_pendientes as CP
+        CP.comprobar(nueva, componentes)
+        if os.path.abspath(programa) != componentes['raiz']:
+            raise ErrorFirma('Pending component destination changed')
+    guardia_musica = musica_componentes.guardia_principal(nueva, componentes)
     trabajo = os.path.dirname(nueva)
     copia = os.path.join(trabajo, "anterior")
     excluir = " ".join(INTOCABLES + VIVO_SERVIDOR)           # lo vivo de un servidor no lo trae una versión; si lo trajera, no se copia
@@ -689,51 +695,66 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
     # falla, la versión anterior funciona con ellos, y la siguiente actualización que salga bien los deja al día.
     lineas += ["set PASO=copia_seguridad", apunta("PASO copia_seguridad"), "set RC=0"]
     copias = []
-    for sub_, archivos in plan_copia(nueva):
+    for sub_, archivos in (plan_copia(nueva) if componentes is None else CP.copia(componentes)):
         origen, destino = ("%APP%\\" + sub_, "%COPIA%\\" + sub_) if sub_ else ("%APP%", "%COPIA%")
         if archivos is None:
             copias.append(f'if exist "{origen}\\" {robocopy} "{origen}" "{destino}" /e /r:2 /w:1 {callado}')
         for k in range(0, len(archivos or ()), 12):          # por tandas: una línea de .bat no puede ser muy larga
             nombres = " ".join(f'"{n}"' for n in archivos[k:k + 12])
             copias.append(f'{robocopy} "{origen}" "{destino}" {nombres} /r:2 /w:1 {callado}')
-    copias += [f'if exist "%APP%\\data\\{sub_}\\" {robocopy} "%APP%\\data\\{sub_}" "%COPIA%\\data\\{sub_}" /e /r:2 /w:1 {callado}' for sub_ in ("datos", "mods", "docs")]
+    if componentes is None:
+        copias += [f'if exist "%APP%\\data\\{sub_}\\" {robocopy} "%APP%\\data\\{sub_}" "%COPIA%\\data\\{sub_}" /e /r:2 /w:1 {callado}' for sub_ in ("datos", "mods", "docs")]
     for orden in copias:
         lineas += [orden, "if %errorlevel% gtr %RC% set RC=%errorlevel%"]
     lineas.append(apunta("RESULTADO copia_seguridad codigo=%RC%"))
     lineas += ['if %RC% lss 8 goto copia_lista', apunta('FALLO paso=copia_seguridad codigo=%RC% motivo=copia'), 'goto abrir', ':copia_lista']
-    lineas += paso("copiar_nueva", f'{robocopy} "%NUEVA%" "%APP%" /e /xd {excluir} /xf {" ".join(ARCHIVOS_VIVOS_SERVIDOR)} /r:3 /w:1 {callado}')
-    lineas += paso("copiar_lib", f'{robocopy} "%NUEVA%\\lib" "%APP%\\lib" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\lib")
-    lineas += paso("copiar_datos", f'{robocopy} "%NUEVA%\\data\\datos" "%APP%\\data\\datos" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\data\\datos")
+    if componentes is None:
+        lineas += paso("copiar_nueva", f'{robocopy} "%NUEVA%" "%APP%" /e /xd {excluir} /xf {" ".join(ARCHIVOS_VIVOS_SERVIDOR)} /r:3 /w:1 {callado}')
+        lineas += paso("copiar_lib", f'{robocopy} "%NUEVA%\\lib" "%APP%\\lib" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\lib")
+        lineas += paso("copiar_datos", f'{robocopy} "%NUEVA%\\data\\datos" "%APP%\\data\\datos" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\data\\datos")
+    else:
+        # Explicit filenames only: never mirror core folders from a partial package.
+        groups = CP.grupos(r for r in componentes['preparados'] if r != CP.RECIBO)
+        for i, (sub, files) in enumerate(groups):
+            for k in range(0, len(files), 12):
+                names = ' '.join('"' + n + '"' for n in files[k:k + 12])
+                lineas += paso(f'componente_{i}_{k}', f'{robocopy} "%NUEVA%\\{sub}" "%APP%\\{sub}" {names} /r:3 /w:1 {callado}')
+        for rel in componentes['retirar']:
+            path = rel.replace('/', '\\')
+            lineas += [f'del /f /q "%APP%\\{path}"', f'if exist "%APP%\\{path}" goto fallo']
+        # Receipt commits only after every selected file was copied successfully.
+        lineas += paso('recibo_componentes', f'{robocopy} "%NUEVA%\\data" "%APP%\\data" "componentes.json" /r:3 /w:1 {callado}')
     # Lo que la versión nueva ya no usa (OBSOLETOS): se borra al
     # terminar de copiar, y nunca nada de quien juega ni de un componente (obsoleto_borrable).
     lineas += ["set PASO=borrar_obsoletos", apunta("PASO borrar_obsoletos")]
-    for rel in obsoletos_a_borrar(programa or carpeta_programa()):
+    for rel in (obsoletos_a_borrar(programa or carpeta_programa()) if componentes is None else ()):
         if rel.lower() == "data\\voces_serie":
             continue                                        # ya lo borra la línea de siempre, justo debajo
         ruta = "%APP%\\" + rel
         lineas.append(f'if exist "{ruta}\\" (rmdir /s /q "{ruta}") else if exist "{ruta}" del /f /q "{ruta}"')
+    if componentes is None:
+        lineas += ['if exist "%APP%\\data\\voces_serie" rmdir /s /q "%APP%\\data\\voces_serie"']
     lineas += [
-        'if exist "%APP%\\data\\voces_serie" rmdir /s /q "%APP%\\data\\voces_serie"',     # las voces van ahora en data\voces
         'rmdir /s /q "%NUEVA%"',
         'rmdir /s /q "%COPIA%"',
         apunta("TERMINADA bien %date% %time%"),
         # Si antes de actualizar había un servidor en línea abierto, se vuelve a arrancar igual que estaba. Lo hace el
         # propio juego, ya actualizado, que sabe leer la nota y lo apunta en este mismo registro.
         f'if exist "%NOTA%" start "" /wait "%APP%\\{EJECUTABLE}" {ARG_RELANZAR} "%NOTA%"',
-        f'start "" "%APP%\\{EJECUTABLE}" {ARG_TRAS_ACTUALIZAR}',
+        f'start "" "%APP%\\{EJECUTABLE}" {ARG_TRAS_ACTUALIZAR if componentes is None else "--componentes-actualizados"}',
         "goto fin",
         ":fallo",
         apunta("FALLO paso=%PASO% codigo=%RC% motivo=copia"),
         "echo La actualizacion ha fallado. Se restaura la version anterior.",
     ]
-    for rel in musica_componentes.nuevos_principal(nueva):
+    for rel in (musica_componentes.nuevos_principal(nueva) if componentes is None else [r.replace('/', '\\') for r in componentes['nuevos']]):
         lineas.append(f'if exist "%APP%\\{rel}" del /f /q "%APP%\\{rel}"')
     # Se devuelve lo que se guardó, que es solo programa: lo que el servidor guardó al cerrarse se queda como lo dejó.
     lineas += paso("restaurar", f'{robocopy} "%COPIA%" "%APP%" /e /r:3 /w:1 {callado}', vital=False)
     lineas += [
         'goto abrir',
         ':musica_cambiada',
-        apunta('FALLO paso=verificar_musica codigo=2 motivo=archivos_o_preferencias_cambiados'),
+        apunta('FALLO paso=verificar_musica codigo=2 motivo=' + ('componentes_cambiados' if componentes is not None else 'archivos_o_preferencias_cambiados')),
         'goto abrir',
         ":abrir",
         apunta("TERMINADA mal %date% %time%"),
@@ -876,6 +897,8 @@ def motivo_del_fallo(ruta=None):
         else:
             texto = (tr("El editor de mods, el servidor en línea o su panel seguían abiertos, y Windows no deja sustituir un programa en marcha. "
                      "Ciérralos y vuelve a intentarlo."))
+    elif r['motivo'] == 'componentes_cambiados':
+        texto = tr('Los archivos del componente cambiaron antes de instalar. No se ha instalado nada. Prepara los componentes otra vez.')
     elif r["motivo"] == "archivos_o_preferencias_cambiados":
         texto = tr("La música local cambió mientras se preparaba la instalación. No se ha instalado nada. Prepara la actualización otra vez.")
     elif r["error"] in _EN_USO:

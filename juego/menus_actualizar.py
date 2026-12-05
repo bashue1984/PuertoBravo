@@ -566,10 +566,14 @@ def a_mano(app):
 # ------------------------------------------------------------------ al arrancar
 def al_arrancar(app):
     """Tras actualizar, lo dice y limpia. Si está activado, busca una versión nueva sin molestar."""
-    if A.ARG_TRAS_ACTUALIZAR in sys.argv or "--actualizacion-fallida" in sys.argv:
+    if A.ARG_TRAS_ACTUALIZAR in sys.argv or "--actualizacion-fallida" in sys.argv or '--componentes-actualizados' in sys.argv:
         A.limpiar_registro_instalador()                          # el instalador apunta rutas completas: se dejan en el nombre del archivo,
         registro._sanear(A.ruta_registro_instalador())           # y lo demás se limpia como el resto del registro
-    if A.ARG_TRAS_ACTUALIZAR in sys.argv:
+    if '--componentes-actualizados' in sys.argv:
+        A.limpiar()
+        registro.info('componentes', 'Componentes instalados tras cerrar el juego')
+        app.decir(tr('Componentes actualizados. El juego vuelve a estar listo.'))
+    elif A.ARG_TRAS_ACTUALIZAR in sys.argv:
         A.limpiar()
         if A.puede_instalar():                                   # solo en el juego compilado: quita lo que esta versión ya no usa
             A.borrar_obsoletos()                                 # (por si el instalador de la versión anterior aún no lo sabía hacer)

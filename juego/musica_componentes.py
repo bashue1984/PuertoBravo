@@ -301,9 +301,9 @@ def preparar_principal(nueva, root):
     return p
 
 
-def guardia_principal(nueva):
+def guardia_principal(nueva, plan=None):
     """The native BAT checks unchanged local files after all game processes close."""
-    p = preparacion(nueva)
+    p = plan if plan is not None else preparacion(nueva)
     rows = [{'ruta': _ruta(p['raiz'], rel), 'sha256': digest} for rel, digest in p['observados'].items()]
     rows.extend({'ruta': _ruta(nueva, rel), 'sha256': digest} for rel, digest in p['preparados'].items())
     for row in rows:
