@@ -9,6 +9,8 @@ import os
 
 import numpy as np
 
+from .rutas_audio import abrir as _abrir_audio      # rutas largas de Windows (PR 105)
+
 # Los ayudantes y cada grupo de sonidos están en su módulo (issue 102, 1.8.5); aquí se importan para que todo siga
 # llamándose como antes: sintesis._norm, sintesis._sonidos_caos...
 from .sintesis_base import *  # noqa: F401,F403
@@ -1103,7 +1105,8 @@ def duracion_audio(ruta):
     """Segundos que dura un archivo de audio, sin leerlo. Cero si no se puede saber."""
     import soundfile as sf
     try:
-        i = sf.info(ruta)
+        with _abrir_audio(ruta, "rb") as archivo:
+            i = sf.info(archivo)
         return i.frames / float(i.samplerate) if i.samplerate else 0.0
     except Exception:
         return 0.0
@@ -1129,7 +1132,7 @@ def leer_audio(ruta, mono=True, maximo=None, desde=0.0):
     se pide: un archivo de una hora no se carga entero para quedarse con un minuto.
     """
     import soundfile as sf
-    with sf.SoundFile(ruta) as f:
+    with _abrir_audio(ruta, "rb") as archivo, sf.SoundFile(archivo) as f:
         sr = f.samplerate
         if desde > 0:
             f.seek(min(int(desde * sr), f.frames))
@@ -1147,7 +1150,8 @@ def leer_audio(ruta, mono=True, maximo=None, desde=0.0):
 
 def escribir_wav(ruta, datos):
     import soundfile as sf
-    sf.write(ruta, np.clip(datos, -1.0, 1.0), SR, subtype="PCM_16")
+    with _abrir_audio(ruta, "w+b") as archivo:
+        sf.write(archivo, np.clip(datos, -1.0, 1.0), SR, subtype="PCM_16")
 
 
 # Desde la versión 1.6.2 los sonidos del juego se guardan en FLAC en lugar de WAV. FLAC comprime sin pérdida:
