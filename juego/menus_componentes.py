@@ -80,7 +80,10 @@ def interesa(app, c):
 
 def pendientes(app, publicados):
     """Lo que puedes instalar o actualizar de las categorías que te interesan."""
-    return [c for c, _ in C.novedades(publicados) if interesa(app, c)]      # novedades() ya deja fuera los que piden un juego más nuevo
+    from . import musica_componentes as musica
+    politicas = musica.leer(app.cfg)
+    return [c for c, _ in C.novedades(publicados) if interesa(app, c)
+            and politicas.get(c.tipo) != 'conservar']      # novedades() ya deja fuera los que piden un juego más nuevo
 
 
 def lista(app, publicados, antes=None):
@@ -254,10 +257,17 @@ def instalar(app, cuales, publicados=None):
         for i, c in enumerate(cuales, 1):
             if tarea.cancelada:
                 break
+            from . import musica_componentes as musica
+            if c.tipo in musica.TIPOS and musica.leer(raiz=C.rutas.base())[c.tipo] == 'conservar':
+                estado['hechos'].append(musica.aviso(c))
+                continue
 
             def progreso(hecho, total, c=c, i=i):
                 tarea.estado = (tr("{i} de {n}, {nombre}: ").format(i=i, n=len(cuales), nombre=c.nombre) if len(cuales) > 1 else "") + texto_progreso(hecho, total)
             frase = C.instalar(c, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app))
+            if c.tipo in musica.TIPOS and frase == musica.aviso(c):
+                estado['hechos'].append(frase)
+                continue
             registro.info("componentes", "Componente instalado", id=c.id, version=c.version)
             estado["hechos"].append(frase)
             estado["reiniciar"] = estado["reiniciar"] or C.reinicio_necesario(c)

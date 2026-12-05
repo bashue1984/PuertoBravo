@@ -96,6 +96,8 @@ POR_DEFECTO = {
     "callar_sin_foco": True,       # con el juego en segundo plano no habla: no interrumpe a tu lector en otra ventana
     "act_instalar_solo": False,    # al arrancar, si hay versión nueva, se descarga e instala sin preguntar
     "comp_instalar_solo": False,   # al arrancar, los componentes nuevos de las categorías que te interesan se instalan solos   # desde la 1.7.4: cada partida en su ranura, con su guardado automático y el rápido dentro
+    "comp_musica_politica": "conservar",
+    "comp_radio_politica": "conservar",
     "historial_menus": False,      # lo que se lee al moverse por los menús también va al historial (antes de la 1.7.3, siempre)
     "historial_al_final": True,    # cada mensaje nuevo lleva el historial (Re Pág y Av Pág) al final; con no, se queda donde lo dejaste
     "vol_senales": 1.0,            # volumen propio de balizas, radar, tonos de puntería y sonidos de los lugares
@@ -445,6 +447,8 @@ OPCIONES = {
     "horarios": ["apagado", "gente", "todo"],
     "escolta_misiones": ["no", "moderado", "fuerte"],
     "act_fuente": ["servidor", "github", "ambas", "personalizada"],
+    "comp_musica_politica": ["conservar", "actualizar", "reemplazar"],
+    "comp_radio_politica": ["conservar", "actualizar", "reemplazar"],
     "motor_sonido": ["clasico", "envolvente"],
     "sonido_marchas": ["marchas", "sin_golpe", "continuo"],
     "aguante_correr": ["normal", "poco", "mucho", "sin"],

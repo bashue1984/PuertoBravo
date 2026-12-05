@@ -606,6 +606,8 @@ def plan_copia(nueva):
         if suyos:
             plan.append((c, suyos))
         plan += [(os.path.join(c, d), None) for d in dentro if d.lower() not in VIVO_SERVIDOR]
+    from . import musica_componentes
+    plan += musica_componentes.copia_principal(nueva)
     return plan
 
 
@@ -617,6 +619,9 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
     for ruta in (nueva, programa):
         if any(c in ruta for c in '%"!^&'):
             raise ErrorActualizacion(tr("El juego está en una carpeta con símbolos especiales en el nombre y no se puede actualizar solo. Descarga la versión nueva a mano."))
+    from . import musica_componentes
+    musica_componentes.preparar_principal(nueva, programa)
+    guardia_musica = musica_componentes.guardia_principal(nueva)
     trabajo = os.path.dirname(nueva)
     copia = os.path.join(trabajo, "anterior")
     excluir = " ".join(INTOCABLES + VIVO_SERVIDOR)           # lo vivo de un servidor no lo trae una versión; si lo trajera, no se copia
@@ -672,6 +677,9 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
         apunta("FALLO paso=%PASO% codigo=0 motivo=sigue_abierto"),
         "goto abrir",
         ":copiar",
+        'set PASO=verificar_musica',
+        f'"%SYS%\\WindowsPowerShell\\v1.0\\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{guardia_musica}"',
+        'if errorlevel 1 goto musica_cambiada',
         'if exist "%COPIA%" rmdir /s /q "%COPIA%"',
     ]
     # La copia de seguridad: solo programa, y solo lo que la versión nueva va a sustituir (plan_copia). De data, los datos del
@@ -692,6 +700,7 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
     for orden in copias:
         lineas += [orden, "if %errorlevel% gtr %RC% set RC=%errorlevel%"]
     lineas.append(apunta("RESULTADO copia_seguridad codigo=%RC%"))
+    lineas += ['if %RC% lss 8 goto copia_lista', apunta('FALLO paso=copia_seguridad codigo=%RC% motivo=copia'), 'goto abrir', ':copia_lista']
     lineas += paso("copiar_nueva", f'{robocopy} "%NUEVA%" "%APP%" /e /xd {excluir} /xf {" ".join(ARCHIVOS_VIVOS_SERVIDOR)} /r:3 /w:1 {callado}')
     lineas += paso("copiar_lib", f'{robocopy} "%NUEVA%\\lib" "%APP%\\lib" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\lib")
     lineas += paso("copiar_datos", f'{robocopy} "%NUEVA%\\data\\datos" "%APP%\\data\\datos" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\data\\datos")
@@ -717,9 +726,15 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
         apunta("FALLO paso=%PASO% codigo=%RC% motivo=copia"),
         "echo La actualizacion ha fallado. Se restaura la version anterior.",
     ]
+    for rel in musica_componentes.nuevos_principal(nueva):
+        lineas.append(f'if exist "%APP%\\{rel}" del /f /q "%APP%\\{rel}"')
     # Se devuelve lo que se guardó, que es solo programa: lo que el servidor guardó al cerrarse se queda como lo dejó.
     lineas += paso("restaurar", f'{robocopy} "%COPIA%" "%APP%" /e /r:3 /w:1 {callado}', vital=False)
     lineas += [
+        'goto abrir',
+        ':musica_cambiada',
+        apunta('FALLO paso=verificar_musica codigo=2 motivo=archivos_o_preferencias_cambiados'),
+        'goto abrir',
         ":abrir",
         apunta("TERMINADA mal %date% %time%"),
         # La instalación ha fallado, pero el servidor que hubiera abierto vuelve a arrancar igualmente, con la versión de antes.
@@ -861,6 +876,8 @@ def motivo_del_fallo(ruta=None):
         else:
             texto = (tr("El editor de mods, el servidor en línea o su panel seguían abiertos, y Windows no deja sustituir un programa en marcha. "
                      "Ciérralos y vuelve a intentarlo."))
+    elif r["motivo"] == "archivos_o_preferencias_cambiados":
+        texto = tr("La música local cambió mientras se preparaba la instalación. No se ha instalado nada. Prepara la actualización otra vez.")
     elif r["error"] in _EN_USO:
         texto = (tr('No se pudo sustituir {que} porque lo estaba usando otro programa. Cierra el editor de mods, el servidor en línea y cualquier otra ventana de Puerto Bravo, y vuelve a intentarlo. Si no tienes nada abierto, puede ser el antivirus, que lo estaba examinando.').format(que=(que)))
     elif r["error"] in _DENEGADO:
@@ -1338,7 +1355,20 @@ def lanzar_instalador(ruta_bat):
 
 def limpiar():
     """Borra los restos de una actualización ya instalada o abandonada."""
-    shutil.rmtree(carpeta_trabajo(), ignore_errors=True)
+    try:
+        entries = list(os.scandir(carpeta_trabajo()))
+    except OSError:
+        return
+    for entry in entries:
+        if entry.name.lower() == 'musica_respaldo':
+            continue  # Retained music backups are not staging.
+        try:
+            if entry.is_dir(follow_symlinks=False) and not getattr(os.path, 'isjunction', lambda _: False)(entry.path):
+                shutil.rmtree(entry.path)
+            else:
+                os.unlink(entry.path)
+        except OSError:
+            pass
 
 
 def _pl():

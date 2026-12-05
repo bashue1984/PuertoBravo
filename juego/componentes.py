@@ -280,6 +280,9 @@ def _comprobar_zip(z, tipo):
 
 def instalar(c, progreso=None, cancelado=None, abrir=None):
     """Descarga, comprueba e instala un componente. Devuelve la frase para decir."""
+    from . import musica_componentes as musica
+    if c.tipo in musica.TIPOS and musica.leer(raiz=rutas.base())[c.tipo] == 'conservar':
+        return musica.aviso(c)
     reparar = instalados(comprobar=False).get(c.id) == c.version
     class _Info:
         archivo, sha256, tamano, urls = c.archivo, c.sha256, c.tamano, c.urls
@@ -289,6 +292,11 @@ def instalar(c, progreso=None, cancelado=None, abrir=None):
     try:
         with zipfile.ZipFile(ruta) as z:
             miembros = _comprobar_zip(z, c.tipo)
+            if c.tipo in musica.TIPOS:
+                if not musica.instalar(c, z, miembros, cancelado):
+                    return musica.aviso(c)
+                _apuntar(c.id, c.version, [m.filename.replace('\\', '/') for m in miembros if not m.is_dir() and musica.tipo(m.filename.replace('\\', '/')) == c.tipo])
+                return tr('{nombre} instalado, versión {version}.').format(nombre=c.nombre, version=c.version)
             for m in miembros:
                 partes = [p for p in m.filename.replace("\\", "/").split("/") if p]
                 destino = os.path.realpath(os.path.join(raiz, *partes))

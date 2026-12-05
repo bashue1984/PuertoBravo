@@ -51047,6 +51047,13 @@
 "áéíóúüñÁÉÍÓÚÜÑ¿¡": "áéíóúüñÁÉÍÓÚÜÑ¿¡",
 "él": "him",
 "ópera": "opera",
-"órdago": "órdago"
+"órdago": "órdago",
+"{nombre}: se conserva la carpeta local; el componente no se ha instalado.": "{nombre}: the local folder is preserved; this component was not installed.",
+"conservar todo": "preserve everything",
+"actualizar conservando cambios locales": "update while keeping local changes",
+"reemplazar archivos gestionados, con copia anterior": "replace managed files, with backup",
+"Conservar mantiene la carpeta completa. Actualizar conserva los archivos locales editados y añadidos. Reemplazar cambia solo los archivos gestionados y guarda copias anteriores en data/actualizacion/musica_respaldo. Los archivos privados y radio/mi_musica se conservan siempre. Se aplica a componentes y versiones del juego; las fuentes y firmas oficiales no cambian.": "Preserve keeps the whole folder. Update keeps your edited and added local files. Replace changes only managed files and keeps backups in data/actualizacion/musica_respaldo. Private files and radio/mi_musica are always preserved. These choices apply to components and main game updates; the official sources and signatures stay unchanged.",
+"Actualizaciones de {carpeta}: {modo}": "{carpeta} updates: {modo}",
+"La música local cambió mientras se preparaba la instalación. No se ha instalado nada. Prepara la actualización otra vez.": "Local music changed while installation was being prepared. Nothing was installed. Prepare the update again."
 }
 }
