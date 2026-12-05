@@ -57,7 +57,7 @@ ATRIBUTOS_JUGADOR = {
 MAX_LINEAS = 2000
 # Los archivos de juego/ que ya pasaban de MAX_LINEAS, con las líneas que tenían: no pueden crecer. Al partirlos, se bajan.
 GRANDES = {
-    "partida.py": 3108,
+    "partida.py": 3107,
     "enlinea.py": 2777,
     "alcaldia.py": 2326,
     "constructor.py": 2047,
