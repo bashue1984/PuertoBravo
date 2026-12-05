@@ -162991,6 +162991,7 @@
 "juego/opciones_dep.py"
 ],
 "«{op}», en el menú de acciones ({abre})": [
+"juego/mando.py",
 "juego/mando.py"
 ],
 "«{pide}». La agenda de mañana: {agenda}.": [
