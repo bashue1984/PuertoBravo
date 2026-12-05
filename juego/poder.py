@@ -256,7 +256,7 @@ class Poder:
         """La persona como está hoy: los datos con su relevo, si lo hay. None si no existe."""
         base = persona_def(pid)
         if base is None:
-            return None
+            return self.alc_persona() if pid == "_tu" and hasattr(self, "alc_persona") else None      # tú, de candidat[o|a] o alcalde (alcaldia.py)
         e = self.po_estado(pid)
         q = dict(base)
         rel = base["relevos"]

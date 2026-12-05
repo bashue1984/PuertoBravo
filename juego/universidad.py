@@ -37,6 +37,7 @@ AJ = Ajustes("vida_universidad", {
     "lugares": ["sl_universidad"],
     "frases_entrar": [tr("Cruzas el patio de la Universidad de San Lucero entre estudiantes con carpetas, bicicletas y prisas. En el tablón, horarios, pisos compartidos y una fiesta el viernes.")],
     "frases_cerrada": [tr("La universidad está cerrada a estas horas. Abre a las {abre}.")],
+    "frases_fuera_horario": [tr("Ahora no hay clase. Se puede entrar a clase de lunes a viernes, de {desde} a {ultima}: la última empieza a las {ultima} y acaba a las {acaba}.")],
     "frases_clase_entra": [tr("Suena el timbre. Entras en el aula y te sientas. {profesor} deja sus papeles en la mesa: «Seguimos con {asignatura}»."),
                            tr("El aula se va llenando. {profesor} llega puntual, borra la pizarra y empieza sin preámbulos: hoy, {asignatura}.")],
     "frases_clase_fin": [tr("Suena el timbre. {profesor}: «Para el próximo día, repasad lo de hoy». Recogéis entre ruido de sillas.")],
@@ -83,6 +84,32 @@ def _textos(v):
     return [str(x) for x in v if str(x).strip()] if isinstance(v, list) else []
 
 
+def _temas(v):
+    """Lo que se explica en clase de cada asignatura (issue 96): [{"asignatura", "lecciones": [...]}], en el orden de las asignaturas."""
+    out = []
+    for t in v if isinstance(v, list) else []:
+        if isinstance(t, dict) and _textos(t.get("lecciones")):
+            out.append({"asignatura": str(t.get("asignatura") or ""), "lecciones": _textos(t.get("lecciones"))})
+    return out
+
+
+def lecciones_de(c, n):
+    """Las lecciones de la asignatura número `n` de la carrera: las suyas (por su nombre o, si no, por su sitio) o, si no tiene,
+    las generales de la carrera."""
+    nombre = c["asignaturas"][n] if 0 <= n < len(c["asignaturas"]) else ""
+    t = next((x for x in c.get("temas", []) if x["asignatura"] == nombre), None)
+    if t is None and 0 <= n < len(c.get("temas", [])) and not c["temas"][n]["asignatura"]:
+        t = c["temas"][n]
+    return list(t["lecciones"]) if t else list(c["lecciones"])
+
+
+def lecciones_por_clase(p):
+    try:
+        return max(1, int(p.cfg["lecciones_clase"]))
+    except (KeyError, TypeError, ValueError):
+        return 3
+
+
 def configurar(datos):
     CARRERAS.clear()
     _POR_ID.clear()
@@ -100,7 +127,7 @@ def configurar(datos):
              "equivale": _textos(d.get("equivale")), "empleos": _textos(d.get("empleos")), "abogado": bool(d.get("abogado")),
              "jornada_nombre": str(d.get("jornada_nombre") or ""), "jornada_paga": max(0, int(_num(d.get("jornada_paga"), 0))),
              "asignaturas": _textos(d.get("asignaturas")), "lecciones": _textos(d.get("lecciones")), "profesores": _textos(d.get("profesores")) or [tr("la profesora")],
-             "preguntas": preguntas}
+             "preguntas": preguntas, "temas": _temas(d.get("temas"))}
         CARRERAS.append(c)
         _POR_ID[c["id"]] = c
 
@@ -267,6 +294,35 @@ class Universidad:
         h = self.reloj / 60.0
         return AJ("abre") <= h < AJ("cierra")
 
+    def uni_horario_txt(self):
+        """Cuándo se puede entrar a clase (issue 96): hasta la hora de la última, no la hora a la que acaba."""
+        def hora(x):
+            x = float(x)
+            return str(int(x)) if x.is_integer() else f"{int(x)}:{int(round((x - int(x)) * 60)):02d}"
+        return AJ.frase("frases_fuera_horario", desde=hora(AJ("clase_desde")), ultima=hora(AJ("clase_hasta")),
+                        acaba=hora(AJ("clase_hasta") + AJ("clase_horas")))
+
+    def uni_lecciones(self, c, n):
+        """Las lecciones de hoy: `n` al azar de su asignatura, sin repetir ninguna hasta haberlas oído todas (issue 96)."""
+        pr = self.uni_prog(c["id"])
+        todas = lecciones_de(c, pr["asig"])
+        if not todas:
+            return []
+        vistas = pr.setdefault("vistas", {})
+        clave = str(pr["asig"])
+        ya = [int(i) for i in vistas.get(clave, []) if isinstance(i, int) and 0 <= i < len(todas)]
+        out = []
+        for _ in range(min(n, len(todas))):
+            libres = [i for i in range(len(todas)) if i not in ya and i not in out]
+            if not libres:                                       # ya se han oído todas: vuelve a empezar, sin repetir las de hoy
+                ya = []
+                libres = [i for i in range(len(todas)) if i not in out]
+            if not libres:
+                break
+            out.append(random.choice(libres))
+        vistas[clave] = ya + out
+        return [todas[i] for i in out]
+
     def uni_motivo_clase(self, c):
         from .encuentros import dia_semana
         pr = self.uni_prog(c["id"])
@@ -280,7 +336,7 @@ class Universidad:
             return tr("Hoy no hay clase: es fin de semana.")
         h = self.reloj / 60.0
         if not AJ("clase_desde") <= h <= AJ("clase_hasta"):
-            return tr("Ahora no hay clase. Las clases son de {desde} a {hasta}, de lunes a viernes.").format(desde=int(AJ("clase_desde")), hasta=int(AJ("clase_hasta") + AJ("clase_horas")))
+            return self.uni_horario_txt()
         if self.uni_hecho_hoy("clase"):
             return tr("Hoy ya has ido a clase. Una al día.")
         if self.j.estrellas:
@@ -495,9 +551,7 @@ def clase(p, l, c):
                           setattr(e, "final", tr("Sales del aula antes de que acabe. Esta clase no cuenta.")))
     e.bucle("aula_clase", 0.25)
     e.paso(0.5, tr("la entrada"), lambda: (e.son("timbre_clase", vol=0.7), e.decir(AJ.frase("frases_clase_entra", profesor=profesor, asignatura=asignatura))))
-    lecciones = list(c["lecciones"])
-    random.shuffle(lecciones)
-    for t in lecciones[:2] or [tr("{profesor} explica la materia del día.")]:
+    for t in p.uni_lecciones(c, lecciones_por_clase(p)) or [tr("{profesor} explica la materia del día.")]:
         e.paso(AJ("seg_medio"), tr("la explicación"), lambda t=t: (e.son("tiza_pizarra", vol=0.6), e.decir(t.replace("{profesor}", profesor).replace("{asignatura}", asignatura))))
 
     def que_haces():

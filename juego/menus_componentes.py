@@ -81,7 +81,9 @@ def interesa(app, c):
 
 def pendientes(app, publicados):
     """Lo que puedes instalar o actualizar de las categorías que te interesan."""
-    return [c for c, _ in C.novedades(publicados) if interesa(app, c)]      # novedades() ya deja fuera los que piden un juego más nuevo
+    from . import edicion_comunidad as E, musica_componentes as MC
+    candidatos = [c for c, _ in C.novedades(publicados) if interesa(app, c)]
+    return MC.permitidos(candidatos, MC.leer(app.cfg)) if E.activa() else candidatos
 
 
 def lista(app, publicados, antes=None):
@@ -104,7 +106,11 @@ def lista(app, publicados, antes=None):
             lista_.append(Opcion(tr("{tipo}: {n} para instalar o actualizar, {tamano}").format(tipo=suyos[0].tipo_txt, n=len(suyos), tamano=tamano_txt(sum(c.tamano for c in suyos))),
                                  lambda t=tipo: categoria(app, publicados, t),
                                  ayuda=(que_trae(tipo) + " " + tr("Intro abre los componentes de esta categoría: puedes instalar solo esos, todos o uno a uno.")).strip()))
-        ocultos = len(todos) - len(nuevos)
+        ocultos = sum(not interesa(app, c) for c in todos)
+        conservados = len(todos) - len(nuevos) - ocultos
+        if conservados:
+            lista_.append(Opcion(tr("Se conservan las carpetas de {n} componentes de música o radio").format(n=conservados),
+                                 ayuda=tr("No se descargan ni se marcan como instalados. Puedes cambiar cada carpeta en Opciones, Actualizaciones.")))
         if ocultos:
             lista_.append(Opcion(tr("En las categorías que no te interesan hay {n} más").format(n=ocultos),
                                  ayuda=tr("No se muestran ni te avisan al arrancar. Cámbialo en Categorías que te interesan, aquí debajo.")))
@@ -248,10 +254,15 @@ def elegir_categorias(app, al_cambiar=None):
 def instalar(app, cuales, publicados=None):
     """Instala uno o varios componentes, uno tras otro, con su progreso. Al terminar dice qué ha quedado y si hay que reiniciar."""
     cuales = list(cuales)
+    from . import edicion_comunidad as E, musica_componentes as MC
+    politicas = MC.leer(app.cfg)
+    omitidos = [MC.aviso(c) for c in cuales if E.activa() and MC.politica(c, politicas) == "conservar"]
+    if E.activa():
+        cuales = MC.permitidos(cuales, politicas)
     if not cuales:
-        app.decir(tr("No se ha instalado nada."), True)
+        app.decir(" ".join(omitidos) or tr("No se ha instalado nada."), True)
         return
-    estado = {"hechos": [], "reiniciar": False}
+    estado = {"hechos": omitidos, "reiniciar": False}
     while publicados is not None and app.pila and getattr(app.pila[-1], "es_componentes", False):
         app.cerrar(app.pila[-1])          # la lista (y la categoría) se rehacen al terminar, con lo que quede: no se vuelve a leer la de antes
 
@@ -268,8 +279,8 @@ def instalar(app, cuales, publicados=None):
         if R.necesita(cuales):
             def progreso(hecho, total):
                 tarea.estado = texto_progreso(hecho, total)
-            tarea.decir(tr("Este lote incluye voces. Primero se descarga y comprueba; después el juego se cierra, lo instala y vuelve a abrirse."))
-            estado["plan"] = R.preparar(cuales, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app))
+            tarea.decir(tr("Este lote incluye voces o música. Primero se descarga y comprueba; después el juego se cierra, lo instala y vuelve a abrirse."))
+            estado["plan"] = R.preparar(cuales, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app), _politicas_musica=politicas)
             return estado
         for i, c in enumerate(cuales, 1):
             if tarea.cancelada:
@@ -277,10 +288,13 @@ def instalar(app, cuales, publicados=None):
 
             def progreso(hecho, total, c=c, i=i):
                 tarea.estado = (tr("{i} de {n}, {nombre}: ").format(i=i, n=len(cuales), nombre=c.nombre) if len(cuales) > 1 else "") + texto_progreso(hecho, total)
-            frase = C.instalar(c, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app))
+            if E.activa() and MC.politica(c, politicas) == "conservar":
+                estado["hechos"].append(MC.aviso(c))
+                continue
+            frase = C.instalar(c, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app), _politicas_musica=politicas)
             registro.info("componentes", "Componente instalado", id=c.id, version=c.version)
             estado["hechos"].append(frase)
-            estado["reiniciar"] = estado["reiniciar"] or C.reinicio_necesario(c)
+            estado["reiniciar"] = estado["reiniciar"] or C.reinicio_necesario(c) or c.tipo in MC.TIPOS
             if c.tipo == "sonidos" and hasattr(app, "recargar_sonidos"):
                 estado["sonidos"] = True
         return estado

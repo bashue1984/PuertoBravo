@@ -701,8 +701,11 @@ class Conduccion:
         if not v.tag and not v.muerto:
             self.ultimo_veh = v
             self.veh_fuera = None                                # el que cuenta es el último del que te bajas
+            self.ultimo_veh_trabajo = None
             for d in self.mis_lejos:
                 d.pop("ultimo", None)
+        elif not v.muerto and getattr(v, "de_trabajo", False):   # el coche patrulla del turno y los demás que te prestan para trabajar (foro, 1.8.4): Mayúsculas L lo encuentra
+            self.ultimo_veh_trabajo = v
         self.sv_bajado(v)
         self.mt_al_bajar(v)                                      # te quitas el casco (motos.py)
         if not forzado:
@@ -879,12 +882,25 @@ class Conduccion:
                 return True
         return bool(self.trabajo and self.trabajo.get("tipo") == "carrera")
 
+    def piloto_en_ruta(self):
+        """¿Vas por los puntos de un paso de ruta de una misión, en vehículo? (1.8.4, foro: en La caja de la huelga y en
+        las demás misiones de repartir por varios sitios, el piloto se paraba en cada punto y había que pulsar otra vez la
+        Y. Los puntos de una ruta son un mismo paso: se pasa por ellos y se sigue.)"""
+        ms = self.mision
+        if not ms or self.j.veh is None:
+            return False
+        pasos = ms["def"].get("pasos") or []
+        if not 0 <= ms.get("paso", -1) < len(pasos):
+            return False
+        p = pasos[ms["paso"]]
+        return p.get("tipo") == "ruta" and ms.get("ruta_i", 0) < len(p.get("puntos") or [])
+
     def piloto_sigue_solo(self):
         """¿El destino nuevo es el siguiente de una carrera o de un trabajo con vehículo? Entonces el piloto no se para a
         preguntar (issue 62 era para las misiones y los desvíos): en una carrera, parar en un punto de control es perderla;
         y en el taxi, la ambulancia, el autobús o el reparto, el cliente o la parada siguiente esperan (foro, 1.8.1).
         En los trabajos se puede quitar en Opciones."""
-        if self.piloto_en_carrera():
+        if self.piloto_en_carrera() or self.piloto_en_ruta():
             return True
         t = self.trabajo
         if not t or not self.cfg["piloto_trabajos"] or self.j.veh is None:
@@ -906,19 +922,36 @@ class Conduccion:
                 return True, salta, carrera_sin_parar
         return salta or estilo == "prisa", salta, carrera_sin_parar
 
+    def destino_en_calzada(self, g):
+        """Adónde puede llegar de verdad un vehículo que va al destino g: el destino, o la calzada frente a él si el sitio
+        queda lejos de la calle (una fuente en mitad de la plaza, una escombrera, una playa). Un coche no sale de la
+        calzada: antes el piloto daba medias vueltas sin fin a treinta o cuarenta metros del sitio, y no llegaba nunca
+        (1.8.4, revisión de las misiones tras el foro). En el mar, volando, o siguiendo a alguien, el destino tal cual."""
+        dx, dy = g["dest"]
+        v = self.j.veh
+        if (v is None or g.get("sigue") is not None or self.mundo.tipo == "mar" or v.modelo.get("vuela") or v.modelo.get("barco")
+                or not hasattr(self.mundo, "plaza_en")):
+            return dx, dy
+        if g.get("_calzada_de") != (dx, dy):
+            cx, cy, _ = self.mundo.plaza_en(dx, dy)
+            g["_calzada_de"] = (dx, dy)
+            g["_calzada"] = (float(cx), float(cy)) if math.hypot(cx - dx, cy - dy) > 15 else (dx, dy)
+        return g["_calzada"]
+
     def _llegado_a(self, g):
-        """¿Está el vehículo en el destino g, o casi?"""
+        """¿Está el vehículo en el destino g, o casi? (Si el sitio queda lejos de la calle, en la calzada de enfrente.)"""
         v = self.j.veh
         if v is None or g is None or g.get("sigue") is not None:
             return False
-        return math.hypot(g["dest"][0] - v.x, g["dest"][1] - v.y) <= max(16.0, float(g.get("radio") or 16)) * 1.5
+        dx, dy = self.destino_en_calzada(g)
+        return math.hypot(dx - v.x, dy - v.y) <= max(16.0, float(g.get("radio") or 16)) * 1.5
 
     def _pilotar(self, v, dt, freno):
         """El piloto lleva los pedales: velocidad de ciudad, despacio al llegar y parado en rojo o con algo delante."""
         mo = v.modelo
         if getattr(v, "seco", False):                            # sin combustible no hay piloto que valga
             return
-        dx, dy = self.gps["dest"]
+        dx, dy = self.destino_en_calzada(self.gps)               # si el sitio queda lejos de la calle, se para en la calzada de enfrente
         dist = math.hypot(dx - v.x, dy - v.y)
         # El estilo que eliges (Opciones, o Mayúsculas Y al volante) manda siempre: normal va a velocidad de ciudad y para en
         # rojo aunque la misión o el trabajo vayan contra el reloj (antes, en una misión con tiempo, el piloto decía que iba
@@ -1170,7 +1203,9 @@ class Conduccion:
             v.vel = max(seguro if hueco > 0 else 0.0, v.vel - freno * 1.6 * dt)
         if v.vel < 0.5 and vel_o < 0.5:
             self.t_atasco = getattr(self, "t_atasco", 0.0) + dt
-            if self.t_atasco > 2.5 and not getattr(delante, "no_embestir", False) and self.t - getattr(self, "t_aviso_atasco", -99) > 25:
+            # con tu pareja o tu chófer al volante no puedes adelantar con la A: ese aviso no es para ti (1.8.4)
+            if self.t_atasco > 2.5 and not getattr(delante, "no_embestir", False) and self.t - getattr(self, "t_aviso_atasco", -99) > 25 \
+                    and not self.chofer_conduce():
                 self.t_aviso_atasco = self.t
                 self.decir(tr("Tráfico detenido delante. Espera, o mantén pulsada la A para adelantar por la izquierda."))
         else:
@@ -1384,7 +1419,11 @@ class Conduccion:
                 jdx, jdy = M.DIRS[jv.dir]
                 falta = (cx - jv.x) * jdx + (cy - jv.y) * jdy          # lo que te queda hasta el centro del cruce (negativo: ya pasado)
                 lado = abs((cx - jv.x) * jdy - (cy - jv.y) * jdx)
-                if lado < 10.0 and -10.0 < falta < 10.0 + max(0.0, jv.vel) * 0.8:   # dentro, o entrando lanzado
+                # Dentro, o entrando lanzado. Parado en la línea de parada (a unos ocho metros y medio del centro) no está
+                # cruzando: antes contaba como dentro, el otro esperaba en medio del cruce y tu piloto le cedía el paso a
+                # él, los dos parados hasta que el del tráfico se desvanecía (foro, 1.8.4: atascos eternos de pasajero).
+                entrando = jv.vel > 1.0 and falta < 10.0 + jv.vel * 0.8
+                if lado < 10.0 and -10.0 < falta and (falta < 7.0 or entrando):
                     return True
         return False
 
@@ -1696,6 +1735,8 @@ class Conduccion:
             if not j.veh and v.vel > 3 and d < 2.4 and self.t > v.t_choque and v.ia not in ("ambulancia", "bomberos") and getattr(self, "pasajero", None) is None:
                 v.t_choque = self.t + 1.5
                 VD.atropellar_jugador(self, v)                  # registra el descuento real antes del traslado al hospital
+        from . import atascos
+        atascos.paso(self, dt)                                   # quien lleva demasiado parado sin un semáforo delante sale del atasco (1.8.4)
 
     def _ia_patrulla(self, v, d, dt):
         j = self.j

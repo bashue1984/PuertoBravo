@@ -102,7 +102,8 @@ def turno_de(p):
     """La pantalla del turno de mecánico (en un taller ajeno) que tienes abierta, o None."""
     from .menus_taller import PantallaTaller
     for x in reversed(p.app.pila):
-        if isinstance(x, PantallaTaller) and x.turno.propio is None and x.turno.suelto is None and not x.turno.terminado:
+        if (isinstance(x, PantallaTaller) and x.turno.propio is None and x.turno.suelto is None and not x.turno.terminado
+                and getattr(x.turno, "modo", "normal") not in ("domicilio", "chapuza")):      # a domicilio no estás en un taller (1.8.4)
             return x
     return None
 

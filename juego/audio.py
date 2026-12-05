@@ -38,6 +38,12 @@ def apagar(x, corte=900.0):
 # Los sonidos que son señales de ayuda para orientarse: llevan su propio volumen, aparte del de su categoría.
 SENALES = ("baliza", "radar", "tono_", "loc_", "sonar", "lugar_", "semaforo", "cruce", "norte")
 
+# These recordings contain music even when a scene requests interface/ambience.
+# Keep horns, speech, news and location cues on their existing volume controls.
+SONIDOS_MUSICALES = frozenset(("radio_taller", "musica_local", "afinar_orquesta",
+    "concierto_rock", "concierto_pop", "flamenco_palmas", "musica_clasica",
+    "opera_aria", "organo", "amb_nc_jazz"))
+
 
 class Canal:
     """Un sonido en reproducción."""
@@ -103,6 +109,11 @@ class Canal:
 
 
 HOLGADO = False          # lo pone el juego al arrancar, según la opción Sonido holgado
+# Sonidos a la vez (1.8.4, foro: con un tiroteo grande, oleadas y tráfico, el audio se entrecortaba en un equipo modesto).
+# Por grado: (los que se admiten de un sonido cualquiera, de uno importante, de una señal de orientación; y cuántos se
+# mezclan de verdad en cada trozo con el motor clásico, los más fuertes: los demás siguen su curso en silencio).
+LIMITES = {"normal": (52, 56, 60, 0), "reducido": (32, 36, 40, 24), "minimo": (20, 24, 28, 14)}
+IMPORTANTES = ("sirena", "explosion", "disparo_", "latido", "_voz", "voz_", "grito", "aviso")
 VIGILAR_CADA = 1.5       # segundos entre cada mirada a la salida de sonido
 CORTE = 1.5              # sin que la salida pida sonido en este tiempo, se ha cortado (auriculares desconectados)
 
@@ -155,6 +166,7 @@ class Mezclador:
         self.duck = 1.0             # cuánto están bajados ahora mismo (1 = nada)
         self.duck_hasta = 0.0
         self.tono_mundo = 1.0       # multiplica el tono de todos los sonidos del mundo (efectos de sustancias)
+        self.limites = LIMITES["normal"]
         self.stream = None
         self.error = None
         if dispositivo:
@@ -218,6 +230,10 @@ class Mezclador:
                 registro.aviso("sonido", "No se pudo abrir la salida de sonido con esta configuración", error=e, bloque=tam, exclusivo=bool(extra))
 
     # ---------------------------------------------------------------- sonidos
+    def poner_limite(self, grado):
+        """Cuántos sonidos a la vez (Opciones, Sonido): normal, reducido o mínimo, para equipos modestos."""
+        self.limites = LIMITES.get(grado, LIMITES["normal"])
+
     def registrar(self, nombre, datos):
         banco = self.datos_tomas if isinstance(nombre, tuple) else self.sonidos
         banco[nombre] = np.ascontiguousarray(datos, dtype=np.float32)
@@ -301,6 +317,9 @@ class Mezclador:
 
     def sonar(self, nombre, vol=1.0, tono=1.0, bucle=False, xy=None, pan=0.0,
               ref=5.0, maxd=70.0, cat="efectos", toma=None, reflejo=False):
+        original = nombre.removesuffix("_interior").removesuffix("_lejos")
+        if original in SONIDOS_MUSICALES:
+            cat = "musica"
         c = Canal()
         # Los bucles conservan la misma toma al reanudarse.
         muestra = nombre
@@ -322,15 +341,24 @@ class Mezclador:
         c.protegido = c.senal or protegido(nombre)
         c.reflejo = reflejo
         with self._lock:
-            importante = nombre.startswith(("sirena", "explosion", "disparo_", "latido"))
-            limite = 60 if c.protegido else 56 if importante else 52
+            importante = nombre.startswith(IMPORTANTES)
+            normal_, importante_, protegido_ = self.limites[:3]
+            limite = protegido_ if c.protegido else importante_ if importante else normal_
             ocupados = sum(not v.fin for v in self.canales)
             if ocupados >= limite and not bucle and cat != "interfaz":
-                # una señal de orientación nunca se quita para hacer sitio a otra cosa
-                candidatos = (v for v in self.canales if not v.fin and not v.bucle and not v.protegido
-                              and v.cat != "interfaz" and (c.protegido or v.cat == "ambiente"))
-                menor = min(candidatos, key=lambda v: max(v.gl_obj, v.gr_obj), default=None)
-                if menor is None or not (c.protegido or importante):
+                # Sitio por prioridad: una señal de orientación nunca se quita; la señal quita lo que sea, lo importante
+                # (disparos, explosiones, sirenas, voces) quita el ambiente o un efecto corriente, y un sonido corriente
+                # solo quita uno que ya casi no se oye. Siempre el que menos se oye.
+                def cede(v):
+                    if v.fin or v.bucle or v.protegido or v.cat == "interfaz":
+                        return False
+                    if c.protegido:
+                        return True
+                    if importante:
+                        return v.cat == "ambiente" or not v.nombre.startswith(IMPORTANTES)
+                    return max(v.gl_obj, v.gr_obj) < .03
+                menor = min((v for v in self.canales if cede(v)), key=lambda v: max(v.gl_obj, v.gr_obj), default=None)
+                if menor is None:
                     c.fin = True
                     return c
                 menor.fin = True
@@ -525,8 +553,19 @@ class Mezclador:
         with self._lock:
             lista = list(self.canales)
         rampa = self._ar[:n].astype(np.float32) / max(1, n)
+        callados = self._sobran(lista)
         for c in lista:
             if c.fin:
+                continue
+            if c in callados:
+                # Hay más de los que el equipo puede mezclar (Sonidos a la vez): los que menos se oyen siguen su curso
+                # sin sonar este trozo, como los que están demasiado lejos.
+                c.pos += n * (c.rate * self.tono_mundo if c.cat in ("efectos", "ambiente") else c.rate)
+                if c.bucle:
+                    c.pos %= c.largo
+                elif c.pos >= c.largo:
+                    c.fin = True
+                c.gl = c.gr = 0.0
                 continue
             if self.pausar_canal(c) and not c.parando:
                 continue
@@ -600,6 +639,20 @@ class Mezclador:
             mix[:, 1] = m
         np.tanh(mix, out=mix)
         return mix
+
+    def _sobran(self, lista):
+        """Los canales que no se mezclan en este trozo: los que menos se oyen, si hay más de los que deja el grado de
+        Sonidos a la vez. Nunca una señal de orientación, la interfaz ni una voz."""
+        tope = self.limites[3] if len(self.limites) > 3 else 0
+        if not tope:
+            return ()
+        oidos = [c for c in lista if not c.fin and (c.gl_obj > 1e-4 or c.gr_obj > 1e-4 or c.gl > 1e-4 or c.gr > 1e-4)]
+        if len(oidos) <= tope:
+            return ()
+        fijos = [c for c in oidos if c.protegido or c.cat == "interfaz" or c.grupo == "dialogo"]
+        resto = sorted((c for c in oidos if not (c.protegido or c.cat == "interfaz" or c.grupo == "dialogo")),
+                       key=lambda c: max(c.gl_obj, c.gr_obj), reverse=True)
+        return set(resto[max(0, tope - len(fijos)):])
 
     def _cb(self, salida, frames, tiempo, estado):
         self._t_cb = time.monotonic()

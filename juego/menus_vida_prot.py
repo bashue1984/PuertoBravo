@@ -674,6 +674,9 @@ class _JuegoConsola:
 
     def ayuda(self):
         from . import ayuda as A
+        md = getattr(self.app, "mando", None)
+        if md is not None:                                       # con mando, cada tecla dicha con su botón (1.8.4)
+            return md.lineas_teclas(A.TECLAS_CONSOLA, __import__("juego.mando", fromlist=["x"]).PANTALLA)
         return ". ".join(f"{t}: {q}" for t, q in A.TECLAS_CONSOLA) + "."
 
     def acabar(self, salir=False):

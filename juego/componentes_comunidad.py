@@ -8,6 +8,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
 import urllib.parse
@@ -15,12 +16,13 @@ import urllib.request
 import uuid
 import zipfile
 
-from . import actualizador as A, edicion_comunidad as E, rutas
+from . import actualizador as A, edicion_comunidad as E, rutas, musica_componentes as MC
 from .i18n import tr
 
 BASE = "componentes_base_comunidad.json"
 ESTADO = "componentes_bases_comunidad.json"
 MAX_JSON = 1024 * 1024
+MAX_CATALOGO_JSON = 16 * 1024 * 1024
 _AUSENTE = object()
 
 
@@ -88,6 +90,7 @@ def consultar(abrir=None):
             for d in m.get("componentes") or []:
                 try:
                     c = C.Componente(d, url, nombre, origen=origen)
+                    MC.validar_origen(c.tipo, origen)
                     c._componente_firmado = (copy.deepcopy(m), url, nombre, origen)
                     if c.id not in todos or c.version > todos[c.id].version:
                         todos[c.id] = c
@@ -110,6 +113,7 @@ def _comprobar(c):
         if len(filas) != 1:
             raise ValueError()
         otro = C.Componente(filas[0], url, fuente, origen=origen)
+        MC.validar_origen(otro.tipo, origen)
         if any(getattr(c, k) != getattr(otro, k) for k in ("id", "tipo", "version", "archivo", "sha256", "tamano", "urls", "borra", "requiere")):
             raise ValueError()
         return origen
@@ -147,9 +151,15 @@ def _sha(datos):
     return hashlib.sha256(datos).hexdigest()
 
 
-def _fila(datos):
+def _limite_json(rel=""):
+    # Los catálogos reales ya superan 1 MiB. Solo esta ruta de idioma obtiene
+    # el límite mayor; manifiestos, mods y otros JSON conservan sus límites.
+    return MAX_CATALOGO_JSON if re.fullmatch(r"data/idiomas/[a-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})?/textos\.json", rel) else MAX_JSON
+
+
+def _fila(datos, rel=""):
     d = {"sha256": _sha(datos)}
-    if len(datos) <= MAX_JSON:
+    if len(datos) <= _limite_json(rel):
         try:
             obj = json.loads(datos)
             if isinstance(obj, dict):
@@ -159,12 +169,12 @@ def _fila(datos):
     return d
 
 
-def _fila_archivo(ruta):
+def _fila_archivo(ruta, rel=""):
     ruta = _ruta_fs(ruta)
     d = {"sha256": A.sha256_de(ruta)}
-    if os.path.getsize(ruta) <= MAX_JSON:
+    if os.path.getsize(ruta) <= _limite_json(rel):
         with open(ruta, "rb") as f:
-            d = _fila(f.read())
+            d = _fila(f.read(), rel)
     return d
 
 
@@ -236,9 +246,13 @@ def _copiar(destino, origen):
             os.remove(temporal)
 
 
-def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None):
+def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None, *, _politicas_musica=None, _raiz_politicas=None):
     from . import componentes as C
     origen = _comprobar(c)
+    politica = MC.politica(c, _politicas_musica, _raiz_politicas)
+    if politica == "conservar":
+        return MC.aviso(c)
+    elegidas = MC.leer(raiz=_raiz_politicas) if _politicas_musica is None else _politicas_musica
     if _archivo is not None:
         C._reinicio_archivo(c, _archivo)
     if cancelado and cancelado():
@@ -249,10 +263,23 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None):
                                   progreso, cancelado, abrir or _abridor(origen))
     E.sin_enlaces(_ruta_fs(rutas.base()))
     base, cambios = _leer(BASE), _leer(ESTADO)
-    base.update(cambios)
+    for rel, fila in cambios.items():
+        previa = base.get(rel)
+        # Un recibo anterior puede guardar solo la huella de un catálogo grande.
+        # Recupera su JSON de serie únicamente si describe exactamente esos bytes.
+        if (isinstance(fila, dict) and "json" not in fila and isinstance(previa, dict)
+                and previa.get("sha256") and fila.get("sha256") == previa["sha256"]
+                and isinstance(previa.get("json"), dict)):
+            fila = dict(fila, json=previa["json"])
+        base[rel] = fila
     raiz = os.path.realpath(rutas.base())
     conflictos, recibo, temporales = [], [], []
     carpeta_conflictos = os.path.join(A.carpeta_trabajo(), "componentes_conflictos", hashlib.sha256(c.id.encode()).hexdigest(), str(c.version))
+    carpeta_respaldo = os.path.join(A.carpeta_trabajo(), "musica_respaldo", hashlib.sha256(c.id.encode()).hexdigest(), str(uuid.uuid4()))
+    respaldos = []
+    def respaldar(rel, r):
+        _copiar(os.path.join(carpeta_respaldo, *rel.split("/")), r)
+        respaldos.append(rel)
     def destino(rel):
         r = _ruta_fs(os.path.join(raiz, *rel.split("/")))
         return C._desactivado(r) if os.path.isfile(C._desactivado(r)) and not os.path.exists(r) else r
@@ -261,6 +288,8 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None):
         if propuesta is not None:
             _copiar(os.path.join(carpeta_conflictos, *rel.split("/")), propuesta)
     try:
+        if MC.politica(c, elegidas, _raiz_politicas) != politica:
+            return MC.aviso(c)
         with zipfile.ZipFile(archivo) as z:
             miembros = C._comprobar_zip(z, c.tipo)
             if sum(m.file_size for m in miembros) > A.MAX_EXPANDIDO:
@@ -277,6 +306,8 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None):
             for m, rel in archivos:
                 if cancelado and cancelado():
                     raise A.Cancelado(tr("Descarga cancelada."))
+                if MC.politica(c, elegidas, _raiz_politicas) != politica:
+                    raise A.Cancelado(tr("La política de música ha cambiado; se detiene este componente."))
                 r = destino(rel)
                 recibo.append(rel)
                 previo = base.get(rel, {})
@@ -287,20 +318,27 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None):
                     with z.open(m) as entrada:
                         shutil.copyfileobj(entrada, salida, 1024 * 1024)
                 try:
-                    nueva = _fila_archivo(propuesta)
+                    nueva = _fila_archivo(propuesta, rel)
+                    if politica and (previo.get("privado") or os.path.exists(r) and not previo.get("sha256")):
+                        nueva["privado"] = True
                     if not os.path.exists(r):
                         _copiar(r, propuesta)
                     else:
                         actual = A.sha256_de(r)
                         if actual != nueva["sha256"]:
-                            if reparar:
+                            if nueva.get("privado"):
+                                conflicto(rel, propuesta)
+                            elif politica == "reemplazar" and previo.get("sha256"):
+                                respaldar(rel, r)
+                                _copiar(r, propuesta)
+                            elif reparar:
                                 conflicto(rel, propuesta)
                             elif actual == previo.get("sha256"):
                                 _copiar(r, propuesta)
                             elif nueva["sha256"] != previo.get("sha256"):
                                 fusion = None
                                 if (isinstance(previo.get("json"), dict) and isinstance(nueva.get("json"), dict)
-                                        and os.path.getsize(r) <= MAX_JSON):
+                                        and os.path.getsize(r) <= _limite_json(rel)):
                                     try:
                                         with open(r, encoding="utf-8") as f:
                                             fusion, choque = _mezclar(previo["json"], json.load(f), nueva["json"])
@@ -315,11 +353,18 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None):
                     cambios[rel] = nueva
                 finally:
                     A._quitar(propuesta)
-            for rel in (() if reparar else borrar):
+            for rel in (() if reparar and politica != "reemplazar" else borrar):
+                if MC.politica(c, elegidas, _raiz_politicas) != politica:
+                    raise A.Cancelado(tr("La política de música ha cambiado; se detiene este componente."))
                 r, previo = destino(rel), base.get(rel, {})
                 E.sin_enlaces(r)
                 if os.path.isfile(r):
-                    if isinstance(previo, dict) and A.sha256_de(r) == previo.get("sha256"):
+                    if politica and isinstance(previo, dict) and previo.get("privado"):
+                        conflicto(rel)
+                    elif isinstance(previo, dict) and previo.get("sha256") and politica == "reemplazar":
+                        respaldar(rel, r)
+                        os.remove(r)
+                    elif isinstance(previo, dict) and A.sha256_de(r) == previo.get("sha256"):
                         os.remove(r)
                     else:
                         conflicto(rel)
@@ -339,4 +384,6 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None):
     mensaje = tr("{nombre} instalado, versión {version}.").format(nombre=c.nombre, version=c.version)
     if conflictos:
         mensaje += " " + tr("Se han conservado {n} archivos con cambios locales. Las propuestas y el informe están en data/actualizacion/componentes_conflictos.").format(n=len(conflictos))
+    if respaldos:
+        mensaje += " " + tr("Las copias anteriores de {n} archivos están en data/actualizacion/musica_respaldo.").format(n=len(respaldos))
     return mensaje

@@ -1354,10 +1354,10 @@ def test_un_aviso_de_robo_dar_el_alto_reducir_y_detener(robot, datos_de_serie):
     _armar(p)
     p._ruido_disparo(*p.pos())
     assert j.puntos_busqueda == 0 and j.policia.get("apercibimientos", 0) == 0
-    # dar el alto con la H: aquí obedece
+    # dar el alto con la P: aquí obedece
     AG.AJ.n["alto_prob"] = 100
     j.x, j.y = p.mundo.punto_libre(s.x + 3, s.y)
-    robot.tecla(pygame.K_h)
+    robot.tecla(pygame.K_p)
     assert all(x.rendido and not x.hostil for x in a["sospechosos"] if x.dist(j.x, j.y) < 18)
     assert any(f in _todo(robot) for f in AG.AJ.lista("frases_alto"))
     for x in list(a["sospechosos"]):                               # y a quien no, se le reduce: se rinde en vez de caer
@@ -1431,17 +1431,17 @@ def test_una_pelea_se_separa_dando_el_alto(robot, datos_de_serie):
     assert a["fase"] == "pelea" and len(a["sospechosos"]) == 2 and "golpe" in son and all(not s.hostil for s in a["sospechosos"])
     AG.AJ.n["pelea_alto_prob"] = 100
     dinero = j.dinero
-    robot.tecla(pygame.K_h)
+    robot.tecla(pygame.K_p)
     assert p.trabajo["aviso"] is None and j.dinero > dinero and any(f in _todo(robot) for f in AG.AJ.lista("frases_pelea_calma"))
     # la otra manera: uno se revuelve, y hay que reducirle
     AG.AJ.n["pelea_alto_prob"] = 0
     a = _aviso(robot, p)
     _a(p, a["lugar"], 6.0)
     robot.frames(10)
-    robot.tecla(pygame.K_h)
+    robot.tecla(pygame.K_p)
     assert a["fase"] == "pelea"                                    # dar voces seguidas no sirve: entre un alto y otro pasan unos segundos
     robot.frames(140)
-    robot.tecla(pygame.K_h)
+    robot.tecla(pygame.K_p)
     assert a["fase"] == "actuar" and len(a["sospechosos"]) == 1 and a["sospechosos"][0].hostil
     s = a["sospechosos"][0]
     p.danar_persona(s, s.salud * 0.9)
@@ -1548,6 +1548,7 @@ def test_una_persecucion(robot, datos_de_serie):
 def test_delinquir_de_servicio_cuesta_la_placa(robot, datos_de_serie):
     p = _agente(robot)
     p.cfg["policia_tope"] = "expulsion"       # desde la 1.8.3 lo normal es una suspensión; aquí se prueba la expulsión
+    p.cfg["policia_rigor"] = "estricto"       # desde la 1.8.4, un mismo lance cuenta una vez; aquí, cada falta aparte, como antes
     j = p.j
     com = p.lugares["comisaria"]
     assert p.ingresar_policia() and p.empezar_turno(com)
@@ -1595,7 +1596,7 @@ def test_ascensos_y_rangos(robot, datos_de_serie):
     a = _aviso(robot, p)
     _a(p, a["lugar"], 6.0)
     robot.frames(10)
-    robot.tecla(pygame.K_h)
+    robot.tecla(pygame.K_p)
     assert j.stats["serv_policia"] == cada and p.rango_policia() == 1 and p.rango_policia_txt() == "agente de policía"
     assert "scenso" in _todo(robot) or "ascienden" in _todo(robot)
     from juego import menus_vida

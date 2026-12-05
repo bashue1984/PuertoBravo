@@ -312,7 +312,8 @@ ESQUEMAS = {
         c("tienda", tr("Tipos de lugar donde se compra"), "textos", tr("Uno por línea: ropa.")),
         c("robar_en", tr("Tipos de lugar o lugares de cuyo vestuario se coge"), "textos", tr("Uno por línea.")),
         c("abre", tr("Tipos de lugar donde pega"), "textos", tr("Uno por línea: ahí suena su puerta de servicio y vale para el plan disfrazado.")),
-        c("calan", tr("Quien te puede calar"), "textos", tr("Uno por línea, con su artículo: el encargado, la encargada."))]},
+        c("calan", tr("Quien te puede calar"), "textos", tr("Uno por línea, con su artículo: el encargado, la encargada.")),
+        c("policia", tr("Es un disfraz de policía"), "si_no", tr("Engaña de lejos a la gente de la calle, pero los agentes de cerca lo calan y es un delito llevarlo delante de ellos (opción «Disfraz de policía»)."))]},
     "ajuste_duelos_navaja": {"titulo": tr("Duelos a navaja: números y frases"), "resumen": lambda d: tr("{s} segundos para parar").format(s=d.get("ventana", 0.9)),
                              "campos": _campos(duelos.AJ, _NUM_DUE, _FR_DUE, _LI_DUE, enteros=_ENT_DUE)},
     "rival_navaja": {"titulo": tr("Rival a navaja"), "resumen": lambda d: tr("{n}, {a}").format(n=d.get("nombre", "?"), a=d.get("apodo", "")), "campos": [

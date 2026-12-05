@@ -89,6 +89,8 @@ def ampliar_menu(menu, clave, generar):
 class Menu:
     pausa_mundo = True
     antes = None                           # una frase que se dice una sola vez, delante del título, al volver a este menú
+    margen_espacio = 0.0                   # segundos tras abrirse en que el Espacio no elige: el menú que sale en pleno tiroteo (1.8.4, foro)
+    _abierto = 0.0
 
     def __init__(self, app, titulo, opciones, al_cerrar=None, escapable=True, intro=None):
         self.app = app
@@ -167,6 +169,8 @@ class Menu:
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
             if not self.opciones:
                 return
+            if k == pygame.K_SPACE and self._abierto < self.margen_espacio:
+                return                                           # el Espacio venía de disparar: no elige nada sin querer
             o = self.opciones[self.i]
             if o.accion:
                 if not o.callado:
@@ -217,7 +221,8 @@ class Menu:
                         break
 
     def actualizar(self, dt):
-        pass
+        if self.margen_espacio:
+            self._abierto += dt
 
     def cerrado(self):
         if self.al_cerrar:
@@ -225,48 +230,131 @@ class Menu:
 
 
 class Dialogo:
-    """Escena de texto: Intro avanza, flecha arriba repite, Escape la salta entera."""
-    pausa_mundo = True
+    """Escena de texto: Intro avanza, flecha arriba repite, Escape la salta entera.
 
-    def __init__(self, app, lineas, al_terminar=None, voces=None):
+    Seguida (1.8.4, foro; opción «Reproducir los diálogos seguidos hasta el final»): con las voces grabadas, cada frase
+    empieza sola al acabar la anterior, sin el sonido de aviso de cada frase, como una película. Una frase sin grabar
+    también sigue sola si la dice la voz de Windows, porque se sabe cuándo acaba; si la lee el lector de pantalla, espera
+    a Intro, porque eso no se puede saber. Espacio para o sigue; las demás teclas hacen lo de siempre.
+
+    Mientras está abierta, la frase que suena es la que sale en la ventana (app.subtitulo), aunque lleguen otros mensajes
+    al historial."""
+    pausa_mundo = True
+    PAUSA = 0.35                        # segundos de silencio entre una frase y la siguiente, seguida
+    SAPI_ESPERA = 1.5                   # si la voz de Windows no ha empezado a hablar en este rato, la frase se da por dicha
+
+    def __init__(self, app, lineas, al_terminar=None, voces=None, escena=False):
         self.app = app
         self.lineas = [tuple(l) for l in lineas]
         self.i = 0
         self.al_terminar = al_terminar
         self.primera = True
         self.voces = voces              # una grabación por frase, o None donde no hay
+        self.escena = escena or bool(voces)      # una escena de la historia (misiones, tutoriales): puede ir seguida
         self.canal = None
+        self.pausado = False
+        self._como = ""                 # cómo suena la frase de ahora: «grabada», «sapi» o «lector»
+        self._t = 0.0                   # tiempo desde que empezó a sonar
+        self._hueco = 0.0               # silencio tras acabar, antes de la siguiente
+        self._sapi_hablo = False
+
+    def seguida(self):
+        """¿Va sola, frase tras frase? Con la opción, y con voces grabadas o con la voz de Windows en una escena."""
+        cfg = self.app.cfg
+        try:
+            if not (cfg["voces_grabadas"] and cfg["voces_seguidas"]):
+                return False
+        except (KeyError, TypeError):
+            return False
+        return bool(self.voces) or (self.escena and bool(getattr(self.app.voz, "sapi", False)))
 
     def _callar_voz(self):
         if self.canal is not None:
             self.canal.parar()
             self.canal = None
 
+    def _subtitulo(self, frase):
+        """La frase que suena, para la ventana del juego (y la de baja visión), como unos subtítulos."""
+        from . import genero, palabras
+        try:
+            self.app.subtitulo = (self, palabras.pulir(genero.resolver(str(frase))))
+        except Exception:
+            self.app.subtitulo = (self, str(frase))
+
     def _decir(self):
         quien, texto = self.lineas[self.i]
         self._callar_voz()
-        self.app.son("dialogo")
+        seguida = self.seguida()
+        if not seguida or self.primera:
+            self.app.son("dialogo")              # seguida, solo al empezar: después las frases van sin aviso
         extra = ""
         if self.primera:
-            extra = tr(" Pulsa Intro para continuar.")
+            extra = tr(" Sigue sola: Espacio la para y Escape salta la escena.") if seguida else tr(" Pulsa Intro para continuar.")
             self.primera = False
-        frase = (texto if quien in ("Narrador", tr("Narrador")) else f"{quien}: {texto}") + extra
+        original = texto if quien in ("Narrador", tr("Narrador")) else f"{quien}: {texto}"
         md = getattr(self.app, "mando", None)
-        original = frase
-        if md is not None:
-            frase = md.textos(frase)                 # con mando: «pulsa Q» se dice con el botón que hace lo mismo
         from . import teclado
-        frase = teclado.textos(self.app.cfg, frase)  # y con tus teclas, si has cambiado alguna
+
+        def teclas(t):
+            if md is not None:
+                t = md.textos(t)                     # con mando: «pulsa Q» se dice con el botón que hace lo mismo
+            return teclado.textos(self.app.cfg, t)   # y con tus teclas, si has cambiado alguna
+        dicha = teclas(original)
+        frase = dicha + (teclas(extra) if extra else "")
         grabada = self.voces[self.i] if self.voces and self.i < len(self.voces) else None
-        if frase != original:
+        if dicha != original:
             grabada = None                           # la grabación nombra la tecla: esta frase la lee el lector, con el botón
+        self._subtitulo(frase)
+        self._t, self._hueco, self._sapi_hablo = 0.0, 0.0, False
         if grabada and self.app.cfg["voces_grabadas"]:
             from . import voces
             self.canal = voces.sonar(self.app, grabada)
             if self.canal is not None:
-                self.app.voz.mostrar(frase)          # la voz es la grabación; el texto va al braille y al historial
+                self._como = "grabada"
+                if voces.leer_subtitulo(self.app.cfg, grabada):
+                    self.app.decir(frase, True)      # el doblaje y, con la opción, el texto también con tu lector (1.8.4, foro)
+                else:
+                    self.app.voz.mostrar(frase)      # la voz es la grabación; el texto va al braille y al historial
                 return
+        self._como = "sapi" if getattr(self.app.voz, "sapi", False) else "lector"
         self.app.decir(frase, True)
+
+    def _sapi_hablando(self):
+        f = getattr(self.app.voz, "hablando", None)
+        try:
+            return f() if f is not None else None
+        except Exception:
+            return None
+
+    def _acabada(self):
+        """¿Ha acabado de sonar la frase de ahora? None si no se puede saber (la lee el lector de pantalla)."""
+        if self._como == "grabada":
+            if self.canal is not None and self.canal.activo:
+                return False
+            if getattr(self.app.voz, "sapi", False) and self._sapi_hablando():
+                return False                         # la voz de Windows aún lee el subtítulo
+            return True
+        if self._como == "sapi":
+            habla = self._sapi_hablando()
+            if habla is None:
+                return None
+            if habla:
+                self._sapi_hablo = True
+                return False
+            return self._sapi_hablo or self._t >= self.SAPI_ESPERA
+        return None
+
+    def _pausar(self, decir=True):
+        self.pausado = not self.pausado
+        if self.pausado:
+            self._callar_voz()
+            self.app.voz.callar()
+            if decir:
+                self.app.son("menu_atras")
+                self.app.decir(tr("Escena parada. Espacio o Intro sigue, flecha arriba repite la frase y Escape salta la escena."), True, guardar=False)
+        else:
+            self.app.son("menu_ok")
+            self._decir()
 
     def al_entrar(self):
         if self.i < len(self.lineas):
@@ -276,26 +364,43 @@ class Dialogo:
 
     def _fin(self):
         self._callar_voz()
+        if getattr(self.app, "subtitulo", None) and self.app.subtitulo[0] is self:
+            self.app.subtitulo = None
         self.app.cerrar(self)
 
     def cerrado(self):
         self._callar_voz()
+        if getattr(self.app, "subtitulo", None) and self.app.subtitulo[0] is self:
+            self.app.subtitulo = None
         if self.al_terminar:
             f = self.al_terminar
             self.al_terminar = None
             f()
 
+    def _siguiente(self):
+        self.i += 1
+        if self.i >= len(self.lineas):
+            self._fin()
+        else:
+            self._decir()
+
     def tecla(self, ev):
         k = ev.key
-        if k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE, pygame.K_DOWN, pygame.K_RIGHT):
-            self.i += 1
-            if self.i >= len(self.lineas):
-                self._fin()
-            else:
-                self._decir()
+        if k == pygame.K_SPACE and self.seguida():
+            self._pausar()
+        elif k == pygame.K_F1:
+            if self.seguida() and not self.pausado:
+                self._pausar(decir=False)
+            self.app.decir(tr("Intro o flecha abajo, la frase siguiente. Flecha arriba la repite y flecha izquierda vuelve a la anterior. Escape salta la escena.")
+                           + (tr(" Las frases siguen solas: Espacio para o sigue.") if self.seguida() else ""), True, guardar=False)
+        elif k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE, pygame.K_DOWN, pygame.K_RIGHT):
+            self.pausado = False
+            self._siguiente()
         elif k in (pygame.K_UP, pygame.K_r, pygame.K_PERIOD):
+            self.pausado = False
             self._decir()
         elif k == pygame.K_LEFT:
+            self.pausado = False
             self.i = max(0, self.i - 1)
             self._decir()
         elif k == pygame.K_ESCAPE:
@@ -311,7 +416,15 @@ class Dialogo:
             self.app.voz.repasar(1)
 
     def actualizar(self, dt):
-        pass
+        if self.pausado or self.i >= len(self.lineas) or not self.app.pila or self.app.pila[-1] is not self or not self.seguida():
+            return
+        self._t += dt
+        acabada = self._acabada()
+        if not acabada:                          # sigue sonando, o la lee el lector y espera a Intro
+            return
+        self._hueco += dt
+        if self._hueco >= self.PAUSA:
+            self._siguiente()
 
 
 class EntradaTexto:
@@ -365,7 +478,7 @@ class EntradaTexto:
     def ayuda_mando(self):
         """Cómo se escribe con el mando, con los nombres de sus botones."""
         md = self._con_mando()
-        n = md.nombre_boton if md else (lambda b: {"a": tr("A o Equis"), "b": tr("B o Círculo"), "x": tr("X o Cuadrado"), "y": tr("Y o Triángulo"), "lb": tr("LB o L1"), "rb": tr("RB o R1")}[b])
+        n = md.nombre_boton if md else __import__("juego.mando", fromlist=["x"]).boton_txt      # sin mando: «A o Equis», o la nomenclatura elegida
         return (tr('Con el mando: cruceta arriba y abajo recorren las letras, cruceta derecha escribe la letra elegida y cruceta izquierda borra la última. {n} pone un espacio. {n2} cambia entre minúsculas, mayúsculas, números y signos. ').format(n=(n('lb')), n2=(n('rb')))
                 + (tr('{n} pasa por las propuestas. ').format(n=(n('x'))) if self.propuestas() else "")
                 + tr('{n} lee lo escrito. {n2} acepta y {n3} cancela.').format(n=(n('y')), n2=(n('a')), n3=(n('b'))))

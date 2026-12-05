@@ -184,6 +184,12 @@
       "frases_cita_sin_temporada": [
         "Esta temporada ya no le quedan partidos en casa al Atlético. Cuando empiece la siguiente, podréis ir juntos."
       ],
+      "frases_cita_ya_no_da_tiempo": [
+        "El partido de hoy en el Municipal es {cuando}, y ya no da tiempo a quedar en la puerta. Si {n} está contigo, id ya al estadio, que todavía se puede entrar; si no, el próximo en casa es {proximo}."
+      ],
+      "frases_cita_trabaja": [
+        "El Atlético juega en casa {cuando}, pero a esa hora {n} trabaja. Mira si libra otro día de partido o id al siguiente."
+      ],
       "frases_radio_gana": [
         "El Atlético Bravo gana {goles} al {rival} y es {puesto} en {liga}.",
         "Victoria del Atlético Bravo ante el {rival}, {goles}. La afición ya se ve en la categoría de arriba."
@@ -463,6 +469,9 @@
       "frases_cerrada": [
         "La universidad está cerrada a estas horas. Abre a las {abre}."
       ],
+      "frases_fuera_horario": [
+        "Ahora no hay clase. Se puede entrar a clase de lunes a viernes, de {desde} a {ultima}: la última empieza a las {ultima} y acaba a las {acaba}."
+      ],
       "frases_clase_entra": [
         "Suena el timbre. Entras en el aula y te sientas. {profesor} deja sus papeles en la mesa: «Seguimos con {asignatura}».",
         "El aula se va llenando. {profesor} llega puntual, borra la pizarra y empieza sin preámbulos: hoy, {asignatura}."
@@ -628,6 +637,60 @@
           ],
           "correcta": 0
         }
+      ],
+      "temas": [
+        {
+          "asignatura": "Contabilidad",
+          "lecciones": [
+            "{profesor} explica la partida doble: «Cada operación se apunta dos veces, en el debe de una cuenta y en el haber de otra. Por eso el balance siempre cuadra».",
+            "{profesor} escribe la ecuación del balance: «El activo es igual al pasivo más el patrimonio neto. Lo que tenéis es lo que debéis más lo que es vuestro de verdad».",
+            "{profesor} distingue gasto e inversión: «La gasolina de la furgoneta es un gasto del año. La furgoneta es una inversión que se va gastando poco a poco: eso es la amortización».",
+            "{profesor} habla del principio de devengo: «Una venta cuenta el día que se hace, no el día que os pagan. Si no, la cuenta de resultados os engaña».",
+            "{profesor} saca una factura de la lonja: «Base imponible, impuesto y total. El impuesto que cobráis al cliente no es vuestro: lo guardáis para pagarlo a Hacienda».",
+            "{profesor} explica la cuenta de pérdidas y ganancias: «Ingresos menos gastos del periodo. Si sale en negativo, el negocio ha perdido dinero aunque la caja esté llena».",
+            "{profesor} habla de las existencias: «La mercancía que aún no habéis vendido no es un gasto todavía. Está en el activo hasta que sale por la puerta».",
+            "{profesor} explica la conciliación bancaria: «Cada mes se compara lo que dice el banco con lo que dicen vuestros libros. Las diferencias se explican una a una, sin dejar ninguna»."
+          ]
+        },
+        {
+          "asignatura": "Marketing",
+          "lecciones": [
+            "{profesor} presenta las cuatro pes: «Producto, precio, distribución y promoción. Si una falla, las otras tres no la salvan».",
+            "{profesor} habla de la segmentación: «No le vendéis a todo el mundo. Elegid a quién, conocedle mejor que nadie y habladle a él».",
+            "{profesor} explica el posicionamiento: «Es el hueco que ocupáis en la cabeza del cliente: lo más barato, lo de más calidad, lo de toda la vida... Pero uno, y claro».",
+            "{profesor} pone un ejemplo de precio psicológico: «Nueve con noventa y nueve parece mucho menos que diez. No es lógico, pero funciona».",
+            "{profesor} habla de la fidelización: «Conseguir un cliente nuevo cuesta varias veces más que conservar uno. Cuidad a los que ya vienen».",
+            "{profesor} explica el ciclo de vida del producto: «Introducción, crecimiento, madurez y declive. En cada fase se vende de una manera distinta».",
+            "{profesor} enseña a hacer un estudio de mercado: «Antes de abrir la heladería, preguntad, contad cuánta gente pasa por la calle y mirad qué hace la competencia».",
+            "{profesor} habla del boca a boca: «Un cliente contento se lo cuenta a unos pocos; uno enfadado, a muchos. Y hoy, además, lo escribe en internet»."
+          ]
+        },
+        {
+          "asignatura": "Finanzas",
+          "lecciones": [
+            "{profesor} explica el interés compuesto: «Los intereses que no sacáis generan más intereses. Con tiempo, es la fuerza más tranquila y más poderosa de las finanzas».",
+            "{profesor} habla del valor del dinero en el tiempo: «Cien euros hoy valen más que cien euros dentro de un año: los de hoy se pueden invertir, y la inflación se come los de mañana».",
+            "{profesor} distingue riesgo y rentabilidad: «Quien os prometa mucha rentabilidad sin ningún riesgo os está vendiendo algo. Las dos van siempre juntas».",
+            "{profesor} explica la diversificación: «No pongáis todos los huevos en la misma cesta. Si una inversión cae, las demás amortiguan el golpe».",
+            "{profesor} compara deuda y capital: «Con un préstamo pagáis intereses, pero el negocio sigue siendo vuestro. Con un socio no pagáis intereses, pero repartís los beneficios y las decisiones».",
+            "{profesor} habla del fondo de maniobra: «Lo que os tienen que pagar pronto tiene que cubrir lo que vosotros tenéis que pagar pronto. Si no, aunque ganéis dinero, os ahogáis».",
+            "{profesor} explica el valor actual neto: «Traed al presente todo lo que va a dar una inversión, restad lo que cuesta y, si sale positivo, merece la pena».",
+            "{profesor} habla de la inflación: «Si los precios suben un tres por ciento al año y vuestros ahorros dan un uno, cada año sois un poco más pobres sin daros cuenta»."
+          ]
+        },
+        {
+          "asignatura": "Dirección de personas",
+          "lecciones": [
+            "{profesor} habla de la motivación: «El sueldo evita que la gente se vaya enfadada. Lo que la hace quedarse contenta es sentir que su trabajo importa y que aprende».",
+            "{profesor} explica cómo dar una mala noticia: «En privado, pronto, con datos y sin rodeos. Y luego escuchad la respuesta».",
+            "{profesor} enseña a delegar: «Delegar no es soltar una tarea: es explicar qué se espera, dar los medios y la confianza, y estar disponible».",
+            "{profesor} habla de las entrevistas de trabajo: «Preguntad por lo que la persona ha hecho, no por lo que haría. El pasado dice más que las promesas».",
+            "{profesor} explica los conflictos: «Separad a la persona del problema. Se puede ser duro con el problema y respetuoso con la persona».",
+            "{profesor} habla de la escucha activa: «Repetid con vuestras palabras lo que os han dicho antes de contestar. Os sorprenderá cuántos malentendidos desaparecen».",
+            "{profesor} explica la formación: «Un empleado que aprende puede irse a otra empresa. Uno que no aprende puede quedarse en la vuestra. Pensad qué os da más miedo».",
+            "{profesor} habla de la prevención de riesgos: «Nadie trabaja bien con miedo a hacerse daño. La seguridad es lo primero que se organiza, no lo último»."
+          ]
+        }
       ]
     },
     {
@@ -711,6 +774,60 @@
           ],
           "correcta": 0
         }
+      ],
+      "temas": [
+        {
+          "asignatura": "Cálculo",
+          "lecciones": [
+            "{profesor} explica la derivada con un coche: «La velocidad es la derivada de la posición: cuánto cambia el sitio donde estáis en cada instante».",
+            "{profesor} dibuja una curva: «Donde la derivada se hace cero, la curva deja de subir o de bajar. Ahí están los máximos y los mínimos que buscan los ingenieros».",
+            "{profesor} explica la integral: «Es sumar trocitos muy pequeños. El área bajo la curva de la velocidad os dice la distancia recorrida».",
+            "{profesor} habla de los límites: «A qué valor se acerca una función cuando la variable se acerca a un punto, aunque nunca llegue a tocarlo».",
+            "{profesor} enseña la regla de la cadena: «Si una cosa depende de otra, y esa de una tercera, las derivadas se multiplican, como los engranajes de una caja de cambios».",
+            "{profesor} pone un problema del puerto: «¿Qué medidas tiene que tener un depósito para guardar más con la misma chapa? Derivad, igualad a cero y despejad».",
+            "{profesor} presenta las ecuaciones diferenciales: «Relacionan una magnitud con su ritmo de cambio. Así se describen el café que se enfría o un condensador que se carga».",
+            "{profesor} habla de los vectores: «Una fuerza no es solo cuánto empuja: también hacia dónde. Por eso las fuerzas se suman como flechas, no como números»."
+          ]
+        },
+        {
+          "asignatura": "Mecánica",
+          "lecciones": [
+            "{profesor} enuncia la primera ley de Newton: «Un cuerpo sigue quieto, o moviéndose en línea recta, si nada lo empuja. Por eso, al frenar de golpe, salís hacia delante».",
+            "{profesor} escribe en la pizarra: «Fuerza igual a masa por aceleración. Para arrancar un camión cargado hace falta mucha más fuerza que para arrancar uno vacío».",
+            "{profesor} explica la tercera ley: «A toda acción le corresponde una reacción igual y contraria. El remo empuja el agua hacia atrás y el agua empuja la barca hacia delante».",
+            "{profesor} habla de la palanca: «Con un brazo largo, poca fuerza levanta mucho peso. Lo que ganáis en fuerza lo pagáis en recorrido».",
+            "{profesor} explica el rozamiento: «Sin rozamiento no podríais ni andar. Es lo que frena, pero también lo que agarra las ruedas al asfalto».",
+            "{profesor} habla de la energía: «La energía no se crea ni se destruye: se transforma. La que pierde un coche al frenar acaba convertida en calor en los frenos».",
+            "{profesor} explica el momento de una fuerza: «Por eso una puerta se abre empujando lejos de las bisagras: la misma fuerza, más lejos del eje, hace girar más».",
+            "{profesor} habla de la resistencia de materiales: «Toda viga se deforma un poco con la carga. El ingeniero calcula que vuelva a su forma, y deja siempre un margen de seguridad»."
+          ]
+        },
+        {
+          "asignatura": "Electrotecnia",
+          "lecciones": [
+            "{profesor} escribe la ley de Ohm: «La tensión es igual a la intensidad por la resistencia. Con dos de los tres datos, sacáis el tercero».",
+            "{profesor} explica la potencia: «Los vatios son los voltios por los amperios. Cuanta más potencia tiene un aparato a la misma tensión, más corriente pide al enchufe».",
+            "{profesor} compara serie y paralelo: «En serie, si se funde una bombilla se apagan todas. En paralelo, como en vuestra casa, cada una va por su cuenta».",
+            "{profesor} habla de la corriente alterna: «Cambia de sentido cincuenta o sesenta veces por segundo, según el país. Se usa porque es fácil subirle y bajarle la tensión».",
+            "{profesor} explica el transformador: «Sube la tensión para llevar la electricidad lejos con menos pérdidas, y la baja antes de que llegue a vuestro enchufe».",
+            "{profesor} habla de la seguridad: «Lo que hace daño es la corriente que pasa por el cuerpo. Antes de tocar nada, cortad la luz y comprobad que no hay tensión».",
+            "{profesor} explica el interruptor diferencial: «Si nota que se escapa corriente por donde no debe, por ejemplo por una persona, corta en milésimas de segundo».",
+            "{profesor} habla del motor eléctrico: «Una corriente dentro de un campo magnético sufre una fuerza. Ponedla a girar y tenéis un motor; hacedla girar vosotros y tenéis un generador»."
+          ]
+        },
+        {
+          "asignatura": "Organización industrial",
+          "lecciones": [
+            "{profesor} explica la producción justo a tiempo: «Las piezas llegan cuando hacen falta, no antes. Hay menos almacén, pero cualquier retraso para la cadena».",
+            "{profesor} habla de la mejora continua: «Pequeños cambios cada día, propuestos por quien hace el trabajo. Sumados, cambian una fábrica entera».",
+            "{profesor} enseña un diagrama de Gantt: «Cada tarea es una barra en el calendario. Así se ve qué va antes, qué va a la vez y qué lo retrasa todo».",
+            "{profesor} explica el camino crítico: «Es la cadena de tareas que no puede retrasarse ni un día sin retrasar el proyecto entero. Vigiladla de cerca».",
+            "{profesor} habla del control de calidad: «No basta con revisar al final. Un error que se detecta donde nace cuesta muchísimo menos que uno que llega al cliente».",
+            "{profesor} explica el mantenimiento preventivo: «Cambiar una correa a tiempo cuesta poco. Que se rompa en mitad del turno cuesta la producción del día».",
+            "{profesor} habla de la distribución en planta: «Colocad las máquinas en el orden en que se usan. Cada metro de más que recorre una pieza es tiempo y dinero».",
+            "{profesor} explica la productividad: «Es lo que sale dividido entre lo que entra. Se mejora haciendo más con lo mismo, o lo mismo con menos»."
+          ]
+        }
       ]
     },
     {
@@ -792,6 +909,60 @@
           ],
           "correcta": 0
         }
+      ],
+      "temas": [
+        {
+          "asignatura": "Anatomía",
+          "lecciones": [
+            "{profesor} explica el corazón: «Cuatro cavidades: dos aurículas arriba y dos ventrículos abajo. El lado derecho manda la sangre a los pulmones y el izquierdo, al resto del cuerpo».",
+            "{profesor} habla de la circulación: «Las arterias sacan la sangre del corazón y las venas la devuelven. En los capilares, finísimos, es donde se hace el intercambio».",
+            "{profesor} explica los pulmones: «En los alvéolos, el oxígeno pasa a la sangre y el dióxido de carbono sale. Son tantos que, extendidos, ocuparían una pista de tenis».",
+            "{profesor} habla del sistema nervioso: «El central son el encéfalo y la médula espinal. El periférico son los nervios que llegan a cada rincón del cuerpo».",
+            "{profesor} explica los riñones: «Filtran toda la sangre muchas veces al día. Lo que sobra sale en la orina; por eso la orina dice tanto de cómo está un paciente».",
+            "{profesor} divide el abdomen en cuatro cuadrantes en la pizarra: «Un dolor abajo a la derecha puede ser el apéndice. Situad siempre el dolor antes de pensar en la causa».",
+            "{profesor} habla de la piel: «Es el órgano más grande del cuerpo. Protege, regula la temperatura y avisa del dolor. Una herida es una puerta abierta a las infecciones».",
+            "{profesor} explica los músculos: «Hay tres tipos: el esquelético, que movéis a voluntad; el liso, el de las vísceras; y el cardíaco, que no descansa nunca»."
+          ]
+        },
+        {
+          "asignatura": "Farmacología",
+          "lecciones": [
+            "{profesor} explica las vías de administración: «Por la boca, en vena, en el músculo, bajo la piel... La misma medicina actúa distinto y a distinta velocidad según por dónde entra».",
+            "{profesor} habla de la vida media: «Es el tiempo que tarda el cuerpo en eliminar la mitad del fármaco. De ella depende cada cuántas horas se da la dosis».",
+            "{profesor} explica las interacciones: «Dos medicamentos seguros por separado pueden no serlo juntos. Preguntad siempre qué más toma el paciente, también hierbas y suplementos».",
+            "{profesor} habla de las alergias: «Antes de la primera dosis, preguntad por alergias y apuntadlo bien a la vista. Una reacción grave puede aparecer en minutos».",
+            "{profesor} explica los antibióticos: «Sirven contra las bacterias, no contra los virus. Y el tratamiento se acaba entero, aunque el paciente ya se encuentre bien».",
+            "{profesor} hace cuentas en la pizarra: «Si la dosis es de diez miligramos por kilo y el niño pesa veinte kilos, le tocan doscientos. Repasad siempre el cálculo con un compañero».",
+            "{profesor} habla del dolor: «Se empieza por lo que menos riesgo tiene y se sube de escalón si no basta. Y preguntad cuánto duele, del cero al diez, antes y después».",
+            "{profesor} explica la conservación: «Algunas vacunas y la insulina necesitan frío. Un fármaco mal guardado puede no hacer nada, aunque se ponga bien»."
+          ]
+        },
+        {
+          "asignatura": "Cuidados básicos",
+          "lecciones": [
+            "{profesor} explica el lavado de manos: «Es la medida que más infecciones evita en un hospital. Antes y después de tocar a cada paciente, sin excepción».",
+            "{profesor} enseña a tomar las constantes: «Tensión, pulso, temperatura, respiración y oxígeno en sangre. Apuntadlas siempre con la hora».",
+            "{profesor} habla de las úlceras por presión: «A un paciente que no se levanta hay que cambiarle de postura cada pocas horas. La piel apoyada mucho tiempo se rompe».",
+            "{profesor} explica el aseo en la cama: «Se lava de lo más limpio a lo más sucio, se seca bien cada pliegue y se respeta la intimidad: tapad lo que no estéis lavando».",
+            "{profesor} habla de la hidratación de los mayores: «Muchos no sienten sed. Ofrecedles agua a menudo y vigilad la boca seca y la confusión».",
+            "{profesor} explica cómo mover a un paciente: «Piernas flexionadas, espalda recta y el peso cerca del cuerpo. Si pesa demasiado, se pide ayuda: vuestra espalda tiene que durar toda la vida».",
+            "{profesor} habla de las caídas: «Cama baja, timbre a mano, buena luz y calzado cerrado. La mayoría de las caídas se pueden evitar».",
+            "{profesor} explica el registro: «Lo que no está escrito no se ha hecho. Anotad lo que hacéis, lo que veis y a qué hora, para quien venga en el turno siguiente»."
+          ]
+        },
+        {
+          "asignatura": "Urgencias",
+          "lecciones": [
+            "{profesor} explica el triaje: «No se atiende por orden de llegada, sino por gravedad. Quien no respira va antes que quien se ha roto un brazo».",
+            "{profesor} repasa el orden de prioridades: «Primero la vía aérea, luego la respiración y luego la circulación. Si la vía aérea está cerrada, lo demás no sirve de nada».",
+            "{profesor} habla de las hemorragias: «Presión directa y firme sobre la herida, con lo más limpio que tengáis. Y no la levantéis a cada momento para mirar si ha parado».",
+            "{profesor} explica la posición lateral de seguridad: «A quien está inconsciente pero respira, de lado y con la cabeza un poco hacia atrás. Así no se ahoga si vomita».",
+            "{profesor} enseña qué hacer con un atragantamiento: «Si no puede toser ni hablar, compresiones hacia dentro y hacia arriba, justo encima del ombligo, hasta que salga».",
+            "{profesor} habla del ictus: «La cara torcida, un brazo sin fuerza o el habla extraña: pedid ayuda enseguida. En un ictus, cada minuto cuenta».",
+            "{profesor} explica las quemaduras: «Agua templada sobre la quemadura durante varios minutos. Nada de hielo, ni de pasta de dientes, ni de aceite».",
+            "{profesor} habla del desfibrilador: «Encendedlo y haced lo que os dice. Él decide si hace falta la descarga; vosotros solo tenéis que no tocar al paciente cuando lo pida»."
+          ]
+        }
       ]
     },
     {
@@ -870,6 +1041,60 @@
             "Un funcionario del juzgado"
           ],
           "correcta": 0
+        }
+      ],
+      "temas": [
+        {
+          "asignatura": "Derecho civil",
+          "lecciones": [
+            "{profesor} explica el contrato: «Hacen falta el consentimiento, un objeto y una causa. Un apretón de manos también puede ser un contrato; lo difícil es probarlo».",
+            "{profesor} habla de la capacidad: «Para firmar un contrato hay que ser mayor de edad y entender lo que se firma. Si no, ese contrato se puede anular».",
+            "{profesor} explica la propiedad: «Ser dueño es poder usar una cosa, sacarle provecho y disponer de ella, dentro de los límites que marca la ley».",
+            "{profesor} habla de la herencia: «Si alguien muere sin testamento, es la ley la que dice quién hereda, y casi siempre empieza por los hijos y la pareja. Por eso conviene hacer testamento».",
+            "{profesor} explica la responsabilidad civil: «Quien causa un daño a otro por culpa o por descuido tiene que repararlo. No hace falta haberlo hecho a propósito».",
+            "{profesor} habla del alquiler: «Quien alquila tiene que pagar la renta y cuidar la casa; quien la alquila tiene que mantenerla en condiciones y no entrar sin permiso».",
+            "{profesor} explica la prescripción: «Los derechos que no se reclaman a tiempo se pierden. La ley no protege a quien deja pasar los años sin hacer nada».",
+            "{profesor} habla del régimen económico del matrimonio: «Lo que elijáis al casaros decide si lo que se compra después es de los dos o de cada uno»."
+          ]
+        },
+        {
+          "asignatura": "Derecho penal",
+          "lecciones": [
+            "{profesor} explica el principio de legalidad: «No hay delito ni pena sin una ley anterior que lo diga. Nadie puede ser castigado por algo que era legal cuando lo hizo».",
+            "{profesor} distingue la intención del descuido: «No es lo mismo querer hacer daño que causarlo por una imprudencia. La ley castiga las dos cosas, pero muy distinto».",
+            "{profesor} habla de la legítima defensa: «Ante una agresión, la defensa tiene que ser necesaria y proporcionada, y no haberla provocado vosotros».",
+            "{profesor} explica la tentativa: «Quien empieza un delito y no lo termina por causas ajenas a su voluntad también responde, aunque con una pena menor».",
+            "{profesor} habla de la complicidad: «Quien ayuda sin ser el autor principal también responde. Prestar el coche para un atraco no es un favor inocente».",
+            "{profesor} explica las circunstancias que cambian la pena: «Confesar a tiempo o reparar el daño puede rebajarla. Aprovecharse de la indefensión de la víctima la sube».",
+            "{profesor} habla de la reinserción: «Una pena no debería servir solo para castigar: también para que quien sale de prisión pueda volver a vivir entre los demás».",
+            "{profesor} explica la prescripción del delito: «Pasado cierto tiempo sin que se persiga, un delito ya no se puede castigar. Cuanto más grave, más años hacen falta»."
+          ]
+        },
+        {
+          "asignatura": "Derecho del trabajo",
+          "lecciones": [
+            "{profesor} explica el contrato de trabajo: «Hay relación laboral cuando alguien trabaja para otro, a cambio de un sueldo y bajo sus órdenes. Llamarlo de otra manera no cambia lo que es».",
+            "{profesor} habla del salario mínimo: «Donde la ley fija un salario mínimo, ningún contrato puede pagar menos. Una cláusula así no vale nada».",
+            "{profesor} explica la jornada: «Hay un máximo de horas, un descanso mínimo entre un día y el siguiente, y las horas extra tienen sus límites y se pagan o se compensan».",
+            "{profesor} habla de las vacaciones: «Son un derecho que no se cambia por dinero mientras dura el contrato. Descansar también forma parte del trabajo».",
+            "{profesor} explica el despido: «Tiene que tener una causa. Si un juez dice que no la había, la empresa tiene que readmitir a quien echó o indemnizarle».",
+            "{profesor} habla del periodo de prueba: «Mientras dura, cualquiera de los dos puede acabar el contrato sin dar explicaciones. Por eso tiene que estar por escrito».",
+            "{profesor} explica la nómina: «El sueldo bruto, lo que se retiene para impuestos y para la protección social, y el neto, que es lo que de verdad llega a la cuenta».",
+            "{profesor} habla de la huelga: «Donde es un derecho, quien la hace no cobra esos días, pero la empresa no puede castigarle por hacerla ni ponerle un sustituto»."
+          ]
+        },
+        {
+          "asignatura": "Derecho procesal",
+          "lecciones": [
+            "{profesor} explica las partes de un juicio: «En uno civil hay quien demanda y quien es demandado; en uno penal, acusación y defensa. El juez no es parte: escucha y decide».",
+            "{profesor} habla de la carga de la prueba: «Quien afirma algo tiene que probarlo. Si no hay pruebas, el juez no puede darlo por cierto».",
+            "{profesor} explica los recursos: «Si no estáis de acuerdo con una sentencia, se puede recurrir ante un tribunal superior, dentro de plazo y explicando por qué».",
+            "{profesor} habla del derecho a la defensa: «Toda persona acusada tiene derecho a un abogado. Si no puede pagarlo, se le asigna uno que paga el Estado».",
+            "{profesor} explica los testigos: «Declaran comprometiéndose a decir la verdad. Mentir en un juicio es un delito: falso testimonio».",
+            "{profesor} habla de la cosa juzgada: «Lo que ya se ha juzgado con sentencia firme no se vuelve a juzgar. Nadie puede ser juzgado dos veces por lo mismo».",
+            "{profesor} explica la prisión provisional: «Es la excepción, no la regla: solo cuando hay riesgo de fuga, de que se destruyan pruebas o de que se vuelva a delinquir».",
+            "{profesor} habla de los acuerdos: «Muchos pleitos se arreglan antes del juicio. Un buen acuerdo ahorra años y dinero a las dos partes»."
+          ]
         }
       ]
     },
@@ -952,6 +1177,60 @@
             "Un billete de avión"
           ],
           "correcta": 0
+        }
+      ],
+      "temas": [
+        {
+          "asignatura": "Gestión hotelera",
+          "lecciones": [
+            "{profesor} explica la ocupación: «Habitaciones vendidas entre habitaciones disponibles. Una habitación vacía esta noche es dinero que ya no vuelve».",
+            "{profesor} habla del precio medio: «No basta con llenar: si llenáis regalando, perdéis. Hay que mirar a la vez cuánto se ocupa y a qué precio».",
+            "{profesor} explica la sobreventa: «Hay hoteles que venden alguna habitación de más porque siempre hay quien no viene. Si vienen todos, el problema es vuestro, y hay que resolverlo con elegancia».",
+            "{profesor} habla de los departamentos: «Recepción, pisos, mantenimiento, cocina y comedor. Si no se hablan entre ellos, el cliente lo nota enseguida».",
+            "{profesor} explica cómo atender una queja: «Escuchad sin interrumpir, pedid perdón, solucionadlo rápido y comprobad después que el cliente ha quedado bien».",
+            "{profesor} habla de la limpieza de habitaciones: «Siempre en el mismo orden: ventilar, quitar la ropa usada, limpiar el baño, hacer la cama y repasar. Así no se olvida nada».",
+            "{profesor} explica la temporada: «En temporada alta los precios suben; en la baja se buscan congresos, grupos y escapadas de fin de semana».",
+            "{profesor} habla de las opiniones en internet: «Contestad a todas, también a las malas, con educación. Quien lee vuestra respuesta es el próximo cliente»."
+          ]
+        },
+        {
+          "asignatura": "Patrimonio y rutas",
+          "lecciones": [
+            "{profesor} explica qué es el patrimonio: «No son solo los monumentos. Una receta, una fiesta o una manera de pescar también son patrimonio, y también se pueden perder».",
+            "{profesor} habla de diseñar una ruta: «Un hilo conductor, un recorrido que se pueda hacer andando, sitios para descansar y un buen final».",
+            "{profesor} explica el turismo sostenible: «Que el visitante deje dinero y se lleve recuerdos, pero que el barrio siga siendo de quien vive en él».",
+            "{profesor} enseña a contar un monumento: «No recitéis fechas. Contad quién lo construyó, para qué y qué le pasó después. La gente recuerda historias, no números».",
+            "{profesor} habla de la accesibilidad: «Una ruta tiene que poder hacerla quien va en silla de ruedas o quien no ve: rampas, descripciones habladas y piezas que se puedan tocar».",
+            "{profesor} explica la capacidad de carga: «Cuántos visitantes aguanta un sitio sin estropearse. A partir de ahí hay que limitar, con cupos o con horarios».",
+            "{profesor} habla de los estilos: «Cada época construye a su manera: muros gruesos y ventanas pequeñas cuando había que defenderse, grandes ventanales cuando había paz y técnica para hacerlos».",
+            "{profesor} explica la interpretación del patrimonio: «Explicar no es soltar datos: es conseguir que el visitante sienta que lo que ve tiene que ver con él»."
+          ]
+        },
+        {
+          "asignatura": "Idiomas para el turismo",
+          "lecciones": [
+            "{profesor} explica la cortesía en otras culturas: «Lo que aquí es cercano, en otro sitio puede ser demasiado. Fijaos en cómo saluda el cliente y seguidle».",
+            "{profesor} hace practicar las frases de recepción: «Bienvenido, ¿tiene reserva?, ¿me deja su documento?, aquí tiene su llave. Con eso ya se empieza bien».",
+            "{profesor} habla de las indicaciones: «A la derecha, a la izquierda, todo recto, al fondo. Acompañadlo con el gesto: ayuda cuando falla la palabra».",
+            "{profesor} explica los falsos amigos: «Hay palabras que se parecen mucho en dos idiomas y no significan lo mismo. Aprended las más comunes antes de que os pongan en un apuro».",
+            "{profesor} practica cómo decir precios y horas: «Los números son lo primero que se olvida en otro idioma. Repetidlos en voz alta hasta que salgan solos».",
+            "{profesor} habla de la pronunciación: «No hace falta un acento perfecto. Hace falta hablar despacio, claro y sin miedo».",
+            "{profesor} propone resolver un problema por teléfono: «Sin ver la cara del otro cuesta el doble. Confirmad cada dato repitiéndolo».",
+            "{profesor} explica los alérgenos: «Saber decir en varios idiomas qué lleva un plato puede evitar un susto serio. Preparad una lista con los alérgenos de la carta»."
+          ]
+        },
+        {
+          "asignatura": "Organización de eventos",
+          "lecciones": [
+            "{profesor} explica el presupuesto: «Primero se sabe cuánto hay y luego se decide qué se hace. Y siempre se guarda un margen para imprevistos».",
+            "{profesor} habla del calendario de trabajo: «Se hace hacia atrás desde el día del evento: qué tiene que estar cerrado un mes antes, una semana antes y la víspera».",
+            "{profesor} explica el plan alternativo: «Si es al aire libre, ¿qué pasa si llueve? Todo evento necesita una respuesta para lo que puede salir mal».",
+            "{profesor} habla de los proveedores: «Pedid varios presupuestos, poned todo por escrito y confirmad la víspera. Un «sí, sin problema» por teléfono no vale nada».",
+            "{profesor} explica el protocolo: «Quién se sienta dónde, quién habla primero y en qué orden. Un error de protocolo ofende más que una comida fría».",
+            "{profesor} habla del aforo y la seguridad: «Cuánta gente cabe, por dónde se sale si hay que evacuar y dónde está el botiquín. Eso se piensa antes que la decoración».",
+            "{profesor} explica la acogida de invitados: «Una lista cerrada, una mesa de bienvenida y alguien que conozca a quien no puede quedarse en la puerta».",
+            "{profesor} habla de la valoración: «Al terminar, preguntad qué ha gustado y qué no, y apuntadlo. El próximo evento empieza en la valoración del anterior»."
+          ]
         }
       ]
     }

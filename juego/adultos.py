@@ -49,7 +49,11 @@ class Adultos:
         if clave == "personas":                                 # y la gente de la calle con la que te has dado el número (1.7.7)
             contactos = [r["contacto"] for r in self.j.relaciones.values() if isinstance(r.get("contacto"), dict) and r["contacto"].get("id")]
             if contactos:
-                return list(datos) + contactos
+                datos = list(datos) + contactos
+            m = getattr(self.j, "mente", None)
+            fuera = m.get("relevados") if isinstance(m, dict) else None
+            if fuera:                                             # quien siguió tu historia al morir eres tú: ya no está aparte (vida_sigue.py, 1.8.4)
+                return [x for x in datos if x.get("id") not in fuera]
         return datos
 
     def sustancia(self, ident):
@@ -451,35 +455,56 @@ class Adultos:
             n = max(1, n // 2)                                   # mientras no se fía de ti, lo que hacéis juntos acerca la mitad (encuentros.py)
         r["afinidad"] = max(0, min(100, r["afinidad"] + n))
         r["ultimo"] = self.dia
+        j = self.j
+        if n > 0 and pid and pid == j.convive and hasattr(self, "visto_con_pareja"):     # lo que hacéis juntos, cara a cara, cuenta como pasar por casa (1.8.4, foro)
+            from . import encuentros
+            pers = self.persona_social(pid)
+            if pers is not None and encuentros.juntos(self, pers):
+                self.visto_con_pareja(pid)
         self.son("afinidad_sube" if n >= 0 else "afinidad_baja", cat="interfaz")
         return r
 
-    def celos(self, con_quien=None):
-        """Si tienes pareja y haces algo a sus espaldas, puede enterarse."""
+    def celos(self, con_quien=None, tipo="cita", nombre=None):
+        """Si tienes pareja y haces algo a sus espaldas, puede enterarse. `tipo`: cita, gesto (un beso, un baile), noche,
+        aventura o club. Con la opción realista (1.8.4) solo si hay forma de enterarse, ahora o días después
+        (pareja_se_entera.py); con «al momento», como antes: a veces en el acto, esté donde esté."""
         j = self.j
         if not j.pareja or j.pareja == con_quien:
             return False
-        if random.random() < 0.35:
-            from . import encuentros
-            p = self.persona_social(j.pareja)
-            r = self.relacion(j.pareja)
-            reincide = encuentros.herir(self, j.pareja)          # la herida dura días; si vuelve a pasar mientras tanto, se acabó
-            r["afinidad"] = max(0, r["afinidad"] - 35)
-            self.son("afinidad_baja", cat="interfaz")
-            self.cambiar_animo(-15)
-            if reincide:
-                r["afinidad"] = min(r["afinidad"], 25)
-            if r["afinidad"] < 30:
-                if self.sep_separar(j.pareja, "infidelidad"):    # casados y con la opción: separación, no un matrimonio borrado (divorcio.py)
-                    return True
-                self.son("ruptura", cat="interfaz")
-                self.marcar_ruptura(r)
-                j.pareja = ""
-                self.decir(tr('{nombre} se ha enterado de todo y no quiere volver a verte.').format(nombre=(p['nombre'])))
-            else:
-                self.decir(tr('{nombre} se ha enterado y le has hecho mucho daño. Vas a tener que ganarte otra vez su confianza: unos días en los que lo que hagáis juntos acerca la mitad. Pedirle perdón en persona ayuda. Si vuelve a pasar mientras tanto, se acabó.').format(nombre=(p['nombre'])))
-            return True
+        from . import pareja_se_entera
+        if pareja_se_entera.modo(self) != "al_momento":
+            return pareja_se_entera.indiscrecion(self, con_quien, tipo, nombre)
+        if random.random() * 100 < pareja_se_entera.AJ("al_momento_pct"):
+            return self.celos_descubre()
         return False
+
+    def celos_descubre(self, previo=""):
+        """Tu pareja se ha enterado: se aleja y desconfía unos días; si vuelve a pasar, o ya no queda afinidad, se acabó.
+        `previo`: cómo se ha enterado, dicho antes (pareja_se_entera.py)."""
+        j = self.j
+        if not j.pareja:
+            return False
+        if previo:
+            self.decir(previo)
+        from . import encuentros
+        p = self.persona_social(j.pareja)
+        r = self.relacion(j.pareja)
+        reincide = encuentros.herir(self, j.pareja)          # la herida dura días; si vuelve a pasar mientras tanto, se acabó
+        r["afinidad"] = max(0, r["afinidad"] - 35)
+        self.son("afinidad_baja", cat="interfaz")
+        self.cambiar_animo(-15)
+        if reincide:
+            r["afinidad"] = min(r["afinidad"], 25)
+        if r["afinidad"] < 30:
+            if self.sep_separar(j.pareja, "infidelidad"):    # casados y con la opción: separación, no un matrimonio borrado (divorcio.py)
+                return True
+            self.son("ruptura", cat="interfaz")
+            self.marcar_ruptura(r)
+            j.pareja = ""
+            self.decir(tr('{nombre} se ha enterado de todo y no quiere volver a verte.').format(nombre=(p['nombre'])))
+        else:
+            self.decir(tr('{nombre} se ha enterado y le has hecho mucho daño. Vas a tener que ganarte otra vez su confianza: unos días en los que lo que hagáis juntos acerca la mitad. Pedirle perdón en persona ayuda. Si vuelve a pasar mientras tanto, se acabó.').format(nombre=(p['nombre'])))
+        return True
 
     # ---------------------------------------------------------------- trapicheo
     def carga(self):

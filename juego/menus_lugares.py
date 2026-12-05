@@ -3,7 +3,7 @@ from .i18n import tr
 import math
 import random
 
-from . import ficha_vehiculo, mundo as M
+from . import epocas, ficha_vehiculo, mundo as M
 from .extras import agua_de
 from .menus import Menu, Opcion
 
@@ -36,6 +36,8 @@ def salida(p, l):
     if dest is None:
         app.decir(tr('{nombre}. La carretera está cortada.').format(nombre=(l.nombre)), True)
         return
+    if l.get("a_pie"):
+        dest = epocas.destino_vuelta(p, dest)[0]                   # el baúl en tu casa: al cerrar el diario, vuelves allí (1.8.4)
     mapa = p.mapas[dest.mapa]
     horas = float(l.get("horas", 1))
     if not p.mapa_jugable(dest.mapa):                            # una expansión que solo se juega sin conexión
@@ -83,12 +85,7 @@ def _salida_a_pie(p, l, dest, mapa, horas):
     """Una salida que se cruza a pie («a_pie» en el lugar): una puerta, una escalera, un recuerdo. El texto de la opción
     («opcion») y el de la llegada («llegada») vienen del lugar; sin ellos se dicen unos de serie."""
     app = p.app
-    if p.j.veh:
-        app.decir(tr('{nombre}. Por aquí solo se pasa a pie: bájate del vehículo.').format(nombre=l.nombre), True)
-        return
-    if p.j.estrellas and _policia_cerca(p):
-        app.son("error")
-        app.decir(tr("¡Con la policía pegada no puedes irte! Despístalos primero."), True)
+    if not _puede_cruzar_a_pie(p, l):
         return
 
     from . import movilidad_personal
@@ -99,7 +96,8 @@ def _salida_a_pie(p, l, dest, mapa, horas):
         return (p.j is jugador and p.mundo is origen and jugador.salud > 0
                 and jugador.veh is None and not p.transicion
                 and getattr(app, "partida", p) is p
-                and p.mapas.get(mapa.id) is mapa and p.lug(l.get("a_lugar")) is dest
+                and p.mapas.get(mapa.id) is mapa
+                and epocas.destino_vuelta(p, p.lug(l.get("a_lugar")))[0] is dest
                 and p.mapa_jugable(mapa.id))
 
     def ir():
@@ -119,14 +117,75 @@ def _salida_a_pie(p, l, dest, mapa, horas):
             p.cambiar_mapa(mapa.id, dest.x, dest.y)
         p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
         from .ajustes import quien_es
-        llegada = quien_es(tr(l.get("llegada"))) if l.get("llegada") else tr('Llegas a {nombre}.').format(nombre=mapa.nombre)
+        llegada = epocas.destino_vuelta(p, p.lug(l.get("a_lugar")))[1] if l.get("a_lugar") else ""
+        if not llegada:
+            llegada = quien_es(tr(l.get("llegada"))) if l.get("llegada") else tr('Llegas a {nombre}.').format(nombre=mapa.nombre)
         p.decir(tr('{llegada} Son las {hora_txt}. Estás en {lugar}.').format(llegada=llegada, hora_txt=p.hora_txt(), lugar=dest.nombre))
     from .ajustes import quien_es
     texto = quien_es(tr(l.get("opcion"))) if l.get("opcion") else tr('Ir a {nombre}').format(nombre=mapa.nombre)
     ayuda = p.desc_localidad(mapa)
     if movilidad_personal.activo(p):
         ayuda += " " + movilidad_personal.ayuda_viaje(p, horas)
-    m = _menu(p, l, [Opcion(texto, ir, ayuda=ayuda)])
+    m = _menu(p, l, epocas.opciones_baul(p, l, Opcion, Opcion(texto, ir, ayuda=ayuda)))
+
+
+def _puede_cruzar_a_pie(p, l):
+    app = p.app
+    if p.j.veh:
+        app.decir(tr('{nombre}. Por aquí solo se pasa a pie: bájate del vehículo.').format(nombre=l.nombre), True)
+        return False
+    if p.j.estrellas and _policia_cerca(p):
+        app.son("error")
+        app.decir(tr("¡Con la policía pegada no puedes irte! Despístalos primero."), True)
+        return False
+    return True
+
+
+def _cruzar(p, l, dest, mapa, horas):
+    from . import movilidad_personal
+    jugador, origen = p.j, p.mundo
+
+    def vigente():
+        return (p.j is jugador and p.mundo is origen and jugador.salud > 0
+                and jugador.veh is None and not p.transicion
+                and getattr(p.app, "partida", p) is p
+                and p.mapas.get(mapa.id) is mapa
+                and epocas.destino_vuelta(p, p.lug(l.get("a_lugar")))[0] is dest
+                and p.mapa_jugable(mapa.id))
+
+    if not vigente():
+        return
+    if movilidad_personal.activo(p):
+        if not movilidad_personal.viajar(p, mapa.id, dest.x, dest.y, horas=horas,
+                                        jugador=jugador, origen=origen):
+            return
+    else:
+        p.pasar_horas(horas)
+        if not vigente():
+            return
+        p.cambiar_mapa(mapa.id, dest.x, dest.y)
+    p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
+    from .ajustes import quien_es
+    llegada = epocas.destino_vuelta(p, p.lug(l.get("a_lugar")))[1] if l.get("a_lugar") else ""     # vuelves a tu casa, si el baúl está allí
+    if not llegada:
+        llegada = quien_es(tr(l.get("llegada"))) if l.get("llegada") else tr('Llegas a {nombre}.').format(nombre=mapa.nombre)
+    p.decir(tr('{llegada} Son las {hora_txt}. Estás en {lugar}.').format(llegada=llegada, hora_txt=p.hora_txt(), lugar=dest.nombre))
+
+
+def cruzar_a_pie(p, l):
+    """Cruzar una puerta a pie desde otro sitio, como el baúl que te has llevado a casa (epocas.py, 1.8.4)."""
+    app = p.app
+    dest = p.lug(l.get("a_lugar"))
+    dest = epocas.destino_vuelta(p, dest)[0]
+    if dest is None or not _puede_cruzar_a_pie(p, l):
+        return
+    if not p.mapa_jugable(dest.mapa):
+        app.son("error")
+        app.decir(p.aviso_sin_conexion(dest.mapa), True)
+        return
+    while app.pila and app.pila[-1] is not p:
+        app.cerrar(app.pila[-1])
+    _cruzar(p, l, dest, p.mapas[dest.mapa], float(l.get("horas", 1)))
 
 
 def estacion(p, l):
@@ -550,7 +609,7 @@ def concesionario(p, l):
 
     def elegir_para_llevarse():
         """Antes te llevabas siempre el mismo, el de precio medio: ahora eliges cuál pides para «probarlo»."""
-        caros = sorted((mo for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas)), key=lambda mo: mo["precio"])
+        caros = sorted((mo for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas) and epocas.se_vende_aqui(p, mo, "vehiculo")), key=lambda mo: mo["precio"])
         if not caros:
             return
         if p.mision:
@@ -583,7 +642,7 @@ def concesionario(p, l):
         app.decir(tr('{situar}. Sube con F y sal de aquí.').format(situar=(p.situar(v.x, v.y, tr('El coche está')))))
     marcas = l.get("modelos")
     ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo))
-           for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas)]
+           for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas) and epocas.se_vende_aqui(p, mo, "vehiculo")]
     from . import motos
     casco = motos.opcion_casco(p, l, Opcion)                     # en las tiendas de motos, el casco (1.8.3)
     if casco is not None:
@@ -684,7 +743,7 @@ def empenos(p, l):
 
     def vender(a):
         def f():
-            precio = int(a["precio"] * 0.4)
+            precio = int(a["precio"] * 0.4 * epocas.prima_coleccion(p, a, "arma"))      # una pieza de otra época, en el presente: precio de coleccionista (1.8.4)
             del j.armas[a["id"]]
             if j.arma == a["id"]:
                 j.arma = "punos"
@@ -695,12 +754,14 @@ def empenos(p, l):
 
     def ops():
         from .menus_juego import armas_en_venta
-        lista = [Opcion(tr('Vender {nombre} por {int} euros').format(nombre=(a['nombre']), int=(int(a['precio'] * 0.4))), vender(a),
+        lista = [Opcion(tr('Vender {nombre} por {int} euros').format(nombre=(a['nombre']), int=(int(a['precio'] * 0.4 * epocas.prima_coleccion(p, a, "arma"))))
+                        + epocas.coleccion_txt(p, a, "arma"), vender(a),
                         ayuda=tr("Te paga el 40 por ciento de lo que cuesta nueva. El arma deja de ser tuya y, si la llevabas en la mano, te quedas con los puños."))
                  for a in p.datos["armas"] if a["id"] in j.armas and a["precio"] > 0]
         venta = armas_en_venta(p, l)                              # lo que el prestamista tiene de segunda mano
         from . import mochila
         lista += mochila.opciones_empenos(p, l, lambda: m.refrescar(False))      # y lo que llevas en la mochila
+        lista += __import__("juego.menus_joyeria", fromlist=["x"]).opciones_empenos(p, l, lambda: m.refrescar(False))      # y las joyas robadas, al perista (1.8.4)
         return venta + (lista or [Opcion(tr("No tienes nada que le interese al prestamista"),
                                          ayuda=tr("Compra las armas que hayas pagado y lo que lleves de valor en la mochila. Ahora no llevas nada de eso."))])
     m = _menu(p, l, ops)

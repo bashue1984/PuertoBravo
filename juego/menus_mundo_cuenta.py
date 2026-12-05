@@ -172,6 +172,8 @@ def menu_tiempo(p):
                     out.append(Opcion(tr("Montar un puesto en {nombre}: {euros} euros el sitio").format(nombre=f["nombre"], euros=int(f["puesto_precio"])),
                                       lambda f=f: (_decir(p, p.fi_montar_puesto(f)), m.refrescar(False)), callado=True,
                                       ayuda=tr("Estando allí: pasan unas horas y vendes entre la gente. Una vez por fiesta y día.")))
+            from . import nochevieja
+            out += nochevieja.opciones_movil(p, Opcion)                 # invitar a los tuyos a la Nochevieja en la plaza (1.8.4, foro)
             prox = []
             for f in FIESTAS:
                 if f in ahora:

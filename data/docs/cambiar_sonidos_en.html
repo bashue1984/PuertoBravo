@@ -19,7 +19,7 @@ li { margin-bottom: .3em; }
 <h2>1. Where everything is</h2>
 <ul>
 <li><code>data\sonidos</code>: all the sound effects, spread over subfolders.</li>
-<li><code>data\sonidos\por_defecto</code>: the standard sounds, one file per sound. There are 781 files. If one is missing or you delete it, the game creates it again.</li>
+<li><code>data\sonidos\por_defecto</code>: the standard sounds, one file per sound. There are 801 files. If one is missing or you delete it, the game creates it again.</li>
 <li><code>data\radio</code>: the music of the radio stations, one file per station.</li>
 <li><code>data\radio\mi_musica</code>: your own station. Copy here the songs you want.</li>
 <li><code>data\musica</code>: the ambient music, with one folder per situation and several pieces in each.</li>
@@ -55,7 +55,7 @@ li { margin-bottom: .3em; }
 <p>Every recording comes at a different volume. So that this doesn't spoil the game's balance, when it loads a sound you have changed the game brings it to the same level the original had: it measures the loudest stretch of your file, compares it with the original sound's and raises or lowers it as needed, without letting it clip. That way some footsteps can't end up louder than a gunshot, or a beacon inaudible. You can turn this off in Options, Sound and music, Even out the volume of the changed sounds.</p>
 <p>If a particular sound still seems loud or soft to you, go to Options, Sound and music, Adjust the volume of each sound. They are all there, in the same groups as the list at the end of this document: Enter plays it and the left and right arrows lower or raise it, from 30 to 200 percent. Search for a sound finds it by a word of its name, without having to know which group it is in. The menu says how many sounds you have changed, in total and in each group, and lets you return a single one, a whole group or all of them to their standard volume. The setting is saved with your options and goes by the file name, so it isn't lost when you update the game.</p>
 <h3>Listening to any sound inside the game</h3>
-<p>In the main menu and the pause menu, Learn the sounds has the game's 781 sounds: first the group The most important, then Search for a sound and then all of them, in the same groups as the list at the end of this document and in the same order. Go into a group and press Enter on a sound: the game says what it is called and what it means, and plays it on its own, with the pack you have chosen. With Search for a sound you type a word, for example siren, and you get all the ones that have it in their name or in their explanation. It is useful to check how one of your recordings turned out without having to trigger the sound while playing.</p>
+<p>In the main menu and the pause menu, Learn the sounds has the game's 801 sounds: first the group The most important, then Search for a sound and then all of them, in the same groups as the list at the end of this document and in the same order. Go into a group and press Enter on a sound: the game says what it is called and what it means, and plays it on its own, with the pack you have chosen. With Search for a sound you type a word, for example siren, and you get all the ones that have it in their name or in their explanation. It is useful to check how one of your recordings turned out without having to trigger the sound while playing.</p>
 
 <h2>3. Sound packs</h2>
 <p>A pack is a folder with files named the same as the game's sounds. Packs go inside <code>data\sonidos</code>, each in its own subfolder, next to <code>por_defecto</code>, and you choose them inside the game in Options, Sound and music, Sound pack, with the left and right arrows. The change is heard at once and doesn't touch your files in <code>data\sonidos\por_defecto</code>: to go back, choose «default».</p>
@@ -64,7 +64,7 @@ li { margin-bottom: .3em; }
 <li>The volume of each sound in the pack is evened out to the original's, as explained above.</li>
 <li>The packs that come with the game bring exactly the same files as <code>por_defecto</code>, with the same names: not one more and not one less. Their recordings are public domain (CC0 licence) and come from kenney.nl, opengameart.org, freesound.org and bigsoundbank.com.</li>
 <li>The tones of the role-play channels (<code>chat_personaje</code>, <code>chat_fuera</code> and <code>chat_accion</code>) and the one for waiting for the server (<code>espera_servidor</code>) are the standard ones in every pack, on purpose: they are a code of tones and it helps if they always sound the same.</li>
-<li>The packs installed as standard are «Alternative», with 781 sounds, «Surround», with 781 sounds, «Realistic», with 781 sounds, «Retro», with 781 sounds. Each one brings all the game's sounds: they replace with public domain recordings everything that is not orientation, and keep the original for the orientation sounds: beacons, tones, traffic lights, radar, locators and the sounds of places. Each pack's <code>CREDITOS.txt</code> file says where each sound comes from and which ones are original.</li>
+<li>The packs installed as standard are «Alternative», with 801 sounds, «Surround», with 801 sounds, «Realistic», with 801 sounds, «Retro», with 801 sounds. Each one brings all the game's sounds: they replace with public domain recordings everything that is not orientation, and keep the original for the orientation sounds: beacons, tones, traffic lights, radar, locators and the sounds of places. Each pack's <code>CREDITOS.txt</code> file says where each sound comes from and which ones are original.</li>
 </ul>
 <h3>Normal and extended packs</h3>
 <p>When you choose a pack in Options, the game says what kind of pack it is. A normal pack brings game sounds with the same names. An extended pack also brings sounds the game only uses if the pack has them:</p>
@@ -140,19 +140,19 @@ li { margin-bottom: .3em; }
 <p>There are 33 groups:</p>
 <ol>
 <li>Orientation and GPS: 38 sounds.</li>
-<li>Sounds of places: 39 sounds.</li>
+<li>Sounds of places: 40 sounds.</li>
 <li>Moving on foot and swimming: 27 sounds.</li>
 <li>Vehicles and driving: 33 sounds.</li>
 <li>Breakdowns, repair shop, gas and vehicle theft: 13 sounds.</li>
 <li>Boats, helicopters, train, tram and plane: 25 sounds.</li>
 <li>Tuning, jumps, parachute and diving: 27 sounds.</li>
 <li>Weapons, the shot of each one: 16 sounds.</li>
-<li>Combat, aim and wounds: 30 sounds.</li>
-<li>Police and emergency services: 31 sounds.</li>
+<li>Combat, aim and wounds: 31 sounds.</li>
+<li>Police and emergency services: 34 sounds.</li>
 <li>People on the street and animals: 21 sounds.</li>
 <li>Home, kitchen and food: 25 sounds.</li>
 <li>Stores, money and items: 14 sounds.</li>
-<li>Menus, phone and game alerts: 27 sounds.</li>
+<li>Menus, phone and game alerts: 33 sounds.</li>
 <li>Missions, work, reputation and mood: 21 sounds.</li>
 <li>Territories and gangs: 26 sounds.</li>
 <li>Online play and roleplay: 13 sounds.</li>
@@ -160,10 +160,10 @@ li { margin-bottom: .3em; }
 <li>Fishing, casino and games: 39 sounds.</li>
 <li>Churches, mass, feast days and weddings: 22 sounds.</li>
 <li>Stadium, theater, concerts, university and library: 33 sounds.</li>
-<li>The mine, the fields and the ferry: 23 sounds.</li>
+<li>The mine, the fields and the ferry: 26 sounds.</li>
 <li>Museums and cemetery: 15 sounds.</li>
 <li>Trial and prison: 11 sounds.</li>
-<li>The mechanic&#x27;s repair shop: 26 sounds.</li>
+<li>The mechanic&#x27;s repair shop: 32 sounds.</li>
 <li>Your look, the TV, the console and the phone: 23 sounds.</li>
 <li>Cheats: 9 sounds.</li>
 <li>Family and children: 26 sounds.</li>
@@ -216,8 +216,9 @@ li { margin-bottom: .3em; }
 <li><code>marcador_radar</code>: Your marker. A double wooden knock: the radar or the map explorer tells you one of your personal markers, and it sounds from where it is. Also when another player sends you one. It lasts 0.45 seconds.</li>
 </ul>
 <h3>Sounds of places</h3>
-<p>39 sounds. Each type of place plays its sound in a loop so you can recognize it as you pass. They must be different from each other and not tiring: remember they are heard many times.</p>
+<p>40 sounds. Each type of place plays its sound in a loop so you can recognize it as you pass. They must be different from each other and not tiring: remember they are heard many times.</p>
 <ul>
+<li><code>lugar_obra</code>: A building site. The turning cement mixer, hammering, an angle grinder now and then and the crew talking: a building site at work, yours or someone else&#x27;s. It plays in a loop. It lasts 5.88 seconds.</li>
 <li><code>lugar_academia</code>: Academy or driving school. You are next to an academy or a driving school: the class bell. It plays in a loop. It lasts 3.50 seconds.</li>
 <li><code>lugar_aeropuerto</code>: Airport. You are next to the airport: the loudspeaker announcement, three descending notes. It plays in a loop. It lasts 3.00 seconds.</li>
 <li><code>lugar_protectora</code>: Animal shelter. You are next to the animal shelter, where you can adopt a dog: barking. It plays in a loop. It lasts 4.00 seconds.</li>
@@ -424,7 +425,7 @@ li { margin-bottom: .3em; }
 <li><code>lanzar</code>: Throw. Someone throws a grenade or a Molotov cocktail, or fires a crossbow. It lasts 0.30 seconds.</li>
 </ul>
 <h3>Combat, aim and wounds</h3>
-<p>30 sounds. Reloads, impacts, hits, the aiming tones and what you hear when someone gets hurt.</p>
+<p>31 sounds. Reloads, impacts, hits, the aiming tones and what you hear when someone gets hurt.</p>
 <ul>
 <li><code>tono_golpe</code>: A blow is coming. A whoosh of air rising fast, from the enemy: they are about to hit you in melee. Duck now to dodge it. It lasts 0.30 seconds.</li>
 <li><code>hueso_roto</code>: A bone breaking. A dry, splintering crack: being run over has broken one of your bones. The V key says which. It lasts 0.45 seconds.</li>
@@ -435,6 +436,7 @@ li { margin-bottom: .3em; }
 <li><code>espray_vacio</code>: Empty spray. You press the pepper spray and nothing comes out: it has run out. Pharmacies and shops sell another one. It lasts 0.45 seconds.</li>
 <li><code>tono_objetivo</code>: Enemy locked on, in range. It sounds from where the locked-on enemy is: they are within range of your weapon. It lasts 0.07 seconds.</li>
 <li><code>tono_apuntado</code>: Enemy locked on, out of range. It sounds from where the locked-on enemy is: they are too far for your weapon. It lasts 0.04 seconds.</li>
+<li><code>humo_motor</code>: Engine smoke. A hiss of steam, the radiator bubbling and the tick of hot metal, from the car: you&#x27;ve wrecked it so badly it&#x27;s smoking. A bit more and it&#x27;ll catch fire. It lasts 2.92 seconds.</li>
 <li><code>explosion</code>: Explosion. A grenade, a rocket or a vehicle has exploded. It lasts 1.80 seconds.</li>
 <li><code>dolor_npc</code>: Groan of a man. You have hurt a man. It lasts 0.28 seconds.</li>
 <li><code>dolor_mujer</code>: Groan of a woman. You have hurt a woman. It lasts 0.30 seconds.</li>
@@ -458,7 +460,7 @@ li { margin-bottom: .3em; }
 <li><code>dolor</code>: You have been hurt. You have taken damage. It lasts 0.30 seconds.</li>
 </ul>
 <h3>Police and emergency services</h3>
-<p>31 sounds. Wanted level alerts, sirens and the police helicopter.</p>
+<p>34 sounds. Wanted level alerts, sirens and the police helicopter.</p>
 <ul>
 <li><code>caza_pista</code>: A clue. A notebook page, a pencil writing and two rising notes: a neighbor has given you a clue about the person you&#x27;re after for a bounty, and the GPS zone narrows. It lasts 0.90 seconds.</li>
 <li><code>sirena_ambulancia</code>: Ambulance siren. An ambulance: yours, or the one that comes after a shooting or a hit-and-run. It plays in a loop. It lasts 1.60 seconds.</li>
@@ -480,8 +482,11 @@ li { margin-bottom: .3em; }
 <li><code>redada</code>: Raid. The police have raided one of your criminal businesses: battering ram blows against the door and a siren. It lasts 1.90 seconds.</li>
 <li><code>reserva_encargo</code>: Reserve job. The beep of an encrypted radio: as a special reserve officer, you get a job. At the top of the phone you accept or decline it. It lasts 1.10 seconds.</li>
 <li><code>control_policia</code>: Roadblock. Patrol cars parked across the street blocking it, engines idling and emergency lights on: it sounds from the roadblock. Turn off before you reach it or smash through at full speed. It plays in a loop. It lasts 2.88 seconds.</li>
+<li><code>pd_pelota_goma</code>: Rubber bullet. A dull, deep shot, without the bang of a bullet, and a soft thud: the police are firing rubber bullets at you to take you alive. It lasts 0.70 seconds.</li>
 <li><code>pinchos</code>: Spike strip. A patrol throws a spike strip into your lane: it sounds from where it landed. If you run over it, a tire blows out. It lasts 0.90 seconds.</li>
+<li><code>pd_taser</code>: Taser. A sharp crack and an electric crackle: an officer fires the taser at you from where they stand. If it hits you, you fall and can&#x27;t move for a few seconds. It lasts 1.30 seconds.</li>
 <li><code>manguera</code>: The hose. Pressurized water: the firefighters put out a fire, or you do, with the hose of your fire truck. It plays in a loop. It lasts 2.88 seconds.</li>
+<li><code>pd_cerco</code>: The police surround the heist location. Sirens cutting off, slamming doors, running boots and the radio: you&#x27;ve been surrounded during a heist. They&#x27;re not shooting: they want you to come out with your hands up. Lower, when their patience runs out and they come in for you. It lasts 3.00 seconds.</li>
 <li><code>camilla_recoger</code>: The stretcher folds away. The wheels, the legs folding and the thud as it locks in: you fold the stretcher away with X, with the injured person inside or already at the emergency room. It lasts 1.30 seconds.</li>
 <li><code>camilla_desplegar</code>: The stretcher unfolds. The latch, the aluminium legs coming down and the wheels: in the ambulance, you take out the stretcher with X; higher-pitched, the injured person is already on it. It lasts 1.30 seconds.</li>
 <li><code>buscando</code>: They are looking for you. They are looking for you but can&#x27;t see you: keep it up for a few seconds and you will throw them off. Higher pitched, it is the helicopter that can&#x27;t see you. It lasts 0.12 seconds.</li>
@@ -565,7 +570,7 @@ li { margin-bottom: .3em; }
 <li><code>suministro_encargo</code>: Supply job. You accept a supply job or someone tells you who keeps the goods: a pen scratching in a notebook and the notebook snapping shut. It lasts 0.95 seconds.</li>
 </ul>
 <h3>Menus, phone and game alerts</h3>
-<p>27 sounds. Short interface sounds. They should be brief and discreet.</p>
+<p>33 sounds. Short interface sounds. They should be brief and discreet.</p>
 <ul>
 <li><code>nivel</code>: A skill goes up. You have improved in driving, shooting, stamina or fishing. It lasts 0.80 seconds.</li>
 <li><code>logro</code>: Achievement earned. You have earned one of the game&#x27;s achievements. It lasts 1.05 seconds.</li>
@@ -578,6 +583,7 @@ li { margin-bottom: .3em; }
 <li><code>error</code>: Error. You can&#x27;t do that right now. It lasts 0.22 seconds.</li>
 <li><code>guardado</code>: Game saved. The game has been saved. It lasts 0.67 seconds.</li>
 <li><code>pasan_horas</code>: Hours go by. Time jumps ahead: you sleep, hide or wait. It lasts 1.85 seconds.</li>
+<li><code>portatil_bateria</code>: Laptop low battery. Two short falling beeps: the laptop&#x27;s battery is low. It lasts 0.55 seconds.</li>
 <li><code>aprender_teclas</code>: Learn the keys. A key click and two soft rising notes: you enter or leave key learning mode, with Ctrl F1. It lasts 0.55 seconds.</li>
 <li><code>dialogo</code>: Line of dialogue. A line of dialogue begins. It lasts 0.05 seconds.</li>
 <li><code>marcador_enviar</code>: Marker sent. A rising sweep: you&#x27;ve sent a marker to another player. It lasts 0.60 seconds.</li>
@@ -590,10 +596,15 @@ li { margin-bottom: .3em; }
 <li><code>buho</code>: Night falls. It is nine at night: an owl. It lasts 1.60 seconds.</li>
 <li><code>movil</code>: Phone. You open the phone, or a call or a message comes in. It lasts 0.22 seconds.</li>
 <li><code>agenda_aviso</code>: Planner alert. Three rising notes, like a phone alarm: it&#x27;s time for something in your planner, or it&#x27;s coming up soon. What it is is said next. It lasts 1.00 seconds.</li>
+<li><code>portatil_arranque</code>: The laptop boots up. The fan starting up and a short chord: the laptop was off and is switching on. It lasts 2.00 seconds.</li>
 <li><code>narrador_buenos_dias</code>: The narrator&#x27;s good morning. Three soft notes going up, like an early-morning theme: the narrator of events says good morning to you. It lasts 1.60 seconds.</li>
 <li><code>periodico_diario</code>: The Puerto Bravo Daily. The dull thud of the printing press and paper being opened: you buy today&#x27;s newspaper. It lasts 1.30 seconds.</li>
 <li><code>tertulia_sintonia</code>: The radio talk show. Four metallic notes that sound like they come over the radio: the evening talk show starts on the news station. It lasts 2.00 seconds.</li>
 <li><code>cronica_pluma</code>: The story is written. Quick strokes of a pen on paper: something that happened goes into the chronicle of Puerto Bravo. It lasts 0.90 seconds.</li>
+<li><code>portatil_cargar</code>: You charge the laptop. The click of a connector and a rising tone: you charge the laptop with the power bank. It lasts 0.70 seconds.</li>
+<li><code>portatil_cerrar</code>: You close the laptop. The lid coming down, a soft thud and the click of the magnet: you close the laptop, or leave it plugged in at home. It lasts 0.60 seconds.</li>
+<li><code>portatil_abrir</code>: You open the laptop. The hinge rubbing as the lid lifts and a soft click: you open the laptop with Shift M. It lasts 0.70 seconds.</li>
+<li><code>portatil_teclear</code>: You type on the laptop. A few flat keyboard taps: you choose something on the laptop. It lasts 0.50 seconds.</li>
 </ul>
 <h3>Missions, work, reputation and mood</h3>
 <p>21 sounds. What plays when you finish a mission, during honest work and when how people see you or how you feel changes.</p>
@@ -800,7 +811,7 @@ li { margin-bottom: .3em; }
 <li><code>estadio_pitos</code>: Whistles from the stands. Finger whistles all over the stands and a deep booing: a rival goal or a referee&#x27;s decision nobody likes. It lasts 2.60 seconds.</li>
 </ul>
 <h3>The mine, the fields and the ferry</h3>
-<p>23 sounds. The jobs at La Esperanza Mine, the Villaseca cooperative and the ferry to the islands: what guides you, what warns of danger and what you hear while working. The tunnel, the drill, the firedamp detector, the furrow, the ferry engine and the waves loop without a break: the end must join up with the start.</p>
+<p>26 sounds. The jobs at La Esperanza Mine, the Villaseca cooperative and the ferry to the islands: what guides you, what warns of danger and what you hear while working. The tunnel, the drill, the firedamp detector, the furrow, the ferry engine and the waves loop without a break: the end must join up with the start.</p>
 <ul>
 <li><code>saco_cargar</code>: A sack. The rub of burlap and a heavy, dull thud: you load a sack, or store your crop. It lasts 1.00 seconds.</li>
 <li><code>varear</code>: Beat. The pole whistles through the branches and the olives fall. It lasts 1.40 seconds.</li>
@@ -820,9 +831,12 @@ li { margin-bottom: .3em; }
 <li><code>aceitunas_manta</code>: Olives on the net. Lots of small fruit falling onto the cloth: you gather the net or empty the bucket into the trailer. It lasts 1.50 seconds.</li>
 <li><code>pico_roca</code>: Pick on rock. A pick blow and falling chips: you make the roof of the face safe, or weed your plot. It lasts 0.70 seconds.</li>
 <li><code>palada_mineral</code>: Shovelful of ore. The shovel scrapes the floor and throws the ore into the iron cart. It lasts 1.10 seconds.</li>
+<li><code>hormigonera</code>: The cement mixer. The humming motor and the drum turning with gravel inside: the foundations or the structure are being made. It lasts 2.60 seconds.</li>
 <li><code>surco_tierra</code>: The furrow. The earth opening up as you plow or harvest: it sounds toward where the furrow is. Keep it in front with the steering wheel. It plays in a loop. It lasts 3.85 seconds.</li>
 <li><code>jaula_mina</code>: The mine cage. You go down or up the mine shaft: the creaking cable, the gate, the rattling and the wind in the shaft. It lasts 4.00 seconds.</li>
 <li><code>crujido_entibado</code>: The timbering creaks. The wood holding up the roof groans under the weight, on one side: get away now, with the down arrow. It lasts 2.00 seconds.</li>
+<li><code>ladrillo_paleta</code>: The trowel and the brick. The scrape of mortar, the brick settling and two taps with the handle: a wall goes up, or you place a room on the plan. It lasts 1.30 seconds.</li>
+<li><code>camion_descarga</code>: The unloading truck. Three reversing beeps, the hydraulic hiss and two pallets dropping: material arrives at the site, or you&#x27;re loading it. It lasts 2.80 seconds.</li>
 <li><code>olas_casco</code>: Waves against the hull. Slow splashes of water and the hiss of foam: the sea against the ferry. It plays in a loop. It lasts 5.80 seconds.</li>
 <li><code>linde_aviso</code>: You leave the furrow. Stones and stubble under the wheel, on one side: the tractor is leaving the furrow on that side. It lasts 0.60 seconds.</li>
 </ul>
@@ -861,18 +875,23 @@ li { margin-bottom: .3em; }
 <li><code>locutorio</code>: The visiting room phone. The phone is picked up, a short beep and the hiss of the line: a visit on the other side of the glass. It lasts 1.60 seconds.</li>
 </ul>
 <h3>The mechanic&#x27;s repair shop</h3>
-<p>26 sounds. What you hear during a mechanic shift and at your repair shop: every fault found by ear, the tools, the lift, the diagnostic machine, the paint and the tow truck. The radio and the repair shop ambience loop without a break: the end must join up with the beginning.</p>
+<p>32 sounds. What you hear during a mechanic shift and at your repair shop: every fault found by ear, the tools, the lift, the diagnostic machine, the paint and the tow truck. The radio and the repair shop ambience loop without a break: the end must join up with the beginning.</p>
 <ul>
+<li><code>averia_bateria</code>: A battery with no power. You turn the key and the relay clicks quickly without the engine moving: the battery is flat. It lasts 1.80 seconds.</li>
 <li><code>taller_aviso</code>: A breakdown call from another player. The tow truck radio: two tones repeated three times and a clanking wrench. On a server, for whoever is working as a mechanic: someone’s car has broken down. It lasts 1.50 seconds.</li>
 <li><code>ralenti_sano</code>: A healthy engine. A smooth, steady idle, with the hood open: it&#x27;s not the engine. It lasts 2.60 seconds.</li>
+<li><code>averia_arranque</code>: A starter motor that won&#x27;t engage. A sharp knock and a high-pitched whirr that doesn&#x27;t turn the engine: the starter motor is faulty. It lasts 1.90 seconds.</li>
+<li><code>herramienta_suelta</code>: A tool forgotten inside the engine. The engine idling and an irregular metallic rattle: you&#x27;ve left something in the engine bay. It lasts 2.60 seconds.</li>
 <li><code>taller_cliente</code>: Another player’s car arrives. An idling engine and two honks at the door: a player leaves their car at your repair shop. It lasts 1.60 seconds.</li>
 <li><code>averia_turbo</code>: Broken turbo. When accelerating, a sharp whistle rising like a kettle, and a whoosh on letting off: the turbo is broken. It lasts 3.40 seconds.</li>
 <li><code>averia_rodamiento</code>: Broken wheel bearing. While driving, a hum that rises with speed, like a plane: a wheel bearing. It lasts 3.60 seconds.</li>
 <li><code>averia_caja</code>: Grinding clutch. The engine revs, the gear goes in and grinds with a crunch of teeth: the clutch is worn. It lasts 3.00 seconds.</li>
 <li><code>averia_bielas</code>: Knocking connecting rods. The engine revs and a dry metallic knock sounds with every turn, knock, knock, knock: the connecting rods, the engine has to be opened up. It lasts 3.20 seconds.</li>
 <li><code>averia_suspension</code>: Knocking suspension. At every pothole, a deep dry thud and something loose rattling: a blown shock absorber. It lasts 3.40 seconds.</li>
+<li><code>herramienta_banco</code>: Leave a tool on the workbench. A dull thud on wood and a metallic click: you leave it within reach on the workbench or the cart. It lasts 0.50 seconds.</li>
 <li><code>averia_encendido</code>: Misfire. The idle coughs, shakes and skips: the spark plugs, or the injectors on a tractor. It lasts 3.00 seconds.</li>
 <li><code>aceite_cae</code>: Oil draining. A thick stream falls into the pan, gurgling: the old engine oil is being drained. It lasts 3.00 seconds.</li>
+<li><code>herramienta_guardar</code>: Put a tool back in its place. A metallic jingle and a scrape as it slots in: the tool goes back on the shelf or into your toolbox. It lasts 0.70 seconds.</li>
 <li><code>taller_ambiente</code>: Repair shop ambience. Tools in the distance, a wrench falling, the compressor and voices: you&#x27;re inside a repair shop. It plays in a loop. It lasts 8.75 seconds.</li>
 <li><code>taller_aceptado</code>: Request accepted. Three clear rising notes: a mechanic has taken your car or accepted your call, or you have accepted one. It lasts 0.90 seconds.</li>
 <li><code>averia_correa</code>: Squealing belt. On starting, a sharp, vibrating squeal that fades away: a loose or worn belt. It lasts 3.00 seconds.</li>
@@ -881,6 +900,7 @@ li { margin-bottom: .3em; }
 <li><code>diagnosis_pitido</code>: The diagnostic machine. Three electronic beeps, the last one long: the machine has read the car and gives its code. It lasts 1.30 seconds.</li>
 <li><code>gato_hidraulico</code>: The hydraulic jack. Four pumps with their creak and the hiss of oil: something heavy is being raised, a gearbox or a spring. It lasts 2.60 seconds.</li>
 <li><code>llave_impacto</code>: The impact wrench. Two bursts of pneumatic hammering with their hiss of air: the nuts on a wheel are being loosened or tightened. It lasts 1.80 seconds.</li>
+<li><code>pinzas_bateria</code>: The jumper cables. The spring opening, the bite on the terminal and a spark: you connect the clamps to the battery. It lasts 0.90 seconds.</li>
 <li><code>pistola_pintura</code>: The paint gun. The fine hiss of the spray, with the pulses of the trigger: painting in the booth, or repainting at night. It lasts 2.60 seconds.</li>
 <li><code>carraca</code>: The ratchet. The ratchet clicking fast, back and forth: an engine bolt. It lasts 1.30 seconds.</li>
 <li><code>elevador_taller</code>: The repair shop lift. The hydraulic motor humming and rising in pitch, stopping with a clack: the car goes up or down on the lift. It lasts 3.00 seconds.</li>

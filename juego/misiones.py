@@ -25,6 +25,16 @@ def paso_seguro(pasos, k):
     return not pendiente
 
 
+def tiempo_limite(seg):
+    """El tiempo de un paso dicho con palabras: «dos minutos y medio» se queda en «2 minutos y 30 segundos»."""
+    m, sg = divmod(int(round(seg)), 60)
+    if not m:
+        return tr('{s} segundos').format(s=sg)
+    if not sg:
+        return tr('un minuto') if m == 1 else tr('{m} minutos').format(m=m)
+    return tr('un minuto y {s} segundos').format(s=sg) if m == 1 else tr('{m} minutos y {s} segundos').format(m=m, s=sg)
+
+
 def pares_cruce(valor):
     """«concejal:1, trono:3», o una lista de eso, como pares (decisión, opción). Lo que no se entienda, se salta."""
     if not valor:
@@ -297,7 +307,7 @@ class Misiones:
                 self.dar_dinero(paga, tr("Por leerla entera"))
         if not lineas:
             return False
-        self.app.abrir(Dialogo(self.app, lineas, fin, voces=grabadas if any(f is not None for f in grabadas) else None))
+        self.app.abrir(Dialogo(self.app, lineas, fin, voces=grabadas if any(f is not None for f in grabadas) else None, escena=True))
         return True
 
     def practica_de(self, *cuales):
@@ -462,7 +472,7 @@ class Misiones:
         if tipo == "dialogo":
             from . import voces
             ms["pantalla"] = Dialogo(self.app, [(self.txt(q), self.txt(tx)) for q, tx in p["lineas"]], self._seguir_si(ms),
-                                     voces=voces.de_dialogo(ms["def"]["id"], ms["paso"], p["lineas"], self.j, p=self) if self.voces_activas() else None)
+                                     voces=voces.de_dialogo(ms["def"]["id"], ms["paso"], p["lineas"], self.j, p=self) if self.voces_activas() else None, escena=True)
             self.app.abrir(ms["pantalla"])
             return
         if tipo == "decision":
@@ -471,6 +481,10 @@ class Misiones:
         if tipo == "dar":
             if "arma" in p:
                 self.dar_arma(p["arma"], p.get("balas", 0))
+            if "balas_arma" in p and p["balas_arma"] not in self.j.armas and p["balas_arma"] in self.armas_d:
+                # balas para un arma que no llevas (la dejaste en el almacén, o no te la dio nadie): con ellas, el arma; si no,
+                # se perdían sin decir nada y después venían siete enemigos (rv11; 1.8.4, revisión de las misiones)
+                self.dar_arma(p["balas_arma"], 0)
             if "balas_arma" in p and p["balas_arma"] in self.j.armas:
                 self.j.armas[p["balas_arma"]]["reserva"] += p.get("balas", 0)
                 self.decir(tr('Recibes {get} balas.').format(get=(p.get('balas', 0))))
@@ -491,7 +505,25 @@ class Misiones:
             self.aviso_vehiculo_mision(ms["def"], p)
         ms["pendiente"] = True
         self._materializar()
+        self._decir_limite(ms, p)
         self.sv_mision_paso()
+
+    def _decir_limite(self, ms, p):
+        """Un paso contra el reloj dice cuánto tiempo tienes. Si su texto no lo dice, antes solo se sabía al quedar dos
+        minutos o con la O (1.8.4, revisión de las misiones: la mitad de los pasos con límite no lo decían). Con el tiempo
+        de más de Opciones, el reloj va más despacio: entonces se dice lo que tienes de verdad, aunque el texto diga otro."""
+        lim = ms.get("limite")
+        if not lim:
+            return
+        from . import accesibilidad
+        de_verdad = float(lim) * accesibilidad.factor_tiempo(self)
+        texto = self.txt(str(p.get("texto") or "")).lower()
+        # si el texto ya lo dice: la raíz de «minuto» y «segundo», en español y en el idioma del juego
+        raices = {"minut", "segund"} | {r.strip().lower() for r in tr("minut|segund").split("|") if r.strip()}
+        if not any(r in texto for r in raices):
+            self.decir(tr('Tienes {t}.').format(t=tiempo_limite(de_verdad)))
+        elif de_verdad > float(lim) + 1:
+            self.decir(tr('Con el tiempo de más, tienes {t}.').format(t=tiempo_limite(de_verdad)))
 
     def _seguir_si(self, ms):
         """Lo que hace una escena de la misión al terminar: pasar al paso siguiente, pero solo si la misión sigue siendo
@@ -561,7 +593,9 @@ class Misiones:
         elif tipo == "ruta" or (tipo == "carrera" and (ms.get("carrera") or {}).get("fase") == "corre"):
             puntos = p.get("puntos", [])
             q = self.lugares.get(puntos[ms.get("ruta_i", 0)]) if ms.get("ruta_i", 0) < len(puntos) else None
-            if q:
+            if q and tipo == "ruta":
+                self._gps_ruta(q)
+            elif q:
                 self.gps_a_lugar(q, auto=True, callar=True)
         if self.gps is None or self.gps is antes:
             return False
@@ -862,7 +896,8 @@ class Misiones:
             self._paso_practica(ms, p, x, y, dt)
         elif tipo == "ruta":
             punto = self.lugares.get(p.get("puntos", [""])[min(ms.get("ruta_i", 0), len(p.get("puntos", [""])) - 1)])
-            if punto and punto.mapa == self.mundo.id and math.hypot(punto.x - x, punto.y - y) <= (20 if j.veh else 10):
+            if punto and punto.mapa == self.mundo.id and (math.hypot(punto.x - x, punto.y - y) <= (20 if j.veh else 10)
+                                                           or (j.veh and math.hypot(*(a - b for a, b in zip(self._punto_ruta(punto), (x, y)))) <= 20)):
                 ms["ruta_i"] += 1
                 if ms["ruta_i"] >= len(p["puntos"]):
                     self._paso_hecho()
@@ -870,8 +905,10 @@ class Misiones:
                     self.app.son("llegada")
                     self._ruta_siguiente(p)
         elif tipo == "ir":
-            radio = 28 if self.mundo.tipo == "mar" else 17 if j.veh else p.get("radio", 8)
-            if l and math.hypot(l.x - x, l.y - y) <= radio and (not j.veh or abs(j.veh.vel) < 3):
+            # en vehículo, 17 metros o el radio del paso si es mayor (oc16, och3, och4 lo ponen para que valga desde el coche), y
+            # contando desde la calzada de enfrente si el sitio queda lejos de la calle (1.8.4)
+            radio = 28 if self.mundo.tipo == "mar" else max(17.0, float(p.get("radio", 0) or 0)) if j.veh else p.get("radio", 8)
+            if l and self._cerca_lugar(l, x, y, radio) and (not j.veh or abs(j.veh.vel) < 3):
                 if p.get("exige") == "radar" and not ms.get("radar_usado"):      # el ejercicio era usar el radar: haber llegado de otra manera no lo cumple
                     if "exige" not in ms["avisos"]:
                         ms["avisos"].add("exige")
@@ -898,7 +935,7 @@ class Misiones:
                 self.fallar_mision(tr("Has perdido el vehículo de la misión."))
             elif j.veh is v:
                 cerca = 32 if v.modelo.get("vuela") else 18
-                if l and l.mapa == self.mundo.id and math.hypot(l.x - x, l.y - y) <= cerca and abs(v.vel) < 2.5:
+                if l and l.mapa == self.mundo.id and self._cerca_lugar(l, x, y, cerca) and abs(v.vel) < 2.5:
                     if not ms.get("veh_tuyo"):                   # el de la misión se entrega; el tuyo te lo quedas, y sigues en él
                         self.salir_vehiculo(forzado=True)
                         self.j.x, self.j.y = l.x, l.y
@@ -906,7 +943,7 @@ class Misiones:
                     ms["veh"] = None
                     self.son("puerta_coche")
                     self._paso_hecho()
-                elif l and l.mapa == self.mundo.id and math.hypot(l.x - x, l.y - y) <= cerca and "frena" not in ms["avisos"]:
+                elif l and l.mapa == self.mundo.id and self._cerca_lugar(l, x, y, cerca) and "frena" not in ms["avisos"]:
                     ms["avisos"].add("frena")
                     self.decir(tr("Has llegado. Detén el vehículo."))
             elif "fuera" not in ms["avisos"] and v is not None and v.dist(x, y) > 30:
@@ -978,6 +1015,34 @@ class Misiones:
                     self.fijar_gps(vo.x, vo.y, vo.nombre, sigue=vo, auto=True, callar=True)
 
     # ------------------------------------------------- pasos de oído: seguir, escoltar, sigilo y ruta
+    def _punto_ruta(self, l):
+        """Dónde cuenta haber pasado, en vehículo, por un punto de una ruta: en la calzada frente al lugar si el lugar queda
+        lejos de ella, como la Fuente de los Delfines en mitad de la plaza (1.8.4, foro: el piloto daba vueltas alrededor sin
+        llegar nunca a veinte metros, y la misión se perdía por tiempo). Como en las carreras (_punto_de_carrera)."""
+        if self.j.veh is None or l.mapa != self.mundo.id or self.mundo.tipo == "mar":
+            return l.x, l.y
+        px, py, _ = self.mundo.plaza_junto_a(l)
+        return (float(px), float(py)) if math.hypot(px - l.x, py - l.y) > 15 else (l.x, l.y)
+
+    def _cerca_lugar(self, l, x, y, radio):
+        """¿Estás a `radio` metros o menos del lugar? En vehículo cuenta también la calzada frente a él, si el sitio queda
+        lejos de la calle: un coche no puede meterse en mitad de una plaza ni en una escombrera (1.8.4, revisión de las
+        misiones: rc1 no se podía entregar, la carrera de la Cala no empezaba, y en varios «ir» había que bajarse)."""
+        if math.hypot(l.x - x, l.y - y) <= radio:
+            return True
+        if self.j.veh is None or l.mapa != self.mundo.id:
+            return False
+        cx, cy = self._punto_ruta(l)
+        return (cx, cy) != (l.x, l.y) and math.hypot(cx - x, cy - y) <= radio
+
+    def _gps_ruta(self, l):
+        """El GPS al punto de una ruta: en vehículo, a la calzada frente al lugar si queda lejos de ella; si no, al lugar."""
+        tx, ty = self._punto_ruta(l)
+        if (tx, ty) != (l.x, l.y):
+            self.fijar_gps(tx, ty, self.nombre_lugar(l), auto=True, callar=True)
+        else:
+            self.gps_a_lugar(l, auto=True, callar=True)
+
     def _ruta_siguiente(self, p, primero=False):
         ms = self.mision
         puntos = p.get("puntos", [])
@@ -988,9 +1053,9 @@ class Misiones:
         if corre and l.mapa == self.mundo.id:
             self.fijar_gps(*self._punto_de_carrera(l), self.nombre_lugar(l), auto=True, callar=True)
         else:
-            self.gps_a_lugar(l, auto=True, callar=True)
-        if self.gps and self.gps.get("auto") and corre and ms["ruta_i"] < len(puntos) - 1:
-            self.gps["de_paso"] = True                           # un punto de control de la carrera: el piloto pasa por él sin frenar
+            self._gps_ruta(l)
+        if self.gps and self.gps.get("auto") and (corre or (p.get("tipo") == "ruta" and self.j.veh is not None)) and ms["ruta_i"] < len(puntos) - 1:
+            self.gps["de_paso"] = True                           # un punto de control de la carrera, o uno de una ruta que no es el último: el piloto pasa por él sin frenar (1.8.4, foro)
         self.decir(tr('Punto {v} de {len}: {nombre_lugar}.').format(v=(ms['ruta_i'] + 1), len=(len(puntos)), nombre_lugar=(self.nombre_lugar(l))) if not primero else
                    tr('Son {len} puntos. El primero: {nombre_lugar}.').format(len=(len(puntos)), nombre_lugar=(self.nombre_lugar(l))))
 
@@ -1089,7 +1154,7 @@ class Misiones:
             if e["t_paso"] <= 0:
                 e["t_paso"] = 0.45
                 self.son("paso_npc", xy=(e["x"], e["y"]), ref=4, maxd=40, vol=0.8)
-        if dest and dest.mapa == self.mundo.id and math.hypot(dest.x - x, dest.y - y) <= (17 if j.veh else p.get("radio", 9)) \
+        if dest and dest.mapa == self.mundo.id and self._cerca_lugar(dest, x, y, 17 if j.veh else p.get("radio", 9)) \
                 and (not j.veh or abs(j.veh.vel) < 3) and math.hypot(e["x"] - x, e["y"] - y) < 15:
             self._paso_hecho()
 
@@ -1388,7 +1453,7 @@ class Misiones:
             self._paso_hecho()
             return
         if ca["fase"] == "ir":
-            if math.hypot(l.x - x, l.y - y) <= 17:
+            if self._cerca_lugar(l, x, y, 17):                   # la salida, desde la calzada si queda lejos de la calle (nca1, la Cala; 1.8.4)
                 if not j.veh:
                     if "sin_coche" not in ms["avisos"]:
                         ms["avisos"].add("sin_coche")
@@ -1649,6 +1714,8 @@ class Misiones:
         self.cambiar_animo(4 if m.get("repetible") else 8)
         if m.get("honrada"):                                     # el buen camino da prestigio entre los vecinos, no fama en la calle
             self.hon_mision_completada(m)
+        elif m.get("club"):                                      # un combate del gimnasio: es deporte, no calle (issue 96, extras2.py)
+            self.combate_club_ganado(m)
         else:
             self.cambiar_reputacion(1 if m.get("repetible") else 2)
         for pid, n in (r.get("afinidad") or {}).items():
@@ -1719,6 +1786,16 @@ class Misiones:
             self.fallos[m["id"]] = self.fallos.get(m["id"], 0) + 1
 
         def saltar():
+            # Saltarse una misión no tiene vuelta atrás: se pide confirmarlo, con «No» primero (1.8.4, foro)
+            conf = Menu(self.app, tr('¿Seguro que te saltas {titulo}? Cuenta como hecha, pero no cobras la recompensa.').format(titulo=m['titulo']),
+                        [Opcion(tr("No, volver al menú anterior"), lambda: self.app.cerrar(conf),
+                                ayuda=tr("Vuelves al menú de la misión fallida sin saltarte nada.")),
+                         Opcion(tr("Sí, saltarme la misión"), lambda: (self.app.cerrar(conf), saltar_ya()),
+                                ayuda=tr("La misión cuenta como hecha y la historia sigue, sin recompensa. Luego puedes repetirla desde el diario del móvil."))])
+            conf.margen_espacio = menu.margen_espacio
+            self.app.abrir(conf)
+
+        def saltar_ya():
             self.app.cerrar(menu)
             antes = {x["id"] for x in self.misiones_disponibles()}
             self.completadas.append(m["id"])
@@ -1765,12 +1842,17 @@ class Misiones:
 
         extra = [Opcion(tr("Reintentar desde el último punto de control"), desde_control,
                         ayuda=tr("Vuelves al momento en que empezó el último tramo que habías alcanzado, con lo que tenías entonces. No repites lo anterior."))] if control else []
+        ultima = []                                              # saltarla va al final, antes de «Dejarlo», y pide confirmación: nunca la primera opción (1.8.4, foro)
         if not repeticion and not m.get("repetible") and self.fallos.get(m["id"], 0) >= 3:
-            extra.append(Opcion(tr("Saltarte esta misión"), saltar,
-                                ayuda=tr("La has fallado tres veces o más. Si te la saltas, cuenta como hecha y la historia sigue, pero no cobras la recompensa. Luego puedes repetirla desde el diario del móvil.")))
+            ultima.append(Opcion(tr("Saltarte esta misión"), saltar,
+                                 ayuda=tr("La has fallado tres veces o más. Si te la saltas, cuenta como hecha y la historia sigue, pero no cobras la recompensa. Luego puedes repetirla desde el diario del móvil. "
+                                          "Antes te pide confirmarlo.")))
         menu = Menu(self.app, tr('Misión fallida: {titulo}. {motivo}').format(titulo=(m['titulo']), motivo=(motivo)),
-                    extra + [Opcion(tr("Reintentar desde el principio de la misión"), reintentar, ayuda=tr("Vuelves al lugar donde empieza la misión, con el dinero, la salud y las armas que tenías al aceptarla.")),
-                     Opcion(tr("Dejarlo por ahora"), abandonar, ayuda=tr("Sigues jugando sin la misión. Queda pendiente: puedes volver a intentarla cuando quieras desde el mismo lugar."))], escapable=False)
+                    extra + [Opcion(tr("Reintentar desde el principio de la misión"), reintentar, ayuda=tr("Vuelves al lugar donde empieza la misión, con el dinero, la salud y las armas que tenías al aceptarla."))] + ultima +
+                    [Opcion(tr("Dejarlo por ahora"), abandonar, ayuda=tr("Sigues jugando sin la misión. Queda pendiente: puedes volver a intentarla cuando quieras desde el mismo lugar."))],
+                    escapable=False)
+        from . import accesibilidad
+        menu.margen_espacio = accesibilidad.margen_fallo(self.cfg)      # el Espacio que venía de disparar no elige nada sin querer
         self.app.abrir(menu)
 
     def abandonar_mision(self):

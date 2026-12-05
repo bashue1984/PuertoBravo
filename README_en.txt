@@ -1,6 +1,12 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian and Polish, and fully accessible. Community edition 1.8.3.3, based on official version 1.8.3.
+An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian, Polish and Simplified Chinese, and fully accessible. Community edition 1.8.4.1, based on official version 1.8.4.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
+
+COMMUNITY 1.8.4.1
+  Integrates the author's 1.8.4 systems and components while retaining community features. On foot, H laughs and P shouts outside fishing; horns and sirens keep their driving controls. Voice actions are also available in My vehicles and the controller action menu.
+  Options > Updates lets you preserve, update or replace ambient and radio music separately. Preserve is the default; music comes from our channel and your personal station is always private. MUSIC_REFERENCE.txt in each music folder explains supported names and formats.
+  Download and install now retains your installation request when B sends it to the background. The game closes, installs and reopens when ready, or reports what is blocking installation. Prepared downloads can be reused during the same running session.
+  More details: docs/community-1.8.4.1.md, docs/VOICE_ACTIONS.md, docs/music-updates.md and docs/background-updates.md.
 
 SAVED CUSTOM CHARACTERS AND VOICES
   New game > Your saved characters offers reusable custom characters. The same list is available from the phone (M) > Protagonists > Start another life in this game. Create, choose, edit or delete your own templates; built-in and mod-supplied characters are protected. The list survives closing the game and erasing saves. Template changes do not alter existing lives, saved games, New Game Plus preferences or recordings.

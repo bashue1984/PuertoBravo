@@ -5,6 +5,7 @@ import random
 
 import pygame
 
+from . import caos
 from . import gente as G
 from . import mundo as M
 from . import necesidades_npc as NN
@@ -215,11 +216,13 @@ class Combate:
             if not p.muerto and not NN.oculto(self, p) and equipo_especial.vision(self,self.j,p) and (p.hostil or todos or aviso) and (mapa or p.dist(x, y) < (max(radio, 160.0) if aviso else radio)):
                 if p.tipo in ("aliado", "perro") and not self.cfg["fuego_amigo"]:
                     continue                                     # sin fuego amigo, a los tuyos ni se les apunta
+                if todos and caos.excluir_peaton(self, p):       # sin poder atacar a la gente, a quien no te ha hecho nada ni se le fija (caos.py, 1.8.4)
+                    continue
                 lista.append(p)
         for v in self.vehiculos:
             if v.muerto or v is self.j.veh or not equipo_especial.vision(self,self.j,v):
                 continue
-            if (v.hostil or v.tag == "objetivo" or (todos and v.ia != "aparcado")) and (mapa or v.dist(x, y) < 250):
+            if ((v.hostil or v.tag == "objetivo" or (todos and v.ia != "aparcado")) and (mapa or v.dist(x, y) < 250)) or (todos and caos.fijable(self, v, x, y, sin_distancia=mapa)):
                 lista.append(v)
         lista += self.sv_objetivos(todos)                        # en un servidor, también los otros jugadores
         lista.sort(key=lambda e: e.dist(x, y))
@@ -355,7 +358,7 @@ class Combate:
         if not mapa and (o is None or (not fuego and o.dist(x, y) > a["alcance"])):
             cand = [e for e in self._objetivos(False) if e.dist(x, y) <= a["alcance"]]
             if not cand and not fuego:
-                cand = [p for p in self.personas if not p.muerto and p.tipo not in ("aliado", "perro") and p.dist(x, y) <= a["alcance"]]
+                cand = [p for p in self.personas if not p.muerto and p.tipo not in ("aliado", "perro") and p.dist(x, y) <= a["alcance"] and not caos.excluir_peaton(self, p)]
             if cand and (self.cfg["punteria"] == "completa" or not fuego):
                 o = cand[0]
                 if fuego:
@@ -376,6 +379,8 @@ class Combate:
         if ruido:
             self._ruido_disparo(x, y, defensa=defensa)
         if o is None:
+            if not fuego:
+                caos.golpe_a_mano(self, a, x, y)                 # nadie a tu alcance: el vehículo que tienes pegado (caos.py, 1.8.4, issue 92)
             return
         d = self.dist_tiro(o, x, y)                              # volando, la altura también cuenta
         if not mapa and d > a["alcance"]:
@@ -403,7 +408,9 @@ class Combate:
         if self.cfg["aviso_acierto"]:                        # has dado: un toque agudo y un golpe corto en el mando
             self.son("tono_objetivo", cat="interfaz", vol=0.45, tono=self.tono_acierto(o, a["dano"]))      # más agudo cuanto menos le queda, con su opción
             self.app.vibrar(0.15, 0.8, 90)
-        if isinstance(o, Vehiculo):
+        if isinstance(o, Vehiculo) and caos.vehiculo_herido(self, o, a, fuego):      # uno de la calle: chapa, cristales, quien va dentro y la ley (caos.py)
+            pass
+        elif isinstance(o, Vehiculo):
             self.son("bala_impacto", xy=(o.x, o.y), ref=10, maxd=150)
             self.danar_vehiculo(o, a["dano"] * 0.55, arma_jugador=True)
         else:
@@ -680,12 +687,16 @@ class Combate:
                     if not getattr(self, "_riesgo_sin_testigo", False) and getattr(self, "_cm_autor_npc", None) is None:
                         self.cm_suceso("atropello" if atropello else "homicidio", p.x, p.y, victima=p)
                     self.delito(3 if atropello else 4, tr("atropello") if atropello else tr("homicidio"), victima=p)
+                    if not getattr(self, "_riesgo_sin_testigo", False) and getattr(self, "_cm_autor_npc", None) is None:
+                        caos.peaton_muere(self, p, atropello)
                 self.decir(tr("Has atropellado a un peatón.") if atropello else tr('{nombre} cae al suelo.').format(nombre=(p.nombre)))
             elif p.tipo == "policia" and not trucos_policia.rebelde(self, p):
                 de_aliado = getattr(self, "_dano_aliado", None)
                 if not defensa:
                     self.delito(6 * (1.0 if de_aliado is None else de_aliado), tr("atropello de un agente") if atropello else tr("agresión a un agente"), siempre=True, victima=p)
                 self.decir(tr("Has atropellado a un agente.") if atropello else tr("Policía abatido.") if de_aliado is None else tr("Uno de los tuyos abate a un agente."))
+                if de_aliado is None and not getattr(p, "po_id", None):
+                    self.sup_policia_muerto(p)                   # a veces lleva la placa encima (suplantacion.py, 1.8.4)
             elif getattr(p, "inofensivo", False):                # un muñeco o una diana de prácticas: ni delito, ni botín, ni cuenta
                 self.decir(tr('{nombre}: al suelo.').format(nombre=(p.nombre)))
                 return
@@ -729,11 +740,14 @@ class Combate:
             if not getattr(p, "agresor", False) and not getattr(self, "_riesgo_sin_testigo", False):
                 p.provocado = True
             if p.tipo == "civil":
-                self.asustar(p, 12, grito=0.0)
+                if (defensa or getattr(self, "_riesgo_sin_testigo", False)
+                        or getattr(self, "_cm_autor_npc", None) is not None
+                        or not caos.peaton_herido(self, p, dano, atropello)):
+                    self.asustar(p, 12, grito=0.0)
                 if not defensa:
                     if not getattr(self, "_riesgo_sin_testigo", False) and getattr(self, "_cm_autor_npc", None) is None:
                         self.cm_suceso("agresion", p.x, p.y, victima=p)
-                    self.delito(2, "agresión", victima=p)
+                    self.delito(2, tr("agresión"), victima=p)
             elif not getattr(self, "_riesgo_sin_testigo", False):
                 self.rv_herido(p, atropello)
                 if not p.hostil:
@@ -854,6 +868,8 @@ class Combate:
         riesgo = A.local(self) or getattr(v, "_world_fire_owner", None) is not None
         origen = A.posicion(self, v) if riesgo else None
         jugador, alcance = A.area_vehiculo(self, v)
+        if jugador and getattr(v, "_rn_causa_jugador", None) is not False and not getattr(self, "_riesgo_sin_testigo", False):
+            caos.al_explotar(self, v)
         self.son("explosion", xy=(x, y), ref=30, maxd=400)
         from . import misiones_captura
         misiones_captura.explosion(self, v)
@@ -933,10 +949,16 @@ class Combate:
             if testigo_denuncia is None:
                 siempre = True
         puntos_hecho = puntos
+        if hecho_denunciado is None:
+            if (self.mision and self.mision["def"].get("operacion_policial")
+                    and texto in (tr("disparos en la vía pública"), tr("matar a quien no te atacaba"))):
+                return
+            if self.fuerza_justificada(texto):
+                return
         if self.cfg["mod_policia"]:
             puntos *= 1.5
         if victima is not None and hecho is None:
-            if self.delito_de_servicio(puntos, texto):
+            if self.delito_de_servicio(puntos, texto, puntos_hecho):
                 return
             hecho = denuncias_npc.observar(self, j, victima, puntos_hecho, texto or "agresion",
                                           evento=justicia_npc.evento_actual(self),
@@ -948,11 +970,14 @@ class Combate:
             testigo = any(p.tipo in ("civil", "policia") and self.tm_ve(p, x, y, 80 if p.tipo == "policia" else 35) for p in self.personas)
             testigo = testigo or any(self.es_patrulla(v) and self.tm_ve(v, x, y, 80) for v in self.vehiculos) or self.vg_te_ve(x, y)
             if not testigo:
-                self.vg_sin_testigos(puntos)                     # nadie lo ha visto, pero la policía acaba atando cabos (vigilancia.py)
+                if not self.de_servicio():                       # de servicio, lo que nadie ve no lo investiga nadie (1.8.4, foro)
+                    self.vg_sin_testigos(puntos)                 # nadie lo ha visto, pero la policía acaba atando cabos (vigilancia.py)
+                return
+            if self.sup_testigo_calla(x, y):                     # con el disfraz de policía, de lejos te toman por agente (suplantacion.py, 1.8.4)
                 return
             if self.tm_corre(puntos_hecho, texto, tope, x, y, hecho=hecho):          # quien lo ha visto corre a denunciarte, o no denuncia (testigos.py)
                 return
-        if victima is None and hecho_denunciado is None and self.delito_de_servicio(puntos, texto):
+        if victima is None and hecho_denunciado is None and self.delito_de_servicio(puntos, texto, puntos_hecho):
             return
         self.pe_apuntar("delito_visto", texto=texto or "")
         agente = siempre or denuncia or self.vg_te_ve(x, y) or any(p.tipo == "policia" and self.tm_ve(p, x, y, 80) for p in self.personas) or any(self.es_patrulla(v) and self.tm_ve(v, x, y, 80) for v in self.vehiculos)
@@ -973,6 +998,8 @@ class Combate:
         j.puntos_busqueda += puntos
         if hecho is not None:
             denuncias_npc.aplicado(self, hecho['id'])
+        if texto:
+            self._motivo_busqueda = texto                        # por qué te buscan: de agente, se dice al acabar el turno (agente.py, 1.8.4, foro)
         self.sv_delito(puntos)                                   # en un servidor, la cuenta la lleva él
         self.jus_apuntar(texto, puntos)                          # por si te detienen estos días, va a la causa (justicia.py)
 
@@ -1286,6 +1313,12 @@ class Combate:
                 if self.agente_detiene(p, d, dt):
                     return
                 continue
+            if p.tipo == "policia":                              # en un golpe, te quieren coger con vida (policia_golpes.py, 1.8.4, issue 90)
+                r = self.pd_agente(p, d, dt)
+                if r == "fin":
+                    return
+                if r:
+                    continue
             if d < 32 and not getattr(p, "agresor", False):
                 # Viene a por ti sin que le hayas tocado: no hay que esperar al primer navajazo para que defenderse sea
                 # defensa propia. Antes, si disparabas tú primero a quien se te echaba encima, el delito era tuyo.
@@ -1568,6 +1601,8 @@ class Combate:
             j.dinero -= extra
             multa += extra
             j.cargos_helicoptero = 0
+        caos_euros, caos_txt = caos.al_detener(self)           # los destrozos que te reclama la aseguradora (caos.py, 1.8.4)
+        multa += caos_euros
         c = self._reaparecer("comisaria")
         j.agachado = False
         self.pasar_horas(horas)
@@ -1583,6 +1618,8 @@ class Combate:
         self.son("celda", cat="interfaz")
         j.ciudadania = max(0.0, j.ciudadania - 5)
         if juez:                                                 # el calabozo, el juez de guardia, la fianza o la cárcel (justicia.py)
+            if caos_txt:
+                self.decir(caos_txt.strip())
             resultado = self.jus_tras_detencion(c, nivel, quitadas, requisado, robados, cargos, fin)
             if voluntaria:
                 from . import justicia_entrega
@@ -1593,6 +1630,8 @@ class Combate:
             texto = (tr('Te entregas con las manos arriba y nadie dispara. Te esposan y te llevan a {nombre}. Con nivel de búsqueda {nivel} no hay trato que valga: sales {horas} horas después, con {multa} euros menos y sin tus armas de fuego').format(nombre=(c.nombre), nivel=(nivel), horas=(horas), multa=(multa)) + (tr(", ni las demás armas, ni el chaleco") if todas else "") + tr('. Son las {hora_txt}.').format(hora_txt=(self.hora_txt())))
         else:
             texto = tr('Te esposan y te llevan a {nombre}. Tras una noche en el calabozo sales con {multa} euros menos de multa y sin tus armas de fuego. Son las {hora_txt}.').format(nombre=(c.nombre), multa=(multa), hora_txt=(self.hora_txt()))
+        if caos_txt:
+            texto += caos_txt                                    # lo que reclamaba la aseguradora por tus destrozos (caos.py)
         if cargos:
             texto += tr(' En la multa van {v} que derribaste.').format(v=(tr('el helicóptero') if cargos == 1 else tr('los {cargos} helicópteros').format(cargos=(cargos))))
         if quitado:

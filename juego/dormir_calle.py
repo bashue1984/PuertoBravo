@@ -225,6 +225,7 @@ class DormirCalle:
             euros = max(1, int(j.dinero * random.uniform(a, b) / 100.0))
             j.dinero -= euros
             partes.append(AJ.frase("frases_robo", euros=euros))
+            partes.append(__import__("juego.portatil", fromlist=["x"]).al_robo_calle(self))      # y el portátil, si lo llevas (portatil.py, 1.8.4)
         if manta:
             self.son("calle_manta", cat="interfaz")
             j.animo = max(0.0, min(100.0, j.animo + 4))

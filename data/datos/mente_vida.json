@@ -9,6 +9,7 @@
       "huecos": 3,
       "quitar_animo": 10,
       "quitar_estres": 12,
+      "pelea_propia_seg": 20,
       "frases_surge": [
         "Una idea te ronda la cabeza: «{nombre}». Si quieres hacerla tuya, en el móvil, en Pensamientos.",
         "Hay algo que no se te va de la cabeza: «{nombre}». Lo tienes en el móvil, en Pensamientos."
@@ -53,6 +54,10 @@
       ],
       "frases_pelea": [
         "Esto se va a saber en todo el barrio."
+      ],
+      "frases_huida": [
+        "Por el callejón. Nadie te ha visto la cara: que siga así.",
+        "Cabeza gacha y no te pares. Esto no va contigo."
       ]
     },
     {
@@ -81,6 +86,11 @@
       "frases_pelea": [
         "Esto puede ser lo último que hagas.",
         "Una bala más y no lo cuentas."
+      ],
+      "frases_huida": [
+        "Corre. No mires atrás.",
+        "Agáchate y sal de aquí. Ya.",
+        "No es tu guerra. Que no te alcance."
       ],
       "frases_crisis": [
         "No vas a poder con todo. Para un momento."
@@ -116,6 +126,10 @@
       "frases_pelea": [
         "Piensa en los tuyos. ¿Vale la pena?"
       ],
+      "frases_huida": [
+        "Lo único que importa es salir de esta enter[o|a].",
+        "Piensa en quien te espera en casa, y vete."
+      ],
       "frases_crisis": [
         "Piensa en quien te espera en casa.",
         "No estás sol[o|a]. Llama a alguien."
@@ -144,6 +158,12 @@
       "frases_pelea": [
         "¿Así quieres que te recuerden?"
       ],
+      "frases_huida": [
+        "Sal de aquí. Ya habrá tiempo de pensar.",
+        "No has hecho nada. Sigue así y vete.",
+        "Irse también es una decisión. Y es la buena.",
+        "No respondas. No es tu pelea."
+      ],
       "frases_policia": [
         "Esto tiene arreglo si dejas de huir."
       ]
@@ -170,6 +190,10 @@
       "frases_pelea": [
         "Respira. Apunta. Ahora.",
         "Las manos quietas. Un disparo, uno bueno."
+      ],
+      "frases_huida": [
+        "Respira. Cabeza abajo y sigue.",
+        "Calma. Busca una salida, no un blanco."
       ]
     }
   ],
@@ -688,6 +712,13 @@
       "duelo_dias": 4,
       "duelo_animo": 6,
       "relevo_estres": 50,
+      "relevo_salud_max": 100,
+      "relevo_animo": 55,
+      "relevo_peso": 45,
+      "relevo_peso_anio": 0.3,
+      "relevo_forma": 50,
+      "relevo_forma_anio": 0.5,
+      "relevo_cuerpo_azar": 6,
       "lugares_notario": ["ayuntamiento"],
       "frases_cumple": [
         "Hoy cumples {edad} años. Nadie lo sabe, pero tú sí.",
@@ -719,6 +750,9 @@
       ],
       "frases_fin": [
         "{difunto} no dejó a nadie que siguiera su historia. Aquí termina la vida de {difunto} en Puerto Bravo."
+      ],
+      "frases_fin_elegido": [
+        "Aquí termina la vida de {difunto} en Puerto Bravo."
       ]
     }
   ],

@@ -36,6 +36,8 @@ TECLAS = {
         (tr("Control G"), tr("recupera el último destino o desvío que quitaste con Mayúsculas G, sin tener que buscarlo otra vez. Si ahora vas a otro sitio, entra como desvío")),
         ("M", tr("abre el móvil: misiones, lugares, explorador de mapa, marcadores, servicios, habilidades, logros, propiedades y estadísticas. En Vida, reputación y consecuencias "
               "está cómo te ve la ciudad, cómo te ve la calle y qué ganas o pierdes por ello, con tus antecedentes, tu contrato, tus estudios, tus negocios y lo que te van a cobrar")),
+        (tr("Mayúsculas M"), tr("abre el ordenador portátil, si tienes uno: las mismas aplicaciones que el móvil, cada una en el aparato que elijas en «Aplicaciones de tus aparatos». "
+                             "Gasta batería y se carga en casa o en un sitio con enchufe. Al volante con el vehículo en marcha o corriendo, no; andando, te paras. Se compra en algunas tiendas y bazares")),
         (tr("Intro"), tr("interactuar: entrar en un lugar, empezar una misión, recoger un objeto o hablar")),
         ("F", tr("subir a un vehículo o bajarte. También a un tranvía parado en su parada o al tren parado en la estación, para llevártelo")),
         (tr("Mayúsculas F"), tr("en un servidor, sacar a otro jugador de su vehículo y quedártelo: tiene que ir despacio y estar a tu lado")),
@@ -44,7 +46,7 @@ TECLAS = {
         (tr("Números del 1 al 9"), tr("eligen arma. La coma pasa a la siguiente y Mayúsculas coma a la anterior")),
         ("0", tr("guarda el arma que llevas en la mano y te quedas con los puños, sin perderla: así nadie te pregunta por ella al hablar. Otra pulsación la vuelve a sacar")),
         ("I", tr("abre el inventario: Armas para elegir qué empuñar, Tienda de campaña y las demás categorías de objetos")),
-        ("P", tr("en el mar, lanza la caña para pescar; cuando oigas que pican, pulsa Espacio. En vehículos de emergencias, enciende la sirena")),
+        ("P", tr("a pie, gritar o dar el alto. En el mar o con una pesca activa, lanza o recoge la caña; cuando oigas que pican, pulsa Espacio. En vehículos de emergencias, enciende la sirena")),
         ("Z", tr("usa un botiquín. Con tu salud al máximo, cura a uno de los tuyos que tengas al lado")),
         (tr("Mayúsculas H"), tr("rendirte: con la policía buscándote y un agente cerca, levantas las manos. Los agentes dejan de disparar y vienen a detenerte; no te muevas ni ataques. "
                          "Cuanto más nivel de búsqueda, más multa y más horas de calabozo, y con el nivel más alto pierdes todas las armas. Otra pulsación baja las manos")),
@@ -75,13 +77,16 @@ TECLAS = {
         ("X", tr("agacharte o levantarte. Al agacharte te aciertan menos, pero vas más lento")),
         (tr("Mayúsculas X"), tr("ponerte a cubierto tras una pared o un vehículo parado, o salir. A cubierto te alcanzan mucho menos; si te mueves, sales")),
         (tr("Retroceso"), tr("tiempo lento: todo va más despacio mientras te quede concentración. Otra pulsación lo quita")),
-        ("H", tr("gritar para espantar a los peatones. De servicio como policía, da el alto a los sospechosos, y al conductor temerario si va despacio o está parado; "
-                   "y a quien buscas por una recompensa, también")),
+        ("H", tr("reír con la voz del personaje. Espera a que termine la risa antes de repetir. Si todavía no está preparada, no se reproduce más tarde por sí sola")),
+        ("P", tr("gritar para espantar a los peatones. De servicio como policía o con una recompensa pendiente, da el alto. La pesca tiene prioridad")),
         ("E", tr("con un arma en la mano, atracar al peatón que tengas al lado")),
         ("Y", tr("si tienes perro, le pides que busque por el olfato el objeto más cercano")),
         (tr("Mayúsculas Y"), tr("el menú de tu perro: cómo está, acariciarlo, darle de comer, mandarlo a casa o llamarlo")),
-        ("J", tr("hablar con la persona que tengas al lado. Cada una tiene su nombre, su oficio y su carácter: puedes saludar, preguntar por un sitio, invitar a un café, hacer amigos o escribir lo que quieras decirle")),
-        (tr("Mayúsculas J"), tr("jugando con amigos o en un servidor, dice cómo va vestido el jugador que tengas más cerca: su ropa y sus complementos. En un servidor con canales de rol, lee además su ficha, si la ha escrito. Solo lo dice cuando lo pides")),
+        ("J", tr("hablar con la persona que tengas al lado. Cada una tiene su nombre, su oficio y su carácter: puedes saludar, preguntar por un sitio, invitar a un café, hacer amigos o escribir lo que quieras decirle. "
+                 "Si a tu lado solo están los tuyos, tu banda, tus guardaespaldas o quien te acompaña, abre lo mismo que Mayúsculas J; si quien está al lado no quiere hablar, dice por qué")),
+        (tr("Mayúsculas J"), tr("habla con quien va contigo y da órdenes a los tuyos, también a pie: con quien te acompaña de la vida social, la conversación de siempre; con tu banda y tus guardaespaldas, "
+                                 "cubrirte, disparar a los enemigos, no disparar, esperar donde están y volver contigo, o disparar también a la policía. "
+                                 "Jugando con amigos o en un servidor, si no va nadie tuyo contigo, dice cómo va vestido el jugador que tengas más cerca y su ficha, si la ha escrito; con los tuyos, está en el mismo menú")),
         (tr("En caída libre"), tr("con el paracaídas, tras saltar de un aparato o desde lo alto de un sitio de salto: la S, Intro o Espacio lo abren; si no, se abre solo, más abajo, con una toma dura. "
                            "Abierto, izquierda y derecha giran, flecha arriba avanza más y flecha abajo frena: frenar al llegar al suelo es tomar tierra con suavidad. La W dice la altura y dónde está la diana, que marca el GPS")),
         ("U", tr("caminar solo: con un destino marcado en el GPS, el personaje sigue la ruta él solo hasta llegar. Mantén Mayúsculas para que corra. Cualquier flecha, o la U otra vez, lo detiene")),
@@ -112,7 +117,7 @@ TECLAS = {
                    "más agudo cuando ya la llevas. Entra recto y cae en la calzada para que el salto cuente como limpio. Los que llevas hechos están en el móvil, en Acrobacias, medallas y buceo")),
         (tr("Mayúsculas W"), tr("estado del vehículo: cómo está, sus mejoras, el combustible y las averías; volando, también la altura")),
         (tr("Mayúsculas E"), tr("arrancar o apagar el motor. Se apaga con el vehículo parado: no gasta combustible, no anda y no se oye, para esperar en silencio u oír la radio aparcado. Otra vez lo arranca, si queda combustible; muy dañado, puede costar")),
-        ("H", tr("claxon")),
+        ("H", tr("claxon. Para reír o gritar sin tocar el claxon ni la sirena, abre Mis vehículos en el móvil y elige el vehículo que llevas, o usa el menú de acciones del mando")),
         ("R", tr("cambia de emisora. Mayúsculas R apaga la radio")),
         (tr("Control"), tr("disparar desde el vehículo sin bajarte, con un arma de fuego en la mano: primero la Q fija a quien tengas cerca, y Control le dispara. La I cambia de arma. Con un arma automática, mantenla pulsada; o, con el disparo automático con una pulsación, una pulsación empieza la ráfaga y otra la para")),
         ("J", tr("empieza o termina un trabajo con el vehículo: taxi, ambulancia, autobús, coche patrulla o camión. Si eres agente de policía, en un coche patrulla empieza o termina el turno")),
@@ -343,6 +348,10 @@ TECLAS_TALLER = [
     ("E", tr("subir o bajar el coche en el elevador")),
     ("H", tr("la estantería de las herramientas: al moverte suena cada una, e Intro la coge")),
     ("P", tr("la estantería de las piezas")),
+    ("G", tr("devolver la herramienta que llevas en la mano a su sitio en la estantería, o a tu caja")),
+    ("B", tr("el banco o el carrito: dejar ahí la herramienta de la mano, o coger una que dejaste. Lo que queda fuera al acabar lo ve el jefe, y a domicilio se pierde")),
+    ("O", tr("al acabar los coches del turno, pedir horas extra: un coche más, pagado aparte, si el cansancio te deja")),
+    (tr("4, ya montado"), tr("repasar el vano del motor por si te dejas una herramienta dentro antes de probarlo")),
     ("A", tr("en un servidor, los avisos de avería de otros jugadores: aceptar uno acaba el turno y el GPS te lleva hasta el coche")),
     ("J", tr("en un servidor, unirte a un compañero de turno con la reparación grande del coche de otro jugador")),
     (tr("Tabulador"), tr("cómo vas: el coche, la fase y los coches que quedan")),

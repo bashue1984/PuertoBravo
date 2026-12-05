@@ -176,7 +176,9 @@ class Extras3:
     def casa_del_perro(self):
         """La vivienda tuya adonde va el perro: la de esta localidad si la hay, o la primera que tengas."""
         casas = [l for l in (self.lugares.get(pid) for pid in self.j.propiedades) if l is not None and l.tipo == "casa"]
-        return next((l for l in casas if l.mapa == self.mundo.id), casas[0] if casas else None)
+        from . import epocas                                     # si no hay una aquí, una de tu época (1.8.4)
+        mismas = [l for l in casas if epocas.de_aqui(self, l)]
+        return next((l for l in casas if l.mapa == self.mundo.id), mismas[0] if mismas else (casas[0] if casas else None))
 
     def mandar_perro_a_casa(self, casa=None):
         j = self.j
@@ -213,6 +215,9 @@ class Extras3:
 
     def actualizar_perro(self, d, dt):
         j = self.j
+        from . import perros
+        if perros.actualizar(self, d, dt):                       # le has ordenado atacar a quien te agrede (1.8.4, foro)
+            return
         px, py = self.pos()
         asustado = self.perro_asustado()
         if j.veh:

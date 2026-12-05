@@ -258,7 +258,9 @@ def test_chispa_frenazo_y_regalo_de_cumple(robot):
 def test_la_ropa_se_mancha_se_nota_y_se_lava(robot, gen):
     p = _partida(robot, gen, ropa_olor="realista")
     x, y = p.pos()
-    for _ in range(3):
+    import random
+    random.seed(7)                                                # la sangre mancha con probabilidad: que no dependa del azar
+    for _ in range(12):
         p.vs_manchar_por_sonido("muerte_npc", (x + 1, y))
     assert p.vs_mancha_visible()["id"] == "sangre" and "sangre" in p.vs_ropa_txt()
     assert p.mv_trato(10) < 10
@@ -349,7 +351,7 @@ def test_la_notaria_y_el_testamento(robot):
 
 @pytest.mark.parametrize("sexo", ["h", "m"])
 def test_muerte_permanente_sigue_tu_hijo(robot, sexo):
-    p = _partida(robot, muerte_permanente=True)
+    p = _partida(robot, muerte_permanente=True, muerte_permanente_relevo="heredero")      # sin preguntar (1.8.4): sigue directamente
     h = _hijo_adulto(p, "Lucía" if sexo == "m" else "Mateo", sexo)
     apellido = p.j.apellido
     p.j.dinero = 777

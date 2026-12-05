@@ -94,6 +94,10 @@ def app():
     shutil.rmtree(rutas.data(CARPETA_PARTIDAS), ignore_errors=True)
     from juego.app import App
     a = App(pruebas=True)
+
+    def sin_red(url):                    # en las pruebas no se descarga nada: la ronda en inglés entraba en «instalar el modelo local» y bajaba gigas
+        raise OSError("sin red en las pruebas")
+    a.ia_abrir = sin_red
     yield a
     a.radio.cancelar()         # los hilos que cargan la música deben parar antes de cerrar: si no, el intérprete puede caerse al salir
     a.ambiente.cancelar()

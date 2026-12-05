@@ -213,8 +213,8 @@ def sitio_noche(p):
     v = j.veh
     if activo(p) and v is not None and v.modelo.get("barco") and getattr(p, "es_mio", lambda v: False)(v):
         return "barco", tr("tu barco"), 0
-    l = p.lugar_cercano(16) if activo(p) else None
-    if l is not None and l.tipo in AJ.lista("tipos_hotel"):
+    l = p.lugar_cercano(16)
+    if activo(p) and l is not None and l.tipo in AJ.lista("tipos_hotel"):
         return "hotel", l.nombre, hotel
     from .mudanza import es_hogar
     if l is not None and es_hogar(p, l):                         # una casa tuya, o la de tu pareja si vives allí (mudanza.py)
@@ -223,10 +223,26 @@ def sitio_noche(p):
         x, y = p.pos()
         if p.mundo.barrio(x, y).get("ambiente") in AJ.lista("ambientes_playa"):
             return "playa", tr("la playa"), 0
-    casa = next((l for l in p.mundo.lugares.values() if l.tipo == "casa" and l.id in j.propiedades), None)
+    casa = casa_para_la_noche(p)
     if casa is not None:
         return "casa", casa.nombre, 0
     return "hotel", tr("un hotel"), hotel
+
+
+def casa_para_la_noche(p):
+    """La casa a la que os vais si no estáis a la puerta de ninguna: la que compartes con tu pareja, si está en esta
+    localidad; si no, la última casa tuya de esta localidad que compraste y no tienes alquilada. Antes era la primera del
+    mapa, y con una casa nueva seguía saliendo el piso de la abuela (1.8.4, foro)."""
+    j = p.j
+    lugares = p.mundo.lugares
+    from .mudanza import es_hogar
+    comun = lugares.get(j.convive_casa) if j.convive else None
+    if comun is not None and es_hogar(p, comun):
+        return comun
+    alquilada = getattr(p, "alquilada", None) or (lambda i: False)
+    casas = [lugares[i] for i in j.propiedades if i in lugares and lugares[i].tipo == "casa"]
+    libres = [c for c in casas if not alquilada(c.id)] or casas
+    return libres[-1] if libres else None
 
 
 def _en_hora(a, h):

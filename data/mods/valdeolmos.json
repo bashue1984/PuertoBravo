@@ -336,6 +336,15 @@
      "persona": "la madrina"
     },
     {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La madrina",
+       "¡Llegamos! Y con el peinado en su sitio. Ven luego al convite, que te has ganado un plato."
+      ]
+     ]
+    },
+    {
      "tipo": "decision",
      "clave": "vo_madrina",
      "pregunta": "La madrina te invita al convite. El mesonero, por su parte, te debe el porte. ¿Qué haces?",
@@ -352,15 +361,6 @@
        "dice": "El mesonero te paga sin dejar de remover la olla.",
        "dinero": 100
       }
-     ]
-    },
-    {
-     "tipo": "dialogo",
-     "lineas": [
-      [
-       "La madrina",
-       "¡Llegamos! Y con el peinado en su sitio. Ven luego al convite, que te has ganado un plato."
-      ]
      ]
     }
    ],
@@ -384,6 +384,7 @@
    "precio": 950,
    "balas": 12,
    "precio_balas": 70,
+   "epoca": "siempre",
    "desc": "Dos cañones, largo alcance para ser escopeta y un retroceso que se nota."
   },
   {

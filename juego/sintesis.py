@@ -11,7 +11,7 @@ from .rutas_audio import abrir as _abrir_audio
 import numpy as np
 
 SR = 44100
-VERSION_CACHE = 60
+VERSION_CACHE = 61
 PI2 = 2 * np.pi
 
 
@@ -1460,6 +1460,7 @@ def _ocio():
     _sonidos_justicia(S)
     _sonidos_taller(S)
     _sonidos_taller_red(S)
+    _sonidos_mecanico_mas(S)
     _sonidos_tactica(S)
     _sonidos_banda(S)
     _sonidos_rocaviva(S)
@@ -1472,6 +1473,7 @@ def _ocio():
     _sonidos_foro_183(S)
     _sonidos_aliento_motos(S)
     _sonidos_foro_183_policia(S)
+    _sonidos_policia_golpes(S)                                   # la policía en los golpes: táser, pelotas de goma y el cerco (1.8.4, issue 90)
     _sonidos_investigacion_a(S)
     _sonidos_foro_183c(S)
     _sonidos_investigacion_b(S)
@@ -1489,7 +1491,114 @@ def _ocio():
     _sonidos_golpes_oficios(S)
     _sonidos_servidor_social(S)
     _sonidos_foro_banda(S)
+    _sonidos_portatil(S)
+    _sonidos_caos(S)                                             # el humo de un motor destrozado (caos.py, 1.8.4, issue 92)
+    _sonidos_constructor(S)                                      # la obra, la paleta, la hormigonera y el camión que descarga (constructor.py, 1.8.4, issue 91)
     return S
+
+
+def _sonidos_constructor(S):
+    """El modo constructor (1.8.4, issue 91, constructor.py): el ambiente de una obra (en bucle: la hormigonera que gira,
+    martillazos, una radial a ratos y voces de la cuadrilla), la paleta con el ladrillo, la hormigonera sola y el camión
+    del almacén que descarga. Cada uno con su semilla (19141 a 19144), para no cambiar ningún otro."""
+    r = np.random.default_rng(19141)                             # la obra: el tambor de la hormigonera, martillazos, la radial y la cuadrilla
+    d = 6.0
+    t = _t(d)
+    tambor = _filtro(r.standard_normal(len(t)), 60, 420) * (0.7 + 0.3 * np.sin(PI2 * 0.75 * t)) + 0.35 * np.sin(PI2 * 48 * t) * (0.8 + 0.2 * np.sin(PI2 * 0.75 * t))
+    grava = _filtro(r.standard_normal(len(t)), 1500, 6000) * (np.sin(PI2 * 0.75 * t) > 0.6) * 0.25
+    ob = 0.45 * tambor / (np.max(np.abs(tambor)) or 1) + grava
+    for k in range(9):                                           # martillazos sueltos, con su eco de chapa
+        tg = _t(0.25)
+        golpe = _filtro(r.standard_normal(len(tg)), 400, 5000) * np.exp(-tg / 0.012) + 0.5 * np.sin(PI2 * r.uniform(700, 1100) * tg) * np.exp(-tg / 0.05)
+        _poner(ob, golpe, r.uniform(0.1, d - 0.4), r.uniform(0.35, 0.6))
+    tr_ = _t(1.3)                                                # la radial: un silbido agudo que sube y se va
+    radial = np.sin(PI2 * np.cumsum(2600 + 500 * np.sin(np.pi * tr_ / 1.3)) / SR) * np.sin(np.pi * tr_ / 1.3) ** 0.5
+    _poner(ob, 0.18 * radial + 0.12 * _filtro(r.standard_normal(len(tr_)), 3000, 9000) * np.sin(np.pi * tr_ / 1.3), 3.6, 1.0)
+    _poner(ob, _gentio(r, 2.2, n=4, f_lo=100, f_hi=200) / 4.0 * np.sin(np.pi * _t(2.2) / 2.2), 0.8, 0.35)
+    S["lugar_obra"] = _norm(_bucle(ob, 120), 0.45)
+    r = np.random.default_rng(19142)                             # la paleta: el raspado del mortero, el ladrillo que se asienta y dos toques con el mango
+    lp = np.zeros(int(SR * 1.3))
+    tt = _t(0.35)
+    raspa = _filtro(r.standard_normal(len(tt)), 900, 4200) * np.sin(np.pi * tt / 0.35) ** 0.7
+    _poner(lp, raspa, 0.0, 0.5)
+    tt = _t(0.12)
+    _poner(lp, _filtro(r.standard_normal(len(tt)), 100, 1500) * np.exp(-tt / 0.03), 0.42, 0.8)      # el ladrillo sobre el mortero, blando
+    for k, t0 in enumerate((0.75, 0.95)):
+        tt = _t(0.2)
+        toque = np.sin(PI2 * (820 - 60 * k) * tt) * np.exp(-tt / 0.03) + 0.4 * _filtro(r.standard_normal(len(tt)), 1500, 6000) * np.exp(-tt / 0.006)
+        _poner(lp, toque, t0, 0.55)
+    S["ladrillo_paleta"] = _norm(_bordes(lp, 6), 0.55)
+    r = np.random.default_rng(19143)                             # la hormigonera: el motor que zumba y el tambor que gira con la grava dentro
+    d = 2.6
+    t = _t(d)
+    motor = sum(np.sin(PI2 * 52 * h * t) / h for h in range(1, 6)) * 0.3
+    giro = 0.5 + 0.5 * np.sin(PI2 * 0.9 * t)
+    piedras = _filtro(r.standard_normal(len(t)), 800, 5000) * (r.random(len(t)) < 0.02 + 0.05 * giro) * 2.0
+    rumor = _filtro(r.standard_normal(len(t)), 80, 600) * (0.5 + 0.5 * giro)
+    S["hormigonera"] = _norm(_bordes(motor + 0.6 * rumor + 0.4 * _filtro(piedras, 600, 6000), 60), 0.55)
+    r = np.random.default_rng(19144)                             # el camión que descarga: tres pitidos de marcha atrás, el silbido hidráulico y dos golpes de palé
+    cd = np.zeros(int(SR * 2.8))
+    for k in range(3):
+        _poner(cd, _seno(1050, 0.22) * _decae(0.22, 0.5, 0.01), 0.05 + 0.45 * k, 0.4)
+    th = _t(0.7)
+    _poner(cd, _filtro(r.standard_normal(len(th)), 2500, 8000) * np.sin(np.pi * th / 0.7), 1.45, 0.35)
+    for t0 in (2.05, 2.4):
+        tg = _t(0.3)
+        pale = _filtro(r.standard_normal(len(tg)), 60, 1200) * np.exp(-tg / 0.05) + 0.6 * np.sin(PI2 * 85 * tg) * np.exp(-tg / 0.08)
+        _poner(cd, pale, t0, 0.9)
+    S["camion_descarga"] = _norm(_bordes(cd, 6), 0.6)
+
+
+def _sonidos_portatil(S):
+    """El ordenador portátil (1.8.4, portatil.py): la tapa que se abre y se cierra, el teclado, el arranque, el aviso de
+    batería baja y la batería externa que se conecta. Cada uno con su semilla (18600 a 18605), para no cambiar ningún otro."""
+    r = np.random.default_rng(18600)                             # abrir: la bisagra que roza al levantar la tapa y un clic suave al quedar abierta
+    ab = np.zeros(int(SR * 0.7))
+    tt = _t(0.35)
+    roce = _filtro(r.standard_normal(len(tt)), 900, 5000) * np.sin(np.pi * tt / 0.35) * (0.6 + 0.4 * np.sin(PI2 * 7 * tt))
+    _poner(ab, roce, 0.0, 0.35)
+    tc = _t(0.03)
+    _poner(ab, _filtro(r.standard_normal(len(tc)), 1500, 7000) * np.exp(-tc / 0.006), 0.36, 0.6)
+    S["portatil_abrir"] = _norm(_bordes(ab, 4), 0.45)
+    r = np.random.default_rng(18601)                             # cerrar: la tapa que baja y un golpe blando con el clic del imán
+    ce = np.zeros(int(SR * 0.6))
+    tt = _t(0.22)
+    _poner(ce, _filtro(r.standard_normal(len(tt)), 700, 4000) * np.sin(np.pi * tt / 0.22), 0.0, 0.25)
+    tg = _t(0.12)
+    _poner(ce, (_filtro(r.standard_normal(len(tg)), 80, 900) * 0.8 + 0.4 * _seno(110, 0.12)) * np.exp(-tg / 0.03), 0.22, 0.8)
+    tc = _t(0.02)
+    _poner(ce, _filtro(r.standard_normal(len(tc)), 2500, 8000) * np.exp(-tc / 0.004), 0.24, 0.4)
+    S["portatil_cerrar"] = _norm(_bordes(ce, 4), 0.45)
+    r = np.random.default_rng(18602)                             # teclear: cuatro o cinco pulsaciones planas de un teclado de portátil, a ritmo irregular
+    te = np.zeros(int(SR * 0.5))
+    t0 = 0.0
+    for k in range(5):
+        tk = _t(0.025)
+        tecla = _filtro(r.standard_normal(len(tk)), 1800, 7500) * np.exp(-tk / 0.005) + 0.25 * _seno(420 + 60 * k, 0.025) * np.exp(-tk / 0.004)
+        _poner(te, tecla, t0, 0.5 + 0.2 * r.random())
+        t0 += 0.06 + 0.05 * r.random()
+    S["portatil_teclear"] = _norm(_bordes(te, 3), 0.35)
+    r = np.random.default_rng(18603)                             # arranque: tras un momento, el ventilador que se pone en marcha y un acorde corto de bienvenida
+    ar = np.zeros(int(SR * 2.0))
+    tv = _t(1.2)
+    vent = _filtro(r.standard_normal(len(tv)), 300, 2500) * np.minimum(1.0, tv / 0.6) * np.exp(-np.maximum(0, tv - 0.8) / 0.3)
+    _poner(ar, vent, 0.35, 0.12)
+    for k, f in enumerate((392.0, 523.0, 659.0, 784.0)):
+        _poner(ar, _nota(f, 0.9, 0.35, arm=(1, 0.3, 0.1)), 0.6 + 0.06 * k, 0.28)
+    S["portatil_arranque"] = _norm(_bordes(ar, 10), 0.45)
+    r = np.random.default_rng(18604)                             # batería baja: dos pitidos cortos que bajan
+    ba = np.zeros(int(SR * 0.55))
+    for k, f in enumerate((880.0, 660.0)):
+        _poner(ba, (_seno(f, 0.12) + 0.15 * _cuadrada(f, 0.12)) * _decae(0.12, 0.06, 0.004), 0.02 + 0.2 * k, 0.5)
+    tt = _t(0.05)
+    _poner(ba, _filtro(r.standard_normal(len(tt)), 3000, 8000) * np.exp(-tt / 0.01), 0.45, 0.05)
+    S["portatil_bateria"] = _norm(_bordes(ba, 4), 0.45)
+    r = np.random.default_rng(18605)                             # cargar: el clic del conector y un tono que sube, como al enchufarlo
+    ca = np.zeros(int(SR * 0.7))
+    tc = _t(0.03)
+    _poner(ca, _filtro(r.standard_normal(len(tc)), 1200, 6000) * np.exp(-tc / 0.006), 0.0, 0.6)
+    _poner(ca, _barrido(520, 1040, 0.4) * _decae(0.4, 0.2, 0.01), 0.08, 0.35)
+    S["portatil_cargar"] = _norm(_bordes(ca, 6), 0.45)
 
 
 def _sonidos_golpes_oficios(S):
@@ -3034,6 +3143,61 @@ def _sonidos_taller(S):
               "averia_suspension", "ralenti_sano", "elevador_taller", "llave_impacto", "carraca", "gato_hidraulico", "compresor", "aceite_cae",
               "diagnosis_pitido", "pistola_pintura", "grua_cabrestante", "chapa_martillo", "telefono_taller"):
         S[n] = _bordes(S[n], 25)                     # sin chasquido al empezar ni al acabar
+
+
+def _sonidos_mecanico_mas(S):
+    """Más formas de trabajar de mecánico (1.8.4, issue 89): colgar una herramienta en su sitio, dejarla en el banco, una
+    herramienta suelta que traquetea dentro del motor, las pinzas de arranque que muerden el borne, una batería sin fuerza
+    (el relé que clica y no arranca) y un motor de arranque que gira en vacío. Semillas 18901 a 18906."""
+    r = np.random.default_rng(18901)                             # colgar la herramienta en el panel: un tintineo metálico y el roce al encajar
+    d = 0.7
+    x = np.zeros(int(SR * d))
+    _poner(x, _filtro(r.standard_normal(int(SR * 0.08)), 2500, 8000) * _decae(0.08, 0.025), 0.0, 0.25)
+    _poner(x, _metal(1650, 0.5, 0.09, r), 0.07, 0.7)
+    _poner(x, _metal(2300, 0.35, 0.05, r), 0.16, 0.35)
+    S["herramienta_guardar"] = _bordes(_norm(x, 0.5), 8)
+    r = np.random.default_rng(18902)                             # dejarla en el banco: un golpe sordo sobre la madera y un clic de metal
+    d = 0.5
+    x = np.zeros(int(SR * d))
+    _poner(x, _filtro(r.standard_normal(int(SR * 0.12)), 80, 700) * _decae(0.12, 0.03, 0.001) + 0.6 * _seno(140, 0.12) * _decae(0.12, 0.035, 0.001), 0.0, 1.0)
+    _poner(x, _metal(1200, 0.3, 0.04, r), 0.02, 0.35)
+    S["herramienta_banco"] = _bordes(_norm(x, 0.55), 6)
+    r = np.random.default_rng(18903)                             # una herramienta suelta en el vano del motor: el ralentí y un traqueteo metálico irregular
+    d = 2.6
+    mo = _motor_taller(d, r, 820, 860)
+    tr_ = np.zeros(int(SR * d))
+    tt = 0.15
+    while tt < d - 0.1:
+        _poner(tr_, _metal(r.uniform(900, 1500), 0.08, 0.02, r), tt, r.uniform(0.4, 1.0))
+        tt += r.uniform(0.05, 0.18)
+    S["herramienta_suelta"] = _bordes(_norm(mo / (np.max(np.abs(mo)) or 1) * 0.5 + tr_ * 0.45, 0.65), 25)
+    r = np.random.default_rng(18904)                             # las pinzas de arranque: el muelle que se abre, el mordisco al borne y una chispa
+    d = 0.9
+    x = np.zeros(int(SR * d))
+    _poner(x, _filtro(r.standard_normal(int(SR * 0.05)), 1500, 6000) * _decae(0.05, 0.012), 0.0, 0.3)
+    _poner(x, _metal(950, 0.25, 0.03, r), 0.18, 0.9)
+    chispa = _filtro(r.standard_normal(int(SR * 0.18)), 3000, 11000) * _decae(0.18, 0.04, 0.001) * (r.random(int(SR * 0.18)) < 0.35)
+    _poner(x, chispa, 0.22, 0.7)
+    S["pinzas_bateria"] = _bordes(_norm(x, 0.55), 6)
+    r = np.random.default_rng(18905)                             # batería sin fuerza: giras la llave y el relé clica rápido, sin que el motor se mueva
+    d = 1.8
+    x = np.zeros(int(SR * d))
+    _poner(x, _metal(700, 0.15, 0.02, r), 0.05, 0.4)             # la llave
+    tt = 0.35
+    while tt < 1.5:
+        _poner(x, _filtro(r.standard_normal(int(SR * 0.02)), 600, 3500) * _decae(0.02, 0.004, 0.0003) + 0.4 * _seno(420, 0.02) * _decae(0.02, 0.005, 0.0003), tt, r.uniform(0.7, 1.0))
+        tt += r.uniform(0.07, 0.1)
+    zumbido = _seno(95, d) * 0.04 * np.clip((_t(d) - 0.35) / 0.1, 0, 1) * np.clip((1.55 - _t(d)) / 0.1, 0, 1)
+    S["averia_bateria"] = _bordes(_norm(x + zumbido, 0.6), 20)
+    r = np.random.default_rng(18906)                             # el motor de arranque: un golpe seco y el giro agudo del piñón que no engrana
+    d = 1.9
+    x = np.zeros(int(SR * d))
+    _poner(x, _metal(520, 0.3, 0.05, r), 0.05, 0.8)
+    tv = _t(1.4)
+    fgiro = 180 + 700 * np.clip(tv / 0.3, 0, 1)
+    giro = (np.sign(np.sin(PI2 * np.cumsum(fgiro) / SR)) * 0.4 + _filtro(r.standard_normal(len(tv)), 800, 5000) * 0.6) * np.minimum(1.0, (1.4 - tv) / 0.2)
+    _poner(x, _filtro(giro, 150, 6000), 0.2, 0.45)
+    S["averia_arranque"] = _bordes(_norm(x, 0.6), 20)
 
 
 def _sonidos_tactica(S):
@@ -5388,16 +5552,22 @@ def limpiar_formato_anterior(carpeta):
     return borrados
 
 
-def cargar(mezclador, carpeta):
+def cargar(mezclador, carpeta, saltar=()):
     """Carga todos los sonidos de data/sonidos. Los que falten se generan y se guardan en FLAC.
 
     Cada sonido es un archivo con su nombre: para cambiar uno basta con poner al lado un archivo con el mismo
     nombre (WAV, OGG, FLAC o MP3). Si se borra un archivo, el juego vuelve a crear el original.
+
+    Los de `saltar` (los que va a poner el pack elegido) no se leen: leerlos para tirarlos al momento era la mitad
+    de lo que tardaba cambiar de pack en un equipo modesto (1.8.4, foro). Su archivo sigue ahí, y no se regenera.
     """
     os.makedirs(carpeta, exist_ok=True)
     limpiar_formato_anterior(carpeta)
+    saltar = set(saltar)
     S = {}
     for nombre, ruta in archivos_de(carpeta).items():
+        if nombre in saltar:
+            continue
         try:
             d = leer_audio(ruta, mono=not es_fondo(nombre), maximo=MAX_FONDO if es_fondo(nombre) else MAX_EFECTO)
             if len(d) > 8:
@@ -5412,7 +5582,7 @@ def cargar(mezclador, carpeta):
     if not al_dia or not S:
         originales = generar()
         for nombre, d in originales.items():
-            if nombre not in S:
+            if nombre not in S and nombre not in saltar:
                 S[nombre] = d
                 try:
                     escribir_audio(os.path.join(carpeta, nombre), d)
@@ -5426,7 +5596,7 @@ def cargar(mezclador, carpeta):
         # si el jugador ha borrado algún archivo, se recupera el original
         faltan = None
         for nombre in NOMBRES_BASICOS:
-            if nombre not in S:
+            if nombre not in S and nombre not in saltar:
                 faltan = faltan or generar()
                 if nombre in faltan:
                     S[nombre] = faltan[nombre]
@@ -5436,7 +5606,7 @@ def cargar(mezclador, carpeta):
                         pass
         if faltan:
             for nombre, d in faltan.items():
-                if nombre not in S:
+                if nombre not in S and nombre not in saltar:
                     S[nombre] = d
                     try:
                         escribir_audio(os.path.join(carpeta, nombre), d)
@@ -6015,3 +6185,60 @@ def _sonidos_social_foro(S):
     _poner(ma, _nota(587.0, 0.7, 0.3, arm=(1, 0.2)), 0.9, 0.3)
     _poner(ma, _nota(740.0, 0.8, 0.35, arm=(1, 0.2)), 1.05, 0.3)
     S["calle_manta"] = _norm(_bordes(ma, 12), 0.45)
+
+
+def _sonidos_caos(S):
+    """El arte de crear caos (1.8.4, issue 92): el humo de un motor destrozado."""
+    r = np.random.default_rng(92092)                             # humo del motor: un siseo de vapor que respira, burbujeo del radiador y el tic del metal caliente
+    d = 3.0
+    t = _t(d)
+    resp = np.abs(_filtro(r.standard_normal(len(t)), hi=3))
+    siseo = _filtro(r.standard_normal(len(t)), 1800, 9000) * (0.55 + 0.45 * resp / (np.max(resp) or 1))
+    burbujas = np.zeros(len(t))
+    for _ in range(26):
+        b = _seno(r.uniform(180, 420), 0.05) * _decae(0.05, 0.012)
+        _poner(burbujas, b, r.uniform(0, d - 0.1), r.uniform(0.15, 0.35))
+    tics = np.zeros(len(t))
+    for _ in range(7):
+        k = _filtro(r.standard_normal(int(SR * 0.02)), 2500, 8000) * _decae(0.02, 0.004)
+        _poner(tics, k, r.uniform(0, d - 0.05), r.uniform(0.3, 0.6))
+    S["humo_motor"] = _norm(_bucle(0.6 * siseo / (np.max(np.abs(siseo)) or 1) + burbujas + tics, 80), 0.45)
+
+
+def _sonidos_policia_golpes(S):
+    """La policía en los golpes (1.8.4, issue 90): el táser (un chasquido seco y el zumbido eléctrico que restalla), la
+    pelota de goma (un disparo sordo y grave, sin el estallido de una bala, y el golpe blando al dar) y el cerco
+    (sirenas que se cortan, portazos y el chasquido de una emisora). Semillas 19040, 19041 y 19042."""
+    r = np.random.default_rng(19040)                             # el táser: el clic del disparo y un crepitar eléctrico de un segundo
+    ta = np.zeros(int(SR * 1.3))
+    _poner(ta, _filtro(r.standard_normal(int(SR * 0.03)), 1500, 8000) * _decae(0.03, 0.006), 0.0, 0.8)
+    tz = _t(1.0)
+    pulsos = (np.sin(PI2 * 19 * tz) > 0.2).astype(float)
+    zumbido = (_cuadrada(110.0, 1.0) * 0.35 + _filtro(r.standard_normal(len(tz)), 2500, 9000)) * pulsos * (0.6 + 0.4 * r.random(len(tz)))
+    _poner(ta, zumbido * np.sin(np.pi * tz / 1.0) ** 0.3, 0.06, 0.55)
+    S["pd_taser"] = _norm(_bordes(ta, 6), 0.6)
+    r = np.random.default_rng(19041)                             # la pelota de goma: un disparo sordo, grave y corto, y el golpe blando
+    pg = np.zeros(int(SR * 0.7))
+    tiro = _filtro(r.standard_normal(int(SR * 0.12)), 60, 1400) * _decae(0.12, 0.03, 0.001) + 0.8 * _seno(70, 0.12) * _decae(0.12, 0.04)
+    _poner(pg, tiro, 0.0, 0.9)
+    _poner(pg, _filtro(r.standard_normal(int(SR * 0.08)), 200, 2500) * _decae(0.08, 0.02), 0.05, 0.25)       # el mecanismo
+    golpe = _filtro(r.standard_normal(int(SR * 0.1)), 80, 700) * _decae(0.1, 0.025) + 0.5 * _seno(110, 0.1) * _decae(0.1, 0.03)
+    _poner(pg, golpe, 0.32, 0.55)
+    S["pd_pelota_goma"] = _norm(_bordes(pg, 5), 0.6)
+    r = np.random.default_rng(19042)                             # el cerco: dos sirenas que se cortan, tres portazos y la emisora
+    ce = np.zeros(int(SR * 3.0))
+    for k, f0 in enumerate((640.0, 760.0)):
+        ts = _t(1.0)
+        f = f0 + 180 * np.sin(PI2 * (1.6 + 0.3 * k) * ts)
+        sir = np.sin(PI2 * np.cumsum(f) / SR) * (1 - ts / 1.0) ** 1.5
+        _poner(ce, sir, 0.0 + 0.15 * k, 0.28)
+    for k in range(3):
+        pz = _filtro(r.standard_normal(int(SR * 0.15)), 70, 900) * _decae(0.15, 0.035) + 0.5 * _seno(95, 0.15) * _decae(0.15, 0.04)
+        _poner(ce, pz, 1.1 + 0.33 * k + r.uniform(0, 0.08), 0.6)
+    for k in range(5):
+        paso = _filtro(r.standard_normal(int(SR * 0.05)), 100, 1500) * _decae(0.05, 0.012)
+        _poner(ce, paso, 1.9 + 0.12 * k, 0.35)
+    te = _t(0.5)
+    radio = _filtro(r.standard_normal(len(te)), 1200, 3500) * (0.4 + 0.6 * (r.random(len(te)) > 0.55)) * np.sin(np.pi * te / 0.5)
+    _poner(ce, radio, 2.4, 0.3)
+    S["pd_cerco"] = _norm(_bordes(ce, 10), 0.55)

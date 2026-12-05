@@ -308,10 +308,16 @@ class Capo:
             a["objetos"].pop(random.randrange(len(a["objetos"])))
         if n:
             partes.append(tr("un objeto") if n == 1 else tr('{n} objetos').format(n=(n)))
-        if not partes:
+        portatil = __import__("juego.portatil", fromlist=["x"]).al_robo_casa(self, casa_id)      # el portátil, si lo dejaste enchufado allí (1.8.4)
+        baul = __import__("juego.epocas", fromlist=["x"]).al_robo_casa(self, casa_id)          # el baúl de la herencia, si está allí (1.8.4)
+        if not partes and not portatil and not baul:
             return ""
         j.stats["robos_en_casa"] = j.stats.get("robos_en_casa", 0) + 1
-        return AJ.frase("frases_robo_casa", casa=self.nombre_lugar(self.lug(casa_id)), que=" y ".join(partes))
+        if not partes and portatil:
+            return (AJ.frase("frases_robo_casa", casa=self.nombre_lugar(self.lug(casa_id)), que=tr("tu portátil")) + (" " + baul if baul else "")).strip()
+        if not partes:
+            return (AJ.frase("frases_robo_casa", casa=self.nombre_lugar(self.lug(casa_id)), que=tr("algo del baúl de la herencia")) + " " + baul).strip()
+        return (AJ.frase("frases_robo_casa", casa=self.nombre_lugar(self.lug(casa_id)), que=" y ".join(partes)) + (" " + portatil if portatil else "") + (" " + baul if baul else "")).strip()
 
     # ------------------------------------------------------------------ cada medianoche
     def dia_capo(self):
@@ -344,7 +350,11 @@ class Capo:
             for f in list(self.banda_fichas()):
                 if f["lealtad"] <= AJ("traicion_lealtad") and random.random() * 100 < AJ("traicion_prob"):
                     avisos.append(self._traicion(f))
-        for casa_id in [c for c in (getattr(j, "almacen", None) or {}) if c in j.propiedades]:
+        casas_robo = [c for c in (getattr(j, "almacen", None) or {}) if c in j.propiedades]
+        con_baul = __import__("juego.epocas", fromlist=["x"]).casa_baul(self)             # la casa donde guardas el baúl de la herencia (1.8.4)
+        if con_baul is not None and con_baul.id not in casas_robo:
+            casas_robo.append(con_baul.id)
+        for casa_id in casas_robo:
             prob = AJ("robo_casa_prob") * (1 - self._mueble(casa_id, "contra_robos") / 100.0)
             if random.random() * 100 < prob:
                 t = self._robo_casa(casa_id)

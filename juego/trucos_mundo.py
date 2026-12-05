@@ -753,7 +753,8 @@ def _vida_conocidos(p):
                 st["forma"] = min(100, int(st["forma"]) + 1)
             st["dinero"] = max(0, st["dinero"])
         if neg_on and not st.get("negocio"):
-            libres = [l for l in p.lugares.values() if l.tipo == "negocio" and l.id not in p.j.propiedades and l.id not in ocupados
+            from . import epocas                                 # tus otros protagonistas viven hoy: no compran en 1929 (1.8.4)
+            libres = [l for l in p.lugares.values() if l.tipo == "negocio" and l.id not in p.j.propiedades and l.id not in ocupados and epocas.del_presente(p, l)
                       and _num(l.get("precio"), 0) > 0 and st["dinero"] >= _num(l.get("precio"), 0) * AJ("npc_negocio_pct") / 100.0]
             if libres:
                 l = min(libres, key=lambda q: _num(q.get("precio"), 0))

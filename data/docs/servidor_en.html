@@ -480,6 +480,14 @@ a { color: #9fd0ff; }
 <li>The strict way of saving the game doesn't count: the character is saved by the server.</li>
 <li>Also not available, and they turn off by themselves: moving in to the partner's home, the family in danger, getting a ride from an acquaintance, the partner's car, people's dreams, sleeping on the street, the prison contacts, the protection price, lending vehicles to the gang, tasks for several, the former owner of a place and the special reserve officer. The day length each player chooses doesn't count: the server's clock rules. None of this adds places to the maps, so there is no need to export the world again.</li>
 </ul>
+<h3>What's new in 1.8.4, on a server</h3>
+<p>On a server there is nothing to change: each game knows what applies there and says so in the F1 help of each option.</p>
+<ul>
+<li>Surrender: with shared police, which is the <code>policia</code> option set to <code>si</code>, a wanted player can surrender with Shift H. The server decides: the player has to be wanted, have one of the server's officers or patrols nearby and not be in a moving vehicle. The officers stop shooting and go to handcuff them; if the player moves or attacks, the surrender is broken and for a while they can't surrender again. With an older server there is still no surrender.</li>
+<li>The new mechanic jobs: the half shift, the night shift, overtime, odd jobs, call-outs and the neighbors' odd jobs are repeatable jobs, with the limits of <code>encargos_hora</code> and <code>encargo_max</code>, and the most each one pays comes from the game data. To recognize them, the server needs the 1.8.4 world, which the first player who joins with that version brings, with <code>actualizar_mundo</code> as it comes.</li>
+<li>The laptop: every player always has it, without buying it and without battery. It isn't sold, because the server handles the money.</li>
+<li>Offline only, and switched off by themselves on a server: the mayor's office, builder mode, wrecking vehicles and the new reactions of people who are attacked, the police trying to arrest during heists, the jewelry store, outings with children and adult children's lives.</li>
+</ul>
 <h2 id="dinero">18. Players' money: the hourly cap and the jobs</h2>
 <p>With the <code>economia</code> option set to <code>si</code>, which is how it comes, the server keeps track of each player's money so nobody can make it up with a hacked game. Spending is always allowed. Earning depends on where the money comes from.</p>
 <h3>What the server accepts with no limit</h3>
@@ -760,6 +768,7 @@ a { color: #9fd0ff; }
 <li><code>pt</code>: Português do Brasil.</li>
 <li><code>ru</code>: Русский.</li>
 <li><code>vi</code>: Tiếng Việt.</li>
+<li><code>zh</code>: 简体中文.</li>
 </ul></li>
 <li>Default: <code>auto</code>.</li>
 <li>Needs a server restart.</li>
@@ -1165,7 +1174,7 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Parked vehicles per player: <code>vehiculos_por_jugador</code></h4>
-<p>How many vehicles each player can have parked on the street. When one more is left, the oldest disappears.</p>
+<p>How many vehicles each player can have parked on the street. When one more is left, the oldest disappears. Since 1.8.4, the server saves repair shop upgrades as soon as they are bought, and when each player logs back in they get back the same vehicle, without copies: before, on reconnecting, a copy without upgrades was left behind that counted toward this limit and could make real vehicles disappear. For this, both the server and the game must be updated.</p>
 <ul>
 <li>A whole number between 1 and 100.</li>
 <li>Default: <code>3</code>.</li>

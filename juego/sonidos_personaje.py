@@ -26,13 +26,13 @@ def frase(pj, voz, texto, *, tipo='muestra', estilo='normal', idioma=None, legad
             or any(c in cod for c in '/\\:') or not isinstance(voz, str) or not voz
             or os.path.basename(voz) != voz or any(c in voz for c in '/\\:')):
         return None
-    if tipo not in ('risa', 'nombre', 'muestra', 'dialogo'):
+    if tipo not in ('risa', 'grito', 'nombre', 'muestra', 'dialogo'):
         raise ValueError('Unknown character clip kind')
     datos = dict(cache_personaje=VERSION_CACHE, receta=1,
                  motor='phonon-40m-q8', version_nativa=vozgen.VERSION,
                  estilo=str(estilo), idioma=cod, voz=voz,
                  texto=vozgen.para_decir(texto),
-                 maximo=2.5 if tipo == 'risa' and estilo == 'corta' else 5.0 if tipo == 'risa' else 180.0)
+                 maximo=2.5 if tipo == 'risa' and estilo == 'corta' else 5.0 if tipo in ('risa', 'grito') else 180.0)
     digest = hashlib.sha256(json.dumps(datos, ensure_ascii=False, sort_keys=True,
                                       separators=(',', ':')).encode('utf-8')).hexdigest()
     ruta = os.path.join(vozgen.carpeta_generadas(), 'compartidos', cod, digest + '.ogg')

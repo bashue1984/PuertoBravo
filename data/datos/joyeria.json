@@ -1,0 +1,142 @@
+{
+  "joyeria": [
+    {
+      "id": "general",
+      "metal_compra_pct": 125,
+      "metal_venta_pct": 80,
+      "piedra_bruto_pct": 40,
+      "talla_pct": 15,
+      "talla_min": 20,
+      "talla_rotura": 30,
+      "venta_pct": 60,
+      "compra_pct": 130,
+      "encargo_dias": 3,
+      "encargo_calidad": 80,
+      "casa_quilates": 0.5,
+      "casa_calidad": 70,
+      "grabado_precio": 30,
+      "banco_precio": 20,
+      "taller_paga": 90,
+      "taller_paga_calidad": 120,
+      "taller_horas": 4,
+      "pieza_horas": 2,
+      "habilidad_turno": 3,
+      "habilidad_pieza": 1,
+      "compas_golpes": 8,
+      "regalo_base": 16,
+      "regalo_ref": 400,
+      "regalo_max": 40,
+      "grabado_bonus": 6,
+      "pedida_rebaja": 10,
+      "pedida_animo": 10,
+      "boda_afinidad": 5,
+      "boda_prestigio": 2,
+      "atraco_caja_pct": 30,
+      "piezas_s1": 3,
+      "piezas_s2": 5,
+      "piezas_s3": 8,
+      "guardias_s1": 1,
+      "guardias_s2": 2,
+      "guardias_s3": 4,
+      "busqueda_s1": 4,
+      "busqueda_s2": 4,
+      "busqueda_s3": 5,
+      "perista_pct": 30,
+      "investigacion_pct": 20,
+      "investigacion_poca": 0.5,
+      "investigacion_mucha": 2,
+      "receptacion_puntos": 60,
+      "tasador_aviso_pct": 50,
+      "generosa": 2,
+      "exigente": 0.5,
+      "frases_hallazgo": [
+        "Al vaciar la última vagoneta, algo brilla entre el mineral: {cosas}. Te lo guardas en el bolsillo del mono. En una joyería te lo tasan.",
+        "El capataz no mira. Entre los cascotes del tajo aparece {cosas}, y lo envuelves en el pañuelo. A tu joyero."
+      ],
+      "frases_entrar": [
+        "Suena la campanilla de la puerta. Vitrinas iluminadas, moqueta gruesa y un reloj de pared que no se atreve a hacer ruido. {joyero} levanta la vista de la lupa.",
+        "Huele a limpiametales y a café. {joyero} te saluda desde el mostrador; al fondo se oye el taller."
+      ],
+      "frases_tasacion": [
+        "{joyero} se pone la lupa y le da vueltas: {cosa}. Vale unos {euros} euros.",
+        "{joyero} lo pesa, lo mira a contraluz y apunta: {cosa}, unos {euros} euros."
+      ],
+      "frases_robada": [
+        "{joyero} deja la pieza en el mostrador muy despacio: «Esta figura en la lista de joyas robadas». No te la compra.",
+        "{joyero} mira el número grabado por dentro y le cambia la cara: es de las robadas. «Aquí no la quiero»."
+      ],
+      "frases_avisa": [
+        "Mientras sales, oyes cómo descuelga el teléfono. Mejor no quedarse por aquí."
+      ],
+      "frases_rota": [
+        "Un golpe de más y la piedra se raja de lado a lado. Se ha perdido.",
+        "La piedra se astilla en la rueda. Ya no vale nada."
+      ],
+      "frases_tallada": [
+        "Las facetas salen limpias: {cosa}. Ahora brilla de verdad."
+      ],
+      "frases_pieza_hecha": [
+        "Pules la última vuelta y la levantas a la luz: {cosa}, con su certificado del taller. Vale unos {euros} euros.",
+        "{joyero} la mira con la lupa y asiente: «Buen trabajo». {cosa}, unos {euros} euros, con su certificado."
+      ],
+      "frases_turno": [
+        "Un turno en el banco del taller: {encargo}. Te pagan {euros} euros.",
+        "Entregas el encargo del cliente: {encargo}. {euros} euros para ti."
+      ],
+      "frases_encargo": [
+        "{joyero} lo apunta en su libreta: «Pase dentro de {dias} días a recogerlo»."
+      ],
+      "frases_encargo_listo": [
+        "{joyero} saca una cajita de terciopelo: {cosa}. Está lista."
+      ],
+      "frases_regalo": [
+        "Le das la cajita. {n} la abre despacio y se queda sin palabras: {cosa}.",
+        "{n} abre la caja y se tapa la boca con la mano: {cosa}."
+      ],
+      "frases_grabado_regalo": [
+        "Lee el grabado en voz baja, «{grabado}», y te abraza."
+      ],
+      "frases_pedida": [
+        "Sacas el anillo de pedida del bolsillo: {cosa}. A {n} se le escapa una risa nerviosa antes de decir nada."
+      ],
+      "frases_alianzas": [
+        "Os ponéis las alianzas que trajiste: {cosa}. Durante el banquete, {n} no deja de mirar la suya."
+      ],
+      "frases_atraco": [
+        "Las vitrinas reventadas: te llevas {n} piezas de {joyeria}. Para venderlas, un perista en una casa de empeños; en la joyería las reconocerían."
+      ],
+      "frases_perista": [
+        "El prestamista las mira sin lupa y sin preguntas: {euros} euros por {cosa}.",
+        "«De dónde salga no es asunto mío». {euros} euros por {cosa}."
+      ],
+      "frases_investigacion": [
+        "La policía sigue el rastro de las joyas robadas de {joyeria}: alguien ha dado tu descripción en la casa de empeños.",
+        "Una de las piezas que vendiste aparece en un escaparate y la policía tira del hilo hasta ti."
+      ],
+      "frases_herencia": [
+        "Te quedan las joyas de {difunto}: {cosas}. Las grabadas, ahora, son un recuerdo de familia."
+      ],
+      "frases_herencia_otra": [
+        "Las joyas de {difunto} se las queda {quien}, como dejó escrito."
+      ]
+    }
+  ],
+  "materiales_joyeria": [
+    {"id": "oro", "nombre": "oro", "un": "unos gramos de oro", "tipo": "metal", "precio": 55, "prob": 10, "min": 2, "max": 6},
+    {"id": "plata", "nombre": "plata", "un": "unos gramos de plata", "tipo": "metal", "precio": 2, "prob": 20, "min": 10, "max": 40},
+    {"id": "diamante", "nombre": "diamante", "un": "un diamante", "tipo": "piedra", "precio": 1200, "prob": 1.5, "min": 0.1, "max": 1.2},
+    {"id": "rubi", "nombre": "rubí", "un": "un rubí", "tipo": "piedra", "precio": 700, "prob": 2.5, "min": 0.2, "max": 1.5},
+    {"id": "esmeralda", "nombre": "esmeralda", "un": "una esmeralda", "tipo": "piedra", "precio": 600, "prob": 3, "min": 0.2, "max": 1.8},
+    {"id": "zafiro", "nombre": "zafiro", "un": "un zafiro", "tipo": "piedra", "precio": 500, "prob": 3.5, "min": 0.2, "max": 2}
+  ],
+  "piezas_joyeria": [
+    {"id": "anillo_pedida", "nombre": "anillo de pedida", "un": "un anillo de pedida", "gramos": 4, "piedra": true, "habilidad": 25, "hechura": 150, "uso": "pedida", "regalo": "joya", "desc": "Para pedir matrimonio: si lo llevas cuando le pides a tu pareja que os prometáis, ayuda a que diga que sí."},
+    {"id": "alianzas", "nombre": "alianzas de boda", "un": "unas alianzas de boda", "gramos": 10, "piedra": false, "habilidad": 10, "hechura": 120, "uso": "boda", "regalo": "joya", "desc": "Dos aros iguales. Si las llevas el día de la boda, os las ponéis en la ceremonia."},
+    {"id": "sortija", "nombre": "sortija", "un": "una sortija", "gramos": 5, "piedra": true, "habilidad": 15, "hechura": 90, "regalo": "joya", "desc": "Un anillo para cualquier día."},
+    {"id": "pulsera", "nombre": "pulsera", "un": "una pulsera", "gramos": 9, "piedra": true, "habilidad": 30, "hechura": 160, "regalo": "joya", "desc": "Una pulsera de eslabones finos."},
+    {"id": "gemelos", "nombre": "gemelos", "un": "unos gemelos", "gramos": 6, "piedra": true, "habilidad": 30, "hechura": 130, "regalo": "joya", "desc": "Para los puños de una camisa de vestir."},
+    {"id": "pendientes", "nombre": "pendientes", "un": "unos pendientes", "gramos": 4, "piedra": true, "habilidad": 35, "hechura": 140, "regalo": "joya", "desc": "Una pareja de pendientes."},
+    {"id": "collar", "nombre": "collar", "un": "un collar", "gramos": 12, "piedra": true, "habilidad": 40, "hechura": 220, "regalo": "joya", "desc": "Una cadena con su colgante."},
+    {"id": "reloj", "nombre": "reloj de lujo", "un": "un reloj de lujo", "gramos": 25, "piedra": false, "habilidad": 70, "hechura": 1400, "regalo": "reloj", "desc": "Caja de metal precioso y maquinaria de precisión. Hace falta mucha mano."}
+  ]
+}

@@ -12,6 +12,7 @@ from .i18n import tr
 import json
 import math
 import os
+import re
 
 import pygame
 
@@ -31,7 +32,56 @@ NOMBRES = {
            "l3": tr("L3, pulsar la palanca izquierda"), "r3": tr("R3, pulsar la palanca derecha"), "arriba": tr("cruceta arriba"), "abajo": tr("cruceta abajo"),
            "izquierda": tr("cruceta izquierda"), "derecha": tr("cruceta derecha"), "back": tr("botón Crear o Share"), "start": tr("botón Options"),
            "touchpad": tr("panel táctil"), "misc": tr("botón del micrófono"), "guide": tr("botón PlayStation")},
+    # Nintendo (1.8.4): las mismas letras que Xbox, en otro sitio. La acción va por la posición física: el de abajo es la B.
+    "nintendo": {"a": "B", "b": "A", "x": "Y", "y": "X", "lb": "L", "rb": "R", "lt": "ZL", "rt": "ZR",
+                 "l3": tr("pulsar la palanca izquierda"), "r3": tr("pulsar la palanca derecha"), "arriba": tr("cruceta arriba"), "abajo": tr("cruceta abajo"),
+                 "izquierda": tr("cruceta izquierda"), "derecha": tr("cruceta derecha"), "back": tr("botón menos"), "start": tr("botón más"),
+                 "touchpad": tr("panel táctil"), "misc": tr("botón de captura"), "guide": tr("botón Home")},
+    # Por posición (1.8.4): vale para cualquier mando, sin las letras ni los símbolos de ninguno.
+    "posicion": {"a": tr("botón de acción inferior"), "b": tr("botón de acción derecho"), "x": tr("botón de acción izquierdo"), "y": tr("botón de acción superior"),
+                 "lb": tr("botón superior izquierdo"), "rb": tr("botón superior derecho"), "lt": tr("gatillo izquierdo"), "rt": tr("gatillo derecho"),
+                 "l3": tr("pulsar la palanca izquierda"), "r3": tr("pulsar la palanca derecha"), "arriba": tr("cruceta arriba"), "abajo": tr("cruceta abajo"),
+                 "izquierda": tr("cruceta izquierda"), "derecha": tr("cruceta derecha"), "back": tr("botón de vista o compartir"), "start": tr("botón de menú"),
+                 "touchpad": tr("panel táctil"), "misc": tr("botón extra"), "guide": tr("botón central")},
 }
+# Cómo se llaman los botones (opción mando_nombres): auto es según el mando que se detecta.
+NOMENCLATURAS = {"auto": tr("automático, según el mando"), "xbox": tr("Xbox: A, B, X e Y"), "ps": tr("PlayStation: Equis, Círculo, Cuadrado y Triángulo"),
+                 "nintendo": tr("Nintendo: B abajo, A a la derecha, Y a la izquierda y X arriba"),
+                 "posicion": tr("por posición: botón de acción inferior, derecho, izquierdo y superior")}
+_ACTUAL = [None]                     # el mando del juego, para decir los botones en las listas de ayuda
+
+
+def nomenclatura():
+    """La nomenclatura elegida en Opciones (xbox, ps, nintendo o posicion), o None si es la automática."""
+    md = _ACTUAL[0]
+    try:
+        n = md.app.cfg["mando_nombres"] if md is not None else "auto"
+    except (KeyError, AttributeError):
+        n = "auto"
+    return None if n == "auto" or n not in NOMBRES else n
+
+
+def boton_txt(b):
+    """El nombre de un botón para las listas de ayuda: con una nomenclatura elegida, el suyo; en automático, el de Xbox
+    y el de PlayStation («A o Equis»), porque la lista vale para los dos."""
+    n = nomenclatura()
+    if n is not None:
+        return NOMBRES[n].get(b, b)
+    x, p = NOMBRES["xbox"].get(b, b), NOMBRES["ps"].get(b, b)
+    return x if x == p else tr("{x} o {p}").format(x=x, p=p)
+
+
+def rellenar(texto):
+    """Una línea de ayuda con huecos para los botones ({a}, {b}, {x}, {y}, {lb}, {rb}, {lt}, {rt} y {vista}, «el botón
+    Vista, Crear o Share»), rellena con la nomenclatura de ahora. La primera letra, en mayúscula."""
+    n = nomenclatura()
+    d = {b: boton_txt(b) for b in ("a", "b", "x", "y", "lb", "rb", "lt", "rt")}
+    d["vista"] = _frase_boton(n, "back") if n is not None else tr("el botón Vista, Crear o Share")
+    try:
+        t = texto.format(**d)
+    except (KeyError, IndexError, ValueError):
+        t = texto
+    return t[:1].upper() + t[1:]
 
 K = pygame
 S = pygame.KMOD_SHIFT
@@ -59,12 +109,14 @@ ACCIONES = {
     "rumbo": (tr("hacia dónde miro, con tono del norte"), K.K_k, 0, False),
     "hora": (tr("hora y tiempo"), K.K_t, 0, False),
     "movil": (tr("abrir el móvil"), K.K_m, 0, False),
+    "portatil": (tr("abrir el ordenador portátil"), K.K_m, S, False),
     "lugares": (tr("lista de lugares"), K.K_l, 0, False),
     "mapa": (tr("explorador de mapa"), K.K_F9, 0, False),
     "pausa": (tr("menú de pausa"), K.K_ESCAPE, 0, False),
     "ayuda": (tr("ayuda de teclas y botones"), K.K_F1, 0, False),
     "atracar": (tr("atracar a un peatón"), K.K_e, 0, False),
-    "gritar": ("gritar", K.K_h, 0, False),
+    "gritar": ("gritar", K.K_p, 0, False),
+    "reir": (tr("reír"), K.K_h, 0, False),
     "acelerar": ("acelerar", K.K_UP, 0, True),
     "frenar": (tr("frenar y marcha atrás"), K.K_DOWN, 0, True),
     "freno_mano": (tr("freno de mano"), K.K_SPACE, 0, True),
@@ -86,7 +138,7 @@ ACCIONES = {
     "cruce": (tr("siguiente cruce: qué calle viene y a cuántos metros"), K.K_n, S, False),
     "necesidades": (tr("hambre, sed, sueño e higiene"), K.K_v, S, False),
     "mi_vehiculo": (tr("dónde está mi vehículo, y marcarlo en el GPS"), K.K_l, S, False),
-    "mirar_jugador": (tr("cómo va vestido el jugador de al lado"), K.K_j, S, False),
+    "mirar_jugador": (tr("hablar y dar órdenes a quien va contigo, o cómo va vestido el jugador de al lado"), K.K_j, S, False),
     "quitar_gps": (tr("cancelar el GPS"), K.K_g, S, False),
     "estado_fijado": (tr("cómo va el enemigo fijado"), K.K_HOME, 0, False),
     "crucero": (tr("velocidad fija al volante: fijarla o soltarla"), K.K_END, 0, False),
@@ -118,27 +170,49 @@ POR_DEFECTO = {
 MENU = {"a": K.K_RETURN, "b": K.K_ESCAPE, "start": K.K_ESCAPE, "y": K.K_F1, "x": K.K_PERIOD, "lb": K.K_PAGEUP, "rb": K.K_PAGEDOWN, "back": K.K_TAB,
         "arriba": K.K_UP, "abajo": K.K_DOWN, "izquierda": K.K_LEFT, "derecha": K.K_RIGHT}
 PANTALLA = {"a": K.K_RETURN, "b": K.K_ESCAPE, "start": K.K_ESCAPE, "x": K.K_TAB, "y": K.K_n, "lb": K.K_HOME, "rb": K.K_d, "back": K.K_F1,
-            "arriba": K.K_UP, "abajo": K.K_DOWN, "izquierda": K.K_LEFT, "derecha": K.K_RIGHT}
+            "rt": K.K_SPACE, "arriba": K.K_UP, "abajo": K.K_DOWN, "izquierda": K.K_LEFT, "derecha": K.K_RIGHT}
+# Pantallas con teclas propias (1.8.4): las de siempre y, en los botones que allí quedan libres, las suyas.
+# Las faenas de la mina, el campo y el ferry (faenas.py): R descansa, H la bocina, A la megafonía, W cómo vas.
+FAENA = dict(PANTALLA, lt=K.K_r, lb=K.K_h, rb=K.K_a, r3=K.K_w)
+# Una casa, un local o una tienda por dentro (sistemas.py): el móvil, el estado, la hora, el cuerpo y el portátil.
+INTERIOR = dict(PANTALLA, lt=K.K_m, lb=K.K_v, rb=K.K_t, l3=(K.K_v, S), r3=(K.K_m, S))
+# La lista de lugares (menus_juego.py): F2, el horario del sitio elegido.
+MENU_LUGARES = dict(MENU, rt=K.K_F2)
 PALANCAS_AYUDA = {
     "pie": [tr("Palanca izquierda: caminar; empujada a fondo, correr"), tr("Palanca derecha: escáner direccional, dice qué hay hacia donde la muevas")],
     "coche": [tr("Palanca izquierda a los lados: intermitente en conducción asistida, o volante en conducción libre, en barcos y en helicópteros"),
               tr("Palanca derecha a los lados: cambiar de carril para adelantar. Pilotando un helicóptero o una avioneta, a la derecha sube y a la izquierda baja"), tr("Palanca derecha arriba: emisora siguiente"),
               tr("Palanca derecha abajo: pescar en el mar, o sirena en vehículos de emergencias"),
               tr("Palanca izquierda arriba, de un toque: el nitro, si tu vehículo lo lleva")],
-    "menu": [tr("En los menús: cruceta o palanca izquierda para moverte"), tr("A o Equis para elegir"), tr("B o Círculo para volver"),
-             tr("Y o Triángulo para la ayuda de la opción"), tr("X o Cuadrado para repetir"), tr("LB y RB, o L1 y R1, para repasar los mensajes anteriores"),
-             tr("En la lista de lugares, el botón Vista, Crear o Share cambia el orden: alfabético, o de más cerca a más lejos"),
-             tr("En la pantalla de espera de un servidor: A o Equis repite cómo va, B o Círculo deja de esperar, e Y o Triángulo lo explica"),
-             tr("En una travesía en vuelo: cruceta arriba y abajo, altitud; cruceta izquierda y derecha, rumbo; X o Cuadrado, piloto automático; A o Equis, cómo va el vuelo; Y o Triángulo, acelerar; "
-             "LB o L1, repetir a la torre; RB o R1, o B o Círculo, el menú de vuelo; pulsar la palanca derecha, el inventario; y el botón Vista, Crear o Share, la ayuda"),
-             tr("En la cabina de un tren o de un tranvía: gatillo derecho o cruceta arriba, más tracción; gatillo izquierdo o cruceta abajo, menos tracción y freno; pulsar la palanca izquierda, freno de emergencia; "
-             "X o Cuadrado, la bocina; Y o Triángulo, las puertas; RB o R1, la megafonía; LB o L1, el puesto de mando; A o Equis, cómo vas; cruceta izquierda, lo que viene; cruceta derecha, la velocidad; "
-             "pulsar la palanca derecha, el horario; B o Círculo, el menú de la cabina; y el botón Vista, Crear o Share, la ayuda"),
-             tr("Recorriendo una tienda de comida por dentro: X o Cuadrado dice lo que llevas en la cesta. En cada pasillo, A o Equis, o cruceta derecha, echa el producto a la cesta, y cruceta izquierda lo devuelve"),
-             tr("Trabajando detrás del mostrador: X o Cuadrado dice qué pide el cliente, qué llevas y las tareas pendientes. En cada sección, A o Equis, o cruceta derecha, coge un artículo, y cruceta izquierda lo devuelve"),
+    # Con huecos para los botones ({a}, {b}, {x}, {y}, {lb}, {rb}, {lt}, {rt} y {vista}): se rellenan con la nomenclatura
+    # elegida en Opciones, Mando (rellenar). En automático dicen los dos nombres, «A o Equis», porque valen para los dos.
+    "menu": [tr("En los menús: cruceta o palanca izquierda para moverte"), tr("{a} para elegir"), tr("{b} para volver"),
+             tr("{y} para la ayuda de la opción"), tr("{x} para repetir"), tr("{lb} y {rb} para repasar los mensajes anteriores"),
+             tr("En la lista de lugares, {vista} cambia el orden: alfabético, o de más cerca a más lejos; y el {rt}, el horario del sitio"),
+             tr("En la pantalla de espera de un servidor: {a} repite cómo va, {b} deja de esperar, e {y} lo explica"),
+             tr("En una travesía en vuelo: cruceta arriba y abajo, altitud; cruceta izquierda y derecha, rumbo; {x}, piloto automático; {a}, cómo va el vuelo; {y}, acelerar; "
+             "{lb}, repetir a la torre; {rb}, o {b}, el menú de vuelo; pulsar la palanca derecha, el inventario; y {vista}, la ayuda"),
+             tr("En la cabina de un tren o de un tranvía: {rt} o cruceta arriba, más tracción; {lt} o cruceta abajo, menos tracción y freno; pulsar la palanca izquierda, freno de emergencia; "
+             "{x}, la bocina; {y}, las puertas; {rb}, la megafonía; {lb}, el puesto de mando; {a}, cómo vas; cruceta izquierda, lo que viene; cruceta derecha, la velocidad; "
+             "pulsar la palanca derecha, el horario; {b}, el menú de la cabina; y {vista}, la ayuda"),
+             tr("Trabajando de mecánico: {a}, lo que toca; la cruceta, las cuatro pruebas (arriba, el motor; derecha, la calle; abajo, la diagnosis; izquierda, mirar, y ya montado, repasar el vano); "
+             "{lb}, las herramientas; {lt}, las piezas; {rt}, el elevador; {rb}, decir la avería; pulsar la palanca izquierda, lo que dijo el cliente; "
+             "pulsar la palanca derecha, devolver la herramienta a su sitio; el panel táctil o el botón extra, el banco; {x}, cómo vas; {y}, repetir; "
+             "{b}, el menú del taller, con el banco, las horas extra y, en un servidor, los avisos y unirte a un compañero; y {vista}, la ayuda"),
+             tr("En la mina, el campo y el ferry: {rt}, lo que con el teclado es Espacio (perforar, varear, cargar el saco, trincar, lanzar la estacha); {a}, Intro; la cruceta, las flechas; "
+             "{lt}, descansar; {x}, cómo vas; {y}, repetir; en el puente del ferry, {lb} la bocina, {rb} la megafonía y pulsar la palanca derecha, la velocidad; {b}, el menú; y {vista}, las teclas"),
+             tr("En los juegos del tiempo libre (bolos, dardos, billar, golf, tenis, caza, pruebas), el ajedrez, el karaoke, los rituales y las ceremonias: la cruceta o la palanca izquierda son las flechas, "
+             "para apuntar o elegir; {a}, coger, fijar y lanzar; {rt}, lo que con el teclado es Espacio; {x}, el marcador; {y}, la situación; {rb}, la D (el reclamo de la caza, tus piezas en el ajedrez); "
+             "{b}, dejarlo; y {vista}, las teclas, ya dichas con los botones"),
+             tr("Dentro de tu casa o de un local: cruceta izquierda y derecha para moverte, {a} para usar el sitio; {lt}, el móvil; {lb}, cómo estás; {rb}, la hora; "
+             "pulsar la palanca izquierda, hambre y sueño; pulsar la palanca derecha, el portátil; {b}, salir; y {vista}, la ayuda"),
+             tr("Dibujando el plano de una casa: la cruceta, de casilla en casilla; {a}, el menú de la casilla; {rt}, repetir la última estancia; {lt}, vaciar la casilla; {lb} y {rb}, cambiar de planta; "
+             "{x}, leer el plano; pulsar la palanca derecha, leer la fila; pulsar la palanca izquierda, volver a la esquina; {y}, la ayuda; y {b}, terminar"),
+             tr("Recorriendo una tienda de comida por dentro: {x} dice lo que llevas en la cesta. En cada pasillo, {a}, o cruceta derecha, echa el producto a la cesta, y cruceta izquierda lo devuelve"),
+             tr("Trabajando detrás del mostrador: {x} dice qué pide el cliente, qué llevas y las tareas pendientes. En cada sección, {a}, o cruceta derecha, coge un artículo, y cruceta izquierda lo devuelve"),
              tr("Para escribir un texto con el mando: cruceta arriba y abajo recorren las letras, cruceta derecha escribe la letra elegida y cruceta izquierda borra la última. "
-             "LB o L1 pone un espacio. RB o R1 cambia entre minúsculas, mayúsculas, números y signos. X o Cuadrado pasa por las frases o los nombres propuestos, si los hay. "
-             "Y o Triángulo lee lo escrito. A o Equis acepta y B o Círculo cancela")],
+             "{lb} pone un espacio. {rb} cambia entre minúsculas, mayúsculas, números y signos. {x} pasa por las frases o los nombres propuestos, si los hay. "
+             "{y} lee lo escrito. {a} acepta y {b} cancela")],
 }
 # Lo que hacen las palancas, dicho como teclas: esas teclas ya tienen su forma de hacerse con el mando.
 PALANCAS = {"pie": {K.K_UP, K.K_DOWN, K.K_LEFT, K.K_RIGHT, K.K_LSHIFT, K.K_w, K.K_a, K.K_s, K.K_d},
@@ -152,12 +226,14 @@ MENU_ACCIONES = [
      tr("La tecla de acento grave, también llamada backtick, o Mayúsculas U te lleva al objetivo Q o al GPS sin abandonar tu vehículo ni su tripulación. Funciona con el motor apagado y antes de despegar, sin arrancar ni forzar el vuelo. Conserva altura y fase; los barcos requieren agua. U mantiene sus controles normales. En viajes públicos llega al destino elegido; en cabina ferroviaria llega a la siguiente parada real, sin saltarse puertas ni descarga. Las teclas se pueden cambiar."), False),
     (tr("Mayúsculas y acento grave: convertir en dinero"), K.K_BACKQUOTE, S, "ambos", "conversion_local",
      tr("Mayúsculas con acento grave, también llamado backtick, convierte una vez el vehículo ocupado; a pie, convierte el objetivo real fijado con Q, incluidos vehículos, personas y objetos. Los vehículos conservan su valor de referencia; las personas y los objetivos de seguimiento usan un importe ficticio ajustable, y los objetos su valor nativo, que puede ser cero. Una persona desaparece sin muerte, botín ni herencia. Los objetivos pendientes cancelan su misión o servicio sin premio; solo convertir con éxito el vehículo de un objetivo de destrucción conserva la recompensa normal de esa misión, sin primas de entrega. Empieza apagado y solo funciona sin conexión. El acento grave sin Mayúsculas conserva su teletransporte."), False),
-    (tr("Dar el alto a los sospechosos"), K.K_h, 0, "pie", "policia", tr("De servicio como policía, o a quien buscas por una recompensa: das el alto a quien tengas cerca. A quien se rinde se le esposa con el botón de interactuar, a su lado."), False),
-    (tr("Gritar para espantar a los peatones"), K.K_h, 0, "pie", "sin_placa", tr("Un grito: los peatones de alrededor se apartan."), False),
+    (tr("Dar el alto a los sospechosos"), K.K_p, 0, "pie", "policia", tr("De servicio como policía, o a quien buscas por una recompensa: das el alto a quien tengas cerca. A quien se rinde se le esposa con el botón de interactuar, a su lado."), False),
+    (tr("Gritar para espantar a los peatones"), K.K_p, 0, "pie", "sin_placa", tr("Un grito: los peatones de alrededor se apartan."), False),
     (tr("Hablar en personaje, para quien está cerca"), K.K_F10, S, "ambos", "servidor", tr("En un servidor con canales de rol: lo que dice tu personaje. Lo oye solo quien está cerca."), False),
     (tr("Describir lo que hace tu personaje"), K.K_F10, C, "ambos", "servidor", tr("En un servidor con canales de rol: cuentas una acción, y los que están cerca oyen tu nombre y lo que haces."), False),
     (tr("Escribir un mensaje a los demás jugadores"), K.K_F10, 0, "ambos", "online", tr("Jugando con amigos o en un servidor: un mensaje que se lee en voz alta a los demás."), False),
-    (tr("Cómo va vestido el jugador de al lado, y su ficha"), K.K_j, S, "pie", "online", tr("Dice la ropa del jugador más cercano y, en un servidor con canales de rol, su ficha si la ha escrito."), False),
+    (tr("Hablar y dar órdenes a quien va contigo a pie, o cómo va vestido el jugador de al lado"), K.K_j, S, "pie", None,
+     tr("Con tu banda y tus guardaespaldas, órdenes: cubrirte, disparar, no disparar, esperar o venir contigo, o la policía; con quien te acompaña, la conversación de siempre. "
+        "Jugando con amigos o en un servidor y sin nadie tuyo cerca, dice la ropa del jugador más cercano y su ficha si la ha escrito."), False),
     (tr("Sacar a otro jugador de su vehículo"), K.K_f, S, "pie", "servidor", tr("En un servidor: tiene que ir despacio y estar a tu lado."), False),
     (tr("Atracar al peatón que tienes al lado"), K.K_e, 0, "pie", None, tr("Con un arma en la mano."), False),
     (tr("Ponerte a cubierto, o salir"), K.K_x, S, "pie", None, tr("Tras una pared o un vehículo parado. A cubierto te alcanzan mucho menos; si te mueves, sales."), False),
@@ -188,6 +264,8 @@ MENU_ACCIONES = [
     (tr("Volver al objetivo de la misión: GPS y radar"), K.K_o, S, "ambos", None, tr("Deja cualquier desvío, marca en el GPS lo que pide la misión o el trabajo y, si está cerca, lo deja elegido en el radar."), False),
     (tr("Recuperar el último destino que quitaste del GPS"), K.K_g, C, "ambos", None, tr("El destino o el desvío que cancelaste por última vez vuelve al GPS, sin tener que buscarlo otra vez."), False),
     (tr("Lista de lugares, para marcar un destino"), K.K_l, 0, "ambos", None, None, False),
+    (tr("Abrir el ordenador portátil"), K.K_m, S, "ambos", None,
+     tr("Si tienes uno: las mismas aplicaciones que el móvil, cada una en el aparato que elijas. Al volante, solo con el vehículo parado."), False),
     (tr("Explorador de mapa"), K.K_F9, 0, "ambos", None, tr("Recorre la localidad con un cursor, cruce a cruce, sin mover al personaje."), False),
     (tr("Descripción del lugar o del barrio en el que estás"), K.K_n, 0, "ambos", None, None, False),
     (tr("Dónde está tu vehículo, y marcarlo en el GPS"), K.K_l, S, "ambos", None, tr("El último que has usado. Si tienes más, están en el móvil, en Mis vehículos."), False),
@@ -211,6 +289,7 @@ MENU_ACCIONES = [
     (tr("Bajar la música"), K.K_F7, 0, "ambos", None, tr("Cada pulsación la baja un poco. El menú no se cierra."), True),
     (tr("Subir la música"), K.K_F8, 0, "ambos", None, tr("Cada pulsación la sube un poco. El menú no se cierra."), True),
     (tr("Poner una marca en el registro de la sesión"), K.K_F12, 0, "ambos", None, tr("Para cuando notes algo raro: quien revise el registro sabrá en qué momento fue."), False),
+    (tr("Reír con la voz del personaje"), K.K_h, 0, "pie", None, tr("Una risa breve; espera a que termine antes de repetir."), False),
 ]
 # Lo que sale en la ayuda de teclas y no necesita botón, con el porqué. Lo vigila una prueba: una tecla nueva tiene que
 # tener botón, combinación o sitio en el menú de acciones, o estar aquí con su razón.
@@ -244,9 +323,10 @@ def _condicion(p, cual):
         categorias = trucos_armas.local(p) and p.truco("categorias_objetivo")
         return categorias if cual == "categorias_objetivo" else not categorias
     if cual == "policia":
-        return bool(p.de_servicio()) or bool(getattr(p, "caza_obj", None))      # de servicio, o con quien buscas por una recompensa a la vista
+        return (not getattr(p, 'pesca', None) and p.mundo.tipo != 'mar'
+                and (bool(p.de_servicio()) or bool(getattr(p, "caza_obj", None))))
     if cual == "sin_placa":
-        return not p.de_servicio()
+        return not p.de_servicio() and not getattr(p, 'pesca', None) and p.mundo.tipo != 'mar'
     if cual == "servidor":
         return bool(getattr(p, "en_servidor", False))
     if cual == "online":
@@ -260,7 +340,7 @@ def _condicion(p, cual):
     if cual == "paracaidas":
         return bool(getattr(p, "caida", None)) or (bool(j.veh and j.veh.modelo.get("vuela")) and j.paracaidas > 0)
     if cual == "mar_o_sirena":
-        return p.mundo.tipo == "mar" or bool(j.veh and j.veh.modelo.get("sirena"))
+        return bool(getattr(p, 'pesca', None)) or p.mundo.tipo == "mar" or bool(j.veh and j.veh.modelo.get("sirena"))
     return True
 
 
@@ -293,6 +373,9 @@ def menu_acciones(app):
             app.teclas.discard(key)
         return f
     ops = [Opcion(frase, hacer(key, mod, queda), ayuda=ayuda) for frase, key, mod, _, _, ayuda, queda in acciones_de(p)]
+    if p.j.veh:
+        from . import risa_personaje
+        ops += risa_personaje.opciones_menu(p, lambda: app.cerrar(menu), p.j.veh)
     menu = Menu(app, tr("Acciones"), ops, intro=tr("Lo que no tiene botón propio en el mando"))
     app.abrir(menu)
 
@@ -318,6 +401,7 @@ class Mando:
         self.rep_tecla = None
         self.mapa = {c: dict(m) for c, m in POR_DEFECTO.items()}
         self._cargar_mapa()
+        _ACTUAL[0] = self
         try:
             from pygame._sdl2 import controller
             controller.init()
@@ -369,12 +453,76 @@ class Mando:
             return texto
         p = getattr(self.app, "partida", None)
         try:
-            return textos_mando(texto, self.mapa, self.tipo, "coche" if p is not None and p.j.veh else "pie")
+            pant = self._tablas_textos()
+            if pant is not None:                                 # en una pantalla aparte: sus botones (1.8.4)
+                return textos_pantalla(texto, pant[0], self.nombres, pant[1])
+            return textos_mando(texto, self.mapa, self.nombres, "coche" if p is not None and p.j.veh else "pie")
         except Exception:
             return texto
 
+    def textos_fuera(self, texto):
+        """Lo que se dice sin pasar por la partida (app.decir): en una pantalla aparte, o en un menú que lo pide, las teclas
+        que nombra se dicen con los botones de allí. En lo demás, tal cual."""
+        if not texto or not self.habla_botones():
+            return texto
+        try:
+            pant = self._tablas_textos()
+            return texto if pant is None else textos_pantalla(texto, pant[0], self.nombres, pant[1])
+        except Exception:
+            return texto
+
+    def _respaldo_partida(self, key, mod, frase):
+        p = getattr(self.app, "partida", None)
+        ctx = "coche" if p is not None and p.j.veh else "pie"
+        return _boton_de(self.mapa, key, mod, ctx, frase, self.nombres, con_menu=True)
+
+    def _tablas_textos(self):
+        """Las tablas de botones con que se dicen las teclas ahora: ([tablas por orden], respaldo), o None si lo que hay
+        delante es la partida (eso lo hace textos_mando), un cuadro de texto, o un menú que no lo ha pedido."""
+        from .menus import Dialogo, Menu
+        from .partida import Partida
+        pila = self.app.pila
+        if not pila:
+            return None
+        cima = pila[-1]
+        if getattr(cima, "teclas_crudas", False) or type(cima).__name__ in ("EntradaTexto", "Captura", "AprenderTeclas"):
+            return None                                          # ahí se dicen letras sueltas: no son teclas
+        i = len(pila) - 1
+        while i >= 0 and isinstance(pila[i], (Menu, Dialogo)):
+            i -= 1
+        menu = cima if i < len(pila) - 1 else None
+        debajo = pila[i] if i >= 0 else None
+        propia = getattr(menu, "botones_mando", None) if menu is not None else None
+        if debajo is None or isinstance(debajo, Partida):
+            if menu is None or not getattr(menu, "textos_mando", False):
+                return None
+            return [propia or MENU], (self._respaldo_partida if debajo is not None else None)
+        if getattr(debajo, "teclas_crudas", False) or type(debajo).__name__ in ("EntradaTexto", "Captura", "AprenderTeclas"):
+            return None
+        pantalla = getattr(debajo, "botones_mando", None) or PANTALLA
+        return ([propia or MENU, pantalla] if menu is not None else [pantalla]), None
+
+    def lineas_teclas(self, lineas, tablas=None, sin_boton=None):
+        """Una lista de teclas de una pantalla [(tecla, qué hace)], leída: con mando y la opción puesta, cada tecla con el
+        botón que la hace allí. Si una no tiene botón, sin_boton dice dónde está («en el menú del taller»)."""
+        habla = self.habla_botones()
+        if habla and tablas is None:
+            pant = self._tablas_textos()
+            tablas = pant[0][-1:] if pant is not None else [PANTALLA]       # los de la pantalla, aunque se lea desde su menú
+        if isinstance(tablas, dict):
+            tablas = [tablas]
+        out = []
+        for tecla, que in lineas:
+            if habla:
+                nueva = nombre_tecla_mando(tecla, tablas, self.nombres)
+                if nueva == tecla and sin_boton and _tecla_suelta(tecla) is not None:
+                    nueva = sin_boton(tecla) if callable(sin_boton) else sin_boton.format(tecla=tecla)
+                tecla = nueva
+            out.append(f"{tecla}: {que}")
+        return ". ".join(out) + "."
+
     def nombre_boton(self, b):
-        return NOMBRES[self.tipo].get(b, b)
+        return NOMBRES[self.nombres].get(b, b)
 
     def habla_botones(self):
         """¿Hay que decir botones en vez de teclas? Con un mando conectado y la opción puesta."""
@@ -385,10 +533,19 @@ class Mando:
         que hace lo mismo allí, con el nombre de ese mando («el botón X», «el botón Cuadrado»)."""
         if self.habla_botones():
             tabla = tabla or (getattr(self.app.pila[-1], "botones_mando", None) if self.app.pila else None) or PANTALLA
-            b = next((b for b in ORDEN_BOTONES if tabla.get(b) == key), None)
+            b = boton_de_tabla(tabla, *(key if isinstance(key, tuple) else (key, 0)), tipo=self.tipo)
             if b is not None:
-                return _frase_boton(self.tipo, b)
+                return _frase_boton(self.nombres, b)
         return tecla
+
+    @property
+    def nombres(self):
+        """Con qué nombres se dicen los botones: la nomenclatura elegida en Opciones, Mando, o la del mando detectado."""
+        try:
+            n = self.app.cfg["mando_nombres"]
+        except (KeyError, AttributeError, TypeError):
+            n = "auto"
+        return n if n in NOMBRES else self.tipo if self.tipo in NOMBRES else "xbox"
 
     # --------------------------------------------------------------- conexión
     @property
@@ -405,12 +562,26 @@ class Mando:
             self.ctrl = None
             return
         n = self.nombre.lower()
-        self.tipo = "ps" if any(x in n for x in ("ps3", "ps4", "ps5", "dualshock", "dualsense", "playstation", "sony", tr("wireless controller"))) else "xbox"
+        self.tipo = "ps" if any(x in n for x in ("ps3", "ps4", "ps5", "dualshock", "dualsense", "playstation", "sony", tr("wireless controller"))) else \
+            "nintendo" if any(x in n for x in ("nintendo", "switch", "joy-con", "pro controller")) else "xbox"
         if anunciar:
             self.app.son("notificacion")
             b = next((b for b in ORDEN_BOTONES if self.mapa["pie_combo"].get(b) == "menu_acciones"), None)
             self.app.decir(tr('Mando conectado: {nombre}. En cualquier momento, la ayuda dice qué hace cada botón.').format(nombre=(self.nombre))
-                           + (tr(' Lo que no tiene botón propio está en el menú de acciones: {_frase}.').format(_frase=(_frase(self.tipo, '+' + b))) if b else ""))
+                           + (tr(' Lo que no tiene botón propio está en el menú de acciones: {_frase}.').format(_frase=(_frase(self.nombres, '+' + b))) if b else "")
+                           + " " + self.nomenclatura_txt())
+
+    def nomenclatura_txt(self):
+        """Qué nombres se usan para los botones, y dónde se cambian."""
+        try:
+            elegida = self.app.cfg["mando_nombres"]
+        except (KeyError, AttributeError, TypeError):
+            elegida = "auto"
+        if elegida in NOMENCLATURAS and elegida != "auto":
+            nom = NOMENCLATURAS[elegida]
+        else:
+            nom = tr("como en {mando}, según el mando detectado").format(mando=NOMENCLATURAS.get(self.nombres, self.nombres))
+        return tr("Nombres de los botones: {nom}. Se cambian en Opciones, Mando, Nombres de los botones del mando.").format(nom=nom)
 
     def desconectar(self, anunciar=True):
         if self.ctrl is None:
@@ -511,14 +682,14 @@ class Mando:
                 self._accion(self.mapa[ctx + "_combo"].get(b, "nada"), ctx)
                 return
         if ctx == "menu":
-            k = MENU.get(b)
+            k = (getattr(self.app.pila[-1], "botones_mando", None) or MENU).get(b)     # un menú puede traer los suyos, como la lista de lugares
             if k:
-                self._tecla(k)
+                self._tecla(*_tm(k))
             return
         if ctx == "pantalla":
             k = (getattr(self.app.pila[-1], "botones_mando", None) or PANTALLA).get(b)          # una pantalla puede traer sus propios botones, como la cabina del tren
             if k:
-                self._tecla(k)
+                self._tecla(*_tm(k))                             # una tecla, o (tecla, modificador)
             return
         self._accion(self.mapa[ctx].get(b, "nada"), ctx)
 
@@ -528,6 +699,10 @@ class Mando:
             menu_acciones(self.app)
             return
         if ctx == "coche":
+            if accion in ('gritar', 'reir'):
+                from . import risa_personaje
+                risa_personaje.accion(p, 'grito' if accion == 'gritar' else 'risa')
+                return
             if accion == "interactuar" and p.pesca:
                 self._tecla(K.K_SPACE)              # con la caña echada, el botón de interactuar tira del sedal
                 return
@@ -656,7 +831,7 @@ class Mando:
                     if a != "nada":
                         out.append(f"{titulos[c]}. {self.nombre_boton(b).capitalize()}: {ACCIONES[a][0]}.")
             for linea in PALANCAS_AYUDA.get(c, []):
-                out.append(f"{titulos[c]}. {linea}.")
+                out.append(f"{titulos[c]}. {rellenar(linea)}.")             # con la nomenclatura de ahora (1.8.4)
             if c + "_combo" in self.mapa:
                 mod = self.nombre_boton(COMBINAR).capitalize()
                 vistas = set()
@@ -685,14 +860,16 @@ _TECLAS_TXT = {"intro": K.K_RETURN, "espacio": K.K_SPACE, "tabulador": K.K_TAB, 
 _PISTAS = {"freno_mano": r"freno\sde\smano|handbrake", "atacar": "dispar|atac|golpe|pega|shoot|fire|attack|hit|strike|punch",
            "recargar": "recarg|reload", "radio": "emisora|radio|station", "claxon": "claxon|pita|horn|honk",
            "gritar": "grit|shout|yell", "media_vuelta": r"media\svuelta|u-turn|turn\saround", "paseo": "camina|pasea|paseo|walk|stroll",
-           "trabajo": "trabajo|turno|servicio|work|shift|duty", "hablar": "habl|charl|convers|talk|chat", "interactuar": ""}
+           "trabajo": "trabajo|turno|servicio|work|shift|duty", "hablar": "habl|hábl|charl|convers|talk|chat", "interactuar": ""}
 _BOTON_SOLO = ("a", "b", "x", "y", "lb", "rb")
 
 
 def _frase_boton(tipo, b):
     """«el botón A», «el gatillo derecho», «la cruceta arriba»: el botón, con su artículo."""
     n = NOMBRES[tipo].get(b, b)
-    el, la = ("", "") if _pl() else (tr("el "), tr("la "))          # en polaco no hay artículos
+    el, la = ("", "") if _sin_articulos() else (tr("el "), tr("la "))   # en polaco, ruso, chino o vietnamita no hay artículos
+    if tipo == "posicion" and b not in ("arriba", "abajo", "izquierda", "derecha", "l3", "r3"):
+        return el + n                                            # «el botón de acción inferior», «el gatillo izquierdo»
     if b in ("lt", "rt"):
         return (el + n) if tipo == "xbox" else tr("el botón {n}").format(n=n)
     if b in ("arriba", "abajo", "izquierda", "derecha"):
@@ -706,11 +883,32 @@ def _frase_boton(tipo, b):
     return tr("el botón {n}").format(n=n)
 
 
-def _boton_de(mapa, key, mod, contexto, frase, tipo):
-    """El botón que hace lo mismo que esa tecla. None si ninguno, o si no se sabe cuál de sus dos usos es."""
-    acciones = [a for a, d in ACCIONES.items() if d[1] == key and (d[2] & S) == (mod & S) and a != "nada"]
-    if not acciones:
+def _sin_articulos():
+    """Si el idioma dice los botones sin artículo («кнопка A», no «el botón A»): el polaco y los que lo dicen en su
+    mando_teclas.json con "sin_articulos"."""
+    if _pl():
+        return True
+    m = _motor_idioma()
+    return bool(m is not None and m.d.get("sin_articulos"))
+
+
+def _en_menu_acciones(mapa, key, mod, contexto):
+    """Si esa tecla (con su modificador) está en el menú de acciones, «menu:entrada:botón que lo abre». None si no."""
+    i = next((n for n, e in enumerate(MENU_ACCIONES) if e[1] == key and (e[2] & (S | C)) == (mod & (S | C)) and e[3] in ("ambos", contexto)), None)
+    if i is None:
         return None
+    b = next((b for b in ORDEN_BOTONES if mapa.get(contexto, {}).get(b) == "menu_acciones"), None)
+    if b is None:
+        b = next(("+" + b for b in ORDEN_BOTONES if b != COMBINAR and mapa.get(contexto + "_combo", {}).get(b) == "menu_acciones"), None)
+    return None if b is None else f"menu:{i}:{b}"
+
+
+def _boton_de(mapa, key, mod, contexto, frase, tipo, con_menu=False):
+    """El botón que hace lo mismo que esa tecla. None si ninguno, o si no se sabe cuál de sus dos usos es.
+    Con con_menu, lo que solo está en el menú de acciones (Control G, Mayúsculas O) se dice con su entrada de ese menú."""
+    acciones = [a for a, d in ACCIONES.items() if d[1] == key and (d[2] & (S | C)) == (mod & (S | C)) and a != "nada"]
+    if not acciones:
+        return _en_menu_acciones(mapa, key, mod, contexto) if con_menu else None
     if len(acciones) > 1:
         f = frase.lower()
         pistas = _pistas()                                       # en polaco, con sus palabras; en los demás idiomas, como siempre
@@ -730,7 +928,10 @@ def _boton_de(mapa, key, mod, contexto, frase, tipo):
 
 
 def _frase(tipo, b):
-    """Un botón o una combinación («+botón»), dichos con su artículo."""
+    """Un botón o una combinación («+botón»), dichos con su artículo. «menu:entrada:botón» es una entrada del menú de acciones."""
+    if b.startswith("menu:"):
+        _, i, abre = b.split(":", 2)
+        return tr("«{op}», en el menú de acciones ({abre})").format(op=MENU_ACCIONES[int(i)][0], abre=_frase(tipo, abre))
     if b.startswith("+"):
         return tr('{_frase_boton} mantenido más {_frase_boton2}').format(_frase_boton=(_frase_boton(tipo, COMBINAR)), _frase_boton2=(_frase_boton(tipo, b[1:])))
     return _frase_boton(tipo, b)
@@ -760,14 +961,14 @@ def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):
             key = tecla_de(nombre)
             if key is None:
                 return m.group(0)
-            b = _boton_de(mapa, key, S if mayus else 0, contexto, frase, tipo)
+            b = _boton_de(mapa, key, (C if mayus.startswith("Control") else S) if mayus else 0, contexto, frase, tipo, con_menu=True)
             if b is None:
                 return m.group(0)
             return f"{verbo} {_frase(tipo, b)}"
 
-        # «pulsa Q», «con la X», «con la tecla J», «Pulsa Mayúsculas Y», «tecla M»
+        # «pulsa Q», «con la X», «con la tecla J», «Pulsa Mayúsculas Y», «tecla M», «con Control G» (que no es Control y luego G)
         frase = re.sub(r"(?P<verbo>\b(?:[Pp]uls(?:a|ar|as|ando|es|ada)|[Cc]on|[Uu]sa|[Mm]antén(?: pulsad[ao])?|[Tt]oca))"
-                       r" (?:(?:la|el) )?(?:tecla )?(?P<mayus>Mayúsculas (?:más |\+ )?(?:la )?)?"
+                       r" (?:(?:la|el) )?(?:tecla )?(?P<mayus>(?:Mayúsculas|Control)(?: más | ?\+ ?| )(?:la )?)?"
                        r"(?P<tecla>Intro|Espacio|Tabulador|Escape|Control|F1|F9|coma|[A-ZÑ])(?![\wáéíóúñ])", cambia, frase)
 
         def suelta(m):                                           # «pulsa Espacio para disparar y R para recargar»
@@ -784,6 +985,15 @@ def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):
             f = _frase(tipo, b)
             return f[0].upper() + f[1:] if m.group(0)[0].isupper() else f
         frase = re.sub(r"\b(?:[Ll]a|[Ee]l) tecla (?P<tecla>Intro|Espacio|Tabulador|Escape|Control|F1|F9|[A-ZÑ])(?![\wáéíóúñ])", solo_tecla, frase)
+
+        def con_mod(m):                                          # «Control G lo recupera», «Mayúsculas O vuelve al objetivo»
+            key = tecla_de(m.group("tecla"))
+            b = _boton_de(mapa, key, C if m.group("mayus") == "Control" else S, contexto, frase, tipo, con_menu=True) if key is not None else None
+            if b is None:
+                return m.group(0)
+            f = _frase(tipo, b)
+            return f[0].upper() + f[1:] if m.start() == 0 else f
+        frase = re.sub(r"(?<![\wáéíóúñ])(?P<mayus>Mayúsculas|Control)(?: más | ?\+ ?| )(?P<tecla>[A-ZÑ])(?![\wáéíóúñ])", con_mod, frase)
         # las flechas son la palanca izquierda; en un vehículo, arriba y abajo son los gatillos
         f = frase.lower()
         acel = next((b for b in ORDEN_BOTONES if mapa.get("coche", {}).get(b) == "acelerar"), None)
@@ -808,6 +1018,178 @@ def literal(t):
     return t
 
 
+# ------------------------------------------------- las teclas de una pantalla, dichas como botones (1.8.4)
+# En las pantallas que se juegan aparte (el taller, las faenas, los minijuegos, las ceremonias...), cada botón manda la tecla
+# que esa pantalla espera (su tabla botones_mando, o PANTALLA). Lo que la pantalla cuenta («pulsa la G», «tecla H», «Intro
+# para cada paso», «N repite lo último») se dice con el botón que hace eso allí mismo.
+_FLECHAS = {"arriba": K.K_UP, "abajo": K.K_DOWN, "izquierda": K.K_LEFT, "derecha": K.K_RIGHT}
+_CRUCETA = {K.K_UP: "arriba", K.K_DOWN: "abajo", K.K_LEFT: "izquierda", K.K_RIGHT: "derecha"}
+
+
+def _tm(v):
+    """Lo que manda un botón en una tabla: una tecla, o (tecla, modificador)."""
+    return (v[0], v[1]) if isinstance(v, tuple) else (v, 0)
+
+
+def boton_de_tabla(tabla, key, mod=0, tipo="ps"):
+    """El botón de una tabla de pantalla que manda esa tecla. Para las flechas, primero la cruceta; con un mando de Xbox,
+    que no tiene panel táctil, el panel táctil el último. None si ninguno."""
+    orden = ([_CRUCETA[key]] if key in _CRUCETA else []) + ORDEN_BOTONES
+    if tipo in ("xbox", "nintendo"):
+        orden = [b for b in orden if b != "touchpad"] + ["touchpad"]
+    for b in orden:
+        v = tabla.get(b)
+        if v is not None and _tm(v) == (key, mod & (S | C)):
+            return b
+    return None
+
+
+def _teclas_por_nombre():
+    """Los nombres de las teclas, en el idioma del juego, con su tecla: para las listas de teclas de las pantallas."""
+    d = {tr("Intro"): K.K_RETURN, tr("Tabulador"): K.K_TAB, tr("Escape"): K.K_ESCAPE, tr("Espacio"): K.K_SPACE, tr("Inicio"): K.K_HOME,
+         tr("Fin"): K.K_END, tr("Retroceso"): K.K_BACKSPACE, tr("Suprimir"): K.K_DELETE, tr("Re Pág"): K.K_PAGEUP, tr("Av Pág"): K.K_PAGEDOWN,
+         tr("Flecha arriba"): K.K_UP, tr("Flecha abajo"): K.K_DOWN, tr("Flecha izquierda"): K.K_LEFT, tr("Flecha derecha"): K.K_RIGHT}
+    return {n.lower(): k for n, k in d.items()}
+
+
+def _tecla_suelta(nombre):
+    """Una tecla dicha por su nombre: «Intro», «la G», «F1», «4». None si no es una tecla."""
+    n = nombre.strip()
+    for art in (tr("la "), tr("el ")):
+        if n.lower().startswith(art) and len(n) > len(art):
+            n = n[len(art):]
+            break
+    low = n.lower()
+    d = _teclas_por_nombre()
+    if low in d:
+        return d[low]
+    if len(low) == 1 and (low.isalpha() and "a" <= low <= "z" or low.isdigit()):
+        return getattr(K, "K_" + low, None)
+    if low[:1] == "f" and low[1:].isdigit() and 1 <= int(low[1:]) <= 12:
+        return K.K_F1 + int(low[1:]) - 1
+    return None
+
+
+def _busca(tablas, key, mod=0, tipo="ps"):
+    for t in tablas:
+        b = boton_de_tabla(t, key, mod, tipo)
+        if b is None and mod == 0 and key in ALIAS_PANTALLA and not any(_tm(v)[0] == key for v in t.values()):
+            b = boton_de_tabla(t, ALIAS_PANTALLA[key], 0, tipo)           # la C de la cesta es el Tabulador de la tienda
+        if b is not None:
+            return b
+    return None
+
+
+def _cruceta_entera(tablas, teclas):
+    """¿Esas flechas son, todas, la cruceta en la primera tabla que las tiene?"""
+    return all(_busca(tablas, k) == _CRUCETA[k] for k in teclas)
+
+
+def nombre_tecla_mando(nombre, tablas, tipo="xbox"):
+    """El nombre de una tecla de una lista de ayuda («Intro», «Flecha izquierda y flecha derecha», «Flechas», «4, ya
+    montado»), dicho con los botones de esa pantalla. Lo que no tiene botón se deja como está."""
+    import re
+    if isinstance(tablas, dict):
+        tablas = [tablas]
+    n = nombre.strip()
+    if n.lower() == tr("Flechas").lower() and _cruceta_entera(tablas, list(_CRUCETA)):
+        return tr("La cruceta")
+    from . import i18n
+    if i18n.es_origen() or _motor_idioma() is not None:          # en español, y en los idiomas con sus datos, con todo lo que entienden las frases
+        t = textos_pantalla(n, tablas, tipo, nombres=True)
+        return t[:1].upper() + t[1:]
+    partes = re.split(r"(\s*,\s*|\s+[^\W\d]{1,3}\s+)", n)
+    out = []
+    cambiado = False
+    for i, parte in enumerate(partes):
+        key = None if i % 2 else _tecla_suelta(parte)
+        b = _busca(tablas, key, 0, tipo) if key is not None else None
+        if b is None:
+            out.append(parte)
+        else:
+            out.append(_frase_boton(tipo, b))
+            cambiado = True
+    r = "".join(out)
+    return r[:1].upper() + r[1:] if cambiado else nombre
+
+
+_NOMBRE_PANT = r"(?:Intro|Tabulador|Escape|Espacio|Inicio|Fin|Retroceso|Suprimir|Re Pág|Av Pág|F1[0-2]|F[1-9]|[A-ZÑ]|[0-9])"
+_VERBO_PANT = r"(?:[Pp]uls(?:a|ar|as|ando|es|ada|ado|ándola|ándolo)|[Cc]on|[Uu]sa|[Uu]sando|[Mm]antén(?: pulsad[ao])?|[Tt]oca|[Dd]ale a)"
+_DIR = r"(?:izquierda|derecha|arriba|abajo)"
+
+
+def textos_pantalla(texto, tablas, tipo="xbox", respaldo=None, nombres=False):
+    """Cambia en una frase las teclas por los botones que hacen lo mismo en esa pantalla (tablas: la de la pantalla, o
+    varias por orden, como la de un menú abierto sobre ella). respaldo(tecla, mod, frase) da el botón de lo que no está en
+    las tablas (la partida, debajo de un menú). Con nombres, el texto es el nombre de una tecla de una lista de ayuda."""
+    import re
+    if not texto or not isinstance(texto, str):
+        return texto
+    from . import i18n
+    if isinstance(tablas, dict):
+        tablas = [tablas]
+    if not i18n.es_origen():                                     # los demás idiomas, con el motor de idiomas (1.8.4)
+        m = _motor_idioma()
+        return texto if m is None else m.pantalla(texto, tablas, tipo, respaldo, nombres)
+
+    def una_frase(frase):
+        def flechas(m):                                          # «las flechas izquierda y derecha», «Flechas», «con flechas»
+            dirs = m.group("dirs") or ""
+            teclas = [_FLECHAS[d] for d in re.findall(_DIR, dirs)] or list(_CRUCETA)
+            if not _cruceta_entera(tablas, teclas):
+                return m.group(0)
+            cr = tr("la cruceta")
+            if (m.group("art") or m.group("f"))[0].isupper():
+                cr = cr[:1].upper() + cr[1:]
+            return (m.group("con") or "") + cr + dirs
+        frase = re.sub(r"(?P<con>\b[Cc]on )?(?P<art>\b[Ll]as )?\b(?P<f>[Ff])lechas(?P<dirs>(?: " + _DIR + r")(?:(?:, | y | e | o )" + _DIR + r")*)?\b", flechas, frase)
+
+        def flecha(m):                                           # «la flecha arriba», «Flecha izquierda»
+            b = _busca(tablas, _FLECHAS[m.group("d")], 0, tipo)
+            if b is None:
+                return m.group(0)
+            f = _frase_boton(tipo, b)
+            return f[:1].upper() + f[1:] if m.group(0)[0].isupper() else f
+        frase = re.sub(r"(?:\b[Ll]a )?\b[Ff]lecha (?:de )?(?P<d>" + _DIR + r")\b", flecha, frase)
+
+        def cambia(m):
+            k, verbo, art, tec, mod_t = m.group("k"), m.group("verbo"), m.group("art"), m.group("tec"), m.group("mod")
+            orig = m.group(0)
+            con_algo = bool(verbo or art or tec or mod_t)
+            key = _tecla_suelta(k)
+            if key is None:
+                return orig
+            if len(k) == 1 and not nombres:
+                if k.isdigit() and not (verbo or tec):
+                    return orig                                  # «el 4 de mayo» no es una tecla; «con el 4», sí
+                if not con_algo:                                 # una letra suelta: solo al empezar la frase o en una lista
+                    antes = m.string[:m.start()]
+                    vocal = k in "AEOUY" and not m.string[m.end():].startswith(",")      # «A la izquierda» no es una tecla; «A, la megafonía», sí
+                    if vocal or not (antes.strip() == "" or re.search(r"(?:[.:;!?¿¡(]|,|\s[yoe])\s+$", antes)):
+                        return orig
+            if k in ("Inicio", "Fin") and not con_algo and not nombres and m.string[:m.start()].strip():      # «Inicio vuelve a la esquina», al empezar la frase
+                return orig
+            mod = 0
+            if mod_t:
+                mod = C if mod_t.startswith("Control") else S if mod_t.startswith("Mayúsculas") else pygame.KMOD_ALT
+            b = _busca(tablas, key, mod, tipo)
+            if b is None and respaldo is not None and (con_algo or nombres):
+                b = respaldo(key, mod, frase)
+            if b is None:
+                return orig
+            f = _frase(tipo, b)
+            if verbo:
+                if b in ("l3", "r3") and verbo.lower().startswith("puls"):        # «pulsa la palanca derecha, hundiéndola»
+                    f = tr("la palanca izquierda, hundiéndola,") if b == "l3" else tr("la palanca derecha, hundiéndola,")
+                return verbo + f
+            return f[:1].upper() + f[1:] if not m.string[:m.start()].strip() else f      # en mayúscula solo al empezar la frase
+        return re.sub(r"(?P<verbo>\b" + _VERBO_PANT + r" )?(?P<art>\b(?:[Ll]a|[Ee]l) )?(?P<tec>\b[Tt]ecla )?"
+                      r"(?P<mod>\b(?:Mayúsculas|Control|Alt)(?: más| \+)? (?:la )?)?"
+                      r"(?<![\w/+\-])(?P<k>" + _NOMBRE_PANT + r")(?![\wáéíóúüñÁÉÍÓÚÑ'’+/\-])", cambia, frase)
+
+    return "".join(una_frase(t) for t in re.split(r"(?<=[.!?])(\s+)", texto))
+
+
 def _textos_mando_en(texto, mapa, tipo="xbox", contexto="pie"):
     """Lo mismo que textos_mando, para las frases en inglés (y en cualquier idioma que diga las teclas como el inglés):
     «press Q», «with the X key», «Shift Y», «the up arrow»..."""
@@ -827,11 +1209,12 @@ def _textos_mando_en(texto, mapa, tipo="xbox", contexto="pie"):
             key = tecla_de(m.group("tecla"))
             if key is None:
                 return m.group(0)
-            b = _boton_de(mapa, key, S if m.group("mayus") else 0, contexto, frase, tipo)
+            mayus = m.group("mayus") or ""
+            b = _boton_de(mapa, key, (C if mayus.startswith(("Control", "Ctrl")) else S) if mayus else 0, contexto, frase, tipo, con_menu=True)
             return m.group(0) if b is None else f"{m.group('verbo')} {_frase(tipo, b)}"
-        # «press Q», «with the X», «use the J key», «press Shift Y», «hold Control»
+        # «press Q», «with the X», «use the J key», «press Shift Y», «hold Control», «with Control G»
         frase = re.sub(r"(?P<verbo>\b(?:[Pp]ress(?:ing|es|ed)?|[Ww]ith|[Uu]se|[Hh]old(?:ing)?(?: down)?|[Tt]ap))"
-                       r" (?:the )?(?P<mayus>Shift (?:\+ |plus )?)?" + TECLA + r"(?: key)?(?![\w])", cambia, frase)
+                       r" (?:the )?(?P<mayus>(?:Shift|Control|Ctrl) (?:\+ |plus )?)?" + TECLA + r"(?: key)?(?![\w])", cambia, frase)
 
         def suelta(m):                                           # «press Space to shoot and R to reload»
             key = tecla_de(m.group("tecla"))
@@ -883,10 +1266,16 @@ _PISTAS_PL = {"freno_mano": "hamulec ręczn|ręczn", "atacar": "strzel|atak|uder
 
 
 def _pistas():
-    """Las pistas para elegir el botón de una frase: las de siempre y, solo con el juego en polaco, también las polacas."""
-    if not _pl():
+    """Las pistas para elegir el botón de una frase: las de siempre y, en otro idioma, también las suyas (las de su
+    mando_teclas.json; sin ellas, en polaco, las de la PR)."""
+    from . import i18n
+    if i18n.es_origen():
         return _PISTAS
-    return {k: (v + "|" + _PISTAS_PL[k] if k in _PISTAS_PL else v) for k, v in _PISTAS.items()}
+    m = _motor_idioma()
+    propias = m.pistas if m is not None else _PISTAS_PL if _pl() else {}
+    if not propias:
+        return _PISTAS
+    return {k: ((v + "|" + propias[k]) if v else propias[k]) if propias.get(k) else v for k, v in _PISTAS.items()}
 
 _NARZEDNIK_PL = (("przycisk ", "przyciskiem "), ("lewy spust", "lewym spustem"), ("prawy spust", "prawym spustem"),
                  ("krzyżak ", "krzyżakiem "), ("panel dotykowy", "panelem dotykowym"), ("wciśnięcie ", "wciśnięciem "))
@@ -988,5 +1377,429 @@ _textos_mando_es = textos_mando
 
 
 def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):
-    """Po polsku – polskie zwroty; w innych językach – oryginał autora."""
-    return (_textos_mando_pl if _pl() else _textos_mando_es)(texto, mapa, tipo, contexto)
+    """En español, el conversor de siempre; en los demás idiomas, el motor de idiomas con los datos de cada uno
+    (data/idiomas/<código>/mando_teclas.json). Sin esos datos, como antes: el polaco con lo suyo y los demás como el inglés."""
+    if not texto or not isinstance(texto, str):
+        return texto
+    from . import i18n
+    if i18n.es_origen():
+        return _textos_mando_es(texto, mapa, tipo, contexto)
+    m = _motor_idioma()
+    if m is None:
+        return (_textos_mando_pl if _pl() else _textos_mando_en)(texto, mapa, tipo, contexto)
+    return m.partida(texto, mapa, tipo, contexto)
+
+
+# ------------------------------------------------------------------ el motor de idiomas (1.8.4)
+# Lo que el juego dice nombrando teclas se dice con botones también en los demás idiomas. Cada idioma trae en
+# data/idiomas/<código>/mando_teclas.json cómo nombra las teclas y cómo se dice un botón: los verbos de pulsar, la palabra
+# «tecla» (antes o después, y en qué caso deja al nombre), los artículos, los nombres de las teclas como los dice su
+# catálogo, los modificadores, las flechas, las formas del nombre de un botón en cada caso (acusativo tras «нажмите»,
+# instrumental tras «klawiszem»...) y las pistas para distinguir los dos usos de una tecla. Aquí solo está la lógica, que
+# sigue las mismas reglas que el español: lo que no tiene botón se queda como está, una letra suelta solo es una tecla
+# al empezar la frase o en una lista, y el texto que no nombra teclas no cambia.
+_CANON = {"RETURN": K.K_RETURN, "SPACE": K.K_SPACE, "TAB": K.K_TAB, "ESCAPE": K.K_ESCAPE, "LCTRL": K.K_LCTRL, "COMMA": K.K_COMMA,
+          "HOME": K.K_HOME, "END": K.K_END, "BACKSPACE": K.K_BACKSPACE, "DELETE": K.K_DELETE, "PAGEUP": K.K_PAGEUP, "PAGEDOWN": K.K_PAGEDOWN}
+_CANON_PARTIDA = ("RETURN", "SPACE", "TAB", "ESCAPE", "LCTRL", "COMMA")       # las que entiende el español en la partida (y F1, F9 y las letras)
+_CANON_PANTALLA = ("RETURN", "SPACE", "TAB", "ESCAPE", "HOME", "END", "BACKSPACE", "DELETE", "PAGEUP", "PAGEDOWN")
+_MODIF = {"S": S, "C": C, "A": pygame.KMOD_ALT}
+_MOTORES = {}
+
+
+def _motor_idioma():
+    """El motor del idioma del juego, o None en español o si ese idioma no trae sus datos."""
+    from . import i18n
+    cod = i18n.actual()
+    if cod not in _MOTORES:
+        m = None
+        if cod != i18n.ORIGEN:
+            try:
+                with open(os.path.join(i18n.carpeta(cod), "mando_teclas.json"), encoding="utf-8") as f:
+                    m = _MotorTeclas(json.load(f))
+            except (OSError, ValueError, AttributeError, TypeError, KeyError, re.error):
+                m = None
+        _MOTORES[cod] = m
+    return _MOTORES[cod]
+
+
+def _alt(trozos):
+    """Una alternativa de expresiones, las más largas primero."""
+    return "|".join(sorted((t for t in trozos if t), key=len, reverse=True))
+
+
+def _literal_re(t):
+    return re.escape(t).replace(r"\ ", r"\s+")
+
+
+def _cap(t):
+    return t[:1].upper() + t[1:]
+
+
+class _MotorTeclas:
+    """Las teclas de un idioma dichas como botones, con los datos de su mando_teclas.json."""
+
+    def __init__(self, d):
+        self.d = d
+        B = d.get("limite", r"\w")                               # lo que es letra de palabra en el idioma
+        self.B = B
+        sep = d.get("sep", r"\s+")
+        self.sep = sep
+        nb = rf"(?<![{B}])"
+        self.teclas, self.caso_tecla = {}, {}                    # nombre como se escribe -> nombre canónico (y su caso: «Пробелом»)
+        for n, c in d.get("teclas", {}).items():
+            if isinstance(c, list) and c:
+                c, self.caso_tecla[n] = c[0], (c[1] if len(c) > 1 else None)
+            if c in _CANON:
+                self.teclas[n] = c
+        self.no_sueltas = set(d.get("no_sueltas", []))          # nombres que solo son tecla con un verbo o con «tecla» («Cách»)
+        self.teclas_low = {n.lower(): c for n, c in self.teclas.items()}
+        self.mods = d.get("modificadores", {"Shift": "S", "Ctrl": "C", "Control": "C", "Alt": "A"})
+        self.verbos = [(re.compile(v["re"] + r"\Z"), v.get("caso")) for v in d.get("verbos", [])]
+        self.preps = [re.compile(v["re"] + r"\Z") for v in d.get("verbos", []) if v.get("prep")]      # «с», «по»: no hacen tecla de un número
+        self.arts = d.get("articulos", {})
+        self.kw = [(re.compile(v["re"] + r"\Z"), v.get("caso")) for v in d.get("tecla_antes", [])]
+        letras = d.get("letras", "[A-Z]")
+        union = d.get("union", r"\s*\+\s*|\s+")
+        verbos = _alt(v["re"] for v in d.get("verbos", []))
+        arts = _alt(_literal_re(a) for a in self.arts)
+        kwa = _alt(v["re"] for v in d.get("tecla_antes", []))
+        kwd = d.get("tecla_despues", "")
+        mods = _alt(_literal_re(m) for m in self.mods)
+        fin = rf"(?![{B}'’+/&\-])"
+
+        def patron(canon, fs, digitos):
+            nombres = _alt([_literal_re(n) for n, c in self.teclas.items() if c in canon] + [fs, letras] + (["[0-9]"] if digitos else []))
+            p = (rf"(?P<verbo>{nb}(?:{verbos}){sep})?" if verbos else "") + (rf"(?P<art>{nb}(?:{arts}){sep})?" if arts else "") \
+                + (rf"(?P<tec>{nb}(?:{kwa}){sep})?" if kwa else "")
+            p += (rf"(?:(?P<mod>(?<![{B}+&])(?:{mods}))(?:{union})|(?<![{B}/+&\-]))" if mods else rf"(?<![{B}/+&\-])")
+            p += rf"(?P<k>{nombres}){fin}" + (rf"(?P<tec2>\s*(?:{kwd})(?![{B}]))?" if kwd else "")
+            return p, nombres
+        self.re_partida, nom_partida = patron(_CANON_PARTIDA, "F1|F9", False)
+        self.re_pantalla, _ = patron(_CANON_PANTALLA, "F1[0-2]|F[1-9]", True)
+        self.re_partida, self.re_pantalla = re.compile(self.re_partida), re.compile(self.re_pantalla)
+        conj = d.get("conjunciones", "")
+        self.re_lista = None
+        if conj and d.get("para"):                               # «and R to reload»: una tecla en una lista, para algo
+            self.re_lista = re.compile(rf"(?P<conj>{nb}(?:{conj})){sep}" + (rf"(?P<art>(?:{arts}){sep})?" if arts else "")
+                                       + (rf"(?P<tec>(?:{kwa}){sep})?" if kwa else "") + rf"(?P<k>{nom_partida}){fin}"
+                                       + (rf"(?P<tec2>\s*(?:{kwd})(?![{B}]))?" if kwd else "") + rf"(?P<para>{d['para']})(?![{B}])")
+        self.lista_antes = re.compile(r"(?:[.:;!?¿¡(（，、。：；,]" + (rf"|{nb}(?:{conj})" if conj else "") + r")\s*\Z")
+        self.no_tecla = re.compile(d["no_tecla_si_sigue"]) if d.get("no_tecla_si_sigue") else None
+        self.ambiguas = set(d.get("ambiguas", []))               # nombres que también son palabras: «End», «Home», «Enter»
+        self.ambigua_verbo = re.compile(d["ambigua_verbo"]) if d.get("ambigua_verbo") else None
+        self.ambigua_tras = re.compile(d["ambigua_tras"]) if d.get("ambigua_tras") else None
+        self.ambigua_sigue = re.compile(d.get("ambigua_sigue", r"\s*(?:\Z|[,.;:)!])"))
+        # las flechas
+        self.dirs = d.get("direcciones", {})
+        DIR = "(?i:" + _alt(_literal_re(x) for x in self.dirs) + ")"
+        DIRS = DIR + "(?:(?:" + d.get("dirs_union", r", | and | or ") + ")" + DIR + ")*"
+        self.re_dir = re.compile(DIR)
+        self.flecha = [(re.compile(f["re"].replace("{DIRS}", DIRS).replace("{DIR}", "(?P<d>" + DIR + ")")), f.get("caso", "nom"), f.get("modo"))
+                       for f in d.get("flecha", [])] if self.dirs else []
+        self.flechas = [(re.compile(f["re"].replace("{DIRS}", "(?P<dirs>" + DIRS + ")").replace("{DIR}", DIR)), f.get("caso", "nom"), f.get("modo"))
+                        for f in d.get("flechas", [])] if self.dirs else []
+        self.shift = [(re.compile(x["re"]), x["texto"]) for x in d.get("mantener_shift", [])]
+        self.pistas = d.get("pistas", {})
+        self.casos_verbo = set(d.get("casos_como_verbo", []))     # «Enterem», «Пробелом»: el caso ya dice «con la tecla»
+
+    def _dir(self, x):
+        x = re.sub(r"\s+", " ", x)
+        return self.dirs.get(x.lower(), self.dirs.get(x))
+
+    # ---------------------------------------------------------- cómo se dice un botón
+    def _forma(self, x, caso):
+        if isinstance(x, dict):
+            return x.get(caso) or x.get("nom") or next(iter(x.values()), "")
+        return x
+
+    def _declinar(self, t, caso):
+        formas = self.d.get("formas", {})
+        if caso in (None, "nom") or not formas:
+            return t
+        return " ".join(self._forma(formas[w], caso) if w in formas and isinstance(formas[w], dict) and caso in formas[w] else w for w in t.split(" "))
+
+    def nombre(self, tipo, b, caso="nom", art=None):
+        """El botón b dicho en ese caso, con su artículo si el idioma los tiene («the A button», «кнопку A»)."""
+        d = self.d
+        if b.startswith("menu:"):
+            _, i, abre = b.split(":", 2)
+            plantilla = d.get("menu") or tr("«{op}», en el menú de acciones ({abre})")
+            return plantilla.format(op=MENU_ACCIONES[int(i)][0], abre=self.nombre(tipo, abre))
+        if b.startswith("+"):
+            plantilla = d.get("combo", "{c} + {b}")
+
+            def pon(m):
+                cual, c2 = m.group(1), m.group(2) or caso
+                return self.nombre(tipo, COMBINAR, c2, art) if cual == "c" else self.nombre(tipo, b[1:], c2)
+            return re.sub(r"\{([cb])(?::(\w+))?\}", pon, plantilla)
+        esp = d.get("especiales", {})
+        if b in esp:
+            t = self._forma(esp[b], caso)
+            ya_declinado = isinstance(esp[b], dict) and caso in esp[b]
+        else:
+            n = NOMBRES[tipo].get(b, b)
+            for a, z in d.get("limpiar", []):
+                n = re.sub(a, z, n)
+            bot = d.get("boton", {})
+            if tipo != "posicion" and (b in _BOTON_SOLO or (b in ("lt", "rt") and tipo != "xbox")) and not (bot.get("ya") and re.search(bot["ya"], n)):
+                t = bot.get("plantilla", "{n}").format(n=n)
+            else:
+                t = n
+            if d.get("minuscula") and re.match(d["minuscula"], t):
+                t = t[:1].lower() + t[1:]
+            ya_declinado = False
+        if not ya_declinado:
+            t = self._declinar(t, caso)
+        if art is not None and art.strip() in self.arts:
+            pre = self.arts[art.strip()]
+        else:
+            pre = self._forma(d.get("articulo", ""), caso)
+        return pre + t
+
+    # ---------------------------------------------------------- la partida
+    def _caso(self, m):
+        """El caso en que queda el nombre: el de la palabra «tecla» que lo acompaña, el de la forma del nombre de la tecla
+        («Пробелом», «Enterem»), o el del verbo; si no, nominativo."""
+        if m.group("tec") if "tec" in m.re.groupindex else None:
+            t = m.group("tec").strip()
+            for r, c in self.kw:
+                if r.match(t) and c:
+                    return c
+        if self.caso_tecla.get(m.group("k")):
+            return self.caso_tecla[m.group("k")]
+        if "verbo" in m.re.groupindex and m.group("verbo"):
+            t = m.group("verbo").strip()
+            for r, c in self.verbos:
+                if r.match(t) and c:
+                    return c
+        return "nom"
+
+    def _tecla(self, k, con_digitos=True):
+        if k in self.teclas:
+            return _CANON[self.teclas[k]]
+        if k.lower() in self.teclas_low and len(k) > 1:
+            return _CANON[self.teclas_low[k.lower()]]
+        if len(k) == 1 and "A" <= k.upper() <= "Z":
+            return getattr(K, "K_" + k.lower(), None)
+        if len(k) == 1 and k.isdigit() and con_digitos:
+            return getattr(K, "K_" + k, None)
+        if k[:1] == "F" and k[1:].isdigit() and 1 <= int(k[1:]) <= 12:
+            return K.K_F1 + int(k[1:]) - 1
+        return None
+
+    def _mod(self, m):
+        t = m.group("mod") if "mod" in m.re.groupindex else None
+        if not t:
+            return 0
+        t = re.sub(r"\s+", " ", t)
+        return _MODIF.get(self.mods.get(t, "S"), S)
+
+    def _prep(self, verbo):
+        return any(r.match(verbo.strip()) for r in self.preps)
+
+    def _caso_verbo(self, verbo):
+        t = verbo.strip()
+        return next((c for r, c in self.verbos if r.match(t)), None)
+
+    def _dudosa(self, m, verbo, tec, tec2, art, mod):
+        """¿Parece una tecla pero no lo es? El atajo de un menú («Salir<tab>Ctrl+Q»), una letra que también es palabra sin
+        nada que la haga tecla («A key click»), o un nombre que también es palabra y no va como tecla («Enter the lab»)."""
+        antes, despues, k = m.string[:m.start()], m.string[m.end():], m.group("k")
+        if antes.endswith("\t"):
+            return True
+        if k in self.no_sueltas and not (tec or tec2) and not (verbo and self._caso_verbo(verbo) == "acc" and not self._prep(verbo)) \
+                and not (art and self.ambigua_verbo is not None and self.ambigua_verbo.match(despues)):
+            return True                                          # «com espaço» no es la tecla; «a tecla espaço», «нажмите пробел», sí
+        if len(k) == 1 and k in self.d.get("letras_palabra", "") and not (art or tec or mod):
+            if not verbo and not (despues.startswith(",") and self.d.get("coma_vale", True)):
+                return True                                      # «A key click», «E, se alguém...»
+            if verbo and not (self.ambigua_sigue.match(despues) or self.ambigua_verbo is not None and self.ambigua_verbo.match(despues)):
+                return True                                      # «Com O julgamento e a prisão»
+        if k in self.ambiguas and not (verbo or art or tec or tec2 or mod):
+            if self.ambigua_verbo is not None and self.ambigua_verbo.match(despues):
+                return False                                     # «Enter opens», «Space doesn't choose»: un verbo detrás
+            if not self.ambigua_sigue.match(despues):
+                return True                                      # «Enter the lab», «Delete all notes»
+            if antes.strip() and not self.lista_antes.search(antes) and not (self.ambigua_tras and self.ambigua_tras.search(antes)):
+                return True                                      # «Welcome Home», «The Steamer Home»
+        return False
+
+    def _junta(self, verbo, f):
+        """El verbo y el botón: en chino, «按 A 键», con espacio antes de un nombre en letras latinas."""
+        if self.d.get("espacio_latino") and verbo:
+            latino = f[:1].isascii() and f[:1].isalnum()
+            return verbo.rstrip() + (" " if latino else "") + f
+        return verbo + f
+
+    def _g(self, m, g):
+        return m.group(g) if g in m.re.groupindex else None
+
+    def _frases(self, texto, partida):
+        punt = "[.!?:;]" if partida else "[.!?]"
+        cjk = "[。！？：；]" if partida else "[。！？]"
+        trozos = re.split(rf"(?<={punt})([^\S\t]+)|(?<={cjk})()", texto)        # el tabulador no parte: «Salir<tab>Ctrl+Q» es un atajo
+        return [t for t in trozos if t]
+
+    def partida(self, texto, mapa, tipo="xbox", contexto="pie"):
+        out = []
+        for frase in self._frases(texto, True):
+            out.append(self._partida_frase(frase, mapa, tipo, contexto) if frase.strip() else frase)
+        return "".join(out)
+
+    def _partida_frase(self, frase, mapa, tipo, contexto):
+        original = frase
+
+        def cambia(m):
+            verbo, tec, tec2, art = self._g(m, "verbo"), self._g(m, "tec"), self._g(m, "tec2"), self._g(m, "art")
+            mod = self._mod(m)
+            implicito = bool(self.casos_verbo) and (self.caso_tecla.get(m.group("k")) in self.casos_verbo or self._caso(m) in self.casos_verbo)
+            if not (verbo or tec or tec2 or mod or implicito):
+                return m.group(0)                                # en la partida, una tecla suelta no se toca (como en español)
+            key = self._tecla(m.group("k"), False)
+            if key is None:
+                return m.group(0)
+            if mod and not verbo and len(m.group("k")) != 1:
+                return m.group(0)
+            if self._dudosa(m, verbo, tec, tec2, art, mod):
+                return m.group(0)
+            b = _boton_de(mapa, key, mod, contexto, original, tipo, con_menu=bool(verbo or implicito or (mod and not tec)))
+            if b is None:
+                return m.group(0)
+            f = self.nombre(tipo, b, self._caso(m), art)
+            if verbo:
+                return self._junta(verbo, f)
+            return _cap(f) if m.group(0)[:1].isupper() and not m.string[:m.start()].strip(" \t\"'«„“(") else f   # mayúscula solo al empezar
+        frase = self.re_partida.sub(cambia, frase)
+        if self.re_lista is not None:
+            def lista(m):
+                key = self._tecla(m.group("k"), False)
+                b = _boton_de(mapa, key, 0, contexto, original, tipo) if key is not None else None
+                if b is None:
+                    return m.group(0)
+                return m.group("conj") + " " + self.nombre(tipo, b, self.d.get("caso_lista", "nom"), self._g(m, "art")) + m.group("para")
+            frase = self.re_lista.sub(lista, frase)
+        # las flechas son la palanca izquierda; en un vehículo, arriba y abajo son los gatillos
+        d = self.d
+        low = frase.lower()
+        acel = next((b for b in ORDEN_BOTONES if mapa.get("coche", {}).get(b) == "acelerar"), None)
+        fren = next((b for b in ORDEN_BOTONES if mapa.get("coche", {}).get(b) == "frenar"), None)
+        acel = acel if acel and d.get("acelerar") and re.search(d["acelerar"], low) else None
+        fren = fren if fren and d.get("frenar") and re.search(d["frenar"], low) else None
+
+        def plural(caso):
+            def f(m):
+                dirs = m.group("dirs") if "dirs" in m.re.groupindex else None
+                quien = {self._dir(x) for x in self.re_dir.findall(dirs or "")}
+                if quien == {"izquierda", "derecha"}:
+                    t = self._forma(d.get("palanca_lados", ""), caso)
+                elif dirs:
+                    t = self._forma(d.get("palanca", ""), caso) + " " + dirs[:1].lower() + dirs[1:]
+                else:
+                    t = self._forma(d.get("palanca", ""), caso)
+                if not t.strip():
+                    return m.group(0)
+                return (m.group("pre") if "pre" in m.re.groupindex and m.group("pre") else "") + (_cap(t) if m.group(0)[:1].isupper() and not ("pre" in m.re.groupindex and m.group("pre")) else t)
+            return f
+
+        def singular(caso):
+            def f(m):
+                dr = self._dir(m.group("d"))
+                if dr == "arriba":
+                    t = self.nombre(tipo, acel, caso) if acel else self._forma(d.get("palanca_delante", ""), caso)
+                elif dr == "abajo":
+                    t = self.nombre(tipo, fren, caso) if fren else self._forma(d.get("palanca_atras", ""), caso)
+                else:
+                    return m.group(0)
+                if not t:
+                    return m.group(0)
+                pre = m.group("pre") if "pre" in m.re.groupindex and m.group("pre") else ""
+                return pre + (_cap(t) if m.group(0)[:1].isupper() and not pre else t)
+            return f
+        def minuscula(f):                                        # en la partida, como en español: «Flechas arriba y abajo eligen», al empezar, no
+            return (lambda m: m.group(0) if m.group(0)[:1].isupper() else f(m)) if d.get("flechas_partida_minuscula") else f
+        for r, caso, modo in self.flechas:
+            if modo != "pantalla":
+                frase = r.sub(plural(caso) if caso in self.casos_verbo else minuscula(plural(caso)), frase)
+        for r, caso, modo in self.flecha:
+            if modo != "pantalla":
+                frase = r.sub(singular(caso) if caso in self.casos_verbo else minuscula(singular(caso)), frase)
+        for r, t in self.shift:
+            frase = r.sub(lambda m: _cap(t) if m.group(0)[:1].isupper() else t, frase)
+        return frase
+
+    # ---------------------------------------------------------- las pantallas aparte
+    def pantalla(self, texto, tablas, tipo="xbox", respaldo=None, nombres=False):
+        out = []
+        for frase in self._frases(texto, False):
+            out.append(self._pantalla_frase(frase, tablas, tipo, respaldo, nombres) if frase.strip() else frase)
+        return "".join(out)
+
+    def _pantalla_frase(self, frase, tablas, tipo, respaldo, nombres):
+        d = self.d
+
+        def plural(caso):
+            def f(m):
+                dirs = m.group("dirs") if "dirs" in m.re.groupindex else None
+                teclas = [_FLECHAS[self._dir(x)] for x in self.re_dir.findall(dirs or "") if self._dir(x) in _FLECHAS] or list(_CRUCETA)
+                if not _cruceta_entera(tablas, teclas):
+                    return m.group(0)
+                c = self._forma(d.get("cruceta", ""), caso)
+                if not c:
+                    return m.group(0)
+                t = d.get("cruceta_dirs", "{c} {dirs}").format(c=c, dirs=dirs[:1].lower() + dirs[1:]) if dirs else c
+                pre = m.group("pre") if "pre" in m.re.groupindex and m.group("pre") else ""
+                return pre + (_cap(t) if m.group(0)[:1].isupper() and not pre else t)
+            return f
+
+        def singular(caso):
+            def f(m):
+                dr = self._dir(m.group("d"))
+                b = _busca(tablas, _FLECHAS[dr], 0, tipo) if dr in _FLECHAS else None
+                if b is None:
+                    return m.group(0)
+                t = self.nombre(tipo, b, caso)
+                pre = m.group("pre") if "pre" in m.re.groupindex and m.group("pre") else ""
+                return pre + (_cap(t) if m.group(0)[:1].isupper() and not pre else t)
+            return f
+        for r, caso, modo in self.flechas:
+            if modo != "partida":
+                frase = r.sub(plural(caso), frase)
+        for r, caso, modo in self.flecha:
+            if modo != "partida":
+                frase = r.sub(singular(caso), frase)
+
+        def cambia(m):
+            verbo, tec, tec2, art = self._g(m, "verbo"), self._g(m, "tec"), self._g(m, "tec2"), self._g(m, "art")
+            k = m.group("k")
+            mod = self._mod(m)
+            orig = m.group(0)
+            con_algo = bool(verbo or art or tec or tec2 or mod)
+            key = self._tecla(k)
+            if key is None:
+                return orig
+            antes = m.string[:m.start()]
+            despues = m.string[m.end():]
+            if len(k) == 1 and not nombres:
+                if k.isdigit() and not (tec or tec2 or verbo and not any(r.match(verbo.strip()) for r in self.preps)):
+                    return orig                                  # «el 4 de mayo» no es una tecla; «con el 4», sí
+                if not con_algo:                                 # una letra suelta: solo al empezar la frase o en una lista
+                    palabra = k in d.get("letras_palabra", "") and not despues.startswith(",")
+                    if palabra or not d.get("letras_sueltas", True) or not (antes.strip() == "" or self.lista_antes.search(antes)):
+                        return orig
+            canon = self.teclas.get(k) or self.teclas_low.get(k.lower())
+            if canon in ("HOME", "END") and not con_algo and not nombres and antes.strip():
+                return orig
+            if not con_algo and not nombres and self.no_tecla is not None and len(k) > 1 and self.no_tecla.match(despues):
+                return orig                                      # «End the shift» no es la tecla Fin
+            if self._dudosa(m, verbo, tec, tec2, art, mod):
+                return orig
+            b = _busca(tablas, key, mod, tipo)
+            if b is None and respaldo is not None and (con_algo or nombres):
+                b = respaldo(key, mod, frase)
+            if b is None:
+                return orig
+            f = self.nombre(tipo, b, self._caso(m), art)
+            if verbo:
+                return self._junta(verbo, f)
+            return _cap(f) if not antes.strip() else f           # en mayúscula solo al empezar la frase
+        return self.re_pantalla.sub(cambia, frase)

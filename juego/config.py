@@ -16,7 +16,9 @@ POR_DEFECTO = {
     "musica_ambiente": True,
     "vol_ambiente_musical": 0.6,
     "pack_sonidos": "",            # subcarpeta de data/sonidos; vacío = los sonidos por defecto
+    "pack_cambio": "al_pararse",   # al elegir pack con las flechas, cuándo se carga: al_pararse en uno | al_momento (1.8.4, foro)
     "igualar_volumen": True,       # lleva los sonidos cambiados al nivel de los originales
+    "aprender_pack": "actual",     # el pack que se escucha en Aprender los sonidos (1.8.4, foro 861): "actual" = el que usas, "" = los de serie, o el id de un pack
     "pack_extendido": True,        # usar lo que trae de más un pack extendido (1.8.3, packs.py): de lejos, desde dentro, pitido de oídos
     "pack_ext_lejos": True,        # disparos y explosiones con su versión lejana, si el pack la trae
     "pack_ext_lejos_m": 120,       # a partir de cuántos metros suena la versión lejana
@@ -56,9 +58,12 @@ POR_DEFECTO = {
     "coches_a_la_vista": True,     # coches aparcados con algo de valor a la vista, sin el seguro echado o con algún golpe (tactica.py)        # a veces un barco o un camión tira basura cerca del agua donde estás: denunciarlo o encargarte tú
     "sucesos_apagados": [],        # los sucesos callejeros que no quieres que salgan, por su id (Opciones, La calle)
     "servidores": [],
+    "comp_musica_politica": "conservar",
+    "comp_radio_politica": "conservar",
     "comp_sin_interes": [],        # categorías de componentes que no quieres ver ni que te avisen: idioma, voces, documentacion, sonidos, mod              # servidores en línea guardados: nombre, dirección y huella de su certificado
     "mando_vibracion": True,
     "mando_textos": True,          # con un mando conectado, decir los botones en lugar de las teclas
+    "mando_nombres": "auto",       # cómo se llaman los botones del mando: auto | xbox | ps | nintendo | posicion (1.8.4)
     "invulnerable": False,
     "sin_policia": False,
     "baliza": True,
@@ -108,6 +113,10 @@ POR_DEFECTO = {
     "busqueda_laboratorio": "relacionan",  # nunca | relacionan | siempre: si arde un laboratorio tuyo sin ti, cuándo te busca la policía (1.8.3)
     "multas": True,                # con poca búsqueda, al cogerte puedes pagar la multa o intentar un soborno
     "fuego_amigo": True,           # tus balas y tus explosivos hieren también a tu perro, a tus guardaespaldas y a tu banda
+    "caos_peatones": True,         # puedes atacar a la gente de la calle (1.8.4, issue 92, caos.py)
+    "caos_vehiculos": True,        # puedes golpear y destrozar vehículos de la calle (caos.py)
+    "caos_reacciones": "variadas", # cómo reacciona la gente a la que atacas: variadas, huyen o valientes (caos.py)
+    "caos_consecuencias": "normal",  # dureza de las consecuencias del caos: normal, suave o dura (caos.py)
     "aliados_policia": "defensa",  # nunca | defensa | siempre: cuándo disparan tus aliados a la policía sin que se lo ordenes (1.8.3)
     "aviso_acierto": True,         # un toque y una vibración cuando das en el blanco
     "acierto_segun_vida": False,   # el toque del acierto, más agudo cuanto menos le queda (1.8.3, ayudas_juego.py)
@@ -134,12 +143,15 @@ POR_DEFECTO = {
     "reflejos_solos": False,       # los minijuegos de reflejos que no son el centro del juego se resuelven solos, con un resultado medio (1.8.3)
     "informe_tras_fallo": True,    # tras un cierre inesperado, al volver a abrir el juego, ofrecer preparar el informe del fallo (1.8.3, informe_fallo.py)
     "fallo_avisado": "",           # la sesión del último cierre inesperado por la que ya se ha preguntado
+    "entrada_compatible": "auto",  # modo compatible del teclado y el mando: auto | si | no (1.8.4, foro 914, entrada_compatible.py)
+    "entrada_compatible_puesta": False,   # en automático, se puso solo tras un cierre al leer el teclado
     "radar_filtro": "todo",
     "emisora": 1,
     "radio_pausa": True,           # al bajarte o cambiar de emisora, la canción se queda en pausa y sigue luego por donde iba;
                                    # con no, la emisora sigue «sonando» sin ti, como una radio de verdad
     "ia_activa": False,            # modo IA al hablar con la gente
     "ia_servicio": "auto",         # auto | local | gemini | otro | openai | anthropic
+    "ia_local_arranque": "normal", # el modelo local al abrir el juego: normal (arranca, salvo en un equipo justo: avisa y espera a usarlo) | siempre | al_usar (1.8.4, ia.py)
     "ia_url_otro": "",             # dirección de un servicio compatible con OpenAI; vacío = OpenRouter
     "ia_modelo_otro": "",          # modelo de ese servicio; vacío = lo elige el juego
     "teclas_menus": False,         # las teclas cambiadas valen también en los menús y los diálogos
@@ -157,11 +169,14 @@ POR_DEFECTO = {
     "vol_dialogo": 1.0,
     "sonido_mono": False,          # los dos oídos oyen lo mismo
     "sonido_holgado": False,       # con el motor clásico, un búfer de sonido más grande: quita chasquidos y cortes en equipos justos
+    "sonidos_a_la_vez": "normal",  # cuántos sonidos a la vez, con prioridad para lo importante: normal | reducido | minimo (1.8.4, audio.py)
     "atenuar_al_hablar": True,     # bajar ambiente y música mientras habla la voz
     "describir_zonas": True,       # la primera vez que entras en un barrio, lo describe
     "menu_posicion": False,        # decir «3 de 9» al moverse por los menús
     "vibracion_fuerza": 1.0,       # intensidad de la vibración del mando, de 0.2 a 1
     "voces_grabadas": True,        # en las escenas, usar las voces grabadas que haya en data/voces
+    "voces_subtitulos": "no",      # con una voz grabada, que tu lector lea también el texto: no | otro_idioma | siempre (1.8.4, foro, voces.py)
+    "voces_seguidas": True,        # las escenas con voces grabadas siguen solas hasta el final, sin el sonido de cada frase (1.8.4, foro, menus.Dialogo)
     "voces_propias": True,         # con un personaje propio, generar en este equipo las frases que dicen su nombre
     "voces_idioma": "auto",        # idioma de las voces grabadas (1.8.3): auto (el del juego o, si no hay, inglés) o un código fijo: es, en, pl...
     "atraccion": "todos",          # contenido para adultos: quién te atrae
@@ -173,7 +188,11 @@ POR_DEFECTO = {
     "brotes_delictivos": False,    # sabotaje abstracto del jugador y los criminales NPC
     "combustible": False,          # los vehículos gastan combustible y hay que repostar
     "averias": False,              # pinchazos y revisiones: los vehículos se desgastan con los kilómetros
+    "robo_vehiculos": "moderado",  # te pueden robar el vehículo aparcado en la calle: moderado | bajo | alto | no (1.8.4, foro, robo_vehiculos.py)
+    "robo_vehiculos_recuperar": "mixto",  # al ir a por él: mixto (a veces lo han dejado tirado) | pacifico | duro
     "normas_trafico": False,       # multas y carné por puntos por saltarte semáforos o correr delante de la policía
+    "detector_aviso": "todo",      # el detector de radares del taller: todo | pitido | voz | no (1.8.4, foro, tuneo.py)
+    "atascos_salida": "normal",    # salir de un atasco: normal | rapido | paciente | no (1.8.4, foro, atascos.py)
     "defensa_propia": True,        # defenderte de quien te ataca primero no es delito, y los agentes van también a por él
     "frases_reacciones": True,     # el lector dice cuándo alguien huye o se aparta (sin saturar)
     "charla_peatones": "pocas",    # frases que se oyen al pasar junto a dos personas: nada | pocas | algunas | muchas
@@ -190,12 +209,20 @@ POR_DEFECTO = {
     "controles_pinchos": True,     # con mucha búsqueda, la policía corta la calle por delante con un control y tira bandas de pinchos (persecucion.py)
     "perros_policia": True,        # a pie y con búsqueda alta, la policía suelta un perro que te persigue
     "unidades_especiales": True,   # con el nivel más alto: furgones blindados, lanchas en el mar y controles en las salidas de la localidad
+    "policia_golpes": "detener",   # en los golpes, la policía intenta detenerte: detener | como_antes (1.8.4, issue 90, policia_golpes.py)
+    "golpes_condenas": "normales", # dureza del castigo si te cogen en un golpe: normales | blandas | duras
+    "disfraz_policia": "normal",   # el disfraz de policía de las tiendas de ropa: normal | suave | atentos | no (1.8.4, foro, suplantacion.py)
+    "placa_policia": "normal",     # coger la placa de un agente muerto y usarla: normal | creible | dudosa | no (1.8.4, foro)
+    "placa_busqueda": "normal",    # la búsqueda especial cuando se descubre la placa robada: normal | suave | dura (1.8.4, foro)
+    "golpes_negociador": "a_veces",  # el negociador en un cerco: a_veces | siempre | pocas | nunca
     "radio_policia": True,         # con un escáner o en una patrulla robada, se oye la radio de la policía cuando te buscan
     "guerra_calle": False,         # modo: las bandas se ven por la calle y los barrios se conquistan peleando allí
     "gente_actua": True,           # la gente con la que hablas puede seguirte un rato, pegarte tras una discusión, denunciarte o hacerte un favor
     "ia_acciones": False,          # con el modo IA: el modelo puede proponer una acción de una lista cerrada, y el juego decide si pasa
     "pareja_convive": False,       # contenido para adultos: poder pedirle a tu pareja que se venga a vivir contigo
     "escolta_misiones": "moderado",  # las misiones se ajustan a tu escolta: no | moderado | fuerte
+    "mision_fallida_margen": "normal",  # al fallar una misión, el Espacio no elige nada un momento: no | corto | normal | largo (1.8.4, foro, misiones.py)
+    "mision_al_entrar": "preguntar",  # Intro en la puerta de un sitio con misión: preguntar | directa (como antes) | marcada (solo la del móvil) (1.8.4, foro, mision_al_entrar.py)
     "ayuda_persecucion": True,     # persecuciones: avisos más seguidos de por dónde va quien huye, cada giro, y afloja antes si te quedas atrás
     "vuelo_real": True,            # helicópteros y avionetas con altura, y travesías de verdad entre localidades; con no, como antes: un salto desde el helipuerto
     "vuelo_asistido": True,        # en una travesía, al acercarte al campo el aparato baja y se encara solo
@@ -229,9 +256,18 @@ POR_DEFECTO = {
     "vida_museos": True,           # los museos y el cementerio (1.8.1): audioguía, planetario, citas, el oficio de conservador y la tumba del padre con sus recuerdos
     "vida_talleres": True,         # el oficio de mecánico jugado y tu propio taller (1.8.1, issue 72, talleres.py): con no, el trabajo rápido de siempre
     "taller_avisos": True,         # en un servidor, de mecánico, recibir los avisos de avería de otros jugadores (1.8.1, taller_red.py)
+    "taller_formas": "todas",      # más formas de trabajar de mecánico (1.8.4, issue 89, mecanico_mas.py): todas, de_dia (sin noche) o solo_turno
+    "taller_domicilio": "normal",  # llamadas al móvil para ir de mecánico a domicilio: normal, a_menudo, pocas o nunca
+    "taller_chapuzas": "normal",   # chapuzas que te piden los vecinos: normal, a_menudo, pocas o nunca
+    "taller_orden": "normal",      # la revisión del jefe de las herramientas al acabar: normal, estricto, relajado o no
+    "taller_desgaste": "normal",   # el desgaste de las herramientas de tu caja: normal, rapido, lento o no
     "justicia_carcel": False,      # el juicio y la cárcel (1.8.1): fianza, abogado, juicio vivido, la vida en Monteferro, fugas y contactos; con no, la detención de siempre
     "ceder_negocios": True,        # ceder un negocio tuyo y devolverlo a como estaba, con su recompensa (issue 74, 1.8.2, ceder.py)
     "separacion_divorcio": True,   # al romper un matrimonio, separación y divorcio con su reparto; con no, como antes (1.8.2, divorcio.py)
+    "pareja_se_entera": "realista",  # cómo se entera tu pareja de lo que haces a sus espaldas: realista | al_momento | dificil (1.8.4, foro, pareja_se_entera.py)
+    "cafeina": "normal",           # el café y las bebidas energéticas contra el sueño: normal | suave | fuerte | apagado (1.8.4, foro, cafeina.py)
+    "venta_casas": "normal",       # vender tus casas: normal | barata | cara | no (1.8.4, foro, venta_casa.py)
+    "inquilinos_trato": "normal",  # el trato con quien vive en tus casas alquiladas: normal | tranquilo | animado | apagado (1.8.4, foro, inquilinos_trato.py)
     "mudanza_pareja": "ambos",     # mudarte a casa de tu pareja: ambos (también te lo pide), tu (solo si se lo pides) o no (1.8.3, issue 83, mudanza.py)
     "mudanza_normas": "normales",  # las normas de su casa: normales, suaves, estrictas o ninguna (mudanza.py)
     "mudanza_gastos": "mitad",     # tu parte de los gastos de su casa cada semana: mitad, poco o nada (mudanza.py)
@@ -240,6 +276,8 @@ POR_DEFECTO = {
     "familia_cuidados": "normal",  # cuánto te necesitan tus hijos: normal, poco, mucho o nada (familia.py)
     "citas_vuelven": "normal",     # Brava Cita: cuándo vuelven los perfiles que pasaste (normal, pronto, tarde o nunca) (1.8.3, issue 82)
     "mascotas_perdidas": "normal", # las mascotas perdidas de El Muelle: normal, a_menudo, poco o nunca (1.8.3, issue 82, mascotas.py)
+    "perro_defensa": "guardianes", # tu perro ataca a quien te agrede, si se lo ordenas: guardianes, todos o no (1.8.4, foro, perros.py)
+    "perro_adiestramiento": "normal",  # lo que aprende tu perro en cada sesión: normal, rapido, lento o sin (ya lo sabe todo) (perros.py)
     # la vida social del foro (1.8.3, social_foro.py y sus módulos)
     "llevar_conocidos": "amigos",  # quién te lleva en coche si se lo pides: amigos (tu pareja y tus amistades), pareja, conocidos o no (llevar_conocido.py)
     "llevar_confianza": "normal",  # la confianza que hace falta para pedírselo: normal, baja o alta (llevar_conocido.py)
@@ -250,6 +288,7 @@ POR_DEFECTO = {
     "prestar_coche_pide": "normal",  # cada cuánto te pide el tuyo: normal, pocas, a_menudo o nunca (coche_pareja.py)
     "suenos_gente": True,          # los sueños de la gente de tu vida social, y ayudarles a cumplirlos (suenos.py)
     "suenos_orgullo": "normal",    # lo que les cuesta aceptar tu ayuda: normal, facil o dificil (suenos.py)
+    "suenos_plazo": "unos_dias",   # cuánto tarda en cumplirse un sueño pagado del todo: unos_dias, al_momento o una_semana (suenos.py, 1.8.4, issue 85)
     "suenos_nuevos": "normal",     # cada cuánto tienen un sueño nuevo tras cumplir uno: normal, rapido, lento o nunca (suenos.py)
     "dormir_calle": True,          # dormir en la calle o en tu coche, con sus riesgos (dormir_calle.py)
     "dormir_calle_riesgo": "normal",  # el riesgo de dormir en la calle: normal, bajo o alto (dormir_calle.py)
@@ -268,6 +307,13 @@ POR_DEFECTO = {
     "asignaturas_sueltas": True,   # asignaturas sueltas de la universidad que abren algo (asignaturas.py)
     "carreras_ilegales": "normal", # carreras callejeras ilegales: normal, muchas, pocas o nunca (carreras_ilegales.py)
     "carreras_riesgo": "normal",   # cuánto aparece la policía en las carreras ilegales: normal, mucha o poca (carreras_ilegales.py)
+    "joyeria": "normal",           # joyería, oro y piedras preciosas: normal, generosa, exigente o no (1.8.4, foro, joyeria.py)
+    "joyeria_seguridad": "normal", # la seguridad de las joyerías al atracarlas: normal, baja o alta (joyeria.py)
+    "joyeria_investigacion": "normal",  # cuánto investiga la policía las joyas robadas: normal, poca, mucha o nunca (joyeria.py)
+    "constructor": "normal",       # modo constructor: normal, sencillo, exigente o no (1.8.4, issue 91, constructor.py)
+    "constructor_inspecciones": "normal",  # el inspector en las obras sin permiso: normal, pocas, muchas o nunca (constructor.py)
+    "constructor_tiempo": "normal",  # lo que tardan las obras y los permisos: normal, rapido o lento (constructor.py)
+    "constructor_precios": "normales",  # lo que cuesta construir y lo que rinde: normales, baratos o caros (constructor.py)
     # la mente y la vida que sigue (1.8.3, mente.py y vida_sigue.py)
     "voces_interiores": "clave",   # las voces interiores y los pensamientos: no, clave (solo en momentos clave) o siempre (mente.py)
     "estres": "suave",             # el estrés, sus crisis, sus hábitos y sus secuelas: no, suave o fuerte (mente.py)
@@ -276,6 +322,7 @@ POR_DEFECTO = {
     "ropa_olor": "suave",          # la ropa que se mancha y se gasta, y el olor en el sigilo: no, suave o realista (vida_sigue.py)
     "envejecer": "despacio",       # cumplir años: no, despacio o normal (vida_sigue.py)
     "muerte_permanente": False,    # al morir, se lee el testamento y sigue tu heredero; si no hay, acaba la partida (vida_sigue.py)
+    "muerte_permanente_relevo": "preguntar",   # con la muerte permanente, al morir: preguntar (heredero, partida nueva o fin) o seguir directamente con el heredero (vida_sigue.py, 1.8.4)
     "fans_prensa": True,           # con muchos seguidores, fans por la calle y titulares de tus citas en El Muelle (vida_sigue.py)
     # el crimen tiene memoria (1.8.3, crimen_memoria.py y sus módulos)
     "testigos": "momento",         # quien ve un delito: al momento (como antes), corren a denunciar (con unos segundos para alcanzarle) o no denuncian (testigos.py)
@@ -291,6 +338,12 @@ POR_DEFECTO = {
     # el poder en la ciudad (1.8.3, poder.py y politica.py)
     "secretos_favores": True,      # los secretos y favores de los poderosos: descubrirlos, chantajear, la prensa, y quien te chantajea a ti (poder.py)
     "politica_municipal": "efectos",  # elecciones a la alcaldía y el pleno: no, noticias (cambia la ciudad sin que intervengas) o efectos (y puedes intervenir) (politica.py)
+    "alcaldia": "todo",            # ser alcalde o alcaldesa: todo, candidatura (solo presentarte) o no (1.8.4, issue 87, alcaldia.py)
+    "alcaldia_campana": "normal",  # la dificultad de la campaña: normal, facil o dificil (alcaldia.py)
+    "alcaldia_crisis": "normal",   # las crisis de la localidad que gobiernas: normal, a_menudo, pocas o nunca (alcaldia.py)
+    "alcaldia_asuntos": "normal",  # los asuntos del despacho: normal, muchos o pocos (alcaldia.py)
+    "alcaldia_corrupcion": "normal",  # lo deprisa que avanza una investigación por corrupción: normal, alto o bajo (alcaldia.py)
+    "alcaldia_sin_elecciones": True,  # tomar el ayuntamiento con un títere o una moción de censura (alcaldia.py)
     "confesion_misa": "esperar",   # si falta poco para la misa, el sacerdote te pide que vuelvas al terminar (esperar) o te confiesa igual (libre) (1.8.3, issue 82)
     "mesa_brisca": True,           # los juegos de mesa (1.8.3, ocio_mesa.py): cada uno se juega o no en los bares, los casinos y en casa
     "mesa_tute": True,
@@ -316,8 +369,13 @@ POR_DEFECTO = {
     "niebla_radar": False,         # con niebla, el radar y el escáner alcanzan menos (clima.py)
     "estaciones_ciudad": True,     # las estaciones del año en toda la ciudad: turistas en verano, costa vacía en invierno (clima.py)
     "fiestas_calendario": True,    # las fiestas con fecha de cada localidad (fiestas.py)
+    "nochevieja_plaza": "completa",  # la Nochevieja vivida en la plaza del Ayuntamiento, con los tuyos: completa | corta | no (1.8.4, foro, nochevieja.py)
     "modo_guardar": "libre",       # guardar la partida: libre (de serie), casa (solo durmiendo en casa) o casa_sitios (en casa y en sitios contados) (1.8.3, guardar_escaso.py)
     "hijos_noches": "noches",      # con el contenido para adultos: buscar un bebé se decide en cada noche juntos (noches) o llega solo con los días (aparte) (1.8.3)
+    "salidas_hijos": "normal",     # salidas en familia con los hijos: normal, tranquilas (sin sucesos por el camino), movidas o no (1.8.4, issue 96, familia_vida.py)
+    "hijos_adultos": "normal",     # la vida de los hijos adultos: normal, tranquila, agitada o no (solo hablar) (1.8.4, issue 96, familia_vida.py)
+    "lecciones_clase": 3,          # lecciones que cuenta el profesor en cada clase de la universidad: 2, 3 o 4 (1.8.4, issue 96, universidad.py)
+    "combates_gimnasio": "deporte",  # lo que dan los combates del gimnasio: deporte (prestigio y forma) o calle (fama en la calle, como antes) (1.8.4, issue 96)
     "guardias_robo": False,        # los vigilantes de una misión de sigilo te persiguen al coger lo que guardaban (1.8.2, robo_guardias.py)
     "vida_iglesias": True,         # la vida en las iglesias (1.8.1): misa, confesión, fiestas, coro, boda por la iglesia y, por el lado oscuro, el cepillo y la congregación
     "boda_iglesia_casados": True,  # casarse por la iglesia también después de la boda civil, con su ceremonia aparte (1.8.3)
@@ -332,6 +390,19 @@ POR_DEFECTO = {
     "policia_tope": "suspension",  # al llegar al tope de apercibimientos: expulsion | suspension | curso (1.8.3, foro, agente.py)
     "policia_suspension_dias": 3,  # días de suspensión de empleo y sueldo (con curso, la mitad)
     "policia_caducan": "normal",   # los apercibimientos caducan: nunca | lento | normal | rapido (vida.json, policia_oficio)
+    "policia_rigor": "normal",     # el rigor de asuntos internos: normal | estricto | tolerante (1.8.4, foro, agente.py)
+    "policia_bandas": True,        # de agente, operaciones contra las bandas: infiltrarte, redadas y cabecillas (1.8.4, foro, policia_bandas.py)
+    "policia_sobornos": "normal",  # de agente, sobornos de las bandas y el compañero corrupto: normal | pocos | muchos | nunca
+    "policia_represalias": "normal",  # de agente, represalias contra ti y los tuyos: normal | pocas | muchas | nunca
+    "epoca_equipo": "todo",        # al cruzar a otra época (New Calder, 1929): todo | armas | epoca, lo que no es de allí se queda en el baúl (1.8.4, epocas.py)
+    "epoca_reacciones": "a_veces",  # la gente comenta lo que llevas y no es de su época: a_veces | a_menudo | no
+    "epoca_coleccion": True,       # en el presente, el empeño paga más por las piezas de otra época
+    "epoca_guia": "primera",       # al llegar a otra época, el diario dice qué se puede hacer: primera | siempre | no
+    "epoca_baul_casa": True,       # el baúl de la herencia se puede llevar de la notaría a una de tus casas (1.8.4, foro, epocas.py)
+    "epoca_misiones": "epoca",     # la lista de misiones y el diario: solo las de la época en la que estás | todas (1.8.4, foro, epocas.py)
+    "aparatos_reparto": "los_dos",  # dónde van las aplicaciones del móvil que no has movido a mano: los_dos | recomendado (1.8.4, portatil.py)
+    "portatil_bateria": "normal",  # la batería del portátil: normal | larga | corta | no
+    "portatil_perdida": "normal",  # te pueden robar el portátil (en la calle durmiendo o en casa): normal | a_menudo | no
     "caza_pistas": True,           # cazarrecompensas: los vecinos dan pistas y la zona del GPS se estrecha con el tiempo (1.8.3, recompensas.py)
     "radio_coches": True,          # en un servidor, oír floja la emisora del juego que lleva el vehículo de otro jugador que está cerca
     "reconectar": True,            # en un servidor: si se corta o se reinicia, esperar y volver a entrar solo, con la partida tal cual
@@ -366,6 +437,8 @@ OPCIONES = {
     "volante_carril": ["no", "motor", "tono"],
     "copiloto": ["normal", "poco", "mucho", "no"],
     "avisos_amenaza": ["todo", "todo_voz", "golpes", "no"],
+    "caos_reacciones": ["variadas", "huyen", "valientes"],
+    "caos_consecuencias": ["normal", "suave", "dura"],
     "dificultad": ["facil", "normal", "dificil"],
     "direcciones": ["cardinal", "reloj", "relativa"],
     "radar_filtro": ["todo", "lugares", "vehiculos", "personas", "objetos", "marcadores"],
@@ -394,18 +467,59 @@ OPCIONES = {
     "policia_tope": ["expulsion", "suspension", "curso"],
     "policia_suspension_dias": [1, 2, 3, 5, 7, 14],
     "policia_caducan": ["nunca", "lento", "normal", "rapido"],
+    "policia_rigor": ["normal", "estricto", "tolerante"],
+    "policia_sobornos": ["normal", "pocos", "muchos", "nunca"],
+    "policia_represalias": ["normal", "pocas", "muchas", "nunca"],
+    "robo_vehiculos": ["moderado", "bajo", "alto", "no"],
+    "robo_vehiculos_recuperar": ["mixto", "pacifico", "duro"],
+    "policia_golpes": ["detener", "como_antes"],
+    "golpes_condenas": ["normales", "blandas", "duras"],
+    "disfraz_policia": ["normal", "suave", "atentos", "no"],
+    "placa_policia": ["normal", "creible", "dudosa", "no"],
+    "placa_busqueda": ["normal", "suave", "dura"],
+    "golpes_negociador": ["a_veces", "siempre", "pocas", "nunca"],
+    "epoca_equipo": ["todo", "armas", "epoca"],
+    "epoca_reacciones": ["a_veces", "a_menudo", "no"],
+    "epoca_guia": ["primera", "siempre", "no"],
+    "epoca_misiones": ["epoca", "todas"],
+    "aparatos_reparto": ["los_dos", "recomendado"],
+    "portatil_bateria": ["normal", "larga", "corta", "no"],
+    "pareja_se_entera": ["realista", "al_momento", "dificil"],
+    "cafeina": ["normal", "suave", "fuerte", "apagado"],
+    "venta_casas": ["normal", "barata", "cara", "no"],
+    "inquilinos_trato": ["normal", "tranquilo", "animado", "apagado"],
+    "mando_nombres": ["auto", "xbox", "ps", "nintendo", "posicion"],
+    "portatil_perdida": ["normal", "a_menudo", "no"],
+    "mision_fallida_margen": ["no", "corto", "normal", "largo"],
+    "mision_al_entrar": ["preguntar", "directa", "marcada"],
+    "nochevieja_plaza": ["completa", "corta", "no"],
+    "voces_subtitulos": ["no", "otro_idioma", "siempre"],
+    "entrada_compatible": ["auto", "si", "no"],
     "musica_igualar": ["no", "suave", "normal", "fuerte"],
+    "comp_musica_politica": ["conservar", "actualizar", "reemplazar"],
+    "comp_radio_politica": ["conservar", "actualizar", "reemplazar"],
     "pack_ext_pitido": ["normal", "solo_muy_cerca", "a_menudo", "no"],
     "busqueda_laboratorio": ["relacionan", "nunca", "siempre"],
     "barrios_otras_vidas": ["respetar", "rivales"],
     "familia_ritmo": ["normal", "rapido", "lento"],
     "mudanza_pareja": ["ambos", "tu", "no"],
+    "taller_formas": ["todas", "de_dia", "solo_turno"],          # más formas de trabajar de mecánico (1.8.4, issue 89)
+    "taller_domicilio": ["normal", "a_menudo", "pocas", "nunca"],
+    "taller_chapuzas": ["normal", "a_menudo", "pocas", "nunca"],
+    "taller_orden": ["normal", "estricto", "relajado", "no"],
+    "taller_desgaste": ["normal", "rapido", "lento", "no"],
     "mudanza_normas": ["normales", "suaves", "estrictas", "ninguna"],
     "mudanza_gastos": ["mitad", "poco", "nada"],
     "familia_cuidados": ["normal", "poco", "mucho", "nada"],
     "hijos_noches": ["noches", "aparte"],
+    "salidas_hijos": ["normal", "tranquilas", "movidas", "no"],
+    "hijos_adultos": ["normal", "tranquila", "agitada", "no"],
+    "lecciones_clase": [3, 4, 2],
+    "combates_gimnasio": ["deporte", "calle"],
     "citas_vuelven": ["normal", "pronto", "tarde", "nunca"],
     "mascotas_perdidas": ["normal", "a_menudo", "poco", "nunca"],
+    "perro_defensa": ["guardianes", "todos", "no"],
+    "perro_adiestramiento": ["normal", "rapido", "lento", "sin"],
     "llevar_conocidos": ["amigos", "pareja", "conocidos", "no"],
     "llevar_confianza": ["normal", "baja", "alta"],
     "llevar_charla": ["normal", "poca", "mucha", "no"],
@@ -414,6 +528,7 @@ OPCIONES = {
     "prestar_coche_pide": ["normal", "pocas", "a_menudo", "nunca"],
     "suenos_orgullo": ["normal", "facil", "dificil"],
     "suenos_nuevos": ["normal", "rapido", "lento", "nunca"],
+    "suenos_plazo": ["unos_dias", "al_momento", "una_semana"],
     "dormir_calle_riesgo": ["normal", "bajo", "alto"],
     "dormir_calle_donde": ["todo", "calle", "coche"],
     "contactos_carcel_favores": ["normal", "pocas", "a_menudo", "nunca"],
@@ -427,10 +542,18 @@ OPCIONES = {
     "rituales_oficio": ["normal", "a_menudo", "poco", "nunca"],
     "carreras_ilegales": ["normal", "muchas", "pocas", "nunca"],
     "carreras_riesgo": ["normal", "mucha", "poca"],
+    "joyeria": ["normal", "generosa", "exigente", "no"],
+    "joyeria_seguridad": ["normal", "baja", "alta"],
+    "joyeria_investigacion": ["normal", "poca", "mucha", "nunca"],
+    "constructor": ["normal", "sencillo", "exigente", "no"],
+    "constructor_inspecciones": ["normal", "pocas", "muchas", "nunca"],
+    "constructor_tiempo": ["normal", "rapido", "lento"],
+    "constructor_precios": ["normales", "baratos", "caros"],
     "voces_interiores": ["clave", "siempre", "no"],
     "estres": ["suave", "fuerte", "no"],
     "ropa_olor": ["suave", "realista", "no"],
     "envejecer": ["despacio", "normal", "no"],
+    "muerte_permanente_relevo": ["preguntar", "heredero"],
     "testigos": ["momento", "corren", "no"],
     "rivales": ["normal", "muchos", "pocos", "nunca"],
     "pruebas_crimen": ["grandes", "todo", "no"],
@@ -440,6 +563,11 @@ OPCIONES = {
     "precios_receptador": ["semana", "fijos"],
     "vigilancia_fondo": ["normal", "fuerte", "suave", "no"],
     "politica_municipal": ["efectos", "noticias", "no"],
+    "alcaldia": ["todo", "candidatura", "no"],
+    "alcaldia_campana": ["normal", "facil", "dificil"],
+    "alcaldia_crisis": ["normal", "a_menudo", "pocas", "nunca"],
+    "alcaldia_asuntos": ["normal", "muchos", "pocos"],
+    "alcaldia_corrupcion": ["normal", "alto", "bajo"],
     "confesion_misa": ["esperar", "libre"],
     "mesa_dificultad": ["rival", "facil", "normal", "dificil"],
     "torneos": ["normal", "pocos", "muchos", "no"],
@@ -455,6 +583,11 @@ OPCIONES = {
     "avisos_suben": ["normal", "suave", "no"],
     "duracion_dia": ["normal", "corto", "largo", "muy_largo", "a_tu_gusto"],
     "ia_servicio": ["auto", "local", "gemini", "otro", "openai", "anthropic"],
+    "pack_cambio": ["al_pararse", "al_momento"],
+    "ia_local_arranque": ["normal", "siempre", "al_usar"],
+    "sonidos_a_la_vez": ["normal", "reducido", "minimo"],
+    "detector_aviso": ["todo", "pitido", "voz", "no"],
+    "atascos_salida": ["normal", "rapido", "paciente", "no"],
 }
 
 
@@ -498,7 +631,7 @@ class Config:
 
     # Lo que es tuyo y no una preferencia: no se toca al restablecer las opciones de serie.
     CONSERVAR = ("idioma", "servidores", "red_nombre", "red_ultima", "act_url", "ia_url_otro", "ia_modelo_otro", "ia_servicio", "tutorial_visto",
-                "asistente_visto", "fallo_avisado")
+                "asistente_visto", "fallo_avisado", "entrada_compatible_puesta")
 
     def restablecer(self):
         """Todas las opciones como vienen de serie, menos lo de CONSERVAR."""

@@ -1,0 +1,15 @@
+# Community edition 1.8.4.1
+
+This release integrates official Puerto Bravo 1.8.4 with the community edition's existing travel, cheats, characters and controls. The original game's folder and update channel remain separate.
+
+- The author's phone and laptop app system includes the community broadcast, surveillance and indoor-combat apps. Inventory keeps its categories and includes the new jewellery and nearby dog-feeding actions.
+- New police and heist behaviour preserves community self-defence, robbery before damage, voluntary surrender and weapon growth. Police weapons identify the attacker for those systems.
+- **H** laughs on foot; **P** shouts outside fishing. Driving keeps the horn and siren controls. Laugh and shout actions are available through My vehicles and the controller action menu. See [Voice actions](VOICE_ACTIONS.md).
+- Sending an explicitly requested installation to the background retains the request to close, install and reopen when ready. Prepared updates are shown in an already open Updates menu and reused within the same session. See [Background updates](background-updates.md).
+- Compatible, signed sound, voice, language, documentation and mod components can come from the author. Community edits to large translation catalogues are preserved while incoming corrections are merged.
+- Ambient and radio music have independent preserve, update and replace choices, defaulting to preservation. Their downloads come from this community release channel. The personal station stays private. See [Music updates](music-updates.md).
+- Music volume also controls recorded music in venues and scenes. Separate speech and navigation cues keep their existing controls; a single ambience recording that mixes music with crowd noise is muted as a whole.
+
+Main update packages omit music and radio files so older updaters cannot overwrite local tracks. First-install packages contain the reviewed bundled files; later opt-in music changes use signed components. A filename and format reference is included in each music folder.
+
+The primary manual is English. The original author credits, licence and translated documentation are retained. Some community-specific text is not yet translated into Simplified Chinese.

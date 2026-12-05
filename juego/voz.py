@@ -67,6 +67,7 @@ class Voz:
                     pass
 
     def cambiar(self, sapi):
+        self.callar()                    # que la voz de antes no se quede a media frase con su hilo de sonido en marcha (1.8.4)
         self._iniciar(sapi)
 
     def ajustar_sapi(self, velocidad, tono, volumen):
@@ -127,6 +128,16 @@ class Voz:
                 self.salida.braille(texto)
             except Exception:
                 pass
+
+    def hablando(self):
+        """¿Sigue hablando la voz de Windows? True o False. None si no se puede saber: con un lector de pantalla, el juego
+        no sabe cuándo acaba de hablar (las escenas seguidas esperan entonces a Intro, menus.Dialogo)."""
+        if self.muda or not self.sapi or self.salida is None:
+            return None
+        try:
+            return int(self.salida.object.Status.RunningState) == 2         # 1, ha acabado; 2, está hablando (SAPI)
+        except Exception:
+            return None
 
     def callar(self):
         if self.salida is not None and not self.muda:

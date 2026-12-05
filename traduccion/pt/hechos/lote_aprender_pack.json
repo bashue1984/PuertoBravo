@@ -1,0 +1,23 @@
+{
+  ", el que usas en el juego": ", o que você usa no jogo",
+  ", no es el que usas": ", não é o que você usa",
+  ". Sus opciones están en Opciones, Sonido y música, debajo de Pack de sonidos.": ". As opções dele estão em Opções, Som e música, abaixo de Pacote de sons.",
+  "Con las flechas izquierda y derecha eliges de qué pack escuchas los sonidos aquí: el que usas en el juego, los de serie o cualquier pack instalado. No cambia el pack del juego, así puedes comparar cómo suena cada sonido en cada pack antes de elegir. Si un pack no trae un sonido, suena el de serie y se dice. Con un pack extendido aparece abajo el grupo de sus sonidos extendidos. Se recuerda para la próxima vez.": "Com as setas esquerda e direita você escolhe de qual pacote ouve os sons aqui: o que você usa no jogo, os padrão ou qualquer pacote instalado. Não muda o pacote do jogo, assim você pode comparar como cada som soa em cada pacote antes de escolher. Se um pacote não traz um som, toca o padrão e isso é avisado. Com um pacote estendido, aparece abaixo o grupo dos sons estendidos dele. Fica guardado para a próxima vez.",
+  "El juego tiene {total} sonidos. Arriba eliges de qué pack los escuchas; después están los más importantes, Buscar un sonido y todos, por grupos y en orden alfabético. Pulsa Intro para entrar en un grupo": "O jogo tem {total} sons. No alto você escolhe de qual pacote os ouve; depois vêm os mais importantes, Procure um som e todos, por grupos e em ordem alfabética. Pressione Enter para entrar em um grupo",
+  "Escuchar los sonidos de: {pack}": "Ouvir os sons de: {pack}",
+  "Este pack no lo trae: suena el de serie.": "Este pacote não o traz: toca o padrão.",
+  "Hecho: ahora usas {pack} en el juego.": "Pronto: agora você usa {pack} no jogo.",
+  "Intro lo hace sonar otra vez, del pack que has elegido arriba en Aprender los sonidos. Su volumen se ajusta en Opciones, Sonido y música, Ajustar el volumen de cada sonido.": "Enter o toca de novo, do pacote que você escolheu no alto de Aprender os sons. O volume dele se ajusta em Opções, Som e música, Ajuste o volume de cada som.",
+  "Lo que trae de más un pack extendido: disparos y explosiones oídos de lejos y desde dentro de un local, y pitidos de oídos. El juego los usa solos, según sus opciones de Opciones, Sonido y música.": "O que um pacote estendido traz a mais: tiros e explosões ouvidos de longe e de dentro de um local, e zumbido nos ouvidos. O jogo os usa sozinho, conforme as opções deles em Opções, Som e música.",
+  "Pitido de oídos {n}. Lo que se oye tras un estallido muy cercano, si está activado en Opciones, Sonido y música.": "Zumbido nos ouvidos {n}. O que se ouve depois de uma explosão muito próxima, se estiver ativado em Opções, Som e música.",
+  "Pone en el juego el pack que estás escuchando aquí, igual que en Opciones, Sonido y música, Pack de sonidos. Se puede cambiar cuando quieras.": "Coloca no jogo o pacote que você está ouvindo aqui, igual a Opções, Som e música, Pacote de sons. Pode ser mudado quando você quiser.",
+  "Sonidos extendidos de este pack": "Sons estendidos deste pacote",
+  "Sonidos extendidos de este pack: {n}": "Sons estendidos deste pacote: {n}",
+  "Usar este pack en el juego": "Usar este pacote no jogo",
+  "Ya es el pack que usas en el juego.": "Já é o pacote que você usa no jogo.",
+  "oído de lejos": "ouvido de longe",
+  "oído desde dentro de un local": "ouvido de dentro de um local",
+  "{nombre}, {clase}": "{nombre}, {clase}",
+  "{nombre}, {como}. {describir}": "{nombre}, {como}. {describir}",
+  "{pack}, el que usas en el juego": "{pack}, o que você usa no jogo"
+}

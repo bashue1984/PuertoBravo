@@ -232,10 +232,40 @@ def horario_consulta(p, l):
 
 
 # ====================================================================== la gente
+def base(p, pers):
+    """Su sitio de cada día. Si vive contigo y su sitio de siempre queda en otra localidad que vuestra casa, se ha mudado
+    del todo: su sitio pasa a ser vuestra casa, esté en la localidad que esté (foro 907, 1.8.4: «aparece en casa, pero
+    dice que está en otra localidad»). En la misma localidad sigue yendo a su sitio, como siempre."""
+    if pers is None:
+        return None
+    l = p.lug(pers.get("lugar"))
+    j = p.j
+    if j.convive and j.convive == pers.get("id"):
+        casa = p.lug(j.convive_casa)
+        if casa is not None and (l is None or l.mapa != casa.mapa):
+            return casa
+    return l
+
+
+def sin_otro_sitio(p, pers):
+    """¿Su sitio de cada día es vuestra casa (vive contigo y su sitio de antes queda en otra localidad)?"""
+    l = base(p, pers)
+    return l is not None and p.j.convive == pers.get("id") and l.id == p.j.convive_casa
+
+
+def misma_localidad(p, pers):
+    """¿Está en tu localidad? Su sitio de cada día, o vuestra casa si vive contigo y está en ella."""
+    l = base(p, pers)
+    if l is not None and l.mapa == p.mundo.id:
+        return True
+    casa = p.lug(p.j.convive_casa) if p.j.convive and p.j.convive == pers.get("id") else None
+    return casa is not None and casa.mapa == p.mundo.id and p.pareja_en_casa()
+
+
 def horario_persona(p, pers):
     """(desde, hasta, día libre) en que esta persona está en su sitio. Sale de los datos o, si no, de la semilla de la partida."""
     rng = random.Random(f"{getattr(p.j, 'semilla', 0)}-persona-{pers['id']}")
-    l = p.lug(pers.get("lugar"))
+    l = base(p, pers)
     h = horario_local(p, l) if l is not None else None
     desde = int(pers.get("desde", h[0] if h else AJ.entero("persona_abre")))
     hasta = int(pers.get("hasta", min(h[1], 23) if h else AJ.entero("persona_cierra")))
@@ -260,19 +290,22 @@ def presente(p, pers):
 
 def donde_txt(p, pers):
     """Dónde anda ahora, dicho para la ficha."""
-    l = p.lug(pers.get("lugar"))
+    l = base(p, pers)
     nom = p.nombre_lugar(l) if l is not None else tr("su sitio")
+    if sin_otro_sitio(p, pers):                                  # se ha mudado contigo desde otra localidad (foro 907)
+        return tr('Vive contigo en {nom}.').format(nom=nom) + (tr(" Ahora está en vuestra casa.") if p.pareja_en_casa()
+                                                                 else tr(" Ahora ha salido a sus cosas. Puedes llamarle o proponerle quedar."))
     if modo(p) == "apagado":
         return tr('Suele estar en {nom}.').format(nom=(nom))
     desde, hasta, libre = horario_persona(p, pers)
-    base = tr('Suele estar en {nom} de {_hora} a {_hora2}, y libra los {v}.').format(nom=(nom), _hora=(_hora(desde * 60)), _hora2=(_hora((hasta % 24) * 60)), v=(tr(DIAS[libre])))
+    suele = tr('Suele estar en {nom} de {_hora} a {_hora2}, y libra los {v}.').format(nom=(nom), _hora=(_hora(desde * 60)), _hora2=(_hora((hasta % 24) * 60)), v=(tr(DIAS[libre])))
     if p.acompanante and p.acompanante.get("pid") == pers["id"]:
-        return base + tr(" Ahora va contigo.")
+        return suele + tr(" Ahora va contigo.")
     if p.j.convive == pers["id"] and p.pareja_en_casa():
-        return base + tr(" Ahora está en vuestra casa.")
+        return suele + tr(" Ahora está en vuestra casa.")
     if presente(p, pers):
-        return base + tr(" Ahora está allí.")
-    return base + tr(" Ahora no está allí: anda a lo suyo. Puedes llamarle o proponerle quedar.")
+        return suele + tr(" Ahora está allí.")
+    return suele + tr(" Ahora no está allí: anda a lo suyo. Puedes llamarle o proponerle quedar.")
 
 
 def cara_a_cara(p, pers, *, estricto=False):
@@ -282,6 +315,12 @@ def cara_a_cara(p, pers, *, estricto=False):
         return False
     if not estricto and not en_persona_activo(p):
         return True
+    return juntos(p, pers)
+
+
+def juntos(p, pers):
+    """¿Estáis juntos de verdad, tenga o no la opción de hacer las cosas en persona? Para que lo que se narra cuadre: desde
+    lejos es una transferencia o un mensaje, no un abrazo (1.8.4, issue 85)."""
     pid = pers["id"]
     if p.acompanante and p.acompanante.get("pid") == pid:
         return True
@@ -293,7 +332,8 @@ def cara_a_cara(p, pers, *, estricto=False):
     aqui = escena.l if escena and escena in p.app.pila and not escena.terminada else p.lugar_cercano(16)
     if aqui is None:
         return False
-    if aqui.id == pers.get("lugar") and presente(p, pers):
+    b = base(p, pers)
+    if b is not None and aqui.id == b.id and presente(p, pers):
         return True
     j = p.j
     if j.convive == pid and aqui.id == j.convive_casa and p.pareja_en_casa():
@@ -303,7 +343,6 @@ def cara_a_cara(p, pers, *, estricto=False):
 
 
 def lejos_txt(p, pers):
-    l = p.lug(pers.get("lugar"))
     return (tr('Eso se hace en persona, y {nombre} no está contigo. ').format(nombre=(pers['nombre'])) + donde_txt(p, pers) +
             tr(" Desde el móvil puedes llamarle, escribirle, quedar o mandarle un regalo."))
 
@@ -358,7 +397,11 @@ def huecos_plan(p, pers, act):
     lista = []
     for k, a, b, m in p.est_casa_proximos(t):
         cita = m - E.entero("cita_antes")
-        if cita <= t + 15 or m // 1440 > p.dia + E.entero("plan_dias"):
+        if cita <= t + 15:                                       # el partido de hoy y falta poco: en la puerta en cuanto se pueda
+            cita = int(math.ceil((t + 15) / 5.0)) * 5             # llegar, antes del pitido (foro: «no hay partidos» con uno hoy)
+            if cita > m:
+                continue
+        if m // 1440 > p.dia + E.entero("plan_dias"):
             continue
         if _trabaja(p, pers, cita):
             continue
@@ -366,6 +409,24 @@ def huecos_plan(p, pers, act):
         lista.append((tr("{cuando}, {partido}: quedáis a las {hora} en la puerta").format(
             cuando=cuando[:1].upper() + cuando[1:], partido=p.est_partido_txt(k, a, b), hora=hora_dicha(cita % 1440)), cita))
     return lista
+
+
+def sin_futbol_txt(p, pers):
+    """Por qué no se puede quedar para ir al fútbol: el partido de hoy ya está encima, quien va contigo trabaja a esa hora,
+    o cuándo es el próximo en casa (estadio.py). Antes, con el partido de hoy a punto, decía que no había partidos (1.8.4)."""
+    from . import estadio
+    E = estadio.AJ
+    t = ahora(p)
+    hoy = p.est_cita_partido()
+    if hoy is not None:
+        prox = next((x for x in p.est_casa_proximos(t + 1) if x[0] != hoy[0]), None)
+        return E.frase("frases_cita_ya_no_da_tiempo", cuando=p.est_cuando(hoy[0]), n=pers["nombre"],
+                       proximo=p.est_cuando(prox[0]) if prox else tr("la temporada que viene"))
+    trabaja = next((x for x in p.est_casa_proximos(t) if x[3] // 1440 <= p.dia + E.entero("plan_dias")
+                    and _trabaja(p, pers, x[3] - E.entero("cita_antes"))), None)
+    if trabaja is not None:
+        return E.frase("frases_cita_trabaja", cuando=p.est_cuando(trabaja[0]), n=pers["nombre"])
+    return p.est_sin_partido_txt()
 
 
 def sirve(lugar, act):
@@ -519,6 +580,8 @@ def vivir_cita(p, pers, act, lugar=None, cobrar=True, al_confirmar=None, solo_de
         gana = max(1, int(gana * NEC("cita_sucio_pct") / 100.0))
         frase_ropa = (frase_ropa + " " if frase_ropa else "") + NEC.frase("frases_cita_sucio", n=pers["nombre"])
     p.sumar_afinidad(pid, gana)
+    if hasattr(p, "visto_con_pareja"):
+        p.visto_con_pareja(pid)                                  # una cita juntos cuenta como pasar por casa (1.8.4, foro)
     r["citas"] = r.get("citas", 0) + 1
     p.pasar_horas(act["horas"])
     p.cambiar_animo(8 if gusta else 3)
@@ -621,8 +684,8 @@ def invitacion_diaria(p, rng=random):
         if not AJ.entero("invitacion_dias_min") <= dias <= AJ.entero("invitacion_dias_max"):
             continue
         pers = p.persona_social(pid)
-        base = p.lug(pers.get("lugar")) if pers else None
-        if base is None:
+        sitio_base = base(p, pers) if pers else None
+        if sitio_base is None:
             continue
         suyos = [a for a in planes(p) if a["id"] in pers.get("gustos", ())]
         libres = [m for _, m in huecos(p, pers) if primero <= m <= ultimo]
@@ -640,7 +703,7 @@ def invitacion_diaria(p, rng=random):
                 if not resto:
                     continue
                 act = rng.choice(resto)
-        sitio = sitio_para(p, act, base)
+        sitio = sitio_para(p, act, sitio_base)
         if sitio is None:
             continue
         r["invitacion"] = {"act": act["id"], "min": int(rng.choice(libres)), "lugar": sitio.id}
@@ -969,16 +1032,16 @@ def menu_quedar(p, pers, al_terminar=None):
         return
     if rechaza_por_planton(p, pers["nombre"], r):
         return
-    base = p.lug(pers.get("lugar"))
+    sitio_base = base(p, pers)
 
     def hora(act):
         def abrir():
-            sitio = sitio_para(p, act, base)
+            sitio = sitio_para(p, act, sitio_base)
             lista = huecos_plan(p, pers, act)
             from . import estadio
             if not lista and estadio.es_plan(act):                # sin partido en casa a la vista: se dice cuándo es el próximo
                 app.son("error")
-                app.decir(p.est_sin_partido_txt(), True)
+                app.decir(sin_futbol_txt(p, pers), True)
                 return
 
             def fijar(m):

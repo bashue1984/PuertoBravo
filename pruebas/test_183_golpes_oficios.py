@@ -74,7 +74,7 @@ def test_cada_opcion_con_su_ayuda_para_cada_valor():
     def si_no(clave, nombre, ayuda_=None, al_cambiar=None, depende=None):
         hechas[clave] = ({True: "sí", False: "no"}, ayuda_)
     GO.opciones(lista_p, si_no, dep.Depende)
-    assert set(hechas) == {k for k, _v, _o in OPCIONES} | {k for k, _v in SI_NO}
+    assert set(hechas) == {k for k, _v, _o in OPCIONES} | {k for k, _v in SI_NO} | {"joyeria", "joyeria_seguridad", "joyeria_investigacion"}      # y las de la joyería (1.8.4, joyeria.py)
     for k, (propios, ayuda) in hechas.items():
         assert "de serie" in ayuda and "servidor" in ayuda, k
         if k in config.OPCIONES:

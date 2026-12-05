@@ -158,7 +158,7 @@ def pedir(p, pers, lugar, en_tuyo=False):
         return False, motivo
     from . import encuentros
     cara = encuentros.cara_a_cara(p, pers)
-    casa = p.lug(pers.get("lugar"))
+    casa = encuentros.base(p, pers)                              # si vive contigo, su sitio es vuestra casa (foro 907)
     if not cara and casa is not None and casa.mapa != p.mundo.id:
         return False, tr("{n} está en otra localidad: no puede venir a buscarte.").format(n=pers["nombre"])
     v_tuyo = tu_coche_cerca(p) if en_tuyo else None

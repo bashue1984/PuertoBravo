@@ -3,7 +3,7 @@
   "personas": [
     {"id": "lucia", "encanta": ["rol_bar", "striptease"], "curiosidad": ["pies", "juguete", "venda"], "no_quiere": ["esposas"], "ritmo": "jugando", "genero": "m", "estilo": "fiesta", "nombre": "Lucía", "edad": 29, "lugar": "chiringuito", "gustos": ["paseo", "baile"], "regalo": "flores",
      "desc": "Camarera del Chiringuito El Espeto. Risa fácil, lengua afilada y un tatuaje de un ancla en la muñeca. Sueña con tener su propio bar.",
-     "suenos": ["bar_propio", "viaje_japon"], "orgullo": 40,
+     "suenos": ["bar_propio", "viaje_japon"], "orgullo": 40, "aspecto": {"tatuajes": [{"t": "ancla", "z": "antebrazo"}]},
      "vivienda": "piso_alquiler", "casa_nombre": "El piso de Lucía", "casa_junto": "piso_playa", "casa_desc": "Un piso pequeño de alquiler a dos calles de la playa, con un balcón lleno de macetas y una hamaca. Huele a sal y a crema solar.", "normas": ["visitas", "armas", "policia"],
      "despedida": "Lucía te pasa el pulgar por la ceja para apartarte el pelo. «Mírame. Con todo el ruido que hago cuando me gustas, igual se me ha olvidado decírtelo bajito.» Esta vez lo dice bajito."},
     {"id": "andres", "encanta": ["masaje", "tomar_control"], "curiosidad": ["venda", "nuevo"], "no_quiere": ["rol_jefe", "striptease"], "ritmo": "lento", "genero": "h", "estilo": "deporte", "nombre": "Andrés", "edad": 34, "lugar": "gimnasio_pb", "gustos": ["cena", "copas", "futbol"], "regalo": "reloj",

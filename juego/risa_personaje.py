@@ -1,9 +1,10 @@
-"""One finite own-character reaction to this frame's defeated enemies.
+"""Finite own-character reactions and explicitly requested voice actions.
 
-The caller owns hostility/causation decisions. Cache completion cannot replay
-an old defeat. This module does not change damage, rewards, saves or controls.
+The combat caller owns hostility/causation decisions. Cache completion cannot
+replay an old event. Voice actions do not fabricate a defeat or combat reward.
 """
 from . import sonidos_personaje as S, voces_dialogo, vozgen
+from .i18n import tr
 
 SONIDO = '_voz_risa_personaje'
 
@@ -11,7 +12,7 @@ SONIDO = '_voz_risa_personaje'
 def _estado(app):
     s = getattr(app, '_risa_personaje', None)
     if s is None:
-        s = dict(canal=None, contexto=None, partida=None, solicitudes={}, cuantos=0)
+        s = dict(canal=None, contexto=None, partida=None, solicitudes={}, cuantos=0, grito=None, generico=False)
         app._risa_personaje = s
     return s
 
@@ -62,6 +63,99 @@ def _invalidar(s):
     _ceder(s)
     s['contexto'] = s['partida'] = None
     s['solicitudes'] = {}
+    s['grito'] = None
+    s['generico'] = False
+
+
+def _actor(p):
+    from .reacciones_derrota import incapacitado
+    return (getattr(p.app, 'partida', None) is p and p.j.salud > 0
+            and not getattr(p.j, 'muerto', False) and not incapacitado(p.j)
+            and not getattr(p, 'transicion', False) and _pantalla_juego(p)
+            and (getattr(p.app, 'con_foco', True) or not p.cfg['callar_sin_foco']))
+
+
+def _sonar(p, s, solicitud):
+    if solicitud is None or solicitud.datos is None or _ocupado(s):
+        return False
+    p.app.mez.registrar(SONIDO, solicitud.datos)
+    s['canal'] = p.app.mez.sonar(SONIDO, cat='interfaz', tono=1.0, bucle=False)
+    s['generico'] = False
+    s['cuantos'] = 0
+    return True
+
+
+def accion(p, tipo):
+    """An explicit live player action, never a synthetic defeat or deferred replay."""
+    if tipo not in ('risa', 'grito') or not _actor(p):
+        return False
+    s = _estado(p.app)
+    if _ocupado(s) or _voz_prioritaria(p.app):
+        return _gritar(p) if tipo == 'grito' else False
+    disponible = _permitido(p)
+    if disponible:
+        _preparar(p, s)
+    solicitud = s['solicitudes'].get('corta') if tipo == 'risa' else s.get('grito')
+    if disponible and tipo == 'grito' and solicitud is None:
+        contexto = _contexto(p)
+        pj = vozgen.Personaje.de_jugador(p.j)
+        voz = voces_dialogo._voz(p, vozgen.PROTA, vozgen.reparto())
+        texto = '¡Eh! ¡Aparta!' if contexto[-1][2] == 'es' else 'Hey! Move aside!'
+        f = S.frase(pj, voz, texto, tipo='grito', estilo='llamada', idioma=contexto[-1][2])
+        if f is not None:
+            valido = lambda: (_permitido(p) and s['contexto'] == contexto and _contexto(p) == contexto)
+            generar = lambda: bool(p.cfg['voces_propias'] and not getattr(p.app, 'pruebas', False))
+            solicitud = s['grito'] = S.Peticion(f, valido, generar)
+    sono = disponible and _sonar(p, s, solicitud)
+    if tipo == 'risa':
+        if not sono:
+            p.decir(tr('La risa del personaje todavía no está disponible. Vuelve a pulsar cuando esté preparada.'), True)
+        return bool(sono)
+    if not sono:
+        # The existing generic shout remains a truthful fallback, not generated speech.
+        s['canal'] = p.son('grito', vol=0.5)
+        s['partida'], s['generico'] = p, True
+        s['cuantos'] = 0
+    return _gritar(p)
+
+
+def _gritar(p):
+    """Audio never blocks the existing shout/stop-order gameplay or its cooldown."""
+    p.sv_ruido('grito')
+    if not (p.dar_alto() or p.caza_alto()):
+        x, y = p.pos()
+        for q in p.personas:
+            if q.tipo == 'civil' and not q.muerto and q.dist(x, y) < 15:
+                p.asustar(q, 6, grito=0.25)
+    return True
+
+
+def opciones_menu(p, cerrar, vehiculo=None):
+    """A captured current vehicle cannot voice-act after a load or vehicle change."""
+    from .menus import Opcion
+    def hacer(tipo):
+        def ejecutar():
+            if p.app.partida is not p or (vehiculo is not None and p.j.veh is not vehiculo):
+                return
+            cerrar()
+            if _pantalla_juego(p) and p.app.pila[-1] is not p:
+                with p.app.pila[-1].contexto():
+                    accion(p, tipo)
+            else:
+                accion(p, tipo)
+        return ejecutar
+    return [Opcion(tr('Reír con la voz del personaje'), hacer('risa')),
+            Opcion(tr('Gritar con la voz del personaje'), hacer('grito'),
+                   ayuda=tr('Si la voz todavía no está preparada, suena el grito genérico. No se acumulan repeticiones.'))]
+
+
+def volver_al_juego(p):
+    """Close only menus; never discard an owned indoor scene or an unrelated screen."""
+    from .menus import Menu
+    if p.app.partida is not p:
+        return
+    while p.app.pila and isinstance(p.app.pila[-1], Menu):
+        p.app.cerrar(p.app.pila[-1])
 
 
 def cerrar(p):
@@ -119,6 +213,8 @@ def paso(app):
     s = _estado(app)
     p = getattr(app, 'partida', None)
     if p is None or not _permitido(p):
+        if p is not None and s['partida'] is p and s.get('generico') and _actor(p):
+            return  # Generic fallback respects the actor/focus/scene, not the TTS preference.
         _invalidar(s)
         return
     _preparar(p, s)
@@ -132,5 +228,4 @@ def paso(app):
     solicitud = s['solicitudes'].get(estilo)
     if solicitud is None or solicitud.datos is None:
         return
-    app.mez.registrar(SONIDO, solicitud.datos)
-    s['canal'] = app.mez.sonar(SONIDO, cat='interfaz', tono=1.0, bucle=False)
+    _sonar(p, s, solicitud)

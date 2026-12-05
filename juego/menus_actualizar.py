@@ -31,6 +31,8 @@ class Tarea:
         self.estado = ""                      # cuánto lleva, dicho en una frase: lo pone el trabajo y se oye al pulsar una tecla
         self.fondo = False                    # se puede dejar en segundo plano y seguir jugando
         self.en_fondo = False
+        self.entregada = False
+        self.cancelacion_segura = False
 
     def al_entrar(self):
         self.app.decir(self.titulo + tr(". Espera. Cualquier tecla dice cuánto lleva. Escape cancela.")
@@ -64,16 +66,23 @@ class Tarea:
                 self.app.tareas_fondo = []
             self.app.tareas_fondo.append(self)
             self.app.son("notificacion")
-            self.app.decir(self.titulo + tr(": sigue en segundo plano. Te aviso cuando termine."), True)
+            self.app.decir(getattr(self, "aviso_fondo", self.titulo + tr(": sigue en segundo plano. Te aviso cuando termine.")), True)
         else:
             self.app.decir(f"{self.titulo}. {self.estado or tr('Espera.')}", True)
+
+    def _terminar(self, resultado, error):
+        if not self.entregada:
+            self.entregada = True
+            if self.cancelada and error is None:
+                error = A.Cancelado(tr("Cancelado."))
+            self.al_terminar(resultado, error)
 
     def paso_fondo(self):
         """Lo llama el juego en cada vuelta mientras la tarea sigue en segundo plano. True cuando ha terminado."""
         self.avisos.clear()                    # en segundo plano no se va cantando el avance: se pregunta, o se espera al final
         if not self.hecho:
             return False
-        self.al_terminar(self.resultado, self.error)
+        self._terminar(self.resultado, self.error)
         return True
 
     def actualizar(self, dt):
@@ -87,10 +96,10 @@ class Tarea:
         if self.cancelada and not self.hecho:
             self.avisos.clear()                # cancelada: ya no se canta cómo va
             self.t_cancelar = getattr(self, "t_cancelar", 0.0) + dt
-            if self.t_cancelar >= 2.0:         # la red no contesta: no se espera a ella. El hilo lo deja al recibir el siguiente trozo
+            if self.t_cancelar >= 2.0 and not self.cancelacion_segura:         # la red no contesta: no se espera a ella. El hilo lo deja al recibir el siguiente trozo
                 self.hecho = True
                 self.app.cerrar(self)
-                self.al_terminar(None, A.Cancelado(tr("Cancelado.")))
+                self._terminar(None, A.Cancelado(tr("Cancelado.")))
             return
         while self.avisos:
             self.app.decir(self.avisos.pop(0))
@@ -101,7 +110,7 @@ class Tarea:
                 self.app.son("menu_mover", vol=0.3)
             return
         self.app.cerrar(self)
-        self.al_terminar(self.resultado, self.error)
+        self._terminar(self.resultado, self.error)
 
 
 def _abrir(app):
@@ -143,6 +152,12 @@ def ofrecer(app, info):
         app.decir(info.novedades or tr("Esta versión no trae notas."), True)
 
     def instalar():
+        if _aviso_en_curso(app):
+            return
+        if getattr(app, "act_lista", None) or getattr(app, "act_preparacion", None):
+            app.cerrar(m)
+            _reanudar(app, info)
+            return
         if not A.puede_instalar():
             app.son("error")
             app.decir(tr("Estás jugando desde el código fuente: la versión nueva solo se instala sola en el juego compilado."), True)
@@ -176,11 +191,102 @@ def texto_progreso(hecho, total):
     return tr('{int} por ciento: {megas} de {megas2} megas.').format(int=(int(100 * hecho / total)), megas=(megas(hecho)), megas2=(megas(total)))
 
 
-def descargar(app, info):
-    estado = {"cuarto": 0, "tarea": None}
+
+def _aviso_en_curso(app):
+    tarea = getattr(app, "act_tarea", None)
+    if tarea is None:
+        return False
+    app.decir(tarea.titulo + tr(": sigue en curso. No hace falta volver a descargar."), True)
+    return True
+
+
+def _reanudar(app, info=None):
+    """Comprueba nuestra preparación sin descargar, extraer ni crear otro verificador."""
+    if _aviso_en_curso(app):
+        return
+    preparada = getattr(app, "act_preparacion", None)
+    lista = getattr(app, "act_lista", None)
+    if preparada is None:
+        if lista and info is None:               # otras entradas nativas ya preparadas en esta sesión
+            app.act_version = lista[1]
+            _instalar(app, lista[0])
+        elif lista:
+            app.decir(tr("Ya hay una versión preparada. Instálala desde Actualizaciones antes de descargar otra."), True)
+        return
+    from . import actualizacion_preparada as P
+    if info is not None and P.identidad(info, A.carpeta_programa()) != preparada["identidad"]:
+        app.decir(tr("Ya hay una versión preparada. Instálala desde Actualizaciones antes de descargar otra."), True)
+        return
 
     def trabajo(tarea):
-        estado["tarea"] = tarea
+        return P.comprobar(preparada, A.carpeta_programa(), A.carpeta_trabajo(), cancelado=lambda: tarea.cancelada)
+
+    def fin(bat, error):
+        if getattr(app, "act_tarea", None) is not t:
+            return
+        app.act_tarea = None
+        if error is not None:
+            if not isinstance(error, A.Cancelado):
+                app.son("error")
+            app.decir(str(error) if isinstance(error, A.ErrorActualizacion)
+                      else tr("No se pudo comprobar la actualización preparada. No se instala."), True)
+            return                              # conserva el lote: no es una descarga nueva que podamos borrar
+        app.act_version = preparada["version"]
+        _instalar(app, bat)
+    t = Tarea(app, tr("Comprobando la actualización preparada"), trabajo, fin)
+    t.fondo = True
+    t.aviso_fondo = tr("La actualización sigue en segundo plano. Al terminar se cerrará el juego, se instalará y volverá a abrirse solo.")
+    t.cancelacion_segura = True
+    app.act_tarea = t
+    app.abrir(t)
+
+
+class _MenuActualizaciones(Menu):
+    """El lote puede quedar listo mientras este mismo menú sigue abierto."""
+    def refrescar(self, hablar=True):
+        previa = self.opciones[self.i] if self.opciones else None
+        super().refrescar(False)
+        if previa is not None:
+            self.i = next((i for i, o in enumerate(self.opciones)
+                           if (previa.accion is not None and o.accion is previa.accion) or o.texto == previa.texto), self.i)
+        self._estado = (getattr(self.app, "act_lista", None), getattr(self.app, "act_fallo", None),
+                        getattr(self.app, "act_sin_red", None))
+        if hablar:
+            self.leer()
+
+    def actualizar(self, dt):
+        estado = (getattr(self.app, "act_lista", None), getattr(self.app, "act_fallo", None),
+                  getattr(self.app, "act_sin_red", None))
+        if estado != self._estado:
+            self.refrescar(False)
+        super().actualizar(dt)
+
+
+def descargar(app, info):
+    if _aviso_en_curso(app):
+        return
+    if getattr(app, "act_lista", None) or getattr(app, "act_preparacion", None):
+        _reanudar(app, info)
+        return
+    trabajo_dir = A.carpeta_trabajo()
+    try:
+        ocupada = os.path.lexists(trabajo_dir) and (not os.path.isdir(trabajo_dir) or os.listdir(trabajo_dir))
+    except OSError as error:
+        app.son("error")
+        app.decir(str(A.error_de_disco(error, tr("preparar la actualización"))), True)
+        return
+    if ocupada:
+        app.son("error")
+        app.decir(tr("Hay una preparación anterior en la carpeta de actualización. No se sobrescribe ni se borra. ") + A.A_MANO, True)
+        return
+    estado = {"cuarto": 0}
+
+    def trabajo(tarea):
+        from . import actualizacion_preparada as P
+
+        def comprobar_cancelacion():
+            if tarea.cancelada:
+                raise A.Cancelado(tr("Cancelado."))
 
         def progreso(hecho, total):
             tarea.estado = texto_progreso(hecho, total)
@@ -188,35 +294,46 @@ def descargar(app, info):
             if cuarto > estado["cuarto"] and cuarto < 4:
                 estado["cuarto"] = cuarto
                 tarea.decir(tr('{v} por ciento.').format(v=(cuarto * 25)))
+        comprobar_cancelacion()
         ruta = A.descargar(info, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app))
+        comprobar_cancelacion()
         tarea.estado = tr("Descarga comprobada. Preparando la instalación.")
-        tarea.decir(tr("Descarga comprobada. Preparando la instalación."))
-        nueva = A.extraer(ruta, os.path.join(A.carpeta_trabajo(), "nueva"))
+        tarea.decir(tarea.estado)
+        nueva = A.extraer(ruta, os.path.join(trabajo_dir, "nueva"))
+        comprobar_cancelacion()
         try:
             os.remove(ruta)
         except OSError:
             pass
-        return A.escribir_instalador(nueva, version=info.version)
+        bat = A.escribir_instalador(nueva, version=info.version)
+        comprobar_cancelacion()
+        return P.recordar(info, bat, A.carpeta_programa(), trabajo_dir, cancelado=lambda: tarea.cancelada)
 
-    def fin(bat, error):
+    def fin(preparada, error):
+        if getattr(app, "act_tarea", None) is not t:
+            return
+        app.act_tarea = None
         registro.info("actualizar", "Descarga de la versión nueva", version=info.version, megas=info.tamano // 2 ** 20,
                       error=f"{type(error).__name__}: {error}" if error is not None else "ninguno")
         if error is not None:
             if not isinstance(error, A.Cancelado):
                 app.son("error")
-            A.limpiar()
+            A.limpiar()                         # el único trabajador ya terminó; este lote es suyo
+            app.act_lista = None
+            app.act_preparacion = None
             app.decir(str(error) if isinstance(error, A.ErrorActualizacion) else str(A.error_de_disco(error, tr("preparar la actualización"))) if isinstance(error, OSError)
                       else tr("No se pudo preparar la actualización. ") + A.A_MANO, True)
             return
-        if getattr(estado["tarea"], "en_fondo", False):          # se descargó mientras jugabas: se instala cuando tú digas
-            app.act_lista = (bat, info.version)
-            app.son("guardado")
-            app.decir(tr('La versión {version} ya está descargada. Para instalarla, entra en Opciones, Actualizaciones, Instalar la versión descargada. El juego se cerrará, se actualizará y volverá a abrirse solo.').format(version=(info.version)))
-            return
-        _instalar(app, bat)
+        app.act_preparacion = preparada
+        app.act_lista = (preparada["bat"], info.version)
+        # B cambia dónde esperas, no la petición explícita de descargar E instalar.
+        _instalar(app, preparada["bat"])
     app.act_version = info.version
     t = Tarea(app, tr('Descargando la versión {version}').format(version=(info.version)), trabajo, fin)
     t.fondo = True
+    t.aviso_fondo = tr("La actualización sigue en segundo plano. Al terminar se cerrará el juego, se instalará y volverá a abrirse solo.")
+    t.cancelacion_segura = True
+    app.act_tarea = t
     app.abrir(t)
 
 
@@ -355,10 +472,7 @@ def opciones(app):
                                ayuda=tr("La dirección completa, que empiece por https, del archivo version.json. Puedes pegarla con Control V. Sirva de donde sirva, la versión tiene que ir firmada por quien publica el juego.")))
 
     def instalar_lista():
-        lista = getattr(app, "act_lista", None)
-        if lista:
-            app.act_lista = None
-            _instalar(app, lista[0])
+        _reanudar(app)
 
     def fallo():
         app.decir(app.act_fallo + tr(" El detalle está en la carpeta de registros, en el archivo actualizacion punto log: se llega desde Opciones, Registro para informar de fallos, Abrir la carpeta con todas las sesiones."), True)
@@ -366,7 +480,7 @@ def opciones(app):
     def sin_red():
         app.decir(tr('Al abrir el juego se buscó una versión nueva y no se pudo: {act_sin_red} Elige Buscar actualizaciones ahora para probar otra vez.').format(act_sin_red=(app.act_sin_red)), True)
 
-    m = Menu(app, tr("Actualizaciones"), ([
+    m = _MenuActualizaciones(app, tr("Actualizaciones"), lambda: ([
         Opcion(tr('Instalar la versión descargada, la {v}').format(v=(app.act_lista[1])), instalar_lista,
                ayuda=tr("Ya está descargada y comprobada. El juego guarda la partida, se cierra, se actualiza y vuelve a abrirse solo en unos segundos."))] if getattr(app, "act_lista", None) else []) + ([
         Opcion(tr("Por qué falló la última actualización"), fallo,
@@ -390,11 +504,12 @@ def opciones(app):
         Opcion(tr("PuertoBravo cheats: actualizaciones solo de bashue1984/PuertoBravo"),
                ayuda=tr("Canal propio de GitHub, con firma verificada. Nunca recurre al canal del autor. La instalación oficial queda separada; puedes elegir arriba si solo avisa o instala automáticamente."))]),
         Opcion(tr("Componentes: idiomas, voces, documentación, sonidos y mods"), lambda: __import__("juego.menus_componentes", fromlist=["x"]).buscar(app),
-               ayuda=(tr("PuertoBravo cheats acepta componentes firmados de su propio canal y del GitHub o servidor oficial del autor. Solo pueden cambiar las carpetas de su tipo: nunca el programa, sus fuentes ni la identidad de esta edición. Conserva los cambios locales; combina los cambios compatibles de JSON y guarda aparte los conflictos. Los mods desactivados siguen desactivados.") if E.activa() else tr("Lo que se publica aparte del juego, sin esperar a una versión nueva: un idioma, sus voces, la documentación corregida, un pack de sonidos o un mod. "
+               ayuda=(tr("PuertoBravo cheats acepta componentes firmados de su propio canal y del GitHub o servidor oficial del autor, excepto música y radio, que solo vienen de nuestro canal y respetan las opciones de cada carpeta. Solo pueden cambiar las carpetas de su tipo: nunca el programa, sus fuentes ni la identidad de esta edición. Conserva los cambios locales; combina los cambios compatibles de JSON y guarda aparte los conflictos. Los mods desactivados siguen desactivados.") if E.activa() else tr("Lo que se publica aparte del juego, sin esperar a una versión nueva: un idioma, sus voces, la documentación corregida, un pack de sonidos o un mod. "
                      "Se busca en la misma fuente que las versiones. Los lotes sin voces se instalan sin cerrar el juego. En la versión compilada, un lote con voces se descarga y comprueba antes de cerrar el juego, instalarse y volver a abrirlo. Todo va firmado por quien publica el juego."))),
         Opcion(tr("Novedades de los componentes"), lambda: __import__("juego.menus_componentes", fromlist=["x"]).buscar_novedades(app),
                ayuda=tr("Qué ha traído cada versión de cada componente publicado, lo tengas o no: un idioma, unas voces, un pack de sonidos o un mod. "
                      "Intro abre uno y lees sus versiones, de la más nueva a la más antigua. Hace falta conexión.")),
+        *(__import__("juego.musica_componentes", fromlist=["x"]).opciones(app) if E.activa() else []),
         Opcion(lambda: tr('Buscar componentes nuevos al arrancar: {v}').format(v=(tr('sí') if cfg['comp_auto'] else tr('no'))),
                ajuste=lambda d: cfg.__setitem__("comp_auto", not cfg["comp_auto"]),
                ayuda=tr("Al abrir el juego mira si hay componentes nuevos o con versión nueva y te avisa. No instala nada sin que tú lo pidas, salvo que actives la opción de abajo.")),

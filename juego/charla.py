@@ -83,6 +83,10 @@ def interpretar(texto):
     return "otra", None
 
 
+AL_LADO_HABLAR = 5.0               # metros a los que alguien está a tu lado para hablarle
+AL_LADO_TUYOS = 6.0                # y los tuyos, que te siguen a unos pasos (1.8.4, foro)
+
+
 class Charla:
     """Mixin de Partida."""
 
@@ -93,7 +97,7 @@ class Charla:
         from . import necesidades_npc
         cerca = [q for q in self.personas if q.tipo == "civil"
                  and (not getattr(q, "_familia_id", None) or not necesidades_npc.oculto(self, q))
-                 and not q.muerto and not q.hostil and q.dist(j.x, j.y) < 5.0]
+                 and not q.muerto and not q.hostil and q.dist(j.x, j.y) < AL_LADO_HABLAR]
         return min(cerca, key=lambda q: q.dist(j.x, j.y)) if cerca else None
 
     def hablar(self):
@@ -108,7 +112,11 @@ class Charla:
         if q is None and self.sv_hablar_cerca():                 # en un servidor: hablarle al jugador que tienes al lado
             return
         if q is None:
-            self.decir(tr("No tienes a nadie al lado para hablar. Acércate a alguien: el radar, con Tabulador, te dice quién hay cerca."), True)
+            from . import foro_183c
+            if foro_183c.hay_tuyos_a_pie(self, AL_LADO_TUYOS):  # a tu lado, los tuyos: hablarles y darles órdenes (1.8.4, foro)
+                foro_183c.menu_viaje(self)
+                return
+            self.decir(self.motivo_no_hablar() or tr("No tienes a nadie al lado para hablar. Acércate a alguien: el radar, con Tabulador, te dice quién hay cerca."), True)
             return
         from . import familia_cuidados
         if familia_cuidados.protegido(self, q):
@@ -124,6 +132,23 @@ class Charla:
             return
         from . import menus_charla
         menus_charla.conversar(self, q)
+
+    def motivo_no_hablar(self):
+        """Si a tu lado hay alguien que no se para a hablar, por qué: un agente, alguien de una banda o que te tiene ganas,
+        o tu perro. Antes decía que no había nadie (1.8.4, foro). Cadena vacía si de verdad no hay nadie."""
+        j = self.j
+        cerca = [q for q in self.personas if not q.muerto and q.tipo not in ("aliado", "perro_policia") and q.dist(j.x, j.y) < AL_LADO_HABLAR]
+        if not cerca:
+            return ""
+        q = min(cerca, key=lambda q: q.dist(j.x, j.y))
+        n = getattr(q, "nombre", "") or tr("Esa persona")
+        if q.tipo == "perro":
+            return tr("{n} te mira y mueve el rabo, pero no habla. Su menú está en Mayúsculas Y.").format(n=n)
+        if q.tipo == "policia":
+            return tr("{n}: «Circule, por favor.» Los agentes de servicio no se paran a charlar.").format(n=n)
+        if q.hostil or q.tipo in ("banda", "enemigo"):
+            return tr("{n} no está para charlas: te mira mal y no te contesta.").format(n=n)
+        return ""
 
     def _trato(self, f, n):
         if n > 0 and self.apesta():                              # oliendo mal, la gente se acerca menos (necesidades.py)
@@ -223,6 +248,10 @@ class Charla:
             f["limosna"] = True
             return tr('Le das {precio} euros. {nombre}: ').format(precio=(self.precio('limosna', 10)), nombre=(nombre)) + random.choice([tr("Gracias, de verdad. No hay mucha gente así."), tr("No hacía falta, pero gracias."), tr("Que te lo paguen con salud.")])
         if intencion == "amistad":
+            from . import epocas
+            if epocas.en_otra(self):                             # en otra época no hay número que apuntar en tu móvil de hoy (1.8.4)
+                self._trato(f, 4)
+                return tr('{nombre}: Cuando quieras, ya sabes dónde encontrarme: por aquí, en el barrio.').format(nombre=(nombre))
             if any(k["nombre"] == nombre and k["oficio"] == f["oficio"] for k in j.conocidos):
                 return tr('{nombre}: Si ya tienes mi número. Llámame cuando quieras.').format(nombre=(nombre))
             if f["confianza"] < 30:

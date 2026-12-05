@@ -171,6 +171,13 @@ def opciones_ia(app):
         cfg["ia_servicio"] = ops[(ops.index(cfg["ia_servicio"]) + (d or 1)) % len(ops)]
         ia.ajustar_local(cfg)
 
+    ARRANQUE_LOCAL = {"normal": lambda: tr("normal, salvo en un ordenador justo") + ((": " + tr("este lo es")) if ia.equipo_justo() else ""),
+                      "siempre": lambda: tr("siempre"), "al_usar": lambda: tr("solo al usarlo")}
+
+    def arranque_local(d):
+        ops = OPCIONES["ia_local_arranque"]
+        cfg["ia_local_arranque"] = ops[(ops.index(cfg["ia_local_arranque"]) + (d or 1)) % len(ops)]
+
     def pedir_clave(s):
         def abrir():
             def hecho(t):
@@ -270,6 +277,12 @@ def opciones_ia(app):
                                                             "No se envían tu partida, tus archivos ni ningún dato tuyo. Con el modelo local no sale nada de tu ordenador. "
                                                             "En el nivel gratuito de Google, lo enviado puede usarse para mejorar sus productos."), True),
                    ayuda=tr("Te cuenta qué datos salen de tu ordenador cuando hablas con la gente usando el modo IA.")),
+            Opcion(lambda: tr('El modelo local al abrir el juego: {v}').format(v=ARRANQUE_LOCAL[cfg["ia_local_arranque"]]()), ajuste=arranque_local,
+                   ayuda=tr("Con el modo IA y el modelo local, el juego lo arranca al abrirse para que vaya cargando, y eso pide memoria y procesador. "
+                            "Con normal, que es lo de serie, lo arranca, salvo en un ordenador justo: con menos de {t} gigas de memoria, con menos de {l} libres "
+                            "o sin las instrucciones AVX. Entonces no lo arranca, te dice por qué y arranca cuando hablas con alguien en modo IA. "
+                            "Con siempre, lo arranca al abrir el juego en cualquier ordenador, como antes. Con solo al usarlo, nunca al abrir el juego: "
+                            "solo cuando hablas con alguien en modo IA.").format(t=ia._gigas(ia.MEMORIA_TOTAL_MIN).replace(",0", ""), l=ia._gigas(ia.MEMORIA_LIBRE_MIN).replace(",0", ""))),
             Opcion(tr("Volver"), lambda: app.cerrar(m)),
         ]
         return lista

@@ -228,8 +228,18 @@ def test_le_das_dinero_y_se_cumple(robot, azar):
     azar(0.999)                                                  # su orgullo no le deja decir que no
     antes = r["afinidad"]
     ok, texto = p.sn_dar_dinero(pers, falta)
-    assert ok and texto and p.j.stats["suenos_cumplidos"] == 1
     e = p.sn(pers["id"])
+    # de serie lo prepara unos días (1.8.4, issue 85): luego te escribe
+    assert ok and texto and "suenos_cumplidos" not in p.j.stats and e["cumple_dia"] is not None
+    assert "ya tiene todo lo que necesita" in texto and "Ya tiene todo el dinero" in p.sn_txt(pers) and p.sn_falta(pers) == 0
+    dicho = []
+    p.decir = lambda t, *a, **k: dicho.append(t)
+    p.dia = e["cumple_dia"] - 1
+    p.sn_dia()
+    assert e["actual"] == s["id"] and not dicho                     # aún no
+    p.dia = e["cumple_dia"]
+    p.sn_dia()
+    assert p.j.stats["suenos_cumplidos"] == 1 and dicho and dicho[-1].startswith("Te llega un mensaje de ")
     assert e["actual"] is None and e["cumplidos"][-1]["id"] == s["id"] and e["cumplidos"][-1]["tu"]
     assert r["afinidad"] > antes and s["cumplido"] in p.sn_txt(pers)
     p.dia = e["nuevo_dia"]                                       # pasados unos días, otro sueño
@@ -507,3 +517,43 @@ def test_datos_editor_y_sonidos(robot):
     for s in NUEVOS:
         assert s in catalogo_sonidos.FICHAS, s
     assert SONIDOS >= 781
+
+
+def test_desde_lejos_es_una_transferencia_y_al_momento_como_antes(robot, azar, monkeypatch):
+    """Con la persona lejos, lo que se narra es por el móvil; con «al momento», el sueño se cumple en el acto (1.8.4, issue 85)."""
+    from juego import encuentros
+    p = _partida(robot)
+    gente = p.dato_adulto("personas")[:3]
+    for x in gente:
+        p.relacion(x["id"]).update(afinidad=80, citas=10)
+        p.sn_actual(x)
+    uno, dos, tres = gente
+    p.cfg["suenos_plazo"] = "al_momento"
+    monkeypatch.setattr(encuentros, "juntos", lambda *a: False)
+    azar(0.999)
+    ok, texto = p.sn_dar_dinero(uno, p.sn_falta(uno))
+    assert ok and "transferencia" in texto and "abraza" not in texto and "Te llega un mensaje de " in texto
+    assert p.j.stats["suenos_cumplidos"] == 1
+    p.relacion(dos["id"])["afinidad"] = 0                          # desde lejos, dice que no por el móvil
+    p.cfg["suenos_orgullo"] = "dificil"
+    azar(0.0)
+    ok, texto = p.sn_dar_dinero(dos, 100)
+    assert not ok and ("transferencia" in texto or "devuelve el dinero" in texto)
+    p.cfg["suenos_orgullo"] = "normal"
+    monkeypatch.setattr(encuentros, "juntos", lambda *a: True)     # cara a cara y al momento: como antes
+    azar(0.999)
+    ok, texto = p.sn_dar_dinero(tres, p.sn_falta(tres))
+    assert ok and "transferencia" not in texto and p.j.stats["suenos_cumplidos"] == 2
+    p.cfg["suenos_plazo"] = "unos_dias"
+
+
+def test_el_plazo_de_un_sueno_pagado(robot):
+    from juego.config import OPCIONES, POR_DEFECTO
+    p = _partida(robot)
+    assert POR_DEFECTO["suenos_plazo"] == "unos_dias" and OPCIONES["suenos_plazo"] == ["unos_dias", "al_momento", "una_semana"]
+    assert all(2 <= p.sn_plazo() <= 4 for _ in range(20))
+    p.cfg["suenos_plazo"] = "una_semana"
+    assert p.sn_plazo() == 7
+    p.cfg["suenos_plazo"] = "al_momento"
+    assert p.sn_plazo() == 0
+    p.cfg["suenos_plazo"] = "unos_dias"

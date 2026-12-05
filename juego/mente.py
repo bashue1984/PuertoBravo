@@ -27,6 +27,7 @@ from .ajustes import Ajustes, quien_es
 
 AJ = Ajustes("mente", {
     "secreto_prob": 45, "voz_prob_siempre": 70, "momento_cada": 240, "huecos": 3, "quitar_animo": 10, "quitar_estres": 12,
+    "pelea_propia_seg": 20,      # issue 96: los segundos tras tu último ataque en que un tiroteo es «tuyo»; si no, solo huyes
 }, {
     "frases_surge": [tr("Una idea te ronda la cabeza: «{nombre}». Si quieres hacerla tuya, en el móvil, en Pensamientos.")],
     "frases_empieza": [tr("Le das vueltas a «{nombre}». En unos {dias} días será tuya.")],
@@ -75,7 +76,7 @@ AJD = Ajustes("diario", {"max_entradas": 120}, {
 # ---------------------------------------------------------------------- los catálogos, de los datos
 FUENTES = ("reputacion", "ciudadania", "animo", "estres", "calma", "familia", "conduccion", "punteria", "resistencia", "pesca")
 SECRETOS = ("miente", "arma", "triste", "apuro", "nervios")
-MOMENTOS = ("policia", "pelea", "cita", "hijos", "crisis")
+MOMENTOS = ("policia", "pelea", "huida", "cita", "hijos", "crisis")
 MEDIDAS = ("reputacion", "ciudadania", "hijos", "enemigos", "detenciones", "crisis", "dias", "citas", "muertes", "misiones")
 EFECTOS = ("punteria", "trato", "estres", "animo_dia", "gasto_semana")
 
@@ -465,7 +466,7 @@ class Mente:
                         t[pref] = ahora
                         self.mv_estres(n)
                     break
-        momento = "policia" if nombre == "estrella_sube" else "pelea" if nombre.startswith("disparo_") else "cita" if nombre == "cita" \
+        momento = "policia" if nombre == "estrella_sube" else self.mv_tiroteo(xy) if nombre.startswith("disparo_") else "cita" if nombre == "cita" \
             else "hijos" if nombre in ("recien_nacido", "nino_risa") else None
         if momento:
             self.mv_momento(momento)
@@ -473,6 +474,17 @@ class Mente:
             self.vs_cotilleo_cita() if hasattr(self, "vs_cotilleo_cita") else None
         if hasattr(self, "vs_manchar_por_sonido"):
             self.vs_manchar_por_sonido(nombre, xy)
+
+    def mv_tiroteo(self, xy=None):
+        """Un disparo que se oye: ¿es tu pelea o solo pasas por ella? (issue 96). Es tuya si disparas tú (tu disparo suena
+        sin sitio, en tu mano) o si has atacado hace poco; si no, aunque os disparen a ti o a quien va contigo, huyes, y
+        las voces hablan de salir de ahí, no de lo que has hecho."""
+        if xy is None:
+            return "pelea"
+        ultimo = getattr(self, "_t_ultimo_ataque", None)
+        if ultimo is not None and 0 <= getattr(self, "t", 0.0) - ultimo <= AJ("pelea_propia_seg"):
+            return "pelea"
+        return "huida"
 
     def actualizar_mente(self, dt):
         """El estrés baja con el tiempo, el latido y la respiración cuando aprieta, y la crisis cuando no puedes más."""

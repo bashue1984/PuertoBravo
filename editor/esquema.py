@@ -504,6 +504,10 @@ ESQUEMAS = {
         c("victorias_tope", tr("Victorias que cuentan para subir el premio y la dureza"), "entero", tr("Pasadas esas victorias, el premio y la dureza del rival ya no suben más. De serie, 10."), minimo=0, defecto=10),
         c("deportivo", tr("Es un combate deportivo"), "si_no", tr("Con sí, que es lo normal, tumbar a los rivales no es delito ni baja tu prestigio entre los vecinos. "
           "Con no, es una pelea ilegal: cada rival que cae cuenta como una agresión si alguien lo ve."), defecto=True),
+        c("prestigio", tr("Prestigio que da ganar, si es deportivo"), "decimal", tr("Reconocimiento entre los vecinos por cada victoria (issue 96). Una pelea ilegal da fama en la calle, como cualquier encargo."), minimo=0, maximo=20, defecto=1),
+        c("forma", tr("Forma física que da ganar, si es deportivo"), "decimal", tr("Puntos de forma física, sobre cien, con la opción de que el cuerpo cambie."), minimo=0, maximo=20, defecto=2),
+        c("fama", tr("Fama en la calle que da ganar, si es deportivo"), "decimal", tr("De serie, cero: el deporte reglado no da fama en la calle."), minimo=0, maximo=20, defecto=0),
+        c("frases_victoria", tr("Al ganar, si es deportivo"), "textos", tr("Una por línea; se dice una al azar. Hueco: {n}, las victorias que llevas.")),
         c("ayuda", tr("Explicación"), "largo", tr("Lo que se oye con la ayuda de la opción."))]},
     "ajuste_combustible": {"titulo": tr("Combustible"), "resumen": lambda d: tr('Litro a {get} euros').format(get=(d.get('precio_litro', '?'))), "campos": [
         c("id", tr("Identificador"), req=True, defecto="general", ayuda=tr("Déjalo en general: solo se usa el primero.")),
@@ -1477,12 +1481,23 @@ ESQUEMAS = {
         c("caduca_dias_lento", tr("Días sin faltas para borrar un apercibimiento, caducidad lenta"), "entero", minimo=1, maximo=365, defecto=14, grupo=tr("Apercibimientos")),
         c("caduca_dias_normal", tr("Días sin faltas para borrar un apercibimiento, caducidad normal"), "entero", tr("La de serie."), minimo=1, maximo=365, defecto=7, grupo=tr("Apercibimientos")),
         c("caduca_dias_rapido", tr("Días sin faltas para borrar un apercibimiento, caducidad rápida"), "entero", minimo=1, maximo=365, defecto=3, grupo=tr("Apercibimientos")),
+        c("expulsion_puntos", tr("Gravedad que te quita la placa sin más, con el rigor normal"), "entero", tr("Los puntos del delito, sin contar el modo de policía más dura: matar a alguien de la calle son 4 y agredir a un agente, 6. Con el rigor estricto basta con 2; con el tolerante, nunca."), minimo=1, maximo=20, defecto=4, grupo=tr("Apercibimientos")),
+        c("falta_cada", tr("Segundos en los que un mismo lance cuenta como una sola falta"), "entero", tr("Salvo con el rigor estricto."), minimo=0, maximo=600, defecto=30, grupo=tr("Apercibimientos")),
+        c("peligro_metros", tr("Metros a los que alguien que te ataca justifica la fuerza"), "entero", tr("De servicio, defenderte de quien te ataca a esta distancia, aunque no sea del aviso, no es falta."), minimo=5, maximo=300, defecto=60, grupo=tr("Apercibimientos")),
+        c("frases_exceso_rendido", tr("Exceso: abatir a quien se había rendido"), "textos", tr("Una por línea. Se dice detrás de la frase de asuntos internos al cerrar el aviso."), grupo=tr("Apercibimientos")),
+        c("frases_exceso_golpes", tr("Exceso: parar a golpes a quien no huía"), "textos", tr("Una por línea."), grupo=tr("Apercibimientos")),
+        c("frases_exceso_detener", tr("Exceso: detener al conductor que paró"), "textos", tr("Una por línea."), grupo=tr("Apercibimientos")),
+        c("frases_exceso_destrozado", tr("Exceso: destrozar el coche de quien no huía"), "textos", tr("Una por línea."), grupo=tr("Apercibimientos")),
+        c("frases_exceso_perdonado", tr("Con el rigor tolerante, el exceso que no se apunta"), "textos", tr("Una por línea. Se dice detrás del motivo."), grupo=tr("Apercibimientos")),
         c("frases_suspension", tr("Te suspenden de empleo y sueldo"), "textos", tr("Una por línea, con {motivo}, {dias} y {dia}, el día en que vuelves."), grupo=tr("Apercibimientos")),
         c("frases_curso_pendiente", tr("Además, el curso de reciclaje"), "textos", tr("Una por línea. Se dice detrás de la suspensión cuando lleva curso."), grupo=tr("Apercibimientos")),
         c("frases_suspendido", tr("Intentas entrar de servicio estando suspendido"), "textos", tr("Una por línea, con {dia}."), grupo=tr("Apercibimientos")),
         c("frases_falta_curso", tr("Intentas entrar de servicio sin el curso de reciclaje"), "textos", tr("Una por línea."), grupo=tr("Apercibimientos")),
         c("frases_curso_hecho", tr("Terminas el curso de reciclaje"), "textos", tr("Una por línea, con {horas}."), grupo=tr("Apercibimientos")),
         c("frases_caduca", tr("Se borra un apercibimiento"), "textos", tr("Una por línea, con {n}, los que quedan."), grupo=tr("Apercibimientos")),
+        c("frases_expulsion_vuelta", tr("Al quitarte la placa, cuándo puedes volver"), "textos", tr("Una por línea, con {dia}, el día en que puedes volver a presentarte, y {hoy}."), grupo=tr("Apercibimientos")),
+        c("frases_buscado_servicio", tr("De servicio, te busca la policía: se acaba el turno"), "textos", tr("Una por línea, con {motivo}. Cuenta como un apercibimiento."), grupo=tr("Apercibimientos")),
+        c("frases_volver_sin_busqueda", tr("Después, cuándo puedes volver al servicio"), "textos", tr("Una por línea. Se dice si con ese apercibimiento no llegas al tope."), grupo=tr("Apercibimientos")),
         c("huida_perder_metros", tr("Metros a los que se pierde a quien huye a pie"), "entero",
           tr("Mientras huye, el GPS le sigue y el pitido del rastro sale de él hasta esta distancia; más lejos, se escapa."), minimo=30, maximo=600, defecto=160, grupo=tr("Avisos")),
         c("alcance_metros", tr("Metros a los que se alcanza a quien huye a pie"), "decimal",
@@ -1660,6 +1675,8 @@ from . import esquema_justicia     # noqa: E402  (el juicio y la cárcel, 1.8.1:
 esquema_justicia.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_talleres     # noqa: E402  (el oficio de mecánico y tu taller, issue 72: números y frases, talleres, averías, herramientas, piezas, clientes, máquinas y tareas)
 esquema_talleres.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_mecanico_mas  # noqa: E402  (1.8.4, issue 89: medio turno, noche, horas extra, trabajos sueltos, a domicilio, chapuzas y tu caja)
+esquema_mecanico_mas.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_tactica      # noqa: E402  (información táctica y mercado negro, 1.8.1: números y frases, lo que se ve en los coches, mercancías, contactos y barrios; y los muebles del alquiler)
 esquema_tactica.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_banda_propia  # noqa: E402  (tu banda como organización, issue 73: números y frases, rangos y sedes)
@@ -1700,10 +1717,32 @@ from . import esquema_mudanza  # noqa: E402  (1.8.3, issue 83: mudarte a casa de
 esquema_mudanza.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_familia_peligro  # noqa: E402  (1.8.3, issue 83: tu familia en peligro: riesgo, avisos, secuestros y rescates)
 esquema_familia_peligro.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_familia_vida  # noqa: E402  (1.8.4, issue 96: las salidas en familia y la vida de los hijos adultos)
+esquema_familia_vida.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_foro_banda  # noqa: E402  (1.8.3: tu banda y tu placa: precio de la protección, préstamos, tareas a varios, antiguo dueño, reserva, avisos y duración del día)
 esquema_foro_banda.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_social_foro  # noqa: E402  (1.8.3: que te lleve alguien que conoces, el coche de tu pareja, los sueños de la gente, dormir en la calle y tus contactos de la cárcel)
 esquema_social_foro.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_epocas  # noqa: E402  (1.8.4: las épocas: la época de armas, vehículos, objetos y bandas, la guía al llegar, el baúl, la gente y los coleccionistas)
+esquema_epocas.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_joyeria  # noqa: E402  (1.8.4, foro: la joyería, sus materiales y sus piezas; y el tipo de lugar «joyeria» con su seguridad)
+esquema_joyeria.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
+from . import esquema_constructor  # noqa: E402  (1.8.4, issue 91: el modo constructor: parcelas, oficinas, edificios, estancias, obra, materiales y planos)
+esquema_constructor.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_policia_golpes  # noqa: E402  (1.8.4, issue 90: la policía en los golpes: cerco, negociador, medios para detenerte, cuándo disparan a matar y el castigo)
+esquema_policia_golpes.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_suplantacion  # noqa: E402  (1.8.4, foro: el disfraz de policía y la placa de un agente muerto, con la búsqueda especial)
+esquema_suplantacion.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_caos  # noqa: E402  (1.8.4, issue 92: el caos: destrozar vehículos y atacar a la gente, con sus consecuencias)
+esquema_caos.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_portatil  # noqa: E402  (1.8.4: el ordenador portátil: números, frases, reparto de las aplicaciones, modelos y tiendas)
+esquema_portatil.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_vida_cotidiana  # noqa: E402  (1.8.4, foro: cómo se entera tu pareja, el café contra el sueño y vender una casa)
+esquema_vida_cotidiana.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_inquilinos  # noqa: E402  (1.8.4, foro: el trato con tus inquilinos: confianza, favores, formas de ser, perfiles y sucesos al llamar)
+esquema_inquilinos.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_alcaldia  # noqa: E402  (1.8.4, issue 87: ser alcalde o alcaldesa: localidades, grupos, promesas, presupuesto, ordenanzas, obras, crisis, asuntos, corrupción y prensa)
+esquema_alcaldia.aplicar(ESQUEMAS, SECCIONES)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

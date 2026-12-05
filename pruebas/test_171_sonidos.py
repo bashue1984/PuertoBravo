@@ -206,8 +206,9 @@ def test_la_misma_clasificacion_en_aprender_en_el_volumen_y_en_la_guia(app):
     menus_juego.sonidos(app)
     principal = app.pila[-1]
     textos = [o.texto for o in principal.opciones]
-    assert textos[0].startswith("Los más importantes: ") and textos[1] == "Buscar un sonido" and textos[-1] == "Volver"
-    assert textos[2:-1] == [f"{t}: {len(v)} sonidos" for t, v in patron]
+    assert textos[0].startswith("Escuchar los sonidos de: ")                  # el pack que escuchas (1.8.4)
+    assert textos[1].startswith("Los más importantes: ") and textos[2] == "Buscar un sonido" and textos[-1] == "Volver"
+    assert textos[3:-1] == [f"{t}: {len(v)} sonidos" for t, v in patron]
     app.cerrar(principal)
     # 2. el volumen de cada sonido
     app.cfg["vol_sonidos"].clear()
@@ -545,13 +546,13 @@ def test_cambiados_y_restablecer_uno_un_grupo_o_todos(robot):
         robot.tecla(pygame.K_ESCAPE)
         assert app.pila[-1] is principal and app.cfg["vol_sonidos"] == {"claxon": 1.2, "sirena": 0.8, "esposas": 0.8}
         textos = [o.texto for o in principal.opciones]
-        assert "Sonidos cambiados: 3" in textos and "Vehículos y conducción: 33 sonidos, cambiados: 1" in textos and "Policía y emergencias: 31 sonidos, cambiados: 2" in textos
+        assert "Sonidos cambiados: 3" in textos and "Vehículos y conducción: 33 sonidos, cambiados: 1" in textos and "Policía y emergencias: 34 sonidos, cambiados: 2" in textos
         assert "Ambientes y clima: 42 sonidos" in textos and "Restablecer todos. Tienes 3 sonidos ajustados" in textos
         # restablecer un grupo entero no toca los demás
         _ir(app, "Policía y emergencias")
         robot.tecla(pygame.K_RETURN)
         m = app.pila[-1]
-        assert app.voz.registro[-1].startswith("Policía y emergencias, 31 sonidos, cambiados: 2.")
+        assert app.voz.registro[-1].startswith("Policía y emergencias, 34 sonidos, cambiados: 2.")
         m.i = len(m.opciones) - 2
         robot.tecla(pygame.K_RETURN)
         assert app.cfg["vol_sonidos"] == {"claxon": 1.2} and igual("sirena", 1.0) and igual("esposas", 1.0) and igual("claxon", 1.2)
@@ -611,7 +612,7 @@ def test_una_configuracion_antigua_conserva_sus_volumenes(app, tmp_path):
         principal = app.pila[-1]
         textos = [o.texto for o in principal.opciones]
         assert "Sonidos cambiados: 6" in textos
-        for linea in ("Vehículos y conducción: 33 sonidos, cambiados: 1", "Sonidos de los lugares: 39 sonidos, cambiados: 1", "Menús, móvil y avisos del juego: 27 sonidos, cambiados: 2",
+        for linea in ("Vehículos y conducción: 33 sonidos, cambiados: 1", "Sonidos de los lugares: 40 sonidos, cambiados: 1", "Menús, móvil y avisos del juego: 33 sonidos, cambiados: 2",
                       "Misiones, trabajo, reputación y ánimo: 21 sonidos, cambiados: 1", "Ambientes y clima: 42 sonidos, cambiados: 1"):
             assert linea in textos, linea
         _ir(app, "Sonidos de los lugares")

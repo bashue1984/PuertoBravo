@@ -160,7 +160,7 @@ def _opciones_sueno(p, pers, decir):
             lista = [Opcion(tr("{pct} por ciento de lo que le falta: {e} euros").format(pct=pct, e=max(1, falta * pct // 100)), dar(max(1, falta * pct // 100)),
                             ayuda=tr("Cuanto más le das, más os acerca, y más le cuesta aceptarlo si es orgullos{o}.").replace("{o}", "a" if pers.get("genero") == "m" else "o"))
                      for pct in (10, 25, 50)]
-            lista.append(Opcion(total.format(e=falta), dar(falta), ayuda=tr("Su sueño se cumple al momento, si lo acepta.")))
+            lista.append(Opcion(total.format(e=falta), dar(falta), ayuda=tr("Con esto ya lo tiene todo, si lo acepta. Se cumple cuando diga la opción Cuánto tarda en cumplirse un sueño pagado: de serie, en unos días, y te lo cuenta.")))
             lista.append(Opcion(tr("Volver"), lambda: app.cerrar(mm)))
             mm = Menu(app, tr("Ayudarle con dinero. Le faltan {e} euros").format(e=falta), lista)
             app.abrir(mm)

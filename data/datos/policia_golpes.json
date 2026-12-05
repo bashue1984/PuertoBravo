@@ -1,0 +1,381 @@
+{
+  "nota": "La policía en los golpes (1.8.4, issue 90): el cerco, el negociador, los medios para detenerte (espray, táser, pelotas de goma, perro y pinchos), cuándo disparan a matar y el castigo si te cogen. Las penas son las del propio juego. Lo usa juego/policia_golpes.py; se edita con el editor de mods. La sección suplantacion es el disfraz de policía y la placa de un agente muerto (juego/suplantacion.py, 1.8.4): las distancias en metros, los tiempos de la sospecha en segundos, los de la placa y la búsqueda especial en minutos del juego, y las probabilidades de 0 a 100; en las frases, {agente} es el nombre de quien llevaba la placa, {quien} y {Quien} alguien de la calle, {rumor} lo que cuenta, {h:él|ella} y {o} cambian según sea hombre o mujer, y [o|a] según lo seas tú.",
+  "policia_golpes": [
+    {
+      "id": "general",
+      "asedio_radio": 35,
+      "asedio_salir": 60,
+      "asedio_llegada": 80,
+      "perimetro_m": 22,
+      "megafono_cada": 16,
+      "negociador_min": 6,
+      "negociador_max": 14,
+      "negociador_vuelve": 25,
+      "negociador_veces": 3,
+      "negociador_siempre": 100,
+      "negociador_a_veces": 60,
+      "negociador_pocas": 25,
+      "rehenes_min": 1,
+      "rehenes_max": 4,
+      "espray_alcance": 3,
+      "espray_cada": 4,
+      "espray_punteria": 75,
+      "espray_dano": 3,
+      "espray_seg": 6,
+      "espray_frena": 50,
+      "espray_fallo": 50,
+      "taser_alcance": 7,
+      "taser_cada": 4,
+      "taser_punteria": 65,
+      "taser_dano": 6,
+      "taser_seg": 4,
+      "pelotas_alcance": 30,
+      "pelotas_cada": 1.6,
+      "pelotas_punteria": 42,
+      "pelotas_dano": 9,
+      "pelotas_frena": 60,
+      "pelotas_frena_seg": 1.5,
+      "esposar_seg": 1.2,
+      "perro_cada": 35,
+      "pinchos_cada": 25,
+      "nivel_letal": 5,
+      "custodia_salud": 35,
+      "hospital_horas": 18,
+      "permanente_salvar": 60,
+      "multa_base": 1500,
+      "multa_nivel": 600,
+      "multa_pct": 25,
+      "calabozo_horas": 24,
+      "calabozo_nivel": 12,
+      "robo_dias": 12,
+      "banda_dias": 6,
+      "rehenes_dias": 8,
+      "agente_dias": 8,
+      "fianza_pct": 200,
+      "atenuante_entrega": [
+        ", con la atenuante de haberte entregado"
+      ],
+      "atenuante_rehenes": [
+        ", con la atenuante de haber soltado a los rehenes"
+      ],
+      "dureza_blandas": 60,
+      "dureza_duras": 150,
+      "deposito_dias": 3,
+      "deposito_precio": 400,
+      "banda_radio": 40,
+      "misiones_golpe": [
+        "atraco_local",
+        "atraco_banco",
+        "asalto_proveedor"
+      ],
+      "misiones_sin_rehenes": [
+        "asalto_proveedor"
+      ],
+      "misiones_sin_caida": [
+        "asalto_proveedor"
+      ],
+      "delitos_letales": [
+        "uso de explosivos",
+        "tus aliados disparan a la policía",
+        "incendio en un laboratorio"
+      ],
+      "frases_cerco": [
+        "Sirenas que se paran, portazos y botas que corren: la policía rodea {lugar}. Agentes a cubierto detrás de las patrullas, a unos metros. No disparan: quieren que salgas.",
+        "La policía cierra la calle delante de {lugar}: patrullas cruzadas y agentes con chaleco a cubierto. Nadie dispara. Te tienen rodead[o|a]."
+      ],
+      "frases_rehenes": [
+        "Dentro siguen {rehenes}, en el suelo.",
+        "Contigo quedan {rehenes}, con las manos en la cabeza."
+      ],
+      "frases_megafono": [
+        "Aquí la policía. El edificio está rodeado. Salga con las manos en alto y nadie saldrá herido.",
+        "No tiene salida. Deje el arma en el suelo y salga despacio, con las manos donde podamos verlas.",
+        "Piense en la gente que tiene ahí dentro. Salga con las manos en alto.",
+        "Le habla la policía. Todavía puede acabar bien: salga con las manos en alto."
+      ],
+      "frases_rompes_cerco": [
+        "Rompes el cerco. Por la radio se oye: «¡Se escapa! ¡A por ese objetivo, sin fuego real!». Vienen a por ti con todo lo que no mata.",
+        "Te sales del cerco. Los agentes dejan sus coberturas y van a por ti: te quieren coger con vida."
+      ],
+      "frases_asalto": [
+        "Se acabó la paciencia. Por la radio: «Adelante, entramos». Los agentes avanzan con escudos, táseres y pelotas de goma.",
+        "El negociador ya no llama. Los agentes rompen el cerco y vienen a por ti, sin fuego real."
+      ],
+      "frases_negociador": [
+        "Suena tu móvil. Una voz tranquila: «Soy {negociador}, de la policía. Nadie tiene que salir herido hoy. Hablemos».",
+        "Te llama un número oculto. «Me llamo {negociador} y estoy aquí fuera para ayudarte a salir de esta. ¿Me escuchas?»"
+      ],
+      "frases_negociador_vuelve": [
+        "El móvil otra vez. {negociador}: «Sigo aquí. Esto todavía puede acabar bien».",
+        "Vuelve a llamar {negociador}: «Se nos acaba el tiempo. Ayúdame a ayudarte».",
+        "{negociador}, otra vez: «Aquí fuera hay gente que quiere entrar. Prefiero que salgas tú»."
+      ],
+      "frases_negociador_tuya": [
+        "Llamas al número que ha dejado la policía. Contesta {negociador}: «Me alegro de que llames. Te escucho».",
+        "Marcas el número de la policía. {negociador} contesta al primer tono: «Hablemos»."
+      ],
+      "frases_rehenes_sueltos": [
+        "Abres la puerta y dejas salir a {rehenes}. Salen corriendo hacia las patrullas. {negociador}: «Has hecho bien. El juez lo sabrá. Ahora te toca a ti».",
+        "Sueltas a {rehenes}. Se oyen sus pasos hacia el cordón policial. {negociador}: «Gracias. Eso cuenta, te doy mi palabra. Ahora sal tú»."
+      ],
+      "frases_amenaza": [
+        "Gritas al teléfono que si alguien entra, los rehenes lo pagan. Se hace un silencio. Por la radio: «Cambio de situación: autorizado el fuego real».",
+        "Amenazas a los rehenes. {negociador} cuelga sin decir nada. Fuera, alguien da la orden: ahora sí disparan a matar."
+      ],
+      "frases_negarte": [
+        "Cuelgas. Por el megáfono: «Le volveremos a llamar».",
+        "Le dices que no. {negociador}: «Piénsalo. Vuelvo a llamarte en un rato»."
+      ],
+      "frases_sales": [
+        "Dejas el arma en el suelo y sales despacio, con las manos en alto. Te tiran al suelo, te esposan y te sacan entre dos agentes. Nadie dispara.",
+        "Sales con las manos en alto. «¡Al suelo! ¡Despacio!». Una rodilla en la espalda, las esposas y, por fin, se acabó."
+      ],
+      "frases_espray": [
+        "¡Espray de pimienta en la cara! Te arden los ojos: casi no ves y vas más despacio.",
+        "Un chorro de pimienta te da de lleno. Lloras, toses y apenas ves dónde apuntas."
+      ],
+      "frases_taser": [
+        "¡Táser! Las descargas te tiran al suelo: no puedes moverte.",
+        "Los dardos del táser se te clavan y caes temblando, sin poder moverte."
+      ],
+      "frases_taser_falla": [
+        "El chasquido de un táser a tu lado: ha fallado.",
+        "Un táser restalla junto a ti. Por poco."
+      ],
+      "frases_pelotas": [
+        "¡Una pelota de goma te da en el cuerpo! Duele y te frena.",
+        "Te alcanza una pelota de goma. Te falta el aire un momento."
+      ],
+      "frases_cegado": [
+        "Te lloran los ojos: no ves a quién apuntas.",
+        "Con la pimienta en los ojos, no aciertas a apuntar."
+      ],
+      "frases_aturdido": [
+        "Las descargas no te dejan mover los brazos.",
+        "Todavía tiemblas por el táser: no puedes atacar."
+      ],
+      "frases_letal": [
+        "{motivo} La policía cambia de actitud: ahora disparan a matar.",
+        "{motivo} Por la radio: «Autorizado el fuego real». Ya no te quieren coger con vida."
+      ],
+      "motivo_disparas": [
+        "Has abierto fuego contra los agentes."
+      ],
+      "motivo_herido": [
+        "Has herido a un agente."
+      ],
+      "motivo_muerto": [
+        "Has matado a un agente."
+      ],
+      "motivo_rehenes": [
+        "Has amenazado a los rehenes."
+      ],
+      "motivo_explosivos": [
+        "Has usado explosivos o fuego."
+      ],
+      "motivo_rendicion": [
+        "Has atacado con las manos arriba."
+      ],
+      "motivo_atropello": [
+        "Has atropellado a un agente."
+      ],
+      "motivo_especial": [
+        "Ha llegado la unidad especial."
+      ],
+      "motivo_delito": [
+        "Lo que has hecho ({delito}) no tiene vuelta atrás."
+      ],
+      "frases_caido": [
+        "Caes al suelo, herid[o|a]. Un agente te pisa la mano del arma, otro te esposa: «Tranquil[o|a], ya está. Una ambulancia, ¡rápido!».",
+        "Las piernas no te sostienen y caes. Antes de perder el sentido notas las esposas y una voz: «Respira. Te vas a poner bien»."
+      ],
+      "frases_caido_grave": [
+        "Una bala te tumba. Cuando todo se vuelve negro, alguien grita: «¡Está viv[o|a]! ¡Un sanitario!». No era tu día de morir."
+      ],
+      "frases_hospital": [
+        "Despiertas en {hospital} con una vía en el brazo y una mano esposada a la cama. Un agente hace guardia en la puerta. A las {horas} horas te dan el alta y te llevan directamente a comisaría."
+      ],
+      "frases_detenido": [
+        "Te llevan a {comisaria} por el golpe de {lugar}.",
+        "Acabas en {comisaria}, acusad[o|a] por lo de {lugar}."
+      ],
+      "frases_banda_presa": [
+        "Contigo cogen a {nombres}: van detenidos.",
+        "A {nombres} también les cae: los esposan contigo."
+      ],
+      "frases_delata": [
+        "{nombres} no aguanta el interrogatorio y da tu nombre: declarará contra ti.",
+        "{nombres} canta para salvarse. La policía lo sabe todo de ti."
+      ],
+      "frases_no_delata": [
+        "{nombres} no dice ni una palabra en el interrogatorio.",
+        "{nombres} se come el marrón sin dar tu nombre."
+      ],
+      "frases_deposito": [
+        "{vehiculo} se queda en el depósito de la policía. Se recupera en cualquier comisaría desde el día {dia}, pagando {precio}."
+      ],
+      "frases_veh_requisado": [
+        "El vehículo que usabas, {vehiculo}, se lo queda la policía."
+      ],
+      "frases_sin_juicio": [
+        "Sales {horas} horas después, con una multa de {multa}, sin el botín, sin armas y con un robo a mano armada en tus antecedentes."
+      ],
+      "frases_con_juicio": [
+        "Esta vez no hay multa en comisaría: es un robo a mano armada y lo verá el juez."
+      ],
+      "cargo_robo": [
+        "robo a mano armada en {lugar}"
+      ],
+      "cargo_banda": [
+        "formar parte de una banda organizada, con {n} cómplices detenidos"
+      ],
+      "cargo_rehenes": [
+        "amenazar a rehenes"
+      ],
+      "cargo_agente": [
+        "agresión a agentes de la policía"
+      ],
+      "prueba_robo": [
+        "Las grabaciones de las cámaras de {lugar} y el atestado de los agentes que te detuvieron."
+      ],
+      "prueba_delator": [
+        "La declaración de {n}, detenido contigo, que te señala como quien dirigía el golpe."
+      ]
+    }
+  ],
+  "suplantacion": [
+    {
+      "id": "general",
+      "disfraz_metros": 14,
+      "disfraz_sube": 30,
+      "disfraz_baja": 20,
+      "comisaria_metros": 22,
+      "disfraz_puntos": 3,
+      "suave": 0.5,
+      "atentos": 1.8,
+      "sospecha_cada": 1,
+      "testigo_prob": 60,
+      "testigo_metros": 12,
+      "aparta_metros": 8,
+      "aparta_cada": 30,
+      "placa_prob": 75,
+      "descubre_min": 90,
+      "descubre_max": 240,
+      "uso_visto": 25,
+      "visto_minutos": 10,
+      "duda_normal": 25,
+      "duda_creible": 10,
+      "duda_dudosa": 45,
+      "duda_llama": 40,
+      "duda_puntos": 1.5,
+      "placa_puntos": 4,
+      "requisa_vel": 6,
+      "requisa_metros": 6,
+      "persona_metros": 3.5,
+      "caza_nivel_suave": 2,
+      "caza_nivel_normal": 3,
+      "caza_nivel_dura": 4,
+      "caza_minutos_suave": 120,
+      "caza_minutos_normal": 240,
+      "caza_minutos_dura": 480,
+      "unidad_cada_normal": 90,
+      "unidad_cada_dura": 50,
+      "control_cada": 60,
+      "caza_puntos": 4,
+      "frases_aparta": [
+        "La gente se aparta a tu paso: de lejos, te toman por agente.",
+        "Un par de personas se hacen a un lado al ver el uniforme."
+      ],
+      "frases_testigo": [
+        "Quien lo ha visto te toma por agente y no llama a nadie.",
+        "Desde lejos, con ese uniforme, nadie piensa en denunciarte."
+      ],
+      "frases_mira": [
+        "Un agente de verdad se te queda mirando el uniforme. Aléjate.",
+        "Notas los ojos de un agente en la gorra y en la placa de plástico."
+      ],
+      "frases_calado": [
+        "«¿De qué comisaría eres tú?». El agente te ha calado: es un disfraz. Te lo quitan y te buscan por suplantar a un agente.",
+        "La agente te mira la placa de plástico y echa mano a la emisora: «Suplantación de agente». Te quitan el disfraz."
+      ],
+      "frases_comisaria": [
+        "En la puerta de la comisaría se conocen todos: te calan el disfraz en el acto. Te lo quitan y te buscan por suplantar a un agente."
+      ],
+      "frases_placa_cuerpo": [
+        "{h:El agente|La agente} lleva la placa en el cinturón. Pulsa Intro junto al cuerpo para cogerla."
+      ],
+      "frases_placa_coger": [
+        "Coges la placa de {h:el agente|la agente} {agente}. Con ella, Intro junto a alguien de la calle o a un coche parado con su conductor. Cuando se descubra que {h:su dueño|su dueña} está muert{o}, la policía irá a por ti en serio: arriba del móvil puedes tirarla."
+      ],
+      "frases_descubierta": [
+        "La emisora no para: han encontrado a {h:el agente|la agente} {agente}, y su placa no estaba. Saben que la llevas tú. Búsqueda especial: unidades de intervención y controles, y no se dejan despistar."
+      ],
+      "frases_visto": [
+        "Alguien se ha fijado demasiado en la placa. La noticia correrá antes."
+      ],
+      "frases_fin_caza": [
+        "La búsqueda especial por la placa se afloja. La de siempre sigue, si te buscan."
+      ],
+      "frases_tirar": [
+        "Tiras la placa a una alcantarilla. Ya no te pueden pillar con ella."
+      ],
+      "frases_tirar_caza": [
+        " La búsqueda especial se afloja; la de siempre sigue."
+      ],
+      "frases_requisa": [
+        "«Policía, necesito su vehículo». {h:El conductor|La conductora} mira la placa, se baja sin rechistar y te deja las llaves puestas.",
+        "Enseñas la placa por la ventanilla. {h:El conductor|La conductora} se baja con las manos a la vista: «Todo suyo, agente»."
+      ],
+      "frases_requisa_duda": [
+        "{h:El conductor|La conductora} mira la placa, te mira a ti y sube la ventanilla: «¿Y el uniforme?». Arranca y se va.",
+        "«Enséñeme otra identificación». No te cree: echa el seguro y se aleja."
+      ],
+      "frases_paso": [
+        "{Quien} se aparta enseguida: «Perdone, agente».",
+        "{Quien} ve la placa y te deja pasar sin una palabra."
+      ],
+      "frases_paso_duda": [
+        "{Quien} mira la placa de arriba abajo y no se mueve: «Eso lo vende cualquiera».",
+        "{Quien} se cruza de brazos: «Usted no es policía»."
+      ],
+      "frases_info": [
+        "{Quien} baja la voz al ver la placa: «{rumor}»",
+        "{Quien} mira a los lados y te cuenta lo que sabe: «{rumor}»"
+      ],
+      "frases_info_nada": [
+        "Por aquí todo está tranquilo, agente. No he visto nada raro.",
+        "Yo no sé nada, de verdad. Pregunte en el bar."
+      ],
+      "frases_info_duda": [
+        "{Quien} retrocede: «No hablo con nadie que no lleve uniforme».",
+        "{Quien} no se fía de la placa y se marcha sin contestar."
+      ],
+      "frases_llama": [
+        " Y saca el móvil para llamar a la policía."
+      ],
+      "frases_policia_reconoce": [
+        "{h:El agente|La agente} mira la placa y se le cambia la cara: «Esta placa era de {agente}». Echa mano al arma.",
+        "«¿De dónde has sacado tú la placa de {agente}?». Te ha reconocido: aquí todos se conocen."
+      ],
+      "frases_detenido": [
+        " Te quitan la placa robada: va a la causa."
+      ],
+      "frases_disfraz_detenido": [
+        " Y se quedan con el disfraz de policía."
+      ],
+      "frases_servidor": [
+        "En un servidor en línea no se puede hacer: la policía la lleva el servidor."
+      ],
+      "quien_h": [
+        "un hombre",
+        "un señor",
+        "un chaval"
+      ],
+      "quien_m": [
+        "una mujer",
+        "una señora",
+        "una chica"
+      ]
+    }
+  ]
+}

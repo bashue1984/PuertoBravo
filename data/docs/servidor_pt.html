@@ -480,6 +480,14 @@ a { color: #9fd0ff; }
 <li>O modo exigente de salvar o jogo não conta: o personagem é salvo pelo servidor.</li>
 <li>Também não existem, e se desligam sozinhos: mudar para a casa do par, a família em perigo, a carona de um conhecido, o carro do par, os sonhos das pessoas, dormir na rua, os contatos da prisão, o preço da proteção, emprestar veículos à gangue, as tarefas para vários, o antigo dono de um estabelecimento e o agente especial da reserva. A duração do dia que cada jogador escolhe não conta: manda o relógio do servidor. Nada disso acrescenta lugares aos mapas, então não é preciso exportar o mundo de novo.</li>
 </ul>
+<h3>O que há de novo na 1.8.4, num servidor</h3>
+<p>Num servidor não é preciso mudar nada: cada jogo sabe o que vale ali e diz isso na ajuda F1 de cada opção.</p>
+<ul>
+<li>A rendição: com a polícia compartilhada, que é a opção <code>policia</code> em <code>si</code>, um jogador procurado pode se render com Shift H. Quem decide é o servidor: é preciso que procurem o jogador, que ele tenha por perto um policial ou uma patrulha do servidor e que não esteja num veículo em movimento. Os policiais param de atirar e vão algemá-lo; se ele se mexer ou atacar, a rendição se rompe e durante um tempo ele não pode se render de novo. Com um servidor anterior continua não havendo rendição.</li>
+<li>Os novos serviços do mecânico: o meio turno, o turno da noite, as horas extras, os serviços avulsos, as chamadas a domicílio e os bicos para os vizinhos são serviços repetíveis, com os limites de <code>encargos_hora</code> e <code>encargo_max</code>, e o máximo que cada um paga vem dos dados do jogo. Para reconhecê-los, o servidor precisa do mundo da 1.8.4, que o primeiro jogador que entra com essa versão traz, com <code>actualizar_mundo</code> como vem.</li>
+<li>O notebook: cada jogador o tem sempre, sem comprá-lo e sem bateria. Não é vendido, porque quem cuida do dinheiro é o servidor.</li>
+<li>Só sem conexão, e se desligam sozinhas num servidor: a prefeitura, o modo construtor, destruir veículos e as novas reações das pessoas atacadas, a polícia que tenta prender nos golpes, a joalheria, as saídas com os filhos e a vida dos filhos adultos.</li>
+</ul>
 <h2 id="dinero">18. Dinheiro dos jogadores: o limite horário e os empregos</h2>
 <p>Com o<code>economia</code>opção definida como<code>si</code>, e é assim que acontece, o servidor monitora o dinheiro de cada jogador para que ninguém possa compensar um jogo hackeado. Gastar é sempre permitido. Ganhar depende de onde vem o dinheiro.</p>
 <h3>O que o servidor aceita sem limite</h3>
@@ -759,6 +767,7 @@ a { color: #9fd0ff; }
 <li><code>pt</code>: Português do Brasil.</li>
 <li><code>ru</code>: Русский.</li>
 <li><code>vi</code>: Tiếng Việt.</li>
+<li><code>zh</code>: 简体中文.</li>
 </ul></li>
 <li>Padrão: <code>auto</code>.</li>
 <li>Precisa de uma reinicialização do servidor.</li>
@@ -1164,7 +1173,7 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Veículos estacionados por jogador: <code>vehiculos_por_jugador</code></h4>
-<p>Quantos veículos cada jogador pode ter estacionados na rua. Quando sobra mais um, o mais antigo desaparece.</p>
+<p>Quantos veículos cada jogador pode ter estacionados na rua. Quando sobra mais um, o mais antigo desaparece. Desde a 1.8.4, o servidor guarda as melhorias da oficina assim que são compradas, e ao entrar de novo cada jogador recupera o mesmo veículo, sem cópias: antes, ao reconectar, ficava uma cópia sem melhorias que contava para este limite e podia fazer sumir veículos de verdade. Para isso é preciso atualizar o servidor e o jogo.</p>
 <ul>
 <li>Um número inteiro entre 1 e 100.</li>
 <li>Padrão: <code>3</code>.</li>

@@ -298,6 +298,7 @@ def test_al_tope_suspension_con_o_sin_curso(robot, datos_de_serie):
     assert p.ingresar_policia() and p.empezar_turno(com)
     for _ in range(AG.AJ.entero("apercibimientos")):
         p.delito(1.2, "robo de vehículo", siempre=True)
+        p.t += AG.AJ("falta_cada") + 1                              # 1.8.4: cada falta, en un lance distinto
     pol = j.policia
     dias = p.cfg["policia_suspension_dias"]
     assert p.es_agente() and not p.de_servicio() and j.puntos_busqueda == 0       # sigues siendo agente, sin servicio y sin delito
@@ -310,6 +311,7 @@ def test_al_tope_suspension_con_o_sin_curso(robot, datos_de_serie):
     p.cfg["policia_tope"] = "curso"
     for _ in range(AG.AJ.entero("apercibimientos")):
         p.delito(1.2, "robo de vehículo", siempre=True)
+        p.t += AG.AJ("falta_cada") + 1                              # 1.8.4: cada falta, en un lance distinto
     assert pol["suspendido_hasta"] == p.dia + (dias + 1) // 2 and pol["curso_pendiente"]
     p.dia += dias
     assert "curso" in p.suspension_motivo() and not p.empezar_turno(com)

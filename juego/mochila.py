@@ -74,15 +74,19 @@ def configurar(datos):
         try:
             CATALOGO[str(o["id"])] = {"id": str(o["id"]), "nombre": str(o["nombre"]), "peso": max(1, int(o.get("peso", 1))),
                                       "valor": max(0, int(o.get("valor", 0))), "donde": [str(x) for x in (o.get("donde") or []) if str(x) in ORIGENES]}
+            if o.get("epoca") not in (None, ""):                 # de qué época es: un año, o «siempre»; sin marca, de hoy (epocas.py, 1.8.4)
+                CATALOGO[str(o["id"])]["epoca"] = o["epoca"]
         except (TypeError, ValueError):
             continue
     if not CATALOGO:
         CATALOGO.update({o["id"]: dict(o) for o in _SERIE})
 
 
-def de(origen):
-    """Uno al azar de los que pueden salir de ese sitio, o None."""
-    lista = [o for o in CATALOGO.values() if origen in o["donde"]]
+def de(origen, epoca=False):
+    """Uno al azar de los que pueden salir de ese sitio, o None. Con `epoca` (un año, o None para hoy), solo los que
+    existen en esa época: en 1929 nadie lleva un móvil (epocas.py, 1.8.4)."""
+    from . import epocas
+    lista = [o for o in CATALOGO.values() if origen in o["donde"] and (epoca is False or epocas.vale_en(o, epoca, "objeto"))]
     return random.choice(lista) if lista else None
 
 
@@ -175,7 +179,7 @@ class Mochila:
         prob = {"atraco": "atraco_prob", "guantera": "guantera_prob", "caido": "caido_prob", "buceo": "buceo_prob"}[origen]
         if random.random() * 100 >= AJ(prob):
             return None
-        o = de(origen)
+        o = de(origen, __import__("juego.epocas", fromlist=["x"]).actual(self))
         if o is None:
             return None
         robado = origen != "buceo"
@@ -198,6 +202,7 @@ class Mochila:
         if x.get("robado"):                                      # en un servidor, lo robado va según lo que venden todos (1.8.3)
             from .social_red import factor_mercado
             mult *= factor_mercado(self, "empenos_robado")
+        mult *= __import__("juego.epocas", fromlist=["x"]).prima_coleccion(self, o, "objeto")      # una pieza de otra época, en el presente: precio de coleccionista (1.8.4)
         return max(1, int(o["valor"] * pct / 100.0 * mult))
 
     def moc_robados(self):
@@ -217,7 +222,7 @@ class Mochila:
         """La policía se queda con lo robado. Devuelve cuántos objetos."""
         n = len(self.moc_robados())
         self.j.mochila = [x for x in self.j.mochila if not x.get("robado")]
-        return n
+        return n + __import__("juego.joyeria", fromlist=["x"]).requisar(self)      # y las joyas robadas del joyero (1.8.4)
 
     # ------------------------------------------------------------------ el armario de casa
     def almacen(self, casa):
@@ -401,6 +406,8 @@ def menu_armario(p, l):
         if int(a.get("dinero", 0)):
             lista.append(Opcion(tr('Sacar el dinero del armario: hay {int} euros').format(int=(int(a['dinero']))), (lambda: mover_dinero(None, False)),
                                 ayuda=tr("Te lo llevas todo encima, donde ya no está a salvo si te atracan o te detienen.")))
+            lista.append(Opcion(tr('Sacar 500 euros: hay {int} euros').format(int=(int(a['dinero']))), (lambda: mover_dinero(500, False)),      # de 500 en 500, como al guardar (1.8.4, foro)
+                                ayuda=tr("Te llevas 500 euros, o lo que quede si hay menos. El resto sigue a salvo en el armario.")))
         for k, x in enumerate(a["objetos"]):
             o = CATALOGO.get(x["id"])
             if o is not None:
@@ -463,7 +470,8 @@ def opciones_empenos(p, l, refrescar):
     for k, x in enumerate(j.mochila):
         o = CATALOGO.get(x["id"])
         if o is not None:
-            lista.append(Opcion(tr('Vender {nombre}, {v}, por {moc_precio} euros').format(nombre=(o['nombre']), v=(tr('robado') if x.get('robado') else tr('encontrado')), moc_precio=(p.moc_precio(x, l))), vender(k),
+            lista.append(Opcion(tr('Vender {nombre}, {v}, por {moc_precio} euros').format(nombre=(o['nombre']), v=(tr('robado') if x.get('robado') else tr('encontrado')), moc_precio=(p.moc_precio(x, l)))
+                                + __import__("juego.epocas", fromlist=["x"]).coleccion_txt(p, o, "objeto"), vender(k),
                                 ayuda=tr("Por lo robado el prestamista paga mucho menos: sabe de dónde viene.")))
     if len(lista) > 1:
         lista.append(Opcion(tr('Vender todo lo de la mochila por {sum} euros').format(sum=(sum(p.moc_precio(x, l) for x in j.mochila))), todo,

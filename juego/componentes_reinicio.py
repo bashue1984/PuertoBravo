@@ -253,6 +253,10 @@ def _archivos(d, carpeta):
                 vistos.add(rel.casefold())
             for rel in [m.filename for m in miembros if not m.is_dir()] + list(c.borra):
                 _rel(rel)
+                from . import edicion_comunidad as E
+                if E.activa():
+                    from . import componentes_comunidad as CC
+                    CC.ruta_permitida(rel, c.tipo)
                 if not any(rel.startswith(prefijo) for prefijo in C.TIPOS[c.tipo]):
                     raise ValueError("Componente fuera de su categoría")
                 if rel.casefold() in nombres and nombres[rel.casefold()] != rel:
@@ -263,8 +267,14 @@ def _archivos(d, carpeta):
     return filas, permitidos
 
 
-def preparar(cuales, progreso=None, cancelado=None, abrir=None):
+def preparar(cuales, progreso=None, cancelado=None, abrir=None, *, _politicas_musica=None):
     from . import actualizador as A, componentes as C
+    from . import edicion_comunidad as E, musica_componentes as MC
+    politicas = MC.leer() if _politicas_musica is None else _politicas_musica
+    if E.activa():
+        cuales = MC.permitidos(cuales, politicas)
+        if not cuales:
+            return None
     if not 0 < len(cuales) <= 128:
         raise ValueError("Número de componentes no válido")
     raiz = _segura(rutas.base())
@@ -288,7 +298,7 @@ def preparar(cuales, progreso=None, cancelado=None, abrir=None):
         os.replace(_fs(archivo), _fs(destino))
         filas.append({"firma": evidencia, "archivo": destino.name})
     d = {"formato": 1, "raiz": str(raiz), "pid": os.getpid(), "identidad": _identidad(os.getpid()),
-         "estado": "preparado", "componentes": filas}
+         "estado": "preparado", "componentes": filas, "musica": politicas}
     _archivos(d, carpeta)  # Todo el paquete es válido antes de pedir el cierre del juego.
     _json(carpeta / "plan.json", d)
     return str(carpeta / "plan.json")
@@ -296,7 +306,18 @@ def preparar(cuales, progreso=None, cancelado=None, abrir=None):
 
 def _salidas(raiz, plan, d):
     from . import componentes as C, actualizador as A
+    from . import edicion_comunidad as E, musica_componentes as MC
     filas, permitidos = _archivos(d, plan.parent)
+    politicas = d.get("musica", {})
+    if E.activa():
+        elegidas = [(c, arc) for c, arc in filas if MC.politica(c, politicas, str(raiz)) != "conservar"]
+        if len(elegidas) != len(filas):
+            permitidos = set()
+            for c, arc in elegidas:
+                with zipfile.ZipFile(_fs(arc)) as z:
+                    permitidos.update(m.filename for m in z.infolist() if not m.is_dir())
+                permitidos.update(c.borra)
+        filas = elegidas
     shadow, backup = _segura(plan.parent / "trabajo"), _segura(plan.parent / "anterior")
     if _stat(shadow) is not None or _stat(backup) is not None:
         raise ValueError("La preparación del componente ya existe")
@@ -314,7 +335,7 @@ def _salidas(raiz, plan, d):
         for c, arc in filas:
             incoming = _segura(plan.parent / ("usar-" + arc.name))
             _reemplazar(arc, incoming, c.sha256)
-            C.instalar(c, _archivo=_fs(incoming))
+            C.instalar(c, _archivo=_fs(incoming), _politicas_musica=politicas, _raiz_politicas=str(raiz))
     finally:
         rutas.DATA, rutas.base, A.carpeta_trabajo = data, base, trabajo
     for basepath, dirs, files in os.walk(_fs(shadow), followlinks=False):
@@ -324,7 +345,7 @@ def _salidas(raiz, plan, d):
                 continue
             rel = _rel(p.relative_to(shadow).as_posix())
             if rel not in targets:
-                if not rel.startswith("data/actualizacion/componentes_conflictos/"):
+                if not rel.startswith(("data/actualizacion/componentes_conflictos/", "data/actualizacion/musica_respaldo/")):
                     raise ValueError("Resultado fuera de las rutas del componente")
                 targets.add(rel)
                 originales[rel] = _sha(raiz / rel)
@@ -427,8 +448,8 @@ def aplicar(plan, esperar=None):
 
 
 def necesita(cuales):
-    from . import actualizador as A
-    return A.puede_instalar() and any(c.tipo == "voces" for c in cuales)
+    from . import actualizador as A, edicion_comunidad as E
+    return A.puede_instalar() and any(c.tipo == "voces" or E.activa() and c.tipo in ("musica", "radio") for c in cuales)
 
 
 def _comando():

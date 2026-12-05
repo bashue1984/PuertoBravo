@@ -54,7 +54,9 @@ def test_los_rivales_del_gimnasio_no_son_delito(robot):
             robot.frames(5)
         robot.saltar_dialogos()
         assert p.j.stats.get(ident) == 1, robot.dicho()
-    assert p.j.puntos_busqueda == 0 and p.j.estrellas == 0 and p.j.ciudadania == prestigio
+    # ni delito ni mancha: lo que cambia es el prestigio que da ganar en un club (issue 96, vida.json: combates, prestigio)
+    gana = sum(float(p.combate_def(i).get("prestigio", 1)) for i in ("boxeo", "mma"))
+    assert p.j.puntos_busqueda == 0 and p.j.estrellas == 0 and abs(p.j.ciudadania - min(100.0, prestigio + gana)) < 1e-6
     assert any(f in robot.dicho() for f in combate.RIVAL_CAE)
     assert not any(o.tipo == "dinero" and o.nombre == "Dinero en el suelo" for o in p.objetos)      # un rival no suelta la cartera
 

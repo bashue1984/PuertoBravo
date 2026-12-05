@@ -70,6 +70,7 @@ def test_en_otro_idioma_las_suyas(monkeypatch, grabadas):
                 assert ruta is None
             else:
                 assert os.path.dirname(ruta) == _carpeta("en"), ruta
-    monkeypatch.setattr(i18n, "actual", lambda: "pl")                    # en polaco no hay grabación: las lee el lector, nunca en español
+    monkeypatch.setattr(i18n, "actual", lambda: "pl")                    # en polaco, las suyas (PR 86); la que falte la lee el lector, nunca en español
     voces.refrescar()
-    assert all(MU.voz_de(r, n) is None for r in MU.RECUERDOS for n in range(len(r["lineas"])))
+    rutas_pl = [MU.voz_de(r, n) for r in MU.RECUERDOS for n in range(len(r["lineas"]))]
+    assert any(rutas_pl) and all(v is None or os.path.dirname(v) == _carpeta("pl") for v in rutas_pl)

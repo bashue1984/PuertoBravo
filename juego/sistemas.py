@@ -32,6 +32,10 @@ EFECTOS = {
     "antibalas": 100.0,    # neumáticos a prueba de balas: los disparos no te revientan una rueda
     "detector": 50.0,      # detector de radares: avisa de la policía cerca; cada nivel alarga el alcance
     "oculto": 30.0,        # compartimento oculto: lo que llevas puede pasar un cacheo; cada nivel, más difícil de encontrar
+    # contra el robo del vehículo aparcado (1.8.4, foro): lo que hace cada una está en robo_vehiculos.py
+    "alarma": 0.0,         # el ladrón suele salir corriendo; con el segundo nivel, te avisa al móvil
+    "inmovilizador": 0.0,  # casi nunca consiguen arrancarlo
+    "localizador": 0.0,    # si te lo roban, sabes dónde está
 }
 _SERIE = (("motor", tr("Motor"), 900, tr("Más velocidad punta y más aceleración. Se oye: el motor suena más agudo.")),
           ("frenos", tr("Frenos"), 500, tr("Frena en menos metros.")),
@@ -216,10 +220,12 @@ def opciones_taller(p, v, Opcion):
             n = nivel(v, cual)
             return tr('Mejorar {lower}: nivel {n} de {niveles}').format(lower=(tr(MEJORAS[cual]['nombre']).lower()), n=(n), niveles=(niveles(cual))) + (tr('. Subir cuesta {precio} euros').format(precio=(precio(v, cual))) if n < niveles(cual) else tr(". Al máximo"))
         return f
-    from . import tuneo
+    from . import robo_vehiculos, tuneo
     ops = []
     for k in MEJORAS:
         if v.modelo.get("vuela") and not MEJORAS[k].get("aeronaves"):         # a un helicóptero, nada de neumáticos ni frenos (foro, 1.7.6)
+            continue
+        if MEJORAS[k]["efecto"] in robo_vehiculos.SEGURIDAD and not robo_vehiculos.activo(p):      # sin robos (o en 1929), ni alarma ni localizador (1.8.4)
             continue
         if MEJORAS[k]["efecto"] in tuneo.ESPECIALES:                           # el claxon se elige de oído, y el nitro se recarga (issue 58)
             ops += tuneo.opciones_taller(p, v, k, Opcion, comprar(k), texto(k))
@@ -513,16 +519,18 @@ class Interior:
     """Recorrer una casa tuya: flechas izquierda y derecha para ir de una habitación a otra, Intro para usarla."""
     pausa_mundo = True
     pared = tr("Pared. No hay más casa por ahí.")
+    botones_mando = __import__("juego.mando", fromlist=["x"]).INTERIOR     # con mando: el móvil, el estado y la hora sin salir (1.8.4)
 
     def ayuda(self):
         return tr("Estás dentro de tu casa. Flechas izquierda y derecha para ir de una habitación a otra, Intro para usar la habitación en la que estás y Escape para salir. "
-                  "Sin salir, la M abre el móvil, la V dice cómo estás y la T la hora.")
+                  "Sin salir, la M abre el móvil, Mayúsculas M el portátil, la V dice cómo estás y la T la hora.")
 
     def __init__(self, p, lugar, acciones):
         self.p, self.app, self.l, self.acciones = p, p.app, lugar, acciones
         self.habitaciones = list(HABITACIONES)
         if int(lugar.get("garaje", 0)):
             self.habitaciones.append((tr("el garaje"), tr('Sitio para {int} vehículos. Huele a gasolina.').format(int=(int(lugar.get('garaje', 0)))), "garaje"))
+        self.habitaciones = __import__("juego.constructor", fromlist=["x"]).habitaciones_casa(p, lugar, self.habitaciones)     # la que construiste: las de su plano (issue 91)
         self.muebles = muebles_de(p.j, lugar)
         for mu in MUEBLES:                                # lo que has comprado se nota al entrar en cada habitación
             if mu[0] in self.muebles:
@@ -562,6 +570,8 @@ class Interior:
             self.app.cerrar(self)
         elif k == pygame.K_F1:
             self.app.decir(self.ayuda(), True)
+        elif k == pygame.K_m and getattr(ev, "mod", 0) & pygame.KMOD_SHIFT:      # el portátil, enchufado en casa (portatil.py, 1.8.4)
+            __import__("juego.portatil", fromlist=["x"]).abrir(self.p, casa=self.l)
         elif k == pygame.K_m:                           # sin salir de casa: el móvil, cómo estás y la hora (issue 29)
             from . import menus_juego
             self.app.son("movil")
@@ -596,6 +606,8 @@ class Interior:
             self.acciones["descansar"]()
         elif que == "garaje":
             self.acciones["garaje"]()
+        else:                                                    # el jardín, la piscina, el cuarto secreto... de una casa construida por ti (constructor.py)
+            __import__("juego.constructor", fromlist=["x"]).usar_estancia(p, self, que)
 
     def _tele(self):
         """Ver la tele un rato, de canal en canal: una hora y algo de ánimo, el doble con un buen sofá."""
@@ -774,7 +786,7 @@ TABLONES = {"tablon_policia": tablon_policia, "tablon_premios": tablon_premios, 
 
 
 def salas_de(lugar):
-    return SALAS.get(getattr(lugar, "tipo", ""))
+    return __import__("juego.constructor", fromlist=["x"]).salas_de(lugar) or SALAS.get(getattr(lugar, "tipo", ""))      # un negocio construido por ti: las de su plano (issue 91)
 
 
 class Local(Interior):
@@ -938,7 +950,11 @@ def sucesos_territorio(p, azar=None):
     if tipo == "ataque" and hasattr(p, "en_tregua") and p.en_tregua(banda):
         return                                                    # tienes una tregua con esa banda: la respeta mientras dure
     if tipo == "ataque":
-        t = azar.choice(j.territorios)
+        from . import epocas                                     # cada banda ataca los barrios de su época: las de hoy no van a 1929 (1.8.4)
+        suyos = [x for x in j.territorios if epocas.epoca_barrio(p, x) == gente.epoca_banda(banda)]
+        if not suyos:
+            return
+        t = azar.choice(suyos)
         nombre = _nombre_barrio(p, t)[0]
         frenado = p.bp_repele(t, banda, azar)                    # los que vigilan o defienden ese barrio (banda_propia.py)
         if frenado:

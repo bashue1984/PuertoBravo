@@ -1,0 +1,200 @@
+{
+  "portatil": [
+    {
+      "id": "general",
+      "precio_variacion_pct": 12,
+      "recompra_pct": 25,
+      "externa_precio": 45,
+      "externa_cargas": 3,
+      "externa_carga_pct": 70,
+      "uso_minutos": 10,
+      "arranque_pct": 1,
+      "suspension_minutos": 180,
+      "aviso_bajo": 20,
+      "aviso_critico": 5,
+      "radio_enchufe": 25,
+      "velocidad_parado": 0.6,
+      "robo_calle_pct": 35,
+      "robo_casa_pct": 30,
+      "perdida_a_menudo": 2,
+      "bateria_larga": 0.5,
+      "bateria_corta": 2,
+      "reparto_portatil": [
+        "propiedades",
+        "estadisticas",
+        "politica_municipal",
+        "barrios",
+        "explorar_el_mapa_con_el_cursor",
+        "exploracion",
+        "tu_carrera",
+        "vida_reputacion_y_consecuencias",
+        "territorios",
+        "habilidades_y_logros",
+        "acrobacias_medallas_y_buceo",
+        "encargos_y_oficios",
+        "mercado_negro",
+        "la_calle_y_la_policia",
+        "lo_que_se_de_la_gente",
+        "diario",
+        "tu_diario_personal",
+        "jugar_con_amigos",
+        "loteria",
+        "el_atletico_bravo",
+        "diario_de_puerto_bravo",
+        "cronica_de_puerto_bravo",
+        "el_tiempo_las_estaciones_y_las_fiestas",
+        "el_agua",
+        "la_alcaldia",
+        "mecanico_a_domicilio_y_chapuzas"
+      ],
+      "reparto_movil": [
+        "objetivo_actual",
+        "volver_al_objetivo",
+        "agenda",
+        "lugares_y_gps",
+        "marcadores_personales",
+        "donde_esta_mi_vehiculo",
+        "mis_vehiculos",
+        "tu_perro",
+        "tus_conocidos",
+        "abandonar_la_mision_en_curso",
+        "pedir_comida_a_domicilio",
+        "brava_cita_la_aplicacion_de_citas",
+        "el_muelle_la_red_social",
+        "vida_social",
+        "vida_sentimental"
+      ],
+      "solo_movil": [
+        "llamar_al_112_emergencias",
+        "servicios"
+      ],
+      "tipos_enchufe": [
+        "hotel",
+        "comida",
+        "taberna",
+        "estacion",
+        "aeropuerto",
+        "academia",
+        "biblioteca",
+        "universidad",
+        "pizzeria"
+      ],
+      "frases_abrir": [
+        "Levantas la tapa del portátil. La pantalla se enciende con un resplandor suave.",
+        "Abres el portátil y el teclado se ilumina."
+      ],
+      "frases_parar": [
+        "Te paras a un lado de la acera y abres el portátil.",
+        "Te apartas un momento del paso de la gente y sacas el portátil."
+      ],
+      "frases_sentarte": [
+        "Te sientas en {lugar} y enchufas el portátil.",
+        "Buscas una mesa libre en {lugar}, te sientas y lo enchufas."
+      ],
+      "frases_casa": [
+        "Lo enchufas en casa: carga mientras lo usas."
+      ],
+      "frases_vehiculo": [
+        "Con el vehículo parado, apoyas el portátil en el volante."
+      ],
+      "frases_sin_bateria": [
+        "El portátil se queda sin batería y se apaga. Cárgalo en casa, en un sitio con enchufe o con una batería externa."
+      ],
+      "frases_bateria_baja": [
+        "Aviso del portátil: batería al {pct} por ciento."
+      ],
+      "frases_robo_calle": [
+        "Además, se han llevado tu portátil, {modelo}."
+      ],
+      "frases_robo_casa": [
+        "Y tu portátil, {modelo}, que estaba enchufado en casa."
+      ],
+      "frases_compra": [
+        "Te llevas {modelo} con su cargador, en su caja. Mayúsculas M lo abre."
+      ],
+      "frases_recompra": [
+        "Te descuentan {euros} euros por el viejo, que se queda en la tienda."
+      ]
+    }
+  ],
+  "modelos_portatil": [
+    {
+      "id": "reacondicionado",
+      "nombre": "un portátil reacondicionado",
+      "desc": "De segunda mano, revisado y con garantía de la tienda. La batería ya está gastada y carga despacio.",
+      "precio": 190,
+      "autonomia_horas": 3.5,
+      "carga_minutos": 180
+    },
+    {
+      "id": "teclea_14",
+      "nombre": "un Teclea 14",
+      "desc": "Sencillo y resistente, para lo de todos los días. Su batería aguanta una jornada corta.",
+      "precio": 349,
+      "autonomia_horas": 7,
+      "carga_minutos": 150
+    },
+    {
+      "id": "brisa_13",
+      "nombre": "un Brisa 13 ultraligero",
+      "desc": "Fino, silencioso y con la batería que más dura: casi un día y medio de uso normal.",
+      "precio": 899,
+      "autonomia_horas": 14,
+      "carga_minutos": 120
+    },
+    {
+      "id": "faro_pro_15",
+      "nombre": "un Faro Pro 15",
+      "desc": "Para trabajar: pantalla grande, buen teclado y carga rápida.",
+      "precio": 1290,
+      "autonomia_horas": 10,
+      "carga_minutos": 100
+    },
+    {
+      "id": "tormenta_16",
+      "nombre": "un Tormenta 16 para jugar",
+      "desc": "Potente y ruidoso, con los ventiladores a tope. Se come la batería en pocas horas.",
+      "precio": 1690,
+      "autonomia_horas": 4,
+      "carga_minutos": 110
+    }
+  ],
+  "tiendas_portatil": [
+    {
+      "id": "bazar",
+      "modelos": [
+        "reacondicionado",
+        "teclea_14",
+        "brisa_13",
+        "faro_pro_15",
+        "tormenta_16"
+      ],
+      "externa": true
+    },
+    {
+      "id": "tienda_centro",
+      "modelos": [
+        "teclea_14",
+        "brisa_13"
+      ],
+      "externa": true
+    },
+    {
+      "id": "tienda_playa",
+      "modelos": [
+        "reacondicionado",
+        "teclea_14"
+      ],
+      "externa": true
+    },
+    {
+      "id": "sl_super",
+      "modelos": [
+        "teclea_14",
+        "brisa_13",
+        "faro_pro_15"
+      ],
+      "externa": true
+    }
+  ]
+}

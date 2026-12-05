@@ -131,20 +131,20 @@ def test_dispararle_al_que_no_ha_huido_se_avisa_y_se_apunta(robot, datos_de_seri
     assert a["fase"] in ("parado", "actuar") and a["excesos"] == 1       # pararle a golpes sin que huyera es un exceso: se apunta al cerrar el aviso
 
 
-def test_a_pie_la_h_le_da_el_alto_si_va_despacio(robot, datos_de_serie):
+def test_a_pie_la_p_le_da_el_alto_si_va_despacio(robot, datos_de_serie):
     p, pat, a, v = _turno_temerario(robot)
     p.salir_vehiculo(forzado=True)
     j = p.j
     # va deprisa: no te oye, y se dice qué hacer
     v.vel = 14.0
     j.x, j.y = p.mundo.punto_libre(v.x + 6, v.y)
-    robot.tecla(pygame.K_h)
+    robot.tecla(pygame.K_p)
     assert a["fase"] == "seguir" and any(f in robot.app.voz.registro[-1] for f in AG.AJ.lista("frases_demasiado_deprisa"))
     # parado en un semáforo: te ve y para
     v.vel, v.vel_obj = 0.0, 0.0
     j.x, j.y = p.mundo.punto_libre(v.x + 6, v.y)
     p.t_alto = -99.0
-    robot.tecla(pygame.K_h)
+    robot.tecla(pygame.K_p)
     assert a["fase"] == "parado" and any(f in _todo(robot) for f in AG.AJ.lista("frases_alto_pie_para"))
     j.x, j.y = p.mundo.punto_libre(v.x + 3, v.y)
     robot.tecla(pygame.K_RETURN)
@@ -158,7 +158,7 @@ def test_a_pie_si_no_obedece_huye(robot, datos_de_serie):
     p.salir_vehiculo(forzado=True)
     v.vel, v.vel_obj = 2.0, 0.0
     p.j.x, p.j.y = p.mundo.punto_libre(v.x + 6, v.y)
-    robot.tecla(pygame.K_h)
+    robot.tecla(pygame.K_p)
     assert a.get("huyo") and not v.no_embestir
 
 

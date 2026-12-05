@@ -12,13 +12,13 @@ def c(k, e, t="texto", ayuda="", **kw):
     return d
 
 
-_ENTEROS = {"secreto_prob", "voz_prob_siempre", "momento_cada", "huecos", "quitar_animo", "quitar_estres", "crisis", "aviso", "cada_seg",
+_ENTEROS = {"secreto_prob", "voz_prob_siempre", "momento_cada", "huecos", "quitar_animo", "quitar_estres", "crisis", "aviso", "cada_seg", "pelea_propia_seg",
             "crisis_dias", "habito_veces", "tras_crisis", "temblor_prob", "temblor_dias", "insomnio_prob", "insomnio_dias", "insomnio_sueno",
             "sangre_fria_prob", "sangre_fria_dias", "animo_dia_alto", "terapia_precio", "terapia_alivio", "max_entradas", "n_gustos",
             "n_disgustos", "descubrir_prob", "anio_dias", "disgusto_afinidad", "felicitar_afinidad", "felicitar_amistad", "chispa_afinidad",
             "frenazo_afinidad", "temas_cita", "visible", "comentario_prob", "trato_pct", "policia_prob", "sangre_umbral", "gastada",
             "lavanderia_precio", "edad_inicial", "edad_azar", "despacio_dias", "normal_dias", "madura", "mayor", "anciano", "notario_precio",
-            "duelo_dias", "relevo_estres", "seguidores_fans", "seguidores_prensa", "cada_min", "prob", "seguidores_foto", "prensa_prob",
+            "duelo_dias", "relevo_estres", "relevo_salud_max", "relevo_animo", "seguidores_fans", "seguidores_prensa", "cada_min", "prob", "seguidores_foto", "prensa_prob",
             "barro_cantidad"}
 
 # clave: (etiqueta, ayuda, mínimo, máximo)
@@ -30,6 +30,7 @@ _NUM = {
     "huecos": (tr("Pensamientos que caben a la vez"), "", 1, 20),
     "quitar_animo": (tr("Ánimo que cuesta quitar un pensamiento"), "", 0, 100),
     "quitar_estres": (tr("Estrés que da quitar un pensamiento"), "", 0, 100),
+    "pelea_propia_seg": (tr("Segundos tras tu último ataque en que un tiroteo cuenta como tuyo"), tr("Pasado ese rato sin atacar, si se oyen disparos, solo huyes: las voces dicen sus frases de huida, no las de tiroteo."), 0, 600),
     # el estrés
     "crisis": (tr("Estrés con el que llega una crisis"), tr("De 0 a 100."), 1, 100),
     "aviso": (tr("Estrés desde el que se oye el latido y se avisa"), tr("De 0 a 100."), 1, 100),
@@ -97,6 +98,13 @@ _NUM = {
     "herencia_habilidad": (tr("Parte de las habilidades que hereda quien sigue"), tr("0,5 es la mitad."), 0, 1),
     "duelo_dias": (tr("Días de duelo"), "", 0, 60), "duelo_animo": (tr("Ánimo que quita el duelo cada día"), "", 0, 100),
     "relevo_estres": (tr("Estrés con el que empieza quien sigue"), "", 0, 100),
+    "relevo_salud_max": (tr("Salud con la que empieza quien sigue"), tr("Es su propia salud: no la de quien murió."), 1, 1000),
+    "relevo_animo": (tr("Ánimo con el que empieza quien sigue, antes del duelo"), "", 0, 100),
+    "relevo_peso": (tr("Peso de quien sigue a los 18 años"), tr("Si sus datos no traen su aspecto. De 0 a 100, como el peso del cuerpo."), 0, 100),
+    "relevo_peso_anio": (tr("Peso de más por cada año desde los 18"), "", 0, 10),
+    "relevo_forma": (tr("Forma de quien sigue a los 18 años"), tr("Si sus datos no traen su aspecto. De 0 a 100, como la forma del cuerpo."), 0, 100),
+    "relevo_forma_anio": (tr("Forma de menos por cada año desde los 18"), "", 0, 10),
+    "relevo_cuerpo_azar": (tr("Peso y forma de más o de menos al azar"), "", 0, 50),
     # los fans
     "seguidores_fans": (tr("Seguidores desde los que te paran por la calle"), "", 0, 10000000),
     "seguidores_prensa": (tr("Seguidores desde los que salen titulares de tus citas"), "", 0, 10000000),
@@ -114,7 +122,7 @@ _LISTAS = {
 _HUECOS = {"frases_surge": "{nombre}", "frases_empieza": "{nombre}, {dias}", "frases_madura": "{nombre}, {ventaja}, {lastre}", "frases_quitar": "{nombre}",
            "frases_habito": "{nombre}, {ventaja}, {lastre}", "frases_pareja": "{pareja}", "frases_hijos": "{hijo}", "frases_tiros": "{n}",
            "frases_dinero": "{euros}", "frases_cita": "{quien}", "frases_duelo": "{difunto}", "frases_relevo": "{difunto}, {n}",
-           "frases_gusta": "{n}, {cosa}", "frases_disgusta": "{n}, {cosa}", "frases_lectura": "{difunto}", "frases_fin": "{difunto}",
+           "frases_gusta": "{n}, {cosa}", "frases_disgusta": "{n}, {cosa}", "frases_lectura": "{difunto}", "frases_fin": "{difunto}", "frases_fin_elegido": "{difunto}",
            "frases_duelo_pareja": "{n}, {difunto}", "frases_cumple": "{edad}", "frases_titular": "{tu}, {n}, {plan}"}
 
 
@@ -178,7 +186,8 @@ ESQUEMAS = {
         c("resultado", tr("Lo que pasa al usar la respuesta"), "textos", tr("Una por línea. Huecos: {n} y {o} de la otra persona."), grupo=tr("Frases")),
         c("frases_charla", tr("Lo que susurra al notarlo"), "textos", tr("Una por línea. Huecos: {n} y {o} de la otra persona."), grupo=tr("Frases")),
         c("frases_policia", tr("Con la policía detrás"), "textos", tr("Vacío, no habla."), grupo=tr("Frases")),
-        c("frases_pelea", tr("En un tiroteo"), "textos", grupo=tr("Frases")),
+        c("frases_pelea", tr("En un tiroteo en el que has atacado"), "textos", tr("Cuando disparas tú o has atacado hace poco."), grupo=tr("Frases")),
+        c("frases_huida", tr("En un tiroteo del que solo huyes"), "textos", tr("Cuando se oyen disparos y tú no has atacado: huyes, o vas con quien te lleva mientras os disparan."), grupo=tr("Frases")),
         c("frases_cita", tr("En una cita"), "textos", grupo=tr("Frases")),
         c("frases_hijos", tr("Con tus hijos"), "textos", grupo=tr("Frases")),
         c("frases_crisis", tr("En una crisis de estrés"), "textos", grupo=tr("Frases"))]},

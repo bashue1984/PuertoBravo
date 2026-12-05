@@ -33,7 +33,8 @@ def helipuerto(p, l):
         app.son("error")
         app.decir(tr("El piloto no despega con la policía buscándote."), True)
         return
-    destinos = [h for h in p.lugares.values() if h.tipo in ("helipuerto", "aeropuerto") and h.id != l.id and h.mapa != p.mundo.id]
+    from . import epocas                                         # el helicóptero no vuela a otra época (1.8.4)
+    destinos = [h for h in p.lugares.values() if h.tipo in ("helipuerto", "aeropuerto") and h.id != l.id and h.mapa != p.mundo.id and epocas.de_aqui(p, h)]
     if not volando:
         con_heli = {h.mapa for h in destinos if h.tipo == "helipuerto"}
         # de pasajero, el helicóptero va a los helipuertos y, donde no hay, a la pista del aeródromo del pueblo
@@ -291,11 +292,14 @@ def protectora(p, l):
     app = p.app
     j = p.j
 
-    def adoptar(nombre):
+    from . import perros
+
+    def adoptar(nombre, rz=None):
         def f():
             if p.pagar(p.precio("adoptar_perro", 200)):
                 j.perro = nombre
                 j.perro_hambre, j.perro_confianza = 0.0, 100.0
+                perros.al_adoptar(p, (rz or perros.RAZAS[0])["id"])          # su raza, y sin adiestrar (1.8.4, foro)
                 p.crear_perro()
                 _volver_al_juego(p)
                 p.son("ladrido")
@@ -311,17 +315,27 @@ def protectora(p, l):
         j.perro = ""
         j.perro_en_casa = False
         j.perro_hambre, j.perro_confianza = 0.0, 100.0
+        j.perro_raza, j.perro_adiestra = "", {}
         app.cerrar()
         app.decir(tr('Dejas a {nombre} en la protectora. Aquí lo cuidarán bien.').format(nombre=(nombre)), True)
     pienso = __import__("juego.menus_juego", fromlist=["x"])._comprar_objeto(p, "pienso")
     if j.perro:
         ops = [Opcion(lambda: p.perro_txt(), ayuda=tr("Dónde está tu perro, cuánta hambre tiene y cuánto confía en ti.")), pienso,
                Opcion(tr('Cómo está y qué necesita {perro}').format(perro=(j.perro)), lambda: menu_perro(p),
-                      ayuda=tr("Abre el menú de tu perro: acariciarlo, darle de comer, mandarlo a buscar o mandarlo a casa.")),
+                      ayuda=tr("Abre el menú de tu perro: acariciarlo, darle de comer, adiestrarlo, mandarlo a buscar o mandarlo a casa.")),
+               Opcion(lambda: tr('Clase con el adiestrador: {precio} euros. {perro} está {nivel}').format(precio=perros.AJ.entero("clase_precio"), perro=j.perro, nivel=perros.nivel_txt(p)),
+                      lambda: perros.adiestrar(p, clase=True),
+                      ayuda=tr("Una hora en la pista de la protectora con el adiestrador: enseña bastante más que una sesión tuya. Los perros listos aprenden antes. "
+                               "Con un adiestramiento de {n}, un perro guardián sabe atacar a quien te agrede.").format(n=perros.AJ.entero("nivel_atacar"))),
                Opcion(tr('Dejar a {perro} en la protectora').format(perro=(j.perro)), dejar,
                       ayuda=tr("Te despides de tu perro para siempre y se queda aquí. No te devuelven el donativo. Luego puedes adoptar otro."))]
     else:
-        ops = [Opcion(tr('Adoptar a {n}: {precio} euros de donativo').format(n=(n), precio=(p.precio('adoptar_perro', 200))), adoptar(n), ayuda=tr("Un perro te acompaña a todas partes, avisa de los enemigos y encuentra objetos por el olfato.")) for n in random.sample(NOMBRES_PERRO, min(4, len(NOMBRES_PERRO)))]
+        ops = []
+        for n in random.sample(NOMBRES_PERRO, min(4, len(NOMBRES_PERRO))):
+            rz = perros.sortear_raza()
+            ops.append(Opcion(tr('Adoptar a {n}, {raza}: {precio} euros de donativo').format(n=n, raza=rz.get("nombre", ""), precio=p.precio('adoptar_perro', 200)), adoptar(n, rz),
+                              ayuda=str(rz.get("desc", "")) + " " + perros.raza_txt(rz) + " " +
+                              tr("Un perro te acompaña a todas partes, avisa de los enemigos y encuentra objetos por el olfato. Si es guardián y lo adiestras, te defiende de quien te agrede.")))
     app.abrir(Menu(app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(j.dinero)), ops))
 
 
@@ -351,7 +365,22 @@ def menu_perro(p):
         if p.perro() is None:
             return [Opcion(tr('{perro} no está aquí ahora mismo: vuelve contigo en cuanto pises tierra').format(perro=(j.perro)),
                            ayuda=tr("Mientras no esté a tu lado no puedes acariciarlo, darle de comer ni mandarlo a buscar."))]
-        return [Opcion(p.perro_txt(), ayuda=tr("Con hambre avisa gimiendo, y sin fuerzas no busca. Si te tiene miedo, te sigue de lejos y no avisa de los enemigos ni busca.")),
+        from . import perros
+        defensa = []
+        if perros.defensa_activa(p):                             # la orden de atacar a quien te agrede (1.8.4, foro)
+            if perros.atacando(p):
+                defensa.append(Opcion(tr("Quieto, ven aquí"), volver_y(lambda: perros.quieto(p)), ayuda=tr("Deja de atacar y vuelve a tu lado.")))
+            else:
+                defensa.append(Opcion(tr("Ataca a quien me está agrediendo"), volver_y(lambda: perros.ordenar_ataque(p)),
+                                      ayuda=tr("Se lanza contra quien te ataca, cerca de ti: le muerde según su fuerza, corre según su velocidad y le entorpece al disparar. "
+                                               "A alguien de la calle solo lo derriba y lo espanta. Nunca va contra la policía. Hace falta un perro guardián, o la opción en todos los perros, "
+                                               "un adiestramiento de {n} y que se fíe de ti; si no, te dice qué le falta.").format(n=perros.AJ.entero("nivel_atacar"))))
+        return [Opcion(p.perro_txt(), ayuda=tr("Con hambre avisa gimiendo, y sin fuerzas no busca. Si te tiene miedo, te sigue de lejos y no avisa de los enemigos ni busca."))] + defensa + [
+                Opcion(lambda: tr("Raza: {raza}").format(raza=perros.raza_txt(perros.raza(p))), ayuda=str(perros.raza(p).get("desc", "")) + " " +
+                       tr("La fuerza decide lo que muerde; la velocidad, lo que corre; la inteligencia, lo que aprende en cada sesión; la lealtad, lo poco que necesita fiarse de ti para lanzarse; y la protección, si es guardián.")),
+                Opcion(lambda: tr("Adiestrar: {nivel}, {n} de 100").format(nivel=perros.nivel_txt(p), n=int(perros.nivel(p))), lambda: (perros.adiestrar(p), m.refrescar(False)),
+                       ayuda=tr("Una sesión de una hora repasando las órdenes, {s} al día como mucho. Le sube un poco la confianza. Con un adiestramiento de {n} aprende a atacar a quien te agrede. "
+                                "En la protectora, el adiestrador da clases que enseñan más.").format(s=perros.AJ.entero("sesiones_dia"), n=perros.AJ.entero("nivel_atacar"))),
                 Opcion(tr("Acariciar"), lambda: (p.acariciar_perro(), m.refrescar(False)), ayuda=tr("Le sube la confianza poco a poco. Si le has hecho daño, así hacéis las paces.")),
                 Opcion(lambda: tr('Dar de comer: te quedan {get} raciones de pienso').format(get=(j.objetos.get('pienso', 0))), lambda: (p.alimentar_perro(), m.refrescar(False)),
                        ayuda=tr("Una ración le quita el hambre de casi un día y le sube mucho la confianza. El pienso se compra en la protectora de animales y en las tiendas.")),
@@ -746,7 +775,7 @@ def territorios(p):
 
 # ======================================================================== mando
 def opciones_mando(app):
-    from .mando import ACCIONES, COMBINAR, ORDEN_BOTONES
+    from .mando import ACCIONES, COMBINAR, NOMENCLATURAS, ORDEN_BOTONES
     md = app.mando
     cfg = app.cfg
 
@@ -791,13 +820,21 @@ def opciones_mando(app):
     def ayuda_mando():
         app.abrir(Menu(app, tr("Qué hace cada botón del mando"), [Opcion(t, ayuda=tr("Un botón y lo que hace. Se cambia en Reasignar, en el menú del mando.")) for t in md.lineas_ayuda()]))
 
-    def tipo(d):
-        md.tipo = "ps" if md.tipo == "xbox" else "xbox"
+    def tipo(d):                                             # la nomenclatura de los botones (1.8.4): automática, Xbox, PlayStation, Nintendo o por posición
+        from .config import OPCIONES
+        ops = OPCIONES["mando_nombres"]
+        actual = cfg["mando_nombres"] if cfg["mando_nombres"] in ops else "auto"
+        cfg["mando_nombres"] = ops[(ops.index(actual) + (d or 1)) % len(ops)]
     estado = (lambda: tr('Mando conectado: {nombre}').format(nombre=(md.nombre)) if md.ctrl is not None else tr("No hay ningún mando conectado. Conéctalo por cable o Bluetooth y se detecta solo"))
     app.abrir(Menu(app, tr("Mando"), [
         Opcion(estado, ayuda=tr("Si hay un mando conectado y cuál es. Se detecta solo al conectarlo, sin salir del juego.")),
         Opcion(tr("Qué hace cada botón"), ayuda_mando, ayuda=tr("La lista de lo que hace cada botón a pie, al volante y en los menús, con tu asignación de ahora.")),
-        Opcion(lambda: tr('Nombres de los botones: {v}').format(v=(tr('PlayStation') if md.tipo == 'ps' else tr('Xbox'))), ajuste=tipo, ayuda=tr("Se detecta solo al conectar el mando, pero puedes cambiarlo a mano.")),
+        Opcion(lambda: tr('Nombres de los botones del mando: {v}').format(v=NOMENCLATURAS.get(cfg["mando_nombres"], NOMENCLATURAS["auto"])), ajuste=tipo,
+               ayuda=tr("Cómo dice el juego los botones del mando, en lo que cuenta, en las ayudas y en las listas de botones. Automático, el de serie, usa los nombres del mando que se detecta: "
+                        "Xbox o PlayStation. Xbox: A, B, X e Y. PlayStation: Equis, Círculo, Cuadrado y Triángulo. Nintendo: las mismas letras que Xbox en otro sitio, la B abajo, la A a la derecha, "
+                        "la Y a la izquierda y la X arriba. Por posición, que vale para cualquier mando: botón de acción inferior, derecho, izquierdo y superior; botones superiores izquierdo y derecho; "
+                        "gatillos, palancas, cruceta y los botones de menú y de vista o compartir. Solo cambia el nombre: cada botón sigue haciendo lo mismo según dónde está. "
+                        "Izquierda y derecha pasan de una a otra.")),
         Opcion(lambda: tr('Decir los botones del mando en lugar de las teclas: {v}').format(v=(tr('sí') if cfg['mando_textos'] else tr('no'))),
                ajuste=lambda d: cfg.__setitem__("mando_textos", not cfg["mando_textos"]),
                ayuda=tr("Con un mando conectado, lo que el juego cuenta mientras juegas y lo que explican los tutoriales y las escenas nombra el botón que hace cada cosa: "

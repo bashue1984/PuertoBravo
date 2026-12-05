@@ -599,7 +599,8 @@ class Tactica:
             return ""
         cand = [l for l in self.mundo.lugares.values() if l.tipo in merc["asalto_en"] and l.id not in self.j.propiedades]
         if not cand:
-            cand = [l for l in self.lugares.values() if l.tipo in merc["asalto_en"] and l.id not in self.j.propiedades]
+            from . import epocas                                 # de tu época: no te mandan a un almacén de 1929 (1.8.4)
+            cand = [l for l in self.lugares.values() if l.tipo in merc["asalto_en"] and l.id not in self.j.propiedades and epocas.de_aqui(self, l)]
         if not cand:
             self.app.son("error")
             return tr("Nadie sabe decirte quién la guarda.")

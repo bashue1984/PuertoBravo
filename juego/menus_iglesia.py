@@ -165,13 +165,10 @@ class Ceremonia:
 
     def ayuda(self):
         from . import ayuda as A
-        t = ". ".join(f"{tecla}: {que}" for tecla, que in A.TECLAS_CEREMONIA) + "."
         mando = getattr(self.app, "mando", None)
-        if mando is not None and mando.habla_botones():
-            t += " " + tr("Con el mando: {a}, Intro; {b}, Escape; {x}, el Tabulador; {y}, la N; y {back}, esta ayuda.").format(
-                a=mando.boton_pantalla(pygame.K_RETURN, "Intro"), b=mando.boton_pantalla(pygame.K_ESCAPE, "Escape"), x=mando.boton_pantalla(pygame.K_TAB, "Tabulador"),
-                y=mando.boton_pantalla(pygame.K_n, "N"), back=mando.boton_pantalla(pygame.K_F1, "F1"))
-        return t
+        if mando is not None:                                    # con mando, cada tecla dicha con su botón (1.8.4)
+            return mando.lineas_teclas(A.TECLAS_CEREMONIA, __import__("juego.mando", fromlist=["x"]).PANTALLA)
+        return ". ".join(f"{tecla}: {que}" for tecla, que in A.TECLAS_CEREMONIA) + "."
 
     def _cerrar(self):
         self.acabado = True

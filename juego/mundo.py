@@ -118,7 +118,9 @@ SECCIONES_JUSTICIA = ("justicia", "cargos_justicia", "abogados", "jueces", "juzg
 # El oficio de mecánico y tu taller (talleres.json, talleres.py, issue 72): los números y las frases, los talleres del mapa, las
 # averías y los trabajos, las herramientas, las piezas, los clientes, las máquinas y las tareas de entre coches
 SECCIONES_TALLERES = ("talleres", "talleres_mapa", "averias_taller", "herramientas_taller", "piezas_taller", "clientes_taller", "maquinas_taller", "tareas_taller",
-                      "talleres_en_linea")
+                      "talleres_en_linea",
+                      # y desde la 1.8.4 (issue 89, mecanico_mas.py): medio turno, noche, horas extra, trabajos sueltos, a domicilio, chapuzas y tu caja
+                      "mecanico_mas", "llamadas_mecanico", "chapuzas_mecanico", "caja_mecanico")
 # Información táctica y mercado negro (tactica.json, tactica.py, 1.8.1): los números y las frases, lo que se ve dentro de los coches
 # aparcados, las mercancías y los contactos de los encargos de suministro y lo que se paga en cada barrio
 SECCIONES_TACTICA = ("tactica", "a_la_vista", "mercancias", "contactos_suministro", "mercado_barrios")
@@ -128,13 +130,14 @@ SECCIONES_BANDA_PROPIA = ("banda_propia", "rangos_banda", "sedes_banda")
 # barbas, los tatuajes y sus zonas, los estudios, la tele, la consola, los sucesos, la red social, las citas y los trabajos a dos
 SECCIONES_VIDA_PROT = ("vida_protagonista", "peinados", "barbas", "cuidados", "tatuajes", "zonas_tatuaje", "estudios_imagen", "canales_tele", "programas_tele",
                        "preguntas_concurso", "juegos_consola", "sucesos_vida", "publicaciones_red", "perfiles_citas", "trabajos_juntos",
-                       "mascotas", "mascotas_perdidas")
+                       "mascotas", "mascotas_perdidas", "perro_adiestrado", "razas_perro")
 # Las mejoras del foro de la 1.8.2 (mejoras_foro.json): ceder un negocio (ceder.py), los guardias que reaccionan al robo
 # (robo_guardias.py) y la separación y el divorcio, con los regímenes del matrimonio y los abogados (divorcio.py)
 SECCIONES_MEJORAS = ("ceder_negocio", "robo_guardias", "separacion", "regimenes_matrimonio", "abogados_divorcio")
 # Las mejoras del foro de la 1.8.3 (foro_183.json): sacar a los tuyos detenidos (detenidos.py), el astillero y sus mejoras
-# (astillero.py), el teatro y los conciertos con sus salas y su cartelera (espectaculos.py) y la funeraria (funeraria.py)
-SECCIONES_FORO_183 = ("detenidos_banda", "astillero", "mejoras_barco", "espectaculos", "salas_espectaculo", "funciones", "funeraria")
+# (astillero.py), el teatro y los conciertos con sus salas y su cartelera (espectaculos.py) y la funeraria (funeraria.py);
+# desde la 1.8.4, también las épocas: lo que llevas al cruzar a otra época, lo que dice la gente y los coleccionistas (epocas.py)
+SECCIONES_FORO_183 = ("detenidos_banda", "astillero", "mejoras_barco", "espectaculos", "salas_espectaculo", "funciones", "funeraria", "epocas")
 # Cansarse al correr, caerse de la moto y las puertas de los pasajeros (aliento_motos.json, 1.8.3): aliento.py, motos.py y pasajeros.py
 SECCIONES_ALIENTO_MOTOS = ("aliento", "caidas_moto", "puertas_pasajeros")
 # Las ayudas de accesibilidad de la 1.8.3 (accesibilidad.json, accesibilidad.py): los números y las frases de la velocidad del
@@ -162,7 +165,8 @@ SECCIONES_CRIMEN_MEMORIA = ("testigos_corren", "rivales", "apodos_rival", "clase
 # crónica, sus hitos y los títulos de una vida, el clima, los tiempos, las estaciones de la ciudad y las fiestas con fecha
 # (mundo_cuenta.py, narrador.py, periodico.py, cronica.py, clima.py y fiestas.py)
 SECCIONES_MUNDO_CUENTA = ("narrador_sucesos", "narradores", "periodico_diario", "titulares_diario", "blancos_prensa", "tertulia_radio",
-                          "llamadas_tertulia", "cronica", "hitos_cronica", "titulos_vida", "clima", "tiempos", "estaciones_ciudad", "fiestas_calendario")
+                          "llamadas_tertulia", "cronica", "hitos_cronica", "titulos_vida", "clima", "tiempos", "estaciones_ciudad", "fiestas_calendario",
+                          "nochevieja", "guiones_nochevieja")
 # El poder en la ciudad (poder.json, 1.8.3): los secretos y favores de los poderosos (sus números y frases, las personas
 # con sus secretos y relevos, los caracteres y los favores) y la política municipal (sus números y frases, los programas
 # de los candidatos y las ordenanzas del pleno) (poder.py y politica.py)
@@ -185,13 +189,45 @@ SECCIONES_MUDANZA = ("mudanza", "viviendas_pareja", "normas_casa")
 # Tu familia en peligro (familia_peligro.json, 1.8.3, issue 83): los números, las frases, los motivos, los sitios de entrega y
 # los escondites, y los avisos de la escalada (familia_peligro.py)
 SECCIONES_FAMILIA_PELIGRO = ("familia_peligro", "avisos_familia")
+# Las salidas en familia y la vida de los hijos adultos (familia_vida.json, 1.8.4, issue 96; familia_vida.py)
+SECCIONES_FAMILIA_VIDA = ("familia_vida", "planes_hijos", "sucesos_salida", "crianza_hijos", "ocupaciones_hijo", "parejas_hijo", "problemas_hijo",
+                          "consejos_hijo", "contactos_hijo")
 # La vida social del foro (social_foro.json, 1.8.3): que te lleve alguien que conoces, el coche de tu pareja, los sueños de
 # la gente (y su catálogo), dormir en la calle (y los sitios) y tus contactos de la cárcel (social_foro.py y sus módulos)
 SECCIONES_SOCIAL_FORO = ("llevar_conocido", "coche_pareja", "suenos_gente", "suenos", "dormir_calle", "sitios_dormir", "contactos_carcel")
 # Tu banda y tu placa, lo del foro (foro_banda.json, 1.8.3): el precio de la protección, prestar vehículos, tareas a varios,
 # el antiguo dueño de los locales, la reserva de la policía, los avisos que suben y la duración del día (foro_banda.py)
 SECCIONES_FORO_BANDA = ("proteccion_barrios", "niveles_proteccion", "prestamo_vehiculos", "clases_prestamo", "localidades_prestamo", "tareas_grupo",
-                        "antiguo_dueno", "caracteres_dueno", "reserva_policia", "encargos_especiales", "avisos_progreso", "duracion_dia")
+                        "antiguo_dueno", "caracteres_dueno", "reserva_policia", "encargos_especiales", "avisos_progreso", "duracion_dia",
+                        "robo_vehiculos", "barrios_robo", "aparcamientos_vigilados", "policia_bandas")      # 1.8.4: te roban el vehículo y, de agente, las bandas (robo_vehiculos.py, policia_bandas.py)
+# La joyería, el oro y las piedras preciosas (joyeria.json, 1.8.4, foro): los números y las frases, los materiales que salen
+# de la mina y las piezas que se compran, se encargan y se hacen en el taller (joyeria.py)
+SECCIONES_JOYERIA = ("joyeria", "materiales_joyeria", "piezas_joyeria")
+# El modo constructor (constructor.json, 1.8.4, issue 91): los números y las frases, las parcelas, las oficinas, los almacenes y
+# las obras, los edificios, las estancias, las fases de la obra, los materiales, las constructoras, las averías, los vehículos
+# de carga y los planos hechos (constructor.py). Sus lugares se ponen en los mapas al jugar: fuera de la huella del servidor
+SECCIONES_CONSTRUCTOR = ("constructor", "parcelas_constructor", "lugares_constructor", "edificios_constructor", "estancias_constructor", "fases_obra",
+                         "materiales_constructor", "constructoras", "averias_constructor", "vehiculos_carga", "planos_constructor")
+# Ser alcalde o alcaldesa (alcaldia.json, 1.8.4, issue 87): los números y las frases, las localidades, los grupos de vecinos,
+# las promesas, el presupuesto, las ordenanzas, las obras, las crisis, los asuntos, la corrupción, los delitos, las preguntas
+# de la prensa y los sitios de los mítines (alcaldia.py)
+SECCIONES_ALCALDIA = ("alcaldia", "localidades_alcaldia", "grupos_alcaldia", "promesas_alcaldia", "partidas_alcaldia", "ordenanzas_alcaldia", "obras_alcaldia",
+                      "crisis_alcaldia", "asuntos_alcaldia", "corrupcion_alcaldia", "delitos_alcaldia", "preguntas_alcaldia", "escenarios_alcaldia")
+# La policía en los golpes (policia_golpes.json, 1.8.4, issue 90): el cerco, el negociador, los medios para detenerte, cuándo
+# disparan a matar y el castigo (policia_golpes.py)
+SECCIONES_POLICIA_GOLPES = ("policia_golpes", "suplantacion")    # y el disfraz de policía y la placa de un agente muerto (suplantacion.py, 1.8.4, foro)
+# El arte de crear caos (caos.json, 1.8.4, issue 92): los números y las frases de golpear y destrozar vehículos y atacar a
+# la gente de la calle, con sus consecuencias (caos.py)
+SECCIONES_CAOS = ("caos",)
+# El ordenador portátil (portatil.json, 1.8.4): los números, las frases y el reparto de las aplicaciones, los modelos y las
+# tiendas que los venden (portatil.py)
+SECCIONES_PORTATIL = ("portatil", "modelos_portatil", "tiendas_portatil")
+# La vida de cada día (vida_cotidiana.json, 1.8.4, foro): cómo se entera tu pareja (pareja_se_entera.py), el café contra el
+# sueño (cafeina.py) y vender una casa tuya (venta_casa.py)
+SECCIONES_VIDA_COTIDIANA = ("pareja_se_entera", "cafeina", "venta_casa")
+# El trato con tus inquilinos (inquilinos.json, 1.8.4, foro): los números y las frases, las formas de ser, los perfiles y
+# los sucesos al llamar a la puerta de una casa tuya alquilada (inquilinos_trato.py)
+SECCIONES_INQUILINOS = ("inquilinos_trato", "personalidades_inquilino", "perfiles_inquilino", "sucesos_inquilino")
 # La mente y la vida que sigue (mente_vida.json, 1.8.3): las voces interiores y los pensamientos, el estrés y cómo afrontarlo,
 # el diario, los gustos y los cumpleaños, la ropa que se mancha y el olor, envejecer y el testamento, y los fans (mente.py y vida_sigue.py)
 SECCIONES_MENTE_VIDA = ("mente", "voces_interiores", "pensamientos", "estres", "afrontar_estres", "diario", "gustos", "temas_gustos",
@@ -571,6 +607,13 @@ def cargar_datos(con_mods=True, traducir=True):
         v = fpe.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
     try:
+        fvi = _leer_json(os.path.join(rutas.DATOS, "familia_vida.json"))
+    except (OSError, ValueError):
+        fvi = {}                                               # unos datos antiguos, sin el archivo: las salidas y los hijos adultos valen lo de serie
+    for clave in SECCIONES_FAMILIA_VIDA:
+        v = fvi.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
         sfo = _leer_json(os.path.join(rutas.DATOS, "social_foro.json"))
     except (OSError, ValueError):
         sfo = {}                                               # unos datos antiguos, sin el archivo: la vida social del foro vale lo de serie
@@ -584,6 +627,66 @@ def cargar_datos(con_mods=True, traducir=True):
     for clave in SECCIONES_FORO_BANDA:
         v = fba.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        joy = _leer_json(os.path.join(rutas.DATOS, "joyeria.json"))
+    except (OSError, ValueError):
+        joy = {}                                               # unos datos antiguos, sin el archivo: la joyería vale lo de serie
+    for clave in SECCIONES_JOYERIA:
+        v = joy.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        cons = _leer_json(os.path.join(rutas.DATOS, "constructor.json"))
+    except (OSError, ValueError):
+        cons = {}                                              # unos datos antiguos, sin el archivo: el modo constructor vale lo de serie
+    for clave in SECCIONES_CONSTRUCTOR:
+        v = cons.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        alc = _leer_json(os.path.join(rutas.DATOS, "alcaldia.json"))
+    except (OSError, ValueError):
+        alc = {}                                               # unos datos antiguos, sin el archivo: la alcaldía vale lo de serie
+    for clave in SECCIONES_ALCALDIA:
+        v = alc.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        pgo = _leer_json(os.path.join(rutas.DATOS, "policia_golpes.json"))
+    except (OSError, ValueError):
+        pgo = {}                                               # unos datos antiguos, sin el archivo: la policía en los golpes vale lo de serie
+    for clave in SECCIONES_POLICIA_GOLPES:
+        v = pgo.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        cao = _leer_json(os.path.join(rutas.DATOS, "caos.json"))
+    except (OSError, ValueError):
+        cao = {}                                               # unos datos antiguos, sin el archivo: el caos vale lo de serie
+    for clave in SECCIONES_CAOS:
+        v = cao.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        pta = _leer_json(os.path.join(rutas.DATOS, "portatil.json"))
+    except (OSError, ValueError):
+        pta = {}                                               # unos datos antiguos, sin el archivo: el portátil vale lo de serie
+    for clave in SECCIONES_PORTATIL:
+        v = pta.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        vco = _leer_json(os.path.join(rutas.DATOS, "vida_cotidiana.json"))
+    except (OSError, ValueError):
+        vco = {}                                               # unos datos antiguos, sin el archivo: la pareja, el café y la venta de casas valen lo de serie
+    for clave in SECCIONES_VIDA_COTIDIANA:
+        v = vco.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        inq = _leer_json(os.path.join(rutas.DATOS, "inquilinos.json"))
+    except (OSError, ValueError):
+        inq = {}                                               # unos datos antiguos, sin el archivo: el trato con los inquilinos vale lo de serie
+    for clave in SECCIONES_INQUILINOS:
+        v = inq.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    # Las joyerías solo se juegan sin conexión (en un servidor no hay joyería): fuera de la huella del mundo, que no cambia
+    # para los jugadores de la 1.8.3, y de lo que se manda al servidor (1.8.4)
+    _fuera = d["solo_sin_conexion"].setdefault("lugares", [])
+    _fuera += [str(l["id"]) for l in d["ciudad"].get("lugares", []) if isinstance(l, dict) and l.get("tipo") == "joyeria" and l.get("id") and str(l["id"]) not in _fuera]
     try:
         mesa =_leer_json(os.path.join(rutas.DATOS, "ocio_mesa.json"))
     except (OSError, ValueError):
@@ -657,7 +760,7 @@ def cargar_datos(con_mods=True, traducir=True):
                 apuntar_sin_conexion(d, mod)
             for nuevo in mod.get("gente", []) if isinstance(mod.get("gente", []), list) else []:      # las listas de la gente se suman, o se sustituyen si el mod lo pide
                 d["gente"] = [gente.fusionar_gente(d["gente"][0] if d["gente"] else {}, nuevo)]
-            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA:
+            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS:
                 for nuevo in mod.get(clave, []):
                     lista = d[clave]
                     ident = nuevo.get("id")
@@ -771,6 +874,7 @@ def configurar_modulos(d):
     from . import ceder, divorcio, robo_guardias               # noqa: F401  (las mejoras del foro de la 1.8.2: apuntan sus ajustes al cargarse)
     from . import trucos                                       # noqa: F401  (apunta sus ajustes al cargarse)
     from . import astillero, detenidos, espectaculos, funeraria      # noqa: F401  (las mejoras del foro de la 1.8.3: apuntan sus ajustes al cargarse)
+    from . import epocas                                       # noqa: F401  (las épocas, 1.8.4: apunta sus ajustes al cargarse)
     from . import aliento, motos, pasajeros                    # noqa: F401  (cansarse al correr, caerse de la moto y las puertas: apuntan sus ajustes al cargarse)
     from . import accesibilidad                                # la velocidad del juego, el tiempo de más y los reflejos (1.8.3): apunta sus ajustes al cargarse
     from . import amenazas, orientacion, volante               # noqa: F401  (la orientación, el volante y el combate de oído de la 1.8.3: apuntan sus ajustes al cargarse)
@@ -781,6 +885,14 @@ def configurar_modulos(d):
     from . import agente, ajustes, alquiler, atracos, bolsa, capo, compra, contratos, convivencia, dependiente, desguace, domicilio, encuentros, escolta, honrado, locales, mochila, necesidades, ocio, pactos, persecucion, reacciones, recompensas, reconquista, vestuario      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
     from . import defensa                                      # noqa: F401  (el gas pimienta: apunta sus ajustes al cargarse)
     from . import golpes_oficios                               # noqa: F401  (golpes, oficios y encargos, 1.8.3: sus módulos apuntan sus ajustes al cargarse)
+    from . import joyeria                                      # noqa: F401  (la joyería, 1.8.4: apunta sus ajustes al cargarse)
+    from . import constructor                                  # noqa: F401  (el modo constructor, 1.8.4, issue 91: apunta sus ajustes al cargarse)
+    from . import alcaldia                                     # noqa: F401  (ser alcalde o alcaldesa, 1.8.4, issue 87: apunta sus ajustes al cargarse)
+    from . import policia_golpes                               # noqa: F401  (la policía en los golpes, 1.8.4, issue 90: apunta sus ajustes al cargarse)
+    from . import suplantacion                                 # noqa: F401  (el disfraz de policía y la placa robada, 1.8.4, foro: apunta sus ajustes al cargarse)
+    from . import caos                                         # noqa: F401  (el caos, 1.8.4, issue 92: apunta sus ajustes al cargarse)
+    from . import inquilinos_trato                             # noqa: F401  (el trato con tus inquilinos, 1.8.4, foro: apunta sus ajustes al cargarse)
+    from . import portatil                                     # noqa: F401  (el ordenador portátil, 1.8.4: apunta sus ajustes al cargarse)
     from . import social_red                                   # noqa: F401  (la calle entre jugadores en un servidor, 1.8.3: apunta sus ajustes al cargarse)
     from . import familia_peligro                              # noqa: F401  (tu familia en peligro, issue 83: apunta sus ajustes al cargarse)
     from . import llevar_conocido, coche_pareja, suenos, dormir_calle, contactos_carcel      # noqa: F401  (la vida social del foro, 1.8.3: apuntan sus ajustes al cargarse)
@@ -810,14 +922,22 @@ def configurar_modulos(d):
     baja_vision.configurar(d)
     from . import mascotas
     mascotas.configurar(d)                                     # las mascotas que se pueden perder (1.8.3, issue 82)
+    from . import perros
+    perros.configurar(d)                                       # las razas de perro y su adiestramiento (1.8.4, foro)
     from . import mudanza
     mudanza.configurar(d)                                      # mudarte a casa de tu pareja: números, frases, viviendas y normas (1.8.3, issue 83)
     from . import familia_peligro
     familia_peligro.configurar(d)                              # los avisos de la escalada cuando tu familia está en peligro (1.8.3, issue 83)
+    from . import familia_vida
+    familia_vida.configurar(d)                                 # las salidas en familia y la vida de los hijos adultos (1.8.4, issue 96)
     suenos.configurar(d)                                       # los sueños de la gente (1.8.3, social_foro.json)
     dormir_calle.configurar(d)                                 # los sitios donde se duerme en la calle (1.8.3, social_foro.json)
     contactos_carcel.configurar(d)                             # lo que cuenta cada preso de su vida fuera (1.8.3, justicia.json)
     social_red.configurar(d)                                   # las frases de las notas, los artículos de la lonja, el mercado y los sucesos (1.8.3)
+    joyeria.configurar(d)                                      # los materiales de la mina y las piezas de la joyería (1.8.4)
+    constructor.configurar(d)                                  # las parcelas, las oficinas, los edificios, las estancias, la obra y los planos (1.8.4, issue 91)
+    from . import alcaldia
+    alcaldia.configurar(d)                                     # las localidades, promesas, obras, crisis y demás de la alcaldía (1.8.4, issue 87)
     golpes_oficios.configurar(d)                               # puntos, planes, uniformes, rivales, grabaciones, casos, sitios, recados, rituales, asignaturas y pilotos (1.8.3)
     from . import mente, vida_sigue
     mente.configurar(d)                                        # las voces interiores, los pensamientos y las formas de afrontar el estrés (1.8.3)
@@ -1003,7 +1123,12 @@ class Mundo:
         self.trafico = int(c.get("trafico", 7))
         self.peatones = int(c.get("peatones", 7))
         self.policia = bool(c.get("policia", True))
-        self.epoca = c.get("epoca") or None          # el año de una localidad de otro tiempo (New Calder, 1929): no se llega volando, solo por sus salidas
+        try:
+            self.epoca = int(c.get("epoca") or 0) or None
+        except (TypeError, ValueError):
+            self.epoca = None
+        # self.epoca: el año de una localidad de otro tiempo (New Calder, 1929): no se llega volando, solo por sus salidas
+        self.guia_llegada = str(c.get("guia_llegada") or "")      # lo que el diario cuenta al llegar a otra época: qué se puede hacer allí (epocas.py, 1.8.4)
         self.sucesos = [] if c.get("sin_sucesos") else c.get("sucesos") if isinstance(c.get("sucesos"), list) else None    # los sucesos callejeros que admite; None, todos
         self.nombre_objeto = c.get("nombre_objeto", tr("Cinta de casete"))
         self.nombre = c["nombre"]

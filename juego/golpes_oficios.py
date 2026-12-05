@@ -219,4 +219,4 @@ def opciones(lista_p, si_no, D):
                 tr("En cada punto de una carrera ilegal puede aparecer la policía: suena la sirena y te busca. Con normal, que es lo de serie, la probabilidad de los datos; "
                    "con mucho, el doble; con poco, menos de la mitad. " + SERVIDOR),
                 depende=D("carreras_ilegales", cuando=lambda c: c["carreras_ilegales"] != "nunca")),
-    ]
+    ] + __import__("juego.joyeria", fromlist=["x"]).opciones(lista_p, si_no, D)      # la joyería, el oro y las piedras preciosas (1.8.4, foro)

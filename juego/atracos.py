@@ -160,6 +160,7 @@ class Atracos:
                   {"tipo": "policia", "nivel": nivel, "texto": tr("¡Alguien ha avisado a la policía! Despístala para quedarte lo de la caja.")}]
         m = {"id": "atraco_local", "titulo": tr('Atraco a {nombre}').format(nombre=(l.nombre)), "lugar": l.id, "contador": "atracos_con_guardia" if caja["enemigos"] else "atracos_preparados",
              "pasos": pasos, "recompensa": {"dinero": botin}}
+        __import__("juego.joyeria", fromlist=["x"]).preparar_atraco(self, l, m)      # una joyería: guardias según su seguridad y las piezas de las vitrinas (1.8.4)
         if golpe:
             self.golpe_adaptar(m, l, golpe)
         self._empezar_repetible(m)

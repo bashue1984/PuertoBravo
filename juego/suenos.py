@@ -27,6 +27,7 @@ AJ = Ajustes("suenos_gente", {
     "afinidad_minima": 25, "orgullo_base": 30, "orgullo_afinidad": 50, "orgullo_pareja": 25, "orgullo_facil": 0.4, "orgullo_dificil": 1.6,
     "ahorro_dia_pct": 1.0, "afinidad_cumplir": 20, "afinidad_ayuda": 8, "animo_cumplir": 10, "prestigio_cumplir": 2, "rechazo_dias": 1,
     "nuevo_lento": 30, "nuevo_normal": 12, "nuevo_rapido": 4, "invita_animo": 4,
+    "plazo_min": 2, "plazo_max": 4, "plazo_semana": 7,
 }, {
     "frases_sueno": [tr("{n} te cuenta que su sueño es {sueno}. Ya tiene ahorrado {ahorro} de {total} euros.")],
     "frases_acepta_dinero": [tr("{n} mira el dinero y luego a ti. Se le humedecen los ojos: «No sé qué decir. Gracias.»")],
@@ -39,8 +40,13 @@ AJ = Ajustes("suenos_gente", {
     "frases_local": [tr("{n} te ve entrar en {local} y viene a abrazarte: «¡Mira quién está aquí! Esta corre de mi cuenta.»")],
     "frases_nuevo": [tr("{n} te cuenta, con brillo en los ojos, que ya tiene otro sueño: {sueno}.")],
     "frases_ya_hoy": [tr("Ya habéis hablado hoy de su sueño. Dale tiempo.")],
+    # desde lejos, por el móvil, y cuando el sueño pagado tarda unos días en cumplirse (1.8.4, issue 85)
+    "frases_acepta_lejos": [tr("Le haces una transferencia a {n}. Al rato te llama, con la voz rota: «No sé qué decir. Gracias.»")],
+    "frases_rechaza_lejos": [tr("{n} te devuelve la transferencia con un mensaje: «No. Esto lo quiero conseguir yo, ¿entiendes?»")],
+    "frases_en_camino": [tr("Con esto, {n} ya tiene todo lo que necesita para {sueno}. Le quedan unos días de papeleo y preparativos; cuando esté, te lo cuenta.")],
+    "frases_cumplido_lejos": [tr("Te llega un mensaje de {n}: su sueño, {sueno}, ya es de verdad. «Sin ti no lo habría conseguido. La próxima vez que nos veamos, te debo un abrazo.»")],
 }, cero=("orgullo_base", "orgullo_afinidad", "orgullo_pareja", "ahorro_dia_pct", "afinidad_cumplir", "afinidad_ayuda", "animo_cumplir", "prestigio_cumplir",
-         "rechazo_dias", "invita_animo", "afinidad_minima"))
+         "rechazo_dias", "invita_animo", "afinidad_minima", "plazo_min", "plazo_max", "plazo_semana"))
 
 TIPOS = ("dinero", "negocio", "vehiculo", "estudios", "viaje")
 
@@ -121,6 +127,7 @@ class Suenos:
         e.setdefault("nuevo_dia", None)      # el día en que tendrá otro sueño
         e.setdefault("rechazo", -999)
         e.setdefault("empezado", False)
+        e.setdefault("cumple_dia", None)     # pagado del todo: el día en que se cumple (1.8.4)
         return e
 
     def sn_actual(self, pers):
@@ -164,6 +171,10 @@ class Suenos:
             return " ".join(partes) or tr("Ahora mismo no te ha contado ningún sueño.")
         if not self.sn_conoce(pers["id"]):
             return " ".join(partes + [tr("Aún no hay tanta confianza como para que te cuente sus sueños.")])
+        if e.get("cumple_dia") is not None:
+            partes.append(tr("Su sueño: {sueno}. Ya tiene todo el dinero y lo está preparando: se cumple en {d}.").format(
+                sueno=s["nombre"], d=tr("1 día") if int(e["cumple_dia"]) - self.dia <= 1 else tr("{n} días").format(n=int(e["cumple_dia"]) - self.dia)))
+            return " ".join(partes)
         partes.append(tr("Su sueño: {sueno}. Lleva ahorrado {ahorro} de {total} euros.").format(sueno=s["nombre"], ahorro=int(e["ahorro"]), total=s["dinero"]))
         return " ".join(partes)
 
@@ -178,15 +189,33 @@ class Suenos:
         o = max(0.0, o) * {"facil": AJ("orgullo_facil"), "dificil": AJ("orgullo_dificil")}.get(self.cfg["suenos_orgullo"], 1.0)
         return max(0.0, min(95.0, o * (0.5 + max(0.0, min(1.0, fraccion)))))
 
-    def _sn_decide(self, pers, fraccion):
+    def _sn_decide(self, pers, fraccion, lejos=False):
         """¿Acepta? Si no, lo dice y no se puede insistir hasta otro día."""
         e = self.sn(pers["id"])
         if self.dia - int(e["rechazo"]) < AJ.entero("rechazo_dias") and AJ.entero("rechazo_dias"):
             return False, frase("frases_ya_hoy", pers)
         if random.random() * 100 < self.sn_orgullo(pers, fraccion):
             e["rechazo"] = self.dia
-            return False, frase("frases_rechaza", pers)
+            return False, frase("frases_rechaza_lejos" if lejos else "frases_rechaza", pers)
         return True, ""
+
+    def sn_juntos(self, pers):
+        """¿Estáis juntos de verdad? Si no, lo que se narra es por el móvil (1.8.4, issue 85)."""
+        from . import encuentros
+        try:
+            return encuentros.juntos(self, pers)
+        except Exception:
+            return False
+
+    def sn_plazo(self):
+        """Los días que tarda en cumplirse un sueño pagado del todo: 0, al momento (Opciones, 1.8.4)."""
+        v = self.cfg["suenos_plazo"]
+        if v == "al_momento":
+            return 0
+        if v == "una_semana":
+            return max(1, AJ.entero("plazo_semana"))
+        lo, hi = AJ.entero("plazo_min"), AJ.entero("plazo_max")
+        return max(1, random.randint(min(lo, hi), max(lo, hi)))
 
     def sn_dar_dinero(self, pers, euros):
         """Le das dinero para su sueño. Devuelve (hecho, frase)."""
@@ -198,7 +227,8 @@ class Suenos:
         if self.j.dinero < euros:
             self.app.son("error")
             return False, tr("No llevas tanto dinero encima: hacen falta {e} euros.").format(e=euros)
-        ok, t = self._sn_decide(pers, euros / float(s["dinero"]))
+        lejos = not self.sn_juntos(pers)
+        ok, t = self._sn_decide(pers, euros / float(s["dinero"]), lejos)
         if not ok:
             return False, t
         self.j.dinero -= euros
@@ -208,9 +238,14 @@ class Suenos:
         self.son("sueno_ayuda", cat="interfaz")
         if AJ("afinidad_ayuda"):
             self.sumar_afinidad(pers["id"], max(1, int(round(AJ("afinidad_ayuda") * euros / float(s["dinero"])))))
-        t = frase("frases_acepta_dinero", pers)
+        t = frase("frases_acepta_lejos" if lejos else "frases_acepta_dinero", pers)
         if e["ahorro"] >= s["dinero"]:
-            t += " " + self._sn_cumplir(pers, s, tu=True)
+            dias = self.sn_plazo()
+            if dias:                                  # pagado del todo: lo prepara unos días y te lo cuenta (1.8.4, issue 85)
+                e["cumple_dia"] = self.dia + dias
+                t += " " + frase("frases_en_camino", pers, sueno=s["nombre"])
+            else:
+                t += " " + self._sn_cumplir(pers, s, tu=True, lejos=lejos)
         return True, t
 
     def sn_negocios_tuyos(self, s):
@@ -285,9 +320,10 @@ class Suenos:
         self.son("coche_prestado", cat="interfaz")
         return True, frase("frases_vehiculo", pers, coche=coche) + " " + self._sn_cumplir(pers, s, tu=True, coche=coche)
 
-    def _sn_cumplir(self, pers, s, tu=False, local=None, coche=None):
-        """Se cumple su sueño. Devuelve la frase."""
+    def _sn_cumplir(self, pers, s, tu=False, local=None, coche=None, lejos=False):
+        """Se cumple su sueño. Devuelve la frase: con lejos, la de su mensaje al móvil."""
         e = self.sn(pers["id"])
+        e["cumple_dia"] = None
         e["cumplidos"].append({"id": s["id"], "dia": self.dia, "local": local, "coche": coche, "tu": bool(tu or e.get("ayudado"))})
         e["actual"], e["ahorro"], e["ayudado"] = None, 0.0, False
         dias = {"lento": AJ("nuevo_lento"), "rapido": AJ("nuevo_rapido")}.get(self.cfg["suenos_nuevos"], AJ("nuevo_normal"))
@@ -303,6 +339,8 @@ class Suenos:
                 self.cambiar_animo(AJ.entero("animo_cumplir"))
             if AJ("prestigio_cumplir") and hasattr(self, "cambiar_ciudadania"):
                 self.cambiar_ciudadania(AJ("prestigio_cumplir"))
+            if lejos:
+                return frase("frases_cumplido_lejos", pers, Sueno=s["cumplido"], sueno=s["nombre"])
             return frase("frases_cumplido", pers, sueno=s["nombre"])
         return frase("frases_cumplido_solo", pers, Sueno=s["cumplido"], sueno=s["nombre"])
 
@@ -331,6 +369,12 @@ class Suenos:
                 continue
             s = self.sn_actual(pers)
             if s is None:
+                continue
+            if e.get("cumple_dia") is not None:            # lo pagaste tú: llega el día y te escribe (1.8.4)
+                if self.dia >= int(e["cumple_dia"]):
+                    t = self._sn_cumplir(pers, s, tu=True, lejos=True)
+                    self.son("movil", cat="interfaz", vol=0.5)
+                    self.decir(t)
                 continue
             e["ahorro"] = float(e["ahorro"]) + s["dinero"] * AJ("ahorro_dia_pct") / 100.0 * random.uniform(0.5, 1.5)
             if e["ahorro"] >= s["dinero"]:

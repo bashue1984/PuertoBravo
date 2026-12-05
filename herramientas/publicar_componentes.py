@@ -163,10 +163,13 @@ def definir_extra():
                 origen = os.path.normpath(os.path.join(base, a["carpeta"]))
                 if not os.path.isdir(origen):
                     raise SystemExit(f"{spec['id']}: falta la carpeta {origen}")
-                for n in sorted(os.listdir(origen)):
-                    rel = a["destino"].rstrip("/") + "/" + n
-                    ORIGEN[rel] = os.path.join(origen, n)
-                    arch.append(rel)
+                for dirpath, dirs, ficheros in os.walk(origen):          # con sus subcarpetas (las tomas de un pack)
+                    dirs.sort()
+                    sub = os.path.relpath(dirpath, origen).replace("\\", "/")
+                    for n in sorted(ficheros):
+                        rel = a["destino"].rstrip("/") + "/" + (n if sub == "." else sub + "/" + n)
+                        ORIGEN[rel] = os.path.join(dirpath, n)
+                        arch.append(rel)
                 continue
             origen = os.path.normpath(os.path.join(base, a["origen"]))
             if not os.path.exists(origen):
@@ -301,9 +304,16 @@ def main(args):
     estado = json.load(open(ESTADO, encoding="utf-8")) if os.path.exists(ESTADO) else {}
     comps = definir()
     de_serie = {c[0] for c in comps}
+    mismo = {c.replace("-", "_"): c for c in de_serie}      # «mod-new-calder» y «mod-new_calder» son el mismo (1.8.4, issue 85)
     for extra in definir_extra():
+        if extra[0] not in de_serie and extra[0].replace("-", "_") in mismo:
+            print(f"{extra[0]}: es {mismo[extra[0].replace('-', '_')]}, que viene con el juego; cambia su id en su componente.json.")
+            EXTRAS.discard(extra[0])
+            continue
         if extra[0] in de_serie:                     # la compilación ya lo trae (El Diablo desde la 1.7.4): vale el de serie
             EXTRAS.discard(extra[0])
+            for a in extra[3]:                       # sus archivos salen de la compilación, no del componente extra, que puede
+                ORIGEN.pop(a, None)                  # ir ya por la versión siguiente (New Calder de la 1.8.4 con la 1.8.3 publicada)
             print(f"{extra[0]}: viene con el juego; se publica el de la compilación, con sus voces y sus textos en los de cada idioma.")
             continue
         comps.append(extra)

@@ -1,0 +1,25 @@
+PuertoBravo cheats - ambient music reference
+
+Place direct audio files in these exact subfolders of data/musica:
+menu, exploracion, noche, mar, tension.
+Files in the root or deeper arbitrary folders are not part of these playlists.
+
+Accepted filename extensions: .wav, .ogg, .flac, .mp3 (case-insensitive).
+The installed SoundFile decoder must support the actual encoding inside the file.
+Mono/stereo audio is resampled to 44.1 kHz. Use distinct filename stems to avoid
+internal sound-name collisions. A piece must contain more than 0.05 seconds of audio.
+The ambient loader reads at most 300 seconds per file. Music is randomized and,
+where possible, the immediately previous piece is not repeated.
+
+Preserve the _originales.txt files. Their presence prevents default regeneration;
+their text is not a parsed playlist. A category with no usable audio can still use
+generated fallback music. To silence music, use the Sound and music options rather
+than deleting files. Restart the game after changing ambient tracks.
+
+No M3U, PLS, JSON playlist, streaming-URL or ID3 naming syntax is implemented here.
+This text file is documentation; the audio scanner ignores it.
+
+Options > Updates > Music updates defaults to preserving the entire folder.
+Only signed music from the PuertoBravo cheats channel can update this folder.
+Update keeps local edits; Replace backs up previously managed files before changing
+them. Unknown private additions are retained. See docs/music-updates.md.

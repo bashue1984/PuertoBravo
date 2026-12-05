@@ -11,6 +11,7 @@ def mapa():
     return {
         "id": MAPA, "tipo": "ciudad", "nombre": "New Calder", "epoca": 1929, "transporte": False, "trafico": 5, "peatones": 7,
         "nombre_objeto": "Disco de pizarra",
+        "guia_llegada": GUIA_LLEGADA,
         "avenidas": ["Avenida del Calder", "Avenida Whitcombe", "Avenida de San Rocco", "Avenida Halstead", "Avenida del Ayuntamiento",
                      "Avenida Marlowe", "Avenida de los Astilleros", "Avenida Ashford", "Avenida del Faro", "Camino de Gull Point"],
         "calles": ["Calle del Hielo", "Calle de las Barricas", "Calle Delancey Norte", "Calle del Mercado", "Calle de los Emigrantes",
@@ -175,6 +176,10 @@ def lugares_ciudad():
               "donde se presta dinero a quien no tiene.", sonido="lugar_bar"),
         lugar("nc_plaza_bravos", "Plazuela de los Bravos", "monumento", P(1, 4, 36, 36),
               "Una plazuela con una fuente de hierro que los emigrantes pagaron entre todos. Tiene grabado el escudo de Puerto Bravo.", fuente=True, sonido="lugar_fuente"),
+        lugar("nc_cuarto_ugarte", "Tu cuarto en la Casa de Huéspedes Ugarte", "casa", L(0, 3, "E"),
+              "Un cuarto pequeño en el tercer piso de la pensión de Remedios, con una cama de hierro, un lavamanos, un baúl para tus cosas y una ventana "
+              "que da a la calle de los Emigrantes. Remedios te lo deja por poco a los de Puerto Bravo: aquí puedes dormir, guardar lo tuyo y la partida.",
+              precio=300, requiere="nc01", sonido="lugar_casa"),
         lugar("nc_casa_bravos", "Cuarto en la calle de los Emigrantes", "casa", L(0, 4, "E"),
               "Una habitación con balcón y cocina de carbón, encima de una tienda de ultramarinos españoles. Barata y con cochera en el patio.", precio=2800, garaje=1),
         lugar("nc_casa_comidas", "Casa de Comidas La Coruñesa", "comida", L(2, 5, "S"),
@@ -251,10 +256,33 @@ def lugares_fuera():
 
 # ======================================================================================== bandos, armas y coches
 def bandas():
+    """Los tres bandos son de 1929 («epoca»): solo pelean por los barrios de New Calder, y las bandas de hoy no vienen aquí."""
     return [
-        {"id": "nc_varrone", "nombre": VARRONE, "tipos": ["nc_varrone", "nc_varrone_duro"], "refuerzo": "nc_varrone_duro"},
-        {"id": "nc_scarano", "nombre": SCARANO, "tipos": ["nc_scarano", "nc_scarano_duro"], "refuerzo": "nc_scarano_duro"},
-        {"id": "nc_kinnane", "nombre": KINNANE, "tipos": ["nc_kinnane", "nc_estibador"], "refuerzo": "nc_estibador"},
+        {"id": "nc_varrone", "nombre": VARRONE, "tipos": ["nc_varrone", "nc_varrone_duro"], "refuerzo": "nc_varrone_duro", "epoca": 1929},
+        {"id": "nc_scarano", "nombre": SCARANO, "tipos": ["nc_scarano", "nc_scarano_duro"], "refuerzo": "nc_scarano_duro", "epoca": 1929},
+        {"id": "nc_kinnane", "nombre": KINNANE, "tipos": ["nc_kinnane", "nc_estibador"], "refuerzo": "nc_estibador", "epoca": 1929},
+    ]
+
+
+# Lo que el diario cuenta al llegar a New Calder (opción «Al llegar a otra época, el diario te dice qué puedes hacer»)
+GUIA_LLEGADA = ("Lo que se puede hacer en New Calder. La historia del diario sigue con Remedios Ugarte, en su Casa de Huéspedes del Barrio de los Bravos: "
+                "ella te da los primeros encargos, y después las familias te buscan a ti. Para dormir y guardar tus cosas, Remedios te deja un cuarto en su "
+                "pensión cuando la ayudes con el vapor; hay también cuartos y casas en venta, y el Hotel Marlowe para pasar una noche. Para ganarte la vida: "
+                "la Oficina de colocación del puerto, la camioneta de la leche y el camión del hielo, las carreras de los contrabandistas y el casino de Gull Point. "
+                "Los barrios son de la Familia Varrone, la Familia Scarano y Los de Kinnane, y se pueden conquistar. Lo que encuentres aquí es de 1929: en el "
+                "presente, un coleccionista lo paga bien. Para volver al presente, ve a la salida «El diario de 1929: volver al presente».")
+
+
+def objetos_valor():
+    """Lo que se encuentra en 1929 al atracar, en la guantera o en el bolsillo de alguien. Solo sale en 1929, y en el presente vale más."""
+    return [
+        {"id": "nc_reloj_bolsillo", "nombre": "un reloj de bolsillo de plata", "peso": 1, "valor": 140, "donde": ["atraco", "caido"], "epoca": 1929},
+        {"id": "nc_petaca", "nombre": "una petaca de plata con ron de contrabando", "peso": 1, "valor": 60, "donde": ["atraco", "guantera"], "epoca": 1929},
+        {"id": "nc_pitillera", "nombre": "una pitillera de plata grabada", "peso": 1, "valor": 90, "donde": ["atraco", "caido"], "epoca": 1929},
+        {"id": "nc_alfiler", "nombre": "un alfiler de corbata con una perla", "peso": 1, "valor": 160, "donde": ["atraco", "caido"], "epoca": 1929},
+        {"id": "nc_disco_jazz", "nombre": "un disco de pizarra de jazz", "peso": 1, "valor": 40, "donde": ["guantera"], "epoca": 1929},
+        {"id": "nc_fichas_casino", "nombre": "unas fichas del Casino del Faro", "peso": 1, "valor": 70, "donde": ["caido", "guantera"], "epoca": 1929},
+        {"id": "nc_acciones", "nombre": "unos títulos de acciones de 1929", "peso": 1, "valor": 30, "donde": ["guantera", "caido"], "epoca": 1929},
     ]
 
 
@@ -281,28 +309,28 @@ def tipos_enemigo():
 
 def vehiculos():
     return [
-        clon(VEHICULOS, "sedan", id="nc_berlina", nombre="Berlina Stanton de 1928", vel_max=24, acel=5.5, salud=150, valor=900, precio=6200, motor="motor_nc_berlina", tono=0.85,
+        clon(VEHICULOS, "sedan", id="nc_berlina", epoca=1929, nombre="Berlina Stanton de 1928", vel_max=24, acel=5.5, salud=150, valor=900, precio=6200, motor="motor_nc_berlina", tono=0.85,
              desc="Una berlina negra de cuatro puertas con estribos, faros redondos y una bocina que suena a pato. El coche de todo el mundo en 1929."),
-        clon(VEHICULOS, "furgoneta", id="nc_reparto", nombre="Camioneta de reparto de leche", vel_max=20, salud=150, valor=600, precio=4800, motor="motor_nc_berlina", tono=1.0,
+        clon(VEHICULOS, "furgoneta", id="nc_reparto", epoca=1929, nombre="Camioneta de reparto de leche", vel_max=20, salud=150, valor=600, precio=4800, motor="motor_nc_berlina", tono=1.0,
              trabajo="paqueteria", desc="Una camioneta blanca con botellas que tintinean. Lleva leche por la mañana y otra cosa por la noche. Con la tecla J haces el reparto."),
-        clon(VEHICULOS, "camion", id="nc_hielo", nombre="Camión del hielo", vel_max=18, salud=280, valor=1000, precio=11000, motor="motor_nc_berlina", tono=0.7,
+        clon(VEHICULOS, "camion", id="nc_hielo", epoca=1929, nombre="Camión del hielo", vel_max=18, salud=280, valor=1000, precio=11000, motor="motor_nc_berlina", tono=0.7,
              trabajo="camion", desc="Un camión con caja aislada y barras de hielo envueltas en arpillera. Debajo del hielo cabe un cargamento entero. Con la tecla J haces transportes."),
-        clon(VEHICULOS, "lujo", id="nc_limusina", nombre="Limusina de doce cilindros", vel_max=32, salud=260, valor=5200, precio=48000, motor="motor_nc_berlina", tono=0.75,
+        clon(VEHICULOS, "lujo", id="nc_limusina", epoca=1929, nombre="Limusina de doce cilindros", vel_max=32, salud=260, valor=5200, precio=48000, motor="motor_nc_berlina", tono=0.75,
              desc="Una limusina larga y blindada en secreto, con cristales gruesos y asientos de cuero. El coche de los jefes."),
-        clon(VEHICULOS, "moto", id="nc_sidecar", nombre="Motocicleta con sidecar", vel_max=26, salud=90, valor=700, precio=3600,
+        clon(VEHICULOS, "moto", id="nc_sidecar", epoca=1929, nombre="Motocicleta con sidecar", vel_max=26, salud=90, valor=700, precio=3600,
              desc="Una motocicleta verde con sidecar, gafas de piloto y un claxon de pera. Rápida por los callejones."),
     ]
 
 
 def armas():
     return [
-        clon(ARMAS, "subfusil", id="nc_tambor", nombre="Subfusil de tambor", dano=17, alcance=28, cadencia=0.09, cargador=50, precio=2600, sonido="disparo_nc_tambor",
+        clon(ARMAS, "subfusil", id="nc_tambor", epoca=1929, nombre="Subfusil de tambor", dano=17, alcance=28, cadencia=0.09, cargador=50, precio=2600, sonido="disparo_nc_tambor",
              desc="El subfusil de los gánsteres: un cargador redondo de cincuenta balas y un tableteo que se oye en todo el barrio. Mantén pulsado el disparo."),
-        clon(ARMAS, "pistola", id="nc_revolver", nombre="Revólver de seis tiros", dano=24, cadencia=0.45, cargador=6, precio=380,
+        clon(ARMAS, "pistola", id="nc_revolver", epoca=1929, nombre="Revólver de seis tiros", dano=24, cadencia=0.45, cargador=6, precio=380,
              desc="Un revólver de tambor, pesado y fiable. Seis balas y a recargar."),
-        clon(ARMAS, "escopeta", id="nc_recortada", nombre="Escopeta recortada", dano=62, alcance=14, cadencia=1.1, precio=700,
+        clon(ARMAS, "escopeta", id="nc_recortada", epoca=1929, nombre="Escopeta recortada", dano=62, alcance=14, cadencia=1.1, precio=700,
              desc="Una escopeta de dos cañones serrados para que quepa bajo el abrigo. De cerca no perdona."),
-        clon(ARMAS, "navaja", id="nc_navaja", nombre="Navaja de barbero", dano=26, precio=40,
+        clon(ARMAS, "navaja", id="nc_navaja", epoca=1929, nombre="Navaja de barbero", dano=26, precio=40,
              desc="Una navaja de afeitar con mango de nácar. En la barbería afeita; en el callejón, otra cosa."),
     ]
 

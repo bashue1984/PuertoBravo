@@ -215,7 +215,12 @@ class Intimidad:
         if f["confianza"] + random.uniform(-10, 20) < 45:
             self.decir(tr('{n}: Hoy no. Pero quédate con mi número.').format(n=(n)), True)
             return False
-        casa = next((l for l in self.mundo.lugares.values() if l.tipo == "casa" and l.id in j.propiedades), None)
+        from .noches import casa_para_la_noche
+        from .mudanza import es_hogar
+        lugar_casa = self.lugar_cercano(16)
+        casa = lugar_casa if lugar_casa is not None and lugar_casa.tipo == "casa" and es_hogar(self, lugar_casa) else casa_para_la_noche(self)     # la de la puerta, o la nueva (1.8.4, foro)
+        if casa is not None and casa.id not in j.propiedades:    # la de tu pareja no es sitio para una aventura: otra tuya, o el hotel
+            casa = next((self.mundo.lugares[i] for i in reversed(j.propiedades) if i in self.mundo.lugares and self.mundo.lugares[i].tipo == "casa"), None)
         if aqui:
             sitio, donde, _ = noches.sitio_actual(self)
         elif casa is None or en_hotel:
@@ -241,7 +246,7 @@ class Intimidad:
         j.stats["aventuras"] = j.stats.get("aventuras", 0) + 1
         self.cambiar_reputacion(1)
         if j.pareja:
-            self.celos()
+            self.celos(tipo="aventura", nombre=n)
         return True
 
     # --------------------------------------------------------- encuentros
@@ -453,7 +458,7 @@ class Intimidad:
         self.son("cita" if clave != "beso" else "afinidad_sube", cat="interfaz", vol=0.7)
         self.decir(frase.format(n=pers["nombre"]) + tr(' Ahora {afinidad_txt}.').format(afinidad_txt=(self.afinidad_txt(r))), True)
         if clave != "susurro":                                   # un beso o un baile con otra persona también se ven (encuentros.py)
-            self.celos(pid)
+            self.celos(pid, "gesto")
         return True
 
     # ------------------------------------------------------------- salud

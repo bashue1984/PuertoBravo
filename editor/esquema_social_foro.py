@@ -125,6 +125,10 @@ _NUM_SUENOS = {
     "nuevo_rapido": (tr("Días hasta otro sueño, enseguida"), _G_CUMPLE, tr("Opciones, Cada cuánto tienen un sueño nuevo."), 1, 3650),
     "nuevo_normal": (tr("Días hasta otro sueño, a los pocos días"), _G_CUMPLE, "", 1, 3650),
     "nuevo_lento": (tr("Días hasta otro sueño, al cabo de un mes"), _G_CUMPLE, "", 1, 3650),
+    "plazo_min": (tr("Días mínimos hasta cumplirse un sueño pagado, en unos días"), _G_CUMPLE,
+                  tr("Opciones, Cuánto tarda en cumplirse un sueño pagado. Entre el mínimo y el máximo, al azar."), 1, 365),
+    "plazo_max": (tr("Días máximos hasta cumplirse un sueño pagado, en unos días"), _G_CUMPLE, "", 1, 365),
+    "plazo_semana": (tr("Días hasta cumplirse un sueño pagado, en una semana"), _G_CUMPLE, "", 1, 365),
 }
 _FRASES_SUENOS = {
     "frases_sueno": (tr("Te cuenta su sueño"), "{n}, {sueno}, {ahorro} y {total}"), "frases_acepta_dinero": tr("Acepta tu dinero"),
@@ -133,6 +137,9 @@ _FRASES_SUENOS = {
     "frases_negocio": (tr("Le regalas un negocio"), "{n} y {local}"), "frases_vehiculo": (tr("Le regalas un vehículo"), "{n} y {coche}"),
     "frases_invita": (tr("Te invita a su negocio"), "{n} y {local}"), "frases_local": (tr("Te saluda en su negocio"), "{n} y {local}"),
     "frases_nuevo": (tr("Tiene otro sueño"), "{n} y {sueno}"), "frases_ya_hoy": tr("Ya habéis hablado hoy"),
+    "frases_acepta_lejos": tr("Acepta tu dinero desde lejos, por transferencia"), "frases_rechaza_lejos": tr("No acepta tu ayuda desde lejos"),
+    "frases_en_camino": (tr("Ya lo tiene todo y lo prepara unos días"), "{n} y {sueno}"),
+    "frases_cumplido_lejos": (tr("Se cumple con tu ayuda y te lo cuenta por el móvil"), "{n}, {sueno} y {Sueno}"),
 }
 
 _NUM_DORMIR = {
@@ -233,6 +240,15 @@ def _campos(aj, numeros, frases, listas=None, huecos_base="{n}"):
 
 
 ESQUEMAS = {
+    # su aspecto, para cuando sigue tu historia con la muerte permanente (vida_sigue.py, 1.8.4, foro)
+    "aspecto_persona": {"titulo": tr("Su aspecto"), "campos": [
+        c("pelo", tr("Su corte de pelo"), "ref", tr("Sin valor, el de siempre."), ref="peinado"),
+        c("barba", tr("Su barba"), "ref", tr("Solo si puede tener barba. Sin valor, sin barba."), ref="barba"),
+        c("tatuajes", tr("Sus tatuajes"), "lista", sub="tatuaje_persona"),
+        c("peso", tr("Su peso"), "entero", tr("De 0 a 100, como el peso del cuerpo. Vacío, según su edad."), minimo=0, maximo=100),
+        c("forma", tr("Su forma"), "entero", tr("De 0 a 100, como la forma del cuerpo. Vacío, según su edad."), minimo=0, maximo=100)]},
+    "tatuaje_persona": {"titulo": tr("Tatuaje"), "resumen": lambda d: f"{d.get('t', '?')}, {d.get('z', '?')}", "campos": [
+        c("t", tr("Tatuaje"), "ref", ref="tatuaje", req=True), c("z", tr("Zona del cuerpo"), "ref", ref="zona_tatuaje", req=True)]},
     "ajuste_llevar_conocido": {"titulo": tr("Que te lleve alguien que conoces: números y frases"),
                                "resumen": lambda d: tr("Con relación {a}, sí al {b} por ciento").format(a=d.get("afinidad_amigos", 35), b=d.get("si_base", 55)),
                                "campos": _campos(llevar_conocido.AJ, _NUM_LLEVAR, _FRASES_LLEVAR)},
@@ -288,6 +304,8 @@ _CAMPOS_PERSONA = [
       ref="sueno"),
     c("orgullo", tr("Su orgullo"), "entero", tr("De 0 a 100: más alto, más le cuesta aceptar tu ayuda para su sueño. Vacío, el de los números de los sueños."), minimo=0, maximo=100),
     c("coche", tr("Su coche"), "ref", tr("El que lleva cuando te lleva o te lo presta. Sin valor, uno de los de los números del coche de tu pareja, siempre el mismo."), ref="modelo"),
+    c("aspecto", tr("Su aspecto"), "objeto", tr("Su pelo, su barba, sus tatuajes, su peso y su forma: los que tiene si sigue tu historia al morir, con la muerte "
+                                               "permanente. Sin valor, uno según su edad."), sub="aspecto_persona"),
 ]
 _CAMPOS_PRESO = [
     c("fuera", tr("Lo que cuenta de su vida fuera"), "textos", tr("Una por línea; si te dejó su contacto, te lo cuenta al llamarle. Huecos: {apodo}.")),

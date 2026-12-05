@@ -283,6 +283,10 @@ def _comprobar_zip(z, tipo):
     if len(miembros) > MAX_MIEMBROS:
         raise A.ErrorFirma(tr("El componente es demasiado grande."))
     for m in miembros:
+        from . import edicion_comunidad as E
+        if E.activa():
+            from . import componentes_comunidad as CC
+            CC.ruta_permitida(m.filename, tipo, m.is_dir())
         nombre = m.filename.replace("\\", "/")
         partes = [p for p in nombre.split("/") if p]
         if nombre.startswith("/") or ":" in nombre or ".." in partes or (m.external_attr >> 16) & 0o170000 == 0o120000:
@@ -294,12 +298,13 @@ def _comprobar_zip(z, tipo):
     return miembros
 
 
-def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None):
+def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None, *, _politicas_musica=None, _raiz_politicas=None):
     """Descarga, comprueba e instala un componente. Devuelve la frase para decir."""
     from . import edicion_comunidad as E
     if E.activa():
         from . import componentes_comunidad as CC
-        return CC.instalar(c, progreso=progreso, cancelado=cancelado, abrir=abrir, _archivo=_archivo)
+        return CC.instalar(c, progreso=progreso, cancelado=cancelado, abrir=abrir, _archivo=_archivo,
+                          _politicas_musica=_politicas_musica, _raiz_politicas=_raiz_politicas)
     if _archivo is not None:
         _reinicio_comprobar(c)
         _reinicio_archivo(c, _archivo)
@@ -382,6 +387,9 @@ def _reinicio_componente(firma):
         if len(filas) != 1:
             raise ValueError()
         c = Componente(filas[0], url, fuente, origen=origen)
+        if E.activa():
+            from . import musica_componentes
+            musica_componentes.validar_origen(c.tipo, origen)
         if A.clave_version(VERSION) < A.clave_version(c.requiere):
             raise ValueError()
         c._componente_firmado = (copy.deepcopy(m), url, fuente, origen)

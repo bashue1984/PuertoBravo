@@ -19,6 +19,7 @@ import pygame
 
 from . import talleres as T
 from . import taller_red as TR
+from . import mecanico_mas as MM
 from .talleres import AJ, euros, paso_txt
 from .menus import Menu, Opcion
 
@@ -72,6 +73,23 @@ class Turno:
         self.tarea = None
         self.terminado = False
         self.coche_nombre = coche_nombre
+        # más formas de trabajar y dejar las herramientas (1.8.4, mecanico_mas.py)
+        self.modo = "normal"                                     # normal, medio, noche, suelto_taller, domicilio o chapuza
+        self.n_base = self.n                                     # los coches del turno, sin las horas extra
+        self.extra = self.extra_hechos = self.urgentes = self.entregados = self.facturado = self.usadas = 0
+        self.ultimo_contento = False
+        self.fijas = []                                          # las averías que entran sí o sí (a domicilio, una chapuza)
+        self.cliente_fijo = None
+        self.llega_txt = self.inicio_txt = ""
+        self.precio_fijo = None                                  # el precio ya hablado: sin presupuesto
+        self.clases_diag = None                                  # entre qué averías se elige al diagnosticar
+        self.sin_tareas = False
+        self.con_caja = False                                    # solo con las herramientas de tu caja
+        self.oferta = None
+        self.banco = []                                          # lo que has dejado en el banco o el carrito (o en el suelo)
+        self.olvidada = None                                     # lo que se ha quedado dentro del vano del motor
+        self.perdidas = []
+        self.aviso_suelo = False                                 # a domicilio, el aviso de lo que se queda en el suelo, una vez
 
     # ------------------------------------------------------------------ utilidades
     def son(self, nombre, **kw):
@@ -95,6 +113,8 @@ class Turno:
         c = self.coche
         if not c or not c.get("cliente"):
             return tr("el cliente")
+        if c["cliente"].get("propio"):                           # un nombre propio, a domicilio o en una chapuza
+            return c["cliente"]["nombre"]
         return c["cliente"]["nombre"][:1].lower() + c["cliente"]["nombre"][1:]
 
     # ------------------------------------------------------------------ llega un coche
@@ -106,6 +126,10 @@ class Turno:
         return (mo or {}).get("nombre", tr("coche")).lower()
 
     def _elegir_averia(self):
+        while self.fijas:                                        # a domicilio o en una chapuza, la del aviso
+            a = T.averia(self.fijas.pop(0))
+            if a:
+                return a, False
         while self.cola:                                         # lo que te ha traído tu grúa entra el primero
             a = T.averia(self.cola.pop(0))
             if self.propio is not None and self.propio.get("cola"):
@@ -132,7 +156,7 @@ class Turno:
             self.coche["fase"] = "desmontar"
             self.coche["precio"] = 0
             return tr("{trabajo}. {sintoma}").format(trabajo=a["trabajo"], sintoma=a["sintomas"][0]) + " " + self._que_toca()
-        if self.propio is None and hasattr(self.p, "tlr_siguiente"):     # en un servidor: el coche de otro jugador entra el primero
+        if self.propio is None and self.modo in ("normal", "medio", "noche") and hasattr(self.p, "tlr_siguiente"):     # en un servidor: el coche de otro jugador entra el primero
             texto = self.p.tlr_siguiente(self)
             if texto:
                 return texto
@@ -140,7 +164,7 @@ class Turno:
             return AJ.frase("frases_sin_coches", self.rng)
         a, remolcado = self._elegir_averia()
         pesos = [max(0.0, c["peso"]) or 0.01 for c in T.CLIENTES]
-        cl = self.rng.choices(T.CLIENTES, weights=pesos)[0]
+        cl = self.cliente_fijo or self.rng.choices(T.CLIENTES, weights=pesos)[0]
         modelo = self._modelo_nombre()
         self.coche = c = self._coche(a, cl, modelo, remolcado)
         self.son("arranque" if self.vehiculo == "coche" else "motor_tractor", vol=0.5)
@@ -148,8 +172,11 @@ class Turno:
             partes = [tr("El {coche} que remolcaste con tu grúa está en la puerta. Su dueño llama por teléfono:").format(coche=modelo)]
         else:
             llega = AJ.frase("frases_llega_tractor", self.rng) if self.vehiculo == "tractor" else AJ.frase("frases_llega", self.rng, coche=modelo)
+            if self.llega_txt:
+                llega = self.llega_txt.replace("{coche}", modelo)
             partes = [llega, _frase(cl["entra"], self.rng)]
         partes.append("«" + self.rng.choice(a["sintomas"]).rstrip("»«") + "»")
+        partes.append(MM.al_llegar(self, c))                     # urgente, de noche; de horas extra
         if a["clase"] == "tuneo":
             c["fase"] = "presupuesto"
             partes.append(tr("Sabe lo que quiere: Intro para el presupuesto."))
@@ -195,24 +222,27 @@ class Turno:
             t += " " + (tr("En la mano llevas {h}.").format(h=mano["nombre"].lower()) if mano else tr("No llevas ninguna herramienta en la mano."))
             if f == "montar":
                 pz = T.pieza(self.pieza_mano)
-                t += " " + (tr("Tienes {p}.").format(p=pz["nombre"].lower()) if pz else tr("Aún no tienes la pieza nueva."))
+                if c["averia"]["pieza"]:
+                    t += " " + (tr("Tienes {p}.").format(p=pz["nombre"].lower()) if pz else tr("Aún no tienes la pieza nueva."))
             if self.elevado:
                 t += " " + tr("El coche está en el elevador.")
             return t
         if f == "probar":
-            return tr("Está montado: Intro para probarlo y entregarlo.")
+            return tr("Está montado: Intro para probarlo y entregarlo.") + MM.pista_probar(self)
         return ""
 
     # ------------------------------------------------------------------ las pruebas
     def probar(self, que):
         """Una prueba para encontrar la avería. Devuelve la frase; suena lo que se oye."""
         c = self.coche
+        if c and c["fase"] == "probar" and que == "vista" and not c.get("red"):
+            return MM.mirar_vano(self)                           # repasar el vano del motor por si te dejas algo (1.8.4)
         if not c or c["fase"] != "diagnostico":
             self.p.app.son("menu_borde")
             return tr("Ahora no hay nada que diagnosticar.") if not c else tr("Eso ya está diagnosticado.")
         if que == "diagnosis" and not self.tiene("diagnosis"):
             self.p.app.son("error")
-            return tr("En este taller no hay máquina de diagnosis.")
+            return tr("No llevas máquina de diagnosis en tu caja.") if self.con_caja else tr("En este taller no hay máquina de diagnosis.")
         if que == "carretera" and self.vehiculo == "tractor" and c["averia"]["clase"] == "tractor":
             que = "motor"                                    # el tractor no sale a la calle: se prueba en el patio
         a = c["averia"]
@@ -267,7 +297,7 @@ class Turno:
             return []
         if c["candidatas"] is None:
             a = c["averia"]
-            clases = ("tractor", "pequena") if self.vehiculo == "tractor" else ("pequena", "grande", "chapa")
+            clases = self.clases_diag or (("tractor", "pequena") if self.vehiculo == "tractor" else ("pequena", "grande", "chapa"))
             otras = [x for x in T.AVERIAS if x["clase"] in clases and x["id"] != a["id"]]
             self.rng.shuffle(otras)
             lista = otras[:4] + [a]
@@ -303,6 +333,12 @@ class Turno:
                 averia=a["nombre"].lower(), maquina=(m["nombre"].lower() if m else a["requiere"]))
             self.son("cliente_contento", vol=0.4)
             return texto + " " + self._fin_coche()
+        if self.precio_fijo is not None:                         # a domicilio o en una chapuza el precio ya está hablado
+            c["fase"] = "desmontar"
+            c["precio"] = int(self.precio_fijo)
+            self.p.app.son("menu_ok")
+            return (AJ.frase("frases_diagnostico_bien", self.rng, cliente=_may(self.cliente_nombre())) + " " +
+                    tr("Manos a la obra: tu caja de herramientas, tecla H, y luego Intro para cada paso."))
         c["fase"] = "presupuesto"
         self.p.app.son("menu_ok")
         return AJ.frase("frases_diagnostico_bien", self.rng, cliente=_may(self.cliente_nombre())) + " " + tr("Ahora, el presupuesto: Intro.")
@@ -429,6 +465,8 @@ class Turno:
     def elevar(self):
         if not self.tiene("elevador"):
             self.p.app.son("error")
+            if self.con_caja:
+                return tr("Aquí no hay elevador: trabajas con el gato y tumbad[o|a] en el suelo.")
             return AJ.frase("frases_sin_elevador", self.rng) if self.coche and self.coche["averia"]["requiere"] == "elevador" else tr("En este taller no hay elevador: se trabaja con el gato y el foso.")
         if not self.coche:
             self.p.app.son("menu_borde")
@@ -438,16 +476,26 @@ class Turno:
         return AJ.frase("frases_elevar", self.rng) if self.elevado else AJ.frase("frases_bajar", self.rng)
 
     def herramientas(self):
+        if self.con_caja:                                        # a domicilio, solo lo que llevas en tu caja
+            return MM.herramientas_caja(self.p)
         return list(T.HERRAMIENTAS)
 
     def coger_herramienta(self, hid):
         h = T.herramienta(hid)
         if h is None:
             return ""
+        if self.con_caja and not MM.en_caja(self.p, hid):
+            self.p.app.son("error")
+            return tr("Eso no lo llevas en tu caja.")
+        if self.mano == hid:
+            return tr("Ya llevas {h} en la mano.").format(h=h["nombre"].lower())
+        antes, del_banco = MM.al_coger(self, hid)               # la que llevabas se queda en el banco (1.8.4)
         self.mano = hid
-        self.gastar(AJ("min_herramienta"))
+        self.gastar(1 if del_banco else AJ("min_herramienta"))
         self.son(h["sonido"], vol=0.6)
-        return tr("Coges {h}.").format(h=h["nombre"].lower())
+        if del_banco:
+            return antes + tr("Coges {h} del banco, donde la dejaste.").format(h=h["nombre"].lower())
+        return antes + tr("Coges {h}.").format(h=h["nombre"].lower())
 
     def existencias(self, pid):
         if self.propio is None:
@@ -530,7 +578,7 @@ class Turno:
             self.errores += 1
             return AJ.frase("frases_herramienta_mal", self.rng, herramienta=T.herramienta(self.mano)["nombre"].lower())
         k = c["desmontados"] if c["fase"] == "desmontar" else c["montados"]
-        if c["fase"] == "montar" and k == 0 and self.pieza_mano != a["pieza"]:
+        if c["fase"] == "montar" and k == 0 and a["pieza"] and self.pieza_mano != a["pieza"]:
             self.p.app.son("error")
             if self.pieza_mano is None:
                 return AJ.frase("frases_sin_pieza", self.rng)
@@ -567,8 +615,11 @@ class Turno:
         paso = lista[k]
         self.son(paso.get("sonido") or T.herramienta(a["herramienta"])["sonido"], vol=0.8 if quien is None else 0.5)
         if quien is None:
-            self.gastar(a["minutos"] * (1.0 - self.p.tal_mecanica() / 300.0) / max(1, len(a["desmontar"]) + len(a["montar"])))
+            self.gastar(a["minutos"] * (1.0 - self.p.tal_mecanica() / 300.0) / max(1, len(a["desmontar"]) + len(a["montar"])) * MM.factor_tiempo(self, a["herramienta"]))
             t = AJ.frase("frases_paso_bien", self.rng, paso=paso_txt(paso))
+            gasto = MM.uso(self, a["herramienta"])               # tu caja: la herramienta se gasta (1.8.4)
+            if gasto:
+                t += " " + gasto
         else:
             t = tr("{quien}: {paso}. Hecho.").format(quien=quien, paso=paso_txt(paso))
         red = c.get("red")
@@ -588,6 +639,7 @@ class Turno:
                 self.pieza_mano = None
             if c["montados"] >= len(a["montar"]):
                 c["fase"] = "probar"
+                MM.al_montar(self)                               # con cosas en el banco, alguna puede quedarse dentro
                 t += " " + AJ.frase("frases_montado", self.rng)
         if red is not None and quien is not None and c["fase"] in ("desmontar", "montar") and self._global(c) in red["mios"]:
             t += " " + tr("Ahora te toca a ti.")
@@ -603,7 +655,8 @@ class Turno:
             return AJ.frase("frases_bajar_antes", self.rng)
         self.son("ralenti_sano" if self.vehiculo == "coche" else "motor_tractor", vol=0.7)
         self.gastar(5)
-        partes = [AJ.frase("frases_prueba_final", self.rng)]
+        olvido_antes, olvido_despues = ("", "") if c.get("red") else MM.al_probar(self)
+        partes = [olvido_antes, AJ.frase("frases_prueba_final", self.rng)]
         if c.get("red"):
             self.p.tlr_enviar("listo", trabajo=c["red"]["trabajo"])
             return " ".join(partes + [self.red_acabado(probado=True)])
@@ -645,12 +698,14 @@ class Turno:
             partes.append(tr("Su hijo llama al rato: se ha dado cuenta de lo que le cobraste. Vaya bochorno."))
             if self.propio is not None:
                 self.p.tal_cambiar_fama(self.l, -AJ("fama_enfado") * 2)
+        partes.append(olvido_despues)
+        partes.append(MM.al_entregar(self, c, nota, contento))
         self.notas.append(max(0.0, min(100.0, nota)))
         self.atendidos += 1
         self.p.tal_practicar(AJ("practica_buena") if nota >= AJ("nota_buena") else AJ("practica_mala"))
         self.p.tal()["arreglados"] = int(self.p.tal().get("arreglados", 0)) + 1
         self.coche = None
-        self.mano = None
+        partes.append(MM.soltar(self))                           # lo que llevas en la mano se queda en el banco (1.8.4)
         mas = self._quizas_tarea()
         return " ".join(x for x in partes + [mas] if x)
 
@@ -668,7 +723,10 @@ class Turno:
             self.notas.append(max(0.0, min(100.0, self.coche["nota"] if contar else 30.0)))
         self.atendidos += 1
         self.coche = None
-        self.mano = None
+        MM.soltar(self)
+        if self.olvidada:                                        # el coche se va sin arreglar: lo de dentro vuelve al banco
+            self.banco.append(self.olvidada)
+            self.olvidada = None
         self.pieza_mano = None
         self.elevado = False
         return self._quizas_tarea()
@@ -774,7 +832,7 @@ class Turno:
         return " ".join(x for x in (texto, self._quizas_tarea()) if x)
 
     def _quizas_tarea(self):
-        if self.suelto or self.tarea or not T.TAREAS or not self.quedan() or self.rng.random() * 100 >= AJ("prob_tarea"):
+        if self.suelto or self.sin_tareas or self.tarea or not T.TAREAS or not self.quedan() or self.rng.random() * 100 >= AJ("prob_tarea"):
             return ""
         return self.nueva_tarea()
 
@@ -946,10 +1004,21 @@ class Estante(Menu):
 
 
 # ============================================================================ la pantalla
+# Los botones del mando en el taller (1.8.4): cada uno manda la tecla que hace lo mismo con el teclado. La cruceta, las
+# cuatro pruebas (1 a 4); LB, las herramientas; gatillo izquierdo, las piezas; gatillo derecho, el elevador; RB, decir la
+# avería; pulsar la palanca izquierda, lo que dijo el cliente; la derecha, devolver la herramienta; el panel táctil o el
+# botón extra, el banco; Vista o Share, F1; Y, repetir; X, cómo vas; Menú y B, el menú del taller.
+_K = pygame
+BOTONES_MANDO = {"a": _K.K_RETURN, "b": _K.K_ESCAPE, "start": _K.K_ESCAPE, "x": _K.K_TAB, "y": _K.K_n, "lb": _K.K_h, "rb": _K.K_d, "back": _K.K_F1,
+                 "lt": _K.K_p, "rt": _K.K_e, "l3": _K.K_c, "r3": _K.K_g, "touchpad": _K.K_b, "misc": _K.K_b,
+                 "arriba": _K.K_1, "derecha": _K.K_2, "abajo": _K.K_3, "izquierda": _K.K_4}
+
+
 class PantallaTaller:
     """El taller por dentro, con teclas: las pruebas, el diagnóstico, el elevador, las estanterías y los pasos."""
     pausa_mundo = True
     a_salvo = True                       # en un servidor, en mitad del turno nadie te hiere ni te atraca
+    botones_mando = BOTONES_MANDO        # con mando, cada botón hace una tecla del taller
 
     def __init__(self, p, turno, al_terminar):
         self.p, self.app, self.turno = p, p.app, turno
@@ -977,7 +1046,9 @@ class PantallaTaller:
             c = self.app.son(nombre, cat="interfaz", bucle=True, vol=vol)
             if c is not None:
                 self.canales.append(c)
-        if t.suelto:
+        if t.inicio_txt:                                         # medio turno, noche, trabajo suelto, a domicilio o chapuza
+            inicio = t.inicio_txt
+        elif t.suelto:
             inicio = tr("Te pones manos a la obra en {taller}.").format(taller=t.l.nombre)
         elif t.propio is not None:
             inicio = AJ.frase("frases_inicio_propio", t.rng, taller=t.l.nombre)
@@ -987,7 +1058,12 @@ class PantallaTaller:
 
     def ayuda_txt(self):
         from . import ayuda
-        return ". ".join(f"{tecla}: {que}" for tecla, que in ayuda.TECLAS_TALLER) + "."
+        md = getattr(self.app, "mando", None)
+        if md is None:
+            return ". ".join(f"{tecla}: {que}" for tecla, que in ayuda.TECLAS_TALLER) + "."
+        # con mando, cada tecla con su botón; lo que no lo tiene (las horas extra, y en un servidor los avisos y unirte) va en el menú
+        menu = md.boton_pantalla(pygame.K_ESCAPE, tr("Escape"), BOTONES_MANDO)
+        return md.lineas_teclas(ayuda.TECLAS_TALLER, BOTONES_MANDO, sin_boton=lambda t: tr("En el menú del taller, que abre {menu} (con el teclado, {tecla})").format(menu=menu, tecla=t))
 
     def estado_txt(self):
         t = self.turno
@@ -996,6 +1072,7 @@ class PantallaTaller:
             partes.append(tr("Coches: {hechos} atendidos de {n}. Llevas {h} horas y {m} minutos.").format(hechos=t.atendidos, n=t.n, h=int(t.minutos // 60), m=int(t.minutos % 60)))
         if t.tarea and t.coche:
             partes.append(t.tarea_txt())
+        partes.append(MM.banco_txt(t))                           # lo que hay en el banco y en la mano (1.8.4)
         return " ".join(x for x in partes if x)
 
     def tecla(self, ev):
@@ -1023,9 +1100,16 @@ class PantallaTaller:
             return self.estante_herramientas()
         if k == pygame.K_p:
             return self.estante_piezas()
-        if k == pygame.K_a and t.propio is None and not t.suelto:
+        if k == pygame.K_g:                                      # devolver la herramienta a su sitio (1.8.4)
+            return self.decir(MM.devolver(t))
+        if k == pygame.K_b:                                      # el banco o el carrito
+            return MM.menu_banco(self)
+        if k == pygame.K_o:                                      # horas extra
+            return MM.horas_extra(self)
+        aparte = t.modo in MM.APARTE
+        if k == pygame.K_a and t.propio is None and not t.suelto and not aparte:
             return self.avisos()
-        if k == pygame.K_j and t.propio is None and not t.suelto:
+        if k == pygame.K_j and t.propio is None and not t.suelto and not aparte:
             return self.juntos()
         if k in INTRO:
             return self.intro()
@@ -1036,7 +1120,9 @@ class PantallaTaller:
         if c is None:
             if t.tarea:
                 return self.menu_tarea()
-            if t.suelto or (not t.quedan() and not (t.propio is None and self.p.tlr_hay_coches(t))):
+            if t.suelto or (not t.quedan() and not (t.propio is None and t.modo not in MM.APARTE and self.p.tlr_hay_coches(t))):
+                if MM.antes_de_irte(self):                       # a domicilio: lo que se queda en el suelo se avisa una vez
+                    return None
                 return self.terminar()
             return self.decir(t.nuevo_coche())
         f = c["fase"]
@@ -1048,7 +1134,9 @@ class PantallaTaller:
             return self.menu_paso()
         if f == "probar":
             texto = t.probar_y_entregar()
-            if t.suelto and t.coche is None:
+            if (t.suelto or t.modo in MM.APARTE) and t.coche is None and not t.quedan():
+                if t.modo in MM.APARTE and t.banco and not t.aviso_suelo:   # recoger antes de irte: Intro otra vez
+                    return self.decir(texto + " " + tr("Recoge tus herramientas, tecla B, o pulsa Intro para irte."))
                 return self.terminar(texto)
             return self.decir(texto)
 
@@ -1097,8 +1185,11 @@ class PantallaTaller:
 
     def estante_herramientas(self):
         t = self.turno
-        cosas = [(h["id"], tr("{nombre}, para {para}").format(nombre=h["nombre"], para=h["para"]) if h["para"] else h["nombre"], h["sonido"]) for h in t.herramientas()]
-        self.app.abrir(Estante(self.app, tr("La estantería de las herramientas"), cosas, lambda hid: self.decir(t.coger_herramienta(hid)),
+        cosas = [(h["id"], MM.etiqueta_estante(t, h), h["sonido"]) for h in t.herramientas()]
+        if not cosas:
+            self.app.son("menu_borde")
+            return self.decir(tr("Tu caja está vacía."))
+        self.app.abrir(Estante(self.app, tr("Tu caja de herramientas") if t.con_caja else tr("La estantería de las herramientas"), cosas, lambda hid: self.decir(t.coger_herramienta(hid)),
                                intro=tr("Flechas arriba y abajo: suena cada herramienta. Intro la coge")))
 
     def estante_piezas(self):
@@ -1147,10 +1238,30 @@ class PantallaTaller:
         def dejar():
             app.cerrar(m)
             self.terminar()
+        def hacer(f):
+            def g():
+                app.cerrar(m)
+                f()
+            return g
+        t = self.turno
+        mas = [Opcion(tr("Devolver a su sitio la herramienta que llevas en la mano"), hacer(lambda: self.decir(MM.devolver(t))), callado=True,
+                      ayuda=tr("Como la tecla G: la herramienta vuelve a la estantería, o a tu caja.")),
+               Opcion(tr("El banco: dejar o coger herramientas"), hacer(lambda: MM.menu_banco(self)), callado=True,
+                      ayuda=tr("Como la tecla B: lo que tienes a mano en el banco o el carrito.")),
+               Opcion(tr("Subir o bajar el elevador"), hacer(lambda: self.decir(t.elevar())), callado=True, ayuda=tr("Como la tecla E."))]
+        if MM.puede_extra(t):
+            mas.append(Opcion(tr("Pedir horas extra: un coche más"), hacer(lambda: MM.horas_extra(self)), callado=True,
+                              ayuda=tr("Como la tecla O, al acabar los coches del turno: uno más, pagado aparte, si no estás demasiado cansad[o|a].")))
+        if t.propio is None and not t.suelto and t.modo not in MM.APARTE and self.p.tlr_activo():      # en un servidor: lo de las teclas A y J, también con mando (1.8.4)
+            mas.append(Opcion(tr("Avisos de avería de otros jugadores"), hacer(self.avisos), callado=True,
+                              ayuda=tr("Como la tecla A: aceptar uno acaba el turno y el GPS te lleva hasta el coche.")))
+            mas.append(Opcion(tr("Unirte a un compañero de turno"), hacer(self.juntos), callado=True,
+                              ayuda=tr("Como la tecla J: la reparación grande del coche de otro jugador, entre los dos.")))
         m = Menu(app, tr("Menú del taller"), [
             Opcion(tr("Seguir trabajando"), seguir),
-            Opcion(lambda: self.estado_txt(), ayuda=tr("Solo informa. Intro lo vuelve a leer.")),
-            Opcion(tr("Dejarlo aquí y terminar el turno"), dejar, callado=True, ayuda=tr("Se acaba aquí. Lo hecho cuenta; los coches que faltan, en contra.")),
+            Opcion(lambda: self.estado_txt(), ayuda=tr("Solo informa. Intro lo vuelve a leer."))] + mas + [
+            Opcion(tr("Dejarlo aquí y terminar el turno") if t.modo not in MM.APARTE else tr("Dejarlo aquí e irte"), dejar, callado=True,
+                   ayuda=tr("Se acaba aquí. Lo hecho cuenta; los coches que faltan, en contra.") if t.modo not in MM.APARTE else tr("Te vas: si el trabajo está a medias, no cobras y se nota.")),
             Opcion(tr("Las teclas del taller"), lambda: app.decir(self.ayuda_txt(), True), ayuda=tr("Lo que hace cada tecla aquí.")),
             Opcion(tr("Volver al taller"), seguir)])
         app.abrir(m)
@@ -1237,7 +1348,10 @@ def terminar(p, t):
     if t.coche is not None and t.coche.get("red"):                # el coche de otro jugador, a medias: vuelve a esperar
         p.tlr_enviar("dejar", trabajo=t.coche["red"]["trabajo"])
         t.coche = None
-    nota = t.nota()
+    if t.modo in MM.APARTE:                                      # trabajo suelto, a domicilio o chapuza: se cobra por trabajo
+        return MM.terminar_aparte(p, t)
+    orden = MM.revisar_orden(p, t)                               # la revisión del jefe: herramientas fuera, perdidas, orden
+    nota = max(0, min(100, int(round(t.nota() + orden["nota"]))))
     horas = max(1.0, min(AJ("turno_horas") + 2, t.minutos / 60.0 if t.minutos else AJ("turno_horas") / 2))
     p.pasar_horas(horas)
     j.stats["turnos_taller"] = j.stats.get("turnos_taller", 0) + 1
@@ -1256,23 +1370,37 @@ def terminar(p, t):
         p.cambiar_ciudadania(0.5)
         partes.append(AJ.frase("frases_fin_propio", t.rng, coches=t.hechos, contentos=t.contentos, euros=euros(euros_dia), hora=p.hora_txt()))
         partes.append(tr("Tu taller tiene ahora fama de {fama}.").format(fama=p.tal_fama_txt(t.l)))
-        return " ".join(partes)
-    parte = min(1.0, t.atendidos / max(1, t.n))
+        partes.append(orden["texto"])
+        return " ".join(x for x in partes if x)
+    parte = min(1.0, (t.atendidos - t.extra_hechos) / max(1, t.n_base))
+    extra, extra_txt = MM.paga_extra(p, t)
+    noche, noche_txt = MM.plus_noche(p, t, bool(j.contrato and j.contrato.get("empleo") == T.EMPLEO) and t.modo != "medio", parte)
+    ajuste = extra + noche + orden["plus"] - orden["descuento"]
     prima = AJ.entero("prima_bien") * t.hechos + AJ.entero("prima_contento") * t.contentos
-    contrato = bool(j.contrato and j.contrato.get("empleo") == T.EMPLEO)
+    contrato = bool(j.contrato and j.contrato.get("empleo") == T.EMPLEO) and t.modo != "medio"   # el medio turno va aparte
     if contrato:
-        cobro = prima + t.propinas
+        cobro = prima + t.propinas + ajuste
         if prima:
             p.sv_encargo("taller_prima", p.hon_ingresar(prima))          # en un servidor: un encargo que reconoce, con su tope
         if t.propinas:
             p.dar_dinero(t.propinas)
-        partes.append(AJ.frase("frases_fin_contrato", t.rng, coches=t.hechos, contentos=t.contentos, euros=euros(cobro), hora=p.hora_txt()))
+        _ajuste(p, t, extra, noche, orden)
+        partes.append(AJ.frase("frases_fin_contrato", t.rng, coches=t.hechos, contentos=t.contentos, euros=euros(max(0, cobro)), hora=p.hora_txt()))
     else:
-        sueldo = int(AJ("sueldo_turno") * p.mult_trabajo("jornada") * parte)
-        cobro = max(0, sueldo + prima + t.propinas)
-        p.dar_dinero(cobro)
+        sueldo = int(AJ("sueldo_turno") * MM.factor_sueldo(t) * p.mult_trabajo("jornada") * parte)
+        cobro = max(0, sueldo + prima + t.propinas + ajuste)
+        p.dar_dinero(max(0, sueldo + prima + t.propinas + orden["plus"] - orden["descuento"]))
+        if extra or noche:                                        # en un servidor, aparte y con su tope
+            p.dar_dinero(extra + noche)
+            if t.modo == "noche" and noche:
+                p.sv_encargo("taller_noche", noche)
+            if extra:
+                p.sv_encargo("taller_extra", extra)
+        if t.modo == "medio" and sueldo:
+            p.sv_encargo("taller_medio", sueldo)
         partes.append(AJ.frase("frases_fin", t.rng, coches=t.hechos, contentos=t.contentos, euros=euros(cobro), hora=p.hora_txt()))
         partes.append(tr("Sueldo {sueldo}, prima {prima}, propinas {propinas}.").format(sueldo=euros(sueldo), prima=euros(prima), propinas=euros(t.propinas)))
+    partes += [extra_txt, noche_txt, orden["texto"]]
     p.servicio_hecho("jornada", "trabajador", base_pension=0 if contrato else max(0, sueldo))
     p.cambiar_ciudadania(1.0)
     p.cambiar_animo(3 if nota >= AJ("nota_buena") else -3 if nota < AJ("nota_mala") else 0)
@@ -1283,10 +1411,24 @@ def terminar(p, t):
         partes.append(AJ.frase("frases_nota_mala", t.rng, jefe=t.jefe))
     ct = j.contrato
     antes = len(ct.get("calidad") or []) if ct else 0
-    p.hon_turno("taller:turno")                                  # si es de tu contrato fijo, cuenta como turno
+    if t.modo != "medio":
+        p.hon_turno("taller:turno")                              # si es de tu contrato fijo, cuenta como turno
     if ct and len(ct.get("calidad") or []) > antes:
         p.tal_calidad(nota)
-    return " ".join(partes)
+    return " ".join(x for x in partes if x)
+
+
+def _ajuste(p, t, extra, noche, orden):
+    """Con contrato: las horas extra, la noche y el plus del orden se cobran aparte; lo perdido se descuenta."""
+    mas = extra + noche + orden["plus"]
+    if mas > 0:
+        p.dar_dinero(mas)
+        if extra:
+            p.sv_encargo("taller_extra", extra)
+        if noche:
+            p.sv_encargo("taller_noche", noche)
+    if orden["descuento"] > 0:
+        p.j.dinero = max(0, p.j.dinero - orden["descuento"])
 
 
 def T_base(p, l):
@@ -1311,6 +1453,9 @@ def opciones_pie(p, l, con_vehiculo=False):
     inf = T.info(l)
     ops = []
     if T.es_mio(p, l):
+        if MM.activo(p):
+            ops.append(Opcion(lambda: tr("Tu caja de herramientas: ") + (tr("{n} cosas").format(n=len(MM.caja(p))) if MM.caja(p) else tr("vacía")), lambda: MM.menu_caja(p),
+                              ayuda=tr("Tus propias herramientas: en tu taller ahorran tiempo, y son las que llevas a domicilio y a las chapuzas.")))
         ops.append(Opcion(tr("Abrir hoy tu taller y reparar en persona"), lambda: turno_propio(p, l), callado=True,
                           ayuda=tr("El turno de mecánico, con el dinero para ti: lo que pagan los clientes y un extra por llevarlo en persona. Las piezas salen de tu estantería. Lo bueno y lo malo se comenta en la ciudad. Una vez al día.")))
         ops.append(Opcion(tr("Llevar el negocio: mecánicos, máquinas, piezas, precios y restauraciones"), lambda: menu_negocio(p, l),
@@ -1327,6 +1472,7 @@ def opciones_pie(p, l, con_vehiculo=False):
         paga = int(int((x or {}).get("paga", 105)) * p.mult_trabajo("jornada"))
         ops.append(Opcion(tr("Turno rápido de ayudante de mecánico: ocho horas de una vez, unos {euros}").format(euros=euros(paga)), lambda: jornada_rapida(p, l), callado=True,
                           ayuda=tr("El trabajo de siempre, sin jugarlo: pasan las ocho horas y cobras. También cuenta para el contrato.")))
+        ops += MM.opciones_taller(p, l, Opcion)                  # medio turno, noche, trabajo suelto y tu caja (1.8.4)
         if jefe:
             ops.append(Opcion(tr("Quién manda aquí: {jefe}").format(jefe=jefe), ayuda={"chapa": tr("Un taller de chapa y pintura: golpes, rayones y pintura en la cabina."),
                                                                                     "agricola": tr("Un taller agrícola: tractores, y algún coche del pueblo."),
@@ -1801,8 +1947,8 @@ def auxilio_reparado(p, t, retener=None, objetivo=None):
     t["objetivo"] = None
     p.tal_practicar(AJ("practica_buena") / 2)
     p.decir(AJ.frase("frases_auxilio_arreglado"))
-    p._cobrar(int(AJ("paga_auxilio") + AJ("prima_auxilio")), tr("Avería arreglada en la carretera"),
-              base_pension=int(AJ("paga_auxilio")))
+    p._cobrar(int((AJ("paga_auxilio") + AJ("prima_auxilio")) * MM.mult_guardia(p)), tr("Avería arreglada en la carretera"),
+              base_pension=int(AJ("paga_auxilio") * MM.mult_guardia(p)))
     p._servicio_nuevo()
     return True
 
@@ -1848,7 +1994,7 @@ def menu_auxilio(p, t):
         dest = taller_destino(p, x, y)
         p.son("grua_cabrestante", cat="interfaz", vol=0.8)
         if dest is None:
-            p._cobrar(int(AJ("paga_remolque")), tr("Coche remolcado"))
+            p._cobrar(int(AJ("paga_remolque") * MM.mult_guardia(p)), tr("Coche remolcado"))
             return p._servicio_nuevo()
         t.update(fase="remolcar", lugar=dest, dist=p._dist(dest), texto=tr('Grúa: lleva el coche averiado a {nombre}.').format(nombre=dest.nombre))
         p.decir(AJ.frase("frases_auxilio_enganchado", coche=t.get("modelo", tr("coche")), taller=dest.nombre))
@@ -1878,9 +2024,9 @@ def remolque_entregado(p, t):
         e = p.tal_mio(dest)
         e["cola"].append(t.get("averia") or T.AVERIAS[0]["id"])
         p.decir(AJ.frase("frases_auxilio_tuyo", coche=t.get("modelo", tr("coche"))))
-        p._cobrar(int(AJ("paga_remolque") + t.get("dist", 0) * 0.15 + AJ("remolque_tuyo")), tr("Remolque a tu taller"),
-                  base_pension=int(AJ("paga_remolque") + t.get("dist", 0) * 0.15))
+        p._cobrar(int((AJ("paga_remolque") + t.get("dist", 0) * 0.15 + AJ("remolque_tuyo")) * MM.mult_guardia(p)), tr("Remolque a tu taller"),
+                  base_pension=int((AJ("paga_remolque") + t.get("dist", 0) * 0.15) * MM.mult_guardia(p)))
     else:
         p.decir(AJ.frase("frases_auxilio_entregado", coche=t.get("modelo", tr("coche")), taller=dest.nombre))
-        p._cobrar(int(AJ("paga_remolque") + t.get("dist", 0) * 0.18), tr("Coche remolcado al taller"))
+        p._cobrar(int((AJ("paga_remolque") + t.get("dist", 0) * 0.18) * MM.mult_guardia(p)), tr("Coche remolcado al taller"))
     p._servicio_nuevo()

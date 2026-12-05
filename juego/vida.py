@@ -65,7 +65,8 @@ class Vida:
             cache = (lista, len(lista or ()), {t["id"]: t for t in (lista or ()) if isinstance(t, dict) and t.get("id")})
             self._tarifas = cache
         valor = cache[2].get(clave, {}).get("precio")
-        return valor if isinstance(valor, (int, float)) and not isinstance(valor, bool) else defecto
+        valor = valor if isinstance(valor, (int, float)) and not isinstance(valor, bool) else defecto
+        return self.alc_tarifa(clave, valor) if self.__dict__.get("_alc_tarifas") else valor     # lo que ha cambiado la alcaldía de donde estás (1.8.4, issue 87)
 
     # -------------------------------------------------------------- personajes
     def personajes(self):

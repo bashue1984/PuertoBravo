@@ -74,21 +74,33 @@ class App:
         self.mez = audio_al.crear(self.cfg, pruebas)          # el motor envolvente si se ha elegido y se puede; si no, el clásico
         self.aplicar_volumenes()
         self.pila = []
+        self.subtitulo = None                                # (escena, frase): lo que dice la escena abierta, para la ventana (menus.Dialogo, 1.8.4)
         self.teclas = set()
         self.activo = True
         self.partida = None
         self.pantalla = None
         self.fuente = None
         self.fuente_g = None
+        self.entrada_recien = False
+        if not pruebas:                                       # el modo compatible del teclado y el mando, antes de abrir SDL (1.8.4)
+            from . import entrada_compatible
+            self.entrada_recien = entrada_compatible.aplicar(self.cfg)
         pygame.init()
+        try:
+            # pygame.init() abre también el sonido de SDL, con su propio hilo y su propia salida de Windows, que el juego
+            # no usa (los motores son sounddevice y OpenAL). Era un hilo nativo más que podía caerse en un equipo con
+            # poca memoria (1.8.4, foro: «access violation» en un hilo que no era el del juego).
+            pygame.mixer.quit()
+        except Exception:
+            pass
         if not pruebas:
             self.pantalla = pygame.display.set_mode((900, 420))
             pygame.display.set_caption(NOMBRE)
             if "--tras-actualizar" in sys.argv or "--actualizacion-fallida" in sys.argv:
                 al_frente()                                   # lo abre el instalador: sin esto, Windows lo deja detrás
             pygame.key.set_repeat(0)
-            self.fuente = pygame.font.SysFont("segoeui,arial", 26)
-            self.fuente_g = pygame.font.SysFont("segoeui,arial", 38, bold=True)
+            self.fuente = pygame.font.SysFont(__import__("juego.i18n", fromlist=["x"]).fuentes_ventana(), 26)
+            self.fuente_g = pygame.font.SysFont(__import__("juego.i18n", fromlist=["x"]).fuentes_ventana(), 38, bold=True)
             from . import baja_vision
             if baja_vision.en_uso(self.cfg):                  # la ventana para baja visión: letra, colores y tamaño (1.8.3)
                 baja_vision.aplicar_ventana(self)
@@ -128,7 +140,7 @@ class App:
         menus_actualizar.al_arrancar(self)
         if self.cfg["ia_activa"] and self.cfg["ia_servicio"] in ("auto", "local") and not self.pruebas:
             from . import ia
-            ia.ajustar_local(self.cfg)           # si el modo IA usa el modelo local, que vaya cargando; al salir se cierra siempre
+            ia.al_abrir_el_juego(self)           # que vaya cargando, salvo en un equipo justo (1.8.4); al salir se cierra siempre
 
     # ------------------------------------------------------------------ audio
     def aplicar_volumenes(self):
@@ -136,6 +148,7 @@ class App:
             self.mez.vols[k] = self.cfg["vol_" + k]
         self.voz.ajustar_sapi(self.cfg["voz_velocidad"], self.cfg["voz_tono"], self.cfg["voz_volumen"])
         self.mez.tinnitus = self.cfg["tinnitus"]
+        self.mez.poner_limite(self.cfg["sonidos_a_la_vez"])        # cuántos sonidos a la vez (1.8.4, equipos modestos)
         if not self.mez.tinnitus:
             self.mez.oido_hasta = 0.
         for grupo in ("vehiculos", "combate", "dialogo"):
@@ -154,6 +167,9 @@ class App:
         # En segundo plano, con la opción de serie, no habla: no interrumpe a tu lector en otra ventana. Lo dicho va igual
         # al historial, así que al volver lo repasas con Re Pág.
         hablar = getattr(self, "con_foco", True) or not self.cfg["callar_sin_foco"]
+        md = getattr(self, "mando", None)
+        if md is not None and isinstance(texto, str):
+            texto = md.textos_fuera(texto)                       # en una pantalla aparte, con mando: sus botones en vez de las teclas (1.8.4)
         self.voz.decir(texto, interrumpir, guardar, hablar=hablar)
 
     def decir_menu(self, texto):
@@ -162,8 +178,25 @@ class App:
 
     def recargar_sonidos(self):
         """Vuelve a cargar los sonidos: tras elegir otro pack o cambiar el igualado de volumen."""
+        self.recarga_pendiente = None
         self.info_sonidos = packs.cargar(self.mez, self.cfg)
+        if hasattr(self.mez, "purgar_buffers"):
+            self.mez.purgar_buffers()                    # el motor envolvente suelta las copias de los sonidos del pack anterior
         return self.info_sonidos
+
+    ESPERA_PACK = 0.8                                    # segundos parado en un pack antes de cargarlo
+
+    def recargar_sonidos_luego(self):
+        """Carga los sonidos cuando el jugador se para en un pack: recorrer la lista no carga cada uno (1.8.4, foro)."""
+        self.recarga_pendiente = self.ESPERA_PACK
+
+    def _recarga_pendiente(self, dt):
+        if getattr(self, "recarga_pendiente", None) is None:
+            return
+        self.recarga_pendiente -= dt
+        if self.recarga_pendiente <= 0:
+            self.recargar_sonidos()
+            self.decir(tr("Pack de sonidos cargado."), False)
 
     def aplicar_adultos(self):
         """Muestra u oculta en todos los mapas los lugares del contenido para adultos."""
@@ -347,6 +380,7 @@ class App:
             if self.t_estado >= registro.CADA_ESTADO:
                 self.t_estado = 0.0
                 registro.estado()
+        self._recarga_pendiente(dt)                              # el pack de sonidos en el que te has parado (1.8.4)
         for tarea in list(getattr(self, "tareas_fondo", ())):    # descargas que siguen mientras juegas
             if tarea.paso_fondo():
                 self.tareas_fondo.remove(tarea)
@@ -382,16 +416,24 @@ class App:
                 from . import teclado
                 self.teclas.discard(teclado.traducir(self.cfg, key))
 
+    def texto_ventana(self):
+        """Lo que se ve en la ventana: con una escena abierta encima de todo, la frase que suena, como unos subtítulos
+        (1.8.4, foro: con el doblaje, la ventana no debe quedarse sin el texto); si no, el último mensaje."""
+        sub = getattr(self, "subtitulo", None)
+        if sub and self.pila and self.pila[-1] is sub[0]:
+            return sub[1]
+        return self.voz.ultimo()
+
     def _dibujar(self, forzar=None):
         if not self.pantalla:
             return
         from . import baja_vision
         if baja_vision.en_uso(self.cfg):                         # letra, colores, ventana y línea de estado (1.8.3)
-            baja_vision.dibujar(self, forzar or self.voz.ultimo(), NOMBRE)
+            baja_vision.dibujar(self, forzar or self.texto_ventana(), NOMBRE)
             return
         self.pantalla.fill((0, 0, 0))
         self.pantalla.blit(self.fuente_g.render(NOMBRE, True, (255, 220, 0)), (20, 14))
-        texto = forzar or self.voz.ultimo()
+        texto = forzar or self.texto_ventana()
         y = 80
         palabras = texto.split(" ")
         linea = ""
@@ -436,8 +478,8 @@ class App:
                         ultimo = None                              # la ventana grande, agrandada a mano: se vuelve a pintar
                 self.paso(dt)
                 self.t_dibujo = getattr(self, "t_dibujo", 0.0) - dt
-                if self.voz.ultimo() != ultimo or (self.cfg["vista_estado"] and self.t_dibujo <= 0):
-                    ultimo = self.voz.ultimo()
+                if self.texto_ventana() != ultimo or (self.cfg["vista_estado"] and self.t_dibujo <= 0):
+                    ultimo = self.texto_ventana()
                     self.t_dibujo = 0.5                            # la línea de estado se pone al día sola
                     self._dibujar()
         except Exception:

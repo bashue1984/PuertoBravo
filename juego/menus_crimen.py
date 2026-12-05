@@ -32,9 +32,11 @@ def _al_juego(p):
 
 
 def _hecho(p, m, f):
+    """Hace f y vuelve a leer el menú. «m» puede ser una función que lo devuelve: el menú aún no existe mientras se
+    construyen sus opciones (1.8.4, foro: «Lo que traman las bandas» cerraba el juego con una pista)."""
     def g():
         f()
-        m.refrescar(False)
+        (m() if callable(m) and not hasattr(m, "refrescar") else m).refrescar(False)
     return g
 
 
@@ -209,10 +211,10 @@ def menu_conspiracion(p):
         if c is not None and c.get("pistas"):
             lista.append(Opcion(tr("Adelantarte: asaltar su escondite"), p.cs_adelantar,
                                 ayuda=tr("Una misión contra su escondite. Si la cumples, no hay golpe; y si cae su jefe, su barrio entra en guerra de sucesión.")))
-            lista.append(Opcion(tr("Sobornar a uno de ellos: {e} euros").format(e=CS.AJ.entero("soborno_euros")), _hecho(p, m, p.cs_sobornar),
+            lista.append(Opcion(tr("Sobornar a uno de ellos: {e} euros").format(e=CS.AJ.entero("soborno_euros")), _hecho(p, lambda: m, p.cs_sobornar),
                                 ayuda=tr("Si acepta, convence a los suyos de dejarlo. Si no, adelantan el golpe.")))
             if not c.get("trampa"):
-                lista.append(Opcion(tr("Poner una trampa: más guardias, {e} euros").format(e=CS.AJ.entero("trampa_euros")), _hecho(p, m, p.cs_trampa),
+                lista.append(Opcion(tr("Poner una trampa: más guardias, {e} euros").format(e=CS.AJ.entero("trampa_euros")), _hecho(p, lambda: m, p.cs_trampa),
                                     ayuda=tr("Tu gente vigila lo que van a atacar. Cuando vengan, les estarán esperando, y la calle se reirá de ellos.")))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista

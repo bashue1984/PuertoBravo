@@ -248,7 +248,7 @@ class Tuneo:
             self._escape_canal.tono(v.modelo["tono"] * (0.55 + 1.1 * abs(v.vel) / max(1.0, v.modelo["vel_max"])))
         elif self._escape_canal is not None:
             self._parar_escape()
-        if tiene(v, "detector") and self.mundo.tipo != "mar":
+        if tiene(v, "detector") and self.mundo.tipo != "mar" and self.cfg["detector_aviso"] != "no":
             self._detector(v, dt)
 
     def _parar_escape(self):
@@ -279,9 +279,11 @@ class Tuneo:
             return
         d, x, y = min(cerca)
         rel = M.norm180(M.rumbo_a(x - v.x, y - v.y) - v.rumbo)
-        self.son("detector_radar", cat="interfaz", vol=0.55, pan=max(-1.0, min(1.0, rel / 90.0)), tono=1.0 + 0.4 * (1.0 - d / radio))
+        aviso = self.cfg["detector_aviso"]                   # pitido, voz o los dos (Opciones, 1.8.4, foro)
+        if aviso != "voz":
+            self.son("detector_radar", cat="interfaz", vol=0.55, pan=max(-1.0, min(1.0, rel / 90.0)), tono=1.0 + 0.4 * (1.0 - d / radio))
         self._t_detector = max(0.25, 1.6 * d / radio)
-        if self.t - self._t_detector_voz >= AJ("detector_cada"):
+        if aviso != "pitido" and self.t - self._t_detector_voz >= AJ("detector_cada"):
             self._t_detector_voz = self.t
             self.decir(AJ.frase("frases_detector", donde=self.situar(x, y, "").lstrip(", ")))
 

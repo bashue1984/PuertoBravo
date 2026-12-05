@@ -1521,7 +1521,8 @@ class Honrado:
             banda = self.banda_de_barrio(b) if b and b["id"] not in self.j.territorios else None
             if banda:
                 return banda
-        nombres = G.nombres_bandas()
+        mapa = self.mapas.get(l.mapa) if l is not None else None
+        nombres = G.nombres_bandas(getattr(mapa, "epoca", None) or None) if mapa is not None else G.nombres_bandas()      # las de la época del negocio (1.8.4)
         return random.Random(f"{self.j.semilla}-extorsion").choice(nombres) if nombres else tr("una banda")
 
     def _hon_extorsion_dano(self, negocios, banda, frase="frases_extorsion_dano"):
@@ -1896,14 +1897,16 @@ class Honrado:
             return self.decir(tr('{nombre} y tú no sois pareja.').format(nombre=(pers['nombre'])), True)
         if r.get("compromiso"):
             return self.decir(tr('Ya estáis {compromiso}.').format(compromiso=(r['compromiso'])), True)
-        if r["afinidad"] < AJ("compromiso_afinidad") or r.get("citas", 0) < AJ("compromiso_citas"):
+        from . import joyeria                                    # con un anillo de pedida, hace falta algo menos de afinidad (1.8.4)
+        if r["afinidad"] < AJ("compromiso_afinidad") - joyeria.rebaja_pedida(self) or r.get("citas", 0) < AJ("compromiso_citas"):
             self.son("afinidad_baja", cat="interfaz", vol=0.5)
             return self.decir(AJ.frase("frases_compromiso_pronto", n=pers["nombre"]), True)
         r["compromiso"], r["compromiso_dia"], r["ultimo"] = "prometidos", self.dia, self.dia
         j.stats["compromisos"] = j.stats.get("compromisos", 0) + 1
         self.son("pareja", cat="interfaz")
         self.cambiar_animo(15)
-        self.decir(AJ.frase("frases_compromiso", n=pers["nombre"]) + tr(' La boda puede ser dentro de {entero} días.').format(entero=(AJ.entero('boda_dias'))), True)
+        anillo = joyeria.al_prometerse(self, pers)
+        self.decir((anillo + " " if anillo else "") + AJ.frase("frases_compromiso", n=pers["nombre"]) + tr(' La boda puede ser dentro de {entero} días.').format(entero=(AJ.entero('boda_dias'))), True)
 
     def hon_boda_motivo(self, pers, pronto=True):
         """Por qué no os podéis casar ahora, o cadena vacía. Lo usan la boda sencilla y la boda por la iglesia (iglesias.py).
@@ -1937,6 +1940,7 @@ class Honrado:
         self.cambiar_animo(25)
         self.cambiar_ciudadania(AJ("boda_prestigio") + prestigio)
         self.decir((frase or AJ.frase("frases_boda", n=pers["nombre"])) + tr(' Son las {hora_txt}.').format(hora_txt=(self.hora_txt())), True)
+        __import__("juego.joyeria", fromlist=["x"]).al_casarse(self, pers)      # las alianzas, si las llevas (1.8.4)
 
     def hon_casarse(self, pers):
         motivo = self.hon_boda_motivo(pers)

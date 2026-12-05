@@ -43,7 +43,18 @@ def herramientas(p):
         from . import rehabilitacion, movilidad_personal, hiperimpulso
         lista = movilidad_personal.opciones_inventario(p)
         lista.extend(hiperimpulso.opciones_inventario(p))
-        acciones = {"pienso": p.alimentar_perro}
+        acciones = {}
+        if p.j.perro:
+            def dar_pienso():
+                d = p.perro()
+                if d is None or d.dist(*p.pos()) > 15:
+                    p.app.son("error")
+                    p.decir(tr("{perro} no está a tu lado. Llámalo desde «Tu perro», en el móvil, y dale de comer cuando llegue.").format(perro=p.j.perro), True)
+                    return
+                p.alimentar_perro()
+            lista.append(Opcion(lambda: tr('Raciones de pienso para {perro}: {get}').format(perro=p.j.perro, get=p.j.objetos.get('pienso', 0)),
+                                _accion(p, lambda: m, dar_pienso), callado=True,
+                                ayuda=(catalogo.get("pienso", {}).get("desc") or "") + " " + tr("Pulsa Intro para darle una ración, si está a tu lado.")))
         acciones[rehabilitacion.COMPONENTES] = lambda: rehabilitacion.menu_componentes(p)
         if p.combustible_activo():
             acciones["bidon"] = p.usar_bidon
@@ -56,6 +67,8 @@ def herramientas(p):
                   rehabilitacion.COMPONENTES: tr("Consulta los componentes recuperados y utilízalos para reparar un vehículo."),
                   "rueda": tr("Con las averías activadas o una rueda pinchada por pinchos, Intro cambia la rueda usando el repuesto. El vehículo debe estar parado y cerca; tarda el tiempo habitual.")}
         excluidos = {"botiquin", "chaleco", "walkman", "televisor_portatil", "mascara_gas", "tapones_oidos", "organos_recolectados", "carne_recolectada", "jetpack", hiperimpulso.OBJETO}
+        if p.j.perro:
+            excluidos.add("pienso")
         for ident in sorted(p.j.objetos):
             if ident in excluidos or p.j.objetos[ident] <= 0:
                 continue
@@ -117,6 +130,8 @@ def abrir(p):
                         ayuda=tr("Usar los repuestos y el pienso disponibles, y consultar las ganzúas y el equipo que actúa en su situación habitual.")),
                  Opcion(tr("Objetos de valor y mercancía"), lambda: mochila.menu_mochila(p),
                         ayuda=tr("Abre la mochila real. Puedes consultar su espacio y dejar un objeto en el suelo; el armario se usa desde una casa o tu tienda."))]
+        from . import menus_joyeria
+        lista.extend(menus_joyeria.opciones_inventario(p))
         if p.j.objetos.get("walkman", 0) or p.j.objetos.get(retransmisiones.TELEVISOR, 0):
             lista.append(Opcion(tr("Radio y televisión"), lambda: multimedia(p),
                                 ayuda=tr("Tus reproductores y el televisor portátil. Cada uno conserva sus controles y condiciones normales.")))

@@ -404,11 +404,12 @@ class Escena:
             return
         if k == pygame.K_F1:
             self.app.decir(tr("Las flechas mueven a pie dentro de las paredes. Q fija un objetivo; Mayúsculas Q abre las categorías con su truco local activo y, si no, incluye civiles. Espacio ataca a pie y Control desde el vehículo. I abre todas tus pertenencias; M abre el móvil y los micrófonos de esta escena; J permite conversar con las personas presentes; E conserva las reglas normales del atraco. Intro recoge un objeto cercano. El tiempo del mundo afecta a los NPC; tus armas mantienen su tiempo. Escape vuelve al edificio. La calle y sus proyectiles esperan fuera."), True)
+            self.app.decir(tr("H ríe y P grita a pie. Mayúsculas H conserva la rendición. En un vehículo, usa las acciones de voz de Mis vehículos."))
             return
         permitidas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_LSHIFT,
                       pygame.K_RSHIFT, pygame.K_SPACE, pygame.K_LCTRL, pygame.K_RCTRL, pygame.K_q,
                       pygame.K_e, pygame.K_i, pygame.K_j, pygame.K_m, pygame.K_r, pygame.K_v, pygame.K_t, pygame.K_c,
-                      pygame.K_o, pygame.K_x, pygame.K_z, pygame.K_BACKSPACE, pygame.K_TAB,
+                      pygame.K_o, pygame.K_x, pygame.K_z, pygame.K_h, pygame.K_p, pygame.K_BACKSPACE, pygame.K_TAB,
                       pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d, pygame.K_RETURN, pygame.K_KP_ENTER}
         if k == pygame.K_BACKQUOTE and ev.mod & pygame.KMOD_SHIFT and p.j.veh is None:
             permitidas.add(k)  # solo la conversión del objetivo de esta sala

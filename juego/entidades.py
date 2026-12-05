@@ -39,6 +39,8 @@ class Jugador:
         self.perro_hambre = 0.0      # de 0, recién comido, a 100
         self.perro_confianza = 100.0  # de 0 a 100: baja si le haces daño o pasa hambre
         self.perro_en_casa = False
+        self.perro_raza = ""         # la raza de tu perro (perros.py, 1.8.4); vacía, mestizo
+        self.perro_adiestra = {}     # su adiestramiento: {"nivel": de 0 a 100, "dia", "hoy": sesiones de hoy}
         self.cobro_negocios = "mano"  # mano: te lo traen cada medianoche; banco: te lo ingresan; recoger: se queda en la caja y vas tú
         self.cajas = {}              # lo que espera en la caja de cada negocio cuando cobras yendo tú
         self.animo = 55.0
@@ -140,6 +142,11 @@ class Jugador:
         self.social_foro = {}        # el coche de tu pareja, los sueños de la gente y tus contactos de la cárcel (social_foro.py, 1.8.3)
         self.foro_banda = {}         # el precio de la protección, los vehículos prestados y la reserva de la policía: {"proteccion", "prestamos", "reserva"} (foro_banda.py, 1.8.3)
         self.familia_peligro = {}    # tu familia en peligro: {"amenaza", "secuestro", "guardian", "fuera", "peticion"...} (familia_peligro.py, 1.8.3, issue 83)
+        self.portatil = {}           # el ordenador portátil y las aplicaciones de tus aparatos: {"modelo", "bateria", "donde", "externa", "apps"...} (portatil.py, 1.8.4)
+        self.caos = {}               # el caos: {"deuda", "reclamado", "rencores", "avisado"} (caos.py, 1.8.4, issue 92)
+        self.cafeina = {}            # el café y las bebidas energéticas: {"cuerpo", "freno", "tolerancia", "avisos"} (cafeina.py, 1.8.4, foro)
+        self.joyeria = {}            # la joyería: {"metales", "piedras", "piezas", "habilidad", "encargos", "hoy", "n"} (joyeria.py, 1.8.4)
+        self.constructor = {}        # el modo constructor: {"proyectos", "habilidad", "carga", "pedidos", "prensa", "vendidas", "xy"...} (constructor.py, 1.8.4, issue 91)
         self.golpes_oficios = {}     # golpes, oficios y encargos: reconocimiento, uniformes, casos, sitios, recados, rituales, asignaturas y carreras (golpes_oficios.py, 1.8.3)
         self.poder = {}              # los secretos y favores de los poderosos: {"saber", "favores", "juicio", "venganzas", "testigo"} (poder.py, 1.8.3)
         self.mente = {}              # la mente y la vida que sigue: {"estres", "pens", "habitos", "diario", "gustos", "ropa", "edad", "testamento", "duelo"...} (mente.py, vida_sigue.py, 1.8.3)
@@ -190,6 +197,7 @@ class Jugador:
         self.caza = None             # el encargo de cazarrecompensas en curso: a quién buscas, dónde y lo que pagan (recompensas.py)
         self.caza_hechos = {}        # los buscados que ya has entregado: {id: día}, para que no vuelvan enseguida al tablón
         self.arma_guardada = ""      # la que guardaste con la tecla 0 para ir con los puños (combate.enfundar_arma)
+        self.baul_epoca = {}         # lo que se quedó en el baúl al cruzar de época y las localidades de otra época ya vistas (epocas.py, 1.8.4)
         self.ocio = {}               # el tiempo libre: licencias, caza sin vender, récords y partidas (ocio.py)
         self.stats = {"muertes": 0, "detenciones": 0, "enemigos": 0, "vehiculos_robados": 0,
                       "metros_pie": 0.0, "metros_coche": 0.0, "dinero_ganado": 0, "misiones": 0,

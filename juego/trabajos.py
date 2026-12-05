@@ -112,6 +112,7 @@ class Trabajos:
             v = self.crear_vehiculo(m["id"], x, y, d, "aparcado")
         v.cerrado = False
         v.propio = True                                          # te lo prestan para el oficio: subirte no es robarlo
+        v.de_trabajo = True                                      # Mayúsculas L dice que es el del trabajo (1.8.4)
         self.salir_interior(silencio=True)
         j.x, j.y = v.x, v.y
         self._subir(v, False)
@@ -218,7 +219,7 @@ class Trabajos:
             o.cerrado = True
             from . import menus_taller, talleres
             averias = [a for a in talleres.AVERIAS if a["clase"] in ("pequena", "grande")]
-            if menus_taller.grua_averias(self) and averias and random.random() * 100 < talleres.AJ("grua_averia_pct"):
+            if menus_taller.grua_averias(self) and averias and random.random() * 100 < menus_taller.MM.grua_averia_pct(self):   # de guardia, de noche, más averías (1.8.4)
                 a = random.choice(averias)                       # un coche averiado en la carretera (issue 72): arreglarlo allí o remolcarlo
                 t.update(fase="averia", lugar=l, objetivo=o, limite=None, averia=a["id"], modelo=o.nombre.lower(), abierto=False,
                          conductor=random.choice(talleres.AJ.lista("conductores") or [tr("El conductor")]),

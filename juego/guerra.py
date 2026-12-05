@@ -68,7 +68,7 @@ class Guerra:
         if not self.guerra_activa() or b["id"] in self.j.territorios:
             return ""
         mapa = next((m for m in self.mapas.values() if any(x is b for x in m.barrios)), None)
-        bandas = G.nombres_bandas()
+        bandas = G.nombres_bandas(getattr(mapa, "epoca", None) or None)      # las de la época de ese barrio: en 1929, las de 1929 (1.8.4)
         if mapa is None or mapa.tipo != "ciudad" or not bandas:
             return ""
         return bandas[zlib.crc32(f"{self.j.semilla}:{mapa.id}:{b['id']}".encode("utf-8")) % len(bandas)]

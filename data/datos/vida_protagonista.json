@@ -2236,5 +2236,218 @@
    "genero": "m",
    "sonido": "mascota_perro"
   }
+ ],
+ "perro_adiestrado": [
+  {
+   "id": "general",
+   "nivel_atacar": 30,
+   "sesion_puntos": 6,
+   "sesion_horas": 1,
+   "sesiones_dia": 2,
+   "sesion_confianza": 4,
+   "clase_precio": 40,
+   "clase_factor": 2.5,
+   "factor_rapido": 2,
+   "factor_lento": 0.5,
+   "proteccion_guardian": 7,
+   "confianza_atacar": 60,
+   "lealtad_rebaja": 4,
+   "radio": 25,
+   "mordisco_dano": 9,
+   "mordisco_cada": 1.3,
+   "aturde": 1.2,
+   "carrera": 7,
+   "persigue_segundos": 25,
+   "derribar_salud": 15,
+   "hambre_max": 85,
+   "frases_ataca": [
+    "{perro} sale disparad{o} hacia {n}, gruñendo.",
+    "{perro} se lanza a por {n} con un gruñido sordo."
+   ],
+   "frases_muerde": [
+    "{perro} muerde a {n}.",
+    "{perro} hace presa en {n}, que grita y se revuelve."
+   ],
+   "frases_derriba": [
+    "{perro} tira al suelo a {n}, que sale corriendo en cuanto l{o} suelta."
+   ],
+   "frases_abatido": [
+    "{n} ya no se levanta. {perro} vuelve a tu lado, jadeando."
+   ],
+   "frases_vuelve": [
+    "{perro} vuelve a tu lado.",
+    "{perro} deja la presa y vuelve contigo."
+   ],
+   "frases_quieto": [
+    "¡Quiet{o}! {perro} se para y vuelve a tu lado."
+   ],
+   "frases_sesion": [
+    "Repasáis las órdenes con paciencia y premios. {perro} pone todo de su parte.",
+    "Un rato de sentarse, quedarse quiet{o} y venir a la llamada. {perro} aprende deprisa cuando le premias."
+   ],
+   "frases_clase": [
+    "El adiestrador trabaja contigo y con {perro}: obediencia, calma y, si es guardián, la defensa.",
+    "Una hora en la pista de la protectora. El adiestrador te enseña a darle las órdenes con la voz justa."
+   ],
+   "frases_aprende": [
+    "{perro} ya sabe atacar a quien te agrede cuando se lo ordenes: está en su menú, con Mayúsculas Y."
+   ]
+  }
+ ],
+ "razas_perro": [
+  {
+   "id": "mestizo",
+   "nombre": "mestizo",
+   "desc": "Un poco de todo y muy buen carácter. Listo y fiel, aunque no es perro de pelea.",
+   "fuerza": 5,
+   "velocidad": 6,
+   "inteligencia": 6,
+   "lealtad": 7,
+   "proteccion": 5,
+   "peso": 4
+  },
+  {
+   "id": "pastor_aleman",
+   "nombre": "pastor alemán",
+   "desc": "El perro de trabajo por excelencia: aprende rápido, obedece y protege.",
+   "fuerza": 7,
+   "velocidad": 7,
+   "inteligencia": 9,
+   "lealtad": 9,
+   "proteccion": 9,
+   "peso": 3
+  },
+  {
+   "id": "rottweiler",
+   "nombre": "rottweiler",
+   "desc": "Fuerte y tranquilo; con los suyos, un guardián que no retrocede.",
+   "fuerza": 9,
+   "velocidad": 5,
+   "inteligencia": 7,
+   "lealtad": 8,
+   "proteccion": 9,
+   "peso": 2
+  },
+  {
+   "id": "doberman",
+   "nombre": "dóberman",
+   "desc": "Rápido, atento y muy leal. Un guardián elegante.",
+   "fuerza": 7,
+   "velocidad": 9,
+   "inteligencia": 8,
+   "lealtad": 8,
+   "proteccion": 8,
+   "peso": 2
+  },
+  {
+   "id": "pitbull",
+   "nombre": "pitbull",
+   "desc": "Muy fuerte y cariñoso con los suyos; si lo adiestras, defiende con todo.",
+   "fuerza": 9,
+   "velocidad": 7,
+   "inteligencia": 6,
+   "lealtad": 8,
+   "proteccion": 7,
+   "peso": 2
+  },
+  {
+   "id": "mastin",
+   "nombre": "mastín español",
+   "desc": "Enorme y sereno, guardián de fincas de toda la vida. Lento, pero impone.",
+   "fuerza": 10,
+   "velocidad": 3,
+   "inteligencia": 5,
+   "lealtad": 8,
+   "proteccion": 9,
+   "peso": 1
+  },
+  {
+   "id": "labrador",
+   "nombre": "labrador",
+   "desc": "Bueno con todo el mundo y con un olfato estupendo. De guardián, poco.",
+   "fuerza": 6,
+   "velocidad": 6,
+   "inteligencia": 8,
+   "lealtad": 9,
+   "proteccion": 3,
+   "peso": 3
+  },
+  {
+   "id": "golden",
+   "nombre": "golden retriever",
+   "desc": "Dulce y obediente; aprende lo que le enseñes, menos a pelear.",
+   "fuerza": 5,
+   "velocidad": 6,
+   "inteligencia": 8,
+   "lealtad": 9,
+   "proteccion": 2,
+   "peso": 2
+  },
+  {
+   "id": "border_collie",
+   "nombre": "border collie",
+   "desc": "El más listo de todos: aprende las órdenes enseguida.",
+   "fuerza": 4,
+   "velocidad": 8,
+   "inteligencia": 10,
+   "lealtad": 8,
+   "proteccion": 4,
+   "peso": 2
+  },
+  {
+   "id": "galgo",
+   "nombre": "galgo",
+   "desc": "Corre como nadie y es muy tranquilo en casa. Tímido con los extraños.",
+   "fuerza": 4,
+   "velocidad": 10,
+   "inteligencia": 5,
+   "lealtad": 6,
+   "proteccion": 2,
+   "peso": 2
+  },
+  {
+   "id": "podenco",
+   "nombre": "podenco",
+   "desc": "Cazador incansable, de olfato fino y muy independiente.",
+   "fuerza": 5,
+   "velocidad": 8,
+   "inteligencia": 6,
+   "lealtad": 5,
+   "proteccion": 3,
+   "peso": 2
+  },
+  {
+   "id": "beagle",
+   "nombre": "beagle",
+   "desc": "Alegre y curioso; su nariz lo encuentra todo, aunque a veces no escucha.",
+   "fuerza": 3,
+   "velocidad": 6,
+   "inteligencia": 6,
+   "lealtad": 6,
+   "proteccion": 2,
+   "peso": 2
+  },
+  {
+   "id": "bulldog_frances",
+   "nombre": "bulldog francés",
+   "desc": "Pequeño, cariñoso y cabezota. Avisa de todo, pero no muerde.",
+   "fuerza": 3,
+   "velocidad": 3,
+   "inteligencia": 5,
+   "lealtad": 8,
+   "proteccion": 3,
+   "peso": 2
+  },
+  {
+   "id": "chihuahua",
+   "nombre": "chihuahua",
+   "desc": "Diminuto y valiente: ladra a quien haga falta, aunque poco más.",
+   "fuerza": 1,
+   "velocidad": 5,
+   "inteligencia": 6,
+   "lealtad": 8,
+   "proteccion": 4,
+   "peso": 1
+  }
  ]
 }

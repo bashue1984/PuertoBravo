@@ -1836,8 +1836,8 @@ def como_funciona(p, tranvia=False):
     p.decir(tr("Desde la cabina, el vehículo va solo por la vía y tú llevas la velocidad. Flecha arriba da tracción y flecha abajo frena, un punto cada vez; Espacio es el freno de emergencia. "
                "La H toca la bocina, o la campana del tranvía. La P abre y cierra las puertas en el andén y la A anuncia la próxima parada. Intro dice cómo vas, Tabulador lo que viene, "
                "W la velocidad y T el horario. Inicio llama al puesto de mando. El juego avisa de las señales en verde, amarillo o rojo, de los límites, las curvas, los pasos a nivel y del andén, "
-               "y hay que parar con la cabeza en la marca. Con mando: los gatillos o la cruceta arriba y abajo llevan el manipulador, X o Cuadrado es la bocina, Y o Triángulo las puertas, "
-               "RB o R1 la megafonía, A o Equis cómo vas y B o Círculo el menú.") + " " +
+               "y hay que parar con la cabeza en la marca. Con mando: los gatillos o la cruceta arriba y abajo llevan el manipulador, {x} es la bocina, {y} las puertas, "
+               "{rb} la megafonía, {a} cómo vas y {b} el menú.").format(**{b: __import__("juego.mando", fromlist=["x"]).boton_txt(b) for b in ("a", "b", "x", "y", "rb")}) + " " +
             (tr("En el tranvía no hay pasos a nivel: hay semáforos en los cruces y curvas cerradas, y cada parada está muy cerca de la anterior.") if tranvia else
              tr("Un tren de mercancías pesa mucho: empieza a frenar con tiempo.")), True)
 

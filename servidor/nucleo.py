@@ -56,7 +56,9 @@ FUNCIONES = ("vehiculos", "combate", "bandas", "barrios", "grupos", "propiedades
              "talleres",
              # desde la 1.8.3: la calle entre jugadores (notas y ecos, la lonja de encargos con depósito, el boletín
              # económico del mercado negro y los sucesos de temporada de quien administra)
-             "social")
+             "social",
+             # desde la 1.8.4: rendirse ante la policía común con las manos arriba; lo decide el servidor (issue 90)
+             "rendicion")
 CANALES =("todos", "cerca", "banda", "priv", "grupo")
 CANALES_ROL = ("ic", "ooc", "yo")                 # en personaje, fuera de personaje y una acción
 # Órdenes que cualquiera puede escribir en el chat con una barra delante, también con un juego anterior a los canales de rol.
@@ -2108,6 +2110,29 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
     def _veh_publico(self, v):
         return {k: v.get(k) for k in ("id", "modelo", "nombre", "m", "x", "y", "r", "salud", "por", "mejoras")}
 
+    @staticmethod
+    def _mejoras_de(crudo):
+        """Las mejoras del taller que manda un juego, limpias ({nombre: nivel}), o None si no son unas mejoras."""
+        if not isinstance(crudo, dict) or len(crudo) > 40:
+            return None
+        mejoras = {}
+        for k, n in crudo.items():
+            if not isinstance(k, str) or not 0 < len(k) <= 40 or isinstance(n, bool) or not isinstance(n, (int, float)):
+                return None
+            try:
+                mejoras[k] = max(0, min(999, int(finito(n))))
+            except (TypeError, ValueError, OverflowError):
+                return None
+        return mejoras if len(json.dumps(mejoras)) < 1000 else None
+
+    def _m_veh_mejoras(self, j, m):
+        """Las mejoras del vehículo que llevas han cambiado (el taller, el nitro gastado): las apunta el servidor ya, y
+        no solo al bajarte, para que un corte o un reinicio no lo deje como estaba (issue 94)."""
+        v = self.vehiculos.get(m.get("id"))
+        mejoras = self._mejoras_de(m.get("mejoras"))
+        if v is not None and v["por"] == j.id and j.vid == v["id"] and mejoras is not None:
+            v["mejoras"] = mejoras
+
     def _m_veh_tomar(self, j, m):
         """El jugador se sube a un vehículo de su mundo: desde ahora es de todos, y cualquiera puede quitárselo."""
         modelo = m.get("modelo")
@@ -2120,7 +2145,8 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             salud = max(1.0, min(2000.0, finito(m.get("salud", self.mundo["modelos"][modelo]["salud"]))))
         except (TypeError, ValueError):
             salud = float(self.mundo["modelos"][modelo]["salud"])
-        mejoras = m.get("mejoras") if isinstance(m.get("mejoras"), dict) and len(json.dumps(m.get("mejoras"))) < 300 else {}
+        mejoras = self._mejoras_de(m.get("mejoras"))
+        mejoras = {} if mejoras is None else mejoras
         v = {"id": self._nv, "modelo": modelo, "nombre": limpiar_nombre(m.get("nombre"), 40) or self.mundo["modelos"][modelo]["nombre"],
              "m": j.mapa, "x": j.x, "y": j.y, "r": j.rumbo, "salud": salud, "por": j.id, "dueno": j.cuenta, "t": self.ahora(), "mejoras": mejoras}
         self.vehiculos[v["id"]] = v
@@ -2138,6 +2164,9 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             pass
         if datos.get("nombre") and v.get("dueno") == j.cuenta:   # le ha puesto nombre: un juego anterior manda el de siempre
             v["nombre"] = limpiar_nombre(datos.get("nombre"), 40) or v["nombre"]
+        mejoras = self._mejoras_de(datos.get("mejoras")) if "mejoras" in datos else None
+        if mejoras is not None and v["por"] == j.id:             # las del taller, como las lleva (un juego anterior no las manda)
+            v["mejoras"] = mejoras
         v["por"] = None
         v["t"] = self.ahora()
         j.vid = None

@@ -118,6 +118,11 @@ class Alquiler:
         alq = getattr(self.j, "alquiladas", None) or {}
         if not alq or self.en_servidor:
             return
+        from . import inquilinos_trato
+        self._dia_rentas(alq, inquilinos_trato)
+        inquilinos_trato.dia(self)                               # el trato con quien vive allí: confianza, favores, cumpleaños, quejas (1.8.4, foro)
+
+    def _dia_rentas(self, alq, inquilinos_trato):
         total, n = 0, 0
         for lid, a in list(alq.items()):
             l = self.lug(lid)
@@ -126,6 +131,8 @@ class Alquiler:
                 continue
             casa, quien = self.nombre_lugar(l), a.get("inquilino", tr("El inquilino"))
             renta = int(a.get("renta", 0))
+            if inquilinos_trato.renta_perdonada(self, a):         # le has perdonado unos días de alquiler (inquilinos_trato.py, 1.8.4)
+                continue
             if random.random() * 100 < AJ("retraso_prob") and not a.get("debe"):
                 a["debe"] = renta
                 self.decir(AJ.frase("frases_retraso", casa=casa, inquilino=_may(quien)))
@@ -195,7 +202,9 @@ def menu_alquilada(p, l, Menu, Opcion, menu_lugar):
                   [Opcion(tr("No, que siga alquilada"), lambda: app.cerrar(mm)),
                    Opcion(tr("Sí, recuperarla"), si, ayuda=tr("Pagas la fianza aunque no te llegue el dinero: te quedas a cero. Dejas de cobrar la renta y la casa vuelve a ser para ti."))])
         app.abrir(mm)
+    from . import inquilinos_trato                               # llamar a la puerta de quien vive allí (1.8.4, foro)
     m = menu_lugar(p, l, [Opcion(lambda: p.alquiler_txt(l), ayuda=tr("La renta llega sola cada medianoche. Mientras esté alquilada no puedes dormir, guardar la partida ni usar el garaje aquí.")),
+                          *inquilinos_trato.opciones_puerta(p, l, Menu, Opcion),
                           Opcion(tr("Recuperar la casa: el inquilino se va"), recuperar,
                                  ayuda=tr('Le devuelves la fianza, {entero} días de renta, y vuelves a poder dormir, guardar la partida y usar el garaje aquí. Antes te pide que lo confirmes.').format(entero=(AJ.entero('fianza_dias')))),
                           Opcion(tr("Descripción"), lambda: app.decir(l.desc, True), ayuda=tr("Cómo es la casa."))], tr("Esta casa está alquilada"))

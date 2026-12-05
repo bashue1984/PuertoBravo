@@ -516,6 +516,51 @@ def parar_local():
     registro.info("ia", "Modelo local cerrado")
 
 
+# Un equipo justo para el modelo local (1.8.4, foro: con 3,8 gigas de memoria, 1,3 libres y sin AVX, el modelo arrancaba
+# solo al abrir el juego, contestaba a 1,8 palabras por segundo y dejaba al juego sin memoria).
+MEMORIA_TOTAL_MIN = 6.0         # gigas en total
+MEMORIA_LIBRE_MIN = 2.0         # gigas libres al abrir el juego
+
+
+def _gigas(n):
+    return f"{n:.1f}".replace(".", ",")
+
+
+def equipo_justo(memoria=None, instrucciones=None):
+    """Por qué este equipo va justo para el modelo local: lista de motivos dichos en una frase; vacía si va bien."""
+    from . import procesador
+    total, libre = procesador.memoria() if memoria is None else memoria
+    ins = (procesador.estado["instrucciones"] or procesador.instrucciones()) if instrucciones is None else instrucciones
+    motivos = []
+    if total is not None and total < MEMORIA_TOTAL_MIN:
+        motivos.append(tr("el ordenador tiene {n} gigas de memoria, y con el modelo local hacen falta unas {m}").format(n=_gigas(total), m=_gigas(MEMORIA_TOTAL_MIN)))
+    elif libre is not None and libre < MEMORIA_LIBRE_MIN:
+        motivos.append(tr("solo quedan {n} gigas de memoria libres, y el modelo usa más de uno").format(n=_gigas(libre)))
+    if ins and ins.get("AVX") is False:
+        motivos.append(tr("el procesador no tiene las instrucciones AVX, y el modelo contestaría muy despacio"))
+    return motivos
+
+
+def al_abrir_el_juego(app):
+    """Al abrir el juego con el modo IA y el modelo local: lo arranca para que vaya cargando, salvo que la opción diga
+    otra cosa. En un equipo justo, con la opción de serie, no lo arranca: dice por qué y que arrancará al usarlo."""
+    cfg = app.cfg
+    if not (cfg["ia_activa"] and cfg["ia_servicio"] in ("auto", "local") and local_instalado()):
+        ajustar_local(cfg)
+        return "nada"
+    modo = cfg["ia_local_arranque"]
+    motivos = equipo_justo() if modo == "normal" else []
+    if modo == "siempre" or (modo == "normal" and not motivos):
+        ajustar_local(cfg)
+        return "arrancado"
+    registro.info("ia", "El modelo local no se arranca al abrir el juego", opcion=modo, motivos="; ".join(motivos) or "ninguno")
+    if motivos:
+        app.decir(tr("El modelo de inteligencia artificial local no se ha arrancado solo, porque {motivos}. Arrancará cuando hables con alguien "
+                     "en modo IA, y el juego puede ir más lento mientras tanto. Puedes cambiarlo en Opciones, Inteligencia artificial.").format(
+                         motivos=tr(" y ").join(motivos)), False)
+    return "al_usar"
+
+
 def ajustar_local(cfg):
     """Deja el modelo local como piden las opciones: en marcha si el modo IA lo va a usar, y cerrado si no.
     Cambiar las opciones o instalar otro modelo es una ocasión nueva: se olvidan los cierres anteriores."""

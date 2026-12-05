@@ -16,6 +16,7 @@ _G_PIE = tr("Coches parados, a pie")
 _G_FUEGO = tr("Fuegos y bomberos")
 _G_MANG = tr("La manguera")
 _G_GRUA = tr("La grúa")
+_G_ATASCO = tr("Atascos")
 
 # clave: (etiqueta, grupo, ayuda, mínimo, máximo)
 _NUMEROS = {
@@ -50,6 +51,12 @@ _NUMEROS = {
     "grua_vel_factor": (tr("Velocidad con un coche enganchado, de 0 a 1"), _G_GRUA, tr("La parte de la velocidad máxima de la grúa."), 0.1, 1),
     "grua_delito": (tr("Búsqueda por llevarte un coche ajeno"), _G_GRUA, tr("Solo si alguien lo ve. Con cero, no es delito."), 0, 10),
     "grua_taller": (tr("Lo que paga un taller por traerle un coche"), _G_GRUA, tr("En el desguace pagan lo que valga, como al venderlo. Con cero, nada."), 0, 100000),
+    "atasco_normal": (tr("Segundos parado en un atasco antes de salir de él, con la opción normal"), _G_ATASCO,
+                      tr("Pasado ese tiempo, el coche que estorba se aparta o el que conduce lo rodea. Sin contar los semáforos en rojo."), 3, 600),
+    "atasco_rapido": (tr("Y con la opción enseguida"), _G_ATASCO, "", 3, 600),
+    "atasco_paciente": (tr("Y con la opción con paciencia"), _G_ATASCO, "", 3, 600),
+    "atasco_lejos": (tr("Metros desde los que un coche del tráfico atascado se va sin más"), _G_ATASCO,
+                     tr("Más cerca, primero da media vuelta para salir por donde ha venido."), 10, 500),
 }
 _FRASES = {
     "frases_atropello": (tr("Te atropellan"), "{vehiculo} o {Vehiculo}"), "frases_mortal": (tr("Un atropello mortal"), "{vehiculo} o {Vehiculo}"),
@@ -69,6 +76,8 @@ _FRASES = {
     "frases_taller": (tr("Lo dejas en un taller"), "{vehiculo} y {euros}"), "frases_taller_tuyo": (tr("Dejas el tuyo en un taller"), "{vehiculo}"),
     "frases_desguace": (tr("Lo dejas en el desguace"), "{vehiculo} y {euros}"), "frases_sin_nada": (tr("No hay nada que enganchar"), ""),
     "frases_grua_servicio": (tr("La X, de servicio con la grúa"), ""),
+    "frases_atasco_aparta": (tr("En un atasco, el coche que estorba se aparta"), "{quien}, {vehiculo} o {Vehiculo}"),
+    "frases_atasco_rodea": (tr("En un atasco, quien conduce rodea el vehículo que no se mueve"), "{quien}, {vehiculo} o {Vehiculo}"),
 }
 _ENTEROS = ("grua_taller", "apagar_paga")
 

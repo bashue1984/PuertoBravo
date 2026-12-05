@@ -581,11 +581,11 @@ def test_el_encargo_caduca_se_escapa_y_se_guarda(robot):
 
 def test_el_alto_esta_en_el_menu_de_acciones_del_mando(robot):
     p = _empezar(robot)
-    assert not any(e[1] == pygame.K_h and e[4] == "policia" for e in mando.acciones_de(p))
+    assert not any(e[1] == pygame.K_p and e[4] == "policia" for e in mando.acciones_de(p))
     _aceptar(robot, p)
     c = p.j.caza
     p.j.x, p.j.y = p.mundo.punto_libre(c["x"] + 5, c["y"])
     robot.frames(2)
-    assert any(e[1] == pygame.K_h and e[4] == "policia" for e in mando.acciones_de(p))
+    assert any(e[1] == pygame.K_p and e[4] == "policia" for e in mando.acciones_de(p))
     from juego import ayuda
-    assert any("recompensa" in t for k, t in ayuda.TECLAS["a_pie"] if k == "H") if "a_pie" in ayuda.TECLAS else True
+    assert any("recompensa" in t for k, t in ayuda.TECLAS["a_pie"] if k == "P") if "a_pie" in ayuda.TECLAS else True

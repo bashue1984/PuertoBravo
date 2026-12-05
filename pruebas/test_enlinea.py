@@ -407,7 +407,7 @@ def test_lo_que_hace_uno_lo_oye_el_otro(dos, banco):
     from juego.entidades import Persona
     civil = Persona("civil", ra.x + 3, ra.y)
     pb.personas.append(civil)
-    a.tecla(pygame.K_h)                                          # Ana grita
+    a.tecla(pygame.K_p)                                          # Ana grita
     assert hasta(lambda: any(n == "grito" for n, _ in oido), a, b)
     assert civil.estado == "huye"
     civil.estado = "pasea"

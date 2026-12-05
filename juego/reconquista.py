@@ -423,8 +423,10 @@ class Reconquista:
 
     # ------------------------------------------------------------------ el plan de un asalto
     def rec_elegir_objetivo(self, banda, azar=random):
-        """El barrio al que irá una banda y por qué: (mapa, barrio, motivo). El motivo es lo que más ha pesado."""
-        barrios = self.rec_barrios()
+        """El barrio al que irá una banda y por qué: (mapa, barrio, motivo). El motivo es lo que más ha pesado. Solo los de
+        su época: las bandas de hoy no asaltan tus barrios de 1929, ni las de 1929 los de hoy (1.8.4)."""
+        epoca = G.epoca_banda(banda)
+        barrios = [(m, b) for m, b in self.rec_barrios() if (getattr(m, "epoca", None) or None) == epoca]
         if not barrios:
             return None, None, ""
         rentas = {b["id"]: self.rec_renta(b, m) for m, b in barrios}

@@ -1121,7 +1121,7 @@ class VidaProtagonista:
         from .laboratorio import RITMOS
         pid = "contacto_cita_" + pf["id"]
         pers = {"id": pid, "nombre": pf["nombre"], "edad": int(_num(pf.get("edad"), 25)), "genero": pf.get("genero") if pf.get("genero") in ("h", "m") else "m",
-                "oficio": pf.get("oficio", ""), "caracter": pf.get("caracter", "amable"), "lugar": lugar.id, "desc": pf.get("bio") or pf.get("oficio", ""),
+                "oficio": tr(pf.get("oficio", "")), "caracter": pf.get("caracter", "amable"), "lugar": lugar.id, "desc": pf.get("bio") or tr(pf.get("oficio", "")),          # el oficio de una palabra («farmacéutica») parece un identificador: se traduce aquí
                 "gustos": [g for g in (pf.get("gustos") or []) if g in acts] or random.sample(acts, min(2, len(acts))), "ritmo": random.choice(RITMOS),
                 "perfil": pf["id"]}
         if pf.get("estilo"):

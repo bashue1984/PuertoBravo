@@ -69,11 +69,10 @@ def vida_social(p, directo=None):
             return g
 
         def en_mi_mapa():
-            l = p.lug(pers["lugar"])
-            return l is not None and l.mapa == p.mundo.id
+            return encuentros.juntos(p, pers) or encuentros.misma_localidad(p, pers)    # también si vive contigo aquí (foro 907, 1.8.4)
 
         def lejos():
-            l = p.lug(pers["lugar"])
+            l = encuentros.base(p, pers)
             app.son("error")
             app.decir(tr('{nombre} está en {v}. Para quedar tenéis que estar en la misma localidad.').format(nombre=(pers['nombre']), v=(p.nombre_lugar(l) if l else tr('otra localidad'))), True)
 
@@ -142,7 +141,7 @@ def vida_social(p, directo=None):
                             app.decir(tr('Ya vais juntos. Seguid paseando.'), True)
                             return
                         p.acompanante["plan"] = act["id"]
-                        sitio = encuentros.sitio_para(p, act, p.lugar_cercano(16) or p.lug(pers["lugar"]))
+                        sitio = encuentros.sitio_para(p, act, p.lugar_cercano(16) or encuentros.base(p, pers))
                         _volver_al_juego(p)
                         if sitio is not None:
                             p.gps_a_lugar(sitio)
@@ -209,7 +208,10 @@ def vida_social(p, directo=None):
             app.abrir(Menu(app, tr('Regalo para {nombre}').format(nombre=(pers['nombre'])) + ("" if mano else tr(', a domicilio, con {entero} euros de envío').format(entero=(encuentros.AJ.entero('regalo_envio')))) + tr('. Tienes {dinero} euros').format(dinero=(j.dinero)),
                            [Opcion(tr('{nombre}: {precio} euros').format(nombre=(g['nombre']), precio=(g['precio'])), regalo(g),
                                    ayuda=tr("Si es su regalo favorito, le encanta y os acerca el doble. Un regalo al día; a domicilio se paga el envío y se agradece menos."))
-                            for g in p.dato_adulto("regalos")] + [Opcion(tr("Volver"), lambda: app.cerrar())]))
+                            for g in p.dato_adulto("regalos")]
+                           + __import__("juego.menus_joyeria", fromlist=["x"]).opciones_regalo(      # las joyas de tu joyero (joyeria.py, 1.8.4)
+                               p, pid, pers, en_persona, lambda: en_persona() or encuentros.en_persona_activo(p) or en_mi_mapa(), lejos)
+                           + [Opcion(tr("Volver"), lambda: app.cerrar())]))
 
         def pedir():
             r = p.relacion(pid)
@@ -273,7 +275,8 @@ def vida_social(p, directo=None):
             if coste and not p.pagar(coste):
                 return
             p._hecho_hoy(r, "noche")
-            p._noche_hijo = None                                 # lo que elijáis de buscar un hijo, para esta noche (menus_familia.antes_de_la_noche)
+            p.visto_con_pareja(pid)                              # una noche juntos cuenta como estar en casa (1.8.4, foro)
+            p._noche_hijo = None                                # lo que elijáis de buscar un hijo, para esta noche (menus_familia.antes_de_la_noche)
             from .intimidad import ENCUENTROS
             contexto = noches.contexto_actual(p)
 
@@ -307,7 +310,7 @@ def vida_social(p, directo=None):
                     p.sumar_afinidad(pid, afinidad)
                 if gusta:
                     p.decir(tr('Era justo lo que le apetecía a {nombre}.').format(nombre=(pers['nombre'])))
-                p.celos(pid)
+                p.celos(pid, "noche")
 
             def fantasia(fid, preguntado):
                 if not valido():
@@ -329,7 +332,7 @@ def vida_social(p, directo=None):
                     if not empezo:
                         return
                     p.sumar_afinidad(pid, noches.AJ.entero("afinidad_noche"))
-                p.celos(pid)
+                p.celos(pid, "noche")
 
             def ops_noche():
                 lista = []
@@ -749,7 +752,7 @@ def club(p, l):
             robo = int(j.dinero * 0.1)
             j.dinero -= robo
             p.decir(tr('Al salir notas la cartera más ligera: te faltan {robo} euros.').format(robo=(robo)))
-        p.celos()
+        p.celos(tipo="club")
     def bailar():
         if not p.pagar(p.precio("club_baile", 5)):
             return

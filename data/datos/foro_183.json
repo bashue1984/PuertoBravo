@@ -607,5 +607,83 @@
     "Una canción lenta sobre un barco que no volvió. El tabernero deja de secar vasos."
    ]
   }
+ ],
+ "epocas": [
+  {
+   "id": "general",
+   "reaccion_cada": 80,
+   "reaccion_cada_mucho": 35,
+   "reaccion_pct": 40,
+   "reaccion_pct_mucho": 75,
+   "reaccion_metros": 9,
+   "coleccion_pct": 250,
+   "frases_ida_dejas": [
+    "Lo que en {epoca} no existe se queda guardado en el baúl: {dejas}.",
+    "Antes de abrir el diario dejas en el baúl lo que no es de {epoca}: {dejas}."
+   ],
+   "frases_vuelta_dejas": [
+    "Lo que era de {antes} se queda entre las páginas del diario, en el baúl: {dejas}. Lo recuperas cuando vuelvas.",
+    "Al cerrar el diario, lo de {antes} se queda guardado en el baúl: {dejas}. Te espera para la próxima vez."
+   ],
+   "frases_recuperas": [
+    "Recuperas del baúl lo que habías dejado: {recuperas}.",
+    "Sacas del baúl lo tuyo: {recuperas}."
+   ],
+   "frases_llevas": [
+    "Te llevas: {llevas}.",
+    "Llevas encima: {llevas}."
+   ],
+   "frases_llevas_nada": [
+    "Te llevas solo los puños y lo puesto."
+   ],
+   "frases_aviso_anacronismo": [
+    "Llevas encima cosas que en {epoca} no existen: {cosas}. Si las enseñas, la gente lo notará."
+   ],
+   "frases_reaccion_pasado": [
+    "{n} se queda mirando tu {cosa}: «¿Qué demonios es eso? No he visto nada igual en mi vida».",
+    "Al ver tu {cosa}, {n} da un paso atrás: «Santo cielo, ¿de dónde has sacado ese cacharro?».",
+    "{n} silba bajito: «Vaya invento. Eso no lo venden ni en los almacenes del centro».",
+    "{n} cuchichea con quien va al lado y señala tu {cosa}: «Eso es cosa de los federales, seguro».",
+    "{n} se santigua al ver tu {cosa}: «Eso parece cosa del demonio, o de los ingenieros»."
+   ],
+   "frases_reaccion_presente": [
+    "{n} se fija en tu {cosa}: «¡Hala! ¿Eso es de verdad? Parece sacado de una película en blanco y negro».",
+    "{n} se ríe: «¿Y esa antigualla? Mi bisabuelo tenía algo así en una foto».",
+    "{n} se acerca a mirar tu {cosa}: «Eso vale una fortuna para un coleccionista, ¿lo sabías?».",
+    "{n} saca el móvil para hacerle una foto a tu {cosa}: «Esto no lo ve uno todos los días»."
+   ],
+   "frases_mecanico": [
+    "Tu mecánico no puede llevarte {vehiculo} a {epoca}: es de otra época, y allí no se puede llegar con él."
+   ],
+   "frases_coleccion": [
+    "Pieza de {epoca}: el prestamista llama a un coleccionista y paga más."
+   ],
+   "robo_baul_pct": 50,
+   "robo_baul_cosas": 2,
+   "frases_baul_llevar": [
+    "En la notaría firmas el recibo y dos mozos suben el baúl a una furgoneta. Ya está en {casa}, con todo lo que tenía dentro."
+   ],
+   "frases_baul_devolver": [
+    "Llamas a la notaría y vienen a por el baúl. Vuelve a estar allí, con todo lo que tenía dentro."
+   ],
+   "frases_baul_sin_casa": [
+    "No tienes ninguna casa en el presente donde guardarlo: el baúl se queda en la notaría."
+   ],
+   "frases_baul_en_casa": [
+    "El baúl de la herencia está en {casa}. El diario se abre allí."
+   ],
+   "frases_vuelta_casa": [
+    "Cierras el diario. El olor a papel viejo se va, y vuelves a estar en {casa}, con el baúl abierto delante."
+   ],
+   "frases_robo_baul": [
+    "Del baúl de la herencia se han llevado {cosas}. El diario y los recuerdos de la familia no les han interesado."
+   ],
+   "frases_baul_sacas": [
+    "Sacas del baúl {cosa}."
+   ],
+   "frases_baul_no_sacar": [
+    "{cosa} es de {epoca}: aquí no la puedes sacar. Vuelve contigo cuando abras el diario y cruces a su época."
+   ]
+  }
  ]
 }
