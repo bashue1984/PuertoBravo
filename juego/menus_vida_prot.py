@@ -1210,11 +1210,13 @@ def menu_protagonistas(p):
         lista = [Opcion(tr("Un protagonista a tu gusto"), lambda: mv.crear_personaje(app, mv.OTRA_VIDA, creada),
                         ayuda=tr("Con el mismo creador del principio de la partida: nombre y apellido, si te hablan en masculino o en femenino, la voz y cómo se "
                                  "pronuncia su nombre, las habilidades y la ventaja de salida. Empieza sin historia y con una casa libre si queda alguna. No guarda tu partida."))]
+        lista.append(Opcion(tr("Tus personajes guardados"), lambda: mv.personajes_guardados(app, creada),
+                            ayuda=tr("Elige, crea, cambia o borra un personaje propio para futuras partidas. Los personajes que trae el juego no se pueden cambiar ni borrar.")))
         lista += [Opcion(f"{pj['nombre']} {pj.get('apellido', '')}".strip() + f". {pj.get('desc', '')}", elegir(pj),
                          ayuda=tr("Empieza con lo de su personaje, sin historia y con una casa libre si queda alguna. No guarda tu partida: la vida nueva queda en ella cuando la guardes."))
                   for pj in libres]
         mc = Menu(app, tr("¿Quién más vive en la ciudad?"), lista,
-                  intro=tr("La primera opción la haces a tu gusto; las demás son los personajes de la lista que no llevas ya"))
+                  intro=tr("Puedes crear un protagonista, elegir uno propio guardado o usar un personaje de la lista."))
         app.abrir(mc)
 
     def ops():

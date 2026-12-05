@@ -2,6 +2,10 @@ PUERTO BRAVO: LEY DEL ASFALTO
 An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian and Polish, and fully accessible. Community edition 1.8.3.3, based on official version 1.8.3.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
 
+SAVED CUSTOM CHARACTERS AND VOICES
+  New game > Your saved characters offers reusable custom characters. The same list is available from the phone (M) > Protagonists > Start another life in this game. Create, choose, edit or delete your own templates; built-in and mod-supplied characters are protected. The list survives closing the game and erasing saves. Template changes do not alter existing lives, saved games, New Game Plus preferences or recordings.
+  Spoken names and previews reuse recordings. Missing existing player lines can be generated on demand when voice components and settings allow; the first uncached line may use the normal reader. Matching voice, language, spoken content and generation settings share audio across characters. With character voices enabled and audio ready, defeating an enemy or group can trigger one short laugh, at most about five seconds. Defeats while it plays are discarded, never queued.
+
 TO PLAY
   Run PuertoBravo.exe. There is nothing to install.
   Use headphones and have your screen reader open (NVDA or JAWS).

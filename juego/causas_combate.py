@@ -12,6 +12,8 @@ def baja(p, q, causa_jugador, autor=None):
         return
     q._causa_baja_notificada = True
     q._causa_baja_jugador = causa_jugador
+    from . import reacciones_derrota
+    reacciones_derrota.baja(p, q, causa_jugador, autor)
     from . import misiones_captura
     misiones_captura.baja(p, q, causa_jugador)
     sucesion_laboral.baja(p, q, causa_jugador, autor=autor)

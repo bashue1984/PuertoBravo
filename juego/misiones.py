@@ -286,7 +286,7 @@ class Misiones:
             if paso.get("tipo") != "dialogo":
                 continue
             lineas += [(self.txt(q), self.txt(tx)) for q, tx in paso["lineas"]]
-            grabadas += (voces.de_dialogo(m["id"], k, paso["lineas"], self.j) if self.voces_activas() else None) or [None] * len(paso["lineas"])
+            grabadas += (voces.de_dialogo(m["id"], k, paso["lineas"], self.j, p=self) if self.voces_activas() else None) or [None] * len(paso["lineas"])
 
         def fin():
             if m["id"] in self.completadas:
@@ -297,7 +297,7 @@ class Misiones:
                 self.dar_dinero(paga, tr("Por leerla entera"))
         if not lineas:
             return False
-        self.app.abrir(Dialogo(self.app, lineas, fin, voces=grabadas if any(grabadas) else None))
+        self.app.abrir(Dialogo(self.app, lineas, fin, voces=grabadas if any(f is not None for f in grabadas) else None))
         return True
 
     def practica_de(self, *cuales):
@@ -462,7 +462,7 @@ class Misiones:
         if tipo == "dialogo":
             from . import voces
             ms["pantalla"] = Dialogo(self.app, [(self.txt(q), self.txt(tx)) for q, tx in p["lineas"]], self._seguir_si(ms),
-                                     voces=voces.de_dialogo(ms["def"]["id"], ms["paso"], p["lineas"], self.j) if self.voces_activas() else None)
+                                     voces=voces.de_dialogo(ms["def"]["id"], ms["paso"], p["lineas"], self.j, p=self) if self.voces_activas() else None)
             self.app.abrir(ms["pantalla"])
             return
         if tipo == "decision":

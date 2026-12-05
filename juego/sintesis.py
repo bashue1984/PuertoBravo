@@ -6,6 +6,7 @@ con el mismo nombre en la carpeta mods/sonidos.
 """
 import math
 import os
+from .rutas_audio import abrir as _abrir_audio
 
 import numpy as np
 
@@ -5274,11 +5275,17 @@ def _remuestrear_entero(d, sr):
     return salida[:, 0] if d.ndim == 1 else salida
 
 
+def _entrada_audio(ruta):
+    """Open paths with Python; retain soundfile support for caller-owned streams."""
+    return _abrir_audio(ruta, "rb")
+
+
 def duracion_audio(ruta):
     """Segundos que dura un archivo de audio, sin leerlo. Cero si no se puede saber."""
     import soundfile as sf
     try:
-        i = sf.info(ruta)
+        with _entrada_audio(ruta) as entrada:
+            i = sf.info(entrada)
         return i.frames / float(i.samplerate) if i.samplerate else 0.0
     except Exception:
         return 0.0
@@ -5304,7 +5311,7 @@ def leer_audio(ruta, mono=True, maximo=None, desde=0.0):
     se pide: un archivo de una hora no se carga entero para quedarse con un minuto.
     """
     import soundfile as sf
-    with sf.SoundFile(ruta) as f:
+    with _entrada_audio(ruta) as entrada, sf.SoundFile(entrada) as f:
         sr = f.samplerate
         if desde > 0:
             f.seek(min(int(desde * sr), f.frames))

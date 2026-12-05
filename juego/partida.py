@@ -3431,6 +3431,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
 
     def silenciar(self):
         """Detiene todos los sonidos del mundo (al salir de la partida)."""
+        from . import risa_personaje
+        risa_personaje.cerrar(self)
         from . import agua_libre, movilidad_personal
         agua_libre.silenciar(self)
         movilidad_personal.silenciar(self)

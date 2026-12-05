@@ -1,4 +1,150 @@
 {
+"Borrar este personaje guardado": [
+"juego/menus_vida.py"
+],
+"Cambia este personaje para futuras elecciones. No modifica vidas empezadas ni partidas guardadas.": [
+"juego/menus_vida.py"
+],
+"Cambiar este personaje guardado": [
+"juego/menus_vida.py"
+],
+"Cambiar un personaje guardado": [
+"juego/menus_vida.py"
+],
+"Crear un personaje guardado": [
+"juego/menus_vida.py"
+],
+"El archivo se conserva. Corrige el problema para volver a usarlo.": [
+"juego/menus_vida.py"
+],
+"El género, la voz o la ventaja del perfil no es válido.": [
+"juego/personajes_propios.py"
+],
+"El identificador del personaje propio no es válido.": [
+"juego/personajes_propios.py"
+],
+"El nombre o su pronunciación no es válido.": [
+"juego/personajes_propios.py"
+],
+"El perfil contiene progreso o campos ajenos al creador.": [
+"juego/personajes_propios.py"
+],
+"El perfil no contiene solamente los datos de creación.": [
+"juego/personajes_propios.py"
+],
+"El personaje guardado ha cambiado o se ha borrado. Vuelve a abrir la lista.": [
+"juego/menus_vida.py"
+],
+"El personaje propio ya no está en la biblioteca.": [
+"juego/personajes_propios.py"
+],
+"El registro de personaje propio no es válido.": [
+"juego/personajes_propios.py"
+],
+"Elegir este personaje": [
+"juego/menus_vida.py"
+],
+"Elige, crea, cambia o borra un personaje propio para futuras partidas. Los personajes que trae el juego no se pueden cambiar ni borrar.": [
+"juego/menus_vida.py",
+"juego/menus_vida_prot.py"
+],
+"Escucha la voz elegida. Reutiliza una grabación existente; si no hay ninguna, intenta generar la muestra.": [
+"juego/menus_vida.py"
+],
+"Escucha una frase con tu nombre y la voz de un personaje de la historia. Reutiliza la grabación si ya existe; si falta, intenta generarla.": [
+"juego/menus_vida.py"
+],
+"Esta lista se conserva aunque cierres el juego o borres tus partidas.": [
+"juego/menus_vida.py"
+],
+"Este perfil ha cambiado o se ha borrado. Ábrelo de nuevo.": [
+"juego/personajes_propios.py"
+],
+"Faltan datos de creación del personaje propio.": [
+"juego/personajes_propios.py"
+],
+"Guarda un personaje reutilizable. No empieza ni cambia una partida.": [
+"juego/menus_vida.py"
+],
+"Guardar este personaje": [
+"juego/menus_vida.py"
+],
+"Guardar los cambios del personaje": [
+"juego/menus_vida.py"
+],
+"Intro para elegir, cambiar o borrar este personaje propio.": [
+"juego/menus_vida.py"
+],
+"La biblioteca contiene identificadores de personaje repetidos.": [
+"juego/personajes_propios.py"
+],
+"La biblioteca de personajes propios es demasiado grande.": [
+"juego/personajes_propios.py"
+],
+"La biblioteca de personajes propios está llena.": [
+"juego/personajes_propios.py"
+],
+"La biblioteca de personajes propios tiene un formato no válido.": [
+"juego/personajes_propios.py"
+],
+"La biblioteca ha cambiado. Ábrela de nuevo antes de guardar.": [
+"juego/personajes_propios.py"
+],
+"La historia es la misma para todos; cambian las ventajas con las que empiezas. Puedes crear tu personaje o elegir uno propio que hayas guardado.": [
+"juego/menus_vida.py"
+],
+"Las habilidades del perfil no respetan los puntos de creación.": [
+"juego/personajes_propios.py"
+],
+"Los cambios y el borrado solo afectan a la lista de personajes reutilizables. Tus partidas siguen intactas.": [
+"juego/menus_vida.py"
+],
+"Los recursos del perfil no coinciden con su ventaja inicial.": [
+"juego/personajes_propios.py"
+],
+"No se ha podido guardar o leer el personaje. Tus partidas siguen intactas.": [
+"juego/menus_vida.py"
+],
+"No se pudo guardar la biblioteca de personajes propios.": [
+"juego/personajes_propios.py"
+],
+"No se pudo guardar la biblioteca. Quedan archivos temporales: ": [
+"juego/personajes_propios.py"
+],
+"No se pudo leer la biblioteca de personajes propios.": [
+"juego/personajes_propios.py"
+],
+"No se pudo verificar la biblioteca de personajes propios.": [
+"juego/personajes_propios.py"
+],
+"No se puede leer la lista de personajes guardados": [
+"juego/menus_vida.py"
+],
+"Personaje borrado de la lista. Tus partidas y sus voces se conservan.": [
+"juego/menus_vida.py"
+],
+"Personaje guardado. El cambio se usará al elegirlo de nuevo; tus partidas no han cambiado.": [
+"juego/menus_vida.py"
+],
+"Solo se pueden guardar personajes creados por el jugador.": [
+"juego/personajes_propios.py"
+],
+"Sí, borrar el personaje guardado": [
+"juego/menus_vida.py"
+],
+"Tus personajes guardados": [
+"juego/menus_vida.py",
+"juego/menus_vida_prot.py"
+],
+"{n}. Personaje guardado {i}": [
+"juego/menus_vida.py"
+],
+"¿Borrar este personaje de la lista? Tus partidas no se borran.": [
+"juego/menus_vida.py"
+],
+"Puedes crear un protagonista, elegir uno propio guardado o usar un personaje de la lista.": [
+"juego/menus_vida_prot.py"
+],
 "\n\nDevuelve solo un objeto JSON, sin nada más, con tres claves: \"respuesta\" (lo que dices), \"confianza\" (un entero de -15 a 15: cuánto cambia tu confianza hacia el jugador con lo que te ha dicho) y \"accion\" (\"nada\", \"se_va\" si cortas la conversación y te marchas, o \"se_enfada\" si te ofendes).": [
 "juego/ia.py"
 ],
@@ -80401,6 +80547,7 @@
 "juego/saved_games.py"
 ],
 "No, conservarlo": [
+"juego/menus_vida.py",
 "juego/recuperado.py"
 ],
 "No, decidir más tarde": [

@@ -240,6 +240,8 @@ class Defensa:
 
     def gasear(self, p, a):
         """Le da el gas: tose, no ve y queda sin poder hacer nada unos segundos. No le quita vida."""
+        from . import reacciones_derrota as RD
+        antes, hostil = RD.incapacitado(p), RD.enemigo(self, p)
         dur = aturde(a)
         ebrio = getattr(p, "ebrio", None)
         if ebrio is None:                                        # de noche, alguno va muy borracho o muy colocado
@@ -258,6 +260,7 @@ class Defensa:
         self.son("escozor", xy=(p.x, p.y), ref=5, maxd=40, vol=0.8, tono=p.tono)
         if ya:
             return
+        RD.no_letal(self, p, antes=antes, jugador=True, hostil=hostil)
         texto = AJ.frase("frases_rocia", nombre=p.nombre)
         if ebrio:
             texto += " " + AJ.frase("frases_ebrio")

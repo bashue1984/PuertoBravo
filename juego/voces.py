@@ -18,6 +18,7 @@ Sirve igual para las misiones del juego que para las de los mods. No hace falta 
 frases sin archivo las sigue diciendo el lector de pantalla. El editor de mods escribe el guion completo
 de un mod, con el nombre de archivo de cada frase, para repartirlo entre quienes vayan a grabar.
 """
+from .rutas_audio import sistema as _ruta_fs
 from .i18n import tr
 import os
 import re
@@ -301,11 +302,12 @@ def formas(quien, texto):
     return out
 
 
-def de_dialogo(mision, paso, lineas, j):
+def de_dialogo(mision, paso, lineas, j, *, p=None):
     """La grabación de cada frase de un paso de diálogo para este protagonista (None donde no hay). None si no hay ninguna."""
     lista, generadas = [], None
     for n, linea in enumerate(lineas):
         quien, texto = (linea.get("quien"), linea.get("texto")) if isinstance(linea, dict) else (linea[0], linea[1])
+        original = texto
         base = buscar(mision, paso, n)                       # la grabación de serie dice en qué idioma suena esta historia
         texto = texto_grabado(texto, idioma_de_ruta(base) if base else None)
         f = forma(quien, texto, j.personaje, j.genero, getattr(j, "voz", "dani"))
@@ -316,8 +318,15 @@ def de_dialogo(mision, paso, lineas, j):
             from . import vozgen
             generadas = vozgen.Personaje.de_jugador(j).carpeta()
         ruta = os.path.join(generadas, nombre(mision, paso, n) + ".ogg")
-        lista.append(ruta if os.path.exists(ruta) and os.path.exists(ruta + ".txt") else None)
-    return lista if any(lista) else None
+        if os.path.exists(_ruta_fs(ruta)) and os.path.exists(_ruta_fs(ruta + ".txt")):
+            lista.append(ruta)
+        else:
+            from . import sonidos_personaje
+            lista.append(sonidos_personaje.dialogo_legado(j, mision, paso, n, quien, original))
+    if p is not None:
+        from . import voces_protagonista
+        lista = voces_protagonista.completar(p, mision, paso, lineas, lista)
+    return lista if any(f is not None for f in lista) else None
 
 
 def de_paso(mision, paso, cuantas):
@@ -330,7 +339,12 @@ def sonar(app, ruta):
     """Reproduce una grabación por el canal de la interfaz. Devuelve el canal, o None si no se pudo leer."""
     from .sintesis import leer_audio
     try:
-        datos = leer_audio(ruta, mono=False, maximo=180)          # una frase no dura tres minutos: si el archivo es enorme, se corta
+        if hasattr(ruta, 'datos_audio'):
+            datos = ruta.datos_audio()
+            if datos is None:
+                return None
+        else:
+            datos = leer_audio(ruta, mono=False, maximo=180)      # una frase no dura tres minutos: si el archivo es enorme, se corta
         if datos.ndim == 1:
             datos = datos.reshape(-1)
     except Exception as e:

@@ -160,3 +160,10 @@ class Robot:
 @pytest.fixture
 def robot(app):
     return Robot(app)
+
+
+@pytest.fixture(autouse=True)
+def biblioteca_personajes_aislada(tmp_path, monkeypatch):
+    """También los antiguos tests del creador guardan perfiles, solo en su tmp."""
+    from juego import personajes_propios
+    monkeypatch.setattr(personajes_propios, "_ruta", lambda: str(tmp_path / "personajes_propios.json"))

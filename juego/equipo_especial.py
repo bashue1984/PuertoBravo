@@ -166,6 +166,8 @@ def _ley(p, q, jugador):
 def _herir(p, q, dano, e):
     anterior = getattr(p, "_ee_sin_dolor", None)
     autor_cm = getattr(p, "_cm_autor_npc", None)
+    risa_ajena = getattr(p, "_risa_autor_ajeno", None)
+    p._risa_autor_ajeno = risa_ajena is True or e.get("_risa_autor_ajeno") is True
     p._ee_sin_dolor = q if e["tipo"] == "gas_indoloro" else None
     if e.get("cm_autor_npc"):
         p._cm_autor_npc = e["cm_autor_npc"]
@@ -182,6 +184,7 @@ def _herir(p, q, dano, e):
     finally:
         p._ee_sin_dolor = anterior
         p._cm_autor_npc = autor_cm
+        p._risa_autor_ajeno = risa_ajena
 
 
 def _afectar(p, e, dt):
@@ -206,6 +209,8 @@ def _afectar(p, e, dt):
                 or q is not p.j and N.oculto(p, q) or A.distancia_area(p, centro, A.posicion(p, q), jugador=e.get("jugador"), alcance=e.get("tr_alcance", False)) > e["radio"]):
             continue
         s = estado(q)
+        from . import reacciones_derrota as RD
+        antes, hostil = RD.incapacitado(q), RD.enemigo(p, q)
         if tipo == "aturdidora":
             if not _protegido(p,q,"tapones_oidos"):
                 _denunciar(p, q, e)
@@ -222,6 +227,10 @@ def _afectar(p, e, dt):
                 from . import justicia_npc as J
                 with J.con_evento(p, e.get("jn_evento"), testigo=e.get("jn_testigo", False)):
                     _herir(p, q, 12*dt, e)
+        if tipo in ("aturdidora", "somnifero"):
+            RD.no_letal(p, q, antes=antes, jugador=e.get("jugador"), autor=e.get("autor"),
+                        cm_autor=e.get("cm_autor_npc"), devuelto=e.get("_risa_devuelto_jugador") is True,
+                        ajeno=e.get("_risa_autor_ajeno") is True, hostil=hostil)
         if p.transicion or p.app.partida is not p or _escena(p) != escena:
             return
 
@@ -245,6 +254,10 @@ def estallar(p, proyectil):
          "tr_alcance": A.altura_libre(p, jugador=proyectil.get("jugador", True), alcance=proyectil.get("tr_alcance", False)),
          "defensa_uso": bool(proyectil.get("defensa_uso")),
          "autor": proyectil.get("autor") or resolver_fuente(p,proyectil.get("autor_id"))}
+    if proyectil.get("_risa_devuelto_jugador") is True:
+        e["_risa_devuelto_jugador"] = True
+    if proyectil.get("_risa_autor_ajeno") is True:
+        e["_risa_autor_ajeno"] = True
     if not e["jugador"]:
         from . import justicia_npc
         e["jn_evento"] = proyectil.get("jn_evento") or "equipo:" + uuid.uuid4().hex
@@ -300,6 +313,9 @@ def turno_npc(p, q, dt, objetivo=None, jugador=False):
         # El aliado conserva el reparto de daño nativo, pero no inventa un acto
         # personal del protagonista. Se captura antes de una posible devolución.
         autor_cm = fuente_id(q) if jugador and isinstance(q, Persona) else None
+        risa_ajena = (autor_cm is not None or getattr(p, "_cm_autor_npc", None) is not None
+                      or getattr(p, "_dano_aliado", None) is not None
+                      or getattr(p, "_risa_autor_ajeno", False) is True)
         from . import trucos_robo
         from . import justicia_npc as J
         evento = "equipo:" + uuid.uuid4().hex
@@ -311,7 +327,9 @@ def turno_npc(p, q, dt, objetivo=None, jugador=False):
                 trucos_robo.al_atacar(p, q)
         if q.muerto:
             return True
+        devuelto_jugador = False
         if destino is p.j and p.truco("devolver_disparos") and J.contexto(p, evento, trucos_robo.antes_de_devolver, p, q):
+            devuelto_jugador = not jugador and not risa_ajena
             destino, jugador = q, True
         defensa = D.iniciar(p, destino) if jugador else False
         x, y, z = A.posicion(p,destino)
@@ -321,6 +339,10 @@ def turno_npc(p, q, dt, objetivo=None, jugador=False):
                              "autor_id":fuente_id(q),"defensa_uso":defensa})
         if autor_cm is not None:
             p.explosiones[-1]["cm_autor_npc"] = autor_cm
+        if devuelto_jugador:
+            p.explosiones[-1]["_risa_devuelto_jugador"] = True
+        if risa_ajena:
+            p.explosiones[-1]["_risa_autor_ajeno"] = True
         if not jugador:
             p.explosiones[-1].update(jn_evento=evento, jn_testigo=visto)
         p.son(a["sonido"], xy=(q.x,q.y), ref=8)
@@ -355,6 +377,11 @@ def cargar(p, d):
                 e["autor_id"]=f["autor_id"]
                 if e["autor_id"] and f.get("cm_autor_npc") == e["autor_id"]:
                     e["cm_autor_npc"] = e["autor_id"]
+            if f.get("_risa_autor_ajeno") is True:
+                e["_risa_autor_ajeno"] = True
+            if (f.get("_risa_devuelto_jugador") is True and e["jugador"]
+                    and not e.get("cm_autor_npc") and not e.get("_risa_autor_ajeno")):
+                e["_risa_devuelto_jugador"] = True
             if isinstance(f.get("jn_evento"),str) and len(f["jn_evento"])<=256:
                 e["jn_evento"]=f["jn_evento"]
             e["jn_testigo"]=f.get("jn_testigo") is True

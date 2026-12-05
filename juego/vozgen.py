@@ -21,6 +21,7 @@ carpeta por personaje, así que solo se hace una vez. Mientras una frase no est�
 
 El modelo Phonon 40m es de Gradium y tiene licencia CC BY-NC 4.0: uso no comercial, citando a Gradium.
 """
+from .rutas_audio import sistema as _ruta_fs, abrir as _abrir_audio
 from .i18n import tr
 import hashlib
 import json
@@ -68,7 +69,8 @@ def escribir_ogg(ruta, pcm, sr):
     """Guarda una frase en OGG Vorbis a trozos: el codificador, con todo el audio de una vez, gasta mucha más pila."""
     import soundfile as sf
     canales = 1 if getattr(pcm, "ndim", 1) == 1 else pcm.shape[1]
-    with sf.SoundFile(ruta, "w", samplerate=sr, channels=canales, format="OGG", subtype="VORBIS") as f:
+    # Python opens long Windows paths; libsndfile uses virtual I/O on this handle.
+    with _abrir_audio(ruta, "w+b") as archivo, sf.SoundFile(archivo, "w", samplerate=sr, channels=canales, format="OGG", subtype="VORBIS") as f:
         for k in range(0, len(pcm), 8192):
             f.write(pcm[k:k + 8192])
 
@@ -175,7 +177,7 @@ def leer_recuerdo():
     """Lo que se sabe de la última prueba del motor, si vale todavía: misma versión del juego y mismos archivos del motor."""
     from . import VERSION as JUEGO
     try:
-        with open(ruta_recuerdo(), encoding="utf-8") as f:
+        with open(_ruta_fs(ruta_recuerdo()), encoding="utf-8") as f:
             d = json.load(f)
     except (OSError, ValueError):
         return None
@@ -187,11 +189,11 @@ def leer_recuerdo():
 def guardar_recuerdo(ok, motivo_="", codigo=0, a_medias=0):
     from . import VERSION as JUEGO
     try:
-        os.makedirs(carpeta_generadas(), exist_ok=True)
+        os.makedirs(_ruta_fs(carpeta_generadas()), exist_ok=True)
         tmp = ruta_recuerdo() + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
+        with open(_ruta_fs(tmp), "w", encoding="utf-8") as f:
             json.dump({"juego": JUEGO, "motor": firma_motor(), "ok": bool(ok), "motivo": motivo_, "codigo": codigo, "a_medias": int(a_medias)}, f, ensure_ascii=False)
-        os.replace(tmp, ruta_recuerdo())
+        os.replace(_ruta_fs(tmp), _ruta_fs(ruta_recuerdo()))
     except OSError:
         pass                                         # sin sitio donde apuntarlo, se probará otra vez la próxima
 
@@ -565,11 +567,21 @@ class Generador:
 
     def _vale(self, f):
         """¿Está ya generada esa frase, con ese texto y esa voz?"""
+        if len(f) == 5:
+            from . import sonidos_personaje
+            return sonidos_personaje.es_sonido(f) and sonidos_personaje.vale(f)
+        return self.ruta_generada(f) is not None
+
+    def ruta_generada(self, f):
+        """Resolve a valid native file first, then an identical shared recording."""
         try:
-            with open(f[0] + ".txt", encoding="ascii") as g:
-                return g.read().strip() == self._marca(f) and os.path.getsize(f[0]) > 500
+            with open(_ruta_fs(f[0] + ".txt"), encoding="ascii") as g:
+                if g.read().strip() == self._marca(f) and os.path.getsize(_ruta_fs(f[0])) > 500:
+                    return f[0]
         except OSError:
-            return False
+            pass
+        from . import sonidos_personaje
+        return sonidos_personaje.compartida_legada(f)
 
     def _motor(self, idioma_motor=None):
         cod = idioma_motor or idioma() or "es"
@@ -612,16 +624,26 @@ class Generador:
         return mejor, tts.sample_rate
 
     def _guardar(self, f, *, permitido=None, idioma_motor=None):
+        from . import sonidos_personaje
+        if len(f) == 4 and sonidos_personaje.compartida_legada(f, idioma_motor):
+            return permitido is None or permitido()
         pcm, sr = (self.sintetizar(f[1], f[2], idioma_motor=idioma_motor) if idioma_motor
                    else self.sintetizar(f[1], f[2]))
         if permitido is not None and not permitido():
             return False                         # no publicar una petición cancelada durante la síntesis
-        os.makedirs(os.path.dirname(f[0]), exist_ok=True)
+        if len(f) == 5:
+            from . import sonidos_personaje
+            return sonidos_personaje.guardar(f, pcm, sr, permitido)
+        os.makedirs(_ruta_fs(os.path.dirname(f[0])), exist_ok=True)
         tmp = f[0] + ".tmp"
         escribir_ogg(tmp, pcm, sr)
-        os.replace(tmp, f[0])                                     # entera o nada: nunca suena una frase a medio escribir
-        with open(f[0] + ".txt", "w", encoding="ascii") as g:
+        os.replace(_ruta_fs(tmp), _ruta_fs(f[0]))                                     # entera o nada: nunca suena una frase a medio escribir
+        with open(_ruta_fs(f[0] + ".txt"), "w", encoding="ascii") as g:
             g.write(self._marca(f))
+        compartida = sonidos_personaje.frase(None, f[1], f[2], tipo='dialogo',
+                                             idioma=idioma_motor, legado=f)
+        if compartida is not None:
+            sonidos_personaje.adoptar_legado(compartida)
         return True
 
     def _correr(self):
@@ -636,7 +658,20 @@ class Generador:
                 if not self.permitido():                          # las opciones de la historia conservan su permiso propio
                     self.cola = []
                 f, adicional = None, False
-                if not self.parar and self.cola:
+                # An explicitly requested name/voice preview goes after the
+                # current synthesis, not after the entire story backlog. It
+                # shares the same bounded queue and TTS; stale previews are
+                # discarded and the relative story order never changes.
+                while not self.parar and f is None:
+                    i = next((i for i, (q, _, _) in enumerate(self.cola_dialogos)
+                              if len(q) == 5 and isinstance(q[4], dict)
+                              and q[4].get('tipo') in ('nombre', 'muestra')), None)
+                    if i is None:
+                        break
+                    candidato, permitido, cod = self.cola_dialogos.pop(i)
+                    if permitido() and not self._vale(candidato):
+                        f, adicional = candidato, True
+                if f is None and not self.parar and self.cola:
                     f = self.cola.pop(0)
                 while not self.parar and f is None and self.cola_dialogos:
                     candidato, permitido, cod = self.cola_dialogos.pop(0)
@@ -744,25 +779,8 @@ class Preparando:
             self.app.decir(tr('Preparando las voces de tu personaje: {hechas} de {meta}. Escape para empezar ya.').format(hechas=(generador.hechas), meta=(self.meta)), True)
 
 
-def probar(app, voz, texto, al_terminar=None):
-    """Genera una frase suelta y la hace sonar: para oír cómo queda el nombre antes de empezar. No bloquea el juego."""
-    if not disponible():
-        app.son("menu_borde" if probando() else "error")
-        app.decir(motivo(), True)
-        return False
-    app.decir(tr("Un momento."), True)
-
-    def tarea():
-        try:
-            g = Generador()
-            g.hilos_motor = max(2, (os.cpu_count() or 4) // 2)
-            pcm, sr = g.sintetizar(voz, texto)
-            os.makedirs(carpeta_generadas(), exist_ok=True)
-            ruta = os.path.join(carpeta_generadas(), "prueba.ogg")
-            escribir_ogg(ruta, pcm, sr)
-            app.voz_prueba = ruta                    # la recoge el menú en su siguiente fotograma
-        except Exception as e:
-            registro.una_vez("vozgen", "La prueba de voz no salió", error=type(e).__name__)
-            app.voz_prueba = False
-    hilo_con_pila(tarea, "voz-prueba")
-    return True
+def probar(app, voz, texto, al_terminar=None, *, personaje=None, permitido=None, tipo="muestra"):
+    """Escucha una muestra persistente del personaje, sin bloquear ni regenerar una válida."""
+    from . import sonidos_personaje
+    return sonidos_personaje.probar(app, voz, texto, al_terminar,
+                                    personaje=personaje, permitido=permitido, tipo=tipo)

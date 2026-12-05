@@ -43,9 +43,149 @@ def elegir_personaje(app):
                   ayuda=tr("Empiezas la partida con este personaje y sus ventajas.") if pj.get("genero") in genero.GENEROS else tr("Después eliges si te hablan en masculino o en femenino.")) for pj in datos]
     ops.append(Opcion(tr("Crear tu propio personaje"), lambda: crear_personaje(app),
                       ayuda=tr("Le pones nombre y apellido, eliges si te hablan en masculino o en femenino, repartes ocho niveles entre las cuatro habilidades y escoges con qué empiezas.")))
+    ops.append(Opcion(tr("Tus personajes guardados"), lambda: personajes_guardados(app),
+                      ayuda=tr("Elige, crea, cambia o borra un personaje propio para futuras partidas. Los personajes que trae el juego no se pueden cambiar ni borrar.")))
     ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
-    m = Menu(app, tr("Elige tu personaje"), ops, intro=tr("La historia es la misma para todos; cambian las ventajas con las que empiezas. La última opción te deja crear el tuyo"))
+    m = Menu(app, tr("Elige tu personaje"), ops, intro=tr("La historia es la misma para todos; cambian las ventajas con las que empiezas. Puedes crear tu personaje o elegir uno propio que hayas guardado."))
     app.abrir(m)
+
+
+def _menu_vigente(app, menu, partida):
+    return bool(app.pila and app.pila[-1] is menu and app.partida is partida)
+
+
+def _error_perfil(app, error=None):
+    app.son("error")
+    app.decir(tr("No se ha podido guardar o leer el personaje. Tus partidas siguen intactas.") +
+              (" " + str(error) if error is not None else ""), True)
+
+
+def personajes_guardados(app, al_elegir=None):
+    """Biblioteca local: cada elección recibe una copia, nunca un jugador vivo."""
+    from . import personajes_propios as PP
+    partida = app.partida
+
+    def refrescar(_pj=None):
+        if _menu_vigente(app, m, partida):
+            m.refrescar()
+
+    def crear():
+        if _menu_vigente(app, m, partida):
+            crear_personaje(app, al_elegir=refrescar, guardar_perfil=True,
+                            accion=tr("Guardar este personaje"),
+                            ayuda_accion=tr("Guarda un personaje reutilizable. No empieza ni cambia una partida."))
+
+    def ficha(registro):
+        def abrir():
+            if not _menu_vigente(app, m, partida):
+                return
+
+            def actual():
+                try:
+                    q = next((q for q in PP.listar() if q["id"] == registro["id"]), None)
+                    if q != registro:
+                        raise PP.Conflicto(tr("El personaje guardado ha cambiado o se ha borrado. Vuelve a abrir la lista."))
+                    return PP.personaje(q)
+                except (PP.Error, OSError) as error:
+                    _error_perfil(app, error)
+                    return None
+
+            def elegir():
+                if not _menu_vigente(app, f, partida):
+                    return
+                pj = actual()
+                if pj is None:
+                    return
+                if al_elegir is not None:
+                    app.cerrar(f)
+                    app.cerrar(m)
+                    al_elegir(pj)
+                else:
+                    app.empezar_partida(None, personaje=pj)
+
+            def editar():
+                if not _menu_vigente(app, f, partida):
+                    return
+                pj = actual()
+                if pj is None:
+                    return
+
+                def guardar(pj):
+                    try:
+                        PP.editar(registro["id"], pj, expected_record=registro)
+                    except (PP.Error, OSError) as error:
+                        _error_perfil(app, error)
+                        return False
+                    return True
+
+                def terminado(_pj):
+                    if _menu_vigente(app, f, partida):
+                        app.cerrar(f)
+                        refrescar()
+                        app.decir(tr("Personaje guardado. El cambio se usará al elegirlo de nuevo; tus partidas no han cambiado."), True)
+
+                crear_personaje(app, inicial=pj, al_elegir=terminado,
+                                guardar_perfil=False, antes_de_terminar=guardar,
+                                titulo=tr("Cambiar un personaje guardado"), accion=tr("Guardar los cambios del personaje"),
+                                ayuda_accion=tr("Cambia este personaje para futuras elecciones. No modifica vidas empezadas ni partidas guardadas."))
+
+            def borrar():
+                if not _menu_vigente(app, f, partida) or actual() is None:
+                    return
+
+                def confirmar():
+                    if not _menu_vigente(app, confirmacion, partida):
+                        return
+                    try:
+                        PP.borrar(registro["id"], expected_record=registro)
+                    except (PP.Error, OSError) as error:
+                        _error_perfil(app, error)
+                        return
+                    app.cerrar(confirmacion)
+                    app.cerrar(f)
+                    refrescar()
+                    app.decir(tr("Personaje borrado de la lista. Tus partidas y sus voces se conservan."), True)
+
+                confirmacion = Menu(app, tr("¿Borrar este personaje de la lista? Tus partidas no se borran."), [
+                    Opcion(tr("No, conservarlo"), lambda: app.cerrar(confirmacion)),
+                    Opcion(tr("Sí, borrar el personaje guardado"), confirmar),
+                ])
+                app.abrir(confirmacion)
+
+            pj = actual()
+            if pj is None:
+                return
+            nombre = (pj["nombre"] + " " + pj["apellido"]).strip()
+            f = Menu(app, nombre, [
+                Opcion(tr("Elegir este personaje"), elegir),
+                Opcion(tr("Cambiar este personaje guardado"), editar),
+                Opcion(tr("Borrar este personaje guardado"), borrar),
+                Opcion(tr("Volver"), lambda: app.cerrar(f)),
+            ], intro=tr("Los cambios y el borrado solo afectan a la lista de personajes reutilizables. Tus partidas siguen intactas."))
+            app.abrir(f)
+        return abrir
+
+    def opciones():
+        lista = []
+        try:
+            registros = PP.listar()
+        except (PP.Error, OSError):
+            registros = []
+            lista.append(Opcion(tr("No se puede leer la lista de personajes guardados"),
+                                ayuda=tr("El archivo se conserva. Corrige el problema para volver a usarlo.")))
+        nombres = [(q["creacion"]["nombre"] + " " + q["creacion"]["apellido"]).strip() for q in registros]
+        for k, registro in enumerate(registros):
+            nombre = nombres[k]
+            if nombres.count(nombre) > 1:
+                nombre = tr("{n}. Personaje guardado {i}").format(n=nombre, i=k + 1)
+            lista.append(Opcion(nombre, ficha(registro), ayuda=tr("Intro para elegir, cambiar o borrar este personaje propio.")))
+        lista += [Opcion(tr("Crear un personaje guardado"), crear), Opcion(tr("Volver"), lambda: app.cerrar(m))]
+        return lista
+
+    m = Menu(app, tr("Tus personajes guardados"), opciones,
+             intro=tr("Esta lista se conserva aunque cierres el juego o borres tus partidas."))
+    app.abrir(m)
+    return m
 
 
 AYUDA_VOZ = tr("Se guarda con la partida y vale para toda la historia. Tus frases vienen grabadas con esa voz, y las que dicen tu nombre se generan "
@@ -83,13 +223,20 @@ CREAR, OTRA_VIDA, EDITAR = "crear", "otra_vida", "editar"
 
 
 def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de="", *,
-                    al_elegir=None, titulo=None, accion=None, ayuda_accion=None):
+                    al_elegir=None, titulo=None, accion=None, ayuda_accion=None,
+                    guardar_perfil=None, antes_de_terminar=None):
     """El jugador se hace su protagonista: nombre, apellido, cómo le hablan, las habilidades y con qué empieza.
 
     El mismo creador sirve (1.8.3) para otra vida de la misma partida (modo OTRA_VIDA: al acabar llama a al_terminar con el
     personaje, sin empezar partida) y para cambiar después a un protagonista propio lo que tiene sentido cambiar (modo
     EDITAR: nombre, apellido, cómo se pronuncia y voz, a partir de `inicial`; el trato, las habilidades y la ventaja no)."""
     from . import vozgen
+    partida = app.partida
+    # Las preferencias NG+ son un borrador independiente. Los personajes nuevos
+    # del inicio y de otra vida sí quedan en la biblioteca; retocar una vida no.
+    if guardar_perfil is None:
+        guardar_perfil = modo != EDITAR and al_elegir is None
+    guardado = None
     e = {"nombre": "", "apellido": "", "genero": "h", "niveles": {h: 0 for h in HAB_NOMBRE}, "ventaja": 0, "voz": 0, "dicho": ""}
     if al_elegir is not None and isinstance(inicial, dict):
         pj = personaje_propio(inicial.get("nombre"), inicial.get("apellido"), inicial.get("genero"),
@@ -110,26 +257,38 @@ def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de="", *,
     def voz(d):
         e["voz"] = (e["voz"] + d) % len(vozgen.VOCES_PROTA)
 
+    def permiso_muestra():
+        identidad = tuple(e[k] for k in ("nombre", "apellido", "genero", "voz", "dicho"))
+        return lambda: (_menu_vigente(app, m, partida) and
+                        tuple(e[k] for k in ("nombre", "apellido", "genero", "voz", "dicho")) == identidad)
+
     def oir_nombre():
+        if not _menu_vigente(app, m, partida):
+            return
         if not e["nombre"]:
             app.son("error")
             return app.decir(tr("Primero pon el nombre."), True)
         quien = vozgen.reparto()["personajes"].get("Encarna")
         pj = vozgen.Personaje(e["nombre"], e["apellido"], e["genero"], vozgen.VOCES_PROTA[e["voz"]], e["dicho"])
-        vozgen.probar(app, quien, pj.texto(tr("¡Dani! ¡Pero mírate! Te lo dije: Dani Roca siempre vuelve.")))
+        vozgen.probar(app, quien, pj.texto(vozgen.texto_en_idioma(tr("¡Dani! ¡Pero mírate! Te lo dije: Dani Roca siempre vuelve."))),
+                      personaje=pj, permitido=permiso_muestra(), tipo="nombre")
 
     def oir_voz():
+        if not _menu_vigente(app, m, partida):
+            return
         voz_elegida = vozgen.VOCES_PROTA[e["voz"]]
         grabada = frase_grabada(app, voz_elegida, e["genero"])
         if grabada:                                      # lo que de verdad sonará en la historia: una frase tuya ya grabada
             from . import voces
+            app._sonido_prueba = None  # esta muestra sustituye a una generación pendiente
             ruta, texto = grabada
             if voces.sonar(app, ruta) is not None:
                 app.voz.mostrar(texto)
                 return
         pj = vozgen.Personaje(e["nombre"] or tr("Dani"), e["apellido"], e["genero"], voz_elegida, e["dicho"])
         archivo = vozgen.reparto()["protagonista"].get(f"{pj.voz}_{pj.genero}")
-        vozgen.probar(app, archivo, pj.texto(tr("Me llamo Dani Roca. He salido esta mañana y no tengo ni para un café.")))
+        vozgen.probar(app, archivo, pj.texto(vozgen.texto_en_idioma(tr("Me llamo Dani Roca. He salido esta mañana y no tengo ni para un café."))),
+                      personaje=pj, permitido=permiso_muestra(), tipo="muestra")
 
     def quedan():
         return PUNTOS - sum(e["niveles"].values())
@@ -163,6 +322,9 @@ def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de="", *,
         e["ventaja"] = (e["ventaja"] + d) % len(VENTAJAS)
 
     def empezar():
+        nonlocal guardado
+        if not _menu_vigente(app, m, partida):
+            return
         if not e["nombre"]:
             app.son("error")
             app.decir(tr("Falta el nombre. Es la primera opción."), True)
@@ -174,6 +336,16 @@ def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de="", *,
             app.son("menu_borde")
             app.decir(tr('Te quedan {aviso} niveles de habilidad sin repartir. Pulsa Intro otra vez para empezar así, o repártelos antes.').format(aviso=(aviso)), True)
             return
+        if antes_de_terminar is not None and antes_de_terminar(pj) is False:
+            return
+        if guardar_perfil:
+            from . import personajes_propios as PP
+            try:
+                guardado = (PP.crear(pj) if guardado is None else
+                            PP.editar(guardado["id"], pj, expected_record=guardado))
+            except (PP.Error, OSError) as error:
+                _error_perfil(app, error)
+                return
         terminar = al_elegir if al_elegir is not None else al_terminar
         if terminar is not None:
             app.cerrar(m)
@@ -193,12 +365,14 @@ def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de="", *,
                         ayuda=tr("En una vida ya empezada el trato no cambia: es parte de su historia.") if editar else AYUDA_TRATO + tr(" Izquierda, derecha o Intro para cambiar.")),
                  Opcion(lambda: tr('Tu voz en las escenas: {v}, {v2}').format(v=(vozgen.NOMBRE_VOZ[vozgen.VOCES_PROTA[e['voz']]]), v2=(TRATO[e['genero']])), ajuste=voz,
                         ayuda=tr("La voz con la que hablas tú en las escenas de la historia. Hay cuatro de hombre y cuatro de mujer; suena la que corresponde a cómo te hablan. Izquierda y derecha para cambiar. ") + AYUDA_VOZ)]
-        if vozgen.disponible() or vozgen.probando():      # mientras el motor se comprueba, las opciones ya están: si se pulsan, lo dicen
-            lista += [Opcion(lambda: tr('Cómo se pronuncia tu nombre: {v}').format(v=(e['dicho'] or tr('igual que se escribe'))), pedir("dicho", tr("Cómo se pronuncia tu nombre")),
-                             ayuda=tr("Si al escuchar tu nombre no suena bien, escríbelo aquí como se pronuncia, por ejemplo Yónatan en vez de Jonathan. En pantalla y en braille sigue saliendo como lo escribiste arriba. Puedes dejarlo vacío.")),
-                      Opcion(tr("Escuchar cómo te llamarán"), oir_nombre, ayuda=tr("Genera una frase con tu nombre, dicha por un personaje de la historia. Tarda un momento."))]
-        if vozgen.disponible() or vozgen.probando() or frase_grabada(app, vozgen.VOCES_PROTA[e["voz"]], e["genero"]):
-            lista += [Opcion(tr("Escuchar tu voz"), oir_voz, ayuda=tr("Suena una frase tuya de la historia tal como se oirá en la partida, con la voz elegida. Si no hay grabaciones, la genera, y tarda un momento."))]
+        # Una grabación propia ya válida sigue disponible sin motor instalado.
+        # El backend consulta primero la caché y explica un fallo real al pedirla.
+        lista += [Opcion(lambda: tr('Cómo se pronuncia tu nombre: {v}').format(v=(e['dicho'] or tr('igual que se escribe'))), pedir("dicho", tr("Cómo se pronuncia tu nombre")),
+                         ayuda=tr("Si al escuchar tu nombre no suena bien, escríbelo aquí como se pronuncia, por ejemplo Yónatan en vez de Jonathan. En pantalla y en braille sigue saliendo como lo escribiste arriba. Puedes dejarlo vacío.")),
+                  Opcion(tr("Escuchar cómo te llamarán"), oir_nombre,
+                         ayuda=tr("Escucha una frase con tu nombre y la voz de un personaje de la historia. Reutiliza la grabación si ya existe; si falta, intenta generarla.")),
+                  Opcion(tr("Escuchar tu voz"), oir_voz,
+                         ayuda=tr("Escucha la voz elegida. Reutiliza una grabación existente; si no hay ninguna, intenta generar la muestra."))]
         if editar:                                       # las habilidades y la ventaja ya se viven en la partida: no se tocan
             lista.append(Opcion(tr("Guardar los cambios"), empezar,
                                 ayuda=tr("Le pone el nombre, el apellido, la pronunciación y la voz tal como están. Lo que tiene, sus habilidades y su historia no cambian. No guarda tu partida.")))

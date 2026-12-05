@@ -369,6 +369,8 @@ class App:
                     or getattr(self, "fuentes_pendientes", False)):
                 from . import menus_actualizar
                 menus_actualizar.paso(self)
+        from . import reacciones_derrota
+        reacciones_derrota.paso(self)
         self.mez.actualizar()
 
     def inyectar(self, key, mod=0, unicode="", soltar=True):

@@ -492,10 +492,15 @@ def guardar_persona(q):
     if isinstance(ficha, dict) and ficha.get("contacto_id"):
         q._vida_social_id = ficha["contacto_id"]
     campos = CAMPOS + ("necesidades_id", "necesidades_npc", "necesidades_lugar", "necesidades_mapa", "necesidades_compras", "necesidades_ayuda_dia") + _EXTRAS
-    return {k: copy.deepcopy(getattr(q, k)) for k in campos if hasattr(q, k)}
+    d = {k: copy.deepcopy(getattr(q, k)) for k in campos if hasattr(q, k)}
+    from . import reacciones_derrota
+    d.update(reacciones_derrota.guardar_persona(q))
+    return d
 
 
 def cargar_persona(q, d):
+    from . import reacciones_derrota
+    reacciones_derrota.cargar_persona(q, d)
     if not isinstance(d, dict):
         return
     for k in ("desaparecido", "equipo_especial", "cuerpo_recolectado"):
@@ -540,7 +545,8 @@ def cargar_persona(q, d):
 def guardar(p, actores=None, mapa=None):
     gente = list(actores) if actores is not None else list(globals()["actores"](p))
     if not local(p) or not (activo(p) or getattr(p, "_necesidades_npc", None) or any(
-            getattr(q, "lesion_npc", None) or getattr(q, "ciclo_vida", None) or getattr(q,"equipo_especial",None) for q in gente)):
+            getattr(q, "lesion_npc", None) or getattr(q, "ciclo_vida", None) or getattr(q,"equipo_especial",None)
+            or getattr(q, "_risa_derrota_consumida", False) is True or _num(getattr(q, "t_gas", 0)) > 0 for q in gente)):
         return None
     e = _estado(p)
     miembros = {str(f.get("id")) for f in p.j.banda_gente if isinstance(f, dict)}
@@ -578,7 +584,7 @@ def cargar(p, d):
     for q in actores(p):
         for k in CAMPOS:
             setattr(q, k, 0.0)
-        for k in ("necesidades_id", "necesidades_ayuda_dia", "necesidades_compras", "lesion_npc", "_necesidades_banda_cargada", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "equipo_especial", "cuerpo_recolectado"):
+        for k in ("necesidades_id", "necesidades_ayuda_dia", "necesidades_compras", "lesion_npc", "_necesidades_banda_cargada", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "equipo_especial", "cuerpo_recolectado", "_risa_derrota_consumida", "t_gas"):
             q.__dict__.pop(k, None)
         q.necesidades_npc = {}
         q.necesidades_lugar = q.necesidades_mapa = None

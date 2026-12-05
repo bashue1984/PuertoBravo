@@ -53,15 +53,17 @@ def frases(p, clave, lineas):
             continue
         # A real cast entry is required; never substitute another character's
         # voice merely because it happens to be installed.
-        if not os.path.isfile(os.path.join(vozgen.carpeta_voces_motor(cod), voz + '.safetensors')):
-            out.append(None)
-            continue
         dicho = pj.texto(vozgen.texto_en_idioma(texto))
         datos = {'version': 1, 'idioma': cod, 'voz': voz, 'quien': quien,
                  'texto': dicho, 'visible': visible, 'dialogo': str(clave)}
         digest = hashlib.sha256(json.dumps(datos, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
         ruta = os.path.join(vozgen.carpeta_generadas(), 'dialogos', cod, digest + '.ogg')
-        out.append((ruta, voz, dicho, 'dialogo:' + str(clave)))
+        f = (ruta, voz, dicho, 'dialogo:' + str(clave))
+        if (not os.path.isfile(os.path.join(vozgen.carpeta_voces_motor(cod), voz + '.safetensors'))
+                and not vozgen.generador._vale(f)):
+            out.append(None)
+        else:
+            out.append(f)
     return out
 
 
@@ -71,11 +73,18 @@ def _idiomas():
     return i18n.actual(), voces.eleccion(), vozgen.idioma()
 
 
+def _actor(p):
+    j = p.j
+    return (j, j.personaje, j.nombre, j.apellido, j.genero,
+            getattr(j, 'voz', 'dani'), getattr(j, 'nombre_dicho', ''))
+
+
 class _Grabadas:
     """Consulta por frase: Intro/Arriba puede usar lo que acaba de completarse."""
     def __init__(self, p, lineas, pendientes, idiomas):
         self.p, self.lineas, self.frases = p, lineas, pendientes
         self.idiomas = idiomas
+        self.actor = _actor(p)
 
     def __len__(self):
         return len(self.frases)
@@ -83,9 +92,8 @@ class _Grabadas:
     def __getitem__(self, indice):
         f = self.frases[indice]
         if (f is not None and getattr(self.p.app, 'partida', None) is self.p
-                and _idiomas() == self.idiomas
-                and vozgen.generador._vale(f)):
-            return f[0]
+                and _idiomas() == self.idiomas and _actor(self.p) == self.actor):
+            return vozgen.generador.ruta_generada(f)
         return None
 
 
@@ -100,7 +108,7 @@ def preparar(p, clave, lineas):
     def permitido():
         return (getattr(app, 'partida', None) is p and not getattr(app, 'pruebas', False)
                 and bool(cfg['voces_grabadas'] and cfg['voces_propias'])
-                and cod is not None and _idiomas() == idiomas)
+                and cod is not None and _idiomas() == idiomas and _actor(p) == lista.actor)
 
     faltan = [f for f in pendientes if f is not None and not vozgen.generador._vale(f)]
     if faltan and permitido():
