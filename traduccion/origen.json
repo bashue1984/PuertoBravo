@@ -41369,6 +41369,9 @@
 "El vecino se cansa de esperarte": [
 "editor/esquema_mecanico_mas.py"
 ],
+"El vehículo de tu trabajo, como el coche patrulla de tu turno. No es tuyo: no se trae ni se guarda, y al acabar el turno se devuelve. Intro abre la opción de marcarlo en el GPS, para volver a él, por ejemplo, después de una persecución a pie.": [
+"juego/misvehiculos.py"
+],
 "El vehículo dejará de volar al llegar a tierra firme.": [
 "juego/trucos_mundo.py"
 ],
@@ -81611,6 +81614,9 @@
 "Mientras trabajas, la tecla O te dice qué toca hacer, y el GPS te lleva. Para dejar el trabajo, pulsa otra vez la J.": [
 "data/datos/misiones.json"
 ],
+"Mientras trabajas, sale también el vehículo del trabajo, como el coche patrulla de tu turno, para saber dónde lo dejaste.": [
+"juego/menus_juego.py"
+],
 "Mientras unos tienen tres casas, otros no tienen ni una.": [
 "juego/respuestas_datos2.py"
 ],
@@ -111160,7 +111166,7 @@
 "Si está entero, tocado, malherido, a punto de caer o huyendo. Al fijarlo con la Q se dice; con la opción de serie, también cada vez que cambia. La tecla Inicio lo dice siempre, con los metros a los que está. Cámbialo con las flechas izquierda y derecha.": [
 "juego/menus_juego.py"
 ],
-"Si estás herid{o}, ve al hospital. No te hagas el valiente.": [
+"Si estás herid[o|a], ve al hospital. No te hagas [el valiente|la valiente].": [
 "juego/respuestas_datos1.py"
 ],
 "Si fallas una misión en pleno tiroteo, el menú de la misión fallida sale mientras sigues pulsando Espacio para disparar. Con esta opción, el Espacio no elige nada durante un momento después de abrirse ese menú, para que no elijas sin querer; Intro y las flechas funcionan siempre. Con un momento, que es lo de serie, son {n} segundos; con un momento corto, {c}; con uno largo, {l}; con no, el Espacio elige al momento, como antes. Además, saltarte una misión siempre pide confirmarlo y nunca es la primera opción. Las cifras se cambian en el editor de mods.": [
@@ -132995,6 +133001,12 @@
 ],
 "Vehículo del sospechoso": [
 "juego/trabajos.py"
+],
+"Vehículo del trabajo, no es tuyo": [
+"juego/misvehiculos.py"
+],
+"Vehículo del trabajo, no es tuyo. Vas en él": [
+"juego/misvehiculos.py"
 ],
 "Vehículo reparado al 100 por ciento.": [
 "juego/menus_juego.py"

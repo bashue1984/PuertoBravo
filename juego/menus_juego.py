@@ -3110,7 +3110,8 @@ def movil(p, aparato="movil", enchufe=None):
                          lambda: __import__("juego.misvehiculos", fromlist=["x"]).menu_mis_vehiculos(p),
                          ayuda=tr("Todos tus vehículos, con su nombre, su modelo, su estado, sus mejoras y dónde está cada uno. Desde ahí marcas cualquiera en el GPS, pides que te lo traigan, "
                                "lo mandas a un garaje o le cambias el nombre. Son tuyos los que compras, los que mejoras en un taller, los que sacas de un garaje y los que bautizas: "
-                               "esos no desaparecen aunque te alejes o cojas otro.")),
+                               "esos no desaparecen aunque te alejes o cojas otro.") + " "
+                               + tr("Mientras trabajas, sale también el vehículo del trabajo, como el coche patrulla de tu turno, para saber dónde lo dejaste.")),
                   Opcion(tr("Servicios: vehículo, chófer, guardaespaldas, ambulancia y taxi"), lambda: mx.servicios(p),
                          ayuda=tr("Lo que puedes pedir por teléfono: que te traigan un vehículo de un garaje, un chófer, guardaespaldas, una ambulancia, un taxi o la asistencia en carretera.")),
                   ] + ([Opcion(lambda: tr("Pedir comida a domicilio") + (": " + p.pedido_txt() if j.pedido else ""),

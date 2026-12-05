@@ -1,0 +1,6 @@
+{
+ "Mientras trabajas, sale también el vehículo del trabajo, como el coche patrulla de tu turno, para saber dónde lo dejaste.": "Пока вы работаете, здесь также показан рабочий транспорт, например патрульная машина вашей смены, чтобы вы знали, где его оставили.",
+ "El vehículo de tu trabajo, como el coche patrulla de tu turno. No es tuyo: no se trae ni se guarda, y al acabar el turno se devuelve. Intro abre la opción de marcarlo en el GPS, para volver a él, por ejemplo, después de una persecución a pie.": "Ваш рабочий транспорт, например патрульная машина вашей смены. Он не ваш: его нельзя пригнать к вам или поставить в гараж, а в конце смены его возвращают. Enter открывает возможность отметить его на GPS, чтобы вернуться к нему, например, после пешей погони.",
+ "Vehículo del trabajo, no es tuyo": "Рабочий транспорт, не ваш",
+ "Vehículo del trabajo, no es tuyo. Vas en él": "Рабочий транспорт, не ваш. Вы в нём"
+}
