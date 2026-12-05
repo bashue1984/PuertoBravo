@@ -1,5 +1,6 @@
 """Real menu/task code with fake transport/installer; no app, network or subprocess."""
 import importlib.util
+import importlib
 import os
 from pathlib import Path
 import shutil
@@ -14,14 +15,39 @@ BACKGROUND_INSTALLS = True
 
 @pytest.fixture
 def update(monkeypatch, tmp_path):
+    compiled = bool(getattr(sys, "frozen", False))
     source = Path(os.environ.get("PB_UPDATE_UNIT_SOURCE", Path(__file__).resolve().parents[1])) / "juego"
-    name = "_pb_background_update_unit"
-    package = types.ModuleType(name)
-    package.__path__ = [str(source)]
-    package.VERSION = "1.8.3.3"
-    monkeypatch.setitem(sys.modules, name, package)
+    if compiled:
+        # The compiled harness verifies these normal imports against its manifest.
+        # Never load shipped source or a fabricated game package as a fallback.
+        assert not os.environ.get("PB_UPDATE_UNIT_SOURCE")
+        name = "juego"
+        package = importlib.import_module(name)
+        # Load real module bindings before installing dependency doubles. This
+        # avoids caching a patched translation/helper in another native module.
+        native = {tail: importlib.import_module(name + "." + tail) for tail in (
+            "i18n", "registro", "edicion_comunidad", "fuentes_oficiales",
+            "vozgen", "actualizador", "menus", "menus_actualizar",
+            "actualizacion_preparada", "mando")}
+    else:
+        name = "_pb_background_update_unit"
+        package = types.ModuleType(name)
+        package.__path__ = [str(source)]
+        package.VERSION = "1.8.3.3"
+        monkeypatch.setitem(sys.modules, name, package)
 
     def module(tail, **values):
+        if compiled:
+            if tail == "actualizador":
+                item = types.ModuleType("_pb_transport_fixture")
+                item.__dict__.update(values)
+                return item
+            item = native[tail]
+            if tail == "i18n":
+                return item
+            for key, value in values.items():
+                monkeypatch.setattr(item, key, value, raising=False)
+            return item
         item = types.ModuleType(name + "." + tail)
         item.__dict__.update(values)
         monkeypatch.setitem(sys.modules, item.__name__, item)
@@ -32,12 +58,16 @@ def update(monkeypatch, tmp_path):
     module("registro", info=lambda *a, **k: None, aviso=lambda *a, **k: None, excepcion=lambda *a, **k: None)
     module("edicion_comunidad", activa=lambda: True, fuentes_texto=lambda: "Included source")
     module("fuentes_oficiales", paso=lambda app: None)
-    module("vozgen", parar_prueba=lambda: None)
-    pg = types.ModuleType("pygame")
-    constants = {}
-    pg.__getattr__ = lambda key: constants.setdefault(key, len(constants) + 1)
-    pg.time = types.SimpleNamespace(wait=lambda delay: None)
-    monkeypatch.setitem(sys.modules, "pygame", pg)
+    module("vozgen", parar_prueba=lambda: None, reanudar_prueba=lambda: None)
+    if compiled:
+        pg = importlib.import_module("pygame")
+        monkeypatch.setattr(pg.time, "wait", lambda delay: None)
+    else:
+        pg = types.ModuleType("pygame")
+        constants = {}
+        pg.__getattr__ = lambda key: constants.setdefault(key, len(constants) + 1)
+        pg.time = types.SimpleNamespace(wait=lambda delay: None)
+        monkeypatch.setitem(sys.modules, "pygame", pg)
     class ErrorActualizacion(Exception):
         pass
     class Cancelado(ErrorActualizacion):
@@ -82,6 +112,11 @@ def update(monkeypatch, tmp_path):
         sin_servidor_en_marcha=lambda fichas: False, lanzar_instalador=launch,
         error_de_disco=lambda error, action: error)
     def load(tail):
+        if compiled:
+            item = native[tail]
+            if tail in ("menus_actualizar", "actualizacion_preparada"):
+                monkeypatch.setattr(item, "A", a)
+            return item
         spec = importlib.util.spec_from_file_location(name + "." + tail, source / (tail + ".py"))
         obj = importlib.util.module_from_spec(spec)
         monkeypatch.setitem(sys.modules, spec.name, obj)
@@ -90,7 +125,7 @@ def update(monkeypatch, tmp_path):
         return obj
     menus = load("menus")
     update = load("menus_actualizar")
-    if (source / "actualizacion_preparada.py").is_file():
+    if compiled or (source / "actualizacion_preparada.py").is_file():
         prepared = load("actualizacion_preparada")
     class Config(dict):
         def guardar(self):

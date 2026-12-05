@@ -974,7 +974,9 @@ def test_inspecciones_limpias_y_con_tapadera_pagar_sobornar_o_abogado(robot, mon
 
 # ====================================================================== 6. banco y obligaciones
 def test_facturas_e_impuestos_con_aviso_cobro_solo_impago_y_embargo(robot):
-    p = _empezar(robot, nivel="normal")
+    # This fixed-rate billing scenario must not acquire random municipal tax ordinances.
+    # Political tax multipliers are exercised separately by the municipal tests.
+    p = _empezar(robot, nivel="normal", politica_municipal="no")
     j = p.j
     j.reputacion = 50
     son = _oir(p)

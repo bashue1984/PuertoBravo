@@ -125,6 +125,8 @@ class GeneradorFalso(vozgen.Generador):
 
 
 def test_generar_guardar_y_no_repetir(monkeypatch, tmp_path):
+    # The sine backend tests queue/cache semantics, not native thread priority.
+    monkeypatch.setattr('juego.musica.baja_prioridad', lambda: None)
     monkeypatch.setattr(vozgen, "carpeta_generadas", lambda: str(tmp_path / "generadas"))
     monkeypatch.setattr(vozgen, "disponible", lambda: True)
     monkeypatch.setattr(vozgen, "reparto", lambda: {"personajes": {"Encarna": "voz_e"}, "protagonista": {"dani_h": "prota"}})
@@ -150,6 +152,8 @@ def test_generar_guardar_y_no_repetir(monkeypatch, tmp_path):
 
 
 def test_la_pantalla_de_preparando_espera_a_las_primeras_y_se_puede_saltar(robot, monkeypatch, tmp_path):
+    # The sine backend tests queue/cache semantics, not native thread priority.
+    monkeypatch.setattr('juego.musica.baja_prioridad', lambda: None)
     app = robot.app
     monkeypatch.setattr(vozgen, "carpeta_generadas", lambda: str(tmp_path / "generadas"))
     monkeypatch.setattr(vozgen, "disponible", lambda: True)
@@ -229,6 +233,8 @@ def test_el_generador_de_verdad_dice_una_frase():
 
 def test_si_se_quitan_las_voces_en_opciones_se_deja_de_generar(monkeypatch, tmp_path):
     """En un equipo modesto, si generar estorba, se quita en Opciones: no se genera nada más y lo dice el lector."""
+    # The sine backend tests queue/cache semantics, not native thread priority.
+    monkeypatch.setattr('juego.musica.baja_prioridad', lambda: None)
     monkeypatch.setattr(vozgen, "carpeta_generadas", lambda: str(tmp_path / "generadas"))
     monkeypatch.setattr(vozgen, "disponible", lambda: True)
     monkeypatch.setattr(vozgen, "reparto", lambda: {"personajes": {"Encarna": "voz_e"}, "protagonista": {}})

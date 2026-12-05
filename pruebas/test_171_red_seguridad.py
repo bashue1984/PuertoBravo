@@ -191,8 +191,10 @@ def test_programas_abiertos_y_carpeta_protegida(tmp_path, monkeypatch):
     assert A.servidor_abierto()
 
 
-def test_el_juego_no_se_cierra_si_la_instalacion_iba_a_fallar(robot, tmp_path):
-    from juego import menus_actualizar
+def test_el_juego_no_se_cierra_si_la_instalacion_iba_a_fallar(robot, tmp_path, monkeypatch):
+    from juego import menus_actualizar, edicion_comunidad
+    # El instalador de esta prueba es del canal original, sin identidad comunitaria.
+    monkeypatch.setattr(edicion_comunidad, "activa", lambda: False)
     app = robot.app
     programa, nueva = _instalacion(tmp_path)
     bat = A.escribir_instalador(nueva, programa, pid=1, version="99.0.0")

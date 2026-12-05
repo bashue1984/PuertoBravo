@@ -367,11 +367,14 @@ def _oferta_honrada_ayuntamiento(robot):
 def test_oferta_honrada_rechazada_vuelve_a_partida_sin_abrir_recinto(robot, monkeypatch):
     from juego import vida_sigue as VS
     p, l, mision, menu = _oferta_honrada_ayuntamiento(robot)
-    # Desde 1.8.3 el Ayuntamiento también tiene la notaría. Este caso aísla
-    # un monumento sin servicio: rechazar no abre el recinto genérico.
+    # Desde 1.8.3 hay notaría y desde 1.8.4 alcaldía. Este caso aísla
+    # un monumento sin ambos servicios: rechazar no abre el recinto genérico.
     assert p.vs_es_notaria(l)
+    assert p.alc_es_despacho(l)
+    p.cfg["alcaldia"] = "no"
     monkeypatch.setitem(VS.AJV.l, "lugares_notario", [ident for ident in VS.AJV.lista("lugares_notario") if ident != l.id])
     assert not p.vs_es_notaria(l)
+    assert not p.alc_es_despacho(l)
     completadas, dinero = list(p.completadas), p.j.dinero
     menu.i = 1
     robot.tecla(pygame.K_RETURN)

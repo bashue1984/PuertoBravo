@@ -294,7 +294,7 @@ def _preparar_bucle_componentes(robot, monkeypatch, tmp_path, *, principal='actu
 
 
 @pytest.mark.parametrize('principal', ['actual', 'fallo', 'apagada', 'nueva'])
-def test_bucle_real_instala_componentes_sin_actualizacion_principal(robot, monkeypatch, tmp_path, principal):
+def test_bucle_real_instala_componentes_sin_actualizacion_principal(_edicion_oficial, robot, monkeypatch, tmp_path, principal):
     from juego import menus_actualizar as MA
     archivo, pedidos = _preparar_bucle_componentes(robot, monkeypatch, tmp_path, principal=principal)
     app = robot.app
@@ -316,7 +316,7 @@ def test_bucle_real_instala_componentes_sin_actualizacion_principal(robot, monke
 
 
 @pytest.mark.parametrize('motivo', ['consulta_apagada', 'instalacion_apagada', 'categoria_excluida'])
-def test_bucle_real_respeta_opciones_guardadas_de_componentes(robot, monkeypatch, tmp_path, motivo):
+def test_bucle_real_respeta_opciones_guardadas_de_componentes(_edicion_oficial, robot, monkeypatch, tmp_path, motivo):
     from juego import menus_actualizar as MA
     archivo, pedidos = _preparar_bucle_componentes(robot, monkeypatch, tmp_path,
         consultar=motivo != 'consulta_apagada', instalar=motivo != 'instalacion_apagada',
@@ -335,7 +335,7 @@ def test_bucle_real_respeta_opciones_guardadas_de_componentes(robot, monkeypatch
 
 
 @pytest.mark.parametrize('partida', [False, True])
-def test_bucle_componentes_espera_menu_principal_sin_perder_cola(robot, monkeypatch, tmp_path, partida):
+def test_bucle_componentes_espera_menu_principal_sin_perder_cola(_edicion_oficial, robot, monkeypatch, tmp_path, partida):
     import pygame
     from juego import menus_actualizar as MA
     p = robot.nueva_partida() if partida else None
@@ -359,7 +359,7 @@ def test_bucle_componentes_espera_menu_principal_sin_perder_cola(robot, monkeypa
     assert sum(u.endswith('.zip') for u in pedidos) == 1
 
 
-def test_bucle_auto_actualiza_mod_desactivado_sin_activarlo(robot, monkeypatch, tmp_path):
+def test_bucle_auto_actualiza_mod_desactivado_sin_activarlo(_edicion_oficial, robot, monkeypatch, tmp_path):
     from juego import menus_actualizar as MA
     archivo, pedidos = _preparar_bucle_componentes(robot, monkeypatch, tmp_path, desactivado=True)
     MA.comprobar_arranque(robot.app)

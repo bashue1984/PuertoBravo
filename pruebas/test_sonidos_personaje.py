@@ -60,6 +60,10 @@ def entorno(robot, monkeypatch, tmp_path):
     def sintetizar(voz, texto, **kw):
         llamadas.append((voz, texto, kw.get('idioma_motor')))
         return pcm, 24000
+    # Synthetic backend: preserve the real queue/cache and join deadlines,
+    # while excluding Windows lowest-thread-priority delays under concurrent load.
+    # Real-engine tests and production keep their native background priority.
+    monkeypatch.setattr('juego.musica.baja_prioridad', lambda: None)
     monkeypatch.setattr(g, 'sintetizar', sintetizar)
     monkeypatch.setattr(vozgen, 'generador', g)
     yield p, g, llamadas, idioma, tmp_path

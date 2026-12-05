@@ -36,6 +36,9 @@ def test_exported_world_contains_the_installed_component():
     assert 'mn_pb_salida' in {p['id'] for p in world['mapas']['puerto_bravo']['lugares']}
     assert 'mn_mar_muelle' in {p['id'] for p in world['mapas']['mar']['lugares']}
     assert 'gas_pimienta' not in world['armas']
+    assert 'joyeria_pb' in {p['id'] for m in data['mapas'] for p in m.get('lugares', [])}
+    assert 'joyeria_pb' in M.solo_sin_conexion(data, 'lugares')
+    assert 'joyeria_pb' not in {p['id'] for m in world['mapas'].values() for p in m['lugares']}
 
 
 def test_mod_control_changes_identity_but_defense_does_not(monkeypatch):
@@ -58,6 +61,11 @@ def test_mod_control_changes_identity_but_defense_does_not(monkeypatch):
     assert pepper['tipo']=='defensa'
     pepper.update(dano=9876,alcance=5432,cadencia=.123,precision=.987)
     assert enlinea.huella_datos(changed)==world['huella']
+    # Removing the offline jewelry shop also leaves the online world unchanged.
+    without_shop=copy.deepcopy(data)
+    for game_map in without_shop['mapas']:
+        game_map['lugares']=[p for p in game_map.get('lugares', []) if p['id']!='joyeria_pb']
+    assert enlinea.huella_datos(without_shop)==world['huella']
     # Positive control prevents a constant/broken fingerprint from passing.
     next(w for w in changed['armas'] if w['id']=='mn_fisga')['dano']+=1
     assert enlinea.huella_datos(changed)!=world['huella']
