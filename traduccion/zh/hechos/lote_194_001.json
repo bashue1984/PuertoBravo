@@ -1,0 +1,11 @@
+{
+ "Falta el instalador de la versión preparada. No se instala.": "缺少已准备版本的安装程序。不会安装。",
+ "La actualización preparada contiene un archivo no permitido. No se instala.": "已准备的更新包含不允许的文件。不会安装。",
+ "La actualización preparada contiene una ruta enlazada. No se instala.": "已准备的更新包含链接路径。不会安装。",
+ "La actualización preparada ha cambiado. No se instala.": "已准备的更新已被更改。不会安装。",
+ "La preparación no pertenece a esta actualización. No se instala.": "此准备内容不属于本次更新。不会安装。",
+ ": sigue en curso. No hace falta volver a descargar.": "：仍在进行中。无需重新下载。",
+ "Comprobando la actualización preparada": "正在检查已准备的更新",
+ "No se pudo comprobar la actualización preparada. No se instala.": "无法检查已准备的更新。不会安装。",
+ "Ya hay una versión preparada. Instálala desde Actualizaciones antes de descargar otra.": "已经有一个准备好的版本。请先在“更新”中安装它，再下载其他版本。"
+}

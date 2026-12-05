@@ -3639,6 +3639,9 @@
 ": se marchan todos, y en esos barrios sienta mal.": [
 "juego/reconquista.py"
 ],
+": sigue en curso. No hace falta volver a descargar.": [
+"juego/menus_actualizar.py"
+],
 ": sigue en segundo plano. Te aviso cuando termine.": [
 "juego/menus_actualizar.py"
 ],
@@ -16693,7 +16696,10 @@
 "juego/menus_enlinea.py"
 ],
 "Cancelado.": [
+"juego/actualizacion_preparada.py",
 "juego/menus.py",
+"juego/menus_actualizar.py",
+"juego/menus_actualizar.py",
 "juego/menus_actualizar.py",
 "juego/teclado.py"
 ],
@@ -21031,6 +21037,9 @@
 "Comprobación": [
 "editor/ventana.py",
 "editor/ventana.py"
+],
+"Comprobando la actualización preparada": [
+"juego/menus_actualizar.py"
 ],
 "Comprobar los datos del juego de quien entra": [
 "servidor/opciones.py"
@@ -30957,7 +30966,6 @@
 "juego/menus_charla.py"
 ],
 "Descarga comprobada. Preparando la instalación.": [
-"juego/menus_actualizar.py",
 "juego/menus_actualizar.py"
 ],
 "Descarga e instala, uno tras otro, todos los componentes de las categorías que te interesan.": [
@@ -50989,6 +50997,9 @@
 "Falta dinero en la caja": [
 "editor/esquema_locales.py"
 ],
+"Falta el instalador de la versión preparada. No se instala.": [
+"juego/actualizacion_preparada.py"
+],
 "Falta el nombre.": [
 "juego/vida_protagonista.py"
 ],
@@ -62588,6 +62599,16 @@
 "La actualización no se pudo instalar y se ha dejado la versión que tenías, la {VERSION}. {motivo} Lo tienes otra vez en Opciones, Actualizaciones, y el detalle está en la carpeta de registros, en el archivo actualizacion punto log.": [
 "juego/menus_actualizar.py"
 ],
+"La actualización preparada contiene un archivo no permitido. No se instala.": [
+"juego/actualizacion_preparada.py"
+],
+"La actualización preparada contiene una ruta enlazada. No se instala.": [
+"juego/actualizacion_preparada.py"
+],
+"La actualización preparada ha cambiado. No se instala.": [
+"juego/actualizacion_preparada.py",
+"juego/actualizacion_preparada.py"
+],
 "La acusación, las pruebas, los testigos, tu abogado, cómo te declaras y la sentencia. Se vive por partes, como la misa.": [
 "juego/menus_justicia.py"
 ],
@@ -66160,6 +66181,10 @@
 "La prensa, del permiso del alcalde": [
 "editor/esquema_constructor.py"
 ],
+"La preparación no pertenece a esta actualización. No se instala.": [
+"juego/actualizacion_preparada.py",
+"juego/actualizacion_preparada.py"
+],
 "La presa aguanta. Esta noche, por lo menos, aguanta. Lo demás ya no es cosa del agua: es cosa tuya.": [
 "data/mods/rocaviva.json"
 ],
@@ -67105,6 +67130,7 @@
 "juego/menus_juego.py"
 ],
 "La versión {version} ya está descargada. Para instalarla, entra en Opciones, Actualizaciones, Instalar la versión descargada. El juego se cerrará, se actualizará y volverá a abrirse solo.": [
+"juego/menus_actualizar.py",
 "juego/menus_actualizar.py"
 ],
 "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1).": [
@@ -87519,6 +87545,9 @@
 ],
 "No se pudo comprobar en ninguna de las dos fuentes. ": [
 "juego/actualizador.py"
+],
+"No se pudo comprobar la actualización preparada. No se instala.": [
+"juego/menus_actualizar.py"
 ],
 "No se pudo comprobar si hay una versión nueva.": [
 "juego/menus_actualizar.py"
@@ -136379,6 +136408,10 @@
 ],
 "Ya hay una obra en marcha.": [
 "juego/constructor.py"
+],
+"Ya hay una versión preparada. Instálala desde Actualizaciones antes de descargar otra.": [
+"juego/menus_actualizar.py",
+"juego/menus_actualizar.py"
 ],
 "Ya hay {n} obras en marcha: espera a que acabe alguna.": [
 "juego/alcaldia.py"

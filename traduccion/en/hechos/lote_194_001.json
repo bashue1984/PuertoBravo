@@ -1,0 +1,11 @@
+{
+ "Falta el instalador de la versión preparada. No se instala.": "The installer of the prepared version is missing. It won't be installed.",
+ "La actualización preparada contiene un archivo no permitido. No se instala.": "The prepared update contains a file that isn't allowed. It won't be installed.",
+ "La actualización preparada contiene una ruta enlazada. No se instala.": "The prepared update contains a linked path. It won't be installed.",
+ "La actualización preparada ha cambiado. No se instala.": "The prepared update has changed. It won't be installed.",
+ "La preparación no pertenece a esta actualización. No se instala.": "The preparation doesn't belong to this update. It won't be installed.",
+ ": sigue en curso. No hace falta volver a descargar.": ": still in progress. There's no need to download it again.",
+ "Comprobando la actualización preparada": "Checking the prepared update",
+ "No se pudo comprobar la actualización preparada. No se instala.": "The prepared update couldn't be checked. It won't be installed.",
+ "Ya hay una versión preparada. Instálala desde Actualizaciones antes de descargar otra.": "There's already a prepared version. Install it from Updates before downloading another one."
+}

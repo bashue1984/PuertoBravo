@@ -1,0 +1,11 @@
+{
+ "Falta el instalador de la versión preparada. No se instala.": "Нет установщика подготовленной версии. Она не будет установлена.",
+ "La actualización preparada contiene un archivo no permitido. No se instala.": "Подготовленное обновление содержит недопустимый файл. Оно не будет установлено.",
+ "La actualización preparada contiene una ruta enlazada. No se instala.": "Подготовленное обновление содержит связанный путь. Оно не будет установлено.",
+ "La actualización preparada ha cambiado. No se instala.": "Подготовленное обновление изменилось. Оно не будет установлено.",
+ "La preparación no pertenece a esta actualización. No se instala.": "Эта подготовка не относится к этому обновлению. Оно не будет установлено.",
+ ": sigue en curso. No hace falta volver a descargar.": ": всё ещё выполняется. Скачивать заново не нужно.",
+ "Comprobando la actualización preparada": "Проверка подготовленного обновления",
+ "No se pudo comprobar la actualización preparada. No se instala.": "Не удалось проверить подготовленное обновление. Оно не будет установлено.",
+ "Ya hay una versión preparada. Instálala desde Actualizaciones antes de descargar otra.": "Уже есть подготовленная версия. Установите её в разделе Обновления, прежде чем скачивать другую."
+}
