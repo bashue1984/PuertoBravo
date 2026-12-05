@@ -3,7 +3,7 @@ juego/narrador.py, periodico.py, cronica.py, clima.py y fiestas.py): el narrador
 el periódico y sus titulares, contra quién se airea, la tertulia y lo que dices al llamar, la crónica, sus hitos y los
 títulos de una vida, el clima, los tiempos, las estaciones de la ciudad y las fiestas con fecha."""
 from juego.i18n import tr
-from juego import narrador, periodico, cronica, clima
+from juego import narrador, periodico, cronica, clima, nochevieja
 
 
 def c(k, e, t="texto", ayuda="", **kw):
@@ -153,6 +153,63 @@ _ENTEROS = ("escalada_ciclo", "escalada_respiro_pct", "buenos_dias_hora", "calma
             "seguro_max", "inflar_pillado_pct", "inflar_multa", "carterista_min", "carterista_max", "carterista_gente", "sombra_desde", "sombra_hasta")
 
 
+# La Nochevieja vivida en la plaza (1.8.4, foro; juego/nochevieja.py): sus números, sus frases y sus guiones
+_G14, _G15, _G16 = tr("Lo que acerca la noche"), tr("Quién viene"), tr("El ritmo de la noche")
+_NUM_NOCHEVIEJA = {
+    "afinidad": (tr("Afinidad que sube con tu pareja o con quien va contigo"), _G14, "", 0, 100),
+    "amistad": (tr("Amistad que sube con tus amistades y conocidos"), _G14, "", 0, 100),
+    "carino": (tr("Cariño que sube con tus hijos"), _G14, "", 0, 100),
+    "abrazo_extra": (tr("Lo de más por un abrazo o un baile; el beso, el doble"), _G14, "", 0, 100),
+    "animo": (tr("Ánimo que sube al acabar la noche"), _G14, "", 0, 100),
+    "encuentro_pct": (tr("Probabilidad de encontrarte con un conocido entre la gente"), _G14, _P, 0, 100),
+    "encuentro_amistad": (tr("Amistad que sube con ese encuentro"), _G14, "", 0, 100),
+    "viene_pct": (tr("Probabilidad de que una amistad diga que sí"), _G15, _P, 0, 100),
+    "conocido_pct": (tr("Probabilidad de que un conocido diga que sí"), _G15, _P, 0, 100),
+    "hijo_adulto_pct": (tr("Probabilidad de que un hijo adulto diga que sí"), _G15, _P, 0, 100),
+    "planton": (tr("Lo que baja si invitas y no vas"), _G15, tr("Afinidad, cariño o amistad. Con cero, nadie se lo toma mal."), 0, 100),
+    "invitar_dias": (tr("Días antes en que se puede invitar desde el móvil"), _G15, "", 0, 60),
+    "amigos_max": (tr("Amistades que salen para invitar, como mucho"), _G15, "", 0, 50),
+    "conocidos_max": (tr("Conocidos que salen para invitar, como mucho"), _G15, "", 0, 50),
+    "minutos_despues": (tr("Minutos de reloj que pasan tras la medianoche"), _G16, _MIN, 0, 600),
+    "nudos_fallo_pct": (tr("Probabilidad de que se te escurra la cinta de los nudos"), _G16, _P, 0, 100),
+    "seg_corto": (tr("Segundos de un momento corto"), _G16, _S, 0.5, 60),
+    "seg_medio": (tr("Segundos de un momento normal"), _G16, _S, 0.5, 60),
+    "seg_largo": (tr("Segundos de un momento largo"), _G16, _S, 0.5, 60),
+    "cuenta_desde": (tr("Desde qué número se cuenta hacia atrás"), _G16, tr("Como mucho, los números de la lista de la cuenta atrás."), 1, 60),
+}
+_N = "{n}"
+_FRASES_NOCHEVIEJA = {
+    "fiestas": (tr("Las fiestas que se viven así"), tr("Una por línea: el identificador de una fiesta del calendario. De serie, nochevieja.")),
+    "frases_opcion": (tr("Cómo se llama la opción en el sitio"), ""), "frases_llegada_sol": (tr("Llegas sin nadie"), ""),
+    "frases_llegada_comp": (tr("Llegas con los tuyos"), "{lista}"), "frases_te_esperan": (tr("Te esperan en la plaza, varios"), "{lista}"),
+    "frases_te_espera": (tr("Te espera en la plaza, una sola persona"), _N),
+    "frases_comp_pareja": (tr("Lo que dice tu pareja"), _N), "frases_comp_hijo": (tr("Lo que dice un hijo"), _N),
+    "frases_comp_amigo": (tr("Lo que dice una amistad"), _N), "frases_comp_conocido": (tr("Lo que dice un conocido"), _N),
+    "frases_comp_acompanante": (tr("Lo que dice quien va contigo"), _N), "frases_encuentro": (tr("Te encuentras con un conocido"), _N),
+    "frases_baile_comp": (tr("Bailas con alguien de los tuyos"), _N), "frases_baile_gente": (tr("Bailas con la gente"), ""),
+    "frases_escuchar": (tr("Te quedas escuchando"), ""), "frases_aviso_cuenta": (tr("Empieza la cuenta atrás"), ""),
+    "frases_numeros": (tr("Los números de la cuenta atrás"), tr("Una por línea, del más alto al uno.")),
+    "frases_cuartos": (tr("Suenan los cuartos: cómo recibes las campanadas"), ""), "frases_nudos": (tr("Los doce nudos, bien"), ""),
+    "frases_nudos_fallo": (tr("Los doce nudos, con la cinta escurrida"), ""), "frases_mano": (tr("Las campanadas de la mano"), ""),
+    "frases_silencio": (tr("Las campanadas en silencio"), ""), "frases_campanadas": (tr("La duodécima campanada"), ""),
+    "frases_deseo_pide": (tr("Pides un deseo"), ""), "frases_deseo_salud": (tr("El deseo de salud"), ""), "frases_deseo_amor": (tr("El deseo de amor"), ""),
+    "frases_deseo_suerte": (tr("El deseo de suerte"), ""), "frases_deseo_paz": (tr("El deseo de un año tranquilo"), ""),
+    "frases_feliz": (tr("Feliz año: qué haces"), ""), "frases_abrazo_uno": (tr("Abrazas a alguien"), _N), "frases_beso": (tr("Besas a tu pareja"), _N),
+    "frases_abrazo_todos": (tr("Abrazas a todos los tuyos"), ""), "frases_desconocidos": (tr("Felicitas el año a desconocidos"), ""),
+    "frases_brindis_pide": (tr("El brindis: por qué brindas"), ""), "frases_brindis_ausentes": (tr("Por los que no están"), ""),
+    "frases_brindis_nosotros": (tr("Por los que estamos"), ""), "frases_brindis_ano": (tr("Por el año que empieza"), ""),
+    "frases_fuegos_comp": (tr("Alguien de los tuyos con los fuegos"), _N), "frases_final": (tr("La plaza se vacía"), "{hora}"),
+    "frases_final_comp": (tr("Os despedís"), "{lista}"), "frases_salir": (tr("Te vas antes de las campanadas"), ""),
+    "frases_invitar_viene": (tr("Al invitar: dice que sí"), _N), "frases_invitar_no": (tr("Al invitar: dice que no"), _N),
+    "frases_invitar_hijo": (tr("Al invitar a un hijo pequeño"), _N), "frases_invitar_quitar": (tr("Dejas de invitar a alguien"), _N),
+    "frases_planton": (tr("Al día siguiente, si invitaste y no fuiste"), _N),
+}
+_TIEMPO_NV = [("", tr("Con cualquier tiempo")), ("seco", tr("Sin lluvia")), ("lluvia", tr("Solo con lluvia"))]
+_MOMENTOS_NV = (("llegada", tr("La llegada")), ("ambiente", tr("El ambiente")), ("gente", tr("La gente")),
+                ("actuaciones", tr("Las actuaciones")), ("cuenta_atras", tr("Antes de la cuenta atrás")), ("fuegos", tr("Los fuegos")),
+                ("despedida", tr("La despedida")))
+
+
 def _campos(aj, numeros, frases):
     campos = [c("id", tr("Identificador"), req=True, defecto="general", ayuda=tr("Déjalo en general: solo se usa el primero."))]
     for k, serie in aj._n.items():
@@ -162,7 +219,7 @@ def _campos(aj, numeros, frases):
     for k in aj._l:
         f = frases[k]
         e, huecos = f if isinstance(f, tuple) else (f, "")
-        ayuda = huecos if k in ("clases_violentas", "oyentes") else (tr("Una por línea; se dice una al azar. ") + (tr("Huecos: ") + huecos + "." if huecos else "")).strip()
+        ayuda = huecos if k in ("clases_violentas", "oyentes", "fiestas", "frases_numeros") else (tr("Una por línea; se dice una al azar. ") + (tr("Huecos: ") + huecos + "." if huecos else "")).strip()
         campos.append(c(k, e, "textos", ayuda, grupo=tr("Frases")))
     return campos
 
@@ -311,6 +368,15 @@ ESQUEMAS = {
         _num_campo("puesto_max", tr("Lo que se vende como mucho"), _E, 0, 100000, True, tr("El puesto")),
         _num_campo("puesto_horas", tr("Horas que pasan"), "", 0.5, 24, grupo=tr("El puesto")),
     ]},
+    "ajuste_nochevieja": {"titulo": tr("La Nochevieja en la plaza: números y frases"),
+                          "resumen": lambda d: tr("Sube {a} de afinidad").format(a=d.get("afinidad", 8)), "campos": _campos(nochevieja.AJ, _NUM_NOCHEVIEJA, _FRASES_NOCHEVIEJA)},
+    "guion_nochevieja": {"titulo": tr("Un guion de la Nochevieja en la plaza"), "resumen": lambda d: f"{d.get('id', '?')}: {d.get('nombre', '')}", "campos": [
+        c("id", tr("Identificador"), req=True, ayuda=tr("Los de serie: orquesta, puerto, lluvia y coro.")),
+        c("nombre", tr("Nombre"), req=True, ayuda=tr("La orquesta en el balcón.")),
+        c("tiempo", tr("Con qué tiempo sale"), "opcion", tr("Cada noche sale uno al azar de los que valen con el tiempo que hace."), ops=_TIEMPO_NV),
+        c("sonido_actuacion", tr("Sonido de las actuaciones"), ayuda=tr("Identificador de un sonido del juego: fiesta_verbena, concierto_pop...")),
+    ] + [c(k, e, "textos", tr("Una por línea; se dice una al azar.") if k != "actuaciones" else tr("Una por línea; salen dos al azar, y en la primera se elige qué haces."))
+         for k, e in _MOMENTOS_NV]},
 }
 SECCIONES = [("narrador_sucesos", tr("El narrador de los sucesos y la calma: números y frases"), "ajuste_narrador"),
              ("narradores", tr("Los narradores y sus buenos días"), "narrador"),
@@ -325,7 +391,9 @@ SECCIONES = [("narrador_sucesos", tr("El narrador de los sucesos y la calma: nú
              ("clima", tr("El clima y las estaciones: números y frases"), "ajuste_clima"),
              ("tiempos", tr("El clima: los tiempos"), "tiempo_clima"),
              ("estaciones_ciudad", tr("Las estaciones en la ciudad"), "estacion_ciudad"),
-             ("fiestas_calendario", tr("Las fiestas del calendario"), "fiesta_calendario")]
+             ("fiestas_calendario", tr("Las fiestas del calendario"), "fiesta_calendario"),
+             ("nochevieja", tr("La Nochevieja en la plaza: números y frases"), "ajuste_nochevieja"),
+             ("guiones_nochevieja", tr("La Nochevieja en la plaza: los guiones"), "guion_nochevieja")]
 
 
 def aplicar(esquemas, secciones):

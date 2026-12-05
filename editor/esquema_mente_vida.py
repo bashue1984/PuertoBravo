@@ -18,7 +18,7 @@ _ENTEROS = {"secreto_prob", "voz_prob_siempre", "momento_cada", "huecos", "quita
             "n_disgustos", "descubrir_prob", "anio_dias", "disgusto_afinidad", "felicitar_afinidad", "felicitar_amistad", "chispa_afinidad",
             "frenazo_afinidad", "temas_cita", "visible", "comentario_prob", "trato_pct", "policia_prob", "sangre_umbral", "gastada",
             "lavanderia_precio", "edad_inicial", "edad_azar", "despacio_dias", "normal_dias", "madura", "mayor", "anciano", "notario_precio",
-            "duelo_dias", "relevo_estres", "seguidores_fans", "seguidores_prensa", "cada_min", "prob", "seguidores_foto", "prensa_prob",
+            "duelo_dias", "relevo_estres", "relevo_salud_max", "relevo_animo", "seguidores_fans", "seguidores_prensa", "cada_min", "prob", "seguidores_foto", "prensa_prob",
             "barro_cantidad"}
 
 # clave: (etiqueta, ayuda, mínimo, máximo)
@@ -98,6 +98,13 @@ _NUM = {
     "herencia_habilidad": (tr("Parte de las habilidades que hereda quien sigue"), tr("0,5 es la mitad."), 0, 1),
     "duelo_dias": (tr("Días de duelo"), "", 0, 60), "duelo_animo": (tr("Ánimo que quita el duelo cada día"), "", 0, 100),
     "relevo_estres": (tr("Estrés con el que empieza quien sigue"), "", 0, 100),
+    "relevo_salud_max": (tr("Salud con la que empieza quien sigue"), tr("Es su propia salud: no la de quien murió."), 1, 1000),
+    "relevo_animo": (tr("Ánimo con el que empieza quien sigue, antes del duelo"), "", 0, 100),
+    "relevo_peso": (tr("Peso de quien sigue a los 18 años"), tr("Si sus datos no traen su aspecto. De 0 a 100, como el peso del cuerpo."), 0, 100),
+    "relevo_peso_anio": (tr("Peso de más por cada año desde los 18"), "", 0, 10),
+    "relevo_forma": (tr("Forma de quien sigue a los 18 años"), tr("Si sus datos no traen su aspecto. De 0 a 100, como la forma del cuerpo."), 0, 100),
+    "relevo_forma_anio": (tr("Forma de menos por cada año desde los 18"), "", 0, 10),
+    "relevo_cuerpo_azar": (tr("Peso y forma de más o de menos al azar"), "", 0, 50),
     # los fans
     "seguidores_fans": (tr("Seguidores desde los que te paran por la calle"), "", 0, 10000000),
     "seguidores_prensa": (tr("Seguidores desde los que salen titulares de tus citas"), "", 0, 10000000),
@@ -115,7 +122,7 @@ _LISTAS = {
 _HUECOS = {"frases_surge": "{nombre}", "frases_empieza": "{nombre}, {dias}", "frases_madura": "{nombre}, {ventaja}, {lastre}", "frases_quitar": "{nombre}",
            "frases_habito": "{nombre}, {ventaja}, {lastre}", "frases_pareja": "{pareja}", "frases_hijos": "{hijo}", "frases_tiros": "{n}",
            "frases_dinero": "{euros}", "frases_cita": "{quien}", "frases_duelo": "{difunto}", "frases_relevo": "{difunto}, {n}",
-           "frases_gusta": "{n}, {cosa}", "frases_disgusta": "{n}, {cosa}", "frases_lectura": "{difunto}", "frases_fin": "{difunto}",
+           "frases_gusta": "{n}, {cosa}", "frases_disgusta": "{n}, {cosa}", "frases_lectura": "{difunto}", "frases_fin": "{difunto}", "frases_fin_elegido": "{difunto}",
            "frases_duelo_pareja": "{n}, {difunto}", "frases_cumple": "{edad}", "frases_titular": "{tu}, {n}, {plan}"}
 
 

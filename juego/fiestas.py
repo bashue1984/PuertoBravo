@@ -40,9 +40,9 @@ FIESTAS_SERIE = [
     {"id": "nochevieja", "nombre": tr("la Nochevieja"), "mapa": "puerto_bravo", "lugar": "ayuntamiento", "estacion": "invierno", "dia": 3,
      "hora_desde": 22, "hora_hasta": 2, "anuncio_dias": 2, "sonido": "fiesta_verbena", "sonido_medianoche": "fiesta_nochevieja", "peatones": 1.5, "patrullas": 1, "carteristas": 10,
      "frases_anuncio": [tr("Dentro de {dias} días es {nombre}: campanadas en la plaza del Ayuntamiento.")],
-     "frases_empieza": [tr("Es {nombre}: la plaza del Ayuntamiento se llena de gente con sus uvas, esperando las campanadas.")],
-     "frases_ambiente": [tr("Alguien reparte uvas a quien no las ha traído."), tr("Suenan matasuegras y risas por toda la plaza.")],
-     "frases_medianoche": [tr("¡Las campanadas! Doce uvas, doce deseos, y un abrazo a quien tengas al lado. ¡Feliz año!")]},
+     "frases_empieza": [tr("Es {nombre}: la plaza del Ayuntamiento se llena de gente con su cinta de los doce nudos, esperando las campanadas.")],
+     "frases_ambiente": [tr("Alguien reparte cintas de colores a quien no ha traído la suya."), tr("Suenan matasuegras y risas por toda la plaza.")],
+     "frases_medianoche": [tr("¡Las campanadas! Doce nudos, doce deseos, y un abrazo a quien tengas al lado. ¡Feliz año!")]},
     {"id": "reyes", "nombre": tr("la cabalgata de Reyes"), "mapa": "puerto_bravo", "lugar": "plaza_mayor", "estacion": "invierno", "dia": 4,
      "hora_desde": 17, "hora_hasta": 21, "anuncio_dias": 2, "sonido": "fiesta_carnaval", "peatones": 1.5, "patrullas": 1, "carteristas": 8,
      "frases_anuncio": [tr("Dentro de {dias} días es {nombre}: sale de la Fuente de los Delfines a las cinco de la tarde.")],
@@ -116,6 +116,8 @@ def _fiesta(f):
 def configurar(datos):
     lista = [f for f in (datos.get("fiestas_calendario") or []) if isinstance(f, dict) and f.get("id") and (f.get("estacion") or f.get("iglesia"))]
     FIESTAS[:] = [_fiesta(f) for f in (lista or FIESTAS_SERIE)]
+    from . import nochevieja
+    nochevieja.configurar(datos)                                 # la Nochevieja vivida en la plaza: sus números, frases y guiones (1.8.4, foro)
 
 
 def _may(t):
@@ -251,6 +253,9 @@ class Fiestas:
                 l = self.fi_lugar(f)
                 if f["frases_ambiente"] and (l is None or math.hypot(l.x - self.pos()[0], l.y - self.pos()[1]) < 120):
                     self.decir(random.choice(f["frases_ambiente"]))
+        if self.j.mundo_cuenta.get("nochevieja") if isinstance(getattr(self.j, "mundo_cuenta", None), dict) else None:
+            from . import nochevieja
+            nochevieja.paso(self)                                # invitaste a los tuyos a la Nochevieja y no fuiste (1.8.4, foro)
         prob = max(self.fi_carteristas(), (self.cl_estacion() or {}).get("carteristas", 0))
         if prob > 0 and hasattr(self, "cl_carteristas") and self.azar_activo():
             self.cl_carteristas(dt, prob)

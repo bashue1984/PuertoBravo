@@ -351,7 +351,7 @@ def test_la_notaria_y_el_testamento(robot):
 
 @pytest.mark.parametrize("sexo", ["h", "m"])
 def test_muerte_permanente_sigue_tu_hijo(robot, sexo):
-    p = _partida(robot, muerte_permanente=True)
+    p = _partida(robot, muerte_permanente=True, muerte_permanente_relevo="heredero")      # sin preguntar (1.8.4): sigue directamente
     h = _hijo_adulto(p, "Lucía" if sexo == "m" else "Mateo", sexo)
     apellido = p.j.apellido
     p.j.dinero = 777

@@ -712,6 +712,13 @@
       "duelo_dias": 4,
       "duelo_animo": 6,
       "relevo_estres": 50,
+      "relevo_salud_max": 100,
+      "relevo_animo": 55,
+      "relevo_peso": 45,
+      "relevo_peso_anio": 0.3,
+      "relevo_forma": 50,
+      "relevo_forma_anio": 0.5,
+      "relevo_cuerpo_azar": 6,
       "lugares_notario": ["ayuntamiento"],
       "frases_cumple": [
         "Hoy cumples {edad} años. Nadie lo sabe, pero tú sí.",
@@ -743,6 +750,9 @@
       ],
       "frases_fin": [
         "{difunto} no dejó a nadie que siguiera su historia. Aquí termina la vida de {difunto} en Puerto Bravo."
+      ],
+      "frases_fin_elegido": [
+        "Aquí termina la vida de {difunto} en Puerto Bravo."
       ]
     }
   ],
