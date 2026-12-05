@@ -2753,7 +2753,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         radio = 26 if self.mundo.tipo == "mar" else 16 if j.veh else 7
         mejor = None
         activos = set()
-        marcas = {m["lugar"] for m in self.misiones_disponibles() if not m.get("tutorial") or m["id"] == "tut01"} if not self.mision else set()
+        marcas = {m["lugar"] for m in self.misiones_disponibles() if (not m.get("tutorial") or m["id"] == "tut01") and not m.get("explicacion")} if not self.mision else set()
         for l in self.mundo.lugares.values():
             d = math.hypot(l.x - x, l.y - y)
             if d <= radio and (mejor is None or d < mejor[0]):
@@ -2791,8 +2791,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                     j.visitados.append(nuevo.id)
                 if self.cfg["anunciar_lugares"]:
                     extra = ""
-                    if nuevo.id in marcas:
-                        m = self.mision_en_lugar(nuevo.id)
+                    if nuevo.id in marcas and (m := self.mision_en_lugar(nuevo.id)) is not None:     # foro 960: sin misión, como un sitio más
                         aviso = self.mision_vehiculo_txt(m)      # antes de aceptarla: si te dan vehículo, si hay que traerlo o si puedes elegir
                         extra = __import__("juego.mision_al_entrar", fromlist=["x"]).anuncio_txt(self, m, aviso)     # según la opción: empezarla o elegir (1.8.4, foro)
                     elif j.veh and nuevo.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle"):
