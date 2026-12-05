@@ -205,12 +205,6 @@ class Extras:
             self.sirena_propia = self.son(self.j.veh.modelo.get("sirena"), bucle=True, vol=0.35)
             self.decir(tr("Sirena encendida."), True)
 
-    # ----------------------------------------------------------------- lotería
-    def sorteo_loteria(self):
-        """Celebra los sorteos de la lotería que toquen: uno cada día, a las nueve de la noche. Está en loteria.py."""
-        from . import loteria
-        loteria.al_dia(self)
-
     def cobrar_banco(self):
         j = self.j
         if j.banco > 0:

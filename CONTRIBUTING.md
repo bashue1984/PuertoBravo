@@ -31,12 +31,23 @@ Abre una incidencia y adjunta la carpeta de la sesión en la que falló, comprim
 
 - Python 3.15. `entorno.bat` crea el entorno y `probar.bat` (o `python -m pytest pruebas`) pasa las pruebas, que deben seguir pasando todas.
 - La accesibilidad es el requisito: todo lo nuevo se dice en voz alta, tiene su sonido y funciona solo con teclado.
-- Todo lo que cambie para el jugador se anota en las novedades (`data\docs\novedades_es.html` y `novedades_en.html`) y en el manual, en sus cinco idiomas.
+- Todo lo que cambie para el jugador se anota en las novedades (`data\docs\novedades_es.html` y `novedades_en.html` y `novedades_zh.html`) y en el manual, en todos sus idiomas.
 - Todo texto que se dice o se ve pasa por `tr()` y se traduce a todos los idiomas del juego; el README explica cómo (`herramientas/i18n/extraer.py`, `correcciones.json` y `fusionar.py`). El contenido (números, frases, listas) va en los JSON de `data/datos`, editable con el editor de mods; las mecánicas, en el código.
 - El juego tiene protagonistas hombres y mujeres: lo que añadas tiene que valer igual para los dos (textos con las marcas `[o|a]`, servicios, personajes y escenas).
 - Lo que maneje datos del jugador no debe llegar al registro: usa `registro.privado()` o `registro.ocultar()`.
 - Cada opción nueva va en su sección de Opciones con su ayuda F1. Si solo tiene efecto según otra opción, ponle `depende=` (por ejemplo `si_no("policia_guia", ..., depende="oficio_policia")`, o `depende=D("aguante_correr", cuando=lambda c: c["aguante_correr"] != "sin")`): no se verá mientras no sirva, y la ayuda de las dos lo dirá sola. Si cambia las reglas del juego, añádela también a `FOTO` en `juego/opciones_dep.py`. Lo explica el README, en «Opciones que dependen de otra».
 - El README explica la estructura, la compilación y la publicación.
+
+## Arquitectura: la norma desde la 1.8.5
+
+El juego ha crecido deprisa y `Partida` llegó a heredar de 102 clases que comparten el mismo `self`. Para que cada mecánica nueva no cueste más que la anterior, desde la 1.8.5 se sigue esta norma, que comprueba `pruebas/test_arquitectura.py`:
+
+1. **Ninguna mecánica nueva se añade como otra clase base de `Partida`.** Cada una es un subsistema: una clase con su código y unos pocos métodos públicos, que hereda de `Subsistema` y se apunta con `@registrar` (en `juego/subsistemas.py`). La partida crea uno de cada en `p.sis.<nombre>`. Para hablar con otro, se le llama por `p.sis.<nombre>`.
+2. **Las mecánicas se avisan por eventos, sin llamarse directamente.** Cada partida tiene su bus en `p.eventos` (`juego/eventos.py`): `p.eventos.escuchar("dia_nuevo", funcion)` y `p.eventos.emitir("dia_nuevo", dia=...)`. Cada evento que se emita se explica en la cabecera de `eventos.py`, con lo que lleva.
+3. **Lo que una mecánica guarda del jugador no se añade suelto a `Jugador`.** Va en un `Estado` (también en `subsistemas.py`), en `j.<nombre>`. El estado dice sus campos con la clave que tienen en la partida guardada, y `Jugador.a_dict()` y `de_dict()` lo guardan y lo leen solos. En el archivo van sueltas, como antes, así que las partidas y los personajes de los servidores se leen igual con cualquier versión.
+4. **Ningún archivo de `juego/` pasa de 2000 líneas**, y los que ya pasaban no crecen. Para partir uno sin cambiar nada de lo que hace está `herramientas/partir_modulo.py`: mueve las funciones a módulos nuevos, el original las vuelve a importar y todo se sigue llamando como antes. Lo que se cambia desde fuera (una carpeta, una variable) tiene que vivir en un solo módulo.
+
+Las mecánicas antiguas se pasan a este modelo cuando haya que tocarlas de todas formas. La primera fue la lotería: su subsistema está en `loteria.py` y su estado en `estado_loteria.py`. Ese es el ejemplo que se puede copiar.
 
 ## Trucos
 

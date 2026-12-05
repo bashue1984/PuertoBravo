@@ -3,6 +3,9 @@ from .i18n import tr
 import math
 import random
 
+from .estado_loteria import EstadoLoteria
+from .subsistemas import Estado
+
 
 class Jugador:
     def __init__(self):
@@ -16,11 +19,7 @@ class Jugador:
         self.barcos = []            # [{"modelo", "salud", "nombre", "en": id del embarcadero}]
         self.barco_actual = None    # barco con el que has zarpado (None si es alquilado o robado)
         self.pescado = []           # [{"nombre", "valor"}]
-        self.loteria = 0            # de las partidas antiguas: ya no se usa
-        self.boletos = []           # lotería: [{"n": "04712", "sorteo": día, "donde": lugar}]
-        self.lot_bote = 20000       # el bote del próximo sorteo
-        self.lot_ultimo = -1        # último sorteo celebrado; -1, todavía sin poner en hora
-        self.lot_botes = {}         # el bote que había en cada sorteo reciente, para pagar a quien lo acierte
+        self.loteria = EstadoLoteria()   # la lotería: boletos, bote y sorteos (estado_loteria.py; issue 102, 1.8.5)
         self.ropa = tr("ropa de calle")
         self.calzado = tr("zapatillas de calle")
         self.vestuario = {}              # lo que tienes: {"prendas", "calzado", "complementos"} (vestuario.py)
@@ -199,17 +198,38 @@ class Jugador:
                       "metros_pie": 0.0, "metros_coche": 0.0, "dinero_ganado": 0, "misiones": 0,
                       "carreras_taxi": 0, "pizzas": 0, "carreras": [], "tiempo": 0.0, "vendidos": 0}
 
+    # Los nombres de antes de la 1.8.5 (issue 102), por si algún código antiguo los usa: leen y escriben en j.loteria.
+    # Lo nuevo usa j.loteria.boletos, .bote, .ultimo y .botes. Como son propiedades, no son atributos sueltos ni se guardan dos veces.
+    boletos = property(lambda s: s.loteria.boletos, lambda s, v: setattr(s.loteria, "boletos", v))
+    lot_bote = property(lambda s: s.loteria.bote, lambda s, v: setattr(s.loteria, "bote", v))
+    lot_ultimo = property(lambda s: s.loteria.ultimo, lambda s, v: setattr(s.loteria, "ultimo", v))
+    lot_botes = property(lambda s: s.loteria.botes, lambda s, v: setattr(s.loteria, "botes", v))
+
+    def estados(self):
+        """Los estados de las mecánicas que viven en el jugador como objetos propios (subsistemas.Estado): {nombre: estado}."""
+        return {k: v for k, v in self.__dict__.items() if isinstance(v, Estado)}
+
     def a_dict(self):
         d = dict(self.__dict__)
         d.pop("veh", None)
         d.pop("t_ataque", None)
+        for k, e in self.estados().items():              # cada estado, con sus claves de siempre, sueltas (issue 102)
+            del d[k]
+            d.update(e.a_dict())
         return d
 
     def de_dict(self, d):
         base = Jugador()
+        estados = base.estados()
         for k, v in d.items():
-            if k in base.__dict__ and k not in ("veh",):
+            if k in base.__dict__ and k not in ("veh",) and k not in estados:     # «loteria» era un número en las partidas antiguas
                 setattr(self, k, v)
+        for k, e in estados.items():                     # cada estado lee lo suyo; lo que no esté se queda como estaba, igual que lo demás
+            propio = self.__dict__.get(k)
+            if not isinstance(propio, type(e)):
+                propio = e
+                setattr(self, k, propio)
+            propio.de_dict(d)
         for k, v in base.stats.items():
             self.stats.setdefault(k, v)
         self.veh = None

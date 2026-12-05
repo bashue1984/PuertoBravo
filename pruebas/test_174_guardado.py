@@ -4,11 +4,11 @@ copia anterior; una partida nueva toma la primera ranura libre; y con la opción
 import os
 import shutil
 
-from juego import menus_juego as MJ, rutas
+from juego import menus_juego as MJ, menus_partidas, rutas
 
 
 def _limpio():
-    shutil.rmtree(rutas.data(MJ.CARPETA), ignore_errors=True)
+    shutil.rmtree(rutas.data(menus_partidas.CARPETA), ignore_errors=True)
 
 
 def _nombre(r, anterior=False):
@@ -67,7 +67,7 @@ def test_la_copia_anterior_se_carga_y_sigue_en_su_ranura(robot):
     assert MJ.escribir_ranura(p, "4")
     p.j.dinero = 600
     assert MJ.escribir_ranura(p, "4")
-    assert os.path.isdir(os.path.join(rutas.data(MJ.CARPETA), MJ.ANTERIORES))
+    assert os.path.isdir(os.path.join(rutas.data(menus_partidas.CARPETA), MJ.ANTERIORES))
     MJ.menu_cargar(app)
     textos = [o.texto for o in app.pila[-1].opciones]
     assert not any(t.startswith(("Guardado automático", "Guardado rápido")) for t in textos)        # los compartidos, solo si los hay

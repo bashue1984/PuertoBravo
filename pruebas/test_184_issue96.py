@@ -8,6 +8,7 @@ import pygame
 
 from juego import config, familia as F, familia_vida as FV, mente, opciones_dep, universidad as U
 from juego.menus import Menu
+from pruebas import fuentes
 
 
 def _partida(robot, genero="h", **opciones):
@@ -315,7 +316,7 @@ def test_partida_antigua_sin_vida_ni_crianza(robot):
 def test_las_opciones_nuevas_con_su_ayuda():
     for k, v in (("salidas_hijos", "normal"), ("hijos_adultos", "normal"), ("lecciones_clase", 3), ("combates_gimnasio", "deporte")):
         assert config.POR_DEFECTO[k] == v and v in config.OPCIONES[k] and k in opciones_dep.FOTO
-    fuente = open(os.path.join("juego", "menus_juego.py"), encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     for k in ("salidas_hijos", "hijos_adultos", "lecciones_clase", "combates_gimnasio"):
         assert f'lista_p("{k}"' in fuente
 

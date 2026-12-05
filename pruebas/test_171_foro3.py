@@ -15,6 +15,7 @@ import pytest
 from juego import destinos as D, mando, menus_juego, mundo as M
 from juego.entidades import Objeto, Persona
 from juego.menus import Dialogo, Menu
+from pruebas import fuentes
 
 S, C = pygame.KMOD_SHIFT, pygame.KMOD_CTRL
 
@@ -389,7 +390,7 @@ def test_repetir_una_mision_desde_el_diario_usa_el_mismo_camino(robot):
     l = p.lugares["periodico"]
     assert p.llevarte_a(l.mapa, l.x, l.y) is v
     assert p.j.veh is None and v.dist(l.x, l.y) < 60 and p.es_mio(v) and _total(p) == 1
-    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "juego", "menus_juego.py"), encoding="utf-8").read()
+    src = fuentes.menus_juego()
     assert "p.llevarte_a(l.mapa, l.x, l.y)" in src
 
 

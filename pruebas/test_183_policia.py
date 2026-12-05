@@ -20,6 +20,7 @@ from juego.menus import Menu
 
 from pruebas.test_171_tanda5 import _agente, _aviso, _empezar, _solo_avisos, _todo, _texto, _elegir
 from pruebas.cuentas import SONIDOS
+from pruebas import fuentes
 
 
 @pytest.fixture
@@ -362,7 +363,7 @@ def test_en_un_servidor_tambien_vale(robot):
 def test_opciones_datos_editor_y_sonidos():
     assert config.POR_DEFECTO["policia_guia"] is True and config.POR_DEFECTO["caza_pistas"] is True
     from juego import menus_juego
-    fuente = open(menus_juego.__file__, encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     assert 'si_no("policia_guia"' in fuente and 'si_no("caza_pistas"' in fuente
     from juego import rutas
     d = M._leer_json(rutas.data("datos", "vida.json"))

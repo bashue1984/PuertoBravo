@@ -11,6 +11,7 @@ import tempfile
 import pytest
 
 from juego import mundo as M
+from pruebas import fuentes
 
 
 def _partida(robot, dinero=5000):
@@ -208,7 +209,7 @@ def test_al_volante_en_normal_dice_que_para_en_los_semaforos(robot):
 def test_la_opcion_de_las_carreras_esta_en_opciones_con_su_ayuda():
     from juego import config
     assert config.POR_DEFECTO["piloto_carreras_sin_parar"] is True and config.POR_DEFECTO["paseo_esperar"] is True
-    texto = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "juego", "menus_juego.py"), encoding="utf-8").read()
+    texto = fuentes.menus_juego()
     for clave in ("piloto_carreras_sin_parar", "paseo_esperar"):
         assert f'si_no("{clave}"' in texto
 

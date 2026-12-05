@@ -12,6 +12,7 @@ from juego import opciones_dep as dep
 from juego.menus import Menu
 
 from test_misiones import _jugar_mision
+from pruebas import fuentes
 
 
 class Azar:
@@ -47,7 +48,7 @@ def test_las_opciones():
     assert config.POR_DEFECTO["secretos_favores"] is True
     assert config.POR_DEFECTO["politica_municipal"] == "efectos" and config.OPCIONES["politica_municipal"] == ["efectos", "noticias", "no"]
     assert {"secretos_favores", "politica_municipal"} <= set(dep.FOTO)
-    fuente = open("juego/menus_juego.py", encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     assert 'si_no("secretos_favores"' in fuente and 'lista_p("politica_municipal"' in fuente and "menus_poder" in fuente
 
 

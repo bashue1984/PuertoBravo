@@ -13,6 +13,7 @@ from juego import opciones_dep as dep
 from juego import narrador as NA, periodico as PE, cronica as CR, clima as CL, fiestas as FI
 from juego.entidades import Persona
 from juego.menus import Menu
+from pruebas import fuentes
 
 SONIDOS = ("narrador_buenos_dias", "calma_respiro", "periodico_diario", "tertulia_sintonia", "tertulia_llamada", "tiempo_niebla", "niebla_sirena",
            "tiempo_levante", "tiempo_calor", "tiempo_temporal", "temporal_ola", "tiempo_gota_fria", "coche_calado", "fiesta_hogueras", "fiesta_barcos",
@@ -51,7 +52,7 @@ def test_las_opciones_nuevas():
     for k, v in (("narrador_buenos_dias", True), ("periodico_manana", True), ("tertulia_radio", True), ("cronica_ciudad", True),
                  ("temporales", True), ("niebla_radar", False), ("estaciones_ciudad", True), ("fiestas_calendario", True)):
         assert config.POR_DEFECTO[k] is v and k in dep.FOTO, k
-    fuente = open("juego/menus_juego.py", encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     for k in ("narrador_sucesos", "calma_peligro", "tiempo_variado"):
         assert f'lista_p("{k}"' in fuente, k
     for k in ("narrador_buenos_dias", "periodico_manana", "tertulia_radio", "cronica_ciudad", "temporales", "niebla_radar", "estaciones_ciudad", "fiestas_calendario"):

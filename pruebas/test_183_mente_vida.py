@@ -11,6 +11,7 @@ from juego import mente as MN
 from juego import vida_sigue as VS
 from juego import opciones_dep as dep
 from juego.entidades import Persona
+from pruebas import fuentes
 
 OPCIONES = (("voces_interiores", "clave", ["clave", "siempre", "no"]), ("estres", "suave", ["suave", "fuerte", "no"]),
             ("ropa_olor", "suave", ["suave", "realista", "no"]), ("envejecer", "despacio", ["despacio", "normal", "no"]))
@@ -49,7 +50,7 @@ def test_las_opciones():
         assert config.POR_DEFECTO[k] == v and config.OPCIONES[k] == ops and k in dep.FOTO, k
     for k, v in SI_NO:
         assert config.POR_DEFECTO[k] is v and k in dep.FOTO, k
-    fuente = open("juego/menus_juego.py", encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     for k, _, _ in OPCIONES:
         assert f'lista_p("{k}"' in fuente, k
     for k, _ in SI_NO:

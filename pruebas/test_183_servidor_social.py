@@ -13,6 +13,7 @@ from juego import config, mundo as M, rutas
 from juego import social_red as SR
 from servidor import opciones, social as SS
 from test_servidor import Banco, Cli, mundo
+from pruebas import fuentes
 
 SONIDOS_NUEVOS = ("social_nota", "social_eco", "social_trato", "boletin_radio", "radio_pirata", "temporada_fin")
 
@@ -93,7 +94,7 @@ def test_las_opciones_del_servidor_y_del_juego():
     assert config.POR_DEFECTO["notas_jugadores"] == "todas" and config.OPCIONES["notas_jugadores"] == ["todas", "valoradas", "nunca"]
     assert config.POR_DEFECTO["radio_pirata"] == "completa" and config.OPCIONES["radio_pirata"] == ["completa", "corta", "nunca"]
     assert config.POR_DEFECTO["ecos_caidas"] is True
-    fuente = open(os.path.join(rutas.base(), "juego", "menus_juego.py"), encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     for k in ('lista_p("notas_jugadores"', 'si_no("ecos_caidas"', 'lista_p("radio_pirata"'):
         assert k in fuente, k
 

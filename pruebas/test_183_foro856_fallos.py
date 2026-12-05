@@ -23,6 +23,7 @@ from juego.entidades import Persona
 from juego.menus import Menu
 
 from pruebas.test_171_tanda5 import _a, _agente, _aviso, _empezar, _hasta, _persona, _solo_avisos, _texto, _todo
+from pruebas import fuentes
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -351,7 +352,7 @@ def test_opciones_de_la_policia_y_su_menu():
     assert config.POR_DEFECTO["policia_suspension_dias"] in config.OPCIONES["policia_suspension_dias"]
     assert config.OPCIONES["policia_caducan"] == ["nunca", "lento", "normal", "rapido"] and config.POR_DEFECTO["policia_caducan"] == "normal"
     assert {"policia_tope", "policia_suspension_dias", "policia_caducan"} <= set(opciones_dep.FOTO)
-    fuente = open(os.path.join(RAIZ, "juego", "menus_juego.py"), encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     for k in ("policia_tope", "policia_suspension_dias", "policia_caducan", "musica_igualar"):
         assert f'lista_p("{k}"' in fuente, k
     d = M._leer_json(rutas.data("datos", "vida.json"))["policia_oficio"][0]
@@ -389,7 +390,7 @@ def test_la_heladeria_da_la_furgoneta_y_se_vende_de_principio_a_fin(robot, datos
         assert _hasta(robot, lambda: p.trabajo["n"] != n, 5), robot.dicho()
     assert p.j.dinero > dinero
     # el menú de la heladería la ofrece
-    fuente = open(os.path.join(RAIZ, "juego", "menus_juego.py"), encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     assert "p.opciones_vehiculo_oficio(l, Opcion" in fuente
     sl = M._leer_json(rutas.data("datos", "mapas", "san_lucero.json"))
     assert any(x.get("vehiculo") == "heladero" and x.get("vehiculo_texto") for x in sl["lugares"])

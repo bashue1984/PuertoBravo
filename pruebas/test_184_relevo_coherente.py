@@ -7,6 +7,7 @@ import pytest
 
 from juego import config, genero, opciones_dep as dep
 from juego.menus import Dialogo, Menu
+from pruebas import fuentes
 
 
 def _partida(robot, gen="h", **opciones):
@@ -69,7 +70,7 @@ def test_la_opcion():
     assert config.POR_DEFECTO["muerte_permanente_relevo"] == "preguntar"
     assert config.OPCIONES["muerte_permanente_relevo"] == ["preguntar", "heredero"]
     assert "muerte_permanente_relevo" in dep.FOTO
-    fuente = open("juego/menus_juego.py", encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     assert 'lista_p("muerte_permanente_relevo"' in fuente
 
 

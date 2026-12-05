@@ -55,7 +55,11 @@ def preparar_juego():
     import pygame
     from juego import ed25519, enlinea, menus_juego
     from juego.app import App
-    menus_juego.CARPETA = "partidas_pruebas"
+    try:
+        from juego import menus_partidas as donde                # desde la 1.8.5 la carpeta de partidas vive aquí (issue 102)
+    except ImportError:
+        donde = menus_juego                                      # las versiones anteriores la tienen en menus_juego
+    donde.CARPETA = "partidas_pruebas"
     if OPC.get("firmar", True):                  # el mundo de esta versión, avalado por «quien publica» en este banco
         d = enlinea.mundo_servidor()
         with open(os.path.join(DATOS, "datos", "mundo.firma"), "w", encoding="utf-8") as f:

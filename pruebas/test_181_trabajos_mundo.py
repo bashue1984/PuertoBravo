@@ -11,6 +11,7 @@ import pytest
 from juego import catalogo_sonidos, faenas as F, menus_juego, menus_trabajos_mundo as MT, mundo as M, rutas, sintesis, trabajos_mundo as TM
 from juego.entidades import Jugador
 from juego.menus import Menu
+from pruebas import fuentes
 
 NUEVOS = ("jaula_mina", "galeria_mina", "perforadora", "pico_roca", "vagoneta", "crujido_entibado", "alarma_grisu", "derrumbe", "palada_mineral",
           "surco_tierra", "linde_aviso", "varear", "aceitunas_manta", "tijera_vendimia", "saco_cargar", "hojas_rama", "riego",
@@ -663,7 +664,7 @@ def test_con_la_opcion_apagada_son_lo_que_eran(robot):
     assert robot.app.pila[-1] is p and "El último barco sale a medianoche" in robot.dicho()
     from juego import config
     assert config.POR_DEFECTO["trabajos_mundo"] is True
-    fuente = open(menus_juego.__file__, encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     assert 'si_no("trabajos_mundo", tr("Trabajos de la mina, el campo y el ferry")' in fuente
 
 

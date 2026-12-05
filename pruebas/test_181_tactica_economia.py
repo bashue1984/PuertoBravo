@@ -12,6 +12,7 @@ import pytest
 from juego import catalogo_sonidos, menus_juego, mundo as M, rutas, sintesis, tactica as T
 from juego.entidades import Jugador, Persona
 from juego.menus import Menu
+from pruebas import fuentes
 
 NUEVOS = ("info_tactica", "ventanilla", "receptador", "suministro_encargo", "suministro_entrega", "suministro_producir", "motor_superdeportivo")
 SHIFT = pygame.KMOD_LSHIFT
@@ -378,7 +379,7 @@ def test_en_un_servidor_no_hay_mercado_negro_y_lo_dice(robot):
 def test_opciones_teclas_y_mando():
     from juego import ayuda, config, mando
     assert config.POR_DEFECTO["mercado_negro"] is True and config.POR_DEFECTO["coches_a_la_vista"] is True
-    fuente = open(menus_juego.__file__, encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     assert 'si_no("mercado_negro"' in fuente and 'si_no("coches_a_la_vista"' in fuente
     assert any(k == "Mayúsculas T" for k, _ in ayuda.TECLAS["general"]) and any(k == "Mayúsculas I" for k, _ in ayuda.TECLAS["pie"])
     teclas = {(e[1], e[2]) for e in mando.MENU_ACCIONES}

@@ -1183,10 +1183,7 @@ class EnLinea:
             self.son("trueno" if llueve else "pajaro", cat="ambiente")
             self.decir(tr("Empieza a llover. El asfalto mojado alarga las frenadas.") if llueve else tr("Deja de llover."))
         if dia != self.dia:
-            self.dia = dia
-            self.plazas_usadas.clear()
-            self._cobrar_negocios()
-            self.sortear_dia()
+            self.dia_nuevo(dia)                                  # como al pasar la medianoche sin conexión (partida.py)
         desfase = float(getattr(self, "tr_hora_desfase", 0.0) or 0.0)
         if desfase and not self.truco_vale_aqui("poner_hora"):
             self.tr_hora_desfase = desfase = 0.0                 # el servidor ya no lo deja: vuelves a su hora

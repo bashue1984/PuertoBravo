@@ -13,6 +13,7 @@ import pygame
 
 from juego import config, vehiculos_calle as VC
 from juego.entidades import Persona
+from pruebas import fuentes
 
 
 def _partida(robot, **opciones):
@@ -259,7 +260,7 @@ def test_la_opcion_con_sus_grados_y_su_ayuda():
     assert VC.margen_x({"margen_x": "estricto"}) == (1.0, 1.0)
     am, an = VC.margen_x({"margen_x": "amplio"}), VC.margen_x({"margen_x": "normal"})
     assert am[0] > an[0] > 1.0 and am[1] > an[1] > 1.0
-    fuente = open(menus_juego.__file__, encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     assert 'lista_p("margen_x"' in fuente and 'si_no("guia_x"' in fuente
 
 

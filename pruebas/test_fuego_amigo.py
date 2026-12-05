@@ -3,6 +3,7 @@ import pygame
 
 from juego import sistemas
 from juego.menus import Menu
+from pruebas import fuentes
 
 
 def _con_perro(robot):
@@ -80,7 +81,7 @@ def test_sin_fuego_amigo_no_se_les_puede_apuntar_ni_herir(robot):
     # la opción está en el menú, con su explicación
     from juego import menus_juego
     import inspect
-    assert '"fuego_amigo"' in inspect.getsource(menus_juego)
+    assert '"fuego_amigo"' in fuentes.menus_juego()
 
 
 def test_tu_explosivo_no_hiere_a_los_que_van_contigo_en_el_coche(robot):

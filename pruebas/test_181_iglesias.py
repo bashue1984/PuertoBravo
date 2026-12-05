@@ -10,6 +10,7 @@ import pytest
 from juego import catalogo_sonidos, iglesias as I, menus_iglesia as MI, menus_juego, mundo as M, rutas, sintesis
 from juego.entidades import Jugador
 from juego.menus import EntradaTexto, Menu
+from pruebas import fuentes
 
 NUEVOS = ("nave_iglesia", "puerta_iglesia", "campanas_misa", "organo", "canto_asamblea", "rezo_murmullo", "pasos_nave", "campanilla", "confesionario",
           "cepillo_monedas", "vela_encender", "toque_difuntos", "procesion_banda", "anillos", "boda_arroz")
@@ -516,7 +517,7 @@ def test_con_la_opcion_apagada_la_iglesia_es_un_monumento(robot):
     assert robot.app.pila[-1] is p and "Iglesia de piedra del siglo dieciocho" in robot.dicho()
     from juego import config
     assert config.POR_DEFECTO["vida_iglesias"] is True
-    fuente = open(menus_juego.__file__, encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     assert 'si_no("vida_iglesias", tr("La vida en las iglesias")' in fuente
 
 
