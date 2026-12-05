@@ -364,6 +364,10 @@ def movil(p, aparato="movil", enchufe=None):
 def menu_viaje(p):
     from .menus_juego import lista_lugares  # sigue allí, o se importa allí (issue 102)
     app = p.app
+    if p.j.veh is not None:                 # foro 964: desde una grúa (o cualquier vehículo) el taxi te llevaba con él y todo
+        app.son("error")
+        app.decir(tr("Para coger un taxi, bájate antes del vehículo."), True)
+        return None
 
     def viajar(l):
         x, y = p.pos()
