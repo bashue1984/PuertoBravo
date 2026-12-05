@@ -89,9 +89,9 @@ def novedades(cod="es"):
 
 
 def idiomas_con_novedades():
-    """Las novedades se escriben en español y en inglés, y solo en esos dos (desde la 1.7.3): con el juego en español se
-    leen en español; con cualquier otro idioma, en inglés. El español primero."""
-    cods = [c for c in ("es", "en") if os.path.exists(os.path.join(RAIZ, "data", "docs", f"novedades_{c}.html"))]
+    """Las novedades se escriben en español y en inglés (desde la 1.7.3) y en chino (desde la 1.8.5, PR 104): cada idioma
+    lee las suyas; cualquier otro, las inglesas. El español primero."""
+    cods = [c for c in ("es", "en", "zh") if os.path.exists(os.path.join(RAIZ, "data", "docs", f"novedades_{c}.html"))]
     return cods
 
 
@@ -99,7 +99,7 @@ def notas_github(cods=None):
     """Las notas de la release de GitHub en Markdown, con lo nuevo de la versión en cada idioma que lo tenga: así quien
     no lee español encuentra las suyas. publicar() las deja junto al ZIP, en notas_github.md."""
     partes = []
-    for cod in cods or idiomas_con_novedades():
+    for cod in cods or [c for c in idiomas_con_novedades() if c in TITULO_NOTAS]:      # en GitHub, español e inglés
         apartado = apartado_novedades(cod)
         if not apartado:
             continue
@@ -120,6 +120,7 @@ NOVEDADES_MAX = 6000
 COLAS = {
     "es": "Hay más: la lista completa está en el menú principal del juego, en Acerca de, Novedades de esta versión.",
     "en": "There is more: the full list is in the game's main menu, in About, What's new in this version.",
+    "zh": "还有更多：完整列表在游戏主菜单的“关于→本版本更新内容”中。",
 }
 TITULO_NOTAS = {"es": "Novedades (español)", "en": "What's new (English)"}
 

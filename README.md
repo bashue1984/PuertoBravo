@@ -617,7 +617,7 @@ Gracias a todas las personas que han ayudado a mejorar Puerto Bravo desde GitHub
 - [Inanis7787](https://github.com/Inanis7787): las escenas privadas con lenguaje directo del contenido para adultos, los relatos de cada persona de la vida social, las citas interactivas, las invitaciones y llamadas del móvil, el intercambio de números con la gente de la calle, el sonido del mundo (edificios que tapan, esquinas, ecos, lluvia, suelas, locales y mezcla), que tu acompañante suba y baje por su lado y las sustancias por arquetipos, con sus fases, las mezclas y el consentimiento.
 - [bashue1984](https://github.com/bashue1984): la propuesta de trucos dentro del juego, con decenas de opciones y sistemas, que es la base del sistema de trucos de la 1.8.2; la reparación de los componentes a los que les falta un archivo, sin pisar lo que hayas cambiado; y que las actualizaciones automáticas de los componentes se hagan aunque el juego ya esté al día.
 - [Reyes2005](https://github.com/Reyes2005): el menú de trampas, que es la otra base del sistema de trucos de la 1.8.2, con sus acciones y el permiso del dueño del servidor.
-- [gxmygm-stack](https://github.com/gxmygm-stack): la traducción al chino simplificado del juego, de sus guías y del mod Marisma Negra.
+- [gxmygm-stack](https://github.com/gxmygm-stack): la traducción al chino simplificado del juego, de sus guías y del mod Marisma Negra, y en la 1.8.5 su revisión completa, con las novedades en chino.
 
 ### Con avisos de fallos y propuestas
 

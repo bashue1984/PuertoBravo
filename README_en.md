@@ -629,7 +629,7 @@ Thanks to everyone who has helped make Puerto Bravo better through GitHub. Whene
 - [Inanis7787](https://github.com/Inanis7787): the private scenes with direct language of the adult content, the stories of each person in your social life, interactive dates, phone invitations and calls, swapping numbers with people in the street, the sound of the world (buildings that block, corners, echoes, rain, soles, venues and the mix) your companion getting in and out on their own side, and substances by archetype, with their phases, mixes and consent.
 - [bashue1984](https://github.com/bashue1984): the in-game cheats proposal, with dozens of options and systems, one of the foundations of the 1.8.2 cheat system; repairing components that are missing a file, without overwriting what you changed; and making automatic component updates run even when the game is already up to date.
 - [Reyes2005](https://github.com/Reyes2005): the cheat menu, the other foundation of the 1.8.2 cheat system, with its actions and the server owner's permission.
-- [gxmygm-stack](https://github.com/gxmygm-stack): the Simplified Chinese translation of the game, its guides and the Marisma Negra mod.
+- [gxmygm-stack](https://github.com/gxmygm-stack): the Simplified Chinese translation of the game, its guides and the Marisma Negra mod, and in 1.8.5 its full review, with the release notes in Chinese.
 
 ### Bug reports and suggestions
 

@@ -356,18 +356,21 @@ def traducir_datos(obj):
     return obj
 
 
-SOLO_ES_EN = ("novedades",)      # se escriben en español y en inglés: con el juego en español, en español; en cualquier otro, en inglés
+SOLO_ES_EN = ("novedades",)      # se escriben en español, en inglés y en chino (1.8.5): cada uno en el suyo; en cualquier otro, en inglés
+CON_NOVEDADES = ("es", "en", "zh")
 
 
 def idioma_novedades():
-    """En qué idioma se leen las novedades: español con el juego en español, inglés con cualquier otro."""
-    return ORIGEN if actual() == ORIGEN else "en"
+    """En qué idioma se leen las novedades: español, inglés y, desde la 1.8.5 (PR 104), chino, cada uno con el juego en
+    ese idioma; con cualquier otro, inglés."""
+    a = actual()
+    return a if a in CON_NOVEDADES else "en"
 
 
 def doc(nombre):
     """Ruta de un documento en el idioma del juego: data/docs/<nombre>_<idioma>.html. Un idioma que aún no tiene sus guías
     traducidas abre las inglesas, como el juego cuando no tiene el idioma del sistema; y si tampoco, las españolas.
-    Las novedades solo están en español y en inglés (SOLO_ES_EN)."""
+    Las novedades solo están en español, en inglés y en chino (SOLO_ES_EN, CON_NOVEDADES)."""
     primero = idioma_novedades() if nombre in SOLO_ES_EN else actual()
     for cod in dict.fromkeys((primero, "en" if primero != ORIGEN else ORIGEN, ORIGEN)):
         r = rutas.data("docs", f"{nombre}_{cod}.html")
