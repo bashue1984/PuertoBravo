@@ -252,7 +252,7 @@ class PoliciaGolpes:
                   and not defensa_propia.legitima(self, p)
                   and not getattr(self, "_riesgo_sin_testigo", False)
                   and getattr(self, "_cm_autor_npc", None) is None)
-        salud = p.salud
+        salud = p.salud if agente else None
         super().danar_persona(p, dano, atropello, crecimiento_aplicado=crecimiento_aplicado)
         if agente and p.salud < salud and self.pd_en_golpe():
             self.pd_estado()["agente"] = True

@@ -1,0 +1,63 @@
+"""Candidate-only verification of the real export with installed components.
+
+This deliberately does not compare against the source pack set's static world.
+The harness must bind the candidate pyc, component bytes and this test's hash.
+"""
+import copy
+from pathlib import Path
+import sys
+import pytest
+from juego import cifrado, enlinea, mundo as M, rutas
+
+pytestmark = pytest.mark.skipif(not getattr(sys, 'frozen', False), reason='requires compiled candidate and its signed optional components')
+
+
+def loaded():
+    path=Path(rutas.MODS)/'marisma_negra.pbm'
+    assert path.is_file(), 'The reviewed candidate includes signed Marisma'
+    mod=cifrado.leer_json(str(path))
+    assert not mod.get('info',{}).get('sin_conexion')
+    data=M.cargar_datos(traducir=False)
+    assert not data['errores_mods']
+    return mod,data
+
+
+def test_exported_world_contains_the_installed_component():
+    mod,data=loaded()
+    world=enlinea.mundo_servidor()
+    assert world['huella']==enlinea.huella_datos(data)
+    assert 'marisma_negra' in world['mapas']
+    for source,destination in (('mapas','mapas'),('armas','armas'),('vehiculos','modelos'),('misiones','misiones')):
+        expected={row['id'] for row in mod[source] if row.get('tipo')!='defensa' and not row.get('honrada')}
+        assert expected and expected <= set(world[destination]),source
+    for weapon in mod['armas']:
+        assert world['armas'][weapon['id']]['dano']==weapon['dano']
+        assert world['armas'][weapon['id']]['alcance']==weapon['alcance']
+    assert 'mn_pb_salida' in {p['id'] for p in world['mapas']['puerto_bravo']['lugares']}
+    assert 'mn_mar_muelle' in {p['id'] for p in world['mapas']['mar']['lugares']}
+    assert 'gas_pimienta' not in world['armas']
+
+
+def test_mod_control_changes_identity_but_defense_does_not(monkeypatch):
+    mod,data=loaded()
+    world=enlinea.mundo_servidor()
+    load=M.cargar_datos
+    def no_mods(*args,**kwargs):
+        kwargs['con_mods']=False
+        return load(*args,**kwargs)
+    with monkeypatch.context() as controlled:
+        controlled.setattr(M,'cargar_datos',no_mods)
+        base_world=enlinea.mundo_servidor()
+    assert world['huella']!=base_world['huella']
+    assert 'marisma_negra' not in base_world['mapas']
+    assert 'mn_fisga' in world['armas'] and 'mn_fisga' not in base_world['armas']
+    assert 'mn_barca' in world['modelos'] and 'mn_barca' not in base_world['modelos']
+    assert 'mn01' in world['misiones'] and 'mn01' not in base_world['misiones']
+    changed=copy.deepcopy(data)
+    pepper=next(w for w in changed['armas'] if w['id']=='gas_pimienta')
+    assert pepper['tipo']=='defensa'
+    pepper.update(dano=9876,alcance=5432,cadencia=.123,precision=.987)
+    assert enlinea.huella_datos(changed)==world['huella']
+    # Positive control prevents a constant/broken fingerprint from passing.
+    next(w for w in changed['armas'] if w['id']=='mn_fisga')['dano']+=1
+    assert enlinea.huella_datos(changed)!=world['huella']
