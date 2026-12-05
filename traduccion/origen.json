@@ -6733,6 +6733,9 @@
 "Al aceptarlo": [
 "editor/esquema_vuelo.py"
 ],
+"Al actualizar, la música y la radio": [
+"juego/asistente.py"
+],
 "Al actualizar, la música y la radio: {v}": [
 "juego/menus_actualizar.py"
 ],
@@ -145945,6 +145948,7 @@
 "data/datos/alcaldia.json"
 ],
 "las de la versión nueva": [
+"juego/asistente.py",
 "juego/menus_actualizar.py"
 ],
 "las de todas las épocas": [
@@ -146031,6 +146035,7 @@
 "juego/menus_opciones.py"
 ],
 "las mías, sin tocarlas": [
+"juego/asistente.py",
 "juego/menus_actualizar.py"
 ],
 "las notas que han dejado los jugadores; notas borrar y el número, todas o el nombre de un jugador, las quita": [
