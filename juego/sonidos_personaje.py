@@ -98,6 +98,16 @@ def _validar(f):
     import soundfile as sf
     meta = _metadata(f)
     ruta = _archivo(f, meta)
+    if meta.get('origen') is not None:
+        # An alias still depends on its native commit marker. A separately
+        # generated shared OGG has its own JSON commit and needs no .txt file.
+        marca = meta.get('marca_legada')
+        if (not isinstance(marca, str) or len(marca) != 12
+                or any(c not in '0123456789abcdef' for c in marca)):
+            raise ValueError('Missing legacy voice commit identity')
+        with open(_ruta_fs(ruta + '.txt'), encoding='ascii') as archivo:
+            if archivo.read().strip() != marca:
+                raise ValueError('The legacy voice commit has changed')
     if os.path.getsize(_ruta_fs(ruta)) > f[4]['maximo'] * 96000 * 8 + 1048576:
         raise ValueError('Oversized character audio')
     if os.path.getsize(_ruta_fs(ruta)) != meta['bytes'] or _hash(ruta) != meta['sha256']:
@@ -178,8 +188,9 @@ def adoptar_legado(f):
             or vozgen.para_decir(legado[2]) != f[2] or vale(f)):
         return
     try:
+        marca = vozgen.Generador._marca(legado)
         with open(_ruta_fs(legado[0] + '.txt'), encoding='ascii') as archivo:
-            if archivo.read().strip() != vozgen.Generador._marca(legado):
+            if archivo.read().strip() != marca:
                 return
         if os.path.getsize(_ruta_fs(legado[0])) > f[4]['maximo'] * 96000 * 8 + 1048576:
             return
@@ -195,6 +206,7 @@ def adoptar_legado(f):
         if not voz_hash:
             return
         meta = dict(solicitud=_descriptor(f), origen=os.path.relpath(legado[0], vozgen.carpeta_generadas()),
+                    marca_legada=marca,
                     bytes=os.path.getsize(_ruta_fs(legado[0])), sha256=_hash(legado[0]),
                     voz_sha256=voz_hash, audio=list(info))
         _archivo(f, meta)  # Restrict references to existing files inside the native cache.

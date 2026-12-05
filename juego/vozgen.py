@@ -578,7 +578,7 @@ class Generador:
             with open(_ruta_fs(f[0] + ".txt"), encoding="ascii") as g:
                 if g.read().strip() == self._marca(f) and os.path.getsize(_ruta_fs(f[0])) > 500:
                     return f[0]
-        except OSError:
+        except (OSError, UnicodeError):
             pass
         from . import sonidos_personaje
         return sonidos_personaje.compartida_legada(f)

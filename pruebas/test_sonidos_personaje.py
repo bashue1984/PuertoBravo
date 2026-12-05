@@ -441,3 +441,102 @@ def test_transporte_windows_conserva_rutas_logicas_y_objetos_ajenos(monkeypatch)
     objeto = Path('voz.ogg')
     assert rutas_audio.sistema(objeto) is objeto
     assert rutas_audio.sistema(nombre) is nombre
+
+
+
+@pytest.mark.parametrize('rotura', ['ausente', 'equivocada', 'truncada', 'no_ascii'])
+def test_alias_legado_revalida_marca_original_y_repara_cache(entorno, rotura):
+    p, g, llamadas, idioma, tmp = entorno
+    pj = vozgen.Personaje('Noa')
+    legado = (str(Path(pj.carpeta()) / 'marca_original_1_1.ogg'),
+              'dani_h', '«Hola...»', 'marca_original')
+    assert g._guardar(legado) is True
+    f = S.frase(pj, 'dani_h', legado[2], tipo='dialogo', legado=legado)
+    marca = g._marca(legado)
+    assert f[2] == 'Hola.' and marca != g._marca(f)
+    assert S._metadata(f)['marca_legada'] == marca
+    assert S.vale(f) and S.ruta_audio(f) == legado[0]
+    assert not _ruta_prueba(f[0]).exists() and len(llamadas) == 1
+    equivalente = (str(Path(pj.carpeta()) / 'equivalente_1_1.ogg'), 'dani_h', f[2], 'equivalente')
+    assert marca != g._marca(equivalente)
+    assert g.ruta_generada(equivalente) == legado[0] and g._guardar(equivalente) is True
+    assert not _ruta_prueba(equivalente[0]).exists() and len(llamadas) == 1
+    audio = _ruta_prueba(legado[0]).read_bytes()
+    marcador = _ruta_prueba(legado[0] + '.txt')
+    assert marcador.read_text(encoding='ascii') == marca
+    if rotura == 'ausente':
+        marcador.unlink()
+    elif rotura == 'no_ascii':
+        marcador.write_bytes(b'\xff')
+    else:
+        marcador.write_text('0' * 12 if rotura == 'equivocada' else marca[:-1], encoding='ascii')
+    assert not S.vale(f) and S.leer(f) is None
+    assert g.ruta_generada(legado) is None
+    req = S.Peticion(f, lambda: True, lambda: False)
+    _esperar(req)
+    assert req.datos is None and req.ruta is None and not req.generando
+    assert len(llamadas) == 1 and not g.activo()
+    assert _ruta_prueba(legado[0]).read_bytes() == audio
+    if rotura == 'no_ascii':
+        assert g._guardar(legado) is True  # Real generation repairs the marker and adopts the new complete audio.
+        assert len(llamadas) == 2 and marcador.read_text(encoding='ascii') == marca
+    else:
+        marcador.write_text(marca, encoding='ascii')
+    S.adoptar_legado(f)
+    reparada = S.Peticion(f, lambda: True, lambda: False)
+    _esperar(reparada)
+    assert reparada.datos is not None and reparada.ruta == legado[0] and not reparada.generando
+    assert S.vale(f) and len(llamadas) == (2 if rotura == 'no_ascii' else 1)
+    assert not _ruta_prueba(f[0]).exists()
+
+
+@pytest.mark.parametrize('marca_guardada', [None, 'z' * 12, '0' * 12])
+def test_alias_rechaza_marca_metadata_invalida_y_readopta_original(entorno, marca_guardada):
+    p, g, llamadas, idioma, tmp = entorno
+    pj = vozgen.Personaje('Noa')
+    legado = (str(Path(pj.carpeta()) / 'marca_metadata_1_1.ogg'),
+              'dani_h', '«Hola...»', 'marca_metadata')
+    assert g._guardar(legado) is True
+    f = S.frase(pj, 'dani_h', legado[2], tipo='dialogo')
+    meta = S._metadata(f)
+    assert 'origen' in meta and meta['marca_legada'] == g._marca(legado)
+    assert marca_guardada != meta['marca_legada']
+    if marca_guardada is None:
+        del meta['marca_legada']
+    else:
+        meta['marca_legada'] = marca_guardada
+    _ruta_prueba(f[0] + '.json').write_text(json.dumps(meta), encoding='utf-8')
+    assert not S.vale(f)
+    req = S.Peticion(f, lambda: True, lambda: False)
+    _esperar(req)
+    assert req.datos is None and req.ruta is None and not req.generando
+    con_original = S.frase(pj, 'dani_h', legado[2], tipo='dialogo', legado=legado)
+    S.adoptar_legado(con_original)
+    assert S._metadata(f)['marca_legada'] == g._marca(legado)
+    reparada = S.Peticion(f, lambda: True, lambda: False)
+    _esperar(reparada)
+    assert reparada.datos is not None and reparada.ruta == legado[0]
+    assert len(llamadas) == 1 and not g.activo() and not _ruta_prueba(f[0]).exists()
+
+
+def test_audio_compartido_independiente_no_depende_de_marca_legada_ajena(entorno):
+    p, g, llamadas, idioma, tmp = entorno
+    pj = vozgen.Personaje('Noa')
+    f = S.frase(pj, 'dani_h', 'Hola.', tipo='dialogo')
+    assert g._guardar(f) is True
+    assert 'origen' not in S._metadata(f) and 'marca_legada' not in S._metadata(f)
+    assert _ruta_prueba(f[0]).is_file() and not _ruta_prueba(f[0] + '.txt').exists()
+    audio = _ruta_prueba(f[0]).read_bytes()
+    legado = (str(Path(pj.carpeta()) / 'ajena_1_1.ogg'), 'dani_h', 'Hola.', 'ajena')
+    _ruta_prueba(Path(legado[0]).parent).mkdir(parents=True, exist_ok=True)
+    _ruta_prueba(legado[0]).write_bytes(b'incompleto')
+    _ruta_prueba(legado[0] + '.txt').write_text('marca equivocada', encoding='ascii')
+    assert S.vale(f) and g.ruta_generada(legado) == f[0]
+    assert g._guardar(legado) is True
+    req = S.Peticion(f, lambda: True, lambda: False)
+    _esperar(req)
+    assert req.datos is not None and req.ruta == f[0] and not req.generando
+    assert len(llamadas) == 1 and not g.activo()
+    assert _ruta_prueba(f[0]).read_bytes() == audio
+    assert _ruta_prueba(legado[0]).read_bytes() == b'incompleto'
+    assert _ruta_prueba(legado[0] + '.txt').read_text(encoding='ascii') == 'marca equivocada'
