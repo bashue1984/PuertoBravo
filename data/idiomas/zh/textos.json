@@ -38253,6 +38253,7 @@
 "Un aplauso para el equipo.": "大家为这支球队鼓掌。",
 "Un apunte de la caja: quién metió o sacó dinero, cuánto y por qué.": "一条账本记录：谁存了或取了钱、金额多少以及原因。",
 "Un archivo de la carpeta data, {c}.": "data 文件夹里的一个文件，{c}。",
+"Un archivo del componente está en uso, seguramente una voz que está sonando: {archivo}. No se ha cambiado nada. Espera un momento y vuelve a intentarlo, o reinicia el juego.": "组件的某个文件正在使用中，可能是正在播放的语音：{archivo}。没有做任何更改。请稍等片刻再试，或重新启动游戏。",
 "Un arma en el suelo": "地上有件武器",
 "Un arma solo le alcanza si llega hasta ahí.": "只有射程够得着这个距离的武器才能打中目标。",
 "Un arma: %s": "一把武器：%s",

@@ -278,6 +278,53 @@ def _comprobar_zip(z, tipo):
     return miembros
 
 
+def _poner_todo_o_nada(nuevos):
+    """Pone los archivos ya escritos al lado (.nuevo) en su sitio, todos o ninguno (1.8.5, PR 109). Primero aparta los
+    actuales (.anterior): si alguno está en uso, como una voz que está sonando, Windows no deja moverlo, se devuelve lo
+    apartado y no cambia nada. Antes se sustituían uno a uno, y un archivo en uso a mitad dejaba mezcladas dos versiones.
+    Si después falla al ponerlos, se restaura lo de antes."""
+    apartados = []                                               # [(destino, anterior)]
+    destino = None
+    try:
+        for _, destino in nuevos:
+            if os.path.exists(destino):
+                anterior = destino + ".anterior"
+                if os.path.exists(anterior):
+                    os.remove(anterior)
+                os.replace(destino, anterior)
+                apartados.append((destino, anterior))
+    except OSError as e:
+        for d, anterior in reversed(apartados):
+            try:
+                os.replace(anterior, d)
+            except OSError:
+                pass
+        raise A.ErrorActualizacion(tr("Un archivo del componente está en uso, seguramente una voz que está sonando: {archivo}. No se ha cambiado nada. "
+                                      "Espera un momento y vuelve a intentarlo, o reinicia el juego.").format(archivo=os.path.basename(destino or ""))) from e
+    puestos = []
+    try:
+        for tmp, destino in nuevos:
+            os.replace(tmp, destino)
+            puestos.append(destino)
+    except OSError:
+        for d in puestos:                                        # se deshace: fuera lo nuevo, vuelve lo de antes
+            try:
+                os.remove(d)
+            except OSError:
+                pass
+        for d, anterior in apartados:
+            try:
+                os.replace(anterior, d)
+            except OSError:
+                pass
+        raise
+    for _, anterior in apartados:
+        try:
+            os.remove(anterior)
+        except OSError:
+            pass
+
+
 def instalar(c, progreso=None, cancelado=None, abrir=None):
     """Descarga, comprueba e instala un componente. Devuelve la frase para decir."""
     reparar = instalados(comprobar=False).get(c.id) == c.version
@@ -286,6 +333,7 @@ def instalar(c, progreso=None, cancelado=None, abrir=None):
     carpeta = os.path.join(A.carpeta_trabajo(), "componentes")
     ruta = A.descargar(_Info, carpeta, progreso=progreso, cancelado=cancelado, abrir=abrir)
     raiz = os.path.realpath(rutas.base())
+    nuevos = []                                                  # [(archivo .nuevo, destino)]
     try:
         with zipfile.ZipFile(ruta) as z:
             miembros = _comprobar_zip(z, c.tipo)
@@ -305,12 +353,18 @@ def instalar(c, progreso=None, cancelado=None, abrir=None):
                 tmp = destino + ".nuevo"
                 with z.open(m) as origen, open(tmp, "wb") as f:
                     shutil.copyfileobj(origen, f, 1024 * 1024)
-                os.replace(tmp, destino)
+                nuevos.append((tmp, destino))
+        _poner_todo_o_nada(nuevos)
     except zipfile.BadZipFile:
         raise A.ErrorFirma(tr("El componente está dañado.")) from None
     except OSError as e:
         raise A.error_de_disco(e, tr("instalar el componente")) from e
     finally:
+        for tmp, _ in nuevos:                                    # lo que no llegó a ponerse
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
         try:
             os.remove(ruta)
         except OSError:
