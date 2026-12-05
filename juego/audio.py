@@ -38,6 +38,12 @@ def apagar(x, corte=900.0):
 # Los sonidos que son señales de ayuda para orientarse: llevan su propio volumen, aparte del de su categoría.
 SENALES = ("baliza", "radar", "tono_", "loc_", "sonar", "lugar_", "semaforo", "cruce", "norte")
 
+# These recordings contain music even when a scene requests interface/ambience.
+# Keep horns, speech, news and location cues on their existing volume controls.
+SONIDOS_MUSICALES = frozenset(("radio_taller", "musica_local", "afinar_orquesta",
+    "concierto_rock", "concierto_pop", "flamenco_palmas", "musica_clasica",
+    "opera_aria", "organo", "amb_nc_jazz"))
+
 
 class Canal:
     """Un sonido en reproducción."""
@@ -311,6 +317,9 @@ class Mezclador:
 
     def sonar(self, nombre, vol=1.0, tono=1.0, bucle=False, xy=None, pan=0.0,
               ref=5.0, maxd=70.0, cat="efectos", toma=None, reflejo=False):
+        original = nombre.removesuffix("_interior").removesuffix("_lejos")
+        if original in SONIDOS_MUSICALES:
+            cat = "musica"
         c = Canal()
         # Los bucles conservan la misma toma al reanudarse.
         muestra = nombre
