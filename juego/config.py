@@ -194,6 +194,8 @@ POR_DEFECTO = {
     "patrullas_calle": True,       # coches patrulla que circulan aunque no te busquen
     "ambulancias": True,           # tras un tiroteo o un atropello acude una ambulancia
     "ambulancia_camilla": True,    # en el trabajo de la ambulancia, la X despliega y recoge la camilla para subir y bajar al herido (1.8.3)
+    "margen_x": "amplio",          # margen de las acciones con la X en un vehículo: amplio | normal | estricto (1.8.5, issue 100, vehiculos_calle.py)
+    "guia_x": True,                # con la X en un vehículo, si lo que buscas queda lejos, se dice a cuántos metros y hacia dónde (1.8.5, issue 100)
     "atropellos_realistas": True,  # el atropello según la masa y la velocidad: un camión o un tren matan, una moto rompe huesos (vehiculos_calle.py)
     "coches_obstaculo": True,      # a pie, los vehículos parados no se atraviesan: se chocan como una pared de chapa, con aviso antes
     "bomberos_acuden": True,       # los restos de un vehículo que revienta arden un rato y acude un camión de bomberos a apagarlos
@@ -573,6 +575,7 @@ OPCIONES = {
     "sonidos_a_la_vez": ["normal", "reducido", "minimo"],
     "detector_aviso": ["todo", "pitido", "voz", "no"],
     "atascos_salida": ["normal", "rapido", "paciente", "no"],
+    "margen_x": ["amplio", "normal", "estricto"],
 }
 
 

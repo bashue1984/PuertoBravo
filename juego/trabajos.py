@@ -289,8 +289,9 @@ class Trabajos:
         """La X en una ambulancia: despliega la camilla y, con el herido encima, la recoge (1.8.3). Fuera del trabajo,
         o con la opción apagada, solo la sacas y la guardas."""
         from .foro_183c import AJ as F
+        from .vehiculos_calle import AJ as VCA
         v = self.j.veh
-        if abs(v.vel) > F("camilla_vel"):
+        if abs(v.vel) > F("camilla_vel") * self.x_margen()[1]:        # con el margen de Opciones (1.8.5, issue 100)
             self.app.son("error")
             return self.decir(tr("Para la ambulancia para sacar la camilla."), True)
         t = self.trabajo
@@ -313,8 +314,15 @@ class Trabajos:
                 self.decir(F.frase("frases_camilla_entregado"), True)
                 self._amb_entregado()
             return None
-        if not self._parado_en(t["lugar"]):
+        l = t["lugar"]
+        if not self.x_parado_en(l, VCA("camilla_radio"), vel=1e9):     # la velocidad ya se ha mirado arriba
             self.app.son("error")
+            guia = ""
+            if l.mapa == self.mundo.id:                         # dónde está el herido, o urgencias, si la guía está puesta
+                guia = (self.x_guia("frases_guia_herido", l.x, l.y) if t["fase"] == "recoger"
+                        else self.x_guia("frases_guia_urgencias", l.x, l.y, lugar=l.nombre))
+            if guia:
+                return self.decir(guia, True)
             return self.decir(tr("Aquí no hay ningún herido. {texto}").format(texto=t.get("texto", "")) if t["fase"] == "recoger"
                               else tr("Aún no estás en urgencias. {texto}").format(texto=t.get("texto", "")), True)
         t["camilla"], t["t_camilla"] = "fuera", F("camilla_segundos")      # ya estás con él: con la camilla fuera no se lo lleva otra ambulancia
@@ -402,6 +410,7 @@ class Trabajos:
         elif tipo == "ambulancia" and self.cfg["ambulancia_camilla"]:
             # La camilla, con la X (1.8.3): al llegar se pide, se despliega, suben (o bajan) al herido y se recoge
             from .foro_183c import AJ as F
+            from .vehiculos_calle import AJ as VCA
             l = t["lugar"]
             cam = t.get("camilla")
             if cam == "fuera":
@@ -413,7 +422,7 @@ class Trabajos:
             elif cam is None and _agotado(t):
                 self.decir(tr("Has llegado tarde. Otra ambulancia se ha hecho cargo."))
                 self._servicio_nuevo()
-            elif cam is None and self._parado_en(l) and not t.get("pedida"):
+            elif cam is None and self.x_parado_en(l, VCA("camilla_radio")) and not t.get("pedida"):     # con el margen de la X (1.8.5)
                 t["pedida"] = True
                 self.decir(F.frase("frases_camilla_pide" if t["fase"] == "recoger" else "frases_camilla_pide_hospital"))
         elif tipo == "ambulancia":
@@ -508,7 +517,7 @@ class Trabajos:
         elif tipo == "grua":
             l = t["lugar"]
             if t["fase"] == "averia":                            # el coche averiado de la carretera (menus_taller.py, issue 72)
-                if self._parado_en(l, 16):
+                if self.x_parado_en(l, 16):                          # con el margen de la X (1.8.5, issue 100)
                     if not t.get("abierto") and self.app.pila and self.app.pila[-1] is self:
                         t["abierto"] = True
                         from . import menus_taller
@@ -519,7 +528,7 @@ class Trabajos:
                 if self._parado_en(l):
                     from . import menus_taller
                     menus_taller.remolque_entregado(self, t)
-            elif t["fase"] == "recoger" and self._parado_en(l, 16):
+            elif t["fase"] == "recoger" and self.x_parado_en(l, 16):
                 o = t.get("objetivo")
                 if o is not None and not o.muerto:
                     self.quitar_vehiculo(o)

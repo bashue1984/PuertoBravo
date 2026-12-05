@@ -5141,6 +5141,9 @@
 "Acciones": [
 "juego/mando.py"
 ],
+"Acciones con la X en un vehículo": [
+"editor/esquema_vehiculos_calle.py"
+],
 "Acciones del modo IA": [
 "juego/asistente.py"
 ],
@@ -10249,6 +10252,10 @@
 "Aquí no hay ningún herido. {texto}": [
 "juego/trabajos.py"
 ],
+"Aquí no hay ningún herido: está a {donde}. Acércate y para.": [
+"juego/vehiculos_calle.py",
+"data/datos/vehiculos_calle.json"
+],
 "Aquí no hay parcelas ahora.": [
 "juego/menus_constructor.py"
 ],
@@ -12249,6 +12256,10 @@
 ],
 "Aún no estás en urgencias. {texto}": [
 "juego/trabajos.py"
+],
+"Aún no estás en urgencias: {lugar} está a {donde}.": [
+"juego/vehiculos_calle.py",
+"data/datos/vehiculos_calle.json"
 ],
 "Aún no ha abierto contigo": [
 "juego/menus_imperio.py"
@@ -18880,6 +18891,9 @@
 "Cierra esta ventana.": [
 "editor/accesibilidad/ayuda.py"
 ],
+"Cierra la lista sin enganchar nada. También sirve Escape.": [
+"juego/vehiculos_calle.py"
+],
 "Cierra la ventana sin guardar los cambios.": [
 "editor/accesibilidad/ayuda.py"
 ],
@@ -19687,6 +19701,9 @@
 ],
 "Coches que puede tener una persona": [
 "editor/esquema_social_foro.py"
+],
+"Coches que salen, como mucho, en la lista para elegir cuál engancha la grúa": [
+"editor/esquema_vehiculos_calle.py"
 ],
 "Coches rebajados, rancheras, motos de monte y descapotables.": [
 "data/mods/bahia_del_ocaso.json"
@@ -21236,6 +21253,9 @@
 "Con amigos, la velocidad no se aplica": [
 "editor/esquema_accesibilidad.py"
 ],
+"Con amplio o normal, agrandados según el grado.": [
+"editor/esquema_vehiculos_calle.py"
+],
 "Con animado, sucesos y quejas por": [
 "editor/esquema_inquilinos.py"
 ],
@@ -21601,6 +21621,12 @@
 ],
 "Con el mando: cruceta arriba y abajo recorren las letras, cruceta derecha escribe la letra elegida y cruceta izquierda borra la última. {n} pone un espacio. {n2} cambia entre minúsculas, mayúsculas, números y signos. ": [
 "juego/menus.py"
+],
+"Con el margen amplio o normal de Opciones, esos metros agrandados, en cualquier dirección.": [
+"editor/esquema_vehiculos_calle.py"
+],
+"Con el margen estricto, el coche tiene que estar en la línea de la grúa: delante o detrás, y de lado a menos de esto.": [
+"editor/esquema_vehiculos_calle.py"
 ],
 "Con el mercado negro, por el precio del barrio de hoy.": [
 "editor/esquema_joyeria.py"
@@ -21968,6 +21994,9 @@
 "Con la T y en los avisos del día. Con su nombre y su número, que es como viene; solo con el número, como antes; o solo con el nombre. La partida empieza en lunes, y los locales que cierran algún día, con los horarios activados, cierran según el día de la semana.": [
 "juego/menus_juego.py"
 ],
+"Con la X en un vehículo, decir dónde está lo que buscas": [
+"juego/menus_juego.py"
+],
 "Con la alarma de los servicios sociales por encima de su umbral.": [
 "editor/esquema_familia_vida.py"
 ],
@@ -22036,6 +22065,9 @@
 ],
 "Con la guía de Opciones puesta.": [
 "editor/esquema.py"
+],
+"Con la guía de la X puesta en Opciones.": [
+"editor/esquema_vehiculos_calle.py"
 ],
 "Con la licencia te llegan encargos al móvil: infidelidades, desaparecidos y fraudes. Uno al día.": [
 "juego/grabaciones.py"
@@ -23451,6 +23483,9 @@
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, si prestas un vehículo a alguien de tu banda con poca lealtad, puede no volver: se queda con el vehículo y la mercancía y deja la banda. Con no, nadie se escapa.": [
+"juego/menus_juego.py"
+],
+"Con sí, que es lo de serie, si pulsas la X al volante y lo que buscas queda fuera de tu alcance, se dice a cuántos metros está y hacia dónde, mirando hacia donde va el vehículo: delante, detrás, a la izquierda o a la derecha, y suena un toque hacia allí. Vale para el coche más cercano que puede enganchar la grúa, el herido o urgencias con la ambulancia, el fuego más cercano con la manguera y, de servicio con la grúa, el coche que hay que recoger o el destino. Con no, solo se dice que no hay nada al alcance, como antes.": [
 "juego/menus_juego.py"
 ],
 "Con sí, que es lo de serie, si vas a pie y te buscan mucho, la policía suelta un perro: se le oye ladrar y acercarse. Si te alcanza te muerde, vas más despacio un rato y a veces te tira al suelo. Se le despista subiendo a un vehículo, entrando en un edificio, metiéndote en el agua o corriendo lejos hasta que se cansa; si llevas pienso, a veces se para a comérselo. Herirle es delito. En un servidor con policía común no sale.": [
@@ -26692,6 +26727,9 @@
 "Cuánto has explorado de cada barrio": [
 "juego/menus_juego.py"
 ],
+"Cuánto hay que afinar al pulsar la X al volante: enganchar un coche con la grúa, sacar la camilla de la ambulancia o abrir la manguera de los bomberos. Con amplio, que es lo de serie, la grúa engancha un coche parado a unos {ga} metros a la redonda, delante, detrás o al lado; la camilla sale a unos {ca} metros del herido o de urgencias, la manguera llega a {ma} metros, y vale sin parar del todo el vehículo. Con normal, algo menos: {gn}, {cn} y {mn} metros. Con estricto, como antes: el coche tiene que estar justo delante o detrás de la grúa, a menos de {ge} metros, la camilla a {ce} metros y la manguera a {me}, y hay que parar del todo. Con amplio o normal, si hay varios coches al alcance de la grúa, la X abre una lista corta para elegir, con la distancia y el lado de cada uno. La grúa engancha coches aparcados, abandonados y parados en el tráfico; si va alguien dentro, se baja y protesta, y si no es tuyo es un delito. Los metros se cambian en el editor de mods.": [
+"juego/menus_juego.py"
+],
 "Cuánto ingresas. Llevas {dinero}": [
 "juego/menus_enlinea.py"
 ],
@@ -29273,6 +29311,12 @@
 "De servicio como policía, o a quien buscas por una recompensa: das el alto a quien tengas cerca. A quien se rinde se le esposa con el botón de interactuar, a su lado.": [
 "juego/mando.py"
 ],
+"De servicio con la grúa: dónde está el coche que hay que recoger": [
+"editor/esquema_vehiculos_calle.py"
+],
+"De servicio con la grúa: dónde está el destino": [
+"editor/esquema_vehiculos_calle.py"
+],
 "De servicio, defenderte de quien te ataca a esta distancia, aunque no sea del aviso, no es falta.": [
 "editor/esquema.py"
 ],
@@ -30421,6 +30465,9 @@
 ],
 "Del museo ha desaparecido un cuadro pequeño. El conservador sabe dónde está y no quiere denuncia.": [
 "data/datos/misiones_extra3.json"
+],
+"Del más cercano al más lejano.": [
+"editor/esquema_vehiculos_calle.py"
 ],
 "Del puesto de la puerta. Sube el ánimo, una vez al día.": [
 "juego/menus_museo.py"
@@ -36810,6 +36857,10 @@
 "El coche que se cierra con un pitido y unas llaves que se dejan en una mano: devuelves el coche de tu pareja, o te devuelve el tuyo.": [
 "juego/catalogo_sonidos.py"
 ],
+"El coche que tienes que recoger está a {donde}.": [
+"juego/vehiculos_calle.py",
+"data/datos/vehiculos_calle.json"
+],
 "El coche robado que has traído está lejos de aquí. Tráelo y apárcalo junto a la puerta.": [
 "juego/locales.py"
 ],
@@ -37874,6 +37925,10 @@
 "El fuego de {lugar} sigue ardiendo: abre la manguera con la X.": [
 "juego/foro_183c.py",
 "data/datos/foro_183c.json"
+],
+"El fuego más cercano, {nombre}, está a {donde}. La manguera llega a {alcance} metros.": [
+"juego/vehiculos_calle.py",
+"data/datos/vehiculos_calle.json"
 ],
 "El fuego pierde fuerza. Sigue.": [
 "juego/trucos_mundo.py"
@@ -44268,6 +44323,9 @@
 "En metros desde la esquina suroeste de la localidad. Mejor en una plaza, un parque o una playa.": [
 "editor/esquema_vehiculos.py"
 ],
+"En metros por segundo, con el margen estricto.": [
+"editor/esquema_vehiculos_calle.py"
+],
 "En metros por segundo.": [
 "editor/esquema_aliento_motos.py",
 "editor/esquema_foro_183c.py",
@@ -45940,6 +45998,9 @@
 "data/datos/talleres.json"
 ],
 "Enganchas un coche": [
+"editor/esquema_vehiculos_calle.py"
+],
+"Enganchas un coche con alguien dentro: se baja y protesta": [
 "editor/esquema_vehiculos_calle.py"
 ],
 "Enganchas {vehiculo} con el cabrestante y la cadena. La X lo suelta.": [
@@ -48003,6 +48064,9 @@
 ],
 "Ese coche ya no espera: se lo han llevado o lo ha cogido otro.": [
 "servidor/talleres.py"
+],
+"Ese coche ya no se puede enganchar.": [
+"juego/vehiculos_calle.py"
 ],
 "Ese día hay misa mayor y procesión por las calles.": [
 "juego/menus_iglesia.py"
@@ -57124,6 +57188,10 @@
 "Hay {len} misiones nuevas disponibles, algunas en otras localidades. Míralas en el móvil con M.": [
 "juego/misiones.py"
 ],
+"Hay {n} coches al alcance de la grúa. Elige cuál enganchas.": [
+"juego/vehiculos_calle.py",
+"data/datos/vehiculos_calle.json"
+],
 "Hay {n} enemigos. Pulsa Q para fijar al más cercano.": [
 "juego/misiones.py"
 ],
@@ -63174,6 +63242,12 @@
 "La camarera del Chiringuito El Espeto tiene un problema con alguien que no acepta un no.": [
 "data/datos/misiones_adultos.json"
 ],
+"La camilla lejos de urgencias: dónde está": [
+"editor/esquema_vehiculos_calle.py"
+],
+"La camilla lejos del herido: dónde está": [
+"editor/esquema_vehiculos_calle.py"
+],
 "La camilla se despliega": [
 "juego/catalogo_sonidos.py"
 ],
@@ -65063,6 +65137,9 @@
 ],
 "La manguera": [
 "juego/catalogo_sonidos.py",
+"editor/esquema_vehiculos_calle.py"
+],
+"La manguera sin fuego al alcance: dónde está el más cercano": [
 "editor/esquema_vehiculos_calle.py"
 ],
 "La mano": [
@@ -72095,6 +72172,9 @@
 "Lo enganchas": [
 "editor/esquema_talleres.py"
 ],
+"Lo enganchas con el cabrestante y la cadena. Si no es tuyo, es un delito; si va alguien dentro, se baja.": [
+"juego/vehiculos_calle.py"
+],
 "Lo escribes en un papel y lo dejas encima de la mesa de la redacción.": [
 "data/mods/bahia_del_ocaso.json"
 ],
@@ -76388,6 +76468,9 @@
 "Los de la galería tres": [
 "data/mods/penas_altas.json"
 ],
+"Los de la grúa, la camilla y la manguera. 1 es como el estricto.": [
+"editor/esquema_vehiculos_calle.py"
+],
 "Los de la lancha": [
 "data/mods/costa_dorada.json"
 ],
@@ -78785,6 +78868,9 @@
 "Margen de la casa de apuestas, por ciento": [
 "editor/esquema_estadio_universidad.py"
 ],
+"Margen de las acciones con la X en un vehículo": [
+"juego/menus_juego.py"
+],
 "Margen normal": [
 "editor/esquema_locales.py"
 ],
@@ -80383,6 +80469,9 @@
 "Metros a los que la gente se aparta a tu paso": [
 "editor/esquema_suplantacion.py"
 ],
+"Metros a los que la grúa busca el coche más cercano para decir dónde está": [
+"editor/esquema_vehiculos_calle.py"
+],
 "Metros a los que le has dado esquinazo": [
 "editor/esquema_defensa.py"
 ],
@@ -80553,6 +80642,9 @@
 ],
 "Metros a los que suena cada lado en la prueba de auriculares": [
 "editor/esquema_accesibilidad.py"
+],
+"Metros a los que suena el toque que marca hacia dónde queda lo que buscas": [
+"editor/esquema_vehiculos_calle.py"
 ],
 "Metros a los que te alcanza": [
 "editor/esquema_imperio.py"
@@ -80840,6 +80932,9 @@
 "Metros de la travesía, desde el puente": [
 "editor/esquema_trabajos_mundo.py"
 ],
+"Metros de lado a los que se engancha un coche, con el margen estricto": [
+"editor/esquema_vehiculos_calle.py"
+],
 "Metros de largo": [
 "editor/esquema_vehiculos_calle.py"
 ],
@@ -80887,6 +80982,9 @@
 ],
 "Metros del espray de pimienta": [
 "editor/esquema_policia_golpes.py"
+],
+"Metros del herido o de urgencias a los que sale la camilla, con el margen estricto": [
+"editor/esquema_vehiculos_calle.py"
 ],
 "Metros del local para sobornar": [
 "editor/esquema_crimen_memoria.py"
@@ -85249,6 +85347,9 @@
 "Ningún cartel lleva tu cara: no te buscan.": [
 "juego/sistemas.py"
 ],
+"Ningún coche al alcance de la grúa: dónde está el más cercano": [
+"editor/esquema_vehiculos_calle.py"
+],
 "Ningún coche aparcado está a salvo cuando pasas.": [
 "juego/cronica.py",
 "data/datos/mundo_cuenta.json"
@@ -85734,6 +85835,9 @@
 ],
 "No encuentro la guía del servidor. Debería estar en la carpeta servidor, con el nombre documentacion_es.html, o en data, docs, servidor_es.html.": [
 "panel_servidor/ventana.py"
+],
+"No enganchar ninguno": [
+"juego/vehiculos_calle.py"
 ],
 "No entiendo esa dirección.": [
 "juego/enlinea.py"
@@ -86316,6 +86420,9 @@
 "No hay ningún archivo de opciones en la carpeta data, {c}. Copia ahí el que exportaste en otro equipo o el que te han pasado.": [
 "juego/asistente.py"
 ],
+"No hay ningún coche al alcance de la grúa, con el margen amplio o normal": [
+"editor/esquema_vehiculos_calle.py"
+],
 "No hay ningún coche aparcado a tu lado. Acércate a uno: el radar los encuentra con Tabulador.": [
 "juego/tactica.py"
 ],
@@ -86324,6 +86431,10 @@
 ],
 "No hay ningún coche en la nave para embarcar.": [
 "juego/imperio.py"
+],
+"No hay ningún coche que enganchar a menos de {metros} metros de la grúa.": [
+"juego/vehiculos_calle.py",
+"data/datos/vehiculos_calle.json"
 ],
 "No hay ningún coche que enganchar a tu lado. Párate justo delante o detrás de él.": [
 "juego/vehiculos_calle.py",
@@ -86599,6 +86710,10 @@
 ],
 "No llegas a ningún campo: te vas a posar donde puedas.": [
 "juego/vuelo_pantalla.py"
+],
+"No llegas a ningún coche. El más cercano que puedes enganchar, {vehiculo}, está a {donde}.": [
+"juego/vehiculos_calle.py",
+"data/datos/vehiculos_calle.json"
 ],
 "No llegas al hospital: una ambulancia te recoge y {n} va contigo. El parto es en el hospital.": [
 "juego/familia.py",
@@ -91630,6 +91745,9 @@
 "Para en todas las estaciones": [
 "editor/esquema_tren.py"
 ],
+"Para enganchar, sacar la camilla o abrir la manguera sin parar del todo el vehículo. 1 es como el estricto.": [
+"editor/esquema_vehiculos_calle.py"
+],
 "Para entrar en ella, cambia a su vida desde el móvil, en Protagonistas.": [
 "juego/menus_juego.py"
 ],
@@ -96347,6 +96465,12 @@
 "Por conocerte el barrio como la palma de la mano, te llevas {euros} euros.": [
 "juego/orientacion.py",
 "data/datos/accesibilidad.json"
+],
+"Por cuánto se multiplica la velocidad a la que aún vale la X, con el margen amplio": [
+"editor/esquema_vehiculos_calle.py"
+],
+"Por cuánto se multiplican los metros con el margen amplio": [
+"editor/esquema_vehiculos_calle.py"
 ],
 "Por cómo te mira {n} al despertar, ha sido exactamente lo que quería.": [
 "juego/noches.py",
@@ -114823,6 +114947,9 @@
 "Suena en la dirección del siguiente punto de la ruta. Cuanto más cerca estás, más rápido se repite.": [
 "juego/catalogo_sonidos.py"
 ],
+"Suena hacia allí, como mucho a esta distancia, para que se oiga aunque esté lejos.": [
+"editor/esquema_vehiculos_calle.py"
+],
 "Suena la alarma de la prisión. Los focos barren el muro y los perros ladran en la galería.": [
 "juego/justicia.py",
 "data/datos/justicia.json"
@@ -132211,6 +132338,9 @@
 "Varias unidades": [
 "editor/esquema_tactica.py"
 ],
+"Varios coches al alcance de la grúa: el título de la lista": [
+"editor/esquema_vehiculos_calle.py"
+],
 "Varios protagonistas en la misma partida": [
 "juego/menus_juego.py"
 ],
@@ -133164,6 +133294,9 @@
 ],
 "Velocidad por debajo de la que el vehículo cuenta como parado": [
 "editor/esquema_portatil.py"
+],
+"Velocidad por debajo de la que el vehículo cuenta como parado junto al herido o al coche del servicio de grúa": [
+"editor/esquema_vehiculos_calle.py"
 ],
 "Velocidad por debajo de la que se puede sacar la camilla": [
 "editor/esquema_foro_183c.py"
@@ -135483,6 +135616,10 @@
 ],
 "Y con cuidado, que si llega abollada el Sento no te paga.": [
 "data/mods/costa_dorada.json"
+],
+"Y con el margen normal": [
+"editor/esquema_vehiculos_calle.py",
+"editor/esquema_vehiculos_calle.py"
 ],
 "Y con el suelo mojado": [
 "editor/esquema_trabajos_mundo.py"
@@ -138043,6 +138180,9 @@
 "amistoso es el de tu pareja, tus amigos y tus hijos mayores; nino, el de los pequeños.": [
 "editor/esquema_ocio_mesa.py"
 ],
+"amplio": [
+"juego/menus_juego.py"
+],
 "anfitrión": [
 "juego/partida.py"
 ],
@@ -140510,6 +140650,9 @@
 "data/datos/inquilinos.json",
 "data/datos/vida.json"
 ],
+"dos pasos": [
+"juego/vehiculos_calle.py"
+],
 "dos puntos": [
 "juego/menus.py"
 ],
@@ -141253,6 +141396,9 @@
 ],
 "el conducto de la cocina": [
 "data/datos/justicia.json"
+],
+"el conductor": [
+"juego/vehiculos_calle.py"
 ],
 "el consultorio médico del pueblo": [
 "data/datos/alcaldia.json"
@@ -143025,6 +143171,9 @@
 "juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
+"estricto, como antes": [
+"juego/menus_juego.py"
+],
 "estudiante": [
 "juego/universidad.py",
 "juego/universidad.py",
@@ -144642,6 +144791,9 @@
 ],
 "la comunión": [
 "juego/menus_iglesia.py"
+],
+"la conductora": [
+"juego/vehiculos_calle.py"
 ],
 "la consagración": [
 "juego/menus_iglesia.py"
@@ -147561,6 +147713,7 @@
 "juego/inquilinos_trato.py",
 "juego/joyeria.py",
 "juego/joyeria.py",
+"juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py",
 "juego/menus_juego.py",
@@ -152900,12 +153053,20 @@
 "juego/caos.py",
 "data/datos/caos.json"
 ],
+"{Quien} sale de {vehiculo} protestando a voces: ¡que es suyo y lo estaba usando!": [
+"juego/vehiculos_calle.py",
+"data/datos/vehiculos_calle.json"
+],
 "{Quien} se aparta enseguida: «Perdone, agente».": [
 "juego/suplantacion.py",
 "data/datos/policia_golpes.json"
 ],
 "{Quien} se asoma a la calle gritando: {coche} es suyo.": [
 "data/datos/caos.json"
+],
+"{Quien} se baja de {vehiculo} a toda prisa y te grita que le devuelvas el coche.": [
+"juego/vehiculos_calle.py",
+"data/datos/vehiculos_calle.json"
 ],
 "{Quien} se cruza de brazos: «Usted no es policía».": [
 "juego/suplantacion.py",
@@ -155490,6 +155651,10 @@
 "{lugar} amanece con los cristales rotos. {empresa} baja un {pct} por ciento.": [
 "juego/bolsa.py",
 "data/datos/vida.json"
+],
+"{lugar} está a {donde}.": [
+"juego/vehiculos_calle.py",
+"data/datos/vehiculos_calle.json"
 ],
 "{lugar} sigue con {tuya}, la música que elegiste; esta semana se lleva {musica}. Tu música no cambia: solo te pierdes el público extra de la moda.": [
 "juego/imperio.py",
@@ -162818,6 +162983,9 @@
 "{vehiculo} se queda en el depósito de la policía. Se recupera en cualquier comisaría desde el día {dia}, pagando {precio}.": [
 "juego/policia_golpes.py",
 "data/datos/policia_golpes.json"
+],
+"{vehiculo}, a {donde}": [
+"juego/vehiculos_calle.py"
 ],
 "{vehiculo}, el vehículo que usaste, con tus restos dentro.": [
 "juego/pruebas_crimen.py",
