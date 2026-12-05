@@ -6145,7 +6145,7 @@
 "Ah.": [
 "juego/respuestas.py"
 ],
-"Ah... bienvenid{o}.": [
+"Ah... bienvenid[o|a].": [
 "juego/respuestas_datos2.py"
 ],
 "Ah... lo siento. No sabía.": [
@@ -13515,6 +13515,15 @@
 "Bienvenid[o|a] al balneario. Lo siento, hoy no hay baños: el agua baja negra. Alguien está vertiendo porquería en la Poza del Río Frío.": [
 "data/datos/misiones_extra2.json"
 ],
+"Bienvenid[o|a], de verdad. Si necesitas algo, pregunta.": [
+"juego/respuestas_datos2.py"
+],
+"Bienvenid[o|a].": [
+"juego/respuestas_datos2.py"
+],
+"Bienvenid[o|a]. No es mal sitio, ya lo verás.": [
+"juego/respuestas_datos2.py"
+],
 "Bienvenida": [
 "servidor/opciones.py"
 ],
@@ -13532,15 +13541,6 @@
 ],
 "Bienvenid{o} al mundo, {n}.": [
 "juego/menus_familia.py"
-],
-"Bienvenid{o}, de verdad. Si necesitas algo, pregunta.": [
-"juego/respuestas_datos2.py"
-],
-"Bienvenid{o}.": [
-"juego/respuestas_datos2.py"
-],
-"Bienvenid{o}. No es mal sitio, ya lo verás.": [
-"juego/respuestas_datos2.py"
 ],
 "Bigote clásico": [
 "data/datos/vida_protagonista.json"
@@ -85973,11 +85973,11 @@
 "No estás matriculad[o|a] en ninguna carrera": [
 "juego/universidad.py"
 ],
+"No estás sol[o|a], aunque lo parezca.": [
+"juego/respuestas_datos2.py"
+],
 "No estás sol[o|a]. Llama a alguien.": [
 "data/datos/mente_vida.json"
-],
-"No estás sol{o}, aunque lo parezca.": [
-"juego/respuestas_datos2.py"
 ],
 "No existe la carpeta de datos «%s»: ahí no hay ningún servidor que parar.": [
 "servidor/__main__.py"
@@ -121874,6 +121874,9 @@
 "Trampa en el recuento que nadie ve": [
 "editor/esquema_poder.py"
 ],
+"Tranquil[o|a], no es para tanto.": [
+"juego/respuestas_datos2.py"
+],
 "Tranquil[o|a], que no vienen a cobrar con plomo. Vienen a cerrar la cuenta, que es distinto. Yo te acompaño, y les pongo un vino, que con vino todo se habla mejor.": [
 "data/mods/new_calder.json"
 ],
@@ -121895,9 +121898,6 @@
 ],
 "Tranquilo: lo que pesan los sucesos violentos": [
 "editor/esquema_mundo_cuenta.py"
-],
-"Tranquil{o}, no es para tanto.": [
-"juego/respuestas_datos2.py"
 ],
 "Transición: del {de} al {a}. Pulsa Intro para cambiar rápido.": [
 "juego/ocio.py"
@@ -140100,7 +140100,7 @@
 "de compañía": [
 "juego/perros.py"
 ],
-"de donde eres|eres de aqui|naciste aqui|de que pueblo|de donde vienes|eres de fuera|llevas mucho aqui|cuanto llevas aqui|siempre has vivido": [
+"de donde eres|eres de aqui|naciste aqui|donde naciste|de que pueblo|de donde vienes|eres de fuera|llevas mucho aqui|cuanto llevas aqui|siempre has vivido": [
 "juego/respuestas_datos1.py"
 ],
 "de espaldas": [
@@ -142785,7 +142785,7 @@
 "en tu programa": [
 "juego/menus_alcaldia.py"
 ],
-"en un camión de bomberos, abre o cierra la manguera: apaga los fuegos y los vehículos en llamas que tengas cerca y empapa a quien pase; el depósito se llena en el parque de bomberos. En una grúa, engancha el coche parado que tengas justo delante o detrás, y otra pulsación lo suelta: en un taller te pagan el servicio y en un desguace te lo compran. En una ambulancia, parada, despliega la camilla para subir o bajar al herido, y otra pulsación la recoge": [
+"en un camión de bomberos, abre o cierra la manguera: apaga los fuegos y los vehículos en llamas que tengas cerca y empapa a quien pase; el depósito se llena en el parque de bomberos. En una grúa, engancha el coche que tengas al lado, a unos metros a la redonda, y otra pulsación lo suelta; si hay varios, eliges cuál: en un taller te pagan el servicio y en un desguace te lo compran. En una ambulancia, despliega la camilla para subir o bajar al herido, sin parar del todo, y otra pulsación la recoge. Si estás demasiado lejos, se dice dónde está lo que buscas. El margen se cambia en Opciones, Movimiento y conducción": [
 "juego/ayuda.py"
 ],
 "en un servidor con canales de rol, describir lo que hace tu personaje: escribes «abre la puerta» y los que están cerca oyen tu nombre y «abre la puerta»": [
@@ -166407,7 +166407,7 @@
 "¿Nos conocemos?": [
 "data/datos/gente.json"
 ],
-"¿Nuev{o}? Pues te cuento: el pan, en la esquina; el café, en la plaza; y los líos, en el puerto. Con eso ya sabes lo fundamental.": [
+"¿Nuev[o|a]? Pues te cuento: el pan, en la esquina; el café, en la plaza; y los líos, en el puerto. Con eso ya sabes lo fundamental.": [
 "juego/respuestas_datos2.py"
 ],
 "¿Otra vez con eso? ": [

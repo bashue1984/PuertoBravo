@@ -30,7 +30,7 @@ T("edad", tr("cuantos anos|que edad|tu edad|eres joven|eres mayor|eres viejo|ere
   seco=[tr("Los que tengo."), tr("Eso no se pregunta.")], timido=[tr("Eh... prefiero no decirlo."), tr("No muchos... bueno, alguno.")],
   chulo=[tr("Los suficientes para darte dos vueltas."), tr("Estoy en mi mejor momento. Siempre lo estoy.")], poca=[tr("¿Y a ti qué te importa?")])
 
-T("de_donde", tr("de donde eres|eres de aqui|naciste aqui|de que pueblo|de donde vienes|eres de fuera|llevas mucho aqui|cuanto llevas aqui|siempre has vivido"), [
+T("de_donde", tr("de donde eres|eres de aqui|naciste aqui|donde naciste|de que pueblo|de donde vienes|eres de fuera|llevas mucho aqui|cuanto llevas aqui|siempre has vivido"), [
     tr("De aquí de toda la vida. No he salido ni de vacaciones."), tr("Nací en {ciudad} y aquí me moriré, si me dejan."), tr("Vine de joven por trabajo y ya ves, me quedé."),
     tr("Mis abuelos eran del interior, pero yo soy de mar."), tr("De {barrio}. Nací a dos calles de aquí."), tr("De aquí. Bueno, mi madre era de un pueblo de la sierra."),
     tr("Llevo aquí tanto que ya ni me acuerdo de cuándo llegué."), tr("Soy de {ciudad}, que no es lo mismo que ser de los alrededores.")],

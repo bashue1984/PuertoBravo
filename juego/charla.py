@@ -327,8 +327,9 @@ class Charla:
         intencion, dato = interpretar(texto)
         if intencion == "nada":
             return tr("No has dicho nada.")
-        if intencion in ("otra", "saludar", "cumplido", "barrio", "invitar", "limosna"):
+        if intencion in ("otra", "saludar", "cumplido", "barrio", "invitar", "limosna") or (intencion == "sitio" and dato is None):
             # Sin modo IA: la base de respuestas. Si lo escrito toca un tema conocido, manda el tema antes que una intención floja.
+            # Un «dónde» sin ningún sitio, como «¿de dónde eres?», también: si casa con un tema, no es pedir direcciones (issue 103).
             from . import respuestas
             if intencion == "otra" or respuestas.tema_de(texto) is not None:
                 x, y = self.pos()

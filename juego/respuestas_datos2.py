@@ -151,7 +151,7 @@ T("gracias", tr("gracias|muchas gracias|te lo agradezco|muy amable|eres muy amab
   seco=[tr("Nada."), tr("Ya.")], timido=[tr("De nada... no ha sido nada.")], chulo=[tr("Ya me lo pagarás."), tr("Lo sé. Soy así de generos{o}.")], mucha=[tr("Entre nosotros no hacen falta las gracias, {tu}.")], confianza=2)
 
 T("perdon", tr("perdon|perdona|lo siento|disculpa|disculpame|no queria|ha sido sin querer|mis disculpas"), [
-    tr("No pasa nada."), tr("Tranquil{o}, no es para tanto."), tr("Ya está olvidado."), tr("Bueno. Pero que no se repita."), tr("Nada, hombre."), tr("Todos metemos la pata."), tr("Disculpas aceptadas.")],
+    tr("No pasa nada."), tr("Tranquil[o|a], no es para tanto."), tr("Ya está olvidado."), tr("Bueno. Pero que no se repita."), tr("Nada, hombre."), tr("Todos metemos la pata."), tr("Disculpas aceptadas.")],
   amable=[tr("No te preocupes, de verdad. No ha sido nada.")], seco=[tr("Vale."), tr("Ya.")], timido=[tr("No, no... perdona tú.")], chulo=[tr("Por esta vez, pase."), tr("Te lo paso porque hoy estoy de buenas.")],
   hablador=[tr("Nada, nada. Yo una vez pisé al alcalde en una procesión y ni me disculpé. Desde entonces me saluda.")], poca=[tr("Ya es tarde para eso."), tr("Las palabras no arreglan nada.")], confianza=3)
 
@@ -168,7 +168,7 @@ T("risa", tr("jaja|jeje|jiji|que gracioso|que graciosa|que risa|me parto|que bue
 
 T("tristeza", tr("estoy triste|estoy mal|estoy fatal|me siento solo|me siento sola|estoy deprimido|estoy deprimida|un mal dia|todo me sale mal|no puedo mas|estoy harto|estoy harta"), [
     tr("Vaya. Días malos tenemos todos."), tr("Mañana lo verás de otra manera."), tr("Ánimo. Esto también pasa."), tr("Un paseo por el puerto y lo ves distinto. A mí me funciona."),
-    tr("No estás sol{o}, aunque lo parezca."), tr("Come algo caliente y duerme. Lo demás puede esperar."), tr("Hay rachas. La mía duró un año, y aquí sigo."), tr("Habla con alguien. Aunque sea conmigo.")],
+    tr("No estás sol[o|a], aunque lo parezca."), tr("Come algo caliente y duerme. Lo demás puede esperar."), tr("Hay rachas. La mía duró un año, y aquí sigo."), tr("Habla con alguien. Aunque sea conmigo.")],
   amable=[tr("Lo siento mucho. Si necesitas hablar, aquí estoy un rato."), tr("Ánimo, de verdad. Vales más de lo que crees.")],
   hablador=[tr("Yo cuando estoy mal me hago un chocolate y llamo a mi hermana. Ella no me deja hablar, pero se me pasa.")], seco=[tr("Ya pasará."), tr("Aguanta.")],
   timido=[tr("Yo también me siento así a veces... lo siento.")], chulo=[tr("Arriba esa cara. Llorando no se arregla nada."), tr("Haz como yo: no dejes que te vean mal.")], confianza=2)
@@ -205,11 +205,11 @@ T("cumple_fecha", tr("tu cumpleanos|mi cumpleanos|es mi cumpleanos|felicidades|f
   hablador=[tr("Yo cumplo en agosto y nunca tuve fiesta, porque todos estaban de vacaciones. Ahora me lo celebro yo en septiembre y me regalo lo que quiero.")], confianza=2)
 
 T("extranjero_nuevo", tr("soy nuevo|soy nueva|acabo de llegar|no soy de aqui|vengo de fuera|he vuelto|acabo de volver|no conozco esto|estoy perdido|estoy perdida|me he perdido"), [
-    tr("Bienvenid{o}. No es mal sitio, ya lo verás."), tr("Si te pierdes, pregunta. Aquí la gente contesta."), tr("Pues ya te irás haciendo. Al principio todas las calles parecen iguales."),
+    tr("Bienvenid[o|a]. No es mal sitio, ya lo verás."), tr("Si te pierdes, pregunta. Aquí la gente contesta."), tr("Pues ya te irás haciendo. Al principio todas las calles parecen iguales."),
     tr("Las avenidas van de sur a norte y las calles de oeste a este. Con eso no te pierdes."), tr("Si buscas algo, pregúntame dónde hay lo que necesites."), tr("Has vuelto en buen momento. O en malo, según se mire."),
     tr("Con un mapa y un GPS se va a cualquier parte.")],
-  amable=[tr("Bienvenid{o}, de verdad. Si necesitas algo, pregunta."), tr("Qué bien que hayas venido. Te va a gustar.")], seco=[tr("Ya te apañarás."), tr("Bienvenid{o}.")],
-  timido=[tr("Ah... bienvenid{o}.")], chulo=[tr("Se te nota a la legua."), tr("Pégate a mí y no te pierdes.")], hablador=[tr("¿Nuev{o}? Pues te cuento: el pan, en la esquina; el café, en la plaza; y los líos, en el puerto. Con eso ya sabes lo fundamental.")])
+  amable=[tr("Bienvenid[o|a], de verdad. Si necesitas algo, pregunta."), tr("Qué bien que hayas venido. Te va a gustar.")], seco=[tr("Ya te apañarás."), tr("Bienvenid[o|a].")],
+  timido=[tr("Ah... bienvenid[o|a].")], chulo=[tr("Se te nota a la legua."), tr("Pégate a mí y no te pierdes.")], hablador=[tr("¿Nuev[o|a]? Pues te cuento: el pan, en la esquina; el café, en la plaza; y los líos, en el puerto. Con eso ya sabes lo fundamental.")])
 
 T("cosas_raras", tr("extraterrestres|fantasmas|un fantasma|la magia|brujas|una bruja|el horoscopo|que signo|ovnis|el fin del mundo|maldicion|mal de ojo"), [
     tr("Yo en esas cosas no creo, pero haberlas, haylas."), tr("Dicen que en el faro viejo se oyen pasos. Yo no he subido a comprobarlo."), tr("El horóscopo me dijo que hoy conocería a alguien pesado. Mira tú."),
