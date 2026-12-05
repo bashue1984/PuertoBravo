@@ -49,6 +49,11 @@ def voces_locales(robot, monkeypatch, tmp_path):
     # controlled backend. The separate motor_real test below uses real Phonon.
     muestras = .4 * np.sin(np.arange(24000, dtype=np.float32) * (2 * np.pi * 220 / 24000))
     monkeypatch.setattr(g, 'sintetizar', lambda voz, texto, **kw: (muestras, 24000))
+    # Test queue/cache semantics, not Windows lowest-priority I/O throughput.
+    # Under parallel native work that scheduling alone can exceed the 10-second join.
+    # Keep the real worker, cache/OGG writes and deadline; the motor_real case
+    # and production retain their native background priority.
+    monkeypatch.setattr('juego.musica.baja_prioridad', lambda: None)
     yield p, g, rep
     g.detener()
     _esperar(g)
