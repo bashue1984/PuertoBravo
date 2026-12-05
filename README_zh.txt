@@ -14,7 +14,9 @@ PUERTO BRAVO: LEY DEL ASFALTO（布拉沃港·沥青法则）
     teclas_zh.html            全部按键和全部手柄按钮。
     cambiar_sonidos_zh.html   如何更换音效和音乐。
     editor_mods_zh.html       模组编辑器手册。
-  各版本的更新说明只有西班牙语和英语版本：novedades_en.html。
+    servidor_zh.html          服务器与在线游玩说明。
+    novedades_zh.html         各版本更新说明（简体中文）。
+  更新说明另有西班牙语和英语版：novedades_es.html、novedades_en.html。
   每份指南也有西班牙语版：文件名以 _es 结尾的那些。
 
 语言

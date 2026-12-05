@@ -371,7 +371,7 @@ def notas_en_mi_idioma(m):
     lo único que traen las versiones anteriores y lo que leen los juegos anteriores."""
     from . import i18n
     por_idioma = m.get("novedades_por_idioma") if isinstance(m.get("novedades_por_idioma"), dict) else {}
-    actual = i18n.idioma_novedades()                       # desde la 1.7.3, las novedades son en español o en inglés
+    actual = i18n.idioma_novedades()                       # en español, en inglés o, desde la 1.8.5, en chino
     for cod in dict.fromkeys((actual, "en" if actual != i18n.ORIGEN else i18n.ORIGEN)):
         if isinstance(por_idioma.get(cod), str) and por_idioma[cod].strip():
             return por_idioma[cod]
