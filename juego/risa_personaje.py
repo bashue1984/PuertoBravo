@@ -144,7 +144,8 @@ def opciones_menu(p, cerrar, vehiculo=None):
             else:
                 accion(p, tipo)
         return ejecutar
-    return [Opcion(tr('Reír con la voz del personaje'), hacer('risa')),
+    return [Opcion(tr('Reír con la voz del personaje'), hacer('risa'),
+                   ayuda=tr('Una risa breve; espera a que termine antes de repetir.')),
             Opcion(tr('Gritar con la voz del personaje'), hacer('grito'),
                    ayuda=tr('Si la voz todavía no está preparada, suena el grito genérico. No se acumulan repeticiones.'))]
 

@@ -8,7 +8,7 @@ parado demasiado tiempo sin un semáforo en rojo delante sale de ahí:
 
 - El coche en el que vas, si conduce otro (tu pareja, tu chófer o el piloto del GPS): primero pita; si sigue igual, el
   coche del tráfico que estorba se aparta (se va de la calle), y si el que estorba no se puede quitar (uno tuyo, una
-  patrulla, una ambulancia), lo rodea por el carril de al lado, si hay sitio antes del cruce.
+  patrulla, una ambulancia), lo rodea por el carril de al lado, si hay sitio antes del cruce o ya está dentro y la salida queda libre.
 - Un coche del tráfico atascado: da media vuelta y se va por donde ha venido; si está lejos de ti, se va sin más.
 
 Los segundos de cada grado y las frases están en data/datos/vehiculos_calle.json (atasco_...); la lógica, aquí.
@@ -108,11 +108,26 @@ def _hasta_el_cruce(v):
 
 
 def _rodear(p, v, o, a):
-    """Pone tu vehículo justo delante del que no se mueve, en tu carril, si hay sitio antes del cruce."""
+    """Rodea al vehículo parado en tu carril si hay sitio; también puede despejar el cruce ya ocupado."""
     dx, dy = M.DIRS[v.dir]
     avance = a + 7.0
-    if avance > _hasta_el_cruce(v) - 1.0:
-        return False
+    hasta = _hasta_el_cruce(v)
+    despejar = avance > hasta - 1.0
+    if despejar:
+        # Ya dentro del cruce, un vehículo protegido atravesado no puede apartarse.
+        # Despeja solo este cruce; antes de su línea de parada se sigue esperando.
+        cx, cy = round(v.x / M.B) * M.B, round(v.y / M.B) * M.B
+        if (abs(v.x - cx) >= 7.5 or abs(v.y - cy) >= 7.5
+                or abs(o.x - cx) >= 9.0 or abs(o.y - cy) >= 9.0
+                or abs(o.vel) >= 0.5 or avance > hasta + M.B - 1.0):
+            return False
+        def en_salida(q, ancho):
+            rx, ry = q.x - v.x, q.y - v.y
+            return -0.5 < rx * dx + ry * dy < avance + 5.0 and abs(rx * dy - ry * dx) < ancho
+        if any(q is not v and q is not o and not q.muerto and en_salida(q, 2.4) for q in p.vehiculos):
+            return False
+        if any(not q.muerto and en_salida(q, 2.0) for q in p.personas):
+            return False
     nx, ny = v.x + dx * avance, v.y + dy * avance
     if not p.mundo.transitable(nx, ny):
         return False

@@ -31,13 +31,19 @@ def test_catalogo_completo_y_sincronizado():
     trabajo = _leer("traduccion/pt/pt.json")
     instalado = _leer("data/idiomas/pt/textos.json")["textos"]
     assert trabajo["textos"] == instalado
-    assert set(origen) == set(instalado)
+    from pruebas.idiomas_comunidad import comunitaria, comprobar_catalogo, contrato
+    if comunitaria():
+        comprobar_catalogo(instalado, origen, "pt")
+    else:
+        assert set(origen) == set(instalado)
     assert all(isinstance(v, str) and v.strip() for v in instalado.values())
     assert trabajo["_idioma"]["variante"] == "pt-BR"
     ingles = _leer("data/idiomas/en/textos.json")["textos"]
     for es, pt in instalado.items():
+        # Las claves oficiales antiguas conservadas pueden faltar en el catálogo inglés actual.
+        referencia_ingles = ingles[es] if es in ingles else contrato()["ingles_historico"][es]
         assert {h for h in HUECOS.findall(pt) if not h.startswith(("{h:", "{p:"))} <= set(HUECOS.findall(es)), es      # {h:ele|ela}: hijo o hija (familia.py)
-        assert {h for h in HUECOS.findall(ingles[es]) if not h.startswith(("{h:", "{p:"))} <= set(HUECOS.findall(pt)), es
+        assert {h for h in HUECOS.findall(referencia_ingles) if not h.startswith(("{h:", "{p:"))} <= set(HUECOS.findall(pt)), es
         assert PORCIENTOS.findall(es) == PORCIENTOS.findall(pt), es
         assert es[:len(es) - len(es.lstrip(" "))] == pt[:len(pt) - len(pt.lstrip(" "))], es
         assert es[len(es.rstrip(" ")):] == pt[len(pt.rstrip(" ")):], es

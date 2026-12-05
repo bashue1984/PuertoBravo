@@ -5628,6 +5628,12 @@
 "juego/menus_actualizar.py",
 "juego/menus_juego.py"
 ],
+"Actualizaciones de música de ambiente": [
+"juego/asistente.py"
+],
+"Actualizaciones de radio": [
+"juego/asistente.py"
+],
 "Actualizaciones de {carpeta}: {modo}": [
 "juego/musica_componentes.py"
 ],
@@ -132944,7 +132950,8 @@
 "juego/menus_familia.py"
 ],
 "Una risa breve; espera a que termine antes de repetir.": [
-"juego/mando.py"
+"juego/mando.py",
+"juego/risa_personaje.py"
 ],
 "Una risa que no para: jugáis, o tu hijo vuelve contento.": [
 "juego/catalogo_sonidos.py"
@@ -140527,7 +140534,8 @@
 "juego/menus_juego.py"
 ],
 "actualizar conservando cambios locales": [
-"juego/musica_componentes.py"
+"juego/musica_componentes.py",
+"juego/asistente.py"
 ],
 "acércate a menos de {radio} metros": [
 "juego/agente.py"
@@ -142428,7 +142436,8 @@
 "data/datos/vida.json"
 ],
 "conservar todo": [
-"juego/musica_componentes.py"
+"juego/musica_componentes.py",
+"juego/asistente.py"
 ],
 "consola de {e} euros": [
 "editor/esquema_vida_protagonista.py"
@@ -151762,7 +151771,8 @@
 "juego/menus_juego.py"
 ],
 "reemplazar archivos gestionados, con copia anterior": [
-"juego/musica_componentes.py"
+"juego/musica_componentes.py",
+"juego/asistente.py"
 ],
 "regular": [
 "juego/joyeria.py",

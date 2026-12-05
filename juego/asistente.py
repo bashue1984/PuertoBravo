@@ -350,6 +350,8 @@ NOMBRES_SUELTOS = {
     "comp_auto": tr("Buscar componentes nuevos al arrancar"), "act_fuente": tr("De dónde se actualiza"), "act_instalar_solo": tr("Instalar las versiones nuevas sin preguntar"),
     "comp_instalar_solo": tr("Instalar los componentes nuevos sin preguntar"), "informe_tras_fallo": tr("Tras un cierre inesperado, ofrecer el informe del fallo"),
     "entrada_compatible": tr("Modo compatible del teclado y el mando"),
+    "comp_musica_politica": tr("Actualizaciones de música de ambiente"),
+    "comp_radio_politica": tr("Actualizaciones de radio"),
     "red_upnp": tr("Abrir el puerto del router al abrir tu partida"), "radio_pausa": tr("La canción de la radio se queda en pausa"),
     "motor_sonido": tr("Motor de sonido"), "sonido_marchas": tr("Cómo suena el motor al acelerar"), "sonido_holgado": tr("Búfer de sonido más grande"),
     "horarios": tr("Horarios"), "fuentes_auto": tr("Guardar las fuentes oficiales de cada versión"),
@@ -358,7 +360,9 @@ NOMBRES_SUELTOS = {
 VALORES = {"clasico": tr("clásico"), "envolvente": tr("envolvente"), "marchas": tr("con marchas"), "sin_golpe": tr("con marchas, sin golpe"),
            "continuo": tr("automático suave"), "apagado": tr("apagado"), "gente": tr("solo de la gente"), "todo": tr("la gente y los locales"),
            "servidor": tr("el servidor del juego"), "github": tr("GitHub"), "ambas": tr("los dos"), "personalizada": tr("una dirección tuya"),
-           "normal": tr("normal"), "prisa": tr("con prisa"), "mucha_prisa": tr("con mucha prisa"), "temerario": tr("temerario"), "auto": tr("automático"), "si": tr("sí")}
+           "normal": tr("normal"), "prisa": tr("con prisa"), "mucha_prisa": tr("con mucha prisa"), "temerario": tr("temerario"), "auto": tr("automático"), "si": tr("sí"),
+           "conservar": tr("conservar todo"), "actualizar": tr("actualizar conservando cambios locales"),
+           "reemplazar": tr("reemplazar archivos gestionados, con copia anterior")}
 
 
 def _valor_txt(v):

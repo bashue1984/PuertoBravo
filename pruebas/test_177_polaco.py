@@ -31,8 +31,12 @@ def test_el_polaco_esta_completo_y_se_reconoce():
     import fusionar
     cat = _catalogo()
     origen = json.load(open(os.path.join(RAIZ, "traduccion", "origen.json"), encoding="utf-8"))
-    faltan = [k for k in origen if not cat.get(k)]
-    assert not faltan, f"{len(faltan)} textos sin traducir: {faltan[:10]}"
+    from pruebas.idiomas_comunidad import comunitaria, comprobar_catalogo
+    if comunitaria():
+        comprobar_catalogo(cat, origen, 'pl')
+    else:
+        faltan = [k for k in origen if not cat.get(k)]
+        assert not faltan, f"{len(faltan)} textos sin traducir: {faltan[:10]}"
     assert not [k for k, v in cat.items() if fusionar.problema(k, v)]
     assert i18n.disponibles().get("pl") == "Polski"
     assert i18n.nombre_en("pl", "es") == "polaco (Polski)" and i18n.nombre_en("pl", "en") == "Polish (Polski)"

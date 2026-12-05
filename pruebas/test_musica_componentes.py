@@ -31,7 +31,11 @@ def write(root, rel, value):
 
 
 def policy(root, musica="conservar", radio="conservar"):
-    write(root, "data/config/config.json", json.dumps({M.CLAVES['musica']: musica, M.CLAVES['radio']: radio}))
+    from juego import cifrado
+    suffix = rutas.EXT_CONFIG if cifrado.COMPILADO else ".json"
+    destination = root / "data/config" / ("config" + suffix)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    cifrado.escribir_json(str(destination), {M.CLAVES['musica']: musica, M.CLAVES['radio']: radio})
 
 
 @pytest.fixture

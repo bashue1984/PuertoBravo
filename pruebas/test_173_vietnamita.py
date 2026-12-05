@@ -39,8 +39,12 @@ def test_el_vietnamita_esta_completo_y_se_reconoce():
     import fusionar
     cat = _catalogo("vi")
     origen = json.load(open(os.path.join(RAIZ, "traduccion", "origen.json"), encoding="utf-8"))
-    faltan = [k for k in origen if not cat.get(k)]
-    assert not faltan, f"{len(faltan)} textos sin traducir: {faltan[:10]}"
+    from pruebas.idiomas_comunidad import comunitaria, comprobar_catalogo
+    if comunitaria():
+        comprobar_catalogo(cat, origen, 'vi')
+    else:
+        faltan = [k for k in origen if not cat.get(k)]
+        assert not faltan, f"{len(faltan)} textos sin traducir: {faltan[:10]}"
     assert not [k for k, v in cat.items() if fusionar.problema(k, v)]
     assert i18n.disponibles().get("vi") == "Tiếng Việt"
 

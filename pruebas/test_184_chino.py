@@ -4,7 +4,8 @@ Lo mismo que el ruso y el polaco: el catálogo entero y sin textos que ya no exi
 la clave de delante del «=» intacta, las marcas de género con dos formas, «Dani» en latino y con algo que no sea letra a
 cada lado (el juego lo busca con \\bDani\\b, y para Python un carácter chino también es letra), las letras de las teclas
 en latino, ninguna orden de Windows traducida, el .bat del instalador igual que en español, los mods en chino y las
-guías con las mismas etiquetas que las inglesas.
+guías con las mismas etiquetas que las inglesas. La edición comunitaria declara aparte su cobertura parcial,
+con inventarios exactos de traducciones pendientes y el manual inglés como referencia para sus funciones nuevas.
 """
 from html.parser import HTMLParser
 import json
@@ -43,20 +44,96 @@ def _en_chino(codigo):
     return r.stdout.strip().splitlines()
 
 
+def _firma_json(valor):
+    import hashlib
+    return hashlib.sha256(json.dumps(valor, ensure_ascii=False, sort_keys=True,
+                                    separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def _edicion_comunitaria():
+    # En las fuentes no hace falta el marcador del ejecutable. La edición oficial
+    # mantiene sus comprobaciones completas, sin esta lista de cobertura parcial.
+    import juego
+    return getattr(juego, "VERSION_BASE", juego.VERSION) != juego.VERSION
+
+
+def _contrato_comunidad():
+    import juego
+    contrato = _leer("pruebas", "datos", "chino_comunidad_1841.json")
+    assert contrato["version"] == juego.VERSION
+    assert contrato["version_base"] == juego.VERSION_BASE
+    return contrato
+
+
+def _comprobar_catalogo_comunidad(cat, origen, contrato):
+    """Cobertura parcial explícita: cualquier cambio necesita otra revisión."""
+    añadidas = contrato["adiciones_revisadas"]
+    assert {k: cat.get(k) for k in añadidas} == añadidas
+    oficial = {k: v for k, v in cat.items() if k not in añadidas}
+    assert len(oficial) == contrato["cantidad_oficial"]
+    assert _firma_json(oficial) == contrato["firma_catalogo_oficial"]
+    assert sorted(set(cat) - set(origen)) == contrato["claves_antiguas_conservadas"]
+    assert sorted(k for k in origen if not cat.get(k)) == contrato["comunidad_sin_traducir"]
+
+
+def _comprobar_manual_comunidad(ingles, chino, contrato):
+    """Conserva el manual oficial chino; no exige fingir las secciones nuevas."""
+    manual = contrato["manual"]
+    aviso = manual["aviso_chino_exacto"]
+    assert chino.count(aviso) == 1
+    base = _Documento()
+    base.feed(GENERADOS.sub("", chino.replace(aviso, "", 1)))
+    assert len(base.etiquetas) == manual["cantidad_etiquetas_oficial"]
+    assert _firma_json(base.etiquetas) == manual["firma_etiquetas_oficial"]
+    comunidad = _Documento()
+    comunidad.feed(GENERADOS.sub("", ingles))
+    assert _firma_json(comunidad.etiquetas) == manual["firma_etiquetas_ingles_comunidad"]
+    assert sorted(comunidad.ids - set(manual["ids_oficiales"])) == manual["secciones_solo_ingles"]
+    import html
+    titulos = [[n, html.unescape(re.sub(r"<[^>]+>", "", t)).strip()]
+               for n, t in re.findall(r"<(h[1-6])\b[^>]*>(.*?)</\1>", ingles, re.S)]
+    assert [t for t in titulos if t not in manual["titulos_oficiales"]] == manual["titulos_solo_ingles"]
+
+
+def test_las_omisiones_comunitarias_usan_el_texto_original(monkeypatch):
+    """No se presenta la cobertura parcial como una traducción completa."""
+    if not _edicion_comunitaria():
+        import pytest
+        pytest.skip("La cobertura parcial solo corresponde a la edición comunitaria")
+    contrato = _contrato_comunidad()
+    anterior = i18n.actual()
+    try:
+        with monkeypatch.context() as entorno:
+            entorno.setenv("PUERTOBRAVO_IDIOMA", "zh")
+            assert i18n.cargar("zh") == "zh"
+            for texto in contrato["ejemplos_sin_traducir"]:
+                assert texto in contrato["comunidad_sin_traducir"]
+                assert texto not in i18n.catalogo("zh")
+                assert i18n.tr(texto) == texto
+                assert i18n.en_idioma(texto, "zh") == texto
+            for texto, traducido in contrato["adiciones_revisadas"].items():
+                assert i18n.tr(texto) == traducido
+    finally:
+        i18n.cargar(anterior)
+
+
 def test_el_chino_esta_completo_sin_textos_de_mas_y_se_reconoce():
     import fusionar
     cat = _catalogo()
     origen = _leer("traduccion", "origen.json")
     trabajo = _leer("traduccion", "zh", "zh.json")
     assert trabajo["textos"] == cat
-    assert set(cat) <= set(origen), [k for k in cat if k not in origen][:5]
-    try:                                                           # lo nuevo de la versión en preparación se traduce al final
-        hecho = json.loads(subprocess.run(["git", "show", "HEAD:traduccion/origen.json"], cwd=RAIZ, capture_output=True,
-                                          encoding="utf-8", check=True).stdout)
-    except (OSError, subprocess.CalledProcessError, ValueError):
-        hecho = origen
-    faltan = [k for k in origen if k in hecho and not cat.get(k)]
-    assert not faltan, f"{len(faltan)} textos sin traducir: {faltan[:10]}"
+    if _edicion_comunitaria():
+        _comprobar_catalogo_comunidad(cat, origen, _contrato_comunidad())
+    else:
+        assert set(cat) <= set(origen), [k for k in cat if k not in origen][:5]
+        try:                                                           # lo nuevo de la versión en preparación se traduce al final
+            hecho = json.loads(subprocess.run(["git", "show", "HEAD:traduccion/origen.json"], cwd=RAIZ, capture_output=True,
+                                              encoding="utf-8", check=True).stdout)
+        except (OSError, subprocess.CalledProcessError, ValueError):
+            hecho = origen
+        faltan = [k for k in origen if k in hecho and not cat.get(k)]
+        assert not faltan, f"{len(faltan)} textos sin traducir: {faltan[:10]}"
     assert not [k for k, v in cat.items() if fusionar.problema(k, v)]
     assert _leer("data", "idiomas", "zh", "idioma.json")["variante"] == "zh-CN"
     assert i18n.disponibles().get("zh") == "简体中文"
@@ -175,7 +252,11 @@ def test_las_guias_tienen_las_mismas_etiquetas_que_las_inglesas():
         texto = open(os.path.join(docs, f"{guia}_zh.html"), encoding="utf-8").read()
         traducido.feed(GENERADOS.sub("", texto))
         assert 'lang="zh-CN"' in texto
-        assert original.etiquetas == traducido.etiquetas, guia
+        if _edicion_comunitaria() and guia == "manual":
+            ingles = open(os.path.join(docs, "manual_en.html"), encoding="utf-8").read()
+            _comprobar_manual_comunidad(ingles, texto, _contrato_comunidad())
+        else:
+            assert original.etiquetas == traducido.etiquetas, guia
         assert "达尼" not in texto.replace("达尼亚", "")
         for href in traducido.enlaces:
             if ":" in href or href.startswith("//"):

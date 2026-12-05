@@ -155,7 +155,11 @@ def test_el_menu_de_acciones_se_abre_con_la_combinacion_y_lista_lo_que_no_tiene_
     textos = [o.texto for o in m.opciones]
     # a pie, sin perro, sin placa y sin conexión: lo de a pie, y nada de lo que ahora no viene a cuento
     assert "Gritar para espantar a los peatones" in textos and "Atracar al peatón que tienes al lado" in textos and "Ponerte a cubierto, o salir" in textos
-    assert not any("personaje" in t or "perro" in t or "alto" in t or "Enderezar" in t for t in textos)
+    # La risa del personaje sí está disponible sin conexión; los canales de rol no.
+    assert "Reír con la voz del personaje" in textos
+    assert "Hablar en personaje, para quien está cerca" not in textos
+    assert "Describir lo que hace tu personaje" not in textos
+    assert not any("perro" in t or "alto" in t or "Enderezar" in t for t in textos)
     assert all(o.ayuda or True for o in m.opciones) and textos[-1] == "Volver"
     # dentro, como en cualquier menú, LB y RB (L1 y R1) repasan los mensajes anteriores
     antes = len(robot.app.voz.registro)

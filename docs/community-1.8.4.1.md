@@ -14,4 +14,4 @@ This release integrates official Puerto Bravo 1.8.4 with the community edition's
 
 Main update packages omit music and radio files so older updaters cannot overwrite local tracks. First-install packages contain the reviewed bundled files; later opt-in music changes use signed components. A filename and format reference is included in each music folder.
 
-The primary manual is English. The original author credits, licence and translated documentation are retained. Some community-specific text is not yet translated into Simplified Chinese.
+The primary manual is English. The original author credits, licence and translated documentation are retained. Community additions are partly translated in Simplified Chinese, Portuguese, Russian, Vietnamese and Polish; missing text falls back to Spanish or English, and some controller help phrases retain keyboard wording. The Chinese manual covers the official base game; the English manual documents the additional community features.

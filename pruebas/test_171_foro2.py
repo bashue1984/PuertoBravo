@@ -1094,7 +1094,15 @@ def test_en_las_misiones_de_reparto_eliges_entre_el_vehiculo_que_te_dan_y_el_tuy
     from juego.menus import Dialogo
     p = _calle_vacia(robot)
     libres = sorted(m["id"] for m in p.datos["misiones"] if m.get("vehiculo_libre"))
-    assert libres == ["cd02", "m06", "nc03", "nca2", "nk2", "of01", "rh1", "rvh1", "rvs2", "v02", "x05"]          # y tres de Rocaviva (1.8.1) y tres de New Calder (1.8.3)
+    esperadas = ["cd02", "m06", "nc03", "nca2", "nk2", "of01", "rh1", "rvh1", "rvs2", "v02", "x05"]  # Rocaviva y New Calder incluidos
+    # El paquete opcional instalado puede aportar otra misión de reparto.
+    # Su contrato se lee del componente, sin deducirlo de los datos ya fusionados.
+    marisma = os.path.join(M.rutas.MODS, "marisma_negra.pbm")
+    if os.path.isfile(marisma):
+        from juego import cifrado
+        componente = cifrado.leer_json(marisma)
+        esperadas += [m["id"] for m in componente["misiones"] if m.get("vehiculo_libre")]
+    assert libres == sorted(esperadas)
     for m in p.datos["misiones"]:                                # y en todas ellas el vehículo se da abierto: no hay que robarlo
         if m.get("vehiculo_libre"):
             assert all(q.get("abierto") for q in m["pasos"] if q["tipo"] == "robar"), m["id"]

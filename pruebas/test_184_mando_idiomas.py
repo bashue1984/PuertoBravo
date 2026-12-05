@@ -105,10 +105,17 @@ _PISTA = re.compile(r"\b(?:Intro|Espacio|Escape|Tabulador|[Ff]lechas?|[Tt]ecla|[
                     r"Suprimir|Retroceso|Re Pág|Av Pág|coma)\b|(?<![\w])[A-Z](?![\w])")
 
 
-def _muestra():
+def _muestra_actual():
     """Los textos del catálogo que pueden nombrar una tecla, uno de cada dos (para que la prueba vaya rápida)."""
     claves = json.load(open(os.path.join(RAIZ, "data", "idiomas", "en", "textos.json"), encoding="utf-8"))["textos"]
     return [k for k in claves if _PISTA.search(k)][::2]
+
+
+def _muestra():
+    from pruebas.idiomas_comunidad import comunitaria, contrato
+    if comunitaria():
+        return contrato()["mando"]["muestra_oficial"]
+    return _muestra_actual()
 
 
 def _lanzar(cod, claves):
@@ -125,16 +132,21 @@ def _lanzar(cod, claves):
 _RESULTADOS = {}
 
 
+def _recoger_resultados(claves):
+    resultados = {}
+    procesos = {cod: _lanzar(cod, claves) for cod in ("es",) + IDIOMAS}
+    for cod, p in procesos.items():
+        salida = p.stdout.read()
+        err = p.stderr.read()
+        p.wait(timeout=120)
+        assert p.returncode == 0, f"{cod}: {err[-2000:]}"
+        resultados[cod] = json.loads(salida.strip().splitlines()[-1])
+    return resultados
+
+
 def _resultados():
     if not _RESULTADOS:
-        claves = _muestra()
-        procesos = {cod: _lanzar(cod, claves) for cod in ("es",) + IDIOMAS}         # todos a la vez
-        for cod, p in procesos.items():
-            salida = p.stdout.read()
-            err = p.stderr.read()
-            p.wait(timeout=120)
-            assert p.returncode == 0, f"{cod}: {err[-2000:]}"
-            _RESULTADOS[cod] = json.loads(salida.strip().splitlines()[-1])
+        _RESULTADOS.update(_recoger_resultados(_muestra()))
     return _RESULTADOS
 
 
@@ -170,3 +182,25 @@ def test_cobertura_y_falsos_positivos():
         if falsos / len(es) > FALSOS:
             malos.append(f"{cod}: {falsos} textos cambian donde el español no ({100 * falsos / len(es):.1f} %)")
     assert not malos, "\n".join(malos)
+
+
+def test_la_cobertura_comunitaria_parcial_es_explicita():
+    from pruebas.idiomas_comunidad import comunitaria, contrato, firma
+    if not comunitaria():
+        import pytest
+        pytest.skip("Solo la edición comunitaria tiene esta muestra adicional")
+    declarado = contrato()["mando"]
+    muestra = _muestra_actual()
+    assert len(muestra) == declarado["cantidad_muestra_comunidad"]
+    assert firma(muestra) == declarado["firma_muestra_comunidad"]
+    resultados = _recoger_resultados(muestra)
+    es = resultados["es"]["cambian"]
+    for cod in IDIOMAS:
+        xx = resultados[cod]["cambian"]
+        esperado = declarado["cobertura_comunidad"][cod]
+        faltan = sorted(k for k, ctx in es.items() if not all(c in xx.get(k, ()) for c in ctx))
+        falsos = sorted(k for k in xx if k not in es)
+        assert len(es) == esperado["total"]
+        assert faltan == esperado["missing"], cod
+        assert falsos == esperado["false_positive"], cod
+        assert len(es) - len(faltan) == esperado["correct"]
