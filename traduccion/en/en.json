@@ -38257,6 +38257,7 @@
 "Un aplauso para el equipo.": "A round of applause for the team.",
 "Un apunte de la caja: quién metió o sacó dinero, cuánto y por qué.": "A till entry: who put in or took out money, how much and why.",
 "Un archivo de la carpeta data, {c}.": "A file in the data folder, {c}.",
+"Un archivo del componente está en uso, seguramente una voz que está sonando: {archivo}. No se ha cambiado nada. Espera un momento y vuelve a intentarlo, o reinicia el juego.": "A file of the component is in use, probably a voice that's playing: {archivo}. Nothing has been changed. Wait a moment and try again, or restart the game.",
 "Un arma en el suelo": "A weapon on the ground",
 "Un arma solo le alcanza si llega hasta ahí.": "A weapon only reaches them if it gets that far.",
 "Un arma: %s": "One weapon: %s",

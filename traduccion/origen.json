@@ -124723,6 +124723,9 @@
 "Un archivo de la carpeta data, {c}.": [
 "juego/asistente.py"
 ],
+"Un archivo del componente está en uso, seguramente una voz que está sonando: {archivo}. No se ha cambiado nada. Espera un momento y vuelve a intentarlo, o reinicia el juego.": [
+"juego/componentes.py"
+],
 "Un arma en el suelo": [
 "juego/catalogo_sonidos.py"
 ],

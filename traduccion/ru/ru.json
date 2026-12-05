@@ -38257,6 +38257,7 @@
 "Un aplauso para el equipo.": "Аплодисменты команде.",
 "Un apunte de la caja: quién metió o sacó dinero, cuánto y por qué.": "Записка из кассы: кто положил или вынул деньги, сколько и почему.",
 "Un archivo de la carpeta data, {c}.": "Файл из папки data, {c}.",
+"Un archivo del componente está en uso, seguramente una voz que está sonando: {archivo}. No se ha cambiado nada. Espera un momento y vuelve a intentarlo, o reinicia el juego.": "Файл компонента используется, вероятно, звучит голос: {archivo}. Ничего не изменено. Подождите немного и попробуйте снова или перезапустите игру.",
 "Un arma en el suelo": "Оружие на земле",
 "Un arma solo le alcanza si llega hasta ahí.": "Пистолет достанет вас, только если вы зайдете так далеко.",
 "Un arma: %s": "Оружие: %s.",
