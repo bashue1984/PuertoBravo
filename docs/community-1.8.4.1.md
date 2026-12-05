@@ -4,6 +4,7 @@ This release integrates official Puerto Bravo 1.8.4 with the community edition's
 
 - The author's phone and laptop app system includes the community broadcast, surveillance and indoor-combat apps. Inventory keeps its categories and includes the new jewellery and nearby dog-feeding actions.
 - New police and heist behaviour preserves community self-defence, robbery before damage, voluntary surrender and weapon growth. Police weapons identify the attacker for those systems.
+- Normal autopilot can clear a junction blocked by a stationary protected vehicle without deleting it. Red-light checks remain in place, and the exit must be clear.
 - **H** laughs on foot; **P** shouts outside fishing. Driving keeps the horn and siren controls. Laugh and shout actions are available through My vehicles and the controller action menu. See [Voice actions](VOICE_ACTIONS.md).
 - Sending an explicitly requested installation to the background retains the request to close, install and reopen when ready. Prepared updates are shown in an already open Updates menu and reused within the same session. See [Background updates](background-updates.md).
 - Compatible, signed sound, voice, language, documentation and mod components can come from the author. Community edits to large translation catalogues are preserved while incoming corrections are merged.
