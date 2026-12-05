@@ -627,6 +627,7 @@ Thanks to everyone who has helped make Puerto Bravo better through GitHub. Whene
 - [Alejandro Sánchez](https://github.com/sanagui-dj): the same report of a crash on opening that had not happened, with its log.
 - [jesushumbertoreyes0015](https://github.com/jesushumbertoreyes0015): the proposal to hit and wreck vehicles and attack people in the street, with their reactions and consequences.
 - [gobernadordiego181-commits](https://github.com/gobernadordiego181-commits): the offer of engine sounds for a sound pack.
+- [dhtstudios](https://github.com/dhtstudios): the report, with its crash file, that "What the gangs are plotting" closed the game in 1.8.3.
 - [anhloc LCBoy](https://github.com/anhlocvu): the report that, on a server, the vehicle upgraded at the workshop came back without its upgrades after leaving and coming back in, and showed up twice.
 
 ---

@@ -1,0 +1,1048 @@
+{
+  "nota": "El trato con tus inquilinos (1.8.4, foro): quien vive en tus casas alquiladas, la confianza, los favores, los sucesos al llamar a la puerta y lo que pasa si le tratas mal (juego/inquilinos_trato.py). Los porcentajes van de 0 a 100 y la confianza, de 0 a 100. En las frases, {n} es el nombre de quien vive allí, {profesion} su oficio, {casa} la casa, {otro} y {casa_otro} otro inquilino tuyo y su casa, {problema} lo que hay que arreglar, {euros}, {renta} y {horas} cifras, {recuerdo} lo que recuerda de ti; {o}, {el}, {lo} y {h:él|ella} cambian si quien vive allí es hombre o mujer, y [o|a] si lo eres tú. Las personalidades dan confianza de partida (confianza), cuánto ayudan (ayuda, un multiplicador), cuánto se quejan (quejas) y de qué saben (info: sucesos, cotilleos, negocios, sospechosos o pistas). Los perfiles se eligen por la descripción del contrato (texto, como en vida.json, sección alquiler); el de texto vacío vale para el resto. Cada suceso tiene un tipo (rebaja, cafe, comida, prestamo, queja_vivienda, vecino, cumple, trabajo, favor, romance u otro) y sus elecciones: confianza, dinero o dinero_rentas (negativo, lo pagas tú), renta_pct, animo, horas, favor, recuerdo y un efecto (cafe, comer, presta, pendiente, hablar_vecino, trabajo, perdonar con dias, romance).",
+  "inquilinos_trato": [
+    {
+      "id": "general",
+      "confianza_inicial": 50,
+      "charla_conf": 2,
+      "visita_conf": 4,
+      "visita_animo": 2,
+      "info_min": 35,
+      "bano_min": 35,
+      "comer_min": 50,
+      "dormir_min": 60,
+      "dormir_dias": 1,
+      "cobijo_min": 55,
+      "cobijo_horas": 3,
+      "cobijo_estrella_pct": 12,
+      "cobijo_no_conf": 3,
+      "prestamo_min": 70,
+      "prestamo_rentas": 2,
+      "prestamo_dias": 7,
+      "pedir_no_conf": 1,
+      "noche_conf": 3,
+      "romance_min": 65,
+      "romance_conf": 5,
+      "romance_animo": 4,
+      "subida_pct": 10,
+      "subida_conf": 12,
+      "bajada_pct": 10,
+      "bajada_conf": 8,
+      "abuso_pct": 125,
+      "abuso_dia": 3,
+      "pendiente_dias": 3,
+      "pendiente_dia": 2,
+      "arreglo_rentas": 1.5,
+      "arreglo_conf": 6,
+      "suceso_pct": 35,
+      "vecinos_pct": 4,
+      "amistad_pct": 3,
+      "vecino_otro_conf": 3,
+      "irse_umbral": 15,
+      "irse_pct": 25,
+      "denuncia_umbral": 8,
+      "denuncia_pct": 40,
+      "denuncia_puntos": 4,
+      "multa_rentas": 3,
+      "devolver_dias": 5,
+      "apuro_euros": 40,
+      "apuro_rentas": 3,
+      "invita_min": 45,
+      "cumple_falta_conf": 5,
+      "trabajo_dias": 4,
+      "perdon_dia": 0.5,
+      "recuerdo_pct": 35,
+      "tranquilo": 0.5,
+      "animado": 1.6,
+      "frases_abre_bien": [
+        "{n} te abre con una sonrisa: «¡Qué alegría verte! Pasa, pasa.»",
+        "{n} abre de par en par: «¡Mira quién viene! Pasa, que te invito a algo.»",
+        "Se oyen pasos rápidos y {n} abre contento de verte: «Justo estaba pensando en ti.»"
+      ],
+      "frases_abre_normal": [
+        "{n} abre la puerta: «Ah, hola. ¿Pasa algo?»",
+        "{n} asoma la cabeza: «Buenas. ¿Qué tal?»",
+        "Tras un momento, {n} abre la puerta y te saluda con educación."
+      ],
+      "frases_abre_mal": [
+        "{n} abre la puerta solo un palmo y te mira sin ganas.",
+        "{n} tarda en abrir, y cuando lo hace, deja la cadena puesta: «¿Qué quieres ahora?»",
+        "{n} abre con los brazos cruzados: «Tú dirás.»"
+      ],
+      "frases_noche": [
+        "{n} abre en pijama y con cara de sueño: «¿Tú sabes la hora que es?»",
+        "Llamas varias veces hasta que {n} abre, despeinad{o} y de mal humor: «Son horas de dormir.»"
+      ],
+      "frases_charla": [
+        "Charláis un rato en el rellano. {n} te cuenta cómo le va de {profesion}.",
+        "{n} te habla de su semana: el trabajo de {profesion}, la compra, el tiempo... Un rato agradable.",
+        "Habláis de todo un poco. {n} se ríe con tus historias y tú con las suyas."
+      ],
+      "frases_charla_hoy": [
+        "Ya habéis hablado hoy: {n} tiene cosas que hacer.",
+        "{n} sonríe, pero hoy no tiene tiempo para más: «Mañana, si quieres.»"
+      ],
+      "frases_visita": [
+        "Pasas una hora en casa de {n}, con algo de beber y buena conversación.",
+        "{n} te enseña cómo ha dejado la casa y os sentáis un rato a charlar en el salón.",
+        "Pasas una hora con {n}: te enseña fotos, te cuenta su vida y se te pasa el tiempo volando."
+      ],
+      "frases_info_sucesos": [
+        "{n} baja la voz: «Dicen que anoche hubo jaleo en el puerto.»",
+        "{n} te cuenta: «Esta semana han entrado a robar en dos tiendas del barrio. Ten cuidado.»",
+        "{n} comenta: «En el hospital no se habla de otra cosa que del accidente de la carretera de la costa.»"
+      ],
+      "frases_info_cotilleos": [
+        "{n} se ríe: «No te lo vas a creer, pero la del tercero ha vuelto con su ex.»",
+        "{n} te cuenta en voz baja que el dueño del bar de la esquina se ha casado a escondidas.",
+        "{n} te pone al día: «El vecino de enfrente va a ser padre otra vez. Y van cuatro.»"
+      ],
+      "frases_info_negocios": [
+        "{n} te comenta: «Hay un local en el centro que se traspasa barato. Yo que tú lo miraba.»",
+        "{n} te dice: «En el mercado se paga muy bien el pescado esta semana.»",
+        "{n} te cuenta que un taller del polígono busca socio."
+      ],
+      "frases_info_sospechosos": [
+        "{n} te cuenta: «Hay un coche oscuro que para todas las noches en la esquina. No me gusta nada.»",
+        "{n} baja la voz: «Ayer vi a dos tipos mirando las casas de la calle, una por una.»",
+        "{n} te avisa: «Alguien ha preguntado por ti. No me dio buena espina.»"
+      ],
+      "frases_info_pistas": [
+        "{n} te dice: «Si buscas trabajo de lo tuyo, he oído que en el puerto necesitan a alguien.»",
+        "{n} te cuenta que en la tienda de su calle buscan a alguien de confianza.",
+        "{n} te comenta: «Me han dicho que en el polígono pagan bien por un encargo rápido.»"
+      ],
+      "frases_info_nada": [
+        "{n} se encoge de hombros: hoy no sabe nada nuevo.",
+        "«Hoy no hay nada que contar», dice {n}. «Ya te diré.»"
+      ],
+      "frases_info_no": [
+        "{n} no tiene tanta confianza contigo como para contarte nada.",
+        "{n} se queda callad{o}: no es de contar cosas a su caser[o|a]."
+      ],
+      "frases_bano_si": [
+        "{n} te deja pasar al baño. Te lavas y sales como nuev[o|a].",
+        "{n} te da una toalla limpia: «Ya sabes dónde está.» Sales limpi[o|a] y despejad[o|a]."
+      ],
+      "frases_bano_no": [
+        "{n} pone mala cara: «¿Mi baño? Mejor no.»",
+        "«Lo siento, pero no», dice {n}, y no se aparta de la puerta."
+      ],
+      "frases_dormir_si": [
+        "{n} te prepara el sofá con una manta. Duermes ocho horas.",
+        "{n} te deja el cuarto de invitados: «Como en tu casa, que para eso lo es.» Duermes ocho horas de un tirón."
+      ],
+      "frases_dormir_no": [
+        "{n} niega con la cabeza: «Aquí no hay sitio. Lo siento.»",
+        "«¿Dormir aquí? No, no me parece buena idea», dice {n}."
+      ],
+      "frases_dormir_hoy": [
+        "Ya has dormido en casa de {n} hace nada: no abuses."
+      ],
+      "frases_dormir_policia": [
+        "«¿Con la policía detrás? Ni hablar, no quiero líos», dice {n}."
+      ],
+      "frases_cobijo_si": [
+        "{n} te hace pasar deprisa y cierra con llave. Esperáis {horas} horas con las persianas bajadas.",
+        "{n} te esconde en el trastero sin hacer preguntas. Pasan {horas} horas hasta que la calle se calma."
+      ],
+      "frases_cobijo_favor": [
+        "«Hoy por ti, mañana por mí», dice {n}, y te hace pasar. Esperáis {horas} horas con las persianas bajadas.",
+        "{n} duda, pero recuerda lo que hiciste por su bien y te deja pasar. Pasan {horas} horas sin que nadie llame."
+      ],
+      "frases_cobijo_no": [
+        "{n} te cierra la puerta en las narices: «¡Aquí no te escondes!»",
+        "«No quiero problemas», dice {n}, y cierra la puerta."
+      ],
+      "frases_cobijo_nadie": [
+        "Nadie te persigue: no hace falta esconderse."
+      ],
+      "frases_prestamo_si": [
+        "{n} te presta {euros} euros: «Me los devuelves cuando puedas.» Se descuentan del alquiler en unos días.",
+        "{n} saca {euros} euros de un cajón y te los da: se descontarán del alquiler dentro de unos días."
+      ],
+      "frases_prestamo_no": [
+        "{n} no está para prestar dinero, y menos a su caser[o|a].",
+        "«Si no llego ni a fin de mes», responde {n}."
+      ],
+      "frases_prestamo_debes": [
+        "Todavía le debes dinero a {n}."
+      ],
+      "frases_comer_si": [
+        "{n} te pone un plato de lo que había hecho. Comes a gusto.",
+        "{n} calienta un plato de guiso para ti: «Come, que estás en los huesos.»"
+      ],
+      "frases_comer_no": [
+        "{n} se excusa: hoy no tiene nada hecho.",
+        "«Tengo la nevera vacía», dice {n}, y no parece muy dispuest{o} a cocinar."
+      ],
+      "frases_romance_si": [
+        "{n} se ríe y te sostiene la mirada un poco más de la cuenta.",
+        "{n} se pone colorad{o} y sonríe: no le disgusta nada lo que le dices."
+      ],
+      "frases_romance_algo": [
+        "Entre {n} y tú ya hay algo: se nota en cómo te mira."
+      ],
+      "frases_romance_no": [
+        "{n} se aparta un poco: «Mejor lo dejamos en caser[o|a] e inquilin{o}, ¿vale?»",
+        "{n} carraspea, incómod{o}: «Creo que te equivocas.»"
+      ],
+      "frases_subida": [
+        "Le dices a {n} que la renta sube: desde hoy, {renta} euros al día. No le hace ninguna gracia."
+      ],
+      "frases_bajada": [
+        "Le dices a {n} que la renta baja: desde hoy, {renta} euros al día. Te da las gracias de corazón."
+      ],
+      "frases_arreglo": [
+        "Pagas el arreglo de {problema}: {euros} euros. {n} te lo agradece.",
+        "Llamas a un técnico para arreglar {problema}: {euros} euros. {n} respira tranquil{o}."
+      ],
+      "frases_pendiente": [
+        "{n} te recuerda que sigue sin arreglarse {problema}.",
+        "«¿Y lo de {problema}?», pregunta {n}, con cara de pocos amigos."
+      ],
+      "frases_hablar_vecino": [
+        "Hablas con {otro} del ruido. Promete tener más cuidado, aunque no le ha gustado que se quejen."
+      ],
+      "frases_devuelve": [
+        "{n}, de {casa}, te devuelve los {euros} euros que le prestaste.",
+        "Te llega un sobre de {n}, de {casa}: los {euros} euros que le prestaste, con una nota de agradecimiento."
+      ],
+      "frases_descuento": [
+        "Del alquiler de {casa} se descuentan los {euros} euros que te prestó {n}."
+      ],
+      "frases_favor_apuro": [
+        "{n}, de {casa}, se entera de que vas mal de dinero y te deja {euros} euros: «Tú me ayudaste cuando lo necesité.»"
+      ],
+      "frases_se_va": [
+        "{n} se ha ido de {casa} sin despedirse. Te deja las llaves en el buzón: está hart{o} de cómo le tratas.",
+        "{n} deja {casa}: «Me voy, no aguanto más.» Las llaves están en el buzón."
+      ],
+      "frases_denuncia_policia": [
+        "{n}, de {casa}, ha ido a la policía a contar lo que sabe de ti. Te buscan."
+      ],
+      "frases_denuncia_multa": [
+        "{n}, de {casa}, te ha denunciado por el estado de la vivienda. La multa: {euros} euros."
+      ],
+      "frases_queja_vecino": [
+        "{n}, de {casa}, te llama: se queja del ruido que hace {otro}, de {casa_otro}."
+      ],
+      "frases_amistad": [
+        "{n} y {otro}, tus inquilinos, se han hecho amigos: se ayudan con la compra y se cuentan sus cosas."
+      ],
+      "frases_invita": [
+        "{n} te invita a su cumpleaños, mañana, en {casa}.",
+        "Te llega un mensaje de {n}: mañana celebra su cumpleaños en {casa}, y le haría ilusión que fueras."
+      ],
+      "frases_cumple_falta": [
+        "No fuiste al cumpleaños de {n}. Se ha notado."
+      ],
+      "frases_trabajo_encontrado": [
+        "{n} ha encontrado trabajo gracias a tu recomendación.",
+        "{n} te llama, content{o}: ya tiene trabajo, y en parte es gracias a ti."
+      ],
+      "frases_recuerda_bien": [
+        "{n} no olvida {recuerdo}.",
+        "{n} te recuerda, con cariño, {recuerdo}."
+      ],
+      "frases_recuerda_mal": [
+        "{n} todavía te tiene en cuenta {recuerdo}."
+      ],
+      "frases_lo_hecho": [
+        "Lo que le dices a {n} queda dicho."
+      ],
+      "problemas_vivienda": [
+        "la caldera, que hace un ruido raro",
+        "la humedad del dormitorio",
+        "el grifo de la cocina, que gotea sin parar",
+        "la ventana del salón, que no cierra bien",
+        "el enchufe del baño, que da calambre",
+        "la cisterna, que pierde agua"
+      ]
+    }
+  ],
+  "personalidades_inquilino": [
+    {
+      "id": "amable",
+      "nombre": "de trato amable",
+      "confianza": 10,
+      "ayuda": 1.1,
+      "quejas": 0.8,
+      "info": [
+        "cotilleos"
+      ],
+      "peso": 1
+    },
+    {
+      "id": "servicial",
+      "nombre": "muy servicial",
+      "confianza": 5,
+      "ayuda": 1.3,
+      "quejas": 0.8,
+      "info": [
+        "sucesos"
+      ],
+      "peso": 1
+    },
+    {
+      "id": "reservada",
+      "nombre": "reservad{o}",
+      "confianza": -5,
+      "ayuda": 0.9,
+      "quejas": 1.0,
+      "info": [
+        "negocios"
+      ],
+      "peso": 1
+    },
+    {
+      "id": "cotilla",
+      "nombre": "muy cotilla",
+      "confianza": 0,
+      "ayuda": 1.0,
+      "quejas": 1.0,
+      "info": [
+        "cotilleos",
+        "sospechosos"
+      ],
+      "peso": 1
+    },
+    {
+      "id": "desconfiada",
+      "nombre": "desconfiad{o}",
+      "confianza": -15,
+      "ayuda": 0.8,
+      "quejas": 1.2,
+      "info": [
+        "sospechosos"
+      ],
+      "peso": 0.7
+    },
+    {
+      "id": "quejica",
+      "nombre": "de queja fácil",
+      "confianza": -5,
+      "ayuda": 0.9,
+      "quejas": 1.8,
+      "info": [
+        "sucesos"
+      ],
+      "peso": 0.8
+    },
+    {
+      "id": "fiestera",
+      "nombre": "fester{o} y con muchos amigos",
+      "confianza": 5,
+      "ayuda": 1.0,
+      "quejas": 1.0,
+      "info": [
+        "cotilleos",
+        "sucesos"
+      ],
+      "peso": 1
+    },
+    {
+      "id": "emprendedora",
+      "nombre": "con buen ojo para los negocios",
+      "confianza": 0,
+      "ayuda": 1.0,
+      "quejas": 1.0,
+      "info": [
+        "negocios",
+        "pistas"
+      ],
+      "peso": 1
+    }
+  ],
+  "perfiles_inquilino": [
+    {
+      "id": "pareja_bebe",
+      "texto": "una pareja joven con un bebé",
+      "genero": "",
+      "edad_min": 24,
+      "edad_max": 36,
+      "profesiones_h": [
+        "dependiente",
+        "repartidor",
+        "cocinero"
+      ],
+      "profesiones_m": [
+        "dependienta",
+        "repartidora",
+        "cocinera"
+      ],
+      "info": [
+        "cotilleos"
+      ],
+      "solo": false
+    },
+    {
+      "id": "jubilados",
+      "texto": "un matrimonio jubilado",
+      "genero": "",
+      "edad_min": 66,
+      "edad_max": 82,
+      "profesiones_h": [
+        "jubilado"
+      ],
+      "profesiones_m": [
+        "jubilada"
+      ],
+      "info": [
+        "cotilleos",
+        "sucesos"
+      ],
+      "solo": false
+    },
+    {
+      "id": "enfermera",
+      "texto": "una enfermera del hospital",
+      "genero": "m",
+      "edad_min": 25,
+      "edad_max": 58,
+      "profesiones_h": [],
+      "profesiones_m": [
+        "enfermera"
+      ],
+      "info": [
+        "sucesos",
+        "sospechosos"
+      ],
+      "solo": true
+    },
+    {
+      "id": "estudiantes",
+      "texto": "dos estudiantes",
+      "genero": "",
+      "edad_min": 19,
+      "edad_max": 25,
+      "profesiones_h": [
+        "estudiante"
+      ],
+      "profesiones_m": [
+        "estudiante"
+      ],
+      "info": [
+        "cotilleos",
+        "pistas"
+      ],
+      "solo": true
+    },
+    {
+      "id": "musico",
+      "texto": "un músico que ensaya poco, por suerte",
+      "genero": "h",
+      "edad_min": 22,
+      "edad_max": 50,
+      "profesiones_h": [
+        "músico"
+      ],
+      "profesiones_m": [],
+      "info": [
+        "cotilleos",
+        "sucesos"
+      ],
+      "solo": true
+    },
+    {
+      "id": "profesor",
+      "texto": "un profesor recién llegado a la comarca",
+      "genero": "h",
+      "edad_min": 27,
+      "edad_max": 60,
+      "profesiones_h": [
+        "profesor"
+      ],
+      "profesiones_m": [],
+      "info": [
+        "pistas",
+        "cotilleos"
+      ],
+      "solo": true
+    },
+    {
+      "id": "familia",
+      "texto": "una familia con dos niños",
+      "genero": "",
+      "edad_min": 32,
+      "edad_max": 50,
+      "profesiones_h": [
+        "electricista",
+        "administrativo",
+        "conductor de autobús"
+      ],
+      "profesiones_m": [
+        "electricista",
+        "administrativa",
+        "conductora de autobús"
+      ],
+      "info": [
+        "sucesos",
+        "cotilleos"
+      ],
+      "solo": false
+    },
+    {
+      "id": "camionero",
+      "texto": "un camionero que pasa media semana fuera",
+      "genero": "h",
+      "edad_min": 30,
+      "edad_max": 62,
+      "profesiones_h": [
+        "camionero"
+      ],
+      "profesiones_m": [],
+      "info": [
+        "sospechosos",
+        "negocios",
+        "sucesos"
+      ],
+      "solo": true
+    },
+    {
+      "id": "pescadora",
+      "texto": "una pescadora del puerto",
+      "genero": "m",
+      "edad_min": 24,
+      "edad_max": 62,
+      "profesiones_h": [],
+      "profesiones_m": [
+        "pescadora"
+      ],
+      "info": [
+        "sospechosos",
+        "sucesos"
+      ],
+      "solo": true
+    },
+    {
+      "id": "programador",
+      "texto": "un programador que trabaja desde casa",
+      "genero": "h",
+      "edad_min": 23,
+      "edad_max": 50,
+      "profesiones_h": [
+        "programador"
+      ],
+      "profesiones_m": [],
+      "info": [
+        "negocios",
+        "pistas"
+      ],
+      "solo": true
+    },
+    {
+      "id": "ejecutiva",
+      "texto": "una ejecutiva destinada unos meses en la ciudad",
+      "genero": "m",
+      "edad_min": 30,
+      "edad_max": 55,
+      "profesiones_h": [],
+      "profesiones_m": [
+        "ejecutiva"
+      ],
+      "info": [
+        "negocios"
+      ],
+      "solo": true
+    },
+    {
+      "id": "turistas",
+      "texto": "una pareja de turistas extranjeros",
+      "genero": "",
+      "edad_min": 25,
+      "edad_max": 70,
+      "profesiones_h": [
+        "turista"
+      ],
+      "profesiones_m": [
+        "turista"
+      ],
+      "info": [
+        "cotilleos"
+      ],
+      "solo": false
+    },
+    {
+      "id": "medico",
+      "texto": "un médico que hace la residencia en el hospital",
+      "genero": "h",
+      "edad_min": 25,
+      "edad_max": 34,
+      "profesiones_h": [
+        "médico residente"
+      ],
+      "profesiones_m": [],
+      "info": [
+        "sucesos"
+      ],
+      "solo": true
+    },
+    {
+      "id": "futbolista",
+      "texto": "un futbolista recién fichado por el Atlético Bravo",
+      "genero": "h",
+      "edad_min": 19,
+      "edad_max": 33,
+      "profesiones_h": [
+        "futbolista"
+      ],
+      "profesiones_m": [],
+      "info": [
+        "cotilleos",
+        "negocios"
+      ],
+      "solo": true
+    },
+    {
+      "id": "escritora",
+      "texto": "una escritora que busca tranquilidad",
+      "genero": "m",
+      "edad_min": 30,
+      "edad_max": 70,
+      "profesiones_h": [],
+      "profesiones_m": [
+        "escritora"
+      ],
+      "info": [
+        "cotilleos",
+        "pistas"
+      ],
+      "solo": true
+    },
+    {
+      "id": "generico",
+      "texto": "",
+      "genero": "",
+      "edad_min": 22,
+      "edad_max": 70,
+      "profesiones_h": [
+        "dependiente",
+        "camarero",
+        "mecánico",
+        "contable"
+      ],
+      "profesiones_m": [
+        "dependienta",
+        "camarera",
+        "mecánica",
+        "contable"
+      ],
+      "info": [
+        "sucesos"
+      ],
+      "solo": true
+    }
+  ],
+  "sucesos_inquilino": [
+    {
+      "id": "rebaja_justo",
+      "tipo": "rebaja",
+      "peso": 1.2,
+      "confianza_min": 0,
+      "confianza_max": 100,
+      "texto": "{n} te pide, con apuro, que le bajes el alquiler una temporada: este mes no llega.",
+      "elecciones": [
+        {
+          "texto": "Bajarle el alquiler un 10 por ciento",
+          "ayuda": "Cobras menos desde hoy, y sube mucho su confianza. Te debe un favor.",
+          "respuesta": "{n} te da las gracias, emocionad{o}.",
+          "renta_pct": -10,
+          "confianza": 10,
+          "favor": 1,
+          "recuerdo": "que le bajaste el alquiler cuando iba justo"
+        },
+        {
+          "texto": "Perdonarle una semana de alquiler",
+          "ayuda": "Siete días sin cobrarle. Sube mucho su confianza y te debe un favor.",
+          "respuesta": "«No sé cómo agradecértelo», dice {n}.",
+          "efecto": "perdonar",
+          "dias": 7,
+          "confianza": 15,
+          "favor": 1,
+          "recuerdo": "la semana de alquiler que le perdonaste"
+        },
+        {
+          "texto": "Decirle que no puede ser",
+          "ayuda": "Todo sigue igual, pero baja su confianza.",
+          "respuesta": "{n} baja la mirada: «Lo entiendo.» No lo entiende.",
+          "confianza": -6,
+          "recuerdo": "que no le ayudaste cuando no llegaba a fin de mes"
+        }
+      ]
+    },
+    {
+      "id": "rebaja_exige",
+      "tipo": "rebaja",
+      "peso": 1,
+      "confianza_min": 0,
+      "confianza_max": 40,
+      "texto": "{n} te recibe muy seri{o}: o le bajas el alquiler, o empieza a buscar otro piso.",
+      "elecciones": [
+        {
+          "texto": "Bajárselo un 10 por ciento",
+          "ayuda": "Cobras menos y recuperas parte de su confianza.",
+          "respuesta": "{n} asiente: «Así sí.»",
+          "renta_pct": -10,
+          "confianza": 12
+        },
+        {
+          "texto": "Negarte: el precio es el que es",
+          "ayuda": "Baja mucho su confianza: si sigue así, puede irse.",
+          "respuesta": "{n} cierra la puerta sin decir nada más.",
+          "confianza": -8,
+          "recuerdo": "cómo le hablaste cuando pidió una rebaja"
+        }
+      ]
+    },
+    {
+      "id": "cafe",
+      "tipo": "cafe",
+      "peso": 1.2,
+      "confianza_min": 25,
+      "confianza_max": 100,
+      "texto": "{n} tiene la cafetera al fuego: «¿Te tomas un café conmigo?»",
+      "elecciones": [
+        {
+          "texto": "Tomarte el café con {n}",
+          "ayuda": "Media hora de charla. Te quita algo de sueño y sube su confianza.",
+          "respuesta": "Os tomáis el café en la cocina, charlando de todo un poco.",
+          "efecto": "cafe",
+          "horas": 0.5,
+          "confianza": 4
+        },
+        {
+          "texto": "Darle las gracias, pero tienes prisa",
+          "ayuda": "No pasa nada.",
+          "respuesta": "«Otro día será», dice {n}."
+        }
+      ]
+    },
+    {
+      "id": "comida",
+      "tipo": "comida",
+      "peso": 1,
+      "confianza_min": 40,
+      "confianza_max": 100,
+      "texto": "Huele de maravilla. {n} te invita a quedarte a comer: «He hecho de más.»",
+      "elecciones": [
+        {
+          "texto": "Quedarte a comer",
+          "ayuda": "Una hora. Comes, sube tu ánimo y su confianza.",
+          "respuesta": "Coméis juntos y {n} te cuenta sus cosas.",
+          "efecto": "comer",
+          "horas": 1,
+          "animo": 2,
+          "confianza": 5
+        },
+        {
+          "texto": "Decirle que ya has comido",
+          "ayuda": "Baja un poco su confianza.",
+          "respuesta": "{n} se encoge de hombros: «Tú te lo pierdes.»",
+          "confianza": -1
+        }
+      ]
+    },
+    {
+      "id": "prestamo",
+      "tipo": "prestamo",
+      "peso": 1,
+      "confianza_min": 30,
+      "confianza_max": 100,
+      "texto": "{n} te pide, con vergüenza, que le prestes {euros} euros hasta final de mes.",
+      "elecciones": [
+        {
+          "texto": "Prestárselos",
+          "ayuda": "Te los devuelve en unos días. Sube su confianza y te debe un favor.",
+          "respuesta": "{n} te abraza: «Te los devuelvo, palabra.»",
+          "dinero_rentas": -2,
+          "efecto": "presta",
+          "confianza": 8,
+          "favor": 1,
+          "recuerdo": "el dinero que le prestaste cuando le hizo falta"
+        },
+        {
+          "texto": "Dárselos sin que te los devuelva",
+          "ayuda": "No vuelven, pero sube mucho su confianza y te debe dos favores.",
+          "respuesta": "{n} no sabe qué decir. Se le saltan las lágrimas.",
+          "dinero_rentas": -2,
+          "confianza": 14,
+          "favor": 2,
+          "recuerdo": "el dinero que le regalaste cuando le hizo falta"
+        },
+        {
+          "texto": "Decirle que no puedes",
+          "ayuda": "Baja su confianza.",
+          "respuesta": "«Claro, claro, perdona», dice {n}.",
+          "confianza": -4
+        }
+      ]
+    },
+    {
+      "id": "queja_vivienda",
+      "tipo": "queja_vivienda",
+      "peso": 1.3,
+      "confianza_min": 0,
+      "confianza_max": 100,
+      "texto": "{n} se queja de {problema}: «A ver si me lo arreglas.»",
+      "elecciones": [
+        {
+          "texto": "Pagar el arreglo ahora",
+          "ayuda": "Pagas un día y medio de renta. Sube su confianza.",
+          "respuesta": "Llamas a un técnico y se arregla en el momento. {n} queda content{o}.",
+          "dinero_rentas": -1.5,
+          "confianza": 8,
+          "recuerdo": "lo rápido que arreglaste la casa"
+        },
+        {
+          "texto": "Prometerle que lo arreglarás",
+          "ayuda": "Queda pendiente: lo pagas cuando quieras desde la puerta. Mientras no se arregle, baja su confianza cada día.",
+          "respuesta": "«Más te vale», dice {n}.",
+          "efecto": "pendiente",
+          "confianza": 1
+        },
+        {
+          "texto": "Decirle que se apañe",
+          "ayuda": "Baja mucho su confianza: con muy poca, puede denunciarte por el estado de la casa.",
+          "respuesta": "{n} te mira sin creérselo.",
+          "confianza": -10,
+          "recuerdo": "que no quisiste arreglar la casa"
+        }
+      ]
+    },
+    {
+      "id": "vecino",
+      "tipo": "vecino",
+      "peso": 1,
+      "confianza_min": 0,
+      "confianza_max": 100,
+      "texto": "{n} está hart{o}: «El ruido de {otro}, de {casa_otro}, no me deja dormir. La casa es tuya: haz algo.»",
+      "elecciones": [
+        {
+          "texto": "Hablar con {otro} del ruido",
+          "ayuda": "Sube la confianza de {n} y baja un poco la de {otro}.",
+          "respuesta": "«Gracias. A ver si así se calma la cosa», dice {n}.",
+          "efecto": "hablar_vecino",
+          "confianza": 5
+        },
+        {
+          "texto": "Pedirle paciencia",
+          "ayuda": "Baja un poco su confianza.",
+          "respuesta": "{n} resopla: «Paciencia tengo. Lo que no tengo es sueño.»",
+          "confianza": -2
+        }
+      ]
+    },
+    {
+      "id": "cumple",
+      "tipo": "cumple",
+      "peso": 1,
+      "confianza_min": 0,
+      "confianza_max": 100,
+      "texto": "Hoy es el cumpleaños de {n}, y te esperaba: hay música, tarta y unos cuantos amigos.",
+      "elecciones": [
+        {
+          "texto": "Quedarte a la fiesta con un regalo",
+          "ayuda": "Dos horas. Pagas medio día de renta en el regalo, sube mucho su confianza y tu ánimo.",
+          "respuesta": "Le das el regalo y {n} se emociona. La fiesta dura hasta tarde.",
+          "dinero_rentas": -0.5,
+          "horas": 2,
+          "animo": 5,
+          "confianza": 12,
+          "recuerdo": "que fuiste a su cumpleaños con un regalo"
+        },
+        {
+          "texto": "Felicitarle y quedarte un rato",
+          "ayuda": "Una hora. Sube su confianza.",
+          "respuesta": "Brindáis por {n} y cantáis el cumpleaños feliz.",
+          "horas": 1,
+          "animo": 2,
+          "confianza": 6
+        },
+        {
+          "texto": "Felicitarle desde la puerta",
+          "ayuda": "Al menos has venido.",
+          "respuesta": "«Gracias por pasarte», dice {n}.",
+          "confianza": 1
+        }
+      ]
+    },
+    {
+      "id": "trabajo",
+      "tipo": "trabajo",
+      "peso": 0.8,
+      "confianza_min": 30,
+      "confianza_max": 100,
+      "texto": "{n} se ha quedado sin trabajo de {profesion} y te pregunta si sabes de algo.",
+      "elecciones": [
+        {
+          "texto": "Recomendarle a alguien que conoces",
+          "ayuda": "En unos días encuentra trabajo. Sube su confianza y te debe un favor.",
+          "respuesta": "Haces un par de llamadas. {n} te lo agradece de corazón.",
+          "efecto": "trabajo",
+          "confianza": 10,
+          "favor": 1,
+          "recuerdo": "que le ayudaste a encontrar trabajo"
+        },
+        {
+          "texto": "Bajarle el alquiler mientras busca",
+          "ayuda": "Cobras un 15 por ciento menos desde hoy. Sube su confianza.",
+          "respuesta": "{n} respira aliviad{o}.",
+          "renta_pct": -15,
+          "confianza": 8
+        },
+        {
+          "texto": "Desearle suerte",
+          "ayuda": "No pasa nada.",
+          "respuesta": "«Gracias», dice {n}, sin mucho ánimo."
+        }
+      ]
+    },
+    {
+      "id": "mueble",
+      "tipo": "favor",
+      "peso": 1,
+      "confianza_min": 0,
+      "confianza_max": 100,
+      "texto": "{n} está peleándose con un armario por la escalera: «¿Me echas una mano?»",
+      "elecciones": [
+        {
+          "texto": "Ayudarle a subirlo",
+          "ayuda": "Una hora. Sube su confianza y te debe un favor.",
+          "respuesta": "Entre los dos subís el armario. {n} te invita a un refresco.",
+          "horas": 1,
+          "confianza": 7,
+          "favor": 1,
+          "recuerdo": "que le ayudaste con la mudanza del armario"
+        },
+        {
+          "texto": "Decirle que no puedes",
+          "ayuda": "Baja un poco su confianza.",
+          "respuesta": "«Ya me apaño», dice {n}, sudando.",
+          "confianza": -2
+        }
+      ]
+    },
+    {
+      "id": "plantas",
+      "tipo": "favor",
+      "peso": 0.8,
+      "confianza_min": 45,
+      "confianza_max": 100,
+      "texto": "{n} se va unos días fuera: «¿Me puedes regar las plantas y recoger el correo?»",
+      "elecciones": [
+        {
+          "texto": "Decirle que sí",
+          "ayuda": "Sube su confianza y te debe un favor.",
+          "respuesta": "{n} te da una copia de la llave: «Eres un sol.»",
+          "confianza": 6,
+          "favor": 1,
+          "recuerdo": "que le cuidaste la casa cuando se fue"
+        },
+        {
+          "texto": "Decirle que no tienes tiempo",
+          "ayuda": "Baja un poco su confianza.",
+          "respuesta": "{n} lo entiende, más o menos.",
+          "confianza": -2
+        }
+      ]
+    },
+    {
+      "id": "cena",
+      "tipo": "romance",
+      "peso": 0.7,
+      "confianza_min": 65,
+      "confianza_max": 100,
+      "texto": "{n} te sonríe: «¿Te apetece cenar conmigo esta noche? Sin prisa.»",
+      "elecciones": [
+        {
+          "texto": "Aceptar la cena",
+          "ayuda": "Dos horas. Sube su confianza y tu ánimo, y lo vuestro va a más.",
+          "respuesta": "Cenáis juntos a la luz de una vela. La noche se hace corta.",
+          "efecto": "romance",
+          "horas": 2,
+          "animo": 5,
+          "confianza": 6,
+          "recuerdo": "aquella cena juntos"
+        },
+        {
+          "texto": "Decirle que mejor no",
+          "ayuda": "Baja un poco su confianza.",
+          "respuesta": "{n} asiente, algo cortad{o}.",
+          "confianza": -2
+        }
+      ]
+    },
+    {
+      "id": "tarta",
+      "tipo": "otro",
+      "peso": 0.7,
+      "confianza_min": 70,
+      "confianza_max": 100,
+      "texto": "{n} te da una tarta casera: «Por cómo me tratas. Ojalá todo el mundo fuera así.»",
+      "elecciones": [
+        {
+          "texto": "Aceptarla y comerte un trozo con {n}",
+          "ayuda": "Comes y sube tu ánimo.",
+          "respuesta": "La tarta está buenísima.",
+          "efecto": "comer",
+          "animo": 3,
+          "confianza": 2
+        },
+        {
+          "texto": "Aceptarla para luego",
+          "ayuda": "Te la llevas.",
+          "respuesta": "«Que aproveche», dice {n}.",
+          "confianza": 1
+        }
+      ]
+    },
+    {
+      "id": "ronda",
+      "tipo": "otro",
+      "peso": 0.8,
+      "confianza_min": 0,
+      "confianza_max": 100,
+      "texto": "{n} te avisa: «Estas noches alguien ronda la casa. He oído forzar la cerradura del portal.»",
+      "elecciones": [
+        {
+          "texto": "Poner una cerradura nueva",
+          "ayuda": "Pagas un día de renta. Sube su confianza.",
+          "respuesta": "Un cerrajero cambia la cerradura esa misma tarde. {n} duerme más tranquil{o}.",
+          "dinero_rentas": -1,
+          "confianza": 6,
+          "recuerdo": "la cerradura nueva que pusiste"
+        },
+        {
+          "texto": "Darle las gracias por avisar",
+          "ayuda": "Nada más.",
+          "respuesta": "«Tú sabrás», dice {n}.",
+          "confianza": -1
+        }
+      ]
+    },
+    {
+      "id": "adelanto",
+      "tipo": "otro",
+      "peso": 0.6,
+      "confianza_min": 60,
+      "confianza_max": 100,
+      "texto": "{n} te propone pagarte cinco días por adelantado si le bajas un poco el alquiler.",
+      "elecciones": [
+        {
+          "texto": "Aceptar el trato",
+          "ayuda": "Cobras cinco días de renta ahora y desde hoy cobras un 5 por ciento menos.",
+          "respuesta": "{n} te da el dinero en un sobre. Trato hecho.",
+          "dinero_rentas": 5,
+          "renta_pct": -5,
+          "confianza": 4
+        },
+        {
+          "texto": "Dejarlo como está",
+          "ayuda": "No pasa nada.",
+          "respuesta": "«Como quieras», dice {n}."
+        }
+      ]
+    }
+  ]
+}

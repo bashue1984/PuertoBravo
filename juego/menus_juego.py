@@ -1567,6 +1567,7 @@ def opciones(app, abrir=True, construir=False):
                        "son {n} segundos; con un momento corto, {c}; con uno largo, {l}; con no, el Espacio elige al momento, como antes. "
                        "Además, saltarte una misión siempre pide confirmarlo y nunca es la primera opción. Las cifras se cambian en el editor de mods.").format(
                         **__import__("juego.accesibilidad", fromlist=["x"]).margenes_txt())),
+            *__import__("juego.mision_al_entrar", fromlist=["x"]).opciones(lista_p),      # preguntar si haces la misión o solo entras (1.8.4, foro)
             *__import__("juego.accesibilidad", fromlist=["x"]).opciones(app, Opcion),     # la velocidad del juego, el tiempo de más y los reflejos (1.8.3)
             si_no("guardias_robo", tr("Los guardias reaccionan al robo"),
                   tr("Para las misiones de sigilo en las que llegas sin que te oigan hasta algo que vigilan y lo coges. Con no, que es lo de serie, al cogerlo el paso queda hecho "
@@ -1903,6 +1904,7 @@ def opciones(app, abrir=True, construir=False):
             si_no("antecedentes", tr("Antecedentes penales"),
                   tr('Con sí, cada detención y cada multa que pagas a un agente queda en tu ficha, más grave cuanto más te buscaban. Los antecedentes cierran los empleos de confianza, el ingreso en la policía y, si son graves, los créditos; y cada delito cuenta algo más mientras estés fichado. Caducan solos: a los {entero} días los leves, a los {entero2} los medios y a los {entero3} los graves, y se atenúan con servicios a la comunidad o con un abogado. Lo que hiciste antes de esta versión no cuenta. Con no, no se apunta nada, como antes.').format(entero=(HON.entero('caduca_leve')), entero2=(HON.entero('caduca_media')), entero3=(HON.entero('caduca_grave')))),
             *__import__("juego.venta_casa", fromlist=["x"]).opciones(lista_p),      # vender tus casas (1.8.4, foro)
+            *__import__("juego.inquilinos_trato", fromlist=["x"]).opciones(lista_p),      # el trato con quien vive en tus casas alquiladas (1.8.4, foro)
             si_no("justicia_carcel", tr("El juicio y la cárcel"),
                   tr("Con sí, una detención grave, con nivel de búsqueda tres o más, no acaba en una noche de calabozo: el juez de guardia, un abogado que eliges (y el que ya tengas contratado), "
                   "la fianza para esperar fuera o la prisión provisional, y un juicio que se vive por partes, con la acusación, las pruebas de lo que de verdad hiciste, los testigos "
@@ -2198,11 +2200,18 @@ def opciones(app, abrir=True, construir=False):
             si_no("muerte_permanente", tr("Muerte permanente"),
                   tr("Con no, que es lo de serie, al morir despiertas en el hospital, como siempre. Con sí, la muerte es para siempre: se lee tu testamento, que se hace en "
                      "la notaría, junto al Ayuntamiento, y sigues jugando como tu hija o tu hijo adulto, o como quien elegiste para seguir tu historia, con el apellido, lo "
-                     "que te dejó, las deudas y los enemigos; quien queda vive el duelo unos días. Si no hay nadie, la partida acaba con el resumen de tu vida. En un "
-                     "servidor en línea no hay muerte permanente."),
+                     "que te dejó, las deudas y los enemigos. Quien hereda es otra persona: empieza con su propia salud, su edad y su aspecto, sin las heridas, las "
+                     "adicciones ni los antecedentes de quien murió, y deja de estar por la ciudad como alguien aparte; quien murió queda como recuerdo y se vive el duelo "
+                     "unos días. Si no hay nadie, la partida acaba con el resumen de tu vida. En un servidor en línea no hay muerte permanente."),
                   al_cambiar=lambda: app.decir(tr("Atención: muerte permanente activada. Si mueres, no despiertas en el hospital: sigue tu heredero o, si no hay "
                                                    "nadie, la partida termina para siempre.") if cfg["muerte_permanente"] else
                                                tr("Muerte permanente desactivada: al morir, despiertas en el hospital."), True)),
+            lista_p("muerte_permanente_relevo", tr("Al morir con muerte permanente"),
+                    {"preguntar": tr("preguntar"), "heredero": tr("seguir con el heredero")},
+                    tr("Qué pasa al morir con la muerte permanente. Con preguntar, que es lo de serie, tras la lectura del testamento eliges en un menú: seguir como tu "
+                       "heredero, si lo hay, empezar una partida nueva o terminar aquí con el resumen de tu vida. Con seguir con el heredero, la historia sigue "
+                       "directamente con quien hereda, sin preguntar; si no hay nadie, la partida termina con el resumen de tu vida."),
+                    depende=D("muerte_permanente", cuando=lambda c: c["muerte_permanente"])),
             si_no("fans_prensa", tr("Fans y prensa del corazón"),
                   tr("Con sí, que es lo de serie, cuando tienes muchos seguidores en El Muelle hay gente que te para por la calle para hacerse una foto o pedirte un "
                      "autógrafo, y la prensa del corazón publica en El Muelle titulares de tus citas. Con no, nada de esto. Necesita la red social del móvil. En un servidor "
@@ -2460,6 +2469,7 @@ def opciones(app, abrir=True, construir=False):
                      "la Nochevieja con las campanadas, los Reyes, la feria y la fiesta mayor de cada pueblo, que coincide con la de su iglesia. Se anuncian días antes por la radio o con una carta, "
                      "están en la agenda del móvil, y durante sus horas suenan alrededor de su sitio, hay más gente, más controles y carteristas, y en algunas puedes montar un puesto desde el móvil, "
                      "en El tiempo, las estaciones y las fiestas. Con no, no hay fiestas del calendario. En un servidor en línea tampoco.")),
+            *__import__("juego.nochevieja", fromlist=["x"]).opciones(lista_p, D),     # la Nochevieja vivida en la plaza con los tuyos (1.8.4, foro)
         ], tr("El narrador de los sucesos, la calma después del peligro, el periódico, la tertulia, la crónica, el tiempo, las estaciones y las fiestas.")),
         Opcion(tr("Personas e inteligencia artificial"), lambda: __import__("juego.menus_charla", fromlist=["x"]).opciones_ia(app),
                ayuda=tr("Cómo contestan las personas de la calle cuando les escribes lo que quieres: con el motor del juego o con una inteligencia artificial.")),
@@ -3297,6 +3307,8 @@ def lugar(p, l):
     from . import acrobacias
     if f is None and not en_coche and l.id in acrobacias.SALTOS_EDIFICIO:     # un sitio alto desde el que se salta en paracaídas (issue 58)
         f = acrobacias.menu_edificio
+    if f is None and not en_coche and __import__("juego.nochevieja", fromlist=["x"]).es_suyo(p, l):     # la plaza en Nochevieja (nochevieja.py, 1.8.4, foro)
+        f = __import__("juego.nochevieja", fromlist=["x"]).menu_lugar
     if f is None and p.vida_realista() and p.tiene_fuente(l):        # en un parque o una plaza hay una fuente (necesidades.py)
         _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer.")), Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True),
                                                                 ayuda=tr("Gratis. Quita la sed, con la vida realista."))])
@@ -3338,6 +3350,7 @@ def lugar(p, l):
         menus_familia.opciones_lugar(p, l, app.pila[-1])         # el embarazo, el parto y el médico en el hospital; la adopción (familia.py)
         menus_mente_vida.opciones_lugar(p, l, app.pila[-1])      # la terapia, la lavandería y la lavadora de casa (mente.py, vida_sigue.py, 1.8.3)
         __import__("juego.menus_constructor", fromlist=["x"]).opciones_lugar(p, l, app.pila[-1])     # lo que construiste: obras, averías, seguro y cuarto secreto (issue 91)
+        __import__("juego.nochevieja", fromlist=["x"]).opciones_lugar(p, l, app.pila[-1])     # en Nochevieja, vivirla en la plaza con los tuyos (1.8.4, foro)
     # el menú del local: lo de abajo se le añade solo si sigue arriba (una cita interactiva abre el suyo encima)
     menu_local = app.pila[-1] if not en_coche and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p else None
     if p.acompanante:

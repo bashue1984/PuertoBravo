@@ -1136,14 +1136,14 @@
         "Dentro de {dias} días es {nombre}: campanadas en la plaza del Ayuntamiento."
       ],
       "frases_empieza": [
-        "Es {nombre}: la plaza del Ayuntamiento se llena de gente con sus uvas, esperando las campanadas."
+        "Es {nombre}: la plaza del Ayuntamiento se llena de gente con su cinta de los doce nudos, esperando las campanadas."
       ],
       "frases_ambiente": [
-        "Alguien reparte uvas a quien no las ha traído.",
+        "Alguien reparte cintas de colores a quien no ha traído la suya.",
         "Suenan matasuegras y risas por toda la plaza."
       ],
       "frases_medianoche": [
-        "¡Las campanadas! Doce uvas, doce deseos, y un abrazo a quien tengas al lado. ¡Feliz año!"
+        "¡Las campanadas! Doce nudos, doce deseos, y un abrazo a quien tengas al lado. ¡Feliz año!"
       ]
     },
     {
@@ -1356,6 +1356,302 @@
       ],
       "frases_ambiente": [
         "El faro barre la cala mientras la gente baila."
+      ]
+    }
+  ],
+  "nochevieja": [
+    {
+      "id": "general",
+      "afinidad": 8,
+      "amistad": 8,
+      "carino": 6,
+      "abrazo_extra": 3,
+      "animo": 10,
+      "viene_pct": 75,
+      "conocido_pct": 45,
+      "hijo_adulto_pct": 70,
+      "planton": 4,
+      "invitar_dias": 7,
+      "amigos_max": 6,
+      "conocidos_max": 6,
+      "encuentro_pct": 50,
+      "encuentro_amistad": 3,
+      "minutos_despues": 40,
+      "nudos_fallo_pct": 25,
+      "seg_corto": 4,
+      "seg_medio": 7,
+      "seg_largo": 10,
+      "cuenta_desde": 10,
+      "fiestas": [
+        "nochevieja"
+      ],
+      "frases_opcion": [
+        "Vivir la Nochevieja en la plaza"
+      ],
+      "frases_llegada_sol": [
+        "Llegas sol[o|a] a la plaza, pero esta noche nadie está solo del todo: la gente te hace sitio sin preguntar."
+      ],
+      "frases_llegada_comp": [
+        "Llegas a la plaza con {lista}. Os abrís paso entre la gente hasta un hueco desde el que se ve bien el reloj."
+      ],
+      "frases_te_esperan": [
+        "{lista} te esperan junto a la fuente, dando saltitos por el frío: «¡Por fin! Creíamos que no venías».",
+        "Entre el gentío oyes tu nombre: son {lista}, que te han guardado sitio bajo el reloj."
+      ],
+      "frases_te_espera": [
+        "{n} te espera junto a la fuente, dando saltitos por el frío: «¡Por fin! Creía que no venías».",
+        "Entre el gentío oyes tu nombre: es {n}, que te ha guardado sitio bajo el reloj."
+      ],
+      "frases_comp_pareja": [
+        "{n} se te acerca y te dice al oído: «Me gusta empezar el año así, contigo».",
+        "{n} te coge la mano dentro del bolsillo de tu abrigo y no la suelta."
+      ],
+      "frases_comp_hijo": [
+        "{n} no para de preguntar cuánto falta, y si los fuegos se oyen desde casa.",
+        "{n} se sube a un banco para ver mejor y te pide que no le sueltes la mano."
+      ],
+      "frases_comp_amigo": [
+        "{n} te da un codazo cómplice: «¿Te acuerdas de lo que nos prometimos el año pasado? Pues este va en serio».",
+        "{n} se ríe de los disfraces de la gente y te va contando quién es quién en la plaza."
+      ],
+      "frases_comp_conocido": [
+        "{n} te cuenta que es la primera Nochevieja que pasa en la plaza, y que no se la pierde más.",
+        "{n} saluda a medio Puerto Bravo: parece que conoce a todo el mundo."
+      ],
+      "frases_comp_acompanante": [
+        "{n} no se separa de tu lado: «Qué gentío. Menos mal que hemos venido juntos».",
+        "{n} te señala el reloj del Ayuntamiento: «Mira, ya han encendido las luces»."
+      ],
+      "frases_encuentro": [
+        "Entre la gente te encuentras con {n}, que te reconoce y te da un abrazo por adelantado: «¡Feliz año, aunque todavía no toque!»."
+      ],
+      "frases_baile_comp": [
+        "Bailas con {n} entre la gente, a trompicones y riéndoos de vuestros propios pasos."
+      ],
+      "frases_baile_gente": [
+        "Te unes al corro de la gente que baila: alguien te coge de la mano y ya no hay quien te saque."
+      ],
+      "frases_escuchar": [
+        "Te quedas escuchando, con el frío en la cara y la música en el pecho."
+      ],
+      "frases_aviso_cuenta": [
+        "La megafonía pide silencio: faltan diez segundos. Toda la plaza mira el reloj y empieza a contar."
+      ],
+      "frases_numeros": [
+        "Diez",
+        "Nueve",
+        "Ocho",
+        "Siete",
+        "Seis",
+        "Cinco",
+        "Cuatro",
+        "Tres",
+        "Dos",
+        "Uno"
+      ],
+      "frases_cuartos": [
+        "Suenan los cuartos. Cada cual saca su cinta de los doce nudos, la costumbre del puerto. ¿Cómo recibes las campanadas?"
+      ],
+      "frases_nudos": [
+        "Con cada campanada, un nudo en la cinta y un deseo. Llegas a la duodécima con los dedos helados y los doce nudos bien prietos."
+      ],
+      "frases_nudos_fallo": [
+        "Vas bien hasta la novena, pero la cinta se te escurre y los tres últimos nudos te salen a la vez, de cualquier manera. Quien te ve se ríe contigo: dicen que trae suerte igual."
+      ],
+      "frases_mano": [
+        "Te coges de la mano de quien tienes al lado y contáis las campanadas en voz alta, una a una, con toda la plaza."
+      ],
+      "frases_silencio": [
+        "Cierras los ojos y escuchas las doce campanadas en silencio, una detrás de otra, mientras la plaza entera contiene el aliento."
+      ],
+      "frases_campanadas": [
+        "¡Y la duodécima! La plaza estalla en un solo grito: ¡feliz año!"
+      ],
+      "frases_deseo_pide": [
+        "Antes de que se apague el eco, pides tu deseo. ¿Qué pides?"
+      ],
+      "frases_deseo_salud": [
+        "Pides salud para ti y para los tuyos. Es lo primero, dicen los mayores, y esta noche les das la razón."
+      ],
+      "frases_deseo_amor": [
+        "Pides que el cariño que tienes cerca no se vaya nunca."
+      ],
+      "frases_deseo_suerte": [
+        "Pides suerte, de la buena, de la que no se compra."
+      ],
+      "frases_deseo_paz": [
+        "Pides un año tranquilo, sin sustos ni sirenas."
+      ],
+      "frases_feliz": [
+        "A tu alrededor todo son abrazos, besos y gente que no se conoce de nada felicitándose el año. ¿Qué haces?"
+      ],
+      "frases_abrazo_uno": [
+        "Abrazas a {n} muy fuerte, tanto rato que la gente pasa a vuestro alrededor como el agua alrededor de una roca."
+      ],
+      "frases_beso": [
+        "Besas a {n} bajo el reloj del Ayuntamiento, mientras a vuestro alrededor la plaza grita feliz año."
+      ],
+      "frases_abrazo_todos": [
+        "Abrazas a todos los tuyos a la vez, en una piña de brazos, risas y abrigos."
+      ],
+      "frases_desconocidos": [
+        "Abrazas a quien tienes más cerca, que resulta ser una señora mayor que te da dos besos y te desea un año de los buenos."
+      ],
+      "frases_brindis_pide": [
+        "Alguien reparte vasitos de espumoso de Villaseca. ¿Por qué brindas?"
+      ],
+      "frases_brindis_ausentes": [
+        "Brindas por los que no están, y por un momento la plaza se queda un poco más callada a tu alrededor."
+      ],
+      "frases_brindis_nosotros": [
+        "Brindas por los que sí están, mirando a cada uno a los ojos."
+      ],
+      "frases_brindis_ano": [
+        "Brindas por el año que empieza, que sea mejor que el que se va, que ya es decir."
+      ],
+      "frases_fuegos_comp": [
+        "{n} se queda con la boca abierta mirando al cielo.",
+        "{n} se ríe con cada estallido como si fuera el primero."
+      ],
+      "frases_final": [
+        "La plaza se va vaciando poco a poco entre cánticos y confeti pisado. Son las {hora} del primer día del año."
+      ],
+      "frases_final_comp": [
+        "Os despedís en la esquina de la plaza, tú y {lista}, con un último abrazo y la promesa de repetir el año que viene."
+      ],
+      "frases_salir": [
+        "Te vas antes de las campanadas. Desde lejos se oye la plaza entera contando."
+      ],
+      "frases_invitar_viene": [
+        "{n} contesta enseguida: «¡Claro que sí! Nos vemos en la plaza para las campanadas».",
+        "{n} te manda un mensaje lleno de signos de exclamación: allí estará."
+      ],
+      "frases_invitar_no": [
+        "{n} te contesta que lo siente mucho, pero esa noche la pasa con su familia.",
+        "{n} te da las gracias, pero ya tiene planes para esa noche."
+      ],
+      "frases_invitar_hijo": [
+        "{n} da saltos de alegría: ¡las campanadas en la plaza!"
+      ],
+      "frases_invitar_quitar": [
+        "Le dices a {n} que al final lo dejáis para otro año."
+      ],
+      "frases_planton": [
+        "{n} te escribe: «Te estuvimos esperando en la plaza hasta después de las campanadas. Feliz año, de todas formas».",
+        "{n} te manda un mensaje seco: «Las campanadas, sin ti. Tú sabrás»."
+      ]
+    }
+  ],
+  "guiones_nochevieja": [
+    {
+      "id": "orquesta",
+      "nombre": "La orquesta en el balcón",
+      "tiempo": "",
+      "sonido_actuacion": "fiesta_verbena",
+      "llegada": [
+        "La plaza del Ayuntamiento está a rebosar. Del balcón principal cuelgan guirnaldas de luces azules y, debajo, la orquesta afina."
+      ],
+      "ambiente": [
+        "Huele a castañas asadas y a churros. Los niños corren entre las piernas de los mayores con matasuegras y gorros de papel."
+      ],
+      "gente": [
+        "Un grupo de pescadores canta a coro una canción del puerto, desafinando con mucho orgullo."
+      ],
+      "actuaciones": [
+        "La orquesta arranca con el vals de los pescadores y la plaza entera se pone a bailar, con abrigo y bufanda.",
+        "La cantante de la orquesta pide que se enciendan los móviles, y la plaza se llena de lucecitas."
+      ],
+      "cuenta_atras": [
+        "El alcalde sale al balcón, da las gracias a todo el mundo en un discurso cortísimo y la gente le aplaude, sobre todo por lo corto."
+      ],
+      "fuegos": [
+        "Desde la azotea del Ayuntamiento suben los fuegos: palmeras doradas, cascadas de plata y un trueno final que hace vibrar los cristales."
+      ],
+      "despedida": [
+        "La orquesta toca la última, la de siempre, y la gente la canta de memoria."
+      ]
+    },
+    {
+      "id": "puerto",
+      "nombre": "Las sirenas del puerto",
+      "tiempo": "seco",
+      "sonido_actuacion": "fiesta_carnaval",
+      "llegada": [
+        "Esta noche la plaza mira al mar: han colgado farolillos desde el Ayuntamiento hasta el paseo, y se oye el puerto a lo lejos."
+      ],
+      "ambiente": [
+        "La brisa trae olor a sal. Alguien ha montado una barra improvisada con caldo caliente para quien tenga frío."
+      ],
+      "gente": [
+        "Una pareja de mayores baila agarrada en mitad de la plaza: llevan cincuenta nocheviejas haciéndolo, dice alguien."
+      ],
+      "actuaciones": [
+        "La banda municipal desfila desde el puerto tocando una marcha alegre, y los niños la siguen marcando el paso.",
+        "Un coro de marineros canta una canción de las de faenar, y la plaza se queda en silencio para escucharla."
+      ],
+      "cuenta_atras": [
+        "En el puerto, todos los barcos encienden sus luces a la vez. La gente aplaude al mar."
+      ],
+      "fuegos": [
+        "Con la última campanada suenan todas las sirenas del puerto a la vez, y sobre la bahía se abren los fuegos, reflejados en el agua."
+      ],
+      "despedida": [
+        "Las sirenas se van callando una a una, como si se despidieran."
+      ]
+    },
+    {
+      "id": "lluvia",
+      "nombre": "Campanadas bajo la lluvia",
+      "tiempo": "lluvia",
+      "sonido_actuacion": "concierto_pop",
+      "llegada": [
+        "Llueve sobre la plaza, pero nadie se va: hay paraguas de todos los colores, tan juntos que casi hacen un techo."
+      ],
+      "ambiente": [
+        "El agua repiquetea en los paraguas y en los toldos de los puestos. Alguien grita que la lluvia en Nochevieja trae dinero, y todos se ríen."
+      ],
+      "gente": [
+        "Un desconocido te ofrece un hueco bajo su paraguas, y acabáis hablando como si os conocierais de siempre."
+      ],
+      "actuaciones": [
+        "Bajo una carpa, un grupo de chavales toca versiones de canciones del verano, y la gente baila chapoteando en los charcos."
+      ],
+      "cuenta_atras": [
+        "La lluvia afloja justo a tiempo, como si también quisiera oír las campanadas."
+      ],
+      "fuegos": [
+        "Los fuegos se abren entre las nubes bajas y las iluminan desde dentro, de rojo y de oro."
+      ],
+      "despedida": [
+        "Volvéis a casa empapados y felices, saltando los charcos."
+      ]
+    },
+    {
+      "id": "coro",
+      "nombre": "El coro de los barrios",
+      "tiempo": "seco",
+      "sonido_actuacion": "afinar_orquesta",
+      "llegada": [
+        "La noche está clara y fría. Sobre el Ayuntamiento se ven las estrellas, y la plaza huele a leña de las estufas de los bares."
+      ],
+      "ambiente": [
+        "Los bares de la plaza sacan bandejas de dulces a la calle. Hay quien ya lleva puesto el gorro del año que viene."
+      ],
+      "gente": [
+        "Una niña reparte farolillos de papel a quien no tiene, muy seria, como si fuera su trabajo."
+      ],
+      "actuaciones": [
+        "El coro de los barrios sube a la escalinata: voces de todas las edades, de la lonja, de la colina y del centro, cantando juntas.",
+        "Un violinista callejero se arranca con una melodía tan alegre que hasta los de la policía local llevan el ritmo con el pie."
+      ],
+      "cuenta_atras": [
+        "Se apagan las farolas de la plaza y solo queda encendido el reloj del Ayuntamiento, enorme y blanco."
+      ],
+      "fuegos": [
+        "Suben los fuegos desde el parque, uno detrás de otro: estrellas verdes, lluvia dorada y una gran rueda de colores que arranca un «¡oooh!» de toda la plaza."
+      ],
+      "despedida": [
+        "El coro canta una última canción, muy bajito, y la plaza entera la tararea."
       ]
     }
   ]

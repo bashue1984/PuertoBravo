@@ -1753,6 +1753,12 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         ops = [Opcion(tr('{titulo}. {resumen}').format(titulo=m["titulo"], resumen=self.txt(m.get("resumen", ""))), empezar(m),
                       ayuda=self.mision_vehiculo_txt(m) or tr("Intro la empieza.")) for m in ms]
         ops.append(Opcion(tr('Entrar en {nombre} sin empezar ninguna').format(nombre=l.nombre), entrar, ayuda=tr("Abre el menú del sitio, como cualquier otro día.")))
+
+        def entrar_callado():
+            __import__("juego.mision_al_entrar", fromlist=["x"]).callar_hoy(self, l)
+            entrar()
+        ops.append(Opcion(tr("Entrar y no volver a preguntar aquí hoy"), entrar_callado,
+                          ayuda=tr("Entras, y hasta medianoche Intro en este sitio entra sin preguntar. Las misiones siguen en el móvil, en Misiones: si marcas una allí, empieza al llegar.")))
         menu = Menu(app, tr('Aquí empiezan {n} misiones. ¿Cuál quieres hacer?').format(n=len(ms)), ops,
                     intro=tr("Si marcas una en el móvil, en Misiones, la próxima vez empieza esa sin preguntar."))
         app.abrir(menu)
@@ -2253,10 +2259,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                     self.decir(tr("Detén el vehículo primero."), True)
                     return
                 marcada = next((m for m in ms if m["id"] == getattr(self, "mision_marcada", None)), None)
-                if len(ms) > 1 and marcada is None:              # varias aquí y ninguna marcada en el móvil: eliges tú, no la primera de la lista
-                    self.elegir_mision_aqui(l, ms)
-                    return
-                self.empezar_mision_aqui(marcada or ms[0], l)
+                from . import mision_al_entrar                   # preguntar si la haces o solo entras, con su opción (1.8.4, foro)
+                mision_al_entrar.decidir(self, l, ms, marcada)   # varias aquí y ninguna marcada: eliges tú, no la primera de la lista
                 return
             mj.lugar(self, l)
             return
@@ -2782,7 +2786,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                     if nuevo.id in marcas:
                         m = self.mision_en_lugar(nuevo.id)
                         aviso = self.mision_vehiculo_txt(m)      # antes de aceptarla: si te dan vehículo, si hay que traerlo o si puedes elegir
-                        extra = tr(' Misión disponible: {titulo}. {v}Pulsa Intro para empezarla.').format(titulo=(m['titulo']), v=(aviso + ' ' if aviso else ''))
+                        extra = __import__("juego.mision_al_entrar", fromlist=["x"]).anuncio_txt(self, m, aviso)     # según la opción: empezarla o elegir (1.8.4, foro)
                     elif j.veh and nuevo.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle"):
                         extra = ""
                     elif nuevo.tipo == "salida":
@@ -2791,6 +2795,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                         extra = tr(" Pulsa Intro.")
                     elif nuevo.tipo != "monumento" or self.es_iglesia_activa(nuevo) or self.es_ciudad_activa(nuevo) or self.es_trabajo_mundo(nuevo) or self.es_museo_activo(nuevo) or self.es_juzgado_activo(nuevo) or self.alc_es_despacho(nuevo):
                         extra = tr(" Pulsa Intro para entrar.")
+                    if not j.veh and nuevo.id not in marcas:
+                        extra = __import__("juego.nochevieja", fromlist=["x"]).anuncio_txt(self, nuevo) or extra     # en Nochevieja, la plaza (1.8.4, foro)
                     self.decir(nuevo.nombre + "." + extra)
         # objetos: bucle localizador y recogida automática del dinero
         for o in list(self.objetos):

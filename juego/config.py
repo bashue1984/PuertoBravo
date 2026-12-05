@@ -215,6 +215,7 @@ POR_DEFECTO = {
     "pareja_convive": False,       # contenido para adultos: poder pedirle a tu pareja que se venga a vivir contigo
     "escolta_misiones": "moderado",  # las misiones se ajustan a tu escolta: no | moderado | fuerte
     "mision_fallida_margen": "normal",  # al fallar una misión, el Espacio no elige nada un momento: no | corto | normal | largo (1.8.4, foro, misiones.py)
+    "mision_al_entrar": "preguntar",  # Intro en la puerta de un sitio con misión: preguntar | directa (como antes) | marcada (solo la del móvil) (1.8.4, foro, mision_al_entrar.py)
     "ayuda_persecucion": True,     # persecuciones: avisos más seguidos de por dónde va quien huye, cada giro, y afloja antes si te quedas atrás
     "vuelo_real": True,            # helicópteros y avionetas con altura, y travesías de verdad entre localidades; con no, como antes: un salto desde el helipuerto
     "vuelo_asistido": True,        # en una travesía, al acercarte al campo el aparato baja y se encara solo
@@ -258,6 +259,7 @@ POR_DEFECTO = {
     "pareja_se_entera": "realista",  # cómo se entera tu pareja de lo que haces a sus espaldas: realista | al_momento | dificil (1.8.4, foro, pareja_se_entera.py)
     "cafeina": "normal",           # el café y las bebidas energéticas contra el sueño: normal | suave | fuerte | apagado (1.8.4, foro, cafeina.py)
     "venta_casas": "normal",       # vender tus casas: normal | barata | cara | no (1.8.4, foro, venta_casa.py)
+    "inquilinos_trato": "normal",  # el trato con quien vive en tus casas alquiladas: normal | tranquilo | animado | apagado (1.8.4, foro, inquilinos_trato.py)
     "mudanza_pareja": "ambos",     # mudarte a casa de tu pareja: ambos (también te lo pide), tu (solo si se lo pides) o no (1.8.3, issue 83, mudanza.py)
     "mudanza_normas": "normales",  # las normas de su casa: normales, suaves, estrictas o ninguna (mudanza.py)
     "mudanza_gastos": "mitad",     # tu parte de los gastos de su casa cada semana: mitad, poco o nada (mudanza.py)
@@ -312,6 +314,7 @@ POR_DEFECTO = {
     "ropa_olor": "suave",          # la ropa que se mancha y se gasta, y el olor en el sigilo: no, suave o realista (vida_sigue.py)
     "envejecer": "despacio",       # cumplir años: no, despacio o normal (vida_sigue.py)
     "muerte_permanente": False,    # al morir, se lee el testamento y sigue tu heredero; si no hay, acaba la partida (vida_sigue.py)
+    "muerte_permanente_relevo": "preguntar",   # con la muerte permanente, al morir: preguntar (heredero, partida nueva o fin) o seguir directamente con el heredero (vida_sigue.py, 1.8.4)
     "fans_prensa": True,           # con muchos seguidores, fans por la calle y titulares de tus citas en El Muelle (vida_sigue.py)
     # el crimen tiene memoria (1.8.3, crimen_memoria.py y sus módulos)
     "testigos": "momento",         # quien ve un delito: al momento (como antes), corren a denunciar (con unos segundos para alcanzarle) o no denuncian (testigos.py)
@@ -358,6 +361,7 @@ POR_DEFECTO = {
     "niebla_radar": False,         # con niebla, el radar y el escáner alcanzan menos (clima.py)
     "estaciones_ciudad": True,     # las estaciones del año en toda la ciudad: turistas en verano, costa vacía en invierno (clima.py)
     "fiestas_calendario": True,    # las fiestas con fecha de cada localidad (fiestas.py)
+    "nochevieja_plaza": "completa",  # la Nochevieja vivida en la plaza del Ayuntamiento, con los tuyos: completa | corta | no (1.8.4, foro, nochevieja.py)
     "modo_guardar": "libre",       # guardar la partida: libre (de serie), casa (solo durmiendo en casa) o casa_sitios (en casa y en sitios contados) (1.8.3, guardar_escaso.py)
     "hijos_noches": "noches",      # con el contenido para adultos: buscar un bebé se decide en cada noche juntos (noches) o llega solo con los días (aparte) (1.8.3)
     "salidas_hijos": "normal",     # salidas en familia con los hijos: normal, tranquilas (sin sucesos por el camino), movidas o no (1.8.4, issue 96, familia_vida.py)
@@ -470,9 +474,12 @@ OPCIONES = {
     "pareja_se_entera": ["realista", "al_momento", "dificil"],
     "cafeina": ["normal", "suave", "fuerte", "apagado"],
     "venta_casas": ["normal", "barata", "cara", "no"],
+    "inquilinos_trato": ["normal", "tranquilo", "animado", "apagado"],
     "mando_nombres": ["auto", "xbox", "ps", "nintendo", "posicion"],
     "portatil_perdida": ["normal", "a_menudo", "no"],
     "mision_fallida_margen": ["no", "corto", "normal", "largo"],
+    "mision_al_entrar": ["preguntar", "directa", "marcada"],
+    "nochevieja_plaza": ["completa", "corta", "no"],
     "voces_subtitulos": ["no", "otro_idioma", "siempre"],
     "entrada_compatible": ["auto", "si", "no"],
     "musica_igualar": ["no", "suave", "normal", "fuerte"],
@@ -531,6 +538,7 @@ OPCIONES = {
     "estres": ["suave", "fuerte", "no"],
     "ropa_olor": ["suave", "realista", "no"],
     "envejecer": ["despacio", "normal", "no"],
+    "muerte_permanente_relevo": ["preguntar", "heredero"],
     "testigos": ["momento", "corren", "no"],
     "rivales": ["normal", "muchos", "pocos", "nunca"],
     "pruebas_crimen": ["grandes", "todo", "no"],

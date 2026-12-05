@@ -615,6 +615,7 @@ Gracias a todas las personas que han ayudado a mejorar Puerto Bravo desde GitHub
 - [Alejandro Sánchez](https://github.com/sanagui-dj): el mismo aviso de un fallo al abrir el juego que no había ocurrido, con su informe.
 - [jesushumbertoreyes0015](https://github.com/jesushumbertoreyes0015): la propuesta de poder golpear y destrozar vehículos y atacar a la gente de la calle, con sus reacciones y consecuencias.
 - [gobernadordiego181-commits](https://github.com/gobernadordiego181-commits): el ofrecimiento de sonidos de motores para un pack de sonidos.
+- [dhtstudios](https://github.com/dhtstudios): el aviso, con su informe, de que «Lo que traman las bandas» cerraba el juego en la 1.8.3.
 - [anhloc LCBoy](https://github.com/anhlocvu): el aviso de que, en un servidor, el vehículo mejorado en el taller volvía sin sus mejoras al salir y volver a entrar, y aparecía repetido.
 
 ---

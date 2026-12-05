@@ -49,7 +49,11 @@ class Adultos:
         if clave == "personas":                                 # y la gente de la calle con la que te has dado el número (1.7.7)
             contactos = [r["contacto"] for r in self.j.relaciones.values() if isinstance(r.get("contacto"), dict) and r["contacto"].get("id")]
             if contactos:
-                return list(datos) + contactos
+                datos = list(datos) + contactos
+            m = getattr(self.j, "mente", None)
+            fuera = m.get("relevados") if isinstance(m, dict) else None
+            if fuera:                                             # quien siguió tu historia al morir eres tú: ya no está aparte (vida_sigue.py, 1.8.4)
+                return [x for x in datos if x.get("id") not in fuera]
         return datos
 
     def sustancia(self, ident):
