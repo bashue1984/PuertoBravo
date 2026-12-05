@@ -324,7 +324,13 @@ def _instalar(app, bat, confirmado=False):
             pass
         if not app.pruebas:
             pygame.time.wait(4500)
-            A.lanzar_instalador(bat)
+            try:
+                A.lanzar_instalador(bat)
+            except Exception:
+                # El juego sigue abierto si no pudo arrancar el instalador.
+                from . import vozgen
+                vozgen.reanudar_prueba()
+                raise
         app.salir()
 
 
