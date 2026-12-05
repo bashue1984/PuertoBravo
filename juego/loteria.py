@@ -298,7 +298,7 @@ class Loteria(Subsistema):
     def conectar(self, eventos):
         eventos.escuchar("tiempo", self._al_tiempo)
 
-    def _al_tiempo(self, minutos):
+    def _al_tiempo(self, minutos, dt=0.0):
         al_dia(self.p)
 
     def estado_txt(self):

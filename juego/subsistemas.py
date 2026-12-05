@@ -30,7 +30,7 @@ y se añade el módulo a MODULOS, aquí abajo, para que la partida lo cargue.
 """
 
 # Los módulos que traen subsistemas: la partida los importa al empezar, y cada uno se apunta con @registrar.
-MODULOS = ("loteria", "presente_pausa")
+MODULOS = ("loteria", "presente_pausa", "ventanillas", "desarme")
 
 _CLASES = []
 

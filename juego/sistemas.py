@@ -32,6 +32,7 @@ EFECTOS = {
     "antibalas": 100.0,    # neumáticos a prueba de balas: los disparos no te revientan una rueda
     "detector": 50.0,      # detector de radares: avisa de la policía cerca; cada nivel alarga el alcance
     "oculto": 30.0,        # compartimento oculto: lo que llevas puede pasar un cacheo; cada nivel, más difícil de encontrar
+    "tintados": 0.0,       # lunas tintadas: con las ventanillas subidas no se te ve la cara (ventanillas.py, 1.8.5, foro 976)
     # contra el robo del vehículo aparcado (1.8.4, foro): lo que hace cada una está en robo_vehiculos.py
     "alarma": 0.0,         # el ladrón suele salir corriendo; con el segundo nivel, te avisa al móvil
     "inmovilizador": 0.0,  # casi nunca consiguen arrancarlo

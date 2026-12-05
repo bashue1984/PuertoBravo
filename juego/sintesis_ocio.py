@@ -6,7 +6,7 @@ import numpy as np
 
 from .sintesis_base import *  # noqa: F401,F403
 from .sintesis_ciudad import _sonidos_constructor, _sonidos_portatil, _sonidos_golpes_oficios, _sonidos_mundo_cuenta, _sonidos_taller_red, _sonidos_limpieza, _sonidos_defensa, _sonidos_iglesia, _sonidos_ciudad, _sonidos_trabajos_mundo, _sonidos_museo, _sonidos_justicia  # noqa: F401
-from .sintesis_calle import _sonidos_taller, _sonidos_mecanico_mas, _sonidos_tactica, _sonidos_banda, _sonidos_vehiculos_calle, _sonidos_foro_183_policia, _sonidos_investigacion_b, _sonidos_investigacion_a, _sonidos_crimen_memoria, _sonidos_foro_banda, _sonidos_caos, _sonidos_policia_golpes  # noqa: F401
+from .sintesis_calle import _sonidos_taller, _sonidos_mecanico_mas, _sonidos_tactica, _sonidos_banda, _sonidos_vehiculos_calle, _sonidos_foro_183_policia, _sonidos_investigacion_b, _sonidos_investigacion_a, _sonidos_crimen_memoria, _sonidos_foro_banda, _sonidos_caos, _sonidos_policia_golpes, _sonidos_ventanillas  # noqa: F401
 from .sintesis_epocas import _sonidos_rocaviva, _sonidos_new_calder  # noqa: F401
 from .sintesis_vida import _sonidos_vida_protagonista, _sonidos_mejoras_foro, _sonidos_igualdad, _sonidos_familia, _sonidos_mascotas, _sonidos_mudanza, _sonidos_familia_peligro, _sonidos_mente_vida, _sonidos_poder, _sonidos_orientacion_183, _sonidos_aliento_motos, _sonidos_foro_183c, _sonidos_foro_183  # noqa: F401
 from .sintesis_social import _sonidos_trucos, _sonidos_acustica, _sonidos_ocio_mesa, _sonidos_servidor_social, _sonidos_social_foro  # noqa: F401
@@ -398,4 +398,5 @@ def _ocio():
     _sonidos_portatil(S)
     _sonidos_caos(S)                                             # el humo de un motor destrozado (caos.py, 1.8.4, issue 92)
     _sonidos_constructor(S)                                      # la obra, la paleta, la hormigonera y el camión que descarga (constructor.py, 1.8.4, issue 91)
+    _sonidos_ventanillas(S)                                      # las ventanillas que suben y bajan y desarmar (ventanillas.py y desarme.py, 1.8.5, foro 976)
     return S

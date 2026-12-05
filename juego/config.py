@@ -185,6 +185,10 @@ POR_DEFECTO = {
     "robo_vehiculos": "moderado",  # te pueden robar el vehículo aparcado en la calle: moderado | bajo | alto | no (1.8.4, foro, robo_vehiculos.py)
     "robo_vehiculos_recuperar": "mixto",  # al ir a por él: mixto (a veces lo han dejado tirado) | pacifico | duro
     "normas_trafico": False,       # multas y carné por puntos por saltarte semáforos o correr delante de la policía
+    "ventanillas": "realista",     # las ventanillas con Mayúsculas P: realista | sencillo | no (1.8.5, foro 976, ventanillas.py)
+    "ventanillas_amortiguar": "normal",   # con ellas subidas, la calle se oye: no | poco | normal | mucho
+    "desarmar": "normal",          # con los puños, la E le quita el arma a quien te ataca: normal | facil | dificil | no (desarme.py)
+    "atracos_noche": "a_veces",    # de noche, los atracadores llevan a veces armas pesadas: no | a_veces | a_menudo (defensa.py)
     "detector_aviso": "todo",      # el detector de radares del taller: todo | pitido | voz | no (1.8.4, foro, tuneo.py)
     "atascos_salida": "normal",    # salir de un atasco: normal | rapido | paciente | no (1.8.4, foro, atascos.py)
     "defensa_propia": True,        # defenderte de quien te ataca primero no es delito, y los agentes van también a por él
@@ -578,6 +582,10 @@ OPCIONES = {
     "ia_local_arranque": ["normal", "siempre", "al_usar"],
     "sonidos_a_la_vez": ["normal", "reducido", "minimo"],
     "detector_aviso": ["todo", "pitido", "voz", "no"],
+    "ventanillas": ["realista", "sencillo", "no"],
+    "ventanillas_amortiguar": ["no", "poco", "normal", "mucho"],
+    "desarmar": ["normal", "facil", "dificil", "no"],
+    "atracos_noche": ["no", "a_veces", "a_menudo"],
     "atascos_salida": ["normal", "rapido", "paciente", "no"],
     "margen_x": ["amplio", "normal", "estricto"],
 }

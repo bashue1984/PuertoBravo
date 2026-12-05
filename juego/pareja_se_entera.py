@@ -44,6 +44,7 @@ AJ = Ajustes("pareja_se_entera", {
     "frases_pista": [tr("{n} te pregunta dónde estuviste anoche. Lo dice como quien no quiere la cosa, pero te mira fijamente.")],
     "frases_detective_aviso": [tr("Te parece que alguien te sigue desde hace un rato: unos pasos que se paran cuando te paras tú.")],
     "frases_detective_colega": [tr("Ese que te sigue sabe lo que hace: es un detective privado. Alguien quiere saber qué haces.")],
+    "frases_muelle_foto": [tr("Brava Corazón: foto exclusiva de {tu} con {quien}, muy juntos. Y no, no es su pareja.")],
 }, cero=("al_momento_pct", "ver_pct", "conocido_misma_pct", "conocido_otra_pct", "noche_vista", "prensa_pct", "cuenta_pct", "pistas_pct", "pistas_noche",
          "pista_confirma_pct", "sospecha_pista", "sospecha_baja_dia", "detective_pct", "detective_pilla_pct", "detective_pasado_pct", "detective_aviso_pct",
          "ver_metros", "dificil"))
@@ -182,12 +183,24 @@ def descubrir(p, asunto, como):
     r["detective_hasta"] = -1
     if como in ("prensa", "detective"):
         p.son("camara_foto", cat="interfaz", vol=0.6)
+    if como == "prensa":
+        al_muelle(p, asunto)
     elif como in ("cuenta", "pistas"):
         p.son("movil", cat="interfaz", vol=0.6)
     previo = quien_es(AJ.frase("frases_" + como, n=pers["nombre"], quien=asunto.get("quien") or tr("otra persona")))
     j.stats["pillado_pareja"] = j.stats.get("pillado_pareja", 0) + 1
     p.celos_descubre(previo)
     return True
+
+
+def al_muelle(p, asunto):
+    """Foro 976: la foto de la prensa del corazón sale también en El Muelle, con los titulares de tus citas (vida_sigue.py)."""
+    try:
+        c = p.mv()["cotilleos"]
+    except Exception:
+        return
+    c.append({"dia": p.dia, "texto": AJ.frase("frases_muelle_foto", tu=p.j.nombre, quien=asunto.get("quien") or tr("otra persona"))})
+    del c[:-6]
 
 
 # ====================================================================== cada día
@@ -256,7 +269,7 @@ def opciones(lista_p, D):
                     {"realista": tr("realista"), "al_momento": tr("al momento, como antes"), "dificil": tr("difícil de pillar")},
                     tr("Si tienes pareja y haces algo con otra persona: una cita, un beso, un baile, una noche o ir al club. Con realista, que es lo de serie, solo se entera "
                        "si hay forma de enterarse: si te ve, porque está cerca en su sitio, en vuestra casa o va contigo; si te ve alguien que os conoce, más fácil en la "
-                       "localidad donde vive que en otra; si sale en la prensa del corazón, con muchos seguidores en El Muelle; si lo cuenta la persona con la que estuviste; "
+                       "localidad donde vive que en otra; si sale en la prensa del corazón, con muchos seguidores en El Muelle, donde la foto se queda unos días; si lo cuenta la persona con la que estuviste; "
                        "por pistas, como llegar tarde, otro perfume o los mensajes del móvil; o si contrata a un detective privado, que lo hace cuando se fía poco de ti y te "
                        "sigue unos días: a veces notas que te siguen. Cuanta más confianza os tenéis, menos vigila; con poca, o con la sospecha de alguna pista, más. "
                        "Lo que no descubre en unos diez días ya no cuenta, pero puede descubrirlo días después. Con al momento, como antes: a veces se entera en el acto, "

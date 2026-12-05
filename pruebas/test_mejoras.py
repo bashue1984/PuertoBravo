@@ -298,13 +298,17 @@ def test_reasignar_teclas_del_teclado(robot):
     # el menú: elegir función, pulsar tecla, y restablecer
     menus_juego.opciones_teclado(app)
     m = app.pila[-1]
-    m.i = next(k for k, o in enumerate(m.opciones) if ". V:" in o.texto)
+    m.i = next(k for k, o in enumerate(m.opciones) if o.texto == "Todas las teclas, en una sola lista")      # por bloques desde la 1.8.5 (foro 976)
+    robot.tecla(pygame.K_RETURN)
+    todas = app.pila[-1]
+    todas.i = next(k for k, o in enumerate(todas.opciones) if ". V:" in o.texto)
     robot.tecla(pygame.K_RETURN)
     assert isinstance(app.pila[-1], teclado.Captura)
     robot.tecla(pygame.K_F12)                                               # reservada: avisa y sigue esperando
     assert isinstance(app.pila[-1], teclado.Captura)
     robot.tecla(pygame.K_g)
-    assert app.pila[-1] is m and teclado.tecla_de(cfg, pygame.K_v) == pygame.K_g and teclado.tecla_de(cfg, pygame.K_g) == pygame.K_v
+    assert app.pila[-1] is todas and teclado.tecla_de(cfg, pygame.K_v) == pygame.K_g and teclado.tecla_de(cfg, pygame.K_g) == pygame.K_v
+    app.cerrar(todas)
     m.refrescar(False)
     m.i = next(k for k, o in enumerate(m.opciones) if o.texto == "Restablecer las teclas originales")
     robot.tecla(pygame.K_RETURN)

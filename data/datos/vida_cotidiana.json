@@ -1,5 +1,5 @@
 {
-  "nota": "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1).",
+  "nota": "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1). Desde la 1.8.5 (foro 976), las ventanillas del vehículo (juego/ventanillas.py) y desarmar con los puños (juego/desarme.py).",
   "pareja_se_entera": [
     {
       "id": "general",
@@ -64,6 +64,10 @@
       ],
       "frases_detective_colega": [
         "Ese que te sigue sabe lo que hace: es un detective privado. Alguien quiere saber qué haces."
+      ],
+      "frases_muelle_foto": [
+        "Brava Corazón: foto exclusiva de {tu} con {quien}, muy juntos. Y no, no es su pareja.",
+        "El Muelle arde: alguien ha cazado a {tu} con {quien}. La foto ya corre por toda la ciudad."
       ]
     }
   ],
@@ -131,6 +135,114 @@
       ],
       "frases_mudanza_pareja": [
         "{n} y tú os mudáis a {otra}."
+      ]
+    }
+  ],
+  "ventanillas": [
+    {
+      "id": "general",
+      "banda_ve_tintado": 7,
+      "exige_metros": 16,
+      "exige_kmh": 25,
+      "exige_pct": 40,
+      "exige_segundos": 8,
+      "exige_espera": 120,
+      "exige_radio_fuego": 45,
+      "exige_pesada_pct": 35,
+      "control_cada": 150,
+      "control_pct": 6,
+      "control_segundos": 15,
+      "control_delito": 2,
+      "hablar_kmh": 4,
+      "escucha_cada": 45,
+      "escucha_pct": 35,
+      "escucha_metros": 9,
+      "amortiguar_poco": 0.4,
+      "amortiguar_normal": 0.7,
+      "amortiguar_mucho": 1,
+      "armas_pesadas": [
+        "subfusil",
+        "fusil",
+        "escopeta_combate"
+      ],
+      "frases_baja": [
+        "Bajas las ventanillas."
+      ],
+      "frases_sube": [
+        "Subes las ventanillas."
+      ],
+      "frases_sin": [
+        "Este vehículo no tiene ventanillas que subir o bajar."
+      ],
+      "frases_exige": [
+        "Un pandillero de {banda} se te planta delante y golpea el capó: «¡Baja la ventanilla, que te veamos la cara!»",
+        "Dos de {banda} te cortan el paso. Uno se agacha junto al cristal: «Esto es nuestro. Baja la ventanilla o lo lamentas.»"
+      ],
+      "frases_exige_ok": [
+        "Bajas la ventanilla. Te miran de arriba abajo, se miran entre ellos y se apartan: puedes pasar."
+      ],
+      "frases_exige_fuego": [
+        "No bajas la ventanilla. «¡Son de los otros!», grita uno. ¡Abren fuego contra el coche!"
+      ],
+      "frases_exige_pesada": [
+        "Uno de ellos saca {arma}."
+      ],
+      "frases_control": [
+        "Control policial. Un agente da con los nudillos en el cristal: «Detenga el vehículo y baje la ventanilla, por favor.»"
+      ],
+      "frases_control_ok": [
+        "El agente mira tu cara y tus papeles. «Todo en orden. Puede seguir.»"
+      ],
+      "frases_control_sin_carne": [
+        "El agente mira tus papeles: no tienes carné."
+      ],
+      "frases_control_huye": [
+        "Te saltas el control policial. El agente da el aviso por radio."
+      ],
+      "frases_escucha": [
+        "Por la ventanilla oyes a los de al lado: «{texto}»"
+      ],
+      "frases_hablar_lejos": [
+        "Junto al coche no hay nadie con quien hablar."
+      ]
+    }
+  ],
+  "desarme": [
+    {
+      "id": "general",
+      "alcance": 2.4,
+      "base_pct": 35,
+      "fuerza_pct": 40,
+      "combate_pct": 3,
+      "combates_max": 10,
+      "gas_pct": 35,
+      "ebrio_pct": 10,
+      "banda_pct": 10,
+      "blanca_pct": 10,
+      "facil": 1.5,
+      "dificil": 0.6,
+      "minimo_pct": 5,
+      "maximo_pct": 90,
+      "huye_pct": 55,
+      "fallo_dano": 8,
+      "fallo_blanca": 1.8,
+      "espera": 1.5,
+      "frases_ok": [
+        "Le agarras la muñeca, se la retuerces y le quitas {arma}. Ahora es tuya.",
+        "Un golpe seco en el brazo y {arma} cae al suelo. La recoges antes que él."
+      ],
+      "frases_huye": [
+        "{nombre} se queda sin nada en las manos y echa a correr."
+      ],
+      "frases_fallo": [
+        "Intentas quitarle el arma, pero se zafa y te devuelve el golpe.",
+        "Te lanzas a por el arma y fallas: {nombre} se aparta y te alcanza."
+      ],
+      "frases_nadie": [
+        "Nadie a tu alcance lleva un arma que quitarle."
+      ],
+      "frases_espera": [
+        "Todavía estás recuperando el equilibrio."
       ]
     }
   ]

@@ -114,7 +114,7 @@ ACCIONES = {
     "mapa": (tr("explorador de mapa"), K.K_F9, 0, False),
     "pausa": (tr("menú de pausa"), K.K_ESCAPE, 0, False),
     "ayuda": (tr("ayuda de teclas y botones"), K.K_F1, 0, False),
-    "atracar": (tr("atracar a un peatón"), K.K_e, 0, False),
+    "atracar": (tr("atracar a un peatón con un arma, o con los puños, quitarle el arma a quien te ataca"), K.K_e, 0, False),
     "gritar": ("gritar", K.K_h, 0, False),
     "acelerar": ("acelerar", K.K_UP, 0, True),
     "frenar": (tr("frenar y marcha atrás"), K.K_DOWN, 0, True),
@@ -144,8 +144,53 @@ ACCIONES = {
     "rendirse": (tr("rendirte ante la policía: levantar las manos"), K.K_h, S, False),
     "nitro": (tr("nitro: un empujón corto, si tu vehículo lo lleva"), K.K_s, 0, False),
     "paracaidas": (tr("paracaídas: saltar del aparato en vuelo o abrirlo en caída libre"), K.K_s, S, False),
+    "ventanillas": (tr("subir o bajar las ventanillas del vehículo"), K.K_p, S, False),
     "menu_acciones": (tr("menú de acciones: todo lo que no tiene botón propio, como dar el alto, gritar, atracar, cubrirte, el tiempo lento, los canales de rol o tu perro"), None, 0, False),
 }
+# Las acciones por bloques (1.8.5, foro 976): al elegir qué hace un botón, primero el bloque y luego la acción, con su F1.
+CATEGORIAS = (
+    (tr("Moverse y vehículos"), tr("Subir y bajar, acelerar, frenar, el motor, el nitro, las ventanillas, la radio y el piloto del GPS."),
+     ("vehiculo", "acelerar", "frenar", "freno_mano", "motor", "nitro", "ventanillas", "media_vuelta", "agacharse", "crucero", "claxon", "radio", "radio_off",
+      "walkman", "piloto", "piloto_estilo", "paseo", "velocidad", "estado_vehiculo", "paracaidas", "trabajo", "especial")),
+    (tr("Armas y combate"), tr("Atacar, fijar, recargar, cambiar de arma, curarte, desarmar, atracar, gritar y rendirte."),
+     ("atacar", "fijar", "estado_fijado", "recargar", "arma_sig", "arma_ant", "armas", "botiquin", "atracar", "gritar", "disparar_veh", "rendirse")),
+    (tr("Saber dónde estás y qué hay"), tr("Dónde estás, tu estado, el radar, la hora, el rumbo, el cruce y tus necesidades."),
+     ("donde", "estado", "radar_sig", "radar_ant", "describir", "rumbo", "hora", "cruce", "necesidades")),
+    (tr("Destinos y GPS"), tr("El GPS, el objetivo, la lista de lugares, el explorador de mapa y dónde está tu vehículo."),
+     ("gps", "quitar_gps", "baliza_radar", "objetivo", "lugares", "mapa", "mi_vehiculo")),
+    (tr("Gente, móvil y menús"), tr("Interactuar, hablar, el móvil, el portátil, la pausa, la ayuda y el menú de acciones."),
+     ("interactuar", "hablar", "mirar_jugador", "movil", "portatil", "pausa", "ayuda", "menu_acciones", "nada")),
+)
+
+
+def por_categorias():
+    """[(título, explicación, [acciones])], con un último bloque para las que no estén en ninguno."""
+    vistas, r = set(), []
+    for titulo, que, ids in CATEGORIAS:
+        dentro = [a for a in ids if a in ACCIONES and a not in vistas]
+        vistas.update(dentro)
+        r.append((titulo, que, dentro))
+    resto = [a for a in ACCIONES if a not in vistas]
+    if resto:
+        r.append((tr("Otras acciones"), tr("Las que no encajan en ningún otro bloque."), resto))
+    return r
+
+
+def ayuda_accion(a):
+    """La explicación de una acción para F1: la de su tecla en la ayuda del juego si la hay, o la suya."""
+    que, tecla, mod, _ = ACCIONES.get(a, ACCIONES["nada"])
+    try:
+        from . import ayuda, teclado
+        if tecla is not None and not mod:
+            for ctx in ("general", "pie", "coche"):
+                for etiqueta, texto in ayuda.TECLAS[ctx]:
+                    if teclado._codigo(etiqueta) == tecla:
+                        return texto[:1].upper() + texto[1:] + "."
+    except Exception:
+        pass
+    return que[:1].upper() + que[1:] + "."
+
+
 # El botón que, mantenido, convierte a los demás en una segunda función: Vista en Xbox, Crear o Share en PlayStation.
 # Pulsado y soltado solo, hace lo suyo (de serie, abrir el móvil).
 COMBINAR = "back"
@@ -228,7 +273,8 @@ MENU_ACCIONES = [
      tr("Con tu banda y tus guardaespaldas, órdenes: cubrirte, disparar, no disparar, esperar o venir contigo, o la policía; con quien te acompaña, la conversación de siempre. "
         "Jugando con amigos o en un servidor y sin nadie tuyo cerca, dice la ropa del jugador más cercano y su ficha si la ha escrito."), False),
     (tr("Sacar a otro jugador de su vehículo"), K.K_f, S, "pie", "servidor", tr("En un servidor: tiene que ir despacio y estar a tu lado."), False),
-    (tr("Atracar al peatón que tienes al lado"), K.K_e, 0, "pie", None, tr("Con un arma en la mano."), False),
+    (tr("Atracar al peatón que tienes al lado, o desarmar a quien te ataca"), K.K_e, 0, "pie", None,
+     tr("Con un arma en la mano, atracas al peatón de al lado. Con los puños, intentas quitarle el arma a quien te ataca, si está cerca."), False),
     (tr("Ponerte a cubierto, o salir"), K.K_x, S, "pie", None, tr("Tras una pared o un vehículo parado. A cubierto te alcanzan mucho menos; si te mueves, sales."), False),
     (tr("Tiempo lento: ponerlo o quitarlo"), K.K_BACKSPACE, 0, "ambos", None, tr("Todo va más despacio mientras te quede concentración."), False),
     (tr("Fijar a cualquiera, no solo a los enemigos"), K.K_q, S, "ambos", None, tr("Recorre a todos los que hay cerca, también a quien no te ha atacado."), False),
@@ -251,6 +297,8 @@ MENU_ACCIONES = [
     (tr("Hablar y dar órdenes a quien va contigo en el vehículo"), K.K_j, S, "coche", None,
      tr("Con tu pareja o quien te acompaña, la conversación de siempre; con tu banda y tus guardaespaldas, órdenes: cubrirte, disparar por la ventanilla, no disparar, agacharse, bajarse a esperar o la policía."), False),
     (tr("Estado del vehículo"), K.K_w, S, "coche", None, tr("Cómo está el vehículo en el que vas: su estado, sus mejoras, el combustible y las averías."), False),
+    (tr("Subir o bajar las ventanillas"), K.K_p, S, "coche", "ventanillas",
+     tr("Cerradas, oyes menos la calle y, con los cristales tintados, cuesta más reconocerte. Bajadas, puedes hablar con quien está junto al coche."), False),
     (tr("Pescar en el mar, o sirena en vehículos de emergencias"), K.K_p, 0, "ambos", "mar_o_sirena", tr("Cuando oigas que pican, tira del sedal con el botón de atacar o el de interactuar."), False),
     (tr("Objetivo de la misión o del trabajo"), K.K_o, 0, "ambos", None, tr("Dice primero dónde está y hacia dónde va. Si el objetivo se mueve o corre el tiempo, dos pulsaciones seguidas leen la explicación entera."), False),
     (tr("Volver al objetivo de la misión: GPS y radar"), K.K_o, S, "ambos", None, tr("Deja cualquier desvío, marca en el GPS lo que pide la misión o el trabajo y, si está cerca, lo deja elegido en el radar."), False),
@@ -319,6 +367,9 @@ def _condicion(p, cual):
         return not p.modo_asistido()
     if cual == "paracaidas":
         return bool(getattr(p, "caida", None)) or (bool(j.veh and j.veh.modelo.get("vuela")) and j.paracaidas > 0)
+    if cual == "ventanillas":
+        from . import ventanillas
+        return ventanillas.tiene(p)
     if cual == "mar_o_sirena":
         return p.mundo.tipo == "mar" or bool(j.veh and j.veh.modelo.get("sirena"))
     return True

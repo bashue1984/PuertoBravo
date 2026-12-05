@@ -1738,6 +1738,8 @@ from . import esquema_portatil  # noqa: E402  (1.8.4: el ordenador portátil: n�
 esquema_portatil.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_vida_cotidiana  # noqa: E402  (1.8.4, foro: cómo se entera tu pareja, el café contra el sueño y vender una casa)
 esquema_vida_cotidiana.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_ventanillas  # noqa: E402  (1.8.5, foro 976: las ventanillas del vehículo y desarmar con los puños)
+esquema_ventanillas.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_inquilinos  # noqa: E402  (1.8.4, foro: el trato con tus inquilinos: confianza, favores, formas de ser, perfiles y sucesos al llamar)
 esquema_inquilinos.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_alcaldia  # noqa: E402  (1.8.4, issue 87: ser alcalde o alcaldesa: localidades, grupos, promesas, presupuesto, ordenanzas, obras, crisis, asuntos, corrupción y prensa)

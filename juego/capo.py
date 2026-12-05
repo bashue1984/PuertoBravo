@@ -456,6 +456,8 @@ class Capo:
         from .entidades import Persona
         app, j = self.app, self.j
         quita = int(j.dinero * AJ("atraco_calle_pct") / 100.0)
+        from . import defensa
+        arma, pesada = defensa.arma_atracador(self, ["navaja"])  # de noche, a veces un arma pesada (1.8.5, foro 976)
         self.son("amartillar", cat="interfaz", vol=0.7)
 
         def dar():
@@ -469,15 +471,15 @@ class Capo:
             app.cerrar(m)
             x, y = self.pos()
             q = Persona("enemigo", *self.mundo.punto_libre(x + 2, y))
-            q.nombre, q.arma, q.hostil, q.estado, q.salud = tr("Atracador"), "navaja", True, "ataca", 60.0
+            q.nombre, q.arma, q.hostil, q.estado, q.salud = tr("Atracador"), arma, True, "ataca", 60.0
             self.personas.append(q)
-            self.decir(tr("Le plantas cara. Saca la navaja."), True)
+            self.decir(tr("Le plantas cara. Saca la navaja.") if not pesada else tr("Le plantas cara. Te apunta con el arma."), True)
 
         def rociar():
             app.cerrar(m)
             x, y = self.pos()
             q = Persona("enemigo", *self.mundo.punto_libre(x + 1.5, y))
-            q.nombre, q.arma, q.hostil, q.estado, q.salud = tr("Atracador"), "navaja", True, "ataca", 60.0
+            q.nombre, q.arma, q.hostil, q.estado, q.salud = tr("Atracador"), arma, True, "ataca", 60.0
             q.agresor = q.huye_gas = True                        # te estaba atracando: defenderte no es delito
             self.personas.append(q)
             self.rociar_a(q, self.armas_d.get(self.espray()))
@@ -489,11 +491,12 @@ class Capo:
             else:
                 j.dinero -= quita
                 self.decir(tr('Te alcanza y te quita {quita} euros.').format(quita=(quita)), True)
-        m = Menu(app, AJ.frase("frases_atraco_calle"), [Opcion(tr('Darle lo que llevas: pierdes {quita} euros').format(quita=(quita)), dar,
+        m = Menu(app, AJ.frase("frases_atraco_calle") + (" " + defensa.frase_pesada(self, arma) if pesada else ""), [Opcion(tr('Darle lo que llevas: pierdes {quita} euros').format(quita=(quita)), dar,
                                                                 ayuda=tr("Se va sin hacerte daño. Solo pierdes una parte de lo que llevas encima, y te baja el ánimo. Lo del banco y lo de casa no lo toca.")),
                                                          ] + ([Opcion(tr("Rociarle con el gas pimienta"), rociar,
                                                                       ayuda=tr("Le das en la cara: tose, no ve y durante unos segundos no puede hacerte nada. Casi siempre se va. Defenderte así no es delito."))]
                                                               if self.espray() and self.cargas_espray() > 0 else []) + [
-                                                         Opcion(tr("Plantarle cara"), plantar, ayuda=tr("Saca la navaja y te ataca: tienes que pelear con él. No pierdes nada si le ganas.")),
+                                                         Opcion(tr("Plantarle cara"), plantar, ayuda=tr("Saca la navaja y te ataca: tienes que pelear con él. No pierdes nada si le ganas.") if not pesada
+                                                                else tr("Lleva un arma pesada: te va a disparar. Con los puños, a su lado, la E intenta quitársela. No pierdes nada si le ganas.")),
                                                          Opcion(tr("Echar a correr"), correr, ayuda=tr("La mitad de las veces le dejas atrás; si te alcanza, te quita lo mismo que si se lo hubieras dado."))], escapable=False)
         app.abrir(m)

@@ -19,7 +19,7 @@ li { margin-bottom: .3em; }
 <h2>1. Dónde está cada cosa</h2>
 <ul>
 <li><code>data\sonidos</code>: todos los efectos de sonido, repartidos en subcarpetas.</li>
-<li><code>data\sonidos\por_defecto</code>: los sonidos de serie, un archivo por sonido. Son 801 archivos. Si falta alguno o lo borras, el juego lo vuelve a crear.</li>
+<li><code>data\sonidos\por_defecto</code>: los sonidos de serie, un archivo por sonido. Son 804 archivos. Si falta alguno o lo borras, el juego lo vuelve a crear.</li>
 <li><code>data\radio</code>: la música de las emisoras, un archivo por emisora.</li>
 <li><code>data\radio\mi_musica</code>: tu propia emisora. Copia aquí las canciones que quieras.</li>
 <li><code>data\musica</code>: la música de ambiente, con una carpeta por situación y varias piezas en cada una.</li>
@@ -55,7 +55,7 @@ li { margin-bottom: .3em; }
 <p>Cada grabación viene a un volumen distinto. Para que eso no estropee el equilibrio del juego, al cargar un sonido que has cambiado el juego lo lleva al mismo nivel que tenía el original: mide el tramo más fuerte de tu archivo, lo compara con el del sonido original y lo sube o lo baja lo que haga falta, sin dejar que sature. Así unos pasos no pueden quedar más fuertes que un disparo, ni una baliza inaudible. Se puede desactivar en Opciones, Sonido y música, Igualar el volumen de los sonidos cambiados.</p>
 <p>Si aun así un sonido concreto te parece fuerte o flojo, ve a Opciones, Sonido y música, Ajustar el volumen de cada sonido. Están todos, por los mismos grupos que la lista del final de este documento: Intro lo hace sonar y las flechas izquierda y derecha lo bajan o lo suben, del 30 al 200 por ciento. Buscar un sonido lo encuentra por una palabra de su nombre, sin tener que saber en qué grupo está. El menú dice cuántos sonidos tienes cambiados, en total y en cada grupo, y deja devolver a su volumen de serie uno solo, un grupo entero o todos. El ajuste se guarda con tus opciones y va por el nombre del archivo, así que no se pierde al actualizar el juego.</p>
 <h3>Escuchar cualquier sonido dentro del juego</h3>
-<p>En el menú principal y en el de pausa, Aprender los sonidos tiene los 801 sonidos del juego: primero el grupo Los más importantes, después Buscar un sonido y después todos, por los mismos grupos que la lista del final de este documento y en el mismo orden. Entra en un grupo y pulsa Intro sobre un sonido: el juego dice cómo se llama y qué significa, y lo hace sonar a él solo, con el pack que tengas puesto. Con Buscar un sonido escribes una palabra, por ejemplo sirena, y salen todos los que la tienen en el nombre o en la explicación, con tildes o sin ellas. Sirve para comprobar cómo ha quedado una grabación tuya sin tener que provocar el sonido jugando.</p>
+<p>En el menú principal y en el de pausa, Aprender los sonidos tiene los 804 sonidos del juego: primero el grupo Los más importantes, después Buscar un sonido y después todos, por los mismos grupos que la lista del final de este documento y en el mismo orden. Entra en un grupo y pulsa Intro sobre un sonido: el juego dice cómo se llama y qué significa, y lo hace sonar a él solo, con el pack que tengas puesto. Con Buscar un sonido escribes una palabra, por ejemplo sirena, y salen todos los que la tienen en el nombre o en la explicación, con tildes o sin ellas. Sirve para comprobar cómo ha quedado una grabación tuya sin tener que provocar el sonido jugando.</p>
 
 <h2>3. Packs de sonidos</h2>
 <p>Un pack es una carpeta con archivos que se llaman igual que los sonidos del juego. Los packs van dentro de <code>data\sonidos</code>, cada uno en su subcarpeta, al lado de <code>por_defecto</code>, y se eligen dentro del juego en Opciones, Sonido y música, Pack de sonidos, con las flechas izquierda y derecha. El cambio se oye al momento y no toca tus archivos de <code>data\sonidos\por_defecto</code>: para volver atrás, elige «por defecto».</p>
@@ -64,7 +64,7 @@ li { margin-bottom: .3em; }
 <li>El volumen de cada sonido del pack se iguala al del original, como se explica arriba.</li>
 <li>Los packs que vienen con el juego traen exactamente los mismos archivos que <code>por_defecto</code>, con los mismos nombres: ni uno más ni uno menos. Sus grabaciones son de dominio público (licencia CC0) y salen de kenney.nl, opengameart.org, freesound.org y bigsoundbank.com.</li>
 <li>Los tonos de los canales de rol (<code>chat_personaje</code>, <code>chat_fuera</code> y <code>chat_accion</code>) y el de la espera al servidor (<code>espera_servidor</code>) son en todos los packs los de serie, a propósito: son un código de tonos y conviene que suenen siempre igual.</li>
-<li>De serie vienen instalados los packs «Alternativo», con 801 sonidos, «Envolvente», con 801 sonidos, «Realista», con 801 sonidos, «Retro», con 801 sonidos. Cada uno trae todos los sonidos del juego: sustituyen por grabaciones de dominio público todo lo que no es orientación, y conservan el original en los sonidos de orientación: balizas, tonos, semáforos, radar, localizadores y sonidos de los lugares. El archivo <code>CREDITOS.txt</code> de cada pack dice de dónde sale cada sonido y cuáles son originales.</li>
+<li>De serie vienen instalados los packs «Alternativo», con 804 sonidos, «Envolvente», con 804 sonidos, «Realista», con 804 sonidos, «Retro», con 804 sonidos. Cada uno trae todos los sonidos del juego: sustituyen por grabaciones de dominio público todo lo que no es orientación, y conservan el original en los sonidos de orientación: balizas, tonos, semáforos, radar, localizadores y sonidos de los lugares. El archivo <code>CREDITOS.txt</code> de cada pack dice de dónde sale cada sonido y cuáles son originales.</li>
 </ul>
 <h3>Packs normales y extendidos</h3>
 <p>Al elegir un pack en Opciones, el juego dice qué clase de pack es. Un pack normal trae sonidos del juego con su mismo nombre. Un pack extendido trae además sonidos que el juego solo usa si el pack los tiene:</p>
@@ -143,11 +143,11 @@ li { margin-bottom: .3em; }
 <li>Sonidos de los lugares: 40 sonidos.</li>
 <li>Moverse a pie y nadar: 27 sonidos.</li>
 <li>Vehículos y conducción: 33 sonidos.</li>
-<li>Averías, taller, gasolina y robo de vehículos: 13 sonidos.</li>
+<li>Averías, taller, gasolina y robo de vehículos: 15 sonidos.</li>
 <li>Barcos, helicópteros, tren, tranvía y avión: 25 sonidos.</li>
 <li>Tuneo, saltos, paracaídas y buceo: 27 sonidos.</li>
 <li>Armas, el disparo de cada una: 16 sonidos.</li>
-<li>Combate, puntería y heridas: 31 sonidos.</li>
+<li>Combate, puntería y heridas: 32 sonidos.</li>
 <li>Policía y emergencias: 34 sonidos.</li>
 <li>Gente de la calle y animales: 21 sonidos.</li>
 <li>Casa, cocina y comida: 25 sonidos.</li>
@@ -328,21 +328,23 @@ li { margin-bottom: .3em; }
 <li><code>crucero_soltar</code>: Velocidad fija quitada. Un clic y dos pitidos que bajan: la velocidad vuelve a ser libre. También cuando paras una ráfaga de disparos con una pulsación. Dura 0,50 segundos.</li>
 </ul>
 <h3>Averías, taller, gasolina y robo de vehículos</h3>
-<p>13 sonidos. Lo que le pasa a un vehículo cuando no lo estás conduciendo sin más.</p>
+<p>15 sonidos. Lo que le pasa a un vehículo cuando no lo estás conduciendo sin más.</p>
 <ul>
 <li><code>alarma</code>: Alarma de coche. Ha saltado la alarma de un vehículo o de un local. Se reproduce en bucle. Dura 1,00 segundos.</li>
+<li><code>ventanilla_baja</code>: Bajar las ventanillas. Con Mayúsculas P, al volante: el motor del elevalunas y el cristal que baja hasta su tope. Dura 1,85 segundos.</li>
 <li><code>cristal</code>: Cristales rotos. Se rompe un cristal: una ventanilla o un escaparate. Dura 0,70 segundos.</li>
 <li><code>coche_calado</code>: El coche se cala en el agua. El motor tose cada vez más despacio y se para con un chapoteo: con la gota fría, el agua te ha calado el coche. Arráncalo otra vez. Dura 1,60 segundos.</li>
 <li><code>fuego</code>: Fuego. Un vehículo o un edificio está ardiendo. Si es un vehículo, va a explotar: aléjate. Se reproduce en bucle. Dura 1,94 segundos.</li>
 <li><code>ganzua</code>: Ganzúa. Estás forzando la cerradura de un vehículo. Se reproduce en bucle. Dura 1,00 segundos.</li>
 <li><code>cadenas_grua</code>: Las cadenas de la grúa. Eslabones que golpean y el gancho que encaja: enganchas o sueltas un coche con tu grúa. Dura 1,30 segundos.</li>
-<li><code>ventanilla</code>: Mirar por la ventanilla. Miras dentro de un coche aparcado con Mayúsculas I: dos toques de nudillo en el cristal y las manos que se apoyan. Dura 0,70 segundos.</li>
+<li><code>ventanilla</code>: Mirar por la ventanilla. Miras dentro de un coche aparcado con Mayúsculas I: dos toques de nudillo en el cristal y las manos que se apoyan. También el agente de un control policial que llama al cristal. Dura 0,70 segundos.</li>
 <li><code>pinchazo</code>: Pinchazo. Revienta una rueda y se escapa el aire: el vehículo tira hacia un lado. Dura 1,30 segundos.</li>
 <li><code>pintura</code>: Pintar el vehículo. Te pintan el vehículo en un taller: la policía deja de reconocerlo. Dura 1,20 segundos.</li>
 <li><code>reserva</code>: Poco combustible. Aviso de que al vehículo le queda poco combustible: busca una gasolinera. Dura 0,62 segundos.</li>
 <li><code>reparar</code>: Reparación en el taller. Te reparan el vehículo en un taller. Dura 0,75 segundos.</li>
 <li><code>repostar</code>: Repostar. El surtidor está llenando el depósito. Dura 1,60 segundos.</li>
 <li><code>motor_seco</code>: Sin combustible. El motor tose y se para: te has quedado sin combustible. Se reproduce en bucle. Dura 0,69 segundos.</li>
+<li><code>ventanilla_sube</code>: Subir las ventanillas. Con Mayúsculas P, al volante: el elevalunas que se esfuerza un poco más, el cristal que sube y la goma que sella. Dura 1,85 segundos.</li>
 </ul>
 <h3>Barcos, helicópteros, tren, tranvía y avión</h3>
 <p>25 sonidos. El tren, el tranvía y la cabina del avión suenan en bucle, igual que los motores.</p>
@@ -425,7 +427,7 @@ li { margin-bottom: .3em; }
 <li><code>lanzar</code>: Lanzamiento. Alguien lanza una granada o un cóctel molotov, o dispara una ballesta. Dura 0,30 segundos.</li>
 </ul>
 <h3>Combate, puntería y heridas</h3>
-<p>31 sonidos. Recargas, impactos, golpes, los tonos de la puntería y lo que se oye cuando hieren a alguien.</p>
+<p>32 sonidos. Recargas, impactos, golpes, los tonos de la puntería y lo que se oye cuando hieren a alguien.</p>
 <ul>
 <li><code>alarma_robo</code>: Alarma del robo vigilado. Dos silbatazos y un timbre: has cogido lo que vigilaban y los vigilantes van a por ti. Dales esquinazo o acaba con ellos. Dura 2,40 segundos.</li>
 <li><code>muerte_npc</code>: Alguien cae. Alguien cae abatido. Dura 0,70 segundos.</li>
@@ -448,6 +450,7 @@ li { margin-bottom: .3em; }
 <li><code>recoger_municion</code>: Munición recogida. Recoges munición o un arma que ha soltado un enemigo caído: un cargador que entra y el cerrojo. Dura 0,50 segundos.</li>
 <li><code>dolor_npc</code>: Quejido de un hombre. Has herido a un hombre. Dura 0,28 segundos.</li>
 <li><code>dolor_mujer</code>: Quejido de una mujer. Has herido a una mujer. Dura 0,30 segundos.</li>
+<li><code>desarme</code>: Quitarle el arma a alguien. Con los puños y la E: el forcejeo, dos golpes secos en la muñeca y el arma que cambia de manos. Dura 1,20 segundos.</li>
 <li><code>recarga</code>: Recarga. Recargas el arma. Dura 0,70 segundos.</li>
 <li><code>sin_balas</code>: Sin balas. Aprietas el gatillo y el arma está vacía: recarga o cambia de arma. Dura 0,04 segundos.</li>
 <li><code>navaja</code>: Tajo de navaja. Un tajo de navaja, de machete o de katana. Dura 0,12 segundos.</li>

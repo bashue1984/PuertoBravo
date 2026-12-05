@@ -564,6 +564,7 @@ def opciones(app, abrir=True, construir=False):
                   "como los rivales, aunque lo tengas en modo normal; lo dice al empezar. Con no, en las carreras también manda el modo que elijas con Mayúsculas Y, "
                   "y en normal o con prisa para en los semáforos, aunque así es más fácil perder. Fuera de las carreras manda siempre tu modo, también en las misiones contra el reloj."),
                   depende="piloto_gps"),
+            *__import__("juego.ventanillas", fromlist=["x"]).opciones(lista_p, D),      # las ventanillas (1.8.5, foro 976)
             lista_p("detector_aviso", tr("El detector de radares avisa"),
                     {"todo": tr("con pitido y voz"), "pitido": tr("solo con el pitido"), "voz": tr("solo con la voz"), "no": tr("no, apagado")},
                     tr("El detector de radares es una mejora del taller: con el vehículo en marcha, si hay policía cerca, pita más rápido y más agudo cuanto más cerca está, "
@@ -763,12 +764,14 @@ def opciones(app, abrir=True, construir=False):
                   "Además de comer fuera o pedir a domicilio, puedes hacer la compra en las tiendas de comida, guardarla en la cocina de tu casa y cocinar: es lo que más alimenta y lo más barato.")),
             *__import__("juego.cafeina", fromlist=["x"]).opciones(lista_p, D),      # el café y las bebidas energéticas contra el sueño (1.8.4, foro)
             *__import__("juego.caos", fromlist=["x"]).opciones(lista_p, si_no, D),      # atacar a la gente y destrozar vehículos, con consecuencias (1.8.4, issue 92)
+            *__import__("juego.desarme", fromlist=["x"]).opciones(lista_p, D),      # desarmar con los puños (1.8.5, foro 976)
         ], tr("Dificultad, puntería y asistencias.")),
         seccion(tr("La calle: gente, policía y bandas"), [
             si_no("sucesos", tr("Sucesos callejeros al azar"), tr("Atracos, pandilleros y maletines perdidos que aparecen de vez en cuando por la calle.")),
             dep.marcar(Opcion(tr("Qué sucesos callejeros salen"), lambda: menu_sucesos(app),
                               ayuda=tr("Cada suceso, del juego y de tus mods, con sí o no: por ejemplo, los maletines sí y los atracos no. Algunas localidades solo admiten unos cuantos.")),
                        None, tr("Qué sucesos callejeros salen"), "sucesos"),
+            *__import__("juego.defensa", fromlist=["x"]).opciones(lista_p, D),      # de noche, armas pesadas (1.8.5, foro 976)
             si_no("defensa_propia", tr("Defensa propia: defenderte de quien te ataca primero no es delito"),
                   tr("Con sí, si un atracador, un pandillero o cualquiera te ataca sin que tú le hayas tocado antes, dispararle o tumbarle no cuenta como delito, ni tampoco parar a los de un suceso callejero. "
                   "Además, si hay agentes cerca o llega una patrulla, van también a por él y no solo a por ti. No vale para los enemigos de las misiones ni para quien has atacado tú primero, "

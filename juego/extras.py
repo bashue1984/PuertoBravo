@@ -99,6 +99,8 @@ class Extras:
         j = self.j
         if j.veh:
             return
+        if self.sis.desarme.intentar():                          # con los puños, quitarle el arma a quien te ataca (desarme.py, foro 976)
+            return
         if self.sv_atracar_cerca():                              # en un servidor: el que tienes al lado es otro jugador
             return
         cerca = self.truco_atracables(4.5)                       # con el truco, a quien elijas (trucos.py)

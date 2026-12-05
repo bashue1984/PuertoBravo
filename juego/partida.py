@@ -1156,7 +1156,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.tirar_pesca()
             elif not j.veh:         # al volante, Espacio es el freno de mano (tecla mantenida)
                 self.pulsar_disparo()                            # con la opción, una pulsación empieza o para la ráfaga (ayudas_juego.py)
-        elif k == pygame.K_p:
+        elif k == pygame.K_p and not (mayus and self.sis.ventanillas.tecla()):     # Mayúsculas P, las ventanillas (ventanillas.py)
             if self.mundo.tipo == "mar":
                 self.empezar_pesca()
             elif j.veh and j.veh.modelo.get("sirena"):
@@ -2569,7 +2569,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.reloj += minutos
         self.pasar_necesidades(minutos)
         self.pasar_perro(minutos)
-        self.eventos.emitir("tiempo", minutos=minutos)           # la lotería y lo que escuche (eventos.py, issue 102)
+        self.eventos.emitir("tiempo", minutos=minutos, dt=dt)    # la lotería, las ventanillas y lo que escuche (eventos.py)
         if self.en_servidor:
             self.reloj = min(self.reloj, 1439.9)                 # en un servidor, el día lo cambia el servidor para todos a la vez
         elif self.reloj >= 1440:
@@ -2839,7 +2839,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.noche_canal.parar()
             self.noche_canal = None
         veh = self.j.veh
-        cabina = veh and not dos_ruedas(veh.modelo) and not veh.modelo.get("barco") and veh.modelo["id"] != "descapotable"
+        cabina = veh and not dos_ruedas(veh.modelo) and not veh.modelo.get("barco") and veh.modelo["id"] != "descapotable" and not getattr(veh, "ventanillas", False)
         # la lluvia de siempre (la del pack), apagada dentro de un coche, y encima una capa floja de dónde cae (acustica.json)
         from .acustica import lluvia as lluvia_sobre
         capa = lluvia_sobre(cabina, self.mundo.superficie(x, y))

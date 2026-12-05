@@ -4204,6 +4204,9 @@
 "A pie y al volante": [
 "juego/teclado.py"
 ],
+"A pie y con los puños, sin arma en la mano o con ella guardada con el 0, la E intenta quitarle el arma a quien te ataca, si lo tienes a un par de metros. Sale más a menudo cuanto más en forma estás y cuantos más combates de boxeo o de artes marciales has ganado en el gimnasio, y si el otro está cegado por el gas pimienta o borracho; cuesta más con un pandillero o con un arma blanca. Si sale, te quedas su arma y suele huir; si falla, te llevas un golpe. Defenderte así no es delito. A los agentes no se les desarma. Con un arma en la mano, la E atraca como siempre. Normal es lo de serie; con no, la E con los puños no hace nada nuevo. Cámbialo con las flechas izquierda y derecha. Con el mando, el mismo botón que atracar.": [
+"juego/desarme.py"
+],
 "A pie y sin acercarte. Se le oye andar: con eso te basta.": [
 "data/mods/costa_dorada.json"
 ],
@@ -10506,7 +10509,8 @@
 "juego/menus_lugar.py"
 ],
 "Armas": [
-"editor/esquema.py"
+"editor/esquema.py",
+"editor/esquema_ventanillas.py"
 ],
 "Armas colgadas tras un cristal. Huele a aceite.": [
 "juego/sistemas.py"
@@ -10519,6 +10523,12 @@
 ],
 "Armas hechas: {n} de {tope}. Material para {m} más. Riesgo de redada: {riesgo}": [
 "juego/menus_imperio.py"
+],
+"Armas pesadas que puede llevar quien te atraca de noche": [
+"editor/esquema_defensa.py"
+],
+"Armas pesadas que puede sacar la banda": [
+"editor/esquema_ventanillas.py"
 ],
 "Armas que caben en el taller": [
 "editor/esquema_imperio.py"
@@ -10537,6 +10547,10 @@
 ],
 "Armas requisadas: por cada una": [
 "editor/esquema_justicia.py"
+],
+"Armas y combate": [
+"juego/mando.py",
+"juego/teclado.py"
 ],
 "Armas y, dicen, algún explosivo que sobra de la mina.": [
 "data/datos/mapas/monteferro.json"
@@ -11169,6 +11183,12 @@
 "Atacan a los agentes que tengan a tiro. Lo que hagan por orden tuya cuenta para tu búsqueda como si lo hicieras tú.": [
 "juego/foro_183c.py"
 ],
+"Atacar, fijar al enemigo, recargar, cambiar de arma, guardarla, curarte, gritar y atracar.": [
+"juego/teclado.py"
+],
+"Atacar, fijar, recargar, cambiar de arma, curarte, desarmar, atracar, gritar y rendirte.": [
+"juego/mando.py"
+],
 "Atacas con las manos arriba: se acabó la rendición.": [
 "juego/combate.py",
 "juego/policia_golpes.py"
@@ -11337,7 +11357,7 @@
 "Atracadores de más, como mucho": [
 "editor/esquema_foro_banda.py"
 ],
-"Atracar al peatón que tienes al lado": [
+"Atracar al peatón que tienes al lado, o desarmar a quien te ataca": [
 "juego/mando.py"
 ],
 "Atracar el banco": [
@@ -12369,6 +12389,9 @@
 "Aún no tienes tienda de campaña: te la da el truco de alquilar la última casa.": [
 "juego/menus_trucos.py"
 ],
+"Aún recuperando el equilibrio": [
+"editor/esquema_ventanillas.py"
+],
 "Aún se habla en la calle de la banda que disolviste. Espera unos días antes de volver a reclutar.": [
 "juego/banda_propia.py"
 ],
@@ -12609,6 +12632,9 @@
 "Bajar la velocidad fija": [
 "juego/mando.py"
 ],
+"Bajar las ventanillas": [
+"juego/catalogo_sonidos.py"
+],
 "Bajar un nivel de informantes": [
 "juego/reconquista.py"
 ],
@@ -12664,9 +12690,20 @@
 "Bajas la persiana. {clientes} atendidos, {contentos} contentos, y {euros} euros para ti. Son las {hora}.": [
 "data/datos/vida.json"
 ],
+"Bajas la ventanilla. Te miran de arriba abajo, se miran entre ellos y se apartan: puedes pasar.": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
+],
 "Bajas las manos.": [
 "juego/calle.py",
 "juego/policia_golpes.py"
+],
+"Bajas las ventanillas": [
+"editor/esquema_ventanillas.py"
+],
+"Bajas las ventanillas.": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Bajas o subes por el pozo de la mina: el cable que chirría, la reja, el traqueteo y el viento del pozo.": [
 "juego/catalogo_sonidos.py"
@@ -12691,6 +12728,10 @@
 ],
 "Bajo estas aguas descansa el Santa Clara, un mercante hundido hace cien años. Con botellas de buceo se puede bajar a registrarlo.": [
 "data/datos/mapas/mar.json"
+],
+"Bajo la chaqueta asoma {arma}. Plantarle cara puede salir muy caro.": [
+"juego/defensa.py",
+"data/datos/vida.json"
 ],
 "Bajo un puente": [
 "juego/catalogo_sonidos.py"
@@ -14174,6 +14215,10 @@
 "Brava Cita: cuándo vuelven los perfiles que pasaste": [
 "juego/menus_opciones.py"
 ],
+"Brava Corazón: foto exclusiva de {tu} con {quien}, muy juntos. Y no, no es su pareja.": [
+"juego/pareja_se_entera.py",
+"data/datos/vida_cotidiana.json"
+],
 "Brava Corazón: {tu} y {n}, la pareja de la que todo el puerto habla.": [
 "data/datos/mente_vida.json"
 ],
@@ -14720,6 +14765,9 @@
 ],
 "Búsqueda por romperla con alarma": [
 "editor/esquema_tactica.py"
+],
+"Búsqueda que sube si te saltas el control": [
+"editor/esquema_ventanillas.py"
 ],
 "Búsqueda que suma si sale mal": [
 "editor/esquema_crimen_memoria.py"
@@ -16468,6 +16516,9 @@
 ],
 "Caminante": [
 "juego/extras2.py"
+],
+"Caminar, correr, acelerar y frenar, agacharte y cambiar cómo te mueves a pie.": [
+"juego/teclado.py"
 ],
 "Caminas con la banda y los vecinos por las calles, detrás de la imagen, y vuelves con ella a la iglesia.": [
 "juego/menus_iglesia.py"
@@ -18365,6 +18416,9 @@
 "editor/esquema_portatil.py",
 "editor/esquema_portatil.py"
 ],
+"Cerradas, oyes menos la calle y, con los cristales tintados, cuesta más reconocerte. Bajadas, puedes hablar con quien está junto al coche.": [
+"juego/mando.py"
+],
 "Cerrado al público: es de noche": [
 "juego/menus_museo.py"
 ],
@@ -20105,6 +20159,9 @@
 "Combates del gimnasio": [
 "editor/esquema.py"
 ],
+"Combates ganados que cuentan como mucho": [
+"editor/esquema_ventanillas.py"
+],
 "Combinaciones a pie: ": [
 "juego/menus_extra.py"
 ],
@@ -21220,6 +21277,15 @@
 ],
 "Con Mayúsculas J, cuando pases a su lado, vuelven a subir.": [
 "juego/foro_183c.py"
+],
+"Con Mayúsculas P, al volante, subes o bajas las ventanillas, con su sonido. Van subidas de serie. Subidas, la calle se oye amortiguada; con las lunas tintadas, una mejora del taller, además no se te ve la cara: las bandas no te reconocen hasta tenerte casi encima. Bajadas y casi parado, la J habla con quien está junto al coche, y parado oyes lo que hablan los de al lado. Con realista, que es lo de serie, además, en la calle de una banda, despacio y con las ventanillas subidas, de noche o con las lunas tintadas, te pueden exigir que las bajes: si no lo haces, disparan contra el coche. Y de vez en cuando hay un control policial en el que tienes que parar y bajar la ventanilla: si te lo saltas, te buscan. Con sencillo, sin las exigencias de las bandas ni los controles. Con no, como antes. Cámbialo con las flechas izquierda y derecha. Con el mando, en el menú de acciones.": [
+"juego/ventanillas.py"
+],
+"Con Mayúsculas P, al volante: el elevalunas que se esfuerza un poco más, el cristal que sube y la goma que sella.": [
+"juego/catalogo_sonidos.py"
+],
+"Con Mayúsculas P, al volante: el motor del elevalunas y el cristal que baja hasta su tope.": [
+"juego/catalogo_sonidos.py"
 ],
 "Con Nunzia y Tano, en Saltmarsh: las destilerías escondidas y una venganza pendiente. Ganas el respeto de los Scarano, y los Varrone irán a por ti.": [
 "data/mods/new_calder.json"
@@ -22484,6 +22550,9 @@
 "Con las rebajas, la gente compra lo que no necesita.": [
 "juego/respuestas_datos1.py"
 ],
+"Con las ventanillas subidas, la calle se oye": [
+"juego/ventanillas.py"
+],
 "Con las voces grabadas, que tu lector lea también el texto": [
 "juego/menus_opciones.py"
 ],
@@ -22568,6 +22637,9 @@
 ],
 "Con los ojos vendados, {n} tiene que adivinar dónde caerá el siguiente beso. Falla a propósito para que lo repitas.": [
 "data/datos/noches.json"
+],
+"Con los puños y la E: el forcejeo, dos golpes secos en la muñeca y el arma que cambia de manos.": [
+"juego/catalogo_sonidos.py"
 ],
 "Con los semáforos que han puesto, ya no hay quien cruce la ciudad.": [
 "juego/respuestas_datos1.py"
@@ -23716,7 +23788,7 @@
 "Con un arma de fuego en tu mano, lo que queda de las ganas de plantarte cara": [
 "editor/esquema_caos.py"
 ],
-"Con un arma en la mano.": [
+"Con un arma en la mano, atracas al peatón de al lado. Con los puños, intentas quitarle el arma a quien te ataca, si está cerca.": [
 "juego/mando.py"
 ],
 "Con un arma en la mano. Salta la alarma, a {dueno} y a su banda les llega el aviso, y tienes que aguantar en la puerta veinte segundos, a pie y sin alejarte. Si lo consigues te llevas la caja del día, {ingresos} euros, que a él se le descuentan a medianoche. A cada negocio solo se le puede vaciar la caja una vez al día.": [
@@ -24966,6 +25038,13 @@
 "Control deslizante. Cambie el valor con las flechas; Re Pág y Av Pág dan saltos mayores.": [
 "editor/accesibilidad/ayuda.py"
 ],
+"Control policial cada {n} segundos, como mucho": [
+"editor/esquema_ventanillas.py"
+],
+"Control policial. Un agente da con los nudillos en el cristal: «Detenga el vehículo y baje la ventanilla, por favor.»": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
+],
 "Controles": [
 "editor/esquema_policia.py"
 ],
@@ -25490,6 +25569,9 @@
 ],
 "Cristal, acero y una cascada en el vestíbulo. Aquí tiene el despacho Leocadia Arizmendi.": [
 "data/mods/bahia_del_ocaso.json"
+],
+"Cristales oscuros: con las ventanillas subidas (Mayúsculas P), desde fuera no se te ve la cara. Las bandas no te reconocen hasta tenerte casi encima y un agente no ve quién conduce. La contra: en la calle de una banda, de noche o con estas lunas, te pueden exigir que bajes la ventanilla.": [
+"data/datos/vida.json"
 ],
 "Cristales que tiene un vehículo": [
 "editor/esquema_caos.py"
@@ -26600,7 +26682,8 @@
 "editor/esquema_mundo_cuenta.py",
 "editor/esquema_mundo_cuenta.py",
 "editor/esquema_mundo_cuenta.py",
-"editor/esquema_mundo_cuenta.py"
+"editor/esquema_mundo_cuenta.py",
+"editor/esquema_ventanillas.py"
 ],
 "Cuándo vuelven": [
 "editor/esquema_crimen_memoria.py"
@@ -26866,6 +26949,9 @@
 ],
 "Cuánto salen los caros, por ciento de lo que sale uno normal": [
 "editor/esquema.py"
+],
+"Cuánto se amortigua la calle con «un poco amortiguada», de 0 a 1": [
+"editor/esquema_ventanillas.py"
 ],
 "Cuánto se descansa": [
 "editor/esquema_social_foro.py"
@@ -29061,6 +29147,9 @@
 "De madrugada solo quedan los taxis y los que no deberían estar.": [
 "juego/respuestas_datos2.py"
 ],
+"De madrugada, de las doce a las cinco, veces más a menudo": [
+"editor/esquema_defensa.py"
+],
 "De madrugada, la música para y alguien saca una guitarra. Se canta mal y con ganas.": [
 "juego/universidad.py",
 "data/datos/estadio_universidad.json"
@@ -29210,11 +29299,20 @@
 "juego/astillero.py",
 "data/datos/foro_183.json"
 ],
+"De noche, lleva un arma pesada": [
+"editor/esquema_defensa.py"
+],
+"De noche, los atracadores van mejor armados": [
+"juego/defensa.py"
+],
 "De noche, probabilidad cada minuto de que te encuentre": [
 "editor/esquema_crimen_memoria.py"
 ],
 "De noche, probabilidad de que la grúa vaya a un coche averiado, por ciento": [
 "editor/esquema_mecanico_mas.py"
+],
+"De noche, quien te atraca lleva un arma pesada, por ciento, con «a veces»": [
+"editor/esquema_defensa.py"
 ],
 "De noche, quién va muy borracho o muy colocado, por ciento": [
 "editor/esquema_defensa.py"
@@ -30672,6 +30770,9 @@
 "Dentro del club, entre mesas de mantel blanco y limoneros en macetas, un piano sigue sonando como si fuera no hubiera pasado nada.": [
 "data/mods/new_calder.json"
 ],
+"Dentro del vehículo con las ventanillas subidas, el tráfico, las voces, los disparos y la lluvia suenan apagados, como desde dentro. Amortiguada es lo de serie. Con las ventanillas bajadas, la calle entra tal cual. Tu motor, la radio y los avisos del juego suenan siempre igual.": [
+"juego/ventanillas.py"
+],
 "Dentro están los nombres de toda una ciudad, y lo que cada uno pagó. Ya no queda nadie vivo de ellos. Pero hay museos y periodistas que darían mucho por leerlo.": [
 "data/mods/new_calder.json"
 ],
@@ -30954,6 +31055,13 @@
 ],
 "Desaparecido": [
 "editor/esquema_golpes_oficios.py"
+],
+"Desarmar a quien te ataca": [
+"juego/desarme.py",
+"editor/esquema_ventanillas.py"
+],
+"Desarmar a quien te ataca: números y frases": [
+"editor/esquema_ventanillas.py"
 ],
 "Desatas a {n}, que te abraza sin decir nada. Salís de allí juntos.": [
 "juego/familia_peligro.py",
@@ -31868,6 +31976,10 @@
 ],
 "Destino: {nombre}. Allí, pulsa Intro y elige el turno: cuenta para tu contrato.": [
 "juego/menus_honrado.py"
+],
+"Destinos y GPS": [
+"juego/mando.py",
+"juego/teclado.py"
 ],
 "Destornilladores de taller con puntas cambiables": [
 "data/datos/talleres.json"
@@ -33248,6 +33360,10 @@
 "juego/honrado.py",
 "data/datos/vida.json"
 ],
+"Dos de {banda} te cortan el paso. Uno se agacha junto al cristal: «Esto es nuestro. Baja la ventanilla o lo lamentas.»": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
+],
 "Dos desconocidos pierden el último ferry a Isla Tortuga y pasan la noche en el puerto.": [
 "data/datos/vida_protagonista.json"
 ],
@@ -33807,6 +33923,7 @@
 "editor/esquema_trucos.py",
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos_calle.py",
+"editor/esquema_ventanillas.py",
 "editor/esquema_vida_cotidiana.py",
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
@@ -34764,6 +34881,12 @@
 "Dónde están las aplicaciones al empezar": [
 "juego/portatil.py"
 ],
+"Dónde estás, hacia dónde miras, el radar, el escáner, la hora, tu estado y repetir mensajes.": [
+"juego/teclado.py"
+],
+"Dónde estás, tu estado, el radar, la hora, el rumbo, el cruce y tus necesidades.": [
+"juego/mando.py"
+],
 "Dónde estás: ": [
 "juego/orientacion.py"
 ],
@@ -35411,6 +35534,9 @@
 "El GPS vuelve a la misión: {nombre}.": [
 "juego/misiones.py"
 ],
+"El GPS, el objetivo, la lista de lugares, el explorador de mapa y dónde está tu vehículo.": [
+"juego/mando.py"
+],
 "El Gordo": [
 "data/datos/misiones_adultos.json",
 "data/datos/misiones_adultos.json",
@@ -35495,6 +35621,9 @@
 ],
 "El Muelle": [
 "juego/menus_vida_prot.py"
+],
+"El Muelle arde: alguien ha cazado a {tu} con {quien}. La foto ya corre por toda la ciudad.": [
+"data/datos/vida_cotidiana.json"
 ],
 "El Muelle en campaña": [
 "editor/esquema_poder.py"
@@ -35674,6 +35803,14 @@
 ],
 "El agente mira a los lados, se guarda los {soborno} euros y se da la vuelta. Ya no te buscan.": [
 "juego/combate.py"
+],
+"El agente mira tu cara y tus papeles. «Todo en orden. Puede seguir.»": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
+],
+"El agente mira tus papeles: no tienes carné.": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
 ],
 "El agente más cercano": [
 "editor/esquema_tactica.py"
@@ -37180,6 +37317,9 @@
 "El contenido para adultos se activa en Opciones, en una partida que no sea en un servidor.": [
 "juego/golpes.py",
 "juego/tareas_grupo.py"
+],
+"El control policial": [
+"editor/esquema_ventanillas.py"
 ],
 "El control, a {metros}.": [
 "juego/persecucion.py",
@@ -39399,6 +39539,9 @@
 "El móvil y el portátil": [
 "juego/menus_opciones.py"
 ],
+"El móvil, hablar con la gente, los mensajes a otros jugadores y el guardado rápido.": [
+"juego/teclado.py"
+],
 "El narrador": [
 "editor/esquema_mundo_cuenta.py"
 ],
@@ -41437,6 +41580,9 @@
 "El vehículo ha sufrido demasiados daños.": [
 "juego/misiones.py"
 ],
+"El vehículo no tiene ventanillas": [
+"editor/esquema_ventanillas.py"
+],
 "El vehículo que tienes fijado con la Q revienta. No vale con el tuyo.": [
 "data/datos/trucos.json"
 ],
@@ -41829,7 +41975,7 @@
 "Elige qué ficha mueves.": [
 "juego/ocio_mesa.py"
 ],
-"Elige qué hará este botón": [
+"Elige qué hará este botón. F1 explica cada acción": [
 "juego/menus_extra.py"
 ],
 "Elige qué mods carga el juego.": [
@@ -41871,7 +42017,7 @@
 "Elige una frase para tu nota": [
 "juego/menus_social.py"
 ],
-"Elige una función y pulsa Intro. No se pueden cambiar Escape, Intro, F1, F12, la Mayúsculas derecha ni las teclas de control y alt": [
+"Elige una función y pulsa Intro para cambiar su tecla. F1 la explica": [
 "juego/menus_ajustes.py"
 ],
 "Elige una pieza para «{titulo}»: quedan {n}": [
@@ -42237,6 +42383,9 @@
 ],
 "Empieza el concurso": [
 "editor/esquema_vida_protagonista.py"
+],
+"Empieza el control policial": [
+"editor/esquema_ventanillas.py"
 ],
 "Empieza el examen": [
 "editor/esquema_estadio_universidad.py"
@@ -49359,6 +49508,10 @@
 "Este vehículo no sirve para trabajar. Prueba con un taxi, una ambulancia, un autobús, un coche patrulla o un camión.": [
 "juego/trabajos.py"
 ],
+"Este vehículo no tiene ventanillas que subir o bajar.": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
+],
 "Este verano el agua ha bajado tanto que se puede llegar andando por la orilla. Ahí está todo: las grietas, y lo de 1987. Mi padre lo apuntó la misma noche.": [
 "data/mods/rocaviva.json"
 ],
@@ -50975,6 +51128,9 @@
 ],
 "Falda lápiz y blusa": [
 "data/datos/vida.json"
+],
+"Falla y te alcanza": [
+"editor/esquema_ventanillas.py"
 ],
 "Fallas el diagnóstico": [
 "editor/esquema_talleres.py"
@@ -52685,6 +52841,7 @@
 "editor/esquema_trucos.py",
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos_calle.py",
+"editor/esquema_ventanillas.py",
 "editor/esquema_vida_cotidiana.py"
 ],
 "Frases como mucho en una nota": [
@@ -54033,6 +54190,9 @@
 ],
 "Gente que trae, como mucho, por la calle": [
 "editor/esquema_crimen_memoria.py"
+],
+"Gente, móvil y menús": [
+"juego/mando.py"
 ],
 "Gestión hotelera": [
 "data/datos/estadio_universidad.json",
@@ -55583,6 +55743,9 @@
 ],
 "Hablar y dar órdenes a quien va contigo en el vehículo": [
 "juego/mando.py"
+],
+"Hablar y escuchar por la ventanilla": [
+"editor/esquema_ventanillas.py"
 ],
 "Hablar y quedar": [
 "editor/esquema_social_foro.py"
@@ -59352,6 +59515,7 @@
 "editor/esquema_trucos.py",
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos_calle.py",
+"editor/esquema_ventanillas.py",
 "editor/esquema_vida_cotidiana.py",
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
@@ -59904,6 +60068,7 @@
 "editor/esquema_vehiculos_calle.py",
 "editor/esquema_vehiculos_calle.py",
 "editor/esquema_vehiculos_calle.py",
+"editor/esquema_ventanillas.py",
 "editor/esquema_vida_cotidiana.py",
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
@@ -60486,6 +60651,10 @@
 "Intentas entrar de servicio sin el curso de reciclaje": [
 "editor/esquema.py"
 ],
+"Intentas quitarle el arma, pero se zafa y te devuelve el golpe.": [
+"juego/desarme.py",
+"data/datos/vida_cotidiana.json"
+],
 "Intentas salir por una salida cortada": [
 "editor/esquema_policia.py"
 ],
@@ -60494,6 +60663,9 @@
 ],
 "Intentos de lanzar la estacha": [
 "editor/esquema_trabajos_mundo.py"
+],
+"Interactuar, hablar, el móvil, el portátil, la pausa, la ayuda y el menú de acciones.": [
+"juego/mando.py"
 ],
 "Intercambiar números para una cita": [
 "juego/menus_charla.py"
@@ -60599,6 +60771,9 @@
 ],
 "Intro abre el barrio: guardia fija, refuerzos, invertir y marcarlo en el GPS. La lealtad y la defensa van de 0 a 100. La amenaza se puede consultar siempre; con informantes, o con el barrio de tu parte, sabrás además quién viene y cuándo.": [
 "juego/reconquista.py"
+],
+"Intro abre el bloque. Dentro, cada función dice con qué tecla va, y F1 la explica.": [
+"juego/menus_ajustes.py"
 ],
 "Intro abre ese año de la crónica.": [
 "juego/menus_mundo_cuenta.py"
@@ -61038,7 +61213,7 @@
 "Intro, o las flechas izquierda y derecha, lo activan o lo desactivan. El cambio se nota al volver a abrir el juego.": [
 "juego/gestor_mods.py"
 ],
-"Intro, y después pulsa la tecla que quieres usar. Las dos teclas se intercambian, así que ninguna función se queda sin tecla.": [
+"Intro, y después pulsa la tecla que quieres usar. Las dos teclas se intercambian, así que ninguna función se queda sin tecla. Las combinaciones con Mayúsculas siguen a su tecla: si mueves la P, Mayúsculas P va con ella.": [
 "juego/menus_ajustes.py"
 ],
 "Intro: cambiar a su vida, llamarle, buscarle, cambiarle el nombre y la voz si la hiciste a tu gusto, o quitar esa vida de la partida.": [
@@ -62119,6 +62294,10 @@
 "Junto a un lugar de este tipo se aparca vigilado: hotel, hospital, comisaria...": [
 "editor/esquema_foro_banda.py"
 ],
+"Junto al coche no hay nadie con quien hablar.": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
+],
 "Junto al corazón.": [
 "data/datos/vida_protagonista.json"
 ],
@@ -62873,6 +63052,9 @@
 "La azotea de la Torre Belmonte, la más alta de la ciudad.": [
 "data/datos/vida.json"
 ],
+"La bajas y te dejan pasar": [
+"editor/esquema_ventanillas.py"
+],
 "La baliza de frente": [
 "editor/esquema_accesibilidad.py"
 ],
@@ -62923,6 +63105,9 @@
 "juego/nochevieja.py",
 "data/datos/mundo_cuenta.json"
 ],
+"La banda que exige bajarlas": [
+"editor/esquema_ventanillas.py"
+],
 "La banda que lo pide": [
 "editor/esquema_imperio.py"
 ],
@@ -62931,6 +63116,9 @@
 ],
 "La banda se disuelve": [
 "editor/esquema_banda_propia.py"
+],
+"La banda te exige bajarla": [
+"editor/esquema_ventanillas.py"
 ],
 "La banda te paga": [
 "editor/esquema_mejoras.py"
@@ -63359,6 +63547,9 @@
 ],
 "La cara": [
 "data/datos/vida_protagonista.json"
+],
+"La cara tapada y el sonido": [
+"editor/esquema_ventanillas.py"
 ],
 "La carga ya va en el camión: no hay que recoger nada. Se lleva por carretera a {nombre}: {camino}. El GPS te guía hasta la salida de la localidad; allí, sin bajarte, pulsa Intro para tomar la carretera, y al llegar te sigue guiando. Se entrega sola al parar delante del destino. No cojas el autobús ni te bajes: si dejas el camión, se acaba el trabajo.": [
 "juego/trabajos.py"
@@ -64483,6 +64674,9 @@
 ],
 "La forastera se marcha": [
 "editor/esquema.py"
+],
+"La foto de la prensa, en El Muelle": [
+"editor/esquema_vida_cotidiana.py"
 ],
 "La foto de un fan": [
 "juego/catalogo_sonidos.py"
@@ -65677,6 +65871,9 @@
 ],
 "La oficina: cómo va el edificio": [
 "editor/esquema_constructor.py"
+],
+"La opción «De noche, los atracadores van mejor armados».": [
+"editor/esquema_defensa.py"
 ],
 "La opción «{texto_visible}» de {descripcion} no tiene letra de acceso (&).": [
 "editor/accesibilidad/revision_teclado.py"
@@ -67152,7 +67349,7 @@
 "juego/menus_actualizar.py",
 "juego/menus_actualizar.py"
 ],
-"La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1).": [
+"La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1). Desde la 1.8.5 (foro 976), las ventanillas del vehículo (juego/ventanillas.py) y desarmar con los puños (juego/desarme.py).": [
 "data/datos/vida_cotidiana.json"
 ],
 "La vida de tus conocidos": [
@@ -67579,6 +67776,9 @@
 "Las academias no miran tu prestigio ni si te busca la policía. Los títulos que hacen falta antes siguen haciendo falta.": [
 "data/datos/trucos.json"
 ],
+"Las acciones van por bloques: entra en uno con Intro y elige qué hará este botón": [
+"juego/menus_extra.py"
+],
 "Las actividades conjuntas son carreras con apuesta y repartos en equipo. Además, a pie junto al vehículo parado de un amigo, la tecla F te sube de pasajero.": [
 "juego/menus_online.py"
 ],
@@ -67950,6 +68150,9 @@
 "Las funciones de los próximos días, con su hora y su precio. Se compra la entrada aquí mismo, el día de la función.": [
 "juego/espectaculos.py"
 ],
+"Las funciones que no encajan en ningún otro bloque.": [
+"juego/teclado.py"
+],
 "Las gaviotas te roban el bocadillo de la mano.": [
 "juego/respuestas_datos1.py"
 ],
@@ -68114,6 +68317,9 @@
 ],
 "Las mismas campanitas, bajando: has quitado un truco.": [
 "juego/catalogo_sonidos.py"
+],
+"Las mismas funciones de los bloques, todas seguidas, como antes.": [
+"juego/menus_ajustes.py"
 ],
 "Las montamos esta noche. Has salvado el pozo, y eso aquí no se olvida.": [
 "data/mods/bahia_del_ocaso.json"
@@ -68346,6 +68552,9 @@
 "Las que guardas en el puño. Tu rival no las ve. Después dices cuántas hay entre los dos.": [
 "juego/mesa.py"
 ],
+"Las que no encajan en ningún otro bloque.": [
+"juego/mando.py"
+],
 "Las que te quedan en la mano. Al cerrarse la partida, gana quien sume menos puntos en ellas.": [
 "juego/mesa.py"
 ],
@@ -68468,6 +68677,9 @@
 "Las teclas del taller": [
 "juego/menus_taller.py"
 ],
+"Las teclas van por bloques: entra en uno con Intro. No se pueden cambiar Escape, Intro, F1, F12, la Mayúsculas derecha ni las teclas de control y alt": [
+"juego/menus_ajustes.py"
+],
 "Las tiendas del centro son para turistas.": [
 "juego/respuestas_datos2.py"
 ],
@@ -68508,6 +68720,13 @@
 ],
 "Las vendes al precio de hoy y te dice si con ellas ganas o pierdes respecto a lo que te costaron. Si tienes menos de diez, vendes las que tengas.": [
 "juego/menus_extra.py"
+],
+"Las ventanillas del vehículo": [
+"juego/ventanillas.py",
+"editor/esquema_ventanillas.py"
+],
+"Las ventanillas del vehículo: números y frases": [
+"editor/esquema_ventanillas.py"
 ],
 "Las ventas del último mes": [
 "data/datos/estadio_universidad.json"
@@ -68596,6 +68815,10 @@
 "Le agarras del brazo y le tiras al suelo: {nombre} ya no corre.": [
 "juego/agente.py",
 "data/datos/vida.json"
+],
+"Le agarras la muñeca, se la retuerces y le quitas {arma}. Ahora es tuya.": [
+"juego/desarme.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Le aguantas la mirada. {n} se lo piensa mejor y se va.": [
 "data/datos/mente_vida.json"
@@ -69480,6 +69703,9 @@
 "Le plantas cara. Saca la navaja.": [
 "juego/capo.py"
 ],
+"Le plantas cara. Te apunta con el arma.": [
+"juego/capo.py"
+],
 "Le pone el nombre, el apellido, la pronunciación y la voz tal como están. Lo que tiene, sus habilidades y su historia no cambian. No guarda tu partida.": [
 "juego/menus_vida.py"
 ],
@@ -69522,6 +69748,9 @@
 ],
 "Le prometiste a {n} {que}: tienes hasta el día {dia}": [
 "juego/familia_peligro.py"
+],
+"Le quitas el arma": [
+"editor/esquema_ventanillas.py"
 ],
 "Le quitas el rango de mano derecha, si lo tenía: ya no podrá invitar, sacar de la caja, reclamar barrios ni declarar guerras.": [
 "juego/menus_enlinea.py"
@@ -71405,6 +71634,9 @@
 ],
 "Lleva refuerzos: te deja el blindaje en {blindaje} si llevabas menos.": [
 "juego/vestuario.py"
+],
+"Lleva un arma pesada: te va a disparar. Con los puños, a su lado, la E intenta quitársela. No pierdes nada si le ganas.": [
+"juego/capo.py"
 ],
 "Lleva un golpe contigo": [
 "juego/golpes.py"
@@ -74089,6 +74321,9 @@
 "Lo que oye el jugador con F1 en Qué sucesos callejeros salen. Sin valor, si tiene enemigos o no.": [
 "editor/esquema_defensa.py"
 ],
+"Lo que oyes por la ventanilla": [
+"editor/esquema_ventanillas.py"
+],
 "Lo que paga": [
 "editor/esquema_golpes_oficios.py"
 ],
@@ -74532,8 +74767,14 @@
 "editor/esquema_social_foro.py",
 "editor/esquema_social_foro.py"
 ],
+"Lo que resta si es un pandillero": [
+"editor/esquema_ventanillas.py"
+],
 "Lo que resta si la última vez se lo devolviste mal": [
 "editor/esquema_social_foro.py"
+],
+"Lo que resta si lleva un arma blanca": [
+"editor/esquema_ventanillas.py"
 ],
 "Lo que rinde al día cada casilla en un negocio": [
 "editor/esquema_constructor.py"
@@ -75179,6 +75420,9 @@
 "Lo que suma cada cliente contento": [
 "editor/esquema_locales.py"
 ],
+"Lo que suma cada combate de boxeo o de artes marciales ganado": [
+"editor/esquema_ventanillas.py"
+],
 "Lo que suma cada conocido": [
 "editor/esquema_crimen_memoria.py"
 ],
@@ -75237,6 +75481,12 @@
 "Lo que suma ser tu pareja": [
 "editor/esquema_social_foro.py"
 ],
+"Lo que suma si está cegado por el gas pimienta": [
+"editor/esquema_ventanillas.py"
+],
+"Lo que suma si va borracho": [
+"editor/esquema_ventanillas.py"
+],
 "Lo que suma tu abogado de confianza a la absolución": [
 "editor/esquema_justicia.py"
 ],
@@ -75248,6 +75498,9 @@
 ],
 "Lo que suma tu fama en la calle": [
 "editor/esquema_crimen_memoria.py"
+],
+"Lo que suma tu fuerza: por ciento por cada punto de fuerza por encima de lo normal": [
+"editor/esquema_ventanillas.py"
 ],
 "Lo que suma tu prestigio entre los vecinos": [
 "editor/esquema_crimen_memoria.py"
@@ -75993,6 +76246,7 @@
 "juego/combate.py",
 "juego/gente.py",
 "juego/imperio.py",
+"juego/ventanillas.py",
 "data/datos/ciudad.json",
 "data/datos/gente.json",
 "data/datos/misiones.json",
@@ -78170,6 +78424,12 @@
 "data/datos/gente.json",
 "data/datos/vida_protagonista.json"
 ],
+"Lunas tintadas": [
+"data/datos/vida.json"
+],
+"Lunas tintadas: con las ventanillas subidas no se te ve la cara": [
+"editor/esquema_vehiculos.py"
+],
 "Lunes": [
 "editor/esquema.py",
 "editor/esquema_crimen_memoria.py"
@@ -78858,6 +79118,9 @@
 "Marcar los juzgados en el GPS": [
 "juego/menus_justicia.py"
 ],
+"Marcar un destino, el GPS y su baliza, el objetivo de la misión, caminar solo y el piloto del GPS.": [
+"juego/teclado.py"
+],
 "Marcarla en el GPS": [
 "juego/menus_constructor.py",
 "juego/menus_constructor.py"
@@ -79302,6 +79565,9 @@
 "juego/ayuda.py"
 ],
 "Mayúsculas O": [
+"juego/ayuda.py"
+],
+"Mayúsculas P": [
 "juego/ayuda.py"
 ],
 "Mayúsculas R": [
@@ -80538,6 +80804,9 @@
 "Metros a los que los vehículos vacíos buscan enemigos": [
 "editor/esquema_trucos.py"
 ],
+"Metros a los que oyes a la gente": [
+"editor/esquema_ventanillas.py"
+],
 "Metros a los que oyes la alarma": [
 "editor/esquema_foro_banda.py"
 ],
@@ -80546,6 +80815,9 @@
 ],
 "Metros a los que puede estar aparcada tu furgoneta": [
 "editor/esquema_mecanico_mas.py"
+],
+"Metros a los que puedes quitarle el arma a alguien": [
+"editor/esquema_ventanillas.py"
 ],
 "Metros a los que queda el aparato al despegar": [
 "editor/esquema_vuelo.py"
@@ -80797,6 +81069,12 @@
 "Metros a los que un civil ve el delito": [
 "editor/esquema_crimen_memoria.py"
 ],
+"Metros a los que un pandillero te exige bajar la ventanilla": [
+"editor/esquema_ventanillas.py"
+],
+"Metros a los que un pandillero te reconoce con las lunas tintadas y las ventanillas subidas": [
+"editor/esquema_ventanillas.py"
+],
 "Metros a los que un policía ve la sangre": [
 "editor/esquema_mente_vida.py"
 ],
@@ -80889,6 +81167,9 @@
 ],
 "Metros alrededor del sitio donde vale posarse": [
 "editor/esquema_vuelo.py"
+],
+"Metros alrededor en los que la banda abre fuego si no la bajas": [
+"editor/esquema_ventanillas.py"
 ],
 "Metros alrededor que son el pecio": [
 "editor/esquema_vehiculos.py"
@@ -82144,7 +82425,7 @@
 "Miras cómo se divierten los demás.": [
 "juego/universidad.py"
 ],
-"Miras dentro de un coche aparcado con Mayúsculas I: dos toques de nudillo en el cristal y las manos que se apoyan.": [
+"Miras dentro de un coche aparcado con Mayúsculas I: dos toques de nudillo en el cristal y las manos que se apoyan. También el agente de un control policial que llama al cristal.": [
 "juego/catalogo_sonidos.py"
 ],
 "Miras por la ventanilla: {modelo}, {color}. {estado} {alarma} {puerta} {dentro}": [
@@ -83099,11 +83380,17 @@
 "Motos, quads y vehículos de trabajo, nuevos y de ocasión, y cascos para ir en moto.": [
 "data/datos/ciudad.json"
 ],
+"Moverse": [
+"juego/teclado.py"
+],
 "Moverse a pie y nadar": [
 "juego/catalogo_sonidos.py"
 ],
 "Moverse no es un lujo": [
 "data/datos/alcaldia.json"
+],
+"Moverse y vehículos": [
+"juego/mando.py"
 ],
 "Movimiento a pie": [
 "juego/menus_opciones.py"
@@ -83556,11 +83843,20 @@
 "Multiplicador con pocas veces": [
 "editor/esquema_vida_protagonista.py"
 ],
+"Multiplicador con «difícil»": [
+"editor/esquema_ventanillas.py"
+],
+"Multiplicador con «fácil»": [
+"editor/esquema_ventanillas.py"
+],
 "Multiplicador de esa probabilidad para una noche, que pasa de puertas adentro": [
 "editor/esquema_vida_cotidiana.py"
 ],
 "Multiplicador de esas probabilidades con la opción más a menudo": [
 "editor/esquema_portatil.py"
+],
+"Multiplicador de ese daño con un arma blanca": [
+"editor/esquema_ventanillas.py"
 ],
 "Multiplicador de hallazgos y mano con la opción generosa": [
 "editor/esquema_joyeria.py"
@@ -84130,6 +84426,9 @@
 "Móvil": [
 "juego/catalogo_sonidos.py"
 ],
+"Móvil, gente y partida": [
+"juego/teclado.py"
+],
 "Móvil. {hora_txt}. {dinero} euros": [
 "juego/menus_movil.py"
 ],
@@ -84266,6 +84565,10 @@
 "Nadia, la mozo de cuadra, era la única que le hablaba. Le contaba sus cosas mientras lo cepillaba: que quería ser jockey, que todos le decían que era demasiado alta, que algún día les cerraría la boca.": [
 "data/datos/estadio_universidad.json"
 ],
+"Nadie a tu alcance lleva un arma que quitarle.": [
+"juego/desarme.py",
+"data/datos/vida_cotidiana.json"
+],
 "Nadie abrió en {casa}: {nombre} se ha vuelto a {local} con tu pedido. Lo pagado, pagado está.": [
 "juego/domicilio.py",
 "data/datos/vida.json"
@@ -84275,6 +84578,9 @@
 ],
 "Nadie con este filtro": [
 "juego/tareas_grupo.py"
+],
+"Nadie con un arma a tu alcance": [
+"editor/esquema_ventanillas.py"
 ],
 "Nadie conduce como yo en esta ciudad.": [
 "juego/respuestas_datos1.py"
@@ -85729,6 +86035,10 @@
 "No avisaste: el viajero mareado tiene que esperar en un banco del andén, y su familia se queja.": [
 "data/datos/ferrocarril.json"
 ],
+"No bajas la ventanilla. «¡Son de los otros!», grita uno. ¡Abren fuego contra el coche!": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
+],
 "No bebo con desconocidos.": [
 "data/datos/misiones.json"
 ],
@@ -86401,6 +86711,9 @@
 "No hay nadie en el pleno dispuesto a ser tu títere.": [
 "juego/alcaldia.py"
 ],
+"No hay nadie junto al coche": [
+"editor/esquema_ventanillas.py"
+],
 "No hay nadie lo bastante cerca para oírlo.": [
 "juego/enlinea.py",
 "servidor/nucleo.py"
@@ -86706,6 +87019,9 @@
 ],
 "No juego.": [
 "juego/respuestas_datos2.py"
+],
+"No la bajas y abren fuego": [
+"editor/esquema_ventanillas.py"
 ],
 "No la voy a detener. Ese libro de peajes me interesa más que usted. Hay un hombre de Puerto Bravo, Octavio Salcedo, que lleva un mes viniendo los jueves a la Naviera.": [
 "data/mods/rocaviva.json"
@@ -90695,9 +91011,15 @@
 "Otra vez tú, qué bien. Hay un furtivo en el valle. Sale del Mirador del Águila en un quad y no deja un ciervo vivo.": [
 "data/datos/misiones_extra2.json"
 ],
+"Otras acciones": [
+"juego/mando.py"
+],
 "Otras localidades": [
 "juego/menus_juego.py",
 "juego/menus_juego.py"
+],
+"Otras teclas": [
+"juego/teclado.py"
 ],
 "Otro atraco esta semana. Los comerciantes piden más patrullas.": [
 "data/datos/vida_protagonista.json"
@@ -96490,6 +96812,7 @@
 "editor/esquema_caos.py",
 "editor/esquema_inquilinos.py",
 "editor/esquema_suplantacion.py",
+"editor/esquema_ventanillas.py",
 "editor/esquema_vida_cotidiana.py"
 ],
 "Por ciento, de 0 a 100; uno al día como mucho. Su cumpleaños y las quejas de un vecino salen siempre.": [
@@ -96838,6 +97161,10 @@
 "Por la tarde, entre semana, estés donde estés: vas, le recoges y volvéis a casa.": [
 "juego/familia.py",
 "data/datos/familia.json"
+],
+"Por la ventanilla oyes a los de al lado: «{texto}»": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Por las mañanas no arranca, y la batería ya tiene sus años.": [
 "data/datos/talleres.json"
@@ -98433,6 +98760,12 @@
 "Probabilidad cada minuto de que te encuentre": [
 "editor/esquema_crimen_memoria.py"
 ],
+"Probabilidad como mucho": [
+"editor/esquema_ventanillas.py"
+],
+"Probabilidad como poco": [
+"editor/esquema_ventanillas.py"
+],
 "Probabilidad de absolución de base, por ciento": [
 "editor/esquema_justicia.py"
 ],
@@ -98540,6 +98873,9 @@
 ],
 "Probabilidad de oír al ladrón en cada paso, por ciento": [
 "editor/esquema_locales.py"
+],
+"Probabilidad de oír algo, si hay gente cerca": [
+"editor/esquema_ventanillas.py"
 ],
 "Probabilidad de oírla en la prueba final, por ciento": [
 "editor/esquema_mecanico_mas.py"
@@ -98722,6 +99058,9 @@
 "Probabilidad de que hagan un bis, por ciento": [
 "editor/esquema_foro_183.py"
 ],
+"Probabilidad de que haya control en cada intento": [
+"editor/esquema_ventanillas.py"
+],
 "Probabilidad de que haya un trabajo suelto, por ciento": [
 "editor/esquema_mecanico_mas.py"
 ],
@@ -98730,6 +99069,9 @@
 ],
 "Probabilidad de que huya al pasársele, por ciento": [
 "editor/esquema_defensa.py"
+],
+"Probabilidad de que huya al quedarse sin arma": [
+"editor/esquema_ventanillas.py"
 ],
 "Probabilidad de que la amenaza salga bien, por ciento": [
 "editor/esquema_locales.py"
@@ -98897,8 +99239,14 @@
 "editor/esquema_honrado.py",
 "editor/esquema_justicia.py"
 ],
+"Probabilidad de que salga, de partida": [
+"editor/esquema_ventanillas.py"
+],
 "Probabilidad de que salte la alarma de un aparcado que no la tenía puesta": [
 "editor/esquema_caos.py"
+],
+"Probabilidad de que saque un arma pesada": [
+"editor/esquema_ventanillas.py"
 ],
 "Probabilidad de que se calle si le dejas ir": [
 "editor/esquema_crimen_memoria.py"
@@ -98983,6 +99331,9 @@
 ],
 "Probabilidad de que te lo devuelva, por ciento": [
 "editor/esquema_social_foro.py"
+],
+"Probabilidad de que te lo exija, cada vez que se mira": [
+"editor/esquema_ventanillas.py"
 ],
 "Probabilidad de que te lo pida cada medianoche, por ciento": [
 "editor/esquema_mudanza.py"
@@ -101294,6 +101645,9 @@
 "Quien te acompaña sube contigo a un coche y se abrocha el cinturón: la cinta y el clic del cierre, desde su asiento.": [
 "juego/catalogo_sonidos.py"
 ],
+"Quien te atraca de noche por la calle puede llevar un arma pesada, una escopeta o un fusil, y no la navaja de siempre: lo notas cuando te corta el paso, y ahí el gas pimienta o darle lo que pide valen más que plantarle cara. De madrugada, más a menudo. A veces es lo de serie; a menudo, el doble; con no, como los atracos de día. Cámbialo con las flechas izquierda y derecha.": [
+"juego/defensa.py"
+],
 "Quien te chantajea a ti": [
 "editor/esquema_poder.py"
 ],
@@ -101584,6 +101938,9 @@
 ],
 "Quitar un servidor de la lista": [
 "juego/menus_enlinea.py"
+],
+"Quitarle el arma a alguien": [
+"juego/catalogo_sonidos.py"
 ],
 "Quitarlo": [
 "juego/menus_trucos.py"
@@ -105811,6 +106168,10 @@
 "Saber de su vida: en qué anda, con quién y qué le preocupa. Pasa un rato.": [
 "juego/familia_vida.py"
 ],
+"Saber dónde estás y qué hay": [
+"juego/mando.py",
+"juego/teclado.py"
+],
 "Sabes dónde acaba el dinero de Baldomero. ¿Qué haces con ello?": [
 "data/datos/misiones_honrada.json"
 ],
@@ -106392,6 +106753,9 @@
 ],
 "Sale el turn: {c}": [
 "juego/ocio_poquer.py"
+],
+"Sale el {n} por ciento de las veces, de partida": [
+"editor/esquema_ventanillas.py"
 ],
 "Sale el {n}, {color}. ": [
 "juego/menus_extra.py"
@@ -107107,6 +107471,9 @@
 ],
 "Salud que pierdes si el ladrón te empuja": [
 "editor/esquema_locales.py"
+],
+"Salud que pierdes si falla": [
+"editor/esquema_ventanillas.py"
 ],
 "Salud que pierdes si te ganan": [
 "editor/esquema_justicia.py"
@@ -109693,6 +110060,9 @@
 "Segundos de cada ronda al empezar": [
 "editor/esquema_vida_protagonista.py"
 ],
+"Segundos de conducir entre un intento de control y el siguiente": [
+"editor/esquema_ventanillas.py"
+],
 "Segundos de cuenta atrás": [
 "editor/esquema_vehiculos.py"
 ],
@@ -110135,11 +110505,17 @@
 "Segundos hasta la primera puerta": [
 "editor/esquema_aliento_motos.py"
 ],
+"Segundos hasta poder intentarlo otra vez": [
+"editor/esquema_ventanillas.py"
+],
 "Segundos hasta que llega el primero": [
 "editor/esquema_policia.py"
 ],
 "Segundos hasta que lo sueltan, como poco": [
 "editor/esquema_policia.py"
+],
+"Segundos hasta que otro te lo pueda volver a exigir": [
+"editor/esquema_ventanillas.py"
 ],
 "Segundos hasta que sale la primera lancha": [
 "editor/esquema_policia.py"
@@ -110218,6 +110594,9 @@
 ],
 "Segundos parado en un atasco antes de salir de él, con la opción normal": [
 "editor/esquema_vehiculos_calle.py"
+],
+"Segundos parado entre una cosa que oyes y la siguiente": [
+"editor/esquema_ventanillas.py"
 ],
 "Segundos parado hasta que se va solo": [
 "editor/esquema_tren.py"
@@ -110413,6 +110792,12 @@
 ],
 "Segundos que tienes para apuntar una pista tras oírla": [
 "editor/esquema_golpes_oficios.py"
+],
+"Segundos que tienes para bajarla": [
+"editor/esquema_ventanillas.py"
+],
+"Segundos que tienes para parar y bajar la ventanilla": [
+"editor/esquema_ventanillas.py"
 ],
 "Segundos que toses tú si te llega": [
 "editor/esquema_defensa.py"
@@ -111223,6 +111608,9 @@
 "Si estás herid[o|a], ve al hospital. No te hagas [el valiente|la valiente].": [
 "juego/respuestas_datos1.py"
 ],
+"Si falla": [
+"editor/esquema_ventanillas.py"
+],
 "Si fallas una misión en pleno tiroteo, el menú de la misión fallida sale mientras sigues pulsando Espacio para disparar. Con esta opción, el Espacio no elige nada durante un momento después de abrirse ese menú, para que no elijas sin querer; Intro y las flechas funcionan siempre. Con un momento, que es lo de serie, son {n} segundos; con un momento corto, {c}; con uno largo, {l}; con no, el Espacio elige al momento, como antes. Además, saltarte una misión siempre pide confirmarlo y nunca es la primera opción. Las cifras se cambian en el editor de mods.": [
 "juego/menus_opciones.py"
 ],
@@ -111814,7 +112202,7 @@
 "Si tienes en este campo una aeronave tuya que valga, vuelas con ella y cobras un suplemento; si no, la compañía te deja una.": [
 "juego/vuelo_pantalla.py"
 ],
-"Si tienes pareja y haces algo con otra persona: una cita, un beso, un baile, una noche o ir al club. Con realista, que es lo de serie, solo se entera si hay forma de enterarse: si te ve, porque está cerca en su sitio, en vuestra casa o va contigo; si te ve alguien que os conoce, más fácil en la localidad donde vive que en otra; si sale en la prensa del corazón, con muchos seguidores en El Muelle; si lo cuenta la persona con la que estuviste; por pistas, como llegar tarde, otro perfume o los mensajes del móvil; o si contrata a un detective privado, que lo hace cuando se fía poco de ti y te sigue unos días: a veces notas que te siguen. Cuanta más confianza os tenéis, menos vigila; con poca, o con la sospecha de alguna pista, más. Lo que no descubre en unos diez días ya no cuenta, pero puede descubrirlo días después. Con al momento, como antes: a veces se entera en el acto, esté donde esté. Con difícil de pillar, como realista pero mucho más difícil. Igual para cualquier protagonista y pareja. Cámbialo con las flechas izquierda y derecha. En un servidor en línea, como antes.": [
+"Si tienes pareja y haces algo con otra persona: una cita, un beso, un baile, una noche o ir al club. Con realista, que es lo de serie, solo se entera si hay forma de enterarse: si te ve, porque está cerca en su sitio, en vuestra casa o va contigo; si te ve alguien que os conoce, más fácil en la localidad donde vive que en otra; si sale en la prensa del corazón, con muchos seguidores en El Muelle, donde la foto se queda unos días; si lo cuenta la persona con la que estuviste; por pistas, como llegar tarde, otro perfume o los mensajes del móvil; o si contrata a un detective privado, que lo hace cuando se fía poco de ti y te sigue unos días: a veces notas que te siguen. Cuanta más confianza os tenéis, menos vigila; con poca, o con la sospecha de alguna pista, más. Lo que no descubre en unos diez días ya no cuenta, pero puede descubrirlo días después. Con al momento, como antes: a veces se entera en el acto, esté donde esté. Con difícil de pillar, como realista pero mucho más difícil. Igual para cualquier protagonista y pareja. Cámbialo con las flechas izquierda y derecha. En un servidor en línea, como antes.": [
 "juego/pareja_se_entera.py"
 ],
 "Si tienes sueño, vete a dormir. El cuerpo manda.": [
@@ -112188,7 +112576,8 @@
 "editor/esquema_vehiculos.py"
 ],
 "Sin carné": [
-"juego/biblioteca.py"
+"juego/biblioteca.py",
+"editor/esquema_ventanillas.py"
 ],
 "Sin casco": [
 "editor/esquema_aliento_motos.py"
@@ -112253,6 +112642,9 @@
 ],
 "Sin el truco, el vehículo baja a tierra.": [
 "juego/trucos_mundo.py"
+],
+"Sin ellas, a unos 26.": [
+"editor/esquema_ventanillas.py"
 ],
 "Sin encargo de suministro": [
 "juego/tactica.py",
@@ -114562,6 +114954,13 @@
 "juego/acrobacias.py",
 "data/datos/vida.json"
 ],
+"Subes las ventanillas": [
+"editor/esquema_ventanillas.py"
+],
+"Subes las ventanillas.": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
+],
 "Subes por la escalera de mano y bajas con el gato en brazos.": [
 "juego/recados.py",
 "data/datos/golpes_oficios.json"
@@ -114641,8 +115040,20 @@
 "Subir la velocidad fija": [
 "juego/mando.py"
 ],
+"Subir las ventanillas": [
+"juego/catalogo_sonidos.py"
+],
 "Subir o bajar el elevador": [
 "juego/menus_taller.py"
+],
+"Subir o bajar las ventanillas": [
+"juego/mando.py"
+],
+"Subir y bajar, acelerar, frenar, el motor, el nitro, las ventanillas, la radio y el piloto del GPS.": [
+"juego/mando.py"
+],
+"Subir y bajar, la conducción asistida o libre, la velocidad fija, el nitro, la sirena, las ventanillas y la radio.": [
+"juego/teclado.py"
 ],
 "Subir {n} más": [
 "juego/ocio_mesa.py"
@@ -117650,6 +118061,10 @@
 "Te la traen en el acto, con {j}. Luego se compran más juegos desde el salón.": [
 "juego/menus_vida_prot.py"
 ],
+"Te lanzas a por el arma y fallas: {nombre} se aparta y te alcanza.": [
+"juego/desarme.py",
+"data/datos/vida_cotidiana.json"
+],
 "Te lanzas sobre {nombre} y le inmovilizas contra el suelo.": [
 "juego/agente.py",
 "data/datos/vida.json"
@@ -118721,6 +119136,13 @@
 "Te sales del surco": [
 "juego/catalogo_sonidos.py",
 "editor/esquema_trabajos_mundo.py"
+],
+"Te saltas el control": [
+"editor/esquema_ventanillas.py"
+],
+"Te saltas el control policial. El agente da el aviso por radio.": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Te saltas {titulo}. Cuenta como hecha, sin recompensa. Puedes repetirla cuando quieras desde el diario del móvil.": [
 "juego/misiones.py"
@@ -120802,9 +121224,15 @@
 "Todas las opciones vuelven a como vienen de serie, también las teclas y los volúmenes de cada sonido. Se conservan tu idioma, tus servidores guardados, tu nombre en la red y tus datos de la inteligencia artificial. Tus partidas no se tocan.": [
 "juego/menus_opciones.py"
 ],
+"Todas las teclas": [
+"juego/menus_ajustes.py"
+],
 "Todas las teclas del juego, a pie, al volante y en cualquier momento, y los botones del mando. Si has cambiado alguna tecla, dice la tuya.": [
 "juego/menus_juego.py",
 "juego/menus_juego.py"
+],
+"Todas las teclas, en una sola lista": [
+"juego/menus_ajustes.py"
 ],
 "Todas repartidas y ni una queja. El boticario dice que esta leche le cura el reúma. Es la primera vez que le creo.": [
 "data/mods/new_calder.json"
@@ -120821,6 +121249,10 @@
 ],
 "Todavía es pronto para prometerse": [
 "editor/esquema_honrado.py"
+],
+"Todavía estás recuperando el equilibrio.": [
+"juego/desarme.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Todavía le debes dinero a {n}.": [
 "juego/inquilinos_trato.py",
@@ -120965,6 +121397,9 @@
 ],
 "Todo empieza con una guerra de almohadas que nadie quiere ganar del todo.": [
 "data/datos/noches.json"
+],
+"Todo en orden": [
+"editor/esquema_ventanillas.py"
 ],
 "Todo entregado a tiempo: {e} entre los dos.": [
 "data/datos/vida_protagonista.json"
@@ -124593,7 +125028,8 @@
 "data/datos/vida.json"
 ],
 "Un agente te reconoce: conduces sin carné.": [
-"juego/realismo.py"
+"juego/realismo.py",
+"juego/ventanillas.py"
 ],
 "Un agente te ve mirar": [
 "editor/esquema_tactica.py"
@@ -125881,6 +126317,10 @@
 "Un golpe que no da en nadie.": [
 "juego/catalogo_sonidos.py"
 ],
+"Un golpe seco en el brazo y {arma} cae al suelo. La recoges antes que él.": [
+"juego/desarme.py",
+"data/datos/vida_cotidiana.json"
+],
 "Un golpe seco por debajo: has tocado.": [
 "juego/vuelo.py",
 "data/datos/vida.json"
@@ -126515,6 +126955,10 @@
 ],
 "Un pandillero": [
 "editor/esquema_talleres.py"
+],
+"Un pandillero de {banda} se te planta delante y golpea el capó: «¡Baja la ventanilla, que te veamos la cara!»": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Un pandillero, un sicario o un policía corrupto al que hieres y que sale vivo del encuentro puede volverse tu rival: con su nombre, su voz y un apodo que nace de cómo acabó, como el Cojo si le atropellaste. Vuelve más tarde, en un tiroteo de barrio, en un golpe, de noche por la calle o en el patio de la cárcel: suena su sintonía y te dice una frase sobre lo que pasó. Si lo vences de verdad, se acaba; si se te vuelve a escapar, su fama crece. En el móvil, La calle y la policía, Quién te la tiene jurada, está lo que se sabe de cada uno. Con normal, que es lo de serie, se te queda casi la mitad de los que escapan, y como mucho cuatro a la vez; con muchos, más y hasta siete; con pocos, menos y hasta dos; con nunca, no hay rivales. En un servidor en línea no hay rivales.": [
 "juego/menus_opciones.py"
@@ -129618,6 +130062,12 @@
 "Una por línea, con el identificador de la música. Si la que suena es de estas, suma algo más de fama.": [
 "editor/esquema_imperio.py"
 ],
+"Una por línea, con el identificador del arma.": [
+"editor/esquema_ventanillas.py"
+],
+"Una por línea, con el identificador del arma: escopeta, subfusil, fusil...": [
+"editor/esquema_defensa.py"
+],
 "Una por línea, con los nombres de las estaciones de los números y frases. Fuera de ellas está en veda.": [
 "editor/esquema_ocio.py"
 ],
@@ -130373,6 +130823,7 @@
 "editor/esquema_trucos.py",
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos_calle.py",
+"editor/esquema_ventanillas.py",
 "editor/esquema_vida_cotidiana.py",
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
@@ -131101,6 +131552,10 @@
 "Uno cae": [
 "editor/esquema_banda_propia.py"
 ],
+"Uno de ellos saca {arma}.": [
+"juego/ventanillas.py",
+"data/datos/vida_cotidiana.json"
+],
 "Uno de ellos se revuelve contra ti: «¡Tú no te metas!».": [
 "juego/agente.py",
 "data/datos/vida.json"
@@ -131588,6 +132043,9 @@
 ],
 "Uno rápido antes del trabajo": [
 "data/datos/noches.json"
+],
+"Uno saca un arma pesada": [
+"editor/esquema_ventanillas.py"
 ],
 "Uno sale herido": [
 "editor/esquema_banda_propia.py"
@@ -133078,6 +133536,7 @@
 "editor/esquema.py"
 ],
 "Vehículos": [
+"juego/teclado.py",
 "editor/esquema_acustica.py",
 "data/datos/trucos.json"
 ],
@@ -133373,8 +133832,14 @@
 "Velocidad por debajo de la que el vehículo cuenta como parado junto al herido o al coche del servicio de grúa": [
 "editor/esquema_vehiculos_calle.py"
 ],
+"Velocidad por debajo de la que se puede hablar por la ventanilla, en kilómetros por hora": [
+"editor/esquema_ventanillas.py"
+],
 "Velocidad por debajo de la que se puede sacar la camilla": [
 "editor/esquema_foro_183c.py"
+],
+"Velocidad por debajo de la que te lo exige, en kilómetros por hora": [
+"editor/esquema_ventanillas.py"
 ],
 "Velocidad por debajo de la que un vehículo cuenta como parado": [
 "editor/esquema_vehiculos_calle.py"
@@ -135730,10 +136195,17 @@
 "editor/esquema_caos.py"
 ],
 "Y con «a menudo»": [
-"editor/esquema.py"
+"editor/esquema.py",
+"editor/esquema_defensa.py"
+],
+"Y con «amortiguada»": [
+"editor/esquema_ventanillas.py"
 ],
 "Y con «de vez en cuando»": [
 "editor/esquema.py"
+],
+"Y con «muy amortiguada»": [
+"editor/esquema_ventanillas.py"
 ],
 "Y cuántas como máximo": [
 "editor/esquema.py",
@@ -135800,6 +136272,9 @@
 ],
 "Y durante la misa": [
 "editor/esquema_iglesias.py"
+],
+"Y echa a correr": [
+"editor/esquema_ventanillas.py"
 ],
 "Y el asalto que preparaban a {barrio} queda suspendido.": [
 "juego/reconquista.py",
@@ -135960,6 +136435,10 @@
 ],
 "Y nada de cojear el lunes, que te ven en el fútbol.": [
 "data/datos/golpes_oficios.json"
+],
+"Y no es una navaja: lleva {arma}. Esto es otra cosa.": [
+"juego/defensa.py",
+"data/datos/vida.json"
 ],
 "Y no se queda ahí: {banda} se lo ha tomado como una ofensa. Mandarán a alguien a explicártelo.": [
 "juego/pactos.py",
@@ -137758,6 +138237,7 @@
 ],
 "a menudo": [
 "juego/alcaldia.py",
+"juego/defensa.py",
 "juego/epocas.py",
 "juego/golpes_oficios.py",
 "juego/menus_opciones.py",
@@ -137813,6 +138293,7 @@
 "juego/faenas.py"
 ],
 "a veces": [
+"juego/defensa.py",
 "juego/epocas.py",
 "juego/policia_golpes.py",
 "juego/portatil.py"
@@ -138259,6 +138740,9 @@
 "amistoso es el de tu pareja, tus amigos y tus hijos mayores; nino, el de los pequeños.": [
 "editor/esquema_ocio_mesa.py"
 ],
+"amortiguada": [
+"juego/ventanillas.py"
+],
 "amplio": [
 "juego/menus_opciones.py"
 ],
@@ -138466,7 +138950,7 @@
 "atiendes al cliente: le pasas por caja lo que llevas, le dices el precio y le das el cambio": [
 "juego/dependiente.py"
 ],
-"atracar a un peatón": [
+"atracar a un peatón con un arma, o con los puños, quitarle el arma a quien te ataca": [
 "juego/mando.py"
 ],
 "atraco": [
@@ -139703,7 +140187,7 @@
 "con todo": [
 "juego/ocio_poquer.py"
 ],
-"con un arma en la mano, atracar al peatón que tengas al lado": [
+"con un arma en la mano, atracar al peatón que tengas al lado. Con los puños, intentar quitarle el arma a quien te ataca, si lo tienes a un par de metros": [
 "juego/ayuda.py"
 ],
 "con un pico grande": [
@@ -140597,6 +141081,7 @@
 ],
 "difícil": [
 "juego/alcaldia.py",
+"juego/desarme.py",
 "juego/menus_opciones.py",
 "juego/ocio_mesa.py",
 "editor/esquema_accesibilidad.py"
@@ -142573,7 +143058,7 @@
 "empieza en {max} minutos": [
 "juego/menus_enlinea.py"
 ],
-"empieza o termina un trabajo con el vehículo: taxi, ambulancia, autobús, coche patrulla o camión. Si eres agente de policía, en un coche patrulla empieza o termina el turno": [
+"empieza o termina un trabajo con el vehículo: taxi, ambulancia, autobús, coche patrulla o camión. Si eres agente de policía, en un coche patrulla empieza o termina el turno. En otro vehículo, con la ventanilla bajada y casi parado, habla con quien está junto al coche": [
 "juego/ayuda.py"
 ],
 "empiezan a conocerte": [
@@ -143602,6 +144087,7 @@
 ],
 "fácil": [
 "juego/alcaldia.py",
+"juego/desarme.py",
 "juego/menus_opciones.py",
 "juego/ocio_mesa.py",
 "editor/esquema_accesibilidad.py"
@@ -144061,6 +144547,9 @@
 ],
 "igual que se escribe": [
 "juego/menus_vida.py"
+],
+"igual, sin amortiguar": [
+"juego/ventanillas.py"
 ],
 "iguales": [
 "juego/ocio_juegos.py"
@@ -147175,6 +147664,9 @@
 "juego/combate.py",
 "data/datos/alcaldia.json"
 ],
+"muy amortiguada": [
+"juego/ventanillas.py"
+],
 "muy baja": [
 "juego/honrado.py"
 ],
@@ -147733,9 +148225,14 @@
 "juego/menus_opciones.py"
 ],
 "no, como antes": [
+"juego/desarme.py",
 "juego/menus_opciones.py",
 "juego/menus_opciones.py",
-"juego/nochevieja.py"
+"juego/nochevieja.py",
+"juego/ventanillas.py"
+],
+"no, como de día": [
+"juego/defensa.py"
 ],
 "no, código fuente": [
 "juego/registro.py"
@@ -147795,6 +148292,7 @@
 "juego/caos.py",
 "juego/constructor.py",
 "juego/constructor.py",
+"juego/desarme.py",
 "juego/golpes_oficios.py",
 "juego/golpes_oficios.py",
 "juego/golpes_oficios.py",
@@ -148058,6 +148556,7 @@
 "juego/sistemas.py"
 ],
 "otra persona": [
+"juego/pareja_se_entera.py",
 "juego/pareja_se_entera.py",
 "juego/pareja_se_entera.py"
 ],
@@ -149049,6 +149548,7 @@
 "realista": [
 "juego/menus_opciones.py",
 "juego/pareja_se_entera.py",
+"juego/ventanillas.py",
 "editor/esquema_accesibilidad.py"
 ],
 "realista, duele de verdad y el perito es más listo": [
@@ -149460,6 +149960,9 @@
 "salta a la siguiente opción que empieza por ella. Las tildes no cuentan: la A lleva también a lo que empieza por Á": [
 "herramientas/generar_datos.py"
 ],
+"saltarte un control policial": [
+"juego/ventanillas.py"
+],
 "saltarte un semáforo en rojo": [
 "juego/realismo.py"
 ],
@@ -149621,6 +150124,9 @@
 ],
 "sencilla": [
 "juego/mecanico_mas.py"
+],
+"sencillo": [
+"juego/ventanillas.py"
 ],
 "sencillo, la mitad de problemas": [
 "juego/constructor.py"
@@ -150139,6 +150645,12 @@
 "juego/ayuda.py"
 ],
 "subir o bajar el coche en el elevador": [
+"juego/ayuda.py"
+],
+"subir o bajar las ventanillas del vehículo": [
+"juego/mando.py"
+],
+"subir o bajar las ventanillas. Subidas, la calle se oye amortiguada y, con las lunas tintadas, no se te ve la cara; bajadas, la J habla con quien está junto al coche": [
 "juego/ayuda.py"
 ],
 "sucia": [
@@ -151779,6 +152291,9 @@
 "un piso franco": [
 "juego/banda_propia.py",
 "data/datos/banda_propia.json"
+],
+"un poco amortiguada": [
+"juego/ventanillas.py"
 ],
 "un poco tocad[o|a]": [
 "juego/adultos.py"
@@ -156433,6 +156948,10 @@
 "{nombre} se queda con {negocio}. Dicen que lleva años ahorrando.": [
 "juego/trucos.py",
 "data/datos/trucos.json"
+],
+"{nombre} se queda sin nada en las manos y echa a correr.": [
+"juego/desarme.py",
+"data/datos/vida_cotidiana.json"
 ],
 "{nombre} se recupera del gas y se va corriendo.": [
 "juego/defensa.py",
@@ -162927,6 +163446,12 @@
 ],
 "{titulo}. {resumen}": [
 "juego/partida.py"
+],
+"{titulo}: {n} acciones": [
+"juego/menus_extra.py"
+],
+"{titulo}: {n} teclas": [
+"juego/menus_ajustes.py"
 ],
 "{titulo}: {parte}. Momento {n} de {total}.": [
 "juego/menus_iglesia.py"

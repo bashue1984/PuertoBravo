@@ -76,7 +76,7 @@ TECLAS = {
         (tr("Retroceso"), tr("tiempo lento: todo va más despacio mientras te quede concentración. Otra pulsación lo quita")),
         ("H", tr("gritar para espantar a los peatones. De servicio como policía, da el alto a los sospechosos, y al conductor temerario si va despacio o está parado; "
                    "y a quien buscas por una recompensa, también")),
-        ("E", tr("con un arma en la mano, atracar al peatón que tengas al lado")),
+        ("E", tr("con un arma en la mano, atracar al peatón que tengas al lado. Con los puños, intentar quitarle el arma a quien te ataca, si lo tienes a un par de metros")),
         ("Y", tr("si tienes perro, le pides que busque por el olfato el objeto más cercano")),
         (tr("Mayúsculas Y"), tr("el menú de tu perro: cómo está, acariciarlo, darle de comer, mandarlo a casa o llamarlo")),
         ("J", tr("hablar con la persona que tengas al lado. Cada una tiene su nombre, su oficio y su carácter: puedes saludar, preguntar por un sitio, invitar a un café, hacer amigos o escribir lo que quieras decirle. "
@@ -113,11 +113,12 @@ TECLAS = {
         (tr("Rampas"), tr("hay rampas escondidas por los mapas. Al acercarte bien alineado, el juego dice a cuántos metros está y a qué velocidad hace falta ir, y un toque metálico se repite, "
                    "más agudo cuando ya la llevas. Entra recto y cae en la calzada para que el salto cuente como limpio. Los que llevas hechos están en el móvil, en Acrobacias, medallas y buceo")),
         (tr("Mayúsculas W"), tr("estado del vehículo: cómo está, sus mejoras, el combustible y las averías; volando, también la altura")),
+        (tr("Mayúsculas P"), tr("subir o bajar las ventanillas. Subidas, la calle se oye amortiguada y, con las lunas tintadas, no se te ve la cara; bajadas, la J habla con quien está junto al coche")),
         (tr("Mayúsculas E"), tr("arrancar o apagar el motor. Se apaga con el vehículo parado: no gasta combustible, no anda y no se oye, para esperar en silencio u oír la radio aparcado. Otra vez lo arranca, si queda combustible; muy dañado, puede costar")),
         ("H", tr("claxon")),
         ("R", tr("cambia de emisora. Mayúsculas R apaga la radio")),
         (tr("Control"), tr("disparar desde el vehículo sin bajarte, con un arma de fuego en la mano: primero la Q fija a quien tengas cerca, y Control le dispara. La I cambia de arma. Con un arma automática, mantenla pulsada; o, con el disparo automático con una pulsación, una pulsación empieza la ráfaga y otra la para")),
-        ("J", tr("empieza o termina un trabajo con el vehículo: taxi, ambulancia, autobús, coche patrulla o camión. Si eres agente de policía, en un coche patrulla empieza o termina el turno")),
+        ("J", tr("empieza o termina un trabajo con el vehículo: taxi, ambulancia, autobús, coche patrulla o camión. Si eres agente de policía, en un coche patrulla empieza o termina el turno. En otro vehículo, con la ventanilla bajada y casi parado, habla con quien está junto al coche")),
         (tr("Mayúsculas J"), tr("habla con quien va contigo en el vehículo y da órdenes a los tuyos: con tu pareja o quien te acompaña de la vida social, la conversación de siempre; "
                                  "con tu banda y tus guardaespaldas, cubrirte, disparar por la ventanilla, no disparar, agacharse, bajarse a esperar y volver a subir, o disparar también a la policía. "
                                  "También de pasajero, con tu chófer o tu pareja al volante")),

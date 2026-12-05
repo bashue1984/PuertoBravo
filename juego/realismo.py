@@ -14,6 +14,8 @@ Los números salen de los datos del juego (data/datos/vida.json, sección realis
 from .i18n import tr
 import random
 
+from . import ventanillas
+
 AJUSTES = {
     "sed_horas": 9, "higiene_horas": 30,
     "pinchazo_km": 35, "revision_km": 50, "precio_rueda": 80, "precio_revision": 150, "precio_cambio_rueda": 60,
@@ -236,7 +238,8 @@ class Realismo:
         if not self.normas_activas() or self._exento(v):
             self.t_exceso = 0.0
             return
-        if self.j.carne_puntos <= 0 and abs(v.vel) > 2 and self.t - getattr(self, "t_sin_carne", -99) > 60 and self._policia_mirando(60):
+        if (self.j.carne_puntos <= 0 and abs(v.vel) > 2 and self.t - getattr(self, "t_sin_carne", -99) > 60 and self._policia_mirando(60)
+                and not ventanillas.oculto(self)):                # con las lunas tintadas y las ventanillas subidas, no te ve la cara
             self.t_sin_carne = self.t
             self.delito(2, tr("Un agente te reconoce: conduces sin carné."), siempre=True)
             return

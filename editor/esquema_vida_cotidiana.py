@@ -58,6 +58,7 @@ _FRASES_PAREJA = {
     "frases_pista": (tr("Una pista que no basta: tu pareja sospecha"), "{n}"),
     "frases_detective_aviso": (tr("Notas que te siguen"), ""),
     "frases_detective_colega": (tr("Y, si eres detective, sabes lo que es"), ""),
+    "frases_muelle_foto": (tr("La foto de la prensa, en El Muelle"), "{tu} y {quien}"),
 }
 _NUM_CAFE = {
     "quita_sueno": (tr("Sueño que quita cada unidad de cafeína, de 0 a 100"), _G_EFECTO, tr("Un café vale una unidad (el campo «cafeina» de cada bebida o producto)."), 0, 100),

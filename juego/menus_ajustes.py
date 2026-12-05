@@ -267,15 +267,28 @@ def opciones_teclado(app):
                  Opcion(lambda: tr('Usar también las teclas cambiadas en los menús y los diálogos: {v}').format(v=(tr('sí') if cfg['teclas_menus'] else tr('no'))), ajuste=en_menus,
                         ayuda=tr("Con sí, si has puesto el movimiento en otras teclas, los menús también se recorren con ellas. Sirve, por ejemplo, si tu lector de pantalla se queda con las flechas. "
                               "Al escribir un texto las teclas son siempre las normales. Si te lías, Restablecer las teclas originales lo deja todo como estaba."))]
-        for k, ctx, que in teclado.funciones():
-            actual = teclado.tecla_de(cfg, k)
-            marca = tr(', ahora con {nombre}').format(nombre=(teclado.nombre(actual))) if actual != k else ""
-            lista.append(Opcion(f"{ctx}. {teclado.nombre(k).capitalize()}{marca}: {que}", cambiar(k, que),
-                                ayuda=tr("Intro, y después pulsa la tecla que quieres usar. Las dos teclas se intercambian, así que ninguna función se queda sin tecla.")))
+        for cid, titulo, que, dentro in teclado.por_categorias():         # en bloques (1.8.5, foro 976): nada de una lista infinita
+            lista.append(Opcion(tr('{titulo}: {n} teclas').format(titulo=titulo, n=len(dentro)), bloque(titulo, dentro),
+                                ayuda=que + " " + tr("Intro abre el bloque. Dentro, cada función dice con qué tecla va, y F1 la explica.")))
+        lista.append(Opcion(tr("Todas las teclas, en una sola lista"), bloque(tr("Todas las teclas"), teclado.funciones(), con_ctx=True),
+                            ayuda=tr("Las mismas funciones de los bloques, todas seguidas, como antes.")))
         lista.append(Opcion(tr("Restablecer las teclas originales"), restablecer, ayuda=tr("Devuelve todas las funciones a su tecla de siempre y lo guarda al momento.")))
         return lista
+
+    def bloque(titulo, dentro, con_ctx=False):
+        def ops_bloque():
+            r = []
+            for k, ctx, que in dentro:
+                pre = f"{ctx}. " if con_ctx else ""
+                r.append(Opcion(lambda k=k, ctx=ctx, que=que, pre=pre: f"{pre}{teclado.nombre(k).capitalize()}"
+                                + (tr(', ahora con {nombre}').format(nombre=teclado.nombre(teclado.tecla_de(cfg, k))) if teclado.tecla_de(cfg, k) != k else "") + f": {que}",
+                                cambiar(k, que),
+                                ayuda=f"{ctx}: {que}. " + tr("Intro, y después pulsa la tecla que quieres usar. Las dos teclas se intercambian, así que ninguna función se queda sin tecla. "
+                                                            "Las combinaciones con Mayúsculas siguen a su tecla: si mueves la P, Mayúsculas P va con ella.")))
+            return r
+        return lambda: app.abrir(Menu(app, titulo, ops_bloque, intro=tr("Elige una función y pulsa Intro para cambiar su tecla. F1 la explica")))
     app.abrir(Menu(app, tr("Teclado: cambiar las teclas"), ops, al_cerrar=cfg.guardar,
-                   intro=tr("Elige una función y pulsa Intro. No se pueden cambiar Escape, Intro, F1, F12, la Mayúsculas derecha ni las teclas de control y alt")))
+                   intro=tr("Las teclas van por bloques: entra en uno con Intro. No se pueden cambiar Escape, Intro, F1, F12, la Mayúsculas derecha ni las teclas de control y alt")))
 
 
 def ayuda_teclas(app, contexto):

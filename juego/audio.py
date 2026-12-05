@@ -138,6 +138,7 @@ class Mezclador:
         self.sonidos = {}
         self.vol_grupos = {"vehiculos": 1., "combate": 1., "dialogo": 1.}
         self.puerta_interior = None
+        self.cabina = 0.0              # dentro de un vehículo con las ventanillas subidas: cuánto se amortigua la calle (ventanillas.py)
         self.tomas = {}
         self.datos_tomas = {}
         self.ultima_toma = {}
@@ -453,6 +454,9 @@ class Mezclador:
                 g *= 1. - .3 * min(1., max(0., self.aviso_hasta - ahora) / .25)
             if c.grupo == "vehiculos":
                 g *= .7 + .3 * self.duck
+        if self.cabina and xy and not c.protegido and c.cat != "interfaz" and c.grupo not in ("dialogo", "musica")                 and math.dist(self.oyente[:2], xy) > 4.:           # la calle, desde dentro del coche con las ventanillas subidas
+            c.filtro = max(c.filtro, .8 * self.cabina)
+            g *= 1. - .45 * self.cabina
         if self.puerta_interior and xy and c.grupo == "vehiculos":
             c.filtro = max(.7, c.filtro)
             return g * .3, self.puerta_interior

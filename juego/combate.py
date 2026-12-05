@@ -8,6 +8,7 @@ import pygame
 from . import caos
 from . import gente as G
 from . import mundo as M
+from . import ventanillas
 from .entidades import Objeto, Persona, Vehiculo
 from .menus import Dialogo
 
@@ -1023,7 +1024,7 @@ class Combate:
                 p.avisado, p.hostil = True, False                # buena gente: te ha visto y te deja pasar mientras no le toques
                 continue
             if p.tipo == "banda" and not p.avisado:
-                if d > 26:
+                if d > 26 or not ventanillas.ve_banda(self, d):      # con las lunas tintadas y las ventanillas subidas, casi encima
                     p.u += p.sentido * p.vel * dt
                     self._pos_perimetro(p)
                     continue

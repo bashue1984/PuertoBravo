@@ -769,7 +769,7 @@ def territorios(p):
 
 # ======================================================================== mando
 def opciones_mando(app):
-    from .mando import ACCIONES, COMBINAR, NOMENCLATURAS, ORDEN_BOTONES
+    from .mando import ACCIONES, COMBINAR, NOMENCLATURAS, ORDEN_BOTONES, ayuda_accion, por_categorias
     md = app.mando
     cfg = app.cfg
 
@@ -799,8 +799,13 @@ def opciones_mando(app):
                         app.cerrar()
                         app.decir(f"{md.nombre_boton(b).capitalize()}: {ACCIONES[a][0]}.", True)
                     return g
-                app.abrir(Menu(app, tr('Acción para {nombre_boton}').format(nombre_boton=(md.nombre_boton(b))), [Opcion(ACCIONES[a][0].capitalize(), poner(a), ayuda=tr("Este botón pasa a hacer esto, y el cambio se guarda al momento.")) for a in ACCIONES],
-                               intro=tr("Elige qué hará este botón")))
+                def bloque(titulo, ids):                     # por bloques (1.8.5, foro 976), cada acción con su F1
+                    return lambda: app.abrir(Menu(app, titulo, [Opcion(ACCIONES[a][0].capitalize(), poner(a),
+                                                                       ayuda=ayuda_accion(a) + " " + tr("Este botón pasa a hacer esto, y el cambio se guarda al momento.")) for a in ids],
+                                                  intro=tr("Elige qué hará este botón. F1 explica cada acción")))
+                app.abrir(Menu(app, tr('Acción para {nombre_boton}').format(nombre_boton=(md.nombre_boton(b))),
+                               [Opcion(tr('{titulo}: {n} acciones').format(titulo=t, n=len(ids)), bloque(t, ids), ayuda=que) for t, que, ids in por_categorias()],
+                               intro=tr("Las acciones van por bloques: entra en uno con Intro y elige qué hará este botón")))
             return f
         botones = [b for b in ORDEN_BOTONES if not (ctx.endswith("_combo") and b == COMBINAR)]     # en una combinación, el botón que se mantiene no cuenta
         app.abrir(Menu(app, titulo, lambda: [Opcion(f"{md.nombre_boton(b).capitalize()}: {ACCIONES[md.mapa[ctx].get(b, 'nada')][0]}", elegir(b),

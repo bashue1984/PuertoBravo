@@ -719,7 +719,8 @@ class Conduccion:
                 v.rumbo = round(v.rumbo / 90.0) * 90 % 360
                 self.decir(tr('Enderezas hacia el {cardinal}.').format(cardinal=(M.cardinal(v.rumbo))), True)
         elif k == pygame.K_j:
-            self.alternar_trabajo()
+            if not self.sis.ventanillas.hablar():                # con la ventanilla bajada, hablar con quien está junto al coche (ventanillas.py)
+                self.alternar_trabajo()
         elif k == pygame.K_w and mayus:
             self.decir(self.vehiculo_estado_txt(v), True)
         elif k == pygame.K_w:

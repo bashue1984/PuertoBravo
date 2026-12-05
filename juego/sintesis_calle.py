@@ -789,3 +789,40 @@ def _sonidos_policia_golpes(S):
     radio = _filtro(r.standard_normal(len(te)), 1200, 3500) * (0.4 + 0.6 * (r.random(len(te)) > 0.55)) * np.sin(np.pi * te / 0.5)
     _poner(ce, radio, 2.4, 0.3)
     S["pd_cerco"] = _norm(_bordes(ce, 10), 0.55)
+
+
+def _sonidos_ventanillas(S):
+    """Las ventanillas y desarmar (1.8.5, foro 976): el motor eléctrico del elevalunas con el roce del cristal en la goma, que
+    baja o sube y acaba en su tope; y el forcejeo al quitarle a alguien el arma, con el golpe en la muñeca y el arma que
+    cambia de manos. Semillas 19501, 19502 y 19503."""
+    for nombre, semilla, sube in (("ventanilla_baja", 19501, False), ("ventanilla_sube", 19502, True)):
+        r = np.random.default_rng(semilla)
+        d = 1.5
+        t = _t(d)
+        f = (150.0 + 35.0 * t / d) if sube else (185.0 - 35.0 * t / d)          # el motor se esfuerza más al subir
+        fase = PI2 * np.cumsum(f) / SR
+        motor = np.tanh(1.6 * (np.sin(fase) + 0.5 * np.sin(2 * fase) + 0.3 * np.sin(3 * fase + 0.7)))
+        roce = _filtro(r.standard_normal(len(t)), 1400, 5200) * (0.6 + 0.4 * np.sin(PI2 * 7.0 * t + r.uniform(0, PI2)))
+        env = np.minimum(1.0, t / 0.06) * np.minimum(1.0, (d - t) / 0.05)
+        v = np.zeros(int(SR * (d + 0.35)))
+        _poner(v, (0.55 * motor + 0.3 * roce / (np.max(np.abs(roce)) or 1.0)) * env, 0.0, 0.8)
+        tope = _filtro(r.standard_normal(int(SR * 0.12)), 90, 900) * _decae(0.12, 0.025) + 0.6 * _seno(110 if sube else 85, 0.12) * _decae(0.12, 0.03)
+        _poner(v, tope, d - 0.02, 0.9 if sube else 0.6)
+        if sube:                                                 # la goma que sella, un chirrido corto
+            _poner(v, _seno(2300, 0.06) * _decae(0.06, 0.02), d + 0.02, 0.15)
+        S[nombre] = _norm(_bordes(v, 8), 0.5)
+    r = np.random.default_rng(19503)                             # desarmar: ropa que roza, dos golpes secos, un quejido de esfuerzo y el arma que suena al cogerla
+    de = np.zeros(int(SR * 1.2))
+    for k in range(3):
+        ropa = _filtro(r.standard_normal(int(SR * 0.16)), 300, 3200) * np.sin(np.pi * _t(0.16) / 0.16)
+        _poner(de, ropa, 0.05 + 0.13 * k, 0.45)
+    for k, cuando in enumerate((0.3, 0.52)):
+        g = _filtro(r.standard_normal(int(SR * 0.07)), 120, 1800) * _decae(0.07, 0.015) + 0.5 * _seno(130 - 20 * k, 0.07) * _decae(0.07, 0.02)
+        _poner(de, g, cuando, 0.8)
+    tq = _t(0.22)
+    quejido = _filtro(r.standard_normal(len(tq)), 250, 1200) * np.sin(np.pi * tq / 0.22) * (0.6 + 0.4 * np.sin(PI2 * 120 * tq))
+    _poner(de, quejido, 0.55, 0.3)
+    metal = (_seno(2480, 0.4) + 0.6 * _seno(3720, 0.4) + 0.3 * _seno(5150, 0.4)) * _decae(0.4, 0.07)
+    _poner(de, metal, 0.68, 0.35)
+    _poner(de, _filtro(r.standard_normal(int(SR * 0.05)), 1500, 7000) * _decae(0.05, 0.01), 0.68, 0.4)
+    S["desarme"] = _norm(_bordes(de, 6), 0.6)

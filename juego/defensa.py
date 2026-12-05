@@ -36,7 +36,12 @@ AJ = Ajustes("defensa", {
     "refugio_dist": 10, "grito_base_pct": 45, "grito_testigo_pct": 15, "grito_radio": 40, "llamada_segundos": 25,
     "dar_pct": 60, "correr_pct": 50, "acosador_ebrio_pct": 35, "acosador_huye_pct": 85, "paso_cada": 0.55,
     "gracias_prestigio": 1, "llamada_prestigio": 0.5,
+    # de noche, armas pesadas (1.8.5, foro 976): por ciento de las veces, con «a veces» y con «a menudo»; más de madrugada
+    "pesada_a_veces_pct": 20, "pesada_a_menudo_pct": 45, "pesada_madrugada": 1.5,
 }, {
+    "armas_noche": ["escopeta", "subfusil", "fusil", "escopeta_corredera"],
+    "frases_pesada": [tr("Y no es una navaja: lleva {arma}. Esto es otra cosa."),
+                      tr("Bajo la chaqueta asoma {arma}. Plantarle cara puede salir muy caro.")],
     "refugios": ["comisaria", "hospital", "hotel", "bar", "taberna", "farmacia", "discoteca"],
     "frases_rocia": [tr("Le rocías la cara con el gas pimienta. {nombre} tose, se lleva las manos a los ojos y no ve: durante unos segundos no puede hacerte nada. Aléjate.")],
     "frases_falla": [tr("El chorro no le da en la cara: {nombre} se aparta a tiempo.")],
@@ -76,7 +81,38 @@ AJ = Ajustes("defensa", {
     "frases_112_ya": [tr("Ya has llamado al 112: la patrulla está de camino.")],
     "frases_fin_huye": [tr("Se ha ido. Si quieres, llama al 112 desde el móvil y cuéntalo.")],
 }, cero=("rebote_cerca_pct", "viento_pct", "ebrio_noche_pct", "suelta_pct", "huye_pct", "acosador_ebrio_pct", "acosador_huye_pct",
-         "gracias_prestigio", "llamada_prestigio", "grito_testigo_pct", "deterioro_aguanta"))
+         "gracias_prestigio", "llamada_prestigio", "grito_testigo_pct", "deterioro_aguanta", "pesada_a_veces_pct", "pesada_a_menudo_pct"))
+
+
+def arma_atracador(p, armas):
+    """El arma de quien te atraca de noche (1.8.5, foro 976): con la opción «atracos_noche», a veces un arma pesada, más de
+    madrugada. Devuelve (arma, pesada)."""
+    modo = p.cfg["atracos_noche"]
+    pesadas = [a for a in AJ.lista("armas_noche") if a in p.armas_d]
+    if modo in ("a_veces", "a_menudo") and pesadas and p.es_noche() and not getattr(p, "en_servidor", False):
+        pct = AJ("pesada_" + modo + "_pct")
+        try:
+            if 0 <= (p.reloj % 1440) / 60.0 < 5:                 # de madrugada, peor
+                pct *= AJ("pesada_madrugada")
+        except Exception:
+            pass
+        if random.random() * 100 < pct:
+            return random.choice(pesadas), True
+    return random.choice(armas), False
+
+
+def frase_pesada(p, arma):
+    return AJ.frase("frases_pesada", arma=p.armas_d[arma]["nombre"].lower())
+
+
+def opciones(lista_p, D):
+    """La opción, en La calle (menus_opciones.py)."""
+    return [lista_p("atracos_noche", tr("De noche, los atracadores van mejor armados"),
+                    {"a_veces": tr("a veces"), "a_menudo": tr("a menudo"), "no": tr("no, como de día")},
+                    tr("Quien te atraca de noche por la calle puede llevar un arma pesada, una escopeta o un fusil, y no la navaja de siempre: lo notas cuando te corta el paso, "
+                       "y ahí el gas pimienta o darle lo que pide valen más que plantarle cara. De madrugada, más a menudo. A veces es lo de serie; a menudo, el doble; "
+                       "con no, como los atracos de día. Cámbialo con las flechas izquierda y derecha."),
+                    depende=D("sucesos"))]
 
 
 def es_defensa(a):
@@ -376,7 +412,7 @@ class Defensa:
         f = G.enemigo(G.grupo(clase, tipo=str(s.get("nombre_enemigo") or tr("Quien te sigue")), arma=random.choice(armas), salud=int(s.get("salud", 55))))
         q = G.vestir(Persona("enemigo", *self.mundo.punto_libre(x + math.sin(ang) * dist, y + math.cos(ang) * dist), f["nombre"]), f)
         q.nombre = str(s.get("nombre_enemigo") or tr("Quien te sigue"))
-        q.arma = random.choice(armas)
+        q.arma, q.pesada = arma_atracador(self, armas)          # de noche, a veces un arma pesada (foro 976)
         q.hostil, q.estado, q.activo, q.tag = False, "acecha", True, "evento"
         q.agresor = True                                         # te sigue de forma amenazante: defenderte no es delito
         q.acoso = True
@@ -525,7 +561,7 @@ class Defensa:
                        ayuda=tr("Se va sin hacerte daño. Solo pierdes una parte de lo que llevas encima. Lo del banco y lo de casa no lo toca.")),
                 Opcion(tr("Echar a correr"), correr, ayuda=tr("La mitad de las veces le dejas atrás; si te alcanza, te quita lo mismo que si se lo hubieras dado.")),
                 Opcion(tr("Plantarle cara"), plantar, ayuda=tr("Se te echa encima y hay que pelear. Defenderte no es delito."))]
-        m = Menu(app, AJ.frase("frases_encara"), ops, escapable=False)
+        m = Menu(app, AJ.frase("frases_encara") + (" " + frase_pesada(self, q.arma) if getattr(q, "pesada", False) else ""), ops, escapable=False)
         app.abrir(m)
 
     def _pelea_acoso(self, frase):
