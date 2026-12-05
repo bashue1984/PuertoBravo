@@ -32,6 +32,7 @@ import threading
 import time
 
 from . import genero, registro, rutas
+from .rutas_audio import sistema as _ruta_fs, abrir as _abrir_audio
 
 PROTA = tr("Dani")                                       # con este nombre figuran en los datos las frases del protagonista
 VOCES_PROTA = ("dani", "alex", "sam", "cris")    # las voces de protagonista que hay, una por personaje de la lista y género
@@ -68,7 +69,7 @@ def escribir_ogg(ruta, pcm, sr):
     """Guarda una frase en OGG Vorbis a trozos: el codificador, con todo el audio de una vez, gasta mucha más pila."""
     import soundfile as sf
     canales = 1 if getattr(pcm, "ndim", 1) == 1 else pcm.shape[1]
-    with sf.SoundFile(ruta, "w", samplerate=sr, channels=canales, format="OGG", subtype="VORBIS") as f:
+    with _abrir_audio(ruta, "w+b") as archivo, sf.SoundFile(archivo, "w", samplerate=sr, channels=canales, format="OGG", subtype="VORBIS") as f:
         for k in range(0, len(pcm), 8192):
             f.write(pcm[k:k + 8192])
 
@@ -518,8 +519,8 @@ class Generador:
     def _vale(self, f):
         """¿Está ya generada esa frase, con ese texto y esa voz?"""
         try:
-            with open(f[0] + ".txt", encoding="ascii") as g:
-                return g.read().strip() == self._marca(f) and os.path.getsize(f[0]) > 500
+            with open(_ruta_fs(f[0] + ".txt"), encoding="ascii") as g:
+                return g.read().strip() == self._marca(f) and os.path.getsize(_ruta_fs(f[0])) > 500
         except OSError:
             return False
 
@@ -564,11 +565,11 @@ class Generador:
 
     def _guardar(self, f):
         pcm, sr = self.sintetizar(f[1], f[2])
-        os.makedirs(os.path.dirname(f[0]), exist_ok=True)
+        os.makedirs(_ruta_fs(os.path.dirname(f[0])), exist_ok=True)
         tmp = f[0] + ".tmp"
         escribir_ogg(tmp, pcm, sr)
-        os.replace(tmp, f[0])                                     # entera o nada: nunca suena una frase a medio escribir
-        with open(f[0] + ".txt", "w", encoding="ascii") as g:
+        os.replace(_ruta_fs(tmp), _ruta_fs(f[0]))                  # entera o nada: nunca suena una frase a medio escribir
+        with open(_ruta_fs(f[0] + ".txt"), "w", encoding="ascii") as g:
             g.write(self._marca(f))
 
     def _correr(self):
