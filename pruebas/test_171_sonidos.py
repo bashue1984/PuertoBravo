@@ -11,6 +11,7 @@ import pytest
 
 from juego import audio, ayuda, catalogo_sonidos as cat, config, menus_juego, packs, rutas, sintesis
 from juego.menus import EntradaTexto, Menu, Opcion
+from pruebas import fuentes
 
 SERIE = os.path.join(rutas.PACKS, rutas.POR_DEFECTO)
 # sonidos de la 1.7.1 que en los packs son grabaciones, y los que se quedan a propósito con el sonido del juego
@@ -647,7 +648,7 @@ def test_ningun_sonido_queda_fuera_de_los_volumenes_de_opciones(app):
                 usadas |= set(re.findall(r'\bcat="([^"]*)"', fh.read()))
     assert usadas and usadas <= clases, usadas - clases
     # y Opciones, Sonido y música, tiene un control para cada una
-    fuente = open(menus_juego.__file__, encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     for clave in ("vol_maestro", "vol_efectos", "vol_ambiente", "vol_musica", "vol_interfaz", "vol_senales"):
         assert f'vol("{clave}"' in fuente, clave
     assert "Ajustar el volumen de cada sonido" in fuente

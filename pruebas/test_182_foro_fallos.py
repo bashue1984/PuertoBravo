@@ -4,6 +4,7 @@ import random
 
 import pygame
 import pytest
+from pruebas import fuentes
 
 
 def _al_volante(p, modelo):
@@ -452,5 +453,5 @@ def test_opcion_del_cambio_de_marchas(robot):
 def test_opcion_del_cambio_de_marchas_en_el_menu():
     import inspect
     from juego import menus_juego as mj
-    fuente = inspect.getsource(mj)
+    fuente = fuentes.menus_juego()
     assert "Cambio de marchas al acelerar" in fuente and "No es que algo vaya mal" in fuente

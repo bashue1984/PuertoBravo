@@ -1,0 +1,37 @@
+"""Un bus de eventos sencillo, para que una mecánica reaccione a otra sin llamarla directamente (issue 102, 1.8.5).
+
+Cada partida tiene el suyo, en p.eventos. Quien quiere enterarse de algo se apunta con escuchar(), y quien lo provoca lo
+avisa con emitir(). Así, por ejemplo, la lotería no necesita que el reloj sepa que existe: escucha «tiempo» y ya está.
+
+Los eventos que emite la partida (añade aquí los nuevos, con lo que llevan):
+
+    tiempo       cada vuelta del reloj del juego, con minutos= (los minutos del juego que han pasado).
+    dia_nuevo    al pasar la medianoche, también durmiendo y en un servidor, con dia= (el día que empieza).
+
+Un error en quien escucha no se esconde: sale igual que si se le hubiera llamado directamente.
+"""
+
+
+class Eventos:
+    def __init__(self):
+        self._oyentes = {}
+
+    def escuchar(self, nombre, funcion):
+        """Apunta `funcion` al evento `nombre`. Se la llama con los datos del evento como argumentos con nombre."""
+        lista = self._oyentes.setdefault(nombre, [])
+        if funcion not in lista:
+            lista.append(funcion)
+
+    def dejar(self, nombre, funcion):
+        """Deja de escuchar."""
+        lista = self._oyentes.get(nombre) or []
+        if funcion in lista:
+            lista.remove(funcion)
+
+    def oyentes(self, nombre):
+        return list(self._oyentes.get(nombre) or [])
+
+    def emitir(self, nombre, **datos):
+        """Avisa a todos los que escuchan `nombre`, en el orden en que se apuntaron."""
+        for funcion in list(self._oyentes.get(nombre) or []):
+            funcion(**datos)

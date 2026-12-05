@@ -10,6 +10,7 @@ from juego import config, mando, catalogo_sonidos, orientacion as OR, volante as
 from juego import opciones_dep as dep
 from juego import mundo as M
 from juego.entidades import Objeto, Persona
+from pruebas import fuentes
 
 NUEVOS = ("baliza_frente", "tono_cuatro_lados", "tono_tramo_nuevo", "explorado_barrio", "tono_borde_agua", "tono_borde_via", "loc_botin_dinero",
           "loc_botin_arma", "loc_botin_municion", "baliza_casa", "baliza_marcador", "baliza_companero", "tono_carril", "tono_cuenta_giro",
@@ -63,7 +64,7 @@ def test_las_opciones_nuevas():
         assert config.POR_DEFECTO[k] is v, k
     for k in ("exploracion", "protector_bordes", "avisos_amenaza"):
         assert k in dep.FOTO
-    fuente = open("juego/menus_juego.py", encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     for k in ("cuatro_lados", "exploracion", "protector_bordes", "botin_suena", "volante_carril", "copiloto", "avisos_amenaza"):
         assert f'lista_p("{k}"' in fuente, k
     for k in ("baliza_frente", "balizas_varias", "baliza_casa", "baliza_marcador", "baliza_companero", "volante_cuenta", "volante_frenada"):
@@ -119,7 +120,7 @@ def test_los_sonidos_existen_y_estan_descritos(robot):
     for s in NUEVOS:
         assert s in robot.app.mez.sonidos, s
         assert catalogo_sonidos.describir(s) != "Sonido del juego.", s
-    fuente = open("juego/sintesis.py", encoding="utf-8").read()
+    fuente = fuentes.sintesis()
     for semilla in range(10700, 10720):
         assert f"default_rng({semilla})" in fuente, semilla
 

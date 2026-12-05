@@ -11,6 +11,7 @@ from juego import menus_familia as MF
 from juego import menus_juego
 from juego.menus import Menu
 from pruebas.cuentas import SONIDOS
+from pruebas import fuentes
 
 NUEVOS = ("bebe_llanto", "bebe_balbuceo", "nino_risa", "colegio_timbre", "ecografia_latido", "sonajero", "nana_cajita", "cumple_fiesta",
           "cuento_pagina", "recien_nacido")
@@ -106,7 +107,7 @@ def test_opciones_en_su_seccion_con_ayuda(robot):
     p = _partida(robot)
     from juego import menus_juego as MJ
     import inspect
-    fuente = inspect.getsource(MJ)
+    fuente = fuentes.menus_juego()
     i_div, i_hijos = fuente.index('si_no("separacion_divorcio"'), fuente.index('si_no("tener_hijos"')
     assert i_div < i_hijos < fuente.index('lista_p("familia_ritmo"') < fuente.index('lista_p("familia_cuidados"') < fuente.index('si_no("red_social_movil"')
     assert p.fam_ritmo() == 1.0 and p.fam_cuidados() == 1.0

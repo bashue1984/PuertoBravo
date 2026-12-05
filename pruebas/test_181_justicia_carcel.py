@@ -12,6 +12,7 @@ import pytest
 from juego import catalogo_sonidos, justicia as J, menus_justicia as MJ, menus_juego, mundo as M, rutas, sintesis
 from juego.entidades import Jugador
 from juego.menus import Dialogo, Menu
+from pruebas import fuentes
 
 NUEVOS = ("carcel_ambiente", "cancela_prision", "mazo_juez", "sala_juicio", "timbre_carcel", "patio_carcel", "comedor_carcel", "taller_carcel",
           "locutorio", "alarma_fuga", "tunel_fuga")
@@ -631,5 +632,5 @@ def test_teclas_en_la_ayuda(robot):
 def test_la_opcion_esta_en_opciones_y_viene_apagada():
     from juego import config
     assert config.POR_DEFECTO["justicia_carcel"] is False
-    fuente = open(menus_juego.__file__, encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     assert 'si_no("justicia_carcel", tr("El juicio y la cárcel")' in fuente

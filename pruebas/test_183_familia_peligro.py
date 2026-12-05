@@ -12,6 +12,7 @@ from juego import familia as F
 from juego import familia_peligro as FP
 from juego import rutas
 from pruebas.cuentas import SONIDOS
+from pruebas import fuentes
 
 AJ = FP.AJ
 NUEVOS = ("fp_llamada", "fp_llamada_muda", "fp_sobre", "fp_coche_sigue", "fp_rondando", "fp_aviso", "fp_secuestro", "fp_bolsa", "fp_reencuentro",
@@ -97,7 +98,7 @@ def test_opciones_de_serie_y_valores(robot):
     assert config.POR_DEFECTO["familia_peligro"] == "normal"
     assert config.POR_DEFECTO["secuestro_hijos"] is False
     assert set(config.OPCIONES["familia_peligro"]) == set(FP.NIVELES)
-    fuente = open(os.path.join(rutas.base(), "juego", "menus_juego.py"), encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     assert 'lista_p("familia_peligro"' in fuente and 'si_no("secuestro_hijos"' in fuente
 
 

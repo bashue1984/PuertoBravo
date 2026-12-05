@@ -191,6 +191,11 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.armas_d = {a["id"]: a for a in self.datos["armas"]}
         self.orden_armas = [a["id"] for a in self.datos["armas"]]
         self.j = Jugador()
+        # Las mecánicas nuevas van en subsistemas (p.sis.<nombre>) y se hablan por eventos (p.eventos): issue 102, 1.8.5
+        from .eventos import Eventos
+        from .subsistemas import Sistemas
+        self.eventos = Eventos()
+        self.sis = Sistemas(self, self.eventos)
         self.t = 0.0
         self.reloj = 9 * 60.0
         self.dia = 1
@@ -2564,15 +2569,12 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.reloj += minutos
         self.pasar_necesidades(minutos)
         self.pasar_perro(minutos)
-        self.sorteo_loteria()
+        self.eventos.emitir("tiempo", minutos=minutos)           # la lotería y lo que escuche (eventos.py, issue 102)
         if self.en_servidor:
             self.reloj = min(self.reloj, 1439.9)                 # en un servidor, el día lo cambia el servidor para todos a la vez
         elif self.reloj >= 1440:
             self.reloj -= 1440
-            self.dia += 1
-            self.plazas_usadas.clear()
-            self._cobrar_negocios()
-            self.sortear_dia()
+            self.dia_nuevo(self.dia + 1)
         if self.j.relaciones and int(self.reloj) != minuto_antes and not self.en_servidor:
             from . import encuentros                             # una invitación a salir: el móvil suena si no molesta (1.7.7)
             encuentros.avisar_llamada(self)
@@ -2599,6 +2601,15 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.decir(tr("Anochece."))
             elif h == 0 and self.mundo.tipo != "mar":
                 self.son("campanadas", cat="ambiente", vol=0.5)
+
+    def dia_nuevo(self, dia):
+        """Empieza el día `dia`: al pasar la medianoche jugando, durmiendo o porque lo dice el servidor. Lo de siempre, y luego
+        el evento «dia_nuevo» para quien lo escuche (eventos.py, issue 102)."""
+        self.dia = dia
+        self.plazas_usadas.clear()
+        self._cobrar_negocios()
+        self.sortear_dia()
+        self.eventos.emitir("dia_nuevo", dia=dia)
 
     def _cobrar_negocios(self):
         total = 0
@@ -2678,10 +2689,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.reloj += horas * 60
         while self.reloj >= 1440:
             self.reloj -= 1440
-            self.dia += 1
-            self.plazas_usadas.clear()
-            self._cobrar_negocios()
-            self.sortear_dia()
+            self.dia_nuevo(self.dia + 1)
         self.rec_pasar_horas(horas)
 
     def _avisos(self, dt):

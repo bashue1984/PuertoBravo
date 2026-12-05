@@ -8,6 +8,7 @@ import pygame
 from juego import config, iglesias as IG, mascotas as MA, vida_protagonista as VP
 from juego import opciones_dep as dep
 from juego.menus import Menu
+from pruebas import fuentes
 
 
 def _partida(robot, **opciones):
@@ -31,7 +32,7 @@ def test_las_opciones_nuevas():
                       ("mascotas_perdidas", "normal", ["normal", "a_menudo", "poco", "nunca"]),
                       ("confesion_misa", "esperar", ["esperar", "libre"])):
         assert config.POR_DEFECTO[k] == v and config.OPCIONES[k] == ops and k in dep.FOTO, k
-    fuente = open("juego/menus_juego.py", encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     for k in ("citas_vuelven", "mascotas_perdidas", "confesion_misa"):
         assert f'lista_p("{k}"' in fuente, k
 

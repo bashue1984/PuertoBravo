@@ -7,7 +7,7 @@ import pygame
 import pytest
 
 from conftest import CARPETA_PARTIDAS, Robot
-from juego import menus_juego, registro, rutas
+from juego import menus_juego, menus_partidas, registro, rutas
 from juego.menus import EntradaTexto, Menu
 from pruebas.cuentas import SONIDOS
 
@@ -20,7 +20,7 @@ def con_registro(tmp_path):
     raiz = str(tmp_path / "logs")
     carpeta = registro.iniciar("juego", raiz=raiz, graves=False)
     assert carpeta and os.path.isdir(carpeta)
-    menus_juego.CARPETA = CARPETA_PARTIDAS
+    menus_partidas.CARPETA = CARPETA_PARTIDAS                   # la carpeta de partidas vive en menus_partidas (issue 102)
     shutil.rmtree(rutas.data(CARPETA_PARTIDAS), ignore_errors=True)
     from juego.app import App
     a = App(pruebas=True)

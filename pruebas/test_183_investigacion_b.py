@@ -110,7 +110,7 @@ def test_la_agenda_junta_lo_que_ya_tiene_fecha_sin_guardarlo_aparte(robot):
     libro = biblioteca.LIBROS[0]["id"] if getattr(biblioteca, "LIBROS", None) else None
     if libro:
         p.bib()["prestados"].append({"libro": libro, "hasta": p.dia + 2})
-    j.boletos = [{"n": 12345, "sorteo": p.dia, "donde": None}]
+    j.loteria.boletos = [{"n": 12345, "sorteo": p.dia, "donde": None}]
     bar = next(l for l in p.mundo.lugares.values() if l.tipo in ("bar", "taberna"))
     j.quedadas = [{"con": "c:Lucía", "nombre": "Lucía", "lugar": bar.id, "min": _ahora(p) + 120, "act": "copa", "estado": "pendiente"}]
     textos = [e["texto"] for e in p.agenda_entradas()]

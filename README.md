@@ -149,7 +149,7 @@ Para colaborar, lee también `CONTRIBUTING.md` (en portugués, `CONTRIBUTING_pt.
 
 ### Estructura
 
-- `juego/`: el código del juego. `app.py` es el bucle y la pila de pantallas; `partida.py` reúne la partida a partir de módulos por tema, cada uno un mixin de `Partida` o un módulo con sus menús (conducción, combate, misiones, trabajos, vida honrada, conversación, juego en red, azar diario, ferrocarril, ocio, talleres, justicia, trucos...); `mundo.py` carga los datos y los mapas; `sintesis.py` genera los sonidos por defecto; `audio.py` y `audio_al.py` son los dos mezcladores con sonido posicional; `i18n.py` traduce; `componentes.py` y `comunidad.py` traen lo que se publica aparte del juego.
+- `juego/`: el código del juego. `app.py` es el bucle y la pila de pantallas; `partida.py` reúne la partida a partir de módulos por tema, cada uno un mixin de `Partida` o un módulo con sus menús (conducción, combate, misiones, trabajos, vida honrada, conversación, juego en red, azar diario, ferrocarril, ocio, talleres, justicia, trucos...), y desde la 1.8.5 de subsistemas (`subsistemas.py`) que se avisan por eventos (`eventos.py`); `mundo.py` carga los datos y los mapas; `sintesis.py` genera los sonidos por defecto, con cada grupo en su `sintesis_*.py`; `menus_juego.py` reúne los menús, repartidos en `menus_partidas.py`, `menus_ajustes.py`, `menus_opciones.py`, `menus_movil.py` y `menus_lugar.py`; `audio.py` y `audio_al.py` son los dos mezcladores con sonido posicional; `i18n.py` traduce; `componentes.py` y `comunidad.py` traen lo que se publica aparte del juego.
 - `editor/`: el editor de mods, con wxPython. `esquema.py` y los `esquema_*.py` describen cada sección; de ahí salen los formularios, la validación y la ayuda de `Control+H`.
 - `servidor/` y `panel_servidor/`: el servidor en línea y su panel.
 - `herramientas/`: generación de sonidos y guías, protección y comprobación de la compilación, montaje de packs, mods de serie, traducción (`herramientas/i18n`) y publicación.
@@ -161,6 +161,17 @@ Para colaborar, lee también `CONTRIBUTING.md` (en portugués, `CONTRIBUTING_pt.
 - `data/mods/`: los mods de serie, en JSON legible.
 - `data/docs/`: la documentación que se reparte con el juego, pensada solo para quien juega, en cada idioma.
 - `desarrollo/` y `docs/`: documentación técnica que no se reparte, como el formato de los archivos de mods y la guía de los trucos.
+
+### Arquitectura: subsistemas, eventos y estados (1.8.5)
+
+Desde la 1.8.5 hay una norma para el código nuevo, explicada en `CONTRIBUTING.md` y en `juego/subsistemas.py`, que comprueba `pruebas/test_arquitectura.py`:
+
+- Una mecánica nueva no es otra clase base de `Partida`: es un subsistema (`Subsistema`, con `@registrar`), en `p.sis.<nombre>`.
+- Las mecánicas se avisan por eventos (`p.eventos.escuchar` y `p.eventos.emitir`, en `juego/eventos.py`): por ahora, `tiempo` y `dia_nuevo`.
+- Lo que guarda del jugador va en un `Estado`, en `j.<nombre>`, no en atributos sueltos de `Jugador`. En la partida guardada se escribe con las mismas claves de siempre, así que cualquier versión y cualquier servidor la leen igual.
+- Ningún archivo de `juego/` pasa de 2000 líneas, y los que ya pasaban no crecen. `herramientas/partir_modulo.py` parte uno sin cambiar lo que hace. Así se partieron `sintesis.py` y `menus_juego.py`, con una huella de los 801 sonidos y una comparación de cada función para comprobar que todo seguía igual.
+
+El primer ejemplo es la lotería (`loteria.py` y `estado_loteria.py`). Las demás mecánicas se pasan a este modelo cuando haya que tocarlas.
 
 ### Los datos, los ajustes y el editor
 
@@ -630,6 +641,7 @@ Gracias a todas las personas que han ayudado a mejorar Puerto Bravo desde GitHub
 - [gobernadordiego181-commits](https://github.com/gobernadordiego181-commits): el ofrecimiento de sonidos de motores para un pack de sonidos.
 - [dhtstudios](https://github.com/dhtstudios): el aviso, con su informe, de que «Lo que traman las bandas» cerraba el juego en la 1.8.3.
 - [gmendez7](https://github.com/gmendez7): dos avisos de cierres en la 1.8.3, uno al mirar en el móvil la misión en curso.
+- [SavagingSky](https://github.com/SavagingSky): la propuesta de ordenar el código en subsistemas, eventos y estados, que es la norma de arquitectura desde la 1.8.5, y la revisión de las respuestas de la calle: una frase que no seguía el género del protagonista y dos traducciones inglesas del tiempo.
 - [anhloc LCBoy](https://github.com/anhlocvu): el aviso de que, en un servidor, el vehículo mejorado en el taller volvía sin sus mejoras al salir y volver a entrar, y aparecía repetido.
 
 ---

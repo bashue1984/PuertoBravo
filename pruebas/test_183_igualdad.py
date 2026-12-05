@@ -14,6 +14,7 @@ from juego import vida_protagonista as V
 from juego.ciudad_viva import Escena
 from juego.menus import Menu
 from pruebas.cuentas import SONIDOS
+from pruebas import fuentes
 
 NUEVOS = ("tarea_cancelada", "gps_recalcula", "depilacion_cera", "lima_unas", "maquillaje_brocha")
 
@@ -488,7 +489,7 @@ def test_me_atraen_y_soy_lo_explican_en_su_ayuda(robot):
     p = _partida(robot)
     textos = []
     for k in ("atraccion", "mi_genero"):
-        texto = next(x for x in open(os.path.join(rutas.base(), "juego", "menus_juego.py"), encoding="utf-8").read().split('lista("')[1:] if x.startswith(k))
+        texto = next(x for x in fuentes.menus_juego().split('lista("')[1:] if x.startswith(k))
         textos.append(texto)
     assert "no depende de si juegas con un hombre o con una mujer" in textos[0] and "Brava Cita" in textos[0]
     assert "No cambia quién te atrae a ti" in textos[1]

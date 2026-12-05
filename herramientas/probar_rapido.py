@@ -161,12 +161,12 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 os.environ.setdefault("PUERTOBRAVO_IDIOMA", "es")
 sys.path.insert(0, sys.argv[1])
-from juego import menus_juego, rutas
-menus_juego.CARPETA = "partidas_pruebas_preparar"
+from juego import menus_juego, menus_partidas, rutas
+menus_partidas.CARPETA = "partidas_pruebas_preparar"             # la carpeta de partidas vive en menus_partidas (issue 102)
 from juego.app import App
 a = App(pruebas=True)
 a.radio.cancelar(); a.ambiente.cancelar(); a.mez.cerrar()
-shutil.rmtree(rutas.data(menus_juego.CARPETA), ignore_errors=True)
+shutil.rmtree(rutas.data(menus_partidas.CARPETA), ignore_errors=True)
 """
 
 

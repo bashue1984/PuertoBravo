@@ -161,7 +161,7 @@ To contribute, also read `CONTRIBUTING.md` (in Portuguese, `CONTRIBUTING_pt.md`)
 
 ### Structure
 
-- `juego/`: the game's code. `app.py` is the loop and the screen stack; `partida.py` assembles the game session from modules by topic, each one a mixin of `Partida` or a module with its menus (driving, combat, missions, jobs, honest life, conversation, network play, daily randomness, railway, free time, repair shops, justice, cheats...); `mundo.py` loads the data and the maps; `sintesis.py` generates the default sounds; `audio.py` and `audio_al.py` are the two mixers with positional sound; `i18n.py` translates; `componentes.py` and `comunidad.py` bring in what is published separately from the game.
+- `juego/`: the game's code. `app.py` is the loop and the screen stack; `partida.py` assembles the game session from modules by topic, each one a mixin of `Partida` or a module with its menus (driving, combat, missions, jobs, honest life, conversation, network play, daily randomness, railway, free time, repair shops, justice, cheats...), and since 1.8.5 from subsystems (`subsistemas.py`) that notify each other through events (`eventos.py`); `mundo.py` loads the data and the maps; `sintesis.py` generates the default sounds, with each group in its own `sintesis_*.py`; `menus_juego.py` gathers the menus, split into `menus_partidas.py`, `menus_ajustes.py`, `menus_opciones.py`, `menus_movil.py` and `menus_lugar.py`; `audio.py` and `audio_al.py` are the two mixers with positional sound; `i18n.py` translates; `componentes.py` and `comunidad.py` bring in what is published separately from the game.
 - `editor/`: the mod editor, with wxPython. `esquema.py` and the `esquema_*.py` files describe each section; the forms, the validation and the `Control+H` help come from them.
 - `servidor/` and `panel_servidor/`: the online server and its panel.
 - `herramientas/`: sound and guide generation, protection and checking of the build, pack assembly, built-in mods, translation (`herramientas/i18n`) and publishing.
@@ -173,6 +173,17 @@ To contribute, also read `CONTRIBUTING.md` (in Portuguese, `CONTRIBUTING_pt.md`)
 - `data/mods/`: the built-in mods, in readable JSON.
 - `data/docs/`: the documentation shipped with the game, meant only for players, in each language.
 - `desarrollo/` and `docs/`: technical documentation that is not shipped, such as the format of mod files and the cheats guide.
+
+### Architecture: subsystems, events and states (1.8.5)
+
+Since 1.8.5 there is a rule for new code, explained in `CONTRIBUTING.md` and in `juego/subsistemas.py`, and checked by `pruebas/test_arquitectura.py`:
+
+- A new mechanic is not another base class of `Partida`: it is a subsystem (`Subsistema`, with `@registrar`), in `p.sis.<name>`.
+- Mechanics notify each other through events (`p.eventos.escuchar` and `p.eventos.emitir`, in `juego/eventos.py`): for now, `tiempo` and `dia_nuevo`.
+- What it stores about the player goes in an `Estado`, in `j.<name>`, not in loose attributes of `Jugador`. In the saved game it is written with the same keys as always, so any version and any server reads it the same way.
+- No file in `juego/` goes over 2000 lines, and the ones that already did don't grow. `herramientas/partir_modulo.py` splits one without changing what it does. That's how `sintesis.py` and `menus_juego.py` were split, with a fingerprint of the 801 sounds and a comparison of every function to check that nothing changed.
+
+The first example is the lottery (`loteria.py` and `estado_loteria.py`). The other mechanics move to this model when they need to be touched anyway.
 
 ### Data, settings and the editor
 
@@ -642,6 +653,7 @@ Thanks to everyone who has helped make Puerto Bravo better through GitHub. Whene
 - [gobernadordiego181-commits](https://github.com/gobernadordiego181-commits): the offer of engine sounds for a sound pack.
 - [dhtstudios](https://github.com/dhtstudios): the report, with its crash file, that "What the gangs are plotting" closed the game in 1.8.3.
 - [gmendez7](https://github.com/gmendez7): two crash reports in 1.8.3, one while checking the current mission on the phone.
+- [SavagingSky](https://github.com/SavagingSky): the proposal to organize the code into subsystems, events and states, which is the architecture rule since 1.8.5, and the review of the street replies: a sentence that didn't follow the protagonist's gender and two English weather translations.
 - [anhloc LCBoy](https://github.com/anhlocvu): the report that, on a server, the vehicle upgraded at the workshop came back without its upgrades after leaving and coming back in, and showed up twice.
 
 ---

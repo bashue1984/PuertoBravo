@@ -12,6 +12,7 @@ import pygame
 import pytest
 
 from juego import config, constructor as C, menus_constructor as MC, opciones_dep, rutas
+from pruebas import fuentes
 
 
 class _Azar:
@@ -112,7 +113,7 @@ def test_las_opciones_tienen_su_ayuda_y_su_seccion(robot):
     assert claves["constructor"][2] is None and claves["constructor_tiempo"][2] is not None
     import inspect
     from juego import menus_juego
-    assert "Modo constructor: construir lo tuyo" in inspect.getsource(menus_juego)
+    assert "Modo constructor: construir lo tuyo" in fuentes.menus_juego()
 
 
 def test_los_datos_estan_en_el_json_y_se_cargan():

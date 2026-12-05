@@ -13,6 +13,7 @@ from juego import catalogo_sonidos, mundo as M, rutas, sintesis, vehiculos_calle
 from juego.entidades import Jugador, Persona
 from juego.menus import Menu                                            # noqa: F401
 from test_enlinea import banco                                          # noqa: F401  (el servidor de pruebas)
+from pruebas import fuentes
 
 NUEVOS = ("atropello_pesado", "hueso_roto", "golpe_chapa", "aviso_coche", "sirena_bomberos", "manguera", "fuego_apagado", "restos_ardiendo",
           "cadenas_grua", "salpicon", "pie_arrastra")
@@ -457,7 +458,7 @@ def test_las_opciones_estan_en_opciones_con_su_ayuda():
     from juego import ayuda, config, menus_juego
     for k in ("atropellos_realistas", "coches_obstaculo", "bomberos_acuden"):
         assert config.POR_DEFECTO[k] is True
-    fuente = open(menus_juego.__file__, encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     for k in ("atropellos_realistas", "coches_obstaculo", "bomberos_acuden"):
         assert f'si_no("{k}"' in fuente
     assert any(e == "X" and "manguera" in q and "grúa" in q for e, q in ayuda.TECLAS["coche"])

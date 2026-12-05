@@ -249,7 +249,7 @@ def _dinero(p, out):
             out.append(_entrada(f"seguro:{ficha.get('modelo')}:{s['dia']}", _dia_min(s["dia"]), tr("El seguro te repone {n}").format(n=nombre), hora=False))
     from . import loteria
     vistos = set()
-    for b in getattr(j, "boletos", None) or []:
+    for b in getattr(getattr(j, "loteria", None), "boletos", None) or []:
         if isinstance(b, dict) and b.get("sorteo") is not None and b["sorteo"] not in vistos:
             vistos.add(b["sorteo"])
             out.append(_entrada(f"loteria:{b['sorteo']}", int(b["sorteo"]) * 1440 + loteria.HORA_SORTEO, tr("Sorteo de la lotería, con tus boletos"), b.get("donde")))

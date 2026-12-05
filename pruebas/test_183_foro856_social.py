@@ -9,6 +9,7 @@ import pytest
 from juego import coche_pareja as CP, config, contactos_carcel as CC, dormir_calle as DC, llevar_conocido as LL, suenos as SN
 from juego import opciones_dep as dep
 from pruebas.cuentas import SONIDOS
+from pruebas import fuentes
 
 NUEVOS = ("coche_prestado", "coche_devuelto", "sueno_ayuda", "sueno_cumplido", "calle_acostarse", "calle_frio", "calle_policia",
           "calle_robo", "calle_manta")
@@ -52,7 +53,7 @@ def azar(monkeypatch):
 
 # ====================================================================== las opciones
 def test_las_opciones_nuevas():
-    fuente = open("juego/menus_juego.py", encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     for k, v, ops in OPCIONES:
         assert config.POR_DEFECTO[k] == v and k in dep.FOTO, k
         if ops is None:

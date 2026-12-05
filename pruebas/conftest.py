@@ -22,7 +22,7 @@ DATA_PROPIA = datos_por_proceso.montar(rutas.DATA)
 if DATA_PROPIA:
     datos_por_proceso.usar(rutas, DATA_PROPIA)
 
-from juego import menus_juego, packs, sintesis
+from juego import menus_juego, menus_partidas, packs, sintesis
 from juego.i18n import tr
 
 
@@ -90,7 +90,7 @@ CARPETA_PARTIDAS = "partidas_pruebas" + ("_" + ID_PRUEBAS if ID_PRUEBAS else "")
 
 @pytest.fixture
 def app():
-    menus_juego.CARPETA = CARPETA_PARTIDAS
+    menus_partidas.CARPETA = CARPETA_PARTIDAS                   # la carpeta de partidas vive en menus_partidas (issue 102)
     shutil.rmtree(rutas.data(CARPETA_PARTIDAS), ignore_errors=True)
     from juego.app import App
     a = App(pruebas=True)

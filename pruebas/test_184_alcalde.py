@@ -7,6 +7,7 @@ import json
 import pytest
 
 from juego import alcaldia as AL, catalogo_sonidos, config, opciones_dep as dep, politica as PL
+from pruebas import fuentes
 
 PUEBLO = "villaseca"
 PB = "puerto_bravo"
@@ -65,7 +66,7 @@ def test_las_opciones():
     assert config.OPCIONES["alcaldia_crisis"] == ["normal", "a_menudo", "pocas", "nunca"]
     assert config.POR_DEFECTO["alcaldia_sin_elecciones"] is True
     assert {"alcaldia", "alcaldia_campana", "alcaldia_crisis", "alcaldia_asuntos", "alcaldia_corrupcion", "alcaldia_sin_elecciones"} <= set(dep.FOTO)
-    assert 'juego.alcaldia' in open("juego/menus_juego.py", encoding="utf-8").read()
+    assert 'juego.alcaldia' in fuentes.menus_juego()
 
 
 def test_los_datos_y_el_editor():

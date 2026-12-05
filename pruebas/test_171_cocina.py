@@ -8,6 +8,7 @@ import pytest
 
 from juego import ajustes, compra as C, config, domicilio as DO, menus_cocina as MC, menus_juego, mundo as M, rutas, sintesis, sistemas
 from juego.menus import Menu
+from pruebas import fuentes
 
 
 @pytest.fixture
@@ -1104,4 +1105,4 @@ def test_el_manual_las_teclas_y_la_guia_del_editor_cuentan_lo_nuevo():
     assert "qué llevas en la cesta" in teclas and "Recorriendo una casa" in teclas
     assert any("cesta" in d for _, d in ayuda.TECLAS_RECORRIDO)
     # la opción de la vida realista cuenta que se puede cocinar
-    assert "cocinar" in open(os.path.join(rutas.base(), "juego", "menus_juego.py"), encoding="utf-8").read().split('si_no("vida_realista"')[1][:900]
+    assert "cocinar" in fuentes.menus_juego().split('si_no("vida_realista"')[1][:900]

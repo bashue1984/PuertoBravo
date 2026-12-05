@@ -12,6 +12,7 @@ from juego import config, golpes_comun as C, opciones_dep as dep
 from juego import reconocimiento as REC, disfraces as DIS, duelos as DUE, grabaciones as GRA, sitios_abandonados as SIT
 from juego import fraude_seguro as FS, recados as RCD, rituales as RIT, asignaturas as ASI, carreras_ilegales as CI, golpes_oficios as GO
 from juego import mundo as M, genero, catalogo_sonidos as CAT
+from pruebas import fuentes
 
 
 def _partida(robot, genero_="h", **opciones):
@@ -61,7 +62,7 @@ def test_las_opciones_nuevas():
         assert f'lista_p("{k}"' in fuente, k
     for k, _v in SI_NO:
         assert f'si_no("{k}"' in fuente, k
-    assert 'tr("Golpes, oficios y encargos")' in open("juego/menus_juego.py", encoding="utf-8").read()
+    assert 'tr("Golpes, oficios y encargos")' in fuentes.menus_juego()
 
 
 def test_cada_opcion_con_su_ayuda_para_cada_valor():

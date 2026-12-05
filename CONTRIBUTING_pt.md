@@ -37,6 +37,17 @@ Abra uma issue e anexe a pasta compactada da sessão em que ocorreu a falha. Ela
 - Dados do jogador não devem aparecer no registro: use `registro.privado()` ou `registro.ocultar()`.
 - O README explica a estrutura, a compilação e a publicação.
 
+## Arquitetura: a norma desde a 1.8.5
+
+O jogo cresceu depressa e `Partida` chegou a herdar de 102 classes que compartilham o mesmo `self`. Para que cada mecânica nova não custe mais que a anterior, desde a 1.8.5 vale esta norma, verificada por `pruebas/test_arquitectura.py`:
+
+1. **Nenhuma mecânica nova é adicionada como outra classe base de `Partida`.** Cada uma é um subsistema: uma classe com seu código e poucos métodos públicos, que herda de `Subsistema` e se registra com `@registrar` (em `juego/subsistemas.py`). A partida cria um de cada em `p.sis.<nome>`. Para falar com outro, chame-o por `p.sis.<nome>`.
+2. **As mecânicas se avisam por eventos, sem chamar umas às outras diretamente.** Cada partida tem seu barramento em `p.eventos` (`juego/eventos.py`): `p.eventos.escuchar("dia_nuevo", funcao)` e `p.eventos.emitir("dia_nuevo", dia=...)`. Todo evento emitido é explicado no cabeçalho de `eventos.py`, com o que leva.
+3. **O que uma mecânica guarda do jogador não é adicionado solto em `Jugador`.** Vai num `Estado` (também em `subsistemas.py`), em `j.<nome>`. O estado declara seus campos com a chave que têm no jogo salvo, e `Jugador.a_dict()` e `de_dict()` os salvam e leem sozinhos. No arquivo ficam soltos, como antes, então os jogos salvos e os personagens dos servidores são lidos igual por qualquer versão.
+4. **Nenhum arquivo de `juego/` passa de 2000 linhas**, e os que já passavam não crescem. Para dividir um sem mudar nada do que faz existe `herramientas/partir_modulo.py`: move as funções para módulos novos, o original volta a importá-las e tudo continua com o mesmo nome. O que é alterado de fora (uma pasta, uma variável) tem que viver num só módulo.
+
+As mecânicas antigas passam para esse modelo quando for preciso mexer nelas de qualquer forma. A primeira foi a loteria: o subsistema está em `loteria.py` e o estado em `estado_loteria.py`. É o exemplo a copiar.
+
 ## O que falta
 
 O trabalho pendente está no `README.md` e nas issues abertas. As maiores necessidades mencionadas pelo autor são sons, tradução para inglês e jogo on-line sem abrir portas.

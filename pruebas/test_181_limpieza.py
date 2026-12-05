@@ -11,6 +11,7 @@ import pytest
 from juego import catalogo_sonidos, limpieza as L, menus_lugares, mundo as M, rutas, sintesis
 from juego.entidades import Jugador
 from juego.menus import Menu
+from pruebas import fuentes
 
 NUEVOS = ("basura_bolsa", "basura_contenedor", "basura_flota", "basura_sacar", "basura_chatarra", "vertido", "agua_limpia")
 
@@ -390,7 +391,7 @@ def test_en_un_servidor_no_se_paga_y_lo_dice(robot):
 def test_las_opciones_estan_en_opciones_con_su_ayuda(robot):
     from juego import config, menus_juego
     assert config.POR_DEFECTO["limpieza_agua"] is True and config.POR_DEFECTO["contaminadores"] is True
-    fuente = open(menus_juego.__file__, encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     assert 'si_no("limpieza_agua"' in fuente and 'si_no("contaminadores"' in fuente
 
 

@@ -8,6 +8,7 @@ import math
 import pygame
 
 from juego import encuentros, recogida
+from pruebas import fuentes
 
 
 def _partida(robot, dinero=5000):
@@ -533,7 +534,7 @@ def test_opciones_con_su_ayuda_y_en_su_seccion():
     assert config.POR_DEFECTO["barrios_otras_vidas"] == "respetar"
     import inspect
     from juego import menus_juego
-    fuente = inspect.getsource(menus_juego)
+    fuente = fuentes.menus_juego()
     for k in ("bomberos_manguera", "ambulancia_camilla", "aliados_policia", "busqueda_laboratorio", "barrios_otras_vidas", "boda_iglesia_casados"):
         assert f'"{k}"' in fuente
 

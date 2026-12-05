@@ -7,6 +7,7 @@ from juego import config, crimen_memoria as CM, grupos_ciudad as GR, mercado_sem
 from juego import rumores as RU, testigos as TM, vigilancia as VG, conspiraciones as CS
 from juego import opciones_dep as dep
 from juego.entidades import Persona
+from pruebas import fuentes
 
 OPCIONES = {"testigos": ("momento", ["momento", "corren", "no"]), "rivales": ("normal", ["normal", "muchos", "pocos", "nunca"]),
             "pruebas_crimen": ("grandes", ["grandes", "todo", "no"]), "rumores_calle": ("normal", ["normal", "muchos", "pocos", "nunca"]),
@@ -44,7 +45,7 @@ def test_las_opciones_nuevas():
     for k, (serie, ops) in OPCIONES.items():
         assert config.POR_DEFECTO[k] == serie and config.OPCIONES[k] == ops and k in dep.FOTO, k
     assert config.POR_DEFECTO["grupos_ciudad"] is True and "grupos_ciudad" in dep.FOTO
-    fuente = open("juego/menus_juego.py", encoding="utf-8").read()
+    fuente = fuentes.menus_juego()
     for k in OPCIONES:
         assert f'lista_p("{k}"' in fuente, k
     assert 'si_no("grupos_ciudad"' in fuente
