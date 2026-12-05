@@ -1115,8 +1115,24 @@ def _salud_max(p, modelo_id, mejoras):
     return float(mo["salud"]) * sistemas.factor_blindaje(v)
 
 
+def vehiculos_de_trabajo(p):
+    """Los vehículos del trabajo en esta localidad: el coche patrulla del turno, el del oficio que llevas y el último del
+    trabajo del que te bajaste. Salen en Mis vehículos para saber dónde los dejaste (foro, 1.8.5: de agente, tras una
+    persecución a pie)."""
+    t = getattr(p, "trabajo", None) or {}
+    cands = [t.get("patrulla"), t.get("veh"), getattr(p, "ultimo_veh_trabajo", None), p.tu_vehiculo()]
+    vistos = []
+    for w in cands:
+        if (w is None or w in vistos or w.muerto or w not in p.vehiculos or w.ardiendo >= 0 or not getattr(w, "de_trabajo", False)
+                or p.es_mio(w)):
+            continue
+        vistos.append(w)
+    return vistos
+
+
 def lista_mis_vehiculos(p):
-    """Todos tus vehículos, como fichas para el menú: [{"texto", "tipo", ...}]. Tipos: llevas, calle, lejos, garaje, ultimo, servidor."""
+    """Todos tus vehículos, como fichas para el menú: [{"texto", "tipo", ...}]. Tipos: llevas, calle, lejos, garaje, ultimo, servidor,
+    y trabajo: el del turno, como el coche patrulla, que no es tuyo pero conviene saber dónde está (foro, 1.8.5)."""
     j = p.j
     fichas = []
 
@@ -1144,7 +1160,7 @@ def lista_mis_vehiculos(p):
                 ficha_d(d, "servidor", tr('En la calle, en {v}').format(v=(mapa.nombre if mapa else tr('otra localidad'))))
     else:
         v = j.veh
-        if v is not None and not v.tag and not v.modelo.get("barco"):
+        if v is not None and not v.tag and not v.modelo.get("barco") and not getattr(v, "de_trabajo", False):
             ficha_v(v, "llevas", tr("Vas en él") + ("" if p.es_mio(v) else tr(", pero todavía no está a tu nombre")))
         for o in p.mis_vivos():
             if o is not v:
@@ -1154,8 +1170,13 @@ def lista_mis_vehiculos(p):
                 mapa = p.mapas.get(d.get("mapa"))
                 ficha_d(d, "lejos", tr('En la calle, en {v}: {v2}').format(v=(mapa.nombre if mapa else tr('otra localidad')), v2=(d.get('donde') or tr('donde lo dejaste'))))
         u = p.tu_vehiculo()
-        if u is not None and not p.es_mio(u):
+        if u is not None and not p.es_mio(u) and not getattr(u, "de_trabajo", False):
             ficha_v(u, "ultimo", en_calle(u) + tr(". Es el último que has usado y no está a tu nombre: si coges otro, se pierde"))
+    for w in vehiculos_de_trabajo(p):
+        if w is j.veh:
+            ficha_v(w, "trabajo", tr("Vehículo del trabajo, no es tuyo. Vas en él"))
+        else:
+            ficha_v(w, "trabajo", tr("Vehículo del trabajo, no es tuyo") + ". " + en_calle(w))
     for pid, lista in j.garajes.items():
         l = p.lug(pid)
         for d in lista:
@@ -1329,7 +1350,7 @@ def menu_mis_vehiculos(p):
             if aerea and v is not None and tipo in ("calle", "ultimo", "llevas") and not servidor and p.vuelo_con_combustible() and float(getattr(v, "queroseno", 100.0)) < 50:
                 ops.append(Opcion(tr('Que le traigan combustible: {precio} euros').format(precio=(p.precio('queroseno_domicilio', 450))), queroseno,
                                   ayuda=tr("Un camión cisterna llega hasta la aeronave y le echa medio depósito, para que puedas despegar y repostar en un campo.")))
-            if tipo in ("calle", "ultimo") or (tipo == "servidor" and v is not None):
+            if tipo in ("calle", "ultimo") or (tipo == "servidor" and v is not None) or (tipo == "trabajo" and v is not j.veh):
                 ops.append(Opcion(tr("Marcarlo en el GPS"), gps, ayuda=tr("El GPS te lleva hasta él. Sin abrir el móvil, Mayúsculas L hace lo mismo con el último que has usado.")))
             if tipo == "garaje":
                 ops.append(Opcion(tr("Marcar en el GPS la casa donde está"), gps_casa,
@@ -1348,7 +1369,7 @@ def menu_mis_vehiculos(p):
                                   ayuda=tr("Tu mecánico se lo lleva al garaje de la casa que elijas, esté donde esté el vehículo.")))
             if tipo == "ultimo" or (tipo == "llevas" and not servidor and not p.es_mio(v)):
                 ops.append(Opcion(tr("Ponerlo a tu nombre"), quedar, ayuda=tr("Desde ese momento es tuyo: no desaparece al alejarte ni al coger otro, y se guarda con la partida.")))
-            if not servidor or tipo in ("llevas", "garaje", "hangar"):
+            if tipo != "trabajo" and (not servidor or tipo in ("llevas", "garaje", "hangar")):
                 ops.append(Opcion(tr("Cambiarle el nombre"), renombrar, ayuda=tr("El juego dirá ese nombre al subir, al localizarlo y en las listas.")))
             if tipo == "servidor":
                 viejo = "" if p.sv_sabe("mis_vehiculos") else tr(" Este servidor va con una versión anterior y todavía no sabe hacerlo: al pulsar, el juego te dice qué puedes hacer en su lugar.")
@@ -1371,9 +1392,13 @@ def menu_mis_vehiculos(p):
         p.seguro_contratar(int(getattr(j, "seguro_desde", 0) or 0) <= 0)
         m.refrescar(False)
 
+    AY_TRABAJO = tr("El vehículo de tu trabajo, como el coche patrulla de tu turno. No es tuyo: no se trae ni se guarda, y al acabar el turno se devuelve. "
+                    "Intro abre la opción de marcarlo en el GPS, para volver a él, por ejemplo, después de una persecución a pie.")
+
     def ops():
         fichas = lista_mis_vehiculos(p)
-        lista = [Opcion(f["texto"], acciones(f), ayuda=tr("Intro abre lo que puedes hacer con él: marcarlo en el GPS, que te lo traigan, mandarlo a un garaje o cambiarle el nombre.")) for f in fichas]
+        lista = [Opcion(f["texto"], acciones(f), ayuda=(AY_TRABAJO if f["tipo"] == "trabajo" else
+                                                        tr("Intro abre lo que puedes hacer con él: marcarlo en el GPS, que te lo traigan, mandarlo a un garaje o cambiarle el nombre."))) for f in fichas]
         lista += __import__("juego.robo_vehiculos", fromlist=["x"]).opciones_lista(p, lambda: m)      # los que te han robado: denunciarlos o buscarlos (1.8.4)
         if not lista:
             lista.append(Opcion(tr("No tienes ningún vehículo. Son tuyos los que compras, los que mejoras en un taller, los que sacas de un garaje y los que bautizas con un nombre"),

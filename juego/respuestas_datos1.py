@@ -240,7 +240,7 @@ T("transporte", tr("el autobus|los autobuses|un taxi|los taxis|la estacion|como 
 T("salud", tr("la salud|estas enfermo|estas enferma|el medico|el hospital|te duele|un dolor|la gripe|un resfriado|las pastillas|la farmacia|estas herido|estas herida|te has hecho dano"), [
     tr("Mientras haya salud, lo demás se arregla."), tr("Me duele todo, pero el médico dice que estoy como un roble."), tr("En el hospital te atienden bien. Cuando te atienden."),
     tr("A mi edad, si no te duele algo es que estás muert{o}."), tr("Yo voy al médico lo justo. Me pone nervios{o}."), tr("La farmacia de aquí al lado es muy apañada."),
-    tr("Un resfriado me tuvo en cama la semana pasada."), tr("Si estás herid{o}, ve al hospital. No te hagas el valiente.")],
+    tr("Un resfriado me tuvo en cama la semana pasada."), tr("Si estás herid[o|a], ve al hospital. No te hagas [el valiente|la valiente].")],
   amable=[tr("Cuídate mucho, que la salud es lo primero."), tr("Si te encuentras mal, hay una farmacia cerca. No lo dejes.")],
   hablador=[tr("Fui al médico por la rodilla y salí con pastillas para la tensión, el colesterol y el azúcar. De la rodilla no me dijo nada.")],
   seco=[tr("Estoy bien."), tr("Vete al médico.")], timido=[tr("Yo... estoy bien, gracias. Un poco de alergia.")], chulo=[tr("Yo no me pongo enferm{o}. No tengo tiempo."), tr("Fuerte como un toro.")])
