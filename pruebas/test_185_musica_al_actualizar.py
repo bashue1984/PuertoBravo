@@ -1,0 +1,47 @@
+"""PR 107 (1.8.5): la opción «Al actualizar, la música y la radio». Cada versión trae siempre su música y su radio de serie,
+enteras. Con «las de la versión nueva» (de serie) sustituyen a las que tengas, como siempre. Con «las mías», lo que ya
+tienes no se sobrescribe y solo se añade lo que te falte. Se prueba ejecutando el instalador de verdad."""
+from juego import actualizador as A, config
+
+from pruebas.test_171_actualizar_servidor import EL_SERVIDOR_GUARDA, _arbol, _correr_instalador, _juego_con_servidor, _leer, _sin_programas_del_juego
+
+
+def _con_novedades(tmp_path):
+    programa, nueva = _juego_con_servidor(tmp_path)
+    _arbol(nueva, {"data/musica/menu/estreno.ogg": b"pieza nueva", "data/radio/nueva_emisora.mp3": b"emisora nueva"})
+    return programa, nueva
+
+
+def test_la_opcion_y_su_valor_de_serie():
+    assert config.POR_DEFECTO["act_musica_radio"] == "nueva" and config.OPCIONES["act_musica_radio"] == ["nueva", "mias"]
+
+
+def test_de_serie_la_musica_y_la_radio_de_la_version_sustituyen_a_las_tuyas(tmp_path):
+    _sin_programas_del_juego()
+    programa, nueva = _con_novedades(tmp_path)
+    _correr_instalador(A.escribir_instalador(str(nueva), str(programa), pid=999999, version="99.0.0"), EL_SERVIDOR_GUARDA)
+    assert A.leer_registro_instalador(A.ruta_registro_instalador(str(programa)))["bien"] is True
+    assert _leer(programa, "data/musica/menu/tema.ogg") == b"musica v2" and _leer(programa, "data/radio/bravo.mp3") == b"radio v2"
+    assert _leer(programa, "data/musica/menu/estreno.ogg") == b"pieza nueva" and _leer(programa, "data/radio/nueva_emisora.mp3") == b"emisora nueva"
+    assert _leer(programa, "data/musica/menu/la_mia.ogg") == b"mi musica"            # lo que no trae la versión, nunca se borra
+
+
+def test_con_las_mias_lo_tuyo_no_se_toca_y_lo_nuevo_llega(tmp_path):
+    _sin_programas_del_juego()
+    programa, nueva = _con_novedades(tmp_path)
+    bat = A.escribir_instalador(str(nueva), str(programa), pid=999999, version="99.0.0", conservar_musica=True)
+    texto = open(bat, encoding="utf-8").read()
+    assert "PASO anadir_musica" in texto and "PASO anadir_radio" in texto and "/xc /xn /xo" in texto
+    _correr_instalador(bat, EL_SERVIDOR_GUARDA)
+    r = A.leer_registro_instalador(A.ruta_registro_instalador(str(programa)))
+    assert r["bien"] is True and not r["error"]
+    assert _leer(programa, "data/musica/menu/tema.ogg") == b"musica v1" and _leer(programa, "data/radio/bravo.mp3") == b"radio v1"
+    assert _leer(programa, "data/musica/menu/estreno.ogg") == b"pieza nueva" and _leer(programa, "data/radio/nueva_emisora.mp3") == b"emisora nueva"
+    assert _leer(programa, "data/musica/menu/la_mia.ogg") == b"mi musica"
+    assert _leer(programa, "PuertoBravo.exe") == b"nuevo" and _leer(programa, "data/sonidos/por_defecto/paso.flac") == b"sonido v2"   # lo demás, como siempre
+
+
+def test_el_menu_pasa_la_opcion_al_instalador():
+    import inspect
+    from juego import menus_actualizar as MA
+    assert 'conservar_musica=app.cfg["act_musica_radio"] == "mias"' in inspect.getsource(MA.descargar)

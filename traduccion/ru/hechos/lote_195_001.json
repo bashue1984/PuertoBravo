@@ -1,0 +1,6 @@
+{
+ "Al actualizar, la música y la radio: {v}": "При обновлении музыка и радио: {v}",
+ "Cada versión trae siempre su música y su radio de serie, enteras. Con «las de la versión nueva», que es como viene, al instalarla sustituyen a las que tengas. Con «las mías», la música y la radio que ya tienes en la carpeta del juego no se sobrescriben: de la versión nueva solo se añade lo que te falte. Sirve si has cambiado alguna pieza por otra con el mismo nombre. Tu música propia, la de la carpeta mi_musica, nunca se toca. Vale a partir de la próxima actualización.": "Каждая версия всегда приносит свою стандартную музыку и радио целиком. С вариантом «из новой версии», он стоит по умолчанию, при установке они заменяют ваши. С вариантом «мои» музыка и радио, которые уже есть в папке игры, не перезаписываются: из новой версии добавляется только то, чего у вас нет. Это полезно, если вы заменили какую-то композицию другой с тем же именем. Ваша собственная музыка из папки mi_musica никогда не затрагивается. Действует со следующего обновления.",
+ "las de la versión nueva": "из новой версии",
+ "las mías, sin tocarlas": "мои, без изменений"
+}

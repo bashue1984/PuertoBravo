@@ -609,9 +609,12 @@ def plan_copia(nueva):
     return plan
 
 
-def escribir_instalador(nueva, programa=None, pid=None, version=""):
+def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_musica=False):
     """Escribe el .bat que sustituye el programa cuando el juego se haya cerrado. Devuelve su ruta.
-    El .bat apunta cada paso en data\\logs\\actualizacion.log: qué hace, con qué resultado y, si falla, qué archivo y por qué."""
+    El .bat apunta cada paso en data\\logs\\actualizacion.log: qué hace, con qué resultado y, si falla, qué archivo y por qué.
+    Con `conservar_musica` (la opción «Al actualizar, la música y la radio», en «las mías»; PR 107, 1.8.5), la música y la
+    radio que ya tiene quien juega no se sobrescriben: de las de la versión nueva solo se añade lo que le falte. La versión
+    las trae siempre enteras; lo único que cambia es cómo se copian."""
     programa = programa or carpeta_programa()
     pid = os.getpid() if pid is None else pid
     for ruta in (nueva, programa):
@@ -692,7 +695,10 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
     for orden in copias:
         lineas += [orden, "if %errorlevel% gtr %RC% set RC=%errorlevel%"]
     lineas.append(apunta("RESULTADO copia_seguridad codigo=%RC%"))
-    lineas += paso("copiar_nueva", f'{robocopy} "%NUEVA%" "%APP%" /e /xd {excluir} /xf {" ".join(ARCHIVOS_VIVOS_SERVIDOR)} /r:3 /w:1 {callado}')
+    mias = [f'"%NUEVA%\\data\\{c}"' for c in ("musica", "radio")] if conservar_musica else []
+    lineas += paso("copiar_nueva", f'{robocopy} "%NUEVA%" "%APP%" /e /xd {" ".join([excluir] + mias)} /xf {" ".join(ARCHIVOS_VIVOS_SERVIDOR)} /r:3 /w:1 {callado}')
+    for c in ("musica", "radio") if conservar_musica else ():   # lo tuyo no se toca: /xc /xn /xo solo copian lo que no tienes
+        lineas += paso(f"anadir_{c}", f'{robocopy} "%NUEVA%\\data\\{c}" "%APP%\\data\\{c}" /e /xc /xn /xo /r:3 /w:1 {callado}', si=f"%NUEVA%\\data\\{c}")
     lineas += paso("copiar_lib", f'{robocopy} "%NUEVA%\\lib" "%APP%\\lib" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\lib")
     lineas += paso("copiar_datos", f'{robocopy} "%NUEVA%\\data\\datos" "%APP%\\data\\datos" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\data\\datos")
     # Lo que la versión nueva ya no usa (OBSOLETOS): se borra al

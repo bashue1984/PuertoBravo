@@ -1,0 +1,6 @@
+{
+ "Al actualizar, la música y la radio: {v}": "When updating, music and radio: {v}",
+ "Cada versión trae siempre su música y su radio de serie, enteras. Con «las de la versión nueva», que es como viene, al instalarla sustituyen a las que tengas. Con «las mías», la música y la radio que ya tienes en la carpeta del juego no se sobrescriben: de la versión nueva solo se añade lo que te falte. Sirve si has cambiado alguna pieza por otra con el mismo nombre. Tu música propia, la de la carpeta mi_musica, nunca se toca. Vale a partir de la próxima actualización.": "Every version always brings its default music and radio, complete. With «the new version's», which is the default, they replace yours when it's installed. With «mine», the music and radio you already have in the game folder aren't overwritten: only what you're missing is added from the new version. It's useful if you've swapped a piece for another one with the same name. Your own music, in the mi_musica folder, is never touched. It applies from the next update.",
+ "las de la versión nueva": "the new version's",
+ "las mías, sin tocarlas": "mine, untouched"
+}
