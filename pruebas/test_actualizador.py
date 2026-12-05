@@ -327,9 +327,25 @@ def test_descargar_e_instalar_de_principio_a_fin(robot, tmp_path, monkeypatch):
     assert os.path.isfile(trabajo / "instalar_actualizacion.bat") and os.path.isfile(trabajo / "nueva" / A.EJECUTABLE)
     assert not os.path.exists(trabajo / m["file"])                    # el ZIP ya no hace falta
     assert lanzados == []                                             # en las pruebas no se lanza nada
-    # una descarga manipulada no llega a instalarse
-    app.activo = True
+
+
+def test_descarga_manipulada_no_se_instala(robot, tmp_path, monkeypatch):
+    """Una sesión nueva comprueba la descarga; otra ya preparada se reutiliza."""
+    from juego import menus_actualizar
+    app = robot.app
+    datos = _zip()
+    m = _manifiesto(datos=datos)
+    info = A.comprobar("servidor", abrir=_red({A.URL_SERVIDOR: json.dumps(m).encode()}), claves=(PUBLICA,))
+    trabajo = tmp_path / "data" / "actualizacion"
+    programa = tmp_path / "PuertoBravo"
+    programa.mkdir()
+    monkeypatch.setattr(A, "carpeta_trabajo", lambda: str(trabajo))
+    monkeypatch.setattr(A, "puede_instalar", lambda: True)
+    monkeypatch.setattr(A, "carpeta_programa", lambda: str(programa))
+    lanzados = []
+    monkeypatch.setattr(A, "lanzar_instalador", lambda bat: lanzados.append(bat))
     app.act_abrir = _red({info.urls[0]: datos[:-1] + b"X"})
     menus_actualizar.descargar(app, info)
     robot.frames(3)
     assert app.activo is True and "no coincide" in robot.dicho() and not os.path.exists(trabajo)
+    assert lanzados == []
