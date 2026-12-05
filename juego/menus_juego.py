@@ -904,6 +904,10 @@ def opciones(app, abrir=True, construir=False):
     from .agente import AJ as POL
     from . import vehiculos_calle as VCA                  # los segundos de la salida de los atascos (1.8.4)
     from .duracion_dia import AJ as DIA
+
+    def _m_x(grado, clave):
+        """Los metros de una acción con la X en ese grado del margen (1.8.5, issue 100)."""
+        return int(round(VCA.AJ(clave) * VCA.margen_x({"margen_x": grado})[0]))
     OPCIONES.setdefault("detalle_voz", ["poco", "normal", "mucho"])
     nombres.update({"poco": tr("poco, sin recordar las teclas"), "mucho": tr("mucho, con la explicación de cada opción")})
 
@@ -1378,6 +1382,23 @@ def opciones(app, abrir=True, construir=False):
             si_no("ambulancia_camilla", tr("En la ambulancia, la camilla con la X"),
                   tr("Con sí, que es lo de serie, trabajando en la ambulancia, al llegar junto al herido paras y despliegas la camilla con la X; los sanitarios lo suben y, "
                   "con otra X, recoges la camilla con él dentro. En urgencias, lo mismo para bajarlo. Cada paso suena y se dice. Con no, el herido sube y baja solo al pararte, como antes.")),
+            lista_p("margen_x", tr("Margen de las acciones con la X en un vehículo"),
+                    {"amplio": tr("amplio"), "normal": tr("normal"), "estricto": tr("estricto, como antes")},
+                    tr("Cuánto hay que afinar al pulsar la X al volante: enganchar un coche con la grúa, sacar la camilla de la ambulancia o abrir la manguera de los bomberos. "
+                       "Con amplio, que es lo de serie, la grúa engancha un coche parado a unos {ga} metros a la redonda, delante, detrás o al lado; la camilla sale a unos {ca} metros "
+                       "del herido o de urgencias, la manguera llega a {ma} metros, y vale sin parar del todo el vehículo. Con normal, algo menos: {gn}, {cn} y {mn} metros. "
+                       "Con estricto, como antes: el coche tiene que estar justo delante o detrás de la grúa, a menos de {ge} metros, la camilla a {ce} metros y la manguera a {me}, "
+                       "y hay que parar del todo. Con amplio o normal, si hay varios coches al alcance de la grúa, la X abre una lista corta para elegir, con la distancia y el lado "
+                       "de cada uno. La grúa engancha coches aparcados, abandonados y parados en el tráfico; si va alguien dentro, se baja y protesta, y si no es tuyo es un delito. "
+                       "Los metros se cambian en el editor de mods.").format(
+                        ga=_m_x("amplio", "grua_alcance"), ca=_m_x("amplio", "camilla_radio"), ma=_m_x("amplio", "manguera_alcance"),
+                        gn=_m_x("normal", "grua_alcance"), cn=_m_x("normal", "camilla_radio"), mn=_m_x("normal", "manguera_alcance"),
+                        ge=_m_x("estricto", "grua_alcance"), ce=_m_x("estricto", "camilla_radio"), me=_m_x("estricto", "manguera_alcance"))),
+            si_no("guia_x", tr("Con la X en un vehículo, decir dónde está lo que buscas"),
+                  tr("Con sí, que es lo de serie, si pulsas la X al volante y lo que buscas queda fuera de tu alcance, se dice a cuántos metros está y hacia dónde, "
+                     "mirando hacia donde va el vehículo: delante, detrás, a la izquierda o a la derecha, y suena un toque hacia allí. Vale para el coche más cercano que "
+                     "puede enganchar la grúa, el herido o urgencias con la ambulancia, el fuego más cercano con la manguera y, de servicio con la grúa, el coche que hay que "
+                     "recoger o el destino. Con no, solo se dice que no hay nada al alcance, como antes.")),
             si_no("piloto_carreras_sin_parar", tr("En las carreras, el piloto no para en los semáforos"),
                   tr("Con sí, que es lo de serie, cuando corres una carrera, de una misión o en el sitio de carreras, el piloto del GPS va a toda velocidad y no espera en rojo, "
                   "como los rivales, aunque lo tengas en modo normal; lo dice al empezar. Con no, en las carreras también manda el modo que elijas con Mayúsculas Y, "
