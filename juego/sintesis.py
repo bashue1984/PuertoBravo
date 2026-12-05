@@ -5493,7 +5493,8 @@ def leer_audio(ruta, mono=True, maximo=None, desde=0.0):
 
 def escribir_wav(ruta, datos):
     import soundfile as sf
-    sf.write(ruta, np.clip(datos, -1.0, 1.0), SR, subtype="PCM_16")
+    with _abrir_audio(ruta, "w+b") as archivo:
+        sf.write(archivo, np.clip(datos, -1.0, 1.0), SR, subtype="PCM_16")
 
 
 # Desde la versión 1.6.2 los sonidos del juego se guardan en FLAC en lugar de WAV. FLAC comprime sin pérdida:

@@ -9,6 +9,7 @@ This release integrates official Puerto Bravo 1.8.4 with the community edition's
 - Compatible, signed sound, voice, language, documentation and mod components can come from the author. Community edits to large translation catalogues are preserved while incoming corrections are merged.
 - Ambient and radio music have independent preserve, update and replace choices, defaulting to preservation. Their downloads come from this community release channel. The personal station stays private. See [Music updates](music-updates.md).
 - Music volume also controls recorded music in venues and scenes. Separate speech and navigation cues keep their existing controls; a single ambience recording that mixes music with crowd noise is muted as a whole.
+- WAV and FLAC creation now supports long Windows installation and cache paths, matching the existing long-path audio readers and generated-voice cache.
 
 Main update packages omit music and radio files so older updaters cannot overwrite local tracks. First-install packages contain the reviewed bundled files; later opt-in music changes use signed components. A filename and format reference is included in each music folder.
 
