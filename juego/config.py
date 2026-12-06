@@ -216,6 +216,8 @@ POR_DEFECTO = {
     "mundo_se_abre": False,        # algunas localidades se abren al cumplir algo (1.8.5, mundo_abierto.py)
     "autoguardado_minutos": "no",  # guardar sola cada tanto: no | 10 | 20 | 30 (mundo_abierto.py)
     "mientras_no_estabas": False,  # al volver tras días, tus negocios han dado algo (mundo_abierto.py)
+    "confirmar_robo": "preguntar", # preguntar antes de robar un vehículo con la F: preguntar | no (1.8.5, foro 1023, novatos.py)
+    "pregunta_ayuda": True,        # Mayúsculas F1, pregúntale al juego (novatos.py)
     "ritmo_necesidades": "suave",  # lo deprisa que suben el hambre, la sed y el sueño: suave | muy_suave | realista (necesidades.py)
     "ventanillas_amortiguar": "normal",   # con ellas subidas, la calle se oye: no | poco | normal | mucho
     "desarmar": "normal",          # con los puños, la E le quita el arma a quien te ataca: normal | facil | dificil | no (desarme.py)
@@ -630,6 +632,7 @@ OPCIONES = {
     "desgaste_armas": ["suave", "realista", "no"],
     "bolsa_ritmo": ["normal", "tranquila", "loca"],
     "autoguardado_minutos": ["no", "10", "20", "30"],
+    "confirmar_robo": ["preguntar", "no"],
     "asaltos_sede": ["raros", "normales", "frecuentes", "no"],
     "desarmar": ["normal", "facil", "dificil", "no"],
     "atracos_noche": ["no", "a_veces", "a_menudo"],

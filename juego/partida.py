@@ -1047,6 +1047,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             return
         if k == pygame.K_ESCAPE:
             mj.pausa(self)
+        elif k == pygame.K_F1 and mayus and self.cfg["pregunta_ayuda"]:
+            self.sis.novatos.abrir()                             # pregúntale al juego (novatos.py, foro 1023)
         elif k == pygame.K_F1 and ctrl:
             __import__("juego.aprender_teclas", fromlist=["x"]).abrir(self)      # cada tecla dice lo que hace, sin hacerlo (1.8.3)
         elif k == pygame.K_F1:
@@ -2120,7 +2122,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             rad = math.radians(j.rumbo)
             dx, dy = math.sin(rad) * av, math.cos(rad) * av
         solo = False
-        if getattr(self, "paseo_auto", False):
+        if getattr(self, "paseo_auto", False) and (not self.app.pila or self.app.pila[-1] is self):      # con un menú abierto, no se camina (foro 1023)
             if dx or dy:
                 self.parar_paseo(tr("Dejas de caminar solo."))
             elif not self.gps:

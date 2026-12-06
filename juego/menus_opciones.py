@@ -611,6 +611,7 @@ def opciones(app, abrir=True, construir=False):
                   "Con no, el depósito no se gasta nunca, y sigues pilotando igual: despegue, altura, aterrizaje y travesías. Lo único que quita el pilotaje es el vuelo real."), depende="vuelo_real"),
         ], tr("Cómo caminas y cómo conduces.")),
         seccion(tr("Orientación y avisos"), [
+            *__import__("juego.novatos", fromlist=["x"]).opciones(lista_p, si_no),      # preguntar antes de robar y pregúntale al juego (1.8.5, foro 1023)
             *__import__("juego.avisos_juego", fromlist=["x"]).opciones(lista_p, si_no),      # a tiro, el sonido antes que la voz, el parte de la noche y los retos (1.8.5)
             lista("direcciones", tr("Formato de las direcciones"), tr("Cómo se dicen las direcciones del radar y del GPS.")),
             si_no("gps_voz", tr("Indicaciones habladas del GPS"),

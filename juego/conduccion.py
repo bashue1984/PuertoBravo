@@ -356,6 +356,8 @@ class Conduccion:
             return
         if v.ia == "chofer":                                     # tu chófer, que todavía está llegando: para y te recoge
             self._chofer_llega(v)
+        elif self.sis.novatos.preguntar_robo(v, self._entrar_salir):      # si no es tuyo, antes se pregunta (novatos.py, foro 1023)
+            return
         if v.ia in ("trafico", "huida") and v.ocupado:
             if abs(v.vel) > 6:
                 self.decir(tr("Va demasiado rápido para abrir la puerta."), True)

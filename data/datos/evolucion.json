@@ -1,5 +1,5 @@
 {
-  "nota": "Lo que salió del foro (mensajes 1012 y 1013) y del estudio de otros juegos accesibles, 1.8.5: las joyas que llevas puestas y tu elegancia (joyas_puestas.py), el armero de tu banda y el arma de cada uno (arsenal_banda.py), el taller de armas por modelos con sus mejoras (taller_modelos.py), los que esperan un ascenso que no cabe (ascensos.py), los intereses del banco (banco_intereses.py), los avisos, el parte de la noche y los retos de la semana (avisos_juego.py), los apagones (apagones.py) y las sedes de la banda en el mapa con las bases rivales (sedes_banda.py), y la seguridad contratada con los almacenes que se amplían (seguridad_privada.py). Un mod puede cambiar cualquier número o frase, y añadir modelos y mejoras del taller; y la vida de cada día: talentos y ritmo de experiencia (habilidades_mas.py), más con tu perro y un gato (mascotas_mas.py), armas que se ensucian y averías (desgaste.py), el mercado que nota lo que vendes (mercado_vivo.py) y tus negocios con plantilla, especialidad y barrio (negocios_vida.py).",
+  "nota": "Lo que salió del foro (mensajes 1012, 1013 y 1021) y del estudio de otros juegos accesibles, 1.8.5: las joyas que llevas puestas (joyas_puestas.py), el armero de tu banda (arsenal_banda.py), el taller de armas por modelos (taller_modelos.py), los ascensos que no caben (ascensos.py), las sedes en el mapa (sedes_banda.py), la seguridad contratada (seguridad_privada.py), los intereses del banco (banco_intereses.py), los avisos y los retos (avisos_juego.py), los apagones (apagones.py), los talentos (habilidades_mas.py), el perro y el gato (mascotas_mas.py), el desgaste (desgaste.py), el mercado (mercado_vivo.py), tus negocios (negocios_vida.py), el mundo que se abre (mundo_abierto.py) y las ayudas para quien empieza (novatos.py). Un mod puede cambiar cualquier número o frase, y añadir modelos y mejoras del taller, retos, talentos, especialidades y aperturas.",
   "joyas_puestas": [
     {
       "id": "general",
@@ -834,6 +834,55 @@
       "requiere": "dinero",
       "n": 20000,
       "texto": "hace falta tener {n} euros"
+    }
+  ],
+  "novatos": [
+    {
+      "id": "general",
+      "fragmentos": 6,
+      "respuestas_sin_ia": 2,
+      "minimo": 1,
+      "frases_robo": [
+        "{v} no es tuyo. Si te lo llevas, es un delito."
+      ],
+      "frases_no_robo": [
+        "Lo dejas estar."
+      ],
+      "frases_pensando": [
+        "Buscando en la ayuda..."
+      ],
+      "frases_nada": [
+        "No he encontrado nada sobre eso en la ayuda. Prueba con otras palabras, o pulsa F1 para ver las teclas por categorías."
+      ],
+      "vacias": [
+        "el",
+        "la",
+        "los",
+        "las",
+        "un",
+        "una",
+        "de",
+        "del",
+        "en",
+        "a",
+        "al",
+        "y",
+        "o",
+        "que",
+        "como",
+        "cómo",
+        "se",
+        "me",
+        "mi",
+        "para",
+        "por",
+        "con",
+        "qué",
+        "quiero",
+        "puedo",
+        "hacer",
+        "es"
+      ]
     }
   ]
 }

@@ -866,3 +866,61 @@ def _sonidos_esquiva(S):
         nota = _seno(f, d) * _decae(d, 0.28) + 0.35 * _seno(f * 2.01, d) * _decae(d, 0.12) + 0.12 * _seno(f * 3.98, d) * _decae(d, 0.05)
         _poner(v, nota, t0, 0.32)
     S["esquiva_aparece"] = _norm(_bordes(v, 8), 0.5)
+
+
+def _sonidos_foro_1012(S):
+    """Lo nuevo de la 1.8.5 que salió del foro (mensajes 1012, 1013 y 1021) y del estudio de otros juegos accesibles: ponerse y
+    quitarse una joya, el banco del taller de armas y su «listo», el aviso de a tiro (entra y sale), el apagón, la puerta de
+    una sede de la banda y el motor que se avería. Semillas 19507 a 19515."""
+    r = np.random.default_rng(19507)
+    v = np.zeros(int(SR * 0.6))                                   # ponerse una joya: el cierre que encaja y un brillo que sube
+    _poner(v, _filtro(r.standard_normal(int(SR * 0.02)), 2500, 9000) * _decae(0.02, 0.004), 0.0, 0.6)
+    for k, f in enumerate((2637.0, 3136.0, 3951.0)):
+        _poner(v, _seno(f, 0.35) * _decae(0.35, 0.09), 0.05 + 0.05 * k, 0.18)
+    S["joya_poner"] = _norm(_bordes(v, 4), 0.45)
+    r = np.random.default_rng(19508)
+    v = np.zeros(int(SR * 0.6))                                   # quitársela: el brillo que baja y el cierre que se abre
+    for k, f in enumerate((3951.0, 3136.0, 2637.0)):
+        _poner(v, _seno(f, 0.3) * _decae(0.3, 0.08), 0.05 * k, 0.16)
+    _poner(v, _filtro(r.standard_normal(int(SR * 0.025)), 1800, 7000) * _decae(0.025, 0.005), 0.22, 0.55)
+    S["joya_quitar"] = _norm(_bordes(v, 4), 0.45)
+    r = np.random.default_rng(19509)
+    v = np.zeros(int(SR * 0.9))                                   # el banco del taller: dos martillazos sobre acero, con su eco metálico
+    for t0, g in ((0.0, 0.9), (0.42, 0.75)):
+        golpe = _filtro(r.standard_normal(int(SR * 0.04)), 600, 8000) * _decae(0.04, 0.006)
+        anillo = sum(_seno(f, 0.4) * _decae(0.4, 0.12) * a for f, a in ((1830.0, 0.4), (2960.0, 0.25), (4410.0, 0.12)))
+        _poner(v, golpe, t0, g)
+        _poner(v, anillo, t0, g * 0.5)
+    S["taller_golpe"] = _norm(_bordes(v, 4), 0.6)
+    v = np.zeros(int(SR * 1.0))                                   # listo: dos campanitas de taller, la segunda más alta
+    for f, t0 in ((1046.5, 0.0), (1568.0, 0.2)):
+        _poner(v, (_seno(f, 0.75) + 0.3 * _seno(f * 2.76, 0.75)) * _decae(0.75, 0.22), t0, 0.35)
+    S["taller_armas_listo"] = _norm(_bordes(v, 6), 0.5)
+    v = np.zeros(int(SR * 0.16))                                  # a tiro: un tono corto que sube
+    t = np.arange(len(v)) / SR
+    v += np.sin(2 * np.pi * (700 * t + 1400 * t * t)) * _decae(len(v) / SR, 0.08)
+    S["a_tiro_entra"] = _norm(_bordes(v, 6), 0.4)
+    v = np.zeros(int(SR * 0.16))                                  # fuera de tiro: el mismo, bajando
+    v += np.sin(2 * np.pi * (1100 * t - 1400 * t * t)) * _decae(len(v) / SR, 0.08)
+    S["a_tiro_sale"] = _norm(_bordes(v, 6), 0.35)
+    r = np.random.default_rng(19512)
+    d = 1.6                                                       # el apagón: el zumbido de la red que se cae y un chasquido
+    t = np.arange(int(SR * d)) / SR
+    f = 100 * np.exp(-t * 1.6)
+    zumbido = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.4 * np.sin(2 * np.pi * np.cumsum(2 * f) / SR)
+    v = zumbido * np.exp(-t * 1.4) * 0.5
+    _poner(v, _filtro(r.standard_normal(int(SR * 0.03)), 1500, 9000) * _decae(0.03, 0.006), 0.05, 0.6)
+    S["apagon"] = _norm(_bordes(v, 8), 0.5)
+    r = np.random.default_rng(19513)
+    v = np.zeros(int(SR * 1.1))                                   # la puerta de la sede: dos golpes en una puerta gruesa, el pestillo
+    for t0 in (0.0, 0.22):
+        _poner(v, _filtro(r.standard_normal(int(SR * 0.12)), 60, 700) * _decae(0.12, 0.02) + 0.6 * _seno(95, 0.12) * _decae(0.12, 0.03), t0, 0.8)
+    _poner(v, _filtro(r.standard_normal(int(SR * 0.05)), 900, 6000) * _decae(0.05, 0.01), 0.7, 0.5)
+    _poner(v, _filtro(r.standard_normal(int(SR * 0.03)), 1200, 7000) * _decae(0.03, 0.006), 0.82, 0.45)
+    S["sede_puerta"] = _norm(_bordes(v, 6), 0.6)
+    r = np.random.default_rng(19515)
+    v = np.zeros(int(SR * 1.5))                                   # el motor que se avería: unas explosiones que fallan y se ahogan
+    for k, t0 in enumerate((0.0, 0.13, 0.22, 0.5, 0.58, 0.95)):
+        _poner(v, _filtro(r.standard_normal(int(SR * 0.07)), 50, 900) * _decae(0.07, 0.02), t0, 0.8 - 0.09 * k)
+    _poner(v, _filtro(r.standard_normal(int(SR * 0.4)), 200, 2500) * _decae(0.4, 0.15), 1.05, 0.25)
+    S["averia"] = _norm(_bordes(v, 8), 0.6)

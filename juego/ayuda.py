@@ -60,6 +60,7 @@ TECLAS = {
         ("F3", tr("cambia el movimiento a pie entre brújula y giros")),
         ("F4", tr("activa o desactiva la baliza sonora del GPS")),
         ("F5", tr("guardado rápido, fuera de las misiones")),
+        (tr("Mayúsculas F1"), tr("pregúntale al juego: escribes lo que quieres saber y te lo dice, buscando en la ayuda")),
         (tr("F7 y F8"), tr("bajan y suben el volumen de la música")),
         (tr("Control F7 y Control F8"), tr("callan la música y el ambiente un rato, para oír bien una conversación, y los devuelven")),
         ("F12", tr("pone una marca en el registro de la sesión. Púlsala cuando notes algo raro: así, quien revise el registro sabrá en qué momento fue")),

@@ -211,6 +211,7 @@ SONIDOS = {
     ],
     "taller": [
         ("pinchazo", tr("Pinchazo"), tr("Revienta una rueda y se escapa el aire: el vehículo tira hacia un lado.")),
+        ("averia", tr("Avería del motor"), tr("Unas explosiones que fallan y se ahogan: el motor de tu vehículo se ha averiado. Llévalo a un taller.")),
         ("reserva", tr("Poco combustible"), tr("Aviso de que al vehículo le queda poco combustible: busca una gasolinera.")),
         ("motor_seco", tr("Sin combustible"), tr("El motor tose y se para: te has quedado sin combustible.")),
         ("repostar", tr("Repostar"), tr("El surtidor está llenando el depósito.")),
@@ -313,6 +314,8 @@ SONIDOS = {
         ("bala_silbido", tr("Bala que falla"), tr("Un disparo te ha pasado rozando.")),
         ("bala_impacto", tr("Impacto de bala"), tr("Una bala da en una pared, en un vehículo o en otra cosa.")),
         ("recarga", tr("Recarga"), tr("Recargas el arma.")),
+        ("a_tiro_entra", tr("A tiro"), tr("Un tono corto que sube: alguien que va a por ti entra en el alcance del arma que llevas.")),
+        ("a_tiro_sale", tr("Fuera de tiro"), tr("El mismo tono, bajando: ya no le alcanzas con tu arma.")),
         ("sin_balas", tr("Sin balas"), tr("Aprietas el gatillo y el arma está vacía: recarga o cambia de arma.")),
         ("espray_vacio", tr("Espray vacío"), tr("Aprietas el espray de defensa y no sale nada: se ha acabado. En una farmacia o en una tienda venden otro.")),
         ("recoger_municion", tr("Munición recogida"), tr("Recoges munición o un arma que ha soltado un enemigo caído: un cargador que entra y el cerrojo.")),
@@ -368,6 +371,9 @@ SONIDOS = {
         ("pd_taser", tr("Táser"), tr("Un chasquido seco y un crepitar eléctrico: un agente te dispara el táser desde donde está. Si te da, caes y no puedes moverte unos segundos.")),
         ("pd_pelota_goma", tr("Pelota de goma"), tr("Un disparo sordo y grave, sin el estallido de una bala, y un golpe blando: la policía te dispara pelotas de goma para cogerte con vida.")),
         ("guardacostas", tr("Patrullera de los guardacostas"), tr("Llevas contrabando por mar y te han visto: el motor de la patrullera y su sirena, en el sitio por donde viene. Aléjate hasta dejar de oírla.")),
+        ("taller_golpe", tr("El banco del taller"), tr("Dos martillazos sobre acero: encargas armas al banco de tu taller, refuerzas una puerta o amplías un almacén.")),
+        ("taller_armas_listo", tr("Mejora lista"), tr("Dos campanitas de taller: una mejora de tu taller de armas ya está hecha.")),
+        ("sede_puerta", tr("La puerta de la sede"), tr("Dos golpes en una puerta gruesa y el pestillo: entras en una sede de tu banda.")),
         ("redada", tr("Redada"), tr("La policía ha entrado en uno de tus negocios del crimen: golpes de ariete contra la puerta y una sirena.")),
         ("rastro_objetivo", tr("Rastro de lo que buscas"), tr("Dos pitidos cortos que suben. De servicio como policía, suenan desde el coche del conductor al que sigues; como cazarrecompensas, desde donde se esconde quien buscas. "
                                                              "Cuanto más cerca, más deprisa y más agudos.")),
@@ -912,6 +918,7 @@ SONIDOS = {
         ("tiempo_calor", tr("Calor"), tr("Chicharras que chirrían a ratos: aprieta el calor. Con la vida realista, da más sed.")),
         ("tiempo_temporal", tr("Temporal en la costa"), tr("Olas que rompen contra el espigón cada pocos segundos, con su retumbo: hay temporal. El ferry no sale y navegar es peligroso.")),
         ("temporal_ola", tr("Una ola golpea tu barco"), tr("Un golpe hueco y el agua que cae sobre la cubierta: con temporal, cada ola daña el barco.")),
+        ("apagon", tr("Apagón"), tr("El zumbido de la red que se cae y un chasquido: un barrio se ha quedado sin luz.")),
         ("tiempo_gota_fria", tr("Gota fría"), tr("Una tromba de agua y las calles que corren como ríos, con borbotones: gota fría. Los coches se calan y el agua arrastra género de las tiendas.")),
     ],
     "relaciones": [
@@ -920,6 +927,8 @@ SONIDOS = {
         ("cita", tr("Cita"), tr("Tienes una cita, o un momento de complicidad con tu pareja.")),
         ("regalo", tr("Regalo"), tr("Entregas un regalo: papel de envolver.")),
         ("pareja", tr("Nueva pareja"), tr("Empezáis una relación: dos latidos y un arpegio.")),
+        ("joya_poner", tr("Ponerte una joya"), tr("El cierre que encaja y un brillo que sube: te pones una joya de tu joyero.")),
+        ("joya_quitar", tr("Quitarte una joya"), tr("Un brillo que baja y el cierre que se abre: te quitas una joya y vuelve al joyero.")),
         ("esquiva_aparece", tr("La persona que no se deja conquistar"), tr("Dos pasos firmes y una frase corta de caja de música, en menor: está aquí quien no se deja conquistar, o te acaba de dar su número.")),
         ("noche_juntos", tr("Noche juntos"), tr("Pasáis la noche juntos. La escena se resuelve con un fundido.")),
         ("susurro", tr("Susurro"), tr("Tu pareja te cuenta al oído lo que le gustaría probar, o te propone algo para esta noche.")),

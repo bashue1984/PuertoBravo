@@ -303,7 +303,7 @@ class TallerArmas(Subsistema):
                     if mj["id"] in st.mejoras or not p.pagar(int(mj.get("precio", 0))):
                         return
                     st.mejoras.append(mj["id"])
-                    p.son("taller_listo", cat="interfaz")
+                    p.son("taller_armas_listo", cat="interfaz")
                     app.cerrar(mm)
                     hablar(tr("{n}: hecho. Ahora el banco trabaja {h} horas cada noche.").format(n=mj.get("nombre", mj["id"]), h=self.horas()))
                 return g

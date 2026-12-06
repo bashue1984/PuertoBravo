@@ -362,6 +362,7 @@ class Extras2:
             self.empezar_acoso(s)
             return
         self.son(s.get("sonido") or "evento", cat="interfaz")
+        self.parar_paseo(tr("Dejas de caminar solo: pasa algo cerca."))      # no sigues de largo (foro 1023)
         lo, hi = _rango(s.get("premio"), 150, 400)
         aviso = str(s.get("aviso") or s.get("nombre") or "")
         if tipo == "objeto":
