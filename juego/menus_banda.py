@@ -115,8 +115,8 @@ def menu_sede(p, Menu, Opcion, refrescar=None):
                          if actual else tr("Ahora no tenéis sede: os veis en la calle")) + tr('. Podéis ser {cupo}').format(cupo=p.bp_cupo()),
                         ayuda=tr("El cupo de la banda sale de tus barrios, de tu sede y de tu fama, hasta un tope.")) ]
         for s in BP.SEDES:
-            if actual and s["plazas"] <= actual["plazas"]:
-                continue
+            if actual and s["plazas"] <= actual["plazas"] and not __import__("juego.sedes_banda", fromlist=["x"]).mapa_activo(p):
+                continue                                         # en el mapa se puede tener otra más, de cualquier tamaño (sedes_banda.py)
             motivo = p.bp_sede_motivo(s)
             texto = tr('{sede}: {k} más, por {e} euros').format(sede=s["nombre"].capitalize(), k=s["plazas"], e=p.bp_precio_sede(s)) + (tr(". ") + motivo if motivo else "")
             lista.append(Opcion(texto, comprar(s), ayuda=s["desc"] + " " + tr('Pide {b} barrios y algo de fama. Cuesta {c} euros cada medianoche. Si ya tienes sede, te dan la mitad de lo que costó.').format(

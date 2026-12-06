@@ -1,5 +1,5 @@
 {
-  "nota": "Lo que salió del foro (mensajes 1012 y 1013) y del estudio de otros juegos accesibles, 1.8.5: las joyas que llevas puestas y tu elegancia (joyas_puestas.py), el armero de tu banda y el arma de cada uno (arsenal_banda.py), el taller de armas por modelos con sus mejoras (taller_modelos.py), los que esperan un ascenso que no cabe (ascensos.py), los intereses del banco (banco_intereses.py), los avisos, el parte de la noche y los retos de la semana (avisos_juego.py) y los apagones (apagones.py). Un mod puede cambiar cualquier número o frase, y añadir modelos y mejoras del taller.",
+  "nota": "Lo que salió del foro (mensajes 1012 y 1013) y del estudio de otros juegos accesibles, 1.8.5: las joyas que llevas puestas y tu elegancia (joyas_puestas.py), el armero de tu banda y el arma de cada uno (arsenal_banda.py), el taller de armas por modelos con sus mejoras (taller_modelos.py), los que esperan un ascenso que no cabe (ascensos.py), los intereses del banco (banco_intereses.py), los avisos, el parte de la noche y los retos de la semana (avisos_juego.py), los apagones (apagones.py) y las sedes de la banda en el mapa con las bases rivales (sedes_banda.py), y la seguridad contratada con los almacenes que se amplían (seguridad_privada.py). Un mod puede cambiar cualquier número o frase, y añadir modelos y mejoras del taller.",
   "joyas_puestas": [
     {
       "id": "general",
@@ -253,6 +253,7 @@
       "encargo_dias": 7,
       "promesa_lealtad": 15,
       "promesa_rota": 20,
+      "mando_lealtad": 10,
       "promesa_dias": 3,
       "queja_dias": 7,
       "queja_resta": 3,
@@ -284,6 +285,9 @@
       ],
       "frases_rota": [
         "{n} se entera de que el hueco que le prometiste es para otro. No lo olvidará."
+      ],
+      "frases_mando": [
+        "{n} lleva desde hoy la sede de {barrio}. «No te fallaré.»"
       ],
       "frases_queja": [
         "{n} está cansad{o} de esperar su ascenso."
@@ -423,6 +427,108 @@
       "frases_idea": [
         "Hay un apagón en {barrio}: sin alarmas, un atraco allí deja menos búsqueda."
       ]
+    }
+  ],
+  "sedes_mapa": [
+    {
+      "id": "general",
+      "resistencia": 40,
+      "resistencia_max": 200,
+      "refuerzo": 20,
+      "refuerzo_precio": 1500,
+      "vigilante": 15,
+      "fiesta_precio": 60,
+      "fiesta_lealtad": 6,
+      "fiesta_dias": 7,
+      "fiesta_policia_pct": 20,
+      "fiesta_multa": 800,
+      "cumple_precio": 150,
+      "cumple_lealtad": 10,
+      "cumple_olvido": 3,
+      "anio_dias": 90,
+      "asalto_raros": 3,
+      "asalto_normales": 7,
+      "asalto_frecuentes": 12,
+      "asalto_fuerza": 60,
+      "asalto_caja_pct": 40,
+      "asalto_armas_pct": 40,
+      "asalto_resistencia": 30,
+      "asalto_cerca": 200,
+      "asalto_enemigos": 4,
+      "libro": 40,
+      "frases_entras": [
+        "La sede de {banda}: {tipo}. Te saludan los que están."
+      ],
+      "frases_asalto_aviso": [
+        "Te llega un chivatazo: {rival} va a asaltar tu sede de {barrio} hoy a las {hora}."
+      ],
+      "frases_asalto_defiende": [
+        "{rival} llega a tu sede de {barrio}. ¡A defenderla!"
+      ],
+      "frases_asalto_aguanta": [
+        "{rival} intentó asaltar tu sede de {barrio}, pero la puerta y los tuyos aguantaron."
+      ],
+      "frases_asalto_cae": [
+        "{rival} ha asaltado tu sede de {barrio}: se han llevado {euros} euros de la caja y {armas} armas."
+      ],
+      "frases_fiesta": [
+        "Fiesta en la sede: música, comida y bebida para los tuyos. Te lo agradecen."
+      ],
+      "frases_fiesta_policia": [
+        "La fiesta se oye desde la calle y viene la policía: multa de {multa} euros."
+      ],
+      "frases_cumple": [
+        "Hoy es el cumpleaños de {n}."
+      ],
+      "frases_cumple_fiesta": [
+        "Celebráis el cumpleaños de {n} en la sede. No lo olvidará."
+      ],
+      "frases_cumple_olvido": [
+        "Se te pasó el cumpleaños de {n}, y se ha notado."
+      ],
+      "frases_base": [
+        "La base de {banda}. Desde fuera se oye que hay gente dentro."
+      ]
+    }
+  ],
+  "seguridad_privada": [
+    {
+      "id": "general",
+      "ampliar_paso": 20,
+      "ampliar_precio": 6000,
+      "ampliar_max": 3,
+      "frases_cuota": [
+        "Seguridad de tus propiedades: {euros} euros de cuota."
+      ],
+      "frases_sin_cuota": [
+        "No llega el dinero para la seguridad de {lugar}: la dan de baja."
+      ]
+    }
+  ],
+  "niveles_seguridad": [
+    {
+      "id": "alarma",
+      "nombre": "una alarma",
+      "precio": 800,
+      "cuota": 10,
+      "robo_pct": 40,
+      "extorsion_pct": 15
+    },
+    {
+      "id": "camaras",
+      "nombre": "alarma y cámaras",
+      "precio": 2500,
+      "cuota": 25,
+      "robo_pct": 65,
+      "extorsion_pct": 35
+    },
+    {
+      "id": "guardia",
+      "nombre": "un guardia de noche",
+      "precio": 4000,
+      "cuota": 90,
+      "robo_pct": 90,
+      "extorsion_pct": 60
     }
   ]
 }

@@ -1097,6 +1097,7 @@ def opciones(app, abrir=True, construir=False):
             si_no("antecedentes", tr("Antecedentes penales"),
                   tr('Con sí, cada detención y cada multa que pagas a un agente queda en tu ficha, más grave cuanto más te buscaban. Los antecedentes cierran los empleos de confianza, el ingreso en la policía y, si son graves, los créditos; y cada delito cuenta algo más mientras estés fichado. Caducan solos: a los {entero} días los leves, a los {entero2} los medios y a los {entero3} los graves, y se atenúan con servicios a la comunidad o con un abogado. Lo que hiciste antes de esta versión no cuenta. Con no, no se apunta nada, como antes.').format(entero=(HON.entero('caduca_leve')), entero2=(HON.entero('caduca_media')), entero3=(HON.entero('caduca_grave')))),
             *__import__("juego.banco_intereses", fromlist=["x"]).opciones(lista_p),      # los intereses del banco, con tope (1.8.5)
+            *__import__("juego.seguridad_privada", fromlist=["x"]).opciones(si_no),      # seguridad contratada y almacenes más grandes (1.8.5)
             *__import__("juego.venta_casa", fromlist=["x"]).opciones(lista_p),      # vender tus casas (1.8.4, foro)
             *__import__("juego.inquilinos_trato", fromlist=["x"]).opciones(lista_p),      # el trato con quien vive en tus casas alquiladas (1.8.4, foro)
             si_no("justicia_carcel", tr("El juicio y la cárcel"),
@@ -1549,7 +1550,8 @@ def opciones(app, abrir=True, construir=False):
             *__import__("juego.arsenal_banda", fromlist=["x"]).opciones(lista_p),
             *__import__("juego.taller_modelos", fromlist=["x"]).opciones(lista_p),
             *__import__("juego.ascensos", fromlist=["x"]).opciones(lista_p),
-        ], tr("El armero de tu banda y el arma de cada uno, el taller de armas por modelos y los que esperan un ascenso que no cabe.")),
+            *__import__("juego.sedes_banda", fromlist=["x"]).opciones(lista_p),
+        ], tr("El armero de tu banda y el arma de cada uno, el taller de armas por modelos, los que esperan un ascenso que no cabe y las sedes de la banda en el mapa.")),
         seccion(tr("Golpes, oficios y encargos"), __import__("juego.golpes_oficios", fromlist=["x"]).opciones(lista_p, si_no, D),
                 tr("Preparar el golpe escuchando, disfraces y uniformes, duelos a navaja, el detective privado, los sitios abandonados, el fraude al seguro, "
                    "los recados de los vecinos, los rituales del oficio, las asignaturas sueltas y las carreras ilegales.")),

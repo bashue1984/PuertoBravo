@@ -343,7 +343,9 @@ class Capo:
                     frase = self._cocinar_cocinero(f, t.split(":", 1)[1])
                     if frase:
                         avisos.append(frase)
-            if traido:
+            if traido and self.sis.sedes.cobro_venta(traido):    # a la caja de la banda, si lo has elegido en tu sede (sedes_banda.py)
+                self.hon_negro(traido)
+            elif traido:
                 j.dinero += traido                               # te lo traen en mano: dinero negro
                 self.hon_negro(traido)
                 self.son("dinero", cat="interfaz", vol=0.6)
@@ -355,7 +357,7 @@ class Capo:
         if con_baul is not None and con_baul.id not in casas_robo:
             casas_robo.append(con_baul.id)
         for casa_id in casas_robo:
-            prob = AJ("robo_casa_prob") * (1 - self._mueble(casa_id, "contra_robos") / 100.0)
+            prob = AJ("robo_casa_prob") * (1 - self._mueble(casa_id, "contra_robos") / 100.0) * (1 - self.sis.seguridad.reduce_robo(casa_id))      # la seguridad contratada (1.8.5)
             if random.random() * 100 < prob:
                 t = self._robo_casa(casa_id)
                 if t:

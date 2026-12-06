@@ -853,6 +853,7 @@ class Reconquista:
         if len(ls) < 2:
             return False
         l1, l2 = random.sample(ls, 2)
+        l1 = self.sis.sedes.base_de(banda) or l1                 # su base fija en el mapa (sedes_banda.py, 1.8.5)
         tipos, refuerzo = G.tipos_de_banda(banda)
         if refuerzo and G.tipo_enemigo(refuerzo).get("vehiculo") not in self.modelos:
             refuerzo = None

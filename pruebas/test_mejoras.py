@@ -290,7 +290,7 @@ def test_reasignar_teclas_del_teclado(robot):
     robot.tecla(pygame.K_ESCAPE)
     # la ayuda dice las teclas del jugador, y las reservadas no se pueden tocar
     menus_juego.ayuda_teclas(app, "todo")
-    textos = [o.texto for o in app.pila[-1].opciones]
+    textos = robot.textos_arbol()                                # por categorías desde la 1.8.5
     assert any(t.startswith("Tecla cambiada. Lo que hacía C se hace ahora con P") for t in textos)
     assert any(t.startswith("En cualquier momento. P: dónde estoy") for t in textos)
     app.cerrar(app.pila[-1])

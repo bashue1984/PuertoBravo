@@ -229,7 +229,8 @@ SECCIONES_VIDA_COTIDIANA = ("pareja_se_entera", "cafeina", "venta_casa", "ventan
 # Lo que salió del foro (mensajes 1012 y 1013) y del estudio de otros juegos accesibles (evolucion.json, 1.8.5): las joyas
 # que llevas puestas, el armero de tu banda, el taller de armas por modelos, los ascensos que no caben y los intereses del banco
 SECCIONES_EVOLUCION = ("joyas_puestas", "arsenal_banda", "taller_modelos", "modelos_taller", "mejoras_taller", "ascensos_banda", "intereses_banco",
-                       "avisos_juego", "retos_semana", "apagones")      # y los avisos, los retos y los apagones (avisos_juego.py y apagones.py)
+                       "avisos_juego", "retos_semana", "apagones",      # y los avisos, los retos y los apagones (avisos_juego.py y apagones.py)
+                       "sedes_mapa", "seguridad_privada", "niveles_seguridad")      # las sedes de la banda en el mapa (sedes_banda.py)
 # El trato con tus inquilinos (inquilinos.json, 1.8.4, foro): los números y las frases, las formas de ser, los perfiles y
 # los sucesos al llamar a la puerta de una casa tuya alquilada (inquilinos_trato.py)
 SECCIONES_INQUILINOS = ("inquilinos_trato", "personalidades_inquilino", "perfiles_inquilino", "sucesos_inquilino")
@@ -922,10 +923,12 @@ def configurar_modulos(d):
     from . import votar, bano                                  # noqa: F401  (votar y la mesa, ir al baño: 1.8.5, issue 114)
     from . import muelle_gente                                 # noqa: F401  (lo que publican los tuyos en El Muelle: 1.8.5, foro 979)
     from . import esquiva                                      # noqa: F401  (la persona que no se deja conquistar: 1.8.5, foro 999 a 1001)
-    from . import banco_intereses, joyas_puestas, arsenal_banda, ascensos, apagones      # noqa: F401  (foro 1012 y 1013, 1.8.5: apuntan sus ajustes al cargarse)
+    from . import banco_intereses, joyas_puestas, arsenal_banda, ascensos, apagones, sedes_banda      # noqa: F401  (foro 1012 y 1013, 1.8.5: apuntan sus ajustes al cargarse)
     from . import taller_modelos, avisos_juego
     taller_modelos.configurar(d)                               # los modelos y las mejoras del taller de armas (1.8.5, foro 1012)
     avisos_juego.configurar(d)                                 # los retos de la semana (1.8.5)
+    from . import seguridad_privada
+    seguridad_privada.configurar(d)                            # los escalones de la seguridad contratada (1.8.5)
     from . import golpes_oficios                               # noqa: F401  (golpes, oficios y encargos, 1.8.3: sus módulos apuntan sus ajustes al cargarse)
     from . import joyeria                                      # noqa: F401  (la joyería, 1.8.4: apunta sus ajustes al cargarse)
     from . import constructor                                  # noqa: F401  (el modo constructor, 1.8.4, issue 91: apunta sus ajustes al cargarse)

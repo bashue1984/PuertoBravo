@@ -6,7 +6,8 @@ tenía hueco se quedaba callado, sin nada. Ahora:
 
 - Quien lo merece y no cabe pasa a la lista «Esperan ascenso», en Tu banda, Rangos: quién, a qué rango y desde cuándo.
 - Los grados dentro de cada rango (veterano, de confianza): no necesitan hueco, suben su paga y su lealtad.
-- Otras formas de contentarle: una paga extra, un encargo de confianza o prometerle el siguiente hueco. Si cumples la
+- Otras formas de contentarle: una paga extra, un encargo de confianza, el mando de una de tus sedes (sedes_banda.py) o
+  prometerle el siguiente hueco. Si cumples la
   promesa, gana mucha lealtad; si asciendes a otro en su lugar, o pasa el plazo con hueco y no lo haces, la pierde.
 - Un aviso agrupado de vez en cuando, en vez de uno por persona.
 - Con «tienen paciencia», que es lo de serie, esperar no les quita nada; con «se quejan», van perdiendo lealtad poco a
@@ -23,7 +24,7 @@ from .subsistemas import Subsistema, registrar
 
 AJ = Ajustes("ascensos_banda", {
     "grados_max": 2, "grado_sueldo_pct": 15, "grado_lealtad": 6, "paga_extra": 300, "paga_lealtad": 8, "encargo_lealtad": 5, "encargo_meritos": 2, "encargo_dias": 7,
-    "promesa_lealtad": 15, "promesa_rota": 20, "promesa_dias": 3, "queja_dias": 7, "queja_resta": 3, "irse_dias": 30, "irse_lealtad": 25, "irse_pct": 20, "aviso_dias": 7,
+    "promesa_lealtad": 15, "promesa_rota": 20, "mando_lealtad": 10, "promesa_dias": 3, "queja_dias": 7, "queja_resta": 3, "irse_dias": 30, "irse_lealtad": 25, "irse_pct": 20, "aviso_dias": 7,
 }, {
     "grados": [tr("veterano|veterana"), tr("de confianza|de confianza")],
     "frases_esperan": [tr("En tu banda esperan un ascenso para el que no hay hueco: {lista}. Lo ves en Tu banda, Rangos.")],
@@ -33,9 +34,10 @@ AJ = Ajustes("ascensos_banda", {
     "frases_promesa": [tr("Le prometes a {n} el siguiente hueco. «Te tomo la palabra.»")],
     "frases_cumple": [tr("{n} recuerda que se lo prometiste, y lo has cumplido.")],
     "frases_rota": [tr("{n} se entera de que el hueco que le prometiste es para otro. No lo olvidará.")],
+    "frases_mando": [tr("{n} lleva desde hoy la sede de {barrio}. «No te fallaré.»")],
     "frases_queja": [tr("{n} está cansad{o} de esperar su ascenso.")],
     "frases_se_va": [tr("{n} se ha cansado de esperar y se ha ido con {banda}.")],
-}, cero=("grado_sueldo_pct", "grado_lealtad", "paga_lealtad", "encargo_lealtad", "encargo_meritos", "promesa_lealtad", "promesa_rota", "queja_resta", "irse_pct"))
+}, cero=("mando_lealtad", "grado_sueldo_pct", "grado_lealtad", "paga_lealtad", "encargo_lealtad", "encargo_meritos", "promesa_lealtad", "promesa_rota", "queja_resta", "irse_pct"))
 
 MODOS = ("paciencia", "quejas", "se_van")
 _SIN_HUECO = "no caben"
@@ -128,6 +130,18 @@ class Ascensos(Subsistema):
         self.j.ascensos.promesa[str(f["id"])] = self.p.dia
         return AJ.frase("frases_promesa", n=f["n"])
 
+    def con_mando(self, f):
+        """¿Lleva el mando de una de tus sedes? (sedes_banda.py)"""
+        return any(x.get("mando") == f["id"] for x in self.p.sis.sedes.lista())
+
+    def dar_mando(self, f):
+        libre = next((x for x in self.p.sis.sedes.lista() if not x.get("mando")), None)
+        if libre is None:
+            return tr("Todas tus sedes tienen ya a alguien al mando.")
+        libre["mando"] = f["id"]
+        self._leal(f, AJ("mando_lealtad"))
+        return AJ.frase("frases_mando", n=f["n"], barrio=self.p.sis.sedes.nombre_barrio(libre))
+
     def al_ascender(self, f, rango):
         """banda_propia.bp_ascender: se cumple su promesa, o se rompe la de otro que esperaba ese rango."""
         st = self.j.ascensos
@@ -160,7 +174,7 @@ class Ascensos(Subsistema):
                 st.promesa.pop(fid)                              # había hueco y no lo cumpliste
                 self._leal(f, -AJ("promesa_rota"))
                 avisos.append(AJ.frase("frases_rota", n=f["n"]))
-            if modo(p) == "paciencia" or prometido is not None:
+            if modo(p) == "paciencia" or prometido is not None or self.con_mando(f):
                 continue
             if dias and dias % AJ.entero("queja_dias") == 0:
                 self._leal(f, -AJ("queja_resta"))
@@ -208,6 +222,8 @@ class Ascensos(Subsistema):
                                       ayuda=tr("No necesita hueco. Cobra un {s} por ciento más y gana lealtad.").format(s=AJ.entero("grado_sueldo_pct"))))
                 ops += [Opcion(tr("Una paga extra: {e} euros").format(e=AJ.entero("paga_extra")), hacer(self.paga), ayuda=tr("Gana lealtad y vuelve a contar su espera desde hoy.")),
                         Opcion(tr("Un encargo de confianza"), hacer(self.encargo), ayuda=tr("Gana lealtad y algún mérito. Uno cada semana.")),
+                        *([Opcion(tr("Darle el mando de una de tus sedes"), hacer(self.dar_mando),
+                                  ayuda=tr("Lleva una sede: gana lealtad y, mientras la lleve, no se queja de esperar."))] if self.p.sis.sedes.lista() and not self.con_mando(f) else []),
                         Opcion(tr("Prometerle el siguiente hueco"), hacer(self.prometer),
                                ayuda=tr("Mientras se lo debas, no se queja. Si asciendes a otro a ese rango, o hay hueco y no le subes en unos días, la pierde."))]
                 ops.append(Opcion(tr("Volver"), lambda: app.cerrar(mm)))

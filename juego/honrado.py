@@ -1478,7 +1478,7 @@ class Honrado:
                     h["extorsion"] = None
                     self._hon_extorsion_dano(negocios, ex["banda"])
             return
-        if not negocios or not self.hon_nivel() or self.hon_protegido():
+        if not negocios or not self.hon_nivel() or self.hon_protegido() or self.sis.seguridad.disuade_extorsion():      # o tu seguridad los espanta (1.8.5)
             h["prox_extorsion"] = 0
             return
         if not h.get("prox_extorsion"):

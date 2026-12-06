@@ -77,6 +77,8 @@ def lugar(p, l):
     if l.tipo in ("exportacion", "contrabando", "taller_armas", "escondite"):          # los negocios del crimen (imperio.py)
         from . import menus_imperio as mi
         f = {"exportacion": mi.exportacion, "contrabando": mi.contrabando, "taller_armas": mi.taller_armas, "escondite": mi.escondite}[l.tipo]
+    if l.tipo in ("sede_banda", "base_rival"):                    # tus sedes y las bases rivales (sedes_banda.py, 1.8.5)
+        f = p.sis.sedes.menu_lugar
     from . import iglesias
     if f is None and iglesias.es_suyo(p, l):                     # una iglesia o la congregación (iglesias.py, menus_iglesia.py)
         from . import menus_iglesia

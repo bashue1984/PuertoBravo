@@ -409,6 +409,7 @@ def menu_armario(p, l):
             if ident in p.armas_d:
                 lista.append(Opcion(tr('Sacar {nombre}').format(nombre=(p.armas_d[ident]['nombre'])), sacar_arma(ident),
                                     ayuda=tr("Vuelve a tus armas con su munición. Si ya llevas una igual, te quedas con sus balas.")))
+        lista += p.sis.arsenal.opciones_armario(l.id, Opcion, lambda: m.refrescar(False))      # entre el armario y el armero de tu banda (arsenal_banda.py, 1.8.5)
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
     m = Menu(app, tr('Armario de {nombre_lugar}').format(nombre_lugar=(p.nombre_lugar(l))), ops)

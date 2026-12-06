@@ -726,8 +726,8 @@ def test_la_ayuda_del_juego_dice_las_teclas(robot):
     from juego import menus_juego
     robot.nueva_partida()
     menus_juego.ayuda_teclas(robot.app, "todo")
-    textos = _textos(robot)
-    assert any(t.startswith("Caza. D: el reclamo") for t in textos) and any(t.startswith("Pulsos. Intro") for t in textos)
+    textos = robot.textos_arbol()                                # por categorías: en otras pantallas, los juegos del tiempo libre
+    assert any(t.startswith("D: el reclamo") or t.startswith("Caza. D: el reclamo") for t in textos) and any(t.startswith("Pulsos") for t in textos)
 
 
 NUEVOS = ("punteria_tono", "punteria_centro", "billar_tacada", "billar_tronera", "dardo", "bolos_rodar", "bolos_pleno", "golf_golpe", "golf_hoyo", "tenis_golpe",

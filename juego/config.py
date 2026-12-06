@@ -203,6 +203,9 @@ POR_DEFECTO = {
     "retos_semana": True,          # los retos de la semana, con su premio (avisos_juego.py)
     "negocios_mundo": True,        # tus negocios notan el tiempo, la estación y las fiestas (1.8.5, apagones.py)
     "apagones": True,              # los apagones de un barrio, con un temporal o alguna vez sin más (apagones.py)
+    "sedes_mapa": "mapa",          # las sedes de tu banda: mapa | antes (1.8.5, foro 1013, sedes_banda.py)
+    "asaltos_sede": "raros",       # asaltos a tus sedes: raros | normales | frecuentes | no (sedes_banda.py)
+    "seguridad_privada": True,     # seguridad contratada en casas y negocios, y almacenes que se amplían (1.8.5, seguridad_privada.py)
     "ritmo_necesidades": "suave",  # lo deprisa que suben el hambre, la sed y el sueño: suave | muy_suave | realista (necesidades.py)
     "ventanillas_amortiguar": "normal",   # con ellas subidas, la calle se oye: no | poco | normal | mucho
     "desarmar": "normal",          # con los puños, la E le quita el arma a quien te ataca: normal | facil | dificil | no (desarme.py)
@@ -612,6 +615,8 @@ OPCIONES = {
     "ascensos_espera": ["paciencia", "quejas", "se_van"],
     "intereses_banco": ["realistas", "generosos", "no"],
     "parte_noche": ["agrupado", "resumen", "uno_a_uno"],
+    "sedes_mapa": ["mapa", "antes"],
+    "asaltos_sede": ["raros", "normales", "frecuentes", "no"],
     "desarmar": ["normal", "facil", "dificil", "no"],
     "atracos_noche": ["no", "a_veces", "a_menudo"],
     "atascos_salida": ["normal", "rapido", "paciente", "no"],

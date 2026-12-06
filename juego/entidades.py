@@ -10,7 +10,7 @@ from .estado_votar import EstadoVotar
 from .estado_bano import EstadoBano
 from .estado_muelle import EstadoMuelle
 from .estado_esquiva import EstadoEsquiva
-from .estado_evolucion import EstadoApagones, EstadoArsenal, EstadoAscensos, EstadoAvisos, EstadoJoyas, EstadoTallerArmas
+from .estado_evolucion import EstadoApagones, EstadoArsenal, EstadoAscensos, EstadoAvisos, EstadoJoyas, EstadoSedes, EstadoSeguridad, EstadoTallerArmas
 from .subsistemas import Estado
 
 
@@ -38,6 +38,8 @@ class Jugador:
         self.ascensos = EstadoAscensos()  # quién espera un ascenso que no cabe (ascensos.py, foro 1013)
         self.avisos = EstadoAvisos()     # el parte de la noche y los retos de la semana (avisos_juego.py, 1.8.5)
         self.apagones = EstadoApagones()  # el apagón de hoy (apagones.py, 1.8.5)
+        self.sedes = EstadoSedes()       # las sedes de tu banda en el mapa (sedes_banda.py, foro 1013)
+        self.seguridad = EstadoSeguridad()   # la seguridad contratada y los almacenes ampliados (seguridad_privada.py, 1.8.5)
         self.deterioro = EstadoDeterioro()  # el último nivel de deterioro que se te ha dicho (estado_deterioro.py, issue 122)
         self.ropa = tr("ropa de calle")
         self.calzado = tr("zapatillas de calle")

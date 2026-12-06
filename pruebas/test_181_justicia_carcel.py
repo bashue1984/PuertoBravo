@@ -626,7 +626,7 @@ def test_teclas_en_la_ayuda(robot):
     from juego import ayuda
     assert ayuda.TECLAS_JUSTICIA
     menus_juego.ayuda_teclas(robot.app, "todo")
-    assert any(o.texto.startswith("En el juicio y en las escenas de la cárcel") for o in robot.app.pila[-1].opciones)
+    assert any(t.startswith("En el juicio y en las escenas de la cárcel") for t in robot.textos_arbol())
 
 
 def test_la_opcion_esta_en_opciones_y_viene_apagada(robot):

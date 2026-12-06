@@ -393,7 +393,7 @@ def test_el_menu_de_la_estacion_ofrece_conducir(robot, datos_de_serie):
     # la ayuda de teclas de todo el juego tiene también las de la cabina
     from juego import menus_juego
     menus_juego.ayuda_teclas(robot.app, "todo")
-    assert any("En la cabina de un tren" in o.texto for o in robot.app.pila[-1].opciones)
+    assert any("En la cabina de un tren" in t for t in robot.textos_arbol())
     _al_juego(robot, p)
     parada = p.mundo.linea_tranvia()[0]
     _ir_a(p, parada)

@@ -268,6 +268,41 @@ class Arsenal(Subsistema):
         p.son("recarga", cat="interfaz", vol=0.5)
         app.abrir(m)
 
+    def opciones_armario(self, casa_id, Opcion, refrescar=None):
+        """En el armario de una casa (mochila.py): llevar sus armas al armero de la banda, y traerlas."""
+        p = self.p
+        if not activo(p):
+            return []
+        a = p.almacen(casa_id)
+
+        def llevar(ident):
+            def g():
+                m_ = a["armas"].pop(ident, None)
+                if m_ is None:
+                    return
+                self.meter(ident, 1, int(m_.get("cargador", 0)) + int(m_.get("reserva", 0)), quien=tr("tu armario"))
+                p.app.decir(tr("Llevas {arma} al armero de la banda, con sus balas.").format(arma=self.nombre_arma(ident)), True)
+                if refrescar:
+                    refrescar()
+            return g
+
+        def traer(ident):
+            def g():
+                if ident in a["armas"] or not self.sacar(ident):
+                    return
+                st = self.j.arsenal
+                balas = min(int(st.municion.get(ident, 0)), AJ.entero("balas_por_arma"))
+                st.municion[ident] = int(st.municion.get(ident, 0)) - balas
+                a["armas"][ident] = {"cargador": 0, "reserva": balas}
+                p.app.decir(tr("Traes del armero {arma} al armario, con {b} balas.").format(arma=self.nombre_arma(ident), b=balas), True)
+                if refrescar:
+                    refrescar()
+            return g
+        ops = [Opcion(tr("Llevar al armero de la banda: {arma}").format(arma=self.nombre_arma(i)), llevar(i)) for i in list(a["armas"]) if self.usable(i)]
+        ops += [Opcion(tr("Traer del armero de la banda: {arma}").format(arma=self.nombre_arma(i)), traer(i)) for i, n in sorted(self.j.arsenal.armas.items())
+                if n and i not in a["armas"]]
+        return ops
+
     def opciones_banda(self, Opcion):
         """La entrada del armero en el menú de tu banda (menus_banda.py)."""
         if not activo(self.p):

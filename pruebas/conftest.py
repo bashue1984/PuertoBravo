@@ -222,6 +222,24 @@ class Robot:
     def dicho(self):
         return " | ".join(self.app.voz.registro[-40:])
 
+    def textos_arbol(self, hondo=4):
+        """Los textos del menú abierto y los de todos sus submenús, abriéndolos y cerrándolos (la ayuda de teclas va por
+        categorías desde la 1.8.5: lo que antes estaba en una lista, ahora está en una de ellas)."""
+        from juego.menus import Menu
+        m = self.app.pila[-1]
+        out = []
+        for o in list(m.opciones):
+            out.append(o.texto)
+            if hondo <= 0 or not o.accion or str(o.texto).startswith(("Volver", "Todas las teclas")):
+                continue
+            n = len(self.app.pila)
+            o.accion()
+            if len(self.app.pila) > n and isinstance(self.app.pila[-1], Menu):
+                out += self.textos_arbol(hondo - 1)
+            while len(self.app.pila) > n:
+                self.app.cerrar(self.app.pila[-1])
+        return out
+
 
 @pytest.fixture
 def robot(app):

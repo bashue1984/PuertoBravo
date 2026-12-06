@@ -54,3 +54,20 @@ class EstadoApagones(Estado):
               ("desde", "apg_desde", 0),              # minuto absoluto de la partida (día × 1440 + minuto)
               ("hasta", "apg_hasta", 0),
               ("dicho", "apg_dicho", 0))              # 0, aún no se ha dicho; 1, se ha dicho que empieza; 2, que vuelve la luz
+
+
+class EstadoSedes(Estado):
+    """j.sedes (sedes_banda.py): las sedes de tu banda en el mapa, el asalto que se prepara y el libro de la caja."""
+    CAMPOS = (("lista", "sb_lista", []),              # [{"uid", "tipo", "mapa", "barrio", "resistencia", "mando"}]
+              ("xy", "sb_xy", {}),                    # {id del lugar: [x, y]}: dónde quedó cada sede y cada base rival
+              ("asalto", "sb_asalto", {}),            # {"uid", "rival", "minuto"}: el asalto que se prepara
+              ("libro", "sb_libro", []),              # los últimos movimientos de la caja
+              ("droga_caja", "sb_droga_caja", False),  # lo que traen los que venden, a la caja
+              ("fiesta", "sb_fiesta", -1),            # el día de la última fiesta
+              ("celebrado", "sb_celebrado", {}))      # {id del miembro: día en que celebrasteis su cumpleaños}
+
+
+class EstadoSeguridad(Estado):
+    """j.seguridad (seguridad_privada.py): la seguridad contratada en tus casas y negocios, y las ampliaciones de los almacenes."""
+    CAMPOS = (("contratos", "seg_contratos", {}),     # {id del lugar: id del escalón}
+              ("ampliado", "seg_ampliado", {}))       # {"almacen" o "sotano": veces ampliado}

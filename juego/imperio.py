@@ -490,7 +490,7 @@ class Imperio:
             return False, tr('El almacén está precintado por la policía. Vuelve dentro de {dias}.').format(dias=_dias(self.imp_precintado(l)))
         if not self.con_hora_ok(r):
             return False, tr('Esa carga solo se mueve de {desde} a {hasta}. Vuelve a esa hora.').format(desde=r["desde"], hasta=r["hasta"] % 24)
-        if int(c["cajas"]) + r["cajas"] > AJ_CON.entero("almacen_tope"):
+        if int(c["cajas"]) + r["cajas"] > self.sis.seguridad.tope("almacen", AJ_CON.entero("almacen_tope")):      # con sus ampliaciones (seguridad_privada.py)
             return False, tr('No te caben {n} cajas más en el almacén: vende antes, o baja algunas al sótano de una discoteca tuya.').format(n=r["cajas"])
         recogida = self.lugares[r["recogida"]]
         donde = self.nombre_lugar(recogida)
@@ -833,7 +833,7 @@ class Imperio:
         fuente = self.con() if que == "cajas" else self.arm()
         campo_fuente = "cajas" if que == "cajas" else "armas"
         if n > 0:
-            k = min(n, int(fuente[campo_fuente]), AJ_DIS.entero("sotano_tope") - int(d["cajas"]) - int(d["armas"]))
+            k = min(n, int(fuente[campo_fuente]), self.sis.seguridad.tope("sotano", AJ_DIS.entero("sotano_tope")) - int(d["cajas"]) - int(d["armas"]))
         else:
             k = -min(-n, int(d[que]))
         if k == 0:
