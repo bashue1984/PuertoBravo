@@ -61,8 +61,9 @@ def catalogo(cod):
             with open(os.path.join(carpeta(cod), "textos.json"), encoding="utf-8") as f:
                 d = json.load(f)
             _catalogos[cod] = {k: v for k, v in (d.get("textos", d) or {}).items() if isinstance(v, str) and v}
-        except (OSError, ValueError, AttributeError):
+        except (OSError, ValueError, AttributeError) as e:
             _catalogos[cod] = {}
+            _registrar_catalogo_roto(cod, e)
     return _catalogos[cod]
 
 
@@ -181,7 +182,9 @@ def cargar(idioma=None):
                 d = json.load(f)
             textos = {k: v for k, v in (d.get("textos", d) or {}).items() if isinstance(v, str) and v and not k.startswith("_")}
             info = {"codigo": cod, "nombre": nombre_de(cod)}
-        except (OSError, ValueError, AttributeError):
+        except (OSError, ValueError, AttributeError) as e:
+            _registrar_catalogo_roto(cod, e)               # el juego pasa al español, pero queda escrito por qué (issue 123, B9c)
+            info = {"fallo": cod}
             cod = ORIGEN
         if cod != ORIGEN:                                  # la traducción de los mods que llegan como componente, cada uno la suya
             textos.update(_textos_de_mods(cod, textos))
@@ -207,6 +210,20 @@ def _textos_de_mods(cod, ya):
     return r
 
 
+def _registrar_catalogo_roto(cod, e):
+    """Un catálogo de traducción que no se puede leer. registro importa este módulo: se importa aquí, cuando ya está cargado."""
+    try:
+        from . import registro
+    except ImportError:
+        return
+    registro.error("idioma", "El catálogo de traducción no se puede leer: el juego sigue en español", idioma=cod, error=type(e).__name__)
+
+
+def catalogo_roto():
+    """El código del idioma cuyo catálogo no se ha podido leer al arrancar, o "" si no ha pasado."""
+    return _estado["info"].get("fallo", "") if isinstance(_estado.get("info"), dict) else ""
+
+
 def actual():
     if _estado["idioma"] is None:
         cargar()
@@ -215,6 +232,12 @@ def actual():
 
 def es_origen():
     return actual() == ORIGEN
+
+
+def polaco():
+    """¿Se juega en polaco? Lo usan los arreglos que solo valen para el polaco (las formas del plural, el género). Una sola
+    copia: antes estaba repetida en catorce módulos (issue 121, B8e3)."""
+    return actual() == "pl"
 
 
 def tr(texto):

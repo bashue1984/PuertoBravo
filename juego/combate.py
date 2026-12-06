@@ -21,8 +21,9 @@ RITMO_PATRULLAS = {1: 9.0, 2: 7.0, 3: 6.0, 4: 5.0, 5: 4.0}
 RIVAL_CAE = (tr("cae a la lona."), tr("se va al suelo y no se levanta."), tr("besa la lona."), tr("se desploma: fuera de combate."), tr("dobla las rodillas y cae."))
 
 def _num(x):
-    """Un número como se dice: 0,4 y no 0.4; 35 y no 35.0."""
-    return f"{float(x):.2f}".rstrip("0").rstrip(".").replace(".", ",")
+    """Un número como se dice en el idioma del juego: 0,4 en español y 0.4 en inglés; 35 y no 35.0 (issue 121, B8e1)."""
+    from .palabras import decimal
+    return f"{float(x):.2f}".rstrip("0").rstrip(".").replace(".", decimal())
 
 
 def _grado(valor, tramos, ultimo):
@@ -51,21 +52,43 @@ def ficha_arma(a):
                          tr('Trae {n} pulverizaciones; cuando se acaba, se compra otro.').format(n=cargas(a)),
                          tr('Llevarlo es legal. Usarlo para defenderte no es delito; usarlo contra quien no te ha hecho nada, sí.')))
     golpe = tr("por golpe") if tipo == "cuerpo" else tr("por explosión, en el centro") if tipo == "explosivo" else tr("por bala")
-    partes = [tr('Daño {_grado}: {_num} puntos {golpe}; un peatón aguanta 50 y tú, 100').format(_grado=(_grado(dano, ((20, 'bajo'), (40, 'medio'), (70, 'alto')), tr('muy alto'))), _num=(_num(dano)), golpe=(golpe))]
+    # Cada grado, su frase entera: «bajo», «corto» o «baja» sueltos no se traducen bien (issue 121, B8e1)
+    plantilla = _grado(dano, ((20, tr('Daño bajo: {n} puntos {golpe}; un peatón aguanta 50 y tú, 100')),
+                              (40, tr('Daño medio: {n} puntos {golpe}; un peatón aguanta 50 y tú, 100')),
+                              (70, tr('Daño alto: {n} puntos {golpe}; un peatón aguanta 50 y tú, 100'))),
+                       tr('Daño muy alto: {n} puntos {golpe}; un peatón aguanta 50 y tú, 100'))
+    partes = [plantilla.format(n=_num(dano), golpe=golpe)]
     if tipo == "cuerpo":
         partes.append(tr('Alcance: cuerpo a cuerpo, {_num} metros').format(_num=(_num(alcance))))
     else:
-        partes.append(tr('Alcance {_grado}: {_num} metros').format(_grado=(_grado(alcance, ((25, 'corto'), (50, 'medio')), 'largo')), _num=(_num(alcance))))
+        plantilla = _grado(alcance, ((25, tr('Alcance corto: {n} metros')), (50, tr('Alcance medio: {n} metros'))), tr('Alcance largo: {n} metros'))
+        partes.append(plantilla.format(n=_num(alcance)))
     if tipo == "explosivo" and a.get("radio"):
         partes.append(tr('La explosión alcanza {_num} metros alrededor').format(_num=(_num(a['radio']))))
-    que = ("cios" if tipo == "cuerpo" else "rzut" if tipo == "explosivo" else "strzał") if _pl() else ("golpe" if tipo == "cuerpo" else "lanzamiento" if tipo == "explosivo" else "disparo")
     ritmo = _grado(cad, ((0.2, tr("muy rápida")), (0.5, tr("rápida")), (0.9, tr("media"))), tr("lenta"))
-    if cad < 0.34:
-        partes.append(tr('Cadencia {ritmo}: unos {int} {que}s por segundo').format(ritmo=(ritmo), int=(_ile_pl_walka(int(round(1 / cad)), que) if _pl() else int(round(1 / cad))), que=('' if _pl() else que)) + (tr(", automática: dispara mientras mantienes pulsado") if a.get("automatica") else ""))
+    automatica = tr(", automática: dispara mientras mantienes pulsado") if a.get("automatica") else ""
+    clase = "cuerpo" if tipo == "cuerpo" else "explosivo" if tipo == "explosivo" else "fuego"
+    if cad < 0.34 and _pl():                                      # el polaco, con sus tres formas del plural (latki/walka_liczebniki.py)
+        que = {"cuerpo": "cios", "explosivo": "rzut", "fuego": "strzał"}[clase]
+        partes.append(tr('Cadencia {ritmo}: unos {int} {que}s por segundo').format(ritmo=ritmo, int=_ile_pl_walka(int(round(1 / cad)), que), que="") + automatica)
+    elif cad < 0.34:
+        plantilla = {"cuerpo": tr('Cadencia {ritmo}: unos {n} golpes por segundo'), "explosivo": tr('Cadencia {ritmo}: unos {n} lanzamientos por segundo'),
+                     "fuego": tr('Cadencia {ritmo}: unos {n} disparos por segundo')}[clase]
+        partes.append(plantilla.format(ritmo=ritmo, n=int(round(1 / cad))) + automatica)
+    elif cad == 1:
+        plantilla = {"cuerpo": tr('Cadencia {ritmo}: un golpe cada segundo'), "explosivo": tr('Cadencia {ritmo}: un lanzamiento cada segundo'),
+                     "fuego": tr('Cadencia {ritmo}: un disparo cada segundo')}[clase]
+        partes.append(plantilla.format(ritmo=ritmo))
     else:
-        partes.append(tr('Cadencia {ritmo}: un {que} cada {v}').format(ritmo=(ritmo), que=(que), v=(tr('segundo') if cad == 1 else _num(cad) + tr(' segundos'))))
+        plantilla = {"cuerpo": tr('Cadencia {ritmo}: un golpe cada {n} segundos'), "explosivo": tr('Cadencia {ritmo}: un lanzamiento cada {n} segundos'),
+                     "fuego": tr('Cadencia {ritmo}: un disparo cada {n} segundos')}[clase]
+        partes.append(plantilla.format(ritmo=ritmo, n=_num(cad)))
     if tipo != "explosivo":
-        partes.append(tr('Precisión {_grado}: acierta {int} de cada cien, y menos cuanto más lejos').format(_grado=(_grado(prec, ((0.75, 'baja'), (0.85, 'regular'), (0.93, 'buena')), tr('muy buena'))), int=(int(round(prec * 100)))))
+        plantilla = _grado(prec, ((0.75, tr('Precisión baja: acierta {n} de cada cien, y menos cuanto más lejos')),
+                                  (0.85, tr('Precisión regular: acierta {n} de cada cien, y menos cuanto más lejos')),
+                                  (0.93, tr('Precisión buena: acierta {n} de cada cien, y menos cuanto más lejos'))),
+                           tr('Precisión muy buena: acierta {n} de cada cien, y menos cuanto más lejos'))
+        partes.append(plantilla.format(n=int(round(prec * 100))))
     if a.get("cargador") and tipo == "fuego":
         partes.append(tr('Cargador de {int} balas').format(int=(int(a['cargador']))))
     if tipo != "cuerpo":
@@ -195,8 +218,10 @@ class Combate:
 
     # --------------------------------------------------------------- objetivos
     def alcance_avistar(self):
-        """Hasta dónde llega a ver y fijar enemigos: noventa metros o, con un arma de más alcance en la mano (el rifle de
-        precisión, el lanzacohetes), un poco más que su alcance. Los de una misión aparecen a esa distancia."""
+        """Hasta dónde llega a ver y fijar enemigos con el arma en la mano: cuarenta y cinco metros o, con un arma de más
+        alcance (el rifle de precisión, el lanzacohetes), un poco más que su alcance. Los de una misión aparecen a esa
+        distancia. La lista de objetivos (_objetivos) mira hasta noventa metros como poco, para avisar de quien se acerca
+        (issue 122, B8d: lo que decía este texto era el radio de la lista, no el de avistar)."""
         a = self.armas_d.get(self.j.arma or "punos", {})
         return max(45.0, float(a.get("alcance", 0)) * 1.1) if a.get("tipo") == "fuego" else 45.0
 
@@ -478,6 +503,10 @@ class Combate:
             fuera(tr('Pagas {multa} euros de multa. El agente te deja ir y ya no te buscan. Conservas tus armas.').format(multa=(multa)))
 
         def sobornar():
+            if j.dinero < soborno:                               # nunca deja el dinero en negativo (issue 122, B8a)
+                app.son("error")
+                self.decir(tr('No llevas {soborno} euros para el soborno.').format(soborno=soborno), True)
+                return
             j.dinero -= soborno
             if random.random() < prob:
                 self.son("dinero", cat="interfaz")
@@ -499,10 +528,14 @@ class Combate:
             soborno = int(multa * 1.5)
             prob = max(0.15, prob - 0.2)
             self.decir(mochila.AJ.frase("frases_cacheo", que=lleva))
+        puede_sobornar = j.dinero >= soborno                     # con lo que llevas encima sube: si no te llega, no se ofrece (B8a)
+        if not puede_sobornar:
+            self.decir(tr('Con lo que llevas encima, un soborno costaría {soborno} euros, y no los tienes.').format(soborno=soborno))
         menu = Menu(app, tr('Un agente te ha cogido. Búsqueda de nivel {estrellas}. Tienes {dinero} euros').format(estrellas=(j.estrellas), dinero=(j.dinero)),
-                    ([] if lleva else [Opcion(tr('Pagar la multa en el acto: {multa} euros').format(multa=(multa)), pagar, ayuda=tr("Pagas, te quitan la búsqueda y te vas. Conservas las armas y no pasas por comisaría."))]) + [
-                     Opcion(tr('Intentar un soborno: {soborno} euros').format(soborno=(soborno)), sobornar,
-                            ayuda=(tr("Con lo que llevas encima, sale más caro que una multa y es más difícil") if lleva else tr("Más barato")) + tr(', y puede salir mal: ahora mismo sale bien unas {int} veces de cada cien, más cuanta más fama tengas. Si sale mal, pierdes ese dinero y te detienen.').format(int=(int(prob * 100)))),
+                    ([] if lleva else [Opcion(tr('Pagar la multa en el acto: {multa} euros').format(multa=(multa)), pagar, ayuda=tr("Pagas, te quitan la búsqueda y te vas. Conservas las armas y no pasas por comisaría."))]) +
+                    ([Opcion(tr('Intentar un soborno: {soborno} euros').format(soborno=(soborno)), sobornar,
+                             ayuda=(tr("Con lo que llevas encima, sale más caro que una multa y es más difícil") if lleva else tr("Más barato")) + tr(', y puede salir mal: ahora mismo sale bien unas {int} veces de cada cien, más cuanta más fama tengas. Si sale mal, pierdes ese dinero y te detienen.').format(int=(int(prob * 100))))]
+                     if puede_sobornar else []) + [
                      Opcion(tr("Dejar que te detengan"), nada, ayuda=tr("Lo de siempre: comisaría, una multa mayor y pierdes las armas de fuego, la mercancía y lo robado que lleves encima."))], escapable=False)
         app.abrir(menu)
 
@@ -1206,6 +1239,10 @@ class Combate:
         self.son("hospital_despertar", cat="interfaz")
         self.app.abrir(Dialogo(self.app, [(tr("Narrador"), tr('Todo se vuelve negro. Horas después despiertas en {nombre}, {nombre2}, con un vendaje nuevo y {coste} euros menos. Son las {hora_txt}.').format(nombre=(h.nombre), nombre2=(self.mundo.nombre), coste=(coste), hora_txt=(self.hora_txt())))], fin))
 
+    def _reaparecer_en(self, l):
+        self.teletransportar(l.x, l.y)
+        return l
+
     def _reaparecer(self, tipo):
         """Te lleva al hospital o comisaría más cercano: el de este mapa, si lo hay; si no, el de la localidad más cercana
         por carretera, siguiendo las salidas (issue 41: de un pueblo sin comisaría, a la del pueblo de al lado, no siempre a
@@ -1213,13 +1250,18 @@ class Combate:
         x, y = self.pos()
         aqui = [l for l in self.mundo.lugares.values() if l.tipo == tipo]
         if aqui:
-            l = min(aqui, key=lambda l: math.hypot(l.x - x, l.y - y))
-            self.teletransportar(l.x, l.y)
-            return l
+            return self._reaparecer_en(min(aqui, key=lambda l: math.hypot(l.x - x, l.y - y)))
         todos = [l for l in self.lugares.values() if l.tipo == tipo]
+        if not todos:                       # un mod que quita todos los hospitales o comisarías: al sitio más cercano que haya (issue 122, B8j)
+            from . import registro
+            registro.una_vez("mundo", "No hay ningún lugar de este tipo: se usa el sitio más cercano", tipo=tipo)
+            todos = list(self.mundo.lugares.values()) or list(self.lugares.values())
+            if self.mundo.lugares:
+                return self._reaparecer_en(min(todos, key=lambda q: math.hypot(q.x - x, q.y - y)))
         km = self.km_por_tierra(self.mundo.id)
         cerca = [q for q in todos if q.mapa in km]
-        l = min(cerca, key=lambda q: km[q.mapa]) if cerca else next((q for q in todos if q.mapa == "puerto_bravo"), todos[0])
+        # el valor de reserva, solo si hace falta: todos[0] ya no se evalúa siempre (B8j)
+        l = min(cerca, key=lambda q: km[q.mapa]) if cerca else (next((q for q in todos if q.mapa == "puerto_bravo"), None) or todos[0])
         remolque = self.remolcar_barco(l.mapa)
         if remolque:
             self.decir(remolque)
@@ -1332,13 +1374,7 @@ class Combate:
         self.app.abrir(Dialogo(self.app, [(tr("Narrador"), texto)], fin))
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 
 # ---------------------------------------------------------------- łatka polskiej wersji (latki/walka_liczebniki.py)
 _FORMY_WALKA = {"cios": ("cios", "ciosy", "ciosów"), "rzut": ("rzut", "rzuty", "rzutów"), "strzał": ("strzał", "strzały", "strzałów")}

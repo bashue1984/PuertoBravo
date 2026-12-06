@@ -94,7 +94,7 @@ class Trabajos:
             return False
         if j.veh:
             self.salir_vehiculo(forzado=True)
-        clave = tr("L:") + l.id
+        clave = "L:" + l.id
         v = self.plazas_activas.get(clave)
         if v is None or v.muerto or v not in self.vehiculos or v.modelo.get("id") != m["id"]:
             x, y, d = self.mundo.plaza_junto_a(l)
@@ -595,12 +595,7 @@ class Trabajos:
             self.limpieza_paso(dt)                               # la basura del agua, pieza a pieza (limpieza.py)
 
 
-def _pl():
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 
 
 if _pl():

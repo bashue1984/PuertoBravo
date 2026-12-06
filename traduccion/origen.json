@@ -13284,9 +13284,6 @@
 "juego/sistemas.py",
 "data/datos/vida.json"
 ],
-"Bearer {c}": [
-"juego/ia.py"
-],
 "Beber": [
 "juego/catalogo_sonidos.py",
 "juego/menus_cocina.py"
@@ -51030,9 +51027,6 @@
 "F7 y F8": [
 "juego/ayuda.py"
 ],
-"FALLO ": [
-"juego/actualizador.py"
-],
 "Fabricación ilegal de armas": [
 "juego/imperio.py"
 ],
@@ -62478,11 +62472,6 @@
 ],
 "L3, pulsar la palanca izquierda": [
 "juego/mando.py"
-],
-"L:": [
-"juego/misiones.py",
-"juego/partida.py",
-"juego/trabajos.py"
 ],
 "La A": [
 "juego/ferrocarril.py"
@@ -91156,13 +91145,6 @@
 "Oírlos": [
 "editor/esquema_crimen_memoria.py"
 ],
-"PASO ": [
-"juego/actualizador.py",
-"juego/actualizador.py"
-],
-"PB1-": [
-"juego/enlinea.py"
-],
 "Pabellón de los combates": [
 "data/datos/mapas/arena.json",
 "data/datos/mapas/arena.json"
@@ -106128,19 +106110,8 @@
 "SD Rocafuerte": [
 "data/datos/estadio_universidad.json"
 ],
-"SERVIDOR ": [
-"juego/actualizador.py"
-],
 "SIN cifrado": [
 "servidor/nucleo.py"
-],
-"SSE4.1": [
-"juego/procesador.py",
-"juego/procesador.py"
-],
-"SSE4.2": [
-"juego/procesador.py",
-"juego/procesador.py"
 ],
 "Sabe Dios.": [
 "juego/respuestas.py"
@@ -115960,9 +115931,6 @@
 ],
 "Súper Veinticuatro Horas": [
 "data/datos/ciudad.json"
-],
-"TERMINADA ": [
-"juego/actualizador.py"
 ],
 "Tab": [
 "editor/accesibilidad/revision_teclado.py",
@@ -149634,9 +149602,6 @@
 ],
 "relajado": [
 "juego/menus_opciones.py"
-],
-"relanzado": [
-"juego/actualizador.py"
 ],
 "rellenit[o|a]": [
 "juego/vida_protagonista.py"

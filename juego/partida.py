@@ -2973,7 +2973,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         # vehículos de servicio aparcados ante su edificio (ambulancia, patrulla, taxi, autobús...)
         for l in m.lugares.values():
             mod = l.get("vehiculo")
-            clave = tr("L:") + l.id
+            clave = "L:" + l.id
             if not mod or mod not in self.modelos or clave in self.plazas_activas or clave in self.plazas_usadas:
                 continue
             if abs(l.x - x) < 130 and abs(l.y - y) < 130:
@@ -3076,13 +3076,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.mez.parar_todo()
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 
 # ---------------------------------------------------------------- łatka polskiej wersji (latki/radar_przechodnie.py)
 def _opis_radar(p):
