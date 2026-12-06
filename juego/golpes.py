@@ -932,6 +932,7 @@ def menu_miembro(p, f, al_cambiar=None):
            Opcion(tr('Darle una paga extra a {n}: {entero} euros').format(n=(n), entero=(AJ.entero('paga_precio'))), paga,
                   ayuda=tr("Dinero aparte de lo que se lleva en los golpes. Es lo que más lealtad da, y alguien leal no te delata si lo detienen. Una vez al día.")),
            *__import__("juego.menus_banda", fromlist=["x"]).opciones_miembro(p, f, Opcion, hecho),
+           *p.sis.arsenal.opciones_miembro(f, Opcion, hecho),        # su arma principal y su secundaria (arsenal_banda.py, 1.8.5)
            Opcion(lambda: tr('Tarea: {tarea_txt}. Intro para cambiarla').format(tarea_txt=(p.tarea_txt(f))), lambda: menu_tarea(p, f, lambda: mm.refrescar(False)),
                   ayuda=tr("Acompañarte, vigilar un barrio, defenderlo o cobrar protección en él; con el contenido para adultos, también vender en la calle la mercancía que guardas en el armario de tus casas "
                         "o cocinar en uno de tus laboratorios. Lo que hacen pasa cada medianoche aunque no estés.")),

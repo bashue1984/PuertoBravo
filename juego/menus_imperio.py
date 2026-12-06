@@ -245,6 +245,7 @@ def taller_armas(p, l):
             Opcion(tr('Comprar 5 lotes de material: {euros} euros').format(euros=5 * precio), _hacer(p, lambda: p.arm_material(5), lambda: mm), ayuda=tr("Acero, muelles y cañones sin marcar.")),
             Opcion(tr('Comprar 20 lotes de material: {euros} euros').format(euros=20 * precio), _hacer(p, lambda: p.arm_material(20), lambda: mm), ayuda=tr("Para muchos días de trabajo.")),
             Opcion(lambda: tr('Pedidos de las bandas: {n}').format(n=len(p.arm_pedidos())), pedidos, ayuda=tr("Lo que piden las bandas de la comarca, cuántas, a qué precio y hasta cuándo.")),
+            *p.sis.taller_armas.opciones_lugar(l, Opcion),           # qué fabricar, existencias y mejoras (taller_modelos.py, 1.8.5)
             Opcion(tr('Vender {n} sueltas a {precio} euros cada una').format(n=I.AJ_ARM.entero("suelto_lote"), precio=p.arm_precio_suelto()),
                    lambda: (lambda r: (app.son("error") if not r[0] else p.son("dinero", cat="interfaz"), app.decir(r[1], True), mm.refrescar(False)))(p.arm_vender_suelto()),
                    ayuda=tr("A compradores sueltos, sin salir de aquí: menos dinero que un pedido, y se habla más del taller.")),

@@ -112,7 +112,7 @@ def opciones_inventario(p):
     if not J.activo(p):
         return []
     return [Opcion(lambda: J.joyero_txt(p) + tr(". Intro lo abre"), lambda: menu_joyero(p),
-                   ayuda=tr("Tus joyas, tus piedras y tu metal: lo que sale de la mina, lo que compras o encargas en la joyería y lo que haces tú."))]
+                   ayuda=tr("Tus joyas, tus piedras y tu metal: lo que sale de la mina, lo que compras o encargas en la joyería y lo que haces tú."))] + p.sis.joyas.opcion_menu(Opcion)
 
 
 # ====================================================================== vender y comprar

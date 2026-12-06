@@ -296,6 +296,7 @@ def menu_viaje(p):
             lista += [
                 Opcion(tr("Cubridme"), cerrar_y(lambda: _orden(p, "cubrir", "frases_cubrir")),
                        ayuda=tr("Solo disparan a quien se os echa encima, muy cerca. Así no empiezan ellos una pelea."))]
+            lista += p.sis.arsenal.opciones_viaje(Opcion, cerrar_y)          # una orden para uno solo (arsenal_banda.py, 1.8.5)
             if a_pie:
                 lista.append(Opcion(tr("Disparad a los enemigos"), cerrar_y(lambda: _orden(p, "atacar", "frases_atacar_pie")),
                                     ayuda=tr("Disparan a todos los enemigos que tengan a tiro, más lejos y con más puntería, también a los de una banda que aún no os ha visto.")))

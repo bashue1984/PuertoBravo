@@ -1095,6 +1095,7 @@ def opciones(app, abrir=True, construir=False):
                   tr('Con sí, cada {entero} días te cobran la luz y el agua de tus casas, su contribución y un impuesto sobre lo que han dado tus negocios, y de vez en cuando pasa una inspección por alguno. Son cantidades pequeñas, se avisan {entero2} días antes, se cobran solas y se pueden consultar en el móvil. Si no llega el dinero, queda a deber con recargo; a los {entero3} impagos te embargan parte de lo que ganes hasta saldarlo, pero nunca te quitan nada de golpe. Una partida ya empezada tiene {entero4} días de gracia. Con no, no hay facturas, impuestos ni inspecciones, como antes.').format(entero=(HON.entero('cobro_dias')), entero2=(HON.entero('aviso_dias')), entero3=(HON.entero('impagos_embargo')), entero4=(HON.entero('gracia_dias')))),
             si_no("antecedentes", tr("Antecedentes penales"),
                   tr('Con sí, cada detención y cada multa que pagas a un agente queda en tu ficha, más grave cuanto más te buscaban. Los antecedentes cierran los empleos de confianza, el ingreso en la policía y, si son graves, los créditos; y cada delito cuenta algo más mientras estés fichado. Caducan solos: a los {entero} días los leves, a los {entero2} los medios y a los {entero3} los graves, y se atenúan con servicios a la comunidad o con un abogado. Lo que hiciste antes de esta versión no cuenta. Con no, no se apunta nada, como antes.').format(entero=(HON.entero('caduca_leve')), entero2=(HON.entero('caduca_media')), entero3=(HON.entero('caduca_grave')))),
+            *__import__("juego.banco_intereses", fromlist=["x"]).opciones(lista_p),      # los intereses del banco, con tope (1.8.5)
             *__import__("juego.venta_casa", fromlist=["x"]).opciones(lista_p),      # vender tus casas (1.8.4, foro)
             *__import__("juego.inquilinos_trato", fromlist=["x"]).opciones(lista_p),      # el trato con quien vive en tus casas alquiladas (1.8.4, foro)
             si_no("justicia_carcel", tr("El juicio y la cárcel"),
@@ -1385,6 +1386,7 @@ def opciones(app, abrir=True, construir=False):
                        "Lavandería Burbuja, pagando. Con la vida realista y oliendo mal, en un paso de sigilo los vigilantes te huelen antes de descubrirte, salvo con perfume, "
                        "que venden en la droguería del súper y sube el trato unas horas. Con suave, que es lo de serie, se mancha y se gasta la mitad; con realista, del todo; "
                        "con no, la ropa no se mancha. En un servidor en línea no cuenta.")),
+            *__import__("juego.joyas_puestas", fromlist=["x"]).opciones(lista_p),      # las joyas que llevas y tu elegancia (1.8.5, foro 1012)
             lista_p("envejecer", tr("Envejecer"),
                     {"despacio": tr("despacio"), "normal": tr("normal"), "no": tr("no")},
                     tr("Tu protagonista cumple años con los días: despacio, que es lo de serie, uno cada {a} días; normal, uno cada {b}; con no, no envejece. Con la edad "
@@ -1542,6 +1544,11 @@ def opciones(app, abrir=True, construir=False):
                        "confiesa igual, como antes: te confiesas y, si al salir ya ha empezado, te has perdido la misa."),
                     depende=D("vida_iglesias", cuando=lambda c: c["vida_iglesias"])),
         ], tr("Ser buena persona, delincuente o las dos cosas: cuánto pesan el prestigio y la fama, los impuestos, los antecedentes y las relaciones.")),
+        seccion(tr("Tu banda, tu armero y tu taller de armas"), [
+            *__import__("juego.arsenal_banda", fromlist=["x"]).opciones(lista_p),
+            *__import__("juego.taller_modelos", fromlist=["x"]).opciones(lista_p),
+            *__import__("juego.ascensos", fromlist=["x"]).opciones(lista_p),
+        ], tr("El armero de tu banda y el arma de cada uno, el taller de armas por modelos y los que esperan un ascenso que no cabe.")),
         seccion(tr("Golpes, oficios y encargos"), __import__("juego.golpes_oficios", fromlist=["x"]).opciones(lista_p, si_no, D),
                 tr("Preparar el golpe escuchando, disfraces y uniformes, duelos a navaja, el detective privado, los sitios abandonados, el fraude al seguro, "
                    "los recados de los vecinos, los rituales del oficio, las asignaturas sueltas y las carreras ilegales.")),

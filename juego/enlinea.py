@@ -579,7 +579,7 @@ class EnLinea:
             self._sv_ajustar_saldo(self.j.dinero + self.j.banco - int(ok["saldo"]), callar=True)
         # Las medianoches que te has perdido, después de cuadrar con el servidor: lo que dan tus negocios esos días lo
         # reconoce él aparte (issue 129). Antes iba delante, y el cuadre se lo llevaba.
-        self.sv_al_dia(int(ok.get("dias_fuera") or 0))
+        self.sv_al_dia(int(ok.get("dias_fuera") or 0), int(ok.get("dias_cuentan") or 3))
         # Al volver no se corta aquí: tu juego manda lo que tiene y el servidor lo juzga con sus reglas de siempre (lo que
         # te dio él, tu margen por hora), como cualquier dinero que aparece. Lo que no reconozca, lo retira y lo dice.
         self._sv_cuadrar_propiedades()
@@ -849,14 +849,15 @@ class EnLinea:
             out += tr(". Tu juego tiene y el servidor no, ") + "; ".join(sobran) + tr(". Contra otros jugadores esas armas cuentan como ir con las manos, y esos vehículos los ven como un utilitario")
         return out
 
-    def sv_al_dia(self, dias):
-        """Has estado fuera: pasan las medianoches que te has perdido, con un tope de tres."""
+    def sv_al_dia(self, dias, cuentan=3):
+        """Has estado fuera: tus negocios dan lo de cada día que te has perdido, con el tope que dice el servidor (economia.DIAS_FUERA_MAX),
+        y el resto de la medianoche (la familia, la banda, el banco...) pasa una sola vez, no una por día."""
         if dias <= 0:
             return
-        n = min(3, dias)
-        self.decir(tr('Has estado {dias} {v} del servidor sin entrar.').format(dias=(dias), v=(tr('día') if dias == 1 else tr('días'))) + (tr(" Cuentan tres.") if dias > 3 else ""))
-        for _ in range(n):
-            self._cobrar_negocios()
+        n = min(max(1, cuentan), dias)
+        self.decir(tr('Has estado {dias} {v} del servidor sin entrar.').format(dias=(dias), v=(tr('día') if dias == 1 else tr('días'))) + (tr(" Cuentan {n}.").format(n=n) if dias > n else ""))
+        self.repartir_ingresos_negocios(sum(self.ingreso_negocio(l) for _ in range(n - 1) for l in map(self.lugares.get, self.j.propiedades) if l and l.tipo == "negocio"))
+        self._cobrar_negocios()
         self.pasar_perro(60.0 * 24 * n)
 
     def sv_salir(self, motivo=None, al_menu=False):

@@ -1,0 +1,39 @@
+"""Lo que guardan del protagonista las mecánicas nuevas de la 1.8.5 que salieron del foro (mensajes 1012 y 1013) y del
+estudio de otros juegos accesibles: cada una en su Estado, en j.<nombre> (juego/subsistemas.py)."""
+from .subsistemas import Estado
+
+
+class EstadoJoyas(Estado):
+    """j.joyas (joyas_puestas.py): las joyas del joyero que llevas puestas, las que has regalado y quien las lleva."""
+    CAMPOS = (("puestas", "jp_puestas", {}),          # {ranura: uid de la pieza del joyero}
+              ("regaladas", "jp_regaladas", {}),      # {pid: [pieza]}: lo que le has regalado, que lleva puesto
+              ("dia_prestigio", "jp_dia_prestigio", -1),   # el último día en que tu elegancia te dio prestigio
+              ("robadas", "jp_robadas", []),          # las que te han quitado de un tirón: [{"pieza", "dia"}], por si aparecen
+              ("t_robo", "jp_t_robo", 0.0))           # minutos de juego hasta la próxima vez que se mira el riesgo
+
+
+class EstadoArsenal(Estado):
+    """j.arsenal (arsenal_banda.py): el armero de tu banda y el equipo de cada miembro."""
+    CAMPOS = (("armas", "ars_armas", {}),             # {id del arma: cuántas}
+              ("municion", "ars_municion", {}),       # {id del arma: balas}
+              ("equipo", "ars_equipo", {}),           # {id del miembro: {"pri": id, "sec": id, "balas": n}}
+              ("historial", "ars_historial", []))     # los últimos movimientos: [texto]
+
+
+class EstadoTallerArmas(Estado):
+    """j.taller_armas (taller_modelos.py): las existencias por modelo del taller oculto, la cola y las mejoras."""
+    CAMPOS = (("stock", "tam_stock", {}),             # {modelo: cuántas hechas}
+              ("cola", "tam_cola", []),               # [{"modelo", "n", "hechas", "horas"}]: lo que se fabrica, en orden
+              ("mejoras", "tam_mejoras", []),         # los ids de las mejoras compradas
+              ("destino", "tam_destino", {}),         # {modelo: "pedido" | "venta" | "banda"}
+              ("ventas", "tam_ventas", []),           # el historial: [texto]
+              ("clientes", "tam_clientes", {}),       # {banda: pedidos cumplidos}: los fieles repiten
+              ("armadas", "tam_armadas", {}))         # {banda: armas que les has vendido}: les da fuerza
+
+
+class EstadoAscensos(Estado):
+    """j.ascensos (ascensos.py): quién espera un ascenso que no cabe, desde cuándo, y lo que le has prometido."""
+    CAMPOS = (("esperan", "asc_esperan", {}),         # {id del miembro: día desde el que espera}
+              ("grados", "asc_grados", {}),           # {id del miembro: grado dentro de su rango}
+              ("promesa", "asc_promesa", {}),         # {id del miembro: día en que le prometiste el siguiente hueco}
+              ("aviso", "asc_aviso", -1))             # el último día en que se avisó de quién espera

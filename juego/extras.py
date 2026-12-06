@@ -187,13 +187,17 @@ class Extras:
             a.t_disparo = 0.4
             return
         e = min(enemigos, key=lambda p: p.dist(a.x, a.y))
-        a.t_disparo = random.uniform(0.9, 1.5)
-        self.son("disparo_pistola", xy=(a.x, a.y), ref=10, maxd=150, vol=0.7)
+        dano, sonido, a.t_disparo = self.sis.arsenal.ataque(a, e, dt)      # con su arma del armero, si tiene una (arsenal_banda.py, 1.8.5)
+        if sonido is None or not dano:
+            if sonido:
+                self.son(sonido, xy=(a.x, a.y), ref=4, maxd=40, vol=0.6)
+            return
+        self.son(sonido, xy=(a.x, a.y), ref=10, maxd=150, vol=0.7)
         factor = F.aliado_a_policia(self, a, e) if e.tipo == "policia" else None
         if random.random() < acierto:
             self._dano_aliado = factor
             try:
-                self.danar_persona(e, 22)
+                self.danar_persona(e, dano)
             finally:
                 self._dano_aliado = None
 
@@ -210,6 +214,6 @@ class Extras:
     def cobrar_banco(self):
         j = self.j
         if j.banco > 0:
-            interes = int(j.banco * (0.01 if j.ciudadania >= 75 else 0.005))
+            interes = __import__("juego.banco_intereses", fromlist=["x"]).interes(self, j.banco, j.ciudadania)      # por tramos y con tope (banco_intereses.py, 1.8.5)
             if interes:
                 j.banco += interes

@@ -293,7 +293,8 @@ class BandaPropia:
         f["pide"] = 0
         self.j.stats["ascensos_banda"] = self.j.stats.get("ascensos_banda", 0) + 1
         self.son("banda_ascenso", cat="interfaz")
-        return True, AJ.frase("frases_ascenso", n=f["n"], rango=rango_txt(f, sig))
+        extra = self.sis.ascensos.al_ascender(f, sig)            # la promesa que se cumple o se rompe (ascensos.py, 1.8.5)
+        return True, AJ.frase("frases_ascenso", n=f["n"], rango=rango_txt(f, sig)) + (" " + extra if extra else "")
 
     def bp_degradar(self, f):
         actual = rango_de(f)
@@ -312,7 +313,7 @@ class BandaPropia:
 
     # ------------------------------------------------------------------ la paga
     def bp_sueldo(self, f):
-        return int(self.precio("sueldo_banda", 60) * self.banda_paga_factor() * rango_de(f)["sueldo_pct"] / 100.0)
+        return int(self.precio("sueldo_banda", 60) * self.banda_paga_factor() * rango_de(f)["sueldo_pct"] / 100.0 * self.sis.ascensos.factor_sueldo(f))      # su grado (ascensos.py)
 
     def bp_nomina(self):
         return sum(self.bp_sueldo(f) for f in self.banda_fichas())

@@ -610,6 +610,9 @@ def vivir_cita(p, pers, act, lugar=None, cobrar=True, al_confirmar=None, solo_de
     lineas += [(tr("Narrador"), tr('{nombre} con {nombre2}').format(nombre=(act['nombre']), nombre2=(pers['nombre'])) + (tr(', en {nombre}').format(nombre=(lugar.nombre)) if lugar is not None else "") + ".")]
     if frase_ropa:
         lineas.append((tr("Narrador"), frase_ropa))
+    lleva = p.sis.joyas.en_cita(pid, pers)                       # lleva lo que le regalaste (joyas_puestas.py, 1.8.5)
+    if lleva:
+        lineas.append((tr("Narrador"), lleva))
     p.app.abrir(Dialogo(p.app, lineas + escenas(p, pers, act, gusta, solo_despedida)))
     p.celos(pid)
     return True

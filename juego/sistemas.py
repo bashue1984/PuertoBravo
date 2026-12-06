@@ -316,7 +316,7 @@ def llamar(p):
         a = p.crear_aliado()
         a.nombre = tr('{n}, de {v}').format(n=(f['n']), v=(j.banda_nombre or tr('tu banda')))
         a.salud = 95.0
-        a.arma = random.choice(["pistola", "pistola", "bate", "navaja"])
+        a.arma = p.sis.arsenal.arma_de(f) or random.choice(["pistola", "pistola", "bate", "navaja"])      # la suya del armero (arsenal_banda.py, 1.8.5)
         a.de_banda = True
         a.bid = f["id"]
     p.banda_ligar()                                              # cada uno es alguien de tu gente, con su nombre
@@ -412,6 +412,7 @@ def menu_banda(p, Menu, Opcion, EntradaTexto):
         Opcion(lambda: p.banda_paga_txt(), lambda: app.decir(p.banda_cambiar_paga(), True),
                ayuda=tr("Intro cambia entre baja, normal y alta. Con la baja ahorras, pero se te van enfriando; con la alta, cada día te son algo más leales. "
                      "Si un día no te llega para pagar, el menos leal se va y los demás se enfadan. Alguien muy poco leal puede traicionarte.")),
+        *p.sis.arsenal.opciones_banda(Opcion),                    # el armero de la banda (arsenal_banda.py, 1.8.5)
         Opcion(tr("Mandarlos a casa"), hacer(despedir), ayuda=tr("Los que van contigo se dispersan. Siguen en tu banda y cobrando, y vuelven cuando los llames.")),
         Opcion(tr("Cambiar el nombre de la banda"), nombrar, ayuda=tr("Escribes el nombre nuevo, de hasta treinta letras. Es como te llaman en la calle.")),
         Opcion(lambda: tr('Tu alias en la calle: {v}').format(v=(j.alias or tr('ninguno, te llaman por tu nombre'))), apodar,

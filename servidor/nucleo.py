@@ -34,7 +34,7 @@ from .ciudad import Ciudad, liga_valida
 from .talleres import Talleres, talleres_validos
 from .social import Social
 from .seguridad import Seguridad, ident
-from .economia import Economia, ENCARGOS_DE_SERIE  # noqa: F401  (ENCARGOS_DE_SERIE: lo leen las pruebas por nucleo)
+from .economia import DIAS_FUERA_MAX, Economia, ENCARGOS_DE_SERIE  # noqa: F401  (ENCARGOS_DE_SERIE: lo leen las pruebas por nucleo)
 
 VERSION_RED = 2                   # la versión del protocolo que habla este servidor
 PROTOCOLO_MIN = 2                 # la más antigua con la que todavía se entiende
@@ -1314,7 +1314,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
                          "precios": {k: int(self.cfg[k]) for k in ("precio_banda", "precio_barrio", "renta_barrio", "precio_guerra", "guerra_espera", "guerra_dura")}},
             "ficha": j.ficha,
             "saldo": j.saldo if si(self.cfg["economia"]) else None,
-            "partida": para_el, "dias_fuera": dias_fuera, "hora": self._hora(), "semilla": self.semilla,
+            "partida": para_el, "dias_fuera": dias_fuera, "dias_cuentan": DIAS_FUERA_MAX, "hora": self._hora(), "semilla": self.semilla,
             "contrato": self._contrato_publico(j),
             "banda": self._banda_datos(j.banda), "territorios": self._territorios(), "recompensa": int(fila["recompensa"] or 0),
             "pendientes": pendientes,

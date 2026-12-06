@@ -69,6 +69,7 @@ AJ = Ajustes("persona_esquiva", {
     "prueba_margen": 30,                 # los minutos de margen, antes y después de la hora
     "prueba_afinidad": 10, "prueba_falla": 12,
     "pedir_pronto": 10,                  # la confianza que pierde si le pides el número antes de tiempo
+    "elegancia": 70,                     # con esta elegancia o más (joyas_puestas.py), lo que acerca un encuentro suma uno
 }, {
     "sitios": ["mirador@19-23", "casino@21-24", "joyeria_pb@11-14", "museo@11-14", "hotel@20-24", "faro@6-9", "golf@9-12",
                "galeria_tiro_puesto@17-20"],
@@ -350,6 +351,8 @@ class Esquiva(Subsistema):
         if e.get("id") and e["id"] not in st.vistas:
             st.vistas = list(st.vistas) + [e["id"]]
         n = int(el.get("confianza", 0) or 0)
+        if n > 0 and p.sis.joyas.con_elegancia(AJ("elegancia")):
+            n += 1                                               # se fija en cómo vas: la elegancia suma un poco (joyas_puestas.py, 1.8.5)
         k = next((i for i, x in enumerate(e.get("elecciones", [])) if x is el), 0)
         partes = [(self.huecos(el.get("respuesta", "")), clave_voz(e.get("id", "")), k + 1)]
         nivel = 1 if st.fase < 3 else 2

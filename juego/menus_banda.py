@@ -90,6 +90,7 @@ def menu_rangos(p, Menu, Opcion):
                                 + (tr(' Se ocupa de {k} de los tuyos.').format(k=r["a_cargo"]) if r["a_cargo"] else "")))
         lista.append(Opcion(tr('Tú te ocupas de {k}; con tus mandos, de {t}. Sois {n}').format(k=BP.AJ.entero("jefe_a_cargo"), t=p.bp_cubiertos(), n=p.j.banda),
                             ayuda=tr("Se asciende desde la ficha de cada uno, en Tu gente, uno por uno. Los méritos se ganan con cada día de tarea, cada golpe y cada defensa.")))
+        lista += p.sis.ascensos.opciones_rangos(Opcion)          # quien espera un ascenso que no cabe (ascensos.py, 1.8.5)
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
     m = Menu(app, tr("Los rangos de tu banda"), ops)

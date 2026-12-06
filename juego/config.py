@@ -192,6 +192,11 @@ POR_DEFECTO = {
     "ir_al_bano": "sin_apuros",    # con la vida realista, las ganas de ir al baño: sin_apuros | realista | no (bano.py)
     "muelle_gente": True,          # tu pareja y tus conocidos también publican en El Muelle (1.8.5, foro 979, muelle_gente.py)
     "persona_esquiva": "dificil",  # la persona que no se deja conquistar: dificil | muy_dificil | normal | no (1.8.5, foro 999 a 1001, esquiva.py)
+    "joyas_puestas": "riesgo",     # las joyas que llevas puestas: riesgo | elegancia | adorno (1.8.5, foro 1012, joyas_puestas.py)
+    "arsenal_banda": "municion",   # las armas de tu banda: municion | sin_municion | no (1.8.5, foro 1012, arsenal_banda.py)
+    "taller_armas_modelos": "modelos",   # el taller de armas: modelos | antes (1.8.5, foro 1012, taller_modelos.py)
+    "ascensos_espera": "paciencia",      # los que esperan un ascenso que no cabe: paciencia | quejas | se_van (1.8.5, foro 1013, ascensos.py)
+    "intereses_banco": "realistas",      # los intereses del banco: realistas | generosos | no (1.8.5, banco_intereses.py)
     "ritmo_necesidades": "suave",  # lo deprisa que suben el hambre, la sed y el sueño: suave | muy_suave | realista (necesidades.py)
     "ventanillas_amortiguar": "normal",   # con ellas subidas, la calle se oye: no | poco | normal | mucho
     "desarmar": "normal",          # con los puños, la E le quita el arma a quien te ataca: normal | facil | dificil | no (desarme.py)
@@ -595,6 +600,11 @@ OPCIONES = {
     "ir_al_bano": ["sin_apuros", "realista", "no"],
     "ritmo_necesidades": ["suave", "muy_suave", "realista"],
     "persona_esquiva": ["dificil", "muy_dificil", "normal", "no"],
+    "joyas_puestas": ["riesgo", "elegancia", "adorno"],
+    "arsenal_banda": ["municion", "sin_municion", "no"],
+    "taller_armas_modelos": ["modelos", "antes"],
+    "ascensos_espera": ["paciencia", "quejas", "se_van"],
+    "intereses_banco": ["realistas", "generosos", "no"],
     "desarmar": ["normal", "facil", "dificil", "no"],
     "atracos_noche": ["no", "a_veces", "a_menudo"],
     "atascos_salida": ["normal", "rapido", "paciente", "no"],

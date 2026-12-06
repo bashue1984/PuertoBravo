@@ -97,6 +97,8 @@ class Charla:
             from . import menus_vida_prot
             if menus_vida_prot.hablar_protagonista(self, q):
                 return
+        if q is None and self.sis.arsenal.hablar_tuyo():         # J con uno de tu banda al lado: su menú (arsenal_banda.py, 1.8.5)
+            return
         if q is None and self.sv_hablar_cerca():                 # en un servidor: hablarle al jugador que tienes al lado
             return
         if q is None:

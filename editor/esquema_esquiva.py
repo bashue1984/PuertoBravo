@@ -45,6 +45,7 @@ _NUM.update({
     "prueba_afinidad": (tr("Química que gana si llegas a tiempo"), _G_PRUEBA, "", 0, 100),
     "prueba_falla": (tr("Química que pierde si no vas"), _G_PRUEBA, "", 0, 100),
     "pedir_pronto": (tr("Confianza que pierde si le pides el número antes de tiempo"), _G_PIDE, "", 0, 100),
+    "elegancia": (tr("Elegancia con la que lo que acerca un encuentro suma uno"), _G_PIDE, tr("De 0 a 100, la de tus joyas y tu ropa."), 0, 100),
 })
 for _k in (1, 2, 3):
     _NUM[f"misiones_{_k}"] = (tr("Misiones completadas, nivel {k}").format(k=_k), _G_SER, tr("En el grado difícil; en normal, la mitad, y en muy difícil, vez y media."), 0, 10000)

@@ -699,7 +699,10 @@ class Imperio:
         a = self.arm()
         if self.mision or self.trabajo:
             return False, tr("Termina antes lo que tienes entre manos.")
-        if int(a["armas"]) < pedido["n"]:
+        modelo = self.sis.taller_armas.reservar(pedido)          # por modelos: el que piden (taller_modelos.py, 1.8.5)
+        if modelo is False:
+            return False, self.sis.taller_armas.falta_txt(pedido)
+        if modelo is None and int(a["armas"]) < pedido["n"]:
             return False, tr('Para este pedido hacen falta {n} armas y tienes {tienes}. Espera a que el taller fabrique más.').format(n=pedido["n"], tienes=a["armas"])
         a["armas"] = int(a["armas"]) - pedido["n"]
         dest = self._destino_azar(250, 900, l)
@@ -710,7 +713,7 @@ class Imperio:
                           "enemigos": [G.grupo("pandillero", 3, tipo=tr('De {banda}').format(banda=pedido["banda"]), arma="pistola", salud=70)]})
         elif sorpresa < AJ_ARM("emboscada_prob") + AJ_ARM("policia_prob"):
             pasos.append({"tipo": "policia", "nivel": 3, "texto": AJ_ARM.frase("frases_policia") + " " + tr("Despista a la policía para cobrar.")})
-        euros = pedido["n"] * pedido["precio"]
+        euros = int(pedido["n"] * pedido["precio"] * self.sis.taller_armas.factor_precio(pedido))      # la calidad y los clientes fieles (taller_modelos.py)
         m = {"id": "entrega_armas", "imperio": "taller_armas", "titulo": tr('Entrega de armas a {banda}').format(banda=pedido["banda"]), "lugar": l.id, "contador": "entregas_armas",
              "pasos": pasos, "recompensa": {"dinero": 0}}
 
@@ -724,6 +727,7 @@ class Imperio:
                 self.cambiar_reputacion(AJ_ARM("fama_entrega"))
             self.j.stats["armas_vendidas"] = self.j.stats.get("armas_vendidas", 0) + pedido["n"]
             self.decir(AJ_ARM.frase("frases_entrega", banda=pedido["banda"], n=pedido["n"], euros=euros))
+            self.sis.taller_armas.vendido(pedido)                # un cliente que repite y una banda más armada (taller_modelos.py)
         m["al_completar"] = hecho
         self._empezar_repetible(m)
         return True, ""
@@ -741,6 +745,7 @@ class Imperio:
         if k <= 0:
             return 0, tr("No te quedan armas en el taller.")
         euros = k * self.arm_precio_suelto()
+        self.sis.taller_armas.vender_suelto(k)                   # salen de los modelos de los que más hay (taller_modelos.py)
         a["armas"] = int(a["armas"]) - k
         a["calor"] = float(a.get("calor", 0.0)) + k * AJ_ARM("suelto_calor")
         self.hon_negro(euros)
@@ -929,6 +934,9 @@ class Imperio:
                 avisos.append(AJ_ARM.frase("frases_redada", lugar=l.nombre, n=n, multa=multa))
                 self.imp_pillado(tr("Fabricación ilegal de armas"), 3, AJ_ARM("prestigio_redada"))
                 self.j.stats["redadas"] = self.j.stats.get("redadas", 0) + 1
+                continue
+            if __import__("juego.taller_modelos", fromlist=["x"]).activo(self):       # por modelos, con su cola y sus horas (taller_modelos.py, 1.8.5)
+                avisos += self.sis.taller_armas.fabricar(l, AJ_ARM.entero("armas_tope"))
                 continue
             hueco = AJ_ARM.entero("armas_tope") - int(arm["armas"])
             n = min(AJ_ARM.entero("produccion_dia"), int(arm["material"]) // max(1, AJ_ARM.entero("material_por_arma")), max(0, hueco))

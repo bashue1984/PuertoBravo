@@ -1,0 +1,311 @@
+{
+  "nota": "Lo que salió del foro (mensajes 1012 y 1013) y del estudio de otros juegos accesibles, 1.8.5: las joyas que llevas puestas y tu elegancia (joyas_puestas.py), el armero de tu banda y el arma de cada uno (arsenal_banda.py), el taller de armas por modelos con sus mejoras (taller_modelos.py), los que esperan un ascenso que no cabe (ascensos.py) y los intereses del banco (banco_intereses.py). Un mod puede cambiar cualquier número o frase, y añadir modelos y mejoras del taller.",
+  "joyas_puestas": [
+    {
+      "id": "general",
+      "estilo_elegante": 40,
+      "estilo_fiesta": 25,
+      "estilo_calle": 10,
+      "estilo_deporte": 5,
+      "estilo_otro": 10,
+      "conjunto": 10,
+      "joyas_max": 40,
+      "valor_tope": 15000,
+      "cert": 2,
+      "cert_max": 6,
+      "max_piezas": 6,
+      "sobrecarga": 8,
+      "sucio": 20,
+      "cita_div": 25,
+      "cita_frase": 60,
+      "vendedor_pct": 10,
+      "prestigio_umbral": 60,
+      "prestigio": 1,
+      "riesgo_pct": 3,
+      "riesgo_valor": 1500,
+      "riesgo_desde": 22,
+      "riesgo_hasta": 6,
+      "recupera_pct": 30,
+      "recupera_dias": 3,
+      "recuerda_pct": 40,
+      "recuerda_afinidad": 1,
+      "ranuras": [
+        "mano_derecha=en la mano derecha",
+        "mano_izquierda=en la mano izquierda",
+        "muneca_izquierda=en la muñeca izquierda",
+        "muneca_derecha=en la muñeca derecha",
+        "cuello=al cuello",
+        "orejas=en las orejas",
+        "punos=en los puños de la camisa"
+      ],
+      "clases": [
+        "anillo=mano_derecha,mano_izquierda",
+        "reloj=muneca_izquierda,muneca_derecha",
+        "pulsera=muneca_derecha,muneca_izquierda",
+        "cadena=cuello",
+        "collar=cuello",
+        "pendiente=orejas",
+        "gemelos=punos"
+      ],
+      "tipos_elegantes": [
+        "hotel",
+        "casino",
+        "joyeria",
+        "museo",
+        "restaurante",
+        "club",
+        "teatro",
+        "opera",
+        "galeria"
+      ],
+      "frases_poner": [
+        "Te pones {cosa} {donde}."
+      ],
+      "frases_quitar": [
+        "Te quitas {cosa} y lo guardas en tu joyero."
+      ],
+      "frases_cita": [
+        "{n} se fija en lo que llevas: vas muy bien."
+      ],
+      "frases_prestigio": [
+        "La gente se fija en ti al entrar: tu elegancia no pasa desapercibida."
+      ],
+      "frases_tiron": [
+        "¡Un tirón! Alguien pasa corriendo y te arranca {cosa}. Se pierde entre las calles."
+      ],
+      "frases_recupera": [
+        "La policía ha recuperado {cosa} que te robaron de un tirón. Te lo devuelven: ya está en tu joyero."
+      ],
+      "frases_recuerda": [
+        "{n} lleva {cosa} que le regalaste, y te lo hace notar con una sonrisa."
+      ],
+      "frases_lleva": [
+        "Lleva {cosa} que le regalaste."
+      ]
+    }
+  ],
+  "arsenal_banda": [
+    {
+      "id": "general",
+      "balas_por_arma": 24,
+      "espera_min": 0.35,
+      "espera_mult": 2.5,
+      "dano_pct": 85,
+      "cuerpo_cerca": 8,
+      "aviso_cada": 6,
+      "historial": 30,
+      "tipos": [
+        "fuego",
+        "cuerpo"
+      ],
+      "frases_sin_balas": [
+        "{n}: «¡Me he quedado sin balas!»",
+        "{n}: «¡Sin munición! Saco la otra.»"
+      ],
+      "frases_cambio": [
+        "{n} saca {arma}."
+      ],
+      "frases_dar": [
+        "Le das a {n} {arma}. «Gracias. La cuidaré.»"
+      ],
+      "frases_quitar": [
+        "{n} te devuelve {arma}, que vuelve al armero."
+      ],
+      "frases_espera": [
+        "{n}: «Aquí me quedo.»"
+      ],
+      "frases_viene": [
+        "{n}: «Voy contigo.»"
+      ],
+      "frases_perdida": [
+        "Has perdido lo que llevaba {n}: {cosas}."
+      ]
+    }
+  ],
+  "taller_modelos": [
+    {
+      "id": "general",
+      "horas_noche": 6,
+      "calidad_pct": 10,
+      "fiel_pct": 5,
+      "fiel_max": 25,
+      "fuerza_por_arma": 0.6,
+      "historial": 30,
+      "calor_turno": 0.5,
+      "frases_hecho": [
+        "En el taller: {cosas}. Existencias: {total}."
+      ],
+      "frases_parado": [
+        "El banco del taller está parado: para {modelo} hacen falta {m} lotes de material y quedan {q}."
+      ],
+      "frases_al_armero": [
+        "{n} de {modelo} pasan al armero de tu banda."
+      ],
+      "frases_arma_banda": [
+        "Con las armas que les vendiste, {banda} se han hecho más fuertes."
+      ]
+    }
+  ],
+  "modelos_taller": [
+    {
+      "id": "pistola",
+      "categoria": "pistolas",
+      "material": 2,
+      "horas": 2
+    },
+    {
+      "id": "silenciada",
+      "categoria": "pistolas",
+      "material": 3,
+      "horas": 3
+    },
+    {
+      "id": "revolver",
+      "categoria": "revólveres",
+      "material": 3,
+      "horas": 3
+    },
+    {
+      "id": "escopeta",
+      "categoria": "escopetas",
+      "material": 3,
+      "horas": 3
+    },
+    {
+      "id": "escopeta_corredera",
+      "categoria": "escopetas",
+      "material": 4,
+      "horas": 4
+    },
+    {
+      "id": "subfusil",
+      "categoria": "subfusiles",
+      "material": 4,
+      "horas": 4
+    },
+    {
+      "id": "uzi",
+      "categoria": "subfusiles",
+      "material": 3,
+      "horas": 3
+    },
+    {
+      "id": "rifle",
+      "categoria": "rifles",
+      "material": 5,
+      "horas": 6
+    },
+    {
+      "id": "carabina",
+      "categoria": "rifles",
+      "material": 5,
+      "horas": 5
+    }
+  ],
+  "mejoras_taller": [
+    {
+      "id": "torno",
+      "nombre": "Un torno mejor",
+      "precio": 9000,
+      "horas": 3,
+      "calidad": 1,
+      "calor": 0,
+      "desc": "Más rápido y más fino: más horas cada noche y mejor acabado."
+    },
+    {
+      "id": "segundo_armero",
+      "nombre": "Un segundo armero",
+      "precio": 6000,
+      "horas": 4,
+      "calidad": 0,
+      "calor": 0,
+      "desc": "Otra persona en el banco: muchas más horas cada noche."
+    },
+    {
+      "id": "turno_noche",
+      "nombre": "El turno de noche",
+      "precio": 3000,
+      "horas": 4,
+      "calidad": 0,
+      "calor": 1,
+      "desc": "El banco no para, pero se oye más: se habla más del taller."
+    },
+    {
+      "id": "banco_pulido",
+      "nombre": "Un banco de pulido y pavonado",
+      "precio": 7000,
+      "horas": 0,
+      "calidad": 2,
+      "calor": 0,
+      "desc": "Las armas salen como de fábrica: se pagan mejor."
+    }
+  ],
+  "ascensos_banda": [
+    {
+      "id": "general",
+      "grados_max": 2,
+      "grado_sueldo_pct": 15,
+      "grado_lealtad": 6,
+      "paga_extra": 300,
+      "paga_lealtad": 8,
+      "encargo_lealtad": 5,
+      "encargo_meritos": 2,
+      "encargo_dias": 7,
+      "promesa_lealtad": 15,
+      "promesa_rota": 20,
+      "promesa_dias": 3,
+      "queja_dias": 7,
+      "queja_resta": 3,
+      "irse_dias": 30,
+      "irse_lealtad": 25,
+      "irse_pct": 20,
+      "aviso_dias": 7,
+      "grados": [
+        "veterano|veterana",
+        "de confianza|de confianza"
+      ],
+      "frases_esperan": [
+        "En tu banda esperan un ascenso para el que no hay hueco: {lista}. Lo ves en Tu banda, Rangos."
+      ],
+      "frases_grado": [
+        "{n} pasa a ser {grado}. «No se me olvidará.»"
+      ],
+      "frases_paga": [
+        "{n} recibe {e} euros y lo entiende: «Esperaré mi momento.»"
+      ],
+      "frases_encargo": [
+        "Le das a {n} un encargo de confianza. Se le ve orgullos{o}."
+      ],
+      "frases_promesa": [
+        "Le prometes a {n} el siguiente hueco. «Te tomo la palabra.»"
+      ],
+      "frases_cumple": [
+        "{n} recuerda que se lo prometiste, y lo has cumplido."
+      ],
+      "frases_rota": [
+        "{n} se entera de que el hueco que le prometiste es para otro. No lo olvidará."
+      ],
+      "frases_queja": [
+        "{n} está cansad{o} de esperar su ascenso."
+      ],
+      "frases_se_va": [
+        "{n} se ha cansado de esperar y se ha ido con {banda}."
+      ]
+    }
+  ],
+  "intereses_banco": [
+    {
+      "id": "general",
+      "tramo_1": 20000,
+      "tasa_1": 0.3,
+      "tramo_2": 200000,
+      "tasa_2": 0.1,
+      "tasa_3": 0,
+      "tope_dia": 300,
+      "prestigio": 75,
+      "prestigio_pct": 50,
+      "antes": 0.5,
+      "antes_prestigio": 1
+    }
+  ]
+}

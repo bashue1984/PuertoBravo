@@ -134,7 +134,9 @@ ESQUEMAS = {
         c("habilidad", tr("Mano que hace falta para hacerla tú"), "entero", tr("De 0 a 100."), minimo=0, maximo=100, defecto=20),
         c("hechura", tr("Euros del trabajo, con calidad media"), "entero", minimo=0, maximo=1000000, defecto=100, req=True),
         c("uso", tr("Uso especial"), "opcion", ops=USOS, defecto=""),
-        c("regalo", tr("Gusto que toca al regalarla"), "opcion", tr("Si a quien la recibe le encantan las joyas o los relojes, le llega más."), ops=GUSTOS, defecto="joya")]},
+        c("regalo", tr("Gusto que toca al regalarla"), "opcion", tr("Si a quien la recibe le encantan las joyas o los relojes, le llega más."), ops=GUSTOS, defecto="joya"),
+        c("clase", tr("Dónde se lleva puesta"), "texto", tr("anillo, reloj, pulsera, cadena, collar, pendiente o gemelos: el sitio del cuerpo sale de la sección «Las joyas que llevas puestas». "
+                                                          "Vacío: un anillo, o un reloj si su gusto es reloj."))]},
 }
 SECCIONES = [("joyeria", tr("La joyería: números y frases"), "ajuste_joyeria"), ("materiales_joyeria", tr("Materiales de joyería: metales y piedras"), "material_joyeria"),
              ("piezas_joyeria", tr("Piezas de joyería"), "pieza_joyeria")]

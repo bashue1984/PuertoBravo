@@ -130,13 +130,13 @@
     {"id": "zafiro", "nombre": "zafiro", "un": "un zafiro", "tipo": "piedra", "precio": 500, "prob": 3.5, "min": 0.2, "max": 2}
   ],
   "piezas_joyeria": [
-    {"id": "anillo_pedida", "nombre": "anillo de pedida", "un": "un anillo de pedida", "gramos": 4, "piedra": true, "habilidad": 25, "hechura": 150, "uso": "pedida", "regalo": "joya", "desc": "Para pedir matrimonio: si lo llevas cuando le pides a tu pareja que os prometáis, ayuda a que diga que sí."},
-    {"id": "alianzas", "nombre": "alianzas de boda", "un": "unas alianzas de boda", "gramos": 10, "piedra": false, "habilidad": 10, "hechura": 120, "uso": "boda", "regalo": "joya", "desc": "Dos aros iguales. Si las llevas el día de la boda, os las ponéis en la ceremonia."},
-    {"id": "sortija", "nombre": "sortija", "un": "una sortija", "gramos": 5, "piedra": true, "habilidad": 15, "hechura": 90, "regalo": "joya", "desc": "Un anillo para cualquier día."},
-    {"id": "pulsera", "nombre": "pulsera", "un": "una pulsera", "gramos": 9, "piedra": true, "habilidad": 30, "hechura": 160, "regalo": "joya", "desc": "Una pulsera de eslabones finos."},
-    {"id": "gemelos", "nombre": "gemelos", "un": "unos gemelos", "gramos": 6, "piedra": true, "habilidad": 30, "hechura": 130, "regalo": "joya", "desc": "Para los puños de una camisa de vestir."},
-    {"id": "pendientes", "nombre": "pendientes", "un": "unos pendientes", "gramos": 4, "piedra": true, "habilidad": 35, "hechura": 140, "regalo": "joya", "desc": "Una pareja de pendientes."},
-    {"id": "collar", "nombre": "collar", "un": "un collar", "gramos": 12, "piedra": true, "habilidad": 40, "hechura": 220, "regalo": "joya", "desc": "Una cadena con su colgante."},
-    {"id": "reloj", "nombre": "reloj de lujo", "un": "un reloj de lujo", "gramos": 25, "piedra": false, "habilidad": 70, "hechura": 1400, "regalo": "reloj", "desc": "Caja de metal precioso y maquinaria de precisión. Hace falta mucha mano."}
+    {"id": "anillo_pedida", "clase": "anillo", "nombre": "anillo de pedida", "un": "un anillo de pedida", "gramos": 4, "piedra": true, "habilidad": 25, "hechura": 150, "uso": "pedida", "regalo": "joya", "desc": "Para pedir matrimonio: si lo llevas cuando le pides a tu pareja que os prometáis, ayuda a que diga que sí."},
+    {"id": "alianzas", "clase": "anillo", "nombre": "alianzas de boda", "un": "unas alianzas de boda", "gramos": 10, "piedra": false, "habilidad": 10, "hechura": 120, "uso": "boda", "regalo": "joya", "desc": "Dos aros iguales. Si las llevas el día de la boda, os las ponéis en la ceremonia."},
+    {"id": "sortija", "clase": "anillo", "nombre": "sortija", "un": "una sortija", "gramos": 5, "piedra": true, "habilidad": 15, "hechura": 90, "regalo": "joya", "desc": "Un anillo para cualquier día."},
+    {"id": "pulsera", "clase": "pulsera", "nombre": "pulsera", "un": "una pulsera", "gramos": 9, "piedra": true, "habilidad": 30, "hechura": 160, "regalo": "joya", "desc": "Una pulsera de eslabones finos."},
+    {"id": "gemelos", "clase": "gemelos", "nombre": "gemelos", "un": "unos gemelos", "gramos": 6, "piedra": true, "habilidad": 30, "hechura": 130, "regalo": "joya", "desc": "Para los puños de una camisa de vestir."},
+    {"id": "pendientes", "clase": "pendiente", "nombre": "pendientes", "un": "unos pendientes", "gramos": 4, "piedra": true, "habilidad": 35, "hechura": 140, "regalo": "joya", "desc": "Una pareja de pendientes."},
+    {"id": "collar", "clase": "collar", "nombre": "collar", "un": "un collar", "gramos": 12, "piedra": true, "habilidad": 40, "hechura": 220, "regalo": "joya", "desc": "Una cadena con su colgante."},
+    {"id": "reloj", "clase": "reloj", "nombre": "reloj de lujo", "un": "un reloj de lujo", "gramos": 25, "piedra": false, "habilidad": 70, "hechura": 1400, "regalo": "reloj", "desc": "Caja de metal precioso y maquinaria de precisión. Hace falta mucha mano."}
   ]
 }

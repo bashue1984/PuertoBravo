@@ -120,10 +120,11 @@ def estilo_sabido(p, pers):
 
 
 def bono_cita(p, pers):
-    """(afinidad de más, frase) por cómo vas vestido a una cita."""
+    """(afinidad de más, frase) por cómo vas vestido a una cita, y por tu elegancia con las joyas (joyas_puestas.py, 1.8.5)."""
+    extra, frase = p.sis.joyas.bono_cita(pers) if hasattr(p, "sis") else (0, "")
     if estilo(p) != estilo_de(p, pers):
-        return 0, ""
-    extra, frase = AJ.entero("cita_estilo_afinidad"), AJ.frase("frases_estilo_gusta", n=pers["nombre"])
+        return extra, frase
+    extra, frase = extra + AJ.entero("cita_estilo_afinidad"), (AJ.frase("frases_estilo_gusta", n=pers["nombre"]) + (" " + frase if frase else ""))
     if conjuntado(p):
         extra += AJ.entero("conjunto_afinidad")
         frase += " " + AJ.frase("frases_conjunto")
@@ -131,7 +132,8 @@ def bono_cita(p, pers):
 
 
 def bono_vendedor(p):
-    return AJ("vendedor_elegante") / 100.0 if estilo(p) == "elegante" else 0.0
+    joyas = p.sis.joyas.bono_vendedor() if hasattr(p, "sis") else 0.0       # la elegancia con las joyas (joyas_puestas.py)
+    return joyas + (AJ("vendedor_elegante") / 100.0 if estilo(p) == "elegante" else 0.0)
 
 
 # ====================================================================== ponerse y comprar
@@ -283,6 +285,7 @@ def menu_vestirte(p, l=None):
             puesto = j.accesorios.get(co.get("clase", "otros")) == n
             lista.append(Opcion(f"{tr('Quitarte') if puesto else tr('Ponerte')} {n.lower()}", quitar(co.get("clase", "otros")) if puesto else ponerte("complemento", co),
                                 ayuda=tr("Te lo quitas y lo guardas; sigue siendo tuyo.") if puesto else tr("Es tuyo: te lo pones gratis. Se lleva uno de cada clase: si ya llevabas otro de la misma, lo cambia.")))
+        lista += p.sis.joyas.opcion_menu(Opcion)                # ponerte y quitarte las joyas del joyero (joyas_puestas.py, 1.8.5)
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
     m = Menu(app, tr("Tu ropa"), ops, intro=tr("Te vistes con lo que ya tienes, sin pagar. Lo que compras en las tiendas de ropa queda aquí"))

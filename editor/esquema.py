@@ -1747,6 +1747,8 @@ from . import esquema_vida_185  # noqa: E402  (1.8.5: votar y la mesa, ir al ba√
 esquema_vida_185.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_esquiva  # noqa: E402  (1.8.5, foro 999 a 1001: la persona que no se deja conquistar)
 esquema_esquiva.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_evolucion  # noqa: E402  (1.8.5, foro 1012 y 1013: joyas puestas, armero de la banda, taller por modelos, ascensos e intereses)
+esquema_evolucion.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_inquilinos  # noqa: E402  (1.8.4, foro: el trato con tus inquilinos: confianza, favores, formas de ser, perfiles y sucesos al llamar)
 esquema_inquilinos.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_alcaldia  # noqa: E402  (1.8.4, issue 87: ser alcalde o alcaldesa: localidades, grupos, promesas, presupuesto, ordenanzas, obras, crisis, asuntos, corrupci√≥n y prensa)

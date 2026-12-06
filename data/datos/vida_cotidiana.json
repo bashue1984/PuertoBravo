@@ -455,7 +455,7 @@
       "prueba_margen": 30,
       "prueba_afinidad": 10,
       "prueba_falla": 12,
-      "pedir_pronto": 10,
+      "pedir_pronto": 10, "elegancia": 70,
       "sitios": [
         "mirador@19-23",
         "casino@21-24",
