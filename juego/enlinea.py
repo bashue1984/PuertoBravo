@@ -12,11 +12,9 @@ import binascii
 import hashlib
 import json
 import math
-import os
 import queue
 import random
 import socket
-import sys
 import threading
 import time
 
@@ -48,60 +46,8 @@ SON_RADIO_AJENA = "radio_ajena"   # no es un sonido de los packs: es un trozo de
 
 
 # ------------------------------------------------------------------ identidad
-def varias_instancias():
-    """Solo en las copias de pruebas: permite abrir el juego varias veces, cada una con su identidad."""
-    return os.path.exists(rutas.data("config", "varias_instancias.txt"))
-
-
-def perfil():
-    """El perfil con el que se ha abierto esta copia (--perfil=2). Fuera de las copias de pruebas no se hace caso."""
-    if not varias_instancias():
-        return ""
-    for a in sys.argv[1:]:
-        if a.startswith("--perfil="):
-            return "".join(c for c in a[9:] if c.isalnum())[:12]
-    return ""
-
-
-def _archivo_identidad():
-    p = perfil()
-    return rutas.archivo_config("identidad" + ("_" + p if p else ""))
-
-
-def identidad(crear=True):
-    """La llave de este juego: 32 bytes que no salen nunca de tu ordenador. Con ella te reconoce cada servidor."""
-    from . import cifrado
-    ruta = _archivo_identidad()
-    try:
-        s = binascii.unhexlify(cifrado.leer_json(ruta)["semilla"])
-        if len(s) == 32:
-            return s
-    except (OSError, ValueError, KeyError, TypeError):
-        pass
-    if not crear:
-        return None
-    s = os.urandom(32)
-    cifrado.escribir_json(ruta, {"semilla": binascii.hexlify(s).decode("ascii"), "aviso": tr("Esta es tu identidad en los servidores. No la compartas.")})
-    return s
-
-
-def exportar_identidad():
-    return tr("PB1-") + binascii.hexlify(identidad()).decode("ascii")
-
-
-def importar_identidad(texto):
-    from . import cifrado
-    t = "".join((texto or "").split())
-    if t.upper().startswith("PB1-"):
-        t = t[4:]
-    try:
-        s = binascii.unhexlify(t)
-    except (ValueError, binascii.Error):
-        return False
-    if len(s) != 32:
-        return False
-    cifrado.escribir_json(_archivo_identidad(), {"semilla": binascii.hexlify(s).decode("ascii"), "aviso": tr("Esta es tu identidad en los servidores. No la compartas.")})
-    return True
+# La llave con la que te reconoce cada servidor vive en identidad_red.py; aquí se sigue llamando por su nombre de siempre.
+from .identidad_red import _archivo_identidad, exportar_identidad, identidad, importar_identidad, perfil, varias_instancias      # noqa: E402,F401
 
 
 def huella_datos(datos):
@@ -424,8 +370,10 @@ class ClienteServidor(red.Cliente):
                 from . import VERSION
                 # v es la versión más nueva del protocolo que habla este juego y vmin la más antigua con la que se entiende:
                 # el servidor elige la más nueva que hablen los dos. Así se puede jugar con un servidor más nuevo o más antiguo.
+                # La contraseña de entrada no viaja nunca sin cifrar (issue 118, A7a). Cifrada, va como respuesta al reto (lo que
+                # comprueba un servidor de la 1.8.5) y, para uno anterior, su huella en el saludo, como siempre.
                 red._enviar(s, self.lock, {"t": "hola", "v": VERSION_RED, "vmin": PROTOCOLO_MIN, "nombre": nombre, "pub": pub, "huella": huella, "juego": VERSION,
-                                           "firmado": bool(firmado), "clave": red.huella(clave) if clave else "", "invitacion": invitacion, "sabe": list(SABE)})
+                                           "firmado": bool(firmado), "clave": red.huella(clave) if clave and tls else "", "invitacion": invitacion, "sabe": list(SABE)})
                 r = self._respuesta(lineas, ("reto", "rechazo", "ok"), tope=3)
                 if not tls and huella_cert and r and r.get("t") in ("reto", "rechazo", "ok"):
                     s.close()
@@ -441,7 +389,10 @@ class ClienteServidor(red.Cliente):
                         return False, Motivo(tr("Este servidor necesita una versión más nueva del juego. Actualiza el juego para entrar."), "version")
                     s.settimeout(timeout)
                     f = ed25519.firmar(semilla, ("puertobravo-entrada|" + str(r.get("n", ""))).encode("ascii"))
-                    red._enviar(s, self.lock, {"t": "firma", "f": binascii.hexlify(f).decode("ascii")})
+                    firma = {"t": "firma", "f": binascii.hexlify(f).decode("ascii")}
+                    if clave and tls:
+                        firma["cr"] = red.respuesta_clave(clave, str(r.get("n", "")), pub)
+                    red._enviar(s, self.lock, firma)
                     r = self._respuesta(lineas, ("ok", "rechazo", "pide_mundo"))
                     if r and r.get("t") == "pide_mundo":         # el servidor no conoce el mundo de esta versión: se lo damos
                         texto, firma_m = mundo() if mundo is not None else ("", "")
@@ -468,6 +419,9 @@ class ClienteServidor(red.Cliente):
                 # El servidor lo dice en español: el código se saca de su texto (un servidor anterior no lo manda) y se dice traducido.
                 texto = str(r.get("motivo") or "") or tr("El servidor no te deja entrar.")
                 codigo = r.get("codigo") if isinstance(r.get("codigo"), str) else ""
+                if not tls and (codigo == "clave" or "contraseña de entrada" in texto):
+                    return False, Motivo(tr("Este servidor pide una clave para entrar por primera vez, pero no cifra la conexión: tu juego no la manda sin cifrar, "
+                                            "porque cualquiera en el camino podría leerla. Pide a quien lleva el servidor que active el cifrado."), "clave")
                 if not codigo:
                     from .reconexion import codigo_de
                     codigo = codigo_de(texto)
@@ -507,6 +461,9 @@ def conectar(app, servidor, clave="", invitacion=""):
     semilla = getattr(app, "semilla_identidad", None)        # las pruebas automáticas traen la suya y no tocan la del jugador
     if semilla is None:
         semilla = hashlib.sha256(b"identidad de pruebas").digest() if app.pruebas else identidad()
+    if semilla is None:                                       # está dañada: no se entra con otra (issue 119, B1)
+        from .identidad_red import aviso_danada
+        return None, aviso_danada()
     firma_m = firma_del_mundo(app._huella_datos)
     ok, r = cli.conectar_servidor(host, puerto, nombre, semilla, app._huella_datos, clave, invitacion, servidor.get("cert", ""),
                                   mundo=lambda: (mundo_canonico(mundo_servidor()), firma_m), firmado=bool(firma_m))
@@ -999,6 +956,8 @@ class EnLinea:
             barrio = None
         e = {"sa": round(max(0.0, j.salud), 1), "di": int(j.dinero), "ba": int(j.banco), "ar": j.arma, "b": barrio, "ag": int(bool(j.agachado)),
              "in": int(getattr(self, "interior", None) is not None), "es": int(j.estrellas), "po": self._sv_mi_policia(), "vi": getattr(v, "id_red", None) if v is not None and getattr(v, "red_mio", False) else None}
+        # Tu chaleco y tus botiquines (1.8.5): en plena pelea, el servidor solo deja subir la salud lo que te curas de verdad.
+        e["bl"], e["bq"] = round(max(0.0, float(getattr(j, "blindaje", 0.0) or 0.0)), 1), int((getattr(j, "objetos", None) or {}).get("botiquin", 0) or 0)
         if getattr(self, "pasajero", None) is not None:          # vas en el vehículo de otro: que no te tomen por alguien a pie
             e["pj"] = self.pasajero
         emisora = self.sv_emisora()

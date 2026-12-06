@@ -34,6 +34,12 @@ def huella(clave):
     return hashlib.sha256(("puerto-bravo|" + (clave or "")).encode("utf-8")).hexdigest()
 
 
+def respuesta_clave(clave, reto, pub):
+    """La respuesta al reto de la contraseña de entrada de un servidor en línea (desde la 1.8.5): prueba que se sabe sin
+    mandarla, y no vale para otro reto ni para otra identidad. La misma cuenta que hace el servidor (servidor/seguridad.py)."""
+    return hmac.new(huella(clave).encode("ascii"), ("puertobravo-clave|%s|%s" % (reto, pub)).encode("ascii"), hashlib.sha256).hexdigest()
+
+
 def direccion(host, puerto=PUERTO):
     return f"{PREFIJO}{host}:{puerto}"
 
