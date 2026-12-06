@@ -519,6 +519,22 @@ class Talleres:
             if a["cliente"] == j.id:
                 self._tl_auxilio_fin(a, es("%s se ha ido."), devolver=True)
 
+    def talleres_detener(self):
+        """El servidor se para: las reparaciones y las asistencias ya cobradas no se quedan a medias. Viven solo en memoria,
+        así que al cliente se le devuelve lo que pagó, apuntado para cuando vuelva (issue 120, B5). Al mecánico no se le paga
+        un trabajo que no ha terminado."""
+        for t in list(self.tl_trabajos.values()):
+            if t["cobrado"] and t.get("cuenta") is not None:
+                self.alm.dejar_pendiente(t["cuenta"], {"que": "taller", "n": int(t["cobrado"])})
+                self.log(tr("El servidor se para con el coche de %s en el taller: se le devuelven %d euros.") % (t["nombre"], int(t["cobrado"])))
+                t["cobrado"] = 0
+            self.tl_trabajos.pop(t["id"], None)
+        for a in list(self.tl_avisos.values()):
+            if a["cobrado"] and a.get("cuenta") is not None:
+                self.alm.dejar_pendiente(a["cuenta"], {"que": "taller", "n": int(a["cobrado"])})
+                a["cobrado"] = 0
+            self._tl_auxilio_fin(a, "", devolver=False, avisar_cliente=False)      # el coche remolcado vuelve a la calle
+
     # ------------------------------------------------------------------ 2. avisos de avería en la carretera
     def _tl_aviso_pub(self, a):
         return {"aviso": a["id"], "nombre": a["nombre"], "modelo": a["modelo"], "x": round(a["x"], 1), "y": round(a["y"], 1), "m": a["m"],

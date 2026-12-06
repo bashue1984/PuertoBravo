@@ -814,10 +814,10 @@ a { color: #9fd0ff; }
 <li>Precisa de uma reinicialização do servidor.</li>
 </ul>
 <h4>Conexões simultâneas do mesmo endereço: <code>conexiones_por_ip</code></h4>
-<p>Quantas conexões simultâneas são permitidas no mesmo endereço de rede. Com 0 não há limite. Cuidado: pessoas que jogam na mesma casa compartilham um endereço e, por trás do Docker ou de um proxy, todos podem parecer iguais.</p>
+<p>Cuántas conexiones se admiten a la vez desde una misma dirección de red. De serie, 4: así nadie puede llenar el servidor de conexiones desde un solo sitio, y caben de sobra los de una misma casa. Con 0 no hay límite. Ojo: quienes juegan desde la misma casa comparten dirección, y detrás de Docker o de un intermediario todos pueden parecer la misma: ahí súbelo o ponlo a 0.</p>
 <ul>
 <li>Um número inteiro entre 0 e 100000.</li>
-<li>Padrão: <code>0</code>.</li>
+<li>Padrão: <code>4</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Registre o endereço de quem se conecta: <code>registro_ip</code></h4>
@@ -848,7 +848,7 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Administradores: <code>admins</code></h4>
-<p>Nomes de jogadores que administram o servidor, separados por vírgulas. Eles são adicionados àqueles nomeados com o comando admin.</p>
+<p>Nombres de jugador que administran el servidor, separados por comas. Se suman a los que se nombran con la orden admin. Un nombre solo vale para la cuenta que ya existía cuando lo pusiste: quien se registre después con ese nombre no administra. Para una cuenta nueva, usa la orden admin.</p>
 <ul>
 <li>Um texto de até letras 600.</li>
 <li>Padrão: vazio.</li>
@@ -980,7 +980,7 @@ a { color: #9fd0ff; }
 <h3>Combate jogador contra jogador</h3>
 <p>As regras para brigas, roubos e recompensas.</p>
 <h4>Combate jogador contra jogador: <code>pvp</code></h4>
-<p>Sem não, os jogadores não podem ferir, roubar ou roubar uns aos outros.</p>
+<p>Con no, los jugadores no pueden herirse, atracarse ni robarse entre sí, tampoco los vehículos que dejan aparcados.</p>
 <ul>
 <li>Valores: sim ou não.</li>
 <li>Padrão: <code>si</code>.</li>
@@ -1145,7 +1145,21 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Trabalhos repetíveis reconhecidos por hora, de cada tipo: <code>encargos_hora</code></h4>
-<p>Contratos, brigas de academia, roubos e trabalhos de carro realmente concluídos não esgotam o ganho por hora: o servidor aceita, até esse número por hora de cada tipo. Com 0 não reconhece nenhum e todos contam para o ganho por hora.</p>
+<p>Los contratos, los combates del gimnasio, los atracos y los encargos de coches que se cumplen de verdad no gastan la ganancia por hora: el servidor los da por buenos, hasta este número por hora de cada tipo. Con 0 no reconoce ninguno y todos cuentan contra la ganancia por hora. Ojo: el servidor no ve jugar esos encargos, y hay unos quince tipos. Sin más tope, un juego trucado podría cobrar cada hora este número por cada tipo y por su paga máxima, cientos de miles de euros: por eso cuenta además el tope de euros por hora de los encargos repetibles.</p>
+<ul>
+<li>Um número inteiro entre 0 e 1000.</li>
+<li>Padrão: <code>6</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Euros por hora de encargos repetibles reconocidos, entre todos: <code>encargos_euros_hora</code></h4>
+<p>Lo más que se da por bueno en una hora de todos los encargos repetibles juntos, en euros, sin gastar la ganancia por hora. Lo que pase de ahí cuenta contra la ganancia por hora. Con 0 no hay más tope que el de cada tipo.</p>
+<ul>
+<li>Um número inteiro entre 0 e 1000000000.</li>
+<li>Padrão: <code>60000</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Misiones de la historia pagadas aparte por hora: <code>misiones_hora</code></h4>
+<p>El servidor no ve jugar las misiones de la historia: su recompensa se da por buena sin gastar la ganancia por hora hasta este número de misiones por hora, y con al menos un minuto entre una y otra. Las demás cuentan contra la ganancia por hora. Cada misión se paga una sola vez por cuenta. Con 0, todas cuentan contra la ganancia por hora.</p>
 <ul>
 <li>Um número inteiro entre 0 e 1000.</li>
 <li>Padrão: <code>6</code>.</li>

@@ -42,19 +42,21 @@ class Almacen:
         # partida_juego es la versión más nueva del juego que ha guardado ese personaje: lo que una anterior no sabe guardar se
         # conserva. contrato es el contrato fijo del jugador como lo lleva el servidor, para pagarle la nómina. apuestas, las
         # que tiene hechas al fútbol y aún no se han jugado (1.8.1).
+        # Se mira antes qué columnas hay: un error al añadir una que falta (la base bloqueada, el disco) no se esconde (issue 123, B9d).
         for columna in ("saldo INTEGER", "misiones TEXT DEFAULT '[]'", "juego TEXT DEFAULT ''", "ficha TEXT DEFAULT ''", "margen REAL", "t_margen REAL",
                         "partida_juego TEXT DEFAULT ''", "contrato TEXT DEFAULT ''", "apuestas TEXT DEFAULT '[]'"):
-            try:
-                self.db.execute("ALTER TABLE cuentas ADD COLUMN " + columna)
-            except sqlite3.OperationalError:
-                pass
-        try:        # pagada: 1 si el servidor vio salir el dinero al comprarla. Las de antes de existir la marca cuentan como pagadas.
-            self.db.execute("ALTER TABLE propiedades ADD COLUMN pagada INTEGER DEFAULT 1")
-        except sqlite3.OperationalError:
-            pass
+            self._columna("cuentas", columna)
+        # pagada: 1 si el servidor vio salir el dinero al comprarla. Las de antes de existir la marca cuentan como pagadas.
+        self._columna("propiedades", "pagada INTEGER DEFAULT 1")
         for f in self.db.execute("SELECT DISTINCT banda FROM apuntes").fetchall():      # las cajas de antes, que crecían sin tope
             self._podar_apuntes(f["banda"])
         self.db.commit()
+
+    def _columna(self, tabla, columna):
+        """Añade una columna a una tabla si aún no la tiene."""
+        hay = {f[1] for f in self.db.execute("PRAGMA table_info(%s)" % tabla).fetchall()}
+        if columna.split()[0] not in hay:
+            self.db.execute("ALTER TABLE %s ADD COLUMN %s" % (tabla, columna))
 
     def cerrar(self):
         self.db.commit()
@@ -133,7 +135,8 @@ class Almacen:
         self.db.execute("UPDATE cuentas SET " + sets + " WHERE id=?", list(campos.values()) + [ident])
 
     def sumar(self, ident, campo, n):
-        assert campo in ("recompensa", "bajas", "caidas")
+        if campo not in ("recompensa", "bajas", "caidas"):          # el nombre va en la orden SQL: solo estos (sin assert)
+            raise ValueError(campo)
         self.db.execute("UPDATE cuentas SET " + campo + "=MAX(0, " + campo + "+?) WHERE id=?", (n, ident))
 
     def pendientes(self, ident, vaciar=True):
@@ -144,9 +147,16 @@ class Almacen:
         return lista
 
     def dejar_pendiente(self, ident, cosa):
+        """Lo que se le dirá al volver. Se guardan los últimos 30 avisos, pero lo que lleva dinero no se tira nunca: es suyo."""
         lista = self.pendientes(ident, vaciar=False)
         lista.append(cosa)
-        self.poner(ident, pendiente=json.dumps(lista[-30:], ensure_ascii=False))
+        if len(lista) > 30:
+            con_dinero = [c for c in lista if isinstance(c, dict) and c.get("n")]
+            sin = [c for c in lista if not (isinstance(c, dict) and c.get("n"))]
+            quedan = set(map(id, con_dinero[-200:] + sin[-max(0, 30 - len(con_dinero)):]))
+            lista = [c for c in lista if id(c) in quedan]
+        self.poner(ident, pendiente=json.dumps(lista, ensure_ascii=False))
+        self.db.commit()                                     # es dinero de alguien: no espera al próximo guardado
 
     # ----------------------------------------------------------- invitaciones
     def crear_invitacion(self, codigo):

@@ -1049,7 +1049,7 @@ def test_diez_se_pelean_zonas_seguras_modo_pasivo_botin_recompensa_y_atracos(tmp
         banco.hacer(lambda: setattr(srv, "rng", random.Random(7)))
         parejas = [(g[0], g[1]), (g[3], g[4]), (g[5], g[6]), (g[7], g[8])]
         for k, (a, b) in enumerate(parejas):
-            a.est(x=x + 60 * k, y=y + 40)
+            a.est(x=x + 60 * k, y=y + 40, ar="bate")              # con el bate en la mano: se pega con lo que se lleva
             b.est(x=x + 60 * k + 2, y=y + 40, di=2000)
         sinc(*g)
         limpiar(g)
@@ -1162,7 +1162,9 @@ def test_diez_se_pelean_zonas_seguras_modo_pasivo_botin_recompensa_y_atracos(tmp
                 break
             except AssertionError:
                 pass
-        assert baja and baja["botin"] == 100 + 500               # lo que llevaba, y el precio que tenía su cabeza desde la pelea de antes
+        # lo que llevaba. El precio que tenía su cabeza desde la pelea de antes se lo puso Gala al caer ante él: ella no lo
+        # cobra, o dos que se turnan para tumbarse sacarían dinero de la nada (issue 117, A6c)
+        assert baja and baja["botin"] == 100
         for c in g:
             if c is not g[5]:
                 assert c.leer("sale", espera=5)["id"] == g[5].id

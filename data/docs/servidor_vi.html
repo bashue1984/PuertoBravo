@@ -815,10 +815,10 @@ a { color: #9fd0ff; }
 <li>Cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Số kết nối đồng thời từ cùng một địa chỉ IP: <code>conexiones_por_ip</code></h4>
-<p>Số lượng kết nối đồng thời được phép từ cùng một địa chỉ IP. Đặt 0 là không giới hạn. Lưu ý: những người chơi cùng nhà sẽ chung địa chỉ IP, và khi chạy qua Docker hoặc proxy thì mọi người có thể bị nhận diện là cùng một địa chỉ.</p>
+<p>Cuántas conexiones se admiten a la vez desde una misma dirección de red. De serie, 4: así nadie puede llenar el servidor de conexiones desde un solo sitio, y caben de sobra los de una misma casa. Con 0 no hay límite. Ojo: quienes juegan desde la misma casa comparten dirección, y detrás de Docker o de un intermediario todos pueden parecer la misma: ahí súbelo o ponlo a 0.</p>
 <ul>
 <li>Một số nguyên từ 0 đến 100000.</li>
-<li>Mặc định: <code>0</code>.</li>
+<li>Mặc định: <code>4</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Ghi lại địa chỉ IP của người kết nối: <code>registro_ip</code></h4>
@@ -849,7 +849,7 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Quản trị viên: <code>admins</code></h4>
-<p>Tên những người chơi có quyền quản trị máy chủ, phân tách bằng dấu phẩy. Được cộng thêm vào danh sách quản trị viên cấp bằng lệnh admin.</p>
+<p>Nombres de jugador que administran el servidor, separados por comas. Se suman a los que se nombran con la orden admin. Un nombre solo vale para la cuenta que ya existía cuando lo pusiste: quien se registre después con ese nombre no administra. Para una cuenta nueva, usa la orden admin.</p>
 <ul>
 <li>Một đoạn văn bản tối đa 600 ký tự.</li>
 <li>Mặc định: trống.</li>
@@ -981,7 +981,7 @@ a { color: #9fd0ff; }
 <h3>Đấu người chơi với người chơi (PvP)</h3>
 <p>Quy tắc chiến đấu, trấn lột và tiền thưởng truy nã.</p>
 <h4>Đấu người chơi với người chơi (PvP): <code>pvp</code></h4>
-<p>Chọn no: người chơi không thể gây sát thương, trấn lột hay cướp bóc lẫn nhau.</p>
+<p>Con no, los jugadores no pueden herirse, atracarse ni robarse entre sí, tampoco los vehículos que dejan aparcados.</p>
 <ul>
 <li>Các giá trị: si (có) hoặc no (không).</li>
 <li>Mặc định: <code>si</code>.</li>
@@ -1146,7 +1146,21 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Số phi vụ lặp lại được công nhận mỗi giờ, cho từng loại: <code>encargos_hora</code></h4>
-<p>Hợp đồng, các trận so găng ở phòng tập, các vụ cướp và phi vụ xe hoàn thành thực sự sẽ không làm tiêu hao hạn mức thu nhập theo giờ: máy chủ công nhận chúng tối đa theo số lượng này mỗi giờ cho từng loại. Đặt 0 để không công nhận riêng và tất cả sẽ tính vào hạn mức theo giờ.</p>
+<p>Los contratos, los combates del gimnasio, los atracos y los encargos de coches que se cumplen de verdad no gastan la ganancia por hora: el servidor los da por buenos, hasta este número por hora de cada tipo. Con 0 no reconoce ninguno y todos cuentan contra la ganancia por hora. Ojo: el servidor no ve jugar esos encargos, y hay unos quince tipos. Sin más tope, un juego trucado podría cobrar cada hora este número por cada tipo y por su paga máxima, cientos de miles de euros: por eso cuenta además el tope de euros por hora de los encargos repetibles.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 1000.</li>
+<li>Mặc định: <code>6</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Euros por hora de encargos repetibles reconocidos, entre todos: <code>encargos_euros_hora</code></h4>
+<p>Lo más que se da por bueno en una hora de todos los encargos repetibles juntos, en euros, sin gastar la ganancia por hora. Lo que pase de ahí cuenta contra la ganancia por hora. Con 0 no hay más tope que el de cada tipo.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 1000000000.</li>
+<li>Mặc định: <code>60000</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Misiones de la historia pagadas aparte por hora: <code>misiones_hora</code></h4>
+<p>El servidor no ve jugar las misiones de la historia: su recompensa se da por buena sin gastar la ganancia por hora hasta este número de misiones por hora, y con al menos un minuto entre una y otra. Las demás cuentan contra la ganancia por hora. Cada misión se paga una sola vez por cuenta. Con 0, todas cuentan contra la ganancia por hora.</p>
 <ul>
 <li>Một số nguyên từ 0 đến 1000.</li>
 <li>Mặc định: <code>6</code>.</li>

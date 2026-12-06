@@ -817,10 +817,10 @@ a { color: #9fd0ff; }
 <li>需要重启服务器。</li>
 </ul>
 <h4>同一 IP 地址允许的同时连接数: <code>conexiones_por_ip</code></h4>
-<p>限制同一 IP 地址同时允许的最大连接数，0 表示不限。注意：同住一家的玩家共用公网 IP，而在 Docker 或反向代理后所有玩家可能显示为同一地址。</p>
+<p>Cuántas conexiones se admiten a la vez desde una misma dirección de red. De serie, 4: así nadie puede llenar el servidor de conexiones desde un solo sitio, y caben de sobra los de una misma casa. Con 0 no hay límite. Ojo: quienes juegan desde la misma casa comparten dirección, y detrás de Docker o de un intermediario todos pueden parecer la misma: ahí súbelo o ponlo a 0.</p>
 <ul>
 <li>一个介于 0 和 100000 之间的整数。</li>
-<li>默认：<code>0</code>。</li>
+<li>默认：<code>4</code>。</li>
 <li>无需重启服务器即可生效。</li>
 </ul>
 <h4>记录连接者的 IP 地址: <code>registro_ip</code></h4>
@@ -851,7 +851,7 @@ a { color: #9fd0ff; }
 <li>无需重启服务器即可生效。</li>
 </ul>
 <h4>管理员: <code>admins</code></h4>
-<p>担任服务器管理员的玩家名称，以英文逗号分隔。会与通过 admin 指令任命的管理员合并。</p>
+<p>Nombres de jugador que administran el servidor, separados por comas. Se suman a los que se nombran con la orden admin. Un nombre solo vale para la cuenta que ya existía cuando lo pusiste: quien se registre después con ese nombre no administra. Para una cuenta nueva, usa la orden admin.</p>
 <ul>
 <li>一段最多 600 个字符的文本。</li>
 <li>默认：空。</li>
@@ -983,7 +983,7 @@ a { color: #9fd0ff; }
 <h3>玩家间战斗</h3>
 <p>斗殴、抢劫与悬赏的规则。</p>
 <h4>玩家间战斗: <code>pvp</code></h4>
-<p>设为“否”时，玩家之间无法互相伤害、抢劫或偷窃。</p>
+<p>Con no, los jugadores no pueden herirse, atracarse ni robarse entre sí, tampoco los vehículos que dejan aparcados.</p>
 <ul>
 <li>可选值为 si（是）或 no（否）。</li>
 <li>默认：<code>si</code>。</li>
@@ -1148,7 +1148,21 @@ a { color: #9fd0ff; }
 <li>无需重启服务器即可生效。</li>
 </ul>
 <h4>每种可重复委托每小时最多计入的次数: <code>encargos_hora</code></h4>
-<p>真实完成的委托、拳馆比赛、抢劫以及偷车订单不会消耗每小时收益额度：服务器会认可这些收入，每种类型每小时最多认可此处设定的次数。设为 0 则全都不予认可，全部计入每小时收益上限。</p>
+<p>Los contratos, los combates del gimnasio, los atracos y los encargos de coches que se cumplen de verdad no gastan la ganancia por hora: el servidor los da por buenos, hasta este número por hora de cada tipo. Con 0 no reconoce ninguno y todos cuentan contra la ganancia por hora. Ojo: el servidor no ve jugar esos encargos, y hay unos quince tipos. Sin más tope, un juego trucado podría cobrar cada hora este número por cada tipo y por su paga máxima, cientos de miles de euros: por eso cuenta además el tope de euros por hora de los encargos repetibles.</p>
+<ul>
+<li>一个介于 0 和 1000 之间的整数。</li>
+<li>默认：<code>6</code>。</li>
+<li>无需重启服务器即可生效。</li>
+</ul>
+<h4>Euros por hora de encargos repetibles reconocidos, entre todos: <code>encargos_euros_hora</code></h4>
+<p>Lo más que se da por bueno en una hora de todos los encargos repetibles juntos, en euros, sin gastar la ganancia por hora. Lo que pase de ahí cuenta contra la ganancia por hora. Con 0 no hay más tope que el de cada tipo.</p>
+<ul>
+<li>一个介于 0 和 1000000000 之间的整数。</li>
+<li>默认：<code>60000</code>。</li>
+<li>无需重启服务器即可生效。</li>
+</ul>
+<h4>Misiones de la historia pagadas aparte por hora: <code>misiones_hora</code></h4>
+<p>El servidor no ve jugar las misiones de la historia: su recompensa se da por buena sin gastar la ganancia por hora hasta este número de misiones por hora, y con al menos un minuto entre una y otra. Las demás cuentan contra la ganancia por hora. Cada misión se paga una sola vez por cuenta. Con 0, todas cuentan contra la ganancia por hora.</p>
 <ul>
 <li>一个介于 0 和 1000 之间的整数。</li>
 <li>默认：<code>6</code>。</li>

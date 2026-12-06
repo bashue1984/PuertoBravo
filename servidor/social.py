@@ -710,8 +710,9 @@ class Social:
             return tr("No hay ningún suceso con ese identificador. Escribe temporada para ver la lista.")
         try:
             h, mi = (int(x) for x in str(hora).replace(".", ":").split(":", 1))
-            assert 0 <= h <= 23 and 0 <= mi <= 59
-        except (ValueError, AssertionError, TypeError):
+        except (ValueError, TypeError):
+            return tr("La hora se escribe así: 21:30.")
+        if not (0 <= h <= 23 and 0 <= mi <= 59):                # sin assert: el servidor compilado se lo saltaría
             return tr("La hora se escribe así: 21:30.")
         ahora = self.ahora()
         lt = time.localtime(ahora)

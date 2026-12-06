@@ -33,6 +33,7 @@ from .policia import Policia
 from .ciudad import Ciudad, liga_valida
 from .talleres import Talleres, talleres_validos
 from .social import Social
+from .seguridad import Seguridad, ident
 
 VERSION_RED = 2                   # la versión del protocolo que habla este servidor
 PROTOCOLO_MIN = 2                 # la más antigua con la que todavía se entiende
@@ -118,6 +119,10 @@ def version_tupla(t):
 
 
 
+# Lo que se le deja pendiente a quien no está y es dinero suyo: al entrar, su juego se lo suma, y el servidor también a su
+# saldo. Cualquier pendiente nuevo con dinero («n») tiene que estar aquí, o su juego se lo daría y acto seguido se lo
+# quitaría (issue 120, B4; lo comprueba pruebas/test_servidor_dinero.py).
+PENDIENTES_COBRO = ("venta", "caducada", "taller", "forzada", "tope")
 MAX_LINEA = 600 * 1024            # un personaje guardado cabe de sobra
 # Mensajes que el juego manda solo, sin que el jugador haga nada: no cuentan como actividad.
 PASIVOS = ("estado", "ping", "guardar", "quien", "banda_lista")
@@ -253,6 +258,8 @@ class Jugador:
         self.suyo = None           # los nombres de lo que trae su mundo, para decirle qué no coincide
         self.contrato = {}         # su contrato fijo, como lo lleva el servidor: empleo, puesto, turnos y cuándo cobra
         self.escena = False        # su juego dice que está en una escena por partes, dentro de un edificio: a salvo
+        self.blindaje = None       # su chaleco y sus botiquines, si su juego los dice (1.8.5): para la salud en plena pelea
+        self.botiquines = None
 
     def dist(self, otro):
         return math.hypot(self.x - otro.x, self.y - otro.y)
@@ -261,7 +268,7 @@ class Jugador:
         return {"id": self.id, "nombre": self.nombre, "banda": self.banda, "ia": self.bot}
 
 
-class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
+class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Seguridad):
     def __init__(self, config=None, mundo=None, reloj_real=time.time):
         self.cfg = dict(CONFIG)
         self.cfg.update(config or {})
@@ -306,7 +313,6 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
                     mundo = leidos[1]
         self._poner_mundo(mundo or dict(MUNDO_VACIO), guardar=False)
         self.robos = {}                                       # atracos a negocios en marcha: id de sesión -> datos
-        self.encargos = {}                                    # encargos repetibles cobrados: cuenta -> {tipo: [momentos]}. Solo en memoria
         self.jugadores = {}
         self._n = 0
         self.vehiculos = {v["id"]: v for v in self.alm.vehiculos()}
@@ -319,7 +325,6 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         self.semilla = int(self.alm.meta("semilla", 0)) or random.randrange(1, 10 ** 9)
         self.alm.poner_meta("semilla", self.semilla)
         self.guerras = self.alm.meta("guerras", [])          # [{mapa, barrio, ataca, defiende, inicio, fin, pa, pd}]
-        self.ayudas = set(tuple(x) for x in self.alm.meta("ayudas", []))
         self.invitaciones_banda = {}                          # id de sesión -> {banda, de, hasta}
         self.invitaciones_grupo = {}
         self.misiones_grupo = {}       # {id del líder: {"t0", "cerca": {id: segundos}, "golpes": {id: daño}}}: quién ayuda de verdad
@@ -352,6 +357,10 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         except (TypeError, ValueError):
             pass
         self.alm.poner_meta("buscados", {})
+        # Lo que el servidor comprueba por su cuenta: quién cobró ya por ayudar, los encargos de la última hora (también tras
+        # un reinicio) y las recompensas por tumbar inocentes (servidor/seguridad.py).
+        self.seguridad_iniciar()
+        self._admins_al_dia()
         self.alm.guardar()
 
     # El registro: lo que va diciendo el servidor. Quien lo arranca dice adónde va (la consola, el panel, una lista en las
@@ -372,8 +381,13 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
                     os.replace(ruta, os.path.join(self.cfg["datos"], "registro_anterior.txt"))
                 with open(ruta, "a", encoding="utf-8", newline="\n") as f:
                     f.write("%s  %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), texto))
-            except OSError:
-                pass
+                self._fallo_registro = None
+            except OSError as e:
+                # Que se sepa, una vez, por donde sí sale el registro (la consola, el panel): si no, se pierde sin que nadie
+                # se entere (issue 123, B9d). Vuelve a decirse si deja de fallar y falla otra vez.
+                if getattr(self, "_fallo_registro", None) is None:
+                    self._fallo_registro = str(e)
+                    self._destino_registro(tr("No se puede escribir en registro.txt: %s: %s") % (type(e).__name__, e))
         self._destino_registro(texto)
 
     def _poner_mundo(self, mundo, guardar=True):
@@ -529,15 +543,19 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
     @staticmethod
     def _mundo_de_texto(texto, huella):
         """El mundo que viene en un texto, si está bien formado y su huella es la que dice el juego. Si no, None."""
+        # Nada de assert: el servidor compilado corre optimizado y Python se los salta (issue 116, A2).
         try:
             nuevo = json.loads(texto)
-            assert isinstance(nuevo["mapas"], dict) and isinstance(nuevo["armas"], dict) and isinstance(nuevo["modelos"], dict) and isinstance(nuevo["misiones"], dict)
-            assert nuevo["huella"] == huella and nuevo["mapas"]
-            for mapa in nuevo["mapas"].values():
-                assert isinstance(mapa["lugares"], list) and isinstance(mapa["barrios"], list)
-            return nuevo
-        except Exception:
+        except (TypeError, ValueError):
             return None
+        if not isinstance(nuevo, dict) or not all(isinstance(nuevo.get(k), dict) for k in ("mapas", "armas", "modelos", "misiones")):
+            return None
+        if not isinstance(nuevo.get("huella"), str) or nuevo["huella"] != huella or not nuevo["mapas"]:
+            return None
+        for mapa in nuevo["mapas"].values():
+            if not isinstance(mapa, dict) or not isinstance(mapa.get("lugares"), list) or not isinstance(mapa.get("barrios"), list):
+                return None
+        return nuevo
 
     async def _admitir_mundo(self, j, lector, m, es_admin):
         """El juego de quien entra trae un mundo que no es el del servidor. Devuelve (True, "") si puede entrar, o
@@ -574,7 +592,10 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
                       for c in ("armas", "modelos")}
             if firmado:
                 self._recordar_catalogo(huella, nuevo)
-        if nuevo is not None and puede_adoptar and ((firmado and (mas_nuevo or provisional)) or por_admin):
+        # Si es más nuevo lo dice la versión que va dentro del mundo firmado, no la que dice el juego al saludar: un juego
+        # trucado que se diga de la 99 no puede colar el mundo firmado de una versión antigua (issue 116, A1).
+        de_verdad_nuevo = nuevo is not None and (vacio or version_tupla(nuevo.get("version")) > version_tupla(self.mundo.get("version")))
+        if nuevo is not None and puede_adoptar and ((firmado and (de_verdad_nuevo or provisional)) or por_admin):
             antes = self.mundo.get("version")
             self._poner_mundo(nuevo)
             self.log(tr("El mundo pasa de la versión %s a la %s%s.") % (antes, nuevo.get("version"), tr(", firmado por quien publica el juego") if firmado else tr(", traído por un administrador, sin firma")))
@@ -771,6 +792,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         for t in self.tareas:
             t.cancel()
         self.servidor.close()
+        self.talleres_detener()                               # lo cobrado de un taller a medias vuelve a su dueño
         for j in list(self.jugadores.values()):
             if j.dentro and not j.bot:
                 # Por el camino de siempre: lo que conducía queda aparcado, y su saldo y su margen, guardados. A quien no
@@ -840,7 +862,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         self.alm.poner_meta("dia", self.dia)
         self.alm.poner_meta("lluvia", self.lluvia)
         self.alm.poner_meta("guerras", self.guerras)
-        self.alm.poner_meta("ayudas", [list(x) for x in list(self.ayudas)[-4000:]])
+        self.seguridad_guardar()                              # quién cobró por ayudar, los encargos de la última hora...
         self.alm.guardar_vehiculos([dict(v, por=None) for v in self.vehiculos.values()])
         self.alm.guardar()
 
@@ -923,17 +945,33 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         self._cortar(j)
 
     # ============================================================== conexión
-    async def _leer(self, lector, tope=MAX_NORMAL, espera=60):
+    async def _leer(self, lector, tope=MAX_NORMAL, espera=60, largo=None):
+        """El siguiente mensaje, o None si se ha cerrado la conexión; {} si no es un mensaje que se entienda. Con ``largo``
+        (una lista), ahí queda lo que ocupaba, para mirar el tope de cada tipo de mensaje."""
         linea = await asyncio.wait_for(lector.readline(), espera)
         if not linea:
             return None
         if len(linea) > tope:
             raise ValueError(tr("mensaje demasiado largo"))
+        if largo is not None:
+            largo.append(len(linea))
         try:
             m = json.loads(linea.decode("utf-8"), parse_constant=_constante_no_valida)      # ni NaN ni Infinity: no son JSON
         except ValueError:
             return {}
         return m if isinstance(m, dict) else {}
+
+    def _demasiado_largo(self, j, tipo, n):
+        """Un mensaje que ocupa más de lo que puede ocupar uno de su tipo: no se atiende, y queda dicho una vez (issue 117, A6b).
+        Solo el guardado del personaje puede ocupar mucho; los demás, como en la entrada, hasta MAX_NORMAL."""
+        tope = MAX_LINEA if tipo == "guardar" else MAX_NORMAL
+        if n <= tope:
+            return False
+        clave = "largo:" + str(tipo)[:30]
+        if clave not in j.raros and len(j.raros) < 20:
+            j.raros.add(clave)
+            self.log(tr("Un mensaje «%s» de %s ocupa %d KB, más de lo que puede ocupar: no se atiende.") % (str(tipo)[:30], j.nombre, n // 1024))
+        return True
 
     async def _atender(self, lector, escritor):
         self._n += 1
@@ -957,10 +995,20 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
                 self._rechazo(j, es("Hay demasiadas conexiones desde tu dirección. Prueba dentro de un momento."))
             elif await self._entrada(j, lector):
                 while j.conectado and self.activo:
-                    m = await self._leer(lector, MAX_LINEA, 90)
+                    largo = []
+                    try:
+                        m = await self._leer(lector, MAX_LINEA, 90, largo)
+                    except ValueError:
+                        # Más largo de lo que cabe en una línea: no se puede seguir leyendo esa conexión. Se dice por qué en el
+                        # registro y al jugador, en vez de cortarle sin más.
+                        self.log(tr("%s ha mandado un mensaje de más de %d KB: se le desconecta.") % (j.nombre or tr("Alguien"), MAX_LINEA // 1024))
+                        self._echar(j, es("Tu juego ha mandado algo demasiado grande para este servidor y se ha cortado la conexión. Vuelve a entrar."))
+                        break
                     if m is None:
                         break
                     if not m:
+                        continue
+                    if self._demasiado_largo(j, m.get("t"), largo[0] if largo else 0):
                         continue
                     if not self._ficha(j):
                         self._echar(j, es("Tu juego manda demasiados mensajes."))
@@ -1029,6 +1077,30 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         """Una lista de nombres de jugador escrita en la configuración, separados por comas."""
         return {limpiar_nombre(x).lower() for x in str(self.cfg.get(opcion, "")).split(",") if x.strip()}
 
+    def _admins_al_dia(self):
+        """Apunta desde cuándo está cada nombre en la lista de administradores de la configuración. Un nombre de la lista
+        solo da la administración a la cuenta que ya existía entonces: quien se registre después con ese nombre (porque
+        aún no tenía cuenta, o porque la borraron o la renombraron) no administra nada (issue 116, A5)."""
+        try:
+            vistos = {str(k): float(v) for k, v in dict(self.alm.meta("admins_desde", {}) or {}).items()}
+        except (TypeError, ValueError):
+            vistos = {}
+        ahora = time.time()                                   # como la fecha de creación de las cuentas
+        al_dia = {n: vistos.get(n, ahora) for n in self._nombres("admins")}
+        if al_dia != vistos:
+            self.alm.poner_meta("admins_desde", al_dia)
+        self._admins_desde = al_dia
+
+    def _admin_por_lista(self, fila):
+        """¿Administra esta cuenta por estar en la lista de la configuración? Solo si ya existía cuando se puso su nombre."""
+        if fila is None:
+            return False
+        desde = getattr(self, "_admins_desde", {}).get(limpiar_nombre(fila["nombre"]).lower())
+        try:
+            return desde is not None and float(fila["creada"] or 0) <= desde
+        except (TypeError, ValueError):
+            return False
+
     def _cuantos(self):
         """Cuántas personas hay dentro. Los personajes que lleva el servidor no cuentan."""
         return sum(1 for o in self.jugadores.values() if o.dentro and not o.bot)
@@ -1057,7 +1129,10 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         if len(pub) != 64 or any(ch not in "0123456789abcdef" for ch in pub):
             return self._rechazo(j, es("Tu juego no ha enviado una identidad válida."))
         reto = secrets.token_hex(24)
-        self._enviar(j, {"t": "reto", "n": reto, "servidor": self.cfg["nombre"], "protocolo": j.proto, "v": VERSION_RED, "vmin": PROTOCOLO_MIN})
+        # «clave»: este servidor pide contraseña para crear un personaje y sabe comprobarla con el reto, sin que viaje (1.8.5).
+        # «cifrado»: si la conexión va cifrada; sin cifrar, el juego de ahora no manda la contraseña. Uno anterior no los mira.
+        self._enviar(j, {"t": "reto", "n": reto, "servidor": self.cfg["nombre"], "protocolo": j.proto, "v": VERSION_RED, "vmin": PROTOCOLO_MIN,
+                         "clave": str(self.cfg["entrada"]).lower() == "clave", "cifrado": bool(self.cifrado)})
         f = await self._leer(lector, MAX_NORMAL, 20)
         if not f or f.get("t") != "firma":
             return False
@@ -1079,8 +1154,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         if minima and version_tupla(j.juego) < version_tupla(minima):
             return self._rechazo(j, es("Este servidor pide la versión %s del juego o una posterior, y la tuya es la %s. Actualiza el juego para entrar.") % (minima, j.juego or es("desconocida")),
                                  "version", minima=minima)
-        admins = self._nombres("admins")
-        es_admin = (fila is not None and (bool(fila["admin"]) or fila["nombre"].lower() in admins)) or (fila is None and si(self.cfg["primer_admin"]) and not self.alm.hay_cuentas())
+        es_admin = (fila is not None and (bool(fila["admin"]) or self._admin_por_lista(fila))) or (fila is None and si(self.cfg["primer_admin"]) and not self.alm.hay_cuentas())
         # Se mira el mundo de quien entra si no es el del servidor. Y también si el del servidor es provisional (lo trajo
         # alguien sin firma a un servidor vacío) y este viene firmado, aunque diga la misma huella: el firmado es el que vale.
         distinto = j.huella != self.mundo["huella"] or (bool(self.mundo.get("provisional")) and bool(m.get("firmado")))
@@ -1093,9 +1167,16 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             return self._rechazo(j, es("El servidor está lleno."), "lleno")
         if fila is None:                                      # cuenta nueva: aquí se mira quién puede entrar
             modo = str(self.cfg["entrada"]).lower()
-            if modo == "clave" and not secrets.compare_digest(str(m.get("clave", "")), hashlib.sha256(("puerto-bravo|" + str(self.cfg["clave"])).encode("utf-8")).hexdigest()):
-                return self._rechazo(j, es("La contraseña de entrada no es correcta."))
+            if modo in ("clave", "invitacion") and self.seg_intentos_agotados(j.ip):      # nadie prueba contraseñas sin fin (issue 118, A7a)
+                return self._rechazo(j, es("Demasiados intentos fallidos desde tu dirección. Espera unos minutos y vuelve a probar."))
+            # (entrar sin decir nada no cuenta como intento: es lo que hace el juego antes de pedir la contraseña o el código)
+            if modo == "clave" and not self.seg_clave_valida(m, f, reto, pub):
+                if m.get("clave") or f.get("cr"):
+                    self.seg_intento_fallido(j, tr("contraseña"))
+                return self._rechazo(j, es("La contraseña de entrada no es correcta."), "clave")
             if modo == "invitacion" and not self.alm.invitacion_libre(str(m.get("invitacion", "")).strip().upper()):
+                if str(m.get("invitacion", "")).strip():
+                    self.seg_intento_fallido(j, tr("invitación"))
                 return self._rechazo(j, es("Este servidor es solo para invitados, y ese código de invitación no vale o ya se ha usado."))
             nombre = limpiar_nombre(m.get("nombre"))
             if not nombre or nombre.lower() in NOMBRES_SIN_PONER:
@@ -1117,7 +1198,9 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             # Una cuenta de un juego anterior a la 1.7.3, que entraba sin nombre, se quedó con «Jugador 7». Si ahora llega
             # con el nombre que ha elegido quien juega, y nadie más lo tiene, la cuenta se queda con él sin perder nada.
             nuevo = limpiar_nombre(m.get("nombre"))
-            if len(nuevo) >= 2 and not nombre_de_serie(nuevo):
+            # Un nombre de la lista de administradores o de vetados no se coge así: esa cuenta es antigua y, con ese nombre,
+            # administraría (o se libraría de un veto) sin que nadie se lo haya dado.
+            if len(nuevo) >= 2 and not nombre_de_serie(nuevo) and nuevo.lower() not in self._nombres("admins") | self._nombres("vetados"):
                 otra = self.alm.cuenta_por_nombre(nuevo)
                 if otra is None or otra["id"] == fila["id"]:
                     self.alm.poner(fila["id"], nombre=nuevo)
@@ -1139,7 +1222,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
                 if estaba:                                    # que a los demás no les queden dos con su nombre: el de antes se va
                     self._a_todos({"t": "sale", "id": o.id}, menos=o)
         j.cuenta, j.nombre = fila["id"], fila["nombre"]
-        j.admin = bool(fila["admin"]) or j.nombre.lower() in admins
+        j.admin = bool(fila["admin"]) or self._admin_por_lista(fila)
         mi = self.alm.miembro(j.cuenta)
         if mi is not None:
             j.banda, j.rango = mi["banda"], mi["rango"]
@@ -1174,7 +1257,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             # Lo que cobró estando fuera (le compraron una casa, o volvió al mercado) es dinero suyo: entra en su saldo.
             # Si no, su juego se lo daría y acto seguido se lo quitaría por no cuadrar con lo que el servidor tiene apuntado.
             try:
-                cobrado = sum(max(0, int(c.get("n", 0) or 0)) for c in pendientes if isinstance(c, dict) and c.get("que") in ("venta", "caducada", "taller"))
+                cobrado = sum(max(0, int(c.get("n", 0) or 0)) for c in pendientes if isinstance(c, dict) and c.get("que") in PENDIENTES_COBRO)
             except (TypeError, ValueError):
                 cobrado = 0
             if cobrado:
@@ -1194,8 +1277,9 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         para_el = compat.adaptar_partida(partida, cat)
         try:
             j.contrato = json.loads((fila["contrato"] if "contrato" in fila.keys() else "") or "{}")
-            assert isinstance(j.contrato, dict)
-        except (ValueError, TypeError, AssertionError):
+        except (ValueError, TypeError):
+            j.contrato = {}
+        if not isinstance(j.contrato, dict):
             j.contrato = {}
         mundo_ok = {"version": self.mundo.get("version"), "huella": self.mundo.get("huella"), "igual": j.huella == self.mundo.get("huella")}
         if not mundo_ok["igual"] and cat is not None:         # un juego anterior no mira esta clave
@@ -1335,19 +1419,22 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
                                        "Puedes estar en ella, pero aquí no verás a los demás jugadores ni ellos a ti.") % self.mundo.get("version", "?"))
                 return
             cambio = mapa != j.mapa
-            j.mapa, j.mapa_fuera = mapa, None
             x, y = finito(e.get("x") or 0), finito(e.get("y") or 0)
             rumbo, vel = finito(e.get("r") or 0), max(0.0, min(500.0, finito(e.get("s") or 0)))
+            dt = max(0.0, min(5.0, time.monotonic() - getattr(j, "t_pos", 0.0)))
+            self.seg_mover(j, x, y, cambio)                   # quien aparece de golpe no ataca enseguida (issue 117, A4a)
+            j.mapa, j.mapa_fuera = mapa, None
             if cambio or abs(x - j.x) > 1.0 or abs(y - j.y) > 1.0:
                 j.t_actividad = time.monotonic()               # se ha movido: no está parado
             j.x, j.y = x, y
             j.rumbo, j.vel = rumbo, vel
             j.veh = e.get("v") if e.get("v") in self.mundo["modelos"] else ("utilitario" if e.get("v") else None)
-            j.salud = max(0.0, min(999.0, finito(e.get("sa", j.salud))))
+            self.seg_salud(j, e, dt)                          # bajar, siempre; subir en plena pelea, solo curándose de verdad
             j.dinero = max(0, int(finito(e.get("di", j.dinero))))     # finito: un infinito no deja el estado a medias (1.8.3)
             j.banco = max(0, int(finito(e.get("ba", j.banco))))
             self._cuadrar_saldo(j)
-            j.arma = e.get("ar") if e.get("ar") in self.mundo["armas"] else "punos"
+            j.arma = e.get("ar") if isinstance(e.get("ar"), str) and e.get("ar") in self.mundo["armas"] else "punos"
+            self.seg_ver_arma(j)
             if j.arma == "punos" and isinstance(e.get("ar"), str) and e.get("ar") not in ("", "punos") and self.mundo["armas"]:
                 self._aviso_compat(j, "arma:" + e["ar"][:40], es("El arma que llevas no existe en la versión del juego con la que va este servidor: "
                                    "contra otros jugadores cuenta como ir con las manos."))
@@ -1530,8 +1617,15 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
                 self._aviso(j, es("Ya has cobrado %d encargos de este tipo en la última hora, que es lo que este servidor reconoce: este cuenta "
                                   "contra tu ganancia por hora. Dentro de %d minutos vuelve a reconocerte otro.") % (por_hora, falta))
             return
+        paga = self.seg_encargo_euros(j, min(paga, tope))    # y entre todos los tipos, un tope de euros por hora (issue 117, A3c)
+        if paga <= 0:
+            if ahora - j.t_aviso_encargo > 60:
+                j.t_aviso_encargo = ahora
+                self._aviso(j, es("Ya has cobrado en la última hora todo lo que este servidor reconoce por encargos repetibles: este cuenta contra tu "
+                                  "ganancia por hora."))
+            return
         mios[tipo] = hechos + [ahora]
-        j.fiado.append([ahora, min(paga, tope)])
+        j.fiado.append([ahora, paga])
 
     def _ver_pagos(self, j):
         """Casa cada compra de casa o negocio pendiente con un gasto que se le haya visto al jugador en esos segundos. La
@@ -1573,8 +1667,10 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
                 j.credito += parte
 
     def _m_mision_ok(self, j, m):
-        """Ha completado una misión de su historia: su recompensa queda justificada, una vez."""
-        mi = self.mundo["misiones"].get(m.get("id")) if isinstance(m.get("id"), str) else None
+        """Ha completado una misión de su historia: su recompensa queda justificada, una vez. El servidor no ve jugar la
+        misión: por eso se pagan aparte solo unas pocas por hora, con tiempo entre una y otra, y la paga tiene que aparecer
+        en su juego en ese momento (no queda a cuenta para después). Lo demás cuenta contra la ganancia por hora (issue 117, A3a)."""
+        mi = self.mundo["misiones"].get(ident(m.get("id"))) if isinstance(m.get("id"), str) else None
         if mi is None:
             # No es de la historia: es un encargo repetible que el juego arma al momento (un contrato, un combate del
             # gimnasio, un atraco, un encargo de coche). El juego dice cuánto ha pagado; el servidor, hasta dónde lo cree.
@@ -1584,11 +1680,12 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         if mi["dinero"] <= 0:
             return
         if not mi["repetible"]:
-            if m["id"] in j.misiones_pagadas:
+            if m["id"] in j.misiones_pagadas or j.cuenta is None or j.bot:
                 return
             j.misiones_pagadas.add(m["id"])
             self.alm.poner(j.cuenta, misiones=json.dumps(sorted(j.misiones_pagadas)))
-            j.credito += int(mi["dinero"])
+            if si(self.cfg["economia"]) and self.seg_mision_historia(j, mi):
+                j.fiado.append([time.monotonic(), int(mi["dinero"])])
         else:
             self._encargo(j, m["id"], mi["dinero"])
 
@@ -1753,7 +1850,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
                 if o is not j:
                     self._enviar(o, obj)
         elif canal == "priv":
-            o = self.jugadores.get(m.get("a"))
+            o = self.jugadores.get(ident(m.get("a")))
             if o is not None and o.dentro:
                 self._enviar(o, obj)
         else:
@@ -1792,7 +1889,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
     def _m_ficha(self, j, m):
         """La frase de ficha de un jugador: con «a», leer la de otro; sin ella, poner la propia (vacía, la quita)."""
         if "a" in m:
-            o = self.jugadores.get(m.get("a")) if isinstance(m.get("a"), int) else None
+            o = self.jugadores.get(ident(m.get("a"))) if isinstance(m.get("a"), int) else None
             if o is None or not o.dentro:
                 return self._aviso(j, es("Esa persona ya no está."))
             return self._enviar(j, {"t": "ficha", "de": o.id, "nombre": o.nombre, "texto": o.ficha if si(self.cfg["rol"]) else ""})
@@ -1829,7 +1926,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
                 self.patrulla_ve(j)
 
     def _m_dinero(self, j, m):
-        o = self.jugadores.get(m.get("a"))
+        o = self.jugadores.get(ident(m.get("a")))
         try:
             n = max(1, min(100000, int(m.get("n", 0))))
         except (TypeError, ValueError):
@@ -1851,7 +1948,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
 
     def _m_dar(self, j, m):
         """Dar un arma, munición o un objeto a otro jugador que está al lado."""
-        o = self.jugadores.get(m.get("a"))
+        o = self.jugadores.get(ident(m.get("a")))
         if o is None or not o.dentro or o is j or o.mapa != j.mapa or j.dist(o) > 12:
             return self._aviso(j, es("Esa persona ya no está a tu lado."))
         try:
@@ -1859,17 +1956,23 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         except (TypeError, ValueError):
             return
         clase = m.get("clase") if m.get("clase") in ("arma", "balas", "objeto") else None
-        ident = str(m.get("id", ""))[:40]
-        if clase is None or not ident:
+        cosa = m.get("id")[:40] if isinstance(m.get("id"), str) else ""
+        if clase is None or not cosa:
             return
+        # El servidor no lleva lo que tiene cada uno en la mochila: lo que se da no se puede comprobar. Por eso va con un
+        # límite por minuto, y lo grande queda en el registro (issue 117, A4b).
+        if not self.por_minuto(j, "dar") or (clase == "arma" and not self.por_minuto(j, "dar_arma")):
+            return self._aviso(j, es("Estás dando demasiadas cosas seguidas. Espera un poco."), "error")
+        if clase == "arma" or n >= 100:
+            self.log(tr("%s da a %s: %d de %s (%s).") % (j.nombre, o.nombre, n, cosa, clase))
         cat = self._cat(o)
-        if clase in ("arma", "balas") and cat is not None and ident not in cat["armas"]:
+        if clase in ("arma", "balas") and cat is not None and cosa not in cat["armas"]:
             # El juego del otro es de una versión que no tiene esa arma: no la puede recibir. A quien la daba, su juego ya se
             # la había quitado: se le devuelve, para que no se pierda por el camino.
-            self._enviar(j, {"t": "recibe", "de": j.id, "nombre": es("El servidor, de vuelta"), "clase": clase, "id": ident, "n": n})
+            self._enviar(j, {"t": "recibe", "de": j.id, "nombre": es("El servidor, de vuelta"), "clase": clase, "id": cosa, "n": n})
             return self._aviso(j, es("%s juega con una versión del juego que no tiene esa arma: no la puede recibir, y te la quedas.") % o.nombre, "error")
-        self._enviar(o, {"t": "recibe", "de": j.id, "nombre": j.nombre, "clase": clase, "id": ident, "n": n})
-        self._enviar(j, {"t": "dado", "a": o.id, "nombre": o.nombre, "clase": clase, "id": ident, "n": n})
+        self._enviar(o, {"t": "recibe", "de": j.id, "nombre": j.nombre, "clase": clase, "id": cosa, "n": n})
+        self._enviar(j, {"t": "dado", "a": o.id, "nombre": o.nombre, "clase": clase, "id": cosa, "n": n})
 
     def _m_quien(self, j, m):
         self._enviar(j, {"t": "quien", "e": [dict(o.publico(), mapa=o.mapa, pasivo=o.pasivo, recompensa=self._recompensa(o)) for o in self.jugadores.values() if o.dentro]})
@@ -2128,7 +2231,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
     def _m_veh_mejoras(self, j, m):
         """Las mejoras del vehículo que llevas han cambiado (el taller, el nitro gastado): las apunta el servidor ya, y
         no solo al bajarte, para que un corte o un reinicio no lo deje como estaba (issue 94)."""
-        v = self.vehiculos.get(m.get("id"))
+        v = self.vehiculos.get(ident(m.get("id")))
         mejoras = self._mejoras_de(m.get("mejoras"))
         if v is not None and v["por"] == j.id and j.vid == v["id"] and mejoras is not None:
             v["mejoras"] = mejoras
@@ -2136,7 +2239,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
     def _m_veh_tomar(self, j, m):
         """El jugador se sube a un vehículo de su mundo: desde ahora es de todos, y cualquiera puede quitárselo."""
         modelo = m.get("modelo")
-        if modelo not in self.mundo["modelos"] or j.mapa is None:
+        if not isinstance(modelo, str) or modelo not in self.mundo["modelos"] or j.mapa is None:
             return
         if j.vid is not None and j.vid in self.vehiculos:
             self._soltar_vehiculo(j, self.vehiculos[j.vid])
@@ -2176,13 +2279,13 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             self._quitar_vehiculo(viejo["id"])
 
     def _m_veh_dejar(self, j, m):
-        v = self.vehiculos.get(m.get("id"))
+        v = self.vehiculos.get(ident(m.get("id")))
         if v is not None and v["por"] == j.id:
             self._soltar_vehiculo(j, v, m)
 
     def _m_veh_subir(self, j, m):
         """Subirse a un vehículo aparcado de otro jugador: el primero que lo pide se lo lleva."""
-        v = self.vehiculos.get(m.get("id"))
+        v = self.vehiculos.get(ident(m.get("id")))
         if v is None:
             return self._enviar(j, {"t": "veh_no", "id": m.get("id"), "motivo": es("Ese vehículo ya no está."), "por": "no_esta"})
         if v["por"] is not None and v["por"] != j.id:
@@ -2193,6 +2296,9 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             self._soltar_vehiculo(j, self.vehiculos[j.vid])
         robo = v.get("dueno") not in (None, j.cuenta)
         antes = v.get("dueno")
+        if robo and (not si(self.cfg["pvp"]) or j.pasivo):     # sin combate entre jugadores, nadie roba a nadie (issue 117, A6a)
+            return self._enviar(j, {"t": "veh_no", "id": v["id"], "motivo": (es("En este servidor no se roba a otros jugadores.") if not si(self.cfg["pvp"])
+                                                                           else es("En modo pasivo no puedes llevarte el vehículo de otro.")), "por": "ajeno"})
         if robo and not any(o.dentro and o.cuenta == antes for o in self.jugadores.values()):
             self.alm.dejar_pendiente(antes, {"que": "coche", "nombre": v["nombre"], "por": j.nombre})      # se lo dirá al volver
         v.update(por=j.id, dueno=j.cuenta, t=self.ahora())
@@ -2207,7 +2313,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
 
     def _m_veh_asaltar(self, j, m):
         """Sacar a otro jugador de su vehículo y quedárselo: tiene que ir despacio y tenerlo al lado."""
-        v = self.vehiculos.get(m.get("id"))
+        v = self.vehiculos.get(ident(m.get("id")))
         o = self.jugadores.get(v["por"]) if v is not None else None
         if v is None or o is None or o is j:
             return self._enviar(j, {"t": "veh_no", "id": m.get("id"), "motivo": es("Ese vehículo ya no está."), "por": "no_esta"})
@@ -2227,12 +2333,14 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         self._a_todos({"t": "veh_ocupado", "id": v["id"], "por": j.id, "v": self._veh_publico(v)}, menos=j)
 
     def _m_veh_dano(self, j, m):
-        v = self.vehiculos.get(m.get("id"))
+        v = self.vehiculos.get(ident(m.get("id"))) if isinstance(m.get("id"), int) else None
         if v is None or v["m"] != j.mapa:
             return
         try:
-            n = max(0.0, min(500.0, float(m.get("n", 0))))
+            n = max(0.0, min(500.0, finito(m.get("n", 0))))
         except (TypeError, ValueError):
+            return
+        if v["por"] is None and v.get("dueno") not in (None, j.cuenta) and not self._puede_danar_aparcado(j, v):
             return
         if v["por"] is not None and v["por"] != j.id:           # va alguien dentro: el daño se lo aplica su juego
             o = self.jugadores.get(v["por"])
@@ -2247,9 +2355,19 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         else:
             self._a_todos({"t": "veh_salud", "id": v["id"], "salud": v["salud"]}, mapa=v["m"])
 
+    def _puede_danar_aparcado(self, j, v):
+        """El vehículo aparcado de otro jugador: con pvp en no, en una zona segura, en modo pasivo o desde más lejos de lo que
+        llega el arma de más alcance, no se le hace nada (issue 117, A6a)."""
+        if not si(self.cfg["pvp"]) or j.pasivo or self.a_salvo(j):
+            return False
+        if si(self.cfg["zonas_seguras"]) and any(math.hypot(v["x"] - x, v["y"] - y) <= RADIO_SEGURO for x, y in self.seguras.get(v["m"], ())):
+            return False
+        alcance = max([float(a.get("alcance", 0) or 0) * 1.3 + float(a.get("radio", 0) or 0) for a in self.mundo["armas"].values()] + [40.0])
+        return math.hypot(v["x"] - j.x, v["y"] - j.y) <= alcance + 10.0
+
     def _m_veh_fin(self, j, m):
         """El vehículo deja de existir: lo ha metido en su garaje, lo ha vendido o ha reventado."""
-        v = self.vehiculos.get(m.get("id"))
+        v = self.vehiculos.get(ident(m.get("id")))
         if v is not None and (v["por"] == j.id or (v["por"] is None and v.get("dueno") == j.cuenta)):
             if j.vid == v["id"]:
                 j.vid = None
@@ -2258,7 +2376,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
     # Lo que se puede hacer desde lejos con un vehículo propio que está aparcado: ponerle nombre, que te lo traigan y
     # mandarlo a un garaje. El garaje lo lleva el juego de cada uno; el servidor solo dice que sí y lo quita de la calle.
     def _veh_mio(self, j, m):
-        v = self.vehiculos.get(m.get("id")) if isinstance(m.get("id"), int) else None
+        v = self.vehiculos.get(ident(m.get("id"))) if isinstance(m.get("id"), int) else None
         if v is None or v["por"] is not None or v.get("dueno") != j.cuenta:
             self._enviar(j, {"t": "veh_mio", "que": "no", "id": m.get("id"), "motivo": es("Ese vehículo ya no está aparcado a tu nombre: se lo han llevado, lo han reventado o ha caducado.")})
             return None
@@ -2316,7 +2434,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
 
     def _m_prop_soltar(self, j, m):
         """Vender tu casa o tu negocio al mercado: recuperas una parte y vuelve a estar en venta para cualquiera."""
-        l = self.lugares.get(m.get("lugar"))
+        l = self.lugares.get(ident(m.get("lugar")))
         f = self.alm.propiedad(l["id"]) if l is not None else None
         if f is None or f["cuenta"] != j.cuenta:
             return self._aviso(j, es("Eso no es tuyo."))
@@ -2340,7 +2458,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         """Ceder tu negocio (1.8.2, issue 74): vuelve a estar en venta para cualquiera, sin dinero para nadie, y su gente sigue.
         Al jugador se le dice cuántas horas de verdad fue suyo y si el servidor vio que lo pagaba: con eso, y no con lo que
         diga su juego, se calcula el prestigio. Lo que no se pagó aquí no deja marca."""
-        l = self.lugares.get(m.get("lugar"))
+        l = self.lugares.get(ident(m.get("lugar")))
         f = self.alm.propiedad(l["id"]) if l is not None else None
         if f is None or f["cuenta"] != j.cuenta:
             return self._aviso(j, es("Eso no es tuyo."))
@@ -2358,7 +2476,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
 
     def _m_prop_oferta(self, j, m):
         """Poner tu propiedad en venta para otros jugadores, al precio que tú digas. Con cero, se retira."""
-        l = self.lugares.get(m.get("lugar"))
+        l = self.lugares.get(ident(m.get("lugar")))
         f = self.alm.propiedad(l["id"]) if l is not None else None
         if f is None or f["cuenta"] != j.cuenta:
             return self._aviso(j, es("Eso no es tuyo."))
@@ -2376,7 +2494,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
 
     def _m_prop_adquirir(self, j, m):
         """Comprarle a otro jugador la propiedad que tiene en venta."""
-        l = self.lugares.get(m.get("lugar"))
+        l = self.lugares.get(ident(m.get("lugar")))
         f = self.alm.propiedad(l["id"]) if l is not None else None
         if f is None or f["cuenta"] == j.cuenta or not f["oferta"]:
             return self._aviso(j, es("Eso no está en venta."))
@@ -2449,7 +2567,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
 
     def _m_prop_forzar(self, j, m):
         """Quedarte a la fuerza con el negocio de otro jugador: le pagas lo que diga el servidor, aunque no lo venda."""
-        l = self.lugares.get(m.get("lugar"))
+        l = self.lugares.get(ident(m.get("lugar")))
         f = self.alm.propiedad(l["id"]) if l is not None and l["tipo"] == "negocio" else None
         pct = int(self.cfg["compra_forzosa"])
         if f is None or f["cuenta"] == j.cuenta:
@@ -2480,7 +2598,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
 
     def _m_prop_comprar(self, j, m):
         """Una casa o un negocio solo puede ser de un jugador. El primero que lo compra se lo queda."""
-        l = self.lugares.get(m.get("lugar"))
+        l = self.lugares.get(ident(m.get("lugar")))
         if l is None:
             return
         f = self.alm.propiedad(l["id"])
@@ -2504,7 +2622,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
 
     def _m_robo(self, j, m):
         """Atracar el negocio de otro jugador: hay que aguantar dentro veinte segundos, y al dueño le salta el aviso."""
-        l = self.lugares.get(m.get("lugar"))
+        l = self.lugares.get(ident(m.get("lugar")))
         f = self.alm.propiedad(l["id"]) if l is not None and l["tipo"] == "negocio" else None
         if f is None or f["cuenta"] == j.cuenta:
             return self._aviso(j, es("Este negocio no es de otro jugador."))
@@ -2590,6 +2708,8 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             motivo = es("Acabas de llegar: todavía no puedes atacar a nadie.")
         elif ahora < o.protegido:
             motivo = es("%s acaba de llegar y está protegido unos segundos.") % o.nombre
+        elif not a.bot and self.seg_recien_llegado(a):
+            motivo = es("Acabas de aparecer aquí de golpe: espera un momento antes de atacar.")
         elif self.a_salvo(a):
             motivo = es("Estás en mitad de una escena, dentro de un edificio: no puedes herir a nadie.")
         elif self.a_salvo(o):
@@ -2617,13 +2737,14 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
 
     def _m_ataque(self, j, m):
         """Un disparo o un golpe contra otro jugador. El servidor decide si llega y cuánto quita."""
-        o = self.jugadores.get(m.get("a"))
+        o = self.jugadores.get(ident(m.get("a")))
         if o is None or o is j or (not o.dentro and not o.fantasma):
             return
-        # El arma con la que cuenta el servidor: la que dice el mensaje si su mundo la tiene; si no, la que lleva (que, si
-        # tampoco la conoce, son las manos). De ahí salen el daño, el alcance y la cadencia, iguales para todos, sea cual
-        # sea la versión de quien dispara y de quien recibe. A los demás se les nombra esa, no la que diga el mensaje.
-        cual = m.get("arma") if m.get("arma") in self.mundo["armas"] else j.arma
+        # El arma con la que cuenta el servidor: la que dice el mensaje si es la que lleva (o la llevaba hace un momento) y
+        # su mundo la tiene; si no, la que lleva (que, si tampoco la conoce, son las manos). Así nadie dispara con un arma
+        # que no tiene (issue 117, A4b). De ahí salen el daño, el alcance y la cadencia, iguales para todos, sea cual sea
+        # la versión de quien dispara y de quien recibe. A los demás se les nombra esa, no la que diga el mensaje.
+        cual = self.seg_arma(j, m.get("arma"))
         arma = self.mundo["armas"].get(cual)
         if arma is None:
             return
@@ -2655,17 +2776,18 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         if dentro:
             dano *= 0.5                                        # la chapa para parte
         dano = round(max(1.0, dano), 1)
-        o.salud = max(0.0, o.salud - dano)
+        self.seg_herir(o, dano)                                # la salud la lleva también el servidor (issue 117, A4a)
         self._enviar(j, {"t": "impacto", "a": o.id, "nombre": o.nombre, "dano": dano})
         if o.bot:
             return self.bot_golpeado(o, j)
         if o.dentro:
             self._enviar(o, {"t": "herido", "de": j.id, "nombre": j.nombre, "arma": cual, "dano": dano, "x": round(j.x, 1), "y": round(j.y, 1)})
+            self.seg_caida_propia(o, j)
         elif o.salud <= 0:                                     # se fue en pleno combate y ha caído igual
             self._caida(o, j, ausente=True)
 
     def _m_atropello(self, j, m):
-        o = self.jugadores.get(m.get("a"))
+        o = self.jugadores.get(ident(m.get("a")))
         if o is None or o is j or not o.dentro or j.veh is None or o.veh is not None:
             return
         if self._va_con(o) is not None:                        # va de pasajero, en este vehículo o en otro: no está en la calzada
@@ -2682,15 +2804,16 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         clase = CLASE_ATROPELLO.get(j.veh, "turismo")
         tope, factor = {"pesado": (100.0, 2.0), "furgoneta": (95.0, 1.3), "moto": (60.0, 0.5), "bici": (40.0, 0.3)}.get(clase, (95.0, 1.0))
         dano = round(min(tope, max(5.0, j.vel * 5.0 * factor)), 1)
-        o.salud = max(0.0, o.salud - dano)
+        self.seg_herir(o, dano)
         self._enviar(j, {"t": "impacto", "a": o.id, "nombre": o.nombre, "dano": dano, "atropello": True})
         if o.bot:
             return self.bot_golpeado(o, j)
         self._enviar(o, {"t": "herido", "de": j.id, "nombre": j.nombre, "arma": "atropello", "dano": dano, "x": round(j.x, 1), "y": round(j.y, 1), "clase": clase})
+        self.seg_caida_propia(o, j)
 
     def _m_atraco(self, j, m):
         """Atracar a otro jugador, como a cualquiera de la calle: con un arma en la mano y a su lado."""
-        o = self.jugadores.get(m.get("a"))
+        o = self.jugadores.get(ident(m.get("a")))
         if o is None or o is j or not o.dentro:
             return
         if o.mapa != j.mapa or j.dist(o) > 6 or j.veh or o.veh or self._va_con(o) is not None or self._va_con(j) is not None:
@@ -2714,7 +2837,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
 
     def _m_po_golpe(self, j, m):
         """Le ha dado a un policía de los que persiguen a otro jugador: el golpe llega al juego de ese jugador."""
-        o = self.jugadores.get(m.get("a"))
+        o = self.jugadores.get(ident(m.get("a")))
         if o is None or not o.dentro or o.mapa != j.mapa or o.bot:
             return
         try:
@@ -2725,7 +2848,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
 
     def _m_explosion(self, j, m):
         """Una granada, un cóctel o un cohete de un jugador: alcanza a los demás jugadores que estén dentro del radio."""
-        arma = self.mundo["armas"].get(m.get("arma"))
+        arma = self.mundo["armas"].get(ident(m.get("arma")))
         if arma is None or arma.get("tipo") != "explosivo":
             return
         ahora = time.monotonic()
@@ -2750,16 +2873,22 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
                 continue
             self._marcar_agresion(j, o)
             dano = round(max(1.0, float(arma["dano"]) * (1.0 - 0.6 * d / radio) * (0.5 if (o.veh or self._va_con(o) is not None) else 1.0)), 1)
-            o.salud = max(0.0, o.salud - dano)
+            self.seg_herir(o, dano)
             self._enviar(j, {"t": "impacto", "a": o.id, "nombre": o.nombre, "dano": dano})
             if o.bot:
                 self.bot_golpeado(o, j)
                 continue
             self._enviar(o, {"t": "herido", "de": j.id, "nombre": j.nombre, "arma": m.get("arma"), "dano": dano, "x": round(x, 1), "y": round(y, 1)})
+            self.seg_caida_propia(o, j)
 
     def _m_caido(self, j, m):
         """El juego de quien cae avisa de que ha caído ante otro jugador."""
-        o = self.jugadores.get(m.get("por"))
+        o = self.jugadores.get(ident(m.get("por")))
+        if time.monotonic() - getattr(j, "t_caida_servidor", -1e9) < 8:
+            # El servidor ya le ha dado por caído hace un momento (lleva la cuenta de su salud): su juego avisa de la misma
+            # caída un instante después. No cae dos veces.
+            j.golpeado.clear()
+            return
         if o is None or time.monotonic() - j.golpeado.get(o.id, -999) > 20:
             j.golpeado.clear()
             return
@@ -2775,7 +2904,15 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         texto_extra = ""
         if recompensa > 0:
             self.alm.sumar(caido.cuenta, "recompensa", -recompensa)
-            texto_extra = es(" Cobras además los %d euros que ofrecían por su cabeza.") % recompensa
+            if self.seg_cobra_recompensa(por, caido):
+                texto_extra = es(" Cobras además los %d euros que ofrecían por su cabeza.") % recompensa
+            else:
+                # La recompensa se la puso al caer ante él: quien se venga no cobra. Si no, dos que se turnan para tumbarse
+                # sacarían dinero de la nada (issue 117, A6c). La recompensa se va igual.
+                self.log(tr("%s tumba a %s, que tenía recompensa por haberle tumbado a él: no la cobra.") % (por.nombre, caido.nombre))
+                recompensa = 0
+        if inocente and not self.seg_sube_recompensa(por, caido):
+            inocente = False                                   # al mismo inocente, una vez al día
         if inocente:
             sube = int(self.cfg["recompensa"])
             self.alm.sumar(por.cuenta, "recompensa", sube)
@@ -2792,6 +2929,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             caido.dinero = max(0, caido.dinero - botin)
         caido.golpeado.clear()
         caido.agredio.clear()
+        caido.t_caida = ahora
         self.social_caida(caido, "jugador")                   # queda un eco donde ha caído (1.8.3)
         if caido.id in self.robos:
             self._robo_fin(caido, False, es("Te han tumbado antes de vaciar la caja."))
@@ -2853,6 +2991,9 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             if si(self.cfg["economia"]) and not j.bot:        # su juego lo restará cuando le llegue el aviso
                 j.cobros.append(n)
                 j.t_cobros = time.monotonic()
+                # Lo cobrado se apunta ya en su cuenta, con lo que se paga (la caja, la lonja, la grúa), que se guarda al
+                # momento: si el servidor se cae antes del próximo guardado, no tiene a la vez lo pagado y el dinero (issue 120, B5b).
+                self._guardar_saldo(j)
         self._enviar(j, {"t": "cobro", "n": n, "motivo": motivo})
         return True
 
@@ -2877,7 +3018,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         return bool(tope) and len(self.alm.miembros(banda)) >= tope
 
     def _m_banda_invitar(self, j, m):
-        o = self.jugadores.get(m.get("a"))
+        o = self.jugadores.get(ident(m.get("a")))
         if j.banda is None or j.rango not in ("jefe", "mano"):
             return self._aviso(j, es("Solo el jefe y su mano derecha pueden invitar."))
         if o is None or not o.dentro or o.banda is not None:
@@ -2943,7 +3084,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         self._difundir_territorios()
 
     def _m_banda_expulsar(self, j, m):
-        mi = self.alm.miembro(m.get("cuenta"))
+        mi = self.alm.miembro(ident(m.get("cuenta")))
         if j.banda is None or j.rango != "jefe" or mi is None or mi["banda"] != j.banda or mi["cuenta"] == j.cuenta:
             return self._aviso(j, es("Solo el jefe puede echar a alguien de la banda."))
         self._fuera_de_banda(mi["cuenta"])
@@ -2951,7 +3092,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         self._banda_difundir(j.banda)
 
     def _m_banda_rango(self, j, m):
-        mi = self.alm.miembro(m.get("cuenta"))
+        mi = self.alm.miembro(ident(m.get("cuenta")))
         rango = m.get("rango")
         if j.banda is None or j.rango != "jefe" or mi is None or mi["banda"] != j.banda or mi["cuenta"] == j.cuenta or rango not in RANGOS:
             return self._aviso(j, es("Solo el jefe reparte los rangos."))
@@ -3155,7 +3296,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             self._enviar(o, {"t": "grupo", "lider": lider, "miembros": [{"id": x.id, "nombre": x.nombre} for x in gente]})
 
     def _m_grupo_invitar(self, j, m):
-        o = self.jugadores.get(m.get("a"))
+        o = self.jugadores.get(ident(m.get("a")))
         if o is None or not o.dentro or o is j:
             return
         if j.grupo is not None and j.grupo != j.id:
@@ -3250,7 +3391,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
     def _m_mision_hecha(self, j, m):
         """Quien lleva el grupo ha completado una misión: los que le han ayudado de verdad cobran su parte, una vez por
         misión. Quien se ha quedado en otra cosa no cobra (lo pidieron en el foro tras la 1.8.0)."""
-        mi = self.mundo["misiones"].get(m.get("id"))
+        mi = self.mundo["misiones"].get(ident(m.get("id")))
         if mi is None or j.grupo != j.id:
             return
         parte = mi["dinero"] // 2
@@ -3262,11 +3403,11 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             if not self.ha_ayudado(j, o):
                 self._aviso(o, es("%s ha completado la misión %s. No cobras tu parte: no has ido con el grupo ni has ayudado.") % (j.nombre, mi["titulo"]))
                 continue
-            clave = (j.cuenta, o.cuenta, m.get("id"))
+            clave = (o.cuenta, m.get("id"))                  # una vez por misión y compañero, la lleve quien la lleve (issue 117, A3b)
             if clave in self.ayudas and not mi["repetible"]:
                 self._aviso(o, es("Misión completada: %s. Ya cobraste por ayudar en ella.") % mi["titulo"], "mision_ok")
                 continue
-            self.ayudas.add(clave)
+            self.ayudas[clave] = time.time()
             self._enviar(o, {"t": "paga_mision", "titulo": mi["titulo"], "n": parte, "de": j.nombre})
         self.misiones_grupo.pop(j.id, None)
 
@@ -3349,11 +3490,12 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
         for clave in al_momento:
             self.cfg[clave] = limpio[clave]
         if "admins" in al_momento:                             # quien administra por la lista, lo sabe ya
-            admins = self._nombres("admins")
+            self._admins_al_dia()
+            self.alm.guardar()
             for j in self.jugadores.values():
                 if j.dentro and not j.bot and j.cuenta is not None:
                     fila = self.alm.cuenta(j.cuenta)
-                    j.admin = bool(fila and fila["admin"]) or j.nombre.lower() in admins
+                    j.admin = bool(fila and fila["admin"]) or self._admin_por_lista(fila)
         if "vetados" in al_momento:
             vetados = self._nombres("vetados")
             for j in list(self.jugadores.values()):
@@ -3445,7 +3587,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social):
             self.alm.poner(fila["id"], admin=int(pone))
             self.alm.guardar()
             j = buscar(resto)
-            por_lista = fila["nombre"].lower() in self._nombres("admins")
+            por_lista = self._admin_por_lista(fila)
             if j is not None:
                 j.admin = pone or por_lista
             if not pone and por_lista:
