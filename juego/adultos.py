@@ -125,7 +125,7 @@ class Adultos:
         """Dice cómo vas cuando cambia de nivel. Solo cuando cambia, para no repetir."""
         j = self.j
         nivel = self.nivel_deterioro()
-        if nivel != getattr(j, "nivel_aviso", 0):
+        if nivel != j.nivel_aviso:
             j.nivel_aviso = nivel
             self.decir(AJS.frase("frases_nivel_%d" % nivel))
 
@@ -274,7 +274,7 @@ class Adultos:
         if not j.efectos:
             if self.mez.tono_mundo != base:
                 self.mez.tono_mundo = base
-            if getattr(j, "nivel_aviso", 0):
+            if j.nivel_aviso:
                 self._avisar_deterioro()
             return
         tono = 0.0

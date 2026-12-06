@@ -972,6 +972,8 @@ class VidaProtagonista:
         hoy = sum(1 for x in r["posts"] if isinstance(x, dict) and x.get("dia") == self.dia)
         if hoy >= AJ.entero("publicar_dia"):
             return False, tr("Hoy ya has publicado bastante. Mañana más.")
+        if pu is not None and r["hoy"].get(pu["id"]) == self.dia:     # una vez al día cada una, también fuera del menú (issue 122, B8b)
+            return False, tr("Eso ya lo has publicado hoy. Mañana podrás volver a hacerlo.")
         if pu is not None:
             texto = pu["texto"].replace("{tu}", self.j.nombre).replace("{ciudad}", self.mundo.nombre)
             riesgo, fama, prestigio, extra = _num(pu.get("riesgo"), 0), _num(pu.get("fama"), 0), _num(pu.get("prestigio"), 0), _num(pu.get("seguidores"), 0)

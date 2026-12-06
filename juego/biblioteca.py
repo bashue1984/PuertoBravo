@@ -72,7 +72,9 @@ def configurar(datos):
         if not isinstance(d, dict) or not d.get("id"):
             continue
         caps = [{"titulo": str(c.get("titulo") or ""), "partes": _textos(c.get("partes"))} for c in (d.get("capitulos") or []) if isinstance(c, dict) and _textos(c.get("partes"))]
-        if not caps:
+        if not caps:                     # sin capítulos no se carga: bib_capitulo divide entre su número (issue 122, B8k)
+            from . import registro
+            registro.una_vez("biblioteca", "Libro sin capítulos con texto: no se carga", libro=str(d["id"]))
             continue
         b = {"id": str(d["id"]), "titulo": str(d.get("titulo") or d["id"]), "autor": str(d.get("autor") or ""), "lector": str(d.get("lector") or tr("una voz pausada")),
              "tipo": d.get("tipo") if d.get("tipo") in TIPOS else "audiolibro", "desc": str(d.get("desc") or ""),
