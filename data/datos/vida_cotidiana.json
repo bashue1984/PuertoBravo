@@ -1,5 +1,5 @@
 {
-  "nota": "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1). Desde la 1.8.5 (foro 976), las ventanillas del vehículo (juego/ventanillas.py) y desarmar con los puños (juego/desarme.py).",
+  "nota": "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1). Desde la 1.8.5 (foro 976), las ventanillas del vehículo (juego/ventanillas.py) y desarmar con los puños (juego/desarme.py). Y desde la 1.8.5 (issue 114), votar y ser miembro de mesa en las elecciones (juego/votar.py) e ir al baño (juego/bano.py).",
   "pareja_se_entera": [
     {
       "id": "general",
@@ -243,6 +243,120 @@
       ],
       "frases_espera": [
         "Todavía estás recuperando el equilibrio."
+      ]
+    }
+  ],
+  "votar": [
+    {
+      "id": "general",
+      "abre": 9,
+      "cierra": 20,
+      "mesa_abre": 8,
+      "voto_puntos": 0.6,
+      "voto_prestigio": 1,
+      "mesa_pct": 25,
+      "formacion_horas": 2,
+      "mesa_horas": 10,
+      "mesa_dieta": 65,
+      "mesa_prestigio": 2,
+      "fraude_puntos": 4,
+      "fraude_pillado_pct": 25,
+      "sin_formacion_pillado": 1.6,
+      "fraude_multa": 2000,
+      "fraude_pillado_puntos": 6,
+      "falta_multa": 300,
+      "frases_votas": [
+        "Metes el sobre en la urna. Ya has votado: {n} tiene un voto más, el tuyo."
+      ],
+      "frases_correo": [
+        "Rellenas el voto por correo y lo mandas. Cuenta igual que en la urna: tu voto es para {n}."
+      ],
+      "frases_ya_votado": [
+        "Ya has votado en estas elecciones."
+      ],
+      "frases_mesa_toca": [
+        "Te ha tocado ser {cargo} de una mesa electoral. Antes de la jornada, ve a la formación al ayuntamiento; el día de las elecciones, a tu puesto, a las ocho de la mañana."
+      ],
+      "frases_mesa_no": [
+        "Esta vez no te ha tocado ser miembro de mesa."
+      ],
+      "frases_formacion": [
+        "Dos horas de formación en el ayuntamiento: cómo se abre la mesa, cómo se cuenta y qué se firma. Ya sabes lo que hay que hacer."
+      ],
+      "frases_mesa": [
+        "Pasas el día entero en la mesa: identificar a la gente, tachar nombres, guardar la urna. Al cerrar, contáis los votos y firmáis el acta. Te pagan {euros} euros de dieta."
+      ],
+      "frases_mesa_fraude": [
+        "En el recuento, cuando nadie mira, apuntas unos votos de más para {n}. El acta sale con tu firma."
+      ],
+      "frases_mesa_pillado": [
+        "Un interventor ve cómo apuntas votos de más para {n}. Se anula, te ponen una multa de {euros} euros y sale en todas partes."
+      ],
+      "frases_falta": [
+        "No te presentaste a tu mesa electoral: multa de {euros} euros."
+      ]
+    }
+  ],
+  "bano": [
+    {
+      "id": "general",
+      "horas": 10,
+      "beber_suma": 35,
+      "durmiendo": 0.5,
+      "aviso": 70,
+      "urge": 90,
+      "muestra": 30,
+      "precio_min": 2,
+      "precio_max": 5,
+      "minutos": 5,
+      "accidente_animo": 8,
+      "alivio_animo": 2,
+      "tipos_gratis": [
+        "casa",
+        "casa_pareja",
+        "hotel",
+        "hospital",
+        "gimnasio",
+        "ayuntamiento",
+        "biblioteca",
+        "museo",
+        "estacion",
+        "aeropuerto",
+        "tren",
+        "universidad",
+        "comisaria"
+      ],
+      "tipos_pago": [
+        "bar",
+        "taberna",
+        "comida",
+        "pizzeria",
+        "cine",
+        "casino",
+        "club",
+        "feria",
+        "tienda",
+        "ropa",
+        "concesionario",
+        "estadio"
+      ],
+      "frases_aviso": [
+        "Tienes ganas de ir al baño."
+      ],
+      "frases_urge": [
+        "Necesitas un baño ya. Busca un bar o vuelve a casa."
+      ],
+      "frases_ir": [
+        "Vas al baño. Mucho mejor."
+      ],
+      "frases_ir_pago": [
+        "Pagas {euros} euros del servicio y vas al baño. Mucho mejor."
+      ],
+      "frases_accidente": [
+        "No llegas a tiempo. Se te escapa. Te hace falta una ducha y ropa limpia, y la gente lo nota."
+      ],
+      "frases_sin_ganas": [
+        "Ahora no tienes ganas."
       ]
     }
   ]

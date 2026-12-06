@@ -469,6 +469,8 @@ def opcion_mochila_grande(p, refrescar):
         return []
 
     def comprar():
+        if getattr(j, "mochila_grande", False):                  # el menú sigue abierto: otra pulsación no vuelve a cobrar
+            return p.decir(tr("Ya tienes la mochila grande."), True)
         if p.pagar(AJ.entero("mochila_grande_precio")):
             j.mochila_grande = True
             p.son("menu_ok", cat="interfaz")

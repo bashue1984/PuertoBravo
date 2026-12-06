@@ -1607,8 +1607,8 @@ def valor_despiece(v):
 
 
 def repintar(p, l, v, precio):
-    if not p.pagar_sin_fiar(precio):
-        return None
+    if p.es_mio(v) or not p.pagar_sin_fiar(precio):            # con el menú abierto, otra pulsación no vuelve a cobrar
+        return p.decir(tr("Ese ya está repintado y con papeles a tu nombre."), True) if p.es_mio(v) else None
     cabina = "cabina" in p.tal_maquinas(l)
     p.son("pistola_pintura", cat="interfaz", vol=0.8)
     p.pasar_horas(2)
@@ -1645,11 +1645,11 @@ def despiezar(p, l, v):
 
 
 def preparar_exportar(p, l, v):
-    if not p.pagar_sin_fiar(AJ.entero("exportar_precio")):
-        return None
+    if getattr(v, "listo_exportar", False) or not p.pagar_sin_fiar(AJ.entero("exportar_precio")):     # una vez por coche
+        return p.decir(tr("Ese ya está preparado. Llévalo a la nave de exportación."), True) if getattr(v, "listo_exportar", False) else None
     p.son("carraca", cat="interfaz", vol=0.8)
     p.pasar_horas(2)
-    v.salud = v.salud_max
+    v.salud, v.listo_exportar = v.salud_max, True
     try:
         e = p.exp()
         e["calor"] = max(0.0, float(e.get("calor", 0.0)) - AJ("exportar_quita"))

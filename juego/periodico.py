@@ -486,6 +486,8 @@ class Periodico:
         return AJ.entero("tapar_precio") + AJ.entero("tapar_por_titular") * n
 
     def pe_tapar(self):
+        if self.mcj().get("tapar") == self.dia:                  # ya está pagado por hoy: otra pulsación no vuelve a cobrar
+            return AJ.frase("frases_tapar")
         precio = self.pe_precio_tapar()
         if precio > 0 and not self.pagar(precio):
             return ""
@@ -500,6 +502,8 @@ class Periodico:
         return int(bl.get("precio") or AJ.entero("airear_precio"))
 
     def pe_airear(self, bl):
+        if self.mcj().get("airear") == {"id": bl["id"], "dia": self.dia}:
+            return AJ.frase("frases_airear")
         precio = self.pe_precio_airear(bl)
         if precio > 0 and not self.pagar(precio):
             return ""

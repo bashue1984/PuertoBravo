@@ -397,6 +397,7 @@ SONIDOS = {
         ("carterista_tiron", tr("Un carterista"), tr("Un empujón sordo, el roce rápido de la ropa y unas monedas: entre el gentío, un carterista te ha quitado dinero.")),
     ],
     "casa": [
+        ("cisterna", tr("La cisterna"), tr("Has ido al baño: el pulsador, el agua que baja y la cisterna que se vuelve a llenar.")),
         ("comer", tr("Comer"), tr("Comes algo: recuperas fuerzas.")),
         ("lavadora", tr("La lavadora"), tr("El tambor que gira, el agua que chapotea y el centrifugado que sube: tu ropa se lava, en casa o en la lavandería.")),
         ("perfume", tr("Perfume"), tr("Dos pulsaciones de espray: te echas perfume y la gente te coge más confianza unas horas.")),
@@ -636,6 +637,7 @@ SONIDOS = {
         ("fiesta_cohetes", tr("Cohetes de fiesta"), tr("Un silbido que sube, el estallido y el chisporroteo: empieza una fiesta del calendario.")),
     ],
     "ciudad": [
+        ("urna", tr("El voto en la urna"), tr("Has votado en las elecciones: el sobre que roza la ranura y cae dentro de la urna.")),
         ("estadio_publico", tr("Público del estadio"), tr("El gentío del Estadio Municipal mientras juega el Atlético Bravo: miles de voces, olas de cántico y el bombo a lo lejos. Dentro, de fondo; desde la calle, suena desde el estadio.")),
         ("estadio_canticos", tr("Cánticos de la grada"), tr("La grada canta «¡A-tlé-ti-co!» dos veces, con el bombo en cada golpe: salen los equipos o la afición se viene arriba.")),
         ("silbato_arbitro", tr("Silbato del árbitro"), tr("Dos toques cortos y uno largo, muy agudos: empieza o acaba una parte, o el árbitro pita una falta.")),

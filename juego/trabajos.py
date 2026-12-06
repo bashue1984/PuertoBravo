@@ -19,13 +19,25 @@ def _resto(t):
     """Segundos que quedan, para calcular la propina. Sin límite, o ya pasado, cero."""
     return max(0, t.get("limite") or 0)
 
+MIN_DESTINO = 60.0          # metros, como poco, entre donde estás y el sitio de un encargo
+
+
 class Trabajos:
     def _destino_azar(self, minimo=150, maximo=650, excluir=None, sin_tipos=()):
         x, y = self.pos()
         mias = set(self.j.propiedades)                           # nadie pide una pizza desde una casa tuya donde no vive nadie
         todos = [l for l in self.mundo.lugares.values() if l.tipo not in ("salida", "muelle", "embarcadero") + tuple(sin_tipos) and "xy" not in l.d and l.id not in mias]
         ops = [l for l in todos if minimo <= math.hypot(l.x - x, l.y - y) <= maximo and l is not excluir]
-        return random.choice(ops or todos or list(self.mundo.lugares.values()))
+        lejos = [l for l in todos or list(self.mundo.lugares.values()) if math.hypot(l.x - x, l.y - y) >= MIN_DESTINO and l is not excluir]
+        return random.choice(ops or lejos or todos or list(self.mundo.lugares.values()))
+
+    def hay_destinos(self):
+        """Si en este mapa hay algún sitio lo bastante lejos para un encargo (issue 112: en un mirador con un solo lugar,
+        el cliente subía y bajaba en el mismo sitio cada fotograma y se cobraban cientos de carreras en segundos)."""
+        x, y = self.pos()
+        mias = set(self.j.propiedades)
+        return any(math.hypot(l.x - x, l.y - y) >= MIN_DESTINO for l in self.mundo.lugares.values()
+                   if l.tipo not in ("salida", "muelle", "embarcadero") and "xy" not in l.d and l.id not in mias)
 
     def _dist(self, l):
         """Distancia al lugar, o infinito si está en otro mapa."""
@@ -141,6 +153,9 @@ class Trabajos:
         if tipo == "ambulancia" and not any(l.tipo == "hospital" for l in self.mundo.lugares.values()):
             self.decir(tr("Aquí no hay hospital al que llevar a los heridos."), True)
             return
+        if tipo not in ("mensajeria", "camion") and not self.hay_destinos():
+            self.decir(tr("Aquí no hay calles con clientes: lleva el vehículo a la ciudad para trabajar."), True)
+            return
         if self.trabajo:
             self.terminar_trabajo(None)
         self.trabajo = {"tipo": tipo, "veh": v, "hechas": 0, "ganado": 0, "limite": None}
@@ -150,6 +165,9 @@ class Trabajos:
     def _servicio_nuevo(self):
         t = self.trabajo
         tipo = t["tipo"]
+        if tipo not in ("mensajeria", "camion") and not self.hay_destinos():
+            self.terminar_trabajo(tr("Aquí no hay calles con clientes: se acaba el servicio."))
+            return None
         if tipo == "taxi":
             l = self._destino_azar(80, 350)
             t.update(fase="recoger", lugar=l, limite=None, texto=tr('Taxi: recoge al cliente en {nombre}.').format(nombre=(l.nombre)))
@@ -394,6 +412,9 @@ class Trabajos:
                 self.pas_trabajo(t.get("veh") or j.veh, "taxi")          # el cliente sube por detrás, a la derecha (pasajeros.py)
                 dest = self._destino_azar(200, 700, l)
                 d = math.hypot(dest.x - l.x, dest.y - l.y)
+                if d < MIN_DESTINO or dest.mapa != self.mundo.id:
+                    self.terminar_trabajo(tr("Aquí no hay a dónde llevar al cliente: lleva el taxi a la ciudad para trabajar."))
+                    return
                 t.update(fase="llevar", lugar=dest, limite=35 + d / 7.0, dist=d, texto=tr('Taxi: lleva al cliente a {nombre}.').format(nombre=(dest.nombre)))
                 self.decir(tr('El cliente sube. Quiere ir a {nombre}.').format(nombre=(dest.nombre)))
                 self.gps_a_lugar(dest, auto=True)

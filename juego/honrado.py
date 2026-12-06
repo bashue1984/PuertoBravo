@@ -1165,8 +1165,8 @@ class Honrado:
         f *= self.po_factor("impuestos")                         # lo que ha decidido el ayuntamiento (politica.py)
         casas = [l for l in (self.lugares.get(pid) for pid in j.propiedades) if l is not None and l.tipo == "casa"]
         partes = []
-        if casas:
-            partes.append((tr('luz y agua de {len} {v}').format(len=(len(casas)), v=(tr('vivienda') if len(casas) == 1 else tr('viviendas'))), int(len(casas) * AJ("factura_casa") * f)))
+        luz = [l for l in casas if not self.alquilada(l.id)]    # la luz y el agua de una casa alquilada las paga quien vive en ella (issue 114)
+        partes += [(tr('luz y agua de {len} {v}').format(len=len(luz), v=tr('vivienda') if len(luz) == 1 else tr('viviendas')), int(len(luz) * AJ("factura_casa") * f))] if luz else []
         ibi = int(sum(int(l.get("precio", 0)) for l in casas) * AJ("impuesto_casa") / 10000.0 * f)
         if ibi:
             partes.append((tr("contribución de tus viviendas"), ibi))

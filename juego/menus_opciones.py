@@ -762,6 +762,13 @@ def opciones(app, abrir=True, construir=False):
             si_no("vida_realista", tr("Vida realista: hambre, sed, sueño e higiene"), tr("Hay que comer, beber, dormir y lavarse. Con hambre, con sed o con sueño vas más despacio y apuntas peor, y si los ignoras pierdes salud. "
                   "Se bebe en bares, tiendas y en tu cocina; la ducha, en tu casa o en un hotel. Ir sucio baja el ánimo. La tecla V te dice cómo estás, y Mayúsculas V, solo eso. "
                   "Además de comer fuera o pedir a domicilio, puedes hacer la compra en las tiendas de comida, guardarla en la cocina de tu casa y cocinar: es lo que más alimenta y lo más barato.")),
+            lista_p("ritmo_necesidades", tr("Ritmo del hambre, la sed y el sueño"),
+                    {"suave": tr("suave"), "muy_suave": tr("muy suave"), "realista": tr("realista, al reloj del juego")},
+                    tr("Lo deprisa que suben el hambre, la sed, el sueño, la suciedad y las ganas de ir al baño. Con suave, que es lo de serie, más despacio, y con un día "
+                       "del juego más corto de lo normal no suben más deprisa en tiempo real: realista, pero sin agobiar. Con muy suave, más despacio todavía. Con "
+                       "realista, al ritmo del reloj del juego, como antes: con un día corto, se nota mucho. Dormir repara igual con cualquiera: siete horas."),
+                    depende=D("vida_realista")),
+            *__import__("juego.bano", fromlist=["x"]).opciones(lista_p, D),      # ir al baño (1.8.5, issue 114)
             *__import__("juego.cafeina", fromlist=["x"]).opciones(lista_p, D),      # el café y las bebidas energéticas contra el sueño (1.8.4, foro)
             *__import__("juego.caos", fromlist=["x"]).opciones(lista_p, si_no, D),      # atacar a la gente y destrozar vehículos, con consecuencias (1.8.4, issue 92)
             *__import__("juego.desarme", fromlist=["x"]).opciones(lista_p, D),      # desarmar con los puños (1.8.5, foro 976)
@@ -1018,6 +1025,7 @@ def opciones(app, abrir=True, construir=False):
                        "Política municipal: financiar a un candidato, comprar votos, destapar un escándalo con un secreto, hacer de interventor en el recuento y presionar o "
                        "sobornar a los concejales en el pleno. Con solo noticias, la ciudad cambia igual pero no puedes intervenir. Con no, no hay elecciones ni efectos. "
                        "Presionar con favores y destapar escándalos va con la opción Secretos y favores. En un servidor en línea no hay política municipal.")),
+            *__import__("juego.votar", fromlist=["x"]).opciones(lista_p, D),      # votar y ser miembro de mesa (1.8.5, issue 114)
             si_no("detenidos_banda", tr("Sacar a los tuyos cuando los detienen"),
                   tr("Con sí, que es lo de serie, cuando detienen a uno de tu banda te llega un aviso al móvil con la comisaría, la fianza y el día del traslado a Monteferro. "
                   "En Tu banda, en los tuyos detenidos, decides: pagar la fianza en persona en el mostrador de esa comisaría, mandarle un abogado (el de pago le saca al día "

@@ -221,9 +221,41 @@ def horario_txt(p, l):
     return tr('Abre de {_hora} a {_hora2}').format(_hora=(_hora(abre * 60)), _hora2=(_hora((cierra % 24) * 60))) + (tr(', menos los {join}').format(join=(', '.join(tr(DIAS[x]) for x in cierra_dias))) if cierra_dias else tr(", todos los días")) + "."
 
 
+def horario_propio(p, l):
+    """(abre, cierra, días de cierre) de los sitios que llevan su propio horario aunque los horarios de los locales estén
+    apagados: los museos, el cementerio, la biblioteca, las iglesias y la universidad. None si no es uno de ellos (issue 114:
+    la lista de lugares decía que abrían siempre y luego estaban cerrados de noche)."""
+    if l is None or p.en_servidor:
+        return None
+    from . import biblioteca, iglesias, museos, universidad
+    m = museos.museo(l) if museos.activo(p) else None
+    if m:
+        return m["abre"], m["cierra"], [DIAS.index(m["descanso"])] if m["descanso"] else []
+    if museos.activo(p) and museos.cementerio(l):
+        return museos.CEM.entero("abre"), museos.CEM.entero("cierra"), []
+    if biblioteca.es_biblioteca(p, l):
+        return biblioteca.AJ.entero("abre"), biblioteca.AJ.entero("cierra"), [6] if biblioteca.AJ("cierra_domingo") else []
+    ig = iglesias._POR_LUGAR.get(l.id) if iglesias.activo(p) else None
+    if ig:
+        return int(ig["abre"]), int(ig["cierra"]), [0, 1, 2, 3, 4, 5] if ig.get("solo_domingos") else []
+    if universidad.es_universidad(p, l):
+        return universidad.AJ.entero("abre"), universidad.AJ.entero("cierra"), []
+    return None
+
+
+def _abierto_con(p, h):
+    abre, cierra, cierra_dias = h
+    return dia_semana(p) not in cierra_dias and _en_franja(p.reloj, abre, cierra)
+
+
 def horario_consulta(p, l):
     """El horario de un local para consultarlo desde lejos (F2 en la lista de lugares, issue 44): cuándo abre y si
     ahora está abierto. None si los horarios de los locales están apagados o el sitio abre siempre."""
+    propio = horario_propio(p, l)
+    if propio is not None:
+        abre, cierra, cierra_dias = propio
+        txt = tr('Abre de {_hora} a {_hora2}').format(_hora=_hora(abre * 60), _hora2=_hora((cierra % 24) * 60)) +             (tr(', menos los {join}').format(join=', '.join(tr(DIAS[x]) for x in cierra_dias)) if cierra_dias else tr(", todos los días")) + "."
+        return txt + " " + (tr("Ahora está abierto.") if _abierto_con(p, propio) else tr("Ahora está cerrado."))
     if modo(p) != "todo" or l is None or horario_local(p, l) is None:
         return None
     if l.id in p.j.propiedades:

@@ -379,6 +379,7 @@ def bano(p, interior):
     """El baño: la ducha de siempre, afeitarte, depilarte, las uñas y el maquillaje, mirarte al espejo y la báscula."""
     app = p.app
     ops = [Opcion(tr("Ducharte"), lambda: (app.cerrar(m), interior._ducha()), ayuda=tr("Te deja limpio, como siempre. Con bañera, sube más el ánimo."))]
+    ops += p.sis.bano.opcion_casa(Opcion)                        # ir al baño, con la vida realista (bano.py, issue 114)
     if p.vp_aspecto_activo() and p.vp_puede_barba():
         ops.append(Opcion(tr("Afeitarte"), lambda: app.decir(p.vp_afeitarse(), True), ayuda=tr("Gratis. La barba deja de estar descuidada; si llevas una barba arreglada, te la recortas.")))
     if p.vp_aspecto_activo() and any(V.cuidados_de(t, "casa") for t in V.TIPOS_CUIDADO):

@@ -184,7 +184,7 @@ def opciones_casa(p, l, Menu, Opcion, cerrar):
     extra = p.renta_muebles(l)
     texto = tr('Alquilar la casa amueblada: unos {renta_de} euros al día, {extra} por los muebles').format(renta_de=p.renta_de(l), extra=extra) if extra else         tr('Alquilar la casa: unos {renta_de} euros al día').format(renta_de=(p.renta_de(l)))
     return [Opcion(texto, alquilar,
-                   ayuda=tr('Vive en ella un inquilino que paga cada medianoche, un poco distinto cada día. A veces hay desperfectos que pagas tú, y alguna vez se retrasa un día. Hace falta el garaje vacío, que no viva aquí tu pareja y tener otra casa libre. Se recupera cuando quieras, devolviendo la fianza: {entero} días de renta. Amueblada se alquila por más: cuanto más valen los muebles, más paga, hasta un tope.').format(entero=(AJ.entero('fianza_dias'))))]
+                   ayuda=tr('Vive en ella un inquilino que paga cada medianoche, un poco distinto cada día. A veces hay desperfectos que pagas tú, y alguna vez se retrasa un día. Hace falta el garaje vacío, que no viva aquí tu pareja y tener otra casa libre. Se recupera cuando quieras, devolviendo la fianza: {entero} días de renta. Amueblada se alquila por más: cuanto más valen los muebles, más paga, hasta un tope. Mientras está alquilada, la luz y el agua las paga quien vive en ella; la contribución sigue siendo tuya.').format(entero=(AJ.entero('fianza_dias'))))]
 
 
 def menu_alquilada(p, l, Menu, Opcion, menu_lugar):

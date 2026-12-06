@@ -826,3 +826,30 @@ def _sonidos_ventanillas(S):
     _poner(de, metal, 0.68, 0.35)
     _poner(de, _filtro(r.standard_normal(int(SR * 0.05)), 1500, 7000) * _decae(0.05, 0.01), 0.68, 0.4)
     S["desarme"] = _norm(_bordes(de, 6), 0.6)
+
+
+def _sonidos_votar_bano(S):
+    """Ir al baño y votar (1.8.5, issue 114): la cisterna (el pulsador, el chorro que baja con su remolino y la cisterna que
+    se vuelve a llenar con un siseo) y el voto (el sobre que roza la ranura de la urna y cae sobre los demás). Semillas
+    19504 y 19505."""
+    r = np.random.default_rng(19504)
+    v = np.zeros(int(SR * 3.4))
+    _poner(v, _filtro(r.standard_normal(int(SR * 0.04)), 800, 4000) * _decae(0.04, 0.008), 0.0, 0.5)          # el pulsador
+    tc = _t(1.6)
+    chorro = _filtro(r.standard_normal(len(tc)), 180, 2600) * np.minimum(1.0, tc / 0.08) * np.exp(-tc / 0.9)
+    remolino = _filtro(r.standard_normal(len(tc)), 300, 1100) * (0.5 + 0.5 * np.sin(PI2 * (3.0 + 2.0 * tc) * tc)) * np.exp(-tc / 0.7)
+    _poner(v, chorro / (np.max(np.abs(chorro)) or 1.0), 0.05, 0.75)
+    _poner(v, remolino / (np.max(np.abs(remolino)) or 1.0), 0.15, 0.35)
+    tg = _t(1.5)
+    llenado = _filtro(r.standard_normal(len(tg)), 2500, 7000) * np.minimum(1.0, tg / 0.3) * np.minimum(1.0, (1.5 - tg) / 0.4)
+    _poner(v, llenado / (np.max(np.abs(llenado)) or 1.0), 1.7, 0.2)
+    S["cisterna"] = _norm(_bordes(v, 8), 0.5)
+    r = np.random.default_rng(19505)
+    u = np.zeros(int(SR * 0.9))
+    tr_ = _t(0.25)
+    roce = _filtro(r.standard_normal(len(tr_)), 1800, 6500) * np.sin(np.pi * tr_ / 0.25)
+    _poner(u, roce / (np.max(np.abs(roce)) or 1.0), 0.0, 0.35)
+    caida = _filtro(r.standard_normal(int(SR * 0.12)), 400, 3000) * _decae(0.12, 0.03) + 0.4 * _seno(180, 0.12) * _decae(0.12, 0.04)
+    _poner(u, caida, 0.3, 0.6)
+    _poner(u, _filtro(r.standard_normal(int(SR * 0.3)), 120, 600) * _decae(0.3, 0.08), 0.31, 0.25)         # el hueco de la urna
+    S["urna"] = _norm(_bordes(u, 6), 0.5)

@@ -676,8 +676,9 @@ class Alcaldia:
             return tr("Estás inhabilitad[o|a] para cargos públicos hasta el día {d}.").format(d=yo["inhabilitado"])
         if self.alc_campana(mid):
             return tr("Las listas ya están cerradas: la campaña ha empezado. Prepárate para las próximas.")
-        if self.j.estrellas or self.j.puntos_busqueda > 0 or (hasattr(self, "jus_causa") and self.jus_causa()) or (hasattr(self, "jus_preso") and self.jus_preso()):
-            return tr("Con la policía detrás o con una causa pendiente, el registro no admite tu candidatura.")
+        from .justicia import motivo_candidatura                 # cada motivo por separado (foro 982)
+        if motivo_candidatura(self):
+            return motivo_candidatura(self)
         if hasattr(self, "hon_graves") and (self.hon_graves() or self.hon_peso() > AJ("antecedentes_peso_max")):
             return tr("Tus antecedentes penales no te dejan: espera a que caduquen.")
         r = self.alc_requisitos(mid)
@@ -1945,8 +1946,7 @@ class Alcaldia:
             self._alc_condena(dias)
             self.decir(PO.huecos(AJ.frase("frases_condenado", dias=dias)))
         else:
-            yo["causa"] = None
-            yo["inv"], yo["fase"], yo["delitos"] = 0.0, 0, []
+            yo["causa"], yo["inv"], yo["fase"], yo["delitos"] = None, 0.0, 0, []
             for mid in self.alc_gobernadas():
                 self._alc_tocar(mid, todos=AJ("causa_aprobacion") / 2.0)
             self.decir(PO.huecos(AJ.frase("frases_absuelto")))

@@ -9,12 +9,25 @@ from .menus import Menu, Opcion
 
 
 # ========================================================================= lugares
+def cerrado_hasta(p, l):
+    """Qué misión abre un sitio cerrado hasta completarla (foro 978: no se sabía por qué seguía cerrado)."""
+    m = next((x for x in p.datos["misiones"] if x["id"] == l.get("requiere")), None)
+    if m is None:
+        return ""
+    if not p.cumple_decision(m):
+        return " " + tr("Con lo que has decidido en la historia, este sitio ya no se abrirá para ti.")
+    q = p.lugares.get(m.get("lugar"))
+    if q is None:
+        return " " + tr("Se abre al completar la misión «{titulo}».").format(titulo=m.get("titulo", ""))
+    return " " + tr("Se abre al completar la misión «{titulo}», que se coge en {lugar}.").format(titulo=m.get("titulo", ""), lugar=q.nombre)
+
+
 def lugar(p, l):
     app = p.app
     j = p.j
     if not p.lugar_abierto(l):
         app.son("error")
-        app.decir(tr('{nombre}. Está cerrado: aquí todavía no te conocen.').format(nombre=(l.nombre)), True)
+        app.decir(tr('{nombre}. Está cerrado: aquí todavía no te conocen.').format(nombre=(l.nombre)) + cerrado_hasta(p, l), True)
         return
     if p.entrada_vetada(l):                                      # lo atracaste hace poco: no te abren, o llaman a la policía
         return

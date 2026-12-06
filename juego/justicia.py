@@ -1067,3 +1067,16 @@ class Justicia:
                 return tr("Hay orden de busca contra ti: no fuiste a tu juicio.")
             return tr("Juicio pendiente: el {dia} a las {hora}, en {juzgado}.").format(dia=f, hora=h, juzgado=z)
         return tr("No tienes causas pendientes.")
+
+
+def motivo_candidatura(p):
+    """Por qué el registro no admite tu candidatura a una alcaldía (alcaldia.py), con cada motivo por separado: el foro
+    (mensaje 982) no sabía si era la policía o una causa ya juzgada. Cadena vacía si nada lo impide."""
+    if p.j.estrellas or p.j.puntos_busqueda > 0:
+        return tr("Con la policía detrás, el registro no admite tu candidatura. Espera a que se olvide de ti.")
+    if hasattr(p, "jus_preso") and p.jus_preso():
+        return tr("Desde la cárcel no se puede presentar una candidatura.")
+    c = p.jus_causa() if hasattr(p, "jus_causa") else None
+    if c:
+        return tr("Tienes una causa pendiente en los juzgados, con juicio el día {d}: hasta que acabe, el registro no admite tu candidatura.").format(d=c.get("juicio", "?"))
+    return ""

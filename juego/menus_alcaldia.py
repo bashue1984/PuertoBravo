@@ -79,6 +79,8 @@ def menu_movil(p):
             lista.append(Opcion(tr("Un periodista pregunta por tus sobres"), lambda: menu_periodista(p),
                                 ayuda=tr("Pagarle para que lo guarde, negarlo todo o dejar los sobres para que la investigación se enfríe.")))
         if float(yo.get("inv", 0)) > 0 or yo.get("causa"):
+            if hasattr(p, "jus"):
+                p._alc_revisar_causa()                           # si el juicio ya ha acabado, que no espere a medianoche (foro 982)
             lista.append(Opcion(lambda: tr("La investigación: ") + p.alc_inv_txt(),
                                 ayuda=tr("Sube con cada sobre y con el hilo de tus títeres; baja si lo dejas. Al final, una jueza abre una causa.")))
         c = p.alc_cand()
