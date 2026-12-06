@@ -31,6 +31,7 @@ def _en(cod, codigo):
 
 
 def _huecos(t):
+    t = re.sub(r"\{[hp]:[^{}|]*\|[^{}]*\}", "", t)       # {h:él|ella}: una marca de género que el juego resuelve, no un hueco (familia.huecos)
     return {f for _, f, _, _ in string.Formatter().parse(t) if f is not None}
 
 

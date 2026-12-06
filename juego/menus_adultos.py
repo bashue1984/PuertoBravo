@@ -223,6 +223,8 @@ def vida_social(p, directo=None):
                 app.decir(tr('Ya tienes pareja: {nombre}. Tendrías que romper antes.').format(nombre=(otra['nombre'])), True)
             elif p.hielo_ex(r):
                 app.decir(p.frase_hielo("pedir", pers), True)
+            elif p.sis.esquiva.veto_decir(pid, "pareja"):        # la persona que no se deja conquistar pide más (esquiva.py)
+                pass
             elif r["afinidad"] < 60:
                 app.decir(tr('{nombre} sonríe, pero te dice que aún es pronto. Necesitáis más tiempo juntos.').format(nombre=(pers['nombre'])), True)
             else:
@@ -253,6 +255,8 @@ def vida_social(p, directo=None):
                 return lejos()
             if r["afinidad"] < 55 and j.pareja != pid:
                 app.decir(tr('{nombre} te dice que prefiere ir despacio.').format(nombre=(pers['nombre'])), True)
+                return
+            if p.sis.esquiva.veto_decir(pid, "noche"):           # con ella, solo siendo pareja y tras unos días (esquiva.py)
                 return
             if j.estrellas:
                 app.son("error")
@@ -410,6 +414,7 @@ def vida_social(p, directo=None):
                              ayuda=tr("En mano, como siempre. A domicilio cuesta el envío y se agradece algo menos."))]
             lista += __import__("juego.menus_mente_vida", fromlist=["x"]).opciones_ficha_social(p, pid, pers)      # hablarle de algo y sus gustos (vida_sigue.py)
             lista += __import__("juego.social_foro", fromlist=["x"]).opciones_ficha(p, pid, pers, lambda: mf.refrescar(False))      # que te lleve, su coche y su sueño (1.8.3)
+            lista += p.sis.esquiva.opciones_ficha(pid, pers)       # lo que sabes de la persona que no se deja conquistar (esquiva.py)
             if herida:
                 lista.append(Opcion(tr("Pedirle perdón"), exige(lambda: (encuentros.pedir_perdon(p, pers), mf.refrescar(False))),
                                     ayuda=tr("En persona, una vez al día. Si te escucha, la herida se cierra antes; si no, insistir hoy no sirve.")))
@@ -466,7 +471,7 @@ def vida_social(p, directo=None):
                 from .honrado import AJ as HON
                 comp = p.relacion(pid).get("compromiso", "")
                 if not comp:
-                    lista.append(Opcion(tr("Pedirle que os prometáis"), exige(lambda: (p.hon_comprometerse(pers), mf.refrescar(False))),
+                    lista.append(Opcion(tr("Pedirle que os prometáis"), exige(lambda: (p.sis.esquiva.comprometerse(pid, pers), mf.refrescar(False))),
                                         ayuda=tr("Hace falta que estéis muy unidos y haber tenido bastantes citas. Prometidos, podéis vivir juntos y preparar la boda.")))
                 elif comp == "prometidos":
                     lista.append(Opcion(tr('Casaros: una boda sencilla, {entero} euros').format(entero=(HON.entero('boda_precio'))), exige(lambda: (p.hon_casarse(pers), mf.refrescar(False)), mision=True),

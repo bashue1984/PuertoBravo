@@ -15,13 +15,13 @@ from .rutas_audio import abrir as _abrir_audio      # rutas largas de Windows (P
 # llamándose como antes: sintesis._norm, sintesis._sonidos_caos...
 from .sintesis_base import *  # noqa: F401,F403
 from .sintesis_ciudad import _sonidos_constructor, _sonidos_portatil, _sonidos_golpes_oficios, _sonidos_mundo_cuenta, _sonidos_taller_red, _sonidos_limpieza, _sonidos_defensa, _sonidos_iglesia, _sonidos_ciudad, _sonidos_trabajos_mundo, _sonidos_museo, _sonidos_justicia  # noqa: F401
-from .sintesis_calle import _sonidos_taller, _sonidos_mecanico_mas, _sonidos_tactica, _sonidos_banda, _sonidos_vehiculos_calle, _sonidos_foro_183_policia, _sonidos_investigacion_b, _sonidos_investigacion_a, _sonidos_crimen_memoria, _sonidos_foro_banda, _sonidos_caos, _sonidos_policia_golpes, _sonidos_ventanillas, _sonidos_votar_bano  # noqa: F401
+from .sintesis_calle import _sonidos_taller, _sonidos_mecanico_mas, _sonidos_tactica, _sonidos_banda, _sonidos_vehiculos_calle, _sonidos_foro_183_policia, _sonidos_investigacion_b, _sonidos_investigacion_a, _sonidos_crimen_memoria, _sonidos_foro_banda, _sonidos_caos, _sonidos_policia_golpes, _sonidos_ventanillas, _sonidos_votar_bano, _sonidos_esquiva  # noqa: F401
 from .sintesis_epocas import _sonidos_rocaviva, _sonidos_new_calder  # noqa: F401
 from .sintesis_vida import _sonidos_vida_protagonista, _sonidos_mejoras_foro, _sonidos_igualdad, _sonidos_familia, _sonidos_mascotas, _sonidos_mudanza, _sonidos_familia_peligro, _sonidos_mente_vida, _sonidos_poder, _sonidos_orientacion_183, _sonidos_aliento_motos, _sonidos_foro_183c, _sonidos_foro_183  # noqa: F401
 from .sintesis_social import _sonidos_trucos, _sonidos_acustica, _sonidos_ocio_mesa, _sonidos_servidor_social, _sonidos_social_foro  # noqa: F401
 from .sintesis_ocio import _ocio  # noqa: F401
 
-VERSION_CACHE = 63
+VERSION_CACHE = 64
 
 
 def generar(semilla=7):

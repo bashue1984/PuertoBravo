@@ -444,6 +444,9 @@ class Adultos:
 
     def sumar_afinidad(self, pid, n):
         r = self.relacion(pid)
+        sis = getattr(self, "sis", None)
+        if sis is not None:
+            n = sis.esquiva.afinidad(pid, n)                     # con la persona que no se deja conquistar, todo cuesta más (esquiva.py)
         if n > 0 and self.j.pareja == pid and int(r.get("desconfia_hasta", 0)) > self.dia:
             n = max(1, n // 2)                                   # mientras no se fía de ti, lo que hacéis juntos acerca la mitad (encuentros.py)
         r["afinidad"] = max(0, min(100, r["afinidad"] + n))

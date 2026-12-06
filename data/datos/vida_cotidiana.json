@@ -1,5 +1,5 @@
 {
-  "nota": "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1). Desde la 1.8.5 (foro 976), las ventanillas del vehículo (juego/ventanillas.py) y desarmar con los puños (juego/desarme.py). Y desde la 1.8.5 (issue 114), votar y ser miembro de mesa en las elecciones (juego/votar.py) e ir al baño (juego/bano.py), y lo que publican los tuyos en El Muelle (juego/muelle_gente.py, foro 979).",
+  "nota": "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1). Desde la 1.8.5 (foro 976), las ventanillas del vehículo (juego/ventanillas.py) y desarmar con los puños (juego/desarme.py). Y desde la 1.8.5 (issue 114), votar y ser miembro de mesa en las elecciones (juego/votar.py) e ir al baño (juego/bano.py), y lo que publican los tuyos en El Muelle (juego/muelle_gente.py, foro 979). Y la persona que no se deja conquistar (juego/esquiva.py, foro 999 a 1001): sus números y frases (persona_esquiva; en «sitios», cada sitio como «lugar@desde-hasta»), sus dos fichas, mujer y hombre (perfiles_esquiva, como las personas de adultos.json) y sus escenas (escenas_esquiva: en qué fases sale cada una, de 0 a 3, y lo que suma o resta a su confianza cada reacción, con los días que deja de verse). En sus frases, {quien} es cómo la llamas, {n} su nombre y {h:él|ella} lo que cambia si es hombre o mujer.",
   "pareja_se_entera": [
     {
       "id": "general",
@@ -404,6 +404,559 @@
       ],
       "frases_ya": [
         "Ya has dicho algo en esa publicación."
+      ]
+    }
+  ],
+  "persona_esquiva": [
+    {
+      "id": "general",
+      "aparece_normal": 30,
+      "aparece_dificil": 20,
+      "aparece_muy_dificil": 12,
+      "numero_normal": 45,
+      "numero_dificil": 60,
+      "numero_muy_dificil": 75,
+      "reconoce_pct": 50,
+      "gana_normal": 70,
+      "gana_dificil": 50,
+      "gana_muy_dificil": 35,
+      "pierde_pct": 150,
+      "pareja_normal": 70,
+      "pareja_dificil": 80,
+      "pareja_muy_dificil": 90,
+      "pruebas_normal": 1,
+      "pruebas_dificil": 2,
+      "pruebas_muy_dificil": 3,
+      "noche_normal": 3,
+      "noche_dificil": 6,
+      "noche_muy_dificil": 10,
+      "promesa_normal": 15,
+      "promesa_dificil": 30,
+      "promesa_muy_dificil": 45,
+      "promesa_afinidad": 90,
+      "misiones_1": 10,
+      "dinero_1": 50000,
+      "fama_1": 20,
+      "propiedades_1": 0,
+      "misiones_2": 30,
+      "dinero_2": 300000,
+      "fama_2": 45,
+      "propiedades_2": 3,
+      "misiones_3": 60,
+      "dinero_3": 1000000,
+      "fama_3": 70,
+      "propiedades_3": 6,
+      "afinidad_numero": 10,
+      "aviso_dia": 3,
+      "pista_pct": 50,
+      "fuera_min": 2,
+      "fuera_max": 5,
+      "prueba_pct": 18,
+      "prueba_margen": 30,
+      "prueba_afinidad": 10,
+      "prueba_falla": 12,
+      "pedir_pronto": 10,
+      "sitios": [
+        "mirador@19-23",
+        "casino@21-24",
+        "joyeria_pb@11-14",
+        "museo@11-14",
+        "hotel@20-24",
+        "faro@6-9",
+        "golf@9-12",
+        "galeria_tiro_puesto@17-20"
+      ],
+      "frases_aviso": [
+        "En el puerto se habla de {h:un hombre|una mujer} que llegó hace poco a la ciudad: elegante, con un anillo antiguo de plata y muy pocas ganas de que le hablen. Nadie sabe dónde vive. Dicen que aparece en los sitios caros, y en otros que no lo son tanto, a horas raras."
+      ],
+      "frases_aparece": [
+        "Hay alguien aquí que no encaja: {quien}. No mira a nadie, y todo el mundo {h:le|la} mira."
+      ],
+      "frases_pista": [
+        "Dicen que hoy anda por {lugar}, de {desde} a {hasta}.",
+        "Alguien {h:lo|la} ha visto camino de {lugar}. Suele estar de {desde} a {hasta}."
+      ],
+      "frases_sin_pista": [
+        "Hoy nadie sabe nada de {quien}.",
+        "Hoy no {h:lo|la} ha visto nadie."
+      ],
+      "frases_se_va": [
+        "{Quien} se va sin despedirse.",
+        "{Quien} se levanta. «Hasta otra.» No dice cuándo."
+      ],
+      "frases_nivel_1": [
+        "«No hablo de mí con quien todavía no ha hecho nada en esta ciudad.» Te lo dice sin desprecio, como quien da la hora."
+      ],
+      "frases_nivel_2": [
+        "«Mi número no se lo doy a cualquiera. Cuando esta ciudad sepa quién eres, pregúntamelo otra vez.»"
+      ],
+      "frases_nivel_3": [
+        "«Contigo me río. Pero no me ato a alguien que todavía está empezando.»"
+      ],
+      "frases_numero_pronto": [
+        "«¿Mi número? Ni siquiera sabes mi nombre entero.» {Quien} se va, y tardará en volver."
+      ],
+      "frases_numero_si": [
+        "{Quien} te mira un rato largo. Luego escribe su número en el reverso de una tarjeta de tasador{h:|a}. «{n}. Si llamas para nada, no vuelvo a contestar.» Ya está en tu vida social."
+      ],
+      "frases_reconoce": [
+        "{Quien} te reconoce y, por primera vez, no hace como que no te ha visto."
+      ],
+      "frases_prueba": [
+        "Un mensaje de {n}: «Mañana a las {hora} en {lugar}. Ni antes ni después.»"
+      ],
+      "frases_prueba_ok": [
+        "{n} mira el reloj cuando llegas. «A la hora.» No dice nada más, pero se queda contigo un buen rato."
+      ],
+      "frases_prueba_falla": [
+        "Un mensaje de {n}, a medianoche: «Te esperé. Una vez.»"
+      ],
+      "frases_veto_pareja": [
+        "{n} niega despacio. «Todavía no. Cuando sea que sí, te lo diré yo.»"
+      ],
+      "frases_veto_otra": [
+        "«Tienes a alguien. Yo no comparto, y no me pongo a la cola.»"
+      ],
+      "frases_veto_noche": [
+        "{n} te para con una mano en el pecho. «Despacio. Lo que corre, se rompe.»"
+      ],
+      "frases_veto_promesa": [
+        "«¿Prometernos? Te quiero. Dame tiempo para creérmelo.»"
+      ],
+      "frases_perdida": [
+        "{n} se ha ido de la ciudad. Su número ya no existe. Hay puertas que se cierran una sola vez."
+      ]
+    }
+  ],
+  "perfiles_esquiva": [
+    {
+      "id": "esquiva_m",
+      "nombre": "Vera Lasko",
+      "genero": "m",
+      "edad": 34,
+      "desc": "Tasadora de joyas y relojes antiguos. Llegó al puerto hace poco, del norte, y no cuenta de dónde. Abrigo largo, el pelo recogido, un anillo antiguo de plata que no se quita nunca y una puntería que asusta. Dice exactamente lo que piensa y entiende exactamente lo que dices. Tiene un genio de mil demonios y una lealtad que todavía nadie ha visto.",
+      "casa_nombre": "El piso de Vera",
+      "casa_desc": "Un ático de alquiler sobre el puerto, casi vacío: una mesa de trabajo con lupas y pinzas, un tablero de ajedrez a medias, un baúl cerrado con llave y una ventana enorme a la bahía. Huele a café solo y a metal limpio.",
+      "despedida": "Vera te coloca bien el cuello de la camisa, como quien tasa una pieza. «Mañana te diré lo que vales. Hoy, que no te vayas.» Y no te vas.",
+      "vivienda": "piso_alquiler",
+      "casa_junto": "casa_puerto",
+      "normas": [
+        "visitas",
+        "policia",
+        "madrugada"
+      ],
+      "convivir": "si",
+      "hijos": "dudas",
+      "gustos": [
+        "museo",
+        "teatro",
+        "cena",
+        "concierto"
+      ],
+      "regalo": "reloj",
+      "estilo": "elegante",
+      "ritmo": "lento",
+      "encanta": [
+        "tomar_control",
+        "masaje"
+      ],
+      "curiosidad": [
+        "venda",
+        "dar_control"
+      ],
+      "no_quiere": [
+        "rol_bar",
+        "rol_medico",
+        "striptease"
+      ],
+      "orgullo": 85,
+      "lugar": "joyeria_pb",
+      "desde": 11,
+      "hasta": 20,
+      "libre": "domingo"
+    },
+    {
+      "id": "esquiva_h",
+      "nombre": "Adrián Lasko",
+      "genero": "h",
+      "edad": 36,
+      "desc": "Tasador de joyas y relojes antiguos. Llegó al puerto hace poco, del norte, y no cuenta de dónde. Traje oscuro, un reloj de bolsillo, un anillo antiguo de plata que no se quita nunca y una puntería que asusta. Dice exactamente lo que piensa y entiende exactamente lo que dices. Tiene un genio de mil demonios y una lealtad que todavía nadie ha visto.",
+      "casa_nombre": "El piso de Adrián",
+      "casa_desc": "Un ático de alquiler sobre el puerto, casi vacío: una mesa de trabajo con lupas y pinzas, un tablero de ajedrez a medias, un baúl cerrado con llave y una ventana enorme a la bahía. Huele a café solo y a metal limpio.",
+      "despedida": "Adrián te coloca bien el cuello de la camisa, como quien tasa una pieza. «Mañana te diré lo que vales. Hoy, que no te vayas.» Y no te vas.",
+      "vivienda": "piso_alquiler",
+      "casa_junto": "casa_puerto",
+      "normas": [
+        "visitas",
+        "policia",
+        "madrugada"
+      ],
+      "convivir": "si",
+      "hijos": "dudas",
+      "gustos": [
+        "museo",
+        "teatro",
+        "cena",
+        "concierto"
+      ],
+      "regalo": "reloj",
+      "estilo": "elegante",
+      "ritmo": "lento",
+      "encanta": [
+        "tomar_control",
+        "masaje"
+      ],
+      "curiosidad": [
+        "venda",
+        "dar_control"
+      ],
+      "no_quiere": [
+        "rol_bar",
+        "rol_medico",
+        "striptease"
+      ],
+      "orgullo": 85,
+      "lugar": "joyeria_pb",
+      "desde": 11,
+      "hasta": 20,
+      "libre": "domingo"
+    }
+  ],
+  "escenas_esquiva": [
+    {
+      "id": "mirador_reloj",
+      "fase_min": 0,
+      "fase_max": 1,
+      "texto": "{Quien} mira la bahía con un reloj de bolsillo abierto en la mano, como si esperara a que el sol se pusiera a la hora exacta.",
+      "elecciones": [
+        {
+          "texto": "Decirle la hora",
+          "respuesta": "«Ya la sé. Lo que quiero saber es si el sol también.» No te mira, pero no se va.",
+          "confianza": 4
+        },
+        {
+          "texto": "Quedarte a su lado mirando, sin decir nada",
+          "respuesta": "Pasa un buen rato. Al final cierra el reloj. «Por fin alguien en esta ciudad que sabe estar callado.»",
+          "confianza": 8
+        },
+        {
+          "texto": "Soltarle un piropo",
+          "respuesta": "«¿Eso lo has dicho para mí, o para que lo oiga la gente?» Cierra el reloj de golpe.",
+          "confianza": -10,
+          "dias_fuera": 3
+        },
+        {
+          "texto": "Preguntarle de dónde es",
+          "respuesta": "«De un sitio donde no se pregunta eso.»",
+          "confianza": -5
+        }
+      ]
+    },
+    {
+      "id": "joyeria_lupa",
+      "fase_min": 0,
+      "fase_max": 2,
+      "texto": "En el mostrador de la joyería, {quien} examina un anillo con una lupa de relojero. «Falso», dice en voz alta. El dependiente se pone blanco.",
+      "elecciones": [
+        {
+          "texto": "Preguntarle cómo lo sabe",
+          "respuesta": "Te pasa la lupa sin decir nada y te enseña dónde mirar: la soldadura, el contraste, el brillo que no es. «Ahora ya lo sabes tú también.»",
+          "confianza": 8
+        },
+        {
+          "texto": "Decirle que a ti te parece auténtico",
+          "respuesta": "«Te parece. A mí me consta.»",
+          "confianza": -4
+        },
+        {
+          "texto": "Ofrecerte a comprárselo",
+          "respuesta": "«No estoy en venta, y el anillo tampoco. Es falso, ¿no me has oído?»",
+          "confianza": -8,
+          "dias_fuera": 2
+        }
+      ]
+    },
+    {
+      "id": "casino_fichas",
+      "fase_min": 0,
+      "fase_max": 2,
+      "texto": "En la ruleta del casino, {quien} gana tres veces seguidas, recoge sin prisa y se levanta. Se le quedan unas fichas en el tapete.",
+      "elecciones": [
+        {
+          "texto": "Decirle que está teniendo suerte",
+          "respuesta": "«La suerte es para quien no cuenta.»",
+          "confianza": -3
+        },
+        {
+          "texto": "Recoger las fichas que se ha dejado y dárselas",
+          "respuesta": "Las cuenta delante de ti, una por una. «Están todas.» Se guarda una en tu bolsillo. «Por no quedarte ninguna.»",
+          "confianza": 7
+        },
+        {
+          "texto": "Quedarte con una ficha",
+          "respuesta": "{Quien} cuenta las que le quedan sin mirarte. «Me falta una de cincuenta. A ti te falta algo más que eso.»",
+          "confianza": -15,
+          "dias_fuera": 6
+        }
+      ]
+    },
+    {
+      "id": "tiro_diana",
+      "fase_min": 0,
+      "fase_max": 2,
+      "texto": "En la galería de tiro, {quien} hace un grupo de cinco tiros que cabría en una moneda. Se quita los cascos.",
+      "elecciones": [
+        {
+          "texto": "Pedirle que te enseñe",
+          "respuesta": "Te corrige la postura con dos dedos en el hombro. «Respira. Dispara cuando se acabe el aire, no antes.» Tu siguiente tiro es el mejor del día.",
+          "confianza": 6
+        },
+        {
+          "texto": "Retarle a ver quién tira mejor",
+          "respuesta": "Pierdes, y por mucho. «Pierdes, pero no te escondes. Eso ya es algo.»",
+          "confianza": 5
+        },
+        {
+          "texto": "Decirle que no es normal tirar así de bien",
+          "respuesta": "«¿Normal para quién?» Recoge su funda y se va.",
+          "confianza": -6
+        }
+      ]
+    },
+    {
+      "id": "faro_cafe",
+      "fase_min": 0,
+      "fase_max": 2,
+      "texto": "Al pie del faro viejo, antes de amanecer, {quien} bebe café de un termo, sentad{h:o|a} en una piedra, con el abrigo hasta las orejas.",
+      "elecciones": [
+        {
+          "texto": "Pedirle un poco de café",
+          "respuesta": "Te sirve medio vaso. «Medio. El otro medio, si vuelves.»",
+          "confianza": 3
+        },
+        {
+          "texto": "Decirle que es muy temprano para estar aquí",
+          "respuesta": "«Es temprano para ti.»",
+          "confianza": -2
+        },
+        {
+          "texto": "Sentarte un poco más allá y ver amanecer sin molestar",
+          "respuesta": "Cuando sale el sol, te alarga el termo sin mirarte. No dice nada. No hace falta.",
+          "confianza": 7
+        }
+      ]
+    },
+    {
+      "id": "museo_naufragio",
+      "fase_min": 0,
+      "fase_max": 2,
+      "texto": "En el Museo del Mar, {quien} lleva un buen rato delante del cuadro de un naufragio, con los brazos cruzados.",
+      "elecciones": [
+        {
+          "texto": "Explicarle el cuadro",
+          "respuesta": "«Sé leer. La cartela está ahí.»",
+          "confianza": -4
+        },
+        {
+          "texto": "Preguntarle qué ve en él",
+          "respuesta": "Tarda en contestar. «A uno que se salvó y no sabe qué hacer ahora.» Se va antes de que puedas preguntar quién.",
+          "confianza": 8
+        },
+        {
+          "texto": "Decirle con sinceridad que los museos te aburren",
+          "respuesta": "Se ríe, por primera vez. «Gracias por no fingir. Aquí finge todo el mundo.»",
+          "confianza": 4
+        }
+      ]
+    },
+    {
+      "id": "hotel_ajedrez",
+      "fase_min": 1,
+      "fase_max": 3,
+      "texto": "En el bar del hotel, {quien} juega al ajedrez contra sí mism{h:o|a}. Hay un sitio libre al otro lado del tablero.",
+      "elecciones": [
+        {
+          "texto": "Sentarte y jugar en serio, aunque pierdas",
+          "respuesta": "Pierdes en treinta jugadas. «Has jugado para ganar. Vuelve cuando sepas.» Ya está colocando las piezas otra vez.",
+          "confianza": 8
+        },
+        {
+          "texto": "Sentarte y dejarte ganar",
+          "respuesta": "Lo nota a la cuarta jugada. Tumba su rey. «No me regales nada. Nunca.»",
+          "confianza": -8,
+          "dias_fuera": 2
+        },
+        {
+          "texto": "Mirar la partida sin sentarte",
+          "respuesta": "«O te sientas o te vas. Mirar no es jugar.»",
+          "confianza": 1
+        }
+      ]
+    },
+    {
+      "id": "golf_apuesta",
+      "fase_min": 1,
+      "fase_max": 3,
+      "texto": "En el club de golf, {quien} discute con un socio que le ha llamado «guap{h:o|a}» al pasar. El socio se ríe; {quien}, no.",
+      "elecciones": [
+        {
+          "texto": "Meterte y pararle los pies al socio",
+          "respuesta": "El socio se va mascullando. {Quien} te mira. «Sé defenderme sol{h:o|a}. Pero no está mal saber que no hace falta.»",
+          "confianza": 6
+        },
+        {
+          "texto": "Dejar que lo resuelva {h:él|ella}",
+          "respuesta": "Le dice al socio dos frases, tan bajito que no las oyes. El socio se pone rojo y se va. «Gracias por no salvarme.»",
+          "confianza": 8
+        },
+        {
+          "texto": "Reírte con el socio",
+          "respuesta": "{Quien} te mira como se mira una joya falsa. Se da la vuelta.",
+          "confianza": -12,
+          "dias_fuera": 5
+        }
+      ]
+    },
+    {
+      "id": "lluvia_toldo",
+      "fase_min": 1,
+      "fase_max": 3,
+      "texto": "Empieza a llover con fuerza. {Quien} espera bajo un toldo, sin paraguas, mirando el agua como quien mira una cuenta pendiente.",
+      "elecciones": [
+        {
+          "texto": "Ofrecerle tu chaqueta",
+          "respuesta": "«No tengo frío.» Pero se la pone. «Gracias.»",
+          "confianza": 3
+        },
+        {
+          "texto": "Esperar a su lado bajo el toldo, sin hablar",
+          "respuesta": "Escampa. «Ha sido una buena lluvia», dice, como si la hubierais visto juntos a propósito.",
+          "confianza": 6
+        },
+        {
+          "texto": "Ofrecerte a llevarl{h:o|a} en coche",
+          "respuesta": "«No me subo al coche de nadie.» Lo dice sin enfado. Es una norma.",
+          "confianza": 1
+        }
+      ]
+    },
+    {
+      "id": "palabra_dada",
+      "fase_min": 2,
+      "fase_max": 3,
+      "texto": "{Quien} te ve llegar y no sonríe. «La última vez dijiste «ya nos veremos». Han pasado días.» Lo dice en serio: para {h:él|ella}, «ya nos veremos» es una promesa.",
+      "elecciones": [
+        {
+          "texto": "Admitir que lo dijiste por decir",
+          "respuesta": "«Prefiero eso a una excusa. La próxima vez, no lo digas.»",
+          "confianza": 5
+        },
+        {
+          "texto": "Inventarte una excusa",
+          "respuesta": "Te escucha entera, sin interrumpir. «Mientes mal. Eso es lo único bueno de lo que has dicho.»",
+          "confianza": -10,
+          "dias_fuera": 4
+        },
+        {
+          "texto": "Decirle que a partir de ahora solo dirás lo que vayas a cumplir",
+          "respuesta": "Te mira un rato. «Vale. Te tomo la palabra. Literalmente.»",
+          "confianza": 6
+        }
+      ]
+    },
+    {
+      "id": "llamada_enfado",
+      "fase_min": 2,
+      "fase_max": 3,
+      "texto": "{Quien} discute por teléfono en un idioma que no entiendes, cuelga y se queda mirando la pantalla, con la mandíbula apretada.",
+      "elecciones": [
+        {
+          "texto": "Preguntarle qué ha pasado",
+          "respuesta": "«Nada que te importe.» Una pausa. «Todavía.»",
+          "confianza": -2
+        },
+        {
+          "texto": "Decirle que si necesita algo, sea lo que sea, te lo pida",
+          "respuesta": "«¿Sea lo que sea?» Te mira como si te tasara. «Cuidado con lo que ofreces. Me lo puedo creer.»",
+          "confianza": 6
+        },
+        {
+          "texto": "Hacer una broma para quitarle hierro",
+          "respuesta": "«No tiene gracia.» Y tiene razón: no la tenía.",
+          "confianza": -4
+        }
+      ]
+    },
+    {
+      "id": "el_anillo",
+      "fase_min": 2,
+      "fase_max": 3,
+      "texto": "{Quien} le da vueltas al anillo antiguo de plata, despacio, sin darse cuenta. Lo hace cuando algo le preocupa.",
+      "elecciones": [
+        {
+          "texto": "Preguntarle por el anillo",
+          "respuesta": "Deja de girarlo. «Hay cosas que se cuentan y cosas que se ganan.»",
+          "confianza": -6,
+          "dias_fuera": 2
+        },
+        {
+          "texto": "No preguntar, y decirle que lo gira cuando está nervios{h:o|a}",
+          "respuesta": "Se mira la mano, sorprendid{h:o|a}. «Nadie se había dado cuenta.» Por primera vez, parece que no te lo dice para defenderse.",
+          "confianza": 8
+        },
+        {
+          "texto": "Contarle algo tuyo que no le cuentas a nadie",
+          "respuesta": "Te escucha sin interrumpir. No te cuenta nada a cambio. Pero deja el anillo quieto.",
+          "confianza": 5
+        }
+      ]
+    },
+    {
+      "id": "lo_que_se_dice",
+      "fase_min": 2,
+      "fase_max": 3,
+      "texto": "«Me han contado quién eres y a qué te dedicas.» {Quien} cruza los brazos. «¿Es verdad lo que se dice?»",
+      "elecciones": [
+        {
+          "texto": "Contarle la verdad, con lo bueno y con lo malo",
+          "respuesta": "Te escucha hasta el final. «Ahora ya sé lo que eres. Ya era hora de que me lo dijeras tú y no los demás.»",
+          "confianza": 9
+        },
+        {
+          "texto": "Presumir de lo que has hecho",
+          "respuesta": "«El que presume, lleva la cuenta. Y el que lleva la cuenta, la cobra.»",
+          "confianza": -6
+        },
+        {
+          "texto": "Negarlo todo",
+          "respuesta": "«Vaya. Me habían dicho que eras alguien. No que mentías.»",
+          "confianza": -10,
+          "dias_fuera": 3
+        }
+      ]
+    },
+    {
+      "id": "la_caja",
+      "fase_min": 3,
+      "fase_max": 3,
+      "texto": "{Quien} te da una caja pequeña, envuelta en papel de estraza y atada con un cordel. «Guárdamela hasta mañana. No la abras.»",
+      "elecciones": [
+        {
+          "texto": "Guardarla sin abrirla y devolvérsela al día siguiente",
+          "respuesta": "Al día siguiente se la devuelves. Comprueba el nudo y sonríe por primera vez de verdad. «Estaba vacía. Ahora ya no.»",
+          "confianza": 10
+        },
+        {
+          "texto": "Abrirla",
+          "respuesta": "Está vacía. Cuando se la devuelves, mira el nudo. «Estaba vacía. Ahora tú también.»",
+          "confianza": -20,
+          "dias_fuera": 7
+        },
+        {
+          "texto": "Preguntarle qué hay dentro",
+          "respuesta": "«Si te lo digo, ya no es lo mismo.» Se la guarda otra vez.",
+          "confianza": -3
+        }
       ]
     }
   ]

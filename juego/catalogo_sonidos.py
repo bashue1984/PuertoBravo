@@ -920,6 +920,7 @@ SONIDOS = {
         ("cita", tr("Cita"), tr("Tienes una cita, o un momento de complicidad con tu pareja.")),
         ("regalo", tr("Regalo"), tr("Entregas un regalo: papel de envolver.")),
         ("pareja", tr("Nueva pareja"), tr("Empezáis una relación: dos latidos y un arpegio.")),
+        ("esquiva_aparece", tr("La persona que no se deja conquistar"), tr("Dos pasos firmes y una frase corta de caja de música, en menor: está aquí quien no se deja conquistar, o te acaba de dar su número.")),
         ("noche_juntos", tr("Noche juntos"), tr("Pasáis la noche juntos. La escena se resuelve con un fundido.")),
         ("susurro", tr("Susurro"), tr("Tu pareja te cuenta al oído lo que le gustaría probar, o te propone algo para esta noche.")),
         ("noche_para", tr("Pide parar"), tr("A mitad de una fantasía, tu pareja te pide que paréis: dos notas que bajan y un suspiro.")),

@@ -9,6 +9,7 @@ from .presente_pausa import EstadoPresente
 from .estado_votar import EstadoVotar
 from .estado_bano import EstadoBano
 from .estado_muelle import EstadoMuelle
+from .estado_esquiva import EstadoEsquiva
 from .subsistemas import Estado
 
 
@@ -29,6 +30,7 @@ class Jugador:
         self.votar = EstadoVotar()       # tu voto y la mesa electoral en las elecciones de ahora (votar.py, issue 114)
         self.bano = EstadoBano()         # las ganas de ir al baño (bano.py, issue 114)
         self.muelle = EstadoMuelle()     # lo que has dicho hoy en lo que publican los tuyos (muelle_gente.py, foro 979)
+        self.esquiva = EstadoEsquiva()   # lo tuyo con la persona que no se deja conquistar (esquiva.py, foro 999 a 1001)
         self.deterioro = EstadoDeterioro()  # el último nivel de deterioro que se te ha dicho (estado_deterioro.py, issue 122)
         self.ropa = tr("ropa de calle")
         self.calzado = tr("zapatillas de calle")

@@ -5,6 +5,7 @@ from .i18n import tr
 import os
 from . import ayuda, i18n, packs, rutas
 from .menus import Menu, Opcion
+from . import ayuda_teclas as _ayuda_teclas
 
 
 def _canciones_txt(app):
@@ -292,50 +293,8 @@ def opciones_teclado(app):
 
 
 def ayuda_teclas(app, contexto):
-    grupos = {"pie": ["pie", "general"], "coche": ["coche", "general"], "todo": ["general", "pie", "coche"]}[contexto]
-    titulos = {"general": tr("En cualquier momento"), "pie": tr("A pie"), "coche": tr("Al volante")}
-    from . import teclado
-    ops = [Opcion(tr('Tecla cambiada. {c}.').format(c=(c)), ayuda=tr("Una tecla que has cambiado tú. Se cambia o se restablece en Opciones, Teclado: cambiar las teclas.")) for c in teclado.cambios(app.cfg)]
-    for g in grupos:
-        for tecla, que in ayuda.TECLAS[g]:
-            k = teclado._codigo(tecla)
-            if k is not None and teclado.tecla_de(app.cfg, k) != k:
-                tecla = teclado.nombre(teclado.tecla_de(app.cfg, k)).capitalize()        # la ayuda dice la tecla que has puesto tú
-            ops.append(Opcion(f"{titulos[g]}. {tecla}: {que}.", ayuda=tr("Solo informa: Intro lo vuelve a leer. Las teclas se cambian en Opciones, Teclado: cambiar las teclas.")))
-    from . import mando as mando_                            # los nombres de los botones, con la nomenclatura elegida (1.8.4)
-    if contexto == "todo":                                   # la cabina del tren y del tranvía tiene sus propias teclas
-        ops += [Opcion(tr("En la cabina de un tren o de un tranvía. {tecla}: {que}.").format(tecla=tecla, que=que), ayuda=tr("Solo informa. Estas teclas valen dentro de la cabina y no se cambian."))
-                for tecla, que in ayuda.TECLAS_CABINA]
-    if contexto == "todo":                                       # los juegos del tiempo libre (1.8.0): dentro de cada uno, F1 las dice
-        for g, lista in ayuda.TECLAS_OCIO.items():
-            for tecla, que in lista:
-                ops.append(Opcion(f"{ayuda.TITULOS_OCIO.get(g, g)}. {tecla}: {que}.", ayuda=tr("Dentro de cada juego del tiempo libre, F1 dice sus teclas. Con el mando, la cruceta son las flechas, {a} es Intro y {b}, Escape.").format(a=mando_.boton_txt("a"), b=mando_.boton_txt("b"))))
-    if contexto == "todo":                                       # el juicio y las escenas de la cárcel (1.8.1)
-        ops += [Opcion(tr("En el juicio y en las escenas de la cárcel. {tecla}: {que}.").format(tecla=tecla, que=que),
-                       ayuda=tr("El juez de guardia, el juicio, el ingreso, las peleas, las visitas y la fuga. Dentro, F1 dice estas teclas. La vida en la cárcel es un menú, con sus teclas de siempre."))
-                for tecla, que in ayuda.TECLAS_JUSTICIA]
-    if contexto == "todo":                                       # los juegos de la consola de casa (issue 60)
-        ops += [Opcion(tr("En un juego de la consola. {tecla}: {que}.").format(tecla=tecla, que=que),
-                       ayuda=tr("La consola se compra desde el salón de casa. Dentro de cada juego, F1 dice estas teclas."))
-                for tecla, que in ayuda.TECLAS_CONSOLA]
-    if contexto == "todo":                                       # las ceremonias de la iglesia (1.8.1): la misa, la confesión, la boda...
-        ops += [Opcion(tr("En una ceremonia de la iglesia. {tecla}: {que}.").format(tecla=tecla, que=que),
-                       ayuda=tr("La misa, la confesión, la boda, la procesión, el coro, los bautizos y los funerales. Dentro, F1 dice estas teclas. Con el mando, {a} es Intro y {b}, Escape.").format(a=mando_.boton_txt("a"), b=mando_.boton_txt("b")))
-                for tecla, que in ayuda.TECLAS_CEREMONIA]
-        ops += [Opcion(tr("En un partido, una clase, un examen o un audiolibro. {tecla}: {que}.").format(tecla=tecla, que=que),
-                       ayuda=tr("El fútbol en el estadio o por la radio, las clases y los exámenes de la universidad y los libros de la biblioteca. Dentro, F1 dice estas teclas."))
-                for tecla, que in ayuda.TECLAS_ESCENA]
-        ops += [Opcion(tr("En la mina, el campo y el ferry. {tecla}: {que}.").format(tecla=tecla, que=que),
-                       ayuda=tr("Los turnos de la mina, las faenas del campo y los trabajos del ferry. Dentro, F1 dice las teclas de cada uno."))
-                for tecla, que in ayuda.TECLAS_FAENA]
-        ops += [Opcion(tr("En un turno en el taller. {tecla}: {que}.").format(tecla=tecla, que=que),
-                       ayuda=tr("El oficio de mecánico, tu propio taller, las mejoras que montas tú y las restauraciones. Dentro, F1 dice estas teclas."))
-                for tecla, que in ayuda.TECLAS_TALLER]
-    md = app.mando
-    if md.conectado or contexto == "todo":
-        lineas = [Opcion(t, ayuda=tr("Lo que hace este botón del mando. Los botones se reasignan en Opciones, Mando.")) for t in md.lineas_ayuda({"pie": ("pie", "menu"), "coche": ("coche", "menu"), "todo": ("pie", "coche", "menu")}[contexto])]
-        ops = lineas + ops if md.conectado else ops + lineas
-    app.abrir(Menu(app, tr("Ayuda de teclas y botones"), ops, intro=tr("Recorre la lista con las flechas. Escape para volver")))
+    """La ayuda de teclas y botones, por categorías (ayuda_teclas.py, 1.8.5)."""
+    _ayuda_teclas.abrir(app, contexto)
 
 
 class MenuVolumenes(Menu):

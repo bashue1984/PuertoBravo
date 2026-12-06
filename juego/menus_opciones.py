@@ -2,7 +2,7 @@
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from .i18n import tr
-from . import muelle_gente, packs
+from . import esquiva, muelle_gente, packs
 from .config import OPCIONES
 from .menus import Menu, Opcion
 
@@ -1711,6 +1711,7 @@ def opciones(app, abrir=True, construir=False):
                   tr("Con no, que es lo de serie, en Vida social sale todo el mundo y quien no te atrae es una amistad, para tomar algo o salir. "
                   "Con sí, solo sale quien te atrae según Me atraen: a quien no, ni se le ve, ni te llama ni te invita, aunque ya os conocierais. Tu pareja y quien vive contigo salen siempre. "
                   "A quien no te interese también lo puedes quitar de tu móvil, sea quien sea."), depende=SENTIMENTAL),
+            *esquiva.opciones(lista_p, D, SENTIMENTAL),          # la persona que no se deja conquistar (1.8.5, foro 999 a 1001)
             lista("mi_genero", tr("Soy"), tr("Sirve para saber a quién le puedes gustar: a la gente de la calle y de la pista del club le gustan unos los hombres, otros las mujeres y otros los dos, "
                                              "y en Brava Cita cada perfil dice a quién busca. Si prefieres no decirlo, en la calle le puedes gustar a cualquiera, y en Brava Cita cuenta "
                                              "el de tu protagonista. No cambia quién te atrae a ti: eso es Me atraen."), depende=SENTIMENTAL),

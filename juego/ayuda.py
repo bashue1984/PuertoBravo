@@ -162,6 +162,8 @@ TECLAS_RECORRIDO = [
               "y en cada sección coges lo que pide: Intro o flecha derecha coge uno y flecha izquierda lo devuelve")),
     ("C", tr("en una tienda de comida, qué llevas en la cesta y cuánto suma. Trabajando detrás del mostrador, qué pide el cliente, qué llevas y las tareas pendientes. Con mando, X o Cuadrado")),
     ("F1", tr("dónde estás, qué hace Intro ahí y adónde hay que ir para que te atiendan")),
+    (tr("Re Pág y Av Pág"), tr("repasan los mensajes, como fuera; con Control, al primero y al último, y con Mayúsculas, los de los demás jugadores y del servidor. "
+                               "Desde la 1.8.5")),
     (tr("Escape"), tr("salir. En una tienda de comida, con algo en la cesta, pregunta antes qué haces con ella: pagar, dejarla, llevártela sin pagar o seguir comprando. "
                       "Trabajando detrás del mostrador, primero avisa, y otro Escape seguido termina la jornada")),
 ]

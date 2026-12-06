@@ -853,3 +853,16 @@ def _sonidos_votar_bano(S):
     _poner(u, caida, 0.3, 0.6)
     _poner(u, _filtro(r.standard_normal(int(SR * 0.3)), 120, 600) * _decae(0.3, 0.08), 0.31, 0.25)         # el hueco de la urna
     S["urna"] = _norm(_bordes(u, 6), 0.5)
+
+def _sonidos_esquiva(S):
+    """La persona que no se deja conquistar (esquiva.py, 1.8.5, foro 999 a 1001): dos pasos firmes sobre piedra y una frase
+    corta de caja de música en menor (mi, do, si, y un sol sostenido que se queda en el aire). Semilla 19506."""
+    r = np.random.default_rng(19506)
+    v = np.zeros(int(SR * 2.3))
+    for k, t0 in enumerate((0.0, 0.32)):                         # los pasos: el tacón, seco, y su cola en la piedra
+        golpe = _filtro(r.standard_normal(int(SR * 0.06)), 900, 6000) * _decae(0.06, 0.008) + 0.5 * _seno(230 - 20 * k, 0.06) * _decae(0.06, 0.012)
+        _poner(v, golpe, t0, 0.55 - 0.1 * k)
+    for f, t0, d in ((659.3, 0.62, 0.7), (523.3, 0.86, 0.7), (493.9, 1.1, 0.7), (415.3, 1.34, 0.95)):
+        nota = _seno(f, d) * _decae(d, 0.28) + 0.35 * _seno(f * 2.01, d) * _decae(d, 0.12) + 0.12 * _seno(f * 3.98, d) * _decae(d, 0.05)
+        _poner(v, nota, t0, 0.32)
+    S["esquiva_aparece"] = _norm(_bordes(v, 8), 0.5)

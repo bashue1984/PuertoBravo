@@ -142,6 +142,8 @@ LOGROS = [
     ("de_sol_a_sol", tr("De sol a sol"), tr("Cumple un turno entero en la mina, un jornal en el campo, vende una cosecha de tu parcela y haz una travesía de marinero o de patrón."),
      lambda p: p.j.stats.get("mina_turnos", 0) >= 1 and p.j.stats.get("jornales_campo", 0) >= 1 and p.j.stats.get("cosecha_vendida", 0) > 0
      and (p.j.stats.get("travesias_marinero", 0) + p.j.stats.get("travesias_patron", 0)) >= 1),
+    ("esquiva_numero", tr("Su número"), tr("Consigue que te dé su número quien no se lo da a nadie."), lambda p: p.j.stats.get("esquiva_numero", 0) >= 1),
+    ("esquiva_boda", tr("Lo imposible"), tr("Cásate con quien no se deja conquistar."), lambda p: p.j.stats.get("esquiva_boda", 0) >= 1),
 ]
 
 
