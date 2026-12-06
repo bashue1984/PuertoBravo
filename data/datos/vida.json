@@ -251,6 +251,8 @@
     {"id": "paga_bomberos", "nombre": "Trabajo de bombero: parte fija de cada incendio apagado", "precio": 90},
     {"id": "paga_grua", "nombre": "Trabajo de grúa: parte fija de cada coche entregado", "precio": 110},
     {"id": "paga_paqueteria", "nombre": "Trabajo de paquetería: parte fija de cada paquete", "precio": 15},
+    {"id": "paga_camion_min", "nombre": "Trabajo de transportista: lo menos por carga a la localidad vecina", "precio": 300},
+    {"id": "paga_camion_max", "nombre": "Trabajo de transportista: lo más por carga a la localidad vecina; un 35 por ciento más por cada localidad de por medio", "precio": 450},
     {"id": "paga_pizza", "nombre": "Reparto de pizzas: parte fija de cada entrega", "precio": 20},
     {"id": "propina_reparto", "nombre": "Reparto de pizzas: propina por completar el reparto", "precio": 60},
     {"id": "boleto_loteria", "nombre": "Lotería: precio de un boleto", "precio": 10},

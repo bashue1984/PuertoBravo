@@ -104,3 +104,8 @@ class EstadoNegocios(Estado):
     CAMPOS = (("plantilla", "nv_plantilla", {}),      # {id del negocio: [{"n", "g", "turno", "animo"}]}
               ("especialidad", "nv_especialidad", {}),
               ("faltan", "nv_faltan", {}))
+
+
+class EstadoMundoAbierto(Estado):
+    """j.mundo_abierto (mundo_abierto.py): las localidades que ya se han abierto."""
+    CAMPOS = (("abiertas", "ma_abiertas", []),)

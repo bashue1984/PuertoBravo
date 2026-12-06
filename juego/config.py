@@ -213,6 +213,9 @@ POR_DEFECTO = {
     "mercado_vivo": True,          # vender mucho de lo mismo baja su precio, y la bolsa nota tus compras (mercado_vivo.py)
     "bolsa_ritmo": "normal",       # cuánto se mueve la bolsa: normal | tranquila | loca (mercado_vivo.py)
     "negocios_vida": True,         # plantilla con nombres, especialidad y nivel de barrio (negocios_vida.py)
+    "mundo_se_abre": False,        # algunas localidades se abren al cumplir algo (1.8.5, mundo_abierto.py)
+    "autoguardado_minutos": "no",  # guardar sola cada tanto: no | 10 | 20 | 30 (mundo_abierto.py)
+    "mientras_no_estabas": False,  # al volver tras días, tus negocios han dado algo (mundo_abierto.py)
     "ritmo_necesidades": "suave",  # lo deprisa que suben el hambre, la sed y el sueño: suave | muy_suave | realista (necesidades.py)
     "ventanillas_amortiguar": "normal",   # con ellas subidas, la calle se oye: no | poco | normal | mucho
     "desarmar": "normal",          # con los puños, la E le quita el arma a quien te ataca: normal | facil | dificil | no (desarme.py)
@@ -626,6 +629,7 @@ OPCIONES = {
     "ritmo_experiencia": ["normal", "lento", "rapido"],
     "desgaste_armas": ["suave", "realista", "no"],
     "bolsa_ritmo": ["normal", "tranquila", "loca"],
+    "autoguardado_minutos": ["no", "10", "20", "30"],
     "asaltos_sede": ["raros", "normales", "frecuentes", "no"],
     "desarmar": ["normal", "facil", "dificil", "no"],
     "atracos_noche": ["no", "a_veces", "a_menudo"],

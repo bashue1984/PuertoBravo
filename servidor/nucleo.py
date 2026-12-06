@@ -3288,6 +3288,17 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
         partes = ([(tr("%d día") if d == 1 else tr("%d días")) % d] if d else []) + ([(tr("%d hora") if h == 1 else tr("%d horas")) % h] if h else [])
         return ", ".join(partes + [(tr("%d minuto") if m == 1 else tr("%d minutos")) % m])
 
+    def _auditar(self, quien, que, resto):
+        """Apunta una orden de administración en auditoria.txt, en la carpeta de datos: fecha, quién, la orden y a qué. Sin
+        contraseñas ni claves: las órdenes no las llevan. Si no se puede escribir, no para nada."""
+        try:
+            ruta = os.path.join(self.cfg["datos"], "auditoria.txt")
+            with open(ruta, "a", encoding="utf-8") as fa:
+                linea = (time.strftime("%Y-%m-%d %H:%M:%S"), str(quien), str(que), str(resto)[:120].replace(chr(10), " "))
+                fa.write(chr(9).join(linea) + chr(10))
+        except (OSError, KeyError, TypeError):
+            pass
+
     def orden(self, texto, quien="consola"):
         """Órdenes de administración: desde la consola del servidor, desde el panel, o desde el chat con una barra delante."""
         partes = texto.strip().split(None, 1)
@@ -3300,6 +3311,8 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
             return next((j for j in dentro if j.nombre.lower() == nombre.lower()), None)
         if quien != "consola" and que not in ("ayuda", "?", "jugadores", "estado"):
             self.log(tr("%s da la orden %s.") % (quien, que))
+        if que not in ("ayuda", "?", "jugadores", "estado"):
+            self._auditar(quien, que, resto)                    # quién, qué y cuándo, en auditoria.txt (1.8.5)
         if que in ("ayuda", "?"):
             if quien != "consola":                              # por el chat, corto: se oye, no se lee
                 return tr("Órdenes: ") + ", ".join(self.orden_dicha(o) for o, _ in self.AYUDA_ORDENES) + "."

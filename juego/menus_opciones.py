@@ -1683,6 +1683,7 @@ def opciones(app, abrir=True, construir=False):
         Opcion(tr("Personas e inteligencia artificial"), lambda: __import__("juego.menus_charla", fromlist=["x"]).opciones_ia(app),
                ayuda=tr("Cómo contestan las personas de la calle cuando les escribes lo que quieres: con el motor del juego o con una inteligencia artificial.")),
         seccion(tr("Partidas guardadas"), [
+            *__import__("juego.mundo_abierto", fromlist=["x"]).opciones(lista_p, si_no),      # el mundo que se abre, guardar cada poco y mientras no estabas (1.8.5)
             si_no("guardado_por_ranura", tr("Cada partida en su ranura, con su guardado automático y el rápido"),
                   tr("Con sí, que es como viene, cada partida es la de su ranura: el guardado automático, el rápido y el de un cierre inesperado van a la ranura de la partida que juegas, "
                   "y nunca pisan la de otro personaje. Una partida nueva toma la primera ranura libre al guardarse. Antes de escribir encima, lo que había queda como copia anterior, "

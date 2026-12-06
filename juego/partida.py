@@ -733,6 +733,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         fecha = d.get("momento")
         # si hace días que no juegas, al volver se te recuerda por dónde ibas
         self.resumen_pendiente = isinstance(fecha, (int, float)) and time.time() - fecha > 2 * 86400
+        self.sis.mundo_abierto.al_cargar(fecha if isinstance(fecha, (int, float)) else None)      # tus negocios, mientras no estabas (mundo_abierto.py)
         self.mundo = self.mapas.get(self.j.mapa) or self.app.mundo
         self.j.mapa = self.mundo.id
         __import__("juego.gente", fromlist=["x"]).EPOCA[0] = __import__("juego.epocas", fromlist=["x"]).actual(self)      # las bandas de la época donde estás (epocas.py, 1.8.4)
@@ -902,9 +903,10 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
 
     def cambiar_mapa(self, mapa_id, x, y, rumbo=None, texto=None):
         j = self.j
-        if not self.mapa_jugable(mapa_id):                           # una expansión que solo se juega sin conexión (enlinea.py)
+        cerrada = self.sis.mundo_abierto.cerrada(mapa_id)            # el mundo que se abre poco a poco (mundo_abierto.py, 1.8.5)
+        if not self.mapa_jugable(mapa_id) or cerrada:                # o una expansión que solo se juega sin conexión (enlinea.py)
             self.app.son("error")
-            self.decir(self.aviso_sin_conexion(mapa_id))
+            self.decir(cerrada or self.aviso_sin_conexion(mapa_id))
             return
         if self.trabajo and self.trabajo["tipo"] == "limpieza":      # la limpieza del agua: zarpar hacia la zona no la acaba (limpieza.py)
             if self.trabajo.get("fase") != "zarpar":

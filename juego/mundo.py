@@ -231,7 +231,8 @@ SECCIONES_VIDA_COTIDIANA = ("pareja_se_entera", "cafeina", "venta_casa", "ventan
 SECCIONES_EVOLUCION = ("joyas_puestas", "arsenal_banda", "taller_modelos", "modelos_taller", "mejoras_taller", "ascensos_banda", "intereses_banco",
                        "avisos_juego", "retos_semana", "apagones",      # y los avisos, los retos y los apagones (avisos_juego.py y apagones.py)
                        "sedes_mapa", "seguridad_privada", "niveles_seguridad",      # las sedes, la seguridad
-                       "habilidades_mas", "talentos", "mascotas_mas", "desgaste", "mercado_vivo", "negocios_vida", "especialidades_negocio")      # y la tanda de la vida de la banda en el mapa (sedes_banda.py)
+                       "habilidades_mas", "talentos", "mascotas_mas", "desgaste", "mercado_vivo", "negocios_vida", "especialidades_negocio",      # la vida
+                       "mundo_abierto", "aperturas")                    # y el mundo que se abre (mundo_abierto.py) de la banda en el mapa (sedes_banda.py)
 # El trato con tus inquilinos (inquilinos.json, 1.8.4, foro): los números y las frases, las formas de ser, los perfiles y
 # los sucesos al llamar a la puerta de una casa tuya alquilada (inquilinos_trato.py)
 SECCIONES_INQUILINOS = ("inquilinos_trato", "personalidades_inquilino", "perfiles_inquilino", "sucesos_inquilino")
@@ -769,7 +770,8 @@ def cargar_datos(con_mods=True, traducir=True):
             except (OSError, ValueError) as e:
                 d["errores_mods"].append(f"{nombre}: {e}")
                 continue
-            problema = problema_de_forma(mod, nombre, secciones_mod)     # un JSON válido con otra forma no tira la carga (issue 122, B8g)
+            problema = problema_de_forma(mod, nombre, secciones_mod) or __import__("juego.mundo_abierto", fromlist=["x"]).problema_mod(
+                mod, nombre, nombres, __import__("juego").VERSION)       # la forma (issue 122, B8g) y su ficha: requiere, incompatible, juego_min (1.8.5)
             if problema:
                 d["errores_mods"].append(problema)
                 continue
@@ -933,6 +935,8 @@ def configurar_modulos(d):
     from . import habilidades_mas, negocios_vida, mascotas_mas, desgaste, mercado_vivo      # noqa: F401
     habilidades_mas.configurar(d)                              # los talentos (1.8.5)
     negocios_vida.configurar(d)                                # las especialidades de los negocios (1.8.5)
+    from . import mundo_abierto
+    mundo_abierto.configurar(d)                                # lo que abre cada localidad (1.8.5)
     from . import golpes_oficios                               # noqa: F401  (golpes, oficios y encargos, 1.8.3: sus módulos apuntan sus ajustes al cargarse)
     from . import joyeria                                      # noqa: F401  (la joyería, 1.8.4: apunta sus ajustes al cargarse)
     from . import constructor                                  # noqa: F401  (el modo constructor, 1.8.4, issue 91: apunta sus ajustes al cargarse)

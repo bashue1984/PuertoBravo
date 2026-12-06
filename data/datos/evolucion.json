@@ -795,5 +795,45 @@
       "multa": 300,
       "desc": "Da bastante más, pero a veces hay jaleo de madrugada y multa."
     }
+  ],
+  "mundo_abierto": [
+    {
+      "id": "general",
+      "fuera_dias_max": 3,
+      "fuera_pct": 50,
+      "fuera_horas_min": 48,
+      "frases_cerrada": [
+        "Aún no puedes ir a {mapa}: {falta}."
+      ],
+      "frases_abierta": [
+        "Se ha abierto {mapa}: ya puedes ir."
+      ],
+      "frases_fuera": [
+        "Mientras no estabas, tus negocios han dado {euros} euros."
+      ]
+    }
+  ],
+  "aperturas": [
+    {
+      "id": "isla_tortuga",
+      "mapa": "isla_tortuga",
+      "requiere": "barco",
+      "n": 1,
+      "texto": "hace falta tener un barco"
+    },
+    {
+      "id": "plataforma",
+      "mapa": "plataforma",
+      "requiere": "misiones",
+      "n": 15,
+      "texto": "hace falta haber completado {n} misiones"
+    },
+    {
+      "id": "san_lucero",
+      "mapa": "san_lucero",
+      "requiere": "dinero",
+      "n": 20000,
+      "texto": "hace falta tener {n} euros"
+    }
   ]
 }

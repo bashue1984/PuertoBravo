@@ -247,7 +247,7 @@ class Trabajos:
             l = random.choice(ops or list(m.lugares.values()))
             saltos = self.saltos_por_tierra(self.mundo.id, m.id) or 1
             camino = tr("es la localidad vecina") if saltos == 1 else tr('hay que cruzar {v} {v2} por el camino').format(v=(saltos - 1), v2=(tr('localidad') if saltos == 2 else tr('localidades')))
-            t.update(lugar=l, limite=None, texto=tr('Transporte: lleva la carga a {nombre}, en {nombre2}, sin bajarte del camión.').format(nombre=(l.nombre), nombre2=(m.nombre)))
+            t.update(lugar=l, limite=None, saltos=saltos, texto=tr('Transporte: lleva la carga a {nombre}, en {nombre2}, sin bajarte del camión.').format(nombre=(l.nombre), nombre2=(m.nombre)))
             self.gps_a_lugar(l, auto=True, callar=True)
             if not t.get("explicado"):                           # la primera vez de cada turno, cómo va esto de principio a fin
                 t["explicado"] = True
@@ -496,7 +496,8 @@ class Trabajos:
             l = t["lugar"]
             if self._parado_en(l):
                 self.son("puerta_coche")
-                self._cobrar(random.randint(350, 600), tr('Carga entregada en {nombre}').format(nombre=(l.nombre)))
+                self._cobrar(int(random.randint(int(self.precio("paga_camion_min", 300)), int(self.precio("paga_camion_max", 450))) * (1 + 0.35 * (int(t.get("saltos", 1)) - 1))),
+                             tr('Carga entregada en {nombre}').format(nombre=(l.nombre)))      # más lejos, más paga (tarifas, 1.8.5)
                 self._servicio_nuevo()
         elif tipo == "bomberos" and self.cfg["bomberos_manguera"]:
             # El fuego sigue hasta que lo apagas tú con la manguera, la X: antes bastaba con pararse al lado (foro, 1.8.3)

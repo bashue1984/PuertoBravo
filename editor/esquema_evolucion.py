@@ -4,7 +4,7 @@ modelos (taller_modelos.py: números, modelos y mejoras), los que esperan un asc
 banco (banco_intereses.py)."""
 from juego.i18n import tr
 from juego import (apagones, arsenal_banda, ascensos, avisos_juego, banco_intereses, desgaste, habilidades_mas, joyas_puestas, mascotas_mas, mercado_vivo,
-                   negocios_vida, sedes_banda, seguridad_privada, taller_modelos)
+                   mundo_abierto, negocios_vida, sedes_banda, seguridad_privada, taller_modelos)
 
 
 def c(k, e, t="texto", ayuda="", **kw):
@@ -116,6 +116,8 @@ _NUMEROS["negocios_vida"] = {
     "especialidad_nivel": (tr("Nivel del negocio para especializarlo"), "", 1, 10), "barrio_abandonado": (tr("Lo que dan los negocios en un barrio abandonado, por ciento"), "", 1, 200),
     "barrio_humilde": (tr("En uno humilde"), "", 1, 200), "barrio_prospero": (tr("En uno próspero"), "", 1, 300),
     "rival_pct": (tr("Probabilidad de que vuelva como rival quien echas"), _PCT, 0, 100), "rival_lealtad": (tr("Si su lealtad no pasa de"), "", 0, 100)}
+_NUMEROS["mundo_abierto"] = {"fuera_dias_max": (tr("Días que cuentan mientras no estabas, como mucho"), "", 0, 30),
+                             "fuera_pct": (tr("Lo que dan tus negocios esos días, por ciento"), _PCT, 0, 100), "fuera_horas_min": (tr("Horas sin jugar para que cuente"), "", 1, 1000)}
 _LISTAS = {
     "ranuras": tr("Los sitios del cuerpo, uno por línea, como id=cómo se dice: mano_derecha=en la mano derecha."),
     "clases": tr("Dónde va cada clase de joya, una por línea, como clase=sitios: anillo=mano_derecha,mano_izquierda."),
@@ -129,7 +131,7 @@ _LISTAS = {
 }
 _MODULOS = {"joyas_puestas": joyas_puestas, "arsenal_banda": arsenal_banda, "taller_modelos": taller_modelos, "ascensos_banda": ascensos, "intereses_banco": banco_intereses,
             "avisos_juego": avisos_juego, "apagones": apagones, "sedes_mapa": sedes_banda, "seguridad_privada": seguridad_privada,
-            "habilidades_mas": habilidades_mas, "mascotas_mas": mascotas_mas, "desgaste": desgaste, "mercado_vivo": mercado_vivo, "negocios_vida": negocios_vida}
+            "habilidades_mas": habilidades_mas, "mascotas_mas": mascotas_mas, "desgaste": desgaste, "mercado_vivo": mercado_vivo, "negocios_vida": negocios_vida, "mundo_abierto": mundo_abierto}
 _TITULOS = {"joyas_puestas": tr("Las joyas que llevas puestas y tu elegancia"), "arsenal_banda": tr("El armero de tu banda"),
             "taller_modelos": tr("El taller de armas por modelos: números y frases"), "ascensos_banda": tr("Los que esperan un ascenso"),
             "intereses_banco": tr("Los intereses del banco"), "avisos_juego": tr("Los avisos, el parte de la noche y los retos: números y frases"),
@@ -137,7 +139,7 @@ _TITULOS = {"joyas_puestas": tr("Las joyas que llevas puestas y tu elegancia"), 
             "seguridad_privada": tr("La seguridad contratada y los almacenes: números y frases"),
             "habilidades_mas": tr("Los niveles con nombre y el ritmo de la experiencia"), "mascotas_mas": tr("Más con tu perro, y un gato en casa"),
             "desgaste": tr("Armas que se ensucian y averías"), "mercado_vivo": tr("El mercado que nota lo que vendes"),
-            "negocios_vida": tr("Tus negocios: plantilla, barrio y rivales")}
+            "negocios_vida": tr("Tus negocios: plantilla, barrio y rivales"), "mundo_abierto": tr("El mundo que se abre y mientras no estabas")}
 
 
 def _campos(seccion):
@@ -185,6 +187,10 @@ ESQUEMAS["especialidad_negocio"] = {"titulo": tr("Especialidad de un negocio"), 
     c("sin_prestigio_pct", tr("Lo que da de más sin ese prestigio"), "entero", minimo=-100, maximo=500, defecto=0),
     c("lealtad_dia", tr("Lealtad que gana el barrio cada día"), "decimal", minimo=0, maximo=10, defecto=0),
     c("jaleo_pct", tr("Probabilidad de jaleo cada día"), "decimal", _PCT, minimo=0, maximo=100, defecto=0), c("multa", tr("Multa por el jaleo"), "entero", minimo=0, maximo=100000, defecto=0)]}
+ESQUEMAS["apertura"] = {"titulo": tr("Lo que abre una localidad"), "resumen": lambda d: d.get("mapa", "?"), "campos": [
+    c("id", tr("Identificador"), req=True), c("mapa", tr("La localidad"), "ref", ref="mapa", req=True),
+    c("requiere", tr("Lo que hace falta"), "opcion", ops=[("barco", tr("tener un barco")), ("misiones", tr("misiones completadas")), ("dinero", tr("dinero ahorrado"))], req=True),
+    c("n", tr("Cuántas misiones o cuánto dinero"), "entero", minimo=0, maximo=100000000, defecto=1), c("texto", tr("Cómo se dice lo que falta"), ayuda=tr("Hueco: {n}."))]}
 SECCIONES = [("joyas_puestas", _TITULOS["joyas_puestas"], "ajuste_joyas_puestas"),
              ("arsenal_banda", _TITULOS["arsenal_banda"], "ajuste_arsenal_banda"),
              ("taller_modelos", _TITULOS["taller_modelos"], "ajuste_taller_modelos"),
@@ -201,7 +207,8 @@ SECCIONES = [("joyas_puestas", _TITULOS["joyas_puestas"], "ajuste_joyas_puestas"
              ("habilidades_mas", _TITULOS["habilidades_mas"], "ajuste_habilidades_mas"), ("talentos", tr("Los talentos de las habilidades"), "talento"),
              ("mascotas_mas", _TITULOS["mascotas_mas"], "ajuste_mascotas_mas"), ("desgaste", _TITULOS["desgaste"], "ajuste_desgaste"),
              ("mercado_vivo", _TITULOS["mercado_vivo"], "ajuste_mercado_vivo"), ("negocios_vida", _TITULOS["negocios_vida"], "ajuste_negocios_vida"),
-             ("especialidades_negocio", tr("Las especialidades de los negocios"), "especialidad_negocio")]
+             ("especialidades_negocio", tr("Las especialidades de los negocios"), "especialidad_negocio"),
+             ("mundo_abierto", _TITULOS["mundo_abierto"], "ajuste_mundo_abierto"), ("aperturas", tr("Lo que abre cada localidad"), "apertura")]
 
 
 def aplicar(esquemas, secciones):
