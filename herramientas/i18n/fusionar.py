@@ -2,7 +2,7 @@
 
     python herramientas\\i18n\\fusionar.py                 inglés: de traduccion\\en\\hechos al catálogo
     python herramientas\\i18n\\fusionar.py --idioma fr
-    python herramientas\\i18n\\fusionar.py --instalar      además copia el catálogo a data\\idiomas\\<idioma>.json
+    python herramientas\\i18n\\fusionar.py --instalar      además copia el catálogo a data\\idiomas\\<idioma>\\textos.json
 
 Comprueba, de cada texto: que esté; que tenga exactamente los mismos huecos ({nombre}, %s...); que conserve los espacios
 del principio y del final; que no queden marcas de género del español ([o|a]); y que no sea una copia sin traducir de una

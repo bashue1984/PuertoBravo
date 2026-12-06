@@ -3,7 +3,8 @@ CONTRIBUTING.md y en el README.
 
 1. Partida no gana clases base: lo nuevo es un subsistema (p.sis.<nombre>), no otro mixin.
 2. Jugador no gana atributos sueltos: lo que guarda una mecánica nueva va en un Estado (j.<nombre>).
-3. Ningún archivo de juego/ pasa de 2000 líneas; los que ya pasaban no crecen.
+3. Ningún archivo de juego/ ni de servidor/ pasa de 2000 líneas; los que ya pasaban no crecen. Y ninguna línea es más
+   larga que la más larga de hoy en cada carpeta.
 4. Los subsistemas y los eventos están bien apuntados.
 
 Si una de estas pruebas falla por algo nuevo, no se cambia la lista de aquí: se hace como dice la norma."""
@@ -54,16 +55,25 @@ ATRIBUTOS_JUGADOR = {
     "bolsa_golpes", "caza", "caza_hechos", "arma_guardada", "baul_epoca", "ocio", "stats",
 }
 
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # las rutas, desde aquí: valen se lance desde donde se lance
+CARPETAS = ("juego", "servidor")
+
 MAX_LINEAS = 2000
-# Los archivos de juego/ que ya pasaban de MAX_LINEAS, con las líneas que tenían: no pueden crecer. Al partirlos, se bajan.
+# Los archivos que ya pasaban de MAX_LINEAS, con las líneas que tenían: no pueden crecer. Al partirlos, se bajan.
+# No se suben para hacer sitio: un arreglo en uno de estos archivos se hace sacando antes algo a otro módulo.
 GRANDES = {
-    "partida.py": 3107,
-    "enlinea.py": 2777,
-    "alcaldia.py": 2326,
-    "constructor.py": 2047,
-    "menus_taller.py": 2017,
-    "honrado.py": 2015,
+    "juego/partida.py": 3107,
+    "juego/enlinea.py": 2777,
+    "juego/alcaldia.py": 2326,
+    "juego/constructor.py": 2047,
+    "juego/menus_taller.py": 2017,
+    "juego/honrado.py": 2015,
+    "servidor/nucleo.py": 3575,
 }
+
+# La línea más larga de cada carpeta al poner la norma (issue 126, D4): no se pasa. Una línea muy larga es otra forma de
+# meter más en un archivo sin que lo vea el tope de líneas.
+MAX_ANCHO = {"juego": 1213, "servidor": 236}
 
 
 def test_partida_no_gana_clases_base():
@@ -96,23 +106,42 @@ def test_los_estados_del_jugador_se_guardan_y_se_leen():
     assert otro.a_dict() == d
 
 
+def _archivos(carpeta):
+    rutas = sorted(glob.glob(os.path.join(RAIZ, carpeta, "*.py")))
+    assert rutas, f"No hay archivos en {carpeta}/: la prueba no miraría nada"
+    return [(f"{carpeta}/{os.path.basename(r)}", r) for r in rutas]
+
+
 def test_ningun_archivo_crece_de_la_cuenta():
     malos = []
-    for ruta in sorted(glob.glob(os.path.join("juego", "*.py"))):
-        nombre = os.path.basename(ruta)
-        with open(ruta, encoding="utf-8") as f:
-            n = sum(1 for _ in f)
-        tope = GRANDES.get(nombre, MAX_LINEAS)
-        if n > tope:
-            malos.append(f"{nombre}: {n} líneas, tope {tope}")
+    for carpeta in CARPETAS:
+        for nombre, ruta in _archivos(carpeta):
+            with open(ruta, encoding="utf-8") as f:
+                n = sum(1 for _ in f)
+            tope = GRANDES.get(nombre, MAX_LINEAS)
+            if n > tope:
+                malos.append(f"{nombre}: {n} líneas, tope {tope}")
     assert not malos, ("Archivos demasiado grandes: " + "; ".join(malos)
                        + ". Pártelos por responsabilidad con herramientas/partir_modulo.py.")
+
+
+def test_ninguna_linea_pasa_del_ancho_de_hoy():
+    malos = []
+    for carpeta in CARPETAS:
+        for nombre, ruta in _archivos(carpeta):
+            with open(ruta, encoding="utf-8") as f:
+                for i, linea in enumerate(f, 1):
+                    ancho = len(linea.rstrip("\r\n"))
+                    if ancho > MAX_ANCHO[carpeta]:
+                        malos.append(f"{nombre}:{i} ({ancho} caracteres)")
+    assert not malos, (f"Líneas más largas que el tope de su carpeta {MAX_ANCHO}: " + "; ".join(malos)
+                       + ". Pártelas, o saca los textos a los datos.")
 
 
 def test_los_grandes_de_la_lista_siguen_existiendo_y_pasando_del_tope():
     # Si uno se parte y baja de MAX_LINEAS, se quita de GRANDES; si baja algo, se baja su tope: así no vuelve a crecer.
     for nombre, tope in GRANDES.items():
-        ruta = os.path.join("juego", nombre)
+        ruta = os.path.join(RAIZ, nombre)
         assert os.path.exists(ruta), nombre
         with open(ruta, encoding="utf-8") as f:
             n = sum(1 for _ in f)
@@ -132,7 +161,7 @@ def test_los_subsistemas_estan_en_cada_partida(robot):
 def test_los_eventos_que_se_emiten_estan_explicados():
     doc = eventos.__doc__
     usados = set()
-    for ruta in glob.glob(os.path.join("juego", "*.py")):
+    for _, ruta in _archivos("juego"):
         with open(ruta, encoding="utf-8") as f:
             usados |= set(re.findall(r"eventos\.emitir\(\"(\w+)\"", f.read()))
     assert usados, "No se emite ningún evento"

@@ -109,10 +109,12 @@ Trò chơi tự cập nhật từ ngay bên trong menu Tùy chọn. Bạn có th
 
 ## 2. Dành cho lập trình viên
 
+> **Bản tóm tắt.** Chương này chỉ là bản tóm tắt cho người chơi và để bắt đầu; nó chưa đầy đủ và không phải lúc nào cũng được cập nhật. Tài liệu chuẩn cho lập trình viên (kiến trúc, dữ liệu, tùy chọn, bản dịch, máy chủ, kiểm thử) là chương dành cho lập trình viên bằng [tiếng Tây Ban Nha](README.md) hoặc [tiếng Anh](README_en.md), cùng với [AGENTS.md](AGENTS.md) và [docs/arquitectura.md](docs/arquitectura.md).
+
 ### Yêu cầu môi trường
 
 - Windows 10 hoặc 11 (64-bit).
-- Python 3.13 trở lên. Dự án được phát triển chính với Python 3.15.
+- Python 3.15.
 
 ### Các bước khởi đầu
 

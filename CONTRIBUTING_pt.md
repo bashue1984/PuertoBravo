@@ -2,6 +2,8 @@
 
 Estas são as orientações de contribuição do autor, traduzidas do [original em espanhol](CONTRIBUTING.md).
 
+> **Resumo.** Esta tradução é um resumo: faltam, por exemplo, as regras dos truques, de `tr()` e do gênero dos textos, e a norma de arquitetura. Para programar, a referência é o [original em espanhol](CONTRIBUTING.md), o capítulo para desenvolvedores do README em [espanhol](README.md) ou [inglês](README_en.md) e o [AGENTS.md](AGENTS.md).
+
 Obrigado por querer ajudar. Não é preciso saber programar: neste momento, a maior necessidade é de sons.
 
 ## Sons: a ajuda mais valiosa
@@ -33,7 +35,7 @@ Abra uma issue e anexe a pasta compactada da sessão em que ocorreu a falha. Ela
 
 - Python 3.15. `entorno.bat` cria o ambiente e `python -m pytest pruebas` executa os testes, que devem continuar passando.
 - A acessibilidade é obrigatória: tudo que for novo precisa ser falado, ter seu som e funcionar apenas com teclado.
-- Toda mudança percebida pelo jogador deve ser registrada em `data\docs\novedades.html` e no manual. As guias atuais têm o código do idioma no nome, como `novedades_es.html`.
+- Toda mudança percebida pelo jogador deve ser registrada nas novidades, `data\docs\novedades_<idioma>.html` (`novedades_es.html`, `novedades_en.html`...), e no manual.
 - Dados do jogador não devem aparecer no registro: use `registro.privado()` ou `registro.ocultar()`.
 - O README explica a estrutura, a compilação e a publicação.
 

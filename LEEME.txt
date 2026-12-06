@@ -18,8 +18,9 @@ EL MANUAL
   Cada guía está también en inglés: las que acaban en _en.
 
 EL IDIOMA
-  El juego va en el idioma de Windows: en español si es cualquier variante del español, y si no,
-  en inglés. Se puede elegir en Opciones, en la primera línea, Idioma. También está en vietnamita.
+  El juego va en el idioma de Windows si lo tiene, y si no, en inglés. Está en siete idiomas: español,
+  inglés, vietnamita, portugués de Brasil, ruso, polaco y chino simplificado. Se puede elegir en Opciones,
+  en la primera línea, Idioma.
 
 PARA JUGAR CON AMIGOS
   Dentro del juego, abre el móvil con M y entra en Jugar con amigos. Tu propio juego abre

@@ -1,7 +1,7 @@
 """Genera en la carpeta data todo lo que el juego crearía al arrancar por primera vez
 y pone al día la documentación que sale del propio código.
 
-- data/sonidos: un archivo WAV por cada efecto de sonido que falte.
+- data/sonidos: un archivo FLAC por cada efecto de sonido que falte.
 - data/radio: un archivo WAV por cada emisora de serie que falte.
 - data/musica: las piezas de música de ambiente que falten, una carpeta por situación.
 - data/docs/cambiar_sonidos_<idioma>.html: la guía para cambiar sonidos, con la lista completa.

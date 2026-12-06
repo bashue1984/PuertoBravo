@@ -4,7 +4,7 @@ rem Abre el panel del servidor en linea de Puerto Bravo: una ventana para arranc
 cd /d "%~dp0"
 if not exist ".venv\Scripts\pythonw.exe" (
     echo No existe el entorno. Ejecuta primero entorno.bat
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 start "" ".venv\Scripts\pythonw.exe" servidor_panel.py

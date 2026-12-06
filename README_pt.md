@@ -115,10 +115,12 @@ O jogo se atualiza a partir de suas próprias opções. Você pode escolher de o
 
 ## 2. Para desenvolvedores
 
+> **Resumo.** Este capítulo é um resumo para quem joga e para começar. Não está completo nem sempre atualizado: a referência para desenvolver (arquitetura, dados, opções, traduções, servidor, testes) é o capítulo para desenvolvedores em [espanhol](README.md) ou em [inglês](README_en.md), junto com [AGENTS.md](AGENTS.md) e [docs/arquitectura.md](docs/arquitectura.md).
+
 ### Requisitos
 
 - Windows 10 ou 11.
-- Python 3.13 ou posterior. É desenvolvido com Python 3.15.
+- Python 3.15.
 
 ### Primeiros passos
 

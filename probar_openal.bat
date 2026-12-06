@@ -6,4 +6,4 @@ echo.
 .venv\Scripts\python.exe herramientas\probar_openal.py
 echo.
 echo El resultado queda guardado en adjuntos\prueba_openal.txt
-pause
+if not defined PUERTOBRAVO_SIN_PAUSA pause
