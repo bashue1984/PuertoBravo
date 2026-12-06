@@ -348,7 +348,7 @@ def travesia(p, linea, sentido):
         p.pasar_horas(minutos / 60.0)
         p.ferry_llegar(linea, sentido)
 
-    if not p.cfg["viajes_trayecto"] or (p.app.pruebas and not getattr(p.app, "viajes_en_pruebas", False)):
+    if not p.cfg["viajes_trayecto"]:
         p.son("ferry_bocina", cat="interfaz", vol=0.6)
         return llegar()
     c = Travesia(p, tr("Ferry {barco} hacia {dest}").format(barco=barco, dest=nombre_dest), al_acabar=llegar, al_salir=llegar)

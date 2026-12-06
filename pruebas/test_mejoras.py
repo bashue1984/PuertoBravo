@@ -518,13 +518,10 @@ def test_viajes_en_taxi_y_autobus_con_trayecto(robot):
     j.dinero = 500
     destino = max(p.mundo.lugares.values(), key=lambda l: __import__("math").hypot(l.x - j.x, l.y - j.y))
     llegadas = []
-    # en las demás pruebas, y con la opción apagada, se llega al momento, como siempre
-    viajar(app, 30, lambda: llegadas.append("ya"), destino="un sitio")
-    assert llegadas == ["ya"] and app.pila[-1] is p
-    app.viajes_en_pruebas = True
+    # con la opción apagada, se llega al momento, como siempre
     app.cfg["viajes_trayecto"] = False
     viajar(app, 30, lambda: llegadas.append("ya"), destino="un sitio")
-    assert llegadas == ["ya", "ya"]
+    assert llegadas == ["ya"] and app.pila[-1] is p
     app.cfg["viajes_trayecto"] = True
     # con trayecto: se oye el viaje, dura lo que dura y luego llegas
     sonidos = []
@@ -560,7 +557,6 @@ def test_viajes_en_taxi_y_autobus_con_trayecto(robot):
     dinero = j.dinero
     robot.tecla(pygame.K_RETURN)
     assert "El taxi te deja en" in robot.dicho() and j.dinero <= 500 and dinero == j.dinero
-    app.viajes_en_pruebas = False
 
 
 def test_mejoras_de_vehiculos(robot):

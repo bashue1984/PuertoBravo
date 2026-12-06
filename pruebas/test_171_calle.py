@@ -11,13 +11,6 @@ from juego.entidades import Persona
 from juego.menus import Dialogo, Menu
 
 
-@pytest.fixture
-def datos_de_serie():
-    """Deja los números y las frases de la calle como vienen en los datos, por si una prueba los ha cambiado."""
-    yield
-    M.cargar_datos()
-
-
 def _empezar(robot, **opciones):
     """Una partida nueva con la calle vacía y sin nada que estorbe: ni sucesos, ni patrullas, ni ambulancias, salvo que la prueba los pida."""
     p = robot.nueva_partida()

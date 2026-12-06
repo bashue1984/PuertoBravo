@@ -4,6 +4,7 @@ import random
 
 import pygame
 
+import ayudas
 from juego import menus_juego
 from juego.menus import Dialogo, Menu
 
@@ -301,6 +302,7 @@ def test_mono_ampliado(robot):
 
 def test_helicoptero_y_helipuertos(robot):
     p = robot.nueva_partida()
+    ayudas.camino_corto(robot.app)              # sin vuelo real ni trayecto (de serie, se prueban en test_171_vuelo y test_transporte)
     j = p.j
     h = p.lugares["helipuerto_pb"]
     x, y, d = p.mundo.plaza_junto_a(h)
@@ -310,9 +312,12 @@ def test_helicoptero_y_helipuertos(robot):
     assert j.veh is v and not p.modo_asistido()
     v.rumbo = 0.0
     y0 = v.y
-    robot.frames(150, mantener=(pygame.K_UP,))
+    debajo = set()
+    for _ in range(150):
+        robot.frames(1, mantener=(pygame.K_UP,))
+        debajo.add(p.mundo.superficie(v.x, v.y))
     assert v.y > y0 + 80 and v.salud == v.salud_max          # vuela por encima de los edificios sin chocar
-    assert p.mundo.superficie(v.x, v.y) == "pared" or True
+    assert "pared" in debajo
     # sobre un edificio no se puede bajar
     v.x, v.y, v.vel = 45.0, 45.0 + 90 * 3, 0.0
     assert p.mundo.superficie(v.x, v.y) == "pared"

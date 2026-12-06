@@ -190,21 +190,17 @@ def test_disparar_sin_herir_a_nadie_no_sube_la_busqueda_de_dos(robot):
 
 # ------------------------------------------------------------------ foro: lo que vuela
 def test_en_un_helicoptero_en_tierra_el_gps_dice_que_despegues(robot):
-    robot.app.vuelo_en_pruebas = True
-    try:
-        p = _partida(robot, vuelo_real=True)
-        x, y = p.pos()
-        v = p.crear_vehiculo("helicoptero", x + 4, y, 1, None, "Colibrí de prueba")
-        p._subir(v, False, callar=True)
-        l = next(l for l in p.mundo.lugares.values() if l.tipo == "hospital")
-        p.gps_a_lugar(l, callar=True)
-        clave, texto = p._instruccion()
-        assert clave == "tierra" and "despega" in texto and "gira" not in texto
-        v.fase = "crucero"
-        clave, texto = p._instruccion()
-        assert clave[0] == "aire" and "en línea recta" in texto
-    finally:
-        robot.app.vuelo_en_pruebas = False
+    p = _partida(robot, vuelo_real=True)
+    x, y = p.pos()
+    v = p.crear_vehiculo("helicoptero", x + 4, y, 1, None, "Colibrí de prueba")
+    p._subir(v, False, callar=True)
+    l = next(l for l in p.mundo.lugares.values() if l.tipo == "hospital")
+    p.gps_a_lugar(l, callar=True)
+    clave, texto = p._instruccion()
+    assert clave == "tierra" and "despega" in texto and "gira" not in texto
+    v.fase = "crucero"
+    clave, texto = p._instruccion()
+    assert clave[0] == "aire" and "en línea recta" in texto
 
 
 def test_el_taller_no_pone_neumaticos_a_un_helicoptero(robot):

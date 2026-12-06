@@ -205,7 +205,11 @@ def test_avioneta(robot):
     a = p.crear_vehiculo("avioneta", j.x, j.y, 0, None)
     p._subir(a, False, callar=True)
     robot.frames(5)
-    assert j.veh is a and a.canal is not None and a.canal.nombre == "motor_avioneta" and app.mez.altura > 0
+    assert j.veh is a and a.canal is not None and a.canal.nombre == "motor_avioneta" and app.mez.altura == 0.0   # en la pista
+    p.vuelo_prep(a)                                                       # con el vuelo real (de serie), ya en el aire
+    a.fase, a.alt = "vuelo", 80.0
+    robot.frames(3)
+    assert app.mez.altura > 0
 
 
 def test_sonidos_nuevos_en_todos_los_packs():

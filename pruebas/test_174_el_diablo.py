@@ -139,7 +139,10 @@ def test_cada_mod_de_serie_esta_en_la_compilacion_y_en_su_comprobacion():
     sys.path.insert(0, os.path.join(RAIZ, "herramientas"))
     import comprobar_limpio
     bat = open(os.path.join(RAIZ, "compilar.bat"), encoding="utf-8", errors="replace").read()
-    for f in sorted(os.listdir(os.path.join(RAIZ, "data", "mods"))):
+    import datos_por_proceso
+    mods = sorted(datos_por_proceso.de_serie("mods"))               # los que guarda el repositorio: no un mod personal de data/mods
+    assert "el_diablo.json" in mods
+    for f in mods:
         if f.endswith(".json"):
             nombre = os.path.splitext(f)[0]
             assert nombre + ".pbm" in comprobar_limpio.MODS_DE_SERIE, nombre

@@ -230,8 +230,8 @@ class Vuelo:
 
     # ------------------------------------------------------------------ lo básico
     def vuelo_real(self):
-        """¿Se vuela de verdad? Con la opción puesta. En las pruebas automáticas solo si la prueba lo pide, como los trayectos."""
-        return bool(self.cfg["vuelo_real"]) and (not self.app.pruebas or getattr(self.app, "vuelo_en_pruebas", False))
+        """¿Se vuela de verdad? Con la opción puesta (también en las pruebas automáticas, que van como el jugador)."""
+        return bool(self.cfg["vuelo_real"])
 
     def vuelo_con_combustible(self):
         return self.vuelo_real() and bool(self.cfg["vuelo_combustible"])
