@@ -242,10 +242,7 @@ class FamiliaPeligro:
         """¿Puede pasar algo ahora? Ni en un mapa de otra época, ni en una misión, ni en la cárcel."""
         if getattr(self.mundo, "epoca", None) or self.mision:
             return False
-        try:
-            return not self.jus_preso()
-        except Exception:
-            return True
+        return not self.jus_preso()          # sin red: un fallo aquí no puede contar como «no estás en la cárcel» (issue 123)
 
     # ------------------------------------------------------------------ a quién pueden ir a buscar
     def fp_pareja(self):
@@ -844,10 +841,7 @@ class FamiliaPeligro:
         def hecho():
             if self.fp()["secuestro"]:
                 if s["quien"].get("tipo") == "rival" and s["quien"].get("rid") is not None:
-                    try:
-                        self.rv_vencido(s["quien"]["rid"])
-                    except Exception:
-                        pass
+                    self.rv_vencido(s["quien"]["rid"])           # sin red: un fallo no deja al rival sin vencer en silencio (issue 123)
                 elif banda:
                     self.cambiar_rep_banda(banda, -AJ("adelantar_rep"), hablar=False)
                 self.fp_vuelve("rescate")
@@ -1184,17 +1178,11 @@ class FamiliaPeligro:
             if aa is not None and aa["quien"]["nombre"] == quien["nombre"]:
                 self._fp_fin_amenaza(AJ.frase("frases_adelanta_ok", quien=quien["nombre"]))
             if quien.get("tipo") == "rival" and quien.get("rid") is not None:
-                try:
-                    self.rv_vencido(quien["rid"])
-                except Exception:
-                    pass
+                self.rv_vencido(quien["rid"])                    # sin red (issue 123)
             elif banda:
                 self.cambiar_rep_banda(banda, -AJ("adelantar_rep"), hablar=False)
                 if jefe:
-                    try:
-                        self.cs_jefe_caido(banda)
-                    except Exception:
-                        pass
+                    self.cs_jefe_caido(banda)
         self._empezar_repetible({"id": "adelantar_familia", "titulo": tr("Proteger a los tuyos: golpear primero a {quien}").format(quien=quien["nombre"]),
                                  "lugar": l.id, "contador": "golpes_adelantados", "banda": banda,
                                  "pasos": [{"tipo": "eliminar", "lugar": l.id, "texto": texto,

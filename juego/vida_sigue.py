@@ -788,18 +788,16 @@ class VidaSigue:
         """Quien sigue empieza en una casa suya, o en el hospital donde le dieron la noticia si no tiene. Devuelve el sitio."""
         j = self.j
         casa = next((self.lug(i) for i in j.propiedades if self.lug(i) is not None and self.lug(i).tipo == "casa"), None)
-        try:
-            if casa is None:
-                return self._reaparecer("hospital")
-            if casa.mapa == self.mundo.id:
-                self.teletransportar(casa.x, casa.y)
-            else:
-                m = self.mapas.get(casa.mapa)
-                x, y = m.punto_libre(casa.x, casa.y) if m is not None else (casa.x, casa.y)
-                self.cambiar_mapa(casa.mapa, x, y)
-            return casa
-        except Exception:
-            return None
+        # sin red: un fallo al cambiar de localidad dejaba a quien hereda a medio mudar y devolvía None (issue 123, B9b)
+        if casa is None or casa.mapa not in self.mapas and casa.mapa != self.mundo.id:
+            return self._reaparecer("hospital")
+        if casa.mapa == self.mundo.id:
+            self.teletransportar(casa.x, casa.y)
+        else:
+            m = self.mapas[casa.mapa]
+            x, y = m.punto_libre(casa.x, casa.y)
+            self.cambiar_mapa(casa.mapa, x, y)
+        return casa
 
     def vs_quien_eres(self, difunto, parentesco, antes, donde=None):
         """Las frases de quién eres ahora y qué ha cambiado: tu nombre y tu edad, tu salud, tu aspecto y lo heredado."""

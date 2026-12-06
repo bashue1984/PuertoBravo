@@ -243,29 +243,18 @@ class RoboVehiculos:
     def rb_enemigos(self):
         """Quién va a por ti y podría quitarte el coche por represalia: [{"tipo", "banda", "nombre"}]."""
         j = self.j
-        ok = set()
-        try:
-            ok = self._fp_bandas_ok()
-        except Exception:
-            if getattr(j, "banda_nombre", ""):
-                ok.add(j.banda_nombre)
+        ok = self._fp_bandas_ok()                                # partes del juego que siempre están: sin red (issue 123, B9b)
         out = []
         for n, rep in (j.rep_bandas or {}).items():
             if rep <= -30 and n not in ok:
                 out.append({"tipo": "banda", "banda": n, "nombre": n})
-        try:
-            for n in self.pb_enemigas():                         # las bandas que aprietas como policía (policia_bandas.py)
-                if n not in ok and not any(e["banda"] == n for e in out):
-                    out.append({"tipo": "banda", "banda": n, "nombre": n})
-        except Exception:
-            pass
-        try:
-            for rv in self.rv_lista():
-                if rv.get("banda") and rv["banda"] in ok:
-                    continue
-                out.append({"tipo": "rival", "banda": rv.get("banda") or "", "nombre": f"{rv['nombre']}, {rv['apodo']}"})
-        except Exception:
-            pass
+        for n in self.pb_enemigas():                             # las bandas que aprietas como policía (policia_bandas.py)
+            if n not in ok and not any(e["banda"] == n for e in out):
+                out.append({"tipo": "banda", "banda": n, "nombre": n})
+        for rv in self.rv_lista():
+            if rv.get("banda") and rv["banda"] in ok:
+                continue
+            out.append({"tipo": "rival", "banda": rv.get("banda") or "", "nombre": f"{rv['nombre']}, {rv['apodo']}"})
         return out
 
     def rb_riesgo(self, cosa, mapa, x, y, hora=None):
@@ -282,15 +271,9 @@ class RoboVehiculos:
             if b["id"] in self.j.territorios:
                 f *= AJ("tuyo_pct") / 100.0
             else:
-                try:
-                    banda = self.banda_de_barrio(b)
-                except Exception:
-                    banda = b.get("banda")
+                banda = self.banda_de_barrio(b)
                 if banda:
-                    try:
-                        fuera = self.pb_desarticulada(banda)
-                    except Exception:
-                        fuera = False
+                    fuera = self.pb_desarticulada(banda)
                     f *= (AJ("desarticulada_pct") if fuera else AJ("banda_pct")) / 100.0
         h = int(((self.reloj // 60) % 24) if hora is None else hora)
         if h >= AJ.entero("noche_desde") or h < AJ.entero("noche_hasta"):
