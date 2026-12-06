@@ -22,6 +22,7 @@ import math
 import random
 
 from .ajustes import Ajustes, hueco
+from .menus import Opcion
 
 # Los números de las notas, la lonja, el mercado y la temporada los usa sobre todo el servidor: le llegan con el mundo del
 # juego. Los mismos nombres y valores de serie que servidor/social.py.
@@ -480,7 +481,6 @@ class SocialRed:
     # ------------------------------------------------------------------ el móvil
     def social_opciones_movil(self):
         """En Servicios del móvil: la lonja de encargos entre jugadores."""
-        from .menus import Opcion
         if not self.social_activo() or not self.so_info("lonja"):
             return []
         from . import menus_social

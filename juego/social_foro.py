@@ -11,6 +11,7 @@ from .contactos_carcel import ContactosCarcel
 from .dormir_calle import DormirCalle
 from .i18n import tr
 from .suenos import Suenos
+from .menus import Menu, Opcion
 
 
 class SocialForo(CochePareja, Suenos, DormirCalle, ContactosCarcel):
@@ -45,7 +46,6 @@ class SocialForo(CochePareja, Suenos, DormirCalle, ContactosCarcel):
 # ====================================================================== menús
 def opciones_ficha(p, pid, pers, refrescar):
     """Lo que se añade a la ficha de una persona de Vida social: que te lleve, su coche y su sueño."""
-    from .menus import Opcion
     from . import coche_pareja, llevar_conocido, suenos
     ops = []
     if p.en_servidor or p.j.relaciones.get(pid) is None:
@@ -132,7 +132,6 @@ def _pedir_llevar(p, pers, en_tuyo, refrescar):
         while app.pila and app.pila[-1] is not p:
             app.cerrar(app.pila[-1])
         app.decir(t, True)
-    from .menus import Menu, Opcion
     ops = []
     if p.gps:
         ops.append(Opcion(tr("Al destino de tu GPS: {d}").format(d=p.gps.get("nombre", "")), lambda: hecho(None), ayuda=tr("Te lleva a donde ya tienes marcado.")))
@@ -143,7 +142,6 @@ def _pedir_llevar(p, pers, en_tuyo, refrescar):
 
 
 def _opciones_sueno(p, pers, decir):
-    from .menus import Menu, Opcion
     s = p.sn_actual(pers)
     ops = [Opcion(lambda: p.sn_txt(pers), ayuda=tr("Lo que sueña y lo que lleva ahorrado, cuando hay confianza para que te lo cuente. Si lo cumple, aquí se dice."))]
     if s is None or not p.sn_conoce(pers["id"]):
@@ -201,7 +199,6 @@ def opciones_movil(p, Opcion_):
             return f
 
         def menu():
-            from .menus import Menu
             s, nombre = p.dc_sitio()
             if s is None:
                 p.app.son("error")

@@ -21,6 +21,7 @@ mientras dura una clase o un examen quedas a salvo. Lo único que no cuenta all�
 servidor, con sus cifras. En un servidor anterior no hay matrícula ni clases.
 """
 from .i18n import tr
+from .formato import euros
 import random
 
 from .ajustes import Ajustes
@@ -142,10 +143,6 @@ def es_universidad(p, l):
 
 def carrera(ident):
     return _POR_ID.get(ident)
-
-
-def euros(n):
-    return tr("1 euro") if int(n) == 1 else tr("{n} euros").format(n=int(n))
 
 
 def nota_txt(n):

@@ -29,6 +29,7 @@ reconoce con su tope y en mitad del turno quedas a salvo); tu propio taller, com
 conexión. Los números, las frases y las listas están en talleres.json.
 """
 from .i18n import tr
+from .formato import euros
 import random
 
 from .ajustes import Ajustes
@@ -306,11 +307,6 @@ def hueco(texto, **kw):
     for k, v in kw.items():
         texto = texto.replace("{" + k + "}", str(v))
     return quien_es(texto)
-
-
-def euros(n):
-    n = int(n)
-    return tr("{n} euro").format(n=n) if n == 1 else tr("{n} euros").format(n=n)
 
 
 def paso_txt(x):

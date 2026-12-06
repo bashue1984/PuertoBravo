@@ -22,6 +22,7 @@ resultado no se sabe antes. En un servidor anterior, o en uno que ha quitado la 
 entrada es gratis y no se apuesta: el dinero lo arbitra él.
 """
 from .i18n import tr, tr_servidor
+from .formato import euros
 import math
 import random
 
@@ -177,10 +178,6 @@ def nombre_propio():
 
 def hora_txt(minutos):
     return f"{int(minutos) // 60:02d}:{int(minutos) % 60:02d}"
-
-
-def euros(n):
-    return tr("1 euro") if int(n) == 1 else tr("{n} euros").format(n=int(n))
 
 
 def cuota_txt(c):
