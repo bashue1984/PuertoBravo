@@ -815,10 +815,10 @@ a { color: #9fd0ff; }
 <li>Needs a server restart.</li>
 </ul>
 <h4>Simultaneous connections from the same address: <code>conexiones_por_ip</code></h4>
-<p>How many simultaneous connections are allowed from the same network address. With 0 there is no limit. Careful: people playing from the same home share an address, and behind Docker or a proxy everyone may look like the same one.</p>
+<p>How many simultaneous connections are allowed from the same network address. By default, 4: that way nobody can flood the server with connections from a single place, and there is plenty of room for one household. With 0 there is no limit. Note: people playing from the same home share an address, and behind Docker or a proxy everyone may look like the same one: raise it there, or set it to 0.</p>
 <ul>
 <li>A whole number between 0 and 100000.</li>
-<li>Default: <code>0</code>.</li>
+<li>Default: <code>4</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Log the address of whoever connects: <code>registro_ip</code></h4>
@@ -849,7 +849,7 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Admins: <code>admins</code></h4>
-<p>Player names that administer the server, separated by commas. They add to those named with the admin command.</p>
+<p>Player names that administer the server, separated by commas. They add to those appointed with the admin command. A name only counts for the account that already existed when you added it: whoever registers that name later does not administer. For a new account, use the admin command.</p>
 <ul>
 <li>A text of up to 600 letters.</li>
 <li>Default: empty.</li>
@@ -981,7 +981,7 @@ a { color: #9fd0ff; }
 <h3>Player-versus-player combat</h3>
 <p>The rules for fights, robberies and bounties.</p>
 <h4>Player-versus-player combat: <code>pvp</code></h4>
-<p>With no, players cannot hurt, rob or steal from each other.</p>
+<p>With no, players cannot hurt, mug or rob each other, nor take the vehicles they leave parked.</p>
 <ul>
 <li>Values: si or no.</li>
 <li>Default: <code>si</code>.</li>
@@ -1146,7 +1146,21 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Repeatable jobs recognized per hour, of each kind: <code>encargos_hora</code></h4>
-<p>Contracts, gym fights, robberies and car jobs that are really completed do not use up the hourly earnings: the server accepts them, up to this number per hour of each kind. With 0 it recognizes none and they all count against the hourly earnings.</p>
+<p>Contracts, gym fights, robberies and car jobs that are really completed do not use up the hourly earnings: the server accepts them, up to this number per hour of each type. With 0 it accepts none and they all count against the hourly earnings. Note: the server does not see those jobs being played, and there are about fifteen types. With no other cap, a modified game could claim this number of each type at its maximum pay every hour, hundreds of thousands of euros: that is why the hourly euro cap for repeatable jobs also applies.</p>
+<ul>
+<li>A whole number between 0 and 1000.</li>
+<li>Default: <code>6</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Euros per hour of recognised repeatable jobs, all together: <code>encargos_euros_hora</code></h4>
+<p>The most that is accepted in one hour from all repeatable jobs together, in euros, without using up the hourly earnings. Anything beyond that counts against the hourly earnings. With 0 there is no cap other than each type&#x27;s.</p>
+<ul>
+<li>A whole number between 0 and 1000000000.</li>
+<li>Default: <code>60000</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Story missions paid separately per hour: <code>misiones_hora</code></h4>
+<p>The server does not see story missions being played: their reward is accepted without using up the hourly earnings up to this number of missions per hour, with at least one minute between them. The rest count against the hourly earnings. Each mission is paid only once per account. With 0, they all count against the hourly earnings.</p>
 <ul>
 <li>A whole number between 0 and 1000.</li>
 <li>Default: <code>6</code>.</li>

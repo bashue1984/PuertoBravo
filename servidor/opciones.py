@@ -118,9 +118,11 @@ OPCIONES = (
        tr("La ruta del archivo PEM con la llave privada de tu certificado. Vacío si la llave va dentro del propio certificado "
        "o si usas el que crea el servidor."), TEXTO, "", reinicio=True, largo=260),
     _o("conexiones_por_ip", "red", tr("Conexiones a la vez desde una misma dirección"),
-       tr("Cuántas conexiones se admiten a la vez desde una misma dirección de red. Con 0 no hay límite. Ojo: quienes juegan "
-       "desde la misma casa comparten dirección, y detrás de Docker o de un intermediario todos pueden parecer la misma."),
-       ENTERO, 0, 0, 100000),
+       tr("Cuántas conexiones se admiten a la vez desde una misma dirección de red. De serie, 4: así nadie puede llenar el "
+       "servidor de conexiones desde un solo sitio, y caben de sobra los de una misma casa. Con 0 no hay límite. Ojo: quienes "
+       "juegan desde la misma casa comparten dirección, y detrás de Docker o de un intermediario todos pueden parecer la misma: "
+       "ahí súbelo o ponlo a 0."),
+       ENTERO, 4, 0, 100000),
     _o("registro_ip", "red", tr("Anotar la dirección de quien se conecta"),
        tr("Con si, el registro anota la dirección de red de cada conexión y el panel la enseña. De serie, no: el servidor "
        "no guarda ningún dato personal."), SINO, "no"),
@@ -132,7 +134,9 @@ OPCIONES = (
     _o("clave", "acceso", tr("Contraseña de entrada"),
        tr("La contraseña que hay que saber para crear un personaje cuando la entrada es con clave."), SECRETO, "", largo=60),
     _o("admins", "acceso", tr("Administradores"),
-       tr("Nombres de jugador que administran el servidor, separados por comas. Se suman a los que se nombran con la orden admin."),
+       tr("Nombres de jugador que administran el servidor, separados por comas. Se suman a los que se nombran con la orden admin. "
+       "Un nombre solo vale para la cuenta que ya existía cuando lo pusiste: quien se registre después con ese nombre no administra. "
+       "Para una cuenta nueva, usa la orden admin."),
        TEXTO, "", largo=600),
     _o("primer_admin", "acceso", tr("La primera cuenta es administradora"),
        tr("Con si, la primera cuenta que se crea en el servidor es administradora: lo normal es que seas tú."), SINO, "si"),
@@ -195,7 +199,7 @@ OPCIONES = (
        tr("Con si, lo que va diciendo el servidor se escribe también en registro.txt, dentro de la carpeta de datos."), SINO, "no"),
     # ------------------------------------------------------------------ combate
     _o("pvp", "combate", tr("Combate entre jugadores"),
-       tr("Con no, los jugadores no pueden herirse, atracarse ni robarse entre sí."), SINO, "si"),
+       tr("Con no, los jugadores no pueden herirse, atracarse ni robarse entre sí, tampoco los vehículos que dejan aparcados."), SINO, "si"),
     _o("zonas_seguras", "combate", tr("Zonas seguras"),
        tr("Con si, en hospitales, comisarías, casas y dentro de los locales nadie puede herir a nadie."), SINO, "si"),
     _o("modo_pasivo", "combate", tr("Permitir el modo pasivo"),
@@ -257,7 +261,16 @@ OPCIONES = (
     _o("encargos_hora", "economia", tr("Encargos repetibles reconocidos por hora, de cada tipo"),
        tr("Los contratos, los combates del gimnasio, los atracos y los encargos de coches que se cumplen de verdad no gastan la "
        "ganancia por hora: el servidor los da por buenos, hasta este número por hora de cada tipo. Con 0 no reconoce ninguno "
-       "y todos cuentan contra la ganancia por hora."), ENTERO, 6, 0, 1000),
+       "y todos cuentan contra la ganancia por hora. Ojo: el servidor no ve jugar esos encargos, y hay unos quince tipos. Sin "
+       "más tope, un juego trucado podría cobrar cada hora este número por cada tipo y por su paga máxima, cientos de miles "
+       "de euros: por eso cuenta además el tope de euros por hora de los encargos repetibles."), ENTERO, 6, 0, 1000),
+    _o("encargos_euros_hora", "economia", tr("Euros por hora de encargos repetibles reconocidos, entre todos"),
+       tr("Lo más que se da por bueno en una hora de todos los encargos repetibles juntos, en euros, sin gastar la ganancia por "
+       "hora. Lo que pase de ahí cuenta contra la ganancia por hora. Con 0 no hay más tope que el de cada tipo."), ENTERO, 60000, 0, 1000000000),
+    _o("misiones_hora", "economia", tr("Misiones de la historia pagadas aparte por hora"),
+       tr("El servidor no ve jugar las misiones de la historia: su recompensa se da por buena sin gastar la ganancia por hora "
+       "hasta este número de misiones por hora, y con al menos un minuto entre una y otra. Las demás cuentan contra la ganancia "
+       "por hora. Cada misión se paga una sola vez por cuenta. Con 0, todas cuentan contra la ganancia por hora."), ENTERO, 6, 0, 1000),
     _o("encargo_max", "economia", tr("Paga máxima reconocida por un encargo repetible"),
        tr("Lo más que se da por bueno de la paga de un solo encargo repetible, en euros. Lo que pase de ahí cuenta contra la "
        "ganancia por hora."), ENTERO, 15000, 0, 1000000000),

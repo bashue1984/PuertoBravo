@@ -408,6 +408,7 @@ class Ciudad:
                 j.t_cobros = time.monotonic()
         lista.append(ap)
         self._apuestas_poner(j.cuenta, lista)
+        self._guardar_saldo(j)                                 # la apuesta y lo que cuesta, a la vez en el disco (issue 120, B5b)
         self.alm.guardar()
         self._enviar(j, {"t": "apuesta", "que": "hecha", "n": n, "ap": ap, "apuestas": lista})
 

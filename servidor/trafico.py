@@ -5,6 +5,7 @@ tienen delante a un jugador o a otro coche, y en cada cruce deciden al azar por 
 hay jugadores. A un coche de estos se le puede parar poniéndose delante, sacar al conductor y llevárselo: desde ese
 momento es un vehículo más de los jugadores. También se le puede destrozar.
 """
+from .seguridad import ident
 from .idioma import es
 import math
 
@@ -217,7 +218,7 @@ class Trafico:
 
     def _m_tr_robar(self, j, m):
         """Sacar al conductor de un coche del tráfico y llevárselo: tiene que estar casi parado y al lado."""
-        c = self.trafico.get(m.get("id"))
+        c = self.trafico.get(ident(m.get("id")))
         if c is None or c["m"] != j.mapa or j.veh:
             return self._enviar(j, {"t": "veh_no", "id": m.get("id"), "motivo": es("Ese vehículo ya no está.")})
         if c.get("poli") and not c.get("desp"):                # con los agentes fuera, sí se la pueden llevar
@@ -241,7 +242,7 @@ class Trafico:
         self._a_todos({"t": "veh_ocupado", "id": v["id"], "por": j.id, "v": self._veh_publico(v), "tr": c["id"]}, menos=j)
 
     def _m_tr_dano(self, j, m):
-        c = self.trafico.get(m.get("id"))
+        c = self.trafico.get(ident(m.get("id")))
         if c is None or c["m"] != j.mapa:
             return
         try:
