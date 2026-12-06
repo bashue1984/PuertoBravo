@@ -3,7 +3,7 @@ joyas que llevas puestas (juego/joyas_puestas.py), el armero de tu banda (arsena
 modelos (taller_modelos.py: números, modelos y mejoras), los que esperan un ascenso (ascensos.py) y los intereses del
 banco (banco_intereses.py)."""
 from juego.i18n import tr
-from juego import arsenal_banda, ascensos, banco_intereses, joyas_puestas, taller_modelos
+from juego import apagones, arsenal_banda, ascensos, avisos_juego, banco_intereses, joyas_puestas, taller_modelos
 
 
 def c(k, e, t="texto", ayuda="", **kw):
@@ -58,17 +58,30 @@ _NUMEROS = {
         "prestigio": (tr("Prestigio para el interés de más"), "", 0, 100), "prestigio_pct": (tr("Lo que sube el interés con ese prestigio"), _PCT, 0, 500),
         "antes": (tr("Interés de «generosos», por ciento al día"), "", 0, 10), "antes_prestigio": (tr("Y con mucho prestigio"), "", 0, 10)},
 }
+_NUMEROS["avisos_juego"] = {
+    "pausa_voz": (tr("Segundos que espera la voz tras el sonido de un aviso importante"), "", 0, 5), "parte_min": (tr("Avisos de medianoche a partir de los que se agrupan"), "", 1, 50),
+    "parte_guardar": (tr("Avisos que se guardan del parte"), "", 1, 200), "ideas": (tr("Ideas en Qué puedo hacer ahora"), "", 1, 10),
+    "retos": (tr("Retos cada semana"), tr("Cero, ninguno."), 0, 10), "reto_dias": (tr("Días que dura una semana de retos"), "", 1, 60)}
+_NUMEROS["apagones"] = {
+    "temporal_pct": (tr("Probabilidad de apagón un día de temporal o gota fría"), _PCT, 0, 100), "azar_pct": (tr("Y un día cualquiera"), _PCT, 0, 100),
+    "horas_min": (tr("Horas que dura, como poco"), "", 1, 24), "horas_max": (tr("Y como mucho"), "", 1, 24),
+    "negocio_pct": (tr("Lo que dan tus negocios del barrio ese día, por ciento"), _PCT, 0, 100), "menos_busqueda": (tr("Estrellas de búsqueda de menos en un atraco allí"), "", 0, 5),
+    "sensibilidad": (tr("Cuánto notan tus negocios la gente de la calle, por ciento"), _PCT, 0, 200),
+    "factor_min": (tr("Lo menos que dan por la gente, por ciento"), "", 1, 100), "factor_max": (tr("Lo más"), "", 100, 500)}
 _LISTAS = {
     "ranuras": tr("Los sitios del cuerpo, uno por línea, como id=cómo se dice: mano_derecha=en la mano derecha."),
     "clases": tr("Dónde va cada clase de joya, una por línea, como clase=sitios: anillo=mano_derecha,mano_izquierda."),
     "tipos_elegantes": tr("Tipos de lugar donde se fijan en tu elegancia, uno por línea."),
     "tipos": tr("Tipos de arma que se pueden dar a los tuyos, uno por línea: fuego, cuerpo."),
     "grados": tr("Un grado por línea, como masculino|femenino: veterano|veterana."),
+    "temporales": tr("Los tiempos que traen apagones más a menudo, uno por línea: temporal, gota_fria."),
 }
-_MODULOS = {"joyas_puestas": joyas_puestas, "arsenal_banda": arsenal_banda, "taller_modelos": taller_modelos, "ascensos_banda": ascensos, "intereses_banco": banco_intereses}
+_MODULOS = {"joyas_puestas": joyas_puestas, "arsenal_banda": arsenal_banda, "taller_modelos": taller_modelos, "ascensos_banda": ascensos, "intereses_banco": banco_intereses,
+            "avisos_juego": avisos_juego, "apagones": apagones}
 _TITULOS = {"joyas_puestas": tr("Las joyas que llevas puestas y tu elegancia"), "arsenal_banda": tr("El armero de tu banda"),
             "taller_modelos": tr("El taller de armas por modelos: números y frases"), "ascensos_banda": tr("Los que esperan un ascenso"),
-            "intereses_banco": tr("Los intereses del banco")}
+            "intereses_banco": tr("Los intereses del banco"), "avisos_juego": tr("Los avisos, el parte de la noche y los retos: números y frases"),
+            "apagones": tr("Los apagones y tus negocios con el mundo")}
 
 
 def _campos(seccion):
@@ -95,13 +108,20 @@ ESQUEMAS["mejora_taller"] = {"titulo": tr("Mejora del taller de armas"), "resume
     c("horas", tr("Horas de banco de más cada noche"), "entero", minimo=0, maximo=100, defecto=2),
     c("calidad", tr("Calidad de más"), "entero", tr("Cada punto sube el precio de los pedidos lo que diga el taller."), minimo=0, maximo=20, defecto=0),
     c("calor", tr("Cuánto se habla más del taller"), "entero", tr("Cero, nada."), minimo=0, maximo=10, defecto=0)]}
+ESQUEMAS["reto_semana"] = {"titulo": tr("Reto de la semana"), "resumen": lambda d: d.get("texto", d.get("id", "?")), "campos": [
+    c("id", tr("Identificador"), req=True), c("texto", tr("Lo que pide"), req=True, ayuda=tr("Hueco: {n}, la cantidad. Por ejemplo: completa {n} misiones.")),
+    c("stat", tr("La cifra que cuenta"), req=True, ayuda=tr("Una de las estadísticas de la partida: misiones, coches_vendidos, armas_vendidas, peces, vehiculos_robados, joyas_regaladas, atracos_locales, carreras_taxi...")),
+    c("n", tr("Cuánto en la semana"), "entero", minimo=1, maximo=10000, defecto=3), c("euros", tr("Premio en euros"), "entero", minimo=0, maximo=10000000, defecto=1000)]}
 SECCIONES = [("joyas_puestas", _TITULOS["joyas_puestas"], "ajuste_joyas_puestas"),
              ("arsenal_banda", _TITULOS["arsenal_banda"], "ajuste_arsenal_banda"),
              ("taller_modelos", _TITULOS["taller_modelos"], "ajuste_taller_modelos"),
              ("modelos_taller", tr("El taller de armas: los modelos"), "modelo_taller"),
              ("mejoras_taller", tr("El taller de armas: las mejoras"), "mejora_taller"),
              ("ascensos_banda", _TITULOS["ascensos_banda"], "ajuste_ascensos_banda"),
-             ("intereses_banco", _TITULOS["intereses_banco"], "ajuste_intereses_banco")]
+             ("intereses_banco", _TITULOS["intereses_banco"], "ajuste_intereses_banco"),
+             ("avisos_juego", _TITULOS["avisos_juego"], "ajuste_avisos_juego"),
+             ("retos_semana", tr("Los retos de la semana"), "reto_semana"),
+             ("apagones", _TITULOS["apagones"], "ajuste_apagones")]
 
 
 def aplicar(esquemas, secciones):

@@ -1134,6 +1134,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.decir(tr("Baliza sonora del GPS ") + (tr("activada") if self.cfg["baliza"] else tr("desactivada")), True)
         elif k == pygame.K_F5:
             mj.guardado_rapido(self)
+        elif k in (pygame.K_F7, pygame.K_F8) and ev.mod & pygame.KMOD_CTRL:
+            self.sis.avisos.silencio(k == pygame.K_F8)          # la música y el ambiente callan un rato (avisos_juego.py, 1.8.5)
         elif k in (pygame.K_F7, pygame.K_F8):
             v = max(0.0, min(1.0, self.cfg["vol_musica"] + (0.1 if k == pygame.K_F8 else -0.1)))
             self.cfg["vol_musica"] = round(v, 1)
@@ -2607,7 +2609,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         el evento «dia_nuevo» para quien lo escuche (eventos.py, issue 102)."""
         self.dia = dia
         self.plazas_usadas.clear()
-        self.sis.presente.dia(self._cobrar_negocios)      # en otra época, con el presente en pausa, no (presente_pausa.py)
+        self.sis.presente.dia(lambda: self.sis.avisos.agrupar(self._cobrar_negocios))      # en otra época, no (presente_pausa.py); lo dicho, en un parte (avisos_juego.py)
         self.sortear_dia()
         self.eventos.emitir("dia_nuevo", dia=dia)
 
@@ -2616,7 +2618,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         for pid in self.j.propiedades:
             l = self.lugares.get(pid)
             if l and l.tipo == "negocio":
-                total += self.ingreso_negocio(l)
+                total += int(self.ingreso_negocio(l) * self.sis.apagones.factor_negocio(l))      # la gente en la calle y los apagones (apagones.py)
         self.repartir_ingresos_negocios(total)
         self.cobrar_banco()
         self.ingresos_territorios()

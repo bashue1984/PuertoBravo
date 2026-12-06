@@ -1,5 +1,5 @@
 {
-  "nota": "Lo que salió del foro (mensajes 1012 y 1013) y del estudio de otros juegos accesibles, 1.8.5: las joyas que llevas puestas y tu elegancia (joyas_puestas.py), el armero de tu banda y el arma de cada uno (arsenal_banda.py), el taller de armas por modelos con sus mejoras (taller_modelos.py), los que esperan un ascenso que no cabe (ascensos.py) y los intereses del banco (banco_intereses.py). Un mod puede cambiar cualquier número o frase, y añadir modelos y mejoras del taller.",
+  "nota": "Lo que salió del foro (mensajes 1012 y 1013) y del estudio de otros juegos accesibles, 1.8.5: las joyas que llevas puestas y tu elegancia (joyas_puestas.py), el armero de tu banda y el arma de cada uno (arsenal_banda.py), el taller de armas por modelos con sus mejoras (taller_modelos.py), los que esperan un ascenso que no cabe (ascensos.py), los intereses del banco (banco_intereses.py), los avisos, el parte de la noche y los retos de la semana (avisos_juego.py) y los apagones (apagones.py). Un mod puede cambiar cualquier número o frase, y añadir modelos y mejoras del taller.",
   "joyas_puestas": [
     {
       "id": "general",
@@ -306,6 +306,123 @@
       "prestigio_pct": 50,
       "antes": 0.5,
       "antes_prestigio": 1
+    }
+  ],
+  "avisos_juego": [
+    {
+      "id": "general",
+      "pausa_voz": 0.7,
+      "parte_min": 3,
+      "parte_guardar": 40,
+      "ideas": 3,
+      "retos": 2,
+      "reto_dias": 7,
+      "frases_parte": [
+        "Esta noche: {texto}"
+      ],
+      "frases_parte_resumen": [
+        "Han pasado {n} cosas esta noche. Las oyes en el móvil, en Parte de la noche."
+      ],
+      "frases_reto_nuevo": [
+        "Retos de esta semana: {lista}. Los ves en el móvil, en Qué puedo hacer ahora."
+      ],
+      "frases_reto_hecho": [
+        "Reto cumplido: {reto}. Te llevas {euros} euros."
+      ],
+      "frases_silencio": [
+        "La música y el ambiente callan. Control F8 los devuelve."
+      ],
+      "frases_sonido": [
+        "Vuelven la música y el ambiente."
+      ]
+    }
+  ],
+  "retos_semana": [
+    {
+      "id": "misiones",
+      "stat": "misiones",
+      "n": 3,
+      "euros": 1500,
+      "texto": "completa {n} misiones"
+    },
+    {
+      "id": "vendidos",
+      "stat": "coches_vendidos",
+      "n": 2,
+      "euros": 1200,
+      "texto": "vende {n} coches en el concesionario"
+    },
+    {
+      "id": "armas",
+      "stat": "armas_vendidas",
+      "n": 6,
+      "euros": 2000,
+      "texto": "vende {n} armas de tu taller"
+    },
+    {
+      "id": "peces",
+      "stat": "peces",
+      "n": 10,
+      "euros": 600,
+      "texto": "pesca {n} peces"
+    },
+    {
+      "id": "robados",
+      "stat": "vehiculos_robados",
+      "n": 3,
+      "euros": 800,
+      "texto": "roba {n} vehículos"
+    },
+    {
+      "id": "joyas",
+      "stat": "joyas_regaladas",
+      "n": 1,
+      "euros": 500,
+      "texto": "regala {n} joya a alguien de tu vida social"
+    },
+    {
+      "id": "atracos",
+      "stat": "atracos_locales",
+      "n": 2,
+      "euros": 900,
+      "texto": "atraca {n} locales"
+    },
+    {
+      "id": "taxi",
+      "stat": "carreras_taxi",
+      "n": 5,
+      "euros": 700,
+      "texto": "haz {n} carreras de taxi"
+    }
+  ],
+  "apagones": [
+    {
+      "id": "general",
+      "temporal_pct": 35,
+      "azar_pct": 4,
+      "horas_min": 3,
+      "horas_max": 9,
+      "negocio_pct": 50,
+      "menos_busqueda": 1,
+      "sensibilidad": 60,
+      "factor_min": 70,
+      "factor_max": 140,
+      "temporales": [
+        "temporal",
+        "gota_fria"
+      ],
+      "frases_empieza": [
+        "Se ha ido la luz en {barrio}. Las farolas, los semáforos y las alarmas, apagados."
+      ],
+      "frases_vuelve": [
+        "Ha vuelto la luz en {barrio}."
+      ],
+      "frases_entras": [
+        "En {barrio} no hay luz: farolas apagadas y persianas bajadas."
+      ],
+      "frases_idea": [
+        "Hay un apagón en {barrio}: sin alarmas, un atraco allí deja menos búsqueda."
+      ]
     }
   ]
 }

@@ -37,3 +37,20 @@ class EstadoAscensos(Estado):
               ("grados", "asc_grados", {}),           # {id del miembro: grado dentro de su rango}
               ("promesa", "asc_promesa", {}),         # {id del miembro: día en que le prometiste el siguiente hueco}
               ("aviso", "asc_aviso", -1))             # el último día en que se avisó de quién espera
+
+
+class EstadoAvisos(Estado):
+    """j.avisos (avisos_juego.py): el último parte de la noche y los retos de la semana."""
+    CAMPOS = (("parte", "av_parte", []),              # lo que pasó la última medianoche, una cosa por línea
+              ("parte_dia", "av_parte_dia", -1),
+              ("retos", "av_retos", []),              # [{"id", "n", "euros", "base", "hecho"}]
+              ("semana", "av_semana", -1))            # el día en que empezaron los retos de esta semana
+
+
+class EstadoApagones(Estado):
+    """j.apagones (apagones.py): el apagón de hoy, si lo hay."""
+    CAMPOS = (("mapa", "apg_mapa", ""),
+              ("barrio", "apg_barrio", ""),           # el barrio sin luz, o nada
+              ("desde", "apg_desde", 0),              # minuto absoluto de la partida (día × 1440 + minuto)
+              ("hasta", "apg_hasta", 0),
+              ("dicho", "apg_dicho", 0))              # 0, aún no se ha dicho; 1, se ha dicho que empieza; 2, que vuelve la luz

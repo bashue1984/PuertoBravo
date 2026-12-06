@@ -198,8 +198,7 @@ class Extras2:
                 ok = False
             if ok:
                 self.j.logros.append(ident)
-                self.son("logro", cat="interfaz")
-                self.decir(tr('Logro conseguido: {nombre}. {desc}').format(nombre=(nombre), desc=(desc)))
+                self.sis.avisos.sonar_y_decir("logro", tr('Logro conseguido: {nombre}. {desc}').format(nombre=(nombre), desc=(desc)))      # primero el sonido (avisos_juego.py)
 
     # -------------------------------------------------------- actualización
     def actualizar_extras(self, dt):

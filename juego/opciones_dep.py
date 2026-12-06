@@ -269,7 +269,7 @@ def menu_buscar(app, registro):
 # otras o se ponen las suyas (Opciones, Partidas guardadas). Las de sonido, voz, orientación y teclas son de cada jugador.
 FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punteria", "invulnerable", "sin_policia", "fuego_amigo", "escolta_misiones", "ayuda_persecucion", "guardias_robo",
         "mod_enemigos", "mod_policia", "mod_dinero", "vida_realista", "ritmo_necesidades", "ir_al_bano", "elecciones_votar", "muelle_gente", "persona_esquiva",
-        "joyas_puestas", "arsenal_banda", "taller_armas_modelos", "ascensos_espera", "intereses_banco",
+        "joyas_puestas", "arsenal_banda", "taller_armas_modelos", "ascensos_espera", "intereses_banco", "retos_semana", "negocios_mundo", "apagones",
         "aguante_correr", "motor_al_subir", "combustible", "averias", "normas_trafico", "motos_calle", "caidas_moto", "astillero",
         "viajes_trayecto", "vuelo_real", "vuelo_asistido", "vuelo_combustible",
         "sucesos", "defensa_propia", "charla_peatones", "gente_actua", "soltar_municion", "recoger_al_pasar", "soltar_armas",

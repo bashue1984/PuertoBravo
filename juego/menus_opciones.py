@@ -611,6 +611,7 @@ def opciones(app, abrir=True, construir=False):
                   "Con no, el depósito no se gasta nunca, y sigues pilotando igual: despegue, altura, aterrizaje y travesías. Lo único que quita el pilotaje es el vuelo real."), depende="vuelo_real"),
         ], tr("Cómo caminas y cómo conduces.")),
         seccion(tr("Orientación y avisos"), [
+            *__import__("juego.avisos_juego", fromlist=["x"]).opciones(lista_p, si_no),      # a tiro, el sonido antes que la voz, el parte de la noche y los retos (1.8.5)
             lista("direcciones", tr("Formato de las direcciones"), tr("Cómo se dicen las direcciones del radar y del GPS.")),
             si_no("gps_voz", tr("Indicaciones habladas del GPS"),
                   tr("Con sí, mientras sigues un destino marcado en el GPS, el juego te dice cuándo y hacia dónde girar. Con no, no dice nada por el camino y solo te guía la baliza, si la tienes activada.")),
@@ -1604,6 +1605,7 @@ def opciones(app, abrir=True, construir=False):
                        "cada torneo se celebra cada semana o cada dos; con pocos, la mitad de veces; con muchos, el doble; con no, no hay torneos. En un servidor en línea no hay torneos.")),
         ], tr("Brisca, tute, mus, parchís y ajedrez, el karaoke de los bares y los torneos con calendario.")),
         seccion(tr("El tiempo, las noticias y las fiestas"), [
+            *__import__("juego.apagones", fromlist=["x"]).opciones(si_no),      # tus negocios notan el mundo, y los apagones (1.8.5)
             lista_p("narrador_sucesos", tr("Cómo vienen los sucesos"),
                     {"como_hoy": tr("como siempre"), "tranquilo": tr("tranquilo"), "escalada": tr("en escalada"), "loco": tr("loco, azar puro")},
                     tr("El ritmo de los sucesos callejeros: atracos, peleas, maletines perdidos y los demás. Con como siempre, que es lo de serie, salen como hasta ahora. "
