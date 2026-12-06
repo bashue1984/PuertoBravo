@@ -139,6 +139,7 @@ def test_vida_realista_hambre_y_sueno(robot):
     p.pasar_horas(10)
     assert j.hambre == 0 and j.sueno == 0 and p.necesidades_txt() == "" and p.mod_necesidades() == 1.0      # apagada, no existe
     p.cfg["vida_realista"] = True
+    p.cfg["ritmo_necesidades"] = "realista"                     # el ritmo de siempre, sin suavizar
     p.pasar_horas(9)
     assert 60 < j.hambre < 70 and 40 < j.sueno < 50 and "Empiezas a tener hambre." in robot.dicho()
     assert "con hambre" in p.necesidades_txt()
