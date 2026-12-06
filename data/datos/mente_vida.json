@@ -531,8 +531,8 @@
       "frenazo_afinidad": 3,
       "temas_cita": 4,
       "frases_gusta": [
-        "A {n} le encanta {cosa}.",
-        "Ahora lo sabes: a {n} le chifla {cosa}."
+        "{n} disfruta de verdad con {cosa}.",
+        "Ahora lo sabes: {n} se pierde por todo lo que tenga que ver con {cosa}."
       ],
       "frases_disgusta": [
         "{n} no soporta {cosa}.",

@@ -84,9 +84,9 @@ def test_el_credito_y_su_cuota(p, monkeypatch):
     assert p.hon_credito_maximo() == 9700
     assert not p.hon_pedir_credito(9800)
     assert p.hon_pedir_credito(4000)
-    # 4000 más el 10 % son 4400, en 8 cuotas de 550; la cuota se redondea un euro hacia arriba: 551
+    # 4000 más el 10 % son 4400, en 8 cuotas de 550 justas: el redondeo hacia arriba no añade nada si sale exacto
     c = j.creditos[-1]
-    assert j.banco == 4000 and c["cuota"] == 551 and c["quedan"] == 8 and c["prox"] == p.dia + 7
+    assert j.banco == 4000 and c["cuota"] == 550 and c["quedan"] == 8 and c["prox"] == p.dia + 7
 
 
 def test_cobrar_de_las_cuentas_saca_primero_del_banco(p):

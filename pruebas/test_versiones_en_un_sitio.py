@@ -4,7 +4,7 @@
   pone al compilar, y aquí se mira que no se queden atrás.
 - La versión del protocolo del servidor dedicado: VERSION_RED y PROTOCOLO_MIN, en juego/enlinea.py (lo que habla el juego)
   y en servidor/nucleo.py (lo que habla el servidor). Tienen que ser las mismas: si se sube una, se sube la otra.
-  (juego/red.py tiene otra VERSION_RED, la de jugar con amigos, que no tiene nada que ver con estas.)"""
+  (juego/red.py tiene VERSION_AMIGOS, la de jugar con amigos, que no tiene nada que ver con estas.)"""
 import ast
 import os
 import sys

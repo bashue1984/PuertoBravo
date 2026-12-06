@@ -23,7 +23,7 @@ import threading
 import time
 
 PUERTO = 47810
-VERSION_RED = 1
+VERSION_AMIGOS = 1
 MAX_LINEA = 65536
 PREFIJO = "puertobravo://"
 AVISO_FILTROS = (tr("Si tú o tu amigo usáis AdGuard, un antivirus con protección de red o un cortafuegos, puede estar bloqueando la conexión: "
@@ -213,7 +213,7 @@ class Servidor:
             if not hola or hola.get("t") != "hola":
                 return
             motivo = None
-            if hola.get("v") != VERSION_RED:
+            if hola.get("v") != VERSION_AMIGOS:
                 motivo = tr("Tu versión del juego no es la misma que la del anfitrión.")
             elif self.huella and not hmac.compare_digest(str(hola.get("clave", "")), self.huella):
                 motivo = tr("La contraseña no es correcta.")
@@ -362,7 +362,7 @@ class Cliente:
             cortada = False
             try:
                 s.settimeout(timeout)
-                _enviar(s, self.lock, {"t": "hola", "v": VERSION_RED, "nombre": nombre, "clave": huella(clave) if clave else ""})
+                _enviar(s, self.lock, {"t": "hola", "v": VERSION_AMIGOS, "nombre": nombre, "clave": huella(clave) if clave else ""})
                 lineas = _Lineas(s)
                 r = lineas.leer()
             except (OSError, ValueError):

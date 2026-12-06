@@ -37,7 +37,7 @@ AJG = Ajustes("gustos", {
     "n_gustos": 3, "n_disgustos": 2, "descubrir_prob": 40, "anio_dias": 60, "cumple_mult": 3, "gusto_mult": 2, "disgusto_afinidad": 4,
     "felicitar_afinidad": 6, "felicitar_amistad": 8, "chispa_afinidad": 3, "frenazo_afinidad": 3, "temas_cita": 4,
 }, {
-    "frases_gusta": [tr("A {n} le encanta {cosa}.")], "frases_disgusta": [tr("{n} no soporta {cosa}.")],
+    "frases_gusta": [tr("{n} disfruta de verdad con {cosa}.")], "frases_disgusta": [tr("{n} no soporta {cosa}.")],
     "frases_vispera": [tr("Mañana es el cumpleaños de {n}. Un regalo de lo que le gusta valdría mucho.")],
     "frases_cumple_hoy": [tr("Hoy es el cumpleaños de {n}.")],
     "frases_felicitar": [tr("Llamas a {n} para felicitarle. Se le nota en la voz que no se lo esperaba.")],

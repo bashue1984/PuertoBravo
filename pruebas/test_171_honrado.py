@@ -1061,7 +1061,7 @@ def test_creditos_segun_prestigio_ingresos_y_antecedentes_con_cuotas_e_impago(ro
     assert [o.texto.split(":")[0] for o in m.opciones if o.texto.startswith("Pedir")] == ["Pedir un crédito de 700 euros", "Pedir un crédito de 1400 euros", "Pedir un crédito de 2800 euros"]
     _elegir(robot, "Pedir un crédito de 2800 euros")
     c = j.creditos[0]
-    cuota = int(2800 * 1.24 / 8) + 1
+    cuota = 434                                     # 2800 más el 24 %, 3472, en 8 cuotas justas de 434
     assert j.banco == 2800 and c == {"tipo": "personal", "cuota": cuota, "quedan": 8, "prox": p.dia + 7, "impagos": 0, "atraso": 0}
     m.refrescar(False)
     assert _opcion(m, "Crédito personal: Ya tienes un crédito personal en marcha")

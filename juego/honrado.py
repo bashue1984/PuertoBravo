@@ -1290,7 +1290,7 @@ class Honrado:
             self.decir(motivo or tr('El banco no te presta tanto. Como mucho, {hon_credito_maximo} euros.').format(hon_credito_maximo=(self.hon_credito_maximo())), True)
             return False
         n = AJ.entero("credito_cuotas")
-        cuota = int(importe * (1.0 + self.hon_interes() / 100.0) / n) + 1
+        cuota = -int(-round(importe * (1.0 + self.hon_interes() / 100.0), 4) // n)       # redondeo hacia arriba, sin el euro de más cuando sale exacto
         j.creditos.append({"tipo": "personal", "cuota": cuota, "quedan": n, "prox": self.dia + AJ.entero("cuota_dias"), "impagos": 0, "atraso": 0})
         j.banco += importe
         j.stats["creditos"] = j.stats.get("creditos", 0) + 1
@@ -1303,7 +1303,7 @@ class Honrado:
         precio = int(l.get("precio", 0))
         entrada = int(precio * AJ("hipoteca_entrada") / 100.0)
         n = AJ.entero("hipoteca_cuotas")
-        cuota = int((precio - entrada) * (1.0 + (AJ("hipoteca_interes") + (self.hon_interes() - AJ("interes_bueno")) / 2.0) / 100.0) / n) + 1
+        cuota = -int(-round((precio - entrada) * (1.0 + (AJ("hipoteca_interes") + (self.hon_interes() - AJ("interes_bueno")) / 2.0) / 100.0), 4) // n)
         return entrada, cuota, n
 
     def hon_hipoteca(self, l):
