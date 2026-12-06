@@ -178,12 +178,13 @@ class Extras2:
 
     def ganar_xp(self, hab, n):
         antes = self.nivel(hab)
-        n *= 1.0 + 0.25 * sum(1 for k in ("mod_enemigos", "mod_policia", "mod_dinero") if self.cfg[k])      # jugar más difícil enseña más deprisa
+        n *= (1.0 + 0.25 * sum(1 for k in ("mod_enemigos", "mod_policia", "mod_dinero") if self.cfg[k])) * self.sis.habilidades.ritmo()      # y el ritmo de Opciones (1.8.5)
         self.j.hab[hab] = self.j.hab.get(hab, 0.0) + n
         ahora = self.nivel(hab)
         if ahora > antes:
             self.son("nivel", cat="interfaz")
             self.decir(tr('Tu habilidad de {lower} sube al nivel {ahora}.').format(lower=(HABILIDADES[hab][0].lower()), ahora=(ahora)))
+            self.sis.habilidades.al_subir(hab, antes, ahora)        # el talento que toca (habilidades_mas.py)
 
     # ------------------------------------------------------------------- logros
     def comprobar_logros(self):

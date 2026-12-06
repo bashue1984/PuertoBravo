@@ -1,5 +1,5 @@
 {
-  "nota": "Lo que salió del foro (mensajes 1012 y 1013) y del estudio de otros juegos accesibles, 1.8.5: las joyas que llevas puestas y tu elegancia (joyas_puestas.py), el armero de tu banda y el arma de cada uno (arsenal_banda.py), el taller de armas por modelos con sus mejoras (taller_modelos.py), los que esperan un ascenso que no cabe (ascensos.py), los intereses del banco (banco_intereses.py), los avisos, el parte de la noche y los retos de la semana (avisos_juego.py), los apagones (apagones.py) y las sedes de la banda en el mapa con las bases rivales (sedes_banda.py), y la seguridad contratada con los almacenes que se amplían (seguridad_privada.py). Un mod puede cambiar cualquier número o frase, y añadir modelos y mejoras del taller.",
+  "nota": "Lo que salió del foro (mensajes 1012 y 1013) y del estudio de otros juegos accesibles, 1.8.5: las joyas que llevas puestas y tu elegancia (joyas_puestas.py), el armero de tu banda y el arma de cada uno (arsenal_banda.py), el taller de armas por modelos con sus mejoras (taller_modelos.py), los que esperan un ascenso que no cabe (ascensos.py), los intereses del banco (banco_intereses.py), los avisos, el parte de la noche y los retos de la semana (avisos_juego.py), los apagones (apagones.py) y las sedes de la banda en el mapa con las bases rivales (sedes_banda.py), y la seguridad contratada con los almacenes que se amplían (seguridad_privada.py). Un mod puede cambiar cualquier número o frase, y añadir modelos y mejoras del taller; y la vida de cada día: talentos y ritmo de experiencia (habilidades_mas.py), más con tu perro y un gato (mascotas_mas.py), armas que se ensucian y averías (desgaste.py), el mercado que nota lo que vendes (mercado_vivo.py) y tus negocios con plantilla, especialidad y barrio (negocios_vida.py).",
   "joyas_puestas": [
     {
       "id": "general",
@@ -456,6 +456,13 @@
       "asalto_cerca": 200,
       "asalto_enemigos": 4,
       "libro": 40,
+      "plazas_local": 8,
+      "registro_pct": 1,
+      "registro_por_arma": 0.1,
+      "registro_max_armas": 4,
+      "registro_droga": 2,
+      "registro_armas_pct": 50,
+      "registro_multa": 2500,
       "frases_entras": [
         "La sede de {banda}: {tipo}. Te saludan los que están."
       ],
@@ -485,6 +492,12 @@
       ],
       "frases_cumple_olvido": [
         "Se te pasó el cumpleaños de {n}, y se ha notado."
+      ],
+      "frases_local_sede": [
+        "{lugar} es desde hoy una sede de tu banda: {n} plazas más. La caja y el armero, dentro."
+      ],
+      "frases_registro": [
+        "La policía ha registrado tu sede de {barrio}: se llevan {n} armas del armero y te multan con {multa} euros."
       ],
       "frases_base": [
         "La base de {banda}. Desde fuera se oye que hay gente dentro."
@@ -529,6 +542,258 @@
       "cuota": 90,
       "robo_pct": 90,
       "extorsion_pct": 60
+    }
+  ],
+  "habilidades_mas": [
+    {
+      "id": "general",
+      "lento": 0.6,
+      "normal": 1,
+      "rapido": 1.6,
+      "primer_talento": 5,
+      "segundo_talento": 10,
+      "niveles": [
+        "0=aprendiz",
+        "3=aficionado",
+        "5=oficial",
+        "8=experto",
+        "10=maestro"
+      ],
+      "frases_talento": [
+        "Ya puedes elegir un talento de {hab}: en el móvil, Habilidades y logros, Habilidades."
+      ],
+      "frases_elegido": [
+        "Talento nuevo: {nombre}. {desc}"
+      ]
+    }
+  ],
+  "talentos": [
+    {
+      "id": "piloto",
+      "habilidad": "conduccion",
+      "efecto": "velocidad",
+      "valor": 0.05,
+      "nombre": "Piloto",
+      "desc": "Al volante sacas un cinco por ciento más de velocidad."
+    },
+    {
+      "id": "fino",
+      "habilidad": "conduccion",
+      "efecto": "choques",
+      "valor": 0.25,
+      "nombre": "Conductor fino",
+      "desc": "Al chocar, tu vehículo se daña una cuarta parte menos."
+    },
+    {
+      "id": "certero",
+      "habilidad": "punteria",
+      "efecto": "acierto",
+      "valor": 0.06,
+      "nombre": "Tirador certero",
+      "desc": "Aciertas algo más con cualquier arma."
+    },
+    {
+      "id": "cubierto",
+      "habilidad": "punteria",
+      "efecto": "golpes",
+      "valor": 0.06,
+      "nombre": "Sabes cubrirte",
+      "desc": "En un tiroteo recibes algo menos de daño."
+    },
+    {
+      "id": "duro",
+      "habilidad": "resistencia",
+      "efecto": "golpes",
+      "valor": 0.1,
+      "nombre": "Duro de pelar",
+      "desc": "Recibes un diez por ciento menos de daño."
+    },
+    {
+      "id": "fondo",
+      "habilidad": "resistencia",
+      "efecto": "carrera",
+      "valor": 0.08,
+      "nombre": "Buen fondo",
+      "desc": "A pie, corres un ocho por ciento más."
+    },
+    {
+      "id": "paciente",
+      "habilidad": "pesca",
+      "efecto": "picada",
+      "valor": 0.25,
+      "nombre": "Paciente",
+      "desc": "Los peces pican antes."
+    },
+    {
+      "id": "buen_ojo",
+      "habilidad": "pesca",
+      "efecto": "valor_pez",
+      "valor": 0.2,
+      "nombre": "Buen ojo",
+      "desc": "Lo que pescas vale un veinte por ciento más."
+    }
+  ],
+  "mascotas_mas": [
+    {
+      "id": "general",
+      "enferma_pct": 2,
+      "enferma_vacunado_pct": 0.5,
+      "vacuna_dias": 60,
+      "vacuna_precio": 60,
+      "veterinario_precio": 90,
+      "vigila_metros": 15,
+      "gato_precio": 50,
+      "gato_hambre_dia": 40,
+      "gato_animo": 3,
+      "gato_vinculo_caricia": 6,
+      "gato_vinculo_comida": 4,
+      "nombres_gato": [
+        "Mishi",
+        "Canela",
+        "Tizón",
+        "Luna",
+        "Pelusa",
+        "Garbanzo"
+      ],
+      "frases_espera": [
+        "{perro} se sienta y te espera aquí."
+      ],
+      "frases_ven": [
+        "{perro} vuelve corriendo a tu lado."
+      ],
+      "frases_vigila": [
+        "{perro} se tumba junto a tu vehículo. Nadie se acercará."
+      ],
+      "frases_enferma": [
+        "{perro} está decaído y no come bien: necesita el veterinario de la protectora."
+      ],
+      "frases_cura": [
+        "El veterinario cura a {perro} y le pone la vacuna. Vuelve a mover el rabo."
+      ],
+      "frases_gato_casa": [
+        "{gato} sale a recibirte y se te enreda en las piernas."
+      ],
+      "frases_gato_esconde": [
+        "{gato} no sale a recibirte: lleva días sin que le hagas caso."
+      ]
+    }
+  ],
+  "desgaste": [
+    {
+      "id": "general",
+      "por_disparo_suave": 0.15,
+      "por_disparo_realista": 0.4,
+      "aviso": 30,
+      "punteria_sucia": 0.12,
+      "limpiar_precio": 30,
+      "motor_km": 400,
+      "motor_pct": 15,
+      "motor_vel": 0.75,
+      "averia_local_pct": 2,
+      "averia_local_ingreso": 80,
+      "averia_local_precio": 250,
+      "averia_local_animo": 2,
+      "frases_aviso_arma": [
+        "Tu {arma} necesita limpieza: se ha ensuciado de tanto disparar."
+      ],
+      "frases_limpia": [
+        "Limpias y engrasas {armas}. Como nuevas."
+      ],
+      "frases_motor_aviso": [
+        "El motor de {coche} hace un ruido raro. Llévalo al taller antes de que vaya a más."
+      ],
+      "frases_motor": [
+        "El motor de {coche} falla: no pasa de tres cuartos de su velocidad hasta que lo arreglen en un taller."
+      ],
+      "frases_averia_local": [
+        "En {lugar} hay {averia}. Se arregla desde el menú del sitio."
+      ],
+      "averias_local": [
+        "una gotera",
+        "la caldera rota",
+        "un problema con la luz",
+        "una tubería que pierde"
+      ]
+    }
+  ],
+  "mercado_vivo": [
+    {
+      "id": "general",
+      "paso_pct": 4,
+      "minimo_pct": 55,
+      "olvido_pct": 30,
+      "accion_pct": 0.05,
+      "accion_max_pct": 15,
+      "tranquila": 0.5,
+      "normal": 1,
+      "loca": 2,
+      "frases_satura": [
+        "Con tanto de lo mismo, ya te pagan menos."
+      ]
+    }
+  ],
+  "negocios_vida": [
+    {
+      "id": "general",
+      "falta_pct": 3,
+      "falta_animo_bajo": 8,
+      "falta_resta": 10,
+      "paga_precio": 60,
+      "paga_animo": 20,
+      "animo_baja_dia": 2,
+      "especialidad_nivel": 3,
+      "barrio_abandonado": 90,
+      "barrio_humilde": 95,
+      "barrio_prospero": 110,
+      "rival_pct": 35,
+      "rival_lealtad": 40,
+      "frases_falta": [
+        "Hoy falta {n} en {lugar}: da algo menos."
+      ],
+      "frases_paga": [
+        "Das una paga extra a la plantilla de {lugar}. Se nota el buen ambiente."
+      ],
+      "frases_especialidad": [
+        "{lugar} se especializa: {e}."
+      ],
+      "frases_jaleo": [
+        "Jaleo de madrugada en {lugar}: multa de {e} euros."
+      ]
+    }
+  ],
+  "especialidades_negocio": [
+    {
+      "id": "fina",
+      "nombre": "clientela fina",
+      "ingreso_pct": 20,
+      "prestigio_min": 50,
+      "sin_prestigio_pct": 5,
+      "lealtad_dia": 0,
+      "jaleo_pct": 0,
+      "multa": 0,
+      "desc": "Da un veinte por ciento más si tienes prestigio; si no, poco más."
+    },
+    {
+      "id": "popular",
+      "nombre": "popular, para el barrio",
+      "ingreso_pct": 10,
+      "prestigio_min": 0,
+      "sin_prestigio_pct": 10,
+      "lealtad_dia": 0.3,
+      "jaleo_pct": 0,
+      "multa": 0,
+      "desc": "Da algo más y el barrio te quiere un poco más cada día."
+    },
+    {
+      "id": "noche",
+      "nombre": "de noche",
+      "ingreso_pct": 25,
+      "prestigio_min": 0,
+      "sin_prestigio_pct": 25,
+      "lealtad_dia": 0,
+      "jaleo_pct": 5,
+      "multa": 300,
+      "desc": "Da bastante más, pero a veces hay jaleo de madrugada y multa."
     }
   ]
 }

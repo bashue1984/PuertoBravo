@@ -43,7 +43,7 @@ class Extras:
         if j.veh and abs(j.veh.vel) > 1.5:
             self.decir(tr("Detén el barco para pescar."), True)
             return
-        self.pesca = {"fase": "espera", "t": random.uniform(3, 10) * (1 - 0.05 * self.nivel("pesca")), "muelle": desde_muelle, "agua": agua or "mar", "mapa": self.mundo.id, "x": self.pos()[0], "y": self.pos()[1]}
+        self.pesca = {"fase": "espera", "t": random.uniform(3, 10) * (1 - 0.05 * self.nivel("pesca")) * (1 - self.sis.habilidades.extra("picada")), "muelle": desde_muelle, "agua": agua or "mar", "mapa": self.mundo.id, "x": self.pos()[0], "y": self.pos()[1]}
         self.pesca["t"] *= self.limpieza_espera(self.pesca["agua"], self.pesca["x"], self.pesca["y"])      # en agua limpia pican antes (limpieza.py)
         self.pesca["t"] *= self.ast_pesca_espera()               # con el sonar de tu barco, antes aún (astillero.py)
         self.pesca["t"] *= self.cl_pesca()                       # con levante o temporal, tardan más en picar (clima.py)
@@ -89,7 +89,7 @@ class Extras:
         if pez.get("valor", 0) <= 0:
             self.decir(tr('Sacas {nombre}. No vale nada.').format(nombre=(pez['nombre'])), True)
             return
-        self.j.pescado.append({"nombre": pez["nombre"], "valor": int(pez["valor"] * random.uniform(0.8, 1.3) * (1 + 0.05 * self.nivel("pesca")) * self.ast_valor_pez())})
+        self.j.pescado.append({"nombre": pez["nombre"], "valor": int(pez["valor"] * random.uniform(0.8, 1.3) * (1 + 0.05 * self.nivel("pesca") + self.sis.habilidades.extra("valor_pez")) * self.ast_valor_pez())})
         self.ganar_xp("pesca", 25)
         self.j.stats["peces"] = self.j.stats.get("peces", 0) + 1
         self.decir(tr('¡Has pescado {nombre}! Llevas {len} capturas. Véndelas en una pescadería o en la lonja.').format(nombre=(pez['nombre']), len=(len(self.j.pescado))), True)

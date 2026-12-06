@@ -970,7 +970,7 @@ class Conduccion:
         Es el tope al conducir tú y el objetivo del piloto cuando va a toda velocidad."""
         from . import sistemas
         return (v.modelo["vel_max"] * self.factor_averia_velocidad(v) * sistemas.factor_velocidad(v)
-                * (0.55 + 0.45 * min(1.0, v.salud / (0.5 * v.salud_max))) * (1 + 0.01 * self.nivel("conduccion")) * self.factor_nitro(v))
+                * (0.55 + 0.45 * min(1.0, v.salud / (0.5 * v.salud_max))) * (1 + 0.01 * self.nivel("conduccion") + self.sis.habilidades.extra("velocidad")) * self.factor_nitro(v) * self.sis.desgaste.factor_vel(v))
 
     # --------------------------------------------------------- conducir
     def conducir(self, dt):
@@ -1266,7 +1266,7 @@ class Conduccion:
                 fg = self._golpe(v)
                 self.son("choque" if imp > 8 else "choque_leve", xy=(o.x, o.y), ref=10, vol=0.5 + 0.5 * fg, tono=0.8 + 0.2 * fg)
                 self.app.vibrar(min(1.0, imp / 14.0), 0.5, 300)
-                self.danar_vehiculo(v, imp * (0.4 if o.tag == "objetivo" else 0.6) * (1 - 0.03 * self.nivel("conduccion")) * fg)
+                self.danar_vehiculo(v, imp * (0.4 if o.tag == "objetivo" else 0.6) * (1 - 0.03 * self.nivel("conduccion")) * (1 - self.sis.habilidades.extra("choques")) * fg)
                 self.danar_vehiculo(o, imp * (2.2 if o.tag == "objetivo" and not getattr(o, "no_embestir", False) else 1.4))
                 if self.mt_caida(v, imp):                        # en moto, sales despedid[o|a] (motos.py)
                     pass

@@ -744,7 +744,8 @@ class Imperio:
         k = min(AJ_ARM.entero("suelto_lote"), int(a["armas"]))
         if k <= 0:
             return 0, tr("No te quedan armas en el taller.")
-        euros = k * self.arm_precio_suelto()
+        euros = int(k * self.arm_precio_suelto() * self.sis.mercado.factor("armas"))      # lo que has vendido estos días (mercado_vivo.py)
+        self.sis.mercado.vendido("armas", k)
         self.sis.taller_armas.vender_suelto(k)                   # salen de los modelos de los que más hay (taller_modelos.py)
         a["armas"] = int(a["armas"]) - k
         a["calor"] = float(a.get("calor", 0.0)) + k * AJ_ARM("suelto_calor")

@@ -922,6 +922,7 @@ def menu_miembro(p, f, al_cambiar=None):
             app.cerrar(mm)
             p.banda_echar(f["id"])
             app.decir(AJ.frase("frases_echar_banda", nombre=n), True)
+            p.sis.negocios.echado(f)                             # puede volver como rival (negocios_vida.py, 1.8.5)
             if al_cambiar:
                 al_cambiar()
         conf = Menu(app, tr('¿Echas a {n} de la banda? No vuelve').format(n=(n)), [Opcion(tr("No, que se quede"), lambda: app.cerrar(conf)), Opcion(tr('Sí, echar a {n}').format(n=(n)), si, ayuda=tr("Se va de la banda para siempre y deja de cobrar su paga."))])

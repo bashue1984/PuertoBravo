@@ -259,7 +259,7 @@ class RoboVehiculos:
 
     def rb_riesgo(self, cosa, mapa, x, y, hora=None):
         """Por ciento, por hora, de que intenten llevarse ese vehículo aparcado ahí."""
-        if self.rb_vigilado(mapa, x, y) is not None:
+        if self.rb_vigilado(mapa, x, y) is not None or self.sis.mascotas.vigila(cosa if hasattr(cosa, "x") else None):      # o tu perro lo vigila (mascotas_mas.py)
             return 0.0
         n = nivel(self)
         if n == "no":

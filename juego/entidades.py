@@ -10,7 +10,8 @@ from .estado_votar import EstadoVotar
 from .estado_bano import EstadoBano
 from .estado_muelle import EstadoMuelle
 from .estado_esquiva import EstadoEsquiva
-from .estado_evolucion import EstadoApagones, EstadoArsenal, EstadoAscensos, EstadoAvisos, EstadoJoyas, EstadoSedes, EstadoSeguridad, EstadoTallerArmas
+from .estado_evolucion import (EstadoApagones, EstadoArsenal, EstadoAscensos, EstadoAvisos, EstadoDesgaste, EstadoJoyas, EstadoMascotasMas, EstadoMercado,
+                               EstadoNegocios, EstadoSedes, EstadoSeguridad, EstadoTalentos, EstadoTallerArmas)
 from .subsistemas import Estado
 
 
@@ -40,6 +41,11 @@ class Jugador:
         self.apagones = EstadoApagones()  # el apagón de hoy (apagones.py, 1.8.5)
         self.sedes = EstadoSedes()       # las sedes de tu banda en el mapa (sedes_banda.py, foro 1013)
         self.seguridad = EstadoSeguridad()   # la seguridad contratada y los almacenes ampliados (seguridad_privada.py, 1.8.5)
+        self.talentos = EstadoTalentos()     # los talentos de tus habilidades (habilidades_mas.py, 1.8.5)
+        self.mascotas_mas = EstadoMascotasMas()   # tu perro que espera o vigila, su salud y tu gato (mascotas_mas.py)
+        self.desgaste = EstadoDesgaste()     # armas sucias y averías de tus locales (desgaste.py)
+        self.mercado_vivo = EstadoMercado()  # lo que has vendido estos días (mercado_vivo.py)
+        self.negocios_vida = EstadoNegocios()  # la plantilla, la especialidad y quién falta (negocios_vida.py)
         self.deterioro = EstadoDeterioro()  # el último nivel de deterioro que se te ha dicho (estado_deterioro.py, issue 122)
         self.ropa = tr("ropa de calle")
         self.calzado = tr("zapatillas de calle")

@@ -71,3 +71,36 @@ class EstadoSeguridad(Estado):
     """j.seguridad (seguridad_privada.py): la seguridad contratada en tus casas y negocios, y las ampliaciones de los almacenes."""
     CAMPOS = (("contratos", "seg_contratos", {}),     # {id del lugar: id del escalón}
               ("ampliado", "seg_ampliado", {}))       # {"almacen" o "sotano": veces ampliado}
+
+
+class EstadoTalentos(Estado):
+    """j.talentos (habilidades_mas.py): los talentos que has elegido."""
+    CAMPOS = (("elegidos", "tal_elegidos", []),)
+
+
+class EstadoMascotasMas(Estado):
+    """j.mascotas_mas (mascotas_mas.py): tu perro esperando o vigilando, su salud y tu gato."""
+    CAMPOS = (("espera", "mm_espera", None),          # [x, y] donde le has dicho que espere, o None
+              ("vigila", "mm_vigila", False),         # espera vigilando tu coche
+              ("enfermo", "mm_enfermo", False),
+              ("vacuna", "mm_vacuna", -1),            # hasta qué día está vacunado
+              ("gato", "mm_gato", {}))                # {"nombre", "vinculo", "hambre"}, o vacío
+
+
+class EstadoDesgaste(Estado):
+    """j.desgaste (desgaste.py): lo limpias que están tus armas y las averías de tus casas y negocios."""
+    CAMPOS = (("armas", "dg_armas", {}),              # {id del arma: de 0 a 100}
+              ("avisar", "dg_avisar", ""),            # el arma de la que avisar al acabar la pelea
+              ("locales", "dg_locales", {}))          # {id del lugar: la avería}
+
+
+class EstadoMercado(Estado):
+    """j.mercado_vivo (mercado_vivo.py): lo que has vendido estos días, que baja su precio."""
+    CAMPOS = (("ventas", "mv_ventas", {}),)
+
+
+class EstadoNegocios(Estado):
+    """j.negocios_vida (negocios_vida.py): la plantilla con nombres, la especialidad de cada negocio y quién falta hoy."""
+    CAMPOS = (("plantilla", "nv_plantilla", {}),      # {id del negocio: [{"n", "g", "turno", "animo"}]}
+              ("especialidad", "nv_especialidad", {}),
+              ("faltan", "nv_faltan", {}))

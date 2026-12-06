@@ -138,3 +138,25 @@ def test_las_armas_van_del_armario_al_armero_y_vuelven(robot):
     ops = p.sis.arsenal.opciones_armario(casa.id, Opcion)
     next(o for o in ops if o.texto.startswith("Traer")).accion()
     assert "escopeta" in p.almacen(casa.id)["armas"] and not p.j.arsenal.armas.get("escopeta")
+
+
+def test_un_negocio_tuyo_puede_ser_sede_y_la_policia_la_registra(robot):
+    p = _banda(robot.nueva_partida())
+    l = next(x for x in p.lugares.values() if x.tipo == "negocio")
+    p.j.propiedades.append(l.id)
+    ops = p.sis.sedes.opciones_lugar(l)
+    assert ops and ops[0].texto.startswith("Hacer de este sitio una sede")
+    antes = BP.cupo(p.j)
+    ops[0].accion()
+    assert p.sis.sedes.sede_de_lugar(l) is not None and BP.cupo(p.j) >= min(BP.tope(), antes)
+    assert p.sis.sedes.opciones_lugar(l)[0].texto.startswith("La sede de tu banda")
+    p.sis.arsenal.meter("pistola", 10)
+    sedes_banda.AJ.n["registro_pct"] = 100
+    try:
+        p.sis.sedes._registro_policia(p.dia)
+    finally:
+        sedes_banda.AJ.n["registro_pct"] = sedes_banda.AJ._n["registro_pct"]
+    assert p.j.arsenal.armas.get("pistola", 0) < 10
+    p.j.propiedades.remove(l.id)
+    p.sis.sedes._al_dia(p.dia + 1)
+    assert p.sis.sedes.sede_de_lugar(l) is None

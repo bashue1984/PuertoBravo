@@ -377,7 +377,7 @@ class Combate:
             prob *= 0.75
         if self.cfg["dificultad"] == "facil":
             prob = min(1.0, prob + 0.12)
-        prob = max(0.05, min(1.0, prob + 0.012 * self.nivel("punteria") + self.mod_punteria() + self.vc_punteria() + self.mira_bonus()))
+        prob = max(0.05, min(1.0, prob + 0.012 * self.nivel("punteria") + self.mod_punteria() + self.vc_punteria() + self.mira_bonus() + self.sis.habilidades.extra("acierto") + self.sis.desgaste.disparo(j.arma)))
         if getattr(self, "cubierto", None):
             prob *= 0.85                                         # desde detrás de algo se apunta peor
         if random.random() > prob:
@@ -652,7 +652,7 @@ class Combate:
         j = self.j
         if self.transicion or dano <= 0 or self.cfg["invulnerable"] or self.truco("invencible"):
             return
-        dano *= self.dificultad() * (1 - 0.02 * self.nivel("resistencia")) * self.mod_dano()
+        dano *= self.dificultad() * (1 - 0.02 * self.nivel("resistencia")) * self.mod_dano() * (1 - self.sis.habilidades.extra("golpes"))
         if getattr(self, "cubierto", None):
             dano *= 0.3                                          # a cubierto te llega mucho menos
         antes = j.salud

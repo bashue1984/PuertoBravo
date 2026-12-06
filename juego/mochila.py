@@ -186,7 +186,7 @@ class Mochila:
         mult = self.mercado("empenos", l.id if l is not None else "") if l is not None else 1.0
         if x.get("robado"):                                      # en un servidor, lo robado va según lo que venden todos (1.8.3)
             from .social_red import factor_mercado
-            mult *= factor_mercado(self, "empenos_robado")
+            mult *= factor_mercado(self, "empenos_robado") * self.sis.mercado.factor("robado")      # y lo que has vendido estos días (mercado_vivo.py)
         mult *= __import__("juego.epocas", fromlist=["x"]).prima_coleccion(self, o, "objeto")      # una pieza de otra época, en el presente: precio de coleccionista (1.8.4)
         return max(1, int(o["valor"] * pct / 100.0 * mult))
 
@@ -410,6 +410,7 @@ def menu_armario(p, l):
                 lista.append(Opcion(tr('Sacar {nombre}').format(nombre=(p.armas_d[ident]['nombre'])), sacar_arma(ident),
                                     ayuda=tr("Vuelve a tus armas con su munición. Si ya llevas una igual, te quedas con sus balas.")))
         lista += p.sis.arsenal.opciones_armario(l.id, Opcion, lambda: m.refrescar(False))      # entre el armario y el armero de tu banda (arsenal_banda.py, 1.8.5)
+        lista += p.sis.desgaste.opciones_limpiar(Opcion, False, lambda: m.refrescar(False))     # limpiar tus armas, gratis (desgaste.py)
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
     m = Menu(app, tr('Armario de {nombre_lugar}').format(nombre_lugar=(p.nombre_lugar(l))), ops)
@@ -429,6 +430,7 @@ def opciones_empenos(p, l, refrescar):
                 p.hon_negro(n)                                    # lo robado es dinero que no puedes justificar
                 from .social_red import venta_mercado
                 venta_mercado(p, "empenos_robado")                # el boletín económico del servidor (1.8.3)
+                p.sis.mercado.vendido("robado")                  # baja lo que pagan los próximos días (mercado_vivo.py)
             p.dar_dinero(n, tr('Vendes {nombre}').format(nombre=(CATALOGO[x['id']]['nombre'])))
             refrescar()
         return f
@@ -446,6 +448,7 @@ def opciones_empenos(p, l, refrescar):
             p.hon_negro(negro)
             from .social_red import venta_mercado
             venta_mercado(p, "empenos_robado", robados)         # el boletín económico del servidor (1.8.3)
+            p.sis.mercado.vendido("robado", robados)
         p.dar_dinero(total, tr("Vendes todo lo de la mochila"))
         refrescar()
 

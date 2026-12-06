@@ -67,6 +67,7 @@ class Realismo:
             self.decir(tr('{nombre} lleva {int} kilómetros: le toca revisión. Si no la pasas en un taller, los frenos irán a peor.').format(nombre=(v.nombre), int=(int(v.km))))
         if not getattr(v, "pinchada", False) and abs(v.vel) > 4 and random.random() < metros / (aj("pinchazo_km") * 1000.0) * self._riesgo_pinchazo(v):
             self.pinchar(v)
+        self.sis.desgaste.rodar(v, metros)                       # el motor, con los kilómetros (desgaste.py, 1.8.5)
 
     @staticmethod
     def _riesgo_pinchazo(v):
@@ -128,6 +129,7 @@ class Realismo:
         return True
 
     def pasar_revision(self, v):
+        self.sis.desgaste.reparar_motor(v)                       # y el motor (desgaste.py)
         v.revision_debida = False
         v.pinchada = False
         v.pinchos = False

@@ -266,7 +266,8 @@ def progreso(p):
     def habilidades():
         ops = []
         for h, (nombre, desc) in HABILIDADES.items():
-            ops.append(Opcion(tr('{nombre}: nivel {nivel} de 10').format(nombre=(nombre), nivel=(p.nivel(h))), ayuda=desc))
+            ops.append(Opcion(tr('{nombre}: nivel {nivel} de 10').format(nombre=(nombre), nivel=(p.nivel(h))) + ", " + p.sis.habilidades.nombre_nivel(p.nivel(h)), ayuda=desc))
+        ops += p.sis.habilidades.opciones_habilidades(Opcion, lambda: app.cerrar(app.pila[-1]))      # talentos y las que iban sueltas (habilidades_mas.py)
         ops.append(Opcion(tr('Salud máxima: {int} de 150. Se sube entrenando en un gimnasio').format(int=(int(j.salud_max))),
                           ayuda=tr("Es lo más que llega a tener tu salud: cuanta más, más golpes y disparos aguantas. Cada entrenamiento en el gimnasio la sube cinco puntos, uno al día.")))
         app.abrir(Menu(app, tr("Habilidades"), ops, intro=tr("Mejoran solas con la práctica. F1 explica cada una")))
@@ -334,7 +335,7 @@ def protectora(p, l):
             ops.append(Opcion(tr('Adoptar a {n}, {raza}: {precio} euros de donativo').format(n=n, raza=rz.get("nombre", ""), precio=p.precio('adoptar_perro', 200)), adoptar(n, rz),
                               ayuda=str(rz.get("desc", "")) + " " + perros.raza_txt(rz) + " " +
                               tr("Un perro te acompaña a todas partes, avisa de los enemigos y encuentra objetos por el olfato. Si es guardián y lo adiestras, te defiende de quien te agrede.")))
-    app.abrir(Menu(app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(j.dinero)), ops))
+    app.abrir(Menu(app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(j.dinero)), ops + p.sis.mascotas.opciones_protectora(Opcion)))      # el veterinario y el gato (mascotas_mas.py)
 
 
 def menu_perro(p):
@@ -388,7 +389,7 @@ def menu_perro(p):
         poner_nombre_perro(p, al_terminar=lambda: m.refrescar(False))
 
     def ops_con_nombre():
-        return ops() + [Opcion(tr("Ponerle otro nombre al perro"), renombrar, ayuda=tr("Le pones el nombre que quieras, de hasta veinte letras. Tabulador propone nombres de perro. "
+        return ops() + p.sis.mascotas.opciones_perro(Opcion, lambda: m.refrescar(False)) + [Opcion(tr("Ponerle otro nombre al perro"), renombrar, ayuda=tr("Le pones el nombre que quieras, de hasta veinte letras. Tabulador propone nombres de perro. "
                                                                          "Lo que escribas no se anota en el registro del juego."))]
     m = Menu(app, lambda: tr('Tu perro, {perro}').format(perro=(j.perro)), ops_con_nombre)
     app.abrir(m)

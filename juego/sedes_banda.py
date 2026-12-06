@@ -13,6 +13,10 @@ ningún sitio, solo se tenía una y la caja era un número. Ahora:
 - Asaltos: una banda rival puede ir a por una sede, porque ahí están la caja y las armas. Se avisa antes; si estás cerca
   a esa hora, la defiendes tú, a tiros; si no, la defienden la puerta y los vigilantes. Si cae, se pierde parte de la
   caja y del armero.
+- Un negocio que has comprado o un edificio que has construido (modo constructor) puede ser también una sede: en su menú,
+  «Hacer de este sitio una sede de tu banda». Si deja de ser tuyo, deja de ser sede.
+- La policía también va: de tarde en tarde registra una sede, más a menudo cuantas más armas hay en el armero y si la caja
+  recibe lo de la venta, y se lleva parte de las armas con una multa.
 - Cada banda rival tiene su base fija en uno de sus barrios. Se ve en el mapa, y el golpe a su escondite de la
   reconquista va siempre allí.
 
@@ -32,7 +36,8 @@ AJ = Ajustes("sedes_mapa", {
     "resistencia": 40, "resistencia_max": 200, "refuerzo": 20, "refuerzo_precio": 1500, "vigilante": 15, "fiesta_precio": 60, "fiesta_lealtad": 6,
     "fiesta_dias": 7, "fiesta_policia_pct": 20, "fiesta_multa": 800, "cumple_precio": 150, "cumple_lealtad": 10, "cumple_olvido": 3, "anio_dias": 90,
     "asalto_raros": 3, "asalto_normales": 7, "asalto_frecuentes": 12, "asalto_fuerza": 60, "asalto_caja_pct": 40, "asalto_armas_pct": 40,
-    "asalto_resistencia": 30, "asalto_cerca": 200, "asalto_enemigos": 4, "libro": 40,
+    "asalto_resistencia": 30, "asalto_cerca": 200, "asalto_enemigos": 4, "libro": 40, "plazas_local": 8,
+    "registro_pct": 1, "registro_por_arma": 0.1, "registro_max_armas": 4, "registro_droga": 2, "registro_armas_pct": 50, "registro_multa": 2500,
 }, {
     "frases_entras": [tr("La sede de {banda}: {tipo}. Te saludan los que están.")],
     "frases_asalto_aviso": [tr("Te llega un chivatazo: {rival} va a asaltar tu sede de {barrio} hoy a las {hora}.")],
@@ -44,9 +49,11 @@ AJ = Ajustes("sedes_mapa", {
     "frases_cumple": [tr("Hoy es el cumpleaños de {n}.")],
     "frases_cumple_fiesta": [tr("Celebráis el cumpleaños de {n} en la sede. No lo olvidará.")],
     "frases_cumple_olvido": [tr("Se te pasó el cumpleaños de {n}, y se ha notado.")],
+    "frases_local_sede": [tr("{lugar} es desde hoy una sede de tu banda: {n} plazas más. La caja y el armero, dentro.")],
+    "frases_registro": [tr("La policía ha registrado tu sede de {barrio}: se llevan {n} armas del armero y te multan con {multa} euros.")],
     "frases_base": [tr("La base de {banda}. Desde fuera se oye que hay gente dentro.")],
 }, cero=("vigilante", "fiesta_policia_pct", "fiesta_multa", "cumple_olvido", "asalto_raros", "asalto_normales", "asalto_frecuentes", "asalto_caja_pct",
-         "asalto_armas_pct", "asalto_resistencia"))
+         "asalto_armas_pct", "asalto_resistencia", "registro_pct", "registro_por_arma", "registro_max_armas", "registro_droga", "registro_armas_pct", "registro_multa"))
 
 NOMBRES_TIPO = {"piso_franco": tr("un piso franco"), "trastienda": tr("una trastienda"), "almacen": tr("un almacén"), "nave": tr("una nave")}
 
@@ -64,7 +71,8 @@ def plazas(j):
     lista = getattr(st, "lista", None) if st is not None else None
     if lista:
         from . import banda_propia as BP
-        return sum(int((next((s for s in BP.SEDES if s["id"] == x.get("tipo")), None) or {}).get("plazas", 0)) for x in lista)
+        return sum(AJ.entero("plazas_local") if x.get("tipo") == "local" else int((next((s for s in BP.SEDES if s["id"] == x.get("tipo")), None) or {}).get("plazas", 0))
+                   for x in lista)
     return None
 
 
@@ -90,6 +98,8 @@ class Sedes(Subsistema):
         return self.j.sedes.lista
 
     def def_tipo(self, tipo):
+        if tipo == "local":                                      # un negocio tuyo o un edificio que has construido (foro, mensaje 1021)
+            return {"id": "local", "nombre": tr("local propio"), "plazas": AJ.entero("plazas_local"), "mantenimiento": 0}
         from . import banda_propia as BP
         return next((s for s in BP.SEDES if s["id"] == tipo), None) or {}
 
@@ -145,6 +155,8 @@ class Sedes(Subsistema):
         self._migrar()
         nombre_banda = p.j.banda_nombre or tr("tu banda")
         for x in self.lista():
+            if x.get("lugar"):
+                continue                                         # un local tuyo: la sede está en su propio sitio
             d = self.def_tipo(x["tipo"])
             out[PREFIJO + str(x["uid"])] = (x["mapa"], {"id": PREFIJO + str(x["uid"]), "nombre": tr("{tipo} de {banda}").format(tipo=str(d.get("nombre", x["tipo"])).capitalize(), banda=nombre_banda),
                                                          "tipo": "sede_banda", "desc": tr("Una sede de tu banda."), "sonido": "lugar_casa", "sede": x["uid"]}, x["barrio"])
@@ -216,7 +228,40 @@ class Sedes(Subsistema):
 
     def sede_de_lugar(self, l):
         uid = l.d.get("sede") if l is not None else None
-        return next((x for x in self.lista() if x.get("uid") == uid), None)
+        return next((x for x in self.lista() if x.get("uid") == uid or (x.get("lugar") and x.get("lugar") == getattr(l, "id", None))), None)
+
+    # ------------------------------------------------------------------ un local tuyo como sede (foro, mensaje 1021)
+    def puede_ser_sede(self, l):
+        p = self.p
+        return (self.activo() and getattr(l, "id", None) in p.j.propiedades and (getattr(l, "tipo", "") in ("negocio", "casa") or l.d.get("constructor"))
+                and not self.sede_de_lugar(l) and p.j.territorios)
+
+    def hacer_sede(self, l):
+        """Un negocio que has comprado o un edificio que has construido pasa a ser una sede de tu banda."""
+        p = self.p
+        try:
+            b = p.mundo.barrio(l.x, l.y)["id"] if l.mapa == p.mundo.id else ""
+        except Exception:      # noqa: BLE001
+            b = ""
+        uid = max([int(x.get("uid", 0)) for x in self.lista()] + [0]) + 1
+        self.lista().append({"uid": uid, "tipo": "local", "lugar": l.id, "mapa": l.mapa, "barrio": b, "resistencia": AJ.entero("resistencia")})
+        p.son("sede_puerta", cat="interfaz")
+        return AJ.frase("frases_local_sede", lugar=l.nombre, n=AJ.entero("plazas_local"))
+
+    def opciones_lugar(self, l):
+        """En un negocio o un edificio tuyo: hacerlo sede, o entrar en la sede que ya es (golpes_oficios.con_lugar)."""
+        from .menus import Opcion
+        p = self.p
+        if not self.activo() or getattr(l, "id", None) not in p.j.propiedades:
+            return []
+        x = self.sede_de_lugar(l)
+        if x is not None:
+            return [Opcion(tr("La sede de tu banda, aquí dentro"), lambda: self.menu_lugar(p, l), ayuda=tr("La caja, el armero, pasar lista, la puerta, las fiestas y los cumpleaños."))]
+        if self.puede_ser_sede(l):
+            return [Opcion(tr("Hacer de este sitio una sede de tu banda: {n} plazas").format(n=AJ.entero("plazas_local")),
+                           lambda: p.app.decir(self.hacer_sede(l), True),
+                           ayuda=tr("Tu banda se reúne aquí: cuenta como una sede más, con su caja, su armero y su puerta. Las bandas rivales y la policía pueden ir a por ella."))]
+        return []
 
     # ------------------------------------------------------------------ el tiempo
     def _al_tiempo(self, minutos, dt=0.0):
@@ -238,7 +283,10 @@ class Sedes(Subsistema):
         p, st = self.p, self.j.sedes
         if not self.activo() or not self.lista():
             return
+        for x in [x for x in self.lista() if x.get("lugar") and x["lugar"] not in p.j.propiedades]:
+            self.lista().remove(x)                               # el local ya no es tuyo: deja de ser sede
         self._cumples(dia)
+        self._registro_policia(dia)
         try:
             modo = p.cfg["asaltos_sede"]
         except (KeyError, TypeError):
@@ -255,6 +303,36 @@ class Sedes(Subsistema):
         st.asalto = {"uid": x["uid"], "rival": random.choice(rivales), "minuto": dia * 1440 + hora * 60}
         p.son("notificacion", cat="interfaz", vol=0.6)
         p.decir(AJ.frase("frases_asalto_aviso", rival=st.asalto["rival"], barrio=self.nombre_barrio(x), hora=hora))
+
+    # ------------------------------------------------------------------ la policía
+    def _registro_policia(self, dia):
+        """De tarde en tarde, la policía registra una sede: más a menudo cuantas más armas hay y si la caja recibe lo de la venta."""
+        p, st = self.p, self.j.sedes
+        try:
+            modo = p.cfg["asaltos_sede"]
+        except (KeyError, TypeError):
+            modo = "raros"
+        if modo == "no" or not AJ("registro_pct") or not self.lista():
+            return
+        prob = AJ("registro_pct") * {"raros": 1.0, "normales": 1.5, "frecuentes": 2.0}.get(modo, 1.0)
+        prob += min(AJ("registro_max_armas"), p.sis.arsenal.total() * AJ("registro_por_arma")) + (AJ("registro_droga") if st.droga_caja else 0)
+        if random.random() * 100 >= prob:
+            return
+        x = random.choice(self.lista())
+        ars = p.j.arsenal.armas
+        quita = 0
+        for ident in list(ars):
+            k = int(int(ars[ident]) * AJ("registro_armas_pct") / 100)
+            ars[ident] = int(ars[ident]) - k
+            quita += k
+            if ars[ident] <= 0:
+                ars.pop(ident)
+        multa = AJ.entero("registro_multa") if quita else 0
+        if multa:
+            p.j.dinero = max(0, p.j.dinero - multa)
+        self.apuntar(tr("registro de la policía: se llevan {n} armas").format(n=quita))
+        p.son("redada", cat="interfaz")
+        p.decir(AJ.frase("frases_registro", barrio=self.nombre_barrio(x), n=quita, multa=multa))
 
     # ------------------------------------------------------------------ los asaltos
     def _vigilantes(self, x):
@@ -447,10 +525,11 @@ def opciones(lista_p):
                 {"mapa": tr("en el mapa, varias"), "antes": tr("como antes, solo un nombre")},
                 tr("Con en el mapa, que es lo de serie, cada sede que compras está en uno de tus barrios, con su puerta, en el GPS y en el radar, y se pueden tener "
                    "varias: sus plazas se suman. Dentro están la caja con su libro, el armero, pasar lista, reforzar la puerta, las fiestas y los cumpleaños de los "
-                   "tuyos. Cada banda rival tiene su base en uno de sus barrios. Con como antes, la sede es un nombre y solo se tiene una.")),
+                   "tuyos. Un negocio tuyo o un edificio que hayas construido también puede ser sede, desde su menú. Cada banda rival tiene su base en uno de sus "
+                   "barrios. Con como antes, la sede es un nombre y solo se tiene una.")),
         lista_p("asaltos_sede", tr("Asaltos a tus sedes"),
                 {"raros": tr("raros"), "normales": tr("normales"), "frecuentes": tr("frecuentes"), "no": tr("no")},
-                tr("Una banda rival puede ir a por una de tus sedes, por la caja y las armas. Se avisa antes; si estás cerca a esa hora, la defiendes tú; si no, la "
+                tr("Una banda rival puede ir a por una de tus sedes, por la caja y las armas, y la policía puede registrarla y llevarse armas con una multa. Del asalto se avisa antes; si estás cerca a esa hora, la defiendes tú; si no, la "
                    "defienden la puerta y los vigilantes, y si cae se pierde parte de la caja y del armero. Con raros, que es lo de serie, pasa de tarde en tarde; "
                    "con no, nunca.")),
     ]

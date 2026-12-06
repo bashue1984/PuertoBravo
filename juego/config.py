@@ -206,6 +206,13 @@ POR_DEFECTO = {
     "sedes_mapa": "mapa",          # las sedes de tu banda: mapa | antes (1.8.5, foro 1013, sedes_banda.py)
     "asaltos_sede": "raros",       # asaltos a tus sedes: raros | normales | frecuentes | no (sedes_banda.py)
     "seguridad_privada": True,     # seguridad contratada en casas y negocios, y almacenes que se amplían (1.8.5, seguridad_privada.py)
+    "ritmo_experiencia": "normal", # lo deprisa que suben las habilidades: normal | lento | rapido (1.8.5, habilidades_mas.py)
+    "mascotas_mas": True,          # el perro espera y vigila el coche, su salud, y un gato en casa (mascotas_mas.py)
+    "desgaste_armas": "suave",     # las armas se ensucian: suave | realista | no (desgaste.py)
+    "averias_locales": True,       # averías en tus casas y negocios (desgaste.py)
+    "mercado_vivo": True,          # vender mucho de lo mismo baja su precio, y la bolsa nota tus compras (mercado_vivo.py)
+    "bolsa_ritmo": "normal",       # cuánto se mueve la bolsa: normal | tranquila | loca (mercado_vivo.py)
+    "negocios_vida": True,         # plantilla con nombres, especialidad y nivel de barrio (negocios_vida.py)
     "ritmo_necesidades": "suave",  # lo deprisa que suben el hambre, la sed y el sueño: suave | muy_suave | realista (necesidades.py)
     "ventanillas_amortiguar": "normal",   # con ellas subidas, la calle se oye: no | poco | normal | mucho
     "desarmar": "normal",          # con los puños, la E le quita el arma a quien te ataca: normal | facil | dificil | no (desarme.py)
@@ -616,6 +623,9 @@ OPCIONES = {
     "intereses_banco": ["realistas", "generosos", "no"],
     "parte_noche": ["agrupado", "resumen", "uno_a_uno"],
     "sedes_mapa": ["mapa", "antes"],
+    "ritmo_experiencia": ["normal", "lento", "rapido"],
+    "desgaste_armas": ["suave", "realista", "no"],
+    "bolsa_ritmo": ["normal", "tranquila", "loca"],
     "asaltos_sede": ["raros", "normales", "frecuentes", "no"],
     "desarmar": ["normal", "facil", "dificil", "no"],
     "atracos_noche": ["no", "a_veces", "a_menudo"],

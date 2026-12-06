@@ -1098,6 +1098,11 @@ def opciones(app, abrir=True, construir=False):
                   tr('Con sí, cada detención y cada multa que pagas a un agente queda en tu ficha, más grave cuanto más te buscaban. Los antecedentes cierran los empleos de confianza, el ingreso en la policía y, si son graves, los créditos; y cada delito cuenta algo más mientras estés fichado. Caducan solos: a los {entero} días los leves, a los {entero2} los medios y a los {entero3} los graves, y se atenúan con servicios a la comunidad o con un abogado. Lo que hiciste antes de esta versión no cuenta. Con no, no se apunta nada, como antes.').format(entero=(HON.entero('caduca_leve')), entero2=(HON.entero('caduca_media')), entero3=(HON.entero('caduca_grave')))),
             *__import__("juego.banco_intereses", fromlist=["x"]).opciones(lista_p),      # los intereses del banco, con tope (1.8.5)
             *__import__("juego.seguridad_privada", fromlist=["x"]).opciones(si_no),      # seguridad contratada y almacenes más grandes (1.8.5)
+            *__import__("juego.negocios_vida", fromlist=["x"]).opciones(si_no),      # plantilla, especialidad, barrio y cómo te ven (1.8.5)
+            *__import__("juego.mercado_vivo", fromlist=["x"]).opciones(lista_p, si_no),      # el mercado nota lo que vendes y la bolsa (1.8.5)
+            *__import__("juego.mascotas_mas", fromlist=["x"]).opciones(si_no),      # más con tu perro y un gato en casa (1.8.5)
+            *__import__("juego.desgaste", fromlist=["x"]).opciones(lista_p, si_no),      # armas que se ensucian y averías de tus locales (1.8.5)
+            *__import__("juego.habilidades_mas", fromlist=["x"]).opciones(lista_p),      # el ritmo de la experiencia y los talentos (1.8.5)
             *__import__("juego.venta_casa", fromlist=["x"]).opciones(lista_p),      # vender tus casas (1.8.4, foro)
             *__import__("juego.inquilinos_trato", fromlist=["x"]).opciones(lista_p),      # el trato con quien vive en tus casas alquiladas (1.8.4, foro)
             si_no("justicia_carcel", tr("El juicio y la cárcel"),

@@ -208,7 +208,7 @@ class Extras3:
     def actualizar_perro(self, d, dt):
         j = self.j
         from . import perros
-        if perros.actualizar(self, d, dt):                       # le has ordenado atacar a quien te agrede (1.8.4, foro)
+        if perros.actualizar(self, d, dt) or self.sis.mascotas.perro_quieto(d, dt):     # atacar (1.8.4, foro); esperar o vigilar el coche (mascotas_mas.py)
             return
         px, py = self.pos()
         asustado = self.perro_asustado()
@@ -243,6 +243,9 @@ class Extras3:
                 return
 
     def perro_busca(self):
+        if self.sis.mascotas.enfermo():                          # enfermo no busca (mascotas_mas.py)
+            self.decir(tr("{perro} está enfermo y no tiene fuerzas para buscar. Llévalo al veterinario de la protectora.").format(perro=self.j.perro), True)
+            return
         d = self.perro()
         if d is None:
             if self.j.perro and self.j.perro_en_casa:

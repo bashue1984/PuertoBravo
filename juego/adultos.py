@@ -528,7 +528,7 @@ class Adultos:
         x, y = self.pos()
         b = self.mundo.barrio(x, y)["id"]
         extra = 1.2 if b in self.j.territorios else 1.0
-        return int(s["precio"] * 1.7 * extra * self.factor_barrio(b))      # lo que se paga hoy en este barrio (tactica.py)
+        return int(s["precio"] * 1.7 * extra * self.factor_barrio(b) * self.sis.mercado.factor("droga"))      # hoy en este barrio (tactica.py) y lo que has vendido (mercado_vivo.py)
 
     def ofrecer_mercancia(self):
         """Vender al menudeo al peatón que tienes al lado."""
@@ -567,6 +567,7 @@ class Adultos:
             n = min(j.sustancias[ident], random.randint(1, 3))
             cobro = self.precio_calle(ident) * n
             j.sustancias[ident] -= n
+            self.sis.mercado.vendido("droga", n)
             j.stats["vendido"] = j.stats.get("vendido", 0) + cobro
             self.son("trato", xy=(p.x, p.y))
             self.dar_dinero(cobro)
