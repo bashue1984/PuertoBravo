@@ -72,7 +72,7 @@ def _destino(app, d):
     de = d.get("recuperado_de")
     if de in mj.NUMERADAS:
         return de
-    return next((x for x in mj.NUMERADAS if mj.leer_ranura(x) is None), None)
+    return next((x for x in mj.NUMERADAS if mj.ranura_libre(x)), None)           # una ranura dañada no está libre (issue 119)
 
 
 def recuperar(app, d, r):

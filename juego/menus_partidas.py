@@ -50,22 +50,56 @@ def _archivos_validos(ranura, anterior=False):
     return posibles
 
 
-def leer_ranura(ranura, anterior=False):
-    """Lee la ranura, o su copia anterior. En el código fuente, si hay una partida con cada extensión, vale la más reciente."""
+VACIA, DANADA, BUENA = "vacia", "danada", "buena"
+
+
+def estado_ranura(ranura, anterior=False):
+    """(estado, partida) de una ranura o de su copia anterior. El estado es VACIA (no hay archivo), DANADA (hay archivo, pero
+    no se puede leer, está manipulado o, en el juego compilado, no está protegido) o BUENA. Una ranura dañada no es una
+    ranura libre: nunca se elige para otra partida ni se aparta como copia anterior (issue 119, B2)."""
+    hay = [r for r in (_archivo(ranura, rutas.EXT_PARTIDA, anterior), _archivo(ranura, ".json", anterior)) if os.path.exists(r)]
+    if not hay:
+        return VACIA, None
+    from . import registro
     for ruta in sorted(_archivos_validos(ranura, anterior), key=os.path.getmtime, reverse=True):
         try:
-            return cifrado.leer_json(ruta)
-        except (OSError, ValueError, zlib.error):
+            d = cifrado.leer_json(ruta)
+        except (OSError, ValueError, zlib.error) as e:
+            registro.una_vez("partidas", "Ranura que no se puede leer", ranura=ranura, anterior=anterior, error=type(e).__name__)
             continue
-    return None
+        if isinstance(d, dict):
+            return BUENA, d
+        registro.una_vez("partidas", "Ranura con un contenido que no es una partida", ranura=ranura, anterior=anterior)
+    return DANADA, None
+
+
+def leer_ranura(ranura, anterior=False):
+    """Lee la ranura, o su copia anterior: la partida, o None si está vacía o dañada (para saber cuál, estado_ranura).
+    En el código fuente, si hay una partida con cada extensión, vale la más reciente."""
+    return estado_ranura(ranura, anterior)[1]
+
+
+def ranura_libre(ranura):
+    """Libre de verdad: sin ningún archivo. Una ranura dañada no está libre."""
+    return estado_ranura(ranura)[0] == VACIA
 
 
 def _apartar_anterior(ranura):
-    """Antes de escribir encima de una ranura, lo que había pasa a ser su copia anterior."""
-    actuales = _archivos_validos(ranura)
-    if not actuales:
+    """Antes de escribir encima de una ranura, lo que había pasa a ser su copia anterior. Si lo que había está dañado, la
+    copia anterior buena no se toca y el archivo dañado se guarda aparte, con «.danada» al final, por si se puede rescatar."""
+    from . import registro
+    estado, _ = estado_ranura(ranura)
+    if estado == VACIA:
         return
-    origen = max(actuales, key=os.path.getmtime)
+    if estado == DANADA:
+        for ruta in (_archivo(ranura, rutas.EXT_PARTIDA), _archivo(ranura, ".json")):
+            if os.path.exists(ruta):
+                try:
+                    shutil.copy2(ruta, ruta + ".danada")
+                except OSError:
+                    registro.excepcion("partidas", "No se pudo apartar una ranura dañada", ranura=ranura)
+        return
+    origen = max(_archivos_validos(ranura), key=os.path.getmtime)
     destino = _archivo(ranura, os.path.splitext(origen)[1], anterior=True)
     try:
         os.makedirs(os.path.dirname(destino), exist_ok=True)
@@ -73,7 +107,7 @@ def _apartar_anterior(ranura):
             os.remove(viejo)
         shutil.copy2(origen, destino)
     except OSError:
-        pass                                             # sin copia anterior, se guarda igual
+        registro.excepcion("partidas", "No se pudo hacer la copia anterior de una ranura", ranura=ranura)   # se guarda igual
 
 
 def id_partida(p):
@@ -111,7 +145,9 @@ def por_ranura(app):
 
 
 def _libre_o_nuestra(p, r):
-    d = leer_ranura(r)
+    estado, d = estado_ranura(r)
+    if estado == DANADA:                                 # dañada: no se sabe de quién es, así que no se pisa (issue 119, B2)
+        return False
     # libre, de esta misma partida, o de antes de la 1.7.4 (sin identidad): si la cargaste de ahí, es tuya
     return d is None or not d.get("id_partida") or d.get("id_partida") == getattr(p, "id_partida", None)
 
@@ -124,7 +160,7 @@ def ranura_para(p, compartida, callar=False):
     r = getattr(p, "ranura", None)
     if r in NUMERADAS and _libre_o_nuestra(p, r):
         return r
-    libre = next((x for x in NUMERADAS if leer_ranura(x) is None), None)
+    libre = next((x for x in NUMERADAS if ranura_libre(x)), None)
     if libre is not None:
         if not callar:
             p.decir(tr('Esta partida se guarda desde ahora en la ranura {r}.').format(r=libre))
@@ -146,12 +182,16 @@ def guardar_por_si_acaso(p, motivo="fallo"):
 
 
 def texto_ranura(ranura, p=None, anterior=False):
-    d = leer_ranura(ranura, anterior)
+    estado, d = estado_ranura(ranura, anterior)
     nombre = NOMBRE_RANURA.get(ranura, tr('Ranura {ranura}').format(ranura=(ranura)))
     if anterior:
         nombre = tr('Copia anterior de la ranura {ranura}').format(ranura=ranura)
     elif p is not None and getattr(p, "ranura", None) == ranura:
         nombre = tr('{nombre}, la de esta partida').format(nombre=nombre)
+    if estado == DANADA:
+        if not anterior and leer_ranura(ranura, anterior=True) is not None:
+            return tr('{nombre}: dañada, no se puede leer. Su copia anterior está al final de Cargar partida').format(nombre=nombre)
+        return tr('{nombre}: dañada, no se puede leer').format(nombre=nombre)
     if not d:
         return tr('{nombre}: vacía').format(nombre=(nombre))
     return tr('{nombre}: {get}. {get2}. Guardada el {get3}').format(nombre=(nombre), get=(d.get('resumen', '')), get2=(d.get('lugar', '')), get3=(d.get('fecha', '')))
@@ -171,10 +211,15 @@ def mas_reciente():
 
 def cargar(app, ranura, anterior=False):
     """Carga una ranura (o su copia anterior) y deja la partida unida a ella: sus guardados irán ahí."""
-    d = leer_ranura(ranura, anterior)
+    estado, d = estado_ranura(ranura, anterior)
     if not d:
         app.son("error")
-        app.decir(tr("Esa ranura está vacía."), True)
+        if estado == DANADA and not anterior and leer_ranura(ranura, anterior=True) is not None:
+            app.decir(tr("Esa ranura está dañada y no se puede leer. El archivo se queda donde está. Su copia anterior sí se puede cargar: está al final de esta lista."), True)
+        elif estado == DANADA:
+            app.decir(tr("Esa ranura está dañada y no se puede leer. El archivo se queda donde está, por si se puede rescatar."), True)
+        else:
+            app.decir(tr("Esa ranura está vacía."), True)
         return False
     antes = app.partida
     app.empezar_partida(d)

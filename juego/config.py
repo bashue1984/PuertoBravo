@@ -1,6 +1,8 @@
 """Opciones del juego: JSON con valores por defecto y escritura atómica."""
 import json
 import os
+import shutil
+import zlib
 
 from . import rutas
 
@@ -595,15 +597,18 @@ class Config:
     def __init__(self, archivo=None):
         self.archivo = archivo or rutas.archivo_config("config")
         self.v = {k: (dict(v) if isinstance(v, dict) else v) for k, v in POR_DEFECTO.items()}
+        self.aviso = None                                 # lo que hay que decir al jugador al arrancar (un archivo dañado)
         self.cargar()
 
     def cargar(self):
+        from . import cifrado
+        origen = self.archivo
+        if not os.path.exists(origen):                # opciones guardadas con la otra forma (antes o después de compilar)
+            base = os.path.splitext(origen)[0]
+            origen = next((base + e for e in (".json", rutas.EXT_CONFIG) if os.path.exists(base + e)), origen)
+        if not os.path.exists(origen):
+            return                                    # la primera vez: las opciones de serie
         try:
-            from . import cifrado
-            origen = self.archivo
-            if not os.path.exists(origen):                # opciones guardadas con la otra forma (antes o después de compilar)
-                base = os.path.splitext(origen)[0]
-                origen = next((base + e for e in (".json", rutas.EXT_CONFIG) if os.path.exists(base + e)), origen)
             datos = cifrado.leer_json(origen)
             if not isinstance(datos, dict):                   # editado a mano y no es un objeto: como si no hubiera (1.8.3)
                 raise ValueError("config no es un objeto")
@@ -615,8 +620,26 @@ class Config:
             for k, ops in OPCIONES.items():
                 if self.v[k] not in ops:
                     self.v[k] = POR_DEFECTO[k]
-        except (OSError, ValueError):
-            pass
+        except (OSError, ValueError, zlib.error) as e:
+            self._apartar_danado(origen, e)
+
+    def _apartar_danado(self, origen, e):
+        """El archivo de opciones existe pero no se puede leer: antes de que el guardado al salir lo pise con las opciones
+        de serie, se copia aparte como config.bad, se registra y se avisa al jugador al arrancar (issue 119, B3)."""
+        from . import registro
+        from .i18n import tr
+        malo = os.path.splitext(origen)[0] + ".bad"
+        try:
+            shutil.copy2(origen, malo)
+            apartado = True
+        except OSError:
+            apartado = False
+            registro.excepcion("opciones", "No se pudo apartar el archivo de opciones dañado")
+        registro.error("opciones", "El archivo de opciones no se puede leer: se usan las de serie", error=type(e).__name__, apartado=apartado)
+        self.aviso = (tr("Aviso: el archivo de tus opciones está dañado y no se ha podido leer. Esta vez se usan las opciones de serie. "
+                         "El archivo dañado se ha guardado aparte, en la carpeta data, con el nombre {nombre}.").format(nombre=os.path.basename(malo))
+                      if apartado else
+                      tr("Aviso: el archivo de tus opciones está dañado y no se ha podido leer. Esta vez se usan las opciones de serie."))
 
     def guardar(self):
         try:
@@ -624,8 +647,11 @@ class Config:
             v = dict(self.v)
             v.update(getattr(self, "temporales", {}))            # lo que se ha cambiado solo para esta sesión no se guarda
             cifrado.escribir_json(self.archivo, v, sangria=2)          # protegido en el juego compilado
+            return True
         except OSError:
-            pass
+            from . import registro
+            registro.excepcion("opciones", "No se pudieron guardar las opciones")
+            return False
 
     # Lo que es tuyo y no una preferencia: no se toca al restablecer las opciones de serie.
     CONSERVAR = ("idioma", "servidores", "red_nombre", "red_ultima", "act_url", "ia_url_otro", "ia_modelo_otro", "ia_servicio", "tutorial_visto",
