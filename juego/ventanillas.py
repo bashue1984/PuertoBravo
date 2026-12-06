@@ -276,7 +276,7 @@ class Ventanillas(Subsistema):
                 p.decir(AJ.frase("frases_control_sin_carne"), True)
                 p.delito(2, tr("Un agente te reconoce: conduces sin carné."), siempre=True)
             else:
-                p.son("acierto", cat="interfaz", vol=0.4)
+                p.son("menu_ok", cat="interfaz", vol=0.4)
                 p.decir(AJ.frase("frases_control_ok"), True)
         elif c["t"] <= 0:
             self.control = None

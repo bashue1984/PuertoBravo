@@ -146,6 +146,9 @@
 " Así es la vida.": [
 "juego/respuestas.py"
 ],
+" Atención: en este sistema el juego no puede protegerla. Se guarda en tu ordenador de forma legible para quien tenga el archivo y el código del juego. Solo se usa para hablar con los personajes. Puedes pegarla con Control V.": [
+"juego/menus_charla.py"
+],
 " Aterrizas en el campo, con la torre.": [
 "juego/vuelo_pantalla.py"
 ],
@@ -685,6 +688,9 @@
 " Necesita reiniciar.": [
 "servidor/opciones.py"
 ],
+" Necesitas un baño ya.": [
+"juego/bano.py"
+],
 " No acierta nadie: otra ronda con la misma apuesta. ¿Cuántas escondes?": [
 "juego/mesa.py"
 ],
@@ -890,6 +896,9 @@
 " Qué le vamos a hacer.": [
 "juego/respuestas.py"
 ],
+" Re Pág y Av Pág repasan los mensajes, como fuera.": [
+"juego/sistemas.py"
+],
 " Recompensa: {paga} euros.": [
 "juego/misiones.py"
 ],
@@ -921,7 +930,7 @@
 " Se está abriendo: faltan unos {max} segundos. No te apartes.": [
 "juego/misiones.py"
 ],
-" Se guarda cifrada en tu ordenador y solo se usa para hablar con los personajes. Puedes pegarla con Control V.": [
+" Se guarda en tu ordenador protegida con tu cuenta de Windows, y solo se usa para hablar con los personajes. Puedes pegarla con Control V.": [
 "juego/menus_charla.py"
 ],
 " Se llevan ": [
@@ -1081,6 +1090,9 @@
 ],
 " Tienes el piloto del GPS puesto, pero solo conduce en conducción asistida, y ahora vas en libre.": [
 "juego/conduccion.py"
+],
+" Tienes ganas de ir al baño.": [
+"juego/bano.py"
 ],
 " Tienes síndrome de abstinencia.": [
 "juego/partida.py"
@@ -1399,9 +1411,6 @@
 "juego/enlinea.py",
 "juego/menus_enlinea.py"
 ],
-" para pedirle que se cierre. Ciérralo tú y vuelve a intentarlo.": [
-"juego/actualizador.py"
-],
 " por teléfono": [
 "juego/menus_adultos.py"
 ],
@@ -1417,9 +1426,6 @@
 ],
 " realmente ": [
 "juego/respuestas.py"
-],
-" segundos": [
-"juego/combate.py"
 ],
 " si no te desvías.": [
 "juego/vuelo_pantalla.py"
@@ -1644,8 +1650,14 @@
 "%s acaba de llegar y está protegido unos segundos.": [
 "servidor/nucleo.py"
 ],
+"%s aparece de golpe a %d metros de donde estaba.": [
+"servidor/seguridad.py"
+],
 "%s baja un %d por ciento": [
 "servidor/social.py"
+],
+"%s cae ante %s: lo dice el servidor, que lleva la cuenta de su salud.": [
+"servidor/seguridad.py"
 ],
 "%s cambió de dueño hace menos de %d días: aún no se le puede quitar.": [
 "servidor/nucleo.py"
@@ -1661,6 +1673,9 @@
 ],
 "%s cumple en la lonja el encargo de %s: %d de %s por %d euros.": [
 "servidor/social.py"
+],
+"%s da a %s: %d de %s (%s).": [
+"servidor/nucleo.py"
 ],
 "%s da la orden %s.": [
 "servidor/nucleo.py"
@@ -1679,6 +1694,9 @@
 ],
 "%s deja un encargo en la lonja: %d de %s a %d euros.": [
 "servidor/social.py"
+],
+"%s dice que ha completado la misión «%s» demasiado deprisa: su paga cuenta contra la ganancia por hora.": [
+"servidor/seguridad.py"
 ],
 "%s en %s": [
 "servidor/nucleo.py"
@@ -1719,6 +1737,9 @@
 "%s ha fundado la banda %s.": [
 "servidor/nucleo.py"
 ],
+"%s ha mandado un mensaje de más de %d KB: se le desconecta.": [
+"servidor/nucleo.py"
+],
 "%s ha terminado su turno.": [
 "servidor/talleres.py"
 ],
@@ -1752,6 +1773,9 @@
 "%s no puede pagar la reparación y se lleva el coche.": [
 "servidor/talleres.py"
 ],
+"%s pasa del límite de «%s» (%d por minuto): no se le hace caso hasta dentro de un rato.": [
+"servidor/seguridad.py"
+],
 "%s podrá dar órdenes al servidor desde el chat del juego: expulsar, vetar, avisar, crear invitaciones y apagarlo.": [
 "panel_servidor/ventana.py"
 ],
@@ -1759,7 +1783,7 @@
 "servidor/nucleo.py"
 ],
 "%s se ha ido sin guardar su última compra: se le reconocen otra vez %d euros.": [
-"servidor/nucleo.py"
+"servidor/economia.py"
 ],
 "%s se ha ido y se ha llevado su coche.": [
 "servidor/talleres.py"
@@ -1793,6 +1817,9 @@
 ],
 "%s sube un %d por ciento": [
 "servidor/social.py"
+],
+"%s tumba a %s, que tenía recompensa por haberle tumbado a él: no la cobra.": [
+"servidor/nucleo.py"
 ],
 "%s va contigo en la misión.": [
 "servidor/nucleo.py"
@@ -1852,7 +1879,7 @@
 "%s, vetado: no podrá volver a entrar.": [
 "servidor/nucleo.py"
 ],
-"%s.\n\nPone en marcha y administra un servidor en línea de Puerto Bravo: Ley del Asfalto en este ordenador, sin usar la consola.\n\nEs el mismo servidor que se arranca por consola, con la misma configuración (servidor.conf) y los mismos datos.\n\nSoftware libre con licencia MIT. Control+H explica el control en el que estás. F1 abre la guía.": [
+"%s.\n\nPone en marcha y administra un servidor en línea de Puerto Bravo: Ley del Asfalto en este ordenador, sin usar la consola.\n\nEs el mismo servidor que se arranca por consola, con la misma configuración (servidor.conf) y los mismos datos.\n\nLicencia Creative Commons Reconocimiento-NoComercial: se puede repartir gratis, diciendo de dónde sale, pero no vender. Control+H explica el control en el que estás. F1 abre la guía.": [
 "panel_servidor/ventana.py"
 ],
 "%s: %s, %d minutos": [
@@ -2575,6 +2602,7 @@
 "juego/menus_justicia.py"
 ],
 ", menos los {join}": [
+"juego/encuentros.py",
 "juego/encuentros.py"
 ],
 ", menos {d} de la hipoteca": [
@@ -2730,6 +2758,7 @@
 "juego/destinos.py"
 ],
 ", todos los días": [
+"juego/encuentros.py",
 "juego/encuentros.py"
 ],
 ", traído por un administrador, sin firma": [
@@ -3033,6 +3062,18 @@
 ],
 ". Espera. Cualquier tecla dice cuánto lleva. Escape cancela.": [
 "juego/menus_actualizar.py"
+],
+". Está de baja, herido: le queda 1 día": [
+"juego/golpes.py"
+],
+". Está de baja, herido: le quedan {dias} días": [
+"juego/golpes.py"
+],
+". Está detenido: le queda 1 día": [
+"juego/golpes.py"
+],
+". Está detenido: le quedan {dias} días": [
+"juego/golpes.py"
 ],
 ". Está {v}: le queda{v2} {dias} día{v3}": [
 "juego/golpes.py"
@@ -3431,17 +3472,15 @@
 "1 euro": [
 "juego/astillero.py",
 "juego/biblioteca.py",
+"juego/compra.py",
 "juego/constructor.py",
 "juego/detenidos.py",
 "juego/espectaculos.py",
-"juego/estadio.py",
+"juego/formato.py",
 "juego/funeraria.py",
 "juego/iglesias.py",
 "juego/justicia.py",
-"juego/menus_joyeria.py",
-"juego/ocio.py",
-"juego/trabajos_mundo.py",
-"juego/universidad.py"
+"juego/trabajos_mundo.py"
 ],
 "1 igual que los demás; 0,5, la mitad de veces.": [
 "editor/esquema_mundo_cuenta.py"
@@ -3770,7 +3809,7 @@
 "herramientas/generar_datos.py"
 ],
 "A %s no se le reconocen %d euros de %d: el tope es de %d por hora.": [
-"servidor/nucleo.py"
+"servidor/economia.py"
 ],
 "A %s ya le has atracado hace un momento. No lleva más encima.": [
 "servidor/nucleo.py"
@@ -4466,10 +4505,6 @@
 "A {n} le cuesta desconectar del trabajo. Os sentáis hasta que deja de mirar la hora.": [
 "data/datos/escenas_privadas.json"
 ],
-"A {n} le encanta {cosa}.": [
-"juego/vida_sigue.py",
-"data/datos/mente_vida.json"
-],
 "A {n} le han dado en la pelea. Se curará, pero tardará unos días.": [
 "juego/banda_propia.py",
 "data/datos/banda_propia.json"
@@ -4635,6 +4670,7 @@
 "data/mods/noches_de_neon.json"
 ],
 "Abre de {_hora} a {_hora2}": [
+"juego/encuentros.py",
 "juego/encuentros.py"
 ],
 "Abre el elemento seleccionado.": [
@@ -5068,6 +5104,9 @@
 ],
 "Acabar con quien lo guarda y recuperar un objeto": [
 "editor/esquema.py"
+],
+"Acabas de aparecer aquí de golpe: espera un momento antes de atacar.": [
+"servidor/nucleo.py"
 ],
 "Acabas de cambiar de modo. Espera dos minutos.": [
 "servidor/nucleo.py"
@@ -6189,9 +6228,11 @@
 "data/mods/new_calder.json"
 ],
 "Ahora está abierto.": [
+"juego/encuentros.py",
 "juego/encuentros.py"
 ],
 "Ahora está cerrado.": [
+"juego/encuentros.py",
 "juego/encuentros.py"
 ],
 "Ahora está parado": [
@@ -6220,7 +6261,7 @@
 "Ahora llévaselo a {v}, en {l}.": [
 "juego/recados.py"
 ],
-"Ahora lo sabes: a {n} le chifla {cosa}.": [
+"Ahora lo sabes: {n} se pierde por todo lo que tenga que ver con {cosa}.": [
 "data/datos/mente_vida.json"
 ],
 "Ahora los sobres los llevas tú, y cada uno deja algo en tu bolsillo. Tienes dinero como no habías tenido nunca. La redactora cruza de acera cuando te ve, y la tía Encarna ya no pregunta de dónde sale lo que traes.": [
@@ -6337,6 +6378,10 @@
 ],
 "Ahora no tiene ningún sueño para el que haga falta dinero.": [
 "juego/suenos.py"
+],
+"Ahora no tienes ganas.": [
+"juego/bano.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Ahora no tienes hambre.": [
 "juego/compra.py"
@@ -7839,11 +7884,17 @@
 "Alcaldía de {loc}": [
 "juego/menus_alcaldia.py"
 ],
+"Alcance corto: {n} metros": [
+"juego/combate.py"
+],
 "Alcance en metros": [
 "editor/esquema.py",
 "editor/esquema_trucos.py"
 ],
-"Alcance {_grado}: {_num} metros": [
+"Alcance largo: {n} metros": [
+"juego/combate.py"
+],
+"Alcance medio: {n} metros": [
 "juego/combate.py"
 ],
 "Alcance: cuerpo a cuerpo, {_num} metros": [
@@ -7967,6 +8018,9 @@
 "Algo más arriesgado, y menos rastro.": [
 "juego/menus_museo.py"
 ],
+"Algo más de confianza.": [
+"juego/muelle_gente.py"
+],
 "Algo no cuadra: cada vez que se prepara algo contra {banda}, {companero} hace una llamada. Le están pagando. En la comisaría, en la unidad contra las bandas, decides qué hacer.": [
 "juego/policia_bandas.py",
 "data/datos/foro_banda.json"
@@ -8024,7 +8078,8 @@
 "juego/online.py",
 "juego/online.py",
 "juego/online.py",
-"juego/online.py"
+"juego/online.py",
+"servidor/nucleo.py"
 ],
 "Alguien a la salida del colegio": [
 "juego/familia_peligro.py",
@@ -9251,6 +9306,9 @@
 "Antes de la cuenta atrás": [
 "editor/esquema_mundo_cuenta.py"
 ],
+"Antes de la jornada electoral, desde aquí. El día de las elecciones se vota en persona, en el ayuntamiento, de {a} a {c}.": [
+"juego/votar.py"
+],
 "Antes de levantaros os repartís las últimas dos tiritas.": [
 "data/datos/escenas_privadas.json"
 ],
@@ -10000,6 +10058,9 @@
 "Apuntar un grupo, un foro, un servidor o cualquier otro recurso": [
 "juego/comunidad.py"
 ],
+"Apuntar votos de más a {n}": [
+"juego/votar.py"
+],
 "Apuntarlo tal cual y avisar a tu jefe": [
 "data/datos/vida.json"
 ],
@@ -10182,6 +10243,9 @@
 "Aquí no buscan dependientes.": [
 "juego/dependiente.py"
 ],
+"Aquí no hay a dónde llevar al cliente: lleva el taxi a la ciudad para trabajar.": [
+"juego/trabajos.py"
+],
 "Aquí no hay adónde llevarlo.": [
 "juego/poder.py"
 ],
@@ -10196,6 +10260,12 @@
 ],
 "Aquí no hay barrios que conquistar. Las guerras de territorio son cosa de las ciudades: Puerto Bravo, San Lucero y Monteferro": [
 "juego/menus_extra.py"
+],
+"Aquí no hay calles con clientes: lleva el vehículo a la ciudad para trabajar.": [
+"juego/trabajos.py"
+],
+"Aquí no hay calles con clientes: se acaba el servicio.": [
+"juego/trabajos.py"
 ],
 "Aquí no hay calles que explorar": [
 "juego/orientacion.py"
@@ -11989,6 +12059,15 @@
 ],
 "Aviso: al abrir el juego no se pudo buscar una versión nueva": [
 "juego/menus_actualizar.py"
+],
+"Aviso: el archivo de traducción de tu idioma está dañado y no se ha podido leer, así que el juego sigue en español. Vuelve a instalar el juego o el componente de tu idioma.": [
+"juego/app.py"
+],
+"Aviso: el archivo de tus opciones está dañado y no se ha podido leer. Esta vez se usan las opciones de serie.": [
+"juego/config.py"
+],
+"Aviso: el archivo de tus opciones está dañado y no se ha podido leer. Esta vez se usan las opciones de serie. El archivo dañado se ha guardado aparte, en la carpeta data, con el nombre {nombre}.": [
+"juego/config.py"
 ],
 "Aviso: este personaje se guardó la última vez con la versión {de} del juego, más nueva que la tuya. Si notas algo raro, actualiza el juego.": [
 "juego/menus_enlinea.py"
@@ -15530,10 +15609,34 @@
 "Cadena de plata": [
 "data/datos/vida.json"
 ],
-"Cadencia {ritmo}: un {que} cada {v}": [
+"Cadencia {ritmo}: un disparo cada segundo": [
+"juego/combate.py"
+],
+"Cadencia {ritmo}: un disparo cada {n} segundos": [
+"juego/combate.py"
+],
+"Cadencia {ritmo}: un golpe cada segundo": [
+"juego/combate.py"
+],
+"Cadencia {ritmo}: un golpe cada {n} segundos": [
+"juego/combate.py"
+],
+"Cadencia {ritmo}: un lanzamiento cada segundo": [
+"juego/combate.py"
+],
+"Cadencia {ritmo}: un lanzamiento cada {n} segundos": [
 "juego/combate.py"
 ],
 "Cadencia {ritmo}: unos {int} {que}s por segundo": [
+"juego/combate.py"
+],
+"Cadencia {ritmo}: unos {n} disparos por segundo": [
+"juego/combate.py"
+],
+"Cadencia {ritmo}: unos {n} golpes por segundo": [
+"juego/combate.py"
+],
+"Cadencia {ritmo}: unos {n} lanzamientos por segundo": [
 "juego/combate.py"
 ],
 "Cadencia: una pulverización cada {v} segundos.": [
@@ -19331,10 +19434,19 @@
 "Clave de {v}: ": [
 "juego/menus_charla.py"
 ],
+"Clave de {v}: el archivo de claves está dañado y no se puede leer. Vuelve a escribirla": [
+"juego/menus_charla.py"
+],
 "Clave de {v}: guardada": [
 "juego/menus_charla.py"
 ],
-"Clave guardada, cifrada, en la carpeta de configuración.": [
+"Clave de {v}: guardada sin proteger, legible en el archivo": [
+"juego/menus_charla.py"
+],
+"Clave guardada en la carpeta de configuración, pero sin proteger: quien tenga ese archivo y el código del juego puede leerla.": [
+"juego/menus_charla.py"
+],
+"Clave guardada en la carpeta de configuración, protegida con tu cuenta de Windows: solo tu usuario de este ordenador puede leerla.": [
 "juego/menus_charla.py"
 ],
 "Claxon": [
@@ -20225,8 +20337,23 @@
 "Comentan que va a llover toda la semana.": [
 "juego/sistemas.py"
 ],
+"Comentar algo bonito": [
+"juego/muelle_gente.py"
+],
+"Comentar algo borde": [
+"juego/muelle_gente.py"
+],
 "Comentar la función con {n}": [
 "juego/espectaculos.py"
+],
+"Comentas algo bonito": [
+"editor/esquema_vida_185.py"
+],
+"Comentas algo borde": [
+"editor/esquema_vida_185.py"
+],
+"Comentas algo borde a tu pareja": [
+"editor/esquema_vida_185.py"
 ],
 "Comentáis la primera parte.": [
 "juego/menus_estadio.py"
@@ -21797,12 +21924,18 @@
 "Con el rigor tolerante, el exceso que no se apunta": [
 "editor/esquema.py"
 ],
+"Con el ritmo muy suave, por cuánto se multiplica": [
+"editor/esquema.py"
+],
 "Con el ritmo normal.": [
 "editor/esquema_familia.py",
 "editor/esquema_familia.py"
 ],
 "Con el ritmo normal. En la última no cuenta.": [
 "editor/esquema_familia.py"
+],
+"Con el ritmo suave, por cuánto se multiplica lo que suben el hambre, la sed y el sueño": [
+"editor/esquema.py"
 ],
 "Con el régimen de {regimen}, no hay nada que repartir.": [
 "juego/divorcio.py"
@@ -22087,6 +22220,9 @@
 ],
 "Con la alarma de los servicios sociales por encima de su umbral.": [
 "editor/esquema_familia_vida.py"
+],
+"Con la alcaldía apagada en Opciones no hay arcas.": [
+"juego/menus_trucos.py"
 ],
 "Con la alcaldía en solo la candidatura, no hay presupuesto, obras, pleno ni crisis. Se cambia en Opciones, La alcaldía.": [
 "juego/menus_alcaldia.py"
@@ -22400,14 +22536,14 @@
 "Con la policía detrás no hay tiempo de montar la tienda.": [
 "juego/menus_trucos.py"
 ],
-"Con la policía detrás o con una causa pendiente, el registro no admite tu candidatura.": [
-"juego/alcaldia.py"
-],
 "Con la policía detrás o enemigos cerca": [
 "juego/musica.py"
 ],
 "Con la policía detrás se acabó el trabajo.": [
 "juego/trabajos.py"
+],
+"Con la policía detrás, el registro no admite tu candidatura. Espera a que se olvide de ti.": [
+"juego/justicia.py"
 ],
 "Con la policía detrás, la compañía te quita el vuelo.": [
 "juego/vuelo.py"
@@ -22478,6 +22614,9 @@
 "Con la vida realista, el café, el té, las bebidas energéticas y las pastillas de cafeína quitan un poco de sueño y, durante un rato, hacen que vuelva más despacio. No sustituyen a dormir: si ya estás descansad[o|a], apenas hacen nada. Se toman en la barra de los bares, las cafeterías, las churrerías y las máquinas expendedoras, y lo que compras en el súper, la gasolinera o el bazar lo llevas encima y te lo tomas desde el inventario, como la comida. Tomar mucho tiene sus efectos: nervios y temblor de pulso al apuntar, dormir peor con la cafeína en el cuerpo y, si te pasas mucho, el corazón, que te quita salud y ánimo. Si abusas, el cuerpo se acostumbra y cada vez hace menos, hasta que pasan unos días. La tecla V dice si vas con el café encima. Con normal, que es lo de serie, como se ha dicho; suave, la mitad; fuerte, la mitad más; apagado, el café solo quita la sed, como antes. Cámbialo con las flechas izquierda y derecha.": [
 "juego/cafeina.py"
 ],
+"Con la vida realista, las ganas de ir al baño suben poco a poco, y más deprisa después de beber, al mismo ritmo que el hambre y la sed. El juego avisa cuando tienes ganas y cuando tienes muchas. Con ganas, «Ir al baño» sale en el menú de los sitios con servicio: en casa, en el baño, y en el hotel, el hospital, las estaciones y los sitios públicos, gratis; en los bares, restaurantes y locales, de dos a cinco euros. Con sí, sin apuros, que es lo de serie, solo los avisos: nunca se te escapa. Con realista, si llegas al límite se te escapa: te quedas sucio, de mal humor, y la gente lo nota hasta que te duchas. Con no, nada de esto.": [
+"juego/bano.py"
+],
 "Con la vida realista, nunca tienes hambre, sed ni sueño. La suciedad sigue como siempre.": [
 "data/datos/trucos.json"
 ],
@@ -22508,6 +22647,9 @@
 ],
 "Con las flechas izquierda y derecha eliges de qué pack escuchas los sonidos aquí: el que usas en el juego, los de serie o cualquier pack instalado. No cambia el pack del juego, así puedes comparar cómo suena cada sonido en cada pack antes de elegir. Si un pack no trae un sonido, suena el de serie y se dice. Con un pack extendido aparece abajo el grupo de sus sonidos extendidos. Se recuerda para la próxima vez.": [
 "juego/menus_ajustes.py"
+],
+"Con las flechas izquierda y derecha, de mil a quinientos mil.": [
+"juego/menus_trucos.py"
 ],
 "Con las flechas izquierda y derecha. Solo cambia este vehículo.": [
 "juego/menus_trucos.py"
@@ -22574,6 +22716,9 @@
 "Con lo que cuesta hoy una barra de pan, antes comía una familia.": [
 "juego/respuestas_datos1.py"
 ],
+"Con lo que has decidido en la historia, este sitio ya no se abrirá para ti.": [
+"juego/menus_lugar.py"
+],
 "Con lo que hay en tu contra, la absolución tiene un {a} por ciento. Si te condenan, la pena es algo mayor que si te declaras culpable.": [
 "juego/menus_justicia.py"
 ],
@@ -22581,6 +22726,9 @@
 "juego/menus_cocina.py"
 ],
 "Con lo que llevas encima, sale más caro que una multa y es más difícil": [
+"juego/combate.py"
+],
+"Con lo que llevas encima, un soborno costaría {soborno} euros, y no los tienes.": [
 "juego/combate.py"
 ],
 "Con lo que queda se decide cuántos vienen.": [
@@ -22787,7 +22935,7 @@
 "Con no, los de la banda no os podéis herir entre vosotros.": [
 "juego/menus_enlinea.py"
 ],
-"Con no, los jugadores no pueden herirse, atracarse ni robarse entre sí.": [
+"Con no, los jugadores no pueden herirse, atracarse ni robarse entre sí, tampoco los vehículos que dejan aparcados.": [
 "servidor/opciones.py"
 ],
 "Con no, que es lo de serie, al morir despiertas en el hospital, como siempre. Con sí, la muerte es para siempre: se lee tu testamento, que se hace en la notaría, junto al Ayuntamiento, y sigues jugando como tu hija o tu hijo adulto, o como quien elegiste para seguir tu historia, con el apellido, lo que te dejó, las deudas y los enemigos. Quien hereda es otra persona: empieza con su propia salud, su edad y su aspecto, sin las heridas, las adicciones ni los antecedentes de quien murió, y deja de estar por la ciudad como alguien aparte; quien murió queda como recuerdo y se vive el duelo unos días. Si no hay nadie, la partida acaba con el resumen de tu vida. En un servidor en línea no hay muerte permanente.": [
@@ -23594,6 +23742,9 @@
 "Con sí, que es lo de serie, trabajando en la ambulancia, al llegar junto al herido paras y despliegas la camilla con la X; los sanitarios lo suben y, con otra X, recoges la camilla con él dentro. En urgencias, lo mismo para bajarlo. Cada paso suena y se dice. Con no, el herido sube y baja solo al pararte, como antes.": [
 "juego/menus_opciones.py"
 ],
+"Con sí, que es lo de serie, tu pareja, la gente con la que te llevas bien y tus conocidos de la calle también publican en El Muelle, unas cuantas cosas al día. En El Muelle, Lo que publican los tuyos, con Intro en una publicación le das a Me gusta, comentas algo bonito, que acerca, o algo borde, que aleja; con tu pareja, más. Una vez por publicación. Con no, solo publica la gente de la ciudad, como antes.": [
+"juego/muelle_gente.py"
+],
 "Con sí, que es lo de serie, un coche aparcado o parado es un obstáculo, como una pared: si andas contra él suena el golpe contra la chapa y no pasas; rodéalo. Antes de llegar suena un aviso corto desde el coche, y el escáner, con W, A, S y D, también lo avisa. Los que circulan te atropellan, como siempre. Caminando solo, con la U, el personaje los rodea por su cuenta. Con no, se pasa a través de los coches, como antes.": [
 "juego/menus_opciones.py"
 ],
@@ -23793,6 +23944,15 @@
 ],
 "Con un cinco sacas ficha de casa; con un seis vuelves a tirar.": [
 "juego/ocio_mesa.py"
+],
+"Con un conocido de la calle: Me gusta": [
+"editor/esquema_vida_185.py"
+],
+"Con un conocido: comentario bonito": [
+"editor/esquema_vida_185.py"
+],
+"Con un conocido: comentario borde": [
+"editor/esquema_vida_185.py"
 ],
 "Con un contrato tienes jefe, turnos que cumplir, nómina, evaluaciones y ascensos. Sin contrato, todo sigue como siempre": [
 "juego/menus_honrado.py"
@@ -24197,10 +24357,16 @@
 "Conectado como {nombre}. ": [
 "juego/online.py"
 ],
+"Conectando con el servidor. El juego prueba varias veces, con y sin cifrado, y con una dirección que no contesta puede tardar hasta unos cuarenta segundos. El tono flojo quiere decir que sigue intentándolo. Cualquier tecla dice cuánto llevas. Escape cancela y vuelve a la lista de servidores.": [
+"juego/menus_enlinea.py"
+],
 "Conectando con {nombre}.": [
 "juego/reconexion.py"
 ],
 "Conectando con {v}.": [
+"juego/menus_enlinea.py"
+],
+"Conectando con {v}. Puede tardar un poco. Escape cancela.": [
 "juego/menus_enlinea.py"
 ],
 "Conectando.": [
@@ -24221,6 +24387,9 @@
 ],
 "Conexión cifrada. Huella del certificado: %s.": [
 "panel_servidor/ventana.py"
+],
+"Conexión con {v} cancelada.": [
+"juego/menus_enlinea.py"
 ],
 "Conexión desde %s": [
 "servidor/nucleo.py"
@@ -25176,7 +25345,7 @@
 "Copiloto en las carreras y las persecuciones": [
 "juego/menus_opciones.py"
 ],
-"Copyright {ANIO}, {AUTOR}. Software libre con licencia MIT: puedes usarlo, modificarlo y repartirlo": [
+"Copyright {ANIO}, {AUTOR}. Licencia Creative Commons Reconocimiento-NoComercial: puedes usarlo, cambiarlo y repartirlo gratis, diciendo de dónde sale, pero no venderlo": [
 "juego/menus_juego.py"
 ],
 "Coquetear": [
@@ -26706,7 +26875,7 @@
 "Cuántas calles has pisado de cada barrio, en porcentaje, y el tramo sin visitar más cercano, que se marca en el GPS con Intro. Con el premio puesto en Opciones, recorrer entero un barrio da dinero.": [
 "juego/menus_movil.py"
 ],
-"Cuántas conexiones se admiten a la vez desde una misma dirección de red. Con 0 no hay límite. Ojo: quienes juegan desde la misma casa comparten dirección, y detrás de Docker o de un intermediario todos pueden parecer la misma.": [
+"Cuántas conexiones se admiten a la vez desde una misma dirección de red. De serie, 4: así nadie puede llenar el servidor de conexiones desde un solo sitio, y caben de sobra los de una misma casa. Con 0 no hay límite. Ojo: quienes juegan desde la misma casa comparten dirección, y detrás de Docker o de un intermediario todos pueden parecer la misma: ahí súbelo o ponlo a 0.": [
 "servidor/opciones.py"
 ],
 "Cuántas copias automáticas se conservan: al hacer una nueva se borran las más antiguas. Las que haces tú a mano con otro nombre no se tocan.": [
@@ -27024,6 +27193,9 @@
 ],
 "Cuánto vota cada grupo aquí.": [
 "editor/esquema_alcaldia.py"
+],
+"Cuánto: {n} euros": [
+"juego/menus_trucos.py"
 ],
 "Cuántos": [
 "editor/esquema.py",
@@ -27543,6 +27715,9 @@
 ],
 "Cómo saluda": [
 "editor/esquema_iglesias.py"
+],
+"Cómo se abre la mesa, cómo se cuenta y qué se firma. Sin ella también puedes ir a la mesa, pero te equivocas más y una trampa se nota antes.": [
+"juego/votar.py"
 ],
 "Cómo se anuncia en el tablón": [
 "editor/esquema.py"
@@ -28417,6 +28592,12 @@
 "Daño al vehículo si te falta velocidad o caes torcido": [
 "editor/esquema_vehiculos.py"
 ],
+"Daño alto: {n} puntos {golpe}; un peatón aguanta 50 y tú, 100": [
+"juego/combate.py"
+],
+"Daño bajo: {n} puntos {golpe}; un peatón aguanta 50 y tú, 100": [
+"juego/combate.py"
+],
 "Daño con la opción realista": [
 "editor/esquema_golpes_oficios.py"
 ],
@@ -28501,6 +28682,12 @@
 "Daño desde el que se puede pedir un mecánico, por ciento": [
 "editor/esquema_talleres.py"
 ],
+"Daño medio: {n} puntos {golpe}; un peatón aguanta 50 y tú, 100": [
+"juego/combate.py"
+],
+"Daño muy alto: {n} puntos {golpe}; un peatón aguanta 50 y tú, 100": [
+"juego/combate.py"
+],
 "Daño mínimo de un atropello": [
 "editor/esquema_vehiculos_calle.py"
 ],
@@ -28530,9 +28717,6 @@
 ],
 "Daño si no subes, por ciento": [
 "editor/esquema_vuelo.py"
-],
-"Daño {_grado}: {_num} puntos {golpe}; un peatón aguanta 50 y tú, 100": [
-"juego/combate.py"
 ],
 "Daño, como mucho": [
 "editor/esquema_foro_banda.py"
@@ -28566,6 +28750,7 @@
 "editor/esquema_social_foro.py"
 ],
 "De 0 a 1.": [
+"editor/esquema.py",
 "editor/esquema_mundo_cuenta.py"
 ],
 "De 0 a 100, como el peso del cuerpo. Vacío, según su edad.": [
@@ -28617,7 +28802,10 @@
 "editor/esquema_mundo_cuenta.py",
 "editor/esquema_poder.py",
 "editor/esquema_social_foro.py",
-"editor/esquema_social_foro.py"
+"editor/esquema_social_foro.py",
+"editor/esquema_vida_185.py",
+"editor/esquema_vida_185.py",
+"editor/esquema_vida_185.py"
 ],
 "De 0 a 100. A cada persona le varía un poco, siempre igual en cada partida.": [
 "editor/esquema_mudanza.py"
@@ -28660,6 +28848,9 @@
 ],
 "De 0 a 1: 0,1 es un diez por ciento.": [
 "editor/esquema_vida_cotidiana.py"
+],
+"De 0 a 1: 0,6 es un sesenta por ciento.": [
+"editor/esquema.py"
 ],
 "De 0 a 1: con 0,5, la mitad.": [
 "editor/esquema_social_foro.py"
@@ -29528,6 +29719,9 @@
 ],
 "De {a} a {b} clientes; {c} euros por cliente contento": [
 "editor/esquema_locales.py"
+],
+"De {a} a {b} euros en los locales": [
+"editor/esquema_vida_185.py"
 ],
 "De {a} a {b} horas": [
 "editor/esquema_golpes_oficios.py"
@@ -30647,6 +30841,12 @@
 "juego/vuelo.py",
 "data/datos/vida.json"
 ],
+"Demasiados intentos fallidos de %s desde una misma dirección: no se admiten más durante %d minutos.": [
+"servidor/seguridad.py"
+],
+"Demasiados intentos fallidos desde tu dirección. Espera unos minutos y vuelve a probar.": [
+"servidor/nucleo.py"
+],
 "Demasiados para lo que me queda por hacer.": [
 "juego/respuestas_datos1.py"
 ],
@@ -31469,6 +31669,9 @@
 ],
 "Desde la calle suben tres notas de una salsa y después el pitido de un camión que da marcha atrás. Lucía ya ha encontrado la forma de bailarlo. Te enseña el paso que usa para atravesar una terraza llena sin tirar una cerveza. A la tercera vuelta te tiene entre sus brazos y ninguno recuerda quién llevaba la bandeja.": [
 "data/datos/relatos_privados.json"
+],
+"Desde la cárcel no se puede presentar una candidatura.": [
+"juego/justicia.py"
 ],
 "Desde la hora": [
 "editor/esquema_agenda_ayudas.py",
@@ -33418,6 +33621,10 @@
 "Dos horas de agua": [
 "data/mods/bahia_del_ocaso.json"
 ],
+"Dos horas de formación en el ayuntamiento: cómo se abre la mesa, cómo se cuenta y qué se firma. Ya sabes lo que hay que hacer.": [
+"juego/votar.py",
+"data/datos/vida_cotidiana.json"
+],
 "Dos horas de grifo al día. Y dando gracias.": [
 "juego/respuestas_datos2.py"
 ],
@@ -33921,6 +34128,7 @@
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos_calle.py",
 "editor/esquema_ventanillas.py",
+"editor/esquema_vida_185.py",
 "editor/esquema_vida_cotidiana.py",
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
@@ -35153,7 +35361,7 @@
 "editor/ventana.py",
 "editor/ventana.py"
 ],
-"Editor de mods de {NOMBRE}, versión {VERSION}.\n\nHecho por {AUTOR}.\nCopyright {ANIO}, {AUTOR}. Software libre con licencia MIT.\n\nCrea lugares, misiones, armas, vehículos, carreras, localidades enteras y todo el contenido del juego sin escribir código.\n\nCtrl+H explica el control en el que estás. F5 comprueba el mod. F9 lo prueba en el juego.": [
+"Editor de mods de {NOMBRE}, versión {VERSION}.\n\nHecho por {AUTOR}.\nCopyright {ANIO}, {AUTOR}. Licencia Creative Commons Reconocimiento-NoComercial: se puede repartir gratis, diciendo de dónde sale, pero no vender.\n\nCrea lugares, misiones, armas, vehículos, carreras, localidades enteras y todo el contenido del juego sin escribir código.\n\nCtrl+H explica el control en el que estás. F5 comprueba el mod. F9 lo prueba en el juego.": [
 "editor/ventana.py"
 ],
 "Efectivo de El Caimán": [
@@ -36079,6 +36287,9 @@
 ],
 "El archivo %s no está guardado en UTF-8; se ha leído igual, pero conviene guardarlo en UTF-8 (al guardar la configuración desde el panel ya queda bien).": [
 "servidor/opciones.py"
+],
+"El archivo con tus claves de IA está dañado o es de otro usuario u otro ordenador, y no se puede leer. Vuelve a escribir la clave.": [
+"juego/ia.py"
 ],
 "El archivo del modelo está incompleto o dañado. Vuelve a descargarlo desde el menú del modelo local.": [
 "juego/ia.py"
@@ -37795,6 +38006,12 @@
 ],
 "El día del gran premio llovió como no llovía desde hacía años. La pista se convirtió en barro y el jockey de Relámpago se puso enfermo esa misma mañana. No había nadie para montarlo.": [
 "data/datos/estadio_universidad.json"
+],
+"El día en la mesa": [
+"editor/esquema_vida_185.py"
+],
+"El día entero en la mesa y, al final, la dieta y algo de prestigio.": [
+"juego/votar.py"
 ],
 "El día que llueva, salimos todos a la calle a mojarnos.": [
 "juego/respuestas_datos2.py"
@@ -39617,6 +39834,12 @@
 "El nuevo rey": [
 "data/datos/misiones_extra2.json"
 ],
+"El número de la versión anunciada no es válido.": [
+"juego/actualizador.py"
+],
+"El número de la versión que se iba a instalar no es válido. No se ha cambiado nada.": [
+"juego/actualizador.py"
+],
 "El número premiado de ese día. Se premian las últimas cifras que coinciden con él.": [
 "juego/loteria.py"
 ],
@@ -40846,6 +41069,9 @@
 "El servidor no tenía mundo: toma, de momento, el que trae %s, de la versión %s, que no viene firmado por quien publica el juego. Lo cambiará por el primero firmado que llegue.": [
 "servidor/nucleo.py"
 ],
+"El servidor no ve jugar las misiones de la historia: su recompensa se da por buena sin gastar la ganancia por hora hasta este número de misiones por hora, y con al menos un minuto entre una y otra. Las demás cuentan contra la ganancia por hora. Cada misión se paga una sola vez por cuenta. Con 0, todas cuentan contra la ganancia por hora.": [
+"servidor/opciones.py"
+],
 "El servidor os reparte los pasos que quedan y la paga, según lo que haga cada uno.": [
 "juego/menus_taller.py"
 ],
@@ -40884,6 +41110,9 @@
 ],
 "El servidor se ha parado por un error: %s: %s": [
 "panel_servidor/motor.py"
+],
+"El servidor se para con el coche de %s en el taller: se le devuelven %d euros.": [
+"servidor/talleres.py"
 ],
 "El servidor se para un momento para restaurar una copia de seguridad.": [
 "panel_servidor/ventana.py"
@@ -41023,6 +41252,9 @@
 ],
 "El soplo de {apodo} era bueno: {euros} euros en un sobre, detrás de una maceta.": [
 "data/datos/social_foro.json"
+],
+"El sorteo de las mesas electorales. Si te toca, hay que ir a la formación y a la mesa el día de las elecciones; si no vas, multa.": [
+"juego/votar.py"
 ],
 "El sospechoso se ha escapado.": [
 "juego/trabajos.py"
@@ -41234,7 +41466,7 @@
 "El testigo no se asusta y te denuncia": [
 "editor/esquema_justicia.py"
 ],
-"El texto completo de la licencia está en la página del proyecto.": [
+"El texto completo está en el archivo LICENSE, en la carpeta del juego y en la página del proyecto. Lo que es de terceros, con su licencia, está en LICENCIAS.md.": [
 "juego/menus_juego.py"
 ],
 "El texto de la licencia de Phonon va con el juego, en el archivo LICENCIA Phonon Gradium, y en la carpeta data, phonon.": [
@@ -41669,6 +41901,9 @@
 "El voltaje por la resistencia": [
 "data/datos/estadio_universidad.json"
 ],
+"El voto en la urna": [
+"juego/catalogo_sonidos.py"
+],
 "El vuelo comercial se da por perdido.": [
 "juego/vuelo_pantalla.py"
 ],
@@ -42087,6 +42322,9 @@
 ],
 "Eliges la hora y quedáis en un bar de su localidad. Si vas, invitas tú, os hacéis más amigos, se te sube el ánimo y te cuenta lo que se dice por ahí.": [
 "juego/menus_charla.py"
+],
+"Eliges la papeleta, la metes en el sobre y a la urna. Un voto por elecciones.": [
+"juego/votar.py"
 ],
 "Eliges la pieza, el metal, la piedra (tuya o de la casa) y un nombre o un mensaje que grabar. Se paga ahora y se recoge aquí en {d} días.": [
 "juego/menus_joyeria.py"
@@ -43444,6 +43682,10 @@
 "juego/politica.py",
 "data/datos/poder.json"
 ],
+"En el recuento, cuando nadie mira, apuntas unos votos de más para {n}. El acta sale con tu firma.": [
+"juego/votar.py",
+"data/datos/vida_cotidiana.json"
+],
 "En el refugio, esperando la pega.": [
 "juego/faenas.py"
 ],
@@ -43680,6 +43922,7 @@
 "servidor/nucleo.py"
 ],
 "En este servidor no se roba a otros jugadores.": [
+"servidor/nucleo.py",
 "servidor/nucleo.py"
 ],
 "En este servidor se apuesta de 1 a %d euros por apuesta.": [
@@ -44350,6 +44593,9 @@
 "En las curvas, se frena antes de entrar, en recto, y se acelera suave al salir. Frenar en mitad de la curva desequilibra el coche, y en mojado puede hacerlo girar.": [
 "data/datos/estadio_universidad.json"
 ],
+"En las elecciones a la alcaldía de Puerto Bravo. Votar: el día de las elecciones, en el ayuntamiento, de nueve a ocho; antes, por correo desde el móvil, en Política municipal. Tu voto suma un poco al candidato que elijas y da algo de prestigio. Miembro de mesa: en plena campaña miras en el móvil si te ha tocado; si te toca, vas a la formación al ayuntamiento y, el día de las elecciones, a tu puesto todo el día, con una dieta. Si no te presentas, multa. En la mesa puedes hacer trampa y apuntar votos de más a alguien: si te pillan, multa y la policía se fija en ti. Con votar y miembro de mesa, que es lo de serie, todo; con solo votar, sin la mesa; con no, nada de esto. Va con la política municipal con efectos.": [
+"juego/votar.py"
+],
 "En las farmacias": [
 "editor/esquema_defensa.py",
 "editor/esquema_defensa.py"
@@ -44685,6 +44931,9 @@
 "En modo pasivo no puedes herir a otros jugadores ni ellos a ti. No se puede cambiar en mitad de una pelea, ni más de una vez cada dos minutos.": [
 "juego/menus_enlinea.py"
 ],
+"En modo pasivo no puedes llevarte el vehículo de otro.": [
+"servidor/nucleo.py"
+],
 "En negativo.": [
 "editor/esquema.py"
 ],
@@ -44743,6 +44992,9 @@
 ],
 "En persona, cuando la relación va muy en serio. Puede decir que sí o que no. Si dice que sí, te da las llaves: tienes que devolvérselo a tiempo, sin golpes, con gasolina y sin la policía detrás. Si te lo roban o lo destrozas, se enfada mucho y le pagas buena parte de lo que vale.": [
 "juego/social_foro.py"
+],
+"En persona, en el ayuntamiento de Puerto Bravo, de {a} a {c}. Ya no se puede votar por correo.": [
+"juego/votar.py"
 ],
 "En persona, también la probabilidad de que un cliente se queje de lo caro.": [
 "editor/esquema_locales.py"
@@ -47039,6 +47291,9 @@
 "Eres una vecina amable de un pueblo de costa. Contestas en español con una sola frase corta.": [
 "juego/ia.py"
 ],
+"Eres {cargo} de una mesa electoral. {falta}": [
+"juego/votar.py"
+],
 "Eres {cargo} de {loc}: {esc} de los {n} concejales son tuyos. Mañana tienes el despacho esperándote, con {sec}.": [
 "juego/alcaldia.py",
 "data/datos/alcaldia.json"
@@ -47681,6 +47936,12 @@
 ],
 "Esa pieza no puede ir a {c}. Movimiento ilegal.": [
 "juego/mesa_ajedrez.py"
+],
+"Esa ranura está dañada y no se puede leer. El archivo se queda donde está, por si se puede rescatar.": [
+"juego/menus_partidas.py"
+],
+"Esa ranura está dañada y no se puede leer. El archivo se queda donde está. Su copia anterior sí se puede cargar: está al final de esta lista.": [
+"juego/menus_partidas.py"
 ],
 "Esa ranura está vacía.": [
 "juego/menus_partidas.py"
@@ -48400,10 +48661,17 @@
 "servidor/nucleo.py",
 "servidor/trafico.py"
 ],
+"Ese ya está preparado. Llévalo a la nave de exportación.": [
+"juego/menus_taller.py"
+],
+"Ese ya está repintado y con papeles a tu nombre.": [
+"juego/menus_taller.py"
+],
 "Ese ya lo tienes en préstamo.": [
 "juego/biblioteca.py"
 ],
 "Ese ya lo tienes.": [
+"juego/disfraces.py",
 "juego/menus_vida_prot.py"
 ],
 "Eslabones que golpean y el gancho que encaja: enganchas o sueltas un coche con tu grúa.": [
@@ -48603,6 +48871,9 @@
 ],
 "Eso ya lo has hecho hoy. Mañana más.": [
 "juego/alcaldia.py"
+],
+"Eso ya lo has publicado hoy. Mañana podrás volver a hacerlo.": [
+"juego/vida_protagonista.py"
 ],
 "Eso ya lo sabía yo.": [
 "juego/respuestas.py"
@@ -48913,8 +49184,7 @@
 "juego/menus_lugares.py"
 ],
 "Esta es tu identidad en los servidores. No la compartas.": [
-"juego/enlinea.py",
-"juego/enlinea.py"
+"juego/identidad_red.py"
 ],
 "Esta escuela no tiene retos.": [
 "juego/escuelas.py"
@@ -49117,6 +49387,10 @@
 "Esta vez no hay multa en comisaría: es un robo a mano armada y lo verá el juez.": [
 "juego/policia_golpes.py",
 "data/datos/policia_golpes.json"
+],
+"Esta vez no te ha tocado ser miembro de mesa.": [
+"juego/votar.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Esta vez no. «Vuelva otro día, que se nota que puede», dice el profesor.": [
 "juego/asignaturas.py",
@@ -49430,6 +49704,9 @@
 ],
 "Este servidor pide la versión %s del juego o una posterior, y la tuya es la %s. Actualiza el juego para entrar.": [
 "servidor/nucleo.py"
+],
+"Este servidor pide una clave para entrar por primera vez, pero no cifra la conexión: tu juego no la manda sin cifrar, porque cualquiera en el camino podría leerla. Pide a quien lleva el servidor que active el cifrado.": [
+"juego/enlinea.py"
 ],
 "Este servidor pone un tope a lo que ganas por hora": [
 "juego/enlinea.py"
@@ -50111,6 +50388,9 @@
 "Estás como una rosa. No necesitas nada.": [
 "juego/menus_lugar.py"
 ],
+"Estás dando demasiadas cosas seguidas. Espera un poco.": [
+"servidor/nucleo.py"
+],
 "Estás de servicio. Esto no es para quien lleva placa.": [
 "juego/imperio.py",
 "juego/imperio.py"
@@ -50140,7 +50420,7 @@
 "juego/vuelo.py",
 "data/datos/vida.json"
 ],
-"Estás dentro de tu casa. Flechas izquierda y derecha para ir de una habitación a otra, Intro para usar la habitación en la que estás y Escape para salir. Sin salir, la M abre el móvil, Mayúsculas M el portátil, la V dice cómo estás y la T la hora.": [
+"Estás dentro de tu casa. Flechas izquierda y derecha para ir de una habitación a otra, Intro para usar la habitación en la que estás y Escape para salir. Sin salir, la M abre el móvil, Mayúsculas M el portátil, la V dice cómo estás y la T la hora. Re Pág y Av Pág repasan los mensajes, como fuera.": [
 "juego/sistemas.py"
 ],
 "Estás dentro de un local y fuera llueve: las gotas golpean el tejado.": [
@@ -50575,6 +50855,9 @@
 "Euros de destrozo a partir de los que los daños son graves": [
 "editor/esquema_caos.py"
 ],
+"Euros de dieta por la mesa": [
+"editor/esquema_vida_185.py"
+],
 "Euros de donativo por cada paso de prestigio": [
 "editor/esquema_iglesias.py"
 ],
@@ -50625,6 +50908,9 @@
 ],
 "Euros por cada punto de daño, en la carretera": [
 "editor/esquema_talleres.py"
+],
+"Euros por hora de encargos repetibles reconocidos, entre todos": [
+"servidor/opciones.py"
 ],
 "Euros por kilo de una faena que no dice los suyos": [
 "editor/esquema_trabajos_mundo.py"
@@ -52558,6 +52844,10 @@
 "editor/esquema_constructor.py",
 "editor/esquema_constructor.py"
 ],
+"Fondos del ayuntamiento": [
+"juego/menus_trucos.py",
+"data/datos/trucos.json"
+],
 "Forma de afrontar una crisis": [
 "editor/esquema_mente_vida.py"
 ],
@@ -52836,6 +53126,7 @@
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos_calle.py",
 "editor/esquema_ventanillas.py",
+"editor/esquema_vida_185.py",
 "editor/esquema_vida_cotidiana.py"
 ],
 "Frases como mucho en una nota": [
@@ -53795,8 +54086,17 @@
 "Ganar el combate": [
 "data/mods/new_calder.json"
 ],
+"Ganas a las que avisa": [
+"editor/esquema_vida_185.py"
+],
+"Ganas a las que dice que necesitas un baño ya": [
+"editor/esquema_vida_185.py"
+],
 "Ganas a los puntos. Tu entrenador te pasa la toalla: «Así se boxea: con la cabeza». Llevas {n} victorias.": [
 "data/datos/vida.json"
+],
+"Ganas desde las que sale Ir al baño en el menú de los sitios": [
+"editor/esquema_vida_185.py"
 ],
 "Ganas fama en San Lucero, y Los Lagartos irán a por ti.": [
 "data/datos/misiones_extra.json"
@@ -54789,6 +55089,9 @@
 ],
 "Gratificación por denunciarle": [
 "editor/esquema_foro_banda.py"
+],
+"Gratis, cuando tengas ganas. Con la opción Ir al baño, en Vida realista.": [
+"juego/bano.py"
 ],
 "Gratis, en una hora: toda tu ropa limpia. Cada lavado la gasta un poco.": [
 "juego/menus_mente_vida.py"
@@ -56196,6 +56499,9 @@
 "Hacerlo explotar": [
 "juego/menus_trucos.py"
 ],
+"Hacerlo limpio": [
+"juego/votar.py"
+],
 "Hacerlo tuyo": [
 "juego/menus_trucos.py"
 ],
@@ -56238,6 +56544,9 @@
 ],
 "Haces pasar por ventas del almacén": [
 "juego/menus_imperio.py"
+],
+"Haces trampa": [
+"editor/esquema_vida_185.py"
 ],
 "Haces un donativo: monedas que caen.": [
 "juego/catalogo_sonidos.py"
@@ -56654,6 +56963,9 @@
 "Has herido a una mujer.": [
 "juego/catalogo_sonidos.py"
 ],
+"Has ido al baño: el pulsador, el agua que baja y la cisterna que se vuelve a llenar.": [
+"juego/catalogo_sonidos.py"
+],
 "Has intentado caminar contra una pared.": [
 "juego/catalogo_sonidos.py"
 ],
@@ -56864,6 +57176,9 @@
 "Has visto adónde iba. Lo que pasó allí está grabado: ahora toca escucharlo.": [
 "juego/grabaciones.py",
 "data/datos/golpes_oficios.json"
+],
+"Has votado en las elecciones: el sobre que roza la ranura y cae dentro de la urna.": [
+"juego/catalogo_sonidos.py"
 ],
 "Has vuelto en buen momento. O en malo, según se mire.": [
 "juego/respuestas_datos2.py"
@@ -58038,6 +58353,9 @@
 "Hora a la que abre una iglesia que no dice la suya": [
 "editor/esquema_iglesias.py"
 ],
+"Hora a la que abren los colegios electorales": [
+"editor/esquema_vida_185.py"
+],
 "Hora a la que abren los juzgados": [
 "editor/esquema_justicia.py"
 ],
@@ -58064,6 +58382,9 @@
 ],
 "Hora a la que cierra la ventanilla": [
 "editor/esquema_constructor.py"
+],
+"Hora a la que cierran": [
+"editor/esquema_vida_185.py"
 ],
 "Hora a la que empieza": [
 "editor/esquema_estadio_universidad.py",
@@ -58093,6 +58414,9 @@
 ],
 "Hora a la que se avisa de lo que solo tiene día": [
 "editor/esquema_agenda_ayudas.py"
+],
+"Hora a la que se constituyen las mesas": [
+"editor/esquema_vida_185.py"
 ],
 "Hora a la que se juegan los partidos": [
 "editor/esquema_estadio_universidad.py"
@@ -58341,6 +58665,9 @@
 "Horas de juego hasta necesitar una ducha de verdad": [
 "editor/esquema.py"
 ],
+"Horas de juego, con el ritmo realista, hasta no poder más": [
+"editor/esquema_vida_185.py"
+],
 "Horas de la visita a la tumba": [
 "editor/esquema_museos.py"
 ],
@@ -58512,6 +58839,9 @@
 "Horas que dura la boda con la celebración": [
 "editor/esquema_iglesias.py"
 ],
+"Horas que dura la formación": [
+"editor/esquema_vida_185.py"
+],
 "Horas que dura la graduación": [
 "editor/esquema_estadio_universidad.py"
 ],
@@ -58677,6 +59007,9 @@
 ],
 "Horas que pasas en el hospital para curarte una lesión": [
 "editor/esquema_vehiculos_calle.py"
+],
+"Horas que pasas en la mesa": [
+"editor/esquema_vida_185.py"
 ],
 "Horas que pasas escondid[o|a]": [
 "editor/esquema_inquilinos.py"
@@ -58918,6 +59251,9 @@
 "Hoy es jueves. Vigile las oficinas de la Naviera desde fuera y dígame quién entra y con qué. Sin que la vean, que a mí no me dejan ni acercarme.": [
 "data/mods/rocaviva.json"
 ],
+"Hoy es la jornada electoral: se vota en el ayuntamiento": [
+"juego/votar.py"
+],
 "Hoy es la misa mayor de las fiestas de {patron}: la iglesia está llena, hay flores en el altar y el coro al completo.": [
 "juego/iglesias.py",
 "data/datos/iglesias.json"
@@ -59023,6 +59359,9 @@
 ],
 "Hoy no echan nada que merezca la pena.": [
 "juego/menus_vida_prot.py"
+],
+"Hoy no ha publicado nadie de los tuyos": [
+"juego/muelle_gente.py"
 ],
 "Hoy no has cobrado nada. ": [
 "juego/ocio_juegos.py"
@@ -59510,6 +59849,7 @@
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos_calle.py",
 "editor/esquema_ventanillas.py",
+"editor/esquema_vida_185.py",
 "editor/esquema_vida_cotidiana.py",
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
@@ -60063,6 +60403,7 @@
 "editor/esquema_vehiculos_calle.py",
 "editor/esquema_vehiculos_calle.py",
 "editor/esquema_ventanillas.py",
+"editor/esquema_vida_185.py",
 "editor/esquema_vida_cotidiana.py",
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
@@ -61219,6 +61560,9 @@
 "Intro: curarla, traerla, que te ataque, que se calme, derribarla o que se vaya.": [
 "juego/menus_trucos.py"
 ],
+"Intro: darle a «Me gusta» o comentar. Una vez por publicación.": [
+"juego/muelle_gente.py"
+],
 "Intro: financiar su campaña, comprarle votos o destapar un escándalo.": [
 "juego/menus_poder.py"
 ],
@@ -61400,6 +61744,9 @@
 "Io": [
 "juego/ia.py"
 ],
+"Ir": [
+"editor/esquema_vida_185.py"
+],
 "Ir a bailar": [
 "data/datos/adultos.json"
 ],
@@ -61432,6 +61779,9 @@
 ],
 "Ir a la fiesta de la facultad": [
 "juego/universidad.py"
+],
+"Ir a la formación de miembros de mesa: {h} horas": [
+"juego/votar.py"
 ],
 "Ir a la notaría": [
 "juego/menus_alcaldia.py"
@@ -61477,6 +61827,17 @@
 ],
 "Ir al almacén de {lugar}": [
 "juego/tactica.py"
+],
+"Ir al baño": [
+"juego/bano.py",
+"juego/bano.py",
+"editor/esquema_vida_185.py"
+],
+"Ir al baño: números, sitios y frases": [
+"editor/esquema_vida_185.py"
+],
+"Ir al baño: {euros} euros": [
+"juego/bano.py"
 ],
 "Ir al cine": [
 "juego/convivencia.py",
@@ -63813,6 +64174,9 @@
 "La ciruela": [
 "data/datos/vida_protagonista.json"
 ],
+"La cisterna": [
+"juego/catalogo_sonidos.py"
+],
 "La cita se corre después de un tiroteo": [
 "editor/esquema_foro_183c.py"
 ],
@@ -64664,6 +65028,12 @@
 "La forastera se marcha": [
 "editor/esquema.py"
 ],
+"La formación": [
+"editor/esquema_vida_185.py"
+],
+"La formación, antes de la jornada; la mesa, el día de las elecciones desde las {h}. Las dos cosas, en el ayuntamiento.": [
+"juego/votar.py"
+],
 "La foto de la prensa, en El Muelle": [
 "editor/esquema_vida_cotidiana.py"
 ],
@@ -65009,6 +65379,7 @@
 "data/datos/estadio_universidad.json"
 ],
 "La hora se escribe así: 21:30.": [
+"servidor/social.py",
 "servidor/social.py"
 ],
 "La hormigonera": [
@@ -65446,6 +65817,9 @@
 ],
 "La mesa de las tres familias": [
 "data/mods/new_calder.json"
+],
+"La mesa electoral": [
+"editor/esquema_vida_185.py"
 ],
 "La mesa está vacía.": [
 "juego/mesa.py",
@@ -66776,6 +67150,9 @@
 "La relación que hace falta con alguien que no es tu pareja para pedirle que te lleve. Con normal, que es lo de serie, la que dicen los datos; con baja, algo más de la mitad; con alta, la mitad más. Tu pareja siempre puede.": [
 "juego/menus_opciones.py"
 ],
+"La relación se resiente; con tu pareja, más.": [
+"juego/muelle_gente.py"
+],
 "La relación va de menos cien a cien. Aparte, cada baja la empeora como siempre.": [
 "editor/esquema.py"
 ],
@@ -67205,6 +67582,9 @@
 "La trabajadora social se despide con una sonrisa: el informe será bueno. Ahora toca esperar.": [
 "juego/familia.py"
 ],
+"La trampa en la mesa": [
+"editor/esquema_vida_185.py"
+],
 "La trastienda del Caffè Varrone huele a café tostado y a puro. Don Aurelio está sentado bajo un retrato de un pueblo de montaña, con las manos cruzadas sobre un bastón.": [
 "data/mods/new_calder.json"
 ],
@@ -67338,7 +67718,7 @@
 "juego/menus_actualizar.py",
 "juego/menus_actualizar.py"
 ],
-"La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1). Desde la 1.8.5 (foro 976), las ventanillas del vehículo (juego/ventanillas.py) y desarmar con los puños (juego/desarme.py).": [
+"La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1). Desde la 1.8.5 (foro 976), las ventanillas del vehículo (juego/ventanillas.py) y desarmar con los puños (juego/desarme.py). Y desde la 1.8.5 (issue 114), votar y ser miembro de mesa en las elecciones (juego/votar.py) e ir al baño (juego/bano.py), y lo que publican los tuyos en El Muelle (juego/muelle_gente.py, foro 979).": [
 "data/datos/vida_cotidiana.json"
 ],
 "La vida de tus conocidos": [
@@ -67790,6 +68170,9 @@
 "juego/alcaldia.py",
 "data/datos/alcaldia.json"
 ],
+"Las arcas de {loc} reciben {n} euros: ahora tienen {a}.": [
+"juego/menus_trucos.py"
+],
 "Las armas con menos daño por bala no le hacen nada. Los explosivos, siempre.": [
 "editor/esquema.py"
 ],
@@ -68142,6 +68525,9 @@
 "Las funciones que no encajan en ningún otro bloque.": [
 "juego/teclado.py"
 ],
+"Las ganas": [
+"editor/esquema_vida_185.py"
+],
 "Las gaviotas te roban el bocadillo de la mano.": [
 "juego/respuestas_datos1.py"
 ],
@@ -68284,6 +68670,9 @@
 ],
 "Las mejores pizzas de Puerto Bravo. Siempre buscan repartidores.": [
 "data/datos/ciudad.json"
+],
+"Las mesas se constituyen a las {h} de la mañana": [
+"juego/votar.py"
 ],
 "Las misas de entre semana y las de los domingos. Se puede entrar un rato antes y hasta poco después de que empiecen.": [
 "juego/menus_iglesia.py"
@@ -68855,6 +69244,18 @@
 "Le coges la mano. {n} te la aprieta sin mirarte.": [
 "juego/menus_museo.py"
 ],
+"Le comentas algo bonito a {n}. Te contesta con un corazón.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
+],
+"Le comentas algo borde a {n} delante de todo el mundo. Te escribe por privado: «¿A qué ha venido eso?»": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
+],
+"Le comentas algo borde a {n}. No te contesta.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
+],
 "Le conocéis y se viene a casa con vosotros. El nombre lo eliges tú.": [
 "juego/menus_familia.py"
 ],
@@ -68943,6 +69344,9 @@
 "Le das a Lucia lo justo y te guardas el resto: la hora, la mesa y lo que firmó don Aurelio. Con eso preparas tu propio golpe y cobras de los dos lados mientras padre e hija se pelean.": [
 "data/mods/new_calder.json"
 ],
+"Le das a Me gusta": [
+"editor/esquema_vida_185.py"
+],
 "Le das a Pell unos planos con una puerta de más, la que tú controlarás. Cobras ahora, y el día del asalto decides tú quién se queda el almacén.": [
 "data/mods/new_calder.json"
 ],
@@ -68968,6 +69372,10 @@
 "Le das a {quien} sus {euros} euros. Se acabó: no volverás a saber de {el}.": [
 "juego/poder.py",
 "data/datos/poder.json"
+],
+"Le das a «Me gusta» a lo de {n}.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Le das a «Me gusta» a {n}. Por ahora, nada: si le gustas, te avisará la aplicación.": [
 "juego/vida_protagonista.py",
@@ -72190,6 +72598,9 @@
 "Lo de que nadie te dispare no te lo prometo: los Scarano vigilan el club. Lo del precio, sí. Llévate la camioneta del café, que tiene el pan encima de las cajas.": [
 "data/mods/new_calder.json"
 ],
+"Lo de serie, 48, es el día normal.": [
+"editor/esquema.py"
+],
 "Lo de serie.": [
 "editor/esquema_accesibilidad.py"
 ],
@@ -72381,6 +72792,9 @@
 ],
 "Lo deprisa que avanza una investigación cuando aceptas sobres, recalificas terrenos, colocas a tu banda o miras hacia otro lado, y lo deprisa que se nota el hilo de un alcalde títere. Primero corren rumores, luego pregunta un periodista y al final una jueza abre una causa: juicio, destitución, inhabilitación y, si el juicio y la cárcel están encendidos, cárcel. Con normal, que es lo de serie; con alto, más deprisa; con bajo, más despacio.": [
 "juego/alcaldia.py"
+],
+"Lo deprisa que suben el hambre, la sed, el sueño, la suciedad y las ganas de ir al baño. Con suave, que es lo de serie, más despacio, y con un día del juego más corto de lo normal no suben más deprisa en tiempo real: realista, pero sin agobiar. Con muy suave, más despacio todavía. Con realista, al ritmo del reloj del juego, como antes: con un día corto, se nota mucho. Dormir repara igual con cualquiera: siete horas.": [
+"juego/menus_opciones.py"
 ],
 "Lo desconecta. Si vuelve a entrar y no quieres, cierra la partida y ábrela con contraseña.": [
 "juego/menus_online.py"
@@ -72663,6 +73077,9 @@
 "Lo menos que cuenta si te pidió dinero, en euros": [
 "editor/esquema.py"
 ],
+"Lo menos que cuesta el servicio de un local": [
+"editor/esquema_vida_185.py"
+],
 "Lo menos que piden, en euros": [
 "editor/esquema_honrado.py"
 ],
@@ -72671,6 +73088,9 @@
 ],
 "Lo menos que vale alguien recién reclutado, de 0 a 100": [
 "editor/esquema_golpes.py"
+],
+"Lo mismo con tu pareja": [
+"editor/esquema_vida_185.py"
 ],
 "Lo mismo en tranvía: primer aviso": [
 "editor/esquema_tren.py"
@@ -72747,6 +73167,9 @@
 "Lo más que cuenta de una vez para la prima, en euros": [
 "editor/esquema_servidor_social.py"
 ],
+"Lo más que cuesta": [
+"editor/esquema_vida_185.py"
+],
 "Lo más que paga el servidor por la nómina de un periodo, en euros, diga lo que diga el mundo del juego o un mod.": [
 "servidor/opciones.py"
 ],
@@ -72763,6 +73186,9 @@
 "servidor/opciones.py"
 ],
 "Lo más que se da por bueno de la paga de un solo encargo repetible, en euros. Lo que pase de ahí cuenta contra la ganancia por hora.": [
+"servidor/opciones.py"
+],
+"Lo más que se da por bueno en una hora de todos los encargos repetibles juntos, en euros, sin gastar la ganancia por hora. Lo que pase de ahí cuenta contra la ganancia por hora. Con 0 no hay más tope que el de cada tipo.": [
 "servidor/opciones.py"
 ],
 "Lo más que se lleva tu gente entre todos, por ciento del botín": [
@@ -72810,6 +73236,9 @@
 ],
 "Lo mío.": [
 "juego/respuestas_datos2.py"
+],
+"Lo necesitas ya": [
+"editor/esquema_vida_185.py"
 ],
 "Lo niegas todo": [
 "editor/esquema_alcaldia.py"
@@ -72916,6 +73345,15 @@
 "Lo que acerca la noche": [
 "editor/esquema_mundo_cuenta.py"
 ],
+"Lo que acerca un Me gusta": [
+"editor/esquema_vida_185.py"
+],
+"Lo que acerca un comentario bonito": [
+"editor/esquema_vida_185.py"
+],
+"Lo que acerca un comentario borde (negativo, aleja)": [
+"editor/esquema_vida_185.py"
+],
 "Lo que acierta a quemarropa. Un enemigo corriente tiene 0,42. Vacío, la de su tipo.": [
 "editor/esquema.py"
 ],
@@ -72988,6 +73426,9 @@
 ],
 "Lo que baja el alquiler cada vez": [
 "editor/esquema_inquilinos.py"
+],
+"Lo que baja el candidato si te pillan": [
+"editor/esquema_vida_185.py"
 ],
 "Lo que baja el nombre cada día de abandono": [
 "editor/esquema_honrado.py"
@@ -73071,6 +73512,9 @@
 ],
 "Lo que cambia la recompensa de un día a otro, por ciento": [
 "editor/esquema_policia.py"
+],
+"Lo que cambia la relación": [
+"editor/esquema_vida_185.py"
 ],
 "Lo que cambia tu fama": [
 "editor/esquema_mundo_cuenta.py",
@@ -74654,8 +75098,30 @@
 "Lo que propone la otra persona": [
 "editor/esquema.py"
 ],
+"Lo que publica alguien con quien te llevas bien": [
+"editor/esquema_vida_185.py"
+],
 "Lo que publica la gente de la ciudad": [
 "editor/esquema_vida_protagonista.py"
+],
+"Lo que publica tu pareja": [
+"editor/esquema_vida_185.py"
+],
+"Lo que publica un conocido de la calle": [
+"editor/esquema_vida_185.py"
+],
+"Lo que publican": [
+"editor/esquema_vida_185.py"
+],
+"Lo que publican los tuyos": [
+"juego/muelle_gente.py",
+"juego/muelle_gente.py"
+],
+"Lo que publican los tuyos en El Muelle": [
+"editor/esquema_vida_185.py"
+],
+"Lo que publican los tuyos en El Muelle: números y frases": [
+"editor/esquema_vida_185.py"
 ],
 "Lo que puede hacer el jugador": [
 "editor/esquema.py",
@@ -75266,6 +75732,9 @@
 "Lo que sube el rumor por cada punto de delito visto": [
 "editor/esquema_honrado.py"
 ],
+"Lo que sube en el recuento el candidato al que apuntas votos de más": [
+"editor/esquema_vida_185.py"
+],
 "Lo que sube la nota del turno cada tarea bien hecha": [
 "editor/esquema_talleres.py"
 ],
@@ -75344,6 +75813,9 @@
 ],
 "Lo que sube, en euros, la recompensa por la cabeza de quien tumba a quien no se defendía.": [
 "servidor/opciones.py"
+],
+"Lo que suben las ganas por cada cien de sed que quitas bebiendo": [
+"editor/esquema_vida_185.py"
 ],
 "Lo que suben los enemigos, como mucho": [
 "editor/esquema_foro_banda.py"
@@ -75493,6 +75965,9 @@
 ],
 "Lo que suma tu prestigio entre los vecinos": [
 "editor/esquema_crimen_memoria.py"
+],
+"Lo que suma tu voto en la encuesta del candidato": [
+"editor/esquema_vida_185.py"
 ],
 "Lo que suman los conocidos, como mucho": [
 "editor/esquema_crimen_memoria.py"
@@ -76614,6 +77089,9 @@
 "Los colegios": [
 "editor/esquema_museos.py"
 ],
+"Los colegios electorales abren de {a} a {c}": [
+"juego/votar.py"
+],
 "Los columpios, el tobogán y la arena. Gratis. Lo que más le gusta a un niño o una niña pequeña.": [
 "data/datos/familia_vida.json"
 ],
@@ -76659,7 +77137,7 @@
 "Los contratos fijos se firman en las oficinas de empleo. Sin contrato, trabajas cuando quieres, como siempre": [
 "juego/menus_honrado.py"
 ],
-"Los contratos, los combates del gimnasio, los atracos y los encargos de coches que se cumplen de verdad no gastan la ganancia por hora: el servidor los da por buenos, hasta este número por hora de cada tipo. Con 0 no reconoce ninguno y todos cuentan contra la ganancia por hora.": [
+"Los contratos, los combates del gimnasio, los atracos y los encargos de coches que se cumplen de verdad no gastan la ganancia por hora: el servidor los da por buenos, hasta este número por hora de cada tipo. Con 0 no reconoce ninguno y todos cuentan contra la ganancia por hora. Ojo: el servidor no ve jugar esos encargos, y hay unos quince tipos. Sin más tope, un juego trucado podría cobrar cada hora este número por cada tipo y por su paga máxima, cientos de miles de euros: por eso cuenta además el tope de euros por hora de los encargos repetibles.": [
 "servidor/opciones.py"
 ],
 "Los cruces por los que pasan las vías, en orden. Basta con poner los cruces donde giran: entre uno y el siguiente, las vías van primero por la calle y luego por la avenida. Después del último vuelven al primero. Cada parada para en el punto de las vías que le queda más cerca. Si lo dejas vacío, el juego tiende las vías por el cruce más cercano a cada parada.": [
@@ -79770,7 +80248,8 @@
 "data/mods/valdeolmos.json"
 ],
 "Me gusta": [
-"juego/menus_vida_prot.py"
+"juego/menus_vida_prot.py",
+"juego/muelle_gente.py"
 ],
 "Me gusta cómo me miras. Sigue hablando.": [
 "juego/intimidad.py"
@@ -80636,6 +81115,10 @@
 ],
 "Meterte en un cesto, bajo las sábanas sucias": [
 "data/datos/justicia.json"
+],
+"Metes el sobre en la urna. Ya has votado: {n} tiene un voto más, el tuyo.": [
+"juego/votar.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Metes el sobre por debajo de la puerta del comedor y sigues andando.": [
 "data/datos/misiones_extra.json"
@@ -82235,6 +82718,9 @@
 "Minutos que se puede esperar en el andén una salida": [
 "editor/esquema_tren.py"
 ],
+"Minutos que se tarda": [
+"editor/esquema_vida_185.py"
+],
 "Minutos que se van al escuchar al charlatán o ayudar a una persona mayor": [
 "editor/esquema_locales.py"
 ],
@@ -82249,6 +82735,9 @@
 ],
 "Minutos reales del día corto": [
 "editor/esquema_foro_banda.py"
+],
+"Minutos reales del día de referencia: con un día más corto, el cuerpo también va más despacio": [
+"editor/esquema.py"
 ],
 "Minutos reales del día largo": [
 "editor/esquema_foro_banda.py"
@@ -82397,6 +82886,9 @@
 ],
 "Mirar por la ventanilla del coche aparcado": [
 "juego/mando.py"
+],
+"Mirar si te ha tocado ser miembro de mesa": [
+"juego/votar.py"
 ],
 "Mirar y tocar": [
 "editor/esquema_talleres.py",
@@ -82589,6 +83081,9 @@
 ],
 "Misiones completadas: {len}. Dinero: {dinero} euros en mano y {banco} en el banco": [
 "juego/menus_vida.py"
+],
+"Misiones de la historia pagadas aparte por hora": [
+"servidor/opciones.py"
 ],
 "Misiones disponibles": [
 "juego/menus_movil.py",
@@ -83677,8 +84172,12 @@
 "Multa si no hay juicio": [
 "editor/esquema_alcaldia.py"
 ],
+"Multa si no te presentas": [
+"editor/esquema_vida_185.py"
+],
 "Multa si te pillan": [
-"editor/esquema_mundo_cuenta.py"
+"editor/esquema_mundo_cuenta.py",
+"editor/esquema_vida_185.py"
 ],
 "Multa si te pillan los guardacostas, en euros": [
 "editor/esquema_imperio.py"
@@ -85211,6 +85710,10 @@
 "Necesitas un arma de fuego. Cinco vigilantes, un botín enorme y cuatro niveles de búsqueda. Una vez al día por banco.": [
 "juego/menus_lugares.py"
 ],
+"Necesitas un baño ya. Busca un bar o vuelve a casa.": [
+"juego/bano.py",
+"data/datos/vida_cotidiana.json"
+],
 "Necesitas un territorio y hueco en la banda. Además, que te tenga confianza, que tu nombre suene en la calle y que tenga carácter para ello: la gente mayor no se une nunca, ni quien te habla así: {lista}. El carácter se nota en cómo te habla al saludar. Si acepta, cobra la prima, se queda contigo con su nombre y pelea a tu lado como los demás de tu banda.": [
 "juego/menus_charla.py"
 ],
@@ -86183,7 +86686,10 @@
 "No encuentro cómo llegar a {n}.": [
 "juego/marcadores.py"
 ],
-"No encuentro la carpeta de datos ": [
+"No encuentro la carpeta de datos del panel del servidor en línea para pedirle que se cierre. Ciérralo tú y vuelve a intentarlo.": [
+"juego/actualizador.py"
+],
+"No encuentro la carpeta de datos del servidor en línea para pedirle que se cierre. Ciérralo tú y vuelve a intentarlo.": [
 "juego/actualizador.py"
 ],
 "No encuentro la guía del servidor. Debería estar en la carpeta servidor, con el nombre documentacion_es.html, o en data, docs, servidor_es.html.": [
@@ -86511,6 +87017,9 @@
 ],
 "No hay archivo de configuración: uso los valores de serie. Con --ejemplo se escribe uno.": [
 "servidor/__main__.py"
+],
+"No hay ayuntamientos en esta partida": [
+"juego/menus_trucos.py"
 ],
 "No hay bancos en esta localidad.": [
 "juego/menus_trucos.py"
@@ -87074,6 +87583,10 @@
 "juego/vehiculos_calle.py",
 "data/datos/vehiculos_calle.json"
 ],
+"No llegas a tiempo. Se te escapa. Te hace falta una ducha y ropa limpia, y la gente lo nota.": [
+"juego/bano.py",
+"data/datos/vida_cotidiana.json"
+],
 "No llegas al hospital: una ambulancia te recoge y {n} va contigo. El parto es en el hospital.": [
 "juego/familia.py",
 "data/datos/familia.json"
@@ -87242,6 +87755,9 @@
 ],
 "No llevas {e} euros encima.": [
 "juego/contactos_carcel.py"
+],
+"No llevas {soborno} euros para el soborno.": [
+"juego/combate.py"
 ],
 "No llevo nada encima, pero te deseo suerte.": [
 "juego/respuestas_datos1.py"
@@ -87722,6 +88238,9 @@
 "No se guarda nada y vuelves a la pregunta anterior.": [
 "juego/menus_vida_prot.py"
 ],
+"No se ha cambiado nada: sigues con la versión que tenías.": [
+"juego/actualizador.py"
+],
 "No se ha encontrado ningún problema. El mod está listo para probarlo en el juego.": [
 "editor/ventana.py"
 ],
@@ -87893,6 +88412,7 @@
 "juego/red.py"
 ],
 "No se pudo conectar: {__name__}.": [
+"juego/menus_enlinea.py",
 "juego/reconexion.py"
 ],
 "No se pudo consultar la lista de componentes.": [
@@ -87949,6 +88469,9 @@
 ],
 "No se puede deshacer. Vuelves a ir por libre: sin gente, sin barrios y sin sede. Las bandas enemigas tardan unos días en olvidarte.": [
 "juego/menus_banda.py"
+],
+"No se puede escribir en registro.txt: %s: %s": [
+"servidor/nucleo.py"
 ],
 "No se puede guardar durante una misión.": [
 "juego/menus_partidas.py",
@@ -88256,6 +88779,13 @@
 "No te preocupes, de verdad. No ha sido nada.": [
 "juego/respuestas_datos2.py"
 ],
+"No te presentaste": [
+"editor/esquema_vida_185.py"
+],
+"No te presentaste a tu mesa electoral: multa de {euros} euros.": [
+"juego/votar.py",
+"data/datos/vida_cotidiana.json"
+],
 "No te presta dinero": [
 "editor/esquema_inquilinos.py"
 ],
@@ -88309,6 +88839,9 @@
 ],
 "No te tienes en pie. Necesitas dormir ya.": [
 "juego/necesidades.py"
+],
+"No te toca": [
+"editor/esquema_vida_185.py"
 ],
 "No te ven: si sigues así, los pierdes en {segundos} segundos.": [
 "juego/tactica.py",
@@ -88472,6 +89005,9 @@
 ],
 "No tienes dinero en el banco.": [
 "juego/menus_capo.py"
+],
+"No tienes ganas": [
+"editor/esquema_vida_185.py"
 ],
 "No tienes guardaespaldas.": [
 "juego/menus_lugares.py"
@@ -89355,7 +89891,7 @@
 "Nombres de hombre": [
 "editor/esquema.py"
 ],
-"Nombres de jugador que administran el servidor, separados por comas. Se suman a los que se nombran con la orden admin.": [
+"Nombres de jugador que administran el servidor, separados por comas. Se suman a los que se nombran con la orden admin. Un nombre solo vale para la cuenta que ya existía cuando lo pusiste: quien se registre después con ese nombre no administra. Para una cuenta nueva, usa la orden admin.": [
 "servidor/opciones.py"
 ],
 "Nombres de jugador que no pueden entrar, separados por comas. Se suman a las cuentas vetadas con la orden vetar.": [
@@ -90180,6 +90716,9 @@
 ],
 "Octavio Salcedo te espera en el Hotel Miramar de Puerto Bravo con una oferta.": [
 "data/mods/rocaviva.json"
+],
+"Ocupar tu puesto en la mesa electoral": [
+"juego/votar.py"
 ],
 "Ocurre": [
 "juego/extras2.py",
@@ -91654,6 +92193,10 @@
 "Pagas {euros} euros de pensión de alimentos por vuestros hijos.": [
 "juego/familia.py",
 "data/datos/familia.json"
+],
+"Pagas {euros} euros del servicio y vas al baño. Mucho mejor.": [
+"juego/bano.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Pagas {euros} euros y {banda} da su palabra: {dias} días de paz, hasta el día {hasta}.": [
 "juego/pactos.py",
@@ -93572,6 +94115,13 @@
 ],
 "Pasas dinero que no puedes justificar por las cuentas de este negocio: sale limpio, menos la comisión. Tiene tope al día.": [
 "juego/menus_imperio.py"
+],
+"Pasas el día en la mesa; al cerrar, se cuenta y se firma el acta. Te pagan una dieta.": [
+"juego/votar.py"
+],
+"Pasas el día entero en la mesa: identificar a la gente, tachar nombres, guardar la urna. Al cerrar, contáis los votos y firmáis el acta. Te pagan {euros} euros de dieta.": [
+"juego/votar.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Pasas esa cantidad del efectivo a tu cuenta, si la llevas encima. Con dinero negro, el banco solo admite cada día hasta cierta cantidad sin preguntar.": [
 "juego/menus_lugares.py"
@@ -96188,6 +96738,9 @@
 "editor/esquema_poder.py",
 "editor/esquema_poder.py"
 ],
+"Pon dinero en las arcas del ayuntamiento que elijas, sin sacarlo del tuyo: para pagar obras, servicios y lo que haga falta, gobiernes o no. Elige la cantidad con las flechas izquierda y derecha y el ayuntamiento con Intro.": [
+"data/datos/trucos.json"
+],
 "Pone el servidor en marcha.": [
 "panel_servidor/ventana.py"
 ],
@@ -96795,6 +97348,7 @@
 "editor/esquema_inquilinos.py",
 "editor/esquema_suplantacion.py",
 "editor/esquema_ventanillas.py",
+"editor/esquema_vida_185.py",
 "editor/esquema_vida_cotidiana.py"
 ],
 "Por ciento, de 0 a 100; uno al día como mucho. Su cumpleaños y las quejas de un vecino salen siempre.": [
@@ -96831,8 +97385,14 @@
 "juego/orientacion.py",
 "data/datos/accesibilidad.json"
 ],
+"Por cuánto se multiplica durmiendo": [
+"editor/esquema_vida_185.py"
+],
 "Por cuánto se multiplica la velocidad a la que aún vale la X, con el margen amplio": [
 "editor/esquema_vehiculos_calle.py"
+],
+"Por cuánto se multiplica sin la formación": [
+"editor/esquema_vida_185.py"
 ],
 "Por cuánto se multiplican los metros con el margen amplio": [
 "editor/esquema_vehiculos_calle.py"
@@ -97725,7 +98285,16 @@
 "Precisión": [
 "editor/esquema_ocio.py"
 ],
-"Precisión {_grado}: acierta {int} de cada cien, y menos cuanto más lejos": [
+"Precisión baja: acierta {n} de cada cien, y menos cuanto más lejos": [
+"juego/combate.py"
+],
+"Precisión buena: acierta {n} de cada cien, y menos cuanto más lejos": [
+"juego/combate.py"
+],
+"Precisión muy buena: acierta {n} de cada cien, y menos cuanto más lejos": [
+"juego/combate.py"
+],
+"Precisión regular: acierta {n} de cada cien, y menos cuanto más lejos": [
 "juego/combate.py"
 ],
 "Precisión, de 0 a 1": [
@@ -98288,6 +98857,9 @@
 "Prestigio por explicarle bien las cosas a una persona mayor": [
 "editor/esquema_talleres.py"
 ],
+"Prestigio por hacerlo limpio": [
+"editor/esquema_vida_185.py"
+],
 "Prestigio por kilo si la dejas sin cobrar": [
 "editor/esquema_limpieza.py"
 ],
@@ -98305,6 +98877,9 @@
 ],
 "Prestigio por recado": [
 "editor/esquema_golpes_oficios.py"
+],
+"Prestigio por votar": [
+"editor/esquema_vida_185.py"
 ],
 "Prestigio que cuesta cruzar el piquete": [
 "editor/esquema_trabajos_mundo.py"
@@ -99326,6 +99901,9 @@
 "Probabilidad de que te pille de mal humor, por ciento": [
 "editor/esquema_social_foro.py"
 ],
+"Probabilidad de que te pillen": [
+"editor/esquema_vida_185.py"
+],
 "Probabilidad de que te pillen callando, cada semana": [
 "editor/esquema_foro_banda.py"
 ],
@@ -99351,6 +99929,9 @@
 "Probabilidad de que te roben, por ciento": [
 "editor/esquema_social_foro.py"
 ],
+"Probabilidad de que te toque ser miembro de mesa": [
+"editor/esquema_vida_185.py"
+],
 "Probabilidad de que te vea alguien que os conoce, en la localidad de tu pareja": [
 "editor/esquema_vida_cotidiana.py"
 ],
@@ -99368,6 +99949,9 @@
 ],
 "Probabilidad de que traiga algo que sirva": [
 "editor/esquema_alcaldia.py"
+],
+"Probabilidad de que tu pareja publique hoy": [
+"editor/esquema_vida_185.py"
 ],
 "Probabilidad de que un agente abatido lleve la placa encima": [
 "editor/esquema_suplantacion.py"
@@ -100047,11 +100631,17 @@
 "Publicaciones al día, como mucho": [
 "editor/esquema_vida_protagonista.py"
 ],
+"Publicaciones de los tuyos cada día": [
+"editor/esquema_vida_185.py"
+],
 "Publicaciones que se leen de una vez en la red": [
 "editor/esquema_vida_protagonista.py"
 ],
 "Publicado: «{texto}». {likes} me gusta y {n} seguidores nuevos: ya tienes {total}.": [
 "juego/vida_protagonista.py"
+],
+"Publican tu pareja, la gente con la que te llevas bien y tus conocidos de la calle.": [
+"juego/muelle_gente.py"
 ],
 "Publicar": [
 "juego/catalogo_sonidos.py",
@@ -104367,6 +104957,10 @@
 "Rellenar el refrigerante y sacarle el aire": [
 "data/datos/talleres.json"
 ],
+"Rellenas el voto por correo y lo mandas. Cuenta igual que en la urna: tu voto es para {n}.": [
+"juego/votar.py",
+"data/datos/vida_cotidiana.json"
+],
 "Rellenáis formularios, firmáis y entregáis los certificados.": [
 "juego/menus_familia.py"
 ],
@@ -105383,6 +105977,9 @@
 ],
 "Ritmo del Puerto": [
 "data/datos/vida_protagonista.json"
+],
+"Ritmo del hambre, la sed y el sueño": [
+"juego/menus_opciones.py"
 ],
 "Ritmo que le gusta siempre en la noche paso a paso": [
 "editor/esquema.py"
@@ -107791,6 +108388,12 @@
 "Scooter de neón": [
 "data/mods/noches_de_neon.json"
 ],
+"Se abre al completar la misión «{titulo}», que se coge en {lugar}.": [
+"juego/menus_lugar.py"
+],
+"Se abre al completar la misión «{titulo}».": [
+"juego/menus_lugar.py"
+],
 "Se abre el telón": [
 "editor/esquema_foro_183.py"
 ],
@@ -109428,7 +110031,8 @@
 "juego/defensa.py"
 ],
 "Se te escapa": [
-"editor/esquema_policia.py"
+"editor/esquema_policia.py",
+"editor/esquema_vida_185.py"
 ],
 "Se te ha despejado la cabeza.": [
 "juego/adultos.py",
@@ -112332,6 +112936,9 @@
 "editor/esquema.py",
 "editor/esquema.py"
 ],
+"Sigo intentando conectar con {v}. Llevas {n} segundos. Escape cancela.": [
+"juego/menus_enlinea.py"
+],
 "Sigo intentándolo.": [
 "juego/reconexion.py"
 ],
@@ -113126,7 +113733,8 @@
 ],
 "Sitios": [
 "editor/esquema_noches.py",
-"editor/esquema_noches.py"
+"editor/esquema_noches.py",
+"editor/esquema_vida_185.py"
 ],
 "Sitios abandonados": [
 "juego/golpes_oficios.py",
@@ -117596,6 +118204,9 @@
 "juego/aliento.py",
 "data/datos/aliento_motos.json"
 ],
+"Te falta la formación, en el ayuntamiento.": [
+"juego/votar.py"
+],
 "Te falta prestigio entre los vecinos: piden {n} y tienes {t}.": [
 "juego/alcaldia.py"
 ],
@@ -117691,6 +118302,10 @@
 "Te ha salido de categoría: mejor que en un restaurante.": [
 "juego/compra.py",
 "data/datos/vida.json"
+],
+"Te ha tocado ser {cargo} de una mesa electoral. Antes de la jornada, ve a la formación al ayuntamiento; el día de las elecciones, a tu puesto, a las ocho de la mañana.": [
+"juego/votar.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Te ha visto el radar: vuelas demasiado alto. La policía sabe por dónde vas.": [
 "data/datos/vida.json"
@@ -118663,6 +119278,9 @@
 "Te pillan en un favor": [
 "editor/esquema_justicia.py"
 ],
+"Te pillan haciendo trampa": [
+"editor/esquema_vida_185.py"
+],
 "Te pillan hinchando el parte": [
 "editor/esquema_mundo_cuenta.py"
 ],
@@ -119279,6 +119897,12 @@
 ],
 "Te toca imitar a {n}. Te acercas para hablar con su misma voz al oído. Esta parte de la conversación seguramente tampoco se le va a olvidar.": [
 "data/datos/relatos_privados.json"
+],
+"Te toca la mesa": [
+"editor/esquema_vida_185.py"
+],
+"Te toca la mesa el {n} por ciento de las veces": [
+"editor/esquema_vida_185.py"
 ],
 "Te toca tu parte de los gastos de {casa}: {euros} euros de alquiler y facturas. Pagado.": [
 "juego/mudanza.py",
@@ -120424,6 +121048,13 @@
 "Tienes enemigos cerca y vas al volante. ": [
 "juego/combate.py"
 ],
+"Tienes ganas": [
+"editor/esquema_vida_185.py"
+],
+"Tienes ganas de ir al baño.": [
+"juego/bano.py",
+"data/datos/vida_cotidiana.json"
+],
 "Tienes hasta el día {d}.": [
 "juego/mudanza.py"
 ],
@@ -120534,6 +121165,9 @@
 ],
 "Tienes un vigilante a {int} metros. ": [
 "juego/misiones.py"
+],
+"Tienes una causa pendiente en los juzgados, con juicio el día {d}: hasta que acabe, el registro no admite tu candidatura.": [
+"juego/justicia.py"
 ],
 "Tienes una cita, o un momento de complicidad con tu pareja.": [
 "juego/catalogo_sonidos.py"
@@ -120828,6 +121462,12 @@
 ],
 "Tipos de lugar del puerto que tienen cámara si lo decide el ayuntamiento": [
 "editor/esquema_poder.py"
+],
+"Tipos de lugar donde el baño es gratis": [
+"editor/esquema_vida_185.py"
+],
+"Tipos de lugar donde el servicio se paga": [
+"editor/esquema_vida_185.py"
 ],
 "Tipos de lugar donde está": [
 "editor/esquema_ocio.py"
@@ -122331,6 +122971,9 @@
 "Trampa en el recuento que nadie ve": [
 "editor/esquema_poder.py"
 ],
+"Trampa: sube en el recuento, pero si te pillan, multa, sale en la prensa y la policía se fija en ti. Sin la formación es más fácil que te pillen.": [
+"juego/votar.py"
+],
 "Tranquil[o|a], no es para tanto.": [
 "juego/respuestas_datos2.py"
 ],
@@ -123513,6 +124156,9 @@
 "Tu gente mueve {n} {que}. En el sótano hay {cajas} cajas y {armas} armas.": [
 "juego/imperio.py"
 ],
+"Tu gente publica en El Muelle": [
+"juego/muelle_gente.py"
+],
 "Tu gente se dispersa. Vuelven cuando los llames.": [
 "juego/sistemas.py"
 ],
@@ -123551,6 +124197,9 @@
 ],
 "Tu identidad en los servidores": [
 "juego/menus_enlinea.py"
+],
+"Tu identidad en los servidores está dañada y no se puede leer. El juego no ha creado otra, para que no pierdas tus personajes. Si guardaste una copia, recupérala en Jugar en un servidor, Tu identidad en los servidores, Recuperar una identidad guardada. Si no tienes copia y quieres empezar con una identidad nueva, borra el archivo {ruta} y vuelve a entrar.": [
+"juego/identidad_red.py"
 ],
 "Tu identidad está copiada en el portapapeles. Pégala en un archivo y guárdalo donde nadie más lo vea. Quien la tenga puede entrar como tú.": [
 "juego/menus_enlinea.py"
@@ -123595,6 +124244,9 @@
 "juego/menus_enlinea.py"
 ],
 "Tu juego es más nuevo de lo que este servidor entiende. Quien lleva el servidor tiene que actualizarlo.": [
+"servidor/nucleo.py"
+],
+"Tu juego ha mandado algo demasiado grande para este servidor y se ha cortado la conexión. Vuelve a entrar.": [
 "servidor/nucleo.py"
 ],
 "Tu juego manda demasiados mensajes.": [
@@ -123876,6 +124528,9 @@
 "Tu pareja, en su coche": [
 "editor/esquema_foro_183c.py"
 ],
+"Tu pareja, la gente con la que te llevas bien y tus conocidos también publican. Darles a «Me gusta» o comentar cambia la relación.": [
+"juego/muelle_gente.py"
+],
 "Tu pareja, quien va contigo, tus hijos y la gente que te ha dado su número salen aquí.": [
 "juego/nochevieja.py"
 ],
@@ -124051,6 +124706,9 @@
 "Tu puesto en la galería del club de tiro. Al terminar el tutorial vuelves a la puerta del club.": [
 "data/datos/mapas/galeria_tiro.json"
 ],
+"Tu puesto en la mesa": [
+"juego/votar.py"
+],
 "Tu puesto tiene responsabilidad. {texto}": [
 "juego/honrado.py"
 ],
@@ -124195,6 +124853,9 @@
 ],
 "Tu vida hasta hoy: {titulo}": [
 "juego/menus_mundo_cuenta.py"
+],
+"Tu voto, para esta candidatura.": [
+"juego/votar.py"
 ],
 "Tu voz en las escenas: {v}, {v2}": [
 "juego/menus_vida.py"
@@ -126499,6 +127160,10 @@
 "Un interruptor grueso y el zumbido de la lámpara que se calienta: las luces de navegación de tu barco.": [
 "juego/catalogo_sonidos.py"
 ],
+"Un interventor ve cómo apuntas votos de más para {n}. Se anula, te ponen una multa de {euros} euros y sale en todas partes.": [
+"juego/votar.py",
+"data/datos/vida_cotidiana.json"
+],
 "Un invernadero entre los olivos. Lo que cultiva el tío Lucas no son tomates.": [
 "data/datos/mapas/villaseca.json"
 ],
@@ -126719,6 +127384,9 @@
 "juego/menus_enlinea.py"
 ],
 "Un mensaje «%s» de %s no se ha podido atender y se deja pasar: %s: %s": [
+"servidor/nucleo.py"
+],
+"Un mensaje «%s» de %s ocupa %d KB, más de lo que puede ocupar: no se atiende.": [
 "servidor/nucleo.py"
 ],
 "Un menú para elegir": [
@@ -127194,6 +127862,9 @@
 "Un poco de todo y muy buen carácter. Listo y fiel, aunque no es perro de pelea.": [
 "juego/perros.py",
 "data/datos/vida_protagonista.json"
+],
+"Un poco más de confianza.": [
+"juego/muelle_gente.py"
 ],
 "Un policía de Briggs les abrió la puerta a los Scarano. Ahí lo tiene, en el suelo, con las monedas todavía en el bolsillo.": [
 "data/mods/new_calder.json"
@@ -127769,6 +128440,12 @@
 "Un tipo de lugar por línea, por ejemplo cine, o bar, taberna y club. Una cita en persona se viene contigo y el plan pasa al llegar a un sitio de esos; al quedar, el juego elige uno cerca de donde suele estar esa persona. Vacío, un paseo: se hace caminando, sin sitio fijo. También vale el identificador de un lugar concreto, como museo o estadio: un plan en el estadio es ir al fútbol, que solo se queda a la hora de un partido del Atlético Bravo en casa y se vive en la grada.": [
 "editor/esquema.py"
 ],
+"Un tipo de lugar por línea.": [
+"editor/esquema_vida_185.py"
+],
+"Un tipo de lugar por línea. Tus casas y tus negocios siempre son gratis.": [
+"editor/esquema_vida_185.py"
+],
 "Un tipo de lugar por línea: casino, club...": [
 "editor/esquema.py"
 ],
@@ -128056,6 +128733,9 @@
 ],
 "Un voto más. Si alguno lo cuenta, se anula lo comprado y empieza una investigación.": [
 "juego/menus_alcaldia.py"
+],
+"Un voto por elecciones.": [
+"juego/votar.py"
 ],
 "Un zapato cae al suelo con tal estruendo que os da la risa en mitad del beso. El otro lo quitáis con más cuidado. Mucho después, {n} encuentra un calcetín bajo la almohada. «Conque ahí estaba.» Compartís un vaso de agua sin salir de la cama.": [
 "data/datos/escenas_privadas.json"
@@ -130792,6 +131472,7 @@
 "editor/esquema_vehiculos.py",
 "editor/esquema_vehiculos_calle.py",
 "editor/esquema_ventanillas.py",
+"editor/esquema_vida_185.py",
 "editor/esquema_vida_cotidiana.py",
 "editor/esquema_vida_protagonista.py",
 "editor/esquema_vida_protagonista.py",
@@ -132087,6 +132768,9 @@
 "Unos matones molestan al proveedor de Encarna en la lonja.": [
 "data/datos/misiones.json"
 ],
+"Unos minutos. En los bares y los locales el servicio cuesta algo; en casa, en el hotel y en los sitios públicos, nada.": [
+"juego/bano.py"
+],
 "Unos novios y su fotógrafo": [
 "juego/vuelo.py",
 "data/datos/vida.json"
@@ -132160,6 +132844,9 @@
 ],
 "Usar cualquier arma desde un vehículo": [
 "data/datos/trucos.json"
+],
+"Usar el váter": [
+"juego/bano.py"
 ],
 "Usar este pack en el juego": [
 "juego/menus_ajustes.py"
@@ -132886,6 +133573,16 @@
 ],
 "Vas adelantado en {estacion}: el jefe de estación te hará esperar a tu hora.": [
 "data/datos/ferrocarril.json"
+],
+"Vas al baño": [
+"editor/esquema_vida_185.py"
+],
+"Vas al baño de un local": [
+"editor/esquema_vida_185.py"
+],
+"Vas al baño. Mucho mejor.": [
+"juego/bano.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Vas al {p} por ciento: con cien ganas, con cero pierdes.": [
 "juego/ocio_juegos.py"
@@ -133839,6 +134536,9 @@
 "Velocidades del juego que se ofrecen, por ciento": [
 "editor/esquema_accesibilidad.py"
 ],
+"Ven a esa hora, y no faltes: si no te presentas, multa.": [
+"juego/votar.py"
+],
 "Ven con el vehículo, déjalo aparcado cerca o guárdalo en el garaje, y vuelve a entrar.": [
 "juego/menus_lugar.py"
 ],
@@ -134778,7 +135478,7 @@
 "Vive contigo, en {v}": [
 "juego/menus_adultos.py"
 ],
-"Vive en ella un inquilino que paga cada medianoche, un poco distinto cada día. A veces hay desperfectos que pagas tú, y alguna vez se retrasa un día. Hace falta el garaje vacío, que no viva aquí tu pareja y tener otra casa libre. Se recupera cuando quieras, devolviendo la fianza: {entero} días de renta. Amueblada se alquila por más: cuanto más valen los muebles, más paga, hasta un tope.": [
+"Vive en ella un inquilino que paga cada medianoche, un poco distinto cada día. A veces hay desperfectos que pagas tú, y alguna vez se retrasa un día. Hace falta el garaje vacío, que no viva aquí tu pareja y tener otra casa libre. Se recupera cuando quieras, devolviendo la fianza: {entero} días de renta. Amueblada se alquila por más: cuanto más valen los muebles, más paga, hasta un tope. Mientras está alquilada, la luz y el agua las paga quien vive en ella; la contribución sigue siendo tuya.": [
 "juego/alquiler.py"
 ],
 "Vive en pareja": [
@@ -135185,6 +135885,8 @@
 "juego/mochila.py",
 "juego/mudanza.py",
 "juego/mudanza.py",
+"juego/muelle_gente.py",
+"juego/muelle_gente.py",
 "juego/noches.py",
 "juego/nochevieja.py",
 "juego/ocio.py",
@@ -135216,6 +135918,7 @@
 "juego/trucos_mundo.py",
 "juego/venta_casa.py",
 "juego/vestuario.py",
+"juego/votar.py",
 "juego/vuelo_pantalla.py"
 ],
 "Volver a buscar el modelo más barato": [
@@ -135299,6 +136002,28 @@
 ],
 "Volúmenes, música de ambiente y packs de sonidos.": [
 "juego/menus_opciones.py"
+],
+"Votar": [
+"editor/esquema_vida_185.py"
+],
+"Votar en las elecciones a la alcaldía": [
+"juego/votar.py"
+],
+"Votar por correo": [
+"juego/votar.py"
+],
+"Votar y ser miembro de mesa": [
+"juego/votar.py",
+"editor/esquema_vida_185.py"
+],
+"Votar y ser miembro de mesa: números y frases": [
+"editor/esquema_vida_185.py"
+],
+"Votas en la urna": [
+"editor/esquema_vida_185.py"
+],
+"Votas por correo": [
+"editor/esquema_vida_185.py"
 ],
 "Votos en contra de más que a favor para que desaparezca": [
 "editor/esquema_servidor_social.py"
@@ -135554,6 +136279,9 @@
 ],
 "Vuelve a esa hora: está abierto {n} horas.": [
 "juego/torneos.py"
+],
+"Vuelve a esas horas para votar.": [
+"juego/votar.py"
 ],
 "Vuelve a estar en venta para cualquiera, sin dinero para ti. El servidor dirá cuánto tiempo fue tuyo: de eso salen el prestigio y la fama.": [
 "juego/ceder.py"
@@ -136812,7 +137540,17 @@
 "juego/pactos.py"
 ],
 "Ya has cobrado %d encargos de este tipo en la última hora, que es lo que este servidor reconoce: este cuenta contra tu ganancia por hora. Dentro de %d minutos vuelve a reconocerte otro.": [
-"servidor/nucleo.py"
+"servidor/economia.py"
+],
+"Ya has cobrado en la última hora todo lo que este servidor reconoce por encargos repetibles: este cuenta contra tu ganancia por hora.": [
+"servidor/economia.py"
+],
+"Ya has dicho algo ahí": [
+"editor/esquema_vida_185.py"
+],
+"Ya has dicho algo en esa publicación.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
 ],
 "Ya has dormido en casa de {n} hace nada: no abuses.": [
 "juego/inquilinos_trato.py",
@@ -136820,6 +137558,9 @@
 ],
 "Ya has entrenado hoy. Tienes agujetas hasta en las pestañas.": [
 "juego/menus_lugares.py"
+],
+"Ya has hecho la formación.": [
+"juego/votar.py"
 ],
 "Ya has ido a clase hoy. La cabeza no da para más.": [
 "juego/vida.py"
@@ -136850,6 +137591,16 @@
 ],
 "Ya has visto el partido de hoy": [
 "juego/menus_estadio.py"
+],
+"Ya has votado": [
+"editor/esquema_vida_185.py"
+],
+"Ya has votado en estas elecciones.": [
+"juego/votar.py",
+"data/datos/vida_cotidiana.json"
+],
+"Ya has votado, a {n}": [
+"juego/votar.py"
 ],
 "Ya hay otra cuenta que se llama %s.": [
 "servidor/nucleo.py"
@@ -137321,6 +138072,7 @@
 "juego/portatil.py"
 ],
 "Ya tienes la mochila grande.": [
+"juego/mochila.py",
 "juego/trucos.py"
 ],
 "Ya tienes la mochila grande. {txt}.": [
@@ -137362,6 +138114,9 @@
 ],
 "Ya tienes un encargo de suministro: entrégalo o renuncia antes.": [
 "juego/tactica.py"
+],
+"Ya tienes un laboratorio montado en esta casa.": [
+"juego/laboratorio.py"
 ],
 "Ya tienes un negocio. La presidenta de los comerciantes quiere conocerte.": [
 "data/datos/misiones_honrada.json"
@@ -140293,6 +141048,9 @@
 "contramaestre": [
 "data/datos/vida.json"
 ],
+"contraseña": [
+"servidor/nucleo.py"
+],
 "contribución de tus viviendas": [
 "juego/honrado.py"
 ],
@@ -140584,9 +141342,6 @@
 ],
 "daños y agresiones denunciados": [
 "juego/caos.py"
-],
-"de ": [
-"juego/actualizador.py"
 ],
 "de La Colina": [
 "data/datos/constructor.json"
@@ -141322,7 +142077,6 @@
 "juego/justicia.py"
 ],
 "el ": [
-"juego/actualizador.py",
 "juego/mando.py",
 "juego/mando.py"
 ],
@@ -144606,6 +145360,9 @@
 "invierno": [
 "juego/clima.py"
 ],
+"invitación": [
+"servidor/nucleo.py"
+],
 "invitado": [
 "juego/partida.py"
 ],
@@ -147629,7 +148386,6 @@
 ],
 "muy alto": [
 "juego/alcaldia.py",
-"juego/combate.py",
 "data/datos/alcaldia.json"
 ],
 "muy amortiguada": [
@@ -147646,7 +148402,6 @@
 "juego/perros.py"
 ],
 "muy buena": [
-"juego/combate.py",
 "juego/joyeria.py"
 ],
 "muy conocido": [
@@ -147688,6 +148443,9 @@
 ],
 "muy servicial": [
 "data/datos/inquilinos.json"
+],
+"muy suave": [
+"juego/menus_opciones.py"
 ],
 "muy sucia": [
 "juego/limpieza.py"
@@ -147757,10 +148515,8 @@
 "músico": [
 "data/datos/gente.json"
 ],
-"n": [
-"juego/golpes.py"
-],
 "nada": [
+"juego/compra.py",
 "juego/constructor.py",
 "juego/constructor.py",
 "juego/constructor.py",
@@ -147952,6 +148708,7 @@
 "juego/asistente.py",
 "juego/asistente.py",
 "juego/asistente.py",
+"juego/bano.py",
 "juego/constructor.py",
 "juego/epocas.py",
 "juego/golpes_oficios.py",
@@ -148013,6 +148770,7 @@
 "juego/partida.py",
 "juego/suplantacion.py",
 "juego/suplantacion.py",
+"juego/votar.py",
 "juego/vuelo_pantalla.py",
 "editor/esquema_accesibilidad.py"
 ],
@@ -148036,7 +148794,8 @@
 "juego/actualizador.py"
 ],
 "no es un número que valga": [
-"servidor/nucleo.py"
+"servidor/nucleo.py",
+"servidor/seguridad.py"
 ],
 "no es una tecla: es una ayuda de la conducción asistida": [
 "juego/mando.py"
@@ -148662,7 +149421,6 @@
 "juego/pantallas.py"
 ],
 "parado": [
-"juego/actualizador.py",
 "juego/faenas.py",
 "servidor/nucleo.py"
 ],
@@ -149164,6 +149922,12 @@
 "preservativos son los que protegen; los demás los usan los tipos de noche, las fantasías y los ambientes por su identificador.": [
 "editor/esquema_noches.py"
 ],
+"presidenta": [
+"juego/votar.py"
+],
+"presidente": [
+"juego/votar.py"
+],
 "presión {p} de 100, información {i} de 100": [
 "juego/policia_bandas.py"
 ],
@@ -149514,10 +150278,14 @@
 "juego/imperio.py"
 ],
 "realista": [
+"juego/bano.py",
 "juego/menus_opciones.py",
 "juego/pareja_se_entera.py",
 "juego/ventanillas.py",
 "editor/esquema_accesibilidad.py"
+],
+"realista, al reloj del juego": [
+"juego/menus_opciones.py"
 ],
 "realista, duele de verdad y el perito es más listo": [
 "juego/golpes_oficios.py"
@@ -149836,9 +150604,6 @@
 "rápido, la mitad de días": [
 "juego/menus_opciones.py"
 ],
-"s": [
-"juego/golpes.py"
-],
 "saben que hablaste con la policía": [
 "juego/familia_peligro.py",
 "data/datos/familia_peligro.json"
@@ -150070,7 +150835,6 @@
 "juego/carreras_ilegales.py"
 ],
 "segundo": [
-"juego/combate.py",
 "juego/ocio_juegos.py"
 ],
 "seis": [
@@ -150488,6 +151252,9 @@
 "solo vehículos": [
 "juego/partida.py"
 ],
+"solo votar": [
+"juego/votar.py"
+],
 "soltar la pieza cogida; sin pieza, pulsado dos veces, rendirte": [
 "juego/ayuda.py"
 ],
@@ -150561,6 +151328,7 @@
 "suave": [
 "juego/cafeina.py",
 "juego/caos.py",
+"juego/menus_opciones.py",
 "juego/menus_opciones.py",
 "juego/menus_opciones.py",
 "juego/menus_opciones.py",
@@ -150749,6 +151517,9 @@
 ],
 "sí, siempre": [
 "juego/menus_registro.py"
+],
+"sí, sin apuros": [
+"juego/bano.py"
 ],
 "sí, {e} al día": [
 "juego/menus_constructor.py",
@@ -153366,6 +154137,9 @@
 "viviendas": [
 "juego/honrado.py"
 ],
+"vocal": [
+"juego/votar.py"
+],
 "voces=solo las voces": [
 "data/datos/golpes_oficios.json"
 ],
@@ -153380,6 +154154,9 @@
 ],
 "volver atrás. Todos los menús tienen además una opción Volver": [
 "herramientas/generar_datos.py"
+],
+"votar y miembro de mesa": [
+"juego/votar.py"
 ],
 "votos en el pleno": [
 "juego/poder.py",
@@ -156215,6 +156992,9 @@
 "{loc}: manda {n}. Piden {pr} de prestigio, {f} firmas (llevas {t}) y {eu} euros de fianza.": [
 "juego/menus_alcaldia.py"
 ],
+"{loc}: {a} euros en las arcas": [
+"juego/menus_trucos.py"
+],
 "{lower} nivel {n}": [
 "juego/tuneo.py"
 ],
@@ -156763,6 +157543,21 @@
 ],
 "{nombre} no se acerca: te tiene miedo. Haz las paces con caricias o comida, con Mayúsculas Y.": [
 "juego/extras3.py"
+],
+"{nombre} no se ha cargado: en la sección lugares hay un lugar sin id.": [
+"juego/mundo.py"
+],
+"{nombre} no se ha cargado: en la sección {seccion} hay algo que no es una ficha entre llaves.": [
+"juego/mundo.py"
+],
+"{nombre} no se ha cargado: la sección capitulos tendría que ser un objeto, entre llaves.": [
+"juego/mundo.py"
+],
+"{nombre} no se ha cargado: la sección {seccion} tendría que ser una lista, entre corchetes.": [
+"juego/mundo.py"
+],
+"{nombre} no se ha cargado: no tiene forma de mod, porque no empieza por un objeto entre llaves con sus secciones.": [
+"juego/mundo.py"
 ],
 "{nombre} no tenía seguro: se ha perdido con todas sus mejoras, para siempre. Con el seguro de tus vehículos, que se contrata en el móvil, en Mis vehículos, te lo habrían devuelto.": [
 "juego/misvehiculos.py"
@@ -157631,6 +158426,12 @@
 "{nombre}: caducada el día {d}": [
 "juego/ocio.py"
 ],
+"{nombre}: dañada, no se puede leer": [
+"juego/menus_partidas.py"
+],
+"{nombre}: dañada, no se puede leer. Su copia anterior está al final de Cargar partida": [
+"juego/menus_partidas.py"
+],
 "{nombre}: de {banda_de_barrio}. ": [
 "juego/menus_extra.py"
 ],
@@ -158485,6 +159286,10 @@
 "juego/poder.py",
 "data/datos/poder.json"
 ],
+"{n} disfruta de verdad con {cosa}.": [
+"juego/vida_sigue.py",
+"data/datos/mente_vida.json"
+],
 "{n} dispara a los agentes. {por}": [
 "juego/foro_183c.py",
 "data/datos/foro_183c.json"
@@ -158636,28 +159441,23 @@
 "data/datos/familia.json"
 ],
 "{n} euro": [
-"juego/dependiente.py",
-"juego/talleres.py"
+"juego/dependiente.py"
 ],
 "{n} euros": [
 "juego/astillero.py",
 "juego/baja_vision.py",
 "juego/biblioteca.py",
+"juego/compra.py",
 "juego/constructor.py",
 "juego/dependiente.py",
 "juego/detenidos.py",
 "juego/espectaculos.py",
-"juego/estadio.py",
+"juego/formato.py",
 "juego/funeraria.py",
-"juego/golpes_comun.py",
 "juego/iglesias.py",
 "juego/justicia.py",
-"juego/menus_joyeria.py",
-"juego/menus_vida_prot.py",
-"juego/ocio.py",
-"juego/talleres.py",
-"juego/trabajos_mundo.py",
-"juego/universidad.py"
+"juego/menus_trucos.py",
+"juego/trabajos_mundo.py"
 ],
 "{n} euros de las arcas": [
 "juego/menus_alcaldia.py"
@@ -159422,6 +160222,9 @@
 "{n} prueba un poco: «Oye, pues te ha quedado muy bien».": [
 "juego/compra.py",
 "data/datos/vida.json"
+],
+"{n} publicaciones al día": [
+"editor/esquema_vida_185.py"
 ],
 "{n} puede pasar a buscarte en su coche: díselo en Vida social, Tus quedadas.": [
 "juego/recogida.py",
@@ -161438,6 +162241,13 @@
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
 ],
+"{n}: Buenos días.": [
+"juego/muelle_gente.py"
+],
+"{n}: Café, sol y una buena canción. Así sí.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
+],
 "{n}: Casi no paras en casa. Quédate a dormir esta noche.": [
 "juego/convivencia.py",
 "data/datos/vida.json"
@@ -161449,6 +162259,10 @@
 "{n}: Con {que} ya nadie duda de quién manda.": [
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
+],
+"{n}: Domingo de mercado. Lo mejor de la semana.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
 ],
 "{n}: Eres muy amable, pero no, gracias.": [
 "juego/encuentros.py",
@@ -161474,6 +162288,10 @@
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
 ],
+"{n}: Foto de {barrio} al atardecer. Esta ciudad tiene algo.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
+],
 "{n}: Gracias, pero tengo pareja.": [
 "juego/encuentros.py",
 "data/datos/vida.json"
@@ -161486,9 +162304,21 @@
 "juego/convivencia.py",
 "data/datos/vida.json"
 ],
+"{n}: Hay gente que te alegra el día sin hacer nada. Lo sabes.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
+],
 "{n}: He visto algo que me encantaría comprarme, pero no me llega. Si me ayudas, te lo agradezco.": [
 "juego/convivencia.py",
 "data/datos/vida.json"
+],
+"{n}: Hoy en {barrio} han abierto un sitio nuevo. Ya os contaré.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
+],
+"{n}: Hoy me acuerdo de ti a cada rato. ¿Cenamos juntos?": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
 ],
 "{n}: Hoy no tengo ganas de cocinar. ¿Pides algo a domicilio y cenamos aquí?": [
 "juego/convivencia.py",
@@ -161511,6 +162341,10 @@
 "{n}: Jef[e|a], con {que} das miedo. Así me gusta.": [
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
+],
+"{n}: Lo que hay que aguantar en el trabajo... Mejor no digo nada.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
 ],
 "{n}: Me caes bien, pero acabamos de conocernos.": [
 "juego/encuentros.py",
@@ -161536,6 +162370,10 @@
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
 ],
+"{n}: Menudo tráfico en {ciudad} esta mañana.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
+],
 "{n}: Mmm. Eso no me lo esperaba.": [
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
@@ -161556,6 +162394,14 @@
 "juego/vida_protagonista.py",
 "data/datos/vida_protagonista.json"
 ],
+"{n}: Paseo por {barrio} esta tarde. Hace un día precioso.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
+],
+"{n}: Por fin libre. ¿Alguien se apunta a algo esta noche?": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
+],
 "{n}: Prefiero que lo dejemos aquí.": [
 "juego/encuentros.py",
 "data/datos/vida.json"
@@ -161566,6 +162412,14 @@
 ],
 "{n}: Pues mira, sí. Podríamos tomar algo un día de estos.": [
 "data/datos/vida.json"
+],
+"{n}: Quien encuentre unas llaves con un llavero de ancla, que me avise.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
+],
+"{n}: Recomiéndame una serie, que me aburro.": [
+"juego/muelle_gente.py",
+"data/datos/vida_cotidiana.json"
 ],
 "{n}: Si es lo que quieres... Mañana no quedará nada mío aquí.": [
 "juego/convivencia.py",
@@ -166602,6 +167456,9 @@
 "¿A quién se lo pasas?": [
 "juego/marcadores.py"
 ],
+"¿A quién votas?": [
+"juego/votar.py"
+],
 "¿A qué banda se lo vendes?": [
 "juego/menus_crimen.py"
 ],
@@ -167717,6 +168574,9 @@
 "Ánimo que quita un plato quemado": [
 "editor/esquema.py"
 ],
+"Ánimo que se gana al ir con muchas ganas": [
+"editor/esquema_vida_185.py"
+],
 "Ánimo que se pierde al separaros": [
 "editor/esquema_mejoras.py"
 ],
@@ -167728,6 +168588,9 @@
 ],
 "Ánimo que se pierde si pierde": [
 "editor/esquema_estadio_universidad.py"
+],
+"Ánimo que se pierde si se te escapa": [
+"editor/esquema_vida_185.py"
 ],
 "Ánimo que sube": [
 "editor/esquema_ocio_mesa.py"

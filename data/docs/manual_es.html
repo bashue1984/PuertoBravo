@@ -3582,7 +3582,7 @@ Todo esto cuenta con las consecuencias y los impuestos activados; sin ellos, el 
 <p>No tienes que saber nada de modelos ni estar pendiente de ellos. El juego pregunta a cada servicio qué modelos tiene, elige el de la gama más barata, lo recuerda una semana y, si un día ese modelo desaparece, busca otro él solo. En los servicios de pago, una conversación cuesta fracciones de céntimo.</p>
 <p>En la opción Servicio eliges cuál se usa. Con Automático, que es como viene, el juego prueba primero lo gratuito: el modelo local y luego Google AI Studio. Después, los demás servicios que tengan clave. Si uno falla o llega a su límite, pasa al siguiente sin que tengas que hacer nada.</p>
 <ul>
-<li>Las claves se escriben en esa misma pantalla, se pueden pegar con <kbd>Control V</kbd> y se guardan cifradas en tu ordenador. No aparecen en el registro de la sesión.</li>
+<li>Las claves se escriben en esa misma pantalla y se pueden pegar con <kbd>Control V</kbd>. Desde la 1.8.5 se guardan protegidas con tu cuenta de Windows: solo tu usuario de ese ordenador puede leerlas, y las que ya tenías se protegen solas. En otros sistemas se guardan legibles, y la pantalla lo dice. No aparecen en el registro de la sesión.</li>
 <li>Probar ahora hace una pregunta de prueba y te dice qué servicio y qué modelo han contestado, y en cuánto tiempo.</li>
 <li>Se envía lo que escribes, la ficha de la persona, la hora, el barrio, el tiempo y cómo te ven los vecinos. No se envían tu partida, tus archivos ni ningún dato tuyo. En el nivel gratuito de Google, lo enviado puede usarse para mejorar sus productos; con el modelo local no sale nada de tu ordenador.</li>
 <li>Sin modo IA, o si no contesta ningún servicio, contesta el propio juego, sin internet.</li>
@@ -3974,6 +3974,10 @@ Todo esto cuenta con las consecuencias y los impuestos activados; sin ellos, el 
 <p>En la carpeta del juego, el LEEME de cada idioma se llama con un nombre que se entiende en ese idioma: LEEME.txt en español, README_en.txt en inglés. Los sonidos propios de los mods van en data, mods, sonidos.</p>
 <h2>30. Problemas frecuentes</h2>
 <ul>
+<li>Una partida dañada, desde la 1.8.5: si un archivo de partida no se puede leer (un fallo del disco o del antivirus), Cargar partida la llama dañada, nunca se guarda otra encima y su copia anterior sale al final de la lista, para cargarla. El archivo dañado se queda donde está, por si se puede rescatar.</li>
+<li>Tus opciones, tu idioma o tus claves dañadas: si el archivo no se puede leer, el juego avisa al arrancar, usa lo de serie y guarda el dañado aparte (las opciones, como config.bad, en la carpeta data). En el registro de la sesión queda apuntado.</li>
+<li>Tu identidad de los servidores en línea dañada: no se crea otra encima, que te dejaría sin tus personajes. Al conectar, el juego dice cómo recuperar la copia que exportaste.</li>
+<li>Conectar con un servidor: mientras lo intenta suena un tono suave y cada diez segundos se dice cuánto llevas; cualquier tecla lo repite y Escape cancela. Con una dirección que no contesta, puede tardar unos cuarenta segundos en rendirse.</li>
 <li>No se oye nada: comprueba que los auriculares son el dispositivo de salida predeterminado de Windows antes de abrir el juego.</li>
 <li>El lector no habla: abre NVDA o JAWS antes que el juego, o activa en Opciones la voz de Windows.</li>
 <li>Izquierda y derecha suenan al revés: tienes los auriculares cambiados de lado.</li>
