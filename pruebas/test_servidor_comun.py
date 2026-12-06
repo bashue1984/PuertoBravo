@@ -370,3 +370,42 @@ def test_los_dos_jugadores_ven_a_la_misma_gente_y_a_la_patrulla(dos, tmp_path):
             if r.app.partida is not None:
                 r.app.partida.sv_salir()
         bn.parar()
+
+
+# ------------------------------------------------------------- 1.8.5, issue 129: lo que dan tus negocios mientras no estás
+def test_lo_que_dan_tus_negocios_mientras_no_estas_llega_a_tu_dinero(robot, tmp_path):
+    """Al volver tras unos días, el juego cobra las medianoches que te has perdido (hasta tres): lo de tus negocios lo
+    reconoce el servidor aparte del tope por hora. Antes el juego lo sumaba y, acto seguido, el cuadre con el saldo del
+    servidor se lo llevaba."""
+    b = Banco(tmp_path, economia="si", ganancia_hora=60)          # un tope por hora mínimo: no cabe por ahí
+    try:
+        negocio = next(l for l in mundo()["mapas"]["puerto_bravo"]["lugares"] if l["tipo"] == "negocio" and l["precio"] > 0 and l["ingresos"] > 0)
+        p = entrar(robot, b, "Ana")
+        robot.frames(10)
+        b.hacer(lambda: b.srv.alm.poner_propiedad(negocio["id"], next(iter(b.srv.jugadores.values())).cuenta, pagada=True))
+        p.j.propiedades.append(negocio["id"])
+        p.j.cobro_negocios = "mano"
+        robot.frames(5)
+        time.sleep(0.3)
+        robot.frames(5)
+        antes = p.j.dinero + p.j.banco
+        p.sv_salir()
+        robot.app.partida = None
+        time.sleep(0.3)
+        b.hacer(lambda: setattr(b.srv, "dia", b.srv.dia + 2))       # dos días sin entrar
+        robot.app.pila[:] = robot.app.pila[:1]
+        p = entrar(robot, b, "Ana")
+        assert negocio["id"] in p.j.propiedades
+        total = p.j.dinero + p.j.banco
+        assert total == antes + 2 * negocio["ingresos"]
+        b.hacer(lambda: [setattr(q, "margen", 0.0) for q in b.srv.jugadores.values()])
+        fin = time.time() + 3
+        while time.time() < fin:
+            robot.frames(3)
+            time.sleep(0.02)
+        assert "Has estado 2 días del servidor sin entrar" in robot.dicho()
+        assert p.j.dinero + p.j.banco == total and "el servidor acepta" not in robot.dicho() and "no reconoce" not in robot.dicho()
+        assert b.hacer(lambda: next(q for q in b.srv.jugadores.values() if q.dentro).saldo) == total
+        p.sv_salir()
+    finally:
+        b.parar()

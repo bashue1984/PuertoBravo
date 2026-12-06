@@ -557,7 +557,6 @@ class EnLinea:
         self.sv_poner_vehiculos()
         if not vuelta:
             self.hon_sv_al_entrar(ok.get("contrato"))               # tu contrato fijo, como lo tiene apuntado el servidor
-        self.sv_al_dia(int(ok.get("dias_fuera") or 0))
         for cosa in ok.get("pendientes", []):                    # lo que te devuelve el servidor de un arreglo que no se hizo (1.8.1)
             if cosa.get("que") == "taller":
                 n = max(0, int(cosa.get("n", 0) or 0))
@@ -578,6 +577,9 @@ class EnLinea:
                            .format(get=(cosa.get('por', 'Alguien')), nombre=(nombre), n=(n)))
         if ok.get("saldo") is not None and not vuelta:           # el dinero lo lleva el servidor: manda lo que él tiene apuntado
             self._sv_ajustar_saldo(self.j.dinero + self.j.banco - int(ok["saldo"]), callar=True)
+        # Las medianoches que te has perdido, después de cuadrar con el servidor: lo que dan tus negocios esos días lo
+        # reconoce él aparte (issue 129). Antes iba delante, y el cuadre se lo llevaba.
+        self.sv_al_dia(int(ok.get("dias_fuera") or 0))
         # Al volver no se corta aquí: tu juego manda lo que tiene y el servidor lo juzga con sus reglas de siempre (lo que
         # te dio él, tu margen por hora), como cualquier dinero que aparece. Lo que no reconozca, lo retira y lo dice.
         self._sv_cuadrar_propiedades()

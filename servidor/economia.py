@@ -7,6 +7,9 @@ import time
 
 from .seguridad import ident
 
+# Los días sin entrar que cobran sus negocios al volver, como cuenta su juego (enlinea.sv_al_dia).
+DIAS_FUERA_MAX = 3
+
 # Lo más que paga cada encargo repetible si el juego no dice otra cosa (opción encargo_max del servidor).
 ENCARGOS_DE_SERIE = {"contrato": 4000, "atraco_banco": 15000, "atraco_local": 8000, "asalto_proveedor": 6000, "encargo_coche": 12000,
                      "conquista": 3000, "defensa": 1500, "boxeo": 6000, "mma": 12000}
@@ -77,6 +80,16 @@ class Economia:
                 # Con las cifras: cuánto ha ganado, cuánto vale, cuál es el tope y cuándo vuelve a tener margen. Un juego
                 # anterior solo mira «quita» y «saldo».
                 self._enviar(j, dict(self._economia_datos(j), t="saldo", quita=sobra, saldo=j.saldo, ganado=int(delta), aceptado=int(delta - sobra)))
+
+    def _negocios_fuera(self, cuenta, dias):
+        """Lo que han dado sus negocios los días que no ha entrado, hasta tres: en un servidor cada uno da sus ingresos de
+        los datos, sin más (honrado.ingreso_negocio). Su juego lo cobra al entrar; el servidor lo reconoce aparte de su
+        margen por hora, para que no se le retire (issue 129)."""
+        try:
+            dias = min(DIAS_FUERA_MAX, max(0, int(dias)))
+            return dias * sum(max(0, int((self.lugares.get(f["lugar"]) or {}).get("ingresos", 0) or 0)) for f in self._negocios_de(cuenta))
+        except (TypeError, ValueError, AttributeError):
+            return 0
 
     def _acumula(self):
         try:

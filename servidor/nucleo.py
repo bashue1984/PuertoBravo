@@ -1262,6 +1262,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
             if cobrado:
                 j.saldo += cobrado
                 self.alm.poner(j.cuenta, saldo=int(j.saldo))
+            j.credito += self._negocios_fuera(j.cuenta, dias_fuera)   # lo que dieron sus negocios mientras no estaba (issue 129)
         partida_de = (fila["juego"] if "juego" in fila.keys() else "") or ""      # con qué versión se guardó el personaje la última vez
         self.alm.poner(j.cuenta, visto=self.ahora(), juego=j.juego)
         if fila["partida"] and not (fila["partida_juego"] if "partida_juego" in fila.keys() else ""):
