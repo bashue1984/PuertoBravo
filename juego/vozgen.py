@@ -389,7 +389,7 @@ def parar_prueba():
     for proc in procesos:
         try:
             proc.wait(timeout=max(0, limite - time.monotonic()))
-        except Exception:
+        except (subprocess.TimeoutExpired, OSError):              # si no se cierra a tiempo, se queda en «vivos» y se dice abajo
             pass
     if hilo is not None and hilo is not threading.current_thread():
         hilo.join(max(0, limite - time.monotonic()))
