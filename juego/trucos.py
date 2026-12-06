@@ -109,7 +109,7 @@ TIPOS = {
     # estudios
     "estudiar_sin_espera": (I, "amigos"), "admision_libre": (I, "amigos"), "partida_nueva_con_estudios": (I, "solo"),
     # una ciudad más viva
-    "noticias_mundo": (I, "solo"), "mis_periodicos": (M, "solo"), "helicopteros_prensa": (I, "solo"), "helicopteros_medicos": (I, "solo"),
+    "noticias_mundo": (I, "solo"), "mis_periodicos": (M, "solo"), "fondos_ayuntamiento": (M, "solo"), "helicopteros_prensa": (I, "solo"), "helicopteros_medicos": (I, "solo"),
     "fuego_propagable": (I, "solo"), "vida_personajes": (I, "solo"), "negocios_personajes": (I, "solo"), "vida_conocidos": (M, "solo"),
 }
 DONDE = ("solo", "amigos", "personaje", "servidor")

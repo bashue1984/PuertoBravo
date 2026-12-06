@@ -1253,7 +1253,6 @@ class Combate:
             return self._reaparecer_en(min(aqui, key=lambda l: math.hypot(l.x - x, l.y - y)))
         todos = [l for l in self.lugares.values() if l.tipo == tipo]
         if not todos:                       # un mod que quita todos los hospitales o comisarías: al sitio más cercano que haya (issue 122, B8j)
-            from . import registro
             registro.una_vez("mundo", "No hay ningún lugar de este tipo: se usa el sitio más cercano", tipo=tipo)
             todos = list(self.mundo.lugares.values()) or list(self.lugares.values())
             if self.mundo.lugares:
@@ -1375,6 +1374,7 @@ class Combate:
 
 
 from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
+from . import registro
 
 # ---------------------------------------------------------------- łatka polskiej wersji (latki/walka_liczebniki.py)
 _FORMY_WALKA = {"cios": ("cios", "ciosy", "ciosów"), "rzut": ("rzut", "rzuty", "rzutów"), "strzał": ("strzał", "strzały", "strzałów")}

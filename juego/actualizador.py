@@ -41,6 +41,7 @@ import urllib.request
 import zipfile
 
 from . import VERSION, ed25519, rutas
+from . import registro
 
 NOMBRE_APP = "PuertoBravo"
 EJECUTABLE = "PuertoBravo.exe"
@@ -130,7 +131,6 @@ def obsoletos_a_borrar(programa=None):
 
 def borrar_obsoletos(programa=None):
     """Borra lo obsoleto que quede en la carpeta del juego. Devuelve lo que ha borrado. Nunca toca nada del jugador."""
-    from . import registro
     programa = programa or carpeta_programa()
     borrados = []
     for rel in obsoletos_a_borrar(programa):
@@ -632,7 +632,6 @@ def _leer_registro_mods(programa):
     except FileNotFoundError:
         return {}
     except (OSError, ValueError):                    # sin registro fiable, ningún mod tuyo se pisa
-        from . import registro
         registro.excepcion("actualizar", "El registro de los mods de serie no se puede leer")
         return {}
 
@@ -657,7 +656,6 @@ def anotar_mods_de_serie(programa=None):
             json.dump(huellas, f, ensure_ascii=False, indent=1)
         return True
     except OSError:
-        from . import registro
         registro.excepcion("actualizar", "No se pudo apuntar la huella de los mods de serie")
         return False
 
@@ -700,7 +698,6 @@ def plan_mods(nueva, programa):
         with open(ruta, "w", encoding="utf-8") as f:
             json.dump(nuevo, f, ensure_ascii=False, indent=1)
     except OSError:
-        from . import registro
         registro.excepcion("actualizar", "No se pudo escribir el registro de los mods de serie")
     return respetar, ruta
 

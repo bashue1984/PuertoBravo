@@ -7,6 +7,7 @@ from .menus_online import deletrear
 
 
 from .portapapeles import copiar as _copiar          # un solo ayudante, sin consola (issue 118, A7d)
+from . import registro
 
 
 # ================================================================ antes de entrar
@@ -31,7 +32,6 @@ class Conectando:
         try:
             r = self._conectar()
         except Exception as e:                            # frontera del hilo: se registra y cuenta como que no se pudo
-            from . import registro
             registro.excepcion("red", "Fallo al conectar con un servidor")
             r = (None, enlinea.Motivo(tr('No se pudo conectar: {__name__}.').format(__name__=type(e).__name__), "red"))
         if self.cancelado:                                # se canceló mientras conectaba: esa conexión no se usa

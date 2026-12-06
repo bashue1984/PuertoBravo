@@ -70,7 +70,6 @@ def test_cada_seccion_de_los_datos_tiene_esquema(grupo):
     assert not sin, f"mundo.{grupo}: {sin} no tienen esquema en editor/esquema*.py; el editor no puede abrirlas ni comprobarlas"
 
 
-@pytest.mark.xfail(strict=True, reason="votar y bano (issue 114) no tienen formulario en el editor de mods")
 def test_la_vida_cotidiana_tiene_esquema_entera():
     sin = [k for k in mundo.SECCIONES_VIDA_COTIDIANA if k not in CLAVES_EDITOR]
     assert not sin, sin
@@ -104,13 +103,11 @@ def test_los_datos_de_serie_pasan_el_comprobador(catalogo):
 def test_el_editor_conoce_todas_las_claves_de_los_datos_de_serie():
     mod = _datos_de_serie_juntos()
     desconocidas = sorted({x for k, v in mod.secciones.items() for x in _claves_desconocidas(v, k, [])})
-    conocidas_sin_esquema = ["necesidades.dia_referencia", "necesidades.ritmo_muy_suave", "necesidades.ritmo_suave"]
-    assert desconocidas == conocidas_sin_esquema, (
+    assert desconocidas == [], (
         f"Claves de data/datos que el editor no conoce: {desconocidas}. Si es una clave nueva del juego, ponle su campo en "
         "editor/esquema*.py; si está mal escrita, el juego tampoco la lee.")
 
 
-@pytest.mark.xfail(strict=True, reason="ritmo_suave, ritmo_muy_suave y dia_referencia (issue 114) no están en el formulario de necesidades del editor")
 def test_el_editor_conoce_el_ritmo_del_cuerpo():
     mod = _datos_de_serie_juntos()
     assert not [x for k, v in mod.secciones.items() for x in _claves_desconocidas(v, k, [])]

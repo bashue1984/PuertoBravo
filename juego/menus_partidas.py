@@ -9,6 +9,7 @@ import time
 import zlib
 from . import cifrado, rutas
 from .menus import Menu, Opcion
+from . import registro
 
 
 NUMERADAS = [str(n) for n in range(1, 11)]                # las ranuras de las partidas: diez, una por partida
@@ -60,7 +61,6 @@ def estado_ranura(ranura, anterior=False):
     hay = [r for r in (_archivo(ranura, rutas.EXT_PARTIDA, anterior), _archivo(ranura, ".json", anterior)) if os.path.exists(r)]
     if not hay:
         return VACIA, None
-    from . import registro
     for ruta in sorted(_archivos_validos(ranura, anterior), key=os.path.getmtime, reverse=True):
         try:
             d = cifrado.leer_json(ruta)
@@ -87,7 +87,6 @@ def ranura_libre(ranura):
 def _apartar_anterior(ranura):
     """Antes de escribir encima de una ranura, lo que había pasa a ser su copia anterior. Si lo que había está dañado, la
     copia anterior buena no se toca y el archivo dañado se guarda aparte, con «.danada» al final, por si se puede rescatar."""
-    from . import registro
     estado, _ = estado_ranura(ranura)
     if estado == VACIA:
         return
@@ -334,7 +333,6 @@ def partida_mas(app):
             p.j.ciclo = int(viejo.get("ciclo", 0)) + 1
             __import__("juego.genero", fromlist=["x"]).poner(p.j.genero)
             if p.j.personaje == "propio":
-                from . import registro
                 registro.ocultar(p.j.nombre)
                 registro.ocultar(p.j.apellido)
             p.j.salud = p.j.salud_max

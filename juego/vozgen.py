@@ -57,7 +57,6 @@ def crear_tts(ptts, carpeta, lang):
     except ValueError as e:
         if "quantization" not in str(e):
             raise
-        from . import registro
         registro.una_vez("vozgen", "ptts no acepta la cuantización de siempre: se usa la de reserva", reserva=CUANTIZACION_RESERVA)
         return ptts.TTS(carpeta, lang=lang, quant=CUANTIZACION_RESERVA)
 

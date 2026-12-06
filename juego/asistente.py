@@ -17,6 +17,7 @@ import os
 
 from . import accesibilidad, rutas
 from .menus import Menu, Opcion
+from . import registro
 
 PASOS = 5
 # Lo que no es una preferencia: no sale en «Lo que has cambiado», ni se exporta ni se importa.
@@ -389,7 +390,6 @@ def recorrer(app):
     try:
         rec(menus_juego.opciones(app, construir=True), tr("Opciones"))
     except Exception:
-        from . import registro
         registro.excepcion("opciones", "No se pudieron recorrer las opciones")
     return fuera
 

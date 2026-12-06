@@ -22,6 +22,7 @@ préstamos, ni multas.
 from .i18n import tr
 
 from .ajustes import Ajustes
+from . import registro
 
 AJ = Ajustes("vida_biblioteca", {
     "abre": 9, "cierra": 21, "cierra_domingo": 1, "prestamo_dias": 14, "prestamo_max": 3, "multa_dia": 1, "multa_max": 30, "recordar_cada": 3,
@@ -73,7 +74,6 @@ def configurar(datos):
             continue
         caps = [{"titulo": str(c.get("titulo") or ""), "partes": _textos(c.get("partes"))} for c in (d.get("capitulos") or []) if isinstance(c, dict) and _textos(c.get("partes"))]
         if not caps:                     # sin capítulos no se carga: bib_capitulo divide entre su número (issue 122, B8k)
-            from . import registro
             registro.una_vez("biblioteca", "Libro sin capítulos con texto: no se carga", libro=str(d["id"]))
             continue
         b = {"id": str(d["id"]), "titulo": str(d.get("titulo") or d["id"]), "autor": str(d.get("autor") or ""), "lector": str(d.get("lector") or tr("una voz pausada")),

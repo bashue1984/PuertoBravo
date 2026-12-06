@@ -11,6 +11,7 @@ from . import mundo as M
 from . import destinos as D
 from .entidades import Objeto, Persona
 from .menus import Dialogo, Menu, Opcion
+from . import registro
 
 
 def paso_seguro(pasos, k):
@@ -589,7 +590,6 @@ class Misiones:
         l = self._lugar_paso(p)
         if l is None and tipo in ("seguir", "escoltar", "perseguir", "eliminar"):
             # un mod con un lugar que no existe: sin él este paso no se puede jugar y se quedaría colgado (1.8.3)
-            from . import registro                       # a registro, no a logging, que no tiene dónde escribir (issue 123, B9c)
             registro.aviso("misiones", "Paso de misión con un lugar que no existe: se salta", mision=ms["def"].get("id"), paso=ms["paso"],
                            tipo=tipo, lugar=p.get("lugar"))
             ms["pendiente"] = False

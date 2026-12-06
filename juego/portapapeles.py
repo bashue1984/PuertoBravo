@@ -4,6 +4,7 @@ Primero con pygame. Si no puede, con clip.exe de Windows, llamado por su ruta en
 la consola: con «shell=True», cmd buscaba antes en la carpeta actual, y un clip.bat que hubiera allí se habría ejecutado."""
 import os
 import subprocess
+from . import registro
 
 
 def ruta_clip():
@@ -23,7 +24,6 @@ def _con_pygame(texto):
     except (ImportError, AttributeError, NotImplementedError):
         return False
     except Exception as e:                       # pygame.error u otro del portapapeles de SDL: se prueba con clip.exe
-        from . import registro
         registro.una_vez("portapapeles", "pygame no ha podido copiar al portapapeles", error=type(e).__name__)
         return False
 
@@ -40,6 +40,5 @@ def copiar(texto):
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         return True
     except (OSError, subprocess.SubprocessError) as e:
-        from . import registro
         registro.aviso("portapapeles", "clip.exe no ha podido copiar al portapapeles", error=type(e).__name__)
         return False

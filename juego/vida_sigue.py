@@ -31,6 +31,7 @@ import zlib
 
 from .ajustes import Ajustes, quien_es
 from .mente import huecos, _num, _textos
+from . import registro
 
 AJG = Ajustes("gustos", {
     "n_gustos": 3, "n_disgustos": 2, "descubrir_prob": 40, "anio_dias": 60, "cumple_mult": 3, "gusto_mult": 2, "disgusto_afinidad": 4,
@@ -745,7 +746,6 @@ class VidaSigue:
         self._vs_aspecto_nuevo(aspecto, edad)
         if parentesco == "hijo" and j.nombre:
             try:
-                from . import registro
                 registro.ocultar(j.nombre)                       # el nombre de un hijo lo puso el jugador
             except Exception:
                 pass

@@ -20,6 +20,7 @@ import math
 from .i18n import tr
 from . import presente_pausa
 from .ajustes import Ajustes
+from . import registro
 
 AJ = Ajustes("agenda", {
     "dias_vista": 7, "antelacion_normal": 30, "antelacion_pronto": 90, "hora_dia": 9, "margen": 45,
@@ -312,7 +313,6 @@ class Agenda:
             except Exception:                                    # frontera: una categoría que falla no tira la agenda, pero se registra (issue 123)
                 if f.__name__ not in _FALLIDAS:
                     _FALLIDAS.add(f.__name__)
-                    from . import registro
                     registro.excepcion("agenda", "Una categoría de la agenda ha fallado y no sale", categoria=f.__name__)
         out = [e for e in out if desde <= e["min"] <= hasta or (not e["hora"] and e["min"] // 1440 == self.dia)]
         out.sort(key=lambda e: (e["min"], e["texto"]))

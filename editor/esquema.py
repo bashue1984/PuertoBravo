@@ -1410,6 +1410,9 @@ ESQUEMAS = {
         c("mar_limpia", tr("Al meterte en el mar, la suciedad baja hasta esto"), "entero", minimo=0, maximo=100, defecto=40),
         c("aseo_minimo", tr("Lo de la droguería no baja la suciedad de esto: hace falta una ducha"), "entero", minimo=0, maximo=100, defecto=30),
         c("fuente_sed", tr("Sed que quita beber en una fuente"), "entero", minimo=0, maximo=100, defecto=60),
+        c("ritmo_suave", tr("Con el ritmo suave, por cuánto se multiplica lo que suben el hambre, la sed y el sueño"), "decimal", tr("De 0 a 1: 0,6 es un sesenta por ciento."), minimo=0.05, maximo=1, defecto=0.6),
+        c("ritmo_muy_suave", tr("Con el ritmo muy suave, por cuánto se multiplica"), "decimal", tr("De 0 a 1."), minimo=0.05, maximo=1, defecto=0.35),
+        c("dia_referencia", tr("Minutos reales del día de referencia: con un día más corto, el cuerpo también va más despacio"), "entero", tr("Lo de serie, 48, es el día normal."), minimo=10, maximo=240, defecto=48),
         c("locales_exigentes", tr("Tipos de local donde no entras oliendo mal"), "textos", tr("Un tipo de lugar por línea: club, casino..."), grupo=tr("Frases")),
         c("frases_portero", tr("El portero no te deja pasar"), "textos", tr("Una por línea."), grupo=tr("Frases")),
         c("frases_cita_sucio", tr("En una cita, sin ducharte"), "textos", tr("Una por línea, con {n}."), grupo=tr("Frases")),
@@ -1740,6 +1743,8 @@ from . import esquema_vida_cotidiana  # noqa: E402  (1.8.4, foro: cómo se enter
 esquema_vida_cotidiana.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_ventanillas  # noqa: E402  (1.8.5, foro 976: las ventanillas del vehículo y desarmar con los puños)
 esquema_ventanillas.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_vida_185  # noqa: E402  (1.8.5: votar y la mesa, ir al baño, lo que publican los tuyos)
+esquema_vida_185.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_inquilinos  # noqa: E402  (1.8.4, foro: el trato con tus inquilinos: confianza, favores, formas de ser, perfiles y sucesos al llamar)
 esquema_inquilinos.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_alcaldia  # noqa: E402  (1.8.4, issue 87: ser alcalde o alcaldesa: localidades, grupos, promesas, presupuesto, ordenanzas, obras, crisis, asuntos, corrupción y prensa)

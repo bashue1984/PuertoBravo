@@ -40,6 +40,7 @@ import random
 import zlib
 
 from .ajustes import Ajustes
+from . import registro
 
 AJ = Ajustes("vida_protagonista", {
     # el aspecto
@@ -1245,7 +1246,6 @@ class VidaProtagonista:
         if not self.vp_es_propio(o):
             return False, tr("Solo se cambian el nombre y la voz de un protagonista hecho a tu gusto.")
         from .vida import limpiar_nombre, MAX_NOMBRE
-        from . import registro
         nombre = limpiar_nombre(pj.get("nombre"))[:MAX_NOMBRE]
         if not nombre:
             return False, tr("Falta el nombre.")
