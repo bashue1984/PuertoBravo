@@ -234,7 +234,7 @@ class Esquiva(Subsistema):
                 if suyo:
                     q += 1
                     lineas.append((quien, trozo))
-                    grabadas.append(voces.buscar(mision, paso, q, "@" + self._genero()) if mision else None)
+                    grabadas.append(voces.buscar(mision, paso - 1, q - 1, "@" + self._genero()) if mision else None)     # buscar cuenta desde cero
                 else:
                     lineas.append(("Narrador", trozo))
                     grabadas.append(None)

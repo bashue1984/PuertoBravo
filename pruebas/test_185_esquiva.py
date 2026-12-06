@@ -222,9 +222,25 @@ def test_lo_que_dice_va_con_su_voz_y_lo_demas_con_el_lector(robot, monkeypatch):
     pedidas = []
     monkeypatch.setattr(esquiva.voces, "buscar", lambda m, paso, q, forma="": pedidas.append((m, paso, q, forma)) or None)
     p.sis.esquiva.contar([("Te mira. «A la hora.» Se queda.", "esq_prueba_ok", 1)])
-    assert pedidas == [("esq_prueba_ok", 1, 1, "@m")] and robot.app.pila[-1] is p and "A la hora" in robot.dicho()   # sin grabación: el lector
+    assert pedidas == [("esq_prueba_ok", 0, 0, "@m")] and robot.app.pila[-1] is p and "A la hora" in robot.dicho()   # sin grabación: el lector
     monkeypatch.setattr(esquiva.voces, "buscar", lambda m, paso, q, forma="": "x:/voz.ogg")
     p.cfg["voces_grabadas"] = True
     p.sis.esquiva.contar([("Te mira. «A la hora.» Se queda.", "esq_prueba_ok", 1)])
     d = robot.app.pila[-1]
     assert isinstance(d, Dialogo) and [q for q, _t in d.lineas] == ["Narrador", "La mujer del anillo antiguo", "Narrador"] and d.voces[1] == "x:/voz.ogg"
+
+
+def test_sus_voces_de_serie_estan_donde_las_busca_el_juego():
+    """Cada cita de cada reacción y de sus frases tiene su grabación, en español y en inglés, para Vera y para Adrián."""
+    from juego import voces
+    voces.refrescar()
+    d = json.load(open(os.path.join(RAIZ, "data", "datos", "vida_cotidiana.json"), encoding="utf-8"))
+    carpeta = os.path.join(RAIZ, "data", "voces", "persona_esquiva_es")
+    archivos = {os.path.splitext(f)[0].lower() for f in os.listdir(carpeta)}
+    for e in d["escenas_esquiva"]:
+        for k, el in enumerate(e["elecciones"]):
+            citas = [t for suyo, t in esquiva.trozos(el["respuesta"]) if suyo]
+            for q in range(len(citas)):
+                for g in ("m", "h"):
+                    assert (voces.nombre(esquiva.clave_voz(e["id"]), k, q) + "@" + g).lower() in archivos, (e["id"], k, q, g)
+    assert len(os.listdir(os.path.join(RAIZ, "data", "voces", "persona_esquiva_en"))) == len(archivos)
