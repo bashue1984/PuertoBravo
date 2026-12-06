@@ -331,6 +331,9 @@ MENU_ACCIONES = [
     (tr("Guardado rápido"), K.K_F5, 0, "ambos", None, tr("Fuera de las misiones."), False),
     (tr("Bajar la música"), K.K_F7, 0, "ambos", None, tr("Cada pulsación la baja un poco. El menú no se cierra."), True),
     (tr("Subir la música"), K.K_F8, 0, "ambos", None, tr("Cada pulsación la sube un poco. El menú no se cierra."), True),
+    (tr("Callar un rato la música y el ambiente"), K.K_F7, C, "ambos", None, tr("Para oír bien una conversación. Opciones no cambia."), True),
+    (tr("Devolver la música y el ambiente"), K.K_F8, C, "ambos", None, None, True),
+    (tr("Pregúntale al juego"), K.K_F1, S, "ambos", None, tr("Escribes lo que quieres saber y el juego lo busca en la ayuda."), False),
     (tr("Poner una marca en el registro de la sesión"), K.K_F12, 0, "ambos", None, tr("Para cuando notes algo raro: quien revise el registro sabrá en qué momento fue."), False),
 ]
 # Lo que sale en la ayuda de teclas y no necesita botón, con el porqué. Lo vigila una prueba: una tecla nueva tiene que

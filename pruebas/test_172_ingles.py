@@ -15,9 +15,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 @pytest.mark.parametrize("ronda", [
     "menus",
-    pytest.param("lugares", marks=pytest.mark.xfail(strict=True, reason=(
-        "en inglés quedan textos en español: «Se abre al completar la misión «{titulo}», que se coge en {lugar}.» "
-        "(juego/menus_lugar.py:22, sin traducir en data/idiomas/en) y la lista de piezas de caza «conejo, perdiz, jabalí, ciervo»"))),
+    "lugares",                           # ya traducido del todo (1.8.5): antes quedaban dos textos en español
     "partida_larga",
 ])
 def test_la_ronda_en_ingles_no_dice_nada_en_espanol(ronda):

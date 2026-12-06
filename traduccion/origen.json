@@ -16210,6 +16210,9 @@
 "Callar para siempre": [
 "juego/menus_poder.py"
 ],
+"Callar un rato la música y el ambiente": [
+"juego/mando.py"
+],
 "Callar y pagarle tú también, para que te deje en paz": [
 "data/datos/misiones_honrada.json"
 ],
@@ -32946,6 +32949,9 @@
 "Devolver la mascota": [
 "juego/catalogo_sonidos.py"
 ],
+"Devolver la música y el ambiente": [
+"juego/mando.py"
+],
 "Devolver un barrio por dinero, comprar uno o cobrar un tributo. F1 explica cada trato": [
 "juego/pactos.py"
 ],
@@ -49172,6 +49178,9 @@
 ],
 "Escribes la cartela. ¿Cómo la haces?": [
 "juego/menus_museo.py"
+],
+"Escribes lo que quieres saber y el juego lo busca en la ayuda.": [
+"juego/mando.py"
 ],
 "Escribes los euros que cobras cada noche en este barrio.": [
 "juego/proteccion_barrios.py"
@@ -94821,6 +94830,9 @@
 "Para otros servicios compatibles con el formato de OpenAI, como OpenRouter o Groq. Algunos tienen modelos gratuitos.": [
 "juego/menus_charla.py"
 ],
+"Para oír bien una conversación. Opciones no cambia.": [
+"juego/mando.py"
+],
 "Para oír las emisoras y tu música también a pie. Se enciende y se cambia de emisora con Mayúsculas R; una de las emisoras es apagado. Al subir a un vehículo sigue sonando la misma canción.": [
 "data/datos/armas.json"
 ],
@@ -100510,6 +100522,9 @@
 ],
 "Pregúntale a otro.": [
 "juego/respuestas.py"
+],
+"Pregúntale al juego": [
+"juego/mando.py"
 ],
 "Pregúntale al juego con Mayúsculas F1": [
 "juego/novatos.py"
