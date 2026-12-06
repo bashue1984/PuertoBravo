@@ -757,8 +757,7 @@ def test_guerras_que_siguen_y_barrios_protegidos(robot):
     p = _partida(robot, guerra_calle=True)
     _poner(p, "guerras_persistentes", "territorios_protegidos")
     b = p.mundo.barrio(*p.pos())
-    if not p.empezar_guerra(b):
-        return
+    assert p.empezar_guerra(b)
     p.guerra_retirada(callar=True)
     assert p.tru()["guerra"]["barrio"] == b["id"]
     robot.frames(20)
@@ -772,9 +771,9 @@ def test_guerras_que_siguen_y_barrios_protegidos(robot):
 
 def test_estudiar_sin_espera_y_admision_libre(robot):
     p = _partida(robot)
-    t = next(t for t in p.datos.get("titulos", []) if not t.get("requiere"))
+    t = next(t for t in p.datos["titulos"] if not t.get("requiere") and float(t.get("prestigio", 0) or 0) > 0)
     p.j.ciudadania = 0
-    assert p.hon_titulo_motivo(t) if float(t.get("prestigio", 0) or 0) > 0 else True
+    assert p.hon_titulo_motivo(t)                                  # sin el truco, sin prestigio no te admiten
     _poner(p, "admision_libre", "estudiar_sin_espera")
     p.j.estrellas = 2
     p.hon()["estudio_dia"] = p.dia

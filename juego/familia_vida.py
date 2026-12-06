@@ -28,6 +28,7 @@ import random
 
 from .i18n import tr
 from .ajustes import Ajustes
+from .menus import Menu, Opcion
 
 RASGOS = ("estudios", "valores", "salud", "confianza")
 
@@ -756,7 +757,6 @@ def quitar_puesto(p, h):
 
 # ====================================================================== las pantallas
 def _menu_planes(p, hijos, refrescar=None, l=None):
-    from .menus import Menu, Opcion
     app = p.app
     planes = planes_para(p, hijos)
     pers = _pareja_puede(p, hijos)
@@ -790,7 +790,6 @@ def _menu_planes(p, hijos, refrescar=None, l=None):
 
 
 def _menu_ayudar(p, h, refrescar):
-    from .menus import Menu, Opcion
     app = p.app
     v = vida(p, h)
 
@@ -840,7 +839,6 @@ def _menu_ayudar(p, h, refrescar):
 
 
 def _menu_consejo(p, h, refrescar):
-    from .menus import Menu, Opcion
     app = p.app
 
     def dar(k):
@@ -863,7 +861,6 @@ def _menu_consejo(p, h, refrescar):
 
 def opciones_hijo(p, h, l=None, refrescar=None):
     """Lo que se añade al menú de un hijo (menus_familia.menu_hijo): salir con él o ella y, de adulto, su vida."""
-    from .menus import Opcion
     ops = []
     if p.en_servidor:
         return ops
@@ -887,7 +884,6 @@ def opciones_hijo(p, h, l=None, refrescar=None):
 
 def opciones_familia(p, l=None, refrescar=None):
     """En Tu familia: salir todos juntos, con los hijos que están hoy contigo."""
-    from .menus import Opcion
     if p.en_servidor or not salidas_activas(p):
         return []
     hijos = hijos_para_salir(p)

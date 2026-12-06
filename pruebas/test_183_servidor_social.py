@@ -13,7 +13,7 @@ from juego import config, mundo as M, rutas
 from juego import social_red as SR
 from servidor import opciones, social as SS
 from test_servidor import Banco, Cli, mundo
-from pruebas import fuentes
+from ayudas.menus import cambiar_opciones
 
 SONIDOS_NUEVOS = ("social_nota", "social_eco", "social_trato", "boletin_radio", "radio_pirata", "temporada_fin")
 
@@ -85,7 +85,7 @@ def test_el_codigo_del_servidor_vale_para_python_3_8():
         ast.parse(f.read(), feature_version=(3, 8))
 
 
-def test_las_opciones_del_servidor_y_del_juego():
+def test_las_opciones_del_servidor_y_del_juego(robot):
     for k, defecto in (("notas_jugadores", "si"), ("ecos_caidas", "si"), ("lonja", "si"), ("lonja_tope_hora", 20000), ("boletin_economico", "si"),
                        ("sucesos_temporada", "si")):
         o = opciones.POR_CLAVE[k]
@@ -94,9 +94,8 @@ def test_las_opciones_del_servidor_y_del_juego():
     assert config.POR_DEFECTO["notas_jugadores"] == "todas" and config.OPCIONES["notas_jugadores"] == ["todas", "valoradas", "nunca"]
     assert config.POR_DEFECTO["radio_pirata"] == "completa" and config.OPCIONES["radio_pirata"] == ["completa", "corta", "nunca"]
     assert config.POR_DEFECTO["ecos_caidas"] is True
-    fuente = fuentes.menus_juego()
-    for k in ('lista_p("notas_jugadores"', 'si_no("ecos_caidas"', 'lista_p("radio_pirata"'):
-        assert k in fuente, k
+    hechos = cambiar_opciones(robot, ("notas_jugadores", "ecos_caidas", "radio_pirata"))
+    assert (hechos["notas_jugadores"].despues, hechos["ecos_caidas"].despues, hechos["radio_pirata"].despues) == ("valoradas", False, "corta")
 
 
 def test_los_sonidos_nuevos():

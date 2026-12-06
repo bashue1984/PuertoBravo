@@ -9,12 +9,6 @@ from juego.entidades import Persona
 from juego.menus import Menu
 
 
-@pytest.fixture
-def datos_de_serie():
-    yield
-    M.cargar_datos()
-
-
 def _empezar(robot, adultos=False, **opciones):
     if adultos:
         robot.app.cfg["adultos"] = True

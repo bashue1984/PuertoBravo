@@ -20,6 +20,7 @@ import random
 from . import gente as G
 from .ajustes import Ajustes
 from .entidades import Persona
+from .menus import Menu, Opcion
 
 AJ = Ajustes("golpes", {
     "radio_presentes": 80, "radio_vehiculo": 200,
@@ -827,7 +828,6 @@ class Golpes:
 # ====================================================================== menús
 def como_funciona(p):
     """«Cómo funciona esto»: los golpes preparados, con los números de verdad de los datos."""
-    from .menus import Menu, Opcion
     app = p.app
     lineas = [
         tr("Qué es. Un atraco de los de siempre, a un banco, a un local con caja o a un proveedor, lo puedes preparar antes si tienes a gente de tu banda al lado. No es obligatorio: sin prepararlo, el atraco es el de siempre."),
@@ -852,7 +852,6 @@ def como_funciona(p):
 
 def menu_gente(p):
     """Tu gente, uno por uno: lo que vale cada cual. Intro sobre alguien abre lo que puedes hacer con esa persona."""
-    from .menus import Menu, Opcion
     app = p.app
     p.banda_ligar()
 
@@ -867,7 +866,6 @@ def menu_gente(p):
 
 def menu_miembro(p, f, al_cambiar=None):
     """Tratar con alguien de tu banda, por su nombre: hablar, invitarle, darle una paga o echarle. Lo que le das le hace más leal."""
-    from .menus import Menu, Opcion
     app = p.app
     n = f["n"]
 
@@ -945,7 +943,6 @@ def menu_miembro(p, f, al_cambiar=None):
 
 def menu_tarea(p, f, al_cambiar=None):
     """La tarea de uno de tu banda: ninguna, vender tu mercancía o cocinar en uno de tus laboratorios (capo.py)."""
-    from .menus import Menu, Opcion
     from . import capo
     app, j = p.app, p.j
 
@@ -984,7 +981,6 @@ def menu_tarea(p, f, al_cambiar=None):
 def preparar(p, l, empezar, que=tr("el golpe")):
     """El menú «Preparar el golpe»: quién hace qué, tu papel, el vehículo y empezar. `empezar(plan)` lanza el atraco de
     ese sitio con el plan; devuelve True si ha empezado."""
-    from .menus import Menu, Opcion
     from . import sistemas
     app = p.app
     motivo = p.golpe_bloqueo()

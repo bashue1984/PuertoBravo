@@ -23,6 +23,7 @@ import math
 import random
 
 from .ajustes import Ajustes
+from .menus import Menu, Opcion
 
 # Los números los usa sobre todo el servidor: le llegan con el mundo del juego («talleres»), y este juego los usa para
 # decir lo que va a pasar. Los mismos nombres y valores de serie que servidor/talleres.py.
@@ -528,7 +529,6 @@ class TallerRed:
     def tlr_grua_de_siempre(self, v, motivo=""):
         """La grúa de siempre, la que va sin jugadores: te ofrece ponerte el coche a punto allí mismo, por lo que cuesta en
         un taller y un recargo por ir."""
-        from .menus import Menu, Opcion
         app = self.app
         if v is None or v.muerto or v.salud >= v.salud_max and not getattr(v, "pinchada", False):
             return self.decir(motivo, True) if motivo else None
@@ -610,7 +610,6 @@ class TallerRed:
 
     def menu_avisos(self):
         """Los avisos de avería que te han llegado: Intro acepta uno."""
-        from .menus import Menu, Opcion
         app = self.app
         ops = self.tlr_avisos_ops()
 
@@ -683,7 +682,6 @@ class TallerRed:
     def menu_auxilio_red(self, a):
         """Junto al coche averiado de otro jugador: escuchar, arreglarlo allí o engancharlo para remolcarlo."""
         from . import talleres as T
-        from .menus import Menu, Opcion
         app = self.app
         av = T.averia(a.get("averia")) or (T.AVERIAS[0] if T.AVERIAS else None)
         self.son("taller_aceptado", cat="interfaz", vol=0.4)
@@ -758,7 +756,6 @@ class TallerRed:
     # ------------------------------------------------------------------ el menú del taller y el del móvil
     def tlr_opciones_taller(self, l, v):
         """Lo que añade el oficio entre jugadores al menú de reparar en un taller, si estás en un servidor que lo lleva."""
-        from .menus import Opcion
         if not self.tlr_activo() or v is None:
             return []
         d = self.tlr()
@@ -781,7 +778,6 @@ class TallerRed:
 
     def tlr_opciones_movil(self):
         """Lo que añade al menú de servicios del móvil: pedir un mecánico y, para quien está de mecánico, los avisos."""
-        from .menus import Opcion
         if not self.tlr_activo():
             return []
         d = self.tlr()

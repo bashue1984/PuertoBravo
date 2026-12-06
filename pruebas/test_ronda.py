@@ -9,6 +9,7 @@ import re
 
 import pygame
 
+import ayudas
 from juego import menus_juego
 from juego.menus import Dialogo, EntradaTexto, Menu
 
@@ -190,6 +191,7 @@ def test_ronda_de_todos_los_lugares(robot):
     app = robot.app
     app.cfg["adultos"] = True
     app.aplicar_adultos()
+    ayudas.camino_corto(app)               # cientos de lugares: sin trayectos, vuelo real ni pregunta (se prueban aparte)
     p = robot.nueva_partida()
     r = Ronda(robot)
     r.leido = len(app.voz.registro)

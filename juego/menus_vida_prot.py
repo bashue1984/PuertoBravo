@@ -8,6 +8,7 @@ una Escena (ciudad_viva.py): Intro adelanta, N repite, Tabulador dice el momento
 juegos de la consola tienen sus teclas (ayuda.TECLAS_CONSOLA). La lógica está en vida_protagonista.py.
 """
 from .i18n import tr
+from .formato import euros as _euros
 import random
 
 import pygame
@@ -18,10 +19,6 @@ from .menus import EntradaTexto, Menu, Opcion
 from .vida_protagonista import AJ
 
 INTRO = (pygame.K_RETURN, pygame.K_KP_ENTER)
-
-
-def _euros(n):
-    return tr("{n} euros").format(n=int(n))
 
 
 def _efecto_txt(cosa):

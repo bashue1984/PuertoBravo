@@ -626,7 +626,7 @@ def test_los_sonidos_nuevos_estan_en_todos_los_packs_y_en_genny(robot):
     grupos = {s for lista in catalogo_sonidos.SONIDOS.values() for s, _, _ in lista}
     for n in NUEVOS:
         assert n in grupos, n
-    genny = os.path.join(rutas.RAIZ if hasattr(rutas, "RAIZ") else os.getcwd(), "componentes_extra", "sonidos_genny", "pack")
+    genny = os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack")
     for n in NUEVOS:
         for pack in ("por_defecto", "realista", "alternativo", "retro", "envolvente"):
             assert os.path.exists(os.path.join(rutas.PACKS, pack, n + ".flac")), (pack, n)

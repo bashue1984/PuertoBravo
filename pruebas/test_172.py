@@ -1033,9 +1033,8 @@ def test_oliendo_mal_la_gente_lo_nota_y_el_portero_no_deja_pasar(robot):
     j = p.j
     j.suciedad = 95
     assert p.apesta() and p.sucio()
-    club = next((x for x in p.lugares.values() if x.tipo in NE.AJ.lista("locales_exigentes")), None)
-    if club is not None:
-        assert p.portero_no_deja(club)
+    club = next(x for x in p.lugares.values() if x.tipo in NE.AJ.lista("locales_exigentes"))
+    assert p.portero_no_deja(club)
     # la cita acerca la mitad, y nada de besos
     r = p.relacion("lucia")
     r["afinidad"] = 30
@@ -1110,7 +1109,7 @@ def test_los_datos_y_el_editor_cubren_la_higiene():
     assert any(x.get("aseo") for x in d["productos"]) and "drogueria" in {x["id"] for x in d["pasillos"]}
     assert "drogueria" in next(t for t in d["tipos_tienda"] if t["id"] == "supermercado")["pasillos"]
     assert "fuente" in campos("lugar")                                        # las fuentes, en los datos de cada lugar
-    assert any(l.get("fuente") for l in d["lugares"]) if isinstance(d.get("lugares"), list) else True
+    assert any(l.get("fuente") for m in d["mapas"] for l in m["lugares"])
 
 
 # ============================================================================ R. la vida del capo

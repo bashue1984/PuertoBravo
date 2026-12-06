@@ -17,6 +17,8 @@ import re
 import pygame
 
 from . import rutas
+from . import i18n
+from .menus import Dialogo, Menu, Opcion
 
 BOTONES_SDL = {0: "a", 1: "b", 2: "x", 3: "y", 4: "back", 5: "guide", 6: "start", 7: "l3", 8: "r3", 9: "lb", 10: "rb",
                11: "arriba", 12: "abajo", 13: "izquierda", 14: "derecha", 15: "misc", 20: "touchpad"}
@@ -391,7 +393,6 @@ def acciones_de(p):
 
 def menu_acciones(app):
     """El menú de acciones del mando: cada cosa que con el teclado es una tecla y en el mando no tiene botón."""
-    from .menus import Menu, Opcion
     p = app.pila[-1]
 
     def hacer(key, mod, queda):
@@ -507,7 +508,6 @@ class Mando:
     def _tablas_textos(self):
         """Las tablas de botones con que se dicen las teclas ahora: ([tablas por orden], respaldo), o None si lo que hay
         delante es la partida (eso lo hace textos_mando), un cuadro de texto, o un menú que no lo ha pedido."""
-        from .menus import Dialogo, Menu
         from .partida import Partida
         pila = self.app.pila
         if not pila:
@@ -641,7 +641,6 @@ class Mando:
 
     # ---------------------------------------------------------------- contexto
     def contexto(self):
-        from .menus import Dialogo, Menu
         from .partida import Partida
         if not self.app.pila:
             return "menu"
@@ -967,7 +966,6 @@ def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):
     import re
     if not texto or not isinstance(texto, str):
         return texto
-    from . import i18n
     if not i18n.es_origen():
         return _textos_mando_en(texto, mapa, tipo, contexto)
 
@@ -1118,7 +1116,6 @@ def nombre_tecla_mando(nombre, tablas, tipo="xbox"):
     n = nombre.strip()
     if n.lower() == tr("Flechas").lower() and _cruceta_entera(tablas, list(_CRUCETA)):
         return tr("La cruceta")
-    from . import i18n
     if i18n.es_origen() or _motor_idioma() is not None:          # en español, y en los idiomas con sus datos, con todo lo que entienden las frases
         t = textos_pantalla(n, tablas, tipo, nombres=True)
         return t[:1].upper() + t[1:]
@@ -1149,7 +1146,6 @@ def textos_pantalla(texto, tablas, tipo="xbox", respaldo=None, nombres=False):
     import re
     if not texto or not isinstance(texto, str):
         return texto
-    from . import i18n
     if isinstance(tablas, dict):
         tablas = [tablas]
     if not i18n.es_origen():                                     # los demás idiomas, con el motor de idiomas (1.8.4)
@@ -1286,7 +1282,6 @@ _PISTAS_PL = {"freno_mano": "hamulec ręczn|ręczn", "atacar": "strzel|atak|uder
 def _pistas():
     """Las pistas para elegir el botón de una frase: las de siempre y, en otro idioma, también las suyas (las de su
     mando_teclas.json; sin ellas, en polaco, las de la PR)."""
-    from . import i18n
     if i18n.es_origen():
         return _PISTAS
     m = _motor_idioma()
@@ -1399,7 +1394,6 @@ def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):
     (data/idiomas/<código>/mando_teclas.json). Sin esos datos, como antes: el polaco con lo suyo y los demás como el inglés."""
     if not texto or not isinstance(texto, str):
         return texto
-    from . import i18n
     if i18n.es_origen():
         return _textos_mando_es(texto, mapa, tipo, contexto)
     m = _motor_idioma()
@@ -1426,7 +1420,6 @@ _MOTORES = {}
 
 def _motor_idioma():
     """El motor del idioma del juego, o None en español o si ese idioma no trae sus datos."""
-    from . import i18n
     cod = i18n.actual()
     if cod not in _MOTORES:
         m = None

@@ -86,7 +86,7 @@ def test_el_tren_pasa_para_en_la_estacion_y_se_oye(robot):
         visto["canal"] = visto["canal"] or t["canal"] is not None
         visto["parado"] = visto["parado"] or t["parado"]
         if t["canal"] is not None:
-            visto["cerca"] = min(visto["cerca"], math.hypot(t["canal"].x - p.j.x, t["canal"].y - p.j.y) if hasattr(t["canal"], "x") else 0.0)
+            visto["cerca"] = min(visto["cerca"], math.hypot(t["canal"].xy[0] - p.j.x, t["canal"].xy[1] - p.j.y))
     assert p.tren is None, "el tren no llega a salir de la localidad"
     assert visto["canal"] and visto["parado"]                       # se le ha oído y ha parado en el andén
     assert p.j.salud == p.j.salud_max                               # en la acera no pasa nada
@@ -153,7 +153,6 @@ def _opciones(robot):
 def test_aerodromos_en_los_pueblos_y_vuelos_a_todas_partes(robot):
     p = robot.nueva_partida()
     p.j.dinero = 5000
-    robot.app.viajes_en_pruebas = True                              # con su trayecto, como lo vive quien juega
     p.cfg["viajes_trayecto"] = True
     pueblos = [m for m in p.mapas.values() if m.tipo == "pueblo" and any(l.tipo == "salida" for l in m.lugares.values())]
     assert len(pueblos) >= 3

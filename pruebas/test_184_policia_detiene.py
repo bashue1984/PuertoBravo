@@ -134,8 +134,7 @@ def test_caido_no_muerto_y_el_castigo_duro(robot, datos_de_serie):
     v = Vehiculo(p.modelos["sedan"], j.x + 3, j.y, 0)
     p.vehiculos.append(v)
     p.hacer_mio(v, callar=True)
-    p._subir(v, False, callar=True) if hasattr(p, "_subir") else None
-    j.veh = v
+    p._subir(v, False, callar=True)
     v.vel = 0
     muertes, dinero = j.stats["muertes"], j.dinero
     p.danar_jugador(99999, (j.x + 5, j.y))

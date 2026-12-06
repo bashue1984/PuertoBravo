@@ -56,12 +56,22 @@ def test_cada_traduccion_polaca_vale_en_el_juego():
     assert not malos, malos[:10]
 
 
-def test_lo_polaco_del_codigo_no_cambia_los_demas_idiomas():
+def test_lo_polaco_del_codigo_no_cambia_los_demas_idiomas(monkeypatch):
+    import random
     from juego import mando, respuestas
     assert not any("przeład" in v or "hamulec" in v for v in mando._PISTAS.values())     # las pistas polacas, aparte
     assert mando._pistas() is mando._PISTAS
-    import inspect
-    assert "_pl() and normal(texto)" in inspect.getsource(respuestas.responder)       # las preguntas polacas, solo en polaco
+    # las preguntas polacas sin interrogación («kto to jest»), solo en polaco: en los demás idiomas es un comentario
+    preguntas = {f for v in respuestas.NO_SE_PREGUNTA.values() for f in v}
+    comentarios = {f for v in respuestas.NO_SE_COMENTARIO.values() for f in v}
+
+    def contesta(polaco):
+        monkeypatch.setattr(respuestas, "_pl", lambda: polaco)
+        ficha = {"caracter": "amable", "confianza": 0}
+        respuestas.responder("kto to jest", ficha, {}, random.Random(3))
+        return ficha["dichas"][-1]
+    assert contesta(False) in comentarios - preguntas
+    assert contesta(True) in preguntas - comentarios
 
 
 def test_los_oficios_y_los_puestos_se_traducen_en_todos_los_idiomas():

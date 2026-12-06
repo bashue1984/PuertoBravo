@@ -188,8 +188,7 @@ def test_ceder_un_negocio_del_crimen_a_la_banda(robot):
     negro = p.negro()
     ok, _ = p.ced_ceder(nave)
     assert ok and not p.imp_tuyo(nave) and p.exp()["calor"] == 0.0
-    if p.blanqueo_activo():
-        assert p.negro() > negro                                  # la banda paga sin factura
+    assert p.blanqueo_activo() and p.negro() > negro                                  # la banda paga sin factura
     # precintado no se puede
     taller = p.lugares["taller_armas"]
     p.imp_comprar(taller)
@@ -230,7 +229,7 @@ def test_partida_antigua_sin_cesiones(robot):
     p.j.__dict__.pop("cesiones", None)
     from juego.entidades import Jugador
     j = Jugador()
-    d = p.j.a_dict() if hasattr(p.j, "a_dict") else {}
+    d = p.j.a_dict()
     d.pop("cesiones", None)
     j.de_dict(d)
     assert j.cesiones == {}

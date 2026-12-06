@@ -6,6 +6,7 @@ import math
 import random
 
 from .i18n import tr
+from .formato import euros  # noqa: F401  (la usan los demás módulos de golpes: C.euros)
 
 
 def estado(p, clave, **defecto):
@@ -43,10 +44,6 @@ def lista_txt(cosas):
     if not cosas:
         return ""
     return cosas[0] if len(cosas) == 1 else ", ".join(cosas[:-1]) + tr(" y ") + cosas[-1]
-
-
-def euros(n):
-    return tr("{n} euros").format(n=int(n))
 
 
 def pares(lineas):

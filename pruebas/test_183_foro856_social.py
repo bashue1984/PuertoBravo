@@ -9,7 +9,7 @@ import pytest
 from juego import coche_pareja as CP, config, contactos_carcel as CC, dormir_calle as DC, llevar_conocido as LL, suenos as SN
 from juego import opciones_dep as dep
 from pruebas.cuentas import SONIDOS
-from pruebas import fuentes
+from ayudas.menus import cambiar_opciones
 
 NUEVOS = ("coche_prestado", "coche_devuelto", "sueno_ayuda", "sueno_cumplido", "calle_acostarse", "calle_frio", "calle_policia",
           "calle_robo", "calle_manta")
@@ -52,14 +52,13 @@ def azar(monkeypatch):
 
 
 # ====================================================================== las opciones
-def test_las_opciones_nuevas():
-    fuente = fuentes.menus_juego()
+def test_las_opciones_nuevas(robot):
+    hechos = cambiar_opciones(robot, [k for k, _v, _o in OPCIONES], con={"justicia_carcel": True})
     for k, v, ops in OPCIONES:
         assert config.POR_DEFECTO[k] == v and k in dep.FOTO, k
-        if ops is None:
-            assert f'si_no("{k}"' in fuente, k
-        else:
-            assert config.OPCIONES[k] == ops and f'lista_p("{k}"' in fuente, k
+        assert hechos[k].despues == (not v if ops is None else ops[1]), k
+        if ops is not None:
+            assert config.OPCIONES[k] == ops, k
 
 
 # ====================================================================== que te lleve alguien que conoces

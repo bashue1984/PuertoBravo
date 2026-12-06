@@ -10,7 +10,7 @@ from juego.menus import Menu
 def _al_volante(robot, modelo="utilitario"):
     p = robot.p
     j = p.j
-    x, y, rumbo = p.mundo.plaza_aparcamiento(j.x, j.y) if hasattr(p.mundo, "plaza_aparcamiento") else (j.x, j.y, 0)
+    x, y, rumbo = p.mundo.plaza_en(j.x, j.y)
     v = p.crear_vehiculo(modelo, x, y, rumbo, None)
     p._subir(v, False, callar=True)
     return v

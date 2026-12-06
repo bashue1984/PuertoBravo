@@ -268,14 +268,14 @@ def test_partida_completa_servidor_y_cliente(dos):
     assert _hasta(lambda: de_b.mapa == "villaseca", ra, rb)
     assert destino.nombre in a.donde_esta(de_b)
     a.gps_a_amigo(de_b)                            # el GPS lleva hasta la salida adecuada
-    assert a.gps is not None or a.objetivo is not None or "GPS" in ra.dicho() or True
+    assert a.gps is not None or a.objetivo is not None or "GPS" in ra.dicho()
     a.cancelar_gps()
 
     # -------------------------------------------- menú de Jugar con amigos, en los dos
     from juego import menus_online
     for r in (ra, rb):
         _al_juego(r)
-        menus_online.menu(r.p) if hasattr(menus_online, "menu") else None
+        menus_online.amigos(r.p)
         _al_juego(r)
 
     # ---------------------------------------------------- guardar, cada uno lo suyo

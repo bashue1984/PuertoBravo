@@ -1,9 +1,12 @@
-pygame-ce>=2.5.7
-numpy>=2.4
-sounddevice>=0.5.5
-soundfile>=0.13
-ptts>=0.7.1
-accessible-output2>=0.17
-wxPython>=4.2.3
-cx_Freeze>=8.7
-pytest>=9.0
+# Lo que necesita el juego para funcionar, con Python 3.15. Las versiones van fijadas a las que se usan para compilar y
+# probar: para subir una, se cambia aquí, se pasan las pruebas y se compila. Lo de desarrollo (compilar y pruebas) está
+# en requirements-dev.txt, que es el que instala entorno.bat.
+# numpy tiene la misma versión que la rueda para procesadores antiguos de terceros/numpy_antiguo (compilar.bat lo comprueba).
+pygame-ce==2.5.8
+numpy==2.5.4
+sounddevice==0.5.6
+soundfile==0.14.0
+ptts==0.7.1
+accessible-output2==0.17
+wxPython==4.3.2
+pywin32==312

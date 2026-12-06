@@ -167,6 +167,7 @@ def test_subir_al_tranvia_que_circula(robot):
     from juego import menus_lugares as ml
     p = robot.nueva_partida()
     app = robot.app
+    p.cfg["viajes_trayecto"] = False          # llegar al momento: el viaje con trayecto en tranvía se juega en test_partida_total
     m = p.mundo
     robot.frames(2)
     linea = ml.linea_tranvia(p)

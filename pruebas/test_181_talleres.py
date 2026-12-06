@@ -58,7 +58,7 @@ def _textos(robot):
 
 
 def _dicho(robot):
-    return " ".join(robot.dicho()) if hasattr(robot, "dicho") else ""
+    return robot.dicho()
 
 
 def _reparar_entero(robot, t, pant):
@@ -329,8 +329,7 @@ def test_la_grua_trae_coches_averiados_que_se_arreglan_alli_o_se_remolcan(robot)
         l = _ir(robot, p, "taller_chispas")
         x, y, d = p.mundo.plaza_junto_a(l)
         g = p.crear_vehiculo("grua", x + 20, y, d, "aparcado")
-        p.entrar_vehiculo(g) if hasattr(p, "entrar_vehiculo") else None
-        p.j.veh = g
+        p._subir(g, False, callar=True)
         p.alternar_trabajo()
         t = p.trabajo
         assert t["tipo"] == "grua" and t["fase"] == "averia" and T.averia(t["averia"])
@@ -502,7 +501,7 @@ def test_los_datos_estan_completos_y_los_carga_el_mundo():
     assert len(T.TALLERES) >= 8 and {t["lugar"] for t in T.TALLERES} >= {"taller_chispas", "pintura", "taller_playa", "mf_taller", "sl_taller", "sl_taller2", "vs_taller"}
     for a in T.AVERIAS:
         assert T.herramienta(a["herramienta"]) and (T.pieza(a["pieza"]) or (not a["pieza"] and a["clase"] in ("domicilio", "campo"))), a["id"]   # 1.8.4: a domicilio, sin pieza
-        assert not a["sonido"] or a["sonido"] in sintesis.generar.__globals__ or True
+        assert not a["sonido"] or a["sonido"] in catalogo_sonidos.FICHAS, a["sonido"]
     assert {a["clase"] for a in T.AVERIAS} >= {"pequena", "grande", "chapa", "tractor", "tuneo", "restauracion"}
     assert {c["clase"] for c in T.CLIENTES} == set(T.CLASES_CLIENTE)
     assert d["talleres_mapa"] and d["averias_taller"]

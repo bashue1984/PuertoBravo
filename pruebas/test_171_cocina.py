@@ -8,7 +8,7 @@ import pytest
 
 from juego import ajustes, compra as C, config, domicilio as DO, menus_cocina as MC, menus_juego, mundo as M, rutas, sintesis, sistemas
 from juego.menus import Menu
-from pruebas import fuentes
+from ayudas.menus import cambiar_opcion
 
 
 @pytest.fixture
@@ -1092,7 +1092,7 @@ def test_los_sonidos_nuevos_estan_en_todos_los_packs_y_en_la_guia():
     assert all(n in guia for n in nuevos) and "Casa, cocina y comida" in guia
 
 
-def test_el_manual_las_teclas_y_la_guia_del_editor_cuentan_lo_nuevo():
+def test_el_manual_las_teclas_y_la_guia_del_editor_cuentan_lo_nuevo(robot):
     from juego import ayuda
     manual = open(os.path.join(rutas.DATA, "docs", "manual_es.html"), encoding="utf-8").read()
     for frase in ("Comprar paseando por la tienda", "La despensa y la nevera", "Cocinar en casa", "Salir sin pagar", "caduca", "mano en la cocina", "Tortilla de patatas"):
@@ -1105,4 +1105,4 @@ def test_el_manual_las_teclas_y_la_guia_del_editor_cuentan_lo_nuevo():
     assert "qué llevas en la cesta" in teclas and "Recorriendo una casa" in teclas
     assert any("cesta" in d for _, d in ayuda.TECLAS_RECORRIDO)
     # la opción de la vida realista cuenta que se puede cocinar
-    assert "cocinar" in fuentes.menus_juego().split('si_no("vida_realista"')[1][:900]
+    assert "cocinar" in cambiar_opcion(robot, "vida_realista").ayuda

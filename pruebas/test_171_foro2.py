@@ -50,12 +50,6 @@ def _limpio(p, m, x, y):
     p.personas[:] = []
 
 
-@pytest.fixture
-def datos_de_serie():
-    yield
-    M.cargar_datos()
-
-
 # ------------------------------------------------------------------ A1. salir por carretera
 def test_por_todas_las_salidas_se_sale_en_vehiculo_llegando_por_cualquier_lado(robot):
     """El piloto te lleva hasta cada salida del mundo desde varios lados; al llegar se dice qué hacer, Intro abre el
@@ -787,7 +781,7 @@ def test_toda_mision_con_vehiculo_lo_avisa_antes_de_aceptarla(robot):
     p.j.x, p.j.y = l.x, l.y                                      # llegas andando a su puerta
     robot.frames(15)
     aviso = next(t for t in robot.app.voz.registro if "Misión disponible: Entrega urgente" in t)
-    assert "Te dejan un vehículo, Furgoneta de reparto, pero puedes hacerla con el tuyo" in aviso and aviso.endswith("Pulsa Intro para empezarla.")
+    assert "Te dejan un vehículo, Furgoneta de reparto, pero puedes hacerla con el tuyo" in aviso and aviso.endswith("Pulsa Intro para elegir si la haces o solo entras.")   # con la opción de serie, «preguntar»
 
 
 # ------------------------------------------------------------------ C10. buscar pelea con una banda, sin conquistar

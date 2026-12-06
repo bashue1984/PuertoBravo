@@ -11,7 +11,7 @@ import pytest
 from juego import catalogo_sonidos, faenas as F, menus_juego, menus_trabajos_mundo as MT, mundo as M, rutas, sintesis, trabajos_mundo as TM
 from juego.entidades import Jugador
 from juego.menus import Menu
-from pruebas import fuentes
+from ayudas.menus import cambiar_opcion
 
 NUEVOS = ("jaula_mina", "galeria_mina", "perforadora", "pico_roca", "vagoneta", "crujido_entibado", "alarma_grisu", "derrumbe", "palada_mineral",
           "surco_tierra", "linde_aviso", "varear", "aceitunas_manta", "tijera_vendimia", "saco_cargar", "hojas_rama", "riego",
@@ -298,7 +298,8 @@ def test_el_contrato_de_la_mina_cuenta_cada_turno(robot):
 
 def test_el_turno_que_no_llega_y_la_espera(robot):
     p = _partida(robot)
-    assert p.mina_espera(TM.TURNOS[0]) is not None or True
+    p.reloj = 12 * 60.0                                   # a mediodía, el turno de las seis ni se espera ni se alcanza
+    assert p.mina_espera(TM.TURNOS[0]) is None
     p.reloj = 3 * 60.0
     assert p.mina_espera(TM.TURNOS[0]) == 180
     p.reloj = 6 * 60 + 30.0
@@ -515,6 +516,7 @@ def test_la_terminal_tiene_su_horario_y_el_ultimo_sale_a_medianoche(robot):
 
 def test_de_pasajero_a_isla_tortuga_y_vuelta(robot):
     p = _partida(robot)
+    p.cfg["viajes_trayecto"] = False             # llegar al momento: la travesía por partes se juega en la prueba de abajo
     l = _ir(robot, p, "ferry", 11 * 60 + 50)
     p.j.dinero = 100
     _entrar(robot, p, l)
@@ -529,27 +531,23 @@ def test_de_pasajero_a_isla_tortuga_y_vuelta(robot):
 
 def test_la_travesia_de_pasajero_se_vive_por_partes(robot):
     p = _partida(robot)
-    robot.app.viajes_en_pruebas = True
-    try:
-        _ir(robot, p, "ferry", 7 * 60 + 55)
-        p.j.dinero = 100
-        MT.travesia(p, _linea(), "ida")
-        c = robot.app.pila[-1]
-        assert isinstance(c, MT.Travesia)
-        for _ in range(60):
-            cima = robot.app.pila[-1]
-            if isinstance(cima, Menu):
-                _elegir(robot, "Tomar un café")
-                continue
-            if cima is p:
-                break
-            robot.tecla(pygame.K_RETURN)
-            robot.frames(1)
-        assert p.mundo.id == "isla_tortuga" and p.j.dinero == 100 - TM.AJ.entero("ferry_cafe")
-        dicho = robot.dicho()
-        assert "bienvenida a bordo del Ciudad de Poniente" in dicho and "cafetería" in dicho and "en breves momentos llegaremos" in dicho
-    finally:
-        robot.app.viajes_en_pruebas = False
+    _ir(robot, p, "ferry", 7 * 60 + 55)
+    p.j.dinero = 100
+    MT.travesia(p, _linea(), "ida")
+    c = robot.app.pila[-1]
+    assert isinstance(c, MT.Travesia)
+    for _ in range(60):
+        cima = robot.app.pila[-1]
+        if isinstance(cima, Menu):
+            _elegir(robot, "Tomar un café")
+            continue
+        if cima is p:
+            break
+        robot.tecla(pygame.K_RETURN)
+        robot.frames(1)
+    assert p.mundo.id == "isla_tortuga" and p.j.dinero == 100 - TM.AJ.entero("ferry_cafe")
+    dicho = robot.dicho()
+    assert "bienvenida a bordo del Ciudad de Poniente" in dicho and "cafetería" in dicho and "en breves momentos llegaremos" in dicho
 
 
 def test_de_marinero_las_voces_del_contramaestre(robot):
@@ -664,8 +662,8 @@ def test_con_la_opcion_apagada_son_lo_que_eran(robot):
     assert robot.app.pila[-1] is p and "El último barco sale a medianoche" in robot.dicho()
     from juego import config
     assert config.POR_DEFECTO["trabajos_mundo"] is True
-    fuente = fuentes.menus_juego()
-    assert 'si_no("trabajos_mundo", tr("Trabajos de la mina, el campo y el ferry")' in fuente
+    r = cambiar_opcion(robot, "trabajos_mundo")
+    assert r.texto_antes.startswith("Trabajos de la mina, el campo y el ferry") and r.antes is False and r.despues is True
 
 
 def test_la_partida_guarda_los_oficios_y_una_anterior_carga_sin_nada(robot):

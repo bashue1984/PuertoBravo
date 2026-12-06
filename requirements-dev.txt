@@ -1,0 +1,7 @@
+# Lo de requirements.txt y, además, lo que hace falta para compilar (cx_Freeze) y para las pruebas (pytest, ruff,
+# coverage). Es lo que instala entorno.bat. Para jugar desde el código basta con requirements.txt.
+-r requirements.txt
+cx_Freeze==8.7.4
+pytest==9.2.0
+ruff==0.15.15
+coverage==7.18.0

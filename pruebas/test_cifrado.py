@@ -55,7 +55,8 @@ def test_el_juego_carga_los_datos_protegidos(tmp_path, monkeypatch):
     protegido = mundo.cargar_datos()
     assert not protegido["errores_mods"]
     assert [m["id"] for m in protegido["misiones"]] == [m["id"] for m in normal["misiones"]]
-    assert len(protegido["vehiculos"]) == len(normal["vehiculos"]) and set(protegido["mapas"]) == set(normal["mapas"]) if isinstance(normal.get("mapas"), dict) else True
+    assert len(protegido["vehiculos"]) == len(normal["vehiculos"]) and [m["id"] for m in protegido["mapas"]] == [m["id"] for m in normal["mapas"]]
+    assert len(normal["mapas"]) > 1 and protegido["mapas"] == normal["mapas"]
     # en el juego compilado, un mod escrito a mano no se carga: se pide abrirlo con el editor
     with open(os.path.join(copia, "mods", "a_mano.json"), "w", encoding="utf-8") as f:
         json.dump({"comidas": [{"nombre": "Pan con trampa", "precio": 1, "salud": 999}]}, f)

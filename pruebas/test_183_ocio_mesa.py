@@ -11,7 +11,7 @@ from juego import ajedrez as A
 from juego import config, guardar_escaso as G, karaoke as K, mesa_reglas as R, ocio_mesa as OM, parchis as PA, torneos as T
 from juego import opciones_dep as dep
 from juego.menus import Menu
-from pruebas import fuentes
+from ayudas.menus import cambiar_opciones
 
 
 def _partida(robot, genero="h", **opciones):
@@ -41,15 +41,13 @@ OPCIONES = {"mesa_brisca": True, "mesa_tute": True, "mesa_mus": True, "mesa_parc
             "mesa_apuestas": True, "mus_senas": True, "karaoke": True, "torneos": "normal", "modo_guardar": "libre"}
 
 
-def test_las_opciones_nuevas():
+def test_las_opciones_nuevas(robot):
     for k, v in OPCIONES.items():
         assert config.POR_DEFECTO[k] == v and k in dep.FOTO, k
     assert config.OPCIONES["mesa_dificultad"] == ["rival", "facil", "normal", "dificil"]
     assert config.OPCIONES["torneos"] == ["normal", "pocos", "muchos", "no"]
     assert config.OPCIONES["modo_guardar"] == ["libre", "casa", "casa_sitios"]
-    fuente = fuentes.menus_juego()
-    for k in OPCIONES:
-        assert f'("{k}"' in fuente, k
+    cambiar_opciones(robot, list(OPCIONES))
 
 
 # ====================================================================== brisca y tute

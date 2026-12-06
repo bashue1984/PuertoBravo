@@ -11,7 +11,15 @@ echo ============================================================
 echo.
 if not exist ".venv\Scripts\python.exe" (
     echo No existe el entorno. Ejecuta primero entorno.bat
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
+    exit /b 1
+)
+
+echo Comprobando Python y numpy...
+".venv\Scripts\python.exe" herramientas\comprobar_entorno.py
+if errorlevel 1 (
+    echo ERROR: el entorno no sirve para compilar. Revisa los mensajes de arriba.
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 
@@ -32,7 +40,7 @@ echo Generando los sonidos, la musica y la documentacion que falten en data...
 ".venv\Scripts\python.exe" herramientas\generar_datos.py
 if errorlevel 1 (
     echo ERROR: no se pudieron generar los datos.
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 
@@ -41,7 +49,7 @@ echo Poniendo al dia los idiomas: cada texto nuevo del juego tiene que estar tra
 ".venv\Scripts\python.exe" herramientas\i18n\fusionar.py --instalar --estricto
 if errorlevel 1 (
     echo ERROR: hay textos sin traducir al ingles. Estan en traduccion\en\pendientes: traducelos en traduccion\en\hechos y vuelve a compilar.
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 rem Los demas idiomas (vietnamita...): su catalogo, al dia con lo traducido. Lo que aun no lo esta sale en espanol y queda
@@ -57,7 +65,7 @@ echo Poniendo al dia la guia del servidor con sus opciones y sus ordenes...
 ".venv\Scripts\python.exe" herramientas\preparar_carpeta_servidor.py --guia
 if errorlevel 1 (
     echo ERROR: no se pudo poner al dia la guia del servidor.
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 echo Limpiando la compilacion anterior...
@@ -69,7 +77,7 @@ echo Compilando el juego, el editor de mods y el servidor con cx_Freeze. Tarda u
 if errorlevel 1 (
     echo.
     echo ERROR: la compilacion ha fallado. Revisa los mensajes de arriba.
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 
@@ -89,7 +97,7 @@ rem El generador de voces para los personajes hechos por el jugador: el modelo P
 if not errorlevel 1 ".venv\Scripts\python.exe" herramientas\preparar_phonon.py --idioma en
 if errorlevel 1 (
     echo ERROR: falta el modelo del generador de voces. Mira herramientas\preparar_phonon.py
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 xcopy /e /i /y /q "data\phonon" "%D%\data\phonon" >nul
@@ -117,6 +125,8 @@ if exist "data\mods\bahia_del_ocaso.json" copy /y "data\mods\bahia_del_ocaso.jso
 if exist "data\mods\el_diablo.json" copy /y "data\mods\el_diablo.json" "%D%\data\mods" >nul
 if exist "data\mods\rocaviva.json" copy /y "data\mods\rocaviva.json" "%D%\data\mods" >nul
 if exist "data\mods\new_calder.json" copy /y "data\mods\new_calder.json" "%D%\data\mods" >nul
+rem La version de los LEEME sale de juego\__init__.py (VERSION)
+".venv\Scripts\python.exe" herramientas\poner_version.py
 if exist "LEEME.txt" copy /y "LEEME.txt" "%D%\LEEME.txt" >nul
 rem En cada idioma, su LEEME con nombre que se entienda en ese idioma: README_en.txt, README_vi.txt...
 if exist "README_*.txt" copy /y "README_*.txt" "%D%" >nul
@@ -125,7 +135,7 @@ echo Preparando la carpeta del servidor: lanzadores, guia, ejemplo de configurac
 ".venv\Scripts\python.exe" herramientas\preparar_carpeta_servidor.py "%D%"
 if errorlevel 1 (
     echo ERROR: la carpeta del servidor no ha quedado completa. Revisa los mensajes de arriba.
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 
@@ -135,7 +145,7 @@ echo Protegiendo los datos del juego y los mods...
 ".venv\Scripts\python.exe" herramientas\cifrar_datos.py "%D%\data"
 if errorlevel 1 (
     echo ERROR: no se pudieron proteger los datos.
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 
@@ -149,7 +159,7 @@ echo Poniendo la biblioteca para procesadores antiguos...
 ".venv\Scripts\python.exe" herramientas\poner_numpy_antiguo.py "%D%"
 if errorlevel 1 (
     echo ERROR: falta la biblioteca para procesadores antiguos. Ejecuta herramientas\compilar_numpy_antiguo.bat
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 
@@ -159,7 +169,7 @@ echo Comprobando que la compilacion esta limpia...
 ".venv\Scripts\python.exe" herramientas\comprobar_limpio.py "%D%"
 if errorlevel 1 (
     echo ERROR: la compilacion contiene datos personales o le falta algo. Revisa los mensajes de arriba.
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 
@@ -179,5 +189,5 @@ echo Para publicarla como actualizacion, ejecuta publicar.bat
 echo Los datos del juego y los mods van protegidos: no se pueden editar con un editor de texto.
 echo Tus partidas y opciones siguen en la carpeta data del proyecto, no en la compilacion.
 echo.
-pause
+if not defined PUERTOBRAVO_SIN_PAUSA pause
 endlocal

@@ -8,6 +8,7 @@ import os
 import pygame
 import pytest
 
+import ayudas
 from juego import catalogo_sonidos, defensa as D, enlinea, menus_juego, mundo as M, rutas, sintesis
 from juego.entidades import Persona
 from juego.menus import Menu
@@ -27,14 +28,7 @@ def aj():
 
 
 def _partida(robot, **opciones):
-    p = robot.nueva_partida()
-    for k, v in dict(dict(sucesos=False, patrullas_calle=False, ambulancias=False, charla_peatones="nada", punteria="completa"), **opciones).items():
-        p.cfg[k] = v
-    p.t_evento = 1e9
-    for v in [v for v in p.vehiculos if v is not p.j.veh]:
-        p.quitar_vehiculo(v)
-    p.personas = []
-    p.t_poblar = 1e9
+    p = ayudas.partida(robot, **dict(dict(punteria="completa"), **opciones))
     p.armas_d[GAS]["precision"] = 1.0                        # que el chorro dé siempre: el fallo se prueba aparte
     return p
 

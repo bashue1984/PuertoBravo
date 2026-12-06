@@ -125,7 +125,7 @@ def _a_formato_3(d):
     d.setdefault("fallos", {})
     d.setdefault("decisiones", {})
     d.setdefault("saltadas", [])
-    j = d.setdefault("jugador", {})
+    j = d["jugador"] = dict(d.get("jugador") or {})        # una copia: la conversión no cambia lo leído del disco
     j.setdefault("rep_bandas", {})
     return d
 
@@ -711,7 +711,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         from . import i18n
         jug = d.get("jugador", {})
         if isinstance(jug, dict):              # guardada en otro idioma: lo que se guarda por nombre, al de ahora
-            d["jugador"] = i18n.al_idioma_de_ahora(jug, respetar=("nombre", "apellido", "dicho", "semilla", "invitacion", "ultimo_plan_propuesto", "contacto"))
+            d["jugador"] = i18n.al_idioma_de_ahora(jug, respetar=("nombre", "apellido", "dicho", "semilla", "invitacion", "ultimo_plan_propuesto", "contacto", "banda_paga"))
         self.j.de_dict(d.get("jugador", {}))
         for r in (self.j.relaciones.values() if isinstance(self.j.relaciones, dict) else ()):
             if isinstance(r, dict):                              # una partida de antes de la 1.7.7: sin invitaciones ni contactos

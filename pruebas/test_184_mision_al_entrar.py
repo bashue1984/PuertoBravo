@@ -1,6 +1,6 @@
 """Al entrar en un sitio con una misión (1.8.4, foro): «que te pregunte si quieres hacerla o entrar». Opción
 mision_al_entrar: preguntar (de serie), directa (como antes) o marcada (solo la que marques en el móvil). La primera misión
-del juego y las obligatorias empiezan siempre; en las pruebas automáticas, directa, como antes."""
+del juego y las obligatorias empiezan siempre. Las pruebas automáticas van con la opción de serie, como el jugador."""
 import pygame
 import pytest
 
@@ -12,7 +12,6 @@ from juego.menus import Menu
 
 def _partida(robot):
     p = robot.nueva_partida()
-    robot.app.mision_al_entrar_en_pruebas = True
     p.t_evento = 1e9
     return p
 
@@ -37,10 +36,12 @@ def test_la_opcion():
     assert "mision_al_entrar" in dep.FOTO
 
 
-def test_en_pruebas_arranca_directa(robot):
+def test_en_pruebas_va_la_opcion_de_serie(robot):
     p = robot.nueva_partida()
-    assert MAE.modo(p) == "directa"                              # el robot de misiones, como antes
-    robot.app.mision_al_entrar_en_pruebas = True
+    assert MAE.modo(p) == "preguntar"                            # las pruebas, como el jugador
+    p.cfg["mision_al_entrar"] = "directa"
+    assert MAE.modo(p) == "directa"
+    p.cfg["mision_al_entrar"] = "otra cosa"
     assert MAE.modo(p) == "preguntar"
 
 

@@ -7,14 +7,7 @@ casa de su garaje o a su localidad, el destino se quita al traértelo.
 """
 import pygame
 
-from juego.menus import Menu
-
-
-def _elegir(robot, empieza):
-    m = robot.app.pila[-1]
-    assert isinstance(m, Menu), m
-    m.i = next(k for k, o in enumerate(m.opciones) if o.texto.startswith(empieza))
-    robot.tecla(pygame.K_RETURN)
+from ayudas import elegir
 
 
 def _lejos_de(p, v, metros=300.0):
@@ -31,9 +24,9 @@ def test_marcado_desde_el_movil_y_traido_el_piloto_no_arranca(robot):
     p.cancelar_gps()                                          # sin la primera misión marcada: el coche sería un desvío de ella
     antes = (v.x, v.y)
     robot.tecla(pygame.K_m)
-    _elegir(robot, "Mis vehículos")
-    _elegir(robot, "Brisa de prueba")
-    _elegir(robot, "Marcarlo en el GPS")
+    elegir(robot, "Mis vehículos")
+    elegir(robot, "Brisa de prueba")
+    elegir(robot, "Marcarlo en el GPS")
     assert p.gps and p.gps.get("cosa") is v
     p.j.dinero = 1000
     assert p.traer_mi_vehiculo(v) is v
@@ -79,9 +72,9 @@ def test_con_una_mision_marcada_al_subir_vuelve_a_ella_y_no_al_sitio_de_antes(ro
     _lejos_de(p, v)
     antes = (v.x, v.y)
     robot.tecla(pygame.K_m)
-    _elegir(robot, "Mis vehículos")
-    _elegir(robot, "Brisa de prueba")
-    _elegir(robot, "Marcarlo en el GPS")
+    elegir(robot, "Mis vehículos")
+    elegir(robot, "Brisa de prueba")
+    elegir(robot, "Marcarlo en el GPS")
     assert p.gps.get("cosa") is v and p.gps["anterior"]["nombre"] == mision
     p.j.dinero = 1000
     assert p.traer_mi_vehiculo(v) is v

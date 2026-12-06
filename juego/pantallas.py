@@ -603,12 +603,12 @@ class LineaTranvia:
 
 def con_trayecto(app):
     """¿Se hace el trayecto o se llega al momento?"""
-    return bool(app.cfg["viajes_trayecto"]) and (not app.pruebas or getattr(app, "viajes_en_pruebas", False))
+    return bool(app.cfg["viajes_trayecto"])
 
 
 def viajar(app, segundos, al_llegar, autobus=False, destino="", vuelo=False, medio=None):
     """Hace el trayecto si el jugador lo quiere; si no, llega al momento, como antes."""
-    if not app.cfg["viajes_trayecto"] or (app.pruebas and not getattr(app, "viajes_en_pruebas", False)):
+    if not app.cfg["viajes_trayecto"]:
         al_llegar()
         return
     app.abrir(Viaje(app, segundos, al_llegar, autobus, destino, vuelo, medio))

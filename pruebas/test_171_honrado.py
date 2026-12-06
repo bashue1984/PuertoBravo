@@ -913,7 +913,7 @@ def test_inspecciones_limpias_y_con_tapadera_pagar_sobornar_o_abogado(robot, mon
     _dias(robot)
     negro = 1000 * (1 - AJ("negro_decae") / 100.0) - AJ("tapadera_capacidad")
     assert round(h["negro"], 2) == round(negro, 2) and j.stats["blanqueado"] == 400
-    assert j.dinero + j.banco == dinero + p.ingreso_negocio(l) - int(400 * 0.15) - 0 or True
+    assert j.dinero + j.banco == dinero + p.ingreso_negocio(l) - int(400 * 0.15) - 0
     # una inspección con la tapadera puesta: asunto pendiente, con tres salidas
     h["inspeccion"] = p.dia + 1
     n = _marca(robot)
@@ -1305,7 +1305,7 @@ def test_la_doble_vida_se_va_sabiendo_y_puede_acabar_en_el_periodico(robot, monk
     assert h["sospecha"] == 0                                                 # la discreción protege
     p.delito(5, "prueba", siempre=True)
     assert h["sospecha"] == 5 * AJ("sospecha_delito")
-    assert "hay quien se hace preguntas" not in p.hon_doble_txt() or True
+    assert "hay quien se hace preguntas" in p.hon_doble_txt()
     # una detención la dispara, y al pasar de cuarenta corre el rumor
     j.estrellas = 3
     n = _marca(robot)
@@ -1953,7 +1953,7 @@ def test_los_sonidos_nuevos_estan_en_las_cinco_carpetas_con_su_grupo_y_su_descri
     aprender = {x[0] for x in ayuda.SONIDOS}
     guia = open(rutas.data("docs", "cambiar_sonidos_es.html"), encoding="utf-8").read()
     for n in nuevos:
-        assert 0.5 < len(S[n]) / sintesis.SR < 2.0 and grupo[n] == "Misiones, trabajo, reputación y ánimo" and n in aprender and cat.DESCRIPCIONES[n] if hasattr(cat, "DESCRIPCIONES") else True
+        assert 0.5 < len(S[n]) / sintesis.SR < 2.0 and grupo[n] == "Misiones, trabajo, reputación y ánimo" and n in aprender and cat.DESCRIPCIONES[n]
         assert f"<code>{n}</code>" in guia
 
 
@@ -2241,17 +2241,15 @@ class _Vida:
         return fin
 
 
-@pytest.fixture(scope="module")
-def simulaciones():
-    return {}
+def _simular(robot, perfil):
+    random.seed(1715)
+    v = _Vida(robot, perfil)
+    return v, v.correr(60)
 
 
 @pytest.mark.parametrize("perfil", ["honrado", "delincuente", "doble"])
-def test_simulacion_de_sesenta_dias(robot, simulaciones, perfil):
-    random.seed(1715)
-    v = _Vida(robot, perfil)
-    fin = v.correr(60)
-    simulaciones[perfil] = fin
+def test_simulacion_de_sesenta_dias(robot, perfil):
+    v, fin = _simular(robot, perfil)
     print(f"\n=== {perfil}, 60 días, nivel suave ===")
     print("  cada quince días:", json.dumps(v.curva, ensure_ascii=False))
     print("  al final:", json.dumps(fin, ensure_ascii=False))
@@ -2271,10 +2269,11 @@ def test_simulacion_de_sesenta_dias(robot, simulaciones, perfil):
         assert fin["prestigio"] >= 40 and fin["fama"] >= 20 and fin["negocios"] == 1
 
 
-def test_los_tres_caminos_son_viables_y_distintos(simulaciones):
-    if len(simulaciones) < 3:
-        pytest.skip("hacen falta las tres simulaciones en la misma pasada")
-    h, d, b = simulaciones["honrado"], simulaciones["delincuente"], simulaciones["doble"]
+def test_los_tres_caminos_son_viables_y_distintos(mas_juegos):
+    """Las tres simulaciones, aquí mismo y cada una con su juego: la prueba no depende de que las de arriba hayan pasado
+    antes en el mismo proceso."""
+    fines = {perfil: _simular(mas_juegos(), perfil)[1] for perfil in ("honrado", "delincuente", "doble")}
+    h, d, b = fines["honrado"], fines["delincuente"], fines["doble"]
     assert d["ganado"] > h["ganado"] * 1.5                                    # el delito sigue siendo el dinero rápido...
     assert d["condenas"] > 0 and h["condenas"] == 0                           # ...y el arriesgado
     assert h["prestigio"] > b["prestigio"] > d["prestigio"] and d["fama"] > b["fama"] > h["fama"]

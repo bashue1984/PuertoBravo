@@ -295,7 +295,7 @@ def test_saltar_desde_la_torre_abrir_y_tomar_tierra_en_la_diana(robot):
     torre = p.lugares["torre"]
     p.j.x, p.j.y = p.mundo.punto_libre(torre.x, torre.y)
     from juego import menus_juego as mj
-    mj.interactuar_lugar(p, torre) if hasattr(mj, "interactuar_lugar") else p.interactuar()
+    p.interactuar()
     m = robot.app.pila[-1]
     op = next(o for o in m.opciones if o.texto.startswith("Subir a lo alto"))
     op.accion()
@@ -331,7 +331,6 @@ def test_si_no_lo_abres_se_abre_solo_con_toma_dura(robot):
 
 
 def test_saltar_de_un_helicoptero_en_apuros(robot):
-    robot.app.vuelo_en_pruebas = True
     p = _partida(robot)
     p.cfg["vuelo_real"] = True
     v = _coche(robot, p, modelo="helicoptero")
@@ -352,7 +351,6 @@ def test_saltar_de_un_helicoptero_en_apuros(robot):
 
 # ====================================================================== retos de las escuelas
 def test_reto_de_vuelo_bajo_el_puente_con_medalla(robot):
-    robot.app.vuelo_en_pruebas = True
     p = _partida(robot)
     p.cfg["vuelo_real"] = True
     r = next(x for x in escuelas.RETOS if x["id"] == "reto_puente")
@@ -386,7 +384,6 @@ def test_reto_de_vuelo_bajo_el_puente_con_medalla(robot):
 
 
 def test_reto_de_vuelo_contra_el_puente(robot):
-    robot.app.vuelo_en_pruebas = True
     p = _partida(robot)
     p.cfg["vuelo_real"] = True
     r = next(x for x in escuelas.RETOS if x["id"] == "reto_puente")
@@ -435,7 +432,6 @@ def test_los_retos_salen_en_los_campos_y_embarcaderos(robot):
 
 # ====================================================================== carreras aéreas
 def test_carrera_aerea_pide_la_altura_de_cada_punto(robot):
-    robot.app.vuelo_en_pruebas = True
     p = _partida(robot)
     p.cfg["vuelo_real"] = True
     campo = p.lugares["helipuerto_pb"]

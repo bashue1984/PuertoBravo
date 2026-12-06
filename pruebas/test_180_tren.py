@@ -199,7 +199,7 @@ def test_sonidos_nuevos_en_todos_los_packs():
     S = sintesis.generar()
     for n in NUEVOS:
         assert n in S, n
-        assert os.path.exists(os.path.join(rutas.SONIDOS, "por_defecto", n + ".flac")) if os.path.isdir(os.path.join(rutas.SONIDOS, "por_defecto")) else True
+        assert os.path.exists(os.path.join(rutas.SONIDOS, n + ".flac")), n
         assert os.path.exists(os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack", n + ".flac")), n
         assert catalogo_sonidos.describir(n) != "Sonido del juego.", n
     assert sintesis.es_bucle("motor_locomotora") and sintesis.es_bucle("freno_tren") and sintesis.es_bucle("paso_nivel")
@@ -625,7 +625,7 @@ def test_paso_a_nivel_con_y_sin_bocina(robot, datos_de_serie):
         if c.R["pasos"][1]["pasado"]:
             break
     assert c.R["pasos"][1]["pasado"] and c.multas == AJ("multa_paso") and "la ermita" in robot.dicho() and "bocina" in robot.dicho()
-    assert c.paso_c is not None or True
+    assert c.paso_c is not None
 
 
 def test_frenazo_brusco_y_exceso_de_velocidad(robot, datos_de_serie):
@@ -856,10 +856,7 @@ def test_partida_vieja_carga_y_guarda_con_lo_nuevo(robot, datos_de_serie):
     from juego.partida import Partida
     p = _partida(robot)
     p.j.stats["trenes_conducidos"] = 3
-    d = p.a_dict() if hasattr(p, "a_dict") else None
-    if d is None:
-        pytest.skip("la partida no se serializa así")
-    d = json.loads(json.dumps(d))
+    d = json.loads(json.dumps(p.a_dict()))
     d["jugador"]["stats"].pop("trenes_conducidos", None)
     p2 = Partida(robot.app, d)
     assert p2.j.stats.get("trenes_conducidos", 0) == 0

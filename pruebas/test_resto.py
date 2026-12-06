@@ -251,10 +251,14 @@ def test_eco_segun_el_lugar_y_altura(robot):
     v = p.crear_vehiculo("helicoptero", p.j.x, p.j.y, 0, None)
     p._subir(v, False, callar=True)
     robot.frames(3)
+    assert mez.altura == 0.0                                                  # con el vuelo real (de serie), en tierra aún no
+    p.vuelo_prep(v)
+    v.fase, v.alt = "vuelo", 60.0
+    robot.frames(3)
     assert mez.altura > 0                                                     # volando, el mundo suena por debajo
     c = mez.sonar("claxon", xy=(p.j.x + 5, p.j.y))
     assert c.alto == 0.0 and c.eco is False
-    assert "eco_lugares" in robot.app.cfg.datos if hasattr(robot.app.cfg, "datos") else robot.app.cfg["eco_lugares"] is True
+    assert robot.app.cfg["eco_lugares"] is True
 
 
 def test_misiones_nuevas_bien_formadas(robot):

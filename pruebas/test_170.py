@@ -56,11 +56,11 @@ def test_el_vehiculo_espera_en_la_localidad_donde_lo_dejaste(robot):
     robot.app.voz.registro.clear()
     p.localizar_vehiculo()
     assert p.mapas[origen].nombre in robot.dicho()
-    d = p.a_dict() if hasattr(p, "a_dict") else None
+    d = p.a_dict()
     p.cambiar_mapa(origen, v.x + 20, v.y)
     u = p.tu_vehiculo()
     assert u is not None and u.nombre == nombre and p.veh_fuera is None
-    assert d is None or d.get("veh_fuera", {}).get("mapa") == origen
+    assert d["veh_fuera"]["mapa"] == origen
 
 
 # ------------------------------------------------------------------ teclas
@@ -163,7 +163,7 @@ def test_velada_de_artes_marciales_mixtas(robot):
     assert ms and ms["def"]["id"] == "mma" and len(ms["def"]["pasos"]) == 3
     saludes = [paso["enemigos"][0]["salud"] for paso in ms["def"]["pasos"]]
     assert saludes == sorted(saludes) and saludes[0] < saludes[2] and p.j.arma == "punos"
-    p.abandonar_mision() if hasattr(p, "abandonar_mision") else None
+    p.abandonar_mision()
 
 
 def test_complementos_y_ropa_con_refuerzos(robot):
@@ -321,11 +321,22 @@ def test_el_piloto_da_media_vuelta_solo(robot):
     p.cfg["piloto_gps"] = False
 
 
-def test_media_vuelta_dice_la_tecla():
-    import inspect
-
-    from juego import partida
-    assert "Da media vuelta: frena y pulsa U. " in inspect.getsource(partida)
+def test_media_vuelta_dice_la_tecla(robot):
+    p = robot.nueva_partida()
+    p.cfg["piloto_gps"] = False
+    v = _coche(p)
+    v.x, v.y = 3 * M.B + 40.0, p.mundo.carril("H", 3, 1)
+    v.dir, v.rumbo, v.vel = 1, 90.0, 4.0
+    p.j.x, p.j.y = v.x, v.y
+    p.fijar_gps(2 * M.B + 10.0, 3 * M.B, "atrás")           # el destino queda a la espalda
+    _clave, texto = p._instruccion()
+    assert texto.startswith("Da media vuelta: frena y pulsa U. "), texto
+    # si conduce el piloto, la media vuelta la da él: no te pide que frenes
+    p.cfg["piloto_gps"] = True
+    p.cfg["conduccion"] = "asistida"
+    assert p.piloto_completo()
+    assert "frena y pulsa U" not in p._instruccion()[1]
+    p.cfg["piloto_gps"] = False
 
 
 # ------------------------------------------------------------------ Mi música

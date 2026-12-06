@@ -23,7 +23,7 @@ Este documento tiene cuatro partes, y al final los colaboradores y la licencia:
 
 Quiero ser sincero con quien llegue hasta aquí: como desarrollador, el sonido no es lo mío. Por falta de tiempo y de conocimientos, los sonidos del juego son, en su mayoría, generados por el propio programa o recogidos de páginas web de grabaciones libres de derechos. Sé que no están a la altura, y que en un audiojuego el sonido lo es casi todo: con sonidos buenos, elegidos por gente que entiende de esto y que conoce el juego, Puerto Bravo ganaría muchísimo.
 
-Hoy el juego tiene 549 sonidos. Además de los de serie vienen cuatro packs (Realista, Alternativo, Retro y Envolvente), y dos más se descargan como componentes desde el propio juego: Genny, todo sintetizado, y Modelado físico, un pack extendido calculado por modelado físico.
+Hoy el juego tiene 806 sonidos. Además de los de serie vienen cuatro packs (Realista, Alternativo, Retro y Envolvente), y dos más se descargan como componentes desde el propio juego: Genny, todo sintetizado, y Modelado físico, un pack extendido calculado por modelado físico.
 
 Por eso estoy abierto a cualquier colaboración con packs de sonidos, completos o de unos pocos sonidos. Si te animas:
 
@@ -123,7 +123,7 @@ El juego se actualiza desde sus propias opciones. Puedes elegir de dónde: el se
 ### Requisitos
 
 - Windows 10 u 11.
-- Python 3.13 o superior. Se desarrolla con Python 3.15.
+- Python 3.15 (la misma versión en `entorno.bat`, `compilar.bat` y `pyproject.toml`).
 
 ### Primeros pasos
 
@@ -141,7 +141,7 @@ compilar.bat        :: genera dist\PuertoBravo, portable y listo para repartir
 publicar.bat        :: comprime, firma y publica la versión compilada
 ```
 
-Dependencias (`requirements.txt`): pygame-ce, numpy, sounddevice, soundfile, ptts (el motor de Phonon), accessible-output2, wxPython, cx_Freeze y pytest. El modo IA no necesita ningún paquete: habla con los servicios por HTTPS con la biblioteca estándar (`juego/ia.py`), pregunta a cada uno su lista de modelos y elige el de la gama barata.
+Dependencias, con sus versiones fijadas: para jugar, `requirements.txt` (pygame-ce, numpy, sounddevice, soundfile, ptts —el motor de Phonon—, accessible-output2, wxPython y pywin32); para compilar y probar, además, `requirements-dev.txt` (cx_Freeze, pytest, ruff y coverage), que es el que instala `entorno.bat`. El modo IA no necesita ningún paquete: habla con los servicios por HTTPS con la biblioteca estándar (`juego/ia.py`), pregunta a cada uno su lista de modelos y elige el de la gama barata.
 
 El repositorio incluye el audio: los sonidos por defecto y los cuatro packs en `data/sonidos` (el pack Envolvente se monta con `herramientas/crear_pack_envolvente.py`), la música de la radio en `data/radio` y la de ambiente en `data/musica`. Si falta algún sonido por defecto, el juego lo vuelve a generar al arrancar.
 
@@ -183,7 +183,7 @@ Los mods se mezclan encima por identificador: un elemento con un `id` que ya exi
 
 ### Opciones que dependen de otra (1.8.3)
 
-Las opciones de juego van en `juego/config.py` (`POR_DEFECTO` y, si son de varios valores, `OPCIONES`) y se enseñan en `menus_juego.opciones`, cada una en su sección, con su ayuda F1. Si una opción solo tiene efecto según otra, decláralo con `depende=` en su constructor (`si_no`, `lista`, `lista_p`, `lista_c`, `numero`, `vol`); el menú la oculta mientras no tiene efecto, la enseña al momento cuando cambia su madre (diciendo cuántas aparecen o se ocultan) y su valor guardado no se toca:
+Las opciones de juego van en `juego/config.py` (`POR_DEFECTO` y, si son de varios valores, `OPCIONES`) y se enseñan en `opciones()` de `juego/menus_opciones.py`, cada una en su sección, con su ayuda F1. Si una opción solo tiene efecto según otra, decláralo con `depende=` en su constructor (`si_no`, `lista`, `lista_p`, `lista_c`, `numero`, `vol`); el menú la oculta mientras no tiene efecto, la enseña al momento cuando cambia su madre (diciendo cuántas aparecen o se ocultan) y su valor guardado no se toca:
 
 ```python
 si_no("policia_guia", tr("De servicio, guía..."), tr("Ayuda..."), depende="oficio_policia")          # con la madre activada
@@ -567,14 +567,14 @@ Las voces que trae el juego están generadas con Phonon 40m, un modelo de voz de
 
 ## 4. Packs de sonidos y de música
 
-La guía completa, con la descripción y la duración de cada uno de los 549 sonidos, es `data\docs\cambiar_sonidos_es.html` (en inglés, `cambiar_sonidos_en.html`). Resumen:
+La guía completa, con la descripción y la duración de cada uno de los 806 sonidos, es `data\docs\cambiar_sonidos_es.html` (en inglés, `cambiar_sonidos_en.html`). Resumen:
 
 ### Sonidos
 
 - Todos los efectos están en `data\sonidos`, en subcarpetas. `por_defecto` tiene los de serie, un archivo por sonido; si borras alguno, el juego lo vuelve a crear. Cada una de las demás subcarpetas es un pack.
 - El pack se elige dentro del juego, en Opciones, Sonido y música, y se oye al momento.
 - Vienen cuatro packs completos: Realista y Alternativo, con grabaciones reales de dominio público; Retro, con sonido de consola antigua, y Envolvente, para el motor de sonido envolvente. Los cuatro conservan el original en los sonidos de orientación (balizas, tonos, semáforos, radar y sonidos de los lugares), porque de ellos depende moverse por el juego.
-- Un quinto pack, Genny, se instala como componente desde Opciones, Actualizaciones, Componentes: los 549 sonidos, todos sintetizados con [genny](https://github.com/ogomez92/genny), sin grabaciones, siguiendo la lógica del juego (lo bueno sube, lo malo baja y las señales de orientación son cortas y claras). Se monta con `herramientas/pack_genny.py` (`recetas`, `genny render` y `montar`) y su componente está en `componentes_extra/sonidos_genny`.
+- Un quinto pack, Genny, se instala como componente desde Opciones, Actualizaciones, Componentes: los 806 sonidos, todos sintetizados con [genny](https://github.com/ogomez92/genny), sin grabaciones, siguiendo la lógica del juego (lo bueno sube, lo malo baja y las señales de orientación son cortas y claras). Se monta con `herramientas/pack_genny.py` (`recetas`, `genny render` y `montar`) y su componente está en `componentes_extra/sonidos_genny`.
 - Un sexto pack, Modelado físico, también se instala como componente: es un pack extendido (desde la 1.8.3), con todos los sonidos del juego calculados por modelado físico, sin grabaciones, 180 variaciones y los sonidos extendidos (disparos y explosiones de lejos y desde dentro de un local, y pitidos de oídos). Su componente está en `componentes_extra/sonidos_modelado_fisico`; cuando el juego estrena sonidos se rehace con su generador (`--faltan`).
 - Para hacer el tuyo, crea una carpeta en `data\sonidos` y copia dentro tus grabaciones con el nombre exacto del sonido que sustituyen: `claxon.wav`, `paso_acera0.ogg`. Los sonidos del juego están en FLAC, sin pérdida; los tuyos pueden ser WAV, OGG, FLAC o MP3. No hace falta traerlos todos: lo que falte suena con el original.
 - Un archivo `pack.json` opcional da al pack su nombre, autor, licencia y retoques de volumen por sonido.
@@ -598,7 +598,7 @@ Reglas de los packs, con sus pruebas vigilantes en `pruebas/test_171_sonidos.py`
 - Recortes de `crear_packs.py`: además de `dur`, `golpe`, `bucle` y `desde`, admite `entrada` y `fundido` (segundos de fundido al principio y al final, para ruidos continuos que se cortan) y `veces` (la misma toma repetida en esos instantes).
 - `chat_personaje`, `chat_fuera`, `chat_accion` y `espera_servidor` son en todos los packs el sonido de serie: son un código de tonos, no el ruido de una cosa.
 - Los sonidos de orientación de los packs son los de `por_defecto`, byte a byte en lo que importa: la prueba compara las muestras.
-- Los sonidos de serie los genera `sintesis.generar()` con una semilla fija, así que salen siempre iguales; cada grupo de sonidos nuevos lleva su propia semilla para no cambiar los de antes. `VERSION_CACHE` (hoy 42) se sube al añadir o cambiar sonidos: con ella el juego sabe que tiene que volver a generar los que falten y recalcular los niveles de los packs.
+- Los sonidos de serie los genera `sintesis.generar()` con una semilla fija, así que salen siempre iguales; cada grupo de sonidos nuevos lleva su propia semilla para no cambiar los de antes. `VERSION_CACHE` (hoy 63) se sube al añadir o cambiar sonidos: con ella el juego sabe que tiene que volver a generar los que falten y recalcular los niveles de los packs.
 - La clasificación de los sonidos es una sola y está en `juego/catalogo_sonidos.py`: `GRUPOS` (título, consejo para la guía y clave, en el orden en que se enseñan) y `SONIDOS` (por cada grupo, archivo, nombre que se dice y explicación de lo que significa oírlo). De ahí salen, con los mismos grupos, nombres y orden, Aprender los sonidos (`menus_juego.sonidos`), Opciones, Ajustar el volumen de cada sonido (`menus_juego.volumen_sonidos`), la guía de sonidos y la lista para packs (`generar_datos.py`); todos pasan por `catalogo_sonidos.clasificar`, que ordena cada grupo alfabéticamente por el nombre hablado (`orden`: sin tildes y con la eñe tras la ene). Los grupos son 29, por lo que se hace en el juego: orientación y GPS; sonidos de los lugares; moverse a pie y nadar; vehículos y conducción; averías, taller, gasolina y robo de vehículos; barcos, helicópteros, tren, tranvía y avión; tuneo, saltos, paracaídas y buceo; armas, el disparo de cada una; combate, puntería y heridas; policía y emergencias; gente de la calle y animales; casa, cocina y comida; tiendas, dinero y objetos; menús, móvil y avisos del juego; misiones, trabajo, reputación y ánimo; territorios y bandas; jugar en línea y rol; pesca, casino y juegos; iglesias, misa, fiestas y bodas; estadio, universidad y biblioteca; la mina, el campo y el ferry; museos y cementerio; el juicio y la cárcel; el taller del mecánico; tu imagen, la tele, la consola y el móvil; los trucos; ambientes y clima; relaciones, solo con el contenido para adultos; sustancias y trapicheo, solo con el contenido para adultos. Ninguno puede caer en «Otros sonidos», que solo existe para un archivo añadido a mano.
 - `IMPORTANTES` es el orden del grupo «Los más importantes» y el glosario `ayuda.SONIDOS` se deriva de él. `es_orientacion` dice qué sonidos conservan los packs (no depende de los grupos). `buscar` es el buscador de los dos menús (`menus_juego.buscar_sonido`): todas las palabras, en nombre, explicación, grupo o nombre de archivo, sin tildes ni mayúsculas.
 - El volumen por sonido se guarda en `vol_sonidos` por nombre de archivo, así que reclasificar no pierde nada. `packs.factor`, `packs.cambiado` y `packs.restablecer` dan el ajuste que de verdad se aplica, si está cambiado y lo devuelven al de serie; el menú (`MenuVolumenes`) añade Suprimir, la lista «Sonidos cambiados» y restablecer un grupo.

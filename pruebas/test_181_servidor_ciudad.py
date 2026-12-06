@@ -406,8 +406,8 @@ def test_el_trabajo_del_museo_en_un_servidor_de_dia_y_de_noche(robot, banco):
     p.j.reputacion = 999
     p.reloj = 12 * 60.0
     assert not menus_museo.golpe_posible(p, m)
-    if menus_museo.golpe_cumple(p, m):
-        assert any(x.startswith("El Tasador: en un servidor en línea no hay golpe") for x in textos())
+    assert menus_museo.golpe_cumple(p, m)
+    assert any(x.startswith("El Tasador: en un servidor en línea no hay golpe") for x in textos())
     # vender al museo: un encargo que el servidor reconoce
     enviados = []
     original = p.red.enviar

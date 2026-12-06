@@ -4,7 +4,7 @@ import random
 
 import pygame
 import pytest
-from pruebas import fuentes
+from ayudas.menus import textos_del_menu
 
 
 def _al_volante(p, modelo):
@@ -183,7 +183,6 @@ def _helicoptero_sobre_el_tranvia(robot, alt, fase):
     p = robot.nueva_partida()
     p.cfg["sucesos"] = False
     p.cfg["vuelo_real"] = True
-    robot.app.vuelo_en_pruebas = True
     m = p.mundo
     if not p.tranvias:
         transporte.preparar(p)
@@ -217,22 +216,27 @@ def test_en_tierra_el_tranvia_si_choca(robot):
 
 
 def test_el_trafico_no_cuenta_con_un_helicoptero_en_el_aire(robot):
-    import inspect
-    from juego import conduccion
+    from juego import mundo as M
     p = robot.nueva_partida()
     p.cfg["vuelo_real"] = True
-    robot.app.vuelo_en_pruebas = True
     v = _al_volante(p, "helicoptero")
     p.vuelo_prep(v)
     v.fase, v.alt = "vuelo", 60.0
     assert p.en_el_aire()
-    assert "self.en_el_aire()" in inspect.getsource(conduccion.Conduccion._obstaculo)
+    # un coche del tráfico que viene derecho hacia donde estás, a seis metros: con el helicóptero arriba no frena por ti
+    px, py = p.pos()
+    dx, dy = M.DIRS[0]
+    o = p.crear_vehiculo("deportivo", px - 6 * dx, py - 6 * dy, 0, "trafico")
+    p.vehiculos = [v, o]
+    assert not p._obstaculo(o)
+    # posado en la calzada, sí te tiene delante
+    v.fase, v.alt = "tierra", 0.0
+    assert not p.en_el_aire() and p._obstaculo(o)
 
 
 def test_la_w_dice_la_altura_volando(robot):
     p = robot.nueva_partida()
     p.cfg["vuelo_real"] = True
-    robot.app.vuelo_en_pruebas = True
     v = _al_volante(p, "helicoptero")
     p.vuelo_prep(v)
     v.fase, v.alt = "vuelo", 62.0
@@ -450,8 +454,6 @@ def test_opcion_del_cambio_de_marchas(robot):
     assert n == 0
 
 
-def test_opcion_del_cambio_de_marchas_en_el_menu():
-    import inspect
-    from juego import menus_juego as mj
-    fuente = fuentes.menus_juego()
-    assert "Cambio de marchas al acelerar" in fuente and "No es que algo vaya mal" in fuente
+def test_opcion_del_cambio_de_marchas_en_el_menu(robot):
+    textos = textos_del_menu(robot)
+    assert "Cambio de marchas al acelerar" in textos and "No es que algo vaya mal" in textos

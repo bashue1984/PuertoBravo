@@ -172,7 +172,7 @@ def test_formularios_accesibles_con_teclado(wxapp, cat):
         dlg = DialogoFormulario(marco, esq, datos, cat, m)
         problemas = [p for p in revisar_teclado(dlg) if not p.aviso]
         assert not problemas, (esq, datos.get("tipo"), informe(problemas))
-        assert dlg._recoger(False) is None or True
+        assert dlg._recoger(False) is None
         dlg.Destroy()
     dlg = DialogoLista(marco, "Pasos", "paso", m.secciones["misiones"][0]["pasos"], cat, m)
     problemas = [p for p in revisar_teclado(dlg) if not p.aviso]

@@ -26,6 +26,7 @@ import math
 import random
 
 from .ajustes import Ajustes
+from .menus import Dialogo, Menu, Opcion
 
 DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
 
@@ -535,7 +536,6 @@ def iniciar_cita(p, pers, act, lugar=None, al_confirmar=None):
         if al_confirmar is None:
             return vivir_cita(p, pers, act, lugar)
         return vivir_cita(p, pers, act, lugar, al_confirmar=al_confirmar)
-    from .menus import Menu, Opcion
     app = p.app
     nombre = pers["nombre"]
     precio = int(act.get("precio", 0) or 0)
@@ -584,7 +584,6 @@ def vivir_cita(p, pers, act, lugar=None, cobrar=True, al_confirmar=None, solo_de
     """El plan pasa de verdad: se paga, pasa el tiempo, os acerca y se cuenta en escenas. False si no se pudo pagar.
     `al_confirmar`, si lo hay, se llama justo después de pagar, antes de que pase nada (las citas interactivas).
     `previo`, lo que se dice antes, en el mismo diálogo (cómo acabó el partido, si la cita era ir al fútbol)."""
-    from .menus import Dialogo
     pid = pers["id"]
     r = p.relacion(pid)
     if cobrar and act.get("precio") and not p.pagar(int(act["precio"])):
@@ -816,7 +815,6 @@ def texto_invitacion(p, plan):
 
 def atender_invitacion(p, pers, llamada=False):
     """Contestar a una invitación: al teléfono (llamada) o desde Vida social. Escape la deja pendiente."""
-    from .menus import Menu, Opcion
     if p.en_servidor:
         p.decir(tr("En un servidor en línea no hay invitaciones."), True)
         return
@@ -1043,7 +1041,6 @@ def pedir_perdon(p, pers):
 # ====================================================================== menús
 def menu_quedar(p, pers, al_terminar=None):
     """Desde el móvil: eliges el plan y la hora; el sitio, el que sirve para ese plan cerca de donde suele estar."""
-    from .menus import Menu, Opcion
     app = p.app
     pid = pers["id"]
     r = p.relacion(pid)
@@ -1098,7 +1095,6 @@ def ayuda_plan(p, act):
 
 
 def menu_quedar_conocido(p, c):
-    from .menus import Menu, Opcion
     app = p.app
     tipos = ("bar", "taberna", "comida", "pizzeria")
     mapa = c.get("mapa") or p.mundo.id
@@ -1124,7 +1120,6 @@ def menu_quedar_conocido(p, c):
 
 def menu_quedadas(p):
     """Tus quedadas pendientes, con la opción de marcar el sitio en el GPS o anularlas."""
-    from .menus import Menu, Opcion
     app = p.app
 
     def ops():

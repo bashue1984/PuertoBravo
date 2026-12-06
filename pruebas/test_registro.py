@@ -43,6 +43,8 @@ def _todo(carpeta):
 
 def test_sin_iniciar_no_hace_nada(app):
     """En las pruebas normales (y si no se puede escribir) el registro está apagado y nada falla."""
+    logs = os.path.join(rutas.DATA, "logs")
+    antes = sorted(os.listdir(logs)) if os.path.isdir(logs) else None      # la data de quien prueba puede traer sus registros
     assert not registro.activo() and registro.carpeta_sesion() is None
     registro.info("x", "y")
     registro.error("x", "y", "traza")
@@ -51,7 +53,7 @@ def test_sin_iniciar_no_hace_nada(app):
     registro.marca()
     registro.estado()
     registro.cerrar()
-    assert not os.path.isdir(os.path.join(rutas.DATA, "logs")) or True
+    assert (sorted(os.listdir(logs)) if os.path.isdir(logs) else None) == antes
 
 
 def test_cinco_sesiones_y_se_borra_la_mas_vieja(tmp_path, monkeypatch):
