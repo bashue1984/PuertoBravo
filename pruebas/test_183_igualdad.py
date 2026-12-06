@@ -14,7 +14,7 @@ from juego import vida_protagonista as V
 from juego.ciudad_viva import Escena
 from juego.menus import Menu
 from pruebas.cuentas import SONIDOS
-from pruebas import fuentes
+from ayudas.menus import cambiar_opcion
 
 NUEVOS = ("tarea_cancelada", "gps_recalcula", "depilacion_cera", "lima_unas", "maquillaje_brocha")
 
@@ -181,9 +181,7 @@ def test_un_local_tomado_con_la_defensa_en_marcha(robot):
     e["modo"] = "propio"
     e["amenaza"] = {"banda": "Los Tiburones", "dia": p.dia}
     e["oferta"] = {"euros": 3000, "hasta": p.dia + 2}
-    locales.defender(p, l) if hasattr(locales, "defender") else p._empezar_repetible(
-        {"id": "defensa_local", "titulo": "Defender " + l.nombre, "lugar": l.id, "contador": "defensas_local",
-         "pasos": [{"tipo": "ir", "lugar": l.id, "texto": "Defiéndelo."}], "recompensa": {"dinero": 0}})
+    locales.defender(p, l)
     _cerrar(robot)
     assert p.mision and p.ced_mision_ligada(l)
     resumen = p.ced_resumen(l)
@@ -487,10 +485,7 @@ def test_en_la_pista_del_club_te_mira_quien_te_atrae(robot, monkeypatch):
 
 def test_me_atraen_y_soy_lo_explican_en_su_ayuda(robot):
     p = _partida(robot)
-    textos = []
-    for k in ("atraccion", "mi_genero"):
-        texto = next(x for x in fuentes.menus_juego().split('lista("')[1:] if x.startswith(k))
-        textos.append(texto)
+    textos = [cambiar_opcion(robot, k).ayuda for k in ("atraccion", "mi_genero")]
     assert "no depende de si juegas con un hombre o con una mujer" in textos[0] and "Brava Cita" in textos[0]
     assert "No cambia quién te atrae a ti" in textos[1]
 

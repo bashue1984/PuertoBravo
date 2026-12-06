@@ -1,5 +1,9 @@
-"""Robot que juega todas las misiones de principio a fin (herramienta de revisión, 1.8.4). No corre con la batería: se
-pide con ROBOT_MISIONES=1 (tarda; mejor en varias tandas a la vez, ROBOT_TANDA=0/6 ... 5/6). ROBOT_ADULTOS=1 juega también
+"""Robot que juega todas las misiones de principio a fin (herramienta de revisión). No es una prueba de la batería: no
+comprueba nada, apunta lo que pasa en cada misión. Se lanza a mano:
+
+    .venv\\Scripts\\python.exe herramientas\\robot_misiones.py [opciones de pytest]
+
+Tarda; mejor en varias tandas a la vez, ROBOT_TANDA=0/6 ... 5/6. ROBOT_ADULTOS=1 juega también
 las de adultos. Luego se mira ROBOT_SALIDA: «cumplida», o el motivo, las notas y los avisos del registro de cada misión.
 Lo que no sabe hacer el robot y no es un fallo: el ejercicio del radar del tutorial, y apartarse de las vías cuando el
 que sigues las cruza (un jugador oye el tren y espera).
@@ -21,7 +25,7 @@ TANDA = os.environ.get("ROBOT_TANDA", "0/1")
 OPCION = int(os.environ.get("ROBOT_OPCION", "1"))
 SALIDA = os.environ.get("ROBOT_SALIDA", os.path.join(os.environ.get("TEMP", "."), "robot_misiones.jsonl"))
 SOLO = [s for s in os.environ.get("ROBOT_SOLO", "").split(",") if s]
-pytestmark = pytest.mark.skipif(not os.environ.get("ROBOT_MISIONES"), reason="el robot de las misiones se pide con ROBOT_MISIONES=1")
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _ids():
@@ -37,7 +41,7 @@ def _ids():
         elif isinstance(o, list):
             for x in o:
                 walk(x)
-    for f in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "..", "data", "**", "*.json"), recursive=True)):
+    for f in sorted(glob.glob(os.path.join(RAIZ, "data", "**", "*.json"), recursive=True)):
         if "informes" in f:
             continue
         try:
@@ -383,3 +387,11 @@ def _actuar(p, ms, q, tipo, notas, est):
             est["practica"] = ms["paso"]
             notas.append(f"práctica «{q.get('que')}» dada por hecha (robot)")
             p._practica_hecha()
+
+
+if __name__ == "__main__":
+    # El robot usa los mismos fixtures que la batería (el juego abierto y manejado con teclas): los de pruebas/conftest.py.
+    import sys
+    sys.path[:0] = [RAIZ, os.path.join(RAIZ, "pruebas")]
+    os.chdir(RAIZ)
+    sys.exit(pytest.main([os.path.abspath(__file__), "-p", "conftest", "-q", "-p", "no:cacheprovider", *sys.argv[1:]]))

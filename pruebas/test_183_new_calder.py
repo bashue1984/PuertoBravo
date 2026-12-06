@@ -48,8 +48,11 @@ def _saltar_dialogos(robot):
 
 def _jugar(robot, p, nombre, elegir):
     """Pasa por todos los pasos de la misión en marcha. Las peleas y las persecuciones se montan de verdad (en la localidad
-    que toque) y las decisiones se toman en su menú con la opción de `elegir`."""
+    que toque) y las decisiones se toman en su menú con la opción de `elegir`. Los diálogos y los pasos de ir a un sitio
+    tienen que acabar solos, como los acaba quien juega; el resto (pelear, perseguir, robar...), que ya se prueba aparte,
+    se da por hecho tras montarlo y queda apuntado en `p.forzados_prueba`."""
     vistos = []
+    p.forzados_prueba = []
     for _ in range(60):
         if not p.mision:
             break
@@ -77,7 +80,18 @@ def _jugar(robot, p, nombre, elegir):
             continue
         elif paso["tipo"] == "dialogo":
             _saltar_dialogos(robot)
+        elif paso["tipo"] == "ir":
+            l = p._lugar_paso(paso)
+            if l.mapa != p.mundo.id:
+                p.cambiar_mapa(l.mapa, l.x, l.y)
+            if p.j.veh is not None:
+                p.salir_vehiculo(forzado=True)
+            p.j.x, p.j.y = l.x, l.y
+            robot.frames(5)
+            _saltar_dialogos(robot)
         if p.mision and p.mision["def"]["pasos"][p.mision["paso"]] is paso:
+            assert paso["tipo"] not in ("dialogo", "ir"), (nombre, p.mision["paso"], paso["tipo"], "no acaba solo")
+            p.forzados_prueba.append(paso["tipo"])
             p._siguiente_paso()
     assert not p.mision, (nombre, vistos)
     return vistos
@@ -295,7 +309,9 @@ def test_los_encargos_se_pueden_empezar(robot):
         if l.mapa != p.mundo.id:
             p.cambiar_mapa(l.mapa, l.x, l.y)
         p.iniciar_mision(m)
-        _jugar(robot, p, ident, elegir)
+        assert p.mision and p.mision["def"] is m, ident
+        vistos = _jugar(robot, p, ident, elegir)
+        assert ident in p.completadas and vistos[0] == "dialogo" and "dialogo" not in p.forzados_prueba, (ident, vistos)
 
 
 # ------------------------------------------------------------------------------------ voces, traducciones y sonidos

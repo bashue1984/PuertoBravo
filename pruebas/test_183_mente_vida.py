@@ -11,7 +11,7 @@ from juego import mente as MN
 from juego import vida_sigue as VS
 from juego import opciones_dep as dep
 from juego.entidades import Persona
-from pruebas import fuentes
+from ayudas.menus import cambiar_opciones
 
 OPCIONES = (("voces_interiores", "clave", ["clave", "siempre", "no"]), ("estres", "suave", ["suave", "fuerte", "no"]),
             ("ropa_olor", "suave", ["suave", "realista", "no"]), ("envejecer", "despacio", ["despacio", "normal", "no"]))
@@ -45,16 +45,12 @@ def _civil(p, nombre="Marta", gen="m"):
 
 
 # ====================================================================== las opciones
-def test_las_opciones():
+def test_las_opciones(robot):
     for k, v, ops in OPCIONES:
         assert config.POR_DEFECTO[k] == v and config.OPCIONES[k] == ops and k in dep.FOTO, k
     for k, v in SI_NO:
         assert config.POR_DEFECTO[k] is v and k in dep.FOTO, k
-    fuente = fuentes.menus_juego()
-    for k, _, _ in OPCIONES:
-        assert f'lista_p("{k}"' in fuente, k
-    for k, _ in SI_NO:
-        assert f'si_no("{k}"' in fuente, k
+    cambiar_opciones(robot, [k for k, _, _ in OPCIONES] + [k for k, _ in SI_NO])
 
 
 # ====================================================================== las voces interiores
@@ -72,7 +68,7 @@ def test_la_voz_nota_lo_que_esconde_y_abre_una_respuesta(robot, gen):
     antes = q.ficha["confianza"]
     o.accion()
     assert q.ficha["mv_usada"] and q.ficha["confianza"] > antes
-    m.refrescar(False) if hasattr(m, "refrescar") else None
+    m.refrescar(False)
     _cerrar(robot)
     menus_charla.conversar(p, q)                                 # una vez por persona
     assert not any(o.texto.startswith("La voz de la calle:") for o in robot.app.pila[-1].opciones)
@@ -129,9 +125,7 @@ def test_los_huecos_son_limitados(robot):
     d["ofrecidos"] = [x["id"] for x in MN.PENSAMIENTOS]
     for x in MN.PENSAMIENTOS[:MN.AJ.entero("huecos")]:
         assert p.mv_pens_elegir(x["id"])[0]
-    resto = [i for i in d["ofrecidos"]]
-    if resto:
-        assert not p.mv_pens_elegir(resto[0])[0]
+    assert not p.mv_pens_elegir(d["ofrecidos"][MN.AJ.entero("huecos")])[0]      # con los huecos llenos no cabe otro
 
 
 # ====================================================================== el estrés
@@ -240,7 +234,8 @@ def test_chispa_frenazo_y_regalo_de_cumple(robot):
     clave = "s:" + pid
     f = p.vs_ficha(clave, pers)
     afin = p.relacion(pid)["afinidad"]
-    assert "Le encanta" in p.vs_hablar_tema(clave, pers["nombre"], pers.get("genero", "h"), f["g"][0], pid=pid, pers=pers) or True
+    dicho = p.vs_hablar_tema(clave, pers["nombre"], pers.get("genero", "h"), f["g"][0], pid=pid, pers=pers)
+    assert VS.tema(f["g"][0])["nombre"] in dicho and pers["nombre"] in dicho          # la chispa dice lo que le gusta
     assert p.relacion(pid)["afinidad"] > afin
     p.vs_hablar_tema(clave, pers["nombre"], pers.get("genero", "h"), f["d"][0], pid=pid, pers=pers)
     assert p.relacion(pid)["afinidad"] <= afin + VS.AJG.entero("chispa_afinidad")

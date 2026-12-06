@@ -1,6 +1,7 @@
 """Segunda tanda de lo que completa la 1.6.2: señales, puntería, voz, y lo que venga detrás."""
 import pygame
 
+from juego import config
 from juego.menus import Menu
 
 
@@ -30,7 +31,6 @@ def test_aviso_al_acertar_y_correr_sin_mantener(robot):
     e.hostil, e.salud, e.inofensivo, e.tag = True, 5000.0, True, "mision"
     p.personas.append(e)
     p.dar_arma("pistola", 200)
-    p.elegir_arma(list(p.orden_armas).index("pistola")) if hasattr(p, "orden_armas") and p.j.arma != "pistola" else None
     p.j.arma = "pistola"
     p.fijar()
     assert vib and vib[-1][2] <= 100                                         # al fijar, un toque en el mando
@@ -115,7 +115,7 @@ def test_detalle_de_voz_y_voz_de_windows(robot):
     v.ajustar_sapi(1, 1, 1)
     assert v.salida.puesto == {}                                                  # con lector de pantalla no toca nada
     for clave in ("voz_velocidad", "voz_tono", "voz_volumen", "vol_senales", "aviso_acierto", "correr_alternar", "detalle_voz"):
-        assert clave in app.cfg.datos if hasattr(app.cfg, "datos") else app.cfg[clave] is not None
+        assert clave in config.POR_DEFECTO and app.cfg[clave] is not None, clave
 
 
 def test_formato_de_las_partidas_guardadas(robot):

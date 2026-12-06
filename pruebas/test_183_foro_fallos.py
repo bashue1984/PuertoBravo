@@ -11,7 +11,7 @@ import tempfile
 import pytest
 
 from juego import mundo as M
-from pruebas import fuentes
+from ayudas.menus import cambiar_opciones
 
 
 def _partida(robot, dinero=5000):
@@ -206,12 +206,11 @@ def test_al_volante_en_normal_dice_que_para_en_los_semaforos(robot):
     assert dicho.count("contra el reloj") == 1 and "modo normal" in dicho
 
 
-def test_la_opcion_de_las_carreras_esta_en_opciones_con_su_ayuda():
+def test_la_opcion_de_las_carreras_esta_en_opciones_con_su_ayuda(robot):
     from juego import config
     assert config.POR_DEFECTO["piloto_carreras_sin_parar"] is True and config.POR_DEFECTO["paseo_esperar"] is True
-    texto = fuentes.menus_juego()
-    for clave in ("piloto_carreras_sin_parar", "paseo_esperar"):
-        assert f'si_no("{clave}"' in texto
+    for r in cambiar_opciones(robot, ("piloto_carreras_sin_parar", "paseo_esperar"), con={"piloto_gps": True}).values():
+        assert r.antes is True and r.despues is False and r.ayuda, r
 
 
 # ============================================================================ 3. caminar solo y las vías del tren

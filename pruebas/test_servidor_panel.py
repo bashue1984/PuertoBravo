@@ -193,7 +193,8 @@ def test_cada_ventana_y_dialogo_se_maneja_con_teclado_sin_choques(ventana, wxapp
     # la sexta, la calle y la temporada, desde la 1.8.3 (servidor/social.py)
     assert ventana.cuaderno.GetPageCount() == 6 and [ventana.cuaderno.GetPageText(n) for n in range(6)] == ["Estado", "Jugadores", "Cuentas", "Invitaciones", "Registro",
                                                                                                          "Calle y temporada"]
-    assert wx.Window.FindFocus() is None or True                 # sin mostrar la ventana no hay foco que comprobar
+    foco = wx.Window.FindFocus()                          # el foco, si lo hay, está en un control de la ventana
+    assert foco is None or foco.GetTopLevelParent() is ventana, foco
     # solo controles nativos, cada uno con su ayuda para Control+H
     def todos(w):
         for h in w.GetChildren():
@@ -398,7 +399,7 @@ def test_el_panel_lleva_un_servidor_de_verdad(ventana, tmp_path, monkeypatch, si
     v.lista_jugadores.SetSelection(0)
     monkeypatch.setattr(V, "pedir_texto", lambda *a, **k: None)
     v.expulsar()                                                 # Cancelar no expulsa
-    assert a.linea(0.5) is None or True
+    assert a.linea(0.5) is None
     monkeypatch.setattr(V, "pedir_texto", lambda *a, **k: "por pruebas: nada personal")
     v.expulsar()
     fuera = _si_llega(a, "expulsado")

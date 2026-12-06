@@ -74,9 +74,7 @@ def test_pasar_la_noche_y_hacer_planes_en_casa(robot):
 def test_si_vivis_en_otra_localidad_y_tu_estas_lejos_no_es_tu_localidad(robot):
     p = robot.nueva_partida()
     pers = _pareja_de_otra_localidad(p)
-    otra = next((l for l in p.lugares.values() if l.tipo == "casa" and l.mapa != p.mundo.id), None)
-    if otra is None:
-        return
+    otra = next(l for l in p.lugares.values() if l.tipo == "casa" and l.mapa != p.mundo.id)
     p.j.propiedades.append(otra.id)
     ok, frase = _convivir(p, pers, otra)
     assert ok, frase

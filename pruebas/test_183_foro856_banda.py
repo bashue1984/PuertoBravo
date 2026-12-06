@@ -500,9 +500,22 @@ def test_avisos_suben_de_dificultad_y_paga(robot):
     p.cfg["avisos_suben"] = "no"
     c = p.pol_progreso({"limite": 100.0, "plazo": 100.0})
     assert c["nivel"] == 0 and c["paga_mult"] == 1.0
-    # el oficio de policía usa el multiplicador y los atracadores de más
-    fuente = open(os.path.join("juego", "agente.py"), encoding="utf-8").read()
-    assert "self.pol_progreso(a)" in fuente and 'a.get("paga_mult", 1.0)' in fuente and 'a.get("n_mas", 0)' in fuente
+
+def test_el_oficio_de_policia_usa_la_paga_y_los_atracadores_de_mas(robot, datos_de_serie):
+    """Un aviso de atraco con muchos avisos atendidos: paga más y salen más atracadores que los que dicen sus datos."""
+    from pruebas.test_171_tanda5 import _agente, _aviso, _hasta
+    p = _agente(robot)
+    assert p.ingresar_policia() and p.empezar_turno(p.lugares["comisaria"])
+    p._subir(p.trabajo["patrulla"], False, callar=True)
+    p.j.policia["avisos"] = RP.AJP.entero("cada") * 6
+    p.datos["avisos_policia"] = [dict(d, n_min=1, n_max=1) for d in p.datos["avisos_policia"] if d["tipo"] == "robo"]
+    a = _aviso(robot, p)
+    assert a["paga_mult"] > 1.0 and a["n_mas"] >= 1
+    l, v = a["lugar"], p.j.veh
+    v.x, v.y = p.mundo.punto_libre(l.x, l.y)
+    p.j.x, p.j.y, v.vel = v.x, v.y, 0.0
+    assert _hasta(robot, lambda: a["sospechosos"], 10), robot.dicho()
+    assert len(a["sospechosos"]) == 1 + a["n_mas"]
 
 
 # ====================================================================== 6. la duración del día
@@ -595,12 +608,11 @@ def test_sonidos_nuevos_en_la_sintesis_el_catalogo_y_los_packs():
     from juego import catalogo_sonidos, sintesis
     S = sintesis.generar()
     assert len(S) == SONIDOS
-    ids = {s[0] for g in catalogo_sonidos.SONIDOS.values() for s in g} if hasattr(catalogo_sonidos, "SONIDOS") else None
-    fuente = open(os.path.join("juego", "catalogo_sonidos.py"), encoding="utf-8").read()
+    ids = {s[0] for g in catalogo_sonidos.SONIDOS.values() for s in g}
     for n in NUEVOS:
         assert n in S, n
-        assert f'("{n}"' in fuente, n
-        assert ids is None or n in ids
+        assert catalogo_sonidos.describir(n) != "Sonido del juego.", n          # el catálogo lo explica
+        assert n in ids, n
         assert any(os.path.exists(os.path.join("data", "sonidos", "por_defecto", n + ext))
                    for ext in (".flac", ".ogg", ".wav")), n
         assert os.path.exists(os.path.join("componentes_extra", "sonidos_genny", "pack", n + ".flac")), n

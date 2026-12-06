@@ -41,7 +41,29 @@ def test_con_las_mias_lo_tuyo_no_se_toca_y_lo_nuevo_llega(tmp_path):
     assert _leer(programa, "PuertoBravo.exe") == b"nuevo" and _leer(programa, "data/sonidos/por_defecto/paso.flac") == b"sonido v2"   # lo demás, como siempre
 
 
-def test_el_menu_pasa_la_opcion_al_instalador():
-    import inspect
-    from juego import menus_actualizar as MA
-    assert 'conservar_musica=app.cfg["act_musica_radio"] == "mias"' in inspect.getsource(MA.descargar)
+def test_el_menu_pasa_la_opcion_al_instalador(app, monkeypatch, tmp_path):
+    """Descargar desde Opciones, Actualizaciones: el instalador recibe lo que diga la opción. La descarga, la extracción
+    y la tarea en segundo plano se sustituyen: aquí solo cuenta lo que se le pasa al instalador."""
+    import types
+    from juego import actualizacion_preparada as P, menus_actualizar as MA
+    pasado = []
+
+    class _Tarea:
+        def __init__(self, _app, _titulo, trabajo, _fin):
+            self.cancelada, self.estado = False, ""
+            trabajo(self)
+
+        def decir(self, *_a, **_k):
+            pass
+    monkeypatch.setattr(MA, "Tarea", _Tarea)
+    monkeypatch.setattr(app, "abrir", lambda *_a, **_k: None)
+    monkeypatch.setattr(A, "carpeta_trabajo", lambda: str(tmp_path / "trabajo"))
+    monkeypatch.setattr(A, "descargar", lambda info, **k: str(tmp_path / "v.zip"))
+    monkeypatch.setattr(A, "extraer", lambda ruta, destino: destino)
+    monkeypatch.setattr(A, "escribir_instalador", lambda nueva, **k: pasado.append(k.get("conservar_musica")) or "x.bat")
+    monkeypatch.setattr(P, "recordar", lambda *a, **k: {"bat": "x.bat"})
+    for valor in ("nueva", "mias"):
+        app.cfg["act_musica_radio"] = valor
+        app.act_lista = app.act_preparacion = app.act_tarea = None
+        MA.descargar(app, types.SimpleNamespace(version="99.0.0", tamano=0))
+    assert pasado == [False, True]

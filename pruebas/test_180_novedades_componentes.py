@@ -67,9 +67,14 @@ def test_f1_dice_lo_que_traen_las_versiones_que_no_tienes_y_el_historial_las_abr
     assert app.pila[-1] is h and "no trae notas" in robot.dicho()
 
 
-def test_esta_en_opciones_actualizaciones_y_en_datos_del_mod():
-    texto = open(os.path.join(RAIZ, "juego", "menus_actualizar.py"), encoding="utf-8").read()
-    assert "buscar_novedades(app)" in texto and 'tr("Novedades de los componentes")' in texto
+def test_esta_en_opciones_actualizaciones_y_en_datos_del_mod(robot, monkeypatch):
+    from juego import menus_componentes
+    from ayudas.menus import elegir, entrar_en_opciones
+    buscadas = []
+    monkeypatch.setattr(menus_componentes, "buscar_novedades", buscadas.append)
+    entrar_en_opciones(robot, "Actualizaciones")
+    elegir(robot, "Novedades de los componentes")
+    assert buscadas == [robot.app]
     from editor import esquema
     assert any(c[0] == "novedades" if isinstance(c, tuple) else getattr(c, "clave", None) == "novedades" or (isinstance(c, dict) and c.get("clave") == "novedades")
                for c in esquema.ESQUEMAS["info"]["campos"]) or "novedades" in str(esquema.ESQUEMAS["info"]["campos"])

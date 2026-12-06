@@ -52,8 +52,7 @@ def test_volando_la_calle_suena_de_lejos_y_las_senales_no(robot):
     mez.situar_oyente(x, y, 0)
     calle = mez.sonar("ladrido", xy=(x + 5, y), ref=6, maxd=80, cat="efectos")
     senal = mez.sonar("baliza", xy=(x + 5, y), ref=6, maxd=80, cat="interfaz")
-    if calle is None or senal is None:
-        return
+    assert calle is not None and senal is not None
     viejo = mez.altura
     try:
         mez.altura = 0.0

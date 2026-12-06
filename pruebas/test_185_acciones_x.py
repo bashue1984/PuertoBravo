@@ -13,7 +13,7 @@ import pygame
 
 from juego import config, vehiculos_calle as VC
 from juego.entidades import Persona
-from pruebas import fuentes
+from ayudas.menus import cambiar_opciones
 
 
 def _partida(robot, **opciones):
@@ -253,15 +253,15 @@ def test_la_manguera_con_estricto_no_llega_como_antes(robot):
 
 
 # ============================================================================ la opción, el editor y los datos
-def test_la_opcion_con_sus_grados_y_su_ayuda():
+def test_la_opcion_con_sus_grados_y_su_ayuda(robot):
     from juego import menus_juego
     assert config.POR_DEFECTO["margen_x"] == "amplio" and config.OPCIONES["margen_x"] == ["amplio", "normal", "estricto"]
     assert config.POR_DEFECTO["guia_x"] is True
     assert VC.margen_x({"margen_x": "estricto"}) == (1.0, 1.0)
     am, an = VC.margen_x({"margen_x": "amplio"}), VC.margen_x({"margen_x": "normal"})
     assert am[0] > an[0] > 1.0 and am[1] > an[1] > 1.0
-    fuente = fuentes.menus_juego()
-    assert 'lista_p("margen_x"' in fuente and 'si_no("guia_x"' in fuente
+    hechos = cambiar_opciones(robot, ("margen_x", "guia_x"))
+    assert hechos["margen_x"].despues == "normal" and hechos["guia_x"].despues is False
 
 
 def test_las_opciones_estan_en_el_menu_con_su_ayuda(robot):

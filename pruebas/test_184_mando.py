@@ -12,6 +12,7 @@ from juego import ayuda, faenas, mando, menus_taller as MT, mecanico_mas as MM, 
 from juego.menus import Menu
 from test_171_mando import Md
 from test_184_mecanico_mas import _ir, _partida
+from ayudas.menus import elegir, entrar_en_opciones
 
 NOMBRE = {"ps": {"a": "Equis", "lb": "L1"}, "xbox": {"a": "A", "lb": "LB"}}
 
@@ -282,13 +283,17 @@ def test_la_nomenclatura_elegida_vale_para_todo(robot, nom, a, lb, vista):
 
 
 def test_la_opcion_de_los_nombres_esta_en_el_menu_del_mando(robot):
-    from juego import config, menus_extra
+    from juego import config
     assert config.POR_DEFECTO["mando_nombres"] == "auto" and config.OPCIONES["mando_nombres"] == ["auto", "xbox", "ps", "nintendo", "posicion"]
     robot.nueva_partida()
     app = robot.app
-    import inspect
-    fuente = inspect.getsource(menus_extra)
-    assert "Nombres de los botones del mando" in fuente
+    # Opciones, Mando: la opción está y la flecha derecha la cambia
+    entrar_en_opciones(robot, "Mando")
+    o = elegir(robot, "Nombres de los botones del mando", pygame.K_RIGHT)
+    assert app.cfg["mando_nombres"] == "xbox" and o.texto != "Nombres de los botones del mando: " and "Xbox" in o.texto
+    robot.tecla(pygame.K_LEFT)
+    while app.pila[-1] is not robot.p:
+        robot.tecla(pygame.K_ESCAPE)
     # nintendo: los nombres cambian de sitio, pero la acción va por la posición (el de abajo sigue siendo el de aceptar)
     assert mando.NOMBRES["nintendo"]["a"] == "B" and mando.NOMBRES["nintendo"]["b"] == "A" and mando.NOMBRES["nintendo"]["y"] == "X" and mando.NOMBRES["nintendo"]["x"] == "Y"
     assert mando.MENU["a"] == pygame.K_RETURN

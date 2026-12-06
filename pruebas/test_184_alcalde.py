@@ -7,7 +7,7 @@ import json
 import pytest
 
 from juego import alcaldia as AL, catalogo_sonidos, config, opciones_dep as dep, politica as PL
-from pruebas import fuentes
+from ayudas.menus import cambiar_opciones
 
 PUEBLO = "villaseca"
 PB = "puerto_bravo"
@@ -61,12 +61,13 @@ def _alcalde(p, mid=PUEBLO):
 
 
 # ====================================================================== opciones, datos, editor y sonidos
-def test_las_opciones():
+def test_las_opciones(robot):
     assert config.POR_DEFECTO["alcaldia"] == "todo" and config.OPCIONES["alcaldia"] == ["todo", "candidatura", "no"]
     assert config.OPCIONES["alcaldia_crisis"] == ["normal", "a_menudo", "pocas", "nunca"]
     assert config.POR_DEFECTO["alcaldia_sin_elecciones"] is True
     assert {"alcaldia", "alcaldia_campana", "alcaldia_crisis", "alcaldia_asuntos", "alcaldia_corrupcion", "alcaldia_sin_elecciones"} <= set(dep.FOTO)
-    assert 'juego.alcaldia' in fuentes.menus_juego()
+    hechos = cambiar_opciones(robot, ("alcaldia", "alcaldia_sin_elecciones"))
+    assert hechos["alcaldia"].despues == "candidatura" and hechos["alcaldia_sin_elecciones"].despues is False
 
 
 def test_los_datos_y_el_editor():
@@ -95,9 +96,8 @@ def test_los_sonidos_existen():
         usados |= set(re.findall(r'son\("([a-z_0-9]+)"', open(f, encoding="utf-8").read()))
     d = json.load(open("data/datos/alcaldia.json", encoding="utf-8"))
     usados |= {c["sonido"] for c in d["crisis_alcaldia"] if c.get("sonido")}
-    catalogo = open("juego/catalogo_sonidos.py", encoding="utf-8").read()
-    assert all('"%s"' % s in catalogo for s in usados), sorted(s for s in usados if '"%s"' % s not in catalogo)
-    assert catalogo_sonidos
+    sin = sorted(s for s in usados if catalogo_sonidos.describir(s) == "Sonido del juego.")
+    assert usados and not sin, sin
 
 
 # ====================================================================== presentarse

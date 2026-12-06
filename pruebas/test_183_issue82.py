@@ -8,7 +8,7 @@ import pygame
 from juego import config, iglesias as IG, mascotas as MA, vida_protagonista as VP
 from juego import opciones_dep as dep
 from juego.menus import Menu
-from pruebas import fuentes
+from ayudas.menus import cambiar_opciones
 
 
 def _partida(robot, **opciones):
@@ -27,14 +27,13 @@ def _cerrar(robot):
 
 
 # ====================================================================== las opciones
-def test_las_opciones_nuevas():
+def test_las_opciones_nuevas(robot):
     for k, v, ops in (("citas_vuelven", "normal", ["normal", "pronto", "tarde", "nunca"]),
                       ("mascotas_perdidas", "normal", ["normal", "a_menudo", "poco", "nunca"]),
                       ("confesion_misa", "esperar", ["esperar", "libre"])):
         assert config.POR_DEFECTO[k] == v and config.OPCIONES[k] == ops and k in dep.FOTO, k
-    fuente = fuentes.menus_juego()
-    for k in ("citas_vuelven", "mascotas_perdidas", "confesion_misa"):
-        assert f'lista_p("{k}"' in fuente, k
+    hechos = cambiar_opciones(robot, ("citas_vuelven", "mascotas_perdidas", "confesion_misa"))
+    assert [hechos[k].despues for k in ("citas_vuelven", "mascotas_perdidas", "confesion_misa")] == ["pronto", "a_menudo", "libre"]
 
 
 # ====================================================================== Brava Cita

@@ -12,7 +12,7 @@ from juego import opciones_dep as dep
 from juego.menus import Menu
 
 from test_misiones import _jugar_mision
-from pruebas import fuentes
+from ayudas.menus import cambiar_opciones
 
 
 class Azar:
@@ -44,12 +44,12 @@ def _partida(robot, genero="h", **opciones):
 
 
 # ====================================================================== las opciones, los datos y el editor
-def test_las_opciones():
+def test_las_opciones(robot):
     assert config.POR_DEFECTO["secretos_favores"] is True
     assert config.POR_DEFECTO["politica_municipal"] == "efectos" and config.OPCIONES["politica_municipal"] == ["efectos", "noticias", "no"]
     assert {"secretos_favores", "politica_municipal"} <= set(dep.FOTO)
-    fuente = fuentes.menus_juego()
-    assert 'si_no("secretos_favores"' in fuente and 'lista_p("politica_municipal"' in fuente and "menus_poder" in fuente
+    hechos = cambiar_opciones(robot, ("secretos_favores", "politica_municipal"))
+    assert hechos["secretos_favores"].despues is False and hechos["politica_municipal"].despues == "noticias"
 
 
 def test_los_datos_y_el_editor():
@@ -158,10 +158,9 @@ def test_prensa_cae_y_llega_el_relevo(robot):
 def test_callar_y_sobornar(robot):
     p = _partida(robot)
     p.po_saber("rius", "multas", hablar=False)
-    pres = p.j.ciudadania if hasattr(p.j, "ciudadania") else None
+    pres = p.j.ciudadania
     assert p.po_callar("rius", "multas") and "multas" not in p.po_sabe("rius")
-    if pres is not None:
-        assert p.j.ciudadania >= pres
+    assert p.j.ciudadania >= pres
     p.j.dinero = 100000
     assert p.po_sobornar("quiles", "inspeccion", rng=Azar(0.1))                    # cobarde: acepta
     assert p.po_favores() and p.j.dinero == 100000 - p.po_precio("quiles")

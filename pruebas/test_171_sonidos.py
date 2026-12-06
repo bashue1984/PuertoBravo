@@ -11,7 +11,7 @@ import pytest
 
 from juego import audio, ayuda, catalogo_sonidos as cat, config, menus_juego, packs, rutas, sintesis
 from juego.menus import EntradaTexto, Menu, Opcion
-from pruebas import fuentes
+from ayudas.menus import cambiar_opciones, textos_del_menu
 
 SERIE = os.path.join(rutas.PACKS, rutas.POR_DEFECTO)
 # sonidos de la 1.7.1 que en los packs son grabaciones, y los que se quedan a propósito con el sonido del juego
@@ -632,7 +632,7 @@ def test_una_configuracion_antigua_conserva_sus_volumenes(app, tmp_path):
         app.recargar_sonidos()
 
 
-def test_ningun_sonido_queda_fuera_de_los_volumenes_de_opciones(app):
+def test_ningun_sonido_queda_fuera_de_los_volumenes_de_opciones(app, robot):
     """Todo lo que suena pasa por una de las cuatro clases de volumen del mezclador, cada una con su control en Opciones
     (además del volumen general y del de las señales de ayuda), y no hay en el código ninguna clase que no exista."""
     clases = {"efectos", "ambiente", "musica", "interfaz"}
@@ -648,10 +648,8 @@ def test_ningun_sonido_queda_fuera_de_los_volumenes_de_opciones(app):
                 usadas |= set(re.findall(r'\bcat="([^"]*)"', fh.read()))
     assert usadas and usadas <= clases, usadas - clases
     # y Opciones, Sonido y música, tiene un control para cada una
-    fuente = fuentes.menus_juego()
-    for clave in ("vol_maestro", "vol_efectos", "vol_ambiente", "vol_musica", "vol_interfaz", "vol_senales"):
-        assert f'vol("{clave}"' in fuente, clave
-    assert "Ajustar el volumen de cada sonido" in fuente
+    cambiar_opciones(robot, ("vol_maestro", "vol_efectos", "vol_ambiente", "vol_musica", "vol_interfaz", "vol_senales"))
+    assert "Ajustar el volumen de cada sonido" in textos_del_menu(robot)
     # un sonido ajustado por el jugador cambia de verdad, también uno de los nuevos
     antes = packs.nivel(app.mez.sonidos["timbre"])
     packs.ajustar(app.mez, app.cfg, "timbre", -1)
