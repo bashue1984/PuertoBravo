@@ -15,6 +15,7 @@ def _coche_ajeno(p):
 
 def test_la_f_pregunta_antes_de_robar_y_no_es_no(robot):
     p = robot.nueva_partida()
+    p.cfg["confirmar_robo"] = "preguntar"                         # lo de serie (las demás pruebas lo quitan en conftest)
     v = _coche_ajeno(p)
     if v is None:
         return

@@ -216,7 +216,6 @@
  "Infierno en {barrio}: {n} coches calcinados y el barrio con miedo.": "Inferno em {barrio}: {n} carros carbonizados e o bairro com medo.",
  "Noche de vandalismo en {barrio}: {n} coches destrozados a golpes. Los vecinos piden más patrullas.": "Noite de vandalismo em {barrio}: {n} carros destruídos a pancadas. Os moradores pedem mais patrulhas.",
  "¡Calles arrasadas! En {barrio} no queda un coche entero: hablan de {n} destrozados.": "Ruas arrasadas! Em {barrio} não sobra um carro inteiro: falam em {n} destruídos.",
- "La policía en los golpes (1.8.4, issue 90): el cerco, el negociador, los medios para detenerte (espray, táser, pelotas de goma, perro y pinchos), cuándo disparan a matar y el castigo si te cogen. Las penas son las del propio juego. Lo usa juego/policia_golpes.py; se edita con el editor de mods.": "A polícia nos golpes (1.8.4, issue 90): o cerco, o negociador, os meios para prender você (spray, taser, balas de borracha, cão e pregos), quando atiram para matar e o castigo se pegarem você. As penas são as do próprio jogo. Usado por juego/policia_golpes.py; edita-se com o editor de mods.",
  "Abres el portátil y el teclado se ilumina.": "Você abre o notebook e o teclado se ilumina.",
  "Buscas una mesa libre en {lugar}, te sientas y lo enchufas.": "Você procura uma mesa livre em {lugar}, senta e liga na tomada."
 }

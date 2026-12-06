@@ -59,7 +59,13 @@ def _palabras(t):
     for x in AJ.lista("sinonimos"):
         k, _, otros = _plano(x).partition("=")
         sin[k.strip()] = [o.strip() for o in otros.split(",") if o.strip()]
-    return [[w] + sin.get(w, []) for w in re.findall(r"\w+", _plano(t)) if len(w) > 1 and w not in vacias]
+    out = []
+    for w in re.findall(r"\w+", _plano(t)):
+        if re.search(r"[぀-ヿ一-鿿]", w) and len(w) > 2:
+            out += [[w[k:k + 2]] for k in range(len(w) - 1)]       # el chino no separa palabras: se busca por pares de caracteres
+        elif len(w) > 1 and w not in vacias:
+            out.append([w] + sin.get(w, []))
+    return out
 
 
 @registrar
@@ -146,7 +152,8 @@ class Novatos(Subsistema):
         res = []
         for titulo, texto in self._fragmentos_teclas() + self._fragmentos_manual():
             plano = _plano(titulo + " " + texto)
-            dan = sum(1 for grupo in claves if any(re.search(r"\b" + re.escape(w[:max(4, len(w) - 2)]), plano) for w in grupo))
+            dan = sum(1 for grupo in claves if any((w in plano) if re.search(r"[぀-ヿ一-鿿]", w)
+                                                   else re.search(r"\b" + re.escape(w[:max(4, len(w) - 2)]), plano) for w in grupo))
             if dan >= AJ("minimo"):
                 # las líneas de teclas, cortas y directas, primero; lo largo del manual, después
                 puntos = 3.0 * dan / len(claves) + (1.5 if titulo == tr("Tecla") else 0) - len(texto) / 800.0
