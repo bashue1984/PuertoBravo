@@ -256,13 +256,7 @@ class Captura:
         pass
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 
 
 if _pl():

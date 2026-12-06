@@ -348,7 +348,8 @@ def test_el_alcalde_firma_su_permiso_y_la_prensa_lo_cuenta(robot, monkeypatch):
     roto.eres_alcalde = falla
     monkeypatch.setitem(sys.modules, "juego.alcaldia", roto)
     monkeypatch.setattr(juego, "alcaldia", roto, raising=False)
-    assert C.eres_alcalde(p, "puerto_bravo") is False           # si la alcaldía falla, no se rompe nada
+    with pytest.raises(RuntimeError):                         # si la alcaldía falla, se nota: no cuenta como «no eres alcalde» (issue 123)
+        C.eres_alcalde(p, "puerto_bravo")
 
 
 # ====================================================================== sin permiso: el inspector

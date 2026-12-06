@@ -8,19 +8,8 @@ from .menus import EntradaTexto, Menu, Opcion
 
 def copiar(app, texto):
     """Copia un texto al portapapeles, para pegarlo en un mensaje a un amigo."""
-    try:
-        import pygame
-        pygame.scrap.put_text(texto)
-        ok = True
-    except Exception:
-        ok = False
-    if not ok:
-        try:
-            import subprocess
-            subprocess.run("clip", input=texto.encode("utf-16-le"), shell=True, timeout=5, check=True)
-            ok = True
-        except Exception:
-            ok = False
+    from . import portapapeles
+    ok = portapapeles.copiar(texto)                   # un solo ayudante, sin consola (issue 118, A7d)
     app.son("menu_ok" if ok else "error")
     app.decir(tr("Dirección copiada al portapapeles. Pégala en un mensaje a tu amigo.") if ok else tr("No se pudo copiar. Te la leo: ") + deletrear(texto), True)
 

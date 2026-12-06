@@ -589,9 +589,9 @@ class Misiones:
         l = self._lugar_paso(p)
         if l is None and tipo in ("seguir", "escoltar", "perseguir", "eliminar"):
             # un mod con un lugar que no existe: sin él este paso no se puede jugar y se quedaría colgado (1.8.3)
-            import logging
-            logging.getLogger(__name__).warning("Misión %s, paso %s (%s): el lugar %r no existe; se salta.",
-                                                ms["def"].get("id"), ms["paso"], tipo, p.get("lugar"))
+            from . import registro                       # a registro, no a logging, que no tiene dónde escribir (issue 123, B9c)
+            registro.aviso("misiones", "Paso de misión con un lugar que no existe: se salta", mision=ms["def"].get("id"), paso=ms["paso"],
+                           tipo=tipo, lugar=p.get("lugar"))
             ms["pendiente"] = False
             self.decir(tr("Este paso de la misión no tiene un lugar que exista en el mapa, y se salta."))
             self._paso_hecho()
@@ -724,7 +724,7 @@ class Misiones:
             if l.get("vehiculo"):
                 px, py, _ = self.mundo.plaza_junto_a(l)
                 if math.hypot(px - x, py - y) < 9:
-                    self.plazas_usadas.add(tr("L:") + l.id)
+                    self.plazas_usadas.add("L:" + l.id)
 
     def _crear_enemigo(self, grupo, x, y):
         """Un enemigo de un grupo de una misión. El grupo dice su tipo («clase», del catálogo de tipos de enemigo) o, como

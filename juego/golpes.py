@@ -261,7 +261,12 @@ class Golpes:
         t += tr("Aún no ha dado ningún golpe contigo") if not f.get("exp") else tr("Lleva un golpe contigo") if f["exp"] == 1 else tr('Lleva {exp} golpes contigo').format(exp=(f['exp']))
         if f.get("baja", 0) >= self.dia:
             dias = f["baja"] - self.dia + 1
-            t += tr('. Está {v}: le queda{v2} {dias} día{v3}').format(v=(tr('detenido') if f.get('detenido') else tr('de baja, herido')), v2=('' if _pl() else (tr('n') if dias != 1 else '')), dias=(_dni_pl(dias) if _pl() else dias), v3=('' if _pl() else (tr('s') if dias != 1 else '')))
+            if _pl():                                                   # el polaco, con sus formas del plural
+                t += tr('. Está {v}: le queda{v2} {dias} día{v3}').format(v=(tr('detenido') if f.get('detenido') else tr('de baja, herido')), v2='', dias=_dni_pl(dias), v3='')
+            elif f.get("detenido"):                                     # una frase entera para cada caso (issue 121, B8e3)
+                t += tr(". Está detenido: le queda 1 día") if dias == 1 else tr(". Está detenido: le quedan {dias} días").format(dias=dias)
+            else:
+                t += tr(". Está de baja, herido: le queda 1 día") if dias == 1 else tr(". Está de baja, herido: le quedan {dias} días").format(dias=dias)
         t += f". {self.estado_animo_banda(f).capitalize()}. {self.tarea_txt(f)}"      # cómo está y qué hace (capo.py)
         return t
 
@@ -1123,13 +1128,7 @@ def preparar(p, l, empezar, que=tr("el golpe")):
     app.abrir(m)
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 
 
 def _dni_pl(d):

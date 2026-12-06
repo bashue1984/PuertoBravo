@@ -483,7 +483,9 @@ def test_la_red_social_cuenta_lo_que_pasa_y_presumir_de_un_delito_trae_a_la_poli
     ok, texto = p.vp_publicar(pu)
     assert ok and "Publicado" in texto and "policía" in texto and p.j.puntos_busqueda > 0
     assert p.vp()["red"]["seguidores"] > seg
-    assert p.vp_publicar(pu)[0] is True or True
+    seg = p.vp()["red"]["seguidores"]
+    ok, texto = p.vp_publicar(pu)                              # la segunda vez el mismo día se niega, también fuera del menú
+    assert ok is False and "ya lo has publicado hoy" in texto and p.vp()["red"]["seguidores"] == seg
     assert dict((x["id"], m) for x, m in p.vp_publicaciones_posibles())["atraco"] == "ya lo has publicado hoy"
     # escribir lo que quieras: las palabras de un delito también
     p.j.puntos_busqueda = 0.0

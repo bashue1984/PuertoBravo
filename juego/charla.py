@@ -349,13 +349,7 @@ def descripcion_json(f):
     return json.dumps({k: f[k] for k in ("nombre", "genero", "edad", "oficio", "caracter", "confianza")}, ensure_ascii=False)
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 
 # ---------------------------------------------------------------- łatka polskiej wersji (latki/rozmowy_zamiary_pl.py)
 import unicodedata as _ud

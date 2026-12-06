@@ -1273,13 +1273,7 @@ def _textos_mando_en(texto, mapa, tipo="xbox", contexto="pie"):
     return "".join(una_frase(t) for t in re.split(r"(?<=[.!?:;])(\s+)", texto))
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 
 # ---------------------------------------------------------------- łatka polskiej wersji (latki/pad_polski.py)
 _TECLAS_TXT.update({"enter": K.K_RETURN, "spacja": K.K_SPACE, "spację": K.K_SPACE, "spacji": K.K_SPACE, "tab": K.K_TAB,

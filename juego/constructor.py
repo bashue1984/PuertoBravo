@@ -259,18 +259,10 @@ def f_inspecciones(p):
 
 
 def eres_alcalde(p, mapa=None):
-    """¿Eres alcalde o alcaldesa de esa localidad? Lo dice la alcaldía (alcaldia.py) si está; si no, no."""
-    try:
-        from . import alcaldia
-    except Exception:
-        return False
-    f = getattr(alcaldia, "eres_alcalde", None)
-    if f is None:
-        return False
-    try:
-        return bool(f(p, mapa=mapa))
-    except Exception:
-        return False
+    """¿Eres alcalde o alcaldesa de esa localidad? Lo dice la alcaldía (alcaldia.py). Sin red: un fallo de la alcaldía no
+    puede contar como «no eres alcalde» (issue 123, B9b)."""
+    from . import alcaldia
+    return bool(alcaldia.eres_alcalde(p, mapa=mapa))
 
 
 # ====================================================================== el estado guardado

@@ -4,6 +4,7 @@ import math
 import random
 
 from .estado_loteria import EstadoLoteria
+from .estado_deterioro import EstadoDeterioro
 from .presente_pausa import EstadoPresente
 from .estado_votar import EstadoVotar
 from .estado_bano import EstadoBano
@@ -28,6 +29,7 @@ class Jugador:
         self.votar = EstadoVotar()       # tu voto y la mesa electoral en las elecciones de ahora (votar.py, issue 114)
         self.bano = EstadoBano()         # las ganas de ir al baño (bano.py, issue 114)
         self.muelle = EstadoMuelle()     # lo que has dicho hoy en lo que publican los tuyos (muelle_gente.py, foro 979)
+        self.deterioro = EstadoDeterioro()  # el último nivel de deterioro que se te ha dicho (estado_deterioro.py, issue 122)
         self.ropa = tr("ropa de calle")
         self.calzado = tr("zapatillas de calle")
         self.vestuario = {}              # lo que tienes: {"prendas", "calzado", "complementos"} (vestuario.py)
@@ -212,6 +214,7 @@ class Jugador:
     lot_bote = property(lambda s: s.loteria.bote, lambda s, v: setattr(s.loteria, "bote", v))
     lot_ultimo = property(lambda s: s.loteria.ultimo, lambda s, v: setattr(s.loteria, "ultimo", v))
     lot_botes = property(lambda s: s.loteria.botes, lambda s, v: setattr(s.loteria, "botes", v))
+    nivel_aviso = property(lambda s: s.deterioro.nivel_aviso, lambda s, v: setattr(s.deterioro, "nivel_aviso", v))     # issue 122, B8c
 
     def estados(self):
         """Los estados de las mecánicas que viven en el jugador como objetos propios (subsistemas.Estado): {nombre: estado}."""

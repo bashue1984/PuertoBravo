@@ -175,16 +175,26 @@ def opciones_ia(app):
     def pedir_clave(s):
         def abrir():
             def hecho(t):
-                ia.guardar_clave(t, s)
-                app.decir(tr("Clave guardada, cifrada, en la carpeta de configuración.") if t.strip() else tr("Clave borrada."), True)
+                protegida = ia.guardar_clave(t, s)
+                if not t.strip():
+                    app.decir(tr("Clave borrada."), True)
+                elif protegida:
+                    app.decir(tr("Clave guardada en la carpeta de configuración, protegida con tu cuenta de Windows: solo tu usuario de este ordenador puede leerla."), True)
+                else:
+                    app.decir(tr("Clave guardada en la carpeta de configuración, pero sin proteger: quien tenga ese archivo y el código del juego puede leerla."), True)
+            guardado = (tr(" Se guarda en tu ordenador protegida con tu cuenta de Windows, y solo se usa para hablar con los personajes. Puedes pegarla con Control V.")
+                        if ia.protegidas() else
+                        tr(" Atención: en este sistema el juego no puede protegerla. Se guarda en tu ordenador de forma legible para quien tenga el archivo y el código del juego. Solo se usa para hablar con los personajes. Puedes pegarla con Control V."))
             app.abrir(EntradaTexto(app, tr('Clave de {v}. Déjala vacía para borrarla').format(v=(ia.NOMBRES[s])), hecho, secreto=True, maximo=300,
-                                   ayuda=ia.DONDE_CLAVE[s] + tr(" Se guarda cifrada en tu ordenador y solo se usa para hablar con los personajes. Puedes pegarla con Control V.")))
+                                   ayuda=ia.DONDE_CLAVE[s] + guardado))
         return abrir
 
     def estado_clave(s):
         def txt():
             if ia.clave_guardada(s):
-                return tr('Clave de {v}: guardada').format(v=(ia.NOMBRES[s]))
+                return (tr('Clave de {v}: guardada') if ia.protegidas() else tr('Clave de {v}: guardada sin proteger, legible en el archivo')).format(v=(ia.NOMBRES[s]))
+            if ia.PROBLEMA_CLAVES["texto"]:
+                return tr('Clave de {v}: el archivo de claves está dañado y no se puede leer. Vuelve a escribirla').format(v=(ia.NOMBRES[s]))
             return tr('Clave de {v}: ').format(v=(ia.NOMBRES[s])) + (tr("tomada de una variable de entorno") if ia.clave(s) else tr("sin poner"))
         return txt
 
@@ -355,13 +365,7 @@ def local(app):
     app.abrir(m_)
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 
 _SITIO_PL = {"comer": "Gdzie mogę coś zjeść", "curarme": "Gdzie mogę się podleczyć", "dormir": "Gdzie mogę się przespać",
              "comprar": "Gdzie mogę zrobić zakupy", "dinero": "Gdzie jest bank", "armas": "Gdzie jest sklep z bronią",

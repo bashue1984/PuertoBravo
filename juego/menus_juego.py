@@ -16,7 +16,7 @@ from .combate import ayuda_arma, ficha_corta
 from .menus import Dialogo, Menu, Opcion
 
 # Lo que vive en otros módulos (issue 102, 1.8.5): se importa aquí para que todo se siga llamando como antes.
-from .menus_partidas import NUMERADAS, RANURAS, NOMBRE_RANURA, ANTERIORES, _archivo, _archivos_validos, leer_ranura, _apartar_anterior, id_partida, escribir_ranura, por_ranura, _libre_o_nuestra, ranura_para, guardar_por_si_acaso, texto_ranura, mas_reciente, cargar, autoguardar, guardado_rapido, menu_guardar, menu_cargar, CONSERVA, partida_mas  # noqa: E402,F401
+from .menus_partidas import NUMERADAS, RANURAS, NOMBRE_RANURA, ANTERIORES, _archivo, _archivos_validos, leer_ranura, estado_ranura, ranura_libre, VACIA, DANADA, BUENA, _apartar_anterior, id_partida, escribir_ranura, por_ranura, _libre_o_nuestra, ranura_para, guardar_por_si_acaso, texto_ranura, mas_reciente, cargar, autoguardar, guardado_rapido, menu_guardar, menu_cargar, CONSERVA, partida_mas  # noqa: E402,F401
 from .menus_ajustes import _canciones_txt, abrir_mi_musica, mi_musica, abrir_manual, grupos_de_sonidos, sonidos_aprender, _n_sonidos, buscar_sonido, MUESTRA_PACK, MUESTRA_APRENDER, pack_aprender, pack_usado, nombre_pack_aprender, sonidos, opciones_teclado, ayuda_teclas, MenuVolumenes, volumen_sonidos, menu_sucesos  # noqa: E402,F401
 from .menus_opciones import opciones_pantalla, _clave, opciones  # noqa: E402,F401
 from .menus_movil import GRUPOS_MOVIL, _prefijos_movil, _grupo_movil, ordenar_movil, movil, menu_viaje  # noqa: E402,F401
@@ -331,10 +331,3 @@ def menu_armas(p):
     app.abrir(m)
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False

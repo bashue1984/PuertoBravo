@@ -728,6 +728,7 @@ def cargar_datos(con_mods=True, traducir=True):
             c["bloques"] = normalizar_bloques(c["bloques"], d["errores_mods"], c.get("id", "?"))
     if con_mods and os.path.isdir(rutas.MODS):
         from . import cifrado
+        secciones_mod = ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS
         nombres = sorted(os.listdir(rutas.MODS))
         for nombre in nombres:
             if not nombre.lower().endswith((".json", rutas.EXT_MOD)):
@@ -754,11 +755,15 @@ def cargar_datos(con_mods=True, traducir=True):
             except (OSError, ValueError) as e:
                 d["errores_mods"].append(f"{nombre}: {e}")
                 continue
+            problema = problema_de_forma(mod, nombre, secciones_mod)     # un JSON válido con otra forma no tira la carga (issue 122, B8g)
+            if problema:
+                d["errores_mods"].append(problema)
+                continue
             if isinstance(mod.get("info"), dict) and mod["info"].get("sin_conexion"):
                 apuntar_sin_conexion(d, mod)
             for nuevo in mod.get("gente", []) if isinstance(mod.get("gente", []), list) else []:      # las listas de la gente se suman, o se sustituyen si el mod lo pide
                 d["gente"] = [gente.fusionar_gente(d["gente"][0] if d["gente"] else {}, nuevo)]
-            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS:
+            for clave in secciones_mod:
                 for nuevo in mod.get(clave, []):
                     lista = d[clave]
                     ident = nuevo.get("id")
@@ -821,6 +826,25 @@ def cargar_datos(con_mods=True, traducir=True):
 
 
 _ULTIMOS_DEL_JUEGO = None      # los últimos datos cargados en el idioma del juego: con ellos juega la partida
+
+
+def problema_de_forma(mod, nombre, secciones):
+    """Por qué un mod no tiene la forma que el juego sabe mezclar, dicho en una frase; o "" si está bien. Se mira antes de
+    mezclar nada: un mod a medias se salta entero y queda en errores_mods (issue 122, B8g)."""
+    if not isinstance(mod, dict):
+        return tr("{nombre} no se ha cargado: no tiene forma de mod, porque no empieza por un objeto entre llaves con sus secciones.").format(nombre=nombre)
+    for clave in tuple(secciones) + ("gente", "personas", "actividades", "regalos", "sustancias", "peces", "lugares", "mapas"):
+        if clave not in mod:
+            continue
+        if not isinstance(mod[clave], list):
+            return tr("{nombre} no se ha cargado: la sección {seccion} tendría que ser una lista, entre corchetes.").format(nombre=nombre, seccion=clave)
+        if clave != "mapas" and any(not isinstance(x, dict) for x in mod[clave]):
+            return tr("{nombre} no se ha cargado: en la sección {seccion} hay algo que no es una ficha entre llaves.").format(nombre=nombre, seccion=clave)
+    if any(not x.get("id") for x in mod.get("lugares", [])):
+        return tr("{nombre} no se ha cargado: en la sección lugares hay un lugar sin id.").format(nombre=nombre)
+    if "capitulos" in mod and not isinstance(mod["capitulos"], dict):
+        return tr("{nombre} no se ha cargado: la sección capitulos tendría que ser un objeto, entre llaves.").format(nombre=nombre)
+    return ""
 
 
 def restaurar_configuracion():
@@ -1637,13 +1661,7 @@ class Mar(Mundo):
         return x, y, dir_de_rumbo(rumbo_a(dx, dy))
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 
 
 def _metry_pl(d):

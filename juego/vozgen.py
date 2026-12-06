@@ -45,6 +45,22 @@ VERSION = 1                                      # cambia si cambia la manera de
 PILA_HILO = 64 * 1024 * 1024                         # el motor de voz y el codificador Vorbis gastan mucha pila
 
 
+CUANTIZACION = "q8"                 # la de siempre: ptts 0.7.1 la acepta, aunque no sale en available_quants()
+CUANTIZACION_RESERVA = "q8_0"       # la que sale en la lista de todas las versiones, por si una nueva deja de aceptar «q8»
+
+
+def crear_tts(ptts, carpeta, lang):
+    """El motor de ptts con la cuantización de 8 bits. ptts 0.7.1 acepta «q8», pero su lista (available_quants) solo dice
+    q8_0, q8_1 y q8k: si una versión deja de aceptarla, se usa q8_0 en lugar de quedarse sin voces (issue 122, B8i)."""
+    try:
+        return ptts.TTS(carpeta, lang=lang, quant=CUANTIZACION)
+    except ValueError as e:
+        if "quantization" not in str(e):
+            raise
+        from . import registro
+        registro.una_vez("vozgen", "ptts no acepta la cuantización de siempre: se usa la de reserva", reserva=CUANTIZACION_RESERVA)
+        return ptts.TTS(carpeta, lang=lang, quant=CUANTIZACION_RESERVA)
+
 def hilo_con_pila(objetivo, nombre, args=()):
     """Un hilo con pila holgada. En el juego compilado los hilos nacen con la pila de serie de Windows (1 MB), y el
     generador de voces la desbordaba al guardar una frase: Windows cerraba el juego sin dar tiempo a avisar."""
@@ -222,7 +238,7 @@ def prueba_en_este_proceso(carpeta=None):
     except BaseException:
         return 10
     try:
-        tts = ptts.TTS(carpeta, lang="es", quant="q8")
+        tts = crear_tts(ptts, carpeta, "es")
         voces = sorted(n for n in os.listdir(os.path.join(carpeta, "voces")) if n.endswith(".safetensors"))
         voz = os.path.splitext(voces[0])[0]
         tts.add_voice(voz, os.path.join(carpeta, "voces", voces[0]))
@@ -532,7 +548,7 @@ class Generador:
             import ptts
             self._hilos_puestos = None
             self._lang = idioma() or "es"
-            self._tts = ptts.TTS(carpeta_motor(), lang=self._lang, quant="q8")
+            self._tts = crear_tts(ptts, carpeta_motor(), self._lang)
             self._voces = set()
             self._estrenado = False
         return self._tts

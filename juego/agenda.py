@@ -274,6 +274,7 @@ def _fiestas(p, out):
                             nombre + (tr(", en {lugar}").format(lugar=l.nombre) if l else ""), l.id if l else None))
 
 
+_FALLIDAS = set()                    # las categorías que ya han fallado: se registran una vez por sesión
 FUENTES = (_quedadas, _iglesia, _estadio, _espectaculos, _trabajo_y_estudios, _justicia, _campo_y_encargos, _dinero, _fiestas)
 
 
@@ -308,8 +309,11 @@ class Agenda:
         for f in FUENTES:
             try:
                 f(self, out)
-            except Exception:                                    # un sistema apagado o de una partida antigua: no sale
-                continue
+            except Exception:                                    # frontera: una categoría que falla no tira la agenda, pero se registra (issue 123)
+                if f.__name__ not in _FALLIDAS:
+                    _FALLIDAS.add(f.__name__)
+                    from . import registro
+                    registro.excepcion("agenda", "Una categoría de la agenda ha fallado y no sale", categoria=f.__name__)
         out = [e for e in out if desde <= e["min"] <= hasta or (not e["hora"] and e["min"] // 1440 == self.dia)]
         out.sort(key=lambda e: (e["min"], e["texto"]))
         return out
