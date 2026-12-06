@@ -188,6 +188,7 @@ POR_DEFECTO = {
     "ventanillas": "realista",     # las ventanillas con Mayúsculas P: realista | sencillo | no (1.8.5, foro 976, ventanillas.py)
     "elecciones_votar": "todo",    # votar y ser miembro de mesa en las elecciones: todo | votar | no (1.8.5, issue 114, votar.py)
     "ir_al_bano": "sin_apuros",    # con la vida realista, las ganas de ir al baño: sin_apuros | realista | no (bano.py)
+    "muelle_gente": True,          # tu pareja y tus conocidos también publican en El Muelle (1.8.5, foro 979, muelle_gente.py)
     "ritmo_necesidades": "suave",  # lo deprisa que suben el hambre, la sed y el sueño: suave | muy_suave | realista (necesidades.py)
     "ventanillas_amortiguar": "normal",   # con ellas subidas, la calle se oye: no | poco | normal | mucho
     "desarmar": "normal",          # con los puños, la E le quita el arma a quien te ataca: normal | facil | dificil | no (desarme.py)

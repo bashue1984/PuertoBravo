@@ -523,7 +523,7 @@ class Interior:
 
     def ayuda(self):
         return tr("Estás dentro de tu casa. Flechas izquierda y derecha para ir de una habitación a otra, Intro para usar la habitación en la que estás y Escape para salir. "
-                  "Sin salir, la M abre el móvil, Mayúsculas M el portátil, la V dice cómo estás y la T la hora.")
+                  "Sin salir, la M abre el móvil, Mayúsculas M el portátil, la V dice cómo estás y la T la hora. Re Pág y Av Pág repasan los mensajes, como fuera.")
 
     def __init__(self, p, lugar, acciones):
         self.p, self.app, self.l, self.acciones = p, p.app, lugar, acciones
@@ -570,6 +570,14 @@ class Interior:
             self.app.cerrar(self)
         elif k == pygame.K_F1:
             self.app.decir(self.ayuda(), True)
+        elif k in (pygame.K_PAGEUP, pygame.K_PAGEDOWN):          # el historial de mensajes, como fuera (foro 983)
+            mod = getattr(ev, "mod", 0)
+            if mod & pygame.KMOD_CTRL:
+                self.app.voz.repasar_extremo(k == pygame.K_PAGEDOWN)
+            elif mod & pygame.KMOD_SHIFT:
+                self.app.voz.repasar_mensajes(-1 if k == pygame.K_PAGEUP else 1)
+            else:
+                self.app.voz.repasar(-1 if k == pygame.K_PAGEUP else 1)
         elif k == pygame.K_m and getattr(ev, "mod", 0) & pygame.KMOD_SHIFT:      # el portátil, enchufado en casa (portatil.py, 1.8.4)
             __import__("juego.portatil", fromlist=["x"]).abrir(self.p, casa=self.l)
         elif k == pygame.K_m:                           # sin salir de casa: el móvil, cómo estás y la hora (issue 29)
@@ -807,7 +815,8 @@ class Local(Interior):
         aqui = tr("te acercas a hablar") if isinstance(que, tuple) else QUE_HACE.get(que, tr("te lo describe"))
         atiende = next((n for n, _, q in self.habitaciones if q == "mostrador"), None)
         return (tr('Estás recorriendo {nombre} por dentro. Flechas izquierda y derecha para ir de un sitio a otro, Intro para usar el sitio donde estás y Escape para volver al menú del lugar. Ahora estás en {nombre2}: con Intro, {aqui}.').format(nombre=(self.l.nombre), nombre2=(nombre), aqui=(aqui))
-                + (tr(' Para comprar, pedir o que te atiendan, ve a {atiende} y pulsa Intro, o sal con Escape: las opciones están en el menú del lugar.').format(atiende=(atiende)) if atiende and que != "mostrador" else ""))
+                + (tr(' Para comprar, pedir o que te atiendan, ve a {atiende} y pulsa Intro, o sal con Escape: las opciones están en el menú del lugar.').format(atiende=(atiende)) if atiende and que != "mostrador" else "")
+                + tr(" Re Pág y Av Pág repasan los mensajes, como fuera."))
 
     def al_entrar(self):
         self.app.mez.entorno = "nave" if self.l.tipo in ("taller", "desguace", "concesionario", "nautica", "gimnasio") else "interior"

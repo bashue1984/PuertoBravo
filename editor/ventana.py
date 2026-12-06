@@ -314,7 +314,7 @@ class VentanaEditor(wx.Frame):
 
     def acerca(self):
         from juego import ANIO, AUTOR
-        mostrar_mensaje(self, tr('Editor de mods de {NOMBRE}, versión {VERSION}.\n\nHecho por {AUTOR}.\nCopyright {ANIO}, {AUTOR}. Software libre con licencia MIT.\n\nCrea lugares, misiones, armas, vehículos, carreras, localidades enteras y todo el contenido del juego sin escribir código.\n\nCtrl+H explica el control en el que estás. F5 comprueba el mod. F9 lo prueba en el juego.').format(NOMBRE=(NOMBRE), VERSION=(VERSION), AUTOR=(AUTOR), ANIO=(ANIO)), tr("Acerca del editor"))
+        mostrar_mensaje(self, tr('Editor de mods de {NOMBRE}, versión {VERSION}.\n\nHecho por {AUTOR}.\nCopyright {ANIO}, {AUTOR}. Licencia Creative Commons Reconocimiento-NoComercial: se puede repartir gratis, diciendo de dónde sale, pero no vender.\n\nCrea lugares, misiones, armas, vehículos, carreras, localidades enteras y todo el contenido del juego sin escribir código.\n\nCtrl+H explica el control en el que estás. F5 comprueba el mod. F9 lo prueba en el juego.').format(NOMBRE=(NOMBRE), VERSION=(VERSION), AUTOR=(AUTOR), ANIO=(ANIO)), tr("Acerca del editor"))
 
 
 def ejecutar():

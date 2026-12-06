@@ -1,5 +1,5 @@
 {
-  "nota": "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1). Desde la 1.8.5 (foro 976), las ventanillas del vehículo (juego/ventanillas.py) y desarmar con los puños (juego/desarme.py). Y desde la 1.8.5 (issue 114), votar y ser miembro de mesa en las elecciones (juego/votar.py) e ir al baño (juego/bano.py).",
+  "nota": "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1). Desde la 1.8.5 (foro 976), las ventanillas del vehículo (juego/ventanillas.py) y desarmar con los puños (juego/desarme.py). Y desde la 1.8.5 (issue 114), votar y ser miembro de mesa en las elecciones (juego/votar.py) e ir al baño (juego/bano.py), y lo que publican los tuyos en El Muelle (juego/muelle_gente.py, foro 979).",
   "pareja_se_entera": [
     {
       "id": "general",
@@ -357,6 +357,53 @@
       ],
       "frases_sin_ganas": [
         "Ahora no tienes ganas."
+      ]
+    }
+  ],
+  "muelle_gente": [
+    {
+      "id": "general",
+      "cada_dia": 4,
+      "pareja_pct": 70,
+      "gusta": 1,
+      "bonito": 2,
+      "borde": -3,
+      "borde_pareja": -6,
+      "conocido_gusta": 2,
+      "conocido_bonito": 4,
+      "conocido_borde": -6,
+      "frases_pareja": [
+        "{n}: Hoy me acuerdo de ti a cada rato. ¿Cenamos juntos?",
+        "{n}: Paseo por {barrio} esta tarde. Hace un día precioso.",
+        "{n}: Café, sol y una buena canción. Así sí.",
+        "{n}: Hay gente que te alegra el día sin hacer nada. Lo sabes."
+      ],
+      "frases_amigo": [
+        "{n}: Por fin libre. ¿Alguien se apunta a algo esta noche?",
+        "{n}: Lo que hay que aguantar en el trabajo... Mejor no digo nada.",
+        "{n}: Foto de {barrio} al atardecer. Esta ciudad tiene algo.",
+        "{n}: Recomiéndame una serie, que me aburro."
+      ],
+      "frases_conocido": [
+        "{n}: Hoy en {barrio} han abierto un sitio nuevo. Ya os contaré.",
+        "{n}: Menudo tráfico en {ciudad} esta mañana.",
+        "{n}: Quien encuentre unas llaves con un llavero de ancla, que me avise.",
+        "{n}: Domingo de mercado. Lo mejor de la semana."
+      ],
+      "frases_gusta": [
+        "Le das a «Me gusta» a lo de {n}."
+      ],
+      "frases_bonito": [
+        "Le comentas algo bonito a {n}. Te contesta con un corazón."
+      ],
+      "frases_borde": [
+        "Le comentas algo borde a {n}. No te contesta."
+      ],
+      "frases_borde_pareja": [
+        "Le comentas algo borde a {n} delante de todo el mundo. Te escribe por privado: «¿A qué ha venido eso?»"
+      ],
+      "frases_ya": [
+        "Ya has dicho algo en esa publicación."
       ]
     }
   ]

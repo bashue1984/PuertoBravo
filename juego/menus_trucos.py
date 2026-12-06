@@ -883,13 +883,38 @@ def _vida_conocidos(p, t):
                                                          for c in TM.conocidos(p)] or [Opcion(tr("Aún no tienes conocidos"), ayuda=tr("La gente de la calle te da su número cuando habláis con la J."))])
 
 
+def _fondos_ayuntamiento(p, t):
+    """Poner dinero en las arcas de un ayuntamiento, para obras y servicios sin gastar el tuyo (foro 988)."""
+    PASOS = (1000, 5000, 10000, 50000, 100000, 500000)
+    estado = {"k": 2}
+
+    def aj(d):
+        estado["k"] = max(0, min(len(PASOS) - 1, estado["k"] + d))
+        p.app.decir(tr("{n} euros").format(n=PASOS[estado["k"]]), True)
+
+    def poner(mid):
+        def f():
+            l = p.alc_l(mid)
+            l["arcas"] = int(l.get("arcas") or 0) + PASOS[estado["k"]]
+            p.truco_hecho(tr("Las arcas de {loc} reciben {n} euros: ahora tienen {a}.").format(loc=p.alc_nombre_loc(mid), n=PASOS[estado["k"]], a=l["arcas"]))
+        return f
+
+    def ops():
+        lista = [Opcion(lambda: tr("Cuánto: {n} euros").format(n=PASOS[estado["k"]]), ajuste=aj, ayuda=tr("Con las flechas izquierda y derecha, de mil a quinientos mil."))]
+        for mid in p.alc_localidades():
+            lista.append(Opcion(lambda mid=mid: tr("{loc}: {a} euros en las arcas").format(loc=p.alc_nombre_loc(mid), a=int(p.alc_l(mid).get("arcas") or 0)), poner(mid),
+                                ayuda=t.get("ayuda", ""), callado=True))
+        return lista if len(lista) > 1 else lista + [Opcion(tr("No hay ayuntamientos en esta partida"), ayuda=tr("Con la alcaldía apagada en Opciones no hay arcas."))]
+    _lista(p, tr("Fondos del ayuntamiento"), ops)
+
+
 SUBMENUS = {
     "dar_arma": _dar_arma, "dar_objeto_valor": _dar_objeto_valor, "dar_sustancias": _dar_sustancias, "habilidades": _habilidades,
     "estadisticas": _estadisticas, "guardaespaldas": _guardaespaldas, "poner_estrellas": _poner_estrellas, "personas_cercanas": _personas_cercanas,
     "hacer_aparecer": _hacer_aparecer, "traer_vehiculo": _traer_vehiculo, "vehiculos_cercanos": _vehiculos_cercanos, "ajustar_vehiculo": _ajustar_vehiculo,
     "ir_a_lugar": _ir_a_lugar, "poner_hora": _poner_hora, "pasar_horas": _pasar_horas, "tipo_de_dia": _tipo_de_dia, "ajustar_velocidad": _ajustar_velocidad,
     "provocar_suceso": _provocar_suceso, "reputacion_bandas": _reputacion_bandas, "tienda_campana": _tienda_campana, "mis_periodicos": _mis_periodicos,
-    "vida_conocidos": _vida_conocidos,
+    "vida_conocidos": _vida_conocidos, "fondos_ayuntamiento": _fondos_ayuntamiento,
     "elegir_categoria_objetivo": _categoria("cat_objetivo", T.CATEGORIAS_OBJETIVO, T.nombre_categoria_objetivo, tr("Qué recorre la Q")),
     "elegir_categoria_atraco": _categoria("cat_atraco", T.CATEGORIAS_ATRACO, T.nombre_categoria_atraco, tr("A quién atraca la E")),
 }

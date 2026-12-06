@@ -94,6 +94,9 @@ if errorlevel 1 (
 )
 xcopy /e /i /y /q "data\phonon" "%D%\data\phonon" >nul
 copy /y "data\phonon\LICENCIA.txt" "%D%\LICENCIA_Phonon_Gradium.txt" >nul
+rem La licencia del juego y la de cada parte de terceros van siempre con el juego (issue 128)
+copy /y "LICENSE" "%D%\LICENSE.txt" >nul
+copy /y "LICENCIAS.md" "%D%\LICENCIAS.txt" >nul
 xcopy /e /i /y /q "data\sonidos" "%D%\data\sonidos" >nul
 xcopy /e /i /y /q "data\musica" "%D%\data\musica" >nul
 xcopy /i /y /q "data\radio\*.*" "%D%\data\radio" >nul

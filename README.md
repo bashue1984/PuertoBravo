@@ -648,4 +648,4 @@ Gracias a todas las personas que han ayudado a mejorar Puerto Bravo desde GitHub
 
 ## Licencia
 
-Licencia MIT: puedes usar, modificar y distribuir cualquier parte del juego, con la única condición de conservar el aviso de derechos y la licencia. Está en el archivo `LICENSE`.
+Desde la 1.8.5, el juego tiene la licencia Creative Commons Reconocimiento-NoComercial 4.0 Internacional (CC BY-NC 4.0): puedes usarlo, copiarlo, compartirlo, repartirlo y cambiarlo gratis, diciendo siempre de dónde sale (el nombre del juego, su autor, el enlace a este repositorio y la licencia, e indicando si lo has cambiado), y sin fines comerciales: no se puede vender ni meter en nada de pago. El texto está en el archivo `LICENSE`. Algunas partes son de terceros y tienen su propia licencia (OpenAL Soft, la rueda de numpy, el modelo de voz Phonon y las grabaciones libres de los packs de sonidos): el archivo `LICENCIAS.md` dice cuál es cada una. Las versiones hasta la 1.8.4 salieron con la licencia MIT.

@@ -495,4 +495,4 @@ Regras do pacote, com seus testes de watchdog em `pruebas/test_171_sonidos.py`:
 
 ## Licença
 
-Licença MIT: você pode usar, modificar e distribuir qualquer parte do jogo, com a única condição de manter o aviso de direitos autorais e a licença. Está no arquivo `LICENSE`.
+Desde a 1.8.5, o jogo tem a licença Creative Commons Atribuição-NãoComercial 4.0 Internacional (CC BY-NC 4.0): você pode usar, copiar, compartilhar, distribuir e modificar o jogo gratuitamente, sempre dizendo de onde ele vem (o nome do jogo, o autor, o link para este repositório e a licença, indicando se mudou algo), e sem fins comerciais: não pode ser vendido nem incluído em nada pago. O texto está no arquivo `LICENSE`. Algumas partes são de terceiros e têm sua própria licença: o arquivo `LICENCIAS.md` diz qual é cada uma. As versões até a 1.8.4 saíram com a licença MIT.

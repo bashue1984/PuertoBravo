@@ -1243,6 +1243,7 @@ def opciones(app, abrir=True, construir=False):
                      "publicas, ganas seguidores, fama o prestigio, y presumir de un delito lo lee también la policía. Y Brava Cita, para conocer gente: perfiles, coincidencias, "
                      "chat y quedar, que acaba en tu vida social (solo si hay relaciones, y lo atrevido solo con el contenido para adultos). Con no, nada de esto. En un servidor "
                      "en línea El Muelle solo se lee y no hay aplicación de citas.")),
+            *__import__("juego.muelle_gente", fromlist=["x"]).opciones(si_no, D),      # lo que publican los tuyos (1.8.5, foro 979)
             lista_p("citas_vuelven", tr("Brava Cita: cuándo vuelven los perfiles que pasaste"),
                     {"normal": tr("a los pocos días"), "pronto": tr("al día siguiente"), "tarde": tr("al cabo de una semana"), "nunca": tr("nunca")},
                     tr("Los perfiles a los que dijiste No me interesa, o con los que no hubo coincidencia, vuelven a salir pasado un tiempo, por si cambias de idea o "

@@ -1155,7 +1155,7 @@ class VentanaPanel(wx.Frame):
     def acerca(self):
         mostrar_mensaje(self, tr("%s.\n\nPone en marcha y administra un servidor en línea de Puerto Bravo: Ley del Asfalto en este ordenador, sin usar la consola.\n\n"
                               "Es el mismo servidor que se arranca por consola, con la misma configuración (servidor.conf) y los mismos datos.\n\n"
-                              "Software libre con licencia MIT. Control+H explica el control en el que estás. F1 abre la guía.") % NOMBRE, tr("Acerca del panel"))
+                              "Licencia Creative Commons Reconocimiento-NoComercial: se puede repartir gratis, diciendo de dónde sale, pero no vender. Control+H explica el control en el que estás. F1 abre la guía.") % NOMBRE, tr("Acerca del panel"))
 
 
 TECLAS = tr("""Teclas del panel del servidor

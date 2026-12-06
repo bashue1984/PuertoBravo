@@ -952,6 +952,7 @@ def menu_red(p):
         ops.append(Opcion(lambda: p.masc_opcion_txt() if p.masc()["aviso"] else tr("Se busca: ya no hace falta"), se_busca,
                           ayuda=tr("Alguien ha perdido su mascota y pide ayuda. Si la encuentras y se la llevas, hay recompensa.")))
     ops += [Opcion(tr("Leer lo último"), leer, ayuda=tr("Cotilleos, pistas de lo que pasa hoy y lo que se dice de lo que has hecho.")),
+            *p.sis.muelle.opcion_menu(Opcion),                   # lo que publican los tuyos (muelle_gente.py, foro 979)
            Opcion(tr("Publicar"), publicar, ayuda=tr("Lo que cuentes sube o baja tu fama y tu prestigio. Presumir de un delito te puede traer a la policía.")),
            Opcion(lambda: tr("Tus seguidores: {n}. Publicaciones: {m}").format(n=int(d["red"]["seguidores"]), m=p.j.stats.get("publicaciones", 0)),
                   ayuda=tr("Suben con lo que publicas y con tu fama en la calle."))]

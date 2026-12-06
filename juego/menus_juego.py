@@ -77,8 +77,8 @@ def acerca(app):
     m = Menu(app, tr('Acerca de {NOMBRE}').format(NOMBRE=(NOMBRE)), [
         Opcion(tr('{NOMBRE}, versión {VERSION}').format(NOMBRE=(NOMBRE), VERSION=(VERSION)), ayuda=tr("La versión que tienes instalada. Las versiones nuevas se buscan en Opciones, Actualizaciones.")),
         Opcion(tr('Hecho por {AUTOR}').format(AUTOR=(AUTOR)), ayuda=tr("Más abajo están la página del proyecto, dónde avisar de un fallo y el perfil del autor en Mastodon.")),
-        Opcion(tr('Copyright {ANIO}, {AUTOR}. Software libre con licencia MIT: puedes usarlo, modificarlo y repartirlo').format(ANIO=(ANIO), AUTOR=(AUTOR)),
-               ayuda=tr("El texto completo de la licencia está en la página del proyecto.")),
+        Opcion(tr('Copyright {ANIO}, {AUTOR}. Licencia Creative Commons Reconocimiento-NoComercial: puedes usarlo, cambiarlo y repartirlo gratis, diciendo de dónde sale, pero no venderlo').format(ANIO=(ANIO), AUTOR=(AUTOR)),
+               ayuda=tr("El texto completo está en el archivo LICENSE, en la carpeta del juego y en la página del proyecto. Lo que es de terceros, con su licencia, está en LICENCIAS.md.")),
         Opcion(tr("Un audiojuego de mundo abierto, en español, pensado desde el principio para jugarse sin ver la pantalla"),
                ayuda=tr("Todo se juega de oído, con tu lector de pantalla o con la voz de Windows, y con el teclado o con un mando.")),
         Opcion(tr("Invítame a un café si te gusta mi trabajo"), abrir(CAFE, tr("la página de donaciones de PayPal")),

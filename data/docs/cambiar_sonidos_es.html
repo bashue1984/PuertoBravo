@@ -19,7 +19,7 @@ li { margin-bottom: .3em; }
 <h2>1. Dónde está cada cosa</h2>
 <ul>
 <li><code>data\sonidos</code>: todos los efectos de sonido, repartidos en subcarpetas.</li>
-<li><code>data\sonidos\por_defecto</code>: los sonidos de serie, un archivo por sonido. Son 804 archivos. Si falta alguno o lo borras, el juego lo vuelve a crear.</li>
+<li><code>data\sonidos\por_defecto</code>: los sonidos de serie, un archivo por sonido. Son 806 archivos. Si falta alguno o lo borras, el juego lo vuelve a crear.</li>
 <li><code>data\radio</code>: la música de las emisoras, un archivo por emisora.</li>
 <li><code>data\radio\mi_musica</code>: tu propia emisora. Copia aquí las canciones que quieras.</li>
 <li><code>data\musica</code>: la música de ambiente, con una carpeta por situación y varias piezas en cada una.</li>
@@ -55,7 +55,7 @@ li { margin-bottom: .3em; }
 <p>Cada grabación viene a un volumen distinto. Para que eso no estropee el equilibrio del juego, al cargar un sonido que has cambiado el juego lo lleva al mismo nivel que tenía el original: mide el tramo más fuerte de tu archivo, lo compara con el del sonido original y lo sube o lo baja lo que haga falta, sin dejar que sature. Así unos pasos no pueden quedar más fuertes que un disparo, ni una baliza inaudible. Se puede desactivar en Opciones, Sonido y música, Igualar el volumen de los sonidos cambiados.</p>
 <p>Si aun así un sonido concreto te parece fuerte o flojo, ve a Opciones, Sonido y música, Ajustar el volumen de cada sonido. Están todos, por los mismos grupos que la lista del final de este documento: Intro lo hace sonar y las flechas izquierda y derecha lo bajan o lo suben, del 30 al 200 por ciento. Buscar un sonido lo encuentra por una palabra de su nombre, sin tener que saber en qué grupo está. El menú dice cuántos sonidos tienes cambiados, en total y en cada grupo, y deja devolver a su volumen de serie uno solo, un grupo entero o todos. El ajuste se guarda con tus opciones y va por el nombre del archivo, así que no se pierde al actualizar el juego.</p>
 <h3>Escuchar cualquier sonido dentro del juego</h3>
-<p>En el menú principal y en el de pausa, Aprender los sonidos tiene los 804 sonidos del juego: primero el grupo Los más importantes, después Buscar un sonido y después todos, por los mismos grupos que la lista del final de este documento y en el mismo orden. Entra en un grupo y pulsa Intro sobre un sonido: el juego dice cómo se llama y qué significa, y lo hace sonar a él solo, con el pack que tengas puesto. Con Buscar un sonido escribes una palabra, por ejemplo sirena, y salen todos los que la tienen en el nombre o en la explicación, con tildes o sin ellas. Sirve para comprobar cómo ha quedado una grabación tuya sin tener que provocar el sonido jugando.</p>
+<p>En el menú principal y en el de pausa, Aprender los sonidos tiene los 806 sonidos del juego: primero el grupo Los más importantes, después Buscar un sonido y después todos, por los mismos grupos que la lista del final de este documento y en el mismo orden. Entra en un grupo y pulsa Intro sobre un sonido: el juego dice cómo se llama y qué significa, y lo hace sonar a él solo, con el pack que tengas puesto. Con Buscar un sonido escribes una palabra, por ejemplo sirena, y salen todos los que la tienen en el nombre o en la explicación, con tildes o sin ellas. Sirve para comprobar cómo ha quedado una grabación tuya sin tener que provocar el sonido jugando.</p>
 
 <h2>3. Packs de sonidos</h2>
 <p>Un pack es una carpeta con archivos que se llaman igual que los sonidos del juego. Los packs van dentro de <code>data\sonidos</code>, cada uno en su subcarpeta, al lado de <code>por_defecto</code>, y se eligen dentro del juego en Opciones, Sonido y música, Pack de sonidos, con las flechas izquierda y derecha. El cambio se oye al momento y no toca tus archivos de <code>data\sonidos\por_defecto</code>: para volver atrás, elige «por defecto».</p>
@@ -64,7 +64,7 @@ li { margin-bottom: .3em; }
 <li>El volumen de cada sonido del pack se iguala al del original, como se explica arriba.</li>
 <li>Los packs que vienen con el juego traen exactamente los mismos archivos que <code>por_defecto</code>, con los mismos nombres: ni uno más ni uno menos. Sus grabaciones son de dominio público (licencia CC0) y salen de kenney.nl, opengameart.org, freesound.org y bigsoundbank.com.</li>
 <li>Los tonos de los canales de rol (<code>chat_personaje</code>, <code>chat_fuera</code> y <code>chat_accion</code>) y el de la espera al servidor (<code>espera_servidor</code>) son en todos los packs los de serie, a propósito: son un código de tonos y conviene que suenen siempre igual.</li>
-<li>De serie vienen instalados los packs «Alternativo», con 804 sonidos, «Envolvente», con 804 sonidos, «Realista», con 804 sonidos, «Retro», con 804 sonidos. Cada uno trae todos los sonidos del juego: sustituyen por grabaciones de dominio público todo lo que no es orientación, y conservan el original en los sonidos de orientación: balizas, tonos, semáforos, radar, localizadores y sonidos de los lugares. El archivo <code>CREDITOS.txt</code> de cada pack dice de dónde sale cada sonido y cuáles son originales.</li>
+<li>De serie vienen instalados los packs «Alternativo», con 806 sonidos, «Envolvente», con 806 sonidos, «Realista», con 806 sonidos, «Retro», con 806 sonidos. Cada uno trae todos los sonidos del juego: sustituyen por grabaciones de dominio público todo lo que no es orientación, y conservan el original en los sonidos de orientación: balizas, tonos, semáforos, radar, localizadores y sonidos de los lugares. El archivo <code>CREDITOS.txt</code> de cada pack dice de dónde sale cada sonido y cuáles son originales.</li>
 </ul>
 <h3>Packs normales y extendidos</h3>
 <p>Al elegir un pack en Opciones, el juego dice qué clase de pack es. Un pack normal trae sonidos del juego con su mismo nombre. Un pack extendido trae además sonidos que el juego solo usa si el pack los tiene:</p>
@@ -150,7 +150,7 @@ li { margin-bottom: .3em; }
 <li>Combate, puntería y heridas: 32 sonidos.</li>
 <li>Policía y emergencias: 34 sonidos.</li>
 <li>Gente de la calle y animales: 21 sonidos.</li>
-<li>Casa, cocina y comida: 25 sonidos.</li>
+<li>Casa, cocina y comida: 26 sonidos.</li>
 <li>Tiendas, dinero y objetos: 14 sonidos.</li>
 <li>Menús, móvil y avisos del juego: 33 sonidos.</li>
 <li>Misiones, trabajo, reputación y ánimo: 21 sonidos.</li>
@@ -159,7 +159,7 @@ li { margin-bottom: .3em; }
 <li>Juegos de mesa, karaoke y torneos: 22 sonidos.</li>
 <li>Pesca, casino y juegos: 39 sonidos.</li>
 <li>Iglesias, misa, fiestas y bodas: 22 sonidos.</li>
-<li>Estadio, teatro, conciertos, universidad y biblioteca: 33 sonidos.</li>
+<li>Estadio, teatro, conciertos, universidad y biblioteca: 34 sonidos.</li>
 <li>La mina, el campo y el ferry: 26 sonidos.</li>
 <li>Museos y cementerio: 15 sonidos.</li>
 <li>El juicio y la cárcel: 11 sonidos.</li>
@@ -526,7 +526,7 @@ li { margin-bottom: .3em; }
 <li><code>carterista_tiron</code>: Un carterista. Un empujón sordo, el roce rápido de la ropa y unas monedas: entre el gentío, un carterista te ha quitado dinero. Dura 0,90 segundos.</li>
 </ul>
 <h3>Casa, cocina y comida</h3>
-<p>25 sonidos. Comer, beber, cocinar en casa y que llamen a la puerta.</p>
+<p>26 sonidos. Comer, beber, cocinar en casa y que llamen a la puerta.</p>
 <ul>
 <li><code>calle_manta</code>: Alguien te deja una manta. Una manta que se despliega sobre ti y dos notas suaves: alguien amable te ha tapado mientras dormías en la calle. Dura 1,80 segundos.</li>
 <li><code>sueno_ayuda</code>: Ayudas con su sueño. Unos billetes que se cuentan y dos notas cálidas: le das dinero a alguien para su sueño y lo acepta. Dura 1,60 segundos.</li>
@@ -537,6 +537,7 @@ li { margin-bottom: .3em; }
 <li><code>comer</code>: Comer. Comes algo: recuperas fuerzas. Dura 0,60 segundos.</li>
 <li><code>coche_devuelto</code>: Devuelves su coche. El coche que se cierra con un pitido y unas llaves que se dejan en una mano: devuelves el coche de tu pareja, o te devuelve el tuyo. Dura 1,30 segundos.</li>
 <li><code>calle_frio</code>: Frío o lluvia en la calle. Un viento que silba y unas gotas sobre el cartón, y un tiritón: la lluvia o el frío no te dejan dormir bien en la calle. Dura 2,60 segundos.</li>
+<li><code>cisterna</code>: La cisterna. Has ido al baño: el pulsador, el agua que baja y la cisterna que se vuelve a llenar. Dura 3,40 segundos.</li>
 <li><code>lavadora</code>: La lavadora. El tambor que gira, el agua que chapotea y el centrifugado que sube: tu ropa se lava, en casa o en la lavandería. Dura 3,00 segundos.</li>
 <li><code>mudanza_cajas</code>: La mudanza. Dos cajas de cartón que caen, la cinta de embalar que se rasga, una caja arrastrada y otra encima: te mudas a casa de tu pareja. Dura 3,00 segundos.</li>
 <li><code>calle_policia</code>: La policía te despierta. Dos golpes de linterna en el banco, una radio de policía que chisporrotea y un aviso corto: la policía te despierta mientras duermes en la calle. Dura 2,00 segundos.</li>
@@ -777,7 +778,7 @@ li { margin-bottom: .3em; }
 <li><code>fiesta_verbena</code>: Verbena. Un acordeón de pasodoble con el bombo y la gente que baila: la verbena de una fiesta mayor. Se reproduce en bucle. Dura 7,80 segundos.</li>
 </ul>
 <h3>Estadio, teatro, conciertos, universidad y biblioteca</h3>
-<p>33 sonidos. El fútbol en el Estadio Municipal, el teatro y los conciertos, las clases y los exámenes de la universidad y la sala de la biblioteca. El público del estadio y de la sala, el aula y la sala de la biblioteca se repiten sin corte: el final debe empalmar con el principio.</p>
+<p>34 sonidos. El fútbol en el Estadio Municipal, el teatro y los conciertos, las clases y los exámenes de la universidad y la sala de la biblioteca. El público del estadio y de la sala, el aula y la sala de la biblioteca se repiten sin corte: el final debe empalmar con el principio.</p>
 <ul>
 <li><code>aplausos_teatro</code>: Aplausos en el teatro. Una sala entera que aplaude: acaba una parte de la función, o saludan los artistas. Dura 4,00 segundos.</li>
 <li><code>examen_aprobado</code>: Aprobado. Cuatro notas que suben, limpias: has aprobado un examen. Dura 0,93 segundos.</li>
@@ -790,6 +791,7 @@ li { margin-bottom: .3em; }
 <li><code>publico_sala</code>: El público en la sala. Murmullo de butacas, toses y algún programa que se abre: esperas a que empiece la función. Se repite sin corte. Dura 7,80 segundos.</li>
 <li><code>po_recuento</code>: El recuento de las elecciones. El murmullo de la sala, el roce de las papeletas y tres notas que suben: empieza la campaña o se sabe quién gana las elecciones. Dura 1,40 segundos.</li>
 <li><code>telon</code>: El telón. La tela pesada que roza, las cuerdas por la polea y el golpe contra el suelo: se abre o se cierra el telón. Dura 3,00 segundos.</li>
+<li><code>urna</code>: El voto en la urna. Has votado en las elecciones: el sobre que roza la ranura y cae dentro de la urna. Dura 0,90 segundos.</li>
 <li><code>flamenco_palmas</code>: Flamenco. Rasgueos de guitarra, palmas a compás y un golpe de cajón: suena el flamenco. Dura 4,20 segundos.</li>
 <li><code>estadio_gol</code>: Gol. El estadio entero ruge de golpe, con el bombo y una bocina: un gol del Atlético. Dura 3,60 segundos.</li>
 <li><code>graduacion</code>: Graduación. Una fanfarria de metales y los aplausos del paraninfo: te gradúas en la universidad. Dura 5,00 segundos.</li>

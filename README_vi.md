@@ -200,4 +200,4 @@ Bạn có thể thay đổi âm thanh và âm nhạc trong trò chơi theo sở 
 
 ## Giấy phép bản quyền
 
-Dự án phát hành dưới **Giấy phép MIT (MIT License)**: Bạn có toàn quyền sử dụng, sửa đổi, chia sẻ và phân phối bất kỳ phần nào của trò chơi, với điều kiện duy nhất là giữ nguyên thông tin bản quyền và thông báo giấy phép gốc. Chi tiết xem trong tệp `LICENSE`.
+Từ phiên bản 1.8.5, trò chơi được phát hành theo giấy phép **Creative Commons Ghi công - Phi thương mại 4.0 Quốc tế (CC BY-NC 4.0)**: bạn có thể sử dụng, sao chép, chia sẻ, phân phối và sửa đổi trò chơi miễn phí, miễn là luôn ghi rõ nguồn gốc (tên trò chơi, tác giả, liên kết tới kho mã này và giấy phép, cho biết bạn có thay đổi gì không), và không vì mục đích thương mại: không được bán hay đưa vào bất kỳ sản phẩm hoặc dịch vụ trả phí nào. Văn bản đầy đủ nằm trong tệp `LICENSE`. Một số phần thuộc về bên thứ ba và có giấy phép riêng: tệp `LICENCIAS.md` liệt kê từng phần. Các phiên bản đến 1.8.4 được phát hành theo giấy phép MIT.
