@@ -4,7 +4,7 @@ modelos (taller_modelos.py: números, modelos y mejoras), los que esperan un asc
 banco (banco_intereses.py)."""
 from juego.i18n import tr
 from juego import (apagones, arsenal_banda, ascensos, avisos_juego, banco_intereses, banda_heridos, desgaste, habilidades_mas, joyas_puestas, mascotas_mas, mercado_vivo,
-                   mundo_abierto, negocios_vida, novatos, sedes_banda, seguridad_privada, taller_modelos)
+                   mundo_abierto, negocios_vida, ninera, novatos, ropa_hijos, sedes_banda, seguridad_privada, taller_modelos)
 
 
 def c(k, e, t="texto", ayuda="", **kw):
@@ -110,6 +110,21 @@ _NUMEROS["banda_heridos"] = {
     "mas_cerca_pct": (tr("Y de más si está más cerca del enemigo que tú"), _PCT, 0, 100),
     "dano_pct": (tr("Daño que reciben, por ciento del arma"), _PCT, 0, 100), "noqueado_seg": (tr("Segundos en el suelo, noqueado"), "", 1, 600),
     "levanta_pct": (tr("Salud con la que se levantan, por ciento"), _PCT, 1, 100), "herido_pct": (tr("Salud por debajo de la que se dice que está herido, por ciento"), _PCT, 0, 100)}
+_NUMEROS["ninera"] = {
+    "ninera_precio": (tr("Precio de la niñera por día"), "", 0, 100000), "guarderia_precio": (tr("Precio de la guardería por día"), "", 0, 100000),
+    "desde": (tr("Hora desde la que hace falta alguien"), "", 0, 23), "hasta": (tr("Hora de la tarde en que se mira si alguien se ha ocupado"), "", 1, 23),
+    "aviso_hora": (tr("Hora del aviso de la mañana"), "", 0, 23), "llevar_desde": (tr("Guardería: se le lleva desde las"), "", 0, 23),
+    "llevar_hasta": (tr("Hasta las"), "", 0, 23), "recoger_desde": (tr("Guardería: se le recoge desde las"), "", 0, 23), "recoger_hasta": (tr("Hasta las"), "", 0, 23),
+    "minutos_llevar": (tr("Minutos que se tarda en llevarle o recogerle"), "", 0, 600), "pareja_trabaja_pct": (tr("Días que trabaja tu pareja"), _PCT, 0, 100),
+    "momentos_cubren": (tr("Momentos con tu hijo que cuentan como estar pendiente"), tr("Cero: nunca cuenta."), 0, 20),
+    "llora_carino": (tr("Cariño que se pierde el primer día sin nadie"), "", 0, 100), "racha2_cuidado": (tr("Cuidado que se pierde el segundo día"), "", 0, 100),
+    "racha2_carino": (tr("Cariño que se pierde el segundo día"), "", 0, 100), "racha2_afinidad": (tr("Afinidad de tu pareja que se pierde el segundo día"), "", 0, 100),
+    "racha3_cuidado": (tr("Cuidado que se pierde desde el tercer día"), "", 0, 100), "racha3_carino": (tr("Cariño que se pierde desde el tercer día"), "", 0, 100),
+    "racha3_alarma": (tr("Alarma de los servicios sociales desde el tercer día, con normal"), "", 0, 100),
+    "olvido_carino": (tr("Cariño que se pierde si nadie le recoge de la guardería"), "", 0, 100), "suave_pct": (tr("Lo que pesa con suave, por ciento"), _PCT, 0, 100)}
+_NUMEROS["ropa_hijos"] = {"carino_estrenar": (tr("Cariño al estrenar"), "", 0, 100), "animo_estrenar": (tr("Tu ánimo al estrenarle algo"), "", 0, 100),
+                          "carino_conjunto": (tr("Cariño de más al ir conjuntado"), "", 0, 100),
+                          "adolescente_no_gusta_pct": (tr("Probabilidad de que a un adolescente no le guste"), _PCT, 0, 100)}
 _NUMEROS["mercado_vivo"] = {
     "paso_pct": (tr("Lo que baja el precio por cada unidad vendida estos días"), _PCT, 0, 100), "minimo_pct": (tr("Lo menos que se llega a pagar, por ciento"), _PCT, 1, 100),
     "olvido_pct": (tr("Lo que se olvida cada día"), _PCT, 0, 100), "accion_pct": (tr("Lo que mueve cada acción comprada o vendida, por ciento"), "", 0, 10),
@@ -139,7 +154,7 @@ _LISTAS = {
 }
 _MODULOS = {"joyas_puestas": joyas_puestas, "arsenal_banda": arsenal_banda, "taller_modelos": taller_modelos, "ascensos_banda": ascensos, "intereses_banco": banco_intereses,
             "avisos_juego": avisos_juego, "apagones": apagones, "sedes_mapa": sedes_banda, "seguridad_privada": seguridad_privada,
-            "habilidades_mas": habilidades_mas, "mascotas_mas": mascotas_mas, "desgaste": desgaste, "mercado_vivo": mercado_vivo, "negocios_vida": negocios_vida, "mundo_abierto": mundo_abierto, "novatos": novatos, "banda_heridos": banda_heridos}
+            "habilidades_mas": habilidades_mas, "mascotas_mas": mascotas_mas, "desgaste": desgaste, "mercado_vivo": mercado_vivo, "negocios_vida": negocios_vida, "mundo_abierto": mundo_abierto, "novatos": novatos, "banda_heridos": banda_heridos, "ninera": ninera, "ropa_hijos": ropa_hijos}
 _TITULOS = {"joyas_puestas": tr("Las joyas que llevas puestas y tu elegancia"), "arsenal_banda": tr("El armero de tu banda"),
             "taller_modelos": tr("El taller de armas por modelos: números y frases"), "ascensos_banda": tr("Los que esperan un ascenso"),
             "intereses_banco": tr("Los intereses del banco"), "avisos_juego": tr("Los avisos, el parte de la noche y los retos: números y frases"),
@@ -149,7 +164,8 @@ _TITULOS = {"joyas_puestas": tr("Las joyas que llevas puestas y tu elegancia"), 
             "desgaste": tr("Armas que se ensucian y averías"), "mercado_vivo": tr("El mercado que nota lo que vendes"),
             "negocios_vida": tr("Tus negocios: plantilla, barrio y rivales"), "mundo_abierto": tr("El mundo que se abre y mientras no estabas"),
             "novatos": tr("Ayudas para quien empieza: preguntar antes de robar y pregúntale al juego"),
-            "banda_heridos": tr("Los tuyos reciben en los tiroteos: noqueados y bajas")}
+            "banda_heridos": tr("Los tuyos reciben en los tiroteos: noqueados y bajas"),
+            "ninera": tr("La niñera y la guardería"), "ropa_hijos": tr("La ropa de tus hijos: números y frases")}
 
 
 def _campos(seccion):
@@ -197,6 +213,12 @@ ESQUEMAS["especialidad_negocio"] = {"titulo": tr("Especialidad de un negocio"), 
     c("sin_prestigio_pct", tr("Lo que da de más sin ese prestigio"), "entero", minimo=-100, maximo=500, defecto=0),
     c("lealtad_dia", tr("Lealtad que gana el barrio cada día"), "decimal", minimo=0, maximo=10, defecto=0),
     c("jaleo_pct", tr("Probabilidad de jaleo cada día"), "decimal", _PCT, minimo=0, maximo=100, defecto=0), c("multa", tr("Multa por el jaleo"), "entero", minimo=0, maximo=100000, defecto=0)]}
+ESQUEMAS["prenda_hijo"] = {"titulo": tr("Prenda para los hijos"), "resumen": lambda d: d.get("nombre", d.get("id", "?")), "campos": [
+    c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre, con su artículo"), req=True, ayuda=tr("Como se dice: un anorak, unas botas de agua.")),
+    c("etapas", tr("Edades a las que vale"), "textos", tr("Una por línea: bebe, nino, adolescente.")),
+    c("tipo", tr("Qué es"), "opcion", ops=[("ropa", tr("ropa")), ("calzado", tr("calzado"))], req=True),
+    c("estilo", tr("Estilo"), "texto", tr("Uno de los estilos de la ropa: calle, deporte, elegante, trabajo, fiesta, playa, abrigo o tactica. Ropa y calzado del mismo estilo van conjuntados.")),
+    c("precio", tr("Precio"), "entero", minimo=0, maximo=100000, defecto=20)]}
 ESQUEMAS["apertura"] = {"titulo": tr("Lo que abre una localidad"), "resumen": lambda d: d.get("mapa", "?"), "campos": [
     c("id", tr("Identificador"), req=True), c("mapa", tr("La localidad"), "ref", ref="mapa", req=True),
     c("requiere", tr("Lo que hace falta"), "opcion", ops=[("barco", tr("tener un barco")), ("misiones", tr("misiones completadas")), ("dinero", tr("dinero ahorrado"))], req=True),
@@ -219,7 +241,9 @@ SECCIONES = [("joyas_puestas", _TITULOS["joyas_puestas"], "ajuste_joyas_puestas"
              ("mercado_vivo", _TITULOS["mercado_vivo"], "ajuste_mercado_vivo"), ("negocios_vida", _TITULOS["negocios_vida"], "ajuste_negocios_vida"),
              ("especialidades_negocio", tr("Las especialidades de los negocios"), "especialidad_negocio"),
              ("mundo_abierto", _TITULOS["mundo_abierto"], "ajuste_mundo_abierto"), ("aperturas", tr("Lo que abre cada localidad"), "apertura"),
-             ("novatos", _TITULOS["novatos"], "ajuste_novatos"), ("banda_heridos", _TITULOS["banda_heridos"], "ajuste_banda_heridos")]
+             ("novatos", _TITULOS["novatos"], "ajuste_novatos"), ("banda_heridos", _TITULOS["banda_heridos"], "ajuste_banda_heridos"),
+             ("ninera", _TITULOS["ninera"], "ajuste_ninera"), ("ropa_hijos", _TITULOS["ropa_hijos"], "ajuste_ropa_hijos"),
+             ("prendas_hijos", tr("La ropa de tus hijos: las prendas"), "prenda_hijo")]
 
 
 def aplicar(esquemas, secciones):

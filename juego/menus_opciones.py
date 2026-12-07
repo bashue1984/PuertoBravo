@@ -3,7 +3,7 @@
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from .i18n import tr
 from . import esquiva, muelle_gente, packs
-from . import accesibilidad, alcaldia, apagones, arsenal_banda, ascensos, asistente, avisos_juego, banco_intereses, banda_heridos, bano, cafeina, caos, constructor, defensa, desarme, desgaste, epocas, gestor_mods, golpes_oficios, habilidades_mas, inquilinos_trato, joyas_puestas, mascotas_mas, menus_actualizar, menus_charla, menus_registro, menus_trucos, mercado_vivo, mision_al_entrar, mundo_abierto, musica, negocios_vida, nochevieja, novatos, pareja_se_entera, policia_golpes, portatil, sedes_banda, seguridad_privada, suplantacion, taller_modelos, venta_casa, ventanillas, votar, vozgen      # las opciones de la 1.8.5
+from . import accesibilidad, alcaldia, apagones, arsenal_banda, ascensos, asistente, avisos_juego, banco_intereses, banda_heridos, bano, cafeina, caos, constructor, defensa, desarme, desgaste, epocas, gestor_mods, golpes_oficios, habilidades_mas, inquilinos_trato, joyas_puestas, mascotas_mas, menus_actualizar, menus_charla, menus_registro, menus_trucos, mercado_vivo, mision_al_entrar, mundo_abierto, musica, negocios_vida, ninera, nochevieja, novatos, pareja_se_entera, policia_golpes, portatil, ropa_hijos, sedes_banda, seguridad_privada, suplantacion, taller_modelos, venta_casa, ventanillas, votar, vozgen      # las opciones de la 1.8.5
 from .config import OPCIONES
 from .menus import Menu, Opcion
 
@@ -1226,6 +1226,8 @@ def opciones(app, abrir=True, construir=False):
                        "estar a su lado cada día o dos; con poco, se apaña con menos; con mucho, te necesita más a menudo. Con nada, nunca le falta nada y los servicios sociales no "
                        "intervienen: los momentos con él siguen ahí, y criar sigue costando."),
                     depende=D("tener_hijos")),
+            *ninera.opciones(lista_p, depende=D("tener_hijos")),      # la niñera y la guardería (1.8.5, issue 114)
+            *ropa_hijos.opciones(si_no, depende=D("tener_hijos")),      # la ropa de tus hijos (1.8.5, issue 114)
             lista_p("hijos_noches", tr("Buscar un hijo en la noche con tu pareja"),
                     {"noches": tr("se decide en cada noche"), "aparte": tr("llega solo con los días")},
                     tr("Con el contenido para adultos y tener hijos activados. Con se decide en cada noche, que es lo de serie, al pasar la noche con tu pareja elegís antes de "

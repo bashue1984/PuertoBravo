@@ -769,6 +769,7 @@ def ropa(p, l):
     ops.append(Opcion(tr("Vestirte con lo que ya tienes"), lambda: vestuario.menu_vestirte(p, l),
                       ayuda=tr("Lo que has comprado alguna vez es tuyo: aquí, o en tus casas, te lo pones sin pagar.")))
     ops += mochila.opcion_mochila_grande(p, lambda: None)
+    ops += p.sis.ropa_hijos.opciones_tienda()                  # ropa para tus hijos (1.8.5, issue 114)
     ops.append(Opcion(lambda: p.aspecto_txt(), ayuda=tr("Lo que llevas puesto ahora. Hay quien se fija en tu estilo, y en una cita se nota si vas a su gusto.")))
     _menu(p, l, ops)
 

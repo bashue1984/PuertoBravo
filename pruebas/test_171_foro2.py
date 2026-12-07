@@ -56,6 +56,7 @@ def test_por_todas_las_salidas_se_sale_en_vehiculo_llegando_por_cualquier_lado(r
     viaje sin bajarse y la carretera te deja, con tu vehículo, en la otra localidad."""
     p = robot.nueva_partida()
     p.cfg["conduccion"], p.cfg["sucesos"], p.cfg["piloto_gps"] = "asistida", False, True
+    p.cfg["sin_policia"] = True                     # lo que mide son las carreteras: una patrulla de paso la tumbaba al azar
     salidas = _conexiones(p)
     assert len(salidas) >= 12
     malas, hechas = [], 0
@@ -82,6 +83,7 @@ def test_por_todas_las_salidas_se_sale_en_vehiculo_llegando_por_cualquier_lado(r
                 continue
             assert p.lugar_al_alcance() is l, caso
             v.vel = 0.0
+            p.j.estrellas = 0                             # lo que mide es la carretera: una búsqueda de paso no cuenta
             n0 = len(robot.app.voz.registro)
             robot.tecla(pygame.K_RETURN)
             cima = robot.app.pila[-1]

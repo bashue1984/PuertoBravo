@@ -1501,6 +1501,7 @@
 "juego/pruebas_crimen.py",
 "juego/reconquista.py",
 "juego/reconquista.py",
+"juego/ropa_hijos.py",
 "juego/universidad.py",
 "juego/vida.py",
 "juego/vida_protagonista.py",
@@ -2583,6 +2584,9 @@
 ", junto al {v}": [
 "juego/mesa.py"
 ],
+", la lleva puesta": [
+"juego/ropa_hijos.py"
+],
 ", la pide {un}": [
 "juego/menus_constructor.py"
 ],
@@ -2776,6 +2780,9 @@
 ", todavía parado": [
 "juego/destinos.py"
 ],
+", todo conjuntado": [
+"juego/ropa_hijos.py"
+],
 ", todos los días": [
 "juego/encuentros.py",
 "juego/encuentros.py"
@@ -2876,6 +2883,9 @@
 ],
 ", ya descuidada": [
 "juego/vida_protagonista.py"
+],
+", ya es suya: se la pones gratis": [
+"juego/ropa_hijos.py"
 ],
 ", ya ganada": [
 "juego/escuelas.py",
@@ -4589,6 +4599,10 @@
 "A {n} se le escapa la risa antes de que llegues al final. Te contesta con un secreto propio, tan bajito que solo tú vas a enterarte.": [
 "data/datos/escenas_privadas.json"
 ],
+"A {n} se le ha quedado pequeña la ropa: toca comprarle ropa nueva, de su edad.": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
 "A {n} se le ilumina la cara.": [
 "juego/convivencia.py",
 "data/datos/vida.json"
@@ -5901,6 +5915,9 @@
 ],
 "Afinidad de regalar una joya de referencia": [
 "editor/esquema_joyeria.py"
+],
+"Afinidad de tu pareja que se pierde el segundo día": [
+"editor/esquema_evolucion.py"
 ],
 "Afinidad máxima de una joya regalada": [
 "editor/esquema_joyeria.py"
@@ -7988,6 +8005,9 @@
 ],
 "Alarma de coche": [
 "juego/catalogo_sonidos.py"
+],
+"Alarma de los servicios sociales desde el tercer día, con normal": [
+"editor/esquema_evolucion.py"
 ],
 "Alarma de los servicios sociales si se llevan a un hijo": [
 "editor/esquema_familia_peligro.py"
@@ -17528,6 +17548,9 @@
 "Cariño al decirle la verdad": [
 "editor/esquema_familia.py"
 ],
+"Cariño al estrenar": [
+"editor/esquema_evolucion.py"
+],
 "Cariño al mentirle": [
 "editor/esquema_familia.py"
 ],
@@ -17536,6 +17559,9 @@
 ],
 "Cariño con el que llega": [
 "editor/esquema_familia.py"
+],
+"Cariño de más al ir conjuntado": [
+"editor/esquema_evolucion.py"
 ],
 "Cariño de más al pasar un rato con un hijo adulto": [
 "editor/esquema_familia_vida.py"
@@ -17585,11 +17611,23 @@
 "Cariño que se pierde cada día sin estar juntos": [
 "editor/esquema_familia.py"
 ],
+"Cariño que se pierde desde el tercer día": [
+"editor/esquema_evolucion.py"
+],
+"Cariño que se pierde el primer día sin nadie": [
+"editor/esquema_evolucion.py"
+],
+"Cariño que se pierde el segundo día": [
+"editor/esquema_evolucion.py"
+],
 "Cariño que se pierde por un descuido": [
 "editor/esquema_familia.py"
 ],
 "Cariño que se pierde si nadie le lleva o le recoge": [
 "editor/esquema_familia.py"
+],
+"Cariño que se pierde si nadie le recoge de la guardería": [
+"editor/esquema_evolucion.py"
 ],
 "Cariño que se pierde si se te pasa su cumpleaños": [
 "editor/esquema_familia.py"
@@ -18790,6 +18828,9 @@
 ],
 "Cero: no sale en la mina.": [
 "editor/esquema_joyeria.py"
+],
+"Cero: nunca cuenta.": [
+"editor/esquema_evolucion.py"
 ],
 "Cero: nunca.": [
 "editor/esquema_honrado.py"
@@ -21018,6 +21059,9 @@
 "Como se dice: las camisetas.": [
 "editor/esquema_locales.py"
 ],
+"Como se dice: un anorak, unas botas de agua.": [
+"editor/esquema_evolucion.py"
+],
 "Como se dice: una alarma, un guardia de noche.": [
 "editor/esquema_evolucion.py"
 ],
@@ -21759,6 +21803,10 @@
 "Con algo en la mano que no sean los puños. Rompes lo que puedas y te vas: salta la alarma, te busca la policía, el local te recuerda y sus acciones caen.": [
 "juego/menus_imperio.py"
 ],
+"Con alguien a su lado todo el día, {n} vuelve a estar tranquil{o}.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
+],
 "Con alguien de la calle a quien le gustas. Pasa a tu Vida social.": [
 "editor/esquema.py"
 ],
@@ -22463,6 +22511,9 @@
 "Con hasta {n} estrellas de búsqueda. Pasan unas horas y dejan de buscarte.": [
 "juego/menus_constructor.py",
 "juego/menus_constructor.py"
+],
+"Con hijos pequeños: entre semana, de día, un bebé no se puede quedar solo, y un niño tampoco los días que no va al colegio. Se ocupa tu pareja si hoy no trabaja, o tú si pasas el día pendiente; si no, desde el menú de tu hijo llamas a la niñera, que va a casa y cuesta más, o llevas al bebé a la guardería, más barata, y le recoges por la tarde. Si un día no se ocupa nadie, llora más; si sigue pasando, va a más, y un día con niñera o guardería corta la racha. Con suave, que es lo de serie, pesa la mitad y nunca llegan los servicios sociales; con normal, si se repite mucho, los vecinos acaban avisándoles; con no, como antes.": [
+"juego/ninera.py"
 ],
 "Con horario ampliado da más, si tienes al menos un empleado.": [
 "juego/locales.py"
@@ -24014,6 +24065,9 @@
 ],
 "Con sí, que es lo de serie, en las náuticas de Puerto Bravo, San Lucero y Cala Brava hay astillero: a tu barco, amarrado en esa localidad, le montas casco reforzado (aguanta más golpes), motor (más velocidad y aceleración), hélice (acelera mucho mejor), depósito mayor, sonar (pescando desde tu barco, pican antes y salen peces mejores), luces (de noche, las balizas del mar se oyen desde más lejos) y bodega con nevera (el pescado vale más). Cada mejora tiene su precio y su sonido, va con el barco y sale en su ficha técnica. Si además juegas con combustible, tu barco gasta gasóleo en el mar: se llena en el astillero, se reposta en los muelles y, si te quedas seco, Salvamento te remolca desde el móvil, en Servicios, la asistencia. Con no, los barcos van de serie, como antes, y no gastan. En un servidor en línea no hay astillero.": [
 "juego/menus_opciones.py"
+],
+"Con sí, que es lo de serie, en las tiendas de ropa puedes comprar ropa y calzado de su edad para tus hijos, del bebé al adolescente, cada cosa con su estilo, y en casa vestirles con lo suyo. Estrenar les hace ilusión, ir conjuntados un poco más, y al cambiar de etapa la ropa se les queda pequeña. Con no, no aparece.": [
+"juego/ropa_hijos.py"
 ],
 "Con sí, que es lo de serie, en las tiendas de ropa te cortan el pelo y te arreglan la barba, en los bazares de la playa y oriental te tatúas (por zonas, con su dolor, y para siempre salvo con el láser de la Clínica La Colina), y el pelo y la barba crecen con los días. La estética es para todos: depilación, uñas y maquillaje en el salón de belleza de Las Torres, en la peluquería de Modas Carmela y en la clínica, o gratis en casa; el vello vuelve con los días como la barba crece (en las protagonistas, como la barba en los protagonistas), las uñas se estropean y el maquillaje dura el día. La gente lo nota: los peatones, tu pareja, tu banda y quien te entrevista para un contrato fijo lo comentan; según el estilo, impones más en la calle o das mejor o peor impresión en la entrevista. En el baño de casa te afeitas, te depilas, te arreglas las uñas, te maquillas y te miras al espejo. Con no, nada de esto. En un servidor en línea se hace igual, y los demás oyen tu aspecto con Mayúsculas J.": [
 "juego/menus_opciones.py"
@@ -26999,6 +27053,12 @@
 "Cuidado que pierde cada día": [
 "editor/esquema_familia.py"
 ],
+"Cuidado que se pierde desde el tercer día": [
+"editor/esquema_evolucion.py"
+],
+"Cuidado que se pierde el segundo día": [
+"editor/esquema_evolucion.py"
+],
 "Cuidado que se pierde si no va al colegio": [
 "editor/esquema_familia.py"
 ],
@@ -28545,6 +28605,9 @@
 "Cómo va tu taller.": [
 "juego/menus_taller.py"
 ],
+"Cómo va vestido ahora.": [
+"juego/ropa_hijos.py"
+],
 "Cómo va vestido el jugador de al lado": [
 "juego/foro_183c.py"
 ],
@@ -29815,6 +29878,10 @@
 "De la grada de toda la vida": [
 "juego/extras2.py"
 ],
+"De la guardería te llaman: nadie ha ido a recoger a {n}. Una educadora se queda con {el} hasta que llega un vecino.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
+],
 "De la mercancía guardada, cuánto se llevan, por ciento": [
 "editor/esquema.py"
 ],
@@ -31057,6 +31124,10 @@
 ],
 "Dejas a {nombre} en la protectora. Aquí lo cuidarán bien.": [
 "juego/menus_extra.py"
+],
+"Dejas a {n} en la guardería. Te dice adiós con la mano desde los brazos de la educadora.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
 ],
 "Dejas al grupo a medias. Tu jefe se enterará.": [
 "juego/menus_museo.py"
@@ -35605,6 +35676,9 @@
 "Días que tienes para hacerlo": [
 "editor/esquema.py"
 ],
+"Días que trabaja tu pareja": [
+"editor/esquema_evolucion.py"
+],
 "Días que tu familia se va fuera": [
 "editor/esquema_familia_peligro.py"
 ],
@@ -36031,6 +36105,9 @@
 "Edad mínima": [
 "editor/esquema.py",
 "editor/esquema_inquilinos.py"
+],
+"Edades a las que vale": [
+"editor/esquema_evolucion.py"
 ],
 "Edición especial": [
 "data/datos/misiones_extra2.json"
@@ -45500,6 +45577,9 @@
 "editor/esquema.py",
 "editor/esquema_defensa.py"
 ],
+"En las tiendas de ropa, Ropa para tus hijos.": [
+"juego/ropa_hijos.py"
+],
 "En las tiendas te rebajan un {entero} por ciento y te fían hasta {hon_fiado_limite} euros; los vecinos a veces miran a otro lado, y si tu ficha está limpia un agente te da el beneficio de la duda una vez al día": [
 "juego/honrado.py"
 ],
@@ -47880,6 +47960,13 @@
 ],
 "Entre risas, enredándoos": [
 "juego/laboratorio.py"
+],
+"Entre semana, de día, un bebé no se puede quedar solo, y un niño tampoco si no va al colegio. Tu pareja, si hoy no trabaja; tú, si pasas el día pendiente; la niñera; o la guardería, para el bebé.": [
+"juego/ninera.py"
+],
+"Entre semana, de día, {n} no se puede quedar sin nadie: llama a la niñera, lléval{lo} a la guardería o quédate pendiente de {el}.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
 ],
 "Entre semana, hora desde la que sale un niño o un adolescente": [
 "editor/esquema_familia_vida.py"
@@ -50815,6 +50902,7 @@
 "Estilo": [
 "editor/esquema.py",
 "editor/esquema.py",
+"editor/esquema_evolucion.py",
 "editor/esquema_ocio_mesa.py",
 "editor/esquema_vida_protagonista.py"
 ],
@@ -56678,6 +56766,12 @@
 "Guardas {nombre}. Vas con los puños: nadie ve que vas armad[o|a]. El {tecla} la vuelve a sacar.": [
 "juego/combate.py"
 ],
+"Guardería: se le lleva desde las": [
+"editor/esquema_evolucion.py"
+],
+"Guardería: se le recoge desde las": [
+"editor/esquema_evolucion.py"
+],
 "Guardia corrupto": [
 "data/datos/misiones_extra2.json"
 ],
@@ -58410,6 +58504,10 @@
 "Hasta la que te dan la espalda": [
 "editor/esquema_crimen_memoria.py"
 ],
+"Hasta las": [
+"editor/esquema_evolucion.py",
+"editor/esquema_evolucion.py"
+],
 "Hasta luego, jef[e|a].": [
 "juego/misvehiculos.py",
 "data/datos/vida.json"
@@ -59608,6 +59706,9 @@
 "Hora de la procesión": [
 "editor/esquema_iglesias.py"
 ],
+"Hora de la tarde en que se mira si alguien se ha ocupado": [
+"editor/esquema_evolucion.py"
+],
 "Hora de las bodas": [
 "editor/esquema_iglesias.py"
 ],
@@ -59622,6 +59723,9 @@
 ],
 "Hora de recogerle": [
 "editor/esquema_familia.py"
+],
+"Hora del aviso de la mañana": [
+"editor/esquema_evolucion.py"
 ],
 "Hora del colegio": [
 "editor/esquema_familia.py"
@@ -59652,6 +59756,9 @@
 ],
 "Hora desde la que es llegar de madrugada": [
 "editor/esquema_mudanza.py"
+],
+"Hora desde la que hace falta alguien": [
+"editor/esquema_evolucion.py"
 ],
 "Hora desde la que hay riesgo": [
 "editor/esquema_evolucion.py"
@@ -60744,6 +60851,10 @@
 "juego/reconquista.py",
 "data/datos/vida.json"
 ],
+"Hoy ya está cubierto.": [
+"juego/ninera.py",
+"juego/ninera.py"
+],
 "Hoy ya habéis comido juntos. Queda algo en la nevera para mañana.": [
 "juego/convivencia.py"
 ],
@@ -60915,6 +61026,10 @@
 ],
 "Hoy {n} se llama de otra manera y tiene otra vida. Te cuenta mentiras preciosas toda la noche, y al llegar a casa ya no le hace falta ninguna.": [
 "data/datos/noches.json"
+],
+"Hoy {pareja} trabaja: ¿quién se queda con {n}? Desde su menú puedes llamar a la niñera o llevarl{lo} a la guardería.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
 ],
 "Hoy {tu} ha estado sirviendo comidas en el comedor social. Así da gusto.": [
 "data/datos/vida_protagonista.json"
@@ -61424,6 +61539,7 @@
 "editor/esquema_estadio_universidad.py",
 "editor/esquema_estadio_universidad.py",
 "editor/esquema_estadio_universidad.py",
+"editor/esquema_evolucion.py",
 "editor/esquema_evolucion.py",
 "editor/esquema_evolucion.py",
 "editor/esquema_evolucion.py",
@@ -67425,6 +67541,13 @@
 "La niña del globo": [
 "data/datos/misiones_extra3.json"
 ],
+"La niñera viene entre semana, hasta la tarde.": [
+"juego/ninera.py"
+],
+"La niñera y la guardería": [
+"juego/ninera.py",
+"editor/esquema_evolucion.py"
+],
 "La noche acaba a esta hora": [
 "editor/esquema_foro_banda.py"
 ],
@@ -68543,6 +68666,12 @@
 ],
 "La ropa aprieta": [
 "editor/esquema_vida_protagonista.py"
+],
+"La ropa de tus hijos: las prendas": [
+"editor/esquema_evolucion.py"
+],
+"La ropa de tus hijos: números y frases": [
+"editor/esquema_evolucion.py"
 ],
 "La ropa empieza a sobrar.": [
 "juego/laboratorio.py"
@@ -71601,6 +71730,14 @@
 "Le pone el nombre, el apellido, la pronunciación y la voz tal como están. Lo que tiene, sus habilidades y su historia no cambian. No guarda tu partida.": [
 "juego/menus_vida.py"
 ],
+"Le pones a {n} {prenda}, recién comprado. Le queda estupendamente.": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
+"Le pones a {n} {prenda}. Patalea de contento.": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
 "Le pones comida a {n}. Come despacio, mirándote de reojo.": [
 "juego/mascotas_mas.py"
 ],
@@ -71621,6 +71758,9 @@
 "Le pones las esposas. Una unidad se lo lleva a comisaría.": [
 "juego/agente.py",
 "data/datos/vida.json"
+],
+"Le pones lo que ya es suyo, sin pagar. La ropa nueva se compra en las tiendas de ropa, en Ropa para tus hijos.": [
+"juego/ropa_hijos.py"
 ],
 "Le pones nombre y apellido, eliges si te hablan en masculino o en femenino, repartes ocho niveles entre las cuatro habilidades y escoges con qué empiezas.": [
 "juego/menus_vida.py"
@@ -72651,6 +72791,9 @@
 "Llamar a emergencias y esperar con él": [
 "data/datos/vida.json"
 ],
+"Llamar a la niñera para hoy: {e} euros": [
+"juego/ninera.py"
+],
 "Llamar a la policía": [
 "juego/dependiente.py",
 "juego/familia_peligro.py",
@@ -72722,6 +72865,14 @@
 ],
 "Llamarle por teléfono": [
 "juego/menus_adultos.py"
+],
+"Llamas a la niñera. Llega a casa enseguida y se queda con {n} hasta la tarde.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
+],
+"Llamas a la niñera. Se queda con {n} hasta la tarde, y le lleva y le recoge del colegio.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
 ],
 "Llamas a la notaría y vienen a por el baúl. Vuelve a estar allí, con todo lo que tenía dentro.": [
 "juego/epocas.py",
@@ -73629,6 +73780,9 @@
 ],
 "Llevabas tanto sin entrar que {nombre} ha vuelto al mercado. Te quedan {n} euros de su valor.": [
 "juego/enlinea.py"
+],
+"Llevar a {n} a la guardería: {e} euros": [
+"juego/ninera.py"
 ],
 "Llevar al armero de la banda: {arma}": [
 "juego/arsenal_banda.py"
@@ -75899,6 +76053,9 @@
 "juego/epocas.py",
 "data/datos/foro_183.json"
 ],
+"Lo que es suyo se lo pones gratis. Si la ropa y el calzado van del mismo estilo, va conjuntado.": [
+"juego/ropa_hijos.py"
+],
 "Lo que es y dónde se consigue.": [
 "juego/tactica.py"
 ],
@@ -76634,6 +76791,9 @@
 ],
 "Lo que pesa cada cosa en los cuatro lados": [
 "editor/esquema_accesibilidad.py"
+],
+"Lo que pesa con suave, por ciento": [
+"editor/esquema_evolucion.py"
 ],
 "Lo que pesa cómo te llevas con los grupos de la ciudad": [
 "editor/esquema_alcaldia.py"
@@ -80202,6 +80362,10 @@
 ],
 "Los vecinos del centro no pueden dormir por el ruido de un local.": [
 "data/datos/alcaldia.json"
+],
+"Los vecinos han oído llorar a {n} todo el día, otra vez. Alguien habla de llamar a los servicios sociales.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
 ],
 "Los vecinos no saben qué era.": [
 "editor/esquema_mejoras.py"
@@ -84579,6 +84743,9 @@
 "Minutos que se tarda": [
 "editor/esquema_vida_185.py"
 ],
+"Minutos que se tarda en llevarle o recogerle": [
+"editor/esquema_evolucion.py"
+],
 "Minutos que se van al escuchar al charlatán o ayudar a una persona mayor": [
 "editor/esquema_locales.py"
 ],
@@ -85302,6 +85469,9 @@
 ],
 "Momento de una grabación": [
 "editor/esquema_golpes_oficios.py"
+],
+"Momentos con tu hijo que cuentan como estar pendiente": [
+"editor/esquema_evolucion.py"
 ],
 "Momentos de juego sin nada especial": [
 "editor/esquema_estadio_universidad.py"
@@ -86583,6 +86753,9 @@
 ],
 "Más bajo, el horario es más holgado.": [
 "editor/esquema_tren.py"
+],
+"Más barata que la niñera, pero hay que llevarle por la mañana y recogerle por la tarde. Pasa un rato.": [
+"juego/ninera.py"
 ],
 "Más barata, pero recortan: puede salir con fallos. Si vas a ver las obras, a lo mejor lo pillas a tiempo.": [
 "juego/menus_alcaldia.py"
@@ -90864,6 +91037,9 @@
 "No tiene ningún problema": [
 "editor/esquema_familia_vida.py"
 ],
+"No tiene ropa de su edad: cómprasela en una tienda de ropa": [
+"juego/ropa_hijos.py"
+],
 "No tiene salida. Deje el arma en el suelo y salga despacio, con las manos donde podamos verlas.": [
 "juego/policia_golpes.py",
 "data/datos/policia_golpes.json"
@@ -91823,6 +91999,7 @@
 "editor/esquema.py",
 "editor/esquema.py",
 "editor/esquema_banda_propia.py",
+"editor/esquema_evolucion.py",
 "editor/esquema_evolucion.py",
 "editor/esquema_justicia.py",
 "editor/esquema_limpieza.py",
@@ -93553,6 +93730,10 @@
 ],
 "Otro coche robado en la calle de atrás. Qué asco.": [
 "data/datos/vida_protagonista.json"
+],
+"Otro día sin nadie con {n}. Se le nota: come mal y llora por todo.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
 ],
 "Otro día, que hoy voy con prisa.": [
 "juego/respuestas_datos2.py"
@@ -99802,6 +99983,9 @@
 "juego/familia.py",
 "data/datos/familia.json"
 ],
+"Por la tarde, estés donde estés: vas, le recoges y volvéis a casa. Si no va nadie, te llaman.": [
+"juego/ninera.py"
+],
 "Por la ventanilla oyes a los de al lado: «{texto}»": [
 "juego/ventanillas.py",
 "data/datos/vida_cotidiana.json"
@@ -100072,6 +100256,7 @@
 "editor/esquema.py",
 "editor/esquema_banda_propia.py",
 "editor/esquema_evolucion.py",
+"editor/esquema_evolucion.py",
 "editor/esquema_golpes_oficios.py",
 "editor/esquema_locales.py",
 "editor/esquema_mecanico_mas.py",
@@ -100156,6 +100341,9 @@
 "Precio de la entrada en una liga que no dice el suyo": [
 "editor/esquema_estadio_universidad.py"
 ],
+"Precio de la guardería por día": [
+"editor/esquema_evolucion.py"
+],
 "Precio de la lavandería": [
 "editor/esquema_mente_vida.py"
 ],
@@ -100168,6 +100356,9 @@
 "Precio de la munición": [
 "editor/esquema.py",
 "editor/esquema_trucos.py"
+],
+"Precio de la niñera por día": [
+"editor/esquema_evolucion.py"
 ],
 "Precio de la plaza de hangar": [
 "editor/esquema_vuelo.py"
@@ -100722,6 +100913,9 @@
 ],
 "Prenda de la tienda de ropa": [
 "editor/esquema.py"
+],
+"Prenda para los hijos": [
+"editor/esquema_evolucion.py"
 ],
 "Prendas sin un estilo concreto, con su precio. Lo que ya es tuyo te lo pones gratis.": [
 "juego/vestuario.py"
@@ -101640,6 +101834,9 @@
 ],
 "Probabilidad de que a alguien sin nervios le fallen, por ciento": [
 "editor/esquema_golpes.py"
+],
+"Probabilidad de que a un adolescente no le guste": [
+"editor/esquema_evolucion.py"
 ],
 "Probabilidad de que acepte": [
 "editor/esquema_crimen_memoria.py",
@@ -104829,6 +105026,9 @@
 "juego/menus_constructor.py",
 "editor/esquema_constructor.py"
 ],
+"Quién cuida de {n}: {txt}": [
+"juego/ninera.py"
+],
 "Quién de los tuyos está en el calabozo o en Monteferro. Puedes pagar su fianza en la comisaría, mandarle un abogado, esperar a que salga o ir a por él: el furgón del traslado o la comisaría. Sacarle sube su lealtad y la de la banda; dejarle tirado las baja.": [
 "juego/detenidos.py"
 ],
@@ -105103,6 +105303,7 @@
 "editor/esquema_banda_propia.py",
 "editor/esquema_constructor.py",
 "editor/esquema_constructor.py",
+"editor/esquema_evolucion.py",
 "editor/esquema_foro_183.py",
 "editor/esquema_imperio.py",
 "editor/esquema_joyeria.py",
@@ -106379,6 +106580,9 @@
 "Recoge una de las cajas largas que han dejado en la orilla.": [
 "data/mods/new_calder.json"
 ],
+"Recoger a {n} de la guardería": [
+"juego/ninera.py"
+],
 "Recoger al momento todo lo suelto del mapa": [
 "data/datos/trucos.json"
 ],
@@ -106427,6 +106631,10 @@
 ],
 "Recogerle del colegio: por la tarde, desde cualquier sitio": [
 "editor/esquema_familia.py"
+],
+"Recoges a {n} de la guardería. En cuanto te ve, se le ilumina la cara.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
 ],
 "Recoges del suelo: {nombre}": [
 "juego/calle.py"
@@ -108730,6 +108938,14 @@
 "Ropa para todos los gustos. Carmela jura que no recuerda la cara de ningún cliente.": [
 "data/datos/ciudad.json"
 ],
+"Ropa para tus hijos": [
+"juego/ropa_hijos.py",
+"juego/ropa_hijos.py",
+"juego/ropa_hijos.py"
+],
+"Ropa para {n}": [
+"juego/ropa_hijos.py"
+],
 "Ropa sucia y olor": [
 "juego/menus_opciones.py"
 ],
@@ -108742,6 +108958,9 @@
 ],
 "Ropa urbana de marca": [
 "data/datos/vida.json"
+],
+"Ropa y calzado de su edad, para el bebé, el niño o el adolescente, cada cosa con su estilo. Lo que compras es suyo: en casa le vistes con ello gratis. Al cambiar de etapa se le queda pequeña.": [
+"juego/ropa_hijos.py"
 ],
 "Ropa {nombre}: {len} {v}": [
 "juego/vestuario.py"
@@ -111724,6 +111943,9 @@
 ],
 "Se le va de presupuesto": [
 "editor/esquema_locales.py"
+],
+"Se le viste en casa. La ropa nueva se compra en las tiendas de ropa, en Ropa para tus hijos.": [
+"juego/ropa_hijos.py"
 ],
 "Se lee en el juicio. Hueco: {n}. Sin valor, no hay prueba.": [
 "editor/esquema_justicia.py"
@@ -117597,6 +117819,12 @@
 ],
 "Su rival dice que usted no tiene experiencia. ¿Qué responde?": [
 "data/datos/alcaldia.json"
+],
+"Su ropa y su calzado, de su edad, con su precio.": [
+"juego/ropa_hijos.py"
+],
+"Su ropa: {lleva}": [
+"juego/ropa_hijos.py"
 ],
 "Su ruta está copiada: al adjuntar, pégala en el cuadro del nombre del archivo.": [
 "juego/informe_fallo.py"
@@ -127525,6 +127753,9 @@
 "Tu ánimo ahora es {ahora}.": [
 "juego/adultos.py"
 ],
+"Tu ánimo al estrenarle algo": [
+"editor/esquema_evolucion.py"
+],
 "Tu ánimo baja de nivel: con el ánimo muy bajo apuntas peor y corres menos.": [
 "juego/catalogo_sonidos.py"
 ],
@@ -134067,6 +134298,9 @@
 "Una por línea: bebe, nino, adolescente o adulto.": [
 "editor/esquema_familia_vida.py"
 ],
+"Una por línea: bebe, nino, adolescente.": [
+"editor/esquema_evolucion.py"
+],
 "Una por línea: clave=nombre que se dice. Las claves voces, motor, pasos y fondo son las de los sonidos de cada grabación.": [
 "editor/esquema_golpes_oficios.py"
 ],
@@ -134983,6 +135217,9 @@
 "Uno de los conductores de las cisternas hablará si le ganas en el circuito de Las Naves.": [
 "data/mods/bahia_del_ocaso.json"
 ],
+"Uno de los estilos de la ropa: calle, deporte, elegante, trabajo, fiesta, playa, abrigo o tactica. Ropa y calzado del mismo estilo van conjuntados.": [
+"editor/esquema_evolucion.py"
+],
 "Uno de los que conducen esas cisternas corre los viernes en el circuito de Las Naves. Dice que solo respeta a quien le gana.": [
 "data/mods/bahia_del_ocaso.json"
 ],
@@ -135725,6 +135962,9 @@
 ],
 "Uñas pintadas de negro": [
 "data/datos/vida_protagonista.json"
+],
+"Va a casa y se queda hasta la tarde, estés donde estés. Cuesta más que la guardería. Con un niño en edad de colegio, además le lleva y le recoge.": [
+"juego/ninera.py"
 ],
 "Va a la mochila al robar el coche o al romper la ventanilla, y se vende en una casa de empeños.": [
 "editor/esquema_tactica.py"
@@ -137761,6 +138001,12 @@
 "Vestido de noche largo": [
 "data/datos/vida.json"
 ],
+"Vestir a {n}": [
+"juego/ropa_hijos.py"
+],
+"Vestir a {n}: {lleva}": [
+"juego/ropa_hijos.py"
+],
 "Vestirte con lo que ya tienes": [
 "juego/menus_lugares.py"
 ],
@@ -138247,6 +138493,10 @@
 "Visitas: llegar con alguien que no es tu pareja": [
 "editor/esquema_mudanza.py"
 ],
+"Vistes a {n} con {prenda}.": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
 "Vitrina": [
 "juego/catalogo_sonidos.py"
 ],
@@ -138724,6 +138974,8 @@
 "juego/ocio_poquer.py",
 "juego/opciones_dep.py",
 "juego/opciones_dep.py",
+"juego/ropa_hijos.py",
+"juego/ropa_hijos.py",
 "juego/sedes_banda.py",
 "juego/sedes_banda.py",
 "juego/seguridad_privada.py",
@@ -139306,6 +139558,8 @@
 "juego/avisos_juego.py",
 "juego/joyas_puestas.py",
 "juego/menus.py",
+"juego/ropa_hijos.py",
+"juego/ropa_hijos.py",
 "juego/sedes_banda.py",
 "juego/sedes_banda.py",
 "juego/seguridad_privada.py",
@@ -140133,6 +140387,10 @@
 ],
 "Y todas las tiendas que no encajen en ningún otro tipo": [
 "editor/esquema.py"
+],
+"Y todo a juego: va conjuntad{o} de arriba abajo.": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
 ],
 "Y todos sirven para blanquear dinero negro, cada uno con su tope al día y su comisión.": [
 "juego/imperio.py"
@@ -143199,6 +143457,10 @@
 "calzada": [
 "juego/mundo.py"
 ],
+"calzado": [
+"juego/ropa_hijos.py",
+"editor/esquema_evolucion.py"
+],
 "camarer[o|a] de sala": [
 "data/datos/vida.json",
 "data/datos/vida.json"
@@ -145490,7 +145752,8 @@
 "juego/menus_familia.py",
 "juego/menus_familia.py",
 "juego/menus_familia.py",
-"juego/mudanza.py"
+"juego/mudanza.py",
+"juego/ninera.py"
 ],
 "el beso": [
 "juego/menus_iglesia.py"
@@ -148344,6 +148607,15 @@
 "hoy antes de las {hora}": [
 "juego/coche_pareja.py"
 ],
+"hoy está con la niñera": [
+"juego/ninera.py"
+],
+"hoy está en la guardería": [
+"juego/ninera.py"
+],
+"hoy estás pendiente de {n}": [
+"juego/ninera.py"
+],
 "hoy mismo": [
 "juego/adultos.py",
 "juego/conspiraciones.py",
@@ -148351,6 +148623,12 @@
 ],
 "hoy no está contigo": [
 "juego/familia.py"
+],
+"hoy no tiene a nadie de día": [
+"juego/ninera.py"
+],
+"hoy se queda con tu pareja": [
+"juego/ninera.py"
 ],
 "humedades en las paredes": [
 "data/datos/constructor.json"
@@ -150666,6 +150944,12 @@
 "lleva el escape trucado": [
 "data/datos/golpes_oficios.json"
 ],
+"lleva su ropa de diario": [
+"juego/ropa_hijos.py"
+],
+"lleva {cosas}": [
+"juego/ropa_hijos.py"
+],
 "lleva {derrotas} de {entero} derrotas para quedar desmantelada": [
 "juego/reconquista.py"
 ],
@@ -151976,6 +152260,7 @@
 "juego/menus_registro.py",
 "juego/menus_trucos.py",
 "juego/mundo_abierto.py",
+"juego/ninera.py",
 "juego/partida.py",
 "juego/sedes_banda.py",
 "juego/suplantacion.py",
@@ -152289,6 +152574,7 @@
 "juego/mercado_vivo.py",
 "juego/museos.py",
 "juego/negocios_vida.py",
+"juego/ninera.py",
 "juego/ocio_mesa.py",
 "juego/policia_golpes.py",
 "juego/portatil.py",
@@ -153880,8 +154166,19 @@
 "romper un control de la policía": [
 "juego/persecucion.py"
 ],
+"ropa": [
+"editor/esquema_evolucion.py"
+],
 "ropa de calle": [
 "juego/entidades.py"
+],
+"ropa de fiesta": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
+"ropa de vestir para las ocasiones": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
 ],
 "ropa manchada de sangre": [
 "juego/vida_sigue.py"
@@ -153889,6 +154186,10 @@
 "ropa para el invierno": [
 "juego/convivencia.py",
 "data/datos/vida.json"
+],
+"ropa para las fiestas": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
 ],
 "ropa=La dependienta": [
 "juego/atracos.py",
@@ -154683,6 +154984,7 @@
 "juego/menus_opciones.py",
 "juego/menus_opciones.py",
 "juego/menus_opciones.py",
+"juego/ninera.py",
 "juego/ocio_juegos.py",
 "juego/suplantacion.py"
 ],
@@ -155506,6 +155808,11 @@
 "tu barco": [
 "juego/noches.py"
 ],
+"tu bebé": [
+"juego/ropa_hijos.py",
+"juego/ropa_hijos.py",
+"juego/ropa_hijos.py"
+],
 "tu bebé sin nombre": [
 "juego/familia.py"
 ],
@@ -155863,6 +156170,10 @@
 "un animal": [
 "juego/ferrocarril.py"
 ],
+"un anorak": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
 "un archivo del juego": [
 "juego/actualizador.py"
 ],
@@ -155929,6 +156240,10 @@
 "un barrio de viviendas asequibles": [
 "data/datos/alcaldia.json"
 ],
+"un bañador y una camiseta": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
 "un bebé en camino": [
 "juego/familia.py"
 ],
@@ -155941,6 +156256,10 @@
 "un bloque de pisos": [
 "data/datos/constructor.json"
 ],
+"un body de rayas con peto": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
 "un bonito": [
 "data/datos/armas.json"
 ],
@@ -155950,6 +156269,10 @@
 "un bote de pintura": [
 "juego/constructor.py",
 "data/datos/constructor.json"
+],
+"un buzo acolchado": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
 ],
 "un caballo escapado": [
 "data/datos/ferrocarril.json"
@@ -156008,6 +156331,14 @@
 "un chico con un patinete": [
 "data/datos/crimen_memoria.json"
 ],
+"un chándal": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
+"un chándal de equipo": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
 "un clásico restaurado que ruge como un barco": [
 "data/datos/golpes_oficios.json"
 ],
@@ -156054,6 +156385,10 @@
 "un concejal": [
 "juego/periodico.py",
 "data/datos/mundo_cuenta.json"
+],
+"un conjunto de domingo": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
 ],
 "un consejo|que harias tu|que me aconsejas|aconsejame|que hago|no se que hacer|tu que harias|que opinas|que piensas|tu opinion": [
 "juego/respuestas_datos2.py"
@@ -156381,6 +156716,10 @@
 ],
 "un pastor alemán joven, muy bueno": [
 "data/datos/vida_protagonista.json"
+],
+"un pelele de algodón": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
 ],
 "un perfume": [
 "juego/convivencia.py",
@@ -156769,6 +157108,10 @@
 "una caña": [
 "juego/charla.py"
 ],
+"una chaqueta de plumas": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
 "una chica": [
 "juego/suplantacion.py",
 "juego/testigos.py",
@@ -157132,6 +157475,10 @@
 "juego/joyeria.py",
 "data/datos/joyeria.json"
 ],
+"una sudadera con capucha y unos vaqueros": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
 "una tableta": [
 "juego/mochila.py",
 "data/datos/vida.json"
@@ -157189,8 +157536,20 @@
 "juego/joyeria.py",
 "data/datos/joyeria.json"
 ],
+"unas botas de agua": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
+"unas botas de invierno": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
 "unas cabras": [
 "data/datos/ferrocarril.json"
+],
+"unas chanclas": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
 ],
 "unas fichas del Casino del Faro": [
 "data/mods/new_calder.json"
@@ -157218,6 +157577,24 @@
 ],
 "unas veces a las buenas y otras a las malas": [
 "juego/menus_opciones.py"
+],
+"unas zapatillas de baloncesto": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
+"unas zapatillas de deporte": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
+"unas zapatillas de gatear": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
+"unas zapatillas de lona": [
+"juego/ropa_hijos.py",
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json",
+"data/datos/evolucion.json"
 ],
 "unas zapatillas nuevas": [
 "juego/convivencia.py",
@@ -157286,6 +157663,10 @@
 "juego/joyeria.py",
 "data/datos/joyeria.json"
 ],
+"unos patucos de lana": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
 "unos pendientes": [
 "data/datos/joyeria.json"
 ],
@@ -157298,6 +157679,24 @@
 ],
 "unos títulos de acciones de 1929": [
 "data/mods/new_calder.json"
+],
+"unos vaqueros y una sudadera": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
+"unos zapatitos de vestir": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
+"unos zapatos de vestir": [
+"juego/ropa_hijos.py",
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json",
+"data/datos/evolucion.json"
+],
+"unos zapatos para las fiestas": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
 ],
 "usa un botiquín. Con tu salud al máximo, cura a uno de los tuyos que tengas al lado": [
 "juego/ayuda.py"
@@ -162097,6 +162496,9 @@
 "{nombre}: {euros} euros cada noche": [
 "juego/proteccion_barrios.py"
 ],
+"{nombre}: {e} euros": [
+"juego/ropa_hijos.py"
+],
 "{nombre}: {get} euros": [
 "juego/vestuario.py"
 ],
@@ -162933,6 +163335,10 @@
 "{n} estrellas": [
 "juego/menus_trucos.py"
 ],
+"{n} estrena {prenda}. Se mira de arriba abajo, muy content{o}.": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
+],
 "{n} está aprendiendo un oficio: electricidad, cocina, mecánica... Dice que le gusta trabajar con las manos.": [
 "data/datos/familia_vida.json"
 ],
@@ -163080,6 +163486,10 @@
 "{n} ha oído lo que se dice de ti en la calle. Te mira de otra manera: sabe que le mentiste.": [
 "juego/familia.py",
 "data/datos/familia.json"
+],
+"{n} ha pasado el día llorando: nadie se ha ocupado de {el}.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
 ],
 "{n} ha preparado tortilla y una ensalada. Coméis en la cocina, de pie, picando del mismo plato.": [
 "juego/convivencia.py",
@@ -163367,6 +163777,10 @@
 ],
 "{n} mira tus pantalones: «Vaya, te has traído medio campo».": [
 "data/datos/mente_vida.json"
+],
+"{n} mira {prenda} y pone mala cara: «¿En serio?». Se lo pondrá, pero sin ganas.": [
+"juego/ropa_hijos.py",
+"data/datos/evolucion.json"
 ],
 "{n} montones de escombros": [
 "editor/esquema_golpes_oficios.py"
@@ -165546,6 +165960,10 @@
 "juego/detenidos.py",
 "data/datos/foro_183.json"
 ],
+"{n} vuelve a pasar el día sin nadie. Está cada vez más apagad{o}.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
+],
 "{n} vuelve de {destino} con {veh}: ha vendido {u} unidades y te da {euros} euros, ya sin su parte.": [
 "juego/prestamo_vehiculos.py",
 "data/datos/foro_banda.json"
@@ -165821,6 +166239,9 @@
 ],
 "{n}, {edad}: {estado}": [
 "juego/menus_familia.py"
+],
+"{n}, {edad}: {lleva}": [
+"juego/ropa_hijos.py"
 ],
 "{n}, {e}": [
 "juego/constructor.py",
@@ -166594,6 +167015,10 @@
 "{pareja} te dice que {n} te echa de menos: últimamente no le haces caso y lo nota.": [
 "juego/familia.py",
 "data/datos/familia.json"
+],
+"{pareja} te lo echa en cara: otro día sin nadie con {n}.": [
+"juego/ninera.py",
+"data/datos/evolucion.json"
 ],
 "{pareja} te mira a los ojos y dice los suyos, con la voz temblando. En la segunda fila alguien se suena la nariz.": [
 "juego/iglesias.py",
