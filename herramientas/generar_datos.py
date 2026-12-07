@@ -25,7 +25,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from juego import ayuda, mando                     # noqa: E402
+from juego import ayuda, ayuda_teclas, mando       # noqa: E402
 from juego import catalogo_sonidos as cat          # noqa: E402
 from juego import i18n, rutas, sintesis            # noqa: E402
 from juego.i18n import tr                          # noqa: E402
@@ -239,7 +239,6 @@ def generar_doc(sonidos):
 
 
 # ------------------------------------------------------------------ teclas y manual
-TITULOS_TECLAS = {"general": tr("En cualquier momento"), "pie": tr("A pie"), "coche": tr("Al volante, en barco y en helicóptero")}
 MENUS = [(tr("Flecha arriba y flecha abajo"), tr("moverte por las opciones")), (tr("Intro"), tr("elegir")), (tr("Flecha izquierda y flecha derecha"), tr("cambiar el valor de una opción")),
          (tr("Escape"), tr("volver atrás. Todos los menús tienen además una opción Volver")), (tr("Inicio y Fin"), tr("primera y última opción")),
          (tr("Una letra"), tr("salta a la siguiente opción que empieza por ella. Las tildes no cuentan: la A lleva también a lo que empieza por Á")),
@@ -252,12 +251,23 @@ def _lista(pares):
     return "<ul>\n" + "\n".join(f"<li><kbd>{html.escape(t)}</kbd>: {html.escape(d)}.</li>" for t, d in pares) + "\n</ul>"
 
 
+def _linea_tecla(t):
+    """«A pie. C: dónde estoy.» en HTML: el modo, la tecla entre kbd y lo que hace."""
+    modo, _, resto = t.partition(". ")
+    tecla, sep, que = resto.partition(": ")
+    if not sep:
+        return html.escape(t)
+    return f"{html.escape(modo)}. <kbd>{html.escape(tecla)}</kbd>: {html.escape(que)}"
+
+
 def html_teclas(nivel=3):
     h = f"h{nivel}"
     partes = []
-    for clave, titulo in TITULOS_TECLAS.items():
-        partes.append(f"<{h}>{titulo}</{h}>")
-        partes.append(_lista(ayuda.TECLAS[clave]))
+    # las teclas del juego, por las mismas subcategorías que F1 y Teclas y mando (ayuda_teclas.py, 1.8.5)
+    for titulo, que, textos in ayuda_teclas.por_categorias({"teclas": {}}, ("general", "pie", "coche")):
+        partes.append(f"<{h}>{html.escape(titulo)}</{h}>")
+        partes.append(f"<p>{html.escape(que)}</p>")
+        partes.append("<ul>\n" + "\n".join(f"<li>{_linea_tecla(t)}</li>" for t in textos) + "\n</ul>")
     recorrido = getattr(ayuda, "TECLAS_RECORRIDO", None)
     if recorrido:
         partes.append(f"<{h}>" + tr("Recorriendo una casa, un local o una tienda por dentro") + f"</{h}>")
@@ -310,12 +320,12 @@ def html_mando(nivel=3):
     m.mapa = {c: dict(v) for c, v in mando.POR_DEFECTO.items()}
     m.tipo = "xbox"
     partes = []
-    for c, titulo in (("menu", tr("Mando, en los menús")), ("pie", tr("Mando, a pie")), ("coche", tr("Mando, al volante"))):
-        lineas = [l.split(". ", 1)[1] for l in m.lineas_ayuda((c,))]
-        if not lineas:
-            continue
-        partes.append(f"<{h}>{titulo}</{h}>")
-        partes.append("<ul>\n" + "\n".join(f"<li>{html.escape(l)}</li>" for l in lineas) + "\n</ul>")
+    # por las mismas subcategorías que F1 y Teclas y mando (ayuda_teclas.py, 1.8.5): cada acción con su botón a pie, al
+    # volante y con la combinación; las palancas; los menús y las otras pantallas. El menú de acciones va aparte, abajo.
+    for titulo, que, textos in ayuda_teclas.mando_por_categorias(m)[:-1]:
+        partes.append(f"<{h}>" + tr("Mando: {t}").format(t=html.escape(titulo)) + f"</{h}>")
+        partes.append(f"<p>{html.escape(que)}</p>")
+        partes.append("<ul>\n" + "\n".join(f"<li>{html.escape(l)}</li>" for l in textos) + "\n</ul>")
     # el menú de acciones: lo que no tiene botón propio
     donde = {"pie": tr(" Solo a pie."), "coche": tr(" Solo al volante."), "ambos": ""}
     partes.append(f"<{h}>" + tr("Mando, el menú de acciones") + f"</{h}>")
@@ -327,7 +337,7 @@ def html_mando(nivel=3):
 
 def generar_teclas():
     try:
-        botones = html_mando(2)
+        botones = "<h2>" + tr("El mando, por categorías") + "</h2>\n" + html_mando(3)
     except Exception as e:                                  # el mando no debe impedir generar el resto
         botones = tr("<p>La lista de botones se consulta dentro del juego, en Opciones, Mando. ({e})</p>").format(e=html.escape(str(e)))
     texto = tr("""<!DOCTYPE html>
@@ -373,7 +383,7 @@ def generar_teclas():
 </ul>
 </body>
 </html>
-""").format(estilo=ESTILO, menus=_lista(MENUS), teclas=html_teclas(2), botones=botones)
+""").format(estilo=ESTILO, menus=_lista(MENUS), teclas="<h2>" + tr("El teclado, por categorías") + "</h2>\n" + html_teclas(3), botones=botones)
     return _escribir("teclas.html", texto)
 
 

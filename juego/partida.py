@@ -1052,7 +1052,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         elif k == pygame.K_F1 and ctrl:
             __import__("juego.aprender_teclas", fromlist=["x"]).abrir(self)      # cada tecla dice lo que hace, sin hacerlo (1.8.3)
         elif k == pygame.K_F1:
-            mj.ayuda_teclas(self.app, "coche" if j.veh else "pie")
+            mj.ayuda_teclas(self.app, "coche" if j.veh else "pie", bool(getattr(ev, "mando", False)))      # con el mando, primero el mando
         elif k == pygame.K_c:
             self.donde(mayus)
         elif k == pygame.K_v:

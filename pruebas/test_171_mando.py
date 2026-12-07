@@ -804,13 +804,13 @@ def test_la_ayuda_del_juego_y_la_documentacion_cuentan_todo_lo_del_mando(robot):
         lineas = " | ".join(md.lineas_ayuda())
         assert "menú de acciones" in lineas and "rendirte ante la policía" in lineas
         assert "X o Cuadrado dice lo que llevas en la cesta" in lineas and "Para escribir un texto con el mando" in lineas
-    menus_juego.ayuda_teclas(robot.app, "pie")
+    menus_juego.ayuda_teclas(robot.app, "pie", False)                # F1 pulsado en el teclado
     ayuda_ = robot.app.pila[-1]                                  # desde la 1.8.5, por categorías: los botones, en su apartado
-    next(o for o in ayuda_.opciones if o.texto.startswith("Los botones del mando")).accion()
+    next(o for o in ayuda_.opciones if o.texto == "El mando").accion()                  # el mando, por categorías: su menú de acciones
     assert any("menú de acciones" in o.texto for o in robot.app.pila[-1].opciones)
     docs = os.path.join(rutas.base(), "data", "docs")
     teclas = open(os.path.join(docs, "teclas_es.html"), encoding="utf-8").read()
-    assert "Mando, el menú de acciones" in teclas and "gatillo derecho: menú de acciones" in teclas
+    assert "Mando, el menú de acciones" in teclas and "mantenido más gatillo derecho" in teclas
     for frase, *_ in mando.MENU_ACCIONES:
         assert frase.replace('"', "&quot;") in teclas, frase
     assert "X o Cuadrado dice lo que llevas en la cesta" in teclas and "Para escribir un texto con el mando" in teclas

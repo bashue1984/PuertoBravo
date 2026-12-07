@@ -40,7 +40,7 @@ def opciones(app, abrir=True, construir=False):
     """Opciones organizadas por secciones. Cada sección termina con «Volver». Las opciones que dependen de otra no se ven
     cuando no tienen efecto (1.8.3, opciones_dep.py): cada constructor acepta depende=. Con abrir=False devuelve el menú
     sin abrirlo, con su registro de opciones (para el buscador y las opciones de juego de cada partida). Con construir, devuelve la lista de secciones (cada opción con o.clave y cada sección con o.hijas), para «Lo que has cambiado» (asistente.py)."""
-    from .menus_juego import MUESTRA_PACK, _cambiar_salida, _canciones_txt, _salida_extra_txt, _salida_txt, abrir_mi_musica, menu_sucesos, mi_musica, opciones_teclado, volumen_sonidos  # sigue allí, o se importa allí (issue 102)
+    from .menus_juego import MUESTRA_PACK, _cambiar_salida, _canciones_txt, _salida_extra_txt, _salida_txt, abrir_mi_musica, menu_sucesos, mi_musica, opciones_teclado, teclas_y_mando, volumen_sonidos  # sigue allí, o se importa allí (issue 102)
     cfg = app.cfg
     from . import opciones_dep as dep
     from . import vida_sigue as VSG
@@ -439,9 +439,9 @@ def opciones(app, abrir=True, construir=False):
             si_no("igualar_volumen", tr("Igualar el volumen de los sonidos cambiados"), tr("Lleva cada sonido de un pack, o que hayas sustituido a mano, al mismo nivel que tenía el original, para que ninguno quede demasiado fuerte ni demasiado flojo."), al_cambiar=app.recargar_sonidos),
             Opcion(tr("Ajustar el volumen de cada sonido"), lambda: volumen_sonidos(app), ayuda=tr("Todos los sonidos del juego, por los mismos grupos que en Aprender los sonidos, y con un buscador. Intro los hace sonar y las flechas izquierda y derecha suben o bajan ese sonido en concreto, del 30 al 200 por ciento. Se suma a los volúmenes generales de arriba: primero se aplica el de cada sonido y encima el de efectos, ambiente o avisos. Dice cuántos tienes cambiados y deja restablecer uno, un grupo o todos.")),
         ], tr("Volúmenes, música de ambiente y packs de sonidos.")),
-        Opcion(tr("Teclado: cambiar las teclas"), lambda: opciones_teclado(app),
-               ayuda=tr("Elige con qué tecla se hace cada cosa mientras juegas. Sirve si tu teclado es distinto, si juegas con una mano o si alguna tecla choca con tu lector de pantalla.")),
-        Opcion(tr("Mando"), mando, ayuda=tr("Mandos de Xbox y PlayStation: ver qué hace cada botón, reasignarlos y activar la vibración.")),
+        Opcion(tr("Teclas y mando"), lambda: teclas_y_mando(app, mando),
+               ayuda=tr("El teclado y el mando: cambiar las teclas por categorías, cambiar los botones por funciones o botón a botón, la vibración y los nombres de los botones, "
+                        "y consultar todas las teclas y los botones que tienes ahora.")),
         seccion(tr("Movimiento y conducción"), [
             lista("movimiento", tr("Movimiento a pie"), tr("En modo brújula el oído mira siempre al norte. Con giros, el sonido gira contigo.")),
             si_no("correr_alternar", tr("Correr con una pulsación, sin mantener la tecla"),

@@ -7,6 +7,7 @@ from . import combustible as C
 from . import mundo as M
 from .extras2 import HABILIDADES, LOGROS
 from .menus import Menu, Opcion
+from . import ayuda_teclas, mando_funciones          # Teclas y mando: el mando por categorías y por funciones (1.8.5)
 
 ROJOS = {1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36}
 
@@ -817,8 +818,6 @@ def opciones_mando(app):
         md.restablecer()
         app.decir(tr("Botones restablecidos a su asignación original."), True)
 
-    def ayuda_mando():
-        app.abrir(Menu(app, tr("Qué hace cada botón del mando"), [Opcion(t, ayuda=tr("Un botón y lo que hace. Se cambia en Reasignar, en el menú del mando.")) for t in md.lineas_ayuda()]))
 
     def tipo(d):                                             # la nomenclatura de los botones (1.8.4): automática, Xbox, PlayStation, Nintendo o por posición
         from .config import OPCIONES
@@ -828,7 +827,11 @@ def opciones_mando(app):
     estado = (lambda: tr('Mando conectado: {nombre}').format(nombre=(md.nombre)) if md.ctrl is not None else tr("No hay ningún mando conectado. Conéctalo por cable o Bluetooth y se detecta solo"))
     app.abrir(Menu(app, tr("Mando"), [
         Opcion(estado, ayuda=tr("Si hay un mando conectado y cuál es. Se detecta solo al conectarlo, sin salir del juego.")),
-        Opcion(tr("Qué hace cada botón"), ayuda_mando, ayuda=tr("La lista de lo que hace cada botón a pie, al volante y en los menús, con tu asignación de ahora.")),
+        Opcion(tr("Qué hace cada botón, por categorías"), lambda: ayuda_teclas.abrir_mando(app),
+               ayuda=tr("Lo que hace el mando por categorías, a pie, al volante y con las combinaciones; las palancas, los menús y el menú de acciones; y la lista entera. Con tu asignación de ahora.")),
+        Opcion(tr("Cambiar los botones por funciones"), lambda: mando_funciones.abrir(app),
+               ayuda=tr("Por lo que quieres hacer: entras en una categoría, eliges la acción, dónde (a pie, al volante o con la combinación) y con qué botón. "
+                        "Lo que hacía ese botón pasa al que queda libre, para que ninguna acción se pierda. Se guarda al momento.")),
         Opcion(lambda: tr('Nombres de los botones del mando: {v}').format(v=NOMENCLATURAS.get(cfg["mando_nombres"], NOMENCLATURAS["auto"])), ajuste=tipo,
                ayuda=tr("Cómo dice el juego los botones del mando, en lo que cuenta, en las ayudas y en las listas de botones. Automático, el de serie, usa los nombres del mando que se detecta: "
                         "Xbox o PlayStation. Xbox: A, B, X e Y. PlayStation: Equis, Círculo, Cuadrado y Triángulo. Nintendo: las mismas letras que Xbox en otro sitio, la B abajo, la A a la derecha, "

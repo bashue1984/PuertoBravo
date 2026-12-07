@@ -17,7 +17,7 @@ from .menus import Dialogo, Menu, Opcion
 
 # Lo que vive en otros módulos (issue 102, 1.8.5): se importa aquí para que todo se siga llamando como antes.
 from .menus_partidas import NUMERADAS, RANURAS, NOMBRE_RANURA, ANTERIORES, _archivo, _archivos_validos, leer_ranura, estado_ranura, ranura_libre, VACIA, DANADA, BUENA, _apartar_anterior, id_partida, escribir_ranura, por_ranura, _libre_o_nuestra, ranura_para, guardar_por_si_acaso, texto_ranura, mas_reciente, cargar, autoguardar, guardado_rapido, menu_guardar, menu_cargar, CONSERVA, partida_mas  # noqa: E402,F401
-from .menus_ajustes import _canciones_txt, abrir_mi_musica, mi_musica, abrir_manual, grupos_de_sonidos, sonidos_aprender, _n_sonidos, buscar_sonido, MUESTRA_PACK, MUESTRA_APRENDER, pack_aprender, pack_usado, nombre_pack_aprender, sonidos, opciones_teclado, ayuda_teclas, MenuVolumenes, volumen_sonidos, menu_sucesos  # noqa: E402,F401
+from .menus_ajustes import _canciones_txt, abrir_mi_musica, mi_musica, abrir_manual, grupos_de_sonidos, sonidos_aprender, _n_sonidos, buscar_sonido, MUESTRA_PACK, MUESTRA_APRENDER, pack_aprender, pack_usado, nombre_pack_aprender, sonidos, opciones_teclado, teclas_y_mando, ayuda_teclas, MenuVolumenes, volumen_sonidos, menu_sucesos  # noqa: E402,F401
 from .menus_opciones import opciones_pantalla, _clave, opciones  # noqa: E402,F401
 from .menus_movil import GRUPOS_MOVIL, _prefijos_movil, _grupo_movil, ordenar_movil, movil, menu_viaje  # noqa: E402,F401
 from .menus_lugar import lugar, menu_acrobacias, menu_agua, _menu_lugar, _comprar_comida, carta_de, _que_quita, opciones_carta, opcion_pedir_carta, _proteccion, _comprar_walkman, _comprar_escaner, _comprar_objeto, _casa, SIN_SILENCIADOR, donde_se_vende, se_vende_en, armas_en_venta, _armeria, tiene_surtidor_rueda, _surtidor, _tienda, _salud_intima, _farmacia, _agua, _comida, _hospital, _comisaria, _taller, _taller_oficio, _desguace, _negocio, _taxi, _carrera, _periodico, _portada, _portada_txt, _bar, _casino, _tragaperras, _blackjack  # noqa: E402,F401
@@ -46,8 +46,8 @@ def principal(app):
             Opcion(tr("Aprender los sonidos del juego"), lambda: sonidos(app),
                    ayuda=tr("Escucha cada sonido del juego con su explicación: primero los más importantes y después todos, por grupos, con un buscador.")),
             Opcion(tr("Opciones"), lambda: opciones(app), ayuda=tr("Sonido, voz, movimiento, orientación, dificultad, teclas, mando y el resto de ajustes, por secciones. Los cambios se guardan al salir.")),
-            Opcion(tr("Ayuda: lista de teclas"), lambda: ayuda_teclas(app, "todo"),
-                   ayuda=tr("Todas las teclas del juego, a pie, al volante y en cualquier momento, y los botones del mando. Si has cambiado alguna tecla, dice la tuya.")),
+            Opcion(tr("Teclas y mando"), lambda: ayuda_teclas(app, "todo"),
+                   ayuda=tr("Todas las teclas y los botones del mando, por categorías: el teclado y el mando, cada uno con sus subcategorías. Dicen los tuyos: los de serie o los que hayas cambiado.")),
             Opcion(tr("Abrir el manual"), lambda: abrir_manual(app), ayuda=tr("Abre el manual completo del juego en tu navegador. El juego sigue abierto detrás.")),
             Opcion(tr("Comunidad de jugadores, no oficial"), lambda: __import__("juego.comunidad", fromlist=["x"]).menu(app),
                    ayuda=tr("Grupos de mensajería, foros, servidores y otros sitios que crean y llevan los propios jugadores. No es oficial: el autor solo les da visibilidad.")),
@@ -136,7 +136,7 @@ def pausa(p):
         Opcion(tr("Guardar partida"), lambda: menu_guardar(p), ayuda=tr("Elige una de las diez ranuras para guardar la partida tal como está. Durante una misión no se puede.")),
         Opcion(tr("Cargar partida"), lambda: menu_cargar(app), ayuda=tr("Elige una de tus partidas guardadas y sigues desde ahí. Lo que no hayas guardado de esta partida se pierde.")),
         Opcion(tr("Opciones"), lambda: opciones(app), ayuda=tr("Sonido, voz, movimiento, orientación, dificultad, teclas, mando y el resto de ajustes, por secciones. Los cambios se guardan al salir.")),
-        Opcion(tr("Ayuda de teclas"), lambda: ayuda_teclas(app, "todo"), ayuda=tr("Todas las teclas del juego, a pie, al volante y en cualquier momento, y los botones del mando. Si has cambiado alguna tecla, dice la tuya.")),
+        Opcion(tr("Teclas y mando"), lambda: ayuda_teclas(app, "todo"), ayuda=tr("Todas las teclas y los botones del mando, por categorías: el teclado y el mando, cada uno con sus subcategorías. Dicen los tuyos: los de serie o los que hayas cambiado.")),
         Opcion(tr("Aprender las teclas: cada tecla dice lo que hace, sin hacerlo"), lambda: __import__("juego.aprender_teclas", fromlist=["x"]).abrir(p, desde_pausa=True),
                ayuda=tr("Vuelves al juego en un modo en el que cada tecla que pulsas dice lo que hace ahí, a pie o al volante, sin hacerlo, con tus teclas cambiadas. "
                         "Escape, o Control F1 otra vez, sale. Jugando se entra también con Control F1.")),

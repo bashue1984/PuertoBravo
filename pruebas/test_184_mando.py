@@ -288,7 +288,8 @@ def test_la_opcion_de_los_nombres_esta_en_el_menu_del_mando(robot):
     robot.nueva_partida()
     app = robot.app
     # Opciones, Mando: la opción está y la flecha derecha la cambia
-    entrar_en_opciones(robot, "Mando")
+    entrar_en_opciones(robot, "Teclas y mando")                  # desde la 1.8.5, el teclado y el mando van juntos
+    elegir(robot, "Mando: botones, nombres y vibración")
     o = elegir(robot, "Nombres de los botones del mando", pygame.K_RIGHT)
     assert app.cfg["mando_nombres"] == "xbox" and o.texto != "Nombres de los botones del mando: " and "Xbox" in o.texto
     robot.tecla(pygame.K_LEFT)

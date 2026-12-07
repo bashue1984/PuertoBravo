@@ -4283,10 +4283,10 @@
 ],
 "A pie": [
 "juego/ayuda_teclas.py",
+"juego/mando_funciones.py",
 "juego/teclado.py",
 "editor/esquema_agenda_ayudas.py",
-"editor/esquema_ocio.py",
-"herramientas/generar_datos.py"
+"editor/esquema_ocio.py"
 ],
 "A pie caminas con las flechas: arriba es el norte, derecha el este, abajo el sur e izquierda el oeste. Con Mayúsculas corres.": [
 "data/datos/misiones.json"
@@ -4300,6 +4300,9 @@
 "A pie y al volante": [
 "juego/teclado.py"
 ],
+"A pie y al volante, el botón solo; con la combinación, manteniendo {mod} y pulsando el botón.": [
+"juego/mando_funciones.py"
+],
 "A pie y con los puños, sin arma en la mano o con ella guardada con el 0, la E intenta quitarle el arma a quien te ataca, si lo tienes a un par de metros. Sale más a menudo cuanto más en forma estás y cuantos más combates de boxeo o de artes marciales has ganado en el gimnasio, y si el otro está cegado por el gas pimienta o borracho; cuesta más con un pandillero o con un arma blanca. Si sale, te quedas su arma y suele huir; si falla, te llevas un golpe. Defenderte así no es delito. A los agentes no se les desarma. Con un arma en la mano, la E atraca como siempre. Normal es lo de serie; con no, la E con los puños no hace nada nuevo. Cámbialo con las flechas izquierda y derecha. Con el mando, el mismo botón que atracar.": [
 "juego/desarme.py"
 ],
@@ -4308,6 +4311,9 @@
 ],
 "A pie, al acercarte al borde del muelle o a la orilla, donde empieza el agua, suena un aviso desde el borde, el mando vibra y se dice a cuántos metros está. También al acercarte a la vía del tren, al borde del andén y a la vía del tranvía cuando viene uno. Con avisar e impedir, que es lo de serie, no te deja caer al agua ni meterte en la vía con el tren o el tranvía encima: si de verdad quieres, empuja hacia allí varias veces seguidas, soltando y volviendo a pulsar la flecha. Con solo avisar, avisa, pero si sigues andando te caes. Con no, no avisa y te puedes caer. Caer al agua te deja en el mar, nadando, cerca del muelle: nada hasta él para salir. Caminando solo, con la U, el personaje ya espera por su cuenta. Las distancias y las veces, en el editor de mods.": [
 "juego/menus_opciones.py"
+],
+"A pie, con la combinación": [
+"juego/mando_funciones.py"
 ],
 "A pie, corres un ocho por ciento más.": [
 "juego/habilidades_mas.py",
@@ -7931,6 +7937,7 @@
 ],
 "Al volante": [
 "juego/ayuda_teclas.py",
+"juego/mando_funciones.py",
 "juego/teclado.py",
 "editor/esquema_agenda_ayudas.py"
 ],
@@ -7941,8 +7948,8 @@
 "Al volante, con el vehículo en marcha, no: para antes.": [
 "juego/portatil.py"
 ],
-"Al volante, en barco y en helicóptero": [
-"herramientas/generar_datos.py"
+"Al volante, con la combinación": [
+"juego/mando_funciones.py"
 ],
 "Al volante, hay un vehículo delante: pita más rápido y más agudo cuanto más cerca está. También es el pitido de frío o caliente al buscar tesoros.": [
 "juego/catalogo_sonidos.py"
@@ -12401,9 +12408,9 @@
 "editor/esquema_accesibilidad.py"
 ],
 "Ayuda de teclas": [
-"juego/menus_juego.py"
+"juego/ayuda_teclas.py"
 ],
-"Ayuda de teclas y botones": [
+"Ayuda del mando": [
 "juego/ayuda_teclas.py"
 ],
 "Ayuda en las entrevistas de trabajo al salir.": [
@@ -12417,8 +12424,8 @@
 "editor/esquema_esquiva.py",
 "editor/esquema_inquilinos.py"
 ],
-"Ayuda: lista de teclas": [
-"juego/menus_juego.py"
+"Ayuda, pausa y sonido": [
+"juego/ayuda_teclas.py"
 ],
 "Ayudar a {mecanico} con el {coche} de {cliente}: {dano} por ciento de daño": [
 "juego/taller_red.py"
@@ -15237,6 +15244,9 @@
 "Cada Intro le das uno. Tiene que estar a tu lado.": [
 "juego/menus_enlinea.py"
 ],
+"Cada acción dice con qué botón va ahora. Intro para cambiarlo; F1 la explica": [
+"juego/mando_funciones.py"
+],
 "Cada alcalde hace una rotonda y se va.": [
 "juego/respuestas_datos1.py"
 ],
@@ -15266,6 +15276,9 @@
 ],
 "Cada barrio tuyo te paga cada medianoche; lo de siempre son {base} euros. Tú pones el precio: para todos a la vez o barrio por barrio.": [
 "juego/proteccion_barrios.py"
+],
+"Cada botón y lo que hace, a pie, al volante, con la combinación y en los menús, todos seguidos.": [
+"juego/ayuda_teclas.py"
 ],
 "Cada caja, a su sección": [
 "juego/dependiente.py"
@@ -16743,6 +16756,10 @@
 "Cambiar la rueda que reventaron los pinchos de la policía: {int} euros": [
 "juego/menus_lugar.py"
 ],
+"Cambiar los botones por funciones": [
+"juego/mando_funciones.py",
+"juego/menus_extra.py"
+],
 "Cambiar sin guardar": [
 "juego/menus_vida_prot.py"
 ],
@@ -16895,6 +16912,9 @@
 ],
 "Caminar, correr, acelerar y frenar, agacharte y cambiar cómo te mueves a pie.": [
 "juego/teclado.py"
+],
+"Caminar, correr, agacharte, cambiar cómo te mueves y el tiempo lento.": [
+"juego/ayuda_teclas.py"
 ],
 "Caminas con la banda y los vecinos por las calles, detrás de la imagen, y vuelves con ella a la iglesia.": [
 "juego/menus_iglesia.py"
@@ -19387,6 +19407,8 @@
 "editor/accesibilidad/ayuda.py"
 ],
 "Cierra la ayuda. Escape hace lo mismo.": [
+"juego/ayuda_teclas.py",
+"juego/ayuda_teclas.py",
 "juego/ayuda_teclas.py"
 ],
 "Cierra la lista sin enganchar nada. También sirve Escape.": [
@@ -24746,6 +24768,9 @@
 "Conducir el tranvía: próximas salidas": [
 "juego/ferrocarril.py"
 ],
+"Conducir y vehículos": [
+"juego/ayuda_teclas.py"
+],
 "Conducta al entrar, de 0 a 100": [
 "editor/esquema_justicia.py"
 ],
@@ -25287,6 +25312,9 @@
 ],
 "Consultando tu dirección de internet.": [
 "juego/menus_online.py"
+],
+"Consultar las teclas y los botones": [
+"juego/menus_ajustes.py"
 ],
 "Consultorio médico": [
 "data/datos/mapas/villaseca.json"
@@ -28467,6 +28495,9 @@
 ],
 "Cómo se llaman las lanchas": [
 "editor/esquema_policia.py"
+],
+"Cómo se mueve uno por los menús con el mando, y los botones de las pantallas aparte: el vuelo, la cabina del tren, el taller, la mina, los juegos, tu casa por dentro y escribir.": [
+"juego/ayuda_teclas.py"
 ],
 "Cómo se ordenan los lugares en la lista del móvil, la L: en orden alfabético, que es como viene, o de más cerca a más lejos, para encontrar enseguida la gasolinera, el taller o el hospital más próximos. Dentro de la lista, el Tabulador, o el botón Vista, Crear o Share del mando, cambia de uno a otro.": [
 "juego/menus_opciones.py"
@@ -35914,6 +35945,9 @@
 "Dónde, para el nombre del edificio": [
 "editor/esquema_constructor.py"
 ],
+"Dónde: {que}": [
+"juego/mando_funciones.py"
+],
 "E&nviar la orden": [
 "panel_servidor/ventana.py"
 ],
@@ -40142,6 +40176,11 @@
 "El maletín gris": [
 "data/mods/bahia_del_ocaso.json"
 ],
+"El mando": [
+"juego/ayuda_teclas.py",
+"juego/ayuda_teclas.py",
+"juego/ayuda_teclas.py"
+],
 "El mando vibra con los golpes, los disparos que recibes, las explosiones y cuando pica un pez.": [
 "juego/menus_extra.py"
 ],
@@ -40150,6 +40189,9 @@
 ],
 "El mando y los ascensos": [
 "editor/esquema_banda_propia.py"
+],
+"El mando, por categorías": [
+"herramientas/generar_datos.py"
 ],
 "El mando. Tú te ocupas de {k}; cada capo y el lugarteniente, de otros tantos. Quien se queda sin nadie que se ocupe de él pierde lealtad cada día.": [
 "juego/menus_banda.py"
@@ -40249,6 +40291,9 @@
 ],
 "El mensajero": [
 "data/datos/misiones.json"
+],
+"El menú de acciones: lo que no tiene botón propio": [
+"juego/ayuda_teclas.py"
 ],
 "El menú «{titulo}» de la barra de menús no tiene letra de acceso (&).": [
 "editor/accesibilidad/revision_teclado.py"
@@ -42269,6 +42314,23 @@
 "juego/trabajos_mundo.py",
 "data/datos/trabajos_mundo.json"
 ],
+"El teclado": [
+"juego/ayuda_teclas.py",
+"juego/ayuda_teclas.py",
+"juego/ayuda_teclas.py"
+],
+"El teclado y el mando por categorías, con lo que tienes ahora: lo de serie o lo que hayas cambiado.": [
+"juego/menus_ajustes.py"
+],
+"El teclado y el mando: cambiar las teclas por categorías, cambiar los botones por funciones o botón a botón, la vibración y los nombres de los botones, y consultar todas las teclas y los botones que tienes ahora.": [
+"juego/menus_opciones.py"
+],
+"El teclado, el mando y consultar lo que tienes": [
+"juego/menus_ajustes.py"
+],
+"El teclado, por categorías": [
+"herramientas/generar_datos.py"
+],
 "El telefonillo del locutorio": [
 "juego/catalogo_sonidos.py"
 ],
@@ -43071,9 +43133,6 @@
 "Elige con quién juegas": [
 "juego/ocio_mesa.py"
 ],
-"Elige con qué tecla se hace cada cosa mientras juegas. Sirve si tu teclado es distinto, si juegas con una mano o si alguna tecla choca con tu lector de pantalla.": [
-"juego/menus_opciones.py"
-],
 "Elige contra quién y cuánto os jugáis": [
 "juego/ocio.py"
 ],
@@ -43093,8 +43152,14 @@
 "Elige de qué cartas te descartas.": [
 "juego/ocio_mesa.py"
 ],
+"Elige dónde y después el botón": [
+"juego/mando_funciones.py"
+],
 "Elige el archivo de sonido": [
 "editor/ventana.py"
+],
+"Elige el botón con Intro": [
+"juego/mando_funciones.py"
 ],
 "Elige en qué prueba te inscribes. F1 dice los tramos, los premios y el récord": [
 "juego/ocio.py"
@@ -43125,6 +43190,9 @@
 ],
 "Elige qué ver": [
 "juego/menus_vida_prot.py"
+],
+"Elige teclado o mando. Dentro, todo va por categorías": [
+"juego/ayuda_teclas.py"
 ],
 "Elige tu personaje": [
 "juego/menus_vida.py"
@@ -44144,8 +44212,7 @@
 ],
 "En cualquier momento": [
 "juego/ayuda_teclas.py",
-"juego/teclado.py",
-"herramientas/generar_datos.py"
+"juego/teclado.py"
 ],
 "En cuanto coges el maletín, un hombre con pinganillo te señala y grita. ¡Era una trampa de la policía!": [
 "data/datos/misiones.json"
@@ -45630,6 +45697,9 @@
 ],
 "En los juegos del tiempo libre (bolos, dardos, billar, golf, tenis, caza, pruebas), el ajedrez, el karaoke, los rituales y las ceremonias: la cruceta o la palanca izquierda son las flechas, para apuntar o elegir; {a}, coger, fijar y lanzar; {rt}, lo que con el teclado es Espacio; {x}, el marcador; {y}, la situación; {rb}, la D (el reclamo de la caza, tus piezas en el ajedrez); {b}, dejarlo; y {vista}, las teclas, ya dichas con los botones": [
 "juego/mando.py"
+],
+"En los menús y en otras pantallas": [
+"juego/ayuda_teclas.py"
 ],
 "En los menús: cruceta o palanca izquierda para moverte": [
 "juego/mando.py"
@@ -50681,6 +50751,9 @@
 "Estas mecánicas se encienden en Opciones, Golpes, oficios y encargos.": [
 "juego/golpes_oficios.py"
 ],
+"Estas teclas valen al recorrer un sitio por dentro y no se cambian.": [
+"juego/ayuda_teclas.py"
+],
 "Estas teclas valen dentro de la cabina y no se cambian.": [
 "juego/ayuda_teclas.py"
 ],
@@ -50716,6 +50789,9 @@
 ],
 "Este botón pasa a hacer esto, y el cambio se guarda al momento.": [
 "juego/menus_extra.py"
+],
+"Este botón pasa a hacer la acción elegida. Lo que hacía pasa al botón que la acción deja libre, si lo hay.": [
+"juego/mando_funciones.py"
 ],
 "Este chico tiene el brazo rápido y la lengua más rápida todavía. ¿Es de los tuyos? Pues desde hoy cobra de los Varrone. Lo quiero cerca.": [
 "data/mods/new_calder.json"
@@ -59177,6 +59253,9 @@
 "Hecho: {n}.": [
 "juego/alcaldia.py"
 ],
+"Hecho: {que}, {donde}.": [
+"juego/mando_funciones.py"
+],
 "Hecho: {texto}.": [
 "juego/opciones_dep.py"
 ],
@@ -62356,6 +62435,9 @@
 "Interactuar, hablar, el móvil, el portátil, la pausa, la ayuda y el menú de acciones.": [
 "juego/mando.py"
 ],
+"Interactuar, móvil, gente y partida": [
+"juego/ayuda_teclas.py"
+],
 "Intercambiar números para una cita": [
 "juego/menus_charla.py"
 ],
@@ -62487,6 +62569,10 @@
 ],
 "Intro abre la lista para volver a poner a alguien en Vida social.": [
 "juego/menus_adultos.py"
+],
+"Intro abre la lista.": [
+"juego/ayuda_teclas.py",
+"juego/ayuda_teclas.py"
 ],
 "Intro abre la sección y lee sus titulares, uno a uno.": [
 "juego/menus_mundo_cuenta.py"
@@ -62784,6 +62870,9 @@
 "Intro para encargarte. El GPS te lleva.": [
 "juego/recados.py"
 ],
+"Intro para entrar, recoger y hablar; el móvil, hablar con la gente, los mensajes a otros jugadores y el guardado rápido.": [
+"juego/ayuda_teclas.py"
+],
 "Intro para entregarle lo que pide. Cobras al momento, o al volver si llegas al tope de cobro por hora del servidor.": [
 "juego/menus_social.py"
 ],
@@ -62825,6 +62914,9 @@
 ],
 "Intro para marcarlo en el GPS, enviarle dinero": [
 "juego/menus_online.py"
+],
+"Intro para ponerla en otro botón.": [
+"juego/mando_funciones.py"
 ],
 "Intro para ponerle a este barrio un precio suyo, o una cantidad exacta de euros por noche.": [
 "juego/proteccion_barrios.py"
@@ -65068,9 +65160,6 @@
 "La cabina de pintura": [
 "editor/esquema_talleres.py"
 ],
-"La cabina del tren, los juegos del tiempo libre, el juicio, la consola, la iglesia, los partidos y las clases, la mina y el taller.": [
-"juego/ayuda_teclas.py"
-],
 "La cafetera silba. Al lado, la nevera de los refrescos.": [
 "data/datos/vida.json"
 ],
@@ -67014,9 +67103,6 @@
 "La limusina está en la puerta de la sala El Sótano. Recógela y llévala al casino sin un rasguño, que es alquilada.": [
 "data/mods/noches_de_neon.json"
 ],
-"La lista de lo que hace cada botón a pie, al volante y en los menús, con tu asignación de ahora.": [
-"juego/menus_extra.py"
-],
 "La lista de los saltos con rampa: los hechos y, de los que faltan, una pista.": [
 "juego/menus_lugar.py"
 ],
@@ -67815,6 +67901,9 @@
 ],
 "La patrullera te pierde": [
 "editor/esquema_imperio.py"
+],
+"La pausa, esta ayuda, aprender las teclas, pregúntale al juego, el volumen de la música y la marca en el registro.": [
+"juego/ayuda_teclas.py"
 ],
 "La pelea se acaba por las buenas": [
 "editor/esquema.py"
@@ -69651,6 +69740,12 @@
 "Las acciones van por bloques: entra en uno con Intro y elige qué hará este botón": [
 "juego/menus_extra.py"
 ],
+"Las acciones van por categorías: Intro entra en una y Escape o Volver sale": [
+"juego/ayuda_teclas.py"
+],
+"Las acciones van por categorías: entra en una, elige la acción, dónde y con qué botón": [
+"juego/mando_funciones.py"
+],
 "Las actividades conjuntas son carreras con apuesta y repartos en equipo. Además, a pie junto al vehículo parado de un amigo, la tecla F te sube de pasajero.": [
 "juego/menus_online.py"
 ],
@@ -70378,6 +70473,9 @@
 "Las palabras que no cuentan al buscar en la ayuda, una por línea.": [
 "editor/esquema_evolucion.py"
 ],
+"Las palancas": [
+"juego/ayuda_teclas.py"
+],
 "Las palas de un helicóptero en el que vas tú.": [
 "juego/catalogo_sonidos.py"
 ],
@@ -70641,8 +70739,14 @@
 "Las teclas del taller": [
 "juego/menus_taller.py"
 ],
+"Las teclas por categorías, por si juegas también con el teclado o quieres saberlas.": [
+"juego/ayuda_teclas.py"
+],
 "Las teclas por categorías. Intro entra en una; Escape o Volver, atrás": [
 "juego/ayuda_teclas.py"
+],
+"Las teclas por categorías: elige con qué tecla se hace cada cosa. Sirve si tu teclado es distinto, si juegas con una mano o si alguna tecla choca con tu lector de pantalla.": [
+"juego/menus_ajustes.py"
 ],
 "Las teclas que has cambiado": [
 "juego/ayuda_teclas.py"
@@ -70653,7 +70757,10 @@
 "Las teclas van por bloques: entra en uno con Intro. No se pueden cambiar Escape, Intro, F1, F12, la Mayúsculas derecha ni las teclas de control y alt": [
 "juego/menus_ajustes.py"
 ],
-"Las teclas van por categorías: Intro entra en una y Escape o Volver sale, hasta volver a donde estabas": [
+"Las teclas van por categorías, con lo de ahora primero: Intro entra en una y Escape o Volver sale, hasta volver a donde estabas": [
+"juego/ayuda_teclas.py"
+],
+"Las teclas van por categorías: Intro entra en una y Escape o Volver sale. Cada línea dice tu tecla: la de serie o la que hayas puesto": [
 "juego/ayuda_teclas.py"
 ],
 "Las tiendas del centro son para turistas.": [
@@ -76167,7 +76274,7 @@
 "Lo que hace al tomarla. Lo que llevas se toma desde tus sustancias, con Mayúsculas Z.": [
 "juego/menus_adultos.py"
 ],
-"Lo que hace cada botón del mando, con los nombres que hayas elegido en Opciones, Mando.": [
+"Lo que hace cada botón, por las mismas categorías, a pie, al volante y con las combinaciones; las palancas, los menús y el menú de acciones. Con tu asignación: la de serie o la que hayas puesto.": [
 "juego/ayuda_teclas.py"
 ],
 "Lo que hace cada tecla aquí.": [
@@ -76176,6 +76283,9 @@
 ],
 "Lo que hace con el depósito lleno.": [
 "editor/esquema_vuelo.py"
+],
+"Lo que hace el mando por categorías, a pie, al volante y con las combinaciones; las palancas, los menús y el menú de acciones; y la lista entera. Con tu asignación de ahora.": [
+"juego/menus_extra.py"
 ],
 "Lo que hace en el golpe. Puedes tener varios papeles con el mismo efecto, pero en cada golpe solo uno de ellos lo hace.": [
 "editor/esquema_golpes.py"
@@ -76186,7 +76296,7 @@
 "Lo que hace en el vehículo. Sin valor, la mejora se puede comprar y se describe, pero no cambia nada.": [
 "editor/esquema.py"
 ],
-"Lo que hace este botón del mando. Los botones se reasignan en Opciones, Mando.": [
+"Lo que hace este botón del mando. Los botones se cambian en Opciones, Teclas y mando.": [
 "juego/ayuda_teclas.py"
 ],
 "Lo que hace falta": [
@@ -76211,6 +76321,9 @@
 "Lo que hacen": [
 "editor/esquema_crimen_memoria.py"
 ],
+"Lo que hacen las dos palancas a pie y al volante: caminar, el escáner, el volante, el carril, la radio y el nitro.": [
+"juego/ayuda_teclas.py"
+],
 "Lo que haces": [
 "editor/esquema_alcaldia.py",
 "editor/esquema_esquiva.py",
@@ -76225,6 +76338,12 @@
 ],
 "Lo que haces se cuenta por la calle, y cada barrio lo cuenta a su manera: unos exageran, otros lo suavizan. Se oye en la charla de la gente al pasar, cuando preguntas qué se cuenta, en la peluquería, en el taxi y en El Muelle; cuanta más gente conoces, más te enteras, y se olvida con los días. También corren chismes de las bandas, que puedes vender a otra banda, y lo que se dice de ti se puede desmentir, en el móvil, en La calle y la policía. Y si hieres o matas a alguien con familia, días después puede aparecer un familiar buscándote, o negarse a atenderte donde trabaja. Con normal, que es lo de serie, se habla de casi todo lo que haces; con muchos, de todo y se olvida más despacio; con pocos, de menos y se olvida antes; con nunca, no hay rumores ni familiares. En un servidor en línea no hay rumores.": [
 "juego/menus_opciones.py"
+],
+"Lo que hacía ese botón, {que}, pasa a {boton}.": [
+"juego/mando_funciones.py"
+],
+"Lo que hacía ese botón, {que}, se queda sin botón aquí.": [
+"juego/mando_funciones.py"
 ],
 "Lo que hacía {nombre} se hace ahora con {nombre2}": [
 "juego/teclado.py"
@@ -77371,6 +77490,9 @@
 ],
 "Lo que se hace": [
 "editor/esquema_vida_protagonista.py"
+],
+"Lo que se hace distinto en un helicóptero o una avioneta, en un barco, en las rampas, con la frenada automática y en caída libre.": [
+"juego/ayuda_teclas.py"
 ],
 "Lo que se haga de {m}: {d}. Intro lo cambia": [
 "juego/taller_modelos.py"
@@ -78923,10 +79045,16 @@
 "Los botes del carguero descargan cajas largas de madera. Cuatro policías de Briggs vigilan las vías con linternas. Un hombre de abrigo gris dice el nombre de Halvorsen y reparte sobres a los policías.": [
 "data/mods/new_calder.json"
 ],
-"Los botones del mando": [
+"Los botones del mando por categorías, aunque no tengas uno conectado, con tu asignación de ahora.": [
 "juego/ayuda_teclas.py"
 ],
-"Los botones del mando: {n}": [
+"Los botones que has cambiado": [
+"juego/ayuda_teclas.py"
+],
+"Los botones que has cambiado: {n}": [
+"juego/ayuda_teclas.py"
+],
+"Los botones que tienes con una acción distinta de la original.": [
 "juego/ayuda_teclas.py"
 ],
 "Los buenos días": [
@@ -81215,14 +81343,16 @@
 ],
 "Mando": [
 "juego/mando.py",
-"juego/menus_extra.py",
-"juego/menus_opciones.py"
+"juego/menus_extra.py"
 ],
 "Mando conectado: {nombre}": [
 "juego/menus_extra.py"
 ],
 "Mando conectado: {nombre}. En cualquier momento, la ayuda dice qué hace cada botón.": [
 "juego/mando.py"
+],
+"Mando conectado: {n}": [
+"juego/ayuda_teclas.py"
 ],
 "Mando desconectado. Puedes seguir con el teclado.": [
 "juego/mando.py"
@@ -81231,21 +81361,22 @@
 "data/datos/crimen_memoria.json"
 ],
 "Mando, a pie": [
-"juego/mando.py",
-"herramientas/generar_datos.py"
+"juego/mando.py"
 ],
 "Mando, al volante": [
-"juego/mando.py",
-"herramientas/generar_datos.py"
+"juego/mando.py"
 ],
 "Mando, el menú de acciones": [
 "herramientas/generar_datos.py"
 ],
-"Mando, en los menús": [
+"Mando: botones, nombres y vibración": [
+"juego/menus_ajustes.py"
+],
+"Mando: {t}": [
 "herramientas/generar_datos.py"
 ],
-"Mandos de Xbox y PlayStation: ver qué hace cada botón, reasignarlos y activar la vibración.": [
-"juego/menus_opciones.py"
+"Mandos de Xbox, PlayStation, Nintendo y compatibles: cambiar los botones por funciones o botón a botón, cómo se llaman los botones y la vibración.": [
+"juego/menus_ajustes.py"
 ],
 "Mandíbula de Cristal": [
 "data/datos/vida.json"
@@ -85908,6 +86039,9 @@
 ],
 "Moverse": [
 "juego/teclado.py"
+],
+"Moverse a pie": [
+"juego/ayuda_teclas.py"
 ],
 "Moverse a pie y nadar": [
 "juego/catalogo_sonidos.py"
@@ -100008,6 +100142,9 @@
 "Por lo que le pasó en {d}. Con los días se le pasará.": [
 "juego/menus_crimen.py"
 ],
+"Por lo que quieres hacer: entras en una categoría, eliges la acción, dónde (a pie, al volante o con la combinación) y con qué botón. Lo que hacía ese botón pasa al que queda libre, para que ninguna acción se pierda. Se guarda al momento.": [
+"juego/menus_extra.py"
+],
 "Por lo robado el prestamista paga mucho menos: sabe de dónde viene.": [
 "juego/mochila.py"
 ],
@@ -105363,10 +105500,7 @@
 "Qué hace Intro en una casa": [
 "editor/esquema_constructor.py"
 ],
-"Qué hace cada botón": [
-"juego/menus_extra.py"
-],
-"Qué hace cada botón del mando": [
+"Qué hace cada botón, por categorías": [
 "juego/menus_extra.py"
 ],
 "Qué hace el juego cuando el servidor en el que juegas se reinicia o se corta la conexión, y lo que se oye de la calle entre jugadores.": [
@@ -106852,6 +106986,9 @@
 "Recorrer las salas juntos": [
 "data/datos/adultos.json"
 ],
+"Recorrer un sitio por dentro, la cabina del tren, los juegos del tiempo libre, el juicio, la consola, la iglesia, los partidos y las clases, la mina y el taller.": [
+"juego/ayuda_teclas.py"
+],
 "Recorres el almacén con paso de quien sabe adónde va y te llevas {euros} euros de la caja de la trastienda.": [
 "juego/disfraces.py",
 "data/datos/golpes_oficios.json"
@@ -106863,6 +107000,7 @@
 "editor/esquema_ocio.py"
 ],
 "Recorriendo una casa, un local o una tienda por dentro": [
+"juego/ayuda_teclas.py",
 "herramientas/generar_datos.py"
 ],
 "Recorriendo una tienda de comida por dentro: {x} dice lo que llevas en la cesta. En cada pasillo, {a}, o cruceta derecha, echa el producto a la cesta, y cruceta izquierda lo devuelve": [
@@ -110958,6 +111096,9 @@
 ],
 "Se abre al completar la misión «{titulo}».": [
 "juego/menus_lugar.py"
+],
+"Se abre con {como}. Trae todo lo que el mando no tiene en un botón.": [
+"juego/ayuda_teclas.py"
 ],
 "Se abre el telón": [
 "editor/esquema_foro_183.py"
@@ -115938,6 +116079,9 @@
 "Sin luz, la alarma tarda en saltar y la policía en llegar.": [
 "data/datos/golpes_oficios.json"
 ],
+"Sin mando conectado: los nombres son los de la nomenclatura elegida": [
+"juego/ayuda_teclas.py"
+],
 "Sin marcar": [
 "juego/tareas_grupo.py"
 ],
@@ -116410,6 +116554,9 @@
 ],
 "Situaciones de la calle: ayudar o aprovecharse": [
 "editor/esquema_honrado.py"
+],
+"Situaciones especiales: volar, el mar, las rampas y el paracaídas": [
+"juego/ayuda_teclas.py"
 ],
 "Situación de la calle: ayudar o aprovecharse": [
 "editor/esquema_honrado.py"
@@ -116948,7 +117095,7 @@
 "Solo informa. Te irán contando cómo va.": [
 "juego/taller_red.py"
 ],
-"Solo informa: Intro lo vuelve a leer. Las teclas se cambian en Opciones, Teclado: cambiar las teclas.": [
+"Solo informa: Intro lo vuelve a leer. Las teclas se cambian en Opciones, Teclas y mando.": [
 "juego/ayuda_teclas.py"
 ],
 "Solo la del fondo. Sin marcar ninguno, lo que sale buceando.": [
@@ -118126,7 +118273,10 @@
 "juego/extras2.py"
 ],
 "Sube un nivel. Escape hace lo mismo.": [
-"juego/ayuda_teclas.py"
+"juego/ayuda_teclas.py",
+"juego/ayuda_teclas.py",
+"juego/ayuda_teclas.py",
+"juego/mando_funciones.py"
 ],
 "Sube un poco tu prestigio entre los vecinos y tu ánimo. Se puede repetir las veces que quieras.": [
 "juego/menus_vida.py"
@@ -118321,6 +118471,9 @@
 ],
 "Subir o bajar las ventanillas": [
 "juego/mando.py"
+],
+"Subir y bajar, acelerar y frenar, la conducción asistida o libre, la velocidad fija, el nitro, la sirena, las ventanillas, el motor y la radio.": [
+"juego/ayuda_teclas.py"
 ],
 "Subir y bajar, acelerar, frenar, el motor, el nitro, las ventanillas, la radio y el piloto del GPS.": [
 "juego/mando.py"
@@ -122944,7 +123097,7 @@
 ],
 "Teclado: cambiar las teclas": [
 "juego/menus_ajustes.py",
-"juego/menus_opciones.py"
+"juego/menus_ajustes.py"
 ],
 "Teclados, teléfonos y prisas. Aquí te atienden.": [
 "juego/sistemas.py"
@@ -122963,6 +123116,13 @@
 ],
 "Teclas originales restablecidas.": [
 "juego/menus_ajustes.py"
+],
+"Teclas y mando": [
+"juego/ayuda_teclas.py",
+"juego/menus_ajustes.py",
+"juego/menus_juego.py",
+"juego/menus_juego.py",
+"juego/menus_opciones.py"
 ],
 "Tecleas en el portátil": [
 "juego/catalogo_sonidos.py"
@@ -124656,7 +124816,10 @@
 "juego/ayuda_teclas.py",
 "juego/menus_ajustes.py"
 ],
-"Todas las teclas del juego, a pie, al volante y en cualquier momento, y los botones del mando. Si has cambiado alguna tecla, dice la tuya.": [
+"Todas las teclas por categorías: moverse, conducir, orientarse, destinos, combate, gente, la ayuda y las situaciones especiales, y las de otras pantallas. Cada una dice tu tecla: la de serie o la que hayas puesto.": [
+"juego/ayuda_teclas.py"
+],
+"Todas las teclas y los botones del mando, por categorías: el teclado y el mando, cada uno con sus subcategorías. Dicen los tuyos: los de serie o los que hayas cambiado.": [
 "juego/menus_juego.py",
 "juego/menus_juego.py"
 ],
@@ -124958,6 +125121,12 @@
 ],
 "Todos los bomberos y ayudas a los vecinos": [
 "data/datos/alcaldia.json"
+],
+"Todos los botones": [
+"juego/ayuda_teclas.py"
+],
+"Todos los botones, en una sola lista": [
+"juego/ayuda_teclas.py"
 ],
 "Todos los días. El último sale a medianoche.": [
 "juego/menus_trabajos_mundo.py"
@@ -128941,11 +129110,11 @@
 "Un bordón grave que crece y tres notas que caen, con un temblor: un rival que te recuerda acaba de aparecer, o se te ha vuelto a escapar. Si suena desde un sitio, está allí.": [
 "juego/catalogo_sonidos.py"
 ],
+"Un botón que hace otra cosa que la de serie. Se cambia o se restablece en Opciones, Teclas y mando.": [
+"juego/ayuda_teclas.py"
+],
 "Un botón salta y rueda por el suelo. Ninguno de los dos se agacha a buscarlo.": [
 "data/datos/noches.json"
-],
-"Un botón y lo que hace. Se cambia en Reasignar, en el menú del mando.": [
-"juego/menus_extra.py"
 ],
 "Un bramido grave y largo, por el lado del mar: con niebla, los barcos avisan de dónde están.": [
 "juego/catalogo_sonidos.py"
@@ -134778,7 +134947,7 @@
 "Una tarea entre clientes: llenas el estante que se había quedado vacío. Cuenta para cómo te ha ido la jornada.": [
 "juego/dependiente.py"
 ],
-"Una tecla que has cambiado tú. Se cambia o se restablece en Opciones, Teclado: cambiar las teclas.": [
+"Una tecla que has cambiado tú. Se cambia o se restablece en Opciones, Teclas y mando.": [
 "juego/ayuda_teclas.py"
 ],
 "Una telaraña": [
@@ -138808,6 +138977,8 @@
 "juego/ayuda_teclas.py",
 "juego/ayuda_teclas.py",
 "juego/ayuda_teclas.py",
+"juego/ayuda_teclas.py",
+"juego/ayuda_teclas.py",
 "juego/contactos_carcel.py",
 "juego/contratos.py",
 "juego/convivencia.py",
@@ -138840,6 +139011,7 @@
 "juego/golpes.py",
 "juego/joyas_puestas.py",
 "juego/karaoke.py",
+"juego/mando_funciones.py",
 "juego/marcadores.py",
 "juego/menus.py",
 "juego/menus.py",
@@ -138857,6 +139029,7 @@
 "juego/menus_adultos.py",
 "juego/menus_adultos.py",
 "juego/menus_adultos.py",
+"juego/menus_ajustes.py",
 "juego/menus_ajustes.py",
 "juego/menus_ajustes.py",
 "juego/menus_ajustes.py",
@@ -139037,6 +139210,7 @@
 "juego/portatil.py"
 ],
 "Volver al juego": [
+"juego/ayuda_teclas.py",
 "juego/ayuda_teclas.py"
 ],
 "Volver al objetivo de la misión: GPS y radar": [
@@ -139558,6 +139732,7 @@
 "juego/avisos_juego.py",
 "juego/joyas_puestas.py",
 "juego/menus.py",
+"juego/menus_ajustes.py",
 "juego/ropa_hijos.py",
 "juego/ropa_hijos.py",
 "juego/sedes_banda.py",
@@ -142145,6 +142320,7 @@
 ],
 "a pie": [
 "juego/aprender_teclas.py",
+"juego/ayuda_teclas.py",
 "juego/online.py",
 "juego/partida.py"
 ],
@@ -142493,6 +142669,7 @@
 ],
 "al volante": [
 "juego/aprender_teclas.py",
+"juego/ayuda_teclas.py",
 "juego/online.py"
 ],
 "al volante esa tecla te baja del vehículo; sacar a otro jugador del suyo se hace a pie": [
@@ -152163,6 +152340,9 @@
 "ningún asunto": [
 "juego/menus_alcaldia.py"
 ],
+"ningún botón: ponle uno en Opciones": [
+"juego/ayuda_teclas.py"
+],
 "ningún lugar cerca": [
 "juego/pantallas.py"
 ],
@@ -154595,6 +154775,9 @@
 ],
 "sin batería, no se gasta nunca": [
 "juego/portatil.py"
+],
+"sin botón": [
+"juego/mando_funciones.py"
 ],
 "sin cansancio": [
 "editor/esquema_accesibilidad.py"
@@ -159101,6 +159284,9 @@
 "{base} {nombre} sigue siendo de {banda}. Puedes volver a intentarlo cuando quieras.": [
 "juego/guerra.py"
 ],
+"{boton}, ahora {que}": [
+"juego/mando_funciones.py"
+],
 "{b} espera {n} de {a} y el pedido caduca mañana: está en tu taller de armas.": [
 "juego/avisos_juego.py"
 ],
@@ -159715,8 +159901,17 @@
 "{donde}, paso {n}: una ruta necesita al menos dos lugares.": [
 "editor/modelo.py"
 ],
+"{donde}, {boton}": [
+"juego/ayuda_teclas.py"
+],
 "{donde}, {lower}, elemento {n}": [
 "editor/modelo.py"
+],
+"{donde}, {mod} mantenido más {boton}": [
+"juego/ayuda_teclas.py"
+],
+"{donde}: con qué botón": [
+"juego/mando_funciones.py"
 ],
 "{donde}: conviene que el identificador solo tenga minúsculas, números y guiones bajos.": [
 "editor/modelo.py"
@@ -159951,6 +160146,9 @@
 ],
 "{d} no se han puesto porque este juego no las conoce o venían mal.": [
 "juego/asistente.py"
+],
+"{d}: ": [
+"juego/ayuda_teclas.py"
 ],
 "{edad} años. Te miras al espejo del baño y te ríes: no está tan mal.": [
 "data/datos/mente_vida.json"
@@ -163736,6 +163934,9 @@
 "{n} lugares cerca": [
 "juego/pantallas.py"
 ],
+"{n} líneas. Recorre la lista con las flechas. Escape o Volver, a las categorías": [
+"juego/ayuda_teclas.py"
+],
 "{n} marca el ritmo en tu hombro. El coche ya ha doblado la esquina cuando por fin os sale la vuelta.": [
 "data/datos/escenas_privadas.json"
 ],
@@ -165858,9 +166059,6 @@
 "juego/familia.py",
 "data/datos/familia.json"
 ],
-"{n} teclas. Recorre la lista con las flechas. Escape o Volver, a las categorías": [
-"juego/ayuda_teclas.py"
-],
 "{n} tiene la cafetera al fuego: «¿Te tomas un café conmigo?»": [
 "data/datos/inquilinos.json"
 ],
@@ -167893,6 +168091,15 @@
 "{que}: parada {v} de {len}, {nombre}.": [
 "juego/trabajos.py"
 ],
+"{que}: sin botón propio; está en el menú de acciones.": [
+"juego/ayuda_teclas.py"
+],
+"{que}: sin botón; ponle uno en Opciones, Teclas y mando.": [
+"juego/ayuda_teclas.py"
+],
+"{que}: {donde}.": [
+"juego/ayuda_teclas.py"
+],
 "{que}: {t}. {q}, en {l}, {e}": [
 "juego/mecanico_mas.py"
 ],
@@ -168280,6 +168487,9 @@
 "{sitio}. {desc}": [
 "juego/sitios_abandonados.py"
 ],
+"{sitio}: {que}, antes {antes}.": [
+"juego/ayuda_teclas.py"
+],
 "{situar}. Sube con F y sal de aquí.": [
 "juego/menus_lugares.py"
 ],
@@ -168490,10 +168700,14 @@
 "juego/menus_vida_prot.py"
 ],
 "{t}: {n}": [
+"juego/ayuda_teclas.py",
+"juego/ayuda_teclas.py",
 "juego/ayuda_teclas.py"
 ],
+"{t}: {n} acciones": [
+"juego/mando_funciones.py"
+],
 "{t}: {n} teclas": [
-"juego/ayuda_teclas.py",
 "juego/ayuda_teclas.py"
 ],
 "{un} necesita al menos {m} plantas": [

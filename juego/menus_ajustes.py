@@ -292,9 +292,23 @@ def opciones_teclado(app):
                    intro=tr("Las teclas van por bloques: entra en uno con Intro. No se pueden cambiar Escape, Intro, F1, F12, la Mayúsculas derecha ni las teclas de control y alt")))
 
 
-def ayuda_teclas(app, contexto):
-    """La ayuda de teclas y botones, por categorías (ayuda_teclas.py, 1.8.5)."""
-    _ayuda_teclas.abrir(app, contexto)
+def teclas_y_mando(app, abrir_mando):
+    """Opciones, Teclas y mando (1.8.5): cambiar las teclas, el mando y consultar lo que tienes, todo junto."""
+    def ops():
+        return [Opcion(tr("Teclado: cambiar las teclas"), lambda: opciones_teclado(app),
+                       ayuda=tr("Las teclas por categorías: elige con qué tecla se hace cada cosa. Sirve si tu teclado es distinto, si juegas con una mano o si alguna tecla choca con tu lector de pantalla.")),
+                Opcion(tr("Mando: botones, nombres y vibración"), abrir_mando,
+                       ayuda=tr("Mandos de Xbox, PlayStation, Nintendo y compatibles: cambiar los botones por funciones o botón a botón, cómo se llaman los botones y la vibración.")),
+                Opcion(tr("Consultar las teclas y los botones"), lambda: ayuda_teclas(app, "todo"),
+                       ayuda=tr("El teclado y el mando por categorías, con lo que tienes ahora: lo de serie o lo que hayas cambiado.")),
+                Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape."))]
+    m = Menu(app, tr("Teclas y mando"), ops, intro=tr("El teclado, el mando y consultar lo que tienes"))
+    app.abrir(m)
+
+
+def ayuda_teclas(app, contexto, con_mando=None):
+    """Teclas y mando, por categorías (ayuda_teclas.py, 1.8.5). Con F1 jugando, con_mando dice si se pulsó desde el mando."""
+    _ayuda_teclas.abrir(app, contexto, con_mando)
 
 
 class MenuVolumenes(Menu):
