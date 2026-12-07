@@ -157,6 +157,8 @@ class Extras:
     def actualizar_aliado(self, a, dt):
         j = self.j
         px, py = self.pos()
+        if self.sis.heridos.paso(a, dt):        # en el suelo, noqueado: ni anda ni dispara (banda_heridos.py, foro 1047)
+            return
         puesto = getattr(a, "puesto", None) or getattr(a, "espera", None)
         if puesto is not None:          # en un golpe preparado, o le has dicho que espere (foro_183c.py): está en su sitio, no contigo
             if a.dist(*puesto) > 1.5:

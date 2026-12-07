@@ -3,7 +3,7 @@
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from .i18n import tr
 from . import esquiva, muelle_gente, packs
-from . import accesibilidad, alcaldia, apagones, arsenal_banda, ascensos, asistente, avisos_juego, banco_intereses, bano, cafeina, caos, constructor, defensa, desarme, desgaste, epocas, gestor_mods, golpes_oficios, habilidades_mas, inquilinos_trato, joyas_puestas, mascotas_mas, menus_actualizar, menus_charla, menus_registro, menus_trucos, mercado_vivo, mision_al_entrar, mundo_abierto, musica, negocios_vida, nochevieja, novatos, pareja_se_entera, policia_golpes, portatil, sedes_banda, seguridad_privada, suplantacion, taller_modelos, venta_casa, ventanillas, votar, vozgen      # las opciones de la 1.8.5
+from . import accesibilidad, alcaldia, apagones, arsenal_banda, ascensos, asistente, avisos_juego, banco_intereses, banda_heridos, bano, cafeina, caos, constructor, defensa, desarme, desgaste, epocas, gestor_mods, golpes_oficios, habilidades_mas, inquilinos_trato, joyas_puestas, mascotas_mas, menus_actualizar, menus_charla, menus_registro, menus_trucos, mercado_vivo, mision_al_entrar, mundo_abierto, musica, negocios_vida, nochevieja, novatos, pareja_se_entera, policia_golpes, portatil, sedes_banda, seguridad_privada, suplantacion, taller_modelos, venta_casa, ventanillas, votar, vozgen      # las opciones de la 1.8.5
 from .config import OPCIONES
 from .menus import Menu, Opcion
 
@@ -728,6 +728,7 @@ def opciones(app, abrir=True, construir=False):
             si_no("fuego_amigo", tr("Fuego amigo: puedes herir a tu perro, a tus guardaespaldas y a tu banda"),
                   tr("Con sí, que es lo realista, tus balas y tus explosivos les hacen daño: el perro te coge miedo hasta que hagáis las paces, y tu gente aguanta dos avisos antes de volverse contra ti. "
                   "Con no, no se les puede apuntar ni herir, ni por accidente.")),
+            *banda_heridos.opciones(lista_p, si_no),     # los tuyos también reciben en los tiroteos (1.8.5, foro 1047)
             lista_p("aliados_policia", tr("Tus aliados y la policía"),
                     {"defensa": tr("solo se defienden si la policía os dispara"), "nunca": tr("nunca disparan a la policía si no se lo ordenas"),
                      "siempre": tr("disparan a la policía como a cualquier enemigo, como antes")},

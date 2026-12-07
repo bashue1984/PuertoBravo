@@ -22052,6 +22052,10 @@
 "juego/locales.py",
 "data/datos/vida.json"
 ],
+"Con el botiquín, {n} se pone en pie y vuelve a la pelea.": [
+"juego/banda_heridos.py",
+"data/datos/evolucion.json"
+],
 "Con el carné te llevas libros en préstamo: hasta {max}, {dias} días cada uno.": [
 "juego/biblioteca.py"
 ],
@@ -29217,6 +29221,9 @@
 "Daño que quita el casco, por ciento": [
 "editor/esquema_aliento_motos.py"
 ],
+"Daño que reciben, por ciento del arma": [
+"editor/esquema_evolucion.py"
+],
 "Daño que te haces en la mano": [
 "editor/esquema_caos.py"
 ],
@@ -31958,6 +31965,7 @@
 "juego/menus_lugar.py",
 "juego/menus_lugar.py",
 "juego/menus_lugar.py",
+"juego/menus_lugar.py",
 "juego/mudanza.py",
 "editor/esquema.py",
 "editor/esquema.py",
@@ -33165,6 +33173,7 @@
 "panel_servidor/ventana.py"
 ],
 "Dice cómo es este sitio.": [
+"juego/menus_lugar.py",
 "juego/menus_lugar.py",
 "juego/menus_lugar.py",
 "juego/menus_lugar.py",
@@ -50636,6 +50645,9 @@
 "Este juego se juega solo con el oído. Usa auriculares: lo que suena a tu derecha está a tu derecha, y lo que suena apagado está detrás de ti.": [
 "juego/ayuda.py"
 ],
+"Este local es de {n}: se lo regalaste para su sueño": [
+"juego/locales.py"
+],
 "Este local no tiene mostrador que atender.": [
 "juego/locales.py"
 ],
@@ -50649,6 +50661,9 @@
 "editor/ventana.py"
 ],
 "Este negocio es de {dueno}, otro jugador. ": [
+"juego/menus_lugar.py"
+],
+"Este negocio es de {n}: se lo regalaste para su sueño. No está en venta": [
 "juego/menus_lugar.py"
 ],
 "Este negocio no es de otro jugador.": [
@@ -57831,6 +57846,10 @@
 ],
 "Han pasado {n} cosas esta noche. Las oyes en el móvil, en Parte de la noche.": [
 "juego/avisos_juego.py",
+"data/datos/evolucion.json"
+],
+"Han rematado a {n} en el suelo. Es una baja de los tuyos.": [
+"juego/banda_heridos.py",
 "data/datos/evolucion.json"
 ],
 "Han retirado el plan. Dicen que «para estudiarlo mejor». Y mañana El Faro abre con lo que has dicho.": [
@@ -74624,6 +74643,12 @@
 "Lo limpio. Pagas, el negocio deja de ser tapadera y lo que no podías justificar queda regularizado.": [
 "juego/honrado.py"
 ],
+"Lo lleva a su manera y lo que da es suyo, no tuyo. Puedes entrar como cliente.": [
+"juego/menus_lugar.py"
+],
+"Lo lleva a su manera y lo que da es suyo. No está en venta ni se le puede quitar.": [
+"juego/locales.py"
+],
 "Lo lleva el juego": [
 "editor/esquema_familia.py"
 ],
@@ -80120,6 +80145,12 @@
 ],
 "Los tuyos que estén cerca y los de la banda": [
 "juego/golpes.py"
+],
+"Los tuyos reciben en los tiroteos": [
+"juego/banda_heridos.py"
+],
+"Los tuyos reciben en los tiroteos: noqueados y bajas": [
+"editor/esquema_evolucion.py"
 ],
 "Los tuyos ya han hecho la ronda hoy.": [
 "juego/alcaldia.py"
@@ -102144,6 +102175,9 @@
 "Probabilidad de que un día te inviten, en por ciento": [
 "editor/esquema.py"
 ],
+"Probabilidad de que un enemigo apunte a uno de los tuyos": [
+"editor/esquema_evolucion.py"
+],
 "Probabilidad de que un funcionario te pille en un favor, por ciento": [
 "editor/esquema_justicia.py"
 ],
@@ -110249,6 +110283,9 @@
 "Salud con la que sales del hospital vigilado, por ciento": [
 "editor/esquema_policia_golpes.py"
 ],
+"Salud con la que se levantan, por ciento": [
+"editor/esquema_evolucion.py"
+],
 "Salud de cada enemigo": [
 "editor/esquema.py"
 ],
@@ -110303,6 +110340,9 @@
 ],
 "Salud por debajo de la cual un accidente es grave": [
 "editor/esquema_trabajos_mundo.py"
+],
+"Salud por debajo de la que se dice que está herido, por ciento": [
+"editor/esquema_evolucion.py"
 ],
 "Salud que cambia": [
 "editor/esquema.py"
@@ -113123,6 +113163,9 @@
 ],
 "Segundos en el suelo sin poder moverte": [
 "editor/esquema_policia_golpes.py"
+],
+"Segundos en el suelo, noqueado": [
+"editor/esquema_evolucion.py"
 ],
 "Segundos en los que cuentan esas bajas": [
 "editor/esquema.py"
@@ -127720,6 +127763,9 @@
 "Tus fichas: {f}. Has comprado {e}": [
 "juego/ocio_poquer.py"
 ],
+"Tus guardaespaldas y los de tu banda también pueden recibir disparos de los enemigos: a veces van a por ellos en lugar de a por ti, más si están más cerca. Pierden salud y, sin salud, caen noqueados un rato; se levantan solos con poca salud, o al momento si les curas con un botiquín. Con noqueados, que es lo de serie, nunca mueren por esto; con realista, si les vuelven a dar en el suelo, mueren y es una baja de tu banda; con no, como antes: los enemigos solo te disparan a ti.": [
+"juego/banda_heridos.py"
+],
 "Tus hijos": [
 "editor/esquema_mente_vida.py"
 ],
@@ -139760,6 +139806,9 @@
 ],
 "Y de más por cada punto por debajo.": [
 "editor/esquema_vida_protagonista.py"
+],
+"Y de más si está más cerca del enemigo que tú": [
+"editor/esquema_evolucion.py"
 ],
 "Y de más si la caja recibe lo de la venta": [
 "editor/esquema_evolucion.py"
@@ -151864,6 +151913,7 @@
 "juego/asistente.py",
 "juego/asistente.py",
 "juego/asistente.py",
+"juego/banda_heridos.py",
 "juego/bano.py",
 "juego/constructor.py",
 "juego/desgaste.py",
@@ -152171,6 +152221,9 @@
 ],
 "nombre: texto": [
 "servidor/nucleo.py"
+],
+"noqueados": [
+"juego/banda_heridos.py"
 ],
 "noreste": [
 "juego/mundo.py"
@@ -153520,6 +153573,7 @@
 "juego/sedes_banda.py"
 ],
 "realista": [
+"juego/banda_heridos.py",
 "juego/bano.py",
 "juego/desgaste.py",
 "juego/menus_opciones.py",
@@ -164091,6 +164145,14 @@
 "{n} se levanta como nuevo.": [
 "juego/menus_trucos.py"
 ],
+"{n} se levanta del suelo, con dolor, y vuelve contigo.": [
+"juego/banda_heridos.py",
+"data/datos/evolucion.json"
+],
+"{n} se lleva un tiro y aguanta como puede.": [
+"juego/banda_heridos.py",
+"data/datos/evolucion.json"
+],
 "{n} se lleva {f} fichas": [
 "juego/ocio_poquer.py"
 ],
@@ -169048,6 +169110,10 @@
 "¡Le estás doblando el brazo!": [
 "juego/ocio_juegos.py"
 ],
+"¡Le han dado a {n}! Le cuesta seguir en pie.": [
+"juego/banda_heridos.py",
+"data/datos/evolucion.json"
+],
 "¡Le has dado a {nombre}! Gañe y se aparta de ti. Ya no se fía: no te avisará ni buscará nada hasta que hagáis las paces. Con caricias, comida y tiempo se le pasa: Mayúsculas Y.": [
 "juego/extras3.py"
 ],
@@ -169776,6 +169842,10 @@
 "¡{n} abre fuego contra la policía! {por}": [
 "juego/foro_183c.py",
 "data/datos/foro_183c.json"
+],
+"¡{n} cae! Se queda en el suelo, fuera de combate. Se levantará en un rato, o antes con un botiquín.": [
+"juego/banda_heridos.py",
+"data/datos/evolucion.json"
 ],
 "¡{n} lo ha conseguido! Su sueño, {sueno}, ya es de verdad. Te abraza fuerte: «Esto es gracias a ti.»": [
 "juego/suenos.py",

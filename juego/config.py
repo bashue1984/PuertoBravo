@@ -209,6 +209,7 @@ POR_DEFECTO = {
     "ritmo_experiencia": "normal", # lo deprisa que suben las habilidades: normal | lento | rapido (1.8.5, habilidades_mas.py)
     "mascotas_mas": True,          # el perro espera y vigila el coche, su salud, y un gato en casa (mascotas_mas.py)
     "desgaste_armas": "suave",     # las armas se ensucian: suave | realista | no (desgaste.py)
+    "banda_heridos": "noqueados",  # los tuyos reciben en los tiroteos: noqueados | realista | no (banda_heridos.py, foro 1047)
     "averias_locales": True,       # averías en tus casas y negocios (desgaste.py)
     "mercado_vivo": True,          # vender mucho de lo mismo baja su precio, y la bolsa nota tus compras (mercado_vivo.py)
     "bolsa_ritmo": "normal",       # cuánto se mueve la bolsa: normal | tranquila | loca (mercado_vivo.py)
@@ -630,6 +631,7 @@ OPCIONES = {
     "sedes_mapa": ["mapa", "antes"],
     "ritmo_experiencia": ["normal", "lento", "rapido"],
     "desgaste_armas": ["suave", "realista", "no"],
+    "banda_heridos": ["noqueados", "realista", "no"],
     "bolsa_ritmo": ["normal", "tranquila", "loca"],
     "autoguardado_minutos": ["no", "10", "20", "30"],
     "confirmar_robo": ["preguntar", "no"],

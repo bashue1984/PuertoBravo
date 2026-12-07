@@ -1133,6 +1133,8 @@ class Combate:
                 self.decir(tr("¡Te disparan! ") + self.DISPARO_VEH)
             if self.truco_devolver(p, a):                        # con el truco, el disparo vuelve al tirador (trucos.py)
                 continue
+            if self.sis.heridos.disparo_a_los_tuyos(p, a, d, alcance):      # a veces apunta a uno de los tuyos (banda_heridos.py, foro 1047)
+                continue
             prob = getattr(p, "punteria", G.PUNTERIA) * (1.0 - 0.6 * d / alcance)
             if j.agachado:
                 prob *= 0.45

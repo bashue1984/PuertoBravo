@@ -884,5 +884,32 @@
         "es"
       ]
     }
+  ],
+  "banda_heridos": [
+    {
+      "id": "general",
+      "blanco_pct": 30,
+      "mas_cerca_pct": 50,
+      "dano_pct": 40,
+      "noqueado_seg": 40,
+      "levanta_pct": 30,
+      "herido_pct": 50,
+      "frases_herido": [
+        "¡Le han dado a {n}! Le cuesta seguir en pie.",
+        "{n} se lleva un tiro y aguanta como puede."
+      ],
+      "frases_noqueado": [
+        "¡{n} cae! Se queda en el suelo, fuera de combate. Se levantará en un rato, o antes con un botiquín."
+      ],
+      "frases_levanta": [
+        "{n} se levanta del suelo, con dolor, y vuelve contigo."
+      ],
+      "frases_levanta_botiquin": [
+        "Con el botiquín, {n} se pone en pie y vuelve a la pelea."
+      ],
+      "frases_muere": [
+        "Han rematado a {n} en el suelo. Es una baja de los tuyos."
+      ]
+    }
   ]
 }

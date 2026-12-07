@@ -3,10 +3,18 @@ import math
 import random
 
 import pygame
+import pytest
 
 import ayudas
 from juego import menus_juego
 from juego.menus import Dialogo, Menu
+
+
+@pytest.fixture(autouse=True)
+def _llegar_al_momento(app):
+    """Estas pruebas miden los viajes entre mapas, no el trayecto que se oye: se llega al momento, como con la opción
+    de los viajes con trayecto apagada."""
+    ayudas.camino_corto(app)
 
 
 def _elegir(robot, texto):

@@ -1,0 +1,22 @@
+{
+ "Daño que reciben, por ciento del arma": "Damage they take, as a percentage of the weapon's",
+ "Los tuyos reciben en los tiroteos: noqueados y bajas": "Your people get hit in shootouts: knocked out and casualties",
+ "Probabilidad de que un enemigo apunte a uno de los tuyos": "Chance that an enemy aims at one of your people",
+ "Salud con la que se levantan, por ciento": "Health they get up with, as a percentage",
+ "Salud por debajo de la que se dice que está herido, por ciento": "Health below which they are said to be wounded, as a percentage",
+ "Segundos en el suelo, noqueado": "Seconds on the ground, knocked out",
+ "Y de más si está más cerca del enemigo que tú": "And extra if they are closer to the enemy than you",
+ "Con el botiquín, {n} se pone en pie y vuelve a la pelea.": "With the first aid kit, {n} gets back up and returns to the fight.",
+ "Han rematado a {n} en el suelo. Es una baja de los tuyos.": "{n} has been finished off on the ground. You have lost one of your people.",
+ "Los tuyos reciben en los tiroteos": "Your people get hit in shootouts",
+ "Tus guardaespaldas y los de tu banda también pueden recibir disparos de los enemigos: a veces van a por ellos en lugar de a por ti, más si están más cerca. Pierden salud y, sin salud, caen noqueados un rato; se levantan solos con poca salud, o al momento si les curas con un botiquín. Con noqueados, que es lo de serie, nunca mueren por esto; con realista, si les vuelven a dar en el suelo, mueren y es una baja de tu banda; con no, como antes: los enemigos solo te disparan a ti.": "Your bodyguards and your gang members can also be shot by enemies: sometimes they go for them instead of you, more often if they are closer. They lose health and, with no health left, they are knocked out for a while; they get up on their own with little health, or at once if you heal them with a first aid kit. With knocked out, the default, they never die from this; with realistic, if they are hit again while on the ground, they die and your gang loses a member; with no, as before: enemies only shoot at you.",
+ "noqueados": "knocked out",
+ "{n} se levanta del suelo, con dolor, y vuelve contigo.": "{n} gets up off the ground, in pain, and comes back to you.",
+ "{n} se lleva un tiro y aguanta como puede.": "{n} takes a bullet and holds on as best they can.",
+ "¡Le han dado a {n}! Le cuesta seguir en pie.": "{n} has been hit! It's hard for them to stay on their feet.",
+ "¡{n} cae! Se queda en el suelo, fuera de combate. Se levantará en un rato, o antes con un botiquín.": "{n} goes down! They stay on the ground, out of the fight. They will get up in a while, or sooner with a first aid kit.",
+ "Este local es de {n}: se lo regalaste para su sueño": "This place belongs to {n}: you gave it to them for their dream",
+ "Lo lleva a su manera y lo que da es suyo. No está en venta ni se le puede quitar.": "They run it their own way and what it makes is theirs. It is not for sale and cannot be taken from them.",
+ "Este negocio es de {n}: se lo regalaste para su sueño. No está en venta": "This business belongs to {n}: you gave it to them for their dream. It is not for sale",
+ "Lo lleva a su manera y lo que da es suyo, no tuyo. Puedes entrar como cliente.": "They run it their own way and what it makes is theirs, not yours. You can come in as a customer."
+}

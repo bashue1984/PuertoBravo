@@ -1,0 +1,22 @@
+{
+ "Daño que reciben, por ciento del arma": "Dano que recebem, em percentagem do da arma",
+ "Los tuyos reciben en los tiroteos: noqueados y bajas": "Os teus também levam nos tiroteios: nocauteados e baixas",
+ "Probabilidad de que un enemigo apunte a uno de los tuyos": "Probabilidade de um inimigo apontar a um dos teus",
+ "Salud con la que se levantan, por ciento": "Saúde com que se levantam, em percentagem",
+ "Salud por debajo de la que se dice que está herido, por ciento": "Saúde abaixo da qual se diz que está ferido, em percentagem",
+ "Segundos en el suelo, noqueado": "Segundos no chão, nocauteado",
+ "Y de más si está más cerca del enemigo que tú": "E a mais se estiver mais perto do inimigo do que tu",
+ "Con el botiquín, {n} se pone en pie y vuelve a la pelea.": "Com o estojo de primeiros socorros, {n} põe-se de pé e volta à luta.",
+ "Han rematado a {n} en el suelo. Es una baja de los tuyos.": "Acabaram com {n} no chão. É uma baixa dos teus.",
+ "Los tuyos reciben en los tiroteos": "Os teus também levam nos tiroteios",
+ "Tus guardaespaldas y los de tu banda también pueden recibir disparos de los enemigos: a veces van a por ellos en lugar de a por ti, más si están más cerca. Pierden salud y, sin salud, caen noqueados un rato; se levantan solos con poca salud, o al momento si les curas con un botiquín. Con noqueados, que es lo de serie, nunca mueren por esto; con realista, si les vuelven a dar en el suelo, mueren y es una baja de tu banda; con no, como antes: los enemigos solo te disparan a ti.": "Os teus guarda-costas e os membros do teu gangue também podem levar tiros dos inimigos: às vezes vão atrás deles em vez de ti, mais se estiverem mais perto. Perdem saúde e, sem saúde, ficam nocauteados durante um bocado; levantam-se sozinhos com pouca saúde, ou logo se os curares com um estojo de primeiros socorros. Com nocauteados, que é o padrão, nunca morrem por isto; com realista, se voltarem a levar no chão, morrem e é uma baixa do teu gangue; com não, como antes: os inimigos só disparam contra ti.",
+ "noqueados": "nocauteados",
+ "{n} se levanta del suelo, con dolor, y vuelve contigo.": "{n} levanta-se do chão, com dores, e volta para junto de ti.",
+ "{n} se lleva un tiro y aguanta como puede.": "{n} leva um tiro e aguenta como pode.",
+ "¡Le han dado a {n}! Le cuesta seguir en pie.": "Acertaram em {n}! Custa-lhe manter-se de pé.",
+ "¡{n} cae! Se queda en el suelo, fuera de combate. Se levantará en un rato, o antes con un botiquín.": "{n} cai! Fica no chão, fora de combate. Vai levantar-se daqui a um bocado, ou antes com um estojo de primeiros socorros.",
+ "Este local es de {n}: se lo regalaste para su sueño": "Este local é de {n}: ofereceste-lho para o seu sonho",
+ "Lo lleva a su manera y lo que da es suyo. No está en venta ni se le puede quitar.": "Gere-o à sua maneira e o que rende é seu. Não está à venda nem lho podem tirar.",
+ "Este negocio es de {n}: se lo regalaste para su sueño. No está en venta": "Este negócio é de {n}: ofereceste-lho para o seu sonho. Não está à venda",
+ "Lo lleva a su manera y lo que da es suyo, no tuyo. Puedes entrar como cliente.": "Gere-o à sua maneira e o que rende é seu, não teu. Podes entrar como cliente."
+}

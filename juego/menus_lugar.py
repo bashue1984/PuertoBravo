@@ -6,6 +6,7 @@ import random
 from . import mundo as M
 from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion
+from .suenos import regalado_a
 
 
 # ========================================================================= lugares
@@ -1086,6 +1087,13 @@ def _negocio(p, l):
             + __import__("juego.menus_imperio", fromlist=["x"]).opciones_discoteca(p, l, lambda: mm.refrescar(False))
             + __import__("juego.locales", fromlist=["x"]).opciones_negocio(p, l, lambda: mm.refrescar(False))
             + __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l))
+        return
+
+    suyo = regalado_a(p, l)
+    if suyo:                                                 # se lo regalaste para su sueño: es suyo, no está en venta (foro 1047)
+        _menu_lugar(p, l, [Opcion(tr("Este negocio es de {n}: se lo regalaste para su sueño. No está en venta").format(n=suyo),
+                                  ayuda=tr("Lo lleva a su manera y lo que da es suyo, no tuyo. Puedes entrar como cliente.")),
+                           Opcion(tr("Descripción"), lambda: app.decir(l.desc, True), ayuda=tr("Dice cómo es este sitio."))])
         return
 
     dueno = p.sv_dueno(l)

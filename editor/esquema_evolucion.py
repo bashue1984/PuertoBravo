@@ -3,7 +3,7 @@ joyas que llevas puestas (juego/joyas_puestas.py), el armero de tu banda (arsena
 modelos (taller_modelos.py: números, modelos y mejoras), los que esperan un ascenso (ascensos.py) y los intereses del
 banco (banco_intereses.py)."""
 from juego.i18n import tr
-from juego import (apagones, arsenal_banda, ascensos, avisos_juego, banco_intereses, desgaste, habilidades_mas, joyas_puestas, mascotas_mas, mercado_vivo,
+from juego import (apagones, arsenal_banda, ascensos, avisos_juego, banco_intereses, banda_heridos, desgaste, habilidades_mas, joyas_puestas, mascotas_mas, mercado_vivo,
                    mundo_abierto, negocios_vida, novatos, sedes_banda, seguridad_privada, taller_modelos)
 
 
@@ -105,6 +105,11 @@ _NUMEROS["desgaste"] = {
     "motor_vel": (tr("Velocidad con el motor roto, en tanto por uno"), "", 0, 1), "averia_local_pct": (tr("Probabilidad de avería en cada casa o negocio al día"), _PCT, 0, 100),
     "averia_local_ingreso": (tr("Lo que da un negocio con avería, por ciento"), _PCT, 0, 100), "averia_local_precio": (tr("Precio de arreglarla"), "", 0, 1000000),
     "averia_local_animo": (tr("Ánimo que se pierde cada día con avería en casa"), "", 0, 50)}
+_NUMEROS["banda_heridos"] = {
+    "blanco_pct": (tr("Probabilidad de que un enemigo apunte a uno de los tuyos"), _PCT, 0, 100),
+    "mas_cerca_pct": (tr("Y de más si está más cerca del enemigo que tú"), _PCT, 0, 100),
+    "dano_pct": (tr("Daño que reciben, por ciento del arma"), _PCT, 0, 100), "noqueado_seg": (tr("Segundos en el suelo, noqueado"), "", 1, 600),
+    "levanta_pct": (tr("Salud con la que se levantan, por ciento"), _PCT, 1, 100), "herido_pct": (tr("Salud por debajo de la que se dice que está herido, por ciento"), _PCT, 0, 100)}
 _NUMEROS["mercado_vivo"] = {
     "paso_pct": (tr("Lo que baja el precio por cada unidad vendida estos días"), _PCT, 0, 100), "minimo_pct": (tr("Lo menos que se llega a pagar, por ciento"), _PCT, 1, 100),
     "olvido_pct": (tr("Lo que se olvida cada día"), _PCT, 0, 100), "accion_pct": (tr("Lo que mueve cada acción comprada o vendida, por ciento"), "", 0, 10),
@@ -134,7 +139,7 @@ _LISTAS = {
 }
 _MODULOS = {"joyas_puestas": joyas_puestas, "arsenal_banda": arsenal_banda, "taller_modelos": taller_modelos, "ascensos_banda": ascensos, "intereses_banco": banco_intereses,
             "avisos_juego": avisos_juego, "apagones": apagones, "sedes_mapa": sedes_banda, "seguridad_privada": seguridad_privada,
-            "habilidades_mas": habilidades_mas, "mascotas_mas": mascotas_mas, "desgaste": desgaste, "mercado_vivo": mercado_vivo, "negocios_vida": negocios_vida, "mundo_abierto": mundo_abierto, "novatos": novatos}
+            "habilidades_mas": habilidades_mas, "mascotas_mas": mascotas_mas, "desgaste": desgaste, "mercado_vivo": mercado_vivo, "negocios_vida": negocios_vida, "mundo_abierto": mundo_abierto, "novatos": novatos, "banda_heridos": banda_heridos}
 _TITULOS = {"joyas_puestas": tr("Las joyas que llevas puestas y tu elegancia"), "arsenal_banda": tr("El armero de tu banda"),
             "taller_modelos": tr("El taller de armas por modelos: números y frases"), "ascensos_banda": tr("Los que esperan un ascenso"),
             "intereses_banco": tr("Los intereses del banco"), "avisos_juego": tr("Los avisos, el parte de la noche y los retos: números y frases"),
@@ -143,7 +148,8 @@ _TITULOS = {"joyas_puestas": tr("Las joyas que llevas puestas y tu elegancia"), 
             "habilidades_mas": tr("Los niveles con nombre y el ritmo de la experiencia"), "mascotas_mas": tr("Más con tu perro, y un gato en casa"),
             "desgaste": tr("Armas que se ensucian y averías"), "mercado_vivo": tr("El mercado que nota lo que vendes"),
             "negocios_vida": tr("Tus negocios: plantilla, barrio y rivales"), "mundo_abierto": tr("El mundo que se abre y mientras no estabas"),
-            "novatos": tr("Ayudas para quien empieza: preguntar antes de robar y pregúntale al juego")}
+            "novatos": tr("Ayudas para quien empieza: preguntar antes de robar y pregúntale al juego"),
+            "banda_heridos": tr("Los tuyos reciben en los tiroteos: noqueados y bajas")}
 
 
 def _campos(seccion):
@@ -213,7 +219,7 @@ SECCIONES = [("joyas_puestas", _TITULOS["joyas_puestas"], "ajuste_joyas_puestas"
              ("mercado_vivo", _TITULOS["mercado_vivo"], "ajuste_mercado_vivo"), ("negocios_vida", _TITULOS["negocios_vida"], "ajuste_negocios_vida"),
              ("especialidades_negocio", tr("Las especialidades de los negocios"), "especialidad_negocio"),
              ("mundo_abierto", _TITULOS["mundo_abierto"], "ajuste_mundo_abierto"), ("aperturas", tr("Lo que abre cada localidad"), "apertura"),
-             ("novatos", _TITULOS["novatos"], "ajuste_novatos")]
+             ("novatos", _TITULOS["novatos"], "ajuste_novatos"), ("banda_heridos", _TITULOS["banda_heridos"], "ajuste_banda_heridos")]
 
 
 def aplicar(esquemas, secciones):

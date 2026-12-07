@@ -21,6 +21,7 @@ import random
 
 from .ajustes import Ajustes
 from .menus import Menu, Opcion, SALIDAS
+from .suenos import regalado_a
 
 AJ = Ajustes("tomar_locales", {
     "tributo_pct": 35, "encargado_pct": 22, "empleado_pct": 10, "empleado_rinde": 15, "empleados_max": 3,
@@ -183,6 +184,9 @@ def dueno_de(p, l):
     e = estado(p, l)
     if e and e.get("dueno"):
         return e["dueno"]
+    suyo = regalado_a(p, l)                  # se lo regalaste a alguien para su sueño: es suyo (foro 1047)
+    if suyo:
+        return suyo
     nombres = AJ.lista("duenos") or [tr("el dueño")]
     return random.Random(f"{p.j.semilla}-dueno-{l.id}").choice(nombres)
 
@@ -1288,6 +1292,10 @@ def opciones_lugar(p, l, menu):
         if es_tomado(p, l):
             extra.insert(0, Opcion(lambda: tr("Tu local: ") + (tr("te paga tributo") if (estado(p, l) or {}).get("modo") == "tributo" else tr("lo llevas tú")), lambda: menu_local(p, l),
                                    ayuda=tr("Lo has tomado. Aquí lo diriges, lo llevas en persona, lo defiendes y lo usas de tapadera.")))
+        elif regalado_a(p, l):                                   # se lo regalaste para su sueño: es suyo, no se toca (foro 1047)
+            if l.tipo != "negocio":                              # un negocio ya lo dice su menú (menus_lugar._negocio)
+                extra.append(Opcion(tr("Este local es de {n}: se lo regalaste para su sueño").format(n=regalado_a(p, l)),
+                                    ayuda=tr("Lo lleva a su manera y lo que da es suyo. No está en venta ni se le puede quitar.")))
         elif p.en_servidor:
             extra.append(Opcion(tr("Quedarte con el local: no se puede en un servidor"), lambda: p.app.decir(motivo_no(p, l), True), ayuda=motivo_no(p, l)))
         else:
