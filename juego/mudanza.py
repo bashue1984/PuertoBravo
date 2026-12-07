@@ -28,6 +28,7 @@ import random
 import zlib
 
 from .ajustes import Ajustes
+from .menus import Menu, Opcion
 
 TIPO = "casa_pareja"                 # el tipo de lugar de la casa de tu pareja: no es un tipo de los mapas
 PREFIJO = "casa_pareja_"             # y el principio de su identificador: casa_pareja_<persona>
@@ -835,7 +836,6 @@ class Mudanza:
 # ====================================================================== los menús
 def menu_visita(p, l, menu_lugar):
     """La puerta de la casa de tu pareja cuando no vives allí: quién vive, contestar a su propuesta o proponérselo."""
-    from .menus import Opcion
     app = p.app
     pid = str(l.get("de_pareja") or "")
     pers = p.persona_social(pid)
@@ -850,7 +850,6 @@ def menu_visita(p, l, menu_lugar):
 
 def opciones_ficha(p, pers, refrescar, en_casa=False):
     """En la ficha de tu pareja (Vida social) y en su menú: contestar a su propuesta, pedirle mudarte a su casa o irte."""
-    from .menus import Menu, Opcion
     app, j = p.app, p.j
     pid = pers["id"]
     if j.pareja != pid or p.en_servidor or not p.vida_sentimental() or en_otra_epoca(p):
@@ -918,7 +917,6 @@ def opciones_ficha(p, pers, refrescar, en_casa=False):
 
 def menu_regalar_mueble(p, l):
     """Regalarle a tu pareja un mueble para su casa: no la amueblas a tu gusto, pero lo agradece."""
-    from .menus import Menu, Opcion
     from . import sistemas
     app, j = p.app, p.j
 
@@ -949,7 +947,6 @@ def menu_regalar_mueble(p, l):
 
 def opciones_casa(p, l):
     """Lo que añade su casa, donde vives, a su menú: los gastos, las normas, regalarle un mueble e irte."""
-    from .menus import Opcion
     if l.tipo != TIPO or not es_hogar(p, l):
         return []
     app = p.app

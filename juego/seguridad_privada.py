@@ -15,6 +15,7 @@ import random
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
+from .menus import Menu, Opcion
 
 AJ = Ajustes("seguridad_privada", {
     "ampliar_paso": 20, "ampliar_precio": 6000, "ampliar_max": 3,
@@ -104,7 +105,6 @@ class Seguridad(Subsistema):
     # ------------------------------------------------------------------ menús
     def opciones_lugar(self, l):
         """En una casa o un negocio tuyo: la seguridad contratada (golpes_oficios.con_lugar)."""
-        from .menus import Opcion
         p = self.p
         if not self.activo() or getattr(l, "id", None) not in p.j.propiedades or getattr(l, "tipo", "") not in ("casa", "negocio"):
             return []
@@ -113,7 +113,6 @@ class Seguridad(Subsistema):
                        ayuda=tr("Una alarma, cámaras o un guardia de noche: menos robos en casa y menos extorsiones a tus negocios, con una cuota cada medianoche."))]
 
     def menu(self, l):
-        from .menus import Menu, Opcion
         p, app, st = self.p, self.p.app, self.j.seguridad
 
         def poner(n):
@@ -131,10 +130,10 @@ class Seguridad(Subsistema):
                 app.decir(tr("Instalan {n} en {l}. Cuota: {c} euros cada medianoche.").format(n=n["nombre"], l=l.nombre, c=n.get("cuota", 0)), True)
             return g
         ops = [Opcion(tr("{n}: {p} euros y {c} al día. Robos, {r} por ciento menos; extorsiones, {e} por ciento menos").format(
-            n=str(n["nombre"]).capitalize(), p=n.get("precio", 0), c=n.get("cuota", 0), r=n.get("robo_pct", 0), e=n.get("extorsion_pct", 0)), poner(n)) for n in niveles()]
+            n=str(n["nombre"]).capitalize(), p=n.get("precio", 0), c=n.get("cuota", 0), r=n.get("robo_pct", 0), e=n.get("extorsion_pct", 0)), poner(n), ayuda=tr("Contratas esta seguridad: lo que cuesta al principio, lo que pagas cada día y cuánto bajan los robos.")) for n in niveles()]
         if st.contratos.get(l.id):
-            ops.append(Opcion(tr("Dar de baja la seguridad"), poner(None)))
-        ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
+            ops.append(Opcion(tr("Dar de baja la seguridad"), poner(None), ayuda=tr("Dejas de pagar la seguridad de este sitio.")))
+        ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))
         m = Menu(app, tr("Seguridad de {l}").format(l=l.nombre), ops)
         app.abrir(m)
 

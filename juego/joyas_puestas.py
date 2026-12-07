@@ -24,6 +24,8 @@ from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from . import joyeria as J
 from . import vestuario
+from .menus import Menu, Opcion
+from .golpes_comun import en_franja
 
 AJ = Ajustes("joyas_puestas", {
     "estilo_elegante": 40, "estilo_fiesta": 25, "estilo_calle": 10, "estilo_deporte": 5, "estilo_otro": 10, "conjunto": 10,
@@ -132,14 +134,19 @@ class Joyas(Subsistema):
         e = AJ("estilo_" + est) if est in ("elegante", "fiesta", "calle", "deporte") else AJ("estilo_otro")
         if vestuario.conjuntado(p):
             e += AJ("conjunto")
-        e += AJ("joyas_max") * min(1.0, self.valor() / max(1.0, AJ("valor_tope")))
+        return int(max(0, min(100, round(e + self._de_las_joyas()))))
+
+    def _de_las_joyas(self):
+        """Lo que suman o restan las joyas a tu elegancia, sin la ropa (la ropa ya cuenta por su lado en las citas)."""
+        p = self.p
+        e = AJ("joyas_max") * min(1.0, self.valor() / max(1.0, AJ("valor_tope")))
         e += min(AJ("cert_max"), AJ("cert") * sum(1 for _, pz in self.puestas() if pz.get("cert") and not pz.get("robada")))
         n = len(self.puestas()) + len(self.complementos())
         if n > AJ.entero("max_piezas"):
             e -= AJ("sobrecarga") * (n - AJ.entero("max_piezas"))
         if getattr(p, "sucio", None) and p.sucio():
             e -= AJ("sucio")
-        return int(max(0, min(100, round(e))))
+        return e
 
     def elegancia_txt(self):
         e = self.elegancia()
@@ -185,7 +192,7 @@ class Joyas(Subsistema):
         if not con_efectos(self.p):
             return 0, ""
         e = self.elegancia()
-        extra = int(e // max(1.0, AJ("cita_div")))
+        extra = int(max(0.0, self._de_las_joyas()) // max(1.0, AJ("cita_div")))      # la ropa ya suma en vestuario.bono_cita
         frase = AJ.frase("frases_cita", n=pers.get("nombre", "")) if e >= AJ("cita_frase") else ""
         return extra, frase
 
@@ -224,7 +231,6 @@ class Joyas(Subsistema):
         t = self.lleva_txt(pid)
         if not t:
             return []
-        from .menus import Opcion
         return [Opcion(t, ayuda=tr("Las joyas que le has regalado: las lleva puestas."))]
 
     def en_cita(self, pid, pers):
@@ -246,7 +252,6 @@ class Joyas(Subsistema):
         if st.t_robo > 0:
             return
         st.t_robo = 60.0                                         # se mira una vez por hora de juego
-        from .golpes_comun import en_franja
         if not en_franja(p, AJ("riesgo_desde"), AJ("riesgo_hasta")) or getattr(p.mundo, "tipo", "") in ("mar", "recinto"):
             return
         valor = self.valor()
@@ -254,7 +259,7 @@ class Joyas(Subsistema):
             return
         try:
             b = p.mundo.barrio(*p.pos())
-        except Exception:      # noqa: BLE001  (un mapa sin barrios: no hay riesgo)
+        except (AttributeError, KeyError, IndexError, TypeError, ValueError):      # (un mapa sin barrios: no hay riesgo)
             return
         if not (b or {}).get("banda"):
             return
@@ -304,7 +309,6 @@ class Joyas(Subsistema):
     # ------------------------------------------------------------------ menús
     def menu(self):
         """Ponerte y quitarte las joyas del joyero, con tu elegancia arriba."""
-        from .menus import Menu, Opcion
         p = self.p
         app = p.app
 
@@ -328,7 +332,7 @@ class Joyas(Subsistema):
                                         ayuda=tr("Va a su sitio del cuerpo; si estaba ocupado, cambia lo que había. Las robadas también se pueden llevar, pero son de otro.")))
             if len(lista) == 1:
                 lista.append(Opcion(tr("No tienes joyas en tu joyero"), ayuda=tr("Se compran o se encargan en la Joyería Brillante, o las haces tú en su taller.")))
-            lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
+            lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             return lista
         m = Menu(app, tr("Tus joyas puestas"), ops, intro=tr("Intro pone o quita cada joya. Escape, atrás"))
         app.abrir(m)

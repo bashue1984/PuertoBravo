@@ -21,6 +21,8 @@ import random
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
+from .gente import BANDAS
+from .menus import Menu, Opcion
 
 AJ = Ajustes("ascensos_banda", {
     "grados_max": 2, "grado_sueldo_pct": 15, "grado_lealtad": 6, "paga_extra": 300, "paga_lealtad": 8, "encargo_lealtad": 5, "encargo_meritos": 2, "encargo_dias": 7,
@@ -181,7 +183,6 @@ class Ascensos(Subsistema):
                 avisos.append(AJ.frase("frases_queja", n=f["n"]).replace("{o}", _o(f)))
             if (modo(p) == "se_van" and dias >= AJ("irse_dias") and int(f.get("lealtad", 50)) <= AJ("irse_lealtad")
                     and random.random() * 100 < AJ("irse_pct")):
-                from .gente import BANDAS
                 rival = random.choice([b["nombre"] for b in BANDAS if b.get("nombre") != p.j.banda_nombre] or [tr("otra banda")])
                 p.banda_echar(f["id"], callar=True)
                 st.esperan.pop(fid, None)
@@ -201,7 +202,6 @@ class Ascensos(Subsistema):
                        ayuda=tr("Quien ya lo merece pero no cabe en el rango siguiente. Puedes darle un grado, una paga, un encargo de confianza o prometerle el siguiente hueco."))]
 
     def menu(self):
-        from .menus import Menu, Opcion
         app = self.p.app
 
         def de_uno(f, r, dias):
@@ -216,7 +216,7 @@ class Ascensos(Subsistema):
                     return h
                 ops = [Opcion(tr("{n}: merece ser {r} y no cabe. Lleva {d} días esperando. Lealtad {l}.").format(n=f["n"], r=r["nombre"], d=dias, l=f.get("lealtad", 0))
                               + (" " + tr("Es {g}.").format(g=self.grado_txt(f)) if self.grado(f) else "")
-                              + (" " + tr("Le prometiste el siguiente hueco.") if str(f["id"]) in self.j.ascensos.promesa else ""))]
+                              + (" " + tr("Le prometiste el siguiente hueco.") if str(f["id"]) in self.j.ascensos.promesa else ""), ayuda=tr("Este miembro ya merece el rango siguiente, pero no hay sitio. Intro para darle un encargo de confianza, prometerle el ascenso o dejarle una sede."))]
                 if self.grado(f) < AJ.entero("grados_max"):
                     ops.append(Opcion(tr("Darle un grado dentro de su rango"), hacer(self.dar_grado),
                                       ayuda=tr("No necesita hueco. Cobra un {s} por ciento más y gana lealtad.").format(s=AJ.entero("grado_sueldo_pct"))))
@@ -226,16 +226,16 @@ class Ascensos(Subsistema):
                                   ayuda=tr("Lleva una sede: gana lealtad y, mientras la lleve, no se queja de esperar."))] if self.p.sis.sedes.lista() and not self.con_mando(f) else []),
                         Opcion(tr("Prometerle el siguiente hueco"), hacer(self.prometer),
                                ayuda=tr("Mientras se lo debas, no se queja. Si asciendes a otro a ese rango, o hay hueco y no le subes en unos días, la pierde."))]
-                ops.append(Opcion(tr("Volver"), lambda: app.cerrar(mm)))
+                ops.append(Opcion(tr("Volver"), lambda: app.cerrar(mm), ayuda=tr("Vuelve atrás. También sirve Escape.")))
                 mm = Menu(app, f["n"], ops)
                 app.abrir(mm)
             return g
 
         def ops():
-            lista = [Opcion(tr("{n}, a {r}: {d} días").format(n=f["n"], r=r["nombre"], d=d), de_uno(f, r, d)) for f, r, d in self.esperan()]
+            lista = [Opcion(tr("{n}, a {r}: {d} días").format(n=f["n"], r=r["nombre"], d=d), de_uno(f, r, d), ayuda=tr("Un miembro que espera un ascenso: el rango que merece y los días que lleva esperando. Intro para decidir qué hacer.")) for f, r, d in self.esperan()]
             if not lista:
-                lista.append(Opcion(tr("Nadie espera ahora un ascenso que no quepa")))
-            lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
+                lista.append(Opcion(tr("Nadie espera ahora un ascenso que no quepa"), ayuda=tr("No hay nadie de tu banda esperando un ascenso.")))
+            lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             return lista
         m = Menu(app, tr("Esperan ascenso"), ops)
         app.abrir(m)

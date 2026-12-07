@@ -23,6 +23,7 @@ modelos_taller y mejoras_taller) y en el editor.
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
+from .menus import Menu, Opcion
 
 AJ = Ajustes("taller_modelos", {
     "horas_noche": 6, "calidad_pct": 10, "fiel_pct": 5, "fiel_max": 25, "fuerza_por_arma": 0.6, "historial": 30, "calor_turno": 0.5,
@@ -249,7 +250,7 @@ class TallerArmas(Subsistema):
                 b = self.p.rec_banda(banda)
                 b["fuerza"] = round(min(100.0, float(b.get("fuerza", 0)) + n * AJ("fuerza_por_arma")), 1)
                 self.p.decir(AJ.frase("frases_arma_banda", banda=banda))
-            except Exception:      # noqa: BLE001  (sin reconquista, no pasa nada)
+            except (AttributeError, KeyError, IndexError, TypeError, ValueError):      # (sin reconquista, no pasa nada)
                 pass
 
     def vender_suelto(self, k):
@@ -268,7 +269,6 @@ class TallerArmas(Subsistema):
 
     # ------------------------------------------------------------------ el menú
     def menu(self, l):
-        from .menus import Menu, Opcion
         p, app = self.p, self.p.app
         st = self.j.taller_armas
 
@@ -280,10 +280,10 @@ class TallerArmas(Subsistema):
             def cuantas(mid):
                 def g():
                     mx = self.maximo(mid)
-                    ops2 = [Opcion(tr("{n}").format(n=n), lambda n=n: (app.cerrar(mm2), app.cerrar(mm), hablar(self.encargar(mid, n)))) for n in (1, 2, 3, 5, 10)]
+                    ops2 = [Opcion(tr("{n}").format(n=n), lambda n=n: (app.cerrar(mm2), app.cerrar(mm), hablar(self.encargar(mid, n))), ayuda=tr("Cuántas armas de este modelo encargas al banco del taller.")) for n in (1, 2, 3, 5, 10)]
                     if mx:
-                        ops2.insert(0, Opcion(tr("Todas las que dé el material: {n}").format(n=mx), lambda: (app.cerrar(mm2), app.cerrar(mm), hablar(self.encargar(mid, mx)))))
-                    ops2.append(Opcion(tr("Volver"), lambda: app.cerrar(mm2)))
+                        ops2.insert(0, Opcion(tr("Todas las que dé el material: {n}").format(n=mx), lambda: (app.cerrar(mm2), app.cerrar(mm), hablar(self.encargar(mid, mx))), ayuda=tr("Encargas todas las armas de este modelo que dé el material que tienes.")))
+                    ops2.append(Opcion(tr("Volver"), lambda: app.cerrar(mm2), ayuda=tr("Vuelve atrás. También sirve Escape.")))
                     mm2 = Menu(app, tr("¿Cuántas de {m}?").format(m=self.nombre_modelo(mid)), ops2)
                     app.abrir(mm2)
                 return g
@@ -293,7 +293,7 @@ class TallerArmas(Subsistema):
                     ops1.append(Opcion(tr("{m}, {cat}: {mat} lotes de material y {h} horas de banco cada una").format(m=self.nombre_modelo(mo["id"]), cat=mo.get("categoria", ""),
                                                                                                                        mat=mo.get("material", 1), h=mo.get("horas", 1)),
                                        cuantas(mo["id"]), ayuda=tr("Se pone al final de la cola del banco.")))
-            ops1.append(Opcion(tr("Volver"), lambda: app.cerrar(mm)))
+            ops1.append(Opcion(tr("Volver"), lambda: app.cerrar(mm), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             mm = Menu(app, tr("Encargar al banco"), ops1)
             app.abrir(mm)
 
@@ -308,8 +308,8 @@ class TallerArmas(Subsistema):
                     hablar(tr("{n}: hecho. Ahora el banco trabaja {h} horas cada noche.").format(n=mj.get("nombre", mj["id"]), h=self.horas()))
                 return g
             ops1 = [Opcion(tr("{n}: {e} euros. {d}").format(n=mj.get("nombre", mj["id"]), e=mj.get("precio", 0), d=mj.get("desc", "")) if mj["id"] not in st.mejoras
-                           else tr("{n}: ya la tienes").format(n=mj.get("nombre", mj["id"])), comprar(mj)) for mj in mejoras()]
-            ops1.append(Opcion(tr("Volver"), lambda: app.cerrar(mm)))
+                           else tr("{n}: ya la tienes").format(n=mj.get("nombre", mj["id"])), comprar(mj), ayuda=tr("Una mejora del taller: su precio y lo que hace. Intro para encargarla.")) for mj in mejoras()]
+            ops1.append(Opcion(tr("Volver"), lambda: app.cerrar(mm), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             mm = Menu(app, tr("Mejoras del taller"), ops1)
             app.abrir(mm)
 
@@ -343,14 +343,14 @@ class TallerArmas(Subsistema):
             self.sincronizar()
             ops1 = []
             for mid, n in sorted(st.stock.items()):
-                ops1 += [Opcion(tr("{m}: hay {n}. Pasar una al armero de tu banda").format(m=self.nombre_modelo(mid), n=n), mover(mid, "banda")),
-                         Opcion(tr("{m}: coger una para ti").format(m=self.nombre_modelo(mid)), mover(mid, "tu"))]
+                ops1 += [Opcion(tr("{m}: hay {n}. Pasar una al armero de tu banda").format(m=self.nombre_modelo(mid), n=n), mover(mid, "banda"), ayuda=tr("Pasas una de estas armas al armero de tu banda.")),
+                         Opcion(tr("{m}: coger una para ti").format(m=self.nombre_modelo(mid)), mover(mid, "tu"), ayuda=tr("Te quedas con una de estas armas."))]
             for mo in modelos():
                 if mo["id"] in p.armas_d:
                     ops1.append(Opcion(tr("Lo que se haga de {m}: {d}. Intro lo cambia").format(m=self.nombre_modelo(mo["id"]),
                                                                                                  d=tr("al armero de tu banda") if st.destino.get(mo["id"]) == "banda" else tr("se queda en el taller")),
-                                       destino(mo["id"])))
-            ops1.append(Opcion(tr("Volver"), lambda: app.cerrar(mm)))
+                                       destino(mo["id"]), ayuda=tr("Qué se hace con las armas de este modelo cuando salen del banco: guardarlas, venderlas o pasarlas a la banda. Intro para cambiarlo.")))
+            ops1.append(Opcion(tr("Volver"), lambda: app.cerrar(mm), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             mm = Menu(app, tr("Existencias y destino"), ops1)
             app.abrir(mm)
 
@@ -358,13 +358,13 @@ class TallerArmas(Subsistema):
             lista = [Opcion(lambda: self.stock_txt(), ayuda=tr("Las armas hechas, por categoría y modelo. Los pedidos exigen su modelo.")),
                      Opcion(lambda: self.cola_txt(), ayuda=tr("Lo que tiene el banco por hacer, en orden. Cada modelo pide sus horas y su material.")),
                      Opcion(tr("Encargar al banco un modelo"), menu_encargar, ayuda=tr("Eliges el modelo y cuántas; también todas las que dé el material.")),
-                     Opcion(tr("Existencias: pasar al armero de tu banda, coger una para ti y el destino de cada modelo"), menu_existencias),
+                     Opcion(tr("Existencias: pasar al armero de tu banda, coger una para ti y el destino de cada modelo"), menu_existencias, ayuda=tr("Las armas que ya ha hecho el taller: pasarlas al armero, coger una para ti o elegir el destino de cada modelo.")),
                      Opcion(lambda: tr("Mejoras del taller: {n} de {t}").format(n=len(st.mejoras), t=len(mejoras())), menu_mejoras,
                             ayuda=tr("Más horas de banco cada noche o más calidad, que se paga mejor.")),
-                     Opcion(tr("Vaciar la cola del banco"), lambda: hablar(self.cancelar()))]
+                     Opcion(tr("Vaciar la cola del banco"), lambda: hablar(self.cancelar()), ayuda=tr("Quita todo lo que espera en la cola del banco del taller."))]
             if st.ventas:
-                lista.append(Opcion(tr("Lo último que has vendido"), lambda: app.decir(". ".join(reversed(st.ventas[-8:])) + ".", True)))
-            lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
+                lista.append(Opcion(tr("Lo último que has vendido"), lambda: app.decir(". ".join(reversed(st.ventas[-8:])) + ".", True), ayuda=tr("Las últimas armas que has vendido del taller y a quién.")))
+            lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             return lista
         m = Menu(app, tr("El banco del taller, por modelos"), ops)
         app.abrir(m)

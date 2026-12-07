@@ -22,9 +22,12 @@ import re
 import threading
 import unicodedata
 
+from . import registro
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
+from .menus import EntradaTexto, Menu, Opcion
+from . import ayuda, i18n, ia, rutas
 
 AJ = Ajustes("novatos", {"fragmentos": 6, "respuestas_sin_ia": 2, "minimo": 1}, {
     "frases_robo": [tr("{v} no es tuyo. Si te lo llevas, es un delito.")],
@@ -33,8 +36,8 @@ AJ = Ajustes("novatos", {"fragmentos": 6, "respuestas_sin_ia": 2, "minimo": 1}, 
     "frases_nada": [tr("No he encontrado nada sobre eso en la ayuda. Prueba con otras palabras, o pulsa F1 para ver las teclas por categorías.")],
     "vacias": [tr("el"), tr("la"), tr("los"), tr("las"), tr("un"), tr("una"), tr("de"), tr("del"), tr("en"), tr("a"), tr("al"), tr("y"), tr("o"), tr("que"),
                tr("como"), tr("cómo"), tr("se"), tr("me"), tr("mi"), tr("para"), tr("por"), tr("con"), tr("qué"), tr("quiero"), tr("puedo"), tr("hacer"), tr("es")],
-    "sinonimos": [tr("entrar=subir,montar"), tr("meterme=subir"), tr("coche=vehiculo"), tr("carro=vehiculo"), tr("auto=vehiculo"), tr("moto=vehiculo"),
-                  tr("bici=bicicleta"), tr("salir=bajar"), tr("guardar=guardado"), tr("robar=forzar"), tr("dinero=euros"), tr("ayuda=teclas")],
+    "sinonimos": [tr("entrar: subir,montar"), tr("meterme: subir"), tr("coche: vehiculo"), tr("carro: vehiculo"), tr("auto: vehiculo"), tr("moto: vehiculo"),
+                  tr("bici: bicicleta"), tr("salir: bajar"), tr("guardar: guardado"), tr("robar: forzar"), tr("dinero: euros"), tr("ayuda: teclas")],
 })
 
 SISTEMA = tr("""Eres la ayuda de un audiojuego para personas ciegas. Te paso unos fragmentos de la ayuda del juego y una pregunta del jugador. Contesta en una o dos frases cortas, en el idioma de la pregunta, usando SOLO lo que dicen los fragmentos: qué tecla pulsar o dónde está la opción. Si los fragmentos no lo dicen, contesta que no lo sabes y que mire la ayuda con F1. Sin listas, sin asteriscos y sin inventar teclas.""")
@@ -57,7 +60,7 @@ def _palabras(t):
     vacias = {_plano(x) for x in AJ.lista("vacias")}
     sin = {}
     for x in AJ.lista("sinonimos"):
-        k, _, otros = _plano(x).partition("=")
+        k, _, otros = _plano(x).partition(":")
         sin[k.strip()] = [o.strip() for o in otros.split(",") if o.strip()]
     out = []
     for w in re.findall(r"\w+", _plano(t)):
@@ -92,7 +95,6 @@ class Novatos(Subsistema):
         if (_cfg(p, "confirmar_robo", "preguntar") != "preguntar" or id(v) in self._ok or p.mision or p.j.estrellas or getattr(p, "trabajo", None)
                 or not self.es_robo(v)):
             return False
-        from .menus import Menu, Opcion
         app = p.app
 
         def si():
@@ -114,7 +116,6 @@ class Novatos(Subsistema):
         """Los párrafos del manual de tu idioma, con su apartado, para buscar en ellos. Se leen una vez."""
         if self._manual is not None:
             return self._manual
-        from . import i18n, rutas
         idioma = getattr(i18n, "IDIOMA", None) or "es"
         out = []
         for L in (idioma, "es"):
@@ -137,7 +138,6 @@ class Novatos(Subsistema):
         return out
 
     def _fragmentos_teclas(self):
-        from . import ayuda
         out = []
         for g, lista in ayuda.TECLAS.items():
             for tecla, que in lista:
@@ -169,7 +169,6 @@ class Novatos(Subsistema):
             p.decir(AJ.frase("frases_nada"), True)
             return
         directo = " ".join(t for _, _, t in hallado[:AJ.entero("respuestas_sin_ia")])
-        from . import ia
         if not _cfg(p, "ia_activa", False) or not ia.disponible(p.cfg):
             p.decir(directo, True)
             return
@@ -185,7 +184,8 @@ class Novatos(Subsistema):
                     texto = str(bruto or "").strip()
                     if texto:
                         break
-                except Exception:      # noqa: BLE001  (si falla la IA, se dice lo de la ayuda)
+                except Exception:      # noqa: BLE001  (frontera: se registra y se sigue)
+                    registro.excepcion("novatos", "Fallo de la IA en pregúntale al juego")
                     continue
             self._respuesta = texto or directo
         self._respuesta = None
@@ -202,7 +202,6 @@ class Novatos(Subsistema):
 
     def abrir(self):
         """Mayúsculas F1: el cuadro para escribir la pregunta."""
-        from .menus import EntradaTexto
         app = self.p.app
         app.abrir(EntradaTexto(app, tr("¿Qué quieres saber? Escríbelo y pulsa Intro. Por ejemplo: entrar en un vehículo"),
                                lambda texto: self.responder(texto) if str(texto).strip() else None))

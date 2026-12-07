@@ -216,7 +216,8 @@ def cupo(j):
     if not j.territorios:
         return 0
     s = sede(j)
-    en_mapa = __import__("juego.sedes_banda", fromlist=["x"]).plazas(j)      # varias sedes en el mapa: se suman (sedes_banda.py, 1.8.5)
+    from . import sedes_banda      # sedes_banda importa este módulo en su cabecera
+    en_mapa = sedes_banda.plazas(j)      # varias sedes en el mapa: se suman (sedes_banda.py, 1.8.5)
     n = AJ.entero("cupo_base") + int(round(AJ("por_barrio") * len(j.territorios))) + (en_mapa if en_mapa is not None else s["plazas"] if s else 0) + plazas_fama(j) + __import__("juego.constructor", fromlist=["x"]).plazas_banda(j)      # tus escondites construidos (issue 91)
     return max(1, min(tope(), n))
 

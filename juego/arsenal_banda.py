@@ -23,6 +23,8 @@ import random
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
+from .menus import Menu, Opcion
+from .golpes import menu_miembro
 
 AJ = Ajustes("arsenal_banda", {
     "balas_por_arma": 24, "espera_min": 0.35, "espera_mult": 2.5, "dano_pct": 85, "cuerpo_cerca": 8, "aviso_cada": 6, "historial": 30,
@@ -215,7 +217,6 @@ class Arsenal(Subsistema):
     # ------------------------------------------------------------------ menús
     def menu_armero(self):
         """El armero de la banda, desde el móvil: lo que hay, dejar tus armas y tus balas, y sacar una para ti."""
-        from .menus import Menu, Opcion
         p, app, j = self.p, self.p.app, self.p.j
 
         def dejar(ident):
@@ -262,7 +263,7 @@ class Arsenal(Subsistema):
             if self.j.arsenal.historial:
                 lista.append(Opcion(tr("Los últimos movimientos"), lambda: app.decir(". ".join(reversed(self.j.arsenal.historial[-8:])) + ".", True),
                                     ayuda=tr("Qué ha entrado y salido del armero, lo último primero.")))
-            lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
+            lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             return lista
         m = Menu(app, tr("El armero de la banda"), ops, intro=tr("Armas y munición de tu banda"))
         p.son("recarga", cat="interfaz", vol=0.5)
@@ -298,8 +299,8 @@ class Arsenal(Subsistema):
                 if refrescar:
                     refrescar()
             return g
-        ops = [Opcion(tr("Llevar al armero de la banda: {arma}").format(arma=self.nombre_arma(i)), llevar(i)) for i in list(a["armas"]) if self.usable(i)]
-        ops += [Opcion(tr("Traer del armero de la banda: {arma}").format(arma=self.nombre_arma(i)), traer(i)) for i, n in sorted(self.j.arsenal.armas.items())
+        ops = [Opcion(tr("Llevar al armero de la banda: {arma}").format(arma=self.nombre_arma(i)), llevar(i), ayuda=tr("Deja esta arma en el armero de la banda para que la usen los tuyos.")) for i in list(a["armas"]) if self.usable(i)]
+        ops += [Opcion(tr("Traer del armero de la banda: {arma}").format(arma=self.nombre_arma(i)), traer(i), ayuda=tr("Coge para ti esta arma del armero de la banda.")) for i, n in sorted(self.j.arsenal.armas.items())
                 if n and i not in a["armas"]]
         return ops
 
@@ -318,7 +319,6 @@ class Arsenal(Subsistema):
                        ayuda=tr("Su arma principal y su secundaria, del armero de la banda. Sin ninguna, sale con la de siempre."))]
 
     def menu_equipo(self, f, hecho=None):
-        from .menus import Menu, Opcion
         p, app = self.p, self.p.app
 
         def poner(ident, cual):
@@ -338,7 +338,7 @@ class Arsenal(Subsistema):
                 app.decir(t, True)
             return g
 
-        ops = [Opcion(self.equipo_txt(f))]
+        ops = [Opcion(self.equipo_txt(f), ayuda=tr("Lo que lleva ahora este miembro de tu banda: armas, chaleco y munición."))]
         for cual, que in (("pri", tr("principal")), ("sec", tr("secundaria"))):
             for ident, n in sorted(self.j.arsenal.armas.items()):
                 if n and self.usable(ident):
@@ -348,7 +348,7 @@ class Arsenal(Subsistema):
                 ops.append(Opcion(tr("Quitarle la {que}").format(que=que), retirar(cual), ayuda=tr("Vuelve al armero.")))
         if len(ops) == 1:
             ops.append(Opcion(tr("No hay armas en el armero"), ayuda=tr("Deja las tuyas desde el móvil, en Tu banda, El armero, o tráelas de tu taller de armas.")))
-        ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
+        ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))
         m = Menu(app, tr("El equipo de {n}").format(n=f["n"]), ops)
         app.abrir(m)
 
@@ -371,7 +371,6 @@ class Arsenal(Subsistema):
         return True
 
     def menu_uno(self, a):
-        from .menus import Menu, Opcion
         p, app = self.p, self.p.app
         f = self._ficha(a)
         n = (getattr(a, "nombre", "") or tr("Uno de los tuyos")).split(",")[0]
@@ -406,9 +405,8 @@ class Arsenal(Subsistema):
             ops.append(Opcion(tr("Ven conmigo"), y_cierra(venir), ayuda=tr("Deja de esperar y vuelve a tu lado.")))
         ops.append(Opcion(tr("Vete a casa"), y_cierra(a_casa), ayuda=tr("Deja de acompañarte. Sigue en tu banda.")))
         if f is not None:
-            from .golpes import menu_miembro
             ops.append(Opcion(tr("Su ficha: hablar, invitarle, su tarea y su rango"), y_cierra(lambda: menu_miembro(p, f)), ayuda=tr("Lo mismo que desde el móvil, en Tu banda.")))
-        ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
+        ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))
         m = Menu(app, n, ops, intro=tr("Uno de los tuyos"))
         app.abrir(m)
 
@@ -419,12 +417,11 @@ class Arsenal(Subsistema):
             return []
 
         def elegir():
-            from .menus import Menu
             app = self.p.app
             x, y = self.p.pos()
             ops = [Opcion(tr("{n}, a {d} metros").format(n=(getattr(a, "nombre", "") or "?").split(",")[0], d=int(a.dist(x, y))),
-                          (lambda a=a: (app.cerrar(mm), self.menu_uno(a)))) for a in sorted(tuyos, key=lambda a: a.dist(x, y))]
-            ops.append(Opcion(tr("Volver"), lambda: app.cerrar(mm)))
+                          (lambda a=a: (app.cerrar(mm), self.menu_uno(a))), ayuda=tr("Un miembro de tu banda que está cerca. Intro para darle armas del armero o quitárselas.")) for a in sorted(tuyos, key=lambda a: a.dist(x, y))]
+            ops.append(Opcion(tr("Volver"), lambda: app.cerrar(mm), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             mm = Menu(app, tr("¿A quién?"), ops)
             app.abrir(mm)
         return [Opcion(tr("Elegir a uno de los tuyos: {n}").format(n=len(tuyos)), cerrar_y(elegir),

@@ -18477,6 +18477,9 @@
 "Celebrar vuestra boda: {n} euros": [
 "juego/menus_iglesia.py"
 ],
+"Celebras el cumpleaños de este miembro en la sede: sube su lealtad.": [
+"juego/sedes_banda.py"
+],
 "Celebráis el cumpleaños de {n} en la sede. No lo olvidará.": [
 "juego/sedes_banda.py",
 "data/datos/evolucion.json"
@@ -20324,6 +20327,9 @@
 ],
 "Coge lo que necesites. Hoy no se ahorra.": [
 "data/mods/bahia_del_ocaso.json"
+],
+"Coge para ti esta arma del armero de la banda.": [
+"juego/arsenal_banda.py"
 ],
 "Coge un coche, el que encuentres, y reparte. A la lonja, a las cocheras, a la casa del guardagujas y al puesto de ostras. Rápido, que esta noche los niños cenan.": [
 "data/mods/new_calder.json"
@@ -25514,6 +25520,9 @@
 "Contratas a {nombre}: cobra {coste} euros cada noche.": [
 "juego/imperio.py"
 ],
+"Contratas esta seguridad: lo que cuesta al principio, lo que pagas cada día y cuánto bajan los robos.": [
+"juego/seguridad_privada.py"
+],
 "Contratas solo a {n} personas para tus negocios.": [
 "juego/trucos_mundo.py"
 ],
@@ -27281,6 +27290,9 @@
 ],
 "Cuántas apuestas sin resolver puede tener un jugador al mismo tiempo.": [
 "servidor/opciones.py"
+],
+"Cuántas armas de este modelo encargas al banco del taller.": [
+"juego/taller_modelos.py"
 ],
 "Cuántas balas de reserva le das. Tienes {reserva}": [
 "juego/menus_enlinea.py"
@@ -30725,6 +30737,9 @@
 "Deja el suceso elegido programado para la próxima vez que tu reloj marque la hora que digas.": [
 "panel_servidor/ventana.py"
 ],
+"Deja esta arma en el armero de la banda para que la usen los tuyos.": [
+"juego/arsenal_banda.py"
+],
 "Deja las opciones como vienen de serie: las de esta pestaña o todas. No se guarda nada hasta que pulses Aceptar o Aplicar.": [
 "panel_servidor/configuracion.py"
 ],
@@ -31078,6 +31093,9 @@
 ],
 "Dejas de pagar alquiler.": [
 "juego/vuelo_pantalla.py"
+],
+"Dejas de pagar la seguridad de este sitio.": [
+"juego/seguridad_privada.py"
 ],
 "Dejas de tenerlo. Se acaban el rencor y las represalias.": [
 "juego/locales.py"
@@ -38609,6 +38627,9 @@
 ],
 "El dinero que reconoce el servidor y los vehículos que se dejan en la calle.": [
 "servidor/opciones.py"
+],
+"El dinero que tiene la caja de tu banda.": [
+"juego/sedes_banda.py"
 ],
 "El dinero que tienes en el banco, aparte del que llevas encima. Se ingresa y se saca en los bancos.": [
 "juego/menus_movil.py"
@@ -46931,6 +46952,9 @@
 "Encargas género por {euros} euros: los estantes quedan llenos.": [
 "juego/locales.py"
 ],
+"Encargas todas las armas de este modelo que dé el material que tienes.": [
+"juego/taller_modelos.py"
+],
 "Encargo anulado. El depósito vuelve a ti.": [
 "juego/social_red.py"
 ],
@@ -50216,6 +50240,9 @@
 "Esta noche no ha pasado nada que contar": [
 "juego/avisos_juego.py"
 ],
+"Esta noche no ha pasado nada que contar.": [
+"juego/avisos_juego.py"
+],
 "Esta noche no hay plan. Uno propone, el otro dice que sí o que mejor no, y así vais descubriendo un mapa nuevo.": [
 "data/datos/noches.json"
 ],
@@ -50614,6 +50641,9 @@
 ],
 "Este mes los números dicen que mi padre paga dos veces por lo mismo. Pronto hablaremos de eso, tú y yo, sin él delante.": [
 "data/mods/new_calder.json"
+],
+"Este miembro ya merece el rango siguiente, pero no hay sitio. Intro para darle un encargo de confianza, prometerle el ascenso o dejarle una sede.": [
+"juego/ascensos.py"
 ],
 "Este mod no tiene misiones con diálogos, así que no hay nada que grabar.": [
 "editor/ventana.py"
@@ -64736,6 +64766,9 @@
 "La base de datos de esa copia está dañada. No se ha cambiado nada.": [
 "servidor/copias.py"
 ],
+"La base de esta banda rival. Asaltarla es un golpe de reconquista.": [
+"juego/sedes_banda.py"
+],
 "La base de {banda}": [
 "juego/sedes_banda.py"
 ],
@@ -69514,6 +69547,9 @@
 "juego/justicia.py",
 "data/datos/justicia.json"
 ],
+"Las armas que ya ha hecho el taller: pasarlas al armero, coger una para ti o elegir el destino de cada modelo.": [
+"juego/taller_modelos.py"
+],
 "Las armas salen como de fábrica: se pagan mejor.": [
 "juego/taller_modelos.py",
 "data/datos/evolucion.json"
@@ -70558,6 +70594,9 @@
 "Las órdenes en el vehículo": [
 "editor/esquema_foro_183c.py"
 ],
+"Las últimas armas que has vendido del taller y a quién.": [
+"juego/taller_modelos.py"
+],
 "Lastre:": [
 "juego/menus_mente_vida.py"
 ],
@@ -70819,8 +70858,14 @@
 "Le das cambio de más": [
 "editor/esquema_locales.py"
 ],
+"Le das cariño a tu mascota: se pone contenta y te hace más caso.": [
+"juego/mascotas_mas.py"
+],
 "Le das con el espray": [
 "editor/esquema_defensa.py"
+],
+"Le das de comer a tu mascota.": [
+"juego/mascotas_mas.py"
 ],
 "Le das dinero": [
 "editor/esquema_familia_vida.py"
@@ -76189,6 +76234,9 @@
 "Lo que limpia como mucho una sola pieza": [
 "editor/esquema_limpieza.py"
 ],
+"Lo que lleva ahora este miembro de tu banda: armas, chaleco y munición.": [
+"juego/arsenal_banda.py"
+],
 "Lo que llevabas se ha guardado aparte, sin tocar tu ranura: al volver a abrir el juego te preguntará si lo recuperas. ": [
 "juego/app.py"
 ],
@@ -77087,6 +77135,9 @@
 "Lo que se dice si no lo llevas": [
 "editor/esquema_honrado.py"
 ],
+"Lo que se dijo en la partida y tiene lo que buscas.": [
+"juego/avisos_juego.py"
+],
 "Lo que se elige antes": [
 "editor/esquema_familia.py"
 ],
@@ -77928,6 +77979,9 @@
 ],
 "Lo que trae la barca del martes, y poco más.": [
 "data/mods/isla_de_los_vientos.json"
+],
+"Lo que traen a la sede los que venden para la banda. Intro para elegir a qué se dedican.": [
+"juego/sedes_banda.py"
 ],
 "Lo que traen los que venden: {d}. Intro lo cambia": [
 "juego/sedes_banda.py"
@@ -89060,6 +89114,9 @@
 "No hay nadie de los tuyos libre para el viaje.": [
 "juego/prestamo_vehiculos.py"
 ],
+"No hay nadie de tu banda esperando un ascenso.": [
+"juego/ascensos.py"
+],
 "No hay nadie en el mostrador. Quedan {n} clientes por llegar.": [
 "juego/dependiente.py"
 ],
@@ -90114,6 +90171,9 @@
 ],
 "No se ha cambiado nada: sigues con la versión que tenías.": [
 "juego/actualizador.py"
+],
+"No se ha dicho nada con lo que buscas. Prueba con otra palabra.": [
+"juego/avisos_juego.py"
 ],
 "No se ha encontrado ningún problema. El mod está listo para probarlo en el juego.": [
 "editor/ventana.py"
@@ -94053,6 +94113,9 @@
 "Pagas para que mañana no salga lo tuyo, o para que salga algo contra otro, con su efecto en la ciudad.": [
 "juego/menus_mundo_cuenta.py"
 ],
+"Pagas para reforzar la puerta de la sede: los asaltos lo tienen más difícil.": [
+"juego/sedes_banda.py"
+],
 "Pagas para tapar": [
 "editor/esquema_mundo_cuenta.py"
 ],
@@ -94076,6 +94139,9 @@
 ],
 "Pagas una entrada y el resto en cuotas. Hace falta buena solvencia y nada de antecedentes graves.": [
 "juego/menus_honrado.py"
+],
+"Pagas una paga extra a cada persona de la plantilla de este negocio: sube su ánimo y trabaja mejor.": [
+"juego/negocios_vida.py"
 ],
 "Pagas una pensión": [
 "editor/esquema_mejoras.py"
@@ -96116,6 +96182,9 @@
 ],
 "Pasas un negocio del crimen a una banda": [
 "editor/esquema_mejoras.py"
+],
+"Pasas una de estas armas al armero de tu banda.": [
+"juego/taller_modelos.py"
 ],
 "Pasas una hora con {n}: te enseña fotos, te cuenta su vida y se te pasa el tiempo volando.": [
 "data/datos/inquilinos.json"
@@ -104529,6 +104598,9 @@
 "Quita todas las notas de los jugadores, después de preguntarte.": [
 "panel_servidor/ventana.py"
 ],
+"Quita todo lo que espera en la cola del banco del taller.": [
+"juego/taller_modelos.py"
+],
 "Quitada.": [
 "juego/menus_social.py"
 ],
@@ -105230,6 +105302,9 @@
 ],
 "Qué se hace con Espacio": [
 "editor/esquema_trabajos_mundo.py"
+],
+"Qué se hace con las armas de este modelo cuando salen del banco: guardarlas, venderlas o pasarlas a la banda. Intro para cambiarlo.": [
+"juego/taller_modelos.py"
 ],
 "Qué se hace con él": [
 "editor/esquema_poder.py"
@@ -108080,6 +108155,9 @@
 ],
 "Reúne 250000 euros entre efectivo y banco.": [
 "juego/extras2.py"
+],
+"Reúnes a los tuyos en la sede y oyes quién está y cómo están.": [
+"juego/sedes_banda.py"
 ],
 "Reúnes {n} euros entre el bolsillo y el banco.": [
 "juego/cronica.py",
@@ -121961,6 +122039,9 @@
 "Te quedas con los puños sin perderla, para que nadie te pregunte por ella al hablar. Otra vez, la vuelves a sacar.": [
 "juego/mando.py"
 ],
+"Te quedas con una de estas armas.": [
+"juego/taller_modelos.py"
+],
 "Te quedas corto": [
 "editor/esquema_tren.py"
 ],
@@ -129962,6 +130043,12 @@
 "Un mes después, el pleno devuelve la desaladora a la ciudad. Custodia corta la cinta con la llave de bronce colgada del cuello.": [
 "data/mods/bahia_del_ocaso.json"
 ],
+"Un miembro de tu banda que está cerca. Intro para darle armas del armero o quitárselas.": [
+"juego/arsenal_banda.py"
+],
+"Un miembro que espera un ascenso: el rango que merece y los días que lleva esperando. Intro para decidir qué hacer.": [
+"juego/ascensos.py"
+],
 "Un minijuego de oído. Suenan dos tonos: uno fijo, que es el punto bueno, y otro que se te va. Con flecha arriba y flecha abajo llevas el tuyo hasta igualarlo al fijo, y lo mantienes ahí. Cuanto más tiempo estén iguales, mejor sale la tanda y más unidades sacas. Si lo dejas irse muy arriba mucho rato, puede arder.": [
 "juego/laboratorio.py"
 ],
@@ -132016,6 +132103,9 @@
 "Una de la sección Cartas de los locales: helados en una heladería, pizzas en una pizzería, tapas en un bar. Sin carta, un local de comidas sirve la lista general de comidas, y un bar o una taberna, solo la caña con tapa.": [
 "editor/esquema.py"
 ],
+"Una de las cosas que pasaron esta noche.": [
+"juego/avisos_juego.py"
+],
 "Una de las estadísticas de la partida: misiones, coches_vendidos, armas_vendidas, peces, vehiculos_robados, joyas_regaladas, atracos_locales, carreras_taxi...": [
 "editor/esquema_evolucion.py"
 ],
@@ -132737,6 +132827,9 @@
 "Una mejora de tuneo, en tu taller": [
 "editor/esquema_talleres.py"
 ],
+"Una mejora del taller: su precio y lo que hace. Intro para encargarla.": [
+"juego/taller_modelos.py"
+],
 "Una mejora montada": [
 "editor/esquema_foro_183.py"
 ],
@@ -133101,6 +133194,10 @@
 ],
 "Una pareja decide adónde ir de vacaciones, sin ponerse de acuerdo.": [
 "juego/sistemas.py"
+],
+"Una parte de cómo te ve la gente: prestigio, fama, bandas, barrios y rivales.": [
+"juego/negocios_vida.py",
+"juego/negocios_vida.py"
 ],
 "Una parte de la explicación.": [
 "juego/proteccion_barrios.py"
@@ -139153,7 +139250,24 @@
 "juego/menus_trucos.py"
 ],
 "Vuelve atrás. También sirve Escape.": [
-"juego/menus.py"
+"juego/arsenal_banda.py",
+"juego/arsenal_banda.py",
+"juego/arsenal_banda.py",
+"juego/arsenal_banda.py",
+"juego/ascensos.py",
+"juego/ascensos.py",
+"juego/avisos_juego.py",
+"juego/avisos_juego.py",
+"juego/joyas_puestas.py",
+"juego/menus.py",
+"juego/sedes_banda.py",
+"juego/sedes_banda.py",
+"juego/seguridad_privada.py",
+"juego/taller_modelos.py",
+"juego/taller_modelos.py",
+"juego/taller_modelos.py",
+"juego/taller_modelos.py",
+"juego/taller_modelos.py"
 ],
 "Vuelve con Chema a la Casa de Huéspedes Ugarte.": [
 "data/mods/new_calder.json"
@@ -142471,7 +142585,7 @@
 "atrás, {n} de {t}, unos {v} nudos": [
 "juego/faenas.py"
 ],
-"auto=vehiculo": [
+"auto: vehiculo": [
 "juego/novatos.py"
 ],
 "automático": [
@@ -142546,7 +142660,7 @@
 "juego/poder.py",
 "data/datos/poder.json"
 ],
-"ayuda=teclas": [
+"ayuda: teclas": [
 "juego/novatos.py"
 ],
 "ayudante de museo": [
@@ -142723,7 +142837,7 @@
 "bici": [
 "juego/ocio.py"
 ],
-"bici=bicicleta": [
+"bici: bicicleta": [
 "juego/novatos.py"
 ],
 "bien": [
@@ -143150,7 +143264,7 @@
 "carrera deportiva": [
 "juego/online.py"
 ],
-"carro=vehiculo": [
+"carro: vehiculo": [
 "juego/novatos.py"
 ],
 "carta alta": [
@@ -143281,6 +143395,9 @@
 "cierra paréntesis": [
 "juego/menus.py"
 ],
+"ciervo": [
+"data/datos/ocio.json"
+],
 "cifra si puede, y casi siempre puede": [
 "servidor/opciones.py"
 ],
@@ -143385,7 +143502,7 @@
 "juego/taller_red.py",
 "juego/taller_red.py"
 ],
-"coche=vehiculo": [
+"coche: vehiculo": [
 "juego/novatos.py"
 ],
 "coches nuevos": [
@@ -143849,6 +143966,9 @@
 "data/datos/inquilinos.json",
 "data/datos/vida_protagonista.json",
 "data/datos/vida_protagonista.json"
+],
+"conejo": [
+"data/datos/ocio.json"
 ],
 "confía en ti": [
 "juego/extras3.py"
@@ -144687,7 +144807,7 @@
 "juego/tactica.py",
 "data/datos/tactica.json"
 ],
-"dinero=euros": [
+"dinero: euros": [
 "juego/novatos.py"
 ],
 "dio el contrato de la limpieza de la playa a la empresa de su cuñado": [
@@ -147076,7 +147196,7 @@
 "entrar volando bajo: allí no hay campo para este aparato": [
 "juego/vuelo_pantalla.py"
 ],
-"entrar=subir,montar": [
+"entrar: subir,montar": [
 "juego/novatos.py"
 ],
 "entraría en tu banda": [
@@ -147877,7 +147997,7 @@
 "guardar una copia de la versión que tenías": [
 "juego/actualizador.py"
 ],
-"guardar=guardado": [
+"guardar: guardado": [
 "juego/novatos.py"
 ],
 "guardas {n} unidades de mercancía": [
@@ -148331,6 +148451,9 @@
 "juego/trabajos_mundo.py",
 "juego/volante.py",
 "juego/volante.py"
+],
+"jabalí": [
+"data/datos/ocio.json"
 ],
 "jaja|jeje|jiji|que gracioso|que graciosa|que risa|me parto|que bueno|me rio": [
 "juego/respuestas_datos2.py"
@@ -150467,6 +150590,9 @@
 "limpiador[|a] del agua": [
 "juego/limpieza.py"
 ],
+"lince": [
+"data/datos/ocio.json"
+],
 "lista de armas": [
 "juego/mando.py"
 ],
@@ -151214,7 +151340,7 @@
 "mestizo": [
 "juego/perros.py"
 ],
-"meterme=subir": [
+"meterme: subir": [
 "juego/novatos.py"
 ],
 "mezclar cemento en la hormigonera y subirlo en cubos": [
@@ -151304,7 +151430,7 @@
 "montar su propio taller": [
 "data/datos/social_foro.json"
 ],
-"moto=vehiculo": [
+"moto: vehiculo": [
 "juego/novatos.py"
 ],
 "motor=solo el motor": [
@@ -152612,6 +152738,9 @@
 "juego/poder.py",
 "data/datos/poder.json"
 ],
+"perdiz": [
+"data/datos/ocio.json"
+],
 "perdonar ": [
 "panel_servidor/ventana.py"
 ],
@@ -153627,7 +153756,7 @@
 "juego/mochila.py",
 "juego/vida_protagonista.py"
 ],
-"robar=forzar": [
+"robar: forzar": [
 "juego/novatos.py"
 ],
 "robo": [
@@ -153817,7 +153946,7 @@
 "salir. En una tienda de comida, con algo en la cesta, pregunta antes qué haces con ella: pagar, dejarla, llevártela sin pagar o seguir comprando. Trabajando detrás del mostrador, primero avisa, y otro Escape seguido termina la jornada": [
 "juego/ayuda.py"
 ],
-"salir=bajar": [
+"salir: bajar": [
 "juego/novatos.py"
 ],
 "salirte del canal": [

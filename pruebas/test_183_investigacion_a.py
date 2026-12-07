@@ -177,6 +177,7 @@ def test_en_opciones_al_principio(robot):
 # ====================================================================== lo que has cambiado
 def test_lo_que_has_cambiado_y_volver_a_la_de_serie(robot):
     app = robot.app
+    app.cfg["confirmar_robo"] = "preguntar"                           # el conftest la quita para que la F no pregunte
     assert asistente.cambiadas(app) == []
     app.cfg["dificultad"] = "dificil"
     app.cfg["sonar"] = False

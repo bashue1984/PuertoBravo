@@ -14,6 +14,8 @@ en los datos (evolucion.json, secciones habilidades_mas y talentos) y en el edit
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
+from .extras2 import HABILIDADES
+from . import joyeria
 
 AJ = Ajustes("habilidades_mas", {"lento": 0.6, "normal": 1.0, "rapido": 1.6, "primer_talento": 5, "segundo_talento": 10}, {
     "niveles": [tr("0=aprendiz"), tr("3=aficionado"), tr("5=oficial"), tr("8=experto"), tr("10=maestro")],
@@ -81,7 +83,6 @@ class Habilidades(Subsistema):
     def al_subir(self, hab, antes, ahora):
         """extras2.ganar_xp: al llegar al nivel de un talento, se avisa."""
         if any(antes < AJ(k) <= ahora for k in ("primer_talento", "segundo_talento")) and talentos(hab):
-            from .extras2 import HABILIDADES
             self.p.decir(AJ.frase("frases_talento", hab=HABILIDADES.get(hab, (hab,))[0].lower()))
 
     def elegir(self, t):
@@ -99,7 +100,6 @@ class Habilidades(Subsistema):
         """Lo que se añade al menú de Habilidades (menus_extra.progreso)."""
         p = self.p
         ops = []
-        from .extras2 import HABILIDADES
         for hab in HABILIDADES:
             if self.pendientes(hab):
                 for t in talentos(hab):
@@ -108,7 +108,6 @@ class Habilidades(Subsistema):
                                           lambda t=t: (p.app.decir(self.elegir(t), True), refrescar()), ayuda=t.get("desc", "")))
         for t in self.tiene():
             ops.append(Opcion(tr("Talento: {n}").format(n=t["nombre"]), ayuda=t.get("desc", "")))
-        from . import joyeria
         if joyeria.activo(p):
             ops.append(Opcion(tr("Joyería: mano {n} de 100").format(n=int(joyeria.habilidad(p))), ayuda=tr("Sube con cada pieza que haces y cada turno en el taller de la joyería.")))
         practica = int(float(getattr(p.j, "cocina_practica", 0.0) or 0.0))

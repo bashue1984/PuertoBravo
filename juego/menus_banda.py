@@ -110,12 +110,13 @@ def menu_sede(p, Menu, Opcion, refrescar=None):
         return f
 
     def ops():
+        from . import sedes_banda      # sedes_banda importa este módulo en su cabecera
         actual = BP.sede(j)
         lista = [Opcion((tr('Ahora: {sede}. Deja mantener a {k} más y cuesta {c} euros cada medianoche').format(sede=actual["nombre"], k=actual["plazas"], c=actual["mantenimiento"])
                          if actual else tr("Ahora no tenéis sede: os veis en la calle")) + tr('. Podéis ser {cupo}').format(cupo=p.bp_cupo()),
                         ayuda=tr("El cupo de la banda sale de tus barrios, de tu sede y de tu fama, hasta un tope.")) ]
         for s in BP.SEDES:
-            if actual and s["plazas"] <= actual["plazas"] and not __import__("juego.sedes_banda", fromlist=["x"]).mapa_activo(p):
+            if actual and s["plazas"] <= actual["plazas"] and not sedes_banda.mapa_activo(p):
                 continue                                         # en el mapa se puede tener otra más, de cualquier tamaño (sedes_banda.py)
             motivo = p.bp_sede_motivo(s)
             texto = tr('{sede}: {k} más, por {e} euros').format(sede=s["nombre"].capitalize(), k=s["plazas"], e=p.bp_precio_sede(s)) + (tr(". ") + motivo if motivo else "")

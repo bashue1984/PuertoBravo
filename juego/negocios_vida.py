@@ -18,6 +18,9 @@ import random
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
+from . import gente, rivales
+from .menus import Menu, Opcion
+from .gente import BANDAS
 
 AJ = Ajustes("negocios_vida", {
     "falta_pct": 3, "falta_animo_bajo": 8, "falta_resta": 10, "paga_precio": 60, "paga_animo": 20, "animo_baja_dia": 2, "especialidad_nivel": 3,
@@ -69,7 +72,6 @@ class Negocios(Subsistema):
         st = self.j.negocios_vida
         n = int(self.p.hon_emp(l).get("emp", 0)) if hasattr(self.p, "hon_emp") else 0
         lista = st.plantilla.setdefault(l.id, [])
-        from . import gente
         rng = random.Random(f"plantilla:{getattr(self.p.j, 'semilla', 0)}:{l.id}:{len(lista)}")
         while len(lista) < n:
             g = rng.choice("hm")
@@ -94,7 +96,7 @@ class Negocios(Subsistema):
         lealtad = 50.0
         try:
             lealtad = float(p.rec()["barrios"].get(b, {}).get("lealtad", 50.0)) if b in p.j.territorios else 40.0
-        except Exception:      # noqa: BLE001
+        except (AttributeError, KeyError, IndexError, TypeError, ValueError):
             pass
         tuyos = sum(1 for lid in p.j.propiedades if p.lugares.get(lid) is not None and p.lugares[lid].tipo == "negocio" and p.sis.apagones._barrio_de(p.lugares[lid]) == b)
         puntos = lealtad + 8 * tuyos
@@ -143,7 +145,7 @@ class Negocios(Subsistema):
                     if b in p.j.territorios:
                         bb = p.rec()["barrios"].setdefault(b, {})
                         bb["lealtad"] = min(100.0, float(bb.get("lealtad", 50.0)) + float(esp["lealtad_dia"]))
-                except Exception:      # noqa: BLE001
+                except (AttributeError, KeyError, IndexError, TypeError, ValueError):
                     pass
             if esp and esp.get("jaleo_pct") and random.random() * 100 < float(esp["jaleo_pct"]):
                 multa = int(esp.get("multa", 0))
@@ -152,7 +154,6 @@ class Negocios(Subsistema):
 
     # ------------------------------------------------------------------ en el negocio
     def opciones_lugar(self, l):
-        from .menus import Menu, Opcion
         p = self.p
         if not activo(p) or getattr(l, "tipo", "") != "negocio" or l.id not in p.j.propiedades:
             return []
@@ -167,7 +168,7 @@ class Negocios(Subsistema):
                 p.son("dinero", cat="interfaz")
                 p.app.decir(AJ.frase("frases_paga", lugar=l.nombre), True)
             ops += [Opcion(lambda: tr("Tu plantilla: ") + self.plantilla_txt(l), ayuda=tr("Con el ánimo bajo faltan más al trabajo, y el día que falta alguien el negocio da algo menos.")),
-                    Opcion(tr("Paga extra a la plantilla: {e} euros por cabeza").format(e=AJ.entero("paga_precio")), paga)]
+                    Opcion(tr("Paga extra a la plantilla: {e} euros por cabeza").format(e=AJ.entero("paga_precio")), paga, ayuda=tr("Pagas una paga extra a cada persona de la plantilla de este negocio: sube su ánimo y trabaja mejor."))]
         ops.append(Opcion(tr("El barrio: {n}").format(n=nombre_b), ayuda=tr("Abandonado, humilde, normal o próspero, según su lealtad y tus negocios en él. En un barrio próspero, tus negocios dan más.")))
         nivel = int(p.hon_emp(l).get("nivel", 1)) if hasattr(p, "hon_emp") else 1
         esp = self.especialidad(l)
@@ -197,7 +198,7 @@ class Negocios(Subsistema):
         for banda, v in sorted((j.rep_bandas or {}).items()):
             try:
                 out.append(tr("{b}: {t}.").format(b=banda, t=p.rep_banda_txt(banda)))
-            except Exception:      # noqa: BLE001
+            except (AttributeError, KeyError, IndexError, TypeError, ValueError):
                 out.append(tr("{b}: {v}.").format(b=banda, v=int(v)))
         for b in getattr(p.mundo, "barrios", []):
             if b["id"] in j.territorios:
@@ -205,14 +206,13 @@ class Negocios(Subsistema):
         try:
             for r in p.rv_lista()[:5]:
                 out.append(tr("Rival: {t}").format(t=p.rv_txt(r)))
-        except Exception:      # noqa: BLE001
+        except (AttributeError, KeyError, IndexError, TypeError, ValueError):
             pass
         return out
 
     def menu_como_te_ven(self):
-        from .menus import Menu, Opcion
         app = self.p.app
-        ops = [Opcion(t) for t in self.como_te_ven()] + [Opcion(tr("Volver"), lambda: app.cerrar(m))]
+        ops = [Opcion(t, ayuda=tr("Una parte de cómo te ve la gente: prestigio, fama, bandas, barrios y rivales.")) for t in self.como_te_ven()] + [Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Una parte de cómo te ve la gente: prestigio, fama, bandas, barrios y rivales."))]
         m = Menu(app, tr("Cómo te ven"), ops)
         app.abrir(m)
 
@@ -226,10 +226,8 @@ class Negocios(Subsistema):
         p = self.p
         if not activo(p) or not hasattr(p, "rv_crear"):
             return
-        from . import rivales
         if rivales.nivel(p) == "nunca" or int(f.get("lealtad", 50)) > AJ("rival_lealtad") or random.random() * 100 >= AJ("rival_pct"):
             return
-        from .gente import BANDAS
         banda = random.choice([b["nombre"] for b in BANDAS if b["nombre"] != p.j.banda_nombre] or [""])
         p.rv_crear("banda", f.get("g", "h"), "golpe", p.cm_donde() if hasattr(p, "cm_donde") else "", banda=banda, nombre=f["n"])
 

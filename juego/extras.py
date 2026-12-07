@@ -4,6 +4,7 @@ import math
 import random
 
 from . import mundo as M
+from . import banco_intereses
 from .entidades import Persona
 
 # Las aguas donde se pesca (issue 41). Un punto de pesca dice la suya en «agua»; un pez, en «aguas», dónde vive, y en
@@ -214,6 +215,6 @@ class Extras:
     def cobrar_banco(self):
         j = self.j
         if j.banco > 0:
-            interes = __import__("juego.banco_intereses", fromlist=["x"]).interes(self, j.banco, j.ciudadania)      # por tramos y con tope (banco_intereses.py, 1.8.5)
+            interes = banco_intereses.interes(self, j.banco, j.ciudadania)      # por tramos y con tope (banco_intereses.py, 1.8.5)
             if interes:
                 j.banco += interes

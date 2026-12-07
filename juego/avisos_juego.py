@@ -19,9 +19,11 @@ datos (evolucion.json, secciones avisos_juego y retos_semana) y en el editor.
 """
 import random
 
+from . import registro
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
+from .menus import EntradaTexto, Menu, Opcion
 
 AJ = Ajustes("avisos_juego", {
     "pausa_voz": 0.7, "parte_min": 3, "parte_guardar": 40, "ideas": 3, "retos": 2, "reto_dias": 7,
@@ -150,11 +152,10 @@ class Avisos(Subsistema):
                     p.decir(AJ.frase("frases_parte", texto=" ".join(lista)))
 
     def menu_parte(self):
-        from .menus import Menu, Opcion
         app = self.p.app
         st = self.j.avisos
-        ops = [Opcion(t) for t in st.parte] or [Opcion(tr("Esta noche no ha pasado nada que contar"))]
-        ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
+        ops = [Opcion(t, ayuda=tr("Una de las cosas que pasaron esta noche.")) for t in st.parte] or [Opcion(tr("Esta noche no ha pasado nada que contar"), ayuda=tr("Esta noche no ha pasado nada que contar."))]
+        ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))
         m = Menu(app, tr("Parte de la noche del día {d}").format(d=st.parte_dia) if st.parte else tr("Parte de la noche"), ops)
         app.abrir(m)
 
@@ -166,13 +167,12 @@ class Avisos(Subsistema):
         return [t for t in reversed(list(self.p.voz.historial)) if palabra in t.lower()]
 
     def menu_buscar(self):
-        from .menus import EntradaTexto, Menu, Opcion
         app = self.p.app
 
         def hecho(texto):
             hallados = self.buscar(texto)
-            ops = [Opcion(t) for t in hallados[:60]] or [Opcion(tr("Nada de lo dicho tiene «{p}»").format(p=texto))]
-            ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
+            ops = [Opcion(t, ayuda=tr("Lo que se dijo en la partida y tiene lo que buscas.")) for t in hallados[:60]] or [Opcion(tr("Nada de lo dicho tiene «{p}»").format(p=texto), ayuda=tr("No se ha dicho nada con lo que buscas. Prueba con otra palabra."))]
+            ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))
             m = Menu(app, tr("Lo dicho con «{p}»: {n}").format(p=texto, n=len(hallados)), ops, intro=tr("Lo más reciente primero"))
             app.abrir(m)
         app.abrir(EntradaTexto(app, tr("Buscar en lo que se ha dicho: escribe una palabra y pulsa Intro"), hecho))
@@ -201,7 +201,8 @@ class Avisos(Subsistema):
                 t = fn()
                 if t:
                     out.append(t)
-            except Exception:      # noqa: BLE001  (una idea que no se puede mirar no estorba)
+            except Exception:      # noqa: BLE001  (frontera: se registra y se sigue)
+                registro.excepcion("avisos", "Fallo al mirar una idea")
                 pass
 
         def pedido():

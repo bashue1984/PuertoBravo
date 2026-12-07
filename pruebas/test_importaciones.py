@@ -16,7 +16,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Contados al poner la prueba. Solo pueden bajar: si bajan, se bajan aquí también.
 TOPE_DENTRO_DE_FUNCIONES = 1556
-TOPE_DUNDER_IMPORT = 220
+TOPE_DUNDER_IMPORT = 190
 
 HOJAS = ("menus", "i18n", "registro", "rutas")
 

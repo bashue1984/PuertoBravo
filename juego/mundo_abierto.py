@@ -19,6 +19,7 @@ import time
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
+from . import menus_partidas
 
 AJ = Ajustes("mundo_abierto", {"fuera_dias_max": 3, "fuera_pct": 50, "fuera_horas_min": 48}, {
     "frases_cerrada": [tr("Aún no puedes ir a {mapa}: {falta}.")],
@@ -133,7 +134,6 @@ class MundoAbierto(Subsistema):
         self._t_guardar -= dt
         if self._t_guardar <= 0 and p.app.pila and p.app.pila[-1] is p:
             self._t_guardar = seg
-            from . import menus_partidas
             menus_partidas.autoguardar(p)
 
     # ------------------------------------------------------------------ mientras no estabas

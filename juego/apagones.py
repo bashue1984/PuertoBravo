@@ -65,7 +65,7 @@ class Apagones(Subsistema):
         if b is None and getattr(l, "mapa", None) == getattr(self.p.mundo, "id", None):
             try:
                 b = self.p.mundo.barrio(l.x, l.y)["id"]
-            except Exception:      # noqa: BLE001
+            except (AttributeError, KeyError, IndexError, TypeError, ValueError):
                 b = None
         return b
 
@@ -76,7 +76,7 @@ class Apagones(Subsistema):
         st = self.j.apagones
         try:
             return next((b["nombre"] for b in self.p.mundo.barrios if b["id"] == st.barrio), st.barrio)
-        except Exception:      # noqa: BLE001
+        except (AttributeError, KeyError, IndexError, TypeError, ValueError):
             return st.barrio
 
     # ------------------------------------------------------------------ cada día
@@ -117,7 +117,7 @@ class Apagones(Subsistema):
         if st.dicho == 1 and p.mundo.id == st.mapa and p.j.veh is None:
             try:
                 b = p.mundo.barrio(*p.pos())["id"]
-            except Exception:      # noqa: BLE001
+            except (AttributeError, KeyError, IndexError, TypeError, ValueError):
                 return
             if b != self._barrio_visto:
                 self._barrio_visto = b
@@ -134,7 +134,7 @@ class Apagones(Subsistema):
         if _cfg(p, "negocios_mundo", True) and hasattr(p, "mc_factor"):
             try:
                 gente = float(p.mc_factor("peatones"))
-            except Exception:      # noqa: BLE001
+            except (AttributeError, KeyError, IndexError, TypeError, ValueError):
                 gente = 1.0
             f = 1.0 + (gente - 1.0) * AJ("sensibilidad") / 100.0
             f = max(AJ("factor_min") / 100.0, min(AJ("factor_max") / 100.0, f))

@@ -81,6 +81,11 @@ def de_los_datos():
                 if isinstance(pf, dict) and isinstance(pf.get("oficio"), str) and pf["oficio"].strip():
                     r.setdefault(pf["oficio"], []).append(rel)
 
+        if os.path.basename(f) == "ocio.json" and isinstance(d, dict):     # las presas de caza: una palabra en minúscula, como un
+            for pr in d.get("presas_caza", []):                              # identificador, pero se lee («En temporada: conejo, perdiz.»)
+                if isinstance(pr, dict) and isinstance(pr.get("nombre"), str) and pr["nombre"].strip():
+                    r.setdefault(pr["nombre"], []).append(rel)
+
         def puestos(o):                                                  # los puestos de las carreras: «gerente», «operari[o|a]»
             if isinstance(o, dict):
                 for k, v in o.items():

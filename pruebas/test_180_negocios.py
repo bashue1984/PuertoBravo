@@ -332,6 +332,7 @@ def test_el_contrabando_por_aire_y_el_radar(robot, monkeypatch):
 # ------------------------------------------------------------------ el taller de armas
 def test_el_taller_de_armas(robot, monkeypatch):
     p = _partida(robot)
+    p.cfg["taller_armas_modelos"] = "antes"                     # el taller de antes, sin modelos ni cola (taller_modelos.py, 1.8.5)
     j = p.j
     l = p.lugares["taller_armas"]
     p.imp_comprar(l)

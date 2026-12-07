@@ -367,6 +367,7 @@ def solo_sin_conexion(datos, clave):
 def cargar_datos(con_mods=True, traducir=True):
     """Lee datos/*.json y fusiona encima cualquier JSON de la carpeta mods. Con traducir, los textos quedan en el idioma
     del juego (los datos se escriben en español); el editor y lo que se manda al servidor los quieren tal cual."""
+    from . import VERSION, mundo_abierto      # la ficha de los mods (1.8.5); mundo_abierto acaba importando este módulo
     d = {}
     d["ciudad"] = _leer_json(os.path.join(rutas.DATOS, "ciudad.json"))
     arm = _leer_json(os.path.join(rutas.DATOS, "armas.json"))
@@ -770,8 +771,8 @@ def cargar_datos(con_mods=True, traducir=True):
             except (OSError, ValueError) as e:
                 d["errores_mods"].append(f"{nombre}: {e}")
                 continue
-            problema = problema_de_forma(mod, nombre, secciones_mod) or __import__("juego.mundo_abierto", fromlist=["x"]).problema_mod(
-                mod, nombre, nombres, __import__("juego").VERSION)       # la forma (issue 122, B8g) y su ficha: requiere, incompatible, juego_min (1.8.5)
+            problema = problema_de_forma(mod, nombre, secciones_mod) or mundo_abierto.problema_mod(
+                mod, nombre, nombres, VERSION)       # la forma (issue 122, B8g) y su ficha: requiere, incompatible, juego_min (1.8.5)
             if problema:
                 d["errores_mods"].append(problema)
                 continue

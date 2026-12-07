@@ -18,6 +18,7 @@ import random
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
+from .menus import Opcion
 
 AJ = Ajustes("desgaste", {
     "por_disparo_suave": 0.15, "por_disparo_realista": 0.4, "aviso": 30, "punteria_sucia": 0.12, "limpiar_precio": 30,
@@ -158,7 +159,6 @@ class Desgaste(Subsistema):
             p.cambiar_animo(-AJ("averia_local_animo"))
 
     def opciones_lugar(self, l):
-        from .menus import Opcion
         p = self.p
         if getattr(l, "tipo", "") == "armeria":
             return self.opciones_limpiar(Opcion, True)            # en una armería, pagando

@@ -17,6 +17,7 @@ import random
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
+from .menus import Opcion
 
 AJ = Ajustes("mascotas_mas", {
     "enferma_pct": 2, "enferma_vacunado_pct": 0.5, "vacuna_dias": 60, "vacuna_precio": 60, "veterinario_precio": 90, "vigila_metros": 15,
@@ -157,11 +158,10 @@ class Mascotas(Subsistema):
         estado = tr("con hambre") if int(g.get("hambre", 0)) >= 50 else tr("bien")
         return [Opcion(tr("{n}, tu gato: {e}, cariño {v} de 100").format(n=g["nombre"], e=estado, v=g.get("vinculo", 0)),
                        ayuda=tr("Dale de comer cada día y hazle caso: así te recibe al llegar y te sube el ánimo.")),
-                Opcion(tr("Acariciar a {n}").format(n=g["nombre"]), caricia), Opcion(tr("Dar de comer a {n}").format(n=g["nombre"]), comida)]
+                Opcion(tr("Acariciar a {n}").format(n=g["nombre"]), caricia, ayuda=tr("Le das cariño a tu mascota: se pone contenta y te hace más caso.")), Opcion(tr("Dar de comer a {n}").format(n=g["nombre"]), comida, ayuda=tr("Le das de comer a tu mascota."))]
 
     def opciones_lugar(self, l):
         """En tu casa: tu gato, que sale a recibirte una vez al día (golpes_oficios.con_lugar)."""
-        from .menus import Opcion
         p = self.p
         if getattr(l, "tipo", "") != "casa" or getattr(l, "id", None) not in p.j.propiedades or not self.j.mascotas_mas.gato:
             return []

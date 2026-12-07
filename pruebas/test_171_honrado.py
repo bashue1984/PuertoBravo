@@ -29,7 +29,8 @@ def _empezar(robot, nivel="suave", **opciones):
     p = robot.nueva_partida()
     valores = dict(sucesos=False, patrullas_calle=False, ambulancias=False, charla_peatones="nada", consecuencias=nivel, impuestos_facturas=True, antecedentes=True,
                    pareja_familiar=True, reconquista="apagado", oficio_policia=True,
-                   negocios_mundo=False, apagones=False, retos_semana=False, intereses_banco="generosos")     # las cuentas de siempre (1.8.5)
+                   negocios_mundo=False, apagones=False, retos_semana=False, intereses_banco="generosos",
+                   negocios_vida=False, averias_locales=False, desgaste_armas="no", mercado_vivo=False)     # las cuentas de siempre (1.8.5)
     valores.update(opciones)
     for k, v in valores.items():
         p.cfg[k] = v
