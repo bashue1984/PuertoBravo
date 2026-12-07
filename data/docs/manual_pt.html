@@ -224,6 +224,7 @@ li { margin-bottom: .3em; }
 <li>A pé. <kbd>Esquerda Shift com as teclas de seta</kbd>: correr. A tecla Shift direita não faz você correr nem alternar entre caminhar e correr. Combinações, como Shift N, funcionam com qualquer um deles e não alteram o ritmo.</li>
 <li>A pé. <kbd>X</kbd>: agache-se ou levante-se. Ao agachar você é menos atingido, mas se move mais devagar.</li>
 <li>A pé. <kbd>Shift X</kbd>: proteja-se atrás de uma parede ou de um veículo estacionado, ou deixe-o. Na cobertura você é atingido muito menos; se você se mover, você sai da cobertura.</li>
+<li>A pé. <kbd>Backspace</kbd>: tempo lento: tudo fica mais lento enquanto você ainda tem concentração. Outra pressão desliga.</li>
 </ul>
 <h3>Conduzir e veículos</h3>
 <p>Subir e descer, acelerar e travar, a condução assistida ou livre, a velocidade fixa, o nitro, a sirene, as janelas, o motor e o rádio.</p>
@@ -234,11 +235,14 @@ li { margin-bottom: .3em; }
 <li>A qualquer hora. <kbd>F2</kbd>: alterna entre direção assistida e livre.</li>
 <li>Dirigindo. <kbd>Seta para cima</kbd>: acelerar.</li>
 <li>Dirigindo. <kbd>Seta para baixo</kbd>: frear e, uma vez parado, inverter.</li>
+<li>Dirigindo. <kbd>Espaço</kbd>: freio de mão.</li>
 <li>Dirigindo. <kbd>Setas esquerda e direita</kbd>: na direção assistida sinalizam: o carro virará sozinho no próximo cruzamento. Na condução livre eles giram o volante.</li>
 <li>Dirigindo. <kbd>A e D</kbd>: na direção assistida, segure-os para mudar de faixa: A pega a faixa oposta para ultrapassar e D puxa você para o meio-fio. Pilotando um helicóptero ou avião leve, em voo real, D sobe e A desce.</li>
 <li>Dirigindo. <kbd>U</kbd>: Retorno, com o carro quase parado. Com o piloto automático GPS, ele faz isso sozinho quando o destino está atrás de você.</li>
 <li>Dirigindo. <kbd>E</kbd>: em condução livre, endireita o carro em direção ao ponto cardeal mais próximo.</li>
 <li>Dirigindo. <kbd>W</kbd>: velocidade atual; voando, também a altura.</li>
+<li>Dirigindo. <kbd>End</kbd>: na direção assistida, deixa o carro na velocidade em que você está, sem segurar a seta para cima; outro toque a solta, e frear também. Shift End a fixa no limite da cidade.</li>
+<li>Dirigindo. <kbd>Shift End</kbd>: na direção assistida, fixa a velocidade no limite da cidade.</li>
 <li>Dirigindo. <kbd>Shift seta para cima e Shift seta para baixo</kbd>: com a velocidade fixa, sobem ou baixam de dez em dez quilômetros por hora.</li>
 <li>Dirigindo. <kbd>S</kbd>: nitro, se o seu veículo tiver: um impulso curto, com seu som, que gasta uma carga. As cargas são instaladas e recarregadas numa oficina.</li>
 <li>Dirigindo. <kbd>Shift S</kbd>: voando a boa altura em um helicóptero ou uma avioneta, e com um paraquedas comprado, saltar: é preciso pressioná-la duas vezes, porque a aeronave se perde. Também é a saída de uma aeronave em apuros.</li>
@@ -262,6 +266,7 @@ li { margin-bottom: .3em; }
 <li>A qualquer hora. <kbd>K</kbd>: para onde você está olhando ou dirigindo, e toca um tom do norte para orientá-lo.</li>
 <li>A qualquer hora. <kbd>Shift K</kbd>: o que você tem nos quatro lados: o mais importante à frente, à direita, atrás e à esquerda, com a distância, e um toque de cada lado. À frente é para onde você caminha ou dirige. Em Opções, Orientação e alertas, você escolhe se vai um a um ou numa frase.</li>
 <li>A qualquer hora. <kbd>F9</kbd>: explorador de mapas: move-se pela cidade com um cursor, interseção por interseção, sem mover o personagem. Tab indica os locais próximos ao cursor e Enter define o destino.</li>
+<li>A qualquer hora. <kbd>Tab e Shift Tab</kbd>: radar: varre o que está ao seu redor, do mais próximo ao mais distante.</li>
 <li>A qualquer hora. <kbd>F6</kbd>: muda o filtro do radar: tudo, lugares, veículos, pessoas, objetos ou seus marcadores.</li>
 <li>A pé. <kbd>W, A, S e D</kbd>: scanner direcional: diz o que está à frente, à esquerda, atrás e à direita, e a que distância está a parede.</li>
 </ul>
@@ -276,6 +281,8 @@ li { margin-bottom: .3em; }
 <li>A qualquer hora. <kbd>G</kbd>: repete a instrução GPS. Numa missão, sem destino definido, define novamente o que a missão pede; sem missão, ele recupera o último destino que você removeu.</li>
 <li>A qualquer hora. <kbd>Shift G</kbd>: remove o destino GPS. Se você estava em um desvio, o GPS volta ao que você tinha; outra pressão remove isso também.</li>
 <li>A qualquer hora. <kbd>Ctrl G</kbd>: recupera o último destino ou desvio removido com Shift G, sem ter que procurá-lo novamente. Se você está indo agora para outro lugar, isso entra como um desvio.</li>
+<li>A qualquer hora. <kbd>Page Up e Page Down</kbd>: volte às mensagens anteriores. O período repete o último.</li>
+<li>A qualquer hora. <kbd>Shift Page Up e Shift Page Down</kbd>: revisam só as mensagens dos outros jogadores e do servidor, separadas de todo o resto: o chat, os avisos e quem entra e sai. Shift e o ponto dizem a última. Também funcionam dentro dos menus.</li>
 <li>A qualquer hora. <kbd>F4</kbd>: liga ou desliga o farol sonoro do GPS.</li>
 <li>A pé. <kbd>Y</kbd>: se você tem um cachorro, peça para ele farejar o objeto mais próximo.</li>
 <li>A pé. <kbd>Shift Y</kbd>: o cardápio do seu cachorro: como é, acaricie, alimente, mande para casa ou ligue.</li>
@@ -286,16 +293,15 @@ li { margin-bottom: .3em; }
 <h3>Armas e combate</h3>
 <p>Atacar, travar a mira no inimigo, recarregar, trocar de arma, guardá-la, curar-se, gritar e assaltar.</p>
 <ul>
-<li>A qualquer hora. <kbd>Tab e Shift Tab</kbd>: radar: varre o que está ao seu redor, do mais próximo ao mais distante.</li>
 <li>A qualquer hora. <kbd>Q</kbd>: trava no inimigo mais próximo; pressione-o novamente para passar para o próximo. Shift Q trava em qualquer um.</li>
+<li>A qualquer hora. <kbd>Home</kbd>: como está o inimigo travado: intacto, atingido, muito ferido, prestes a cair ou fugindo, e a quantos metros está.</li>
 <li>A qualquer hora. <kbd>Números 1 a 9</kbd>: escolha uma arma. A vírgula vai para o próximo e Shift vírgula vai para a anterior.</li>
 <li>A qualquer hora. <kbd>0</kbd>: guarda a arma que você tem na mão e fica com os punhos, sem perdê-la: assim ninguém pergunta por ela quando você conversa. Outra pressão a saca de novo.</li>
 <li>A qualquer hora. <kbd>I</kbd>: abre a lista de suas armas para que você possa escolher uma.</li>
 <li>A qualquer hora. <kbd>Z</kbd>: usa um kit de primeiros socorros. Com a sua saúde no máximo, cura um dos seus que estiver ao seu lado.</li>
 <li>A qualquer hora. <kbd>Shift H</kbd>: rendição: com a polícia atrás de você e um policial por perto, você levanta as mãos. Os policiais param de atirar e vêm prender você; não se mova ou ataque. Quanto maior o nível de procurado, maior será a multa e mais horas na cela, sendo que no nível mais alto você perde todas as suas armas. Outra pressão abaixa suas mãos.</li>
-<li>A qualquer hora. <kbd>Page Up e Page Down</kbd>: volte às mensagens anteriores. O período repete o último.</li>
 <li>A qualquer hora. <kbd>Ctrl Page Up e Ctrl Page Down</kbd>: vá para a primeira mensagem da história e para a última. Em Opções, Voz, você escolhe se cada nova mensagem leva você até o final.</li>
-<li>A qualquer hora. <kbd>Shift Page Up e Shift Page Down</kbd>: revisam só as mensagens dos outros jogadores e do servidor, separadas de todo o resto: o chat, os avisos e quem entra e sai. Shift e o ponto dizem a última. Também funcionam dentro dos menus.</li>
+<li>A pé. <kbd>Espaço</kbd>: atacar ou atirar. Com armas automáticas, mantenha pressionada; ou, com o disparo automático com um toque em Opções, um toque começa a rajada e outro a para.</li>
 <li>A pé. <kbd>R</kbd>: recarregar.</li>
 <li>A pé. <kbd>Shift R</kbd>: o reprodutor de música com fones de ouvido, se você comprou: ele liga e muda de estação, para que você possa ouvir o rádio e sua música a pé. Uma das estações está desligada.</li>
 <li>A pé. <kbd>H</kbd>: gritar para espantar os pedestres. De serviço como policial, ordena que os suspeitos parem, e o motorista imprudente se estiver devagar ou parado; e também a quem você procura por uma recompensa.</li>
@@ -311,6 +317,7 @@ li { margin-bottom: .3em; }
 <li>A qualquer hora. <kbd>Ctrl F10</kbd>: em um servidor com canais de roleplay, descreva o que seu personagem faz: você digita “abre a porta” e quem está próximo ouve seu nome e “abre a porta”.</li>
 <li>A qualquer hora. <kbd>M</kbd>: abre o telefone: missões, lugares, explorador de mapas, favoritos, serviços, habilidades, conquistas, propriedades e estatísticas. Vida, reputação e consequências é onde você descobre como a cidade te vê, como a rua te vê e o que você ganha ou perde com isso, com seu histórico, seu contrato, seus estudos, seus negócios e o que vai ser cobrado de você.</li>
 <li>A qualquer hora. <kbd>Shift M</kbd>: abre o notebook, se você tiver um: os mesmos aplicativos do celular, cada um no aparelho que você escolher em «Aplicativos dos seus aparelhos». Gasta bateria e carrega em casa ou num lugar com tomada. Ao volante com o veículo andando ou correndo, não; andando, você para. Compra-se em algumas lojas e bazares.</li>
+<li>A qualquer hora. <kbd>Enter</kbd>: interagir: entre em um lugar, inicie uma missão, pegue um objeto ou converse.</li>
 <li>A qualquer hora. <kbd>F5</kbd>: salvamento rápido, missões externas.</li>
 <li>A pé. <kbd>J</kbd>: falar com a pessoa que estiver ao seu lado. Cada uma tem seu nome, sua profissão e seu caráter: você pode cumprimentar, perguntar por um lugar, convidar para um café, fazer amigos ou escrever o que quiser dizer. Se ao seu lado só estiverem os seus, sua gangue, seus guarda-costas ou quem acompanha você, abre o mesmo que Shift J; se quem está ao lado não quiser falar, diz por quê.</li>
 <li>A pé. <kbd>Shift J</kbd>: falar com quem está com você e dar ordens aos seus, também a pé: com quem acompanha você da vida social, a conversa de sempre; com sua gangue e seus guarda-costas, dar cobertura, atirar nos inimigos, não atirar, esperar onde estão e voltar com você, ou atirar também na polícia. Jogando com amigos ou num servidor, se ninguém seu estiver com você, diz como está vestido o jogador mais próximo e seu perfil, se o tiver escrito; com os seus, está no mesmo menu.</li>
@@ -320,26 +327,19 @@ li { margin-bottom: .3em; }
 <h3>Ajuda, pausa e som</h3>
 <p>A pausa, esta ajuda, aprender as teclas, pergunta ao jogo, o volume da música e a marca no registro.</p>
 <ul>
+<li>A qualquer hora. <kbd>F1</kbd>: esta ajuda.</li>
+<li>A qualquer hora. <kbd>Ctrl F1</kbd>: modo para aprender as teclas: cada tecla que você pressionar diz o que faz aqui, a pé ou ao volante, sem fazer, com as suas teclas alteradas. Escape ou Ctrl F1 sai.</li>
+<li>A qualquer hora. <kbd>Shift F1</kbd>: pergunte ao jogo: você escreve o que quer saber e ele te diz, buscando na ajuda.</li>
 <li>A qualquer hora. <kbd>F7 e F8</kbd>: abaixe e aumente o volume da música.</li>
 <li>A qualquer hora. <kbd>Control F7 e Control F8</kbd>: calam a música e o ambiente por um tempo, para ouvir bem uma conversa, e os trazem de volta.</li>
+<li>A qualquer hora. <kbd>F12</kbd>: coloca um marcador no log da sessão. Pressione quando notar algo estranho: assim, quem revisar o log saberá quando isso aconteceu.</li>
+<li>A qualquer hora. <kbd>Escape</kbd>: menu de pausa.</li>
 </ul>
 <h3>Situações especiais: voar, o mar, as rampas e o paraquedas</h3>
 <p>O que se faz de forma diferente num helicóptero ou numa avioneta, num barco, nas rampas, com a travagem automática e em queda livre.</p>
 <ul>
-<li>A qualquer hora. <kbd>Enter</kbd>: interagir: entre em um lugar, inicie uma missão, pegue um objeto ou converse.</li>
-<li>A qualquer hora. <kbd>Home</kbd>: como está o inimigo travado: intacto, atingido, muito ferido, prestes a cair ou fugindo, e a quantos metros está.</li>
-<li>A qualquer hora. <kbd>F1</kbd>: esta ajuda.</li>
-<li>A qualquer hora. <kbd>Ctrl F1</kbd>: modo para aprender as teclas: cada tecla que você pressionar diz o que faz aqui, a pé ou ao volante, sem fazer, com as suas teclas alteradas. Escape ou Ctrl F1 sai.</li>
-<li>A qualquer hora. <kbd>Shift F1</kbd>: pergunte ao jogo: você escreve o que quer saber e ele te diz, buscando na ajuda.</li>
-<li>A qualquer hora. <kbd>F12</kbd>: coloca um marcador no log da sessão. Pressione quando notar algo estranho: assim, quem revisar o log saberá quando isso aconteceu.</li>
-<li>A qualquer hora. <kbd>Escape</kbd>: menu de pausa.</li>
-<li>A pé. <kbd>Espaço</kbd>: atacar ou atirar. Com armas automáticas, mantenha pressionada; ou, com o disparo automático com um toque em Opções, um toque começa a rajada e outro a para.</li>
-<li>A pé. <kbd>Backspace</kbd>: tempo lento: tudo fica mais lento enquanto você ainda tem concentração. Outra pressão desliga.</li>
 <li>A pé. <kbd>Em queda livre</kbd>: com o paraquedas, depois de saltar de uma aeronave ou do alto de um ponto de salto: a tecla S, Enter ou Espaço o abrem; se não, ele abre sozinho, mais abaixo, com um pouso duro. Aberto, esquerda e direita viram, seta para cima avança mais e seta para baixo freia: frear ao chegar ao chão é pousar com suavidade. A tecla W diz a altura e onde está o alvo, que o GPS marca.</li>
-<li>Dirigindo. <kbd>Espaço</kbd>: freio de mão.</li>
 <li>Dirigindo. <kbd>Frenagem automática</kbd>: na direção assistida, o carro freia sozinho se houver um veículo à frente na sua faixa. Está desativado em Opções.</li>
-<li>Dirigindo. <kbd>End</kbd>: na direção assistida, deixa o carro na velocidade em que você está, sem segurar a seta para cima; outro toque a solta, e frear também. Shift End a fixa no limite da cidade.</li>
-<li>Dirigindo. <kbd>Shift End</kbd>: na direção assistida, fixa a velocidade no limite da cidade.</li>
 <li>Dirigindo. <kbd>Rampas</kbd>: há rampas escondidas pelos mapas. Ao se aproximar bem alinhad[o|a], o jogo diz a quantos metros ela está e a que velocidade é preciso ir, e um toque metálico se repete, mais agudo quando você já está nessa velocidade. Entre reto e caia na pista para que o salto conte como limpo. Os que você já fez estão no telefone, em Acrobacias, medalhas e mergulho.</li>
 <li>Dirigindo. <kbd>Helicóptero</kbd>: e aviões leves: voam sobre prédios e trânsito e são pilotados manualmente, como um barco. No voo real, a seta para cima decola, D sobe, A desce e uma nota indica a altitude; para pousar, freie e pressione F. Ao chegar na periferia da cidade, ou com Enter em um heliporto ou aeroporto, você escolhe um destino e faz a travessia: ali as setas controlam o rumo e a altitude, Tab é o piloto automático, Enter diz como está o voo, N acelera e F1 explica. Com o voo real desativado em Opções, você voa sempre na mesma altura e Enter em um heliporto leva você em um salto.</li>
 <li>Dirigindo. <kbd>No mar</kbd>: os barcos são sempre dirigidos manualmente: à esquerda e à direita giram o leme e o rumo é anunciado. Enter junto a um cais serve para atracar.</li>

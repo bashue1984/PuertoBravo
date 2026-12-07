@@ -20,7 +20,7 @@ import re
 import pygame
 
 from .i18n import tr
-from . import ayuda, teclado
+from . import ayuda, i18n, teclado
 from . import mando as mando_
 from .menus import Menu, Opcion
 
@@ -55,19 +55,31 @@ def _solo():
     return tr("Solo informa: Intro lo vuelve a leer. Las teclas se cambian en Opciones, Teclas y mando.")
 
 
+_FIJAS = {"f1": _K.K_F1, "f12": _K.K_F12, "escape": _K.K_ESCAPE, "esc": _K.K_ESCAPE, "intro": _K.K_RETURN, "enter": _K.K_RETURN,
+          "control": _K.K_LCTRL, "ctrl": _K.K_LCTRL, "home": _K.K_HOME, "end": _K.K_END, "space": _K.K_SPACE, "tab": _K.K_TAB,
+          "backspace": _K.K_BACKSPACE}
+
+
+def _codigo(etiqueta):
+    """La tecla que nombra una etiqueta, también las que no se pueden cambiar (F1, F12, Escape, Intro, Control) y los
+    nombres en inglés que usan algunas traducciones («Home 键»)."""
+    e = etiqueta.strip().lower()
+    for fin in ("键", "鍵", " key"):
+        e = e[:-len(fin)].strip() if e.endswith(fin) else e
+    return _FIJAS.get(e) or teclado._codigo(e)
+
+
 def _clave(etiqueta):
     """La tecla por la que se clasifica una línea de la ayuda: la que nombra, o la principal de una combinación
     («Mayúsculas R», la R; «Flechas», las flechas). None si no nombra ninguna conocida."""
-    k = teclado._codigo(etiqueta)
+    k = _codigo(etiqueta)
     if k is not None:
         return k
     trozos = [t for t in re.split(r"[\s,+/]+", etiqueta.strip()) if t]
-    if any(t.lower().startswith(("flecha", "arrow", "strzał", "seta", "mũi", "стрел", "方向")) for t in trozos):
+    if any(t.lower().startswith(("flecha", "arrow", "strzał", "seta", "mũi", "стрел")) for t in trozos) or "方向" in etiqueta:
         return pygame.K_UP
-    if any(t.lower() in ("control", "ctrl", "kontrol") for t in trozos) and len(trozos) == 1:
-        return pygame.K_LCTRL
     for t in reversed(trozos):
-        k = teclado._codigo(t)
+        k = _codigo(t)
         if k is not None:
             return k
     return None
@@ -78,10 +90,16 @@ def lineas(cfg, grupos):
     out = []
     for g in grupos:
         for tecla, que in ayuda.TECLAS[g]:
-            k = teclado._codigo(tecla)
+            k = _codigo(tecla)
+            if k is None:                                # «Mayúsculas T» traducida: se clasifica por la etiqueta en español,
+                orig = i18n.original(tecla)              # igual en todos los idiomas
+                k = _codigo(orig)
+                clave = k if k is not None else _clave(orig)
+            else:
+                clave = k
             if k is not None and teclado.tecla_de(cfg, k) != k:
                 tecla = teclado.nombre(teclado.tecla_de(cfg, k)).capitalize()        # la ayuda dice la tecla que has puesto tú
-            out.append((k if k is not None else _clave(tecla), g, f"{TITULOS[g]}. {tecla}: {que}."))
+            out.append((clave, g, f"{TITULOS[g]}. {tecla}: {que}."))
     return out
 
 
