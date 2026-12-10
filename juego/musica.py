@@ -5,6 +5,7 @@ Además, cualquier archivo de audio que el jugador deje en la carpeta
 radio_usuario se convierte en la emisora «Mi música».
 """
 from .i18n import tr
+from . import registro
 import math
 import os
 import random
@@ -670,6 +671,7 @@ class Radio:
                 except Exception:
                     self._carga_activa = self.pendiente = False
                     self._por_cargar = None
+                    registro.excepcion("musica", "No se pudo iniciar la carga de radio")
                     raise
 
     def _iniciar_lector(self, funcion, atributo):
@@ -683,6 +685,7 @@ class Radio:
         except Exception:
             self._trabajadores.discard(hilo)
             setattr(self, atributo, None)
+            registro.excepcion("musica", "No se pudo iniciar el lector de audio")
             raise
 
     def _vigente(self, pedido):
@@ -807,6 +810,7 @@ class Radio:
                 self._iniciar_lector(leer, "_lector")
             except Exception:
                 self._leyendo = False
+                registro.excepcion("musica", "No se pudo iniciar el siguiente tramo de radio")
                 raise
 
     def _tocar(self, datos, bucle, tras=None):

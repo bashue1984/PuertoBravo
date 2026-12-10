@@ -127,8 +127,9 @@ def guardar_vehiculo(v, d, movimiento=False):
             if k in ("litros","queroseno","km"):
                 d[k] = estado[k]
     for k in BOOLEANOS + ("_rv_prestamo_ocupado", "agresor", "provocado"):
-        if hasattr(v, k):
-            estado[k] = bool(getattr(v, k))
+        # El cargador nativo materializa estos tres falsos incluso en un coche nuevo.
+        if k in ("pinchada", "pinchos", "revision_debida") or hasattr(v, k):
+            estado[k] = bool(getattr(v, k, False))
     for k in ("_rv_id", "_rv_servicio", "_rv_prestamo_ia"):
         valor = getattr(v, k, None)
         if isinstance(valor, str):
@@ -506,16 +507,40 @@ def rail_rodar(p,t,metros):
         r["asistencia"] = max(r["asistencia"],60.)
 
 
+def _rieles_pendientes(p):
+    if getattr(p, "_rv_rieles_mapa", None) != p.mundo.id:
+        return {}
+    return getattr(p, "_rv_rieles_pendientes", {})
+
+
 def _guardar_rieles(p):
-    return {str(t.get("numero",0)):copy.deepcopy(t.get("realismo",{})) for t in getattr(p,"tranvias",[])} | {
-        "tren":copy.deepcopy((getattr(p,"tren",None) or {}).get("realismo",{}))}
+    # El transporte se crea al primer paso: guardar antes no debe perder su desgaste.
+    estados = copy.deepcopy(_rieles_pendientes(p))
+    if getattr(p, "_transporte_mapa", None) == p.mundo.id:
+        estados.update({str(t.get("numero", 0)): copy.deepcopy(t.get("realismo", {}))
+                        for t in getattr(p, "tranvias", [])})
+    if getattr(p, "tren", None) is not None:
+        estados["tren"] = copy.deepcopy(p.tren.get("realismo", {}))
+    estados.setdefault("tren", {})
+    return estados
 
 
-def _cargar_rieles(p,d):
-    if not isinstance(d,dict):
+def restaurar_rieles(p):
+    """El dueño del transporte llama al crear cada actor; cada ficha se consume una vez."""
+    if not local(p):
         return
-    for t in getattr(p,"tranvias",[]):
-        if d.get(str(t.get("numero",0))):
-            t["realismo"] = copy.deepcopy(d[str(t.get("numero",0))])
-    if getattr(p,"tren",None) is not None and d.get("tren"):
-        p.tren["realismo"] = copy.deepcopy(d["tren"])
+    pendientes = _rieles_pendientes(p)
+    actores = list(getattr(p, "tranvias", [])) if getattr(p, "_transporte_mapa", None) == p.mundo.id else []
+    filas = [(str(t.get("numero", 0)), t) for t in actores]
+    if getattr(p, "tren", None) is not None:
+        filas.append(("tren", p.tren))
+    for clave, actor in filas:
+        estado = pendientes.pop(clave, None)
+        if isinstance(estado, dict) and estado:
+            actor["realismo"] = copy.deepcopy(estado)
+
+
+def _cargar_rieles(p, d):
+    p._rv_rieles_mapa = p.mundo.id
+    p._rv_rieles_pendientes = copy.deepcopy(d) if isinstance(d, dict) else {}
+    restaurar_rieles(p)

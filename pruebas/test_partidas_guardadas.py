@@ -15,7 +15,7 @@ import os
 import pygame
 import pytest
 
-from juego import menus_partidas as MP
+from juego import cifrado, menus_partidas as MP
 from juego.partida import FORMATO, migrar
 
 CARPETA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "partidas_antiguas")
@@ -31,9 +31,8 @@ def _antigua(nombre):
 def _a_la_ranura(d, ranura="1"):
     """Pone una partida en una ranura como estaría en disco, para cargarla por el camino del menú Cargar partida."""
     ruta = MP._archivo(ranura)
-    os.makedirs(os.path.dirname(ruta), exist_ok=True)
-    with open(ruta, "w", encoding="utf-8") as f:
-        json.dump(d, f, ensure_ascii=False)
+    cifrado.escribir_json(ruta, d)
+    assert cifrado.leer_json(ruta) == d
 
 
 def _sin_guardado(d):

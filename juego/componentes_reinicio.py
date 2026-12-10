@@ -231,14 +231,24 @@ def _plan(p):
     return raiz, p, d
 
 
-def _archivos(d, carpeta):
-    filas, permitidos, nombres, ids = [], set(), {}, set()
+def _filas_plan(d):
+    """Autoridad del plan, separada de los bytes descargados que pueden dañarse."""
+    filas, ids = [], set()
     for i, row in enumerate(d["componentes"]):
+        if not isinstance(row, dict):
+            raise ValueError("Fila de componente no válida")
         c = _reconstruir(row["firma"])
         if c.id in ids or row["archivo"] != f"{i}.zip":
             raise ValueError("Componente cambiado")
         ids.add(c.id)
-        arc = _segura(carpeta / row["archivo"])
+        filas.append((c, row["archivo"]))
+    return filas
+
+
+def _archivos(d, carpeta):
+    filas, permitidos, nombres = [], set(), {}
+    for c, nombre in _filas_plan(d):
+        arc = _segura(carpeta / nombre)
         if _sha(arc) != c.sha256 or _stat(arc).st_size != c.tamano:
             raise ValueError("Componente cambiado")
         with zipfile.ZipFile(_fs(arc)) as z:
@@ -377,6 +387,27 @@ def _restaurar(raiz, backup, intentados, originales, salidas):
         raise ValueError("Restauración incompleta")
 
 
+def _recuperar_fallo(raiz, plan, d, intentados, originales, salidas, backup, error, usable):
+    """Siempre deja el resultado; los errores inesperados conservan su traza al propagarse."""
+    d.update(estado="fallo", error=f"{type(error).__name__}: {error}"[:1000])
+    recuperado = not intentados and usable
+    try:
+        if intentados:
+            _restaurar(raiz, backup, intentados, originales, salidas)
+            recuperado = True
+    except (OSError, ValueError) as recuperacion:
+        d["error_recuperacion"] = f"{type(recuperacion).__name__}: {recuperacion}"[:1000]
+    finally:
+        if intentados and not recuperado:
+            d["estado"] = "restauracion_incompleta"
+            if "error_recuperacion" not in d:
+                recuperacion = sys.exception()
+                d["error_recuperacion"] = f"{type(recuperacion).__name__}: {recuperacion}"[:1000]
+        d["utilizable"] = recuperado
+        _json(plan, d)
+    return recuperado
+
+
 def _transaccion(plan, esperar):
     raiz, plan, d = _plan(plan)
     with _cerrojo(raiz) as adquirido:
@@ -401,8 +432,10 @@ def _transaccion(plan, esperar):
             _json(plan, d)
             return False, False
         intentados, originales, salidas, backup = [], {}, {}, None
-        usable = True
+        usable, terminado, error = False, False, None
         try:
+            _filas_plan(d)
+            usable = True  # El plan firmado es válido; preparar solo escribe en su copia privada.
             d["estado"] = "preparando"
             _json(plan, d)
             shadow, backup, originales, salidas, cambios = _salidas(raiz, plan, d)
@@ -423,19 +456,17 @@ def _transaccion(plan, esperar):
                 raise ValueError("La comprobación de la instalación no coincide")
             d.update(estado="terminado", utilizable=True)
             _json(plan, d)
+            terminado = True
             return True, True
-        except Exception as e:
-            d.update(estado="fallo", error=f"{type(e).__name__}: {e}"[:1000])
-            if intentados:
-                try:
-                    _restaurar(raiz, backup, intentados, originales, salidas)
-                    usable = True
-                except Exception as recuperacion:
-                    usable = False
-                    d.update(estado="restauracion_incompleta", error_recuperacion=f"{type(recuperacion).__name__}: {recuperacion}"[:1000])
-            d["utilizable"] = usable
-            _json(plan, d)
-            return False, usable
+        except (A.ErrorActualizacion, OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile) as esperado:
+            error = esperado
+        finally:
+            if not terminado:
+                # Incluso un fallo de programación restaura lo intentado antes de propagarse.
+                # No se inicia registro aquí: el trabajador aún no pasó por main.registro.iniciar.
+                usable = _recuperar_fallo(raiz, plan, d, intentados, originales, salidas, backup,
+                                         error if error is not None else sys.exception(), usable)
+        return False, usable
 
 
 def aplicar(plan, esperar=None):
@@ -467,7 +498,8 @@ def entrada(plan):
     # Debe entrar antes de importar el motor de voz o el mezclador.
     comprobado = None
     try:
-        raiz, plan, _ = _plan(plan)
+        raiz, plan, d = _plan(plan)
+        _filas_plan(d)
         comprobado = plan
         ok, usable = _transaccion(plan, _esperar)
         if usable:
@@ -477,7 +509,7 @@ def entrada(plan):
             _json(plan, d)
             try:
                 subprocess.Popen(_comando() + [ARG_REINICIO, str(plan), d["reinicio_token"]], cwd=str(raiz))
-            except Exception as e:
+            except (OSError, ValueError) as e:
                 d["error_reabrir"] = type(e).__name__
                 _json(plan, d)
                 _fallo_visible(plan)
@@ -486,15 +518,16 @@ def entrada(plan):
             # aquí por el cerrojo con su arranque ni pisar su estado consumido.
         elif not ok:
             d = _leer(plan)
-            if d.get("estado") in ("no_cierra", "restauracion_incompleta"):
+            if (d.get("estado") in ("no_cierra", "restauracion_incompleta")
+                    or d.get("estado") == "fallo" and d.get("utilizable") is not True):
                 _fallo_visible(plan)
         return 0 if ok else 1
-    except Exception as error:
+    except (A.ErrorActualizacion, OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile) as error:
         if comprobado is not None:
             try:
                 _fallo_visible(comprobado, error=error)
-            except Exception:
-                pass  # No ejecutar el juego si ni siquiera se puede escribir el aviso.
+            except (OSError, ValueError, TypeError, KeyError):
+                pass  # El código 1 sigue rechazando el inicio si tampoco se puede escribir el aviso.
         return 1
 
 

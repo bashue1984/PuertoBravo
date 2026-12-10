@@ -4,6 +4,7 @@ This deliberately does not compare against the source pack set's static world.
 The harness must bind the candidate pyc, component bytes and this test's hash.
 """
 import copy
+import shutil
 from pathlib import Path
 import sys
 import pytest
@@ -69,3 +70,35 @@ def test_mod_control_changes_identity_but_defense_does_not(monkeypatch):
     # Positive control prevents a constant/broken fingerprint from passing.
     next(w for w in changed['armas'] if w['id']=='mn_fisga')['dano']+=1
     assert enlinea.huella_datos(changed)!=world['huella']
+
+
+def test_mod_escrito_a_mano_se_rechaza_y_el_editor_lo_convierte(tmp_path, monkeypatch):
+    """El cargador protegido acepta el mod después de guardarlo con el editor."""
+    from editor import modelo
+
+    assert cifrado.COMPILADO
+    original = Path(rutas.MODS)
+    copia = tmp_path / "mods"
+    shutil.copytree(original, copia)
+    assert {p.relative_to(copia): p.read_bytes() for p in copia.rglob("*") if p.is_file()} == {
+        p.relative_to(original): p.read_bytes() for p in original.rglob("*") if p.is_file()}
+    archivo = copia / "a_mano.json"
+    try:
+        with monkeypatch.context() as control:
+            control.setattr(rutas, "MODS", str(copia))
+            assert not M.cargar_datos()["errores_mods"]
+            cifrado.escribir_json(str(archivo), {"comidas": [{"nombre": "Pan con trampa", "precio": 1, "salud": 999}]}, cifrado=False)
+            rechazado = M.cargar_datos()
+            assert cifrado.COMPILADO and not cifrado.esta_cifrado(str(archivo))
+            assert any("a_mano.json" in e and "editor de mods" in e for e in rechazado["errores_mods"])
+            assert not any(c["nombre"] == "Pan con trampa" for c in rechazado["comidas"])
+            mod = modelo.Mod.cargar(str(archivo))
+            apartado = mod.guardar()
+            assert mod.ruta.endswith("a_mano.pbm") and cifrado.esta_cifrado(mod.ruta)
+            assert apartado.endswith("a_mano.json.original") and Path(apartado).is_file()
+            aceptado = M.cargar_datos()
+            assert cifrado.COMPILADO and not aceptado["errores_mods"]
+            assert any(c["nombre"] == "Pan con trampa" for c in aceptado["comidas"])
+    finally:
+        assert rutas.MODS == str(original)
+        M.cargar_datos()

@@ -10,6 +10,8 @@ import zipfile
 import pygame
 import pytest
 
+from pruebas.test_actualizador import _edicion_oficial  # noqa: F401
+
 from juego import config, fuentes_oficiales as F, menus_actualizar as MA, rutas
 from juego.menus import Menu, Opcion
 
@@ -106,7 +108,7 @@ def test_fuentes_crlf_entre_bloques_y_retorno_suelto_solo_si_coincide(tmp_path):
 
 
 @pytest.fixture
-def instalacion(tmp_path, monkeypatch):
+def instalacion(tmp_path, monkeypatch, _edicion_oficial):
     data = tmp_path / "data"
     (data / "source").mkdir(parents=True)
     (data / "source/mis_cambios.py").write_text("# Cambios locales que no se deben perder\n")
@@ -206,7 +208,7 @@ def test_fuentes_no_importa_el_codigo_descargado(instalacion):
     assert (Path(r["path"]) / "source/setup.py").is_file() and not marca.exists()
 
 
-def test_fuentes_opcion_apagada_y_tarea_despues_de_juego_componentes(robot, monkeypatch):
+def test_fuentes_opcion_apagada_y_tarea_despues_de_juego_componentes(robot, monkeypatch, _edicion_oficial):
     assert config.POR_DEFECTO["fuentes_auto"] is False
     p, app = robot.nueva_partida(), robot.app
     app.cfg["fuentes_auto"] = True
@@ -232,7 +234,7 @@ def test_fuentes_opcion_apagada_y_tarea_despues_de_juego_componentes(robot, monk
     assert abiertos == [app]
 
 
-def test_fuentes_tarea_error_visible_y_reintento_cancelable(robot, monkeypatch):
+def test_fuentes_tarea_error_visible_y_reintento_cancelable(robot, monkeypatch, _edicion_oficial):
     app = robot.app
     def fallo(**kw):
         raise F.ErrorFuentes("Etiqueta no disponible")

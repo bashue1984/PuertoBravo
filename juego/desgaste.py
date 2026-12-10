@@ -148,9 +148,10 @@ class Desgaste(Subsistema):
             return
         for lid in [k for k in st.locales if k not in p.j.propiedades]:
             st.locales.pop(lid)
+        negocios = {l.id for l in p.negocios_tuyos()}
         for lid in p.j.propiedades:
             l = p.lugares.get(lid)
-            if l is None or l.tipo not in ("casa", "negocio") or lid in st.locales:
+            if l is None or (l.tipo != "casa" and lid not in negocios) or lid in st.locales:
                 continue
             if random.random() * 100 < AJ("averia_local_pct"):
                 st.locales[lid] = random.choice(AJ.lista("averias_local") or [tr("una avería")])

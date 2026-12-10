@@ -6,6 +6,7 @@ import json
 import threading
 
 import pygame
+import pytest
 
 from juego import biblioteca, combate, rutas, vozgen
 from juego.entidades import Jugador
@@ -59,16 +60,27 @@ def test_la_distancia_de_avistar_y_su_explicacion_coinciden(robot):
     assert "cuarenta y cinco metros" in doc
 
 
-def test_un_mod_con_otra_forma_se_salta_y_se_dice(robot, tmp_path, monkeypatch):
-    from juego import mundo
+@pytest.mark.parametrize("formato", ("json", "pbm"))
+def test_un_mod_con_otra_forma_se_salta_y_se_dice(robot, tmp_path, monkeypatch, formato):
+    from juego import cifrado, mundo
     monkeypatch.setattr(rutas, "MODS", str(tmp_path))
-    (tmp_path / "roto.json").write_text(json.dumps({"armas": ["no es una ficha"]}), encoding="utf-8")
-    (tmp_path / "lista.json").write_text(json.dumps(["ni siquiera un objeto"]), encoding="utf-8")
-    (tmp_path / "capitulos.json").write_text(json.dumps({"capitulos": ["uno"]}), encoding="utf-8")
-    (tmp_path / "bueno.json").write_text(json.dumps({"armas": [{"id": "arma_de_prueba_185", "nombre": "Prueba"}]}), encoding="utf-8")
+
+    def escribir(nombre, datos):
+        ruta = tmp_path / (nombre + "." + formato)
+        if formato == "pbm":
+            # El formato del editor llega a la validación de forma también en el juego compilado.
+            cifrado.escribir_json(str(ruta), datos, cifrado=True)
+        else:
+            ruta.write_text(json.dumps(datos), encoding="utf-8")
+
+    escribir("roto", {"armas": ["no es una ficha"]})
+    escribir("lista", ["ni siquiera un objeto"])
+    escribir("capitulos", {"capitulos": ["uno"]})
+    escribir("bueno", {"armas": [{"id": "arma_de_prueba_185", "nombre": "Prueba"}]})
     d = mundo.cargar_datos()
     errores = " | ".join(d["errores_mods"])
-    for nombre in ("roto.json", "lista.json", "capitulos.json"):
+    for base in ("roto", "lista", "capitulos"):
+        nombre = base + "." + formato
         assert nombre + " no se ha cargado" in errores, errores
     assert any(a.get("id") == "arma_de_prueba_185" for a in d["armas"])          # el bueno sí
 

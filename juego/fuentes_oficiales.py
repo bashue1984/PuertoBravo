@@ -93,6 +93,7 @@ def _conexion(abrir, url):
     try:
         _url_oficial(r.geturl() if hasattr(r, "geturl") else url)
     except Exception:
+        registro.excepcion("fuentes", "No se pudo validar la respuesta del servidor de fuentes")
         r.close()
         raise
     return r

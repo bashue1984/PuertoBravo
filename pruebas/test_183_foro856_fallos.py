@@ -18,6 +18,8 @@ import numpy as np
 import pygame
 import pytest
 
+from pruebas.test_actualizador import _edicion_oficial  # noqa: F401
+
 from juego import actualizador as A, agente as AG, compra as C, config, ia, mundo as M, musica, opciones_dep, rutas
 from juego.entidades import Persona
 from juego.menus import Menu
@@ -249,7 +251,7 @@ def test_se_borran_los_obsoletos_y_nunca_lo_del_jugador(tmp_path):
     assert "data\\docs\\novedades_pt.html" not in A.obsoletos_a_borrar(str(prog))
 
 
-def test_el_instalador_borra_los_obsoletos_y_se_llama_al_arrancar(tmp_path, app, monkeypatch):
+def test_el_instalador_borra_los_obsoletos_y_se_llama_al_arrancar(tmp_path, app, monkeypatch, _edicion_oficial):
     from herramientas import preparar_carpeta_servidor as PCS
     assert {f"servidor/{n}" for n in PCS.VIEJO} <= set(A.OBSOLETOS)
     nueva = tmp_path / "act" / "nueva"

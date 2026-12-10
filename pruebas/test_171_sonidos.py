@@ -632,6 +632,18 @@ def test_una_configuracion_antigua_conserva_sus_volumenes(app, tmp_path):
         app.recargar_sonidos()
 
 
+def test_las_clases_de_sonido_del_codigo_tienen_control_de_volumen():
+    """El código fuente solo usa las clases de volumen del mezclador."""
+    clases = {"efectos", "ambiente", "musica", "interfaz"}
+    usadas = set()
+    carpeta = os.path.dirname(audio.__file__)
+    for f in os.listdir(carpeta):
+        if f.endswith(".py"):
+            with open(os.path.join(carpeta, f), encoding="utf-8") as fh:
+                usadas |= set(re.findall(r'\bcat="([^"]*)"', fh.read()))
+    assert usadas and usadas <= clases, usadas - clases
+
+
 def test_ningun_sonido_queda_fuera_de_los_volumenes_de_opciones(app, robot):
     """Todo lo que suena pasa por una de las cuatro clases de volumen del mezclador, cada una con su control en Opciones
     (además del volumen general y del de las señales de ayuda), y no hay en el código ninguna clase que no exista."""
@@ -640,13 +652,6 @@ def test_ningun_sonido_queda_fuera_de_los_volumenes_de_opciones(app, robot):
     for clave in ("vol_maestro", "vol_efectos", "vol_ambiente", "vol_musica", "vol_interfaz", "vol_senales"):
         assert clave in config.POR_DEFECTO
     assert audio.Canal().cat in clases                      # la clase de quien no dice ninguna
-    usadas = set()
-    carpeta = os.path.dirname(audio.__file__)
-    for f in os.listdir(carpeta):
-        if f.endswith(".py"):
-            with open(os.path.join(carpeta, f), encoding="utf-8") as fh:
-                usadas |= set(re.findall(r'\bcat="([^"]*)"', fh.read()))
-    assert usadas and usadas <= clases, usadas - clases
     # y Opciones, Sonido y música, tiene un control para cada una
     cambiar_opciones(robot, ("vol_maestro", "vol_efectos", "vol_ambiente", "vol_musica", "vol_interfaz", "vol_senales"))
     assert "Ajustar el volumen de cada sonido" in textos_del_menu(robot)

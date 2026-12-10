@@ -98,7 +98,7 @@ class Negocios(Subsistema):
             lealtad = float(p.rec()["barrios"].get(b, {}).get("lealtad", 50.0)) if b in p.j.territorios else 40.0
         except (AttributeError, KeyError, IndexError, TypeError, ValueError):
             pass
-        tuyos = sum(1 for lid in p.j.propiedades if p.lugares.get(lid) is not None and p.lugares[lid].tipo == "negocio" and p.sis.apagones._barrio_de(p.lugares[lid]) == b)
+        tuyos = sum(1 for l in p.negocios_tuyos() if p.sis.apagones._barrio_de(l) == b)
         puntos = lealtad + 8 * tuyos
         if puntos < 25:
             return tr("abandonado"), AJ("barrio_abandonado") / 100.0
@@ -128,10 +128,8 @@ class Negocios(Subsistema):
         st.faltan = {}
         if not activo(p):
             return
-        for lid in list(p.j.propiedades):
-            l = p.lugares.get(lid)
-            if l is None or l.tipo != "negocio":
-                continue
+        for l in p.negocios_tuyos():
+            lid = l.id
             for e in self.plantilla(l):
                 e["animo"] = max(0, int(e["animo"]) - AJ.entero("animo_baja_dia"))
                 prob = AJ("falta_pct") + (AJ("falta_animo_bajo") if e["animo"] < 30 else 0)
@@ -155,7 +153,7 @@ class Negocios(Subsistema):
     # ------------------------------------------------------------------ en el negocio
     def opciones_lugar(self, l):
         p = self.p
-        if not activo(p) or getattr(l, "tipo", "") != "negocio" or l.id not in p.j.propiedades:
+        if not activo(p) or l not in p.negocios_tuyos():
             return []
         ops = []
         nombre_b, _ = self.nivel_barrio(p.sis.apagones._barrio_de(l))

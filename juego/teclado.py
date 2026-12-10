@@ -77,7 +77,7 @@ def funciones():
 
 
 _K = pygame
-# Los bloques de Opciones, Teclado (1.8.5, foro 976): cada función, en el bloque de lo que hace, para no recorrer una lista
+# Los bloques de Opciones, Teclado: cada función, en el bloque de lo que hace, para no recorrer una lista
 # infinita. (id, título, explicación para F1, teclas). Lo que no esté en ningún bloque va a «Otras teclas».
 CATEGORIAS = (
     ("moverse", tr("Moverse"), tr("Caminar, correr, acelerar y frenar, agacharte y cambiar cómo te mueves a pie."),
@@ -85,7 +85,7 @@ CATEGORIAS = (
     ("orientarse", tr("Saber dónde estás y qué hay"), tr("Dónde estás, hacia dónde miras, el radar, el escáner, la hora, tu estado y repetir mensajes."),
      (_K.K_c, _K.K_k, _K.K_n, _K.K_v, _K.K_t, _K.K_TAB, _K.K_F6, _K.K_w, _K.K_a, _K.K_s, _K.K_d, _K.K_PERIOD, _K.K_F9)),
     ("destinos", tr("Destinos y GPS"), tr("Marcar un destino, el GPS y su baliza, el objetivo de la misión, caminar solo y el piloto del GPS."),
-     (_K.K_l, _K.K_g, _K.K_b, _K.K_o, _K.K_F4, _K.K_u, _K.K_y)),
+     (_K.K_l, _K.K_g, _K.K_b, _K.K_o, _K.K_F4, _K.K_u, _K.K_y, _K.K_BACKQUOTE)),
     ("combate", tr("Armas y combate"), tr("Atacar, fijar al enemigo, recargar, cambiar de arma, guardarla, curarte, gritar y atracar."),
      (_K.K_SPACE, _K.K_q, _K.K_HOME, _K.K_r, _K.K_COMMA, _K.K_i, _K.K_0, _K.K_z, _K.K_h, _K.K_e)),
     ("vehiculos", tr("Vehículos"), tr("Subir y bajar, la conducción asistida o libre, la velocidad fija, el nitro, la sirena, las ventanillas y la radio."),

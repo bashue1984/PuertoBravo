@@ -21,6 +21,8 @@ import time
 import pygame
 import pytest
 
+from pruebas.test_actualizador import _edicion_oficial  # noqa: F401
+
 from conftest import Robot                                               # noqa: F401
 from juego import actualizador as A
 from juego import enlinea, menus_actualizar, reconexion
@@ -1241,7 +1243,7 @@ def test_la_copia_de_seguridad_es_solo_de_programa(tmp_path):
     assert A.espacio_para_instalar(str(nueva), str(programa)) < 400000 + A.MARGEN_DISCO
 
 
-def test_si_la_instalacion_falla_no_se_devuelve_la_base_de_datos_del_servidor_a_como_estaba_antes(tmp_path):
+def test_si_la_instalacion_falla_no_se_devuelve_la_base_de_datos_del_servidor_a_como_estaba_antes(tmp_path, _edicion_oficial):
     _sin_programas_del_juego()
     import ctypes
     programa, nueva = _juego_con_servidor(tmp_path)

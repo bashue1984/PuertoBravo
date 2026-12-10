@@ -94,13 +94,14 @@ def test_periodico_compra_fallida_apagado_red_y_callback_antiguo_no_cobran(robot
 
 
 def test_periodico_ng_conserva_solo_copias_historicas_y_cobra_nueva_generacion(robot, monkeypatch):
+    from juego import menus_partidas
     p = _partida(robot)
     _poner(p, "noticias_mundo", "partida_nueva_con_estudios")
     assert W.buy(p)
     edition = copy.deepcopy(W.archive(p)[0])
     TM.noticia(p, "noticias_fuego", barrio="Mundo anterior")
     old = copy.deepcopy(p.a_dict())
-    monkeypatch.setattr(MJ, "leer_ranura", lambda r, *a, **k: copy.deepcopy(old) if r == "5" else None)
+    monkeypatch.setattr(menus_partidas, "leer_ranura", lambda r, *a, **k: copy.deepcopy(old) if r == "5" else None)
     MJ.partida_mas(p.app)
     menu = p.app.pila[-1]
     menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto == MJ.texto_ranura("5") and callable(o.accion))

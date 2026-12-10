@@ -99,7 +99,9 @@ def guardar(p):
     if (getattr(p, "_movilidad_jugador", None) is not p.j or p.j.veh
             or p.j.salud <= 0 or p.caida or _interior(p) or s["mapa"] != p.mundo.id):
         _terminar(p)
-    return dict(s, x=p.j.x, y=p.j.y, mapa=p.mundo.id)
+    # La misma posición que guarda Partida: el vehículo ocupado manda.
+    x, y = p.pos()
+    return dict(s, x=x, y=y, mapa=p.mundo.id)
 
 
 def cargar(p, data, *, original_jugador=None):

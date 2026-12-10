@@ -210,3 +210,80 @@ def test_prestamo_npc_no_se_desmonta_y_sueldo_del_negocio_usa_ingreso_restaurado
     encargado = next(o for o in opciones if o.texto.startswith("Encargado:"))
     sueldo = int(R.ficha(l)["ingresos"] * AJ("encargado_sueldo") / 100)
     assert sueldo > 0 and str(sueldo) in encargado.texto
+
+
+@pytest.mark.parametrize("restaurada,propia,local,admitida", [
+    (False, True, True, False),
+    (True, False, True, False),
+    (True, True, False, False),
+    (True, True, True, True),
+])
+def test_restauracion_integra_barrio_plantilla_y_menu_solo_si_es_negocio_local(
+        robot, monkeypatch, restaurada, propia, local, admitida):
+    from juego import negocios_vida
+    p, l = _fabrica(robot, restaurada)
+    p.cfg["negocios_vida"] = True
+    p.j.territorios.clear()
+    otros = [next(q for q in p.lugares.values() if q.tipo == tipo and R.ficha(q) is None)
+             for tipo in ("casa", "monumento")]
+    p.j.propiedades = ([l.id] if propia else []) + [q.id for q in otros]
+    datos = {q.id: copy.deepcopy(q.d) for q in [l] + otros}
+    if not local:
+        monkeypatch.setattr(R, "local", lambda partida: False)
+    barrio = p.sis.apagones._barrio_de(l)
+    assert p.sis.negocios.nivel_barrio(barrio)[1] == (1.0 if admitida else 0.95)
+    assert bool(p.sis.negocios.opciones_lugar(l)) is admitida
+    for q in otros:
+        assert not p.sis.negocios.opciones_lugar(q)
+    empleados = []
+    for q in [l] + otros:
+        p.hon_emp(q)["emp"] = 1
+        empleado = p.sis.negocios.plantilla(q)[0]
+        empleado["animo"] = 70
+        empleados.append(empleado)
+    monkeypatch.setattr(negocios_vida.random, "random", lambda: 0.0)
+    p.sis.negocios._al_dia(p.dia + 1)
+    assert empleados[0]["animo"] == (68 if admitida else 70)
+    assert p.j.negocios_vida.faltan == ({l.id: 1} if admitida else {})
+    assert [e["animo"] for e in empleados[1:]] == [70, 70]
+    assert {q.id: q.d for q in [l] + otros} == datos
+
+
+def test_fabrica_en_barrio_humilde_cobra_570_sin_sueldos_ni_impuesto_vencido(robot, monkeypatch):
+    p, l = _fabrica(robot)
+    p.cfg["negocios_vida"] = True
+    p.cfg["negocios_mundo"] = False
+    p.cfg["apagones"] = False
+    p.cfg["averias_locales"] = False
+    p.j.propiedades = [l.id]
+    p.j.cobro_negocios = "mano"
+    barrio = p.sis.apagones._barrio_de(l)
+    p.j.territorios = [barrio]
+    p.rec_barrio(barrio)["lealtad"] = 30.0
+    # El tributo territorial es otra fuente de ingresos, fuera de esta cuenta.
+    monkeypatch.setattr(p, "prot_tributo", lambda bid: 0)
+    h = p.hon()
+    assert h["cobro"] > p.dia and h["embargo"] == 0
+    assert p.ingreso_negocio(l, detalle=True) == (600, 0)
+    assert p.sis.negocios.nivel_barrio(barrio)[1] == 0.95  # 30 de lealtad + 8 del negocio.
+    assert p.sis.negocios.factor(l) == 0.95
+    assert p.sis.apagones.factor_negocio(l) == 1.0
+    assert p.sis.desgaste.factor_negocio(l) == 1.0
+    dinero, banco, caja = p.j.dinero, p.j.banco, h["caja"]
+    impuestos = p.j.stats.get("impuestos_pagados", 0)
+    ingresos = p.j.stats["dinero_ganado"]
+    cobros = []
+    repartir = p.repartir_ingresos_negocios
+
+    def registrar(total):
+        cobros.append(total)
+        repartir(total)
+
+    monkeypatch.setattr(p, "repartir_ingresos_negocios", registrar)
+    p._cobrar_negocios()
+    assert cobros == [570]  # Base 600, ajuste del barrio -30, sueldos 0, impuesto vencido 0.
+    assert p.j.dinero - dinero == 570
+    assert p.j.banco == banco
+    assert h["caja"] - caja == 570
+    assert p.j.stats["dinero_ganado"] - ingresos == 570
+    assert p.j.stats.get("impuestos_pagados", 0) - impuestos == 0

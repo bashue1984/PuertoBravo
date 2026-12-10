@@ -698,3 +698,95 @@ def test_token_de_reinicio_suspende_solo_ese_arranque_y_no_se_reutiliza(monkeypa
     monkeypatch.setattr(R, "_REINICIO", frozenset())
     assert R.bloqueados(cuales) == cuales and R.inicio_seguro()
     assert C.instalados()[cuales[0].id] == 1
+
+
+@pytest.mark.parametrize("error", [RuntimeError, AssertionError])
+def test_error_inesperado_de_copia_recupera_y_conserva_la_traza(monkeypatch, tmp_path, error):
+    cuales, plan = _actualizacion_dos_archivos(monkeypatch, tmp_path)
+    original = R._reemplazar
+    def copiar(src, dst, esperado):
+        original(src, dst, esperado)
+        if (R._normal(src).is_relative_to(Path(plan).parent / "trabajo")
+                and R._normal(dst) == tmp_path / "data/phonon/b.dll"):
+            raise error("fallo de programación después de copiar")
+    monkeypatch.setattr(R, "_reemplazar", copiar)
+    monkeypatch.setattr(R, "_esperar", lambda *a: True)
+    lanzados = []
+    monkeypatch.setattr(R.subprocess, "Popen", lambda *a, **kw: lanzados.append((a, kw)))
+    with pytest.raises(error, match="fallo de programación después de copiar"):
+        R.entrada(plan)
+    d = _leer_plan(plan)
+    assert d["estado"] == "fallo" and d["utilizable"] is True
+    assert not d.get("reabrir_intentado") and lanzados == []
+    assert (tmp_path / "data/phonon/a.dll").read_bytes() == b"anterior a"
+    assert (tmp_path / "data/phonon/b.dll").read_bytes() == b"anterior b"
+    assert C.instalados()[cuales[0].id] == 1
+
+
+@pytest.mark.parametrize("error", [RuntimeError, AssertionError])
+def test_error_inesperado_de_recuperacion_no_autoriza_reabrir(monkeypatch, tmp_path, error):
+    cuales, plan = _actualizacion_dos_archivos(monkeypatch, tmp_path)
+    original = R._reemplazar
+    def copiar(src, dst, esperado):
+        if R._normal(dst) == tmp_path / "data/phonon/b.dll":
+            if R._normal(src).is_relative_to(Path(plan).parent / "anterior"):
+                raise error("fallo de programación al recuperar")
+            if R._normal(src).is_relative_to(Path(plan).parent / "trabajo"):
+                original(src, dst, esperado)
+                raise OSError("copia interrumpida")
+        return original(src, dst, esperado)
+    monkeypatch.setattr(R, "_reemplazar", copiar)
+    monkeypatch.setattr(R, "_esperar", lambda *a: True)
+    lanzados = []
+    monkeypatch.setattr(R.subprocess, "Popen", lambda *a, **kw: lanzados.append((a, kw)))
+    with pytest.raises(error, match="fallo de programación al recuperar"):
+        R.entrada(plan)
+    d = _leer_plan(plan)
+    assert d["estado"] == "restauracion_incompleta" and d["utilizable"] is False
+    assert error.__name__ in d["error_recuperacion"]
+    assert not d.get("reabrir_intentado") and lanzados == []
+    assert (tmp_path / "data/phonon/b.dll").read_bytes() == b"nuevo b"
+
+
+@pytest.mark.parametrize("defecto", ["fila", "firma"])
+def test_plan_no_validado_no_autoriza_escrituras_ni_reinicio(monkeypatch, tmp_path, defecto):
+    cuales, plan = _actualizacion_dos_archivos(monkeypatch, tmp_path)
+    d = _leer_plan(plan)
+    if defecto == "fila":
+        d["componentes"][0] = {}
+    else:
+        d["componentes"][0]["firma"][0]["componentes"][0]["version"] += 1
+    Path(plan).write_text(json.dumps(d), encoding="utf-8")
+    monkeypatch.setattr(R, "_esperar", lambda *a: pytest.fail("Un plan inválido no autoriza esperar al padre"))
+    monkeypatch.setattr(R, "_comando", lambda: pytest.fail("Un plan inválido no autoriza iniciar el juego"))
+    lanzados = []
+    monkeypatch.setattr(R.subprocess, "Popen", lambda *a, **kw: lanzados.append((a, kw)))
+    anterior = {str(p.relative_to(tmp_path)): p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    assert R.entrada(plan) == 1
+    assert lanzados == []
+    assert {str(p.relative_to(tmp_path)): p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()} == anterior
+    assert C.instalados()[cuales[0].id] == 1
+
+
+def test_zip_alterado_con_plan_firmado_reabre_version_anterior_intacta(monkeypatch, tmp_path):
+    cuales, plan = _actualizacion_dos_archivos(monkeypatch, tmp_path)
+    d = _leer_plan(plan)
+    (Path(plan).parent / d["componentes"][0]["archivo"]).write_bytes(b"archivo alterado")
+    monkeypatch.setattr(R, "_esperar", lambda *a: True)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(tmp_path / A.EJECUTABLE))
+    from types import SimpleNamespace
+    lanzados = []
+    monkeypatch.setattr(R.subprocess, "Popen", lambda args, **kw: lanzados.append((args, kw)) or SimpleNamespace(pid=426))
+    anterior = {str(p.relative_to(tmp_path)): p.read_bytes() for p in tmp_path.rglob("*")
+                if p.is_file() and not p.is_relative_to(tmp_path / R.CARPETA)}
+    assert R.entrada(plan) == 1
+    d = _leer_plan(plan)
+    assert d["estado"] == "fallo" and d["utilizable"] is True
+    assert d["reabrir_intentado"] is True and len(d["reinicio_token"]) == 64
+    assert len(lanzados) == 1
+    assert lanzados[0][0] == [str(tmp_path / A.EJECUTABLE), R.ARG_REINICIO, str(plan), d["reinicio_token"]]
+    assert lanzados[0][1]["cwd"] == str(tmp_path)
+    assert {str(p.relative_to(tmp_path)): p.read_bytes() for p in tmp_path.rglob("*")
+            if p.is_file() and not p.is_relative_to(tmp_path / R.CARPETA)} == anterior
+    assert C.instalados()[cuales[0].id] == 1

@@ -240,7 +240,7 @@ def test_partida_en_linea_a_ocho_dos_bandas_y_que_gane_la_mejor(ocho, banco):
             assert hasta(lambda: ps[k].sv["inv_grupo"] is not None, robots)
             ps[k].red.enviar({"t": "grupo_resp", "si": True})
             assert hasta(lambda: ps[k].sv["grupo"] == lider.red.id, robots)
-        assert lider.sv_lidero() and len(lider.sv["miembros"]) == 4
+        assert hasta(lambda: lider.sv_lidero() and len(lider.sv["miembros"]) == 4, robots)
         lider.completadas = [c for c in lider.completadas if c != "m04"]
         inicio = lider.lugares[morosos["lugar"]]
         lider.teletransportar(inicio.x, inicio.y)

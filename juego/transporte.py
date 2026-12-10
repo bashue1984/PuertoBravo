@@ -6,6 +6,7 @@ ciudad, que avanzan por la línea, paran en cada parada y tocan la campana. Se l
 el jugador está en la vía por delante, el conductor toca la campana sin parar. Si aun así no se aparta, lo arrolla.
 """
 from .i18n import tr
+from . import realismo_vehiculos as RV
 import math
 import random
 
@@ -46,6 +47,7 @@ def preparar(p):
     n = max(1, min(3, int(round(largo / 1600.0))))
     for k in range(n):
         p.tranvias.append({"s": largo * k / n, "espera": 0.0, "canal": None, "t_campana": 0.0, "a_bordo": False, "avisado": False, "numero": k + 1})
+    RV.restaurar_rieles(p)
 
 
 def _tranvia_mas_cercano(p, s):
@@ -94,7 +96,6 @@ def paso(p, dt):
     for t in p.tranvias:
         if t["a_bordo"]:
             continue
-        from . import realismo_vehiculos as RV
         if RV.rail_parado(p,t,dt):
             if t.get("canal"):
                 t["canal"].volumen(.15)
@@ -192,6 +193,7 @@ def lanzar_tren(p, sentido=None):
     sentido = sentido if sentido in (1, -1) else random.choice((1, -1))
     p.tren = {"s": -LEJOS if sentido > 0 else m.tren_largo + LEJOS, "sentido": sentido, "espera": 0.0, "parado": False, "ha_parado": False,
               "canal": None, "t_silbato": 0.0, "avisado": False}
+    RV.restaurar_rieles(p)
     return p.tren
 
 
@@ -207,7 +209,6 @@ def _paso_tren(p, dt, x, y):
             p.t_tren = random.uniform(75, 120)
             lanzar_tren(p)
         return
-    from . import realismo_vehiculos as RV
     if RV.rail_parado(p,t,dt):
         if t.get("canal"):
             t["canal"].volumen(.15)
