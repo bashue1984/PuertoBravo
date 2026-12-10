@@ -1,21 +1,20 @@
 """La revisión local no ocupa una versión oficial ni busca una etiqueta inventada."""
 from juego import VERSION, VERSION_BASE, actualizador as A, fuentes_oficiales as F
 from pruebas.test_fuentes_oficiales import instalacion, servidor
-from pruebas.test_171_reconquista import datos_de_serie
 
 
 def test_revision_local_y_siguiente_version_oficial_se_ordenan():
-    assert VERSION == '1.8.4.1' and VERSION_BASE == '1.8.4'
+    assert VERSION == '1.8.5.1' and VERSION_BASE == '1.8.5'
     assert A.es_mas_nueva(VERSION, VERSION_BASE)
-    assert A.es_mas_nueva('1.8.5', VERSION)
+    assert A.es_mas_nueva('1.8.6', VERSION)
     assert not A.es_mas_nueva(VERSION_BASE, VERSION)
 
 
 def test_fuentes_predeterminadas_son_la_base_oficial_no_la_revision(instalacion):
     red = servidor(version=VERSION_BASE)
     resultado = F.sincronizar(abrir=red)
-    assert resultado['receipt']['tag'] == 'v1.8.4'
-    assert any('/git/ref/tags/v1.8.4' in u for u in red.pedidos)
+    assert resultado['receipt']['tag'] == 'v1.8.5'
+    assert any('/git/ref/tags/v1.8.5' in u for u in red.pedidos)
     assert not any('v' + VERSION in u for u in red.pedidos)
 
 
