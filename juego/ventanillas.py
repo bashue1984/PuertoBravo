@@ -25,9 +25,11 @@ Escucha «tiempo». Los números y las frases están en los datos (vida_cotidian
 """
 import math
 import random
+import uuid
 
 from .i18n import tr
 from .ajustes import Ajustes
+from . import motos
 from .subsistemas import Subsistema, registrar
 
 AJ = Ajustes("ventanillas", {
@@ -64,11 +66,10 @@ def modo(p):
 
 def con_ventanillas(v):
     """¿Tiene ventanillas este vehículo? No las motos, las bicicletas, los barcos, el descapotable ni lo que vuela."""
-    from .motos import dos_ruedas
     if v is None:
         return False
     m = v.modelo
-    return not (dos_ruedas(m) or m.get("barco") or m.get("vuela") or m.get("id") == "descapotable")
+    return not (motos.dos_ruedas(m) or m.get("barco") or m.get("vuela") or m.get("id") == "descapotable")
 
 
 def tiene(p):
@@ -107,7 +108,7 @@ class Ventanillas(Subsistema):
     def __init__(self, p):
         super().__init__(p)
         self.exige = None            # {"q": pandillero, "t": segundos que quedan}
-        self.control = None          # {"t": segundos que quedan}
+        self.control = None          # vehículo, evento y segundos que quedan
         self.t_exige = 0.0
         self.t_control = AJ("control_cada")
         self.t_escucha = AJ("escucha_cada")
@@ -269,17 +270,22 @@ class Ventanillas(Subsistema):
         if (p.cfg["sin_policia"] or p.mision or p.trabajo or p.j.estrellas or _kmh(v) < 5 or p.mundo.tipo == "mar"
                 or p.de_servicio() or random.random() * 100 >= AJ("control_pct")):
             return
-        self.control = {"t": AJ("control_segundos")}
+        self.control = {"t": AJ("control_segundos"), "vehiculo": v,
+                        "evento": "control:" + uuid.uuid4().hex}
         p.son("ventanilla", vol=0.8)
         p.decir(AJ.frase("frases_control"), True)
 
     def _control_paso(self, v, dt):
         p = self.p
+        from . import vehiculos_delincuentes as VD, vehiculos_delincuentes_policia as VP
         c = self.control
+        if c["vehiculo"] is not v or p.j.veh is not v or v.muerto:
+            self.control = None
+            return
         c["t"] -= dt
         if bajadas(v) and _kmh(v) < 2:
             self.control = None
-            if getattr(p.j, "carne_puntos", 1) <= 0 and p.normas_activas():
+            if not VD.chofer_npc(p, v) and getattr(p.j, "carne_puntos", 1) <= 0 and p.normas_activas():
                 p.decir(AJ.frase("frases_control_sin_carne"), True)
                 p.delito(2, tr("Un agente te reconoce: conduces sin carné."), siempre=True)
             else:
@@ -287,8 +293,11 @@ class Ventanillas(Subsistema):
                 p.decir(AJ.frase("frases_control_ok"), True)
         elif c["t"] <= 0:
             self.control = None
-            p.decir(AJ.frase("frases_control_huye"), True)
-            p.delito(AJ("control_delito"), tr("saltarte un control policial"), siempre=True)
+            if VD.chofer_npc(p, v):
+                VP.infraccion_chofer(p, v, AJ("control_delito"), "control_policial", c["evento"])
+            else:
+                p.decir(AJ.frase("frases_control_huye"), True)
+                p.delito(AJ("control_delito"), tr("saltarte un control policial"), siempre=True)
 
 
 def opciones(lista_p, D):

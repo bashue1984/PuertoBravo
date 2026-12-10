@@ -1127,7 +1127,7 @@
     "aviso_chino_exacto": "<p><strong>社区版说明：</strong>本中文手册涵盖官方基础内容。部分社区版专用文本尚未翻译；社区版的专用功能和按键差异请参阅<a href=\"manual_en.html\" hreflang=\"en\">英文手册</a>以及游戏文件夹中的完整英文主手册 README.md。</p>",
     "cantidad_etiquetas_oficial": 8672,
     "firma_etiquetas_oficial": "7c1027834db1b44d33e6e7576441052879c5a919568761aa4740c7427fd9fbc6",
-    "firma_etiquetas_ingles_comunidad": "9f261eb67133781fbb5158a2379faebdcbe59f6da71c34b1cac3b38a3d0a8ad9",
+    "firma_etiquetas_ingles_comunidad": "8e55993cbc5ff06bac44890a57e80b3504f22769cdf45ca6a6c3af4a74ab8010",
     "ids_oficiales": [],
     "secciones_solo_ingles": [
       "cheats-additional",
@@ -2936,7 +2936,8 @@
       ]
     ],
     "parrafos_chinos_comunidad_exactos": [
-      "<p>在本地游戏中，NPC 开车载你时造成的碰撞不会提高你的通缉等级。人员和车辆仍会受到伤害。你仍须为自己作为乘客发动的攻击、自己驾驶时的行为以及 GPS 自动驾驶造成的事故负责。</p>"
+      "<p>在本地游戏中，NPC 开车载你时造成的碰撞不会提高你的通缉等级。人员和车辆仍会受到伤害。你仍须为自己作为乘客发动的攻击、自己驾驶时的行为以及 GPS 自动驾驶造成的事故负责。</p>",
+      "<p>由 NPC 司机驾驶时，你不会仅因身为乘客，就因司机的碰撞或逃避警方检查而提高通缉等级。你的驾照也不会被当作司机的驾照。你仍须为自己的攻击及其他违法行为负责；自己驾驶或使用 GPS 自动驾驶时，也仍须承担驾驶责任。</p>"
     ]
   }
 }

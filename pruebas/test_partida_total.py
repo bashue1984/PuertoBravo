@@ -146,6 +146,12 @@ def test_todos_los_vehiculos_y_todo_lo_que_se_hace_con_ellos(robot):
         if not barco and not modelo.get("vuela"):
             v.vel = 0.0
             v.x, v.y = p.mundo.plaza_junto_a(taller)[:2]
+            assert not v.muerto, f"{donde}: el vehículo no llegó vivo al taller"
+            assert j.veh is None or j.veh is v, f"{donde}: otro vehículo antes del taller"
+            # Una caída durante la conducción puede dejarte a pie; el taller se prueba con el mismo vehículo.
+            if j.veh is None:
+                p._subir(v, False, callar=True)
+            assert j.veh is v, f"{donde}: no estás en el vehículo que se va a reparar"
             v.salud = v.salud_max * 0.5
             t.sano()
             menus_juego.lugar(p, taller)
@@ -160,9 +166,15 @@ def test_todos_los_vehiculos_y_todo_lo_que_se_hace_con_ellos(robot):
                     if app.pila[-1] is not m:
                         break
                     m.i = k
+                    accion = m.opciones[k].texto
                     robot.tecla(pygame.K_RETURN)
-                    while app.pila[-1] is not m and app.pila[-1] is not app.partida:
+                    for _ in range(60):
+                        if app.pila[-1] is m or app.pila[-1] is app.partida:
+                            break
                         robot.tecla(pygame.K_ESCAPE)
+                        robot.frames(1)
+                    assert app.pila[-1] is m or app.pila[-1] is app.partida, (
+                        donde, accion, [type(pantalla).__name__ for pantalla in app.pila], robot.dicho()[-300:])
                 if app.pila[-1] is not m:
                     break
             assert v.salud >= v.salud_max * 0.99, f"{donde}: el taller no repara"

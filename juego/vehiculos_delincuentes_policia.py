@@ -3,7 +3,7 @@ import math
 import random
 import uuid
 
-from . import equipo_especial as E, trucos_armas as A
+from . import equipo_especial as E, trucos_armas as A, realismo_vehiculos as RV
 from .entidades import Persona, Vehiculo
 from .i18n import tr
 from . import vehiculos_delincuentes as V
@@ -126,6 +126,37 @@ def registrar(p, v, victima, autor=None, *, tipo="atropello"):
             p.decir(tr("{vehiculo}: nivel de búsqueda {nivel} por un atropello denunciado.").format(vehiculo=v.nombre, nivel=nivel(p, v)))
         else:
             p.decir(v.nombre + ":" + J.descripcion(p, v))
+    return True
+
+
+def infraccion_chofer(p, v, puntos, tipo, evento):
+    """Un control observado se imputa al conductor, sin inventar una colisión."""
+    if (not isinstance(v, Vehiculo) or not RV.actor(p, v) or not V.chofer_npc(p, v)
+            or not isinstance(evento, str) or not evento or len(evento) > 160):
+        return False
+    puntos = _numero(puntos, J.limite_puntos())
+    if puntos <= 0:
+        return False
+    d = V.identidad(p, v)
+    eventos = d.setdefault("eventos", [])
+    if evento in eventos:
+        return False
+    autor = V.conductor(p, v)
+    d["conductor_id"] = E.fuente_id(autor) if isinstance(autor, Persona) else None
+    d["conductor_nombre"] = autor.nombre if isinstance(autor, Persona) else str(p.chofer.get("nombre", ""))
+    d["sin_conductor"] = False
+    eventos.append(evento)
+    del eventos[:-32]
+    antes = nivel(p, v)
+    d["puntos"] = min(J.limite_puntos(), _numero(d.get("puntos", 0)) + puntos)
+    d["delitos"] = min(1000000000, int(_numero(d.get("delitos", 0))) + 1)
+    d["denunciado"] = True
+    d["ultimo"] = {"victima_id": "", "tipo": tipo, "mapa": p.mundo.id,
+                   "x": v.x, "y": v.y, "z": A.posicion(p, v)[2], "tiempo": p.t}
+    if isinstance(autor, Persona):
+        J.infraccion(p, autor, puntos, tipo, evento)
+    if nivel(p, v) > antes:
+        p.decir(v.nombre + ":" + J.descripcion(p, v))
     return True
 
 
