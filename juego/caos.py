@@ -34,6 +34,8 @@ import random
 
 from .ajustes import Ajustes
 from .i18n import tr
+from . import gente as G
+from . import calle
 
 AJ = Ajustes("caos", {
     "factor_punos": 0.35, "factor_cuerpo": 0.8, "factor_bala": 0.55, "margen_coche": 2, "fijar_aparcados_metros": 40,
@@ -154,12 +156,10 @@ def _decir(p, texto, cada=True):
 
 
 def _quien(q):
-    from . import calle
     return calle.quien(q, minuscula=True)
 
 
 def _g(q):
-    from . import calle
     return calle.genero_de(q)
 
 
@@ -207,7 +207,6 @@ def _persona(p, x, y, g=None, nombre=None):
     if nombre:
         f["nombre"] = nombre
     else:
-        from . import gente as G
         f["nombre"] = random.choice(G.nombres(g))
     q.activo = True
     p.personas.append(q)
@@ -515,7 +514,6 @@ def _conductor(p, v, fuego):
 
 
 def _nombre_de(g):
-    from . import gente as G
     return f"{random.choice(G.nombres(g))} {random.choice(G.lista('apellidos'))}"
 
 
@@ -588,7 +586,6 @@ def _ficha(q):
 
 
 def _valiente(q):
-    from . import gente as G
     try:
         return float(G.caracter(_ficha(q)["caracter"]).get("valor", 0.5)) * 100 >= AJ("valiente_caracter")
     except Exception:

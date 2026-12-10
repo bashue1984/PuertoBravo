@@ -588,4 +588,4 @@ def test_el_alto_esta_en_el_menu_de_acciones_del_mando(robot):
     robot.frames(2)
     assert any(e[1] == pygame.K_p and e[4] == "policia" for e in mando.acciones_de(p))
     from juego import ayuda
-    assert any("recompensa" in t for k, t in ayuda.TECLAS["a_pie"] if k == "P") if "a_pie" in ayuda.TECLAS else True
+    assert any("recompensa" in t for k, t in ayuda.TECLAS["pie"] if k == "P")

@@ -16,6 +16,7 @@ porque SDL lee estas pistas al arrancar.
 import os
 
 from .i18n import tr
+from . import registro
 
 VALORES = ("auto", "si", "no")
 # Las pistas de SDL que apagan las vías nuevas de buscar mandos.
@@ -70,7 +71,6 @@ def aplicar(cfg):
     if usar:
         for k, v in PISTAS.items():
             os.environ[k] = v
-    from . import registro
     registro.info("arranque", "Teclado y mando", modo_compatible="sí" if usar else "no", puesto_solo=nuevo)
     return nuevo
 

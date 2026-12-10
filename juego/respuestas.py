@@ -87,17 +87,68 @@ def normal(texto):
     return t.replace(" del ", " de el ").replace(" al ", " a el ")          # así «del alcalde» casa con «el alcalde»
 
 
+def _rellenos():
+    return (tr(" muy "), tr(" tan "), tr(" bastante "), tr(" un poco "), tr(" super "), tr(" realmente "), tr(" de verdad "), tr(" oye "), tr(" pues "))
+
+
+def _sin_relleno(t):
+    for relleno in _rellenos():
+        while relleno in t:                         # «muy muy» también
+            t = t.replace(relleno, " ")
+    return t
+
+
+def _clave_sin_relleno(clave):
+    """La palabra clave, sin los mismos rellenos que se le quitan a lo que dice el jugador: si no, «vas muy elegante» o
+    «eres muy amable» no casaban nunca (issue 103). Si el relleno iba al principio de una clave con *, como «*pues si »,
+    no hay versión sin relleno: «si » a secas casaría con cualquier frase. Esas casan con lo que dijo el jugador tal cual."""
+    estrella = clave.startswith("*")
+    cuerpo = clave[1:] if estrella else clave
+    k = _sin_relleno(" " + cuerpo + ("" if cuerpo.endswith(" ") else " "))
+    final = cuerpo.endswith(" ")
+    nuevo = k.strip() + (" " if final else "")
+    if not nuevo.strip():
+        return None                                 # la clave era solo relleno: no sirve
+    if nuevo.strip() == cuerpo.strip():
+        return clave
+    if estrella and not k.startswith(" " + cuerpo.lstrip().split(" ")[0]):
+        return None                                 # perdió su primera palabra: solo vale tal cual
+    return ("*" if estrella else "") + nuevo
+
+
+def _claves_sin_relleno(tema):
+    """Una por clave, en el mismo orden (None si no tiene versión sin relleno)."""
+    cache = tema.get("_sin_relleno")
+    idioma = _idioma()
+    if cache is None or cache[0] != idioma:
+        cache = (idioma, tuple(_clave_sin_relleno(c) for c in tema["claves"]))
+        tema["_sin_relleno"] = cache
+    return cache[1]
+
+
+def _casa(clave, t):
+    return (" " + clave if not clave.startswith("*") else clave[1:]) in t
+
+
+def _idioma():
+    try:
+        from .i18n import actual
+        return actual()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def tema_de(texto):
     """El tema del que habla el jugador, o None. Gana el que más y más largas palabras clave acierte."""
     _cargar()
-    t = normal(texto)
-    for relleno in (tr(" muy "), tr(" tan "), tr(" bastante "), tr(" un poco "), tr(" super "), tr(" realmente "), tr(" de verdad "), tr(" oye "), tr(" pues ")):
-        t = t.replace(relleno, " ")                 # «estoy muy triste» es «estoy triste»
+    t0 = normal(texto)
+    t = _sin_relleno(t0)                            # «estoy muy triste» es «estoy triste»
     mejor, nota = None, 0
     for tema in TEMAS:
         n = 0
-        for clave in tema["claves"]:
-            if (" " + clave if not clave.startswith("*") else clave[1:]) in t:
+        for clave, limpia in zip(tema["claves"], _claves_sin_relleno(tema)):
+            # cada clave casa tal cual con lo que dijo el jugador, o sin relleno con lo que dijo sin relleno (issue 103)
+            if _casa(clave, t0) or (limpia and _casa(limpia, t)):
                 n += len(clave)
         if tema["flojo"]:
             n *= 0.4
@@ -211,10 +262,4 @@ def responder(texto, ficha, ctx, rng=random):
     return frase[0].upper() + frase[1:], cambio, ident
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)

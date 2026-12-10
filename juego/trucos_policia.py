@@ -6,6 +6,10 @@ import random
 from .entidades import Persona
 from .i18n import tr
 from .trucos import AJ
+from . import justicia_npc
+from . import necesidades_npc
+from . import trucos_robo
+from . import equipo_especial
 
 HELICOPTEROS = "helicopteros_ataque"
 REBELDES = "policias_rebeldes"
@@ -55,7 +59,6 @@ def activos(p):
 
 
 def rebelde(p, q):
-    from . import justicia_npc
     if justicia_npc.reformado(p, q):
         return False
     from . import justicia_npc_disciplina
@@ -95,7 +98,6 @@ def baja(p, q, autor="jugador"):
 
 
 def _guardar_agente(p, q, registro):
-    from . import necesidades_npc
     if getattr(q, "necesidades_id", None) or getattr(q, "lesion_npc", None) or getattr(q,"equipo_especial",None):
         registro["cuerpo_npc"] = necesidades_npc.guardar_persona(q)
     registro.update(mapa=p.mundo.id, x=_numero(q.x), y=_numero(q.y), salud=max(0.0, _numero(q.salud)),
@@ -167,7 +169,6 @@ def _restaurar(p, ident, r):
     if not (0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto):
         return
     q = Persona("policia", x, y, r.get("nombre") or tr("Agente rebelde"))
-    from . import necesidades_npc
     necesidades_npc.cargar_persona(q, r.get("cuerpo_npc"))
     q._tr_rebelde_id, q._tr_rebelde_recreado = ident, True
     q.salud, q.t_disparo = _numero(r["salud"]), max(0.0, _numero(r.get("disparo", 1)))
@@ -213,7 +214,6 @@ def paso(p, dt):
     registro = {"nombre": nombre, "delitos": 0}
     e["agentes"][ident] = registro
     q._tr_rebelde_id = ident
-    from . import trucos_robo
     trucos_robo._bolsillo(p, q)             # el mismo bolsillo finito, también al guardar antes del primer atraco
     _guardar_agente(p, q, registro)
     registro["arma"] = armas[e["oleadas"] % len(armas)]
@@ -232,7 +232,6 @@ def _vista(p, ax, ay, bx, by):
 
 
 def _delito(p, q, victima):
-    from . import justicia_npc
     justicia_npc.registrar(p, q, victima, tipo="ataque")
     r = estado(p, True)["agentes"][q._tr_rebelde_id]
     r["delitos"] = _entero(r.get("delitos")) + 1
@@ -246,8 +245,6 @@ def _delito(p, q, victima):
 
 
 def persona(p, q, dt):
-    from . import necesidades_npc
-    from . import justicia_npc
     if justicia_npc.sometido(p, q) or justicia_npc.reformado(p, q):
         return False
     if dt <= 0 or q.muerto or q.tipo != "policia" or not habilitado(p, REBELDES) or necesidades_npc.oculto(p, q):
@@ -264,7 +261,6 @@ def persona(p, q, dt):
             candidatos.append(p.j)
         victima = min(candidatos, key=lambda e: distancia_j if e is p.j else e.dist(q.x, q.y), default=None)
     else:
-        from . import justicia_npc
         a_bordo = {id(e) for v in p.vehiculos if not v.muerto for e in getattr(v, "pasajeros", ())}
         candidatos = [e for e in activos(p) if not necesidades_npc.oculto(p, e) and justicia_npc.denunciado(p, e)
                       and id(e) not in a_bordo
@@ -273,7 +269,6 @@ def persona(p, q, dt):
     if victima is None:
         q._tr_conflictos_objetivo = None
         return r is not None              # un rebelde no vuelve a detenerte por el camino de los agentes normales
-    from . import equipo_especial
     if equipo_especial.incapacitado(p,q) or not equipo_especial.vision(p,q,victima) or equipo_especial.turno_npc(p,q,dt,victima):
         return True
     q._tr_conflictos_objetivo = victima if victima is not p.j else None
@@ -292,7 +287,6 @@ def persona(p, q, dt):
     if r is not None:
         _delito(p, q, victima)
     if victima is p.j:
-        from . import trucos_robo
         q.tr_atacante = True
         trucos_robo.al_atacar(p, q)          # conserva el arma de este ataque, pero roba antes del daño o del reflejo
     p.son(a["sonido"], xy=(q.x, q.y), ref=4 if cuerpo else 12, maxd=200, vol=.8)
@@ -304,7 +298,6 @@ def persona(p, q, dt):
         p.susto_por_tiros(q.x, q.y)
     if victima is p.j and not cuerpo and p.truco_devolver(q, a):
         return True
-    from . import necesidades_npc
     if random.random() >= min(1.0, max(0.0, _numero(a.get("precision", .7)))) * necesidades_npc.punteria_total(p, q):
         return True
     dano = max(0.0, a["dano"] * AJ("policia_rebelde_dano_pct") / 100.0)
@@ -323,7 +316,6 @@ def helicoptero(p, h, dt):
     if dt <= 0 or not habilitado(p, HELICOPTEROS):
         return
     v = h.get("veh")
-    from . import equipo_especial
     if equipo_especial.electronica(p,v) or v is not None and not equipo_especial.vision(p,v,p.j):
         return
     if (h is not p.heli or h.get("estado") != "vigila" or v is None or v.muerto or v is p.j.veh
@@ -346,7 +338,6 @@ def helicoptero(p, h, dt):
         h["tr_disparo_anunciado"] = True
         p.decir(tr("El helicóptero de la policía abre fuego. Busca una fachada o entra bajo techo."), True)
     dano = max(0.0, AJ("helicoptero_ataque_dano"))
-    from . import trucos_robo
     trucos_robo.al_atacar_vehiculo(p, v)
     if p.truco("devolver_disparos") and trucos_robo.antes_de_devolver(p, v):
         p.danar_vehiculo(v, dano, arma_jugador=True)

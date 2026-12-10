@@ -17,6 +17,11 @@ import pygame
 from . import mundo as M
 from . import vuelo as V
 from .menus import Menu, Opcion
+from . import misvehiculos as MV
+from . import misvehiculos
+from . import vehicle_conversion
+from . import trucos_trabajos
+from . import inventario
 
 AJ = V.AJ
 LADOS = {True: "derecha", False: "izquierda"}
@@ -217,11 +222,21 @@ class Crucero:
     def ayuda_txt(self):
         k = self._tecla_txt
         extra = tr("{tecla} abre el inventario sin abandonar el vuelo.").format(tecla=k(pygame.K_i, tr("La I")))
-        return extra + " " + (tr('Travesía en vuelo. {k} y {k2} suben y bajan cien metros. {k3} y {k4} viran diez grados. {k5} pone o quita el piloto automático, que lleva solo el rumbo y la altitud. {k6} dice cuánto falta, el rumbo, la altitud, el viento y el combustible. {k7} acelera la travesía o la deja a su ritmo. {k8} repite lo último que dijo la torre. {k9}, o {k10}, abre el menú de vuelo: cambiar de destino, cómo quieres llegar y el aterrizaje asistido. Sin piloto automático, dos chasquidos te dicen hacia qué lado virar: por el centro y agudos, vas encarado. Una nota suena al cambiar de altitud: cuanto más aguda, más alto. Por debajo de {entero} metros el piloto automático no vuela: el aparato va más despacio, gasta más y hay obstáculos que saltar, pero el radar no te ve.').format(k=(k(pygame.K_UP, tr('Flecha arriba'))), k2=(k(pygame.K_DOWN, tr('flecha abajo'))), k3=(k(pygame.K_LEFT, tr('Flecha izquierda'))), k4=(k(pygame.K_RIGHT, tr('flecha derecha'))), k5=(k(pygame.K_TAB, tr('Tabulador'))), k6=(k(pygame.K_RETURN, tr('Intro'))), k7=(k(pygame.K_n, tr('La N'))), k8=(k(pygame.K_HOME, tr('Inicio'))), k9=(k(pygame.K_d, tr('La D'))), k10=(k(pygame.K_ESCAPE, tr('Escape'))), entero=(AJ.entero('alt_alta'))))
+        return extra + " " + (tr('Travesía en vuelo. {k} y {k2} suben y bajan cien metros. {k3} y {k4} viran diez grados. {k5} pone o quita el piloto automático, que lleva solo el rumbo y la altitud. {k6} dice cuánto falta, el rumbo, la altitud, el viento y el combustible. {k7} acelera la travesía o la deja a su ritmo. {k8} repite lo último que dijo la torre. {k9}, o {k10}, abre el menú de vuelo: cambiar de destino, cómo quieres llegar y el aterrizaje asistido. Sin piloto automático, dos chasquidos te dicen hacia qué lado virar: por el centro y agudos, vas encarado. Una nota suena al cambiar de altitud: cuanto más aguda, más alto. Por debajo de {entero} metros el piloto automático no vuela: el aparato va más despacio, gasta más y hay obstáculos que saltar, pero el radar no te ve.')
+            .format(k=(k(pygame.K_UP, tr('Flecha arriba'))),
+                    k2=(k(pygame.K_DOWN, tr('flecha abajo'))),
+                    k3=(k(pygame.K_LEFT, tr('Flecha izquierda'))),
+                    k4=(k(pygame.K_RIGHT, tr('flecha derecha'))),
+                    k5=(k(pygame.K_TAB, tr('Tabulador'))),
+                    k6=(k(pygame.K_RETURN, tr('Intro'))),
+                    k7=(k(pygame.K_n, tr('La N'))),
+                    k8=(k(pygame.K_HOME, tr('Inicio'))),
+                    k9=(k(pygame.K_d, tr('La D'))),
+                    k10=(k(pygame.K_ESCAPE, tr('Escape'))),
+                    entero=(AJ.entero('alt_alta'))))
 
     # ------------------------------------------------------------- teclas
     def tecla(self, ev):
-        from . import vehicle_conversion
         if vehicle_conversion.tecla(self.p, ev, self):
             return
         k = ev.key
@@ -243,10 +258,8 @@ class Crucero:
         elif k in (pygame.K_d, pygame.K_ESCAPE):
             menu_de_vuelo(self)
         elif k == pygame.K_j:
-            from . import trucos_trabajos
             trucos_trabajos.menu_j(self.p, pantalla=self)
         elif k == pygame.K_i:
-            from . import inventario
             inventario.abrir(self.p)
         elif k in (pygame.K_UP, pygame.K_DOWN):
             self._cambiar_altitud(1 if k == pygame.K_UP else -1)
@@ -886,7 +899,6 @@ def _hangar_txt(p, l):
 
 def menu_hangar(p, l):
     app, j = p.app, p.j
-    from . import misvehiculos as MV
 
     def cerca():
         """Tus aeronaves que están en este campo, fuera del hangar: la que llevas y las aparcadas al lado."""
@@ -920,7 +932,6 @@ def menu_hangar(p, l):
         if h["debe"] > 0:
             lista.append(Opcion(tr('Pagar lo que debes: {debe} euros').format(debe=(h['debe'])), lambda: (p.hangar_pagar_deuda(l), m.refrescar(False)),
                                 ayuda=tr("Es el alquiler que no pudiste pagar. Hasta saldarlo, no te dejan sacar ninguna aeronave de aquí.")))
-        from . import misvehiculos
         for d in h["naves"]:
             smax = misvehiculos._salud_max(p, d["modelo"], d.get("mejoras"))
             lista.append(Opcion(tr('{nombre_completo}. Estado {int} por ciento, combustible {int2} por ciento').format(nombre_completo=(MV.nombre_completo(p, d.get('nombre'), d['modelo'])), int=(int(100 * float(d.get('salud', smax)) / smax)), int2=(int(float(d.get('queroseno', 100))))),

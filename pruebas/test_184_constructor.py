@@ -12,6 +12,7 @@ import pygame
 import pytest
 
 from juego import config, constructor as C, menus_constructor as MC, opciones_dep, rutas
+from ayudas.menus import cambiar_opcion
 
 
 class _Azar:
@@ -110,9 +111,7 @@ def test_las_opciones_tienen_su_ayuda_y_su_seccion(robot):
         assert k in claves and len(claves[k][1]) > 80
         assert set(claves[k][0]) == set(config.OPCIONES[k])
     assert claves["constructor"][2] is None and claves["constructor_tiempo"][2] is not None
-    import inspect
-    from juego import menus_juego
-    assert "Modo constructor: construir lo tuyo" in inspect.getsource(menus_juego)
+    assert cambiar_opcion(robot, "constructor").seccion == "Modo constructor: construir lo tuyo"
 
 
 def test_los_datos_estan_en_el_json_y_se_cargan():
@@ -156,9 +155,7 @@ def test_los_sonidos_nuevos_estan_sintetizados_y_en_el_catalogo():
     sintesis._sonidos_constructor(S)
     nombres = {"lugar_obra", "ladrillo_paleta", "hormigonera", "camion_descarga"}
     assert nombres <= set(S)
-    todos = {x[0] for lista in catalogo_sonidos.CATALOGO.values() for x in lista} if hasattr(catalogo_sonidos, "CATALOGO") else None
-    if todos is not None:
-        assert nombres <= todos
+    assert nombres <= set(catalogo_sonidos.FICHAS)
 
 
 # ====================================================================== los lugares
@@ -347,7 +344,8 @@ def test_el_alcalde_firma_su_permiso_y_la_prensa_lo_cuenta(robot, monkeypatch):
     roto.eres_alcalde = falla
     monkeypatch.setitem(sys.modules, "juego.alcaldia", roto)
     monkeypatch.setattr(juego, "alcaldia", roto, raising=False)
-    assert C.eres_alcalde(p, "puerto_bravo") is False           # si la alcaldía falla, no se rompe nada
+    with pytest.raises(RuntimeError):                         # si la alcaldía falla, se nota: no cuenta como «no eres alcalde» (issue 123)
+        C.eres_alcalde(p, "puerto_bravo")
 
 
 # ====================================================================== sin permiso: el inspector

@@ -13,6 +13,7 @@ from juego import catalogo_sonidos, menus_juego, menus_museo as MM, museos as MU
 from juego.entidades import Jugador
 from juego.menus import Dialogo, Menu
 from juego.menus_iglesia import Ceremonia
+from ayudas.menus import cambiar_opcion
 
 NUEVOS = ("museo_sala", "audioguia", "planetario", "pendulo", "ballena_canto", "grupo_visita", "alarma_museo", "vitrina", "higrometro",
           "inauguracion", "cementerio", "flores_tumba", "grava_pasos")
@@ -457,7 +458,7 @@ def test_con_la_opcion_apagada_son_monumentos(robot):
     assert robot.app.pila[-1] is p
     from juego import config
     assert config.POR_DEFECTO["vida_museos"] is True
-    assert 'si_no("vida_museos", tr("Los museos y el cementerio")' in open(menus_juego.__file__, encoding="utf-8").read()
+    assert cambiar_opcion(robot, "vida_museos").texto_antes.startswith("Los museos y el cementerio")
 
 
 def test_la_partida_guarda_y_una_anterior_carga_sin_nada(robot):

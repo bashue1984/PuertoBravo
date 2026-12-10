@@ -23,6 +23,9 @@ import math
 import random
 
 from .ajustes import Ajustes
+from .menus import Menu, Opcion
+from . import talleres as T
+from . import mundo as M
 
 # Los números los usa sobre todo el servidor: le llegan con el mundo del juego («talleres»), y este juego los usa para
 # decir lo que va a pasar. Los mismos nombres y valores de serie que servidor/talleres.py.
@@ -77,7 +80,6 @@ def para_servidor(datos):
     """Lo del oficio de mecánico que lleva un servidor desde la 1.8.1: los talleres (para comprobar que el coche, el
     cliente y el mecánico están en el mismo), las averías que pueden llegar con cuántos pasos tienen, y las tarifas. No
     entra en la huella: un servidor anterior no lo mira, y uno nuevo, si no viene, no lleva mecánicos entre jugadores."""
-    from . import talleres as T
     try:
         ids = {t["lugar"] for t in T.TALLERES}
         for m in datos.get("mapas") or []:
@@ -148,7 +150,6 @@ class TallerRed:
         d = self.tlr()
         d["t"] -= dt
         pant = turno_de(self)
-        from . import talleres as T
         from . import menus_taller
         avisos = bool(self.cfg["taller_avisos"])
         if d["auxilio"] is not None:                    # vas a por un coche averiado: sigues de mecánico, en la calle
@@ -203,7 +204,6 @@ class TallerRed:
         if m.get("aviso") is not None and self.tlr()["auxilio"] is not None and self.tlr()["auxilio"].get("aviso") == m.get("aviso"):
             self._tlr_auxilio_cerrar()
             self.j.stats["auxilios_jugadores"] = self.j.stats.get("auxilios_jugadores", 0) + 1
-            from . import talleres as T
             self.tal_practicar(T.AJ("practica_buena") / 2)
         self.decir(texto)
 
@@ -279,7 +279,6 @@ class TallerRed:
         self.decir(_frase("frases_cliente_cogido", mecanico=c["mecanico"], coche=c["modelo"].lower()))
 
     def _tlr_diagnostico(self, d, m):
-        from . import talleres as T
         a = T.averia(m.get("averia"))
         nombre = a["nombre"].lower() if a else tr("algo que tu juego no conoce")
         c = d["cliente"]
@@ -294,7 +293,6 @@ class TallerRed:
                 pant.decir(texto)
 
     def _tlr_paso(self, d, m):
-        from . import talleres as T
         c = d["cliente"]
         if c is not None and c["trabajo"] == m.get("trabajo"):
             c.update(hechos=int(m.get("hechos", 0)), pasos=int(m.get("pasos", 0)))
@@ -528,7 +526,6 @@ class TallerRed:
     def tlr_grua_de_siempre(self, v, motivo=""):
         """La grúa de siempre, la que va sin jugadores: te ofrece ponerte el coche a punto allí mismo, por lo que cuesta en
         un taller y un recargo por ir."""
-        from .menus import Menu, Opcion
         app = self.app
         if v is None or v.muerto or v.salud >= v.salud_max and not getattr(v, "pinchada", False):
             return self.decir(motivo, True) if motivo else None
@@ -581,7 +578,6 @@ class TallerRed:
         self.app.vibrar(0.6, 0.6, 400)
         x, y = self.pos()
         dist = math.hypot(float(m.get("x", 0)) - x, float(m.get("y", 0)) - y)
-        from . import mundo as M
         texto = _frase("frases_aviso", cliente=str(m.get("cliente_nombre", m.get("nombre", ""))), coche=str(m.get("modelo", tr("coche"))).lower(),
                        metros=M.metros(dist), direccion=self.direccion_txt(float(m.get("x", 0)), float(m.get("y", 0))), euros=euros(int(m.get("paga", 0))))
         como = tr("Para aceptarlo: la A en el taller, o en el móvil, Servicios, Avisos de avería.") if turno_de(self) is not None else tr("Para aceptarlo: en el móvil, Servicios, Avisos de avería.")
@@ -599,7 +595,6 @@ class TallerRed:
     def tlr_avisos_ops(self):
         d = self.tlr()
         x, y = self.pos()
-        from . import mundo as M
         return [(k, tr("{cliente}, su {coche}, a {metros}: {euros}").format(cliente=a.get("nombre", ""), coche=str(a.get("modelo", "")).lower(),
                                                                        metros=M.metros(math.hypot(float(a.get("x", 0)) - x, float(a.get("y", 0)) - y)),
                                                                        euros=euros(int(a.get("paga", 0)))))
@@ -610,7 +605,6 @@ class TallerRed:
 
     def menu_avisos(self):
         """Los avisos de avería que te han llegado: Intro acepta uno."""
-        from .menus import Menu, Opcion
         app = self.app
         ops = self.tlr_avisos_ops()
 
@@ -682,8 +676,6 @@ class TallerRed:
 
     def menu_auxilio_red(self, a):
         """Junto al coche averiado de otro jugador: escuchar, arreglarlo allí o engancharlo para remolcarlo."""
-        from . import talleres as T
-        from .menus import Menu, Opcion
         app = self.app
         av = T.averia(a.get("averia")) or (T.AVERIAS[0] if T.AVERIAS else None)
         self.son("taller_aceptado", cat="interfaz", vol=0.4)
@@ -758,7 +750,6 @@ class TallerRed:
     # ------------------------------------------------------------------ el menú del taller y el del móvil
     def tlr_opciones_taller(self, l, v):
         """Lo que añade el oficio entre jugadores al menú de reparar en un taller, si estás en un servidor que lo lleva."""
-        from .menus import Opcion
         if not self.tlr_activo() or v is None:
             return []
         d = self.tlr()
@@ -781,7 +772,6 @@ class TallerRed:
 
     def tlr_opciones_movil(self):
         """Lo que añade al menú de servicios del móvil: pedir un mecánico y, para quien está de mecánico, los avisos."""
-        from .menus import Opcion
         if not self.tlr_activo():
             return []
         d = self.tlr()

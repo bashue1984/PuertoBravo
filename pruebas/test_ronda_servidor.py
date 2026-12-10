@@ -123,6 +123,7 @@ def test_partida_en_linea_a_ocho_dos_bandas_y_que_gane_la_mejor(ocho, banco):
     # --------------------------------------------------- opciones, compras y objetos
     for k, (r, p) in enumerate(zip(robots, ps)):
         p.cfg["sucesos"] = False
+        p.cfg["confirmar_robo"] = "no"                            # la F roba sin preguntar (test_185_novatos prueba la pregunta)
         p.cfg["fuego_amigo"] = bool(k % 2)                       # cada uno con sus opciones: no cambian lo de los demás
         p.cfg["mando_textos"] = not (k % 3)
         p.j.dinero = 30000

@@ -216,7 +216,9 @@ def cupo(j):
     if not j.territorios:
         return 0
     s = sede(j)
-    n = AJ.entero("cupo_base") + int(round(AJ("por_barrio") * len(j.territorios))) + (s["plazas"] if s else 0) + plazas_fama(j) + __import__("juego.constructor", fromlist=["x"]).plazas_banda(j)      # tus escondites construidos (issue 91)
+    from . import sedes_banda      # sedes_banda importa este módulo en su cabecera
+    en_mapa = sedes_banda.plazas(j)      # varias sedes en el mapa: se suman (sedes_banda.py, 1.8.5)
+    n = AJ.entero("cupo_base") + int(round(AJ("por_barrio") * len(j.territorios))) + (en_mapa if en_mapa is not None else s["plazas"] if s else 0) + plazas_fama(j) + __import__("juego.constructor", fromlist=["x"]).plazas_banda(j)      # tus escondites construidos (issue 91)
     return max(1, min(tope(), n))
 
 
@@ -293,7 +295,8 @@ class BandaPropia:
         f["pide"] = 0
         self.j.stats["ascensos_banda"] = self.j.stats.get("ascensos_banda", 0) + 1
         self.son("banda_ascenso", cat="interfaz")
-        return True, AJ.frase("frases_ascenso", n=f["n"], rango=rango_txt(f, sig))
+        extra = self.sis.ascensos.al_ascender(f, sig)            # la promesa que se cumple o se rompe (ascensos.py, 1.8.5)
+        return True, AJ.frase("frases_ascenso", n=f["n"], rango=rango_txt(f, sig)) + (" " + extra if extra else "")
 
     def bp_degradar(self, f):
         actual = rango_de(f)
@@ -312,7 +315,7 @@ class BandaPropia:
 
     # ------------------------------------------------------------------ la paga
     def bp_sueldo(self, f):
-        return int(self.precio("sueldo_banda", 60) * self.banda_paga_factor() * rango_de(f)["sueldo_pct"] / 100.0)
+        return int(self.precio("sueldo_banda", 60) * self.banda_paga_factor() * rango_de(f)["sueldo_pct"] / 100.0 * self.sis.ascensos.factor_sueldo(f))      # su grado (ascensos.py)
 
     def bp_nomina(self):
         return sum(self.bp_sueldo(f) for f in self.banda_fichas())
@@ -562,7 +565,8 @@ class BandaPropia:
     def bp_precio_sede(self, s):
         """Lo que cuesta pasar a esa sede: su precio, menos lo que te dan por la que dejas (la mitad de lo que costó)."""
         actual = sede(self.j)
-        return max(0, int(s["precio"]) - (int(actual["precio"]) // 2 if actual else 0))
+        nueva = self.sis.sedes.precio(s)                         # en el mapa, cada sede es una más: lo suyo (sedes_banda.py)
+        return nueva if nueva is not None else max(0, int(s["precio"]) - (int(actual["precio"]) // 2 if actual else 0))
 
     def bp_comprar_sede(self, s):
         motivo = self.bp_sede_motivo(s)
@@ -572,12 +576,15 @@ class BandaPropia:
         precio = self.bp_precio_sede(s)
         if not self.pagar(precio):
             return False, ""
-        self.bp()["sede"] = s["id"]
+        donde = self.sis.sedes.al_comprar(s)                     # en el mapa, una más en uno de tus barrios (sedes_banda.py, 1.8.5)
         self.bp_invertir(precio)
         self.son("banda_sede", cat="interfaz")
-        return True, AJ.frase("frases_sede", sede=s["nombre"]) + " " + tr('Ahora podéis ser {cupo}.').format(cupo=self.bp_cupo())
+        return True, AJ.frase("frases_sede", sede=s["nombre"]) + " " + tr('Ahora podéis ser {cupo}.').format(cupo=self.bp_cupo()) + (" " + donde if donde else "")
 
     def bp_mantenimiento(self):
+        todas = self.sis.sedes.mantenimiento()                   # todas las sedes del mapa (sedes_banda.py)
+        if todas is not None:
+            return todas
         s = sede(self.j)
         return int(s["mantenimiento"]) if s else 0
 

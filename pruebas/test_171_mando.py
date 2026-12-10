@@ -154,13 +154,13 @@ def test_el_menu_de_acciones_se_abre_con_la_combinacion_y_lista_lo_que_no_tiene_
     assert isinstance(m, Menu) and m.titulo == "Acciones" and "no tiene botón propio" in _ultimo(robot)
     textos = [o.texto for o in m.opciones]
     # a pie, sin perro, sin placa y sin conexión: lo de a pie, y nada de lo que ahora no viene a cuento
-    assert "Gritar para espantar a los peatones" in textos and "Atracar al peatón que tienes al lado" in textos and "Ponerte a cubierto, o salir" in textos
+    assert "Gritar para espantar a los peatones" in textos and "Atracar al peatón que tienes al lado, o desarmar a quien te ataca" in textos and "Ponerte a cubierto, o salir" in textos
     # La risa del personaje sí está disponible sin conexión; los canales de rol no.
     assert "Reír con la voz del personaje" in textos
     assert "Hablar en personaje, para quien está cerca" not in textos
     assert "Describir lo que hace tu personaje" not in textos
     assert not any("perro" in t or "alto" in t or "Enderezar" in t for t in textos)
-    assert all(o.ayuda or True for o in m.opciones) and textos[-1] == "Volver"
+    assert textos[-1] == "Volver"
     # dentro, como en cualquier menú, LB y RB (L1 y R1) repasan los mensajes anteriores
     antes = len(robot.app.voz.registro)
     md.pulsar("lb")
@@ -810,11 +810,13 @@ def test_la_ayuda_del_juego_y_la_documentacion_cuentan_todo_lo_del_mando(robot):
         lineas = " | ".join(md.lineas_ayuda())
         assert "menú de acciones" in lineas and "rendirte ante la policía" in lineas
         assert "X o Cuadrado dice lo que llevas en la cesta" in lineas and "Para escribir un texto con el mando" in lineas
-    menus_juego.ayuda_teclas(robot.app, "pie")
+    menus_juego.ayuda_teclas(robot.app, "pie", False)                # F1 pulsado en el teclado
+    ayuda_ = robot.app.pila[-1]                                  # desde la 1.8.5, por categorías: los botones, en su apartado
+    next(o for o in ayuda_.opciones if o.texto == "El mando").accion()                  # el mando, por categorías: su menú de acciones
     assert any("menú de acciones" in o.texto for o in robot.app.pila[-1].opciones)
     docs = os.path.join(rutas.base(), "data", "docs")
     teclas = open(os.path.join(docs, "teclas_es.html"), encoding="utf-8").read()
-    assert "Mando, el menú de acciones" in teclas and "gatillo derecho: menú de acciones" in teclas
+    assert "Mando, el menú de acciones" in teclas and "mantenido más gatillo derecho" in teclas
     for frase, *_ in mando.MENU_ACCIONES:
         assert frase.replace('"', "&quot;") in teclas, frase
     assert "X o Cuadrado dice lo que llevas en la cesta" in teclas and "Para escribir un texto con el mando" in teclas

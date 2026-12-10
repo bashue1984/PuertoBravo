@@ -19,6 +19,8 @@ from .prestamo_vehiculos import PrestamoVehiculos
 from .proteccion_barrios import ProteccionBarrios
 from .reserva_policia import ReservaPolicia
 from .robo_vehiculos import RoboVehiculos
+from . import policia_bandas, robo_vehiculos
+from . import antiguo_dueno, prestamo_vehiculos, proteccion_barrios, reserva_policia
 
 # Las secciones de foro_banda.json (mundo.py las carga y los mods las mezclan)
 SECCIONES = ("proteccion_barrios", "niveles_proteccion", "prestamo_vehiculos", "clases_prestamo", "localidades_prestamo", "tareas_grupo",
@@ -27,12 +29,10 @@ SECCIONES = ("proteccion_barrios", "niveles_proteccion", "prestamo_vehiculos", "
 
 
 def configurar(datos):
-    from . import antiguo_dueno, prestamo_vehiculos, proteccion_barrios, reserva_policia
     proteccion_barrios.configurar(datos)
     prestamo_vehiculos.configurar(datos)
     antiguo_dueno.configurar(datos)
     reserva_policia.configurar(datos)
-    from . import robo_vehiculos
     robo_vehiculos.configurar(datos)                          # el riesgo de cada barrio y los aparcamientos vigilados (1.8.4)
 
 
@@ -66,11 +66,9 @@ class ForoBanda(ProteccionBarrios, PrestamoVehiculos, ReservaPolicia, DuracionDi
 
 def opciones_movil(p, Opcion_, refrescar=None):
     """Arriba del móvil (1.8.4): los robos de tus vehículos sin denunciar y el soborno que te ofrece una banda, de agente."""
-    from . import policia_bandas, robo_vehiculos
     return robo_vehiculos.opciones_movil(p, Opcion_, refrescar) + policia_bandas.opciones_movil(p, Opcion_, refrescar)
 
 
 def opciones_comisaria(p, Opcion_):
     """En la comisaría (1.8.4): denunciar o buscar tus vehículos robados y, de agente, la unidad contra las bandas."""
-    from . import policia_bandas, robo_vehiculos
     return robo_vehiculos.opciones_lista(p) + policia_bandas.opciones_comisaria(p, Opcion_)

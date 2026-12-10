@@ -14,6 +14,16 @@ import random
 
 from . import mundo as M
 from .trucos import AJ, ARMAS, _num
+from . import air_services
+from . import world_news
+from . import trucos_obstaculos
+from . import desapariciones_noticias
+from . import trucos_supervivencia as S
+from . import trucos_robo
+from . import agua_libre, vuelo_libre
+from . import trucos_trabajos
+from . import guerras_persistentes
+from . import epocas
 
 
 # ====================================================================== noticias
@@ -37,7 +47,6 @@ def titulares(p, dias=3):
 
 def periodico_de_hoy(p):
     """Los titulares del periódico de hoy: lo de los trucos y lo que cuenta el informativo (lo tuyo y la ciudad)."""
-    from . import desapariciones_noticias
     out = desapariciones_noticias.titulares(p, 2) + titulares(p, 2)
     try:
         out += list(p.vp_noticias() or [])
@@ -53,18 +62,15 @@ def periodico_de_hoy(p):
 
 def comprar_faro(p):
     """El quiosco nativo y el del truco compran el mismo ejemplar del día."""
-    from . import world_news
     return world_news.buy(p)
 
 
 def menu_periodico(p, l, de_siempre):
-    from . import world_news
     return world_news.shop(p, l, de_siempre)
 
 
 # ====================================================================== cada fotograma
 def paso(p, dt):
-    from . import trucos_obstaculos
     trucos_obstaculos.sincronizar(p)
     from .trucos_supervivencia import paso as supervivencia
     supervivencia(p, dt)
@@ -93,10 +99,8 @@ def paso(p, dt):
 
 
 def paso_jugador_parado(p):
-    from . import trucos_obstaculos
     trucos_obstaculos.sincronizar(p)
     """Tus trucos pasivos siguen respondiendo sin ejecutar la simulación del mundo."""
-    from . import trucos_supervivencia as S
     S.necesidades(p)
     S.aire(p)
     if p.transicion:
@@ -144,14 +148,12 @@ def _contacto(p):
     for q in list(p.personas):
         if (not q.muerto and q.hostil and q.tipo not in ("civil", "aliado", "perro", "policia") and not getattr(q, "inofensivo", False)
                 and not getattr(q, "deportivo", False) and q.dist(x, y) <= r):
-            from . import trucos_robo
             trucos_robo.antes_de_contacto(p, q)
             p.danar_persona(q, q.salud + 1)
 
 
 # ====================================================================== volar con cualquier vehículo
 def volar_sincronizar(p):
-    from . import agua_libre, vuelo_libre
     v = p.j.veh
     viejo = p.tr_volador
     quiere = p.truco("volar_con_cualquiera")
@@ -159,7 +161,6 @@ def volar_sincronizar(p):
         if viejo is v and float(getattr(v, "alt", 0.0)) > 0:      # conservar la caída o aterrizar antes de quitar la conversión
             if v.fase not in ("aterrizando", "sin_motor", "caida_libre"):
                 if p.cfg["vuelo_descenso"] == "caida":
-                    from . import vuelo_libre
                     vuelo_libre.soltar(p, v)
                     return
                 if p.mundo.tipo == "mar" and not viejo._truco_modelo.get("barco"):
@@ -191,7 +192,6 @@ def volar_sincronizar(p):
         v.fase, v.alt = "tierra", altura
         p.vuelo_prep(v)
         p.tr_volador = v
-        from . import trucos_trabajos
         trucos_trabajos.marcar(p)
         p.preparar_conduccion()
         p.decir(tr("{nombre} vuela mientras vas en él: se maneja como un aparato que vuela.").format(nombre=v.nombre))
@@ -515,17 +515,14 @@ def _fuego(p, dt):
 
 # ====================================================================== los helicópteros de la prensa y médicos
 def _prensa(p, dt):
-    from . import air_services
     air_services.step(p, dt)
 
 
 def prensa_fuera(p, callar=False):
-    from . import air_services
     air_services.stop_news(p)
 
 
 def medico_aviso(p, x, y):
-    from . import air_services
     return air_services.alert_medical(p, x, y)
 
 
@@ -539,7 +536,6 @@ def _guerra_pendiente(p):
     g = (getattr(p.j, "trucos", None) or {}).get("guerra")
     if not g or getattr(p, "guerra", None) or not p.truco("guerras_persistentes"):
         return
-    from . import guerras_persistentes
     if guerras_persistentes.cargar(p, reemplazar=False):
         p.decir(tr("La guerra por {barrio} sigue donde la dejaste.").format(barrio=g["nombre"]))
 
@@ -753,7 +749,6 @@ def _vida_conocidos(p):
                 st["forma"] = min(100, int(st["forma"]) + 1)
             st["dinero"] = max(0, st["dinero"])
         if neg_on and not st.get("negocio"):
-            from . import epocas                                 # tus otros protagonistas viven hoy: no compran en 1929 (1.8.4)
             libres = [l for l in p.lugares.values() if l.tipo == "negocio" and l.id not in p.j.propiedades and l.id not in ocupados and epocas.del_presente(p, l)
                       and _num(l.get("precio"), 0) > 0 and st["dinero"] >= _num(l.get("precio"), 0) * AJ("npc_negocio_pct") / 100.0]
             if libres:

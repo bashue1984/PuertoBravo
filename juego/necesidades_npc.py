@@ -12,6 +12,12 @@ from .entidades import Persona
 from .i18n import tr
 from .necesidades import HAMBRE_POR_MINUTO, SUENO_POR_MINUTO, AJ
 from . import realismo
+from . import sucesion_laboral
+from . import realismo_npc
+from . import justicia_npc
+from . import trucos_robo
+from . import reacciones_derrota
+from . import sistemas
 
 CAMPOS = ("hambre", "sed", "sueno", "suciedad")
 _EXTRAS = ("desaparecido", "equipo_especial", "cuerpo_recolectado", "lesion_npc", "tr_bolsillo", "tr_robo_tomado", "tr_atacante", "agresor", "provocado", "dinero",
@@ -127,12 +133,10 @@ def factor_punteria(p, q):
 
 
 def paso_total(p, q):
-    from . import realismo_npc
     return factor_paso(p, q) * realismo_npc.factor_paso(p, q)
 
 
 def punteria_total(p, q):
-    from . import realismo_npc
     return factor_punteria(p, q) * realismo_npc.factor_punteria(p, q)
 
 
@@ -172,14 +176,12 @@ def _ocupado(p, q):
 
 
 def _libre(p, q):
-    from . import justicia_npc
     if justicia_npc.sometido(p, q):
         return False
     if getattr(q, "_cuidados_compartidos", False):
         return False
     jefe = False
     if q.tag == "sucesion_laboral":
-        from . import sucesion_laboral
         jefe = sucesion_laboral.jefe_propio(p, q)
     if _ocupado(p, q) or q.tipo == "aliado" or q.tag is not None and not jefe:
         return False
@@ -204,7 +206,6 @@ def interrumpir(p, q):
 
 
 def conservar(p, q):
-    from . import justicia_npc
     return humano(q) and (justicia_npc.sometido(p, q)
                           or activo(p) and bool(getattr(q, "necesidades_npc", {}).get("fase")))
 
@@ -226,7 +227,6 @@ def _abierto(p, l):
 def _ofertas(p, l, necesidad):
     """El mismo género y precio nativos. Nunca se llama a pagar/tomar del jugador."""
     from .menus_juego import carta_de
-    from . import sistemas
     if necesidad in ("hambre", "sed"):
         if necesidad == "sed" and l.get("fuente"):
             yield {"accion": "fuente", "precio": 0, "sed": AJ("fuente_sed"), "minutos": 1}
@@ -263,8 +263,6 @@ def _ofertas(p, l, necesidad):
 
 
 def _planear(p, q):
-    from . import trucos_robo
-    from . import sucesion_laboral
     centro = sucesion_laboral.centro_de(p, q) if q.tag == "sucesion_laboral" else None
     if centro is not None and hasattr(q, "_interior_pos_original"):
         return False                 # no abandonar una proyección interior todavía activa
@@ -304,7 +302,6 @@ def _planear(p, q):
 
 
 def _entrar(p, q):
-    from . import trucos_robo
     a = q.necesidades_npc
     l = p.mundo.lugares.get(a.get("lugar"))
     if not l or not _abierto(p, l) or q.dist(l.x, l.y) > 2.5:
@@ -476,7 +473,6 @@ def persona(p, q, dt, salto=False):
             r = a["retorno"]
             q.bloque, q.u, q.estado = r["bloque"], r["u"], r["estado"]
             if r.get("centro_laboral"):
-                from . import sucesion_laboral
                 centro = sucesion_laboral.centro_de(p, q)
                 if (centro is not None and centro.id == r["centro_laboral"] and centro.mapa == p.mundo.id
                         and q.dist(centro.x, centro.y) <= 2.5):
@@ -493,13 +489,11 @@ def guardar_persona(q):
         q._vida_social_id = ficha["contacto_id"]
     campos = CAMPOS + ("necesidades_id", "necesidades_npc", "necesidades_lugar", "necesidades_mapa", "necesidades_compras", "necesidades_ayuda_dia") + _EXTRAS
     d = {k: copy.deepcopy(getattr(q, k)) for k in campos if hasattr(q, k)}
-    from . import reacciones_derrota
     d.update(reacciones_derrota.guardar_persona(q))
     return d
 
 
 def cargar_persona(q, d):
-    from . import reacciones_derrota
     reacciones_derrota.cargar_persona(q, d)
     if not isinstance(d, dict):
         return

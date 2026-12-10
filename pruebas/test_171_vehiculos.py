@@ -385,7 +385,7 @@ def test_mision_que_exige_su_vehiculo_deja_el_tuyo_a_salvo(robot):
     robot.frames(3)
     assert p.mision["def"]["pasos"][p.mision["paso"]]["tipo"] == "entregar"
     # con tu vehículo no vale: la misión exige el suyo
-    p.abandonar_mision() if hasattr(p, "abandonar_mision") else p._limpiar_mision()
+    p.abandonar_mision()
     _lejos(p)
     assert robado in p.vehiculos and vm not in p.vehiculos
 
@@ -411,8 +411,7 @@ def test_mision_que_no_exige_modelo_se_hace_con_el_tuyo(robot):
     # una bici no vale para llevar la carga, ni un coche para una misión de helicóptero
     bici = p.crear_vehiculo("bici", p.j.x, p.j.y, 1, None)
     assert not p.vale_para_mision(bici, {"modelo": "furgoneta"}) and p.vale_para_mision(mio, {"modelo": "furgoneta"})
-    if "helicoptero" in p.modelos:
-        assert not p.vale_para_mision(mio, {"modelo": "helicoptero"})
+    assert not p.vale_para_mision(mio, {"modelo": "helicoptero"})
 
 
 def test_fallar_una_mision_hecha_con_tu_vehiculo_no_te_lo_quita(robot):

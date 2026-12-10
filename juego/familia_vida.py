@@ -28,6 +28,9 @@ import random
 
 from .i18n import tr
 from .ajustes import Ajustes
+from .menus import Menu, Opcion
+from . import familia
+from . import encuentros
 
 RASGOS = ("estudios", "valores", "salud", "confianza")
 
@@ -152,12 +155,10 @@ def problema(ident):
 
 # ====================================================================== las opciones
 def salidas_activas(p):
-    from . import familia
     return familia.activo(p) and p.cfg["salidas_hijos"] != "no"
 
 
 def vida_adulta_activa(p):
-    from . import familia
     return familia.activo(p) and p.cfg["hijos_adultos"] != "no"
 
 
@@ -442,7 +443,6 @@ def _actividad(p, plan):
 
 def sitio(p, plan, cerca):
     """El sitio de la salida: el más cercano que sirve (como en las citas); para un paseo, donde estáis."""
-    from . import encuentros
     act = _actividad(p, plan)
     lugares = _textos(plan.get("lugares")) or (encuentros.sitios_de(act) if act else [])
     if not lugares:
@@ -457,7 +457,6 @@ def precio_persona(p, plan):
     act = _actividad(p, plan)
     if act is None:
         return 0.0
-    from . import encuentros
     return max(0.0, _n(encuentros.precio_plan(p, act), 0)) / 2.0
 
 
@@ -756,7 +755,6 @@ def quitar_puesto(p, h):
 
 # ====================================================================== las pantallas
 def _menu_planes(p, hijos, refrescar=None, l=None):
-    from .menus import Menu, Opcion
     app = p.app
     planes = planes_para(p, hijos)
     pers = _pareja_puede(p, hijos)
@@ -790,7 +788,6 @@ def _menu_planes(p, hijos, refrescar=None, l=None):
 
 
 def _menu_ayudar(p, h, refrescar):
-    from .menus import Menu, Opcion
     app = p.app
     v = vida(p, h)
 
@@ -840,7 +837,6 @@ def _menu_ayudar(p, h, refrescar):
 
 
 def _menu_consejo(p, h, refrescar):
-    from .menus import Menu, Opcion
     app = p.app
 
     def dar(k):
@@ -863,7 +859,6 @@ def _menu_consejo(p, h, refrescar):
 
 def opciones_hijo(p, h, l=None, refrescar=None):
     """Lo que se añade al menú de un hijo (menus_familia.menu_hijo): salir con él o ella y, de adulto, su vida."""
-    from .menus import Opcion
     ops = []
     if p.en_servidor:
         return ops
@@ -887,7 +882,6 @@ def opciones_hijo(p, h, l=None, refrescar=None):
 
 def opciones_familia(p, l=None, refrescar=None):
     """En Tu familia: salir todos juntos, con los hijos que están hoy contigo."""
-    from .menus import Opcion
     if p.en_servidor or not salidas_activas(p):
         return []
     hijos = hijos_para_salir(p)

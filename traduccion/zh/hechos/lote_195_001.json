@@ -1,0 +1,6 @@
+{
+ "Al actualizar, la música y la radio: {v}": "更新时的音乐和电台：{v}",
+ "Cada versión trae siempre su música y su radio de serie, enteras. Con «las de la versión nueva», que es como viene, al instalarla sustituyen a las que tengas. Con «las mías», la música y la radio que ya tienes en la carpeta del juego no se sobrescriben: de la versión nueva solo se añade lo que te falte. Sirve si has cambiado alguna pieza por otra con el mismo nombre. Tu música propia, la de la carpeta mi_musica, nunca se toca. Vale a partir de la próxima actualización.": "每个版本都会完整附带默认的音乐和电台。选择“用新版本的”（默认设置）时，安装后会替换你现有的。选择“保留我的”时，游戏文件夹里已有的音乐和电台不会被覆盖：只会从新版本中补上你缺少的部分。如果你把某首曲子换成了同名的另一首，这个选项就很有用。你自己的音乐（mi_musica 文件夹里的）永远不会被改动。从下一次更新起生效。",
+ "las de la versión nueva": "用新版本的",
+ "las mías, sin tocarlas": "保留我的，不动"
+}

@@ -1,0 +1,31 @@
+# Puerto Bravo: Ley del Asfalto. No se instala como paquete: esto es la ficha del proyecto y la configuración de las
+# herramientas de desarrollo. Cómo se trabaja aquí: AGENTS.md.
+[project]
+name = "puerto-bravo"
+dynamic = ["version"]                # la versión está en juego/__init__.py (VERSION); herramientas/poner_version.py la copia a los LEEME
+description = "Audiojuego de mundo abierto, accesible con lector de pantalla, teclado y mando"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = "==3.15.*"         # la misma en entorno.bat, compilar.bat (herramientas/comprobar_entorno.py), README y CONTRIBUTING
+# Las dependencias, con sus versiones fijadas, están en requirements.txt (jugar) y requirements-dev.txt (compilar y probar).
+
+[tool.ruff]
+target-version = "py314"             # ruff aún no conoce la 3.15; para lo que se comprueba, es lo mismo
+extend-exclude = ["terceros", "dist", "build", "traduccion", "componentes_extra"]
+
+[tool.ruff.lint]
+# Las reglas que ya usa el código en sus «# noqa», y los errores de verdad (sintaxis, nombres sin definir).
+# Hoy hay avisos viejos de BLE001, N803, F401 y E731: el código nuevo no añade más. La comprobación que tiene que pasar
+# siempre (y la que pasa GitHub Actions) es: ruff check --select E9,F63,F7,F82 .
+select = ["E402", "E731", "E9", "F", "BLE001", "N802", "N803"]
+ignore = ["F405"]                    # lo que llega por «import *» en editor/ y en las pruebas
+
+[tool.pytest.ini_options]
+testpaths = ["pruebas"]
+addopts = "-p no:cacheprovider"
+# pruebas/conftest.py pone las marcas solo, al recoger las pruebas:
+markers = [
+    "unit: no abre el juego (no usa los fixtures app ni robot); tarda segundos",
+    "slow: tarda más de medio minuto (pruebas/lentas.txt)",
+    "red: abre conexiones de red: servidor dedicado o jugar con amigos",
+]

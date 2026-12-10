@@ -5,6 +5,9 @@ import random
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr
 from .trucos import AJ
+from . import mochila
+from . import defensa_propia
+from . import trucos_contacto
 
 
 def local(p):
@@ -74,7 +77,6 @@ def _entero(value):
 
 def _bolsillo(p, q):
     """La cartera normal de un peatón se sortea una vez, no en cada golpe."""
-    from . import mochila
     bolsillo = getattr(q, "tr_bolsillo", None)
     if isinstance(bolsillo, dict):
         return bolsillo
@@ -94,7 +96,6 @@ def _bolsillo(p, q):
 
 def _tomar(p, q, manual=False):
     """Se vacía y marca antes de cualquier callback que pueda volver a dañarlo."""
-    from . import mochila
     if tomado(q):
         return False
     bolsillo = _bolsillo(p, q)
@@ -141,7 +142,6 @@ def _tomar(p, q, manual=False):
 
 def al_atacar(p, q):
     """Se llama antes de decidir si el golpe o disparo acierta, rebota o no daña."""
-    from . import defensa_propia
     defensa_propia.recibir(p, q)
     if not activo(p, "robar_agresores") or not presente(p, q):
         return False
@@ -165,7 +165,6 @@ def antes_de_contacto(p, q):
 
 def antes_de_devolver(p, q):
     """El daño reflejado solo sale después de vaciar al propietario real del tiro."""
-    from . import defensa_propia
     defensa_propia.recibir(p, q)
     if not activo(p, "devolver_disparos"):
         return False
@@ -182,7 +181,6 @@ def antes_de_devolver(p, q):
 
 def al_atacar_vehiculo(p, v):
     """Solo al iniciar una embestida o disparo real, incluso si después falla."""
-    from . import defensa_propia
     defensa_propia.recibir(p, v)
     if activo(p, "robar_agresores"):
         return vehiculo(p, v)
@@ -221,7 +219,6 @@ def vehiculo_presente(p, v):
 
 def guantera(p, v):
     """El mismo sorteo de la guantera al forzar: una búsqueda por vehículo."""
-    from . import mochila
     if getattr(v, "tr_guantera_tomada", False) or v.tag:
         return 0
     v.tr_guantera_tomada = True                       # antes de mochila/sonido o cualquier callback
@@ -255,7 +252,6 @@ def vehiculo(p, v, manual=False):
         p.hon_negro(dinero)
         p.dar_dinero(dinero)
     ocupantes = 0
-    from . import trucos_contacto
     for q in list(getattr(v, "pasajeros", ())):
         if (manual or not trucos_contacto.protegido(p, q)) and presente(p, q) and _tomar(p, q):
             ocupantes += 1

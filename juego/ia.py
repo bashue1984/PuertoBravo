@@ -33,6 +33,9 @@ import urllib.request
 
 from . import cifrado, gente, registro, rutas
 from . import genero
+from . import dpapi
+from . import procesador
+from . import familia_cuidados
 
 SERVICIOS = ("local", "gemini", "otro", "openai", "anthropic")          # orden del modo automático: primero lo gratuito
 NOMBRES = {"auto": tr("Automático, el más barato que funcione"), "local": tr("Modelo local, en tu ordenador"), "gemini": tr("Google AI Studio, Gemini"),
@@ -108,15 +111,62 @@ def _ruta_clave():
     return os.path.join(rutas.carpeta_data("config"), "ia.pbc")
 
 
+PROBLEMA_CLAVES = {"texto": ""}                 # si el archivo de claves no se ha podido leer, por qué (para decirlo en Opciones)
+
+
+def protegidas():
+    """True si las claves se guardan con la protección de Windows (DPAPI), que solo tu cuenta puede leer. Fuera de Windows
+    se guardan legibles para quien tenga el archivo y el código del juego, y el juego lo dice (issue 118, A7c)."""
+    return dpapi.disponible()
+
+
 def _claves():
+    import base64
+    import binascii
+    import zlib
+    PROBLEMA_CLAVES["texto"] = ""
+    ruta = _ruta_clave()
     try:
-        d = cifrado.leer_json(_ruta_clave())
-    except (OSError, ValueError):
+        d = cifrado.leer_json(ruta)
+        if not isinstance(d, dict):
+            raise ValueError("no es un objeto")
+        protegida = "dpapi" in d
+        if protegida:                                          # desde la 1.8.5, protegidas con la cuenta de Windows
+            d = json.loads(dpapi.desproteger(base64.b64decode(d["dpapi"])).decode("utf-8"))
+    except FileNotFoundError:
         return {}
-    claves = dict(d.get("claves", {}))
+    except (OSError, ValueError, TypeError, binascii.Error, zlib.error) as e:
+        # no es «no hay clave»: el archivo está ahí y no se lee (dañado, o de otro usuario u otro equipo). Se registra, se dice
+        # en Opciones, y no se borra (issue 123, B9c).
+        registro.aviso("ia", "El archivo de claves de IA no se puede leer", error=type(e).__name__)
+        PROBLEMA_CLAVES["texto"] = tr("El archivo con tus claves de IA está dañado o es de otro usuario u otro ordenador, y no se puede leer. Vuelve a escribir la clave.")
+        return {}
+    claves = dict(d.get("claves", {})) if isinstance(d.get("claves", {}), dict) else {}
     if d.get("clave") and "anthropic" not in claves:          # formato de las versiones anteriores: una sola clave, de Anthropic
         claves["anthropic"] = d["clave"]
-    return {k: str(v) for k, v in claves.items() if v}
+    claves = {k: str(v) for k, v in claves.items() if v}
+    if claves and not protegida and protegidas():             # las de antes de la 1.8.5 pasan a ir protegidas (issue 118)
+        _escribir_claves(claves)
+    return claves
+
+
+def _escribir_claves(claves):
+    """Escribe las claves. Devuelve True si van protegidas con la cuenta de Windows."""
+    import base64
+    ruta = _ruta_clave()
+    if not claves:
+        if os.path.exists(ruta):
+            os.remove(ruta)
+        return protegidas()
+    contenido, protegida = {"claves": claves}, False
+    if protegidas():
+        try:
+            contenido = {"dpapi": base64.b64encode(dpapi.proteger(json.dumps(contenido).encode("utf-8"))).decode("ascii")}
+            protegida = True
+        except OSError:
+            registro.excepcion("ia", "Windows no ha podido proteger la clave de IA: se guarda solo ofuscada")
+    cifrado.escribir_json(ruta, contenido, cifrado=True)
+    return protegida
 
 
 def clave_guardada(servicio="anthropic"):
@@ -134,8 +184,17 @@ def clave(servicio):
 
 
 def guardar_clave(texto, servicio="anthropic"):
-    """Guarda (cifrada) la clave que el jugador escribe en el juego. Con una cadena vacía, la borra."""
+    """Guarda la clave que el jugador escribe en el juego. Con una cadena vacía, la borra. En Windows va protegida con la
+    cuenta del jugador (DPAPI); en otros sistemas, solo ofuscada (cifrado.py), y en Opciones se dice que es legible.
+    Devuelve True si ha quedado protegida."""
+    import shutil
     claves = _claves()
+    ruta = _ruta_clave()
+    if PROBLEMA_CLAVES["texto"] and os.path.exists(ruta):     # el que no se pudo leer no se pierde: queda aparte
+        try:
+            shutil.copy2(ruta, ruta + ".bad")
+        except OSError:
+            registro.excepcion("ia", "No se pudo apartar el archivo de claves dañado")
     texto = texto.strip()
     if texto:
         registro.ocultar(texto)
@@ -143,11 +202,9 @@ def guardar_clave(texto, servicio="anthropic"):
     else:
         claves.pop(servicio, None)
     olvidar_modelos(servicio)
-    ruta = _ruta_clave()
-    if claves:
-        cifrado.escribir_json(ruta, {"claves": claves}, cifrado=True)
-    elif os.path.exists(ruta):
-        os.remove(ruta)
+    protegida = _escribir_claves(claves)
+    PROBLEMA_CLAVES["texto"] = ""
+    return protegida
 
 
 # ------------------------------------------------------------------ red
@@ -179,7 +236,7 @@ def _cabeceras(servicio):
         return {"x-api-key": c, "anthropic-version": "2023-06-01"}
     if servicio == "gemini":
         return {"x-goog-api-key": c}
-    return {"Authorization": tr('Bearer {c}').format(c=(c))} if c else {}
+    return {"Authorization": "Bearer " + c} if c else {}                 # protocolo HTTP: nunca se traduce (issue 121)
 
 
 def _base(servicio, cfg):
@@ -528,7 +585,6 @@ def _gigas(n):
 
 def equipo_justo(memoria=None, instrucciones=None):
     """Por qué este equipo va justo para el modelo local: lista de motivos dichos en una frase; vacía si va bien."""
-    from . import procesador
     total, libre = procesador.memoria() if memoria is None else memoria
     ins = (procesador.estado["instrucciones"] or procesador.instrucciones()) if instrucciones is None else instrucciones
     motivos = []
@@ -947,7 +1003,6 @@ def _intentar(servicio, cfg, sistema, turnos):
 
 def responder(p, q, texto):
     """Pide la respuesta del personaje. Devuelve un dict con respuesta, confianza y accion, o None si falla todo."""
-    from . import familia_cuidados
     if familia_cuidados.protegido(p, q):
         return None
     from .charla import ficha

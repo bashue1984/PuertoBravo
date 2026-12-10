@@ -1,6 +1,11 @@
 """Inventario por categorías: las acciones siguen perteneciendo a sus sistemas nativos."""
 from .i18n import tr
 from .menus import Menu, Opcion
+from . import equipo_especial
+from . import menus_cocina, recoleccion_cuerpos
+from . import retransmisiones
+from . import menus_trucos, trucos_robo
+from . import menus_joyeria
 
 
 def _objetos(p):
@@ -22,7 +27,6 @@ def _accion(p, menu, f):
 
 def salud(p):
     def opciones():
-        from . import equipo_especial
         return [Opcion(lambda: _cantidad(p, "botiquin", tr("Botiquines")), _accion(p, lambda: m, p.usar_botiquin), callado=True,
                        ayuda=tr("Intro usa un botiquín con las mismas reglas que Z: te cura, o ayuda a un aliado herido cercano si tú estás bien. No se gasta si nadie lo necesita.")),
                 Opcion(lambda: tr("Blindaje: {int}").format(int=int(p.j.blindaje)),
@@ -32,7 +36,6 @@ def salud(p):
 
 
 def comida(p):
-    from . import menus_cocina, recoleccion_cuerpos
     p.app.abrir(Menu(p.app, tr("Comida y bebida"), lambda: menus_cocina.opciones_movil(p)+recoleccion_cuerpos.opcion_comida(p)))
 
 
@@ -91,7 +94,6 @@ def herramientas(p):
 
 
 def multimedia(p):
-    from . import retransmisiones
 
     def opciones():
         lista = retransmisiones.opciones_inventario(p)
@@ -104,7 +106,6 @@ def multimedia(p):
 
 
 def tienda(p):
-    from . import menus_trucos, trucos_robo
     if not trucos_robo.local(p):
         p.app.son("error")
         p.decir(tr("La tienda de campaña solo se puede usar en una partida local."), True)
@@ -130,7 +131,6 @@ def abrir(p):
                         ayuda=tr("Usar los repuestos y el pienso disponibles, y consultar las ganzúas y el equipo que actúa en su situación habitual.")),
                  Opcion(tr("Objetos de valor y mercancía"), lambda: mochila.menu_mochila(p),
                         ayuda=tr("Abre la mochila real. Puedes consultar su espacio y dejar un objeto en el suelo; el armario se usa desde una casa o tu tienda."))]
-        from . import menus_joyeria
         lista.extend(menus_joyeria.opciones_inventario(p))
         if p.j.objetos.get("walkman", 0) or p.j.objetos.get(retransmisiones.TELEVISOR, 0):
             lista.append(Opcion(tr("Radio y televisión"), lambda: multimedia(p),
@@ -139,7 +139,6 @@ def abrir(p):
             from . import menus_adultos
             lista.append(Opcion(tr("Sustancias"), lambda: menus_adultos.menu_sustancias(p),
                                 ayuda=tr("Abre el menú habitual de las sustancias que llevas y sus efectos.")))
-        from . import recoleccion_cuerpos, equipo_especial
         if equipo_especial.local(p):
             lista.append(Opcion(tr("Cuerpos cercanos"),lambda:recoleccion_cuerpos.menu(p),
                                 ayuda=tr("Selecciona una persona real caída o fallecida cercana. La recolección requiere confirmación, es letal si vive y no se puede repetir.")))

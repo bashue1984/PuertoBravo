@@ -12,11 +12,9 @@ import binascii
 import hashlib
 import json
 import math
-import os
 import queue
 import random
 import socket
-import sys
 import threading
 import time
 
@@ -48,60 +46,13 @@ SON_RADIO_AJENA = "radio_ajena"   # no es un sonido de los packs: es un trozo de
 
 
 # ------------------------------------------------------------------ identidad
-def varias_instancias():
-    """Solo en las copias de pruebas: permite abrir el juego varias veces, cada una con su identidad."""
-    return os.path.exists(rutas.data("config", "varias_instancias.txt"))
-
-
-def perfil():
-    """El perfil con el que se ha abierto esta copia (--perfil=2). Fuera de las copias de pruebas no se hace caso."""
-    if not varias_instancias():
-        return ""
-    for a in sys.argv[1:]:
-        if a.startswith("--perfil="):
-            return "".join(c for c in a[9:] if c.isalnum())[:12]
-    return ""
-
-
-def _archivo_identidad():
-    p = perfil()
-    return rutas.archivo_config("identidad" + ("_" + p if p else ""))
-
-
-def identidad(crear=True):
-    """La llave de este juego: 32 bytes que no salen nunca de tu ordenador. Con ella te reconoce cada servidor."""
-    from . import cifrado
-    ruta = _archivo_identidad()
-    try:
-        s = binascii.unhexlify(cifrado.leer_json(ruta)["semilla"])
-        if len(s) == 32:
-            return s
-    except (OSError, ValueError, KeyError, TypeError):
-        pass
-    if not crear:
-        return None
-    s = os.urandom(32)
-    cifrado.escribir_json(ruta, {"semilla": binascii.hexlify(s).decode("ascii"), "aviso": tr("Esta es tu identidad en los servidores. No la compartas.")})
-    return s
-
-
-def exportar_identidad():
-    return tr("PB1-") + binascii.hexlify(identidad()).decode("ascii")
-
-
-def importar_identidad(texto):
-    from . import cifrado
-    t = "".join((texto or "").split())
-    if t.upper().startswith("PB1-"):
-        t = t[4:]
-    try:
-        s = binascii.unhexlify(t)
-    except (ValueError, binascii.Error):
-        return False
-    if len(s) != 32:
-        return False
-    cifrado.escribir_json(_archivo_identidad(), {"semilla": binascii.hexlify(s).decode("ascii"), "aviso": tr("Esta es tu identidad en los servidores. No la compartas.")})
-    return True
+# La llave con la que te reconoce cada servidor vive en identidad_red.py; aquí se sigue llamando por su nombre de siempre.
+from .identidad_red import _archivo_identidad, exportar_identidad, identidad, importar_identidad, perfil, varias_instancias      # noqa: E402,F401
+from . import gente
+from . import taller_red
+from . import social_red
+from . import estadio
+from . import sistemas
 
 
 def huella_datos(datos):
@@ -183,7 +134,6 @@ def _mundo_servidor():
         out["misiones"][mi["id"]] = {"titulo": mi["titulo"], "dinero": int(r.get("dinero", 0) or 0), "repetible": bool(mi.get("repetible"))}
     # La gente que lleva el servidor y sus agentes salen también de los datos del juego. Un servidor anterior no mira
     # estas dos claves; uno nuevo, si no vienen (un juego anterior), usa lo que trae él.
-    from . import gente
     nombres = gente.lista("nombres_servidor")
     if nombres:
         out["gente"] = {"nombres": list(nombres)}
@@ -202,11 +152,9 @@ def _mundo_servidor():
     ciudad = ciudad_para_servidor(datos)
     if ciudad:
         out["ciudad"] = ciudad
-    from . import taller_red                     # los mecánicos entre jugadores (1.8.1): los talleres, las averías y las tarifas
     talleres = taller_red.para_servidor(datos)
     if talleres:
         out["talleres"] = talleres
-    from . import social_red                     # la calle entre jugadores (1.8.3): frases de las notas, lonja, mercado y sucesos
     social = social_red.para_servidor(datos)
     if social:
         out["social"] = social
@@ -218,7 +166,6 @@ def ciudad_para_servidor(datos):
     fuerza y las cifras del calendario y de los goles), para que la temporada sea la misma para todos y el servidor pueda
     pagar las apuestas con sus propios resultados. No entra en la huella: un servidor anterior no lo mira, y uno nuevo,
     si no viene, no lleva la liga."""
-    from . import estadio
     try:
         if not estadio.LIGAS:
             return {}
@@ -253,7 +200,6 @@ def encargos_para_servidor(datos):
     """Lo más que puede pagar cada encargo repetible, según los datos del juego: con esto un servidor que lleva la cuenta
     del dinero sabe hasta dónde creerse la paga de un contrato, un combate, un atraco o un encargo de coche. Un servidor
     anterior no lo mira; uno nuevo, si no viene, usa unas cifras suyas."""
-    from . import gente
     out = {}
     try:
         contratos = [int(c.get("paga", 600)) + 5 * int(c.get("paga_escolta", 380)) for c in datos.get("contratos") or []]
@@ -424,8 +370,10 @@ class ClienteServidor(red.Cliente):
                 from . import VERSION
                 # v es la versión más nueva del protocolo que habla este juego y vmin la más antigua con la que se entiende:
                 # el servidor elige la más nueva que hablen los dos. Así se puede jugar con un servidor más nuevo o más antiguo.
+                # La contraseña de entrada no viaja nunca sin cifrar (issue 118, A7a). Cifrada, va como respuesta al reto (lo que
+                # comprueba un servidor de la 1.8.5) y, para uno anterior, su huella en el saludo, como siempre.
                 red._enviar(s, self.lock, {"t": "hola", "v": VERSION_RED, "vmin": PROTOCOLO_MIN, "nombre": nombre, "pub": pub, "huella": huella, "juego": VERSION,
-                                           "firmado": bool(firmado), "clave": red.huella(clave) if clave else "", "invitacion": invitacion, "sabe": list(SABE)})
+                                           "firmado": bool(firmado), "clave": red.huella(clave) if clave and tls else "", "invitacion": invitacion, "sabe": list(SABE)})
                 r = self._respuesta(lineas, ("reto", "rechazo", "ok"), tope=3)
                 if not tls and huella_cert and r and r.get("t") in ("reto", "rechazo", "ok"):
                     s.close()
@@ -441,7 +389,10 @@ class ClienteServidor(red.Cliente):
                         return False, Motivo(tr("Este servidor necesita una versión más nueva del juego. Actualiza el juego para entrar."), "version")
                     s.settimeout(timeout)
                     f = ed25519.firmar(semilla, ("puertobravo-entrada|" + str(r.get("n", ""))).encode("ascii"))
-                    red._enviar(s, self.lock, {"t": "firma", "f": binascii.hexlify(f).decode("ascii")})
+                    firma = {"t": "firma", "f": binascii.hexlify(f).decode("ascii")}
+                    if clave and tls:
+                        firma["cr"] = red.respuesta_clave(clave, str(r.get("n", "")), pub)
+                    red._enviar(s, self.lock, firma)
                     r = self._respuesta(lineas, ("ok", "rechazo", "pide_mundo"))
                     if r and r.get("t") == "pide_mundo":         # el servidor no conoce el mundo de esta versión: se lo damos
                         texto, firma_m = mundo() if mundo is not None else ("", "")
@@ -468,6 +419,9 @@ class ClienteServidor(red.Cliente):
                 # El servidor lo dice en español: el código se saca de su texto (un servidor anterior no lo manda) y se dice traducido.
                 texto = str(r.get("motivo") or "") or tr("El servidor no te deja entrar.")
                 codigo = r.get("codigo") if isinstance(r.get("codigo"), str) else ""
+                if not tls and (codigo == "clave" or "contraseña de entrada" in texto):
+                    return False, Motivo(tr("Este servidor pide una clave para entrar por primera vez, pero no cifra la conexión: tu juego no la manda sin cifrar, "
+                                            "porque cualquiera en el camino podría leerla. Pide a quien lleva el servidor que active el cifrado."), "clave")
                 if not codigo:
                     from .reconexion import codigo_de
                     codigo = codigo_de(texto)
@@ -507,6 +461,9 @@ def conectar(app, servidor, clave="", invitacion=""):
     semilla = getattr(app, "semilla_identidad", None)        # las pruebas automáticas traen la suya y no tocan la del jugador
     if semilla is None:
         semilla = hashlib.sha256(b"identidad de pruebas").digest() if app.pruebas else identidad()
+    if semilla is None:                                       # está dañada: no se entra con otra (issue 119, B1)
+        from .identidad_red import aviso_danada
+        return None, aviso_danada()
     firma_m = firma_del_mundo(app._huella_datos)
     ok, r = cli.conectar_servidor(host, puerto, nombre, semilla, app._huella_datos, clave, invitacion, servidor.get("cert", ""),
                                   mundo=lambda: (mundo_canonico(mundo_servidor()), firma_m), firmado=bool(firma_m))
@@ -600,7 +557,6 @@ class EnLinea:
         self.sv_poner_vehiculos()
         if not vuelta:
             self.hon_sv_al_entrar(ok.get("contrato"))               # tu contrato fijo, como lo tiene apuntado el servidor
-        self.sv_al_dia(int(ok.get("dias_fuera") or 0))
         for cosa in ok.get("pendientes", []):                    # lo que te devuelve el servidor de un arreglo que no se hizo (1.8.1)
             if cosa.get("que") == "taller":
                 n = max(0, int(cosa.get("n", 0) or 0))
@@ -621,6 +577,9 @@ class EnLinea:
                            .format(get=(cosa.get('por', 'Alguien')), nombre=(nombre), n=(n)))
         if ok.get("saldo") is not None and not vuelta:           # el dinero lo lleva el servidor: manda lo que él tiene apuntado
             self._sv_ajustar_saldo(self.j.dinero + self.j.banco - int(ok["saldo"]), callar=True)
+        # Las medianoches que te has perdido, después de cuadrar con el servidor: lo que dan tus negocios esos días lo
+        # reconoce él aparte (issue 129). Antes iba delante, y el cuadre se lo llevaba.
+        self.sv_al_dia(int(ok.get("dias_fuera") or 0), int(ok.get("dias_cuentan") or 3))
         # Al volver no se corta aquí: tu juego manda lo que tiene y el servidor lo juzga con sus reglas de siempre (lo que
         # te dio él, tu margen por hora), como cualquier dinero que aparece. Lo que no reconozca, lo retira y lo dice.
         self._sv_cuadrar_propiedades()
@@ -890,14 +849,15 @@ class EnLinea:
             out += tr(". Tu juego tiene y el servidor no, ") + "; ".join(sobran) + tr(". Contra otros jugadores esas armas cuentan como ir con las manos, y esos vehículos los ven como un utilitario")
         return out
 
-    def sv_al_dia(self, dias):
-        """Has estado fuera: pasan las medianoches que te has perdido, con un tope de tres."""
+    def sv_al_dia(self, dias, cuentan=3):
+        """Has estado fuera: tus negocios dan lo de cada día que te has perdido, con el tope que dice el servidor (economia.DIAS_FUERA_MAX),
+        y el resto de la medianoche (la familia, la banda, el banco...) pasa una sola vez, no una por día."""
         if dias <= 0:
             return
-        n = min(3, dias)
-        self.decir(tr('Has estado {dias} {v} del servidor sin entrar.').format(dias=(dias), v=(tr('día') if dias == 1 else tr('días'))) + (tr(" Cuentan tres.") if dias > 3 else ""))
-        for _ in range(n):
-            self._cobrar_negocios()
+        n = min(max(1, cuentan), dias)
+        self.decir(tr('Has estado {dias} {v} del servidor sin entrar.').format(dias=(dias), v=(tr('día') if dias == 1 else tr('días'))) + (tr(" Cuentan {n}.").format(n=n) if dias > n else ""))
+        self.repartir_ingresos_negocios(sum(self.ingreso_negocio(l) for _ in range(n - 1) for l in map(self.lugares.get, self.j.propiedades) if l and l.tipo == "negocio"))
+        self._cobrar_negocios()
         self.pasar_perro(60.0 * 24 * n)
 
     def sv_salir(self, motivo=None, al_menu=False):
@@ -999,6 +959,8 @@ class EnLinea:
             barrio = None
         e = {"sa": round(max(0.0, j.salud), 1), "di": int(j.dinero), "ba": int(j.banco), "ar": j.arma, "b": barrio, "ag": int(bool(j.agachado)),
              "in": int(getattr(self, "interior", None) is not None), "es": int(j.estrellas), "po": self._sv_mi_policia(), "vi": getattr(v, "id_red", None) if v is not None and getattr(v, "red_mio", False) else None}
+        # Tu chaleco y tus botiquines (1.8.5): en plena pelea, el servidor solo deja subir la salud lo que te curas de verdad.
+        e["bl"], e["bq"] = round(max(0.0, float(getattr(j, "blindaje", 0.0) or 0.0)), 1), int((getattr(j, "objetos", None) or {}).get("botiquin", 0) or 0)
         if getattr(self, "pasajero", None) is not None:          # vas en el vehículo de otro: que no te tomen por alguien a pie
             e["pj"] = self.pasajero
         emisora = self.sv_emisora()
@@ -1183,10 +1145,7 @@ class EnLinea:
             self.son("trueno" if llueve else "pajaro", cat="ambiente")
             self.decir(tr("Empieza a llover. El asfalto mojado alarga las frenadas.") if llueve else tr("Deja de llover."))
         if dia != self.dia:
-            self.dia = dia
-            self.plazas_usadas.clear()
-            self._cobrar_negocios()
-            self.sortear_dia()
+            self.dia_nuevo(dia)                                  # como al pasar la medianoche sin conexión (partida.py)
         desfase = float(getattr(self, "tr_hora_desfase", 0.0) or 0.0)
         if desfase and not self.truco_vale_aqui("poner_hora"):
             self.tr_hora_desfase = desfase = 0.0                 # el servidor ya no lo deja: vuelves a su hora
@@ -2295,7 +2254,6 @@ class EnLinea:
         v.salud = min(v.salud_max, float(d.get("salud", v.salud_max)))
         v.id_red, v.red_mio, v.cerrado = d["id"], False, False
         if d.get("mejoras"):
-            from . import sistemas
             sistemas.poner(v, d.get("mejoras"))
         return v
 

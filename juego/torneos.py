@@ -18,6 +18,9 @@ import zlib
 import pygame
 
 from .ajustes import Ajustes
+from . import accesibilidad
+from . import ocio
+from . import ayuda as AY
 
 AJ = Ajustes("ajustes_torneos", {
     "anuncio_hora": 9, "abierto_horas": 3, "factor_pocos": 2.0, "factor_muchos": 0.5, "periodo_minimo": 2, "animo_campeon": 6,
@@ -259,7 +262,6 @@ def _ronda(p, curso):
         resultado_ronda(p, curso, resultado)
     juego = t["juego"]
     if juego in ("billar", "dardos"):
-        from . import ocio
         ctx = {"juego": juego, "rival": r, "apuesta": 0, "lugar": curso["l"].id, "al_terminar": fin, "horas": 0.5}
         ocio.lanzar(p, ctx)
         return
@@ -379,7 +381,6 @@ class ConcursoPesca:
     pausa_mundo = True
 
     def __init__(self, p, l, t, rng=None):
-        from . import accesibilidad
         self.p, self.app, self.l, self.t = p, p.app, l, t
         self.rng = rng or random.Random()
         self.duracion = AJ("pesca_segundos")
@@ -410,7 +411,6 @@ class ConcursoPesca:
             return
         self.entrado = True
         if self.resuelto:
-            from . import accesibilidad
             medio = accesibilidad.medio()
             capturas = int(round(self.duracion / ((AJ("pesca_espera_min") + AJ("pesca_espera_max")) / 2 + 1) * medio))
             for _ in range(capturas):
@@ -459,7 +459,6 @@ class ConcursoPesca:
             self.app.cerrar(self)
             self.app.decir(tr("Recoges y te vas del concurso."), True)
         elif k == pygame.K_F1:
-            from . import ayuda as AY
             self.app.decir(". ".join(f"{a}: {b}" for a, b in AY.TECLAS_OCIO.get("pesca", [])) + ".", True)
         elif k == pygame.K_TAB:
             self.app.decir(self.marcador(), True)

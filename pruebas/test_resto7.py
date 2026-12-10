@@ -7,6 +7,7 @@ import pygame
 
 from juego.menus import Menu, Opcion
 from pruebas.cuentas import SONIDOS
+from test_171_mando import _hasta
 
 
 def _cerrar(app, p):
@@ -212,6 +213,7 @@ def test_avioneta(robot):
     assert a.fase == "despegue" and a.alt == 0 and app.mez.altura == 0.0
     robot.frames(3)
     assert j.veh is a and a.canal is not None and a.canal.nombre == "motor_avioneta" and app.mez.altura > 0
+    assert _hasta(robot, lambda: a.fase == "vuelo", 20), robot.dicho()
     assert a.fase == "vuelo" and a.alt > 0 and p.en_el_aire()
 
 

@@ -4,6 +4,12 @@ from . import genero
 from .menus import EntradaTexto, Menu, Opcion
 from .trabajos import NOMBRE_TRABAJO
 from .vida import HAB_NOMBRE, MAX_NIVEL, MAX_NOMBRE, PUNTOS, RANGOS, VENTAJAS, limpiar_nombre, personaje_propio
+from . import personajes_propios as PP
+from . import voces
+from . import menus_honrado as mh
+from . import vozgen
+from . import universidad
+from . import realismo as R
 
 DONDE = {"taxi": tr("un taxi"), "ambulancia": tr("una ambulancia"), "autobus": tr("un autobús"), "vigilante": tr("un coche patrulla"), "camion": tr("un camión"),
          "helados": tr("una furgoneta de helados"), "bomberos": tr("un camión de bomberos"), "grua": tr("una grúa"), "paqueteria": tr("una bicicleta, un scooter o una moto"),
@@ -62,7 +68,6 @@ def _error_perfil(app, error=None):
 
 def personajes_guardados(app, al_elegir=None):
     """Biblioteca local: cada elección recibe una copia, nunca un jugador vivo."""
-    from . import personajes_propios as PP
     partida = app.partida
 
     def refrescar(_pj=None):
@@ -208,7 +213,6 @@ AYUDA_HAB = {"conduccion": tr("Con más nivel el vehículo corre algo más y se 
 def frase_grabada(app, voz, gen):
     """Una frase corta del protagonista, ya grabada con esa voz y ese trato, de las que no dicen su nombre: (ruta, texto),
     o None si no hay grabaciones. Es lo que suena en la partida, así que es lo que hay que oír al elegir la voz."""
-    from . import voces
     for m in app.datos.get("misiones", []):
         for k, paso in enumerate(m.get("pasos", [])):
             if paso.get("tipo") != "dialogo":
@@ -235,7 +239,6 @@ def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de="", *,
     El mismo creador sirve (1.8.3) para otra vida de la misma partida (modo OTRA_VIDA: al acabar llama a al_terminar con el
     personaje, sin empezar partida) y para cambiar después a un protagonista propio lo que tiene sentido cambiar (modo
     EDITAR: nombre, apellido, cómo se pronuncia y voz, a partir de `inicial`; el trato, las habilidades y la ventaja no)."""
-    from . import vozgen
     partida = app.partida
     # Las preferencias NG+ son un borrador independiente. Los personajes nuevos
     # del inicio y de otra vida sí quedan en la biblioteca; retocar una vida no.
@@ -284,7 +287,6 @@ def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de="", *,
         voz_elegida = vozgen.VOCES_PROTA[e["voz"]]
         grabada = frase_grabada(app, voz_elegida, e["genero"])
         if grabada:                                      # lo que de verdad sonará en la historia: una frase tuya ya grabada
-            from . import voces
             app._sonido_prueba = None  # esta muestra sustituye a una generación pendiente
             ruta, texto = grabada
             if voces.sonar(app, ruta) is not None:
@@ -347,7 +349,6 @@ def crear_personaje(app, modo=CREAR, al_terminar=None, inicial=None, de="", *,
         if antes_de_terminar is not None and antes_de_terminar(pj) is False:
             return
         if guardar_perfil:
-            from . import personajes_propios as PP
             try:
                 guardado = (PP.crear(pj) if guardado is None else
                             PP.editar(guardado["id"], pj, expected_record=guardado))
@@ -434,7 +435,6 @@ def empleo(p, l):
         return f
     ops = [Opcion(tr('{nombre}: ocho horas, unos {int} euros').format(nombre=(nombre), int=(int(paga * p.mult_trabajo('jornada')))), (lambda c=clave, n=nombre, pg=paga, s=salud: p.jornada(c, n, pg, s)),
                   ayuda=tr("Trabajo sin vehículo: pasan ocho horas y cobras. Una jornada al día. Sube tu prestigio entre los vecinos.")) for clave, nombre, paga, salud in ((x["id"], x["nombre"], int(x.get("paga", 0)), float(x.get("salud", 0))) for x in p.datos.get("jornadas", []))]
-    from . import universidad
     ops += [Opcion(tr('{nombre}: ocho horas, unos {int} euros. Para titulados').format(nombre=nombre, int=int(paga * p.mult_trabajo('jornada'))),
                    (lambda c=clave, n=nombre, pg=paga: p.jornada(c, n, pg, 0)),
                    ayuda=tr("Un trabajo que te abre tu título de la universidad. Una jornada al día, como las demás; cuenta como turno en el contrato fijo de tu grado."))
@@ -443,7 +443,6 @@ def empleo(p, l):
         ops.append(Opcion(tr('Oficio de {nombre}: eres {v}, con {servicios_de} servicios. Se hace con {get}').format(nombre=(nombre), v=(RANGOS[p.rango(tipo)]), servicios_de=(p.servicios_de(tipo)), get=(DONDE.get(tipo, tr('su vehículo')))), buscar(tipo),
                           ayuda=tr("Intro marca en el GPS dónde hay un vehículo de ese oficio. Cada ocho servicios asciendes y cobras un doce por ciento más.")))
     ops.append(Opcion(lambda: tr('En el barrio, {ciudadania_txt}').format(ciudadania_txt=(p.ciudadania_txt())), ayuda=tr("El prestigio sube con el trabajo honrado, los cursos, los donativos y ayudando en los sucesos. Baja con los delitos. Con buen prestigio cobras más y la policía es más comprensiva.")))
-    from . import menus_honrado as mh
     ops.append(Opcion(lambda: tr("Contratos fijos: carrera con jefe, nómina y ascensos. ") + p.hon_contrato_txt(), lambda: mh.menu_empleos(p, l),
                       ayuda=tr("Opcional. Firmas con una empresa: te pide unos turnos cada periodo, te evalúa, te paga una nómina además de cada turno y te asciende si cumples. "
                             "Si faltas o lo haces mal, avisos y despido. Sin contrato, todo sigue como siempre.")))
@@ -455,11 +454,9 @@ def academia(p, l):
     ops = [Opcion((lambda h=h: tr('Curso de {v}: {precio} euros y cuatro horas. Tu nivel es {nivel} de 10').format(v=(HAB_NOMBRE[h]), precio=(p.precio('curso', 250)), nivel=(p.nivel(h)))), (lambda h=h: p.curso(h)),
                   ayuda=tr("Sube la habilidad mucho más deprisa que la práctica. Un curso al día.")) for h in cursos]
     if p.normas_activas():
-        from . import realismo as R
         ops.append(Opcion(lambda: tr('Curso de recuperación de puntos del carné: {int} euros y cuatro horas.').format(int=(int(R.aj('precio_carne')))) + p.carne_txt(), p.recuperar_carne,
                           ayuda=tr('Devuelve {int} puntos, hasta el tope de {int2}. Si te lo han retirado, con el curso vuelves a tenerlo.').format(int=(int(R.aj('puntos_curso'))), int2=(int(R.aj('puntos_carne'))))))
     if p.datos.get("titulos"):
-        from . import menus_honrado as mh
         ops.append(Opcion(lambda: tr("Estudios con título. ") + mh.estudios_txt(p), lambda: mh.menu_estudios(p, l),
                           ayuda=tr("Títulos que llevan varias sesiones, una al día, y dinero. Abren puestos mejores en los contratos fijos y mejoras para tus negocios. Se puede estudiar y trabajar el mismo día.")))
     _menu(p, l, ops)

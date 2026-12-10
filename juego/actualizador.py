@@ -41,6 +41,11 @@ import urllib.request
 import zipfile
 
 from . import VERSION, ed25519, rutas
+from . import registro
+from . import edicion_comunidad as E
+from . import gestor_mods
+from . import i18n
+from . import instalador_comunidad
 
 NOMBRE_APP = "PuertoBravo"
 EJECUTABLE = "PuertoBravo.exe"
@@ -130,7 +135,6 @@ def obsoletos_a_borrar(programa=None):
 
 def borrar_obsoletos(programa=None):
     """Borra lo obsoleto que quede en la carpeta del juego. Devuelve lo que ha borrado. Nunca toca nada del jugador."""
-    from . import registro
     programa = programa or carpeta_programa()
     borrados = []
     for rel in obsoletos_a_borrar(programa):
@@ -188,13 +192,19 @@ class Info:
 
 
 # ------------------------------------------------------------------ versiones
+def version_valida(texto):
+    """Solo cifras y puntos, como 1.8.5: lo único que puede llegar al .bat del instalador (issue 118, A7e)."""
+    import re
+    return bool(re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", str(texto)))
+
+
 def clave_version(texto):
-    partes = []
-    for trozo in str(texto).strip().lstrip("vV").split("."):
-        digitos = "".join(c for c in trozo if c.isdigit())
-        if not digitos:
-            raise ValueError(tr('Versión no válida: {texto!r}').format(texto=(texto)))
-        partes.append(int(digitos))
+    t = str(texto).strip()
+    if t[:1] in ("v", "V"):
+        t = t[1:]
+    if not version_valida(t):                            # antes valía «6&cmd»: se quedaba con las cifras
+        raise ValueError(tr('Versión no válida: {texto!r}').format(texto=(texto)))
+    partes = [int(trozo) for trozo in t.split(".")]
     while len(partes) < 3:
         partes.append(0)
     return tuple(partes)
@@ -212,7 +222,6 @@ def serializar_canonico(manifiesto):
 
 
 def verificar_firma(manifiesto, claves=None):
-    from . import edicion_comunidad as E
     if E.activa():
         E.validar()
         claves = E.CLAVES_PUBLICAS                    # el canal de esta edición no acepta la clave de otro editor
@@ -250,7 +259,6 @@ def comprobar_url(url):
 class _SoloHttps(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         comprobar_url(newurl)
-        from . import edicion_comunidad as E
         if E.activa():
             E.url(newurl, redireccion=True)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
@@ -260,7 +268,6 @@ def abrir_red(url, tiempo=TIEMPO, desde=0):
     """Abre una dirección https y devuelve el objeto de lectura. Es lo único que toca la red.
     Con `desde`, pide el archivo a partir de ese byte, para seguir una descarga que se cortó."""
     comprobar_url(url)
-    from . import edicion_comunidad as E
     if E.activa():
         E.validar()
         E.url(url)
@@ -331,7 +338,6 @@ def _leer_manifiesto(url, nombre, abrir):
 
 
 def fuentes_a_consultar(fuente, url_personalizada=""):
-    from . import edicion_comunidad as E
     if E.activa():
         E.validar()
         return [("github", E.BASE_URL + "version.json")]
@@ -349,12 +355,12 @@ def fuentes_a_consultar(fuente, url_personalizada=""):
 
 
 def _info(m, url_manifiesto, fuente, ambas):
-    from . import edicion_comunidad as E
     version = str(m.get("version", ""))
     archivo = str(m.get("file", ""))
     sha = str(m.get("sha256", "")).lower()
     tamano = m.get("size")
-    clave_version(version)
+    if not version_valida(version):                      # solo cifras y puntos: va escrita en el .bat del instalador
+        raise ErrorFirma(tr("El número de la versión anunciada no es válido."))
     if not archivo or os.path.basename(archivo) != archivo or not archivo.lower().endswith(".zip"):
         raise ErrorFirma(tr("El nombre del archivo de la versión no es válido."))
     if len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
@@ -390,9 +396,8 @@ def notas_en_mi_idioma(m):
     """Las novedades de la versión en el idioma del juego. Desde la 1.7.3 el version.json las trae por idioma en
     novedades_por_idioma; un idioma que no las tiene oye las inglesas, y si tampoco, las españolas de novedades, que es
     lo único que traen las versiones anteriores y lo que leen los juegos anteriores."""
-    from . import i18n
     por_idioma = m.get("novedades_por_idioma") if isinstance(m.get("novedades_por_idioma"), dict) else {}
-    actual = i18n.idioma_novedades()                       # desde la 1.7.3, las novedades son en español o en inglés
+    actual = i18n.idioma_novedades()                       # en español, en inglés o, desde la 1.8.5, en chino
     for cod in dict.fromkeys((actual, "en" if actual != i18n.ORIGEN else i18n.ORIGEN)):
         if isinstance(por_idioma.get(cod), str) and por_idioma[cod].strip():
             return por_idioma[cod]
@@ -440,7 +445,6 @@ def sha256_de(ruta):
 
 def descargar(info, carpeta=None, progreso=None, cancelado=None, abrir=None):
     """Descarga el ZIP probando las direcciones en orden y comprueba tamaño y SHA-256. Devuelve su ruta."""
-    from . import edicion_comunidad as E
     if E.activa():
         E.validar()
         for u in info.urls:
@@ -573,7 +577,6 @@ def extraer(ruta_zip, carpeta):
             raise ErrorDisco(tr("El programa del juego venía en la descarga, pero ha desaparecido nada más sacarlo: casi siempre es el antivirus, que lo ha puesto en cuarentena. "
                              "Añade la carpeta del juego a las excepciones del antivirus y vuelve a intentarlo. ") + A_MANO)
         raise ErrorFirma(tr("El paquete de la versión no contiene el juego."))
-    from . import edicion_comunidad as E
     if E.activa():
         E.validar(raiz, instalada=False)
     for base, dirs, _ in os.walk(raiz):               # por si acaso: lo personal no viaja en una versión
@@ -643,11 +646,97 @@ def plan_copia(nueva):
     return plan
 
 
-def escribir_instalador(nueva, programa=None, pid=None, version=""):
-    """Escribe el .bat que sustituye el programa cuando el juego se haya cerrado. Devuelve su ruta.
-    El .bat apunta cada paso en data\\logs\\actualizacion.log: qué hace, con qué resultado y, si falla, qué archivo y por qué."""
+REGISTRO_MODS = "mods_de_serie.json"           # en data: la huella de cada archivo de data\mods tal como lo trajo el juego
+
+
+def _huella(ruta):
+    with open(ruta, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def _leer_registro_mods(programa):
+    try:
+        with open(os.path.join(programa, "data", REGISTRO_MODS), encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError):                    # sin registro fiable, ningún mod tuyo se pisa
+        registro.excepcion("actualizar", "El registro de los mods de serie no se puede leer")
+        return {}
+
+
+def anotar_mods_de_serie(programa=None):
+    """Si aún no está, apunta la huella de cada archivo de data\\mods. Se llama al abrir el juego: la primera vez es justo
+    tras instalar la versión, con los mods de serie como vienen. Desde entonces, el instalador sabe cuáles has cambiado."""
     programa = programa or carpeta_programa()
-    from . import edicion_comunidad as E
+    destino = os.path.join(programa, "data", REGISTRO_MODS)
+    carpeta = os.path.join(programa, "data", "mods")
+    if os.path.exists(destino) or not os.path.isdir(carpeta):
+        return False
+    huellas = {}
+    try:
+        for n in sorted(os.listdir(carpeta)):
+            ruta = os.path.join(carpeta, n)
+            if os.path.isfile(ruta):
+                activo = n[:-len(gestor_mods.DESACTIVADO)] if n.lower().endswith(gestor_mods.DESACTIVADO) else n
+                huellas.setdefault(activo, _huella(ruta))
+        with open(destino, "w", encoding="utf-8") as f:
+            json.dump(huellas, f, ensure_ascii=False, indent=1)
+        return True
+    except OSError:
+        registro.excepcion("actualizar", "No se pudo apuntar la huella de los mods de serie")
+        return False
+
+
+def plan_mods(nueva, programa):
+    """(los que no se copian, ruta del registro nuevo). Un archivo de data\\mods que trae la versión nueva no se copia si lo
+    tienes desactivado (con «.desactivado» al final) o si el tuyo no es el que trajo el juego: lo has cambiado, o es tuyo y
+    se llama igual. El registro nuevo va a la carpeta de trabajo, y el instalador lo pasa a data solo si todo sale bien
+    (issue 119, B7b)."""
+    antes = _leer_registro_mods(programa)
+    origen, mios = os.path.join(nueva, "data", "mods"), os.path.join(programa, "data", "mods")
+    respetar, nuevo = [], {}
+    try:
+        nombres = sorted(n for n in os.listdir(origen) if os.path.isfile(os.path.join(origen, n)))
+    except OSError:
+        nombres = []
+    for n in nombres:
+        tuyo = os.path.join(mios, n)
+        if os.path.exists(tuyo + gestor_mods.DESACTIVADO):
+            cambiado = True
+        elif os.path.isfile(tuyo):
+            try:
+                cambiado = _huella(tuyo) != antes.get(n)
+            except OSError:
+                cambiado = True
+        else:
+            cambiado = False
+        if cambiado and not any(c in n for c in RAROS):
+            respetar.append(n)
+            if n in antes:
+                nuevo[n] = antes[n]
+            continue
+        try:
+            nuevo[n] = _huella(os.path.join(origen, n))
+        except OSError:
+            pass
+    ruta = os.path.join(os.path.dirname(nueva), REGISTRO_MODS)
+    try:
+        with open(ruta, "w", encoding="utf-8") as f:
+            json.dump(nuevo, f, ensure_ascii=False, indent=1)
+    except OSError:
+        registro.excepcion("actualizar", "No se pudo escribir el registro de los mods de serie")
+    return respetar, ruta
+
+
+def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_musica=False):
+    """Escribe el .bat que sustituye el programa cuando el juego se haya cerrado. Devuelve su ruta.
+    El .bat apunta cada paso en data\\logs\\actualizacion.log: qué hace, con qué resultado y, si falla, qué archivo y por qué.
+    Con `conservar_musica` (la opción «Al actualizar, la música y la radio», en «las mías»), la música y la
+    radio que ya tiene quien juega no se sobrescriben: de las de la versión nueva solo se añade lo que le falte. La versión
+    las trae siempre enteras; lo único que cambia es cómo se copian."""
+    programa = programa or carpeta_programa()
     comunitaria = E.activa()
     if comunitaria:
         programa, nueva = os.path.abspath(programa), os.path.abspath(nueva)
@@ -669,7 +758,9 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
             raise ErrorFirma(tr("La actualización no pertenece a PuertoBravo cheats. No se instala."))
         E.sin_enlaces(programa)
         E.sin_enlaces(nueva)
-    pid = os.getpid() if pid is None else pid
+    pid = int(os.getpid() if pid is None else pid)
+    if version and not version_valida(version):
+        raise ErrorActualizacion(tr("El número de la versión que se iba a instalar no es válido. No se ha cambiado nada."))
     for ruta in (nueva, programa):
         if any(c in ruta for c in '%"!^&'):
             raise ErrorActualizacion(tr("El juego está en una carpeta con símbolos especiales en el nombre y no se puede actualizar solo. Descarga la versión nueva a mano."))
@@ -681,7 +772,6 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
     excluir = " ".join(INTOCABLES + VIVO_SERVIDOR)           # lo vivo de un servidor no lo trae una versión; si lo trajera, no se copia
     if comunitaria:
         excluir += " recuperacion_actualizaciones"
-        from . import instalador_comunidad
         guardia = instalador_comunidad.preparar(programa, nueva, copia, trabajo, plan_copia(nueva))
     callado = '/njh /njs /ndl /nfl /np /log+:"%REG%"'        # robocopy no lista lo que va bien: en el registro solo quedan los errores
     # Las utilidades de Windows, con su ruta entera: con otro «find» por delante en el PATH (Git Bash, Cygwin), las esperas no esperaban.
@@ -776,7 +866,17 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
     if comunitaria:
         lineas += ["if %RC% geq 8 goto copia_fallida"]
         lineas += comprobar_comunidad("copia", "copia_fallida")
-    lineas += paso("copiar_nueva", f'{robocopy} "%NUEVA%" "%APP%" /e /xd {excluir} /xf {" ".join(ARCHIVOS_VIVOS_SERVIDOR)} /r:3 /w:1 {callado}')
+    else:
+        # Sin una copia entera no se empieza a sustituir la instalación.
+        lineas.append("if %RC% geq 8 goto fallo_copia")
+    mias = [f'"%NUEVA%\\data\\{c}"' for c in ("musica", "radio")] if conservar_musica or comunitaria else []
+    mias.append('"%NUEVA%\\data\\mods"')                   # un mod cambiado o desactivado no se pisa
+    lineas += paso("copiar_nueva", f'{robocopy} "%NUEVA%" "%APP%" /e /xd {" ".join([excluir] + mias)} /xf {" ".join(ARCHIVOS_VIVOS_SERVIDOR)} /r:3 /w:1 {callado}')
+    respetar, registro_mods = plan_mods(nueva, programa)
+    sin = (" /xf " + " ".join(f'"{n}"' for n in respetar)) if respetar else ""
+    lineas += paso("copiar_mods", f'{robocopy} "%NUEVA%\\data\\mods" "%APP%\\data\\mods" /e{sin} /r:3 /w:1 {callado}', si="%NUEVA%\\data\\mods")
+    for c in ("musica", "radio") if conservar_musica and not comunitaria else ():   # la edición comunitaria usa sus componentes de música
+        lineas += paso(f"anadir_{c}", f'{robocopy} "%NUEVA%\\data\\{c}" "%APP%\\data\\{c}" /e /xc /xn /xo /r:3 /w:1 {callado}', si=f"%NUEVA%\\data\\{c}")
     lineas += paso("copiar_lib", f'{robocopy} "%NUEVA%\\lib" "%APP%\\lib" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\lib")
     lineas += paso("copiar_datos", f'{robocopy} "%NUEVA%\\data\\datos" "%APP%\\data\\datos" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\data\\datos")
     if comunitaria:
@@ -793,6 +893,8 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
         lineas.append(f'if exist "{ruta}\\" (rmdir /s /q "{ruta}") else if exist "{ruta}" del /f /q "{ruta}"')
     lineas += [
         'if exist "%APP%\\data\\voces_serie" rmdir /s /q "%APP%\\data\\voces_serie"',     # las voces van ahora en data\voces
+        # lo que trae de serie la versión nueva en data\mods, para saber en la próxima si has cambiado alguno (B7b)
+        f'if exist "{registro_mods}" copy /y "{registro_mods}" "%APP%\\data\\{REGISTRO_MODS}" >nul',
         'rmdir /s /q "%NUEVA%"',
         apunta("RECUPERACION %COPIA%") if comunitaria else 'rmdir /s /q "%COPIA%"',
         apunta("TERMINADA bien %date% %time%"),
@@ -812,8 +914,19 @@ def escribir_instalador(nueva, programa=None, pid=None, version=""):
                    "goto abrir"]
     else:
         lineas += paso("restaurar", f'{robocopy} "%COPIA%" "%APP%" /e /r:3 /w:1 {callado}', vital=False)
-        lineas += ["if %RC% geq 8 goto restauracion_fallida"]
+        lineas += ["set RESTAURAR_RC=%RC%"]
+        # Los directorios reflejados se restauran igual para retirar los archivos nuevos de una copia fallida.
+        for sub_ in ("lib", "data\\datos"):
+            lineas += paso("restaurar_" + sub_.replace("\\", "_"), f'{robocopy} "%COPIA%\\{sub_}" "%APP%\\{sub_}" /mir /r:3 /w:1 {callado}',
+                           vital=False, si=f"%COPIA%\\{sub_}")
+            lineas += ["if %RC% gtr %RESTAURAR_RC% set RESTAURAR_RC=%RC%"]
+        lineas += ["set RC=%RESTAURAR_RC%", "if %RC% geq 8 goto restauracion_fallida"]
     lineas += [
+        "goto abrir",
+        ":fallo_copia",
+        apunta("FALLO paso=copia_seguridad codigo=%RC% motivo=copia_seguridad"),
+        "echo No se pudo guardar una copia de la version que tienes. No se ha cambiado nada.",
+        'if exist "%COPIA%" rmdir /s /q "%COPIA%"',
         ":abrir",
         apunta("TERMINADA mal %date% %time%"),
         # La instalación ha fallado, pero el servidor que hubiera abierto vuelve a arrancar igualmente, con la versión de antes.
@@ -923,21 +1036,21 @@ def leer_registro_instalador(ruta=None):
     paso_actual = ""
     for linea in texto.splitlines():
         linea = linea.strip()
-        if linea.startswith("PASO ") or linea.startswith(tr("PASO ")):
-            prefijo = "PASO " if linea.startswith("PASO ") else tr("PASO ")
-            paso_actual = linea[len(prefijo):].strip()
-        elif linea.startswith("TERMINADA ") or linea.startswith(tr("TERMINADA ")):
+        # Lo que escribe el .bat es protocolo, siempre en español: nada de esto pasa por tr() (issue 121, B6c)
+        if linea.startswith("PASO "):
+            paso_actual = linea[len("PASO "):].strip()
+        elif linea.startswith("TERMINADA "):
             r["bien"] = linea.split()[1] == "bien"          # «TERMINADA bien» lo escribe el .bat, siempre en español
-        elif linea.startswith("SERVIDOR ") or linea.startswith(tr("SERVIDOR ")):
+        elif linea.startswith("SERVIDOR "):
             # «SERVIDOR relanzado tipo=consola» o «SERVIDOR sin_relanzar tipo=panel motivo=servicio»
             m = re.search(r"SERVIDOR\s+(\S+)\s+tipo=(\S+)(?:\s+motivo=(\S+))?", linea)
-            if m and m.group(1) in ("relanzado", tr("relanzado")):
+            if m and m.group(1) == "relanzado":
                 r["relanzados"].append(m.group(2))
-                if "estado=parado" in linea or ("estado=" + tr("parado")) in linea:                   # un panel que estaba con el servidor parado, y así ha vuelto
+                if "estado=parado" in linea:                   # un panel que estaba con el servidor parado, y así ha vuelto
                     r["parados"] = r.get("parados", 0) + 1
             elif m:
                 r["sin_relanzar"].append((m.group(2), m.group(3) or ""))
-        elif linea.startswith("FALLO ") or linea.startswith(tr("FALLO ")):
+        elif linea.startswith("FALLO "):
             m = re.search(r"paso=(\S+)\s+codigo=(-?\d+)(?:\s+motivo=(\S+))?", linea)
             if m:
                 r["paso"], r["codigo"], r["motivo"] = m.group(1), int(m.group(2)), m.group(3) or ""
@@ -980,6 +1093,8 @@ def motivo_del_fallo(ruta=None):
         texto = tr("El instalador no llegó a apuntar en qué paso falló.")
     if paso and (r["error"] or r["motivo"] == "sigue_abierto"):
         texto += tr(' Fue al {paso}.').format(paso=(paso))
+    if r["motivo"] == "copia_seguridad":                     # el instalador para antes de tocar nada (issue 119, B7a)
+        texto += " " + tr("No se ha cambiado nada: sigues con la versión que tenías.")
     return texto
 
 
@@ -1073,7 +1188,6 @@ def tamano_copia(programa, nueva=None):
     manuales. Con la versión nueva ya extraída se cuenta justo lo que se va a guardar (plan_copia); antes de descargarla,
     el programa entero, y de la carpeta servidor solo sus archivos sueltos: los datos de un servidor nunca van en la copia."""
     de_data = sum(tamano(os.path.join(programa, "data", s)) for s in ("datos", "mods", "docs"))
-    from . import edicion_comunidad as E
     if E.activa():
         de_data += tamano(os.path.join(programa, "data", "source"))
         de_data += tamano(os.path.join(programa, "data", "idiomas"))
@@ -1170,7 +1284,6 @@ def problemas_para_instalar(nueva, programa=None, libre=None, tareas=None, servi
     servidores = servidores_en_marcha(programa) if servidores is None else servidores
     controlados = {os.path.basename(f["exe"]) for f in servidores}
     problemas = []
-    from . import edicion_comunidad as E
     if E.activa():
         try:
             E.validar(programa)
@@ -1324,9 +1437,10 @@ def pedir_parada_servidores(fichas, trabajo=None):
             except OSError:
                 pass
         if not f.get("datos") or not os.path.isdir(f["datos"]):
-            que = NOMBRE_TIPO[f["tipo"]]
-            raise ErrorActualizacion(tr("No encuentro la carpeta de datos ") + ((": " + que) if _pl() else ("del" + que[2:] if que.startswith(tr("el ")) else tr("de ") + que))
-                                     + tr(" para pedirle que se cierre. Ciérralo tú y vuelve a intentarlo."))
+            # una frase entera para cada uno: nada de recortar el artículo de una frase traducida (issue 121, B8e2)
+            raise ErrorActualizacion(tr("No encuentro la carpeta de datos del panel del servidor en línea para pedirle que se cierre. Ciérralo tú y vuelve a intentarlo.")
+                                     if f["tipo"] == "panel" else
+                                     tr("No encuentro la carpeta de datos del servidor en línea para pedirle que se cierre. Ciérralo tú y vuelve a intentarlo."))
     nota = os.path.join(trabajo, NOTA_SERVIDORES)
     with open(nota, "w", encoding="utf-8") as fo:
         json.dump({"version": 1, "momento": int(time.time()), "servidores": fichas}, fo, ensure_ascii=False, indent=1)
@@ -1456,12 +1570,3 @@ def lanzar_instalador(ruta_bat):
 def limpiar():
     """Borra los restos de una actualización ya instalada o abandonada."""
     shutil.rmtree(carpeta_trabajo(), ignore_errors=True)
-
-
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False

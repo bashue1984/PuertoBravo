@@ -61,8 +61,9 @@ def catalogo(cod):
             with open(os.path.join(carpeta(cod), "textos.json"), encoding="utf-8") as f:
                 d = json.load(f)
             _catalogos[cod] = {k: v for k, v in (d.get("textos", d) or {}).items() if isinstance(v, str) and v}
-        except (OSError, ValueError, AttributeError):
+        except (OSError, ValueError, AttributeError) as e:
             _catalogos[cod] = {}
+            _registrar_catalogo_roto(cod, e)
     return _catalogos[cod]
 
 
@@ -181,7 +182,9 @@ def cargar(idioma=None):
                 d = json.load(f)
             textos = {k: v for k, v in (d.get("textos", d) or {}).items() if isinstance(v, str) and v and not k.startswith("_")}
             info = {"codigo": cod, "nombre": nombre_de(cod)}
-        except (OSError, ValueError, AttributeError):
+        except (OSError, ValueError, AttributeError) as e:
+            _registrar_catalogo_roto(cod, e)               # el juego pasa al español, pero queda escrito por qué (issue 123, B9c)
+            info = {"fallo": cod}
             cod = ORIGEN
         if cod != ORIGEN:                                  # la traducción de los mods que llegan como componente, cada uno la suya
             textos.update(_textos_de_mods(cod, textos))
@@ -207,6 +210,20 @@ def _textos_de_mods(cod, ya):
     return r
 
 
+def _registrar_catalogo_roto(cod, e):
+    """Un catálogo de traducción que no se puede leer. registro importa este módulo: se importa aquí, cuando ya está cargado."""
+    try:
+        from . import registro
+    except ImportError:
+        return
+    registro.error("idioma", "El catálogo de traducción no se puede leer: el juego sigue en español", idioma=cod, error=type(e).__name__)
+
+
+def catalogo_roto():
+    """El código del idioma cuyo catálogo no se ha podido leer al arrancar, o "" si no ha pasado."""
+    return _estado["info"].get("fallo", "") if isinstance(_estado.get("info"), dict) else ""
+
+
 def actual():
     if _estado["idioma"] is None:
         cargar()
@@ -215,6 +232,12 @@ def actual():
 
 def es_origen():
     return actual() == ORIGEN
+
+
+def polaco():
+    """¿Se juega en polaco? Lo usan los arreglos que solo valen para el polaco (las formas del plural, el género). Una sola
+    copia: antes estaba repetida en catorce módulos (issue 121, B8e3)."""
+    return actual() == "pl"
 
 
 def tr(texto):
@@ -356,18 +379,21 @@ def traducir_datos(obj):
     return obj
 
 
-SOLO_ES_EN = ("novedades",)      # se escriben en español y en inglés: con el juego en español, en español; en cualquier otro, en inglés
+SOLO_ES_EN = ("novedades",)      # se escriben en español, en inglés y en chino (1.8.5): cada uno en el suyo; en cualquier otro, en inglés
+CON_NOVEDADES = ("es", "en", "zh")
 
 
 def idioma_novedades():
-    """En qué idioma se leen las novedades: español con el juego en español, inglés con cualquier otro."""
-    return ORIGEN if actual() == ORIGEN else "en"
+    """En qué idioma se leen las novedades: español, inglés y, desde la 1.8.5 (PR 104), chino, cada uno con el juego en
+    ese idioma; con cualquier otro, inglés."""
+    a = actual()
+    return a if a in CON_NOVEDADES else "en"
 
 
 def doc(nombre):
     """Ruta de un documento en el idioma del juego: data/docs/<nombre>_<idioma>.html. Un idioma que aún no tiene sus guías
     traducidas abre las inglesas, como el juego cuando no tiene el idioma del sistema; y si tampoco, las españolas.
-    Las novedades solo están en español y en inglés (SOLO_ES_EN)."""
+    Las novedades solo están en español, en inglés y en chino (SOLO_ES_EN, CON_NOVEDADES)."""
     primero = idioma_novedades() if nombre in SOLO_ES_EN else actual()
     for cod in dict.fromkeys((primero, "en" if primero != ORIGEN else ORIGEN, ORIGEN)):
         r = rutas.data("docs", f"{nombre}_{cod}.html")

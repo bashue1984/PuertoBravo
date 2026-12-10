@@ -27,6 +27,8 @@ import unicodedata
 
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
+from . import i18n
+from .menus import Menu, Opcion
 
 AJ = Ajustes("portatil", {
     "precio_variacion_pct": 12, "recompra_pct": 25, "externa_precio": 45, "externa_cargas": 3, "externa_carga_pct": 70,
@@ -139,7 +141,6 @@ def _corte(t):
 
 def _texto_es(o):
     """El texto de una opción en español, aunque el juego vaya en otro idioma."""
-    from . import i18n
     t = getattr(o, "_texto", None)
     if callable(t):
         textos = i18n._estado.get("textos")
@@ -265,7 +266,6 @@ def txt_donde(lugar):
 def filtrar(p, construir, aparato, menu_de):
     """Las opciones de un aparato: las aplicaciones que están en él, en el orden por temas del móvil, y al final «Aplicaciones
     de tus aparatos». `construir` hace la lista entera, como el móvil de siempre; menu_de() da el menú abierto."""
-    from .menus import Opcion
     lista = construir()
     out = []
     ocultas = 0
@@ -308,7 +308,6 @@ def _teclear(p, o):
 
 def menu_aplicaciones(p, construir, menu_de=None):
     """Aplicaciones de tus aparatos: Intro cambia cada una entre en los dos, solo en el móvil y solo en el portátil."""
-    from .menus import Menu, Opcion
     app = p.app
     st = estado(p)
 
@@ -526,7 +525,6 @@ def abrir(p, casa=None):
 
 def _opciones_portatil(p, menu_de):
     """Lo del propio portátil, arriba del todo: la batería y dónde lo dejas."""
-    from .menus import Opcion
     if en_servidor(p):
         return []
     st = estado(p)
@@ -590,7 +588,6 @@ def usar_externa(p, hablar=True):
 
 def crear_menu(p, aparato, titulo, fuente, enchufe=None):
     """El menú del móvil, o el del portátil, que gasta batería y suena al abrirse y al cerrarse."""
-    from .menus import Menu
     if aparato != PORTATIL:
         return Menu(p.app, titulo, fuente)
 
@@ -646,7 +643,6 @@ def precio(p, mod, l=None):
 
 def opciones_tienda(p, l):
     """En las tiendas de portatil.json: los modelos que venden y la batería externa. En un servidor no se vende."""
-    from .menus import Opcion
     t = next((x for x in tiendas(p) if x["id"] == getattr(l, "id", None)), None)
     if t is None:
         return []

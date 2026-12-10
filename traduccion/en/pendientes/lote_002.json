@@ -1,0 +1,182 @@
+[
+ {
+  "es": "Cómo se abre la mesa, cómo se cuenta y qué se firma. Sin ella también puedes ir a la mesa, pero te equivocas más y una trampa se nota antes.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Dos horas de formación en el ayuntamiento: cómo se abre la mesa, cómo se cuenta y qué se firma. Ya sabes lo que hay que hacer.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "El día entero en la mesa y, al final, la dieta y algo de prestigio.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "El sorteo de las mesas electorales. Si te toca, hay que ir a la formación y a la mesa el día de las elecciones; si no vas, multa.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Eliges la papeleta, la metes en el sobre y a la urna. Un voto por elecciones.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "En el recuento, cuando nadie mira, apuntas unos votos de más para {n}. El acta sale con tu firma.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "En las elecciones a la alcaldía de Puerto Bravo. Votar: el día de las elecciones, en el ayuntamiento, de nueve a ocho; antes, por correo desde el móvil, en Política municipal. Tu voto suma un poco al candidato que elijas y da algo de prestigio. Miembro de mesa: en plena campaña miras en el móvil si te ha tocado; si te toca, vas a la formación al ayuntamiento y, el día de las elecciones, a tu puesto todo el día, con una dieta. Si no te presentas, multa. En la mesa puedes hacer trampa y apuntar votos de más a alguien: si te pillan, multa y la policía se fija en ti. Con votar y miembro de mesa, que es lo de serie, todo; con solo votar, sin la mesa; con no, nada de esto. Va con la política municipal con efectos.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "En persona, en el ayuntamiento de Puerto Bravo, de {a} a {c}. Ya no se puede votar por correo.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Eres {cargo} de una mesa electoral. {falta}",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Esta vez no te ha tocado ser miembro de mesa.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Hacerlo limpio",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Hoy es la jornada electoral: se vota en el ayuntamiento",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Ir a la formación de miembros de mesa: {h} horas",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "La formación, antes de la jornada; la mesa, el día de las elecciones desde las {h}. Las dos cosas, en el ayuntamiento.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Las mesas se constituyen a las {h} de la mañana",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Los colegios electorales abren de {a} a {c}",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Metes el sobre en la urna. Ya has votado: {n} tiene un voto más, el tuyo.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Mirar si te ha tocado ser miembro de mesa",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "No te presentaste a tu mesa electoral: multa de {euros} euros.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Ocupar tu puesto en la mesa electoral",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Pasas el día en la mesa; al cerrar, se cuenta y se firma el acta. Te pagan una dieta.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Pasas el día entero en la mesa: identificar a la gente, tachar nombres, guardar la urna. Al cerrar, contáis los votos y firmáis el acta. Te pagan {euros} euros de dieta.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Rellenas el voto por correo y lo mandas. Cuenta igual que en la urna: tu voto es para {n}.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Te falta la formación, en el ayuntamiento.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Te ha tocado ser {cargo} de una mesa electoral. Antes de la jornada, ve a la formación al ayuntamiento; el día de las elecciones, a tu puesto, a las ocho de la mañana.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Trampa: sube en el recuento, pero si te pillan, multa, sale en la prensa y la policía se fija en ti. Sin la formación es más fácil que te pillen.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Tu puesto en la mesa",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Tu voto, para esta candidatura.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Un interventor ve cómo apuntas votos de más para {n}. Se anula, te ponen una multa de {euros} euros y sale en todas partes.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Un voto por elecciones.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Ven a esa hora, y no faltes: si no te presentas, multa.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Votar en las elecciones a la alcaldía",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Votar por correo",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Votar y ser miembro de mesa",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Vuelve a esas horas para votar.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Ya has hecho la formación.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Ya has votado en estas elecciones.",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "Ya has votado, a {n}",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "presidenta",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "presidente",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "solo votar",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "vocal",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "votar y miembro de mesa",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "¿A quién votas?",
+  "donde": "juego/votar.py"
+ },
+ {
+  "es": "%s.\n\nPone en marcha y administra un servidor en línea de Puerto Bravo: Ley del Asfalto en este ordenador, sin usar la consola.\n\nEs el mismo servidor que se arranca por consola, con la misma configuración (servidor.conf) y los mismos datos.\n\nLicencia Creative Commons Reconocimiento-NoComercial: se puede repartir gratis, diciendo de dónde sale, pero no vender. Control+H explica el control en el que estás. F1 abre la guía.",
+  "donde": "panel_servidor/ventana.py"
+ }
+]

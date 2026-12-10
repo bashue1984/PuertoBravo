@@ -5,7 +5,6 @@ from .menus import EntradaTexto, Menu, Opcion
 
 
 def conversar(p, q):
-    from . import familia_cuidados
     if familia_cuidados.protegido(p, q):
         return familia_cuidados.menu_persona(p, q)
     app = p.app
@@ -92,7 +91,6 @@ def conversar(p, q):
                                                          "si vienes con poca salud, te apaña; si no, te da una pista de algo que hay cerca o habla bien de ti en el barrio.")),
                  Opcion(tr("Escribir lo que quieras decirle"), libre, ayuda=tr("Con el modo IA activado en Opciones, la persona contesta con total libertad a lo que escribas."))]
         lista += familia_cuidados.opciones_persona(p, q)
-        from . import menus_mente_vida                           # las respuestas que abren las voces interiores fuertes (mente.py)
         lista += menus_mente_vida.opciones_charla(p, q, lambda: app.cerrar(menu))
         if not p.en_servidor:
             lista.append(Opcion(lambda: tr('Proponerle que se una a tu banda: prima de {prima_recluta} euros').format(prima_recluta=(p.prima_recluta())), reclutar,
@@ -118,7 +116,6 @@ def conversar(p, q):
                   Opcion(tr("Amenazar para que te dé dinero"), decir("amenazar"), ayuda=tr("Es un delito. Puede darte lo que lleve, o gritar pidiendo ayuda.")),
                   Opcion(tr("Despedirte"), lambda: (app.decir(p.responder(q, "despedir"), True), app.cerrar(menu)))]
         return lista
-    from . import ia
     arma = ia.arma_a_la_vista(p)
     aviso = None
     if arma and not getattr(p, "_aviso_arma_charla", False):     # una vez por partida: que se sepa cómo ir sin que se asusten
@@ -136,7 +133,6 @@ def conocidos(p):
     j = p.j
 
     def ops():
-        from . import encuentros
         lista = []
         for k in reversed(j.conocidos):
             amistad = int(k.get("amistad", 0))
@@ -154,7 +150,6 @@ def conocidos(p):
 
 
 def opciones_ia(app):
-    from . import ia
     from .config import OPCIONES
     cfg = app.cfg
 
@@ -181,16 +176,26 @@ def opciones_ia(app):
     def pedir_clave(s):
         def abrir():
             def hecho(t):
-                ia.guardar_clave(t, s)
-                app.decir(tr("Clave guardada, cifrada, en la carpeta de configuración.") if t.strip() else tr("Clave borrada."), True)
+                protegida = ia.guardar_clave(t, s)
+                if not t.strip():
+                    app.decir(tr("Clave borrada."), True)
+                elif protegida:
+                    app.decir(tr("Clave guardada en la carpeta de configuración, protegida con tu cuenta de Windows: solo tu usuario de este ordenador puede leerla."), True)
+                else:
+                    app.decir(tr("Clave guardada en la carpeta de configuración, pero sin proteger: quien tenga ese archivo y el código del juego puede leerla."), True)
+            guardado = (tr(" Se guarda en tu ordenador protegida con tu cuenta de Windows, y solo se usa para hablar con los personajes. Puedes pegarla con Control V.")
+                        if ia.protegidas() else
+                        tr(" Atención: en este sistema el juego no puede protegerla. Se guarda en tu ordenador de forma legible para quien tenga el archivo y el código del juego. Solo se usa para hablar con los personajes. Puedes pegarla con Control V."))
             app.abrir(EntradaTexto(app, tr('Clave de {v}. Déjala vacía para borrarla').format(v=(ia.NOMBRES[s])), hecho, secreto=True, maximo=300,
-                                   ayuda=ia.DONDE_CLAVE[s] + tr(" Se guarda cifrada en tu ordenador y solo se usa para hablar con los personajes. Puedes pegarla con Control V.")))
+                                   ayuda=ia.DONDE_CLAVE[s] + guardado))
         return abrir
 
     def estado_clave(s):
         def txt():
             if ia.clave_guardada(s):
-                return tr('Clave de {v}: guardada').format(v=(ia.NOMBRES[s]))
+                return (tr('Clave de {v}: guardada') if ia.protegidas() else tr('Clave de {v}: guardada sin proteger, legible en el archivo')).format(v=(ia.NOMBRES[s]))
+            if ia.PROBLEMA_CLAVES["texto"]:
+                return tr('Clave de {v}: el archivo de claves está dañado y no se puede leer. Vuelve a escribirla').format(v=(ia.NOMBRES[s]))
             return tr('Clave de {v}: ').format(v=(ia.NOMBRES[s])) + (tr("tomada de una variable de entorno") if ia.clave(s) else tr("sin poner"))
         return txt
 
@@ -293,7 +298,6 @@ def opciones_ia(app):
 
 def local(app):
     """Descargar, cambiar o quitar el modelo de inteligencia artificial que funciona en el propio ordenador."""
-    from . import ia
     from .menus_actualizar import Tarea
     cfg = app.cfg
 
@@ -361,13 +365,11 @@ def local(app):
     app.abrir(m_)
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
+from . import ia
+from . import familia_cuidados
+from . import menus_mente_vida
+from . import encuentros
 
 _SITIO_PL = {"comer": "Gdzie mogę coś zjeść", "curarme": "Gdzie mogę się podleczyć", "dormir": "Gdzie mogę się przespać",
              "comprar": "Gdzie mogę zrobić zakupy", "dinero": "Gdzie jest bank", "armas": "Gdzie jest sklep z bronią",

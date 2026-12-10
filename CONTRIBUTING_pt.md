@@ -2,6 +2,8 @@
 
 Estas são as orientações de contribuição do autor, traduzidas do [original em espanhol](CONTRIBUTING.md).
 
+> **Resumo.** Esta tradução é um resumo: faltam, por exemplo, as regras dos truques, de `tr()` e do gênero dos textos, e a norma de arquitetura. Para programar, a referência é o [original em espanhol](CONTRIBUTING.md), o capítulo para desenvolvedores do README em [espanhol](README.md) ou [inglês](README_en.md) e o [AGENTS.md](AGENTS.md).
+
 Obrigado por querer ajudar. Não é preciso saber programar: neste momento, a maior necessidade é de sons.
 
 ## Sons: a ajuda mais valiosa
@@ -33,9 +35,20 @@ Abra uma issue e anexe a pasta compactada da sessão em que ocorreu a falha. Ela
 
 - Python 3.15. `entorno.bat` cria o ambiente e `python -m pytest pruebas` executa os testes, que devem continuar passando.
 - A acessibilidade é obrigatória: tudo que for novo precisa ser falado, ter seu som e funcionar apenas com teclado.
-- Toda mudança percebida pelo jogador deve ser registrada em `data\docs\novedades.html` e no manual. As guias atuais têm o código do idioma no nome, como `novedades_es.html`.
+- Toda mudança percebida pelo jogador deve ser registrada nas novidades, `data\docs\novedades_<idioma>.html` (`novedades_es.html`, `novedades_en.html`...), e no manual.
 - Dados do jogador não devem aparecer no registro: use `registro.privado()` ou `registro.ocultar()`.
 - O README explica a estrutura, a compilação e a publicação.
+
+## Arquitetura: a norma desde a 1.8.5
+
+O jogo cresceu depressa e `Partida` chegou a herdar de 102 classes que compartilham o mesmo `self`. Para que cada mecânica nova não custe mais que a anterior, desde a 1.8.5 vale esta norma, verificada por `pruebas/test_arquitectura.py`:
+
+1. **Nenhuma mecânica nova é adicionada como outra classe base de `Partida`.** Cada uma é um subsistema: uma classe com seu código e poucos métodos públicos, que herda de `Subsistema` e se registra com `@registrar` (em `juego/subsistemas.py`). A partida cria um de cada em `p.sis.<nome>`. Para falar com outro, chame-o por `p.sis.<nome>`.
+2. **As mecânicas se avisam por eventos, sem chamar umas às outras diretamente.** Cada partida tem seu barramento em `p.eventos` (`juego/eventos.py`): `p.eventos.escuchar("dia_nuevo", funcao)` e `p.eventos.emitir("dia_nuevo", dia=...)`. Todo evento emitido é explicado no cabeçalho de `eventos.py`, com o que leva.
+3. **O que uma mecânica guarda do jogador não é adicionado solto em `Jugador`.** Vai num `Estado` (também em `subsistemas.py`), em `j.<nome>`. O estado declara seus campos com a chave que têm no jogo salvo, e `Jugador.a_dict()` e `de_dict()` os salvam e leem sozinhos. No arquivo ficam soltos, como antes, então os jogos salvos e os personagens dos servidores são lidos igual por qualquer versão.
+4. **Nenhum arquivo de `juego/` passa de 2000 linhas**, e os que já passavam não crescem. Para dividir um sem mudar nada do que faz existe `herramientas/partir_modulo.py`: move as funções para módulos novos, o original volta a importá-las e tudo continua com o mesmo nome. O que é alterado de fora (uma pasta, uma variável) tem que viver num só módulo.
+
+As mecânicas antigas passam para esse modelo quando for preciso mexer nelas de qualquer forma. A primeira foi a loteria: o subsistema está em `loteria.py` e o estado em `estado_loteria.py`. É o exemplo a copiar.
 
 ## O que falta
 

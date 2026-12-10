@@ -25,6 +25,7 @@ import re
 from . import gente as G
 from . import registro
 from .ajustes import Ajustes
+from .menus import Menu, Opcion
 
 NIVELES = ("normal", "pocos", "muchos", "nunca")
 NIVELES_REP = ("normal", "pocas", "muchas", "nunca")
@@ -629,7 +630,6 @@ class PoliciaBandas:
 # ====================================================================== los menús
 def menu_unidad(p, padre=None):
     """En la comisaría: la unidad contra las bandas."""
-    from .menus import Menu, Opcion
     app = p.app
 
     def abrir(n):
@@ -655,7 +655,6 @@ def menu_unidad(p, padre=None):
 
 
 def menu_banda(p, n, padre=None):
-    from .menus import Menu, Opcion
     from .agente import AJ as AG
     from . import genero
     app = p.app
@@ -687,7 +686,6 @@ def menu_banda(p, n, padre=None):
 
 
 def menu_corrupto(p, padre=None):
-    from .menus import Menu, Opcion
     app = p.app
 
     def h(f):
@@ -736,7 +734,6 @@ def opciones_movil(p, Opcion_, refrescar=None):
         return []
 
     def decidir():
-        from .menus import Menu, Opcion
         app = p.app
 
         def h(f):

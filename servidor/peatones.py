@@ -6,6 +6,7 @@ Solo hay gente donde hay jugadores, y menos de noche y cuando llueve.
 """
 import math
 
+from .seguridad import ident
 from .trafico import zonas_con_gente
 
 B = 90.0
@@ -137,7 +138,7 @@ class Peatones:
 
     def _m_pe_dano(self, j, m):
         """Un jugador le ha dado a un peatón: si cae, cae para todos; si no, sale corriendo."""
-        p = self.peatones.get(m.get("id"))
+        p = self.peatones.get(ident(m.get("id")))
         if p is None or p["m"] != j.mapa:
             return
         try:
@@ -154,7 +155,7 @@ class Peatones:
             self._pe_huir(p, j.x, j.y, 12.0)
 
     def _m_pe_atraco(self, j, m):
-        p = self.peatones.get(m.get("id"))
+        p = self.peatones.get(ident(m.get("id")))
         if p is not None and p["m"] == j.mapa:
             p["atracado"] = True
             self._pe_huir(p, j.x, j.y, 14.0)

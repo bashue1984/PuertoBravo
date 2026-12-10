@@ -23,6 +23,9 @@ import random
 from . import gente as G
 from .ajustes import Ajustes
 from .crimen_memoria import huecos, may, activo_aqui
+from . import locales
+from . import epocas
+from . import rivales
 
 AJ = Ajustes("conspiraciones", {
     "pocas_prob": 6, "normal_prob": 12, "muchas_prob": 22, "prepara_min": 3, "prepara_max": 6, "descanso_dias": 4,
@@ -70,12 +73,10 @@ class Conspiraciones:
         """Lo tuyo que se puede atacar: barrios, locales tomados y negocios. [{"tipo", "id", "nombre", "mapa"}]"""
         out = []
         reconquista = self.rec_activa()                          # con la reconquista en marcha, los asaltos a tus barrios los lleva ella
-        from . import epocas
         for m in epocas.mapas_de(self, epocas.actual(self)):     # lo de tu época: en 1929 no se trama contra tus barrios de hoy (1.8.4)
             for b in getattr(m, "barrios", []) or []:
                 if b["id"] in self.j.territorios and not reconquista:
                     out.append({"tipo": "barrio", "id": b["id"], "nombre": b["nombre"], "mapa": m.id})
-        from . import locales
         try:
             for l, _e in locales.tomados(self):
                 out.append({"tipo": "local", "id": l.id, "nombre": l.nombre, "mapa": l.mapa})
@@ -167,7 +168,6 @@ class Conspiraciones:
                        tr("Tienes hasta la próxima medianoche para defenderlo, desde el móvil, en Territorios. Si no vas, lo pierdes."))
             return "barrio"
         if o["tipo"] == "local":
-            from . import locales
             l = self.lugares.get(o["id"])
             e = locales.estado(self, l) if l is not None else None
             if e is not None and not e.get("amenaza"):
@@ -331,7 +331,6 @@ class Conspiraciones:
         self.cm()["sucesion"] = None
         g = random.choice(s.get("lugartenientes") or [{"nombre": random.choice(G.nombres("h")), "genero": "h"}])
         self.decir(AJ.frase("frases_sucesion_fin", banda=s["banda"], ganador=g["nombre"]))
-        from . import rivales
         if rivales.nivel(self) != "nunca":
             self.rv_crear("banda", g["genero"], "sucesion", s["nombres"][0] if s.get("nombres") else "", banda=s["banda"],
                           tono=1.3 if g["genero"] == "m" else 0.9, nombre=g["nombre"] + " " + random.choice(G.lista("apellidos")), hablar=False)

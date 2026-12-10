@@ -12,6 +12,7 @@ from juego import config, golpes_comun as C, opciones_dep as dep
 from juego import reconocimiento as REC, disfraces as DIS, duelos as DUE, grabaciones as GRA, sitios_abandonados as SIT
 from juego import fraude_seguro as FS, recados as RCD, rituales as RIT, asignaturas as ASI, carreras_ilegales as CI, golpes_oficios as GO
 from juego import mundo as M, genero, catalogo_sonidos as CAT
+from ayudas.menus import cambiar_opciones
 
 
 def _partida(robot, genero_="h", **opciones):
@@ -51,17 +52,16 @@ OPCIONES = (("golpe_reconocimiento", "no", ["no", "si"]), ("disfraces", "normal"
 SI_NO = (("oficio_detective", True), ("sitios_abandonados", True), ("asignaturas_sueltas", True))
 
 
-def test_las_opciones_nuevas():
+def test_las_opciones_nuevas(robot):
     for k, v, ops in OPCIONES:
         assert config.POR_DEFECTO[k] == v and config.OPCIONES[k] == ops and k in dep.FOTO, k
     for k, v in SI_NO:
         assert config.POR_DEFECTO[k] is v and k in dep.FOTO, k
-    fuente = open("juego/golpes_oficios.py", encoding="utf-8").read()
-    for k, _v, _o in OPCIONES:
-        assert f'lista_p("{k}"' in fuente, k
-    for k, _v in SI_NO:
-        assert f'si_no("{k}"' in fuente, k
-    assert 'tr("Golpes, oficios y encargos")' in open("juego/menus_juego.py", encoding="utf-8").read()
+    hechos = cambiar_opciones(robot, [k for k, _v, _o in OPCIONES] + [k for k, _v in SI_NO])
+    for k, v, ops in OPCIONES:
+        assert hechos[k].despues == ops[1] and hechos[k].seccion == "Golpes, oficios y encargos", k
+    for k, v in SI_NO:
+        assert hechos[k].despues is (not v) and hechos[k].seccion == "Golpes, oficios y encargos", k
 
 
 def test_cada_opcion_con_su_ayuda_para_cada_valor():

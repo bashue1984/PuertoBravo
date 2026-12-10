@@ -46,7 +46,7 @@ def test_apuntarse_una_casa_sin_pagarla_no_da_dinero_al_venderla(tmp_path):
         # se la apunta sin que salga un euro: es suya, pero no consta el pago
         tramposa.enviar({"t": "prop_comprar", "lugar": casa["id"]})
         sinc(tramposa)
-        assert banco.hacer(lambda: banco.srv.alm.propiedad(casa["id"])["cuenta"]) == tramposa.ok["cuenta"] if "cuenta" in (tramposa.ok or {}) else True
+        assert banco.hacer(lambda: banco.srv.alm.propiedad(casa["id"])["cuenta"]) == tramposa.ok["cuenta"]
         assert not _pagada(banco, casa["id"])
         # no la puede vender a otro jugador
         tramposa.enviar({"t": "prop_oferta", "lugar": casa["id"], "precio": 9000})
@@ -138,8 +138,7 @@ def test_lo_que_ya_habia_en_un_servidor_antiguo_cuenta_como_pagado(tmp_path):
     db.execute("INSERT INTO propiedades (lugar, cuenta, desde) VALUES ('piso_centro', 1, 0)")
     db.commit()
     db.close()
-    alm = almacen.Almacen(ruta) if hasattr(almacen, "Almacen") else None
-    assert alm is not None
+    alm = almacen.Almacen(ruta)
     try:
         fila = alm.db.execute("SELECT pagada FROM propiedades WHERE lugar='piso_centro'").fetchone()
         assert fila[0] == 1

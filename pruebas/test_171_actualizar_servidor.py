@@ -1248,7 +1248,7 @@ def test_si_la_instalacion_falla_no_se_devuelve_la_base_de_datos_del_servidor_a_
     k = ctypes.windll.kernel32
     k.CreateFileW.restype = ctypes.c_void_p
     k.CloseHandle.argtypes = [ctypes.c_void_p]
-    asa = k.CreateFileW(str(programa / "EditorMods.exe"), 0x80000000, 0, None, 3, 0, None)      # abierto sin compartir: no se puede sustituir
+    asa = k.CreateFileW(str(nueva / "EditorMods.exe"), 0x80000000, 0, None, 3, 0, None)        # el de la versión nueva, abierto sin compartir: no se puede copiar (con el instalado bloqueado, desde la issue 119 ni se empieza)
     assert asa not in (None, ctypes.c_void_p(-1).value)
     try:
         _correr_instalador(A.escribir_instalador(str(nueva), str(programa), pid=999999, version="99.0.0"), EL_SERVIDOR_GUARDA)
@@ -1268,9 +1268,9 @@ def test_si_la_instalacion_falla_no_se_devuelve_la_base_de_datos_del_servidor_a_
                             "share/x.txt": b"s1", "servidor/LEEME.txt": b"leeme v1", "servidor/Panel del servidor.bat": b"bat v1",
                             "servidor/otros_sistemas/arrancar.sh": b"sh v1", "data/datos/ciudad.pbd": b"datos v1", "data/docs/manual.html": b"manual v1"}.items():
         assert _leer(programa, ruta) == contenido, ruta
-    # en la copia de seguridad no ha entrado nada más que programa (el editor estaba en uso y no se pudo copiar)
+    # en la copia de seguridad no ha entrado nada más que programa
     assert _todo(programa / "data" / "actualizacion" / "anterior") == {
-        "PuertoBravo.exe", "PuertoBravoServidor.exe", "lib/juego/app.pyc", "share/x.txt", "servidor/LEEME.txt", "servidor/Panel del servidor.bat",
+        "EditorMods.exe", "PuertoBravo.exe", "PuertoBravoServidor.exe", "lib/juego/app.pyc", "share/x.txt", "servidor/LEEME.txt", "servidor/Panel del servidor.bat",
         "servidor/otros_sistemas/arrancar.sh", "data/datos/ciudad.pbd", "data/docs/manual.html", "data/mods/mio.pbm"}
     # Lo que no se restaura, y es a propósito: los sonidos, la música y la radio de serie se quedan con lo que llegó a copiarse
     # de la versión nueva. Son audio que se carga por su nombre: la versión anterior funciona con ellos. Lo del jugador, intacto.

@@ -11,6 +11,11 @@ from .contactos_carcel import ContactosCarcel
 from .dormir_calle import DormirCalle
 from .i18n import tr
 from .suenos import Suenos
+from .menus import Menu, Opcion
+from . import llevar_conocido
+from . import coche_pareja, suenos
+from . import encuentros
+from . import dormir_calle
 
 
 class SocialForo(CochePareja, Suenos, DormirCalle, ContactosCarcel):
@@ -24,7 +29,6 @@ class SocialForo(CochePareja, Suenos, DormirCalle, ContactosCarcel):
 
     def actualizar_social_foro(self, dt):
         """Cada fotograma: quien te lleva en coche; y cada segundo, el coche prestado, la quedada y el soplo."""
-        from . import llevar_conocido
         llevar_conocido.actualizar(self, dt)
         self._sf_t = getattr(self, "_sf_t", 0.0) + dt
         if self._sf_t < 1.0:
@@ -45,8 +49,6 @@ class SocialForo(CochePareja, Suenos, DormirCalle, ContactosCarcel):
 # ====================================================================== menús
 def opciones_ficha(p, pid, pers, refrescar):
     """Lo que se añade a la ficha de una persona de Vida social: que te lleve, su coche y su sueño."""
-    from .menus import Opcion
-    from . import coche_pareja, llevar_conocido, suenos
     ops = []
     if p.en_servidor or p.j.relaciones.get(pid) is None:
         return ops
@@ -102,7 +104,6 @@ def _inv(par):
 
 
 def _en_persona(p, pers, f):
-    from . import encuentros
     if not encuentros.cara_a_cara(p, pers):
         p.app.son("error")
         p.app.decir(encuentros.lejos_txt(p, pers), True)
@@ -117,7 +118,6 @@ def _elegir_destino(p, al_elegir):
 
 
 def _pedir_llevar(p, pers, en_tuyo, refrescar):
-    from . import llevar_conocido
     app = p.app
     motivo = llevar_conocido.motivo_ahora(p)
     if motivo:
@@ -132,7 +132,6 @@ def _pedir_llevar(p, pers, en_tuyo, refrescar):
         while app.pila and app.pila[-1] is not p:
             app.cerrar(app.pila[-1])
         app.decir(t, True)
-    from .menus import Menu, Opcion
     ops = []
     if p.gps:
         ops.append(Opcion(tr("Al destino de tu GPS: {d}").format(d=p.gps.get("nombre", "")), lambda: hecho(None), ayuda=tr("Te lleva a donde ya tienes marcado.")))
@@ -143,7 +142,6 @@ def _pedir_llevar(p, pers, en_tuyo, refrescar):
 
 
 def _opciones_sueno(p, pers, decir):
-    from .menus import Menu, Opcion
     s = p.sn_actual(pers)
     ops = [Opcion(lambda: p.sn_txt(pers), ayuda=tr("Lo que sueña y lo que lleva ahorrado, cuando hay confianza para que te lo cuente. Si lo cumple, aquí se dice."))]
     if s is None or not p.sn_conoce(pers["id"]):
@@ -180,7 +178,6 @@ def _opciones_sueno(p, pers, decir):
 
 def opciones_movil(p, Opcion_):
     """Lo que se añade al móvil: dormir en la calle y, si alguien te lleva, pedirle que pare."""
-    from . import dormir_calle, llevar_conocido
     ops = []
     if p.en_servidor:
         return ops
@@ -201,7 +198,6 @@ def opciones_movil(p, Opcion_):
             return f
 
         def menu():
-            from .menus import Menu
             s, nombre = p.dc_sitio()
             if s is None:
                 p.app.son("error")

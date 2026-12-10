@@ -296,6 +296,7 @@ def menu_politica(p):
                 if not ca.get("interventor"):
                     lista.append(Opcion(tr("Hacer de interventor[|a] en el recuento"), hecho(p.po_interventor),
                                         ayuda=tr("Si alguien intenta hacer trampa en el recuento, lo ves y se anula. Te pagan una dieta.")))
+                lista += p.sis.votar.opciones_movil(Opcion, hecho, Menu)     # votar por correo y la mesa electoral (votar.py, issue 114)
         else:
             e = p.poc().get("eleccion")
             if e is not None:

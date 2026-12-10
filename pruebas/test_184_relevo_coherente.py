@@ -7,6 +7,7 @@ import pytest
 
 from juego import config, genero, opciones_dep as dep
 from juego.menus import Dialogo, Menu
+from ayudas.menus import cambiar_opcion
 
 
 def _partida(robot, gen="h", **opciones):
@@ -65,12 +66,12 @@ def _dialogo(robot):
 
 
 # ====================================================================== la opción
-def test_la_opcion():
+def test_la_opcion(robot):
     assert config.POR_DEFECTO["muerte_permanente_relevo"] == "preguntar"
     assert config.OPCIONES["muerte_permanente_relevo"] == ["preguntar", "heredero"]
     assert "muerte_permanente_relevo" in dep.FOTO
-    fuente = open("juego/menus_juego.py", encoding="utf-8").read()
-    assert 'lista_p("muerte_permanente_relevo"' in fuente
+    r = cambiar_opcion(robot, "muerte_permanente_relevo", con={"muerte_permanente": True})
+    assert r.antes == "preguntar" and r.despues == "heredero"
 
 
 # ====================================================================== la pareja sigue: es otra persona

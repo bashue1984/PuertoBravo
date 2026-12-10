@@ -24,6 +24,9 @@ import random
 
 from . import gente as G
 from .ajustes import Ajustes
+from . import banda_propia
+from . import conspiraciones
+from . import pactos
 
 NIVELES = ("apagado", "tranquilo", "normal", "duro")
 FASES = ("", "suave", "plena", "mundo")
@@ -234,7 +237,6 @@ class Reconquista:
     def rec_defensa(self, bid):
         """La defensa de un barrio tuyo, de 0 a 100: guardias, refuerzos, lealtad, la gente de tu banda (los primeros cuentan
         enteros y los demás menos) y los que tienes defendiéndolo (banda_propia.py)."""
-        from . import banda_propia
         st = self.rec_barrio(bid)
         return max(0.0, min(100.0, st["guardia"] * AJ("defensa_guardia") + st["refuerzo"] * AJ("defensa_refuerzo")
                             + st["lealtad"] / 100.0 * AJ("defensa_lealtad") + banda_propia.peso(self.j.banda) * AJ("defensa_banda")
@@ -618,7 +620,6 @@ class Reconquista:
     def _rec_poder(self, modo):
         a = self.rec()["asalto"]
         base = self.rec_defensa(a["barrio"])
-        from . import banda_propia
         return base + banda_propia.peso(self.j.banda) * AJ("envio_banda") if modo == "gente" else base * AJ("guardia_sola") / 100.0
 
     def rec_enviar_gente(self, azar=random):
@@ -853,6 +854,7 @@ class Reconquista:
         if len(ls) < 2:
             return False
         l1, l2 = random.sample(ls, 2)
+        l1 = self.sis.sedes.base_de(banda) or l1                 # su base fija en el mapa (sedes_banda.py, 1.8.5)
         tipos, refuerzo = G.tipos_de_banda(banda)
         if refuerzo and G.tipo_enemigo(refuerzo).get("vehiculo") not in self.modelos:
             refuerzo = None
@@ -902,7 +904,6 @@ class Reconquista:
                     texto += tr(' {v} se queda sin su aliada.').format(v=(a['bandas'][0]))
             fin = self._rec_desmantelar(banda)
             self._rec_decir((texto + " " + fin).strip(), "barrio_defendido")
-            from . import conspiraciones
             self.cs_jefe_caido(banda, conspiraciones.AJ("jefe_golpe_pct"))      # a veces cae su jefe: guerra de sucesión (conspiraciones.py)
         self._empezar_repetible({"id": "golpe_preventivo", "titulo": tr('Golpe al escondite de {banda}').format(banda=(banda)), "lugar": l1.id, "contador": "golpes_preventivos", "banda": banda,
                                  "variante": variante, "pasos": pasos, "recompensa": {"dinero": AJ.entero("golpe_paga")}, "al_completar": hecho})
@@ -1068,7 +1069,6 @@ def menu_reconquista(p):
                 ya()
 
             def tregua():
-                from . import pactos
                 pactos.menu_tregua(p, nombre, lambda: [mm.refrescar(False) for mm in app.pila if isinstance(mm, Menu) and mm is not app.pila[0]])
             mb = Menu(app, lambda: p.rec_banda_txt(nombre), [
                 Opcion(lambda: tr('Dar un golpe a su escondite. Paga {entero} euros').format(entero=(AJ.entero('golpe_paga'))), golpe,

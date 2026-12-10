@@ -3,6 +3,18 @@ from .i18n import tr
 import math
 import random
 
+from .estado_loteria import EstadoLoteria
+from .estado_comunidad import EstadoComunidad
+from .estado_deterioro import EstadoDeterioro
+from .presente_pausa import EstadoPresente
+from .estado_votar import EstadoVotar
+from .estado_bano import EstadoBano
+from .estado_muelle import EstadoMuelle
+from .estado_esquiva import EstadoEsquiva
+from .estado_evolucion import (EstadoApagones, EstadoArsenal, EstadoAscensos, EstadoAvisos, EstadoDesgaste, EstadoJoyas, EstadoMascotasMas, EstadoMercado,
+                               EstadoMundoAbierto, EstadoNegocios, EstadoSedes, EstadoSeguridad, EstadoTalentos, EstadoTallerArmas)
+from .subsistemas import Estado
+
 
 class Jugador:
     def __init__(self):
@@ -13,17 +25,31 @@ class Jugador:
         self.salud_max = 100.0
         self.mapa = "puerto_bravo"
         self.banco = 0
-        self.herencia_personaje = {}  # transición natural de vida, sin sobrescribir su ranura
-        self.ciclo_vida = {}          # edades, enfermedad ficticia y árbol familiar local
-        self.equipo_especial = {}     # protección equipada y efectos locales guardados
+        self.comunidad = EstadoComunidad()
         self.barcos = []            # [{"modelo", "salud", "nombre", "en": id del embarcadero}]
         self.barco_actual = None    # barco con el que has zarpado (None si es alquilado o robado)
         self.pescado = []           # [{"nombre", "valor"}]
-        self.loteria = 0            # de las partidas antiguas: ya no se usa
-        self.boletos = []           # lotería: [{"n": "04712", "sorteo": día, "donde": lugar}]
-        self.lot_bote = 20000       # el bote del próximo sorteo
-        self.lot_ultimo = -1        # último sorteo celebrado; -1, todavía sin poner en hora
-        self.lot_botes = {}         # el bote que había en cada sorteo reciente, para pagar a quien lo acierte
+        self.loteria = EstadoLoteria()   # la lotería: boletos, bote y sorteos (estado_loteria.py; issue 102, 1.8.5)
+        self.presente = EstadoPresente()  # el día en que dejaste el presente para ir a otra época (presente_pausa.py, foro 965)
+        self.votar = EstadoVotar()       # tu voto y la mesa electoral en las elecciones de ahora (votar.py, issue 114)
+        self.bano = EstadoBano()         # las ganas de ir al baño (bano.py, issue 114)
+        self.muelle = EstadoMuelle()     # lo que has dicho hoy en lo que publican los tuyos (muelle_gente.py, foro 979)
+        self.esquiva = EstadoEsquiva()   # lo tuyo con la persona que no se deja conquistar (esquiva.py, foro 999 a 1001)
+        self.joyas = EstadoJoyas()       # las joyas que llevas puestas y las que has regalado (joyas_puestas.py, foro 1012)
+        self.arsenal = EstadoArsenal()   # el armero de tu banda y el equipo de cada uno (arsenal_banda.py, foro 1012)
+        self.taller_armas = EstadoTallerArmas()   # el taller de armas por modelos (taller_modelos.py, foro 1012)
+        self.ascensos = EstadoAscensos()  # quién espera un ascenso que no cabe (ascensos.py, foro 1013)
+        self.avisos = EstadoAvisos()     # el parte de la noche y los retos de la semana (avisos_juego.py, 1.8.5)
+        self.apagones = EstadoApagones()  # el apagón de hoy (apagones.py, 1.8.5)
+        self.sedes = EstadoSedes()       # las sedes de tu banda en el mapa (sedes_banda.py, foro 1013)
+        self.seguridad = EstadoSeguridad()   # la seguridad contratada y los almacenes ampliados (seguridad_privada.py, 1.8.5)
+        self.talentos = EstadoTalentos()     # los talentos de tus habilidades (habilidades_mas.py, 1.8.5)
+        self.mascotas_mas = EstadoMascotasMas()   # tu perro que espera o vigila, su salud y tu gato (mascotas_mas.py)
+        self.desgaste = EstadoDesgaste()     # armas sucias y averías de tus locales (desgaste.py)
+        self.mercado_vivo = EstadoMercado()  # lo que has vendido estos días (mercado_vivo.py)
+        self.negocios_vida = EstadoNegocios()  # la plantilla, la especialidad y quién falta (negocios_vida.py)
+        self.mundo_abierto = EstadoMundoAbierto()  # las localidades que ya se han abierto (mundo_abierto.py)
+        self.deterioro = EstadoDeterioro()  # el último nivel de deterioro que se te ha dicho (estado_deterioro.py, issue 122)
         self.ropa = tr("ropa de calle")
         self.calzado = tr("zapatillas de calle")
         self.vestuario = {}              # lo que tienes: {"prendas", "calzado", "complementos"} (vestuario.py)
@@ -132,7 +158,6 @@ class Jugador:
         self.familia = {}            # los hijos: {"hijos": [...], "plan", "embarazo", "adopcion", "alarma"...} (familia.py, 1.8.3)
         self.cesiones = {}           # los negocios cedidos: {"adquirido": {lugar: día}, "cedidos": {lugar: {...}}, "saludo": {...}} (ceder.py)
         self.trucos = {}             # los trucos: {"activos", "marcada", "avisado", "usos", "espiritu", "bajas", "minas", "noticias"...} (trucos.py)
-        self.rehabilitaciones = {}    # edificios comprados y restaurados; solo de esta partida local
         self.vida_prot = {}          # la vida del protagonista: {"pelo", "barba", "tatuajes", "peso", "forma", "red", "citas", "consola"...} (vida_protagonista.py)
         self.banda_propia = {}       # tu banda como organización: {"sede", "caja", "invertido", "candidatos", "calma", "refundar", "historial", "caidos"} (banda_propia.py, funeraria.py)
         self.espectaculos = {}       # el teatro y los conciertos: {"vistas": [función], "hoy": {...}} (espectaculos.py, 1.8.3)
@@ -203,17 +228,45 @@ class Jugador:
                       "metros_pie": 0.0, "metros_coche": 0.0, "dinero_ganado": 0, "misiones": 0,
                       "carreras_taxi": 0, "pizzas": 0, "carreras": [], "tiempo": 0.0, "vendidos": 0}
 
+    # Los nombres de antes de la 1.8.5 (issue 102), por si algún código antiguo los usa: leen y escriben en j.loteria.
+    # Lo nuevo usa j.loteria.boletos, .bote, .ultimo y .botes. Como son propiedades, no son atributos sueltos ni se guardan dos veces.
+    boletos = property(lambda s: s.loteria.boletos, lambda s, v: setattr(s.loteria, "boletos", v))
+    lot_bote = property(lambda s: s.loteria.bote, lambda s, v: setattr(s.loteria, "bote", v))
+    lot_ultimo = property(lambda s: s.loteria.ultimo, lambda s, v: setattr(s.loteria, "ultimo", v))
+    lot_botes = property(lambda s: s.loteria.botes, lambda s, v: setattr(s.loteria, "botes", v))
+    nivel_aviso = property(lambda s: s.deterioro.nivel_aviso, lambda s, v: setattr(s.deterioro, "nivel_aviso", v))     # issue 122, B8c
+
+    # Las claves guardadas y el acceso de las mecánicas se mantienen en un único estado.
+    herencia_personaje = property(lambda s: s.comunidad.herencia, lambda s, v: setattr(s.comunidad, "herencia", v))
+    ciclo_vida = property(lambda s: s.comunidad.ciclo_vida, lambda s, v: setattr(s.comunidad, "ciclo_vida", v))
+    equipo_especial = property(lambda s: s.comunidad.equipo, lambda s, v: setattr(s.comunidad, "equipo", v))
+    rehabilitaciones = property(lambda s: s.comunidad.rehabilitaciones, lambda s, v: setattr(s.comunidad, "rehabilitaciones", v))
+
+    def estados(self):
+        """Los estados de las mecánicas que viven en el jugador como objetos propios (subsistemas.Estado): {nombre: estado}."""
+        return {k: v for k, v in self.__dict__.items() if isinstance(v, Estado)}
+
     def a_dict(self):
         d = dict(self.__dict__)
         d.pop("veh", None)
         d.pop("t_ataque", None)
+        for k, e in self.estados().items():              # cada estado, con sus claves de siempre, sueltas (issue 102)
+            del d[k]
+            d.update(e.a_dict())
         return d
 
     def de_dict(self, d):
         base = Jugador()
+        estados = base.estados()
         for k, v in d.items():
-            if k in base.__dict__ and k not in ("veh",):
+            if k in base.__dict__ and k not in ("veh",) and k not in estados:     # «loteria» era un número en las partidas antiguas
                 setattr(self, k, v)
+        for k, e in estados.items():                     # cada estado lee lo suyo; lo que no esté se queda como estaba, igual que lo demás
+            propio = self.__dict__.get(k)
+            if not isinstance(propio, type(e)):
+                propio = e
+                setattr(self, k, propio)
+            propio.de_dict(d)
         for k, v in base.stats.items():
             self.stats.setdefault(k, v)
         self.veh = None

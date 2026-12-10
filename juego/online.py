@@ -5,6 +5,8 @@ import math
 from . import mundo as M
 from . import red
 from . import registro
+from . import ocio
+from . import upnp
 
 
 class Remoto:
@@ -92,7 +94,6 @@ class Online:
             import threading
 
             def intentar(puerto=srv.puerto):
-                from . import upnp
                 ok, datos, motivo = upnp.abrir(puerto, buscar=getattr(self, "upnp_en_pruebas", None) or upnp.descubrir)
                 self._upnp = datos
                 self._upnp_aviso = upnp.FRASES.get(motivo, upnp.FRASES["rechazado"])
@@ -142,7 +143,6 @@ class Online:
             datos, self._upnp = getattr(self, "_upnp", None), None
             if datos:                                        # el puerto que se abrió en el router se vuelve a cerrar
                 import threading
-                from . import upnp
                 threading.Thread(target=upnp.cerrar, args=(datos,), daemon=True).start()
         if era:
             registro.info("red", "Se desconecta de la partida en red", motivo=motivo or "a petición propia")
@@ -433,7 +433,6 @@ class Online:
     MENOR_GANA = ("golf", "pruebas")
 
     def _nombre_desafio(self, juego, extra):
-        from . import ocio
         if juego == "pruebas":
             pr = ocio.de(self, "pruebas_deportivas", extra)
             return pr["nombre"] if pr else tr("carrera deportiva")
@@ -544,7 +543,6 @@ class Online:
             self.j.dinero -= min(self.j.dinero, c["apuesta"])
             c["puntos"] = {}
             self.decir(tr("¡Empieza el reto! {j}. Hay {v} euros en juego.").format(j=c["destino"], v=c["apuesta"] * len(c["participantes"])), True)
-            from . import ocio
             ocio.jugar_desafio(self, c["juego"], c.get("extra"))
             return
         if c["tipo"] == "carrera":
@@ -582,7 +580,6 @@ class Online:
                 texto = tr('{nombre} propone una carrera hasta {nombre_lugar} con {apuesta} euros de apuesta.').format(nombre=(nombre), nombre_lugar=(self.nombre_lugar(l)), apuesta=(apuesta))
             elif d.get("tipo") == "desafio":
                 juego = str(d.get("juego", ""))
-                from . import ocio
                 if juego not in ocio.DE_PANTALLA + ("pruebas",) or getattr(self, "en_servidor", False):
                     return
                 try:

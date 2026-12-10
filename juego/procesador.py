@@ -18,8 +18,8 @@ import os
 import sys
 
 # Constantes de IsProcessorFeaturePresent. De la 36 en adelante solo contestan bien desde Windows 10 de mayo de 2020.
-INSTRUCCIONES = (("SSE3", 13), ("CX16", 14), ("SSSE3", 36), (tr("SSE4.1"), 37), (tr("SSE4.2"), 38), ("AVX", 39), ("AVX2", 40))
-NECESARIAS = ("SSE3", "CX16", "SSSE3", tr("SSE4.1"), tr("SSE4.2"))
+INSTRUCCIONES = (("SSE3", 13), ("CX16", 14), ("SSSE3", 36), ("SSE4.1", 37), ("SSE4.2", 38), ("AVX", 39), ("AVX2", 40))
+NECESARIAS = ("SSE3", "CX16", "SSSE3", "SSE4.1", "SSE4.2")
 estado = {"numpy": "", "motivo": "", "instrucciones": {}}
 
 AVISO = (tr("Puerto Bravo no puede funcionar en este ordenador. Su procesador es demasiado antiguo: le faltan instrucciones "

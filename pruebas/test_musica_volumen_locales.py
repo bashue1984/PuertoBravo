@@ -1,4 +1,5 @@
-"""The music slider also silences music used inside scenes and by street doors."""
+"""El volumen de la música también manda en la música de los locales y de las escenas, aunque se pida
+como interfaz o ambiente. La emisora y las señales de los lugares siguen con su volumen."""
 import numpy as np
 import pytest
 

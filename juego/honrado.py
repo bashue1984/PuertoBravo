@@ -15,6 +15,12 @@ import random
 
 from . import gente as G
 from .ajustes import Ajustes
+from . import universidad
+from . import pensiones
+from . import sucesion_laboral
+from . import genero
+from . import joyeria
+from . import honrado_cuentas
 
 NIVELES = ("apagado", "suave", "normal", "exigente")
 GRAVEDAD = {1: "leve", 2: "media", 3: "grave"}
@@ -473,7 +479,6 @@ class Honrado:
         self.cambiar_ciudadania(AJ("chavales_prestigio"))
 
     def hon_abogado_precio(self, a):
-        from . import universidad
         return int(AJ.entero("abogado_precio") * a["g"] * universidad.factor_abogado(self))      # con Derecho, un compañero de la facultad te defiende por menos
 
     def hon_rebajar(self, a):
@@ -505,14 +510,12 @@ class Honrado:
     # ------------------------------------------------------------------ estudios con título
     def hon_titulos(self):
         """Los títulos que ya tienes: sus identificadores."""
-        from . import universidad
         tengo = [k for k, v in self.j.titulos.items() if isinstance(v, dict) and v.get("ok") and (not v.get("universidad") or universidad.activo(self))]
         return tengo + [t for t in universidad.equivalentes(self) if t not in tengo]      # un grado cuenta como los títulos a los que equivale
 
     def hon_titulo(self, ident):
         t = next((t for t in self.datos.get("titulos", []) if t.get("id") == ident), None)
         if t is None:                                            # un grado de la universidad (universidad.py)
-            from . import universidad
             t = universidad.carrera(ident)
         return t
 
@@ -636,7 +639,6 @@ class Honrado:
             return False
         g = random.choice("hm")
         jefe = f"{random.choice(G.nombres(g))} {random.choice(G.lista('apellidos'))}"
-        from . import genero
         caracter = genero.resolver(random.choice(AJ.lista("caracteres_jefe")), g)
         k = 0
         if c["id"] in h["cartas"] or h["cartas"]:                # con carta de recomendación entras un puesto más arriba, si cumples lo que pide
@@ -645,7 +647,6 @@ class Honrado:
             h["cartas"] = []
         j.contrato = {"empleo": c["id"], "puesto": k, "jefe": jefe, "caracter": caracter, "desde": self.dia, "fin": self.dia + AJ.entero("periodo_dias"),
                       "turnos": 0, "calidad": [], "avisos": 0, "meritos": 0, "periodos": 0}
-        from . import pensiones
         pensiones.firmado(self, c, j.contrato)
         p = c["puestos"][k]
         self._hon_sv_contrato("firmar", empleo=c["id"], puesto=k)       # en un servidor, la nómina la paga él: que lo sepa
@@ -660,7 +661,6 @@ class Honrado:
     def hon_cuenta_turno(self, clave):
         """¿Ese trabajo cuenta como turno de tu contrato? clave: «jornada:camarero» u «oficio:taxi»."""
         c = self.hon_empleo() if self.j.contrato else None
-        from . import universidad
         return bool(c) and (clave in (c.get("cuenta") or []) or universidad.cuenta_turno(self, c, clave))
 
     def hon_turno(self, clave):
@@ -683,9 +683,7 @@ class Honrado:
             calidad -= NEC("turno_sucio")
         ct["calidad"].append(max(0.0, min(100.0, calidad)))
         ct["turnos"] += 1
-        from . import pensiones
         pensiones.turno(self, c, ct)
-        from . import sucesion_laboral
         sucesion_laboral.turno(self, c, ct)
         self._hon_sv_contrato("turno")                                # en un servidor, los turnos que valen para la nómina los cuenta él
         j.stats["turnos_contrato"] = j.stats.get("turnos_contrato", 0) + 1
@@ -840,7 +838,6 @@ class Honrado:
         calidad = sum(ct["calidad"]) / len(ct["calidad"]) if ct["calidad"] else 0.0
         nota = 60.0 * cumplimiento + 0.4 * calidad
         duro = 5 if ct["caracter"].startswith("exigente") else -5 if ct["caracter"].startswith("paciente") else 0
-        from . import universidad
         sueldo = int(self.hon_sueldo_puesto(c, p) * (1 + universidad.plus_nomina(self, c) / 100.0))      # con un grado que sirve aquí, más
         tope = AJ.entero("avisos_despido")
         kw = {"jefe": ct["jefe"], "tope": tope}
@@ -869,7 +866,6 @@ class Honrado:
             self.son("animo_baja", cat="interfaz")
             self._hon_nomina(0, mala=True)
             self.decir(AJ.frase("frases_eval_mala", avisos=min(tope, ct["avisos"]), **kw))
-        from . import sucesion_laboral
         sucesion_laboral.cerrar_turnos(self, ct)
         ct.update(turnos=0, calidad=[], fin=self.dia + AJ.entero("periodo_dias"))
         if ct["avisos"] >= tope:
@@ -878,7 +874,6 @@ class Honrado:
 
     def _hon_ascenso(self, c, ct):
         k = int(ct["puesto"])
-        from . import universidad
         if ct["meritos"] < AJ("meritos_ascenso") - universidad.atajo_ascenso(self, c) or k + 1 >= len(c["puestos"]):
             return
         nuevo = c["puestos"][k + 1]
@@ -888,7 +883,6 @@ class Honrado:
                 ct["ascenso_dicho"] = k
                 self.decir(AJ.frase("frases_ascenso_falta", jefe=ct["jefe"], puesto=nuevo["nombre"], falta=falta))
             return
-        from . import pensiones
         pensiones.ascenso(self, c, ct)
         ct["puesto"], ct["meritos"] = k + 1, 0
         self._hon_sv_contrato("ascenso")
@@ -1173,89 +1167,15 @@ class Honrado:
         self.hon_decir(AJ.frase("frases_inspeccion_falta", negocio=l.nombre, dias=plazo), "inspeccion")
 
     # ------------------------------------------------------------------ impuestos y facturas
-    def hon_cobro_detalle(self):
-        """Lo que toca pagar en el próximo cobro: [(concepto, euros)]."""
-        j, h = self.j, self.hon()
-        if not self.hon_impuestos():
-            return []
-        f = max(0.6, self.hon_f()) if self.hon_nivel() else 0.6
-        f *= self.po_factor("impuestos")                         # lo que ha decidido el ayuntamiento (politica.py)
-        casas = [l for l in (self.lugares.get(pid) for pid in j.propiedades) if l is not None and l.tipo == "casa"]
-        partes = []
-        if casas:
-            partes.append((tr('luz y agua de {len} {v}').format(len=(len(casas)), v=(tr('vivienda') if len(casas) == 1 else tr('viviendas'))), int(len(casas) * AJ("factura_casa") * f)))
-        ibi = int(sum(int(l.get("precio", 0)) for l in casas) * AJ("impuesto_casa") / 10000.0 * f)
-        if ibi:
-            partes.append((tr("contribución de tus viviendas"), ibi))
-        neg = int(h.get("caja", 0) * AJ("impuesto_negocio") / 100.0 * f)
-        if neg:
-            partes.append((tr("impuesto de tus negocios"), neg))
-        if h["deuda"]:
-            partes.append((tr("deuda atrasada, con su recargo"), int(h["deuda"])))
-        if h["fiado"] and self.dia - h.get("fiado_dia", self.dia) >= AJ("fiado_dias"):
-            partes.append((tr("lo que debes de fiado en las tiendas"), int(h["fiado"])))
-        return [x for x in partes if x[1] > 0]
+    hon_cobro_detalle = honrado_cuentas.hon_cobro_detalle
 
-    def hon_cobro_txt(self):
-        if not self.hon_impuestos():
-            return tr("Los impuestos y las facturas están desactivados.") if not self.en_servidor else tr("En un servidor en línea no hay impuestos ni facturas.")
-        h = self.hon()
-        partes = self.hon_cobro_detalle()
-        total = sum(n for _, n in partes)
-        quedan = max(0, h["cobro"] - self.dia)
-        if not total:
-            return tr('Próximo cobro de facturas e impuestos, dentro de {quedan} días: de momento, nada.').format(quedan=(quedan))
-        return tr('Próximo cobro, dentro de {quedan} {v}: unos {total} euros. ').format(quedan=(quedan), v=(tr('día') if quedan == 1 else tr('días')), total=(total)) + "; ".join(f"{c}, {n}" for c, n in partes).capitalize()
+    hon_cobro_txt = honrado_cuentas.hon_cobro_txt
 
-    def hon_cobrar_de_cuentas(self, n):
-        """Cobra primero del banco y luego del bolsillo. Devuelve lo que no se ha podido cobrar."""
-        j = self.j
-        del_banco = min(j.banco, n)
-        j.banco -= del_banco
-        del_bolsillo = min(j.dinero, n - del_banco)
-        j.dinero -= del_bolsillo
-        return n - del_banco - del_bolsillo
+    hon_cobrar_de_cuentas = honrado_cuentas.hon_cobrar_de_cuentas
 
-    def _hon_dia_cobro(self):
-        j, h = self.j, self.hon()
-        if not self.hon_impuestos():
-            return
-        quedan = h["cobro"] - self.dia
-        if quedan == AJ.entero("aviso_dias"):
-            total = sum(n for _, n in self.hon_cobro_detalle())
-            if total:
-                self.hon_decir(AJ.frase("frases_cobro_aviso", dias=quedan, euros=total), "notificacion")
-        if quedan > 0:
-            return
-        partes = self.hon_cobro_detalle()
-        total = sum(n for _, n in partes)
-        h["cobro"] = self.dia + AJ.entero("cobro_dias")
-        h["caja"] = 0
-        if not total:
-            return
-        fiado_cobrado = any(c.startswith(tr("lo que debes de fiado")) for c, _ in partes)
-        falta = self.hon_cobrar_de_cuentas(total)
-        j.stats["impuestos_pagados"] = j.stats.get("impuestos_pagados", 0) + total - falta
-        detalle = "; ".join(f"{c}, {n}" for c, n in partes)
-        if fiado_cobrado:
-            h["fiado"] = 0
-        if not falta:
-            h["deuda"], h["impagos"] = 0, 0
-            return self.hon_decir(AJ.frase("frases_cobro", euros=total, detalle=detalle.capitalize()), "factura")
-        h["impagos"] += 1
-        h["deuda"] = int(falta * (1.0 + AJ("recargo") / 100.0))
-        self.hon_decir(AJ.frase("frases_impago", falta=falta), "factura")
-        self.cambiar_ciudadania(-2.0 * self.hon_f())
-        if h["impagos"] >= AJ("impagos_embargo"):
-            self.hon_embargo(h["deuda"])
-            h["deuda"], h["impagos"] = 0, 0
+    _hon_dia_cobro = honrado_cuentas._hon_dia_cobro
 
-    def hon_embargo(self, euros):
-        h = self.hon()
-        h["embargo"] += int(euros)
-        self.j.stats["embargos"] = self.j.stats.get("embargos", 0) + 1
-        self.hon_decir(AJ.frase("frases_embargo", euros=int(h["embargo"])), "factura")
-        self.cambiar_ciudadania(-8.0 * max(0.5, self.hon_f()))
+    hon_embargo = honrado_cuentas.hon_embargo
 
     # ------------------------------------------------------------------ el banco: créditos e hipotecas
     def hon_ingresos_semana(self):
@@ -1307,7 +1227,7 @@ class Honrado:
             self.decir(motivo or tr('El banco no te presta tanto. Como mucho, {hon_credito_maximo} euros.').format(hon_credito_maximo=(self.hon_credito_maximo())), True)
             return False
         n = AJ.entero("credito_cuotas")
-        cuota = int(importe * (1.0 + self.hon_interes() / 100.0) / n) + 1
+        cuota = -int(-round(importe * (1.0 + self.hon_interes() / 100.0), 4) // n)       # redondeo hacia arriba, sin el euro de más cuando sale exacto
         j.creditos.append({"tipo": "personal", "cuota": cuota, "quedan": n, "prox": self.dia + AJ.entero("cuota_dias"), "impagos": 0, "atraso": 0})
         j.banco += importe
         j.stats["creditos"] = j.stats.get("creditos", 0) + 1
@@ -1320,7 +1240,7 @@ class Honrado:
         precio = int(l.get("precio", 0))
         entrada = int(precio * AJ("hipoteca_entrada") / 100.0)
         n = AJ.entero("hipoteca_cuotas")
-        cuota = int((precio - entrada) * (1.0 + (AJ("hipoteca_interes") + (self.hon_interes() - AJ("interes_bueno")) / 2.0) / 100.0) / n) + 1
+        cuota = -int(-round((precio - entrada) * (1.0 + (AJ("hipoteca_interes") + (self.hon_interes() - AJ("interes_bueno")) / 2.0) / 100.0), 4) // n)
         return entrada, cuota, n
 
     def hon_hipoteca(self, l):
@@ -1495,7 +1415,7 @@ class Honrado:
                     h["extorsion"] = None
                     self._hon_extorsion_dano(negocios, ex["banda"])
             return
-        if not negocios or not self.hon_nivel() or self.hon_protegido():
+        if not negocios or not self.hon_nivel() or self.hon_protegido() or self.sis.seguridad.disuade_extorsion():      # o tu seguridad los espanta (1.8.5)
             h["prox_extorsion"] = 0
             return
         if not h.get("prox_extorsion"):
@@ -1897,7 +1817,6 @@ class Honrado:
             return self.decir(tr('{nombre} y tú no sois pareja.').format(nombre=(pers['nombre'])), True)
         if r.get("compromiso"):
             return self.decir(tr('Ya estáis {compromiso}.').format(compromiso=(r['compromiso'])), True)
-        from . import joyeria                                    # con un anillo de pedida, hace falta algo menos de afinidad (1.8.4)
         if r["afinidad"] < AJ("compromiso_afinidad") - joyeria.rebaja_pedida(self) or r.get("citas", 0) < AJ("compromiso_citas"):
             self.son("afinidad_baja", cat="interfaz", vol=0.5)
             return self.decir(AJ.frase("frases_compromiso_pronto", n=pers["nombre"]), True)
@@ -1940,7 +1859,7 @@ class Honrado:
         self.cambiar_animo(25)
         self.cambiar_ciudadania(AJ("boda_prestigio") + prestigio)
         self.decir((frase or AJ.frase("frases_boda", n=pers["nombre"])) + tr(' Son las {hora_txt}.').format(hora_txt=(self.hora_txt())), True)
-        __import__("juego.joyeria", fromlist=["x"]).al_casarse(self, pers)      # las alianzas, si las llevas (1.8.4)
+        joyeria.al_casarse(self, pers)      # las alianzas, si las llevas (1.8.4)
 
     def hon_casarse(self, pers):
         motivo = self.hon_boda_motivo(pers)

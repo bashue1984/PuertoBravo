@@ -14,6 +14,9 @@ Las fiestas están en data/datos/mundo_cuenta.json (sección fiestas_calendario)
 from .i18n import tr
 import math
 import random
+from . import nochevieja
+from . import iglesias
+from . import ocio
 
 # Cada fiesta: {"id", "nombre", "mapa" (su localidad), "lugar" (su sitio: allí suena y se montan los puestos), "estacion" y
 # "dia" (el día dentro de la estación), o "iglesia" (los días de la fiesta de esa iglesia), "hora_desde" y "hora_hasta"
@@ -116,7 +119,6 @@ def _fiesta(f):
 def configurar(datos):
     lista = [f for f in (datos.get("fiestas_calendario") or []) if isinstance(f, dict) and f.get("id") and (f.get("estacion") or f.get("iglesia"))]
     FIESTAS[:] = [_fiesta(f) for f in (lista or FIESTAS_SERIE)]
-    from . import nochevieja
     nochevieja.configurar(datos)                                 # la Nochevieja vivida en la plaza: sus números, frases y guiones (1.8.4, foro)
 
 
@@ -134,10 +136,8 @@ class Fiestas:
     def fi_es_dia(self, f, dia):
         """Si la fiesta empieza ese día."""
         if f.get("iglesia"):
-            from . import iglesias
             ig = next((x for x in iglesias.IGLESIAS if x.get("id") == f["iglesia"]), None)
             return ig is not None and self.igl_fiesta(ig, dia)
-        from . import ocio
         ests = ocio.AJ.lista("estaciones") or ["otoño"]
         if f["estacion"] not in ests:
             return False
@@ -254,7 +254,6 @@ class Fiestas:
                 if f["frases_ambiente"] and (l is None or math.hypot(l.x - self.pos()[0], l.y - self.pos()[1]) < 120):
                     self.decir(random.choice(f["frases_ambiente"]))
         if self.j.mundo_cuenta.get("nochevieja") if isinstance(getattr(self.j, "mundo_cuenta", None), dict) else None:
-            from . import nochevieja
             nochevieja.paso(self)                                # invitaste a los tuyos a la Nochevieja y no fuiste (1.8.4, foro)
         prob = max(self.fi_carteristas(), (self.cl_estacion() or {}).get("carteristas", 0))
         if prob > 0 and hasattr(self, "cl_carteristas") and self.azar_activo():

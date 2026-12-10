@@ -5,6 +5,11 @@ from .i18n import tr
 
 from .menus import Menu, Opcion
 from . import alcaldia as AL, poder as PO
+from . import justicia
+from . import menus_justicia
+from . import menus_mejoras
+from . import menus_familia, menus_mente_vida
+from . import menus_poder
 
 
 def _decir(p, t, error=False):
@@ -79,6 +84,8 @@ def menu_movil(p):
             lista.append(Opcion(tr("Un periodista pregunta por tus sobres"), lambda: menu_periodista(p),
                                 ayuda=tr("Pagarle para que lo guarde, negarlo todo o dejar los sobres para que la investigación se enfríe.")))
         if float(yo.get("inv", 0)) > 0 or yo.get("causa"):
+            if hasattr(p, "jus"):
+                p._alc_revisar_causa()                           # si el juicio ya ha acabado, que no espere a medianoche (foro 982)
             lista.append(Opcion(lambda: tr("La investigación: ") + p.alc_inv_txt(),
                                 ayuda=tr("Sube con cada sobre y con el hilo de tus títeres; baja si lo dejas. Al final, una jueza abre una causa.")))
         c = p.alc_cand()
@@ -178,16 +185,12 @@ def menu_lugar(p, l):
             ops.append(Opcion(tr("Registro: presentar tu candidatura a la alcaldía. Piden {pr} de prestigio, {f} firmas y {e} euros de fianza").format(pr=r["prestigio"], f=r["firmas"], e=r["fianza"]),
                               _hecho(p, None, lambda: p.alc_registrar(mid)),
                               ayuda=tr("Sin antecedentes graves ni causas pendientes. Las firmas se recogen desde el móvil, en La alcaldía. La fianza vuelve si sacas votos bastantes.")))
-    from . import justicia
     if justicia.es_juzgado(p, l):
-        from . import menus_justicia
         ops.append(Opcion(tr("Ir a los juzgados"), lambda: menus_justicia.menu_juzgado(p, l), ayuda=tr("Tu juicio, o entregarte si te buscan.")))
     else:
-        from . import menus_mejoras
         if menus_mejoras.tiene_menu(p, l):
             ops.append(Opcion(tr("Ir a los juzgados"), lambda: menus_mejoras.menu_lugar(p, l), ayuda=tr("Los juzgados, por tu divorcio.")))
     # Lo que este mismo sitio ya tenía antes de la alcaldía: los servicios sociales, la notaría y la fuente de la plaza
-    from . import menus_familia, menus_mente_vida
     if menus_familia.tiene_menu(p, l):
         ops.append(Opcion(tr("Ir a los servicios sociales"), lambda: menus_familia.menu_lugar(p, l), ayuda=tr("Tu adopción a medias.")))
     if menus_mente_vida.tiene_menu(p, l):
@@ -397,7 +400,6 @@ def menu_pleno(p, mid):
             lista.append(Opcion(tr("Sobornar a un concejal: {e} euros").format(e=AL.AJ.entero("sobornar_euros")), _hecho(p, mr, lambda: p.alc_sobornar_pleno(mid, 1)),
                                 ayuda=tr("Un voto más. Si alguno lo cuenta, se anula lo comprado y empieza una investigación.")))
             if AL.es_pb(p, mid) and any(f["tipo"] == "pleno" for f in p.po_favores()):
-                from . import menus_poder
                 lista.append(Opcion(tr("Presionar con un favor que te deben"), lambda: menus_poder.menu_favores(p), ayuda=tr("En Favores que te deben, los de votos en el pleno.")))
         else:
             for o in p.alc_ordenanzas_posibles(mid):

@@ -6,6 +6,9 @@ import uuid
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr
 from . import vehicle_conversion as VC, necesidades_npc as N
+from . import misiones_seguimiento as S
+from . import ciclo_vida as C, equipo_especial as E
+from . import desapariciones_noticias as D
 
 
 def _personas(p):
@@ -24,7 +27,6 @@ def valido(p, o):
         return o in p.vehiculos and not o.muerto and o.salud > 0 and o is not p.j.veh
     if isinstance(o, Objeto):
         return o in p.objetos and not getattr(o, "recogido", False)
-    from . import misiones_seguimiento as S
     return S.valido(p, o)
 
 
@@ -36,7 +38,7 @@ def seleccionado(p):
     return o if valido(p, o) else None
 
 
-def _euros(valor):
+def cantidad_segura(valor):
     try:
         n = float(valor)
         return max(0, int(n)) if math.isfinite(n) else 0
@@ -49,18 +51,18 @@ def valor(p, o):
         return VC.quote(p, o)
     if isinstance(o, Persona) or not isinstance(o, Objeto):
         from .trucos import AJ
-        return _euros(AJ("conversion_persona_euros"))
+        return cantidad_segura(AJ("conversion_persona_euros"))
     if o.tipo == "valor":
         from .mochila import CATALOGO
-        return _euros(CATALOGO.get(getattr(o, "item", None), {}).get("valor", o.valor))
+        return cantidad_segura(CATALOGO.get(getattr(o, "item", None), {}).get("valor", o.valor))
     if o.tipo in ("arma", "municion"):
         a = p.armas_d.get(getattr(o, "arma", None), {})
         if o.tipo == "arma":
-            return _euros(a.get("precio", 0))
-        return _euros(_euros(o.valor) * _euros(a.get("precio_balas", 0)) / max(1, _euros(a.get("balas", 1))))
+            return cantidad_segura(a.get("precio", 0))
+        return cantidad_segura(cantidad_segura(o.valor) * cantidad_segura(a.get("precio_balas", 0)) / max(1, cantidad_segura(a.get("balas", 1))))
     if o.tipo == "casete":
-        return _euros(p.precio("casete_premio", 250))
-    return _euros(o.valor)
+        return cantidad_segura(p.precio("casete_premio", 250))
+    return cantidad_segura(o.valor)
 
 
 def _registro(p):
@@ -85,7 +87,6 @@ def _tarea(t, o):
 
 
 def _desvincular_tareas(p, o):
-    from . import misiones_seguimiento as S
     tripulacion = ((p.mision or {}).get("captura") or {}).get("tripulacion", ())
     if _tarea(p.mision, o) or o in tripulacion or S.valido(p, o):
         p.abandonar_mision()  # no baja, explosión, premio ni paso completado
@@ -96,7 +97,6 @@ def _desvincular_tareas(p, o):
 
 
 def _marcar_persona(p, q):
-    from . import ciclo_vida as C, equipo_especial as E
     fuente = E.fuente_id(q)
     c = C.cuerpo(p, q)
     c["desaparecido"] = True
@@ -185,7 +185,6 @@ def convertir(p):
         return False, tr("No tienes un objetivo real disponible fijado con la Q.")
     if isinstance(o, Vehiculo):
         return VC.convert_target(p, o)
-    from . import desapariciones_noticias as D
     evidencia = D.capturar(p, o)
     euros, nombre, recibo = valor(p, o), o.nombre, uuid.uuid4().hex
     o._convirtiendo = True

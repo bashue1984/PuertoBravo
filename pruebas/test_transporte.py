@@ -71,7 +71,6 @@ def test_tranvia_por_la_ciudad(robot):
     assert isinstance(m, Menu) and len([o for o in m.opciones if o.texto.startswith("Ir a ")]) == 15 and ": 1 parada, 2 euros" in m.opciones[0].texto
     assert p.interior is None                                                 # es un sitio al aire libre
     # viaje con trayecto: anuncia cada parada y te deja en la elegida
-    app.viajes_en_pruebas = True
     k = next(n for n, o in enumerate(m.opciones) if ": 3 paradas" in o.texto)
     destino_txt = m.opciones[k].texto.split("Ir a ")[1].split(":")[0]
     dinero = j.dinero
@@ -104,7 +103,7 @@ def test_tranvia_por_la_ciudad(robot):
     robot.frames(30 * 9)
     assert app.pila[-1] is p and math.hypot(j.x - primera.x, j.y - primera.y) < 3
     # sin trayecto, llegas al momento
-    app.viajes_en_pruebas = False
+    app.cfg["viajes_trayecto"] = False
     menus_juego.lugar(p, primera)
     m = app.pila[-1]
     m.i = 0
@@ -138,7 +137,6 @@ def test_tren_entre_localidades(robot):
     bus = p.lugares["estacion_pb"]
     assert est.id != bus.id and math.hypot(est.x - bus.x, est.y - bus.y) > 10
     # viaje con trayecto a una localidad lejana
-    app.viajes_en_pruebas = True
     m.i = next(k for k, o in enumerate(m.opciones) if o.texto.startswith("Tren a Fuentefría"))
     sonidos = []
     original = app.mez.sonar
@@ -157,7 +155,6 @@ def test_tren_entre_localidades(robot):
     m.i = next(k for k, o in enumerate(m.opciones) if o.texto.startswith("Tren a Puerto Bravo"))
     robot.tecla(pygame.K_RETURN)
     robot.tecla(pygame.K_RETURN)
-    app.viajes_en_pruebas = False
     assert p.mundo.id == "puerto_bravo" and j.stats["trenes"] == 2
     p.teletransportar(bus.x, bus.y)
     menus_juego.lugar(p, bus)
@@ -197,7 +194,6 @@ def test_aeropuerto(robot):
     assert len(vuelos) == otras == 4 and all(": 180 euros" in t for t in vuelos)       # a las otras ciudades: tres y Rocaviva (1.8.1)
     assert "Alquilar una avioneta: 600 euros" in textos and "Alquilar un helicóptero: 900 euros" in textos
     # vuelo de pasajeros con trayecto: despegue, cabina, y aterrizas en el otro aeropuerto
-    app.viajes_en_pruebas = True
     sonidos = []
     original = app.mez.sonar
     app.mez.sonar = lambda n, **kw: (sonidos.append(n), original(n, **kw))[1]
@@ -207,7 +203,6 @@ def test_aeropuerto(robot):
     assert isinstance(v, pantallas.Viaje) and v.medio == "avion" and "El avión acelera por la pista y despega" in app.voz.registro[-1]
     robot.frames(30 * 46)
     app.mez.sonar = original
-    app.viajes_en_pruebas = False
     assert p.mundo.id == "san_lucero" and "avion_despegue" in sonidos and "avion" in sonidos and j.dinero == 10000 - 180 and j.stats["vuelos"] == 1
     dest = p.lugares["san_lucero_aeropuerto"]
     assert math.hypot(j.x - dest.x, j.y - dest.y) < 3 and "Aterrizas en el Aeropuerto de San Lucero" in robot.dicho()
@@ -225,6 +220,7 @@ def test_aeropuerto(robot):
     robot.tecla(pygame.K_RETURN)
     assert "Ya tienes uno esperando" in app.voz.registro[-1] and j.dinero == 10000 - 780          # no te cobran dos veces
     _al_juego(app)
+    p.cfg["vuelo_real"] = False                    # el salto de un aeropuerto a otro; el vuelo real se juega en test_171_vuelo
     p._subir(avioneta, False, callar=True)
     robot.frames(60, mantener=(pygame.K_UP,))
     avioneta.x, avioneta.y, avioneta.vel = dest.x, dest.y, 0.0

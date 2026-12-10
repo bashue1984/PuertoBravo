@@ -59,7 +59,7 @@ def _edicion_comunitaria():
 
 def _contrato_comunidad():
     import juego
-    contrato = _leer("pruebas", "datos", "chino_comunidad_1841.json")
+    contrato = _leer("pruebas", "datos", "chino_comunidad_1851.json")
     assert contrato["version"] == juego.VERSION
     assert contrato["version_base"] == juego.VERSION_BASE
     return contrato
@@ -214,15 +214,39 @@ def test_el_juego_arranca_en_chino_y_abre_sus_guias():
         "d = mundo.cargar_datos()\n"
         "print(i18n.actual()); print(i18n.tr('Opciones')); print(i18n.tr('Dani'))\n"
         "print(all(i18n.doc(g).endswith('_zh.html') for g in " + repr(GUIAS) + "))\n"
-        "print(i18n.doc('novedades').endswith('novedades_en.html'))\n"
+        "print(i18n.doc('novedades').endswith('novedades_zh.html'))\n"
         "from juego import menus_juego\n"
         "print('zh' in i18n.disponibles())\n"
     ) == ["zh", "选项", "Dani", "True", "True", "True"]
 
 
-def test_no_hay_novedades_en_chino():
-    assert not os.path.exists(os.path.join(RAIZ, "data", "docs", "novedades_zh.html"))
-    assert "novedades_zh.html" not in open(os.path.join(RAIZ, "data", "docs", "manual_zh.html"), encoding="utf-8").read()
+def test_las_novedades_en_chino_estan_y_al_dia():
+    """Desde la 1.8.5 (PR 104) las novedades se escriben también en chino, y el juego en chino las lee en chino. Llevan
+    la misma última versión que las españolas, con el mismo número de puntos."""
+    zh = open(os.path.join(RAIZ, "data", "docs", "novedades_zh.html"), encoding="utf-8").read()
+    es = open(os.path.join(RAIZ, "data", "docs", "novedades_es.html"), encoding="utf-8").read()
+
+    def ultima(t):
+        encabezado = t.split("<h2>", 1)[1].split("</h2>", 1)[0]
+        return re.search(r"\d+(?:\.\d+){2,3}", encabezado).group(0)
+
+    def puntos(t):
+        return t.split("<h2>")[1].count("<li>")
+    assert ultima(zh) == ultima(es)
+    assert puntos(zh) == puntos(es), "lo nuevo de la última versión, igual en chino que en español"
+    if _edicion_comunitaria():
+        import juego
+        assert ultima(zh) == juego.VERSION
+        # La entrada comunitaria no sustituye las novedades completas del autor.
+        def puntos_oficiales(t):
+            for apartado in t.split("<h2>")[1:]:
+                titulo = apartado.split("</h2>", 1)[0]
+                version = re.search(r"\d+(?:\.\d+){2,3}", titulo)
+                if version and version.group(0) == juego.VERSION_BASE:
+                    return apartado.count("<li>")
+            return 0
+        assert puntos_oficiales(zh) == puntos_oficiales(es) > 20
+    assert "达尼" not in zh.replace("达尼亚", "")
 
 
 class _Documento(HTMLParser):

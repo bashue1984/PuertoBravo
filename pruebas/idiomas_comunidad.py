@@ -14,7 +14,7 @@ def comunitaria():
 
 def contrato():
     import juego
-    datos = json.loads((RAIZ / "pruebas/datos/idiomas_comunidad_1841.json").read_text(encoding="utf-8"))
+    datos = json.loads((RAIZ / "pruebas/datos/idiomas_comunidad_1851.json").read_text(encoding="utf-8"))
     assert datos["version"] == juego.VERSION and datos["version_base"] == juego.VERSION_BASE
     return datos
 

@@ -540,7 +540,7 @@ class Politica(Alcaldia):
         pl = self.poc().get("pleno")
         if not interviene(self) or not pl:
             return ""
-        n = max(1, min(AJP.entero("soborno_max") - int(pl.get("comprados", 0)), int(n)))
+        n = max(0, min(AJP.entero("soborno_max") - int(pl.get("comprados", 0)), int(n)))
         if n <= 0:
             return tr("Ya no quedan concejales dispuestos a venderse.")
         euros = n * self.po_coste_soborno_pleno()

@@ -228,6 +228,8 @@ def opciones_lugar(p, l):
             continue
         if l.tipo in (u.get("tienda") or []):
             def comprar(u=u):
+                if u["id"] in d["tienes"]:                       # el menú sigue abierto: otra pulsación no vuelve a cobrar
+                    return p.decir(tr("Ese ya lo tienes."), True)
                 if p.pagar(int(C.num(u.get("precio"), 50))):
                     p.dis_dar(u["id"])
                     p.decir(quien_es(AJ.frase("frases_comprar", uniforme=u["nombre"])), True)

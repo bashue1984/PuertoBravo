@@ -22,6 +22,7 @@ from .i18n import tr
 import random
 
 from .ajustes import Ajustes
+from . import locales
 
 AJ = Ajustes("antiguo_dueno", {
     "fama_amenaza": 30, "azar_amenaza": 10, "silencio_pct": 8, "silencio_rencor": 35, "silencio_dias": 7, "susto_horas": 2, "susto_policia": 25,
@@ -111,7 +112,6 @@ def _quizas_denuncia(p, l, e, rng):
         return ""
     if rng.random() * 100 >= c["denuncia"] * _denuncia_factor(p):
         return ""
-    from . import locales
     multa = min(p.j.dinero, int(locales.valor(p, l) * AJ("multa_pct") / 100.0))
     p.j.dinero -= multa
     p.son("multa", cat="interfaz")
@@ -133,7 +133,6 @@ def apuntar(e, que, p):
 
 
 def visitar(p, l, rng=random):
-    from . import locales
     e = locales.estado(p, l)
     if not e or hoy(e, "visita", p):
         return tr("Hoy ya le has hecho una visita.")
@@ -156,12 +155,10 @@ def visitar(p, l, rng=random):
 
 
 def precio_silencio(p, l, e):
-    from . import locales
     return max(50, int(locales.valor(p, l) * AJ("silencio_pct") / 100.0 * caracter(p, l, e)["dinero"]))
 
 
 def silencio(p, l):
-    from . import locales
     e = locales.estado(p, l)
     if not e:
         return ""
@@ -175,7 +172,6 @@ def silencio(p, l):
 
 
 def susto(p, l, rng=random):
-    from . import locales
     e = locales.estado(p, l)
     if not e or hoy(e, "susto", p):
         return tr("Hoy ya le has dado un susto.")
@@ -205,7 +201,6 @@ def susto(p, l, rng=random):
 
 def ofrecer(p, l, que, rng=random):
     """que: «trabajo» (de encargado, si lo llevas tú) o «parte» (que lo lleve él y te pague tributo)."""
-    from . import locales
     e = locales.estado(p, l)
     if not e or hoy(e, "oferta_dueno", p):
         return tr("Hoy ya se lo has propuesto.")
@@ -236,7 +231,6 @@ def puede_pandilleros(e):
 
 def pandilleros(p, l, rng=random):
     """Una misión corta: ir a donde se reúnen los que ha contratado y acabar con ellos."""
-    from . import locales
     e = locales.estado(p, l)
     if not e:
         return
@@ -269,7 +263,6 @@ def pandilleros(p, l, rng=random):
 # ====================================================================== el menú
 def menu(p, l):
     from .menus import Menu, Opcion
-    from . import locales
     app = p.app
 
     def h(f, *a):
@@ -326,7 +319,6 @@ def menu(p, l):
 def opcion_local(p, l):
     """La opción para el menú del local tomado (locales.menu_local)."""
     from .menus import Opcion
-    from . import locales
     if not activo(p):
         return []
     return [Opcion(lambda: tr("El antiguo dueño: {r}").format(r=locales.rencor_txt(locales.estado(p, l) or {})[:1].lower() + locales.rencor_txt(locales.estado(p, l) or {})[1:]),
@@ -336,7 +328,6 @@ def opcion_local(p, l):
 def opciones_movil(p, ayuda):
     """Una línea por local tomado, para el móvil: Intro abre lo del antiguo dueño (si está activo)."""
     from .menus import Opcion
-    from . import locales
     ops = []
     for (l, e), t in zip(locales.tomados(p), locales.propiedades_txt(p)):
         if activo(p):

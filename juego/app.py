@@ -72,6 +72,8 @@ class App:
             from . import i18n
             i18n.quitar_docs_sin_idioma()                     # manual.html y los demás, de antes de la 1.7.2: ahora van por idioma
             i18n.quitar_leemes_viejos()                       # LEEME_en.txt y los demás, de antes de la 1.7.3: ahora README_en.txt
+            from . import actualizador
+            actualizador.anotar_mods_de_serie()               # cómo vienen los mods de serie, para no pisar los que cambies (issue 119)
         from . import audio_al
         self.mez = audio_al.crear(self.cfg, pruebas)          # el motor envolvente si se ha elegido y se puede; si no, el clásico
         self.aplicar_volumenes()
@@ -137,6 +139,11 @@ class App:
             self.voz.decir(tr("Aviso: no se ha podido abrir la tarjeta de sonido. El juego funcionará sin audio."))
         for e in self.datos["errores_mods"]:
             self.voz.decir(tr("Error en un mod: ") + e)
+        if self.cfg.aviso:                                  # el archivo de opciones estaba dañado (issue 119, B3)
+            self.voz.decir(self.cfg.aviso)
+        from . import i18n as _i18n
+        if _i18n.catalogo_roto():                            # el catálogo del idioma no se ha podido leer (issue 123, B9c)
+            self.voz.decir(tr("Aviso: el archivo de traducción de tu idioma está dañado y no se ha podido leer, así que el juego sigue en español. Vuelve a instalar el juego o el componente de tu idioma."))
         menus_juego.principal(self)
         from . import menus_actualizar
         menus_actualizar.al_arrancar(self)
@@ -495,8 +502,8 @@ class App:
         if self.partida and not self.partida.mision:
             try:
                 hecho = menus_juego.guardar_por_si_acaso(self.partida)      # de serie aparte, sin pisar la ranura (recuperado.py); si no, a la ranura
-            except Exception:
-                pass
+            except Exception:                                # frontera: el juego ya se cae; se registra y se sigue cerrando (issue 123)
+                registro.excepcion("guardado", "No se pudo hacer el guardado de emergencia tras el error")
         sesion = os.path.basename(registro.carpeta_sesion() or "")
         guardado = (tr("Lo que llevabas se ha guardado aparte, sin tocar tu ranura: al volver a abrir el juego te preguntará si lo recuperas. ") if hecho == "aparte" else
                     tr("Tu partida se ha guardado automáticamente. ") if hecho else "")
@@ -512,8 +519,8 @@ class App:
         try:
             if self.partida:
                 self.partida.sv_salir()                  # en un servidor: guardar y despedirse
-        except Exception:
-            pass
+        except Exception:                                # frontera: al cerrar, nada debe impedirlo; se registra (issue 123)
+            registro.excepcion("red", "No se pudo hacer el último guardado en el servidor al salir")
         registro.estado()
         registro.vigilar_estado(None)
         try:

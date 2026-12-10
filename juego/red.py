@@ -23,7 +23,7 @@ import threading
 import time
 
 PUERTO = 47810
-VERSION_RED = 1
+VERSION_AMIGOS = 1
 MAX_LINEA = 65536
 PREFIJO = "puertobravo://"
 AVISO_FILTROS = (tr("Si tú o tu amigo usáis AdGuard, un antivirus con protección de red o un cortafuegos, puede estar bloqueando la conexión: "
@@ -32,6 +32,12 @@ AVISO_FILTROS = (tr("Si tú o tu amigo usáis AdGuard, un antivirus con protecci
 
 def huella(clave):
     return hashlib.sha256(("puerto-bravo|" + (clave or "")).encode("utf-8")).hexdigest()
+
+
+def respuesta_clave(clave, reto, pub):
+    """La respuesta al reto de la contraseña de entrada de un servidor en línea (desde la 1.8.5): prueba que se sabe sin
+    mandarla, y no vale para otro reto ni para otra identidad. La misma cuenta que hace el servidor (servidor/seguridad.py)."""
+    return hmac.new(huella(clave).encode("ascii"), ("puertobravo-clave|%s|%s" % (reto, pub)).encode("ascii"), hashlib.sha256).hexdigest()
 
 
 def direccion(host, puerto=PUERTO):
@@ -207,7 +213,7 @@ class Servidor:
             if not hola or hola.get("t") != "hola":
                 return
             motivo = None
-            if hola.get("v") != VERSION_RED:
+            if hola.get("v") != VERSION_AMIGOS:
                 motivo = tr("Tu versión del juego no es la misma que la del anfitrión.")
             elif self.huella and not hmac.compare_digest(str(hola.get("clave", "")), self.huella):
                 motivo = tr("La contraseña no es correcta.")
@@ -356,7 +362,7 @@ class Cliente:
             cortada = False
             try:
                 s.settimeout(timeout)
-                _enviar(s, self.lock, {"t": "hola", "v": VERSION_RED, "nombre": nombre, "clave": huella(clave) if clave else ""})
+                _enviar(s, self.lock, {"t": "hola", "v": VERSION_AMIGOS, "nombre": nombre, "clave": huella(clave) if clave else ""})
                 lineas = _Lineas(s)
                 r = lineas.leer()
             except (OSError, ValueError):

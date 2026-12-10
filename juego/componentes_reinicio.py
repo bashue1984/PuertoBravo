@@ -12,6 +12,10 @@ import uuid
 import zipfile
 
 from . import rutas
+from . import actualizador as A
+from . import componentes as C
+from . import edicion_comunidad as E, musica_componentes as MC
+from . import componentes_comunidad as CC
 
 ARG = "--componentes-preparados"
 ARG_REINICIO = "--componentes-reiniciados"
@@ -205,7 +209,6 @@ def _esperar(pid, identidad, segundos=180):
 
 
 def _reconstruir(firma):
-    from . import componentes as C
     return C._reinicio_componente(firma)
 
 
@@ -229,7 +232,6 @@ def _plan(p):
 
 
 def _archivos(d, carpeta):
-    from . import componentes as C
     filas, permitidos, nombres, ids = [], set(), {}, set()
     for i, row in enumerate(d["componentes"]):
         c = _reconstruir(row["firma"])
@@ -253,9 +255,7 @@ def _archivos(d, carpeta):
                 vistos.add(rel.casefold())
             for rel in [m.filename for m in miembros if not m.is_dir()] + list(c.borra):
                 _rel(rel)
-                from . import edicion_comunidad as E
                 if E.activa():
-                    from . import componentes_comunidad as CC
                     CC.ruta_permitida(rel, c.tipo)
                 if not any(rel.startswith(prefijo) for prefijo in C.TIPOS[c.tipo]):
                     raise ValueError("Componente fuera de su categoría")
@@ -268,8 +268,6 @@ def _archivos(d, carpeta):
 
 
 def preparar(cuales, progreso=None, cancelado=None, abrir=None, *, _politicas_musica=None):
-    from . import actualizador as A, componentes as C
-    from . import edicion_comunidad as E, musica_componentes as MC
     politicas = MC.leer() if _politicas_musica is None else _politicas_musica
     if E.activa():
         cuales = MC.permitidos(cuales, politicas)
@@ -305,8 +303,6 @@ def preparar(cuales, progreso=None, cancelado=None, abrir=None, *, _politicas_mu
 
 
 def _salidas(raiz, plan, d):
-    from . import componentes as C, actualizador as A
-    from . import edicion_comunidad as E, musica_componentes as MC
     filas, permitidos = _archivos(d, plan.parent)
     politicas = d.get("musica", {})
     if E.activa():
@@ -448,13 +444,11 @@ def aplicar(plan, esperar=None):
 
 
 def necesita(cuales):
-    from . import actualizador as A, edicion_comunidad as E
     return A.puede_instalar() and any(c.tipo == "voces" or E.activa() and c.tipo in ("musica", "radio") for c in cuales)
 
 
 def _comando():
     if getattr(sys, "frozen", False):
-        from . import actualizador as A
         exe = _segura(sys.executable)
         if exe.parent != _segura(rutas.base()) or exe.name.casefold() != A.EJECUTABLE.casefold():
             raise ValueError("El ejecutable no pertenece a esta instalación")
@@ -520,7 +514,6 @@ def cancelar(plan):
 def registrar_reinicio(plan, token):
     """El token solo evita un bucle de reintento en este arranque; no instala."""
     global _REINICIO
-    from . import actualizador as A
     try:
         raiz, plan, d = _plan(plan)
         if not isinstance(token, str) or len(token) != 64 or any(c not in "0123456789abcdef" for c in token):
@@ -560,7 +553,6 @@ def _planes():
 
 
 def bloqueados(cuales):
-    from . import actualizador as A
     malos = set(_REINICIO)
     try:
         planes = list(_planes())
@@ -603,7 +595,6 @@ def _resultado(d, path):
 
 def _fallo_visible(plan, error=None):
     """Aviso accesible independiente; nunca intenta cargar el juego averiado."""
-    from . import actualizador as A
     raiz, plan = _ubicacion(plan)
     with _cerrojo(raiz) as adquirido:
         if not adquirido:

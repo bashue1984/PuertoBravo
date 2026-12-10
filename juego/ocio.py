@@ -11,9 +11,11 @@ Lo que se guarda en la partida va en j.ocio: {"licencias": {id: día hasta el qu
 "piel"}], "records": {clave: marca}, "circuito": {prueba: marca}, "jugadas": {juego: partidas}, "ganadas": {juego: n}}.
 """
 from .i18n import tr
+from .formato import euros
 import random
 
 from .ajustes import Ajustes
+from .menus import Menu, Opcion, SALIDAS
 
 AJ = Ajustes("ocio", {
     "punteria_paso": 0.08, "punteria_tolerancia": 0.07, "punteria_ping": 0.32, "barrido_velocidad": 0.75, "barrido_tolerancia": 0.07,
@@ -89,10 +91,6 @@ def juegos_en(p, l):
     """Los juegos de los datos que hay en ese lugar: por su tipo, por su identificador o por su campo «ocio»."""
     propios = l.get("ocio") or []
     return [g for g in lista(p, "juegos_ocio") if l.tipo in (g.get("tipos") or []) or l.id in (g.get("lugares") or []) or g["id"] in propios]
-
-
-def euros(n):
-    return tr("{n} euros").format(n=int(n)) if int(n) != 1 else tr("1 euro")
 
 
 def caracter_txt(r):
@@ -328,7 +326,6 @@ def apuntar_record(p, clave, marca, menor=False):
 # ===================================================================== en los lugares
 def con_ocio(p, l, menu):
     """Añade al menú de un local lo que se juega allí, las licencias que se sacan allí y la venta de la caza."""
-    from .menus import SALIDAS
     if not opciones(p, l):
         return
     fuente = menu._fuente
@@ -344,7 +341,6 @@ def con_ocio(p, l, menu):
 
 
 def opciones(p, l):
-    from .menus import Opcion
     ops = []
     for g in juegos_en(p, l):
         ops.append(Opcion(_titulo_juego(p, l, g), _entrar(p, l, g), ayuda=g.get("ayuda", "")))
@@ -392,7 +388,6 @@ def _entrar(p, l, g, intro=None):
 def menu_lugar(p, l):
     """Un lugar que no tiene menú propio pero sí juegos (la bolera, el club deportivo, el hipódromo, el coto o el campo de
     golf): su descripción y lo que se hace allí. Devuelve False si allí no hay nada."""
-    from .menus import Menu, Opcion
     ops = opciones(p, l)
     if not ops:
         return False
@@ -409,7 +404,6 @@ def menu_lugar(p, l):
 # ===================================================================== partida contra alguien
 def menu_partida(p, l, g, rival=None, al_terminar=None, sin_apuesta=False):
     """Antes de una partida: contra quién, cuánto os jugáis y, en el golf, cuántos hoyos."""
-    from .menus import Menu, Opcion
     app = p.app
     ident = g["id"]
     apuestas = [int(x) for x in (g.get("apuestas") or [0])] or [0]
@@ -579,7 +573,6 @@ def arma_de_caza(p):
 
 
 def menu_coto(p, l, g, intro=None):
-    from .menus import Menu, Opcion
     app = p.app
 
     def salir():
@@ -672,7 +665,6 @@ def cuota_txt(c):
 
 
 def menu_caballos(p, l, g, intro=None):
-    from .menus import Menu, Opcion
     app = p.app
     hipodromo = bool(l.get("directo"))                           # en el hipódromo se ven en directo; en una casa de apuestas, por la radio
     apuestas = [int(x) for x in (g.get("apuestas") or [20])]
@@ -791,7 +783,6 @@ def record_circuito(p, pr):
 
 
 def menu_pruebas(p, l, g, intro=None):
-    from .menus import Menu, Opcion
     app = p.app
 
     def inscribirse(pr):

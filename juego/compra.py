@@ -229,16 +229,16 @@ def verbo_txt(prod):
 
 
 def _cuantos(n, uno, varios):
-    return _ile_pl(n, uno, varios) if _pl() else f"{n} {uno if n == 1 else varios}"
+    return _ile_pl(n, uno, varios) if _pl() else f"{n} {tr(uno) if n == 1 else tr(varios)}"       # la unidad, traducida (issue 121, B8e3)
 
 
 def _euros(n):
-    return f"{int(n)} euro" if _pl() else f"{int(n)} {'euro' if int(n) == 1 else 'euros'}"
+    return tr("1 euro") if int(n) == 1 else tr("{n} euros").format(n=int(n))
 
 
 def _junta(nombres):
     nombres = list(nombres)
-    return nombres[0] if len(nombres) == 1 else ", ".join(nombres[:-1]) + tr(" y ") + nombres[-1] if nombres else ("nic" if _pl() else "nada")
+    return nombres[0] if len(nombres) == 1 else ", ".join(nombres[:-1]) + tr(" y ") + nombres[-1] if nombres else tr("nada")
 
 
 def efecto_txt(d, realista=True):
@@ -929,13 +929,7 @@ class MenuCesta(Menu):
             super().tecla(ev)
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 
 # ---------------------------------------------------------------- łatka polskiej wersji (latki/liczebniki_zakupy.py)
 _FORMY_PL = {}

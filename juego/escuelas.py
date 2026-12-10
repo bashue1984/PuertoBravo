@@ -18,6 +18,9 @@ import math
 
 from . import mundo as M
 from .ajustes import Ajustes
+from . import trucos_juegos
+from . import acrobacias
+from . import menus_lugares as ml
 
 AJ = Ajustes("escuelas", {
     "cuenta": 3, "penal_metro": 1.0, "penal_forzoso": 60, "golpe_muelle": 4, "puente_grosor": 15, "puente_dano": 40, "parado": 0.6,
@@ -164,7 +167,6 @@ def menu_carreras_aire(p, l):
 def opciones_campo(p, l):
     """Lo que se añade al menú de un aeropuerto o un helipuerto: la escuela de vuelo, las carreras aéreas y el paracaídas."""
     from .menus import Opcion
-    from . import acrobacias
     j = p.j
     ops = []
     if retos_de(p, l, "vuelo") and not j.veh:
@@ -199,7 +201,6 @@ class Escuelas:
 
     def empezar_reto(self, r, l):
         if r["escuela"] == "barco":
-            from . import menus_lugares as ml
             ml._zarpar(self, l, r["vehiculo"], nombre=tr("Lancha de la escuela"))
         else:
             x, y, d = self.mundo.plaza_junto_a(l)
@@ -231,7 +232,6 @@ class Escuelas:
             self.decir(AJ.frase("frases_final_aterrizar" if r["final"] == "aterrizar" else "frases_final_atracar"))
 
     def _reto_fallar(self, motivo):
-        from . import trucos_juegos
         practica = trucos_juegos.resultado(self, "reto_" + self.reto["def"]["id"], False) if self.reto else ""
         self.reto = None
         self.quitar_gps_auto()
@@ -327,7 +327,6 @@ class Escuelas:
         self.quitar_gps_auto()
         nota = rt["t"] + metros * AJ("penal_metro") + castigo
         medalla = 3 if nota <= r["notas"][0] else 2 if nota <= r["notas"][1] else 1 if nota <= r["notas"][2] else 0
-        from . import trucos_juegos
         practica = trucos_juegos.resultado(self, "reto_" + r["id"], bool(medalla))
         if practica:
             self.decir(practica)

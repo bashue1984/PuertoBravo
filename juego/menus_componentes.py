@@ -13,6 +13,8 @@ from .i18n import es, tr
 from . import componentes as C, registro
 from .menus import Menu, Opcion
 from .menus_actualizar import TEXTO_FUENTE, Tarea, _abrir, texto_progreso
+from . import componentes_reinicio as R
+from . import edicion_comunidad as E, musica_componentes as MC
 
 
 def tamano_txt(n):
@@ -81,7 +83,6 @@ def interesa(app, c):
 
 def pendientes(app, publicados):
     """Lo que puedes instalar o actualizar de las categorías que te interesan."""
-    from . import edicion_comunidad as E, musica_componentes as MC
     candidatos = [c for c, _ in C.novedades(publicados) if interesa(app, c)]
     return MC.permitidos(candidatos, MC.leer(app.cfg)) if E.activa() else candidatos
 
@@ -254,7 +255,6 @@ def elegir_categorias(app, al_cambiar=None):
 def instalar(app, cuales, publicados=None):
     """Instala uno o varios componentes, uno tras otro, con su progreso. Al terminar dice qué ha quedado y si hay que reiniciar."""
     cuales = list(cuales)
-    from . import edicion_comunidad as E, musica_componentes as MC
     politicas = MC.leer(app.cfg)
     omitidos = [MC.aviso(c) for c in cuales if E.activa() and MC.politica(c, politicas) == "conservar"]
     if E.activa():
@@ -267,7 +267,6 @@ def instalar(app, cuales, publicados=None):
         app.cerrar(app.pila[-1])          # la lista (y la categoría) se rehacen al terminar, con lo que quede: no se vuelve a leer la de antes
 
     def cancelar_preparacion():
-        from . import componentes_reinicio as R
         try:
             R.cancelar(estado["plan"])
         except Exception:
@@ -275,7 +274,6 @@ def instalar(app, cuales, publicados=None):
 
     def trabajo(tarea):
         estado["tarea"] = tarea
-        from . import componentes_reinicio as R
         if R.necesita(cuales):
             def progreso(hecho, total):
                 tarea.estado = texto_progreso(hecho, total)
@@ -319,7 +317,6 @@ def instalar(app, cuales, publicados=None):
             app.decir(" ".join(hechos + [motivo]), True)
             return
         if estado.get("plan"):
-            from . import componentes_reinicio as R
             if app.pruebas:
                 cancelar_preparacion()
                 app.decir(tr("Los componentes están descargados y comprobados. En las pruebas no se ejecuta la instalación ni se reinicia el juego."), True)
@@ -372,7 +369,6 @@ def paso(app):
     app.son("evento")
     publicados = getattr(app, "comp_publicados", None)
     cuales = pendientes(app, publicados) if publicados else []
-    from . import componentes_reinicio as R
     permitidos = R.bloqueados(cuales)
     bloqueados = len(cuales) - len(permitidos)
     cuales = permitidos

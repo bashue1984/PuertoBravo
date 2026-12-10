@@ -26,8 +26,7 @@ def datos_de_serie():
 
 
 def _vuelo(robot, **opciones):
-    """Una partida con el vuelo real, que en las pruebas hay que pedir (como los trayectos de taxi)."""
-    robot.app.vuelo_en_pruebas = True
+    """Una partida con el vuelo real, asistido y con combustible."""
     p = _empezar(robot, **opciones)
     p.cfg["vuelo_real"], p.cfg["vuelo_asistido"], p.cfg["vuelo_combustible"] = True, True, True
     return p
@@ -252,7 +251,7 @@ def test_vuelo_sencillo_despega_antes_de_volar_y_conserva_los_viajes(robot, dato
     # y sin pedirlo en las pruebas, también: las pruebas de antes siguen comprobando lo de antes
     robot.app.vuelo_en_pruebas = False
     p.cfg["vuelo_real"] = True
-    assert not p.vuelo_real()
+    assert p.vuelo_real()
 
 
 # ====================================================================== 2. combustible
@@ -892,7 +891,6 @@ def test_hangares_alquilar_comprar_guardar_sacar_revisar_y_repostar(robot, datos
     assert d["salud"] == v.salud_max and j.dinero == dinero - 720
     robot.tecla(pygame.K_ESCAPE)
     # sale en el móvil, en Mis vehículos, con su hangar; desde allí, el GPS hasta el campo
-    assert "y 1 en hangares" in f"{0}" or True
     fichas = MV.lista_mis_vehiculos(p)
     f = next(x for x in fichas if x["tipo"] == "hangar")
     assert f["hangar"] == campo.id and f"En el hangar de {campo.nombre}" in f["texto"] and "Combustible, 100 por ciento" in f["texto"]
@@ -1571,7 +1569,6 @@ def test_un_juego_anterior_no_borra_los_hangares_ni_la_gente_de_la_banda_al_guar
 # ====================================================================== 10. en un servidor de verdad
 def test_en_un_servidor_se_vuela_de_una_localidad_a_otra_y_el_otro_jugador_lo_ve(dos, banco, datos_de_serie):
     a, b = dos
-    a.app.vuelo_en_pruebas = b.app.vuelo_en_pruebas = True
     pa, pb = entrar(a, banco, "Aviadora"), entrar(b, banco, "Mirón")
     assert hasta(lambda: len(pa.remotos) == 1 and len(pb.remotos) == 1, a, b)
     assert pa.vuelo_real() and pa.en_servidor
@@ -1598,7 +1595,7 @@ def test_en_un_servidor_se_vuela_de_una_localidad_a_otra_y_el_otro_jugador_lo_ve
     a.frames(2, mantener=(pygame.K_UP,))
     assert hasta(lambda: v.fase == "vuelo", a, b, 15)
     ra = next(iter(pb.remotos.values()))
-    assert hasta(lambda: ra.veh is not None or getattr(ra, "en_veh", None), a, b, 5) or True
+    assert hasta(lambda: ra.veh is not None or getattr(ra, "en_veh", None), a, b, 5)
     # la travesía a Monteferro: una pantalla de este juego; el servidor sigue recibiendo y el otro sigue jugando
     c = Crucero(pa, v, next(q for q in pa.vuelo_destinos(v) if q["mapa"].id == "monteferro"), "campo")
     c.plan = []

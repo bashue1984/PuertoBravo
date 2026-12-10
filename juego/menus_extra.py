@@ -7,6 +7,19 @@ from . import combustible as C
 from . import mundo as M
 from .extras2 import HABILIDADES, LOGROS
 from .menus import Menu, Opcion
+from . import ayuda_teclas, mando_funciones          # Teclas y mando: el mando por categorías y por funciones (1.8.5)
+from . import vuelo_pantalla
+from . import perros
+from . import epocas
+from . import trucos_juegos
+from . import marcadores as mc
+from . import realismo as R
+from . import gente
+from . import registro
+from . import bolsa as B
+from . import sistemas
+from . import reconquista
+from . import proteccion_barrios
 
 ROJOS = {1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36}
 
@@ -23,7 +36,6 @@ def helipuerto(p, l):
     j = p.j
     volando = j.veh is not None and j.veh.modelo.get("vuela")
     if volando and p.vuelo_real():                               # a bordo, con el vuelo real: plan de vuelo, combustible y hangar
-        from . import vuelo_pantalla
         vuelo_pantalla.menu_campo(p, l)
         return
     if j.veh and not volando:
@@ -33,7 +45,6 @@ def helipuerto(p, l):
         app.son("error")
         app.decir(tr("El piloto no despega con la policía buscándote."), True)
         return
-    from . import epocas                                         # el helicóptero no vuela a otra época (1.8.4)
     destinos = [h for h in p.lugares.values() if h.tipo in ("helipuerto", "aeropuerto") and h.id != l.id and h.mapa != p.mundo.id and epocas.de_aqui(p, h)]
     if not volando:
         con_heli = {h.mapa for h in destinos if h.tipo == "helipuerto"}
@@ -62,7 +73,6 @@ def helipuerto(p, l):
                   ayuda=p.desc_localidad(p.mapas[h.mapa])) for h in destinos]
     intro = tr("Vas en tu helicóptero: el vuelo es gratis") if volando else tr("Vuelos en helicóptero con piloto")
     if not volando:
-        from . import vuelo_pantalla
         ops += vuelo_pantalla.opciones_campo(p, l)
     app.abrir(Menu(app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(j.dinero)), ops, intro=intro))
 
@@ -79,7 +89,6 @@ def ruleta(p):
             p.son("ruleta", cat="interfaz")
             color = "verde" if n == 0 else "rojo" if n in ROJOS else "negro"
             txt = tr('Sale el {n}, {color}. ').format(n=(n), color=(color))
-            from . import trucos_juegos
             practica = trucos_juegos.resultado(p, "ruleta", bool(gana(n)), apuesta)
             if gana(n):
                 premio = apuesta * (pago + 1)
@@ -112,7 +121,6 @@ def ruleta(p):
 # ==================================================================== marcadores
 def marcadores(p):
     """Los marcadores personales: ahora con nombre, nota, lista, GPS a otra localidad, radar y compartir (marcadores.py, 1.8.3)."""
-    from . import marcadores as mc
     mc.menu(p)
 
 
@@ -202,7 +210,6 @@ def servicios(p):
             _volver_al_juego(p)
 
     def grua_rueda():
-        from . import realismo as R
         v = j.veh or p.tu_vehiculo(30)
         if v is None or not getattr(v, "pinchada", False):
             app.decir(tr("No tienes ninguna rueda pinchada."), True)
@@ -248,7 +255,7 @@ def servicios(p):
                         "te llevan al hospital más cercano y allí te la tratan: pagas además la cura y pasan unas horas. Con una misión en marcha te atienden en el sitio. "
                         "No vienen si hay enemigos cerca, y si no tienes heridas ni lesiones no te cobran.")),
         Opcion(tr("Pedir un taxi: viaje rápido"), taxi,
-               ayuda=tr("Eliges un sitio de esta localidad y el taxi te lleva. El precio y las horas que pasan dependen de la distancia. Con la policía detrás o en mitad de una misión, no te recoge."))] + p.tlr_opciones_movil() + p.social_opciones_movil() + ([
+               ayuda=tr("Eliges un sitio de esta localidad y el taxi te lleva. El precio y las horas que pasan dependen de la distancia. Con la policía detrás, en mitad de una misión o si vas en un vehículo, no te recoge: bájate antes."))] + p.tlr_opciones_movil() + p.social_opciones_movil() + ([
         Opcion(lambda: tr('Asistencia en carretera: {LITROS_ASISTENCIA} litros de combustible por {PRECIO_ASISTENCIA} euros').format(LITROS_ASISTENCIA=(C.LITROS_ASISTENCIA), PRECIO_ASISTENCIA=(C.PRECIO_ASISTENCIA)), asistencia,
                ayuda=tr("Para cuando te quedas sin combustible lejos de una gasolinera. Tienes que estar en tu vehículo o al lado. Tarda media hora y no viene si te busca la policía.")),
         Opcion(lambda: tr('Echar un bidón de gasolina al depósito: llevas {get}').format(get=(j.objetos.get('bidon', 0))), bidon,
@@ -268,7 +275,8 @@ def progreso(p):
     def habilidades():
         ops = []
         for h, (nombre, desc) in HABILIDADES.items():
-            ops.append(Opcion(tr('{nombre}: nivel {nivel} de 10').format(nombre=(nombre), nivel=(p.nivel(h))), ayuda=desc))
+            ops.append(Opcion(tr('{nombre}: nivel {nivel} de 10').format(nombre=(nombre), nivel=(p.nivel(h))) + ", " + p.sis.habilidades.nombre_nivel(p.nivel(h)), ayuda=desc))
+        ops += p.sis.habilidades.opciones_habilidades(Opcion, lambda: app.cerrar(app.pila[-1]))      # talentos y las que iban sueltas (habilidades_mas.py)
         ops.append(Opcion(tr('Salud máxima: {int} de 150. Se sube entrenando en un gimnasio').format(int=(int(j.salud_max))),
                           ayuda=tr("Es lo más que llega a tener tu salud: cuanta más, más golpes y disparos aguantas. Cada entrenamiento en el gimnasio la sube cinco puntos, uno al día.")))
         app.abrir(Menu(app, tr("Habilidades"), ops, intro=tr("Mejoran solas con la práctica. F1 explica cada una")))
@@ -287,12 +295,10 @@ def progreso(p):
 
 # =================================================================== protectora
 def protectora(p, l):
-    from . import gente
     NOMBRES_PERRO = gente.lista("perros")
     app = p.app
     j = p.j
 
-    from . import perros
 
     def adoptar(nombre, rz=None):
         def f():
@@ -336,7 +342,7 @@ def protectora(p, l):
             ops.append(Opcion(tr('Adoptar a {n}, {raza}: {precio} euros de donativo').format(n=n, raza=rz.get("nombre", ""), precio=p.precio('adoptar_perro', 200)), adoptar(n, rz),
                               ayuda=str(rz.get("desc", "")) + " " + perros.raza_txt(rz) + " " +
                               tr("Un perro te acompaña a todas partes, avisa de los enemigos y encuentra objetos por el olfato. Si es guardián y lo adiestras, te defiende de quien te agrede.")))
-    app.abrir(Menu(app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(j.dinero)), ops))
+    app.abrir(Menu(app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(j.dinero)), ops + p.sis.mascotas.opciones_protectora(Opcion)))      # el veterinario y el gato (mascotas_mas.py)
 
 
 def menu_perro(p):
@@ -365,7 +371,6 @@ def menu_perro(p):
         if p.perro() is None:
             return [Opcion(tr('{perro} no está aquí ahora mismo: vuelve contigo en cuanto pises tierra').format(perro=(j.perro)),
                            ayuda=tr("Mientras no esté a tu lado no puedes acariciarlo, darle de comer ni mandarlo a buscar."))]
-        from . import perros
         defensa = []
         if perros.defensa_activa(p):                             # la orden de atacar a quien te agrede (1.8.4, foro)
             if perros.atacando(p):
@@ -390,7 +395,7 @@ def menu_perro(p):
         poner_nombre_perro(p, al_terminar=lambda: m.refrescar(False))
 
     def ops_con_nombre():
-        return ops() + [Opcion(tr("Ponerle otro nombre al perro"), renombrar, ayuda=tr("Le pones el nombre que quieras, de hasta veinte letras. Tabulador propone nombres de perro. "
+        return ops() + p.sis.mascotas.opciones_perro(Opcion, lambda: m.refrescar(False)) + [Opcion(tr("Ponerle otro nombre al perro"), renombrar, ayuda=tr("Le pones el nombre que quieras, de hasta veinte letras. Tabulador propone nombres de perro. "
                                                                          "Lo que escribas no se anota en el registro del juego."))]
     m = Menu(app, lambda: tr('Tu perro, {perro}').format(perro=(j.perro)), ops_con_nombre)
     app.abrir(m)
@@ -401,7 +406,6 @@ NOMBRE_PERRO_MAX = 20
 
 def poner_nombre_perro(p, al_terminar=None):
     """Le pones nombre a tu perro: lo dice el juego al llamarlo, en su menú y cuando ladra o busca."""
-    from . import gente, registro
     from .menus import EntradaTexto
     app, j = p.app, p.j
     antes = j.perro
@@ -501,7 +505,6 @@ def tesoro(p, l):
 # ======================================================================== bolsa
 def bolsa(p):
     """La bolsa, en los bancos: precios, cuánto han cambiado, lo que tienes, lo que ganas o pierdes, noticias y dividendos (bolsa.py)."""
-    from . import bolsa as B
     app = p.app
     j = p.j
 
@@ -746,14 +749,11 @@ def territorios(p):
                       ayuda=tr("Ve a una de esas ciudades y vuelve a abrir este menú para ver sus barrios."))]
     ops.append(Opcion(lambda: tr('Territorios en tu poder: {len}').format(len=(len(j.territorios))),
                       ayuda=tr("Los barrios que son tuyos, sumando todas las ciudades. Cada uno te paga cada medianoche y te deja mantener a más gente en tu banda.")))
-    from . import sistemas
     urgente = sistemas.opciones_sucesos(p, Menu, Opcion)
     ops[0:0] = urgente
-    from . import reconquista
     arriba, abajo = reconquista.opciones_territorios(p, Opcion)
     ops[0:0] = arriba
     ops += abajo
-    from . import proteccion_barrios
     ops += proteccion_barrios.opciones_territorios(p, Opcion)           # el precio de la protección en tus barrios (1.8.3)
     from .menus import EntradaTexto
     if not p.en_servidor:
@@ -775,7 +775,7 @@ def territorios(p):
 
 # ======================================================================== mando
 def opciones_mando(app):
-    from .mando import ACCIONES, COMBINAR, NOMENCLATURAS, ORDEN_BOTONES
+    from .mando import ACCIONES, COMBINAR, NOMENCLATURAS, ORDEN_BOTONES, ayuda_accion, por_categorias
     md = app.mando
     cfg = app.cfg
 
@@ -805,8 +805,13 @@ def opciones_mando(app):
                         app.cerrar()
                         app.decir(f"{md.nombre_boton(b).capitalize()}: {ACCIONES[a][0]}.", True)
                     return g
-                app.abrir(Menu(app, tr('Acción para {nombre_boton}').format(nombre_boton=(md.nombre_boton(b))), [Opcion(ACCIONES[a][0].capitalize(), poner(a), ayuda=tr("Este botón pasa a hacer esto, y el cambio se guarda al momento.")) for a in ACCIONES],
-                               intro=tr("Elige qué hará este botón")))
+                def bloque(titulo, ids):                     # por bloques (1.8.5, foro 976), cada acción con su F1
+                    return lambda: app.abrir(Menu(app, titulo, [Opcion(ACCIONES[a][0].capitalize(), poner(a),
+                                                                       ayuda=ayuda_accion(a) + " " + tr("Este botón pasa a hacer esto, y el cambio se guarda al momento.")) for a in ids],
+                                                  intro=tr("Elige qué hará este botón. F1 explica cada acción")))
+                app.abrir(Menu(app, tr('Acción para {nombre_boton}').format(nombre_boton=(md.nombre_boton(b))),
+                               [Opcion(tr('{titulo}: {n} acciones').format(titulo=t, n=len(ids)), bloque(t, ids), ayuda=que) for t, que, ids in por_categorias()],
+                               intro=tr("Las acciones van por bloques: entra en uno con Intro y elige qué hará este botón")))
             return f
         botones = [b for b in ORDEN_BOTONES if not (ctx.endswith("_combo") and b == COMBINAR)]     # en una combinación, el botón que se mantiene no cuenta
         app.abrir(Menu(app, titulo, lambda: [Opcion(f"{md.nombre_boton(b).capitalize()}: {ACCIONES[md.mapa[ctx].get(b, 'nada')][0]}", elegir(b),
@@ -817,8 +822,6 @@ def opciones_mando(app):
         md.restablecer()
         app.decir(tr("Botones restablecidos a su asignación original."), True)
 
-    def ayuda_mando():
-        app.abrir(Menu(app, tr("Qué hace cada botón del mando"), [Opcion(t, ayuda=tr("Un botón y lo que hace. Se cambia en Reasignar, en el menú del mando.")) for t in md.lineas_ayuda()]))
 
     def tipo(d):                                             # la nomenclatura de los botones (1.8.4): automática, Xbox, PlayStation, Nintendo o por posición
         from .config import OPCIONES
@@ -828,7 +831,11 @@ def opciones_mando(app):
     estado = (lambda: tr('Mando conectado: {nombre}').format(nombre=(md.nombre)) if md.ctrl is not None else tr("No hay ningún mando conectado. Conéctalo por cable o Bluetooth y se detecta solo"))
     app.abrir(Menu(app, tr("Mando"), [
         Opcion(estado, ayuda=tr("Si hay un mando conectado y cuál es. Se detecta solo al conectarlo, sin salir del juego.")),
-        Opcion(tr("Qué hace cada botón"), ayuda_mando, ayuda=tr("La lista de lo que hace cada botón a pie, al volante y en los menús, con tu asignación de ahora.")),
+        Opcion(tr("Qué hace cada botón, por categorías"), lambda: ayuda_teclas.abrir_mando(app),
+               ayuda=tr("Lo que hace el mando por categorías, a pie, al volante y con las combinaciones; las palancas, los menús y el menú de acciones; y la lista entera. Con tu asignación de ahora.")),
+        Opcion(tr("Cambiar los botones por funciones"), lambda: mando_funciones.abrir(app),
+               ayuda=tr("Por lo que quieres hacer: entras en una categoría, eliges la acción, dónde (a pie, al volante o con la combinación) y con qué botón. "
+                        "Lo que hacía ese botón pasa al que queda libre, para que ninguna acción se pierda. Se guarda al momento.")),
         Opcion(lambda: tr('Nombres de los botones del mando: {v}').format(v=NOMENCLATURAS.get(cfg["mando_nombres"], NOMENCLATURAS["auto"])), ajuste=tipo,
                ayuda=tr("Cómo dice el juego los botones del mando, en lo que cuenta, en las ayudas y en las listas de botones. Automático, el de serie, usa los nombres del mando que se detecta: "
                         "Xbox o PlayStation. Xbox: A, B, X e Y. PlayStation: Equis, Círculo, Cuadrado y Triángulo. Nintendo: las mismas letras que Xbox en otro sitio, la B abajo, la A a la derecha, "

@@ -23,6 +23,14 @@ import pygame
 
 from . import mundo as M
 from .ajustes import Ajustes
+from . import agua_libre
+from . import misvehiculos
+from . import vuelo_libre
+from . import hiperimpulso
+from . import air_services
+from . import trucos_robo
+from . import calle
+from . import trucos_trabajos
 
 AJ = Ajustes("vuelo", {
     # dentro de una localidad
@@ -230,8 +238,8 @@ class Vuelo:
 
     # ------------------------------------------------------------------ lo básico
     def vuelo_real(self):
-        """¿Se vuela de verdad? Con la opción puesta. En las pruebas automáticas solo si la prueba lo pide, como los trayectos."""
-        return bool(self.cfg["vuelo_real"]) and (not self.app.pruebas or getattr(self.app, "vuelo_en_pruebas", False))
+        """¿Se vuela de verdad? Con la opción puesta (también en las pruebas automáticas, que van como el jugador)."""
+        return bool(self.cfg["vuelo_real"])
 
     def vuelo_con_combustible(self):
         return self.vuelo_real() and bool(self.cfg["vuelo_combustible"])
@@ -315,7 +323,6 @@ class Vuelo:
         """Cada fotograma, antes de mover el aparato: despegue, altura, combustible y motor parado. Devuelve las teclas
         que valen (en tierra o aterrizando, ninguna de las de moverse)."""
         self.vuelo_prep(v)
-        from . import vuelo_libre, agua_libre
         if agua_libre.en_agua(self, v) and v.fase != "despegue":
             if pygame.K_d in t:
                 vuelo_libre.despegar(self, v)
@@ -440,7 +447,6 @@ class Vuelo:
     def vuelo_aterrizar(self, v):
         """La F en el aire. Devuelve True si se ha encargado (aterriza, o dice por qué no)."""
         self.vuelo_prep(v)
-        from . import vuelo_libre, hiperimpulso
         if not vuelo_libre._finito(v.alt) or v.alt <= 0:
             return False
         hiper = (self.cfg["vuelo_descenso"] == "hiperimpulso" and hiperimpulso.disponible(self)
@@ -467,7 +473,6 @@ class Vuelo:
         if not aqui and not self.mundo.transitable(v.x, v.y) and self.mundo.tipo != "mar":
             self.decir(tr("No puedes aterrizar aquí: debajo hay un edificio. Busca una calle o un espacio abierto; la tecla C te dice sobre qué estás."), True)
             return True
-        from . import agua_libre
         ameriza = self.mundo.tipo == "mar" and (agua_libre.puede_navegar(self, v) or self.truco_veh_intacto(v))
         if self.mundo.tipo == "mar" and not ameriza and not aqui:
             self.decir(tr("No puedes posarte sobre el mar."), True)
@@ -500,7 +505,6 @@ class Vuelo:
         if aqui:
             v.vel = 0.0  # descend at the chosen XY, without residual speed or cruise
             self.crucero_quitar(hablar=False)
-        from . import air_services
         if (air_services.role(v) == air_services.MEDICAL and self.trabajo
                 and self.trabajo.get("veh") is v and self.trabajo.get("tipo") == "ambulancia"):
             v.bajar_al_tocar = False  # Aterrizar recoge/entrega; otra F en tierra abandona el aparato.
@@ -512,7 +516,6 @@ class Vuelo:
         v._vl_despegue_directo = False
         self.son("aterrizaje", vol=0.8)
         self.app.vibrar(0.5, 0.3, 250)
-        from . import agua_libre
         if agua_libre.al_posarse(self, v):
             v.bajar_al_tocar = False
             v._toca_forzoso = False
@@ -815,7 +818,6 @@ class Vuelo:
 
     def hangar_revisar(self, d):
         """Mantenimiento de una aeronave guardada: la repara. Cobra según el daño."""
-        from . import misvehiculos
         smax = misvehiculos._salud_max(self, d["modelo"], d.get("mejoras"))
         falta = max(0.0, 1.0 - float(d.get("salud", smax)) / smax)
         if falta < 0.01:
@@ -829,7 +831,6 @@ class Vuelo:
         return True
 
     def hangar_precio_revision(self, d):
-        from . import misvehiculos
         smax = misvehiculos._salud_max(self, d["modelo"], d.get("mejoras"))
         falta = max(0.0, 1.0 - float(d.get("salud", smax)) / smax)
         return int(math.ceil(falta * 10.0) * self.precio("hangar_revision", 90))
@@ -876,7 +877,6 @@ class Vuelo:
             if cosa in self.mis_lejos:
                 self.mis_lejos.remove(cosa)
             d = {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "queroseno", "km", "pinchada", "revision") if k in cosa}
-            from . import trucos_robo
             trucos_robo.guardar_vehiculo(cosa, d)
             d.setdefault("queroseno", 100.0)
             h["naves"].append(d)
@@ -1010,7 +1010,6 @@ class Vuelo:
         self._subir(v, False, callar=True)
         nivel = AJ.entero("secuestro_busqueda")
         if self.heli_activo():                                   # con el helicóptero de la policía encendido, viene a por ti
-            from . import calle
             nivel = max(nivel, int(calle.aj("helicoptero_nivel")))
         self.secuestro = {"veh": v, "radar": True, "bajo": 0.0, "encargo": dict(encargo) if encargo else None, "origen": l.id}
         j.stats["secuestros"] = j.stats.get("secuestros", 0) + 1
@@ -1239,7 +1238,6 @@ class Vuelo:
                 self.salir_vehiculo(forzado=True)
             self.quitar_vehiculo(v)
             self.decir(tr("Entregas el aparato de la compañía en el hangar."))
-        from . import trucos_trabajos
         trucos_trabajos.completado(self, "vuelo", {"campo": campo.id, "veh": v if trab["propio"] else None})
 
     def _piloto_paso(self, dt):

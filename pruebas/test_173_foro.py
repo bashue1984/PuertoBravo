@@ -10,7 +10,7 @@ from juego import menus_juego
 def _al_volante(robot, modelo="utilitario"):
     p = robot.p
     j = p.j
-    x, y, rumbo = p.mundo.plaza_aparcamiento(j.x, j.y) if hasattr(p.mundo, "plaza_aparcamiento") else (j.x, j.y, 0)
+    x, y, rumbo = p.mundo.plaza_en(j.x, j.y)
     v = p.crear_vehiculo(modelo, x, y, rumbo, None)
     p._subir(v, False, callar=True)
     return v
@@ -135,7 +135,6 @@ def test_semaforo_al_conducir_a_mano(robot):
 def test_opciones_del_piloto_y_del_semaforo(robot):
     robot.nueva_partida()
     menus_juego.opciones(robot.app)
-    textos = robot.textos_menus() if hasattr(robot, "textos_menus") else None
     from juego.config import OPCIONES, POR_DEFECTO
     assert POR_DEFECTO["piloto_estilo"] == "normal" and OPCIONES["piloto_estilo"] == ["normal", "prisa", "mucha_prisa", "temerario"]
     assert POR_DEFECTO["semaforos_coche"] is True

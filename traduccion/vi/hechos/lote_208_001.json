@@ -1,0 +1,22 @@
+{
+ "Daño que reciben, por ciento del arma": "Sát thương họ nhận, tính theo phần trăm của vũ khí",
+ "Los tuyos reciben en los tiroteos: noqueados y bajas": "Người của bạn cũng trúng đạn trong các trận đấu súng: bị hạ gục và thương vong",
+ "Probabilidad de que un enemigo apunte a uno de los tuyos": "Xác suất kẻ địch nhắm vào một người của bạn",
+ "Salud con la que se levantan, por ciento": "Máu khi họ đứng dậy, tính theo phần trăm",
+ "Salud por debajo de la que se dice que está herido, por ciento": "Mức máu dưới đó thì được báo là bị thương, tính theo phần trăm",
+ "Segundos en el suelo, noqueado": "Số giây nằm trên đất, bị hạ gục",
+ "Y de más si está más cerca del enemigo que tú": "Và thêm nữa nếu họ ở gần kẻ địch hơn bạn",
+ "Con el botiquín, {n} se pone en pie y vuelve a la pelea.": "Nhờ hộp cứu thương, {n} đứng dậy và quay lại trận đánh.",
+ "Han rematado a {n} en el suelo. Es una baja de los tuyos.": "{n} đã bị kết liễu khi đang nằm trên đất. Bạn mất một người của mình.",
+ "Los tuyos reciben en los tiroteos": "Người của bạn cũng trúng đạn trong các trận đấu súng",
+ "Tus guardaespaldas y los de tu banda también pueden recibir disparos de los enemigos: a veces van a por ellos en lugar de a por ti, más si están más cerca. Pierden salud y, sin salud, caen noqueados un rato; se levantan solos con poca salud, o al momento si les curas con un botiquín. Con noqueados, que es lo de serie, nunca mueren por esto; con realista, si les vuelven a dar en el suelo, mueren y es una baja de tu banda; con no, como antes: los enemigos solo te disparan a ti.": "Vệ sĩ và thành viên băng của bạn cũng có thể bị kẻ địch bắn: đôi khi chúng nhắm vào họ thay vì bạn, nhất là khi họ ở gần hơn. Họ mất máu và, khi hết máu, bị hạ gục một lúc; họ tự đứng dậy với ít máu, hoặc đứng dậy ngay nếu bạn chữa cho họ bằng hộp cứu thương. Với bị hạ gục, mặc định, họ không bao giờ chết vì việc này; với thực tế, nếu họ lại trúng đạn khi đang nằm trên đất, họ sẽ chết và băng của bạn mất một người; với không, như trước đây: kẻ địch chỉ bắn bạn.",
+ "noqueados": "bị hạ gục",
+ "{n} se levanta del suelo, con dolor, y vuelve contigo.": "{n} đứng dậy khỏi mặt đất, đau đớn, và quay lại bên bạn.",
+ "{n} se lleva un tiro y aguanta como puede.": "{n} trúng một phát đạn và cố gắng chịu đựng.",
+ "¡Le han dado a {n}! Le cuesta seguir en pie.": "{n} trúng đạn rồi! Khó mà đứng vững.",
+ "¡{n} cae! Se queda en el suelo, fuera de combate. Se levantará en un rato, o antes con un botiquín.": "{n} ngã xuống! Nằm trên đất, mất khả năng chiến đấu. Một lúc nữa sẽ đứng dậy, hoặc sớm hơn nếu có hộp cứu thương.",
+ "Este local es de {n}: se lo regalaste para su sueño": "Nơi này thuộc về {n}: bạn đã tặng để thực hiện ước mơ",
+ "Lo lleva a su manera y lo que da es suyo. No está en venta ni se le puede quitar.": "Người đó điều hành theo cách riêng và tiền làm ra là của người đó. Không bán và không ai lấy được.",
+ "Este negocio es de {n}: se lo regalaste para su sueño. No está en venta": "Cơ sở kinh doanh này thuộc về {n}: bạn đã tặng để thực hiện ước mơ. Không bán",
+ "Lo lleva a su manera y lo que da es suyo, no tuyo. Puedes entrar como cliente.": "Người đó điều hành theo cách riêng và tiền làm ra là của người đó, không phải của bạn. Bạn có thể vào như một khách hàng."
+}

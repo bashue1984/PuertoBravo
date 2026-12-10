@@ -12,6 +12,7 @@ import pytest
 from juego import catalogo_sonidos, justicia as J, menus_justicia as MJ, menus_juego, mundo as M, rutas, sintesis
 from juego.entidades import Jugador
 from juego.menus import Dialogo, Menu
+from ayudas.menus import cambiar_opcion
 
 NUEVOS = ("carcel_ambiente", "cancela_prision", "mazo_juez", "sala_juicio", "timbre_carcel", "patio_carcel", "comedor_carcel", "taller_carcel",
           "locutorio", "alarma_fuga", "tunel_fuga")
@@ -593,7 +594,7 @@ def test_los_datos_y_los_mods(robot):
     d = M.cargar_datos()
     assert d["presos"] and d["abogados"] and d["juzgados"][0]["lugar"] == "ayuntamiento"
     assert J.preso_def("abuelo")["conoce"] == "dani" and len(J.CARGOS) == len(J.TIPOS_CARGO)
-    assert any(l["id"] == "mf_prision" for l in M.cargar_datos()["lugares"]) if "lugares" in d else True
+    assert any(l["id"] == "mf_prision" for m in d["mapas"] for l in m["lugares"])
     J.configurar({})
     assert J.ABOGADOS and J.JUECES and J.CARGOS["armas"]["dias"] > 0, "sin datos, lo de serie"
     M.cargar_datos()
@@ -625,11 +626,11 @@ def test_teclas_en_la_ayuda(robot):
     from juego import ayuda
     assert ayuda.TECLAS_JUSTICIA
     menus_juego.ayuda_teclas(robot.app, "todo")
-    assert any(o.texto.startswith("En el juicio y en las escenas de la cárcel") for o in robot.app.pila[-1].opciones)
+    assert any(t.startswith("En el juicio y en las escenas de la cárcel") for t in robot.textos_arbol())
 
 
-def test_la_opcion_esta_en_opciones_y_viene_apagada():
+def test_la_opcion_esta_en_opciones_y_viene_apagada(robot):
     from juego import config
     assert config.POR_DEFECTO["justicia_carcel"] is False
-    fuente = open(menus_juego.__file__, encoding="utf-8").read()
-    assert 'si_no("justicia_carcel", tr("El juicio y la cárcel")' in fuente
+    r = cambiar_opcion(robot, "justicia_carcel")
+    assert r.texto_antes.startswith("El juicio y la cárcel") and r.antes is False and r.despues is True

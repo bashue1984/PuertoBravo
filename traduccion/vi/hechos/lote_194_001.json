@@ -1,0 +1,11 @@
+{
+ "Falta el instalador de la versión preparada. No se instala.": "Thiếu trình cài đặt của phiên bản đã chuẩn bị. Sẽ không cài đặt.",
+ "La actualización preparada contiene un archivo no permitido. No se instala.": "Bản cập nhật đã chuẩn bị chứa một tệp không được phép. Sẽ không cài đặt.",
+ "La actualización preparada contiene una ruta enlazada. No se instala.": "Bản cập nhật đã chuẩn bị chứa một đường dẫn liên kết. Sẽ không cài đặt.",
+ "La actualización preparada ha cambiado. No se instala.": "Bản cập nhật đã chuẩn bị đã bị thay đổi. Sẽ không cài đặt.",
+ "La preparación no pertenece a esta actualización. No se instala.": "Phần chuẩn bị này không thuộc về bản cập nhật này. Sẽ không cài đặt.",
+ ": sigue en curso. No hace falta volver a descargar.": ": vẫn đang thực hiện. Không cần tải lại.",
+ "Comprobando la actualización preparada": "Đang kiểm tra bản cập nhật đã chuẩn bị",
+ "No se pudo comprobar la actualización preparada. No se instala.": "Không thể kiểm tra bản cập nhật đã chuẩn bị. Sẽ không cài đặt.",
+ "Ya hay una versión preparada. Instálala desde Actualizaciones antes de descargar otra.": "Đã có một phiên bản được chuẩn bị sẵn. Hãy cài đặt nó trong Cập nhật trước khi tải bản khác."
+}

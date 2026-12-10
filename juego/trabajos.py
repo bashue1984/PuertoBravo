@@ -19,13 +19,25 @@ def _resto(t):
     """Segundos que quedan, para calcular la propina. Sin límite, o ya pasado, cero."""
     return max(0, t.get("limite") or 0)
 
+MIN_DESTINO = 60.0          # metros, como poco, entre donde estás y el sitio de un encargo
+
+
 class Trabajos:
     def _destino_azar(self, minimo=150, maximo=650, excluir=None, sin_tipos=()):
         x, y = self.pos()
         mias = set(self.j.propiedades)                           # nadie pide una pizza desde una casa tuya donde no vive nadie
         todos = [l for l in self.mundo.lugares.values() if l.tipo not in ("salida", "muelle", "embarcadero") + tuple(sin_tipos) and "xy" not in l.d and l.id not in mias]
         ops = [l for l in todos if minimo <= math.hypot(l.x - x, l.y - y) <= maximo and l is not excluir]
-        return random.choice(ops or todos or list(self.mundo.lugares.values()))
+        lejos = [l for l in todos or list(self.mundo.lugares.values()) if math.hypot(l.x - x, l.y - y) >= MIN_DESTINO and l is not excluir]
+        return random.choice(ops or lejos or todos or list(self.mundo.lugares.values()))
+
+    def hay_destinos(self):
+        """Si en este mapa hay algún sitio lo bastante lejos para un encargo (issue 112: en un mirador con un solo lugar,
+        el cliente subía y bajaba en el mismo sitio cada fotograma y se cobraban cientos de carreras en segundos)."""
+        x, y = self.pos()
+        mias = set(self.j.propiedades)
+        return any(math.hypot(l.x - x, l.y - y) >= MIN_DESTINO for l in self.mundo.lugares.values()
+                   if l.tipo not in ("salida", "muelle", "embarcadero") and "xy" not in l.d and l.id not in mias)
 
     def _dist(self, l):
         """Distancia al lugar, o infinito si está en otro mapa."""
@@ -36,20 +48,17 @@ class Trabajos:
 
     def _parado_en(self, l, radio=18):
         v = self.j.veh
-        from . import air_services
         if air_services.role(v) == air_services.MEDICAL and (getattr(v, "alt", 0) > 1 or getattr(v, "fase", "tierra") != "tierra"):
             return False
         return self._dist(l) <= radio and (v is None or abs(v.vel) < 2.5)
 
     def terminar_trabajo(self, texto):
-        from . import trucos_trabajos
         trucos_trabajos.cancelar(self)
         if not self.trabajo:
             return
         t = self.trabajo
         self.trabajo = None
         if t.get("tipo") == "carrera":
-            from . import trucos_juegos
             practica = trucos_juegos.resultado(self, "carrera_" + t["def"]["id"], False, t.get("tr_coste_practica", 0))
             if practica:
                 texto = practica
@@ -104,7 +113,7 @@ class Trabajos:
             return False
         if j.veh:
             self.salir_vehiculo(forzado=True)
-        clave = tr("L:") + l.id
+        clave = "L:" + l.id
         v = self.plazas_activas.get(clave)
         if v is None or v.muerto or v not in self.vehiculos or v.modelo.get("id") != m["id"]:
             x, y, d = self.mundo.plaza_junto_a(l)
@@ -123,7 +132,6 @@ class Trabajos:
     def alternar_trabajo(self):
         j = self.j
         v = j.veh
-        from . import air_services
         if air_services.role(v) == air_services.MEDICAL and air_services._networked(self):
             self.decir(tr("El servicio médico aéreo está disponible en partidas locales."), True)
             return
@@ -155,6 +163,9 @@ class Trabajos:
         if tipo == "ambulancia" and not any(l.tipo == "hospital" for l in self.mundo.lugares.values()):
             self.decir(tr("Aquí no hay hospital al que llevar a los heridos."), True)
             return
+        if tipo not in ("mensajeria", "camion") and not self.hay_destinos():
+            self.decir(tr("Aquí no hay calles con clientes: lleva el vehículo a la ciudad para trabajar."), True)
+            return
         if self.trabajo:
             self.terminar_trabajo(None)
         self.trabajo = {"tipo": tipo, "veh": v, "hechas": 0, "ganado": 0, "limite": None}
@@ -164,6 +175,9 @@ class Trabajos:
     def _servicio_nuevo(self):
         t = self.trabajo
         tipo = t["tipo"]
+        if tipo not in ("mensajeria", "camion") and not self.hay_destinos():
+            self.terminar_trabajo(tr("Aquí no hay calles con clientes: se acaba el servicio."))
+            return None
         if tipo == "taxi":
             l = self._destino_azar(80, 350)
             t.update(fase="recoger", lugar=l, limite=None, texto=tr('Taxi: recoge al cliente en {nombre}.').format(nombre=(l.nombre)))
@@ -217,7 +231,6 @@ class Trabajos:
             mo = random.choice(["utilitario", "sedan", "furgoneta", "deportivo"])
             o = self.crear_vehiculo(mo, x, y, d, "aparcado", None, "grua")
             o.cerrado = True
-            from . import menus_taller, talleres
             averias = [a for a in talleres.AVERIAS if a["clase"] in ("pequena", "grande")]
             if menus_taller.grua_averias(self) and averias and random.random() * 100 < menus_taller.MM.grua_averia_pct(self):   # de guardia, de noche, más averías (1.8.4)
                 a = random.choice(averias)                       # un coche averiado en la carretera (issue 72): arreglarlo allí o remolcarlo
@@ -243,7 +256,7 @@ class Trabajos:
             l = random.choice(ops or list(m.lugares.values()))
             saltos = self.saltos_por_tierra(self.mundo.id, m.id) or 1
             camino = tr("es la localidad vecina") if saltos == 1 else tr('hay que cruzar {v} {v2} por el camino').format(v=(saltos - 1), v2=(tr('localidad') if saltos == 2 else tr('localidades')))
-            t.update(lugar=l, limite=None, texto=tr('Transporte: lleva la carga a {nombre}, en {nombre2}, sin bajarte del camión.').format(nombre=(l.nombre), nombre2=(m.nombre)))
+            t.update(lugar=l, limite=None, saltos=saltos, texto=tr('Transporte: lleva la carga a {nombre}, en {nombre2}, sin bajarte del camión.').format(nombre=(l.nombre), nombre2=(m.nombre)))
             self.gps_a_lugar(l, auto=True, callar=True)
             if not t.get("explicado"):                           # la primera vez de cada turno, cómo va esto de principio a fin
                 t["explicado"] = True
@@ -307,8 +320,9 @@ class Trabajos:
         """La X en una ambulancia: despliega la camilla y, con el herido encima, la recoge (1.8.3). Fuera del trabajo,
         o con la opción apagada, solo la sacas y la guardas."""
         from .foro_183c import AJ as F
+        from .vehiculos_calle import AJ as VCA
         v = self.j.veh
-        if abs(v.vel) > F("camilla_vel"):
+        if abs(v.vel) > F("camilla_vel") * self.x_margen()[1]:        # con el margen de Opciones (1.8.5, issue 100)
             self.app.son("error")
             return self.decir(tr("Para la ambulancia para sacar la camilla."), True)
         t = self.trabajo
@@ -331,8 +345,15 @@ class Trabajos:
                 self.decir(F.frase("frases_camilla_entregado"), True)
                 self._amb_entregado()
             return None
-        if not self._parado_en(t["lugar"]):
+        l = t["lugar"]
+        if not self.x_parado_en(l, VCA("camilla_radio"), vel=1e9):     # la velocidad ya se ha mirado arriba
             self.app.son("error")
+            guia = ""
+            if l.mapa == self.mundo.id:                         # dónde está el herido, o urgencias, si la guía está puesta
+                guia = (self.x_guia("frases_guia_herido", l.x, l.y) if t["fase"] == "recoger"
+                        else self.x_guia("frases_guia_urgencias", l.x, l.y, lugar=l.nombre))
+            if guia:
+                return self.decir(guia, True)
             return self.decir(tr("Aquí no hay ningún herido. {texto}").format(texto=t.get("texto", "")) if t["fase"] == "recoger"
                               else tr("Aún no estás en urgencias. {texto}").format(texto=t.get("texto", "")), True)
         t["camilla"], t["t_camilla"] = "fuera", F("camilla_segundos")      # ya estás con él: con la camilla fuera no se lo lleva otra ambulancia
@@ -380,7 +401,6 @@ class Trabajos:
         t = self.trabajo
         if not t:
             return
-        from . import air_services
         if t.get("tipo") == "ambulancia" and air_services.role(t.get("veh")) == air_services.MEDICAL and air_services._networked(self):
             self.terminar_trabajo(tr("El servicio médico aéreo termina al conectarte; está disponible en partidas locales."))
             return
@@ -408,6 +428,9 @@ class Trabajos:
                 self.pas_trabajo(t.get("veh") or j.veh, "taxi")          # el cliente sube por detrás, a la derecha (pasajeros.py)
                 dest = self._destino_azar(200, 700, l)
                 d = math.hypot(dest.x - l.x, dest.y - l.y)
+                if d < MIN_DESTINO or dest.mapa != self.mundo.id:
+                    self.terminar_trabajo(tr("Aquí no hay a dónde llevar al cliente: lleva el taxi a la ciudad para trabajar."))
+                    return
                 t.update(fase="llevar", lugar=dest, limite=35 + d / 7.0, dist=d, texto=tr('Taxi: lleva al cliente a {nombre}.').format(nombre=(dest.nombre)))
                 self.decir(tr('El cliente sube. Quiere ir a {nombre}.').format(nombre=(dest.nombre)))
                 self.gps_a_lugar(dest, auto=True)
@@ -425,6 +448,7 @@ class Trabajos:
         elif tipo == "ambulancia" and self.cfg["ambulancia_camilla"]:
             # La camilla, con la X (1.8.3): al llegar se pide, se despliega, suben (o bajan) al herido y se recoge
             from .foro_183c import AJ as F
+            from .vehiculos_calle import AJ as VCA
             l = t["lugar"]
             cam = t.get("camilla")
             if cam == "fuera":
@@ -436,7 +460,7 @@ class Trabajos:
             elif cam is None and _agotado(t):
                 self.decir(tr("Has llegado tarde. Otra ambulancia se ha hecho cargo."))
                 self._servicio_nuevo()
-            elif cam is None and self._parado_en(l) and not t.get("pedida"):
+            elif cam is None and self.x_parado_en(l, VCA("camilla_radio")) and not t.get("pedida"):     # con el margen de la X (1.8.5)
                 t["pedida"] = True
                 self.decir(F.frase("frases_camilla_pide" if t["fase"] == "recoger" else "frases_camilla_pide_hospital"))
         elif tipo == "ambulancia":
@@ -491,7 +515,8 @@ class Trabajos:
             l = t["lugar"]
             if self._parado_en(l):
                 self.son("puerta_coche")
-                self._cobrar(random.randint(350, 600), tr('Carga entregada en {nombre}').format(nombre=(l.nombre)))
+                self._cobrar(int(random.randint(int(self.precio("paga_camion_min", 300)), int(self.precio("paga_camion_max", 450))) * (1 + 0.35 * (int(t.get("saltos", 1)) - 1))),
+                             tr('Carga entregada en {nombre}').format(nombre=(l.nombre)))      # más lejos, más paga (tarifas, 1.8.5)
                 self._servicio_nuevo()
         elif tipo == "bomberos" and self.cfg["bomberos_manguera"]:
             # El fuego sigue hasta que lo apagas tú con la manguera, la X: antes bastaba con pararse al lado (foro, 1.8.3)
@@ -534,18 +559,16 @@ class Trabajos:
         elif tipo == "grua":
             l = t["lugar"]
             if t["fase"] == "averia":                            # el coche averiado de la carretera (menus_taller.py, issue 72)
-                if self._parado_en(l, 16):
+                if self.x_parado_en(l, 16):                          # con el margen de la X (1.8.5, issue 100)
                     if not t.get("abierto") and self.app.pila and self.app.pila[-1] is self:
                         t["abierto"] = True
-                        from . import menus_taller
                         menus_taller.menu_auxilio(self, t)
                 else:
                     t["abierto"] = False
             elif t["fase"] == "remolcar":
                 if self._parado_en(l):
-                    from . import menus_taller
                     menus_taller.remolque_entregado(self, t)
-            elif t["fase"] == "recoger" and self._parado_en(l, 16):
+            elif t["fase"] == "recoger" and self.x_parado_en(l, 16):
                 o = t.get("objetivo")
                 if o is not None and not o.muerto:
                     self.quitar_vehiculo(o)
@@ -581,7 +604,6 @@ class Trabajos:
                     propina = self.precio("propina_reparto", 60)
                     self.dar_dinero(propina, tr("Propina por completar el reparto"))
                     self.terminar_trabajo(tr('Reparto terminado. Has ganado {v} euros.').format(v=(t['ganado'] + propina)))
-                    from . import trucos_trabajos
                     trucos_trabajos.completado(self, "pizza", {"veh": j.veh})
                 else:
                     self._pizza_siguiente()
@@ -604,12 +626,10 @@ class Trabajos:
                         j.stats["carreras"].append(c["id"])
                     self.trabajo = None
                     self.cancelar_gps()
-                    from . import trucos_juegos
                     trucos_juegos.resultado(self, "carrera_" + c["id"], True)
                     self.app.son("mision_ok")
                     self.decir(tr('¡Meta! Has terminado {nombre} en {int} segundos.').format(nombre=(c['nombre']), int=(int(tiempo))))
                     self.dar_dinero(premio, tr("Premio"))
-                    from . import trucos_trabajos
                     trucos_trabajos.completado(self, "carrera", {"id": c["id"], "veh": j.veh})
                 else:
                     self._carrera_punto()
@@ -619,12 +639,12 @@ class Trabajos:
             self.limpieza_paso(dt)                               # la basura del agua, pieza a pieza (limpieza.py)
 
 
-def _pl():
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
+from . import air_services
+from . import trucos_trabajos
+from . import trucos_juegos
+from . import menus_taller
+from . import talleres
 
 
 if _pl():

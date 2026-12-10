@@ -11,6 +11,12 @@ import uuid
 from .i18n import tr
 from .entidades import Objeto
 from . import necesidades_npc as N
+from . import sucesion_laboral
+from . import mochila
+from . import herencia_personaje
+from . import justicia_npc
+from . import trucos_robo
+from . import equipo_especial
 
 ANIO = 365.0
 AGONIA_MINUTOS = 5.0
@@ -74,7 +80,6 @@ def cuerpo(p, q=None):
     if isinstance(q, dict):
         return q.get("cuerpo", q)
     if getattr(q, "tag", None) == "sucesion_laboral":
-        from . import sucesion_laboral
         r = sucesion_laboral.registro_actor(p, q)
         if r is not None:
             datos = r.setdefault("cuerpo", {})
@@ -113,7 +118,6 @@ def canonico(p, c):
             b = r.get("cuerpo", {})
             if b.get("id") == c["id"]:
                 return b
-    from . import sucesion_laboral
     for r, b in sucesion_laboral.cuerpos_guardados(p):
         if b.get("id") == c["id"]:
             return b
@@ -173,7 +177,6 @@ def _registros(p):
         if ident and ident not in vistos and not c.get("desaparecido"):
             vistos.add(ident)
             yield por_id.get(ident), c, r
-    from . import sucesion_laboral
     for r, c in sucesion_laboral.cuerpos_guardados(p, crear=True):
         if c["id"] not in vistos and not r.get("desaparecido") and not c.get("desaparecido"):
             vistos.add(c["id"])
@@ -318,7 +321,6 @@ def _botin(p, q, c):
         o = Objeto("dinero", tr("Dinero en el suelo"), q.x, q.y)
         o.valor = dinero
         p.objetos.append(o)
-    from . import mochila
     for item in objetos:
         ident = item.get("id") if isinstance(item, dict) else item
         if ident in mochila.CATALOGO:
@@ -479,7 +481,6 @@ def _agonia(p, q, c, r, minutos, jugador):
     c["muerto"], c["causa_muerte"] = True, a.get("causa", "vejez")
     if r is not None:
         if q is None:
-            from . import sucesion_laboral
             sucesion_laboral.baja_guardada(p, r, c, causa_jugador, c.get("enfermedad", {}).get("autor"))
             _guardar_botin(p, c, r=r)
         r["muerto"] = True
@@ -554,7 +555,6 @@ def procesar_muerte(p):
         return False
     if p.transicion or not p.app.pila or p.app.pila[-1] is not p:
         return False
-    from . import herencia_personaje
     herencia_personaje.muerte_natural(p)
     return True
 
@@ -630,13 +630,11 @@ def provocar_brote(p, autor=None, *, criminal=False, instantanea=False):
         else:
             autor.plaga_criminal = True
             autor.plaga_denunciada = bool(testigos_brote(p, autor))
-            from . import justicia_npc
             justicia_npc.registrar(p, autor, p.j, puntos=5, tipo="plaga", testigo=autor.plaga_denunciada,
                                    evento="brote:%s:%s:%s" % (e["brote"]["autor"], p.dia, p.t), justificable=False)
     for q, c, r in list(_registros(p)):
         if instantanea or random.random() < .4:
             if c is e["jugador"] and criminal and autor is not None:
-                from . import trucos_robo
                 trucos_robo.al_atacar(p, autor)
             infectar(p, None if c is e["jugador"] else c, grave=random.random() < .2, origen=origen,
                      causa_jugador=e["brote"]["causa_jugador"], autor=e["brote"]["autor"])
@@ -649,7 +647,6 @@ def provocar_brote(p, autor=None, *, criminal=False, instantanea=False):
 
 
 def testigos_brote(p, autor=None):
-    from . import trucos_robo, equipo_especial
     def posicion(q):
         if q is None:
             return (*p.pos(), p.vuelo_alt())

@@ -6,6 +6,9 @@ import uuid
 from .entidades import Persona
 from .i18n import tr
 from . import necesidades_npc as N, realismo_vehiculos as RV
+from . import voces_dialogo
+from . import vozgen
+from . import sistemas
 
 
 def local(p):
@@ -93,13 +96,11 @@ def _capturar(p, c):
     p.cancelar_gps()
     gps(p)
     p.decir(tr("Puedes devolver este mismo vehículo al lugar que te encargó la misión. Llévalo vivo y sin fuego, detente junto a la puerta y pulsa Intro para entregarlo. Todavía no has cobrado."))
-    from . import voces_dialogo
     clave, lineas = dialogo(p, p.mision, c)
     voces_dialogo.preparar(p, clave, lineas)
 
 
 def dialogo(p, ms, c):
-    from . import vozgen
     lugar = p.lugares[c["lugar"]]
     nombres = [nombre for paso in ms["def"]["pasos"][:ms["paso"]]
                if paso["tipo"] == "dialogo" for nombre, _ in paso["lineas"]
@@ -195,14 +196,12 @@ def interactuar(p):
     p.decir(tr("No era lo que te había pedido, pero es mejor. Me quedo con este vehículo; la recompensa de la misión incluirá la entrega y los enemigos de su tripulación que hayas eliminado."))
     p._paso_hecho()
     if humor:
-        from . import voces_dialogo
         clave, lineas = dialogo(p, ms, c)
         p.app.abrir(voces_dialogo.crear(p, clave, lineas))
     return True
 
 
 def completo(v):
-    from . import sistemas
     modelo = getattr(v, "_truco_modelo", None) or v.modelo
     mejoras = {k: m for k, m in sistemas.MEJORAS.items()
                if not modelo.get("vuela") or m.get("aeronaves")}

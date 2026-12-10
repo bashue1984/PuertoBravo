@@ -8,6 +8,7 @@ una Escena (ciudad_viva.py): Intro adelanta, N repite, Tabulador dice el momento
 juegos de la consola tienen sus teclas (ayuda.TECLAS_CONSOLA). La lógica está en vida_protagonista.py.
 """
 from .i18n import tr
+from .formato import euros as _euros
 import random
 
 import pygame
@@ -16,12 +17,16 @@ from . import vida_protagonista as V
 from .ciudad_viva import Escena
 from .menus import EntradaTexto, Menu, Opcion
 from .vida_protagonista import AJ
+from . import trucos_juegos
+from . import menus_vida as mv
+from . import estadio
+from . import menus_estadio
+from . import ayuda as A
+from . import mascotas as M
+from . import encuentros
+from . import genero
 
 INTRO = (pygame.K_RETURN, pygame.K_KP_ENTER)
-
-
-def _euros(n):
-    return tr("{n} euros").format(n=int(n))
 
 
 def _efecto_txt(cosa):
@@ -379,6 +384,7 @@ def bano(p, interior):
     """El baño: la ducha de siempre, afeitarte, depilarte, las uñas y el maquillaje, mirarte al espejo y la báscula."""
     app = p.app
     ops = [Opcion(tr("Ducharte"), lambda: (app.cerrar(m), interior._ducha()), ayuda=tr("Te deja limpio, como siempre. Con bañera, sube más el ánimo."))]
+    ops += p.sis.bano.opcion_casa(Opcion)                        # ir al baño, con la vida realista (bano.py, issue 114)
     if p.vp_aspecto_activo() and p.vp_puede_barba():
         ops.append(Opcion(tr("Afeitarte"), lambda: app.decir(p.vp_afeitarse(), True), ayuda=tr("Gratis. La barba deja de estar descuidada; si llevas una barba arreglada, te la recortas.")))
     if p.vp_aspecto_activo() and any(V.cuidados_de(t, "casa") for t in V.TIPOS_CUIDADO):
@@ -510,7 +516,6 @@ def concurso(p, cn, pers, sofa):
         p.j.stats["concursos"] = p.j.stats.get("concursos", 0) + 1
         _animo_tele(p, "concurso", AJ("concurso_animo") * max(1, marcador["bien"]), sofa)
         partes = [AJ.frase("frases_concurso_final", n=marcador["bien"], total=len(preguntas))]
-        from . import trucos_juegos
         practica = trucos_juegos.resultado(p, "concurso_tele", marcador["bien"] == len(preguntas))
         if practica:
             partes.append(practica)
@@ -543,7 +548,6 @@ def concurso(p, cn, pers, sofa):
 
 
 def futbol(p, l, cn, pers):
-    from . import estadio
     app = p.app
     if not estadio.activo(p):
         app.decir(tr("El estadio y el Atlético Bravo están apagados en Opciones: en este canal solo ponen programas de tertulia."), True)
@@ -562,7 +566,6 @@ def futbol(p, l, cn, pers):
     if espera > 0:
         p.son("pasan_horas", cat="interfaz")
         p.pasar_horas(espera / 60.0)
-    from . import menus_estadio
     compania = [{"tipo": "pareja", "nombre": pers["nombre"], "pid": pers["id"]}] if pers is not None else []
     return menus_estadio.partido(p, l, k, a, b, compania=compania, radio=True, tele=True)
 
@@ -673,7 +676,6 @@ class _JuegoConsola:
             self.app.decir(self.jg["nombre"] + ". " + self.instrucciones() + " " + tr("F1 repite las teclas; Escape sale."), True)
 
     def ayuda(self):
-        from . import ayuda as A
         md = getattr(self.app, "mando", None)
         if md is not None:                                       # con mando, cada tecla dicha con su botón (1.8.4)
             return md.lineas_teclas(A.TECLAS_CONSOLA, __import__("juego.mando", fromlist=["x"]).PANTALLA)
@@ -686,7 +688,6 @@ class _JuegoConsola:
         p, d = self.p, self.p.vp()
         rec = int(V._num(d["records"].get(self.jg["id"]), 0))
         partes = [tr("Fin de la partida: {n} puntos.").format(n=self.puntos)]
-        from . import trucos_juegos
         gana = False if salir or getattr(self, "vidas", 1) <= 0 else None
         practica = trucos_juegos.resultado(p, "consola_" + self.jg["id"], gana)
         if practica:
@@ -954,12 +955,12 @@ def menu_red(p):
         mb = Menu(app, p.masc_aviso_txt(), ops_b)
         app.abrir(mb)
 
-    from . import mascotas as M
     ops = []
     if p.masc()["aviso"] and M.activo(p):
         ops.append(Opcion(lambda: p.masc_opcion_txt() if p.masc()["aviso"] else tr("Se busca: ya no hace falta"), se_busca,
                           ayuda=tr("Alguien ha perdido su mascota y pide ayuda. Si la encuentras y se la llevas, hay recompensa.")))
     ops += [Opcion(tr("Leer lo último"), leer, ayuda=tr("Cotilleos, pistas de lo que pasa hoy y lo que se dice de lo que has hecho.")),
+            *p.sis.muelle.opcion_menu(Opcion),                   # lo que publican los tuyos (muelle_gente.py, foro 979)
            Opcion(tr("Publicar"), publicar, ayuda=tr("Lo que cuentes sube o baja tu fama y tu prestigio. Presumir de un delito te puede traer a la policía.")),
            Opcion(lambda: tr("Tus seguidores: {n}. Publicaciones: {m}").format(n=int(d["red"]["seguidores"]), m=p.j.stats.get("publicaciones", 0)),
                   ayuda=tr("Suben con lo que publicas y con tu fama en la calle."))]
@@ -1076,7 +1077,6 @@ def chat(p, pf):
             return
         app.cerrar(m)
         app.decir(frase, True)
-        from . import encuentros
         encuentros.menu_quedar(p, pers)
     ops = [Opcion(tr("Preguntarle por su vida"), escribir("pregunta"), ayuda=tr("A la gente habladora y a la tímida le gusta que le pregunten.")),
            Opcion(tr("Hacerle una broma"), escribir("broma"), ayuda=tr("A la gente habladora y a la chula le hace gracia.")),
@@ -1188,8 +1188,6 @@ def menu_protagonistas(p):
             app.decir(motivo, True)
             return
         usados = {p.j.personaje} | {(o.get("jugador") or {}).get("personaje") for o in p.vp_otros}
-        from . import genero
-        from . import menus_vida as mv
 
         def creada(ident, g=None):
             o, texto = p.vp_crear(ident, g)
@@ -1259,7 +1257,6 @@ def retocar(p, o=None, al_acabar=None):
     """Cambiar a un protagonista propio lo que el creador deja cambiar en una vida empezada (1.8.3): nombre, apellido,
     pronunciación y voz. o=None, el que llevas ahora."""
     app = p.app
-    from . import menus_vida as mv
     n = p.vp_nombre_otro(o) if o is not None else f"{p.j.nombre} {p.j.apellido}".strip()
 
     def hecho(pj):

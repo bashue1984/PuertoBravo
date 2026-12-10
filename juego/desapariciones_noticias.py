@@ -12,6 +12,9 @@ from .i18n import tr
 from .menus import Menu, Opcion
 from .entidades import Persona, Objeto, Vehiculo
 from . import equipo_especial as E, justicia_npc as J, necesidades_npc as N, trucos_armas as A
+from . import misiones_seguimiento as S
+from . import retransmisiones
+from . import ciclo_vida as C
 
 MAX_EVENTOS = 80
 MAX_RECIBOS = 4096
@@ -43,14 +46,12 @@ def _presente(p, o):
                 and not N.oculto(p, o))
     if isinstance(o, Objeto):
         return any(o is q for q in p.objetos) and not getattr(o, 'recogido', False)
-    from . import misiones_seguimiento as S
     return S.valido(p, o)
 
 
 def _id(o):
     if isinstance(o, Persona):
         return E.fuente_id(o)
-    from . import misiones_seguimiento as S
     if isinstance(o, S.Objetivo):
         return 'seguimiento:' + o.movil['seguimiento_id']
     if not isinstance(getattr(o, '_desaparicion_id', None), str):
@@ -116,7 +117,6 @@ def registrar(p, objetivo, *, evidencia, recibo):
     d['eventos'] = (d['eventos'] + [e])[-MAX_EVENTOS:]
     d['total'] += 1
     d['con_testigos'] += int(e['prueba'])
-    from . import retransmisiones
     retransmisiones.emitir(p, e['texto'])
     return True
 
@@ -170,7 +170,6 @@ def confirmar_fundacion(p, escena):
 
 
 def _invitables(p):
-    from . import ciclo_vida as C
     return [q for q in N.actores(p) if isinstance(q, Persona) and N.humano(q)
             and not q.muerto and not getattr(q, 'desaparecido', False) and not N.oculto(p, q)
             and not q.hostil and J._despierto(p, q) and not J.sometido(p, q)

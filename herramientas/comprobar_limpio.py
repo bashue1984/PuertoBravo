@@ -121,8 +121,9 @@ def comprobar(raiz):
     for n in ("config.json", "tokenizer.json", "model.q8.gguf", "reparto.json", "LICENCIA.txt"):
         if not os.path.exists(os.path.join(data, "phonon", n)):
             problemas.append("Falta el generador de voces: " + os.path.join("data", "phonon", n))
-    if not hay("LICENCIA_Phonon_Gradium.txt"):
-        problemas.append("Falta LICENCIA_Phonon_Gradium.txt")
+    for n in ("LICENCIA_Phonon_Gradium.txt", "LICENSE.txt", "LICENCIAS.txt"):          # la del juego y las de terceros (issue 128)
+        if not hay(n):
+            problemas.append("Falta " + n)
     # cuántos sonidos tiene el juego lo dicen los de serie del código fuente: así no hay que tocar esto en cada versión
     def _sonidos(ruta):
         return {os.path.splitext(f)[0] for f in os.listdir(ruta) if f.lower().endswith((".flac", ".ogg", ".wav", ".mp3"))}

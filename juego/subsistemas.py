@@ -1,0 +1,111 @@
+"""Subsistemas y estados: cómo se añade una mecánica nueva desde la 1.8.5 (issue 102).
+
+La norma del proyecto, desde la 1.8.5:
+
+1. Ninguna mecánica nueva se añade como otra clase base de Partida (otro «mixin»). Cada una es un subsistema: un objeto
+   con su propio código y unos pocos métodos públicos, que vive en p.sis.<nombre>. La partida lo crea al empezar y él se
+   apunta a los eventos que le interesan (p.eventos, en eventos.py). Para hablar con otro, lo llama por p.sis.<nombre>.
+2. Lo que una mecánica guarda del jugador no se añade suelto a Jugador: va en un Estado, un objeto pequeño que vive en
+   j.<nombre> y sabe pasarse a la partida guardada y leerse de ella, también de las partidas antiguas.
+3. Ningún archivo de juego/ pasa de 2000 líneas; los que ya pasaban no crecen. Para partir uno, herramientas/partir_modulo.py.
+
+pruebas/test_arquitectura.py comprueba las tres cosas. Las mecánicas antiguas se pasan a este modelo cuando haya que
+tocarlas de todas formas; la primera fue la lotería (loteria.py y estado_loteria.py).
+
+Para añadir un subsistema:
+
+    from .subsistemas import Subsistema, registrar
+
+    @registrar
+    class MiCosa(Subsistema):
+        nombre = "mi_cosa"                      # se usa como p.sis.mi_cosa
+
+        def conectar(self, eventos):
+            eventos.escuchar("dia_nuevo", self._al_dia)
+
+        def _al_dia(self, dia):
+            ...                                 # self.p es la partida; self.j, el jugador de ahora
+
+y se añade el módulo a MODULOS, aquí abajo, para que la partida lo cargue.
+"""
+
+# Los módulos que traen subsistemas: la partida los importa al empezar, y cada uno se apunta con @registrar.
+MODULOS = ("loteria", "presente_pausa", "ventanillas", "desarme", "votar", "bano", "muelle_gente", "esquiva",
+           "joyas_puestas", "arsenal_banda", "taller_modelos", "ascensos", "avisos_juego", "apagones", "sedes_banda", "seguridad_privada",
+           "habilidades_mas", "mascotas_mas", "desgaste", "mercado_vivo", "negocios_vida", "mundo_abierto", "novatos", "banda_heridos", "ninera", "ropa_hijos")
+
+_CLASES = []
+
+
+def registrar(cls):
+    """Decorador: apunta la clase para que cada partida tenga uno de estos en p.sis."""
+    if not getattr(cls, "nombre", ""):
+        raise ValueError(f"{cls.__name__} necesita un nombre")
+    if any(c.nombre == cls.nombre and c is not cls for c in _CLASES):
+        raise ValueError(f"Ya hay un subsistema llamado {cls.nombre}")
+    if cls not in _CLASES:
+        _CLASES.append(cls)
+    return cls
+
+
+def clases():
+    import importlib
+    for m in MODULOS:
+        importlib.import_module("juego." + m)
+    return list(_CLASES)
+
+
+class Subsistema:
+    """Una mecánica del juego, con su código aparte de Partida."""
+    nombre = ""
+
+    def __init__(self, p):
+        self.p = p
+
+    @property
+    def j(self):
+        return self.p.j                          # siempre el de ahora: al cambiar de protagonista, la partida cambia de jugador
+
+    def conectar(self, eventos):
+        """Apúntate aquí a los eventos que te interesan."""
+
+
+class Sistemas:
+    """p.sis: los subsistemas de una partida, por su nombre."""
+
+    def __init__(self, p, eventos):
+        self._todos = []
+        for cls in clases():
+            s = cls(p)
+            setattr(self, cls.nombre, s)
+            self._todos.append(s)
+            s.conectar(eventos)
+
+    def __iter__(self):
+        return iter(self._todos)
+
+
+class Estado:
+    """Lo que una mecánica guarda del jugador, en j.<nombre>.
+
+    CAMPOS dice cada atributo con su clave en la partida guardada y su valor de una partida nueva. En el archivo se guarda
+    con esas mismas claves, sueltas dentro de "jugador", como antes de la 1.8.5: así las partidas y los personajes de los
+    servidores se leen igual con cualquier versión del juego."""
+    CAMPOS = ()                                  # ((atributo, clave en el guardado, valor inicial), ...)
+
+    def __init__(self):
+        import copy
+        for atributo, _, inicial in self.CAMPOS:
+            setattr(self, atributo, copy.deepcopy(inicial))
+
+    def a_dict(self):
+        return {clave: getattr(self, atributo) for atributo, clave, _ in self.CAMPOS}
+
+    def de_dict(self, d):
+        """Lee lo suyo de la partida guardada; lo que no esté, se queda como en una partida nueva."""
+        for atributo, clave, _ in self.CAMPOS:
+            if clave in d:
+                setattr(self, atributo, d[clave])
+
+    def claves(self):
+        return [clave for _, clave, _ in self.CAMPOS]

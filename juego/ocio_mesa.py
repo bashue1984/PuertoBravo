@@ -20,6 +20,7 @@ import random
 from .ajustes import Ajustes
 from . import mesa_reglas as R
 from . import parchis as PA
+from .menus import Menu, Opcion, SALIDAS
 
 AJ = Ajustes("ocio_mesa", {
     "brisca_cartas": 3, "tute_cartas": 8, "mus_tantos": 40, "mus_envite": 2, "mus_simulaciones": 40,
@@ -187,7 +188,6 @@ def euros(n):
 # ===================================================================== en los lugares y en casa
 def con_mesa(p, l, menu):
     """Añade al menú de un bar, una taberna o un casino los juegos de mesa, el karaoke y el tablón de los torneos."""
-    from .menus import SALIDAS
     if not opciones_lugar(p, l):
         return
     fuente = menu._fuente
@@ -203,7 +203,6 @@ def con_mesa(p, l, menu):
 
 
 def opciones_lugar(p, l):
-    from .menus import Opcion
     from . import karaoke, torneos
     ops = []
     for g in juegos_en(p, l):
@@ -216,7 +215,6 @@ def opciones_lugar(p, l):
 
 def opciones_casa(p, l):
     """En el menú de tu casa: echar una partida con quien está en casa (tu pareja, tus hijos) o con un amigo que llamas."""
-    from .menus import Opcion
     juegos = juegos_casa(p)
     if not juegos:
         return []
@@ -246,7 +244,6 @@ def candidatos_casa(p, l):
 
 
 def menu_casa(p, l):
-    from .menus import Menu, Opcion
     app = p.app
 
     def ops():
@@ -265,7 +262,6 @@ def menu_casa(p, l):
 # ===================================================================== antes de jugar
 def menu_preparar(p, l, g, en_casa=False, al_terminar=None, rivales=None, torneo=None):
     """Contra quién, cuántos jugáis, cuánto os jugáis y las reglas. Con rivales fijos (un torneo), solo empezar."""
-    from .menus import Menu, Opcion
     from . import ocio
     app = p.app
     ident = g["id"]
@@ -489,7 +485,6 @@ def terminar(p, ctx, resultado, texto=""):
 
 
 def confirmar_abandono(p, al_si):
-    from .menus import Menu, Opcion
     app = p.app
     m = Menu(app, tr("¿Dejar la partida a medias? Cuenta como perdida"), [
         Opcion(tr("No, seguir jugando"), lambda: app.cerrar(m)),
@@ -510,7 +505,6 @@ def _nombres(p, ctx, n):
 
 
 def jugar_bazas(p, ctx, rng=None):
-    from .menus import Menu, Opcion
     app = p.app
     ident = ctx["juego"]
     n = 4 if ident == "brisca" and len(ctx["rivales"]) >= 3 else 2
@@ -691,7 +685,6 @@ def jugar_bazas(p, ctx, rng=None):
 
 # ===================================================================== mus
 def jugar_mus(p, ctx, rng=None):
-    from .menus import Menu, Opcion
     app = p.app
     nombres, quien = _nombres(p, ctx, 4)
     niveles = {i: nivel_de(p, r) for i, r in quien.items()}
@@ -859,7 +852,6 @@ def jugar_mus(p, ctx, rng=None):
 
 # ===================================================================== parchís
 def jugar_parchis(p, ctx, rng=None):
-    from .menus import Menu, Opcion
     app = p.app
     riv = ctx["rivales"]
     n = 1 + len(riv)

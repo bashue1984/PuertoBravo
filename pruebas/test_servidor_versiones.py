@@ -108,11 +108,13 @@ def test_el_servidor_deja_pasar_los_mensajes_y_campos_que_no_conoce(tmp_path):
                   {"t": "grupo_msg", "d": "texto"}, {"t": "banda_crear", "nombre": 12345}, {"t": "mision_ok"}, {"t": "guardar", "p": "no es un personaje"}):
             a.enviar(m)
         for _ in range(30):                                      # y repetirlos no llena el registro: cada rareza se apunta una vez
-            a.enviar({"t": "veh_tomar", "modelo": ["sedan"]})
+            a.enviar({"t": "chat", "texto": "x" * 20000})        # (uno que ocupa más de lo que puede ocupar un chat)
         a.enviar({"t": "ping"})
         assert a.leer("pong") and banco.srv.jugadores[a.id].dentro
-        raros = [l for l in banco.lineas[antes:] if "se deja pasar" in l]
-        assert 1 <= len(raros) <= 10 and sum(1 for l in raros if "veh_tomar" in l) == 1 and all("Ana" in l for l in raros)
+        # ninguno de esos tumba el mensaje: cada manejador mira lo que le llega (issue 124, C4)
+        assert not [l for l in banco.lineas[antes:] if "se deja pasar" in l]
+        largos = [l for l in banco.lineas[antes:] if "ocupa" in l]
+        assert len(largos) == 1 and "chat" in largos[0] and "Ana" in largos[0] and b.nada("chat", 0.3)
         # un arma y un vehículo que el mundo del servidor no tiene: cuenta como ir con las manos y en un coche cualquiera, y se le dice una vez
         a.estado(x=x, y=y, ar="laser", v="aerodeslizador")
         aviso = a.leer("aviso", filtro=lambda m: "arma" in m["texto"])

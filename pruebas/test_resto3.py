@@ -129,14 +129,12 @@ def test_cosas_del_foro(robot):
     assert not [e for e in p.personas if e.tipo == "aliado"] and "Despides a tus 2 guardaespaldas" in app.voz.registro[-1]
     _a_la_partida(app, p)
     # vuelo en helicóptero con trayecto
-    app.viajes_en_pruebas = True
     llegado = []
     pantallas.viajar(app, 10, lambda: llegado.append(1), destino="San Lucero", vuelo=True)
     v = app.pila[-1]
     assert isinstance(v, pantallas.Viaje) and v.vuelo and "El helicóptero despega" in app.voz.registro[-1] and v.motor.nombre == "motor_helicoptero"
     robot.frames(30 * 11)
     assert llegado and app.pila[-1] is p
-    app.viajes_en_pruebas = False
 
 
 def test_gente_de_la_vida_social_en_su_sitio(robot):

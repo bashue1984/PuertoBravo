@@ -15,6 +15,9 @@ import zlib
 
 from . import gente as G
 from . import guerras_persistentes as GP
+from . import foro_183c
+from . import sistemas
+from . import menus_juego
 
 _AJUSTES = {"miembros_prob": 35, "bajas_para_empezar": 2, "ventana_bajas": 180, "oleadas": 3, "oleada_base": 3, "defensa_oleadas": 2,
             "pausa_min": 8, "pausa_max": 15, "fuera_max": 25, "premio_conquista": 2500, "premio_defensa": 800,
@@ -77,7 +80,6 @@ class Guerra:
         """Quién de una banda anda por la calle en ese barrio: (datos de la banda, tipo de enemigo, probabilidad), o None."""
         if b["id"] in self.j.territorios:
             return None
-        from . import foro_183c
         o = foro_183c.otra_vida_de_barrio(self, b["id"])
         if o is not None:                                        # la banda de tu otra vida: con la opción de rivales, se ve por la calle (1.8.3)
             if foro_183c.respetar(self) or not self.guerra_activa() or "pandillero" not in G.TIPOS:
@@ -139,7 +141,6 @@ class Guerra:
     def empezar_guerra(self, b, defensa=False, banda=None, rec=None):
         """rec: la defensa en persona de un asalto de la reconquista (reconquista.py), con sus oleadas, su tamaño y sus bandas."""
         if not defensa and not rec:
-            from . import foro_183c
             motivo = foro_183c.motivo_barrio(self, b)            # es de tu otra vida y se respetan (1.8.3)
             if motivo:
                 self.app.son("error")
@@ -160,7 +161,6 @@ class Guerra:
                    + (tr(' Son {n} oleadas, cada una más dura. La tecla O te dice cómo va.').format(n=n) + GP.aviso() if GP.activo(self)
                       else tr(' Son {n} oleadas, cada una más dura. No salgas del barrio, o se dará la pelea por perdida. La tecla O te dice cómo va.').format(n=(n))))
         if self.j.banda:                                         # los tuyos acuden a pelear a tu lado
-            from . import sistemas
             llegan, frase = sistemas.llamar(self)
             if llegan:
                 self.decir(frase)
@@ -219,7 +219,6 @@ class Guerra:
                    + (tr(" No hay barrio en juego. La tecla O te dice cómo va.") + GP.aviso() if GP.activo(self)
                       else tr(" No hay barrio en juego. No salgas de aquí o se dará por perdida. La tecla O te dice cómo va.")))
         if self.j.banda:
-            from . import sistemas
             llegan, frase = sistemas.llamar(self)
             if llegan:
                 self.decir(frase)
@@ -360,7 +359,7 @@ class Guerra:
         self.app.son("mision_ok")
         if g["tipo"] == "conquista":
             if g["barrio"] not in j.territorios:
-                __import__("juego.foro_183c", fromlist=["x"]).al_conquistar(self, g["barrio"], g["nombre"])      # era de tu otra vida (1.8.3)
+                foro_183c.al_conquistar(self, g["barrio"], g["nombre"])      # era de tu otra vida (1.8.3)
                 j.territorios.append(g["barrio"])
             j.barrios_banda.pop(g["barrio"], None)
             j.stats["conquistas"] = j.stats.get("conquistas", 0) + 1
@@ -377,7 +376,6 @@ class Guerra:
         if premio:
             self.dar_dinero(premio, tr("Lo que se han dejado en la huida"))
         self.cambiar_animo(4)
-        from . import menus_juego
         menus_juego.autoguardar(self)
 
     def guerra_retirada(self, texto=None, callar=False, *, definitiva=False):

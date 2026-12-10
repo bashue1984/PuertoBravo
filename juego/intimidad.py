@@ -10,6 +10,9 @@ import random
 
 from . import gente
 from .charla import ficha
+from . import familia_cuidados
+from . import noches
+from . import ciclo_vida
 
 # Los tipos de noche y la tienda íntima están en los datos (data/datos/noches.json; noches.configurar los pone aquí al
 # cargar). Esto es solo la copia de serie por si faltan: una frase por tipo y los preservativos.
@@ -67,7 +70,6 @@ class Intimidad:
     # ------------------------------------------------------------- ligar
     def ligar(self, q):
         """Coquetear con una persona de la calle. Puede salir bien, regular o mal; un no es un no."""
-        from . import familia_cuidados
         if not familia_cuidados.romance_permitido(self, q):
             return tr("Esta relación solo permite conversaciones familiares y cuidados.")
         j = self.j
@@ -102,7 +104,6 @@ class Intimidad:
         """Sin el contenido para adultos, con la vida sentimental apta para todos: decirle a alguien de la calle que te
         gustaría tener una cita. Lo mismo que coquetear en cuanto a quién puede decir que sí, pero contado sin nada de
         coqueteo, con las frases de los datos (vida.json, encuentros). Un no es un no."""
-        from . import familia_cuidados
         if not familia_cuidados.romance_permitido(self, q):
             return tr("Esta relación solo permite conversaciones familiares y cuidados.")
         from .encuentros import AJ
@@ -140,7 +141,6 @@ class Intimidad:
     def intercambiar_numero(self, q):
         """Daros el número para una cita: esa persona pasa a tu Vida social, con una ficha hecha de lo que sabes de ella
         (nunca lo que habéis hablado), y desde ahí podéis quedar y te puede llamar para invitarte. True si ya lo tenéis."""
-        from . import familia_cuidados
         if not familia_cuidados.romance_permitido(self, q):
             return False
         from uuid import uuid4
@@ -177,7 +177,6 @@ class Intimidad:
         r.update(contacto=pers, afinidad=min(AJ.entero("numero_afinidad"), max(5, int(f["confianza"]))))
         f["contacto_id"] = pid
         q._vida_social_id = pid
-        from . import ciclo_vida
         if familia_cuidados.local(self) and (getattr(self.j, "ciclo_vida", None) or ciclo_vida.activo(self)):
             ciclo_vida.cuerpo(self, q)
         self.son("movil", cat="interfaz", vol=0.5)
@@ -185,7 +184,6 @@ class Intimidad:
         return True
 
     def puede_proponer(self, q):
-        from . import familia_cuidados
         if not familia_cuidados.romance_permitido(self, q):
             return False
         f = ficha(q)
@@ -193,8 +191,6 @@ class Intimidad:
 
     def proponer_aventura(self, q, en_hotel=False, *, aqui=False):
         """Proponerle a alguien que acaba de conocer pasar la noche juntos. Devuelve True si acepta."""
-        from . import familia_cuidados
-        from . import noches
         if not self.modo_adulto() or not familia_cuidados.romance_permitido(self, q):
             return False
         if aqui and not noches.presencia_actual(self, q=q):
@@ -274,8 +270,6 @@ class Intimidad:
         `fantasia` es la que habéis acordado probar (noches.py; ya ha dicho que sí) y `sitio`, dónde estáis de verdad (casa,
         hotel, barco, playa): con él la noche toma el ambiente que toque por el sitio, la hora y el tiempo.
         """
-        from . import noches
-        from . import familia_cuidados
         if validar is not None and not validar():
             return False
         if not familia_cuidados.jugador_adulto(self) or (pid and not familia_cuidados.social_vivo(self, pid)):
@@ -358,7 +352,6 @@ class Intimidad:
 
     def _pedir_parar(self, pid, pers, fant, cuenta):
         """A mitad de una fantasía que no era lo suyo, la otra persona pide parar. Se para siempre: lo que eliges es cómo."""
-        from . import noches
         from .menus import Menu, Opcion
         self._a_la_partida(conservar_escena=cuenta.get("validar") is not None)
         self.son("noche_para", cat="interfaz", vol=0.8)
@@ -386,7 +379,6 @@ class Intimidad:
             return False
         j = self.j
         if validar is not None:
-            from . import noches
             contexto = noches.contexto_actual(self)
         if hijo == "intentar":                                  # lo intentáis: sin preservativo, y a medianoche se sabrá
             proteccion = tr(" Esta noche buscáis un hijo.")

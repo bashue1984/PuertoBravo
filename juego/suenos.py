@@ -88,6 +88,20 @@ def activo(p):
     return bool(p.cfg["suenos_gente"]) and not p.en_servidor and p.vida_sentimental() and not en_otra_epoca(p)
 
 
+def regalado_a(p, l):
+    """El nombre de quien tiene este negocio porque se lo regalaste para su sueño, o cadena vacía (foro 1047, 1.8.5).
+    Desde ese día es suyo: no está en venta, no se le puede presionar para quitárselo y lo que da es suyo, no tuyo."""
+    if l is None or p.en_servidor or not hasattr(p, "ced"):
+        return ""
+    x = p.ced()["cedidos"].get(l.id)
+    if not isinstance(x, dict) or x.get("tipo") != "sueno":
+        return ""
+    if l.id in p.j.propiedades or l.id in p.j.locales:           # ha vuelto a ser tuyo: ya no es suyo
+        return ""
+    pers = p.persona_social(x.get("pid")) if x.get("pid") and hasattr(p, "persona_social") else None
+    return str((pers or {}).get("nombre") or x.get("a") or "")
+
+
 def _h(t, pers, **kw):
     from .familia import huecos
     return huecos(t, pers, **kw)

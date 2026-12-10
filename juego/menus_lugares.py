@@ -6,6 +6,27 @@ import random
 from . import epocas, ficha_vehiculo, mundo as M
 from .extras import agua_de
 from .menus import Menu, Opcion
+from . import limpieza
+from . import astillero
+from . import agua_libre
+from . import movilidad_personal
+from . import ferrocarril
+from . import trucos_robo
+from . import loteria as lot
+from . import espectaculos
+from . import transporte
+from . import pantallas
+from . import menus_extra
+from . import vuelo_pantalla
+from . import menus_trabajos_mundo
+from . import pecios, hiperimpulso
+from . import motos
+from . import golpes
+from . import menus_honrado as mh
+from . import mochila
+from . import vestuario
+from . import guardar_escaso
+from . import contratos
 
 PELICULAS = [
     tr("«El último tranvía»: un drama lentísimo en el que no pasa nada, pero pasa muy bien."),
@@ -88,7 +109,6 @@ def _salida_a_pie(p, l, dest, mapa, horas):
     if not _puede_cruzar_a_pie(p, l):
         return
 
-    from . import movilidad_personal
     jugador, origen = p.j, p.mundo
     vuelo_personal = movilidad_personal.activo(p)
 
@@ -142,7 +162,6 @@ def _puede_cruzar_a_pie(p, l):
 
 
 def _cruzar(p, l, dest, mapa, horas):
-    from . import movilidad_personal
     jugador, origen = p.j, p.mundo
 
     def vigente():
@@ -260,7 +279,6 @@ def tranvia(p, l):
                 return
             app.cerrar(m)
             paradas = recorrido_tranvia(p, l, dest)
-            from . import transporte
             transporte.subir(p, l)                              # el tranvía que te recoge es uno de los que circulan por la línea
 
             def bajar(parada, cuantas):
@@ -269,7 +287,6 @@ def tranvia(p, l):
                 transporte.bajar(p, parada)
                 p.j.stats["tranvias"] = p.j.stats.get("tranvias", 0) + 1
                 p.decir(tr('Te bajas del tranvía en {corto}. {describir}. Son las {hora_txt}.').format(corto=(corto(parada)), describir=(p.mundo.describir(parada.x, parada.y)), hora_txt=(p.hora_txt())))
-            from . import pantallas
             if pantallas.con_trayecto(app):
                 app.abrir(pantallas.LineaTranvia(app, paradas, bajar, corto))
             else:
@@ -280,7 +297,6 @@ def tranvia(p, l):
     ops = [Opcion(tr('Ir a {corto}: {len} {v}, {precio} euros').format(corto=(corto(x)), len=(len(recorrido_tranvia(p, l, x))), v=(tr('parada') if len(recorrido_tranvia(p, l, x)) == 1 else tr('paradas')), precio=(p.precio('tranvia', PRECIO_TRANVIA))), ir(x),
                   ayuda=tr("El tranvía va parando en cada parada y la anuncia. Durante el viaje, con Intro te bajas en la próxima, aunque no sea la que habías elegido. ")
                         + p.mundo.describir(x.x, x.y) + ".") for x in otras]
-    from . import ferrocarril                                    # conducir el tranvía: de conductor, o uno vacío de las cocheras
     ops = (ops or [Opcion(tr("Esta es la única parada de la línea"), ayuda=tr("El tranvía no tiene otra parada a la que llevarte desde aquí."))]) + ferrocarril.opciones_parada(p, l)
     m = _menu(p, l, ops,
               intro=tr('El tranvía recorre {nombre}. Hay {len} paradas. Elige en cuál quieres bajarte').format(nombre=(p.mundo.nombre), len=(len(linea))))
@@ -322,7 +338,6 @@ def tren(p, l):
     intro = tr("El tren llega a todas las localidades a las que se puede ir por tierra")
     if p.mundo.tren_donde():
         intro += tr('. La vía cruza {nombre} por {tren_donde}: cada minuto y medio, más o menos, pasa un tren, y se le oye venir').format(nombre=(p.mundo.nombre), tren_donde=(p.mundo.tren_donde()))
-    from . import ferrocarril                                    # conducir el tren: de maquinista, mercancías o uno vacío del depósito
     ops = (ops or [Opcion(tr("De esta estación no sale ningún tren"), ayuda=tr("Desde esta localidad no se llega por tierra a ninguna otra estación de tren."))]) + ferrocarril.opciones_estacion(p, l)
     m = _menu(p, l, ops, intro=intro)
 
@@ -335,7 +350,6 @@ def aeropuerto(p, l):
     app = p.app
     j = p.j
     if j.veh is not None and j.veh.modelo.get("vuela"):
-        from . import menus_extra
         menus_extra.helipuerto(p, l)                        # llegas pilotando: vuelas tú adonde quieras
         return
     if j.veh:
@@ -403,7 +417,6 @@ def aeropuerto(p, l):
     if not pequeno:
         ops.append(Opcion(tr('Alquilar un helicóptero: {precio} euros').format(precio=(p.precio('alquiler_helicoptero', ALQUILER['helicoptero']))), alquilar("helicoptero"),
                           ayuda=tr("Te lo dejan en la pista y lo pilotas tú. Más lento que la avioneta, pero se detiene en el aire y aterriza en menos sitio.")))
-    from . import vuelo_pantalla
     ops += vuelo_pantalla.opciones_campo(p, l)
     m = _menu(p, l, ops, intro=tr("Avionetas de línea a las ciudades, a los otros pueblos y helicópteros a las islas, y avionetas de alquiler") if pequeno
               else tr("Aviones de pasajeros a las otras ciudades, avionetas de línea a los pueblos, helicópteros a las islas, y avionetas y helicópteros de alquiler"))
@@ -420,10 +433,8 @@ def _zarpar(p, l, modelo, salud=None, nombre=None, propio=None):
         v.salud = min(v.salud_max, float(salud))
     v.rumbo = M.rumbo_a(mar.ancho / 2 - x, mar.alto / 2 - y)
     v.propio = True
-    from . import trucos_robo
     trucos_robo.cargar_vehiculo(v, propio or {})
     j.barco_actual = propio
-    from . import astillero
     astillero.al_zarpar(p, v, propio, salud)                     # las mejoras del astillero y el gasóleo que le quedaba (1.8.3)
     p._subir(v, False, callar=True)
     p.son("sirena_barco", cat="interfaz", vol=0.5)
@@ -434,7 +445,6 @@ def embarcadero(p, l):
     app = p.app
     j = p.j
     if j.veh:
-        from . import agua_libre
         opciones = agua_libre.opciones_embarcadero(p, l, Opcion)
         if opciones:
             _menu(p, l, opciones)
@@ -449,7 +459,6 @@ def embarcadero(p, l):
         def f():
             b = j.barcos.pop(k)
             app.cerrar(m)
-            from . import trucos_robo
             propio = trucos_robo.guardar_vehiculo(b, {k: x for k, x in b.items() if k not in ("en", "salud")})
             _zarpar(p, l, b["modelo"], b.get("salud"), b.get("nombre"), propio)
         return f
@@ -478,7 +487,6 @@ def embarcadero(p, l):
         _zarpar(p, l, "lancha", nombre=tr("Lancha de prácticas"))
 
     def ops():
-        from . import agua_libre
         lista = []
         if p.practica_de("zarpar", "timon", "atracar"):          # el tutorial de navegar presta una lancha
             lista.append(Opcion(tr("Zarpar con la lancha de prácticas del tutorial: gratis"), practicas, ayuda=tr("Para los ejercicios del tutorial de navegar. Se devuelve sola al atracar en cualquier muelle.")))
@@ -493,7 +501,6 @@ def embarcadero(p, l):
         from . import escuelas, limpieza
         lista += escuelas.opciones_embarcadero(p, l)             # la escuela de navegación (issue 58)
         lista += limpieza.opciones_lugar(p, l, lambda: m.refrescar(False))      # el contenedor y la limpieza del agua (issue 67)
-        from . import menus_trabajos_mundo
         lista += menus_trabajos_mundo.opciones_ferry(p, l, lambda: m.refrescar(False))     # el ferry en el muelle de una isla (issue 68)
         otros = [b for b in j.barcos if b.get("en") != l.id]
         for b in otros:
@@ -505,7 +512,6 @@ def embarcadero(p, l):
 
 
 def muelle(p, l):
-    from . import agua_libre
     if agua_libre.muelle(p, l):
         return
     app = p.app
@@ -527,7 +533,6 @@ def muelle(p, l):
         app.cerrar(m)
         extra = ""
         if j.barco_actual:
-            from . import astillero
             j.barcos.append(p.averias_a_dict(v, astillero.guardar(j.barco_actual, v, dest.id)))
             extra = tr(' Tu barco queda amarrado en {nombre}.').format(nombre=(dest.nombre))
         j.barco_actual = None
@@ -536,7 +541,6 @@ def muelle(p, l):
         p.son("lugar_embarcadero", cat="interfaz")
         p.cambiar_mapa(dest.mapa, dest.x, dest.y, None, tr('Atracas y saltas a tierra en {nombre}, {nombre2}.{extra}').format(nombre=(dest.nombre), nombre2=(p.mapas[dest.mapa].nombre), extra=(extra)))
         p.practica_evento("atracar")                             # el tutorial de navegar comprueba que has atracado de verdad
-    from . import limpieza
     repostar = [Opcion(lambda: tr("Repostar gasóleo.") + p.combustible_txt(v), p.ast_repostar_mar, callado=True,
                        ayuda=tr("Llenas el depósito de tu barco en el surtidor del muelle. Con el combustible activado, tu barco gasta en el mar."))] if p.gasta(v) and p.ast_mio(v) else []
     m = _menu(p, l, lambda: [Opcion(tr('Atracar y desembarcar en {nombre}').format(nombre=(p.mapas[dest.mapa].nombre)), atracar, ayuda=l.desc)] + repostar
@@ -556,7 +560,6 @@ def punto_pesca(p, l):
     def pescar():
         p.app.cerrar(m)
         p.empezar_pesca(desde_muelle=p.mundo.tipo != "mar", agua=agua_de(l, p.mundo))
-    from . import limpieza                                       # con el agua limpia, aquí también se limpia la orilla (issue 67)
     m = _menu(p, l, lambda: [Opcion(tr("Pescar aquí"), pescar, ayuda=(l.desc + " " if l.desc else "") + tr("Lanzas el anzuelo. Cuando oigas que pican, pulsa Espacio enseguida."))]
               + limpieza.opciones_trabajo(p, l))
 
@@ -577,11 +580,9 @@ def nautica(p, l):
                 app.decir(tr('¡{nombre} es tuyo! Te espera amarrado en {nombre2}.').format(nombre=(mo['nombre']), nombre2=(emb.nombre)), True)
         return f
     ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo)) for mo in p.datos["vehiculos"] if mo.get("barco") and mo.get("precio")]
-    from . import pecios, movilidad_personal, hiperimpulso
     ops.extend(movilidad_personal.opciones_tienda(p))
     ops.extend(hiperimpulso.opciones_tienda(p))
     ops.append(pecios.opcion_nautica(p))                         # el equipo de buceo con propulsor (issue 58)
-    from . import astillero
     ast = astillero.opcion_nautica(p, l, Menu, Opcion)           # el astillero: mejoras para tu barco (1.8.3)
     if ast is not None:
         ops.insert(0, ast)
@@ -643,7 +644,6 @@ def concesionario(p, l):
     marcas = l.get("modelos")
     ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo))
            for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas) and epocas.se_vende_aqui(p, mo, "vehiculo")]
-    from . import motos
     casco = motos.opcion_casco(p, l, Opcion)                     # en las tiendas de motos, el casco (1.8.3)
     if casco is not None:
         ops.append(casco)
@@ -706,7 +706,6 @@ def banco(p, l):
         return False
 
     def preparar_golpe():
-        from . import golpes
         golpes.preparar(p, l, atracar, tr("el golpe al banco"))
     AY_INGRESAR = tr("Pasas esa cantidad del efectivo a tu cuenta, si la llevas encima. Con dinero negro, el banco solo admite cada día hasta cierta cantidad sin preguntar.")
     AY_RETIRAR = tr("Sacas esa cantidad de tu cuenta, si la tienes, y la llevas encima, donde no está a salvo si te detienen o acabas en el hospital.")
@@ -718,13 +717,12 @@ def banco(p, l):
            Opcion(tr("Retirar 100 euros"), mover(100, False), ayuda=AY_RETIRAR), Opcion(tr("Retirar 500 euros"), mover(500, False), ayuda=AY_RETIRAR),
            Opcion(tr("Retirar 1000 euros"), mover(1000, False), ayuda=AY_RETIRAR),
            Opcion(tr("Retirar todo"), mover(None, False), ayuda=tr("Sacas todo el saldo de la cuenta y lo llevas encima, donde no está a salvo si te detienen o acabas en el hospital.")),
-           Opcion(tr("Bolsa: comprar y vender acciones"), lambda: __import__("juego.menus_extra", fromlist=["x"]).bolsa(p), ayuda=tr("Cinco empresas de la comarca. Los precios cambian cada medianoche.")),
+           Opcion(tr("Bolsa: comprar y vender acciones"), lambda: menus_extra.bolsa(p), ayuda=tr("Cinco empresas de la comarca. Los precios cambian cada medianoche.")),
            Opcion(tr("Atracar el banco"), lambda: atracar(), ayuda=tr("Necesitas un arma de fuego. Cinco vigilantes, un botín enorme y cuatro niveles de búsqueda. Una vez al día por banco."))]
     if j.banda and not p.en_servidor:
         from .atracos import AYUDA_GOLPE, TEXTO_GOLPE
         ops.append(Opcion(TEXTO_GOLPE, preparar_golpe, ayuda=AYUDA_GOLPE))
     if not p.en_servidor:
-        from . import menus_honrado as mh
         ops.insert(10, Opcion(lambda: tr("Créditos, hipotecas y obligaciones. ") + mh.banco_txt(p), lambda: mh.menu_banco(p, l),
                              ayuda=tr("Pedir un crédito personal, ver tus cuotas y liquidarlas, y consultar lo que te van a cobrar de facturas e impuestos. "
                                    "Lo que te prestan depende de tu prestigio, de tus ingresos estables y de tus antecedentes.")))
@@ -732,7 +730,6 @@ def banco(p, l):
 
 
 def loteria(p, l):
-    from . import loteria as lot
     m = _menu(p, l, lambda: lot.opciones_venta(p, l, lambda: m.refrescar(False)),
               intro=tr("Administración de lotería. El sorteo es cada día a las nueve de la noche"))
 
@@ -759,7 +756,6 @@ def empenos(p, l):
                         ayuda=tr("Te paga el 40 por ciento de lo que cuesta nueva. El arma deja de ser tuya y, si la llevabas en la mano, te quedas con los puños."))
                  for a in p.datos["armas"] if a["id"] in j.armas and a["precio"] > 0]
         venta = armas_en_venta(p, l)                              # lo que el prestamista tiene de segunda mano
-        from . import mochila
         lista += mochila.opciones_empenos(p, l, lambda: m.refrescar(False))      # y lo que llevas en la mochila
         lista += __import__("juego.menus_joyeria", fromlist=["x"]).opciones_empenos(p, l, lambda: m.refrescar(False))      # y las joyas robadas, al perista (1.8.4)
         return venta + (lista or [Opcion(tr("No tienes nada que le interese al prestamista"),
@@ -780,7 +776,6 @@ def pescaderia(p, l):
         j.pescado = []
         p.dar_dinero(total)
         app.decir(tr('Vendes {n} capturas por {total} euros.').format(n=(n), total=(total)), True)
-    from . import limpieza
     m = _menu(p, l, lambda: [Opcion(lambda: tr('Vender tu pesca: {len} capturas por {sum} euros').format(len=(len(j.pescado)), sum=(sum(x['valor'] for x in j.pescado))), vender,
                                     ayuda=tr("Vendes todo lo que has pescado de una vez y cobras al momento. Se pesca en barco, pulsando P, o desde un muelle.")),
                              Opcion(lambda: tr("Tus capturas: ") + (", ".join(x["nombre"] for x in j.pescado) or "ninguna"),
@@ -836,11 +831,11 @@ def gimnasio(p, l):
 
 def ropa(p, l):
     """La tienda de ropa: ropa por estilos, calzado y complementos (vestuario.py), y la mochila grande."""
-    from . import mochila, vestuario
     ops = vestuario.menu_tienda(p, l, Menu, Opcion, _menu)
     ops.append(Opcion(tr("Vestirte con lo que ya tienes"), lambda: vestuario.menu_vestirte(p, l),
                       ayuda=tr("Lo que has comprado alguna vez es tuyo: aquí, o en tus casas, te lo pones sin pagar.")))
     ops += mochila.opcion_mochila_grande(p, lambda: None)
+    ops += p.sis.ropa_hijos.opciones_tienda()                  # ropa para tus hijos (1.8.5, issue 114)
     ops.append(Opcion(lambda: p.aspecto_txt(), ayuda=tr("Lo que llevas puesto ahora. Hay quien se fija en tu estilo, y en una cita se nota si vas a su gusto.")))
     _menu(p, l, ops)
 
@@ -852,7 +847,6 @@ def cine(p, l):
             p.j.salud = min(p.j.salud_max, p.j.salud + 10)
             p.son("lugar_cine", cat="interfaz")
             p.app.decir(tr('Hoy ponen {choice} Sales dos horas después, a las {hora_txt}.').format(choice=(random.choice(PELICULAS)), hora_txt=(p.hora_txt())), True)
-    from . import espectaculos                                   # el teatro y los conciertos de esta sala (1.8.3)
     m = _menu(p, l, lambda: espectaculos.opciones_lugar(p, l, Menu, Opcion, lambda: m and p.app.cerrar(m))
               + [Opcion(tr('Ver la película de hoy: {precio} euros').format(precio=(p.precio('cine', 12))), ver, ayuda=tr("Pasan dos horas y recuperas un poco de salud."))])
 
@@ -871,11 +865,9 @@ def hotel(p, l):
             p.ha_bebido(100)
             p.son("pasan_horas", cat="interfaz")
             p.app.decir(tr('Duermes ocho horas en una cama estupenda. Salud al máximo. Son las {hora_txt} del día {dia}.').format(hora_txt=(p.hora_txt()), dia=(p.dia)), True)
-            from . import guardar_escaso
             guardado = guardar_escaso.al_dormir(p, l)            # con el modo exigente de guardar, en los sitios contados (1.8.3)
             if guardado:
                 p.app.decir(guardado.strip())
-    from . import limpieza
     noche = [Opcion(tr('Pasar la noche: {int} euros').format(int=(int(l.get('precio_noche', p.precio('hotel_noche', 70))))), dormir,
                     ayuda=tr("Duermes ocho horas y sales con la salud al máximo, duchado y sin sed. Con la policía detrás no te admiten."))]
     if p.limpieza_cerrado(l):                                    # un balneario con el agua aún sucia, después de su misión (issue 67)
@@ -929,7 +921,6 @@ def taberna(p, l):
             app.son("error")
             app.decir(tr("Termina antes lo que tienes entre manos."), True)
         else:
-            from . import contratos
             contratos.menu_contratos(p, l)
 
     def despedir():
@@ -943,8 +934,6 @@ def taberna(p, l):
            Opcion(tr("Despedir a los guardaespaldas"), despedir, ayuda=tr("Se van todos los que llevas y dejan de cobrarte cada medianoche.")),
            Opcion(tr("Tablón de encargos: ver los contratos de hoy"), contrato, ayuda=tr("Tres encargos para elegir, cada uno de una manera: quitar de en medio a alguien con sus guardaespaldas, cazar a uno que huye en coche, "
                   "entrar a buscarle a un local, seguir a su recadero hasta la guarida, dar un escarmiento sin matar, recuperar algo robado o proteger a alguien. Cada contrato cumplido hace los siguientes más difíciles y mejor pagados."))]
-    from . import loteria as lot
     ops.append(lot.opcion_en_local(p, l))
-    from . import espectaculos                                   # los conciertos de la taberna, si los tiene (1.8.3)
     ops[0:0] = espectaculos.opciones_lugar(p, l, Menu, Opcion, lambda: p.app.cerrar(m))
     m = _menu(p, l, ops)

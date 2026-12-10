@@ -38,8 +38,8 @@ def apagar(x, corte=900.0):
 # Los sonidos que son señales de ayuda para orientarse: llevan su propio volumen, aparte del de su categoría.
 SENALES = ("baliza", "radar", "tono_", "loc_", "sonar", "lugar_", "semaforo", "cruce", "norte")
 
-# These recordings contain music even when a scene requests interface/ambience.
-# Keep horns, speech, news and location cues on their existing volume controls.
+# Grabaciones musicales que una escena o la puerta de un local pide como interfaz o ambiente.
+# Las bocinas, las voces, las noticias y las señales conservan sus propios controles de volumen.
 SONIDOS_MUSICALES = frozenset(("radio_taller", "musica_local", "afinar_orquesta",
     "concierto_rock", "concierto_pop", "flamenco_palmas", "musica_clasica",
     "opera_aria", "organo", "amb_nc_jazz"))
@@ -138,6 +138,7 @@ class Mezclador:
         self.sonidos = {}
         self.vol_grupos = {"vehiculos": 1., "combate": 1., "dialogo": 1.}
         self.puerta_interior = None
+        self.cabina = 0.0              # dentro de un vehículo con las ventanillas subidas: cuánto se amortigua la calle (ventanillas.py)
         self.tomas = {}
         self.datos_tomas = {}
         self.ultima_toma = {}
@@ -345,12 +346,14 @@ class Mezclador:
             normal_, importante_, protegido_ = self.limites[:3]
             limite = protegido_ if c.protegido else importante_ if importante else normal_
             ocupados = sum(not v.fin for v in self.canales)
-            if ocupados >= limite and not bucle and cat != "interfaz":
+            # La interfaz y la música (la radio, el hilo musical, Mi música) no cuentan para el tope: el tramo siguiente de
+            # una canción siempre entra (1.8.5, issue 130).
+            if ocupados >= limite and not bucle and cat not in ("interfaz", "musica"):
                 # Sitio por prioridad: una señal de orientación nunca se quita; la señal quita lo que sea, lo importante
                 # (disparos, explosiones, sirenas, voces) quita el ambiente o un efecto corriente, y un sonido corriente
                 # solo quita uno que ya casi no se oye. Siempre el que menos se oye.
                 def cede(v):
-                    if v.fin or v.bucle or v.protegido or v.cat == "interfaz":
+                    if v.fin or v.bucle or v.protegido or v.cat in ("interfaz", "musica"):     # la canción de la radio nunca cede (issue 130)
                         return False
                     if c.protegido:
                         return True
@@ -454,6 +457,9 @@ class Mezclador:
                 g *= 1. - .3 * min(1., max(0., self.aviso_hasta - ahora) / .25)
             if c.grupo == "vehiculos":
                 g *= .7 + .3 * self.duck
+        if self.cabina and xy and not c.protegido and c.cat != "interfaz" and c.grupo not in ("dialogo", "musica")                 and math.dist(self.oyente[:2], xy) > 4.:           # la calle, desde dentro del coche con las ventanillas subidas
+            c.filtro = max(c.filtro, .8 * self.cabina)
+            g *= 1. - .45 * self.cabina
         if self.puerta_interior and xy and c.grupo == "vehiculos":
             c.filtro = max(.7, c.filtro)
             return g * .3, self.puerta_interior
@@ -642,15 +648,15 @@ class Mezclador:
 
     def _sobran(self, lista):
         """Los canales que no se mezclan en este trozo: los que menos se oyen, si hay más de los que deja el grado de
-        Sonidos a la vez. Nunca una señal de orientación, la interfaz ni una voz."""
+        Sonidos a la vez. Nunca una señal de orientación, la interfaz, la música ni una voz."""
         tope = self.limites[3] if len(self.limites) > 3 else 0
         if not tope:
             return ()
         oidos = [c for c in lista if not c.fin and (c.gl_obj > 1e-4 or c.gr_obj > 1e-4 or c.gl > 1e-4 or c.gr > 1e-4)]
         if len(oidos) <= tope:
             return ()
-        fijos = [c for c in oidos if c.protegido or c.cat == "interfaz" or c.grupo == "dialogo"]
-        resto = sorted((c for c in oidos if not (c.protegido or c.cat == "interfaz" or c.grupo == "dialogo")),
+        fijos = [c for c in oidos if c.protegido or c.cat in ("interfaz", "musica") or c.grupo == "dialogo"]
+        resto = sorted((c for c in oidos if not (c.protegido or c.cat in ("interfaz", "musica") or c.grupo == "dialogo")),
                        key=lambda c: max(c.gl_obj, c.gr_obj), reverse=True)
         return set(resto[max(0, tope - len(fijos)):])
 

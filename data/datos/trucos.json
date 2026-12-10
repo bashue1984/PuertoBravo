@@ -1440,6 +1440,14 @@
       "donde": "solo",
       "nombre": "Mayúsculas y acento grave: convertir en dinero",
       "ayuda": "Mayúsculas con acento grave, también llamado backtick, convierte una vez el vehículo ocupado; a pie, convierte el objetivo real fijado con Q, incluidos vehículos, personas y objetos. Los vehículos conservan su valor de referencia; las personas y los objetivos de seguimiento usan un importe ficticio ajustable, y los objetos su valor nativo, que puede ser cero. Una persona desaparece sin muerte, botín ni herencia. Los objetivos pendientes cancelan su misión o servicio sin premio; solo convertir con éxito el vehículo de un objetivo de destrucción conserva la recompensa normal de esa misión, sin primas de entrega. Empieza apagado y solo funciona sin conexión. El acento grave sin Mayúsculas conserva su teletransporte."
+    },
+    {
+      "id": "fondos_ayuntamiento",
+      "categoria": "ciudad",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "Fondos del ayuntamiento",
+      "ayuda": "Pon dinero en las arcas del ayuntamiento que elijas, sin sacarlo del tuyo: para pagar obras, servicios y lo que haga falta, gobiernes o no. Elige la cantidad con las flechas izquierda y derecha y el ayuntamiento con Intro."
     }
   ],
   "armas_trucos": [

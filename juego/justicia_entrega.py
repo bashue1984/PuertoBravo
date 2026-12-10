@@ -2,15 +2,16 @@
 import math
 
 from .i18n import tr
+from . import justicia_npc as J
+from . import equipo_especial as E, trucos_armas as A, trucos_policia as TP
+from . import denuncias_npc as D
 
 
 def vigente(p):
-    from . import justicia_npc as J
     return J.local(p) and not p.transicion and p in p.app.pila
 
 
 def agente(p, q):
-    from . import equipo_especial as E, trucos_armas as A, trucos_policia as TP, justicia_npc as J
     from .trucos_robo import portador
     return (q in p.personas and q.tipo == "policia" and not q.muerto
             and getattr(q, "po_id", None) is None and not TP.rebelde(p, q)
@@ -60,7 +61,6 @@ def opcion(p, cerrar=None, detenido=False, vigencia=None):
 
 def menu(p, cerrar_origen=None):
     from .menus import Menu
-    from . import denuncias_npc as D
     if not vigente(p):
         return
     pantalla = None
@@ -98,7 +98,6 @@ def texto():
 
 def retener_por_denuncia(p, oficial, ident):
     """Interrogatorio indebido: traslado real, sin convertir sospecha en condena."""
-    from . import denuncias_npc as D, trucos_armas as A
     from .menus import Dialogo
     c = D.caso(p, ident)
     if (not vigente(p) or p.app.pila[-1] is not p or c is None or c.get("estado") != "investigando"

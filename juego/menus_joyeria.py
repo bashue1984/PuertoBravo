@@ -1,13 +1,10 @@
 """Los menús de la joyería (joyeria.py): el mostrador, el tasador, comprar y vender, los encargos con grabado, tallar,
 el taller del oficio, tu joyero, las joyas como regalo y el perista de las casas de empeños. Todo con su ayuda F1."""
 from .i18n import tr
+from .formato import euros as _euros
 from .ajustes import quien_es
 from .menus import Menu, Opcion, EntradaTexto
 from . import joyeria as J
-
-
-def _euros(n):
-    return tr("1 euro") if int(n) == 1 else tr("{n} euros").format(n=int(n))
 
 
 def _elegir(p, titulo, opciones, al_elegir, intro=None):
@@ -115,7 +112,7 @@ def opciones_inventario(p):
     if not J.activo(p):
         return []
     return [Opcion(lambda: J.joyero_txt(p) + tr(". Intro lo abre"), lambda: menu_joyero(p),
-                   ayuda=tr("Tus joyas, tus piedras y tu metal: lo que sale de la mina, lo que compras o encargas en la joyería y lo que haces tú."))]
+                   ayuda=tr("Tus joyas, tus piedras y tu metal: lo que sale de la mina, lo que compras o encargas en la joyería y lo que haces tú."))] + p.sis.joyas.opcion_menu(Opcion)
 
 
 # ====================================================================== vender y comprar

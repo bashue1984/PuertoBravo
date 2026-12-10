@@ -1,10 +1,9 @@
 """1.7.4, segunda tanda: lo del hilo tras la primera, las issues 28, 29, 31 y 32 y la salida de sonido en caliente."""
-import inspect
 
 import pygame
 import pytest
 
-from juego import conduccion, convivencia as CV, honrado as HO, menus_juego, salidas, sistemas
+from juego import convivencia as CV, honrado as HO, menus_juego, salidas, sistemas
 from juego.entidades import Objeto
 from juego.menus import Menu, Opcion
 
@@ -237,7 +236,17 @@ def test_cuando_sube_la_busqueda_se_dice_el_delito(robot):
     p.delito(10, "chocar contra un coche patrulla", siempre=True)
     p.actualizar_policia(0.03)
     assert j.estrellas >= 2 and "Delito: chocar contra un coche patrulla" in robot.dicho()
-    assert 'tr("chocar contra un coche patrulla")' in inspect.getsource(conduccion)
+    # y es lo que se apunta al chocar de verdad contra una patrulla parada delante de ti
+    delitos = []
+    p.delito = lambda puntos, texto, **k: delitos.append(texto)
+    v = p.crear_vehiculo("sedan", j.x, j.y, 0, None)
+    p._subir(v, False, callar=True)
+    v.rumbo, v.vel, v.t_choque = 0.0, 10.0, 0.0
+    o = p.crear_vehiculo("patrulla", v.x, v.y + 2.0, 0, "policia")
+    o.vel = 0.0
+    p.vehiculos = [v, o]
+    p._choques_jugador(v)
+    assert delitos == ["chocar contra un coche patrulla"]
 
 
 # ============================================================ el piloto con mucha prisa va a toda velocidad (issue 32)

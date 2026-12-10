@@ -5,6 +5,8 @@ móvil. Cada uno tiene su módulo: estadio.py y menus_estadio.py, universidad.py
 from .i18n import tr
 
 from .menus_iglesia import Ceremonia
+from . import biblioteca, estadio, universidad
+from . import ayuda as A
 
 
 class Escena(Ceremonia):
@@ -13,7 +15,6 @@ class Escena(Ceremonia):
 
     def ayuda(self):
         import pygame
-        from . import ayuda as A
         mando = getattr(self.app, "mando", None)
         if mando is not None:                                    # con mando, cada tecla dicha con su botón (1.8.4)
             return mando.lineas_teclas(A.TECLAS_ESCENA, __import__("juego.mando", fromlist=["x"]).PANTALLA)
@@ -24,12 +25,10 @@ def es_suyo(p, l):
     """¿Abre este lugar el menú del estadio, de la universidad o de la biblioteca?"""
     if l is None:
         return False
-    from . import biblioteca, estadio, universidad
     return estadio.es_estadio(p, l) or universidad.es_universidad(p, l) or biblioteca.es_biblioteca(p, l)
 
 
 def menu_lugar(p, l):
-    from . import biblioteca, estadio, universidad
     if estadio.es_estadio(p, l):
         from . import menus_estadio
         return menus_estadio.menu_lugar(p, l)
@@ -44,7 +43,6 @@ def interior_de(p, l):
     """(sonido de fondo, entorno) de un lugar de estos al entrar, o None si no es de estos."""
     if not es_suyo(p, l):
         return None
-    from . import biblioteca, estadio
     if estadio.es_estadio(p, l):
         return "estadio_publico", "abierto"
     if biblioteca.es_biblioteca(p, l):
@@ -54,7 +52,6 @@ def interior_de(p, l):
 
 def opciones_movil(p, Opcion):
     """Las líneas del móvil: el Atlético Bravo, tus estudios en la universidad y tus libros de la biblioteca."""
-    from . import biblioteca, estadio, universidad
     ops = []
     if estadio.activo(p):
         from . import menus_estadio

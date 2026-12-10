@@ -4,6 +4,9 @@ import random
 
 from . import mundo as M, ferrocarril as F
 from .i18n import tr
+from . import realismo_vehiculos
+from . import trucos_trabajos
+from . import trucos_mundo
 
 MODELOS = {"tren": "ferro_regional", "tranvia": "ferro_tranvia", "mercancias": "ferro_mercancias"}
 CAMPOS = ("s", "v", "mando", "emergencia", "seguridad", "t", "k", "en_anden", "puertas", "t_embarque", "t_silbato",
@@ -85,13 +88,11 @@ def sacar(c):
         v = p.crear_vehiculo(modelo, l.x, l.y, 0, None, c.mod["nombre"])
     v.x, v.y, v.cerrado = l.x, l.y, False
     v.tr_ferro_token = _token(c)
-    from . import realismo_vehiculos
     realismo_vehiculos.cabina_a_vehiculo(c,v)
     if v not in p.vehiculos:
         p.vehiculos.append(v)
     p._subir(v, False, callar=True)
     v.robado = c.modo == "robo"
-    from . import trucos_mundo
     trucos_mundo.volar_sincronizar(p)
     c._tr_vehiculo_vuelo, c._tr_libre = v, True
     p._tr_ferro_cabina = c
@@ -164,7 +165,6 @@ def guardar(p, cambio=False):
     if v is not None and not v.muerto and v in p.vehiculos:
         ficha = {"modelo": v.modelo["id"], "nombre": v.nombre, "mapa": p.mundo.id, "a_bordo": p.j.veh is v, "token": _token(c),
                  "movimiento": {k: getattr(v, k) for k in MOVIMIENTO if hasattr(v, k)}}
-        from . import realismo_vehiculos
         realismo_vehiculos.guardar_vehiculo(v,ficha)
     sv = {k: x for k, x in c.sv.items() if k != "tranvia_mundo"}
     sv["rng"] = c.rng
@@ -219,7 +219,6 @@ def cargar(p):
             elif getattr(p, "ultimo_veh", None) is None:
                 p.ultimo_veh = candidato
         if candidato is not None:
-            from . import trucos_mundo
             if p.j.veh is candidato:
                 trucos_mundo.volar_sincronizar(p)
                 if float(mo.get("alt", 0)) > 0 and not candidato.modelo.get("vuela"):
@@ -230,7 +229,6 @@ def cargar(p):
             for k, q in mo.items():
                 if k in MOVIMIENTO:
                     setattr(candidato, k, q)
-            from . import realismo_vehiculos
             realismo_vehiculos.cargar_vehiculo(candidato,ficha)
             c._tr_vehiculo_vuelo = candidato
     return c
@@ -297,7 +295,6 @@ def volver(c):
     if c.hecho or not getattr(c, "_tr_libre", False) or (not c.en_anden and not atender(c)) or not aqui(c, c.anden):
         return False
     p, v = c.p, c._tr_vehiculo_vuelo
-    from . import realismo_vehiculos
     realismo_vehiculos.vehiculo_a_cabina(c,v)
     _cerrar_menus(p)
     p.j.veh = None
@@ -334,7 +331,6 @@ def finalizar(c, motivo):
     if texto:
         p.decir(texto)
     if motivo == "fin" and c.modo == "trabajo":
-        from . import trucos_trabajos
         trucos_trabajos.completado(p, "ferroviario", contexto)
     return True
 
@@ -344,7 +340,6 @@ def cabina_terminada(c, motivo):
         c.p.tru().pop("ferro_servicio", None)
         c.p._tr_ferro_cabina = None
     if motivo == "fin" and c.modo == "trabajo":
-        from . import trucos_trabajos
         trucos_trabajos.completado(c.p, "ferroviario", {"linea": c.linea["id"], "modelo": MODELOS[c.mod["tipo"]], "veh": None})
 
 
@@ -356,7 +351,6 @@ def _destino(c):
 
 def _confirmar_fin(c):
     from .menus import Menu, Opcion
-    from . import trucos_trabajos
     p = c.p
     def si():
         trucos_trabajos.cancelar(p)
@@ -385,7 +379,6 @@ def _empezar(p, v, oferta, l):
         p.j.veh = v
         return False
     c._tr_reutilizar = v
-    from . import realismo_vehiculos
     realismo_vehiculos.vehiculo_a_cabina(c,v)
     if p.truco("volar_con_cualquiera"):
         return sacar(c)

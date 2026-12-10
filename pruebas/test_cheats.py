@@ -616,7 +616,7 @@ def test_cero_se_elige_en_el_menu_se_guarda_y_apagado_no_para_el_mundo(robot):
 
 
 def _borrado_carpeta(monkeypatch, tmp_path):
-    from juego import menus_juego as MJ, rutas
+    from juego import menus_partidas as MJ, rutas
     # El prefijo de pytest ya es largo: conserva los hermanos reales sin superar MAX_PATH.
     data = tmp_path / "G" / "PuertoBravo cheats" / "data"
     monkeypatch.setattr(rutas, "DATA", str(data))
@@ -758,7 +758,7 @@ def test_borrar_partidas_confirmacion_no_cambia_de_instalacion(robot, monkeypatc
 
 @pytest.mark.parametrize("campo,valor", [("CARPETA", "../otra"), ("ANTERIORES", ".."), ("RANURAS", ["../otra"]), ("CARPETA", "C:\\otra")])
 def test_borrar_partidas_rechaza_componentes_fuera_de_la_carpeta(monkeypatch, tmp_path, campo, valor):
-    from juego import menus_juego as MJ, saved_games as SG
+    from juego import menus_partidas as MJ, saved_games as SG
     data = _borrado_carpeta(monkeypatch, tmp_path)
     path = _borrado_archivo(data / "partidas/partida_1.pbs")
     monkeypatch.setattr(MJ, campo, valor)

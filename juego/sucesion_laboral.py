@@ -12,6 +12,8 @@ import uuid
 from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion
+from . import locales
+from . import museos, trabajos_mundo
 
 
 CLAVE = "sucesion_laboral"
@@ -67,7 +69,6 @@ def situar_en_centro(p, q, l):
 
 
 def _clase_nativa(p, l):
-    from . import locales
     for c in locales.clases(p):
         if l.id not in (c.get("excepto") or []) and l.id in (c.get("lugares") or []):
             return c
@@ -82,7 +83,6 @@ def candidatos(p, c=None):
     c = c or p.hon_empleo()
     if not c:
         return []
-    from . import museos, trabajos_mundo
     empleo = c.get("id")
     explicitos = c.get("lugares_sucesion", [])
     if isinstance(explicitos, str):
@@ -359,7 +359,6 @@ def _puede_comprar(p, l, oferta=None):
 def comprar(p, l, oferta):
     if not _puede_comprar(p, l, oferta):
         return False
-    from . import locales
     e = estados(p)[l.id]
     precio = e["oferta"]["precio"]
     if not p.pagar(precio):
@@ -385,7 +384,6 @@ def _confirmar_compra(p, l):
     def aceptar():
         p.app.cerrar(m)
         if comprar(p, l, oferta):
-            from . import locales
             locales.menu_local(p, l)
     m = Menu(p.app, tr("{jefe} ofrece vender {local} por {euros} euros. ¿Lo compras?").format(jefe=e["nombre"], local=l.nombre, euros=precio), [
         Opcion(tr("Sí, comprar y dirigir este centro"), aceptar, callado=True,
@@ -473,7 +471,6 @@ def adquirir(p, l, robar=False):
     """Una decisión explícita: nunca entrega dinero ni crea otro cobrador."""
     if not _puede(p, l, robar):
         return False
-    from . import locales
     e = estados(p)[l.id]
     nuevo = locales._estado_nuevo(p, l, "sin_dueno")
     nuevo.update(modo="propio", como="sucesion_robo" if robar else "herencia", dueno=e["nombre"],
@@ -500,7 +497,6 @@ def _confirmar(p, l, robar):
     def aceptar():
         app.cerrar(m)
         if adquirir(p, l, robar):
-            from . import locales
             locales.menu_local(p, l)
     m = Menu(app, tr("¿Robar y dirigir {local}?").format(local=l.nombre) if robar else tr("¿Aceptar la herencia de {local}?").format(local=l.nombre), [
         Opcion(tr("Sí, dirigir este centro"), aceptar, callado=True,

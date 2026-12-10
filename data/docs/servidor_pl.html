@@ -815,10 +815,10 @@ a { color: #9fd0ff; }
 <li>Wymaga ponownego uruchomienia serwera.</li>
 </ul>
 <h4>Połączenia naraz z jednego adresu: <code>conexiones_por_ip</code></h4>
-<p>Ile połączeń naraz z jednego adresu sieciowego jest dozwolonych. Przy 0 bez limitu. Uwaga: osoby grające z jednego domu mają ten sam adres, a za Dockerem albo pośrednikiem wszyscy mogą wyglądać na ten sam.</p>
+<p>Ile połączeń naraz z jednego adresu sieciowego jest dozwolonych. Domyślnie 4: dzięki temu nikt nie zapełni serwera połączeniami z jednego miejsca, a domownicy spokojnie się zmieszczą. Przy 0 bez limitu. Uwaga: osoby grające z jednego domu mają ten sam adres, a za Dockerem albo pośrednikiem wszyscy mogą wyglądać na ten sam: wtedy zwiększ limit albo ustaw 0.</p>
 <ul>
 <li>Liczba całkowita od 0 do 100000.</li>
-<li>Domyślnie: <code>0</code>.</li>
+<li>Domyślnie: <code>4</code>.</li>
 <li>Działa bez ponownego uruchomienia serwera.</li>
 </ul>
 <h4>Zapisuj adres osoby, która się łączy: <code>registro_ip</code></h4>
@@ -849,7 +849,7 @@ a { color: #9fd0ff; }
 <li>Działa bez ponownego uruchomienia serwera.</li>
 </ul>
 <h4>Administratorzy: <code>admins</code></h4>
-<p>Imiona graczy, którzy administrują serwerem, oddzielone przecinkami. Dochodzą do tych mianowanych poleceniem admin.</p>
+<p>Nazwy graczy, którzy administrują serwerem, oddzielone przecinkami. Dochodzą do tych mianowanych poleceniem admin. Nazwa działa tylko dla konta, które już istniało, gdy ją wpisano: kto zarejestruje się później pod tą nazwą, nie zostaje administratorem. Dla nowego konta użyj polecenia admin.</p>
 <ul>
 <li>Tekst do 600 liter.</li>
 <li>Domyślnie: puste.</li>
@@ -981,7 +981,7 @@ a { color: #9fd0ff; }
 <h3>Walka między graczami</h3>
 <p>Zasady bójek, napadów i nagród.</p>
 <h4>Walka między graczami: <code>pvp</code></h4>
-<p>Przy nie gracze nie mogą się nawzajem ranić, napadać ani okradać.</p>
+<p>Przy nie gracze nie mogą się nawzajem ranić, napadać ani okradać, także z pojazdów, które zostawiają zaparkowane.</p>
 <ul>
 <li>Wartości: si albo no.</li>
 <li>Domyślnie: <code>si</code>.</li>
@@ -1146,7 +1146,21 @@ a { color: #9fd0ff; }
 <li>Działa bez ponownego uruchomienia serwera.</li>
 </ul>
 <h4>Powtarzalne zlecenia uznawane na godzinę, z każdego rodzaju: <code>encargos_hora</code></h4>
-<p>Kontrakty, walki na siłowni, napady i zlecenia na samochody wykonane naprawdę nie zużywają zarobku na godzinę: serwer je uznaje, do tej liczby na godzinę z każdego rodzaju. Przy 0 żadnego nie uznaje i wszystkie liczą się do zarobku na godzinę.</p>
+<p>Kontrakty, walki na siłowni, napady i zlecenia samochodowe naprawdę wykonane nie zużywają zarobku na godzinę: serwer je uznaje, do tej liczby na godzinę z każdego rodzaju. Przy 0 nie uznaje żadnych i wszystkie liczą się do zarobku na godzinę. Uwaga: serwer nie widzi, jak gra się te zlecenia, a rodzajów jest około piętnastu. Bez dodatkowego limitu zmodyfikowana gra mogłaby co godzinę pobierać tę liczbę za każdy rodzaj, po maksymalnej stawce, czyli setki tysięcy euro: dlatego liczy się też limit euro na godzinę dla powtarzalnych zleceń.</p>
+<ul>
+<li>Liczba całkowita od 0 do 1000.</li>
+<li>Domyślnie: <code>6</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Euro na godzinę z uznawanych powtarzalnych zleceń, łącznie: <code>encargos_euros_hora</code></h4>
+<p>Najwyższa kwota w euro uznawana w ciągu godziny za wszystkie powtarzalne zlecenia razem, bez zużywania zarobku na godzinę. Nadwyżka liczy się do zarobku na godzinę. Przy 0 nie ma innego limitu poza limitem każdego rodzaju.</p>
+<ul>
+<li>Liczba całkowita od 0 do 1000000000.</li>
+<li>Domyślnie: <code>60000</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Misje fabularne opłacane osobno, na godzinę: <code>misiones_hora</code></h4>
+<p>Serwer nie widzi, jak gra się misje fabularne: ich nagroda jest uznawana bez zużywania zarobku na godzinę do tej liczby misji na godzinę, z co najmniej minutą odstępu między nimi. Pozostałe liczą się do zarobku na godzinę. Każda misja jest płatna tylko raz na konto. Przy 0 wszystkie liczą się do zarobku na godzinę.</p>
 <ul>
 <li>Liczba całkowita od 0 do 1000.</li>
 <li>Domyślnie: <code>6</code>.</li>

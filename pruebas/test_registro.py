@@ -7,7 +7,7 @@ import pygame
 import pytest
 
 from conftest import CARPETA_PARTIDAS, Robot
-from juego import menus_juego, registro, rutas
+from juego import menus_juego, menus_partidas, registro, rutas
 from juego.menus import EntradaTexto, Menu
 from pruebas.cuentas import SONIDOS
 
@@ -20,7 +20,7 @@ def con_registro(tmp_path):
     raiz = str(tmp_path / "logs")
     carpeta = registro.iniciar("juego", raiz=raiz, graves=False)
     assert carpeta and os.path.isdir(carpeta)
-    menus_juego.CARPETA = CARPETA_PARTIDAS
+    menus_partidas.CARPETA = CARPETA_PARTIDAS                   # la carpeta de partidas vive en menus_partidas (issue 102)
     shutil.rmtree(rutas.data(CARPETA_PARTIDAS), ignore_errors=True)
     from juego.app import App
     a = App(pruebas=True)
@@ -43,6 +43,8 @@ def _todo(carpeta):
 
 def test_sin_iniciar_no_hace_nada(app):
     """En las pruebas normales (y si no se puede escribir) el registro está apagado y nada falla."""
+    logs = os.path.join(rutas.DATA, "logs")
+    antes = sorted(os.listdir(logs)) if os.path.isdir(logs) else None      # la data de quien prueba puede traer sus registros
     assert not registro.activo() and registro.carpeta_sesion() is None
     registro.info("x", "y")
     registro.error("x", "y", "traza")
@@ -51,7 +53,7 @@ def test_sin_iniciar_no_hace_nada(app):
     registro.marca()
     registro.estado()
     registro.cerrar()
-    assert not os.path.isdir(os.path.join(rutas.DATA, "logs")) or True
+    assert (sorted(os.listdir(logs)) if os.path.isdir(logs) else None) == antes
 
 
 def test_cinco_sesiones_y_se_borra_la_mas_vieja(tmp_path, monkeypatch):

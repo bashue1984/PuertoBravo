@@ -23,6 +23,7 @@ from .i18n import tr
 import random
 
 from .ajustes import Ajustes
+from .menus import Menu, Opcion
 
 AJ = Ajustes("nochevieja", {
     "afinidad": 8, "amistad": 8, "carino": 6, "abrazo_extra": 3, "animo": 10, "viene_pct": 75, "conocido_pct": 45, "hijo_adulto_pct": 70,
@@ -316,7 +317,6 @@ def estado_txt(p, c, dia):
 
 def menu_invitar(p, dia, f, en_plaza=None):
     """Con quién: por el móvil, los días antes, o en la plaza esa misma noche. Intro invita o deja de invitar a cada cual."""
-    from .menus import Menu, Opcion
     app = p.app
     l = p.fi_lugar(f)
 
@@ -372,7 +372,6 @@ def opciones_movil(p, Opcion, cerrar=None):
 
 
 def opcion_lugar(p, l):
-    from .menus import Opcion
     f = fiesta_hoy(p, l)
     o = Opcion(AJ.frase("frases_opcion"), lambda: menu_invitar(p, p.dia, f, en_plaza=lambda: vivir(p, l, f)), callado=True,
                ayuda=tr("Eliges con quién: quien te espera ya está, y a los demás les puedes llamar ahora. Luego la noche se vive por partes, con su sonido, "
@@ -387,14 +386,12 @@ def es_suyo(p, l):
 
 def menu_lugar(p, l):
     """La plaza en Nochevieja, si el sitio no tiene menú propio."""
-    from .menus import Opcion
     from .menus_juego import _menu_lugar
     _menu_lugar(p, l, [opcion_lugar(p, l), Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
 
 
 def opciones_lugar(p, l, menu):
     """En el menú de un sitio que ya tiene el suyo (el Ayuntamiento con la alcaldía): la Nochevieja, la primera."""
-    from .menus import Menu
     if not isinstance(menu, Menu) or menu is p or not hoy_aqui(p, l):
         return
     fuente = menu._fuente

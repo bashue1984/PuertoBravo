@@ -49,6 +49,9 @@ _NUMEROS = {
     "paso_cada": (tr("Segundos entre un paso suyo y el siguiente"), _G_SUCESO, "", 0.2, 3),
     "gracias_prestigio": (tr("Prestigio si acaba sin poder hacerte nada"), _G_SUCESO, "", 0, 100),
     "llamada_prestigio": (tr("Prestigio por llamar al 112"), _G_SUCESO, "", 0, 100),
+    "pesada_a_veces_pct": (tr("De noche, quien te atraca lleva un arma pesada, por ciento, con «a veces»"), _G_SUCESO, tr("La opción «De noche, los atracadores van mejor armados»."), 0, 100),
+    "pesada_a_menudo_pct": (tr("Y con «a menudo»"), _G_SUCESO, "", 0, 100),
+    "pesada_madrugada": (tr("De madrugada, de las doce a las cinco, veces más a menudo"), _G_SUCESO, "", 0.1, 10),
 }
 _FRASES = {
     "frases_rocia": (tr("Le das con el espray"), "{nombre}"), "frases_falla": (tr("No le das"), "{nombre}"),
@@ -70,8 +73,10 @@ _FRASES = {
     "frases_112_nada": (tr("Llamas al 112 sin que pase nada"), ""), "frases_112_auxilio": (tr("Llamas al 112 mientras te atacan"), ""),
     "frases_112_denuncia": (tr("Llamas al 112 después"), ""), "frases_112_ya": (tr("Ya habías llamado"), ""),
     "frases_fin_huye": (tr("Se ha ido"), ""),
+    "frases_pesada": (tr("De noche, lleva un arma pesada"), "{arma}"),
 }
-_LISTAS = {"refugios": (tr("Tipos de lugar con luz y gente, donde estás a salvo"), tr("Uno por línea: comisaria, hospital, hotel, bar, taberna..."))}
+_LISTAS = {"refugios": (tr("Tipos de lugar con luz y gente, donde estás a salvo"), tr("Uno por línea: comisaria, hospital, hotel, bar, taberna...")),
+           "armas_noche": (tr("Armas pesadas que puede llevar quien te atraca de noche"), tr("Una por línea, con el identificador del arma: escopeta, subfusil, fusil..."))}
 _ENTEROS = ()
 
 

@@ -182,6 +182,5 @@
  "todo en el móvil y en el portátil": "手机和笔记本电脑上都有",
  "un Teclea 14": "一台 Teclea 14",
  "{n}: siempre en el móvil, es una llamada": "{n}：始终在手机上，这是通话功能",
- "Estás dentro de tu casa. Flechas izquierda y derecha para ir de una habitación a otra, Intro para usar la habitación en la que estás y Escape para salir. Sin salir, la M abre el móvil, Mayúsculas M el portátil, la V dice cómo estás y la T la hora.": "你在自己家里。左右方向键在房间之间移动，回车键使用你所在的房间，Esc 键出去。不出门时，M 键打开手机，Shift+M 打开笔记本电脑，V 键报告你的状态，T 键报时。",
  "Ahora no hay clase. Se puede entrar a clase de lunes a viernes, de {desde} a {ultima}: la última empieza a las {ultima} y acaba a las {acaba}.": "现在没有课。周一到周五 {desde} 到 {ultima} 可以去上课：最后一节 {ultima} 开始，{acaba} 结束。"
 }

@@ -3,6 +3,12 @@ la dirección de un negocio, los créditos y las obligaciones, los antecedentes 
 from .i18n import tr
 from .honrado import AJ, GRAVEDAD, NIVELES, _n
 from .menus import Menu, Opcion
+from . import trabajos_mundo as TM
+from . import pensiones
+from . import sucesion_laboral
+from . import museos
+from . import talleres
+from . import locales
 
 NIVEL_TXT = {"apagado": tr("apagado, como en versiones anteriores"), "suave": "suave", "normal": "normal", "exigente": "exigente"}
 
@@ -139,7 +145,6 @@ def menu_contrato(p):
     def ops():
         ct = j.contrato
         lista = [Opcion(p.hon_contrato_txt, ayuda=tr('Con contrato, al acabar cada periodo te evalúan por los turnos cumplidos y por cómo los has hecho, y cobras la nómina según la nota. Con {entero} avisos te despiden.').format(entero=(AJ.entero('avisos_despido'))))]
-        from . import pensiones
         lista += pensiones.opciones(p, lambda: m.refrescar(False))
         if not ct:
             return lista + [Opcion(tr("Los contratos fijos se firman en las oficinas de empleo. Sin contrato, trabajas cuando quieres, como siempre"),
@@ -157,7 +162,6 @@ def menu_contrato(p):
                 lista.append(Opcion(tr('Siguiente puesto: {nombre}, {int} euros de nómina').format(nombre=(sig['nombre']), int=(int(_n(sig, 'sueldo')))) + (tr('. Te falta {falta}').format(falta=(falta)) if falta else tr(". Cumples lo que pide")),
                                     ayuda=tr("El puesto al que subes con las evaluaciones buenas. Si pide un título o más prestigio, no asciendes hasta tenerlo.")))
             lista += opciones_ir_a_trabajar(p, c)
-        from . import sucesion_laboral
         lista += sucesion_laboral.opciones_contrato(p)
         lista.append(Opcion(tr("Presentar la dimisión"), dimitir,
                             ayuda=tr("Te pregunta antes. Al dejarlo te quedas sin contrato y vuelves a trabajar por tu cuenta, cuando quieras.")))
@@ -204,7 +208,6 @@ def opciones_ir_a_trabajar(p, c):
             ir(donde, tr('Hay {v} aparcado junto a {nombre}. Sube con F y pulsa J para empezar a trabajar.').format(v=DONDE.get(tipo, tipo), nombre=donde.nombre))
         return f
     ops = []
-    from . import trabajos_mundo as TM                           # los turnos de la mina, el campo y el ferry se hacen allí, no en la oficina (issue 68)
     for cl in c.get("cuenta") or []:
         tipo, _, ident = cl.partition(":")
         if tipo == "jornada" and TM.nombre_jornada(ident) and ident not in jornadas:
@@ -219,7 +222,6 @@ def opciones_ir_a_trabajar(p, c):
                           ayuda=tr("Marca en el GPS la oficina de empleo más cercana. Allí eliges la jornada, y cuenta como turno de tu contrato.")))
     if any(cl.startswith("museo:") for cl in c.get("cuenta") or []):      # los museos (museos.py): el turno se hace en el museo
         def museo():
-            from . import museos
             x, y = p.pos()
             ls = [p.lug(m["lugar"]) for m in museos.MUSEOS if p.lug(m["lugar"]) is not None]
             aqui = [l for l in ls if l.mapa == p.mundo.id] or ls
@@ -231,7 +233,6 @@ def opciones_ir_a_trabajar(p, c):
         ops.append(Opcion(tr("Ir a hacer un turno en el museo"), museo, ayuda=tr("Marca en el GPS el museo más cercano. Cada visita guiada, turno de conservación, guardia o tasación cuenta como turno.")))
     if any(cl.startswith("taller:") for cl in c.get("cuenta") or []):      # los talleres (issue 72): el turno de mecánico se hace en un taller
         def taller():
-            from . import talleres
             x, y = p.pos()
             ls = [l for l in p.mundo.lugares.values() if l.tipo == "taller"]
             if not ls or not talleres.activo(p):
@@ -251,7 +252,6 @@ def opciones_ir_a_trabajar(p, c):
 
 def cuenta_txt(p, c):
     from .trabajos import NOMBRE_TRABAJO
-    from . import trabajos_mundo as TM
     jornadas = {x["id"]: x["nombre"].lower() for x in p.datos.get("jornadas", [])}
     jornadas.update({k: TM.nombre_jornada(k) for k in TM.NOMBRE_TRABAJO if k not in jornadas})
     partes = []
@@ -343,7 +343,6 @@ def menu_negocios(p):
     negocios = p.negocios_tuyos()
     ops = [Opcion(lambda l=l: f"{p.nombre_lugar(l)}. {p.hon_negocio_txt(l)}", (lambda l=l: (p.app.cerrar(m), p.gps_a_lugar(l)) if l.mapa == p.mundo.id else p.app.decir(tr("Está en otra localidad."), True)),
                   ayuda=tr("Intro lo marca en el GPS. Un negocio se dirige yendo a él.")) for l in negocios]
-    from . import locales
     ops += __import__("juego.antiguo_dueno", fromlist=["x"]).opciones_movil(p, tr("Un local que has tomado sin comprarlo. Para llevarlo, ve a él."))      # y su antiguo dueño (1.8.3)
     m = _abrir(p, tr("Tus negocios"), ops or [Opcion(tr("No tienes negocios"), ayuda=tr("Se compran yendo a ellos, al contado o con hipoteca. Cuando tengas alguno, aparecerá aquí."))])
 

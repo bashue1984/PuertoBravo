@@ -11,6 +11,13 @@ import uuid
 from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion, EntradaTexto
+from . import ciclo_vida
+from . import ciclo_vida as C
+from . import necesidades_npc
+from . import necesidades_npc as N
+from . import equipo_especial as E
+from . import trucos_robo, equipo_especial
+from . import sucesion_laboral
 
 
 TAG = "familia_cuidados"
@@ -27,7 +34,6 @@ def local(p):
 
 
 def _vida(p):
-    from . import ciclo_vida
     return ciclo_vida.estado(p)
 
 
@@ -48,7 +54,6 @@ def _vivo(f):
 
 
 def _edad(p, f):
-    from . import ciclo_vida
     return ciclo_vida.edad(p, f["cuerpo"])
 
 
@@ -82,7 +87,6 @@ def _hogar(p):
 
 
 def _crear(p, nombre, edad, lugar, padres, origen):
-    from . import ciclo_vida
     ident = "familia:" + uuid.uuid4().hex
     f = {"id": ident, "nombre": nombre.strip()[:60], "apellido": p.j.apellido, "genero": "h",
          "padres": list(dict.fromkeys(padres)), "cuerpo": ciclo_vida.nuevo_cuerpo(p, edad=edad, ident=ident),
@@ -95,7 +99,6 @@ def _crear(p, nombre, edad, lugar, padres, origen):
 
 
 def _pareja(p):
-    from . import ciclo_vida
     if not local(p) or not ciclo_vida.adulto(p):
         return None
     pid = p.j.pareja
@@ -123,7 +126,6 @@ def esperar_nacimiento(p, l, nombre):
 
 
 def adoptar(p, l, nombre):
-    from . import ciclo_vida
     if not _aqui(p, l) or l.tipo != "hospital" or not ciclo_vida.adulto(p) or not nombre.strip():
         return None
     # Es una nueva persona adoptada, declarado en la confirmación; no se
@@ -132,7 +134,6 @@ def adoptar(p, l, nombre):
 
 
 def _personal(p, l):
-    from . import ciclo_vida
     d = _vida(p).setdefault("personal_cuidados", {})
     if l.id not in d:
         ident = "cuidador:" + uuid.uuid4().hex
@@ -232,7 +233,6 @@ def _trasladar(p, f, minutos):
 
 
 def _incapacitado(p, f):
-    from . import equipo_especial as E
     q = next((q for q, r in getattr(p, "_familia_actores", {}).items() if r is f), None)
     if q is not None:
         return E.incapacitado(p, q)
@@ -288,7 +288,6 @@ def avanzar(p, minutos):
 def dia(p):
     if not local(p) or not getattr(p.j, "ciclo_vida", None):
         return
-    from . import ciclo_vida
     e = _vida(p)
     for n in e.get("nacimientos", []):
         if n.get("terminado") or float(e["tiempo_edad"]) < n["vence"]:
@@ -328,7 +327,6 @@ def _todos(p):
 def guardar(p):
     if not local(p):
         return
-    from . import necesidades_npc
     for q, f in getattr(p, "_familia_actores", {}).items():
         fisico = necesidades_npc.guardar_persona(q)
         fisico.pop("ciclo_vida", None)
@@ -358,7 +356,6 @@ def entrando_mapa(p):
     if not local(p):
         cargar(p)
         return
-    from . import necesidades_npc
     runtime = getattr(p, "_familia_actores", {})
     for f in _todos(p):
         l = p.lugares.get(f.get("lugar"))
@@ -402,18 +399,15 @@ def protegido(p, q):
         return True
     cuerpo = getattr(q, "ciclo_vida", None)
     if isinstance(cuerpo, dict):
-        from . import ciclo_vida
         return not ciclo_vida.adulto(p, cuerpo)
     return False
 
 
 def romance_permitido(p, q):
-    from . import ciclo_vida
     return not protegido(p, q) and not q.muerto and jugador_adulto(p)
 
 
 def jugador_adulto(p):
-    from . import ciclo_vida
     return not local(p) or not getattr(p.j, "ciclo_vida", None) or ciclo_vida.adulto(p)
 
 
@@ -427,7 +421,6 @@ def social_vivo(p, ident):
         return False
     if not local(p):
         return True
-    from . import ciclo_vida
     if not getattr(p.j, "ciclo_vida", None) and not ciclo_vida.activo(p):
         return True
     social = ciclo_vida.social(p, ident)
@@ -441,7 +434,6 @@ def resumen(p, f):
 
 def disponible(p, q):
     """Oferta a una persona presente y libre, nunca a través de una pared."""
-    from . import necesidades_npc as N, trucos_robo, equipo_especial
     a = getattr(q, "necesidades_npc", {}) or {}
     if (not local(p) or not N.humano(q) or q not in p.personas or p.j.veh is not None
             or p.j.salud <= 0 or (getattr(p.j, "ciclo_vida", None) or {}).get("muerte_pendiente")
@@ -457,7 +449,6 @@ def disponible(p, q):
             or (getattr(q, "ciclo_vida", None) or {}).get("muerto")):
         return False
     if q.tag not in (None, TAG):
-        from . import sucesion_laboral
         if not sucesion_laboral.jefe_propio(p, q):
             return False
     ficha = getattr(q, "ficha", None) or {}
@@ -465,7 +456,6 @@ def disponible(p, q):
 
 
 def _progreso(p, q):
-    from . import ciclo_vida as C
     _vida(p)  # Solo una acción/consulta explícita crea el cuerpo guardado.
     c = C.cuerpo(p, q)
     if not isinstance(c.get("cuidados_personales"), dict):
@@ -506,7 +496,6 @@ def _tiempo_compartido(p, q, minutos):
 
 
 def actividad(p, q, accion):
-    from . import ciclo_vida as C
     if accion not in ("jugar", "aprender") or not disponible(p, q):
         return False
     edad = C.edad(p, q)
@@ -558,7 +547,6 @@ def alimentar(p, q, lote):
 
 
 def _ofertas_para(p, q):
-    from . import necesidades_npc as N
     escena = getattr(p, "_combate_interior", None)
     lugares = [escena.l] if escena and hasattr(q, "_interior_pos_original") else p.mundo.lugares.values()
     for l in lugares:
@@ -584,7 +572,6 @@ def invitar_comida(p, q, l, oferta):
 
 def residencia_voluntaria(p, q, l):
     """Acuerdo de un civil mayor en el centro real, sin trasladar ni emparentar."""
-    from . import ciclo_vida as C, necesidades_npc as N
     if (not disponible(p, q) or q.tipo != "civil" or q.tag is not None
             or getattr(q, "de_banda", False) or getattr(q, "_vida_social_id", None)
             or (getattr(q, "ficha", {}) or {}).get("contacto_id")
@@ -642,7 +629,6 @@ def opciones_persona(p, q):
 
 
 def menu_cuidados(p, q):
-    from . import ciclo_vida as C
     if not disponible(p, q):
         return False
     escena = getattr(p, "_combate_interior", None)
@@ -703,7 +689,6 @@ def menu_persona(p, q):
 def texto_hijos(p, pid):
     if not local(p) or not registros(p):
         return tr("No tenéis hijos.")
-    from . import ciclo_vida
     otro = ciclo_vida.social(p, pid)
     ids = {_vida(p)["jugador"]["id"], otro["id"] if otro else ""}
     hijos = [f for f in registros(p).values() if ids <= set(f.get("padres", []))]

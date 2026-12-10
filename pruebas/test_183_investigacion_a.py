@@ -82,11 +82,11 @@ def test_el_editor_tiene_sus_dos_secciones():
 
 def test_el_editor_abre_los_datos():
     from editor import modelo
-    m = modelo.Mod() if hasattr(modelo, "Mod") else None
+    m = modelo.Mod()
     from juego import mundo
     base = mundo.cargar_datos(con_mods=False, traducir=False)
     assert base["perfiles_ayudas"][0]["id"] == "todas"
-    assert m is None or "perfiles_ayudas" in m.secciones
+    assert "perfiles_ayudas" in m.secciones
 
 
 # ====================================================================== el asistente
@@ -177,6 +177,7 @@ def test_en_opciones_al_principio(robot):
 # ====================================================================== lo que has cambiado
 def test_lo_que_has_cambiado_y_volver_a_la_de_serie(robot):
     app = robot.app
+    app.cfg["confirmar_robo"] = "preguntar"                           # el conftest la quita para que la F no pregunte
     assert asistente.cambiadas(app) == []
     app.cfg["dificultad"] = "dificil"
     app.cfg["sonar"] = False

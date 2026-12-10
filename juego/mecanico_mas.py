@@ -27,6 +27,7 @@ import math
 import random
 
 from .i18n import tr
+from . import presente_pausa
 from .ajustes import Ajustes
 
 AJ = Ajustes("mecanico_mas", {
@@ -1041,7 +1042,7 @@ def empezar_fuera(p, a, l):
 
 def actualizar(p, dt):
     """Cada fotograma (partida.actualizar): una vez por hora de juego, las llamadas y las chapuzas; y si vas a una, la llegada."""
-    if not activo(p):
+    if not activo(p) or presente_pausa.pausado(p):            # en otra época no te llaman tus clientes de hoy (foro 965)
         return
     e = estado(p)
     ya = ahora(p)

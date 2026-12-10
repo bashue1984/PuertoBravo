@@ -201,8 +201,9 @@ def test_nadie_hace_trampa_en_el_taller(tmp_path):
         mec.enviar({"t": "taller", "que": "paso", "trabajo": tid, "n": 1})          # nada más acabar el anterior: demasiado deprisa
         assert "despacio" in _taller(mec, que="no", para="paso")["motivo"]
         # un tercero no puede mandar pasos de un coche que no es suyo
+        lejos.cola.clear()                                  # los avisos de antes no cuentan: solo lo que conteste a este paso
         lejos.enviar({"t": "taller", "que": "paso", "trabajo": tid, "n": 1})
-        assert lejos.nada("taller", 0.3) or True
+        assert lejos.nada("taller", 0.5)
         assert b.hacer(lambda: b.srv.tl_trabajos[tid]["hechos"]) == 1
     finally:
         b.parar()

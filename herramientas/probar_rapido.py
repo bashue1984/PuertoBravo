@@ -13,7 +13,9 @@ para repartir mejor la siguiente; un archivo nuevo, sin dato, va con una estimac
 Cada proceso lleva PUERTOBRAVO_PRUEBAS_ID con su número: las pruebas lo usan para tener sus propias carpetas (partidas, opciones...)
 y no pisarse unas a otras (pruebas/conftest.py). Sin esa variable, pytest en serie funciona igual que siempre.
 
-Sale con código 0 si todo ha pasado y con 1 si algo ha fallado o no se ha podido ejecutar.
+Sale con código 0 si todo ha pasado y con 1 si algo ha fallado o no se ha podido ejecutar. Un pytest que termina con un
+código distinto de cero sin ninguna prueba fallida (se cae el intérprete al cerrar, un error al recoger...) cuenta como
+fallo, con su salida. Al final se nombran las pruebas omitidas, con su motivo, para que ninguna se salte sin que se vea.
 """
 import argparse
 import json
@@ -161,12 +163,12 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 os.environ.setdefault("PUERTOBRAVO_IDIOMA", "es")
 sys.path.insert(0, sys.argv[1])
-from juego import menus_juego, rutas
-menus_juego.CARPETA = "partidas_pruebas_preparar"
+from juego import menus_juego, menus_partidas, rutas
+menus_partidas.CARPETA = "partidas_pruebas_preparar"             # la carpeta de partidas vive en menus_partidas (issue 102)
 from juego.app import App
 a = App(pruebas=True)
 a.radio.cancelar(); a.ambiente.cancelar(); a.mez.cerrar()
-shutil.rmtree(rutas.data(menus_juego.CARPETA), ignore_errors=True)
+shutil.rmtree(rutas.data(menus_partidas.CARPETA), ignore_errors=True)
 """
 
 
@@ -214,12 +216,11 @@ def parar_todos():
 class Resultado:
     def __init__(self, archivo, trozo):
         self.archivo, self.trozo = archivo, trozo
-        self.pasadas, self.fallidas, self.omitidas = 0, [], 0
+        self.pasadas, self.fallidas, self.omitidas = 0, [], []      # omitidas: [(nodeid, motivo)]
         self.tiempos = {}            # nodeid -> segundos
         self.segundos = 0.0
         self.salida = ""
         self.codigo = 0
-        self.aviso = ""              # el proceso se cayó al cerrarse, con todas sus pruebas ya terminadas y apuntadas
 
 
 def _nodeid(caso):
@@ -247,9 +248,30 @@ def leer_junit(ruta, res):
             que = "falló" if any(h.tag == "failure" for h in malos) else "dio un error al preparar o recoger"
             res.fallidas.append((nid, que, texto))
         elif any(h.tag == "skipped" for h in hijos):
-            res.omitidas += 1
+            h = next(h for h in hijos if h.tag == "skipped")
+            motivo = (h.get("message", "") or h.text or "").strip()
+            res.omitidas.append((nid, motivo.splitlines()[0] if motivo else ""))
         else:
             res.pasadas += 1
+
+
+def clasificar(res, completo):
+    """Con el código de salida del pytest y lo que dejó apuntado (completo: escribió su XML), añade a res.fallidas lo que
+    no ha ido bien aunque no sea el fallo de una prueba concreta. Solo 0, o 1 con fallos apuntados, o 5 sin ninguna
+    prueba que ejecutar, son una salida normal."""
+    nombre = res.archivo + (f" (trozo {res.trozo})" if res.trozo else "")
+    cola = "\n".join(res.salida.strip().splitlines()[-60:])
+    if res.codigo == 1 and res.fallidas:
+        pass                         # pytest dice que algo ha fallado, y está apuntado prueba a prueba
+    elif res.codigo == 5 and completo and not (res.pasadas or res.fallidas or res.omitidas):
+        pass                         # ninguna prueba que ejecutar (un -k que no casa con nada de este archivo)
+    elif res.codigo != 0 and completo:
+        # todas sus pruebas acabaron y están apuntadas, pero el proceso no terminó bien (el intérprete se cayó al cerrar,
+        # algún hilo de sonido a medias, un error fuera de las pruebas): es un fallo, aunque no sea de una prueba concreta
+        res.fallidas.append((nombre, f"terminó sus pruebas, pero el proceso se cerró con el código {res.codigo}", cola))
+    elif res.codigo != 0 or not completo:
+        # se ha caído el proceso a medias, o pytest no ha podido ni empezar, o no ha dejado resultados: fallido entero
+        res.fallidas.append((nombre, f"no terminó bien (código {res.codigo})", cola))
 
 
 def ejecutar(trabajo, ident, carpeta, extra, k_expr, tb):
@@ -283,15 +305,7 @@ def ejecutar(trabajo, ident, carpeta, extra, k_expr, tb):
             completo = True          # pytest escribe el XML al acabar la sesión: todas las pruebas han terminado
         except (ET.ParseError, OSError):
             pass
-    nombre = archivo + (f" (trozo {trozo})" if trozo else "")
-    if res.codigo not in (0, 1, 2, 3, 4, 5) and completo:
-        # todas sus pruebas acabaron y están apuntadas, pero el intérprete se cayó al cerrar (algún hilo de sonido a medias):
-        # no es el fallo de ninguna prueba, pero se dice
-        res.aviso = f"{nombre}: el proceso se cerró con el código {res.codigo} después de terminar todas sus pruebas."
-    elif res.codigo not in (0, 1, 5) or (res.codigo == 1 and not res.fallidas):
-        # se ha caído el proceso a medias, o pytest no ha podido ni empezar: se da por fallido entero, con su salida
-        cola = "\n".join(res.salida.strip().splitlines()[-60:])
-        res.fallidas.append((nombre, f"no terminó bien (código {res.codigo})", cola))
+    clasificar(res, completo)
     return res
 
 
@@ -396,7 +410,7 @@ def main(argv=None):
         print(f"No se han podido guardar las duraciones: {e}")
 
     pasadas = sum(r.pasadas for r in resultados)
-    omitidas = sum(r.omitidas for r in resultados)
+    omitidas = [o for r in sorted(resultados, key=lambda r: (r.archivo, r.trozo or "")) for o in r.omitidas]
     fallidas = [f for r in sorted(resultados, key=lambda r: (r.archivo, r.trozo or "")) for f in r.fallidas]
     en_serie = sum(r.segundos for r in resultados)
     print()
@@ -407,13 +421,12 @@ def main(argv=None):
             print(f"Fallo {i} de {len(fallidas)}: {nid} {que}.")
             print(texto.rstrip())
         print()
-    avisos = [r.aviso for r in sorted(resultados, key=lambda r: (r.archivo, r.trozo or "")) if r.aviso]
-    if avisos:
-        print("Avisos:")
-        for a in avisos:
-            print(a)
+    if omitidas:
+        print("Pruebas omitidas, con su motivo:")
+        for nid, motivo in omitidas:
+            print(f"{nid}: {motivo or 'sin motivo'}")
         print()
-    print(f"Resultado: {pasadas} pasadas, {len(fallidas)} fallidas, {omitidas} omitidas.")
+    print(f"Resultado: {pasadas} pasadas, {len(fallidas)} fallidas, {len(omitidas)} omitidas.")
     if fallidas:
         print("Fallaron: " + "; ".join(n for n, _, _ in fallidas) + ".")
     print(f"Tiempo total: {_duracion(total)}. Entre todos los procesos han trabajado {_duracion(en_serie)}.")

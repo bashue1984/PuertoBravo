@@ -186,7 +186,8 @@ SECCIONES = [("tuneo", tr("Tuneo: nitro, turbo, escape, detector y compartimento
 EFECTOS = [("nitro", tr("Nitro: un empujón con la tecla S; cada nivel da más punta y más cargas")), ("turbo", tr("Turbo: más aceleración y algo más de punta")),
            ("deportivo", tr("Escape deportivo: el motor ruge y petardea, y la policía te oye de más lejos")), ("claxon", tr("Claxon: se elige de oído entre los claxones")),
            ("antibalas", tr("Neumáticos a prueba de balas: los disparos no revientan las ruedas")), ("detector", tr("Detector de radares: avisa de la policía cerca")),
-           ("oculto", tr("Compartimento oculto: lo que llevas puede pasar un cacheo"))]
+           ("oculto", tr("Compartimento oculto: lo que llevas puede pasar un cacheo")),
+           ("tintados", tr("Lunas tintadas: con las ventanillas subidas no se te ve la cara"))]
 CAMPOS_CARRERA = [
     c("tipo", tr("Tipo de carrera"), "opcion", tr("Las aéreas se apuntan en los aeropuertos y helipuertos de su localidad; las demás, en los sitios de carreras."), ops=[("tierra", tr("En tierra o en el mar")), ("aire", tr("Aérea"))]),
     c("vehiculo", tr("Aparato que te prestan si vas a pie"), "ref", tr("Solo en las aéreas."), ref="modelo", si=lambda d: d.get("tipo") == "aire"),

@@ -54,7 +54,7 @@ class Banco:
         self.de_disco = de_disco                 # el servidor arranca con el mundo que tenga guardado, como uno de verdad
         base = {"datos": str(carpeta), "puerto": 0, "interfaz": "127.0.0.1", "cifrado": "no", "proteccion": 0, "guerra_espera": 1, "guerra_dura": 1,
                 "personajes": 0, "economia": "no", "trafico": "no", "peatones": "no", "patrullas": 0, "policia": "no",
-                "parada_espera": 0}                 # los personajes del servidor van al azar: solo en las pruebas que tratan de ellos
+                "parada_espera": 0, "conexiones_por_ip": 0}                 # los personajes del servidor van al azar: solo en las pruebas que tratan de ellos
         base.update(cfg)
         self.cfg = base
         self.loop = asyncio.new_event_loop()
@@ -469,7 +469,8 @@ def test_caer_ante_otro_jugador_botin_y_recompensa(banco):
     baja = a.leer("baja")
     assert baja["botin"] == 200 and a.leer("buscado")["recompensa"] == 500      # Blas no se había defendido
     assert banco.hacer(lambda: banco.srv.alm.cuenta(a.ok["cuenta"])["bajas"]) == 1
-    # ahora Blas se toma la revancha: cobra el botín y la recompensa, y a él no le ponen precio
+    # ahora Blas se toma la revancha: cobra el botín, y a él no le ponen precio. La recompensa no: se la puso él al caer, y
+    # si la cobrara, dos que se turnan para tumbarse sacarían dinero de la nada (issue 117, A6c). La cobraría un tercero.
     a.estado(x=x, y=y, di=1000)
     b.estado(x=x + 3, y=y, di=1800)
     time.sleep(0.2)
@@ -477,7 +478,8 @@ def test_caer_ante_otro_jugador_botin_y_recompensa(banco):
     a.leer(("herido", "silbido"))
     a.enviar({"t": "caido", "por": b.id})
     baja = b.leer("baja")
-    assert baja["botin"] == 100 + 500 and "por su cabeza" in baja["texto"] and b.nada("buscado", 0.4)
+    assert baja["botin"] == 100 and "por su cabeza" not in baja["texto"] and b.nada("buscado", 0.4)
+    assert banco.hacer(lambda: banco.srv.alm.cuenta(a.ok["cuenta"])["recompensa"]) == 0
     # quien dice que ha caído ante alguien que no le ha tocado, no regala nada
     c = Cli(banco, "Ciro")
     c.estado(x=x, y=y + 3)

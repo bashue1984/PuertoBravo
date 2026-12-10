@@ -1,6 +1,8 @@
 """Opciones del juego: JSON con valores por defecto y escritura atómica."""
 import json
 import os
+import shutil
+import zlib
 
 from . import rutas
 
@@ -99,6 +101,7 @@ POR_DEFECTO = {
     "pasos_alternos": True,        # tus pasos, uno a cada lado (izquierda y derecha); con no, todos al centro
     "callar_sin_foco": True,       # con el juego en segundo plano no habla: no interrumpe a tu lector en otra ventana
     "act_instalar_solo": False,    # al arrancar, si hay versión nueva, se descarga e instala sin preguntar
+    "act_musica_radio": "nueva",   # al instalar una versión: nueva (su música y su radio sustituyen las de serie) | mias (lo que tienes no se toca; solo se añade lo nuevo). PR 107
     "comp_instalar_solo": False,   # al arrancar, los componentes nuevos de las categorías que te interesan se instalan solos   # desde la 1.7.4: cada partida en su ranura, con su guardado automático y el rápido dentro
     "historial_menus": False,      # lo que se lee al moverse por los menús también va al historial (antes de la 1.7.3, siempre)
     "historial_al_final": True,    # cada mensaje nuevo lleva el historial (Re Pág y Av Pág) al final; con no, se queda donde lo dejaste
@@ -191,6 +194,44 @@ POR_DEFECTO = {
     "robo_vehiculos": "moderado",  # te pueden robar el vehículo aparcado en la calle: moderado | bajo | alto | no (1.8.4, foro, robo_vehiculos.py)
     "robo_vehiculos_recuperar": "mixto",  # al ir a por él: mixto (a veces lo han dejado tirado) | pacifico | duro
     "normas_trafico": False,       # multas y carné por puntos por saltarte semáforos o correr delante de la policía
+    "ventanillas": "realista",     # las ventanillas con Mayúsculas P: realista | sencillo | no (1.8.5, foro 976, ventanillas.py)
+    "elecciones_votar": "todo",    # votar y ser miembro de mesa en las elecciones: todo | votar | no (1.8.5, issue 114, votar.py)
+    "ir_al_bano": "sin_apuros",    # con la vida realista, las ganas de ir al baño: sin_apuros | realista | no (bano.py)
+    "muelle_gente": True,          # tu pareja y tus conocidos también publican en El Muelle (1.8.5, foro 979, muelle_gente.py)
+    "persona_esquiva": "dificil",  # la persona que no se deja conquistar: dificil | muy_dificil | normal | no (1.8.5, foro 999 a 1001, esquiva.py)
+    "joyas_puestas": "riesgo",     # las joyas que llevas puestas: riesgo | elegancia | adorno (1.8.5, foro 1012, joyas_puestas.py)
+    "arsenal_banda": "municion",   # las armas de tu banda: municion | sin_municion | no (1.8.5, foro 1012, arsenal_banda.py)
+    "taller_armas_modelos": "modelos",   # el taller de armas: modelos | antes (1.8.5, foro 1012, taller_modelos.py)
+    "ascensos_espera": "paciencia",      # los que esperan un ascenso que no cabe: paciencia | quejas | se_van (1.8.5, foro 1013, ascensos.py)
+    "intereses_banco": "realistas",      # los intereses del banco: realistas | generosos | no (1.8.5, banco_intereses.py)
+    "aviso_a_tiro": True,          # un tono al entrar y salir del alcance de tu arma quien va a por ti (1.8.5, avisos_juego.py)
+    "voz_tras_sonido": True,       # en los avisos importantes, la voz espera a que acabe el sonido (avisos_juego.py)
+    "parte_noche": "agrupado",     # lo de medianoche: agrupado | resumen | uno_a_uno (avisos_juego.py)
+    "retos_semana": True,          # los retos de la semana, con su premio (avisos_juego.py)
+    "negocios_mundo": True,        # tus negocios notan el tiempo, la estación y las fiestas (1.8.5, apagones.py)
+    "apagones": True,              # los apagones de un barrio, con un temporal o alguna vez sin más (apagones.py)
+    "sedes_mapa": "mapa",          # las sedes de tu banda: mapa | antes (1.8.5, foro 1013, sedes_banda.py)
+    "asaltos_sede": "raros",       # asaltos a tus sedes: raros | normales | frecuentes | no (sedes_banda.py)
+    "seguridad_privada": True,     # seguridad contratada en casas y negocios, y almacenes que se amplían (1.8.5, seguridad_privada.py)
+    "ritmo_experiencia": "normal", # lo deprisa que suben las habilidades: normal | lento | rapido (1.8.5, habilidades_mas.py)
+    "mascotas_mas": True,          # el perro espera y vigila el coche, su salud, y un gato en casa (mascotas_mas.py)
+    "desgaste_armas": "suave",     # las armas se ensucian: suave | realista | no (desgaste.py)
+    "ninera": "suave",             # la niñera y la guardería: suave | normal | no (ninera.py, issue 114)
+    "ropa_hijos": True,            # ropa para tus hijos en las tiendas de ropa (ropa_hijos.py, issue 114)
+    "banda_heridos": "noqueados",  # los tuyos reciben en los tiroteos: noqueados | realista | no (banda_heridos.py, foro 1047)
+    "averias_locales": True,       # averías en tus casas y negocios (desgaste.py)
+    "mercado_vivo": True,          # vender mucho de lo mismo baja su precio, y la bolsa nota tus compras (mercado_vivo.py)
+    "bolsa_ritmo": "normal",       # cuánto se mueve la bolsa: normal | tranquila | loca (mercado_vivo.py)
+    "negocios_vida": True,         # plantilla con nombres, especialidad y nivel de barrio (negocios_vida.py)
+    "mundo_se_abre": False,        # algunas localidades se abren al cumplir algo (1.8.5, mundo_abierto.py)
+    "autoguardado_minutos": "no",  # guardar sola cada tanto: no | 10 | 20 | 30 (mundo_abierto.py)
+    "mientras_no_estabas": False,  # al volver tras días, tus negocios han dado algo (mundo_abierto.py)
+    "confirmar_robo": "preguntar", # preguntar antes de robar un vehículo con la F: preguntar | no (1.8.5, foro 1023, novatos.py)
+    "pregunta_ayuda": True,        # Mayúsculas F1, pregúntale al juego (novatos.py)
+    "ritmo_necesidades": "suave",  # lo deprisa que suben el hambre, la sed y el sueño: suave | muy_suave | realista (necesidades.py)
+    "ventanillas_amortiguar": "normal",   # con ellas subidas, la calle se oye: no | poco | normal | mucho
+    "desarmar": "normal",          # con los puños, la E le quita el arma a quien te ataca: normal | facil | dificil | no (desarme.py)
+    "atracos_noche": "a_veces",    # de noche, los atracadores llevan a veces armas pesadas: no | a_veces | a_menudo (defensa.py)
     "detector_aviso": "todo",      # el detector de radares del taller: todo | pitido | voz | no (1.8.4, foro, tuneo.py)
     "atascos_salida": "normal",    # salir de un atasco: normal | rapido | paciente | no (1.8.4, foro, atascos.py)
     "defensa_propia": True,        # defenderte de quien te ataca primero no es delito, y los agentes van también a por él
@@ -201,6 +242,8 @@ POR_DEFECTO = {
     "patrullas_calle": True,       # coches patrulla que circulan aunque no te busquen
     "ambulancias": True,           # tras un tiroteo o un atropello acude una ambulancia
     "ambulancia_camilla": True,    # en el trabajo de la ambulancia, la X despliega y recoge la camilla para subir y bajar al herido (1.8.3)
+    "margen_x": "amplio",          # margen de las acciones con la X en un vehículo: amplio | normal | estricto (1.8.5, issue 100, vehiculos_calle.py)
+    "guia_x": True,                # con la X en un vehículo, si lo que buscas queda lejos, se dice a cuántos metros y hacia dónde (1.8.5, issue 100)
     "atropellos_realistas": True,  # el atropello según la masa y la velocidad: un camión o un tren matan, una moto rompe huesos (vehiculos_calle.py)
     "coches_obstaculo": True,      # a pie, los vehículos parados no se atraviesan: se chocan como una pared de chapa, con aviso antes
     "bomberos_acuden": True,       # los restos de un vehículo que revienta arden un rato y acude un camión de bomberos a apagarlos
@@ -400,6 +443,7 @@ POR_DEFECTO = {
     "epoca_guia": "primera",       # al llegar a otra época, el diario dice qué se puede hacer: primera | siempre | no
     "epoca_baul_casa": True,       # el baúl de la herencia se puede llevar de la notaría a una de tus casas (1.8.4, foro, epocas.py)
     "epoca_misiones": "epoca",     # la lista de misiones y el diario: solo las de la época en la que estás | todas (1.8.4, foro, epocas.py)
+    "epoca_presente": "pausa",     # mientras estás en otra época, el presente: pausa | sigue (1.8.5, foro 965, presente_pausa.py)
     "aparatos_reparto": "los_dos",  # dónde van las aplicaciones del móvil que no has movido a mano: los_dos | recomendado (1.8.4, portatil.py)
     "portatil_bateria": "normal",  # la batería del portátil: normal | larga | corta | no
     "portatil_perdida": "normal",  # te pueden robar el portátil (en la calle durmiendo o en casa): normal | a_menudo | no
@@ -455,6 +499,7 @@ OPCIONES = {
     "horarios": ["apagado", "gente", "todo"],
     "escolta_misiones": ["no", "moderado", "fuerte"],
     "act_fuente": ["servidor", "github", "ambas", "personalizada"],
+    "act_musica_radio": ["nueva", "mias"],
     "motor_sonido": ["clasico", "envolvente"],
     "sonido_marchas": ["marchas", "sin_golpe", "continuo"],
     "aguante_correr": ["normal", "poco", "mucho", "sin"],
@@ -482,6 +527,7 @@ OPCIONES = {
     "epoca_reacciones": ["a_veces", "a_menudo", "no"],
     "epoca_guia": ["primera", "siempre", "no"],
     "epoca_misiones": ["epoca", "todas"],
+    "epoca_presente": ["pausa", "sigue"],
     "aparatos_reparto": ["los_dos", "recomendado"],
     "portatil_bateria": ["normal", "larga", "corta", "no"],
     "pareja_se_entera": ["realista", "al_momento", "dificil"],
@@ -587,7 +633,31 @@ OPCIONES = {
     "ia_local_arranque": ["normal", "siempre", "al_usar"],
     "sonidos_a_la_vez": ["normal", "reducido", "minimo"],
     "detector_aviso": ["todo", "pitido", "voz", "no"],
+    "ventanillas": ["realista", "sencillo", "no"],
+    "ventanillas_amortiguar": ["no", "poco", "normal", "mucho"],
+    "elecciones_votar": ["todo", "votar", "no"],
+    "ir_al_bano": ["sin_apuros", "realista", "no"],
+    "ritmo_necesidades": ["suave", "muy_suave", "realista"],
+    "persona_esquiva": ["dificil", "muy_dificil", "normal", "no"],
+    "joyas_puestas": ["riesgo", "elegancia", "adorno"],
+    "arsenal_banda": ["municion", "sin_municion", "no"],
+    "taller_armas_modelos": ["modelos", "antes"],
+    "ascensos_espera": ["paciencia", "quejas", "se_van"],
+    "intereses_banco": ["realistas", "generosos", "no"],
+    "parte_noche": ["agrupado", "resumen", "uno_a_uno"],
+    "sedes_mapa": ["mapa", "antes"],
+    "ritmo_experiencia": ["normal", "lento", "rapido"],
+    "desgaste_armas": ["suave", "realista", "no"],
+    "banda_heridos": ["noqueados", "realista", "no"],
+    "ninera": ["suave", "normal", "no"],
+    "bolsa_ritmo": ["normal", "tranquila", "loca"],
+    "autoguardado_minutos": ["no", "10", "20", "30"],
+    "confirmar_robo": ["preguntar", "no"],
+    "asaltos_sede": ["raros", "normales", "frecuentes", "no"],
+    "desarmar": ["normal", "facil", "dificil", "no"],
+    "atracos_noche": ["no", "a_veces", "a_menudo"],
     "atascos_salida": ["normal", "rapido", "paciente", "no"],
+    "margen_x": ["amplio", "normal", "estricto"],
 }
 
 
@@ -595,17 +665,20 @@ class Config:
     def __init__(self, archivo=None):
         self.archivo = archivo or rutas.archivo_config("config")
         self.v = {k: (dict(v) if isinstance(v, dict) else v) for k, v in POR_DEFECTO.items()}
+        self.aviso = None                                 # lo que hay que decir al jugador al arrancar (un archivo dañado)
         self.cargar()
         from . import edicion_comunidad
         edicion_comunidad.migrar_config(self)
 
     def cargar(self):
+        from . import cifrado
+        origen = self.archivo
+        if not os.path.exists(origen):                # opciones guardadas con la otra forma (antes o después de compilar)
+            base = os.path.splitext(origen)[0]
+            origen = next((base + e for e in (".json", rutas.EXT_CONFIG) if os.path.exists(base + e)), origen)
+        if not os.path.exists(origen):
+            return                                    # la primera vez: las opciones de serie
         try:
-            from . import cifrado
-            origen = self.archivo
-            if not os.path.exists(origen):                # opciones guardadas con la otra forma (antes o después de compilar)
-                base = os.path.splitext(origen)[0]
-                origen = next((base + e for e in (".json", rutas.EXT_CONFIG) if os.path.exists(base + e)), origen)
             datos = cifrado.leer_json(origen)
             if not isinstance(datos, dict):                   # editado a mano y no es un objeto: como si no hubiera (1.8.3)
                 raise ValueError("config no es un objeto")
@@ -617,8 +690,26 @@ class Config:
             for k, ops in OPCIONES.items():
                 if self.v[k] not in ops:
                     self.v[k] = POR_DEFECTO[k]
-        except (OSError, ValueError):
-            pass
+        except (OSError, ValueError, zlib.error) as e:
+            self._apartar_danado(origen, e)
+
+    def _apartar_danado(self, origen, e):
+        """El archivo de opciones existe pero no se puede leer: antes de que el guardado al salir lo pise con las opciones
+        de serie, se copia aparte como config.bad, se registra y se avisa al jugador al arrancar (issue 119, B3)."""
+        from . import registro
+        from .i18n import tr
+        malo = os.path.splitext(origen)[0] + ".bad"
+        try:
+            shutil.copy2(origen, malo)
+            apartado = True
+        except OSError:
+            apartado = False
+            registro.excepcion("opciones", "No se pudo apartar el archivo de opciones dañado")
+        registro.error("opciones", "El archivo de opciones no se puede leer: se usan las de serie", error=type(e).__name__, apartado=apartado)
+        self.aviso = (tr("Aviso: el archivo de tus opciones está dañado y no se ha podido leer. Esta vez se usan las opciones de serie. "
+                         "El archivo dañado se ha guardado aparte, en la carpeta data, con el nombre {nombre}.").format(nombre=os.path.basename(malo))
+                      if apartado else
+                      tr("Aviso: el archivo de tus opciones está dañado y no se ha podido leer. Esta vez se usan las opciones de serie."))
 
     def guardar(self):
         try:
@@ -626,8 +717,11 @@ class Config:
             v = dict(self.v)
             v.update(getattr(self, "temporales", {}))            # lo que se ha cambiado solo para esta sesión no se guarda
             cifrado.escribir_json(self.archivo, v, sangria=2)          # protegido en el juego compilado
+            return True
         except OSError:
-            pass
+            from . import registro
+            registro.excepcion("opciones", "No se pudieron guardar las opciones")
+            return False
 
     # Lo que es tuyo y no una preferencia: no se toca al restablecer las opciones de serie.
     CONSERVAR = ("idioma", "servidores", "red_nombre", "red_ultima", "act_url", "ia_url_otro", "ia_modelo_otro", "ia_servicio", "tutorial_visto",

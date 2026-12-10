@@ -12,9 +12,13 @@ bomberos que acuden a los incendios, la manguera del camión de bomberos y la gr
   también. Al rato llega un camión de bomberos con su sirena, apaga el fuego y se va. Solo jugando en solitario.
 - La manguera: en un camión de bomberos, la X la abre y la cierra. Apaga los fuegos y los vehículos en llamas que
   tengas cerca, ayuda en el trabajo de bombero y moja a la gente. El depósito se llena en el parque de bomberos.
-- La grúa: en una grúa, la X engancha el coche parado que tengas delante o detrás (cabrestante y cadena), lo lleva
-  detrás y lo suelta. En un taller te pagan el servicio; en el desguace, lo que dé por él. De servicio (el trabajo de la
-  grúa y el oficio de mecánico de talleres.py) todo sigue como estaba.
+- La grúa: en una grúa, la X engancha un coche parado cerca (cabrestante y cadena), lo lleva detrás y lo suelta. En un
+  taller te pagan el servicio; en el desguace, lo que dé por él. De servicio (el trabajo de la grúa y el oficio de
+  mecánico de talleres.py) el coche se engancha solo.
+- El margen de la X (1.8.5, issue 100; opciones «margen_x» y «guia_x»): con amplio o normal, la grúa engancha a unos
+  metros en cualquier dirección coches aparcados, abandonados o parados en el tráfico (quien va dentro se baja y
+  protesta), con una lista si hay varios; la camilla y la manguera llegan más lejos y valen sin parar del todo. Con
+  estricto, como antes. Con la guía, si lo que buscas queda lejos, se dice a cuántos metros está y hacia dónde.
 
 Los números, las frases, las clases de masa y las lesiones están en data/datos/vehiculos_calle.json, que un mod cambia.
 """
@@ -24,6 +28,11 @@ import random
 
 from .ajustes import Ajustes, quien_es
 from .entidades import Vehiculo
+from . import incendios_persistentes as F
+from . import mundo as M
+from . import trucos_obstaculos
+from . import trucos_armas as A
+from . import desguace
 
 AJ = Ajustes("vehiculos_calle", {
     "vel_minima": 3, "dano_min": 8, "aviso_metros": 1.6, "aviso_cada": 1.2, "obstaculo_vel": 1.0, "holgura": 0.35, "sangra_aviso": 25,
@@ -32,6 +41,9 @@ AJ = Ajustes("vehiculos_calle", {
     "manguera_agua": 90, "manguera_alcance": 22, "manguera_potencia": 22, "manguera_coche": 1.5, "manguera_vel": 5,
     "mojar_alcance": 14, "mojar_agente": 1, "apagar_ciudadania": 1.5, "apagar_paga": 60,
     "grua_alcance": 9, "grua_vel": 2, "grua_distancia": 7.5, "grua_vel_factor": 0.7, "grua_delito": 2, "grua_taller": 70,
+    # las acciones con la X en un vehículo (1.8.5, issue 100): el margen de cada grado y la guía hasta lo que buscas
+    "grua_lateral": 3.0, "grua_lista": 5, "camilla_radio": 18, "x_parado_vel": 2.5,
+    "x_margen_amplio": 1.6, "x_margen_normal": 1.25, "x_vel_amplio": 2.0, "x_vel_normal": 1.4, "x_guia_metros": 250, "x_baliza_metros": 20,
     # la salida de los atascos (1.8.4, foro; atascos.py): segundos parado antes de salir de él, según la opción
     "atasco_normal": 20, "atasco_rapido": 10, "atasco_paciente": 45, "atasco_lejos": 60,
 }, {
@@ -67,6 +79,16 @@ AJ = Ajustes("vehiculos_calle", {
     "frases_desguace": [tr("El desguace se queda {vehiculo} para despiece: {euros} euros.")],
     "frases_sin_nada": [tr("No hay ningún coche que enganchar a tu lado. Párate justo delante o detrás de él.")],
     "frases_grua_servicio": [tr("De servicio, el coche se engancha solo al pararte a su lado y se suelta al llegar al destino.")],
+    "frases_grua_ninguno": [tr("No hay ningún coche que enganchar a menos de {metros} metros de la grúa.")],
+    "frases_grua_cerca": [tr("No llegas a ningún coche. El más cercano que puedes enganchar, {vehiculo}, está a {donde}.")],
+    "frases_grua_lista": [tr("Hay {n} coches al alcance de la grúa. Elige cuál enganchas.")],
+    "frases_grua_protesta": [tr("{Quien} se baja de {vehiculo} a toda prisa y te grita que le devuelvas el coche."),
+                             tr("{Quien} sale de {vehiculo} protestando a voces: ¡que es suyo y lo estaba usando!")],
+    "frases_guia_recoger": [tr("El coche que tienes que recoger está a {donde}.")],
+    "frases_guia_destino": [tr("{lugar} está a {donde}.")],
+    "frases_guia_herido": [tr("Aquí no hay ningún herido: está a {donde}. Acércate y para.")],
+    "frases_guia_urgencias": [tr("Aún no estás en urgencias: {lugar} está a {donde}.")],
+    "frases_guia_fuego": [tr("El fuego más cercano, {nombre}, está a {donde}. La manguera llega a {alcance} metros.")],
     "frases_atasco_aparta": [tr("{quien} pita y {vehiculo} se aparta. Seguís."), tr("{Vehiculo} se aparta por fin y {quien} sigue.")],
     "frases_atasco_rodea": [tr("{quien} rodea {vehiculo}, que no se mueve, y sigue.")],
 }, cero=("restos_dano", "mojar_agente", "apagar_ciudadania", "apagar_paga", "grua_delito", "grua_taller", "sangra_aviso", "holgura"))
@@ -184,6 +206,28 @@ def es_manguera(v):
 
 def es_grua(v):
     return v is not None and (v.modelo.get("id") == "grua" or bool(v.modelo.get("grua")))
+
+
+# El margen de las acciones con la X en un vehículo (opción «margen_x», 1.8.5, issue 100): cuánto se agrandan las
+# distancias y las velocidades de serie. Con estricto, las de siempre.
+GRADOS_X = {"amplio": ("x_margen_amplio", "x_vel_amplio"), "normal": ("x_margen_normal", "x_vel_normal")}
+GRUA_IA = ("aparcado", None, "trafico")          # los que la grúa engancha: aparcados, abandonados y parados en el tráfico
+
+
+def grado_x(cfg):
+    try:
+        g = cfg["margen_x"]
+    except (KeyError, TypeError):
+        g = "amplio"
+    return g if g in GRADOS_X or g == "estricto" else "amplio"
+
+
+def margen_x(cfg):
+    """(por cuánto se multiplican las distancias, y las velocidades) de las acciones con la X, según la opción."""
+    claves = GRADOS_X.get(grado_x(cfg))
+    if claves is None:
+        return 1.0, 1.0
+    return max(1.0, AJ(claves[0])), max(1.0, AJ(claves[1]))
 
 
 class VehiculosCalle:
@@ -485,7 +529,6 @@ class VehiculosCalle:
     # ================================================================ 3. fuegos y bomberos
     def vc_restos(self, v):
         """Un vehículo acaba de reventar: sus restos arden un rato, y llaman a los bomberos."""
-        from . import incendios_persistentes as F
         owner = getattr(v, "_world_fire_owner", "player" if getattr(v, "_rn_causa_jugador", None) is not False else getattr(v, "_rn_autor", None))
         F.vehicle_explosion(self, v, owner=owner, culpable=getattr(v, "_world_fire_blame", True))
         impacto = getattr(v, "_vl_impacto", (v.x, v.y, 0.0))
@@ -504,7 +547,6 @@ class VehiculosCalle:
         isla = forzar and self.mundo.tipo == "mar" and self.mundo.superficie(x, y) not in ("agua", "fuera")
         if (not self.cfg["bomberos_acuden"] and not forzar) or self.en_servidor or self.mundo.tipo == "mar" and not isla:
             return None
-        from . import incendios_persistentes as F
         if F.enabled(self) and sum(bool(f.get("persistente")) for f in self.vc_fuegos) >= 32:
             F.ignite(self, x, y, owner="player" if responsable else autor,
                      culpable=not getattr(self, "_riesgo_sin_testigo", False))
@@ -513,7 +555,6 @@ class VehiculosCalle:
              "canal": self.son("restos_ardiendo", bucle=True, xy=(x, y), ref=8, maxd=120, vol=0.8)}
         f["d"] = math.hypot(x - self.pos()[0], y - self.pos()[1])
         f["rn_jugador"], f["rn_autor"] = bool(responsable), autor
-        from . import incendios_persistentes as F
         if F.enabled(self):
             F.ignite(self, x, y, owner="player" if responsable else autor,
                      culpable=not getattr(self, "_riesgo_sin_testigo", False))
@@ -574,7 +615,6 @@ class VehiculosCalle:
                 f["t_quema"] -= dt
                 if f["t_quema"] <= 0:
                     f["t_quema"] = 1.0
-                    from . import trucos_obstaculos
                     causa = f.get("tr_contacto_proteccion")
                     trucos_obstaculos.con_proteccion(self, causa, self.danar_jugador, AJ("restos_dano"), (f["x"], f["y"]))
                     if self.transicion or self.mundo is not escena:
@@ -690,7 +730,6 @@ class VehiculosCalle:
                 return 0.0, self._decidir_destino
             if self._obstaculo(v, 11):
                 return 0.0, self._decidir_destino
-            from . import mundo as M
             dx, dy = M.DIRS[v.dir]
             if (tx - v.x) * dx + (ty - v.y) * dy < -15 and abs((tx - v.x) * dy - (ty - v.y) * dx) < 20 and self.t > v.t_giro:
                 v.t_giro = self.t + 3
@@ -716,11 +755,36 @@ class VehiculosCalle:
         if self._vc_agua(v) <= 0.5:
             self.app.son("error")
             return self.decir(frase("frases_sin_agua"), True)
-        if abs(v.vel) > AJ("manguera_vel"):
+        if abs(v.vel) > self._vc_manguera_vel():
             self.app.son("error")
-            return self.decir(tr("Ve más despacio para abrir la manguera."), True)
+            return self.decir(tr("Ve más despacio para abrir la manguera.") + self._vc_guia_fuego(), True)
         self.vc_manguera = {"canal": self.son("manguera", bucle=True, vol=0.6)}
-        self.decir(frase("frases_manguera_on", segundos=int(v.agua)), True)
+        self.decir(frase("frases_manguera_on", segundos=int(v.agua)) + self._vc_guia_fuego(), True)
+
+    def _vc_manguera_vel(self):
+        return AJ("manguera_vel") * margen_x(self.cfg)[1]
+
+    def _vc_manguera_alcance(self):
+        return AJ("manguera_alcance") * margen_x(self.cfg)[0]
+
+    def _vc_guia_fuego(self):
+        """Si ningún fuego queda al alcance del chorro, dónde está el más cercano (con un espacio delante), o nada."""
+        v = self.j.veh
+        alcance = self._vc_manguera_alcance()
+        fuegos = [(f["x"], f["y"], f["nombre"], alcance) for f in self.vc_fuegos]
+        fuegos += [(o.x, o.y, o.nombre.lower(), alcance) for o in self.vehiculos if o is not v and not o.muerto and o.ardiendo >= 0]
+        t = self.trabajo
+        if t and t.get("tipo") == "bomberos" and t.get("lugar") is not None and t["lugar"].mapa == self.mundo.id:
+            l = t["lugar"]
+            fuegos.append((l.x, l.y, l.nombre, alcance + (30 if self.cfg["bomberos_manguera"] else 12)))
+        if not fuegos:
+            return ""
+        x, y = self.pos()
+        cerca = min(fuegos, key=lambda f: math.hypot(f[0] - x, f[1] - y))
+        if math.hypot(cerca[0] - x, cerca[1] - y) < cerca[3]:
+            return ""
+        g = self.x_guia("frases_guia_fuego", cerca[0], cerca[1], nombre=cerca[2], alcance=int(round(alcance)))
+        return " " + g if g else ""
 
     def _vc_cerrar_manguera(self, callar=False):
         m = getattr(self, "vc_manguera", None)
@@ -746,7 +810,7 @@ class VehiculosCalle:
                 self.decir(frase("frases_rellenar"))
         if not self.vc_manguera:
             return
-        if abs(v.vel) > AJ("manguera_vel"):
+        if abs(v.vel) > self._vc_manguera_vel():
             self._vc_cerrar_manguera()
             return
         v.agua = max(0.0, self._vc_agua(v) - dt)
@@ -755,8 +819,7 @@ class VehiculosCalle:
             self.app.son("error")
             self.decir(frase("frases_sin_agua"), True)
             return
-        alcance = AJ("manguera_alcance")
-        from . import incendios_persistentes as F, trucos_armas as A
+        alcance = self._vc_manguera_alcance()
         x, y, z = A.posicion(self)
         if z <= F.FLAME_HEIGHT or A.altura_libre(self, jugador=True):
             F.extinguish(self, x, y, radius=alcance, power=AJ("manguera_potencia") * dt)
@@ -799,35 +862,136 @@ class VehiculosCalle:
                 self.decir(frase("frases_mojar", nombre=p.nombre))
 
     # ================================================================ 4. la grúa
+    # ------------------------------------------------------------- el margen y la guía de la X (1.8.5, issue 100)
+    def x_margen(self):
+        return margen_x(self.cfg)
+
+    def x_parado_en(self, l, radio, vel=None):
+        """¿Parado junto al lugar l? Con el margen de la opción: radio y velocidad de serie, agrandados."""
+        m, mv = self.x_margen()
+        v = self.j.veh
+        vel = AJ("x_parado_vel") if vel is None else vel
+        return self._dist(l) <= radio * m and (v is None or abs(v.vel) < vel * mv)
+
+    def x_donde(self, x, y):
+        """A cuántos metros y hacia dónde queda (x, y), mirado desde el vehículo: delante, detrás, a la izquierda..."""
+        px, py = self.pos()
+        d = math.hypot(x - px, y - py)
+        if d < 1.5:
+            return tr("dos pasos")                         # «está a dos pasos», también en las frases de la guía
+        v = self.j.veh
+        rumbo = v.rumbo if v is not None else self.frente()
+        return f"{M.metros(d)}, {M.texto_relativo(M.norm180(M.rumbo_a(x - px, y - py) - rumbo))}"
+
+    def x_guia(self, clave, x, y, sonido="baliza_destino", **kw):
+        """La frase que dice dónde está lo que buscas, con un toque que suena hacia allí; nada sin la opción de la guía."""
+        if not self.cfg["guia_x"]:
+            return ""
+        px, py = self.pos()
+        d = math.hypot(x - px, y - py)
+        if d > 0.5:
+            r = min(d, AJ("x_baliza_metros")) / d                # hacia allí, a una distancia a la que se oye
+            self.son(sonido, xy=(px + (x - px) * r, py + (y - py) * r), ref=6, maxd=80, cat="interfaz", vol=0.8)
+        return frase(clave, donde=self.x_donde(x, y), **kw)
+
+    # ------------------------------------------------------------- la grúa
+    def _vc_enganchable(self, g, o):
+        """¿Puede la grúa g enganchar el vehículo o? Aparcado, abandonado o parado en el tráfico; no uno pesado, ni otra grúa,
+        ni el de una misión o un servicio, ni uno de la policía, de los bomberos, de la ambulancia o de tu chófer."""
+        if o is g or o is self.j.veh or o.muerto or o.ardiendo >= 0 or getattr(o, "volando", False) or o.modelo.get("barco") or o.modelo.get("vuela"):
+            return False
+        if o.ia not in GRUA_IA or o.tag or abs(o.vel) > 0.5 or es_grua(o) or getattr(o, "remolcado_por", None) is not None:
+            return False
+        return clase_de(o.modelo)["id"] not in ("pesado", "tren", "tranvia")
+
+    def _vc_al_alcance(self, g, o):
+        m = self.x_margen()[0]
+        if grado_x(self.cfg) == "estricto":                      # como antes: en la línea de la grúa, delante o detrás
+            rad = math.radians(g.rumbo)
+            sx, sy = math.sin(rad), math.cos(rad)
+            a = (o.x - g.x) * sx + (o.y - g.y) * sy
+            lat = abs((o.x - g.x) * sy - (o.y - g.y) * sx)
+            return abs(a) <= AJ("grua_alcance") and lat < AJ("grua_lateral")
+        return math.hypot(o.x - g.x, o.y - g.y) <= AJ("grua_alcance") * m      # a unos metros, en cualquier dirección
+
+    def _vc_grua_servicio(self):
+        """La X de servicio con la grúa: el coche se engancha solo, y la guía dice dónde está el coche o el destino."""
+        t = self.trabajo
+        texto = frase("frases_grua_servicio")
+        l = t.get("lugar")
+        if l is None or l.mapa != self.mundo.id:
+            return self.decir(texto, True)
+        guia = ""
+        if t.get("fase") in ("recoger", "averia"):
+            if not self.x_parado_en(l, 16, vel=1e9):
+                o = t.get("objetivo")
+                x, y = (o.x, o.y) if o is not None and not o.muerto else (l.x, l.y)
+                guia = self.x_guia("frases_guia_recoger", x, y, sonido="aviso_coche")
+        elif not self.x_parado_en(l, 18, vel=1e9):
+            guia = self.x_guia("frases_guia_destino", l.x, l.y, lugar=l.nombre)
+        self.decir(texto + (" " + guia if guia else ""), True)
+
     def vc_grua(self):
-        """La X en una grúa: engancha el coche parado de delante o de detrás, o suelta el que lleva."""
+        """La X en una grúa: engancha un coche parado cerca (si hay varios, eliges cuál), o suelta el que lleva."""
         g = self.j.veh
         if self.en_servidor:
             self.app.son("error")
             return self.decir(tr("En un servidor la grúa no engancha coches: los vehículos de la calle los lleva el servidor."), True)
         if self.trabajo and self.trabajo.get("tipo") == "grua":
-            return self.decir(frase("frases_grua_servicio"), True)
+            return self._vc_grua_servicio()
         if getattr(g, "remolque", None) is not None:
             return self.vc_soltar()
-        if abs(g.vel) > AJ("grua_vel"):
+        if abs(g.vel) > AJ("grua_vel") * self.x_margen()[1]:
             self.app.son("error")
             return self.decir(tr("Para la grúa para enganchar un coche."), True)
-        rad = math.radians(g.rumbo)
-        sx, sy = math.sin(rad), math.cos(rad)
-        cand = []
-        for o in self.vehiculos:
-            if o is g or o.muerto or o.ardiendo >= 0 or getattr(o, "volando", False) or o.modelo.get("barco") or o.modelo.get("vuela"):
-                continue
-            if o.ia not in ("aparcado", None) or o.ocupado or o.tag or abs(o.vel) > 0.5 or es_grua(o) or clase_de(o.modelo)["id"] in ("pesado", "tren", "tranvia"):
-                continue
-            a = (o.x - g.x) * sx + (o.y - g.y) * sy
-            lat = abs((o.x - g.x) * sy - (o.y - g.y) * sx)
-            if abs(a) <= AJ("grua_alcance") and lat < 3.0:
-                cand.append((abs(a), o))
+        todos = [o for o in self.vehiculos if self._vc_enganchable(g, o)]
+        cand = sorted((o for o in todos if self._vc_al_alcance(g, o)), key=lambda o: o.dist(g.x, g.y))
         if not cand:
             self.app.son("error")
-            return self.decir(frase("frases_sin_nada"), True)
-        o = min(cand, key=lambda e: e[0])[1]
+            cerca = [o for o in todos if o.dist(g.x, g.y) <= AJ("x_guia_metros")]
+            if cerca and self.cfg["guia_x"]:
+                o = min(cerca, key=lambda o: o.dist(g.x, g.y))
+                return self.decir(self.x_guia("frases_grua_cerca", o.x, o.y, sonido="aviso_coche", vehiculo=o.nombre.lower()), True)
+            if grado_x(self.cfg) == "estricto":
+                return self.decir(frase("frases_sin_nada"), True)
+            return self.decir(frase("frases_grua_ninguno", metros=int(round(AJ("grua_alcance") * self.x_margen()[0]))), True)
+        if len(cand) == 1 or grado_x(self.cfg) == "estricto":
+            return self.vc_enganchar(cand[0])
+        self._vc_grua_lista(g, cand[:max(2, AJ.entero("grua_lista"))])
+
+    def _vc_grua_lista(self, g, cand):
+        """Varios coches al alcance: una lista corta, del más cercano al más lejano, con la distancia y el lado."""
+        from .menus import Menu, Opcion
+        app = self.app
+
+        def elegir(o):
+            def f():
+                app.cerrar(m)
+                if self.j.veh is not g or getattr(g, "remolque", None) is not None or o not in self.vehiculos or not self._vc_enganchable(g, o):
+                    self.app.son("error")
+                    return self.decir(tr("Ese coche ya no se puede enganchar."), True)
+                self.vc_enganchar(o)
+            return f
+        ops = [Opcion(tr("{vehiculo}, a {donde}").format(vehiculo=o.nombre, donde=self.x_donde(o.x, o.y)), elegir(o), callado=True,
+                      ayuda=tr("Lo enganchas con el cabrestante y la cadena. Si no es tuyo, es un delito; si va alguien dentro, se baja.")) for o in cand]
+        ops.append(Opcion(tr("No enganchar ninguno"), lambda: app.cerrar(m), ayuda=tr("Cierra la lista sin enganchar nada. También sirve Escape.")))
+        m = Menu(app, frase("frases_grua_lista", n=len(cand)), ops)
+        app.abrir(m)
+        return m
+
+    def vc_enganchar(self, o):
+        """Engancha o a la grúa en la que vas. Si va alguien dentro, se baja y protesta."""
+        g = self.j.veh
+        antes = ""
+        if getattr(o, "ocupado", False):
+            from . import caos
+            sexo = random.choice("hm")
+            q = caos._persona(self, o.x + 2, o.y + 2, sexo)
+            q.estado, q.t_estado, q.bloque = "quieto", 12, None
+            o.ocupado = False
+            self.son_puerta(o, xy=(o.x, o.y))
+            self.voz_persona(q, "grito", vol=1.0)
+            antes = frase("frases_grua_protesta", quien=tr("la conductora") if sexo == "m" else tr("el conductor"), vehiculo=o.nombre.lower()) + " "
         if o.plaza is not None:                                  # deja de ser un coche de esa plaza: no vuelve a salir otro encima
             self.plazas_usadas.add(o.plaza)
             self.plazas_activas.pop(o.plaza, None)
@@ -840,7 +1004,7 @@ class VehiculosCalle:
         g.remolque = o
         self.son("grua_cabrestante", xy=(o.x, o.y), vol=0.8)
         self.son("cadenas_grua", xy=(o.x, o.y), vol=0.8)
-        self.decir(frase("frases_enganchar", vehiculo=o.nombre.lower()), True)
+        self.decir(antes + frase("frases_enganchar", vehiculo=o.nombre.lower()), True)
         if not self.es_mio(o):
             o.robado = True
             if AJ("grua_delito") > 0:
@@ -858,7 +1022,6 @@ class VehiculosCalle:
         nombre = o.nombre.lower()
         l = self.lugar_cercano(25)
         if l is not None and l.tipo == "desguace" and not self.es_mio(o):
-            from . import desguace
             n = desguace.precio(self, o)
             if n > 0 and not desguace.cupo_lleno(self, l):
                 self.quitar_vehiculo(o)

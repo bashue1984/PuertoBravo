@@ -148,7 +148,7 @@ class Atracos:
             self.hon_negro(botin)
             self.dar_dinero(botin)
             self.decir(AJ.frase("frases_atraco", quien=quien, botin=botin))
-            self.poner_busqueda(nivel)
+            self.poner_busqueda(max(1, nivel - self.sis.apagones.menos_busqueda(l)))      # sin luz, sin alarmas (apagones.py)
             return True
         n = int(caja["guardias"] or 0)
         tipo = G.tipo_enemigo(caja["guardia"]) or {}

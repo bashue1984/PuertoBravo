@@ -1,7 +1,6 @@
 """1.8.4, foro: el baúl de la herencia que te llevas a casa, las misiones de cada época en la lista y en el diario, las
 escenas con voces que siguen solas hasta el final (voces_seguidas) y la frase de la escena en la ventana del juego."""
 import os
-import random
 
 import pygame
 
@@ -194,13 +193,12 @@ def test_en_casa_lo_pueden_robar_pero_no_los_recuerdos(robot):
     p.j.baul_epoca = {"armas": {"1929": {"nc_tambor": {"cargador": 50, "reserva": 100}}}, "objetos": {}, "arma": {}, "vistas": []}
     assert epocas.al_robo_casa(p, casa.id) == ""                         # en la notaría, nadie lo toca
     epocas.llevar_a_casa(p, casa)
-    random.seed(1)
-    epocas.AJ._n["robo_baul_pct"] = 100
-    try:
-        frase = epocas.al_robo_casa(p, casa.id)
-    finally:
-        epocas.AJ._n["robo_baul_pct"] = 50
+    epocas.AJ.n["robo_baul_pct"] = 100                                  # siempre (pruebas/conftest.py lo deja como estaba)
+    frase = epocas.al_robo_casa(p, casa.id)
     assert "baúl" in frase and not epocas.cosas_baul(p)
+    epocas.AJ.n["robo_baul_pct"] = 0                                    # y con el porcentaje a cero, nunca
+    p.j.baul_epoca["armas"] = {"1929": {"nc_tambor": {"cargador": 50, "reserva": 100}}}
+    assert epocas.al_robo_casa(p, casa.id) == "" and epocas.cosas_baul(p)
     assert epocas.recuerdos_txt(p, epocas.lugar_baul(p))                 # el diario y lo demás siguen ahí
     # el robo de la noche también mira la casa del baúl, aunque no tenga armario usado
     assert casa.id in (getattr(p.j, "almacen", None) or {}) or epocas.casa_baul(p) is casa

@@ -290,7 +290,7 @@ def test_reasignar_teclas_del_teclado(robot):
     robot.tecla(pygame.K_ESCAPE)
     # la ayuda dice las teclas del jugador, y las reservadas no se pueden tocar
     menus_juego.ayuda_teclas(app, "todo")
-    textos = [o.texto for o in app.pila[-1].opciones]
+    textos = robot.textos_arbol()                                # por categorías desde la 1.8.5
     assert any(t.startswith("Tecla cambiada. Lo que hacía C se hace ahora con P") for t in textos)
     assert any(t.startswith("En cualquier momento. P: dónde estoy") for t in textos)
     app.cerrar(app.pila[-1])
@@ -298,13 +298,17 @@ def test_reasignar_teclas_del_teclado(robot):
     # el menú: elegir función, pulsar tecla, y restablecer
     menus_juego.opciones_teclado(app)
     m = app.pila[-1]
-    m.i = next(k for k, o in enumerate(m.opciones) if ". V:" in o.texto)
+    m.i = next(k for k, o in enumerate(m.opciones) if o.texto == "Todas las teclas, en una sola lista")      # por bloques desde la 1.8.5 (foro 976)
+    robot.tecla(pygame.K_RETURN)
+    todas = app.pila[-1]
+    todas.i = next(k for k, o in enumerate(todas.opciones) if ". V:" in o.texto)
     robot.tecla(pygame.K_RETURN)
     assert isinstance(app.pila[-1], teclado.Captura)
     robot.tecla(pygame.K_F12)                                               # reservada: avisa y sigue esperando
     assert isinstance(app.pila[-1], teclado.Captura)
     robot.tecla(pygame.K_g)
-    assert app.pila[-1] is m and teclado.tecla_de(cfg, pygame.K_v) == pygame.K_g and teclado.tecla_de(cfg, pygame.K_g) == pygame.K_v
+    assert app.pila[-1] is todas and teclado.tecla_de(cfg, pygame.K_v) == pygame.K_g and teclado.tecla_de(cfg, pygame.K_g) == pygame.K_v
+    app.cerrar(todas)
     m.refrescar(False)
     m.i = next(k for k, o in enumerate(m.opciones) if o.texto == "Restablecer las teclas originales")
     robot.tecla(pygame.K_RETURN)
@@ -514,13 +518,10 @@ def test_viajes_en_taxi_y_autobus_con_trayecto(robot):
     j.dinero = 500
     destino = max(p.mundo.lugares.values(), key=lambda l: __import__("math").hypot(l.x - j.x, l.y - j.y))
     llegadas = []
-    # en las demás pruebas, y con la opción apagada, se llega al momento, como siempre
-    viajar(app, 30, lambda: llegadas.append("ya"), destino="un sitio")
-    assert llegadas == ["ya"] and app.pila[-1] is p
-    app.viajes_en_pruebas = True
+    # con la opción apagada, se llega al momento, como siempre
     app.cfg["viajes_trayecto"] = False
     viajar(app, 30, lambda: llegadas.append("ya"), destino="un sitio")
-    assert llegadas == ["ya", "ya"]
+    assert llegadas == ["ya"] and app.pila[-1] is p
     app.cfg["viajes_trayecto"] = True
     # con trayecto: se oye el viaje, dura lo que dura y luego llegas
     sonidos = []
@@ -556,7 +557,6 @@ def test_viajes_en_taxi_y_autobus_con_trayecto(robot):
     dinero = j.dinero
     robot.tecla(pygame.K_RETURN)
     assert "El taxi te deja en" in robot.dicho() and j.dinero <= 500 and dinero == j.dinero
-    app.viajes_en_pruebas = False
 
 
 def test_mejoras_de_vehiculos(robot):

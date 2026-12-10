@@ -21,7 +21,6 @@ carpeta por personaje, así que solo se hace una vez. Mientras una frase no est�
 
 El modelo Phonon 40m es de Gradium y tiene licencia CC BY-NC 4.0: uso no comercial, citando a Gradium.
 """
-from .rutas_audio import sistema as _ruta_fs, abrir as _abrir_audio
 from .i18n import tr
 import hashlib
 import json
@@ -32,7 +31,8 @@ import sys
 import threading
 import time
 
-from . import genero, registro, rutas
+from . import genero, i18n, registro, rutas
+from .rutas_audio import sistema as _ruta_fs, abrir as _abrir_audio
 
 PROTA = tr("Dani")                                       # con este nombre figuran en los datos las frases del protagonista
 VOCES_PROTA = ("dani", "alex", "sam", "cris")    # las voces de protagonista que hay, una por personaje de la lista y género
@@ -44,6 +44,21 @@ VERSION = 1                                      # cambia si cambia la manera de
 
 PILA_HILO = 64 * 1024 * 1024                         # el motor de voz y el codificador Vorbis gastan mucha pila
 
+
+CUANTIZACION = "q8"                 # la de siempre: ptts 0.7.1 la acepta, aunque no sale en available_quants()
+CUANTIZACION_RESERVA = "q8_0"       # la que sale en la lista de todas las versiones, por si una nueva deja de aceptar «q8»
+
+
+def crear_tts(ptts, carpeta, lang):
+    """El motor de ptts con la cuantización de 8 bits. ptts 0.7.1 acepta «q8», pero su lista (available_quants) solo dice
+    q8_0, q8_1 y q8k: si una versión deja de aceptarla, se usa q8_0 en lugar de quedarse sin voces."""
+    try:
+        return ptts.TTS(carpeta, lang=lang, quant=CUANTIZACION)
+    except ValueError as e:
+        if "quantization" not in str(e):
+            raise
+        registro.una_vez("vozgen", "ptts no acepta la cuantización de siempre: se usa la de reserva", reserva=CUANTIZACION_RESERVA)
+        return ptts.TTS(carpeta, lang=lang, quant=CUANTIZACION_RESERVA)
 
 def hilo_con_pila(objetivo, nombre, args=()):
     """Un hilo con pila holgada. En el juego compilado los hilos nacen con la pila de serie de Windows (1 MB), y el
@@ -69,7 +84,6 @@ def escribir_ogg(ruta, pcm, sr):
     """Guarda una frase en OGG Vorbis a trozos: el codificador, con todo el audio de una vez, gasta mucha más pila."""
     import soundfile as sf
     canales = 1 if getattr(pcm, "ndim", 1) == 1 else pcm.shape[1]
-    # Python opens long Windows paths; libsndfile uses virtual I/O on this handle.
     with _abrir_audio(ruta, "w+b") as archivo, sf.SoundFile(archivo, "w", samplerate=sr, channels=canales, format="OGG", subtype="VORBIS") as f:
         for k in range(0, len(pcm), 8192):
             f.write(pcm[k:k + 8192])
@@ -95,7 +109,6 @@ def idioma():
 def texto_en_idioma(texto):
     """Una frase de los datos (en el idioma del juego) dicha en el idioma en que se generan las voces: si son distintos, se
     busca el español del que sale y su traducción. Así un jugador en ruso con voces en inglés oye la frase en inglés."""
-    from . import i18n
     cod = idioma() or "es"
     if cod == i18n.actual() or not isinstance(texto, str):
         return texto
@@ -224,7 +237,7 @@ def prueba_en_este_proceso(carpeta=None):
     except BaseException:
         return 10
     try:
-        tts = ptts.TTS(carpeta, lang="es", quant="q8")
+        tts = crear_tts(ptts, carpeta, "es")
         voces = sorted(n for n in os.listdir(os.path.join(carpeta, "voces")) if n.endswith(".safetensors"))
         voz = os.path.splitext(voces[0])[0]
         tts.add_voice(voz, os.path.join(carpeta, "voces", voces[0]))
@@ -369,12 +382,12 @@ def parar_prueba():
         try:
             if proc.poll() is None:
                 proc.kill()
-        except Exception:
+        except OSError:
             pass
     for proc in procesos:
         try:
             proc.wait(timeout=max(0, limite - time.monotonic()))
-        except Exception:
+        except (subprocess.TimeoutExpired, OSError):              # si no se cierra a tiempo, se queda en «vivos» y se dice abajo
             pass
     if hilo is not None and hilo is not threading.current_thread():
         hilo.join(max(0, limite - time.monotonic()))
@@ -509,7 +522,6 @@ def nombra(texto):
 
 def pendientes(pj, misiones, rep=None):
     """Las frases que hay que generarle a este personaje: las que dicen su nombre. [(ruta, archivo de voz, texto)], en el orden de la historia."""
-    from . import i18n
     rep = rep or reparto()
     out = []
     destino = pj.carpeta()
@@ -671,7 +683,7 @@ class Generador:
             _carga_a_medias(1)                        # si el juego se cierra de golpe aquí dentro, queda apuntado
             import ptts
             self._hilos_puestos = None
-            self._tts = ptts.TTS(carpeta_motor(), lang=cod, quant="q8")
+            self._tts = crear_tts(ptts, carpeta_motor(), cod)
             self._idioma_motor = cod
             self._voces = set()
             self._estrenado = False

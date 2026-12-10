@@ -345,12 +345,7 @@ class Periodico:
 
     def _pe_otras(self, secs, rng):
         """El deporte, la economía del día, el tiempo, las fiestas y lo que se dice en la calle, de los demás sistemas."""
-        for nombre, seccion in (("est_noticias", "deportes"),):
-            f = getattr(self, nombre, None)
-            try:
-                secs[seccion] += [x for x in (f() if f else []) if x][:2]
-            except Exception:
-                pass
+        secs["deportes"] += [x for x in self.est_noticias() if x][:2]      # partes del juego que siempre están: sin red (issue 123, B9b)
         if self.dia_txt():
             secs["economia"].append(self.dia_txt())
         if hasattr(self, "cl_activo") and self.cl_activo():
@@ -372,19 +367,12 @@ class Periodico:
             for k, f in sorted(prox, key=lambda x: x[0])[:2]:
                 secs["sociedad"].append(AJ.frase("frases_fiesta_hoy", fiesta=f["nombre"]) if k == self.dia else AJ.frase("frases_fiesta", dias=k - self.dia, fiesta=f["nombre"]))
         if hasattr(self, "ru_lista") and hasattr(self, "ru_texto"):
-            try:
-                for r in self.ru_lista()[-2:]:
-                    t = self.ru_texto(r)
-                    if t:
-                        secs["calle"].append(t)
-            except Exception:
-                pass
+            for r in self.ru_lista()[-2:]:
+                t = self.ru_texto(r)
+                if t:
+                    secs["calle"].append(t)
         for nombre in ("limpieza_noticias", "trucos_noticias"):
-            f = getattr(self, nombre, None)
-            try:
-                secs["calle"] += [x for x in (f() if f else []) if x][:1]
-            except Exception:
-                pass
+            secs["calle"] += [x for x in getattr(self, nombre)() if x][:1]
 
     def pe_deltas(self):
         """Lo que ha subido cada estadística desde la medianoche anterior. Deja la foto de ahora para la próxima."""
@@ -486,6 +474,8 @@ class Periodico:
         return AJ.entero("tapar_precio") + AJ.entero("tapar_por_titular") * n
 
     def pe_tapar(self):
+        if self.mcj().get("tapar") == self.dia:                  # ya está pagado por hoy: otra pulsación no vuelve a cobrar
+            return AJ.frase("frases_tapar")
         precio = self.pe_precio_tapar()
         if precio > 0 and not self.pagar(precio):
             return ""
@@ -500,6 +490,8 @@ class Periodico:
         return int(bl.get("precio") or AJ.entero("airear_precio"))
 
     def pe_airear(self, bl):
+        if self.mcj().get("airear") == {"id": bl["id"], "dia": self.dia}:
+            return AJ.frase("frases_airear")
         precio = self.pe_precio_airear(bl)
         if precio > 0 and not self.pagar(precio):
             return ""

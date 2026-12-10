@@ -43,7 +43,7 @@ def ultimo_celebrado(p):
     if p.truco("dia_marmota") or getattr(p.j, "trucos", {}).get("marmota_sorteado") == p.dia:
         # Al volver a la mañana no se deshace el sorteo de esta misma fecha:
         # conserva el número y el bote, sin celebrarlo ni aumentarlo otra vez.
-        ultimo = max(ultimo, min(p.dia, p.j.lot_ultimo))
+        ultimo = max(ultimo, min(p.dia, p.j.loteria.ultimo))
     return ultimo
 
 
@@ -73,7 +73,7 @@ def premio(p, boleto):
     ganador = premiado(p, boleto["sorteo"])
     a = aciertos(boleto["n"], ganador)
     if a >= CIFRAS:
-        return int(boleto.get("bote") or p.j.lot_botes.get(str(boleto["sorteo"]), p.precio("loteria_bote", BOTE_INICIAL))), tr("las cinco cifras: el bote")
+        return int(boleto.get("bote") or p.j.loteria.botes.get(str(boleto["sorteo"]), p.precio("loteria_bote", BOTE_INICIAL))), tr("las cinco cifras: el bote")
     if a == 0:
         return 0, tr("sin premio")
     return p.precio(f"loteria_premio_{a}", PREMIOS[a]), tr("la última cifra: el reintegro") if a == 1 else tr('las {v} últimas cifras').format(v=(('dos', 'tres', 'cuatro')[a - 2]))
@@ -86,12 +86,12 @@ def colgados(p, l):
 
 
 def boletos_de(p, sorteo):
-    return [b for b in p.j.boletos if b["sorteo"] == sorteo]
+    return [b for b in p.j.loteria.boletos if b["sorteo"] == sorteo]
 
 
 def pendientes(p):
     """Boletos de sorteos ya celebrados, sin comprobar o con premio por cobrar."""
-    return [b for b in p.j.boletos if b["sorteo"] <= ultimo_celebrado(p)]
+    return [b for b in p.j.loteria.boletos if b["sorteo"] <= ultimo_celebrado(p)]
 
 
 def comprar(p, numero, l=None):
@@ -109,8 +109,8 @@ def comprar(p, numero, l=None):
     coste = p.precio("boleto_loteria", PRECIO)
     if not p.pagar(coste):
         return False
-    j.boletos.append({"n": numero, "sorteo": sorteo, "donde": l.id if l is not None else "", "coste": coste})
-    j.lot_bote += coste // 2                                    # la mitad de lo que se juega va al bote
+    j.loteria.boletos.append({"n": numero, "sorteo": sorteo, "donde": l.id if l is not None else "", "coste": coste})
+    j.loteria.bote += coste // 2                                    # la mitad de lo que se juega va al bote
     p.son("caja", cat="interfaz")
     p.decir(tr('Boleto comprado: el {cifras}. Juega en el sorteo de {cuando_txt}. Después compruébalo en el móvil, en Lotería, o donde vendan boletos.').format(cifras=(cifras(numero)), cuando_txt=(cuando_txt(p, sorteo))), True)
     return True
@@ -122,13 +122,13 @@ def al_dia(p):
     hasta = ultimo_celebrado(p)
     if p.truco("dia_marmota") and hasta == p.dia:
         p.tru()["marmota_sorteado"] = p.dia
-    if j.lot_ultimo < 0 or j.lot_ultimo > hasta or hasta - j.lot_ultimo > 30:       # partida nueva o antigua: no se sortea hacia atrás
-        j.lot_ultimo = hasta
+    if j.loteria.ultimo < 0 or j.loteria.ultimo > hasta or hasta - j.loteria.ultimo > 30:       # partida nueva o antigua: no se sortea hacia atrás
+        j.loteria.ultimo = hasta
         return
-    while j.lot_ultimo < hasta:
-        j.lot_ultimo += 1
-        _sortear(p, j.lot_ultimo, callado=j.lot_ultimo < hasta)
-    j.boletos = [b for b in j.boletos if b["sorteo"] + CADUCA >= p.dia]              # los boletos viejos caducan
+    while j.loteria.ultimo < hasta:
+        j.loteria.ultimo += 1
+        _sortear(p, j.loteria.ultimo, callado=j.loteria.ultimo < hasta)
+    j.loteria.boletos = [b for b in j.loteria.boletos if b["sorteo"] + CADUCA >= p.dia]              # los boletos viejos caducan
 
 
 def _sortear(p, sorteo, callado=False):
@@ -136,9 +136,9 @@ def _sortear(p, sorteo, callado=False):
     inicial, crece = p.precio("loteria_bote", BOTE_INICIAL), p.precio("loteria_bote_sube", BOTE_CRECE)
     ganador = premiado(p, sorteo)
     tuyos = boletos_de(p, sorteo)
-    j.lot_botes[str(sorteo)] = j.lot_bote
-    for viejo in [k for k in j.lot_botes if int(k) < sorteo - CADUCA - 1]:
-        del j.lot_botes[viejo]
+    j.loteria.botes[str(sorteo)] = j.loteria.bote
+    for viejo in [k for k in j.loteria.botes if int(k) < sorteo - CADUCA - 1]:
+        del j.loteria.botes[viejo]
     acertado = any(aciertos(b["n"], ganador) >= CIFRAS for b in tuyos)
     r = _azar(p, "vecinos", sorteo)
     cae = None
@@ -151,13 +151,13 @@ def _sortear(p, sorteo, callado=False):
         p.son("campanadas", cat="interfaz", vol=0.35)
         frase = tr('Sorteo de la lotería. Ha salido el {cifras}.').format(cifras=(cifras(ganador)))
         if cae is not None:
-            frase += tr(' El bote, {lot_bote} euros, ha caído en {nombre_lugar}. Mañana empieza otra vez en {inicial}.').format(lot_bote=(j.lot_bote), nombre_lugar=(p.nombre_lugar(cae)), inicial=(inicial))
+            frase += tr(' El bote, {lot_bote} euros, ha caído en {nombre_lugar}. Mañana empieza otra vez en {inicial}.').format(lot_bote=(j.loteria.bote), nombre_lugar=(p.nombre_lugar(cae)), inicial=(inicial))
         elif not acertado:
-            frase += tr(' Nadie acierta las cinco cifras: el bote sube a {v} euros.').format(v=(j.lot_bote + crece))
+            frase += tr(' Nadie acierta las cinco cifras: el bote sube a {v} euros.').format(v=(j.loteria.bote + crece))
         if tuyos:
             frase += tr(' Llevabas {len} {v}: compruébalos en el móvil, en Lotería.').format(len=(len(tuyos)), v=(tr('boleto') if len(tuyos) == 1 else tr('boletos')))
         p.decir(frase)
-    j.lot_bote = inicial if (acertado or cae is not None) else j.lot_bote + crece
+    j.loteria.bote = inicial if (acertado or cae is not None) else j.loteria.bote + crece
 
 
 def comprobar(p, l=None, hablar=True):
@@ -168,7 +168,7 @@ def comprobar(p, l=None, hablar=True):
     lista = pendientes(p)
     if not lista:
         if hablar:
-            esperan = [b for b in j.boletos if b["sorteo"] > ultimo_celebrado(p)]
+            esperan = [b for b in j.loteria.boletos if b["sorteo"] > ultimo_celebrado(p)]
             p.decir(tr("No tienes boletos por comprobar.") + (tr(' Tienes {len} esperando el sorteo de {cuando_txt}.').format(len=(len(esperan)), cuando_txt=(cuando_txt(p, esperan[0]['sorteo']))) if esperan else ""), True)
         return 0, 0
     frases, cobrado, por_cobrar = [], 0, 0
@@ -177,14 +177,14 @@ def comprobar(p, l=None, hablar=True):
         euros, que = premio(p, b)
         ganador = premiado(p, b["sorteo"])
         if euros <= 0:
-            j.boletos.remove(b)
+            j.loteria.boletos.remove(b)
             from . import trucos_juegos
             practica = trucos_juegos.resultado(p, "loteria", False, b.get("coste", p.precio("boleto_loteria", PRECIO)))
             frases.append(practica or tr('El {cifras}, del día {sorteo}: salió el {cifras2}. Sin premio').format(cifras=(cifras(b['n'])), sorteo=(b['sorteo']), cifras2=(cifras(ganador))))
             continue
         puede = l is not None and (l.tipo == "loteria" or euros <= tope)
         if puede:
-            j.boletos.remove(b)
+            j.loteria.boletos.remove(b)
             from . import trucos_juegos
             trucos_juegos.resultado(p, "loteria", True)
             cobrado += euros
@@ -212,7 +212,7 @@ def comprobar(p, l=None, hablar=True):
 def estado_txt(p):
     j = p.j
     n = len(boletos_de(p, sorteo_abierto(p)))
-    return tr('Próximo sorteo, {cuando_txt}. Bote: {lot_bote} euros. Llevas {n} {v}').format(cuando_txt=(cuando_txt(p)), lot_bote=(j.lot_bote), n=(n), v=(tr('boleto') if n == 1 else tr('boletos')))
+    return tr('Próximo sorteo, {cuando_txt}. Bote: {lot_bote} euros. Llevas {n} {v}').format(cuando_txt=(cuando_txt(p)), lot_bote=(j.loteria.bote), n=(n), v=(tr('boleto') if n == 1 else tr('boletos')))
 
 
 def ayuda_premios(p):
@@ -276,7 +276,7 @@ def menu_movil(p):
 
     def ops():
         lista = [Opcion(tr("Lotería de la Comarca. ") + estado_txt(p), ayuda=ayuda_premios(p) + tr(" Los boletos se compran en las administraciones de lotería, en tiendas, en bares y en tabernas."))]
-        for b in sorted(j.boletos, key=lambda b: b["sorteo"]):
+        for b in sorted(j.loteria.boletos, key=lambda b: b["sorteo"]):
             if b["sorteo"] > ultimo_celebrado(p):
                 lista.append(Opcion(tr('Boleto {cifras}: juega {cuando_txt}').format(cifras=(cifras(b['n'])), cuando_txt=(cuando_txt(p, b['sorteo']))),
                                     ayuda=tr("Aún no se ha sorteado. El sorteo es a las nueve de la noche.")))
@@ -289,10 +289,33 @@ def menu_movil(p):
         lista.append(Opcion(lambda: tr('Comprobar tus boletos: {len} ya sorteados').format(len=(len(pendientes(p)))), lambda: (comprobar(p), m.refrescar(False)),
                             ayuda=tr('Te dice si ha tocado. Los premios se cobran donde venden boletos; los de más de {precio} euros, en una administración de lotería.').format(precio=(p.precio('loteria_paga_tienda', PAGA_TIENDA)))))
         for s in range(ultimo_celebrado(p), max(0, ultimo_celebrado(p) - HISTORIA), -1):
-            if s >= 1 and s <= j.lot_ultimo:
+            if s >= 1 and s <= j.loteria.ultimo:
                 lista.append(Opcion(tr('Sorteo del día {s}: salió el {cifras}').format(s=(s), cifras=(cifras(premiado(p, s)))),
                                     ayuda=tr("El número premiado de ese día. Se premian las últimas cifras que coinciden con él.")))
         return lista
     m = Menu(p.app, tr("Lotería"), ops)
     p.app.abrir(m)
     return m
+
+
+# ------------------------------------------------------------------ el subsistema (issue 102, 1.8.5)
+from .subsistemas import Subsistema, registrar  # noqa: E402
+
+
+@registrar
+class Loteria(Subsistema):
+    """La lotería como subsistema, en p.sis.loteria: escucha el reloj y celebra los sorteos que toquen. Antes lo hacía un
+    método de Partida (Extras.sorteo_loteria) al que el reloj llamaba directamente. Su estado está en j.loteria."""
+    nombre = "loteria"
+
+    def conectar(self, eventos):
+        eventos.escuchar("tiempo", self._al_tiempo)
+
+    def _al_tiempo(self, minutos, dt=0.0):
+        al_dia(self.p)
+
+    def estado_txt(self):
+        return estado_txt(self.p)
+
+    def boletos(self):
+        return list(self.j.loteria.boletos)

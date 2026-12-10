@@ -90,6 +90,7 @@ def menu_rangos(p, Menu, Opcion):
                                 + (tr(' Se ocupa de {k} de los tuyos.').format(k=r["a_cargo"]) if r["a_cargo"] else "")))
         lista.append(Opcion(tr('Tú te ocupas de {k}; con tus mandos, de {t}. Sois {n}').format(k=BP.AJ.entero("jefe_a_cargo"), t=p.bp_cubiertos(), n=p.j.banda),
                             ayuda=tr("Se asciende desde la ficha de cada uno, en Tu gente, uno por uno. Los méritos se ganan con cada día de tarea, cada golpe y cada defensa.")))
+        lista += p.sis.ascensos.opciones_rangos(Opcion)          # quien espera un ascenso que no cabe (ascensos.py, 1.8.5)
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
     m = Menu(app, tr("Los rangos de tu banda"), ops)
@@ -109,13 +110,14 @@ def menu_sede(p, Menu, Opcion, refrescar=None):
         return f
 
     def ops():
+        from . import sedes_banda      # sedes_banda importa este módulo en su cabecera
         actual = BP.sede(j)
         lista = [Opcion((tr('Ahora: {sede}. Deja mantener a {k} más y cuesta {c} euros cada medianoche').format(sede=actual["nombre"], k=actual["plazas"], c=actual["mantenimiento"])
                          if actual else tr("Ahora no tenéis sede: os veis en la calle")) + tr('. Podéis ser {cupo}').format(cupo=p.bp_cupo()),
                         ayuda=tr("El cupo de la banda sale de tus barrios, de tu sede y de tu fama, hasta un tope.")) ]
         for s in BP.SEDES:
-            if actual and s["plazas"] <= actual["plazas"]:
-                continue
+            if actual and s["plazas"] <= actual["plazas"] and not sedes_banda.mapa_activo(p):
+                continue                                         # en el mapa se puede tener otra más, de cualquier tamaño (sedes_banda.py)
             motivo = p.bp_sede_motivo(s)
             texto = tr('{sede}: {k} más, por {e} euros').format(sede=s["nombre"].capitalize(), k=s["plazas"], e=p.bp_precio_sede(s)) + (tr(". ") + motivo if motivo else "")
             lista.append(Opcion(texto, comprar(s), ayuda=s["desc"] + " " + tr('Pide {b} barrios y algo de fama. Cuesta {c} euros cada medianoche. Si ya tienes sede, te dan la mitad de lo que costó.').format(

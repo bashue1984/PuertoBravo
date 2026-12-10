@@ -8,6 +8,7 @@ import math
 import pygame
 
 from juego import encuentros, recogida
+from ayudas.menus import cambiar_opciones
 
 
 def _partida(robot, dinero=5000):
@@ -558,17 +559,15 @@ def test_con_rivales_se_pelea_y_la_otra_vida_se_entera(robot):
 
 
 # ============================================================================ las opciones, partidas antiguas, servidor y editor
-def test_opciones_con_su_ayuda_y_en_su_seccion():
+def test_opciones_con_su_ayuda_y_en_su_seccion(robot):
     from juego import config
     for k in ("bomberos_manguera", "ambulancia_camilla", "aliados_policia", "busqueda_laboratorio", "barrios_otras_vidas", "boda_iglesia_casados"):
         assert k in config.POR_DEFECTO
     assert config.POR_DEFECTO["aliados_policia"] == "defensa" and config.POR_DEFECTO["busqueda_laboratorio"] == "relacionan"
     assert config.POR_DEFECTO["barrios_otras_vidas"] == "respetar"
-    import inspect
-    from juego import menus_juego
-    fuente = inspect.getsource(menus_juego)
-    for k in ("bomberos_manguera", "ambulancia_camilla", "aliados_policia", "busqueda_laboratorio", "barrios_otras_vidas", "boda_iglesia_casados"):
-        assert f'"{k}"' in fuente
+    for r in cambiar_opciones(robot, ("bomberos_manguera", "ambulancia_camilla", "aliados_policia", "busqueda_laboratorio", "barrios_otras_vidas",
+                                      "boda_iglesia_casados"), con={"adultos": True}).values():
+        assert r.ayuda, r
 
 
 def test_laboratorio_con_las_opciones(robot):

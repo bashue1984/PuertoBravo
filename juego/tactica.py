@@ -28,6 +28,12 @@ from . import gente as G
 from . import mundo as M
 from .ajustes import Ajustes
 from .menus import Menu, Opcion, SALIDAS
+from . import mochila
+from . import sistemas
+from . import epocas
+from . import locales
+from . import recoleccion_cuerpos
+from . import desguace
 
 AJ = Ajustes("tactica", {
     # información táctica
@@ -209,7 +215,6 @@ def radios_policia(p):
     v = p.j.veh
     r_p, r_v = (70, 80) if v else (38, 45)
     if v:
-        from . import sistemas
         r_p, r_v = r_p * sistemas.factor_oido_policia(v), r_v * sistemas.factor_oido_policia(v)
     return r_p, r_v
 
@@ -348,7 +353,6 @@ class Tactica:
         if rng.random() * 100 < AJ("golpeado_prob"):
             v.salud = v.salud_max * rng.uniform(AJ("golpeado_min") / 100.0, 0.9)
         if A_LA_VISTA and not getattr(self, "en_servidor", False) and rng.random() * 100 < AJ("asiento_prob"):
-            from . import mochila
             vale = [o for o in A_LA_VISTA if o["objeto"] in mochila.CATALOGO]
             if vale:
                 v.a_la_vista = rng.choices(vale, weights=[o["peso"] for o in vale])[0]["id"]
@@ -359,7 +363,6 @@ class Tactica:
         o = next((o for o in A_LA_VISTA if o["id"] == ident), None)
         if o is None:
             return None
-        from . import mochila
         c = mochila.CATALOGO.get(o["objeto"])
         return (o, c) if c else None
 
@@ -599,7 +602,6 @@ class Tactica:
             return ""
         cand = [l for l in self.mundo.lugares.values() if l.tipo in merc["asalto_en"] and l.id not in self.j.propiedades]
         if not cand:
-            from . import epocas                                 # de tu época: no te mandan a un almacén de 1929 (1.8.4)
             cand = [l for l in self.lugares.values() if l.tipo in merc["asalto_en"] and l.id not in self.j.propiedades and epocas.de_aqui(self, l)]
         if not cand:
             self.app.son("error")
@@ -686,7 +688,6 @@ class Tactica:
             return False
         if l.tipo == "casa" and self.alquilada(l.id):
             return False
-        from . import locales
         return l.id in self.j.propiedades or locales.es_tomado(self, l)
 
     def producir_suministro(self, l, n, prisa=False):
@@ -938,7 +939,6 @@ def menu_movil(p):
                                 ayuda=tr("Cuando hayas robado unos {n} vehículos, te llamarán para decirte qué modelos buscan los desguaces.").format(n=AJ.entero("receptadores_robos"))))
         lista.append(Opcion(tr("Reventa: lo que se paga hoy en cada barrio"), lambda: menu_reventa(p),
                             ayuda=tr("Cuánto pagan hoy por la mercancía en cada barrio de esta localidad, y vender aquí lo que te sobra.")))
-        from . import recoleccion_cuerpos
         lista += recoleccion_cuerpos.opciones_mercado(p)
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
@@ -1026,7 +1026,6 @@ class _Ficha:
 
 def menu_receptadores(p):
     app = p.app
-    from . import desguace
 
     def ops():
         lista = []

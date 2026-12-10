@@ -11,6 +11,14 @@ from . import mundo as M
 from . import destinos as D
 from .entidades import Objeto, Persona
 from .menus import Dialogo, Menu, Opcion
+from . import registro
+from . import misiones_captura
+from . import misiones_seguimiento
+from . import voces
+from . import accesibilidad
+from . import menus_juego
+from . import guerras_persistentes
+from . import vozgen
 
 
 def paso_seguro(pasos, k):
@@ -140,7 +148,6 @@ class Misiones:
         if not self.mision and self.rec_asalto_txt():            # te están asaltando un barrio: es lo urgente
             return self.rec_asalto_txt()
         if self.mision:
-            from . import misiones_captura
             capturado = misiones_captura.texto(self)
             if capturado:
                 return capturado
@@ -152,7 +159,6 @@ class Misiones:
             x, y = self.pos()
             o = self.mision.get("movil")
             if p["tipo"] == "seguir" and o:
-                from . import misiones_seguimiento
                 if misiones_seguimiento.estado(self):
                     t += tr(" El micrófono sigue su recorrido real. Escúchalo desde el móvil; acercarte demasiado todavía puede delatarte. En otra localidad queda en pausa.")
                 else:
@@ -206,7 +212,6 @@ class Misiones:
 
     # ----------------------------------------------------------------- inicio
     def iniciar_mision(self, m, reintento=False, repeticion=False):
-        from . import guerras_persistentes
         if guerras_persistentes.activo(self) and self.guerra:
             self.decir(self.guerra_txt(), True)
             return False
@@ -214,7 +219,6 @@ class Misiones:
             self.terminar_trabajo(tr("Dejas el trabajo para empezar la misión."))
         self.guerra_retirada(tr("Dejas la pelea para empezar la misión."))
         self.cancelar_gps()
-        from . import vozgen
         vozgen.al_jugar(self, m.get("id"))                       # con un personaje propio: las voces de esta misión, lo primero
         self.mision = {"def": m, "paso": -1, "veh": None, "enemigos": [], "objeto": None, "limite": None,
                        "copia": copy.deepcopy(self.j.a_dict()), "reloj": self.reloj, "dia": self.dia,
@@ -286,7 +290,6 @@ class Misiones:
     def explicacion(self, m):
         """Una explicación: una misión de los datos marcada como tal, que no se juega; se lee entera, con sus voces si las
         tiene. La primera vez que se llega al final cuenta como hecha y da su recompensa."""
-        from . import voces
         if isinstance(m, str):
             m = next((x for x in self.datos["misiones"] if x["id"] == m), None)
         if m is None:
@@ -393,7 +396,6 @@ class Misiones:
         ms = self.mision
         if not ms or not (0 <= ms["paso"] < len(ms["def"]["pasos"])):
             return
-        from . import misiones_seguimiento
         if misiones_seguimiento.registro(self):
             return  # conserva el mismo móvil; no se simula una localidad ausente
         p = ms["def"]["pasos"][ms["paso"]]
@@ -405,7 +407,6 @@ class Misiones:
             self._robo_fin(ms, "")
             return
         if tipo == "perseguir" and ms.get("veh_objetivo") is not None:
-            from . import misiones_captura
             c = misiones_captura.estado(self)
             if c and c["fase"] == "devolver" and self.j.veh is ms["veh_objetivo"]:
                 misiones_captura.gps(self)
@@ -470,7 +471,6 @@ class Misiones:
                              "mapa": self.mundo.id, "x": x, "y": y}
         ms["reanudando"] = False
         if tipo == "dialogo":
-            from . import voces
             ms["pantalla"] = Dialogo(self.app, [(self.txt(q), self.txt(tx)) for q, tx in p["lineas"]], self._seguir_si(ms),
                                      voces=voces.de_dialogo(ms["def"]["id"], ms["paso"], p["lineas"], self.j, p=self) if self.voces_activas() else None, escena=True)
             self.app.abrir(ms["pantalla"])
@@ -515,7 +515,6 @@ class Misiones:
         lim = ms.get("limite")
         if not lim:
             return
-        from . import accesibilidad
         de_verdad = float(lim) * accesibilidad.factor_tiempo(self)
         texto = self.txt(str(p.get("texto") or "")).lower()
         # si el texto ya lo dice: la raíz de «minuto» y «segundo», en español y en el idioma del juego
@@ -557,7 +556,6 @@ class Misiones:
     def gps_mision(self, hablar=True):
         """Vuelve a marcar en el GPS lo que pide el paso actual de la misión. Sirve cuando te has desviado a otra cosa
         (has marcado otro sitio, has seguido algo con el radar) y el GPS se ha quedado sin destino. No crea nada."""
-        from . import misiones_captura
         if misiones_captura.gps(self):
             return True
         ms = self.mision
@@ -614,9 +612,8 @@ class Misiones:
         l = self._lugar_paso(p)
         if l is None and tipo in ("seguir", "escoltar", "perseguir", "eliminar"):
             # un mod con un lugar que no existe: sin él este paso no se puede jugar y se quedaría colgado (1.8.3)
-            import logging
-            logging.getLogger(__name__).warning("Misión %s, paso %s (%s): el lugar %r no existe; se salta.",
-                                                ms["def"].get("id"), ms["paso"], tipo, p.get("lugar"))
+            registro.aviso("misiones", "Paso de misión con un lugar que no existe: se salta", mision=ms["def"].get("id"), paso=ms["paso"],
+                           tipo=tipo, lugar=p.get("lugar"))
             ms["pendiente"] = False
             self.decir(tr("Este paso de la misión no tiene un lugar que exista en el mapa, y se salta."))
             self._paso_hecho()
@@ -655,7 +652,6 @@ class Misiones:
                            "vel": float(p.get("velocidad", 2.3)), "nombre": self.txt(p.get("persona") or tr("tu objetivo")), "espera": 6.0,
                            "visto": False, "rumbo": None,
                            "aguante": 9.0 + 3.0 * min(3, self.fallos.get(ms["def"]["id"], 0)) + (D.AJ("ayuda_seguir_aguante") if self.ayuda_persecucion() else 0.0)}
-            from . import misiones_seguimiento
             misiones_seguimiento.preparar(self, ms)
             self.gps_a_lugar(l, auto=True, callar=True)           # todavía no ha salido: el GPS te lleva hasta donde está
             return
@@ -736,7 +732,6 @@ class Misiones:
             ms["t_canta"] = self.pers("canta_cada")
             ms["rumbo_obj"] = None
             ms["veh_objetivo"] = v
-            from . import misiones_captura
             misiones_captura.iniciar(self, ms, v)
             self.objetivo = v
             self.fijar_gps(x, y, v.nombre, sigue=v, auto=True)
@@ -753,7 +748,7 @@ class Misiones:
             if l.get("vehiculo"):
                 px, py, _ = self.mundo.plaza_junto_a(l)
                 if math.hypot(px - x, py - y) < 9:
-                    self.plazas_usadas.add(tr("L:") + l.id)
+                    self.plazas_usadas.add("L:" + l.id)
 
     def _crear_enemigo(self, grupo, x, y):
         """Un enemigo de un grupo de una misión. El grupo dice su tipo («clase», del catálogo de tipos de enemigo) o, como
@@ -838,7 +833,6 @@ class Misiones:
         ms = self.mision
         if not ms or ms["paso"] < 0 or ms["paso"] >= len(ms["def"]["pasos"]):
             return
-        from . import misiones_seguimiento
         if misiones_seguimiento.fuera_de_mapa(self):
             return
         j = self.j
@@ -849,7 +843,7 @@ class Misiones:
         x, y = self.pos()
         if ms["limite"] is not None:
             antes = ms["limite"]
-            ms["limite"] -= __import__("juego.accesibilidad", fromlist=["x"]).reloj(self, dt)      # con el tiempo de más de Opciones, el reloj va más despacio (1.8.3)
+            ms["limite"] -= accesibilidad.reloj(self, dt)      # con el tiempo de más de Opciones, el reloj va más despacio (1.8.3)
             for marca in (120, 60, 30, 10):
                 if antes > marca >= ms["limite"]:
                     self.decir(tr('Quedan {marca} segundos.').format(marca=(marca)))
@@ -983,7 +977,6 @@ class Misiones:
             elif j.estrellas == 0 and j.puntos_busqueda < 1:
                 self._paso_hecho()
         elif tipo == "perseguir":
-            from . import misiones_captura
             if misiones_captura.paso(self):
                 return
             vo = ms.get("veh_objetivo")
@@ -1064,7 +1057,6 @@ class Misiones:
         o = ms.get("movil")
         if o is None:
             return
-        from . import misiones_seguimiento
         microfono = misiones_seguimiento.estado(self)
         if dt <= 0 or misiones_seguimiento.fuera_de_mapa(self):
             return
@@ -1637,7 +1629,6 @@ class Misiones:
             if self.j.veh is vo:
                 self.salir_vehiculo(forzado=True)
             self.quitar_vehiculo(vo)
-        from . import misiones_captura
         misiones_captura.limpiar(self)
         self._parar_rivales(ms)
         self._cerrar_escena(ms)
@@ -1742,7 +1733,6 @@ class Misiones:
         else:
             for x in nuevas:
                 self.decir(tr('Nueva misión disponible: {titulo}, en {nombre_lugar}. Abre el móvil con M para marcarla en el GPS.').format(titulo=(x['titulo']), nombre_lugar=(self.nombre_lugar(self.lugares[x['lugar']]))))
-        from . import menus_juego
         menus_juego.autoguardar(self)
 
     def _rebobinar_jugador(self, copia):
@@ -1805,7 +1795,6 @@ class Misiones:
             self.decir(tr('Te saltas {titulo}. Cuenta como hecha, sin recompensa. Puedes repetirla cuando quieras desde el diario del móvil.').format(titulo=(m['titulo'])))
             for x in [x for x in self.misiones_disponibles() if x["id"] not in antes][:3]:
                 self.decir(tr('Nueva misión disponible: {titulo}, en {nombre_lugar}.').format(titulo=(x['titulo']), nombre_lugar=(self.nombre_lugar(self.lugares[x['lugar']]))))
-            from . import menus_juego
             menus_juego.autoguardar(self)
 
         def desde_control():
@@ -1851,7 +1840,6 @@ class Misiones:
                     extra + [Opcion(tr("Reintentar desde el principio de la misión"), reintentar, ayuda=tr("Vuelves al lugar donde empieza la misión, con el dinero, la salud y las armas que tenías al aceptarla."))] + ultima +
                     [Opcion(tr("Dejarlo por ahora"), abandonar, ayuda=tr("Sigues jugando sin la misión. Queda pendiente: puedes volver a intentarla cuando quieras desde el mismo lugar."))],
                     escapable=False)
-        from . import accesibilidad
         menu.margen_espacio = accesibilidad.margen_fallo(self.cfg)      # el Espacio que venía de disparar no elige nada sin querer
         self.app.abrir(menu)
 

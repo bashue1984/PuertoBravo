@@ -674,6 +674,8 @@ def regalar(p, pid, pers, uid, mano=True):
     if pz is None:
         return None
     d["piezas"].remove(pz)
+    if hasattr(p, "sis"):
+        p.sis.joyas.al_regalar(pid, pz)                          # la lleva puesta (joyas_puestas.py, 1.8.5)
     pdef = pieza_def(pz.get("pieza")) or {}
     afin = afinidad_regalo(pz, pers)
     if pers.get("regalo") in ("joya", "reloj") and pers.get("regalo") == pdef.get("regalo", "joya"):

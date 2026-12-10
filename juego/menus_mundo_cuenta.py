@@ -7,6 +7,10 @@ from .i18n import tr
 from .menus import Menu, Opcion
 from . import periodico as PE
 from . import clima as CL
+from . import trucos_mundo, world_news
+from . import ocio
+from . import nochevieja
+from . import cronica as CR
 
 
 def _decir(p, texto):
@@ -78,7 +82,6 @@ def menu_quiosco(p, l, portada="", de_siempre=None):
             out.append(Opcion(tr("Comprar el {nombre} de hoy: {euros} euros").format(nombre=p.pe_nombre(), euros=PE.AJ.entero("precio")), lambda: _comprar_y_leer(p),
                               callado=True, ayuda=tr("Lo que pasó ayer en la ciudad, por secciones. Se queda en el móvil para releerlo.")))
         if p.truco("noticias_mundo"):
-            from . import trucos_mundo, world_news
             out.append(Opcion(lambda: (tr("Leer El Faro de hoy, ya comprado") if world_news.purchased(p) else
                                        tr("Comprar El Faro de hoy: {precio} euros").format(precio=trucos_mundo.AJ.entero("periodico_precio"))),
                               lambda: trucos_mundo.comprar_faro(p),
@@ -152,7 +155,6 @@ def menu_tiempo(p):
         if p.cl_activo():
             out.append(Opcion(CL.AJ.frase("frases_prevision", tiempo=p.cl_nombre(p.cl_prevision(p.dia + 1))), ayuda=tr("La previsión: lo más probable, pero no lo seguro.")))
         if p.cl_estacion() is not None:
-            from . import ocio
             nombre, dia, n = ocio.estacion(p)
             out.append(Opcion(tr("Es {estacion}, día {d} de {n}.").format(estacion=p.cl_estacion()["nombre"], d=dia, n=n),
                               ayuda=tr("La estación de toda la ciudad, la misma del campo y la caza.")))
@@ -172,7 +174,6 @@ def menu_tiempo(p):
                     out.append(Opcion(tr("Montar un puesto en {nombre}: {euros} euros el sitio").format(nombre=f["nombre"], euros=int(f["puesto_precio"])),
                                       lambda f=f: (_decir(p, p.fi_montar_puesto(f)), m.refrescar(False)), callado=True,
                                       ayuda=tr("Estando allí: pasan unas horas y vendes entre la gente. Una vez por fiesta y día.")))
-            from . import nochevieja
             out += nochevieja.opciones_movil(p, Opcion)                 # invitar a los tuyos a la Nochevieja en la plaza (1.8.4, foro)
             prox = []
             for f in FIESTAS:
@@ -195,7 +196,6 @@ def menu_tiempo(p):
 # ====================================================================== la crónica
 def menu_cronica(p):
     app = p.app
-    from . import cronica as CR
     entradas = p.cr_entradas()
 
     def ano(n):

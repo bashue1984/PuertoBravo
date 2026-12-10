@@ -12,6 +12,9 @@ import random
 
 from . import mundo as M
 from .ajustes import Ajustes
+from . import familia_cuidados
+from . import encuentros
+from . import pareja_se_entera
 
 CAPACIDAD = 100         # unidades de mercancía que caben en la mochila
 
@@ -125,7 +128,7 @@ class Adultos:
         """Dice cómo vas cuando cambia de nivel. Solo cuando cambia, para no repetir."""
         j = self.j
         nivel = self.nivel_deterioro()
-        if nivel != getattr(j, "nivel_aviso", 0):
+        if nivel != j.nivel_aviso:
             j.nivel_aviso = nivel
             self.decir(AJS.frase("frases_nivel_%d" % nivel))
 
@@ -140,7 +143,6 @@ class Adultos:
         return {r: (n, len(d)) for r, (n, d) in out.items()}
 
     def persona_social(self, ident):
-        from . import familia_cuidados
         if not familia_cuidados.social_vivo(self, ident):
             return None
         return next((p for p in self.dato_adulto("personas") if p["id"] == ident), None)
@@ -277,7 +279,7 @@ class Adultos:
         if not j.efectos:
             if self.mez.tono_mundo != base:
                 self.mez.tono_mundo = base
-            if getattr(j, "nivel_aviso", 0):
+            if j.nivel_aviso:
                 self._avisar_deterioro()
             return
         tono = 0.0
@@ -406,7 +408,6 @@ class Adultos:
             else:
                 partes.append(tr("No vivís juntos."))
             partes.append(self.fam_ia_txt(pid))                  # los hijos, el embarazo o la adopción (familia.py)
-            from . import familia_cuidados
             hijos = familia_cuidados.texto_hijos(self, pid)
             if hijos != tr("No tenéis hijos."):
                 partes.append(hijos)
@@ -451,13 +452,15 @@ class Adultos:
 
     def sumar_afinidad(self, pid, n):
         r = self.relacion(pid)
+        sis = getattr(self, "sis", None)
+        if sis is not None:
+            n = sis.esquiva.afinidad(pid, n)                     # con la persona que no se deja conquistar, todo cuesta más (esquiva.py)
         if n > 0 and self.j.pareja == pid and int(r.get("desconfia_hasta", 0)) > self.dia:
             n = max(1, n // 2)                                   # mientras no se fía de ti, lo que hacéis juntos acerca la mitad (encuentros.py)
         r["afinidad"] = max(0, min(100, r["afinidad"] + n))
         r["ultimo"] = self.dia
         j = self.j
         if n > 0 and pid and pid == j.convive and hasattr(self, "visto_con_pareja"):     # lo que hacéis juntos, cara a cara, cuenta como pasar por casa (1.8.4, foro)
-            from . import encuentros
             pers = self.persona_social(pid)
             if pers is not None and encuentros.juntos(self, pers):
                 self.visto_con_pareja(pid)
@@ -471,7 +474,6 @@ class Adultos:
         j = self.j
         if not j.pareja or j.pareja == con_quien:
             return False
-        from . import pareja_se_entera
         if pareja_se_entera.modo(self) != "al_momento":
             return pareja_se_entera.indiscrecion(self, con_quien, tipo, nombre)
         if random.random() * 100 < pareja_se_entera.AJ("al_momento_pct"):
@@ -486,7 +488,6 @@ class Adultos:
             return False
         if previo:
             self.decir(previo)
-        from . import encuentros
         p = self.persona_social(j.pareja)
         r = self.relacion(j.pareja)
         reincide = encuentros.herir(self, j.pareja)          # la herida dura días; si vuelve a pasar mientras tanto, se acabó
@@ -532,7 +533,7 @@ class Adultos:
         x, y = self.pos()
         b = self.mundo.barrio(x, y)["id"]
         extra = 1.2 if b in self.j.territorios else 1.0
-        return int(s["precio"] * 1.7 * extra * self.factor_barrio(b))      # lo que se paga hoy en este barrio (tactica.py)
+        return int(s["precio"] * 1.7 * extra * self.factor_barrio(b) * self.sis.mercado.factor("droga"))      # hoy en este barrio (tactica.py) y lo que has vendido (mercado_vivo.py)
 
     def ofrecer_mercancia(self):
         """Vender al menudeo al peatón que tienes al lado."""
@@ -571,6 +572,7 @@ class Adultos:
             n = min(j.sustancias[ident], random.randint(1, 3))
             cobro = self.precio_calle(ident) * n
             j.sustancias[ident] -= n
+            self.sis.mercado.vendido("droga", n)
             j.stats["vendido"] = j.stats.get("vendido", 0) + cobro
             self.son("trato", xy=(p.x, p.y))
             self.dar_dinero(cobro)

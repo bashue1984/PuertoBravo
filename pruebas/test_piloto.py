@@ -10,7 +10,7 @@ from juego.menus import Menu
 def _al_volante(robot, modelo="utilitario"):
     p = robot.p
     j = p.j
-    x, y, rumbo = p.mundo.plaza_aparcamiento(j.x, j.y) if hasattr(p.mundo, "plaza_aparcamiento") else (j.x, j.y, 0)
+    x, y, rumbo = p.mundo.plaza_en(j.x, j.y)
     v = p.crear_vehiculo(modelo, x, y, rumbo, None)
     p._subir(v, False, callar=True)
     return v
@@ -170,7 +170,7 @@ def test_acerca_de(robot, monkeypatch):
     m = app.pila[-1]
     assert isinstance(m, Menu) and "Acerca de" in m.titulo
     lineas = [o.texto for o in m.opciones]
-    assert f"versión {VERSION}" in lineas[0] and "Héctor J. Benítez Corredera" in lineas[1] and "Copyright 2026, Héctor J. Benítez Corredera" in lineas[2] and "MIT" in lineas[2]
+    assert f"versión {VERSION}" in lineas[0] and "Héctor J. Benítez Corredera" in lineas[1] and "Copyright 2026, Héctor J. Benítez Corredera" in lineas[2] and "Creative Commons" in lineas[2]
     cafe = next(k for k, t in enumerate(lineas) if t == "Invítame a un café si te gusta mi trabajo")
     m.i = cafe
     robot.tecla(pygame.K_RETURN)

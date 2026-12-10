@@ -228,7 +228,7 @@ class Vida:
         if j.accesorios:
             cosas = [n.lower() for n in j.accesorios.values()]
             t += tr(", con ") + (", ".join(cosas[:-1]) + tr(" y ") + cosas[-1] if len(cosas) > 1 else cosas[0])
-        return t + "."
+        return t + "." + (self.sis.joyas.aspecto() if hasattr(self, "sis") else "")        # las joyas del joyero que llevas (joyas_puestas.py)
 
     def curso(self, hab):
         j = self.j

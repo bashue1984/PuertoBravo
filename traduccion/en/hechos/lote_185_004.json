@@ -216,7 +216,6 @@
  "Infierno en {barrio}: {n} coches calcinados y el barrio con miedo.": "Inferno in {barrio}: {n} cars burned out and the neighborhood in fear.",
  "Noche de vandalismo en {barrio}: {n} coches destrozados a golpes. Los vecinos piden más patrullas.": "Night of vandalism in {barrio}: {n} cars smashed up. Residents call for more patrols.",
  "¡Calles arrasadas! En {barrio} no queda un coche entero: hablan de {n} destrozados.": "Streets ravaged! In {barrio} there isn't a single car left intact: they're talking about {n} wrecked.",
- "La policía en los golpes (1.8.4, issue 90): el cerco, el negociador, los medios para detenerte (espray, táser, pelotas de goma, perro y pinchos), cuándo disparan a matar y el castigo si te cogen. Las penas son las del propio juego. Lo usa juego/policia_golpes.py; se edita con el editor de mods.": "The police during heists (1.8.4, issue 90): the cordon, the negotiator, the means to stop you (pepper spray, taser, rubber bullets, dog and spike strips), when they shoot to kill and the punishment if they catch you. The sentences are the game's own. Used by juego/policia_golpes.py; edited with the mod editor.",
  "Abres el portátil y el teclado se ilumina.": "You open the laptop and the keyboard lights up.",
  "Buscas una mesa libre en {lugar}, te sientas y lo enchufas.": "You look for a free table at {lugar}, sit down and plug it in."
 }

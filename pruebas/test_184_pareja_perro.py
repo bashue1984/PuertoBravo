@@ -54,13 +54,12 @@ def test_la_noche_en_tu_casa_nueva_y_no_en_la_de_la_abuela(robot):
     assert noches.casa_para_la_noche(p) is abuela
     # y una casa alquilada no
     j.convive = j.convive_casa = ""
-    if hasattr(p, "alquilada"):
-        orig = p.alquilada
-        p.alquilada = lambda i: i == nueva.id
-        try:
-            assert noches.casa_para_la_noche(p) is abuela
-        finally:
-            p.alquilada = orig
+    orig = p.alquilada
+    p.alquilada = lambda i: i == nueva.id
+    try:
+        assert noches.casa_para_la_noche(p) is abuela
+    finally:
+        p.alquilada = orig
 
 
 # ========================================================================== 2. la pareja no se queja si os veis

@@ -8,6 +8,10 @@ from . import mundo as M
 from .entidades import Persona
 
 from .bolsa import EMPRESAS                                   # noqa: E402,F401  (la bolsa vive en bolsa.py desde la 1.7.2)
+from . import foro_183c
+from . import causas_combate
+from . import epocas
+from . import perros
 
 
 # Cómo cobras lo que dan tus negocios cada medianoche.
@@ -99,7 +103,6 @@ class Extras3:
         de_banda = getattr(p, "de_banda", False)
         if p.salud <= 0:
             p.muerto = True
-            from . import causas_combate
             causas_combate.baja(self, p, True)
             p.t_estado = self.t
             self.son("muerte_npc", xy=(p.x, p.y), ref=6, tono=p.tono)
@@ -176,7 +179,6 @@ class Extras3:
     def casa_del_perro(self):
         """La vivienda tuya adonde va el perro: la de esta localidad si la hay, o la primera que tengas."""
         casas = [l for l in (self.lugares.get(pid) for pid in self.j.propiedades) if l is not None and l.tipo == "casa"]
-        from . import epocas                                     # si no hay una aquí, una de tu época (1.8.4)
         mismas = [l for l in casas if epocas.de_aqui(self, l)]
         return next((l for l in casas if l.mapa == self.mundo.id), mismas[0] if mismas else (casas[0] if casas else None))
 
@@ -215,8 +217,7 @@ class Extras3:
 
     def actualizar_perro(self, d, dt):
         j = self.j
-        from . import perros
-        if perros.actualizar(self, d, dt):                       # le has ordenado atacar a quien te agrede (1.8.4, foro)
+        if perros.actualizar(self, d, dt) or self.sis.mascotas.perro_quieto(d, dt):     # atacar (1.8.4, foro); esperar o vigilar el coche (mascotas_mas.py)
             return
         px, py = self.pos()
         asustado = self.perro_asustado()
@@ -251,6 +252,9 @@ class Extras3:
                 return
 
     def perro_busca(self):
+        if self.sis.mascotas.enfermo():                          # enfermo no busca (mascotas_mas.py)
+            self.decir(tr("{perro} está enfermo y no tiene fuerzas para buscar. Llévalo al veterinario de la protectora.").format(perro=self.j.perro), True)
+            return
         d = self.perro()
         if d is None:
             if self.j.perro and self.j.perro_en_casa:
@@ -285,7 +289,6 @@ class Extras3:
     def banda_de_barrio(self, b):
         """La banda que manda en un barrio que no es tuyo: la de tu otra vida, la que te lo quitó, o la que dicen los datos del
         mapa. Puede no haber ninguna."""
-        from . import foro_183c
         o = foro_183c.otra_vida_de_barrio(self, b["id"])         # es de la banda de otro de tus protagonistas (1.8.3)
         if o is not None:
             return foro_183c.banda_de_otra_vida(self, o)
@@ -315,7 +318,6 @@ class Extras3:
         banda = self.banda_de_barrio(b)
         if ms and ms["def"].get("territorio") == b["id"]:
             return tr('En guerra: se lo estás disputando a {v}.').format(v=(ms['def'].get('banda') or banda or tr('una banda')))
-        from . import foro_183c
         o = foro_183c.otra_vida_de_barrio(self, b["id"])
         if o is not None:                                        # la banda de tu otra vida (1.8.3)
             return tr('Territorio de {banda}, la banda de tu otra vida, {n}.').format(banda=banda, n=self.vp_nombre_otro(o))
@@ -348,7 +350,6 @@ class Extras3:
         return " ".join(t for t in (str(desc).strip(), self.barrio_dueno_txt(b, mapa)) if t)
 
     def empezar_conquista(self, b):
-        from . import foro_183c
         motivo = foro_183c.motivo_barrio(self, b)                # es de tu otra vida y se respetan (1.8.3)
         if motivo:
             self.app.son("error")

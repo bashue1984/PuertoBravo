@@ -172,6 +172,9 @@ def opciones_casa(p, lugar, Menu, Opcion):
     app = p.app
     if lugar.id not in j.laboratorios:
         def montar():
+            if lugar.id in j.laboratorios:                       # el menú sigue abierto: una segunda pulsación no cobra otra vez (issue 113)
+                app.son("error")
+                return app.decir(tr("Ya tienes un laboratorio montado en esta casa."), True)
             if p.pagar(p.precio("laboratorio", PRECIO_LAB)):
                 j.laboratorios.append(lugar.id)
                 p.son("reparar", cat="interfaz")

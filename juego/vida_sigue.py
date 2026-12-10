@@ -31,12 +31,13 @@ import zlib
 
 from .ajustes import Ajustes, quien_es
 from .mente import huecos, _num, _textos
+from . import registro
 
 AJG = Ajustes("gustos", {
     "n_gustos": 3, "n_disgustos": 2, "descubrir_prob": 40, "anio_dias": 60, "cumple_mult": 3, "gusto_mult": 2, "disgusto_afinidad": 4,
     "felicitar_afinidad": 6, "felicitar_amistad": 8, "chispa_afinidad": 3, "frenazo_afinidad": 3, "temas_cita": 4,
 }, {
-    "frases_gusta": [tr("A {n} le encanta {cosa}.")], "frases_disgusta": [tr("{n} no soporta {cosa}.")],
+    "frases_gusta": [tr("{n} disfruta de verdad con {cosa}.")], "frases_disgusta": [tr("{n} no soporta {cosa}.")],
     "frases_vispera": [tr("Mañana es el cumpleaños de {n}. Un regalo de lo que le gusta valdría mucho.")],
     "frases_cumple_hoy": [tr("Hoy es el cumpleaños de {n}.")],
     "frases_felicitar": [tr("Llamas a {n} para felicitarle. Se le nota en la voz que no se lo esperaba.")],
@@ -745,7 +746,6 @@ class VidaSigue:
         self._vs_aspecto_nuevo(aspecto, edad)
         if parentesco == "hijo" and j.nombre:
             try:
-                from . import registro
                 registro.ocultar(j.nombre)                       # el nombre de un hijo lo puso el jugador
             except Exception:
                 pass
@@ -788,18 +788,16 @@ class VidaSigue:
         """Quien sigue empieza en una casa suya, o en el hospital donde le dieron la noticia si no tiene. Devuelve el sitio."""
         j = self.j
         casa = next((self.lug(i) for i in j.propiedades if self.lug(i) is not None and self.lug(i).tipo == "casa"), None)
-        try:
-            if casa is None:
-                return self._reaparecer("hospital")
-            if casa.mapa == self.mundo.id:
-                self.teletransportar(casa.x, casa.y)
-            else:
-                m = self.mapas.get(casa.mapa)
-                x, y = m.punto_libre(casa.x, casa.y) if m is not None else (casa.x, casa.y)
-                self.cambiar_mapa(casa.mapa, x, y)
-            return casa
-        except Exception:
-            return None
+        # sin red: un fallo al cambiar de localidad dejaba a quien hereda a medio mudar y devolvía None (issue 123, B9b)
+        if casa is None or casa.mapa not in self.mapas and casa.mapa != self.mundo.id:
+            return self._reaparecer("hospital")
+        if casa.mapa == self.mundo.id:
+            self.teletransportar(casa.x, casa.y)
+        else:
+            m = self.mapas[casa.mapa]
+            x, y = m.punto_libre(casa.x, casa.y)
+            self.cambiar_mapa(casa.mapa, x, y)
+        return casa
 
     def vs_quien_eres(self, difunto, parentesco, antes, donde=None):
         """Las frases de quién eres ahora y qué ha cambiado: tu nombre y tu edad, tu salud, tu aspecto y lo heredado."""

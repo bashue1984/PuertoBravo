@@ -11,6 +11,7 @@ from juego import menus_familia as MF
 from juego import menus_juego
 from juego.menus import Menu
 from pruebas.cuentas import SONIDOS
+from ayudas.menus import cambiar_opciones, secciones_del_menu
 
 NUEVOS = ("bebe_llanto", "bebe_balbuceo", "nino_risa", "colegio_timbre", "ecografia_latido", "sonajero", "nana_cajita", "cumple_fiesta",
           "cuento_pagina", "recien_nacido")
@@ -104,11 +105,10 @@ def test_opcion_de_serie_no_y_ficha_sin_hijos(robot):
 
 def test_opciones_en_su_seccion_con_ayuda(robot):
     p = _partida(robot)
-    from juego import menus_juego as MJ
-    import inspect
-    fuente = inspect.getsource(MJ)
-    i_div, i_hijos = fuente.index('si_no("separacion_divorcio"'), fuente.index('si_no("tener_hijos"')
-    assert i_div < i_hijos < fuente.index('lista_p("familia_ritmo"') < fuente.index('lista_p("familia_cuidados"') < fuente.index('si_no("red_social_movil"')
+    claves = next(c for _t, c in secciones_del_menu(robot) if "tener_hijos" in c)
+    orden = [claves.index(k) for k in ("separacion_divorcio", "tener_hijos", "familia_ritmo", "familia_cuidados", "red_social_movil")]
+    assert orden == sorted(orden), orden
+    cambiar_opciones(robot, ("tener_hijos", "familia_ritmo", "familia_cuidados"), con={"tener_hijos": True})
     assert p.fam_ritmo() == 1.0 and p.fam_cuidados() == 1.0
     p.cfg["familia_ritmo"], p.cfg["familia_cuidados"] = "rapido", "nada"
     assert p.fam_ritmo() == F.AJ("ritmo_rapido") and p.fam_cuidados() == 0.0
@@ -167,7 +167,7 @@ def test_hablar_desde_la_ficha_y_elegir_via(robot):
     assert any(o.texto == "Hablar de tener un hijo" and o.ayuda for o in ops)
     MF._hablar(p, pers, lambda: None)
     m = robot.app.pila[-1]
-    assert m.titulo.startswith("¿Cómo queréis") if hasattr(m, "titulo") else True
+    assert m.titulo.startswith("¿Cómo queréis")
     assert any(t.startswith("Buscar un bebé: lo gesta " + pers["nombre"]) for t in _textos(m)) and "Adoptar" in _textos(m)
     _elegir(robot, "Buscar un bebé")
     assert p.fam()["plan"]["via"] == "natural" and p.fam()["plan"]["quien"] == "pareja"

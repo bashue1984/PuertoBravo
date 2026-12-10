@@ -31,6 +31,14 @@ import math
 import random
 
 from .ajustes import Ajustes
+from . import realismo_vehiculos
+from . import sistemas
+from . import foro_183c
+from . import tuneo
+from . import trucos_supervivencia as TS
+from . import world_news, tienda_portatil
+from . import combustible
+from . import vehicle_conversion
 
 AJ = Ajustes("ajustes_trucos", {
     "obstaculos_max": 12, "obstaculos_radio": 3, "obstaculos_delante": 4, "obstaculos_explosion": 6, "obstaculos_dano": 80,
@@ -139,7 +147,7 @@ TIPOS = {
     # estudios
     "estudiar_sin_espera": (I, "amigos"), "admision_libre": (I, "amigos"), "partida_nueva_con_estudios": (I, "solo"),
     # una ciudad más viva
-    "noticias_mundo": (I, "solo"), "mis_periodicos": (M, "solo"), "helicopteros_prensa": (I, "solo"), "helicopteros_medicos": (I, "solo"),
+    "noticias_mundo": (I, "solo"), "mis_periodicos": (M, "solo"), "fondos_ayuntamiento": (M, "solo"), "helicopteros_prensa": (I, "solo"), "helicopteros_medicos": (I, "solo"),
     "fuego_propagable": (I, "solo"), "vida_personajes": (I, "solo"), "negocios_personajes": (I, "solo"), "vida_conocidos": (M, "solo"),
 }
 DONDE = ("solo", "amigos", "personaje", "servidor")
@@ -327,16 +335,13 @@ class Trucos:
 
     def _truco_al_poner(self, ident):
         if ident == "vehiculo_indestructible" and self.j.veh is not None:
-            from . import realismo_vehiculos
             realismo_vehiculos.al_subir(self, self.j.veh)
         if ident == "obstaculos_jugador":
             from . import trucos_obstaculos
             trucos_obstaculos.sincronizar(self)
         if ident == "nitro_infinito":
-            from . import tuneo
             tuneo.mantener_nitro(self)
         if ident in ("sin_necesidades", "aire_infinito"):
-            from . import trucos_supervivencia as TS
             (TS.necesidades if ident == "sin_necesidades" else TS.aire)(self)
         elif ident == "negocios_preferidos":
             for mapa in self.mapas.values():
@@ -652,7 +657,6 @@ class Trucos:
             return False
         if self.j.veh is not None:
             self.salir_vehiculo(forzado=True)
-        from . import realismo_vehiculos
         if getattr(o, "pasajeros", None) and not realismo_vehiculos.consentimiento(self, o):
             self.bajar_enemigos(o)
         o.cerrado = False
@@ -733,7 +737,6 @@ class Trucos:
         d["salud_aplicada"] = 0
         d["marcada"] = True
         d["avisado"] = True
-        from . import world_news, tienda_portatil
         world_news.carry_over(self, viejo)
         tienda_portatil.carry_over(self, viejo)
         self.truco_crecer_sincronizar()
@@ -1084,7 +1087,6 @@ def reparar(v):
 
 
 def _a_llenar_combustible(p, t):
-    from . import combustible
     v = _veh_cerca(p)
     cap = combustible.capacidad(v)
     if cap > 0:
@@ -1102,7 +1104,6 @@ def _a_quitar_averias(p, t):
 
 
 def _a_mejoras_al_maximo(p, t):
-    from . import sistemas
     v = p.j.veh
     if v is None:
         raise _NoSePuede(tr("Súbete antes al vehículo que quieras mejorar."))
@@ -1143,7 +1144,6 @@ def _a_limpiar_trafico(p, t):
 
 
 def _a_vender_vehiculo(p, t):
-    from . import vehicle_conversion
     ok, texto = vehicle_conversion.convert_occupied(p, action=True)
     if not ok:
         raise _NoSePuede(texto)
@@ -1176,7 +1176,6 @@ def _conquistar(p, b):
     j = p.j
     if b["id"] in j.territorios:
         return False
-    from . import foro_183c
     if foro_183c.motivo_barrio(p, b):            # de tu otra vida y se respetan (1.8.3)
         return False
     foro_183c.al_conquistar(p, b["id"], b["nombre"])
@@ -1190,7 +1189,6 @@ def _a_conquistar_barrio(p, t):
         raise _NoSePuede(tr("Aquí no hay barrios de bandas."))
     b = p.mundo.barrio(*p.pos())
     if b["id"] not in p.j.territorios:
-        from . import foro_183c
         motivo = foro_183c.motivo_barrio(p, b)
         if motivo:
             raise _NoSePuede(motivo)
@@ -1207,7 +1205,6 @@ def _a_conquistar_todos(p, t):
 
 
 def _a_llamar_banda(p, t):
-    from . import sistemas
     j = p.j
     if j.banda <= 0:
         if not j.territorios and p.mundo.tipo == "ciudad":

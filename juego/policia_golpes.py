@@ -33,6 +33,13 @@ import random
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
+from . import defensa_propia
+from . import justicia_entrega
+from . import gente as G
+from . import trucos_robo
+from . import vida_sigue
+from . import golpes as GO
+from . import calle
 
 AJ = Ajustes("policia_golpes", {
     # el cerco y el negociador
@@ -204,7 +211,6 @@ class PoliciaGolpes:
         mid = self.mision["def"].get("id") if getattr(self, "mision", None) else ""
         n = 0 if mid in AJ.lista("misiones_sin_rehenes") else random.randint(*sorted((AJ.entero("rehenes_min"), AJ.entero("rehenes_max"))))
         g = random.choice("hm")
-        from . import gente as G
         self._pd = {"lugar": l, "mision": mid, "botin_mano": int(botin_mano), "letal": None, "rehenes": max(0, n), "rehenes_libres": False,
                     "amenazados": False, "agente": False, "atenuantes": [], "asedio": None, "t0": self.t, "t_perro": self.t + AJ("perro_cada") * 0.5,
                     "t_pinchos": self.t + AJ("pinchos_cada") * 0.5, "dicho_letal": False,
@@ -247,7 +253,6 @@ class PoliciaGolpes:
         return True
 
     def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False):
-        from . import defensa_propia
         agente = (p.tipo == "policia" and not p.muerto and dano > 0
                   and not defensa_propia.legitima(self, p)
                   and not getattr(self, "_riesgo_sin_testigo", False)
@@ -259,7 +264,6 @@ class PoliciaGolpes:
             self.pd_escalar("atropello" if atropello else "muerto" if p.muerto else "herido")
 
     def _estallar(self, e):
-        from . import defensa_propia
         if (not defensa_propia.uso(self, e) and not getattr(self, "_riesgo_sin_testigo", False)
                 and getattr(self, "_cm_autor_npc", None) is None
                 and self.pd_en_golpe() and (self.j.estrellas > 0 or self._agentes_cerca(120))):
@@ -267,7 +271,6 @@ class PoliciaGolpes:
         return super()._estallar(e)
 
     def delito(self, puntos, texto=None, siempre=False, tope=None, denuncia=False, *, victima=None, hecho_denunciado=None, testigo_denuncia=None):
-        from . import defensa_propia
         actual = (hecho_denunciado is None and not getattr(self, "_riesgo_sin_testigo", False)
                   and getattr(self, "_cm_autor_npc", None) is None
                   and not defensa_propia.legitima(self, victima))
@@ -288,7 +291,6 @@ class PoliciaGolpes:
                 return
             if self.rendido:
                 self.pd_escalar("rendicion")
-        from . import defensa_propia
         defensa = defensa_propia.legitima(self, self.objetivo)
         antes = self.j.t_ataque
         super().atacar()
@@ -510,7 +512,6 @@ class PoliciaGolpes:
         cubre = 0.45 if j.agachado else 1.0
         if getattr(self, "cubierto", None):
             cubre *= 0.5
-        from . import trucos_robo
         if d <= AJ("espray_alcance") and self.t >= getattr(self, "pd_t_cegado", -99.0):
             trucos_robo.al_atacar(self, p)
             p.t_disparo = AJ("espray_cada") + random.uniform(0, 0.5)
@@ -572,7 +573,6 @@ class PoliciaGolpes:
                 sin_caida = pd["mision"] in AJ.lista("misiones_sin_caida") and self.j.estrellas == 0
                 if not pd["letal"] and not sin_caida:
                     return self.pd_caer()
-                from . import vida_sigue
                 if vida_sigue.muerte_permanente(self) and random.random() * 100 < AJ("permanente_salvar"):
                     return self.pd_caer(grave=True)              # con la muerte permanente, muchas veces no era tu día
         return super().morir(causa=causa)
@@ -598,7 +598,6 @@ class PoliciaGolpes:
 
     def _pd_banda_presa(self):
         """Los de tu banda que están a tu lado cuando te cogen: van detenidos, y los de poca lealtad dan tu nombre."""
-        from . import golpes as GO
         x, y = self.pos()
         presos, delatores = [], []
         g = getattr(self, "golpe", None)
@@ -693,7 +692,6 @@ class PoliciaGolpes:
             multa = min(j.dinero, int((AJ("multa_base") + AJ("multa_nivel") * nivel + j.dinero * AJ("multa_pct") / 100.0) * factor))
             j.dinero -= multa
             if cargos_heli:
-                from . import calle
                 extra = min(j.dinero, int(cargos_heli * calle.aj("helicoptero_multa")))
                 j.dinero -= extra
                 multa += extra
@@ -751,13 +749,11 @@ class PoliciaGolpes:
                 self.jus_tras_detencion(c, nivel, quitadas, requisado, robados, cargos_heli, fin)
                 self.pd_causa(info)
                 if voluntaria and self.j is j:
-                    from . import justicia_entrega
                     justicia_entrega.registrar(self, con_juicio=True)
             self.app.abrir(Dialogo(self.app, [(tr("Narrador"), " ".join(partes))], al_juez))
             return True
         partes.append(quien_es(AJ.frase("frases_sin_juicio", horas=int(round(horas)), multa=euros(multa))))
         if voluntaria:
-            from . import justicia_entrega
             if not justicia_entrega.registrar(self, con_juicio=False) or self.j is not j:
                 self.transicion = False
                 return False

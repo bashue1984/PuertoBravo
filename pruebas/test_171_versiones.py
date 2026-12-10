@@ -177,7 +177,7 @@ def jugar_juntos(taller, s, a, b):
     if nuevo_s:
         for x, q in ((a, b), (b, a)):
             x("p.red.enviar({'t': 'chat', 'texto': '/yo saluda con la mano', 'canal': 'todos'})")
-            assert ambos(a, b, "True", "True", 0.3) or True
+            assert ambos(a, b, "True", "True", 0.3)
             assert ambos(q, x, "'saluda con la mano' in dicho(8)"), q.ev("dicho(4)")
             oido = q.ev("[t for t in app.voz.registro[-8:] if 'saluda con la mano' in t][-1]")
             # quien no conoce los canales de rol lo recibe por el chat de cerca, con una marca; quien los conoce, como acción
@@ -211,7 +211,7 @@ def jugar_juntos(taller, s, a, b):
         assert ambos(x, q, "True", "p.j.veh is w", 6), q.ev("dicho(3)")
         assert ambos(x, q, "'se ha llevado tu' in dicho(8)"), x.ev("dicho(4)")
         q("p.salir_vehiculo(forzado=True); p.quitar_vehiculo(w)")
-        assert ambos(x, q, seg=1.0) or True
+        assert ambos(x, q, seg=1.0)
     hecho.append("vehiculos")
     # ---- combate: el daño lo pone el servidor con las cifras de SU mundo, las mismas para quien dispara con una versión y
     # para quien dispara con otra. Con la pistola en los dos sentidos, y con las seis armas nuevas de quien las tiene.

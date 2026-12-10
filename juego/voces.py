@@ -24,6 +24,7 @@ import os
 import re
 
 from . import genero, registro, rutas
+from . import i18n
 
 EXT = (".ogg", ".wav", ".flac", ".mp3")
 SONIDO = "_voz_escena"            # nombre interno con el que se carga la grabación que suena
@@ -40,7 +41,6 @@ def carpeta():
 
 def idioma_de_carpeta(nombre):
     """El idioma de una carpeta de voces por cómo acaba su nombre (historia_principal_en: en). None si no lo dice."""
-    from . import i18n
     base, _, cod = nombre.lower().rpartition("_")
     return cod if base and cod in i18n.NOMBRES else None
 
@@ -159,7 +159,6 @@ def eleccion():
 
 def orden_idiomas(elegido=None, juego=None):
     """En qué orden se buscan las voces de una historia: el elegido (si no es automático), el del juego, inglés, español."""
-    from . import i18n
     elegido = eleccion() if elegido is None else elegido
     juego = juego or i18n.actual()
     out = []
@@ -203,7 +202,6 @@ def _archivos():
     raiz_voces = carpeta()
     if not os.path.isdir(raiz_voces):
         return {}
-    from . import i18n
     idioma = i18n.actual()
     orden_ = tuple(orden_idiomas(juego=idioma))
     elegidos = {h: next((c for c in orden_ if c in cods), None) for h, cods in _historias().items()}
@@ -253,7 +251,6 @@ _DANI = re.compile(r"\bDani\b")
 def depende(quien, texto):
     """De qué depende cómo hay que decir una frase: (dice su nombre, cambia con el género, la dice el protagonista).
     `texto` es la frase en el idioma en que está grabada (texto_grabado)."""
-    from . import i18n
     return bool(_DANI.search(texto)), bool(genero._MARCA.search(texto)), quien == PROTA or (not i18n.es_origen() and i18n.original(quien) == "Dani")
 
 
@@ -266,7 +263,6 @@ def idioma_de_ruta(ruta):
 def texto_grabado(texto, cod):
     """La frase de los datos (en el idioma del juego) en el idioma en que está grabada: así se sabe si la grabación de
     ese idioma cambia con el nombre o con el género del protagonista."""
-    from . import i18n
     if not cod or cod == i18n.actual() or not isinstance(texto, str):
         return texto
     es_texto = i18n.original(texto)
@@ -355,7 +351,6 @@ def leer_subtitulo(cfg, ruta):
         return True
     if modo != "otro_idioma":
         return False
-    from . import i18n
     cod = idioma_de_ruta(ruta)
     return cod is not None and cod != i18n.actual()
 

@@ -6,6 +6,8 @@ import random
 import pygame
 
 from . import mundo as M
+from . import trucos_juegos
+from . import vehicle_conversion
 
 
 class ExploradorMapa:
@@ -163,7 +165,6 @@ class TiroAlBlanco:
         self.app.cerrar(self)
         p.ganar_xp("punteria", n * 6)
         txt = tr('Fin de la tanda: {n} dianas de {RONDAS}.').format(n=(n), RONDAS=(self.RONDAS))
-        from . import trucos_juegos
         practica = trucos_juegos.resultado(p, "tiro_feria", bool(premio), self.coste_practica)
         if premio:
             p.dar_dinero(premio)
@@ -194,7 +195,6 @@ class TiroAlBlanco:
             if self.acabado:
                 return
             self.acabado = True
-            from . import trucos_juegos
             texto = trucos_juegos.resultado(self.p, "tiro_feria", False, self.coste_practica)
             self.app.cerrar(self)
             self.p.decir(texto or tr("Dejas la galería de tiro."), True)
@@ -258,7 +258,6 @@ class SimonSonoro:
         self.app.cerrar(self)
         p.j.stats["simon"] = max(p.j.stats.get("simon", 0), rondas)
         txt = tr('Fallo. Has aguantado {rondas} rondas.').format(rondas=(rondas))
-        from . import trucos_juegos
         practica = trucos_juegos.resultado(p, "simon", bool(premio), self.coste_practica)
         if premio:
             p.dar_dinero(premio)
@@ -291,7 +290,6 @@ class SimonSonoro:
             if self.acabado:
                 return
             self.acabado = True
-            from . import trucos_juegos
             texto = trucos_juegos.resultado(self.p, "simon", False, self.coste_practica)
             self.app.cerrar(self)
             self.p.decir(texto or tr("Dejas la máquina."), True)
@@ -505,7 +503,6 @@ class Viaje:
         self.al_llegar()
 
     def tecla(self, ev):
-        from . import vehicle_conversion
         if vehicle_conversion.tecla(self.app.partida, ev, self):
             return
         if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_ESCAPE):
@@ -597,7 +594,6 @@ class LineaTranvia:
         app.decir(tr('Subes al tranvía. Vas hasta {nombre}, {len} {v}. La primera: {nombre2}. Pulsa Intro cuando quieras bajarte en la próxima.').format(nombre=(self.nombre(final)), len=(len(self.paradas)), v=(tr('parada') if len(self.paradas) == 1 else tr('paradas')), nombre2=(self.nombre(self.paradas[0]))), True)
 
     def tecla(self, ev):
-        from . import vehicle_conversion
         if vehicle_conversion.tecla(self.app.partida, ev, self):
             return
         if self.hecho:
@@ -647,12 +643,12 @@ class LineaTranvia:
 
 def con_trayecto(app):
     """¿Se hace el trayecto o se llega al momento?"""
-    return bool(app.cfg["viajes_trayecto"]) and (not app.pruebas or getattr(app, "viajes_en_pruebas", False))
+    return bool(app.cfg["viajes_trayecto"])
 
 
 def viajar(app, segundos, al_llegar, autobus=False, destino="", vuelo=False, medio=None):
     """Hace el trayecto si el jugador lo quiere; si no, llega al momento, como antes."""
-    if not app.cfg["viajes_trayecto"] or (app.pruebas and not getattr(app, "viajes_en_pruebas", False)):
+    if not app.cfg["viajes_trayecto"]:
         al_llegar()
         return
     app.abrir(Viaje(app, segundos, al_llegar, autobus, destino, vuelo, medio))

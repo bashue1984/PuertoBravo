@@ -17,6 +17,7 @@ _G_FUEGO = tr("Fuegos y bomberos")
 _G_MANG = tr("La manguera")
 _G_GRUA = tr("La grúa")
 _G_ATASCO = tr("Atascos")
+_G_X = tr("Acciones con la X en un vehículo")
 
 # clave: (etiqueta, grupo, ayuda, mínimo, máximo)
 _NUMEROS = {
@@ -45,12 +46,30 @@ _NUMEROS = {
     "mojar_agente": (tr("Búsqueda por empapar a un agente"), _G_MANG, tr("Con cero, no es delito."), 0, 10),
     "apagar_ciudadania": (tr("Ciudadanía que sube por apagar un fuego"), _G_MANG, tr("Si no estás de servicio."), 0, 50),
     "apagar_paga": (tr("Lo que te pagan por apagar un fuego de servicio"), _G_MANG, tr("Trabajando de bombero."), 0, 100000),
-    "grua_alcance": (tr("Metros por delante o por detrás a los que se engancha un coche"), _G_GRUA, "", 2, 30),
+    "grua_alcance": (tr("Metros por delante o por detrás a los que se engancha un coche"), _G_GRUA,
+                     tr("Con el margen amplio o normal de Opciones, esos metros agrandados, en cualquier dirección."), 2, 30),
     "grua_vel": (tr("Velocidad máxima para enganchar"), _G_GRUA, tr("En metros por segundo."), 0.1, 20),
     "grua_distancia": (tr("Metros a los que va el coche remolcado"), _G_GRUA, "", 3, 20),
     "grua_vel_factor": (tr("Velocidad con un coche enganchado, de 0 a 1"), _G_GRUA, tr("La parte de la velocidad máxima de la grúa."), 0.1, 1),
     "grua_delito": (tr("Búsqueda por llevarte un coche ajeno"), _G_GRUA, tr("Solo si alguien lo ve. Con cero, no es delito."), 0, 10),
     "grua_taller": (tr("Lo que paga un taller por traerle un coche"), _G_GRUA, tr("En el desguace pagan lo que valga, como al venderlo. Con cero, nada."), 0, 100000),
+    "grua_lateral": (tr("Metros de lado a los que se engancha un coche, con el margen estricto"), _G_X,
+                     tr("Con el margen estricto, el coche tiene que estar en la línea de la grúa: delante o detrás, y de lado a menos de esto."), 0.5, 15),
+    "grua_lista": (tr("Coches que salen, como mucho, en la lista para elegir cuál engancha la grúa"), _G_X, tr("Del más cercano al más lejano."), 2, 12),
+    "camilla_radio": (tr("Metros del herido o de urgencias a los que sale la camilla, con el margen estricto"), _G_X,
+                      tr("Con amplio o normal, agrandados según el grado."), 3, 100),
+    "x_parado_vel": (tr("Velocidad por debajo de la que el vehículo cuenta como parado junto al herido o al coche del servicio de grúa"), _G_X,
+                     tr("En metros por segundo, con el margen estricto."), 0.1, 20),
+    "x_margen_amplio": (tr("Por cuánto se multiplican los metros con el margen amplio"), _G_X,
+                        tr("Los de la grúa, la camilla y la manguera. 1 es como el estricto."), 1, 5),
+    "x_margen_normal": (tr("Y con el margen normal"), _G_X, "", 1, 5),
+    "x_vel_amplio": (tr("Por cuánto se multiplica la velocidad a la que aún vale la X, con el margen amplio"), _G_X,
+                     tr("Para enganchar, sacar la camilla o abrir la manguera sin parar del todo el vehículo. 1 es como el estricto."), 1, 5),
+    "x_vel_normal": (tr("Y con el margen normal"), _G_X, "", 1, 5),
+    "x_guia_metros": (tr("Metros a los que la grúa busca el coche más cercano para decir dónde está"), _G_X,
+                      tr("Con la guía de la X puesta en Opciones."), 10, 2000),
+    "x_baliza_metros": (tr("Metros a los que suena el toque que marca hacia dónde queda lo que buscas"), _G_X,
+                        tr("Suena hacia allí, como mucho a esta distancia, para que se oiga aunque esté lejos."), 2, 100),
     "atasco_normal": (tr("Segundos parado en un atasco antes de salir de él, con la opción normal"), _G_ATASCO,
                       tr("Pasado ese tiempo, el coche que estorba se aparta o el que conduce lo rodea. Sin contar los semáforos en rojo."), 3, 600),
     "atasco_rapido": (tr("Y con la opción enseguida"), _G_ATASCO, "", 3, 600),
@@ -76,10 +95,19 @@ _FRASES = {
     "frases_taller": (tr("Lo dejas en un taller"), "{vehiculo} y {euros}"), "frases_taller_tuyo": (tr("Dejas el tuyo en un taller"), "{vehiculo}"),
     "frases_desguace": (tr("Lo dejas en el desguace"), "{vehiculo} y {euros}"), "frases_sin_nada": (tr("No hay nada que enganchar"), ""),
     "frases_grua_servicio": (tr("La X, de servicio con la grúa"), ""),
+    "frases_grua_ninguno": (tr("No hay ningún coche al alcance de la grúa, con el margen amplio o normal"), "{metros}"),
+    "frases_grua_cerca": (tr("Ningún coche al alcance de la grúa: dónde está el más cercano"), "{vehiculo} y {donde}"),
+    "frases_grua_lista": (tr("Varios coches al alcance de la grúa: el título de la lista"), "{n}"),
+    "frases_grua_protesta": (tr("Enganchas un coche con alguien dentro: se baja y protesta"), "{quien}, {Quien} y {vehiculo}"),
+    "frases_guia_recoger": (tr("De servicio con la grúa: dónde está el coche que hay que recoger"), "{donde}"),
+    "frases_guia_destino": (tr("De servicio con la grúa: dónde está el destino"), "{lugar} y {donde}"),
+    "frases_guia_herido": (tr("La camilla lejos del herido: dónde está"), "{donde}"),
+    "frases_guia_urgencias": (tr("La camilla lejos de urgencias: dónde está"), "{lugar} y {donde}"),
+    "frases_guia_fuego": (tr("La manguera sin fuego al alcance: dónde está el más cercano"), "{nombre}, {donde} y {alcance}"),
     "frases_atasco_aparta": (tr("En un atasco, el coche que estorba se aparta"), "{quien}, {vehiculo} o {Vehiculo}"),
     "frases_atasco_rodea": (tr("En un atasco, quien conduce rodea el vehículo que no se mueve"), "{quien}, {vehiculo} o {Vehiculo}"),
 }
-_ENTEROS = ("grua_taller", "apagar_paga")
+_ENTEROS = ("grua_taller", "apagar_paga", "grua_lista")
 
 
 def _campos_ajuste():

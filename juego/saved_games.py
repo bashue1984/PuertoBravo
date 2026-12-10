@@ -34,7 +34,7 @@ def _plain(path):
 
 
 def _scope():
-    from . import menus_juego as saves
+    from . import menus_partidas as saves
     data = Path(os.path.abspath(rutas.DATA))
     folder = data / _component(saves.CARPETA)
     previous = folder / _component(saves.ANTERIORES)
@@ -51,7 +51,7 @@ def _safe_file(path, directory):
 
 def inventory():
     """Solo nombres nativos; no crea carpetas ni recorre subcarpetas arbitrarias."""
-    from . import menus_juego as saves
+    from . import menus_partidas as saves
     folder, previous, lives = _scope()
     extensions = {".json", rutas.EXT_PARTIDA}
     if any(not re.fullmatch(r"\.[a-zA-Z0-9]+", e) for e in extensions):

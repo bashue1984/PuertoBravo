@@ -27,6 +27,7 @@ def test_sin_vida_realista_no_hay_sed_ni_suciedad(robot):
 def test_sed_e_higiene(robot):
     p = robot.nueva_partida()
     p.cfg["vida_realista"] = True
+    p.cfg["ritmo_necesidades"] = "realista"                     # el ritmo de siempre, sin suavizar
     try:
         p.pasar_necesidades(R.aj("sed_horas") * 60 * 0.62)
         assert 60 <= p.j.sed < 70 and "Tienes sed" in robot.dicho()

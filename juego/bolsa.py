@@ -134,6 +134,7 @@ class Bolsa:
         j = self.j
         j.acciones[ident] = j.acciones.get(ident, 0) + n
         j.coste_acciones[ident] = float(j.coste_acciones.get(ident, 0.0)) + precio
+        self.sis.mercado.mover_accion(ident, n, True)            # comprar mucho sube la cotización (mercado_vivo.py)
         return precio
 
     def vender_acciones(self, ident, n=None):
@@ -147,6 +148,7 @@ class Bolsa:
         parte = coste * k / tengo if tengo else 0.0
         j.coste_acciones[ident] = max(0.0, coste - parte)
         j.acciones[ident] = tengo - k
+        self.sis.mercado.mover_accion(ident, k, False)           # vender mucho la baja (mercado_vivo.py)
         self.dar_dinero(cobro)
         return k, cobro - parte
 
@@ -158,7 +160,7 @@ class Bolsa:
         avisos = []
         for ident, e in EMPRESAS.items():
             p = self.precio_accion(ident)
-            vol = e["volatilidad"] / 100.0
+            vol = e["volatilidad"] / 100.0 * self.sis.mercado.ritmo_bolsa()      # tranquila, normal o loca (mercado_vivo.py)
             p *= 1 + random.uniform(-vol, vol) + (e["base"] - p) / e["base"] * AJ("vuelta_al_precio") / 100.0
             if random.random() * 100 < AJ("noticia_prob") and (e["sube"] or e["baja"]):
                 sube = random.random() < 0.5 if (e["sube"] and e["baja"]) else bool(e["sube"])

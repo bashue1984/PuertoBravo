@@ -325,7 +325,7 @@ def test_menu_del_modelo_local(robot, red, monkeypatch):
     robot.tecla(pygame.K_RETURN)
     robot.frames(3)
     assert ia.local_instalado() and app.cfg["ia_activa"] and arranques[-1] == "arranca" and "Modelo instalado" in robot.dicho()
-    m.refrescar() if hasattr(m, "refrescar") else None
+    m.refrescar()
     menus_charla.local(app)
     m = app.pila[-1]
     assert "instalado" in m.opciones[1].texto and m.opciones[3].texto == "Quitar el modelo local"

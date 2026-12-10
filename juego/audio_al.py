@@ -20,6 +20,9 @@ import numpy as np
 
 from . import registro, rutas
 from .audio import SR, Mezclador
+from . import salidas
+from . import procesador
+from . import audio
 
 AL_POSITION, AL_GAIN, AL_PITCH, AL_LOOPING, AL_BUFFER, AL_SOURCE_STATE = 0x1004, 0x100A, 0x1003, 0x1007, 0x1009, 0x1010
 AL_PLAYING, AL_PAUSED, AL_ORIENTATION, AL_SOURCE_RELATIVE = 0x1012, 0x1013, 0x100F, 0x202
@@ -136,7 +139,6 @@ class MezcladorAL(Mezclador):
             self.al.alGetError()
         self._preparar_eco()
         self.nombre_salida = self._salida_actual()
-        from . import salidas
         self._defecto_visto = salidas.por_defecto()
         registro.info("sonido", "Motor de sonido envolvente", binaural="sí" if self.binaural else "no", frecuencia=self.frecuencia,
                       eco="sí" if self._eco_slot else "no", salida=self.nombre_salida)
@@ -155,7 +157,6 @@ class MezcladorAL(Mezclador):
         return out
 
     def _nombre_al(self, corto):
-        from . import salidas
         return next((n.encode("utf-8") for n in self._dispositivos_al() if salidas.coincide(corto, n)), None)
 
     def _salida_actual(self):
@@ -183,7 +184,6 @@ class MezcladorAL(Mezclador):
         if ahora - self._t_vigila < 1.5:
             return False
         self._t_vigila = ahora
-        from . import salidas
         conectado = ctypes.c_int(1)
         self.al.alcGetIntegerv(self.dev, ALC_CONNECTED, 1, ctypes.byref(conectado))
         defecto = salidas.por_defecto()
@@ -449,7 +449,6 @@ def crear(cfg, pruebas=False):
     _c = dict(getattr(cfg, "v", cfg))                              # las salidas pueden faltar en una configuración antigua
     salida, extra = str(_c.get("salida_sonido", "") or ""), str(_c.get("salida_extra", "") or "")
     if (cfg["motor_sonido"] == "envolvente" or forzado == "envolvente") and forzado != "clasico" and not cfg["sonido_mono"]:
-        from . import procesador
         if not disponible():
             registro.aviso("sonido", "No está la biblioteca del motor envolvente; se usa el clásico")
         elif not procesador.moderno():
@@ -459,6 +458,5 @@ def crear(cfg, pruebas=False):
                 return MezcladorAL(salida=salida)
             except Exception as e:
                 registro.aviso("sonido", "El motor envolvente no ha arrancado; se usa el clásico", error=type(e).__name__)
-    from . import audio
     audio.HOLGADO = bool(dict(getattr(cfg, "v", cfg)).get("sonido_holgado", False))      # búfer grande, para equipos donde el sonido da chasquidos
     return Mezclador(dispositivo=True, salida=salida, extra=extra)

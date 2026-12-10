@@ -268,7 +268,10 @@ def menu_buscar(app, registro):
 # Las que cambian las reglas del juego: viajan con la partida al guardarla y, al cargarla, se avisa si las de ahora son
 # otras o se ponen las suyas (Opciones, Partidas guardadas). Las de sonido, voz, orientación y teclas son de cada jugador.
 FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punteria", "invulnerable", "sin_policia", "fuego_amigo", "escolta_misiones", "ayuda_persecucion", "guardias_robo",
-        "mod_enemigos", "mod_policia", "mod_dinero", "vida_realista", "velocidad_edad", "brotes_ficticios", "brotes_delictivos",
+        "velocidad_edad", "brotes_ficticios", "brotes_delictivos",
+        "mod_enemigos", "mod_policia", "mod_dinero", "vida_realista", "ritmo_necesidades", "ir_al_bano", "elecciones_votar", "muelle_gente", "persona_esquiva",
+        "joyas_puestas", "arsenal_banda", "taller_armas_modelos", "ascensos_espera", "intereses_banco", "retos_semana", "negocios_mundo", "apagones", "sedes_mapa", "asaltos_sede", "seguridad_privada",
+        "ritmo_experiencia", "mascotas_mas", "desgaste_armas", "banda_heridos", "ninera", "ropa_hijos", "averias_locales", "mercado_vivo", "bolsa_ritmo", "negocios_vida", "mundo_se_abre", "mientras_no_estabas",
         "aguante_correr", "motor_al_subir", "combustible", "averias", "normas_trafico", "motos_calle", "caidas_moto", "astillero",
         "viajes_trayecto", "vuelo_real", "vuelo_asistido", "vuelo_combustible", "vuelo_descenso",
         "sucesos", "defensa_propia", "charla_peatones", "gente_actua", "soltar_municion", "recoger_al_pasar", "soltar_armas",

@@ -575,7 +575,6 @@ class Alcaldia:
     # ------------------------------------------------------------------ quién manda
     def _alc_npc(self, rng=random, programa=None):
         g = rng.choice("hm")
-        from . import gente as G
         try:
             n = "{} {}".format(rng.choice(G.nombres(g)), rng.choice(G.lista("apellidos")))
         except (IndexError, KeyError, TypeError):
@@ -676,8 +675,9 @@ class Alcaldia:
             return tr("Estás inhabilitad[o|a] para cargos públicos hasta el día {d}.").format(d=yo["inhabilitado"])
         if self.alc_campana(mid):
             return tr("Las listas ya están cerradas: la campaña ha empezado. Prepárate para las próximas.")
-        if self.j.estrellas or self.j.puntos_busqueda > 0 or (hasattr(self, "jus_causa") and self.jus_causa()) or (hasattr(self, "jus_preso") and self.jus_preso()):
-            return tr("Con la policía detrás o con una causa pendiente, el registro no admite tu candidatura.")
+        from .justicia import motivo_candidatura                 # cada motivo por separado (foro 982)
+        if motivo_candidatura(self):
+            return motivo_candidatura(self)
         if hasattr(self, "hon_graves") and (self.hon_graves() or self.hon_peso() > AJ("antecedentes_peso_max")):
             return tr("Tus antecedentes penales no te dejan: espera a que caduquen.")
         r = self.alc_requisitos(mid)
@@ -690,7 +690,6 @@ class Alcaldia:
         return ""
 
     def alc_grupos_iniciales(self, mid):
-        from . import grupos_ciudad as GC
         yo = self.alc_yo()
         base = AJ("apoyo_base") + self.j.ciudadania * AJ("apoyo_prestigio") + AJ("experiencia_apoyo") * int(yo.get("mandatos", 0))
         out = {}
@@ -1878,7 +1877,6 @@ class Alcaldia:
             self._alc_tocar(mid, todos=-AJ("causa_aprobacion"))
         if hasattr(self, "hon_sospechar"):
             self.hon_sospechar(AJ("dv_corrupcion") * 3)
-        from . import justicia as JU
         if JU.activo(self):
             d = self.jus()
             cargos = [{"id": "alc_" + i, "t": PO.may(delito_def(i)["nombre"]), "d": float(delito_def(i)["dias"])} for i in ids]
@@ -1891,7 +1889,6 @@ class Alcaldia:
                 d["n"] = int(d.get("n", 0)) + 1
                 z, _l = self.jus_juzgado()
                 juez = random.choice(JU.JUECES) if JU.JUECES else {"id": ""}
-                from . import gente as G
                 fg = random.choice("hm")
                 c = {"id": d["n"], "dia": self.dia, "nivel": 3, "comisaria": tr("la fiscalía"), "cargos": cargos, "pruebas": pruebas, "testigos": [],
                      "fianza": 0, "situacion": "libertad", "juicio": self.dia + max(1, AJ.entero("causa_dias")), "abogado": "", "juez": juez["id"],
@@ -1945,8 +1942,7 @@ class Alcaldia:
             self._alc_condena(dias)
             self.decir(PO.huecos(AJ.frase("frases_condenado", dias=dias)))
         else:
-            yo["causa"] = None
-            yo["inv"], yo["fase"], yo["delitos"] = 0.0, 0, []
+            yo["causa"], yo["inv"], yo["fase"], yo["delitos"] = None, 0.0, 0, []
             for mid in self.alc_gobernadas():
                 self._alc_tocar(mid, todos=AJ("causa_aprobacion") / 2.0)
             self.decir(PO.huecos(AJ.frase("frases_absuelto")))
@@ -2324,3 +2320,6 @@ class Alcaldia:
 
 # Al final, porque politica.py hereda de Alcaldia: así da igual cuál de los dos se cargue antes.
 from . import politica as PL  # noqa: E402
+from . import gente as G
+from . import grupos_ciudad as GC
+from . import justicia as JU

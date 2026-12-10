@@ -15,6 +15,11 @@ import random
 import zlib
 
 from .ajustes import Ajustes
+from . import encuentros
+from . import mudanza
+from . import sistemas
+from . import epocas
+from . import menus_adultos
 
 AJ = Ajustes("convivencia", {
     "afinidad_minima": 70, "citas_minimas": 3, "nunca_prob": 20, "espera_dias": 5, "ausencia_dias": 2,
@@ -158,7 +163,6 @@ class Convivencia:
     def fin_convivencia(self, motivo="pedido", callar=False):
         """Deja de vivir contigo: porque se lo pides, porque lo habéis dejado o porque se ha ido ella."""
         j = self.j
-        from . import mudanza
         if j.convive and mudanza.es_suya(j.convive_casa):      # vivías en su casa: el que se va eres tú (mudanza.py, issue 83)
             return self.mud_te_vas(motivo, callar)
         pers = self.persona_social(j.convive) if j.convive else None
@@ -190,7 +194,6 @@ class Convivencia:
             return False
         if getattr(self, "fp_fuera", None) and self.fp_fuera():   # se fue fuera unos días (familia_peligro.py)
             return False
-        from . import encuentros
         q = encuentros.quedada_en_curso(self, pers["id"])
         if q is not None:
             return q.get("lugar") == self.j.convive_casa
@@ -209,7 +212,6 @@ class Convivencia:
             return ""
         n = pers["nombre"]
         if not self.pareja_en_casa() and getattr(self, "_llegais_juntos", None) != j.convive:
-            from . import encuentros
             l = encuentros.base(self, pers)
             if l is None or l.id == j.convive_casa or not encuentros.presente(self, pers):  # si tampoco está en su sitio, no se dice uno donde no la encontrarías (issue 29)
                 return AJ.frase("frases_ausente_fuera", n=n)
@@ -231,7 +233,6 @@ class Convivencia:
         j = self.j
         if j.peticion_pareja or random.random() * 100 >= AJ("peticion_prob"):
             return ""
-        from . import sistemas
         casa = self.casa_comun()
         ops = ["cena", "plan", "dormir", "regalo", "dinero"]
         if casa is not None and len(sistemas.muebles_de(j, casa)) < len(sistemas.MUEBLES) - 1:
@@ -271,7 +272,6 @@ class Convivencia:
     # ------------------------------------------------------------------ elegir casa, mudarse y dinero (1.7.2)
     def casas_para_vivir(self):
         """Tus casas en las que se puede vivir en pareja, primero las de esta localidad."""
-        from . import epocas                                     # tu pareja es del presente: no se muda a una casa de 1929 (1.8.4)
         casas = [c for c in (self.lug(i) for i in self.j.propiedades) if c is not None and c.tipo == "casa" and not self.alquilada(c.id) and epocas.del_presente(self, c)]
         return sorted(casas, key=lambda c: c.mapa != self.mundo.id)
 
@@ -290,7 +290,6 @@ class Convivencia:
         j.convive_hoy["visto"] = self.dia
         pet = j.peticion_pareja
         if pet and pet.get("que") == "mueble":                   # el mueble que pedía, ahora para la casa nueva
-            from . import sistemas
             pet["muebles"] = len(sistemas.muebles_de(j, casa))
         self.son("pareja", cat="interfaz")
         self.cambiar_animo(4)
@@ -400,7 +399,6 @@ class Convivencia:
         j = self.j
         pid, n = pers["id"], pers["nombre"]
         r = self.relacion(pid)
-        from . import encuentros
         l = encuentros.base(self, pers)
         junto = encuentros.juntos(self, pers) or encuentros.misma_localidad(self, pers)     # vivir juntos no basta si está en otra localidad (foro 907)
         if not junto:
@@ -452,7 +450,6 @@ class Convivencia:
         if j.pareja != j.convive:                                # lo habéis dejado: no se queda
             self.fin_convivencia("sola")
             return
-        from . import mudanza
         if not mudanza.es_suya(j.convive_casa) and (j.convive_casa not in j.propiedades or self.lug(j.convive_casa) is None):    # en su casa, eso lo mira mudanza.py
             otra = next((l for l in (self.lug(i) for i in j.propiedades) if l is not None and l.tipo == "casa"), None)
             if otra is None:
@@ -471,7 +468,6 @@ class Convivencia:
             j.animo = min(100.0, j.animo + 2)
         pet = j.peticion_pareja
         if pet and pet.get("que") == "mueble":
-            from . import sistemas
             casa = self.casa_comun()
             if casa is not None and len(sistemas.muebles_de(j, casa)) > int(pet.get("muebles", 0)):
                 self.peticion_cumplida("mueble")
@@ -504,7 +500,6 @@ class Convivencia:
             return
         self._t_convive = 3.0
         j = self.j
-        from . import encuentros
         for pid in {j.pareja, j.convive} - {"", None}:
             pers = self.persona_social(pid)
             if pers is not None and encuentros.juntos(self, pers):
@@ -520,7 +515,6 @@ def opciones_casa(p, casa, Menu, Opcion):
     app = p.app
     n = pers["nombre"]
     if not p.pareja_en_casa():
-        from . import encuentros
         l = encuentros.base(p, pers)
         if l is not None and l.id != j.convive_casa and encuentros.presente(p, pers):
             donde = tr('{n} no está en casa ahora: anda por {v}').format(n=(n), v=(p.nombre_lugar(l)))
@@ -538,7 +532,6 @@ def opciones_casa(p, casa, Menu, Opcion):
             menu_planes(p, pers)
 
         def social():
-            from . import menus_adultos
             menus_adultos.vida_social(p, directo=pers["id"])
 
         def irse():
@@ -565,7 +558,6 @@ def opciones_casa(p, casa, Menu, Opcion):
                Opcion(tr('Darle dinero a {n} para que se compre algo').format(n=(n)), dinero,
                       ayuda=tr("Le das algo de dinero, a tu elección. Os acerca más cuanto más le das, una vez al día, y al día siguiente te cuenta qué se compró.")),
                Opcion(tr("Mudaros a otra casa tuya"), mudarse, ayuda=tr("Elige otra de tus casas, de esta localidad o de otra, y os vais a vivir allí los dos."))]
-        from . import mudanza                                    # en su casa: irte tú; en la tuya, pedirle que se vaya o mudarte a la suya (issue 83)
         ops += mudanza.opciones_ficha(p, pers, lambda: m.refrescar(False))
         if not mudanza.es_suya(casa.id):
             ops.append(Opcion(tr("Pedirle que se vaya de casa"), irse, ayuda=tr("Deja de vivir contigo. No rompe la relación, pero la enfría mucho.")))

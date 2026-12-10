@@ -1,5 +1,5 @@
 {
-  "_info": "Cómo se nombran las teclas en este idioma, para decirlas con los botones del mando cuando se juega con mando (juego/mando.py, motor de idiomas). Los nombres de los botones salen del catálogo; aquí, cómo se dicen en una frase.",
+  "_info": "本文件说明该语言如何称呼按键，以便用手柄游玩时通过手柄按键播报（juego/mando.py，语言引擎）。按钮名称来自文本目录；这里只规定它们在句子中的说法。",
   "sin_articulos": true,
   "limite": "A-Za-z0-9",
   "sep": "\\s*",
@@ -7,7 +7,10 @@
   "teclas": {"回车": "RETURN", "Enter": "RETURN", "空格": "SPACE", "Space": "SPACE", "Tab": "TAB", "制表": "TAB", "Esc": "ESCAPE", "Escape": "ESCAPE",
              "Home": "HOME", "End": "END", "退格": "BACKSPACE", "Backspace": "BACKSPACE", "Delete": "DELETE", "Del": "DELETE",
              "上翻页": "PAGEUP", "下翻页": "PAGEDOWN", "Page Up": "PAGEUP", "Page Down": "PAGEDOWN", "PgUp": "PAGEUP", "PgDn": "PAGEDOWN",
-             "Ctrl": "LCTRL", "Control": "LCTRL", "逗号": "COMMA"},
+             "Ctrl": "LCTRL", "Control": "LCTRL", "逗号": "COMMA", "逗号键": "COMMA", "comma": "COMMA",
+             "回车键": "RETURN", "空格键": "SPACE", "Spacebar": "SPACE", "制表键": "TAB",
+             "退格键": "BACKSPACE", "删除键": "DELETE", "上翻页键": "PAGEUP", "PageUp": "PAGEUP",
+             "下翻页键": "PAGEDOWN", "PageDown": "PAGEDOWN"},
   "no_sueltas": ["空格", "逗号", "制表"],
   "modificadores": {"Shift": "S", "Ctrl": "C", "Control": "C", "Alt": "A"},
   "union": "\\s*\\+\\s*|\\s+",

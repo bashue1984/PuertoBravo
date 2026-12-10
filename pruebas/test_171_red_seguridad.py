@@ -91,7 +91,7 @@ def test_si_un_archivo_esta_en_uso_el_registro_dice_cual_y_el_juego_lo_cuenta(tm
     k = ctypes.windll.kernel32
     k.CreateFileW.restype = ctypes.c_void_p
     k.CloseHandle.argtypes = [ctypes.c_void_p]
-    asa = k.CreateFileW(editor, 0x80000000, 0, None, 3, 0, None)          # abierto sin compartir: como un programa en marcha
+    asa = k.CreateFileW(editor, 0x80000000, 1, None, 3, 0, None)          # como un programa en marcha: se puede leer (copia de seguridad), no sustituir
     assert asa not in (None, ctypes.c_void_p(-1).value)
     try:
         assert A.programas_abiertos(programa, tareas=set()) == ["el editor de mods"]      # y el juego lo ve antes de cerrar

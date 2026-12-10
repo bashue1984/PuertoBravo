@@ -8,6 +8,7 @@ los mismos textos: casi todo lo que el español dice con botones también se dic
 cambia donde el español no cambia nada.
 """
 import json
+import zlib
 import os
 import re
 import subprocess
@@ -106,9 +107,10 @@ _PISTA = re.compile(r"\b(?:Intro|Espacio|Escape|Tabulador|[Ff]lechas?|[Tt]ecla|[
 
 
 def _muestra_actual():
-    """Los textos del catálogo que pueden nombrar una tecla, uno de cada dos (para que la prueba vaya rápida)."""
+    """Los textos del catálogo que pueden nombrar una tecla, la mitad (para que la prueba vaya rápida). La mitad se elige por
+    el propio texto y no por su puesto en el catálogo: así la muestra no cambia entera cada vez que entran textos nuevos."""
     claves = json.load(open(os.path.join(RAIZ, "data", "idiomas", "en", "textos.json"), encoding="utf-8"))["textos"]
-    return [k for k in claves if _PISTA.search(k)][::2]
+    return [k for k in claves if _PISTA.search(k) and zlib.crc32(k.encode("utf-8")) % 2 == 0]
 
 
 def _muestra():

@@ -1,5 +1,6 @@
 """Segunda ampliación: habilidades, logros, eventos callejeros, encargos repetibles y noticias."""
 from .i18n import tr
+from . import presente_pausa
 import math
 import random
 
@@ -141,6 +142,8 @@ LOGROS = [
     ("de_sol_a_sol", tr("De sol a sol"), tr("Cumple un turno entero en la mina, un jornal en el campo, vende una cosecha de tu parcela y haz una travesía de marinero o de patrón."),
      lambda p: p.j.stats.get("mina_turnos", 0) >= 1 and p.j.stats.get("jornales_campo", 0) >= 1 and p.j.stats.get("cosecha_vendida", 0) > 0
      and (p.j.stats.get("travesias_marinero", 0) + p.j.stats.get("travesias_patron", 0)) >= 1),
+    ("esquiva_numero", tr("Su número"), tr("Consigue que te dé su número quien no se lo da a nadie."), lambda p: p.j.stats.get("esquiva_numero", 0) >= 1),
+    ("esquiva_boda", tr("Lo imposible"), tr("Cásate con quien no se deja conquistar."), lambda p: p.j.stats.get("esquiva_boda", 0) >= 1),
 ]
 
 
@@ -175,12 +178,13 @@ class Extras2:
 
     def ganar_xp(self, hab, n):
         antes = self.nivel(hab)
-        n *= 1.0 + 0.25 * sum(1 for k in ("mod_enemigos", "mod_policia", "mod_dinero") if self.cfg[k])      # jugar más difícil enseña más deprisa
+        n *= (1.0 + 0.25 * sum(1 for k in ("mod_enemigos", "mod_policia", "mod_dinero") if self.cfg[k])) * self.sis.habilidades.ritmo()      # y el ritmo de Opciones (1.8.5)
         self.j.hab[hab] = self.j.hab.get(hab, 0.0) + n
         ahora = self.nivel(hab)
         if ahora > antes:
             self.son("nivel", cat="interfaz")
             self.decir(tr('Tu habilidad de {lower} sube al nivel {ahora}.').format(lower=(HABILIDADES[hab][0].lower()), ahora=(ahora)))
+            self.sis.habilidades.al_subir(hab, antes, ahora)        # el talento que toca (habilidades_mas.py)
 
     # ------------------------------------------------------------------- logros
     def comprobar_logros(self):
@@ -195,8 +199,7 @@ class Extras2:
                 ok = False
             if ok:
                 self.j.logros.append(ident)
-                self.son("logro", cat="interfaz")
-                self.decir(tr('Logro conseguido: {nombre}. {desc}').format(nombre=(nombre), desc=(desc)))
+                self.sis.avisos.sonar_y_decir("logro", tr('Logro conseguido: {nombre}. {desc}').format(nombre=(nombre), desc=(desc)))      # primero el sonido (avisos_juego.py)
 
     # -------------------------------------------------------- actualización
     def actualizar_extras(self, dt):
@@ -209,8 +212,8 @@ class Extras2:
 
     # ----------------------------------------------------------------- noticias
     def _noticias(self, dt):
-        if not self.j.veh or self.app.radio.id_actual() != "noticias":
-            return
+        if not self.j.veh or self.app.radio.id_actual() != "noticias" or presente_pausa.pausado(self):
+            return                                               # en otra época, ni una noticia de hoy (foro 965)
         self.t_noticia -= dt
         if self.t_noticia > 0:
             return
@@ -359,6 +362,7 @@ class Extras2:
             self.empezar_acoso(s)
             return
         self.son(s.get("sonido") or "evento", cat="interfaz")
+        self.parar_paseo(tr("Dejas de caminar solo: pasa algo cerca."))      # no sigues de largo (foro 1023)
         lo, hi = _rango(s.get("premio"), 150, 400)
         aviso = str(s.get("aviso") or s.get("nombre") or "")
         if tipo == "objeto":

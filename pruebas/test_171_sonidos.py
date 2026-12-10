@@ -11,6 +11,7 @@ import pytest
 
 from juego import audio, ayuda, catalogo_sonidos as cat, config, menus_juego, packs, rutas, sintesis
 from juego.menus import EntradaTexto, Menu, Opcion
+from ayudas.menus import cambiar_opciones, textos_del_menu
 
 SERIE = os.path.join(rutas.PACKS, rutas.POR_DEFECTO)
 # sonidos de la 1.7.1 que en los packs son grabaciones, y los que se quedan a propósito con el sonido del juego
@@ -546,13 +547,13 @@ def test_cambiados_y_restablecer_uno_un_grupo_o_todos(robot):
         robot.tecla(pygame.K_ESCAPE)
         assert app.pila[-1] is principal and app.cfg["vol_sonidos"] == {"claxon": 1.2, "sirena": 0.8, "esposas": 0.8}
         textos = [o.texto for o in principal.opciones]
-        assert "Sonidos cambiados: 3" in textos and "Vehículos y conducción: 33 sonidos, cambiados: 1" in textos and "Policía y emergencias: 34 sonidos, cambiados: 2" in textos
-        assert "Ambientes y clima: 42 sonidos" in textos and "Restablecer todos. Tienes 3 sonidos ajustados" in textos
+        assert "Sonidos cambiados: 3" in textos and "Vehículos y conducción: 33 sonidos, cambiados: 1" in textos and "Policía y emergencias: 37 sonidos, cambiados: 2" in textos
+        assert "Ambientes y clima: 43 sonidos" in textos and "Restablecer todos. Tienes 3 sonidos ajustados" in textos
         # restablecer un grupo entero no toca los demás
         _ir(app, "Policía y emergencias")
         robot.tecla(pygame.K_RETURN)
         m = app.pila[-1]
-        assert app.voz.registro[-1].startswith("Policía y emergencias, 34 sonidos, cambiados: 2.")
+        assert app.voz.registro[-1].startswith("Policía y emergencias, 37 sonidos, cambiados: 2.")
         m.i = len(m.opciones) - 2
         robot.tecla(pygame.K_RETURN)
         assert app.cfg["vol_sonidos"] == {"claxon": 1.2} and igual("sirena", 1.0) and igual("esposas", 1.0) and igual("claxon", 1.2)
@@ -613,7 +614,7 @@ def test_una_configuracion_antigua_conserva_sus_volumenes(app, tmp_path):
         textos = [o.texto for o in principal.opciones]
         assert "Sonidos cambiados: 6" in textos
         for linea in ("Vehículos y conducción: 33 sonidos, cambiados: 1", "Sonidos de los lugares: 40 sonidos, cambiados: 1", "Menús, móvil y avisos del juego: 33 sonidos, cambiados: 2",
-                      "Misiones, trabajo, reputación y ánimo: 21 sonidos, cambiados: 1", "Ambientes y clima: 42 sonidos, cambiados: 1"):
+                      "Misiones, trabajo, reputación y ánimo: 21 sonidos, cambiados: 1", "Ambientes y clima: 43 sonidos, cambiados: 1"):
             assert linea in textos, linea
         _ir(app, "Sonidos de los lugares")
         principal.opciones[principal.i].accion()
@@ -631,7 +632,7 @@ def test_una_configuracion_antigua_conserva_sus_volumenes(app, tmp_path):
         app.recargar_sonidos()
 
 
-def test_ningun_sonido_queda_fuera_de_los_volumenes_de_opciones(app):
+def test_ningun_sonido_queda_fuera_de_los_volumenes_de_opciones(app, robot):
     """Todo lo que suena pasa por una de las cuatro clases de volumen del mezclador, cada una con su control en Opciones
     (además del volumen general y del de las señales de ayuda), y no hay en el código ninguna clase que no exista."""
     clases = {"efectos", "ambiente", "musica", "interfaz"}
@@ -647,10 +648,8 @@ def test_ningun_sonido_queda_fuera_de_los_volumenes_de_opciones(app):
                 usadas |= set(re.findall(r'\bcat="([^"]*)"', fh.read()))
     assert usadas and usadas <= clases, usadas - clases
     # y Opciones, Sonido y música, tiene un control para cada una
-    fuente = open(menus_juego.__file__, encoding="utf-8").read()
-    for clave in ("vol_maestro", "vol_efectos", "vol_ambiente", "vol_musica", "vol_interfaz", "vol_senales"):
-        assert f'vol("{clave}"' in fuente, clave
-    assert "Ajustar el volumen de cada sonido" in fuente
+    cambiar_opciones(robot, ("vol_maestro", "vol_efectos", "vol_ambiente", "vol_musica", "vol_interfaz", "vol_senales"))
+    assert "Ajustar el volumen de cada sonido" in textos_del_menu(robot)
     # un sonido ajustado por el jugador cambia de verdad, también uno de los nuevos
     antes = packs.nivel(app.mez.sonidos["timbre"])
     packs.ajustar(app.mez, app.cfg, "timbre", -1)

@@ -12,6 +12,14 @@ import random
 import pygame
 
 from .entidades import Persona
+from . import gente
+from . import trucos_juegos
+from . import registro
+from . import loteria
+from . import epocas
+from . import estadio
+from . import museos
+from . import menus_museo
 
 # ============================================================ mejoras de vehículos
 # Lo que puede hacer una mejora, y cuánto da cada nivel de serie, en tanto por ciento. Cada mejora de los datos dice cuál
@@ -32,6 +40,7 @@ EFECTOS = {
     "antibalas": 100.0,    # neumáticos a prueba de balas: los disparos no te revientan una rueda
     "detector": 50.0,      # detector de radares: avisa de la policía cerca; cada nivel alarga el alcance
     "oculto": 30.0,        # compartimento oculto: lo que llevas puede pasar un cacheo; cada nivel, más difícil de encontrar
+    "tintados": 0.0,       # lunas tintadas: con las ventanillas subidas no se te ve la cara (ventanillas.py, 1.8.5, foro 976)
     # contra el robo del vehículo aparcado (1.8.4, foro): lo que hace cada una está en robo_vehiculos.py
     "alarma": 0.0,         # el ladrón suele salir corriendo; con el segundo nivel, te avisa al móvil
     "inmovilizador": 0.0,  # casi nunca consiguen arrancarlo
@@ -280,7 +289,6 @@ def reclutar(p):
     p.bp_invertir(precio)
     j.banda += 1
     if not j.banda_nombre:
-        from . import gente
         j.banda_nombre = random.choice(gente.lista("bandas_propias"))
     nuevo = p.banda_alta()
     p.bp_al_crecer()
@@ -316,7 +324,7 @@ def llamar(p):
         a = p.crear_aliado()
         a.nombre = tr('{n}, de {v}').format(n=(f['n']), v=(j.banda_nombre or tr('tu banda')))
         a.salud = 95.0
-        a.arma = random.choice(["pistola", "pistola", "bate", "navaja"])
+        a.arma = p.sis.arsenal.arma_de(f) or random.choice(["pistola", "pistola", "bate", "navaja"])      # la suya del armero (arsenal_banda.py, 1.8.5)
         a.de_banda = True
         a.bid = f["id"]
     p.banda_ligar()                                              # cada uno es alguien de tu gente, con su nombre
@@ -365,7 +373,6 @@ def menu_banda(p, Menu, Opcion, EntradaTexto):
     j = p.j
 
     def apodar():
-        from . import gente, registro
 
         def hecho(t):
             t = " ".join(t.split())[:30]
@@ -412,6 +419,7 @@ def menu_banda(p, Menu, Opcion, EntradaTexto):
         Opcion(lambda: p.banda_paga_txt(), lambda: app.decir(p.banda_cambiar_paga(), True),
                ayuda=tr("Intro cambia entre baja, normal y alta. Con la baja ahorras, pero se te van enfriando; con la alta, cada día te son algo más leales. "
                      "Si un día no te llega para pagar, el menos leal se va y los demás se enfadan. Alguien muy poco leal puede traicionarte.")),
+        *p.sis.arsenal.opciones_banda(Opcion),                    # el armero de la banda (arsenal_banda.py, 1.8.5)
         Opcion(tr("Mandarlos a casa"), hacer(despedir), ayuda=tr("Los que van contigo se dispersan. Siguen en tu banda y cobrando, y vuelven cuando los llames.")),
         Opcion(tr("Cambiar el nombre de la banda"), nombrar, ayuda=tr("Escribes el nombre nuevo, de hasta treinta letras. Es como te llaman en la calle.")),
         Opcion(lambda: tr('Tu alias en la calle: {v}').format(v=(j.alias or tr('ninguno, te llaman por tu nombre'))), apodar,
@@ -523,7 +531,7 @@ class Interior:
 
     def ayuda(self):
         return tr("Estás dentro de tu casa. Flechas izquierda y derecha para ir de una habitación a otra, Intro para usar la habitación en la que estás y Escape para salir. "
-                  "Sin salir, la M abre el móvil, Mayúsculas M el portátil, la V dice cómo estás y la T la hora.")
+                  "Sin salir, la M abre el móvil, Mayúsculas M el portátil, la V dice cómo estás y la T la hora. Re Pág y Av Pág repasan los mensajes, como fuera.")
 
     def __init__(self, p, lugar, acciones):
         self.p, self.app, self.l, self.acciones = p, p.app, lugar, acciones
@@ -570,6 +578,14 @@ class Interior:
             self.app.cerrar(self)
         elif k == pygame.K_F1:
             self.app.decir(self.ayuda(), True)
+        elif k in (pygame.K_PAGEUP, pygame.K_PAGEDOWN):          # el historial de mensajes, como fuera (foro 983)
+            mod = getattr(ev, "mod", 0)
+            if mod & pygame.KMOD_CTRL:
+                self.app.voz.repasar_extremo(k == pygame.K_PAGEDOWN)
+            elif mod & pygame.KMOD_SHIFT:
+                self.app.voz.repasar_mensajes(-1 if k == pygame.K_PAGEUP else 1)
+            else:
+                self.app.voz.repasar(-1 if k == pygame.K_PAGEUP else 1)
         elif k == pygame.K_m and getattr(ev, "mod", 0) & pygame.KMOD_SHIFT:      # el portátil, enchufado en casa (portatil.py, 1.8.4)
             __import__("juego.portatil", fromlist=["x"]).abrir(self.p, casa=self.l)
         elif k == pygame.K_m:                           # sin salir de casa: el móvil, cómo estás y la hora (issue 29)
@@ -766,7 +782,6 @@ def tablon_policia(p):
 
 def tablon_premios(p):
     """El tablón de la administración de lotería: los números que han salido de verdad en los últimos sorteos, y el bote."""
-    from . import loteria
     ult = loteria.ultimo_celebrado(p)
     salidos = [tr('{v}, el {cifras}').format(v=(tr('hoy') if d == p.dia else tr('ayer') if d == p.dia - 1 else tr('hace ') + str(p.dia - d) + tr(' días')), cifras=(loteria.cifras(loteria.premiado(p, d))))
                for d in range(ult, max(0, ult - 3), -1)]
@@ -807,7 +822,8 @@ class Local(Interior):
         aqui = tr("te acercas a hablar") if isinstance(que, tuple) else QUE_HACE.get(que, tr("te lo describe"))
         atiende = next((n for n, _, q in self.habitaciones if q == "mostrador"), None)
         return (tr('Estás recorriendo {nombre} por dentro. Flechas izquierda y derecha para ir de un sitio a otro, Intro para usar el sitio donde estás y Escape para volver al menú del lugar. Ahora estás en {nombre2}: con Intro, {aqui}.').format(nombre=(self.l.nombre), nombre2=(nombre), aqui=(aqui))
-                + (tr(' Para comprar, pedir o que te atiendan, ve a {atiende} y pulsa Intro, o sal con Escape: las opciones están en el menú del lugar.').format(atiende=(atiende)) if atiende and que != "mostrador" else ""))
+                + (tr(' Para comprar, pedir o que te atiendan, ve a {atiende} y pulsa Intro, o sal con Escape: las opciones están en el menú del lugar.').format(atiende=(atiende)) if atiende and que != "mostrador" else "")
+                + tr(" Re Pág y Av Pág repasan los mensajes, como fuera."))
 
     def al_entrar(self):
         self.app.mez.entorno = "nave" if self.l.tipo in ("taller", "desguace", "concesionario", "nautica", "gimnasio") else "interior"
@@ -905,7 +921,6 @@ def _nombre_barrio(p, ident):
 def sucesos_territorio(p, azar=None):
     """Cada medianoche: se cumplen los plazos pendientes y, a veces, pasa algo nuevo."""
     import random
-    from . import gente
     BANDAS = gente.nombres_bandas()
     azar = azar or random
     j = p.j
@@ -950,7 +965,6 @@ def sucesos_territorio(p, azar=None):
     if tipo == "ataque" and hasattr(p, "en_tregua") and p.en_tregua(banda):
         return                                                    # tienes una tregua con esa banda: la respeta mientras dure
     if tipo == "ataque":
-        from . import epocas                                     # cada banda ataca los barrios de su época: las de hoy no van a 1929 (1.8.4)
         suyos = [x for x in j.territorios if epocas.epoca_barrio(p, x) == gente.epoca_banda(banda)]
         if not suyos:
             return
@@ -1291,7 +1305,6 @@ def visita_con_acompanante(p, lugar):
         act = next((x for x in p.dato_adulto("actividades") if x["id"] == a["plan"]), None)
         pers = p.persona_social(a["pid"])
         if act is not None and pers is not None and encuentros.sirve(lugar, act):
-            from . import estadio
             if estadio.es_plan(act) and estadio.activo(p):     # ir al fútbol: el partido de casa juntos (menus_estadio.py)
                 def confirmar_futbol():
                     a["plan"] = None
@@ -1301,14 +1314,12 @@ def visita_con_acompanante(p, lugar):
                 from . import menus_estadio
                 if menus_estadio.cita(p, pers, act, lugar, al_confirmar=confirmar_futbol):
                     return
-            from . import museos
             if museos.es_museo(p, lugar):                       # en un museo, la cita es la visita juntos (menus_museo.py)
                 def confirmar_museo():
                     a["plan"] = None
                     a["sitios"].append(lugar.id)
                     a["hasta"] += int(act.get("horas", 0)) * 60
                     a["puntos"] += 2
-                from . import menus_museo
                 if menus_museo.cita(p, pers, act, lugar, al_confirmar=confirmar_museo):
                     return
             if p.cfg["citas_interactivas"] and not p.en_servidor:
@@ -1372,7 +1383,6 @@ def siete_y_media(p, Menu, Opcion, azar=None):
         if est["fin"]:
             return
         est["fin"] = True
-        from . import trucos_juegos
         practica = trucos_juegos.resultado(p, "siete_y_media", gano > 0, est["apuesta"])
         if practica:
             texto = practica
@@ -1430,7 +1440,6 @@ def siete_y_media(p, Menu, Opcion, azar=None):
                        ayuda=tr("Te dan otra carta y se suma a lo que llevas. Las figuras valen medio punto. Si pasas de siete y media, pierdes la apuesta.")),
                 Opcion(tr("Plantarte"), plantarse, ayuda=tr("Te quedas con lo que llevas y juega la banca. Si se pasa, ganas; si te iguala o te supera, gana ella."))]
     m = Menu(app, lambda: tr('Siete y media. Tienes {dinero} euros').format(dinero=(j.dinero)), ops, intro=tr("Baraja española. Elige cuánto apuestas"))
-    from . import trucos_juegos
     m.al_cerrar = lambda: trucos_juegos.abandono_menu(p, "siete_y_media", lambda: est.update(fin=True), lambda: not est["fin"], lambda: est["apuesta"])
     app.abrir(m)
     return m, est

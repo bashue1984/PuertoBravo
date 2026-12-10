@@ -70,7 +70,7 @@ def test_tienda_callbacks_guardado_almacen_y_mochila_revalidan_red_mision(robot,
     _elegir(robot,"Guardar la partida")
     ranura = p.app.pila[-1].opciones[0].accion
     escritos = []
-    monkeypatch.setattr("juego.menus_juego.escribir_ranura", lambda *a: escritos.append(a) or True)
+    monkeypatch.setattr("juego.menus_partidas.escribir_ranura", lambda *a: escritos.append(a) or True)
     p.mision = {"id":"ocupada"}
     ranura()
     assert not escritos

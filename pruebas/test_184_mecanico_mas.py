@@ -504,16 +504,14 @@ def test_chapuza_bien_da_prestigio_y_mal_se_sabe(robot):
         e["actual"] = dict(t.oferta, tipo="chapuza")
         t.entregados = 1
         t.ultimo_contento = bien
-        ciudadania = p.j.ciudadania if hasattr(p.j, "ciudadania") else None
         dinero = p.j.dinero
         texto = MM.terminar_aparte(p, t)
         if bien:
             assert e["fama"] > fama and p.j.dinero - dinero == 20 and e["chapuzas"] == 1
             assert "Anselmo" in texto
         else:
-            assert e["fama"] < fama + MM.AJ("fama_bien") and "barrio" in texto
+            assert e["fama"] < fama + MM.AJ("fama_bien") and any(f.replace("{vecino}", "Anselmo") in texto for f in MM.AJ.lista("frases_chapuza_se_sabe")), texto
             assert p.j.dinero - dinero == int(20 * MM.AJ("mal_pct") / 100.0)
-        del ciudadania
 
 
 def test_llamadas_y_chapuzas_llegan_solas_segun_la_opcion(robot, monkeypatch):
@@ -554,11 +552,10 @@ def test_el_movil_tiene_la_seccion(robot):
 def test_una_partida_sin_lo_nuevo_carga_y_se_pone_al_dia(robot):
     p = _partida(robot)
     p.tal().pop("mas", None)
-    d = p.a_dict() if hasattr(p, "a_dict") else None
+    d = p.a_dict()
     e = MM.estado(p)
     assert e["caja"] == {} and e["ofertas"] == [] and e["actual"] is None and e["fama"] == 50.0
     MM.actualizar(p, 0.1)
-    if d is not None:
-        d["jugador"].get("talleres", {}).pop("mas", None)
-        p.cargar_dict(d)
-        assert MM.estado(p)["caja"] == {}
+    d["jugador"]["talleres"].pop("mas", None)
+    p.cargar_dict(d)
+    assert MM.estado(p)["caja"] == {}

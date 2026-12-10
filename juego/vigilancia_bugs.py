@@ -10,6 +10,11 @@ from . import defensa_propia as D, equipo_especial as E, necesidades_npc as N
 from . import trucos_armas as A
 from .entidades import Persona, Vehiculo
 from .i18n import tr
+from . import justicia_npc as J
+from . import misiones_seguimiento as S
+from . import trucos_policia as P
+from . import trucos_robo as T
+from . import vehiculos_delincuentes as V
 
 MAX_DISPOSITIVOS = 128
 MAX_NPC = 32
@@ -77,7 +82,6 @@ def _valido(p, o):
         return N.humano(o) and any(o is q for q in N.actores(p)) and not N.oculto(p, o)
     if isinstance(o, Vehiculo):
         return (o in p.vehiculos and all(getattr(o, k, None) is None for k in ('po_id', 'sv_id', 'id_red')))
-    from . import misiones_seguimiento as S
     return S.valido(p, o) or any(o is l for l in _lugares(p))
 
 
@@ -88,7 +92,6 @@ def _clave(p, o):
         return 'persona', _token(o)
     if isinstance(o, Vehiculo):
         return 'vehiculo', _token(o)
-    from . import misiones_seguimiento as S
     if isinstance(o, S.Objetivo):
         return 'seguimiento', o.movil['seguimiento_id']
     return 'edificio', str(o.id)
@@ -156,7 +159,6 @@ def resolver(p, ident):
     if tipo == 'vehiculo':
         return next((v for v in p.vehiculos if E.estado(v).get('bug_portador') == target and _valido(p, v)), None)
     if tipo == 'seguimiento':
-        from . import misiones_seguimiento as S
         o = S.objetivo(p)
         return o if o and o.movil['seguimiento_id'] == target else None
     if r.get('escena') != _escena(p):
@@ -262,7 +264,6 @@ def contramedida(p, ident, modo):
 def _servicio(p, q):
     if isinstance(q, Persona):
         if q.tipo == 'policia':
-            from . import trucos_policia as P
             return 'npc' if P.rebelde(p, q) else 'policia'
         return {'medico': 'medico', 'sanitario': 'medico', 'bombero': 'bomberos'}.get(q.tipo, 'npc')
     modelo = q.modelo
@@ -281,7 +282,6 @@ def _despierto(p, q):
         return False
     if isinstance(q, Vehiculo):
         return q is not p.j.veh and bool(q.ocupado or getattr(q, 'pasajeros', ())) and not E.electronica(p, q)
-    from . import justicia_npc as J
     return not J.sometido(p, q)
 
 
@@ -296,7 +296,6 @@ def plantar_npc(p, autor, o):
 
 
 def _buscado(p, o):
-    from . import justicia_npc as J
     return p.j.estrellas > 0 if o is p.j else J.nivel(p, o) > 0
 
 
@@ -421,7 +420,6 @@ def _premiar(p, q, caso, falso=False):
     d['rango'] = min(len(RANGOS)-1, d['progreso']//4)
     premio = (200 if falso else 100) + (250 if d['rango'] > previo else 0)
     if isinstance(q, Persona):
-        from . import trucos_robo as T
         bolsillo = T._bolsillo(p, q)
         bolsillo['dinero'] = T._entero(bolsillo.get('dinero')) + premio
         q.dinero = bolsillo['dinero']
@@ -456,7 +454,6 @@ def _rechazar(p, q, r):
     owner = _token(q)
     if owner in r.get('rechazado_por', ()):
         return True
-    from . import justicia_npc as J
     objetivo = _resolver_identidad(p, i.get('sujeto'))
     visto = (objetivo is not None
              and math.dist(A.posicion(p, q), A.posicion(p, objetivo)) <= 35.
@@ -502,7 +499,6 @@ def _indicios(p, r, objetivo):
 
 
 def _comprobar_real(p, q, r):
-    from . import justicia_npc as J
     i = r.get('informe') or {}
     target = i.get('objetivo')
     if i.get('falso') or i.get('tipo') != 'persona' or not target:
@@ -556,7 +552,6 @@ def mando_vehiculo(p, v, dt):
         if p._obstaculo(v, 11):
             return 0., p._decidir_trafico
         from types import SimpleNamespace
-        from . import vehiculos_delincuentes as V
         return V.seguir(p, v, SimpleNamespace(x=x, y=y, alt=0., muerto=False), dt,
                        distancia_parar=6. if i.get('falso') else 18.)
     return None

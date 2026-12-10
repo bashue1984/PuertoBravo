@@ -23,6 +23,7 @@ from juego.entidades import Persona
 from juego.menus import Menu
 
 from pruebas.test_171_tanda5 import _a, _agente, _aviso, _empezar, _hasta, _persona, _solo_avisos, _texto, _todo
+from ayudas.menus import cambiar_opcion, cambiar_opciones
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -186,10 +187,28 @@ def test_mientras_carga_no_se_recuerda_que_no_hay_nadie(local):
     assert ia._buscar_local() == ia.base_propia()         # al tercer intento ya contesta
 
 
-def test_el_menu_prueba_en_una_pantalla_de_espera():
-    fuente = open(os.path.join(RAIZ, "juego", "menus_charla.py"), encoding="utf-8").read()
-    trozo = fuente[fuente.index("    def probar():"):fuente.index("    def cual():")]
-    assert "Tarea(" in trozo and "progreso=progreso" in trozo and "cancelado=lambda: tarea.cancelada" in trozo
+def test_el_menu_prueba_en_una_pantalla_de_espera(robot, monkeypatch):
+    """«Probar ahora» abre una pantalla de espera que va diciendo cómo va y se puede cancelar; el servicio se sustituye."""
+    from juego import menus_charla
+    from juego.menus_actualizar import Tarea
+    from ayudas.menus import elegir
+    cancelada = []
+
+    def probar(cfg, progreso, cancelado):
+        progreso("Arrancando el modelo")
+        cancelada.append(cancelado())
+        return "Funciona: contesta la prueba."
+    monkeypatch.setattr(ia, "disponible", lambda cfg: True)
+    monkeypatch.setattr(ia, "probar", probar)
+    menus_charla.opciones_ia(robot.app)
+    elegir(robot, "Probar ahora")
+    assert isinstance(robot.app.pila[-1], Tarea)
+    for _ in range(300):
+        robot.frames(1)
+        if not any(isinstance(x, Tarea) for x in robot.app.pila):
+            break
+    assert cancelada == [False]
+    assert "Arrancando el modelo" in robot.dicho() and "Funciona: contesta la prueba." in robot.dicho()
 
 
 # ====================================================================== 2. el editor de vehículos
@@ -230,7 +249,7 @@ def test_se_borran_los_obsoletos_y_nunca_lo_del_jugador(tmp_path):
     assert "data\\docs\\novedades_pt.html" not in A.obsoletos_a_borrar(str(prog))
 
 
-def test_el_instalador_borra_los_obsoletos_y_se_llama_al_arrancar(tmp_path):
+def test_el_instalador_borra_los_obsoletos_y_se_llama_al_arrancar(tmp_path, app, monkeypatch):
     from herramientas import preparar_carpeta_servidor as PCS
     assert {f"servidor/{n}" for n in PCS.VIEJO} <= set(A.OBSOLETOS)
     nueva = tmp_path / "act" / "nueva"
@@ -239,8 +258,22 @@ def test_el_instalador_borra_los_obsoletos_y_se_llama_al_arrancar(tmp_path):
     assert "PASO borrar_obsoletos" in bat
     assert 'if exist "%APP%\\data\\docs\\crear_mods.html\\" (rmdir /s /q "%APP%\\data\\docs\\crear_mods.html") else if exist "%APP%\\data\\docs\\crear_mods.html" del /f /q' in bat
     assert bat.index("PASO borrar_obsoletos") > bat.index("copiar_datos")
-    fuente = open(os.path.join(RAIZ, "juego", "menus_actualizar.py"), encoding="utf-8").read()
-    assert "A.borrar_obsoletos()" in fuente
+    # la primera vez que arranca la versión nueva, el juego compilado borra lo obsoleto él mismo
+    import sys
+    from juego import menus_actualizar as MA
+    llamadas = []
+    for nombre in ("limpiar", "limpiar_registro_instalador"):
+        monkeypatch.setattr(A, nombre, lambda *a, **k: None)
+    monkeypatch.setattr(A, "leer_registro_instalador", lambda *a, **k: {})
+    monkeypatch.setattr(A, "borrar_obsoletos", lambda *a, **k: llamadas.append("borrar"))
+    monkeypatch.setattr(sys, "argv", [sys.argv[0], A.ARG_TRAS_ACTUALIZAR])
+    app.cfg["act_auto"] = app.cfg["comp_auto"] = False
+    monkeypatch.setattr(A, "puede_instalar", lambda: False)          # sin compilar (jugando desde el código), no se toca nada
+    MA.al_arrancar(app)
+    assert llamadas == []
+    monkeypatch.setattr(A, "puede_instalar", lambda: True)
+    MA.al_arrancar(app)
+    assert llamadas == ["borrar"]
 
 
 # ====================================================================== 4. el conductor que huye a pie
@@ -346,14 +379,12 @@ def test_los_apercibimientos_caducan(robot, datos_de_serie):
     assert pol["apercibimientos"] == 2
 
 
-def test_opciones_de_la_policia_y_su_menu():
+def test_opciones_de_la_policia_y_su_menu(robot):
     assert config.OPCIONES["policia_tope"] == ["expulsion", "suspension", "curso"]
     assert config.POR_DEFECTO["policia_suspension_dias"] in config.OPCIONES["policia_suspension_dias"]
     assert config.OPCIONES["policia_caducan"] == ["nunca", "lento", "normal", "rapido"] and config.POR_DEFECTO["policia_caducan"] == "normal"
     assert {"policia_tope", "policia_suspension_dias", "policia_caducan"} <= set(opciones_dep.FOTO)
-    fuente = open(os.path.join(RAIZ, "juego", "menus_juego.py"), encoding="utf-8").read()
-    for k in ("policia_tope", "policia_suspension_dias", "policia_caducan", "musica_igualar"):
-        assert f'lista_p("{k}"' in fuente, k
+    cambiar_opciones(robot, ("policia_tope", "policia_suspension_dias", "policia_caducan", "musica_igualar"), con={"oficio_policia": True})
     d = M._leer_json(rutas.data("datos", "vida.json"))["policia_oficio"][0]
     for k in ("huida_perder_metros", "alcance_metros", "curso_reciclaje_horas", "caduca_servicios_normal", "caduca_dias_lento", "frases_alcanzado",
               "frases_reducido", "frases_suspension", "frases_curso_pendiente", "frases_suspendido", "frases_falta_curso", "frases_curso_hecho", "frases_caduca"):
@@ -370,12 +401,14 @@ def test_la_heladeria_da_la_furgoneta_y_se_vende_de_principio_a_fin(robot, datos
     p = _empezar(robot)
     l = p.lugares["heladeria"]
     assert l.get("vehiculo") == "heladero"
-    from juego.menus import Opcion
-    ops = p.opciones_vehiculo_oficio(l, Opcion, lambda: None)
-    assert [_texto(o) for o in ops] == ["Coger la furgoneta de los helados y empezar a vender"]
+    # el menú de la heladería la ofrece: se elige como lo haría el jugador, en la puerta
+    from juego import menus_juego
+    from ayudas.menus import elegir
     _a(p, l)
     dinero = p.j.dinero
-    ops[0].accion()
+    menus_juego.lugar(p, l)
+    elegir(robot, "Coger la furgoneta de los helados y empezar a vender")
+    assert robot.app.pila[-1] is p                           # el menú se cierra
     v = p.j.veh
     assert v is not None and v.modelo["id"] == "heladero" and p.trabajo and p.trabajo["tipo"] == "helados"
     assert not p.j.estrellas                                 # te la prestan: no es robarla
@@ -388,9 +421,6 @@ def test_la_heladeria_da_la_furgoneta_y_se_vende_de_principio_a_fin(robot, datos
         n = p.trabajo["n"]
         assert _hasta(robot, lambda: p.trabajo["n"] != n, 5), robot.dicho()
     assert p.j.dinero > dinero
-    # el menú de la heladería la ofrece
-    fuente = open(os.path.join(RAIZ, "juego", "menus_juego.py"), encoding="utf-8").read()
-    assert "p.opciones_vehiculo_oficio(l, Opcion" in fuente
     sl = M._leer_json(rutas.data("datos", "mapas", "san_lucero.json"))
     assert any(x.get("vehiculo") == "heladero" and x.get("vehiculo_texto") for x in sl["lugares"])
     from editor import esquema
@@ -416,9 +446,15 @@ def test_los_aliados_no_disparan_a_los_rivales_de_deporte(robot):
     assert not F.vale_como_blanco(p, aliado, rival, 60)
     p.mision = None
     assert F.vale_como_blanco(p, aliado, rival, 60)
-    # el perro tampoco le gruñe
-    fuente = open(os.path.join(RAIZ, "juego", "extras3.py"), encoding="utf-8").read()
-    assert "es_deporte" in fuente
+    # el perro tampoco le gruñe al rival de deporte; a uno de verdad, sí
+    p.j.perro = "Canela"
+    p.crear_perro()
+    rival.tipo, rival.deportivo = "civil", True
+    robot.frames(40)
+    assert "Canela gruñe" not in robot.dicho()
+    rival.deportivo = False
+    robot.frames(40)
+    assert "Canela gruñe" in robot.dicho()
 
 
 # ====================================================================== 8. la ambulancia del móvil
@@ -454,8 +490,15 @@ def test_el_aseo_no_se_anuncia_como_comida(robot):
     assert C.uso_txt(comida) == "para comer tal cual" and C.verbo_txt(comida) == "comer"
     bebida = next(x for x in prods.values() if x.get("bebida") and C.comestible(x))
     assert C.verbo_txt(bebida) == "beber"
-    fuente = open(os.path.join(RAIZ, "juego", "menus_cocina.py"), encoding="utf-8").read()
-    assert "C.uso_txt(" in fuente and "C.verbo_txt(" in fuente
+    # y lo dice el menú de lo que llevas encima: el desodorante se usa, la comida se come
+    from juego import menus_cocina
+    p.j.encima = []
+    p._meter(p.j.encima, p._lote_de(deso, 1))
+    p._meter(p.j.encima, p._lote_de(comida, 1))
+    menus_cocina.menu_encima(p)
+    textos = [o.texto for o in robot.app.pila[-1].opciones]
+    assert any(t.startswith(deso["nombre"]) and t.endswith(". Intro para usar") for t in textos), textos
+    assert any(t.startswith(comida["nombre"]) and t.endswith(". Intro para comer") for t in textos), textos
 
 
 # ====================================================================== 10. el volumen de la música
@@ -489,11 +532,18 @@ def test_la_musica_queda_a_un_volumen_parecido():
         musica.poner_igualar("normal")
 
 
-def test_el_limitador_no_toca_lo_flojo_y_no_pasa_del_techo():
+def test_el_limitador_no_toca_lo_flojo_y_no_pasa_del_techo(mas_juegos):
     y = np.array([0.1, -0.5, 0.69, 0.9, -1.5, 3.0], dtype=np.float32)
     musica.limitar(y)
     assert list(y[:3]) == pytest.approx([0.1, -0.5, 0.69])
     assert 0.7 < y[3] < musica.LIMITE_TECHO and -musica.LIMITE_TECHO <= y[4] < -0.7 and y[5] <= musica.LIMITE_TECHO
     assert config.OPCIONES["musica_igualar"] == ["no", "suave", "normal", "fuerte"] and config.POR_DEFECTO["musica_igualar"] == "normal"
-    fuente = open(os.path.join(RAIZ, "juego", "app.py"), encoding="utf-8").read()
-    assert 'poner_igualar(self.cfg["musica_igualar"])' in fuente
+    # el juego, al abrirse, pone la igualación de sus opciones; y la opción del menú la cambia al momento
+    try:
+        musica.poner_igualar("no")
+        robot = mas_juegos()
+        assert musica.IGUALAR["modo"] == robot.app.cfg["musica_igualar"] == "normal"
+        r = cambiar_opcion(robot, "musica_igualar", deshacer=False)
+        assert r.despues == "fuerte" and musica.IGUALAR["modo"] == "fuerte"
+    finally:
+        musica.poner_igualar("normal")

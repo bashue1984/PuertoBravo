@@ -216,7 +216,6 @@
  "Infierno en {barrio}: {n} coches calcinados y el barrio con miedo.": "Ад в {barrio}: {n} машин сгорели дотла, район в страхе.",
  "Noche de vandalismo en {barrio}: {n} coches destrozados a golpes. Los vecinos piden más patrullas.": "Ночь вандализма в {barrio}: {n} машин разбиты. Жители требуют больше патрулей.",
  "¡Calles arrasadas! En {barrio} no queda un coche entero: hablan de {n} destrozados.": "Улицы разгромлены! В {barrio} не осталось ни одной целой машины: говорят о {n} разбитых.",
- "La policía en los golpes (1.8.4, issue 90): el cerco, el negociador, los medios para detenerte (espray, táser, pelotas de goma, perro y pinchos), cuándo disparan a matar y el castigo si te cogen. Las penas son las del propio juego. Lo usa juego/policia_golpes.py; se edita con el editor de mods.": "Полиция при налётах (1.8.4, issue 90): оцепление, переговорщик, средства задержания (перцовый баллончик, тазер, резиновые пули, собака и шипы), когда открывают огонь на поражение и наказание, если тебя поймают. Наказания — те, что в самой игре. Используется в juego/policia_golpes.py; редактируется в редакторе модов.",
  "Abres el portátil y el teclado se ilumina.": "Ты открываешь ноутбук, и клавиатура загорается подсветкой.",
  "Buscas una mesa libre en {lugar}, te sientas y lo enchufas.": "Ты находишь свободный столик в {lugar}, садишься и подключаешь его к розетке."
 }

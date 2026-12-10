@@ -87,10 +87,11 @@ def test_conduciendo_el_piloto_la_voz_no_pide_frenar_y_pulsar_u(robot):
     p._subir(v, False, callar=True)
     l = next(l for l in p.mundo.lugares.values() if l.tipo == "tienda")
     p.gps_a_lugar(l, callar=True)
-    v.rumbo = (v.rumbo + 180) % 360                            # que el destino quede detrás
-    v.dir = (v.dir + 2) % 4
-    if not p.hace_falta_vuelta(v):
-        return
+    from juego import mundo as M
+    px, py = p.gps["ruta"][0]
+    v.rumbo = (M.rumbo_a(px - v.x, py - v.y) + 180) % 360      # que el siguiente punto de la ruta quede detrás
+    v.dir = M.dir_de_rumbo(v.rumbo)
+    assert p.hace_falta_vuelta(v)
     _, texto = p._instruccion()
     assert "pulsa U" not in texto
     p.cfg["piloto_gps"] = False

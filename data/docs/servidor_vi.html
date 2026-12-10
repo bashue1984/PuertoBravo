@@ -815,10 +815,10 @@ a { color: #9fd0ff; }
 <li>Cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Số kết nối đồng thời từ cùng một địa chỉ IP: <code>conexiones_por_ip</code></h4>
-<p>Số lượng kết nối đồng thời được phép từ cùng một địa chỉ IP. Đặt 0 là không giới hạn. Lưu ý: những người chơi cùng nhà sẽ chung địa chỉ IP, và khi chạy qua Docker hoặc proxy thì mọi người có thể bị nhận diện là cùng một địa chỉ.</p>
+<p>Số kết nối được chấp nhận cùng lúc từ cùng một địa chỉ mạng. Mặc định là 4: như vậy không ai có thể làm đầy máy chủ bằng kết nối từ một chỗ, mà người chơi cùng một nhà vẫn thừa chỗ. Với 0 thì không giới hạn. Lưu ý: những người chơi cùng một nhà dùng chung địa chỉ, và sau Docker hoặc một máy trung gian thì mọi người có thể trông như cùng một địa chỉ: khi đó hãy tăng lên hoặc đặt về 0.</p>
 <ul>
 <li>Một số nguyên từ 0 đến 100000.</li>
-<li>Mặc định: <code>0</code>.</li>
+<li>Mặc định: <code>4</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Ghi lại địa chỉ IP của người kết nối: <code>registro_ip</code></h4>
@@ -849,7 +849,7 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Quản trị viên: <code>admins</code></h4>
-<p>Tên những người chơi có quyền quản trị máy chủ, phân tách bằng dấu phẩy. Được cộng thêm vào danh sách quản trị viên cấp bằng lệnh admin.</p>
+<p>Tên những người chơi có quyền quản trị máy chủ, phân tách bằng dấu phẩy. Được cộng thêm vào những người được chỉ định bằng lệnh admin. Một cái tên chỉ có hiệu lực với tài khoản đã tồn tại khi bạn thêm nó: ai đăng ký sau với tên đó sẽ không có quyền quản trị. Với tài khoản mới, hãy dùng lệnh admin.</p>
 <ul>
 <li>Một đoạn văn bản tối đa 600 ký tự.</li>
 <li>Mặc định: trống.</li>
@@ -981,7 +981,7 @@ a { color: #9fd0ff; }
 <h3>Đấu người chơi với người chơi (PvP)</h3>
 <p>Quy tắc chiến đấu, trấn lột và tiền thưởng truy nã.</p>
 <h4>Đấu người chơi với người chơi (PvP): <code>pvp</code></h4>
-<p>Chọn no: người chơi không thể gây sát thương, trấn lột hay cướp bóc lẫn nhau.</p>
+<p>Với không, người chơi không thể làm bị thương, cướp hay trộm của nhau, kể cả những chiếc xe họ để đỗ.</p>
 <ul>
 <li>Các giá trị: si (có) hoặc no (không).</li>
 <li>Mặc định: <code>si</code>.</li>
@@ -1146,7 +1146,21 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Số phi vụ lặp lại được công nhận mỗi giờ, cho từng loại: <code>encargos_hora</code></h4>
-<p>Hợp đồng, các trận so găng ở phòng tập, các vụ cướp và phi vụ xe hoàn thành thực sự sẽ không làm tiêu hao hạn mức thu nhập theo giờ: máy chủ công nhận chúng tối đa theo số lượng này mỗi giờ cho từng loại. Đặt 0 để không công nhận riêng và tất cả sẽ tính vào hạn mức theo giờ.</p>
+<p>Các hợp đồng, trận đấu ở phòng tập, vụ cướp và phi vụ xe được hoàn thành thật sự không tính vào hạn mức thu nhập theo giờ: máy chủ chấp nhận chúng, tối đa bằng này lượt mỗi giờ cho từng loại. Với 0, không công nhận lượt nào và tất cả đều tính vào hạn mức thu nhập theo giờ. Lưu ý: máy chủ không thấy việc chơi các phi vụ đó, và có khoảng mười lăm loại. Nếu không có giới hạn khác, một trò chơi bị can thiệp có thể nhận mỗi giờ bằng này lượt cho mỗi loại với mức trả tối đa, hàng trăm nghìn euro: vì vậy còn có thêm giới hạn euro mỗi giờ cho các phi vụ lặp lại.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 1000.</li>
+<li>Mặc định: <code>6</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Euro mỗi giờ từ các phi vụ lặp lại được công nhận, tính chung: <code>encargos_euros_hora</code></h4>
+<p>Mức tối đa được chấp nhận trong một giờ cho tất cả các phi vụ lặp lại cộng lại, tính bằng euro, mà không tính vào hạn mức thu nhập theo giờ. Phần vượt quá sẽ tính vào hạn mức thu nhập theo giờ. Với 0 thì không có giới hạn nào ngoài giới hạn của từng loại.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 1000000000.</li>
+<li>Mặc định: <code>60000</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Nhiệm vụ cốt truyện được trả riêng mỗi giờ: <code>misiones_hora</code></h4>
+<p>Máy chủ không thấy việc chơi các nhiệm vụ cốt truyện: phần thưởng của chúng được chấp nhận mà không tính vào hạn mức thu nhập theo giờ, tối đa bằng này nhiệm vụ mỗi giờ, và cách nhau ít nhất một phút. Các nhiệm vụ còn lại tính vào hạn mức thu nhập theo giờ. Mỗi nhiệm vụ chỉ được trả một lần cho mỗi tài khoản. Với 0, tất cả đều tính vào hạn mức thu nhập theo giờ.</p>
 <ul>
 <li>Một số nguyên từ 0 đến 1000.</li>
 <li>Mặc định: <code>6</code>.</li>

@@ -237,7 +237,7 @@ def test_el_astillero_monta_mejoras_que_se_notan_y_van_con_el_barco(robot):
     p.j.dinero = 100000
     menus_juego.lugar(p, l)
     _elegir(robot, "El astillero: mejorar tu barco")
-    assert "astillero_ambiente" in [c.nombre for c in robot.app.mez.canales if c] or True
+    assert "astillero_ambiente" in [c.nombre for c in robot.app.mez.canales if c]
     _elegir(robot, b["nombre"])
     _elegir(robot, "Motor marino")
     _elegir(robot, "Casco reforzado")
@@ -369,8 +369,7 @@ def test_despedir_a_los_tuyos_en_el_cementerio(robot):
     p.fun_caido(fs[0])
     assert len(p.fun_caidos()) == 1 and "funeraria" in robot.dicho()
     from juego import museos
-    cem = next(x for x in museos.CEMENTERIOS) if hasattr(museos, "CEMENTERIOS") else None
-    lid = cem["lugar"] if cem else "cementerio"
+    lid = museos.CEMENTERIOS[0]["lugar"]
     l = _ir(robot, p, lid, hora=12 * 60)
     p.j.dinero = 5000
     lealtad = [o["lealtad"] for o in p.banda_fichas()]

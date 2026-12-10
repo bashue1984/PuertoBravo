@@ -1,4 +1,8 @@
-"""Identidad e inventario de una preparación propia, solo durante esta sesión."""
+"""Identidad e inventario de una preparación propia, solo durante esta sesión.
+
+Al terminar una descarga se apunta qué versión es, para qué instalación, y la huella de cada archivo preparado. Si se
+vuelve a pedir la misma versión, se comprueba esa huella y se reutiliza, sin descargar ni extraer otra vez. Una
+preparación de otra sesión no se adopta nunca."""
 import hashlib
 import os
 import stat
@@ -29,14 +33,10 @@ def _cancelar(cancelado):
 
 
 def _huella(trabajo, cancelado=None):
+    """Lo que hay en la carpeta de la preparación, archivo a archivo con su SHA-256. Los enlaces se miran solo dentro de
+    ella: el juego puede estar bajo una carpeta enlazada o redirigida, y eso no debe impedir actualizar."""
     raiz = os.path.abspath(trabajo)
-    padre = raiz
-    while True:
-        _sin_enlace(padre)
-        superior = os.path.dirname(padre)
-        if superior == padre:
-            break
-        padre = superior
+    _sin_enlace(raiz)
     entradas = {}
     def fallo(error):
         raise error

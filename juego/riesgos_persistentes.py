@@ -30,7 +30,6 @@ def jugador(owner):
 
 def fuente(p, owner, proteccion=None):
     from .trucos_armas import alcance_impacto
-    from . import justicia_npc
     from .equipo_especial import fuente_id
     from .guerras_persistentes import causa as causa_letal
     if isinstance(owner, dict):
@@ -53,7 +52,6 @@ def autor(p, owner):
 
 def con_fuente(p, owner, culpable, funcion, *args, **kw):
     from .trucos_armas import con_area
-    from . import justicia_npc
     from .trucos_contacto import _tripulacion
     anterior = getattr(p, "_tr_contacto_explosion", None)
     if isinstance(owner, dict) and owner.get("proteger"):
@@ -71,14 +69,12 @@ def con_fuente(p, owner, culpable, funcion, *args, **kw):
 
 
 def npc_threat(p, q):
-    from . import necesidades_npc, trucos_robo
     if q.muerto or necesidades_npc.oculto(p, q) or q.tipo in ("aliado", "perro"):
         return False
     return trucos_robo.atacante(p, q) or (q.hostil and q.tipo in ("enemigo", "banda"))
 
 
 def vehicle_threat(p, v):
-    from . import air_services
     if air_services.role(v) in ("heli_noticias", "heli_medico"):
         return False
     return (not v.muerto and v is not p.j.veh and
@@ -88,7 +84,6 @@ def vehicle_threat(p, v):
 
 
 def mine_observed(p, x, y, alt=None):
-    from . import equipo_especial as E, necesidades_npc
     from .trucos_armas import posicion
     player = posicion(p)
     target = (x, y, player[2] if alt is None else alt)
@@ -134,7 +129,6 @@ def record(p, ident, es, en, key=None):
 
 
 def explosion_mina(p, punto, culpable, defensa=False, crossed=None, alcance=None, carrier=None):
-    from . import incendios_persistentes as F, defensa_propia, trucos_robo
     from .trucos_armas import posicion, distancia_area, altura_libre, con_area
     from .trucos import AJ
     radio, dano = AJ("mina_explosion"), AJ("mina_dano")
@@ -234,25 +228,21 @@ def cargar_vehiculo(v, d):
 
 
 def sincronizar(p):
-    from . import incendios_persistentes as F
     for v in p.vehiculos:
         row = v.__dict__.pop("_riesgos_por_cargar", None)
         if row is not None:
             F.restore_vehicle(p, v, row)
             if p.truco_veh_intacto(v):
-                from . import realismo_vehiculos
                 realismo_vehiculos.al_subir(p, v)
 
 
 def guardar(p):
-    from . import minas_persistentes as M, incendios_persistentes as F
     sincronizar(p)
     M.guardar(p)
     F.guardar(p)
 
 
 def cargar(p):
-    from . import minas_persistentes as M, incendios_persistentes as F
     sincronizar(p)
     M.cargar(p)
     F.cargar(p)
@@ -260,7 +250,6 @@ def cargar(p):
 
 def cargar_estado(p):
     """Carga lógica reutilizable antes de materializar los vehículos guardados."""
-    from . import minas_persistentes as M, incendios_persistentes as F
     F.stop_audio(p)
     p._player_mine_carriers = {}
     p._player_mine_repositioned = set()
@@ -269,7 +258,6 @@ def cargar_estado(p):
 
 
 def antes(p):
-    from . import minas_persistentes as M
     sincronizar(p)
     M.begin(p)
 
@@ -287,7 +275,6 @@ def mapa(p, ident):
 
 
 def herramienta(p, a, extintor=False):
-    from . import incendios_persistentes as F, trucos_armas as A, trucos_mundo as T
     from .trucos import AJ
     if extintor:
         m = p.j.armas[a["id"]]
@@ -322,7 +309,6 @@ def herramienta(p, a, extintor=False):
         if not count:
             p.decir(tr("No hay nada ardiendo a tu alcance."))
         return
-    from . import defensa_propia
     p._ruido_disparo(x, y, defensa=defensa_propia.iniciar(p, target))
     dano = AJ("llama_dano")
     for q in list(p.personas):
@@ -342,6 +328,14 @@ def herramienta(p, a, extintor=False):
 
 # Claves literales para la extracción nativa de traducciones.
 from .i18n import tr
+from . import minas_persistentes as M, incendios_persistentes as F
+from . import justicia_npc
+from . import necesidades_npc, trucos_robo
+from . import air_services
+from . import equipo_especial as E
+from . import defensa_propia
+from . import realismo_vehiculos
+from . import trucos_armas as A, trucos_mundo as T
 _TEXTOS = (
     tr('Ha explotado una mina incendiaria en la localidad.'),
 )

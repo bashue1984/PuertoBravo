@@ -8,6 +8,7 @@ donde están, y cualquiera puede herirlos. Quien se aleja lo bastante de todos e
 import math
 import time
 
+from .seguridad import ident
 from .trafico import B, DIRS
 
 # Los mismos números que usa el juego cuando se juega solo.
@@ -99,6 +100,10 @@ class Policia:
         except (TypeError, ValueError):
             return
         if nivel <= 0:
+            # El servidor no ve pagar la multa ni pintar el coche: se lo cree, pero unas pocas veces por minuto, y lo que
+            # pase de ahí queda en el registro (issue 117, A4b).
+            if j.puntos > 0 and not self.por_minuto(j, "busqueda_fin"):
+                return
             self.po_limpiar(j, "limpia", quitar=bool(m.get("fin")))
         else:
             j.puntos = max(j.puntos, float(UMBRAL[max(0, min(4, nivel - 1))]))
@@ -405,7 +410,7 @@ class Policia:
 
     def _m_po_dano(self, j, m):
         """Un jugador, el perseguido u otro cualquiera, le ha dado a un agente: lo que le pase, le pasa para todos."""
-        a = self.agentes.get(m.get("id"))
+        a = self.agentes.get(ident(m.get("id")))
         if a is None or a["m"] != j.mapa:
             return
         if getattr(j, "rendido", None) is not None:              # atacar con las manos arriba rompe la rendición

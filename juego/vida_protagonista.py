@@ -40,6 +40,15 @@ import random
 import zlib
 
 from .ajustes import Ajustes
+from . import registro
+from . import menus_juego
+from . import menus_juego as mj
+from . import vestuario
+from . import gente as G
+from . import genero
+from . import vozgen
+from . import foro_183c
+from . import mundo as M
 
 AJ = Ajustes("vida_protagonista", {
     # el aspecto
@@ -455,7 +464,6 @@ class VidaProtagonista:
             v = int(_num(ta.get(contexto), 0)) + int(_num(zo.get(contexto), 0)) - (1 if f.get("medias") and contexto == "calle" else 0)
             cosas.append((v, self.vp_tatuaje_txt(ta, zo, f)))
         if contexto == "entrevista":
-            from . import vestuario
             e = vestuario.estilo(self)
             for linea in AJ.lista("estilos_entrevista"):
                 ident, _, valor = str(linea).partition("=")
@@ -889,7 +897,6 @@ class VidaProtagonista:
         return limpio[:max(1, AJ.entero("noticias_n"))]
 
     def _vp_autor(self, rng=random):
-        from . import gente as G
         g = rng.choice("hm")
         return f"{rng.choice(G.nombres(g))} {rng.choice(G.lista('apellidos'))}"
 
@@ -972,6 +979,8 @@ class VidaProtagonista:
         hoy = sum(1 for x in r["posts"] if isinstance(x, dict) and x.get("dia") == self.dia)
         if hoy >= AJ.entero("publicar_dia"):
             return False, tr("Hoy ya has publicado bastante. Mañana más.")
+        if pu is not None and r["hoy"].get(pu["id"]) == self.dia:     # una vez al día cada una, también fuera del menú (issue 122, B8b)
+            return False, tr("Eso ya lo has publicado hoy. Mañana podrás volver a hacerlo.")
         if pu is not None:
             texto = pu["texto"].replace("{tu}", self.j.nombre).replace("{ciudad}", self.mundo.nombre)
             riesgo, fama, prestigio, extra = _num(pu.get("riesgo"), 0), _num(pu.get("fama"), 0), _num(pu.get("prestigio"), 0), _num(pu.get("seguidores"), 0)
@@ -1054,7 +1063,6 @@ class VidaProtagonista:
         if self.vp_cuerpo_activo() and self.vp()["forma"] >= AJ("forma_buena"):
             v += 1
         if pf and pf.get("estilo"):
-            from . import vestuario
             if vestuario.estilo(self) == pf["estilo"]:
                 v += 1
         return v
@@ -1088,7 +1096,6 @@ class VidaProtagonista:
         m = self.vp()["citas"]["matches"].get(pf["id"])
         if m is None:
             return tr("Ya no tienes conversación con {n}.").format(n=pf["nombre"])
-        from . import gente as G
         car = G.habla_de(pf.get("caracter") or "amable")
         gustos = {"hablador": ("pregunta", "broma"), "amable": ("cumplido", "pregunta"), "chulo": ("broma", "atrevido"), "timido": ("pregunta",),
                   "seco": ("cumplido",)}.get(car, ("pregunta", "cumplido"))
@@ -1191,7 +1198,6 @@ class VidaProtagonista:
         if motivo:
             return None, motivo
         from .entidades import Jugador
-        from . import genero
         viejo = self.j
         nuevo = Jugador()
         try:
@@ -1243,7 +1249,6 @@ class VidaProtagonista:
         if not self.vp_es_propio(o):
             return False, tr("Solo se cambian el nombre y la voz de un protagonista hecho a tu gusto.")
         from .vida import limpiar_nombre, MAX_NOMBRE
-        from . import registro
         nombre = limpiar_nombre(pj.get("nombre"))[:MAX_NOMBRE]
         if not nombre:
             return False, tr("Falta el nombre.")
@@ -1255,7 +1260,6 @@ class VidaProtagonista:
             registro.ocultar(apellido)
         if o is None:
             self.j.nombre, self.j.apellido, self.j.voz, self.j.nombre_dicho = nombre, apellido, voz, dicho
-            from . import vozgen
             vozgen.al_jugar(self)                                 # las frases que le nombran, con su nombre nuevo
         else:
             o["jugador"].update(nombre=nombre, apellido=apellido, voz=voz, nombre_dicho=dicho)
@@ -1323,7 +1327,6 @@ class VidaProtagonista:
         self.son("cambio_protagonista", cat="interfaz", vol=0.5)
         texto = AJ.frase("frases_quitar_prot", n=n)
         if guardar:
-            from . import menus_juego
             r, donde = self.vp_destino_guardado()
             if menus_juego.escribir_ranura(self, r):
                 self.son("guardado", cat="interfaz")
@@ -1334,7 +1337,6 @@ class VidaProtagonista:
     # ------------------------------------------------------------------ el guardado y el cambio (1.8.3)
     def vp_ultimo_guardado(self):
         """(dónde, fecha) del último guardado de esta partida en su ranura, o None si aún no está guardada en ninguna."""
-        from . import menus_juego as mj
         r = getattr(self, "ranura", None)
         if r not in mj.NUMERADAS:
             return None
@@ -1354,7 +1356,6 @@ class VidaProtagonista:
 
     def vp_destino_guardado(self):
         """(ranura, nombre) donde iría el guardado de «Guardar y cambiar»: la de esta partida, o la primera libre."""
-        from . import menus_juego as mj
         r = mj.ranura_para(self, "auto", callar=True)
         return r, (tr("la ranura {r}").format(r=r) if r in mj.NUMERADAS else mj.NOMBRE_RANURA.get(r, str(r)))
 
@@ -1369,7 +1370,6 @@ class VidaProtagonista:
         if o not in self.vp_otros:
             return False, tr("Ese protagonista ya no está en esta partida.")
         app = self.app
-        from . import menus_juego
         guardado = ""
         if guardar:
             r, donde = self.vp_destino_guardado()
@@ -1385,7 +1385,6 @@ class VidaProtagonista:
             if k in d:
                 actual[k] = d.pop(k)
         otros = [x for x in self.vp_otros if x is not o] + [actual]
-        from . import foro_183c
         avisos = foro_183c.avisos_al_volver(o)                   # los barrios que le quitó tu otra banda mientras no estabas (1.8.3)
         jd = dict(o["jugador"])
         if aqui:                                                 # os habéis cruzado: aparece justo donde estabas
@@ -1490,7 +1489,6 @@ class VidaProtagonista:
             if d < AJ("cruce_metros") and o["id"] not in self._vp_vistos:
                 self._vp_vistos.add(o["id"])
                 self.son("cambio_protagonista", xy=(q.x, q.y), vol=0.35)
-                from . import mundo as M
                 self.decir(AJ.frase("frases_cruce", n=self.vp_nombre_otro(o), donde=tr("a {metros}, {direccion}").format(metros=M.metros(d), direccion=self.direccion_txt(q.x, q.y))))
 
     def vp_otro_de(self, q):

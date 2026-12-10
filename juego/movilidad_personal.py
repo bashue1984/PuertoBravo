@@ -10,6 +10,10 @@ import pygame
 
 from .i18n import tr
 from .menus import Opcion
+from . import equipo_especial
+from . import agua_libre
+from . import vuelo
+from . import hiperimpulso
 
 CHEAT = "vuelo_personal"
 JETPACK = "jetpack"
@@ -163,7 +167,6 @@ def despegar(p, modo="jetpack"):
         return _aviso(p, tr("You are already flying. F uses your selected descent mode."))
     if p.j.veh or p.j.salud <= 0 or p.caida or p.transicion or _interior(p):
         return _aviso(p, tr("Take off on foot, outside, with no vehicle or parachute in use."))
-    from . import equipo_especial
     if equipo_especial.incapacitado(p, p.j):
         return _aviso(p, tr("You cannot take off while incapacitated."))
     if modo == "libre":
@@ -201,7 +204,6 @@ def descender(p):
     if (not activo(p) or not _local(p) or p.transicion
             or getattr(p.app, "partida", p) is not p):
         return False
-    from . import equipo_especial
     if equipo_especial.incapacitado(p, p.j):
         return aterrizar(p)
     s = _estado(p)
@@ -213,7 +215,6 @@ def descender(p):
         p.decir(tr("Freefall. Impact can injure or kill you. Arrows steer; S opens one parachute if you carry one."), True)
         return True
     if modo == "hiperimpulso":
-        from . import hiperimpulso
         if (s["modo"] != "jetpack" or not p.j.objetos.get(JETPACK, 0)
                 or not hiperimpulso.disponible(p)):
             razon = tr("Hyperdrive descent requires your jetpack and a portable hyperdrive.")
@@ -245,7 +246,6 @@ def paracaidas(p):
     if (not activo(p) or _estado(p)["fase"] != FREEFALL or p.transicion
             or not _local(p) or getattr(p.app, "partida", p) is not p):
         return False
-    from . import equipo_especial
     if equipo_especial.incapacitado(p, p.j):
         return False
     if p.j.paracaidas <= 0:
@@ -262,7 +262,6 @@ def _agua(p, x, y):
 
 
 def _abierto(p, x, y):
-    from . import agua_libre
     return (0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto
             and agua_libre.transitable_pie(p, x, y))
 
@@ -305,7 +304,6 @@ def _tocar(p):
     agua = _agua(p, x, y)
     _terminar(p)
     if agua:
-        from . import agua_libre
         agua_libre.caer_al_agua(p, x, y, tr("You land in the water."))
     else:
         p.son("aterrizaje", vol=.6)
@@ -364,7 +362,6 @@ def paso(p, dt):
     dt = _numero(dt, maximum=.25)
     if not dt:
         return True
-    from . import equipo_especial
     incapacitado = equipo_especial.incapacitado(p, p.j)
     sin_motor = (s["modo"] == "libre" and not p.truco(CHEAT)
                  or s["modo"] == "jetpack" and (not p.j.objetos.get(JETPACK, 0)
@@ -448,7 +445,6 @@ def tecla(p, ev):
     flechas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT}
     if k not in flechas or not p.truco("pasos_manuales_libres"):
         return False
-    from . import equipo_especial
     if equipo_especial.incapacitado(p, p.j):
         return True
     if p.cfg["movimiento"] == "giro" and k in (pygame.K_LEFT, pygame.K_RIGHT):
@@ -621,7 +617,6 @@ def viajar(p, mapa, x, y, rumbo=None, *, horas=0.0, jugador=None, origen=None,
 
 def destinos_vuelo(p):
     """The author's actual regional map and airfields, with no invented carrier."""
-    from . import vuelo
     origen = vuelo.punto_aire(p.mundo.id)
     destinos = []
     for mapa in p.mapas.values():
@@ -669,7 +664,6 @@ def opciones_vuelo(p, lugar=None):
     if not puede_viajar(p) or not (p.j.objetos.get(JETPACK, 0) or p.truco(CHEAT)):
         return []
     if lugar is not None:
-        from . import vuelo
         if lugar.tipo not in vuelo.CAMPOS or lugar.mapa != p.mundo.id:
             return []
     jugador, origen = p.j, p.mundo

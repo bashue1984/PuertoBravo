@@ -6,6 +6,10 @@ import uuid
 from . import equipo_especial as E, trucos_armas as A
 from .entidades import Persona, Vehiculo
 from .i18n import tr
+from . import vehiculos_delincuentes as V
+from . import justicia_npc as J
+from . import trucos_policia as TP, necesidades_npc as N
+from . import gente as G
 
 
 def _numero(n, limite=1e9):
@@ -86,7 +90,6 @@ def nivel(p, v):
 
 
 def registrar(p, v, victima, autor=None):
-    from . import justicia_npc as J, vehiculos_delincuentes as V
     if not A.local(p) or v is p.j.veh or not isinstance(v, Vehiculo):
         return False
     d = V.identidad(p, v)
@@ -124,7 +127,6 @@ def registrar(p, v, victima, autor=None):
 
 
 def _valido(p, v):
-    from . import vehiculos_delincuentes as V
     d = getattr(v, "delitos_vehiculo", {}) or {}
     return (A.local(p) and isinstance(v, Vehiculo) and v in p.vehiculos and not v.muerto
             and v is not p.j.veh and not d.get("neutralizado") and d.get("denunciado") is True
@@ -143,7 +145,6 @@ def paso(p, dt):
 
 
 def _cerca(p, q, radio):
-    from . import justicia_npc as J
     candidatos = list(getattr(p, "_vd_denunciados", ()))
     previo = getattr(q, "_vd_pol_objetivo", None)
     if previo is not None and previo not in candidatos:
@@ -154,13 +155,11 @@ def _cerca(p, q, radio):
 
 
 def _neutralizar(p, v):
-    from . import vehiculos_delincuentes as V
     V.detener(p, v)
     p.decir(tr("La policía inmoviliza {vehiculo}. Un vehículo no puede ser arrestado.").format(vehiculo=v.nombre))
 
 
 def agente(p, q, dt):
-    from . import trucos_policia as TP, necesidades_npc as N
     if dt <= 0 or not A.local(p) or q.muerto or TP.rebelde(p, q) or E.incapacitado(p, q):
         return False
     candidatos = _cerca(p, q, 45)
@@ -188,7 +187,6 @@ def agente(p, q, dt):
         return True
     q.t_disparo = max(.9, a.get("cadencia", 1.))
     p.son(a["sonido"], xy=(q.x, q.y), ref=4 if cuerpo else 12, maxd=200, vol=.8)
-    from . import gente as G
     if random.random() < getattr(q, "punteria", G.PUNTERIA)*(1.-.5*distancia/alcance)*N.punteria_total(p, q):
         p.danar_vehiculo(v, a["dano"]*.6, responsable=False, autor=q)
     if v.salud <= v.salud_max*.25 or v.ardiendo >= 0:
@@ -197,7 +195,6 @@ def agente(p, q, dt):
 
 
 def patrulla(p, v, dt):
-    from . import vehiculos_delincuentes as V
     if dt <= 0 or not A.local(p) or v is p.j.veh or E.electronica(p, v):
         return None
     candidatos = _cerca(p, v, 90)

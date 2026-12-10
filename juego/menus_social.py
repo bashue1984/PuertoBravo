@@ -3,6 +3,8 @@ nota, la lonja de encargos, el mercado negro con su boletín y el suceso de temp
 y la lonja también desde los Servicios del móvil."""
 from .i18n import tr, tr_servidor
 from .menus import Menu, Opcion
+from . import social_red as S
+from . import mundo as M
 
 
 def _numero(p, titulo, hecho, tope):
@@ -71,7 +73,6 @@ def notas_cerca(p):
 
 def _nota_txt(p, n):
     import math
-    from . import mundo as M
     texto = tr("Nota de {nombre}: {texto}").format(nombre=n.get("nombre", ""), texto=p._so_texto_nota(n))
     x, y = float(n.get("x", p.j.x)), float(n.get("y", p.j.y))
     dist = math.hypot(x - p.j.x, y - p.j.y)
@@ -108,7 +109,6 @@ def valorar(p, n):
 
 
 def dejar_nota(p):
-    from . import social_red as S
     app = p.app
     tope = max(1, int(p.so_info("aj", {}).get("frases_max", 2)))
     frases = [(x[0], x[1]) for x in (p.so_info("frases") or []) if isinstance(x, list) and len(x) == 2] or [(x["id"], x["texto"]) for x in S.FRASES]
@@ -191,7 +191,6 @@ def lonja(p):
 
 
 def pedir_articulo(p):
-    from . import social_red as S
     app = p.app
     arts = [a for a in (p.so_info("articulos") or []) if isinstance(a, dict)] or S.ARTICULOS
 
@@ -244,7 +243,6 @@ def cumplir(p, e):
 # ------------------------------------------------------------------ el mercado y la temporada
 def mercado(p):
     app = p.app
-    from . import social_red as S
 
     def ops():
         precios = p.so_info("precios") or {}

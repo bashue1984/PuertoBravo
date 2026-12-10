@@ -17,6 +17,8 @@ import re
 import pygame
 
 from . import rutas
+from . import i18n
+from .menus import Dialogo, Menu, Opcion
 
 BOTONES_SDL = {0: "a", 1: "b", 2: "x", 3: "y", 4: "back", 5: "guide", 6: "start", 7: "l3", 8: "r3", 9: "lb", 10: "rb",
                11: "arriba", 12: "abajo", 13: "izquierda", 14: "derecha", 15: "misc", 20: "touchpad"}
@@ -114,7 +116,7 @@ ACCIONES = {
     "mapa": (tr("explorador de mapa"), K.K_F9, 0, False),
     "pausa": (tr("menú de pausa"), K.K_ESCAPE, 0, False),
     "ayuda": (tr("ayuda de teclas y botones"), K.K_F1, 0, False),
-    "atracar": (tr("atracar a un peatón"), K.K_e, 0, False),
+    "atracar": (tr("atracar a un peatón con un arma, o con los puños, quitarle el arma a quien te ataca"), K.K_e, 0, False),
     "gritar": ("gritar", K.K_p, 0, False),
     "reir": (tr("reír"), K.K_h, 0, False),
     "acelerar": ("acelerar", K.K_UP, 0, True),
@@ -146,8 +148,53 @@ ACCIONES = {
     "rendirse": (tr("rendirte ante la policía: levantar las manos"), K.K_h, S, False),
     "nitro": (tr("nitro: un empujón corto, si tu vehículo lo lleva"), K.K_s, 0, False),
     "paracaidas": (tr("paracaídas: saltar del aparato en vuelo o abrirlo en caída libre"), K.K_s, S, False),
+    "ventanillas": (tr("subir o bajar las ventanillas del vehículo"), K.K_p, S, False),
     "menu_acciones": (tr("menú de acciones: todo lo que no tiene botón propio, como dar el alto, gritar, atracar, cubrirte, el tiempo lento, los canales de rol o tu perro"), None, 0, False),
 }
+# Las acciones por bloques (1.8.5, foro 976): al elegir qué hace un botón, primero el bloque y luego la acción, con su F1.
+CATEGORIAS = (
+    (tr("Moverse y vehículos"), tr("Subir y bajar, acelerar, frenar, el motor, el nitro, las ventanillas, la radio y el piloto del GPS."),
+     ("vehiculo", "acelerar", "frenar", "freno_mano", "motor", "nitro", "ventanillas", "media_vuelta", "agacharse", "crucero", "claxon", "radio", "radio_off",
+      "walkman", "piloto", "piloto_estilo", "paseo", "velocidad", "estado_vehiculo", "paracaidas", "trabajo", "especial")),
+    (tr("Armas y combate"), tr("Atacar, fijar, recargar, cambiar de arma, curarte, desarmar, atracar, gritar y rendirte."),
+     ("atacar", "fijar", "estado_fijado", "recargar", "arma_sig", "arma_ant", "armas", "botiquin", "atracar", "gritar", "disparar_veh", "rendirse")),
+    (tr("Saber dónde estás y qué hay"), tr("Dónde estás, tu estado, el radar, la hora, el rumbo, el cruce y tus necesidades."),
+     ("donde", "estado", "radar_sig", "radar_ant", "describir", "rumbo", "hora", "cruce", "necesidades")),
+    (tr("Destinos y GPS"), tr("El GPS, el objetivo, la lista de lugares, el explorador de mapa y dónde está tu vehículo."),
+     ("gps", "quitar_gps", "baliza_radar", "objetivo", "lugares", "mapa", "mi_vehiculo")),
+    (tr("Gente, móvil y menús"), tr("Interactuar, hablar, el móvil, el portátil, la pausa, la ayuda y el menú de acciones."),
+     ("interactuar", "hablar", "mirar_jugador", "movil", "portatil", "pausa", "ayuda", "menu_acciones", "nada")),
+)
+
+
+def por_categorias():
+    """[(título, explicación, [acciones])], con un último bloque para las que no estén en ninguno."""
+    vistas, r = set(), []
+    for titulo, que, ids in CATEGORIAS:
+        dentro = [a for a in ids if a in ACCIONES and a not in vistas]
+        vistas.update(dentro)
+        r.append((titulo, que, dentro))
+    resto = [a for a in ACCIONES if a not in vistas]
+    if resto:
+        r.append((tr("Otras acciones"), tr("Las que no encajan en ningún otro bloque."), resto))
+    return r
+
+
+def ayuda_accion(a):
+    """La explicación de una acción para F1: la de su tecla en la ayuda del juego si la hay, o la suya."""
+    que, tecla, mod, _ = ACCIONES.get(a, ACCIONES["nada"])
+    try:
+        from . import ayuda, teclado
+        if tecla is not None and not mod:
+            for ctx in ("general", "pie", "coche"):
+                for etiqueta, texto in ayuda.TECLAS[ctx]:
+                    if teclado._codigo(etiqueta) == tecla:
+                        return texto[:1].upper() + texto[1:] + "."
+    except Exception:
+        pass
+    return que[:1].upper() + que[1:] + "."
+
+
 # El botón que, mantenido, convierte a los demás en una segunda función: Vista en Xbox, Crear o Share en PlayStation.
 # Pulsado y soltado solo, hace lo suyo (de serie, abrir el móvil).
 COMBINAR = "back"
@@ -170,7 +217,8 @@ POR_DEFECTO = {
 MENU = {"a": K.K_RETURN, "b": K.K_ESCAPE, "start": K.K_ESCAPE, "y": K.K_F1, "x": K.K_PERIOD, "lb": K.K_PAGEUP, "rb": K.K_PAGEDOWN, "back": K.K_TAB,
         "arriba": K.K_UP, "abajo": K.K_DOWN, "izquierda": K.K_LEFT, "derecha": K.K_RIGHT}
 PANTALLA = {"a": K.K_RETURN, "b": K.K_ESCAPE, "start": K.K_ESCAPE, "x": K.K_TAB, "y": K.K_n, "lb": K.K_HOME, "rb": K.K_d, "back": K.K_F1,
-            "rt": K.K_SPACE, "arriba": K.K_UP, "abajo": K.K_DOWN, "izquierda": K.K_LEFT, "derecha": K.K_RIGHT}
+            "rt": K.K_SPACE, "arriba": K.K_UP, "abajo": K.K_DOWN, "izquierda": K.K_LEFT, "derecha": K.K_RIGHT,
+            "l3": K.K_PAGEUP, "r3": K.K_PAGEDOWN}          # repasar los mensajes, también al recorrer un local por dentro (1.8.5)
 # Pantallas con teclas propias (1.8.4): las de siempre y, en los botones que allí quedan libres, las suyas.
 # Las faenas de la mina, el campo y el ferry (faenas.py): R descansa, H la bocina, A la megafonía, W cómo vas.
 FAENA = dict(PANTALLA, lt=K.K_r, lb=K.K_h, rb=K.K_a, r3=K.K_w)
@@ -235,7 +283,8 @@ MENU_ACCIONES = [
      tr("Con tu banda y tus guardaespaldas, órdenes: cubrirte, disparar, no disparar, esperar o venir contigo, o la policía; con quien te acompaña, la conversación de siempre. "
         "Jugando con amigos o en un servidor y sin nadie tuyo cerca, dice la ropa del jugador más cercano y su ficha si la ha escrito."), False),
     (tr("Sacar a otro jugador de su vehículo"), K.K_f, S, "pie", "servidor", tr("En un servidor: tiene que ir despacio y estar a tu lado."), False),
-    (tr("Atracar al peatón que tienes al lado"), K.K_e, 0, "pie", None, tr("Con un arma en la mano."), False),
+    (tr("Atracar al peatón que tienes al lado, o desarmar a quien te ataca"), K.K_e, 0, "pie", None,
+     tr("Con un arma en la mano, atracas al peatón de al lado. Con los puños, intentas quitarle el arma a quien te ataca, si está cerca."), False),
     (tr("Ponerte a cubierto, o salir"), K.K_x, S, "pie", None, tr("Tras una pared o un vehículo parado. A cubierto te alcanzan mucho menos; si te mueves, sales."), False),
     (tr("Tiempo lento: ponerlo o quitarlo"), K.K_BACKSPACE, 0, "ambos", None, tr("Todo va más despacio mientras te quede concentración."), False),
     (tr("Fijar a cualquiera, no solo a los enemigos"), K.K_q, S, "ambos", "sin_categorias_objetivo", tr("Recorre a todos los que hay cerca, también a quien no te ha atacado."), False),
@@ -259,6 +308,8 @@ MENU_ACCIONES = [
     (tr("Hablar y dar órdenes a quien va contigo en el vehículo"), K.K_j, S, "coche", None,
      tr("Con tu pareja o quien te acompaña, la conversación de siempre; con tu banda y tus guardaespaldas, órdenes: cubrirte, disparar por la ventanilla, no disparar, agacharse, bajarse a esperar o la policía."), False),
     (tr("Estado del vehículo"), K.K_w, S, "coche", None, tr("Cómo está el vehículo en el que vas: su estado, sus mejoras, el combustible y las averías."), False),
+    (tr("Subir o bajar las ventanillas"), K.K_p, S, "coche", "ventanillas",
+     tr("Cerradas, oyes menos la calle y, con los cristales tintados, cuesta más reconocerte. Bajadas, puedes hablar con quien está junto al coche."), False),
     (tr("Pescar en el mar, o sirena en vehículos de emergencias"), K.K_p, 0, "ambos", "mar_o_sirena", tr("Cuando oigas que pican, tira del sedal con el botón de atacar o el de interactuar."), False),
     (tr("Objetivo de la misión o del trabajo"), K.K_o, 0, "ambos", None, tr("Dice primero dónde está y hacia dónde va. Si el objetivo se mueve o corre el tiempo, dos pulsaciones seguidas leen la explicación entera."), False),
     (tr("Volver al objetivo de la misión: GPS y radar"), K.K_o, S, "ambos", None, tr("Deja cualquier desvío, marca en el GPS lo que pide la misión o el trabajo y, si está cerca, lo deja elegido en el radar."), False),
@@ -288,6 +339,9 @@ MENU_ACCIONES = [
     (tr("Guardado rápido"), K.K_F5, 0, "ambos", None, tr("Fuera de las misiones."), False),
     (tr("Bajar la música"), K.K_F7, 0, "ambos", None, tr("Cada pulsación la baja un poco. El menú no se cierra."), True),
     (tr("Subir la música"), K.K_F8, 0, "ambos", None, tr("Cada pulsación la sube un poco. El menú no se cierra."), True),
+    (tr("Callar un rato la música y el ambiente"), K.K_F7, C, "ambos", None, tr("Para oír bien una conversación. Opciones no cambia."), True),
+    (tr("Devolver la música y el ambiente"), K.K_F8, C, "ambos", None, None, True),
+    (tr("Pregúntale al juego"), K.K_F1, S, "ambos", None, tr("Escribes lo que quieres saber y el juego lo busca en la ayuda."), False),
     (tr("Poner una marca en el registro de la sesión"), K.K_F12, 0, "ambos", None, tr("Para cuando notes algo raro: quien revise el registro sabrá en qué momento fue."), False),
     (tr("Reír con la voz del personaje"), K.K_h, 0, "pie", None, tr("Una risa breve; espera a que termine antes de repetir."), False),
 ]
@@ -315,11 +369,9 @@ def _condicion(p, cual):
     if cual == "teletransporte":
         return p.truco("teletransporte_u")
     if cual in ("teletransporte_local", "conversion_local"):
-        from . import vehicle_conversion
         return (vehicle_conversion.local(p) and p.truco("teletransporte_u")
                 if cual == "teletransporte_local" else vehicle_conversion.enabled(p))
     if cual in ("categorias_objetivo", "sin_categorias_objetivo"):
-        from . import trucos_armas
         categorias = trucos_armas.local(p) and p.truco("categorias_objetivo")
         return categorias if cual == "categorias_objetivo" else not categorias
     if cual == "policia":
@@ -339,6 +391,8 @@ def _condicion(p, cual):
         return not p.modo_asistido()
     if cual == "paracaidas":
         return bool(getattr(p, "caida", None)) or (bool(j.veh and j.veh.modelo.get("vuela")) and j.paracaidas > 0)
+    if cual == "ventanillas":
+        return ventanillas.tiene(p)
     if cual == "mar_o_sirena":
         return bool(getattr(p, 'pesca', None)) or p.mundo.tipo == "mar" or bool(j.veh and j.veh.modelo.get("sirena"))
     return True
@@ -360,7 +414,6 @@ def acciones_de(p):
 
 def menu_acciones(app):
     """El menú de acciones del mando: cada cosa que con el teclado es una tecla y en el mando no tiene botón."""
-    from .menus import Menu, Opcion
     p = app.pila[-1]
 
     def hacer(key, mod, queda):
@@ -374,7 +427,6 @@ def menu_acciones(app):
         return f
     ops = [Opcion(frase, hacer(key, mod, queda), ayuda=ayuda) for frase, key, mod, _, _, ayuda, queda in acciones_de(p)]
     if p.j.veh:
-        from . import risa_personaje
         ops += risa_personaje.opciones_menu(p, lambda: app.cerrar(menu), p.j.veh)
     menu = Menu(app, tr("Acciones"), ops, intro=tr("Lo que no tiene botón propio en el mando"))
     app.abrir(menu)
@@ -479,7 +531,6 @@ class Mando:
     def _tablas_textos(self):
         """Las tablas de botones con que se dicen las teclas ahora: ([tablas por orden], respaldo), o None si lo que hay
         delante es la partida (eso lo hace textos_mando), un cuadro de texto, o un menú que no lo ha pedido."""
-        from .menus import Dialogo, Menu
         from .partida import Partida
         pila = self.app.pila
         if not pila:
@@ -613,7 +664,6 @@ class Mando:
 
     # ---------------------------------------------------------------- contexto
     def contexto(self):
-        from .menus import Dialogo, Menu
         from .partida import Partida
         if not self.app.pila:
             return "menu"
@@ -700,7 +750,6 @@ class Mando:
             return
         if ctx == "coche":
             if accion in ('gritar', 'reir'):
-                from . import risa_personaje
                 risa_personaje.accion(p, 'grito' if accion == 'gritar' else 'risa')
                 return
             if accion == "interactuar" and p.pesca:
@@ -943,7 +992,6 @@ def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):
     import re
     if not texto or not isinstance(texto, str):
         return texto
-    from . import i18n
     if not i18n.es_origen():
         return _textos_mando_en(texto, mapa, tipo, contexto)
 
@@ -1094,7 +1142,6 @@ def nombre_tecla_mando(nombre, tablas, tipo="xbox"):
     n = nombre.strip()
     if n.lower() == tr("Flechas").lower() and _cruceta_entera(tablas, list(_CRUCETA)):
         return tr("La cruceta")
-    from . import i18n
     if i18n.es_origen() or _motor_idioma() is not None:          # en español, y en los idiomas con sus datos, con todo lo que entienden las frases
         t = textos_pantalla(n, tablas, tipo, nombres=True)
         return t[:1].upper() + t[1:]
@@ -1125,7 +1172,6 @@ def textos_pantalla(texto, tablas, tipo="xbox", respaldo=None, nombres=False):
     import re
     if not texto or not isinstance(texto, str):
         return texto
-    from . import i18n
     if isinstance(tablas, dict):
         tablas = [tablas]
     if not i18n.es_origen():                                     # los demás idiomas, con el motor de idiomas (1.8.4)
@@ -1249,13 +1295,11 @@ def _textos_mando_en(texto, mapa, tipo="xbox", contexto="pie"):
     return "".join(una_frase(t) for t in re.split(r"(?<=[.!?:;])(\s+)", texto))
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
+from . import risa_personaje
+from . import vehicle_conversion
+from . import trucos_armas
+from . import ventanillas
 
 # ---------------------------------------------------------------- łatka polskiej wersji (latki/pad_polski.py)
 _TECLAS_TXT.update({"enter": K.K_RETURN, "spacja": K.K_SPACE, "spację": K.K_SPACE, "spacji": K.K_SPACE, "tab": K.K_TAB,
@@ -1268,7 +1312,6 @@ _PISTAS_PL = {"freno_mano": "hamulec ręczn|ręczn", "atacar": "strzel|atak|uder
 def _pistas():
     """Las pistas para elegir el botón de una frase: las de siempre y, en otro idioma, también las suyas (las de su
     mando_teclas.json; sin ellas, en polaco, las de la PR)."""
-    from . import i18n
     if i18n.es_origen():
         return _PISTAS
     m = _motor_idioma()
@@ -1381,7 +1424,6 @@ def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):
     (data/idiomas/<código>/mando_teclas.json). Sin esos datos, como antes: el polaco con lo suyo y los demás como el inglés."""
     if not texto or not isinstance(texto, str):
         return texto
-    from . import i18n
     if i18n.es_origen():
         return _textos_mando_es(texto, mapa, tipo, contexto)
     m = _motor_idioma()
@@ -1408,7 +1450,6 @@ _MOTORES = {}
 
 def _motor_idioma():
     """El motor del idioma del juego, o None en español o si ese idioma no trae sus datos."""
-    from . import i18n
     cod = i18n.actual()
     if cod not in _MOTORES:
         m = None

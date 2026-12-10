@@ -30,7 +30,12 @@ import math
 import random
 
 from . import gente as G
+from . import taller_modelos
 from .ajustes import Ajustes
+from . import bolsa as B
+from . import desguace
+from . import vuelo
+from . import mundo as M
 
 TIPOS = ("exportacion", "contrabando", "taller_armas")           # los locales del crimen que se compran
 MEDIOS = ("mar", "aire")
@@ -349,7 +354,6 @@ class Imperio:
 
     def exp_meter_vehiculo(self, l, v):
         """Has llegado a la nave montado en un coche: si está pedido, se queda dentro."""
-        from . import desguace
         if getattr(v, "alquilado", False) or desguace.oficial(v) or v.tag:
             return False, desguace.por_que_no(v) if not v.tag else self.motivo_ajeno(v)
         ok, texto = self.exp_meter(l, v.modelo["id"], 100.0 * max(0.0, v.salud) / v.salud_max, v.nombre)
@@ -490,14 +494,13 @@ class Imperio:
             return False, tr('El almacén está precintado por la policía. Vuelve dentro de {dias}.').format(dias=_dias(self.imp_precintado(l)))
         if not self.con_hora_ok(r):
             return False, tr('Esa carga solo se mueve de {desde} a {hasta}. Vuelve a esa hora.').format(desde=r["desde"], hasta=r["hasta"] % 24)
-        if int(c["cajas"]) + r["cajas"] > AJ_CON.entero("almacen_tope"):
+        if int(c["cajas"]) + r["cajas"] > self.sis.seguridad.tope("almacen", AJ_CON.entero("almacen_tope")):      # con sus ampliaciones (seguridad_privada.py)
             return False, tr('No te caben {n} cajas más en el almacén: vende antes, o baja algunas al sótano de una discoteca tuya.').format(n=r["cajas"])
         recogida = self.lugares[r["recogida"]]
         donde = self.nombre_lugar(recogida)
         if r["medio"] == "mar":
             riesgo = tr("Vuelve sin llamar la atención: a oscuras y despacio te ven menos los guardacostas. Si te ven, huye de su patrullera hasta que te pierdan.")
         else:
-            from . import vuelo
             riesgo = tr('Vuela por debajo de {alt} metros, o el radar te verá. Por carretera hay controles.').format(alt=vuelo.AJ.entero("alt_alta"))
         carga = AJ_CON.frase("frases_carga", n=r["cajas"], mercancia=r["mercancia"])
         m = {"id": "contrabando", "imperio": "contrabando", "medio": r["medio"], "titulo": tr('Contrabando: {nombre}').format(nombre=r["nombre"]), "lugar": l.id,
@@ -656,7 +659,6 @@ class Imperio:
         for umbral in avisos:
             if d <= umbral < g["aviso"]:
                 g["aviso"] = umbral
-                from . import mundo as M
                 self.decir(AJ_CON.frase("frases_gc_cerca", metros=M.metros(d)))
                 break
 
@@ -699,7 +701,10 @@ class Imperio:
         a = self.arm()
         if self.mision or self.trabajo:
             return False, tr("Termina antes lo que tienes entre manos.")
-        if int(a["armas"]) < pedido["n"]:
+        modelo = self.sis.taller_armas.reservar(pedido)          # por modelos: el que piden (taller_modelos.py, 1.8.5)
+        if modelo is False:
+            return False, self.sis.taller_armas.falta_txt(pedido)
+        if modelo is None and int(a["armas"]) < pedido["n"]:
             return False, tr('Para este pedido hacen falta {n} armas y tienes {tienes}. Espera a que el taller fabrique más.').format(n=pedido["n"], tienes=a["armas"])
         a["armas"] = int(a["armas"]) - pedido["n"]
         dest = self._destino_azar(250, 900, l)
@@ -710,7 +715,7 @@ class Imperio:
                           "enemigos": [G.grupo("pandillero", 3, tipo=tr('De {banda}').format(banda=pedido["banda"]), arma="pistola", salud=70)]})
         elif sorpresa < AJ_ARM("emboscada_prob") + AJ_ARM("policia_prob"):
             pasos.append({"tipo": "policia", "nivel": 3, "texto": AJ_ARM.frase("frases_policia") + " " + tr("Despista a la policía para cobrar.")})
-        euros = pedido["n"] * pedido["precio"]
+        euros = int(pedido["n"] * pedido["precio"] * self.sis.taller_armas.factor_precio(pedido))      # la calidad y los clientes fieles (taller_modelos.py)
         m = {"id": "entrega_armas", "imperio": "taller_armas", "titulo": tr('Entrega de armas a {banda}').format(banda=pedido["banda"]), "lugar": l.id, "contador": "entregas_armas",
              "pasos": pasos, "recompensa": {"dinero": 0}}
 
@@ -724,6 +729,7 @@ class Imperio:
                 self.cambiar_reputacion(AJ_ARM("fama_entrega"))
             self.j.stats["armas_vendidas"] = self.j.stats.get("armas_vendidas", 0) + pedido["n"]
             self.decir(AJ_ARM.frase("frases_entrega", banda=pedido["banda"], n=pedido["n"], euros=euros))
+            self.sis.taller_armas.vendido(pedido)                # un cliente que repite y una banda más armada (taller_modelos.py)
         m["al_completar"] = hecho
         self._empezar_repetible(m)
         return True, ""
@@ -740,7 +746,9 @@ class Imperio:
         k = min(AJ_ARM.entero("suelto_lote"), int(a["armas"]))
         if k <= 0:
             return 0, tr("No te quedan armas en el taller.")
-        euros = k * self.arm_precio_suelto()
+        euros = int(k * self.arm_precio_suelto() * self.sis.mercado.factor("armas"))      # lo que has vendido estos días (mercado_vivo.py)
+        self.sis.mercado.vendido("armas", k)
+        self.sis.taller_armas.vender_suelto(k)                   # salen de los modelos de los que más hay (taller_modelos.py)
         a["armas"] = int(a["armas"]) - k
         a["calor"] = float(a.get("calor", 0.0)) + k * AJ_ARM("suelto_calor")
         self.hon_negro(euros)
@@ -828,7 +836,7 @@ class Imperio:
         fuente = self.con() if que == "cajas" else self.arm()
         campo_fuente = "cajas" if que == "cajas" else "armas"
         if n > 0:
-            k = min(n, int(fuente[campo_fuente]), AJ_DIS.entero("sotano_tope") - int(d["cajas"]) - int(d["armas"]))
+            k = min(n, int(fuente[campo_fuente]), self.sis.seguridad.tope("sotano", AJ_DIS.entero("sotano_tope")) - int(d["cajas"]) - int(d["armas"]))
         else:
             k = -min(-n, int(d[que]))
         if k == 0:
@@ -930,6 +938,9 @@ class Imperio:
                 self.imp_pillado(tr("Fabricación ilegal de armas"), 3, AJ_ARM("prestigio_redada"))
                 self.j.stats["redadas"] = self.j.stats.get("redadas", 0) + 1
                 continue
+            if taller_modelos.activo(self):       # por modelos, con su cola y sus horas (taller_modelos.py, 1.8.5)
+                avisos += self.sis.taller_armas.fabricar(l, AJ_ARM.entero("armas_tope"))
+                continue
             hueco = AJ_ARM.entero("armas_tope") - int(arm["armas"])
             n = min(AJ_ARM.entero("produccion_dia"), int(arm["material"]) // max(1, AJ_ARM.entero("material_por_arma")), max(0, hueco))
             if n > 0:
@@ -959,7 +970,6 @@ class Imperio:
     def sabotear_camion(self, l, empresa):
         """Sabotear un camión de una empresa de la bolsa: o se le persigue y se le destroza en ruta, o se le cortan los frenos
         aparcado junto a uno de sus locales. Si sale bien, sus acciones caen, y alguien de la competencia te paga algo."""
-        from . import bolsa as B
         if self.imp_motivo():
             return False, self.imp_motivo()
         if self.mision or self.trabajo or self.guerra:
@@ -1002,7 +1012,6 @@ class Imperio:
 
     def destrozar_local(self, l):
         """Destrozar un local de una empresa de la bolsa: cristales rotos, la alarma, la policía, y sus acciones caen."""
-        from . import bolsa as B
         if self.imp_motivo():
             return False, self.imp_motivo()
         if self.de_servicio():

@@ -11,6 +11,7 @@ from juego import ajedrez as A
 from juego import config, guardar_escaso as G, karaoke as K, mesa_reglas as R, ocio_mesa as OM, parchis as PA, torneos as T
 from juego import opciones_dep as dep
 from juego.menus import Menu
+from ayudas.menus import cambiar_opciones
 
 
 def _partida(robot, genero="h", **opciones):
@@ -40,15 +41,13 @@ OPCIONES = {"mesa_brisca": True, "mesa_tute": True, "mesa_mus": True, "mesa_parc
             "mesa_apuestas": True, "mus_senas": True, "karaoke": True, "torneos": "normal", "modo_guardar": "libre"}
 
 
-def test_las_opciones_nuevas():
+def test_las_opciones_nuevas(robot):
     for k, v in OPCIONES.items():
         assert config.POR_DEFECTO[k] == v and k in dep.FOTO, k
     assert config.OPCIONES["mesa_dificultad"] == ["rival", "facil", "normal", "dificil"]
     assert config.OPCIONES["torneos"] == ["normal", "pocos", "muchos", "no"]
     assert config.OPCIONES["modo_guardar"] == ["libre", "casa", "casa_sitios"]
-    fuente = open("juego/menus_juego.py", encoding="utf-8").read()
-    for k in OPCIONES:
-        assert f'("{k}"' in fuente, k
+    cambiar_opciones(robot, list(OPCIONES))
 
 
 # ====================================================================== brisca y tute
@@ -506,7 +505,8 @@ def test_modo_de_guardar(robot):
     assert robot.app.pila[-1] is p
     escritas = []
     monkey = mj.escribir_ranura
-    mj.escribir_ranura = lambda p_, r: escritas.append(r) or True
+    from juego import menus_partidas                             # autoguardar vive allí desde la 1.8.5 (issue 102): se cambia en los dos
+    mj.escribir_ranura = menus_partidas.escribir_ranura = lambda p_, r: escritas.append(r) or True
     try:
         mj.autoguardar(p)
         assert not escritas                                      # sin guardado automático
@@ -521,7 +521,7 @@ def test_modo_de_guardar(robot):
         assert G.permitido(p)[0]                                 # en un servidor no cuenta
         p.en_servidor = False
     finally:
-        mj.escribir_ranura = monkey
+        mj.escribir_ranura = menus_partidas.escribir_ranura = monkey
     # la recuperación tras un cierre sigue funcionando con el modo exigente
     assert mj.guardar_por_si_acaso(p) in ("aparte", True)
 

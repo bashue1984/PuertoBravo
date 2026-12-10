@@ -5,7 +5,6 @@ teclas y los fotogramas; y se mira también la opción apagada, las partidas ant
 import types
 
 import pygame
-import pytest
 
 from juego import agenda as AG, ayudas_juego as AY, baja_vision as BV, config, mundo as M, sintesis
 from juego.catalogo_sonidos import FICHAS
@@ -16,12 +15,6 @@ from pruebas.test_171_tanda5 import _empezar, _todo, _texto, _elegir
 from pruebas.cuentas import SONIDOS
 
 NUEVOS = ("agenda_aviso", "marcador_radar", "marcador_enviar", "crucero_fijar", "crucero_soltar")
-
-
-@pytest.fixture
-def datos_de_serie():
-    yield
-    M.cargar_datos()
 
 
 def _ahora(p):
@@ -107,17 +100,14 @@ def test_la_agenda_junta_lo_que_ya_tiene_fecha_sin_guardarlo_aparte(robot):
     p = _empezar(robot)
     j = p.j
     from juego import biblioteca, loteria
-    libro = biblioteca.LIBROS[0]["id"] if getattr(biblioteca, "LIBROS", None) else None
-    if libro:
-        p.bib()["prestados"].append({"libro": libro, "hasta": p.dia + 2})
-    j.boletos = [{"n": 12345, "sorteo": p.dia, "donde": None}]
+    p.bib()["prestados"].append({"libro": biblioteca.LIBROS[0]["id"], "hasta": p.dia + 2})
+    j.loteria.boletos = [{"n": 12345, "sorteo": p.dia, "donde": None}]
     bar = next(l for l in p.mundo.lugares.values() if l.tipo in ("bar", "taberna"))
     j.quedadas = [{"con": "c:Lucía", "nombre": "Lucía", "lugar": bar.id, "min": _ahora(p) + 120, "act": "copa", "estado": "pendiente"}]
     textos = [e["texto"] for e in p.agenda_entradas()]
     assert any(t.startswith("Has quedado con Lucía") for t in textos)
     assert "Sorteo de la lotería, con tus boletos" in textos
-    if libro:
-        assert any(t.startswith("Devolver") for t in textos)
+    assert any(t.startswith("Devolver") for t in textos)
     assert not getattr(j, "agenda")                               # nada de eso se copia en tu agenda
     # Intro sobre la quedada lleva el GPS al bar
     _movil(robot, "Agenda")

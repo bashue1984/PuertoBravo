@@ -10,6 +10,7 @@ import random
 
 import pygame
 
+import ayudas
 from juego import menus_juego, mesa, sistemas
 from juego.menus import Dialogo, Menu, Opcion
 from test_ronda import BASURA, _coherente
@@ -128,9 +129,8 @@ def test_todos_los_vehiculos_y_todo_lo_que_se_hace_con_ellos(robot):
         robot.frames(10, mantener=(pygame.K_SPACE,))
         _coherente(p, donde)
         # la radio
-        if hasattr(app, "radio"):
-            for k in (pygame.K_PAGEUP, pygame.K_PAGEDOWN):
-                robot.tecla(k)
+        for k in (pygame.K_PAGEUP, pygame.K_PAGEDOWN):
+            robot.tecla(k)
         # trabajar con él, si sirve para eso
         if modelo.get("trabajo"):
             v.vel = 0.0
@@ -350,6 +350,9 @@ def test_mar_aire_y_agua(robot):
     app = robot.app
     j = p.j
     p.cfg["sucesos"] = False
+    # esta ronda recorre muelles, helipuertos y aeródromos: el salto de siempre y la llegada al momento (camino corto); el
+    # vuelo real se juega en test_171_vuelo y el trayecto en el tramo de abajo, que lo enciende
+    ayudas.camino_corto(app)
     mar = _mapa_de_mar(p)
     # todos los muelles: llegar en barco y atracar; todos los embarcaderos: zarpar
     muelles = [l for l in mar.lugares.values() if l.get("a_mapa") in p.mapas and p.lug(l.get("a_lugar"))]
@@ -429,13 +432,13 @@ def test_mar_aire_y_agua(robot):
     t.a_pie()
     t.sano()
     t.ir("puerto_bravo", heli.x, heli.y)
-    app.viajes_en_pruebas = True
+    app.cfg["viajes_trayecto"] = True                                         # el vuelo de pasajero, con su trayecto
     menus_juego.lugar(p, heli)
     m = app.pila[-1]
     m.i = 0
     robot.tecla(pygame.K_RETURN)
     robot.frames(30 * 36)
-    app.viajes_en_pruebas = False
+    app.cfg["viajes_trayecto"] = False
     t.al_juego("vuelo de pasajero")
     assert app.partida.mundo.id != "puerto_bravo"
     assert t.cuenta["muelles"] == len(muelles)
@@ -671,6 +674,7 @@ def test_todo_el_transporte_publico(robot):
     t = Total(robot)
     app = robot.app
     p.cfg["sucesos"] = False
+    ayudas.camino_corto(app)                 # parada a parada, al momento; el viaje largo de cada ciudad enciende el trayecto
     viajes = {"tranvia": 0, "tren": 0, "avion": 0}
     # tranvía: en cada ciudad, la vuelta entera parada a parada, y un viaje largo con trayecto bajándose a mitad
     for mapa in [m for m in p.mapas.values() if m.tipo == "ciudad"]:
@@ -690,7 +694,7 @@ def test_todo_el_transporte_publico(robot):
             assert app.pila[-1] is p and any(math.hypot(p.j.x - x.x, p.j.y - x.y) < 3 for x in linea), parada.id
             viajes["tranvia"] += 1
             del siguiente
-        app.viajes_en_pruebas = True
+        app.cfg["viajes_trayecto"] = True
         p.teletransportar(linea[0].x, linea[0].y)
         menus_juego.lugar(p, linea[0])
         m = app.pila[-1]
@@ -701,7 +705,7 @@ def test_todo_el_transporte_publico(robot):
         robot.frames(30 * 20)
         robot.tecla(pygame.K_RETURN)                                          # me bajo en la próxima
         robot.frames(30 * 16)
-        app.viajes_en_pruebas = False
+        app.cfg["viajes_trayecto"] = False
         t.al_juego(f"tranvía de {mapa.nombre}")
         assert any(math.hypot(p.j.x - x.x, p.j.y - x.y) < 3 for x in linea), mapa.id
         t.voz(f"tranvía de {mapa.nombre}")

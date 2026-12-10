@@ -198,11 +198,12 @@ def contrabando(p, l):
         lote = I.AJ_CON.entero("venta_lote")
         return [
             Opcion(lambda: tr('Rutas de hoy: {n}').format(n=len(p.con_rutas_hoy())), rutas, ayuda=tr("Las cargas que esperan hoy: por mar, de noche, o por aire, en una pista escondida.")),
-            Opcion(lambda: tr('Cajas guardadas: {n} de {tope}. Hoy pagan unos {precio} euros la caja').format(n=c["cajas"], tope=I.AJ_CON.entero("almacen_tope"), precio=int(float(c.get("valor", 0)) * p.con_mercado() / 100.0)),
+            Opcion(lambda: tr('Cajas guardadas: {n} de {tope}. Hoy pagan unos {precio} euros la caja').format(n=c["cajas"], tope=p.sis.seguridad.tope("almacen", I.AJ_CON.entero("almacen_tope")), precio=int(float(c.get("valor", 0)) * p.con_mercado() / 100.0)),
                    ayuda=tr("El precio cambia cada día. Cuantas más cajas guardes, más fácil es una redada.")),
             Opcion(tr('Vender {n} cajas').format(n=lote), vender(lote), ayuda=tr("Al precio de hoy, a un comprador de confianza. Dinero en mano y sin justificar.")),
             Opcion(tr("Vender todas las cajas"), vender(10 ** 6), ayuda=tr("Todas al precio de hoy.")),
-        ] + _blanquear(p, l, I.AJ_CON, como=tr("Haces pasar por ventas del almacén")) + [_como(p)]
+        ] + p.sis.seguridad.opcion_ampliar("almacen", I.AJ_CON.entero("almacen_tope"), Opcion, lambda: mm.refrescar(False)) \
+            + _blanquear(p, l, I.AJ_CON, como=tr("Haces pasar por ventas del almacén")) + [_como(p)]      # ampliarlo (seguridad_privada.py, 1.8.5)
     mm = _menu_lugar(p, l, ops)
 
 
@@ -245,6 +246,7 @@ def taller_armas(p, l):
             Opcion(tr('Comprar 5 lotes de material: {euros} euros').format(euros=5 * precio), _hacer(p, lambda: p.arm_material(5), lambda: mm), ayuda=tr("Acero, muelles y cañones sin marcar.")),
             Opcion(tr('Comprar 20 lotes de material: {euros} euros').format(euros=20 * precio), _hacer(p, lambda: p.arm_material(20), lambda: mm), ayuda=tr("Para muchos días de trabajo.")),
             Opcion(lambda: tr('Pedidos de las bandas: {n}').format(n=len(p.arm_pedidos())), pedidos, ayuda=tr("Lo que piden las bandas de la comarca, cuántas, a qué precio y hasta cuándo.")),
+            *p.sis.taller_armas.opciones_lugar(l, Opcion),           # qué fabricar, existencias y mejoras (taller_modelos.py, 1.8.5)
             Opcion(tr('Vender {n} sueltas a {precio} euros cada una').format(n=I.AJ_ARM.entero("suelto_lote"), precio=p.arm_precio_suelto()),
                    lambda: (lambda r: (app.son("error") if not r[0] else p.son("dinero", cat="interfaz"), app.decir(r[1], True), mm.refrescar(False)))(p.arm_vender_suelto()),
                    ayuda=tr("A compradores sueltos, sin salir de aquí: menos dinero que un pedido, y se habla más del taller.")),
@@ -312,7 +314,8 @@ def opciones_discoteca(p, l, refrescar):
         if p.imp_tuyos("taller_armas"):
             ops += [Opcion(tr("Bajar 5 armas del taller"), mover("armas", 5), ayuda=tr("Si hay redada en el taller, estas no se las llevan.")),
                     Opcion(tr("Subir 5 armas al taller, para venderlas"), mover("armas", -5), ayuda=tr("Las armas se venden desde el taller."))]
-        m = Menu(app, lambda: tr('El sótano: {cajas} cajas y {armas} armas, de {tope}').format(cajas=d["cajas"], armas=d["armas"], tope=I.AJ_DIS.entero("sotano_tope")),
+        ops += p.sis.seguridad.opcion_ampliar("sotano", I.AJ_DIS.entero("sotano_tope"), Opcion) if ops else []      # ampliarlo (seguridad_privada.py, 1.8.5)
+        m = Menu(app, lambda: tr('El sótano: {cajas} cajas y {armas} armas, de {tope}').format(cajas=d["cajas"], armas=d["armas"], tope=p.sis.seguridad.tope("sotano", I.AJ_DIS.entero("sotano_tope"))),
                  ops or [Opcion(tr("No tienes almacén ni taller de los que traer nada"), ayuda=tr("Compra el almacén de contrabando o el taller oculto."))])
         app.abrir(m)
 

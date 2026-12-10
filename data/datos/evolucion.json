@@ -1,0 +1,1278 @@
+{
+  "nota": "Lo que salió del foro (mensajes 1012, 1013 y 1021) y del estudio de otros juegos accesibles, 1.8.5: las joyas que llevas puestas (joyas_puestas.py), el armero de tu banda (arsenal_banda.py), el taller de armas por modelos (taller_modelos.py), los ascensos que no caben (ascensos.py), las sedes en el mapa (sedes_banda.py), la seguridad contratada (seguridad_privada.py), los intereses del banco (banco_intereses.py), los avisos y los retos (avisos_juego.py), los apagones (apagones.py), los talentos (habilidades_mas.py), el perro y el gato (mascotas_mas.py), el desgaste (desgaste.py), el mercado (mercado_vivo.py), tus negocios (negocios_vida.py), el mundo que se abre (mundo_abierto.py) y las ayudas para quien empieza (novatos.py). Un mod puede cambiar cualquier número o frase, y añadir modelos y mejoras del taller, retos, talentos, especialidades y aperturas.",
+  "joyas_puestas": [
+    {
+      "id": "general",
+      "estilo_elegante": 40,
+      "estilo_fiesta": 25,
+      "estilo_calle": 10,
+      "estilo_deporte": 5,
+      "estilo_otro": 10,
+      "conjunto": 10,
+      "joyas_max": 40,
+      "valor_tope": 15000,
+      "cert": 2,
+      "cert_max": 6,
+      "max_piezas": 6,
+      "sobrecarga": 8,
+      "sucio": 20,
+      "cita_div": 25,
+      "cita_frase": 60,
+      "vendedor_pct": 10,
+      "prestigio_umbral": 60,
+      "prestigio": 1,
+      "riesgo_pct": 3,
+      "riesgo_valor": 1500,
+      "riesgo_desde": 22,
+      "riesgo_hasta": 6,
+      "recupera_pct": 30,
+      "recupera_dias": 3,
+      "recuerda_pct": 40,
+      "recuerda_afinidad": 1,
+      "ranuras": [
+        "mano_derecha=en la mano derecha",
+        "mano_izquierda=en la mano izquierda",
+        "muneca_izquierda=en la muñeca izquierda",
+        "muneca_derecha=en la muñeca derecha",
+        "cuello=al cuello",
+        "orejas=en las orejas",
+        "punos=en los puños de la camisa"
+      ],
+      "clases": [
+        "anillo=mano_derecha,mano_izquierda",
+        "reloj=muneca_izquierda,muneca_derecha",
+        "pulsera=muneca_derecha,muneca_izquierda",
+        "cadena=cuello",
+        "collar=cuello",
+        "pendiente=orejas",
+        "gemelos=punos"
+      ],
+      "tipos_elegantes": [
+        "hotel",
+        "casino",
+        "joyeria",
+        "museo",
+        "restaurante",
+        "club",
+        "teatro",
+        "opera",
+        "galeria"
+      ],
+      "frases_poner": [
+        "Te pones {cosa} {donde}."
+      ],
+      "frases_quitar": [
+        "Te quitas {cosa} y lo guardas en tu joyero."
+      ],
+      "frases_cita": [
+        "{n} se fija en lo que llevas: vas muy bien."
+      ],
+      "frases_prestigio": [
+        "La gente se fija en ti al entrar: tu elegancia no pasa desapercibida."
+      ],
+      "frases_tiron": [
+        "¡Un tirón! Alguien pasa corriendo y te arranca {cosa}. Se pierde entre las calles."
+      ],
+      "frases_recupera": [
+        "La policía ha recuperado {cosa} que te robaron de un tirón. Te lo devuelven: ya está en tu joyero."
+      ],
+      "frases_recuerda": [
+        "{n} lleva {cosa} que le regalaste, y te lo hace notar con una sonrisa."
+      ],
+      "frases_lleva": [
+        "Lleva {cosa} que le regalaste."
+      ]
+    }
+  ],
+  "arsenal_banda": [
+    {
+      "id": "general",
+      "balas_por_arma": 24,
+      "espera_min": 0.35,
+      "espera_mult": 2.5,
+      "dano_pct": 85,
+      "cuerpo_cerca": 8,
+      "aviso_cada": 6,
+      "historial": 30,
+      "tipos": [
+        "fuego",
+        "cuerpo"
+      ],
+      "frases_sin_balas": [
+        "{n}: «¡Me he quedado sin balas!»",
+        "{n}: «¡Sin munición! Saco la otra.»"
+      ],
+      "frases_cambio": [
+        "{n} saca {arma}."
+      ],
+      "frases_dar": [
+        "Le das a {n} {arma}. «Gracias. La cuidaré.»"
+      ],
+      "frases_quitar": [
+        "{n} te devuelve {arma}, que vuelve al armero."
+      ],
+      "frases_espera": [
+        "{n}: «Aquí me quedo.»"
+      ],
+      "frases_viene": [
+        "{n}: «Voy contigo.»"
+      ],
+      "frases_perdida": [
+        "Has perdido lo que llevaba {n}: {cosas}."
+      ]
+    }
+  ],
+  "taller_modelos": [
+    {
+      "id": "general",
+      "horas_noche": 6,
+      "calidad_pct": 10,
+      "fiel_pct": 5,
+      "fiel_max": 25,
+      "fuerza_por_arma": 0.6,
+      "historial": 30,
+      "calor_turno": 0.5,
+      "frases_hecho": [
+        "En el taller: {cosas}. Existencias: {total}."
+      ],
+      "frases_parado": [
+        "El banco del taller está parado: para {modelo} hacen falta {m} lotes de material y quedan {q}."
+      ],
+      "frases_al_armero": [
+        "{n} de {modelo} pasan al armero de tu banda."
+      ],
+      "frases_arma_banda": [
+        "Con las armas que les vendiste, {banda} se han hecho más fuertes."
+      ]
+    }
+  ],
+  "modelos_taller": [
+    {
+      "id": "pistola",
+      "categoria": "pistolas",
+      "material": 2,
+      "horas": 2
+    },
+    {
+      "id": "silenciada",
+      "categoria": "pistolas",
+      "material": 3,
+      "horas": 3
+    },
+    {
+      "id": "revolver",
+      "categoria": "revólveres",
+      "material": 3,
+      "horas": 3
+    },
+    {
+      "id": "escopeta",
+      "categoria": "escopetas",
+      "material": 3,
+      "horas": 3
+    },
+    {
+      "id": "escopeta_corredera",
+      "categoria": "escopetas",
+      "material": 4,
+      "horas": 4
+    },
+    {
+      "id": "subfusil",
+      "categoria": "subfusiles",
+      "material": 4,
+      "horas": 4
+    },
+    {
+      "id": "uzi",
+      "categoria": "subfusiles",
+      "material": 3,
+      "horas": 3
+    },
+    {
+      "id": "rifle",
+      "categoria": "rifles",
+      "material": 5,
+      "horas": 6
+    },
+    {
+      "id": "carabina",
+      "categoria": "rifles",
+      "material": 5,
+      "horas": 5
+    }
+  ],
+  "mejoras_taller": [
+    {
+      "id": "torno",
+      "nombre": "Un torno mejor",
+      "precio": 9000,
+      "horas": 3,
+      "calidad": 1,
+      "calor": 0,
+      "desc": "Más rápido y más fino: más horas cada noche y mejor acabado."
+    },
+    {
+      "id": "segundo_armero",
+      "nombre": "Un segundo armero",
+      "precio": 6000,
+      "horas": 4,
+      "calidad": 0,
+      "calor": 0,
+      "desc": "Otra persona en el banco: muchas más horas cada noche."
+    },
+    {
+      "id": "turno_noche",
+      "nombre": "El turno de noche",
+      "precio": 3000,
+      "horas": 4,
+      "calidad": 0,
+      "calor": 1,
+      "desc": "El banco no para, pero se oye más: se habla más del taller."
+    },
+    {
+      "id": "banco_pulido",
+      "nombre": "Un banco de pulido y pavonado",
+      "precio": 7000,
+      "horas": 0,
+      "calidad": 2,
+      "calor": 0,
+      "desc": "Las armas salen como de fábrica: se pagan mejor."
+    }
+  ],
+  "ascensos_banda": [
+    {
+      "id": "general",
+      "grados_max": 2,
+      "grado_sueldo_pct": 15,
+      "grado_lealtad": 6,
+      "paga_extra": 300,
+      "paga_lealtad": 8,
+      "encargo_lealtad": 5,
+      "encargo_meritos": 2,
+      "encargo_dias": 7,
+      "promesa_lealtad": 15,
+      "promesa_rota": 20,
+      "mando_lealtad": 10,
+      "promesa_dias": 3,
+      "queja_dias": 7,
+      "queja_resta": 3,
+      "irse_dias": 30,
+      "irse_lealtad": 25,
+      "irse_pct": 20,
+      "aviso_dias": 7,
+      "grados": [
+        "veterano|veterana",
+        "de confianza|de confianza"
+      ],
+      "frases_esperan": [
+        "En tu banda esperan un ascenso para el que no hay hueco: {lista}. Lo ves en Tu banda, Rangos."
+      ],
+      "frases_grado": [
+        "{n} pasa a ser {grado}. «No se me olvidará.»"
+      ],
+      "frases_paga": [
+        "{n} recibe {e} euros y lo entiende: «Esperaré mi momento.»"
+      ],
+      "frases_encargo": [
+        "Le das a {n} un encargo de confianza. Se le ve orgullos{o}."
+      ],
+      "frases_promesa": [
+        "Le prometes a {n} el siguiente hueco. «Te tomo la palabra.»"
+      ],
+      "frases_cumple": [
+        "{n} recuerda que se lo prometiste, y lo has cumplido."
+      ],
+      "frases_rota": [
+        "{n} se entera de que el hueco que le prometiste es para otro. No lo olvidará."
+      ],
+      "frases_mando": [
+        "{n} lleva desde hoy la sede de {barrio}. «No te fallaré.»"
+      ],
+      "frases_queja": [
+        "{n} está cansad{o} de esperar su ascenso."
+      ],
+      "frases_se_va": [
+        "{n} se ha cansado de esperar y se ha ido con {banda}."
+      ]
+    }
+  ],
+  "intereses_banco": [
+    {
+      "id": "general",
+      "tramo_1": 20000,
+      "tasa_1": 0.3,
+      "tramo_2": 200000,
+      "tasa_2": 0.1,
+      "tasa_3": 0,
+      "tope_dia": 300,
+      "prestigio": 75,
+      "prestigio_pct": 50,
+      "antes": 0.5,
+      "antes_prestigio": 1
+    }
+  ],
+  "avisos_juego": [
+    {
+      "id": "general",
+      "pausa_voz": 0.7,
+      "parte_min": 3,
+      "parte_guardar": 40,
+      "ideas": 3,
+      "retos": 2,
+      "reto_dias": 7,
+      "frases_parte": [
+        "Esta noche: {texto}"
+      ],
+      "frases_parte_resumen": [
+        "Han pasado {n} cosas esta noche. Las oyes en el móvil, en Parte de la noche."
+      ],
+      "frases_reto_nuevo": [
+        "Retos de esta semana: {lista}. Los ves en el móvil, en Qué puedo hacer ahora."
+      ],
+      "frases_reto_hecho": [
+        "Reto cumplido: {reto}. Te llevas {euros} euros."
+      ],
+      "frases_silencio": [
+        "La música y el ambiente callan. Control F8 los devuelve."
+      ],
+      "frases_sonido": [
+        "Vuelven la música y el ambiente."
+      ]
+    }
+  ],
+  "retos_semana": [
+    {
+      "id": "misiones",
+      "stat": "misiones",
+      "n": 3,
+      "euros": 1500,
+      "texto": "completa {n} misiones"
+    },
+    {
+      "id": "vendidos",
+      "stat": "coches_vendidos",
+      "n": 2,
+      "euros": 1200,
+      "texto": "vende {n} coches en el concesionario"
+    },
+    {
+      "id": "armas",
+      "stat": "armas_vendidas",
+      "n": 6,
+      "euros": 2000,
+      "texto": "vende {n} armas de tu taller"
+    },
+    {
+      "id": "peces",
+      "stat": "peces",
+      "n": 10,
+      "euros": 600,
+      "texto": "pesca {n} peces"
+    },
+    {
+      "id": "robados",
+      "stat": "vehiculos_robados",
+      "n": 3,
+      "euros": 800,
+      "texto": "roba {n} vehículos"
+    },
+    {
+      "id": "joyas",
+      "stat": "joyas_regaladas",
+      "n": 1,
+      "euros": 500,
+      "texto": "regala {n} joya a alguien de tu vida social"
+    },
+    {
+      "id": "atracos",
+      "stat": "atracos_locales",
+      "n": 2,
+      "euros": 900,
+      "texto": "atraca {n} locales"
+    },
+    {
+      "id": "taxi",
+      "stat": "carreras_taxi",
+      "n": 5,
+      "euros": 700,
+      "texto": "haz {n} carreras de taxi"
+    }
+  ],
+  "apagones": [
+    {
+      "id": "general",
+      "temporal_pct": 35,
+      "azar_pct": 4,
+      "horas_min": 3,
+      "horas_max": 9,
+      "negocio_pct": 50,
+      "menos_busqueda": 1,
+      "sensibilidad": 60,
+      "factor_min": 70,
+      "factor_max": 140,
+      "temporales": [
+        "temporal",
+        "gota_fria"
+      ],
+      "frases_empieza": [
+        "Se ha ido la luz en {barrio}. Las farolas, los semáforos y las alarmas, apagados."
+      ],
+      "frases_vuelve": [
+        "Ha vuelto la luz en {barrio}."
+      ],
+      "frases_entras": [
+        "En {barrio} no hay luz: farolas apagadas y persianas bajadas."
+      ],
+      "frases_idea": [
+        "Hay un apagón en {barrio}: sin alarmas, un atraco allí deja menos búsqueda."
+      ]
+    }
+  ],
+  "sedes_mapa": [
+    {
+      "id": "general",
+      "resistencia": 40,
+      "resistencia_max": 200,
+      "refuerzo": 20,
+      "refuerzo_precio": 1500,
+      "vigilante": 15,
+      "fiesta_precio": 60,
+      "fiesta_lealtad": 6,
+      "fiesta_dias": 7,
+      "fiesta_policia_pct": 20,
+      "fiesta_multa": 800,
+      "cumple_precio": 150,
+      "cumple_lealtad": 10,
+      "cumple_olvido": 3,
+      "anio_dias": 90,
+      "asalto_raros": 3,
+      "asalto_normales": 7,
+      "asalto_frecuentes": 12,
+      "asalto_fuerza": 60,
+      "asalto_caja_pct": 40,
+      "asalto_armas_pct": 40,
+      "asalto_resistencia": 30,
+      "asalto_cerca": 200,
+      "asalto_enemigos": 4,
+      "libro": 40,
+      "plazas_local": 8,
+      "registro_pct": 1,
+      "registro_por_arma": 0.1,
+      "registro_max_armas": 4,
+      "registro_droga": 2,
+      "registro_armas_pct": 50,
+      "registro_multa": 2500,
+      "frases_entras": [
+        "La sede de {banda}: {tipo}. Te saludan los que están."
+      ],
+      "frases_asalto_aviso": [
+        "Te llega un chivatazo: {rival} va a asaltar tu sede de {barrio} hoy a las {hora}."
+      ],
+      "frases_asalto_defiende": [
+        "{rival} llega a tu sede de {barrio}. ¡A defenderla!"
+      ],
+      "frases_asalto_aguanta": [
+        "{rival} intentó asaltar tu sede de {barrio}, pero la puerta y los tuyos aguantaron."
+      ],
+      "frases_asalto_cae": [
+        "{rival} ha asaltado tu sede de {barrio}: se han llevado {euros} euros de la caja y {armas} armas."
+      ],
+      "frases_fiesta": [
+        "Fiesta en la sede: música, comida y bebida para los tuyos. Te lo agradecen."
+      ],
+      "frases_fiesta_policia": [
+        "La fiesta se oye desde la calle y viene la policía: multa de {multa} euros."
+      ],
+      "frases_cumple": [
+        "Hoy es el cumpleaños de {n}."
+      ],
+      "frases_cumple_fiesta": [
+        "Celebráis el cumpleaños de {n} en la sede. No lo olvidará."
+      ],
+      "frases_cumple_olvido": [
+        "Se te pasó el cumpleaños de {n}, y se ha notado."
+      ],
+      "frases_local_sede": [
+        "{lugar} es desde hoy una sede de tu banda: {n} plazas más. La caja y el armero, dentro."
+      ],
+      "frases_registro": [
+        "La policía ha registrado tu sede de {barrio}: se llevan {n} armas del armero y te multan con {multa} euros."
+      ],
+      "frases_base": [
+        "La base de {banda}. Desde fuera se oye que hay gente dentro."
+      ]
+    }
+  ],
+  "seguridad_privada": [
+    {
+      "id": "general",
+      "ampliar_paso": 20,
+      "ampliar_precio": 6000,
+      "ampliar_max": 3,
+      "frases_cuota": [
+        "Seguridad de tus propiedades: {euros} euros de cuota."
+      ],
+      "frases_sin_cuota": [
+        "No llega el dinero para la seguridad de {lugar}: la dan de baja."
+      ]
+    }
+  ],
+  "niveles_seguridad": [
+    {
+      "id": "alarma",
+      "nombre": "una alarma",
+      "precio": 800,
+      "cuota": 10,
+      "robo_pct": 40,
+      "extorsion_pct": 15
+    },
+    {
+      "id": "camaras",
+      "nombre": "alarma y cámaras",
+      "precio": 2500,
+      "cuota": 25,
+      "robo_pct": 65,
+      "extorsion_pct": 35
+    },
+    {
+      "id": "guardia",
+      "nombre": "un guardia de noche",
+      "precio": 4000,
+      "cuota": 90,
+      "robo_pct": 90,
+      "extorsion_pct": 60
+    }
+  ],
+  "habilidades_mas": [
+    {
+      "id": "general",
+      "lento": 0.6,
+      "normal": 1,
+      "rapido": 1.6,
+      "primer_talento": 5,
+      "segundo_talento": 10,
+      "niveles": [
+        "0=aprendiz",
+        "3=aficionado",
+        "5=oficial",
+        "8=experto",
+        "10=maestro"
+      ],
+      "frases_talento": [
+        "Ya puedes elegir un talento de {hab}: en el móvil, Habilidades y logros, Habilidades."
+      ],
+      "frases_elegido": [
+        "Talento nuevo: {nombre}. {desc}"
+      ]
+    }
+  ],
+  "talentos": [
+    {
+      "id": "piloto",
+      "habilidad": "conduccion",
+      "efecto": "velocidad",
+      "valor": 0.05,
+      "nombre": "Piloto",
+      "desc": "Al volante sacas un cinco por ciento más de velocidad."
+    },
+    {
+      "id": "fino",
+      "habilidad": "conduccion",
+      "efecto": "choques",
+      "valor": 0.25,
+      "nombre": "Conductor fino",
+      "desc": "Al chocar, tu vehículo se daña una cuarta parte menos."
+    },
+    {
+      "id": "certero",
+      "habilidad": "punteria",
+      "efecto": "acierto",
+      "valor": 0.06,
+      "nombre": "Tirador certero",
+      "desc": "Aciertas algo más con cualquier arma."
+    },
+    {
+      "id": "cubierto",
+      "habilidad": "punteria",
+      "efecto": "golpes",
+      "valor": 0.06,
+      "nombre": "Sabes cubrirte",
+      "desc": "En un tiroteo recibes algo menos de daño."
+    },
+    {
+      "id": "duro",
+      "habilidad": "resistencia",
+      "efecto": "golpes",
+      "valor": 0.1,
+      "nombre": "Duro de pelar",
+      "desc": "Recibes un diez por ciento menos de daño."
+    },
+    {
+      "id": "fondo",
+      "habilidad": "resistencia",
+      "efecto": "carrera",
+      "valor": 0.08,
+      "nombre": "Buen fondo",
+      "desc": "A pie, corres un ocho por ciento más."
+    },
+    {
+      "id": "paciente",
+      "habilidad": "pesca",
+      "efecto": "picada",
+      "valor": 0.25,
+      "nombre": "Paciente",
+      "desc": "Los peces pican antes."
+    },
+    {
+      "id": "buen_ojo",
+      "habilidad": "pesca",
+      "efecto": "valor_pez",
+      "valor": 0.2,
+      "nombre": "Buen ojo",
+      "desc": "Lo que pescas vale un veinte por ciento más."
+    }
+  ],
+  "mascotas_mas": [
+    {
+      "id": "general",
+      "enferma_pct": 2,
+      "enferma_vacunado_pct": 0.5,
+      "vacuna_dias": 60,
+      "vacuna_precio": 60,
+      "veterinario_precio": 90,
+      "vigila_metros": 15,
+      "gato_precio": 50,
+      "gato_hambre_dia": 40,
+      "gato_animo": 3,
+      "gato_vinculo_caricia": 6,
+      "gato_vinculo_comida": 4,
+      "nombres_gato": [
+        "Mishi",
+        "Canela",
+        "Tizón",
+        "Luna",
+        "Pelusa",
+        "Garbanzo"
+      ],
+      "frases_espera": [
+        "{perro} se sienta y te espera aquí."
+      ],
+      "frases_ven": [
+        "{perro} vuelve corriendo a tu lado."
+      ],
+      "frases_vigila": [
+        "{perro} se tumba junto a tu vehículo. Nadie se acercará."
+      ],
+      "frases_enferma": [
+        "{perro} está decaído y no come bien: necesita el veterinario de la protectora."
+      ],
+      "frases_cura": [
+        "El veterinario cura a {perro} y le pone la vacuna. Vuelve a mover el rabo."
+      ],
+      "frases_gato_casa": [
+        "{gato} sale a recibirte y se te enreda en las piernas."
+      ],
+      "frases_gato_esconde": [
+        "{gato} no sale a recibirte: lleva días sin que le hagas caso."
+      ]
+    }
+  ],
+  "desgaste": [
+    {
+      "id": "general",
+      "por_disparo_suave": 0.15,
+      "por_disparo_realista": 0.4,
+      "aviso": 30,
+      "punteria_sucia": 0.12,
+      "limpiar_precio": 30,
+      "motor_km": 400,
+      "motor_pct": 15,
+      "motor_vel": 0.75,
+      "averia_local_pct": 2,
+      "averia_local_ingreso": 80,
+      "averia_local_precio": 250,
+      "averia_local_animo": 2,
+      "frases_aviso_arma": [
+        "Tu {arma} necesita limpieza: se ha ensuciado de tanto disparar."
+      ],
+      "frases_limpia": [
+        "Limpias y engrasas {armas}. Como nuevas."
+      ],
+      "frases_motor_aviso": [
+        "El motor de {coche} hace un ruido raro. Llévalo al taller antes de que vaya a más."
+      ],
+      "frases_motor": [
+        "El motor de {coche} falla: no pasa de tres cuartos de su velocidad hasta que lo arreglen en un taller."
+      ],
+      "frases_averia_local": [
+        "En {lugar} hay {averia}. Se arregla desde el menú del sitio."
+      ],
+      "averias_local": [
+        "una gotera",
+        "la caldera rota",
+        "un problema con la luz",
+        "una tubería que pierde"
+      ]
+    }
+  ],
+  "mercado_vivo": [
+    {
+      "id": "general",
+      "paso_pct": 4,
+      "minimo_pct": 55,
+      "olvido_pct": 30,
+      "accion_pct": 0.05,
+      "accion_max_pct": 15,
+      "tranquila": 0.5,
+      "normal": 1,
+      "loca": 2,
+      "frases_satura": [
+        "Con tanto de lo mismo, ya te pagan menos."
+      ]
+    }
+  ],
+  "negocios_vida": [
+    {
+      "id": "general",
+      "falta_pct": 3,
+      "falta_animo_bajo": 8,
+      "falta_resta": 10,
+      "paga_precio": 60,
+      "paga_animo": 20,
+      "animo_baja_dia": 2,
+      "especialidad_nivel": 3,
+      "barrio_abandonado": 90,
+      "barrio_humilde": 95,
+      "barrio_prospero": 110,
+      "rival_pct": 35,
+      "rival_lealtad": 40,
+      "frases_falta": [
+        "Hoy falta {n} en {lugar}: da algo menos."
+      ],
+      "frases_paga": [
+        "Das una paga extra a la plantilla de {lugar}. Se nota el buen ambiente."
+      ],
+      "frases_especialidad": [
+        "{lugar} se especializa: {e}."
+      ],
+      "frases_jaleo": [
+        "Jaleo de madrugada en {lugar}: multa de {e} euros."
+      ]
+    }
+  ],
+  "especialidades_negocio": [
+    {
+      "id": "fina",
+      "nombre": "clientela fina",
+      "ingreso_pct": 20,
+      "prestigio_min": 50,
+      "sin_prestigio_pct": 5,
+      "lealtad_dia": 0,
+      "jaleo_pct": 0,
+      "multa": 0,
+      "desc": "Da un veinte por ciento más si tienes prestigio; si no, poco más."
+    },
+    {
+      "id": "popular",
+      "nombre": "popular, para el barrio",
+      "ingreso_pct": 10,
+      "prestigio_min": 0,
+      "sin_prestigio_pct": 10,
+      "lealtad_dia": 0.3,
+      "jaleo_pct": 0,
+      "multa": 0,
+      "desc": "Da algo más y el barrio te quiere un poco más cada día."
+    },
+    {
+      "id": "noche",
+      "nombre": "de noche",
+      "ingreso_pct": 25,
+      "prestigio_min": 0,
+      "sin_prestigio_pct": 25,
+      "lealtad_dia": 0,
+      "jaleo_pct": 5,
+      "multa": 300,
+      "desc": "Da bastante más, pero a veces hay jaleo de madrugada y multa."
+    }
+  ],
+  "mundo_abierto": [
+    {
+      "id": "general",
+      "fuera_dias_max": 3,
+      "fuera_pct": 50,
+      "fuera_horas_min": 48,
+      "frases_cerrada": [
+        "Aún no puedes ir a {mapa}: {falta}."
+      ],
+      "frases_abierta": [
+        "Se ha abierto {mapa}: ya puedes ir."
+      ],
+      "frases_fuera": [
+        "Mientras no estabas, tus negocios han dado {euros} euros."
+      ]
+    }
+  ],
+  "aperturas": [
+    {
+      "id": "isla_tortuga",
+      "mapa": "isla_tortuga",
+      "requiere": "barco",
+      "n": 1,
+      "texto": "hace falta tener un barco"
+    },
+    {
+      "id": "plataforma",
+      "mapa": "plataforma",
+      "requiere": "misiones",
+      "n": 15,
+      "texto": "hace falta haber completado {n} misiones"
+    },
+    {
+      "id": "san_lucero",
+      "mapa": "san_lucero",
+      "requiere": "dinero",
+      "n": 20000,
+      "texto": "hace falta tener {n} euros"
+    }
+  ],
+  "novatos": [
+    {
+      "id": "general",
+      "fragmentos": 6,
+      "respuestas_sin_ia": 2,
+      "minimo": 1,
+      "frases_robo": [
+        "{v} no es tuyo. Si te lo llevas, es un delito."
+      ],
+      "frases_no_robo": [
+        "Lo dejas estar."
+      ],
+      "frases_pensando": [
+        "Buscando en la ayuda..."
+      ],
+      "frases_nada": [
+        "No he encontrado nada sobre eso en la ayuda. Prueba con otras palabras, o pulsa F1 para ver las teclas por categorías."
+      ],
+      "vacias": [
+        "el",
+        "la",
+        "los",
+        "las",
+        "un",
+        "una",
+        "de",
+        "del",
+        "en",
+        "a",
+        "al",
+        "y",
+        "o",
+        "que",
+        "como",
+        "cómo",
+        "se",
+        "me",
+        "mi",
+        "para",
+        "por",
+        "con",
+        "qué",
+        "quiero",
+        "puedo",
+        "hacer",
+        "es"
+      ]
+    }
+  ],
+  "banda_heridos": [
+    {
+      "id": "general",
+      "blanco_pct": 30,
+      "mas_cerca_pct": 50,
+      "dano_pct": 40,
+      "noqueado_seg": 40,
+      "levanta_pct": 30,
+      "herido_pct": 50,
+      "frases_herido": [
+        "¡Le han dado a {n}! Le cuesta seguir en pie.",
+        "{n} se lleva un tiro y aguanta como puede."
+      ],
+      "frases_noqueado": [
+        "¡{n} cae! Se queda en el suelo, fuera de combate. Se levantará en un rato, o antes con un botiquín."
+      ],
+      "frases_levanta": [
+        "{n} se levanta del suelo, con dolor, y vuelve contigo."
+      ],
+      "frases_levanta_botiquin": [
+        "Con el botiquín, {n} se pone en pie y vuelve a la pelea."
+      ],
+      "frases_muere": [
+        "Han rematado a {n} en el suelo. Es una baja de los tuyos."
+      ]
+    }
+  ],
+  "ninera": [
+    {
+      "id": "general",
+      "ninera_precio": 60,
+      "guarderia_precio": 25,
+      "desde": 9,
+      "hasta": 17,
+      "aviso_hora": 8,
+      "llevar_desde": 7,
+      "llevar_hasta": 10,
+      "recoger_desde": 16,
+      "recoger_hasta": 19,
+      "minutos_llevar": 30,
+      "pareja_trabaja_pct": 60,
+      "momentos_cubren": 2,
+      "llora_carino": 3,
+      "racha2_cuidado": 10,
+      "racha2_carino": 5,
+      "racha2_afinidad": 2,
+      "racha3_cuidado": 15,
+      "racha3_carino": 8,
+      "racha3_alarma": 12,
+      "olvido_carino": 6,
+      "suave_pct": 50,
+      "frases_pareja_trabaja": [
+        "Hoy {pareja} trabaja: ¿quién se queda con {n}? Desde su menú puedes llamar a la niñera o llevarl{lo} a la guardería."
+      ],
+      "frases_solo_aviso": [
+        "Entre semana, de día, {n} no se puede quedar sin nadie: llama a la niñera, lléval{lo} a la guardería o quédate pendiente de {el}."
+      ],
+      "frases_ninera": [
+        "Llamas a la niñera. Llega a casa enseguida y se queda con {n} hasta la tarde."
+      ],
+      "frases_ninera_colegio": [
+        "Llamas a la niñera. Se queda con {n} hasta la tarde, y le lleva y le recoge del colegio."
+      ],
+      "frases_guarderia_llevar": [
+        "Dejas a {n} en la guardería. Te dice adiós con la mano desde los brazos de la educadora."
+      ],
+      "frases_guarderia_recoger": [
+        "Recoges a {n} de la guardería. En cuanto te ve, se le ilumina la cara."
+      ],
+      "frases_guarderia_olvido": [
+        "De la guardería te llaman: nadie ha ido a recoger a {n}. Una educadora se queda con {el} hasta que llega un vecino."
+      ],
+      "frases_solo_1": [
+        "{n} ha pasado el día llorando: nadie se ha ocupado de {el}."
+      ],
+      "frases_solo_2": [
+        "Otro día sin nadie con {n}. Se le nota: come mal y llora por todo.",
+        "{n} vuelve a pasar el día sin nadie. Está cada vez más apagad{o}."
+      ],
+      "frases_solo_2_pareja": [
+        "{pareja} te lo echa en cara: otro día sin nadie con {n}."
+      ],
+      "frases_solo_3": [
+        "Los vecinos han oído llorar a {n} todo el día, otra vez. Alguien habla de llamar a los servicios sociales."
+      ],
+      "frases_racha_corta": [
+        "Con alguien a su lado todo el día, {n} vuelve a estar tranquil{o}."
+      ]
+    }
+  ],
+  "ropa_hijos": [
+    {
+      "id": "general",
+      "carino_estrenar": 4,
+      "animo_estrenar": 2,
+      "carino_conjunto": 2,
+      "adolescente_no_gusta_pct": 25,
+      "frases_estrena": [
+        "{n} estrena {prenda}. Se mira de arriba abajo, muy content{o}.",
+        "Le pones a {n} {prenda}, recién comprado. Le queda estupendamente."
+      ],
+      "frases_estrena_bebe": [
+        "Le pones a {n} {prenda}. Patalea de contento."
+      ],
+      "frases_no_gusta": [
+        "{n} mira {prenda} y pone mala cara: «¿En serio?». Se lo pondrá, pero sin ganas."
+      ],
+      "frases_conjunto": [
+        "Y todo a juego: va conjuntad{o} de arriba abajo."
+      ],
+      "frases_viste": [
+        "Vistes a {n} con {prenda}."
+      ],
+      "frases_pequena": [
+        "A {n} se le ha quedado pequeña la ropa: toca comprarle ropa nueva, de su edad."
+      ]
+    }
+  ],
+  "prendas_hijos": [
+    {
+      "id": "pelele",
+      "nombre": "un pelele de algodón",
+      "etapas": [
+        "bebe"
+      ],
+      "tipo": "ropa",
+      "estilo": "calle",
+      "precio": 15
+    },
+    {
+      "id": "body_peto",
+      "nombre": "un body de rayas con peto",
+      "etapas": [
+        "bebe"
+      ],
+      "tipo": "ropa",
+      "estilo": "calle",
+      "precio": 18
+    },
+    {
+      "id": "conjunto_domingo",
+      "nombre": "un conjunto de domingo",
+      "etapas": [
+        "bebe"
+      ],
+      "tipo": "ropa",
+      "estilo": "elegante",
+      "precio": 30
+    },
+    {
+      "id": "buzo",
+      "nombre": "un buzo acolchado",
+      "etapas": [
+        "bebe"
+      ],
+      "tipo": "ropa",
+      "estilo": "abrigo",
+      "precio": 35
+    },
+    {
+      "id": "patucos",
+      "nombre": "unos patucos de lana",
+      "etapas": [
+        "bebe"
+      ],
+      "tipo": "calzado",
+      "estilo": "abrigo",
+      "precio": 8
+    },
+    {
+      "id": "zapatillas_gatear",
+      "nombre": "unas zapatillas de gatear",
+      "etapas": [
+        "bebe"
+      ],
+      "tipo": "calzado",
+      "estilo": "calle",
+      "precio": 12
+    },
+    {
+      "id": "zapatitos",
+      "nombre": "unos zapatitos de vestir",
+      "etapas": [
+        "bebe"
+      ],
+      "tipo": "calzado",
+      "estilo": "elegante",
+      "precio": 20
+    },
+    {
+      "id": "chandal",
+      "nombre": "un chándal",
+      "etapas": [
+        "nino"
+      ],
+      "tipo": "ropa",
+      "estilo": "deporte",
+      "precio": 30
+    },
+    {
+      "id": "vaqueros_sudadera",
+      "nombre": "unos vaqueros y una sudadera",
+      "etapas": [
+        "nino"
+      ],
+      "tipo": "ropa",
+      "estilo": "calle",
+      "precio": 35
+    },
+    {
+      "id": "ropa_fiesta_nino",
+      "nombre": "ropa de fiesta",
+      "etapas": [
+        "nino"
+      ],
+      "tipo": "ropa",
+      "estilo": "elegante",
+      "precio": 45
+    },
+    {
+      "id": "anorak",
+      "nombre": "un anorak",
+      "etapas": [
+        "nino"
+      ],
+      "tipo": "ropa",
+      "estilo": "abrigo",
+      "precio": 40
+    },
+    {
+      "id": "banador_nino",
+      "nombre": "un bañador y una camiseta",
+      "etapas": [
+        "nino"
+      ],
+      "tipo": "ropa",
+      "estilo": "playa",
+      "precio": 20
+    },
+    {
+      "id": "deportivas_nino",
+      "nombre": "unas zapatillas de deporte",
+      "etapas": [
+        "nino"
+      ],
+      "tipo": "calzado",
+      "estilo": "deporte",
+      "precio": 30
+    },
+    {
+      "id": "lona_nino",
+      "nombre": "unas zapatillas de lona",
+      "etapas": [
+        "nino"
+      ],
+      "tipo": "calzado",
+      "estilo": "calle",
+      "precio": 20
+    },
+    {
+      "id": "botas_agua",
+      "nombre": "unas botas de agua",
+      "etapas": [
+        "nino"
+      ],
+      "tipo": "calzado",
+      "estilo": "abrigo",
+      "precio": 18
+    },
+    {
+      "id": "zapatos_nino",
+      "nombre": "unos zapatos de vestir",
+      "etapas": [
+        "nino"
+      ],
+      "tipo": "calzado",
+      "estilo": "elegante",
+      "precio": 35
+    },
+    {
+      "id": "chanclas_nino",
+      "nombre": "unas chanclas",
+      "etapas": [
+        "nino"
+      ],
+      "tipo": "calzado",
+      "estilo": "playa",
+      "precio": 8
+    },
+    {
+      "id": "sudadera_capucha",
+      "nombre": "una sudadera con capucha y unos vaqueros",
+      "etapas": [
+        "adolescente"
+      ],
+      "tipo": "ropa",
+      "estilo": "calle",
+      "precio": 45
+    },
+    {
+      "id": "chandal_equipo",
+      "nombre": "un chándal de equipo",
+      "etapas": [
+        "adolescente"
+      ],
+      "tipo": "ropa",
+      "estilo": "deporte",
+      "precio": 50
+    },
+    {
+      "id": "ropa_fiesta_ado",
+      "nombre": "ropa para las fiestas",
+      "etapas": [
+        "adolescente"
+      ],
+      "tipo": "ropa",
+      "estilo": "fiesta",
+      "precio": 60
+    },
+    {
+      "id": "ropa_vestir_ado",
+      "nombre": "ropa de vestir para las ocasiones",
+      "etapas": [
+        "adolescente"
+      ],
+      "tipo": "ropa",
+      "estilo": "elegante",
+      "precio": 90
+    },
+    {
+      "id": "plumas",
+      "nombre": "una chaqueta de plumas",
+      "etapas": [
+        "adolescente"
+      ],
+      "tipo": "ropa",
+      "estilo": "abrigo",
+      "precio": 70
+    },
+    {
+      "id": "baloncesto",
+      "nombre": "unas zapatillas de baloncesto",
+      "etapas": [
+        "adolescente"
+      ],
+      "tipo": "calzado",
+      "estilo": "deporte",
+      "precio": 60
+    },
+    {
+      "id": "lona_ado",
+      "nombre": "unas zapatillas de lona",
+      "etapas": [
+        "adolescente"
+      ],
+      "tipo": "calzado",
+      "estilo": "calle",
+      "precio": 35
+    },
+    {
+      "id": "botas_ado",
+      "nombre": "unas botas de invierno",
+      "etapas": [
+        "adolescente"
+      ],
+      "tipo": "calzado",
+      "estilo": "abrigo",
+      "precio": 55
+    },
+    {
+      "id": "zapatos_ado",
+      "nombre": "unos zapatos para las fiestas",
+      "etapas": [
+        "adolescente"
+      ],
+      "tipo": "calzado",
+      "estilo": "fiesta",
+      "precio": 60
+    },
+    {
+      "id": "zapatos_vestir_ado",
+      "nombre": "unos zapatos de vestir",
+      "etapas": [
+        "adolescente"
+      ],
+      "tipo": "calzado",
+      "estilo": "elegante",
+      "precio": 60
+    }
+  ]
+}

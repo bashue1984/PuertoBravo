@@ -6,21 +6,13 @@ import os
 
 import pygame
 
+import ayudas
 from juego import ciudad_viva, encuentros, estadio as E, menus_juego, mundo as M, rutas, sistemas
 from juego.menus import Dialogo, Menu
 
 
 def _partida(robot, **opciones):
-    p = robot.nueva_partida()
-    for k, v in dict(dict(sucesos=False, patrullas_calle=False, ambulancias=False, charla_peatones="nada", horarios="apagado",
-                          pareja_familiar=True), **opciones).items():
-        p.cfg[k] = v
-    p.t_evento = 1e9
-    for v in [v for v in p.vehiculos if v is not p.j.veh]:
-        p.quitar_vehiculo(v)
-    p.personas = []
-    p.t_poblar = 1e9
-    return p
+    return ayudas.partida(robot, **dict(dict(horarios="apagado", pareja_familiar=True), **opciones))
 
 
 def _ir(robot, p, ident, hora=None, dia=None):

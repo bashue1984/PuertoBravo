@@ -4,7 +4,12 @@ import math
 import random
 
 from . import mundo as M
+from . import banco_intereses
 from .entidades import Persona
+from . import trucos_robo
+from . import equipo_especial
+from . import foro_183c as F
+from . import necesidades_npc
 
 # Las aguas donde se pesca (issue 41). Un punto de pesca dice la suya en «agua»; un pez, en «aguas», dónde vive, y en
 # «mapas», si solo vive en unas localidades. Un pez sin ellas pica en cualquier sitio, como antes de la 1.7.6.
@@ -43,7 +48,7 @@ class Extras:
         if j.veh and abs(j.veh.vel) > 1.5:
             self.decir(tr("Detén el barco para pescar."), True)
             return
-        self.pesca = {"fase": "espera", "t": random.uniform(3, 10) * (1 - 0.05 * self.nivel("pesca")), "muelle": desde_muelle, "agua": agua or "mar", "mapa": self.mundo.id, "x": self.pos()[0], "y": self.pos()[1]}
+        self.pesca = {"fase": "espera", "t": random.uniform(3, 10) * (1 - 0.05 * self.nivel("pesca")) * (1 - self.sis.habilidades.extra("picada")), "muelle": desde_muelle, "agua": agua or "mar", "mapa": self.mundo.id, "x": self.pos()[0], "y": self.pos()[1]}
         self.pesca["t"] *= self.limpieza_espera(self.pesca["agua"], self.pesca["x"], self.pesca["y"])      # en agua limpia pican antes (limpieza.py)
         self.pesca["t"] *= self.ast_pesca_espera()               # con el sonar de tu barco, antes aún (astillero.py)
         self.pesca["t"] *= self.cl_pesca()                       # con levante o temporal, tardan más en picar (clima.py)
@@ -89,18 +94,19 @@ class Extras:
         if pez.get("valor", 0) <= 0:
             self.decir(tr('Sacas {nombre}. No vale nada.').format(nombre=(pez['nombre'])), True)
             return
-        self.j.pescado.append({"nombre": pez["nombre"], "valor": int(pez["valor"] * random.uniform(0.8, 1.3) * (1 + 0.05 * self.nivel("pesca")) * self.ast_valor_pez())})
+        self.j.pescado.append({"nombre": pez["nombre"], "valor": int(pez["valor"] * random.uniform(0.8, 1.3) * (1 + 0.05 * self.nivel("pesca") + self.sis.habilidades.extra("valor_pez")) * self.ast_valor_pez())})
         self.ganar_xp("pesca", 25)
         self.j.stats["peces"] = self.j.stats.get("peces", 0) + 1
         self.decir(tr('¡Has pescado {nombre}! Llevas {len} capturas. Véndelas en una pescadería o en la lonja.').format(nombre=(pez['nombre']), len=(len(self.j.pescado))), True)
 
     # ------------------------------------------------------ atracar peatones
     def atracar_peaton(self):
-        from . import trucos_robo
         if trucos_robo.objetivo(self):                          # el truco usa exactamente a la persona fijada con Q
             return
         j = self.j
         if j.veh:
+            return
+        if self.sis.desarme.intentar():                          # con los puños, quitarle el arma a quien te ataca (desarme.py, foro 976)
             return
         if self.sv_atracar_cerca():                              # en un servidor: el que tienes al lado es otro jugador
             return
@@ -158,11 +164,12 @@ class Extras:
         return a
 
     def actualizar_aliado(self, a, dt):
-        from . import equipo_especial
         if equipo_especial.incapacitado(self,a):
             return
         j = self.j
         px, py = self.pos()
+        if self.sis.heridos.paso(a, dt):        # en el suelo, noqueado: ni anda ni dispara (banda_heridos.py, foro 1047)
+            return
         puesto = getattr(a, "puesto", None) or getattr(a, "espera", None)
         if puesto is not None:          # en un golpe preparado, o le has dicho que espere (foro_183c.py): está en su sitio, no contigo
             if a.dist(*puesto) > 1.5:
@@ -184,12 +191,10 @@ class Extras:
             return
         # Las órdenes que les das en el vehículo (Mayúsculas J) y, con la policía, lo que diga Opciones: antes disparaban a
         # cualquier agente que te buscara y la búsqueda te caía entera sin saber por qué (issue 78).
-        from . import foro_183c as F
         if F.no_disparan(self):
             a.t_disparo = 0.5
             return
         radio, acierto = F.radio_y_acierto(self)
-        from . import necesidades_npc
         enemigos = [p for p in self.personas if F.vale_como_blanco(self, a, p, radio)
                     and not necesidades_npc.oculto(self, p) and equipo_especial.vision(self, a, p)]
         if not enemigos:
@@ -198,15 +203,19 @@ class Extras:
         e = min(enemigos, key=lambda p: p.dist(a.x, a.y))
         if equipo_especial.turno_npc(self,a,dt,e,jugador=True):
             return
-        a.t_disparo = random.uniform(0.9, 1.5)
-        self.son("disparo_pistola", xy=(a.x, a.y), ref=10, maxd=150, vol=0.7)
+        dano, sonido, a.t_disparo = self.sis.arsenal.ataque(a, e, dt)      # con su arma del armero, si tiene una (arsenal_banda.py, 1.8.5)
+        if sonido is None or not dano:
+            if sonido:
+                self.son(sonido, xy=(a.x, a.y), ref=4, maxd=40, vol=0.6)
+            return
+        self.son(sonido, xy=(a.x, a.y), ref=10, maxd=150, vol=0.7)
         factor = F.aliado_a_policia(self, a, e) if e.tipo == "policia" else None
         if random.random() < acierto * necesidades_npc.punteria_total(self, a):
             self._dano_aliado = factor
             autor_anterior = getattr(self, "_cm_autor_npc", None)
             self._cm_autor_npc = a
             try:
-                self.danar_persona(e, 22)
+                self.danar_persona(e, dano)
             finally:
                 self._dano_aliado = None
                 self._cm_autor_npc = autor_anterior
@@ -221,15 +230,9 @@ class Extras:
             self.sirena_propia = self.son(self.j.veh.modelo.get("sirena"), bucle=True, vol=0.35)
             self.decir(tr("Sirena encendida."), True)
 
-    # ----------------------------------------------------------------- lotería
-    def sorteo_loteria(self):
-        """Celebra los sorteos de la lotería que toquen: uno cada día, a las nueve de la noche. Está en loteria.py."""
-        from . import loteria
-        loteria.al_dia(self)
-
     def cobrar_banco(self):
         j = self.j
         if j.banco > 0:
-            interes = int(j.banco * (0.01 if j.ciudadania >= 75 else 0.005))
+            interes = banco_intereses.interes(self, j.banco, j.ciudadania)      # por tramos y con tope (banco_intereses.py, 1.8.5)
             if interes:
                 j.banco += interes

@@ -30,7 +30,7 @@ T("edad", tr("cuantos anos|que edad|tu edad|eres joven|eres mayor|eres viejo|ere
   seco=[tr("Los que tengo."), tr("Eso no se pregunta.")], timido=[tr("Eh... prefiero no decirlo."), tr("No muchos... bueno, alguno.")],
   chulo=[tr("Los suficientes para darte dos vueltas."), tr("Estoy en mi mejor momento. Siempre lo estoy.")], poca=[tr("¿Y a ti qué te importa?")])
 
-T("de_donde", tr("de donde eres|eres de aqui|naciste aqui|de que pueblo|de donde vienes|eres de fuera|llevas mucho aqui|cuanto llevas aqui|siempre has vivido"), [
+T("de_donde", tr("de donde eres|eres de aqui|naciste aqui|donde naciste|de que pueblo|de donde vienes|eres de fuera|llevas mucho aqui|cuanto llevas aqui|siempre has vivido"), [
     tr("De aquí de toda la vida. No he salido ni de vacaciones."), tr("Nací en {ciudad} y aquí me moriré, si me dejan."), tr("Vine de joven por trabajo y ya ves, me quedé."),
     tr("Mis abuelos eran del interior, pero yo soy de mar."), tr("De {barrio}. Nací a dos calles de aquí."), tr("De aquí. Bueno, mi madre era de un pueblo de la sierra."),
     tr("Llevo aquí tanto que ya ni me acuerdo de cuándo llegué."), tr("Soy de {ciudad}, que no es lo mismo que ser de los alrededores.")],
@@ -240,7 +240,7 @@ T("transporte", tr("el autobus|los autobuses|un taxi|los taxis|la estacion|como 
 T("salud", tr("la salud|estas enfermo|estas enferma|el medico|el hospital|te duele|un dolor|la gripe|un resfriado|las pastillas|la farmacia|estas herido|estas herida|te has hecho dano"), [
     tr("Mientras haya salud, lo demás se arregla."), tr("Me duele todo, pero el médico dice que estoy como un roble."), tr("En el hospital te atienden bien. Cuando te atienden."),
     tr("A mi edad, si no te duele algo es que estás muert{o}."), tr("Yo voy al médico lo justo. Me pone nervios{o}."), tr("La farmacia de aquí al lado es muy apañada."),
-    tr("Un resfriado me tuvo en cama la semana pasada."), tr("Si estás herid{o}, ve al hospital. No te hagas el valiente.")],
+    tr("Un resfriado me tuvo en cama la semana pasada."), tr("Si estás herid[o|a], ve al hospital. No te hagas [el valiente|la valiente].")],
   amable=[tr("Cuídate mucho, que la salud es lo primero."), tr("Si te encuentras mal, hay una farmacia cerca. No lo dejes.")],
   hablador=[tr("Fui al médico por la rodilla y salí con pastillas para la tensión, el colesterol y el azúcar. De la rodilla no me dijo nada.")],
   seco=[tr("Estoy bien."), tr("Vete al médico.")], timido=[tr("Yo... estoy bien, gracias. Un poco de alergia.")], chulo=[tr("Yo no me pongo enferm{o}. No tengo tiempo."), tr("Fuerte como un toro.")])

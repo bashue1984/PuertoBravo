@@ -8,6 +8,7 @@ import pygame
 
 from . import VERSION, actualizador as A, registro
 from .menus import EntradaTexto, Menu, Opcion
+from . import fuentes_oficiales
 
 TEXTO_FUENTE = {"servidor": tr("el servidor del juego"), "github": "GitHub", "ambas": tr("las dos, el servidor del juego y GitHub"), "personalizada": tr("una dirección personalizada")}
 
@@ -213,7 +214,7 @@ def _reanudar(app, info=None):
         elif lista:
             app.decir(tr("Ya hay una versión preparada. Instálala desde Actualizaciones antes de descargar otra."), True)
         return
-    from . import actualizacion_preparada as P
+    from . import actualizacion_preparada as P, edicion_comunidad as E
     if info is not None and P.identidad(info, A.carpeta_programa()) != preparada["identidad"]:
         app.decir(tr("Ya hay una versión preparada. Instálala desde Actualizaciones antes de descargar otra."), True)
         return
@@ -232,10 +233,15 @@ def _reanudar(app, info=None):
                       else tr("No se pudo comprobar la actualización preparada. No se instala."), True)
             return                              # conserva el lote: no es una descarga nueva que podamos borrar
         app.act_version = preparada["version"]
+        if t.en_fondo and not E.activa():         # la edición oficial reserva la instalación para más tarde
+            app.son("guardado")
+            app.decir(tr('La versión {version} ya está descargada. Para instalarla, entra en Opciones, Actualizaciones, Instalar la versión descargada. El juego se cerrará, se actualizará y volverá a abrirse solo.').format(version=preparada["version"]))
+            return
         _instalar(app, bat)
     t = Tarea(app, tr("Comprobando la actualización preparada"), trabajo, fin)
     t.fondo = True
-    t.aviso_fondo = tr("La actualización sigue en segundo plano. Al terminar se cerrará el juego, se instalará y volverá a abrirse solo.")
+    if E.activa():
+        t.aviso_fondo = tr("La actualización sigue en segundo plano. Al terminar se cerrará el juego, se instalará y volverá a abrirse solo.")
     t.cancelacion_segura = True
     app.act_tarea = t
     app.abrir(t)
@@ -255,30 +261,35 @@ class _MenuActualizaciones(Menu):
             self.leer()
 
     def actualizar(self, dt):
+        super().actualizar(dt)
         estado = (getattr(self.app, "act_lista", None), getattr(self.app, "act_fallo", None),
                   getattr(self.app, "act_sin_red", None))
         if estado != self._estado:
             self.refrescar(False)
-        super().actualizar(dt)
 
 
 def descargar(app, info):
+    from . import edicion_comunidad as E
     if _aviso_en_curso(app):
         return
     if getattr(app, "act_lista", None) or getattr(app, "act_preparacion", None):
         _reanudar(app, info)
         return
     trabajo_dir = A.carpeta_trabajo()
-    try:
-        ocupada = os.path.lexists(trabajo_dir) and (not os.path.isdir(trabajo_dir) or os.listdir(trabajo_dir))
-    except OSError as error:
-        app.son("error")
-        app.decir(str(A.error_de_disco(error, tr("preparar la actualización"))), True)
-        return
-    if ocupada:
-        app.son("error")
-        app.decir(tr("Hay una preparación anterior en la carpeta de actualización. No se sobrescribe ni se borra. ") + A.A_MANO, True)
-        return
+    if E.activa():
+        try:
+            ocupada = os.path.lexists(trabajo_dir) and (not os.path.isdir(trabajo_dir) or os.listdir(trabajo_dir))
+        except OSError as error:
+            app.son("error")
+            app.decir(str(A.error_de_disco(error, tr("preparar la actualización"))), True)
+            return
+        if ocupada:
+            app.son("error")
+            app.decir(tr("Hay una preparación anterior en la carpeta de actualización. No se sobrescribe ni se borra. ") + A.A_MANO, True)
+            return
+    elif os.path.lexists(trabajo_dir):
+        registro.info("actualizar", "Restos de una preparación anterior: se limpian antes de descargar")
+        A.limpiar()
     estado = {"cuarto": 0}
 
     def trabajo(tarea):
@@ -305,7 +316,8 @@ def descargar(app, info):
             os.remove(ruta)
         except OSError:
             pass
-        bat = A.escribir_instalador(nueva, version=info.version)
+        musica = {} if E.activa() else {"conservar_musica": app.cfg["act_musica_radio"] == "mias"}
+        bat = A.escribir_instalador(nueva, version=info.version, **musica)
         comprobar_cancelacion()
         return P.recordar(info, bat, A.carpeta_programa(), trabajo_dir, cancelado=lambda: tarea.cancelada)
 
@@ -326,12 +338,16 @@ def descargar(app, info):
             return
         app.act_preparacion = preparada
         app.act_lista = (preparada["bat"], info.version)
-        # B cambia dónde esperas, no la petición explícita de descargar E instalar.
+        if t.en_fondo and not E.activa():         # la petición comunitaria de descargar e instalar sigue activa
+            app.son("guardado")
+            app.decir(tr('La versión {version} ya está descargada. Para instalarla, entra en Opciones, Actualizaciones, Instalar la versión descargada. El juego se cerrará, se actualizará y volverá a abrirse solo.').format(version=(info.version)))
+            return
         _instalar(app, preparada["bat"])
     app.act_version = info.version
     t = Tarea(app, tr('Descargando la versión {version}').format(version=(info.version)), trabajo, fin)
     t.fondo = True
-    t.aviso_fondo = tr("La actualización sigue en segundo plano. Al terminar se cerrará el juego, se instalará y volverá a abrirse solo.")
+    if E.activa():
+        t.aviso_fondo = tr("La actualización sigue en segundo plano. Al terminar se cerrará el juego, se instalará y volverá a abrirse solo.")
     t.cancelacion_segura = True
     app.act_tarea = t
     app.abrir(t)
@@ -441,13 +457,14 @@ def _instalar(app, bat, confirmado=False):
             pass
         if not app.pruebas:
             pygame.time.wait(4500)
+            lanzado = False
             try:
                 A.lanzar_instalador(bat)
-            except Exception:
-                # El juego sigue abierto si no pudo arrancar el instalador.
-                from . import vozgen
-                vozgen.reanudar_prueba()
-                raise
+                lanzado = True
+            finally:
+                if not lanzado:                                  # el juego sigue abierto si no pudo arrancar el instalador: la prueba de voz vuelve a poder hacerse
+                    from . import vozgen
+                    vozgen.reanudar_prueba()
         app.salir()
 
 
@@ -503,7 +520,13 @@ def opciones(app):
                ajuste=lambda d: cfg.__setitem__("act_instalar_solo", not cfg["act_instalar_solo"]),
                ayuda=tr("Con sí, cuando al abrir el juego encuentra una versión nueva, la descarga, la comprueba y la instala sin preguntarte, en cuanto estás en el menú principal. "
                      "Te lo dice antes de empezar, y Escape lo cancela. Hace falta tener activado Buscar al arrancar. Con no, que es como viene, solo te avisa.")),
-        *([Opcion(lambda: tr('Actualizar desde: {v}').format(v=(TEXTO_FUENTE[cfg['act_fuente']])), ajuste=fuente,
+        *([Opcion(lambda: tr('Al actualizar, la música y la radio: {v}').format(v=(tr('las mías, sin tocarlas') if cfg['act_musica_radio'] == 'mias' else tr('las de la versión nueva'))),
+               ajuste=lambda d: cfg.__setitem__("act_musica_radio", "nueva" if cfg["act_musica_radio"] == "mias" else "mias"),
+               ayuda=tr("Cada versión trae siempre su música y su radio de serie, enteras. Con «las de la versión nueva», que es como viene, al instalarla sustituyen "
+                     "a las que tengas. Con «las mías», la música y la radio que ya tienes en la carpeta del juego no se sobrescriben: de la versión nueva solo se añade "
+                     "lo que te falte. Sirve si has cambiado alguna pieza por otra con el mismo nombre. Tu música propia, la de la carpeta mi_musica, nunca se toca. "
+                     "Vale a partir de la próxima actualización.")),
+        Opcion(lambda: tr('Actualizar desde: {v}').format(v=(TEXTO_FUENTE[cfg['act_fuente']])), ajuste=fuente,
                ayuda=tr("Con las flechas izquierda y derecha eliges de dónde se buscan y se descargan las versiones: el servidor del juego, GitHub, las dos o una dirección que escribas tú. "
                      "Con las dos, se usa la versión más nueva y, si una falla, la otra. Venga de donde venga, solo se instala una versión firmada por quien publica el juego.")),
         Opcion(lambda: tr("Dirección personalizada: ") + (cfg["act_url"] or "ninguna"), direccion, ayuda=tr("Solo se usa si eliges actualizar desde una dirección personalizada. Intro para escribirla."))] if not E.activa() else [
@@ -527,7 +550,7 @@ def opciones(app):
                ajuste=lambda d: cfg.__setitem__("fuentes_auto", not cfg["fuentes_auto"]),
                ayuda=tr("Viene apagado. Con sí, después de las comprobaciones del juego y sus componentes, descarga la etiqueta v de la versión oficial en la que se basa esta instalación del GitHub de hxebolax/PuertoBravo. "
                         "Verifica cada archivo y guarda una copia en data/fuentes_oficiales. Conserva data/source y las copias editadas; no ejecuta lo descargado. Escape cancela.")),
-        Opcion(tr("Comprobar o reintentar las fuentes oficiales ahora"), lambda: __import__("juego.fuentes_oficiales", fromlist=["x"]).abrir_menu(app),
+        Opcion(tr("Comprobar o reintentar las fuentes oficiales ahora"), lambda: fuentes_oficiales.abrir_menu(app),
                ayuda=tr("Busca solo las fuentes de la versión oficial en la que se basa esta instalación, no la rama de desarrollo. Si hay una copia modificada, crea otra sin sobrescribirla. "
                         "Una tecla dice el progreso y Escape cancela. Los errores se explican y puedes reintentar aquí."))] if not E.activa() else [
         Opcion(tr("Fuentes incluidas con esta edición"), lambda: app.decir(E.fuentes_texto(), True), ayuda=E.fuentes_texto())]),

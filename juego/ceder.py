@@ -38,6 +38,9 @@ datos (mejoras_foro.json: ceder_negocio).
 from .i18n import tr
 
 from .ajustes import Ajustes
+from . import locales
+from . import menus_taller
+from . import talleres
 
 AJ = Ajustes("ceder_negocio", {
     # la marca que dejaste: de 0 a 100, con estos pesos
@@ -115,7 +118,6 @@ class Ceder:
             return "servidor" if l.id in self.j.propiedades and l.tipo == "negocio" else None
         if l.id in self.j.propiedades and l.tipo == "negocio":
             return "comprado"
-        from . import locales
         if locales.es_tomado(self, l):
             return "tomado"
         if self.imp_tuyo(l):
@@ -137,7 +139,6 @@ class Ceder:
     # ------------------------------------------------------------------ lo que vale tu marca
     def ced_dias(self, l, tipo):
         if tipo == "tomado":
-            from . import locales
             return max(0, self.dia - int(_n((locales.estado(self, l) or {}).get("dia"), self.dia)))
         self.ced_registrar()
         return max(0, self.dia - int(_n(self.ced()["adquirido"].get(l.id), self.dia)))
@@ -155,7 +156,6 @@ class Ceder:
                 valores.append(_n(mio.get("fama"), 50))
             return max(valores) if valores else 50.0
         if tipo == "tomado":
-            from . import locales
             e = locales.estado(self, l) or {}
             if e.get("modo") == "tributo":
                 return 40.0
@@ -169,7 +169,6 @@ class Ceder:
         if tipo == "comprado":
             return int(self.ingreso_negocio(l))
         if tipo == "tomado":
-            from . import locales
             return int(locales.ingreso(self, l))
         return int(_n(l.get("ingresos"), 0) or _n(l.get("precio"), 0) / 40.0)
 
@@ -177,7 +176,6 @@ class Ceder:
         """Lo que se queda dentro y se paga en parte: (euros, texto). Los coches de la exposición (de un local tomado o de
         un concesionario comprado) y los coches a medio restaurar de tu taller (issue 76)."""
         if tipo in ("tomado", "comprado"):
-            from . import locales
             e = locales.estado(self, l) or {}
             euros, partes = 0, []
             coches = e.get("coches") or []
@@ -186,7 +184,6 @@ class Ceder:
                 partes.append(tr("los {n} coches de la exposición").format(n=len(coches)))
             medias = self._ced_restauraciones(l)[1]
             if medias:
-                from . import menus_taller
                 euros += sum(menus_taller.precio_chatarra(self.modelos.get(r.get("modelo")) or {"valor": 1000}) for r in medias)
                 partes.append(tr("los {n} coches a medio restaurar").format(n=len(medias)) if len(medias) != 1 else tr("el coche a medio restaurar"))
             return euros, tr(" y ").join(partes)
@@ -203,7 +200,6 @@ class Ceder:
 
     def ced_destino(self, l, tipo):
         if tipo == "tomado":
-            from . import locales
             return (locales.estado(self, l) or {}).get("dueno") or tr("su dueño")
         if tipo == "crimen":
             return banda_crimen(self, l.tipo)
@@ -230,7 +226,6 @@ class Ceder:
         if tipo in ("comprado", "tomado") and self._ced_taller(l) and self.tal_precintado(l):
             return tr("La policía tiene precintado tu taller: hasta que lo abran, dentro de {n} días, no se puede traspasar.").format(n=self.tal_precintado(l))
         if tipo == "tomado":
-            from . import locales
             if sum(((locales.estado(self, l) or {}).get("alijo") or {}).values()):
                 return tr("Antes saca la mercancía que escondiste en la trastienda.")
         return ""
@@ -254,7 +249,6 @@ class Ceder:
         """¿Es un taller que llevas tú (talleres.py)?"""
         if not hasattr(self, "tal") or l is None:
             return False
-        from . import talleres
         return talleres.es_mio(self, l) or isinstance(self.tal()["mios"].get(l.id), dict)
 
     def _ced_restauraciones(self, l):
@@ -288,7 +282,6 @@ class Ceder:
             out.append((tr("los pagos a {banda}: era tu último negocio").format(banda=h["extorsion"].get("banda") or tr("la banda")),
                         lambda: h.pop("extorsion", None)))
         if tipo == "tomado":
-            from . import locales
             e = locales.estado(self, l) or {}
             if e.get("amenaza"):
                 banda = e["amenaza"].get("banda") if isinstance(e["amenaza"], dict) else ""
@@ -324,7 +317,6 @@ class Ceder:
         self.sv_mision_fin(False)
 
     def _ced_sacar_restaurados(self, l):
-        from . import menus_taller
         for r in self._ced_restauraciones(l)[0]:
             menus_taller.quedar_restaurado(self, l, r)
 

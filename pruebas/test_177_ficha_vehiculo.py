@@ -56,9 +56,7 @@ def test_comparar_dice_solo_lo_que_cambia():
 
 def test_mejoras_cuentan():
     mo = _modelos()["sedan"]
-    motor = next((k for k, d in sistemas.MEJORAS.items() if d["efecto"] == "motor"), None)
-    if motor is None:
-        return
+    motor = next(k for k, d in sistemas.MEJORAS.items() if d["efecto"] == "motor")
     con = F.valores(mo, {motor: 1})
     assert con["kmh"] > F.valores(mo)["kmh"]
     assert "Con las mejoras" in F.ficha(mo, {motor: 1})

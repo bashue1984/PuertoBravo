@@ -18,7 +18,15 @@ Los números, las frases y las ideas están en data/datos/agenda_ayudas.json (se
 import math
 
 from .i18n import tr
+from . import presente_pausa
 from .ajustes import Ajustes
+from . import registro
+from . import iglesias
+from . import estadio
+from . import espectaculos
+from . import justicia
+from . import loteria
+from . import encuentros
 
 AJ = Ajustes("agenda", {
     "dias_vista": 7, "antelacion_normal": 30, "antelacion_pronto": 90, "hora_dia": 9, "margen": 45,
@@ -113,7 +121,6 @@ def _quedadas(p, out):
 
 
 def _iglesia(p, out):
-    from . import iglesias
     if not iglesias.activo(p):
         return
     for ig in iglesias.IGLESIAS:
@@ -133,14 +140,12 @@ def _iglesia(p, out):
 
 
 def _estadio(p, out):
-    from . import estadio
     lugar = next((i for i in estadio.lugares() if p.lug(i) is not None), None)
     for k, a, b, m in p.est_casa_proximos()[:2]:
         out.append(_entrada(f"partido:{k}:{m}", m, tr("Fútbol en casa: {partido}").format(partido=p.est_partido_txt(k, a, b)), lugar))
 
 
 def _espectaculos(p, out):
-    from . import espectaculos
     if not espectaculos.activo(p):
         return
     for sala in espectaculos.SALAS:
@@ -182,7 +187,6 @@ def _trabajo_y_estudios(p, out):
 
 
 def _justicia(p, out):
-    from . import justicia
     c = p.jus_causa()
     if isinstance(c, dict) and c.get("juicio") is not None:
         z, l = p.jus_juzgado()
@@ -247,9 +251,8 @@ def _dinero(p, out):
             ficha = s.get("ficha") or {}
             nombre = ficha.get("nombre") or (p.modelos.get(ficha.get("modelo"), {}) or {}).get("nombre", tr("tu vehículo"))
             out.append(_entrada(f"seguro:{ficha.get('modelo')}:{s['dia']}", _dia_min(s["dia"]), tr("El seguro te repone {n}").format(n=nombre), hora=False))
-    from . import loteria
     vistos = set()
-    for b in getattr(j, "boletos", None) or []:
+    for b in getattr(getattr(j, "loteria", None), "boletos", None) or []:
         if isinstance(b, dict) and b.get("sorteo") is not None and b["sorteo"] not in vistos:
             vistos.add(b["sorteo"])
             out.append(_entrada(f"loteria:{b['sorteo']}", int(b["sorteo"]) * 1440 + loteria.HORA_SORTEO, tr("Sorteo de la lotería, con tus boletos"), b.get("donde")))
@@ -273,6 +276,7 @@ def _fiestas(p, out):
                             nombre + (tr(", en {lugar}").format(lugar=l.nombre) if l else ""), l.id if l else None))
 
 
+_FALLIDAS = set()                    # las categorías que ya han fallado: se registran una vez por sesión
 FUENTES = (_quedadas, _iglesia, _estadio, _espectaculos, _trabajo_y_estudios, _justicia, _campo_y_encargos, _dinero, _fiestas)
 
 
@@ -307,8 +311,10 @@ class Agenda:
         for f in FUENTES:
             try:
                 f(self, out)
-            except Exception:                                    # un sistema apagado o de una partida antigua: no sale
-                continue
+            except Exception:                                    # frontera: una categoría que falla no tira la agenda, pero se registra (issue 123)
+                if f.__name__ not in _FALLIDAS:
+                    _FALLIDAS.add(f.__name__)
+                    registro.excepcion("agenda", "Una categoría de la agenda ha fallado y no sale", categoria=f.__name__)
         out = [e for e in out if desde <= e["min"] <= hasta or (not e["hora"] and e["min"] // 1440 == self.dia)]
         out.sort(key=lambda e: (e["min"], e["texto"]))
         return out
@@ -323,7 +329,7 @@ class Agenda:
             return
         self._t_agenda = 3.0
         modo = self.cfg["agenda_avisos"]
-        if modo == "nada":
+        if modo == "nada" or presente_pausa.pausado(self):      # en otra época, la agenda de hoy no avisa (foro 965)
             return
         antel = AJ.entero("antelacion_pronto") if modo == "pronto" else AJ.entero("antelacion_normal")
         ya = ahora(self)
@@ -387,7 +393,6 @@ class Agenda:
     # ------------------------------------------------------------------ ideas para ahora
     def ideas_ahora(self):
         """[(idea, lugar, metros)] de lo que encaja ahora, de lo mejor a lo peor."""
-        from . import encuentros
         j = self.j
         x, y = self.pos()
         h = self.reloj / 60.0

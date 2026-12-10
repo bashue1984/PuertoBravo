@@ -130,7 +130,7 @@ def test_pasos_condicionados_y_repetir_no_cambia_lo_decidido(robot):
     assert p.decisiones["zz"]["opcion"] == 2 and p.j.dinero == dinero
     # el editor conoce el paso y avisa de lo que falta
     from editor import esquema
-    assert "decision" in [t for t, _ in esquema.TIPOS_PASO] and "opcion_decision" in esquema.ESQUEMA if hasattr(esquema, "ESQUEMA") else True
+    assert "decision" in [t for t, _ in esquema.TIPOS_PASO] and "opcion_decision" in esquema.ESQUEMAS
 
 
 def test_las_tres_ramas_estan_bien_formadas(robot):

@@ -6,16 +6,8 @@ import os
 import random
 
 import pygame
-import pytest
 
 from juego import charla, gente as G, mundo as M, rutas, sistemas
-
-
-@pytest.fixture
-def datos_de_serie():
-    """Deja los datos del juego como estaban, por si una prueba los ha cambiado con un mod."""
-    yield
-    M.cargar_datos()
 
 
 def _con_mod(monkeypatch, tmp_path, mod):

@@ -4,6 +4,7 @@ import math
 import pygame
 
 from juego.menus import Dialogo, Menu
+from test_171_mando import _hasta
 
 
 def _empezar(robot, ident):
@@ -259,7 +260,8 @@ def test_eco_segun_el_lugar_y_altura(robot):
     assert p.j.veh is v and p.vuelo_alt() > 0 and mez.altura > 0     # al despegar, el mundo sí queda debajo
     c = mez.sonar("claxon", xy=(p.j.x + 5, p.j.y))
     assert c.alto == 0.0 and c.eco is False
-    assert "eco_lugares" in robot.app.cfg.datos if hasattr(robot.app.cfg, "datos") else robot.app.cfg["eco_lugares"] is True
+    assert robot.app.cfg["eco_lugares"] is True
+    assert _hasta(robot, lambda: v.fase == "vuelo", 20), robot.dicho()
     v.vel = 0.0
     robot.tecla(pygame.K_f)
     assert v.fase == "aterrizando" and p.j.veh is v

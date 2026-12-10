@@ -14,7 +14,6 @@
  "A {n} le llega un mensaje de {quien}. Te ha delatado.": "{n} 收到了 {quien} 发来的消息。对方把你供出来了。",
  "Duermes a ratos, con el corazón acelerado. Tanto café se paga a la hora de dormir.": "你断断续续地睡着，心跳很快。咖啡喝多了，睡觉时就得还账。",
  "El detective que contrató {n} ha hecho bien su trabajo: fotos, horas y sitios. Tú con {quien}.": "{n} 雇的侦探干得很漂亮：照片、时间和地点一应俱全。你和 {quien} 在一起。",
- "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1).": "日常生活（1.8.4，论坛）：伴侣如何得知你背着对方做的事（juego/pareja_se_entera.py）、用咖啡、茶和能量饮料对抗困意（juego/cafeina.py）以及出售你的房子（juego/venta_casa.py）。百分比为 0 到 100。在伴侣的台词中，{n} 是你的伴侣，{quien} 是和你在一起的人（不知道名字时为“某人”）；[o|a] 随你是男是女变化。哪些东西含咖啡因，由 vida.json 中每种饮料或商品的“cafeina”字段决定（一杯咖啡为 1）。",
  "Oyes el clic de una cámara a tu espalda. Cuando te vuelves, ya no hay nadie.": "你听到身后传来相机的咔嚓声。回头一看，已经没人了。",
  "Palpitaciones, sudor frío y un nudo en el pecho. Demasiada cafeína: para ya.": "心悸、冷汗，胸口发紧。咖啡因太多了：别再喝了。",
  "Se te abren los ojos: el sueño se aparta un rato.": "你睁大了眼睛：困意暂时退去。",

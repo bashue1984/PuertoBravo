@@ -3,6 +3,7 @@ import pygame
 
 from juego import sistemas
 from juego.menus import Menu
+from ayudas.menus import cambiar_opcion
 
 
 def _con_perro(robot):
@@ -78,9 +79,7 @@ def test_sin_fuego_amigo_no_se_les_puede_apuntar_ni_herir(robot):
     p._estallar({"x": j.x, "y": j.y, "radio": 12, "dano": 20})
     assert j.perro_confianza < 100 and a.salud < salud
     # la opción está en el menú, con su explicación
-    from juego import menus_juego
-    import inspect
-    assert '"fuego_amigo"' in inspect.getsource(menus_juego)
+    assert cambiar_opcion(robot, "fuego_amigo").ayuda
 
 
 def test_tu_explosivo_no_hiere_a_los_que_van_contigo_en_el_coche(robot):

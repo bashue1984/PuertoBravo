@@ -21,6 +21,17 @@ import random
 from . import mundo as M
 from . import registro
 from .menus import EntradaTexto, Menu, Opcion
+from . import sistemas
+from . import trucos_servicio_ferro
+from . import ajustes_vehiculo
+from . import trucos_robo
+from . import astillero
+from . import llevar_conocido
+from . import epocas
+from . import gente
+from . import recogida
+from . import ficha_vehiculo
+from . import risa_personaje
 
 AJUSTES = {"tope_calle": 6, "chofer_espera_min": 25, "chofer_espera_max": 75, "chofer_busqueda_max": 2,
            "seguro_cuota": 12, "seguro_franquicia_pct": 10, "seguro_franquicia_min": 150,
@@ -87,7 +98,6 @@ def nombre_completo(p, nombre, modelo_id):
 
 
 def _mejoras_txt(mejoras):
-    from . import sistemas
 
     class _V:
         pass
@@ -165,9 +175,7 @@ class MisVehiculos:
 
     def _ficha_garaje(self, v):
         d = {"modelo": v.modelo["id"], "salud": v.salud, "nombre": v.nombre, "mejoras": dict(getattr(v, "mejoras", {}))}
-        from . import trucos_servicio_ferro
         trucos_servicio_ferro.marca(v, d)
-        from . import ajustes_vehiculo
         ajustes_vehiculo.guardar(v, d)
         if getattr(v, "litros", None) is not None:
             d["litros"] = round(v.litros, 1)
@@ -191,7 +199,6 @@ class MisVehiculos:
         if isinstance(viejo, dict):
             self.mis_lejos.remove(viejo)
             ficha = {k: viejo[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision") if k in viejo}
-            from . import trucos_robo
             trucos_robo.guardar_vehiculo(viejo, ficha)
             nombre = viejo.get("nombre") or _modelo_nombre(self, viejo["modelo"])
         else:
@@ -362,13 +369,10 @@ class MisVehiculos:
     # ------------------------------------------------------------------ guardar y cargar
     def _veh_de_dict(self, d, x=None, y=None):
         """Pone en la calle un vehículo guardado como datos, con su estado, sus mejoras, su combustible y su desgaste."""
-        from . import sistemas
         v = self.crear_vehiculo(d["modelo"], float(d.get("x", self.j.x)) if x is None else x, float(d.get("y", self.j.y)) if y is None else y,
                                 M.dir_de_rumbo(d.get("rumbo", 0)), None, d.get("nombre"))
         sistemas.poner(v, d.get("mejoras"))
-        from . import ajustes_vehiculo
         ajustes_vehiculo.cargar(v, d)
-        from . import trucos_servicio_ferro
         trucos_servicio_ferro.restaurar_marca(v, d)
         v.salud = min(v.salud_max, float(d.get("salud", v.salud_max)))
         v.rumbo = float(d.get("rumbo", 0))
@@ -507,7 +511,6 @@ class MisVehiculos:
         if emb is None:
             return ""
         salud = v.salud if v is not None and not v.muerto else b.get("salud", 100)
-        from . import astillero, trucos_robo
         ficha = dict(astillero.guardar(b, v if v is not None and not v.muerto else None, emb.id), salud=salud)
         ficha = trucos_robo.guardar_vehiculo(b, ficha)
         if v is not None:
@@ -527,7 +530,6 @@ class MisVehiculos:
             emb = next((l for l in self.mapas[mapa].lugares.values() if l.tipo == "embarcadero"), None) or \
                 next((l for m in self.mapas.values() for l in m.lugares.values() if l.tipo == "embarcadero"), None)
             if emb is not None:
-                from . import astillero, trucos_robo
                 ficha = astillero.guardar(j.barco_actual, u, emb.id)
                 self.averias_a_dict(u, ficha)
                 j.barcos.append(ficha)
@@ -689,7 +691,6 @@ class MisVehiculos:
                 return None
         elif cosa.muerto or cosa is self.j.veh:
             return None
-        from . import epocas                                     # de una época a otra no se lleva un coche (opción, 1.8.4)
         modelo = self.modelos.get(cosa.get("modelo")) if isinstance(cosa, dict) else cosa.modelo
         origen = (self.lug(garaje).mapa if self.lug(garaje) is not None else None) if garaje is not None else (cosa.get("mapa") if isinstance(cosa, dict) else self.mundo.id)
         motivo = epocas.motivo_traer(self, modelo, origen)
@@ -763,7 +764,6 @@ class MisVehiculos:
             return False
         if es_ficha:
             self.mis_lejos.remove(cosa)
-            from . import trucos_robo
             g.append(trucos_robo.guardar_vehiculo(cosa, {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision") if k in cosa}))
             nombre = cosa.get("nombre") or _modelo_nombre(self, cosa["modelo"])
         else:
@@ -871,7 +871,6 @@ class MisVehiculos:
     def pedir_chofer(self, garaje=None, ficha=None, modelo=None):
         """Pides que alguien de la banda venga a recogerte: con un vehículo de tu garaje (garaje y ficha) o con uno de la
         banda, el que elijas (modelo) o el que tengan a mano."""
-        from . import gente
         j = self.j
         motivo = ""
         if not j.banda:
@@ -986,10 +985,8 @@ class MisVehiculos:
             c["sin_destino"] = 0.0
             c["tenia_gps"] = None
             if c.get("pareja"):                                  # tu pareja te lleva sola al sitio de la cita
-                from . import recogida
                 recogida.al_subir(self)
             elif c.get("conocido"):                              # alguien de tu vida social te lleva a donde le pediste (llevar_conocido.py)
-                from . import llevar_conocido
                 llevar_conocido.al_subir(self)
             return True
         return False
@@ -997,7 +994,6 @@ class MisVehiculos:
     def chofer_texto_subir(self, v):
         c = self.chofer
         if c.get("conocido"):                                    # alguien de tu vida social (llevar_conocido.py)
-            from . import llevar_conocido
             return llevar_conocido.texto_subir(self, v)
         if c.get("pareja"):
             l = self.lug(c.get("lugar"))
@@ -1125,7 +1121,6 @@ def _estado_txt(salud, salud_max):
 
 
 def _salud_max(p, modelo_id, mejoras):
-    from . import sistemas
 
     class _V:
         pass
@@ -1135,8 +1130,24 @@ def _salud_max(p, modelo_id, mejoras):
     return float(mo["salud"]) * sistemas.factor_blindaje(v)
 
 
+def vehiculos_de_trabajo(p):
+    """Los vehículos del trabajo en esta localidad: el coche patrulla del turno, el del oficio que llevas y el último del
+    trabajo del que te bajaste. Salen en Mis vehículos para saber dónde los dejaste (foro, 1.8.5: de agente, tras una
+    persecución a pie)."""
+    t = getattr(p, "trabajo", None) or {}
+    cands = [t.get("patrulla"), t.get("veh"), getattr(p, "ultimo_veh_trabajo", None), p.tu_vehiculo()]
+    vistos = []
+    for w in cands:
+        if (w is None or w in vistos or w.muerto or w not in p.vehiculos or w.ardiendo >= 0 or not getattr(w, "de_trabajo", False)
+                or p.es_mio(w)):
+            continue
+        vistos.append(w)
+    return vistos
+
+
 def lista_mis_vehiculos(p):
-    """Todos tus vehículos, como fichas para el menú: [{"texto", "tipo", ...}]. Tipos: llevas, calle, lejos, garaje, ultimo, servidor."""
+    """Todos tus vehículos, como fichas para el menú: [{"texto", "tipo", ...}]. Tipos: llevas, calle, lejos, garaje, ultimo, servidor,
+    y trabajo: el del turno, como el coche patrulla, que no es tuyo pero conviene saber dónde está (foro, 1.8.5)."""
     j = p.j
     fichas = []
 
@@ -1172,7 +1183,7 @@ def lista_mis_vehiculos(p):
                 ficha_d(d, "servidor", tr('En la calle, en {v}').format(v=(mapa.nombre if mapa else tr('otra localidad'))))
     else:
         v = j.veh
-        if v is not None and not v.tag and not v.modelo.get("barco"):
+        if v is not None and not v.tag and not v.modelo.get("barco") and not getattr(v, "de_trabajo", False):
             ficha_v(v, "llevas", tr("Vas en él") + ("" if p.es_mio(v) else tr(", pero todavía no está a tu nombre")))
         for o in p.mis_vivos():
             if o is not v:
@@ -1182,8 +1193,13 @@ def lista_mis_vehiculos(p):
                 mapa = p.mapas.get(d.get("mapa"))
                 ficha_d(d, "lejos", tr('En la calle, en {v}: {v2}').format(v=(mapa.nombre if mapa else tr('otra localidad')), v2=(d.get('donde') or tr('donde lo dejaste'))))
         u = p.tu_vehiculo()
-        if u is not None and not p.es_mio(u):
+        if u is not None and not p.es_mio(u) and not getattr(u, "de_trabajo", False):
             ficha_v(u, "ultimo", en_calle(u) + tr(". Es el último que has usado y no está a tu nombre: si coges otro, se pierde"))
+    for w in vehiculos_de_trabajo(p):
+        if w is j.veh:
+            ficha_v(w, "trabajo", tr("Vehículo del trabajo, no es tuyo. Vas en él"))
+        else:
+            ficha_v(w, "trabajo", tr("Vehículo del trabajo, no es tuyo") + ". " + en_calle(w))
     for pid, lista in j.garajes.items():
         l = p.lug(pid)
         for d in lista:
@@ -1357,7 +1373,7 @@ def menu_mis_vehiculos(p):
             if aerea and v is not None and tipo in ("calle", "ultimo", "llevas") and not servidor and p.vuelo_con_combustible() and float(getattr(v, "queroseno", 100.0)) < 50:
                 ops.append(Opcion(tr('Que le traigan combustible: {precio} euros').format(precio=(p.precio('queroseno_domicilio', 450))), queroseno,
                                   ayuda=tr("Un camión cisterna llega hasta la aeronave y le echa medio depósito, para que puedas despegar y repostar en un campo.")))
-            if tipo in ("calle", "ultimo") or (tipo == "servidor" and v is not None):
+            if tipo in ("calle", "ultimo") or (tipo == "servidor" and v is not None) or (tipo == "trabajo" and v is not j.veh):
                 ops.append(Opcion(tr("Marcarlo en el GPS"), gps, ayuda=tr("El GPS te lleva hasta él. Sin abrir el móvil, Mayúsculas L hace lo mismo con el último que has usado.")))
             if tipo == "garaje":
                 ops.append(Opcion(tr("Marcar en el GPS la casa donde está"), gps_casa,
@@ -1376,7 +1392,7 @@ def menu_mis_vehiculos(p):
                                   ayuda=tr("Tu mecánico se lo lleva al garaje de la casa que elijas, esté donde esté el vehículo.")))
             if tipo == "ultimo" or (tipo == "llevas" and not servidor and not p.es_mio(v)):
                 ops.append(Opcion(tr("Ponerlo a tu nombre"), quedar, ayuda=tr("Desde ese momento es tuyo: no desaparece al alejarte ni al coger otro, y se guarda con la partida.")))
-            if not servidor or tipo in ("llevas", "garaje", "hangar"):
+            if tipo != "trabajo" and (not servidor or tipo in ("llevas", "garaje", "hangar")):
                 ops.append(Opcion(tr("Cambiarle el nombre"), renombrar, ayuda=tr("El juego dirá ese nombre al subir, al localizarlo y en las listas.")))
             if tipo == "servidor":
                 viejo = "" if p.sv_sabe("mis_vehiculos") else tr(" Este servidor va con una versión anterior y todavía no sabe hacerlo: al pulsar, el juego te dice qué puedes hacer en su lugar.")
@@ -1386,12 +1402,10 @@ def menu_mis_vehiculos(p):
                                ayuda=tr("Tu mecánico se lo lleva al garaje de la casa que elijas, y deja de estar en la calle del servidor: ya no caduca ni se lo puede llevar nadie.") + viejo),
                         Opcion(tr("Cambiarle el nombre"), sv_renombrar, ayuda=tr("El nombre lo guarda el servidor, y lo ven también los demás jugadores.") + viejo)]
             if modelo:                                           # issue 45: lo que corre, acelera, frena, aguanta y le cabe, con sus mejoras
-                from . import ficha_vehiculo
                 mejoras = d.get("mejoras") if d is not None else getattr(v, "mejoras", None)
                 ops.append(Opcion(tr("Ficha técnica: ") + ficha_vehiculo.ficha(modelo, mejoras),
                                   ayuda=tr("Las cifras de este vehículo con las mejoras del taller que lleva. En el concesionario, F1 sobre cada modelo dice su ficha y cómo queda frente al tuyo.")))
             if tipo == 'llevas' and v is j.veh:
-                from . import risa_personaje
                 ops += risa_personaje.opciones_menu(p, lambda: risa_personaje.volver_al_juego(p), v)
             ops.append(Opcion(f["texto"], ayuda=tr("Su nombre, dónde está, cómo está de daños y las mejoras que lleva.")))
             mm = Menu(app, f["nombre"], ops)
@@ -1402,9 +1416,13 @@ def menu_mis_vehiculos(p):
         p.seguro_contratar(int(getattr(j, "seguro_desde", 0) or 0) <= 0)
         m.refrescar(False)
 
+    AY_TRABAJO = tr("El vehículo de tu trabajo, como el coche patrulla de tu turno. No es tuyo: no se trae ni se guarda, y al acabar el turno se devuelve. "
+                    "Intro abre la opción de marcarlo en el GPS, para volver a él, por ejemplo, después de una persecución a pie.")
+
     def ops():
         fichas = lista_mis_vehiculos(p)
-        lista = [Opcion(f["texto"], acciones(f), ayuda=tr("Intro abre lo que puedes hacer con él: marcarlo en el GPS, que te lo traigan, mandarlo a un garaje o cambiarle el nombre.")) for f in fichas]
+        lista = [Opcion(f["texto"], acciones(f), ayuda=(AY_TRABAJO if f["tipo"] == "trabajo" else
+                                                        tr("Intro abre lo que puedes hacer con él: marcarlo en el GPS, que te lo traigan, mandarlo a un garaje o cambiarle el nombre."))) for f in fichas]
         lista += __import__("juego.robo_vehiculos", fromlist=["x"]).opciones_lista(p, lambda: m)      # los que te han robado: denunciarlos o buscarlos (1.8.4)
         if not lista:
             lista.append(Opcion(tr("No tienes ningún vehículo. Son tuyos los que compras, los que mejoras en un taller, los que sacas de un garaje y los que bautizas con un nombre"),

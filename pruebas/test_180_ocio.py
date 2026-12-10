@@ -5,19 +5,13 @@ import random
 
 import pygame
 
+from ayudas import elegir
 from juego import mundo as M
 from juego import ocio, rutas
 from juego.ocio import AJ
 
 
 # ------------------------------------------------------------------ ayudas
-def _elegir(robot, texto):
-    m = robot.app.pila[-1]
-    idx = next(k for k, o in enumerate(m.opciones) if o.texto.startswith(texto))
-    m.i = idx
-    robot.tecla(pygame.K_RETURN)
-
-
 def _textos(robot):
     return [o.texto for o in robot.app.pila[-1].opciones]
 
@@ -201,12 +195,12 @@ def test_billar_contra_un_rival_con_apuesta(robot):
     p.j.dinero = 1000
     from juego import menus_juego
     menus_juego.lugar(p, p.lug("bar_gaviota"))
-    _elegir(robot, "Jugar al billar")
+    elegir(robot, "Jugar al billar")
     m = robot.app.pila[-1]
     assert any(t.startswith("Retar a") for t in _textos(robot)) and any(t.startswith("Apuesta: ") for t in _textos(robot))
-    _elegir(robot, "Retar a")
+    elegir(robot, "Retar a")
     from juego import ocio_juegos as oj
-    _elegir(robot, "Empezar")
+    elegir(robot, "Empezar")
     t = robot.app.pila[-1]
     assert isinstance(t, oj.Billar) and t.ctx["apuesta"] == 50 and p.j.dinero == 1000 - 52
     t.rival["habilidad"] = 0                                     # un rival que no mete casi nada
@@ -256,9 +250,9 @@ def test_golf_en_el_club_de_la_colina(robot):
     p.j.dinero = 500
     from juego import menus_juego
     menus_juego.lugar(p, p.lug("golf"))
-    _elegir(robot, "Jugar al golf")
-    _elegir(robot, "Jugar solo")
-    _elegir(robot, "Empezar")
+    elegir(robot, "Jugar al golf")
+    elegir(robot, "Jugar solo")
+    elegir(robot, "Empezar")
     t = robot.app.pila[-1]
     assert isinstance(t, oj.Golf) and len(t.hoyos) == 3 and p.j.dinero == 440
     assert "Viento" in robot.dicho() or "viento" in robot.dicho()
@@ -365,23 +359,23 @@ def test_poquer_en_la_trastienda(robot):
     p.j.dinero = 1000
     from juego import menus_juego
     menus_juego.lugar(p, p.lug("taberna_puerto"))
-    _elegir(robot, "Póquer en la trastienda")
-    _elegir(robot, "La partida de la trastienda")
+    elegir(robot, "Póquer en la trastienda")
+    elegir(robot, "La partida de la trastienda")
     m = robot.app.pila[-1]
     assert p.j.dinero == 700 and "fichas" in m.titulo and "Te sientas con 300 fichas" in robot.dicho()
     for _ in range(6):
         if not any(x.startswith("Repartir") for x in _textos(robot)):
             break
-        _elegir(robot, "Repartir")
+        elegir(robot, "Repartir")
         assert "Tus cartas" in robot.dicho() or "No te quedan fichas" in robot.dicho()
         for _ in range(60):
             textos = _textos(robot)
             if any(x.startswith(("Repartir", "Levantarte")) for x in textos):
                 break
             assert any(x.startswith("Tus cartas:") for x in textos) and any(x.startswith("El bote:") for x in textos)
-            _elegir(robot, next(x for x in textos if x.startswith(("Pasar", "Igualar", "Ir con todo"))))
+            elegir(robot, next(x for x in textos if x.startswith(("Pasar", "Igualar", "Ir con todo"))))
         assert robot.app.pila[-1] is m
-    _elegir(robot, "Levantarte")
+    elegir(robot, "Levantarte")
     assert m not in robot.app.pila and "Te levantas con" in robot.dicho()
     assert ocio.estado(p)["jugadas"]["poquer"] == 1
 
@@ -421,9 +415,9 @@ def test_caballos_cuotas_y_carrera_en_directo(robot, monkeypatch):
     from juego import menus_juego
     menus_juego.lugar(p, l)
     assert "Cuatro carreras cada tarde" in robot.dicho()            # el hipódromo abre directamente sus carreras, con su descripción
-    _elegir(robot, "Carrera 1")
+    elegir(robot, "Carrera 1")
     assert any("se paga" in t for t in _textos(robot))
-    _elegir(robot, "Apostar")
+    elegir(robot, "Apostar")
     t = robot.app.pila[-1]
     assert isinstance(t, oj.CarreraCaballos) and t.ctx["directo"] and p.j.dinero == 480
     t.llegada = [t.ctx["caballo"]] + [x for x in t.llegada if x != t.ctx["caballo"]]      # que gane el nuestro
@@ -493,7 +487,7 @@ def test_caza_con_licencia_y_en_temporada(robot, monkeypatch):
     from juego import menus_juego
     dinero = p.j.dinero
     menus_juego.lugar(p, p.lug("vs_coto"))
-    _elegir(robot, "Vender la carne")
+    elegir(robot, "Vender la carne")
     assert p.j.dinero > dinero and not ocio.estado(p)["capturas"]
 
 
@@ -518,7 +512,7 @@ def test_la_jornada_de_caza_se_oye(robot, monkeypatch):
     from juego import menus_juego
     menus_juego.lugar(p, p.lug("ff_coto"))
     p.j.dinero = 100
-    _elegir(robot, "Salir a cazar")
+    elegir(robot, "Salir a cazar")
     t = robot.app.pila[-1]
     assert isinstance(t, oj.Caza) and t.ctx["alquilada"] and p.j.dinero == 60
     robot.tecla(pygame.K_d)
@@ -554,8 +548,8 @@ def test_carrera_popular_con_premio_y_records(robot, monkeypatch):
     monkeypatch.setitem(AJ.n, "prueba_escala", 400)
     from juego import menus_juego
     menus_juego.lugar(p, p.lug("club_deportivo_pb"))
-    _elegir(robot, "Carreras deportivas")
-    _elegir(robot, "Carrera popular")
+    elegir(robot, "Carreras deportivas")
+    elegir(robot, "Carrera popular")
     t = robot.app.pila[-1]
     assert isinstance(t, oj.Prueba) and p.j.dinero == 85 and len(t.rivales) == 5
     robot.tecla(pygame.K_TAB)
@@ -635,11 +629,11 @@ def test_jugar_con_un_amigo_y_con_quien_va_contigo(robot):
     viejo = _r.Random.random
     try:
         _r.Random.random = lambda self: 0.9
-        _elegir(robot, "Llamar a Rosa")
+        elegir(robot, "Llamar a Rosa")
     finally:
         _r.Random.random = viejo
     assert "Contra: Rosa" in _textos(robot)[0]
-    _elegir(robot, "Empezar")
+    elegir(robot, "Empezar")
     t = robot.app.pila[-1]
     t.acabar("gana", 10, "")
     assert p.j.conocidos[-1]["amistad"] == AJ.entero("amistad_gana")
@@ -647,8 +641,8 @@ def test_jugar_con_un_amigo_y_con_quien_va_contigo(robot):
     p.acompanante = {"pid": "lucia", "nombre": "Lucía", "lugar": "chiringuito", "puntos": 0}
     ocio.menu_partida(p, p.lug("bar_gaviota"), g)
     assert "Jugar con Lucía, que va contigo" in _textos(robot)
-    _elegir(robot, "Jugar con Lucía")
-    _elegir(robot, "Empezar")
+    elegir(robot, "Jugar con Lucía")
+    elegir(robot, "Empezar")
     robot.app.pila[-1].acabar("pierde", 0, "")
     assert p.acompanante["puntos"] == AJ.entero("afinidad_gana")
 
@@ -732,8 +726,8 @@ def test_la_ayuda_del_juego_dice_las_teclas(robot):
     from juego import menus_juego
     robot.nueva_partida()
     menus_juego.ayuda_teclas(robot.app, "todo")
-    textos = _textos(robot)
-    assert any(t.startswith("Caza. D: el reclamo") for t in textos) and any(t.startswith("Pulsos. Intro") for t in textos)
+    textos = robot.textos_arbol()                                # por categorías: en otras pantallas, los juegos del tiempo libre
+    assert any(t.startswith("D: el reclamo") or t.startswith("Caza. D: el reclamo") for t in textos) and any(t.startswith("Pulsos") for t in textos)
 
 
 NUEVOS = ("punteria_tono", "punteria_centro", "billar_tacada", "billar_tronera", "dardo", "bolos_rodar", "bolos_pleno", "golf_golpe", "golf_hoyo", "tenis_golpe",

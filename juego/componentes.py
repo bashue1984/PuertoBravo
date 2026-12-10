@@ -27,6 +27,9 @@ import zipfile
 
 from . import VERSION, actualizador as A, rutas
 from .i18n import es, tr
+from . import edicion_comunidad as E
+from . import componentes_comunidad as CC
+from . import i18n
 
 ARCHIVO = "componentes.json"
 ARCHIVO_SERIE = "componentes_de_serie.json"     # los que trae el juego, con su versión: los escribe la compilación
@@ -83,7 +86,6 @@ class Componente:
     def __init__(self, d, url_manifiesto, fuente, origen=None):
         self.id = str(d["id"])
         self.tipo = str(d["tipo"])
-        from . import i18n                                          # el nombre y la descripción, en el idioma del juego si los trae
         cod = i18n.actual()
         self.nombre = str((d.get("nombres") or {}).get(cod) or d.get("nombre") or self.id)
         self.descripcion = str((d.get("descripciones") or {}).get(cod) or d.get("descripcion") or "")
@@ -107,7 +109,6 @@ class Componente:
         espejo = str((d.get("espejos") or {}).get("github") or "")
         orden = [espejo or junto, principal] if fuente == "github" else [junto, principal, espejo] if fuente == "personalizada" else [principal or junto, espejo]
         self.urls = []
-        from . import edicion_comunidad as E
         for u in orden:
             if u and u not in self.urls:
                 try:
@@ -218,10 +219,8 @@ def _apuntar(cid, version, archivos=None):
 
 
 def fuentes(fuente, url_personalizada=""):
-    from . import edicion_comunidad as E
     if E.activa():
         E.validar()
-        from . import componentes_comunidad as CC
         return [(nombre, url) for nombre, url, _ in CC.fuentes()]
     if fuente == "github":
         return [("github", URL_GITHUB)]
@@ -238,9 +237,7 @@ def fuentes(fuente, url_personalizada=""):
 
 def consultar(fuente="servidor", url_personalizada="", abrir=None, claves=None):
     """Los componentes publicados: {id: Componente}, el de versión más alta de cada uno entre las fuentes."""
-    from . import edicion_comunidad as E
     if E.activa():
-        from . import componentes_comunidad as CC
         return CC.consultar(abrir=abrir)
     abrir = abrir or A.abrir_red
     todos, errores = {}, []
@@ -283,9 +280,7 @@ def _comprobar_zip(z, tipo):
     if len(miembros) > MAX_MIEMBROS:
         raise A.ErrorFirma(tr("El componente es demasiado grande."))
     for m in miembros:
-        from . import edicion_comunidad as E
         if E.activa():
-            from . import componentes_comunidad as CC
             CC.ruta_permitida(m.filename, tipo, m.is_dir())
         nombre = m.filename.replace("\\", "/")
         partes = [p for p in nombre.split("/") if p]
@@ -298,11 +293,56 @@ def _comprobar_zip(z, tipo):
     return miembros
 
 
+def _poner_todo_o_nada(nuevos):
+    """Pone los archivos ya escritos al lado (.nuevo) en su sitio, todos o ninguno. Primero aparta los
+    actuales (.anterior): si alguno está en uso, como una voz que está sonando, Windows no deja moverlo, se devuelve lo
+    apartado y no cambia nada.
+    Si después falla al ponerlos, se restaura lo de antes."""
+    apartados = []                                               # [(destino, anterior)]
+    destino = None
+    try:
+        for _, destino in nuevos:
+            if os.path.exists(destino):
+                anterior = destino + ".anterior"
+                if os.path.exists(anterior):
+                    os.remove(anterior)
+                os.replace(destino, anterior)
+                apartados.append((destino, anterior))
+    except OSError as e:
+        for d, anterior in reversed(apartados):
+            try:
+                os.replace(anterior, d)
+            except OSError:
+                pass
+        raise A.ErrorActualizacion(tr("Un archivo del componente está en uso, seguramente una voz que está sonando: {archivo}. No se ha cambiado nada. "
+                                      "Espera un momento y vuelve a intentarlo, o reinicia el juego.").format(archivo=os.path.basename(destino or ""))) from e
+    puestos = []
+    try:
+        for tmp, destino in nuevos:
+            os.replace(tmp, destino)
+            puestos.append(destino)
+    except OSError:
+        for d in puestos:                                        # se deshace: fuera lo nuevo, vuelve lo de antes
+            try:
+                os.remove(d)
+            except OSError:
+                pass
+        for d, anterior in apartados:
+            try:
+                os.replace(anterior, d)
+            except OSError:
+                pass
+        raise
+    for _, anterior in apartados:
+        try:
+            os.remove(anterior)
+        except OSError:
+            pass
+
+
 def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None, *, _politicas_musica=None, _raiz_politicas=None):
     """Descarga, comprueba e instala un componente. Devuelve la frase para decir."""
-    from . import edicion_comunidad as E
     if E.activa():
-        from . import componentes_comunidad as CC
         return CC.instalar(c, progreso=progreso, cancelado=cancelado, abrir=abrir, _archivo=_archivo,
                           _politicas_musica=_politicas_musica, _raiz_politicas=_raiz_politicas)
     if _archivo is not None:
@@ -316,6 +356,7 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None, *, _po
     carpeta = os.path.join(A.carpeta_trabajo(), "componentes")
     ruta = _archivo or A.descargar(_Info, carpeta, progreso=progreso, cancelado=cancelado, abrir=abrir)
     raiz = os.path.realpath(rutas.base())
+    nuevos = []                                                  # [(archivo .nuevo, destino)]
     try:
         if cancelado and cancelado():
             raise A.Cancelado(tr("Descarga cancelada."))
@@ -337,12 +378,18 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None, *, _po
                 tmp = destino + ".nuevo"
                 with z.open(m) as origen, open(tmp, "wb") as f:
                     shutil.copyfileobj(origen, f, 1024 * 1024)
-                os.replace(tmp, destino)
+                nuevos.append((tmp, destino))
+        _poner_todo_o_nada(nuevos)
     except zipfile.BadZipFile:
         raise A.ErrorFirma(tr("El componente está dañado.")) from None
     except OSError as e:
         raise A.error_de_disco(e, tr("instalar el componente")) from e
     finally:
+        for tmp, _ in nuevos:                                    # lo que no llegó a ponerse
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
         try:
             os.remove(ruta)
         except OSError:
@@ -369,7 +416,6 @@ def reinicio_necesario(c):
 
 def _reinicio_componente(firma):
     """Reconstruye la autoridad desde el manifiesto firmado, nunca desde el plan editable."""
-    from . import edicion_comunidad as E
     try:
         m, url, fuente, origen, cid = firma
         if fuente not in A.FUENTES or origen not in ("autor", "comunidad"):
@@ -410,17 +456,14 @@ def _reinicio_comprobar(c):
 
 
 def _reinicio_archivo(c, archivo):
-    from . import edicion_comunidad as E
     E.sin_enlaces(archivo)
     if os.path.getsize(archivo) != c.tamano or A.sha256_de(archivo) != c.sha256:
         raise A.ErrorFirma(tr("El componente preparado no coincide con su manifiesto firmado. No se instala."))
 
 
 def _reinicio_descargar(c, carpeta, progreso=None, cancelado=None, abrir=None):
-    from . import edicion_comunidad as E
     c = _reinicio_comprobar(c)
     if E.activa():
-        from . import componentes_comunidad as CC
         origen = CC._comprobar(c)
         return A._descargar_paquete(c, carpeta, progreso, cancelado, abrir or CC._abridor(origen))
     return A.descargar(c, carpeta, progreso, cancelado, abrir)

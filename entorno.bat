@@ -7,18 +7,19 @@ echo  Puerto Bravo: Ley del Asfalto - Preparar el entorno
 echo ============================================================
 echo.
 echo Este script crea un entorno virtual de Python en la carpeta .venv
-echo e instala todo lo necesario para jugar y para compilar el juego.
+echo e instala todo lo necesario para jugar, compilar y probar el juego (requirements-dev.txt).
+echo Con PUERTOBRAVO_SIN_PAUSA=1 no espera una tecla al terminar.
 echo.
 
 set "PY="
+rem El juego se hace con Python 3.15: la misma version en el README, en CONTRIBUTING y en compilar.bat
+rem (herramientas\comprobar_entorno.py). La numpy para procesadores antiguos esta hecha para ella.
 py -3.15 --version >nul 2>&1 && set "PY=py -3.15"
-if not defined PY py -3.14 --version >nul 2>&1 && set "PY=py -3.14"
-if not defined PY py -3.13 --version >nul 2>&1 && set "PY=py -3.13"
-if not defined PY python --version >nul 2>&1 && set "PY=python"
+if not defined PY python -c "import sys; sys.exit(sys.version_info[:2] != (3, 15))" >nul 2>&1 && set "PY=python"
 if not defined PY (
-    echo ERROR: no se ha encontrado Python. Instala Python 3.13 o superior desde python.org
+    echo ERROR: no se ha encontrado Python 3.15. Instalalo desde python.org
     echo y marca la casilla para anadirlo al PATH.
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 echo Usando:
@@ -32,7 +33,7 @@ if exist ".venv\Scripts\python.exe" (
     %PY% -m venv .venv
     if errorlevel 1 (
         echo ERROR: no se pudo crear el entorno virtual.
-        pause
+        if not defined PUERTOBRAVO_SIN_PAUSA pause
         exit /b 1
     )
 )
@@ -40,11 +41,11 @@ if exist ".venv\Scripts\python.exe" (
 echo Actualizando pip...
 ".venv\Scripts\python.exe" -m pip install --upgrade pip --quiet
 echo Instalando dependencias. Puede tardar unos minutos...
-".venv\Scripts\python.exe" -m pip install -r requirements.txt
+".venv\Scripts\python.exe" -m pip install -r requirements-dev.txt
 if errorlevel 1 (
     echo.
     echo ERROR: fallo al instalar las dependencias. Revisa la conexion a Internet.
-    pause
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )
 
@@ -54,5 +55,5 @@ echo   - Para jugar:     jugar.bat
 echo   - Para compilar:  compilar.bat
 echo   - Para probar:    probar.bat
 echo.
-pause
+if not defined PUERTOBRAVO_SIN_PAUSA pause
 endlocal

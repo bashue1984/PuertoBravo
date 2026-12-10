@@ -14,13 +14,6 @@ AJ = RQ.AJ
 LEALES = "Los Calaveras"            # la banda del barrio del puerto, según los datos
 
 
-@pytest.fixture
-def datos_de_serie():
-    """Deja los números y las frases como vienen en los datos, por si una prueba los ha cambiado."""
-    yield
-    M.cargar_datos()
-
-
 class _Azar:
     """Un azar que no lo es: siempre lo primero y siempre lo más bajo."""
 

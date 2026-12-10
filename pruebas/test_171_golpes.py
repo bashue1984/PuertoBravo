@@ -15,12 +15,6 @@ from juego.menus import Menu
 from test_171_mando import Md, _a, _empezar, _hasta
 
 
-@pytest.fixture
-def datos_de_serie():
-    yield
-    M.cargar_datos()
-
-
 def _banda(p, n=5, **attrs):
     """Una banda de n, todos a tu lado, con las aptitudes que se digan (las demás, 60)."""
     j = p.j

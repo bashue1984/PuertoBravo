@@ -1,0 +1,11 @@
+"""Estado persistente de las mecánicas locales de la edición comunitaria."""
+from .subsistemas import Estado
+
+
+class EstadoComunidad(Estado):
+    CAMPOS = (
+        ("herencia", "herencia_personaje", {}),
+        ("ciclo_vida", "ciclo_vida", {}),
+        ("equipo", "equipo_especial", {}),
+        ("rehabilitaciones", "rehabilitaciones", {}),
+    )

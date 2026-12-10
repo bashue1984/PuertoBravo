@@ -31,6 +31,7 @@ herramientas/claves/
 publicar_destino.txt
 data/actualizacion/
 data/logs/
+data/informes_fallo/
 data/comunidad_descargada.json
 
 # Restos de pruebas
@@ -67,7 +68,6 @@ Thumbs.db
 *.log
 data/ia_local/
 data/voces/propias/
-!data/mods/bahia_del_ocaso.json
 
 # El servidor en linea, cuando se arranca desde el proyecto: su configuracion y sus datos son de cada cual
 /servidor.conf

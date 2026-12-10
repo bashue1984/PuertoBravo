@@ -90,13 +90,13 @@ def opciones_lugar(p, l):
 def con_lugar(p, l, ops):
     """Las opciones de un lugar, con las de estas mecánicas delante de la de volver (menus_juego._menu_lugar y
     menus_lugares._menu)."""
-    if l is None or p.en_servidor or not hasattr(l, "tipo"):
+    if l is None or not hasattr(l, "tipo"):
         return ops
     from .menus import SALIDAS
 
     def todas():
         base = list(ops() if callable(ops) else ops)
-        mas = opciones_lugar(p, l)
+        mas = ([] if p.en_servidor else opciones_lugar(p, l)) + p.sis.bano.opciones_lugar(l) + p.sis.votar.opciones_lugar(l) + p.sis.esquiva.opciones_lugar(l) + p.sis.joyas.opciones_lugar(l) + p.sis.seguridad.opciones_lugar(l) + p.sis.negocios.opciones_lugar(l) + p.sis.desgaste.opciones_lugar(l) + p.sis.mascotas.opciones_lugar(l) + p.sis.sedes.opciones_lugar(l)     # el baño, votar (issue 114) y la persona que no se deja conquistar
         if not mas:
             return base
         if base and str(base[-1].texto or "").startswith(SALIDAS):

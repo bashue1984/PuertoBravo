@@ -7,6 +7,18 @@ import random
 
 from .menus import Menu, Opcion
 from . import trucos as T
+from . import gente
+from . import trucos_mundo as TM
+from . import trucos_juegos
+from . import charla
+from . import ficha_vehiculo
+from . import ajustes_vehiculo
+from . import azar
+from . import trucos_tiempo
+from . import tienda_portatil
+from . import guardar_escaso
+from . import mochila
+from . import world_news
 
 
 # ====================================================================== Opciones
@@ -84,7 +96,6 @@ def _estado_txt(p):
     from .trucos_mundo import deuda_total
     if deuda_total(p):
         partes.append(tr("Debes {n} euros de negocios a plazos.").format(n=deuda_total(p)))
-    from . import trucos_juegos
     juegos = trucos_juegos.resumen(p)
     if juegos:
         partes.append(juegos)
@@ -351,7 +362,6 @@ def _persona(p, q, padre):
 
 
 def _hacer_aparecer(p, t):
-    from . import gente
     from .entidades import Persona
     estado = {"n": 1}
 
@@ -380,7 +390,6 @@ def _hacer_aparecer(p, t):
             nuevos = []
             for _ in range(n):
                 if modo == "civil":
-                    from . import charla
                     q = Persona("civil", *p.mundo.punto_libre(x + random.uniform(-15, 15), y + random.uniform(-15, 15)), None)
                     q.nombre = charla.ficha(q)["nombre"]
                     q.estado = "pasea"
@@ -420,7 +429,6 @@ def _hacer_aparecer(p, t):
 
 
 def _traer_vehiculo(p, t):
-    from . import ficha_vehiculo
     mar = p.mundo.tipo == "mar"
 
     def traer(mo):
@@ -515,7 +523,6 @@ def _ajustar_vehiculo(p, t):
         p.app.decir(tr("Súbete antes al vehículo que quieras ajustar."), True)
         return
 
-    from . import ajustes_vehiculo
     return ajustes_vehiculo.abrir(p, v)
 
 
@@ -588,7 +595,6 @@ def _pasar_horas(p, t):
 
 
 def _tipo_de_dia(p, t):
-    from . import azar
 
     def poner(d):
         def f():
@@ -601,13 +607,11 @@ def _tipo_de_dia(p, t):
 
 
 def _ajustar_velocidad(p, t):
-    from . import trucos_tiempo
     return trucos_tiempo.abrir(p)
 
 
 def _provocar_suceso(p, t):
     from .entidades import Objeto, Persona
-    from . import gente
     app = p.app
 
     def cerrar_todo():
@@ -753,7 +757,6 @@ def _provocar_suceso(p, t):
 
 
 def _reputacion_bandas(p, t):
-    from . import gente
     j = p.j
 
     def op(b):
@@ -801,7 +804,6 @@ class _Tienda:
 
 
 def _tienda_campana(p, t):
-    from . import tienda_portatil
     app = p.app
     j = p.j
     if not tienda_portatil.check(p):
@@ -816,7 +818,6 @@ def _tienda_campana(p, t):
         j.salud = j.salud_max
         p.son("pasan_horas", cat="interfaz")
         p.truco_hecho(tr("Duermes {n} horas en la tienda. Salud al máximo. Son las {hora}.").format(n=int(horas), hora=p.hora_txt()), None)
-        from . import guardar_escaso
         guardado = guardar_escaso.al_dormir(p, tienda=True)      # con el modo exigente de guardar, la tienda cuenta como sitio (1.8.3)
         if guardado:
             app.decir(guardado.strip())
@@ -828,7 +829,6 @@ def _tienda_campana(p, t):
             tienda_portatil.guard_menu(p, app.pila[-1], saving=True)
 
     def armario():
-        from . import mochila
         mochila.menu_armario(p, _Tienda(p.mundo.id))
     p.son("menu_ok", cat="interfaz")
     m = Menu(app, tr("Tu tienda de campaña"), [
@@ -841,21 +841,43 @@ def _tienda_campana(p, t):
 
 
 def _mis_periodicos(p, t):
-    from . import trucos_mundo as TM
 
     def lista():
         ops = [Opcion(tr("Lo último que ha pasado"), lambda: p.app.decir(" ".join(TM.titulares(p, 7)) or tr("No ha pasado nada que contar."), True),
                       ayuda=tr("Lo que ha pasado en los últimos días en tu partida."))]
-        from . import world_news
         ops.extend(world_news.archive_options(p, Opcion))
         return ops
     _lista(p, tr("Tus periódicos"), lista)
 
 
 def _vida_conocidos(p, t):
-    from . import trucos_mundo as TM
     _lista(p, tr("La vida de tus conocidos"), lambda: [Opcion(TM.vida_txt(p, c), ayuda=tr("Cómo le va: su dinero, lo que estudia, su forma y su negocio."))
                                                          for c in TM.conocidos(p)] or [Opcion(tr("Aún no tienes conocidos"), ayuda=tr("La gente de la calle te da su número cuando habláis con la J."))])
+
+
+def _fondos_ayuntamiento(p, t):
+    """Poner dinero en las arcas de un ayuntamiento, para obras y servicios sin gastar el tuyo (foro 988)."""
+    PASOS = (1000, 5000, 10000, 50000, 100000, 500000)
+    estado = {"k": 2}
+
+    def aj(d):
+        estado["k"] = max(0, min(len(PASOS) - 1, estado["k"] + d))
+        p.app.decir(tr("{n} euros").format(n=PASOS[estado["k"]]), True)
+
+    def poner(mid):
+        def f():
+            l = p.alc_l(mid)
+            l["arcas"] = int(l.get("arcas") or 0) + PASOS[estado["k"]]
+            p.truco_hecho(tr("Las arcas de {loc} reciben {n} euros: ahora tienen {a}.").format(loc=p.alc_nombre_loc(mid), n=PASOS[estado["k"]], a=l["arcas"]))
+        return f
+
+    def ops():
+        lista = [Opcion(lambda: tr("Cuánto: {n} euros").format(n=PASOS[estado["k"]]), ajuste=aj, ayuda=tr("Con las flechas izquierda y derecha, de mil a quinientos mil."))]
+        for mid in p.alc_localidades():
+            lista.append(Opcion(lambda mid=mid: tr("{loc}: {a} euros en las arcas").format(loc=p.alc_nombre_loc(mid), a=int(p.alc_l(mid).get("arcas") or 0)), poner(mid),
+                                ayuda=t.get("ayuda", ""), callado=True))
+        return lista if len(lista) > 1 else lista + [Opcion(tr("No hay ayuntamientos en esta partida"), ayuda=tr("Con la alcaldía apagada en Opciones no hay arcas."))]
+    _lista(p, tr("Fondos del ayuntamiento"), ops)
 
 
 SUBMENUS = {
@@ -864,7 +886,7 @@ SUBMENUS = {
     "hacer_aparecer": _hacer_aparecer, "traer_vehiculo": _traer_vehiculo, "vehiculos_cercanos": _vehiculos_cercanos, "ajustar_vehiculo": _ajustar_vehiculo,
     "ir_a_lugar": _ir_a_lugar, "poner_hora": _poner_hora, "pasar_horas": _pasar_horas, "tipo_de_dia": _tipo_de_dia, "ajustar_velocidad": _ajustar_velocidad,
     "provocar_suceso": _provocar_suceso, "reputacion_bandas": _reputacion_bandas, "tienda_campana": _tienda_campana, "mis_periodicos": _mis_periodicos,
-    "vida_conocidos": _vida_conocidos,
+    "vida_conocidos": _vida_conocidos, "fondos_ayuntamiento": _fondos_ayuntamiento,
     "elegir_categoria_objetivo": _categoria("cat_objetivo", T.CATEGORIAS_OBJETIVO, T.nombre_categoria_objetivo, tr("Qué recorre la Q")),
     "elegir_categoria_atraco": _categoria("cat_atraco", T.CATEGORIAS_ATRACO, T.nombre_categoria_atraco, tr("A quién atraca la E")),
 }

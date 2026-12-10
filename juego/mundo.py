@@ -68,7 +68,6 @@ def metros(d):
 
 def _leer_json(ruta_archivo):
     """Lee un archivo de datos. En el código fuente es nombre.json; en el juego compilado, nombre.pbd, protegido."""
-    from . import cifrado
     if not os.path.exists(ruta_archivo) and ruta_archivo.lower().endswith(".json"):
         protegido = ruta_archivo[:-5] + rutas.EXT_DATOS
         if os.path.exists(protegido):
@@ -223,8 +222,17 @@ SECCIONES_CAOS = ("caos",)
 # tiendas que los venden (portatil.py)
 SECCIONES_PORTATIL = ("portatil", "modelos_portatil", "tiendas_portatil")
 # La vida de cada día (vida_cotidiana.json, 1.8.4, foro): cómo se entera tu pareja (pareja_se_entera.py), el café contra el
-# sueño (cafeina.py) y vender una casa tuya (venta_casa.py)
-SECCIONES_VIDA_COTIDIANA = ("pareja_se_entera", "cafeina", "venta_casa")
+# sueño (cafeina.py) y vender una casa tuya (venta_casa.py); desde la 1.8.5 (foro 976), las ventanillas (ventanillas.py) y desarmar (desarme.py)
+SECCIONES_VIDA_COTIDIANA = ("pareja_se_entera", "cafeina", "venta_casa", "ventanillas", "desarme", "votar", "bano", "muelle_gente",
+                            "persona_esquiva", "perfiles_esquiva", "escenas_esquiva")   # la persona que no se deja conquistar (esquiva.py, foro 999 a 1001)
+# Lo que salió del foro (mensajes 1012 y 1013) y del estudio de otros juegos accesibles (evolucion.json, 1.8.5): las joyas
+# que llevas puestas, el armero de tu banda, el taller de armas por modelos, los ascensos que no caben y los intereses del banco
+SECCIONES_EVOLUCION = ("joyas_puestas", "arsenal_banda", "taller_modelos", "modelos_taller", "mejoras_taller", "ascensos_banda", "intereses_banco",
+                       "avisos_juego", "retos_semana", "apagones",      # y los avisos, los retos y los apagones (avisos_juego.py y apagones.py)
+                       "sedes_mapa", "seguridad_privada", "niveles_seguridad",      # las sedes, la seguridad
+                       "habilidades_mas", "talentos", "mascotas_mas", "desgaste", "mercado_vivo", "negocios_vida", "especialidades_negocio",      # la vida
+                       "mundo_abierto", "aperturas", "novatos", "banda_heridos",
+                       "ninera", "ropa_hijos", "prendas_hijos")         # la niñera, la guardería y la ropa de los hijos (issue 114)         # el mundo que se abre (mundo_abierto.py) y las ayudas para novatos (novatos.py) de la banda en el mapa (sedes_banda.py)
 # El trato con tus inquilinos (inquilinos.json, 1.8.4, foro): los números y las frases, las formas de ser, los perfiles y
 # los sucesos al llamar a la puerta de una casa tuya alquilada (inquilinos_trato.py)
 SECCIONES_INQUILINOS = ("inquilinos_trato", "personalidades_inquilino", "perfiles_inquilino", "sucesos_inquilino")
@@ -359,6 +367,7 @@ def solo_sin_conexion(datos, clave):
 def cargar_datos(con_mods=True, traducir=True):
     """Lee datos/*.json y fusiona encima cualquier JSON de la carpeta mods. Con traducir, los textos quedan en el idioma
     del juego (los datos se escriben en español); el editor y lo que se manda al servidor los quieren tal cual."""
+    from . import VERSION, mundo_abierto      # la ficha de los mods (1.8.5); mundo_abierto acaba importando este módulo
     d = {}
     d["ciudad"] = _leer_json(os.path.join(rutas.DATOS, "ciudad.json"))
     arm = _leer_json(os.path.join(rutas.DATOS, "armas.json"))
@@ -677,6 +686,13 @@ def cargar_datos(con_mods=True, traducir=True):
         v = vco.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
     try:
+        evo = _leer_json(os.path.join(rutas.DATOS, "evolucion.json"))
+    except (OSError, ValueError):
+        evo = {}                                               # unos datos antiguos, sin el archivo: todo esto vale lo de serie
+    for clave in SECCIONES_EVOLUCION:
+        v = evo.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
         inq = _leer_json(os.path.join(rutas.DATOS, "inquilinos.json"))
     except (OSError, ValueError):
         inq = {}                                               # unos datos antiguos, sin el archivo: el trato con los inquilinos vale lo de serie
@@ -701,7 +717,6 @@ def cargar_datos(con_mods=True, traducir=True):
     for clave in SECCIONES_MEJORAS:
         v = mej.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    from . import gente
     try:
         gen = _leer_json(os.path.join(rutas.DATOS, "gente.json"))
     except (OSError, ValueError):
@@ -729,7 +744,7 @@ def cargar_datos(con_mods=True, traducir=True):
         if isinstance(c, dict) and "bloques" in c:
             c["bloques"] = normalizar_bloques(c["bloques"], d["errores_mods"], c.get("id", "?"))
     if con_mods and os.path.isdir(rutas.MODS):
-        from . import cifrado
+        secciones_mod = ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS + SECCIONES_EVOLUCION
         nombres = sorted(os.listdir(rutas.MODS))
         for nombre in nombres:
             if not nombre.lower().endswith((".json", rutas.EXT_MOD)):
@@ -756,11 +771,16 @@ def cargar_datos(con_mods=True, traducir=True):
             except (OSError, ValueError) as e:
                 d["errores_mods"].append(f"{nombre}: {e}")
                 continue
+            problema = problema_de_forma(mod, nombre, secciones_mod) or mundo_abierto.problema_mod(
+                mod, nombre, nombres, VERSION)       # la forma (issue 122, B8g) y su ficha: requiere, incompatible, juego_min (1.8.5)
+            if problema:
+                d["errores_mods"].append(problema)
+                continue
             if isinstance(mod.get("info"), dict) and mod["info"].get("sin_conexion"):
                 apuntar_sin_conexion(d, mod)
             for nuevo in mod.get("gente", []) if isinstance(mod.get("gente", []), list) else []:      # las listas de la gente se suman, o se sustituyen si el mod lo pide
                 d["gente"] = [gente.fusionar_gente(d["gente"][0] if d["gente"] else {}, nuevo)]
-            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS:
+            for clave in secciones_mod:
                 for nuevo in mod.get(clave, []):
                     lista = d[clave]
                     ident = nuevo.get("id")
@@ -813,7 +833,6 @@ def cargar_datos(con_mods=True, traducir=True):
         if isinstance(c, dict) and c.get("tipo") != "mar" and c.get("bloques"):
             revisar_bloques(c, d["errores_mods"], tr('Localidad {mapa}').format(mapa=c.get("nombre") or c.get("id", "?")))
     if traducir:
-        from . import i18n
         i18n.traducir_datos(d)
     configurar_modulos(d)
     global _ULTIMOS_DEL_JUEGO
@@ -823,6 +842,25 @@ def cargar_datos(con_mods=True, traducir=True):
 
 
 _ULTIMOS_DEL_JUEGO = None      # los últimos datos cargados en el idioma del juego: con ellos juega la partida
+
+
+def problema_de_forma(mod, nombre, secciones):
+    """Por qué un mod no tiene la forma que el juego sabe mezclar, dicho en una frase; o "" si está bien. Se mira antes de
+    mezclar nada: un mod a medias se salta entero y queda en errores_mods (issue 122, B8g)."""
+    if not isinstance(mod, dict):
+        return tr("{nombre} no se ha cargado: no tiene forma de mod, porque no empieza por un objeto entre llaves con sus secciones.").format(nombre=nombre)
+    for clave in tuple(secciones) + ("gente", "personas", "actividades", "regalos", "sustancias", "peces", "lugares", "mapas"):
+        if clave not in mod:
+            continue
+        if not isinstance(mod[clave], list):
+            return tr("{nombre} no se ha cargado: la sección {seccion} tendría que ser una lista, entre corchetes.").format(nombre=nombre, seccion=clave)
+        if clave != "mapas" and any(not isinstance(x, dict) for x in mod[clave]):
+            return tr("{nombre} no se ha cargado: en la sección {seccion} hay algo que no es una ficha entre llaves.").format(nombre=nombre, seccion=clave)
+    if any(not x.get("id") for x in mod.get("lugares", [])):
+        return tr("{nombre} no se ha cargado: en la sección lugares hay un lugar sin id.").format(nombre=nombre)
+    if "capitulos" in mod and not isinstance(mod["capitulos"], dict):
+        return tr("{nombre} no se ha cargado: la sección capitulos tendría que ser un objeto, entre llaves.").format(nombre=nombre)
+    return ""
 
 
 def restaurar_configuracion():
@@ -850,7 +888,6 @@ def configurar_modulos(d):
     guerra.configurar(d)
     golpes.configurar(d)
     vuelo.configurar(d)
-    from . import noches
     noches.configurar(d)
     from . import ferrocarril
     ferrocarril.configurar(d)
@@ -859,44 +896,33 @@ def configurar_modulos(d):
     acrobacias.configurar(d)
     escuelas.configurar(d)
     pecios.configurar(d)
-    from . import limpieza                                     # noqa: F401  (apunta sus ajustes al cargarse)
     from . import vehiculos_calle                              # noqa: F401  (apunta sus ajustes al cargarse)
-    from . import iglesias                                     # noqa: F401  (apunta sus ajustes al cargarse)
-    from . import biblioteca, estadio, universidad             # noqa: F401  (apuntan sus ajustes al cargarse)
-    from . import trabajos_mundo                               # noqa: F401  (apunta sus ajustes al cargarse)
-    from . import museos                                       # noqa: F401  (apunta sus ajustes al cargarse)
-    from . import justicia                                     # noqa: F401  (apunta sus ajustes al cargarse)
-    from . import talleres                                     # noqa: F401  (apunta sus ajustes al cargarse)
     from . import taller_red                                   # noqa: F401  (los mecánicos entre jugadores: apunta sus ajustes al cargarse)
     from . import tactica                                      # noqa: F401  (apunta sus ajustes al cargarse)
-    from . import banda_propia                                 # noqa: F401  (apunta sus ajustes al cargarse)
     from . import vida_protagonista                            # noqa: F401  (apunta sus ajustes al cargarse)
     from . import ceder, divorcio, robo_guardias               # noqa: F401  (las mejoras del foro de la 1.8.2: apuntan sus ajustes al cargarse)
     from . import trucos                                       # noqa: F401  (apunta sus ajustes al cargarse)
     from . import astillero, detenidos, espectaculos, funeraria      # noqa: F401  (las mejoras del foro de la 1.8.3: apuntan sus ajustes al cargarse)
-    from . import epocas                                       # noqa: F401  (las épocas, 1.8.4: apunta sus ajustes al cargarse)
     from . import aliento, motos, pasajeros                    # noqa: F401  (cansarse al correr, caerse de la moto y las puertas: apuntan sus ajustes al cargarse)
-    from . import accesibilidad                                # la velocidad del juego, el tiempo de más y los reflejos (1.8.3): apunta sus ajustes al cargarse
     from . import amenazas, orientacion, volante               # noqa: F401  (la orientación, el volante y el combate de oído de la 1.8.3: apuntan sus ajustes al cargarse)
     from . import agenda, ayudas_juego, baja_vision, marcadores      # noqa: F401  (la agenda, los marcadores y las ayudas de la 1.8.3: apuntan sus ajustes al cargarse)
-    from . import familia                                      # noqa: F401  (los hijos: apunta sus ajustes al cargarse)
-    from . import ocio_mesa, karaoke, torneos, guardar_escaso  # noqa: F401  (juegos de mesa, karaoke, torneos y modo de guardar, 1.8.3: apuntan sus ajustes al cargarse)
-    from . import testigos, rivales, pruebas_crimen, rumores, conspiraciones, mercado_semana, vigilancia, grupos_ciudad      # noqa: F401  (el crimen tiene memoria, 1.8.3: apuntan sus ajustes al cargarse)
     from . import agente, ajustes, alquiler, atracos, bolsa, capo, compra, contratos, convivencia, dependiente, desguace, domicilio, encuentros, escolta, honrado, locales, mochila, necesidades, ocio, pactos, persecucion, reacciones, recompensas, reconquista, vestuario      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
     from . import defensa                                      # noqa: F401  (el gas pimienta: apunta sus ajustes al cargarse)
+    from . import banco_intereses, joyas_puestas, arsenal_banda, ascensos, apagones, sedes_banda      # noqa: F401  (foro 1012 y 1013, 1.8.5: apuntan sus ajustes al cargarse)
+    taller_modelos.configurar(d)                               # los modelos y las mejoras del taller de armas (1.8.5, foro 1012)
+    avisos_juego.configurar(d)                                 # los retos de la semana (1.8.5)
+    seguridad_privada.configurar(d)                            # los escalones de la seguridad contratada (1.8.5)
+    from . import habilidades_mas, negocios_vida, mascotas_mas, desgaste, mercado_vivo      # noqa: F401
+    habilidades_mas.configurar(d)                              # los talentos (1.8.5)
+    negocios_vida.configurar(d)                                # las especialidades de los negocios (1.8.5)
+    from . import mundo_abierto, novatos                       # noqa: F401
+    mundo_abierto.configurar(d)                                # lo que abre cada localidad (1.8.5)
+    from . import banda_heridos, ninera, ropa_hijos            # noqa: F401  (foro 1047 e issue 114, 1.8.5: apuntan sus ajustes al cargarse)
+    ropa_hijos.configurar(d)                                   # la ropa de los hijos (1.8.5, issue 114)
     from . import golpes_oficios                               # noqa: F401  (golpes, oficios y encargos, 1.8.3: sus módulos apuntan sus ajustes al cargarse)
-    from . import joyeria                                      # noqa: F401  (la joyería, 1.8.4: apunta sus ajustes al cargarse)
-    from . import constructor                                  # noqa: F401  (el modo constructor, 1.8.4, issue 91: apunta sus ajustes al cargarse)
-    from . import alcaldia                                     # noqa: F401  (ser alcalde o alcaldesa, 1.8.4, issue 87: apunta sus ajustes al cargarse)
     from . import policia_golpes                               # noqa: F401  (la policía en los golpes, 1.8.4, issue 90: apunta sus ajustes al cargarse)
-    from . import suplantacion                                 # noqa: F401  (el disfraz de policía y la placa robada, 1.8.4, foro: apunta sus ajustes al cargarse)
     from . import caos                                         # noqa: F401  (el caos, 1.8.4, issue 92: apunta sus ajustes al cargarse)
-    from . import inquilinos_trato                             # noqa: F401  (el trato con tus inquilinos, 1.8.4, foro: apunta sus ajustes al cargarse)
-    from . import portatil                                     # noqa: F401  (el ordenador portátil, 1.8.4: apunta sus ajustes al cargarse)
-    from . import social_red                                   # noqa: F401  (la calle entre jugadores en un servidor, 1.8.3: apunta sus ajustes al cargarse)
-    from . import familia_peligro                              # noqa: F401  (tu familia en peligro, issue 83: apunta sus ajustes al cargarse)
     from . import llevar_conocido, coche_pareja, suenos, dormir_calle, contactos_carcel      # noqa: F401  (la vida social del foro, 1.8.3: apuntan sus ajustes al cargarse)
-    from . import foro_banda, proteccion_barrios, prestamo_vehiculos, tareas_grupo, antiguo_dueno, reserva_policia, duracion_dia      # noqa: F401  (tu banda y tu placa, 1.8.3: apuntan sus ajustes al cargarse)
     ajustes.configurar_todos(d)
     from . import acustica                                       # cómo suena el mundo: grupos, ecos, suelas, lluvia y locales
     acustica.configurar(d)
@@ -920,13 +946,9 @@ def configurar_modulos(d):
     accesibilidad.configurar(d)                                # los perfiles de ayudas del asistente del primer arranque (1.8.3)
     agenda.configurar(d)                                       # las ideas para ahora de la agenda del móvil (1.8.3)
     baja_vision.configurar(d)
-    from . import mascotas
     mascotas.configurar(d)                                     # las mascotas que se pueden perder (1.8.3, issue 82)
-    from . import perros
     perros.configurar(d)                                       # las razas de perro y su adiestramiento (1.8.4, foro)
-    from . import mudanza
     mudanza.configurar(d)                                      # mudarte a casa de tu pareja: números, frases, viviendas y normas (1.8.3, issue 83)
-    from . import familia_peligro
     familia_peligro.configurar(d)                              # los avisos de la escalada cuando tu familia está en peligro (1.8.3, issue 83)
     from . import familia_vida
     familia_vida.configurar(d)                                 # las salidas en familia y la vida de los hijos adultos (1.8.4, issue 96)
@@ -936,22 +958,16 @@ def configurar_modulos(d):
     social_red.configurar(d)                                   # las frases de las notas, los artículos de la lonja, el mercado y los sucesos (1.8.3)
     joyeria.configurar(d)                                      # los materiales de la mina y las piezas de la joyería (1.8.4)
     constructor.configurar(d)                                  # las parcelas, las oficinas, los edificios, las estancias, la obra y los planos (1.8.4, issue 91)
-    from . import alcaldia
     alcaldia.configurar(d)                                     # las localidades, promesas, obras, crisis y demás de la alcaldía (1.8.4, issue 87)
     golpes_oficios.configurar(d)                               # puntos, planes, uniformes, rivales, grabaciones, casos, sitios, recados, rituales, asignaturas y pilotos (1.8.3)
-    from . import mente, vida_sigue
     mente.configurar(d)                                        # las voces interiores, los pensamientos y las formas de afrontar el estrés (1.8.3)
     vida_sigue.configurar(d)                                   # los temas de los gustos y las manchas de la ropa (1.8.3)                                  # los colores de la ventana para baja visión (1.8.3)
     familia.configurar(d)                                      # las etapas de los hijos y los momentos con ellos (1.8.3)
     ocio_mesa.configurar(d)                                    # cuánto se equivoca cada nivel de los rivales de los juegos de mesa (1.8.3)
-    from . import crimen_memoria
     crimen_memoria.configurar(d)                               # los sucesos, los apodos de los rivales, los patrones de los receptadores y los grupos (1.8.3)
-    from . import mundo_cuenta
     mundo_cuenta.configurar(d)                                 # narradores, tiempos, estaciones, fiestas, titulares, blancos, llamadas, hitos y títulos (1.8.3)
-    from . import poder, politica
     poder.configurar(d)                                        # las personas con poder, sus secretos y relevos, los caracteres y los favores (1.8.3)
     politica.configurar(d)                                     # los programas de los candidatos y las ordenanzas del pleno (1.8.3)
-    from . import foro_banda
     foro_banda.configurar(d)                                   # niveles de protección, vehículos y destinos, caracteres de los dueños y encargos especiales (1.8.3)
     return d
 
@@ -1636,13 +1652,46 @@ class Mar(Mundo):
         return x, y, dir_de_rumbo(rumbo_a(dx, dy))
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
+from . import cifrado
+from . import alcaldia
+from . import familia_peligro
+from . import gente
+from . import i18n
+from . import noches
+from . import limpieza
+from . import iglesias
+from . import biblioteca, estadio, universidad
+from . import trabajos_mundo
+from . import museos
+from . import justicia
+from . import talleres
+from . import banda_propia
+from . import epocas
+from . import accesibilidad
+from . import familia
+from . import ocio_mesa, karaoke, torneos, guardar_escaso
+from . import testigos, rivales, pruebas_crimen, rumores, conspiraciones, mercado_semana, vigilancia, grupos_ciudad
+from . import ventanillas, desarme
+from . import votar, bano
+from . import muelle_gente
+from . import esquiva
+from . import taller_modelos, avisos_juego
+from . import seguridad_privada
+from . import joyeria
+from . import constructor
+from . import suplantacion
+from . import inquilinos_trato
+from . import portatil
+from . import social_red
+from . import foro_banda, proteccion_barrios, prestamo_vehiculos, tareas_grupo, antiguo_dueno, reserva_policia, duracion_dia
+from . import mascotas
+from . import perros
+from . import mudanza
+from . import mente, vida_sigue
+from . import crimen_memoria
+from . import mundo_cuenta
+from . import poder, politica
 
 
 def _metry_pl(d):

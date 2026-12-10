@@ -6,6 +6,11 @@ from . import justicia_npc as J, necesidades_npc as N, equipo_especial as E
 from . import trucos_armas as A
 from .entidades import Persona
 from .i18n import tr
+from . import denuncias_npc as D
+from . import justicia_npc_disciplina as S
+from . import justicia_entrega
+from . import trucos_policia
+from . import justicia_npc_disciplina
 
 FASES = ('entrega', 'escolta', 'custodia', 'retenido')
 
@@ -59,7 +64,6 @@ def confesar(p, q):
 
 
 def retener_por_denuncia(p, acusado, agente, caso_id):
-    from . import denuncias_npc as D
     c = D.caso(p, caso_id)
     if (not isinstance(c, dict) or c.get('estado') != 'investigando' or not _leal(p, agente)
             or not _disponible(p, acusado) or sometido(p, acusado)
@@ -84,7 +88,6 @@ def retener_por_denuncia(p, acusado, agente, caso_id):
 
 def considerar_detencion(p, acusado, agente, caso_id, dt):
     """Decisión imprudente individual, una sola vez por agente y expediente."""
-    from . import denuncias_npc as D
     c = D.caso(p, caso_id)
     if (not isinstance(c, dict) or c.get('estado') != 'investigando' or dt <= 0
             or not J._actual(p, agente)):
@@ -113,7 +116,6 @@ def considerar_detencion(p, acusado, agente, caso_id, dt):
         return True
     decision['hecha'] = True
     if acusado is p.j:
-        from . import justicia_entrega
         return justicia_entrega.retener_por_denuncia(p, agente, caso_id)
     return retener_por_denuncia(p, acusado, agente, caso_id)
 
@@ -128,7 +130,6 @@ def _liberar_investigado(r, cuerpo):
 
 
 def revisar_detencion(p, caso_id, injusta=False):
-    from . import denuncias_npc as D, justicia_npc_disciplina as S
     caso = D.caso(p, caso_id)
     if not J.local(p) or not isinstance(caso, dict):
         return False
@@ -162,7 +163,6 @@ def revisar_detencion(p, caso_id, injusta=False):
 
 
 def _leal(p, q):
-    from . import trucos_policia
     return (_disponible(p, q) and q.tipo == 'policia' and not trucos_policia.rebelde(p, q)
             and not J.denunciado(p, q) and not sometido(p, q))
 
@@ -286,14 +286,12 @@ def persona(p, q, dt):
         return sometido(p, q)
     c = _custodia(q)
     if c.get('modo') == 'denuncia' and c.get('fase') in FASES:
-        from . import denuncias_npc as D
         caso = D.caso(p, c.get('caso'))
         if caso and caso.get('estado') in ('falsa_demostrada', 'sin_pruebas'):
             revisar_detencion(p, caso['id'], injusta=caso['estado'] == 'falsa_demostrada')
     if sometido(p, q):
         _quieto(q)
         return True
-    from . import justicia_npc_disciplina
     if justicia_npc_disciplina.persona(p, q, dt):
         return True
     return agente(p, q, dt) if q.tipo == 'policia' else False
@@ -338,7 +336,6 @@ def avanzar(p, minutos, actores=None):
         r = J._estado(q)
         c = _custodia(q)
         if c.get('modo') == 'denuncia' and c.get('fase') in FASES:
-            from . import denuncias_npc as D
             cuidados = atendido(p, q)
             caso = D.caso(p, c.get('caso'))
             if caso and caso.get('estado') in ('falsa_demostrada', 'sin_pruebas'):
@@ -403,7 +400,6 @@ def avanzar(p, minutos, actores=None):
                 continue
             c = r['custodia']
             if c.get('modo') == 'denuncia' and c.get('fase') in FASES:
-                from . import denuncias_npc as D, justicia_npc_disciplina as S
                 caso = D.caso(p, c.get('caso'))
                 resuelta = caso and caso.get('estado') in ('falsa_demostrada', 'sin_pruebas')
                 if c.get('fase') == 'retenido':

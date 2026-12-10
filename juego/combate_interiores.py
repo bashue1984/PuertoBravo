@@ -13,6 +13,15 @@ from .entidades import Objeto, Persona
 from .i18n import tr
 from .menus import Menu, Opcion
 from . import necesidades_npc as N
+from . import movilidad_personal
+from . import ciclo_vida
+from . import iglesias, biblioteca, universidad, museos
+from . import riesgos_persistentes
+from . import trucos_mundo as TM, realismo_npc
+from . import equipo_especial
+from . import denuncias_npc
+from . import vigilancia_bugs
+from . import justicia_npc
 
 _AUSENTE = object()
 _OBJETO = ("tipo", "nombre", "x", "y", "sonido", "tag", "valor", "arma", "item", "alt", "_tr_arrojada")
@@ -46,7 +55,6 @@ def es_edificio(l):
 
 
 def permitido(p, l):
-    from . import movilidad_personal
     return (local(p) and not p.transicion and es_edificio(l)
             and not movilidad_personal.activo(p)
             and (p.j.veh is None or p.truco("edificios_desde_vehiculo")))
@@ -54,7 +62,6 @@ def permitido(p, l):
 
 def motivo_puerta(p, l):
     """Horarios y precintos nativos que se comprueban dentro de sus propios menús."""
-    from . import iglesias, biblioteca, universidad, museos
     from .encuentros import dia_semana
     from .iglesias import hora_dicha
     if iglesias.es_suyo(p, l):
@@ -80,7 +87,6 @@ def motivo_puerta(p, l):
 
 def entrada_cercana(p):
     """Elección expresa, junto a una puerta real; nunca teletransporta ni inicia misiones."""
-    from . import movilidad_personal
     if movilidad_personal.requiere_aterrizar(p):
         return False
     if not local(p) or p.transicion or getattr(p, "_combate_interior", None) is not None:
@@ -164,7 +170,6 @@ def antes_transicion(p):
 
 
 def abrir(p, l):
-    from . import movilidad_personal
     if movilidad_personal.requiere_aterrizar(p):
         return False
     if not permitido(p, l):
@@ -335,7 +340,6 @@ class Escena:
             q._interior_pos_original = (antes["x"], antes["y"])
             q.x, q.y = self.posiciones[q]
             q.bloque, q.mapa = None, self.mundo.id
-        from . import ciclo_vida
         ciclo_vida.soltar_pendientes(p, self.l)
     def guardado(self, funcion):
         """Una llamada nativa a guardar durante un golpe conserva la escena exterior."""
@@ -436,7 +440,6 @@ class Escena:
         exteriores = [q for q in N.actores(p) if q not in self.gente and q not in tripulantes]
         with self.contexto():
             dt = max(0., min(float(dt), .05))
-            from . import riesgos_persistentes
             riesgos_persistentes.antes(p)
             propio = dt
             mundo = p._paso_lento(dt)
@@ -456,14 +459,10 @@ class Escena:
             p.actualizar_combate(propio)
             if self.terminada or p.transicion:
                 return
-            from . import trucos_mundo as TM, realismo_npc
             if mundo > 0:
-                from . import equipo_especial
                 equipo_especial.paso(p, mundo)
                 p._tiempo(mundo)
-                from . import denuncias_npc
                 denuncias_npc.paso(p, mundo)
-                from . import vigilancia_bugs
                 vigilancia_bugs.paso(p, mundo)
                 p.actualizar_personas(mundo, entorno=False)
                 if self.terminada or p.transicion:
@@ -479,10 +478,8 @@ class Escena:
             p.mez.situar_oyente(*p.pos(), p.frente())
         if mundo > 0 and not self.terminada:
             N.avanzar_fisiologia(p, mundo * p.ritmo_reloj(), exteriores)
-            from . import justicia_npc
             justicia_npc.avanzar(p, mundo * p.ritmo_reloj(), actores=exteriores)
             realismo_npc.paso(p, mundo, personas=exteriores)
-        from . import ciclo_vida
         if getattr(p.j, "ciclo_vida", {}).get("muerte_pendiente"):
             antes_transicion(p)
             ciclo_vida.procesar_muerte(p)

@@ -50,6 +50,30 @@ def _mapa():
     return mapa
 
 
+_decimales = {}
+
+
+def decimal():
+    """La coma o el punto de los decimales en el idioma del juego: "_decimal" de su palabras.json; si no lo dice, la coma
+    del español."""
+    cod = i18n.actual()
+    if cod not in _decimales:
+        signo = ","
+        if cod != i18n.ORIGEN:
+            try:
+                with open(os.path.join(i18n.carpeta(cod), "palabras.json"), encoding="utf-8") as f:
+                    lista = json.load(f)
+                if isinstance(lista, dict) and isinstance(lista.get("_decimal"), str) and lista["_decimal"]:
+                    signo = lista["_decimal"]
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError) as e:
+                from . import registro
+                registro.una_vez("idioma", "palabras.json no se puede leer", idioma=cod, error=type(e).__name__)
+        _decimales[cod] = signo
+    return _decimales[cod]
+
+
 def _del_idioma(textos):
     """Las palabras en minúscula que salen en las traducciones: una palabra que también es del idioma no se toca («media»,
     «once», «fin» en inglés). Los nombres propios van con mayúscula y no cuentan. Antes de mirar se quita lo que sigue en

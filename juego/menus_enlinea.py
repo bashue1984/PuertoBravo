@@ -6,23 +6,105 @@ from .menus import EntradaTexto, Menu, Opcion
 from .menus_online import deletrear
 
 
-def _copiar(texto):
-    """Copia un texto al portapapeles. Devuelve si se ha podido."""
-    try:
-        import pygame
-        pygame.scrap.put_text(texto)
-        return True
-    except Exception:
-        pass
-    try:
-        import subprocess
-        subprocess.run("clip", input=texto.encode("utf-16-le"), shell=True, timeout=5, check=True)
-        return True
-    except Exception:
-        return False
+from .portapapeles import copiar as _copiar          # un solo ayudante, sin consola (issue 118, A7d)
+from . import registro
 
 
 # ================================================================ antes de entrar
+class Conectando:
+    """La pantalla mientras se conecta con un servidor. enlinea.conectar puede tardar hasta unos cuarenta segundos con una
+    dirección que no contesta (varios intentos, con y sin cifrado): se hace en un hilo, el juego sigue respondiendo, suena
+    un tono de espera, se dice cómo va cada pocos segundos, cualquier tecla lo repite, F1 lo explica y Escape cancela
+    (issue 122, B8h). Cuando termina, se cierra y llama a al_terminar(enlace, motivo)."""
+    pausa_mundo = True
+    CADA_TONO = 2.0
+    CADA_AVISO = 10.0
+
+    def __init__(self, app, nombre, conectar, al_terminar):
+        self.app, self.nombre, self._conectar, self.al_terminar = app, str(nombre), conectar, al_terminar
+        self.t, self.t_tono, self.t_aviso = 0.0, self.CADA_TONO, self.CADA_AVISO
+        self.resultado = None
+        self.cancelado = False
+        self.hilo = None
+        self.empezado = False
+
+    def _trabajo(self):
+        try:
+            r = self._conectar()
+        except Exception as e:                            # frontera del hilo: se registra y cuenta como que no se pudo
+            registro.excepcion("red", "Fallo al conectar con un servidor")
+            r = (None, enlinea.Motivo(tr('No se pudo conectar: {__name__}.').format(__name__=type(e).__name__), "red"))
+        if self.cancelado:                                # se canceló mientras conectaba: esa conexión no se usa
+            if r[0] is not None:
+                try:
+                    r[0].cli.cerrar()
+                except OSError:
+                    pass
+            return
+        self.resultado = r
+
+    def al_entrar(self):
+        if self.empezado:
+            self.app.decir(self._estado(), True)
+            return
+        self.empezado = True
+        self.app.decir(tr("Conectando con {v}. Puede tardar un poco. Escape cancela.").format(v=self.nombre), True)
+        import threading
+        self.hilo = threading.Thread(target=self._trabajo, daemon=True)
+        self.hilo.start()
+
+    def _estado(self):
+        return tr("Sigo intentando conectar con {v}. Llevas {n} segundos. Escape cancela.").format(v=self.nombre, n=int(self.t))
+
+    def ayuda(self):
+        return tr("Conectando con el servidor. El juego prueba varias veces, con y sin cifrado, y con una dirección que no contesta puede tardar "
+                  "hasta unos cuarenta segundos. El tono flojo quiere decir que sigue intentándolo. Cualquier tecla dice cuánto llevas. "
+                  "Escape cancela y vuelve a la lista de servidores.")
+
+    def tecla(self, ev):
+        import pygame
+        if ev.key == pygame.K_ESCAPE:
+            self.cancelar()
+        elif ev.key == pygame.K_F1:
+            self.app.decir(self.ayuda(), True)
+        else:
+            self.app.decir(self._estado(), True)
+
+    def cancelar(self):
+        self.cancelado = True
+        self.app.cerrar(self)
+        self.app.son("menu_atras")
+        self.app.decir(tr("Conexión con {v} cancelada.").format(v=self.nombre), True)
+
+    def actualizar(self, dt):
+        if self.cancelado:
+            return
+        if self.resultado is not None:
+            r, self.resultado = self.resultado, None
+            self.cancelado = True                          # ya no se espera nada más
+            self.app.cerrar(self)
+            self.al_terminar(*r)
+            return
+        self.t += dt
+        self.t_tono -= dt
+        if self.t_tono <= 0:
+            self.t_tono = self.CADA_TONO
+            self.app.son("espera_servidor", vol=0.5)
+        self.t_aviso -= dt
+        if self.t_aviso <= 0:
+            self.t_aviso = self.CADA_AVISO
+            self.app.decir(self._estado())
+
+
+def conectar_con_espera(app, nombre, conectar, al_terminar):
+    """Conecta sin parar el juego, con la pantalla Conectando. En las pruebas, salvo que pidan el hilo (app.conectar_en_hilo),
+    al momento y sin hilos, como antes."""
+    if app.pruebas and not getattr(app, "conectar_en_hilo", False):
+        app.decir(tr('Conectando con {v}.').format(v=nombre), True)
+        return al_terminar(*conectar())
+    app.abrir(Conectando(app, nombre, conectar, al_terminar))
+
+
 def servidores(app):
     cfg = app.cfg
     if not cfg["red_nombre"] and enlinea.perfil():           # en las copias de pruebas, cada instancia con su nombre
@@ -30,8 +112,10 @@ def servidores(app):
 
     def entrar(s, clave="", invitacion=""):
         def f():
-            app.decir(tr('Conectando con {v}.').format(v=(s.get('nombre') or tr('el servidor'))), True)
-            enlace, motivo = enlinea.conectar(app, s, clave, invitacion)
+            # en un hilo, con su pantalla de espera: el juego sigue respondiendo y Escape cancela (issue 122, B8h)
+            conectar_con_espera(app, s.get('nombre') or tr('el servidor'), lambda: enlinea.conectar(app, s, clave, invitacion), conectado)
+
+        def conectado(enlace, motivo):
             if enlace is None:
                 if motivo.startswith(tr("certificado: ")):
                     return cambio_certificado(s, motivo[13:])

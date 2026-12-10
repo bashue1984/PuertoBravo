@@ -6,6 +6,7 @@ import random
 
 from juego import config, menus_adultos
 from juego import opciones_dep as dep
+from juego.menus import Dialogo
 
 from test_183_hijos import _cerrar, _pareja, _partida, _textos
 
@@ -105,7 +106,7 @@ def test_con_la_opcion_aparte_como_antes(robot, monkeypatch):
     pers, pid, r = _pareja(p)
     p.fam_empezar(pers, "natural", "pareja")
     m = _a_la_noche(robot, p, pid)
-    assert not m.titulo.startswith("Antes de empezar") if hasattr(m, "titulo") else True
+    assert isinstance(m, Dialogo)                                  # la noche empieza sin el menú de «Antes de empezar»
     _cerrar(robot)
     monkeypatch.setattr(random, "random", lambda: 0.0)
     p.dia_familia()

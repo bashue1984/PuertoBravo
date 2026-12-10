@@ -20,6 +20,8 @@ import random
 
 from .ajustes import Ajustes
 from .i18n import tr
+from . import justicia
+from . import justicia as J
 
 AJ = Ajustes("contactos_carcel", {
     "llamada_confianza": 3, "llamada_mal_pct": 15, "llamada_mal_confianza": 4,
@@ -58,7 +60,6 @@ def configurar(datos):
 
 
 def activo(p):
-    from . import justicia
     from .mudanza import en_otra_epoca
     return bool(p.cfg["contactos_carcel"]) and justicia.activo(p) and not en_otra_epoca(p)
 
@@ -155,7 +156,6 @@ class ContactosCarcel:
 
     def cc_favor(self, si):
         """Le contestas al favor que te pidió. Devuelve la frase."""
-        from . import justicia as J
         d = self.cc()
         fv = d["favor"]
         d["favor"] = None
@@ -182,7 +182,6 @@ class ContactosCarcel:
         d = self.sf().get("carcel")
         if not d or not activo(self):
             return
-        from . import justicia as J
         t = ahora(self)
         q = d.get("quedada")
         if q:
@@ -233,7 +232,6 @@ class ContactosCarcel:
         d = self.sf().get("carcel")
         if not d or not activo(self):
             return
-        from . import justicia as J
         quedan = []
         for x_d in d.get("deudas", []):
             if self.dia < int(x_d["vuelve"]):

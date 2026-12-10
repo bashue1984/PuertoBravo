@@ -28,6 +28,11 @@ import pygame
 from . import mundo as M
 from .ajustes import Ajustes
 from .menus import Menu, Opcion
+from . import genero
+from . import vehicle_conversion
+from . import inventario
+from . import realismo_vehiculos as RV
+from . import trucos_trabajos
 
 AJ = Ajustes("ferrocarril", {
     # la vía entre estaciones
@@ -690,7 +695,6 @@ class Cabina:
             texto = AJ.frase("frases_robo_tranvia" if self.tranvia else "frases_robo_tren") + " " + (
                 tr("Va hacia {destino}. ").format(destino=destino) if not self.R["circular"] else "")
         texto += tr("Flecha arriba da tracción y flecha abajo frena, un punto cada vez. {f1} lo explica todo.").format(f1=k(pygame.K_F1, "F1"))
-        from . import genero
         self.decir(genero.resolver(texto))
         if self.R["senales"] and self.R["senales"][0]["tipo"] == "salida" and self.R["senales"][0]["estado"] == "verde":
             self.app.son("aviso_senal", vol=0.5, tono=TONO_SENAL["verde"])
@@ -773,7 +777,6 @@ class Cabina:
             t += " " + h
         if self.modo == "robo":
             t += " " + tr("La policía te busca.")
-        from . import genero
         return genero.resolver(t)
 
     def delante_txt(self):
@@ -825,12 +828,10 @@ class Cabina:
         st = self.proxima_para() if self.modo == "trabajo" else None
         if st is not None:
             t += " " + tr("Llegada prevista a {nombre} dentro de {d}.").format(nombre=st["nombre"], d=dur_txt(max(0.0, st["prevista"] - self.t))) + " " + self.horario_txt()
-        from . import genero
         return genero.resolver(t)
 
     # ------------------------------------------------------------- teclas
     def tecla(self, ev):
-        from . import vehicle_conversion
         if vehicle_conversion.tecla(self.p, ev, self):
             return
         k = ev.key
@@ -863,7 +864,6 @@ class Cabina:
         elif k == pygame.K_j:
             menu_cabina(self, confirmar=True)
         elif k == pygame.K_i:
-            from . import inventario
             inventario.abrir(self.p)
         elif k in (pygame.K_ESCAPE, pygame.K_d):
             menu_cabina(self)
@@ -1031,7 +1031,6 @@ class Cabina:
             return
         self.t += dt
         self.s_previa, self.v_previa = self.s, self.v
-        from . import realismo_vehiculos as RV
         if not RV.cabina_antes(self,dt):
             self._fisica(dt)
             RV.cabina_despues(self,dt,self.s-self.s_previa)
@@ -1588,7 +1587,6 @@ def menu_cabina(c, confirmar=False):
             app.son("error")
             return app.decir(tr("Para antes del todo para bajarte."), True)
         def terminar():
-            from . import trucos_trabajos
             trucos_trabajos.cancelar(c.p)
             while app.pila and app.pila[-1] is not c:
                 app.cerrar()
@@ -1605,7 +1603,7 @@ def menu_cabina(c, confirmar=False):
     def ops():
         from . import trucos_ferrocarril
         out = [Opcion(tr("Seguir conduciendo"), seguir),
-               Opcion(tr("Inventario"), lambda: __import__("juego.inventario", fromlist=["x"]).abrir(c.p),
+               Opcion(tr("Inventario"), lambda: inventario.abrir(c.p),
                       ayuda=tr("Abre tus objetos y armas sin terminar el servicio ni bajarte de la cabina.")),
                Opcion(lambda: c.estado_txt(), ayuda=tr("Solo informa. Intro lo vuelve a leer.")),
                Opcion(lambda: c.delante_txt(), ayuda=tr("Lo que viene por delante, de lo más cercano a lo más lejano."))]

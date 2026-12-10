@@ -8,6 +8,7 @@ import pygame
 
 from juego import config, familia as F, familia_vida as FV, mente, opciones_dep, universidad as U
 from juego.menus import Menu
+from ayudas.menus import cambiar_opciones
 
 
 def _partida(robot, genero="h", **opciones):
@@ -312,12 +313,11 @@ def test_partida_antigua_sin_vida_ni_crianza(robot):
 
 
 # ------------------------------------------------------------------ opciones, editor
-def test_las_opciones_nuevas_con_su_ayuda():
+def test_las_opciones_nuevas_con_su_ayuda(robot):
     for k, v in (("salidas_hijos", "normal"), ("hijos_adultos", "normal"), ("lecciones_clase", 3), ("combates_gimnasio", "deporte")):
         assert config.POR_DEFECTO[k] == v and v in config.OPCIONES[k] and k in opciones_dep.FOTO
-    fuente = open(os.path.join("juego", "menus_juego.py"), encoding="utf-8").read()
-    for k in ("salidas_hijos", "hijos_adultos", "lecciones_clase", "combates_gimnasio"):
-        assert f'lista_p("{k}"' in fuente
+    for r in cambiar_opciones(robot, ("salidas_hijos", "hijos_adultos", "lecciones_clase", "combates_gimnasio"), con={"tener_hijos": True}).values():
+        assert r.ayuda, r
 
 
 def test_el_editor_cubre_lo_nuevo():

@@ -12,3 +12,12 @@
 *.sh text eol=lf
 servidor/despliegue/Dockerfile text eol=lf
 servidor/despliegue/docker-compose.yml text eol=lf
+
+# Archivos generados por herramientas (issue 128): no se editan a mano y GitHub los pliega en las diferencias.
+# De dónde sale cada uno: AGENTS.md y docs/arquitectura.md.
+data/idiomas/*/textos.json linguist-generated=true
+traduccion/origen.json linguist-generated=true
+data/sonidos/por_defecto/** linguist-generated=true
+data/docs/teclas_*.html linguist-generated=true
+data/docs/cambiar_sonidos_*.html linguist-generated=true
+servidor/mundo.json linguist-generated=true

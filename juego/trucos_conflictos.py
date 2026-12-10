@@ -12,6 +12,9 @@ from . import gente as G, mundo as M
 from .entidades import Persona
 from .i18n import tr
 from .trucos import AJ
+from . import necesidades_npc
+from . import justicia_npc
+from . import equipo_especial
 
 
 def local(p):
@@ -68,7 +71,6 @@ def _banda(p, q):
 
 
 def _valido(p, q):
-    from . import necesidades_npc
     return (isinstance(q, Persona) and not q.muerto and q in p.personas
             and not necesidades_npc.oculto(p, q)
             and getattr(q, "mapa", p.mundo.id) == p.mundo.id
@@ -109,7 +111,6 @@ def combatir(p, q, e, dt):
     """Un ataque real de q contra e: movimiento, arma, cadencia, sonido y autor."""
     if dt <= 0 or not _valido(p, q) or not _valido(p, e):
         return
-    from . import equipo_especial
     if equipo_especial.incapacitado(p,q) or not equipo_especial.vision(p,q,e) or equipo_especial.turno_npc(p,q,dt,e):
         return
     q._tr_conflictos_objetivo = e
@@ -133,7 +134,6 @@ def combatir(p, q, e, dt):
     if d > alcance or q.t_disparo > 0:
         return
     q.t_disparo = (0.45 if a.get("automatica") else max(1.2, a["cadencia"] * 2.5)) + random.uniform(0, 0.6)
-    from . import justicia_npc
     justicia_npc.registrar(p, q, e, tipo="ataque")
     p.son(a["sonido"], xy=(q.x, q.y), ref=4 if cuerpo else 14, maxd=220, vol=0.9)
     from . import retransmisiones
@@ -151,7 +151,6 @@ def combatir(p, q, e, dt):
         _registrar(p, "tiroteo", tr("{autor} abre fuego contra {victima}.").format(autor=q.nombre, victima=e.nombre),
                    q.x, q.y, [q.nombre, e.nombre], autor=q.nombre, victima=e.nombre)
     prob = 0.7 if cuerpo else getattr(q, "punteria", G.PUNTERIA) * (1.0 - 0.5 * d / max(0.1, alcance))
-    from . import necesidades_npc
     if random.random() < prob * necesidades_npc.punteria_total(p, q):
         p.herir_por_otro(e, a["dano"] * (0.5 if cuerpo else 0.6), q)
     elif not cuerpo:
@@ -161,7 +160,6 @@ def combatir(p, q, e, dt):
 def persona(p, q, dt):
     if dt <= 0 or not local(p):
         return False
-    from . import justicia_npc
     if justicia_npc.sometido(p, q) or justicia_npc.reformado(p, q):
         return False
     e = objetivo(p, q)
@@ -201,7 +199,6 @@ def guardar(p):
     """Copia solo los NPC que este módulo creó, antes de cambiar mapa/guardar."""
     runtime = getattr(p, "_tr_conflictos_personas", {})
     for q, ficha in list(runtime.items()):
-        from . import necesidades_npc
         if getattr(q, "necesidades_id", None) or getattr(q, "lesion_npc", None) or getattr(q,"equipo_especial",None):
             ficha["cuerpo_npc"] = necesidades_npc.guardar_persona(q)
         ficha.update(x=q.x, y=q.y, salud=max(0.0, q.salud) if not q.muerto else 0.0,
@@ -227,7 +224,6 @@ def _cargar(p, guerra):
         if ficha.get("muerto") or ficha.get("salud", 0) <= 0 or any(f is ficha for f in runtime.values()):
             continue
         q = Persona("banda", ficha["x"], ficha["y"], ficha["nombre"])
-        from . import necesidades_npc
         necesidades_npc.cargar_persona(q, ficha.get("cuerpo_npc"))
         q.banda, q.arma, q.salud = ficha["banda"], ficha["arma"], ficha["salud"]
         q.hostil, q.estado, q.avisado = False, "quieto", True

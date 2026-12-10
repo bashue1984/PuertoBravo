@@ -10,6 +10,8 @@ from juego import config, mando, catalogo_sonidos, orientacion as OR, volante as
 from juego import opciones_dep as dep
 from juego import mundo as M
 from juego.entidades import Objeto, Persona
+from pruebas import fuentes
+from ayudas.menus import cambiar_opciones
 
 NUEVOS = ("baliza_frente", "tono_cuatro_lados", "tono_tramo_nuevo", "explorado_barrio", "tono_borde_agua", "tono_borde_via", "loc_botin_dinero",
           "loc_botin_arma", "loc_botin_municion", "baliza_casa", "baliza_marcador", "baliza_companero", "tono_carril", "tono_cuenta_giro",
@@ -52,7 +54,7 @@ def _poner(p, x, y, rumbo=0.0):
 
 
 # ====================================================================== las opciones, los datos, el editor y los sonidos
-def test_las_opciones_nuevas():
+def test_las_opciones_nuevas(robot):
     for k, v, ops in (("cuatro_lados", "uno_a_uno", ["uno_a_uno", "de_golpe"]), ("exploracion", "premio", ["premio", "premio_toque", "contar", "no"]),
                       ("protector_bordes", "impedir", ["impedir", "avisar", "no"]), ("botin_suena", "todo", ["todo", "dinero", "armas", "no"]),
                       ("volante_carril", "no", ["no", "motor", "tono"]), ("copiloto", "normal", ["normal", "poco", "mucho", "no"]),
@@ -63,11 +65,9 @@ def test_las_opciones_nuevas():
         assert config.POR_DEFECTO[k] is v, k
     for k in ("exploracion", "protector_bordes", "avisos_amenaza"):
         assert k in dep.FOTO
-    fuente = open("juego/menus_juego.py", encoding="utf-8").read()
-    for k in ("cuatro_lados", "exploracion", "protector_bordes", "botin_suena", "volante_carril", "copiloto", "avisos_amenaza"):
-        assert f'lista_p("{k}"' in fuente, k
-    for k in ("baliza_frente", "balizas_varias", "baliza_casa", "baliza_marcador", "baliza_companero", "volante_cuenta", "volante_frenada"):
-        assert f'si_no("{k}"' in fuente, k
+    cambiar_opciones(robot, ("cuatro_lados", "exploracion", "protector_bordes", "botin_suena", "volante_carril", "copiloto", "avisos_amenaza",
+                             "baliza_frente", "balizas_varias", "baliza_casa", "baliza_marcador", "baliza_companero", "volante_cuenta",
+                             "volante_frenada"), con={"balizas_varias": True, "conduccion": "libre"})
 
 
 def test_las_opciones_salen_en_el_menu_con_su_ayuda(robot):
@@ -119,7 +119,7 @@ def test_los_sonidos_existen_y_estan_descritos(robot):
     for s in NUEVOS:
         assert s in robot.app.mez.sonidos, s
         assert catalogo_sonidos.describir(s) != "Sonido del juego.", s
-    fuente = open("juego/sintesis.py", encoding="utf-8").read()
+    fuente = fuentes.sintesis()
     for semilla in range(10700, 10720):
         assert f"default_rng({semilla})" in fuente, semilla
 
@@ -313,8 +313,7 @@ def test_sin_protector_no_avisa(robot, monkeypatch):
 def test_la_via_del_tren_con_el_tren_encima(robot, monkeypatch):
     p = _partida(robot)
     m = p.mundo
-    if getattr(m, "tren_eje", None) is None:
-        return
+    assert m.tren_eje is not None
     eje = m.tren_eje
     n = m.tren_n * M.B
     # en la acera junto a la vía, mirando hacia ella, lejos de un cruce

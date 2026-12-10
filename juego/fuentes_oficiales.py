@@ -21,6 +21,7 @@ import zipfile
 
 from . import VERSION_BASE as VERSION, actualizador as A, registro, rutas
 from .i18n import tr
+from . import edicion_comunidad as E
 
 REPOSITORIO = "hxebolax/PuertoBravo"
 API = "https://api.github.com/repos/" + REPOSITORIO
@@ -265,7 +266,6 @@ def _copia_intacta(carpeta, version, commit, arbol, remoto, cancelado):
 
 def sincronizar(version=VERSION, abrir=None, cancelado=None, progreso=None):
     """Devuelve ruta y procedencia; solo publica después de validar todos los archivos."""
-    from . import edicion_comunidad as E
     if E.activa():
         raise ErrorFuentes(E.fuentes_texto())
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+(?:[-+][A-Za-z0-9.-]+)?", version):
@@ -380,7 +380,6 @@ def sincronizar(version=VERSION, abrir=None, cancelado=None, progreso=None):
 
 
 def abrir_menu(app):
-    from . import edicion_comunidad as E
     if E.activa():
         app.decir(E.fuentes_texto(), True)
         return
@@ -417,7 +416,6 @@ def abrir_menu(app):
 
 def pendiente(app):
     """Comprobación barata de arranque: los hashes y la red pertenecen a la tarea."""
-    from . import edicion_comunidad as E
     if E.activa() or not app.cfg["fuentes_auto"]:
         return False
     if app.cfg["fuentes_version"] != VERSION:
@@ -432,7 +430,6 @@ def pendiente(app):
 
 def paso(app):
     """Solo después del juego y sus componentes, en el menú principal o una pausa local."""
-    from . import edicion_comunidad as E
     if E.activa():
         app.fuentes_pendientes = False
         return

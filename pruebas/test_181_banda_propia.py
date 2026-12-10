@@ -211,7 +211,7 @@ def test_las_tareas_pasan_aunque_no_estes(robot, monkeypatch):
     p.dia_banda_propia()
     assert p.bp()["caja"] >= BP.AJ.entero("proteccion_min") and j.stats["proteccion_cobrada"] == p.bp()["caja"]
     assert p.rec_barrio(b0)["lealtad"] < lealtad_b0 and p.rec_barrio(b1)["lealtad"] > lealtad_b1
-    assert all(f["meritos"] >= 1 for f in fichas[:3]) and "caja" in robot.dicho() or True
+    assert all(f["meritos"] >= 1 for f in fichas[:3]) and "caja" in robot.dicho()
     # defender suma defensa en ese barrio y no en otro
     assert p.rec_defensa(b1) > p.rec_defensa(b0) or p.rec_defensa(b1) == 100
     # la tarea se lee en la ficha

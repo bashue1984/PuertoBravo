@@ -1,5 +1,6 @@
 """Propiedad y cancelación de la comprobación de voces, sin cargar el motor nativo."""
 import subprocess
+import sys
 import threading
 import time
 import types
@@ -54,6 +55,26 @@ class Proceso:
         if not self.fin.wait(timeout):
             raise subprocess.TimeoutExpired("proceso simulado", timeout)
         return self.returncode
+
+
+def test_el_generador_conserva_el_idioma_y_la_cuantizacion_de_reserva(motor, monkeypatch):
+    pedidas = []
+
+    def crear(carpeta, lang, quant):
+        pedidas.append((lang, quant))
+        if quant == "q8":
+            raise ValueError("unsupported quantization q8")
+        return types.SimpleNamespace(idioma=lang, cuantizacion=quant)
+
+    monkeypatch.setitem(sys.modules, "ptts", types.SimpleNamespace(TTS=crear))
+    monkeypatch.setattr(V, "_carga_a_medias", lambda n: None)
+    generador = V.Generador()
+    ingles = generador._motor("en")
+    assert ingles.idioma == "en" and ingles.cuantizacion == "q8_0"
+    assert generador._motor("en") is ingles
+    frances = generador._motor("fr")
+    assert frances is not ingles and frances.idioma == "fr"
+    assert pedidas == [("en", "q8"), ("en", "q8_0"), ("fr", "q8"), ("fr", "q8_0")]
 
 
 def test_dos_consultas_simultaneas_solo_lanzan_una_prueba(motor, monkeypatch):

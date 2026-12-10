@@ -20,6 +20,7 @@ import random
 from . import gente as G
 from .ajustes import Ajustes
 from .entidades import Persona
+from .menus import Menu, Opcion
 
 AJ = Ajustes("golpes", {
     "radio_presentes": 80, "radio_vehiculo": 200,
@@ -193,7 +194,6 @@ class Golpes:
         if len(j.banda_gente) < j.banda:
             del j.banda_gente[max(0, j.banda - 1):]
             nuevo = self._ficha_banda(nombre, genero, nervios, lealtad)
-            from . import banda_propia
             nuevo["rango"] = banda_propia.RANGOS[0]["id"] if banda_propia.RANGOS else "novato"      # quien entra, entra desde abajo
             j.banda_gente.append(nuevo)
         self.banda_fichas()
@@ -221,7 +221,6 @@ class Golpes:
 
     def banda_ligar(self):
         """Cada uno de los tuyos que tienes al lado es alguien de la lista: se le da su nombre. Devuelve [(persona, ficha)]."""
-        from . import sistemas
         fichas = self.banda_fichas()
         presentes = sistemas.miembros_presentes(self)
         usados = set()
@@ -255,13 +254,17 @@ class Golpes:
         return max(0.05, min(1.0, v / 100.0))
 
     def ficha_banda_txt(self, f):
-        from . import banda_propia
         t = tr('{n}: puntería {punteria}, conducción {conduccion}, nervios {nervios} y lealtad {lealtad}, de 100. ').format(n=(f['n']), punteria=(f['punteria']), conduccion=(f['conduccion']), nervios=(f['nervios']), lealtad=(f['lealtad']))
         t += tr('Es {rango}, con {m} méritos. ').format(rango=banda_propia.rango_txt(f), m=int(f.get("meritos", 0)))
         t += tr("Aún no ha dado ningún golpe contigo") if not f.get("exp") else tr("Lleva un golpe contigo") if f["exp"] == 1 else tr('Lleva {exp} golpes contigo').format(exp=(f['exp']))
         if f.get("baja", 0) >= self.dia:
             dias = f["baja"] - self.dia + 1
-            t += tr('. Está {v}: le queda{v2} {dias} día{v3}').format(v=(tr('detenido') if f.get('detenido') else tr('de baja, herido')), v2=('' if _pl() else (tr('n') if dias != 1 else '')), dias=(_dni_pl(dias) if _pl() else dias), v3=('' if _pl() else (tr('s') if dias != 1 else '')))
+            if _pl():                                                   # el polaco, con sus formas del plural
+                t += tr('. Está {v}: le queda{v2} {dias} día{v3}').format(v=(tr('detenido') if f.get('detenido') else tr('de baja, herido')), v2='', dias=_dni_pl(dias), v3='')
+            elif f.get("detenido"):                                     # una frase entera para cada caso (issue 121, B8e3)
+                t += tr(". Está detenido: le queda 1 día") if dias == 1 else tr(". Está detenido: le quedan {dias} días").format(dias=dias)
+            else:
+                t += tr(". Está de baja, herido: le queda 1 día") if dias == 1 else tr(". Está de baja, herido: le quedan {dias} días").format(dias=dias)
         t += f". {self.estado_animo_banda(f).capitalize()}. {self.tarea_txt(f)}"      # cómo está y qué hace (capo.py)
         return t
 
@@ -784,7 +787,7 @@ class Golpes:
             for f in fichas:
                 f["exp"] = int(f.get("exp", 0)) + 1
                 f["lealtad"] = min(100, f["lealtad"] + AJ.entero("lealtad_exito"))
-                self.bp_merito(f, __import__("juego.banda_propia", fromlist=["x"]).AJ.entero("merito_golpe"))      # cuenta para ascender
+                self.bp_merito(f, banda_propia.AJ.entero("merito_golpe"))      # cuenta para ascender
             self.j.stats["golpes_preparados"] = self.j.stats.get("golpes_preparados", 0) + 1
             if lista and botin and not callar:
                 self.son("dinero", cat="interfaz", vol=0.5)
@@ -822,7 +825,6 @@ class Golpes:
 # ====================================================================== menús
 def como_funciona(p):
     """«Cómo funciona esto»: los golpes preparados, con los números de verdad de los datos."""
-    from .menus import Menu, Opcion
     app = p.app
     lineas = [
         tr("Qué es. Un atraco de los de siempre, a un banco, a un local con caja o a un proveedor, lo puedes preparar antes si tienes a gente de tu banda al lado. No es obligatorio: sin prepararlo, el atraco es el de siempre."),
@@ -847,7 +849,6 @@ def como_funciona(p):
 
 def menu_gente(p):
     """Tu gente, uno por uno: lo que vale cada cual. Intro sobre alguien abre lo que puedes hacer con esa persona."""
-    from .menus import Menu, Opcion
     app = p.app
     p.banda_ligar()
 
@@ -862,7 +863,6 @@ def menu_gente(p):
 
 def menu_miembro(p, f, al_cambiar=None):
     """Tratar con alguien de tu banda, por su nombre: hablar, invitarle, darle una paga o echarle. Lo que le das le hace más leal."""
-    from .menus import Menu, Opcion
     app = p.app
     n = f["n"]
 
@@ -919,6 +919,7 @@ def menu_miembro(p, f, al_cambiar=None):
             app.cerrar(mm)
             p.banda_echar(f["id"])
             app.decir(AJ.frase("frases_echar_banda", nombre=n), True)
+            p.sis.negocios.echado(f)                             # puede volver como rival (negocios_vida.py, 1.8.5)
             if al_cambiar:
                 al_cambiar()
         conf = Menu(app, tr('¿Echas a {n} de la banda? No vuelve').format(n=(n)), [Opcion(tr("No, que se quede"), lambda: app.cerrar(conf)), Opcion(tr('Sí, echar a {n}').format(n=(n)), si, ayuda=tr("Se va de la banda para siempre y deja de cobrar su paga."))])
@@ -928,7 +929,8 @@ def menu_miembro(p, f, al_cambiar=None):
            Opcion(tr('Invitar a {n} a algo: {entero} euros').format(n=(n), entero=(AJ.entero('invitar_precio'))), invitar, ayuda=tr("Una cerveza, un café, un bocadillo. Gana más lealtad que hablando. Una vez al día.")),
            Opcion(tr('Darle una paga extra a {n}: {entero} euros').format(n=(n), entero=(AJ.entero('paga_precio'))), paga,
                   ayuda=tr("Dinero aparte de lo que se lleva en los golpes. Es lo que más lealtad da, y alguien leal no te delata si lo detienen. Una vez al día.")),
-           *__import__("juego.menus_banda", fromlist=["x"]).opciones_miembro(p, f, Opcion, hecho),
+           *menus_banda.opciones_miembro(p, f, Opcion, hecho),
+           *p.sis.arsenal.opciones_miembro(f, Opcion, hecho),        # su arma principal y su secundaria (arsenal_banda.py, 1.8.5)
            Opcion(lambda: tr('Tarea: {tarea_txt}. Intro para cambiarla').format(tarea_txt=(p.tarea_txt(f))), lambda: menu_tarea(p, f, lambda: mm.refrescar(False)),
                   ayuda=tr("Acompañarte, vigilar un barrio, defenderlo o cobrar protección en él; con el contenido para adultos, también vender en la calle la mercancía que guardas en el armario de tus casas "
                         "o cocinar en uno de tus laboratorios. Lo que hacen pasa cada medianoche aunque no estés.")),
@@ -940,8 +942,6 @@ def menu_miembro(p, f, al_cambiar=None):
 
 def menu_tarea(p, f, al_cambiar=None):
     """La tarea de uno de tu banda: ninguna, vender tu mercancía o cocinar en uno de tus laboratorios (capo.py)."""
-    from .menus import Menu, Opcion
-    from . import capo
     app, j = p.app, p.j
 
     def poner(t, texto):
@@ -955,7 +955,6 @@ def menu_tarea(p, f, al_cambiar=None):
     ops = [Opcion(tr("Ninguna: que solo te acompañe cuando le llames"), poner("", tr('{n} deja lo que hacía.').format(n=(f['n']))),
                   ayuda=tr("Deja lo que hacía. Sigue en tu banda y viene contigo cuando llamas a los tuyos, si hay sitio."))]
     if p.bp_activa():
-        from . import menus_banda
         ops += menus_banda.opciones_tarea(p, f, Opcion, poner)
     if p.modo_adulto() and p.capo_activo():
         tt = capo.tareas()
@@ -979,8 +978,6 @@ def menu_tarea(p, f, al_cambiar=None):
 def preparar(p, l, empezar, que=tr("el golpe")):
     """El menú «Preparar el golpe»: quién hace qué, tu papel, el vehículo y empezar. `empezar(plan)` lanza el atraco de
     ese sitio con el plan; devuelve True si ha empezado."""
-    from .menus import Menu, Opcion
-    from . import sistemas
     app = p.app
     motivo = p.golpe_bloqueo()
     if motivo:
@@ -1123,13 +1120,11 @@ def preparar(p, l, empezar, que=tr("el golpe")):
     app.abrir(m)
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
+from . import banda_propia
+from . import sistemas
+from . import capo
+from . import menus_banda
 
 
 def _dni_pl(d):

@@ -7,6 +7,10 @@ from .i18n import tr
 from .menus import Opcion
 from .entidades import Persona
 from . import defensa_propia as D, necesidades_npc as N, trucos_armas as A
+from . import justicia_npc as J
+from . import justicia_npc
+from . import reacciones_derrota as RD
+from . import trucos_robo
 
 DATOS = (
     ("aturdidora", tr("Granada aturdidora"), 350, tr("El estallido fuerte desorienta durante ocho segundos sin quitar salud. Los tapones protegen los oídos.")),
@@ -209,7 +213,6 @@ def _afectar(p, e, dt):
                 or q is not p.j and N.oculto(p, q) or A.distancia_area(p, centro, A.posicion(p, q), jugador=e.get("jugador"), alcance=e.get("tr_alcance", False)) > e["radio"]):
             continue
         s = estado(q)
-        from . import reacciones_derrota as RD
         antes, hostil = RD.incapacitado(q), RD.enemigo(p, q)
         if tipo == "aturdidora":
             if not _protegido(p,q,"tapones_oidos"):
@@ -224,7 +227,6 @@ def _afectar(p, e, dt):
                 s["dormido"] = max(_num(s.get("dormido")), 15.)
             elif tipo in ("gas_doloroso", "gas_indoloro"):
                 _denunciar(p, q, e)
-                from . import justicia_npc as J
                 with J.con_evento(p, e.get("jn_evento"), testigo=e.get("jn_testigo", False)):
                     _herir(p, q, 12*dt, e)
         if tipo in ("aturdidora", "somnifero"):
@@ -237,7 +239,6 @@ def _afectar(p, e, dt):
 
 def _denunciar(p, victima, e):
     if not e.get("jugador"):
-        from . import justicia_npc
         justicia_npc.registrar(p, e.get("autor"), victima, tipo="equipo_especial",
                               evento=e.get("jn_evento"), testigo=e.get("jn_testigo", False))
 
@@ -259,7 +260,6 @@ def estallar(p, proyectil):
     if proyectil.get("_risa_autor_ajeno") is True:
         e["_risa_autor_ajeno"] = True
     if not e["jugador"]:
-        from . import justicia_npc
         e["jn_evento"] = proyectil.get("jn_evento") or "equipo:" + uuid.uuid4().hex
         e["jn_testigo"] = (proyectil.get("jn_testigo") is True if "jn_testigo" in proyectil
                             else justicia_npc.observado(p, e["autor"], None))
@@ -316,8 +316,6 @@ def turno_npc(p, q, dt, objetivo=None, jugador=False):
         risa_ajena = (autor_cm is not None or getattr(p, "_cm_autor_npc", None) is not None
                       or getattr(p, "_dano_aliado", None) is not None
                       or getattr(p, "_risa_autor_ajeno", False) is True)
-        from . import trucos_robo
-        from . import justicia_npc as J
         evento = "equipo:" + uuid.uuid4().hex
         visto = J.observado(p, q, destino)
         if not jugador and especial(p, a["id"]) != "humo":

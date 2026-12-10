@@ -94,7 +94,6 @@ class Charla:
         j = self.j
         if j.veh:
             return None
-        from . import necesidades_npc
         cerca = [q for q in self.personas if q.tipo == "civil"
                  and (not getattr(q, "_familia_id", None) or not necesidades_npc.oculto(self, q))
                  and not q.muerto and not q.hostil and q.dist(j.x, j.y) < AL_LADO_HABLAR]
@@ -109,16 +108,16 @@ class Charla:
             from . import menus_vida_prot
             if menus_vida_prot.hablar_protagonista(self, q):
                 return
+        if q is None and self.sis.arsenal.hablar_tuyo():         # J con uno de tu banda al lado: su menú (arsenal_banda.py, 1.8.5)
+            return
         if q is None and self.sv_hablar_cerca():                 # en un servidor: hablarle al jugador que tienes al lado
             return
         if q is None:
-            from . import foro_183c
             if foro_183c.hay_tuyos_a_pie(self, AL_LADO_TUYOS):  # a tu lado, los tuyos: hablarles y darles órdenes (1.8.4, foro)
                 foro_183c.menu_viaje(self)
                 return
             self.decir(self.motivo_no_hablar() or tr("No tienes a nadie al lado para hablar. Acércate a alguien: el radar, con Tabulador, te dice quién hay cerca."), True)
             return
-        from . import familia_cuidados
         if familia_cuidados.protegido(self, q):
             return familia_cuidados.menu_persona(self, q)
         f = ficha(q)
@@ -176,7 +175,6 @@ class Charla:
 
     def responder(self, q, intencion, dato=None):
         """Lo que contesta una persona a una intención. Devuelve el texto y aplica las consecuencias."""
-        from . import familia_cuidados
         if familia_cuidados.protegido(self, q):
             return tr("Puedes saludar y ocuparte de sus cuidados desde Familia y cuidados.")
         j = self.j
@@ -248,7 +246,6 @@ class Charla:
             f["limosna"] = True
             return tr('Le das {precio} euros. {nombre}: ').format(precio=(self.precio('limosna', 10)), nombre=(nombre)) + random.choice([tr("Gracias, de verdad. No hay mucha gente así."), tr("No hacía falta, pero gracias."), tr("Que te lo paguen con salud.")])
         if intencion == "amistad":
-            from . import epocas
             if epocas.en_otra(self):                             # en otra época no hay número que apuntar en tu móvil de hoy (1.8.4)
                 self._trato(f, 4)
                 return tr('{nombre}: Cuando quieras, ya sabes dónde encontrarme: por aquí, en el barrio.').format(nombre=(nombre))
@@ -326,17 +323,14 @@ class Charla:
 
     # ------------------------------------------------------------------ modo IA
     def ia_disponible(self):
-        from . import ia
         return self.cfg["ia_activa"] and ia.disponible(self.cfg)
 
     def responder_libre(self, q, texto):
         """Respuesta a un texto libre: con el modo IA si está activo; si no, con el motor propio."""
-        from . import familia_cuidados
         if familia_cuidados.protegido(self, q):
             return tr("Puedes saludar y ocuparte de sus cuidados desde Familia y cuidados.")
         f = ficha(q)
         if self.ia_disponible():
-            from . import ia
             r = ia.responder(self, q, texto)
             if r is not None:
                 self.son("murmullo", xy=(q.x, q.y), vol=0.5)
@@ -348,9 +342,9 @@ class Charla:
         intencion, dato = interpretar(texto)
         if intencion == "nada":
             return tr("No has dicho nada.")
-        if intencion in ("otra", "saludar", "cumplido", "barrio", "invitar", "limosna"):
+        if intencion in ("otra", "saludar", "cumplido", "barrio", "invitar", "limosna") or (intencion == "sitio" and dato is None):
             # Sin modo IA: la base de respuestas. Si lo escrito toca un tema conocido, manda el tema antes que una intención floja.
-            from . import respuestas
+            # Un «dónde» sin ningún sitio, como «¿de dónde eres?», también: si casa con un tema, no es pedir direcciones (issue 103).
             if intencion == "otra" or respuestas.tema_de(texto) is not None:
                 x, y = self.pos()
                 frase, cambio, _ = respuestas.responder(texto, f, {"barrio": self.mundo.barrio(x, y)["nombre"], "ciudad": self.mundo.nombre,
@@ -369,16 +363,16 @@ def descripcion_json(f):
     return json.dumps({k: f[k] for k in ("nombre", "genero", "edad", "oficio", "caracter", "confianza")}, ensure_ascii=False)
 
 
-def _pl():
-    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
-    try:
-        from .i18n import actual
-        return actual() == "pl"
-    except Exception:  # noqa: BLE001
-        return False
+from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 
 # ---------------------------------------------------------------- łatka polskiej wersji (latki/rozmowy_zamiary_pl.py)
 import unicodedata as _ud
+from . import familia_cuidados
+from . import ia
+from . import necesidades_npc
+from . import foro_183c
+from . import epocas
+from . import respuestas
 
 
 def _bez_znakow(s):

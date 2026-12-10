@@ -12,6 +12,7 @@ from juego import familia as F
 from juego import familia_peligro as FP
 from juego import rutas
 from pruebas.cuentas import SONIDOS
+from ayudas.menus import cambiar_opciones
 
 AJ = FP.AJ
 NUEVOS = ("fp_llamada", "fp_llamada_muda", "fp_sobre", "fp_coche_sigue", "fp_rondando", "fp_aviso", "fp_secuestro", "fp_bolsa", "fp_reencuentro",
@@ -97,8 +98,8 @@ def test_opciones_de_serie_y_valores(robot):
     assert config.POR_DEFECTO["familia_peligro"] == "normal"
     assert config.POR_DEFECTO["secuestro_hijos"] is False
     assert set(config.OPCIONES["familia_peligro"]) == set(FP.NIVELES)
-    fuente = open(os.path.join(rutas.base(), "juego", "menus_juego.py"), encoding="utf-8").read()
-    assert 'lista_p("familia_peligro"' in fuente and 'si_no("secuestro_hijos"' in fuente
+    hechos = cambiar_opciones(robot, ("familia_peligro", "secuestro_hijos"), con={"tener_hijos": True, "pareja_familiar": True})
+    assert hechos["familia_peligro"].despues == config.OPCIONES["familia_peligro"][1] and hechos["secuestro_hijos"].despues is True
 
 
 def test_cada_valor_de_la_opcion_cambia_la_probabilidad(robot, monkeypatch):
@@ -513,9 +514,7 @@ def test_ni_en_mision_ni_en_la_carcel_ni_en_otra_epoca(robot, monkeypatch):
 def test_en_new_calder_no_pasa_nada(robot, monkeypatch):
     p = _partida(robot)
     _pareja(p)
-    nc = p.mapas.get("new_calder")
-    if nc is None:
-        return
+    nc = p.mapas["new_calder"]
     monkeypatch.setattr(p, "mundo", nc)
     assert not p.fp_aqui()
 

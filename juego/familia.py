@@ -22,11 +22,15 @@ En un servidor en línea no hay hijos. Todo el contenido (números, frases, nomb
 data/datos/familia.json (secciones familia, etapas_familia y momentos_familia), que un mod puede cambiar.
 """
 from .i18n import tr
+from . import presente_pausa
 import random
 import re
 import zlib
 
 from .ajustes import Ajustes
+from . import epocas
+from . import justicia
+from . import divorcio
 
 AJ = Ajustes("familia", {
     "afinidad_hablar": 65, "citas_hablar": 4, "dudas_afinidad": 85, "no_quiere_prob": 20, "dudas_prob": 30, "propuesta_prob": 4,
@@ -427,7 +431,6 @@ class Familia:
     def fam_hospital_cercano(self):
         """El hospital más cercano en esta localidad, o el primero que haya. Tu familia es del presente: aunque estés en
         otra época (New Calder, 1929), un hospital de hoy (epocas.py, 1.8.4)."""
-        from . import epocas
         x, y = self.pos()
         aqui = [l for l in self.mundo.lugares.values() if l.tipo == "hospital"] if not epocas.en_otra(self) else []
         if aqui:
@@ -477,7 +480,6 @@ class Familia:
     # ------------------------------------------------------------------ la adopción
     def fam_servicios(self):
         """Dónde están los servicios sociales: el Ayuntamiento de esta localidad o el primero que haya; None si no hay."""
-        from . import justicia
         ids = ["ayuntamiento"] + [z["lugar"] for z in justicia.JUZGADOS]
         cand = [self.lug(i) for i in ids if self.lug(i) is not None]
         return next((l for l in cand if l.mapa == self.mundo.id), cand[0] if cand else None)
@@ -610,7 +612,6 @@ class Familia:
         """Tu casa: la que compartes con quien vives, si vives con alguien; si no, la primera casa tuya. None si no hay."""
         if self.j.convive and self.j.convive_casa and self.lug(self.j.convive_casa) is not None:
             return self.lug(self.j.convive_casa)
-        from . import epocas                                     # una casa de otra época (New Calder, 1929) no es tu casa de hoy (1.8.4)
         casas = [self.lug(x) for x in self.j.propiedades if self.lug(x) is not None and self.lug(x).tipo == "casa" and epocas.del_presente(self, self.lug(x))]
         return casas[0] if casas else None
 
@@ -625,7 +626,6 @@ class Familia:
         comun = self.casa_comun()
         if comun is not None:
             return comun if l is None or l.id == comun.id else None
-        from . import epocas
         casas = [self.lug(x) for x in self.j.propiedades if self.lug(x) is not None and self.lug(x).tipo == "casa" and epocas.del_presente(self, self.lug(x))]
         if l is None:
             return casas[0] if casas else None
@@ -728,7 +728,6 @@ class Familia:
         pid = next((k for k, v in self.j.relaciones.items() if v is r), None)
         if not pid:
             return ""
-        from . import divorcio
         if r.get("compromiso") == "casados" and divorcio.activo(self):
             return self.fam_al_separar(pid)
         self.fam_al_separar(pid)
@@ -811,7 +810,7 @@ class Familia:
 
     def actualizar_familia(self, dt):
         """Cada poco: la búsqueda más alta del día (para los servicios sociales), el parto y los avisos del colegio."""
-        if not activo(self):
+        if not activo(self) or presente_pausa.pausado(self):    # en otra época, tu familia de hoy no te llama (foro 965)
             return
         f = self.fam()
         if self.j.estrellas > f["max_estrellas"]:

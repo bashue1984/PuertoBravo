@@ -13,6 +13,7 @@ from juego import catalogo_sonidos, mundo as M, rutas, sintesis, vehiculos_calle
 from juego.entidades import Jugador, Persona
 from juego.menus import Menu                                            # noqa: F401
 from test_enlinea import banco                                          # noqa: F401  (el servidor de pruebas)
+from ayudas.menus import cambiar_opciones
 
 NUEVOS = ("atropello_pesado", "hueso_roto", "golpe_chapa", "aviso_coche", "sirena_bomberos", "manguera", "fuego_apagado", "restos_ardiendo",
           "cadenas_grua", "salpicon", "pie_arrastra")
@@ -416,7 +417,7 @@ def test_la_grua_engancha_remolca_y_deja_el_coche_en_un_taller(robot):
 
 def test_la_grua_vende_en_el_desguace_y_suelta_en_la_calle(robot):
     p = _partida(robot)
-    des = next((l for m in p.mapas.values() for l in m.lugares.values() if l.tipo == "desguace" and m is p.mundo), None)
+    des = next(l for l in p.mundo.lugares.values() if l.tipo == "desguace")
     g = _subir(robot, p, "grua")
     g.dir, g.rumbo = 0, 0.0
     o = p.crear_vehiculo("sedan", g.x, g.y + 5, 0, "aparcado")
@@ -424,8 +425,6 @@ def test_la_grua_vende_en_el_desguace_y_suelta_en_la_calle(robot):
     assert getattr(g, "remolque", None) is o
     robot.tecla(pygame.K_x)                                      # en mitad de la calle, solo se suelta
     assert getattr(g, "remolque", None) is None and o in p.vehiculos and o.remolcado_por is None and "Sueltas" in robot.dicho() or "Bajas" in robot.dicho()
-    if des is None:
-        return
     robot.tecla(pygame.K_x)
     assert getattr(g, "remolque", None) is o
     g.x, g.y = des.x, des.y
@@ -453,13 +452,12 @@ def test_la_grua_no_engancha_nada_si_no_hay_coche_ni_de_servicio_ni_en_un_servid
 
 
 # ====================================================================== opciones, teclas, servidor y sonidos
-def test_las_opciones_estan_en_opciones_con_su_ayuda():
+def test_las_opciones_estan_en_opciones_con_su_ayuda(robot):
     from juego import ayuda, config, menus_juego
     for k in ("atropellos_realistas", "coches_obstaculo", "bomberos_acuden"):
         assert config.POR_DEFECTO[k] is True
-    fuente = open(menus_juego.__file__, encoding="utf-8").read()
-    for k in ("atropellos_realistas", "coches_obstaculo", "bomberos_acuden"):
-        assert f'si_no("{k}"' in fuente
+    for r in cambiar_opciones(robot, ("atropellos_realistas", "coches_obstaculo", "bomberos_acuden")).values():
+        assert r.antes is True and r.despues is False and r.ayuda, r
     assert any(e == "X" and "manguera" in q and "grúa" in q for e, q in ayuda.TECLAS["coche"])
     for idioma in ("es", "en", "pt", "ru", "vi", "pl", "zh"):
         assert "manguera" in open(os.path.join(rutas.DOCS, f"teclas_{idioma}.html"), encoding="utf-8").read() or idioma != "es"

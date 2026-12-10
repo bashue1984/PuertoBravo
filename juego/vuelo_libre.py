@@ -7,6 +7,9 @@ import math
 import uuid
 
 from .i18n import tr
+from . import agua_libre
+from . import necesidades_npc
+from . import trucos_armas, trucos_contacto
 
 GRAVEDAD = 9.81
 FASE = "caida_libre"
@@ -124,7 +127,6 @@ def cargar(p, d):
     if not v.modelo.get("vuela") and not (aqui and e["fase"] == "tierra"):
         return False
     p.vuelo_prep(v)
-    from . import agua_libre
     agua_libre.al_despegar(p, v)
     p.j.x = v.x = float(e["x"])
     p.j.y = v.y = float(e["y"])
@@ -173,7 +175,6 @@ def despegar(p, v):
         return True
     if v.fase == "despegue" and getattr(v, "_vl_despegue_directo", False):
         return True
-    from . import agua_libre
     agua_libre.al_despegar(p, v)
     v.fase = "despegue"
     v.alt = max(0.0, float(getattr(v, "alt", 0.0)))
@@ -225,7 +226,6 @@ def _cruce(a, b, centro, radio):
 
 def _contactos(p, v, a, b):
     from .trucos_armas import posicion
-    from . import necesidades_npc
     tripulantes = tuple(getattr(v, "pasajeros", ()))
     filas = []
     for o in p.vehiculos:
@@ -258,7 +258,6 @@ def _destruir(p, v):
 
 
 def _golpear(p, v, o, vehiculo, velocidad):
-    from . import trucos_armas, trucos_contacto
     protegido = p.truco_veh_intacto(v)
     previo = getattr(p, "_tr_contacto_explosion", None)
     if protegido:
@@ -295,7 +294,6 @@ def _suelo(p, v):
     p.app.vibrar(1.0, .8, 600)
     p.decir(tr("Impacto. La protección del vehículo que ocupas ha resistido la caída."), True)
     v._toca_forzoso = True
-    from . import agua_libre
     agua_libre.al_posarse(p, v)
     # A crash is not a successful runway arrival or a commercial flight reward.
     p.vuelo_al_posarse(v, None)

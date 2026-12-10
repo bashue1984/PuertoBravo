@@ -216,7 +216,6 @@
  "Infierno en {barrio}: {n} coches calcinados y el barrio con miedo.": "{barrio}一片火海：{n} 辆车被烧成空壳，街区人心惶惶。",
  "Noche de vandalismo en {barrio}: {n} coches destrozados a golpes. Los vecinos piden más patrullas.": "{barrio}的破坏之夜：{n} 辆车被砸毁。居民要求增加巡逻。",
  "¡Calles arrasadas! En {barrio} no queda un coche entero: hablan de {n} destrozados.": "街道一片狼藉！{barrio}没剩下一辆完好的车：据说有 {n} 辆被砸。",
- "La policía en los golpes (1.8.4, issue 90): el cerco, el negociador, los medios para detenerte (espray, táser, pelotas de goma, perro y pinchos), cuándo disparan a matar y el castigo si te cogen. Las penas son las del propio juego. Lo usa juego/policia_golpes.py; se edita con el editor de mods.": "警察介入劫案（1.8.4，issue 90）：包围、谈判专家、制服你的手段（喷雾、泰瑟枪、橡皮子弹、警犬和路钉）、何时开枪击毙，以及被抓后的惩罚。刑罚沿用游戏本身的规定。由 juego/policia_golpes.py 使用；可用模组编辑器编辑。",
  "Abres el portátil y el teclado se ilumina.": "你打开笔记本电脑，键盘亮了起来。",
  "Buscas una mesa libre en {lugar}, te sientas y lo enchufas.": "你在{lugar}找了张空桌子，坐下来插上电源。"
 }

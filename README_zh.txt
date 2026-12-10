@@ -1,5 +1,5 @@
 PUERTO BRAVO: LEY DEL ASFALTO（布拉沃港·沥青法则）
-一款开放世界音频游戏，支持简体中文、西班牙语、英语、越南语、巴西葡萄牙语、俄语和波兰语，完全无障碍。社区版 1.8.4.1，基于官方版 1.8.4。
+一款开放世界音频游戏，支持简体中文、西班牙语、英语、越南语、巴西葡萄牙语、俄语和波兰语，完全无障碍。社区版 1.8.5.1，基于官方版 1.8.5。
 全程靠听觉游玩，可以用键盘，也可以用 Xbox 或 PlayStation 手柄。
 
 本中文说明涵盖官方基础内容。部分社区版专用文本尚未翻译；社区版的专用功能和按键差异请参阅完整英文手册 README.md。
@@ -16,7 +16,9 @@ PUERTO BRAVO: LEY DEL ASFALTO（布拉沃港·沥青法则）
     teclas_zh.html            全部按键和全部手柄按钮。
     cambiar_sonidos_zh.html   如何更换音效和音乐。
     editor_mods_zh.html       模组编辑器手册。
-  各版本的更新说明只有西班牙语和英语版本：novedades_en.html。
+    servidor_zh.html          服务器与在线游玩说明。
+    novedades_zh.html         各版本更新说明（简体中文）。
+  更新说明另有西班牙语和英语版：novedades_es.html、novedades_en.html。
   每份指南也有西班牙语版：文件名以 _es 结尾的那些。
 
 语言

@@ -50,18 +50,13 @@ def _limpio(p, m, x, y):
     p.personas[:] = []
 
 
-@pytest.fixture
-def datos_de_serie():
-    yield
-    M.cargar_datos()
-
-
 # ------------------------------------------------------------------ A1. salir por carretera
 def test_por_todas_las_salidas_se_sale_en_vehiculo_llegando_por_cualquier_lado(robot):
     """El piloto te lleva hasta cada salida del mundo desde varios lados; al llegar se dice qué hacer, Intro abre el
     viaje sin bajarse y la carretera te deja, con tu vehículo, en la otra localidad."""
     p = robot.nueva_partida()
     p.cfg["conduccion"], p.cfg["sucesos"], p.cfg["piloto_gps"] = "asistida", False, True
+    p.cfg["sin_policia"] = True                     # lo que mide son las carreteras: una patrulla de paso la tumbaba al azar
     salidas = _conexiones(p)
     assert len(salidas) >= 12
     malas, hechas = [], 0
@@ -88,6 +83,7 @@ def test_por_todas_las_salidas_se_sale_en_vehiculo_llegando_por_cualquier_lado(r
                 continue
             assert p.lugar_al_alcance() is l, caso
             v.vel = 0.0
+            p.j.estrellas = 0                             # lo que mide es la carretera: una búsqueda de paso no cuenta
             n0 = len(robot.app.voz.registro)
             robot.tecla(pygame.K_RETURN)
             cima = robot.app.pila[-1]
@@ -824,7 +820,7 @@ def test_toda_mision_con_vehiculo_lo_avisa_antes_de_aceptarla(robot):
     p.j.x, p.j.y = l.x, l.y                                      # llegas andando a su puerta
     robot.frames(15)
     aviso = next(t for t in robot.app.voz.registro if "Misión disponible: Entrega urgente" in t)
-    assert "Te dejan un vehículo, Furgoneta de reparto, pero puedes hacerla con el tuyo" in aviso and aviso.endswith("Pulsa Intro para empezarla.")
+    assert "Te dejan un vehículo, Furgoneta de reparto, pero puedes hacerla con el tuyo" in aviso and aviso.endswith("Pulsa Intro para elegir si la haces o solo entras.")   # con la opción de serie, «preguntar»
 
 
 # ------------------------------------------------------------------ C10. buscar pelea con una banda, sin conquistar

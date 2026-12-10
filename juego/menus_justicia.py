@@ -13,6 +13,11 @@ from . import justicia as J
 from .justicia import AJ, dias_txt, euros_txt, hueco, lista_txt
 from .menus import Dialogo, Menu, Opcion
 from .menus_iglesia import Ceremonia
+from . import ayuda as A
+from . import menus_juego as mj
+from . import duelos
+from . import encuentros
+from . import contactos_carcel
 
 
 class Escena(Ceremonia):
@@ -33,7 +38,6 @@ class Escena(Ceremonia):
         return self.paso(seg, parte, f)
 
     def ayuda(self):
-        from . import ayuda as A
         md = getattr(self.app, "mando", None)
         if md is not None:                                       # con mando, cada tecla dicha con su botón (1.8.4)
             return md.lineas_teclas(A.TECLAS_JUSTICIA, __import__("juego.mando", fromlist=["x"]).PANTALLA)
@@ -353,7 +357,6 @@ def menu_prision(p):
         if p._jus_menu is m:
             p._jus_menu = None
         if p.jus_preso():
-            from . import menus_juego as mj
             mj.pausa(p)
     m = Menu(app, titulo, ops, al_cerrar=al_cerrar)
     p._jus_menu = m
@@ -640,7 +643,6 @@ def pelea(p, x):
         def apartarte():
             p.cambiar_animo(-AJ("pelea_animo") / 2)
             e.decir(AJ.frase("frases_apartarte", n=x["apodo"]))
-        from . import duelos
         ops = [
             (tr("Plantar cara"), tr("Tres asaltos. Si ganas, te respetan; pelear baja la conducta, y si te pillan, aislamiento."), plantar),
             (tr("Llamar al funcionario"), tr("Sube tu conducta, pero los del patio se fían menos de ti."), avisar),
@@ -743,7 +745,6 @@ def _trabajar(p, preso):
 
 def quien_visita(p, rng=random):
     """Quién viene hoy: tu pareja, alguna amistad de tu vida social y tu familia, cada uno si quiere venir."""
-    from . import encuentros
     j = p.j
     vienen = []
     if j.pareja:
@@ -1093,7 +1094,6 @@ def contactos(p):
             if not x:
                 continue
             que = tr("tiene encargos") if x["oficio"] == "encargos" else tr("entraría en tu banda")
-            from . import contactos_carcel                       # charlar, quedar, favores y soplos (1.8.3, con su opción)
             if contactos_carcel.activo(p):
                 lista.append(Opcion(tr("{apodo}, {que}. {c}").format(apodo=x["apodo"], que=que, c=_may(confianza_txt(p.jus_confianza(x["id"])))),
                                     (lambda x=x: contactos_carcel.menu_contacto(p, x, _contacto)), ayuda=x["desc"] or None))

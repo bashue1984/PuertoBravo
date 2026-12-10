@@ -216,7 +216,6 @@
  "Infierno en {barrio}: {n} coches calcinados y el barrio con miedo.": "Địa ngục ở {barrio}: {n} chiếc xe cháy rụi và cả khu phố hoảng sợ.",
  "Noche de vandalismo en {barrio}: {n} coches destrozados a golpes. Los vecinos piden más patrullas.": "Một đêm phá hoại ở {barrio}: {n} chiếc xe bị đập phá tan tành. Người dân yêu cầu tăng cường tuần tra.",
  "¡Calles arrasadas! En {barrio} no queda un coche entero: hablan de {n} destrozados.": "Đường phố tan hoang! Ở {barrio} không còn chiếc xe nào nguyên vẹn: người ta nói có tới {n} chiếc bị phá.",
- "La policía en los golpes (1.8.4, issue 90): el cerco, el negociador, los medios para detenerte (espray, táser, pelotas de goma, perro y pinchos), cuándo disparan a matar y el castigo si te cogen. Las penas son las del propio juego. Lo usa juego/policia_golpes.py; se edita con el editor de mods.": "Cảnh sát trong các phi vụ (1.8.4, issue 90): vòng vây, người thương lượng, các phương tiện để bắt bạn (bình xịt hơi cay, súng điện, đạn cao su, chó và đinh chặn xe), khi nào họ bắn để giết và hình phạt nếu bạn bị bắt. Các mức án là của chính trò chơi. Được dùng trong juego/policia_golpes.py; chỉnh sửa bằng trình chỉnh sửa mod.",
  "Abres el portátil y el teclado se ilumina.": "Bạn mở máy tính xách tay và bàn phím sáng lên.",
  "Buscas una mesa libre en {lugar}, te sientas y lo enchufas.": "Bạn tìm một bàn trống ở {lugar}, ngồi xuống và cắm điện."
 }

@@ -66,7 +66,7 @@ def _oir(robot):
 # ====================================================================== el servidor vale con Python 3.8
 def test_el_servidor_se_escribe_con_la_gramatica_de_python_3_8_y_solo_con_la_biblioteca_de_serie():
     carpeta = os.path.dirname(nucleo.__file__)
-    de_serie = {"asyncio", "binascii", "hashlib", "json", "math", "os", "random", "secrets", "time", "sqlite3", "html", "textwrap", "ssl", "shutil",
+    de_serie = {"asyncio", "binascii", "hashlib", "hmac", "json", "math", "os", "random", "secrets", "time", "sqlite3", "html", "textwrap", "ssl", "shutil",
                 "subprocess", "base64", "zlib", "sys", "signal", "threading", "datetime", "zipfile", "struct", "socket", "argparse", "tempfile", "glob",
                 "io", "re", "traceback", "logging", "platform", "getpass", "collections", "functools", "itertools", "contextlib", "errno", "stat"}
     archivos = glob.glob(os.path.join(carpeta, "*.py"))
@@ -1055,7 +1055,7 @@ def test_un_juego_nuevo_en_un_servidor_como_el_de_la_1_7_0(dos, tmp_path, monkey
     S = nucleo.Servidor
     monkeypatch.setattr(nucleo, "FUNCIONES", FUNCIONES_170)
     for nombre in ("_m_ficha", "_m_economia", "_m_veh_nombre", "_m_veh_traer", "_m_veh_guardar"):
-        monkeypatch.delattr(S, nombre)
+        monkeypatch.delattr(next(c for c in S.__mro__ if nombre in vars(c)), nombre)      # algunos viven en un mixin (economia.py)
     enviar, estado, mision_ok = S._enviar, S._m_estado, S._m_mision_ok
     recibidos = []
 

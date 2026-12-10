@@ -287,6 +287,8 @@ def test_opciones_comunidad_cambiadas_restablecen_preferencias_no_identidad(robo
     from juego.menus import Menu
 
     app, cfg = robot.app, robot.app.cfg
+    # El robot evita preguntas al robar; esta prueba compara solo sus tres cambios explícitos.
+    cfg["confirmar_robo"] = config.POR_DEFECTO["confirmar_robo"]
     privadas = {"ngplus_preferencias": {"nombre": "Perfil privado", "voz": "dani"},
                 "fuentes_version": VERSION_BASE, "fuentes_ruta": "copia/oficial/privada",
                 "edicion_actualizaciones": E.ID}

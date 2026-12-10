@@ -21,6 +21,10 @@ import random
 
 from .ajustes import Ajustes
 from .menus import Menu, Opcion, SALIDAS
+from .suenos import regalado_a
+from . import dependiente
+from . import talleres
+from . import gente
 
 AJ = Ajustes("tomar_locales", {
     "tributo_pct": 35, "encargado_pct": 22, "empleado_pct": 10, "empleado_rinde": 15, "empleados_max": 3,
@@ -145,7 +149,6 @@ def valor(p, l):
 
 def mostrador_local(p, l):
     """El mostrador con el que se lleva en persona: el de su clase, o el que tenga la tienda de comida."""
-    from . import dependiente
     c = clase_de(p, l) or {}
     if c.get("concesionario"):
         return None
@@ -184,6 +187,9 @@ def dueno_de(p, l):
     e = estado(p, l)
     if e and e.get("dueno"):
         return e["dueno"]
+    suyo = regalado_a(p, l)                  # se lo regalaste a alguien para su sueño: es suyo (foro 1047)
+    if suyo:
+        return suyo
     nombres = AJ.lista("duenos") or [tr("el dueño")]
     return random.Random(f"{p.j.semilla}-dueno-{l.id}").choice(nombres)
 
@@ -213,7 +219,6 @@ def motivo_no(p, l):
 
 
 def _estado_nuevo(p, l, como):
-    from . import dependiente
     bid = barrio_de(p, l)
     previo = p.j.locales.get(l.id) or {}
     e = {"modo": "", "como": como, "dia": p.dia, "dueno": dueno_de(p, l), "rencor": 0.0 if como == "sin_dueno" else AJ("rencor_" + {"amenaza": "fuerza"}.get(como, como)),
@@ -515,7 +520,6 @@ def _blanquear(p, l, e, rng):
 
 
 def _represalia(p, l, e, rng):
-    from . import gente
     kw = {"dueno": e.get("dueno", ""), "local": l.nombre}
     opciones = [("policia", AJ("peso_policia") if e.get("como") in A_LA_FUERZA else 0.0), ("banda", AJ("peso_banda")), ("recuperar", AJ("peso_recuperar"))]
     opciones = [(k, w) for k, w in opciones if w > 0]
@@ -716,7 +720,6 @@ def tapadera(p, l):
 
 def estado_comprado(p, l):
     """Para llevar en persona un negocio comprado: lo suyo de llevarlo (el género y qué vendes) se guarda aparte."""
-    from . import dependiente
     e = p.j.locales.get(l.id)
     if not e or e.get("modo") not in ("comprado",) + MODOS:
         mo = mostrador_local(p, l)
@@ -727,7 +730,6 @@ def estado_comprado(p, l):
 
 
 def coste_genero(p, l, e):
-    from . import dependiente
     mo = mostrador_local(p, l)
     if not mo:
         return 0
@@ -743,7 +745,6 @@ def coste_genero(p, l, e):
 
 
 def encargar_genero(p, l):
-    from . import dependiente
     e = estado(p, l) or estado_comprado(p, l)
     coste = coste_genero(p, l, e)
     if coste <= 0:
@@ -762,7 +763,6 @@ def encargar_genero(p, l):
 
 
 def genero_txt(p, l, e):
-    from . import dependiente
     mo = mostrador_local(p, l)
     if not mo:
         return ""
@@ -776,7 +776,6 @@ def genero_txt(p, l, e):
 
 def menu_vendes(p, l):
     """Qué secciones vendes: una casilla por sección."""
-    from . import dependiente
     app = p.app
     e = estado(p, l) or estado_comprado(p, l)
     mo = mostrador_local(p, l)
@@ -804,7 +803,6 @@ def menu_vendes(p, l):
 
 def en_persona(p, l):
     """Trabajar hoy en tu local: detrás del mostrador, o atendiendo la exposición si es un concesionario."""
-    from . import dependiente
     e = estado(p, l) if es_tomado(p, l) else estado_comprado(p, l)
     if e.get("en_persona") == p.dia:
         p.app.son("error")
@@ -812,7 +810,6 @@ def en_persona(p, l):
     c = clase_de(p, l) or {}
     if c.get("concesionario"):
         return jornada_concesionario(p, l, e)
-    from . import talleres
     if c.get("id") == "taller" and talleres.activo(p):          # tu taller se lleva reparando en persona (issue 72, menus_taller.py)
         from . import menus_taller
         return menus_taller.turno_propio(p, l, e)
@@ -832,7 +829,6 @@ def en_persona(p, l):
 
 def cobrar_en_persona(p, t, nota):
     """Lo que te llevas de un día en tu local: lo vendido menos el género, y un extra sobre lo que da el local."""
-    from . import dependiente
     e, l = t.propio, t.l
     euros = int(t.ventas * dependiente.AJ("margen_propio") / 100.0 + base(p, l) * dependiente.AJ("en_persona_pct") / 100.0 * nota / 100.0) + t.propinas
     p.dar_dinero(euros)
@@ -1198,7 +1194,7 @@ def menu_local(p, l):
             if c.get("concesionario"):
                 lista.append(Opcion(tr("La exposición: comprar coches, traer robados, el margen y atender"), lambda: menu_concesionario(p, l),
                                     ayuda=tr("Todo lo del concesionario, y atenderlo en persona.")))
-            elif c.get("id") == "taller" and __import__("juego.talleres", fromlist=["x"]).activo(p):
+            elif c.get("id") == "taller" and talleres.activo(p):
                 from . import menus_taller                       # el oficio de mecánico y tu taller (issue 72)
                 lista += [Opcion(tr("Abrir hoy tu taller y reparar en persona"), h(en_persona), callado=True,
                                  ayuda=tr("El turno de mecánico, con el dinero para ti. En persona se gana más que con encargado. Una vez al día.")),
@@ -1277,7 +1273,6 @@ def menu_presionar(p, l):
 
 def opciones_lugar(p, l, menu):
     """Lo que añade esto al menú de un lugar: trabajar de dependiente y, si se puede tomar, tomarlo o llevarlo."""
-    from . import dependiente
     if not isinstance(menu, Menu) or menu is p:
         return
     j = p.j
@@ -1295,6 +1290,10 @@ def opciones_lugar(p, l, menu):
         if es_tomado(p, l):
             extra.insert(0, Opcion(lambda: tr("Tu local: ") + (tr("te paga tributo") if (estado(p, l) or {}).get("modo") == "tributo" else tr("lo llevas tú")), lambda: menu_local(p, l),
                                    ayuda=tr("Lo has tomado. Aquí lo diriges, lo llevas en persona, lo defiendes y lo usas de tapadera.")))
+        elif regalado_a(p, l):                                   # se lo regalaste para su sueño: es suyo, no se toca (foro 1047)
+            if l.tipo != "negocio":                              # un negocio ya lo dice su menú (menus_lugar._negocio)
+                extra.append(Opcion(tr("Este local es de {n}: se lo regalaste para su sueño").format(n=regalado_a(p, l)),
+                                    ayuda=tr("Lo lleva a su manera y lo que da es suyo. No está en venta ni se le puede quitar.")))
         elif p.en_servidor:
             extra.append(Opcion(tr("Quedarte con el local: no se puede en un servidor"), lambda: p.app.decir(motivo_no(p, l), True), ayuda=motivo_no(p, l)))
         else:
@@ -1325,7 +1324,6 @@ def opciones_negocio(p, l, refrescar):
     """En un negocio comprado que se puede llevar en persona: llevarlo tú hoy, el género y qué vendes."""
     if p.en_servidor or clase_de(p, l) is None or mostrador_local(p, l) is None:
         return []
-    from . import talleres
     if (clase_de(p, l) or {}).get("id") == "taller" and talleres.activo(p):     # un taller comprado (issue 72, menus_taller.py)
         from . import menus_taller
         return menus_taller.opciones_pie(p, l, con_vehiculo=True)

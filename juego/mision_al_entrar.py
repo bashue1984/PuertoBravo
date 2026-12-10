@@ -9,8 +9,8 @@ Opciones, Combate y dificultad, «Al entrar en un sitio con una misión»:
   empieza sin preguntar).
 
 Hay misiones que empiezan siempre: la primera del juego (el primer tutorial) y las que los datos marcan como obligatorias
-(campo «obligatoria»). Las del buen camino ya preguntan a su manera (honrado.py). En las pruebas automáticas la misión
-empieza directa, como antes, salvo que la prueba pida lo contrario (app.mision_al_entrar_en_pruebas).
+(campo «obligatoria»). Las del buen camino ya preguntan a su manera (honrado.py). Las pruebas automáticas van como el
+jugador, con la opción de serie; la que quiera la misión directa pone la opción en «directa».
 """
 from .i18n import tr
 
@@ -18,9 +18,6 @@ MODOS = ("preguntar", "directa", "marcada")
 
 
 def modo(p):
-    app = p.app
-    if getattr(app, "pruebas", False) and not getattr(app, "mision_al_entrar_en_pruebas", False):
-        return "directa"
     m = p.cfg["mision_al_entrar"]
     return m if m in MODOS else "preguntar"
 

@@ -147,7 +147,8 @@ def test_la_secuencia_del_aviso_al_garaje_por_el_movil_guardar_mision_fallar_y_r
     p.teletransportar(l.x, l.y)
     robot.frames(3)
     if (p.mision_en_lugar("periodico") or {}).get("id") == "eo1":
-        robot.tecla(pygame.K_RETURN)                             # en la puerta, Intro la empieza
+        robot.tecla(pygame.K_RETURN)                             # en la puerta, Intro pregunta (de serie): se elige hacerla
+        _elegir(robot, "Hacer la misión")
     else:
         p.iniciar_mision(next(x for x in p.datos["misiones"] if x["id"] == "eo1"))
     _dialogos(robot)
@@ -389,8 +390,21 @@ def test_repetir_una_mision_desde_el_diario_usa_el_mismo_camino(robot):
     l = p.lugares["periodico"]
     assert p.llevarte_a(l.mapa, l.x, l.y) is v
     assert p.j.veh is None and v.dist(l.x, l.y) < 60 and p.es_mio(v) and _total(p) == 1
-    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "juego", "menus_juego.py"), encoding="utf-8").read()
-    assert "p.llevarte_a(l.mapa, l.x, l.y)" in src
+    # y el diario del móvil va por ese camino: repetir una misión te lleva con tu vehículo al lado
+    m = next(m for m in p.datos["misiones"] if not m.get("adultos") and m.get("lugar") in p.lugares
+             and p.lugares[m["lugar"]].mapa == p.mundo.id and v.dist(p.lugares[m["lugar"]].x, p.lugares[m["lugar"]].y) > 300)
+    destino = p.lugares[m["lugar"]]
+    p.completadas.append(m["id"])
+    robot.tecla(pygame.K_m)
+    for empieza in ("Diario: lo que ha pasado", m["titulo"], "Sí, repetirla"):
+        menu = robot.app.pila[-1]
+        assert isinstance(menu, Menu), menu
+        menu.i = next(k for k, o in enumerate(menu.opciones) if o.texto.startswith(empieza))
+        robot.tecla(pygame.K_RETURN)
+    robot.saltar_dialogos()                                   # la presentación de la misión
+    assert robot.app.pila[-1] is p and p.mision is not None and p.mision["def"]["id"] == m["id"]
+    assert v.dist(destino.x, destino.y) < 60 and p.es_mio(v) and _total(p) == 1
+    p.abandonar_mision()
 
 
 # ====================================================================== B. la O en las persecuciones
@@ -815,7 +829,7 @@ def test_al_empezar_una_persecucion_se_explica_que_hace_falta_y_como_seguirle(ro
 
 def test_la_ayuda_en_las_persecuciones_viene_puesta_y_cambia_los_numeros(robot, datos_de_serie):
     from juego import config
-    assert config.POR_DEFECTO["ayuda_persecucion"] is True if hasattr(config, "POR_DEFECTO") else robot.app.cfg["ayuda_persecucion"] is True
+    assert config.POR_DEFECTO["ayuda_persecucion"] is True
     p, ms, vo = _persecucion(robot, dificultad="normal")
     base = ms["vel_huida"]
     x, y = p.pos()

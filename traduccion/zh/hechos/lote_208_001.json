@@ -1,0 +1,22 @@
+{
+ "Daño que reciben, por ciento del arma": "他们受到的伤害，占武器伤害的百分比",
+ "Los tuyos reciben en los tiroteos: noqueados y bajas": "你的人在枪战中也会中弹：被打倒和伤亡",
+ "Probabilidad de que un enemigo apunte a uno de los tuyos": "敌人瞄准你的人的概率",
+ "Salud con la que se levantan, por ciento": "他们站起来时的生命值，百分比",
+ "Salud por debajo de la que se dice que está herido, por ciento": "生命值低于多少时提示受伤，百分比",
+ "Segundos en el suelo, noqueado": "被打倒后躺在地上的秒数",
+ "Y de más si está más cerca del enemigo que tú": "如果他们比你离敌人更近，再加上多少",
+ "Con el botiquín, {n} se pone en pie y vuelve a la pelea.": "用了急救包，{n} 站了起来，重新投入战斗。",
+ "Han rematado a {n} en el suelo. Es una baja de los tuyos.": "{n} 倒在地上时被补了枪。你失去了一个自己人。",
+ "Los tuyos reciben en los tiroteos": "你的人在枪战中也会中弹",
+ "Tus guardaespaldas y los de tu banda también pueden recibir disparos de los enemigos: a veces van a por ellos en lugar de a por ti, más si están más cerca. Pierden salud y, sin salud, caen noqueados un rato; se levantan solos con poca salud, o al momento si les curas con un botiquín. Con noqueados, que es lo de serie, nunca mueren por esto; con realista, si les vuelven a dar en el suelo, mueren y es una baja de tu banda; con no, como antes: los enemigos solo te disparan a ti.": "你的保镖和帮派成员也可能被敌人击中：敌人有时会朝他们开枪而不是朝你，他们离得更近时更常发生。他们会失去生命值，生命值耗尽时会被打倒一段时间；之后会自己带着少量生命值站起来，或者你用急救包给他们治疗，他们就会马上站起来。选择“被打倒”（默认）时，他们绝不会因此死亡；选择“写实”时，如果他们倒地后再次中弹，就会死亡，你的帮派会少一个人；选择“否”时，和以前一样：敌人只朝你开枪。",
+ "noqueados": "被打倒",
+ "{n} se levanta del suelo, con dolor, y vuelve contigo.": "{n} 忍着痛从地上站起来，回到你身边。",
+ "{n} se lleva un tiro y aguanta como puede.": "{n} 中了一枪，尽力撑着。",
+ "¡Le han dado a {n}! Le cuesta seguir en pie.": "{n} 中弹了！快站不住了。",
+ "¡{n} cae! Se queda en el suelo, fuera de combate. Se levantará en un rato, o antes con un botiquín.": "{n} 倒下了！躺在地上，失去战斗能力。过一会儿会站起来，用急救包可以更快。",
+ "Este local es de {n}: se lo regalaste para su sueño": "这个地方属于 {n}：你为了实现其梦想把它送给了对方",
+ "Lo lleva a su manera y lo que da es suyo. No está en venta ni se le puede quitar.": "对方按自己的方式经营，收入归对方所有。不出售，也没人能夺走。",
+ "Este negocio es de {n}: se lo regalaste para su sueño. No está en venta": "这家生意属于 {n}：你为了实现其梦想把它送给了对方。不出售",
+ "Lo lleva a su manera y lo que da es suyo, no tuyo. Puedes entrar como cliente.": "对方按自己的方式经营，收入归对方所有，不归你。你可以作为顾客进去。"
+}
