@@ -69,7 +69,7 @@ class Online:
         """Arranca el servidor en este ordenador y entra en él como un jugador más."""
         if self.online_activo():
             return False, tr("Ya tienes una conexión abierta.")
-        puerto = puerto or self.cfg["red_puerto"]
+        puerto = self.cfg["red_puerto"] if puerto is None else puerto
         srv = red.Servidor(puerto, clave)
         try:
             srv.iniciar()

@@ -175,15 +175,25 @@ def test_de_pasajero_media_hora_sin_atascos_eternos(robot):
     random.seed(5)
     p = robot.nueva_partida()
     v = _en_su_coche(robot, p)
+    # Se mide el tráfico: los disparos siguen haciendo daño y el chófer reacciona,
+    # pero no terminan esta prueba matando al pasajero o destruyendo su coche.
+    p.j.salud = p.j.salud_max = 1_000_000.0
+    v.salud = v.salud_max = 1_000_000.0
+    # La cita sigue existiendo para el chófer, fuera de esta ronda de conducción.
+    q = encuentros.quedadas(p)[0]
+    q["min"] = encuentros.ahora(p) + 1800 * p.ritmo_reloj() + 2 * encuentros.AJ.entero("espera_minutos") + 1
     lugares = [l for l in p.mundo.lugares.values() if l.mapa == p.mundo.id]
     limite = atascos.umbral(p.cfg)
     parado = peor = peor_trafico = 0.0
     viajes = 0
-    for _ in range(int(1800 / 0.1)):
+    fin = p.t + 1800
+    for _ in range(36_002):                             # actualizar limita cada paso a 0,05 s
+        if p.t >= fin:
+            break
         antes = p.t
         robot.frames(1, dt=0.1)
-        if p.j.veh is not v:
-            break
+        assert p.j.veh is v, ("ha salido del coche", p.t, robot.dicho())
+        assert robot.app.pila[-1] is p, ("pantalla que pausa el viaje", p.t, robot.dicho())
         if not p.gps or getattr(p, "_piloto_parado", False):     # ha llegado: a otro sitio
             p._piloto_parado = False
             viajes += 1
@@ -193,6 +203,7 @@ def test_de_pasajero_media_hora_sin_atascos_eternos(robot):
         parado = parado + (p.t - antes) if abs(v.vel) < 0.5 else 0.0
         peor = max(peor, parado)
         peor_trafico = max([peor_trafico] + [o.t_parado for o in p.vehiculos if o.ia == "trafico"])
+    assert p.t >= fin, ("no avanzaron los 30 minutos", p.t, fin)
     assert viajes >= 3
     assert peor < 30, peor                                       # antes, más de 40 segundos parados en un mismo cruce, una y otra vez
     assert peor_trafico < limite + 15, peor_trafico

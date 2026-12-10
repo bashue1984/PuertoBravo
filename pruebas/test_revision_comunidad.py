@@ -1,5 +1,6 @@
 """La revisión local no ocupa una versión oficial ni busca una etiqueta inventada."""
 from juego import VERSION, VERSION_BASE, actualizador as A, fuentes_oficiales as F
+from pruebas.test_actualizador import _edicion_oficial  # noqa: F401
 from pruebas.test_fuentes_oficiales import instalacion, servidor
 
 

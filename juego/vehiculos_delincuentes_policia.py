@@ -89,8 +89,8 @@ def nivel(p, v):
     return nivel_por_puntos((getattr(v, "delitos_vehiculo", {}) or {}).get("puntos", 0))
 
 
-def registrar(p, v, victima, autor=None):
-    if not A.local(p) or v is p.j.veh or not isinstance(v, Vehiculo):
+def registrar(p, v, victima, autor=None, *, tipo="atropello"):
+    if not A.local(p) or (v is p.j.veh and not V.chofer_npc(p, v)) or not isinstance(v, Vehiculo):
         return False
     d = V.identidad(p, v)
     indice = int(_numero(d.get("impactos", 0)))
@@ -120,9 +120,12 @@ def registrar(p, v, victima, autor=None):
     d["delitos"] = min(1000000000, int(_numero(d.get("delitos", 0))) + 1)
     d["denunciado"] = True
     if isinstance(autor, Persona):
-        J.registrar(p, autor, victima, puntos=puntos, tipo="atropello", testigo=True, evento=evento)
+        J.registrar(p, autor, victima, puntos=puntos, tipo=tipo, testigo=True, evento=evento)
     if nivel(p, v) > antes:
-        p.decir(tr("{vehiculo}: nivel de búsqueda {nivel} por un atropello denunciado.").format(vehiculo=v.nombre, nivel=nivel(p, v)))
+        if tipo == "atropello":
+            p.decir(tr("{vehiculo}: nivel de búsqueda {nivel} por un atropello denunciado.").format(vehiculo=v.nombre, nivel=nivel(p, v)))
+        else:
+            p.decir(v.nombre + ":" + J.descripcion(p, v))
     return True
 
 

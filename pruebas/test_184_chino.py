@@ -81,8 +81,15 @@ def _comprobar_manual_comunidad(ingles, chino, contrato):
     manual = contrato["manual"]
     aviso = manual["aviso_chino_exacto"]
     assert chino.count(aviso) == 1
+    base_china = chino.replace(aviso, "", 1)
+    parrafos = manual["parrafos_chinos_comunidad_exactos"]
+    assert parrafos and len(parrafos) == len(set(parrafos))
+    for parrafo in parrafos:
+        assert parrafo.startswith("<p>") and parrafo.endswith("</p>")
+        assert base_china.count(parrafo) == 1
+        base_china = base_china.replace(parrafo, "", 1)
     base = _Documento()
-    base.feed(GENERADOS.sub("", chino.replace(aviso, "", 1)))
+    base.feed(GENERADOS.sub("", base_china))
     assert len(base.etiquetas) == manual["cantidad_etiquetas_oficial"]
     assert _firma_json(base.etiquetas) == manual["firma_etiquetas_oficial"]
     comunidad = _Documento()

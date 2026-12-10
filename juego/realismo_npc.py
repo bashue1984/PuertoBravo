@@ -90,7 +90,7 @@ def lesionar(p, q, ident, responsable=False, autor=None):
 def impacto(p, q, v, vel=None, responsable=False):
     """True sustituye el daño de atropello antiguo; False conserva ese camino."""
     from . import vehiculos_delincuentes as VD
-    if not local(p) or not p.cfg["atropellos_realistas"] and not VD.activo(p):
+    if not local(p) or not p.cfg["atropellos_realistas"] and not VD.activo(p) and not VD.chofer_npc(p, v):
         return False
     if not _valido(p, q) or v.muerto:
         return True
@@ -102,7 +102,8 @@ def impacto(p, q, v, vel=None, responsable=False):
     if any(q in getattr(o, "pasajeros", []) for o in p.vehiculos if not o.muerto):
         return True
     velocidad = abs(_numero(v.vel if vel is None else vel))
-    if velocidad < VC.AJ("vel_minima"):
+    minima = VC.AJ("vel_minima") if p.cfg["atropellos_realistas"] or VD.activo(p) else 3.
+    if velocidad < minima:
         return True
     c = VC.clase_de(v.modelo)
     autor = VD.conductor(p, v)

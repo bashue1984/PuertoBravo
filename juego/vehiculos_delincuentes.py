@@ -39,6 +39,25 @@ def elegible(p, v):
                  p.mundo.superficie(v.x, v.y) in ("calzada", "cruce", "asfalto", "acera")))
 
 
+def chofer_npc(p, v):
+    """Solo el vehículo ocupado que realmente lleva un chófer; no el piloto del jugador."""
+    return bool(local(p) and v is p.j.veh and getattr(p, "chofer", None) and p.chofer_conduce())
+
+
+def dano_del_chofer(p, v, otro, dano, patrulla):
+    """Conserva el daño físico y registra la colisión a cargo de quien conduce."""
+    pasajero = chofer_npc(p, v)
+    if not pasajero:
+        p.danar_vehiculo(otro, dano)
+        return False
+    antes = otro.salud
+    autor = conductor(p, v)
+    p.danar_vehiculo(otro, dano, responsable=False, autor=autor)
+    if patrulla:
+        impacto(p, v, otro, antes, autor, tipo="choque")
+    return True
+
+
 def conductor(p, v):
     """La tripulación real nativa pone al conductor primero; ocupado no crea persona."""
     pasajeros = [q for q in getattr(v, "pasajeros", ()) if isinstance(q, Persona)]
@@ -72,9 +91,9 @@ def protegido(p, v, q):
             or isinstance(q, Persona) and (q.tipo in ("aliado", "perro", "familiar") or p._va_contigo(q)))
 
 
-def impacto(p, v, q, antes, autor=None):
+def impacto(p, v, q, antes, autor=None, *, tipo="atropello"):
     """Sólo un contacto que quitó salud registra un hecho, nunca una intención."""
-    if (not local(p) or not RV.actor(p, v) or v is p.j.veh or antes <= q.salud
+    if (not local(p) or not RV.actor(p, v) or (v is p.j.veh and not chofer_npc(p, v)) or antes <= q.salud
             or protegido(p, v, q)):
         return False
     from .equipo_especial import fuente_id
@@ -83,13 +102,13 @@ def impacto(p, v, q, antes, autor=None):
     d["impactos"] += 1
     d["muertes"] += int(bool(getattr(q, "muerto", False)) or q.salud <= 0)
     d["conductor_id"] = fuente_id(autor) if isinstance(autor, Persona) else None
-    d["conductor_nombre"] = autor.nombre if isinstance(autor, Persona) else ""
-    d["sin_conductor"] = autor is None and not v.ocupado
+    d["conductor_nombre"] = autor.nombre if isinstance(autor, Persona) else str(p.chofer.get("nombre", "")) if chofer_npc(p, v) else ""
+    d["sin_conductor"] = autor is None and not v.ocupado and not chofer_npc(p, v)
     d["ultimo"] = {"victima_id": fuente_id(q) if isinstance(q, Persona) else str(getattr(q, "id", "jugador")),
                    "tipo": getattr(q, "tipo", "vehiculo"), "x": q.x, "y": q.y,
                    "z": A.posicion(p, q)[2], "tiempo": p.t, "mapa": p.mundo.id}
     from . import vehiculos_delincuentes_policia as P
-    P.registrar(p, v, q, autor)
+    P.registrar(p, v, q, autor, tipo=tipo)
     return True
 
 

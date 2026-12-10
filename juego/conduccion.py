@@ -1358,7 +1358,9 @@ class Conduccion:
                 self.son("choque" if imp > 8 else "choque_leve", xy=(o.x, o.y), ref=10, vol=0.5 + 0.5 * fg, tono=0.8 + 0.2 * fg)
                 self.app.vibrar(min(1.0, imp / 14.0), 0.5, 300)
                 self.danar_vehiculo(v, imp * (0.4 if o.tag == "objetivo" else 0.6) * (1 - 0.03 * self.nivel("conduccion")) * (1 - self.sis.habilidades.extra("choques")) * fg)
-                self.danar_vehiculo(o, imp * (2.2 if o.tag == "objetivo" and not getattr(o, "no_embestir", False) else 1.4))
+                # La patrulla frenará al 60 % tras el golpe; se conserva el mismo criterio de culpa.
+                culpa_patrulla = o.ia == "policia" and (delante > 0.3 or o.vel * 0.6 < 0.5)
+                pasajero = VD.dano_del_chofer(self, v, o, imp * (2.2 if o.tag == "objetivo" and not getattr(o, "no_embestir", False) else 1.4), culpa_patrulla)
                 if self.mt_caida(v, imp):                        # en moto, sales despedid[o|a] (motos.py)
                     pass
                 elif imp > 14:
@@ -1371,7 +1373,7 @@ class Conduccion:
                     o.vel = max(o.vel, min(o.vel + imp * 0.4, 30)) if o.ia == "huida" else o.vel * 0.6
                 if o.ia == "trafico":
                     self.son(o.modelo.get("claxon", "claxon"), xy=(o.x, o.y))
-                if o.ia == "policia" and (delante > 0.3 or o.vel < 0.5):       # si es la patrulla la que te da por detrás, no es culpa tuya
+                if o.ia == "policia" and (delante > 0.3 or o.vel < 0.5) and not pasajero:  # quien conduce responde del golpe
                     self.delito(1, tr("chocar contra un coche patrulla"), siempre=True)
                 return
         if abs(v.vel) > 3:
@@ -1379,8 +1381,12 @@ class Conduccion:
                 if (not p.muerto and p.tipo not in ("aliado", "perro") and abs(p.x - v.x) < 3 and abs(p.y - v.y) < 3
                         and p.dist(v.x, v.y) < 2.3 and abs(posicion(self, v)[2] - posicion(self, p)[2]) <= 2.5):
                     self.son("golpe", xy=(p.x, p.y))
-                    if not realismo_npc.impacto(self, p, v, responsable=True):
-                        self.danar_persona(p, abs(v.vel) * 8, atropello=True)
+                    pasajero = VD.chofer_npc(self, v)
+                    if not realismo_npc.impacto(self, p, v, responsable=not pasajero):
+                        if pasajero:
+                            self.herir_por_otro(p, abs(v.vel) * 8, VD.conductor(self, v))
+                        else:
+                            self.danar_persona(p, abs(v.vel) * 8, atropello=True)
                     v.vel *= 0.8
 
     # ------------------------------------------------- vehículos del mundo
