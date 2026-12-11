@@ -1,5 +1,6 @@
 """Bounded release manifests use only our public path and never forward credentials."""
 import hashlib
+import http.client
 import io
 import json
 import urllib.error
@@ -220,3 +221,25 @@ def test_non_redirect_http_failure_keeps_the_existing_sanitized_error():
         Github(TOKEN, Opener(error)).public_bytes(PUBLIC)
     assert caught.value.status == 403
     assert str(caught.value) == "GitHub request failed with HTTP status 403"
+
+
+@pytest.mark.parametrize("method", ["download_bytes", "public_bytes", "download_hash"])
+def test_protocol_body_failures_are_sanitized_and_close_the_response(method):
+    secret = "not-a-real-token; https://cdn.invalid/file?signature=private"
+    class BrokenResponse(Response):
+        def read(self, amount=-1):
+            raise http.client.IncompleteRead(secret.encode(), 100)
+    response = BrokenResponse(b"")
+    client = Github(TOKEN, Opener(response))
+    argument = PUBLIC if method == "public_bytes" else 123
+    kwargs = {"expected_bytes": 10} if method == "download_hash" else {"max_bytes": 256}
+    with pytest.raises(RuntimeError, match="^GitHub transport failed$") as caught:
+        getattr(client, method)(argument, **kwargs)
+    assert secret not in str(caught.value) and response.closed
+
+
+def test_protocol_open_failure_is_sanitized_without_response_contents():
+    opener = Opener(http.client.BadStatusLine("sensitive signed redirect query"))
+    with pytest.raises(RuntimeError, match="^GitHub transport failed$") as caught:
+        Github(TOKEN, opener).public_bytes(PUBLIC)
+    assert "sensitive" not in str(caught.value)

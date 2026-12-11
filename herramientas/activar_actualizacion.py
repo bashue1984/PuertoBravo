@@ -14,6 +14,9 @@ from juego import actualizador as A, edicion_comunidad as E
 SOURCE = "130b5efd5367d8c4431376222f36d197ed08c8da"
 RUN = "48755669371"
 REPOSITORY_ID = "1473257834"
+PUBLIC_ATTEMPTS = 16
+PUBLIC_RETRY_SECONDS = 2
+PUBLIC_WINDOW_SECONDS = 30
 BRANCH = "release/activate-1.8.5.2"
 MARKER = "[activate-updater-1.8.5.2]"
 STABLE_ID = "469026240"
@@ -40,9 +43,27 @@ class StatusUpdateFailed(RuntimeError):
 
 
 class TransitionFailed(RuntimeError):
-    def __init__(self, restored):
+    def __init__(self, restored, transition=None, rollback=None):
         self.restored = restored
+        self.transition = transition or {}
+        self.rollback = rollback or {}
         super().__init__("Stable transition failed; rollback verified: " + str(restored))
+
+
+class PublicVerificationFailed(ValueError):
+    def __init__(self, details):
+        self.details = details
+        super().__init__("The public stable download does not match the verified manifest")
+
+
+def safe_error(error):
+    details = {"error_type": re.sub(r"[^A-Za-z0-9_]", "", type(error).__name__)[:64] or "Error"}
+    status = getattr(error, "status", None)
+    if type(status) is int and 100 <= status <= 599:
+        details["http_status"] = status
+    if isinstance(error, PublicVerificationFailed):
+        details.update(error.details)
+    return details
 
 
 def configuration(data):
@@ -160,17 +181,30 @@ def ensure_asset(api, release_id, directory, name, raw):
     return asset
 
 
-def public_verified(api, name, raw, attempts=3):
+def public_verified(api, name, raw, attempts=PUBLIC_ATTEMPTS):
     url = E.BASE_URL + name
+    observed = {}
+    last_error = {}
+    deadline = time.monotonic() + PUBLIC_WINDOW_SECONDS
+    used = 0
     for attempt in range(attempts):
+        if attempt and time.monotonic() >= deadline:
+            break
+        used += 1
         try:
-            if api.public_bytes(url, max_bytes=A.MAX_MANIFIESTO) == raw:
+            received = api.public_bytes(url, max_bytes=A.MAX_MANIFIESTO)
+            observed = {"observed_sha256": V.sha(received), "observed_bytes": len(received)}
+            last_error = {}
+            if received == raw:
                 return
-        except (OSError, RuntimeError, ValueError):
-            pass
-        if attempt + 1 < attempts:
-            time.sleep(2)
-    raise ValueError("The public stable download does not match the verified manifest")
+        except (OSError, RuntimeError, ValueError) as error:
+            last_error = safe_error(error)
+        remaining = deadline - time.monotonic()
+        if attempt + 1 < attempts and remaining > 0:
+            time.sleep(min(PUBLIC_RETRY_SECONDS, remaining))
+    raise PublicVerificationFailed(dict(expected_sha256=V.sha(raw), attempts=used,
+                                        retry_window_seconds=PUBLIC_WINDOW_SECONDS,
+                                        **observed, last_error=last_error))
 
 
 def snapshot(assets):
@@ -188,29 +222,41 @@ def rename(api, asset_id, name):
     return api.json("PATCH", PREFIX + "/releases/assets/" + str(asset_id), {"name": name})
 
 
-def restore(api, old, pending_name, new_id, before):
+def restore(api, old, pending_name, new_id, before, diagnostic=None):
+    diagnostic = {} if diagnostic is None else diagnostic
+    phase = "inspect-current"
     try:
         current = P.remote_assets(api, STABLE_ID)
         version = current.get("version.json")
         if version is not None and version["id"] != OLD_ID:
             if version["id"] != new_id or pending_name in current:
-                return False
+                raise ValueError("Unexpected current or pending identity during rollback")
+            phase = "stage-new-name"
             rename(api, new_id, pending_name)
+        phase = "inspect-predecessor"
         current = P.remote_assets(api, STABLE_ID)
         old_asset = current.get("version.json") or current.get(BACKUP)
         if old_asset is None or old_asset["id"] != OLD_ID:
-            return False
+            raise ValueError("The original predecessor is unavailable during rollback")
+        phase = "verify-predecessor-api"
         verify_old(read_asset(api, old_asset, old))
         if old_asset["name"] != "version.json":
+            phase = "restore-old-name"
             rename(api, OLD_ID, "version.json")
+        phase = "verify-restored-identities"
         current = P.remote_assets(api, STABLE_ID)
         if current.get("version.json", {}).get("id") != OLD_ID:
-            return False
+            raise ValueError("The restored predecessor has an unexpected identity")
+        phase = "verify-restored-api"
         verify_old(read_asset(api, current["version.json"], old))
+        phase = "verify-restored-public"
         public_verified(api, "version.json", old)
+        phase = "verify-protected-assets"
         unchanged(api, before, {"version.json", BACKUP, pending_name})
+        diagnostic.update(phase="complete")
         return True
-    except ERRORS:
+    except ERRORS as error:
+        diagnostic.update(phase=phase, **safe_error(error))
         return False
 
 
@@ -251,20 +297,31 @@ def switch_stable(api, directory, raw):
         raise ValueError("Stable manifest changed before transition")
     if fresh.get(pending_name, {}).get("id") != staged["id"]:
         raise ValueError("Staged manifest changed before transition")
+    phase = "rename-old"
     try:
         if current is not None:
             rename(api, OLD_ID, BACKUP)
+        phase = "rename-new"
         rename(api, staged["id"], "version.json")
+        phase = "verify-renamed-identities"
         after = P.remote_assets(api, STABLE_ID)
         if after.get("version.json", {}).get("id") != staged["id"] or after.get(BACKUP, {}).get("id") != OLD_ID:
             raise ValueError("Manifest rename did not complete")
+        phase = "verify-new-api"
         read_asset(api, after["version.json"], raw)
+        phase = "verify-backup-api"
         verify_old(read_asset(api, after[BACKUP], old))
+        phase = "verify-new-public"
         public_verified(api, "version.json", raw)
+        phase = "verify-backup-public"
         public_verified(api, BACKUP, old)
+        phase = "verify-protected-assets"
         unchanged(api, before, {"version.json", BACKUP, pending_name})
-    except ERRORS:
-        raise TransitionFailed(restore(api, old, pending_name, staged["id"], before)) from None
+    except ERRORS as error:
+        transition = dict(phase=phase, **safe_error(error))
+        rollback = {}
+        restored = restore(api, old, pending_name, staged["id"], before, rollback)
+        raise TransitionFailed(restored, transition, rollback) from None
     return {"stable_asset_id": staged["id"], "backup_asset_id": OLD_ID, "resumed": False}
 
 
@@ -321,6 +378,19 @@ def activate(api, cfg, directory):
                 automatic_updates=True, previous_manifest_sha256=OLD_HASH)
 
 
+def result_receipt(result):
+    """Persist only public identities and bounded diagnostics, including failures."""
+    result = {"version": P.VERSION, "source_sha": SOURCE, "manual_run": RUN, **result}
+    try:
+        path = Path(os.environ["RUNNER_TEMP"]) / "release-activation-result.json"
+        path.write_bytes(V.json_bytes(result))
+    except (OSError, KeyError):
+        print(json.dumps({"receipt_written": False, "automatic_updates": result.get("automatic_updates")}),
+              file=sys.stderr)
+        return False
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("plan", "activate"))
@@ -340,19 +410,27 @@ def main():
                             "manual_run": RUN})
         else:
             result = activate(api, cfg, args.directory)
-            receipt = Path(os.environ["RUNNER_TEMP"]) / "release-activation-result.json"
-            receipt.write_bytes(V.json_bytes(result))
+            saved = result_receipt(result)
             print(json.dumps(result, indent=2))
+            if not saved:
+                return 1
         return 0
     except TransitionFailed as error:
-        print(json.dumps({"automatic_updates": False if error.restored else None,
-                          "rollback_verified": error.restored}), file=sys.stderr)
+        result = {"automatic_updates": False if error.restored else None,
+                  "rollback_verified": error.restored, "transition": error.transition, "rollback": error.rollback}
+        result_receipt(result)
+        print(json.dumps(result), file=sys.stderr)
         return 1
-    except StatusUpdateFailed:
-        print(json.dumps({"automatic_updates": True, "release_status_verified": False}), file=sys.stderr)
+    except StatusUpdateFailed as error:
+        result = {"automatic_updates": True, "release_status_verified": False,
+                  "phase": "update-release-status", **safe_error(error)}
+        result_receipt(result)
+        print(json.dumps(result), file=sys.stderr)
         return 1
-    except ERRORS:
-        print("Automatic-update activation stopped. Inspect verified channel state before retrying.", file=sys.stderr)
+    except ERRORS as error:
+        result = {"automatic_updates": None, "phase": "activation-preflight-or-verification", **safe_error(error)}
+        result_receipt(result)
+        print(json.dumps(result), file=sys.stderr)
         return 1
 
 
