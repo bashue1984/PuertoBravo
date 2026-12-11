@@ -260,3 +260,29 @@ def test_el_cargador_nativo_encuentra_el_ingles_de_todas_las_actividades(monkeyp
             assert traducidas[actividad[clave]] == actividad[clave + "_en"]
     texto = catalogo[0]["nombre"]
     assert texto not in i18n._textos_de_mods("en", {texto: "Existing catalogue entry"})
+
+
+@pytest.mark.parametrize("dia", [6, 7, 13, 14])
+@pytest.mark.parametrize("edad,actividad", [(8, "colegio"), (14, "instituto"),
+                                           (8, "faltar_clase"), (14, "nota_clase")])
+def test_no_hay_clases_ausencias_ni_notas_en_fin_de_semana(reglas, dia, edad, actividad):
+    datos = {"vales": 7, "asistencias": 2, "faltas": 1}
+    antes = copy.deepcopy(datos)
+    resultado = reglas.realizar(datos, edad, actividad, dia)
+    assert not resultado["ok"] and resultado["motivo"] == "no_lectivo"
+    assert resultado["minutos"] == 0 and resultado["habilidades"] == {}
+    assert datos == antes
+
+
+@pytest.mark.parametrize("dia", [6, 7])
+@pytest.mark.parametrize("edad,actividad", [(1, "guarderia"), (4, "preescolar"),
+                                           (8, "deberes"), (8, "alimentacion"), (8, "descanso")])
+def test_el_fin_de_semana_conserva_cuidados_preescolares_y_deberes(reglas, dia, edad, actividad):
+    assert reglas.realizar({}, edad, actividad, dia)["ok"]
+
+
+@pytest.mark.parametrize("dia", [1, 5, 8])
+def test_el_colegio_sigue_disponible_los_dias_lectivos(reglas, dia):
+    datos = {}
+    assert reglas.realizar(datos, 8, "colegio", dia)["ok"]
+    assert datos["asistencias"] == 1 and datos["asistencia_ultimo_dia"] == dia

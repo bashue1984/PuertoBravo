@@ -1,4 +1,5 @@
 """La infancia guiada, su calendario y la entrada en la historia adulta."""
+import copy
 import math
 
 from . import ciclo_vida as C
@@ -61,7 +62,7 @@ class Infancia(Subsistema):
         hogar = p.lugares.get("casa_abuela")
         if hogar is None:
             return False
-        self.j.infancia.datos = dict(v=1, fase="infancia", hogar=hogar.id, guardian="Encarna",
+        self.j.infancia.datos = dict(v=1, fase="infancia", hogar=hogar.id, guardian="",
                                     nacimiento_dia=p.dia, dia_ultimo=p.dia, dias_cuidados=0,
                                     asistencias=0, tareas=0, faltas=0, avisos=0,
                                     vales=0, amistad=0, voz_futura_avisada=False)
@@ -151,11 +152,12 @@ class Infancia(Subsistema):
 
     def _avanzar_reloj(self, minutos, *, rutina=False, condena=False, avance=None):
         p = self.p
+        jugador = self.j
         restante = _numero(minutos)
         transcurrido = 0.0
         if restante > 0:
             F.actualizar(self)
-        while restante > 0 and self._vigente() and not self._muerto():
+        while restante > 0 and self._vigente() and self.j is jugador and not self._muerto():
             if not condena and self.datos.get("fase") != "infancia":
                 break
             tramo = min(restante, max(0.0, 1440.0 - p.reloj))
@@ -285,17 +287,31 @@ class Infancia(Subsistema):
         if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
                 or self.datos.get("fase") != "infancia"):
             return _rechazo("fase")
-        resultado = self.reglas.realizar(self.datos, self.edad, actividad, self.p.dia, acierto=acierto)
+        jugador, datos, cuerpo = self.j, self.datos, C.cuerpo(self.p)
+        propuesta = copy.deepcopy(datos)
+        resultado = self.reglas.realizar(propuesta, self.edad, actividad, self.p.dia, acierto=acierto)
         if not resultado["ok"]:
             return resultado
+        # Solo se confirman los campos modificados por las reglas. El reloj puede
+        # cambiar de tutor, recoger pertenencias o alcanzar la vida adulta.
+        cambios = {clave: valor for clave, valor in propuesta.items()
+                   if clave not in datos or datos[clave] != valor}
+        transcurrido = self._avanzar_reloj(resultado["minutos"])
+        if (not self._vigente() or self.j is not jugador or self.datos is not datos
+                or C.cuerpo(self.p) is not cuerpo or cuerpo.get("muerto")
+                or not self.activa()
+                or not math.isclose(transcurrido, resultado["minutos"], rel_tol=0.0, abs_tol=1e-9)):
+            incompleta = _rechazo("interrumpida")
+            incompleta["minutos"] = transcurrido
+            return incompleta
+        datos.update(cambios)
         for habilidad, puntos in resultado["habilidades"].items():
             if habilidad in HAB_NOMBRE:
-                self.j.hab[habilidad] = min(6000.0, max(0.0, _numero(self.j.hab.get(habilidad))) + puntos)
+                jugador.hab[habilidad] = min(6000.0, max(0.0, _numero(jugador.hab.get(habilidad))) + puntos)
         if resultado["cuidado"] == "alimentacion":
-            self.j.hambre = self.j.sed = 0.0
+            jugador.hambre = jugador.sed = 0.0
         elif resultado["cuidado"] == "descanso":
-            self.j.sueno = 0.0
-        self.avanzar(resultado["minutos"])
+            jugador.sueno = 0.0
         return resultado
 
     def _finalizar_condena(self, avance):

@@ -87,6 +87,10 @@ class Reglas:
             return _resultado(motivo="dia_anterior")
         if not isinstance(acierto, bool):
             return _resultado(motivo="acierto")
+        # Día 1 es lunes, como en el calendario nativo. Guardería y preescolar
+        # siguen disponibles con cuidados durante el fin de semana.
+        if edad >= 6 and a.get("tipo") in ("escuela", "ausencia", "nota") and (dia - 1) % 7 >= 5:
+            return _resultado(motivo="no_lectivo")
         if a.get("salida") and datos.get("sin_salidas_dia") == dia:
             return _resultado(motivo="sin_salidas")
         resultado = _resultado(ok=True)
