@@ -16,7 +16,8 @@ def elegir(app):
 
 def vigente(s, menu=None):
     return (s.p.app.partida is s.p and s.activa()
-            and (menu is None or bool(s.p.app.pila and s.p.app.pila[-1] is menu)))
+            and (menu is None or (getattr(menu, "_infancia_jugador", s.j) is s.j
+                                  and bool(s.p.app.pila and s.p.app.pila[-1] is menu))))
 
 
 def resultado(s, r):
@@ -80,13 +81,15 @@ def actividad(s, ficha, menu):
                 [Opcion(t, lambda n=n: responder(n),
                         ayuda=tr("Intro o Espacio para elegir. Una respuesta incorrecta cuenta como práctica."))
                  for n, t in enumerate(respuestas)])
+    reto._infancia_jugador = s.j
     s.p.app.abrir(reto)
 
 
 def abrir(s):
     if not vigente(s):
         return False
-    if any(isinstance(m, MenuInfancia) and m.s is s for m in s.p.app.pila):
+    if any(isinstance(m, MenuInfancia) and m.s is s and m._infancia_jugador is s.j
+           for m in s.p.app.pila):
         return True
     s.p.app.abrir(MenuInfancia(s))
     return True
@@ -95,6 +98,7 @@ def abrir(s):
 class MenuInfancia(Menu):
     def __init__(self, s):
         self.s = s
+        self._infancia_jugador = s.j
         super().__init__(s.p.app, self.titulo_infancia, self.elecciones, escapable=False,
                          intro=tr("Tu familia te cuida. Las voces grabadas representan cómo sonará tu personaje de adulto, no su edad actual. "
                                   "Las flechas recorren las actividades; Intro o Espacio elige y F1 explica cada opción."))
@@ -208,6 +212,7 @@ class MenuInfancia(Menu):
         m = Menu(self.app, tr("Al terminar la escuela te acusan de un robo que no cometiste. "
                              "Tras tres años en prisión vuelves a Puerto Bravo. La inmortalidad conserva tu edad biológica."),
                  [Opcion(tr("Continuar"), continuar, ayuda=tr("Empieza la historia conocida junto al bar de Encarna."))])
+        m._infancia_jugador = self._infancia_jugador
         self.app.abrir(m)
 
     def guardar(self):
@@ -229,4 +234,5 @@ class MenuInfancia(Menu):
         m = Menu(self.app, tr("¿Salir al menú principal? Se perderá lo que no hayas guardado"),
                  [Opcion(tr("No, seguir jugando"), lambda: self.app.cerrar(m)),
                   Opcion(tr("Sí, salir"), confirmar)])
+        m._infancia_jugador = self._infancia_jugador
         self.app.abrir(m)

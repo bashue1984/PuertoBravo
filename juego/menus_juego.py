@@ -314,6 +314,9 @@ def menu_armas(p, al_elegir=None):
     j = p.j
     combate_sin_armas.garantizar(j)
 
+    def vigente():
+        return app.partida is p and p.j is j and bool(app.pila and app.pila[-1] is m)
+
     def cerrar_menus():
         app.cerrar(m)
         if al_elegir is not None:
@@ -321,10 +324,13 @@ def menu_armas(p, al_elegir=None):
 
     def elegir(ident):
         if ident == "punos":
-            return lambda: combate_sin_armas.menu(p, al_elegir=cerrar_menus)
+            return lambda: combate_sin_armas.menu(p, al_elegir=cerrar_menus) if vigente() else None
         def f():
+            if not vigente():
+                return
             cerrar_menus()
-            p.elegir_arma(ident)
+            if app.partida is p and p.j is j:
+                p.elegir_arma(ident)
         return f
     ops = []
     for ident in p.orden_armas:
