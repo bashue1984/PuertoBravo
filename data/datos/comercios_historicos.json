@@ -1,0 +1,118 @@
+{
+  "comercios_historicos": [
+    {
+      "id": "lyons_alimentacion",
+      "lugar": "lyons_alimentacion",
+      "negocio": "lyons_entrada",
+      "nombre": "Alimentación de Lyons",
+      "ayuda": "Compra para llevar del salón de alimentación. Los productos quedan en tu inventario y conservan su fecha de caducidad.",
+      "modos": [
+        "llevar"
+      ],
+      "productos": [
+        "pan",
+        "croissant",
+        "queso",
+        "hist_scone",
+        "hist_tarta",
+        "agua_botella"
+      ],
+      "existencias": 24,
+      "reposicion": 24
+    },
+    {
+      "id": "lyons_wimpy",
+      "lugar": "lyons_wimpy",
+      "negocio": "lyons_entrada",
+      "nombre": "Mostrador de Wimpy",
+      "ayuda": "Elige comer al momento en el mostrador o llevarte el pedido. Esta es una recreación histórica dentro del complejo.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "hist_hamburguesa",
+        "hist_patatas_racion",
+        "hist_batido_chocolate",
+        "refresco_lata",
+        "agua_botella"
+      ],
+      "existencias": 24,
+      "reposicion": 24
+    },
+    {
+      "id": "lyons_comedor",
+      "lugar": "lyons_comedor",
+      "negocio": "lyons_entrada",
+      "nombre": "Servicio de mesa del comedor de Lyons",
+      "ayuda": "Pide un plato y lo consumes al momento en la mesa. Cada plato se paga por separado; no añade comida a tu inventario.",
+      "modos": [
+        "comer"
+      ],
+      "productos": [
+        "hist_sopa",
+        "hist_plato_comedor",
+        "hist_tarta",
+        "agua_botella"
+      ],
+      "existencias": 24,
+      "reposicion": 24
+    },
+    {
+      "id": "lyons_salon_te",
+      "lugar": "lyons_salon_te",
+      "negocio": "lyons_entrada",
+      "nombre": "Salón de té de Lyons",
+      "ayuda": "Pide té y algo de comer, aquí o para llevar. Cada unidad se paga por separado.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "hist_te_caliente",
+        "hist_scone",
+        "hist_tarta",
+        "croissant"
+      ],
+      "existencias": 24,
+      "reposicion": 24
+    },
+    {
+      "id": "freiduria_historica",
+      "lugar": "freiduria_historica",
+      "negocio": "freiduria_historica",
+      "nombre": "Mostrador de pescado y patatas",
+      "ayuda": "Compra una ración para llevar. No comes al comprar: el pedido queda en tu inventario.",
+      "modos": [
+        "llevar"
+      ],
+      "productos": [
+        "hist_pescado_patatas",
+        "hist_patatas_racion",
+        "agua_botella",
+        "refresco_lata"
+      ],
+      "existencias": 24,
+      "reposicion": 24
+    },
+    {
+      "id": "confiteria_historica",
+      "lugar": "confiteria_historica",
+      "negocio": "confiteria_historica",
+      "nombre": "Mostrador de la confitería",
+      "ayuda": "Elige bolsas de dulces para llevar. Una unidad es una bolsa; quedan en tu inventario hasta que las consumas.",
+      "modos": [
+        "llevar"
+      ],
+      "productos": [
+        "hist_caramelos_pera",
+        "hist_ruibarbo_nata",
+        "hist_bonbons",
+        "hist_toffee",
+        "chocolatina"
+      ],
+      "existencias": 24,
+      "reposicion": 24
+    }
+  ]
+}
