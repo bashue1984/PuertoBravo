@@ -53,6 +53,8 @@ class Solicitud:
     secuencia: int
     dinero: object
     encima: list
+    configuracion: dict
+    cantidad: int
 
 
 @registrar
@@ -218,7 +220,8 @@ class RepartoLeche(Subsistema):
         s = Solicitud(self.j, C.cuerpo(self.p)["id"], self.j.stats.get("generacion", 0),
                       self.p.mundo, l, self.p.app.pila[-1], permiso, self.j.reparto_leche.datos,
                       b, copy.deepcopy(b), self.p.precio_producto(d, self.p.producto(c["producto"])),
-                      int(c["salario"] * self.p.mult_trabajo("leche")), b["secuencia"], self.j.dinero, copy.deepcopy(self.j.encima))
+                      int(c["salario"] * self.p.mult_trabajo("leche")), b["secuencia"], self.j.dinero, copy.deepcopy(self.j.encima),
+                      copy.deepcopy(c), sum(x["cantidad"] for x in c["clientes"]))
         self._solicitudes[s] = False
         return s
 
@@ -228,6 +231,7 @@ class RepartoLeche(Subsistema):
                     and not self._contabilizando and s.lugar is l and s.jugador is self.j
                     and s.generacion == self.j.stats.get("generacion", 0)
                     and s.datos is self.j.reparto_leche.datos and self._libro() is s.libro
+                    and s.configuracion == self.configuracion()
                     and s.copia == s.libro and s.dinero == self.j.dinero and s.encima == self.j.encima
                     and bool(self.p.app.pila) and self.p.app.pila[-1] is s.menu)
         return (igual() and bool(s.permiso()) and igual()

@@ -431,3 +431,13 @@ def test_pedido_guardado_con_destino_malformado_se_rechaza_sin_resembrar(robot):
     antes = _cuentas(p)
     assert p.sis.reparto_leche.solicitud(l, lambda: True) is None
     assert _cuentas(p) == antes
+
+
+def test_cambio_tardio_de_cantidad_no_cobra_mas_que_la_oferta_mostrada(robot):
+    p, l = _base(robot)
+    _abrir(robot, p)
+    p.datos["reparto_leche"] = copy.deepcopy(p.datos["reparto_leche"])
+    p.datos["reparto_leche"][0]["clientes"][0]["cantidad"] = 2
+    antes = _cuentas(p)
+    elegir(robot, "Aceptar cuatro")
+    assert _cuentas(p) == antes

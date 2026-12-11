@@ -1,6 +1,7 @@
 """Temporary native English check and deliberate household-money defect."""
 from pathlib import Path
 import subprocess
+import json
 import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -10,7 +11,12 @@ lot = ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
 assert not lot.exists()
 C.write_json(lot, C.translation_pairs(ROOT))
 subprocess.run([sys.executable, "herramientas/i18n/extraer.py"], cwd=ROOT, check=True)
-subprocess.run([sys.executable, "herramientas/i18n/fusionar.py", "--instalar", "--estricto"], cwd=ROOT, check=True)
+fusion = subprocess.run([sys.executable, "herramientas/i18n/fusionar.py", "--instalar", "--estricto"], cwd=ROOT)
+if fusion.returncode:
+    origen = json.loads((ROOT / "traduccion/origen.json").read_text(encoding="utf-8"))
+    ingles = json.loads((ROOT / "traduccion/en/en.json").read_text(encoding="utf-8"))["textos"]
+    print("MISSING_ENGLISH " + json.dumps([x for x in origen if not ingles.get(x)], ensure_ascii=False), flush=True)
+    raise SystemExit(fusion.returncode)
 
 path = ROOT / "juego/reparto_leche.py"
 original = path.read_bytes()

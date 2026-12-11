@@ -139,6 +139,7 @@ class MenuReparto(Menu):
                 precio=euros(total), salario=euros(salario)), self.accion(
                     lambda l, solicitud: self.s.aceptar(l, solicitud)
                     if solicitud and solicitud.precio == precio and solicitud.salario == salario
+                    and solicitud.precio * solicitud.cantidad == total
                     else dict(ok=False, motivo="precio")), ayuda=tr(c["ayuda"])))
         if not opciones:
             opciones.append(Opcion(tr("No hay entregas pendientes en este lugar"),
