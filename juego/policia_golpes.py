@@ -254,7 +254,7 @@ class PoliciaGolpes:
         return True
 
     def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False):
-        if infancia_activa(self):
+        if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
             return
         agente = (p.tipo == "policia" and not p.muerto and dano > 0
                   and not defensa_propia.legitima(self, p)
@@ -267,7 +267,7 @@ class PoliciaGolpes:
             self.pd_escalar("atropello" if atropello else "muerto" if p.muerto else "herido")
 
     def _estallar(self, e):
-        if infancia_activa(self):
+        if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
             return
         if (not defensa_propia.uso(self, e) and not getattr(self, "_riesgo_sin_testigo", False)
                 and getattr(self, "_cm_autor_npc", None) is None

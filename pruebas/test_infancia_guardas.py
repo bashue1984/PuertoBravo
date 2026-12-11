@@ -1,9 +1,9 @@
 """La infancia y su transición no admiten acciones del mundo adulto por llamadas directas."""
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 
 import pytest
 
-from juego import combate, misiones, policia_golpes
+from juego import calle, ciclo_vida, combate, misiones, policia_golpes
 
 
 def _partida(fase):
@@ -137,3 +137,59 @@ def test_la_policia_delega_el_ataque_adulto(fase, monkeypatch):
     monkeypatch.setattr(policia_golpes.defensa_propia, "legitima", lambda *_: False)
     p.atacar()
     assert p.llamadas == ["ataque"]
+
+
+@pytest.mark.parametrize("fase", ["infancia", "transicion"])
+def test_el_dano_natural_de_npc_sigue_su_ruta_real(fase, monkeypatch):
+    p = _partida(fase)
+    q = SimpleNamespace(muerto=False, salud=20, tono=1, x=0, y=0, nombre="Familiar")
+    p.herir_por_otro = MethodType(calle.Calle.herir_por_otro, p)
+    p.t, p.objetivo = 10, None
+    p.voz_persona = p.son = p.decir = lambda *_, **__: None
+    p.aviso_ambulancia = lambda *_: None
+    bajas = []
+    monkeypatch.setattr(calle.necesidades_npc, "oculto", lambda *_: False)
+    monkeypatch.setattr(calle.necesidades_npc, "salud_referencia", lambda *_: None)
+    monkeypatch.setattr(calle.justicia_npc, "legal", lambda *_: True)
+    monkeypatch.setattr(calle.justicia_npc, "testigo_actual", lambda *_: None)
+    monkeypatch.setattr(calle.justicia_npc, "observado", lambda *_: None)
+    monkeypatch.setattr(calle.trucos_robo, "activo", lambda *_: False)
+    monkeypatch.setattr(calle.causas_combate, "baja", lambda _, victima, jugador, autor: bajas.append((victima, jugador, autor)))
+    monkeypatch.setattr(calle.trucos_policia, "baja", lambda *_: None)
+    monkeypatch.setattr(calle.trucos_conflictos, "baja", lambda *_: None)
+
+    ciclo_vida._dano_natural(p, q, 25)
+
+    assert q.salud == -5
+    assert q.muerto is True
+    assert bajas == [(q, False, None)]
+    assert p.j.salud == 100
+    assert "_rn_lesion_en_curso" not in vars(p)
+
+
+@pytest.mark.parametrize("fase", ["infancia", "transicion"])
+def test_el_contexto_de_otro_npc_no_se_bloquea(fase, monkeypatch):
+    p = _partida(fase)
+    p._cm_autor_npc = object()
+    q = SimpleNamespace(muerto=False)
+    llamadas = []
+    monkeypatch.setattr(combate.NN, "oculto", lambda *_: False)
+    def protegido(*_):
+        llamadas.append("dano")
+        return True
+    monkeypatch.setattr(combate.trucos_contacto, "protegido", protegido)
+    combate.Combate.danar_persona(p, q, 5)
+    assert llamadas == ["dano"]
+
+
+@pytest.mark.parametrize("fase", ["infancia", "transicion"])
+def test_los_vehiculos_con_causa_ajena_conservan_su_ruta(fase, monkeypatch):
+    p = _partida(fase)
+    v = SimpleNamespace(ardiendo=0)
+    llamadas = []
+    def protegido(*_):
+        llamadas.append("vehiculo")
+        return True
+    monkeypatch.setattr(combate.trucos_contacto, "protegido", protegido)
+    combate.Combate.danar_vehiculo(p, v, 5, responsable=False)
+    assert llamadas == ["vehiculo"]

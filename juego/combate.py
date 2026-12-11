@@ -504,7 +504,7 @@ class Combate:
         return bool(self.j.veh) and p.tipo in ("aliado", "perro") and getattr(p, "puesto", None) is None and getattr(p, "espera", None) is None
 
     def _estallar(self, e):
-        if infancia_activa(self):
+        if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
             return
         if equipo_especial.estallar(self, e):
             return
@@ -651,7 +651,7 @@ class Combate:
 
     # ------------------------------------------------------------------ daños
     def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False):
-        if infancia_activa(self):
+        if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
             return
         if isinstance(p, misiones_seguimiento.Objetivo):
             if dano > 0:
@@ -798,7 +798,7 @@ class Combate:
                 break
 
     def danar_vehiculo(self, v, dano, *, arma_jugador=False, responsable=None, autor=None, crecimiento_aplicado=False):
-        if infancia_activa(self):
+        if infancia_activa(self) and (arma_jugador or responsable is True or responsable is None and autor is None):
             return
         if v.ardiendo < 0:
             v.__dict__.pop("_tr_obstaculo_proteccion", None)   # una reparación/extinción termina la causa anterior
