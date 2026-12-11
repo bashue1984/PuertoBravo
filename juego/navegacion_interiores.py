@@ -69,7 +69,7 @@ def destino(p, l):
     m = p.mapas.get(d.mapa) if d is not None else None
     e = edificio(p, l)
     if (d is None or m is None or e is None or m.lugares.get(d.id) is not d
-            or d.tipo != "salida" or d.get("puerta_interior") is not True
+            or d.tipo != "salida" or d.get("puerta_interior") is not True or d.get("a_pie") is not True
             or d.get("a_lugar") != l.id or d.get("edificio_id") != e.id
             or p.mundo.id == m.id or localidad(p.mundo) != localidad(m)
             or not p.mapa_jugable(m.id) or p.sis.mundo_abierto.cerrada(m.id)):

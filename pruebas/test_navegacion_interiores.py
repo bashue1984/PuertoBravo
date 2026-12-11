@@ -97,7 +97,7 @@ def test_recintos_temporales_siguen_guardando_la_puerta(robot, mapa):
 
 @pytest.mark.parametrize("cambio", [
     "cerrar", "cubrir", "reabrir", "jugador", "cuerpo", "partida", "mundo", "lejos",
-    "lugar", "edificio", "registro_mapa", "edificio_desvinculado", "destino", "reciproco", "muerto", "incapaz", "transicion", "infancia", "vehiculo",
+    "lugar", "edificio", "registro_mapa", "edificio_desvinculado", "destino", "reciproco", "destino_sin_paso", "muerto", "incapaz", "transicion", "infancia", "vehiculo",
 ])
 def test_callback_antiguo_no_cambia_mapa_tiempo_ni_pila(robot, cambio):
     p = nueva(robot)
@@ -131,6 +131,9 @@ def test_callback_antiguo_no_cambia_mapa_tiempo_ni_pila(robot, cambio):
     elif cambio == "reciproco":
         d = p.lugares["lyons_vestibulo"]
         d.d = dict(d.d, a_lugar="salida_norte")
+    elif cambio == "destino_sin_paso":
+        d = p.lugares["lyons_vestibulo"]
+        d.d = dict(d.d, a_pie=False)
     elif cambio == "muerto":
         p.j.salud = 0
     elif cambio == "incapaz":
@@ -334,10 +337,12 @@ def test_plantas_pueblan_compradores_nativos_sin_vehiculos(robot, lugar, azar_fi
     colocar(p, lugar)
     assert p.mundo.peatones == 3 and p.mundo.trafico == 0
     p.j.x = p.j.y = 45
+    p.lluvia = False
+    esperados = max(1, round(p.mundo.peatones * p.azar_factor("peatones")))
     for _ in range(40):
         p._poblar()
     civiles = [q for q in p.personas if q.tipo == "civil" and not q.tag and not q.muerto]
-    assert len(civiles) == 3
+    assert len(civiles) == esperados and esperados > 0
     assert all(p.mundo.transitable(q.x, q.y) for q in civiles)
     assert not any(v.ia == "trafico" for v in p.vehiculos)
 

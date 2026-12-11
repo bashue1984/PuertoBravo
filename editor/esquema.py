@@ -1762,9 +1762,6 @@ esquema_combate_sin_armas.aplicar(ESQUEMAS, SECCIONES)
 esquema_cuidados_mayores.aplicar(ESQUEMAS, SECCIONES)
 esquema_pertenencias_infancia.aplicar(ESQUEMAS, SECCIONES)
 
-from . import esquema_comercios_historicos  # noqa: E402
-esquema_comercios_historicos.aplicar(ESQUEMAS, SECCIONES)
-
 from . import esquema_interiores  # noqa: E402
 esquema_interiores.aplicar(ESQUEMAS, c, TIPOS_LUGAR)
 
