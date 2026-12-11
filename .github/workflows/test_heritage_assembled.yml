@@ -1,0 +1,55 @@
+name: Isolated assembled heritage acceptance
+on:
+  push:
+    branches: [work/heritage-assembled-check]
+permissions:
+  contents: read
+jobs:
+  heritage:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Architecture before native acceptance
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --junitxml=evidence/architecture.xml 2>&1 | Tee-Object -FilePath evidence/architecture.log
+          exit $LASTEXITCODE
+      - name: Native heritage navigation commerce menus and probes
+        shell: pwsh
+        run: |
+          python -m pytest pruebas/test_navegacion_interiores.py pruebas/test_comercio_local.py pruebas/test_menus_comercio_local.py pruebas/test_candidato_smoke_historico.py -q --junitxml=evidence/heritage.xml 2>&1 | Tee-Object -FilePath evidence/heritage.log
+          exit $LASTEXITCODE
+      - name: Required compiled receipt evidence
+        shell: pwsh
+        run: |
+          python -m pytest pruebas/test_preparar_release.py -q -k "compiled_checks_are_required" --junitxml=evidence/receipts.xml 2>&1 | Tee-Object -FilePath evidence/receipts.log
+          exit $LASTEXITCODE
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: heritage-assembled-evidence
+          path: evidence
+          if-no-files-found: ignore
+          retention-days: 14
