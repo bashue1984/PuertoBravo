@@ -9,12 +9,14 @@ def es_suyo(p, l):
     return s.aqui(l) and ("residencia" in F.programas(l) or bool(s.actividades(l)))
 
 
-def opciones_lugar(p, l):
+def opciones_lugar(p, l, menu_padre=None):
     if not es_suyo(p, l):
         return []
     j, cuerpo = p.j, C.cuerpo(p)["id"]
+    origen = menu_padre if menu_padre is not None else (p.app.pila[-1] if p.app.pila else None)
     def abrir():
-        if p.sis.cuidados_mayores.vigente(j, cuerpo) and es_suyo(p, l):
+        if (origen is not None and p.app.pila and p.app.pila[-1] is origen
+                and p.sis.cuidados_mayores.vigente(j, cuerpo) and es_suyo(p, l)):
             menu(p, l)
     titulo = tr("Cuidados voluntarios para mayores") if "residencia" in F.programas(l) else tr("Actividades para mayores")
     opcion = Opcion(titulo, abrir,
@@ -24,7 +26,7 @@ def opciones_lugar(p, l):
 
 
 def menu_lugar(p, l):
-    from .menus_juego import _menu_lugar
+    from .menus_lugar import _menu_lugar
     return _menu_lugar(p, l, [Opcion(l.desc or l.nombre)])
 
 
@@ -36,18 +38,25 @@ def menu(p, l):
     def vigente():
         return s.vigente(j, cuerpo) and s.aqui(l)
 
+    def accion_vigente():
+        return bool(p.app.pila and p.app.pila[-1] is m) and vigente()
+
+    def cerrar():
+        if p.app.pila and p.app.pila[-1] is m:
+            p.app.cerrar(m)
+
     def hacer(accion, exito):
-        if not vigente():
+        if not accion_vigente():
             return
         ok = accion()
-        if not vigente():
+        if not accion_vigente():
             return
         p.decir(exito if ok else tr("No se pudo completar. Comprueba el reloj, el pago, los suministros y que haya personal disponible."), True)
         if m in p.app.pila:
             m.refrescar(False)
 
     def jugar(a):
-        if not vigente():
+        if not accion_vigente():
             return
         g = ocio_mesa.juego_def(p, a.get("juego"))
         if g and ocio_mesa.juego_activo(p, g["id"]):
@@ -55,7 +64,7 @@ def menu(p, l):
 
     def opciones():
         if not vigente():
-            return [Opcion(tr("Volver"), lambda: p.app.cerrar(m))]
+            return [Opcion(tr("Volver"), cerrar)]
         ops = []
         if "residencia" in F.programas(l):
             r = s.estado(l)
@@ -81,7 +90,7 @@ def menu(p, l):
                 ops.append(Opcion(a["nombre"],
                     lambda a=a: hacer(lambda: s.actividad(l, a["id"]), a.get("texto", "")),
                     ayuda=a.get("ayuda", "")))
-        ops.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))
+        ops.append(Opcion(tr("Volver"), cerrar))
         return ops
 
     m = Menu(p.app, tr("Vida y cuidados de mayores en {local}").format(local=l.nombre), opciones)

@@ -11,7 +11,7 @@ from juego import ciclo_vida as C, equipo_especial as E, familia_cuidados as F
 from juego import menus_cuidados_mayores as M, menus_lugar, ocio_mesa
 from juego.entidades import Jugador, Vehiculo
 from juego.estado_cuidados_mayores import EstadoCuidadosMayores
-from juego.menus import Menu
+from juego.menus import Menu, Opcion
 from pruebas.test_182_trucos import _partida, _poner
 from pruebas.test_familia_cuidados import _sitio, _recargar
 
@@ -307,3 +307,56 @@ def test_solicitar_cuidados_con_reloj_detenido_no_reintenta_un_pago_pendiente(ro
     monkeypatch.setattr(p, "ritmo_reloj", lambda: 0)
     assert not s.usar(l)
     assert p.j.dinero == 100 and s.estado(l)["pendiente_pago"]
+
+
+@pytest.mark.parametrize("cubierto", [False, True])
+@pytest.mark.parametrize("accion_tipo", ["inscribir", "usar", "mesa"])
+def test_acciones_capturadas_de_menu_cerrado_o_cubierto_no_hacen_nada(robot, cubierto, accion_tipo):
+    p, s, l = _base(robot)
+    if accion_tipo == "usar":
+        assert s.inscribir(l)
+    elif accion_tipo == "mesa":
+        l = _sitio(p, "centro_civico")
+        p.cfg["mesa_ajedrez"] = True
+    m = M.menu(p, l)
+    assert isinstance(m, Menu) and p.app.pila[-1] is m
+    if accion_tipo == "mesa":
+        a = next(a for a in s.actividades(l) if a.get("juego") == "ajedrez")
+        accion = next(o.accion for o in m.opciones if o.texto == a["nombre"])
+    else:
+        accion = m.opciones[1 if accion_tipo == "usar" else 0].accion
+    if cubierto:
+        p.app.abrir(Menu(p.app, "Otro menú", [Opcion("Permanecer aquí")]))
+    else:
+        p.app.cerrar(m)
+    datos, dinero, dia, reloj = copy.deepcopy(s.datos), p.j.dinero, p.dia, p.reloj
+    pila = list(p.app.pila)
+    accion()
+    assert (s.datos, p.j.dinero, p.dia, p.reloj) == (datos, dinero, dia, reloj)
+    assert p.app.pila == pila
+
+
+@pytest.mark.parametrize("cubierto", [False, True])
+def test_entrada_capturada_respeta_el_menu_de_lugar_que_la_creo(robot, cubierto):
+    p, s, l = _base(robot)
+    padre = Menu(p.app, l.nombre, [Opcion("Descripción")])
+    p.app.abrir(padre)
+    accion = M.opciones_lugar(p, l, padre)[0].accion
+    if cubierto:
+        p.app.abrir(Menu(p.app, "Otro menú", [Opcion("Permanecer aquí")]))
+    else:
+        p.app.cerrar(padre)
+    pila = list(p.app.pila)
+    accion()
+    assert p.app.pila == pila and not s.datos
+
+
+def test_entrada_en_menu_actual_abre_el_menu_y_su_constructor_sigue_funcionando(robot):
+    p, s, l = _base(robot)
+    padre = Menu(p.app, l.nombre, [Opcion("Descripción")])
+    p.app.abrir(padre)
+    M.opciones_lugar(p, l, padre)[0].accion()
+    m = p.app.pila[-1]
+    assert isinstance(m, Menu) and m is not padre
+    m.opciones[0].accion()
+    assert s.estado(l) is not None and p.j.dinero == 9955
