@@ -1,0 +1,76 @@
+name: Prepare verified dependency artifacts (read only)
+on:
+  push:
+    branches: [work/release-dependency-preparation]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.15'
+      - name: Prove import in fresh Python without project dependencies
+        run: python -I -c "import sys; sys.path.insert(0, '.'); from herramientas import migrar_dependencias_release; print('Fresh Python migration imports succeeded without pip installation')"
+      - name: Prepare exact source, music and model bytes without signing
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          from herramientas import migrar_dependencias_release as M
+
+          class ReadOnly(M.Github):
+              def json(self, method, path, payload=None):
+                  if method != "GET" or payload is not None:
+                      raise RuntimeError("This preparation client permits only reads")
+                  return super().json(method, path, payload)
+              def upload(self, *args, **kwargs):
+                  raise RuntimeError("Release uploads are disabled for preparation")
+
+          if os.environ.get(M.S.SEED_ENV):
+              raise RuntimeError("Signing credentials must not be available to preparation")
+          cfg = json.loads(Path("docs/release-dependency-migration.json").read_text(encoding="utf-8"))
+          if cfg["ready"] is not False:
+              raise RuntimeError("Preparation must leave production disabled")
+          api = ReadOnly(os.environ["GH_TOKEN"])
+          before = M.P.remote_assets(api, M.STABLE_ID)
+          print("Preparing the exact pinned published source/music dependencies; no release writes are allowed.")
+          receipt = M.prepare(api, Path("prepared-dependencies"))
+          cfg["receipt_sha256"] = M.C.digest(Path("prepared-dependencies") / M.RECEIPT)
+          cfg["seed"] = receipt["seed"]
+          M.verified_preparation(Path("prepared-dependencies"), cfg)
+          after = M.P.remote_assets(api, M.STABLE_ID)
+          for name in (M.OLD["file"], M.COMMUNITY["file"]):
+              if M.X.snapshot(before).get(name) != M.X.snapshot(after).get(name):
+                  raise RuntimeError("A protected component manifest changed during preparation")
+          pins = {"ready": False, "receipt_sha256": cfg["receipt_sha256"], "seed": cfg["seed"],
+                  "source": M.SOURCE, "music": list(M.MUSIC), "components_predecessor": M.OLD,
+                  "signed": False, "published": False}
+          Path("dependency-preparation-pins.json").write_bytes(M.V.json_bytes(pins))
+          print(json.dumps(pins, indent=2))
+      - name: Preserve verified prepared archives and original manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-dependency-preparation
+          path: prepared-dependencies/
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Preserve public preparation pins
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-dependency-preparation-pins
+          path: dependency-preparation-pins.json
+          retention-days: 7
+          if-no-files-found: error
