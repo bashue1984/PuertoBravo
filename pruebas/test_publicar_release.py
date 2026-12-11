@@ -335,3 +335,29 @@ def test_release_download_requires_exact_byte_count(payload):
     opener = RedirectOpener("https://release-assets.githubusercontent.com/a", payload)
     with pytest.raises(ValueError, match="expected|length"):
         Github("test-token-not-a-credential", opener=opener).download_hash(100, 5)
+
+
+def test_actions_output_accepts_receipt_digest_key_and_appends_exact_value(tmp_path, monkeypatch):
+    output = tmp_path / "github-output"
+    output.write_text("existing=retained\n", encoding="utf-8")
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    digest = "a1" * 32
+    P.emit_outputs({"receipt_sha256": digest})
+    assert output.read_text(encoding="utf-8") == "existing=retained\nreceipt_sha256=" + digest + "\n"
+
+
+@pytest.mark.parametrize("key,value", [
+    ("1receipt", "safe"), ("receipt-sha256", "safe"), ("receipt=sha256", "safe"),
+    ("receipt\nsha256", "safe"), ("receipt_sha256", "value\nother=bad"),
+    ("receipt_sha256", "value\rother=bad"), ("receipt_sha256", "value\x00"),
+    ("receipt_sha256", "value\x1b"), ("receipt_sha256", "value\t"),
+    ("receipt_sha256", "value\x7f"),
+])
+def test_actions_output_rejects_unsafe_identifiers_and_control_characters(tmp_path, monkeypatch, key, value):
+    output = tmp_path / "github-output"
+    output.write_text("existing=retained\n", encoding="utf-8")
+    before = output.read_bytes()
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    with pytest.raises(ValueError, match="Unsafe Actions output"):
+        P.emit_outputs({key: value})
+    assert output.read_bytes() == before
