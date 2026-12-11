@@ -272,21 +272,29 @@ def test_las_novedades_en_chino_estan_y_al_dia():
     assert "达尼" not in zh.replace("达尼亚", "")
 
 
-def test_el_avance_comunitario_conserva_paridad_sin_anunciar_una_version():
-    """El avance no reemplaza la última publicación ni pierde puntos al separarlo."""
+def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
+    """La entrada actual coincide en tres idiomas y conserva las versiones anteriores."""
     if not _edicion_comunitaria():
         import pytest
-        pytest.skip("El avance solo corresponde a la edición comunitaria")
+        pytest.skip("La entrada comunitaria solo corresponde a esa edición")
+    import juego
     cantidades = []
     for idioma in ("en", "es", "zh"):
         texto = open(os.path.join(RAIZ, "data", "docs", f"novedades_{idioma}.html"),
                      encoding="utf-8").read()
-        avances = re.findall(r'<h2 class="development-preview">.*?(?=<h2>)', texto, re.S)
-        assert len(avances) == 1
-        assert texto.index(avances[0]) < texto.index("<h2>")
-        cantidades.append(avances[0].count("<li>"))
-        assert 'href="updater_storage_en.html"' in avances[0]
-    assert len(set(cantidades)) == 1 and cantidades[0] > 0
+        assert '<h2 class="development-preview">' not in texto
+        apartados = texto.split("<h2>")[1:]
+        assert len(apartados) >= 3
+        versiones = []
+        for apartado in apartados[:3]:
+            titulo = apartado.split("</h2>", 1)[0]
+            version = re.search(r"\d+(?:\.\d+){2,3}", titulo)
+            assert version is not None
+            versiones.append(version.group(0))
+        assert versiones == [juego.VERSION, "1.8.5.1", juego.VERSION_BASE]
+        cantidades.append(apartados[0].count("<li>"))
+        assert 'href="updater_storage_en.html"' in apartados[0]
+    assert cantidades == [11, 11, 11]
 
 
 class _Documento(HTMLParser):
