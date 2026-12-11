@@ -309,6 +309,7 @@ class Trapero(Subsistema):
             stats["dinero_ganado"] = stats.get("dinero_ganado", 0) + total
         # Último control tras el callback: ninguna operación de dinero ni inventario lo precede.
         if (not self._contexto(l, s) or self.datos is not s.datos or ficha(self.p, l) != f
+                or self.j.mochila is not s.bolsa or self.j.objetos is not s.objetos or self.p.dia != cuentas.dia
                 or self.j.dinero != dinero or self.j.mochila != bolsa_contenido or self.j.objetos != objetos_previos
                 or len(self.j.mochila) != len(bolsa_previa)
                 or any(a is not b for a, b in zip(self.j.mochila, bolsa_previa))
@@ -322,9 +323,13 @@ class Trapero(Subsistema):
         self.j.mochila[:] = bolsa
         self.j.objetos.clear()
         self.j.objetos.update(objetos)
-        self.j.stats = stats
-        self.j.honra = cuentas.j.honra
-        self.j.mercado_vivo.ventas = cuentas.j.mercado_vivo.ventas
+        # Las fichas laborales mantienen alias a los valores anidados de honra.
+        # Solo se instalan las diferencias contables calculadas, no sus copias.
+        for destino, calculado in ((self.j.stats, stats), (self.j.honra, cuentas.j.honra),
+                                   (self.j.mercado_vivo.ventas, cuentas.j.mercado_vivo.ventas)):
+            for clave, valor in calculado.items():
+                if clave not in destino or destino[clave] != valor:
+                    destino[clave] = valor
         self.j.trapero.datos = d
         if vender and o["robado"]:
             social_red.venta_mercado(self.p, "empenos_robado", n)
