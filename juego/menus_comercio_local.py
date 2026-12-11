@@ -1,6 +1,5 @@
 """Menús presenciales para comer y llevar productos de comercios históricos."""
 import copy
-import math
 
 from .i18n import tr
 from .formato import euros
@@ -91,25 +90,6 @@ class _MenuComercio(Menu):
     def _volver(self):
         if self.vigente():
             super()._volver()
-
-    def esperar(self, minutos, comprobar):
-        if not comprobar() or self.p.ritmo_reloj() <= 0:
-            return False
-        transcurrido, valida = 0.0, True
-
-        def tiempo(minutos, dt=0.0):
-            nonlocal transcurrido, valida
-            valida = valida and comprobar()
-            if valida and isinstance(minutos, (int, float)) and math.isfinite(minutos) and minutos > 0:
-                transcurrido += minutos
-
-        eventos = self.p.eventos
-        eventos.escuchar("tiempo", tiempo)
-        try:
-            self.p.pasar_horas(minutos / 60.0)
-            return valida and comprobar() and transcurrido >= minutos - 1e-7
-        finally:
-            eventos.dejar("tiempo", tiempo)
 
     def servicios(self):
         return self.s.servicios(self.l) if self.aqui() else []
@@ -287,7 +267,7 @@ class MenuPedido(MenuProductos):
                 return
             self.ocupado, fase = True, "espera"
             try:
-                if minutos and not self.esperar(minutos, contexto):
+                if minutos and not self.s.esperar(self.l, token, contexto):
                     self.resultado({"texto": tr("El servicio de mesa no terminó. No se ha cobrado ni servido el pedido.")})
                     return
                 fase = "servido"
