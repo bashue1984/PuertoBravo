@@ -84,6 +84,10 @@ class ComercioLocal(Subsistema):
         ciclo_vida.cuerpo(p)
         return ciclo_vida.edad(p) >= 18
 
+    def preparar(self, l):
+        """Inicializa la identidad nativa antes de capturar el contexto del menú."""
+        return self._aqui(l)
+
     def _contexto(self, l, s):
         p = self.p
         def coincide():
@@ -119,7 +123,20 @@ class ComercioLocal(Subsistema):
                 or not isinstance(s.get("productos"), list) or len(set(s["productos"])) != len(s["productos"])
                 or not _entero(s.get("existencias")) or not _entero(s.get("reposicion"))):
             return None
+        estilo, minutos = s.get("estilo", "mostrador"), s.get("minutos", 0)
+        if (estilo not in ("mostrador", "mesa") or not _entero(minutos)
+                or estilo == "mesa" and not 1 <= minutos <= 60
+                or estilo == "mostrador" and minutos != 0):
+            return None
         return s
+
+    def _producto(self, pid):
+        prod = self.p.producto(pid)
+        if (not isinstance(prod, dict) or prod.get("id") != pid or not _entero(prod.get("caduca", 0))
+                or not _finito(prod.get("precio")) or prod["precio"] < 0
+                or not all(_finito(prod.get(k, 0)) for k in ("hambre", "sed", "salud", "animo", "cafeina"))):
+            return None
+        return prod
 
     def _almacen(self, s):
         previo = self.datos.get("almacenes", {}).get(s["id"])
@@ -141,7 +158,7 @@ class ComercioLocal(Subsistema):
             return []
         stock, out = self._almacen(s)["stock"], []
         for pid in s["productos"]:
-            prod = self.p.producto(pid)
+            prod = self._producto(pid)
             if prod is None:
                 continue
             # Construir el lote antes de cualquier débito también valida la caducidad.

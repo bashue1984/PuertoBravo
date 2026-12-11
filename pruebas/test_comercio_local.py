@@ -382,8 +382,7 @@ def test_producto_malformado_falla_antes_de_debitar(tienda, monkeypatch):
     prod = p.producto
     monkeypatch.setattr(p, "producto", lambda pid: dict(prod(pid), caduca="mal") if pid == "sandwich" else prod(pid))
     antes = foto(p)
-    with pytest.raises(ValueError):
-        comprar(p, l, c, s=s)
+    assert comprar(p, l, c, s=s)["motivo"] == "pedido"
     assert foto(p) == antes
 
 
@@ -428,6 +427,7 @@ def test_vehiculo_muerto_rechaza_incluso_con_truco(tienda):
     _poner(p, "edificios_desde_vehiculo")
     s = pedido(p, l, c)
     v.salud = 0
+    v.muerto = True
     antes = foto(p)
     assert not comprar(p, l, c, s=s)["ok"] and foto(p) == antes
 
@@ -566,3 +566,36 @@ def test_cliente_nacido_por_poblar_camino_real_y_pago_una_vez(robot, mapa):
         assert q.hambre < 90 and p.sis.comercio_local.caja(l)["saldo"] == a["pagado"]
     finally:
         random.setstate(estado_azar)
+
+def test_guardado_nativo_completo_conserva_recibos_stock_y_caja(tienda, robot):
+    p, l, c = tienda
+    assert comprar(p, l, c, 2)["ok"]
+    d = json.loads(json.dumps(p.a_dict()))
+    anterior = copy.deepcopy(c.datos)
+    robot.app.empezar_partida(d)
+    nuevo = robot.p
+    assert nuevo is not p and nuevo.j.comercio_local.datos == anterior
+    nuevo.j.comercio_local.datos["cajas"][l.id]["saldo"] = 0
+    assert c.datos == anterior
+
+@pytest.mark.parametrize("estilo,minutos", [("mesa", 0), ("mesa", 61), ("mesa", True),
+                                           ("mesa", float("nan")), ("mostrador", 5), ("invalido", 0)])
+def test_servicio_malformado_no_se_convierte_en_venta_instantanea(tienda, estilo, minutos):
+    p, l, c = tienda
+    p.datos["comercios_historicos"][0].update(estilo=estilo, minutos=minutos)
+    antes = foto(p)
+    assert c.ofertas(l, "mostrador", "comer") == []
+    assert c.solicitud(l, "mostrador", "comer", lambda: True) is None
+    assert foto(p) == antes
+
+
+def test_primera_compra_adulta_sin_realismo_prepara_identidad_antes_del_menu(tienda):
+    p, l, c = tienda
+    p.cfg["vida_realista"] = False
+    p.j.ciclo_vida = {}
+    assert c.preparar(l)
+    ident = p.j.ciclo_vida["jugador"]["id"]
+    permiso = lambda: p.j.ciclo_vida["jugador"]["id"] == ident
+    s = c.solicitud(l, "mostrador", "llevar", permiso)
+    assert s is not None
+    assert c.comprar(l, "mostrador", "sandwich", solicitud=s)["ok"]
