@@ -7,7 +7,7 @@ from .menus import Menu, Opcion
 
 
 def es_suyo(l):
-    return l is not None and l.get("servicio_carretera") is not None
+    return l is not None and l.get("servicio_carretera") not in (None, "")
 
 
 def _tipo(l):
@@ -85,8 +85,8 @@ class ServicioCarretera(Menu):
         precio = C.precio_litro(self.l)
         if not _numero(precio) or precio <= 0 or not _numero(C.PRECIO_BIDON) or C.PRECIO_BIDON <= 0:
             return None
-        if v is not None and (v not in self.p.vehiculos or v.muerto or v.salud <= 0):
-            return None
+        if not N.vehiculo_repostable(self.p, v):
+            v = None
         return (v, precio, C.PRECIO_BIDON, C.capacidad(v) if v else None, self.p.litros(v) if v else None)
 
     def accion(self, hacer, precio, cotizar):

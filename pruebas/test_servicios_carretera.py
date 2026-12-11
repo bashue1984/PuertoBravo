@@ -10,7 +10,7 @@ from juego import menus_lugar, menus_lugares, navegacion_interiores as N, servic
 from juego.entidades import Jugador
 from juego.menus import Menu, Opcion
 from pruebas.ayudas import elegir, al_juego
-from pruebas.test_182_trucos import _partida, _poner
+from pruebas.test_182_trucos import _partida
 from pruebas.test_herencia_personaje import hijo, elegir as elegir_heredero
 
 SURTIDOR = "sl_welcome_break_surtidor"
@@ -59,7 +59,8 @@ def test_surtidor_usa_pago_y_litros_nativos_sin_truco_de_entrada(robot, ident):
     v = p.j.veh
     assert not p.truco_en_vehiculo_al_sitio()
     assert not N.presente(p, l) and N.presente(p, l, surtidor=True)
-    estado = copy.deepcopy(v.__dict__)
+    estado = dict(v.__dict__)
+    estado["modelo"] = copy.deepcopy(v.modelo)
     caja = copy.deepcopy(p.j.comercio_local.datos)
     m = abrir(p, l)
     assert len(m.opciones) == 4
@@ -280,6 +281,7 @@ def test_interrupcion_tras_pago_no_regala_recuperacion_ni_cobra_otra_vez(robot, 
     m = abrir(p, l)
     f = accion(m, "Pasar la noche")
     original = p.pasar_horas
+    oyentes = p.eventos.oyentes("tiempo")
     def interrumpido(horas, dormir=False):
         assert horas == 8 and dormir
         original(1, dormir=True)
@@ -295,6 +297,7 @@ def test_interrupcion_tras_pago_no_regala_recuperacion_ni_cobra_otra_vez(robot, 
             original(7, dormir=True)
     monkeypatch.setattr(p, "pasar_horas", interrumpido)
     assert not f()
+    assert p.eventos.oyentes("tiempo") == oyentes
     assert p.j.dinero == 9955 and p.j.salud < p.j.salud_max and p.j.sed > 0 and p.j.suciedad > 0
     antes = foto(p)
     f()
@@ -355,3 +358,47 @@ def test_ayuda_y_reconfirmacion_se_traducen_al_ingles(robot, monkeypatch):
     finally:
         i18n._estado.clear()
         i18n._estado.update(previo)
+
+
+def test_marcador_vacio_conserva_la_tienda_ordinaria(robot, monkeypatch):
+    p = _partida(robot, horarios="apagado")
+    p.mision = p.trabajo = None
+    l = p.lugares["tienda_playa"]
+    monkeypatch.setitem(l.d, "servicio_carretera", "")
+    p.cambiar_mapa(l.mapa, l.x, l.y)
+    p.j.x, p.j.y = l.x, l.y
+    assert not S.es_suyo(l)
+    menus_lugar.lugar(p, l)
+    m = p.app.pila[-1]
+    assert isinstance(m, Menu) and not isinstance(m, S.ServicioCarretera)
+    assert any(o.texto.startswith("Tinta de Mar, en el Bazar Las Olas") for o in m.opciones)
+
+
+@pytest.mark.parametrize("cambio", ["parado", "marcha", "altitud", "ascenso", "muerto", "sin_salud"])
+def test_surtidor_a_pie_solo_reposta_vehiculo_parado_pero_siempre_vende_bidon(robot, cambio):
+    p, l = nueva(robot)
+    v = p.j.veh
+    p.salir_vehiculo(forzado=True)
+    p.j.x, p.j.y = l.x, l.y
+    v.propio = True
+    v.x, v.y = l.x, l.y
+    if cambio == "marcha":
+        v.vel = 4
+    elif cambio == "altitud":
+        v.alt = 10
+    elif cambio == "ascenso":
+        v.vz = 1
+    elif cambio == "muerto":
+        v.muerto = True
+    elif cambio == "sin_salud":
+        v.salud = 0
+    m = abrir(p, l)
+    assert p.j.veh is None and len(m.opciones) == 4
+    elegir(robot, "Echar diez litros")
+    precio = max(1, int(round(10 * C.precio_litro(l)))) if cambio == "parado" else 0
+    assert p.j.dinero == 10000 - precio
+    assert v.litros == (10 if cambio == "parado" else 0)
+    elegir(robot, "Bidón de gasolina")
+    assert p.j.objetos["bidon"] == 1
+    assert p.j.dinero == 10000 - precio - C.PRECIO_BIDON
+    assert not p.j.comercio_local.datos

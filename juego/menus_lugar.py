@@ -851,7 +851,8 @@ def _surtidor(p, l):
     def echar(litros):
         def f():
             v = p.vehiculo_para_repostar()
-            if v is None or C.deposito(v.modelo) <= 0:
+            if (v is None or C.deposito(v.modelo) <= 0
+                    or servicios_carretera.es_suyo(l) and not navegacion_interiores.vehiculo_repostable(p, v)):
                 app.son("error")
                 app.decir(tr("No tienes aquí ningún vehículo que reposte. Ven con él, o déjalo aparcado al lado."), True)
                 return

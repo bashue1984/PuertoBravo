@@ -26,6 +26,16 @@ def cuerpo_actual(p):
     return (getattr(p.j, "ciclo_vida", {}) or {}).get("jugador", {}).get("id")
 
 
+def vehiculo_repostable(p, v):
+    """Solo el vehículo de gasolina presente y parado, también al elegirlo a pie."""
+    return (v is not None and v in p.vehiculos and not v.muerto and v.salud > 0
+            and p.gasta(v) and combustible.deposito(v.modelo) > 0
+            and all(isinstance(getattr(v, k, 0), (int, float))
+                    and not isinstance(getattr(v, k, 0), bool)
+                    and math.isfinite(getattr(v, k, 0)) for k in ("vel", "alt", "vz"))
+            and abs(v.vel) <= 3 and getattr(v, "alt", 0) == 0 and abs(getattr(v, "vz", 0)) == 0)
+
+
 def presente(p, l, *, jugador=None, cuerpo=_AUSENTE, origen=None, vehiculo=_AUSENTE, horario=True, surtidor=False):
     """Presencia física y estado vigente; no cobra, viaja ni cambia el inventario."""
     j, m = p.j, p.mundo
@@ -49,11 +59,7 @@ def presente(p, l, *, jugador=None, cuerpo=_AUSENTE, origen=None, vehiculo=_AUSE
             return False
         if surtidor:
             if (l.get("servicio_carretera") != "surtidor" or l.tipo != "tienda"
-                    or not combustible.tiene_surtidor(l) or v not in p.vehiculos
-                    or not p.gasta(v) or combustible.deposito(v.modelo) <= 0
-                    or not all(isinstance(getattr(v, k, 0), (int, float))
-                               and math.isfinite(getattr(v, k, 0)) for k in ("vel", "alt", "vz"))
-                    or abs(v.vel) > 3 or getattr(v, "alt", 0) > 0 or abs(getattr(v, "vz", 0)) > 0):
+                    or not combustible.tiene_surtidor(l) or not vehiculo_repostable(p, v)):
                 return False
         elif not p.truco_en_vehiculo_al_sitio():
             return False
