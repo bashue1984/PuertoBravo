@@ -50,9 +50,9 @@ def aplicar(esquemas, secciones, tipos):
         "campos": [
             c("lugar", tr("Vivienda de entrega"), "ref", ref="lugar", req=True,
               ayuda=tr("Una vivienda de esta localidad. Cada una aparece una sola vez en la ronda.")),
-            c("saldo", tr("Saldo inicial del hogar"), "entero", req=True, minimo=0, maximo=100000000,
+            c("saldo", tr("Saldo inicial del hogar"), "entero", req=True, minimo=0, maximo=1000000,
               ayuda=tr("El hogar paga de este saldo guardado. Cambiar de día no crea dinero nuevo.")),
-            c("cantidad", tr("Unidades del pedido"), "entero", req=True, minimo=1, maximo=100),
+            c("cantidad", tr("Unidades del pedido"), "entero", req=True, minimo=1, maximo=20),
         ],
     }
     esquemas["reparto_leche"] = {
@@ -67,7 +67,7 @@ def aplicar(esquemas, secciones, tipos):
               ayuda=tr("Leche del catálogo normal: conserva sus unidades, capacidad y caducidad.")),
             c("existencias", tr("Existencias iniciales del depósito"), "entero", req=True, minimo=0, maximo=1000000,
               ayuda=tr("Se crean una vez. Cada ronda compra y retira su carga real; no se repone al cambiar de fecha.")),
-            c("fondos", tr("Fondos iniciales del depósito"), "entero", req=True, minimo=0, maximo=100000000),
+            c("fondos", tr("Fondos iniciales del depósito"), "entero", req=True, minimo=0, maximo=1000000),
             c("salario", tr("Salario por ronda completada"), "entero", req=True, minimo=0, maximo=1000000,
               ayuda=tr("Se reserva al aceptar y se cobra una vez, al regresar con todos los pedidos entregados. Cancelar devuelve la reserva al depósito.")),
             c("clientes", tr("Los cuatro hogares de la ronda"), "lista", sub="cliente_reparto_leche", req=True,
