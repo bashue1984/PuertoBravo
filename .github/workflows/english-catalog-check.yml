@@ -58,6 +58,30 @@ jobs:
                   C.write_json(evidence / "translation-failures.json", report)
                   print(json.dumps(report, ensure_ascii=False, indent=2))
                   raise SystemExit(result.returncode)
+      - name: Install pinned test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Verify the freshly generated English catalog and bridge
+        run: python -m pytest pruebas/test_candidato_ci.py pruebas/test_172_idiomas.py::test_el_catalogo_ingles_esta_completo_y_sin_huecos_rotos -q --junitxml=gate-evidence/native-english.xml
+      - name: Restore generated catalogs before testing committed language contracts
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          subprocess.run(["git", "restore", "--source=HEAD", "--worktree", "--",
+                          "traduccion/origen.json", "traduccion/en/en.json", "data/idiomas/en/textos.json"], check=True)
+          Path("traduccion/en/hechos/lote_ci_fragmentos.json").unlink()
+      - name: Verify language and architecture contracts
+        run: >-
+          python -m pytest
+          pruebas/test_idiomas_comunidad.py
+          pruebas/test_184_chino.py::test_el_chino_esta_completo_sin_textos_de_mas_y_se_reconoce
+          pruebas/test_184_chino.py::test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial
+          pruebas/test_184_chino.py::test_las_guias_tienen_las_mismas_etiquetas_que_las_inglesas
+          pruebas/test_traduccion_pt.py::test_catalogo_completo_y_sincronizado
+          pruebas/test_185_traduccion_protocolo.py
+          pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py
+          pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py
+          -q --junitxml=gate-evidence/language-contracts.xml
       - name: Preserve catalog diagnostics
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
