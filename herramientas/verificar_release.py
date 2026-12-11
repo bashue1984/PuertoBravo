@@ -9,7 +9,7 @@ import subprocess
 import zipfile
 
 from herramientas import candidato_ci as C
-from juego import actualizador as A, edicion_comunidad as E
+from juego import actualizador as A, componentes_comunidad as CC, edicion_comunidad as E
 
 CODE_PATHS = ("*.py", "*.bat", "*.cs", "requirements*.txt", ".github/workflows/pruebas.yml")
 PRIVATE = ("data/partidas", "data/config", "data/mis_opciones", "data/actualizacion",
@@ -21,6 +21,7 @@ FORBIDDEN_NAMES = {".git", ".venv", "__pycache__", "firma_ed25519.key", "servido
                    "puertobravo.db", "certificado.pem", "llave.pem", "publicar_destino.txt"}
 AUDIO = {".mp3", ".ogg", ".wav", ".flac", ".opus", ".m4a", ".aac", ".aiff"}
 MINIMUM_RELEASE = "1.8.5.1"
+COMPONENT_BASE = "data/" + CC.BASE
 
 
 def json_bytes(value):
@@ -143,7 +144,7 @@ def verify(archive, root, source_sha, run_id, run_attempt, previous_version):
     inventory = read_json(archive, "candidate-evidence/runtime-files.json")
     actual = {n[len("PuertoBravo/"):]: info for n, info in all_files.items() if n.startswith("PuertoBravo/")}
     required = {"PuertoBravo.exe", "PuertoBravoActualizar.exe", "PuertoBravoActualizar.exe.config",
-                "lib/juego/__init__.pyc", "data/" + E.MARCADOR, C.MODEL_MEMBER,
+                "lib/juego/__init__.pyc", "data/" + E.MARCADOR, C.MODEL_MEMBER, COMPONENT_BASE,
                 "data/musica/MUSIC_REFERENCE.txt", "data/radio/MUSIC_REFERENCE.txt"}
     if not isinstance(inventory, dict) or set(inventory) != set(actual) or not required <= set(actual):
         raise ValueError("Candidate runtime inventory mismatch")
@@ -156,6 +157,9 @@ def verify(archive, root, source_sha, run_id, run_attempt, previous_version):
             raise ValueError("Candidate runtime file changed: " + name)
     if read_json(archive, "PuertoBravo/data/" + E.MARCADOR) != expected_marker:
         raise ValueError("Runtime edition marker mismatch")
+    baseline = Path(root) / COMPONENT_BASE
+    if not baseline.is_file() or C.digest(baseline) != inventory[COMPONENT_BASE]["sha256"]:
+        raise ValueError("Runtime component baseline differs from the committed source")
     for key in ("build", "native_voice", "compiled_probe", "clean"):
         receipt = state.get(key, {})
         log = receipt.get("log", "")

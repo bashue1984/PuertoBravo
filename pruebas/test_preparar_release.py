@@ -9,7 +9,8 @@ import zipfile
 import pytest
 
 from herramientas import candidato_ci as C, preparar_release as R, verificar_release as V
-from juego import actualizador as A, ed25519, edicion_comunidad as E
+from juego import actualizador as A, componentes_comunidad as CC, ed25519, edicion_comunidad as E
+from pruebas.test_cheats_componentes_origen import _base, _instalar, _pack
 
 TEST_SEED = bytes(range(32))
 
@@ -27,11 +28,19 @@ def build(tmp_path, monkeypatch):
     monkeypatch.setattr(E, "CLAVES_PUBLICAS", (ed25519.publica(TEST_SEED).hex(),))
     monkeypatch.setattr(E, "activa", lambda: False)
 
-    def make(version="1.8.5.2", extra_source=None, extra_runtime=None):
+    def make(version="1.8.5.2", extra_source=None, extra_runtime=None, omit_runtime=()):
         root = tmp_path / "source"
         root.mkdir()
         subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
+        originals = {
+            "data/docs/component-original.html": b"original",
+            "data/docs/component-local.html": b"original",
+            "data/idiomas/en/component.json": V.json_bytes(dict(common="original", custom="original")),
+        }
+        baseline = V.json_bytes({"formato": 1, "archivos": {
+            name: CC._fila(content, name) for name, content in originals.items()}})
         source = {
+            V.COMPONENT_BASE: baseline.decode("utf-8"),
             "juego/__init__.py": 'VERSION = "' + version + '"\nVERSION_BASE = "1.8.5"\n',
             "juego/example.py": "answer = 42\n", "requirements.txt": "# fixture\n",
             "traduccion/en/en.json": json.dumps({"textos": {}}),
@@ -52,6 +61,10 @@ def build(tmp_path, monkeypatch):
         source_sha = commit(root)
         edition = V.marker(version, "1.8.5")
         runtime = {
+            **originals,
+            V.COMPONENT_BASE: baseline,
+            "data/docs/component-local.html": b"community overlay",
+            "data/idiomas/en/component.json": V.json_bytes(dict(common="original", custom="community")),
             "PuertoBravo.exe": b"MZ game", "PuertoBravoActualizar.exe": b"MZ updater",
             "PuertoBravoActualizar.exe.config": b"<configuration/>",
             "lib/juego/__init__.pyc": b"compiled version",
@@ -63,6 +76,8 @@ def build(tmp_path, monkeypatch):
             "data/radio/stations.json": b"{}",
         }
         runtime.update(extra_runtime or {})
+        for name in omit_runtime:
+            runtime.pop(name)
         inventory = {name: {"bytes": len(data), "sha256": V.sha(data)} for name, data in runtime.items()}
         updater = {"passed": True, "compiled_utc": "2026-12-11", "compiler_sha256": "a" * 64,
                    "output_sha256": inventory["PuertoBravoActualizar.exe"]["sha256"],
@@ -143,6 +158,10 @@ def test_packages_have_native_update_layout_matching_source_and_valid_signature(
             assert src.read(name) == upd.read("data/source/" + name)
             assert src.read(name) == port.read("PuertoBravo/data/source/" + name)
         assert src.read("data/" + E.MARCADOR) == upd.read("data/" + E.MARCADOR)
+        baseline = (f.root / V.COMPONENT_BASE).read_bytes()
+        assert src.read(V.COMPONENT_BASE) == baseline
+        assert upd.read(V.COMPONENT_BASE) == baseline
+        assert port.read("PuertoBravo/" + V.COMPONENT_BASE) == baseline
         identity = json.loads(src.read(R.SOURCE_IDENTITY))
         assert identity["source_sha"] == f.source_sha and identity["candidate_sha256"] == f.candidate_hash
         assert src.read("juego/example.py") == V.git(f.root, "show", f.source_sha + ":juego/example.py")
@@ -151,6 +170,47 @@ def test_packages_have_native_update_layout_matching_source_and_valid_signature(
     assert f.candidate.read_bytes() == before
     assert not V.git(f.root, "status", "--porcelain").strip()
     assert not list(tmp_path.glob("puertobravo-release-*"))
+
+
+@pytest.mark.parametrize("kind", ["windows-x64", "portable"])
+def test_packaged_baseline_updates_originals_and_keeps_community_edits(build, tmp_path, monkeypatch, kind):
+    f = build()
+    result = package(f)
+    install = tmp_path / "installed"
+    with zipfile.ZipFile(f.output / result["assets"][kind]["file"]) as archive:
+        archive.extractall(install)
+    runtime = install / "PuertoBravo" if kind == "portable" else install
+    expected = (f.root / V.COMPONENT_BASE).read_bytes()
+    assert (runtime / V.COMPONENT_BASE).read_bytes() == expected
+    assert not (runtime / "data" / CC.ESTADO).exists()
+    _base(monkeypatch, runtime)
+    monkeypatch.setattr(E, "activa", lambda: True)
+    assert CC._leer(CC.BASE) == json.loads(expected)["archivos"]
+    _instalar(*_pack([
+        ("data/docs/component-original.html", b"updated"),
+        ("data/docs/component-local.html", b"updated"),
+        ("data/idiomas/en/component.json", V.json_bytes(dict(common="updated", custom="original"))),
+    ], tipo="idioma"))
+    assert (runtime / "data/docs/component-original.html").read_bytes() == b"updated"
+    assert (runtime / "data/docs/component-local.html").read_bytes() == b"community overlay"
+    assert json.loads((runtime / "data/idiomas/en/component.json").read_text(encoding="utf-8")) == {
+        "common": "updated", "custom": "community"}
+    assert (runtime / V.COMPONENT_BASE).read_bytes() == expected
+    assert (runtime / "data" / CC.ESTADO).is_file()
+
+
+def test_candidate_without_runtime_baseline_is_rejected(build):
+    f = build(omit_runtime=[V.COMPONENT_BASE])
+    with pytest.raises(ValueError, match="runtime inventory mismatch"):
+        package(f)
+    assert not f.output.exists()
+
+
+def test_candidate_baseline_must_match_source_even_with_consistent_inventory(build):
+    f = build(extra_runtime={V.COMPONENT_BASE: V.json_bytes({"formato": 1, "archivos": {}})})
+    with pytest.raises(ValueError, match="component baseline differs"):
+        package(f)
+    assert not f.output.exists()
 
 
 def test_music_policy_preserves_portable_tracks_but_not_update_or_source_tracks(build):
