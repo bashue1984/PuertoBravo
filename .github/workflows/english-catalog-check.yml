@@ -1,0 +1,66 @@
+name: Isolated strict English catalog check
+on:
+  push:
+    branches: [work/english-candidate-preflight]
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+      - name: Reproduce exact candidate translation preparation
+        shell: python
+        run: |
+          import json
+          import subprocess
+          import sys
+          from herramientas import candidato_ci as C
+          
+          lot = C.ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
+          if lot.exists():
+              raise FileExistsError("The temporary candidate translation lot already exists.")
+          C.write_json(lot, C.translation_pairs(C.ROOT))
+          evidence = C.ROOT / "gate-evidence"
+          evidence.mkdir(exist_ok=True)
+          for name, args in (
+              ("extract-translations", ["herramientas/i18n/extraer.py"]),
+              ("strict-translations", ["herramientas/i18n/fusionar.py", "--instalar", "--estricto"]),
+          ):
+              result = subprocess.run([sys.executable, *args], cwd=C.ROOT, text=True,
+                                      encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              print(result.stdout, end="")
+              (evidence / (name + ".log")).write_text(result.stdout, encoding="utf-8")
+              if result.returncode:
+                  origin = C.read_json(C.ROOT / "traduccion/origen.json")
+                  catalogue = C.read_json(C.ROOT / "traduccion/en/en.json")["textos"]
+                  review = C.read_json(C.ROOT / "traduccion/en/revisar.json")
+                  missing = {text: locations for text, locations in origin.items()
+                             if text not in catalogue and text not in review}
+                  report = {"missing": missing, "review": review}
+                  C.write_json(evidence / "translation-failures.json", report)
+                  print(json.dumps(report, ensure_ascii=False, indent=2))
+                  raise SystemExit(result.returncode)
+      - name: Preserve catalog diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: english-catalog-${{ github.sha }}
+          path: gate-evidence/
+          if-no-files-found: ignore
+          retention-days: 5
