@@ -1,5 +1,6 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
 from .i18n import tr
+from .estado_infancia import activa as infancia_activa
 import math
 import random
 
@@ -306,6 +307,8 @@ class Combate:
         return o
 
     def atacar(self):
+        if infancia_activa(self):
+            return
         j = self.j
         if equipo_especial.incapacitado(self, j):
             return
@@ -501,6 +504,8 @@ class Combate:
         return bool(self.j.veh) and p.tipo in ("aliado", "perro") and getattr(p, "puesto", None) is None and getattr(p, "espera", None) is None
 
     def _estallar(self, e):
+        if infancia_activa(self):
+            return
         if equipo_especial.estallar(self, e):
             return
         e = self.truco_explosion(e)
@@ -646,6 +651,8 @@ class Combate:
 
     # ------------------------------------------------------------------ daños
     def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False):
+        if infancia_activa(self):
+            return
         if isinstance(p, misiones_seguimiento.Objetivo):
             if dano > 0:
                 misiones_seguimiento.atacar(self, p)
@@ -759,6 +766,8 @@ class Combate:
                     p.estado = "ataca"
 
     def danar_jugador(self, dano, origen, *, atacante=None, causa=None):
+        if infancia_activa(self):
+            return
         j = self.j
         if trucos_contacto.protegido(self, j):
             return
@@ -789,6 +798,8 @@ class Combate:
                 break
 
     def danar_vehiculo(self, v, dano, *, arma_jugador=False, responsable=None, autor=None, crecimiento_aplicado=False):
+        if infancia_activa(self):
+            return
         if v.ardiendo < 0:
             v.__dict__.pop("_tr_obstaculo_proteccion", None)   # una reparación/extinción termina la causa anterior
             v.__dict__.pop("_gp_causa", None)
@@ -1434,6 +1445,8 @@ class Combate:
         self.objetivo = None
 
     def morir(self, *, causa=None):
+        if infancia_activa(self):
+            return
         if self.transicion:
             return
         vehiculos_delincuentes.dano_jugador(self)                 # el atropello mortal por masa pone salud a cero directamente
@@ -1521,6 +1534,8 @@ class Combate:
     def detener(self, sin_trato=False, rendicion=False, voluntaria=False):
         """Te detienen. Con «rendicion», te has entregado tú con las manos arriba: con mucha búsqueda, la multa, el calabozo
         y lo que te quitan van con el nivel que llevabas."""
+        if infancia_activa(self):
+            return
         if self.transicion:
             return
         j = self.j
