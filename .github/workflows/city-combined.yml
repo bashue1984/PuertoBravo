@@ -2,7 +2,7 @@ name: Combined city-life source verification
 on:
   push:
     branches:
-      - work/city-contracts-check
+      - work/city-contracts-check-2
 permissions:
   contents: read
 jobs:

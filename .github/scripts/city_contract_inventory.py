@@ -120,7 +120,7 @@ print("CONTROLLER_COVERAGE=" + json.dumps({
     "sample": len(sample), "sample_hash": controller["firma_muestra_comunidad"],
     "languages": {code: {"total": info["total"], "correct": info["correct"],
                         "missing": len(info["missing"]), "false_positive": len(info["false_positive"])}
-                  for code, info in controller["cobertura_comunidad"].items()}))
+                  for code, info in controller["cobertura_comunidad"].items()}}))
 write(generalpath, general)
 print("CONTRACT_COUNTS=" + json.dumps({
     "zh_missing": len(zh["comunidad_sin_traducir"]),

@@ -1,4 +1,4 @@
-"""Solo crea los tres objetos de inventario validados; nunca mueve una referencia."""
+"""Solo crea los cinco objetos de inventario validados; nunca mueve una referencia."""
 import base64
 import hashlib
 import json
@@ -7,7 +7,7 @@ import urllib.request
 from pathlib import Path
 
 assert os.environ["GITHUB_REPOSITORY"] == "bashue1984/PuertoBravo"
-assert os.environ["GITHUB_REF"] == "refs/heads/work/city-contracts-check"
+assert os.environ["GITHUB_REF"] == "refs/heads/work/city-contracts-check-2"
 paths = ("traduccion/origen.json", "pruebas/datos/chino_comunidad_1851.json",
          "pruebas/datos/idiomas_comunidad_1851.json",
          "traduccion/en/en.json", "data/idiomas/en/textos.json")
