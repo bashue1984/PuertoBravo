@@ -16,6 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Manual do editor de mod Puerto Bravo</h1>
 <p>O editor de mod é um programa separado, com janelas e controles normais do Windows, projetado para ser usado com um leitor de tela e um teclado. Com ele você cria tudo que um mod suporta sem escrever uma única linha à mão. Este manual está organizado por títulos.</p>
 
+<section id="community-city-life-data">
+<h2>Versão comunitária 1.8.5.3: atividades e horários dos locais</h2>
+<p>Em <code>infancia_actividades</code>, o campo opcional <code>lugar</code> indica o identificador de um local existente. Um passeio guiado respeita sua disponibilidade e horário nativo durante toda a sessão. É permitido terminar exatamente no fechamento. O campo não cria um local nem libera a navegação infantil.</p>
+<p>Os novos registros <code>parque_infantil</code> e <code>club_juvenil</code> compartilham grupos de recompensas existentes. O limite <code>edad_max</code> é exclusivo: 12 significa idades menores que 12. Preserve os grupos de exercício e prêmios para manter os limites diários entre atividades, tentativas e partidas salvas.</p>
+<p>Em <code>actividades_mayores</code>, o decimal opcional <code>edad_min</code> vai de 18 a 150 e assume 65 quando omitido. Só a conversa e o descanso ao ar livre permitem um mínimo inferior a 65; refeições gratuitas e jogos de tabuleiro mantêm o mínimo de 65. Preserve os identificadores <code>tertulia_mayores</code> e <code>parque_mayores</code>: as partidas os usam para registrar as recompensas diárias.</p>
+<p>O registro existente do centro cívico usa <code>carta</code> com o valor <code>cafeteria</code>. O menu usa preços, compras e efeitos de consumo nativos, não um novo sistema de estoque ou renda. Horários, cursos e água potável continuam usando seus dados habituais.</p>
+</section>
+
 <section id="community-childhood-data"><h2>Versão comunitária 1.8.5.2: infância, estilos desarmados e atividades para idosos</h2>
 <p>A versão comunitária 1.8.5.2 oferece cinco seções editáveis. Preserve os identificadores ao alterar um registro para que as partidas salvas e as regras de atividades continuem fazendo referência a ele.</p>
 <ul>
@@ -23,7 +31,7 @@ li { margin-bottom: .3em; }
 <li><code>infancia_familia</code>, em <code>infancia_familia.json</code>, define idades iniciais, parentesco, nomes e posses finitas da família simulada. Os dois pais e a tutora independente começam aos 18 anos. Encarna continua sendo a tia da história, com uma cronologia registrada separadamente, e não uma familiar simulada duplicada.</li>
 <li><code>infancia_pertenencias</code>, em <code>infancia_pertenencias.json</code>, acrescenta itens com restrição de idade por categoria do inventário nativo e identificador interno do item. Armas reais, substâncias e artigos adultos já têm restrições incorporadas. Os dados não alteram a propriedade nem a quantidade; a guarda pelo responsável e a liberação aos 18 usam o inventário nativo preservado.</li>
 <li><code>combate_sin_armas</code>, em <code>combate_sin_armas.json</code>, define o perfil de chutes aplicado aos punhos nativos: multiplicadores de dano, alcance, intervalo dos ataques e precisão, além da descrição e do som de impacto. Um multiplicador maior de intervalo significa ataques mais lentos. Punhos e pés continuam sendo estilos desarmados; esses registros não criam armas de inventário.</li>
-<li><code>actividades_mayores</code>, em <code>cuidados_mayores.json</code>, define atividades para idosos em tipos de locais existentes: conversa, descanso ao ar livre, refeição gratuita e jogos de mesa nativos. Os registros definem identificadores, tipos de locais, duração, mudanças de ânimo e necessidades, descrições e, quando aplicável, o identificador de um jogo de mesa existente. A idade mínima continua sendo 65 anos. Taxas, funcionários, suprimentos e contas da residência usam o sistema de cuidados existente; esta seção não cria novos lares de idosos.</li>
+<li><code>actividades_mayores</code>, em <code>cuidados_mayores.json</code>, define atividades para idosos em tipos de locais existentes: conversa, descanso ao ar livre, refeição gratuita e jogos de mesa nativos. Os registros definem identificadores, tipos de locais, duração, mudanças de ânimo e necessidades, descrições e, quando aplicável, o identificador de um jogo de mesa existente. A conversa e o descanso ao ar livre usam agora a idade mínima configurada; refeições gratuitas e jogos de tabuleiro mantêm o mínimo de 65. Taxas, funcionários, suprimentos e contas da residência usam o sistema de cuidados existente; esta seção não cria novos lares de idosos.</li>
 </ul></section>
 
 <h2>1. Abrindo o editor</h2>

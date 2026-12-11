@@ -16,6 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Cẩm nang trình chỉnh sửa mod Puerto Bravo</h1>
 <p>Trình chỉnh sửa mod là một chương trình riêng biệt, có các cửa sổ và điều khiển thông thường của Windows, được thiết kế để sử dụng với trình đọc màn hình và bàn phím. Với chương trình này, bạn có thể tạo mọi thứ mà một bản mod hỗ trợ mà không cần phải viết thủ công một dòng mã nào. Cẩm nang này được sắp xếp theo các đề mục.</p>
 
+<section id="community-city-life-data">
+<h2>Bản cộng đồng 1.8.5.3: hoạt động và giờ mở cửa địa điểm</h2>
+<p>Trong <code>infancia_actividades</code>, trường tùy chọn <code>lugar</code> tham chiếu mã địa điểm hiện có. Chuyến đi có hướng dẫn tuân thủ điều kiện sẵn có và giờ mở cửa gốc suốt buổi. Được phép kết thúc đúng giờ đóng cửa. Trường này không tạo địa điểm hoặc mở quyền đi lại tự do cho trẻ em.</p>
+<p>Các bản ghi mới <code>parque_infantil</code> và <code>club_juvenil</code> dùng chung nhóm thưởng hiện có. Giới hạn <code>edad_max</code> không bao gồm giá trị trên: 12 nghĩa là dưới 12 tuổi. Giữ các nhóm vận động và giải thưởng để bảo toàn hạn mức hằng ngày giữa hoạt động, lần thử và bản lưu.</p>
+<p>Trong <code>actividades_mayores</code>, số thập phân tùy chọn <code>edad_min</code> nằm từ 18 đến 150 và mặc định là 65 nếu bỏ trống. Chỉ trò chuyện và nghỉ ngoài trời có thể đặt tuổi tối thiểu dưới 65; bữa miễn phí và trò chơi bàn vẫn có ngưỡng 65 tuổi. Giữ mã <code>tertulia_mayores</code> và <code>parque_mayores</code>: bản lưu dùng chúng để ghi phần thưởng hằng ngày.</p>
+<p>Bản ghi địa điểm trung tâm hiện có đặt <code>carta</code> thành <code>cafeteria</code>. Trình đơn dùng giá, giao dịch mua và tác dụng ăn uống gốc, không thêm hệ thống kho hoặc thu nhập mới. Giờ mở cửa, khóa học và nước uống vẫn do dữ liệu thông thường quản lý.</p>
+</section>
+
 <h2>1. Mở trình chỉnh sửa</h2>
 <ul>
 <li>Chạy <strong>EditorMods.exe</strong>, nằm ngay cạnh <strong>PuertoBravo.exe</strong>.</li>

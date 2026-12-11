@@ -16,6 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Puerto Bravo mod editor manual</h1>
 <p>The mod editor is a separate program, with normal Windows windows and controls, designed to be used with a screen reader and a keyboard. With it you create everything a mod supports without writing a single line by hand. This manual is organized by headings.</p>
 
+<section id="community-city-life-data">
+<h2>Community 1.8.5.3: venue activities and opening hours</h2>
+<p>In <code>infancia_actividades</code>, the optional <code>lugar</code> field refers to an existing place ID. A guided visit respects that place's availability and native opening hours for the whole session. Finishing exactly at closing is allowed. The field does not create a location or enable free childhood navigation.</p>
+<p>The new <code>parque_infantil</code> and <code>club_juvenil</code> records share existing reward groups. Their <code>edad_max</code> limit is exclusive: 12 means ages below 12. Keep their existing exercise and prize groups to preserve daily limits across activities, retries and saves.</p>
+<p>In <code>actividades_mayores</code>, optional decimal <code>edad_min</code> ranges from 18 to 150 and defaults to 65 when omitted. Only conversation and outdoor rest can use a minimum below 65; free meals and boardgames retain their age-65 floor. Keep the existing <code>tertulia_mayores</code> and <code>parque_mayores</code> identifiers: saves use them for daily reward records.</p>
+<p>The civic centre's existing place record uses <code>carta</code> set to <code>cafeteria</code>. Its menu uses native food prices, purchases and consumption effects, not a new stock or income system. Existing venue schedules, courses and drinking water remain controlled by their normal data.</p>
+</section>
+
 <section id="community-childhood-data"><h2>Community 1.8.5.2: childhood, unarmed styles and senior activities</h2>
 <p>Community version 1.8.5.2 provides five editable sections. Keep the identifiers when changing a record so saved games and activity rules continue to refer to it.</p>
 <ul>
@@ -23,7 +31,7 @@ li { margin-bottom: .3em; }
 <li><code>infancia_familia</code>, in <code>infancia_familia.json</code>, defines the simulated household's starting ages, relationships, names and finite possessions. Both parents and the separate guardian start at 18. Encarna remains a scripted aunt with separately recorded story chronology, not a duplicate simulated family member.</li>
 <li><code>infancia_pertenencias</code>, in <code>infancia_pertenencias.json</code>, adds age-restricted items by native inventory category and internal item identifier. Real weapons, substances and adult items already have built-in restrictions. The data change neither ownership nor quantity; guardian custody and release at age 18 use the retained native inventory.</li>
 <li><code>combate_sin_armas</code>, in <code>combate_sin_armas.json</code>, defines the kick profile applied to the native fists: damage, reach, cadence and accuracy multipliers plus its description and impact sound. A larger cadence multiplier means slower attacks. Fists and feet remain unarmed styles; these records do not create inventory weapons.</li>
-<li><code>actividades_mayores</code>, in <code>cuidados_mayores.json</code>, defines senior activities at existing venue types: conversation, outdoor rest, a free meal and native boardgames. Records set identifiers, venue types, duration, mood and need changes, descriptions and an existing boardgame identifier when applicable. Eligibility remains age 65 or older. Residence fees, staff, supplies and care accounting use the existing care system; this section does not define new care homes.</li>
+<li><code>actividades_mayores</code>, in <code>cuidados_mayores.json</code>, defines senior activities at existing venue types: conversation, outdoor rest, a free meal and native boardgames. Records set identifiers, venue types, duration, mood and need changes, descriptions and an existing boardgame identifier when applicable. Conversation and outdoor rest now follow their configured minimum age; free meals and boardgames retain a minimum of 65. Residence fees, staff, supplies and care accounting use the existing care system; this section does not define new care homes.</li>
 </ul></section>
 
 <h2>1. Opening the editor</h2>

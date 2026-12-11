@@ -6,7 +6,7 @@
 
 > *This README is also available in English: [read it in English](README_en.md).*
 
-Audiojuego de mundo abierto, en español, en inglés, en portugués de Brasil, en ruso, en vietnamita, en polaco y en chino simplificado, y totalmente accesible. Se juega solo con el oído: con teclado o con mando (de Xbox, de PlayStation, de Nintendo u otro, con los nombres de botones que elijas), y con lector de pantalla (NVDA, JAWS o la voz de Windows). No hace falta ver la pantalla para nada. Edición comunitaria 1.8.5.1, basada en la versión oficial 1.8.5.
+Audiojuego de mundo abierto, en español, en inglés, en portugués de Brasil, en ruso, en vietnamita, en polaco y en chino simplificado, y totalmente accesible. Se juega solo con el oído: con teclado o con mando (de Xbox, de PlayStation, de Nintendo u otro, con los nombres de botones que elijas), y con lector de pantalla (NVDA, JAWS o la voz de Windows). No hace falta ver la pantalla para nada. Edición comunitaria 1.8.5.3, basada en la versión oficial 1.8.5.
 
 Es un juego original. Su ciudad, su historia, sus personajes y su música son propios.
 
@@ -18,6 +18,16 @@ Este documento tiene cuatro partes, y al final los colaboradores y la licencia:
 4. [Packs de sonidos y de música](#4-packs-de-sonidos-y-de-música): cambiar cómo suena.
 
 ---
+
+## Infancia y vida urbana
+
+El inicio opcional **Nueva partida desde el nacimiento** usa menús narrados para los cuidados familiares, guardería, colegio, salidas supervisadas y amistades. Los progenitores y tutores empiezan con 18 años y envejecen con el mundo. Conservas tus pertenencias: los artículos restringidos quedan bloqueados hasta los 18 y los guardados por un tutor siguen siendo tuyos. Al llegar a adulto, la historia existente de detención injusta conduce al inicio adulto conocido. Sigue disponible el inicio adulto normal.
+
+Para el combate adulto local, **I → Armas → Combate sin armas** permite elegir puños o patadas. Desde los 65, los cuidados voluntarios de residencia y las actividades de mayores usan los lugares, personal, suministros y tiempo transcurrido existentes.
+
+La comunitaria 1.8.5.3 abre el descanso del parque y la tertulia a adultos desde los 18, con premios diarios de ánimo separados, y añade la cafetería de pago del centro. Las salidas guiadas incorporan juegos infantiles de 3 a 11 años y un club juvenil de memoria de 12 a 17. Comparten límites existentes y respetan horarios. Las sesiones infantiles avanzan el tiempo explícitamente; las actividades adultas con duración necesitan que corra el reloj.
+
+Consulta el [manual del juego](data/docs/manual_es.html#community-city-life) para los controles, duraciones, edades y premios, y las [novedades](data/docs/novedades_es.html) para el historial. El [manual inglés](README.md) sigue siendo la referencia principal de la comunidad.
 
 ## Una nota sobre los sonidos
 

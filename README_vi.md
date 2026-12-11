@@ -4,7 +4,7 @@
 
 > *Tài liệu này cũng có bản tiếng Tây Ban Nha ([Español](README_es.md)) và tiếng Anh ([English](README_en.md)).*
 
-Trò chơi âm thanh thế giới mở, hỗ trợ tiếng Việt, tiếng Anh và tiếng Tây Ban Nha, hoàn toàn tiếp cận. Trò chơi được trải nghiệm hoàn toàn bằng thính giác: sử dụng bàn phím hoặc tay cầm Xbox / PlayStation, kết hợp cùng trình đọc màn hình (NVDA, JAWS hoặc giọng đọc Windows). Bạn hoàn toàn không cần nhìn vào màn hình để chơi. Bản cộng đồng 1.8.3.2, dựa trên phiên bản chính thức 1.8.3.
+Trò chơi âm thanh thế giới mở, hỗ trợ tiếng Việt, tiếng Anh và tiếng Tây Ban Nha, hoàn toàn tiếp cận. Trò chơi được trải nghiệm hoàn toàn bằng thính giác: sử dụng bàn phím hoặc tay cầm Xbox / PlayStation, kết hợp cùng trình đọc màn hình (NVDA, JAWS hoặc giọng đọc Windows). Bạn hoàn toàn không cần nhìn vào màn hình để chơi. Bản cộng đồng 1.8.5.3, dựa trên phiên bản chính thức 1.8.5.
 
 Đây là một trò chơi nguyên bản. Thành phố, cốt truyện, các nhân vật và âm nhạc đều là sáng tạo riêng của tác phẩm.
 
@@ -16,6 +16,16 @@ Tài liệu này gồm bốn phần:
 4. [Gói âm thanh và âm nhạc](#4-gói-âm-thanh-và-âm-nhạc): tùy biến và thay đổi âm thanh trong trò chơi.
 
 ---
+
+## Tuổi thơ và đời sống thành phố
+
+Lựa chọn bắt đầu từ lúc sinh dùng trình đơn có lời đọc cho chăm sóc gia đình, nhà trẻ, trường học, chuyến đi có giám hộ và tình bạn. Cha mẹ cùng người giám hộ bắt đầu ở tuổi 18 rồi già đi cùng thế giới. Đồ đạc vẫn thuộc về bạn: vật phẩm hạn chế theo tuổi bị khóa đến 18, còn đồ người giám hộ giữ hộ không bị mất quyền sở hữu. Khi trưởng thành, cốt truyện bị bắt oan hiện có dẫn đến điểm khởi đầu người lớn quen thuộc. Cách bắt đầu trực tiếp ở tuổi trưởng thành vẫn có sẵn.
+
+Trong chiến đấu người lớn cục bộ, trình đơn vũ khí của **I** cho phép chọn đấm hoặc đá. Từ 65 tuổi, chăm sóc nội trú tự nguyện và hoạt động người cao tuổi dùng địa điểm, nhân viên, vật tư và thời gian trôi qua hiện có.
+
+Bản cộng đồng 1.8.5.3 mở nghỉ tại công viên và trò chuyện tại trung tâm cho người từ 18 tuổi, với thưởng tâm trạng hằng ngày riêng, đồng thời thêm quán cà phê trả tiền. Chuyến đi có hướng dẫn thêm sân chơi cho tuổi 3–11 và câu lạc bộ nhớ màu cho tuổi 12–17. Chúng dùng chung hạn mức thưởng hiện có và tuân thủ giờ mở cửa. Buổi tuổi thơ chủ động tiến thời gian; hoạt động người lớn có thời lượng cần đồng hồ chạy.
+
+Xem [cẩm nang trong trò chơi](data/docs/manual_vi.html#community-city-life) để biết điều khiển, thời lượng, tuổi và phần thưởng. [Hướng dẫn tiếng Anh](README.md) vẫn là tài liệu chính của cộng đồng; [lịch sử thay đổi tiếng Anh](data/docs/novedades_en.html) giữ các bản trước.
 
 ## Lời ngỏ về âm thanh
 

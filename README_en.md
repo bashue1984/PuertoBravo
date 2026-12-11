@@ -1,12 +1,12 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Community edition — source version 1.8.5.1, based on official 1.8.5.**
+**Community edition — source version 1.8.5.3, based on official 1.8.5.**
 
 This is the full English manual for the [bashue1984 community fork](https://github.com/bashue1984/PuertoBravo). Puerto Bravo was created by **Héctor J. Benítez Corredera (hxebolax)**; the [original project](https://github.com/hxebolax/PuertoBravo), its author credit and its license are preserved.
 
 **Community features include:** [vehicle flight, landing anywhere, water travel, jetpacks and hyperdrives](docs/travel-community-1.8.3.3.md), and [romance in your current location](docs/romance-current-location.md). Download the version shown on the published release; source changes may be ahead of that release.
 
-For the current integration, see the [in-game 1.8.5.1 change log](data/docs/novedades_en.html), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
+For the current integration, see the [in-game 1.8.5.3 change log](data/docs/novedades_en.html), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
 
 **[Download published Windows builds from this community repository's Releases page](https://github.com/bashue1984/PuertoBravo/releases).** If no release is listed, a packaged build is not yet available.
 
@@ -20,7 +20,7 @@ Simplified Chinese covers the official base; some community-specific text remain
 
 > *Este README también está en español: [léelo en español](README_es.md).*
 
-An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.5.1, based on official version 1.8.5.
+An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.5.3, based on official version 1.8.5.
 
 It is an original game. Its city, its story, its characters and its music are its own.
 
@@ -32,6 +32,16 @@ This document has four parts, followed by the contributors and the license:
 4. [Sound and music packs](#4-sound-and-music-packs): changing how it sounds.
 
 ---
+
+## Childhood and city life
+
+The optional **New game from birth** start uses narrated menus for family care, nursery, school, supervised outings and friendships. Parents and guardians start at 18 and age with the world. Childhood keeps your belongings; age-restricted items stay locked until 18, and items held by a guardian remain yours. At adulthood, the existing wrongful-arrest story leads to the familiar adult start. The normal adult start remains available.
+
+For ordinary local adult combat, **I → Weapons → Unarmed combat** selects fists or kicks. From age 65, voluntary residence care and senior activities use existing venues, staff, supplies and elapsed time.
+
+Community 1.8.5.3 opens park rest and civic conversation to adults from 18, with separate daily mood rewards, and adds a paid civic café. Guided childhood visits add a playground for ages 3–11 and a youth memory club for ages 12–17. These share existing reward limits and respect venue hours. Childhood menu sessions explicitly advance time; adult timed activities require the world clock to run.
+
+See the [in-game English manual](data/docs/manual_en.html#community-city-life) for controls, durations, age boundaries, shared rewards and the childhood story. The [change log](data/docs/novedades_en.html) retains the earlier release history. Local installation remains the player's responsibility; source changes and automated tests do not establish that a downloaded build has been installed.
 
 ## Saved custom characters and voices
 

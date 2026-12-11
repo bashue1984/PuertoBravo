@@ -1,6 +1,6 @@
 # Next city-life and heritage-content plan
 
-**Planning only: every addition proposed below is unimplemented.** Finish verification and publication of the current release before implementing these batches. The player handles local download and installation; source features, automated checks and publication are not proof of an installed working game.
+**Development status:** Community 1.8.5.2 has been published. The focused park, civic-café, playground and youth-memory work is implemented on the isolated 1.8.5.3 development branch and is undergoing integration checks. The heritage venues, roadside stops, delivery and salvage batches below remain proposals. The player handles local download and installation; source features, automated checks and publication are not proof of an installed working game.
 
 This plan follows the [community development order](development-roadmap.md) and preserves the [historic venues and neighbourhood/roadside proposal](future-historic-venues.md). Scouting used community source `5fb4889901bdfdbad165195efa2d88137f4ed5ec` and proposal `d267f0b8d7758cf4a452d18d18158d1e7a036923`.
 
@@ -96,4 +96,4 @@ Acceptance must exercise real menus and native time/purchases:
 - Childhood opening hours, suspended outings, wrong-answer practice, shared limits, save/load, guardian death and interruption at adulthood preserve existing protections.
 - Academy courses and fountain access survive refresh without duplicate entries. Keyboard/F1 coverage, editor round-trip and native strict English extraction/fusion pass.
 
-Extend `pruebas/test_cuidados_mayores.py`, `test_menus_locales.py`, `test_necesidades_npc.py`, `test_infancia_estado.py` and `test_infancia_actividades.py`, plus focused integration tests where needed. This design record adds no executed-test or installation claim.
+Extend `pruebas/test_cuidados_mayores.py`, `test_menus_locales.py`, `test_necesidades_npc.py`, `test_infancia_estado.py` and `test_infancia_actividades.py`, plus focused integration tests where needed. This design records the intended acceptance cases. Consult the final validation evidence before treating a case as verified; local installation remains unverified.

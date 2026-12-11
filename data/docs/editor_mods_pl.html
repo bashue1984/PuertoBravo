@@ -16,6 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Podręcznik edytora modów Puerto Bravo</h1>
 <p>Edytor modów to osobny program, ze zwykłymi oknami i kontrolkami Windows, przygotowany do pracy z czytnikiem ekranu i klawiaturą. Tworzy się w nim wszystko, co może zawierać mod, bez pisania ręcznie ani jednej linijki. Ten podręcznik jest podzielony nagłówkami.</p>
 
+<section id="community-city-life-data">
+<h2>Wersja społecznościowa 1.8.5.3: aktywności i godziny miejsc</h2>
+<p>W <code>infancia_actividades</code> opcjonalne pole <code>lugar</code> wskazuje identyfikator istniejącego miejsca. Wyjście z opiekunem respektuje dostępność i zwykłe godziny otwarcia przez całą sesję. Można skończyć dokładnie o zamknięciu. Pole nie tworzy miejsca ani nie odblokowuje swobodnego poruszania się dziecka.</p>
+<p>Nowe rekordy <code>parque_infantil</code> i <code>club_juvenil</code> korzystają ze wspólnych, istniejących grup nagród. Granica <code>edad_max</code> jest wyłączna: 12 oznacza wiek poniżej 12 lat. Zachowaj grupy ćwiczeń i nagród, aby utrzymać dzienne limity między aktywnościami, próbami i zapisami.</p>
+<p>W <code>actividades_mayores</code> opcjonalna liczba dziesiętna <code>edad_min</code> mieści się w zakresie 18–150; brak pola oznacza 65. Tylko rozmowa i odpoczynek na zewnątrz mogą mieć minimum poniżej 65; bezpłatne posiłki i gry planszowe zachowują próg 65 lat. Zachowaj identyfikatory <code>tertulia_mayores</code> i <code>parque_mayores</code>: zapis gry używa ich do rejestrowania dziennych nagród.</p>
+<p>Istniejący rekord centrum ma pole <code>carta</code> ustawione na <code>cafeteria</code>. Menu korzysta ze zwykłych cen, zakupów i efektów jedzenia, bez nowego systemu zapasów ani dochodów. Godziny, kursy i woda pitna nadal korzystają z dotychczasowych danych.</p>
+</section>
+
 <h2>1. Otwieranie edytora</h2>
 <ul>
 <li>Uruchom <strong>EditorMods.exe</strong>, który jest obok <strong>PuertoBravo.exe</strong>.</li>

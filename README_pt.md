@@ -6,7 +6,7 @@
 
 Documentação adicional em português: [como contribuir](CONTRIBUTING_pt.md), [formato técnico dos mods](desarrollo/formato_de_los_mods_pt.html), [instruções do servidor](servidor/despliegue/LEEME_servidor_pt.txt) e [servidor em outros sistemas](servidor/despliegue/LEEME_otros_sistemas_pt.txt).
 
-Um audiogame de mundo aberto, em espanhol, inglês, vietnamita e português do Brasil, totalmente acessível. Você joga só pelo som, com o teclado ou um controle Xbox ou PlayStation e um leitor de tela (NVDA, JAWS ou a voz do Windows). Não é preciso enxergar a tela. Edição comunitária 1.8.3.2, baseada na versão oficial 1.8.3.
+Um audiogame de mundo aberto, em espanhol, inglês, vietnamita e português do Brasil, totalmente acessível. Você joga só pelo som, com o teclado ou um controle Xbox ou PlayStation e um leitor de tela (NVDA, JAWS ou a voz do Windows). Não é preciso enxergar a tela. Edição comunitária 1.8.5.3, baseada na versão oficial 1.8.5.
 
 É um jogo original. Sua cidade, sua história, seus personagens e sua música são seus.
 
@@ -18,6 +18,16 @@ Este documento tem quatro partes:
 4. [Pacotes de som e música](#4-pacotes-de-som-e-música): alterando a forma como soa.
 
 ---
+
+## Infância e vida urbana
+
+O início opcional desde o nascimento usa menus narrados de cuidados familiares, creche, escola, passeios supervisionados e amizades. Pais e responsáveis começam aos 18 anos e envelhecem com o mundo. Seus pertences são mantidos: itens restritos ficam bloqueados até os 18, e objetos guardados pelo responsável continuam sendo seus. Ao chegar à idade adulta, a história existente de prisão injusta leva ao início adulto conhecido. O início adulto normal continua disponível.
+
+No combate adulto local, **I → Armas → Combate desarmado** permite escolher punhos ou chutes. A partir dos 65, os cuidados residenciais voluntários e as atividades para idosos usam locais, funcionários, suprimentos e tempo decorrido existentes.
+
+A comunitária 1.8.5.3 abre o descanso no parque e a conversa no centro a adultos desde os 18, com recompensas diárias de ânimo separadas, e acrescenta a cafeteria paga do centro. Passeios guiados incluem o playground dos 3 aos 11 e um clube juvenil de memória dos 12 aos 17. Compartilham os limites existentes e respeitam os horários. Sessões infantis avançam o tempo explicitamente; atividades adultas com duração precisam do relógio em funcionamento.
+
+Consulte o [manual do jogo](data/docs/manual_pt.html#community-city-life) para controles, durações, idades e recompensas. O [manual inglês](README.md) continua sendo a referência principal da comunidade, e o [histórico em inglês](data/docs/novedades_en.html) preserva as versões anteriores.
 
 ## Uma nota sobre os sons
 

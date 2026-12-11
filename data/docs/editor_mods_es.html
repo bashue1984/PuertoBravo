@@ -16,6 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Manual del editor de mods de Puerto Bravo</h1>
 <p>El editor de mods es un programa aparte, con ventanas y controles normales de Windows, pensado para usarse con lector de pantalla y teclado. Con él se crea todo lo que admite un mod sin escribir ni una línea a mano. Este manual está organizado por encabezados.</p>
 
+<section id="community-city-life-data">
+<h2>Versión comunitaria 1.8.5.3: actividades y horarios de los lugares</h2>
+<p>En <code>infancia_actividades</code>, el campo opcional <code>lugar</code> indica el identificador de un lugar existente. Una salida guiada respeta su disponibilidad y horario nativo durante toda la sesión. Se permite terminar exactamente al cierre. El campo no crea un lugar ni permite la navegación infantil libre.</p>
+<p>Los registros nuevos <code>parque_infantil</code> y <code>club_juvenil</code> comparten grupos de premios existentes. El límite <code>edad_max</code> es exclusivo: 12 significa edades inferiores a 12. Conserva sus grupos de ejercicio y premios para mantener los límites diarios entre actividades, reintentos y partidas guardadas.</p>
+<p>En <code>actividades_mayores</code>, el decimal opcional <code>edad_min</code> admite de 18 a 150 y vale 65 si se omite. Solo la tertulia y el descanso al aire libre permiten un mínimo inferior a 65; la comida gratuita y los juegos de mesa conservan ese mínimo de 65. Mantén los identificadores <code>tertulia_mayores</code> y <code>parque_mayores</code>: las partidas los usan para registrar los premios diarios.</p>
+<p>El registro existente del centro cívico usa <code>carta</code> con el valor <code>cafeteria</code>. Su menú usa los precios, compras y efectos de consumo nativos, no un sistema nuevo de existencias o ingresos. Los horarios, cursos y agua potable siguen usando sus datos habituales.</p>
+</section>
+
 <section id="community-childhood-data"><h2>Versión comunitaria 1.8.5.2: infancia, estilos sin armas y actividades de mayores</h2>
 <p>La versión comunitaria 1.8.5.2 ofrece cinco secciones editables. Conserva los identificadores al cambiar un registro para que las partidas y las reglas de actividades sigan haciendo referencia a él.</p>
 <ul>
@@ -23,7 +31,7 @@ li { margin-bottom: .3em; }
 <li><code>infancia_familia</code>, en <code>infancia_familia.json</code>, define las edades iniciales, el parentesco, los nombres y las posesiones finitas de la familia simulada. Ambos progenitores y la tutora independiente empiezan con 18 años. Encarna sigue siendo la tía del guion, con una cronología registrada aparte, no un familiar simulado duplicado.</li>
 <li><code>infancia_pertenencias</code>, en <code>infancia_pertenencias.json</code>, añade objetos restringidos por edad mediante su categoría de inventario nativo y su identificador interno. Las armas reales, las sustancias y los artículos para adultos ya tienen restricciones incorporadas. Los datos no cambian la propiedad ni la cantidad; la custodia y la devolución a los 18 usan el inventario nativo conservado.</li>
 <li><code>combate_sin_armas</code>, en <code>combate_sin_armas.json</code>, define el perfil de patadas aplicado a los puños nativos: multiplicadores de daño, alcance, cadencia y precisión, además de descripción y sonido de impacto. Un multiplicador de cadencia mayor significa ataques más lentos. Los puños y los pies siguen siendo estilos sin armas; estos registros no crean armas de inventario.</li>
-<li><code>actividades_mayores</code>, en <code>cuidados_mayores.json</code>, define actividades de mayores en tipos de local existentes: conversación, descanso al aire libre, comida gratuita y juegos de mesa nativos. Los registros fijan identificadores, tipos de local, duración, cambios de ánimo y necesidades, descripciones y, cuando corresponde, el identificador de un juego de mesa existente. Se mantienen los 65 años como edad mínima. Las cuotas, el personal, los suministros y las cuentas de residencia usan el sistema de cuidados existente; esta sección no crea nuevas residencias.</li>
+<li><code>actividades_mayores</code>, en <code>cuidados_mayores.json</code>, define actividades de mayores en tipos de local existentes: conversación, descanso al aire libre, comida gratuita y juegos de mesa nativos. Los registros fijan identificadores, tipos de local, duración, cambios de ánimo y necesidades, descripciones y, cuando corresponde, el identificador de un juego de mesa existente. La tertulia y el descanso al aire libre usan ahora su edad mínima configurada; la comida gratuita y los juegos de mesa mantienen el mínimo de 65. Las cuotas, el personal, los suministros y las cuentas de residencia usan el sistema de cuidados existente; esta sección no crea nuevas residencias.</li>
 </ul></section>
 
 <h2>1. Abrir el editor</h2>
