@@ -7,6 +7,8 @@ import re
 import subprocess
 import sys
 
+import pytest
+
 RAIZ = Path(__file__).resolve().parents[1]
 GUIAS = ("manual", "teclas", "cambiar_sonidos", "editor_mods", "servidor")      # las novedades, desde la 1.7.3, solo en español y en inglés
 HUECOS = re.compile(r"\{[^{}]*\}")
@@ -236,4 +238,31 @@ def test_el_readme_conserva_los_enlaces_y_sus_apartados():
         if enlace.startswith("#"):
             assert enlace[1:] in anclas, enlace
         elif ":" not in enlace:
-            assert (RAIZ / enlace).is_file(), enlace
+            _comprobar_enlace_local(enlace)
+
+
+def _comprobar_enlace_local(enlace, raiz=RAIZ):
+    archivo, _, fragmento = enlace.partition("#")
+    destino = raiz / archivo
+    assert destino.is_file(), enlace
+    if fragmento:
+        texto = destino.read_text(encoding="utf-8")
+        if destino.suffix.lower() in (".html", ".htm"):
+            documento = _Documento()
+            documento.feed(texto)
+            anclas = documento.ids
+        else:
+            assert destino.suffix.lower() == ".md", enlace
+            titulos = re.findall(r"^#{1,6} (.+)$", texto, re.M)
+            anclas = {re.sub(r"[^\w\- ]", "", titulo.lower()).replace(" ", "-") for titulo in titulos}
+        assert fragmento in anclas, enlace
+
+
+def test_el_enlace_a_una_seccion_html_exige_el_archivo_y_el_identificador(tmp_path):
+    ruta = tmp_path / "manual.html"
+    ruta.write_text('<section id="community-city-life"><h2>Ciudad</h2></section>', encoding="utf-8")
+    _comprobar_enlace_local("manual.html#community-city-life", tmp_path)
+    with pytest.raises(AssertionError):
+        _comprobar_enlace_local("manual.html#no-existe", tmp_path)
+    with pytest.raises(AssertionError):
+        _comprobar_enlace_local("ausente.html#community-city-life", tmp_path)
