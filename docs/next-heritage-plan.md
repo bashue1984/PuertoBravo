@@ -26,3 +26,9 @@ Verify actual keyboard routes in both directions, stairs and lift, save/reload o
 Verify takeaway receipt, expiry and quantities through save/reload, partial transfer and later consumption. Exercise funds, capacity, sold-out stock, changed prices, duplicate confirmations, interrupted table service, player and NPC purchases, ownership and replenishment. Keep NPC purchases and business payouts from creating duplicate money or stock.
 
 Use architecture checks first and meaningful native tests for the changed paths, with deliberate regressions proving the guards. Then update English and all existing manual/editor languages and the current news entries. A release requires source gates, actual compiled probes and verified packages; development tests alone are not a release or local installation.
+
+## Integrated source validation
+
+The 1.8.5.4 integration retains the acceptance criteria above. Separate Windows runs verified 48 native navigation cases, 73 commerce cases, 77 UI cases, nine focused NPC duration/save cases and the ten-step source rehearsal of the future compiled probe. Architecture gates, strict English and deliberate faulty-control runs also passed in those focused branches. Native food hydration and walking companions were preserved when correcting two mistaken test expectations. Existing cooking/schema and neighbouring NPC/business/heir tests were exercised in the component branches. These counts overlap across runs and are not a combined-suite total.
+
+The assembled source still requires its catalog/header generation, combined source gates, actual compiled probe and authenticated packages before release. No local installation is performed by this workflow.

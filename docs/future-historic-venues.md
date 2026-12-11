@@ -1,6 +1,6 @@
 # Future historic venues
 
-**Proposal for the next world-content update; not implemented or part of the current candidate.** Research checked 11 December 2026. “J Lion's” is understood here as **J. Lyons & Co.** The requested real names are retained.
+**Proposal and research record.** The community 1.8.5.4 development source now implements the composite Lyons/Wimpy complex and neighbouring fish-and-chip and sweet shops described below. The other venues, delivery services and roadside stops remain future proposals. Check the published release for availability; source development is not evidence of local installation. Research checked 11 December 2026. “J Lion's” is understood here as **J. Lyons & Co.** The requested real names are retained.
 
 Start with a Lyons complex, then add one dining venue and one attraction from each country's history. Present different periods through era-specific visits or clearly labelled historical recreations, rather than implying that all these places operated together.
 

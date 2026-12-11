@@ -16,6 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Puerto Bravo mod editor manual</h1>
 <p>The mod editor is a separate program, with normal Windows windows and controls, designed to be used with a screen reader and a keyboard. With it you create everything a mod supports without writing a single line by hand. This manual is organized by headings.</p>
 
+<section id="community-historic-data">
+<h2>Community 1.8.5.4: permanent interiors and historic shops</h2>
+<p>Permanent floors use map type <code>interior</code>, the surrounding town in <code>localidad</code>, and the canonical exterior business place in <code>edificio_id</code>. Add paired native <code>salida</code> doors with <code>a_pie</code>, reciprocal <code>a_lugar</code> values and <code>puerta_interior: true</code>. <code>horario_tipo</code> optionally supplies the native venue type whose hours the street entrance uses. Interior stairs, lifts and exits retain an unrestricted escape route.</p>
+<p>Use <code>sin_conexion: true</code> for community-only maps and exterior entrances. Such maps and their places are excluded from the official network-world catalog. The shipped historic district is local-game content.</p>
+<p>Each <code>comercios_historicos</code> record names an existing service <code>lugar</code>, its physical canonical <code>negocio</code>, native <code>productos</code>, supported <code>modos</code>, initial <code>existencias</code> and later-day <code>reposicion</code>. <code>comer</code> consumes one item after service; <code>llevar</code> creates carried food. Products retain normal prices, effects and expiry.</p>
+<p><code>estilo: mostrador</code>, the default, uses zero minutes. <code>estilo: mesa</code> requires <code>minutos</code> from 1 to 60 for eating here; takeaway remains immediate. Interrupted orders do not reserve stock or charge. Several service records may share one business, but each must physically belong to it. Their paid sales share its till; they must not add a second passive-income calculation.</p>
+</section>
+
 <section id="community-city-life-data">
 <h2>Community 1.8.5.3: venue activities and opening hours</h2>
 <p>In <code>infancia_actividades</code>, the optional <code>lugar</code> field refers to an existing place ID. A guided visit respects that place's availability and native opening hours for the whole session. Finishing exactly at closing is allowed. The field does not create a location or enable free childhood navigation.</p>

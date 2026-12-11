@@ -27,6 +27,7 @@ from . import mochila
 from . import vestuario
 from . import guardar_escaso
 from . import contratos
+from . import navegacion_interiores
 
 PELICULAS = [
     tr("«El último tranvía»: un drama lentísimo en el que no pasa nada, pero pasa muy bien."),
@@ -51,6 +52,8 @@ def _policia_cerca(p, radio=60):
 
 # ======================================================================== viajes
 def salida(p, l):
+    if l.get("puerta_interior") is True:
+        return navegacion_interiores.menu(p, l)
     app = p.app
     j = p.j
     dest = p.lug(l.get("a_lugar"))

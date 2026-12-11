@@ -1,6 +1,6 @@
 # Verified manual publication
 
-This workflow is pinned to `bashue1984/PuertoBravo`, version `1.8.5.3`, tag `cheats-v1.8.5.3`, and the `community/next-update` branch. It is a reviewed publication mechanism, not a background release watcher.
+This workflow is pinned to `bashue1984/PuertoBravo`, version `1.8.5.4`, tag `cheats-v1.8.5.4`, and the `community/next-update` branch. It is a reviewed publication mechanism, not a background release watcher.
 
 A push must start its commit message with **[candidate] [release]**. Ordinary pushes, pull requests, workflow-dispatch runs, and candidate-only pushes cannot publish. The existing architecture, unit, gameplay and updater gates are unchanged. Candidate compilation must then pass.
 
@@ -10,11 +10,11 @@ The three manual packages and immutable receipt are retained as separate raw Act
 
 The final job creates a draft versioned release, uploads missing verified assets, downloads and hashes every asset including the receipt, and rechecks that the asset identifiers have not changed. Only then does it publish. Only that final draft-to-published operation marks it as GitHub Latest, followed by verification of the Latest endpoint. The community updater uses its separate fixed cheats-stable URL. A retry using the same verified preparation can complete its existing draft or verify its already-published release without replacing assets. If an already-published retry finds that another release is Latest, it reports the mismatch without moving that other release. A conflicting tag, different preparation, changed upload or unexpected asset stops the operation; it never deletes or overwrites that asset. Failed verification leaves the draft for inspection. A new candidate with different bytes requires review of any previous incomplete draft.
 
-The previous `cheats-v1.8.5.2` release remains available. No release cleanup, component migration, author-repository operation or tag movement occurs here.
+The previous `cheats-v1.8.5.3` release remains available. No release cleanup, component migration, author-repository operation or tag movement occurs here.
 
 ## Automatic-update limitation and signing
 
-**Manual publication does not complete automatic-update support.** This workflow never uploads `version.json`, never changes `cheats-stable`, and never rotates the established community public key. The action summary and published release explicitly say that automatic updates cannot yet advertise 1.8.5.3.
+**Manual publication does not complete automatic-update support.** This workflow never uploads `version.json`, never changes `cheats-stable`, and never rotates the established community public key. The action summary and published release explicitly say that automatic updates cannot yet advertise 1.8.5.4.
 
 The established credential name for the separately reviewed signing stage is **PUERTOBRAVO_COMMUNITY_SIGNING_SEED**. The packaging helper's `sign` command accepts that environment variable only when its Ed25519 public key matches the existing community key. This manual-publication workflow deliberately does not read or wire that secret. A valid matching seed, signed-manifest verification, and a separately reviewed updater-channel activation are still required before enabling automatic updates.
 
