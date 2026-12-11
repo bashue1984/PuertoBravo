@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import xml.etree.ElementTree as ET
 import sys
+import threading
 
 import pytest
 
@@ -66,6 +67,15 @@ def test_archivo_de_tiempos_malformado_es_solo_una_estimacion(tmp_path, monkeypa
     d = P.leer_duraciones()
     assert d == {"arranque": P.ARRANQUE, "archivos": {}, "pruebas": {}}
     assert P.preparar_trabajos([(T.ARCHIVO, None)], d, 4, True) == [(P.SIN_DATO, T.ARCHIVO, None, None)]
+
+
+@pytest.fixture(autouse=True)
+def _estado_del_lanzador(monkeypatch):
+    monkeypatch.setattr(P, "PARADO", threading.Event())
+    monkeypatch.setattr(P, "CERROJO_PROCESOS", threading.Lock())
+    assert not P.EN_MARCHA
+    yield
+    assert not P.EN_MARCHA
 
 
 def _proyecto(tmp_path, monkeypatch, codigo, conftest=""):
@@ -268,3 +278,70 @@ def test_interrupcion_antes_de_lanzar_devuelve_130_y_no_guarda_exito(tmp_path, m
     monkeypatch.setattr(P, "limpiar_datos", lambda prefijo: None)
     assert P.main([T.ARCHIVO, "-n", "4", "--fragmentar-ciclo"]) == 130
     assert not (tmp_path / "duraciones.json").exists()
+
+
+def test_cancelar_antes_de_la_creacion_impide_el_lanzamiento_tardio(monkeypatch):
+    listo, continuar = threading.Event(), threading.Event()
+    errores, creados = [], []
+    def prohibido(*args, **kwargs):
+        creados.append(args)
+        raise AssertionError("Se lanzó un proceso después de cancelar")
+    monkeypatch.setattr(P.subprocess, "Popen", prohibido)
+    def trabajador():
+        listo.set()
+        continuar.wait(5)
+        try:
+            P._comunicar(["no debe arrancar"], P.entorno_proceso("tardio"))
+        except Exception as exc:
+            errores.append(exc)
+    hilo = threading.Thread(target=trabajador, daemon=True)
+    hilo.start()
+    assert listo.wait(5)
+    P.parar_todos()
+    continuar.set()
+    hilo.join(5)
+    assert not hilo.is_alive() and not creados
+    assert len(errores) == 1 and isinstance(errores[0], RuntimeError)
+
+
+def test_cancelar_durante_popen_espera_al_registro_y_recoge_el_hijo_real(monkeypatch):
+    crear = subprocess.Popen
+    dentro, continuar, cancelando = threading.Event(), threading.Event(), threading.Event()
+    procesos, errores, resultados = [], [], []
+    primera = True
+    def fabrica(*args, **kwargs):
+        nonlocal primera
+        if primera:
+            primera = False
+            dentro.set()
+            if not continuar.wait(5):
+                raise RuntimeError("No llegó la sincronización del test")
+            real = crear(*args, **kwargs)
+            procesos.append(real)
+            return real
+        return crear(*args, **kwargs)
+    monkeypatch.setattr(P.subprocess, "Popen", fabrica)
+    def trabajador():
+        try:
+            resultados.append(P._comunicar([sys.executable, "-c", "import time; time.sleep(30)"],
+                                          P.entorno_proceso("registro")))
+        except Exception as exc:
+            errores.append(exc)
+    def cancelar():
+        cancelando.set()
+        P.parar_todos()
+    hilo = threading.Thread(target=trabajador, daemon=True)
+    fin = threading.Thread(target=cancelar, daemon=True)
+    hilo.start()
+    try:
+        assert dentro.wait(5)
+        fin.start()
+        assert cancelando.wait(5)
+    finally:
+        continuar.set()
+    fin.join(10)
+    hilo.join(10)
+    assert not fin.is_alive() and not hilo.is_alive() and not errores
+    assert len(procesos) == 1 and procesos[0].poll() is not None
+    assert len(resultados) == 1 and resultados[0][1] != 0
+    assert P.PARADO.is_set() and not P.EN_MARCHA

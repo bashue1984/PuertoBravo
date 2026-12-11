@@ -210,10 +210,15 @@ def limpiar_datos(prefijo):
 
 
 EN_MARCHA = set()                # los pytest que están corriendo: si se interrumpe el lanzador, se paran
+CERROJO_PROCESOS = threading.Lock()
+PARADO = threading.Event()
 
 
 def parar_todos():
-    for p in list(EN_MARCHA):
+    with CERROJO_PROCESOS:
+        PARADO.set()
+        procesos = list(EN_MARCHA)
+    for p in procesos:
         try:
             if os.name == "nt":          # /T: también lo que haya lanzado ese pytest (servidores, la ronda en inglés...)
                 subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
@@ -287,9 +292,12 @@ def clasificar(res, completo):
 
 
 def _comunicar(orden, entorno):
-    p = subprocess.Popen(orden, cwd=RAIZ, env=entorno, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         encoding="utf-8", errors="replace")
-    EN_MARCHA.add(p)
+    with CERROJO_PROCESOS:
+        if PARADO.is_set():
+            raise RuntimeError("El lanzador ya está interrumpido; no se crea otro proceso.")
+        p = subprocess.Popen(orden, cwd=RAIZ, env=entorno, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             encoding="utf-8", errors="replace")
+        EN_MARCHA.add(p)
     try:
         salida, _ = p.communicate()
         return salida, p.returncode
@@ -298,7 +306,8 @@ def _comunicar(orden, entorno):
         p.communicate()
         raise
     finally:
-        EN_MARCHA.discard(p)
+        with CERROJO_PROCESOS:
+            EN_MARCHA.discard(p)
 
 
 def entorno_proceso(ident):
@@ -394,6 +403,10 @@ def _duracion(s):
 
 
 def _main(argv=None):
+    with CERROJO_PROCESOS:
+        if EN_MARCHA:
+            raise RuntimeError("El lanzador todavía tiene procesos activos.")
+        PARADO.clear()
     ap = argparse.ArgumentParser(description="Lanza las pruebas repartidas entre varios procesos.",
                                  epilog="Lo que vaya después de «--» se pasa tal cual a cada pytest.")
     ap.add_argument("rutas", nargs="*", help="archivos, carpetas o pruebas sueltas (archivo::prueba); sin nada, toda la carpeta pruebas")
