@@ -33,6 +33,18 @@ These are future additions, not implemented features:
 
 Use normal prices, wages, optional business ownership and inventory accounting: each sale, delivery, bottle return or salvage transfer changes stock, money and ownership once. Jobs are for adults; children may make age-appropriate guided shop visits. These services retain the same user-controlled music and local-music preservation policy.
 
+## Proposed roadside stops
+
+“Little shef” means **Little Chef** here; “happy eats” is provisionally interpreted as **Happy Eater**, pending correction.
+
+- **Little Chef:** recreate the original roadside chain, which stopped operating in 2018, with breakfast and family-meal choices. [NationalWorld history](https://www.nationalworld.com/news/offbeat/little-chef-restaurant-food-roadside-motorway-nostalgia-family-trip-4242797)
+- **Happy Eater:** a former chain; propose a distinct family café recreation. [Contemporary Observer account](https://www.theguardian.com/lifeandstyle/2007/jan/07/foodanddrink.shopping)
+- **Welcome Break:** an active operator of service areas and hotels, with food, shops and fuel. [Official overview](https://welcomebreak.co.uk/about/)
+- **Spanish ventas:** Venta de Aires opened at a Toledo road junction in 1891 and still operates; use its traditional dining format as one example. [Official history](https://www.ventadeaires.com/nuestra-historia/)
+- **Spanish highway services:** Abades Loja on the A-92 combines cafés/restaurants, shops, toilets, fuel and a hotel. [Official facilities](https://www.abadesareas.com/abades-loja-a92/)
+
+Propose family-friendly food, rest, fuel and service stops along formerly vehicle-only game roads. Allow arrival on foot or by vehicle through existing travel permissions, with guided child visits. Offer adult catering, retail, delivery and maintenance jobs; apply the same normal stock, payments, ownership and optional-music rules below. None of these additions is implemented.
+
 ## Proposed implementation
 
 Use concise narrated menus for arrival, food, seating, activities, jobs and leaving. Show price, duration, age suitability and dietary effects before purchase. Keep counter service, table service and automat purchasing distinct.

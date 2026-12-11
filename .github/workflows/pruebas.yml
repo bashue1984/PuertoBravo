@@ -60,6 +60,41 @@ jobs:
           python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --junitxml=gate-evidence/architecture.xml 2>&1 | Tee-Object -FilePath gate-evidence/architecture.log
           exit $LASTEXITCODE
 
+      - name: Verify native strict English catalog before dependent gates
+        shell: python
+        run: |
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          from herramientas import candidato_ci as C
+          
+          lot = C.ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
+          if lot.exists():
+              raise FileExistsError("The temporary candidate translation lot already exists.")
+          C.write_json(lot, C.translation_pairs(C.ROOT))
+          evidence = C.ROOT / "gate-evidence"
+          evidence.mkdir(exist_ok=True)
+          for name, args in (
+              ("extract-translations", ["herramientas/i18n/extraer.py"]),
+              ("strict-translations", ["herramientas/i18n/fusionar.py", "--instalar", "--estricto"]),
+          ):
+              result = subprocess.run([sys.executable, *args], cwd=C.ROOT, text=True,
+                                      encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              print(result.stdout, end="")
+              (evidence / (name + ".log")).write_text(result.stdout, encoding="utf-8")
+              if result.returncode:
+                  origin = C.read_json(C.ROOT / "traduccion/origen.json")
+                  catalogue = C.read_json(C.ROOT / "traduccion/en/en.json")["textos"]
+                  review = C.read_json(C.ROOT / "traduccion/en/revisar.json")
+                  missing = {text: locations for text, locations in origin.items()
+                             if text not in catalogue and text not in review}
+                  report = {"missing": missing, "review": review}
+                  C.write_json(evidence / "translation-failures.json", report)
+                  print(json.dumps(report, ensure_ascii=False, indent=2))
+                  raise SystemExit(result.returncode)
+
       - name: Preserve source-check evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
