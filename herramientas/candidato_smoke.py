@@ -23,7 +23,8 @@ def preparar(raiz, recibo):
     comprobar(recibo, "isolated_no_site", sys.flags.isolated and sys.flags.no_site)
     lib = raiz / "lib"
     comprobar(recibo, "runtime_files",
-              (raiz / "PuertoBravo.exe").is_file() and (lib / "juego" / "__init__.pyc").is_file())
+              (raiz / "PuertoBravo.exe").is_file() and (lib / "juego" / "__init__.pyc").is_file()
+              and (raiz / "data" / "componentes_base_comunidad.json").is_file())
     prefijos = ("juego", "editor", "servidor", "panel_servidor", "numpy", "pygame", "sounddevice", "soundfile")
     comprobar(recibo, "no_preloaded_game",
               not any(n.split(".")[0] in prefijos for n in sys.modules))
