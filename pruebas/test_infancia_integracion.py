@@ -67,14 +67,15 @@ def test_cargar_infancia_conserva_progreso_y_no_repite_la_intro_adulta(robot):
     assert q.j.hab["punteria"] == 123
 
 
-def test_guardado_en_otro_idioma_conserva_identificadores_de_infancia(robot):
+def test_guardado_en_otro_idioma_conserva_identificadores_de_infancia(robot, monkeypatch):
     p = nueva(robot)
     p.j.infancia.datos["ultima_actividad"] = "laser_tag"
     p.j.infancia.datos["actividad_grupos"] = ["premio_juegos"]
     datos = copy.deepcopy(p.a_dict())
     anterior = i18n.actual()
     try:
-        i18n.cargar("en")
+        monkeypatch.delenv("PUERTOBRAVO_IDIOMA", raising=False)
+        assert i18n.cargar("en") == "en"
         p.app.empezar_partida(datos)
         q = p.app.partida
         assert q.j.infancia.datos["ultima_actividad"] == "laser_tag"

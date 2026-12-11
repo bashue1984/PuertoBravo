@@ -23,8 +23,8 @@
       ]
     },
     {
-      "id": "encarna",
-      "nombre": "Encarna",
+      "id": "tutora",
+      "nombre": "Tutora de la familia",
       "genero": "m",
       "rol": "tutor",
       "edad": 56,

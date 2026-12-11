@@ -16,6 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Puerto Bravo mod editor manual</h1>
 <p>The mod editor is a separate program, with normal Windows windows and controls, designed to be used with a screen reader and a keyboard. With it you create everything a mod supports without writing a single line by hand. This manual is organized by headings.</p>
 
+<section id="community-childhood-data"><h2>Development preview: childhood and unarmed styles</h2>
+<p>The next community source update adds three editable sections. These data do not announce a published release. Keep the identifiers when changing a record so saved games and activity rules continue to refer to it.</p>
+<ul>
+<li><code>infancia_actividades</code>, in <code>infancia.json</code>, controls age ranges, time spent, school and household rules, skill rewards, tickets and spoken descriptions. Childhood challenges remain nonlethal.</li>
+<li><code>infancia_familia</code>, in <code>infancia_familia.json</code>, defines the simulated household's starting ages, relationships, names and finite possessions. Its family guardian is separate from scripted story contacts.</li>
+<li><code>combate_sin_armas</code>, in <code>combate_sin_armas.json</code>, defines the kick profile applied to the native fists: damage, reach, cadence and accuracy multipliers plus its description and impact sound. A larger cadence multiplier means slower attacks. Fists and feet remain unarmed styles; these records do not create inventory weapons.</li>
+</ul></section>
+
 <h2>1. Opening the editor</h2>
 <ul>
 <li>Run <strong>EditorMods.exe</strong>, which is next to <strong>PuertoBravo.exe</strong>.</li>

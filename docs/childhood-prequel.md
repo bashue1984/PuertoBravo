@@ -22,7 +22,7 @@ You can play daily choices or advance a longer period with routine care and scho
 
 ## Time and immortality
 
-Age follows the game calendar, using the existing adjustable aging speed. NPCs also age during childhood and the prison years. Parents use persistent family identities; when they die naturally, their belongings follow the ordinary item-drop and pickup rules. A surviving caregiver or Encarna keeps the childhood path available. Player immortality does not make other people immortal. Groundhog Day keeps the date fixed, so it also prevents calendar aging during childhood. Turn it off when you want the calendar to move forward again.
+Age follows the game calendar, using the existing adjustable aging speed. NPCs also age during childhood and the prison years. Parents use persistent family identities; when they die naturally, their belongings follow the ordinary item-drop and pickup rules. A surviving parent or the separate family guardian keeps the childhood path available; if no household caregiver survives, the family care service takes over. Player immortality does not make other people immortal. Fixed story speakers such as the aunt Encarna remain scripted contacts; they are not duplicated as simulated household members by this prequel. Groundhog Day keeps the date fixed, so it also prevents calendar aging during childhood. Turn it off when you want the calendar to move forward again.
 
 Immortality allows a child to grow until exactly 18, then stops biological aging. It does not make an older adult younger. A large time advance cannot push an immortal child beyond 18, and switching immortality off does not restore years that the cheat prevented.
 

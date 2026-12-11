@@ -55,6 +55,8 @@
     "El avance se guarda con la partida. Puedes pausarlo, guardar o abrir las opciones.": "The pending advance is saved with your game. You can pause it, save or open options.",
     "Reanudar el avance": "Resume the time advance",
     "Pausar el avance": "Pause the time advance",
-    "Pausa o reanuda la misma rutina sin repetir el tiempo ya vivido.": "Pause or resume the same routine without repeating elapsed time."
+    "Pausa o reanuda la misma rutina sin repetir el tiempo ya vivido.": "Pause or resume the same routine without repeating elapsed time.",
+    "Las actividades escolares están disponibles de lunes a viernes. Los cuidados y los deberes siguen disponibles.": "School activities are available Monday to Friday. Care and homework remain available.",
+    "La actividad no terminó. No recibes recompensas por completarla.": "The activity did not finish. You receive no completion rewards."
   }
 }

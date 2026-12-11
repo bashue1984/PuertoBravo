@@ -5,10 +5,10 @@ from .subsistemas import Estado
 
 
 class EstadoInfancia(Estado):
-    CAMPOS = (("datos", "infancia", {}),)
+    CAMPOS = (("datos", "infancia_datos", {}),)
 
     def de_dict(self, d):
-        datos = d.get("infancia", {})
+        datos = d.get("infancia_datos", {})
         self.datos = copy.deepcopy(datos) if isinstance(datos, dict) else {}
 
 

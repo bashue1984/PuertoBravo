@@ -16,6 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Manual del editor de mods de Puerto Bravo</h1>
 <p>El editor de mods es un programa aparte, con ventanas y controles normales de Windows, pensado para usarse con lector de pantalla y teclado. Con él se crea todo lo que admite un mod sin escribir ni una línea a mano. Este manual está organizado por encabezados.</p>
 
+<section id="community-childhood-data"><h2>Avance de desarrollo: infancia y estilos sin armas</h2>
+<p>La próxima actualización del código comunitario añade tres secciones editables. Estos datos no anuncian una versión publicada. Conserva los identificadores al cambiar un registro para que las partidas y las reglas de actividades sigan haciendo referencia a él.</p>
+<ul>
+<li><code>infancia_actividades</code>, en <code>infancia.json</code>, controla las edades, el tiempo empleado, las normas escolares y familiares, las recompensas de habilidades, los vales y las descripciones habladas. Los retos de infancia siguen siendo no letales.</li>
+<li><code>infancia_familia</code>, en <code>infancia_familia.json</code>, define las edades iniciales, el parentesco, los nombres y las posesiones finitas de la familia simulada. Su tutora familiar es distinta de los contactos del guion.</li>
+<li><code>combate_sin_armas</code>, en <code>combate_sin_armas.json</code>, define el perfil de patadas aplicado a los puños nativos: multiplicadores de daño, alcance, cadencia y precisión, además de descripción y sonido de impacto. Un multiplicador de cadencia mayor significa ataques más lentos. Los puños y los pies siguen siendo estilos sin armas; estos registros no crean armas de inventario.</li>
+</ul></section>
+
 <h2>1. Abrir el editor</h2>
 <ul>
 <li>Ejecuta <strong>EditorMods.exe</strong>, que está junto a <strong>PuertoBravo.exe</strong>.</li>

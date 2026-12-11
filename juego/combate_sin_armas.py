@@ -79,9 +79,16 @@ def permitido(p, ident, *, avisar=False):
     return True
 
 
+def _vigente(p, jugador=None, menu=None):
+    app = p.app
+    return (getattr(app, "partida", p) is p
+            and (jugador is None or p.j is jugador)
+            and (menu is None or bool(app.pila and app.pila[-1] is menu)))
+
+
 def seleccionar(p, ident):
     """Cambia el estilo y usa la selección nativa; nunca ataca por su cuenta."""
-    if not permitido(p, ident, avisar=True):
+    if not _vigente(p) or not permitido(p, ident, avisar=True):
         return False
     garantizar(p.j)["estilo_sin_arma"] = ident
     p.elegir_arma("punos")
@@ -91,15 +98,19 @@ def seleccionar(p, ident):
 def menu(p, al_elegir=None):
     """Elige manos o pies desde la categoría de armas, sin añadir objetos al inventario."""
     app = p.app
-    garantizar(p.j)
+    if not _vigente(p):
+        return None
+    jugador = p.j
+    garantizar(jugador)
 
     def elegir(ident):
-        if not permitido(p, ident, avisar=True):
+        if not _vigente(p, jugador, m) or not permitido(p, ident, avisar=True):
             return
         app.cerrar(m)
         if al_elegir is not None:
             al_elegir()
-        seleccionar(p, ident)
+        if _vigente(p, jugador):
+            seleccionar(p, ident)
 
     ops = [
         Opcion(tr("Puños: dar puñetazos"), lambda: elegir("punos"),

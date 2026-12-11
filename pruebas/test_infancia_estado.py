@@ -21,7 +21,7 @@ def _base(monkeypatch, *, inmortal=False, velocidad=1):
     )
     app = SimpleNamespace(partida=None, pila=[], teclas=set(), enlace=None)
     p = SimpleNamespace(
-        j=j, app=app, lugares=lugares, mundo=SimpleNamespace(id="ciudad", lugares=lugares),
+        j=j, app=app, lugares=lugares, mundo=SimpleNamespace(id="ciudad", lugares=lugares), objetos=[],
         datos={"infancia_actividades": [
             dict(id="aprender", edad_min=0, edad_max=18, minutos=60, grupo="aprender",
                  habilidad="resistencia", experiencia=20, texto="Aprendes.", texto_en="You learn."),
@@ -35,7 +35,7 @@ def _base(monkeypatch, *, inmortal=False, velocidad=1):
         decir=lambda *a, **kw: None,
     )
     app.partida, app.pila = p, [p]
-    llamadas = {"familia_iniciar": 0, "familia_actualizar": 0, "familia_terminar": 0, "intro": 0}
+    llamadas = {"familia_iniciar": 0, "familia_actualizar": 0, "familia_terminar": 0, "familia_capturar": 0, "intro": 0}
     def anotar(clave):
         def llamada(*args, **kwargs):
             llamadas[clave] += 1
@@ -51,6 +51,7 @@ def _base(monkeypatch, *, inmortal=False, velocidad=1):
     monkeypatch.setattr(I.F, "iniciar", anotar("familia_iniciar"))
     monkeypatch.setattr(I.F, "actualizar", anotar("familia_actualizar"))
     monkeypatch.setattr(I.F, "terminar", anotar("familia_terminar"))
+    monkeypatch.setattr(I.F, "capturar_botin", anotar("familia_capturar"))
     monkeypatch.setattr(C.random, "random", lambda: 1.0)
     s = I.Infancia(p)
     npc = C.nuevo_cuerpo(p, edad=30, ident="npc:prueba")
@@ -94,7 +95,7 @@ def test_guardado_antiguo_sigue_adulto_y_el_estado_no_comparte_diccionarios(monk
     assert otro.datos == s.datos
     otro.datos["amistad"] = 30
     assert s.datos["amistad"] == 12
-    otro.de_dict({"infancia": []})
+    otro.de_dict({"infancia_datos": []})
     assert otro.datos == {}
 
 
@@ -226,7 +227,7 @@ def test_transicion_espera_a_que_el_calendario_deje_de_repetirse(monkeypatch):
 
 
 def test_muerte_natural_conserva_el_menu_de_continuacion_ya_abierto(monkeypatch):
-    p, s, _, _, _ = _base(monkeypatch)
+    p, s, _, _, llamadas = _base(monkeypatch)
     s.iniciar()
     C.cuerpo(p)["muerto"] = True
     menu = object()
@@ -241,7 +242,9 @@ def test_muerte_natural_conserva_el_menu_de_continuacion_ya_abierto(monkeypatch)
     monkeypatch.setattr(C, "procesar_muerte", continuar)
     assert s.bloquear() and s.bloquear()
     assert continuaciones == [p] and p.app.pila == [p, menu]
+    familia_antes = llamadas["familia_actualizar"]
     assert not s.avanzar(1440)
+    assert llamadas["familia_actualizar"] == familia_antes
 
 
 def test_cambiar_de_protagonista_usa_el_estado_del_jugador_actual(monkeypatch):
@@ -389,3 +392,130 @@ def test_los_familiares_se_restauran_antes_del_siguiente_paso_de_vida(monkeypatc
     monkeypatch.setattr(C, "paso", vivir)
     assert s.avanzar(60)
     assert orden == ["familia", "vida", "familia"]
+
+
+def test_medianoche_exacta_y_agonia_agotada_no_detienen_el_avance(monkeypatch):
+    p, s, _, npc, _ = _base(monkeypatch)
+    s.iniciar()
+    p.reloj = 1440
+    npc["agonia"] = {"causa": "vejez", "restante": 0, "sonido": -1}
+    assert s.avanzar(60)
+    assert p.dia == 2 and p.reloj == 60
+    assert npc["muerto"] and npc["causa_muerte"] == "vejez"
+    assert not C.cuerpo(p)["muerto"]
+    assert C.cuerpo(p)["edad_dias"] == 1
+
+
+def test_captura_solo_el_botin_creado_por_el_paso_de_vida(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    anterior, nuevo = object(), object()
+    p.objetos.append(anterior)
+    paso = C.paso
+    orden = []
+    def vivir(partida, minutos):
+        orden.append("vida")
+        paso(partida, minutos)
+        partida.objetos.append(nuevo)
+    def capturar(sistema, antes):
+        orden.append("captura")
+        assert antes == {anterior}
+        assert sistema.p.objetos == [anterior, nuevo]
+    monkeypatch.setattr(C, "paso", vivir)
+    monkeypatch.setattr(I.F, "capturar_botin", capturar)
+    assert s.avanzar(60)
+    assert orden == ["vida", "captura"]
+
+
+def test_la_muerte_natural_interrumpe_la_actividad_sin_premios_ni_cuidados(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    s.reglas = I.Reglas([dict(id="aprender", edad_min=0, edad_max=18, minutos=60,
+                             grupo="aprender", habilidad="resistencia", experiencia=20,
+                             premios=3, cuidado="alimentacion")])
+    antes = copy.deepcopy(s.datos)
+    C.cuerpo(p)["agonia"] = {"causa": "vejez", "restante": 2, "sonido": -1}
+    resultado = s.realizar("aprender")
+    assert not resultado["ok"] and resultado["motivo"] == "interrumpida"
+    assert resultado["minutos"] == 2 and p.reloj == 542
+    assert resultado["habilidades"] == {} and resultado["premios"] == 0
+    assert C.cuerpo(p)["muerto"] and C.estado(p)["muerte_pendiente"]
+    assert s.datos == antes and p.j.hab["resistencia"] == 0
+    assert p.j.hambre == p.j.sed == 50
+
+
+def test_la_actividad_no_confirma_recompensas_si_falla_un_callback_del_reloj(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    antes = copy.deepcopy(s.datos)
+    llamadas = []
+    def actualizar(sistema):
+        llamadas.append(True)
+        if len(llamadas) == 2:
+            raise RuntimeError("interrupción del ciclo familiar")
+    monkeypatch.setattr(I.F, "actualizar", actualizar)
+    with pytest.raises(RuntimeError, match="interrupción del ciclo familiar"):
+        s.realizar("aprender")
+    assert p.reloj == 600
+    assert s.datos == antes and p.j.hab["resistencia"] == 0
+
+
+def test_la_actividad_completa_conserva_el_nuevo_tutor_y_la_transicion_adulta(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO - 1
+    p.reloj = 1380
+    def actualizar(sistema):
+        sistema.datos["guardian"] = "Nueva tutora"
+        sistema.datos["pertenencias"] = ["reloj"]
+    monkeypatch.setattr(I.F, "actualizar", actualizar)
+    resultado = s.realizar("aprender")
+    assert resultado["ok"] and p.j.hab["resistencia"] == 20
+    assert s.datos["ultima_actividad"] == "aprender"
+    assert s.datos["guardian"] == "Nueva tutora" and s.datos["pertenencias"] == ["reloj"]
+    assert s.datos["fase"] == "transicion" and s.edad == 18
+    assert p.dia == 2 and p.reloj == 0
+
+
+def test_la_actividad_no_premia_si_la_infancia_termina_antes_de_completarla(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO - 1
+    p.reloj = 1430
+    resultado = s.realizar("aprender")
+    assert not resultado["ok"] and resultado["motivo"] == "interrumpida"
+    assert resultado["minutos"] == 10
+    assert s.datos["fase"] == "transicion" and s.edad == 18
+    assert p.j.hab["resistencia"] == 0 and "ultima_actividad" not in s.datos
+
+
+def test_la_actividad_no_avanza_ni_premia_a_un_protagonista_reemplazado(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    anterior = p.j
+    datos_anteriores = copy.deepcopy(s.datos)
+    nuevo = copy.deepcopy(anterior)
+    def actualizar(sistema):
+        p.j = nuevo
+    monkeypatch.setattr(I.F, "actualizar", actualizar)
+    resultado = s.realizar("aprender")
+    assert not resultado["ok"] and resultado["motivo"] == "interrumpida"
+    assert resultado["minutos"] == 0 and p.reloj == 540
+    assert anterior.infancia.datos == nuevo.infancia.datos == datos_anteriores
+    assert anterior.hab["resistencia"] == nuevo.hab["resistencia"] == 0
+
+
+def test_la_actividad_no_premia_si_la_partida_se_cierra_durante_el_reloj(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    antes = copy.deepcopy(s.datos)
+    llamadas = []
+    def actualizar(sistema):
+        llamadas.append(True)
+        if len(llamadas) == 2:
+            p.app.partida = object()
+    monkeypatch.setattr(I.F, "actualizar", actualizar)
+    resultado = s.realizar("aprender")
+    assert not resultado["ok"] and resultado["motivo"] == "interrumpida"
+    assert resultado["minutos"] == 60 and p.reloj == 600
+    assert s.datos == antes and p.j.hab["resistencia"] == 0
