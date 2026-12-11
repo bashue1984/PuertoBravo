@@ -22,6 +22,17 @@ Start with a Lyons complex, then add one dining venue and one attraction from ea
 - **Café de Fornos, Madrid, 1870–1909:** a richly decorated café associated with writers, artists and discussion. Proposed play: seated refreshments, newspaper reading and small conversation groups, with service jobs alongside social visits. Exact dishes should follow period-menu research. [Mónica Vázquez Astorga, Arte y Ciudad](https://www.arteyciudad.com/revista/ayc/es/article/download/el-cafe-de-fornos-1870-1909-de-madrid-epicentro-social/979/2332?inline=1)
 - **Parc d'Atraccions de Montjuïc, Barcelona, 1966–1998:** a former amusement park with rides, restaurants and an outdoor performance venue. Proposed play: family ride menus, food breaks, an observation stop and scheduled shows. [RTVE archive account](https://www.rtve.es/play/noticias/20220119/montjuic-altre-parc-atraccions-barcelona/2261583.shtml)
 
+## Proposed neighbourhood services
+
+These are future additions, not implemented features:
+
+- **Fish and chip shops:** order meals and sides; NPCs buy food under their normal hunger and purchasing rules.
+- **Sweet shops:** browse varied sweets, quantities and prices, with stock and purchase receipts.
+- **Milk floats and delivery workers:** routes, doorstep orders, bottle returns and paid player delivery jobs. NPC delivery workers can be of any gender.
+- **Rag-and-bone collectors:** sell unwanted household goods and scrap, or buy reusable and repairable salvage.
+
+Use normal prices, wages, optional business ownership and inventory accounting: each sale, delivery, bottle return or salvage transfer changes stock, money and ownership once. Jobs are for adults; children may make age-appropriate guided shop visits. These services retain the same user-controlled music and local-music preservation policy.
+
 ## Proposed implementation
 
 Use concise narrated menus for arrival, food, seating, activities, jobs and leaving. Show price, duration, age suitability and dietary effects before purchase. Keep counter service, table service and automat purchasing distinct.
