@@ -242,6 +242,17 @@ def test_tienda_welcome_break_articulos_no_comestibles_solo_para_llevar(robot):
     opciones = [o.texto for o in p.app.pila[-1].opciones]
     assert not any(p.producto(ident)["nombre"] in texto
                    for ident in ("toallitas", "desodorante") for texto in opciones)
+    al_juego(robot)
+    menus_lugar.lugar(p, l)
+    elegir(robot, "Comprar para llevar")
+    elegir(robot, p.producto("toallitas")["nombre"])
+    elegir(robot, "Pagar ")
+    lote = next(x for x in p.j.encima if x["id"] == "toallitas")
+    dinero, caja = p.j.dinero, copy.deepcopy(c.datos)
+    al_juego(robot)
+    assert p.comer_lote(p.j.encima, lote)
+    assert p.j.suciedad < 80 and not p.j.encima
+    assert p.j.dinero == dinero and c.datos == caja
 
 
 def test_propiedad_y_caja_guardadas_no_incluyen_gasolinera_ni_hotel(robot):
