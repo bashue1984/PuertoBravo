@@ -1,0 +1,55 @@
+name: Native portability investigation
+on:
+  push:
+    branches: ['work/native-portability']
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.repository == 'bashue1984/PuertoBravo'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Prepare the production environment
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Inspect NumPy metadata and the freezer hook
+        shell: pwsh
+        run: |
+          @'
+          import inspect
+          import pathlib
+          import numpy
+          import numpy.__config__ as config
+          import cx_Freeze.hooks.numpy as hook
+          print("NUMPY_VERSION", numpy.__version__)
+          print("NUMPY_CONFIG_SOURCE")
+          print(pathlib.Path(config.__file__).read_text(encoding="utf-8"))
+          print("FREEZER_NUMPY_HOOK")
+          print(inspect.getsource(hook))
+          '@ | .venv\Scripts\python.exe -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
