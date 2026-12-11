@@ -30,6 +30,8 @@ jobs:
           import json
           import subprocess
           import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
           from herramientas import candidato_ci as C
           
           lot = C.ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
