@@ -10,7 +10,7 @@ from .suenos import regalado_a
 from . import sistemas
 from . import rehabilitacion, combate_interiores
 from . import navegacion_interiores, menus_comercio_local, servicios_carretera
-from . import menus_reparto_leche
+from . import menus_reparto_leche, menus_trapero
 from . import equipo_especial
 from . import trucos_juegos
 from . import menus_extra as mx
@@ -169,6 +169,8 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         f = p.sis.sedes.menu_lugar
     if servicios_carretera.es_suyo(l):
         f = lambda p, l: servicios_carretera.menu_lugar(p, l, _surtidor)
+    elif menus_trapero.es_suyo(p, l):
+        f = menus_trapero.menu_lugar
     elif menus_comercio_local.es_suyo(p, l):
         f = menus_comercio_local.menu_lugar
     if f is None and iglesias.es_suyo(p, l):                     # una iglesia o la congregación (iglesias.py, menus_iglesia.py)
@@ -223,6 +225,12 @@ def lugar(p, l, *, ampliar_sin_menu=False):
     if not en_coche and l.tipo not in ("salida", "muelle", "embarcadero", "estacion", "pesca", "tesoro", "helipuerto", "carrera", "taxi", "tranvia", "tren", "aeropuerto", "escondite"):
         p.entrar_interior(l)
     f(p, l)
+    if menus_trapero.es_suyo(p, l):
+        if not en_coche and app.pila and isinstance(app.pila[-1], menus_trapero.MenuTrapero):
+            _ampliar_edificio(p, l, app.pila[-1])
+        if app.pila and app.pila[-1] is p:
+            p.salir_interior(silencio=True)
+        return
     if servicios_carretera.es_suyo(l):
         if not en_coche and app.pila and isinstance(app.pila[-1], servicios_carretera.ServicioCarretera):
             _ampliar_edificio(p, l, app.pila[-1])
