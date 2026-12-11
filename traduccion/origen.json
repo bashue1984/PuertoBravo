@@ -4891,6 +4891,9 @@
 "Abre la chapa y la pintura, y de noche, repintar un coche sale más barato y llama menos la atención.": [
 "data/datos/talleres.json"
 ],
+"Abre la compra o la caja del negocio completo. Los mostradores de Lyons pertenecen a un único negocio; consultar no cobra nada.": [
+"juego/menus_comercio_local.py"
+],
 "Abre la compra y restauración del edificio. Una fábrica restaurada puede transformar vehículos en componentes para reparaciones.": [
 "juego/rehabilitacion.py"
 ],
@@ -6680,6 +6683,9 @@
 "Ahora no puedes ayudar en ese coche.": [
 "servidor/talleres.py"
 ],
+"Ahora no puedes consumir ese producto. No se ha cobrado el pedido.": [
+"juego/comercio_local.py"
+],
 "Ahora no se me ocurre nada cerca. Prueba con la lista de lugares, con la L, o con las misiones del móvil.": [
 "juego/agenda.py",
 "data/datos/agenda_ayudas.json"
@@ -7990,8 +7996,8 @@
 "editor/esquema_policia_golpes.py"
 ],
 "Al salir de la localidad se acaba el trabajo.": [
-"juego/partida.py",
-"juego/partida.py"
+"juego/transiciones_mapa.py",
+"juego/transiciones_mapa.py"
 ],
 "Al salir del ayuntamiento, un coche oficial se para a tu lado. Baja la ventanilla y es el propio Salcedo.": [
 "data/datos/misiones_urna.json"
@@ -8878,6 +8884,9 @@
 ],
 "Aliento {n} por ciento.": [
 "juego/aliento.py"
+],
+"Alimentación de Lyons": [
+"data/datos/comercios_historicos.json"
 ],
 "Alineado con una rampa": [
 "editor/esquema_vehiculos.py"
@@ -11453,6 +11462,18 @@
 "Ascenso que espera a que cumplas lo que pide": [
 "editor/esquema_honrado.py"
 ],
+"Ascensor de la planta alta": [
+"data/datos/mapas/lyons_planta_alta.json"
+],
+"Ascensor de la planta alta. Una puerta comunica este punto con el otro lado; puedes regresar por el mismo recorrido.": [
+"data/datos/mapas/lyons_planta_alta.json"
+],
+"Ascensor de la planta baja": [
+"data/datos/mapas/lyons_planta_baja.json"
+],
+"Ascensor de la planta baja. Una puerta comunica este punto con el otro lado; puedes regresar por el mismo recorrido.": [
+"data/datos/mapas/lyons_planta_baja.json"
+],
 "Asegurado: {c} al día.": [
 "juego/constructor.py"
 ],
@@ -12690,6 +12711,9 @@
 "Ayuda": [
 "editor/esquema_cuidados_mayores.py"
 ],
+"Ayuda con F1": [
+"editor/esquema_comercios_historicos.py"
+],
 "Ayuda de F1": [
 "editor/esquema_familia.py"
 ],
@@ -13245,6 +13269,9 @@
 "Bajar el ritmo sin decir nada": [
 "juego/laboratorio.py"
 ],
+"Bajar en el ascensor": [
+"data/datos/mapas/lyons_planta_alta.json"
+],
 "Bajar en el turno {nombre}, que entra a las {hora}": [
 "juego/menus_trabajos_mundo.py"
 ],
@@ -13259,6 +13286,9 @@
 ],
 "Bajar las ventanillas": [
 "juego/catalogo_sonidos.py"
+],
+"Bajar por la escalera": [
+"data/datos/mapas/lyons_planta_alta.json"
 ],
 "Bajar un nivel de informantes": [
 "juego/reconquista.py"
@@ -13875,6 +13905,7 @@
 "editor/esquema_ocio.py"
 ],
 "Batido de chocolate": [
+"data/datos/vida.json",
 "data/datos/vida.json"
 ],
 "Bautiza el vehículo que traes o cualquiera de los del garaje. El juego dirá ese nombre al subir, al localizarlo y en las listas.": [
@@ -14617,11 +14648,23 @@
 "Bolsa de basura: ": [
 "juego/menus_lugar.py"
 ],
+"Bolsa de bonbons": [
+"data/datos/vida.json"
+],
+"Bolsa de caramelos de pera": [
+"data/datos/vida.json"
+],
+"Bolsa de caramelos de ruibarbo y nata": [
+"data/datos/vida.json"
+],
 "Bolsa de la comarca": [
 "juego/menus_extra.py"
 ],
 "Bolsa de patatas fritas": [
 "juego/compra.py",
+"data/datos/vida.json"
+],
+"Bolsa de toffee crujiente": [
 "data/datos/vida.json"
 ],
 "Bolsa tranquila, en veces": [
@@ -17698,6 +17741,9 @@
 "Cantidad de sustancia": [
 "editor/esquema.py"
 ],
+"Cantidad disponible al abrir el comercio. Jugadores y habitantes compran de las mismas existencias.": [
+"editor/esquema_comercios_historicos.py"
+],
 "Cantidad exacta, como mucho, por barrio y día": [
 "editor/esquema_foro_banda.py"
 ],
@@ -17709,6 +17755,9 @@
 ],
 "Cantidad que se pide, como poco": [
 "editor/esquema_tactica.py"
+],
+"Cantidad: {cantidad}": [
+"juego/menus_comercio_local.py"
 ],
 "Cantidad: {v}": [
 "juego/menus_estadio.py",
@@ -21129,6 +21178,9 @@
 "Comedor Vecinal del Cauce": [
 "data/mods/bahia_del_ocaso.json"
 ],
+"Comedor de Lyons": [
+"data/datos/mapas/lyons_planta_alta.json"
+],
 "Comedor de la Casa del Pueblo": [
 "data/mods/rocaviva.json"
 ],
@@ -21140,6 +21192,9 @@
 ],
 "Comedor social u organización benéfica": [
 "editor/esquema.py"
+],
+"Comedor y salón de té de Lyons": [
+"data/datos/mapas/lyons_planta_alta.json"
 ],
 "Comentan que va a llover toda la semana.": [
 "juego/sistemas.py"
@@ -21175,6 +21230,9 @@
 ],
 "Comer algo rápido de lo que haya por casa": [
 "juego/menus_cocina.py"
+],
+"Comer aquí": [
+"juego/menus_comercio_local.py"
 ],
 "Comer carne recolectada: {cantidad}": [
 "juego/recoleccion_cuerpos.py"
@@ -21223,6 +21281,9 @@
 "editor/esquema_honrado.py",
 "editor/esquema_honrado.py"
 ],
+"Comercios históricos": [
+"editor/esquema_comercios_historicos.py"
+],
 "Comercios, oficinas, la comisaría y el hospital. Siempre hay tráfico y gente.": [
 "data/datos/ciudad.json"
 ],
@@ -21262,6 +21323,9 @@
 ],
 "Comida al día que no engorda": [
 "editor/esquema_vida_protagonista.py"
+],
+"Comida de mostrador, con opciones para comer aquí o llevar según la carta.": [
+"data/datos/mapas/lyons_planta_baja.json"
 ],
 "Comida gratuita": [
 "editor/esquema_cuidados_mayores.py"
@@ -21738,6 +21802,9 @@
 "Componentes: las voces de las escenas están generadas por ordenador con Phonon 40m, un modelo de voz de Gradium con licencia Creative Commons de reconocimiento y uso no comercial. El modelo local de inteligencia artificial, si lo instalas, funciona con llama punto c p p": [
 "juego/menus_juego.py"
 ],
+"Compra alimentos para llevar. Los productos quedan en tu inventario hasta que decidas comerlos o guardarlos en casa.": [
+"data/datos/mapas/lyons_planta_baja.json"
+],
 "Compra el almacén de contrabando o el taller oculto.": [
 "juego/menus_imperio.py"
 ],
@@ -21747,8 +21814,17 @@
 "Compra las armas que hayas pagado y lo que lleves de valor en la mochila. Ahora no llevas nada de eso.": [
 "juego/menus_lugares.py"
 ],
+"Compra para llevar del salón de alimentación. Los productos quedan en tu inventario y conservan su fecha de caducidad.": [
+"data/datos/comercios_historicos.json"
+],
 "Compra un décimo. Por soñar no cobran.": [
 "juego/respuestas_datos2.py"
+],
+"Compra una ración para llevar. No comes al comprar: el pedido queda en tu inventario.": [
+"data/datos/comercios_historicos.json"
+],
+"Compra y caja del negocio": [
+"juego/menus_comercio_local.py"
 ],
 "Comprado a {quien}.": [
 "juego/museos.py"
@@ -21838,6 +21914,9 @@
 "Comprar el negocio por {precio} euros. Da {ingresos} euros al día": [
 "juego/menus_lugar.py"
 ],
+"Comprar el negocio {nombre}: {precio}": [
+"juego/menus_comercio_local.py"
+],
 "Comprar el periódico: {euros} euros": [
 "juego/menus_mundo_cuenta.py"
 ],
@@ -21885,6 +21964,9 @@
 ],
 "Comprar para el encargo. {texto}. Tienes {dinero} euros": [
 "juego/tactica.py"
+],
+"Comprar para llevar": [
+"juego/menus_comercio_local.py"
 ],
 "Comprar por {precio} euros": [
 "juego/menus_lugar.py"
@@ -22058,6 +22140,9 @@
 "Compras {nombre} de segunda mano. {situar}.": [
 "juego/trucos_mundo.py"
 ],
+"Compras {nombre} por {precio} euros. Sus ventas reales quedan en la caja.": [
+"juego/comercio_local.py"
+],
 "Compras {nombre}. Antes de abrir el negocio hay que restaurar el edificio.": [
 "juego/rehabilitacion.py"
 ],
@@ -22128,6 +22213,9 @@
 ],
 "Comprueba el estado y muestra el resultado, sin cambiar nada.": [
 "editor/accesibilidad/ayuda.py"
+],
+"Comprueba el horario y vuelve a abrir este lugar. No se ha comprado nada.": [
+"juego/menus_comercio_local.py"
 ],
 "Compruébalo para saber si tiene premio. Caduca a los {CADUCA} días del sorteo.": [
 "juego/loteria.py"
@@ -25689,6 +25777,9 @@
 "Confirmar antes de cambiar la tarea a varios": [
 "juego/menus_opciones.py"
 ],
+"Confirmar compra de {nombre}: {precio}": [
+"juego/menus_comercio_local.py"
+],
 "Confirmar: quitarles la tarea a los {k} marcados": [
 "juego/tareas_grupo.py"
 ],
@@ -25700,6 +25791,9 @@
 ],
 "Confirmas que lo quitas, aunque cueste ánimo y te suba el estrés.": [
 "juego/menus_mente_vida.py"
+],
+"Confitería del barrio histórico": [
+"data/datos/ciudad.json"
 ],
 "Confunde y desorienta": [
 "editor/esquema_sustancias.py"
@@ -26918,6 +27012,9 @@
 ],
 "Cruz del Puerto": [
 "data/datos/estadio_universidad.json"
+],
+"Cruza al otro lado sin cambiar de vehículo. Los servicios pueden cerrar; siempre puedes volver a la calle.": [
+"juego/navegacion_interiores.py"
 ],
 "Cruzar el piquete como esquirol": [
 "juego/menus_trabajos_mundo.py"
@@ -35347,6 +35444,9 @@
 "Dos ráfagas de martilleo neumático con su silbido de aire: se aflojan o se aprietan las tuercas de una rueda.": [
 "juego/catalogo_sonidos.py"
 ],
+"Dos salones ofrecen comidas en mesa y servicio de té. La escalera y el ascensor devuelven al vestíbulo.": [
+"data/datos/mapas/lyons_planta_alta.json"
+],
 "Dos silbatazos y un timbre: has cogido lo que vigilaban y los vigilantes van a por ti. Dales esquinazo o acaba con ellos.": [
 "juego/catalogo_sonidos.py"
 ],
@@ -39842,6 +39942,9 @@
 "El economato de la antigua compañía. Sigue vendiendo de todo.": [
 "data/mods/penas_altas.json"
 ],
+"El edificio que recibe las ventas. Varios mostradores pueden compartir el mismo negocio.": [
+"editor/esquema_comercios_historicos.py"
+],
 "El edificio y su mantenimiento": [
 "editor/esquema_constructor.py"
 ],
@@ -41167,6 +41270,10 @@
 "El lugar del otro mapa en el que apareces.": [
 "editor/esquema.py"
 ],
+"El lugar exterior que identifica este edificio y su horario.": [
+"editor/esquema_interiores.py",
+"editor/esquema_interiores.py"
+],
 "El lugar que ya está en el mapa. Al entrar, abre el cementerio con la tumba del padre.": [
 "editor/esquema_museos.py"
 ],
@@ -41412,6 +41519,9 @@
 ],
 "El montón de paja de las Eras": [
 "data/datos/vida.json"
+],
+"El mostrador o comedor donde debes estar para comprar.": [
+"editor/esquema_comercios_historicos.py"
 ],
 "El mostrador y las bolsas. Aquí se paga.": [
 "juego/sistemas.py"
@@ -42383,8 +42493,15 @@
 "data/datos/misiones_extra2.json",
 "data/mods/new_calder.json"
 ],
+"El precio ha cambiado. Revisa la carta y confirma un pedido nuevo.": [
+"juego/comercio_local.py"
+],
 "El precio lo ha puesto el servidor: {euros}. Manos a la obra: busca la herramienta en la estantería, tecla H, y luego Intro para cada paso.": [
 "juego/menus_taller.py"
+],
+"El precio o la oferta ha cambiado. Revisa el pedido antes de comprar.": [
+"juego/menus_comercio_local.py",
+"juego/menus_comercio_local.py"
 ],
 "El precio va de {a} a {b} euros.": [
 "juego/menus_social.py"
@@ -42967,6 +43084,10 @@
 ],
 "El servicio de cuidados familiares": [
 "juego/infancia_familia.py"
+],
+"El servicio de mesa no terminó. No se ha cobrado ni servido el pedido.": [
+"juego/comercio_local.py",
+"juego/menus_comercio_local.py"
 ],
 "El servicio médico aéreo está disponible en partidas locales.": [
 "juego/trabajos.py"
@@ -43915,6 +44036,9 @@
 "editor/esquema.py",
 "editor/esquema.py"
 ],
+"El vestíbulo comunica la calle, la tienda de alimentación y el mostrador Wimpy. Al fondo, una escalera y un ascensor suben a los salones.": [
+"data/datos/mapas/lyons_planta_baja.json"
+],
 "El veterinario cura a {perro} y le pone la vacuna. Vuelve a mover el rabo.": [
 "juego/mascotas_mas.py",
 "data/datos/evolucion.json"
@@ -44234,11 +44358,17 @@
 "Elige antes una nota en la lista.": [
 "panel_servidor/ventana.py"
 ],
+"Elige bolsas de dulces para llevar. Una unidad es una bolsa; quedan en tu inventario hasta que las consumas.": [
+"data/datos/comercios_historicos.json"
+],
 "Elige cada letra con la cruceta arriba y abajo y escríbela con cruceta derecha. {n} acepta y {n2} cancela. ": [
 "juego/menus.py"
 ],
 "Elige canción": [
 "juego/karaoke.py"
+],
+"Elige comer al momento en el mostrador o llevarte el pedido. Esta es una recreación histórica dentro del complejo.": [
+"data/datos/comercios_historicos.json"
 ],
 "Elige con Intro a quién atraca la E mientras está puesto el truco de elegir a quién atracas.": [
 "data/datos/trucos.json"
@@ -44442,6 +44572,9 @@
 ],
 "Eliges el vehículo y la localidad. Vuelve al día siguiente a medianoche con el dinero, si todo va bien.": [
 "juego/menus_banda.py"
+],
+"Eliges la cantidad y pagas una vez. La compra queda en tu inventario, ocupa su capacidad normal y conserva su caducidad; no comes al comprar.": [
+"juego/menus_comercio_local.py"
 ],
 "Eliges la hora y quedáis en un bar de su localidad. Si vas, invitas tú, os hacéis más amigos, se te sube el ánimo y te cuenta lo que se dice por ahí.": [
 "juego/menus_charla.py"
@@ -48967,6 +49100,10 @@
 "Entrada exterior del edificio": [
 "juego/seguimiento_remoto.py"
 ],
+"Entrada principal del edificio": [
+"editor/esquema_interiores.py",
+"editor/esquema_interiores.py"
+],
 "Entrada que paga un conocido por un negocio, por ciento de su precio": [
 "editor/esquema_trucos.py"
 ],
@@ -48999,6 +49136,9 @@
 ],
 "Entrar de noche en la comisaría y abrir el cajón del capitán Briggs.": [
 "data/mods/new_calder.json"
+],
+"Entrar en Lyons Corner House": [
+"data/datos/ciudad.json"
 ],
 "Entrar en cualquier academia": [
 "data/datos/trucos.json"
@@ -50321,6 +50461,18 @@
 "Esa tarde dejas la ventana del patio sin el pestillo.": [
 "juego/menus_museo.py"
 ],
+"Escalera de la planta alta": [
+"data/datos/mapas/lyons_planta_alta.json"
+],
+"Escalera de la planta alta. Una puerta comunica este punto con el otro lado; puedes regresar por el mismo recorrido.": [
+"data/datos/mapas/lyons_planta_alta.json"
+],
+"Escalera de la planta baja": [
+"data/datos/mapas/lyons_planta_baja.json"
+],
+"Escalera de la planta baja. Una puerta comunica este punto con el otro lado; puedes regresar por el mismo recorrido.": [
+"data/datos/mapas/lyons_planta_baja.json"
+],
 "Escalón de la seguridad contratada": [
 "editor/esquema_evolucion.py"
 ],
@@ -51009,6 +51161,9 @@
 "Ese paso no te toca ahora.": [
 "servidor/talleres.py"
 ],
+"Ese pedido no es válido para este mostrador.": [
+"juego/comercio_local.py"
+],
 "Ese perfil no es válido. Revisa el nombre y los niveles de habilidad.": [
 "juego/herencia_personaje.py"
 ],
@@ -51613,6 +51768,9 @@
 "Esta actividad no está disponible ahora. Comprueba tu edad, la asistencia y las normas de casa.": [
 "juego/menus_infancia.py"
 ],
+"Esta caja no te pertenece.": [
+"juego/comercio_local.py"
+],
 "Esta calle es nuestra.": [
 "data/datos/gente.json"
 ],
@@ -52180,6 +52338,9 @@
 "Este lote incluye voces o música. Primero se descarga y comprueba; después el juego se cierra, lo instala y vuelve a abrirse.": [
 "juego/menus_componentes.py"
 ],
+"Este lugar no se publica en el mundo del servidor ni cambia su huella.": [
+"editor/esquema_interiores.py"
+],
 "Este mes los números dicen que mi padre paga dos veces por lo mismo. Pronto hablaremos de eso, tú y yo, sin él delante.": [
 "data/mods/new_calder.json"
 ],
@@ -52202,6 +52363,10 @@
 "servidor/nucleo.py",
 "servidor/nucleo.py"
 ],
+"Este negocio no está en venta.": [
+"juego/comercio_local.py",
+"juego/menus_comercio_local.py"
+],
 "Este negocio ya no puede crecer más.": [
 "juego/honrado.py"
 ],
@@ -52214,6 +52379,9 @@
 "Este paso de la misión no tiene un lugar que exista en el mapa, y se salta.": [
 "juego/misiones.py"
 ],
+"Este pedido ya no corresponde a tu situación actual. Abre de nuevo el mostrador.": [
+"juego/comercio_local.py"
+],
 "Este pedido ya tiene su coche. Se paga al embarcar.": [
 "juego/menus_imperio.py"
 ],
@@ -52222,6 +52390,9 @@
 ],
 "Este plan no se puede hacer aquí. Prueba en otra localidad.": [
 "juego/convivencia.py"
+],
+"Este producto ya no está disponible": [
+"juego/menus_comercio_local.py"
 ],
 "Este servidor acaba de estrenarse y todavía no tiene los datos del juego: se los da el primero que entra, y los tuyos no le han llegado bien o no los puede aceptar. Prueba otra vez; si sigue igual, que entre primero quien lleva el servidor.": [
 "servidor/nucleo.py"
@@ -52366,6 +52537,9 @@
 "Estilo de ropa que le gusta": [
 "editor/esquema.py",
 "editor/esquema_vida_protagonista.py"
+],
+"Estilo de servicio": [
+"editor/esquema_comercios_historicos.py"
 ],
 "Estilo sin armas": [
 "editor/esquema_combate_sin_armas.py"
@@ -53681,6 +53855,9 @@
 ],
 "Explica qué es. Solo se ve aquí, en el editor.": [
 "editor/esquema.py"
+],
+"Explica qué sirve este mostrador y si se consume aquí o se lleva.": [
+"editor/esquema_comercios_historicos.py"
 ],
 "Explicación": [
 "editor/esquema.py",
@@ -55584,6 +55761,9 @@
 "Formas de afrontar una crisis": [
 "editor/esquema_mente_vida.py"
 ],
+"Formas de servir": [
+"editor/esquema_comercios_historicos.py"
+],
 "Formato de las direcciones": [
 "juego/menus_opciones.py"
 ],
@@ -56188,6 +56368,9 @@
 ],
 "Freiduría La Ola": [
 "data/datos/mapas/cala_brava.json"
+],
+"Freiduría del barrio histórico": [
+"data/datos/ciudad.json"
 ],
 "Frena antes de aterrizar.": [
 "juego/vuelo.py"
@@ -57250,6 +57433,9 @@
 ],
 "Gestiona este dispositivo descubierto: desactivarlo, enviar informes falsos, transmitir música o restaurar la transmisión normal. No te da acceso a escuchar a su propietario.": [
 "juego/seguimiento_remoto.py"
+],
+"Gestionar {nombre}": [
+"juego/menus_comercio_local.py"
 ],
 "Gestión hotelera": [
 "data/datos/estadio_universidad.json",
@@ -59567,6 +59753,9 @@
 ],
 "Hambre {hambre} de 100; sed {sed} de 100; sueño {sueno} de 100; suciedad {suciedad} de 100.": [
 "juego/necesidades_npc.py"
+],
+"Hamburguesa de la casa": [
+"data/datos/vida.json"
 ],
 "Hamburguesas caseras": [
 "juego/compra.py",
@@ -63278,6 +63467,7 @@
 "editor/esquema_banda_propia.py",
 "editor/esquema_banda_propia.py",
 "editor/esquema_caos.py",
+"editor/esquema_comercios_historicos.py",
 "editor/esquema_constructor.py",
 "editor/esquema_constructor.py",
 "editor/esquema_constructor.py",
@@ -64200,6 +64390,9 @@
 ],
 "Interior del edificio": [
 "juego/seguimiento_remoto.py"
+],
+"Interior permanente": [
+"editor/esquema_interiores.py"
 ],
 "Intermitente": [
 "juego/catalogo_sonidos.py"
@@ -65349,6 +65542,9 @@
 ],
 "Izquierda y derecha cambian cinco puntos porcentuales. En el control, Inicio pone cero y Fin quinientos. Espacio vuelve al cien por ciento, quita el tiempo lento temporal y cierra. Intro confirma y vuelve; Escape conserva el cambio. La velocidad se guarda con la partida y solo actúa con Velocidad del mundo activada y sin conexión. No gasta concentración; cero sigue detenido. Tus mandos conservan su velocidad. Dormir, estudiar o dar cuidados son saltos de tiempo elegidos: adelantan el reloj y la vida incluso al cero por ciento.": [
 "juego/trucos_tiempo.py"
+],
+"Izquierda y derecha cambian las unidades, entre una y {maximo}. Todavía no compras ni pagas.": [
+"juego/menus_comercio_local.py"
 ],
 "Izquierda y derecha la bajan y la suben, del veinte al cien por cien. Cada cambio hace vibrar el mando para que la notes.": [
 "juego/menus_extra.py"
@@ -67115,6 +67311,9 @@
 ],
 "La caja de resistencia": [
 "data/mods/rocaviva.json"
+],
+"La caja de ventas está vacía.": [
+"juego/comercio_local.py"
 ],
 "La caja de {cosa} va a {seccion}. Bien colocada.": [
 "data/datos/vida.json"
@@ -72657,6 +72856,9 @@
 "Las pistas son como las mareas, agente. A veces suben y a veces bajan. Esta noche, al menos, se ha llevado usted la verdad.": [
 "data/mods/new_calder.json"
 ],
+"Las plantas del mismo edificio pertenecen a la localidad exterior. Cruzarlas no termina un trabajo de esa localidad.": [
+"editor/esquema_interiores.py"
+],
 "Las prendas de este estilo, con su precio. Lo que ya es tuyo te lo pones gratis. A cada persona de tu vida social le gusta un estilo.": [
 "juego/vestuario.py"
 ],
@@ -75535,6 +75737,9 @@
 "Llegas a {lugar}, con luz y gente: quien te seguía se da la vuelta y se va.": [
 "juego/defensa.py",
 "data/datos/vida.json"
+],
+"Llegas a {lugar}. Son las {hora}.": [
+"juego/navegacion_interiores.py"
 ],
 "Llegas a {nombre}.": [
 "juego/menus_lugares.py",
@@ -80745,6 +80950,9 @@
 "editor/esquema_vehiculos.py",
 "editor/esquema_vuelo.py"
 ],
+"Localidad a la que pertenece el interior": [
+"editor/esquema_interiores.py"
+],
 "Localidad con alcaldía": [
 "editor/esquema_alcaldia.py"
 ],
@@ -83049,6 +83257,9 @@
 "editor/esquema_trabajos_mundo.py",
 "editor/esquema_vida_protagonista.py"
 ],
+"Lugar del servicio": [
+"editor/esquema_comercios_historicos.py"
+],
 "Lugar donde acaba, en vez de la estación": [
 "editor/esquema_tren.py"
 ],
@@ -83198,6 +83409,15 @@
 ],
 "Luz y agua de cada vivienda, en euros": [
 "editor/esquema_honrado.py"
+],
+"Lyons Corner House: entrada": [
+"data/datos/ciudad.json"
+],
+"Lyons Corner House: planta alta": [
+"data/datos/mapas/lyons_planta_alta.json"
+],
+"Lyons Corner House: planta baja": [
+"data/datos/mapas/lyons_planta_baja.json"
 ],
 "L{lo} han detenido por una pelea, o por algo peor. Necesita un abogado y alguien que dé la cara por {el}.": [
 "data/datos/familia_vida.json"
@@ -85388,6 +85608,9 @@
 "Mesa de póquer": [
 "editor/esquema_ocio.py"
 ],
+"Mesa: de 1 a 60 minutos reales del reloj del mundo. Mostrador: cero o sin indicar. Un pedido interrumpido no cobra ni reserva existencias.": [
+"editor/esquema_comercios_historicos.py"
+],
 "Mesas con camisetas dobladas por colores.": [
 "data/datos/vida.json"
 ],
@@ -85408,6 +85631,9 @@
 ],
 "Mesas de mármol, una cafetera de cobre del tamaño de un niño y fotos de un pueblo de montaña en las paredes. En la trastienda, don Aurelio Varrone recibe a quien viene a pedirle un favor.": [
 "data/mods/new_calder.json"
+],
+"Mesas para sentarse y comer los platos de la carta.": [
+"data/datos/mapas/lyons_planta_alta.json"
 ],
 "Mesas pequeñas y una tele encendida.": [
 "juego/sistemas.py"
@@ -87033,6 +87259,9 @@
 "Minutos del reloj del juego: un segundo de verdad son medio minuto.": [
 "editor/esquema_mundo_cuenta.py"
 ],
+"Minutos del servicio de mesa": [
+"editor/esquema_comercios_historicos.py"
+],
 "Minutos después de empezar en que aún se llega": [
 "editor/esquema_iglesias.py"
 ],
@@ -88117,8 +88346,23 @@
 "Mosto": [
 "data/datos/vida.json"
 ],
+"Mostrador Wimpy": [
+"data/datos/mapas/lyons_planta_baja.json"
+],
 "Mostrador con el que se lleva en persona": [
 "editor/esquema_locales.py"
+],
+"Mostrador de Wimpy": [
+"data/datos/comercios_historicos.json"
+],
+"Mostrador de la confitería": [
+"data/datos/comercios_historicos.json"
+],
+"Mostrador de pescado y patatas": [
+"data/datos/comercios_historicos.json"
+],
+"Mostrador inmediato": [
+"editor/esquema_comercios_historicos.py"
 ],
 "Mostrador vacío": [
 "juego/dependiente.py"
@@ -90397,6 +90641,9 @@
 "Negocio": [
 "juego/menus_enlinea.py"
 ],
+"Negocio al que pertenece": [
+"editor/esquema_comercios_historicos.py"
+],
 "Negocio de barrio": [
 "juego/honrado.py"
 ],
@@ -91691,6 +91938,9 @@
 "No hay enfrentamientos registrados activos en este mapa.": [
 "juego/retransmisiones.py"
 ],
+"No hay existencias suficientes para este pedido. No se cobra nada.": [
+"juego/menus_comercio_local.py"
+],
 "No hay fichas en la vuelta.": [
 "juego/parchis.py"
 ],
@@ -92054,6 +92304,9 @@
 "juego/alcaldia.py",
 "data/datos/alcaldia.json"
 ],
+"No hay productos disponibles": [
+"juego/menus_comercio_local.py"
+],
 "No hay productos en el mercado negro de este servidor.": [
 "panel_servidor/ventana.py"
 ],
@@ -92075,6 +92328,9 @@
 ],
 "No hay saltos": [
 "juego/menus_lugar.py"
+],
+"No hay servicios de comida disponibles": [
+"juego/menus_comercio_local.py"
 ],
 "No hay sitio para el vehículo en ese destino. Sigues dentro, en el mismo lugar.": [
 "juego/trucos.py"
@@ -92310,6 +92566,9 @@
 ],
 "No llevas dinero encima.": [
 "juego/menus_capo.py"
+],
+"No llevas dinero suficiente para este pedido.": [
+"juego/comercio_local.py"
 ],
 "No llevas el dinero encima: hacen falta {euros} euros en efectivo. Sácalo en un banco o en un cajero.": [
 "juego/familia_peligro.py",
@@ -92687,8 +92946,17 @@
 "No puedes cargar con tanto: llevas {_total} cosas y caben {entero}. Guarda antes la compra en la cocina de una casa tuya.": [
 "juego/compra.py"
 ],
+"No puedes cargar con toda esta compra. Guarda algo antes.": [
+"juego/comercio_local.py"
+],
+"No puedes comprar desde esta lista vacía. Vuelve al mostrador para consultar sus servicios.": [
+"juego/menus_comercio_local.py"
+],
 "No puedes correr durante una misión.": [
 "juego/trabajos.py"
+],
+"No puedes cruzar esta puerta ahora.": [
+"juego/navegacion_interiores.py"
 ],
 "No puedes descansar con la policía en la puerta.": [
 "juego/menus_lugar.py"
@@ -92795,6 +93063,9 @@
 ],
 "No quedan pertenencias familiares en el suelo.": [
 "juego/infancia_familia.py"
+],
+"No quedan suficientes unidades de ese producto.": [
+"juego/comercio_local.py"
 ],
 "No quiere darte el número": [
 "editor/esquema.py"
@@ -93070,6 +93341,9 @@
 ],
 "No se pierde aunque lo dejes en la calle: lo tienes en el móvil, en Mis vehículos.": [
 "juego/menus_lugares.py"
+],
+"No se publica en el mundo del servidor ni cambia su huella. Sus lugares se excluyen también.": [
+"editor/esquema_interiores.py"
 ],
 "No se pudieron instalar los componentes. La versión anterior se ha conservado o recuperado. Se podrá reintentar automáticamente en el próximo inicio independiente del juego.": [
 "juego/componentes_reinicio.py"
@@ -94399,6 +94673,7 @@
 "editor/esquema_alcaldia.py",
 "editor/esquema_banda_propia.py",
 "editor/esquema_combate_sin_armas.py",
+"editor/esquema_comercios_historicos.py",
 "editor/esquema_constructor.py",
 "editor/esquema_constructor.py",
 "editor/esquema_constructor.py",
@@ -95402,6 +95677,9 @@
 "Objetivo con escolta motorizada": [
 "juego/contratos.py",
 "data/datos/vida.json"
+],
+"Objetivo de existencias al llegar un día posterior. El día de la marmota y repetir una fecha no vuelven a reponer.": [
+"editor/esquema_comercios_historicos.py"
 ],
 "Objetivo de la misión o del trabajo": [
 "juego/mando.py"
@@ -96940,6 +97218,9 @@
 "Pagar {_euros} por {_cuantos}": [
 "juego/compra.py"
 ],
+"Pagar {precio} por {cantidad} de {nombre}": [
+"juego/menus_comercio_local.py"
+],
 "Pagar: {euros} euros cada semana, durante {entero} semanas": [
 "juego/honrado.py"
 ],
@@ -97023,6 +97304,9 @@
 ],
 "Pagas el material y pasan las horas. Con cuidado sale casi siempre bien; a toda prisa tardas la mitad, pero a menudo se estropea parte del lote.": [
 "juego/tactica.py"
+],
+"Pagas el precio indicado una sola vez y adquieres el negocio completo. Sus ventas reales quedan en una caja común que debes recoger; no genera ingresos automáticos por turnos.": [
+"juego/menus_comercio_local.py"
 ],
 "Pagas el precio una sola vez con tu dinero. El jefe vende porque las pérdidas reales han agotado la caja. No es una herencia ni una toma por la fuerza.": [
 "juego/sucesion_laboral.py"
@@ -99283,6 +99567,22 @@
 "Pasillo en el que está": [
 "editor/esquema.py"
 ],
+"Pasillo este": [
+"data/datos/mapas/lyons_planta_alta.json",
+"data/datos/mapas/lyons_planta_baja.json"
+],
+"Pasillo norte": [
+"data/datos/mapas/lyons_planta_alta.json",
+"data/datos/mapas/lyons_planta_baja.json"
+],
+"Pasillo oeste": [
+"data/datos/mapas/lyons_planta_alta.json",
+"data/datos/mapas/lyons_planta_baja.json"
+],
+"Pasillo sur": [
+"data/datos/mapas/lyons_planta_alta.json",
+"data/datos/mapas/lyons_planta_baja.json"
+],
 "Pasillos de las tiendas": [
 "editor/esquema.py"
 ],
@@ -99681,6 +99981,9 @@
 "juego/domicilio.py",
 "data/datos/vida.json"
 ],
+"Pedido pagado: {cantidad} unidades por {precio} euros.": [
+"juego/comercio_local.py"
+],
 "Pedidos": [
 "editor/esquema_imperio.py",
 "editor/esquema_imperio.py",
@@ -99833,6 +100136,9 @@
 ],
 "Pedir una tregua a {banda}": [
 "juego/familia_peligro.py"
+],
+"Pedir {nombre}: {precio}; servicio de {minutos} minutos": [
+"juego/menus_comercio_local.py"
 ],
 "Pedirle a alguien que te lleve está desactivado en Opciones.": [
 "juego/llevar_conocido.py"
@@ -100593,6 +100899,9 @@
 "Pescado frito recién sacado del mar.": [
 "data/datos/mapas/cala_brava.json"
 ],
+"Pescado rebozado con patatas": [
+"data/datos/vida.json"
+],
 "Pescador de Cala Brava. Manos ásperas, voz suave y la costumbre de mirar el cielo antes de contestar.": [
 "data/datos/adultos.json"
 ],
@@ -100870,6 +101179,9 @@
 "Pides un mecánico por el móvil. El aviso les llega a {n} jugadores de mecánico. Costará {euros} si te lo arreglan allí, o {remolque} si te lo remolcan a un taller.": [
 "juego/taller_red.py",
 "data/datos/talleres.json"
+],
+"Pides una unidad y la consumes al momento. Se cobra una vez y no se guarda comida en el inventario.": [
+"juego/menus_comercio_local.py"
 ],
 "Pides {euros}.": [
 "juego/locales.py",
@@ -101593,6 +101905,9 @@
 ],
 "Platino blindado de Belmonte": [
 "data/datos/misiones.json"
+],
+"Plato del comedor con guarnición": [
+"data/datos/vida.json"
 ],
 "Plato o bebida a domicilio": [
 "editor/esquema.py"
@@ -103063,6 +103378,9 @@
 "data/datos/foro_banda.json"
 ],
 "Porción de pizza": [
+"data/datos/vida.json"
+],
+"Porción de tarta": [
 "data/datos/vida.json"
 ],
 "Porque la Tierra gira debajo del péndulo.": [
@@ -105623,8 +105941,14 @@
 "Productos de las tiendas de comida": [
 "editor/esquema.py"
 ],
+"Productos del catálogo normal. Conservan sus precios, efectos y caducidad.": [
+"editor/esquema_comercios_historicos.py"
+],
 "Productos del mercado negro": [
 "editor/esquema_servidor_social.py"
+],
+"Productos que vende": [
+"editor/esquema_comercios_historicos.py"
 ],
 "Profesional": [
 "juego/extras2.py"
@@ -106208,6 +106532,9 @@
 ],
 "Puerta de servicio de {l}": [
 "juego/disfraces.py"
+],
+"Puerta de un interior permanente": [
+"editor/esquema_interiores.py"
 ],
 "Puerta de un vehículo": [
 "juego/catalogo_sonidos.py"
@@ -108726,6 +109053,9 @@
 "Ración de patatas bravas": [
 "data/datos/vida.json"
 ],
+"Ración de patatas fritas": [
+"data/datos/vida.json"
+],
 "Ración de pienso para perro": [
 "data/datos/armas.json"
 ],
@@ -109669,6 +109999,9 @@
 "juego/alcaldia.py",
 "data/datos/alcaldia.json"
 ],
+"Recoger la caja de ventas: {dinero}": [
+"juego/menus_comercio_local.py"
+],
 "Recoger la caja: {e}": [
 "juego/sitios_abandonados.py"
 ],
@@ -109796,6 +110129,9 @@
 ],
 "Recoges {n} {v} de {nombre}. Llevas {v2}.": [
 "juego/calle.py"
+],
+"Recoges {precio} euros de ventas reales.": [
+"juego/comercio_local.py"
 ],
 "Recogido elegante": [
 "data/datos/vida_protagonista.json"
@@ -111367,6 +111703,9 @@
 "Resultado en inglés": [
 "editor/esquema_cuidados_mayores.py"
 ],
+"Resumen de las ventas realmente pagadas y de lo que ya retiraste. Consultarlo no mueve dinero.": [
+"juego/menus_comercio_local.py"
+],
 "Resumen para el móvil": [
 "editor/esquema.py"
 ],
@@ -111429,6 +111768,9 @@
 ],
 "Retiras algo que aún vale": [
 "editor/esquema_locales.py"
+],
+"Retiras todo el saldo de ventas de tu negocio. La caja queda vacía; no se añaden ingresos por turnos ni bonificaciones.": [
+"juego/menus_comercio_local.py"
 ],
 "Retiras {cosa}: caducaba hoy. Bien visto.": [
 "data/datos/vida.json"
@@ -113555,6 +113897,9 @@
 "Salir a cazar": [
 "juego/ocio.py"
 ],
+"Salir a la calle": [
+"data/datos/mapas/lyons_planta_baja.json"
+],
 "Salir a la pista": [
 "juego/encuentros.py",
 "data/datos/adultos.json"
@@ -114038,6 +114383,10 @@
 "Salón El Filón": [
 "data/datos/mapas/monteferro.json"
 ],
+"Salón de té de Lyons": [
+"data/datos/comercios_historicos.json",
+"data/datos/mapas/lyons_planta_alta.json"
+],
 "Sam": [
 "data/datos/personajes.json"
 ],
@@ -114201,6 +114550,9 @@
 ],
 "Saúl Prieto": [
 "data/datos/justicia.json"
+],
+"Scone con mantequilla": [
+"data/datos/vida.json"
 ],
 "Scooter Abeja": [
 "data/datos/vehiculos.json"
@@ -117621,6 +117973,9 @@
 "Sentarlos y repartir los turnos entre los dos": [
 "data/datos/vida.json"
 ],
+"Sentarme y consultar la carta: servicio de {minutos} minutos": [
+"juego/menus_comercio_local.py"
+],
 "Sentarse un rato": [
 "editor/esquema_constructor.py"
 ],
@@ -117702,6 +118057,18 @@
 ],
 "Servicio cumplido. La compañía te paga {paga} euros.": [
 "data/datos/ferrocarril.json"
+],
+"Servicio de mesa": [
+"editor/esquema_comercios_historicos.py"
+],
+"Servicio de mesa del comedor de Lyons": [
+"data/datos/comercios_historicos.json"
+],
+"Servicio de té, bebidas y acompañamientos en un salón tranquilo.": [
+"data/datos/mapas/lyons_planta_alta.json"
+],
+"Servicio de un comercio histórico": [
+"editor/esquema_comercios_historicos.py"
 ],
 "Servicio en curso": [
 "juego/trucos_trabajos.py"
@@ -119246,6 +119613,9 @@
 "Sin indicar: 65 años. Las tertulias y el parque admiten adultos desde los 18; comida gratuita y juegos de mayores conservan el mínimo de 65.": [
 "editor/esquema_cuidados_mayores.py"
 ],
+"Sin indicar: mostrador inmediato. La mesa espera los minutos indicados antes de cobrar y servir; para llevar sigue siendo inmediato.": [
+"editor/esquema_comercios_historicos.py"
+],
 "Sin informantes: de cada cien asaltos, de cuántos llega un rumor el mismo día": [
 "editor/esquema.py"
 ],
@@ -119761,6 +120131,9 @@
 "Situación: {dumps}\n\nEl jugador te dice: {v}": [
 "juego/ia.py"
 ],
+"Siéntate, consulta la carta y pide un plato. El servicio tarda cinco minutos del mundo; solo se cobra y consume cuando termina sin interrupciones.": [
+"data/datos/comercios_historicos.json"
+],
 "Siéntate, que esta la pago yo. Por tu bisabuel[o|a], que se fue en un vapor con una maleta y volvió en un baúl, aunque fuera casi cien años después.": [
 "data/mods/new_calder.json"
 ],
@@ -120271,6 +120644,10 @@
 ],
 "Solo en los trabajos de tuneo: el identificador de una mejora, como nitro o turbo.": [
 "editor/esquema_talleres.py"
+],
+"Solo en partidas locales": [
+"editor/esquema_interiores.py",
+"editor/esquema_interiores.py"
 ],
 "Solo en sitios tuyos": [
 "editor/esquema_agenda_ayudas.py"
@@ -120955,6 +121332,9 @@
 "data/datos/mente_vida.json"
 ],
 "Sonríe: «Me lo llevo».": [
+"data/datos/vida.json"
+],
+"Sopa de verduras": [
 "data/datos/vida.json"
 ],
 "Sopla levante, fuerte y racheado.": [
@@ -121708,6 +122088,9 @@
 "Subir el tono": [
 "juego/menus_vida_prot.py"
 ],
+"Subir en el ascensor": [
+"data/datos/mapas/lyons_planta_baja.json"
+],
 "Subir la caja de cambios": [
 "data/datos/talleres.json"
 ],
@@ -121725,6 +122108,9 @@
 ],
 "Subir o bajar las ventanillas": [
 "juego/mando.py"
+],
+"Subir por la escalera": [
+"data/datos/mapas/lyons_planta_baja.json"
 ],
 "Subir y bajar, acelerar y frenar, la conducción asistida o libre, la velocidad fija, el nitro, la sirena, las ventanillas, el motor y la radio.": [
 "juego/ayuda_teclas.py"
@@ -126066,6 +126452,9 @@
 "Te sientas un rato. Son las {hora_txt}.": [
 "juego/sistemas.py"
 ],
+"Te sientas y esperas {minutos} minutos del mundo. Solo pagas y consumes una unidad si el servicio termina y sigues aquí. El reloj detenido o una interrupción cancelan el pedido sin cobrar.": [
+"juego/menus_comercio_local.py"
+],
 "Te sientas. {cura} deja el libro, mira a la gente y empieza la homilía.": [
 "juego/iglesias.py",
 "data/datos/iglesias.json"
@@ -127216,6 +127605,9 @@
 "Tienda": [
 "juego/catalogo_sonidos.py",
 "editor/esquema.py"
+],
+"Tienda de alimentación de Lyons": [
+"data/datos/mapas/lyons_planta_baja.json"
 ],
 "Tienda de barrio": [
 "data/datos/constructor.json"
@@ -128698,6 +129090,9 @@
 ],
 "Tolvas oxidadas, una grúa de pórtico y la caseta donde Los Ribereños cobran el peaje del río.": [
 "data/mods/rocaviva.json"
+],
+"Toma asiento para un servicio de té de cinco minutos o compra para llevar al momento. Cada unidad se paga por separado.": [
+"data/datos/comercios_historicos.json"
 ],
 "Toma dura": [
 "editor/esquema_vehiculos.py"
@@ -131945,11 +132340,17 @@
 "Táser": [
 "juego/catalogo_sonidos.py"
 ],
+"Té caliente": [
+"data/datos/vida.json"
+],
 "Té frío en botella": [
 "juego/compra.py",
 "data/datos/vida.json"
 ],
 "Té negro": [
+"data/datos/vida.json"
+],
+"Té preparado. Se consume aquí o se lleva en un vaso cerrado, según el servicio.": [
 "data/datos/vida.json"
 ],
 "Tía, ¿desde cuándo planeas atracos?": [
@@ -132653,6 +133054,9 @@
 "Un barómetro": [
 "data/datos/vida_protagonista.json"
 ],
+"Un batido individual, preparado para beber.": [
+"data/datos/vida.json"
+],
 "Un bazar donde hay absolutamente de todo.": [
 "data/datos/ciudad.json"
 ],
@@ -132698,6 +133102,9 @@
 ],
 "Un bocadillo de tortilla en la cafetería del ferry. Sabe a vacaciones.": [
 "juego/menus_trabajos_mundo.py"
+],
+"Un bollo individual para acompañar el té.": [
+"data/datos/vida.json"
 ],
 "Un bordón grave que crece y tres notas que caen, con un temblor: un rival que te recuerda acaba de aparecer, o se te ha vuelto a escapar. Si suena desde un sitio, está allí.": [
 "juego/catalogo_sonidos.py"
@@ -133365,6 +133772,9 @@
 ],
 "Un edificio con reloj y campanas. En el balcón, una pancarta: el agua es un bien escaso, úsala con cabeza.": [
 "data/mods/bahia_del_ocaso.json"
+],
+"Un edificio con tienda de alimentación, mostrador Wimpy, comedor y salón de té. La entrada lleva al vestíbulo, con escalera y ascensor a la planta alta.": [
+"data/datos/ciudad.json"
 ],
 "Un edificio con torre de reloj. En el salón de plenos hay un cuadro de don Gonzalo Ortigosa inaugurando la presa.": [
 "data/mods/rocaviva.json"
@@ -134539,6 +134949,9 @@
 ],
 "Un plato cocinado": [
 "juego/compra.py"
+],
+"Un plato completo de la recreación del comedor. El precio es el de la economía del juego.": [
+"data/datos/vida.json"
 ],
 "Un plato completo para varios días.": [
 "juego/compra.py",
@@ -135751,6 +136164,18 @@
 "Una bolsa de deporte que cae al suelo y su cremallera: dejas el dinero del rescate donde te dijeron.": [
 "juego/catalogo_sonidos.py"
 ],
+"Una bolsa individual de caramelos blandos recubiertos de azúcar.": [
+"data/datos/vida.json"
+],
+"Una bolsa individual de caramelos de ruibarbo y nata.": [
+"data/datos/vida.json"
+],
+"Una bolsa individual de caramelos duros de pera.": [
+"data/datos/vida.json"
+],
+"Una bolsa individual de toffee de textura crujiente.": [
+"data/datos/vida.json"
+],
 "Una bolsa. Con eso no se convence a ningún juez. Necesito oírselo decir. Te llamo.": [
 "data/datos/misiones_urna.json"
 ],
@@ -136408,6 +136833,9 @@
 "Una frase.": [
 "editor/esquema_mundo_cuenta.py"
 ],
+"Una freiduría vecina de Lyons: pescado y patatas para llevar.": [
+"data/datos/ciudad.json"
+],
 "Una fuente de cuatro caños en el centro de la Plaza Vieja. Los jubilados echan aquí la mañana jugando al dominó.": [
 "data/datos/ciudad.json"
 ],
@@ -136502,6 +136930,9 @@
 ],
 "Una habitación forrada de cuñas de espuma donde no rebota nada. Dentro solo oyes tu corazón.": [
 "data/datos/museos.json"
+],
+"Una hamburguesa preparada, servida en pan.": [
+"data/datos/vida.json"
 ],
 "Una herencia de Estados Unidos: el baúl de tu bisabuelo o bisabuela, que se fue de Puerto Bravo en 1929. Al abrir su diario vives sus memorias en New Calder, una ciudad portuaria en plena Ley Seca: ocho barrios, tres familias que se disputan el contrabando (los Varrone, los Scarano y los irlandeses de Kinnane), clubs de jazz clandestinos, coches y armas de época, y una historia larga con voces, tres bandos, traiciones y seis finales en los que acabas mandando en la ciudad. Lo que pase allí cambia tu herencia en el presente. Solo se juega sin conexión.": [
 "data/mods/new_calder.json"
@@ -138123,6 +138554,9 @@
 "Una por línea: columna, fila y planta, desde cero. Por ejemplo 1,0,0.": [
 "editor/esquema_constructor.py"
 ],
+"Una por línea: comer, para consumir una unidad tras el servicio; llevar, para guardar la compra en el inventario.": [
+"editor/esquema_comercios_historicos.py"
+],
 "Una por línea: el identificador de cada estancia.": [
 "editor/esquema_constructor.py"
 ],
@@ -138324,6 +138758,9 @@
 "Una por línea; si te dejó su contacto, te lo cuenta al llamarle. Huecos: {apodo}.": [
 "editor/esquema_social_foro.py"
 ],
+"Una porción individual de tarta de la casa.": [
+"data/datos/vida.json"
+],
 "Una portada": [
 "editor/esquema_mundo_cuenta.py"
 ],
@@ -138376,8 +138813,17 @@
 "juego/defensa.py",
 "data/datos/vida.json"
 ],
+"Una ración de patatas fritas; no es una bolsa de aperitivo.": [
+"data/datos/vida.json"
+],
+"Una ración de pescado rebozado y patatas fritas.": [
+"data/datos/vida.json"
+],
 "Una ración le quita el hambre de casi un día y le sube mucho la confianza. El pienso se compra en la protectora de animales y en las tiendas.": [
 "juego/menus_extra.py"
+],
+"Una ración preparada, lista para tomar.": [
+"data/datos/vida.json"
 ],
 "Una ración que da para dos.": [
 "data/datos/vida.json"
@@ -138612,6 +139058,9 @@
 ],
 "Una telaraña. En la calle se sabe lo que significa.": [
 "data/datos/vida_protagonista.json"
+],
+"Una tienda de dulces, con paquetes y productos para llevar.": [
+"data/datos/ciudad.json"
 ],
 "Una tienda de pueblo donde hay de todo y se fía hasta fin de mes.": [
 "data/mods/valdeolmos.json"
@@ -138868,6 +139317,9 @@
 "Unas {h} horas, con la ida y la vuelta.": [
 "juego/familia_vida.py"
 ],
+"Une dos puertas reales con lugar de llegada. Las escaleras, el ascensor y la salida siguen disponibles tras el cierre.": [
+"editor/esquema_interiores.py"
+],
 "Unidad": [
 "editor/esquema.py"
 ],
@@ -138924,6 +139376,9 @@
 "Unidad, en singular y plural separados por una barra": [
 "editor/esquema_trucos.py"
 ],
+"Unidades de cada producto tras reponer": [
+"editor/esquema_comercios_historicos.py"
+],
 "Unidades de material que caben": [
 "editor/esquema_constructor.py"
 ],
@@ -138947,6 +139402,9 @@
 ],
 "Unidades especiales con el nivel de búsqueda más alto": [
 "juego/menus_opciones.py"
+],
+"Unidades iniciales de cada producto": [
+"editor/esquema_comercios_historicos.py"
 ],
 "Unidades por casilla": [
 "editor/esquema_constructor.py"
@@ -139689,6 +140147,9 @@
 "Usar cualquier arma desde un vehículo": [
 "data/datos/trucos.json"
 ],
+"Usar el horario de este tipo de local": [
+"editor/esquema_interiores.py"
+],
 "Usar el váter": [
 "juego/bano.py"
 ],
@@ -140095,6 +140556,9 @@
 ],
 "Vacío: el mostrador. En un bar, la barra.": [
 "editor/esquema_locales.py"
+],
+"Vacío: usa el tipo del lugar. Permite que una entrada conserve su función de puerta y tenga horario de comercio.": [
+"editor/esquema_interiores.py"
 ],
 "Vagoneta": [
 "juego/catalogo_sonidos.py"
@@ -141783,6 +142247,9 @@
 "Ventas que se recuerdan": [
 "editor/esquema_evolucion.py"
 ],
+"Ventas: {ventas}. Ya retirado: {cobrado}.": [
+"juego/menus_comercio_local.py"
+],
 "Veo que has estudiado. Saca esa caja de ahí antes de que anochezca.": [
 "data/datos/misiones_extra2.json"
 ],
@@ -141920,6 +142387,15 @@
 ],
 "Vestirte: {aspecto_txt}": [
 "juego/menus_lugar.py"
+],
+"Vestíbulo y comercios de Lyons": [
+"data/datos/mapas/lyons_planta_baja.json"
+],
+"Vestíbulo: puerta de la calle": [
+"data/datos/mapas/lyons_planta_baja.json"
+],
+"Vestíbulo: puerta de la calle. Una puerta comunica este punto con el otro lado; puedes regresar por el mismo recorrido.": [
+"data/datos/mapas/lyons_planta_baja.json"
 ],
 "Vetar a ": [
 "panel_servidor/ventana.py"
@@ -142811,6 +143287,7 @@
 "juego/menus_charla.py",
 "juego/menus_charla.py",
 "juego/menus_charla.py",
+"juego/menus_comercio_local.py",
 "juego/menus_componentes.py",
 "juego/menus_componentes.py",
 "juego/menus_componentes.py",
@@ -143394,6 +143871,9 @@
 "Vuelve a la lista de categorías. Escape hace lo mismo.": [
 "juego/ayuda_teclas.py"
 ],
+"Vuelve a la lista de productos. No se ha cobrado nada.": [
+"juego/menus_comercio_local.py"
+],
 "Vuelve a la lista de trucos. También sirve Escape.": [
 "juego/menus_trucos.py",
 "juego/menus_trucos.py"
@@ -143516,6 +143996,9 @@
 "Vuelve al móvil. También sirve Escape.": [
 "juego/menus_trucos.py"
 ],
+"Vuelve al servicio para consultar los pedidos disponibles.": [
+"juego/menus_comercio_local.py"
+],
 "Vuelve atrás. También sirve Escape.": [
 "juego/arsenal_banda.py",
 "juego/arsenal_banda.py",
@@ -143528,6 +144011,7 @@
 "juego/joyas_puestas.py",
 "juego/menus.py",
 "juego/menus_ajustes.py",
+"juego/menus_comercio_local.py",
 "juego/menus_pertenencias_infancia.py",
 "juego/ropa_hijos.py",
 "juego/ropa_hijos.py",
@@ -165454,6 +165938,9 @@
 "{mio}. De serie: {serie}": [
 "juego/asistente.py"
 ],
+"{modo} en {nombre}": [
+"juego/menus_comercio_local.py"
+],
 "{modo}: quedan {q} metros. Llevas {t}. Fuerzas {a} por ciento.": [
 "juego/ocio_juegos.py"
 ],
@@ -166544,6 +167031,9 @@
 "{nombre}. Llevas {dinero} euros, {negro} sin justificar": [
 "juego/menus_iglesia.py"
 ],
+"{nombre}. Llevas {dinero}.": [
+"juego/menus_comercio_local.py"
+],
 "{nombre}. No hay ayuda para este control.": [
 "editor/accesibilidad/ayuda.py"
 ],
@@ -166854,6 +167344,9 @@
 "{nombre}: no la tienes": [
 "juego/ocio.py"
 ],
+"{nombre}: no quedan unidades disponibles": [
+"juego/menus_comercio_local.py"
+],
 "{nombre}: novedades de cada versión": [
 "juego/menus_componentes.py"
 ],
@@ -167066,6 +167559,9 @@
 ],
 "{nombre}: {precio} euros{marca}. Llevas {get}": [
 "juego/menus_adultos.py"
+],
+"{nombre}: {precio}. Disponibles: {cantidad}.": [
+"juego/menus_comercio_local.py"
 ],
 "{nombre}: {sustancias}": [
 "juego/menus_adultos.py"
