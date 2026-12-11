@@ -77,25 +77,74 @@ class Github:
             raise ValueError("Oversized asset response")
         return json.loads(data)
 
-    def download_hash(self, asset_id, expected_bytes):
-        route = PREFIX + "/releases/assets/" + str(int(asset_id))
-        request = self._request("GET", route)
-        request.add_header("Accept", "application/octet-stream")
+    def _download_response(self, request):
         for _ in range(4):
             try:
-                response = self._open(request)
-                break
+                return self._open(request)
             except urllib.error.HTTPError as error:
                 location = error.headers.get("Location", "")
                 error.close()
-                parsed = urllib.parse.urlparse(location)
-                if (parsed.scheme != "https" or parsed.hostname not in DOWNLOAD_HOSTS
-                        or parsed.username or parsed.password or parsed.port not in (None, 443)):
+                try:
+                    parsed = urllib.parse.urlparse(location)
+                    trusted = (parsed.scheme == "https" and parsed.hostname in DOWNLOAD_HOSTS
+                               and not parsed.username and not parsed.password
+                               and parsed.port in (None, 443))
+                except ValueError:
+                    trusted = False
+                if not trusted:
                     raise ValueError("Untrusted release download redirect") from None
                 # A fresh request deliberately omits Authorization and API headers.
                 request = urllib.request.Request(location, headers={"User-Agent": "PuertoBravo-release-verifier"})
-        else:
-            raise RuntimeError("Too many release download redirects")
+        raise RuntimeError("Too many release download redirects")
+
+    def _asset_request(self, asset_id):
+        route = PREFIX + "/releases/assets/" + str(int(asset_id))
+        request = self._request("GET", route)
+        request.add_header("Accept", "application/octet-stream")
+        return request
+
+    def _download_bytes(self, request, max_bytes):
+        if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes <= 0:
+            raise ValueError("The manifest size limit must be a positive integer")
+        data = bytearray()
+        with self._download_response(request) as response:
+            while block := response.read(min(64 * 1024, max_bytes + 1 - len(data))):
+                data.extend(block)
+                if len(data) > max_bytes:
+                    raise ValueError("Oversized release manifest")
+        return bytes(data)
+
+    def download_bytes(self, asset_id, max_bytes=256 * 1024):
+        """Read a release manifest through the authenticated asset API."""
+        return self._download_bytes(self._asset_request(asset_id), max_bytes)
+
+    def public_bytes(self, url, max_bytes=256 * 1024):
+        """Read only this repository's exact public release-asset URLs, without credentials."""
+        trusted = isinstance(url, str) and bool(url) and not any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url)
+        if trusted:
+            try:
+                parsed = urllib.parse.urlsplit(url)
+                prefix = "/" + REPOSITORY + "/releases/download/"
+                trusted = (parsed.scheme == "https" and parsed.hostname == "github.com"
+                           and not parsed.username and not parsed.password and parsed.port in (None, 443)
+                           and not parsed.query and not parsed.fragment and parsed.path.startswith(prefix))
+                if trusted:
+                    parts = parsed.path[len(prefix):].split("/")
+                    trusted = len(parts) == 2 and all(parts)
+                    for part in parts:
+                        decoded = urllib.parse.unquote(part, encoding="utf-8", errors="strict")
+                        if (decoded in (".", "..") or any(c in decoded for c in ("/", chr(92), "%"))
+                                or any(ord(c) < 32 or ord(c) == 127 for c in decoded)):
+                            trusted = False
+            except (ValueError, UnicodeError):
+                trusted = False
+        if not trusted:
+            raise ValueError("Only exact public assets from the fixed community repository are allowed")
+        request = urllib.request.Request(url, headers={"User-Agent": "PuertoBravo-release-verifier"})
+        return self._download_bytes(request, max_bytes)
+
+    def download_hash(self, asset_id, expected_bytes):
+        response = self._download_response(self._asset_request(asset_id))
         digest, size = hashlib.sha256(), 0
         with response:
             while block := response.read(1024 * 1024):
