@@ -208,7 +208,7 @@ jobs:
       - name: Verify childhood and life-system gameplay
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_infancia_integracion.py pruebas/test_menus_contexto.py pruebas/test_ciclo_vida.py pruebas/test_familia_cuidados.py pruebas/test_personajes_propios_menu.py pruebas/test_reloj_subsistemas.py pruebas/test_combate_sin_armas.py pruebas/test_cuidados_mayores.py pruebas/test_infancia_pertenencias_integracion.py -n 4 -- -m "not unit or slow" 2>&1 | Tee-Object -FilePath gate-evidence/gameplay.log
+          python herramientas/probar_rapido.py pruebas/test_infancia_integracion.py pruebas/test_menus_contexto.py pruebas/test_ciclo_vida.py pruebas/test_familia_cuidados.py pruebas/test_personajes_propios_menu.py pruebas/test_reloj_subsistemas.py pruebas/test_combate_sin_armas.py pruebas/test_cuidados_mayores.py pruebas/test_infancia_pertenencias_integracion.py pruebas/test_vida_publica.py pruebas/test_menus_locales.py -n 4 -- -m "not unit or slow" 2>&1 | Tee-Object -FilePath gate-evidence/gameplay.log
           exit $LASTEXITCODE
 
       - name: Preserve source-check evidence

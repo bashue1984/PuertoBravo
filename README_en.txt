@@ -2,6 +2,12 @@ PUERTO BRAVO: LEY DEL ASFALTO
 An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian, Polish and Simplified Chinese, and fully accessible. Community edition 1.8.5.3, based on official version 1.8.5.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
 
+COMMUNITY 1.8.5.3
+  From age 18 after the childhood story transition, use the place menu for park rest or civic conversation. These grant separate daily mood bonuses after 30 or 60 minutes of world time. A stopped clock or interrupted activity gives no completion reward.
+  The civic centre adds its existing paid cafe menu. Senior residence care, free senior meals, chess and ludo retain their age-65 requirements.
+  Guided childhood adds a one-hour playground visit for ages 3-11 and a youth memory club for ages 12-17. They share existing exercise and prize limits and respect venue opening hours. Wrong answers remain practice. Childhood menu sessions keep their explicit time advancement.
+  See data/docs/manual_en.html and data/docs/novedades_en.html for controls, age boundaries, opening hours and shared rewards.
+
 COMMUNITY 1.8.5.2
   New in 1.8.5.2: guided childhood from birth, retained belongings with guardian custody and age locks, fists and kicks for local combat, and voluntary care and activities for players aged 65 or older. Update preparation separates main-game staging from component work and checks disk space including allocation-unit costs. Full details: data/docs/novedades_en.html.
   Integrates the author's 1.8.5 systems and components while retaining community features. On foot, H laughs and P shouts outside fishing; horns and sirens keep their driving controls. Voice actions are also available in My vehicles and the controller action menu.
