@@ -80,3 +80,16 @@ Use original sound design for crockery, conversation, counter orders, frying, sw
 - **Spanish formats can differ.** Venta de Aires describes traditional dishes including migas and stewed partridge, alongside early recreation areas. Abades Loja offers a modern connected-service model: café, self-service dining, à-la-carte restaurant, shops, toilets, fuel, parking and hotel. [Venta history](https://www.ventadeaires.com/nuestra-historia/), [Abades facilities](https://www.abadesareas.com/abades-loja-a92/)
 
 Keep dates and recreation labels visible. These sources do not change normal game pricing, adult jobs, guided-child permissions, inventory/ownership accounting or the separate historical-price research boundary.
+
+## Native integration findings for the next implementation
+
+These are source findings from the isolated community 1.8.5.3 development branch, not implemented heritage content.
+
+- `juego/mundo.py:cargar_datos` loads map JSON from `data/datos/mapas`. The existing shooting gallery and arena demonstrate small `recinto` maps, with their own named places and ambient sound. This gives the connected complex a possible native map structure without adding a second world loader.
+- `juego/menus_lugares.py:_salida_a_pie` already handles named doors and stairs between maps through `a_lugar`, `a_pie`, `opcion`, `llegada`, travel time and a sound. It validates the current protagonist/world after time advances. Its current pedestrian requirement excludes an occupied vehicle; it cannot simply be reused and described as supporting the existing enter-buildings vehicle cheat.
+- `juego/menus_lugar.py:carta_de` and `_comprar_comida` provide spoken menus, market-adjusted prices, native payment, needs/health effects and caffeine handling. They consume food immediately. They do not, by themselves, implement takeaway stock, a food-hall inventory or a finite shop ledger.
+- `juego/locales.py` supplies existing business ownership, staff, hours and stock-related systems. Reuse applicable records after checking their accounting, rather than awarding a second purchase income through a new venue menu.
+
+Before implementation, settle the connected rooms' native layout and all return paths. Preserve ordinary foot access, the community vehicle-entry cheat where applicable, current-body/menu ownership, story and opening-hour rules, save/load, and guided childhood permissions. Explain each destination and action through keyboard controls and F1. A stale callback, interrupted journey or replaced protagonist must not pay, transfer goods or move the new character.
+
+Start with a clearly labelled composite Corner House, separate food hall, Wimpy counter, dining room and tea room, plus neighbouring fish-and-chip and sweet shops. Verify distinct services and actual connected navigation before claiming a complex is complete. If takeaway inventory or business accounting needs additional mechanics, implement and test those explicitly; ordinary instant café consumption is not evidence of them. Preserve the existing music policy and use only permitted sound assets.
