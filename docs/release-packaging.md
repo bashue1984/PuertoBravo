@@ -6,18 +6,18 @@ A successful candidate is necessary, but a candidate is not itself an update pac
 
 ## Required inputs
 
-Use a **fresh, clean checkout of the exact candidate source commit**, including this helper. Its compiled version must be strictly newer than both 1.8.5.1 and the explicit latest published version. Source constants, the runtime edition marker and the compiled smoke receipt must all agree. A candidate compiled as 1.8.5.1 cannot be relabelled 1.8.5.2.
+Use a **fresh, clean checkout of the exact candidate source commit**, including this helper. Its compiled version must be strictly newer than both 1.8.5.2 and the explicit latest published version. Source constants, the runtime edition marker and the compiled smoke receipt must all agree. A candidate compiled as 1.8.5.2 cannot be relabelled 1.8.5.3.
 
 Supply the candidate ZIP's trusted SHA-256, source commit, successful Actions run ID and attempt. Obtain these from the successful authorised candidate run and its independently verified artifact; do not manufacture trust by hashing an arbitrary downloaded ZIP and supplying its own hash. The helper verifies every runtime member against the pinned candidate inventory, stage log hashes, compiled smoke checks and the native updater receipt.
 
-The signing credential is provided only through the Actions environment variable `PUERTOBRAVO_COMMUNITY_SIGNING_SEED`: exactly 64 hexadecimal characters representing the existing 32-byte Ed25519 seed. This is a proposed secret/environment contract, not a claim that the secret already exists. The helper checks its derived public key against `juego/edicion_comunidad.py`. It never logs or writes the seed and never creates or rotates a key. Do not put it in command-line arguments, source files, artifacts or release notes.
+The signing credential is provided only through the Actions environment variable `PUERTOBRAVO_COMMUNITY_SIGNING_SEED`: exactly 64 hexadecimal characters representing the existing 32-byte Ed25519 seed. The existing matching credential is stored as this repository's Actions secret; only the separately reviewed signing job receives it. The helper checks its derived public key against `juego/edicion_comunidad.py`. It never logs or writes the seed and never creates or rotates a key. Do not put it in command-line arguments, source files, artifacts or release notes.
 
 Read the current published `version.json` and verify its signature before choosing `--previous-version`. English release notes must be reviewed, nonempty and at most 6,000 characters. The notes file must live outside the clean source checkout, for example under `RUNNER_TEMP`.
 
 Example preparation on the authorised runner; no secret is needed:
 
 ```powershell
-python herramientas/preparar_release.py prepare --candidate "$env:RUNNER_TEMP/candidate.zip" --candidate-sha256 "<trusted artifact SHA-256>" --source-sha "<exact 40-character commit>" --run-id "<successful run>" --run-attempt "<attempt>" --previous-version "1.8.5.1" --notes-file "$env:RUNNER_TEMP/release-notes.txt" --output "$env:RUNNER_TEMP/release-ready"
+python herramientas/preparar_release.py prepare --candidate "$env:RUNNER_TEMP/candidate.zip" --candidate-sha256 "<trusted artifact SHA-256>" --source-sha "<exact 40-character commit>" --run-id "<successful run>" --run-attempt "<attempt>" --previous-version "1.8.5.2" --notes-file "$env:RUNNER_TEMP/release-notes.txt" --output "$env:RUNNER_TEMP/release-ready"
 ```
 
 The candidate archive and output folder must also be outside the source checkout. The output must not already exist. A failed preparation leaves the input checkout, candidate and any pre-existing output untouched; temporary output is removed. No personal installation is read.

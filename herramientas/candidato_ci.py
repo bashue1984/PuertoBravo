@@ -23,10 +23,10 @@ EVIDENCE = ROOT / "candidate-evidence"
 STATE = EVIDENCE / "state.json"
 RUNTIME = ROOT / "dist" / "PuertoBravo"
 OUTPUT = ROOT / "candidate-output"
-SEED_URL = ("https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.1/"
-            "PuertoBravo-cheats-v1.8.5.1-windows-x64.zip")
-SEED_SIZE = 1857897769
-SEED_SHA256 = "7edded678cc739210898ad87de42441e81e9042dbe5ea2b585e9a458fa78ce95"
+SEED_URL = ("https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.2/"
+            "PuertoBravo-cheats-v1.8.5.2-source.zip")
+SEED_SIZE = 887591629
+SEED_SHA256 = "9484ab1cb0a57f506e86a085c384bd16882861d6c209e141746ca7cde0bc8ad5"
 MODEL_MEMBER = "data/phonon/model.q8.gguf"
 MODEL_LIMIT = 256 * 1024 * 1024
 PUBLIC_BINARIES = {
