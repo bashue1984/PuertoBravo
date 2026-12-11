@@ -44,11 +44,21 @@ class MenuTrapero(Menu):
         def ejecutar():
             if not self.ocupado and self.vigente(generacion):
                 return hacer()
+        ejecutar._trapero_guardada = True
         return ejecutar
 
     def refrescar(self, hablar=True):
         self.generacion += 1
-        super().refrescar(hablar)
+        super().refrescar(False)
+        for o in self.opciones:
+            if o.accion and o.accion != self._volver and (hasattr(o, "_trapero_original")
+                    or not getattr(o.accion, "_trapero_guardada", False)):
+                hacer = getattr(o, "_trapero_original", o.accion)
+                o._trapero_original = hacer
+                o.accion = self.accion(hacer)
+        self._opciones_base = tuple(self.opciones)
+        if hablar:
+            self.leer()
 
     def al_entrar(self):
         if not self.aqui():

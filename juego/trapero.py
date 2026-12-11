@@ -5,9 +5,10 @@ import math
 import uuid
 import weakref
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 from . import ciclo_vida, infancia_pertenencias as IP, mochila, navegacion_interiores as N
-from . import social_red
+from . import social_red, honrado, mercado_vivo
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 
@@ -263,6 +264,17 @@ class Trapero(Subsistema):
         datos_previos = copy.deepcopy(self.datos)
         bolsa_contenido = copy.deepcopy(self.j.mochila)
         stats_previos = copy.deepcopy(self.j.stats)
+        honra_previa = copy.deepcopy(self.j.honra)
+        ventas_previas = copy.deepcopy(self.j.mercado_vivo.ventas)
+        mercado_activo = self.p.sis.mercado.activo()
+        cuentas = SimpleNamespace(j=SimpleNamespace(honra=copy.deepcopy(honra_previa),
+            mercado_vivo=SimpleNamespace(ventas=copy.deepcopy(ventas_previas))),
+            dia=self.p.dia, cfg=self.p.cfg, en_servidor=self.p.en_servidor)
+        cuentas.hon = lambda: honrado.Honrado.hon(cuentas)
+        if vender and o["robado"]:
+            # Los métodos nativos calculan sobre copias aisladas antes del compromiso.
+            honrado.Honrado.hon_negro(cuentas, total)
+            mercado_vivo.Mercado(cuentas).vendido("robado", n)
         dinero, bolsa_previa, objetos_previos = self.j.dinero, list(self.j.mochila), dict(self.j.objetos)
         if not finito(dinero) or not vender and dinero < total:
             return resultado("dinero")
@@ -301,6 +313,8 @@ class Trapero(Subsistema):
                 or len(self.j.mochila) != len(bolsa_previa)
                 or any(a is not b for a, b in zip(self.j.mochila, bolsa_previa))
                 or self.datos != datos_previos or self.j.stats != stats_previos or self._firma(s) != firma
+                or self.j.honra != honra_previa or self.j.mercado_vivo.ventas != ventas_previas
+                or self.p.sis.mercado.activo() != mercado_activo
                 or self._oferta_actual(l, s.oferta) != o
                 or not vender and o["tipo"] == "valor" and self.p.moc_libre() < o["peso"]):
             return resultado("contexto")
@@ -309,10 +323,10 @@ class Trapero(Subsistema):
         self.j.objetos.clear()
         self.j.objetos.update(objetos)
         self.j.stats = stats
+        self.j.honra = cuentas.j.honra
+        self.j.mercado_vivo.ventas = cuentas.j.mercado_vivo.ventas
         self.j.trapero.datos = d
         if vender and o["robado"]:
-            self.p.hon_negro(total)
-            self.p.sis.mercado.vendido("robado", n)
             social_red.venta_mercado(self.p, "empenos_robado", n)
         self.p.son("dinero" if vender else "caja", cat="interfaz")
         return copy.deepcopy(r)
