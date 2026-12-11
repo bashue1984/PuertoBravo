@@ -123,10 +123,10 @@ def ejecutar(app, pygame, recibo, comprobar, elegir):
     p.j.rumbo = 270.0
     app.inyectar(pygame.K_UP, soltar=False)
     try:
-        for _ in range(160):
+        for _ in range(400):
             if math.hypot(p.j.x - negocio.x, p.j.y - negocio.y) <= 5:
                 break
-            app.paso(.1)
+            app.paso(.05)
     finally:
         app.teclas.discard(pygame.K_UP)
     criterios.update(a_pie=p.j.veh is None, transitable=p.mundo.transitable(*p.pos()),
