@@ -24,10 +24,10 @@ Start with a Lyons complex, then add one dining venue and one attraction from ea
 
 ## Proposed neighbourhood services
 
-These are future additions, not implemented features:
+The fish-and-chip and sweet shops are implemented in the community 1.8.5.4 development source; milk delivery and rag-and-bone services remain future work. Published availability depends on the release checks.
 
-- **Fish and chip shops:** order meals and sides; NPCs buy food under their normal hunger and purchasing rules.
-- **Sweet shops:** browse varied sweets, quantities and prices, with stock and purchase receipts.
+- **Fish and chip shop, current development:** order meals and sides to take away; NPCs buy from the same stock under their normal hunger and purchasing rules.
+- **Sweet shop, current development:** browse sweets, quantities and prices, with finite stock and one-time purchase receipts.
 - **Milk floats and delivery workers:** routes, doorstep orders, bottle returns and paid player delivery jobs. NPC delivery workers can be of any gender.
 - **Rag-and-bone collectors:** sell unwanted household goods and scrap, or buy reusable and repairable salvage.
 
