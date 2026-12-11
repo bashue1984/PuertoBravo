@@ -136,7 +136,7 @@ def test_petroleo_de_carretera_no_rellena_queroseno_de_aeronave(robot, ocupado):
 def test_bidon_nativo_se_compra_a_pie_y_no_abre_comida_ni_trabajos(robot):
     p, l = nueva(robot, vehiculo=False)
     m = abrir(p, l)
-    assert len(m.opciones) == 4
+    assert len(m.opciones) == 5
     assert all(not o.texto.startswith(("Trabajar", "Atracar", "Comprar el negocio", "Comer")) for o in m.opciones)
     elegir(robot, "Bidón de gasolina")
     assert p.j.objetos["bidon"] == 1 and p.j.dinero == 10000 - C.PRECIO_BIDON
@@ -236,7 +236,7 @@ def test_hotel_exige_bajarse_normalmente_y_no_se_compra_como_negocio(robot):
     p.salir_vehiculo(forzado=True)
     p.j.x, p.j.y = l.x, l.y
     m = abrir(p, l)
-    assert len(m.opciones) == 2 and all(o.ayuda for o in m.opciones)
+    assert len(m.opciones) == 4 and all(o.ayuda for o in m.opciones)
     assert m.opciones[0].texto.startswith("Pasar la noche: 45")
     assert p.j.comercio_local.datos == {}
 
@@ -393,7 +393,7 @@ def test_surtidor_a_pie_solo_reposta_vehiculo_parado_pero_siempre_vende_bidon(ro
     elif cambio == "sin_salud":
         v.salud = 0
     m = abrir(p, l)
-    assert p.j.veh is None and len(m.opciones) == 4
+    assert p.j.veh is None and len(m.opciones) == 5
     elegir(robot, "Echar diez litros")
     precio = max(1, int(round(10 * C.precio_litro(l)))) if cambio == "parado" else 0
     assert p.j.dinero == 10000 - precio
@@ -402,3 +402,99 @@ def test_surtidor_a_pie_solo_reposta_vehiculo_parado_pero_siempre_vende_bidon(ro
     assert p.j.objetos["bidon"] == 1
     assert p.j.dinero == 10000 - precio - C.PRECIO_BIDON
     assert not p.j.comercio_local.datos
+
+
+@pytest.mark.parametrize("ident", [SURTIDOR, DESCANSO])
+def test_combate_interior_nativo_vuelve_sin_perder_servicio(robot, ident):
+    from juego import combate_interiores as CI
+    p, l = nueva(robot, ident, vehiculo=False)
+    m = abrir(p, l)
+    for _ in range(3):
+        m.refrescar(False)
+        assert sum(o.texto == "Combatir dentro del edificio" for o in m.opciones) == 1
+    elegir(robot, "Combatir dentro del edificio")
+    assert isinstance(p.app.pila[-1], CI.Escena) and p.app.pila[-1].l is l
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is m
+    prefijo = "Bidón de gasolina" if ident == SURTIDOR else "Pasar la noche"
+    elegir(robot, prefijo)
+    assert p.j.dinero == 10000 - (C.PRECIO_BIDON if ident == SURTIDOR else 45)
+
+
+@pytest.mark.parametrize("cambio", ["mover", "cuerpo", "cubrir", "reabrir"])
+@pytest.mark.parametrize("prefijo", ["Combatir dentro del edificio", "Recorrer el local por dentro"])
+def test_vida_nativa_del_hotel_rechaza_callback_obsoleto(robot, cambio, prefijo):
+    p, l = nueva(robot, DESCANSO, vehiculo=False)
+    m = abrir(p, l)
+    f = accion(m, prefijo)
+    if cambio == "mover":
+        p.j.x += 500
+    elif cambio == "cuerpo":
+        CV.cuerpo(p)["id"] = "otra-identidad"
+    else:
+        p.app.abrir(Menu(p.app, "Otra pantalla", [Opcion("Dato")]))
+        if cambio == "reabrir":
+            p.app.cerrar(p.app.pila[-1])
+    antes = list(p.app.pila), foto(p)
+    assert not f()
+    assert (p.app.pila, foto(p)) == antes
+
+
+def test_recorrido_nativo_hotel_salon_y_regreso(robot):
+    p, l = nueva(robot, DESCANSO, vehiculo=False)
+    m = abrir(p, l)
+    elegir(robot, "Recorrer el local por dentro")
+    sala = p.app.pila[-1]
+    assert isinstance(sala, S.RecorridoCarretera)
+    antes = p.dia * 1440 + p.reloj
+    sala.i = next(i for i, fila in enumerate(sala.habitaciones) if fila[2] == "sentarse")
+    robot.tecla(pygame.K_RETURN)
+    assert p.dia * 1440 + p.reloj == pytest.approx(antes + 30)
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is m and p.j.dinero == 10000
+    elegir(robot, "Pasar la noche")
+    assert p.j.dinero == 9955 and p.j.salud == p.j.salud_max
+
+
+@pytest.mark.parametrize("cambio", ["mover", "cuerpo", "cubrir", "tiempo_incompleto"])
+def test_salon_no_aplica_animo_a_contexto_cambiado(robot, monkeypatch, cambio):
+    p, l = nueva(robot, DESCANSO, vehiculo=False)
+    abrir(p, l)
+    elegir(robot, "Recorrer el local por dentro")
+    sala = p.app.pila[-1]
+    sala.i = next(i for i, fila in enumerate(sala.habitaciones) if fila[2] == "sentarse")
+    original = p.pasar_horas
+    llamadas = []
+    monkeypatch.setattr(p, "cambiar_animo", lambda n: llamadas.append(n))
+    def interrumpido(horas):
+        original(horas if cambio != "tiempo_incompleto" else .1)
+        if cambio == "mover":
+            p.j.x += 500
+        elif cambio == "cuerpo":
+            CV.cuerpo(p)["id"] = "otra-identidad"
+        elif cambio == "cubrir":
+            p.app.abrir(Menu(p.app, "Otra pantalla", [Opcion("Dato")]))
+        llamadas.clear()
+    monkeypatch.setattr(p, "pasar_horas", interrumpido)
+    oyentes = p.eventos.oyentes("tiempo")
+    assert not sala._usar()
+    assert llamadas == [] and p.eventos.oyentes("tiempo") == oyentes and p.j.dinero == 10000
+
+
+def test_familia_sigue_disponible_con_callback_del_cuerpo_actual(robot):
+    from juego import familia_cuidados as F
+    p, l = nueva(robot, DESCANSO, vehiculo=False)
+    f = hijo(p)
+    origen = p.lugares["sl_hotel"] if "sl_hotel" in p.lugares else l
+    f["lugar"], f["mapa"] = origen.id, origen.mapa
+    # Una persona de la familia realmente presente se puede recoger.
+    f["lugar"], f["mapa"] = l.id, l.mapa
+    f["cuidado"] = {"programa": "residencia"}
+    m = abrir(p, l)
+    capturada = accion(m, "Recoger a Elena")
+    CV.cuerpo(p)["id"] = "otra-identidad"
+    assert not capturada() and f["cuidado"] is not None
+    CV.cuerpo(p)["id"] = m.cuerpo
+    m.refrescar(False)
+    elegir(robot, "Recoger a Elena")
+    assert f["cuidado"] is None and p.j.dinero == 10000

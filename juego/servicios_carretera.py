@@ -1,7 +1,7 @@
 """Surtidores y alojamiento de carretera con identidad, presencia y menú vigentes."""
 import math
 
-from . import ciclo_vida, combustible as C, menus_lugares, navegacion_interiores as N
+from . import ciclo_vida, combustible as C, menus_lugares, navegacion_interiores as N, sistemas
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -63,7 +63,15 @@ class ServicioCarretera(Menu):
 
     def refrescar(self, hablar=True):
         self.generacion += 1
-        super().refrescar(hablar)
+        super().refrescar(False)
+        for o in self.opciones:
+            if o.accion and o.accion != self._volver and not getattr(o, "_carretera_servicio", False):
+                hacer = getattr(o, "_carretera_original", o.accion)
+                o._carretera_original = hacer
+                o.accion = self.accion(lambda g, hacer=hacer: hacer(), True, lambda: True)
+        self._opciones_base = tuple(self.opciones)
+        if hablar:
+            self.leer()
 
     def al_entrar(self):
         if not self.aqui():
@@ -124,13 +132,21 @@ class ServicioCarretera(Menu):
                 opciones.append(Opcion(o._texto,
                     self.accion(lambda g, hacer=hacer: hacer(), precio, self.combustible_actual),
                     ayuda=o.ayuda, callado=o.callado))
+            for o in opciones:
+                o._carretera_servicio = True
             return opciones
         precio = self.precio_noche()
         if precio is None:
             return []
-        return [Opcion(tr("Pasar la noche: {int} euros").format(int=precio),
+        opciones = [Opcion(tr("Pasar la noche: {int} euros").format(int=precio),
                        self.accion(lambda g: self.dormir(g, precio), precio, self.precio_noche),
                        ayuda=tr("Pagas al comenzar y duermes ocho horas. Al terminar recuperas la salud, te duchas y quitas la sed. Una interrupción conserva el pago de la habitación y cancela la recuperación pendiente. No se admite a quien tiene a la policía detrás."))]
+        opciones[0]._carretera_servicio = True
+        if self.jugador.veh is None:
+            opciones.append(Opcion(tr("Recorrer el local por dentro"),
+                lambda: self.app.abrir(RecorridoCarretera(self)),
+                ayuda=tr("Entras y vas de una sala a otra con las flechas izquierda y derecha. En el mostrador te atienden: vuelves a este menú, que es donde se compra o se pide. Dentro, F1 te explica dónde estás.")))
+        return opciones
 
     def dormir(self, generacion, precio):
         p, j = self.p, self.jugador
@@ -159,4 +175,48 @@ class ServicioCarretera(Menu):
         if not valido or not self.vigente(generacion, horario=False) or transcurrido < 480 - 1e-7:
             return False
         menus_lugares.recuperar_hotel(p, self.l, j)
+        return True
+
+
+class RecorridoCarretera(sistemas.Local):
+    """Recorrido nativo del hotel con la identidad y la presencia del huésped."""
+    def __init__(self, menu):
+        self.menu, self.ocupado = menu, False
+        super().__init__(menu.p, menu.l)
+
+    def vigente(self):
+        return (self.menu.aqui() and len(self.app.pila) >= 2
+                and self.app.pila[-1] is self and self.app.pila[-2] is self.menu)
+
+    def tecla(self, ev):
+        if not self.vigente():
+            if self.app.pila and self.app.pila[-1] is self:
+                self.app.cerrar(self)
+            return
+        super().tecla(ev)
+
+    def _usar(self):
+        if self.ocupado or not self.vigente():
+            return False
+        if self.habitaciones[self.i][2] != "sentarse":
+            return super()._usar()
+        valido, transcurrido = True, 0.
+        def tiempo(minutos=0., dt=0.):
+            nonlocal valido, transcurrido
+            valido = valido and self.vigente()
+            if valido and _numero(minutos) and minutos > 0:
+                transcurrido += minutos
+        eventos = self.p.eventos
+        eventos.escuchar("tiempo", tiempo)
+        self.ocupado = True
+        try:
+            self.p.pasar_horas(.5)
+        finally:
+            self.ocupado = False
+            eventos.dejar("tiempo", tiempo)
+        if not valido or not self.vigente() or transcurrido < 30 - 1e-7:
+            return False
+        self.p.cambiar_animo(2)
+        self.app.son("pasan_horas")
+        self.app.decir(tr('Te sientas un rato. Son las {hora_txt}.').format(hora_txt=self.p.hora_txt()), True)
         return True

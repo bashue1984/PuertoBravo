@@ -223,6 +223,8 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         p.entrar_interior(l)
     f(p, l)
     if servicios_carretera.es_suyo(l):
+        if not en_coche and app.pila and isinstance(app.pila[-1], servicios_carretera.ServicioCarretera):
+            _ampliar_edificio(p, l, app.pila[-1])
         if app.pila and app.pila[-1] is p:
             p.salir_interior(silencio=True)
         return
