@@ -16,6 +16,12 @@ li { margin-bottom: .3em; }
 <h1>Podręcznik edytora modów Puerto Bravo</h1>
 <p>Edytor modów to osobny program, ze zwykłymi oknami i kontrolkami Windows, przygotowany do pracy z czytnikiem ekranu i klawiaturą. Tworzy się w nim wszystko, co może zawierać mod, bez pisania ręcznie ani jednej linijki. Ten podręcznik jest podzielony nagłówkami.</p>
 
+<section id="community-neighbourhood-data">
+<h2>Społeczność 1.8.5.6: dane handlu i dostaw w dzielnicy</h2>
+<p>Sekcja <code>traperos</code> określa <code>lugar</code>, początkowe <code>efectivo</code>, <code>capacidad</code>, prawdziwe <code>componentes</code>, ceny skupu i sprzedaży, marżę, akceptowane <code>valores</code> oraz zapasy <code>iniciales</code>. Każdy przedmiot wskazuje istniejący identyfikator przenośnej kosztowności. Miejsce ma <code>tipo: trapero</code>, własne <code>edificio_id</code> i <code>sin_conexion: true</code>. Początkowa gotówka i towar powstają raz; wymiany zmieniają zapisane rachunki.</p>
+<p>Sekcja <code>reparto_leche</code> zawiera jedną trasę: <code>deposito</code>, zwykły <code>producto</code>, początkowe <code>existencias</code>, <code>fondos</code>, <code>salario</code> i dokładnie cztery różne mieszkalne <code>clientes</code> w mieście magazynu. Każdy klient podaje <code>lugar</code>, <code>saldo</code> i <code>cantidad</code> od 1 do 20. Błędne odwołania, ilości i rachunki są odrzucane. Dane opisują rzeczywisty towar i płatności; nie tworzą tras NPC, automatycznego uzupełniania ani symulacji baterii.</p>
+</section>
+
 <section id="community-roadside-data">
 <h2>Społeczność 1.8.5.5: dane usług przy drogach</h2>
 <p>Użyj <code>servicio_carretera: surtidor</code> dla zwykłego <code>tienda</code> z <code>surtidor: true</code> albo <code>servicio_carretera: descanso</code> dla <code>hotel</code> z <code>precio_noche</code>. Każda usługa zachowuje osobne miejsce i identyfikator. Przed wykonaniem zwykłych działań sprawdzany jest aktualny gość i pojazd.</p>

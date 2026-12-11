@@ -20,7 +20,7 @@ PRIVATE = ("data/partidas", "data/config", "data/mis_opciones", "data/actualizac
 FORBIDDEN_NAMES = {".git", ".venv", "__pycache__", "firma_ed25519.key", "servidor.conf",
                    "puertobravo.db", "certificado.pem", "llave.pem", "publicar_destino.txt"}
 AUDIO = {".mp3", ".ogg", ".wav", ".flac", ".opus", ".m4a", ".aac", ".aiff"}
-MINIMUM_RELEASE = "1.8.5.4"
+MINIMUM_RELEASE = "1.8.5.5"
 COMPONENT_BASE = "data/" + CC.BASE
 
 
@@ -200,7 +200,15 @@ def verify(archive, root, source_sha, run_id, run_attempt, previous_version):
                         "roadside_pump_engine_off",
                         "roadside_pump_native_payment",
                         "roadside_rest_native_effects",
-                        "roadside_services_separate_till"}
+                        "roadside_services_separate_till",
+                        "milk_native_cargo_purchase",
+                        "milk_native_vehicle_cargo",
+                        "milk_native_household_transfers",
+                        "milk_reserved_wage_once",
+                        "collector_native_exact_sale",
+                        "collector_native_buyback_provenance",
+                        "collector_native_component_repair",
+                        "neighbourhood_saved_ledgers_receipts"}
             <= {c.get("name") for c in checks}):
         raise ValueError("Compiled version or smoke receipt mismatch")
     updater = read_json(archive, "candidate-evidence/native-updater.json")

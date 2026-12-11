@@ -19,6 +19,12 @@ li { margin-bottom: .3em; }
 <h1>《布拉沃港·沥青法则》模组编辑器手册</h1>
 <p>模组编辑器是一款独立程序，采用标准的 Windows 窗口和控件设计，专为屏幕阅读器用户和键盘操作而开发。使用它，你无需手动编写任何代码，就能创建模组所支持的全部内容。本手册按标题分节编排。</p>
 
+<section id="community-neighbourhood-data">
+<h2>社区版 1.8.5.6：街区交易与送货数据</h2>
+<p><code>traperos</code> 定义商人的 <code>lugar</code>、初始 <code>efectivo</code>、<code>capacidad</code>、实际 <code>componentes</code>、零件买卖价格、转售利润、认可的 <code>valores</code> 和嵌套 <code>iniciales</code> 库存。物品须引用现有便携贵重物品标识。地点使用 <code>tipo: trapero</code>、自身 <code>edificio_id</code> 和 <code>sin_conexion: true</code>。初始资金和库存只创建一次，随后由交易改变存档账目。</p>
+<p><code>reparto_leche</code> 包含一条路线，指定 <code>deposito</code>、普通 <code>producto</code>、初始 <code>existencias</code>、<code>fondos</code>、<code>salario</code>，以及仓库所在城镇的四个不同住宅 <code>clientes</code>。每户指定 <code>lugar</code>、<code>saldo</code> 和 1 至 20 的 <code>cantidad</code>。无效引用、数量和账目会被拒绝。这些设置表示实际货物和付款，不会创建 NPC 路线、自动补货或电池模拟。</p>
+</section>
+
 <section id="community-roadside-data">
 <h2>社区版 1.8.5.5：公路服务数据</h2>
 <p>在带有 <code>surtidor: true</code> 的原生 <code>tienda</code> 上使用 <code>servicio_carretera: surtidor</code>；在带有 <code>precio_noche</code> 的原生 <code>hotel</code> 上使用 <code>servicio_carretera: descanso</code>。每项设施保留独立地点和标识。这些服务会在执行原生操作前检查当前访客和车辆。</p>
