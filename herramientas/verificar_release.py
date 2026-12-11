@@ -173,7 +173,16 @@ def verify(archive, root, source_sha, run_id, run_attempt, previous_version):
             or compiled.get("version") != version or compiled.get("version_base") != base
             or not isinstance(checks, list) or not checks
             or any(not isinstance(c, dict) or c.get("passed") is not True for c in checks)
-            or not {"compiled_module_provenance", "community_identity", "game_workers_closed"}
+            or not {"compiled_module_provenance", "community_identity", "game_workers_closed",
+                        "childhood_public_venue_binding",
+                        "childhood_playground_native_reward",
+                        "youth_club_closing_guard",
+                        "youth_memory_native_practice",
+                        "youth_memory_native_reward",
+                        "youth_memory_save_reload",
+                        "adult_public_native_reward",
+                        "adult_public_saved_receipt",
+                        "civic_cafe_native_purchase"}
             <= {c.get("name") for c in checks}):
         raise ValueError("Compiled version or smoke receipt mismatch")
     updater = read_json(archive, "candidate-evidence/native-updater.json")

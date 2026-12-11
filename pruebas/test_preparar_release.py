@@ -88,7 +88,16 @@ def build(tmp_path, monkeypatch):
                         "schema": 1, "kind": "compiled-library-smoke", "passed": True,
                         "version": version, "version_base": "1.8.5",
                         "checks": [{"name": n, "passed": True} for n in
-                                   ("compiled_module_provenance", "community_identity", "game_workers_closed")],
+                                   ("compiled_module_provenance", "community_identity", "game_workers_closed",
+                                     "childhood_public_venue_binding",
+                                     "childhood_playground_native_reward",
+                                     "youth_club_closing_guard",
+                                     "youth_memory_native_practice",
+                                     "youth_memory_native_reward",
+                                     "youth_memory_save_reload",
+                                     "adult_public_native_reward",
+                                     "adult_public_saved_receipt",
+                                     "civic_cafe_native_purchase")],
                     })}
         state = {"source_sha": source_sha, "run_id": "12345", "run_attempt": "1",
                  "prepared": True, "built": True, "smoked": True, "candidate_only": True,
@@ -130,6 +139,57 @@ def replace_member(f, name, content, trust_new_archive=True):
     replacement.replace(f.candidate)
     if trust_new_archive:
         f.candidate_hash = C.digest(f.candidate)
+
+
+@pytest.mark.parametrize("name", [
+    "childhood_public_venue_binding",
+    "childhood_playground_native_reward",
+    "youth_club_closing_guard",
+    "youth_memory_native_practice",
+    "youth_memory_native_reward",
+    "youth_memory_save_reload",
+    "adult_public_native_reward",
+    "adult_public_saved_receipt",
+    "civic_cafe_native_purchase"
+])
+@pytest.mark.parametrize("defect", ["missing", "failed"])
+def test_public_life_compiled_checks_are_required(build, name, defect):
+    f = build()
+    member = "candidate-evidence/compiled-smoke.json"
+    with zipfile.ZipFile(f.candidate) as archive:
+        smoke = json.loads(archive.read(member))
+    if defect == "missing":
+        smoke["checks"] = [check for check in smoke["checks"] if check["name"] != name]
+    else:
+        next(check for check in smoke["checks"] if check["name"] == name)["passed"] = False
+    replace_member(f, member, V.json_bytes(smoke))
+    with pytest.raises(ValueError, match="Compiled version or smoke receipt mismatch"):
+        package(f)
+
+
+def test_public_life_smoke_routines_use_real_game_menus(robot):
+    # Source-backed rehearsal only: the candidate runs these against compiled modules
+    # with -I -S and additionally enforces native module provenance.
+    import pygame
+    from herramientas import candidato_smoke as S
+
+    receipt = {"checks": []}
+    S.infancia(robot.app, pygame, receipt)
+    S.infancia_publica(robot.app, pygame, receipt)
+    S.adulto(robot.app, pygame, receipt)
+    S.vida_publica(robot.app, pygame, receipt)
+    assert all(check["passed"] for check in receipt["checks"])
+    assert {
+        "childhood_public_venue_binding",
+        "childhood_playground_native_reward",
+        "youth_club_closing_guard",
+        "youth_memory_native_practice",
+        "youth_memory_native_reward",
+        "youth_memory_save_reload",
+        "adult_public_native_reward",
+        "adult_public_saved_receipt",
+        "civic_cafe_native_purchase"
+    } <= {check["name"] for check in receipt["checks"]}
 
 
 def test_packages_have_native_update_layout_matching_source_and_valid_signature(build, tmp_path):
