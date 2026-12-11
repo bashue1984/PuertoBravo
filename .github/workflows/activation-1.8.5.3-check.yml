@@ -1,0 +1,39 @@
+name: Verify 1.8.5.3 activation safeguards
+on:
+  push:
+    branches: [work/activate-1.8.5.3-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check --select E9,F63,F7,F82 .
+      - run: python -m pytest pruebas/test_activar_actualizacion.py pruebas/test_github_publicacion_manifiestos.py pruebas/test_publicar_release.py pruebas/test_preparar_release.py -q --junitxml=activation-check.xml
+      - name: Keep activation test evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: activation-1.8.5.3-check
+          path: activation-check.xml
+          retention-days: 5
