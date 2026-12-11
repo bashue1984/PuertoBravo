@@ -1,0 +1,17 @@
+# Verified automatic-update activation for 1.8.5.2
+
+Activation is separate from manual publication. It never changes the community public key, release tags, component manifests or the author's repository. The existing secret is named PUERTOBRAVO_COMMUNITY_SIGNING_SEED; only the signing step receives it. No key value belongs in the configuration, command line, logs, receipts or source.
+
+The reviewed configuration in release-activation-1.8.5.2.json initially has ready set to false. Supply the exact successful manual run attempt, candidate artifact identifier and digest, four prepared artifact identifiers, and the trusted preparation receipt digest. The source commit and manual run are pinned by the helper. Missing or different evidence stops activation. Only an explicit [activate-updater-1.8.5.2] push to release/activate-1.8.5.2 can run the production workflow. Creating a work branch cannot activate it.
+
+The helper authenticates the completed successful publication run and all artifacts, verifies every local package hash, and downloads and checks all four published release assets again. It signs through preparar_release.sign using the established key. The exact reviewed manual-only sentence is replaced with active-update wording; the original preparation receipt is unchanged and the signed receipt records the effective notes digest. Version, edition, core asset URL/hash/size, source commit and signature are checked before the versioned manifest is uploaded.
+
+The stable predecessor must be the specifically pinned signed 1.8.5.1 manifest. Its existing asset is retained, not deleted. The new bytes are uploaded under a deterministic pending filename and checked through both API and public URL. Only then is the old version.json renamed to its deterministic backup filename and the pending asset renamed to version.json. Both public downloads and all unrelated stable asset identities are checked afterward. The component and community manifest identities are pinned explicitly.
+
+If switching or verification fails, the helper tries to restore the old asset name and verifies the old signed bytes through both API and public download. A result is reported as restored only after those checks pass. An unverified rollback is reported as unknown, never as success. Retained backup/pending assets allow the exact interrupted state to resume. Unexpected versions, assets or ownership changes stop the operation rather than replacing them.
+
+A successful retry verifies the existing activated manifests without changing their bytes or date. Release notes are updated only after public stable activation is verified, retaining the original source and preparation ownership marker. If that final display update fails, the tool separately reports that automatic updates are verified but release status needs recovery.
+
+The completed manual publisher deliberately refuses a release after activation adds version.json and changes its visible status. Its original identity checks are not weakened. Use the activation workflow for activation retries, with a fresh download of the same four prepared artifacts.
+
+The tests use synthetic keys and mocked GitHub responses, including failed renames, public-download failures, successful and failed rollback, exact partial-state recovery, protected assets and changed provenance. Windows targeted tests must pass before the reviewed configuration is enabled. This is not a claim that a live update installation has already been tested.
