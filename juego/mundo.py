@@ -844,6 +844,14 @@ def cargar_datos(con_mods=True, traducir=True):
             else:
                 lista[pos] = nuevo
     for c in d["mapas"]:
+        if not isinstance(c, dict):
+            continue
+        if c.get("sin_conexion") is True:
+            apuntar_sin_conexion(d, {"mapas": [c]})
+        lugares = c.get("lugares", [])
+        if isinstance(lugares, list):
+            apuntar_sin_conexion(d, {"lugares": [l for l in lugares if isinstance(l, dict) and l.get("sin_conexion") is True]})
+    for c in d["mapas"]:
         if isinstance(c, dict) and c.get("tipo") != "mar" and c.get("bloques"):
             revisar_bloques(c, d["errores_mods"], tr('Localidad {mapa}').format(mapa=c.get("nombre") or c.get("id", "?")))
     if traducir:

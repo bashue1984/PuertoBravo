@@ -7,6 +7,8 @@ def aplicar(esquemas, c, tipos_lugar):
     tipo = next(x for x in mapa if x["k"] == "tipo")
     tipo["ops"].append(("interior", tr("Interior permanente")))
     mapa.extend([
+        c("sin_conexion", tr("Solo en partidas locales"), "si_no",
+          tr("No se publica en el mundo del servidor ni cambia su huella. Sus lugares se excluyen también.")),
         c("localidad", tr("Localidad a la que pertenece el interior"), "ref",
           tr("Las plantas del mismo edificio pertenecen a la localidad exterior. Cruzarlas no termina un trabajo de esa localidad."),
           ref="mapa", si=lambda d: d.get("tipo") == "interior"),
@@ -15,6 +17,8 @@ def aplicar(esquemas, c, tipos_lugar):
           ref="lugar", si=lambda d: d.get("tipo") == "interior"),
     ])
     esquemas["lugar"]["campos"].extend([
+        c("sin_conexion", tr("Solo en partidas locales"), "si_no",
+          tr("Este lugar no se publica en el mundo del servidor ni cambia su huella.")),
         c("puerta_interior", tr("Puerta de un interior permanente"), "si_no",
           tr("Une dos puertas reales con lugar de llegada. Las escaleras, el ascensor y la salida siguen disponibles tras el cierre."),
           si=lambda d: d.get("tipo") == "salida" and d.get("a_pie")),
