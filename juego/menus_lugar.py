@@ -226,7 +226,8 @@ def lugar(p, l, *, ampliar_sin_menu=False):
             m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
             _ampliar_edificio(p, l, m)
     elif not en_coche and app.pila and isinstance(app.pila[-1], Menu):
-        sistemas.con_recorrido(p, l, app.pila[-1], Opcion)
+        if not menus_comercio_local.es_suyo(p, l):
+            sistemas.con_recorrido(p, l, app.pila[-1], Opcion)
         atracos.con_atraco(p, l, app.pila[-1], Opcion)           # todo local con caja en los datos se puede atracar
         if p.vida_realista() and p.tiene_fuente(l):              # y si tiene fuente, se bebe (necesidades.py)
             app.pila[-1].opciones.insert(max(0, len(app.pila[-1].opciones) - 1),

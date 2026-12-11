@@ -78,7 +78,13 @@ class _MenuComercio(Menu):
 
     def refrescar(self, hablar=True):
         self.generacion += 1
-        super().refrescar(hablar)
+        super().refrescar(False)
+        if not any(o.accion == self._volver for o in self.opciones):
+            self.opciones.append(Opcion(tr("Volver"), self._volver,
+                                       ayuda=tr("Vuelve atrás. También sirve Escape.")))
+            self._opciones_base = tuple(self.opciones)
+        if hablar:
+            self.leer()
 
     def al_entrar(self):
         if not self.aqui():

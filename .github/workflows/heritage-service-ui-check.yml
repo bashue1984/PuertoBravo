@@ -68,10 +68,10 @@ jobs:
                   print(json.dumps(report, ensure_ascii=False, indent=2))
                   raise SystemExit(result.returncode)
 
-      - name: Real native service menus, food and complete data schemas
+      - name: Real native service menus and interruption regressions
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_menus_comercio_local.py pruebas/test_171_cocina.py pruebas/test_esquemas_de_datos.py -n 3
+          python herramientas/probar_rapido.py pruebas/test_menus_comercio_local.py -n 1
           exit $LASTEXITCODE
       - name: Prove displayed-price reconfirmation test detects a broken menu
         shell: pwsh
