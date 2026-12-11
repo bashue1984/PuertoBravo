@@ -252,3 +252,123 @@ def test_cambiar_de_protagonista_usa_el_estado_del_jugador_actual(monkeypatch):
     assert not s.activa() and s.datos == {}
     p.j = anterior
     assert s.activa() and s.edad == 0
+
+
+def test_avance_programado_procesa_un_dia_y_se_puede_pausar(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    assert s.programar_anio() and s.avanzando
+    assert p.dia == 1 and p.reloj == 540
+    assert s.paso_avance()
+    assert p.dia == 2 and p.reloj == 540
+    assert s.datos["avance"]["restante"] == 364 * 1440
+    assert s.cancelar_avance()
+    antes = copy.deepcopy((s.datos, p.dia, p.reloj, p.j.ciclo_vida))
+    assert not s.paso_avance()
+    assert (s.datos, p.dia, p.reloj, p.j.ciclo_vida) == antes
+    s.datos["avance"]["pausado"] = False
+    assert s.paso_avance() and p.dia == 3
+
+
+def test_actividades_antiguas_no_dan_premios_durante_un_avance(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    assert s.programar_anio()
+    antes = copy.deepcopy((s.datos, p.dia, p.reloj, p.j.hab))
+    assert not s.realizar("aprender")["ok"]
+    assert not s.avanzar(1440)
+    assert not s.programar_anio()
+    assert (s.datos, p.dia, p.reloj, p.j.hab) == antes
+    assert s.cancelar_avance()
+    assert not s.realizar("aprender")["ok"]
+
+
+def test_marmota_pausa_un_avance_ya_programado(monkeypatch):
+    p, s, activos, _, _ = _base(monkeypatch)
+    s.iniciar()
+    assert s.programar_anio()
+    activos.add("dia_marmota")
+    assert not s.paso_avance()
+    assert s.datos["avance"]["pausado"] and p.dia == 1
+    activos.remove("dia_marmota")
+    s.datos["avance"]["pausado"] = False
+    assert s.paso_avance() and p.dia == 2
+
+
+def test_reintentar_una_condena_parcial_no_repite_el_tiempo_transcurrido(monkeypatch):
+    p, s, _, npc, llamadas = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    assert s.programar_condena()
+    for _ in range(547):
+        assert s.paso_avance()
+    assert p.dia == 548
+    llamada = I.F.actualizar
+    intentos = []
+    def interrumpir(sistema):
+        if not intentos:
+            intentos.append(True)
+            raise RuntimeError("interrupción simulada después de avanzar el reloj")
+        llamada(sistema)
+    monkeypatch.setattr(I.F, "actualizar", interrumpir)
+    with pytest.raises(RuntimeError, match="interrupción simulada"):
+        s.paso_avance()
+    assert p.dia == 549 and p.reloj == 0
+    assert s.datos["avance"]["restante"] == 1095 * 1440 - 547 * 1440 - 900
+    assert not s.datos.get("historia_iniciada")
+    assert s.terminar()
+    assert p.dia == 1096 and p.reloj == 540
+    assert s.edad == 21 and npc["edad_dias"] == 33 * C.ANIO
+    assert llamadas["intro"] == 1 and not s.avanzando
+    assert not s.terminar() and llamadas["intro"] == 1
+
+
+def test_guardar_cargar_la_condena_conserva_solo_lo_que_falta(monkeypatch):
+    p, s, _, npc, _ = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    assert s.programar_condena()
+    for _ in range(3):
+        assert s.paso_avance()
+    assert s.cancelar_avance()
+    estado = copy.deepcopy(p.j.infancia.a_dict())
+    vida = copy.deepcopy(p.j.ciclo_vida)
+    cuerpo_npc = copy.deepcopy(npc)
+    dia, reloj = p.dia, p.reloj
+    p2, s2, _, npc2, llamadas = _base(monkeypatch)
+    p2.j.infancia.de_dict(estado)
+    p2.j.ciclo_vida = vida
+    npc2.clear()
+    npc2.update(cuerpo_npc)
+    p2.dia, p2.reloj = dia, reloj
+    assert s2.avanzando and not s2.paso_avance()
+    assert s2.programar_condena()
+    assert s2.terminar()
+    assert p2.dia == 1096 and p2.reloj == 540
+    assert s2.edad == 21 and llamadas["intro"] == 1
+    assert npc2["edad_dias"] == 33 * C.ANIO
+
+
+def test_ultimo_paso_de_la_condena_no_repite_la_introduccion(monkeypatch):
+    p, s, _, npc, llamadas = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    terminar_familia = I.F.terminar
+    intentos = []
+    def interrumpir(sistema):
+        if not intentos:
+            intentos.append(True)
+            raise RuntimeError("interrupción antes de presentar la vida adulta")
+        terminar_familia(sistema)
+    monkeypatch.setattr(I.F, "terminar", interrumpir)
+    with pytest.raises(RuntimeError, match="interrupción antes de presentar"):
+        s.terminar()
+    assert p.dia == 1096 and s.datos["avance"]["restante"] == 0
+    assert llamadas["intro"] == 0 and npc["edad_dias"] == 33 * C.ANIO
+    assert s.paso_avance()
+    assert llamadas["intro"] == llamadas["familia_terminar"] == 1
+    assert not s.paso_avance() and not s.terminar()
+    assert llamadas["intro"] == 1 and p.dia == 1096

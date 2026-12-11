@@ -153,7 +153,7 @@ class Infancia(Subsistema):
             d["asistencias"] = max(0, int(_numero(d.get("asistencias")))) + 1
             d["asistencia_ultimo_dia"] = self.p.dia
 
-    def _avanzar_reloj(self, minutos, *, rutina=False, condena=False):
+    def _avanzar_reloj(self, minutos, *, rutina=False, condena=False, avance=None):
         p = self.p
         restante = _numero(minutos)
         transcurrido = 0.0
@@ -167,6 +167,8 @@ class Infancia(Subsistema):
                 p.reloj += tramo
                 restante -= tramo
                 transcurrido += tramo
+                if avance is not None:
+                    avance["restante"] = max(0.0, _numero(avance.get("restante")) - tramo)
             cruzo = p.reloj >= 1440
             if cruzo:
                 p.reloj -= 1440
@@ -182,20 +184,105 @@ class Infancia(Subsistema):
         return transcurrido
 
     def avanzar(self, minutos):
-        if not self.activa() or not self._vigente() or self.datos.get("fase") != "infancia":
+        if (not self.activa() or not self._vigente() or self.datos.get("fase") != "infancia"
+                or self.avanzando):
             return False
         return self._avanzar_reloj(minutos) > 0
 
-    def avanzar_anio(self):
-        if (not self.activa() or not self._vigente() or self._muerto()
+    @property
+    def avanzando(self):
+        avance = self.datos.get("avance")
+        return isinstance(avance, dict) and _numero(avance.get("restante"), -1) >= 0
+
+    def _programar(self, minutos, *, rutina=False, condena=False):
+        self.datos["avance"] = dict(restante=float(minutos), rutina=rutina, condena=condena,
+                                   edad_inicial=C.cuerpo(self.p)["edad_dias"],
+                                   dia_inicio=self.p.dia, pausado=False)
+        return True
+
+    def programar_anio(self):
+        if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
                 or self.datos.get("fase") != "infancia" or self.p.truco("dia_marmota")):
             return False
         hasta = min(18, math.floor(self.edad) + 1) * C.ANIO
         dias = max(1, math.ceil((hasta - C.cuerpo(self.p)["edad_dias"]) / C.velocidad(self.p)))
-        return self._avanzar_reloj(dias * 1440, rutina=True) > 0
+        return self._programar(dias * 1440, rutina=True)
+
+    def programar_condena(self):
+        if (not self.activa() or not self._vigente() or self._muerto()
+                or self.datos.get("fase") != "transicion" or self.edad < 18
+                or self.p.truco("dia_marmota") or self.datos.get("historia_iniciada")
+                or self.p.lugares.get("bar_gaviota") is None):
+            return False
+        if self.avanzando:
+            if not self.datos["avance"].get("condena"):
+                return False
+            self.datos["avance"]["pausado"] = False
+            return True
+        return self._programar(3 * C.ANIO * 1440, condena=True)
+
+    def cancelar_avance(self):
+        if not self.activa() or not self._vigente() or not self.avanzando:
+            return False
+        self.datos["avance"]["pausado"] = True
+        return True
+
+    def paso_avance(self):
+        if not self.activa() or not self._vigente() or not self.avanzando or self._muerto():
+            return False
+        avance = self.datos["avance"]
+        if avance.get("pausado"):
+            return False
+        if self.p.truco("dia_marmota"):
+            avance["pausado"] = True
+            return False
+        condena = bool(avance.get("condena"))
+        fase = self.datos.get("fase")
+        if not condena and fase == "transicion":
+            self.datos.pop("avance", None)
+            return True
+        if fase != ("transicion" if condena else "infancia"):
+            avance["pausado"] = True
+            return False
+        restante = _numero(avance["restante"])
+        transcurrido = self._avanzar_reloj(min(1440.0, restante), rutina=bool(avance.get("rutina")),
+                                         condena=condena, avance=avance)
+        if self._muerto() or not self._vigente():
+            avance["pausado"] = True
+            return transcurrido > 0
+        if not condena and self.datos.get("fase") == "transicion":
+            avance["restante"] = 0.0
+        if avance["restante"] <= 0:
+            if condena:
+                return self._finalizar_condena(avance)
+            self.datos.pop("avance", None)
+            return True
+        return transcurrido > 0
+
+    def _completar_avance(self, condena):
+        avanzado = False
+        while self.avanzando and self._vigente() and not self._muerto():
+            if bool(self.datos["avance"].get("condena")) != condena:
+                return False
+            if not self.paso_avance():
+                break
+            avanzado = True
+        if condena:
+            return self.datos.get("fase") == "adulta" and bool(self.datos.get("historia_iniciada"))
+        return avanzado
+
+    def avanzar_anio(self):
+        if self.avanzando:
+            if (not self.activa() or not self._vigente() or self._muerto()
+                    or self.datos["avance"].get("condena") or self.p.truco("dia_marmota")):
+                return False
+            self.datos["avance"]["pausado"] = False
+        elif not self.programar_anio():
+            return False
+        return self._completar_avance(False)
 
     def realizar(self, actividad, acierto=True):
-        if (not self.activa() or not self._vigente() or self._muerto()
+        if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
                 or self.datos.get("fase") != "infancia"):
             return _rechazo("fase")
         resultado = self.reglas.realizar(self.datos, self.edad, actividad, self.p.dia, acierto=acierto)
@@ -211,25 +298,20 @@ class Infancia(Subsistema):
         self.avanzar(resultado["minutos"])
         return resultado
 
-    def terminar(self):
+    def _finalizar_condena(self, avance):
         if (not self.activa() or not self._vigente() or self._muerto()
-                or self.datos.get("fase") != "transicion" or self.edad < 18 or self.p.truco("dia_marmota")):
+                or self.datos.get("fase") != "transicion" or avance.get("restante", 1) > 0):
             return False
         p = self.p
         bar = p.lugares.get("bar_gaviota")
-        if bar is None or self.datos.get("historia_iniciada"):
-            return False
-        edad = C.cuerpo(p)["edad_dias"]
-        dia = p.dia
-        self.datos["historia_iniciada"] = True
-        self._avanzar_reloj(3 * C.ANIO * 1440, condena=True)
-        if self._muerto() or not self._vigente():
-            self.continuar_muerte()
+        if bar is None:
+            avance["pausado"] = True
             return False
         F.terminar(self)
-        self.datos["fase"] = "adulta"
-        self.datos["dia_salida"] = p.dia
-        self.datos["dias_condena"] = p.dia - dia
+        edad = max(18 * C.ANIO, _numero(avance.get("edad_inicial"), 18 * C.ANIO))
+        self.datos.update(fase="adulta", historia_iniciada=True, dia_salida=p.dia,
+                          dias_condena=p.dia - int(_numero(avance.get("dia_inicio"), p.dia)))
+        self.datos.pop("avance", None)
         C.cuerpo(p)["edad_dias"] = edad if p.truco("inmortal") else edad + 3 * C.ANIO
         self._sincronizar()
         self._situar(bar, -25)
@@ -237,3 +319,11 @@ class Infancia(Subsistema):
         if self._quitar_menus():
             p.al_entrar()
         return True
+
+    def terminar(self):
+        if not self.programar_condena():
+            return False
+        hecho = self._completar_avance(True)
+        if not hecho and self._vigente() and self._muerto():
+            self.continuar_muerte()
+        return hecho
