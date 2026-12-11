@@ -284,22 +284,23 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
                      encoding="utf-8").read()
         assert '<h2 class="development-preview">' not in texto
         apartados = texto.split("<h2>")[1:]
-        assert len(apartados) >= 5
+        assert len(apartados) >= 6
         versiones = []
-        for apartado in apartados[:5]:
+        for apartado in apartados[:6]:
             titulo = apartado.split("</h2>", 1)[0]
             version = re.search(r"\d+(?:\.\d+){2,3}", titulo)
             assert version is not None
             versiones.append(version.group(0))
-        assert versiones == [juego.VERSION, "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE]
+        assert versiones == [juego.VERSION, "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE]
         cantidades.append(apartados[0].count("<li>"))
         assert apartados[1].count("<li>") == 5
-        assert apartados[2].count("<li>") == 11
-        assert 'href="updater_storage_en.html"' in apartados[2]
-        historial = "<h2>" + texto.split("<h2>", 3)[3]
+        assert apartados[2].count("<li>") == 5
+        assert apartados[3].count("<li>") == 11
+        assert 'href="updater_storage_en.html"' in apartados[3]
+        historial = "<h2>" + texto.split("<h2>", 4)[4]
         import hashlib
         assert hashlib.sha256(historial.encode("utf-8")).hexdigest() == _contrato_comunidad()["historial_novedades_1852"][idioma]
-    assert cantidades == [5, 5, 5]
+    assert cantidades == [4, 4, 4]
 
 
 class _Documento(HTMLParser):
@@ -434,7 +435,7 @@ def test_las_secciones_historicas_conservan_estructura_campos_y_enlaces():
             bloques = re.findall(r'<section id="' + ident + r'">.*?</section>', texto, re.S)
             assert len(bloques) == 1, (idioma, ident)
             bloque = bloques[0]
-            assert juego.VERSION in bloque
+            assert "1.8.5.4" in bloque
             documento = _Documento()
             documento.feed(bloque)
             assert documento.ids == {ident}
@@ -461,3 +462,44 @@ def test_las_secciones_historicas_conservan_estructura_campos_y_enlaces():
     for nombre in ("README.md", "README_en.md"):
         texto = open(os.path.join(RAIZ, nombre), encoding="utf-8").read()
         assert "(data/docs/manual_en.html#community-historic-district)" in texto
+
+
+def test_las_secciones_de_carretera_conservan_estructura_campos_y_enlaces():
+    """Las seis guías documentan los mismos servicios, separados de los negocios de comida."""
+    import juego
+    docs = os.path.join(RAIZ, "data", "docs")
+    idiomas = ("en", "es", "zh", "pt", "pl", "vi")
+    for prefijo, ident in (("manual", "community-roadside-services"),
+                            ("editor_mods", "community-roadside-data")):
+        referencia = None
+        for idioma in idiomas:
+            ruta = os.path.join(docs, f"{prefijo}_{idioma}.html")
+            texto = open(ruta, encoding="utf-8").read()
+            bloques = re.findall(r'<section id="' + ident + r'">.*?</section>', texto, re.S)
+            assert len(bloques) == 1, (idioma, ident)
+            bloque = bloques[0]
+            assert juego.VERSION in bloque
+            documento = _Documento()
+            documento.feed(bloque)
+            assert documento.ids == {ident}
+            if referencia is None:
+                referencia = documento.etiquetas
+            assert documento.etiquetas == referencia, (idioma, ident)
+            if prefijo == "editor_mods":
+                for campo in ("servicio_carretera: surtidor", "tienda", "surtidor: true",
+                              "servicio_carretera: descanso", "hotel", "precio_noche",
+                              "comercios_historicos", "sin_conexion: true"):
+                    assert f"<code>{campo}</code>" in bloque, (idioma, campo)
+            for href in documento.enlaces:
+                if ":" in href or href.startswith("//"):
+                    continue
+                archivo, _, fragmento = href.partition("#")
+                destino = os.path.join(docs, archivo) if archivo else ruta
+                assert os.path.isfile(destino), (idioma, href)
+                if fragmento:
+                    destinos = _Documento()
+                    destinos.feed(open(destino, encoding="utf-8").read())
+                    assert fragmento in destinos.ids
+    for nombre in ("README.md", "README_en.md"):
+        texto = open(os.path.join(RAIZ, nombre), encoding="utf-8").read()
+        assert "(data/docs/manual_en.html#community-roadside-services)" in texto
