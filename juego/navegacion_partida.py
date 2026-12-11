@@ -553,3 +553,24 @@ def _opis_radar(p):
     zawod = str(f.get("oficio") or "").strip()
     tekst = osoba + (", " + zawod if zawod else "")
     return tekst[:1].upper() + tekst[1:]
+
+
+def _pos_perimetro(self, p, antes_obstaculo=None):
+    lado = M.B - 15
+    u = p.u % (4 * lado)
+    bi, bj = p.bloque
+    x0, y0 = bi * M.B + 7.5, bj * M.B + 7.5
+    k = int(u // lado)
+    r = u - k * lado
+    if k == 0:
+        p.x, p.y = x0 + r, y0
+    elif k == 1:
+        p.x, p.y = x0 + lado, y0 + r
+    elif k == 2:
+        p.x, p.y = x0 + lado - r, y0 + lado
+    else:
+        p.x, p.y = x0, y0 + lado - r
+    if antes_obstaculo is not None:
+        from . import trucos_obstaculos
+        if trucos_obstaculos.persona(self, p, antes_obstaculo[:2]):
+            p.u = antes_obstaculo[2]

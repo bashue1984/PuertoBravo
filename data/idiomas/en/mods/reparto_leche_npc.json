@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Leche del reparto en el suelo": "Delivery milk on the ground",
+    "{nombre} termina el reparto y cobra {salario} euros.": "{nombre} finishes the round and earns {salario} euros.",
+    "{nombre} entrega la leche y recibe {precio} euros.": "{nombre} delivers the milk and receives {precio} euros.",
+    "Recoges la leche del reparto; conserva su fecha de caducidad.": "You pick up the delivery milk; its expiry date is unchanged.",
+    "{nombre} sale a repartir la leche. El salario pertenece a quien completa la ronda.": "{nombre} sets off to deliver the milk. The wage belongs to the worker who completes the round.",
+    "No hay personal adulto disponible en el depósito.": "No adult delivery worker is available at the depot.",
+    "El personal no tiene dinero suficiente para comprar la carga.": "The delivery worker does not have enough cash to buy the load.",
+    "El personal está repartiendo la leche": "The delivery worker is on the milk round",
+    "La ronda continúa a pie mientras el mapa está cargado. El personal conserva su carga y cobra con las cuentas reales; no produce ingresos para ti.": "The round continues on foot while the map is loaded. The worker keeps the actual load and receives payments from the real accounts; this does not generate income for you.",
+    "Enviar al personal a repartir": "Dispatch a delivery worker",
+    "Una persona adulta compra la leche con su dinero y entrega los pedidos a pie. Comparte las existencias, los saldos de los hogares y la única ronda del día. Puedes encontrar tanto repartidoras como repartidores.": "An adult worker buys the milk with their own cash and delivers the orders on foot. Staff share the stock, household balances and single daily round. Delivery workers include women and men."
+  }
+}

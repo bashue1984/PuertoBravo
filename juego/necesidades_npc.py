@@ -184,7 +184,8 @@ def _libre(p, q):
     jefe = False
     if q.tag == "sucesion_laboral":
         jefe = sucesion_laboral.jefe_propio(p, q)
-    if _ocupado(p, q) or q.tipo == "aliado" or q.tag is not None and not jefe:
+    personal = getattr(getattr(getattr(p, "sis", None), "reparto_leche", None), "personal", None)
+    if _ocupado(p, q) or q.tipo == "aliado" or q.tag is not None and not jefe and not (personal and personal.propio(q)):
         return False
     if (q.estado in ("huye", "sigue") or getattr(q, "acecha", False) or getattr(q, "deportivo", False)
             or getattr(q, "puesto", None) is not None or getattr(q, "t_gas", 0) > 0
@@ -447,6 +448,9 @@ def avanzar_fisiologia(p, minutos, personas):
 
 
 def persona(p, q, dt, salto=False):
+    personal = getattr(getattr(getattr(p, "sis", None), "reparto_leche", None), "personal", None)
+    if not salto and personal and personal.persona(q, dt):
+        return True
     if not activo(p) or not humano(q) or dt <= 0:
         return False
     _preparar(p, q)

@@ -357,6 +357,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if ciclo_vida.activo(self):
             ciclo_vida.estado(self)
         familia_cuidados.entrando_mapa(self)
+        self.sis.reparto_leche.personal.actualizar()
 
         from . import riesgos_persistentes
         riesgos_persistentes.cargar(self)
@@ -717,6 +718,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         px, py = self.pos()
         from . import guerras_persistentes
         guerras_persistentes.guardar(self)
+        self.sis.reparto_leche.personal.guardar()
         j = self.j.a_dict()
         j["x"], j["y"] = px, py
         j["mapa"] = self.mundo.id
@@ -862,6 +864,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         # una partida anterior a la vida con consecuencias: empieza en neutro, con su periodo de gracia y su aviso, una vez
         self._hon_cargada = not self.j.honra.get("v") and (len(self.j.propiedades) > 1 or self.dia > 2)
         from . import necesidades_npc, realismo_vehiculos, combate_interiores
+        self.sis.reparto_leche.personal.cargar()
         necesidades_npc.cargar(self, d.get("necesidades_npc"))
         realismo_vehiculos.cargar(self, d)
         combate_interiores.cargar(self, d.get("interiores_combate"))
@@ -1033,6 +1036,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         sucesion_laboral.cambiar_mapa(self)
         from . import familia_cuidados
         familia_cuidados.cambiar_mapa(self)
+        self.sis.reparto_leche.personal.cambiar_mapa()
         necesidades_npc.salir_mapa(self)
         realismo_vehiculos.cambiar_mapa(self)
         from . import trucos_ferrocarril
@@ -1130,6 +1134,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         realismo_vehiculos.entrando_mapa(self)
         sucesion_laboral.entrando_mapa(self)
         familia_cuidados.entrando_mapa(self)
+        self.sis.reparto_leche.personal.actualizar()
         if gps_final and self.lug(gps_final) and (not self.gps or (self.gps["auto"] and not gps_auto)):      # tu viaje sigue, aunque la misión haya marcado lo suyo
             self.gps_a_lugar(self.lug(gps_final), auto=gps_auto, callar=True)
             if gps_marca:
@@ -2085,7 +2090,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.decir(o.nombre + ". " + tr("Usa Retirar tus pinchos y barreras del mapa en el menú de Trucos."))
             return
         from . import trucos_armas
-        if trucos_armas.recoger(self, o):
+        if self.sis.reparto_leche.personal.recoger(o) or trucos_armas.recoger(self, o):
             return
         j = self.j
         if o.tipo == "mision" and self.mision_abrir(o):          # una caja que tarda en abrirse: empieza, y se coge sola al acabar
@@ -2735,7 +2740,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             elif (d > 60 or not suena) and o.canal is not None:
                 o.canal.parar()
                 o.canal = None
-            if (o.tipo in ("dinero", "municion", "arma", "valor") and d < 1.8 and not j.veh and not getattr(o, "no_auto", False)
+            if (o.tipo in ("dinero", "municion", "arma", "valor", "leche_reparto") and d < 1.8 and not j.veh and not getattr(o, "no_auto", False)
                     and self.cfg["recoger_al_pasar"]):
                 self.recoger(o)
 
@@ -2951,24 +2956,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                     self.pareja_de_paseo(p)                      # a veces la gente pasea de dos en dos
 
     def _pos_perimetro(self, p, antes_obstaculo=None):
-        lado = M.B - 15
-        u = p.u % (4 * lado)
-        bi, bj = p.bloque
-        x0, y0 = bi * M.B + 7.5, bj * M.B + 7.5
-        k = int(u // lado)
-        r = u - k * lado
-        if k == 0:
-            p.x, p.y = x0 + r, y0
-        elif k == 1:
-            p.x, p.y = x0 + lado, y0 + r
-        elif k == 2:
-            p.x, p.y = x0 + lado - r, y0 + lado
-        else:
-            p.x, p.y = x0, y0 + lado - r
-        if antes_obstaculo is not None:
-            from . import trucos_obstaculos
-            if trucos_obstaculos.persona(self, p, antes_obstaculo[:2]):
-                p.u = antes_obstaculo[2]
+        return navegacion_partida._pos_perimetro(self, p, antes_obstaculo)
 
     def quitar_vehiculo(self, v):
         self.sv_quitado(v)

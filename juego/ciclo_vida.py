@@ -122,6 +122,10 @@ def canonico(p, c):
     for r, b in sucesion_laboral.cuerpos_guardados(p):
         if b.get("id") == c["id"]:
             return b
+    personal = getattr(getattr(getattr(p, "sis", None), "reparto_leche", None), "personal", None)
+    for r, b in personal.registros() if personal else ():
+        if b.get("id") == c["id"]:
+            return b
     return c
 
 
@@ -180,6 +184,11 @@ def _registros(p):
             yield por_id.get(ident), c, r
     for r, c in sucesion_laboral.cuerpos_guardados(p, crear=True):
         if c["id"] not in vistos and not r.get("desaparecido") and not c.get("desaparecido"):
+            vistos.add(c["id"])
+            yield por_id.get(c["id"]), c, r
+    personal = getattr(getattr(getattr(p, "sis", None), "reparto_leche", None), "personal", None)
+    for r, c in personal.registros() if personal else ():
+        if c["id"] not in vistos and not c.get("desaparecido"):
             vistos.add(c["id"])
             yield por_id.get(c["id"]), c, r
     for q in reales:
@@ -449,6 +458,9 @@ def baja(p, q, causa_jugador, autor=None):
     c["muerto"] = True
     c.setdefault("causa_muerte", c.get("agonia", {}).get("causa", "violencia"))
     c["causa_jugador"] = bool(causa_jugador)
+    personal = getattr(getattr(getattr(p, "sis", None), "reparto_leche", None), "personal", None)
+    if personal:
+        personal.baja(q)
     e = getattr(p.j, "ciclo_vida", {}) or {}
     for grupo in ("familia", "sociales", "personal_cuidados", "residentes"):
         for r in e.get(grupo, {}).values():

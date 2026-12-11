@@ -14,7 +14,11 @@ def _texto(r):
         return tr("Leche entregada. El hogar paga {precio}.").format(precio=euros(r["precio"]))
     if motivo == "cobrado":
         return tr("Ronda terminada: cobras {salario}.").format(salario=euros(r["salario"]))
+    if motivo == "personal_enviado":
+        return tr("{nombre} sale a repartir la leche. El salario pertenece a quien completa la ronda.").format(nombre=r["nombre"])
     return {
+        "personal": tr("No hay personal adulto disponible en el depósito."),
+        "personal_dinero": tr("El personal no tiene dinero suficiente para comprar la carga."),
         "contabilidad": tr("No se ha confirmado el reparto. Conservas el dinero y la mercancía; vuelve a intentarlo."),
         "contexto": tr("Esta acción de reparto ya no corresponde a tu situación actual."),
         "ocupado": tr("No puedes aceptar otra ronda hoy o mientras tienes un trabajo, misión o búsqueda pendiente."),
@@ -131,6 +135,9 @@ class MenuReparto(Menu):
                 ayuda=tr("Indica el siguiente hogar pendiente. Tras las cuatro entregas, indica el depósito.")))
             opciones.append(Opcion(tr("Cancelar el reparto"), self.accion(self.s.cancelar),
                 ayuda=tr("No cobras el salario ni completas el trabajo. La leche que has pagado sigue siendo tuya. No podrás aceptar otra ronda en este mismo día.")))
+        elif self.l.id == c["deposito"] and self.s.personal.activo():
+            opciones.append(Opcion(tr("El personal está repartiendo la leche"),
+                ayuda=tr("La ronda continúa a pie mientras el mapa está cargado. El personal conserva su carga y cobra con las cuentas reales; no produce ingresos para ti.")))
         elif self.l.id == c["deposito"]:
             precio = self.p.precio_producto(self.l, self.p.producto(c["producto"]))
             total = precio * sum(x["cantidad"] for x in c["clientes"])
@@ -141,6 +148,8 @@ class MenuReparto(Menu):
                     if solicitud and solicitud.precio == precio and solicitud.salario == salario
                     and solicitud.precio * solicitud.cantidad == total
                     else dict(ok=False, motivo="precio")), ayuda=tr(c["ayuda"])))
+            opciones.append(Opcion(tr("Enviar al personal a repartir"), self.accion(self.s.personal.despachar),
+                ayuda=tr("Una persona adulta compra la leche con su dinero y entrega los pedidos a pie. Comparte las existencias, los saldos de los hogares y la única ronda del día. Puedes encontrar tanto repartidoras como repartidores.")))
         if not opciones:
             opciones.append(Opcion(tr("No hay entregas pendientes en este lugar"),
                 ayuda=tr("Acude al Mercado Central para consultar las rondas de leche.")))

@@ -11,6 +11,7 @@ from .trucos_supervivencia import capacidad
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
+from .reparto_leche_npc import Personal, validar as validar_personal
 
 
 def _entero(n, minimo=0, maximo=1000000):
@@ -65,13 +66,16 @@ class RepartoLeche(Subsistema):
         super().__init__(p)
         self._solicitudes = weakref.WeakKeyDictionary()
         self._contabilizando = False
+        self.personal = Personal(self)
 
     def conectar(self, eventos):
         eventos.escuchar("jugador", self._jugador)
+        eventos.escuchar("tiempo", self.personal.tiempo)
 
     def _jugador(self, dt=0):
         if getattr(self.p.app, "partida", None) is self.p:
             self.liquidar_ajenos()
+            self.personal.actualizar()
 
     def configuracion(self):
         filas = self.p.datos.get("reparto_leche", [])
@@ -125,6 +129,8 @@ class RepartoLeche(Subsistema):
                     or not _entero(x.get("n"), 1) or not _entero(x.get("cad"), -1000000)
                     or not isinstance(x.get("id"), str) or self.p.producto(x.get("id")) is None for x in lotes)):
                 return False
+        if not validar_personal(b.get("personal"), c):
+            return False
         t = b.get("contrato")
         if t is None:
             return True
@@ -174,6 +180,7 @@ class RepartoLeche(Subsistema):
             for lote in lotes:
                 if lote["cad"]:
                     lote["cad"] += int(dias)
+        self.personal.heredar(dias)
 
     @staticmethod
     def _cerrar(b, estado):
@@ -304,7 +311,7 @@ class RepartoLeche(Subsistema):
         if b is None:
             return self._resultado(False, "deposito")
         t = b.get("contrato")
-        if (l.id != c["deposito"] or t and t.get("estado") == "activo"
+        if (l.id != c["deposito"] or t and t.get("estado") == "activo" or self.personal.activo()
                 or self.p.dia <= b["ultimo_dia"] or self.p.trabajo or self.p.mision or self.j.estrellas):
             return self._resultado(False, "ocupado")
         precio = self.p.precio_producto(l, self.p.producto(c["producto"]))

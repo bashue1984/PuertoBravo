@@ -129,7 +129,7 @@ def _recoger(p):
         return
     from .mochila import CATALOGO
     for o in list(p.objetos):
-        if o not in p.objetos or getattr(o, "recogido", False) or o.tipo not in ("dinero", "municion", "arma", "valor", "casete", "mision"):
+        if o not in p.objetos or getattr(o, "recogido", False) or o.tipo not in ("dinero", "municion", "arma", "valor", "casete", "mision", "leche_reparto"):
             continue
         if o.tipo == "mision" and (p.mision or {}).get("abriendo"):
             continue
