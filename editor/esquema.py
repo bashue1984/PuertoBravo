@@ -1765,6 +1765,8 @@ esquema_pertenencias_infancia.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_comercios_historicos, esquema_interiores  # noqa: E402
 esquema_comercios_historicos.aplicar(ESQUEMAS, SECCIONES)
 esquema_interiores.aplicar(ESQUEMAS, c, TIPOS_LUGAR)
+from . import esquema_carretera  # noqa: E402
+esquema_carretera.aplicar(ESQUEMAS, c)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:
