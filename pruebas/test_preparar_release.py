@@ -324,3 +324,22 @@ def test_candidate_bridge_file_matches_release_verifier_bytes_on_windows(tmp_pat
     assert lot.read_bytes() == expected
     assert C.digest(lot) == V.sha(expected)
     assert C.read_json(lot) == pairs
+
+@pytest.mark.unit
+def test_source_archive_ignores_checkout_and_export_conversions(build):
+    f = build(extra_source={
+        ".gitattributes": "*.py text eol=crlf\n*.bat text eol=crlf\n*.txt export-subst\nliteral.bin -text\n",
+        "tools/run.bat": "@echo off\necho Exact committed bytes\n",
+        "identity.txt": "$Format:%H$\n",
+        "literal.bin": "Committed CRLF\r\nremains CRLF\r\n",
+    })
+    V.git(f.root, "config", "core.autocrlf", "true")
+    result = package(f)
+    with zipfile.ZipFile(f.output / result["assets"]["source"]["file"]) as src:
+        for name in ("juego/example.py", "tools/run.bat", "identity.txt", "literal.bin"):
+            committed = V.git(f.root, "show", f.source_sha + ":" + name)
+            assert src.read(name) == committed
+        assert b"\r\n" not in src.read("tools/run.bat")
+        assert src.read("identity.txt") == b"$Format:%H$\n"
+        assert src.read("literal.bin") == b"Committed CRLF\r\nremains CRLF\r\n"
+    assert not V.git(f.root, "status", "--porcelain").strip()
