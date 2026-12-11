@@ -1,0 +1,95 @@
+name: Read-only canonical manifest cache window probe
+on:
+  push:
+    branches: [work/activation-cache-window-probe]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          lfs: false
+          persist-credentials: false
+          sparse-checkout: herramientas/github_publicacion.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+      - name: Record bounded cache headers and hashes from exact public URLs
+        run: |
+          @'
+          import datetime
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import time
+          import urllib.error
+          import urllib.parse
+          from herramientas.github_publicacion import Github
+          selected = ("Age", "Cache-Control", "Expires", "Date", "X-Cache", "Via")
+          records = []
+          class InspectGithub(Github):
+              label = ""
+              def _open(self, request):
+                  try:
+                      response = super()._open(request)
+                  except urllib.error.HTTPError as error:
+                      self.record(request, error, error.code)
+                      raise
+                  self.record(request, response, getattr(response, "status", 200))
+                  return response
+              def record(self, request, response, status):
+                  headers = {name.lower(): re.sub(r"[\x00-\x1f\x7f]", "", str(response.headers.get(name, "")))[:240]
+                             for name in selected if response.headers.get(name) is not None}
+                  records.append({"label": self.label, "phase": "http-response",
+                                  "host": urllib.parse.urlsplit(request.full_url).hostname,
+                                  "status": status, "cache_headers": headers})
+          client = InspectGithub("unused-public-probe-placeholder")
+          entries = [
+              ("canonical-stable", "cheats-stable", "version.json",
+               "6b23bc0e4a6f8ecdef28cff846ddf63b597c7f2aa9511d83f2b5409b255194c5"),
+              ("versioned-new", "cheats-v1.8.5.2", "version.json",
+               "b7e07da4b67f150c1e7df8a130f7154a8bc23d818492aa729340ddf635767355"),
+          ]
+          for round_number in range(3):
+              for label, tag, name, expected in entries:
+                  client.label = label + "-" + str(round_number)
+                  row = {"label": client.label, "phase": "manifest",
+                         "at_utc": datetime.datetime.now(datetime.UTC).isoformat()}
+                  try:
+                      start = time.monotonic()
+                      raw = client.public_bytes(
+                          "https://github.com/bashue1984/PuertoBravo/releases/download/" + tag + "/" + name,
+                          max_bytes=256 * 1024)
+                      digest = hashlib.sha256(raw).hexdigest()
+                      row.update(bytes=len(raw), sha256=digest, matches_pinned=digest == expected,
+                                 elapsed_seconds=round(time.monotonic() - start, 3))
+                  except Exception as error:
+                      row["error_type"] = re.sub(r"[^A-Za-z0-9_]", "", type(error).__name__)[:64]
+                  records.append(row)
+              if round_number < 2:
+                  time.sleep(15)
+          report = {"read_only": True, "exact_canonical_urls": True,
+                    "authorization_used": False, "records": records}
+          target = Path(os.environ["RUNNER_TEMP"]) / "manifest-cache-window.json"
+          target.write_text(json.dumps(report, indent=2), encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          '@ | python
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve sanitized cache evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ runner.temp }}/manifest-cache-window.json
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
