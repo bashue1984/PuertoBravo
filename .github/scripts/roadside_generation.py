@@ -54,7 +54,7 @@ def headers():
     run("git", "config", "core.autocrlf", "false")
     for p in paths:
         rel = p.relative_to(ROOT).as_posix()
-        p.write_bytes(subprocess.check_output(["git", "show", BASE + ":" + rel], cwd=ROOT))
+        p.write_bytes(subprocess.check_output(["git", "show", "HEAD:" + rel], cwd=ROOT))
     before = {p: p.read_bytes() for p in paths}
     run(sys.executable, "herramientas/poner_version.py")
     assert len(paths) == 7
