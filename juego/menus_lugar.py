@@ -9,7 +9,7 @@ from .menus import Menu, Opcion, ampliar_menu
 from .suenos import regalado_a
 from . import sistemas
 from . import rehabilitacion, combate_interiores
-from . import navegacion_interiores, menus_comercio_local
+from . import navegacion_interiores, menus_comercio_local, servicios_carretera
 from . import equipo_especial
 from . import trucos_juegos
 from . import menus_extra as mx
@@ -97,6 +97,8 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         return navegacion_interiores.menu(p, l)
     app = p.app
     j = p.j
+    if servicios_carretera.es_suyo(l) and not servicios_carretera.preparar(p, l):
+        return
     if movilidad_personal.activo(p) and l.tipo != "salida":
         if l.tipo in ("helipuerto", "aeropuerto") and not ampliar_sin_menu:
             # Airborne visitors can choose their own air route, but cannot
@@ -164,7 +166,9 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         f = {"exportacion": mi.exportacion, "contrabando": mi.contrabando, "taller_armas": mi.taller_armas, "escondite": mi.escondite}[l.tipo]
     if l.tipo in ("sede_banda", "base_rival"):                    # tus sedes y las bases rivales (sedes_banda.py, 1.8.5)
         f = p.sis.sedes.menu_lugar
-    if menus_comercio_local.es_suyo(p, l):
+    if servicios_carretera.es_suyo(l):
+        f = lambda p, l: servicios_carretera.menu_lugar(p, l, _surtidor)
+    elif menus_comercio_local.es_suyo(p, l):
         f = menus_comercio_local.menu_lugar
     if f is None and iglesias.es_suyo(p, l):                     # una iglesia o la congregación (iglesias.py, menus_iglesia.py)
         f = menus_iglesia.menu_lugar
@@ -218,6 +222,10 @@ def lugar(p, l, *, ampliar_sin_menu=False):
     if not en_coche and l.tipo not in ("salida", "muelle", "embarcadero", "estacion", "pesca", "tesoro", "helipuerto", "carrera", "taxi", "tranvia", "tren", "aeropuerto", "escondite"):
         p.entrar_interior(l)
     f(p, l)
+    if servicios_carretera.es_suyo(l):
+        if app.pila and app.pila[-1] is p:
+            p.salir_interior(silencio=True)
+        return
     if app.pila and app.pila[-1] is p:
         p.salir_interior(silencio=True)
         if (ampliar_sin_menu and combate_interiores.permitido(p, l)
