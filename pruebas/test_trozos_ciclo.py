@@ -57,7 +57,8 @@ def test_argumentos_desconocidos_no_recogen_ni_reparten(tmp_path, monkeypatch, e
 
 
 @pytest.mark.parametrize("valor", [[], {"arranque": "malo", "archivos": [], "pruebas": None},
-                                  {"arranque": float("inf"), "pruebas": {"x": float("nan"), "y": -2, "z": True}}])
+                                  {"arranque": float("inf"), "pruebas": {"x": float("nan"), "y": -2, "z": True}},
+                                  {"arranque": 10 ** 400, "pruebas": {"x": 10 ** 400}}])
 def test_archivo_de_tiempos_malformado_es_solo_una_estimacion(tmp_path, monkeypatch, valor):
     ruta = tmp_path / "duraciones.json"
     ruta.write_text(json.dumps(valor), encoding="utf-8")

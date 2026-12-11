@@ -26,7 +26,11 @@ _empezadas = []
 def numero(valor, defecto):
     if isinstance(valor, bool) or not isinstance(valor, (int, float)):
         return defecto
-    return float(valor) if math.isfinite(valor) and valor >= 0 else defecto
+    try:
+        n = float(valor)
+    except (OverflowError, ValueError):
+        return defecto
+    return n if math.isfinite(n) and n >= 0 else defecto
 
 
 def tiempos_validos(valores):
