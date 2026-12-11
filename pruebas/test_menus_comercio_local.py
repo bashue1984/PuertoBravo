@@ -8,7 +8,7 @@ import pytest
 
 from editor import modelo
 from editor.esquema_comercios_historicos import aplicar
-from juego import ciclo_vida as C, equipo_especial as E, menus_lugar, menus_comercio_local as M
+from juego import ciclo_vida as C, equipo_especial as E, encuentros, menus_lugar, menus_comercio_local as M
 from juego.entidades import Jugador, Vehiculo
 from juego.menus import Menu, Opcion
 from pruebas.ayudas import partida, elegir, al_juego
@@ -489,3 +489,17 @@ def test_compra_desde_el_mismo_vehiculo_autorizado_y_motor_apagado(robot, cambio
 def test_duracion_invalida_no_se_convierte_en_pedido_inmediato(servicio):
     assert M._demora(servicio, "comer") is None
     assert M._demora(servicio, "llevar") is None
+
+
+def test_cierre_real_durante_servicio_cancela_sin_consumir(robot):
+    p, l, m = _pedido(robot, "lyons_comedor", "comer", "hist_sopa")
+    p.cfg["horarios"] = "todo"
+    h = encuentros.horario_local(p, p.lugares["lyons_entrada"])
+    assert h is not None
+    p.reloj = h[1] * 60 - 2
+    assert m.vigente()
+    dinero, datos = p.j.dinero, copy.deepcopy(p.sis.comercio_local.datos)
+    _pagar(m)()
+    assert p.j.dinero == dinero and p.sis.comercio_local.datos == datos
+    assert not m.aqui()
+    assert p.reloj == (h[1] * 60 + 3) % 1440

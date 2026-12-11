@@ -2,6 +2,7 @@
 import copy
 import math
 import uuid
+import weakref
 from dataclasses import dataclass
 
 from . import ciclo_vida, equipo_especial, encuentros, familia_cuidados, trucos_robo, necesidades_npc
@@ -33,6 +34,7 @@ def _resultado(motivo="", **campos):
         "dueno": tr("Esta caja no te pertenece."),
         "vacia": tr("La caja de ventas está vacía."),
         "venta": tr("Este negocio no está en venta."),
+        "servicio": tr("El servicio de mesa no terminó. No se ha cobrado ni servido el pedido."),
     }
     return dict(ok=not motivo, motivo=motivo, precio=0, cantidad=0, texto=textos.get(motivo, ""), **campos)
 
@@ -44,6 +46,7 @@ class Solicitud:
     cuerpo: str
     mundo: object
     lugar: object
+    edificio: object
     vehiculo: object
     menu: object
     permiso: object
@@ -56,6 +59,10 @@ class Solicitud:
 @registrar
 class ComercioLocal(Subsistema):
     nombre = "comercio_local"
+
+    def __init__(self, p):
+        super().__init__(p)
+        self._servicios = weakref.WeakKeyDictionary()
 
     @property
     def datos(self):
@@ -74,7 +81,8 @@ class ComercioLocal(Subsistema):
 
     def _abierto(self, l):
         n = self.negocio(l)
-        return bool(n and all(self.p.lugar_abierto(x) and encuentros.local_abierto(self.p, x)[0]
+        return bool(n and n is navegacion_interiores.edificio(self.p, l)
+                    and all(self.p.lugar_abierto(x) and encuentros.local_abierto(self.p, x)[0]
                               for x in (l, n)))
 
     def _aqui(self, l):
@@ -88,14 +96,14 @@ class ComercioLocal(Subsistema):
         """Inicializa la identidad nativa antes de capturar el contexto del menú."""
         return self._aqui(l)
 
-    def _contexto(self, l, s):
+    def _contexto(self, l, s, *, permiso=True):
         p = self.p
         def coincide():
             cuerpo = getattr(self.j, "ciclo_vida", {}).get("jugador", {})
             return (isinstance(s, Solicitud) and s.jugador is self.j and s.mundo is p.mundo
-                    and s.lugar is l and s.vehiculo is self.j.veh
+                    and s.lugar is l and self.negocio(l) is s.edificio and s.vehiculo is self.j.veh
                     and s.cuerpo == cuerpo.get("id") and bool(p.app.pila) and p.app.pila[-1] is s.menu)
-        return (coincide() and callable(s.permiso) and bool(s.permiso())
+        return (coincide() and callable(s.permiso) and (not permiso or bool(s.permiso()))
                 and coincide() and self._aqui(l))
 
     def solicitud(self, l, servicio_id, modo, permiso):
@@ -114,8 +122,52 @@ class ComercioLocal(Subsistema):
             precios = {o["id"]: o["precio"] for o in self.ofertas(l, servicio_id, modo)}
             if not precios:
                 return None
-        return Solicitud(uuid.uuid4().hex, self.j, ciclo_vida.cuerpo(self.p)["id"], self.p.mundo, l,
-                         self.j.veh, self.p.app.pila[-1], permiso, servicio_id, modo, precios, self.datos)
+        s = Solicitud(uuid.uuid4().hex, self.j, ciclo_vida.cuerpo(self.p)["id"], self.p.mundo, l, self.negocio(l),
+                      self.j.veh, self.p.app.pila[-1], permiso, servicio_id, modo, precios, self.datos)
+        servicio = self._servicio(l, servicio_id, modo)
+        if servicio is not None and modo == "comer" and servicio.get("estilo") == "mesa":
+            self._servicios[s] = dict(estado="pendiente", servicio=copy.deepcopy(servicio), minutos=0.0)
+        return s
+
+    def esperar(self, l, solicitud, contexto):
+        """Certifica minutos del reloj nativo; nunca cobra ni reserva existencias."""
+        s = solicitud
+        if not isinstance(s, Solicitud) or not callable(contexto):
+            return False
+        e = self._servicios.get(s)
+        if e is None or e["estado"] != "pendiente" or self.p.ritmo_reloj() <= 0:
+            return False
+        def vigente():
+            return (self._contexto(l, s, permiso=False) and bool(contexto())
+                    and self._contexto(l, s, permiso=False)
+                    and self._servicio(l, s.servicio, s.modo) == e["servicio"])
+        if not vigente():
+            e["estado"] = "cancelado"
+            return False
+        duracion, valida = e["servicio"]["minutos"], True
+        e["estado"] = "esperando"
+        def tiempo(minutos, dt=0.0):
+            nonlocal valida
+            valida = valida and vigente()
+            if valida and _finito(minutos) and minutos > 0:
+                e["minutos"] += minutos
+        eventos = self.p.eventos
+        eventos.escuchar("tiempo", tiempo)
+        try:
+            self.p.pasar_horas(duracion / 60.0)
+            completa = valida and vigente() and e["minutos"] >= duracion - 1e-7
+            e["estado"] = "servido" if completa else "cancelado"
+            return completa
+        finally:
+            eventos.dejar("tiempo", tiempo)
+            if e["estado"] == "esperando":
+                e["estado"] = "cancelado"
+
+    def _servido(self, s, servicio):
+        if s.modo != "comer" or servicio.get("estilo") != "mesa":
+            return True
+        e = self._servicios.get(s)
+        return bool(e and e["estado"] == "servido" and e["servicio"] == servicio)
 
     def _servicio(self, l, ident, modo):
         s = next((s for s in self.servicios(l) if s["id"] == ident), None)
@@ -218,6 +270,8 @@ class ComercioLocal(Subsistema):
             return _resultado("pedido")
         if o["precio"] != s.precios[item_id]:
             return _resultado("precio_cambiado")
+        if not self._servido(s, servicio):
+            return _resultado("servicio")
         if cantidad > o["disponibles"]:
             return _resultado("agotado")
         total = o["precio"] * cantidad
@@ -239,7 +293,7 @@ class ComercioLocal(Subsistema):
         dinero, anterior = self.j.dinero, self.datos
         def confirmar():
             if (not self._contexto(l, s) or self.datos is not anterior or self.j.dinero != dinero
-                    or self._servicio(l, servicio_id, modo) != servicio
+                    or self._servicio(l, servicio_id, modo) != servicio or not self._servido(s, servicio)
                     or self.p.producto(item_id) != producto
                     or self.j.encima != previa_bolsa
                     or self.p.precio_producto(l, self.p.producto(item_id)) != o["precio"]
@@ -249,6 +303,8 @@ class ComercioLocal(Subsistema):
             self.j.stats = stats
             self.j.comercio_local.datos = d
             s.datos = d
+            if s in self._servicios:
+                self._servicios[s]["estado"] = "consumido"
             if modo == "llevar":
                 self.j.encima[:] = bolsa
             return True

@@ -14,6 +14,8 @@ casos = [
      'return None', "test_llevar_conserva_lotes_caducidad_y_cobra_una_vez"),
     ("contexto", 'and coincide() and self._aqui(l))', 'and coincide())',
      "test_callback_obsoleto_no_toca_dinero_ni_mercancia and lejos"),
+    ("mesa", 'return bool(e and e["estado"] == "servido" and e["servicio"] == servicio)',
+     'return True', "test_mesa_exige_certificado_nativo_no_solo_permiso_true"),
 ]
 try:
     for nombre, antes, despues, seleccion in casos:

@@ -26,6 +26,13 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
+      - name: Architecture and syntax
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
       - name: Verify native strict English catalog before dependent gates
         shell: python
         run: |
@@ -61,15 +68,13 @@ jobs:
                   print(json.dumps(report, ensure_ascii=False, indent=2))
                   raise SystemExit(result.returncode)
 
-      - name: Architecture and syntax
-        shell: pwsh
-        run: |
-          python -m ruff check --select E9,F63,F7,F82 .
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
-          exit $LASTEXITCODE
       - name: Real native service menus, food and complete data schemas
         shell: pwsh
         run: |
           python herramientas/probar_rapido.py pruebas/test_menus_comercio_local.py pruebas/test_171_cocina.py pruebas/test_esquemas_de_datos.py -n 3
+          exit $LASTEXITCODE
+      - name: Prove displayed-price reconfirmation test detects a broken menu
+        shell: pwsh
+        run: |
+          python .github/scripts/check_service_menu_negative.py
           exit $LASTEXITCODE
