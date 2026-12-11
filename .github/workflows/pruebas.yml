@@ -43,5 +43,11 @@ jobs:
       - name: La norma de arquitectura
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
 
+      - name: Childhood and existing life-system gameplay checks
+        run: python herramientas/probar_rapido.py pruebas/test_infancia_integracion.py pruebas/test_ciclo_vida.py pruebas/test_familia_cuidados.py pruebas/test_personajes_propios_menu.py pruebas/test_reloj_subsistemas.py pruebas/test_combate_sin_armas.py -n 4
+
+      - name: Verify a broken childhood guard is detected
+        run: python herramientas/comprobar_regresion_infancia.py
+
       - name: Las pruebas que no abren el juego
         run: python herramientas/probar_rapido.py -n 4 -- -m "unit and not red and not slow"

@@ -1,0 +1,37 @@
+{
+  "infancia_familia": [
+    {
+      "id": "madre",
+      "nombre": "Madre",
+      "genero": "m",
+      "rol": "progenitor",
+      "edad": 28,
+      "dinero": 120,
+      "objetos": [
+        "reloj"
+      ]
+    },
+    {
+      "id": "padre",
+      "nombre": "Padre",
+      "genero": "h",
+      "rol": "progenitor",
+      "edad": 30,
+      "dinero": 80,
+      "objetos": [
+        "libro_firmado"
+      ]
+    },
+    {
+      "id": "encarna",
+      "nombre": "Encarna",
+      "genero": "m",
+      "rol": "tutor",
+      "edad": 56,
+      "dinero": 60,
+      "objetos": [
+        "gafas_vista"
+      ]
+    }
+  ]
+}

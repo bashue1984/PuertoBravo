@@ -11,8 +11,9 @@ import zlib
 
 from . import NOMBRE, VERSION, ayuda, cifrado, i18n, packs, rutas
 from . import mundo as M
+from . import menus_infancia, combate_sin_armas
 from .config import OPCIONES
-from .combate import ayuda_arma, ficha_corta
+from .combate import ayuda_arma, ficha_corta, municion_txt
 from .menus import Dialogo, Menu, Opcion
 
 # Lo que vive en otros módulos (issue 102, 1.8.5): se importa aquí para que todo se siga llamando como antes.
@@ -33,6 +34,8 @@ def principal(app):
         lista += [
             Opcion(tr("Nueva partida"), lambda: __import__("juego.menus_vida", fromlist=["x"]).elegir_personaje(app),
                    ayuda=tr("Eliges con qué personaje juegas y empiezas la historia desde el principio. Tus partidas guardadas no se tocan.")),
+            Opcion(tr("Nueva partida desde el nacimiento"), lambda: menus_infancia.elegir(app),
+                   ayuda=tr("Empieza con una familia que te cuida, vive la escuela y llega después a la historia de adulto.")),
             Opcion(tr("Cargar partida"), lambda: menu_cargar(app), ayuda=tr("Elige una de tus partidas guardadas: cada ranura es una partida, y debajo están las copias anteriores de cada una.")),
             Opcion(tr("Nueva partida conservando lo ganado"), lambda: partida_mas(app),
                    ayuda=tr("Empiezas la historia desde el principio, pero con el dinero, las armas, las habilidades, las casas, los vehículos y los barcos de una partida guardada. "
@@ -309,26 +312,30 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
 def menu_armas(p, al_elegir=None):
     app = p.app
     j = p.j
+    combate_sin_armas.garantizar(j)
+
+    def cerrar_menus():
+        app.cerrar(m)
+        if al_elegir is not None:
+            al_elegir()
 
     def elegir(ident):
+        if ident == "punos":
+            return lambda: combate_sin_armas.menu(p, al_elegir=cerrar_menus)
         def f():
-            app.cerrar(m)
-            if al_elegir is not None:
-                al_elegir()
+            cerrar_menus()
             p.elegir_arma(ident)
         return f
     ops = []
     for ident in p.orden_armas:
         if ident in j.armas:
-            a = p.armas_d[ident]
-            t = a["nombre"]
+            a = combate_sin_armas.arma(p, p.armas_d[ident]) if ident == "punos" else p.armas_d[ident]
+            t = tr("Combate sin armas") + ": " + a["nombre"] if ident == "punos" else a["nombre"]
             if a.get("vigilancia"):
-                from .combate import municion_txt
                 t += ", " + municion_txt(a, j.armas[ident])
             elif a["tipo"] in ("fuego", "explosivo"):
                 t += tr(', {v} disparos').format(v=(j.armas[ident]['cargador'] + j.armas[ident]['reserva']))
             elif a["tipo"] == "defensa":
-                from .combate import municion_txt
                 t += ", " + municion_txt(a, j.armas[ident])
             ops.append(Opcion(t + ", " + ficha_corta(a) + (tr(", en la mano") if ident == j.arma else ""), elegir(ident), ayuda=ayuda_arma(a)))
     m = Menu(app, tr("Tus armas"), ops, intro=tr("Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión"))

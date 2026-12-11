@@ -35,21 +35,27 @@ def elegir_genero(app, al_elegir, quien=""):
     app.abrir(m)
 
 
-def elegir_personaje(app):
+def elegir_personaje(app, infancia=False):
+    def empezar(personaje):
+        if infancia:
+            app.empezar_partida(None, personaje=personaje, infancia=True)
+        else:
+            app.empezar_partida(None, personaje=personaje)
+
     datos = app.datos.get("personajes", [])
 
     def con(pj):
         def f():
             if pj.get("genero") in genero.GENEROS:           # los personajes de algunos mods ya dicen si son él o ella
-                app.empezar_partida(None, personaje=pj["id"])
+                empezar(pj["id"])
             else:
-                elegir_genero(app, lambda g: app.empezar_partida(None, personaje={"id": pj["id"], "genero": g}), pj["nombre"])
+                elegir_genero(app, lambda g: empezar({"id": pj["id"], "genero": g}), pj["nombre"])
         return f
     ops = [Opcion(f"{pj['nombre']} {pj.get('apellido', '')}".strip() + f". {pj.get('desc', '')}", con(pj),
                   ayuda=tr("Empiezas la partida con este personaje y sus ventajas.") if pj.get("genero") in genero.GENEROS else tr("Después eliges si te hablan en masculino o en femenino.")) for pj in datos]
-    ops.append(Opcion(tr("Crear tu propio personaje"), lambda: crear_personaje(app),
+    ops.append(Opcion(tr("Crear tu propio personaje"), lambda: crear_personaje(app, al_terminar=empezar if infancia else None),
                       ayuda=tr("Le pones nombre y apellido, eliges si te hablan en masculino o en femenino, repartes ocho niveles entre las cuatro habilidades y escoges con qué empiezas.")))
-    ops.append(Opcion(tr("Tus personajes guardados"), lambda: personajes_guardados(app),
+    ops.append(Opcion(tr("Tus personajes guardados"), lambda: personajes_guardados(app, al_elegir=empezar if infancia else None),
                       ayuda=tr("Elige, crea, cambia o borra un personaje propio para futuras partidas. Los personajes que trae el juego no se pueden cambiar ni borrar.")))
     ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
     m = Menu(app, tr("Elige tu personaje"), ops, intro=tr("La historia es la misma para todos; cambian las ventajas con las que empiezas. Puedes crear tu personaje o elegir uno propio que hayas guardado."))

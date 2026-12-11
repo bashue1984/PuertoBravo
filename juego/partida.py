@@ -1,4 +1,6 @@
 """La partida en curso: movimiento a pie, orientación, GPS, radar y ambiente."""
+from .eventos import Eventos
+from .subsistemas import Sistemas
 from .i18n import tr, polaco as _pl
 import math
 import random
@@ -194,8 +196,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.orden_armas = [a["id"] for a in self.datos["armas"]]
         self.j = Jugador()
         # Las mecánicas nuevas van en subsistemas (p.sis.<nombre>) y se hablan por eventos (p.eventos): issue 102, 1.8.5
-        from .eventos import Eventos
-        from .subsistemas import Sistemas
         self.eventos = Eventos()
         self.sis = Sistemas(self, self.eventos)
         self.t = 0.0
@@ -488,7 +488,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
     def total_casetes(self):
         return sum(len(m.casetes) for m in self.mapas.values())
 
-    # ----------------------------------------------------------------- básicos
     def decir(self, texto, interrumpir=False):
         self.voz.detalle = self.cfg["detalle_voz"]
         from . import teclado
@@ -699,7 +698,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.son("caja", cat="interfaz", vol=0.6)
         return True
 
-    # ------------------------------------------------------------- guardado
     def a_dict(self):
         escena = getattr(self, "_combate_interior", None)
         if escena is not None and escena._contexto is not None:
@@ -804,7 +802,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if isinstance(jug, dict):              # guardada en otro idioma: lo que se guarda por nombre, al de ahora
             # El grafo ferroviario contiene etiquetas de tipos y claves del motor,
             # no frases: traducir «set» a «juego» rompe sus conjuntos y referencias.
-            d["jugador"] = i18n.al_idioma_de_ahora(jug, respetar=("nombre", "apellido", "dicho", "semilla", "invitacion", "ultimo_plan_propuesto", "contacto", "banda_paga", "ferro_servicio", "guerra", "cuerpo_npc", "pensiones", "carreras_pension", "sucesion_laboral", "ciclo_vida", "herencia_personaje", "equipo_especial", "denuncias", "disciplina_npc", "conversiones_objetivo"))
+            d["jugador"] = i18n.al_idioma_de_ahora(jug, respetar=("nombre", "apellido", "dicho", "semilla", "invitacion", "ultimo_plan_propuesto", "contacto", "banda_paga", "ferro_servicio", "guerra", "cuerpo_npc", "pensiones", "carreras_pension", "sucesion_laboral", "ciclo_vida", "herencia_personaje", "equipo_especial", "denuncias", "disciplina_npc", "conversiones_objetivo", "infancia"))
         self.j.rehabilitaciones = {}
         self.j.ciclo_vida = {}
         self.j.herencia_personaje = {}
@@ -976,7 +974,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             o.tag = clave
             self.objetos.append(o)
 
-    # --------------------------------------------------------- cambio de mapa
     def conexion_hacia(self, mapa_dest):
         """Lugar del mapa actual por el que se empieza el viaje hacia otro mapa."""
         origen = self.mundo.id
@@ -1168,8 +1165,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.pasar_horas(2)
             self.decir(tr('Te quedas a la deriva hasta que un pesquero te recoge medio ahogad[o|a] y te deja en {nombre}. Salud {int}.').format(nombre=(dest.nombre), int=(int(j.salud))))
 
-    # --------------------------------------------------------------- entrada
     def al_entrar(self):
+        if self.sis.infancia.bloquear():
+            return
         self.salir_interior()
         if self.intro_pendiente:
             self.intro_pendiente = False
@@ -1177,6 +1175,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             menus_juego.intro(self)
 
     def tecla(self, ev):
+        if self.sis.infancia.bloquear():
+            return
         from . import menus_juego as mj
         k = ev.key
         mayus = bool(ev.mod & pygame.KMOD_SHIFT)
@@ -1392,7 +1392,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         else:
             self.tecla_pie(ev, mayus)
 
-    # ------------------------------------------------------------------ nadar y bucear
     def empezar_a_nadar(self, antes=""):
         self.bano_en_el_mar()                                    # el agua del mar quita algo de suciedad (necesidades.py)
         self.nadando = True
@@ -1531,7 +1530,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                     return True
         return False
 
-    # ------------------------------------------------------------------ tiempo lento
     def alternar_lento(self):
         if self.truco("velocidad_mundo"):
             from . import trucos_tiempo
@@ -2224,6 +2222,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.decir(tr("Correr.") if self.correr_fijo else tr("Andar."), True)
 
     def actualizar(self, dt):
+        if self.sis.infancia.bloquear():
+            return
         if getattr(self, "_seguimiento_pendiente", None):
             from . import misiones_seguimiento
             misiones_seguimiento.entrando(self)

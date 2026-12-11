@@ -268,7 +268,7 @@ class App:
         if despues:
             pantalla.cerrado()             # lo que diga la respuesta se oye después del menú, no tapado por él
 
-    def empezar_partida(self, guardado, personaje=None, avisar=True):
+    def empezar_partida(self, guardado, personaje=None, avisar=True, *, infancia=False):
         """Empieza una partida nueva o sigue una guardada. Con avisar=False (al cambiar de protagonista, 1.8.3) no suena
         «guardado» ni se dice «Partida cargada»: no se ha leído ni escrito nada en disco, y quien llama cuenta lo que pasa."""
         from .partida import Partida, PartidaMasNueva, migrar
@@ -308,6 +308,8 @@ class App:
             self.son("guardado")
             p = self.partida
             self.decir(tr('Partida cargada. {describir}. Son las {hora_txt}. {objetivo_txt}').format(describir=(p.mundo.describir(p.j.x, p.j.y)), hora_txt=(p.hora_txt()), objetivo_txt=(p.objetivo_txt())) + p.agenda_al_cargar_txt(), True)      # y lo pendiente de hoy en la agenda (1.8.3)
+        if infancia and not guardado and enlace is None:
+            self.partida.sis.infancia.iniciar()
         self.partida.al_entrar()
 
     def volver_al_menu(self):

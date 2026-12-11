@@ -14,6 +14,7 @@ from .estado_esquiva import EstadoEsquiva
 from .estado_evolucion import (EstadoApagones, EstadoArsenal, EstadoAscensos, EstadoAvisos, EstadoDesgaste, EstadoJoyas, EstadoMascotasMas, EstadoMercado,
                                EstadoMundoAbierto, EstadoNegocios, EstadoSedes, EstadoSeguridad, EstadoTalentos, EstadoTallerArmas)
 from .subsistemas import Estado
+from .estado_infancia import EstadoInfancia
 
 
 class Jugador:
@@ -26,6 +27,7 @@ class Jugador:
         self.mapa = "puerto_bravo"
         self.banco = 0
         self.comunidad = EstadoComunidad()
+        self.infancia = EstadoInfancia()
         self.barcos = []            # [{"modelo", "salud", "nombre", "en": id del embarcadero}]
         self.barco_actual = None    # barco con el que has zarpado (None si es alquilado o robado)
         self.pescado = []           # [{"nombre", "valor"}]

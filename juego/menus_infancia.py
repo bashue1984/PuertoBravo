@@ -1,0 +1,232 @@
+"""La infancia se juega con menús narrados, cuidado familiar y actividades supervisadas."""
+import random
+
+from . import ciclo_vida, infancia_familia
+from .i18n import tr
+from .infancia_actividades import Reglas
+from .menus import Menu, Opcion
+from .formato import euros
+
+
+def elegir(app):
+    # menus_vida también abre este menú: importar aquí evita el ciclo.
+    from . import menus_vida
+    menus_vida.elegir_personaje(app, infancia=True)
+
+
+def vigente(s, menu=None):
+    return (s.p.app.partida is s.p and s.activa()
+            and (menu is None or bool(s.p.app.pila and s.p.app.pila[-1] is menu)))
+
+
+def resultado(s, r):
+    if not r.get("ok"):
+        s.p.app.son("error")
+        s.p.decir(tr("Esta actividad no está disponible ahora. Comprueba tu edad, la asistencia y las normas de casa."), True)
+        return
+    texto = tr(r.get("texto", ""))
+    if r.get("premios"):
+        texto += " " + tr("Ganas {n} vales de premio.").format(n=r["premios"])
+    s.p.decir(texto, True)
+
+
+def pregunta(actividad, azar):
+    """El reto da una respuesta comprobable; elegir jugar no concede el premio."""
+    if actividad in ("laser_tag", "paintball"):
+        opciones = [tr("Apuntar a la izquierda"), tr("Apuntar al centro"), tr("Apuntar a la derecha")]
+        lado = azar.randrange(3)
+        zonas = [tr("izquierda"), tr("centro"), tr("derecha")]
+        return tr("El blanco aparece a tu {lado}. Elige dónde apuntar y pulsa Espacio para disparar.").format(lado=zonas[lado]), opciones, lado
+    if actividad == "gimnasio":
+        opciones = [tr("Dar un puñetazo al saco"), tr("Dar una patada al saco"), tr("Cubrirse")]
+        lado = azar.randrange(3)
+        return tr("El entrenador pide: {accion}. Elige ese movimiento.").format(accion=opciones[lado]), opciones, lado
+    if actividad == "recreativos":
+        colores = [tr("rojo"), tr("azul"), tr("verde")]
+        secuencia = [azar.randrange(3) for _ in range(3)]
+        return tr("Recuerda: {lista}. ¿Cuál era el segundo color?").format(lista=", ".join(colores[n] for n in secuencia)), colores, secuencia[1]
+    a, b = azar.randint(1, 9), azar.randint(1, 9)
+    correcta = a + b
+    valores = [correcta - 1, correcta, correcta + 1]
+    azar.shuffle(valores)
+    return tr("¿Cuánto es {a} más {b}?").format(a=a, b=b), [str(n) for n in valores], valores.index(correcta)
+
+
+def actividad(s, ficha, menu):
+    if not vigente(s, menu) or s.datos.get("fase") != "infancia":
+        return
+    if not ficha.get("prueba"):
+        resultado(s, s.realizar(ficha["id"]))
+        menu.refrescar(False)
+        return
+    azar = random.Random()
+    edad_inicial, dia_inicial = s.edad, s.p.dia
+    resuelto = False
+    titulo, respuestas, correcta = pregunta(ficha["id"], azar)
+
+    def responder(indice):
+        nonlocal resuelto
+        if resuelto or not vigente(s, reto):
+            return
+        resuelto = True
+        if s.edad != edad_inicial or s.p.dia != dia_inicial:
+            s.p.app.cerrar(reto)
+            return
+        s.p.app.cerrar(reto)
+        resultado(s, s.realizar(ficha["id"], acierto=indice == correcta))
+        menu.refrescar(False)
+
+    reto = Menu(s.p.app, titulo,
+                [Opcion(t, lambda n=n: responder(n),
+                        ayuda=tr("Intro o Espacio para elegir. Una respuesta incorrecta cuenta como práctica."))
+                 for n, t in enumerate(respuestas)])
+    s.p.app.abrir(reto)
+
+
+def abrir(s):
+    if not vigente(s):
+        return False
+    if any(isinstance(m, MenuInfancia) and m.s is s for m in s.p.app.pila):
+        return True
+    s.p.app.abrir(MenuInfancia(s))
+    return True
+
+
+class MenuInfancia(Menu):
+    def __init__(self, s):
+        self.s = s
+        super().__init__(s.p.app, self.titulo_infancia, self.elecciones, escapable=False,
+                         intro=tr("Tu familia te cuida. Las voces grabadas representan cómo sonará tu personaje de adulto, no su edad actual. "
+                                  "Las flechas recorren las actividades; Intro o Espacio elige y F1 explica cada opción."))
+
+    def actualizar(self, dt):
+        super().actualizar(dt)
+        if not vigente(self.s, self):
+            return
+        if ciclo_vida.cuerpo(self.s.p).get("muerto"):
+            self.s.continuar_muerte()
+        elif self.s.avanzando:
+            pendiente = self.s.datos["avance"]
+            if not pendiente.get("pausado"):
+                self.s.paso_avance()
+                if vigente(self.s, self):
+                    self.refrescar(False)
+                    if not self.s.avanzando or pendiente.get("pausado"):
+                        self.al_entrar()
+
+    def titulo_infancia(self):
+        s = self.s
+        return tr("Tu infancia. Edad: {edad}. Día {dia}. Vales: {vales}. Amistad: {amistad}.").format(
+            edad=round(s.edad, 1), dia=s.p.dia, vales=s.datos.get("vales", 0), amistad=s.datos.get("amistad", 0))
+
+    def elecciones(self):
+        s = self.s
+        ops = [Opcion(tr("Tu familia y sus edades"), self.familia,
+                      ayuda=tr("Escucha quién te cuida. Los familiares envejecen con el calendario, igual que los demás habitantes."))]
+        if ciclo_vida.cuerpo(s.p).get("muerto"):
+            ops.append(Opcion(tr("Continuar después de esta vida"), s.continuar_muerte,
+                              ayuda=tr("Usa la sucesión o la Nueva partida más del juego.")))
+        elif s.avanzando:
+            ops.append(Opcion(lambda: tr("Avance pendiente: {dias} días.").format(
+                dias=round(s.datos["avance"]["restante"] / 1440, 1)),
+                ayuda=tr("El avance se guarda con la partida. Puedes pausarlo, guardar o abrir las opciones.")))
+            ops.append(Opcion(tr("Reanudar el avance") if s.datos["avance"].get("pausado") else tr("Pausar el avance"),
+                              self.pausar_avance, ayuda=tr("Pausa o reanuda la misma rutina sin repetir el tiempo ya vivido.")))
+        elif s.datos.get("fase") == "transicion":
+            ops.append(Opcion(tr("Continuar con la historia de adulto"), self.historia,
+                              ayuda=tr("Después de la escuela llega la detención injusta y la condena de tres años. Conservas lo aprendido.")))
+        else:
+            for ficha in Reglas(s.p.datos.get("infancia_actividades", [])).opciones(s.edad):
+                ops.append(Opcion(tr(ficha["nombre"]), lambda f=ficha: actividad(s, f, self), ayuda=tr(ficha["ayuda"])))
+            ops.append(Opcion(tr("Avanzar la rutina familiar"), self.anio,
+                              ayuda=tr("Tu familia mantiene el cuidado y la escuela hasta una fecha posterior. Con una velocidad alta puedes pasar varios cumpleaños. No concede premios ni experiencia gratis. El día de la marmota impide que cambie el calendario.")))
+        ops += [
+            Opcion(tr("Cambiar vales por dinero de bolsillo"), self.premios,
+                   ayuda=tr("Cada vale se cambia por un euro. Los vales usados se retiran.")),
+            Opcion(tr("Recoger pertenencias que dejó tu familia"), self.recoger,
+                   ayuda=tr("Recoge lo que haya dejado un familiar fallecido. Los trucos de recogida siguen sus reglas normales.")),
+            Opcion(lambda: tr("Velocidad de envejecimiento: {n}").format(n=ciclo_vida.velocidad(s.p)), ajuste=self.velocidad,
+                   ayuda=tr("Izquierda o derecha cambia los años vividos por año de calendario. Afecta también a los demás habitantes.")),
+            Opcion(tr("Guardar partida"), self.guardar, ayuda=tr("Guarda tu edad, familia, escuela y amistades para seguir después.")),
+            Opcion(tr("Opciones"), self.opciones_juego, ayuda=tr("Abre las opciones del juego. Volver regresa a tu infancia.")),
+            Opcion(tr("Salir al menú principal"), self.salir, ayuda=tr("Puedes guardar antes de salir."))
+        ]
+        return ops
+
+    def familia(self):
+        if vigente(self.s, self):
+            self.app.decir(infancia_familia.resumen(self.s), True)
+
+    def recoger(self):
+        if vigente(self.s, self):
+            infancia_familia.recoger(self.s)
+
+    def premios(self):
+        if not vigente(self.s, self) or ciclo_vida.cuerpo(self.s.p).get("muerto"):
+            return
+        vales = max(0, int(self.s.datos.get("vales", 0)))
+        self.s.datos["vales"] = 0
+        self.s.j.dinero += vales
+        self.app.decir(tr("Recibes {cantidad} de dinero de bolsillo.").format(cantidad=euros(vales)), True)
+        self.refrescar(False)
+
+    def velocidad(self, direccion):
+        if vigente(self.s, self):
+            ciclo_vida.cambiar_velocidad(self.app, direccion)
+
+    def anio(self):
+        if not vigente(self.s, self):
+            return
+        if self.s.p.truco("dia_marmota"):
+            self.app.decir(tr("El día de la marmota mantiene la fecha y la edad. Desactívalo para crecer."), True)
+            return
+        self.s.programar_anio()
+        self.al_entrar()
+
+    def pausar_avance(self):
+        if not vigente(self.s, self) or not self.s.avanzando:
+            return
+        if self.s.datos["avance"].get("pausado"):
+            if self.s.p.truco("dia_marmota"):
+                self.app.decir(tr("El día de la marmota mantiene la fecha y la edad. Desactívalo para crecer."), True)
+                return
+            self.s.datos["avance"]["pausado"] = False
+        else:
+            self.s.cancelar_avance()
+        self.al_entrar()
+
+    def historia(self):
+        if not vigente(self.s, self) or self.s.edad < 18:
+            return
+        def continuar():
+            if vigente(self.s, m):
+                if self.s.p.truco("dia_marmota"):
+                    self.app.decir(tr("El día de la marmota mantiene la fecha y la edad. Desactívalo para crecer."), True)
+                    return
+                if self.s.programar_condena():
+                    self.app.cerrar(m)
+        m = Menu(self.app, tr("Al terminar la escuela te acusan de un robo que no cometiste. "
+                             "Tras tres años en prisión vuelves a Puerto Bravo. La inmortalidad conserva tu edad biológica."),
+                 [Opcion(tr("Continuar"), continuar, ayuda=tr("Empieza la historia conocida junto al bar de Encarna."))])
+        self.app.abrir(m)
+
+    def guardar(self):
+        from . import menus_juego
+        if vigente(self.s, self):
+            menus_juego.menu_guardar(self.s.p)
+
+    def opciones_juego(self):
+        from . import menus_juego
+        if vigente(self.s, self):
+            menus_juego.opciones(self.app)
+
+    def salir(self):
+        if not vigente(self.s, self):
+            return
+        def confirmar():
+            if vigente(self.s, m):
+                self.app.volver_al_menu()
+        m = Menu(self.app, tr("¿Salir al menú principal? Se perderá lo que no hayas guardado"),
+                 [Opcion(tr("No, seguir jugando"), lambda: self.app.cerrar(m)),
+                  Opcion(tr("Sí, salir"), confirmar)])
+        self.app.abrir(m)

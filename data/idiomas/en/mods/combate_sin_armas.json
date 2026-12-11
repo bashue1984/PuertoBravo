@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Patadas": "Kicks",
+    "Puños: dar puñetazos": "Fists: punch",
+    "Pies: dar patadas": "Feet: kick",
+    "Usas los puños con el ataque habitual. Siempre están disponibles y no consumen munición.": "Use your fists with the usual attack control. They are always available and use no ammunition.",
+    "Usas los pies con el ataque habitual. Las patadas son más fuertes y lentas, con algo más de alcance. Conservan la puntería, la defensa propia y los trucos de combate; no compras ningún arma.": "Use your feet with the usual attack control. Kicks are stronger and slower, with slightly more reach. Targeting, self-defence and combat cheats still apply; no weapon purchase is needed.",
+    "Combate sin armas": "Unarmed combat",
+    "Elige puños o pies. Después, el control de ataque de siempre realiza ese golpe. La elección se guarda con este protagonista.": "Choose fists or feet. Your usual attack control then performs that strike. The choice is saved with this protagonist.",
+    "Golpeas con los pies y sigues sin llevar un arma.": "You strike with your feet and remain unarmed.",
+    "Las patadas se eligen en partidas locales. En red se mantienen los puños normales.": "Kicks are selected in local games. Online play keeps the usual fists.",
+    "Este combate deportivo solo permite puñetazos.": "This sporting match only allows punches.",
+    "Golpea con los puños. Siempre los tienes; no compras ni equipas ningún arma.": "Punch with your fists. You always have them; no weapon needs to be bought or equipped.",
+    "Golpea con los pies. Una patada llega un poco más lejos y pega más fuerte, pero tarda más en repetirse. Sigues sin llevar un arma.": "Strike with your feet. A kick reaches slightly farther and hits harder, but takes longer to repeat. You remain unarmed.",
+    "Estilo sin armas": "Unarmed style",
+    "Sonido del impacto": "Impact sound",
+    "Multiplicador del daño de los puños": "Fist damage multiplier",
+    "Multiplicador del alcance de los puños": "Fist reach multiplier",
+    "Multiplicador del tiempo entre puñetazos": "Time between punches multiplier",
+    "Multiplicador de la precisión de los puños": "Fist accuracy multiplier",
+    "Se aplica al valor de los puños del mundo actual. Uno lo conserva; un tiempo mayor entre golpes significa un ataque más lento.": "Applied to the current world's fist value. One leaves it unchanged; a longer interval between strikes means a slower attack.",
+    "Estilo de combate sin armas": "Unarmed combat style",
+    "Guardas {nombre}. Vas sin armas: nadie ve que vas armad[o|a]. El {tecla} la vuelve a sacar.": "You holster {nombre}. You are unarmed: nobody can see a weapon. {tecla} draws it again.",
+    "Ya vas sin armas y no tienes ningún arma guardada.": "You are already unarmed and have no holstered weapon."
+  }
+}

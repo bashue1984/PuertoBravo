@@ -31,6 +31,7 @@ import math
 import random
 
 from .i18n import tr
+from .estado_infancia import activa as infancia_activa
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
 from . import defensa_propia
@@ -253,6 +254,8 @@ class PoliciaGolpes:
         return True
 
     def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False):
+        if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
+            return
         agente = (p.tipo == "policia" and not p.muerto and dano > 0
                   and not defensa_propia.legitima(self, p)
                   and not getattr(self, "_riesgo_sin_testigo", False)
@@ -264,6 +267,8 @@ class PoliciaGolpes:
             self.pd_escalar("atropello" if atropello else "muerto" if p.muerto else "herido")
 
     def _estallar(self, e):
+        if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
+            return
         if (not defensa_propia.uso(self, e) and not getattr(self, "_riesgo_sin_testigo", False)
                 and getattr(self, "_cm_autor_npc", None) is None
                 and self.pd_en_golpe() and (self.j.estrellas > 0 or self._agentes_cerca(120))):
@@ -280,6 +285,8 @@ class PoliciaGolpes:
                               hecho_denunciado=hecho_denunciado, testigo_denuncia=testigo_denuncia)
 
     def atacar(self):
+        if infancia_activa(self):
+            return
         if self.pd_en_golpe() and activo(self) and not self.transicion:
             if self.t < getattr(self, "pd_t_aturdido", -99.0):
                 self.j.t_ataque = 0.5
@@ -567,6 +574,8 @@ class PoliciaGolpes:
 
     # ------------------------------------------------------------------ caído, no muerto
     def morir(self, *, causa=None):
+        if infancia_activa(self):
+            return
         if not self.transicion:
             pd = self.pd_estado()
             if pd is not None and activo(self):
@@ -589,6 +598,8 @@ class PoliciaGolpes:
 
     # ------------------------------------------------------------------ la detención
     def detener(self, sin_trato=False, rendicion=False, voluntaria=False):
+        if infancia_activa(self):
+            return
         if not self.transicion and self.pd_en_golpe() and activo(self) and (voluntaria or not self.truco_no_detienen()):
             pd = self.pd_estado()
             if rendicion and "entrega" not in pd["atenuantes"]:

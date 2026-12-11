@@ -1,0 +1,391 @@
+"""Nacimiento, calendario infantil y continuidad sin volver a simular el mismo tiempo."""
+import copy
+from types import SimpleNamespace
+
+import pytest
+
+from juego import ciclo_vida as C, infancia as I
+from juego.estado_infancia import EstadoInfancia
+from juego.eventos import Eventos
+
+
+def _base(monkeypatch, *, inmortal=False, velocidad=1):
+    activos = {"inmortal"} if inmortal else set()
+    casa = SimpleNamespace(id="casa_abuela", mapa="ciudad", x=40., y=60.)
+    bar = SimpleNamespace(id="bar_gaviota", mapa="ciudad", x=80., y=90.)
+    lugares = {casa.id: casa, bar.id: bar}
+    j = SimpleNamespace(
+        infancia=EstadoInfancia(), ciclo_vida={}, x=0., y=0., salud=100.,
+        hab=dict(conduccion=0., punteria=0., resistencia=0., pesca=0.),
+        objetos={"botiquin": 1}, hambre=50., sed=50., sueno=50.,
+    )
+    app = SimpleNamespace(partida=None, pila=[], teclas=set(), enlace=None)
+    p = SimpleNamespace(
+        j=j, app=app, lugares=lugares, mundo=SimpleNamespace(id="ciudad", lugares=lugares),
+        datos={"infancia_actividades": [
+            dict(id="aprender", edad_min=0, edad_max=18, minutos=60, grupo="aprender",
+                 habilidad="resistencia", experiencia=20, texto="Aprendes.", texto_en="You learn."),
+            dict(id="comer", edad_min=0, edad_max=18, minutos=20, cuidado="alimentacion"),
+        ]},
+        cfg={"vida_realista": False, "velocidad_edad": velocidad,
+             "brotes_ficticios": False, "brotes_delictivos": False},
+        dia=1, reloj=9 * 60., en_servidor=False, intro_pendiente=True, transicion=False,
+        online_activo=lambda: False, es_anfitrion=lambda: False,
+        truco=lambda nombre: nombre in activos, son=lambda *a, **kw: None,
+        decir=lambda *a, **kw: None,
+    )
+    app.partida, app.pila = p, [p]
+    llamadas = {"familia_iniciar": 0, "familia_actualizar": 0, "familia_terminar": 0, "intro": 0}
+    def anotar(clave):
+        def llamada(*args, **kwargs):
+            llamadas[clave] += 1
+        return llamada
+    def intro():
+        llamadas["intro"] += 1
+        assert p.intro_pendiente
+        p.intro_pendiente = False
+    p.al_entrar = intro
+    def prohibido(*args, **kwargs):
+        raise AssertionError("No debe avanzar los sucesos adultos ni cambiar de mapa en estos casos")
+    p.pasar_horas = p.cambiar_mapa = prohibido
+    monkeypatch.setattr(I.F, "iniciar", anotar("familia_iniciar"))
+    monkeypatch.setattr(I.F, "actualizar", anotar("familia_actualizar"))
+    monkeypatch.setattr(I.F, "terminar", anotar("familia_terminar"))
+    monkeypatch.setattr(C.random, "random", lambda: 1.0)
+    s = I.Infancia(p)
+    npc = C.nuevo_cuerpo(p, edad=30, ident="npc:prueba")
+    npc["limite_dias"] = 200 * C.ANIO
+    monkeypatch.setattr(C, "_registros", lambda partida: [
+        (None, C.estado(partida)["jugador"], None), (None, npc, None),
+    ])
+    return p, s, activos, npc, llamadas
+
+
+def test_constructor_no_lee_un_reloj_que_partida_aun_no_ha_creado():
+    p = SimpleNamespace(datos={}, j=SimpleNamespace(infancia=EstadoInfancia()))
+    s = I.Infancia(p)
+    assert s.datos == {}
+    assert not s.activa()
+
+
+def test_nacimiento_cuida_el_estado_y_no_reinicia_una_infancia_guardada(monkeypatch):
+    p, s, _, _, llamadas = _base(monkeypatch)
+    assert s.iniciar()
+    assert s.edad == 0
+    assert s.datos["fase"] == "infancia" and s.datos["hogar"] == "casa_abuela"
+    assert (p.j.x, p.j.y) == (40., 60.)
+    assert not p.intro_pendiente
+    assert llamadas["familia_iniciar"] == 1
+    s.datos["tareas"] = 7
+    assert not s.iniciar()
+    assert s.datos["tareas"] == 7 and llamadas["familia_iniciar"] == 1
+
+
+def test_guardado_antiguo_sigue_adulto_y_el_estado_no_comparte_diccionarios(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    p.j.infancia.de_dict({"dinero": 40})
+    assert not s.activa() and not s.bloquear()
+    assert p.j.ciclo_vida == {}
+    s.iniciar()
+    s.datos["amistad"] = 12
+    guardado = p.j.infancia.a_dict()
+    otro = EstadoInfancia()
+    otro.de_dict(guardado)
+    assert otro.datos == s.datos
+    otro.datos["amistad"] = 30
+    assert s.datos["amistad"] == 12
+    otro.de_dict({"infancia": []})
+    assert otro.datos == {}
+
+
+@pytest.mark.parametrize("velocidad", [.1, 1, 12])
+def test_calendario_infantil_envejece_jugador_y_npc_con_realismo_apagado(monkeypatch, velocidad):
+    p, s, _, npc, _ = _base(monkeypatch, velocidad=velocidad)
+    s.iniciar()
+    p.reloj = 0
+    assert s.avanzar(1440)
+    assert p.dia == 2 and p.reloj == 0
+    assert C.cuerpo(p)["edad_dias"] == pytest.approx(velocidad)
+    assert npc["edad_dias"] == pytest.approx(30 * C.ANIO + velocidad)
+    assert C.estado(p)["dia"] == p.dia
+    assert C.cuerpo(p)["marca"] == npc["marca"] == C.estado(p)["tiempo_edad"]
+
+
+def test_salto_grande_llega_a_dieciocho_sin_congelar_la_edad_npc(monkeypatch):
+    p, s, _, npc, _ = _base(monkeypatch, velocidad=3650)
+    s.iniciar()
+    p.reloj = 0
+    assert s.avanzar(2 * 1440)
+    assert s.edad == 18 and s.datos["fase"] == "transicion"
+    assert npc["edad_dias"] == 50 * C.ANIO
+    assert not s.avanzar(1440)
+
+
+def test_marmota_repite_las_horas_y_no_avanza_el_calendario(monkeypatch):
+    p, s, activos, npc, _ = _base(monkeypatch)
+    s.iniciar()
+    activos.add("dia_marmota")
+    p.reloj = 23 * 60 + 30
+    assert s.avanzar(90)
+    assert p.dia == 1 and p.reloj == 60
+    assert s.edad == 0 and npc["edad_dias"] == 30 * C.ANIO
+    assert not s.avanzar_anio()
+
+
+def test_el_siguiente_aniversario_cuida_y_asiste_sin_regalar_experiencia(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 6 * C.ANIO
+    antes = copy.deepcopy(p.j.hab)
+    assert s.avanzar_anio()
+    assert s.edad == 7
+    assert s.datos["dias_cuidados"] == 365
+    assert 250 <= s.datos["asistencias"] <= 263
+    assert p.j.hab == antes
+    assert p.j.hambre == p.j.sed == p.j.sueno == 0
+
+
+def test_evento_nativo_no_aplica_dos_veces_la_misma_edad(monkeypatch):
+    p, s, _, npc, _ = _base(monkeypatch)
+    s.iniciar()
+    eventos = Eventos()
+    s.conectar(eventos)
+    p.dia += 1
+    C.dia(p)
+    eventos.emitir("dia_nuevo", dia=p.dia)
+    assert C.cuerpo(p)["edad_dias"] == 1
+    assert npc["edad_dias"] == 30 * C.ANIO + 1
+
+
+def test_actividad_entrega_experiencia_una_vez_y_respeta_el_tope(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    p.j.hab["resistencia"] = 5990
+    resultado = s.realizar("aprender")
+    assert resultado["ok"] and p.j.hab["resistencia"] == 6000
+    assert p.reloj == 10 * 60
+    repetida = s.realizar("aprender")
+    assert repetida["practica"] and not repetida["habilidades"]
+    assert p.j.hab["resistencia"] == 6000
+    assert s.realizar("comer")["ok"]
+    assert p.j.hambre == p.j.sed == 0
+
+
+def test_menus_y_callbacks_antiguos_no_modifican_otra_partida(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    antes = copy.deepcopy((s.datos, p.j.hab, p.dia, p.reloj))
+    p.app.partida = object()
+    assert not s.bloquear() and not s.avanzar(1440) and not s.avanzar_anio()
+    assert not s.realizar("aprender")["ok"]
+    assert not s.terminar()
+    assert (s.datos, p.j.hab, p.dia, p.reloj) == antes
+
+
+def test_bloquear_no_abre_menus_duplicados(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    menu = object()
+    llamadas = []
+    def abrir(sistema):
+        llamadas.append(sistema)
+        p.app.pila.append(menu)
+    monkeypatch.setattr(I.menus_infancia, "abrir", abrir)
+    assert s.bloquear() and s.bloquear()
+    assert llamadas == [s] and p.app.pila == [p, menu]
+
+
+@pytest.mark.parametrize("inmortal,edad", [(False, 21), (True, 18)])
+def test_historia_adulta_empieza_una_vez_con_habilidades_y_posesiones(monkeypatch, inmortal, edad):
+    p, s, _, npc, llamadas = _base(monkeypatch, inmortal=inmortal)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    p.j.hab["punteria"] = 120
+    cosas = copy.deepcopy(p.j.objetos)
+    p.app.pila.append(object())
+    assert s.terminar()
+    assert s.edad == edad and p.dia == 1 + 1095
+    assert s.datos["fase"] == "adulta"
+    assert llamadas["intro"] == llamadas["familia_terminar"] == 1
+    assert p.app.pila == [p] and (p.j.x, p.j.y) == (55., 90.)
+    assert p.j.hab["punteria"] == 120 and p.j.objetos == cosas
+    assert npc["edad_dias"] == 33 * C.ANIO
+    assert not s.terminar() and llamadas["intro"] == 1
+    assert p.dia == 1096
+
+
+def test_transicion_espera_a_que_el_calendario_deje_de_repetirse(monkeypatch):
+    p, s, activos, _, _ = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    activos.add("dia_marmota")
+    assert not s.terminar()
+    assert p.dia == 1 and not s.datos.get("historia_iniciada")
+
+
+def test_muerte_natural_conserva_el_menu_de_continuacion_ya_abierto(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["muerto"] = True
+    menu = object()
+    continuaciones = []
+    p.app.pila.append(object())
+    def continuar(partida):
+        assert partida.app.pila == [p]
+        p._herencia_iniciada = True
+        p.app.pila.append(menu)
+        continuaciones.append(partida)
+        return True
+    monkeypatch.setattr(C, "procesar_muerte", continuar)
+    assert s.bloquear() and s.bloquear()
+    assert continuaciones == [p] and p.app.pila == [p, menu]
+    assert not s.avanzar(1440)
+
+
+def test_cambiar_de_protagonista_usa_el_estado_del_jugador_actual(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    anterior = p.j
+    p.j = SimpleNamespace(infancia=EstadoInfancia())
+    assert not s.activa() and s.datos == {}
+    p.j = anterior
+    assert s.activa() and s.edad == 0
+
+
+def test_avance_programado_procesa_un_dia_y_se_puede_pausar(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    assert s.programar_anio() and s.avanzando
+    assert p.dia == 1 and p.reloj == 540
+    assert s.paso_avance()
+    assert p.dia == 2 and p.reloj == 540
+    assert s.datos["avance"]["restante"] == 364 * 1440
+    assert s.cancelar_avance()
+    antes = copy.deepcopy((s.datos, p.dia, p.reloj, p.j.ciclo_vida))
+    assert not s.paso_avance()
+    assert (s.datos, p.dia, p.reloj, p.j.ciclo_vida) == antes
+    s.datos["avance"]["pausado"] = False
+    assert s.paso_avance() and p.dia == 3
+
+
+def test_actividades_antiguas_no_dan_premios_durante_un_avance(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    assert s.programar_anio()
+    antes = copy.deepcopy((s.datos, p.dia, p.reloj, p.j.hab))
+    assert not s.realizar("aprender")["ok"]
+    assert not s.avanzar(1440)
+    assert not s.programar_anio()
+    assert (s.datos, p.dia, p.reloj, p.j.hab) == antes
+    assert s.cancelar_avance()
+    assert not s.realizar("aprender")["ok"]
+
+
+def test_marmota_pausa_un_avance_ya_programado(monkeypatch):
+    p, s, activos, _, _ = _base(monkeypatch)
+    s.iniciar()
+    assert s.programar_anio()
+    activos.add("dia_marmota")
+    assert not s.paso_avance()
+    assert s.datos["avance"]["pausado"] and p.dia == 1
+    activos.remove("dia_marmota")
+    s.datos["avance"]["pausado"] = False
+    assert s.paso_avance() and p.dia == 2
+
+
+def test_reintentar_una_condena_parcial_no_repite_el_tiempo_transcurrido(monkeypatch):
+    p, s, _, npc, llamadas = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    assert s.programar_condena()
+    for _ in range(547):
+        assert s.paso_avance()
+    assert p.dia == 548
+    llamada = I.F.actualizar
+    intentos = []
+    def interrumpir(sistema):
+        if not intentos and p.dia == 549:
+            intentos.append(True)
+            raise RuntimeError("interrupción simulada después de avanzar el reloj")
+        llamada(sistema)
+    monkeypatch.setattr(I.F, "actualizar", interrumpir)
+    with pytest.raises(RuntimeError, match="interrupción simulada"):
+        s.paso_avance()
+    assert p.dia == 549 and p.reloj == 0
+    assert s.datos["avance"]["restante"] == 1095 * 1440 - 547 * 1440 - 900
+    assert not s.datos.get("historia_iniciada")
+    assert s.terminar()
+    assert p.dia == 1096 and p.reloj == 540
+    assert s.edad == 21 and npc["edad_dias"] == 33 * C.ANIO
+    assert llamadas["intro"] == 1 and not s.avanzando
+    assert not s.terminar() and llamadas["intro"] == 1
+
+
+def test_guardar_cargar_la_condena_conserva_solo_lo_que_falta(monkeypatch):
+    p, s, _, npc, _ = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    assert s.programar_condena()
+    for _ in range(3):
+        assert s.paso_avance()
+    assert s.cancelar_avance()
+    estado = copy.deepcopy(p.j.infancia.a_dict())
+    vida = copy.deepcopy(p.j.ciclo_vida)
+    cuerpo_npc = copy.deepcopy(npc)
+    dia, reloj = p.dia, p.reloj
+    p2, s2, _, npc2, llamadas = _base(monkeypatch)
+    p2.j.infancia.de_dict(estado)
+    p2.j.ciclo_vida = vida
+    npc2.clear()
+    npc2.update(cuerpo_npc)
+    p2.dia, p2.reloj = dia, reloj
+    assert s2.avanzando and not s2.paso_avance()
+    assert s2.programar_condena()
+    assert s2.terminar()
+    assert p2.dia == 1096 and p2.reloj == 540
+    assert s2.edad == 21 and llamadas["intro"] == 1
+    assert npc2["edad_dias"] == 33 * C.ANIO
+
+
+def test_ultimo_paso_de_la_condena_no_repite_la_introduccion(monkeypatch):
+    p, s, _, npc, llamadas = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    terminar_familia = I.F.terminar
+    intentos = []
+    def interrumpir(sistema):
+        if not intentos:
+            intentos.append(True)
+            raise RuntimeError("interrupción antes de presentar la vida adulta")
+        terminar_familia(sistema)
+    monkeypatch.setattr(I.F, "terminar", interrumpir)
+    with pytest.raises(RuntimeError, match="interrupción antes de presentar"):
+        s.terminar()
+    assert p.dia == 1096 and s.datos["avance"]["restante"] == 0
+    assert llamadas["intro"] == 0 and npc["edad_dias"] == 33 * C.ANIO
+    assert s.paso_avance()
+    assert llamadas["intro"] == llamadas["familia_terminar"] == 1
+    assert not s.paso_avance() and not s.terminar()
+    assert llamadas["intro"] == 1 and p.dia == 1096
+
+
+def test_los_familiares_se_restauran_antes_del_siguiente_paso_de_vida(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    orden = []
+    paso = C.paso
+    def actualizar(sistema):
+        orden.append("familia")
+    def vivir(partida, minutos):
+        assert orden and orden[-1] == "familia"
+        orden.append("vida")
+        return paso(partida, minutos)
+    monkeypatch.setattr(I.F, "actualizar", actualizar)
+    monkeypatch.setattr(C, "paso", vivir)
+    assert s.avanzar(60)
+    assert orden == ["familia", "vida", "familia"]

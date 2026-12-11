@@ -1,5 +1,6 @@
 """Motor de misiones. Las misiones se definen en datos/misiones.json (y en mods)."""
 from .i18n import tr
+from .estado_infancia import activa as infancia_activa
 import copy
 import math
 import random
@@ -70,6 +71,8 @@ def grupos_alguna(valor):
 
 class Misiones:
     def misiones_disponibles(self):
+        if infancia_activa(self):
+            return []
         hechas = set(self.completadas)
         return [m for m in self.datos["misiones"]
                 if m["id"] not in hechas and (self.cfg["adultos"] or not m.get("adultos")) and all(r in hechas for r in m.get("requiere", []))
@@ -212,6 +215,8 @@ class Misiones:
 
     # ----------------------------------------------------------------- inicio
     def iniciar_mision(self, m, reintento=False, repeticion=False):
+        if infancia_activa(self):
+            return False
         if guerras_persistentes.activo(self) and self.guerra:
             self.decir(self.guerra_txt(), True)
             return False
