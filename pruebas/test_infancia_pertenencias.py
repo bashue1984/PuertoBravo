@@ -190,3 +190,9 @@ def test_saneamiento_de_referencias_nunca_restaura_objetos_perdidos(partida):
     P.actualizar(partida)
     assert P.retenidas(partida, "objetos", "botiquin") == 0
     assert partida.j.objetos["botiquin"] == 0
+
+
+def test_nombres_de_comida_se_leen_del_catalogo_nativo(partida):
+    from juego import menus_pertenencias_infancia as M
+    partida.datos["productos"] = [{"id": "pan", "nombre": "Pan de la panadería"}]
+    assert M.nombre(partida, {"categoria": "comida", "id": "pan"}) == "Pan de la panadería"

@@ -2,6 +2,7 @@
 import math
 
 from .i18n import tr
+from .estado_infancia import activa
 
 
 def _datos(p):
@@ -177,7 +178,6 @@ def permitido(p, categoria, ident, cantidad=1, *, lugar=""):
 
 def bloquear(p, categoria=None, ident=None, cantidad=1, *, lugar=""):
     """Sin categoría bloquea una acción de inventario fuera de la infancia guiada."""
-    from .estado_infancia import activa
     if (categoria is None and not activa(p) and not menor(p)) or (categoria is not None
             and permitido(p, categoria, ident, cantidad, lugar=lugar)):
         return False

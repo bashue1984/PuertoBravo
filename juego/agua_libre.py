@@ -374,7 +374,7 @@ def paso(p, dt):
     if aire(p) or modelo(v).get("submarino"):
         return
     from . import pecios
-    segundos = max(30., pecios.AJ("aire_segundos")) if p.j.equipo_buceo else 30.
+    segundos = max(30., pecios.AJ("aire_segundos")) if pecios.equipo_disponible(p) else 30.
     p.aire = max(0., _numero(p.aire, 100) - dt * 100. / segundos)
     if p.aire <= 0:
         _altura(v, 0)

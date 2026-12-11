@@ -1,6 +1,7 @@
 """Inventario narrado de la infancia; consulta las existencias nativas."""
 from . import infancia_pertenencias as P
 from .i18n import tr
+from .estado_infancia import activa
 from .menus import Menu, Opcion
 
 
@@ -18,7 +19,7 @@ def nombre(p, fila):
         return tr(CATALOGO.get(ident, {}).get("nombre", ident))
     if categoria == "equipo":
         return tr("Paracaídas") if ident == "paracaidas" else tr("Equipo de buceo")
-    listas = [p.datos.get("objetos", []), p.datos.get("alimentos", []), p.datos.get("platos", [])]
+    listas = [p.datos.get("objetos", []), p.datos.get("productos", []), p.datos.get("alimentos", []), p.datos.get("platos", [])]
     if categoria in ("sustancias", "intimos"):
         listas += list(p.datos.get("adultos", {}).values())
     for lista in listas:
@@ -44,7 +45,6 @@ def texto(p, fila):
 
 
 def desviar(p):
-    from .estado_infancia import activa
     if not activa(p) and not P.menor(p):
         return False
     abrir(p)

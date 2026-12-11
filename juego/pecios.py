@@ -10,6 +10,7 @@
 Los números y las frases están en los datos (vida.json: buceo y pecios).
 """
 from .i18n import tr
+from . import infancia_pertenencias as IP
 import math
 import random
 
@@ -59,6 +60,10 @@ def opcion_nautica(p):
                            "Para bucear, bájate del barco en el mar y pulsa X.").format(s=AJ.entero("aire_segundos")))
 
 
+def equipo_disponible(p):
+    return bool(p.j.equipo_buceo and IP.permitido(p, "equipo", "equipo_buceo"))
+
+
 class Pecios:
     """Mixin de Partida."""
 
@@ -69,7 +74,7 @@ class Pecios:
         self._canal_propulsor = None
 
     def con_propulsor(self):
-        return bool(self.buceando and self.j.equipo_buceo)
+        return bool(self.buceando and equipo_disponible(self))
 
     def propulsor_sonido(self, moviendo):
         quiere = self.con_propulsor() and moviendo

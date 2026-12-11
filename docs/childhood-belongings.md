@@ -18,16 +18,16 @@ The existing childhood subsystem should call `infancia_pertenencias.actualizar(s
 
 The childhood menu's I shortcut and belongings entry should call `inventario.abrir(self.s.p)` after the existing `vigente(self.s, self)` check. Its existing parent input handler remains in place for other keys. The normal weapon menu should return early when `menus_pertenencias_infancia.desviar(p)` returns true.
 
-Use the shared guards immediately before native mutations:
+The supplied native modules now use the shared guards before mutations; the weapon hooks remain for the root combat integration:
 - Weapon acquisition keeps the weapon and ammunition, but only auto-equips it if `permitido(self, "armas", ident)`.
 - Weapon selection may select fists during childhood. Block any other string, numerical or cycling selection before changing the selection. Reload checks `bloquear(self, "armas", self.j.arma)` before touching ammunition. Existing holster restoration delegates to weapon selection.
 - Substance consumption checks `bloquear(self, "sustancias", ident)` even when `de_inventario=False`.
-- Food consumption checks `bloquear_lote(self, lotes, lote)` before consumption. This distinguishes carried food from the same product in a house.
+- Food consumption, transfer and cooking first enforce the guided scene restriction. Food consumption also checks `bloquear_lote(self, lotes, lote)` before consumption. This distinguishes carried food from the same product in a house.
 - Jetpack takeoff checks `bloquear(p, "objetos", "jetpack")`; unassisted flight also remains outside the guided childhood scene. Hyperdrive availability requires `permitido(p, "objetos", OBJETO)`.
 - A protective-equipment toggle must check `bloquear(p, "objetos", ident)`. Explicit custody also removes the equipped mask/earplug flag.
-- Direct medical-item consumption should check `bloquear(self, "objetos", "botiquin")` before spending the item.
+- The extracted native medical-item helper checks `bloquear(self, "objetos", "botiquin")` before spending the item.
 
-`inventario.py` and `mochila.py` in this change route under-18 inventory entries to the guided view. Backpack drop, storage, sale and stale native callbacks reject childhood mutations before changing native inventory. The view itself supports inspection and explicit guardian handover, not ordinary native use or sale.
+`inventario.py`, `mochila.py` and `menus_cocina.py` in this change route guided-scene inventory entries to the guided view. Backpack drop, storage, sale and stale native callbacks reject childhood mutations before changing native inventory. The view itself supports inspection and explicit guardian handover, not ordinary native use or sale. Scuba bonuses check whether the owned gear is available, and parachute entry points check custody before consuming a parachute or leaving a vehicle.
 
 `retener(p, categoria, ident, cantidad=None, lugar="")` is the explicit custody API for later guardian events. Omit quantity to retain the currently unheld quantity. It returns the newly held amount. It never confiscates fists or nonexistent items. Do not use the police confiscation method for guardian custody.
 

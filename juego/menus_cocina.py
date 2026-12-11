@@ -8,6 +8,8 @@ import pygame
 from . import compra as C
 from .compra import AJ, _cuantos, _junta
 from .menus import Menu, Opcion
+from . import infancia_pertenencias as IP
+from .menus_pertenencias_infancia import desviar
 
 
 # ============================================================================ en la tienda, sin pasear
@@ -51,11 +53,15 @@ def menu_rapido(p, l):
 # ============================================================================ lo que llevas encima
 def menu_encima(p):
     """La comida y la compra que llevas: lo que se come tal cual, te lo comes aquí; lo de cocinar espera a que llegues a casa."""
-    app = p.app
+    if desviar(p):
+        return
+    app, j = p.app, p.j
     aviso = p.aviso_caducidad(p.j.encima)
 
     def usar(lote):
         def f():
+            if p.j is not j or p.app.partida is not p or IP.bloquear(p):
+                return
             info = p.lote_info(lote)
             if info is None or lote not in p.j.encima:
                 return m.refrescar()
@@ -99,7 +105,9 @@ def opciones_movil(p):
 
 def menu_resumen(p, casa):
     """Lo que hay en la cocina de una casa, para consultarlo desde el menú de la casa o desde el móvil. Solo se lee."""
-    app = p.app
+    if desviar(p):
+        return
+    app, j = p.app, p.j
     lotes = p.despensa(casa)
     ops = [Opcion((tr("Nevera: ") if p.lote_info(x)["sitio"] == "nevera" else tr("Despensa: ")) + p.lote_txt(x),
                   ayuda=tr("Algo guardado en esta cocina, con lo que queda y cuándo caduca. Aquí solo se consulta: para comerlo o llevártelo, ve a la cocina de la casa.")) for x in sorted(lotes, key=lambda x: p.lote_info(x)["sitio"] != "nevera")]
@@ -138,11 +146,15 @@ def usar_cocina(p, casa, de_siempre):
 
 
 def menu_cocina(p, casa, de_siempre=None):
+    if desviar(p):
+        return
     app, j = p.app, p.j
     tirado = p.tirar_caducado(p.despensa(casa)) + p.tirar_caducado(j.encima)       # al entrar en la cocina se tira lo que se ha echado a perder
     aviso = AJ.frase("frases_caducado", cosas=_junta(tirado)) if tirado else ""
 
     def guardar():
+        if p.j is not j or p.app.partida is not p or IP.bloquear(p):
+            return
         guardado, queda = p.guardar_compra(casa)
         if guardado:
             app.son("nevera")
@@ -153,6 +165,8 @@ def menu_cocina(p, casa, de_siempre=None):
                   + (tr('Se quedan contigo {_cuantos}, que no caben. ').format(_cuantos=(_cuantos(queda, 'cosa', 'cosas'))) if queda else "") + p.cocina_txt(casa) + ".", True)
 
     def grifo():
+        if p.j is not j or p.app.partida is not p or IP.bloquear(p):
+            return
         if j.sed < 15:
             app.decir(tr("Ahora no tienes sed."), True)
         else:
@@ -188,6 +202,8 @@ def menu_cocina(p, casa, de_siempre=None):
 
 def menu_sitio(p, casa, sitio):
     """La nevera o la despensa de una casa: cada cosa, con lo que queda y cuándo caduca."""
+    if desviar(p):
+        return
     app, j = p.app, p.j
     nombre = tr("La nevera") if sitio == "nevera" else tr("La despensa")
     tirado = p.tirar_caducado(p.despensa(casa))
@@ -198,10 +214,14 @@ def menu_sitio(p, casa, sitio):
 
     def acciones(lote):
         def abrir():
+            if p.j is not j or p.app.partida is not p or IP.bloquear(p):
+                return
             info = p.lote_info(lote)
             lotes = p.despensa(casa)
 
             def comer():
+                if p.j is not j or p.app.partida is not p or IP.bloquear(p):
+                    return
                 t = p.comer_lote(lotes, lote)
                 if t:
                     if lote not in lotes:
@@ -209,6 +229,8 @@ def menu_sitio(p, casa, sitio):
                     app.decir(t, True)
 
             def llevar():
+                if p.j is not j or p.app.partida is not p or IP.bloquear(p):
+                    return
                 n = p.pasar_lote(lotes, j.encima, lote, 1, p.encima_cabe())
                 if not n:
                     app.son("error")
@@ -221,6 +243,8 @@ def menu_sitio(p, casa, sitio):
                           + tr('. Aquí quedan {v}. Llevas encima {_total}.').format(v=(lote['n'] if lote in lotes else 0), _total=(p._total(p.encima()))), True)
 
             def tirar():
+                if p.j is not j or p.app.partida is not p or IP.bloquear(p):
+                    return
                 if lote in lotes:
                     lotes.remove(lote)
                 app.son("cesta", tono=0.75, vol=0.6)
@@ -250,10 +274,14 @@ def menu_sitio(p, casa, sitio):
 
 
 def menu_recetas(p, casa):
-    app = p.app
+    if desviar(p):
+        return
+    app, j = p.app, p.j
 
     def hacer(r):
         def f():
+            if p.j is not j or p.app.partida is not p or IP.bloquear(p):
+                return
             faltan = p.receta_falta(casa, r)
             if faltan:
                 app.son("error")
@@ -282,6 +310,7 @@ class Cocinando:
 
     def __init__(self, p, casa, receta, rng=None):
         self.p, self.app, self.casa, self.r = p, p.app, casa, receta
+        self.jugador = p.j
         self.rng = rng or random
         fuego = C.FUEGOS.get(receta.get("fuego"), C.FUEGOS["hervir"])[1]
         self.pasos = [(0.0, "cocina_cortar")] + ([(1.7, fuego)] if fuego else [])
@@ -302,6 +331,10 @@ class Cocinando:
             self.app.decir(tr('Estás cocinando {lower}. {v}, para no esperar.').format(lower=(self.r['nombre'].lower()), v=(intro[0].upper() + intro[1:])), True)
 
     def actualizar(self, dt):
+        if self.p.j is not self.jugador or self.app.partida is not self.p:
+            self.hecho = True
+            self.app.cerrar(self)
+            return
         if self.hecho:
             return
         while self.pasos and self.t >= self.pasos[0][0]:

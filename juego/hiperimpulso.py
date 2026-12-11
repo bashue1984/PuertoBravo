@@ -2,6 +2,8 @@
 from .defensa_propia import local
 from .i18n import tr
 from .menus import Opcion
+from . import infancia_pertenencias as IP
+from .estado_infancia import activa as infancia_activa
 
 OBJETO = "hiperimpulsor"
 PRICE = 250000  # Fictional equipment: a game-balance price, not a real-world valuation.
@@ -13,7 +15,8 @@ def tiene(p):
 
 
 def disponible(p):
-    return (local(p) and tiene(p) and p.j.salud > 0 and not p.transicion
+    return (local(p) and tiene(p) and IP.permitido(p, "objetos", OBJETO)
+            and not infancia_activa(p) and p.j.salud > 0 and not p.transicion
             and getattr(p.app, "partida", p) is p)
 
 
