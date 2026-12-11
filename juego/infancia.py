@@ -161,7 +161,9 @@ class Infancia(Subsistema):
             tramo = min(restante, max(0.0, 1440.0 - p.reloj))
             tramo = C.siguiente_plazo(p, tramo)
             if tramo > 0:
+                antes = set(p.objetos)
                 C.paso(p, tramo)
+                F.capturar_botin(self, antes)
                 p.reloj += tramo
                 restante -= tramo
                 transcurrido += tramo
@@ -182,8 +184,8 @@ class Infancia(Subsistema):
         return transcurrido
 
     def avanzar(self, minutos):
-        if (not self.activa() or not self._vigente() or self.datos.get("fase") != "infancia"
-                or self.avanzando):
+        if (not self.activa() or not self._vigente() or self._muerto()
+                or self.datos.get("fase") != "infancia" or self.avanzando):
             return False
         return self._avanzar_reloj(minutos) > 0
 
