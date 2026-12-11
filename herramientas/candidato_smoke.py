@@ -312,7 +312,9 @@ def main():
     try:
         comprobar(recibo, "windows_runtime", os.name == "nt")
         historico = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_historico.py")))["ejecutar"]
-        carretera = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_carretera.py")))["ejecutar"]
+        nativas_carretera = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_carretera.py")))
+        carretera = nativas_carretera["ejecutar"]
+        oficios = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_oficios_barrio.py")))["ejecutar"]
         manejadores = preparar(raiz, recibo)
         from juego import NOMBRE, VERSION, VERSION_BASE, edicion_comunidad, procesador
         recibo.update(name=NOMBRE, version=VERSION, version_base=VERSION_BASE)
@@ -331,6 +333,7 @@ def main():
         vida_publica(app, pygame, recibo)
         historico(app, pygame, recibo, comprobar, elegir)
         carretera(app, pygame, recibo, comprobar, elegir)
+        oficios(app, pygame, recibo, comprobar, elegir, nativas_carretera)
     except Exception as error:
         recibo["error"] = type(error).__name__ + ": " + str(error)
         recibo["traceback"] = traceback.format_exc()
