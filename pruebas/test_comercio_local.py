@@ -320,16 +320,23 @@ def test_comida_npc_pagada_se_guarda_y_termina_sin_doble_venta(tienda):
     coste = q.necesidades_npc["pagado"]
     pagado = copy.deepcopy(q.necesidades_npc)
     assert not N._entrar(p, q) and q.necesidades_npc == pagado
+    N.avanzar(p, 2)
+    assert q.necesidades_npc["restante"] == 6 and q.hambre >= 90
     cuerpo = json.loads(json.dumps(N.guardar_persona(q)))
     cuentas = json.loads(json.dumps(p.j.a_dict()))
     restaurado = Persona("civil", l.x, l.y, q.nombre)
     N.cargar_persona(restaurado, cuerpo)
     p.personas[:] = [restaurado]
     p.j.de_dict(cuentas)
-    N._terminar(p, restaurado)
-    assert restaurado.hambre == 90 - p.producto("sandwich")["hambre"]
+    pagado = copy.deepcopy(c.datos)
+    assert restaurado.necesidades_npc["restante"] == 6
+    assert N.persona(p, restaurado, .25) and not N._entrar(p, restaurado)
+    N.avanzar(p, 5)
+    assert restaurado.necesidades_npc["restante"] == 1 and restaurado.hambre >= 90
+    N.avanzar(p, 1)
+    assert restaurado.necesidades_npc.get("fase") != "cuidado" and restaurado.hambre < 90
     assert restaurado.tr_bolsillo["dinero"] == 100 - coste
-    assert c.caja(l)["saldo"] == coste and len(c.datos["recibos"]) == 1
+    assert c.datos == pagado and c.caja(l)["saldo"] == coste and len(c.datos["recibos"]) == 1
 
 
 def test_estado_antiguo_y_copia_no_comparten_ledger():
@@ -693,3 +700,54 @@ def test_para_llevar_en_salon_de_mesa_no_exige_espera(tienda):
     mesa(p)
     reloj = p.reloj
     assert comprar(p, l, c)["ok"] and p.reloj == reloj
+
+
+@pytest.mark.parametrize("producto,necesidad,base", [("agua_botella", "sed", 4), ("sandwich", "hambre", 8)])
+@pytest.mark.parametrize("mesa", [False, True])
+def test_npc_consume_solo_despues_del_tiempo_nativo(tienda, producto, necesidad, base, mesa):
+    p, l, c = tienda
+    servicio = p.datos["comercios_historicos"][0]
+    servicio["productos"] = [producto]
+    if mesa:
+        servicio.update(estilo="mesa", minutos=5)
+    q = _persona(p, lugar=l, dinero=100)
+    q.hambre = q.sed = 0
+    setattr(q, necesidad, 90)
+    assert N._planear(p, q) and N._entrar(p, q)
+    duracion = base + (5 if mesa else 0)
+    assert q.necesidades_npc["restante"] == duracion
+    coste = q.necesidades_npc["pagado"]
+    cuentas = copy.deepcopy(c.datos)
+    assert c.ofertas(l, "mostrador", "comer")[0]["disponibles"] == 2
+    assert q.tr_bolsillo["dinero"] == 100 - coste
+    assert getattr(q, necesidad) == 90
+    N.avanzar(p, duracion - 1)
+    assert q.necesidades_npc["restante"] == 1 and getattr(q, necesidad) >= 90
+    assert not N._entrar(p, q) and c.datos == cuentas
+    N.avanzar(p, 1)
+    assert q.necesidades_npc.get("fase") != "cuidado" and getattr(q, necesidad) < 90
+    assert q.tr_bolsillo["dinero"] == 100 - coste and c.datos == cuentas
+    assert c.caja(l)["saldo"] == coste and len(c.datos["recibos"]) == 1
+
+
+def test_npc_cuidado_interrumpido_no_repite_la_compra_al_recargar(tienda):
+    p, l, c = tienda
+    q = _persona(p, lugar=l, dinero=100)
+    q.hambre = 90
+    assert N._planear(p, q) and N._entrar(p, q)
+    oferta = copy.deepcopy(q.necesidades_npc["oferta"])
+    N.avanzar(p, 1)
+    assert q.necesidades_npc["restante"] == 7
+    cuentas, bolsillo = copy.deepcopy(c.datos), q.tr_bolsillo["dinero"]
+    q.hostil = q.avisado = True
+    assert not N.persona(p, q, .25) and q.necesidades_npc == {}
+    cuerpo = json.loads(json.dumps(N.guardar_persona(q)))
+    restaurado = Persona("civil", l.x, l.y, q.nombre)
+    N.cargar_persona(restaurado, cuerpo)
+    p.personas[:] = [restaurado]
+    assert restaurado.necesidades_npc == {}
+    assert not N._entrar(p, restaurado)
+    assert not c.comprar_npc(restaurado, l, oferta)["ok"]
+    N.avanzar(p, 8)
+    assert restaurado.hambre >= 90 and restaurado.tr_bolsillo["dinero"] == bolsillo
+    assert c.datos == cuentas and len(c.datos["recibos"]) == 1

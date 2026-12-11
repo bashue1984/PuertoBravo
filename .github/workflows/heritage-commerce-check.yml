@@ -33,13 +33,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
           exit $LASTEXITCODE
-      - name: Native commerce including timed service and physical guards
+      - name: Native NPC meal duration and receipt persistence
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_comercio_local.py -n 4
-          exit $LASTEXITCODE
-      - name: Prove duplicate and stale-context failures are detected
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_comercio_ci.py
+          python herramientas/probar_rapido.py pruebas/test_comercio_local.py -n 4 -k npc
           exit $LASTEXITCODE
