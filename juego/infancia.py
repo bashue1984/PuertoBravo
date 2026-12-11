@@ -159,7 +159,14 @@ class Infancia(Subsistema):
             F.actualizar(self)
         while restante > 0 and self._vigente() and self.j is jugador and not self._muerto():
             if not condena and self.datos.get("fase") != "infancia":
-                break
+                # El envejecimiento instantáneo alcanza la vejez antes de morir.
+                # Termina solo la agonía ya iniciada, dentro del tiempo solicitado.
+                terminal_rapido = (self.datos.get("fase") == "transicion"
+                                  and p.truco("envejecimiento_instantaneo")
+                                  and not p.truco("inmortal")
+                                  and C.cuerpo(p).get("agonia", {}).get("rapida"))
+                if not terminal_rapido:
+                    break
             tramo = min(restante, max(0.0, 1440.0 - p.reloj))
             tramo = C.siguiente_plazo(p, tramo)
             if tramo > 0:

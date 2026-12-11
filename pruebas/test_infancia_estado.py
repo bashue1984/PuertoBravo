@@ -519,3 +519,57 @@ def test_la_actividad_no_premia_si_la_partida_se_cierra_durante_el_reloj(monkeyp
     assert not resultado["ok"] and resultado["motivo"] == "interrumpida"
     assert resultado["minutos"] == 60 and p.reloj == 600
     assert s.datos == antes and p.j.hab["resistencia"] == 0
+
+
+@pytest.mark.parametrize("solicitados,transcurridos,muerto", [(59, 59, False), (60, 60, True), (120, 60, True)])
+def test_el_envejecimiento_instantaneo_completa_solo_la_agonia_solicitada(
+        monkeypatch, solicitados, transcurridos, muerto):
+    p, s, activos, npc, _ = _base(monkeypatch)
+    s.iniciar()
+    activos.add("envejecimiento_instantaneo")
+    assert s.avanzar(solicitados)
+    assert p.reloj == 540 + transcurridos
+    assert bool(C.cuerpo(p)["muerto"]) is muerto
+    assert bool(npc["muerto"]) is muerto
+    assert C.cuerpo(p)["agonia"]["rapida"]
+    assert C.cuerpo(p)["agonia"]["restante"] == 60 - transcurridos
+    if muerto:
+        assert C.cuerpo(p)["causa_muerte"] == "vejez"
+        assert C.estado(p)["muerte_pendiente"]
+    assert s.datos["fase"] == "transicion"
+
+
+def test_apagar_el_envejecimiento_instantaneo_no_fuerza_la_agonia_al_cruzar_de_etapa(monkeypatch):
+    p, s, activos, _, _ = _base(monkeypatch)
+    s.iniciar()
+    activos.add("envejecimiento_instantaneo")
+    def actualizar(sistema):
+        if C.cuerpo(p).get("agonia", {}).get("rapida"):
+            activos.discard("envejecimiento_instantaneo")
+    monkeypatch.setattr(I.F, "actualizar", actualizar)
+    assert s.avanzar(60)
+    assert p.reloj == 595 and not C.cuerpo(p)["muerto"]
+    assert C.cuerpo(p)["agonia"]["restante"] == C.AGONIA_MINUTOS
+    assert s.datos["fase"] == "transicion"
+
+
+def test_el_envejecimiento_instantaneo_no_mata_ni_crece_al_nino_inmortal(monkeypatch):
+    p, s, activos, npc, _ = _base(monkeypatch, inmortal=True)
+    s.iniciar()
+    activos.add("envejecimiento_instantaneo")
+    assert s.avanzar(60)
+    assert p.reloj == 600 and s.edad == 0
+    assert not C.cuerpo(p)["muerto"] and "agonia" not in C.cuerpo(p)
+    assert s.datos["fase"] == "infancia" and npc["muerto"]
+
+
+def test_una_hora_ordinaria_se_detiene_al_llegar_a_la_mayoria_de_edad(monkeypatch):
+    p, s, _, npc, _ = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO - 1
+    p.reloj = 1430
+    assert s.avanzar(60)
+    assert p.dia == 2 and p.reloj == 0
+    assert s.edad == 18 and s.datos["fase"] == "transicion"
+    assert npc["edad_dias"] == 30 * C.ANIO + 1
+    assert not C.cuerpo(p)["muerto"]
