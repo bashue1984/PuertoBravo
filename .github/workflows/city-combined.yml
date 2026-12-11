@@ -2,7 +2,7 @@ name: Combined city-life source verification
 on:
   push:
     branches:
-      - work/city-contracts-check-2
+      - work/city-contracts-lf-check
 permissions:
   contents: read
 jobs:
@@ -50,6 +50,18 @@ jobs:
           subprocess.run([sys.executable, "herramientas/i18n/fusionar.py", "--instalar", "--estricto"], check=True)
       - name: Derive precise coverage and reviewed manual contracts
         run: python .github/scripts/city_contract_inventory.py
+      - name: Preserve repository JSON line endings
+        shell: python
+        run: |
+          from pathlib import Path
+          for name in ("traduccion/origen.json", "traduccion/en/en.json", "data/idiomas/en/textos.json",
+                       "pruebas/datos/chino_comunidad_1851.json", "pruebas/datos/idiomas_comunidad_1851.json"):
+              path = Path(name)
+              original = path.read_bytes()
+              normalized = original.replace(b"\r\n", b"\n")
+              assert original.decode("utf-8").splitlines() == normalized.decode("utf-8").splitlines()
+              path.write_bytes(normalized)
+          print("Five generated JSON files retain the repository LF format.")
       - name: Language and documentation contracts
         shell: pwsh
         run: |
