@@ -178,6 +178,125 @@ def adulto(app, pygame, recibo):
               and q.arma()["dano"] > q.armas_d["punos"]["dano"])
 
 
+def responder_memoria(app, pygame, acierto):
+    reto = app.pila[-1]
+    colores = ("rojo", "azul", "verde")
+    prefijo, sufijo = "Recuerda: ", ". ¿Cuál era el segundo color?"
+    if not reto.titulo.startswith(prefijo) or not reto.titulo.endswith(sufijo):
+        raise RuntimeError("No se reconoce la instrucción del club juvenil")
+    secuencia = reto.titulo[len(prefijo):-len(sufijo)].split(", ")
+    if len(secuencia) != 3 or any(color not in colores for color in secuencia):
+        raise RuntimeError("La secuencia del club juvenil no tiene tres colores")
+    respuesta = secuencia[1] if acierto else next(c for c in colores if c != secuencia[1])
+    elegir(app, pygame, respuesta)
+
+
+def infancia_publica(app, pygame, recibo):
+    from juego import ciclo_vida as C, encuentros, menus_infancia as MI
+
+    app.empezar_partida(None, infancia=True)
+    p, menu = app.partida, app.pila[-1]
+    C.cuerpo(p)["edad_dias"] = 8 * C.ANIO
+    p.cfg["horarios"] = "todo"
+    p.dia, p.reloj = 1, 9 * 60
+    menu.refrescar(False)
+    fichas = {a["id"]: a for a in p.datos["infancia_actividades"]}
+    parque, club = fichas["parque_infantil"], fichas["club_juvenil"]
+    centro = p.lugares["centro_civico"]
+    comprobar(recibo, "childhood_public_venue_binding",
+              parque["lugar"] == "parque" and club["lugar"] == centro.id
+              and "parque" in p.lugares and centro.get("carta") == "cafeteria")
+    antes = p.reloj, p.j.hab["resistencia"], p.j.dinero, p.j.x, p.j.y
+    elegir(app, pygame, parque["nombre"])
+    comprobar(recibo, "childhood_playground_native_reward",
+              app.pila[-1] is menu and p.reloj == antes[0] + 60
+              and p.j.hab["resistencia"] == antes[1] + 2
+              and (p.j.dinero, p.j.x, p.j.y) == antes[2:]
+              and p.j.infancia.datos["ultima_actividad"] == "parque_infantil")
+
+    C.cuerpo(p)["edad_dias"] = 12 * C.ANIO
+    menu.refrescar(False)
+    abre, cierra, _ = encuentros.horario_local(p, centro)
+    p.reloj = cierra * 60 - 59
+    antes = p.reloj, copy.deepcopy(p.j.infancia.datos), dict(p.j.hab)
+    elegir(app, pygame, club["nombre"])
+    comprobar(recibo, "youth_club_closing_guard",
+              app.pila[-1] is menu and p.sis.infancia.motivo_lugar("club_juvenil") == "lugar_sin_tiempo"
+              and (p.reloj, p.j.infancia.datos, p.j.hab) == antes)
+
+    p.reloj = abre * 60
+    iniciales = p.reloj, p.j.hab["punteria"], p.j.infancia.datos.get("vales", 0), p.j.dinero
+    elegir(app, pygame, club["nombre"])
+    responder_memoria(app, pygame, False)
+    comprobar(recibo, "youth_memory_native_practice",
+              app.pila[-1] is menu and p.reloj == iniciales[0] + 60
+              and (p.j.hab["punteria"], p.j.infancia.datos.get("vales", 0), p.j.dinero) == iniciales[1:])
+    elegir(app, pygame, club["nombre"])
+    responder_memoria(app, pygame, True)
+    ganadas = p.j.hab["punteria"], p.j.infancia.datos.get("vales", 0)
+    comprobar(recibo, "youth_memory_native_reward",
+              app.pila[-1] is menu and p.reloj == iniciales[0] + 120
+              and ganadas == (iniciales[1] + 2, iniciales[2] + 2)
+              and p.j.dinero == iniciales[3])
+    app.empezar_partida(copy.deepcopy(p.a_dict()))
+    q = app.partida
+    comprobar(recibo, "youth_memory_save_reload",
+              isinstance(app.pila[-1], MI.MenuInfancia) and q.sis.infancia.edad == 12
+              and (q.j.hab["punteria"], q.j.infancia.datos.get("vales", 0)) == ganadas
+              and q.j.infancia.datos.get("ultima_actividad") == "club_juvenil"
+              and "premio_juegos" in q.j.infancia.datos.get("actividad_grupos", []))
+
+
+def situar_centro(p):
+    p.salir_interior(silencio=True)
+    centro = p.lugares["centro_civico"]
+    if p.mundo.id != centro.mapa:
+        p.cambiar_mapa(centro.mapa, centro.x, centro.y)
+    p.j.x, p.j.y = centro.x, centro.y
+    return centro
+
+
+def vida_publica(app, pygame, recibo):
+    from juego import ciclo_vida as C, encuentros, menus_lugar
+
+    p = app.partida
+    C.cuerpo(p)["edad_dias"] = 25 * C.ANIO
+    p.cfg["horarios"] = "todo"
+    p.cfg["vida_realista"] = False
+    p.j.dinero, p.j.animo = 10000, 40.0
+    centro = situar_centro(p)
+    p.dia, p.reloj = 1, encuentros.horario_local(p, centro)[0] * 60
+    inicio = p.reloj
+    menus_lugar.lugar(p, centro)
+    elegir(app, pygame, "Actividades del parque y del centro cívico")
+    elegir(app, pygame, "Tertulia del centro cívico")
+    comprobar(recibo, "adult_public_native_reward",
+              p.reloj == inicio + 60 and p.j.animo == 48.0 and p.j.dinero == 10000
+              and p.sis.cuidados_mayores.datos.get("actividades", {}).get("tertulia_mayores") == p.dia)
+
+    app.empezar_partida(copy.deepcopy(p.a_dict()))
+    q = app.partida
+    centro = situar_centro(q)
+    antes = q.reloj, q.j.animo, q.j.dinero
+    menus_lugar.lugar(q, centro)
+    elegir(app, pygame, "Actividades del parque y del centro cívico")
+    elegir(app, pygame, "Tertulia del centro cívico")
+    comprobar(recibo, "adult_public_saved_receipt",
+              q.sis.cuidados_mayores.datos.get("actividades", {}).get("tertulia_mayores") == q.dia
+              and (q.reloj, q.j.animo, q.j.dinero) == antes)
+    app.inyectar(pygame.K_ESCAPE)
+    q.cfg["vida_realista"] = True
+    q.j.hambre = q.j.sed = 80
+    q.j.salud = 50
+    dinero, reloj, dia = q.j.dinero, q.reloj, q.dia
+    precio = int(4 * q.mercado("comida", centro.id))
+    elegir(app, pygame, "Cafetería del centro cívico")
+    elegir(app, pygame, "Sándwich mixto:")
+    comprobar(recibo, "civic_cafe_native_purchase",
+              q.j.dinero == dinero - precio and q.j.hambre == 45
+              and q.j.sed == 80 and q.j.salud == 62 and (q.dia, q.reloj) == (dia, reloj))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -204,7 +323,9 @@ def main():
         procedencias(raiz, recibo)
         app = App(pruebas=True)
         infancia(app, pygame, recibo)
+        infancia_publica(app, pygame, recibo)
         adulto(app, pygame, recibo)
+        vida_publica(app, pygame, recibo)
     except Exception as error:
         recibo["error"] = type(error).__name__ + ": " + str(error)
         recibo["traceback"] = traceback.format_exc()
