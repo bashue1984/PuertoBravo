@@ -70,7 +70,9 @@ def test_el_jugador_mayor_entra_recibe_cuidados_reales_y_sale_libremente(robot):
     assert personal["ingresos"] == 90 and personal["consumidos"] == 1
     assert personal["suministros"] == 1
     assert p.j.hambre == p.j.sed == p.j.sueno == p.j.suciedad == 15
-    assert p.j.animo == pytest.approx(47.5)
+    # La medianoche nativa acerca el ánimo a 55: 40 + (55 - 40) * 0.12 = 41.8.
+    # A las 09:00 se completan los cuidados y añaden 75 / 10 = 7.5, sin sustituir ese efecto diario.
+    assert p.j.animo == pytest.approx(49.3)
     xy = p.j.x, p.j.y
     assert s.salir(l)
     assert (p.j.x, p.j.y) == xy and s.estado(l) is None
