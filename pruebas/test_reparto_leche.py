@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from juego import ciclo_vida as C, herencia_personaje as H, infancia_pertenencias as IP
-from juego import menus_reparto_leche as M, reparto_leche as R
+from juego import menus_reparto_leche as M, menus_lugar
 from juego.entidades import Vehiculo
 from juego.menus import Menu, Opcion
 from pruebas.ayudas import elegir, al_juego
@@ -351,3 +351,49 @@ def test_fragmento_ingles_cubre_las_frases_del_reparto():
     instalado = json.loads((RAIZ / "data/idiomas/en/textos.json").read_text(encoding="utf-8"))["textos"]
     for origen, destino in fragmento.items():
         assert destino and destino != origen and pares.get(origen, instalado.get(origen)) == destino
+
+
+def test_entrada_nativa_cubierta_refrescada_o_menor_no_abre_reparto(robot):
+    p, l = _base(robot)
+    menus_lugar.lugar(p, l)
+    padre = p.app.pila[-1]
+    o = next(o for o in padre.opciones if o.texto == "Reparto de leche")
+    padre.refrescar(False)
+    o.accion()
+    assert p.app.pila[-1] is padre
+    nuevo = next(o for o in padre.opciones if o.texto == "Reparto de leche")
+    assert nuevo is not o and nuevo.ayuda
+    p.app.abrir(Menu(p.app, "Cubierto", [Opcion("Volver")]))
+    nuevo.accion()
+    assert not isinstance(p.app.pila[-1], M.MenuReparto)
+    al_juego(robot)
+    C.cuerpo(p)["edad_dias"] = 17 * C.ANIO
+    assert M.opciones_lugar(p, l, padre=padre) == []
+
+
+def test_veto_o_cierre_tardio_del_deposito_no_acepta_carga(robot, monkeypatch):
+    from juego import encuentros
+    p, l = _base(robot)
+    _abrir(robot, p)
+    token, antes = _solicitud(p, l), _cuentas(p)
+    monkeypatch.setattr(encuentros, "local_abierto", lambda *a: (False, "Cerrado"))
+    assert not p.sis.reparto_leche.aceptar(l, token)["ok"]
+    assert _cuentas(p) == antes
+
+
+def test_relevo_nativo_mismo_jugador_invalida_el_contrato_y_la_solicitud(robot):
+    p, l = _base(robot)
+    _aceptar(robot, p)
+    token = _solicitud(p, l)
+    jugador = p.j
+    b = _libro(p)
+    caja, reserva = b["caja"], b["contrato"]["reserva"]
+    p.fam()["hijos"].append({"id": "leche_heredero", "nombre": "Luis", "genero": "h",
+                             "nacio": p.dia - 30 * 365, "pareja": "", "salud": 100})
+    p.vs_relevar("h:leche_heredero", {}, p.j.nombre)
+    assert p.j is jugador and p.j.stats["generacion"] == token.generacion + 1
+    assert not p.sis.reparto_leche.cancelar(l, token)["ok"]
+    p.sis.reparto_leche._jugador()
+    assert b["caja"] == caja + reserva and b["contrato"]["estado"] == "cancelado"
+    p.sis.reparto_leche._jugador()
+    assert b["caja"] == caja + reserva and not p.j.stats.get("serv_leche")

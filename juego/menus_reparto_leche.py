@@ -42,7 +42,8 @@ def opciones_lugar(p, l, refrescar=None, padre=None):
     """El menú nativo suministra su instancia como padre para rechazar callbacks antiguos."""
     s = p.sis.reparto_leche
     c = s.configuracion()
-    if c is None or l.id not in [c["deposito"]] + [x["lugar"] for x in c["clientes"]]:
+    if (c is None or l.id not in [c["deposito"]] + [x["lugar"] for x in c["clientes"]]
+            or not s.preparar(l)):
         return []
     jugador, mundo = p.j, p.mundo
     cuerpo = (getattr(jugador, "ciclo_vida", {}) or {}).get("jugador", {}).get("id")
@@ -52,13 +53,15 @@ def opciones_lugar(p, l, refrescar=None, padre=None):
     def abrir():
         nonlocal usado
         if (usado or padre is None or not p.app.pila or p.app.pila[-1] is not padre
+                or opcion not in padre.opciones
                 or p.j is not jugador or p.mundo is not mundo or p.j.stats.get("generacion", 0) != generacion
                 or (getattr(p.j, "ciclo_vida", {}) or {}).get("jugador", {}).get("id") != cuerpo):
             return
         usado = True
         menu(p, l)
 
-    return [Opcion(tr("Reparto de leche"), abrir, ayuda=tr(c["ayuda"]))]
+    opcion = Opcion(tr("Reparto de leche"), abrir, ayuda=tr(c["ayuda"]))
+    return [opcion]
 
 
 class MenuReparto(Menu):
@@ -113,7 +116,7 @@ class MenuReparto(Menu):
 
     def opciones_reparto(self):
         c, b = self.s.configuracion(), self.s.resumen()
-        if c is None or not self.aqui():
+        if c is None or not b or not self.aqui():
             return []
         t = b.get("contrato")
         opciones = []
