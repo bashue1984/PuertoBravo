@@ -1,0 +1,7 @@
+{
+  "textos": {
+    "No se encuentra el volumen de destino.": "The destination volume cannot be found.",
+    "No se puede conocer la unidad de asignación del disco de destino.": "The destination disk allocation unit could not be determined.",
+    "La extracción necesita {necesario} bytes libres en el destino; hay {libre}. El cálculo incluye la unidad de asignación del disco.": "Extraction requires {necesario} free bytes at the destination; {libre} are available. The calculation includes the disk allocation unit."
+  }
+}
