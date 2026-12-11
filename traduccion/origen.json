@@ -8953,6 +8953,12 @@
 "Almacén del Bodeguero": [
 "data/mods/costa_dorada.json"
 ],
+"Alojamiento de carretera": [
+"editor/esquema_carretera.py"
+],
+"Alojamiento del área Welcome Break": [
+"data/datos/mapas/san_lucero.json"
+],
 "Alondra": [
 "data/mods/bahia_del_ocaso.json"
 ],
@@ -14461,6 +14467,9 @@
 "Bocadillos enormes a precios de estudiante.": [
 "data/datos/mapas/san_lucero.json"
 ],
+"Bocadillos, ensaladas, pasteles y bebidas en el mostrador, para tomar aquí o llevar. La compra del negocio corresponde solo a la cafetería.": [
+"data/datos/comercios_historicos.json"
+],
 "Bocamina de La Encantada": [
 "data/mods/penas_altas.json"
 ],
@@ -16420,8 +16429,14 @@
 "Cafetería": [
 "data/datos/vida.json"
 ],
+"Cafetería Happy Eater": [
+"data/datos/mapas/cala_brava.json"
+],
 "Cafetería La Torre": [
 "data/datos/ciudad.json"
+],
+"Cafetería de carretera Happy Eater": [
+"data/datos/comercios_historicos.json"
 ],
 "Cafetería del centro cívico": [
 "juego/menus_lugar.py"
@@ -21184,6 +21199,9 @@
 "Comedor de la Casa del Pueblo": [
 "data/mods/rocaviva.json"
 ],
+"Comedor de la venta de carretera": [
+"data/datos/comercios_historicos.json"
+],
 "Comedor social": [
 "juego/catalogo_sonidos.py"
 ],
@@ -21348,6 +21366,9 @@
 "Comida que se quema por cada kilómetro nadando": [
 "editor/esquema_vida_protagonista.py"
 ],
+"Comida rápida, bebidas y artículos de viaje. Los artículos que no se comen solo se compran para llevar. La compra del negocio incluye este mostrador y su tienda; la gasolinera y el hotel se pagan aparte.": [
+"data/datos/comercios_historicos.json"
+],
 "Comida y bebida": [
 "juego/inventario.py",
 "juego/inventario.py",
@@ -21362,6 +21383,9 @@
 ],
 "Comida y compra que llevas: {_total} de {entero}": [
 "juego/menus_cocina.py"
+],
+"Comida y tienda de Welcome Break": [
+"data/datos/comercios_historicos.json"
 ],
 "Comidas": [
 "editor/esquema.py"
@@ -32782,8 +32806,14 @@
 "juego/familia_peligro.py",
 "data/datos/familia_peligro.json"
 ],
+"Desayuno de carretera con huevos, tostadas y alubias": [
+"data/datos/vida.json"
+],
 "Desayuno en la cama, migas en las sábanas y ninguna gana de vestirse.": [
 "data/datos/noches.json"
+],
+"Desayunos y platos para tomar en mesa, con cinco minutos de servicio, o para llevar al momento. La compra del negocio corresponde solo al restaurante.": [
+"data/datos/comercios_historicos.json"
 ],
 "Descansa, que se te ve cara de cansancio.": [
 "juego/respuestas_datos1.py"
@@ -42819,7 +42849,8 @@
 "juego/poder.py"
 ],
 "El recepcionista no admite huéspedes con la policía detrás.": [
-"juego/menus_lugares.py"
+"juego/menus_lugares.py",
+"juego/servicios_carretera.py"
 ],
 "El recibidor": [
 "editor/esquema.py"
@@ -43088,6 +43119,9 @@
 "El servicio de mesa no terminó. No se ha cobrado ni servido el pedido.": [
 "juego/comercio_local.py",
 "juego/menus_comercio_local.py"
+],
+"El servicio ha cambiado. Revisa el menú antes de confirmar.": [
+"juego/servicios_carretera.py"
 ],
 "El servicio médico aéreo está disponible en partidas locales.": [
 "juego/trabajos.py"
@@ -43400,6 +43434,9 @@
 ],
 "El surtidor está llenando el depósito.": [
 "juego/catalogo_sonidos.py"
+],
+"El surtidor y el alojamiento cobran por separado del negocio de comida. Solo se atiende a quien está presente en el servicio.": [
+"editor/esquema_carretera.py"
 ],
 "El sótano": [
 "juego/menus_imperio.py"
@@ -49278,6 +49315,7 @@
 "juego/menus_lugar.py"
 ],
 "Entras y vas de una sala a otra con las flechas izquierda y derecha. En el mostrador te atienden: vuelves a este menú, que es donde se compra o se pide. Dentro, F1 te explica dónde estás.": [
+"juego/servicios_carretera.py",
 "juego/sistemas.py"
 ],
 "Entras, coges una cesta y vas de un pasillo a otro con las flechas izquierda y derecha. Cada pasillo tiene lo suyo: Intro lo abre y echas a la cesta lo que quieras. Se paga en la caja. Lo comprado te lo llevas encima, para guardarlo y cocinarlo en una casa tuya. Dentro, F1 te explica dónde estás y C te dice qué llevas en la cesta.": [
@@ -59016,6 +59054,9 @@
 ],
 "Habitaciones con chimenea y desayuno de pueblo.": [
 "data/datos/mapas/villaseca.json"
+],
+"Habitaciones para descansar junto al área de servicio. Una noche permite dormir ocho horas y usar la ducha. El alojamiento es independiente del negocio de comida y tienda.": [
+"data/datos/mapas/san_lucero.json"
 ],
 "Habitación": [
 "editor/esquema.py"
@@ -75168,6 +75209,9 @@
 ],
 "Litros que trae la asistencia": [
 "editor/esquema.py"
+],
+"Little Chef de la carretera": [
+"data/datos/mapas/villaseca.json"
 ],
 "Llama a la policía": [
 "editor/esquema_caos.py",
@@ -97273,6 +97317,9 @@
 "Pagas ahora. Si sale, cobras la apuesta por la cuota al acabar el partido, aunque no lo veas.": [
 "juego/menus_estadio.py"
 ],
+"Pagas al comenzar y duermes ocho horas. Al terminar recuperas la salud, te duchas y quitas la sed. Una interrupción conserva el pago de la habitación y cancela la recuperación pendiente. No se admite a quien tiene a la policía detrás.": [
+"juego/servicios_carretera.py"
+],
 "Pagas al periodista": [
 "editor/esquema_honrado.py"
 ],
@@ -99322,7 +99369,8 @@
 "juego/social_foro.py"
 ],
 "Pasar la noche: {int} euros": [
-"juego/menus_lugares.py"
+"juego/menus_lugares.py",
+"juego/servicios_carretera.py"
 ],
 "Pasar la revisión y quitar las averías": [
 "data/datos/trucos.json"
@@ -110256,6 +110304,7 @@
 "juego/sistemas.py"
 ],
 "Recorrer el local por dentro": [
+"juego/servicios_carretera.py",
 "juego/sistemas.py"
 ],
 "Recorrer el local por dentro: los pasillos, con una cesta": [
@@ -111633,6 +111682,9 @@
 ],
 "Restaurante Sibarita": [
 "data/datos/ciudad.json"
+],
+"Restaurante de carretera Little Chef": [
+"data/datos/comercios_historicos.json"
 ],
 "Restaurante, pizzería o chiringuito": [
 "juego/catalogo_sonidos.py"
@@ -118079,6 +118131,9 @@
 "Servicio hecho. En la parada de taxis puedes comprar tu propio taxi y trabajar cuando quieras.": [
 "data/datos/misiones.json"
 ],
+"Servicio independiente de carretera": [
+"editor/esquema_carretera.py"
+],
 "Servicio que abarata la decisión": [
 "editor/esquema_alcaldia.py"
 ],
@@ -119826,6 +119881,9 @@
 "Sin ser agente, relación con la policía para entrar": [
 "editor/esquema_foro_banda.py"
 ],
+"Sin servicio independiente": [
+"editor/esquema_carretera.py"
+],
 "Sin señal: este micrófono no está activo en la escena actual.": [
 "juego/seguimiento_remoto.py",
 "juego/seguimiento_remoto.py"
@@ -121337,6 +121395,9 @@
 "Sopa de verduras": [
 "data/datos/vida.json"
 ],
+"Sopa, platos con guarnición y empanada para tomar en mesa, con cinco minutos de servicio, o para llevar al momento. La compra del negocio corresponde solo al comedor; el combustible se paga aparte.": [
+"data/datos/comercios_historicos.json"
+],
 "Sopla levante, fuerte y racheado.": [
 "juego/clima.py",
 "data/datos/mundo_cuenta.json"
@@ -122688,8 +122749,17 @@
 "Surcos, con el tractor": [
 "editor/esquema_trabajos_mundo.py"
 ],
+"Surtidor de carretera": [
+"editor/esquema_carretera.py"
+],
 "Surtidor de gasolina de Saltmarsh": [
 "data/mods/new_calder.json"
+],
+"Surtidor de la venta": [
+"data/datos/mapas/monteferro.json"
+],
+"Surtidor del área Welcome Break": [
+"data/datos/mapas/san_lucero.json"
 ],
 "Surtidores bajo una marquesina y una tienda pequeña. Aquí se llena el depósito.": [
 "data/datos/mapas/cala_brava.json",
@@ -126450,6 +126520,7 @@
 "juego/constructor.py"
 ],
 "Te sientas un rato. Son las {hora_txt}.": [
+"juego/servicios_carretera.py",
 "juego/sistemas.py"
 ],
 "Te sientas y esperas {minutos} minutos del mundo. Solo pagas y consumes una unidad si el servicio termina y sigues aquí. El reloj detenido o una interrupción cancelan el pedido sin cobrar.": [
@@ -134355,6 +134426,9 @@
 "juego/reconocimiento.py",
 "data/datos/golpes_oficios.json"
 ],
+"Un local de comida y compras inspirado en las áreas de servicio Welcome Break, junto a la carretera de Villaseca. Los surtidores y el alojamiento tienen entradas separadas y no forman parte de este negocio.": [
+"data/datos/mapas/san_lucero.json"
+],
 "Un local pasa a ser tuyo sin comprarlo: un manojo de llaves y la cerradura que gira.": [
 "juego/catalogo_sonidos.py"
 ],
@@ -135413,6 +135487,12 @@
 ],
 "Un superdeportivo de motor central, bajo y ancho: acelera como un avión y se pega al asfalto.": [
 "data/datos/vehiculos.json"
+],
+"Un surtidor a pocos pasos de la venta, junto a la carretera. Permite repostar un vehículo detenido con las reglas normales del combustible y no pertenece al restaurante.": [
+"data/datos/mapas/monteferro.json"
+],
+"Un surtidor junto al local de comida y tienda Welcome Break. Detén el vehículo para repostar con el precio normal del combustible. Es un servicio separado del negocio de comida.": [
+"data/datos/mapas/san_lucero.json"
 ],
 "Un surtidor rojo de manivela delante de una tienda de recambios. Gasolina, aceite y bujías.": [
 "data/mods/new_calder.json"
@@ -138822,6 +138902,9 @@
 "Una ración le quita el hambre de casi un día y le sube mucho la confianza. El pienso se compra en la protectora de animales y en las tiendas.": [
 "juego/menus_extra.py"
 ],
+"Una ración preparada de huevos, tostadas y alubias. Su precio pertenece a la economía del juego.": [
+"data/datos/vida.json"
+],
 "Una ración preparada, lista para tomar.": [
 "data/datos/vida.json"
 ],
@@ -138845,6 +138928,12 @@
 ],
 "Una receta que sabes hacer, con lo que lleva. Se cocina en la cocina de una casa tuya, en Cocinar.": [
 "juego/menus_cocina.py"
+],
+"Una recreación de Little Chef junto a la carretera de Puerto Bravo. Desayunos y platos de carretera, con servicio de mesa o pedidos para llevar. La propiedad incluye solo el restaurante.": [
+"data/datos/mapas/villaseca.json"
+],
+"Una recreación de la cafetería de carretera Happy Eater, junto a la salida costera de San Lucero. Comida y bebida en el mostrador o para llevar. La propiedad incluye solo la cafetería.": [
+"data/datos/mapas/cala_brava.json"
 ],
 "Una reja pesada que corre sobre sus rodillos, el golpe del hierro y el cerrojo: entras en la cárcel, sales o te cambian de sitio.": [
 "juego/catalogo_sonidos.py"
@@ -139130,6 +139219,9 @@
 ],
 "Una venda de seda y el resto de los sentidos. Hace falta la venda de la tienda discreta, que no se gasta.": [
 "data/datos/noches.json"
+],
+"Una venta de inspiración española junto a la carretera de Villaseca. Comidas con servicio de mesa, bebidas y pedidos para llevar. La propiedad incluye solo el restaurante; el surtidor es un servicio separado.": [
+"data/datos/mapas/monteferro.json"
 ],
 "Una ventanilla con una cola de hombres y mujeres con la gorra en la mano. Aquí se busca trabajo honrado, cuando lo hay.": [
 "data/mods/new_calder.json"
@@ -142212,6 +142304,9 @@
 "Venta cerrada": [
 "editor/esquema_locales.py"
 ],
+"Venta de la carretera": [
+"data/datos/mapas/monteferro.json"
+],
 "Ventaja de jugar en casa, por ciento": [
 "editor/esquema_estadio_universidad.py"
 ],
@@ -144302,6 +144397,9 @@
 ],
 "Wearing protective equipment and under supervision, you complete the sporting game and win prize tickets.": [
 "data/datos/infancia.json"
+],
+"Welcome Break, comida y tienda": [
+"data/datos/mapas/san_lucero.json"
 ],
 "Windows la usa para cerrar la ventana": [
 "editor/accesibilidad/revision_teclado.py"
@@ -167068,7 +167166,8 @@
 "juego/menus_extra.py",
 "juego/menus_lugar.py",
 "juego/menus_lugares.py",
-"juego/menus_vida.py"
+"juego/menus_vida.py",
+"juego/servicios_carretera.py"
 ],
 "{nombre}. Tienes {v}": [
 "juego/ocio.py"
