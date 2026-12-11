@@ -310,6 +310,8 @@ def _planear(p, q):
 
 def _entrar(p, q):
     a = q.necesidades_npc
+    if a.get("recibo_comercio") and a.get("fase") != "camino":
+        return False
     l = p.mundo.lugares.get(a.get("lugar"))
     if not l or not _abierto(p, l) or q.dist(l.x, l.y) > 2.5:
         interrumpir(p, q)

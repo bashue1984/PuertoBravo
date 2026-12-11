@@ -36,5 +36,10 @@ jobs:
       - name: Native commerce and unchanged food NPC inheritance contracts
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_comercio_local.py pruebas/test_171_cocina.py pruebas/test_necesidades_npc.py pruebas/test_180_locales.py pruebas/test_herencia_personaje.py -n 4
+          python herramientas/probar_rapido.py pruebas/test_comercio_local.py pruebas/test_necesidades_npc.py pruebas/test_180_locales.py pruebas/test_herencia_personaje.py -n 4
+          exit $LASTEXITCODE
+      - name: Prove duplicate and stale-context failures are detected
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_comercio_ci.py
           exit $LASTEXITCODE

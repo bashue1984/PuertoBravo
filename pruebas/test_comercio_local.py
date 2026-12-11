@@ -22,6 +22,7 @@ def tienda(robot):
     l = p.lug("tienda_paco")
     p.j.x, p.j.y = l.x, l.y
     p.reloj = 12 * 60
+    l.d["edificio_id"] = l.id
     p.j.dinero = 1000
     p.j.encima = []
     p.datos["comercios_historicos"] = [
@@ -110,7 +111,7 @@ def test_cambio_de_precio_exige_nueva_confirmacion(tienda, monkeypatch):
     assert comprar(p, l, c)["ok"]
 
 
-@pytest.mark.parametrize("cambio", ["menu", "lejos", "muerto", "cuerpo", "infancia", "vehiculo", "partida"])
+@pytest.mark.parametrize("cambio", ["menu", "lejos", "muerto", "cuerpo", "infancia", "vehiculo", "partida", "caida", "transicion", "local_obsoleto"])
 def test_callback_obsoleto_no_toca_dinero_ni_mercancia(tienda, cambio):
     p, l, c = tienda
     s = pedido(p, l, c)
@@ -126,6 +127,13 @@ def test_callback_obsoleto_no_toca_dinero_ni_mercancia(tienda, cambio):
         p.j.infancia.datos = dict(fase="infancia")
     elif cambio == "vehiculo":
         p.j.veh = object()
+    elif cambio == "caida":
+        p.caida = {"altura": 40}
+    elif cambio == "transicion":
+        p.transicion = 1
+    elif cambio == "local_obsoleto":
+        p._local = l
+        p.j.x += 100
     else:
         p.app.partida = object()
     antes = foto(p)
@@ -156,6 +164,8 @@ def test_permiso_que_cambia_protagonista_no_compromete(tienda):
 def test_cierre_se_revalida_al_comprar_y_canonical(tienda, monkeypatch):
     p, l, c = tienda
     padre = p.lug("bar_puerto")
+    padre.d["edificio_id"] = padre.id
+    l.d["edificio_id"] = padre.id
     p.datos["comercios_historicos"][0]["negocio"] = padre.id
     s = pedido(p, l, c)
     original = p.lugar_abierto
@@ -308,6 +318,8 @@ def test_comida_npc_pagada_se_guarda_y_termina_sin_doble_venta(tienda):
     q.hambre = 90
     assert N._planear(p, q) and N._entrar(p, q)
     coste = q.necesidades_npc["pagado"]
+    pagado = copy.deepcopy(q.necesidades_npc)
+    assert not N._entrar(p, q) and q.necesidades_npc == pagado
     cuerpo = json.loads(json.dumps(N.guardar_persona(q)))
     cuentas = json.loads(json.dumps(p.j.a_dict()))
     restaurado = Persona("civil", l.x, l.y, q.nombre)
@@ -330,7 +342,7 @@ def test_estado_antiguo_y_copia_no_comparten_ledger():
     assert d["comercio_local_datos"]["cajas"]["local"]["saldo"] == 8
 
 
-def test_heredero_conserva_caja_mundial_y_ngplus_la_reinicia(robot):
+def test_heredero_conserva_caja_mundial(robot):
     from juego import herencia_personaje as H
     p = preparar(robot)
     hijo(p)
@@ -343,8 +355,214 @@ def test_heredero_conserva_caja_mundial_y_ngplus_la_reinicia(robot):
     assert robot.p.j.comercio_local.datos == mundo
     robot.p.j.comercio_local.datos["cajas"]["local"]["saldo"] = 0
     assert p.j.comercio_local.datos == mundo
+
+
+def test_ngplus_reinicia_comercio_como_el_resto_del_mundo(robot):
+    from juego import herencia_personaje as H
     otro = preparar(robot)
-    otro.j.comercio_local.datos = copy.deepcopy(mundo)
+    otro.j.comercio_local.datos = {"cajas": {"local": {"saldo": 23, "ventas": 40, "cobrado": 17}}}
     otro.j.salud = 0
     assert H.muerte_natural(otro)
     assert robot.p is not otro and robot.p.j.comercio_local.datos == {}
+
+def test_npc_en_combate_no_compra_por_callback_directo(tienda):
+    p, l, c = tienda
+    q = _persona(p, lugar=l, dinero=100)
+    q.hambre = 90
+    assert N._planear(p, q)
+    q.hostil, q.avisado = True, True
+    antes = copy.deepcopy(c.datos)
+    r = c.comprar_npc(q, l, q.necesidades_npc["oferta"])
+    assert not r["ok"] and c.datos == antes and q.dinero == 100 and q.hambre == 90
+
+
+def test_producto_malformado_falla_antes_de_debitar(tienda, monkeypatch):
+    p, l, c = tienda
+    s = pedido(p, l, c)
+    prod = p.producto
+    monkeypatch.setattr(p, "producto", lambda pid: dict(prod(pid), caduca="mal") if pid == "sandwich" else prod(pid))
+    antes = foto(p)
+    with pytest.raises(ValueError):
+        comprar(p, l, c, s=s)
+    assert foto(p) == antes
+
+
+def test_confirmacion_revalida_fondos_y_mercancia(tienda, monkeypatch):
+    p, l, c = tienda
+    p.j.hambre = 90
+    original = p.comer_lote
+    def competir(lotes, lote, **kw):
+        p.j.dinero = 0
+        return original(lotes, lote, **kw)
+    monkeypatch.setattr(p, "comer_lote", competir)
+    assert comprar(p, l, c, modo="comer")["motivo"] == "consumo"
+    assert p.j.hambre == 90 and not p.j.encima and not c.datos and p.j.dinero == 0
+
+def test_caja_no_pisa_venta_intercalada_en_permiso(tienda):
+    p, l, c = tienda
+    p.j.propiedades.append(l.id)
+    assert comprar(p, l, c)["ok"]
+    s = pedido(p, l, c, "caja", "")
+    veces = 0
+    def intercalar():
+        nonlocal veces
+        veces += 1
+        if veces == 2:
+            d = copy.deepcopy(c.datos)
+            d["cajas"][l.id]["saldo"] += 7
+            d["cajas"][l.id]["ventas"] += 7
+            p.j.comercio_local.datos = d
+        return True
+    s.permiso = intercalar
+    dinero, saldo = p.j.dinero, c.caja(l)["saldo"]
+    assert c.cobrar(l, solicitud=s)["motivo"] == "contexto"
+    assert p.j.dinero == dinero and c.caja(l)["saldo"] == saldo + 7
+
+
+def test_vehiculo_muerto_rechaza_incluso_con_truco(tienda):
+    from juego.entidades import Vehiculo
+    p, l, c = tienda
+    v = Vehiculo(p.modelos["utilitario"], l.x, l.y)
+    p.vehiculos.append(v)
+    p._subir(v, False)
+    _poner(p, "edificios_desde_vehiculo")
+    s = pedido(p, l, c)
+    v.salud = 0
+    antes = foto(p)
+    assert not comprar(p, l, c, s=s)["ok"] and foto(p) == antes
+
+def test_compra_negocio_nativa_con_recibo_unico_y_caja_compartida(tienda):
+    p, l, c = tienda
+    l.d["precio"] = 500
+    s = pedido(p, l, c, "negocio", "")
+    assert c.oferta_negocio(l)["disponible"]
+    r = c.comprar_negocio(l, solicitud=s)
+    assert r["ok"] and r["precio"] == 500 and p.j.dinero == 500
+    assert p.j.propiedades.count(l.id) == 1 and c.es_dueno(l)
+    assert not c.oferta_negocio(l)["disponible"]
+    antes = foto(p)
+    assert c.comprar_negocio(l, solicitud=s) == r and foto(p) == antes
+    assert p.j.propiedades.count(l.id) == 1
+    assert comprar(p, l, c)["ok"]
+    recoger = pedido(p, l, c, "caja", "")
+    assert c.cobrar(l, solicitud=recoger)["ok"] and p.j.dinero == 500
+
+
+@pytest.mark.parametrize("cambio", ["precio", "fondos", "lejos", "ya_comprado"])
+def test_compra_negocio_revalida_presupuesto_y_propiedad(tienda, cambio):
+    p, l, c = tienda
+    l.d["precio"] = 500
+    s = pedido(p, l, c, "negocio", "")
+    if cambio == "precio":
+        l.d["precio"] += 1
+    elif cambio == "fondos":
+        p.j.dinero = 499
+    elif cambio == "lejos":
+        p.j.x += 50
+    else:
+        p.j.propiedades.append(l.id)
+    antes = foto(p), list(p.j.propiedades)
+    assert not c.comprar_negocio(l, solicitud=s)["ok"]
+    assert (foto(p), p.j.propiedades) == antes
+
+def test_no_duplica_menus_de_trabajo_o_propiedad_en_mostrador_gestionado(tienda):
+    from juego.menus import Menu, Opcion
+    p, l, c = tienda
+    menu = Menu(p.app, "Mostrador", [Opcion("Producto")])
+    antes = list(menu.opciones)
+    locales.opciones_lugar(p, l, menu)
+    assert menu.opciones == antes
+    otro = p.lug("tienda_centro")
+    menu = Menu(p.app, "Tienda", [Opcion("Producto")])
+    locales.opciones_lugar(p, otro, menu)
+    assert len(menu.opciones) > 1
+
+@pytest.mark.parametrize("ident", ["lyons_alimentacion", "lyons_wimpy", "lyons_comedor", "lyons_salon_te",
+                                   "freiduria_historica", "confiteria_historica"])
+def test_seis_mostradores_reales_usan_catalogo_y_lote_nativo(robot, ident):
+    p = _base(robot)
+    p.reloj = 12 * 60
+    p.j.dinero, p.j.hambre, p.j.sed = 10000, 90, 90
+    l = p.lug(ident)
+    assert l is not None
+    if p.mundo.id != l.mapa:
+        p.cambiar_mapa(l.mapa, l.x, l.y)
+    p.j.x, p.j.y = l.x, l.y
+    c = p.sis.comercio_local
+    servicio = c.servicios(l)[0]
+    modo = "llevar" if "llevar" in servicio["modos"] else "comer"
+    o = c.ofertas(l, servicio["id"], modo)[0]
+    s = pedido(p, l, c, modo, servicio["id"])
+    antes, bolsa = p.j.dinero, copy.deepcopy(p.j.encima)
+    r = c.comprar(l, servicio["id"], o["id"], modo=modo, solicitud=s)
+    assert r["ok"] and p.j.dinero == antes - o["precio"]
+    assert c.caja(l)["saldo"] == o["precio"]
+    assert next(x["disponibles"] for x in c.ofertas(l, servicio["id"], modo) if x["id"] == o["id"]) == 23
+    if modo == "llevar":
+        assert p.j.encima == bolsa + [p._lote_de(p.producto(o["id"]), 1)]
+    else:
+        assert p.j.encima == bolsa and p.j.hambre < 90
+
+
+def test_compra_real_de_lyons_una_propiedad_y_caja_para_ambas_plantas(robot):
+    p = _base(robot)
+    p.reloj, p.j.dinero = 720, 100000
+    c = p.sis.comercio_local
+    l = p.lug("lyons_wimpy")
+    p.cambiar_mapa(l.mapa, l.x, l.y)
+    s = pedido(p, l, c, "negocio", "")
+    assert c.comprar_negocio(l, solicitud=s)["ok"]
+    assert "lyons_entrada" in p.j.propiedades and l.id not in p.j.propiedades
+    total = 0
+    for ident in ("lyons_wimpy", "lyons_salon_te"):
+        l = p.lug(ident)
+        p.cambiar_mapa(l.mapa, l.x, l.y)
+        servicio = c.servicios(l)[0]
+        o = c.ofertas(l, servicio["id"], "llevar")[0]
+        s = pedido(p, l, c, "llevar", servicio["id"])
+        assert c.comprar(l, servicio["id"], o["id"], solicitud=s)["ok"]
+        total += o["precio"]
+    assert set(c.datos["cajas"]) == {"lyons_entrada"} and c.caja(l)["saldo"] == total
+    assert c.cobrar(l, solicitud=pedido(p, l, c, "caja", ""))["precio"] == total
+    assert p.j.dinero == 20000 and p.j.propiedades.count("lyons_entrada") == 1
+    assert all(x not in p.j.propiedades for x in ("lyons_alimentacion", "lyons_wimpy", "lyons_comedor", "lyons_salon_te"))
+
+
+@pytest.mark.parametrize("mapa", ["lyons_planta_baja", "lyons_planta_alta"])
+def test_cliente_nacido_por_poblar_camino_real_y_pago_una_vez(robot, mapa):
+    import random
+    from juego import trucos_robo
+    p = _base(robot)
+    p.reloj = 720
+    p.cambiar_mapa(mapa, 45, 45)
+    p.personas = []
+    estado_azar = random.getstate()
+    try:
+        random.seed(413)
+        for _ in range(40):
+            p._poblar()
+            if len(p.personas) >= 3:
+                break
+        candidatos = [q for q in p.personas if N.humano(q) and N._libre(p, q)
+                      and trucos_robo._bolsillo(p, q)["dinero"] >= 20]
+        assert candidatos, [(q.tipo, q.nombre, getattr(q, "tr_bolsillo", None)) for q in p.personas]
+        q = candidatos[0]
+        q.hambre = 90
+        dinero = q.tr_bolsillo["dinero"]
+        origen = q.x, q.y
+        jugador = p.j.dinero
+        for _ in range(1600):
+            N.persona(p, q, .1)
+            if q.necesidades_npc.get("fase") == "cuidado":
+                break
+        assert q.necesidades_npc.get("fase") == "cuidado"
+        a = q.necesidades_npc
+        assert a["oferta"].get("comercio") and (q.x, q.y) != origen
+        l = p.lug(a["lugar"])
+        assert q.dist(l.x, l.y) <= 2.5 and a["pagado"] > 0
+        assert q.tr_bolsillo["dinero"] == dinero - a["pagado"]
+        assert p.sis.comercio_local.caja(l)["saldo"] == a["pagado"] and p.j.dinero == jugador
+        N._terminar(p, q)
+        assert q.hambre < 90 and p.sis.comercio_local.caja(l)["saldo"] == a["pagado"]
+    finally:
+        random.setstate(estado_azar)

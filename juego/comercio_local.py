@@ -4,12 +4,12 @@ import math
 import uuid
 from dataclasses import dataclass
 
-from . import ciclo_vida, equipo_especial, encuentros, familia_cuidados, trucos_robo
-from . import comercio_catalogo as catalogo
+from . import ciclo_vida, equipo_especial, encuentros, familia_cuidados, trucos_robo, necesidades_npc
+from . import comercio_catalogo as catalogo, navegacion_interiores
 from .compra import AJ as COCINA
-from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
+from .suenos import regalado_a
 from .trucos_supervivencia import capacidad
 
 
@@ -32,6 +32,7 @@ def _resultado(motivo="", **campos):
         "consumo": tr("Ahora no puedes consumir ese producto. No se ha cobrado el pedido."),
         "dueno": tr("Esta caja no te pertenece."),
         "vacia": tr("La caja de ventas está vacía."),
+        "venta": tr("Este negocio no está en venta."),
     }
     return dict(ok=not motivo, motivo=motivo, precio=0, cantidad=0, texto=textos.get(motivo, ""), **campos)
 
@@ -77,17 +78,11 @@ class ComercioLocal(Subsistema):
                               for x in (l, n)))
 
     def _aqui(self, l):
-        p, j = self.p, self.j
-        if (getattr(p.app, "partida", None) is not p or not familia_cuidados.local(p)
-                or l is None or p.mundo.lugares.get(l.id) is not l or p.lug(l.id) is not l
-                or infancia_activa(p) or equipo_especial.incapacitado(p, j)
-                or j.salud <= 0 or not self._abierto(l)):
+        p = self.p
+        if not navegacion_interiores.presente(p, l) or not self._abierto(l):
             return False
-        if j.veh is not None and not p.truco("edificios_desde_vehiculo"):
-            return False
-        c = ciclo_vida.cuerpo(p)
-        return (not c.get("muerto") and not c.get("desaparecido") and ciclo_vida.edad(p) >= 18
-                and not j.ciclo_vida.get("muerte_pendiente") and familia_cuidados._aqui(p, l))
+        ciclo_vida.cuerpo(p)
+        return ciclo_vida.edad(p) >= 18
 
     def _contexto(self, l, s):
         p = self.p
@@ -106,6 +101,11 @@ class ComercioLocal(Subsistema):
             if servicio_id or not self.es_dueno(l):
                 return None
             precios = {}
+        elif modo == "negocio":
+            oferta = self.oferta_negocio(l)
+            if servicio_id or not oferta["disponible"]:
+                return None
+            precios = {oferta["id"]: oferta["precio"]}
         else:
             precios = {o["id"]: o["precio"] for o in self.ofertas(l, servicio_id, modo)}
             if not precios:
@@ -206,7 +206,8 @@ class ComercioLocal(Subsistema):
         total = o["precio"] * cantidad
         if not _finito(self.j.dinero) or self.j.dinero < total:
             return _resultado("dinero")
-        lote = self.p._lote_de(self.p.producto(item_id), cantidad)
+        producto = copy.deepcopy(self.p.producto(item_id))
+        lote = self.p._lote_de(producto, cantidad)
         previa_bolsa = copy.deepcopy(self.j.encima)
         bolsa = copy.deepcopy(previa_bolsa)
         if modo == "llevar":
@@ -222,6 +223,7 @@ class ComercioLocal(Subsistema):
         def confirmar():
             if (not self._contexto(l, s) or self.datos is not anterior or self.j.dinero != dinero
                     or self._servicio(l, servicio_id, modo) != servicio
+                    or self.p.producto(item_id) != producto
                     or self.j.encima != previa_bolsa
                     or self.p.precio_producto(l, self.p.producto(item_id)) != o["precio"]
                     or self._almacen(servicio)["stock"].get(item_id, 0) != o["disponibles"]):
@@ -244,6 +246,48 @@ class ComercioLocal(Subsistema):
         self.p.son("caja")
         return copy.deepcopy(r)
 
+    def oferta_negocio(self, l):
+        n = self.negocio(l)
+        precio = n.get("precio", 0) if n is not None else 0
+        dueno = self.es_dueno(l)
+        return dict(id=n.id if n else "", nombre=n.nombre if n else "", precio=precio, dueno=dueno,
+                    disponible=bool(n and _entero(precio, 1) and not dueno and not regalado_a(self.p, n)))
+
+    def comprar_negocio(self, l, permiso=None, solicitud=None):
+        s = solicitud
+        if not self._contexto(l, s) or s.modo != "negocio" or (permiso is not None and permiso is not s.permiso):
+            return _resultado("contexto")
+        n = self.negocio(l)
+        firma = [s.cuerpo, n.id, "negocio"]
+        previo = self._repetido(s.ident, firma)
+        if previo is not None:
+            return previo
+        oferta = self.oferta_negocio(l)
+        if not oferta["disponible"]:
+            return _resultado("venta")
+        total = oferta["precio"]
+        if s.precios.get(n.id) != total:
+            return _resultado("precio_cambiado")
+        dinero, anterior = self.j.dinero, self.datos
+        propiedades = list(self.j.propiedades)
+        if not _finito(dinero) or dinero < total:
+            return _resultado("dinero")
+        d = copy.deepcopy(anterior)
+        r = _resultado()
+        r.update(precio=total, cantidad=1, recibo=s.ident,
+                 texto=tr("Compras {nombre} por {precio} euros. Sus ventas reales quedan en la caja.").format(
+                     nombre=n.nombre, precio=total))
+        d.setdefault("recibos", {})[s.ident] = dict(firma=firma, resultado=r)
+        if (not self._contexto(l, s) or self.negocio(l) is not n or self.oferta_negocio(l) != oferta
+                or self.datos is not anterior or self.j.dinero != dinero or self.j.propiedades != propiedades):
+            return _resultado("contexto")
+        self.j.dinero = dinero - total
+        self.j.propiedades.append(n.id)
+        self.j.comercio_local.datos = d
+        s.datos = d
+        self.p.son("mision_ok")
+        return copy.deepcopy(r)
+
     def cobrar(self, l, permiso=None, solicitud=None):
         s = solicitud
         if not self._contexto(l, s) or s.modo != "caja" or (permiso is not None and permiso is not s.permiso):
@@ -255,7 +299,9 @@ class ComercioLocal(Subsistema):
         previo = self._repetido(s.ident, firma)
         if previo is not None:
             return previo
+        anterior, dinero = self.datos, self.j.dinero
         caja = self.caja(l)
+        caja_previa = copy.deepcopy(caja)
         total = caja["saldo"]
         if not total:
             return _resultado("vacia")
@@ -267,7 +313,8 @@ class ComercioLocal(Subsistema):
         r.update(precio=total, cantidad=1, recibo=s.ident,
                  texto=tr("Recoges {precio} euros de ventas reales.").format(precio=total))
         d.setdefault("recibos", {})[s.ident] = dict(firma=firma, resultado=r)
-        if not self._contexto(l, s) or not self.es_dueno(l):
+        if (not self._contexto(l, s) or not self.es_dueno(l) or self.datos is not anterior
+                or self.caja(l) != caja_previa or self.j.dinero != dinero):
             return _resultado("contexto")
         self.j.dinero += total
         self.j.comercio_local.datos = d
@@ -292,7 +339,8 @@ class ComercioLocal(Subsistema):
         p = self.p
         a = getattr(q, "necesidades_npc", {})
         if (not familia_cuidados.local(p) or getattr(p.app, "partida", None) is not p
-                or q not in p.personas or q.salud <= 0 or getattr(q, "muerto", False)
+                or q not in p.personas or not necesidades_npc.humano(q) or not necesidades_npc._libre(p, q)
+                or q.salud <= 0 or getattr(q, "muerto", False)
                 or getattr(q, "desaparecido", False) or equipo_especial.incapacitado(p, q)
                 or any(getattr(q, k, None) is not None for k in ("po_id", "pe_id", "id_red"))
                 or p.mundo.lugares.get(l.id) is not l or not self._abierto(l)

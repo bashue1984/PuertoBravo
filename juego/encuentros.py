@@ -183,7 +183,7 @@ def _en_franja(hora, abre, cierra):
 # ====================================================================== los locales
 def horario_local(p, l):
     """(abre, cierra, días de cierre) de este local, con su vaivén propio de una hora arriba o abajo; None si abre siempre."""
-    h = HORARIOS.get(l.tipo)
+    h = HORARIOS.get(l.get("horario_tipo") or l.tipo)
     if h is None:
         return None
     rng = random.Random(f"{getattr(p.j, 'semilla', 0)}-horario-{l.id}")

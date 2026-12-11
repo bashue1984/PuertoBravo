@@ -1282,7 +1282,7 @@ def menu_presionar(p, l):
 
 def opciones_lugar(p, l, menu):
     """Lo que añade esto al menú de un lugar: trabajar de dependiente y, si se puede tomar, tomarlo o llevarlo."""
-    if not isinstance(menu, Menu) or menu is p:
+    if gestionado(p, l) or not isinstance(menu, Menu) or menu is p:
         return
     j = p.j
     from . import sucesion_laboral
