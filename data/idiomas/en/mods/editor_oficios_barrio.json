@@ -19,6 +19,23 @@
     "Las existencias iniciales se crean una vez. Los objetos comprados conservan su procedencia.": "Initial stock is created once. Purchased objects retain their provenance.",
     "Traperos": "Rag-and-bone collectors",
     "Trapero del Polígono Hierro": "Polígono Hierro rag-and-bone collector",
-    "Un puesto de objetos usados y componentes para vehículos. Compra y vende lo que hay en el mostrador, con existencias y caja limitadas.": "A stall for used goods and vehicle components. Buy and sell available goods, with limited stock and cash."
+    "Un puesto de objetos usados y componentes para vehículos. Compra y vende lo que hay en el mostrador, con existencias y caja limitadas.": "A stall for used goods and vehicle components. Buy and sell available goods, with limited stock and cash.",
+    "Cliente del reparto de leche": "Milk-round customer",
+    "Vivienda de entrega": "Delivery home",
+    "Una vivienda de esta localidad. Cada una aparece una sola vez en la ronda.": "A home in this town. Each home appears once in the round.",
+    "Saldo inicial del hogar": "Household's initial balance",
+    "El hogar paga de este saldo guardado. Cambiar de día no crea dinero nuevo.": "The household pays from this saved balance. A new day does not create money.",
+    "Unidades del pedido": "Units in the order",
+    "Reparto de leche": "Milk delivery",
+    "Mostrador de recogida y cobro": "Collection and wage counter",
+    "Producto del reparto": "Delivery product",
+    "Leche del catálogo normal: conserva sus unidades, capacidad y caducidad.": "Milk from the normal catalog, retaining its quantities, capacity and expiry.",
+    "Existencias iniciales del depósito": "Depot's initial stock",
+    "Se crean una vez. Cada ronda compra y retira su carga real; no se repone al cambiar de fecha.": "Created once. Each round buys and removes its real cargo; changing the date does not replenish it.",
+    "Fondos iniciales del depósito": "Depot's initial funds",
+    "Salario por ronda completada": "Wage per completed round",
+    "Se reserva al aceptar y se cobra una vez, al regresar con todos los pedidos entregados. Cancelar devuelve la reserva al depósito.": "Reserved when accepting and paid once on returning after every delivery. Cancelling returns the reserve to the depot.",
+    "Los cuatro hogares de la ronda": "The round's four households",
+    "Cuatro viviendas distintas. Cada entrega retira la leche real y cobra al hogar una sola vez.": "Four different homes. Each delivery removes real milk and charges the household once."
   }
 }
