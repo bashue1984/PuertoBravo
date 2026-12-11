@@ -117,6 +117,97 @@
       ],
       "existencias": 24,
       "reposicion": 24
+    },
+    {
+      "id": "vs_little_chef",
+      "lugar": "vs_little_chef",
+      "negocio": "vs_little_chef",
+      "nombre": "Restaurante de carretera Little Chef",
+      "ayuda": "Desayunos y platos para tomar en mesa, con cinco minutos de servicio, o para llevar al momento. La compra del negocio corresponde solo al restaurante.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "carretera_desayuno",
+        "hist_plato_comedor",
+        "hist_te_caliente",
+        "cafe_lata",
+        "zumo",
+        "agua_botella"
+      ],
+      "existencias": 24,
+      "reposicion": 24,
+      "estilo": "mesa",
+      "minutos": 5
+    },
+    {
+      "id": "cb_happy_eater",
+      "lugar": "cb_happy_eater",
+      "negocio": "cb_happy_eater",
+      "nombre": "Cafetería de carretera Happy Eater",
+      "ayuda": "Bocadillos, ensaladas, pasteles y bebidas en el mostrador, para tomar aquí o llevar. La compra del negocio corresponde solo a la cafetería.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "sandwich",
+        "empanada",
+        "ensalada_envasada",
+        "hist_tarta",
+        "hist_batido_chocolate",
+        "cafe_lata",
+        "zumo"
+      ],
+      "existencias": 24,
+      "reposicion": 24
+    },
+    {
+      "id": "sl_welcome_break",
+      "lugar": "sl_welcome_break",
+      "negocio": "sl_welcome_break",
+      "nombre": "Comida y tienda de Welcome Break",
+      "ayuda": "Comida rápida, bebidas y artículos de viaje. Los artículos que no se comen solo se compran para llevar. La compra del negocio incluye este mostrador y su tienda; la gasolinera y el hotel se pagan aparte.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "sandwich",
+        "ensalada_envasada",
+        "patatas_fritas",
+        "chocolatina",
+        "agua_grande",
+        "refresco_lata",
+        "toallitas",
+        "desodorante"
+      ],
+      "existencias": 24,
+      "reposicion": 24
+    },
+    {
+      "id": "mf_venta_carretera",
+      "lugar": "mf_venta_carretera",
+      "negocio": "mf_venta_carretera",
+      "nombre": "Comedor de la venta de carretera",
+      "ayuda": "Sopa, platos con guarnición y empanada para tomar en mesa, con cinco minutos de servicio, o para llevar al momento. La compra del negocio corresponde solo al comedor; el combustible se paga aparte.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "hist_sopa",
+        "hist_plato_comedor",
+        "empanada",
+        "pan",
+        "hist_te_caliente",
+        "agua_botella"
+      ],
+      "existencias": 24,
+      "reposicion": 24,
+      "estilo": "mesa",
+      "minutos": 5
     }
   ]
 }
