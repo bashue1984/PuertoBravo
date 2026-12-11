@@ -252,7 +252,12 @@ def test_datos_servicios_hacen_ida_y_vuelta_sin_claves_ocultas():
     servicios = json.loads((RAIZ / "data/datos/comercios_historicos.json").read_text(encoding="utf-8"))["comercios_historicos"]
     productos = json.loads((RAIZ / "data/datos/vida.json").read_text(encoding="utf-8"))["productos"]
     ids = {p["id"] for p in productos}
-    assert len(servicios) == 6 and len({s["id"] for s in servicios}) == 6
+    assert [s["id"] for s in servicios[:6]] == [
+        "lyons_alimentacion", "lyons_wimpy", "lyons_comedor", "lyons_salon_te",
+        "freiduria_historica", "confiteria_historica"]
+    assert [s["id"] for s in servicios[6:]] == [
+        "vs_little_chef", "cb_happy_eater", "sl_welcome_break", "mf_venta_carretera"]
+    assert len({s["id"] for s in servicios}) == len(servicios)
     for s in servicios:
         editable = modelo.desempaquetar("comercio_historico", s)
         assert "_extra" not in editable

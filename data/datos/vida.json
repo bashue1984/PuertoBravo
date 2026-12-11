@@ -1204,7 +1204,8 @@
     {"id": "hist_caramelos_pera", "nombre": "Bolsa de caramelos de pera", "pasillo": "preparados", "precio": 2, "sitio": "despensa", "caduca": 30, "hambre": 10, "salud": 3, "animo": 1, "desc": "Una bolsa individual de caramelos duros de pera."},
     {"id": "hist_ruibarbo_nata", "nombre": "Bolsa de caramelos de ruibarbo y nata", "pasillo": "preparados", "precio": 2, "sitio": "despensa", "caduca": 30, "hambre": 10, "salud": 3, "animo": 1, "desc": "Una bolsa individual de caramelos de ruibarbo y nata."},
     {"id": "hist_bonbons", "nombre": "Bolsa de bonbons", "pasillo": "preparados", "precio": 3, "sitio": "despensa", "caduca": 30, "hambre": 12, "salud": 3, "animo": 1, "desc": "Una bolsa individual de caramelos blandos recubiertos de azúcar."},
-    {"id": "hist_toffee", "nombre": "Bolsa de toffee crujiente", "pasillo": "preparados", "precio": 3, "sitio": "despensa", "caduca": 30, "hambre": 12, "salud": 3, "animo": 1, "desc": "Una bolsa individual de toffee de textura crujiente."}
+    {"id": "hist_toffee", "nombre": "Bolsa de toffee crujiente", "pasillo": "preparados", "precio": 3, "sitio": "despensa", "caduca": 30, "hambre": 12, "salud": 3, "animo": 1, "desc": "Una bolsa individual de toffee de textura crujiente."},
+    {"id": "carretera_desayuno", "nombre": "Desayuno de carretera con huevos, tostadas y alubias", "pasillo": "preparados", "precio": 8, "sitio": "nevera", "caduca": 1, "hambre": 55, "salud": 20, "animo": 1, "desc": "Una ración preparada de huevos, tostadas y alubias. Su precio pertenece a la economía del juego."}
   ],
   "tipos_tienda": [
     {"id": "supermercado", "nombre": "Supermercado", "pasillos": ["fruteria", "carniceria", "pescaderia", "lacteos", "panaderia", "despensa", "bebidas", "preparados", "drogueria"], "palabras": ["súper", "super", "hipermercado"], "recargo": 100},
