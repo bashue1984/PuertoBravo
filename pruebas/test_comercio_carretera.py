@@ -229,6 +229,19 @@ def test_tienda_welcome_break_articulos_no_comestibles_solo_para_llevar(robot):
     c = p.sis.comercio_local
     assert {"toallitas", "desodorante"} <= {o["id"] for o in c.ofertas(l, l.id, "llevar")}
     assert not {"toallitas", "desodorante"} & {o["id"] for o in c.ofertas(l, l.id, "comer")}
+    p.j.suciedad = 80
+    permiso = lambda: p.app.pila[-1] is p
+    pedido = c.solicitud(l, l.id, "comer", permiso)
+    assert pedido is not None
+    antes = _cuentas(p), p.j.suciedad
+    resultado = c.comprar(l, l.id, "toallitas", modo="comer", solicitud=pedido)
+    assert not resultado["ok"]
+    assert (_cuentas(p), p.j.suciedad) == antes
+    menus_lugar.lugar(p, l)
+    elegir(robot, "Comer aquí")
+    opciones = [o.texto for o in p.app.pila[-1].opciones]
+    assert not any(p.producto(ident)["nombre"] in texto
+                   for ident in ("toallitas", "desodorante") for texto in opciones)
 
 
 def test_propiedad_y_caja_guardadas_no_incluyen_gasolinera_ni_hotel(robot):
