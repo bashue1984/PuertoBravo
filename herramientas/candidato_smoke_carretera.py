@@ -48,7 +48,7 @@ def _adulto(app, pygame):
     for clave, valor in dict(horarios="apagado", vida_realista=True, combustible=True,
                              permitir_trucos=False, viajes_trayecto=False, sin_policia=True,
                              sucesos=False, patrullas_calle=False, ambulancias=False,
-                             charla_peatones="nada", piloto_gps=False).items():
+                             charla_peatones="nada", piloto_gps=False, movimiento="giro").items():
         p.cfg[clave] = valor
     C.cuerpo(p).update(edad_dias=25 * C.ANIO, limite_dias=150 * C.ANIO)
     p.j.dinero = 10000
@@ -110,24 +110,31 @@ def ejecutar(app, pygame, recibo, comprobar, elegir):
     salida = _ruta(p, pygame, elegir, "salida_norte")
     llegada = p.lugares["vs_salida_sur"]
     negocio = p.lugares["vs_little_chef"]
-    llego = (app.pila[-1] is p and p.mundo.id == negocio.mapa
-             and p.pos() == (llegada.x, llegada.y)
-             and math.isclose(p.dia * 1440 + p.reloj, inicio + salida.get("horas") * 60))
+    criterios = {
+        "menu": app.pila[-1] is p,
+        "mapa": p.mundo.id == negocio.mapa,
+        "llegada": p.pos() == (llegada.x, llegada.y),
+        "reloj": math.isclose(p.dia * 1440 + p.reloj, inicio + salida.get("horas") * 60),
+    }
+    llegada_xy = p.pos()
     p.personas = []
     p.t_poblar = 1e9
     distancia = math.hypot(p.j.x - negocio.x, p.j.y - negocio.y)
-    app.inyectar(pygame.K_LEFT, soltar=False)
+    p.j.rumbo = 270.0
+    app.inyectar(pygame.K_UP, soltar=False)
     try:
         for _ in range(160):
             if math.hypot(p.j.x - negocio.x, p.j.y - negocio.y) <= 5:
                 break
             app.paso(.1)
     finally:
-        app.teclas.discard(pygame.K_LEFT)
-    comprobar(recibo, "roadside_native_arrival",
-              llego and p.j.veh is None and p.mundo.transitable(*p.pos())
-              and math.hypot(p.j.x - negocio.x, p.j.y - negocio.y) <= 5 < distancia
-              and recibo["checks"] == previas)
+        app.teclas.discard(pygame.K_UP)
+    criterios.update(a_pie=p.j.veh is None, transitable=p.mundo.transitable(*p.pos()),
+                     andando=math.hypot(p.j.x - negocio.x, p.j.y - negocio.y) <= 5 < distancia,
+                     recibos_previos=recibo["checks"] == previas)
+    comprobar(recibo, "roadside_native_arrival", all(criterios.values()), criteria=criterios,
+              arrival=list(llegada_xy), position=list(p.pos()), target=[negocio.x, negocio.y],
+              movement=p.cfg["movimiento"])
 
     l, menu, oferta = _pedido(p, pygame, elegir, "vs_little_chef", "carretera_desayuno", "comer")
     antes = _estado(p)
