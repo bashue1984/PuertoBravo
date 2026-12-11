@@ -53,3 +53,47 @@ Data belongs in JSON with editor schemas. Existing relevant schemas are `editor/
 Extend relevant native tests: `test_menus_locales.py`, `test_180_locales.py`, `test_necesidades_npc.py`, `test_transporte.py`, childhood integration and senior-care tests, plus architecture, schema round-trip and translation checks. No new gameplay tests were executed for this planning document.
 
 Exact historical menus, prices and layouts remain research tasks if presented as authentic. Labelled recreations may use stated game prices initially. Keep historical-price research separate from modern vehicle-conversion values. “Happy Eater” remains a provisional interpretation, not a confirmed correction.
+
+## First city-life batch: Alameda and the civic centre
+
+**Unimplemented design; publication first.** This narrower batch follows the sequence above. The read-only design checked source `cc1d0bb8fe8fd69169ad3c953a46fcc5713bee02`; recheck hooks against the implementation base after release.
+
+| Place and activity | Access and proposed behaviour |
+|---|---|
+| Alameda pond (`parque`): quiet park time | Adults 18+; free, 30 world minutes, existing +5 mood once per date. Preserve activity ID `parque_mayores`. |
+| Civic centre (`centro_civico`): conversation | Adults 18+; free, 60 minutes, existing +8 mood once per date. Preserve `tertulia_mayores`. |
+| Civic centre: refreshments | Attach the existing `cafeteria` card and a guarded food submenu. Reuse native purchases and NPC meals. |
+| Guided Alameda outing | Keep existing `parque`: ages 1–17, 120 minutes, resistance +2. Name the park explicitly. |
+| Guided playground at Alameda | Ages 3–11; free family outing, 60 minutes, resistance +2 through the existing `ejercicio` daily group. |
+| Guided youth memory club at the civic centre | Ages 12–17; free supervised session, 60 minutes, marksmanship +2 and two tickets through `premio_juegos`. Reuse the existing colour-sequence challenge. |
+
+Playground and park deliberately share the exercise allowance; youth club, arcade and other prize games deliberately share their current prize allowance. Wrong answers remain practice without consuming it. These are guided childhood sessions, not new unrestricted map access. Preserve suspended outings, guardian succession, pending advances and the adulthood transition. An optional existing-venue reference in childhood data lets the civic session honour native opening rules and reject a visit that cannot finish before closing; do not silently add waiting time.
+
+The café card already contains coffee (€2), tea (€2), energy drink (€3), coffee with milk and toast (€4), croissant (€2), mixed sandwich (€4) and orange juice (€3). Keep its existing hunger, thirst, health, caffeine and market-price effects. Native player meals add no separate elapsed-time charge; NPC meals retain their native timing and wallet. The Alameda kiosk keeps its ice cream, ice lolly, ham sandwich and soft drink. Guided children retain family-care meals; this batch does not add child spending or adult café navigation.
+
+### Eligibility, time and saved state
+
+- Add public-activity eligibility separately from senior-care eligibility. Public park/conversation participation starts at 18 after the adult transition; residence and the free senior meal remain 65+. An optional activity `edad_min` defaults to 65 for existing data. Menu labels and F1 help must describe public access accurately.
+- Reuse `j.cuidados_mayores.datos["actividades"]`, with the same stable IDs through old and new menu aliases. Park and conversation keep distinct receipts. Do not create a second daily journal or collide unrelated activity keys.
+- Public rewards require completed native elapsed time and retain the existing latest-start/end-date receipt. Frozen time grants nothing; Groundhog Day or date rollback cannot reset benefits. Interrupted time is not refunded, but incomplete actions earn no completion benefit. Preserve childhood's existing explicit time-advancement contract.
+- Validate the current player, body ID, place, local session, living/capable state and absence of a vehicle. Closed or covered callbacks do nothing. Recheck after elapsed time before effects or speech. New food callbacks also validate their own submenu and owner.
+- Save/load retains receipts. Protagonist replacement cannot inherit another body's pending action. NPC food uses NPC money and needs; do not invent finite stock or new owner income. Existing sounds suffice, including with music disabled.
+
+Existing chess/ludo access stays unchanged in this small batch; broadening native board-game sessions needs a separate callback/settlement review. Pools, mobility services and every heritage/delivery proposal remain later work.
+
+### Two-agent ownership and verification
+
+**Agent A: public activity runtime and menus.** Own `juego/cuidados_mayores.py`, `juego/menus_cuidados_mayores.py`, `juego/menus_lugar.py`, `data/datos/cuidados_mayores.json`, `editor/esquema_cuidados_mayores.py`, the English `cuidados_mayores.json` fragment, and senior/menu tests. Keep residence eligibility unchanged while adding the public path and guarding civic food callbacks.
+
+**Agent B: guided outings and venue data.** Own `data/datos/ciudad.json`, `data/datos/infancia.json`, `juego/infancia.py`, `juego/menus_infancia.py`, `editor/esquema_infancia.py`, childhood English fragments and tests. Add the café binding, guided activities, venue checks and explicit youth-memory challenge dispatch. Leave `menus_lugar.py` to A. Coordinate final English-primary manuals, editor guides and language-parity updates after integration; no new state class, loader section or subsystem is needed.
+
+Acceptance must exercise real menus and native time/purchases:
+
+- Ages 17/18/64/65 separate public activities, childhood transition, residence and free senior meals; playground/youth-club boundaries also cover 2/3/11/12/17/18.
+- Existing saved receipts, old aliases, independent activities, midnight, Groundhog Day and rollback never duplicate benefits.
+- Frozen time, interrupted actions, departure, natural death and protagonist replacement grant no completion reward. Separate added mood from ordinary elapsed-time mood changes.
+- Café payments/effects occur once; insufficient funds and stale callbacks change nothing. A real NPC travels to the café and changes only its own wallet/needs.
+- Childhood opening hours, suspended outings, wrong-answer practice, shared limits, save/load, guardian death and interruption at adulthood preserve existing protections.
+- Academy courses and fountain access survive refresh without duplicate entries. Keyboard/F1 coverage, editor round-trip and native strict English extraction/fusion pass.
+
+Extend `pruebas/test_cuidados_mayores.py`, `test_menus_locales.py`, `test_necesidades_npc.py`, `test_infancia_estado.py` and `test_infancia_actividades.py`, plus focused integration tests where needed. This design record adds no executed-test or installation claim.
