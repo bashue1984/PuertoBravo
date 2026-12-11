@@ -166,17 +166,23 @@ def ejecutar(app, pygame, recibo, comprobar, elegir):
         p.eventos.dejar("tiempo", observar)
     ultimo = observados[-1] if observados else (0, -1, -1, -1, -1, [], {})
     esperados = max(0, ultimo[1] - 30), max(0, ultimo[2] - 10), min(p.j.salud_max, ultimo[3] + 8)
-    comprobar(recibo, "heritage_table_service_native_purchase",
-              bool(observados) and math.isclose(sum(x[0] for x in observados), 5, abs_tol=1e-7)
-              and all((x[4], x[5], x[6]) == antes[:3] for x in observados)
-              and p.j.dinero == antes[0] - oferta["precio"] and p.j.encima == antes[1]
-              and all(math.isclose(a, b, abs_tol=1e-7)
-                      for a, b in zip((p.j.hambre, p.j.sed, p.j.salud), esperados))
-              and p.dia == antes[3] and math.isclose(p.reloj, antes[4] + 5, abs_tol=1e-7)
-              and p.sis.comercio_local.caja(l)["saldo"] == caja["saldo"] + oferta["precio"]
-              and _oferta(p, l, "hist_sopa", "comer")["disponibles"] == oferta["disponibles"] - 1
-              and len(p.sis.comercio_local.datos["recibos"]) == len(antes[2]["recibos"]) + 1
-              and p.eventos.oyentes("tiempo") == oyentes)
+    criterios = {
+        "minutos": bool(observados) and math.isclose(sum(x[0] for x in observados), 5, abs_tol=1e-7),
+        "sin_pago_anticipado": all((x[4], x[5], x[6]) == antes[:3] for x in observados),
+        "pago": p.j.dinero == antes[0] - oferta["precio"],
+        "bolsa": p.j.encima == antes[1],
+        "efectos": all(math.isclose(a, b, abs_tol=1e-7)
+                       for a, b in zip((p.j.hambre, p.j.sed, p.j.salud), esperados)),
+        "reloj": p.dia == antes[3] and math.isclose(p.reloj, antes[4] + 5, abs_tol=1e-7),
+        "caja": p.sis.comercio_local.caja(l)["saldo"] == caja["saldo"] + oferta["precio"],
+        "stock": _oferta(p, l, "hist_sopa", "comer")["disponibles"] == oferta["disponibles"] - 1,
+        "recibo": len(p.sis.comercio_local.datos.get("recibos", {}))
+                   == len(antes[2].get("recibos", {})) + 1,
+        "oyentes": p.eventos.oyentes("tiempo") == oyentes,
+    }
+    comprobar(recibo, "heritage_table_service_native_purchase", all(criterios.values()),
+              criteria=criterios, minutes=sum(x[0] for x in observados),
+              needs=[p.j.hambre, p.j.sed, p.j.salud], expected_needs=list(esperados))
     servido = _estado(p)
     accion()
     comprobar(recibo, "heritage_table_service_replay", _estado(p) == servido)

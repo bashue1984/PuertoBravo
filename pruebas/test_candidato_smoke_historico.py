@@ -9,7 +9,10 @@ from herramientas import candidato_smoke_historico as H
 def test_sondas_historicas_recorrer_comprar_guardar_servir_y_salir(robot):
     recibo = {"checks": []}
     S.adulto(robot.app, pygame, recibo)
-    H.ejecutar(robot.app, pygame, recibo, S.comprobar, S.elegir)
+    try:
+        H.ejecutar(robot.app, pygame, recibo, S.comprobar, S.elegir)
+    finally:
+        print(recibo)
     historicas = [c for c in recibo["checks"] if c["name"].startswith("heritage_")]
     assert tuple(c["name"] for c in historicas) == H.COMPROBACIONES
     assert len(historicas) == 10 and all(c["passed"] for c in recibo["checks"])
@@ -38,4 +41,5 @@ def test_sondas_detectan_fallos_reales_en_recorrido_compra_y_reloj(robot, monkey
         monkeypatch.setattr(ComercioLocal, "esperar", lambda *args, **kwargs: True)
     with pytest.raises(RuntimeError, match=nombre):
         H.ejecutar(robot.app, pygame, recibo, S.comprobar, S.elegir)
-    assert recibo["checks"][-1] == {"name": nombre, "passed": False}
+    assert recibo["checks"][-1]["name"] == nombre
+    assert recibo["checks"][-1]["passed"] is False
