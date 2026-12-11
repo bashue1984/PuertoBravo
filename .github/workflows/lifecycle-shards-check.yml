@@ -1,0 +1,99 @@
+name: Isolated lifecycle shard validation
+on:
+  push:
+    branches: [work/lifecycle-ci-shards]
+permissions:
+  contents: read
+env:
+  PUERTOBRAVO_IDIOMA: es
+  PUERTOBRAVO_SIN_PAUSA: "1"
+  SDL_VIDEODRIVER: dummy
+  SDL_AUDIODRIVER: dummy
+  PYTHONUTF8: "1"
+  PYTHONUNBUFFERED: "1"
+jobs:
+  runner:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          python -m pip install -r requirements-dev.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m ruff check --select E9,F63,F7,F82 herramientas/probar_rapido.py herramientas/trozos_ciclo.py pruebas/test_trozos_ciclo.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --junitxml=evidence/architecture.xml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_lanzador_pruebas.py pruebas/test_trozos_ciclo.py -q --junitxml=evidence/runner.xml 2>&1 | Tee-Object -FilePath evidence/runner.log
+          exit $LASTEXITCODE
+      - name: Verify duplicate execution receipt is detected
+        shell: python
+        run: |
+          import subprocess, sys
+          from pathlib import Path
+          path = Path("herramientas/probar_rapido.py")
+          original = path.read_bytes()
+          try:
+              text = original.decode("utf-8")
+              before = "        TC.comprobar_resultado(plan, indice, recibo, res, completo)"
+              assert text.count(before) == 1
+              path.write_text(text.replace(before, "        pass"), encoding="utf-8")
+              result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_trozos_ciclo.py",
+                                       "-q", "-k", "resultados_ausentes_o_duplicados and recibo_duplicado"],
+                                      text=True, encoding="utf-8", errors="replace", capture_output=True)
+              output = result.stdout + result.stderr
+              print(output)
+              Path("evidence/negative-control.log").write_text(output, encoding="utf-8")
+              assert result.returncode == 1 and "1 failed" in output
+          finally:
+              path.write_bytes(original)
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lifecycle-runner-${{ github.sha }}
+          path: evidence/
+          retention-days: 5
+  gameplay:
+    needs: runner
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          python -m pip install -r requirements-dev.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path pruebas/duraciones.json) { throw "Cold timing evidence requires an empty cache" }
+          python herramientas/probar_rapido.py pruebas/test_infancia_integracion.py pruebas/test_menus_contexto.py pruebas/test_ciclo_vida.py pruebas/test_familia_cuidados.py pruebas/test_personajes_propios_menu.py pruebas/test_reloj_subsistemas.py pruebas/test_combate_sin_armas.py pruebas/test_cuidados_mayores.py pruebas/test_infancia_pertenencias_integracion.py --fragmentar-ciclo -n 4 -- -m "not unit or slow" 2>&1 | Tee-Object -FilePath evidence/gameplay.log
+          exit $LASTEXITCODE
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lifecycle-gameplay-${{ github.sha }}
+          path: |
+            evidence/
+            pruebas/duraciones.json
+          retention-days: 5

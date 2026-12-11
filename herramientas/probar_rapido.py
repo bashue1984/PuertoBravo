@@ -6,7 +6,7 @@
     .venv\\Scripts\\python.exe herramientas\\probar_rapido.py -n 8                    con 8 procesos (de serie, los núcleos menos dos)
     .venv\\Scripts\\python.exe herramientas\\probar_rapido.py -- -x --tb=long         lo que va tras «--» se pasa tal cual a cada pytest
 
-Cómo reparte: cada archivo de prueba va a un proceso; los que tardan mucho se parten en trozos seguidos para que ninguno se quede
+Con --fragmentar-ciclo se recoge primero la selección de test_ciclo_vida.py y se reparte por nodos explícitos, también con\n«-- -m expresión». Los tres casos de año completo empiezan separados incluso sin duraciones. Otros argumentos adicionales\nconservan el archivo sin partir; los demás archivos mantienen el reparto normal. No se acortan simulaciones.\n\nCómo reparte: cada archivo de prueba va a un proceso; los que tardan mucho se parten en trozos seguidos para que ninguno se quede
 solo al final. Empiezan primero los más largos. Lo que tarda cada prueba se apunta en pruebas/duraciones.json tras cada pasada,
 para repartir mejor la siguiente; un archivo nuevo, sin dato, va con una estimación.
 
@@ -18,6 +18,7 @@ código distinto de cero sin ninguna prueba fallida (se cae el intérprete al ce
 fallo, con su salida. Al final se nombran las pruebas omitidas, con su motivo, para que ninguna se salte sin que se vea.
 """
 import argparse
+from collections import Counter
 import json
 import math
 import os
@@ -31,6 +32,9 @@ import time
 import xml.etree.ElementTree as ET
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+from herramientas import trozos_ciclo as TC
+
 PRUEBAS = os.path.join(RAIZ, "pruebas")
 DURACIONES = os.path.join(PRUEBAS, "duraciones.json")
 VAR_ID = "PUERTOBRAVO_PRUEBAS_ID"
@@ -45,7 +49,9 @@ def leer_duraciones():
         with open(DURACIONES, encoding="utf-8") as f:
             d = json.load(f)
         if isinstance(d, dict):
-            return {"arranque": float(d.get("arranque", ARRANQUE)), "archivos": dict(d.get("archivos", {})), "pruebas": dict(d.get("pruebas", {}))}
+            return {"arranque": TC.numero(d.get("arranque"), ARRANQUE),
+                    "archivos": TC.tiempos_validos(d.get("archivos")),
+                    "pruebas": TC.tiempos_validos(d.get("pruebas"))}
     except (OSError, ValueError, TypeError):
         pass
     return {"arranque": ARRANQUE, "archivos": {}, "pruebas": {}}
@@ -274,7 +280,66 @@ def clasificar(res, completo):
         res.fallidas.append((nombre, f"no terminó bien (código {res.codigo})", cola))
 
 
-def ejecutar(trabajo, ident, carpeta, extra, k_expr, tb):
+def _comunicar(orden, entorno):
+    p = subprocess.Popen(orden, cwd=RAIZ, env=entorno, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         encoding="utf-8", errors="replace")
+    EN_MARCHA.add(p)
+    try:
+        salida, _ = p.communicate()
+        return salida, p.returncode
+    except BaseException:
+        parar_todos()
+        p.communicate()
+        raise
+    finally:
+        EN_MARCHA.discard(p)
+
+
+def entorno_proceso(ident):
+    entorno = dict(os.environ, **{VAR_ID: f"{os.getpid()}_{ident}", "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"})
+    for clave in (VAR_TROZO, "PUERTOBRAVO_PRUEBAS_DATA", *TC.VARIABLES):
+        entorno.pop(clave, None)
+    return entorno
+
+
+def plan_ciclo(objetivos, dur, procesos, extra, k_expr, carpeta):
+    if procesos < 2 or (TC.ARCHIVO, None) not in objetivos:
+        return None
+    if not TC.argumentos_conocidos(extra):
+        print("Ciclo vital sin trozos: argumentos adicionales no reconocidos.", flush=True)
+        return None
+    informe = os.path.join(carpeta, "recogida-ciclo.json")
+    orden = [sys.executable, "-m", "pytest", TC.ARCHIVO, "--collect-only", "-q",
+             "-p", "no:cacheprovider", "-p", "herramientas.trozos_ciclo"]
+    if k_expr:
+        orden += ["-k", k_expr]
+    orden += extra
+    entorno = entorno_proceso("recogida")
+    entorno[TC.VAR_RECOGER] = informe
+    salida, codigo = _comunicar(orden, entorno)
+    try:
+        nodos = TC.recogida(informe, codigo)
+    except (OSError, ValueError, TypeError) as exc:
+        raise ValueError(f"No se puede planificar el ciclo vital: {exc}\n{salida}") from exc
+    if len(nodos) < 2:
+        return None
+    plan = TC.repartir(nodos, procesos, dur["pruebas"])
+    plan["ruta"] = os.path.join(carpeta, "plan-ciclo.json")
+    TC.escribir(plan["ruta"], plan)
+    print("Plan del ciclo vital: " + json.dumps(plan, ensure_ascii=False), flush=True)
+    return plan
+
+
+def aplicar_plan(trabajos, plan, arranque):
+    if plan is None:
+        return trabajos
+    trabajos = [t for t in trabajos if t[1] != TC.ARCHIVO]
+    trabajos += [(carga + arranque, TC.ARCHIVO, None, f"ciclo:{i}")
+                 for i, carga in enumerate(plan["cargas"])]
+    return sorted(trabajos, key=lambda t: -t[0])
+
+
+def ejecutar(trabajo, ident, carpeta, extra, k_expr, tb, plan=None):
     _, archivo, sueltos, trozo = trabajo
     res = Resultado(archivo, trozo)
     xml = os.path.join(carpeta, f"{ident}_{len(os.listdir(carpeta))}_{os.path.basename(archivo)}.xml")
@@ -283,21 +348,19 @@ def ejecutar(trabajo, ident, carpeta, extra, k_expr, tb):
     if k_expr:
         orden += ["-k", k_expr]
     orden += extra
-    entorno = dict(os.environ, **{VAR_ID: f"{os.getpid()}_{ident}", "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"})
-    entorno.pop("PUERTOBRAVO_PRUEBAS_DATA", None)            # cada pytest monta la suya, aunque este lanzador venga de otro
-    if trozo:
+    entorno = entorno_proceso(ident)
+    indice = None
+    recibo = xml + ".json"
+    if plan is not None and archivo == TC.ARCHIVO and trozo and trozo.startswith("ciclo:"):
+        indice = int(trozo.split(":")[1])
+        orden += ["-p", "herramientas.trozos_ciclo"]
+        entorno.update({TC.VAR_PLAN: plan["ruta"], TC.VAR_INDICE: str(indice), TC.VAR_RECIBO: recibo})
+    elif trozo:
         entorno[VAR_TROZO] = trozo
-    else:
-        entorno.pop(VAR_TROZO, None)
     t = time.time()
-    p = subprocess.Popen(orden, cwd=RAIZ, env=entorno, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
-    EN_MARCHA.add(p)
-    try:
-        salida, _ = p.communicate()
-    finally:
-        EN_MARCHA.discard(p)
+    salida, codigo = _comunicar(orden, entorno)
     res.segundos = time.time() - t
-    res.salida, res.codigo = salida, p.returncode
+    res.salida, res.codigo = salida, codigo
     completo = False
     if os.path.exists(xml):
         try:
@@ -306,6 +369,8 @@ def ejecutar(trabajo, ident, carpeta, extra, k_expr, tb):
         except (ET.ParseError, OSError):
             pass
     clasificar(res, completo)
+    if indice is not None:
+        TC.comprobar_resultado(plan, indice, recibo, res, completo)
     return res
 
 
@@ -322,13 +387,14 @@ def _duracion(s):
     return " y ".join([", ".join(partes[:-1]), partes[-1]]) if len(partes) > 1 else partes[0]
 
 
-def main(argv=None):
+def _main(argv=None):
     ap = argparse.ArgumentParser(description="Lanza las pruebas repartidas entre varios procesos.",
                                  epilog="Lo que vaya después de «--» se pasa tal cual a cada pytest.")
     ap.add_argument("rutas", nargs="*", help="archivos, carpetas o pruebas sueltas (archivo::prueba); sin nada, toda la carpeta pruebas")
     ap.add_argument("-k", dest="k", default=None, help="expresión de pytest para elegir pruebas por su nombre")
     ap.add_argument("-n", dest="n", type=int, default=max(1, (os.cpu_count() or 4) - 2), help="cuántos procesos a la vez (de serie, núcleos menos dos)")
     ap.add_argument("--tb", default="short", help="cómo de larga es la traza de cada fallo (short, long, line...); de serie, short")
+    ap.add_argument("--fragmentar-ciclo", action="store_true", help="recoge y reparte solo el ciclo vital, incluso con -m; conserva las simulaciones completas")
     argv = list(sys.argv[1:] if argv is None else argv)
     extra = []
     if "--" in argv:
@@ -340,24 +406,39 @@ def main(argv=None):
     objetivos = recoger_objetivos(args.rutas)
     filtrado = bool(args.k) or bool(extra)
     trabajos = preparar_trabajos(objetivos, dur, args.n, filtrado)
-    procesos = max(1, min(args.n, len(trabajos)))
-    print(f"Pruebas de {len(objetivos)} archivos en {len(trabajos)} tandas, con {procesos} procesos a la vez.", flush=True)
     inicio = time.time()
     preparar()
+    carpeta = tempfile.mkdtemp(prefix="pb_pruebas_")
+    plan = None
+    if args.fragmentar_ciclo:
+        try:
+            plan = plan_ciclo(objetivos, dur, args.n, extra, args.k, carpeta)
+        except (OSError, ValueError, TypeError) as exc:
+            print(str(exc), flush=True)
+            limpiar_datos(f"{os.getpid()}_")
+            return 1
+    trabajos = aplicar_plan(trabajos, plan, dur["arranque"])
+    procesos = max(1, min(args.n, len(trabajos)))
+    print(f"Pruebas de {len(objetivos)} archivos en {len(trabajos)} tandas, con {procesos} procesos a la vez.", flush=True)
 
     cola = queue.Queue()
     for t in trabajos:
         cola.put(t)
     resultados, cerrojo, hechos = [], threading.Lock(), [0]
-    carpeta = tempfile.mkdtemp(prefix="pb_pruebas_")
+    detener = threading.Event()
 
     def trabajador(ident):
-        while True:
+        while not detener.is_set():
             try:
                 t = cola.get_nowait()
             except queue.Empty:
                 return
-            r = ejecutar(t, ident, carpeta, extra, args.k, args.tb)
+            try:
+                r = ejecutar(t, ident, carpeta, extra, args.k, args.tb, plan)
+            except Exception as exc:
+                r = Resultado(t[1], t[3])
+                r.codigo = 1
+                r.fallidas.append((t[1], "no se pudo ejecutar el proceso", repr(exc)))
             with cerrojo:
                 resultados.append(r)
                 hechos[0] += 1
@@ -374,9 +455,25 @@ def main(argv=None):
                 h.join(0.5)
     except KeyboardInterrupt:
         print("Interrumpido: se paran los procesos que quedaban.")
+        detener.set()
         parar_todos()
+        for h in hilos:
+            h.join()
         limpiar_datos(f"{os.getpid()}_")
         return 130
+    if len(resultados) != len(trabajos):
+        r = Resultado("lanzador", None)
+        r.codigo = 1
+        r.fallidas.append(("lanzador", "faltan resultados de procesos", f"{len(resultados)}/{len(trabajos)}"))
+        resultados.append(r)
+    if plan is not None:
+        vistos = [n for r in resultados if r.archivo == TC.ARCHIVO for n in r.tiempos]
+        if Counter(vistos) != Counter(plan["seleccion"]):
+            r = Resultado(TC.ARCHIVO, None)
+            r.codigo = 1
+            r.fallidas.append((TC.ARCHIVO, "la unión de resultados no coincide con la recogida", ""))
+            resultados.append(r)
+        print(f"Ciclo vital: {len(plan['seleccion'])} nodos recogidos; {len(vistos)} resultados verificados.", flush=True)
     total = time.time() - inicio
     limpiar_datos(f"{os.getpid()}_")
 
@@ -440,6 +537,16 @@ def main(argv=None):
     except OSError:
         pass
     return 1 if fallidas else 0
+
+
+def main(argv=None):
+    try:
+        return _main(argv)
+    except KeyboardInterrupt:
+        print("Interrumpido: se paran los procesos que quedaban.", flush=True)
+        parar_todos()
+        limpiar_datos(f"{os.getpid()}_")
+        return 130
 
 
 if __name__ == "__main__":
