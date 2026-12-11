@@ -5500,6 +5500,9 @@
 "Aceptar 400 euros y decir que lo perdiste": [
 "data/mods/noches_de_neon.json"
 ],
+"Aceptar cuatro entregas: carga {precio}, salario {salario}": [
+"juego/menus_reparto_leche.py"
+],
 "Aceptar de verdad": [
 "data/mods/new_calder.json"
 ],
@@ -5837,6 +5840,9 @@
 ],
 "Actúa sobre este dispositivo descubierto. La acción vuelve a comprobar que siga disponible; no cambia de objetivo si desaparece.": [
 "juego/seguimiento_remoto.py"
+],
+"Acude al Mercado Central para consultar las rondas de leche.": [
+"juego/menus_reparto_leche.py"
 ],
 "Acude al reclamo": [
 "editor/esquema_ocio.py"
@@ -8111,6 +8117,9 @@
 ],
 "Al tomarte las huellas salta la alarma: eres una persona fugada. No habrá juicio: vuelves a Monteferro a cumplir lo que te quedaba, con {dias} más por la fuga.": [
 "juego/justicia.py"
+],
+"Al trapero no le queda suficiente dinero para comprar eso.": [
+"juego/trapero.py"
 ],
 "Al untar al inspector, si sale bien": [
 "editor/esquema_constructor.py"
@@ -12737,7 +12746,9 @@
 "juego/ayuda_teclas.py"
 ],
 "Ayuda del servicio": [
-"editor/esquema_comercios_historicos.py"
+"editor/esquema_comercios_historicos.py",
+"editor/esquema_oficios_barrio.py",
+"editor/esquema_oficios_barrio.py"
 ],
 "Ayuda en inglés": [
 "editor/esquema_cuidados_mayores.py"
@@ -16525,6 +16536,9 @@
 "Caja vaciada: {n} euros. Lárgate antes de que llegue su dueño.": [
 "juego/enlinea.py"
 ],
+"Caja: {dinero}. Existencias: {cantidad} de {capacidad}.": [
+"juego/menus_trapero.py"
+],
 "Cajas": [
 "editor/esquema_golpes_oficios.py"
 ],
@@ -17617,6 +17631,9 @@
 "juego/menus_social.py",
 "editor/accesibilidad/dialogos.py"
 ],
+"Cancelar el reparto": [
+"juego/menus_reparto_leche.py"
+],
 "Cancelar la actividad": [
 "juego/menus_enlinea.py",
 "juego/menus_online.py",
@@ -17751,6 +17768,7 @@
 ],
 "Cantidad": [
 "editor/esquema_alcaldia.py",
+"editor/esquema_oficios_barrio.py",
 "editor/esquema_trucos.py"
 ],
 "Cantidad de sustancia": [
@@ -17772,7 +17790,8 @@
 "editor/esquema_tactica.py"
 ],
 "Cantidad: {cantidad}": [
-"juego/menus_comercio_local.py"
+"juego/menus_comercio_local.py",
+"juego/menus_trapero.py"
 ],
 "Cantidad: {v}": [
 "juego/menus_estadio.py",
@@ -17814,6 +17833,9 @@
 ],
 "Capacidad ilimitada para tus recipientes": [
 "data/datos/trucos.json"
+],
+"Capacidad total de existencias": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Capataz": [
 "data/mods/valdeolmos.json"
@@ -20333,6 +20355,9 @@
 "Cliente del mostrador": [
 "editor/esquema_locales.py"
 ],
+"Cliente del reparto de leche": [
+"editor/esquema_oficios_barrio.py"
+],
 "Cliente del taller": [
 "editor/esquema_talleres.py"
 ],
@@ -20455,6 +20480,9 @@
 "Cobra protección en {barrio}": [
 "juego/banda_propia.py"
 ],
+"Cobra una sola vez el salario reservado y completa el servicio laboral.": [
+"juego/menus_reparto_leche.py"
+],
 "Cobrador de cuentas viejas": [
 "data/datos/misiones_extra2.json"
 ],
@@ -20472,6 +20500,9 @@
 ],
 "Cobrar protección en {b}": [
 "juego/menus_banda.py"
+],
+"Cobrar salario: {salario}": [
+"juego/menus_reparto_leche.py"
 ],
 "Cobrar un tributo a {banda}: {rep_banda_txt}": [
 "juego/pactos.py"
@@ -21817,6 +21848,9 @@
 "Componentes de vehículos: {cantidad}": [
 "juego/rehabilitacion.py"
 ],
+"Componentes iniciales del vehículo": [
+"editor/esquema_oficios_barrio.py"
+],
 "Componentes para instalar o actualizar: {n}": [
 "juego/menus_componentes.py"
 ],
@@ -21835,6 +21869,9 @@
 "Compra el inmueble con tu dinero. Las obras se pagan aparte; sus lugares y misiones conservan su identidad.": [
 "juego/rehabilitacion.py"
 ],
+"Compra la leche del reparto y entrégala a cuatro hogares. Cada hogar paga su pedido; vuelve al mercado para cobrar el salario reservado. Puedes viajar en cualquier vehículo, pero las entregas se hacen a pie. La leche conserva su caducidad y ocupa el inventario normal. Si cancelas, conservas la leche que has comprado y no cobras el salario.": [
+"data/datos/reparto_leche.json"
+],
 "Compra las armas que hayas pagado y lo que lleves de valor en la mochila. Ahora no llevas nada de eso.": [
 "juego/menus_lugares.py"
 ],
@@ -21849,6 +21886,9 @@
 ],
 "Compra y caja del negocio": [
 "juego/menus_comercio_local.py"
+],
+"Compra y vende objetos portátiles y componentes de vehículos. La caja y las existencias son limitadas. Lo robado conserva su procedencia; los muebles instalados no se aceptan.": [
+"data/datos/trapero.json"
 ],
 "Comprado a {quien}.": [
 "juego/museos.py"
@@ -21884,6 +21924,7 @@
 "data/datos/constructor.json"
 ],
 "Comprar": [
+"juego/menus_trapero.py",
 "editor/esquema.py",
 "editor/esquema.py",
 "editor/esquema.py"
@@ -22049,6 +22090,9 @@
 "juego/menus_alcaldia.py",
 "juego/menus_poder.py"
 ],
+"Comprar y recuperar objetos": [
+"juego/menus_trapero.py"
+],
 "Comprar {mercancia} para el encargo: {precio} euros cada {unidad}": [
 "juego/tactica.py"
 ],
@@ -22114,8 +22158,14 @@
 "juego/periodico.py",
 "data/datos/mundo_cuenta.json"
 ],
+"Compras existencias reales del trapero, incluidos los objetos que le vendiste. Conservan su procedencia y ocupan su espacio normal.": [
+"juego/menus_trapero.py"
+],
 "Compras fichas con efectivo, juegas poco y cobras como premio. Se pierde un {entero} por ciento por el camino, y aquí no se blanquean más de {entero2} euros al día": [
 "juego/menus_capo.py"
+],
+"Compras la carga por {precio}. Al terminar cobrarás {salario}.": [
+"juego/menus_reparto_leche.py"
 ],
 "Compras la entrada y eliges con quién vas. Si falta un rato, esperas en la sala.": [
 "juego/espectaculos.py"
@@ -25795,6 +25845,9 @@
 "Configurar el perfil y continuar": [
 "juego/herencia_personaje.py"
 ],
+"Confirma una sola transferencia al precio mostrado. Si cambia la tasación, debes revisarla de nuevo. Vender objetos robados conserva las consecuencias del mercado negro.": [
+"juego/menus_trapero.py"
+],
 "Confirmación": [
 "editor/accesibilidad/dialogos.py"
 ],
@@ -25995,6 +26048,9 @@
 ],
 "Consuelo": [
 "data/datos/vida_protagonista.json"
+],
+"Consulta este objeto o componente antes de confirmar. Aún no se transfiere nada.": [
+"juego/menus_trapero.py"
 ],
 "Consulta lo que es tuyo y lo que guarda tu tutor. Los objetos para adultos se anuncian como bloqueados hasta los 18 años.": [
 "juego/menus_infancia.py"
@@ -27636,6 +27692,9 @@
 ],
 "Cuatro tornillos, cuatro vueltas cada uno. Nadie oye nada.": [
 "data/datos/justicia.json"
+],
+"Cuatro viviendas distintas. Cada entrega retira la leche real y cobra al hogar una sola vez.": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Cuatro, siete, dos, ka, ele... la de mi cuñado.": [
 "juego/grabaciones.py",
@@ -31222,6 +31281,9 @@
 ],
 "Debe dinero: un préstamo que pidió y que no llega a pagar. Le quita el sueño.": [
 "data/datos/familia_vida.json"
+],
+"Debe superar el pago de compra. Son componentes del inventario que sirven para reparar vehículos.": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Deben de ser {hora}, más o menos.": [
 "juego/respuestas_datos1.py"
@@ -37221,6 +37283,9 @@
 "Efectivo de El Caimán": [
 "data/datos/misiones_extra.json"
 ],
+"Efectivo inicial de la caja": [
+"editor/esquema_oficios_barrio.py"
+],
 "Efectivo que admite el banco al día sin preguntar, si tienes dinero negro": [
 "editor/esquema.py"
 ],
@@ -37548,6 +37613,9 @@
 "El Fogón de Lola": [
 "juego/domicilio.py",
 "data/datos/vida.json"
+],
+"El GPS indica la siguiente entrega o el regreso al depósito.": [
+"juego/menus_reparto_leche.py"
 ],
 "El GPS marca la zona: unos {radio} metros a la redonda. Recórrela, o pregunta a la gente con la J. La O te recuerda el encargo.": [
 "juego/recompensas.py"
@@ -39732,6 +39800,9 @@
 "juego/vuelo.py",
 "juego/vuelo.py"
 ],
+"El depósito no tiene leche o fondos suficientes para otra ronda.": [
+"juego/menus_reparto_leche.py"
+],
 "El depósito ya está lleno.": [
 "juego/menus_lugar.py"
 ],
@@ -40677,6 +40748,9 @@
 ],
 "El historial de mensajes se repasa con Re Pág y Av Pág; Control Re Pág va al primero y Control Av Pág al último. Con sí, cada mensaje nuevo te lleva al final, como siempre. Con no, si estás repasando, sigues donde estabas aunque lleguen mensajes, y vas al último con Control Av Pág.": [
 "juego/menus_opciones.py"
+],
+"El hogar paga de este saldo guardado. Cambiar de día no crea dinero nuevo.": [
+"editor/esquema_oficios_barrio.py"
 ],
 "El hombre de la bolsa se llama Fermín. Reparte sobres en la Taberna El Ancla Oxidada, junto a los muelles. Esta noche va Salcedo en persona.": [
 "data/datos/misiones_urna.json"
@@ -42528,6 +42602,9 @@
 ],
 "El precio lo ha puesto el servidor: {euros}. Manos a la obra: busca la herramienta en la estantería, tecla H, y luego Intro para cada paso.": [
 "juego/menus_taller.py"
+],
+"El precio o el salario ha cambiado. Revisa el reparto antes de aceptar.": [
+"juego/menus_reparto_leche.py"
 ],
 "El precio o la oferta ha cambiado. Revisa el pedido antes de comprar.": [
 "juego/menus_comercio_local.py",
@@ -49454,6 +49531,9 @@
 "Entrega de mercancía": [
 "juego/catalogo_sonidos.py"
 ],
+"Entrega la cantidad pedida de leche sin caducar. El hogar recibe los lotes y paga con su saldo real.": [
+"juego/menus_reparto_leche.py"
+],
 "Entrega urgente": [
 "data/datos/misiones.json"
 ],
@@ -49475,6 +49555,9 @@
 ],
 "Entregar ese vehículo en un lugar": [
 "editor/esquema.py"
+],
+"Entregar la leche de este hogar": [
+"juego/menus_reparto_leche.py"
 ],
 "Entregar lo que llevas para {f}": [
 "juego/sitios_abandonados.py"
@@ -50327,6 +50410,9 @@
 ],
 "Esa canción se la cantaba mi madre a Fergus cuando era pequeño. Ahora él solo escucha el ruido de los puños. Bienvenid[o|a] a la familia, si es que esto es una familia.": [
 "data/mods/new_calder.json"
+],
+"Esa cantidad no está disponible.": [
+"juego/trapero.py"
 ],
 "Esa cantidad no vale.": [
 "juego/menus_enlinea.py"
@@ -51182,6 +51268,13 @@
 "Ese número ya lo llevas para ese sorteo: {cifras}.": [
 "juego/loteria.py"
 ],
+"Ese objeto no está disponible para venderlo ahora.": [
+"juego/trapero.py"
+],
+"Ese objeto ya no está disponible para este intercambio.": [
+"juego/menus_trapero.py",
+"juego/trapero.py"
+],
 "Ese pagaré lleva la firma de un Cantero. Si Salcedo lo enseña, dirá que lo de la presa lo pagamos nosotros. Tráemelo.": [
 "data/mods/rocaviva.json"
 ],
@@ -51803,6 +51896,9 @@
 "Esquivas un golpe": [
 "editor/esquema_accesibilidad.py"
 ],
+"Esta acción de reparto ya no corresponde a tu situación actual.": [
+"juego/menus_reparto_leche.py"
+],
 "Esta actividad no está disponible ahora. Comprueba tu edad, la asistencia y las normas de casa.": [
 "juego/menus_infancia.py"
 ],
@@ -52363,6 +52459,9 @@
 ],
 "Este es el de la lonja, ese el del hielo y aquella, la del reparto. Ya saben quién eres. Cuando tengas tu local, te servirán como me servían a mí.": [
 "data/datos/misiones_honrada.json"
+],
+"Este intercambio ya no corresponde a tu situación actual. Abre de nuevo la trapería.": [
+"juego/trapero.py"
 ],
 "Este juego se juega solo con el oído. Usa auriculares: lo que suena a tu derecha está a tu derecha, y lo que suena apagado está detrás de ti.": [
 "juego/ayuda.py"
@@ -53872,6 +53971,12 @@
 "Exclusiva: {banda} controla el trapicheo de {barrio}. La policía promete mano dura en el barrio.": [
 "juego/periodico.py",
 "data/datos/mundo_cuenta.json"
+],
+"Existencia inicial del trapero": [
+"editor/esquema_oficios_barrio.py"
+],
+"Existencias iniciales del depósito": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Existencias y destino": [
 "juego/taller_modelos.py"
@@ -55750,6 +55855,9 @@
 "Fondos del ayuntamiento": [
 "juego/menus_trucos.py",
 "data/datos/trucos.json"
+],
+"Fondos iniciales del depósito": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Forma de afrontar una crisis": [
 "editor/esquema_mente_vida.py"
@@ -63679,6 +63787,8 @@
 "editor/esquema_ocio_mesa.py",
 "editor/esquema_ocio_mesa.py",
 "editor/esquema_ocio_mesa.py",
+"editor/esquema_oficios_barrio.py",
+"editor/esquema_oficios_barrio.py",
 "editor/esquema_poder.py",
 "editor/esquema_poder.py",
 "editor/esquema_poder.py",
@@ -64087,6 +64197,9 @@
 "juego/ajustes_vehiculo.py",
 "juego/ajustes_vehiculo.py"
 ],
+"Indica el siguiente hogar pendiente. Tras las cuatro entregas, indica el depósito.": [
+"juego/menus_reparto_leche.py"
+],
 "Indica los cuidados completados y el tiempo de atención que falta. Solo cuenta el tiempo con pago, personal y suministros disponibles.": [
 "juego/menus_cuidados_mayores.py"
 ],
@@ -64416,6 +64529,9 @@
 ],
 "Intercambiar números para una cita": [
 "juego/menus_charla.py"
+],
+"Intercambio completado: {cantidad} unidades, {euros} euros.": [
+"juego/trapero.py"
 ],
 "Interceptar el cargamento": [
 "juego/menus_social.py"
@@ -65585,7 +65701,8 @@
 "juego/trucos_tiempo.py"
 ],
 "Izquierda y derecha cambian las unidades, entre una y {maximo}. Todavía no compras ni pagas.": [
-"juego/menus_comercio_local.py"
+"juego/menus_comercio_local.py",
+"juego/menus_trapero.py"
 ],
 "Izquierda y derecha la bajan y la suben, del veinte al cien por cien. Cada cambio hace vibrar el mando para que la notes.": [
 "juego/menus_extra.py"
@@ -67385,6 +67502,9 @@
 ],
 "La caja tiene guardia: {n} {v}. Hay que acabar con ella, coger la caja y despistar a la policía. ": [
 "juego/atracos.py"
+],
+"La caja y el almacén son finitos; el calendario no los repone.": [
+"juego/menus_trapero.py"
 ],
 "La caja y el tendero. Aquí se compra.": [
 "juego/sistemas.py"
@@ -70982,6 +71102,9 @@
 "La restauración de edificios es para partidas locales": [
 "juego/rehabilitacion.py"
 ],
+"La reventa cubre el coste y la valoración actual. Comprar y revender al instante no genera ganancias.": [
+"editor/esquema_oficios_barrio.py"
+],
 "La revisión acredita una detención injusta. Queda registrada la responsabilidad del agente que la practicó.": [
 "juego/justicia_npc_disciplina.py"
 ],
@@ -71263,6 +71386,9 @@
 "La tarta está buenísima.": [
 "data/datos/inquilinos.json"
 ],
+"La tasación ha cambiado. Revisa el precio y confirma de nuevo.": [
+"juego/trapero.py"
+],
 "La tecla P pesca cuando estás en el mar y enciende la sirena en los vehículos de emergencias.": [
 "juego/partida.py"
 ],
@@ -71427,6 +71553,9 @@
 ],
 "La trampa en la mesa": [
 "editor/esquema_vida_185.py"
+],
+"La trapería no está disponible.": [
+"juego/menus_trapero.py"
 ],
 "La trastienda del Caffè Varrone huele a café tostado y a puro. Don Aurelio está sentado bajo un retrato de un pueblo de montaña, con las manos cruzadas sobre un bastón.": [
 "data/mods/new_calder.json"
@@ -72319,6 +72448,9 @@
 "Las cuentas de Lucia": [
 "data/mods/new_calder.json"
 ],
+"Las cuentas de esta trapería no son válidas. No se ha movido nada.": [
+"juego/trapero.py"
+],
 "Las cuentas de la fundición": [
 "data/datos/misiones_extra3.json"
 ],
@@ -72412,6 +72544,9 @@
 ],
 "Las etiquetas llevan el sello de una imprenta de Puerto Bravo. Alguien de la ciudad paga todo esto.": [
 "data/mods/valdeolmos.json"
+],
+"Las existencias iniciales se crean una vez. Los objetos comprados conservan su procedencia.": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Las explosiones y las llamas alimentan incendios que pueden extenderse por todo el mapa, también en el mar, hasta apagarlos. El trabajo se reparte entre fotogramas sin limitar la distancia al jugador. El fuego, su autor y las zonas extinguidas se guardan; otra localidad o el truco apagado detienen su propagación. El extintor y la manguera usan la distancia 3D normal, salvo con Armas sin límite de distancia en el mapa encendido: entonces ignoran la altura y conservan su alcance horizontal. Cada aplicación usa el valor actual de esa opción, sea cual sea el origen del fuego.": [
 "data/datos/trucos.json"
@@ -74605,6 +74740,12 @@
 ],
 "Leche de la mañana": [
 "data/mods/new_calder.json"
+],
+"Leche del catálogo normal: conserva sus unidades, capacidad y caducidad.": [
+"editor/esquema_oficios_barrio.py"
+],
+"Leche entregada. El hogar paga {precio}.": [
+"juego/menus_reparto_leche.py"
 ],
 "Leche, un litro": [
 "juego/compra.py",
@@ -81613,6 +81754,9 @@
 "Los cuatreros han vuelto a Villaseca, y esta vez vienen armados.": [
 "data/datos/misiones_extra.json"
 ],
+"Los cuatro hogares de la ronda": [
+"editor/esquema_oficios_barrio.py"
+],
 "Los cuatro lados": [
 "juego/catalogo_sonidos.py",
 "editor/esquema_accesibilidad.py"
@@ -83302,7 +83446,8 @@
 "editor/esquema_vida_protagonista.py"
 ],
 "Lugar del servicio": [
-"editor/esquema_comercios_historicos.py"
+"editor/esquema_comercios_historicos.py",
+"editor/esquema_oficios_barrio.py"
 ],
 "Lugar donde acaba, en vez de la estación": [
 "editor/esquema_tren.py"
@@ -83496,6 +83641,9 @@
 ],
 "Límite al llegar a una parada": [
 "editor/esquema_tren.py"
+],
+"Límite conjunto para objetos portátiles y componentes, en unidades.": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Límite de la línea, en kilómetros por hora": [
 "editor/esquema_tren.py"
@@ -84165,6 +84313,9 @@
 "Marcar los juzgados en el GPS": [
 "juego/menus_justicia.py"
 ],
+"Marcar siguiente destino en el GPS": [
+"juego/menus_reparto_leche.py"
+],
 "Marcar un destino, el GPS y su baliza, el objetivo de la misión, caminar solo y el piloto del GPS.": [
 "juego/teclado.py"
 ],
@@ -84228,6 +84379,9 @@
 ],
 "Margen de las acciones con la X en un vehículo": [
 "juego/menus_opciones.py"
+],
+"Margen de reventa, por ciento": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Margen normal": [
 "editor/esquema_locales.py"
@@ -88405,6 +88559,9 @@
 "Mostrador de pescado y patatas": [
 "data/datos/comercios_historicos.json"
 ],
+"Mostrador de recogida y cobro": [
+"editor/esquema_oficios_barrio.py"
+],
 "Mostrador inmediato": [
 "editor/esquema_comercios_historicos.py"
 ],
@@ -91442,6 +91599,9 @@
 "No cobrarle nada": [
 "data/datos/misiones.json"
 ],
+"No cobras el salario ni completas el trabajo. La leche que has pagado sigue siendo tuya. No podrás aceptar otra ronda en este mismo día.": [
+"juego/menus_reparto_leche.py"
+],
 "No cobras nada y pueden volver a atacarte. Esa banda te coge algo de manía, pero en la calle ganas algo de fama.": [
 "juego/sistemas.py"
 ],
@@ -91982,6 +92142,12 @@
 "No hay enfrentamientos registrados activos en este mapa.": [
 "juego/retransmisiones.py"
 ],
+"No hay entregas pendientes en este lugar": [
+"juego/menus_reparto_leche.py"
+],
+"No hay espacio suficiente para este intercambio.": [
+"juego/trapero.py"
+],
 "No hay existencias suficientes para este pedido. No se cobra nada.": [
 "juego/menus_comercio_local.py"
 ],
@@ -92326,6 +92492,9 @@
 "No hay objetos a tu alcance.": [
 "juego/combate_interiores.py"
 ],
+"No hay objetos disponibles para este intercambio.": [
+"juego/menus_trapero.py"
+],
 "No hay obra en marcha.": [
 "juego/constructor.py"
 ],
@@ -92408,6 +92577,9 @@
 ],
 "No hay un centro compatible disponible": [
 "juego/sucesion_laboral.py"
+],
+"No hay un pedido pendiente aquí o todavía faltan entregas.": [
+"juego/menus_reparto_leche.py"
 ],
 "No hay un vehículo local que reparar.": [
 "juego/realismo_vehiculos.py"
@@ -92611,6 +92783,9 @@
 "No llevas dinero encima.": [
 "juego/menus_capo.py"
 ],
+"No llevas dinero suficiente para comprar la carga.": [
+"juego/menus_reparto_leche.py"
+],
 "No llevas dinero suficiente para este pedido.": [
 "juego/comercio_local.py"
 ],
@@ -92714,8 +92889,14 @@
 "No llevas suficiente dinero encima. Cuesta {n} euros y llevas {dinero}.{extra}": [
 "juego/partida.py"
 ],
+"No llevas suficiente dinero para esta compra.": [
+"juego/trapero.py"
+],
 "No llevas suficiente dinero: hacen falta {e} euros.": [
 "juego/inquilinos_trato.py"
+],
+"No llevas suficiente leche sin caducar para este hogar.": [
+"juego/menus_reparto_leche.py"
 ],
 "No llevas tanto dinero encima.": [
 "juego/testigos.py"
@@ -92968,6 +93149,9 @@
 "No puede pasar a buscarte": [
 "editor/esquema.py"
 ],
+"No puedes aceptar otra ronda hoy o mientras tienes un trabajo, misión o búsqueda pendiente.": [
+"juego/menus_reparto_leche.py"
+],
 "No puedes aterrizar aquí: debajo hay un edificio. Busca una calle o un espacio abierto; la tecla C te dice sobre qué estás.": [
 "juego/conduccion.py",
 "juego/vuelo.py"
@@ -92992,6 +93176,9 @@
 ],
 "No puedes cargar con toda esta compra. Guarda algo antes.": [
 "juego/comercio_local.py"
+],
+"No puedes cargar toda la leche. Libera espacio en el inventario.": [
+"juego/menus_reparto_leche.py"
 ],
 "No puedes comprar desde esta lista vacía. Vuelve al mostrador para consultar sus servicios.": [
 "juego/menus_comercio_local.py"
@@ -93255,6 +93442,9 @@
 ],
 "No se ha cambiado nada: sigues con la versión que tenías.": [
 "juego/actualizador.py"
+],
+"No se ha confirmado el reparto. Conservas el dinero y la mercancía; vuelve a intentarlo.": [
+"juego/menus_reparto_leche.py"
 ],
 "No se ha dicho nada con lo que buscas. Prueba con otra palabra.": [
 "juego/avisos_juego.py"
@@ -93578,6 +93768,9 @@
 ],
 "No se puede subir más.": [
 "juego/menus_taller.py"
+],
+"No se puede verificar su caja y no se mueve dinero ni inventario.": [
+"juego/menus_trapero.py"
 ],
 "No se puede volar más bajo: {int} metros.": [
 "juego/vuelo_pantalla.py"
@@ -94806,6 +94999,8 @@
 "editor/esquema_ocio_mesa.py",
 "editor/esquema_ocio_mesa.py",
 "editor/esquema_ocio_mesa.py",
+"editor/esquema_oficios_barrio.py",
+"editor/esquema_oficios_barrio.py",
 "editor/esquema_poder.py",
 "editor/esquema_poder.py",
 "editor/esquema_poder.py",
@@ -95747,6 +95942,7 @@
 "Objeto de valor": [
 "editor/esquema.py",
 "editor/esquema_museos.py",
+"editor/esquema_oficios_barrio.py",
 "editor/esquema_tactica.py"
 ],
 "Objeto de valor que va a la mochila": [
@@ -95792,8 +95988,14 @@
 "Objetos del armario que se llevan, como mucho": [
 "editor/esquema.py"
 ],
+"Objetos iniciales del puesto": [
+"editor/esquema_oficios_barrio.py"
+],
 "Objetos perdidos: alguien ha denunciado hoy la pérdida de un maletín por esta zona.": [
 "juego/sistemas.py"
+],
+"Objetos portátiles aceptados": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Objetos que entregaste a tu tutor o que este retuvo expresamente. No aparecen también entre los objetos disponibles.": [
 "juego/menus_pertenencias_infancia.py"
@@ -97531,6 +97733,9 @@
 "editor/esquema_imperio.py",
 "editor/esquema_imperio.py",
 "editor/esquema_imperio.py"
+],
+"Pago por componente vendido al trapero": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Paja, comederos y animales que se mueven y resoplan.": [
 "data/datos/constructor.json"
@@ -103847,6 +104052,9 @@
 "Precio por cada uno, de {a} a {b} euros": [
 "juego/menus_social.py"
 ],
+"Precio por componente comprado al trapero": [
+"editor/esquema_oficios_barrio.py"
+],
 "Precio por noche": [
 "editor/esquema.py"
 ],
@@ -105985,6 +106193,9 @@
 ],
 "Producto del mercado negro": [
 "editor/esquema_servidor_social.py"
+],
+"Producto del reparto": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Productos de las tiendas de comida": [
 "editor/esquema.py"
@@ -111282,8 +111493,20 @@
 "Repartir paquetes en dos coches": [
 "data/datos/vida_protagonista.json"
 ],
+"Reparto cancelado. Conservas la leche comprada, sin cobrar el salario.": [
+"juego/menus_reparto_leche.py"
+],
 "Reparto de la cooperativa": [
 "data/mods/valdeolmos.json"
+],
+"Reparto de leche": [
+"juego/menus_reparto_leche.py",
+"juego/menus_reparto_leche.py",
+"editor/esquema_oficios_barrio.py",
+"editor/esquema_oficios_barrio.py"
+],
+"Reparto de leche del Mercado Central": [
+"data/datos/reparto_leche.json"
 ],
 "Reparto de madrugada": [
 "data/datos/misiones_extra3.json",
@@ -112490,6 +112713,9 @@
 "Ronda del Este": [
 "data/datos/mapas/san_lucero.json"
 ],
+"Ronda terminada: cobras {salario}.": [
+"juego/menus_reparto_leche.py"
+],
 "Ronda {n}. Atent[o|a]...": [
 "juego/rituales.py"
 ],
@@ -113342,6 +113568,9 @@
 "Sala, barra, cocina y trato con la clientela.": [
 "data/datos/vida.json"
 ],
+"Salario por ronda completada": [
+"editor/esquema_oficios_barrio.py"
+],
 "Salas": [
 "juego/gente.py",
 "data/datos/gente.json"
@@ -113416,6 +113645,9 @@
 ],
 "Saldo de tu cuenta: {banco} euros": [
 "juego/menus_lugares.py"
+],
+"Saldo inicial del hogar": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Sale %s.": [
 "servidor/nucleo.py"
@@ -115168,6 +115400,12 @@
 "Se corren desde los aeropuertos y los helipuertos.": [
 "juego/menus_lugar.py"
 ],
+"Se crea una sola vez. Las compras y ventas cambian esta caja; cambiar de día no la repone.": [
+"editor/esquema_oficios_barrio.py"
+],
+"Se crean una vez. Cada ronda compra y retira su carga real; no se repone al cambiar de fecha.": [
+"editor/esquema_oficios_barrio.py"
+],
 "Se cruza a pie, sin vehículo": [
 "editor/esquema.py"
 ],
@@ -116178,6 +116416,9 @@
 ],
 "Se repite: {r}": [
 "juego/agenda.py"
+],
+"Se reserva al aceptar y se cobra una vez, al regresar con todos los pedidos entregados. Cancelar devuelve la reserva al depósito.": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Se resuelve solo con los minijuegos de reflejos resueltos": [
 "editor/esquema_ocio_mesa.py"
@@ -120728,6 +120969,9 @@
 "Solo estas formas de ser": [
 "editor/esquema_inquilinos.py"
 ],
+"Solo estos objetos de la mochila. No recoge muebles instalados, armas ni comida.": [
+"editor/esquema_oficios_barrio.py"
+],
 "Solo ha sido tuyo {dias} días: hacen falta {minimo} para que haya recompensa por la marca.": [
 "juego/ceder.py"
 ],
@@ -120867,6 +121111,9 @@
 ],
 "Solo se acepta música de nuestro canal. Conservar no descarga ni instala música. Actualizar mantiene tus archivos editados y añadidos. Reemplazar sustituye los archivos gestionados del paquete y guarda sus copias anteriores en data/actualizacion/musica_respaldo; conserva los archivos privados y radio/mi_musica. Se aplica también a los componentes automáticos y al reiniciar. La música nueva se nota al volver a abrir el juego.": [
 "juego/musica_componentes.py"
+],
+"Solo se aceptan los objetos portátiles indicados y los componentes reales de vehículos. No se compran muebles instalados.": [
+"juego/menus_trapero.py"
 ],
 "Solo se alquilan las viviendas tuyas.": [
 "juego/alquiler.py"
@@ -130011,6 +130258,21 @@
 "Tranvía, dentro de una ciudad": [
 "editor/esquema_tren.py"
 ],
+"Trapero": [
+"editor/esquema_oficios_barrio.py"
+],
+"Trapero del Polígono Hierro": [
+"data/datos/ciudad.json"
+],
+"Trapero: objetos usados y componentes": [
+"editor/esquema_oficios_barrio.py"
+],
+"Traperos": [
+"editor/esquema_oficios_barrio.py"
+],
+"Trapería Segunda Vida": [
+"data/datos/trapero.json"
+],
 "Trapos sucios de {n}: {e} euros": [
 "juego/menus_alcaldia.py"
 ],
@@ -134204,6 +134466,9 @@
 "Un hilo que va y viene y deja las cejas con forma, y la cara limpia. Se nota en la mirada.": [
 "data/datos/vida_protagonista.json"
 ],
+"Un hogar no dispone del dinero necesario para este pedido.": [
+"juego/menus_reparto_leche.py"
+],
 "Un hombre": [
 "juego/calle.py",
 "editor/esquema_policia.py"
@@ -135108,6 +135373,9 @@
 ],
 "Un puesto de madera donde se comen ostras de pie, con pan negro y café que quema.": [
 "data/mods/new_calder.json"
+],
+"Un puesto de objetos usados y componentes para vehículos. Compra y vende lo que hay en el mostrador, con existencias y caja limitadas.": [
+"data/datos/ciudad.json"
 ],
 "Un pulso sobre la mesa. Pulsa Intro a la vez que el golpe del ritmo para empujar; si pulsas a destiempo, pierdes fuerza. Lo que hayas entrenado en el gimnasio te ayuda.": [
 "data/datos/ocio.json"
@@ -139285,6 +139553,9 @@
 "Una visita juntos. Despierta la curiosidad y se nota en los estudios.": [
 "data/datos/familia_vida.json"
 ],
+"Una vivienda de esta localidad. Cada una aparece una sola vez en la ronda.": [
+"editor/esquema_oficios_barrio.py"
+],
 "Una vivienda para ti.": [
 "juego/constructor.py"
 ],
@@ -139479,6 +139750,9 @@
 ],
 "Unidades de un lote al producir": [
 "editor/esquema_tactica.py"
+],
+"Unidades del pedido": [
+"editor/esquema_oficios_barrio.py"
 ],
 "Unidades en el cuerpo con las que se duerme peor": [
 "editor/esquema_vida_cotidiana.py"
@@ -142047,6 +142321,7 @@
 "data/mods/isla_de_los_vientos.json"
 ],
 "Vender": [
+"juego/menus_trapero.py",
 "editor/esquema_locales.py",
 "editor/esquema_locales.py",
 "editor/esquema_locales.py",
@@ -142092,6 +142367,9 @@
 ],
 "Vender la cosecha": [
 "editor/esquema_trabajos_mundo.py"
+],
+"Vender lo que llevo": [
+"juego/menus_trapero.py"
 ],
 "Vender todas": [
 "juego/menus_extra.py"
@@ -143054,6 +143332,9 @@
 "Vivienda": [
 "editor/esquema_constructor.py"
 ],
+"Vivienda de entrega": [
+"editor/esquema_oficios_barrio.py"
+],
 "Vivienda de una pareja": [
 "editor/esquema_mudanza.py"
 ],
@@ -143435,6 +143716,7 @@
 "juego/menus_poder.py",
 "juego/menus_poder.py",
 "juego/menus_registro.py",
+"juego/menus_reparto_leche.py",
 "juego/menus_social.py",
 "juego/menus_social.py",
 "juego/menus_social.py",
@@ -143973,6 +144255,9 @@
 "juego/menus_trucos.py",
 "juego/menus_trucos.py"
 ],
+"Vuelve a la lista para consultar las existencias actuales.": [
+"juego/menus_trapero.py"
+],
 "Vuelve a la lonja con Salva.": [
 "data/datos/misiones_honrada.json"
 ],
@@ -144108,6 +144393,7 @@
 "juego/menus_ajustes.py",
 "juego/menus_comercio_local.py",
 "juego/menus_pertenencias_infancia.py",
+"juego/menus_reparto_leche.py",
 "juego/ropa_hijos.py",
 "juego/ropa_hijos.py",
 "juego/sedes_banda.py",
@@ -148732,6 +149018,9 @@
 ],
 "completa, con actuaciones, gente, deseo y brindis": [
 "juego/nochevieja.py"
+],
+"componentes de vehículos": [
+"juego/trapero.py"
 ],
 "compra de mercancía de contrabando": [
 "juego/tactica.py"
@@ -158868,6 +159157,9 @@
 "repartidora": [
 "data/datos/gente.json"
 ],
+"reparto de leche": [
+"juego/reparto_leche.py"
+],
 "repasan los mensajes anteriores. El punto repite el último": [
 "juego/ayuda.py"
 ],
@@ -158967,6 +159259,7 @@
 "data/datos/evolucion.json"
 ],
 "robado": [
+"juego/menus_trapero.py",
 "juego/mochila.py",
 "juego/mochila.py",
 "juego/vida_protagonista.py"
@@ -159563,6 +159856,9 @@
 "juego/limpieza.py",
 "juego/mochila.py",
 "juego/mochila.py"
+],
+"sin marca de robo": [
+"juego/menus_trapero.py"
 ],
 "sin medalla": [
 "juego/escuelas.py"
@@ -163332,6 +163628,9 @@
 "{abogado} se pone con lo de {n}. Mañana estará en la calle.": [
 "juego/detenidos.py",
 "data/datos/foro_183.json"
+],
+"{accion} {cantidad} de {nombre}: {precio}": [
+"juego/menus_trapero.py"
 ],
 "{actual}, no instalado": [
 "juego/menus_opciones.py"
@@ -167130,7 +167429,8 @@
 "juego/menus_iglesia.py"
 ],
 "{nombre}. Llevas {dinero}.": [
-"juego/menus_comercio_local.py"
+"juego/menus_comercio_local.py",
+"juego/menus_trapero.py"
 ],
 "{nombre}. No hay ayuda para este control.": [
 "editor/accesibilidad/ayuda.py"
@@ -167658,6 +167958,9 @@
 ],
 "{nombre}: {precio} euros{marca}. Llevas {get}": [
 "juego/menus_adultos.py"
+],
+"{nombre}: {precio} por unidad; {cantidad} disponibles; {procedencia}.": [
+"juego/menus_trapero.py"
 ],
 "{nombre}: {precio}. Disponibles: {cantidad}.": [
 "juego/menus_comercio_local.py"
