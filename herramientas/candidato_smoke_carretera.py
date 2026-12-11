@@ -229,7 +229,10 @@ def ejecutar(app, pygame, recibo, comprobar, elegir):
 
     p.salir_vehiculo(forzado=True)
     l = _situar(p, "sl_welcome_break_descanso")
-    p.j.salud, p.j.sed, p.j.suciedad = 30, 80, 80
+    # Estado de partida controlado; la noche mantiene las necesidades y el daño nativos.
+    p.j.salud, p.j.hambre, p.j.sed, p.j.suciedad = 60, 20, 20, 80
+    p.personas = []
+    p.t_poblar = 1e9
     dinero, momento = p.j.dinero, p.dia * 1440 + p.reloj
     menus_lugar.lugar(p, l)
     menu = app.pila[-1]
