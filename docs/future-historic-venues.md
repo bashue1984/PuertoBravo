@@ -1,0 +1,44 @@
+# Future historic venues
+
+**Proposal for the next world-content update; not implemented or part of the current candidate.** Research checked 11 December 2026. “J Lion's” is understood here as **J. Lyons & Co.** The requested real names are retained.
+
+Start with a Lyons complex, then add one dining venue and one attraction from each country's history. Present different periods through era-specific visits or clearly labelled historical recreations, rather than implying that all these places operated together.
+
+## Shortlist
+
+### Britain
+
+- **Lyons Corner House, London:** the first opened in 1909; all Corner Houses had closed by 1977. These were affordable complexes with several eateries, food shopping and other services. Proposed play: choose a dining room, a set meal, tea and cakes, or the food hall; give each room its own service style and atmosphere. [London Museum](https://www.londonmuseum.org.uk/collections/london-stories/lyons-corner-houses-changed-way-city-ate/)
+- **Historic Wimpy Bar:** the first British Wimpy Bar opened inside a Lyons Corner House in 1954. **Wimpy still operates**; recreate a period counter, not a supposedly extinct brand. Proposed play: a short burger menu and quick counter service within the larger complex. [Wimpy's official history](https://wimpy.uk.com/pages/history)
+- **Vauxhall Pleasure Gardens:** the original entertainment gardens closed in 1859. Proposed play: walks, refreshments, scheduled performances and narrated balloon displays, with separate quiet and lively areas. [London Museum](https://www.londonmuseum.org.uk/collections/london-stories/what-were-londons-pleasure-gardens/)
+
+### United States
+
+- **Horn & Hardart Automat, Philadelphia/New York:** the first US Automat opened in Philadelphia in 1902; the last Horn & Hardart automat closed in April 1991. The historic format combined coin-operated food compartments with staffed preparation and hot-food counters. Proposed play: browse spoken dish labels, insert coins and open a compartment, or use the hot counter. [Smithsonian archives](https://sova.si.edu/record/nmah.ac.0922?q=&t=C), [Smithsonian's account of service](https://www.smithsonianmag.com/arts-culture/meet-me-at-the-automat-47804151/)
+- **Dreamland, Coney Island:** opened in 1904 and destroyed by fire in 1911. Proposed play: a historical amusement outing with ticketed rides, refreshment stalls and an optional narrated history tour. This means the former park, not all of Coney Island. [PBS historical timeline](https://www.pbs.org/wgbh/americanexperience/features/coney-timeline/)
+
+### Spain
+
+- **Café de Fornos, Madrid, 1870–1909:** a richly decorated café associated with writers, artists and discussion. Proposed play: seated refreshments, newspaper reading and small conversation groups, with service jobs alongside social visits. Exact dishes should follow period-menu research. [Mónica Vázquez Astorga, Arte y Ciudad](https://www.arteyciudad.com/revista/ayc/es/article/download/el-cafe-de-fornos-1870-1909-de-madrid-epicentro-social/979/2332?inline=1)
+- **Parc d'Atraccions de Montjuïc, Barcelona, 1966–1998:** a former amusement park with rides, restaurants and an outdoor performance venue. Proposed play: family ride menus, food breaks, an observation stop and scheduled shows. [RTVE archive account](https://www.rtve.es/play/noticias/20220119/montjuic-altre-parc-atraccions-barcelona/2261583.shtml)
+
+## Proposed neighbourhood services
+
+These are future additions, not implemented features:
+
+- **Fish and chip shops:** order meals and sides; NPCs buy food under their normal hunger and purchasing rules.
+- **Sweet shops:** browse varied sweets, quantities and prices, with stock and purchase receipts.
+- **Milk floats and delivery workers:** routes, doorstep orders, bottle returns and paid player delivery jobs. NPC delivery workers can be of any gender.
+- **Rag-and-bone collectors:** sell unwanted household goods and scrap, or buy reusable and repairable salvage.
+
+Use normal prices, wages, optional business ownership and inventory accounting: each sale, delivery, bottle return or salvage transfer changes stock, money and ownership once. Jobs are for adults; children may make age-appropriate guided shop visits. These services retain the same user-controlled music and local-music preservation policy.
+
+## Proposed implementation
+
+Use concise narrated menus for arrival, food, seating, activities, jobs and leaving. Show price, duration, age suitability and dietary effects before purchase. Keep counter service, table service and automat purchasing distinct.
+
+Reuse native NPC hunger/thirst, food purchasing, opening hours, staffing, stock, careers and optional business ownership. Child visits remain supervised, age-appropriate outings under the existing childhood rules; adults can visit normally. Ownership would concern the recreated in-game premises, not the real company.
+
+Build original soundscapes from suitable permitted assets: crockery and conversation, kitchen activity, automat doors and coins, footsteps, ride machinery and crowds. Music stays optional and user-controlled, with local music preserved. Historical atmosphere must remain understandable with music off. No assets are downloaded by this proposal.
+
+Research historical menu prices separately, retaining their date and currency and stating any conversion method. Do not alter modern reference values for the vehicle-to-money cheat. Exact menus, prices, layouts and ride selections remain future research tasks.

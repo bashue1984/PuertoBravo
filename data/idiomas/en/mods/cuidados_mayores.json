@@ -43,6 +43,8 @@
     "Minutos del mundo": "World minutes",
     "Cero solo para juegos de mesa, que conservan sus propias reglas.": "Zero only for board games, which retain their own rules.",
     "Mejora del ánimo": "Mood improvement",
-    "Mayores: actividades": "Seniors: activities"
+    "Mayores: actividades": "Seniors: activities",
+    "Escucha la descripción del lugar. Las opciones siguientes muestran sus servicios disponibles.": "Hear the place description. The following options list its available services.",
+    "Indica los cuidados completados y el tiempo de atención que falta. Solo cuenta el tiempo con pago, personal y suministros disponibles.": "Shows completed care sessions and the remaining care time. Time counts only when payment, staff and supplies are available."
   }
 }

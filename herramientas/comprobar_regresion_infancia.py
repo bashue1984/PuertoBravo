@@ -8,6 +8,8 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 CONTROLES = [
+    ("versión de la publicación", "from herramientas import verificar_release as V\nV.A.es_mas_nueva = lambda actual, previa: True",
+     "pruebas/test_preparar_release.py", "same_or_older_compiled_release"),
     ("guarda infantil", "from juego import combate\ncombate.infancia_activa = lambda p: False",
      "pruebas/test_infancia_guardas.py", "ataque_base"),
     ("perfil de patadas", "from juego import combate_sin_armas as S\nS.arma = lambda p, base: base",

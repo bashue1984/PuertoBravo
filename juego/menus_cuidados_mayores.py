@@ -27,7 +27,8 @@ def opciones_lugar(p, l, menu_padre=None):
 
 def menu_lugar(p, l):
     from .menus_lugar import _menu_lugar
-    return _menu_lugar(p, l, [Opcion(l.desc or l.nombre)])
+    return _menu_lugar(p, l, [Opcion(l.desc or l.nombre,
+                                   ayuda=tr("Escucha la descripción del lugar. Las opciones siguientes muestran sus servicios disponibles."))])
 
 
 def menu(p, l):
@@ -74,7 +75,8 @@ def menu(p, l):
                     ayuda=tr("Se cobra hoy y cada nuevo día mientras permaneces aquí. El mismo personal y los suministros del centro atienden a todos.")))
             else:
                 ops.append(Opcion(tr("Atenciones completadas: {n}. Faltan {minutos} minutos de cuidados.").format(
-                    n=r["atendido"], minutos=int(r["restante"]))))
+                    n=r["atendido"], minutos=int(r["restante"])),
+                    ayuda=tr("Indica los cuidados completados y el tiempo de atención que falta. Solo cuenta el tiempo con pago, personal y suministros disponibles.")))
                 ops.append(Opcion(tr("Permanecer aquí 24 horas para recibir cuidados"),
                     lambda: hacer(lambda: s.usar(l), tr("Has recibido cuidados del personal del centro.")),
                     ayuda=tr("Avanza el tiempo normal del mundo y puedes morir por causas naturales. El reloj detenido, la falta de pago, de personal o de suministros impiden los cuidados.")))
