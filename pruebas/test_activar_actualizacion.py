@@ -286,7 +286,7 @@ def test_changed_package_or_unreviewed_config_cannot_activate(setup):
                       {"source_sha": "c0b1137bb80058367bbab85f6c44e867456d6de5"},
                       {"run_id": "48775073932"}, {"source_sha": "d9916d0242ed58125866e5c4771d886964a0a0a6"},
                       {"run_id": "48777018595"}, {"version": "1.8.5.3"},
-                      {"source_sha": "88ed8814e175f0f3b601a3d449df6757d71a7243"}, {"run_id": "48786970211"}):
+                      {"source_sha": "88ed8814e175f0f3b601a3d449df6757d71a7243"}, {"run_id": "48786970211"}, {"version": "1.8.5.4"}):
         with pytest.raises(ValueError, match="configuration"):
             T.activate(s.api, dict(s.cfg, **overrides), untouched)
     folder = s.directory("tampered")
@@ -326,8 +326,9 @@ def test_only_fixed_explicit_activation_push_is_authorised():
              "repository": {"full_name": T.REPOSITORY, "id": int(T.REPOSITORY_ID)}}
     T.authorised_context(env, event)
     for key, value in (("GITHUB_EVENT_NAME", "workflow_dispatch"), ("GITHUB_REF", "refs/heads/main"),
-                       ("GITHUB_REF", "refs/heads/community/activate-1.8.5.4"),
+                       ("GITHUB_REF", "refs/heads/community/activate-1.8.5.5"),
                        ("GITHUB_REF", "refs/heads/release/activate-1.8.5.3"),
+                       ("GITHUB_REF", "refs/heads/release/activate-1.8.5.4"),
                        ("GITHUB_REPOSITORY", "another/game")):
         with pytest.raises(ValueError):
             T.authorised_context(dict(env, **{key: value}), event)
@@ -518,7 +519,7 @@ def test_main_persists_safe_failure_receipt_even_after_verified_rollback(setup, 
     folder = s.directory()
     root = tmp_path / "root"
     (root / "docs").mkdir(parents=True)
-    (root / "docs/release-activation-1.8.5.4.json").write_text(json.dumps(s.cfg), encoding="utf-8")
+    (root / "docs/release-activation-1.8.5.5.json").write_text(json.dumps(s.cfg), encoding="utf-8")
     event = tmp_path / "event.json"
     event.write_text("{}", encoding="utf-8")
     monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
@@ -816,3 +817,12 @@ def test_every_retained_backup_and_component_blocks_a_changed_stable_transition(
         T.switch_stable(s.api, s.directory(), b"not reached")
     assert_no_mutations(s.api)
     assert group["version.json"]["id"] == T.OLD_ID
+
+
+def test_immediate_predecessor_release_marker_is_not_authorised():
+    env = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": T.REPOSITORY,
+           "GITHUB_REF": "refs/heads/" + T.BRANCH, "GITHUB_EVENT_NAME": "push", "GITHUB_SHA": "a" * 40}
+    event = {"head_commit": {"id": "a" * 40, "message": "[activate-updater-1.8.5.4] previous release"},
+             "repository": {"full_name": T.REPOSITORY, "id": int(T.REPOSITORY_ID)}}
+    with pytest.raises(ValueError):
+        T.authorised_context(env, event)

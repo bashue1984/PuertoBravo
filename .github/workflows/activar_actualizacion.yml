@@ -1,8 +1,8 @@
-name: Activate reviewed community updater 1.8.5.4
+name: Activate reviewed community updater 1.8.5.5
 
 on:
   push:
-    branches: [release/activate-1.8.5.4]
+    branches: [release/activate-1.8.5.5]
 
 permissions:
   contents: read
@@ -12,8 +12,8 @@ jobs:
     if: >-
       github.repository == 'bashue1984/PuertoBravo' &&
       github.event_name == 'push' &&
-      github.ref == 'refs/heads/release/activate-1.8.5.4' &&
-      startsWith(github.event.head_commit.message, '[activate-updater-1.8.5.4]')
+      github.ref == 'refs/heads/release/activate-1.8.5.5' &&
+      startsWith(github.event.head_commit.message, '[activate-updater-1.8.5.5]')
     runs-on: windows-latest
     timeout-minutes: 120
     concurrency:

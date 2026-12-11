@@ -1,0 +1,17 @@
+# Disabled automatic-update preparation for 1.8.5.5
+
+This draft is based on the exact 1.8.5.4 activation commit `18bcdbdbf155f03447663573910d72dab6d40659`. It is not executable authorization: `release-activation-1.8.5.5.json` remains `ready: false`, and all unknown candidate/source/run/artifact evidence is null.
+
+The fixed-pin authenticator is structurally unchanged. Its inherited `SOURCE`, `RUN`, and `componentes.json` constants remain inert values from the predecessor until the exact final 1.8.5.5 source/run and migrated component identity are reviewed. They must be replaced atomically with the completed JSON pins before any final rehearsal or enabling. `pending_component_manifest` is a review worksheet only; the actual enforcement remains the helper's fixed `PROTECTED` entry. Do not infer readiness from this draft's version label.
+
+The verified immediate predecessor is stable asset 865748763, 3,165 bytes, SHA-256 `a6011284282406128d6bbc3166609adbe3dcc31aef84bf0bb732a22139276474`. The 1.8.5.4 activation completed successfully in run 48801963214, including native signature and exact canonical public-byte verification. The computed retained name is `version-backup-1.8.5.4-a601128428240612.json`.
+
+The existing 1.8.5.3 backup is explicitly protected at its actual name `version-backup-1.8.5.3-d7097bc77f041cfa.json`, asset 865368543, 2,777 bytes, SHA-256 `d7097bc77f041cfa8b202a299f70b0d7f57a1e42b0da35f22272bd17d5953662`. Both earlier backups and `comunidad.json` remain protected. The dependency migration will change `componentes.json`; its final ID, size and hash must replace the inherited entry before this activation is usable. Existing unrelated stable assets, including model/music copies and any component backup, remain covered by the unchanged before/after snapshot checks.
+
+The native signature/key, exact source/artifact/attempt authentication, release ownership marker, package-byte checks, staged rename, rollback verification, public failure receipts and visible release-status handling are retained. Candidate and publisher attempts remain separate. A publication-only retry still authenticates all six original source/build/preparation jobs and the exact successful publisher.
+
+Canonical verification retains a 600-second request-start window, fifteen-second spacing and at most 41 starts, with an independent full rollback window. Other small public checks remain thirty seconds/two seconds/16 starts. No new request starts after its deadline; the existing 300-second per-request transport timeout still applies. Query variants do not satisfy canonical verification.
+
+The workflow is fixed to `release/activate-1.8.5.5` and the explicit `[activate-updater-1.8.5.5]` marker. No production activation branch is created by this preparation. The .4 branch and marker are rejected in the successor tests.
+
+Version-dependent publication/packaging constants and synthetic fixtures must come from the exact released 1.8.5.5 source, with 1.8.5.4 as predecessor and all intervening fixes preserved. This draft changes only the activation helper, its tests, workflow and versioned planning documents. Once final evidence is supplied, run the focused native activation/transport/publication/packaging rehearsal and narrow pin check. No new source compilation is required solely for this independent feed activation. This document makes no activation, publication or local-installation claim.

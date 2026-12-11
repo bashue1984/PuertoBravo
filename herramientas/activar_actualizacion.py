@@ -1,4 +1,4 @@
-"""Activate only the reviewed 1.8.5.4 release, preserving and verifying rollback."""
+"""Activate only the reviewed 1.8.5.5 release, preserving and verifying rollback."""
 import argparse
 import json
 import os
@@ -25,22 +25,23 @@ PUBLIC_WINDOW_SECONDS = 30
 CANONICAL_ATTEMPTS = 41
 CANONICAL_RETRY_SECONDS = 15
 CANONICAL_WINDOW_SECONDS = 600
-BRANCH = "release/activate-1.8.5.4"
-MARKER = "[activate-updater-1.8.5.4]"
+BRANCH = "release/activate-1.8.5.5"
+MARKER = "[activate-updater-1.8.5.5]"
 STABLE_ID = "469026240"
-OLD_ID = 865368543
-OLD_BYTES = 2777
-OLD_HASH = "d7097bc77f041cfa8b202a299f70b0d7f57a1e42b0da35f22272bd17d5953662"
-BACKUP = "version-backup-1.8.5.3-" + OLD_HASH[:16] + ".json"
-LIMITATION = ("These are manual-download packages. Automatic updates do not yet advertise 1.8.5.4; "
+OLD_ID = 865748763
+OLD_BYTES = 3165
+OLD_HASH = "a6011284282406128d6bbc3166609adbe3dcc31aef84bf0bb732a22139276474"
+BACKUP = "version-backup-1.8.5.4-" + OLD_HASH[:16] + ".json"
+LIMITATION = ("These are manual-download packages. Automatic updates do not yet advertise 1.8.5.5; "
               "the existing cheats-stable channel and component releases remain unchanged.")
-ACTIVE_NOTES = ("Automatic updates now advertise these verified 1.8.5.4 packages through the existing "
+ACTIVE_NOTES = ("Automatic updates now advertise these verified 1.8.5.5 packages through the existing "
                 "cheats-stable channel and community signing key. Component releases remain unchanged.")
 MANUAL_STATUS = ("Manual packages only. The cheats-stable channel is unchanged; "
-                 "automatic updates do not yet advertise 1.8.5.4.")
-ACTIVE_STATUS = "Automatic updates are enabled for 1.8.5.4. The established community signing key is unchanged."
+                 "automatic updates do not yet advertise 1.8.5.5.")
+ACTIVE_STATUS = "Automatic updates are enabled for 1.8.5.5. The established community signing key is unchanged."
 ERRORS = (OSError, RuntimeError, ValueError, KeyError, A.ErrorActualizacion)
 PROTECTED = {
+    "version-backup-1.8.5.3-d7097bc77f041cfa.json": (865368543, 2777, "d7097bc77f041cfa8b202a299f70b0d7f57a1e42b0da35f22272bd17d5953662"),
     "version-backup-1.8.5.2-b7e07da4b67f150c.json": (864914102, 3029, "b7e07da4b67f150c1e7df8a130f7154a8bc23d818492aa729340ddf635767355"),
     "version-backup-1.8.5.1-6b23bc0e4a6f8ecd.json": (863046071, 1474, "6b23bc0e4a6f8ecdef28cff846ddf63b597c7f2aa9511d83f2b5409b255194c5"),
     "componentes.json": (863045927, 1829, "bf5973baa312c1b70e4f854e143b84c9d90cf3218b1fef8abd25e6ce74685880"),
@@ -458,7 +459,7 @@ def main():
     try:
         event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
         authorised_context(os.environ, event)
-        cfg = configuration(json.loads((P.ROOT / "docs/release-activation-1.8.5.4.json").read_text(encoding="utf-8")))
+        cfg = configuration(json.loads((P.ROOT / "docs/release-activation-1.8.5.5.json").read_text(encoding="utf-8")))
         attempts = {key: str(cfg[key]) for key in ("run_attempt", "publication_attempt")}
         api = Github(os.environ.get("GH_TOKEN", ""))
         authenticate(api, cfg)
