@@ -1,0 +1,14 @@
+{
+  "combate_sin_armas": [
+    {
+      "id": "patadas",
+      "nombre": "Patadas",
+      "desc": "Golpea con los pies. Una patada llega un poco más lejos y pega más fuerte, pero tarda más en repetirse. Sigues sin llevar un arma.",
+      "dano_factor": 1.5,
+      "alcance_factor": 1.1,
+      "cadencia_factor": 1.4,
+      "precision_factor": 1,
+      "sonido": "golpe"
+    }
+  ]
+}
