@@ -16,6 +16,30 @@ pytestmark = pytest.mark.unit
 SEED = bytes(range(32))
 
 
+# Nombres de la ejecución publicada: los alias del segundo intento no prueban el primero.
+SOURCE_JOBS = ("Architecture and lint", "Unit tests and negative controls", "Focused gameplay checks",
+               "Focused updater checks", "Compile and verify a candidate artifact",
+               "Prepare verified manual release packages")
+PUBLISHER = "Publish verified manual community release"
+
+
+def attempt_jobs(attempt):
+    names = (*SOURCE_JOBS, PUBLISHER)
+    jobs = [dict(id=attempt * 100 + index, name=name, run_id=int(T.RUN), run_attempt=attempt,
+                 head_sha=T.SOURCE, status="completed", conclusion="success") for index, name in enumerate(names, 1)]
+    return {"total_count": len(jobs), "jobs": jobs}
+
+
+def publication_retry(s):
+    s.cfg["publication_attempt"] = "2"
+    s.api.conclusion = "failure"
+    s.api.job_lists[1]["jobs"][-1]["conclusion"] = "failure"
+
+
+def assert_no_mutations(api):
+    assert not any(e[0] in ("PATCH", "POST", "upload", "DELETE") for e in api.events)
+
+
 class FakeGithub:
     def __init__(self, cfg, report, files, old):
         self.cfg, self.report, self.files = cfg, report, files
@@ -25,6 +49,7 @@ class FakeGithub:
                         "draft": False, "prerelease": False,
                         "body": P.release_body(report, cfg["receipt_sha256"])}
         self.status, self.conclusion = "completed", "success"
+        self.attempts, self.job_lists = {}, {1: attempt_jobs(1), 2: attempt_jobs(2)}
         self.fail_new_rename = self.fail_restore = self.fail_public_new = False
         self.corrupt_package = False
         for name, raw in files.items():
@@ -47,11 +72,21 @@ class FakeGithub:
 
     def json(self, method, path, payload=None):
         self.events.append((method, path, copy.deepcopy(payload)))
-        if path == PREFIX + "/actions/runs/" + T.RUN + "/attempts/1":
-            return {"id": int(T.RUN), "run_attempt": 1, "head_sha": T.SOURCE, "head_branch": P.BRANCH,
-                    "event": "push", "path": ".github/workflows/pruebas.yml", "status": self.status,
-                    "conclusion": self.conclusion, "head_commit": {"message": "[candidate] [release] verified"},
-                    "repository": {"id": int(T.REPOSITORY_ID), "full_name": T.REPOSITORY}}
+        if path.startswith(PREFIX + "/actions/runs/" + T.RUN + "/attempts/"):
+            tail = path.split("/attempts/", 1)[1]
+            attempt = int(tail.split("/", 1)[0])
+            if attempt not in (1, 2):
+                raise ApiError(404)
+            if tail.endswith("/jobs?per_page=100"):
+                return copy.deepcopy(self.job_lists[attempt])
+            value = {"id": int(T.RUN), "run_attempt": attempt, "head_sha": T.SOURCE, "head_branch": P.BRANCH,
+                     "event": "push", "path": ".github/workflows/pruebas.yml",
+                     "status": self.status if attempt == 1 else "completed",
+                     "conclusion": self.conclusion if attempt == 1 else "success",
+                     "head_commit": {"message": "[candidate] [release] verified"},
+                     "repository": {"id": int(T.REPOSITORY_ID), "full_name": T.REPOSITORY}}
+            value.update(self.attempts.get(attempt, {}))
+            return copy.deepcopy(value)
         if path.startswith(PREFIX + "/actions/artifacts/"):
             ident = int(path.rsplit("/", 1)[-1])
             if ident == 100:
@@ -131,7 +166,7 @@ def setup(tmp_path, monkeypatch):
     monkeypatch.setattr(E, "activa", lambda: False)
     monkeypatch.setattr(T.time, "sleep", lambda seconds: None)
     cfg = {"schema": 1, "ready": True, "source_sha": T.SOURCE, "run_id": T.RUN,
-           "run_attempt": "1", "repository": T.REPOSITORY, "version": P.VERSION,
+           "run_attempt": "1", "publication_attempt": "1", "repository": T.REPOSITORY, "version": P.VERSION,
            "candidate_artifact_id": "100", "candidate_sha256": "b" * 64,
            "prepared_artifact_ids": dict(zip((*P.KINDS, "receipt"), ("101", "102", "103", "104")))}
     files, assets = {}, {}
@@ -620,3 +655,137 @@ def test_reviewed_release_notes_match_the_versioned_manual_document():
     active = T.active_notes({"notes": notes})
     assert T.LIMITATION not in active and active.count(T.ACTIVE_NOTES) == 1
     assert notes.replace(T.LIMITATION, T.ACTIVE_NOTES) == active
+
+
+def test_publication_only_retry_preserves_original_receipt_and_candidate_attempt(setup):
+    s = setup
+    publication_retry(s)
+    ctx = T.authenticate(s.api, s.cfg)
+    assert ctx["run_attempt"] == "1"
+    assert ctx["source_sha"] == T.SOURCE and ctx["run_id"] == T.RUN
+    assert_no_mutations(s.api)
+    paths = [event[1] for event in s.api.events if event[0] == "GET"]
+    for attempt in (1, 2):
+        assert PREFIX + "/actions/runs/" + T.RUN + "/attempts/" + str(attempt) + "/jobs?per_page=100" in paths
+    folder = s.directory()
+    assert T.activate(s.api, s.cfg, folder)["automatic_updates"]
+    assert (folder / P.RECEIPT).read_bytes() == s.api.files[P.RECEIPT]
+    assert json.loads((folder / P.RECEIPT).read_bytes())["run_attempt"] == "1"
+
+
+@pytest.mark.parametrize("publication", [None, "", 0, -1, True, "0", "1.0"])
+def test_publication_attempt_is_required_positive_and_not_guessed(setup, publication):
+    s = setup
+    if publication is None:
+        s.cfg.pop("publication_attempt")
+    else:
+        s.cfg["publication_attempt"] = publication
+    with pytest.raises(ValueError):
+        T.authenticate(s.api, s.cfg)
+    assert not s.api.events
+
+
+def test_publication_cannot_precede_candidate_or_refer_to_future_attempt(setup):
+    s = setup
+    with pytest.raises(ValueError, match="precede"):
+        T.authenticate(s.api, dict(s.cfg, run_attempt="2", publication_attempt="1"))
+    assert not s.api.events
+    with pytest.raises(ApiError):
+        T.authenticate(s.api, dict(s.cfg, publication_attempt="3"))
+    assert_no_mutations(s.api)
+
+
+@pytest.mark.parametrize("attempt", [1, 2])
+@pytest.mark.parametrize("field,value", [
+    ("id", 9), ("run_attempt", 3), ("head_sha", "e" * 40), ("head_branch", "another"),
+    ("event", "workflow_dispatch"), ("path", ".github/workflows/another.yml"),
+    ("repository", {"id": 9, "full_name": T.REPOSITORY}),
+    ("repository", {"id": int(T.REPOSITORY_ID), "full_name": "other/repo"}),
+    ("status", "in_progress"), ("head_commit", {"message": "[candidate] no release"}),
+])
+def test_both_attempt_identities_and_completion_are_authenticated(setup, attempt, field, value):
+    s = setup
+    publication_retry(s)
+    s.api.attempts[attempt] = {field: value}
+    with pytest.raises(ValueError):
+        T.activate(s.api, s.cfg, s.directory())
+    assert_no_mutations(s.api)
+
+
+@pytest.mark.parametrize("conclusion", ["failure", "cancelled", "skipped", None])
+def test_publication_attempt_must_itself_succeed(setup, conclusion):
+    s = setup
+    publication_retry(s)
+    s.api.attempts[2] = {"conclusion": conclusion}
+    with pytest.raises(ValueError, match="finish successfully"):
+        T.authenticate(s.api, s.cfg)
+    assert_no_mutations(s.api)
+
+
+@pytest.mark.parametrize("name", SOURCE_JOBS)
+@pytest.mark.parametrize("failure", ["missing", "failed", "incomplete", "skipped"])
+def test_every_original_source_gate_is_required_even_if_retry_aliases_succeed(setup, name, failure):
+    s = setup
+    publication_retry(s)
+    listing = s.api.job_lists[1]
+    job = next(j for j in listing["jobs"] if j["name"] == name)
+    if failure == "missing":
+        listing["jobs"].remove(job)
+        listing["total_count"] -= 1
+    elif failure == "incomplete":
+        job["status"] = "in_progress"
+    else:
+        job["conclusion"] = "failure" if failure == "failed" else "skipped"
+    with pytest.raises(ValueError, match="required Actions job"):
+        T.activate(s.api, s.cfg, s.directory())
+    assert_no_mutations(s.api)
+
+
+@pytest.mark.parametrize("failure", ["missing", "failed", "incomplete", "skipped"])
+def test_exact_retry_publisher_is_required_not_just_successful_run_metadata(setup, failure):
+    s = setup
+    publication_retry(s)
+    listing = s.api.job_lists[2]
+    job = next(j for j in listing["jobs"] if j["name"] == PUBLISHER)
+    if failure == "missing":
+        listing["jobs"].remove(job)
+        listing["total_count"] -= 1
+    elif failure == "incomplete":
+        job["status"] = "in_progress"
+    else:
+        job["conclusion"] = "failure" if failure == "failed" else "skipped"
+    with pytest.raises(ValueError, match="required Actions job"):
+        T.authenticate(s.api, s.cfg)
+    assert_no_mutations(s.api)
+
+
+@pytest.mark.parametrize("attempt", [1, 2])
+@pytest.mark.parametrize("failure", ["duplicate-name", "duplicate-id", "missing-page", "too-many", "boolean-count",
+                                     "wrong-run", "wrong-attempt", "wrong-source", "non-object"])
+def test_job_evidence_is_complete_bounded_unique_and_exact(setup, attempt, failure):
+    s = setup
+    publication_retry(s)
+    listing = s.api.job_lists[attempt]
+    jobs = listing["jobs"]
+    if failure == "duplicate-name":
+        jobs[1]["name"] = jobs[0]["name"]
+    elif failure == "duplicate-id":
+        jobs[1]["id"] = jobs[0]["id"]
+    elif failure == "missing-page":
+        listing["total_count"] += 1
+    elif failure == "too-many":
+        listing["jobs"] = [dict(jobs[0], id=i + 1, name="other" + str(i)) for i in range(101)]
+        listing["total_count"] = 101
+    elif failure == "boolean-count":
+        listing["total_count"] = True
+    elif failure == "wrong-run":
+        jobs[0]["run_id"] = int(T.RUN) + 1
+    elif failure == "wrong-attempt":
+        jobs[0]["run_attempt"] = attempt + 1
+    elif failure == "wrong-source":
+        jobs[0]["head_sha"] = "e" * 40
+    else:
+        jobs[0] = None
+    with pytest.raises(ValueError):
+        T.authenticate(s.api, s.cfg)
+    assert_no_mutations(s.api)
