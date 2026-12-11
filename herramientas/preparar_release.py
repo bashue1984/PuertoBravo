@@ -68,10 +68,56 @@ def check_zip(path, update=False):
     return {"file": path.name, "bytes": path.stat().st_size, "sha256": C.digest(path)}
 
 
+def tracked_source_archive(root, source_sha, destination):
+    """Archive exact committed blobs, bypassing checkout and export conversions."""
+    entries, seen = [], set()
+    for row in V.git(root, "ls-tree", "-r", "-z", source_sha).split(b"\0"):
+        if not row:
+            continue
+        metadata, raw_name = row.split(b"\t", 1)
+        mode, kind, oid = metadata.decode("ascii").split()
+        name = raw_name.decode("utf-8")
+        V.member_name(zipfile.ZipInfo(name))
+        if mode not in ("100644", "100755") or kind != "blob" or name.casefold() in seen:
+            raise ValueError("Tracked source must contain unique ordinary files")
+        if not re.fullmatch(r"[0-9a-f]{40}", oid):
+            raise ValueError("Invalid committed blob identity")
+        seen.add(name.casefold())
+        entries.append((name, oid))
+    with subprocess.Popen(["git", "cat-file", "--batch"], cwd=root, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
+        try:
+            with zipfile.ZipFile(destination, "x", zipfile.ZIP_DEFLATED, allowZip64=True) as output:
+                for name, oid in entries:
+                    process.stdin.write((oid + "\n").encode("ascii"))
+                    process.stdin.flush()
+                    header = process.stdout.readline(256).split()
+                    if (len(header) != 3 or header[:2] != [oid.encode("ascii"), b"blob"]
+                            or not header[2].isdigit()):
+                        raise ValueError("Git returned an unexpected committed blob")
+                    remaining = int(header[2])
+                    info = zipfile.ZipInfo(name)
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    with output.open(info, "w", force_zip64=True) as target:
+                        while remaining:
+                            block = process.stdout.read(min(remaining, 1024 * 1024))
+                            if not block:
+                                raise ValueError("Git returned an incomplete committed blob")
+                            target.write(block)
+                            remaining -= len(block)
+                    if process.stdout.read(1) != b"\n":
+                        raise ValueError("Git returned an invalid committed blob terminator")
+            process.stdin.close()
+            if process.wait() != 0:
+                raise ValueError("Git could not read the committed source")
+        except BaseException:
+            process.kill()
+            raise
+
+
 def source_zip(root, archive, destination, stage, state, bridge, candidate_sha256):
     tracked = stage / "tracked-source.zip"
-    subprocess.run(["git", "archive", "--format=zip", "--output=" + str(tracked), state["source_sha"]],
-                   cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    tracked_source_archive(root, state["source_sha"], tracked)
     identity = {
         "schema": 1, "source_sha": state["source_sha"], "run_id": state["run_id"],
         "run_attempt": state["run_attempt"], "candidate_sha256": candidate_sha256,
