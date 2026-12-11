@@ -418,7 +418,8 @@ def test_caja_no_pisa_venta_intercalada_en_permiso(tienda):
     assert p.j.dinero == dinero and c.caja(l)["saldo"] == saldo + 7
 
 
-def test_vehiculo_muerto_rechaza_incluso_con_truco(tienda):
+@pytest.mark.parametrize("marcado", [False, True])
+def test_vehiculo_muerto_rechaza_incluso_con_truco(tienda, marcado):
     from juego.entidades import Vehiculo
     p, l, c = tienda
     v = Vehiculo(p.modelos["utilitario"], l.x, l.y)
@@ -427,7 +428,7 @@ def test_vehiculo_muerto_rechaza_incluso_con_truco(tienda):
     _poner(p, "edificios_desde_vehiculo")
     s = pedido(p, l, c)
     v.salud = 0
-    v.muerto = True
+    v.muerto = marcado
     antes = foto(p)
     assert not comprar(p, l, c, s=s)["ok"] and foto(p) == antes
 
@@ -494,6 +495,8 @@ def test_seis_mostradores_reales_usan_catalogo_y_lote_nativo(robot, ident):
     o = c.ofertas(l, servicio["id"], modo)[0]
     s = pedido(p, l, c, modo, servicio["id"])
     antes, bolsa = p.j.dinero, copy.deepcopy(p.j.encima)
+    if modo == "comer" and servicio.get("estilo") == "mesa":
+        assert c.esperar(l, s, lambda: True)
     r = c.comprar(l, servicio["id"], o["id"], modo=modo, solicitud=s)
     assert r["ok"] and p.j.dinero == antes - o["precio"]
     assert c.caja(l)["saldo"] == o["precio"]
@@ -599,3 +602,94 @@ def test_primera_compra_adulta_sin_realismo_prepara_identidad_antes_del_menu(tie
     s = c.solicitud(l, "mostrador", "llevar", permiso)
     assert s is not None
     assert c.comprar(l, "mostrador", "sandwich", solicitud=s)["ok"]
+
+def test_servicio_no_puede_cobrar_para_otro_edificio(tienda):
+    p, l, c = tienda
+    s = pedido(p, l, c)
+    p.datos["comercios_historicos"][0]["negocio"] = "bar_puerto"
+    antes = foto(p)
+    assert comprar(p, l, c, s=s)["motivo"] == "contexto" and foto(p) == antes
+
+def mesa(p):
+    p.datos["comercios_historicos"][0].update(estilo="mesa", minutos=5)
+    p.j.hambre = 90
+
+
+def test_mesa_exige_certificado_nativo_no_solo_permiso_true(tienda):
+    p, l, c = tienda
+    mesa(p)
+    s = pedido(p, l, c, "comer")
+    antes = foto(p)
+    assert comprar(p, l, c, modo="comer", s=s)["motivo"] == "servicio" and foto(p) == antes
+    reloj, dinero, hambre = p.reloj, p.j.dinero, p.j.hambre
+    assert c.esperar(l, s, lambda: True)
+    assert p.reloj == pytest.approx(reloj + 5) and p.j.dinero == dinero and p.j.hambre >= hambre
+    assert comprar(p, l, c, modo="comer", s=s)["ok"]
+    despues = foto(p)
+    assert comprar(p, l, c, modo="comer", s=s)["ok"] and foto(p) == despues
+    assert not c.esperar(l, s, lambda: True) and p.reloj == pytest.approx(reloj + 5)
+
+
+def test_mesa_no_acepta_tiempo_inventado_ni_vuelve_a_esperar(tienda, monkeypatch):
+    p, l, c = tienda
+    mesa(p)
+    s = pedido(p, l, c, "comer")
+    oyentes = p.eventos.oyentes("tiempo")
+    def sin_tiempo(horas):
+        p.reloj += horas * 60
+    monkeypatch.setattr(p, "pasar_horas", sin_tiempo)
+    assert not c.esperar(l, s, lambda: True)
+    assert comprar(p, l, c, modo="comer", s=s)["motivo"] == "servicio"
+    assert p.j.dinero == 1000 and not c.datos
+    assert p.eventos.oyentes("tiempo") == oyentes
+    assert not c.esperar(l, s, lambda: True)
+
+
+def test_mesa_durante_espera_no_paga_y_detecta_interrupcion_que_luego_desaparece(tienda, monkeypatch):
+    p, l, c = tienda
+    mesa(p)
+    s = pedido(p, l, c, "comer")
+    original = p.pasar_horas
+    def interrumpir(horas):
+        assert comprar(p, l, c, modo="comer", s=s)["motivo"] == "servicio"
+        original(horas / 2)
+        x = p.j.x
+        p.j.x += 100
+        original(horas / 2)
+        p.j.x = x
+    monkeypatch.setattr(p, "pasar_horas", interrumpir)
+    assert not c.esperar(l, s, lambda: True)
+    assert comprar(p, l, c, modo="comer", s=s)["motivo"] == "servicio"
+    assert p.j.dinero == 1000 and not c.datos and p.j.hambre >= 90
+
+
+def test_excepcion_del_reloj_cancela_certificado_y_libera_observador(tienda, monkeypatch):
+    p, l, c = tienda
+    mesa(p)
+    s = pedido(p, l, c, "comer")
+    oyentes = p.eventos.oyentes("tiempo")
+    def fallar(horas):
+        raise RuntimeError("fallo de reloj")
+    monkeypatch.setattr(p, "pasar_horas", fallar)
+    with pytest.raises(RuntimeError, match="fallo de reloj"):
+        c.esperar(l, s, lambda: True)
+    assert p.eventos.oyentes("tiempo") == oyentes and not c.datos
+    assert comprar(p, l, c, modo="comer", s=s)["motivo"] == "servicio"
+
+
+def test_mesa_cambia_precio_durante_el_servicio_no_cobra_sin_confirmacion(tienda, monkeypatch):
+    p, l, c = tienda
+    mesa(p)
+    s = pedido(p, l, c, "comer")
+    assert c.esperar(l, s, lambda: True)
+    precio = p.precio_producto
+    monkeypatch.setattr(p, "precio_producto", lambda *a: precio(*a) + 1)
+    assert comprar(p, l, c, modo="comer", s=s)["motivo"] == "precio_cambiado"
+    assert p.j.dinero == 1000 and not c.datos
+
+
+def test_para_llevar_en_salon_de_mesa_no_exige_espera(tienda):
+    p, l, c = tienda
+    mesa(p)
+    reloj = p.reloj
+    assert comprar(p, l, c)["ok"] and p.reloj == reloj

@@ -44,7 +44,7 @@ def presente(p, l, *, jugador=None, cuerpo=_AUSENTE, origen=None, vehiculo=_AUSE
     v = j.veh
     if vehiculo is not _AUSENTE and v is not vehiculo:
         return False
-    if v is not None and (v.muerto or not p.truco_en_vehiculo_al_sitio()):
+    if v is not None and (v.muerto or v.salud <= 0 or not p.truco_en_vehiculo_al_sitio()):
         return False
     radio = 16 if v is not None else 7
     if math.hypot(l.x - p.pos()[0], l.y - p.pos()[1]) > radio:
@@ -69,7 +69,7 @@ def destino(p, l):
     m = p.mapas.get(d.mapa) if d is not None else None
     e = edificio(p, l)
     if (d is None or m is None or e is None or m.lugares.get(d.id) is not d
-            or d.tipo != "salida" or d.get("puerta_interior") is not True
+            or d.tipo != "salida" or d.get("puerta_interior") is not True or d.get("a_pie") is not True
             or d.get("a_lugar") != l.id or d.get("edificio_id") != e.id
             or p.mundo.id == m.id or localidad(p.mundo) != localidad(m)
             or not p.mapa_jugable(m.id) or p.sis.mundo_abierto.cerrada(m.id)):

@@ -45,7 +45,7 @@
       "lugar": "lyons_comedor",
       "negocio": "lyons_entrada",
       "nombre": "Servicio de mesa del comedor de Lyons",
-      "ayuda": "Pide un plato y lo consumes al momento en la mesa. Cada plato se paga por separado; no añade comida a tu inventario.",
+      "ayuda": "Siéntate, consulta la carta y pide un plato. El servicio tarda cinco minutos del mundo; solo se cobra y consume cuando termina sin interrupciones.",
       "modos": [
         "comer"
       ],
@@ -56,14 +56,16 @@
         "agua_botella"
       ],
       "existencias": 24,
-      "reposicion": 24
+      "reposicion": 24,
+      "estilo": "mesa",
+      "minutos": 5
     },
     {
       "id": "lyons_salon_te",
       "lugar": "lyons_salon_te",
       "negocio": "lyons_entrada",
       "nombre": "Salón de té de Lyons",
-      "ayuda": "Pide té y algo de comer, aquí o para llevar. Cada unidad se paga por separado.",
+      "ayuda": "Toma asiento para un servicio de té de cinco minutos o compra para llevar al momento. Cada unidad se paga por separado.",
       "modos": [
         "comer",
         "llevar"
@@ -75,7 +77,9 @@
         "croissant"
       ],
       "existencias": 24,
-      "reposicion": 24
+      "reposicion": 24,
+      "estilo": "mesa",
+      "minutos": 5
     },
     {
       "id": "freiduria_historica",
