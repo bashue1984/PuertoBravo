@@ -6,7 +6,7 @@ from .menus import Menu, Opcion
 
 def es_suyo(p, l):
     s = p.sis.cuidados_mayores
-    return s.aqui(l) and ("residencia" in F.programas(l) or bool(s.actividades(l)))
+    return s.residencia(l) or bool(s.actividades(l))
 
 
 def opciones_lugar(p, l, menu_padre=None):
@@ -18,9 +18,13 @@ def opciones_lugar(p, l, menu_padre=None):
         if (origen is not None and p.app.pila and p.app.pila[-1] is origen
                 and p.sis.cuidados_mayores.vigente(j, cuerpo) and es_suyo(p, l)):
             menu(p, l)
-    titulo = tr("Cuidados voluntarios para mayores") if "residencia" in F.programas(l) else tr("Actividades para mayores")
-    opcion = Opcion(titulo, abrir,
-                    ayuda=tr("Desde los 65 años, en persona. Participar es voluntario; puedes marcharte cuando quieras."))
+    residencia = p.sis.cuidados_mayores.residencia(l)
+    publicas = any(a.get("edad_min", 65) == 18 for a in p.sis.cuidados_mayores.actividades(l))
+    titulo = (tr("Cuidados voluntarios para mayores") if residencia else
+              tr("Actividades del parque y del centro cívico") if publicas else tr("Actividades para mayores"))
+    ayuda = (tr("Desde los 18 años y tras la infancia, en persona y a pie. Las actividades avanzan el reloj; cada beneficio se concede una vez al día.")
+             if publicas else tr("Desde los 65 años, en persona. Participar es voluntario; puedes marcharte cuando quieras."))
+    opcion = Opcion(titulo, abrir, ayuda=ayuda)
     opcion.cuidados_mayores = True
     return [opcion]
 
@@ -37,7 +41,7 @@ def menu(p, l):
         return None
 
     def vigente():
-        return s.vigente(j, cuerpo) and s.aqui(l)
+        return s.vigente(j, cuerpo) and es_suyo(p, l)
 
     def accion_vigente():
         return bool(p.app.pila and p.app.pila[-1] is m) and vigente()
@@ -67,7 +71,7 @@ def menu(p, l):
         if not vigente():
             return [Opcion(tr("Volver"), cerrar)]
         ops = []
-        if "residencia" in F.programas(l):
+        if s.residencia(l):
             r = s.estado(l)
             if r is None:
                 ops.append(Opcion(tr("Inscribirme voluntariamente: {euros} euros por día").format(euros=F.PROGRAMAS["residencia"]["precio"]),
@@ -90,11 +94,11 @@ def menu(p, l):
                     ops.append(Opcion(a["nombre"], lambda a=a: jugar(a), ayuda=a.get("ayuda", "")))
             else:
                 ops.append(Opcion(a["nombre"],
-                    lambda a=a: hacer(lambda: s.actividad(l, a["id"]), a.get("texto", "")),
+                    lambda a=a: hacer(lambda: s.actividad(l, a["id"], permiso=accion_vigente), a.get("texto", "")),
                     ayuda=a.get("ayuda", "")))
         ops.append(Opcion(tr("Volver"), cerrar))
         return ops
 
-    m = Menu(p.app, tr("Vida y cuidados de mayores en {local}").format(local=l.nombre), opciones)
+    m = Menu(p.app, tr("Actividades y cuidados en {local}").format(local=l.nombre), opciones)
     p.app.abrir(m)
     return m

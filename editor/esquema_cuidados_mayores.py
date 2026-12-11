@@ -1,4 +1,4 @@
-"""Actividades para mayores en edificios y espacios ya existentes."""
+"""Actividades públicas y de mayores en edificios y espacios existentes."""
 from juego.i18n import tr
 
 
@@ -8,7 +8,7 @@ def c(k, e, t="texto", **kw):
 
 def aplicar(esquemas, secciones):
     esquemas["actividad_mayores"] = {
-        "titulo": tr("Actividad para mayores"),
+        "titulo": tr("Actividad pública o para mayores"),
         "resumen": lambda d: d.get("nombre") or d.get("id", ""),
         "campos": [
             c("id", tr("Identificador"), req=True),
@@ -16,6 +16,8 @@ def aplicar(esquemas, secciones):
                 ("tertulia", tr("Conversación")), ("paseo", tr("Descanso en el parque")),
                 ("comida", tr("Comida gratuita")), ("mesa", tr("Juego de mesa nativo"))]),
             c("lugares", tr("Lugares existentes"), "textos", req=True),
+            c("edad_min", tr("Edad mínima de participación"), "decimal", minimo=18, maximo=150,
+              ayuda=tr("Sin indicar: 65 años. Las tertulias y el parque admiten adultos desde los 18; comida gratuita y juegos de mayores conservan el mínimo de 65.")),
             c("juego", tr("Identificador del juego de mesa")),
             c("nombre", tr("Nombre"), req=True), c("nombre_en", tr("Nombre en inglés")),
             c("ayuda", tr("Ayuda"), "largo"), c("ayuda_en", tr("Ayuda en inglés"), "largo"),
@@ -28,4 +30,4 @@ def aplicar(esquemas, secciones):
         ],
     }
     if not any(k == "actividades_mayores" for k, _, _ in secciones):
-        secciones.append(("actividades_mayores", tr("Mayores: actividades"), "actividad_mayores"))
+        secciones.append(("actividades_mayores", tr("Actividades públicas y de mayores"), "actividad_mayores"))
