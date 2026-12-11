@@ -1,0 +1,93 @@
+name: Roadside navigation focused verification
+
+on:
+  push:
+    branches: ['work/roadside-navigation-check']
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force gate-evidence | Out-Null
+          python -m pip install -r requirements-dev.txt 2>&1 | Tee-Object gate-evidence/dependencies.log
+          exit $LASTEXITCODE
+      - name: Verify architecture first
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 pruebas/test_carretera_lugares.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --junitxml=gate-evidence/architecture.xml 2>&1 | Tee-Object gate-evidence/architecture.log
+          exit $LASTEXITCODE
+      - name: Verify native locations and unchanged travel
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_carretera_lugares.py pruebas/test_revision_comunidad.py pruebas/test_esquemas_de_datos.py pruebas/test_movilidad_transiciones.py -n 4 -- -q 2>&1 | Tee-Object gate-evidence/native.log
+          exit $LASTEXITCODE
+      - name: Prove failures for leaked catalog and blocked entrance
+        shell: python
+        run: |
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          path = Path("data/datos/mapas/villaseca.json")
+          original = path.read_bytes()
+          for name, selector, mutate in (
+              ("network-leak", "catalogo_oficial_excluye",
+               lambda item: item.update(sin_conexion=False)),
+              ("blocked-entrance", "entrada_visible and vs_little_chef",
+               lambda item: item.update(xy=[30, 30])),
+          ):
+              data = json.loads(original)
+              item = next(item for item in data["lugares"] if item["id"] == "vs_little_chef")
+              mutate(item)
+              try:
+                  path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                  result = subprocess.run(
+                      [sys.executable, "-m", "pytest", "pruebas/test_carretera_lugares.py",
+                       "-q", "-k", selector, "--tb=short"],
+                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                      encoding="utf-8", errors="replace", timeout=180)
+                  print(result.stdout, end="")
+                  Path("gate-evidence", name + ".log").write_text(result.stdout, encoding="utf-8")
+                  if result.returncode != 1 or "1 failed" not in result.stdout:
+                      raise RuntimeError("Negative control did not detect the intended failure: " + name)
+              finally:
+                  path.write_bytes(original)
+          print("Both data negative controls were detected; original data restored.")
+      - name: Preserve focused evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: roadside-navigation-evidence
+          path: |
+            gate-evidence/
+            pruebas/duraciones.json
+          if-no-files-found: error
+          retention-days: 5
