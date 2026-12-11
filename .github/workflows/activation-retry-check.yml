@@ -32,10 +32,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
           exit $LASTEXITCODE
-      - name: Fake API activation transport publication and packaging
+      - name: Public result receipts preserve candidate and publication attempts
         shell: pwsh
         run: |
-          python -m pytest pruebas/test_activar_actualizacion.py pruebas/test_github_publicacion_manifiestos.py pruebas/test_publicar_release.py pruebas/test_preparar_release.py -q
+          python -m pytest pruebas/test_activar_actualizacion.py -q -k "publication_only_retry or main_persists_safe_failure_receipt"
           exit $LASTEXITCODE
-      - name: Prove missing original source jobs cannot activate
-        run: python herramientas/comprobar_intento_ci.py

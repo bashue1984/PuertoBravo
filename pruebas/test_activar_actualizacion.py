@@ -512,6 +512,7 @@ def test_changed_unrelated_asset_prevents_claiming_verified_rollback(setup, monk
 
 def test_main_persists_safe_failure_receipt_even_after_verified_rollback(setup, monkeypatch, tmp_path, capsys):
     s = setup
+    publication_retry(s)
     folder = s.directory()
     root = tmp_path / "root"
     (root / "docs").mkdir(parents=True)
@@ -539,6 +540,7 @@ def test_main_persists_safe_failure_receipt_even_after_verified_rollback(setup, 
     assert result["transition"] == {"phase": "rename-new", "error_type": "RuntimeError"}
     assert result["rollback"] == {"phase": "complete"}
     assert result["source_sha"] == T.SOURCE and result["manual_run"] == T.RUN
+    assert result["run_attempt"] == "1" and result["publication_attempt"] == "2"
     assert secret not in receipt and secret not in capsys.readouterr().err
 
 
@@ -657,7 +659,7 @@ def test_reviewed_release_notes_match_the_versioned_manual_document():
     assert notes.replace(T.LIMITATION, T.ACTIVE_NOTES) == active
 
 
-def test_publication_only_retry_preserves_original_receipt_and_candidate_attempt(setup):
+def test_publication_only_retry_preserves_original_receipt_and_candidate_attempt(setup, monkeypatch, tmp_path):
     s = setup
     publication_retry(s)
     ctx = T.authenticate(s.api, s.cfg)
@@ -668,7 +670,12 @@ def test_publication_only_retry_preserves_original_receipt_and_candidate_attempt
     for attempt in (1, 2):
         assert PREFIX + "/actions/runs/" + T.RUN + "/attempts/" + str(attempt) + "/jobs?per_page=100" in paths
     folder = s.directory()
-    assert T.activate(s.api, s.cfg, folder)["automatic_updates"]
+    result = T.activate(s.api, s.cfg, folder)
+    assert result["automatic_updates"] and result["run_attempt"] == "1" and result["publication_attempt"] == "2"
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    assert T.result_receipt(result)
+    public = json.loads((tmp_path / "release-activation-result.json").read_bytes())
+    assert public["run_attempt"] == "1" and public["publication_attempt"] == "2"
     assert (folder / P.RECEIPT).read_bytes() == s.api.files[P.RECEIPT]
     assert json.loads((folder / P.RECEIPT).read_bytes())["run_attempt"] == "1"
 

@@ -430,6 +430,7 @@ def activate(api, cfg, directory):
     except ERRORS:
         raise StatusUpdateFailed("Stable activation is verified; release status needs recovery") from None
     return dict(result, version=P.VERSION, source_sha=SOURCE, manual_run=RUN,
+                run_attempt=ctx["run_attempt"], publication_attempt=str(cfg["publication_attempt"]),
                 receipt_sha256=cfg["receipt_sha256"], manifest_sha256=V.sha(raw),
                 automatic_updates=True, previous_manifest_sha256=OLD_HASH)
 
@@ -452,10 +453,12 @@ def main():
     parser.add_argument("stage", choices=("plan", "activate"))
     parser.add_argument("--directory", type=Path)
     args = parser.parse_args()
+    attempts = {}
     try:
         event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
         authorised_context(os.environ, event)
         cfg = configuration(json.loads((P.ROOT / "docs/release-activation-1.8.5.3.json").read_text(encoding="utf-8")))
+        attempts = {key: str(cfg[key]) for key in ("run_attempt", "publication_attempt")}
         api = Github(os.environ.get("GH_TOKEN", ""))
         authenticate(api, cfg)
         if args.stage == "plan":
@@ -472,19 +475,19 @@ def main():
                 return 1
         return 0
     except TransitionFailed as error:
-        result = {"automatic_updates": False if error.restored else None,
+        result = {**attempts, "automatic_updates": False if error.restored else None,
                   "rollback_verified": error.restored, "transition": error.transition, "rollback": error.rollback}
         result_receipt(result)
         print(json.dumps(result), file=sys.stderr)
         return 1
     except StatusUpdateFailed as error:
-        result = {"automatic_updates": True, "release_status_verified": False,
+        result = {**attempts, "automatic_updates": True, "release_status_verified": False,
                   "phase": "update-release-status", **safe_error(error)}
         result_receipt(result)
         print(json.dumps(result), file=sys.stderr)
         return 1
     except ERRORS as error:
-        result = {"automatic_updates": None, "phase": "activation-preflight-or-verification", **safe_error(error)}
+        result = {**attempts, "automatic_updates": None, "phase": "activation-preflight-or-verification", **safe_error(error)}
         result_receipt(result)
         print(json.dumps(result), file=sys.stderr)
         return 1
