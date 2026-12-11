@@ -21,6 +21,7 @@ from . import sucesion_laboral
 from . import genero
 from . import joyeria
 from . import honrado_cuentas
+from .comercio_catalogo import gestionado
 
 NIVELES = ("apagado", "suave", "normal", "exigente")
 GRAVEDAD = {1: "leve", 2: "media", 3: "grave"}
@@ -967,6 +968,8 @@ class Honrado:
     def ingreso_negocio(self, l, detalle=False):
         """Lo que da un negocio tuyo al día: la base de los datos por sus mejoras, su gente, su nombre y tus decisiones."""
         from .rehabilitacion import dato_negocio
+        if gestionado(self, l):
+            return (0, 0) if detalle else 0
         base = int(dato_negocio(self, l, "ingresos", 0))
         if self.en_servidor or l.id not in self.j.empresa:
             return (base, 0) if detalle else base

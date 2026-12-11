@@ -8,7 +8,7 @@ import time
 
 import pygame
 
-from . import genero, gente, registro, navegacion_partida, salud_inventario
+from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
@@ -658,7 +658,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         dest = self.lug(l.get("a_lugar")) if l.get("a_lugar") else None
         a = tr(' a {nombre}').format(nombre=(self.mapas[dest.mapa].nombre)) if dest is not None and dest.mapa in self.mapas else ""
         if l.tipo == "salida" and l.get("a_pie"):
-            return tr("Bájate del vehículo con F y pulsa Intro.") if v else tr("Pulsa Intro.")
+            return tr("Bájate del vehículo con F y pulsa Intro.") if v and not (l.get("puerta_interior") and self.truco_en_vehiculo_al_sitio()) else tr("Pulsa Intro.")
         if l.tipo == "salida":
             if v:
                 return tr('Ya estás en el sitio: no hace falta acercarse más. Sin bajarte del vehículo, pulsa Intro para tomar la carretera{a}.').format(a=(a))
@@ -802,7 +802,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if isinstance(jug, dict):              # guardada en otro idioma: lo que se guarda por nombre, al de ahora
             # El grafo ferroviario contiene etiquetas de tipos y claves del motor,
             # no frases: traducir «set» a «juego» rompe sus conjuntos y referencias.
-            d["jugador"] = i18n.al_idioma_de_ahora(jug, respetar=("nombre", "apellido", "dicho", "semilla", "invitacion", "ultimo_plan_propuesto", "contacto", "banda_paga", "ferro_servicio", "guerra", "cuerpo_npc", "pensiones", "carreras_pension", "sucesion_laboral", "ciclo_vida", "herencia_personaje", "equipo_especial", "denuncias", "disciplina_npc", "conversiones_objetivo", "infancia_datos", "cuidados_mayores_datos"))
+            d["jugador"] = i18n.al_idioma_de_ahora(jug, respetar=("nombre", "apellido", "dicho", "semilla", "invitacion", "ultimo_plan_propuesto", "contacto", "banda_paga", "ferro_servicio", "guerra", "cuerpo_npc", "pensiones", "carreras_pension", "sucesion_laboral", "ciclo_vida", "herencia_personaje", "equipo_especial", "denuncias", "disciplina_npc", "conversiones_objetivo", "infancia_datos", "cuidados_mayores_datos", "comercio_local_datos"))
         self.j.rehabilitaciones = {}
         self.j.ciclo_vida = {}
         self.j.herencia_personaje = {}
@@ -1041,11 +1041,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         trucos_policia.guardar(self)
         trucos_conflictos.guardar(self)
         trucos_armas.guardar(self)
-        if self.trabajo and self.trabajo["tipo"] == "limpieza":      # la limpieza del agua: zarpar hacia la zona no la acaba (limpieza.py)
-            if self.trabajo.get("fase") != "zarpar":
-                self.terminar_trabajo(self.limpieza_resumen(self.trabajo, tr("Al salir de la localidad se acaba el trabajo.")))
-        elif self.trabajo and self.trabajo["tipo"] != "camion":
-            self.terminar_trabajo(tr("Al salir de la localidad se acaba el trabajo."))
+        transiciones_mapa.trabajo_al_cambiar(self, mapa_id)
         v = j.veh
         u = self.tu_vehiculo() if not v and not getattr(self, "en_servidor", False) else None
         if u is not None and not self.es_mio(u):
@@ -1119,7 +1115,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self._reponer_veh_fuera()
             self._reponer_mis_vehiculos()
         self.barrio_act = self.mundo.barrio(x, y)["id"]
-        if self.barrio_act not in j.barrios_vistos and self.mundo.tipo != "recinto":      # el pabellón no es una localidad
+        if self.barrio_act not in j.barrios_vistos and self.mundo.tipo not in ("recinto", "interior"):      # el pabellón no es una localidad
             j.barrios_vistos.append(self.barrio_act)
         self.cruce_act = self.mundo.cruce(x, y)
         self.lugar_act = self.lugar_cercano(22)
@@ -2624,7 +2620,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if b["id"] != self.barrio_act:
             primera = self.barrio_act is None
             self.barrio_act = b["id"]
-            nuevo = b["id"] not in j.barrios_vistos and self.mundo.tipo != "recinto"
+            nuevo = b["id"] not in j.barrios_vistos and self.mundo.tipo not in ("recinto", "interior")
             if nuevo:
                 j.barrios_vistos.append(b["id"])
             if self.cfg["anunciar_barrios"] and not primera:
@@ -2712,7 +2708,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if nuevo is not self.lugar_act:
             self.lugar_act = nuevo
             if nuevo:
-                if nuevo.id not in j.visitados and self.mundo.tipo != "recinto":
+                if nuevo.id not in j.visitados and self.mundo.tipo not in ("recinto", "interior"):
                     j.visitados.append(nuevo.id)
                 if self.cfg["anunciar_lugares"]:
                     extra = ""
@@ -2749,7 +2745,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         x, y = remoto[:2] if remoto is not None else self.pos()
         b = self.mundo.barrio(x, y)
         nombre = b["ambiente"]
-        techo = self.mundo.tipo == "recinto"                     # bajo techo (el pabellón): ni noche, ni lluvia, ni pájaros
+        techo = self.mundo.tipo in ("recinto", "interior")                     # bajo techo (el pabellón): ni noche, ni lluvia, ni pájaros
         noche = self.es_noche() and not techo
         lluvia = self.lluvia and not techo
         if nombre != self.amb_nombre and self.mez.pedir(nombre):      # los ambientes largos se cargan al entrar en el barrio
@@ -2867,7 +2863,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             return
         # tráfico
         n = sum(1 for v in self.vehiculos if v.ia == "trafico")
-        if not self.sv_trafico_comun() and n < max(1, round((max(1, m.trafico // 2) if noche else m.trafico) * self.azar_factor("trafico"))):
+        if m.trafico > 0 and not self.sv_trafico_comun() and n < max(1, round((max(1, m.trafico // 2) if noche else m.trafico) * self.azar_factor("trafico"))):
             horizontal = random.random() < 0.5
             dist = random.uniform(100, 180) * random.choice([-1, 1])
             if horizontal:

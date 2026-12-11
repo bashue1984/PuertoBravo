@@ -1,0 +1,46 @@
+name: Isolated native heritage smoke rehearsal
+on:
+  push:
+    branches: [work/heritage-native-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check --select E9,F63,F7,F82 herramientas/candidato_smoke_historico.py pruebas/test_candidato_smoke_historico.py
+      - name: Same native probes and deliberate failures
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          python -m pytest pruebas/test_candidato_smoke_historico.py -q --junitxml=evidence/heritage-probe.xml 2>&1 | Tee-Object -FilePath evidence/heritage-probe.log
+          exit $LASTEXITCODE
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: heritage-native-probe-evidence
+          path: evidence
+          if-no-files-found: ignore
+          retention-days: 14

@@ -17,6 +17,7 @@ dice. Los números, las frases y qué locales se pueden tomar están en los dato
 tomar_locales, concesionario_propio y compradores_coches).
 """
 from .i18n import tr
+from .comercio_catalogo import gestionado
 import random
 
 from .ajustes import Ajustes
@@ -149,6 +150,8 @@ def valor(p, l):
 
 def mostrador_local(p, l):
     """El mostrador con el que se lleva en persona: el de su clase, o el que tenga la tienda de comida."""
+    if gestionado(p, l):
+        return None
     c = clase_de(p, l) or {}
     if c.get("concesionario"):
         return None
@@ -393,6 +396,8 @@ def sueldos(p, l, e):
 
 def ingreso(p, l, e=None):
     """Lo que te da el local cada medianoche, ya con sueldos pagados."""
+    if gestionado(p, l):
+        return 0
     e = e or estado(p, l) or {}
     b = base(p, l)
     if e.get("modo") == "tributo":
@@ -803,6 +808,8 @@ def menu_vendes(p, l):
 
 def en_persona(p, l):
     """Trabajar hoy en tu local: detrás del mostrador, o atendiendo la exposición si es un concesionario."""
+    if gestionado(p, l):
+        return None
     e = estado(p, l) if es_tomado(p, l) else estado_comprado(p, l)
     if e.get("en_persona") == p.dia:
         p.app.son("error")
@@ -830,6 +837,8 @@ def en_persona(p, l):
 def cobrar_en_persona(p, t, nota):
     """Lo que te llevas de un día en tu local: lo vendido menos el género, y un extra sobre lo que da el local."""
     e, l = t.propio, t.l
+    if gestionado(p, l):
+        return 0
     euros = int(t.ventas * dependiente.AJ("margen_propio") / 100.0 + base(p, l) * dependiente.AJ("en_persona_pct") / 100.0 * nota / 100.0) + t.propinas
     p.dar_dinero(euros)
     e["visto"] = p.dia
@@ -1273,7 +1282,7 @@ def menu_presionar(p, l):
 
 def opciones_lugar(p, l, menu):
     """Lo que añade esto al menú de un lugar: trabajar de dependiente y, si se puede tomar, tomarlo o llevarlo."""
-    if not isinstance(menu, Menu) or menu is p:
+    if gestionado(p, l) or not isinstance(menu, Menu) or menu is p:
         return
     j = p.j
     from . import sucesion_laboral

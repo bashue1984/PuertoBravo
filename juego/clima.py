@@ -349,7 +349,7 @@ class Clima:
     def cl_paso(self, dt):
         t = self.cl_tiempo()
         self._cl_fondo(t)
-        if t is None or self.transicion:
+        if t is None or self.transicion or self.mundo.tipo == "interior":
             return
         self._cl_t = getattr(self, "_cl_t", {})
         if t["sirena"]:
@@ -369,7 +369,7 @@ class Clima:
     def _cl_fondo(self, t):
         """El sonido de fondo del tiempo que hace (bajo techo no se oye)."""
         canal = getattr(self, "_cl_canal", None)
-        quiero = t["sonido"] if t is not None and t["sonido"] and self.mundo.tipo != "recinto" else ""
+        quiero = t["sonido"] if t is not None and t["sonido"] and self.mundo.tipo not in ("recinto", "interior") else ""
         if quiero and t["costa"] and self.mundo.tipo != "mar":
             try:
                 if self.mundo.barrio(*self.pos()).get("ambiente") not in ("amb_puerto", "amb_playa"):
@@ -406,7 +406,7 @@ class Clima:
 
     def _cl_calado(self):
         v = self.j.veh
-        if v is None or v.modelo.get("barco") or v.modelo.get("vuela") or getattr(v, "motor_apagado", False) or self.mundo.tipo in ("mar", "recinto"):
+        if v is None or v.modelo.get("barco") or v.modelo.get("vuela") or getattr(v, "motor_apagado", False) or self.mundo.tipo in ("mar", "recinto", "interior"):
             return
         if v.modelo.get("motor") == "motor_bici" or v.modelo.get("sin_motor") or abs(v.vel) < AJ("calado_vel"):
             return
@@ -422,7 +422,7 @@ class Clima:
         self.decir(AJ.frase("frases_calado", tecla=tecla), True)
 
     def _cl_saqueo(self):
-        if self.j.veh or self.mundo.tipo in ("mar", "recinto", "isla") or random.random() * 100 >= AJ("saqueo_pct"):
+        if self.j.veh or self.mundo.tipo in ("mar", "recinto", "interior", "isla") or random.random() * 100 >= AJ("saqueo_pct"):
             return
         from . import mochila
         o = mochila.de("guantera")
@@ -480,7 +480,7 @@ class Clima:
     # ------------------------------------------------------------------ los carteristas
     def cl_carteristas(self, dt, prob):
         """Entre mucha gente, en verano o en las fiestas, un carterista te puede quitar algo de dinero."""
-        if prob <= 0 or self.j.veh or self.j.dinero <= 0 or self.transicion or self.mundo.tipo in ("mar", "recinto"):
+        if prob <= 0 or self.j.veh or self.j.dinero <= 0 or self.transicion or self.mundo.tipo in ("mar", "recinto", "interior"):
             return
         self._cl_tc = getattr(self, "_cl_tc", AJ("carterista_cada")) - dt
         if self._cl_tc > 0:

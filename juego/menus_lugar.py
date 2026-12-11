@@ -8,7 +8,7 @@ from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion, ampliar_menu
 from .suenos import regalado_a
 from . import sistemas
-from . import rehabilitacion, combate_interiores
+from . import rehabilitacion, combate_interiores, menus_comercio_local, navegacion_interiores
 from . import equipo_especial
 from . import trucos_juegos
 from . import menus_extra as mx
@@ -92,6 +92,8 @@ def _ampliar_edificio(p, l, menu):
 
 
 def lugar(p, l, *, ampliar_sin_menu=False):
+    if l.get("puerta_interior"):
+        return navegacion_interiores.menu(p, l)
     app = p.app
     j = p.j
     if movilidad_personal.activo(p) and l.tipo != "salida":
@@ -161,6 +163,8 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         f = {"exportacion": mi.exportacion, "contrabando": mi.contrabando, "taller_armas": mi.taller_armas, "escondite": mi.escondite}[l.tipo]
     if l.tipo in ("sede_banda", "base_rival"):                    # tus sedes y las bases rivales (sedes_banda.py, 1.8.5)
         f = p.sis.sedes.menu_lugar
+    if menus_comercio_local.es_suyo(p, l):
+        f = menus_comercio_local.menu_lugar
     if f is None and iglesias.es_suyo(p, l):                     # una iglesia o la congregación (iglesias.py, menus_iglesia.py)
         f = menus_iglesia.menu_lugar
     if f is None and ciudad_viva.es_suyo(p, l):                  # el estadio, la universidad o la biblioteca (ciudad_viva.py, 1.8.1)
