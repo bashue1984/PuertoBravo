@@ -319,8 +319,11 @@ def test_f1_en_puerta_no_inutiliza_la_accion_actual(robot):
     p = nueva(robot)
     _, m = abrir(p, "lyons_entrada")
     robot.tecla(pygame.K_F1)
-    while p.app.pila[-1] is not m:
+    for _ in range(8):
+        if p.app.pila[-1] is m:
+            break
         robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is m
     elegir(robot, m.opciones[0].texto)
     assert p.mundo.id == "lyons_planta_baja"
 
