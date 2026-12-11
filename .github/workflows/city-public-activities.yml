@@ -2,7 +2,7 @@ name: City public activities - isolated checks
 on:
   push:
     branches:
-      - work/city-public-activities
+      - work/city-public-activities-check
 permissions:
   contents: read
 jobs:
