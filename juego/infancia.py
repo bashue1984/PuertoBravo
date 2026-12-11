@@ -331,11 +331,9 @@ class Infancia(Subsistema):
             avance["pausado"] = True
             return False
         F.terminar(self)
-        edad = max(18 * C.ANIO, _numero(avance.get("edad_inicial"), 18 * C.ANIO))
         self.datos.update(fase="adulta", historia_iniciada=True, dia_salida=p.dia,
                           dias_condena=p.dia - int(_numero(avance.get("dia_inicio"), p.dia)))
         self.datos.pop("avance", None)
-        C.cuerpo(p)["edad_dias"] = edad if p.truco("inmortal") else edad + 3 * C.ANIO
         self._sincronizar()
         self._situar(bar, -25)
         p.intro_pendiente = True

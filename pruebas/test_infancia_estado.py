@@ -573,3 +573,76 @@ def test_una_hora_ordinaria_se_detiene_al_llegar_a_la_mayoria_de_edad(monkeypatc
     assert s.edad == 18 and s.datos["fase"] == "transicion"
     assert npc["edad_dias"] == 30 * C.ANIO + 1
     assert not C.cuerpo(p)["muerto"]
+
+
+@pytest.mark.parametrize("velocidad,edad_final", [(.1, 18.3), (1, 21), (12, 54)])
+def test_la_condena_respeta_la_velocidad_de_edad_del_calendario(monkeypatch, velocidad, edad_final):
+    p, s, _, npc, llamadas = _base(monkeypatch, velocidad=velocidad)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    assert s.terminar()
+    assert p.dia == 1096 and p.reloj == 540
+    assert s.edad == pytest.approx(edad_final)
+    assert npc["edad_dias"] / C.ANIO == pytest.approx(30 + 3 * velocidad)
+    assert s.datos["fase"] == "adulta" and llamadas["intro"] == 1
+    assert C.cuerpo(p)["marca"] == C.estado(p)["tiempo_edad"]
+
+
+@pytest.mark.parametrize("inmortalidades,edades", [
+    ((True, False, True), (18, 30, 30)),
+    ((False, True, False), (30, 30, 42)),
+])
+def test_cambiar_la_inmortalidad_durante_la_condena_no_recalcula_ni_rejuvenece(
+        monkeypatch, inmortalidades, edades):
+    p, s, activos, npc, llamadas = _base(monkeypatch, velocidad=12)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    assert s.programar_condena()
+    for inmortal, edad in zip(inmortalidades, edades):
+        if inmortal:
+            activos.add("inmortal")
+        else:
+            activos.discard("inmortal")
+        for _ in range(365):
+            assert s.paso_avance()
+        assert s.edad == pytest.approx(edad)
+    assert p.dia == 1096 and s.datos["fase"] == "adulta"
+    assert npc["edad_dias"] == 66 * C.ANIO
+    assert llamadas["intro"] == 1
+    assert C.cuerpo(p)["marca"] == C.estado(p)["tiempo_edad"]
+
+
+def test_cambiar_la_velocidad_durante_la_condena_aplica_solo_al_tiempo_futuro(monkeypatch):
+    p, s, _, npc, llamadas = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    assert s.programar_condena()
+    for velocidad, edad in ((1, 19), (12, 31), (.1, 31.1)):
+        p.cfg["velocidad_edad"] = velocidad
+        for _ in range(365):
+            assert s.paso_avance()
+        assert s.edad == pytest.approx(edad)
+    assert p.dia == 1096 and s.datos["fase"] == "adulta"
+    assert npc["edad_dias"] / C.ANIO == pytest.approx(43.1)
+    assert llamadas["intro"] == 1
+
+
+def test_la_vejez_durante_la_condena_detiene_el_reloj_sin_abrir_la_historia(monkeypatch):
+    p, s, _, _, llamadas = _base(monkeypatch, velocidad=12)
+    s.iniciar()
+    cuerpo = C.cuerpo(p)
+    cuerpo["edad_dias"] = 18 * C.ANIO
+    cuerpo["limite_dias"] = 18 * C.ANIO + 12
+    s.datos["fase"] = "transicion"
+    assert s.programar_condena() and s.paso_avance()
+    assert cuerpo["muerto"] and cuerpo["causa_muerte"] == "vejez"
+    assert C.estado(p)["muerte_pendiente"]
+    assert p.dia == 2 and p.reloj == C.AGONIA_MINUTOS
+    assert s.datos["avance"]["pausado"]
+    assert s.datos["avance"]["restante"] == 1095 * 1440 - 900 - C.AGONIA_MINUTOS
+    assert not s.datos.get("historia_iniciada")
+    assert llamadas["intro"] == llamadas["familia_terminar"] == 0
+    assert not s.paso_avance() and p.reloj == C.AGONIA_MINUTOS
