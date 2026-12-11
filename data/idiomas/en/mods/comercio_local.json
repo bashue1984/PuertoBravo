@@ -108,6 +108,8 @@
     "Pagas el precio indicado una sola vez y adquieres el negocio completo. Sus ventas reales quedan en una caja común que debes recoger; no genera ingresos automáticos por turnos.": "Pay the stated price once to buy the whole business. Actual sales go into a shared till that you collect; it generates no automatic shift income.",
     "Compras {nombre} por {precio} euros. Sus ventas reales quedan en la caja.": "You buy {nombre} for {precio} euros. Its actual sales are kept in the till.",
     "El servicio de mesa no terminó. No se ha cobrado ni servido el pedido.": "Table service did not finish. You have not been charged or served.",
-    "Pedir {nombre}: {precio}; servicio de {minutos} minutos": "Order {nombre}: {precio}; {minutos}-minute service"
+    "Pedir {nombre}: {precio}; servicio de {minutos} minutos": "Order {nombre}: {precio}; {minutos}-minute service",
+    "Volver": "Back",
+    "Vuelve atrás. También sirve Escape.": "Go back. Escape also works."
   }
 }

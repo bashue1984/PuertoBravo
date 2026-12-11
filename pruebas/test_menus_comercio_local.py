@@ -85,7 +85,8 @@ def test_mesa_consume_una_unidad_con_efectos_nativos_sin_hueco_en_bolsa(robot):
     assert sum(x[0] for x in antes_de_servir) == pytest.approx(5)
     _, hambre, sed, salud = antes_de_servir[-1]
     assert p.j.dinero == dinero - precio and p.j.encima == bolsa
-    assert (p.j.hambre, p.j.sed, p.j.salud) == pytest.approx((max(0, hambre - 30), max(0, sed - 10), salud + 8))
+    # La comida nativa hidrata un 40 % de sus 30 puntos, además de los 10 de la sopa.
+    assert (p.j.hambre, p.j.sed, p.j.salud) == pytest.approx((max(0, hambre - 30), max(0, sed - 22), salud + 8))
     assert (p.dia, p.reloj) == (reloj[0], reloj[1] + 5)
 
 
@@ -216,6 +217,7 @@ def test_cada_servicio_tiene_su_flujo_sin_venta_generica_duplicada(robot, lugar,
             assert opciones.count(modo) == 1
         assert not any("recupera" in t.lower() and "salud" in t.lower() for t in opciones)
         assert not any(t.startswith("Comprar comida para llevar a casa") for t in opciones)
+        assert not any(t.startswith("Recorrer el local") for t in opciones)
         assert sum(getattr(o, "comercio_negocio", False) for o in m.opciones) == 1
         assert not any(t.startswith(("Hacerme con", "Gestionar el local", "Exigir")) for t in opciones)
 
@@ -460,7 +462,7 @@ def test_compra_desde_el_mismo_vehiculo_autorizado_y_motor_apagado(robot, cambio
     v = Vehiculo(p.modelos["utilitario"], l.x, l.y)
     p.vehiculos.append(v)
     p.j.veh = v
-    v.motor = False
+    v.motor_apagado = True
     menus_lugar.lugar(p, l)
     elegir(robot, "Comprar para llevar")
     elegir(robot, p.producto("hist_hamburguesa")["nombre"])
@@ -475,7 +477,7 @@ def test_compra_desde_el_mismo_vehiculo_autorizado_y_motor_apagado(robot, cambio
     antes = _estado(p)
     comprar()
     if cambio == "ninguno":
-        assert p.j.dinero < antes[0] and p.j.veh is v and not v.motor
+        assert p.j.dinero < antes[0] and p.j.veh is v and v.motor_apagado
         assert any(x["id"] == "hist_hamburguesa" for x in p.j.encima)
     else:
         assert _estado(p) == antes
@@ -503,3 +505,19 @@ def test_cierre_real_durante_servicio_cancela_sin_consumir(robot):
     assert p.j.dinero == dinero and p.sis.comercio_local.datos == datos
     assert not m.aqui()
     assert p.reloj == (h[1] * 60 + 3) % 1440
+
+
+@pytest.mark.parametrize("sin_productos", [False, True])
+def test_listas_vacias_conservan_volver_seleccionable(robot, sin_productos):
+    p, l = _base(robot, "confiteria_historica")
+    p.datos = copy.deepcopy(p.datos)
+    s = next(s for s in p.datos["comercios_historicos"] if s["lugar"] == l.id)
+    s["productos" if sin_productos else "modos"] = []
+    menus_lugar.lugar(p, l)
+    if sin_productos:
+        elegir(robot, "Comprar para llevar")
+    m = p.app.pila[-1]
+    volver = [o for o in m.opciones if o.texto == "Volver"]
+    assert len(volver) == 1 and volver[0].accion and volver[0].ayuda
+    elegir(robot, "Volver")
+    assert m not in p.app.pila
