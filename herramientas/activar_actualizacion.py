@@ -11,8 +11,8 @@ from herramientas import preparar_release as S, publicar_release as P, verificar
 from herramientas.github_publicacion import Github, PREFIX, REPOSITORY
 from juego import actualizador as A, edicion_comunidad as E
 
-SOURCE = "88ed8814e175f0f3b601a3d449df6757d71a7243"
-RUN = "48786970211"
+SOURCE = "e0d53a9b5e657c2b1d8d7c52926fb4b091f652dc"
+RUN = "48789738835"
 REPOSITORY_ID = "1473257834"
 CANDIDATE_JOBS = ("Architecture and lint", "Unit tests and negative controls", "Focused gameplay checks",
                   "Focused updater checks", "Compile and verify a candidate artifact",

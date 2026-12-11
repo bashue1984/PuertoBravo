@@ -657,8 +657,10 @@ def _salidas_ciudad(monkeypatch, edad=12):
     p.mision = p.trabajo = None
     p.j.propiedades = set()
     p.lugar_abierto = lambda lugar: True
-    centro = SimpleNamespace(id="centro_civico", tipo="academia", nombre="Centro cívico")
-    parque = SimpleNamespace(id="parque", tipo="monumento", nombre="Alameda")
+    from juego.mundo import Lugar
+    mundo = SimpleNamespace(id="puerto_bravo")
+    centro = Lugar(dict(id="centro_civico", tipo="academia", nombre="Centro cívico", xy=[0, 0]), mundo)
+    parque = Lugar(dict(id="parque", tipo="monumento", nombre="Alameda", xy=[0, 0]), mundo)
     p.lugares.update(centro_civico=centro, parque=parque)
     ruta = Path(__file__).resolve().parents[1] / "data/datos/infancia.json"
     p.datos["infancia_actividades"] = json.loads(ruta.read_text(encoding="utf-8"))["infancia_actividades"]

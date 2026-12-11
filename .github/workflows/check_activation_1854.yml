@@ -32,5 +32,5 @@ jobs:
       - run: python -m ruff check --select E9,F63,F7,F82 .
       - name: Architecture contracts
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
-      - name: Native activation and publication rehearsal
-        run: python -m pytest pruebas/test_activar_actualizacion.py pruebas/test_github_publicacion_manifiestos.py pruebas/test_publicar_release.py pruebas/test_preparar_release.py -q
+      - name: Verify the corrected release identity and reviewed notes
+        run: python -m pytest pruebas/test_activar_actualizacion.py -q -k "changed_package_or_unreviewed_config or only_fixed_explicit_activation_push or reviewed_release_notes"

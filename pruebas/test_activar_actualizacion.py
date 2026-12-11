@@ -285,7 +285,8 @@ def test_changed_package_or_unreviewed_config_cannot_activate(setup):
                       {"run_id": "48755669371"}, {"version": "1.8.5.2"},
                       {"source_sha": "c0b1137bb80058367bbab85f6c44e867456d6de5"},
                       {"run_id": "48775073932"}, {"source_sha": "d9916d0242ed58125866e5c4771d886964a0a0a6"},
-                      {"run_id": "48777018595"}, {"version": "1.8.5.3"}):
+                      {"run_id": "48777018595"}, {"version": "1.8.5.3"},
+                      {"source_sha": "88ed8814e175f0f3b601a3d449df6757d71a7243"}, {"run_id": "48786970211"}):
         with pytest.raises(ValueError, match="configuration"):
             T.activate(s.api, dict(s.cfg, **overrides), untouched)
     folder = s.directory("tampered")
