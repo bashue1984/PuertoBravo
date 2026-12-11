@@ -6,7 +6,11 @@
     .venv\\Scripts\\python.exe herramientas\\probar_rapido.py -n 8                    con 8 procesos (de serie, los núcleos menos dos)
     .venv\\Scripts\\python.exe herramientas\\probar_rapido.py -- -x --tb=long         lo que va tras «--» se pasa tal cual a cada pytest
 
-Con --fragmentar-ciclo se recoge primero la selección de test_ciclo_vida.py y se reparte por nodos explícitos, también con\n«-- -m expresión». Los tres casos de año completo empiezan separados incluso sin duraciones. Otros argumentos adicionales\nconservan el archivo sin partir; los demás archivos mantienen el reparto normal. No se acortan simulaciones.\n\nCómo reparte: cada archivo de prueba va a un proceso; los que tardan mucho se parten en trozos seguidos para que ninguno se quede
+Con --fragmentar-ciclo se recoge primero la selección de test_ciclo_vida.py y se reparte por nodos explícitos, también con
+«-- -m expresión». Los tres casos de año completo empiezan separados incluso sin duraciones. Otros argumentos adicionales
+conservan el archivo sin partir; los demás archivos mantienen el reparto normal. No se acortan simulaciones.
+
+Cómo reparte: cada archivo de prueba va a un proceso; los que tardan mucho se parten en trozos seguidos para que ninguno se quede
 solo al final. Empiezan primero los más largos. Lo que tarda cada prueba se apunta en pruebas/duraciones.json tras cada pasada,
 para repartir mejor la siguiente; un archivo nuevo, sin dato, va con una estimación.
 
@@ -223,6 +227,7 @@ class Resultado:
     def __init__(self, archivo, trozo):
         self.archivo, self.trozo = archivo, trozo
         self.pasadas, self.fallidas, self.omitidas = 0, [], []      # omitidas: [(nodeid, motivo)]
+        self.casos_junit = []        # ocurrencias originales: no se ocultan nodos repetidos en el XML
         self.tiempos = {}            # nodeid -> segundos
         self.segundos = 0.0
         self.salida = ""
@@ -245,6 +250,7 @@ def leer_junit(ruta, res):
     casos = {}
     for caso in ET.parse(ruta).iter("testcase"):
         nid = _nodeid(caso)
+        res.casos_junit.append(nid)
         res.tiempos[nid] = res.tiempos.get(nid, 0.0) + float(caso.get("time", 0) or 0)
         casos.setdefault(nid, []).extend(caso)
     for nid, hijos in casos.items():
@@ -467,7 +473,7 @@ def _main(argv=None):
         r.fallidas.append(("lanzador", "faltan resultados de procesos", f"{len(resultados)}/{len(trabajos)}"))
         resultados.append(r)
     if plan is not None:
-        vistos = [n for r in resultados if r.archivo == TC.ARCHIVO for n in r.tiempos]
+        vistos = [n for r in resultados if r.archivo == TC.ARCHIVO for n in r.casos_junit]
         if Counter(vistos) != Counter(plan["seleccion"]):
             r = Resultado(TC.ARCHIVO, None)
             r.codigo = 1

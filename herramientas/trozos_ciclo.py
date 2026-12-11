@@ -117,7 +117,7 @@ def comprobar_resultado(plan, indice, recibo, resultado, completo):
         if (not completo or r.get("codigo") != resultado.codigo
                 or Counter(r.get("seleccion", [])) != Counter(esperadas)
                 or Counter(r.get("empezadas", [])) != Counter(esperadas)
-                or Counter(list(resultado.tiempos)) != Counter(esperadas)):
+                or Counter(resultado.casos_junit) != Counter(esperadas)):
             raise ValueError("No coinciden la selección, ejecución y resultados del trozo.")
     except (OSError, ValueError, TypeError) as exc:
         resultado.fallidas.append((ARCHIVO, "recibo de ejecución incompleto", str(exc)))

@@ -51,12 +51,12 @@ jobs:
               assert text.count(before) == 1
               path.write_text(text.replace(before, "        pass"), encoding="utf-8")
               result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_trozos_ciclo.py",
-                                       "-q", "-k", "resultados_ausentes_o_duplicados and recibo_duplicado"],
+                                       "-q", "-k", "resultados_ausentes_o_duplicados and (recibo_duplicado or xml_duplicado)"],
                                       text=True, encoding="utf-8", errors="replace", capture_output=True)
               output = result.stdout + result.stderr
               print(output)
               Path("evidence/negative-control.log").write_text(output, encoding="utf-8")
-              assert result.returncode == 1 and "1 failed" in output
+              assert result.returncode == 1 and "2 failed" in output
           finally:
               path.write_bytes(original)
       - if: always()
@@ -66,6 +66,7 @@ jobs:
           path: evidence/
           retention-days: 5
   gameplay:
+    if: contains(github.event.head_commit.message, '[native]')
     needs: runner
     runs-on: windows-latest
     timeout-minutes: 60

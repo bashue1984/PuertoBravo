@@ -1,9 +1,11 @@
 """El reparto conserva nodos, fallos, omisiones y aislamiento de procesos reales."""
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
 import subprocess
+import xml.etree.ElementTree as ET
 import sys
 
 import pytest
@@ -140,14 +142,13 @@ def test_pytest_real_filtra_marcas_reparte_una_vez_y_conserva_omision_y_data_pro
     assert len(plan["seleccion"]) == 9 and not any("no_elegido" in n for n in plan["seleccion"])
     trabajos = P.aplicar_plan([(20, T.ARCHIVO, None, None), (20, "otro.py", None, None)], plan, 4)
     assert len(trabajos) == 5 and sum(t[1] == "otro.py" for t in trabajos) == 1
-    from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=4) as pool:
         resultados = list(pool.map(lambda i: _ejecutar(plan, evidencia, i), range(4)))
     assert not [f for r in resultados for f in r.fallidas]
     assert sum(r.pasadas for r in resultados) == 8
     assert [o for r in resultados for o in r.omitidas] == [
         (T.ARCHIVO + "::test_omitido", "omisión conocida de la muestra")]
-    assert Counter(n for r in resultados for n in r.tiempos) == Counter(plan["seleccion"])
+    assert Counter(n for r in resultados for n in r.casos_junit) == Counter(plan["seleccion"])
     registros = [json.loads(p.read_text()) for p in tmp_path.glob("proceso-*.json")]
     assert len(registros) == 4
     assert all(len({r[k] for r in registros}) == 4 for k in ("pid", "ident", "data"))
@@ -186,7 +187,7 @@ def test_fallo_preparacion_caida_y_codigo_final_no_cero_son_fallos(tmp_path, mon
     assert r.codigo != 0 and r.fallidas
 
 
-@pytest.mark.parametrize("roto", ["xml_ausente", "xml_malformado", "recibo_ausente", "recibo_duplicado"])
+@pytest.mark.parametrize("roto", ["xml_ausente", "xml_malformado", "xml_duplicado", "recibo_ausente", "recibo_duplicado"])
 def test_resultados_ausentes_o_duplicados_no_se_acreditan(tmp_path, monkeypatch, roto):
     evidencia = _proyecto(tmp_path, monkeypatch, "def test_a(): pass\ndef test_b(): pass\n")
     plan = _plan(evidencia)
@@ -199,6 +200,12 @@ def test_resultados_ausentes_o_duplicados_no_se_acreditan(tmp_path, monkeypatch,
             xml.unlink()
         elif roto == "xml_malformado":
             xml.write_text("<roto")
+        elif roto == "xml_duplicado":
+            arbol = ET.parse(xml)
+            suite = next(arbol.iter("testsuite"))
+            caso = next(suite.iter("testcase"))
+            suite.append(ET.fromstring(ET.tostring(caso)))
+            arbol.write(xml, encoding="utf-8", xml_declaration=True)
         elif roto == "recibo_ausente":
             recibo.unlink()
         else:
