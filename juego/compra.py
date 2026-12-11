@@ -429,8 +429,14 @@ class Compra:
     def compra_total(self, l, cosas):
         return sum(self.precio_producto(l, self.producto(pid)) * n for pid, n in cosas.items() if self.producto(pid) is not None)
 
-    def comprar_productos(self, l, cosas):
+    def comprar_productos(self, l, cosas, *, servicio=None, permiso=None, solicitud=None):
         """Paga unos productos ({identificador: cantidad}) y te los llevas encima. Devuelve True si se ha comprado."""
+        comercio = getattr(self.sis, "comercio_local", None)
+        if comercio is not None and comercio.negocio(l) is not None:
+            if not isinstance(cosas, dict) or len(cosas) != 1:
+                return False
+            pid, cantidad = next(iter(cosas.items()))
+            return comercio.comprar(l, servicio, pid, cantidad, permiso=permiso, solicitud=solicitud)["ok"]
         cosas = {pid: int(n) for pid, n in cosas.items() if int(n) > 0 and self.producto(pid) is not None}
         if not cosas:
             return False
@@ -490,7 +496,7 @@ class Compra:
             return tr("Ahora no tienes hambre.") if j.hambre < 15 and (j.sed < 15 or not info["sed"]) and lleno else ""
         return tr("No te hace falta: tu salud está al máximo.") if lleno and info["animo"] <= 0 else ""
 
-    def comer_lote(self, lotes, lote):
+    def comer_lote(self, lotes, lote, *, confirmar=None):
         """Te comes o te bebes una unidad de un lote. Devuelve la frase, o None si no se puede (y lo dice)."""
         if IP.bloquear(self) or IP.bloquear_lote(self, lotes, lote):
             return None
@@ -503,6 +509,8 @@ class Compra:
         if motivo:
             self.app.son("error")
             self.decir(motivo, True)
+            return None
+        if confirmar is not None and confirmar() is not True:
             return None
         lote["n"] = int(lote["n"]) - 1
         if lote["n"] <= 0:

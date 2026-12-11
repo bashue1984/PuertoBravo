@@ -7,6 +7,7 @@ por su cuenta las personas de otro jugador o del servidor.
 """
 import copy
 import math
+import uuid
 
 from .entidades import Persona
 from .i18n import tr
@@ -226,6 +227,10 @@ def _abierto(p, l):
 
 def _ofertas(p, l, necesidad):
     """El mismo género y precio nativos. Nunca se llama a pagar/tomar del jugador."""
+    comercio = getattr(p.sis, "comercio_local", None)
+    if comercio is not None and comercio.servicios(l) and necesidad in ("hambre", "sed"):
+        yield from comercio.ofertas_npc(l, necesidad)
+        return
     from .menus_juego import carta_de
     if necesidad in ("hambre", "sed"):
         if necesidad == "sed" and l.get("fuente"):
@@ -295,6 +300,8 @@ def _planear(p, q):
                          "ruta": [list(x) for x in ruta], "oferta": oferta, "necesidad": necesidad,
                          "retorno": {"xy": [q.x, q.y], "bloque": q.bloque, "u": q.u, "estado": q.estado},
                          "sin_mover": 0.0}
+    if oferta.get("comercio"):
+        q.necesidades_npc["solicitud_comercio"] = uuid.uuid4().hex
     if centro is not None and (dentro(p, q) is centro or dentro(p, q) is None):
         q.necesidades_npc["retorno"]["centro_laboral"] = centro.id
         q.necesidades_lugar = q.necesidades_mapa = None
@@ -311,7 +318,7 @@ def _entrar(p, q):
     # El precio, el horario y la disponibilidad pueden cambiar mientras anda.
     # La tienda nativa no tiene un contador finito de existencias: agotado() es
     # su disponibilidad diaria. No se inventa ni se vacía un almacén del jugador.
-    clave = lambda x: (x.get("accion"), x.get("producto"), x.get("carta_indice"), bool(x.get("socorro")))
+    clave = lambda x: (x.get("accion"), x.get("producto"), x.get("carta_indice"), bool(x.get("socorro")), x.get("comercio"))
     fresca = next((o for o in _ofertas(p, l, a.get("necesidad")) if clave(o) == clave(oferta)), None)
     if fresca is None:
         interrumpir(p, q)
@@ -322,9 +329,16 @@ def _entrar(p, q):
     if _num(bolsillo.get("dinero")) < precio:
         interrumpir(p, q)
         return False
-    bolsillo["dinero"] = max(0, int(_num(bolsillo.get("dinero"))) - precio)
-    if hasattr(q, "dinero"):
-        q.dinero = max(0, int(_num(q.dinero)) - precio)
+    if oferta.get("comercio"):
+        recibo = p.sis.comercio_local.comprar_npc(q, l, oferta)
+        if not recibo["ok"]:
+            interrumpir(p, q)
+            return False
+        a["recibo_comercio"] = recibo["recibo"]
+    else:
+        bolsillo["dinero"] = max(0, int(_num(bolsillo.get("dinero"))) - precio)
+        if hasattr(q, "dinero"):
+            q.dinero = max(0, int(_num(q.dinero)) - precio)
     a.update(fase="cuidado", restante=oferta["minutos"], pagado=precio)
     if oferta.get("socorro"):
         q.necesidades_ayuda_dia = p.dia
