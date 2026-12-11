@@ -36,7 +36,8 @@
     {"id": "vs_cultivo", "nombre": "Invernadero del Tío Lucas", "tipo": "proveedor", "bloque": [2, 2], "xy": [20, 20], "adultos": true, "factor": {"hierba": 0.5, "polvo": 1.5, "pastillas": 1.4, "cristal": 1.5}, "desc": "Un invernadero entre los olivos. Lo que cultiva el tío Lucas no son tomates."},
     {"id": "villaseca_tren", "nombre": "Estación de tren de Villaseca", "tipo": "tren", "bloque": [0, 0], "lado": "S", "pos": 45, "desc": "Un andén, una taquilla y el panel de salidas. De aquí salen los trenes a las demás localidades a las que se llega por tierra."},
     {"id": "villaseca_aerodromo", "cajero": true, "nombre": "Aeródromo de Villaseca", "tipo": "aeropuerto", "aerodromo": true, "bloque": [2, 0], "lado": "S", "pos": 45, "precio": 120, "desc": "A las afueras: una pista corta de tierra, una manga de viento y una caseta. Llegan y salen avionetas de línea, y se alquilan avionetas."},
-    {"id": "vs_pista_escondida", "nombre": "Pista de fumigar del Cortijo Quemado", "tipo": "escondite", "bloque": [2, 2], "lado": "E", "pos": 36, "desc": "Una pista de tierra entre olivos, de cuando se fumigaba desde el aire. Ya no la usa nadie que tenga papeles."}
+    {"id": "vs_pista_escondida", "nombre": "Pista de fumigar del Cortijo Quemado", "tipo": "escondite", "bloque": [2, 2], "lado": "E", "pos": 36, "desc": "Una pista de tierra entre olivos, de cuando se fumigaba desde el aire. Ya no la usa nadie que tenga papeles."},
+    {"id": "vs_little_chef", "nombre": "Little Chef de la carretera", "tipo": "comida", "bloque": [1,0], "lado": "S", "pos": 12, "precio": 28000, "desc": "Una recreación de Little Chef junto a la carretera de Puerto Bravo. Desayunos y platos de carretera, con servicio de mesa o pedidos para llevar. La propiedad incluye solo el restaurante.", "edificio_id": "vs_little_chef", "sin_conexion": true}
   ],
   "tren_eje": "H",
   "tren_n": 0,

@@ -29,7 +29,8 @@
     {"id": "cb_contrabando", "nombre": "Almacén de redes", "tipo": "proveedor", "bloque": [1, 0], "xy": [10, 36], "adultos": true, "factor": {"hierba": 1.2, "polvo": 0.6, "pastillas": 1.2, "cristal": 1.1}, "desc": "Entre redes y boyas llegan por mar fardos que no vienen de pescar."},
     {"id": "cala_brava_tren", "nombre": "Estación de tren de Cala Brava", "tipo": "tren", "bloque": [1, 1], "lado": "S", "pos": 62, "desc": "Un andén, una taquilla y el panel de salidas. De aquí salen los trenes a las demás localidades a las que se llega por tierra."},
     {"id": "cala_brava_aerodromo", "cajero": true, "nombre": "Aeródromo de Cala Brava", "tipo": "aeropuerto", "aerodromo": true, "bloque": [0, 0], "lado": "S", "pos": 45, "precio": 120, "desc": "A las afueras: una pista corta de tierra, una manga de viento y una caseta. Llegan y salen avionetas de línea, y se alquilan avionetas."},
-    {"id": "cb_surtidor", "cajero": true, "nombre": "Gasolinera de Cala Brava", "tipo": "tienda", "vende": ["botiquin"], "surtidor": true, "bloque": [0, 1], "lado": "E", "pos": 36, "desc": "Surtidores bajo una marquesina y una tienda pequeña. Aquí se llena el depósito."}
+    {"id": "cb_surtidor", "cajero": true, "nombre": "Gasolinera de Cala Brava", "tipo": "tienda", "vende": ["botiquin"], "surtidor": true, "bloque": [0, 1], "lado": "E", "pos": 36, "desc": "Surtidores bajo una marquesina y una tienda pequeña. Aquí se llena el depósito."},
+    {"id": "cb_happy_eater", "nombre": "Cafetería Happy Eater", "tipo": "comida", "bloque": [2,1], "lado": "E", "pos": 12, "precio": 22000, "desc": "Una recreación de la cafetería de carretera Happy Eater, junto a la salida costera de San Lucero. Comida y bebida en el mostrador o para llevar. La propiedad incluye solo la cafetería.", "edificio_id": "cb_happy_eater", "sin_conexion": true}
   ],
   "tren_eje": "H",
   "tren_n": 1,
