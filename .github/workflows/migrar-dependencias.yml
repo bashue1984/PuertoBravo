@@ -4,6 +4,7 @@ on:
     branches: [release/migrate-dependencies]
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: community-release-dependency-migration
   cancel-in-progress: false

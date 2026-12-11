@@ -7,7 +7,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import sys
 import tempfile
 import time
 import urllib.request
@@ -179,22 +178,35 @@ def prepare(api, directory):
 
 
 def configuration(cfg):
-    if (cfg.get("schema") != 1 or cfg.get("ready") is not True or cfg.get("repository") != REPOSITORY
+    if (not isinstance(cfg, dict) or cfg.get("schema") != 1 or cfg.get("ready") is not True or cfg.get("repository") != REPOSITORY
             or cfg.get("source") != SOURCE or cfg.get("music") != list(MUSIC) or cfg.get("components_predecessor") != OLD):
         raise ValueError("The reviewed migration configuration is disabled or differs")
     P.hash_value(cfg.get("receipt_sha256"))
     seed = cfg.get("seed", {})
-    if (not re.fullmatch(r"phonon-model-q8-[0-9a-f]{16}\.zip", seed.get("file", ""))
+    if (not isinstance(seed, dict) or not re.fullmatch(r"phonon-model-q8-[0-9a-f]{16}\.zip", seed.get("file", ""))
             or not 0 < int(P.positive(seed.get("bytes", ""))) <= 2 * C.MODEL_LIMIT):
         raise ValueError("The reviewed seed archive is missing")
     P.hash_value(seed.get("sha256"))
+    model, licence = seed.get("model", {}), seed.get("licence", {})
+    if (not isinstance(model, dict) or not isinstance(licence, dict)
+            or model.get("file") != C.MODEL_MEMBER or licence.get("file") != LICENSE_MEMBER
+            or licence.get("git_blob") != LICENSE_BLOB
+            or not 4 <= int(P.positive(model.get("bytes", ""))) <= C.MODEL_LIMIT
+            or not 0 < int(P.positive(licence.get("bytes", ""))) <= 128 * 1024):
+        raise ValueError("The reviewed seed model or licence identity is incomplete")
+    P.hash_value(model.get("sha256"))
+    P.hash_value(licence.get("sha256"))
     activation = cfg.get("activation", {})
+    if not isinstance(activation, dict):
+        raise ValueError("The completed activation identity is missing")
     for name in ("run_id", "run_attempt", "release_id"):
         P.positive(activation.get(name, ""))
     for name in ("head_sha", "source_sha"):
         if not re.fullmatch(r"[0-9a-f]{40}", activation.get(name, "")):
             raise ValueError("The completed activation identity is missing")
     pin = activation.get("manifest", {})
+    if not isinstance(pin, dict):
+        raise ValueError("The completed activation manifest is missing")
     P.positive(pin.get("id", ""))
     P.positive(pin.get("bytes", ""))
     P.hash_value(pin.get("sha256"))
