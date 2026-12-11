@@ -44,7 +44,7 @@ class Github:
     def _request(self, method, path, *, payload=None, stream=None, length=None, upload=False):
         decoded = urllib.parse.unquote(urllib.parse.urlparse(path).path)
         if (not path.startswith(PREFIX + "/") or path.startswith("//")
-                or "\\\\" in path or any(part in (".", "..") for part in decoded.split("/"))):
+                or chr(92) in path or any(part in (".", "..") for part in decoded.split("/"))):
             raise ValueError("Only the fixed community repository is allowed")
         headers = {"Authorization": "Bearer " + self._token, "User-Agent": "PuertoBravo-release-verifier",
                    "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}

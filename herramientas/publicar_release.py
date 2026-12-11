@@ -175,6 +175,28 @@ def remote_assets(api, release_id):
     return result
 
 
+def find_release(api):
+    """By-tag lookup excludes drafts; authenticated listings allow safe resume."""
+    try:
+        return api.json("GET", PREFIX + "/releases/tags/" + TAG)
+    except ApiError as error:
+        if error.status != 404:
+            raise
+    matches = []
+    for page in range(1, 11):
+        rows = api.json("GET", PREFIX + "/releases?per_page=100&page=" + str(page))
+        if not isinstance(rows, list):
+            raise ValueError("Invalid release listing")
+        matches.extend(r for r in rows if isinstance(r, dict) and r.get("tag_name") == TAG)
+        if len(rows) < 100:
+            if len(matches) > 1:
+                raise ValueError("Several releases already use this version tag")
+            if matches:
+                return api.json("GET", PREFIX + "/releases/" + positive(matches[0].get("id", "")))
+            return None
+    raise ValueError("Release listing limit reached; refusing to create a possible duplicate")
+
+
 def publish_manual(api, report, assets, receipt_sha256):
     """Every local file is preverified; only this fixed versioned release may mutate."""
     sha = report["source_sha"]
@@ -185,11 +207,8 @@ def publish_manual(api, report, assets, receipt_sha256):
     if target is not None and target != sha:
         raise ValueError("The version tag already points to a different source commit")
     body = release_body(report, receipt_sha256)
-    try:
-        release = api.json("GET", PREFIX + "/releases/tags/" + TAG)
-    except ApiError as error:
-        if error.status != 404:
-            raise
+    release = find_release(api)
+    if release is None:
         release = api.json("POST", PREFIX + "/releases",
                            {"tag_name": TAG, "target_commitish": sha, "name": "Puerto Bravo cheats " + VERSION,
                             "body": body, "draft": True, "prerelease": False, "make_latest": "false"})
