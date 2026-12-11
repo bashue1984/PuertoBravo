@@ -1,0 +1,103 @@
+name: Migrate verified release dependencies
+on:
+  push:
+    branches: [release/migrate-dependencies]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: community-release-dependency-migration
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.repository == 'bashue1984/PuertoBravo' && github.event.repository.id == 1473257834 && startsWith(github.event.head_commit.message, '[migrate-release-dependencies]')
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: '1'
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.15'
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Architecture first
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Focused native signature and transaction tests
+        run: python -m pytest pruebas/test_migrar_dependencias_release.py pruebas/test_github_publicacion_manifiestos.py -q
+      - name: Enforce reviewed configuration and completed activation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m herramientas.migrar_dependencias_release check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-preflight-result
+          path: dependency-result.json
+          if-no-files-found: ignore
+  prepare:
+    needs: validate
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PYTHONUTF8: '1'
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.15'
+      - name: Prepare and verify pinned assets without signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m herramientas.migrar_dependencias_release prepare
+      - uses: actions/upload-artifact@v4
+        id: upload
+        with:
+          name: prepared-release-dependencies
+          path: prepared-dependencies/
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-prepare-result
+          path: dependency-result.json
+          if-no-files-found: ignore
+  migrate:
+    needs: [validate, prepare]
+    permissions:
+      contents: write
+      actions: read
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.15'
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact_id }}
+          path: prepared-dependencies
+          merge-multiple: true
+      - name: Sign, verify immutable assets, and switch components last
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUERTOBRAVO_COMMUNITY_SIGNING_SEED: ${{ secrets.PUERTOBRAVO_COMMUNITY_SIGNING_SEED }}
+        run: python -m herramientas.migrar_dependencias_release migrate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-migration-result
+          path: dependency-result.json
+          if-no-files-found: error

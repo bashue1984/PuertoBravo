@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "ready": true,
+  "repository": "bashue1984/PuertoBravo",
+  "source": {
+    "release_id": 478134911,
+    "tag": "cheats-v1.8.5.3",
+    "source_sha": "d9916d0242ed58125866e5c4771d886964a0a0a6",
+    "id": 865318996,
+    "file": "PuertoBravo-cheats-v1.8.5.3-source.zip",
+    "bytes": 887704004,
+    "sha256": "6cd20dd24972a2b994b0dbe754e6dd3c50c6be883bf6555b5281b79841784e1e"
+  },
+  "music": [
+    {
+      "component": "community-music-musica",
+      "tipo": "musica",
+      "id": 863044429,
+      "release_id": 477506958,
+      "tag": "cheats-v1.8.5.1",
+      "file": "PuertoBravo-cheats-v1.8.5.1-musica.zip",
+      "bytes": 121810536,
+      "sha256": "b3dd06dd91abae76df62e7e6bb15c7a2dba537a73bcb8fe978fb5d45ed3ec088"
+    },
+    {
+      "component": "community-music-radio",
+      "tipo": "radio",
+      "id": 863045314,
+      "release_id": 477506958,
+      "tag": "cheats-v1.8.5.1",
+      "file": "PuertoBravo-cheats-v1.8.5.1-radio.zip",
+      "bytes": 51077352,
+      "sha256": "49b74799698f545dd8a7c58a62ca8fab52dba7ff7d9546ca9e78d8800bedd220"
+    }
+  ],
+  "components_predecessor": {
+    "id": 863045927,
+    "file": "componentes.json",
+    "bytes": 1829,
+    "sha256": "bf5973baa312c1b70e4f854e143b84c9d90cf3218b1fef8abd25e6ce74685880"
+  },
+  "receipt_sha256": "d9ccff8a0d17924fbccfaca0ac2493dc122fab25c704565d4e6c9482f01ac1dc",
+  "seed": {
+    "file": "phonon-model-q8-f5b769a942dab2a3.zip",
+    "bytes": 95185031,
+    "sha256": "afd3e8d2421e21b59764a08fc068101cf396926da3c4ebbdf43f19d0e13b3329",
+    "model": {
+      "file": "data/phonon/model.q8.gguf",
+      "bytes": 95164192,
+      "sha256": "f5b769a942dab2a36c174522241e232d1421e6c9b0cb805d11094f5d9c888286"
+    },
+    "licence": {
+      "file": "data/phonon/LICENCIA.txt",
+      "bytes": 19619,
+      "sha256": "984d0d8290418559f125b5bfb503082abe5f185f322ad80f3da9245034b2e441",
+      "git_blob": "2a02fb7332caa826c4938cc344ca8d7aca732afb"
+    }
+  },
+  "activation": {
+    "run_id": 48801963214,
+    "run_attempt": 1,
+    "head_sha": "18bcdbdbf155f03447663573910d72dab6d40659",
+    "source_sha": "e0d53a9b5e657c2b1d8d7c52926fb4b091f652dc",
+    "release_id": 478267942,
+    "manifest": {
+      "id": 865748763,
+      "file": "version.json",
+      "bytes": 3165,
+      "sha256": "a6011284282406128d6bbc3166609adbe3dcc31aef84bf0bb732a22139276474"
+    }
+  }
+}
