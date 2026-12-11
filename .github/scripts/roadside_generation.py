@@ -29,12 +29,18 @@ def write(path, value):
                              encoding="utf-8", newline="\n")
 
 
-def publish(paths, message):
+def publish(paths, message, *, raw=False):
     assert os.environ["GITHUB_REF"] == "refs/heads/" + BRANCH
     assert os.environ["GITHUB_REPOSITORY"] == "bashue1984/PuertoBravo"
     run("git", "config", "user.name", "github-actions[bot]")
     run("git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
-    run("git", "add", "--", *paths)
+    if raw:
+        for path in paths:
+            blob = subprocess.check_output(["git", "hash-object", "-w", "--stdin"],
+                                           cwd=ROOT, input=(ROOT / path).read_bytes()).decode().strip()
+            run("git", "update-index", "--add", "--cacheinfo", "100644", blob, path)
+    else:
+        run("git", "add", "--", *paths)
     staged = subprocess.check_output(["git", "diff", "--cached", "--name-only"],
                                      cwd=ROOT, text=True).splitlines()
     assert set(staged) <= set(paths), staged
@@ -62,7 +68,7 @@ def headers():
         assert before[p].split(b"\n", 3)[3] == p.read_bytes().split(b"\n", 3)[3], p
     assert not V.diferencias()
     publish([p.relative_to(ROOT).as_posix() for p in paths],
-            "Generate the seven native 1.8.5.5 README headers")
+            "Generate the seven native 1.8.5.5 README headers", raw=True)
     for p in paths:
         rel = p.relative_to(ROOT).as_posix()
         committed = subprocess.check_output(["git", "show", "HEAD:" + rel], cwd=ROOT)
