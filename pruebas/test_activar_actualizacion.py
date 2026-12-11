@@ -329,3 +329,189 @@ def test_invalid_predecessor_signature_never_switches_stable(setup, monkeypatch)
         T.activate(s.api, s.cfg, s.directory())
     assert s.api.groups[T.STABLE_ID]["version.json"]["id"] == T.OLD_ID
     assert not any(e[0] == "PATCH" and "/releases/assets/" in e[1] for e in s.api.events)
+
+
+def test_transient_stale_public_bytes_and_http_error_require_exact_new_bytes(setup, monkeypatch):
+    s = setup
+    original = s.api.public_bytes
+    calls, sleeps = [], []
+    def response(url, max_bytes):
+        if (url == T.E.BASE_URL + "version.json"
+                and s.api.groups[T.STABLE_ID]["version.json"]["id"] != T.OLD_ID):
+            calls.append(url)
+            if len(calls) == 1:
+                return s.old
+            if len(calls) == 2:
+                raise ApiError(404)
+        return original(url, max_bytes)
+    monkeypatch.setattr(s.api, "public_bytes", response)
+    monkeypatch.setattr(T.time, "sleep", sleeps.append)
+    assert T.activate(s.api, s.cfg, s.directory())["automatic_updates"]
+    assert calls == [T.E.BASE_URL + "version.json"] * 3
+    assert sleeps == [2, 2]
+
+
+@pytest.mark.parametrize("mismatch", ["signed-predecessor", "corrupted", "reformatted"])
+def test_permanent_public_mismatch_is_bounded_and_requires_verified_rollback(setup, monkeypatch, mismatch):
+    s = setup
+    original = s.api.public_bytes
+    seen = []
+    def response(url, max_bytes):
+        raw = original(url, max_bytes)
+        if (url == T.E.BASE_URL + "version.json"
+                and s.api.groups[T.STABLE_ID]["version.json"]["id"] != T.OLD_ID):
+            if mismatch == "signed-predecessor":
+                raw = s.old
+            elif mismatch == "corrupted":
+                raw = b"?" * len(raw)
+            else:
+                raw = json.dumps(json.loads(raw), separators=(",", ":")).encode()
+            seen.append(raw)
+        return raw
+    monkeypatch.setattr(s.api, "public_bytes", response)
+    with pytest.raises(T.TransitionFailed) as caught:
+        T.activate(s.api, s.cfg, s.directory())
+    error = caught.value
+    assert error.restored is True and error.rollback == {"phase": "complete"}
+    assert error.transition["phase"] == "verify-new-public"
+    assert error.transition["error_type"] == "PublicVerificationFailed"
+    assert error.transition["attempts"] == T.PUBLIC_ATTEMPTS and len(seen) == T.PUBLIC_ATTEMPTS
+    assert error.transition["observed_sha256"] == V.sha(seen[-1])
+    assert error.transition["observed_sha256"] != error.transition["expected_sha256"]
+    assert s.api.groups[T.STABLE_ID]["version.json"]["id"] == T.OLD_ID
+
+
+def test_protocol_read_failure_after_switch_is_sanitized_and_rolls_back(setup, monkeypatch):
+    import http.client
+    import io
+    from herramientas.github_publicacion import Github
+    s = setup
+    secret = "not-a-real-token; https://cdn.invalid/file?signature=private"
+    class BrokenResponse(io.BytesIO):
+        def read(self, amount=-1):
+            raise http.client.IncompleteRead(secret.encode(), 10)
+    class BrokenOpener:
+        def open(self, request, timeout):
+            return BrokenResponse()
+    transport = Github("synthetic-token", BrokenOpener())
+    original = s.api.public_bytes
+    def response(url, max_bytes):
+        if (url == T.E.BASE_URL + "version.json"
+                and s.api.groups[T.STABLE_ID]["version.json"]["id"] != T.OLD_ID):
+            return transport.public_bytes(url, max_bytes)
+        return original(url, max_bytes)
+    monkeypatch.setattr(s.api, "public_bytes", response)
+    with pytest.raises(T.TransitionFailed) as caught:
+        T.activate(s.api, s.cfg, s.directory())
+    assert caught.value.restored is True
+    assert caught.value.transition["phase"] == "verify-new-public"
+    assert caught.value.transition["last_error"] == {"error_type": "RuntimeError"}
+    assert secret not in json.dumps(caught.value.transition)
+
+
+def test_lost_rename_response_discovers_remote_change_before_restoring(setup, monkeypatch):
+    s = setup
+    original = s.api.json
+    lost = False
+    def response(method, path, payload=None):
+        nonlocal lost
+        value = original(method, path, payload)
+        if (method == "PATCH" and payload == {"name": "version.json"}
+                and not path.endswith("/" + str(T.OLD_ID)) and not lost):
+            lost = True
+            raise RuntimeError("Simulated lost response after successful rename")
+        return value
+    monkeypatch.setattr(s.api, "json", response)
+    with pytest.raises(T.TransitionFailed) as caught:
+        T.activate(s.api, s.cfg, s.directory())
+    assert caught.value.transition == {"phase": "rename-new", "error_type": "RuntimeError"}
+    assert caught.value.restored is True and caught.value.rollback == {"phase": "complete"}
+    assert s.api.groups[T.STABLE_ID]["version.json"]["id"] == T.OLD_ID
+
+
+def test_failed_rollback_keeps_its_own_phase_and_type(setup):
+    s = setup
+    s.api.fail_new_rename = s.api.fail_restore = True
+    with pytest.raises(T.TransitionFailed) as caught:
+        T.activate(s.api, s.cfg, s.directory())
+    assert caught.value.restored is False
+    assert caught.value.transition == {"phase": "rename-new", "error_type": "RuntimeError"}
+    assert caught.value.rollback == {"phase": "restore-old-name", "error_type": "RuntimeError"}
+
+
+def test_changed_unrelated_asset_prevents_claiming_verified_rollback(setup, monkeypatch):
+    s = setup
+    original = s.api.public_bytes
+    changed = False
+    def response(url, max_bytes):
+        nonlocal changed
+        raw = original(url, max_bytes)
+        if (url == T.E.BASE_URL + "version.json"
+                and s.api.groups[T.STABLE_ID]["version.json"]["id"] != T.OLD_ID and not changed):
+            changed = True
+            s.api.groups[T.STABLE_ID]["unrelated.txt"]["digest"] = "sha256:" + "0" * 64
+        return raw
+    monkeypatch.setattr(s.api, "public_bytes", response)
+    with pytest.raises(T.TransitionFailed) as caught:
+        T.activate(s.api, s.cfg, s.directory())
+    assert caught.value.transition["phase"] == "verify-protected-assets"
+    assert caught.value.rollback["phase"] == "verify-protected-assets"
+    assert caught.value.restored is False
+    assert s.api.groups[T.STABLE_ID]["version.json"]["id"] == T.OLD_ID
+    assert not any(event[0] == "DELETE" for event in s.api.events)
+
+
+def test_main_persists_safe_failure_receipt_even_after_verified_rollback(setup, monkeypatch, tmp_path, capsys):
+    s = setup
+    folder = s.directory()
+    root = tmp_path / "root"
+    (root / "docs").mkdir(parents=True)
+    (root / "docs/release-activation-1.8.5.2.json").write_text(json.dumps(s.cfg), encoding="utf-8")
+    event = tmp_path / "event.json"
+    event.write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
+    monkeypatch.setattr(P, "ROOT", root)
+    monkeypatch.setattr(T, "authorised_context", lambda env, event: None)
+    monkeypatch.setattr(T, "Github", lambda token: s.api)
+    monkeypatch.setattr(T.sys, "argv", ["activation", "activate", "--directory", str(folder)])
+    secret = "not-a-real-token; Authorization: hidden; https://cdn.invalid/?signature=hidden"
+    original = s.api.json
+    def response(method, path, payload=None):
+        if (method == "PATCH" and payload == {"name": "version.json"}
+                and not path.endswith("/" + str(T.OLD_ID))):
+            raise RuntimeError(secret)
+        return original(method, path, payload)
+    monkeypatch.setattr(s.api, "json", response)
+    assert T.main() == 1
+    receipt = (tmp_path / "release-activation-result.json").read_text(encoding="utf-8")
+    result = json.loads(receipt)
+    assert result["automatic_updates"] is False and result["rollback_verified"] is True
+    assert result["transition"] == {"phase": "rename-new", "error_type": "RuntimeError"}
+    assert result["rollback"] == {"phase": "complete"}
+    assert result["source_sha"] == T.SOURCE and result["manual_run"] == T.RUN
+    assert secret not in receipt and secret not in capsys.readouterr().err
+
+
+def test_public_retry_deadline_stops_without_accepting_stale_bytes(monkeypatch):
+    clock = [0.0]
+    calls, sleeps = [], []
+    def sleep(seconds):
+        sleeps.append(seconds)
+        clock[0] += seconds
+    def public_bytes(url, max_bytes):
+        calls.append((url, clock[0]))
+        clock[0] += 1.0
+        return b"stale"
+    monkeypatch.setattr(T.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(T.time, "sleep", sleep)
+    with pytest.raises(T.PublicVerificationFailed) as caught:
+        T.public_verified(SimpleNamespace(public_bytes=public_bytes), "version.json", b"expected")
+    assert 1 < len(calls) <= T.PUBLIC_ATTEMPTS
+    assert all(url == T.E.BASE_URL + "version.json" and started < T.PUBLIC_WINDOW_SECONDS
+               for url, started in calls)
+    assert clock[0] == T.PUBLIC_WINDOW_SECONDS
+    assert sum(sleeps) <= T.PUBLIC_WINDOW_SECONDS
+    assert caught.value.details["attempts"] == len(calls)
+    assert caught.value.details["observed_sha256"] == V.sha(b"stale")
+    assert caught.value.details["expected_sha256"] == V.sha(b"expected")

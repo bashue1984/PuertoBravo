@@ -1,5 +1,6 @@
 """Minimal GitHub release transport; credentials never follow redirects."""
 import hashlib
+import http.client
 import json
 from pathlib import Path
 import urllib.error
@@ -24,6 +25,13 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def _read(response, size):
+    try:
+        return response.read(size)
+    except (OSError, http.client.HTTPException):
+        raise RuntimeError("GitHub transport failed") from None
+
+
 class Github:
     def __init__(self, token, opener=None):
         if not isinstance(token, str) or not token:
@@ -38,7 +46,7 @@ class Github:
             if error.code in (301, 302, 303, 307, 308):
                 raise
             raise ApiError(error.code) from None
-        except (OSError, urllib.error.URLError):
+        except (OSError, urllib.error.URLError, http.client.HTTPException):
             raise RuntimeError("GitHub transport failed") from None
 
     def _request(self, method, path, *, payload=None, stream=None, length=None, upload=False):
@@ -61,7 +69,7 @@ class Github:
     def json(self, method, path, payload=None):
         request = self._request(method, path, payload=payload)
         with self._open(request) as response:
-            data = response.read(32 * 1024 * 1024 + 1)
+            data = _read(response, 32 * 1024 * 1024 + 1)
         if len(data) > 32 * 1024 * 1024:
             raise ValueError("Oversized GitHub API response")
         return json.loads(data)
@@ -72,7 +80,7 @@ class Github:
         with path.open("rb") as stream:
             request = self._request("POST", route, stream=stream, length=path.stat().st_size, upload=True)
             with self._open(request) as response:
-                data = response.read(1024 * 1024 + 1)
+                data = _read(response, 1024 * 1024 + 1)
         if len(data) > 1024 * 1024:
             raise ValueError("Oversized asset response")
         return json.loads(data)
@@ -108,7 +116,7 @@ class Github:
             raise ValueError("The manifest size limit must be a positive integer")
         data = bytearray()
         with self._download_response(request) as response:
-            while block := response.read(min(64 * 1024, max_bytes + 1 - len(data))):
+            while block := _read(response, min(64 * 1024, max_bytes + 1 - len(data))):
                 data.extend(block)
                 if len(data) > max_bytes:
                     raise ValueError("Oversized release manifest")
@@ -147,7 +155,7 @@ class Github:
         response = self._download_response(self._asset_request(asset_id))
         digest, size = hashlib.sha256(), 0
         with response:
-            while block := response.read(1024 * 1024):
+            while block := _read(response, 1024 * 1024):
                 size += len(block)
                 if size > expected_bytes:
                     raise ValueError("Downloaded release asset is larger than expected")
