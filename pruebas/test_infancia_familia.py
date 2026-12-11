@@ -1,0 +1,250 @@
+"""Pertenencias y tutela usan los cuerpos, la muerte y la recogida nativos."""
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from juego import ciclo_vida as C
+from juego import familia_cuidados as cuidados
+from juego import infancia_familia as F
+from juego import mochila
+from juego.entidades import Jugador
+from juego.partida import Partida
+
+
+class PartidaFamilia(mochila.Mochila):
+    recoger = Partida.recoger
+
+    def __init__(self, j=None):
+        self.j = j or Jugador()
+        if j is None:
+            self.j.infancia.datos.update(fase="infancia", hogar="casa_abuela")
+        self.app = SimpleNamespace(enlace=None)
+        self.en_servidor = False
+        self.dia, self.t = 1, 0
+        self.cfg = {"vida_realista": True, "velocidad_edad": 1,
+                    "brotes_ficticios": False, "brotes_delictivos": False}
+        self.trucos, self.mensajes, self.sonidos = set(), [], []
+        self.personas, self.vehiculos, self.objetos = [], [], []
+        self.mundo = SimpleNamespace(id="ciudad", punto_libre=lambda x, y: (x, y))
+        self.mapas = {"ciudad": self.mundo}
+        self.lugares = {"casa_abuela": SimpleNamespace(
+            id="casa_abuela", mapa="ciudad", x=10, y=20, tipo="casa")}
+        self.datos = json.loads(Path("data/datos/infancia_familia.json").read_text(encoding="utf-8"))
+        self.armas_d = {}
+        self.capacidad = 20
+        self._familia_actores = {}
+
+    def online_activo(self):
+        return False
+
+    def es_anfitrion(self):
+        return False
+
+    def dato_adulto(self, _):
+        return []
+
+    def truco(self, clave):
+        return clave in self.trucos
+
+    def decir(self, texto, *args):
+        self.mensajes.append(texto)
+
+    def son(self, nombre, **kw):
+        self.sonidos.append(nombre)
+
+    def dar_dinero(self, cantidad, *args):
+        self.j.dinero += cantidad
+
+    def moc_capacidad(self):
+        return float("inf") if "capacidad_ilimitada" in self.trucos else self.capacidad
+
+    def moc_txt(self):
+        return str(self.moc_libre())
+
+    def carga(self):
+        return 0
+
+
+def sistema(p=None):
+    p = p or PartidaFamilia()
+    return SimpleNamespace(p=p, j=p.j, datos=p.j.infancia.datos)
+
+
+def familiares(s):
+    e = C.estado(s.p)
+    return {e["familia"][k]["parentesco"]: e["familia"][k] for k in s.datos["familia_ids"]}
+
+
+def fallecer(s, rol="madre"):
+    """Agota la agonía real de un cuerpo canónico; no fabrica su botín."""
+    r = familiares(s)[rol]
+    C._terminal(r["cuerpo"], "vejez")
+    C.paso(s.p, C.AGONIA_MINUTOS)
+    F.actualizar(s)
+    return r
+
+
+def test_padres_persistentes_con_edad_apellido_y_posesiones_reales():
+    s = sistema()
+    assert F.iniciar(s)
+    f = familiares(s)
+    assert set(f) == {"madre", "padre", "encarna"}
+    assert C.edad(s.p, f["madre"]) == 28
+    assert C.edad(s.p, f["padre"]) == 30
+    assert f["madre"]["apellido"] == s.j.apellido
+    assert f["madre"]["fisico"]["tr_bolsillo"]["objetos"] == ["reloj"]
+    assert C.estado(s.p)["jugador"]["padres"] == [f["madre"]["id"], f["padre"]["id"]]
+    cuerpos = [c for _, c, _ in C._registros(s.p)]
+    assert sum(c is f["madre"]["cuerpo"] for c in cuerpos) == 1
+
+    f["madre"]["fisico"]["dinero"] = 7
+    assert F.iniciar(s)
+    assert len(C.estado(s.p)["familia"]) == 3
+    assert familiares(s)["madre"]["fisico"]["dinero"] == 7
+
+
+def test_edad_nativa_llega_a_muerte_y_suelta_bienes_exactamente_una_vez(monkeypatch):
+    s = sistema()
+    F.iniciar(s)
+    f = familiares(s)
+    madre = f["madre"]
+    madre["cuerpo"]["limite_dias"] = 28 * C.ANIO + 1
+    monkeypatch.setattr(C.random, "random", lambda: 1.0)
+    s.p.dia += 1
+
+    C.dia(s.p)
+    assert C.edad(s.p, f["padre"]) == pytest.approx(30 + 1 / C.ANIO)
+    assert not madre["cuerpo"]["muerto"]
+    C.paso(s.p, C.AGONIA_MINUTOS)
+    F.actualizar(s)
+
+    assert madre["muerto"] and madre["cuerpo"]["muerto"]
+    assert madre["fisico"]["dinero"] == 0
+    assert madre["fisico"]["tr_bolsillo"]["objetos"] == []
+    assert s.datos["guardian_id"] == f["padre"]["id"]
+    assert [(o.tipo, o.valor) for o in s.p.objetos] == [
+        ("dinero", 120), ("valor", mochila.CATALOGO["reloj"]["valor"])]
+    assert all((o.x, o.y) == (10, 20) for o in s.p.objetos)
+    assert s.p.sonidos.count("muerte_npc") == 1
+
+    C.paso(s.p, 20)
+    F.actualizar(s)
+    assert len(s.p.objetos) == 2
+    assert len(s.datos["pertenencias_familia"]) == 2
+    assert s.p.sonidos.count("muerte_npc") == 1
+
+
+def test_recogida_manual_real_y_mochila_llena_conserva_el_objeto():
+    s = sistema()
+    F.iniciar(s)
+    fallecer(s)
+    s.p.capacidad = 0
+    saldo = s.j.dinero
+    assert F.recoger(s) == 1
+    assert s.j.dinero == saldo + 120
+    assert len(s.p.objetos) == 1
+    assert not s.p.objetos[0].recogido
+    assert not s.j.mochila
+
+    s.p.capacidad = 20
+    assert F.recoger(s) == 1
+    assert s.j.mochila == [{"id": "reloj", "robado": False}]
+    assert not s.p.objetos
+    assert F.recoger(s) == 0
+    assert s.j.dinero == saldo + 120
+
+
+def test_autorrecogida_respeta_capacidad_y_usa_la_recogida_real():
+    s = sistema()
+    F.iniciar(s)
+    s.p.trucos.add("recoger_todo")
+    s.p.capacidad = 0
+    saldo = s.j.dinero
+    fallecer(s)
+    assert s.j.dinero == saldo + 120
+    assert len(s.p.objetos) == 1
+    assert not s.j.mochila
+    s.p.trucos.add("capacidad_ilimitada")
+    F.actualizar(s)
+    assert not s.p.objetos
+    assert s.j.mochila == [{"id": "reloj", "robado": False}]
+
+
+def test_guardar_cargar_restaura_bienes_no_recogidos_sin_resucitar_ni_duplicar():
+    s = sistema()
+    F.iniciar(s)
+    fallecer(s)
+    dinero = next(o for o in s.p.objetos if o.tipo == "dinero")
+    s.p.recoger(dinero)
+    datos = json.loads(json.dumps(s.j.a_dict()))
+    j = Jugador()
+    j.de_dict(datos)
+    otra = sistema(PartidaFamilia(j))
+    assert F.iniciar(otra)
+    assert familiares(otra)["madre"]["muerto"]
+    assert len(C.estado(otra.p)["familia"]) == 3
+    assert len(otra.p.objetos) == 1
+    assert otra.p.objetos[0].item == "reloj"
+    assert F.recoger(otra) == 1
+    F.actualizar(otra)
+    assert not otra.p.objetos
+    assert otra.j.dinero == s.j.dinero
+
+
+def test_tutela_pasa_al_progenitor_superviviente_y_despues_a_encarna():
+    s = sistema()
+    F.iniciar(s)
+    f = familiares(s)
+    fallecer(s)
+    assert s.datos["guardian_id"] == f["padre"]["id"]
+    fallecer(s, "padre")
+    assert s.datos["guardian_id"] == f["encarna"]["id"]
+    assert "Encarna" in F.resumen(s)
+    fallecer(s, "encarna")
+    assert not s.datos["guardian_id"]
+    assert s.datos["guardian"]
+    assert len(C.estado(s.p)["familia"]) == 3
+
+
+def test_avatares_recargados_conservan_cuerpo_y_bolsillo_al_volver_al_menu():
+    s = sistema()
+    F.iniciar(s)
+    cuidados.entrando_mapa(s.p)
+    assert len(s.p._familia_actores) == 3
+    madre = familiares(s)["madre"]
+    q = next(q for q, r in s.p._familia_actores.items() if r is madre)
+    q.dinero = 19
+    F.actualizar(s)
+    assert not s.p._familia_actores
+    assert not s.p.personas
+    assert madre["fisico"]["dinero"] == 19
+    assert q.ciclo_vida is madre["cuerpo"]
+
+
+def test_transicion_devuelve_bienes_al_hogar_nativo_sin_duplicarlos():
+    s = sistema()
+    F.iniciar(s)
+    fallecer(s)
+    F.terminar(s)
+    pendientes = C.estado(s.p)["botin_pendiente"]
+    assert len(pendientes) == 2
+    assert not s.p.objetos
+    assert len(s.p._familia_actores) == 2
+    F.terminar(s)
+    assert len(pendientes) == 2
+    s.datos["fase"] = "adulto"
+    C.soltar_pendientes(s.p, s.p.lugares["casa_abuela"])
+    assert len(s.p.objetos) == 2
+    C.soltar_pendientes(s.p, s.p.lugares["casa_abuela"])
+    assert len(s.p.objetos) == 2
+    assert not pendientes
+
+
+@pytest.mark.parametrize("fase", ["adulto", "desactivada"])
+def test_no_crea_familia_en_partidas_sin_prologo(fase):
+    s = sistema()
+    s.datos["fase"] = fase
+    assert F.iniciar(s) is False
+    assert not s.j.ciclo_vida

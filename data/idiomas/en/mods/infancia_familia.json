@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Madre": "Mother",
+    "Padre": "Father",
+    "El servicio de cuidados familiares": "The family care service",
+    "{nombre} ha fallecido. Sus pertenencias quedan en la casa familiar.": "{nombre} has died. Their belongings remain at the family home.",
+    "Has recogido {n} pertenencias de la casa familiar.": "You collected {n} belongings from the family home.",
+    "No quedan pertenencias familiares en el suelo.": "No family belongings remain on the ground.",
+    "con vida": "alive",
+    "ha fallecido": "deceased",
+    "{nombre}: {edad} años; {estado}.": "{nombre}: age {edad}; {estado}.",
+    "Te cuida {nombre}.": "{nombre} is looking after you.",
+    "tu familia": "your family",
+    "Pertenencias familiares pendientes: {n}.": "Family belongings awaiting collection: {n}.",
+    "Familiar de la infancia": "Childhood family member",
+    "Nombre del familiar": "Family member's name",
+    "Papel familiar": "Family role",
+    "Progenitor": "Parent",
+    "Tutor de respaldo": "Backup guardian",
+    "Edad al nacer el protagonista": "Age when the protagonist is born",
+    "Dinero que lleva": "Money carried",
+    "Objetos que lleva": "Possessions carried",
+    "Identificadores del catálogo de objetos de valor, uno por línea.": "Valuable-item catalog identifiers, one per line.",
+    "Infancia: familia": "Childhood: family"
+  }
+}
