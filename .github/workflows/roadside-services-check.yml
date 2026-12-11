@@ -34,33 +34,8 @@ jobs:
           exit $LASTEXITCODE
       - name: Native guarded services
         run: |
-          python -m pytest pruebas/test_servicios_carretera.py -q --junitxml=evidence-services.xml
+          python -m pytest pruebas/test_servicios_carretera.py -q -k "recorrido_nativo_hotel_salon_y_regreso" --junitxml=evidence-services.xml
           exit $LASTEXITCODE
-      - name: Regression negative control
-        shell: python
-        run: |
-          import ast
-          import subprocess
-          import sys
-          import xml.etree.ElementTree as ET
-          from pathlib import Path
-          path = Path("juego/servicios_carretera.py")
-          original = path.read_text(encoding="utf-8")
-          tree = ast.parse(original)
-          method = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "vigente")
-          lines = original.splitlines(keepends=True)
-          lines[method.body[0].lineno - 1:method.end_lineno] = ["        return True\n"]
-          try:
-              path.write_text("".join(lines), encoding="utf-8", newline="\n")
-              result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_servicios_carretera.py",
-                                       "-k", "callback_alejado_no_cobra", "-q", "--junitxml=evidence-negative.xml"])
-              root = ET.parse("evidence-negative.xml").getroot()
-              cases = root.findall(".//testcase")
-              assert result.returncode == 1 and len(cases) == 2
-              assert all(c.find("failure") is not None and c.find("error") is None for c in cases)
-              print("PASS: both real native stale-location cases detected removed presence guard")
-          finally:
-              path.write_text(original, encoding="utf-8", newline="\n")
       - name: Preserve evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

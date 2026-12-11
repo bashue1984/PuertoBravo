@@ -452,6 +452,20 @@ def test_recorrido_nativo_hotel_salon_y_regreso(robot):
     assert p.dia * 1440 + p.reloj == pytest.approx(antes + 30)
     robot.tecla(pygame.K_ESCAPE)
     assert p.app.pila[-1] is m and p.j.dinero == 10000
+    for _ in range(3):
+        m.refrescar(False)
+        for prefijo in ("Pasar la noche", "Recorrer el local por dentro", "Combatir dentro del edificio"):
+            assert sum(o.texto.startswith(prefijo) for o in m.opciones) == 1
+        elegir(robot, "Recorrer el local por dentro")
+        sala = p.app.pila[-1]
+        assert isinstance(sala, S.RecorridoCarretera)
+        sala.i = next(i for i, fila in enumerate(sala.habitaciones) if fila[2] == "aseo")
+        robot.tecla(pygame.K_RETURN)
+        robot.tecla(pygame.K_ESCAPE)
+        assert p.app.pila[-1] is m
+    elegir(robot, "Combatir dentro del edificio")
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is m
     elegir(robot, "Pasar la noche")
     assert p.j.dinero == 9955 and p.j.salud == p.j.salud_max
 
