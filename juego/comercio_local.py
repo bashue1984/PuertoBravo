@@ -216,7 +216,8 @@ class ComercioLocal(Subsistema):
             # Construir el lote antes de cualquier débito también valida la caducidad.
             lote = self.p._lote_de(prod, 1)
             info = self.p.lote_info(lote)
-            if info is None or modo == "comer" and not info["comestible"]:
+            # Los consumibles de aseo se usan desde el inventario, nunca como comida del local.
+            if info is None or modo == "comer" and (not info["comestible"] or info.get("aseo") or info.get("perfume")):
                 continue
             precio = self.p.precio_producto(l, prod)
             if not _entero(precio, 1):
