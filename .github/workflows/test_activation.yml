@@ -1,0 +1,40 @@
+name: Targeted updater activation verification
+
+on:
+  push:
+    branches: [work/activation-transition-diagnostics]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install the pinned test environment
+        run: python -m pip install -r requirements-dev.txt
+      - name: Lint activation and affected helpers
+        run: python -m ruff check herramientas/activar_actualizacion.py herramientas/github_publicacion.py herramientas/preparar_release.py pruebas/test_activar_actualizacion.py pruebas/test_github_publicacion_manifiestos.py
+      - name: Verify activation, transport, publication and packaging
+        run: python -m pytest pruebas/test_activar_actualizacion.py pruebas/test_github_publicacion_manifiestos.py pruebas/test_publicar_release.py pruebas/test_preparar_release.py -q
