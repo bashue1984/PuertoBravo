@@ -1,0 +1,82 @@
+name: Combined city-life source verification
+on:
+  push:
+    branches:
+      - work/city-combined-check
+permissions:
+  contents: read
+jobs:
+  combined:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Syntax and architecture
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Combined native city and childhood behavior
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_vida_publica.py pruebas/test_cuidados_mayores.py pruebas/test_menus_locales.py pruebas/test_necesidades_npc.py pruebas/test_familia_cuidados.py pruebas/test_esquemas_de_datos.py pruebas/test_infancia_actividades.py pruebas/test_infancia_estado.py pruebas/test_infancia_familia.py pruebas/test_infancia_guardas.py pruebas/test_infancia_integracion.py pruebas/test_infancia_pertenencias.py pruebas/test_infancia_pertenencias_integracion.py pruebas/test_inmortalidad_infancia.py -n 4
+          exit $LASTEXITCODE
+      - name: Native strict English catalog
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          from herramientas import candidato_ci as C
+          lot = C.ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
+          assert not lot.exists()
+          C.write_json(lot, C.translation_pairs(C.ROOT))
+          subprocess.run([sys.executable, "herramientas/i18n/extraer.py"], check=True)
+          subprocess.run([sys.executable, "herramientas/i18n/fusionar.py", "--instalar", "--estricto"], check=True)
+      - name: Derive precise coverage and reviewed manual contracts
+        run: python .github/scripts/city_contract_inventory.py
+      - name: Language and documentation contracts
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_184_chino.py pruebas/test_traduccion_pt.py pruebas/test_idiomas_comunidad.py pruebas/test_172_idiomas.py pruebas/test_184_mando_idiomas.py pruebas/test_instalador_idiomas.py -n 4
+          exit $LASTEXITCODE
+      - name: Verify generated version headers
+        shell: python
+        run: |
+          from pathlib import Path
+          for name in ("LEEME.txt", "README_en.txt", "README_pt.txt", "README_ru.txt", "README_pl.txt", "README_vi.txt", "README_zh.txt"):
+              lines = Path(name).read_text(encoding="utf-8").splitlines()
+              assert "1.8.5.3" in lines[1], name
+          english = Path("README_en.txt").read_text(encoding="utf-8")
+          assert english.index("COMMUNITY 1.8.5.3") < english.index("COMMUNITY 1.8.5.2")
+          assert "data/docs/manual_en.html" in english and "data/docs/novedades_en.html" in english
+          print("Seven generated headers and current English feature notes verified.")
+      - name: Create verified inventory blob receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python .github/scripts/city_contract_receipts.py
