@@ -44,7 +44,7 @@ def presente(p, l, *, jugador=None, cuerpo=_AUSENTE, origen=None, vehiculo=_AUSE
     v = j.veh
     if vehiculo is not _AUSENTE and v is not vehiculo:
         return False
-    if v is not None and (v.muerto or not p.truco_en_vehiculo_al_sitio()):
+    if v is not None and (v.muerto or v.salud <= 0 or not p.truco_en_vehiculo_al_sitio()):
         return False
     radio = 16 if v is not None else 7
     if math.hypot(l.x - p.pos()[0], l.y - p.pos()[1]) > radio:

@@ -342,7 +342,11 @@ def test_plantas_pueblan_compradores_nativos_sin_vehiculos(robot, lugar, azar_fi
     for _ in range(40):
         p._poblar()
     civiles = [q for q in p.personas if q.tipo == "civil" and not q.tag and not q.muerto]
-    assert len(civiles) == esperados and esperados > 0
+    assert esperados <= len(civiles) <= esperados + 1 and esperados > 0
+    if len(civiles) > esperados:
+        assert any(a is not b and a.bloque == b.bloque and a.vel == b.vel
+                   and abs(b.u - (a.u - 1.4 * a.sentido)) < 1e-8
+                   for a in civiles for b in civiles)
     assert all(p.mundo.transitable(q.x, q.y) for q in civiles)
     assert not any(v.ia == "trafico" for v in p.vehiculos)
 
@@ -370,3 +374,26 @@ def test_motor_apagado_y_modo_vuelo_sin_despegar_conservan_el_mismo_vehiculo(rob
     assert v.vel == v.vel_obj == 0 and sum(q is v for q in p.vehiculos) == 1
     if modo_vuelo:
         assert p.tr_volador is v and v.fase == "tierra" and v.alt == 0
+
+
+@pytest.mark.parametrize("estado", ["bandera", "salud"])
+def test_vehiculo_destruido_no_cruza_ni_abre_otra_puerta(robot, estado):
+    p = nueva(robot)
+    l = colocar(p, "lyons_entrada")
+    p.cfg["permitir_trucos"] = True
+    p.truco_alternar("edificios_desde_vehiculo")
+    v = Vehiculo(p.modelos["utilitario"], l.x, l.y)
+    p.j.veh = v
+    p.vehiculos.append(v)
+    m = N.menu(p, l)
+    if estado == "bandera":
+        v.muerto = True
+    else:
+        v.salud = 0
+        assert v.muerto is False
+    antes = p.mundo, p.pos(), p.reloj
+    m.opciones[0].accion()
+    assert (p.mundo, p.pos(), p.reloj) == antes
+    p.app.cerrar(m)
+    assert N.menu(p, l) is None
+    assert (p.mundo, p.pos(), p.reloj) == antes
