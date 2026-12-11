@@ -18,6 +18,8 @@ import math
 import random
 
 from .ajustes import Ajustes
+from . import infancia_pertenencias as P
+from .menus_pertenencias_infancia import desviar
 
 AJ = Ajustes("mochila", {
     "capacidad": 20, "capacidad_grande": 40, "mochila_grande_precio": 120, "unidades_por_hueco": 10,
@@ -258,10 +260,14 @@ class Mochila:
 def menu_mochila(p, l=None):
     """Lo que llevas en la mochila. Con `l` (una casa tuya), cada objeto se puede dejar en el armario."""
     from .menus import Menu, Opcion
+    if desviar(p):
+        return
     app, j = p.app, p.j
 
     def tirar(k):
         def f():
+            if p.app.partida is not p or p.j is not j or P.bloquear(p):
+                return
             x = j.mochila.pop(k)
             px, py = p.pos()
             ob = p.moc_soltar(px + 1.0, py, x["id"], x.get("robado"))
@@ -274,6 +280,8 @@ def menu_mochila(p, l=None):
 
     def guardar(k):
         def f():
+            if p.app.partida is not p or p.j is not j or P.bloquear(p):
+                return
             x = j.mochila.pop(k)
             p.almacen(l.id)["objetos"].append(x)
             app.son("menu_ok")
@@ -309,10 +317,14 @@ def menu_mochila(p, l=None):
 def menu_armario(p, l):
     """El armario de una casa tuya: guardar y sacar objetos, mercancía y armas."""
     from .menus import Menu, Opcion
+    if desviar(p):
+        return
     app, j = p.app, p.j
 
     def sacar(k):
         def f():
+            if p.app.partida is not p or p.j is not j or P.bloquear(p):
+                return
             a = p.almacen(l.id)
             x = a["objetos"][k]
             if not p.moc_meter(x["id"], x.get("robado")):
@@ -324,6 +336,8 @@ def menu_armario(p, l):
         return f
 
     def guardar_mercancia():
+        if p.app.partida is not p or p.j is not j or P.bloquear(p):
+            return
         a = p.almacen(l.id)
         n = 0
         for s, c in list(j.sustancias.items()):
@@ -336,6 +350,8 @@ def menu_armario(p, l):
         m.refrescar(False)
 
     def sacar_mercancia():
+        if p.app.partida is not p or p.j is not j or P.bloquear(p):
+            return
         a = p.almacen(l.id)
         n = 0
         for s, c in list(a["sust"].items()):
@@ -355,6 +371,8 @@ def menu_armario(p, l):
         m.refrescar(False)
 
     def mover_dinero(cant, guardar):
+        if p.app.partida is not p or p.j is not j or P.bloquear(p):
+            return
         a = p.almacen(l.id)
         tengo = j.dinero if guardar else int(a.get("dinero", 0))
         n = tengo if cant is None else min(cant, tengo)
@@ -374,6 +392,8 @@ def menu_armario(p, l):
 
     def guardar_arma(ident):
         def f():
+            if p.app.partida is not p or p.j is not j or P.bloquear(p):
+                return
             p.almacen(l.id)["armas"][ident] = j.armas.pop(ident)
             if j.arma == ident:
                 j.arma = "punos"
@@ -384,6 +404,8 @@ def menu_armario(p, l):
 
     def sacar_arma(ident):
         def f():
+            if p.app.partida is not p or p.j is not j or P.bloquear(p):
+                return
             a = p.almacen(l.id)["armas"]
             m_ = a.pop(ident)
             if ident in j.armas:                                 # ya llevas una igual: te quedas con las balas
@@ -438,10 +460,14 @@ def menu_armario(p, l):
 def opciones_empenos(p, l, refrescar):
     """Lo que añade la mochila al menú de una casa de empeños: vender tus objetos."""
     from .menus import Opcion
+    if P.menor(p):
+        return []
     j = p.j
 
     def vender(k):
         def f():
+            if p.app.partida is not p or p.j is not j or P.bloquear(p):
+                return
             x = j.mochila.pop(k)
             n = p.moc_precio(x, l)
             if x.get("robado"):
@@ -454,6 +480,8 @@ def opciones_empenos(p, l, refrescar):
         return f
 
     def todo():
+        if p.app.partida is not p or p.j is not j or P.bloquear(p):
+            return
         total = 0
         negro = 0
         for x in list(j.mochila):
@@ -491,6 +519,8 @@ def opcion_mochila_grande(p, refrescar):
         return []
 
     def comprar():
+        if p.app.partida is not p or p.j is not j or P.bloquear(p):
+            return
         if getattr(j, "mochila_grande", False):                  # el menú sigue abierto: otra pulsación no vuelve a cobrar
             return p.decir(tr("Ya tienes la mochila grande."), True)
         if p.pagar(AJ.entero("mochila_grande_precio")):
