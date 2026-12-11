@@ -46,6 +46,7 @@ class FakeGithub:
         self.data = {}
         self.events = []
         self.tag = None
+        self.latest = None
         self.corrupt = None
         self.fail_upload = None
         self.artifacts = {}
@@ -65,6 +66,10 @@ class FakeGithub:
             if self.tag is None:
                 raise ApiError(404)
             return {"object": {"type": "commit", "sha": self.tag}}
+        if method == "GET" and path == PREFIX + "/releases/latest":
+            if self.latest == 44:
+                return copy.deepcopy(self.release)
+            return {"id": self.latest, "tag_name": "some-other-release", "draft": False, "prerelease": False}
         if method == "GET" and path == PREFIX + "/releases/tags/" + P.TAG:
             if self.release is None or self.release["draft"]:
                 raise ApiError(404)
@@ -81,6 +86,8 @@ class FakeGithub:
         if method == "PATCH" and path == PREFIX + "/releases/44":
             self.release.update(payload)
             self.tag = self.release["target_commitish"]
+            if payload.get("make_latest") == "true":
+                self.latest = 44
             return copy.deepcopy(self.release)
         raise AssertionError("Unexpected mocked API call: " + method + " " + path)
 
@@ -188,7 +195,7 @@ def test_every_asset_is_downloaded_and_verified_before_publishing(prepared):
     result = P.publish_manual(api, report, assets, prepared[2])
     assert result["manual_published"] and not result["automatic_updates"] and not result["cheats_stable_changed"]
     assert len(api.assets) == 4 and api.release["draft"] is False
-    assert api.release["make_latest"] == "false"
+    assert api.release["make_latest"] == "true" and api.latest == 44 and result["github_latest"]
     assert "automatic updates do not yet advertise" in api.release["body"]
     patch = next(i for i, e in enumerate(api.events) if e[0] == "PATCH")
     downloads = [i for i, e in enumerate(api.events) if e[0] == "download"]
@@ -309,3 +316,22 @@ def test_duplicate_drafts_fail_without_creating_a_third_release():
             return [{"id": 1, "tag_name": P.TAG}, {"id": 2, "tag_name": P.TAG}]
     with pytest.raises(ValueError, match="Several releases"):
         P.find_release(DuplicateDrafts())
+
+
+def test_published_retry_reports_latest_mismatch_without_moving_another_release(prepared):
+    report, assets = validated(prepared)
+    api = FakeGithub()
+    P.publish_manual(api, report, assets, prepared[2])
+    api.latest = 99
+    api.events.clear()
+    with pytest.raises(P.LatestMismatch):
+        P.publish_manual(api, report, assets, prepared[2])
+    assert api.latest == 99
+    assert not any(e[0] in ("POST", "PATCH", "upload", "DELETE") for e in api.events)
+
+
+@pytest.mark.parametrize("payload", [b"tiny", b"longer"])
+def test_release_download_requires_exact_byte_count(payload):
+    opener = RedirectOpener("https://release-assets.githubusercontent.com/a", payload)
+    with pytest.raises(ValueError, match="expected|length"):
+        Github("test-token-not-a-credential", opener=opener).download_hash(100, 5)

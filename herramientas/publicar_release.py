@@ -22,6 +22,10 @@ RECEIPT = "release-receipt.json"
 MARKER = "[candidate] [release]"
 
 
+class LatestMismatch(ValueError):
+    """The verified version is published, but another release is marked Latest."""
+
+
 def sha256(path):
     with Path(path).open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -98,6 +102,8 @@ def verified_packages(directory, receipt_sha256, ctx, candidate_sha256):
     if receipt.stat().st_size > 32 * 1024 * 1024 or sha256(receipt) != hash_value(receipt_sha256):
         raise ValueError("The prepared receipt does not match its trusted hash")
     report = json.loads(receipt.read_text(encoding="utf-8"))
+    if not isinstance(report, dict) or not isinstance(report.get("assets"), dict):
+        raise ValueError("Invalid release receipt structure")
     edition = {"formato": 1, "edicion": "bashue1984-puertobravo-cheats", "repositorio": REPOSITORY,
                "canal": "cheats-stable", "version": VERSION, "version_base": BASE_VERSION}
     if (report.get("schema") != 1 or report.get("published") is not False or report.get("signed") is not False
@@ -113,6 +119,8 @@ def verified_packages(directory, receipt_sha256, ctx, candidate_sha256):
     assets = {}
     for kind in KINDS:
         asset = report["assets"][kind]
+        if not isinstance(asset, dict):
+            raise ValueError("Invalid release asset structure")
         name = "PuertoBravo-" + TAG + "-" + kind + ".zip"
         if asset.get("file") != name or type(asset.get("bytes")) is not int or asset["bytes"] <= 0:
             raise ValueError("Invalid manual release filename or size")
@@ -237,11 +245,15 @@ def publish_manual(api, report, assets, receipt_sha256):
         asset_matches(asset, name, assets[name])
     if release["draft"]:
         release = api.json("PATCH", PREFIX + "/releases/" + release_id,
-                           {"draft": False, "make_latest": "false"})
+                           {"draft": False, "make_latest": "true"})
     if release.get("draft") is not False or release.get("tag_name") != TAG or tag_commit(api) != sha:
         raise ValueError("Published release verification failed")
+    latest = api.json("GET", PREFIX + "/releases/latest")
+    if (str(latest.get("id")) != release_id or latest.get("tag_name") != TAG
+            or latest.get("draft") is not False or latest.get("prerelease") is not False):
+        raise LatestMismatch("Published release is not GitHub Latest; no existing release was moved")
     return {"release_id": release_id, "tag": TAG, "source_sha": sha,
-            "receipt_sha256": receipt_sha256, "manual_published": True,
+            "receipt_sha256": receipt_sha256, "manual_published": True, "github_latest": True,
             "automatic_updates": False, "cheats_stable_changed": False}
 
 
@@ -314,6 +326,10 @@ def main():
                 with open(summary, "a", encoding="utf-8") as stream:
                     stream.write("\nPublished manual release: https://github.com/" + REPOSITORY + "/releases/tag/" + TAG
                                  + "\n\ncheats-stable is unchanged. Automatic updates do not yet advertise " + VERSION + ".\n")
+    except LatestMismatch:
+        print("The verified release is published, but GitHub Latest points elsewhere. "
+              "No existing release or updater channel was moved.", file=sys.stderr)
+        return 1
     except (OSError, ValueError, KeyError, ApiError, RuntimeError, subprocess.CalledProcessError) as error:
         print("Release publication stopped (" + type(error).__name__
               + "). No updater manifest or stable alias was changed.", file=sys.stderr)
