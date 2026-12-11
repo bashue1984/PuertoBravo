@@ -697,7 +697,7 @@ def test_el_club_cabe_justo_hasta_el_cierre_y_usa_el_reloj_infantil(monkeypatch)
     reloj, edad, edad_npc = p.reloj, s.edad, npc["edad_dias"]
     resultado = s.realizar("club_juvenil")
     assert resultado["ok"] and p.reloj == reloj + 60
-    assert s.edad > edad and npc["edad_dias"] > edad_npc
+    assert s.edad == edad and npc["edad_dias"] == edad_npc
     assert p.j.hab["punteria"] == 2 and s.datos["vales"] == 2
 
 
