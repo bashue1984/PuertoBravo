@@ -322,9 +322,13 @@ class Trapero(Subsistema):
         self.j.mochila[:] = bolsa
         self.j.objetos.clear()
         self.j.objetos.update(objetos)
-        self.j.stats = stats
-        self.j.honra = cuentas.j.honra
-        self.j.mercado_vivo.ventas = cuentas.j.mercado_vivo.ventas
+        # Las fichas laborales mantienen alias a los valores anidados de honra.
+        # Solo se instalan las diferencias contables calculadas, no sus copias.
+        for destino, calculado in ((self.j.stats, stats), (self.j.honra, cuentas.j.honra),
+                                   (self.j.mercado_vivo.ventas, cuentas.j.mercado_vivo.ventas)):
+            for clave, valor in calculado.items():
+                if clave not in destino or destino[clave] != valor:
+                    destino[clave] = valor
         self.j.trapero.datos = d
         if vender and o["robado"]:
             social_red.venta_mercado(self.p, "empenos_robado", n)

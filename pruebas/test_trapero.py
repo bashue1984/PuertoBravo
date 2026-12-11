@@ -5,7 +5,7 @@ import json
 import pytest
 
 from juego import ciclo_vida as CV, herencia_personaje as H, i18n, menus_lugar
-from juego import menus_trapero as MT, realismo_vehiculos as RV, trapero as T
+from juego import menus_trapero as MT, realismo_vehiculos as RV, trapero as T, sucesion_laboral as SL
 from juego.entidades import Jugador
 from juego.estado_trapero import EstadoTrapero
 from juego.menus import Menu, Opcion, ampliar_menu
@@ -275,7 +275,9 @@ def test_relevo_nativo_misma_instancia_invalida_callback(puesto):
     vender = accion(p.app.pila[-1], "Vender")
     j, identidad = p.j, CV.cuerpo(p)["id"]
     generacion = j.stats.get("generacion", 0)
-    p.vs_relevar("h:descendiente", {}, p.j.nombre)
+    heredero = p.fam_nacer("Luis", sexo="h", presente=False, via="adopcion", edad=p.fam_dias_para(20))
+    assert p.fam_anios(heredero) >= 18
+    p.vs_relevar("h:" + str(heredero["id"]), {}, p.j.nombre)
     assert p.j is j and CV.cuerpo(p)["id"] == identidad
     assert j.stats["generacion"] == generacion + 1
     p.j.x, p.j.y = l.x, l.y  # volver físicamente no reactiva un permiso de la vida anterior
@@ -361,3 +363,58 @@ def test_traduccion_inglesa_propia_y_datos_coherentes():
     assert textos[d["traperos"][0]["nombre"]] == "Second Life Rag-and-Bone Shop"
     assert textos["Vender lo que llevo"] == "Sell what I am carrying"
     assert "installed furniture" in textos[d["traperos"][0]["ayuda"]]
+
+
+@pytest.mark.parametrize("robado", [False, True])
+def test_intercambio_conserva_alias_del_jefe_real(puesto, robado):
+    p, l, c = puesto
+    assert p.hon_firmar(p.hon_empleo("hosteleria"))
+    centro = p.lugares["bar_puerto"]
+    assert SL.asignar(p, centro, p.j.contrato)
+    estado = SL.estados(p)[centro.id]
+    SL.entrando_mapa(p)
+    jefe = next(q for q, e in p._sucesion_actores.items() if e is estado)
+    assert SL.jefe_propio(p, jefe)
+    antes = p.j.honra
+    if robado:
+        p.j.mochila = [dict(id="reloj", robado=True)]
+        o = oferta(c, l, "vender", "valor")
+    else:
+        o = oferta(c, l)
+    assert c.transferir(l, token(p, l, c, o))["ok"]
+    assert p.j.honra is antes and SL.estados(p)[centro.id] is estado
+    assert SL.jefe_propio(p, jefe)
+
+
+def test_robado_recuperado_sigue_siendo_requisable(puesto):
+    p, l, c = puesto
+    p.j.mochila = [dict(id="reloj", robado=True, serie="77")]
+    s = token(p, l, c, oferta(c, l, "vender", "valor"))
+    assert c.transferir(l, s)["ok"]
+    o = next(o for o in c.ofertas(l, "comprar") if o["clave"] == s.ident)
+    assert c.transferir(l, token(p, l, c, o))["ok"]
+    assert p.j.mochila == [dict(id="reloj", robado=True, serie="77")]
+    assert p.moc_requisar() == 1 and p.j.mochila == []
+
+
+def test_ingles_real_y_cambio_de_idioma_preservan_payload(puesto, robot, monkeypatch):
+    p, l, c = puesto
+    p.j.mochila = [dict(id="reloj", robado=False, recuerdo="Vender")]
+    assert c.transferir(l, token(p, l, c, oferta(c, l, "vender", "valor")))["ok"]
+    antes = copy.deepcopy(c.datos)
+    d = json.loads(json.dumps(p.a_dict()))
+    previo = dict(i18n._estado)
+    monkeypatch.setenv("PUERTOBRAVO_IDIOMA", "en")
+    try:
+        assert i18n.cargar() == "en"
+        robot.app.empezar_partida(d)
+        nuevo = robot.p
+        assert nuevo.j.trapero.datos == antes
+        lugar = nuevo.lug(LUGAR)
+        nuevo.j.x, nuevo.j.y = lugar.x, lugar.y
+        m = abrir(nuevo, lugar)
+        assert any(o.texto == "Sell what I am carrying" for o in m.opciones)
+        assert any("finite" in o.ayuda for o in m.opciones)
+    finally:
+        i18n._estado.clear()
+        i18n._estado.update(previo)
