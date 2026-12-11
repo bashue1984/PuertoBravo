@@ -81,7 +81,8 @@ def test_ronda_real_compra_cuatro_lotes_transfiere_a_hogares_y_paga_solo_una_vez
     elegir(robot, "Cobrar salario")
     assert p.j.dinero == dinero + paga
     assert p.j.stats["serv_leche"] == 1 and p.j.stats["servicios"] == 1
-    assert p.j.honra["carreras_pension"]["leche"]["muestras"] == 1
+    assert p.j.honra["carreras_pension"]["leche"]["turnos"] == 1
+    assert p.j.honra["carreras_pension"]["leche"]["muestras"] == 0
     assert b["contrato"]["estado"] == "cobrado" and b["contrato"]["reserva"] == 0
     antes = _cuentas(p)
     repetir()
@@ -176,6 +177,7 @@ def test_cantidades_invalidas_no_generan_carga(robot, cantidad):
 
 def test_leche_caducada_y_custodia_no_se_entregan(robot, monkeypatch):
     p, _ = _base(robot)
+    p.dia = 10
     _aceptar(robot, p)
     l, _ = _abrir(robot, p, HOGARES[0])
     p.j.encima[0]["cad"] = p.dia - 1
@@ -397,3 +399,35 @@ def test_relevo_nativo_mismo_jugador_invalida_el_contrato_y_la_solicitud(robot):
     assert b["caja"] == caja + reserva and b["contrato"]["estado"] == "cancelado"
     p.sis.reparto_leche._jugador()
     assert b["caja"] == caja + reserva and not p.j.stats.get("serv_leche")
+
+
+@pytest.mark.parametrize("campo", ["encima", "dinero"])
+def test_permiso_final_no_pisa_cambios_nuevos_de_carga_o_dinero(robot, campo):
+    p, l = _base(robot)
+    _abrir(robot, p)
+    token = _solicitud(p, l)
+    libro, dinero = copy.deepcopy(_libro(p)), p.j.dinero
+    llamadas = 0
+    def permiso():
+        nonlocal llamadas
+        llamadas += 1
+        if llamadas == 4:
+            if campo == "encima":
+                p.j.encima.append({"id": "pan", "n": 1, "cad": 0})
+            else:
+                p.j.dinero -= 7
+        return True
+    token.permiso = permiso
+    assert not p.sis.reparto_leche.aceptar(l, token)["ok"]
+    assert llamadas == 4 and _libro(p) == libro
+    assert p.j.encima == ([{"id": "pan", "n": 1, "cad": 0}] if campo == "encima" else [])
+    assert p.j.dinero == dinero - (7 if campo == "dinero" else 0)
+
+
+def test_pedido_guardado_con_destino_malformado_se_rechaza_sin_resembrar(robot):
+    p, l = _base(robot)
+    _aceptar(robot, p)
+    _libro(p)["contrato"]["clientes"][0]["lugar"] = []
+    antes = _cuentas(p)
+    assert p.sis.reparto_leche.solicitud(l, lambda: True) is None
+    assert _cuentas(p) == antes
