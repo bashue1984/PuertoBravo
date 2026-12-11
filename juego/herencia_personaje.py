@@ -177,6 +177,7 @@ def _nueva(p, d, pj, heredero=None):
             _vehiculos(nuevo, d)
             _aplicar_familia(nuevo, heredero)
             nuevo.j.comercio_local.de_dict(viejo)
+            nuevo.j.trapero.de_dict(viejo)
             _desplazar_fechas(nuevo.j, nuevo.dia - int(d.get("dia", nuevo.dia)))
             from . import familia_cuidados
             familia_cuidados.cargar(nuevo)

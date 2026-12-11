@@ -1768,6 +1768,9 @@ esquema_interiores.aplicar(ESQUEMAS, c, TIPOS_LUGAR)
 from . import esquema_carretera  # noqa: E402
 esquema_carretera.aplicar(ESQUEMAS, c)
 
+from . import esquema_oficios_barrio  # noqa: E402
+esquema_oficios_barrio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
+
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:
     if _cp["k"] in ("bloque", "lado", "pos", "xy"):
