@@ -14,7 +14,7 @@ AYUDA_PREFERENCIAS = tr("Guarda el nombre, apellido, trato, voz, cuatro habilida
 # Bienes y obligaciones vinculadas. No son la identidad, la pareja, el empleo,
 # los antecedentes ni la pensión personal del fallecido.
 PATRIMONIO = ("dinero", "banco", "acciones", "coste_acciones", "bolsa", "cortos", "propiedades", "garajes", "barcos", "hangares",
-              "alquiladas", "almacen", "muebles", "despensa", "cajas", "locales", "empresa", "creditos",
+              "alquiladas", "almacen", "muebles", "encima", "despensa", "cajas", "locales", "empresa", "creditos",
               "seguro_desde", "seguro_pend", "cobro_negocios", "rehabilitaciones",
               "armas", "arma", "objetos", "mochila", "mochila_grande", "vestuario")
 PERSONALES = ("personaje", "nombre", "apellido", "genero", "voz", "nombre_dicho", "hab", "salud_max", "animo", "reputacion", "ciudadania")
@@ -177,6 +177,7 @@ def _nueva(p, d, pj, heredero=None):
             _vehiculos(nuevo, d)
             _aplicar_familia(nuevo, heredero)
             nuevo.j.comercio_local.de_dict(viejo)
+            nuevo.sis.reparto_leche.heredar(viejo, dias=nuevo.dia - int(d.get("dia", nuevo.dia)))
             _desplazar_fechas(nuevo.j, nuevo.dia - int(d.get("dia", nuevo.dia)))
             from . import familia_cuidados
             familia_cuidados.cargar(nuevo)
@@ -241,7 +242,7 @@ def _desplazar_fechas(j, dias):
         j.seguro_desde += dias
     for d in j.seguro_pend:
         mover(d, ("dia",))
-    for productos in j.despensa.values():
+    for productos in [j.encima, *j.despensa.values()]:
         for d in productos:
             if d.get("cad"):
                 mover(d, ("cad",))

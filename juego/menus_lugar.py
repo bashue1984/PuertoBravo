@@ -10,6 +10,7 @@ from .suenos import regalado_a
 from . import sistemas
 from . import rehabilitacion, combate_interiores
 from . import navegacion_interiores, menus_comercio_local, servicios_carretera
+from . import menus_reparto_leche
 from . import equipo_especial
 from . import trucos_juegos
 from . import menus_extra as mx
@@ -268,6 +269,7 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         ocio.con_ocio(p, l, menu_local)                          # billar, dardos, pulsos, póquer, licencias y la venta de la caza (1.8.0)
         ocio_mesa.con_mesa(p, l, menu_local)                     # brisca, tute, mus, parchís, ajedrez, el karaoke y el tablón de los torneos (1.8.3)
         _ampliar_edificio(p, l, menu_local)
+        ampliar_menu(menu_local, "reparto_leche", lambda: menus_reparto_leche.opciones_lugar(p, l, padre=menu_local))
     elif en_coche and app.pila and isinstance(app.pila[-1], Menu):
         _ampliar_edificio(p, l, app.pila[-1])
 
