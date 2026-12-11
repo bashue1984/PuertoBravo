@@ -453,3 +453,39 @@ def test_wrong_production_context_refuses(field):
     env[field] = "wrong"
     with pytest.raises(ValueError):
         M.authorised_context(env, event)
+
+
+def test_interrupted_predecessor_rename_resumes_without_replacing_backup(setup):
+    api = setup.api
+    M.X.rename(api, M.OLD["id"], M.BACKUP)
+    api.events.clear()
+    result = M.migrate(api, setup.cfg, setup.folder)
+    assert result["migrated"]
+    assert api.groups[M.STABLE_ID][M.BACKUP]["id"] == M.OLD["id"]
+    assert not any(e[0] == "PATCH" and e[2]["name"] == M.BACKUP for e in api.events)
+
+
+def test_cli_persists_safe_failure_receipt_with_verified_rollback(setup, monkeypatch, tmp_path, capsys):
+    api = setup.api
+    api.stale = True
+    event = {"head_commit": {"id": "a" * 40, "message": M.MARKER + " reviewed"},
+             "repository": {"id": int(M.REPOSITORY_ID), "full_name": M.REPOSITORY}}
+    event_path, config_path = tmp_path / "event.json", tmp_path / "config.json"
+    event_path.write_text(json.dumps(event), encoding="utf-8")
+    config_path.write_text(json.dumps(setup.cfg), encoding="utf-8")
+    for key, value in {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": M.REPOSITORY,
+                       "GITHUB_REF": "refs/heads/" + M.BRANCH, "GITHUB_EVENT_NAME": "push",
+                       "GITHUB_SHA": "a" * 40, "GITHUB_EVENT_PATH": str(event_path),
+                       "GH_TOKEN": "synthetic-token-never-output"}.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(M, "Github", lambda token: api)
+    assert M.main(["migrate", "--directory", str(setup.folder), "--config", str(config_path)]) == 1
+    receipt = json.loads((tmp_path / "dependency-result.json").read_bytes())
+    assert receipt["migrated"] is False
+    assert receipt["rollback_verified"] is True
+    assert receipt["transition"]["phase"] == "verify-public"
+    assert receipt["rollback"] == {"phase": "complete"}
+    output = capsys.readouterr()
+    assert "synthetic-token" not in output.out + output.err
+    assert "private" not in json.dumps(receipt)
