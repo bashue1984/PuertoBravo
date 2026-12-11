@@ -1,0 +1,9 @@
+# Exact lifecycle selection across four workers
+
+The focused gameplay job opts into `herramientas/probar_rapido.py --fragmentar-ciclo` before its `-- -m ...` selection. Only the lifecycle file is split. The normal driver path and unknown pytest options retain their existing unsplit behavior; the job still permits four concurrent workers.
+
+The driver first collects the actual marker-filtered lifecycle node IDs. Each worker independently recollects that selection and executes its assigned, disjoint list. Collection, started-node receipts and raw JUnit testcase occurrences must match by multiset, both per worker and across the complete run. Missing or repeated cases, setup/assertion failures, process crashes, nonzero exits or absent/corrupted receipts fail the run. Timing caches only influence scheduling; malformed or obsolete entries cannot remove tests. Cancellation serializes process creation/registration with the stop snapshot, preventing a new long test from escaping the kill operation.
+
+On a cold Windows runner, [the unchanged nine-file suite](https://github.com/bashue1984/PuertoBravo/actions/runs/48770971041) collected and verified all 48 lifecycle nodes and passed all 168 selected tests without failures or skips. The three full-year simulations ran on separate workers; total elapsed time was 12 minutes 49 seconds. A previous separate run took about 25 minutes. This is observed timing, not a guaranteed speed ratio.
+
+That full simulation used draft `81a14bf9ed4d5a96e514092b99a02df54d80f30d`. The final raw-XML, malformed-cache and cancellation safeguards passed [27 architecture and 39 runner tests](https://github.com/bashue1984/PuertoBravo/actions/runs/48773083651) at `18653fb452db864c4ddb79380ad9d48b769fefc4`; both deliberately broken duplicate-evidence checks failed as expected. The final release gate runs the integrated safeguards again with the additional city-life cases. No simulation duration or gameplay assertion was shortened.
