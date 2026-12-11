@@ -135,18 +135,50 @@ def _pertenencias(s):
     return filas
 
 
-def _restaurar(s):
-    l, p = _hogar(s), s.p
-    if l is None or p.mundo.id != l.mapa:
-        return []
-    filas = _pertenencias(s)
-    for fila in filas:
-        if not isinstance(fila, dict) or fila.get("recogido") or fila.get("transferida"):
-            continue
+def _botin_natural(s):
+    filas = s.datos.get("botin_natural")
+    if not isinstance(filas, list):
+        filas = []
+        s.datos["botin_natural"] = filas
+    return filas
+
+
+def _restaurar_filas(s, filas):
+    p = s.p
+    actuales = [f for f in filas if isinstance(f, dict) and f.get("mapa") == p.mundo.id
+                and not f.get("recogido") and not f.get("transferida")]
+    for fila in actuales:
         if not any(isinstance(o, Pertenencia) and o.fila is fila for o in p.objetos):
             p.objetos.append(Pertenencia(fila))
-    return [o for o in p.objetos if isinstance(o, Pertenencia) and any(o.fila is f for f in filas)
-            and not o.recogido and not o.fila.get("transferida")]
+    return [o for o in p.objetos if isinstance(o, Pertenencia) and any(o.fila is f for f in actuales)
+            and not o.recogido]
+
+
+def _restaurar(s):
+    l = _hogar(s)
+    return _restaurar_filas(s, _pertenencias(s)) if l is not None and s.p.mundo.id == l.mapa else []
+
+
+def _guardar_objeto(o, filas, mapa, lugar, x, y):
+    fila = {"id": len(filas), "tipo": o.tipo, "nombre": o.nombre, "x": float(x), "y": float(y),
+            "mapa": mapa, "lugar": lugar, "recogido": False}
+    for k in ("valor", "item", "robado", "arma"):
+        if hasattr(o, k):
+            fila[k] = getattr(o, k)
+    filas.append(fila)
+
+
+def capturar_botin(s, antes):
+    """Conserva solo objetos nuevos del paso nativo de muerte natural."""
+    if not activa(s.p):
+        return
+    p, filas = s.p, _botin_natural(s)
+    for o in list(p.objetos):
+        if o in antes or isinstance(o, Pertenencia) or o.tipo not in ("dinero", "valor", "arma"):
+            continue
+        _guardar_objeto(o, filas, p.mundo.id, None, o.x, o.y)
+        p.objetos.remove(o)
+    _restaurar_filas(s, filas)
 
 
 def _soltar(s):
@@ -164,19 +196,14 @@ def _soltar(s):
     for o in list(p.objetos):
         if o in antes:
             continue
-        fila = {"id": len(filas), "tipo": o.tipo, "nombre": o.nombre, "x": float(l.x), "y": float(l.y),
-                "mapa": l.mapa, "lugar": l.id, "recogido": False}
-        for k in ("valor", "item", "robado", "arma"):
-            if hasattr(o, k):
-                fila[k] = getattr(o, k)
-        filas.append(fila)
+        _guardar_objeto(o, filas, l.mapa, l.id, l.x, l.y)
         p.objetos.remove(o)
     _restaurar(s)
 
 
 def actualizar(s):
     """Observa las bajas nativas y mantiene la tutela y sus pertenencias reales."""
-    if not activa(s.p) or not s.datos.get("familia_iniciada"):
+    if not activa(s.p):
         return
     _sin_avatar(s)
     avisadas = s.datos.setdefault("familia_bajas_avisadas", [])
@@ -187,7 +214,7 @@ def actualizar(s):
             s.p.decir(tr("{nombre} ha fallecido. Sus pertenencias quedan en la casa familiar.").format(nombre=_nombre(r)))
     _tutela(s)
     _soltar(s)
-    objetos = _restaurar(s)
+    objetos = _restaurar(s) + _restaurar_filas(s, _botin_natural(s))
     if s.p.truco("recoger_todo"):
         for o in objetos:
             if o.tipo == "valor" and not (s.p.truco("mochila_ilimitada") or s.p.truco("capacidad_ilimitada")):
@@ -234,19 +261,21 @@ def terminar(s):
     actualizar(s)
     pendientes = C.estado(p).setdefault("botin_pendiente", {})
     origen = C.estado(p)["jugador"]["id"]
-    filas = _pertenencias(s)
-    for fila in filas:
-        if fila.get("recogido") or fila.get("transferida"):
-            continue
-        contenido = {"dinero": fila.get("valor", 0) if fila["tipo"] == "dinero" else 0,
-                     "objetos": [fila["item"]] if fila["tipo"] == "valor" else [],
-                     "arma": fila.get("arma") if fila["tipo"] == "arma" else None,
-                     "municion": fila.get("valor", 0) if fila["tipo"] == "arma" else 0}
-        pendientes["infancia-botin:" + origen + ":" + str(fila["id"])] = {
-            "mapa": l.mapa, "lugar": l.id, "x": l.x, "y": l.y, "contenido": contenido}
-        fila["transferida"] = True
-    for o in list(p.objetos):
-        if isinstance(o, Pertenencia) and any(o.fila is f for f in filas):
-            p.objetos.remove(o)
+    grupos = [("familia", _pertenencias(s)), ("natural", _botin_natural(s))]
+    for prefijo, filas in grupos:
+        for fila in filas:
+            if fila.get("recogido") or fila.get("transferida"):
+                continue
+            contenido = {"dinero": fila.get("valor", 0) if fila["tipo"] == "dinero" else 0,
+                         "objetos": [fila["item"]] if fila["tipo"] == "valor" else [],
+                         "arma": fila.get("arma") if fila["tipo"] == "arma" else None,
+                         "municion": fila.get("valor", 0) if fila["tipo"] == "arma" else 0}
+            pendientes["infancia-botin:" + origen + ":" + prefijo + ":" + str(fila["id"])] = {
+                "mapa": fila["mapa"], "lugar": fila.get("lugar"), "x": fila["x"], "y": fila["y"],
+                "contenido": contenido}
+            fila["transferida"] = True
+        for o in list(p.objetos):
+            if isinstance(o, Pertenencia) and any(o.fila is f for f in filas):
+                p.objetos.remove(o)
     s.datos["familia_finalizada"] = True
     F.entrando_mapa(p)

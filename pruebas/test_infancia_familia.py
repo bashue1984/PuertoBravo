@@ -9,12 +9,14 @@ from juego import ciclo_vida as C
 from juego import familia_cuidados as cuidados
 from juego import infancia_familia as F
 from juego import mochila
-from juego.entidades import Jugador
+from juego.entidades import Jugador, Objeto, Persona
+from juego.calle import Calle
 from juego.partida import Partida
 
 
 class PartidaFamilia(mochila.Mochila):
     recoger = Partida.recoger
+    recoger_botin = Calle.recoger_botin
 
     def __init__(self, j=None):
         self.j = j or Jugador()
@@ -32,7 +34,8 @@ class PartidaFamilia(mochila.Mochila):
         self.lugares = {"casa_abuela": SimpleNamespace(
             id="casa_abuela", mapa="ciudad", x=10, y=20, tipo="casa")}
         self.datos = json.loads(Path("data/datos/infancia_familia.json").read_text(encoding="utf-8"))
-        self.armas_d = {}
+        self.armas_d = {"pistola": {"id": "pistola", "nombre": "Pistola", "cargador": 6}}
+        self.orden_armas = ["punos", "pistola"]
         self.capacidad = 20
         self._familia_actores = {}
 
@@ -248,3 +251,77 @@ def test_no_crea_familia_en_partidas_sin_prologo(fase):
     s.datos["fase"] = fase
     assert F.iniciar(s) is False
     assert not s.j.ciclo_vida
+
+
+
+def muerte_callejera(s):
+    """Un NPC externo fallece por la agonía nativa, lejos de la casa."""
+    p = s.p
+    q = Persona("civil", 777, 888, "Vecino")
+    q.dinero, q.arma = 30, "pistola"
+    q.tr_bolsillo = {"dinero": 30, "objetos": ["reloj"], "municion": 7}
+    p.personas.append(q)
+
+    def dano_natural(persona, cantidad, autor):
+        # Se aísla la notificación policial; la agonía y los bienes son nativos.
+        persona.salud -= cantidad
+        persona.muerto = persona.salud <= 0
+
+    p.herir_por_otro = dano_natural
+    p.voz_persona = lambda *args: None
+    C._terminal(C.cuerpo(p, q), "vejez")
+    antes = set(p.objetos)
+    C.paso(p, C.AGONIA_MINUTOS)
+    F.capturar_botin(s, antes)
+    assert q.muerto
+    assert q.dinero == 0 and q.arma is None
+    return antes
+
+
+def test_muerte_no_familiar_recoge_dinero_objetos_y_arma_sin_tocar_otros_objetos():
+    s = sistema()
+    F.iniciar(s)
+    anterior = Objeto("dinero", "Objeto anterior", 3, 4)
+    anterior.valor = 13
+    s.p.objetos.append(anterior)
+    saldo = s.j.dinero
+    s.p.trucos.add("recoger_todo")
+    antes = muerte_callejera(s)
+    assert len(s.datos["botin_natural"]) == 3
+    F.capturar_botin(s, antes)
+    assert len(s.datos["botin_natural"]) == 3
+    F.actualizar(s)
+    assert s.j.dinero == saldo + 30
+    assert s.j.mochila == [{"id": "reloj", "robado": False}]
+    assert s.j.armas["pistola"] == {"cargador": 6, "reserva": 1}
+    assert s.p.objetos == [anterior]
+    assert all(f["recogido"] for f in s.datos["botin_natural"])
+    F.actualizar(s)
+    assert s.j.dinero == saldo + 30
+    assert s.j.armas["pistola"]["reserva"] == 1
+
+
+def test_botin_natural_se_guarda_y_vuelve_al_mismo_mapa_y_posicion_de_adulto():
+    s = sistema()
+    F.iniciar(s)
+    muerte_callejera(s)
+    assert F.recoger(s) == 0  # El paseo familiar no teletransporta objetos ajenos.
+    datos = json.loads(json.dumps(s.j.a_dict()))
+    j = Jugador()
+    j.de_dict(datos)
+    otra = sistema(PartidaFamilia(j))
+    F.actualizar(otra)
+    assert len(otra.p.objetos) == 3
+    assert all((o.x, o.y) == (777, 888) for o in otra.p.objetos)
+    F.terminar(otra)
+    pendientes = C.estado(otra.p)["botin_pendiente"]
+    assert len(pendientes) == 3
+    assert all(r["mapa"] == "ciudad" and r["lugar"] is None
+               and (r["x"], r["y"]) == (777, 888) for r in pendientes.values())
+    assert not otra.p.objetos
+    otra.datos["fase"] = "adulta"
+    C.soltar_pendientes(otra.p)
+    assert len(otra.p.objetos) == 3
+    assert all((o.x, o.y) == (777, 888) for o in otra.p.objetos)
+    C.soltar_pendientes(otra.p)
+    assert len(otra.p.objetos) == 3
