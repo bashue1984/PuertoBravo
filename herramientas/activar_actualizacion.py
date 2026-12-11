@@ -11,8 +11,8 @@ from herramientas import preparar_release as S, publicar_release as P, verificar
 from herramientas.github_publicacion import Github, PREFIX, REPOSITORY
 from juego import actualizador as A, edicion_comunidad as E
 
-SOURCE = "5fb4889901bdfdbad165195efa2d88137f4ed5ec"
-RUN = "48730009793"
+SOURCE = "389d684a3ec76f6efd13327362d02443ae5cc33e"
+RUN = "48742426544"
 REPOSITORY_ID = "1473257834"
 BRANCH = "release/activate-1.8.5.2"
 MARKER = "[activate-updater-1.8.5.2]"

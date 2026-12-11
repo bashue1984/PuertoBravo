@@ -235,8 +235,11 @@ def test_manual_run_must_complete_successfully_before_any_mutation(setup, field,
 
 def test_changed_package_or_unreviewed_config_cannot_activate(setup):
     s = setup
-    with pytest.raises(ValueError, match="configuration"):
-        T.activate(s.api, dict(s.cfg, ready=False), s.directory())
+    untouched = s.directory()
+    for overrides in ({"ready": False}, {"source_sha": "5fb4889901bdfdbad165195efa2d88137f4ed5ec"},
+                      {"run_id": "48730009793"}):
+        with pytest.raises(ValueError, match="configuration"):
+            T.activate(s.api, dict(s.cfg, **overrides), untouched)
     folder = s.directory("tampered")
     (folder / s.report["assets"]["source"]["file"]).write_bytes(b"changed")
     with pytest.raises(ValueError, match="changed"):
