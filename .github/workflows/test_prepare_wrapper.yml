@@ -1,0 +1,188 @@
+name: Verify real release preparation output
+on:
+  push:
+    branches: [work/release-output-identifier]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'bashue1984/PuertoBravo'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: tooling
+          fetch-depth: 1
+          lfs: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: cc1d0bb8fe8fd69169ad3c953a46fcc5713bee02
+          path: source
+          fetch-depth: 1
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            tooling/requirements.txt
+            tooling/requirements-dev.txt
+      - name: Install pinned dependencies
+        working-directory: tooling
+        run: python -m pip install -r requirements-dev.txt
+      - name: Verify focused publication and packaging regressions
+        working-directory: tooling
+        run: |
+          python -m ruff check herramientas/publicar_release.py pruebas/test_publicar_release.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_publicar_release.py pruebas/test_preparar_release.py -q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Download exact immutable native candidate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: 16504508588
+          run-id: 48750171363
+          repository: bashue1984/PuertoBravo
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/release-input
+          merge-multiple: true
+          skip-decompress: true
+          digest-mismatch: error
+      - name: Reproduce original output error and verify corrected real wrapper
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          @'
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from types import SimpleNamespace
+
+          workspace = Path(os.environ["GITHUB_WORKSPACE"])
+          source = workspace / "source"
+          tooling = workspace / "tooling"
+          temporary = Path(os.environ["RUNNER_TEMP"])
+          sys.path.insert(0, str(source))
+          def load(name, path):
+              spec = importlib.util.spec_from_file_location(name, path)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              return module
+          original = load("original_publisher", source / "herramientas/publicar_release.py")
+          fixed = load("fixed_publisher", tooling / "herramientas/publicar_release.py")
+          fixed.ROOT = source
+          phase = "original-output-negative-control"
+          safe_reasons = {
+              "Unsafe Actions output": "unsafe-actions-output",
+              "The manual release identity or provenance is invalid": "receipt-identity",
+              "A prepared package changed": "package-hash",
+              "The Actions run does not match candidate provenance": "run-provenance",
+              "The Actions artifact does not match its authenticated run and digest": "artifact-provenance",
+              "Unexpected files: manual publication cannot upload a signing manifest": "unexpected-output-files",
+          }
+          try:
+              real_output = os.environ["GITHUB_OUTPUT"]
+              os.environ["GITHUB_OUTPUT"] = str(temporary / "original-output-control")
+              try:
+                  original.emit_outputs({"receipt_sha256": "a1" * 32})
+              except ValueError as error:
+                  if str(error) != "Unsafe Actions output":
+                      raise
+                  print(json.dumps({"phase": phase, "expected_failure": "unsafe-actions-output"}))
+              else:
+                  raise AssertionError("Original output guard unexpectedly accepted the digest key")
+              os.environ["GITHUB_OUTPUT"] = real_output
+              class ReadOnlyGithub(fixed.Github):
+                  def json(self, method, path, payload=None):
+                      if method != "GET":
+                          raise AssertionError("Diagnostic refused a remote mutation")
+                      return super().json(method, path, payload)
+                  def upload(self, *args, **kwargs):
+                      raise AssertionError("Diagnostic refused an upload")
+              api = ReadOnlyGithub(os.environ["GH_TOKEN"])
+              ctx = {"source_sha": "cc1d0bb8fe8fd69169ad3c953a46fcc5713bee02",
+                     "run_id": "48750171363", "run_attempt": "1",
+                     "current_attempt": "1", "repository_id": "1473257834"}
+              stage = temporary / "corrected-prepare"
+              stage.mkdir()
+              os.environ["RUNNER_TEMP"] = str(stage)
+              args = SimpleNamespace(
+                  artifact_id="16504508588",
+                  candidate_sha256="68c083af9272ee9920239fb98cf3cf9c16e8c97b44ca764557054e068c593119",
+                  input=temporary / "release-input", directory=stage / "ready")
+              phase = "corrected-prepare"
+              for method, label in (("authenticate_run", "run-provenance"),
+                                    ("authenticate_artifact", "artifact-provenance"),
+                                    ("verified_packages", "prepared-package-validation"),
+                                    ("emit_outputs", "actions-output")):
+                  operation = getattr(fixed, method)
+                  def traced(*args, _operation=operation, _label=label, **kwargs):
+                      global phase
+                      phase = _label
+                      print(json.dumps({"phase": phase}))
+                      return _operation(*args, **kwargs)
+                  setattr(fixed, method, traced)
+              fixed.prepare(api, ctx, args)
+              phase = "verify-emitted-digest"
+              receipt_hash = fixed.sha256(args.directory / fixed.RECEIPT)
+              output_rows = Path(real_output).read_text(encoding="utf-8").splitlines()
+              if output_rows.count("receipt_sha256=" + receipt_hash) != 1:
+                  raise AssertionError("Corrected wrapper did not emit the exact verified receipt digest")
+              report, assets = fixed.verified_packages(
+                  args.directory, receipt_hash, ctx, args.candidate_sha256)
+              phase = "publication-read-only-preflight"
+              previous = api.json("GET", fixed.PREFIX + "/releases/tags/cheats-v" + fixed.PREVIOUS_VERSION)
+              if previous.get("draft") is not False:
+                  raise AssertionError("Previous published release is unavailable")
+              target = fixed.tag_commit(api)
+              if target is not None and target != ctx["source_sha"]:
+                  raise AssertionError("The version tag belongs to a different source")
+              existing = fixed.find_release(api)
+              if existing is not None:
+                  if existing.get("target_commitish") != ctx["source_sha"]:
+                      raise AssertionError("Existing release belongs to different source")
+                  if existing.get("body") != fixed.release_body(report, receipt_hash):
+                      raise AssertionError("Existing release belongs to different preparation")
+              if subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all"],
+                                         cwd=source, text=True).strip():
+                  raise AssertionError("Exact source checkout was changed")
+              result = {"phase": "complete", "publication_performed": False,
+                        "source_sha": ctx["source_sha"], "candidate_run": ctx["run_id"],
+                        "candidate_artifact_id": args.artifact_id,
+                        "candidate_sha256": args.candidate_sha256,
+                        "receipt_sha256": receipt_hash,
+                        "original_output_failure_reproduced": True,
+                        "fixed_wrapper_output_verified": True,
+                        "source_checkout_clean": True, "assets": report["assets"]}
+              (temporary / "prepare-wrapper-evidence.json").write_text(
+                  json.dumps(result, indent=2), encoding="utf-8")
+              print(json.dumps(result, indent=2))
+          except Exception as error:
+              print(json.dumps({"phase": phase, "error_type": type(error).__name__,
+                                "reason": safe_reasons.get(str(error), "validation-refused")}))
+              raise SystemExit(1)
+          '@ | python
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve bounded preparation evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ runner.temp }}/prepare-wrapper-evidence.json
+          archive: false
+          if-no-files-found: ignore
+          retention-days: 7
