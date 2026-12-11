@@ -1,0 +1,114 @@
+name: Read-only updater manifest propagation evidence
+on:
+  push:
+    branches: [work/activation-manifest-probe]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.repository == 'bashue1984/PuertoBravo'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+      PUERTOBRAVO_IDIOMA: es
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Compare bounded signed manifests through API and canonical public URLs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          @'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import time
+          import urllib.error
+          import urllib.parse
+          from herramientas.github_publicacion import Github
+          from herramientas import activar_actualizacion as A
+          selected = ("Cache-Control", "Age", "ETag", "Last-Modified", "Date", "X-Cache")
+          records = []
+          class InspectGithub(Github):
+              label = ""
+              def _open(self, request):
+                  try:
+                      response = super()._open(request)
+                  except urllib.error.HTTPError as error:
+                      self.record(request, error, error.code)
+                      raise
+                  self.record(request, response, getattr(response, "status", 200))
+                  return response
+              def record(self, request, response, status):
+                  headers = {name.lower(): re.sub(r"[\x00-\x1f\x7f]", "", str(response.headers.get(name, "")))[:180]
+                             for name in selected if response.headers.get(name) is not None}
+                  records.append({"label": self.label, "phase": "http-response",
+                                  "host": urllib.parse.urlsplit(request.full_url).hostname,
+                                  "status": status, "cache_headers": headers})
+              def json(self, method, path, payload=None):
+                  if method != "GET":
+                      raise AssertionError("Read-only diagnostic")
+                  return super().json(method, path, payload)
+              def upload(self, *args, **kwargs):
+                  raise AssertionError("Read-only diagnostic")
+          api = InspectGithub(os.environ["GH_TOKEN"])
+          entries = [
+              ("canonical-old", 863046071, "cheats-stable", "version.json", "1.8.5.1",
+               "6b23bc0e4a6f8ecdef28cff846ddf63b597c7f2aa9511d83f2b5409b255194c5"),
+              ("pending-new", 864914102, "cheats-stable", "version-pending-1.8.5.2-b7e07da4b67f150c.json", "1.8.5.2",
+               "b7e07da4b67f150c1e7df8a130f7154a8bc23d818492aa729340ddf635767355"),
+              ("versioned-new", 864913959, "cheats-v1.8.5.2", "version.json", "1.8.5.2",
+               "b7e07da4b67f150c1e7df8a130f7154a8bc23d818492aa729340ddf635767355"),
+          ]
+          for round_number in range(2):
+              for label, ident, tag, name, version, expected in entries:
+                  modes = ("api", "public") if round_number == 0 else ("public",)
+                  for mode in modes:
+                      api.label = label + "-" + mode + "-" + str(round_number)
+                      row = {"label": api.label, "phase": "bounded-manifest"}
+                      try:
+                          if mode == "api":
+                              raw = api.download_bytes(ident, max_bytes=256 * 1024)
+                          else:
+                              url = "https://github.com/bashue1984/PuertoBravo/releases/download/" + tag + "/" + name
+                              raw = api.public_bytes(url, max_bytes=256 * 1024)
+                          digest = hashlib.sha256(raw).hexdigest()
+                          A.signed_manifest(raw, version)
+                          row.update(bytes=len(raw), sha256=digest, matches_pinned=digest == expected,
+                                     signature_verified=True)
+                      except Exception as error:
+                          row.update(error_type=type(error).__name__[:64], verified=False)
+                      records.append(row)
+              if round_number == 0:
+                  time.sleep(10)
+          report = {"read_only": True, "canonical_urls_unchanged": True,
+                    "production_activation_run": "48764935642", "records": records}
+          path = Path(os.environ["RUNNER_TEMP"]) / "manifest-propagation-evidence.json"
+          path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          '@ | python
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve public bounded evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ runner.temp }}/manifest-propagation-evidence.json
+          archive: false
+          if-no-files-found: ignore
+          retention-days: 14
