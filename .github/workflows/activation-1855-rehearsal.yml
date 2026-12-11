@@ -1,0 +1,77 @@
+name: Isolated 1.8.5.5 activation rehearsal
+on:
+  push:
+    branches: [work/activation-1.8.5.5-rehearsal]
+permissions:
+  contents: read
+jobs:
+  check:
+    name: Windows activation and dependency regression
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Prepare evidence
+        run: New-Item -ItemType Directory -Force -Path activation-evidence | Out-Null
+      - name: Architecture first
+        shell: pwsh
+        run: |
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --junitxml=activation-evidence/architecture.xml 2>&1 | Tee-Object -FilePath activation-evidence/architecture.log
+          exit $LASTEXITCODE
+      - name: Exact disabled pins and no production credential
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path.cwd()))
+          from herramientas import activar_actualizacion as A, publicar_release as P
+          assert not os.environ.get("PUERTOBRAVO_COMMUNITY_SIGNING_SEED")
+          config = json.loads(Path("docs/release-activation-1.8.5.5.json").read_text(encoding="utf-8"))
+          assert config["ready"] is False
+          assert config["source_sha"] == A.SOURCE == "e77c766c5d85c7f1423892655e4c0e27471c5372"
+          assert config["run_id"] == A.RUN == "48805612116"
+          assert (P.VERSION, P.PREVIOUS_VERSION) == ("1.8.5.5", "1.8.5.4")
+          assert A.BRANCH == "release/activate-1.8.5.5"
+          assert A.CANONICAL_WINDOW_SECONDS == 600 and A.CANONICAL_RETRY_SECONDS == 15 and A.CANONICAL_ATTEMPTS == 41
+          assert config["run_attempt"] is None and config["publication_attempt"] is None
+          assert config["candidate_artifact_id"] is None and config["candidate_sha256"] is None and config["receipt_sha256"] is None
+          assert set(config["prepared_artifact_ids"].values()) == {None}
+          assert A.PROTECTED["componentes.json"] == (865786680, 1821, "aa3ccfeb639412c308859ac15e3843e8e31f02870852583d2f4ba64701d2eb05")
+          assert len(A.PROTECTED) == 9
+          print("Exact disabled source/run/version/dependency pins verified; no production signing credential.")
+      - name: Native activation rollback publication packaging and transport tests
+        shell: pwsh
+        run: |
+          python -m pytest pruebas/test_activar_actualizacion.py pruebas/test_github_publicacion_manifiestos.py pruebas/test_publicar_release.py pruebas/test_preparar_release.py -q --junitxml=activation-evidence/focused.xml 2>&1 | Tee-Object -FilePath activation-evidence/focused.log
+          exit $LASTEXITCODE
+      - name: Preserve focused evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: activation-1.8.5.5-rehearsal
+          path: activation-evidence
+          if-no-files-found: error
+          retention-days: 7
