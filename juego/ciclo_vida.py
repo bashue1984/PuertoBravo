@@ -244,6 +244,8 @@ def _edad_dia(p, c, dias, jugador=False):
     if c.get("muerto"):
         return
     if jugador and p.truco("inmortal"):
+        edad_actual = max(0.0, _num(c.get("edad_dias")))
+        c["edad_dias"] = min(18 * ANIO, edad_actual + delta) if edad_actual < 18 * ANIO else edad_actual
         c["enfermedad"] = {}
         c.pop("agonia", None)
         return
