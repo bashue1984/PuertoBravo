@@ -5,6 +5,9 @@ from pathlib import Path
 
 import pytest
 
+from editor import modelo
+from editor.esquema_infancia import aplicar
+from juego import i18n
 from juego.infancia_actividades import Reglas
 
 
@@ -203,3 +206,57 @@ def test_un_registro_diario_ilegible_no_rompe_los_cuidados(reglas):
     datos = {"actividad_dia": 1, "actividad_grupos": None}
     assert reglas.realizar(datos, 0, "alimentacion", 1)["ok"]
     assert datos["actividad_grupos"] == []
+
+
+@pytest.fixture
+def editor_infancia(monkeypatch):
+    esquemas = dict(modelo.ESQUEMAS)
+    secciones = list(modelo.SECCIONES)
+    aplicar(esquemas, secciones)
+    monkeypatch.setattr(modelo, "ESQUEMAS", esquemas)
+    monkeypatch.setattr(modelo, "SECCIONES", secciones)
+    return modelo.Catalogo()
+
+
+def test_el_editor_comprueba_y_conserva_todas_las_actividades(editor_infancia, catalogo):
+    mod = modelo.Mod.desde_crudo({"infancia_actividades": catalogo})
+    errores, _ = modelo.comprobar(mod, editor_infancia)
+    assert errores == []
+    assert mod.extra == {}
+    assert len(mod.secciones["infancia_actividades"]) == len(catalogo)
+    assert all("_extra" not in actividad for actividad in mod.secciones["infancia_actividades"])
+    assert mod.crudo()["infancia_actividades"] == catalogo
+
+
+def test_el_editor_rechaza_una_actividad_fuera_de_las_edades_permitidas(editor_infancia, catalogo):
+    invalido = copy.deepcopy(catalogo)
+    invalido[0]["edad_max"] = 19
+    mod = modelo.Mod.desde_crudo({"infancia_actividades": invalido})
+    errores, _ = modelo.comprobar(mod, editor_infancia)
+    assert any("Edad máxima excluida" in error and "18" in error for error in errores)
+
+
+def test_el_editor_ve_una_clave_de_actividad_mal_escrita(editor_infancia, catalogo):
+    invalido = copy.deepcopy(catalogo)
+    invalido[0]["premioos"] = 15
+    mod = modelo.Mod.desde_crudo({"infancia_actividades": invalido})
+    assert mod.secciones["infancia_actividades"][0]["_extra"] == {"premioos": 15}
+
+
+def test_aplicar_el_esquema_dos_veces_no_duplica_la_seccion():
+    esquemas, secciones = {}, []
+    aplicar(esquemas, secciones)
+    aplicar(esquemas, secciones)
+    assert [clave for clave, _, _ in secciones] == ["infancia_actividades"]
+    assert len({campo["k"] for campo in esquemas["actividad_infancia"]["campos"]}) == 23
+
+
+def test_el_cargador_nativo_encuentra_el_ingles_de_todas_las_actividades(monkeypatch, catalogo):
+    raiz = Path(__file__).resolve().parents[1] / "data" / "idiomas"
+    monkeypatch.setattr(i18n, "carpeta", lambda cod: str(raiz / cod))
+    traducidas = i18n._textos_de_mods("en", {})
+    for actividad in catalogo:
+        for clave in ("nombre", "ayuda", "texto", "texto_practica", "texto_repetido"):
+            assert traducidas[actividad[clave]] == actividad[clave + "_en"]
+    texto = catalogo[0]["nombre"]
+    assert texto not in i18n._textos_de_mods("en", {texto: "Existing catalogue entry"})
