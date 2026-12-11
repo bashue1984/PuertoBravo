@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "ready": true,
+  "repository": "bashue1984/PuertoBravo",
+  "version": "1.8.5.3",
+  "source_sha": "d9916d0242ed58125866e5c4771d886964a0a0a6",
+  "run_id": "48777018595",
+  "run_attempt": 1,
+  "candidate_artifact_id": 16521555443,
+  "candidate_sha256": "328578f30c6d0841173b98e174b60aeacec35cf1af0bd67784a1d470b29423e4",
+  "receipt_sha256": "a3d0f6bb70c417d8053950c189b784fc5bcf5ea175330c4eebe29e194dbbd8f9",
+  "prepared_artifact_ids": {
+    "windows-x64": 16521761146,
+    "portable": 16519599268,
+    "source": 16520201100,
+    "receipt": 16520457362
+  }
+}
