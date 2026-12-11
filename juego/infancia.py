@@ -6,7 +6,7 @@ from . import ciclo_vida as C
 from . import infancia_familia as F
 from . import infancia_pertenencias as P
 from . import menus_infancia
-from .encuentros import dia_semana
+from .encuentros import dia_semana, local_abierto
 from .infancia_actividades import Reglas
 from .subsistemas import Subsistema, registrar
 from .vida import HAB_NOMBRE
@@ -297,6 +297,32 @@ class Infancia(Subsistema):
             return False
         return self._completar_avance(False)
 
+    def motivo_lugar(self, actividad):
+        """Consulta el horario nativo durante toda la sesión sin mover el reloj."""
+        ficha = next((a for a in self.reglas.opciones(self.edad) if a["id"] == actividad), {})
+        ident = ficha.get("lugar")
+        if ident is None or ident == "":
+            return ""
+        lugar = self.p.lugares.get(ident) if isinstance(ident, str) else None
+        if lugar is None or not self.p.lugar_abierto(lugar):
+            return "lugar_no_disponible"
+        if not local_abierto(self.p, lugar)[0]:
+            return "lugar_cerrado"
+        inicio = self.p.reloj
+        fin = inicio + ficha["minutos"]
+        # Las aperturas nativas cambian en horas enteras y a medianoche.
+        # Terminar justo al cierre cabe; la sesión nunca espera a que abran.
+        momentos = [math.nextafter(fin, -math.inf)]
+        momentos.extend(range((math.floor(inicio / 60) + 1) * 60, math.ceil(fin), 60))
+        consulta = copy.copy(self.p)
+        marmota = self.p.truco("dia_marmota")
+        for momento in momentos:
+            consulta.reloj = momento % 1440
+            consulta.dia = self.p.dia if marmota else self.p.dia + math.floor(momento / 1440)
+            if not local_abierto(consulta, lugar)[0]:
+                return "lugar_sin_tiempo"
+        return ""
+
     def realizar(self, actividad, acierto=True):
         if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
                 or self.datos.get("fase") != "infancia"):
@@ -306,6 +332,9 @@ class Infancia(Subsistema):
         resultado = self.reglas.realizar(propuesta, self.edad, actividad, self.p.dia, acierto=acierto)
         if not resultado["ok"]:
             return resultado
+        motivo = self.motivo_lugar(actividad)
+        if motivo:
+            return _rechazo(motivo)
         # Solo se confirman los campos modificados por las reglas. El reloj puede
         # cambiar de tutor, recoger pertenencias o alcanzar la vida adulta.
         cambios = {clave: valor for clave, valor in propuesta.items()

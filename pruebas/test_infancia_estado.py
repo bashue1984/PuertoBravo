@@ -1,10 +1,12 @@
 """Nacimiento, calendario infantil y continuidad sin volver a simular el mismo tiempo."""
 import copy
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from juego import ciclo_vida as C, infancia as I
+from juego import ciclo_vida as C, encuentros as E, infancia as I
 from juego.estado_infancia import EstadoInfancia
 from juego.eventos import Eventos
 
@@ -646,3 +648,144 @@ def test_la_vejez_durante_la_condena_detiene_el_reloj_sin_abrir_la_historia(monk
     assert not s.datos.get("historia_iniciada")
     assert llamadas["intro"] == llamadas["familia_terminar"] == 0
     assert not s.paso_avance() and p.reloj == C.AGONIA_MINUTOS
+
+def _salidas_ciudad(monkeypatch, edad=12):
+    p, s, activos, npc, llamadas = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = edad * C.ANIO
+    p.cfg["horarios"] = "todo"
+    p.mision = p.trabajo = None
+    p.j.propiedades = set()
+    p.lugar_abierto = lambda lugar: True
+    centro = SimpleNamespace(id="centro_civico", tipo="academia", nombre="Centro cívico")
+    parque = SimpleNamespace(id="parque", tipo="monumento", nombre="Alameda")
+    p.lugares.update(centro_civico=centro, parque=parque)
+    ruta = Path(__file__).resolve().parents[1] / "data/datos/infancia.json"
+    p.datos["infancia_actividades"] = json.loads(ruta.read_text(encoding="utf-8"))["infancia_actividades"]
+    s.reglas = I.Reglas(p.datos["infancia_actividades"])
+    p.reloj = E.horario_local(p, centro)[0] * 60
+    return p, s, activos, npc, llamadas
+
+
+@pytest.mark.parametrize("caso", ["cerrado", "fin_semana", "no_cabe", "fraccion", "ausente", "historia"])
+def test_la_salida_juvenil_rechaza_locales_no_disponibles_sin_gastar_tiempo(monkeypatch, caso):
+    p, s, _, _, _ = _salidas_ciudad(monkeypatch)
+    abre, cierra, _ = E.horario_local(p, p.lugares["centro_civico"])
+    esperado = "lugar_cerrado"
+    if caso == "cerrado":
+        p.reloj = abre * 60 - 1
+    elif caso == "fin_semana":
+        p.dia = 6
+    elif caso in ("no_cabe", "fraccion"):
+        p.reloj = cierra * 60 - 59 if caso == "no_cabe" else cierra * 60 - 59.5
+        esperado = "lugar_sin_tiempo"
+    elif caso == "ausente":
+        del p.lugares["centro_civico"]
+        esperado = "lugar_no_disponible"
+    else:
+        p.lugar_abierto = lambda lugar: False
+        esperado = "lugar_no_disponible"
+    antes = copy.deepcopy(s.datos), copy.deepcopy(p.j.hab), p.reloj, p.dia
+    r = s.realizar("club_juvenil")
+    assert not r["ok"] and r["motivo"] == esperado
+    assert (s.datos, p.j.hab, p.reloj, p.dia) == antes
+
+
+def test_el_club_cabe_justo_hasta_el_cierre_y_usa_el_reloj_infantil(monkeypatch):
+    p, s, _, npc, _ = _salidas_ciudad(monkeypatch)
+    p.reloj = E.horario_local(p, p.lugares["centro_civico"])[1] * 60 - 60
+    reloj, edad, edad_npc = p.reloj, s.edad, npc["edad_dias"]
+    resultado = s.realizar("club_juvenil")
+    assert resultado["ok"] and p.reloj == reloj + 60
+    assert s.edad > edad and npc["edad_dias"] > edad_npc
+    assert p.j.hab["punteria"] == 2 and s.datos["vales"] == 2
+
+
+@pytest.mark.parametrize("modo", ["apagado", "gente", "propiedad", "mision", "trabajo"])
+def test_las_excepciones_nativas_de_apertura_siguen_vigentes(monkeypatch, modo):
+    p, s, _, _, _ = _salidas_ciudad(monkeypatch)
+    p.dia, p.reloj = 6, 23 * 60
+    if modo in ("apagado", "gente"):
+        p.cfg["horarios"] = modo
+    elif modo == "propiedad":
+        p.j.propiedades.add("centro_civico")
+    else:
+        setattr(p, modo, {"id": "en_curso"})
+    r = s.realizar("club_juvenil")
+    assert r["ok"] and s.datos["vales"] == 2
+    assert p.dia == 7 and p.reloj == 0
+
+
+@pytest.mark.parametrize("marmota", [False, True])
+def test_el_intervalo_sigue_el_dia_real_al_cruzar_medianoche(monkeypatch, marmota):
+    p, s, activos, _, _ = _salidas_ciudad(monkeypatch)
+    # Apertura continua en viernes; el sábado cierra. Se conserva el cálculo
+    # nativo, fijando solo la variación configurable del horario de esta prueba.
+    entero = E.AJ.entero
+    monkeypatch.setattr(E.AJ, "entero", lambda clave: 0 if clave == "variacion_horas" else entero(clave))
+    monkeypatch.setitem(E.HORARIOS, "academia", dict(tipo="academia", abre=0, cierra=24,
+                                                  cierra_dias=["sábado", "domingo"]))
+    p.dia, p.reloj = 5, 23 * 60 + 30
+    if marmota:
+        activos.add("dia_marmota")
+    antes = copy.deepcopy(s.datos)
+    r = s.realizar("club_juvenil")
+    assert r["ok"] is marmota
+    if marmota:
+        assert (p.dia, p.reloj) == (5, 30)
+        assert r["premios"] == 2
+        p.reloj = 23 * 60 + 30
+        assert s.realizar("club_juvenil")["premios"] == 0
+    else:
+        assert r["motivo"] == "lugar_sin_tiempo"
+        assert (p.dia, p.reloj) == (5, 23 * 60 + 30) and s.datos == antes
+
+
+def test_el_intervalo_no_salta_un_cierre_intermedio_entre_dos_horas_abiertas(monkeypatch):
+    p, s, _, _, _ = _salidas_ciudad(monkeypatch)
+    entero = E.AJ.entero
+    monkeypatch.setattr(E.AJ, "entero", lambda clave: 0 if clave == "variacion_horas" else entero(clave))
+    monkeypatch.setitem(E.HORARIOS, "academia", dict(tipo="academia", abre=9, cierra=10, cierra_dias=[]))
+    catalogo = copy.deepcopy(p.datos["infancia_actividades"])
+    next(a for a in catalogo if a["id"] == "club_juvenil")["minutos"] = 1440
+    s.reglas = I.Reglas(catalogo)
+    p.reloj = 9 * 60
+    assert E.local_abierto(p, p.lugares["centro_civico"])[0]
+    r = s.realizar("club_juvenil")
+    assert r["motivo"] == "lugar_sin_tiempo" and p.reloj == 540
+
+
+def test_el_club_no_confirma_premios_si_se_interrumpe_al_cumplir_dieciocho(monkeypatch):
+    p, s, _, _, _ = _salidas_ciudad(monkeypatch)
+    p.cfg["horarios"] = "apagado"
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO - 1
+    p.reloj = 1430
+    r = s.realizar("club_juvenil")
+    assert r["motivo"] == "interrumpida" and r["minutos"] == 10
+    assert s.datos["fase"] == "transicion" and s.edad == 18
+    assert s.datos["vales"] == 0 and p.j.hab["punteria"] == 0
+
+
+def test_los_premios_del_club_no_pisan_la_sucesion_del_tutor(monkeypatch):
+    p, s, _, _, _ = _salidas_ciudad(monkeypatch)
+    def relevo(sistema):
+        sistema.datos.update(guardian="Sucesora", pertenencias=["recuerdo"])
+    monkeypatch.setattr(I.F, "actualizar", relevo)
+    assert s.realizar("club_juvenil")["ok"]
+    assert s.datos["guardian"] == "Sucesora" and s.datos["pertenencias"] == ["recuerdo"]
+    assert s.datos["vales"] == 2 and p.j.hab["punteria"] == 2
+
+
+def test_el_club_pendiente_no_se_ejecuta_y_las_recompensas_se_guardan(monkeypatch):
+    p, s, _, _, _ = _salidas_ciudad(monkeypatch)
+    assert s.programar_anio()
+    antes = copy.deepcopy(s.datos), p.reloj
+    assert s.realizar("club_juvenil")["motivo"] == "fase"
+    assert (s.datos, p.reloj) == antes
+    s.datos.pop("avance")
+    assert s.realizar("club_juvenil")["premios"] == 2
+    nuevo = EstadoInfancia()
+    nuevo.de_dict(s.j.infancia.a_dict())
+    p.j.infancia = nuevo
+    assert s.realizar("recreativos")["premios"] == 0
+    assert s.datos["vales"] == 2 and p.j.hab["punteria"] == 2

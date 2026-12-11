@@ -1,0 +1,102 @@
+name: Focused guided city outings
+on:
+  push:
+    branches: ['work/city-childhood-outings']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          python -m pip install -r requirements-dev.txt
+          exit $LASTEXITCODE
+      - name: Architecture contracts first
+        shell: pwsh
+        run: |
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --junitxml=evidence/architecture.xml 2>&1 | Tee-Object evidence/architecture.log
+          exit $LASTEXITCODE
+      - name: Strict native English
+        shell: python
+        run: |
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          from herramientas import candidato_ci as C
+          lot = C.ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
+          if lot.exists():
+              raise FileExistsError("Temporary translation lot already exists")
+          C.write_json(lot, C.translation_pairs(C.ROOT))
+          for name, args in (
+              ("extract", ["herramientas/i18n/extraer.py"]),
+              ("strict", ["herramientas/i18n/fusionar.py", "--instalar", "--estricto"]),
+          ):
+              result = subprocess.run([sys.executable, *args], text=True, encoding="utf-8", errors="replace",
+                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              print(result.stdout, end="")
+              Path("evidence/" + name + ".log").write_text(result.stdout, encoding="utf-8")
+              if result.returncode:
+                  origin = C.read_json(C.ROOT / "traduccion/origen.json")
+                  catalogue = C.read_json(C.ROOT / "traduccion/en/en.json")["textos"]
+                  review = C.read_json(C.ROOT / "traduccion/en/revisar.json")
+                  missing = {text: locations for text, locations in origin.items()
+                             if text not in catalogue and text not in review}
+                  print(json.dumps({"missing": missing, "review": review}, ensure_ascii=False, indent=2))
+                  raise SystemExit(result.returncode)
+      - name: Focused native behavior and data checks
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_infancia_actividades.py pruebas/test_infancia_estado.py pruebas/test_infancia_integracion.py pruebas/test_infancia_familia.py pruebas/test_menus_contexto.py pruebas/test_esquemas_de_datos.py 2>&1 | Tee-Object evidence/focused.log
+          exit $LASTEXITCODE
+      - name: Venue guard negative control
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          path = Path("juego/infancia.py")
+          original = path.read_bytes()
+          source = original.decode("utf-8")
+          expected = '        motivo = self.motivo_lugar(actividad)'
+          if source.count(expected) != 1:
+              raise AssertionError("Expected exactly one runtime venue check")
+          try:
+              path.write_bytes(source.replace(expected, '        motivo = ""').encode("utf-8"))
+              result = subprocess.run([sys.executable, "-m", "pytest",
+                  "pruebas/test_infancia_estado.py::test_la_salida_juvenil_rechaza_locales_no_disponibles_sin_gastar_tiempo", "-q"],
+                  text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              Path("evidence/negative-control.log").write_text(result.stdout, encoding="utf-8")
+              print(result.stdout, end="")
+              if result.returncode != 1 or "6 failed" not in result.stdout:
+                  raise AssertionError("The removed runtime venue guard was not detected by all six cases")
+              print("Expected venue-guard regression detected in all six cases.")
+          finally:
+              path.write_bytes(original)
+      - name: Save evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: guided-city-evidence
+          path: evidence/
+          retention-days: 5

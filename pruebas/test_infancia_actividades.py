@@ -248,7 +248,7 @@ def test_aplicar_el_esquema_dos_veces_no_duplica_la_seccion():
     aplicar(esquemas, secciones)
     aplicar(esquemas, secciones)
     assert [clave for clave, _, _ in secciones] == ["infancia_actividades"]
-    assert len({campo["k"] for campo in esquemas["actividad_infancia"]["campos"]}) == 23
+    assert len({campo["k"] for campo in esquemas["actividad_infancia"]["campos"]}) == 24
 
 
 def test_el_cargador_nativo_encuentra_el_ingles_de_todas_las_actividades(monkeypatch, catalogo):
@@ -286,3 +286,54 @@ def test_el_colegio_sigue_disponible_los_dias_lectivos(reglas, dia):
     datos = {}
     assert reglas.realizar(datos, 8, "colegio", dia)["ok"]
     assert datos["asistencias"] == 1 and datos["asistencia_ultimo_dia"] == dia
+
+@pytest.mark.parametrize("edad,infantil,juvenil", [
+    (2, False, False), (3, True, False), (11, True, False),
+    (12, False, True), (17, False, True), (18, False, False),
+])
+def test_edades_de_la_zona_infantil_y_del_club_juvenil(reglas, edad, infantil, juvenil):
+    ofrecidas = ids(reglas, edad)
+    assert ("parque_infantil" in ofrecidas) is infantil
+    assert ("club_juvenil" in ofrecidas) is juvenil
+    for ident, disponible in (("parque_infantil", infantil), ("club_juvenil", juvenil)):
+        datos = {"vales": 7}
+        resultado = reglas.realizar(datos, edad, ident, 1)
+        assert resultado["ok"] is disponible
+        if not disponible:
+            assert datos == {"vales": 7}
+
+
+def test_la_alameda_conserva_el_paseo_y_comparte_el_ejercicio(reglas):
+    for primero, segundo in (("parque", "parque_infantil"), ("parque_infantil", "parque")):
+        datos = {}
+        resultado = reglas.realizar(datos, 8, primero, 1)
+        assert resultado["minutos"] == (120 if primero == "parque" else 60)
+        assert resultado["habilidades"] == {"resistencia": 2}
+        repetida = reglas.realizar(datos, 8, segundo, 1)
+        assert repetida["ok"] and repetida["practica"] and repetida["habilidades"] == {}
+        assert datos["actividad_grupos"] == ["ejercicio"]
+    assert "parque" in ids(reglas, 1) and "parque" in ids(reglas, 17)
+
+
+def test_el_club_comparte_premio_sin_cobrar_por_las_rondas_de_practica(reglas):
+    datos = {"vales": 5}
+    assert reglas.realizar(datos, 16, "club_juvenil", 1, acierto=False)["practica"]
+    assert datos == {"vales": 5}
+    ganador = reglas.realizar(datos, 16, "club_juvenil", 1)
+    assert ganador["minutos"] == 60 and ganador["premios"] == 2
+    assert ganador["habilidades"] == {"punteria": 2}
+    for actividad in ("recreativos", "laser_tag", "paintball", "club_juvenil"):
+        r = reglas.realizar(datos, 16, actividad, 1)
+        assert r["practica"] and r["premios"] == 0 and r["habilidades"] == {}
+    assert datos["vales"] == 7
+    cargados = json.loads(json.dumps(datos))
+    assert reglas.realizar(cargados, 16, "club_juvenil", 1)["premios"] == 0
+    assert reglas.realizar(cargados, 16, "club_juvenil", 0)["motivo"] == "dia_anterior"
+    assert reglas.realizar(cargados, 16, "club_juvenil", 2)["premios"] == 2
+
+
+@pytest.mark.parametrize("edad,ident", [(8, "parque_infantil"), (16, "club_juvenil")])
+def test_las_nuevas_salidas_respetan_la_suspension(reglas, edad, ident):
+    datos = {"sin_salidas_dia": 1, "vales": 5}
+    assert reglas.realizar(datos, edad, ident, 1)["motivo"] == "sin_salidas"
+    assert datos == {"sin_salidas_dia": 1, "vales": 5}
