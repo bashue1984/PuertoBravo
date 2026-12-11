@@ -312,3 +312,15 @@ def test_existing_output_is_preserved(build):
     with pytest.raises(FileExistsError):
         package(f)
     assert important.read_text(encoding="utf-8") == "existing release"
+
+@pytest.mark.unit
+def test_candidate_bridge_file_matches_release_verifier_bytes_on_windows(tmp_path):
+    pairs = {"Niñez y cumpleaños": "Childhood and birthdays",
+             "Primera línea.\nSegunda línea.": "First line.\nSecond line."}
+    lot = tmp_path / "traduccion/en/hechos/lote_ci_fragmentos.json"
+    C.write_json(lot, pairs)
+    # The candidate hashes the file; release verification reconstructs its bytes.
+    expected = V.json_bytes(pairs)
+    assert lot.read_bytes() == expected
+    assert C.digest(lot) == V.sha(expected)
+    assert C.read_json(lot) == pairs
