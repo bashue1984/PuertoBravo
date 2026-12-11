@@ -93,7 +93,7 @@ def test_padres_persistentes_con_edad_apellido_y_posesiones_reales():
     s = sistema()
     assert F.iniciar(s)
     f = familiares(s)
-    assert set(f) == {"madre", "padre", "encarna"}
+    assert set(f) == {"madre", "padre", "tutora"}
     assert C.edad(s.p, f["madre"]) == 28
     assert C.edad(s.p, f["padre"]) == 30
     assert f["madre"]["apellido"] == s.j.apellido
@@ -196,16 +196,16 @@ def test_guardar_cargar_restaura_bienes_no_recogidos_sin_resucitar_ni_duplicar()
     assert otra.j.dinero == s.j.dinero
 
 
-def test_tutela_pasa_al_progenitor_superviviente_y_despues_a_encarna():
+def test_tutela_pasa_al_progenitor_superviviente_y_despues_a_la_tutora():
     s = sistema()
     F.iniciar(s)
     f = familiares(s)
     fallecer(s)
     assert s.datos["guardian_id"] == f["padre"]["id"]
     fallecer(s, "padre")
-    assert s.datos["guardian_id"] == f["encarna"]["id"]
-    assert "Encarna" in F.resumen(s)
-    fallecer(s, "encarna")
+    assert s.datos["guardian_id"] == f["tutora"]["id"]
+    assert "Tutora de la familia" in F.resumen(s)
+    fallecer(s, "tutora")
     assert not s.datos["guardian_id"]
     assert s.datos["guardian"]
     assert len(C.estado(s.p)["familia"]) == 3
