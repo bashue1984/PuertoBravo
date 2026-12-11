@@ -263,7 +263,7 @@ def emit_outputs(values):
         raise ValueError("GitHub step output is unavailable")
     with open(path, "a", encoding="utf-8") as stream:
         for key, value in values.items():
-            if not re.fullmatch(r"[a-z_]+", key) or "\n" in str(value) or "\r" in str(value):
+            if not re.fullmatch(r"[a-z_][a-z0-9_]*", key) or re.search(r"[\x00-\x1f\x7f]", str(value)):
                 raise ValueError("Unsafe Actions output")
             stream.write(key + "=" + str(value) + "\n")
 
