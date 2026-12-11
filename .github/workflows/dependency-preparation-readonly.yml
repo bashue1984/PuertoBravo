@@ -27,7 +27,9 @@ jobs:
         run: |
           import json
           import os
+          import sys
           from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
           from herramientas import migrar_dependencias_release as M
 
           class ReadOnly(M.Github):
