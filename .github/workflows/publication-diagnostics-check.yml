@@ -1,0 +1,38 @@
+name: Safe publication diagnostics checks
+on:
+  push:
+    branches: [work/publication-diagnostics-check]
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Architecture and syntax
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Mocked publisher verification and private-data diagnostics
+        run: python -m pytest pruebas/test_publicar_release.py -q
+      - name: Prove secret and signed-URL leakage fails
+        run: python herramientas/comprobar_diagnostico_ci.py
