@@ -24,7 +24,7 @@ from . import talleres
 from . import menus_taller
 from . import ciclo_vida, familia_cuidados, menus_cuidados_mayores
 from . import movilidad_personal
-from . import encuentros
+from . import encuentros, navegacion_interiores
 from . import trucos_justicia
 from . import menus_lugares as ml
 from . import menus_vida as mv
@@ -92,6 +92,8 @@ def _ampliar_edificio(p, l, menu):
 
 
 def lugar(p, l, *, ampliar_sin_menu=False):
+    if l.get("puerta_interior") is True:
+        return navegacion_interiores.menu(p, l)
     app = p.app
     j = p.j
     if movilidad_personal.activo(p) and l.tipo != "salida":
