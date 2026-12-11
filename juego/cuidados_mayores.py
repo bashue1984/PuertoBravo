@@ -1,7 +1,7 @@
-"""Cuidados y actividades de mayores aplicados al jugador, sin crear un NPC suyo."""
+"""Cuidados de mayores y actividades públicas aplicados al jugador actual."""
 import math
 
-from . import ciclo_vida as C, equipo_especial as E, familia_cuidados as F
+from . import ciclo_vida as C, equipo_especial as E, familia_cuidados as F, encuentros
 from .estado_infancia import activa as infancia_activa
 from .subsistemas import Subsistema, registrar
 
@@ -51,6 +51,17 @@ class CuidadosMayores(Subsistema):
 
     def aqui(self, l):
         return self._presente(l) and not E.incapacitado(self.p, self.j)
+
+    def aqui_actividad(self, l):
+        """Presencia adulta para ocio público, independiente de los cuidados desde los 65."""
+        p = self.p
+        if (getattr(p.app, "partida", None) is not p or not F.local(p) or l is None
+                or self.j.veh is not None or infancia_activa(p) or not F._aqui(p, l)
+                or E.incapacitado(p, self.j) or not p.lugar_abierto(l)
+                or not encuentros.local_abierto(p, l)[0]):
+            return False
+        C.cuerpo(p)
+        return self.vigente() and C.edad(p) >= 18
 
     def residencia(self, l):
         return self.aqui(l) and "residencia" in F.programas(l)
@@ -157,8 +168,11 @@ class CuidadosMayores(Subsistema):
         if minutos <= 0 or getattr(self.p.app, "partida", None) is not self.p:
             return
         espera = self._espera
-        if espera and self.vigente(espera["jugador"], espera["cuerpo"]) and self.aqui(espera["lugar"]):
-            espera["minutos"] += minutos
+        if espera:
+            if not self.vigente(espera["jugador"], espera["cuerpo"]) or not espera["comprobar"]():
+                espera["valida"] = False
+            if espera["valida"]:
+                espera["minutos"] += minutos
         sesion = self._sesion()
         if not sesion:
             return
@@ -184,14 +198,16 @@ class CuidadosMayores(Subsistema):
             setattr(self.j, clave, max(0.0, _n(getattr(self.j, clave, 0)) - calidad))
         self.j.animo = min(100.0, max(0.0, _n(self.j.animo)) + calidad / 10.0)
 
-    def _pasar(self, l, minutos, dormir=False):
-        if self._espera is not None or not self.aqui(l) or self.p.ritmo_reloj() <= 0:
+    def _pasar(self, l, minutos, dormir=False, comprobar=None):
+        comprobar = comprobar if comprobar is not None else lambda: self.aqui(l)
+        if self._espera is not None or not comprobar() or self.p.ritmo_reloj() <= 0:
             return False
-        espera = dict(jugador=self.j, cuerpo=C.cuerpo(self.p)["id"], lugar=l, minutos=0.0)
+        espera = dict(jugador=self.j, cuerpo=C.cuerpo(self.p)["id"], comprobar=comprobar,
+                      minutos=0.0, valida=True)
         self._espera = espera
         try:
             self.p.pasar_horas(minutos / 60.0, dormir=dormir)
-            return (self.vigente(espera["jugador"], espera["cuerpo"]) and self.aqui(l)
+            return (espera["valida"] and self.vigente(espera["jugador"], espera["cuerpo"]) and comprobar()
                     and espera["minutos"] >= minutos - 1e-7)
         finally:
             self._espera = None
@@ -207,16 +223,23 @@ class CuidadosMayores(Subsistema):
         completo = self._pasar(l, F.PROGRAMAS["residencia"]["horas"] * 60, dormir=True)
         return completo and self._recibo(l)["atendido"] > antes
 
+    def edad_minima(self, actividad):
+        return max(18 if actividad.get("tipo") in ("tertulia", "paseo") else 65,
+                   _n(actividad.get("edad_min"), 65))
+
     def actividades(self, l):
-        if not self.aqui(l):
+        if not self.aqui_actividad(l):
             return []
+        edad = C.edad(self.p)
         return [a for a in self.p.datos.get("actividades_mayores", [])
                 if isinstance(a, dict) and a.get("id") and l.id in a.get("lugares", [])
-                and a.get("tipo") in ("tertulia", "paseo", "comida", "mesa")]
+                and a.get("tipo") in ("tertulia", "paseo", "comida", "mesa")
+                and edad >= self.edad_minima(a)]
 
-    def actividad(self, l, ident):
+    def actividad(self, l, ident, permiso=None):
         a = next((a for a in self.actividades(l) if a["id"] == ident), None)
-        if a is None or a["tipo"] == "mesa":
+        if (a is None or a["tipo"] == "mesa" or self.p.ritmo_reloj() <= 0
+                or self._espera is not None or permiso is not None and not permiso()):
             return False
         self._vincular()
         hoy = self.datos.setdefault("actividades", {})
@@ -226,7 +249,10 @@ class CuidadosMayores(Subsistema):
         if not 1 <= minutos <= 1440:
             return False
         jugador, datos, dia = self.j, self.datos, self.p.dia
-        if not self._pasar(l, minutos):
+        def comprobar():
+            return (any(actual is a for actual in self.actividades(l))
+                    and (permiso is None or permiso()))
+        if not self._pasar(l, minutos, comprobar=comprobar):
             return False
         if self.j is not jugador or self.datos is not datos:
             return False

@@ -45,6 +45,20 @@
     "Mejora del ánimo": "Mood improvement",
     "Mayores: actividades": "Seniors: activities",
     "Escucha la descripción del lugar. Las opciones siguientes muestran sus servicios disponibles.": "Hear the place description. The following options list its available services.",
-    "Indica los cuidados completados y el tiempo de atención que falta. Solo cuenta el tiempo con pago, personal y suministros disponibles.": "Shows completed care sessions and the remaining care time. Time counts only when payment, staff and supplies are available."
+    "Indica los cuidados completados y el tiempo de atención que falta. Solo cuenta el tiempo con pago, personal y suministros disponibles.": "Shows completed care sessions and the remaining care time. Time counts only when payment, staff and supplies are available.",
+    "Actividades del parque y del centro cívico": "Park and civic centre activities",
+    "Desde los 18 años y tras la infancia, en persona y a pie. Las actividades avanzan el reloj; cada beneficio se concede una vez al día.": "From age 18, after childhood, in person and on foot. Activities advance the clock; each benefit is granted once per day.",
+    "Actividades y cuidados en {local}": "Activities and care at {local}",
+    "Vuelve al menú del centro sin comprar nada.": "Return to the centre menu without buying anything.",
+    "Cafetería del centro cívico": "Civic centre café",
+    "Desde los 18 años, después de la infancia y en persona. Consulta los platos, precios y efectos; se consumen al comprarlos.": "From age 18, after childhood, in person. Browse dishes, prices and effects; purchases are consumed immediately.",
+    "Actividad pública o para mayores": "Public or senior activity",
+    "Edad mínima de participación": "Minimum participation age",
+    "Sin indicar: 65 años. Las tertulias y el parque admiten adultos desde los 18; comida gratuita y juegos de mayores conservan el mínimo de 65.": "Default: age 65. Conversation and park activities admit adults from age 18; free meals and senior games retain a minimum age of 65.",
+    "Actividades públicas y de mayores": "Public and senior activities",
+    "Tertulia del centro cívico": "Civic centre conversation",
+    "Desde los 18 años: una hora de conversación en el centro cívico. Mejora el ánimo una vez al día.": "From age 18: an hour of conversation at the civic centre. Improves mood once per day.",
+    "Desde los 18 años: media hora tranquila en el parque. Mejora el ánimo una vez al día; el mundo sigue avanzando.": "From age 18: a peaceful half hour in the park. Improves mood once per day while world time passes.",
+    "Desde los {edad} años y tras la infancia, en persona y a pie. Las actividades avanzan el reloj; cada beneficio se concede una vez al día.": "From age {edad}, after childhood, in person and on foot. Activities advance the clock; each benefit is granted once per day."
   }
 }

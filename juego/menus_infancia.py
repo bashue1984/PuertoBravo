@@ -28,6 +28,9 @@ def resultado(s, r):
         mensajes = {
             "no_lectivo": tr("Las actividades escolares están disponibles de lunes a viernes. Los cuidados y los deberes siguen disponibles."),
             "interrumpida": tr("La actividad no terminó. No recibes recompensas por completarla."),
+            "lugar_no_disponible": tr("El lugar de esta salida no está disponible. No ha pasado tiempo."),
+            "lugar_cerrado": tr("El lugar de esta salida está cerrado ahora. No ha pasado tiempo."),
+            "lugar_sin_tiempo": tr("No queda tiempo para completar esta actividad antes del cierre. Elige otra hora."),
         }
         s.p.decir(mensajes.get(r.get("motivo"),
                   tr("Esta actividad no está disponible ahora. Comprueba tu edad, la asistencia y las normas de casa.")), True)
@@ -49,7 +52,7 @@ def pregunta(actividad, azar):
         opciones = [tr("Dar un puñetazo al saco"), tr("Dar una patada al saco"), tr("Cubrirse")]
         lado = azar.randrange(3)
         return tr("El entrenador pide: {accion}. Elige ese movimiento.").format(accion=opciones[lado]), opciones, lado
-    if actividad == "recreativos":
+    if actividad in ("recreativos", "club_juvenil"):
         colores = [tr("rojo"), tr("azul"), tr("verde")]
         secuencia = [azar.randrange(3) for _ in range(3)]
         return tr("Recuerda: {lista}. ¿Cuál era el segundo color?").format(lista=", ".join(colores[n] for n in secuencia)), colores, secuencia[1]
@@ -61,7 +64,11 @@ def pregunta(actividad, azar):
 
 
 def actividad(s, ficha, menu):
-    if not vigente(s, menu) or s.datos.get("fase") != "infancia":
+    if not vigente(s, menu) or s.datos.get("fase") != "infancia" or s.avanzando:
+        return
+    motivo = s.motivo_lugar(ficha["id"])
+    if motivo:
+        resultado(s, dict(ok=False, motivo=motivo))
         return
     if not ficha.get("prueba"):
         r = s.realizar(ficha["id"])

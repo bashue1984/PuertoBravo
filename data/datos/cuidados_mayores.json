@@ -6,16 +6,17 @@
       "lugares": [
         "centro_civico"
       ],
-      "nombre": "Tertulia del club de mayores",
-      "nombre_en": "Senior club conversation",
-      "ayuda": "Una hora de conversación en el centro cívico. Mejora el ánimo una vez al día.",
-      "ayuda_en": "An hour of conversation at the civic centre. Improves mood once per day.",
+      "nombre": "Tertulia del centro cívico",
+      "nombre_en": "Civic centre conversation",
+      "ayuda": "Desde los 18 años: una hora de conversación en el centro cívico. Mejora el ánimo una vez al día.",
+      "ayuda_en": "From age 18: an hour of conversation at the civic centre. Improves mood once per day.",
       "texto": "Compartes recuerdos y conversación con el grupo del centro.",
       "texto_en": "You share memories and conversation with the group at the centre.",
       "minutos": 60,
       "animo": 8,
       "hambre": 0,
-      "sed": 0
+      "sed": 0,
+      "edad_min": 18
     },
     {
       "id": "parque_mayores",
@@ -25,14 +26,15 @@
       ],
       "nombre": "Descansar al aire libre en el parque",
       "nombre_en": "Relax outdoors in the park",
-      "ayuda": "Media hora tranquila en el parque. Mejora el ánimo una vez al día; el mundo sigue avanzando.",
-      "ayuda_en": "A peaceful half hour in the park. Improves mood once per day while world time passes.",
+      "ayuda": "Desde los 18 años: media hora tranquila en el parque. Mejora el ánimo una vez al día; el mundo sigue avanzando.",
+      "ayuda_en": "From age 18: a peaceful half hour in the park. Improves mood once per day while world time passes.",
       "texto": "Disfrutas del aire y de los sonidos del parque.",
       "texto_en": "You enjoy the fresh air and the sounds of the park.",
       "minutos": 30,
       "animo": 5,
       "hambre": 0,
-      "sed": 0
+      "sed": 0,
+      "edad_min": 18
     },
     {
       "id": "comida_mayores",

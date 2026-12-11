@@ -21,6 +21,8 @@ def _campos():
         c("edad_max", tr("Edad máxima excluida"), "decimal", req=True, minimo=0, maximo=18,
           ayuda=tr("Al cumplir esta edad deja de ofrecerse la actividad. Como mucho, dieciocho años.")),
         c("minutos", tr("Duración en minutos"), "entero", req=True, minimo=1, maximo=1440),
+        c("lugar", tr("Lugar existente de la salida"),
+          ayuda=tr("Identificador opcional del lugar. La salida respeta su disponibilidad y horario; debe terminar antes del cierre.")),
         c("tipo", tr("Clase de actividad"), "opcion", req=True, ops=[
             ("cuidado", tr("Cuidados familiares")), ("escuela", tr("Asistencia a clase")),
             ("tarea", tr("Deberes")), ("ausencia", tr("Faltar a clase")),
