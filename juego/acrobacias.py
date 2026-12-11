@@ -15,6 +15,7 @@
 Los números y las frases están en los datos (vida.json: saltos, rampas, paracaidas, paracaidas_saltos y dianas).
 """
 from .i18n import tr
+from . import infancia_pertenencias as IP
 import math
 import random
 
@@ -115,6 +116,8 @@ def opciones_edificio(p, l, Opcion):
         return []
 
     def saltar():
+        if IP.bloquear(p) or IP.bloquear(p, "equipo", "paracaidas"):
+            return
         if p.j.paracaidas <= 0:
             p.app.son("error")
             p.app.decir(tr("No llevas paracaídas. Se compran en los aeropuertos y los helipuertos."), True)
@@ -294,6 +297,8 @@ class Acrobacias:
         return min(cand, key=lambda d: math.hypot(d["x"] - x, d["y"] - y)) if cand else None
 
     def empezar_caida(self, alt, desde, diana=None):
+        if IP.bloquear(self) or IP.bloquear(self, "equipo", "paracaidas"):
+            return
         j = self.j
         j.paracaidas = max(0, j.paracaidas - 1)
         j.agachado = False
@@ -438,6 +443,8 @@ class Acrobacias:
 
     def saltar_del_aparato(self):
         """Mayúsculas S volando: saltar en paracaídas. Pide confirmarlo con otra pulsación, porque el aparato se pierde."""
+        if IP.bloquear(self) or IP.bloquear(self, "equipo", "paracaidas"):
+            return
         v = self.j.veh
         if v is None or not v.modelo.get("vuela"):
             self.decir(tr("Para saltar en paracaídas hay que ir volando en un helicóptero o una avioneta, o subir a lo alto de un sitio de salto."), True)

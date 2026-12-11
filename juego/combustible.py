@@ -8,6 +8,7 @@ diésel ferroviarios y a los vehículos de otros conductores y trabajos. Las aer
 de vuelo; bicicletas y ferrocarriles eléctricos no consumen gasolina. El servidor conserva sus propias reglas.
 """
 from .i18n import tr
+from . import infancia_pertenencias as IP
 import random
 
 # Los números salen de los datos del juego (data/datos/vida.json, sección combustible), que un mod puede cambiar.
@@ -166,6 +167,8 @@ class Combustible:
         return self.j.veh or self.tu_vehiculo(radio)
 
     def usar_bidon(self):
+        if IP.bloquear(self) or IP.bloquear(self, "objetos", "bidon"):
+            return
         j = self.j
         v = self.vehiculo_para_repostar(12)
         if not j.objetos.get("bidon"):

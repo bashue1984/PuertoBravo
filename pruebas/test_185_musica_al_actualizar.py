@@ -70,4 +70,5 @@ def test_el_menu_pasa_la_opcion_al_instalador(app, monkeypatch, tmp_path):
         app.cfg["act_musica_radio"] = valor
         app.act_lista = app.act_preparacion = app.act_tarea = None
         MA.descargar(app, types.SimpleNamespace(version="99.0.0", tamano=0))
+        A.limpiar()  # Esta prueba aislada no ejecuta el instalador ficticio.
     assert pasado == [False, True]

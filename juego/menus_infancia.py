@@ -1,7 +1,9 @@
 """La infancia se juega con menús narrados, cuidado familiar y actividades supervisadas."""
 import random
 
-from . import ciclo_vida, infancia_familia
+import pygame
+
+from . import ciclo_vida, infancia_familia, menus_pertenencias_infancia
 from .i18n import tr
 from .infancia_actividades import Reglas
 from .menus import Menu, Opcion
@@ -129,6 +131,16 @@ class MenuInfancia(Menu):
                     if not self.s.avanzando or pendiente.get("pausado"):
                         self.al_entrar()
 
+    def tecla(self, ev):
+        if ev.key == pygame.K_i and not ev.mod & (pygame.KMOD_CTRL | pygame.KMOD_SHIFT | pygame.KMOD_ALT):
+            self.pertenencias()
+            return
+        return super().tecla(ev)
+
+    def pertenencias(self):
+        if vigente(self.s, self) and not ciclo_vida.cuerpo(self.s.p).get("muerto"):
+            menus_pertenencias_infancia.abrir(self.s.p)
+
     def titulo_infancia(self):
         s = self.s
         return tr("Tu infancia. Edad: {edad}. Día {dia}. Vales: {vales}. Amistad: {amistad}.").format(
@@ -156,6 +168,8 @@ class MenuInfancia(Menu):
             ops.append(Opcion(tr("Avanzar la rutina familiar"), self.anio,
                               ayuda=tr("Tu familia mantiene el cuidado y la escuela hasta una fecha posterior. Con una velocidad alta puedes pasar varios cumpleaños. No concede premios ni experiencia gratis. El día de la marmota impide que cambie el calendario.")))
         ops += [
+            Opcion(tr("Tus pertenencias (I)"), self.pertenencias,
+                   ayuda=tr("Consulta lo que es tuyo y lo que guarda tu tutor. Los objetos para adultos se anuncian como bloqueados hasta los 18 años.")),
             Opcion(tr("Cambiar vales por dinero de bolsillo"), self.premios,
                    ayuda=tr("Cada vale se cambia por un euro. Los vales usados se retiran.")),
             Opcion(tr("Recoger pertenencias que dejó tu familia"), self.recoger,
@@ -244,6 +258,7 @@ class MenuInfancia(Menu):
                 self.app.volver_al_menu()
         m = Menu(self.app, tr("¿Salir al menú principal? Se perderá lo que no hayas guardado"),
                  [Opcion(tr("No, seguir jugando"), lambda: self.app.cerrar(m)),
-                  Opcion(tr("Sí, salir"), confirmar)])
+                  Opcion(tr("Sí, salir"), confirmar,
+                         ayuda=tr("Vuelve al menú principal sin guardar los cambios de esta partida."))])
         m._infancia_jugador = self._infancia_jugador
         self.app.abrir(m)

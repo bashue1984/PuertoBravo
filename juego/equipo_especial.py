@@ -11,6 +11,7 @@ from . import justicia_npc as J
 from . import justicia_npc
 from . import reacciones_derrota as RD
 from . import trucos_robo
+from . import infancia_pertenencias as IP
 
 DATOS = (
     ("aturdidora", tr("Granada aturdidora"), 350, tr("El estallido fuerte desorienta durante ocho segundos sin quitar salud. Los tapones protegen los oídos.")),
@@ -156,7 +157,8 @@ def observa(p, q, destino):
 
 
 def _protegido(p,q,ident):
-    return bool(estado(q).get(ident) and (q is not p.j or p.j.objetos.get(ident,0)>0))
+    return bool(estado(q).get(ident) and (q is not p.j or
+                p.j.objetos.get(ident,0)>0 and IP.permitido(p, "objetos", ident)))
 
 
 def _ley(p, q, jugador):
@@ -422,7 +424,10 @@ def opciones_armas(p, comprar, factor):
 def opciones_proteccion(p):
     if not local(p):
         return []
+    jugador = p.j
     def alternar(k):
+        if getattr(p.app, "partida", p) is not p or p.j is not jugador or IP.bloquear(p, "objetos", k):
+            return
         if local(p) and p.j.objetos.get(k,0):
             estado(p.j)[k]=not estado(p.j).get(k,False)
     return [Opcion(lambda k=k,n=n: tr("{nombre}: {estado}").format(nombre=n,estado=tr("equipado") if estado(p.j).get(k) else tr("guardado")),

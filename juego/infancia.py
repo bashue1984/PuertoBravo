@@ -4,6 +4,7 @@ import math
 
 from . import ciclo_vida as C
 from . import infancia_familia as F
+from . import infancia_pertenencias as P
 from . import menus_infancia
 from .encuentros import dia_semana
 from .infancia_actividades import Reglas
@@ -74,6 +75,7 @@ class Infancia(Subsistema):
         p.intro_pendiente = False
         self._situar(hogar)
         F.iniciar(self)
+        P.actualizar(p)
         return True
 
     def _situar(self, lugar, desplazamiento=0):
@@ -98,6 +100,7 @@ class Infancia(Subsistema):
             C.cuerpo(self.p)["edad_dias"] = aniversario * C.ANIO
         if self.edad >= 18:
             self.datos["fase"] = "transicion"
+        P.actualizar(self.p)
 
     def _al_dia(self, dia):
         if not self.activa() or not self._vigente():
@@ -105,6 +108,7 @@ class Infancia(Subsistema):
         # El reloj nativo ya llamó a ciclo_vida.dia antes de emitir este evento.
         self._actualizar_etapa()
         F.actualizar(self)
+        P.actualizar(self.p)
 
     def _quitar_menus(self):
         app = self.p.app
@@ -132,6 +136,7 @@ class Infancia(Subsistema):
             self.continuar_muerte()
             return True
         F.actualizar(self)
+        P.actualizar(self.p)
         self._actualizar_etapa()
         app = self.p.app
         if app.pila and app.pila[-1] is self.p:
@@ -157,9 +162,17 @@ class Infancia(Subsistema):
         transcurrido = 0.0
         if restante > 0:
             F.actualizar(self)
+            P.actualizar(self.p)
         while restante > 0 and self._vigente() and self.j is jugador and not self._muerto():
             if not condena and self.datos.get("fase") != "infancia":
-                break
+                # El envejecimiento instantáneo alcanza la vejez antes de morir.
+                # Termina solo la agonía ya iniciada, dentro del tiempo solicitado.
+                terminal_rapido = (self.datos.get("fase") == "transicion"
+                                  and p.truco("envejecimiento_instantaneo")
+                                  and not p.truco("inmortal")
+                                  and C.cuerpo(p).get("agonia", {}).get("rapida"))
+                if not terminal_rapido:
+                    break
             tramo = min(restante, max(0.0, 1440.0 - p.reloj))
             tramo = C.siguiente_plazo(p, tramo)
             if tramo > 0:
@@ -181,6 +194,7 @@ class Infancia(Subsistema):
                         self._rutina()
             self._actualizar_etapa()
             F.actualizar(self)
+            P.actualizar(self.p)
             if tramo <= 0 and not cruzo:
                 break
         return transcurrido
@@ -324,11 +338,9 @@ class Infancia(Subsistema):
             avance["pausado"] = True
             return False
         F.terminar(self)
-        edad = max(18 * C.ANIO, _numero(avance.get("edad_inicial"), 18 * C.ANIO))
         self.datos.update(fase="adulta", historia_iniciada=True, dia_salida=p.dia,
                           dias_condena=p.dia - int(_numero(avance.get("dia_inicio"), p.dia)))
         self.datos.pop("avance", None)
-        C.cuerpo(p)["edad_dias"] = edad if p.truco("inmortal") else edad + 3 * C.ANIO
         self._sincronizar()
         self._situar(bar, -25)
         p.intro_pendiente = True

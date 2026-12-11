@@ -11,7 +11,7 @@ import zlib
 
 from . import NOMBRE, VERSION, ayuda, cifrado, i18n, packs, rutas
 from . import mundo as M
-from . import menus_infancia, combate_sin_armas
+from . import menus_infancia, combate_sin_armas, menus_pertenencias_infancia
 from .config import OPCIONES
 from .combate import ayuda_arma, ficha_corta, municion_txt
 from .menus import Dialogo, Menu, Opcion
@@ -310,6 +310,8 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
 
 
 def menu_armas(p, al_elegir=None):
+    if menus_pertenencias_infancia.desviar(p):
+        return
     app = p.app
     j = p.j
     combate_sin_armas.garantizar(j)

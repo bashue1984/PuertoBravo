@@ -19,6 +19,7 @@ import random
 import pygame
 
 from . import sistemas
+from . import infancia_pertenencias as IP
 from .ajustes import Ajustes
 from .menus import Menu, Opcion
 
@@ -491,6 +492,8 @@ class Compra:
 
     def comer_lote(self, lotes, lote):
         """Te comes o te bebes una unidad de un lote. Devuelve la frase, o None si no se puede (y lo dice)."""
+        if IP.bloquear(self) or IP.bloquear_lote(self, lotes, lote):
+            return None
         info = self.lote_info(lote)
         j = self.j
         if info is None or lote not in lotes:
@@ -564,6 +567,8 @@ class Compra:
 
     def pasar_lote(self, origen, destino, lote, n, tope):
         """Pasa hasta n unidades de un lote de una lista a otra, sin pasar del sitio que queda. Devuelve cuántas han pasado."""
+        if IP.bloquear(self):
+            return 0
         n = max(0, min(int(n), int(lote["n"]), int(tope)))
         if n <= 0 or lote not in origen:
             return 0
@@ -610,6 +615,8 @@ class Compra:
     def cocinar(self, casa, r, rng=random):
         """Cocina una receta en una casa tuya: gasta los ingredientes, pasa el tiempo, decide cómo sale, te sirve una ración
         y guarda las demás en la nevera. Devuelve la frase con lo que ha pasado, o None si falta algo (y lo dice)."""
+        if IP.bloquear(self):
+            return None
         j = self.j
         faltan = self.receta_falta(casa, r)
         if faltan:

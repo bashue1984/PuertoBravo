@@ -15,6 +15,7 @@ from .ajustes import Ajustes
 from . import familia_cuidados
 from . import encuentros
 from . import pareja_se_entera
+from . import infancia_pertenencias as IP
 
 CAPACIDAD = 100         # unidades de mercancía que caben en la mochila
 
@@ -206,6 +207,8 @@ class Adultos:
         return any(nivel >= 40 and self.dia - j.ultima_dosis.get(s, self.dia) >= 1 for s, nivel in j.adiccion.items())
 
     def consumir(self, ident, de_inventario=True):
+        if IP.bloquear(self, "sustancias", ident):
+            return
         j = self.j
         s = self.sustancia(ident)
         if s is None or self.fam_bloquea_sustancias():         # embarazada, nada (familia.py)

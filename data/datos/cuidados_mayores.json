@@ -1,0 +1,87 @@
+{
+  "actividades_mayores": [
+    {
+      "id": "tertulia_mayores",
+      "tipo": "tertulia",
+      "lugares": [
+        "centro_civico"
+      ],
+      "nombre": "Tertulia del club de mayores",
+      "nombre_en": "Senior club conversation",
+      "ayuda": "Una hora de conversación en el centro cívico. Mejora el ánimo una vez al día.",
+      "ayuda_en": "An hour of conversation at the civic centre. Improves mood once per day.",
+      "texto": "Compartes recuerdos y conversación con el grupo del centro.",
+      "texto_en": "You share memories and conversation with the group at the centre.",
+      "minutos": 60,
+      "animo": 8,
+      "hambre": 0,
+      "sed": 0
+    },
+    {
+      "id": "parque_mayores",
+      "tipo": "paseo",
+      "lugares": [
+        "parque"
+      ],
+      "nombre": "Descansar al aire libre en el parque",
+      "nombre_en": "Relax outdoors in the park",
+      "ayuda": "Media hora tranquila en el parque. Mejora el ánimo una vez al día; el mundo sigue avanzando.",
+      "ayuda_en": "A peaceful half hour in the park. Improves mood once per day while world time passes.",
+      "texto": "Disfrutas del aire y de los sonidos del parque.",
+      "texto_en": "You enjoy the fresh air and the sounds of the park.",
+      "minutos": 30,
+      "animo": 5,
+      "hambre": 0,
+      "sed": 0
+    },
+    {
+      "id": "comida_mayores",
+      "tipo": "comida",
+      "lugares": [
+        "comedor_social"
+      ],
+      "nombre": "Comida gratuita para mayores",
+      "nombre_en": "Free senior meal",
+      "ayuda": "Desde los 65 años: comida y bebida gratuitas, una vez al día. Tardas media hora.",
+      "ayuda_en": "From age 65: a free meal and drink once per day. Takes half an hour.",
+      "texto": "Te sirven una comida caliente y agua en el comedor social.",
+      "texto_en": "You receive a hot meal and water at the community kitchen.",
+      "minutos": 30,
+      "animo": 2,
+      "hambre": 65,
+      "sed": 50
+    },
+    {
+      "id": "ajedrez_mayores",
+      "tipo": "mesa",
+      "juego": "ajedrez",
+      "lugares": [
+        "centro_civico"
+      ],
+      "nombre": "Ajedrez en el club de mayores",
+      "nombre_en": "Chess at the senior club",
+      "ayuda": "Abre el ajedrez normal del juego, con sus reglas y rivales.",
+      "ayuda_en": "Opens the game's normal chess activity, with its rules and opponents.",
+      "minutos": 0,
+      "animo": 0,
+      "hambre": 0,
+      "sed": 0
+    },
+    {
+      "id": "parchis_mayores",
+      "tipo": "mesa",
+      "juego": "parchis",
+      "lugares": [
+        "centro_civico"
+      ],
+      "nombre": "Parchís en el club de mayores",
+      "nombre_en": "Ludo at the senior club",
+      "ayuda": "Abre el parchís normal del juego, con sus reglas y rivales.",
+      "ayuda_en": "Opens the game's normal ludo activity, with its rules and opponents.",
+      "minutos": 0,
+      "animo": 0,
+      "hambre": 0,
+      "sed": 0
+    }
+  ]
+}

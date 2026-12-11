@@ -6,7 +6,7 @@ import random
 
 import pygame
 
-from . import caos, combate_sin_armas
+from . import caos, combate_sin_armas, infancia_pertenencias
 from . import gente as G
 from . import mundo as M
 from . import necesidades_npc as NN
@@ -140,12 +140,18 @@ class Combate:
             j.armas[ident] = {"cargador": a.get("cargador", 0), "reserva": 0}
             n = self.orden_armas.index(ident) + 1
             self.decir(tr('Consigues: {nombre}.').format(nombre=(a['nombre'])) + (tr(' Es el arma número {n}.').format(n=(n)) if n <= 9 else tr(" Elígela con la coma o con la tecla I.")))
-            j.arma = ident
+            if infancia_pertenencias.permitido(self, "armas", ident):
+                j.arma = ident
         if a["tipo"] in ("fuego", "explosivo"):
             j.armas[ident]["reserva"] += balas
 
     def elegir_arma(self, idx, paso=1):
         j = self.j
+        if infancia_pertenencias.menor(self):
+            ident = (idx if isinstance(idx, str) else self.orden_armas[idx]
+                     if isinstance(idx, int) and 0 <= idx < len(self.orden_armas) else "")
+            if infancia_pertenencias.bloquear(self, "armas", ident):
+                return
         if self.mision and self.mision["def"].get("solo_punos") and idx != "punos" and not self.truco_gimnasio():
             self.app.son("error")                                # en el ring y en la jaula, solo los puños: ni katana ni nada
             self.decir(tr("En un combate del gimnasio solo valen los puños."), True)
@@ -173,7 +179,6 @@ class Combate:
 
     def tecla_enfundar_txt(self):
         """La tecla que guarda y saca el arma: el 0, o la que hayas puesto en su lugar."""
-        import pygame
         k = teclado._mapa(self.cfg).get(pygame.K_0, pygame.K_0) if self.cfg["teclas"] else pygame.K_0
         return teclado.nombre(k)
 
@@ -203,6 +208,8 @@ class Combate:
         return int(n * 1.5) if self.j.armas.get(ident, {}).get("ampliado") and a.get("tipo") == "fuego" else n
 
     def recargar(self):
+        if infancia_pertenencias.bloquear(self, "armas", self.j.arma):
+            return
         j = self.j
         a = self.arma()
         if a["tipo"] not in ("fuego", "explosivo"):

@@ -5,7 +5,7 @@ from .i18n import tr
 import random
 from . import mundo as M
 from .combate import ayuda_arma, ficha_corta
-from .menus import Menu, Opcion
+from .menus import Menu, Opcion, ampliar_menu
 from .suenos import regalado_a
 from . import sistemas
 from . import rehabilitacion, combate_interiores
@@ -22,7 +22,7 @@ from . import combustible as C
 from . import realismo as R
 from . import talleres
 from . import menus_taller
-from . import ciclo_vida, familia_cuidados
+from . import ciclo_vida, familia_cuidados, menus_cuidados_mayores
 from . import movilidad_personal
 from . import encuentros
 from . import trucos_justicia
@@ -84,9 +84,9 @@ def _ampliar_edificio(p, l, menu):
     rehabilitacion.opciones_lugar(p, l, menu)
     combate_interiores.con_menu(p, l, menu)
     ciclo_vida.opciones_lugar(p, l, menu)
+    ampliar_menu(menu, "cuidados_mayores", lambda: menus_cuidados_mayores.opciones_lugar(p, l, menu))
     if not getattr(menu, "_familia_cuidados_anadido", False):
         menu._familia_cuidados_anadido = True
-        from .menus import ampliar_menu
         ampliar_menu(menu, "familia_cuidados", lambda: familia_cuidados.opciones_lugar(p, l))
 
 
@@ -202,8 +202,11 @@ def lugar(p, l, *, ampliar_sin_menu=False):
             m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
             _ampliar_edificio(p, l, m)
             return
-        app.decir(f"{l.nombre}. {l.desc}", True)
-        return
+        if not en_coche and menus_cuidados_mayores.es_suyo(p, l):
+            f = menus_cuidados_mayores.menu_lugar
+        else:
+            app.decir(f"{l.nombre}. {l.desc}", True)
+            return
     if p.acompanante and l.tipo in ("casa", "casa_pareja"):  # llegar juntos a casa: antes de que te reciba nadie (issue 29)
         sistemas.visita_con_acompanante(p, l)
     if not en_coche and l.tipo not in ("salida", "muelle", "embarcadero", "estacion", "pesca", "tesoro", "helipuerto", "carrera", "taxi", "tranvia", "tren", "aeropuerto", "escondite"):

@@ -14,6 +14,8 @@ from . import equipo_especial
 from . import agua_libre
 from . import vuelo
 from . import hiperimpulso
+from . import infancia_pertenencias as IP
+from .estado_infancia import activa as infancia_activa
 
 CHEAT = "vuelo_personal"
 JETPACK = "jetpack"
@@ -129,7 +131,7 @@ def cargar(p, data, *, original_jugador=None):
             mismo_punto = restaurar_punto
     except (TypeError, ValueError, OverflowError):
         mismo_punto = False
-    if (not _local(p) or modo not in ("jetpack", "libre") or data.get("mapa") != p.mundo.id
+    if (infancia_activa(p) or IP.menor(p) or not _local(p) or modo not in ("jetpack", "libre") or data.get("mapa") != p.mundo.id
             or not mismo_punto or p.j.veh or p.j.salud <= 0 or p.caida or _interior(p)):
         return
     if modo == "jetpack" and not p.j.objetos.get(JETPACK, 0) and data.get("fase") != FREEFALL:
@@ -162,6 +164,8 @@ def requiere_aterrizar(p):
 
 
 def despegar(p, modo="jetpack"):
+    if IP.bloquear(p) or IP.bloquear(p, "objetos", JETPACK):
+        return False
     s = _estado(p)
     if not _local(p):
         return _aviso(p, tr("Personal flight is available only in a local game."))
@@ -245,6 +249,8 @@ def descender(p):
 
 def paracaidas(p):
     """Use one owned parachute through the native fall and opening methods."""
+    if IP.bloquear(p) or IP.bloquear(p, "equipo", "paracaidas"):
+        return False
     if (not activo(p) or _estado(p)["fase"] != FREEFALL or p.transicion
             or not _local(p) or getattr(p.app, "partida", p) is not p):
         return False
@@ -473,6 +479,8 @@ def comprar(p):
 
 
 def repostar(p, tienda=False):
+    if IP.bloquear(p) or IP.bloquear(p, "objetos", JETPACK) or (not tienda and IP.bloquear(p, "objetos", "bidon")):
+        return False
     if not _local(p) or p.j.salud <= 0 or activo(p) or not p.j.objetos.get(JETPACK, 0):
         return False
     s = _estado(p)
@@ -534,7 +542,8 @@ def opciones_tienda(p):
 
 
 def puede_viajar(p):
-    return bool(_local(p) and not p.j.veh and p.j.salud > 0 and not p.caida and not _interior(p)
+    return bool(not infancia_activa(p) and not IP.menor(p)
+                and _local(p) and not p.j.veh and p.j.salud > 0 and not p.caida and not _interior(p)
                 and not p.transicion and not (activo(p) and _estado(p)["fase"] == FREEFALL))
 
 

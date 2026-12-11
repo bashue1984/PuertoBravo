@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Updater storage and recovery</title></head>
+<body>
+<h1>Updater storage and recovery</h1>
+<p>Main program downloads are prepared in <code>data/actualizacion/juego</code>. Component downloads, restart journals, conflict proposals and saved music copies stay in their own sibling directories. Completing or cancelling a main update removes only its marked preparation directory.</p>
+<p>An unrelated or incomplete main preparation is preserved and reported instead of overwritten. A previously verified preparation from the same running session remains reusable at the older directory location. On the first successful start after an older installer, its recognized verifier, configuration, binding and matching mod receipt are copied to <code>data/recuperacion_actualizaciones/legado-...</code>, checked, then removed from the shared staging root. Unknown files, changed metadata and a pending extraction are retained. This does not adopt an unverified update from another session.</p>
+<p>Free-space checks account for the destination volume's allocation unit, including many small files. The downloaded ZIP is checked before extraction, and backup/copy requirements are checked before closing the game. If the volume information cannot be read, the update reports the problem instead of treating an unknown result as enough space. Space can still change during installation, and filesystem metadata or external processes can consume more; recovery remains necessary.</p>
+<p>Background reuse, normal close/install/reopen, signed component sources and separate automatic-install choices continue unchanged. Music and radio remain controlled by this edition's existing folder policies. No maintainer action on a player's local installation is required or performed by this repository change.</p>
+<p><a href="manual_en.html">Return to the English manual</a></p>
+</body>
+</html>

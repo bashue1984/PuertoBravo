@@ -1,5 +1,5 @@
-# Quick checks for the official and community development branches. Full gameplay and release validation are separate.
-name: Community quick checks
+# Independent source gates; candidate packaging waits for every gate to pass.
+name: Community validation
 
 on:
   pull_request:
@@ -11,15 +11,19 @@ permissions:
   contents: read
 
 jobs:
-  pruebas:
+  architecture:
+    name: Architecture and lint
     runs-on: windows-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
     env:
       PUERTOBRAVO_IDIOMA: es
       PUERTOBRAVO_SIN_PAUSA: "1"
       SDL_VIDEODRIVER: dummy
       SDL_AUDIODRIVER: dummy
       PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,20 +38,276 @@ jobs:
             requirements.txt
             requirements-dev.txt
 
-      - name: Dependencias
-        run: python -m pip install -r requirements-dev.txt
+      - name: Prepare evidence folder
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path gate-evidence | Out-Null
 
-      - name: Errores de sintaxis y nombres sin definir (ruff)
-        run: python -m ruff check --select E9,F63,F7,F82 .
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements-dev.txt 2>&1 | Tee-Object -FilePath gate-evidence/dependencies.log
+          exit $LASTEXITCODE
 
-      - name: La norma de arquitectura
-        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Check syntax and undefined names
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 . 2>&1 | Tee-Object -FilePath gate-evidence/ruff.log
+          exit $LASTEXITCODE
 
-      - name: Childhood and existing life-system gameplay checks
-        run: python herramientas/probar_rapido.py pruebas/test_infancia_integracion.py pruebas/test_menus_contexto.py pruebas/test_ciclo_vida.py pruebas/test_familia_cuidados.py pruebas/test_personajes_propios_menu.py pruebas/test_reloj_subsistemas.py pruebas/test_combate_sin_armas.py -n 4
+      - name: Verify architecture contracts
+        shell: pwsh
+        run: |
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --junitxml=gate-evidence/architecture.xml 2>&1 | Tee-Object -FilePath gate-evidence/architecture.log
+          exit $LASTEXITCODE
 
-      - name: Verify childhood and kick regressions are detected
-        run: python herramientas/comprobar_regresion_infancia.py
+      - name: Preserve source-check evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: source-architecture-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            gate-evidence/
+            pruebas/duraciones.json
+          if-no-files-found: ignore
+          retention-days: 5
 
-      - name: Las pruebas que no abren el juego
-        run: python herramientas/probar_rapido.py -n 4 -- -m "unit and not red and not slow"
+  unit:
+    needs: architecture
+    name: Unit tests and negative controls
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Prepare evidence folder
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path gate-evidence | Out-Null
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements-dev.txt 2>&1 | Tee-Object -FilePath gate-evidence/dependencies.log
+          exit $LASTEXITCODE
+
+      - name: Verify combat and storage regressions are detected
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_regresion_infancia.py 2>&1 | Tee-Object -FilePath gate-evidence/negative-controls.log
+          exit $LASTEXITCODE
+
+      - name: Run unit cases outside the architecture gate
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py -n 4 -- -m "unit and not red and not slow" --deselect=pruebas/test_arquitectura.py --deselect=pruebas/test_orden_de_partida.py --deselect=pruebas/test_importaciones.py --deselect=pruebas/test_formato.py --deselect=pruebas/test_versiones_en_un_sitio.py 2>&1 | Tee-Object -FilePath gate-evidence/unit.log
+          exit $LASTEXITCODE
+
+      - name: Preserve source-check evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: source-unit-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            gate-evidence/
+            pruebas/duraciones.json
+          if-no-files-found: ignore
+          retention-days: 5
+
+  gameplay:
+    needs: architecture
+    name: Focused gameplay checks
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Prepare evidence folder
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path gate-evidence | Out-Null
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements-dev.txt 2>&1 | Tee-Object -FilePath gate-evidence/dependencies.log
+          exit $LASTEXITCODE
+
+      - name: Verify childhood and life-system gameplay
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_infancia_integracion.py pruebas/test_menus_contexto.py pruebas/test_ciclo_vida.py pruebas/test_familia_cuidados.py pruebas/test_personajes_propios_menu.py pruebas/test_reloj_subsistemas.py pruebas/test_combate_sin_armas.py pruebas/test_cuidados_mayores.py pruebas/test_infancia_pertenencias_integracion.py -n 4 -- -m "not unit or slow" 2>&1 | Tee-Object -FilePath gate-evidence/gameplay.log
+          exit $LASTEXITCODE
+
+      - name: Preserve source-check evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: source-gameplay-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            gate-evidence/
+            pruebas/duraciones.json
+          if-no-files-found: ignore
+          retention-days: 5
+
+  updater:
+    needs: architecture
+    name: Focused updater checks
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Prepare evidence folder
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path gate-evidence | Out-Null
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements-dev.txt 2>&1 | Tee-Object -FilePath gate-evidence/dependencies.log
+          exit $LASTEXITCODE
+
+      - name: Verify updates, recovery, components and music choices
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_actualizacion_carpetas.py pruebas/test_espacio_actualizacion.py pruebas/test_actualizacion_fondo.py pruebas/test_185_actualizacion_preparada.py pruebas/test_actualizador.py pruebas/test_cheats_instalador.py pruebas/test_171_actualizar_servidor.py pruebas/test_componentes_automaticos.py pruebas/test_cheats_componentes_origen.py pruebas/test_cheats_componentes_reinicio.py pruebas/test_185_musica_al_actualizar.py pruebas/test_musica_componentes.py -n 4 -- -m "not unit or red or slow" 2>&1 | Tee-Object -FilePath gate-evidence/updater.log
+          exit $LASTEXITCODE
+
+      - name: Preserve source-check evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: source-updater-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            gate-evidence/
+            pruebas/duraciones.json
+          if-no-files-found: ignore
+          retention-days: 5
+
+  candidate:
+    name: Compile and verify a candidate artifact
+    needs: [architecture, unit, gameplay, updater]
+    if: >-
+      github.event_name == 'push' &&
+      startsWith(github.ref, 'refs/heads/community/') &&
+      startsWith(github.event.head_commit.message, '[candidate]')
+    runs-on: windows-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          lfs: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Prepare the native build environment
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify the seed and prepare edition and translations
+        run: .venv\Scripts\python.exe herramientas/candidato_ci.py prepare
+
+      - name: Compile the native candidate
+        run: .venv\Scripts\python.exe herramientas/candidato_ci.py build
+
+      - name: Check frozen voice and compiled gameplay
+        run: .venv\Scripts\python.exe herramientas/candidato_ci.py smoke
+
+      - name: Verify and package the clean candidate
+        run: .venv\Scripts\python.exe herramientas/candidato_ci.py package
+
+      - name: Upload the candidate only to Actions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: candidate-output/PuertoBravo-candidate-${{ github.sha }}.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 5
+
+      - name: Preserve build and smoke evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: candidate-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: candidate-evidence/
+          if-no-files-found: ignore
+          retention-days: 5

@@ -5,7 +5,7 @@
       "nombre": "Madre",
       "genero": "m",
       "rol": "progenitor",
-      "edad": 28,
+      "edad": 18,
       "dinero": 120,
       "objetos": [
         "reloj"
@@ -16,7 +16,7 @@
       "nombre": "Padre",
       "genero": "h",
       "rol": "progenitor",
-      "edad": 30,
+      "edad": 18,
       "dinero": 80,
       "objetos": [
         "libro_firmado"
@@ -27,7 +27,7 @@
       "nombre": "Tutora de la familia",
       "genero": "m",
       "rol": "tutor",
-      "edad": 56,
+      "edad": 18,
       "dinero": 60,
       "objetos": [
         "gafas_vista"

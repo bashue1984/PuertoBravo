@@ -8,7 +8,7 @@ import time
 
 import pygame
 
-from . import genero, gente, registro, navegacion_partida
+from . import genero, gente, registro, navegacion_partida, salud_inventario
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
@@ -802,7 +802,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if isinstance(jug, dict):              # guardada en otro idioma: lo que se guarda por nombre, al de ahora
             # El grafo ferroviario contiene etiquetas de tipos y claves del motor,
             # no frases: traducir «set» a «juego» rompe sus conjuntos y referencias.
-            d["jugador"] = i18n.al_idioma_de_ahora(jug, respetar=("nombre", "apellido", "dicho", "semilla", "invitacion", "ultimo_plan_propuesto", "contacto", "banda_paga", "ferro_servicio", "guerra", "cuerpo_npc", "pensiones", "carreras_pension", "sucesion_laboral", "ciclo_vida", "herencia_personaje", "equipo_especial", "denuncias", "disciplina_npc", "conversiones_objetivo", "infancia_datos"))
+            d["jugador"] = i18n.al_idioma_de_ahora(jug, respetar=("nombre", "apellido", "dicho", "semilla", "invitacion", "ultimo_plan_propuesto", "contacto", "banda_paga", "ferro_servicio", "guerra", "cuerpo_npc", "pensiones", "carreras_pension", "sucesion_laboral", "ciclo_vida", "herencia_personaje", "equipo_especial", "denuncias", "disciplina_npc", "conversiones_objetivo", "infancia_datos", "cuidados_mayores_datos"))
         self.j.rehabilitaciones = {}
         self.j.ciclo_vida = {}
         self.j.herencia_personaje = {}
@@ -1436,7 +1436,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.agua_canal = self.son("bajo_agua", bucle=True, vol=0.6, cat="ambiente")
             if sin_limite:
                 self.decir(tr("Te sumerges con aire infinito. Con la X vuelves a subir."), True)
-            elif self.j.equipo_buceo:                            # con el equipo de buceo con propulsor (pecios.py)
+            elif self.con_propulsor():                           # solo el equipo disponible (pecios.py)
                 from . import pecios
                 self.decir(tr("Te sumerges con las botellas y el propulsor. Tienes aire para unos {s} segundos, y el sonar te lleva a los pecios. Con la X vuelves a subir.").format(s=pecios.AJ.entero("aire_segundos")), True)
             else:
@@ -2181,27 +2181,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         return min(cerca, key=lambda a: a.dist(x, y)) if cerca else None
 
     def usar_botiquin(self):
-        j = self.j
-        lleno = j.salud > j.salud_max - 1                              # a menos de un punto se dice «100»: no se gasta para nada
-        herido = self.aliado_herido_cerca() if lleno else None
-        if j.objetos.get("botiquin", 0) <= 0:
-            self.app.son("error")
-            self.decir(tr("No te quedan botiquines."), True)
-        elif herido is not None:
-            j.objetos["botiquin"] -= 1
-            from .biblioteca import extra_botiquin               # con primeros auxilios, el botiquín cura más (biblioteca.py)
-            herido.salud = min(self.salud_max_aliado(herido), herido.salud + 50 + extra_botiquin(self))
-            self.son("curar", cat="interfaz")
-            self.decir(tr('Curas a {nombre} con un botiquín. {salud} Te quedan {botiquin}.').format(nombre=herido.nombre, salud=self.salud_aliado_txt(herido), botiquin=j.objetos['botiquin']), True)
-        elif lleno:
-            self.app.son("error")
-            self.decir(tr("Tu salud ya está al máximo: guardas el botiquín."), True)
-        else:
-            j.objetos["botiquin"] -= 1
-            from .biblioteca import extra_botiquin
-            j.salud = min(j.salud_max, j.salud + 50 + extra_botiquin(self))
-            self.son("curar", cat="interfaz")
-            self.decir(tr('Usas un botiquín. Salud {int}. Te quedan {botiquin}.').format(int=(int(j.salud)), botiquin=(j.objetos['botiquin'])) + self.vc_botiquin(), True)
+        return salud_inventario.usar_botiquin(self)
 
     def teletransportar(self, x, y):
         j = self.j

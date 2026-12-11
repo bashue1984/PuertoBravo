@@ -57,6 +57,9 @@
     "Pausar el avance": "Pause the time advance",
     "Pausa o reanuda la misma rutina sin repetir el tiempo ya vivido.": "Pause or resume the same routine without repeating elapsed time.",
     "Las actividades escolares están disponibles de lunes a viernes. Los cuidados y los deberes siguen disponibles.": "School activities are available Monday to Friday. Care and homework remain available.",
-    "La actividad no terminó. No recibes recompensas por completarla.": "The activity did not finish. You receive no completion rewards."
+    "La actividad no terminó. No recibes recompensas por completarla.": "The activity did not finish. You receive no completion rewards.",
+    "Vuelve al menú principal sin guardar los cambios de esta partida.": "Return to the main menu without saving this game's changes.",
+    "Tus pertenencias (I)": "Your belongings (I)",
+    "Consulta lo que es tuyo y lo que guarda tu tutor. Los objetos para adultos se anuncian como bloqueados hasta los 18 años.": "Review your belongings and what your guardian is holding. Adult items are announced as locked until age 18."
   }
 }

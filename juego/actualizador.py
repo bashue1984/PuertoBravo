@@ -9,8 +9,7 @@ Cómo funciona:
    la fuente solo decide de dónde se descarga, no en quién se confía. Sin firma válida no se actualiza.
 3. Si la versión es más nueva que la instalada, se descarga el ZIP, se comprueban su tamaño y su SHA-256
    (que también van firmados), y se extrae en una carpeta aparte, rechazando rutas peligrosas.
-4. Antes de cerrar, el juego comprueba lo que suele estropear una instalación: que hay sitio en el disco (lo que
-   hace falta de verdad, calculado), que se puede escribir en su carpeta y que no está abierto el editor de mods.
+4. Antes de cerrar, el juego comprueba lo que suele estropear una instalación: que hay sitio en el disco (una estimación por archivo y unidad de asignación), que se puede escribir en su carpeta y que no está abierto el editor de mods.
    Si algo no está bien, lo dice y no se cierra.
 5. Si hay un servidor en línea abierto (el de consola o el panel), no hace falta cerrarlo a mano: el juego lo dice,
    pide permiso, apunta qué había abierto y con qué argumentos, y le deja al servidor la orden de pararse «para
@@ -41,6 +40,8 @@ import urllib.request
 import zipfile
 
 from . import VERSION, ed25519, rutas
+from . import actualizacion_carpetas as AC
+from . import espacio_actualizacion as EA
 from . import registro
 from . import edicion_comunidad as E
 from . import gestor_mods
@@ -435,6 +436,30 @@ def carpeta_trabajo():
     return os.path.join(rutas.DATA, "actualizacion")
 
 
+def carpeta_preparacion():
+    """El instalador principal no comparte su área con los componentes."""
+    return AC.carpeta(carpeta_trabajo())
+
+
+def comprobar_preparacion():
+    try:
+        AC.comprobar(carpeta_trabajo())
+    except ValueError as e:
+        raise ErrorActualizacion(tr("Hay una preparación anterior en la carpeta de actualización. No se sobrescribe ni se borra. ") + A_MANO) from e
+    except OSError as e:
+        raise error_de_disco(e, tr("preparar la actualización")) from e
+
+
+def preparar_preparacion():
+    comprobar_preparacion()
+    try:
+        return AC.preparar(carpeta_trabajo(), carpeta_programa())
+    except ValueError as e:
+        raise ErrorActualizacion(tr("Hay una preparación anterior en la carpeta de actualización. No se sobrescribe ni se borra. ") + A_MANO) from e
+    except OSError as e:
+        raise error_de_disco(e, tr("preparar la actualización")) from e
+
+
 def sha256_de(ruta):
     h = hashlib.sha256()
     with open(ruta, "rb") as f:
@@ -538,6 +563,16 @@ def _quitar(ruta):
 
 def extraer(ruta_zip, carpeta):
     """Extrae el ZIP en una carpeta vacía, rechazando cualquier ruta que intente salirse de ella."""
+    try:
+        with zipfile.ZipFile(ruta_zip) as paquete:
+            miembros = paquete.infolist()
+            if len(miembros) > MAX_MIEMBROS or sum(m.file_size for m in miembros) > MAX_EXPANDIDO:
+                raise ErrorFirma(tr("El paquete de la versión es demasiado grande."))
+        EA.comprobar_extraccion(ruta_zip, carpeta, MARGEN_DISCO)
+    except zipfile.BadZipFile:
+        raise ErrorFirma(tr("El paquete de la versión está dañado.")) from None
+    except OSError as e:
+        raise ErrorDisco(str(e.strerror or e)) from e
     if os.path.isdir(carpeta):
         shutil.rmtree(carpeta, ignore_errors=True)
     try:
@@ -1183,51 +1218,61 @@ def _tamano_archivos(carpeta, nombres=None):
     return total
 
 
-def tamano_copia(programa, nueva=None):
+def tamano_copia(programa, nueva=None, unidad=None):
     """Lo que ocupará la copia de seguridad que hace el instalador: el programa sin data, más los datos, los mods y los
     manuales. Con la versión nueva ya extraída se cuenta justo lo que se va a guardar (plan_copia); antes de descargarla,
     el programa entero, y de la carpeta servidor solo sus archivos sueltos: los datos de un servidor nunca van en la copia."""
-    de_data = sum(tamano(os.path.join(programa, "data", s)) for s in ("datos", "mods", "docs"))
+    contar = tamano if unidad is None else lambda ruta, excluir=(): EA.tamano(ruta, unidad, excluir)
+    sueltos = _tamano_archivos if unidad is None else lambda ruta, nombres=None: EA.archivos(ruta, nombres, unidad)
+    de_data = sum(contar(os.path.join(programa, "data", s)) for s in ("datos", "mods", "docs"))
     if E.activa():
-        de_data += tamano(os.path.join(programa, "data", "source"))
-        de_data += tamano(os.path.join(programa, "data", "idiomas"))
-        de_data += _tamano_archivos(os.path.join(programa, "data"), [E.MARCADOR])
+        de_data += contar(os.path.join(programa, "data", "source"))
+        de_data += contar(os.path.join(programa, "data", "idiomas"))
+        de_data += sueltos(os.path.join(programa, "data"), [E.MARCADOR])
     if nueva is None:
-        return tamano(programa, excluir=("data", CARPETA_SERVIDOR)) + _tamano_archivos(os.path.join(programa, CARPETA_SERVIDOR)) + de_data
-    return de_data + sum(tamano(os.path.join(programa, sub)) if archivos is None else _tamano_archivos(os.path.join(programa, sub), archivos)
+        return contar(programa, excluir=("data", CARPETA_SERVIDOR)) + sueltos(os.path.join(programa, CARPETA_SERVIDOR)) + de_data
+    return de_data + sum(contar(os.path.join(programa, sub)) if archivos is None else sueltos(os.path.join(programa, sub), archivos)
                          for sub, archivos in plan_copia(nueva))
 
 
 def espacio_para_instalar(nueva, programa=None):
-    """Los bytes libres que hacen falta para instalar una versión ya extraída: la copia de seguridad de la anterior, lo que
-    crece el juego al ponerle la nueva (archivo a archivo) y un margen para el archivo más grande mientras se escribe."""
+    """Reserva asignación por archivo, copia de recuperación y margen; no una garantía."""
     programa = programa or carpeta_programa()
-    crece, mayor = 0, 0
-    raiz = os.path.abspath(nueva)
-    for base, dirs, archivos in os.walk(raiz):
-        dirs[:] = [d for d in dirs if d not in INTOCABLES]
-        for n in archivos:
-            origen = os.path.join(base, n)
-            try:
-                nuevo = os.path.getsize(origen)
-            except OSError:
-                continue
-            try:
-                viejo = os.path.getsize(os.path.join(programa, os.path.relpath(origen, raiz)))
-            except OSError:
-                viejo = 0
-            crece += max(0, nuevo - viejo)
-            mayor = max(mayor, nuevo)
-    return tamano_copia(programa, nueva) + crece + mayor + MARGEN_DISCO
+    try:
+        unidad = EA.unidad(programa)
+        crece, mayor = 0, 0
+        raiz = os.path.abspath(nueva)
+        def fallo(error):
+            raise error
+        for base, dirs, archivos in os.walk(raiz, onerror=fallo):
+            dirs[:] = [d for d in dirs if d not in INTOCABLES]
+            destino = os.path.join(programa, os.path.relpath(base, raiz))
+            if not os.path.isdir(destino):
+                crece += unidad
+            for n in archivos:
+                origen = os.path.join(base, n)
+                nuevo = EA.asignado(os.path.getsize(origen), unidad)
+                anterior = os.path.join(destino, n)
+                viejo = EA.asignado(os.path.getsize(anterior), unidad) if os.path.isfile(anterior) else 0
+                crece += max(0, nuevo - viejo)
+                mayor = max(mayor, nuevo)
+        return tamano_copia(programa, nueva, unidad) + crece + mayor + MARGEN_DISCO
+    except OSError as e:
+        raise ErrorDisco(str(e.strerror or e)) from e
 
 
 def espacio_para_descargar(info, programa=None):
-    """Los bytes libres que hacen falta antes de empezar: el ZIP, la versión nueva extraída (que ocupará más o menos lo que
-    ocupa hoy el programa, y nunca menos que el ZIP) y, cuando el ZIP ya se ha borrado, la copia de seguridad."""
+    """Estimación previa; el inventario del ZIP se vuelve a comprobar antes de extraer."""
     programa = programa or carpeta_programa()
-    instalado = tamano(programa, excluir=INTOCABLES)
-    extraida = max(instalado, int(info.tamano * 1.15))
-    return extraida + max(info.tamano, tamano_copia(programa) + extraida // 10) + MARGEN_DISCO
+    try:
+        unidad = EA.unidad(programa)
+        excluir = INTOCABLES + (("recuperacion_actualizaciones",) if E.activa() else ())
+        instalado = EA.tamano(programa, unidad, excluir=excluir)
+        comprimido = EA.asignado(info.tamano, unidad)
+        extraida = max(instalado, EA.asignado(int(info.tamano * 1.15), unidad))
+        return extraida + max(comprimido, tamano_copia(programa, unidad=unidad) + extraida // 10) + MARGEN_DISCO
+    except OSError as e:
+        raise ErrorDisco(str(e.strerror or e)) from e
 
 
 def espacio_libre(ruta):
@@ -1273,7 +1318,10 @@ def problema_para_descargar(info, programa=None, libre=None, escribible=None):
     programa = programa or carpeta_programa()
     if not (carpeta_escribible(programa) if escribible is None else escribible):
         return SIN_PERMISO + " " + A_MANO
-    return _falta_sitio(espacio_para_descargar(info, programa), programa, libre)
+    try:
+        return _falta_sitio(espacio_para_descargar(info, programa), programa, libre)
+    except ErrorDisco as e:
+        return str(e)
 
 
 def problemas_para_instalar(nueva, programa=None, libre=None, tareas=None, servidores=None, copias=None):
@@ -1302,7 +1350,10 @@ def problemas_para_instalar(nueva, programa=None, libre=None, tareas=None, servi
             lista = abiertos[0] if len(abiertos) == 1 else ", ".join(abiertos[:-1]) + tr(" y ") + abiertos[-1]
             problemas.append(tr('Está abierto {lista}. Windows no deja sustituir un programa en marcha: ciérralo antes de actualizar.').format(lista=(lista))
                              if len(abiertos) == 1 else tr('Están abiertos {lista}. Windows no deja sustituir un programa en marcha: ciérralos antes de actualizar.').format(lista=(lista)))
-    falta = _falta_sitio(espacio_para_instalar(nueva, programa), programa, libre)
+    try:
+        falta = _falta_sitio(espacio_para_instalar(nueva, programa), programa, libre)
+    except ErrorDisco as e:
+        falta = str(e)
     if falta:
         problemas.append(falta)
     mal = datos_en_zona_de_programa(servidores, nueva, programa)
@@ -1568,5 +1619,14 @@ def lanzar_instalador(ruta_bat):
 
 
 def limpiar():
-    """Borra los restos de una actualización ya instalada o abandonada."""
-    shutil.rmtree(carpeta_trabajo(), ignore_errors=True)
+    """Limpia solo la preparación principal propia; conserva componentes y copias."""
+    programa, raiz = carpeta_programa(), carpeta_trabajo()
+    limpio = AC.limpiar(raiz, programa)
+    if ARG_TRAS_ACTUALIZAR in sys.argv and E.activa():
+        try:
+            E.validar(programa)
+            AC.archivar_legado(raiz, programa,
+                               sha256_de(os.path.join(programa, "data", E.MARCADOR)), REGISTRO_MODS)
+        except (OSError, ErrorActualizacion):
+            pass  # Una preparación ambigua se conserva para recuperación manual.
+    return limpio

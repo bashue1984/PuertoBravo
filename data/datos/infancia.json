@@ -16,8 +16,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "descanso",
@@ -35,8 +34,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "juego_familia",
@@ -56,8 +54,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "guarderia",
@@ -75,8 +72,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "preescolar",
@@ -96,8 +92,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "colegio",
@@ -117,8 +112,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "instituto",
@@ -138,8 +132,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "deberes",
@@ -178,8 +171,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "parque",
@@ -200,8 +192,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "recreativos",
@@ -243,8 +234,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "gimnasio",
@@ -332,8 +322,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "abrazo",
@@ -352,8 +341,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "manos",
@@ -373,8 +361,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "nota_clase",
@@ -392,8 +379,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     },
     {
       "id": "salida_amistad",
@@ -413,8 +399,7 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
-      "prueba": false
+      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
     }
   ]
 }

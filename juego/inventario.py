@@ -6,6 +6,8 @@ from . import menus_cocina, recoleccion_cuerpos
 from . import retransmisiones
 from . import menus_trucos, trucos_robo
 from . import menus_joyeria
+from . import infancia_pertenencias as P
+from .menus_pertenencias_infancia import desviar
 
 
 def _objetos(p):
@@ -17,15 +19,20 @@ def _cantidad(p, ident, nombre):
 
 
 def _accion(p, menu, f):
+    jugador = p.j
     def hacer():
-        f()
         m = menu()
+        if p.app.partida is not p or p.j is not jugador or not p.app.pila or p.app.pila[-1] is not m or P.bloquear(p):
+            return
+        f()
         if m in p.app.pila:
             m.refrescar(False)
     return hacer
 
 
 def salud(p):
+    if desviar(p):
+        return
     def opciones():
         return [Opcion(lambda: _cantidad(p, "botiquin", tr("Botiquines")), _accion(p, lambda: m, p.usar_botiquin), callado=True,
                        ayuda=tr("Intro usa un botiquín con las mismas reglas que Z: te cura, o ayuda a un aliado herido cercano si tú estás bien. No se gasta si nadie lo necesita.")),
@@ -36,10 +43,14 @@ def salud(p):
 
 
 def comida(p):
+    if desviar(p):
+        return
     p.app.abrir(Menu(p.app, tr("Comida y bebida"), lambda: menus_cocina.opciones_movil(p)+recoleccion_cuerpos.opcion_comida(p)))
 
 
 def herramientas(p):
+    if desviar(p):
+        return
     catalogo = _objetos(p)
 
     def opciones():
@@ -94,6 +105,8 @@ def herramientas(p):
 
 
 def multimedia(p):
+    if desviar(p):
+        return
 
     def opciones():
         lista = retransmisiones.opciones_inventario(p)
@@ -106,6 +119,8 @@ def multimedia(p):
 
 
 def tienda(p):
+    if desviar(p):
+        return
     if not trucos_robo.local(p):
         p.app.son("error")
         p.decir(tr("La tienda de campaña solo se puede usar en una partida local."), True)
@@ -114,6 +129,8 @@ def tienda(p):
 
 
 def abrir(p):
+    if desviar(p):
+        return
     from . import menus_juego, mochila, retransmisiones
     # Solo la opción explícita de directos puede entregar su televisor; este menú no activa trucos.
     retransmisiones.asegurar_televisor(p)

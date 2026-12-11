@@ -1,0 +1,36 @@
+{
+  "infancia_pertenencias": [
+    {
+      "categoria": "objetos",
+      "objeto": "ganzua"
+    },
+    {
+      "categoria": "objetos",
+      "objeto": "jetpack"
+    },
+    {
+      "categoria": "objetos",
+      "objeto": "hiperimpulsor"
+    },
+    {
+      "categoria": "objetos",
+      "objeto": "bidon"
+    },
+    {
+      "categoria": "objetos",
+      "objeto": "escaner"
+    },
+    {
+      "categoria": "objetos",
+      "objeto": "organos_recolectados"
+    },
+    {
+      "categoria": "objetos",
+      "objeto": "carne_recolectada"
+    },
+    {
+      "categoria": "mochila",
+      "objeto": "mechero"
+    }
+  ]
+}

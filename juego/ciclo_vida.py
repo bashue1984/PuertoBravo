@@ -252,7 +252,7 @@ def _edad_dia(p, c, dias, jugador=False):
         return
     edad_actual = max(0, _num(c.get("edad_dias")))
     c["edad_dias"] = edad_actual + delta
-    if jugador and _infancia_activa(p):
+    if jugador and _infancia_activa(p) and p.j.infancia.datos.get("fase") == "infancia":
         c["edad_dias"] = max(edad_actual, min(18 * ANIO, c["edad_dias"]))
     if c["edad_dias"] >= _num(c.get("limite_dias"), 90 * ANIO):
         _terminal(c, "vejez")

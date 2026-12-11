@@ -22,6 +22,7 @@
     "Objetos que lleva": "Possessions carried",
     "Identificadores del catálogo de objetos de valor, uno por línea.": "Valuable-item catalog identifiers, one per line.",
     "Infancia: familia": "Childhood: family",
-    "Tutora de la familia": "Family guardian"
+    "Tutora de la familia": "Family guardian",
+    "Encarna, tu tía: {edad} años (personaje de la historia).": "Encarna, your aunt: age {edad} (story character)."
   }
 }

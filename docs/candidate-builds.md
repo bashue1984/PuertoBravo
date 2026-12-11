@@ -1,0 +1,22 @@
+# GitHub candidate builds
+
+A push to a community branch whose commit message starts with `[candidate]` runs the candidate job **after** the ordinary source checks pass. Other pushes, pull requests and manual quick-check runs do not compile a candidate.
+
+The job checks out its exact `GITHUB_SHA`. It has read-only repository permission and never creates a release, changes a tag, writes an update manifest or reads a signing key. The version remains the one in the reviewed source; the artifact name identifies the full source commit.
+
+The workflow runs four stages of `herramientas/candidato_ci.py`:
+
+1. `prepare` checks Python and the documented third-party binary hashes. It verifies the pinned community 1.8.5.1 archive and copies only its unique Phonon model into checkout. It generates the community identity marker from the source constants and a temporary native translation lot from the existing English fragments and bilingual data fields. The normal strict translation validator must pass.
+2. `build` runs `compilar.bat`, captures its log, verifies the native updater compiler receipt and checks the edition marker and model hash.
+3. `smoke` runs the frozen executable's voice probe and the isolated compiled-library gameplay probe in a disposable copy. The latter verifies module provenance, childhood challenges and save/load, normal adult entry, inventory kick selection and saved style. It cannot import source test fixtures or fill missing dependencies from the development environment.
+4. `package` repeats the clean-package check, records runtime file hashes and verifies the resulting ZIP. The distributable directory is never used for gameplay tests.
+
+Only Actions artifacts are uploaded, with five-day retention: a candidate ZIP after successful verification and a separate evidence artifact containing stage logs and receipts. The candidate ZIP contains the clean `PuertoBravo` folder and its build evidence. Its actual size and SHA-256 appear in the job summary. No release or automatic-update channel is changed.
+
+The native voice probe tests the actual executable bootstrap; the gameplay probe tests the compiled libraries. These are automated checks, not physical player testing.
+
+The large seed archive is downloaded only on the ephemeral runner, then deleted after its size and SHA-256 have been verified and the single model copied. Existing code, executables, DLLs, saves, settings and edition markers are never imported from that archive. The model, compiler output and temporary smoke copy do not leave the runner except as part of the validated candidate artifact.
+
+When replacing or removing the seed release, first update `SEED_URL`, `SEED_SIZE` and `SEED_SHA256` to an independently verified asset from our newer release. The job deliberately fails if the pinned archive is unavailable or differs. Do not weaken the pin or substitute assets from the author's build.
+
+A future stable release needs the established community signing credential and a separate publication step. This candidate workflow does neither.

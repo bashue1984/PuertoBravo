@@ -519,3 +519,130 @@ def test_la_actividad_no_premia_si_la_partida_se_cierra_durante_el_reloj(monkeyp
     assert not resultado["ok"] and resultado["motivo"] == "interrumpida"
     assert resultado["minutos"] == 60 and p.reloj == 600
     assert s.datos == antes and p.j.hab["resistencia"] == 0
+
+
+@pytest.mark.parametrize("solicitados,transcurridos,muerto", [(59, 59, False), (60, 60, True), (120, 60, True)])
+def test_el_envejecimiento_instantaneo_completa_solo_la_agonia_solicitada(
+        monkeypatch, solicitados, transcurridos, muerto):
+    p, s, activos, npc, _ = _base(monkeypatch)
+    s.iniciar()
+    activos.add("envejecimiento_instantaneo")
+    assert s.avanzar(solicitados)
+    assert p.reloj == 540 + transcurridos
+    assert bool(C.cuerpo(p)["muerto"]) is muerto
+    assert bool(npc["muerto"]) is muerto
+    assert C.cuerpo(p)["agonia"]["rapida"]
+    assert C.cuerpo(p)["agonia"]["restante"] == 60 - transcurridos
+    if muerto:
+        assert C.cuerpo(p)["causa_muerte"] == "vejez"
+        assert C.estado(p)["muerte_pendiente"]
+    assert s.datos["fase"] == "transicion"
+
+
+def test_apagar_el_envejecimiento_instantaneo_no_fuerza_la_agonia_al_cruzar_de_etapa(monkeypatch):
+    p, s, activos, _, _ = _base(monkeypatch)
+    s.iniciar()
+    activos.add("envejecimiento_instantaneo")
+    def actualizar(sistema):
+        if C.cuerpo(p).get("agonia", {}).get("rapida"):
+            activos.discard("envejecimiento_instantaneo")
+    monkeypatch.setattr(I.F, "actualizar", actualizar)
+    assert s.avanzar(60)
+    assert p.reloj == 595 and not C.cuerpo(p)["muerto"]
+    assert C.cuerpo(p)["agonia"]["restante"] == C.AGONIA_MINUTOS
+    assert s.datos["fase"] == "transicion"
+
+
+def test_el_envejecimiento_instantaneo_no_mata_ni_crece_al_nino_inmortal(monkeypatch):
+    p, s, activos, npc, _ = _base(monkeypatch, inmortal=True)
+    s.iniciar()
+    activos.add("envejecimiento_instantaneo")
+    assert s.avanzar(60)
+    assert p.reloj == 600 and s.edad == 0
+    assert not C.cuerpo(p)["muerto"] and "agonia" not in C.cuerpo(p)
+    assert s.datos["fase"] == "infancia" and npc["muerto"]
+
+
+def test_una_hora_ordinaria_se_detiene_al_llegar_a_la_mayoria_de_edad(monkeypatch):
+    p, s, _, npc, _ = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO - 1
+    p.reloj = 1430
+    assert s.avanzar(60)
+    assert p.dia == 2 and p.reloj == 0
+    assert s.edad == 18 and s.datos["fase"] == "transicion"
+    assert npc["edad_dias"] == 30 * C.ANIO + 1
+    assert not C.cuerpo(p)["muerto"]
+
+
+@pytest.mark.parametrize("velocidad,edad_final", [(.1, 18.3), (1, 21), (12, 54)])
+def test_la_condena_respeta_la_velocidad_de_edad_del_calendario(monkeypatch, velocidad, edad_final):
+    p, s, _, npc, llamadas = _base(monkeypatch, velocidad=velocidad)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    assert s.terminar()
+    assert p.dia == 1096 and p.reloj == 540
+    assert s.edad == pytest.approx(edad_final)
+    assert npc["edad_dias"] / C.ANIO == pytest.approx(30 + 3 * velocidad)
+    assert s.datos["fase"] == "adulta" and llamadas["intro"] == 1
+    assert C.cuerpo(p)["marca"] == C.estado(p)["tiempo_edad"]
+
+
+@pytest.mark.parametrize("inmortalidades,edades", [
+    ((True, False, True), (18, 30, 30)),
+    ((False, True, False), (30, 30, 42)),
+])
+def test_cambiar_la_inmortalidad_durante_la_condena_no_recalcula_ni_rejuvenece(
+        monkeypatch, inmortalidades, edades):
+    p, s, activos, npc, llamadas = _base(monkeypatch, velocidad=12)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    assert s.programar_condena()
+    for inmortal, edad in zip(inmortalidades, edades):
+        if inmortal:
+            activos.add("inmortal")
+        else:
+            activos.discard("inmortal")
+        for _ in range(365):
+            assert s.paso_avance()
+        assert s.edad == pytest.approx(edad)
+    assert p.dia == 1096 and s.datos["fase"] == "adulta"
+    assert npc["edad_dias"] == 66 * C.ANIO
+    assert llamadas["intro"] == 1
+    assert C.cuerpo(p)["marca"] == C.estado(p)["tiempo_edad"]
+
+
+def test_cambiar_la_velocidad_durante_la_condena_aplica_solo_al_tiempo_futuro(monkeypatch):
+    p, s, _, npc, llamadas = _base(monkeypatch)
+    s.iniciar()
+    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+    s.datos["fase"] = "transicion"
+    assert s.programar_condena()
+    for velocidad, edad in ((1, 19), (12, 31), (.1, 31.1)):
+        p.cfg["velocidad_edad"] = velocidad
+        for _ in range(365):
+            assert s.paso_avance()
+        assert s.edad == pytest.approx(edad)
+    assert p.dia == 1096 and s.datos["fase"] == "adulta"
+    assert npc["edad_dias"] / C.ANIO == pytest.approx(43.1)
+    assert llamadas["intro"] == 1
+
+
+def test_la_vejez_durante_la_condena_detiene_el_reloj_sin_abrir_la_historia(monkeypatch):
+    p, s, _, _, llamadas = _base(monkeypatch, velocidad=12)
+    s.iniciar()
+    cuerpo = C.cuerpo(p)
+    cuerpo["edad_dias"] = 18 * C.ANIO
+    cuerpo["limite_dias"] = 18 * C.ANIO + 12
+    s.datos["fase"] = "transicion"
+    assert s.programar_condena() and s.paso_avance()
+    assert cuerpo["muerto"] and cuerpo["causa_muerte"] == "vejez"
+    assert C.estado(p)["muerte_pendiente"]
+    assert p.dia == 2 and p.reloj == C.AGONIA_MINUTOS
+    assert s.datos["avance"]["pausado"]
+    assert s.datos["avance"]["restante"] == 1095 * 1440 - 900 - C.AGONIA_MINUTOS
+    assert not s.datos.get("historia_iniciada")
+    assert llamadas["intro"] == llamadas["familia_terminar"] == 0
+    assert not s.paso_avance() and p.reloj == C.AGONIA_MINUTOS

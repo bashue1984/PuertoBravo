@@ -1,4 +1,4 @@
-"""Comprueba que las pruebas detectan regresiones de infancia y combate sin armas."""
+"""Comprueba que las pruebas detectan regresiones de combate y del actualizador."""
 import os
 import subprocess
 import sys
@@ -12,6 +12,8 @@ CONTROLES = [
      "pruebas/test_infancia_guardas.py", "ataque_base"),
     ("perfil de patadas", "from juego import combate_sin_armas as S\nS.arma = lambda p, base: base",
      "pruebas/test_combate_sin_armas.py", "patadas_heredan_la_fisica"),
+    ("asignación de disco", "from juego import espacio_actualizacion as E\nE.asignado = lambda n, u: n",
+     "pruebas/test_espacio_actualizacion.py", "archivos_pequenos"),
 ]
 
 if __name__ == "__main__":

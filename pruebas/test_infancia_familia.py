@@ -94,8 +94,9 @@ def test_padres_persistentes_con_edad_apellido_y_posesiones_reales():
     assert F.iniciar(s)
     f = familiares(s)
     assert set(f) == {"madre", "padre", "tutora"}
-    assert C.edad(s.p, f["madre"]) == 28
-    assert C.edad(s.p, f["padre"]) == 30
+    assert C.edad(s.p, f["madre"]) == 18
+    assert C.edad(s.p, f["padre"]) == 18
+    assert C.edad(s.p, f["tutora"]) == 18
     assert f["madre"]["apellido"] == s.j.apellido
     assert f["madre"]["fisico"]["tr_bolsillo"]["objetos"] == ["reloj"]
     assert C.estado(s.p)["jugador"]["padres"] == [f["madre"]["id"], f["padre"]["id"]]
@@ -113,12 +114,12 @@ def test_edad_nativa_llega_a_muerte_y_suelta_bienes_exactamente_una_vez(monkeypa
     F.iniciar(s)
     f = familiares(s)
     madre = f["madre"]
-    madre["cuerpo"]["limite_dias"] = 28 * C.ANIO + 1
+    madre["cuerpo"]["limite_dias"] = 18 * C.ANIO + 1
     monkeypatch.setattr(C.random, "random", lambda: 1.0)
     s.p.dia += 1
 
     C.dia(s.p)
-    assert C.edad(s.p, f["padre"]) == pytest.approx(30 + 1 / C.ANIO)
+    assert C.edad(s.p, f["padre"]) == pytest.approx(18 + 1 / C.ANIO)
     assert not madre["cuerpo"]["muerto"]
     C.paso(s.p, C.AGONIA_MINUTOS)
     F.actualizar(s)
@@ -325,3 +326,64 @@ def test_botin_natural_se_guarda_y_vuelve_al_mismo_mapa_y_posicion_de_adulto():
     assert all((o.x, o.y) == (777, 888) for o in otra.p.objetos)
     C.soltar_pendientes(otra.p)
     assert len(otra.p.objetos) == 3
+
+
+def test_encarna_cumple_dieciocho_al_nacer_el_jugador_sin_duplicar_su_personaje():
+    s = sistema()
+    C.estado(s.p)["tiempo_edad"] = 500
+    assert F.iniciar(s)
+    assert F.edad_encarna(s) == 18
+    assert s.datos["encarna_historia"]["marca_nacimiento"] == 500
+    assert len(F._registros(s)) == 3
+    assert not any("encarna" in r["id"].lower() for r in F._registros(s))
+    assert not any("encarna" in str(c.get("id", "")).lower() for _, c, _ in C._registros(s.p))
+    assert "Encarna" in F.resumen(s)
+
+
+def test_la_edad_de_encarna_sigue_el_calendario_y_la_velocidad_no_la_inmortalidad(monkeypatch):
+    s = sistema()
+    C.cuerpo(s.p)["edad_dias"] = 0
+    s.p.trucos.add("inmortal")
+    s.p.cfg["velocidad_edad"] = 12
+    monkeypatch.setattr(C.random, "random", lambda: 1.0)
+    F.iniciar(s)
+    for _ in range(2):
+        s.p.dia += 365
+        C.dia(s.p)
+    assert C.edad(s.p) == 18
+    assert F.edad_encarna(s) == 42
+    assert all(C.edad(s.p, f["cuerpo"]) == 42 for f in familiares(s).values())
+    s.p.cfg["velocidad_edad"] = .1
+    s.p.dia += 365
+    C.dia(s.p)
+    assert F.edad_encarna(s) == pytest.approx(42.1)
+    assert C.edad(s.p) == 18
+
+
+def test_la_cronologia_de_encarna_se_guarda_y_sigue_despues_del_prologo(monkeypatch):
+    s = sistema()
+    monkeypatch.setattr(C.random, "random", lambda: 1.0)
+    F.iniciar(s)
+    s.p.dia += 365
+    C.dia(s.p)
+    guardado = json.loads(json.dumps(s.j.a_dict()))
+    j = Jugador()
+    j.de_dict(guardado)
+    otra = sistema(PartidaFamilia(j))
+    otra.p.dia = s.p.dia
+    assert F.edad_encarna(otra) == 19
+    otra.datos["fase"] = "adulta"
+    otra.p.dia += 365
+    C.dia(otra.p)
+    assert F.edad_encarna(otra) == 20
+    assert len(C.estado(otra.p)["familia"]) == 3
+
+
+def test_la_marmota_no_adelanta_la_edad_escrita_de_encarna():
+    s = sistema()
+    F.iniciar(s)
+    s.p.trucos.add("dia_marmota")
+    s.p.dia += 10
+    C.dia(s.p)
+    assert F.edad_encarna(s) == 18
+    assert all(C.edad(s.p, f["cuerpo"]) == 18 for f in familiares(s).values())

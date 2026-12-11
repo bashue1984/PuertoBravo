@@ -1755,10 +1755,12 @@ esquema_inquilinos.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_alcaldia  # noqa: E402  (1.8.4, issue 87: ser alcalde o alcaldesa: localidades, grupos, promesas, presupuesto, ordenanzas, obras, crisis, asuntos, corrupción y prensa)
 esquema_alcaldia.aplicar(ESQUEMAS, SECCIONES)
 
-from . import esquema_infancia, esquema_infancia_familia, esquema_combate_sin_armas  # noqa: E402
+from . import esquema_infancia, esquema_infancia_familia, esquema_combate_sin_armas, esquema_cuidados_mayores, esquema_pertenencias_infancia  # noqa: E402
 esquema_infancia.aplicar(ESQUEMAS, SECCIONES)
 esquema_infancia_familia.aplicar(ESQUEMAS, SECCIONES)
 esquema_combate_sin_armas.aplicar(ESQUEMAS, SECCIONES)
+esquema_cuidados_mayores.aplicar(ESQUEMAS, SECCIONES)
+esquema_pertenencias_infancia.aplicar(ESQUEMAS, SECCIONES)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

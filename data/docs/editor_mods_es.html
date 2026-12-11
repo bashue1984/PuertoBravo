@@ -16,12 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Manual del editor de mods de Puerto Bravo</h1>
 <p>El editor de mods es un programa aparte, con ventanas y controles normales de Windows, pensado para usarse con lector de pantalla y teclado. Con él se crea todo lo que admite un mod sin escribir ni una línea a mano. Este manual está organizado por encabezados.</p>
 
-<section id="community-childhood-data"><h2>Avance de desarrollo: infancia y estilos sin armas</h2>
-<p>La próxima actualización del código comunitario añade tres secciones editables. Estos datos no anuncian una versión publicada. Conserva los identificadores al cambiar un registro para que las partidas y las reglas de actividades sigan haciendo referencia a él.</p>
+<section id="community-childhood-data"><h2 class="development-preview">Avance de desarrollo: infancia, estilos sin armas y actividades de mayores</h2>
+<p>La próxima actualización del código comunitario añade cinco secciones editables. Estos datos no anuncian una versión publicada. Conserva los identificadores al cambiar un registro para que las partidas y las reglas de actividades sigan haciendo referencia a él.</p>
 <ul>
 <li><code>infancia_actividades</code>, en <code>infancia.json</code>, controla las edades, el tiempo empleado, las normas escolares y familiares, las recompensas de habilidades, los vales y las descripciones habladas. Los retos de infancia siguen siendo no letales.</li>
-<li><code>infancia_familia</code>, en <code>infancia_familia.json</code>, define las edades iniciales, el parentesco, los nombres y las posesiones finitas de la familia simulada. Su tutora familiar es distinta de los contactos del guion.</li>
+<li><code>infancia_familia</code>, en <code>infancia_familia.json</code>, define las edades iniciales, el parentesco, los nombres y las posesiones finitas de la familia simulada. Ambos progenitores y la tutora independiente empiezan con 18 años. Encarna sigue siendo la tía del guion, con una cronología registrada aparte, no un familiar simulado duplicado.</li>
+<li><code>infancia_pertenencias</code>, en <code>infancia_pertenencias.json</code>, añade objetos restringidos por edad mediante su categoría de inventario nativo y su identificador interno. Las armas reales, las sustancias y los artículos para adultos ya tienen restricciones incorporadas. Los datos no cambian la propiedad ni la cantidad; la custodia y la devolución a los 18 usan el inventario nativo conservado.</li>
 <li><code>combate_sin_armas</code>, en <code>combate_sin_armas.json</code>, define el perfil de patadas aplicado a los puños nativos: multiplicadores de daño, alcance, cadencia y precisión, además de descripción y sonido de impacto. Un multiplicador de cadencia mayor significa ataques más lentos. Los puños y los pies siguen siendo estilos sin armas; estos registros no crean armas de inventario.</li>
+<li><code>actividades_mayores</code>, en <code>cuidados_mayores.json</code>, define actividades de mayores en tipos de local existentes: conversación, descanso al aire libre, comida gratuita y juegos de mesa nativos. Los registros fijan identificadores, tipos de local, duración, cambios de ánimo y necesidades, descripciones y, cuando corresponde, el identificador de un juego de mesa existente. Se mantienen los 65 años como edad mínima. Las cuotas, el personal, los suministros y las cuentas de residencia usan el sistema de cuidados existente; esta sección no crea nuevas residencias.</li>
 </ul></section>
 
 <h2>1. Abrir el editor</h2>

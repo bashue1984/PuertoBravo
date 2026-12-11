@@ -73,6 +73,9 @@ def iniciar(s):
         actualizar(s)
         return True
     p, e = s.p, C.estado(s.p)
+    # Encarna es la tía de la historia: se guarda su cronología, no otro NPC.
+    s.datos.setdefault("encarna_historia", {
+        "edad_inicial_dias": 18 * C.ANIO, "marca_nacimiento": e["tiempo_edad"]})
     lista = p.datos.get("infancia_familia", [])
     if not isinstance(lista, list):
         return False
@@ -241,12 +244,25 @@ def recoger(s):
     return recogidos
 
 
+def edad_encarna(s):
+    """Edad de la tía escrita, derivada del mismo tiempo vital que envejece a los NPC."""
+    ficha = s.datos.get("encarna_historia")
+    if not isinstance(ficha, dict):
+        return None
+    tiempo = _numero(C.estado(s.p).get("tiempo_edad"))
+    transcurrido = max(0.0, tiempo - _numero(ficha.get("marca_nacimiento")))
+    return (max(0.0, _numero(ficha.get("edad_inicial_dias"), 18 * C.ANIO)) + transcurrido) / C.ANIO
+
+
 def resumen(s):
     lineas = []
     for r in _registros(s):
         anos = int(C.edad(s.p, r["cuerpo"]))
         estado = tr("con vida") if _vivo(r) else tr("ha fallecido")
         lineas.append(tr("{nombre}: {edad} años; {estado}.").format(nombre=_nombre(r), edad=anos, estado=estado))
+    edad_tia = edad_encarna(s)
+    if edad_tia is not None:
+        lineas.append(tr("Encarna, tu tía: {edad} años (personaje de la historia).").format(edad=int(edad_tia)))
     lineas.append(tr("Te cuida {nombre}.").format(nombre=s.datos.get("guardian", tr("tu familia"))))
     n = sum(1 for f in _pertenencias(s) if not f.get("recogido") and not f.get("transferida"))
     lineas.append(tr("Pertenencias familiares pendientes: {n}.").format(n=n))
