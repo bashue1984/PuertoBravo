@@ -176,6 +176,13 @@ if errorlevel 1 (
 
 echo Apuntando los componentes que trae el juego, para que no avise de ellos como nuevos...
 ".venv\Scripts\python.exe" herramientas\publicar_componentes.py de-serie
+echo Quitando las rutas del equipo de compilacion de la ficha de NumPy...
+".venv\Scripts\python.exe" herramientas\portabilidad_numpy.py "%D%"
+if errorlevel 1 (
+    echo ERROR: no se pudo preparar la ficha portable de NumPy.
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
+    exit /b 1
+)
 echo Comprobando que la compilacion esta limpia...
 ".venv\Scripts\python.exe" herramientas\comprobar_limpio.py "%D%"
 if errorlevel 1 (

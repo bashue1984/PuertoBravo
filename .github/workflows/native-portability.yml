@@ -37,19 +37,21 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Inspect NumPy metadata and the freezer hook
+      - name: Verify architecture and portability cleanup
+        shell: pwsh
+        run: |
+          & .venv\Scripts\python.exe -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py pruebas/test_portabilidad_numpy.py pruebas/test_candidato_ci.py pruebas/test_preparar_release.py -q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the privacy regression is detected
         shell: pwsh
         run: |
           @'
-          import inspect
-          import pathlib
-          import numpy
-          import numpy.__config__ as config
-          import cx_Freeze.hooks._numpy_ as hook
-          print("NUMPY_VERSION", numpy.__version__)
-          print("NUMPY_CONFIG_SOURCE")
-          print(pathlib.Path(config.__file__).read_text(encoding="utf-8"))
-          print("FREEZER_NUMPY_HOOK")
-          print(inspect.getsource(hook))
+          import pytest
+          from herramientas import portabilidad_numpy as p
+          p.config_portable = lambda texto: (compile(texto, p.NOMBRE, "exec", optimize=1), [])
+          resultado = pytest.main(["pruebas/test_portabilidad_numpy.py::test_sanea_solo_las_siete_rutas_y_conserva_config_codigo_e_idempotencia", "-q"])
+          if resultado != 1:
+              raise SystemExit("La regresión de privacidad no fue detectada")
+          print("La regresión de privacidad fue detectada.")
           '@ | .venv\Scripts\python.exe -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
