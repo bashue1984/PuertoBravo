@@ -380,3 +380,24 @@ def test_horario_real_impide_una_actividad_y_una_compra_con_menu_antiguo(robot):
     accion()
     assert not s.actividad(l, "tertulia_mayores")
     assert (p.j.dinero, p.j.hambre, p.reloj) == antes
+
+
+@pytest.mark.parametrize("minima", [21, 64, 65])
+def test_la_ayuda_del_menu_refleja_la_edad_publica_configurada(robot, minima):
+    p, s, l = _publica(robot, 70)
+    p.datos = dict(p.datos, actividades_mayores=copy.deepcopy(p.datos["actividades_mayores"]))
+    actividad = next(a for a in p.datos["actividades_mayores"] if a["id"] == "tertulia_mayores")
+    actividad["edad_min"] = minima
+    C.cuerpo(p)["edad_dias"] = (minima - 1) * C.ANIO
+    assert not s.actividades(l) and not M.opciones_lugar(p, l)
+    C.cuerpo(p)["edad_dias"] = minima * C.ANIO
+    opcion = M.opciones_lugar(p, l)[0]
+    if minima < 65:
+        assert opcion.texto == "Actividades del parque y del centro cívico"
+        assert opcion.ayuda.startswith(f"Desde los {minima} años y tras la infancia,")
+        assert "65 años" not in opcion.ayuda and "18 años" not in opcion.ayuda
+    else:
+        assert opcion.texto == "Actividades para mayores"
+        assert opcion.ayuda.startswith("Desde los 65 años,")
+    assert s.actividad(l, "tertulia_mayores")
+    assert p.reloj == 600 and p.j.animo == 48

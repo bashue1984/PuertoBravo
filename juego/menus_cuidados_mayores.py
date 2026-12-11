@@ -19,10 +19,12 @@ def opciones_lugar(p, l, menu_padre=None):
                 and p.sis.cuidados_mayores.vigente(j, cuerpo) and es_suyo(p, l)):
             menu(p, l)
     residencia = p.sis.cuidados_mayores.residencia(l)
-    publicas = any(a.get("edad_min", 65) == 18 for a in p.sis.cuidados_mayores.actividades(l))
+    publicas = [p.sis.cuidados_mayores.edad_minima(a)
+                for a in p.sis.cuidados_mayores.actividades(l)
+                if a["tipo"] in ("tertulia", "paseo") and p.sis.cuidados_mayores.edad_minima(a) < 65]
     titulo = (tr("Cuidados voluntarios para mayores") if residencia else
               tr("Actividades del parque y del centro cívico") if publicas else tr("Actividades para mayores"))
-    ayuda = (tr("Desde los 18 años y tras la infancia, en persona y a pie. Las actividades avanzan el reloj; cada beneficio se concede una vez al día.")
+    ayuda = (tr("Desde los {edad} años y tras la infancia, en persona y a pie. Las actividades avanzan el reloj; cada beneficio se concede una vez al día.").format(edad=f"{min(publicas):g}")
              if publicas else tr("Desde los 65 años, en persona. Participar es voluntario; puedes marcharte cuando quieras."))
     opcion = Opcion(titulo, abrir, ayuda=ayuda)
     opcion.cuidados_mayores = True

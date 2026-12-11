@@ -223,6 +223,10 @@ class CuidadosMayores(Subsistema):
         completo = self._pasar(l, F.PROGRAMAS["residencia"]["horas"] * 60, dormir=True)
         return completo and self._recibo(l)["atendido"] > antes
 
+    def edad_minima(self, actividad):
+        return max(18 if actividad.get("tipo") in ("tertulia", "paseo") else 65,
+                   _n(actividad.get("edad_min"), 65))
+
     def actividades(self, l):
         if not self.aqui_actividad(l):
             return []
@@ -230,8 +234,7 @@ class CuidadosMayores(Subsistema):
         return [a for a in self.p.datos.get("actividades_mayores", [])
                 if isinstance(a, dict) and a.get("id") and l.id in a.get("lugares", [])
                 and a.get("tipo") in ("tertulia", "paseo", "comida", "mesa")
-                and edad >= max(18 if a["tipo"] in ("tertulia", "paseo") else 65,
-                                _n(a.get("edad_min"), 65))]
+                and edad >= self.edad_minima(a)]
 
     def actividad(self, l, ident, permiso=None):
         a = next((a for a in self.actividades(l) if a["id"] == ident), None)
