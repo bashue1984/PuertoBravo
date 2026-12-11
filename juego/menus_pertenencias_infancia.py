@@ -77,11 +77,12 @@ def _seccion(p, jugador, custodia, anterior):
         return
     def opciones():
         if not _vigente(p, jugador):
-            return [Opcion(tr("Esta partida ya no está activa"))]
+            return [Opcion(tr("Esta partida ya no está activa"), ayuda=tr("Vuelve atrás. También sirve Escape."))]
         filas = [f for f in P.listado(p) if f["custodia"] == custodia]
         return [Opcion(texto(p, f), lambda f=f: _detalle(p, jugador, f, m),
                        ayuda=tr("Intro muestra los detalles. F1 explica el estado de esta pertenencia."))
-                for f in filas] or [Opcion(tr("No hay pertenencias en esta sección"))]
+                for f in filas] or [Opcion(tr("No hay pertenencias en esta sección"),
+                                          ayuda=tr("Todo sigue siendo tuyo. Los objetos restringidos se anuncian como bloqueados hasta los 18 años."))]
     m = Menu(p.app, tr("En poder de tu tutor") if custodia else tr("Tus pertenencias"), opciones)
     p.app.abrir(m)
 
