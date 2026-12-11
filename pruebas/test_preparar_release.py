@@ -107,7 +107,15 @@ def build(tmp_path, monkeypatch):
                                      "heritage_table_service_native_purchase",
                                      "heritage_table_service_replay",
                                      "heritage_closed_native_lift_exit",
-                                     "heritage_vehicle_engine_off_flight_preserved")],
+                                     "heritage_vehicle_engine_off_flight_preserved",
+                                     "roadside_native_arrival",
+                                     "roadside_breakfast_native_table",
+                                     "roadside_takeaway_nonfood_lot",
+                                     "roadside_same_vehicle_route",
+                                     "roadside_pump_engine_off",
+                                     "roadside_pump_native_payment",
+                                     "roadside_rest_native_effects",
+                                     "roadside_services_separate_till")],
                     })}
         state = {"source_sha": source_sha, "run_id": "12345", "run_attempt": "1",
                  "prepared": True, "built": True, "smoked": True, "candidate_only": True,
@@ -170,7 +178,15 @@ def replace_member(f, name, content, trust_new_archive=True):
     "heritage_table_service_native_purchase",
     "heritage_table_service_replay",
     "heritage_closed_native_lift_exit",
-    "heritage_vehicle_engine_off_flight_preserved"
+    "heritage_vehicle_engine_off_flight_preserved",
+    "roadside_native_arrival",
+    "roadside_breakfast_native_table",
+    "roadside_takeaway_nonfood_lot",
+    "roadside_same_vehicle_route",
+    "roadside_pump_engine_off",
+    "roadside_pump_native_payment",
+    "roadside_rest_native_effects",
+    "roadside_services_separate_till"
 ])
 @pytest.mark.parametrize("defect", ["missing", "failed"])
 def test_public_life_compiled_checks_are_required(build, name, defect):

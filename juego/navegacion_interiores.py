@@ -1,7 +1,7 @@
 """Puertas, escaleras y ascensores entre mapas de un mismo edificio."""
 import math
 
-from . import encuentros, equipo_especial, movilidad_personal, necesidades_npc
+from . import combustible, encuentros, equipo_especial, movilidad_personal, necesidades_npc
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -26,7 +26,17 @@ def cuerpo_actual(p):
     return (getattr(p.j, "ciclo_vida", {}) or {}).get("jugador", {}).get("id")
 
 
-def presente(p, l, *, jugador=None, cuerpo=_AUSENTE, origen=None, vehiculo=_AUSENTE, horario=True):
+def vehiculo_repostable(p, v):
+    """Solo el vehículo de gasolina presente y parado, también al elegirlo a pie."""
+    return (v is not None and v in p.vehiculos and not v.muerto and v.salud > 0
+            and p.gasta(v) and combustible.deposito(v.modelo) > 0
+            and all(isinstance(getattr(v, k, 0), (int, float))
+                    and not isinstance(getattr(v, k, 0), bool)
+                    and math.isfinite(getattr(v, k, 0)) for k in ("vel", "alt", "vz"))
+            and abs(v.vel) <= 3 and getattr(v, "alt", 0) == 0 and abs(getattr(v, "vz", 0)) == 0)
+
+
+def presente(p, l, *, jugador=None, cuerpo=_AUSENTE, origen=None, vehiculo=_AUSENTE, horario=True, surtidor=False):
     """Presencia física y estado vigente; no cobra, viaja ni cambia el inventario."""
     j, m = p.j, p.mundo
     if (getattr(p.app, "partida", None) is not p or not necesidades_npc.local(p)
@@ -44,8 +54,15 @@ def presente(p, l, *, jugador=None, cuerpo=_AUSENTE, origen=None, vehiculo=_AUSE
     v = j.veh
     if vehiculo is not _AUSENTE and v is not vehiculo:
         return False
-    if v is not None and (v.muerto or v.salud <= 0 or not p.truco_en_vehiculo_al_sitio()):
-        return False
+    if v is not None:
+        if v.muerto or v.salud <= 0:
+            return False
+        if surtidor:
+            if (l.get("servicio_carretera") != "surtidor" or l.tipo != "tienda"
+                    or not combustible.tiene_surtidor(l) or not vehiculo_repostable(p, v)):
+                return False
+        elif not p.truco_en_vehiculo_al_sitio():
+            return False
     radio = 16 if v is not None else 7
     if math.hypot(l.x - p.pos()[0], l.y - p.pos()[1]) > radio:
         return False

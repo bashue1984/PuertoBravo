@@ -192,7 +192,15 @@ def verify(archive, root, source_sha, run_id, run_attempt, previous_version):
                         "heritage_table_service_native_purchase",
                         "heritage_table_service_replay",
                         "heritage_closed_native_lift_exit",
-                        "heritage_vehicle_engine_off_flight_preserved"}
+                        "heritage_vehicle_engine_off_flight_preserved",
+                        "roadside_native_arrival",
+                        "roadside_breakfast_native_table",
+                        "roadside_takeaway_nonfood_lot",
+                        "roadside_same_vehicle_route",
+                        "roadside_pump_engine_off",
+                        "roadside_pump_native_payment",
+                        "roadside_rest_native_effects",
+                        "roadside_services_separate_till"}
             <= {c.get("name") for c in checks}):
         raise ValueError("Compiled version or smoke receipt mismatch")
     updater = read_json(archive, "candidate-evidence/native-updater.json")

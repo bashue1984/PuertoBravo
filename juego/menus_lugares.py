@@ -854,6 +854,18 @@ def cine(p, l):
               + [Opcion(tr('Ver la película de hoy: {precio} euros').format(precio=(p.precio('cine', 12))), ver, ayuda=tr("Pasan dos horas y recuperas un poco de salud."))])
 
 
+def recuperar_hotel(p, l, j):
+    """Efectos nativos de una noche terminada para el huésped de ese servicio."""
+    j.salud = j.salud_max
+    p.ha_duchado()
+    p.ha_bebido(100)
+    p.son("pasan_horas", cat="interfaz")
+    p.app.decir(tr('Duermes ocho horas en una cama estupenda. Salud al máximo. Son las {hora_txt} del día {dia}.').format(hora_txt=(p.hora_txt()), dia=(p.dia)), True)
+    guardado = guardar_escaso.al_dormir(p, l)
+    if guardado:
+        p.app.decir(guardado.strip())
+
+
 def hotel(p, l):
     j = p.j
 
@@ -863,14 +875,7 @@ def hotel(p, l):
             p.app.decir(tr("El recepcionista no admite huéspedes con la policía detrás."), True)
         elif p.pagar(int(l.get("precio_noche", p.precio("hotel_noche", 70)))):
             p.pasar_horas(8, dormir=True)
-            j.salud = j.salud_max
-            p.ha_duchado()                                       # la habitación tiene ducha
-            p.ha_bebido(100)
-            p.son("pasan_horas", cat="interfaz")
-            p.app.decir(tr('Duermes ocho horas en una cama estupenda. Salud al máximo. Son las {hora_txt} del día {dia}.').format(hora_txt=(p.hora_txt()), dia=(p.dia)), True)
-            guardado = guardar_escaso.al_dormir(p, l)            # con el modo exigente de guardar, en los sitios contados (1.8.3)
-            if guardado:
-                p.app.decir(guardado.strip())
+            recuperar_hotel(p, l, j)
     noche = [Opcion(tr('Pasar la noche: {int} euros').format(int=(int(l.get('precio_noche', p.precio('hotel_noche', 70))))), dormir,
                     ayuda=tr("Duermes ocho horas y sales con la salud al máximo, duchado y sin sed. Con la policía detrás no te admiten."))]
     if p.limpieza_cerrado(l):                                    # un balneario con el agua aún sucia, después de su misión (issue 67)

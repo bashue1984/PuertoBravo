@@ -1,6 +1,6 @@
 # Future historic venues
 
-**Proposal and research record.** The community 1.8.5.4 development source now implements the composite Lyons/Wimpy complex and neighbouring fish-and-chip and sweet shops described below. The other venues, delivery services and roadside stops remain future proposals. Check the published release for availability; source development is not evidence of local installation. Research checked 11 December 2026. “J Lion's” is understood here as **J. Lyons & Co.** The requested real names are retained.
+**Proposal and research record.** The community 1.8.5.4 source implements the composite Lyons/Wimpy complex and neighbouring fish-and-chip and sweet shops described below. The 1.8.5.5 development source adds Little Chef, Happy Eater, Welcome Break and a Spanish roadside venta, with separate fuel and rest facilities. Other venues, delivery services, service jobs and guided childhood shopping remain future proposals. Check the published release for availability; source development is not evidence of local installation. Research checked 11 December 2026. “J Lion's” is understood here as **J. Lyons & Co.** The requested real names are retained.
 
 Start with a Lyons complex, then add one dining venue and one attraction from each country's history. Present different periods through era-specific visits or clearly labelled historical recreations, rather than implying that all these places operated together.
 
@@ -33,7 +33,7 @@ The fish-and-chip and sweet shops are implemented in the community 1.8.5.4 devel
 
 Use normal prices, wages, optional business ownership and inventory accounting: each sale, delivery, bottle return or salvage transfer changes stock, money and ownership once. Jobs are for adults; children may make age-appropriate guided shop visits. These services retain the same user-controlled music and local-music preservation policy.
 
-## Proposed roadside stops
+## Roadside stops: current development and later work
 
 “Little shef” means **Little Chef** here; “happy eats” is provisionally interpreted as **Happy Eater**, pending correction.
 
@@ -43,7 +43,7 @@ Use normal prices, wages, optional business ownership and inventory accounting: 
 - **Spanish ventas:** Venta de Aires opened at a Toledo road junction in 1891 and still operates; use its traditional dining format as one example. [Official history](https://www.ventadeaires.com/nuestra-historia/)
 - **Spanish highway services:** Abades Loja on the A-92 combines cafés/restaurants, shops, toilets, fuel and a hotel. [Official facilities](https://www.abadesareas.com/abades-loja-a92/)
 
-Propose family-friendly food, rest, fuel and service stops along formerly vehicle-only game roads. Allow arrival on foot or by vehicle through existing travel permissions, with guided child visits. Offer adult catering, retail, delivery and maintenance jobs; apply the same normal stock, payments, ownership and optional-music rules below. None of these additions is implemented.
+The 1.8.5.5 development batch places the four selected food businesses beside existing town approach roads, with native foot and vehicle travel. Welcome Break has a separate pump and overnight lodging; the venta has a separate pump. Food businesses share the established finite-stock and sales-till system, while fuel and lodging payments remain separate. Whole-service-area ownership, adult catering/retail/delivery/maintenance jobs and guided childhood visits remain later work. The ordinary services are for adults, and the existing optional-music rules remain unchanged. See [the roadside guide](roadside-services.md) for exact scope; publication and local installation are separate steps.
 
 ## Proposed implementation
 
@@ -57,7 +57,7 @@ Research historical menu prices separately, retaining their date and currency an
 
 ## Research notes for the heritage batch after city life
 
-**Planning only; city life comes first, after publication of the current release.** These notes add no implemented features, downloaded assets or executed tests. They supplement the proposal and the [first city-life plan](next-city-life-plan.md).
+**Retained research from before the heritage implementation.** These historical notes are not evidence of downloaded assets, executed tests or local installation; the current development scope is stated above. They supplement the proposal and the [first city-life plan](next-city-life-plan.md).
 
 ### Connected Lyons and neighbourhood venues
 
