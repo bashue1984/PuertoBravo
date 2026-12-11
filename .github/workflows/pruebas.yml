@@ -1,11 +1,11 @@
-# Las pruebas rápidas en cada pull request y en cada envío a main: la norma de arquitectura y las pruebas que no abren el
-# juego. La batería entera tarda unas dos horas y se pasa en local (herramientas/probar_rapido.py); ver AGENTS.md.
-name: Pruebas rápidas
+# Quick checks for the official and community development branches. Full gameplay and release validation are separate.
+name: Community quick checks
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'community/**']
+  workflow_dispatch:
 
 permissions:
   contents: read
