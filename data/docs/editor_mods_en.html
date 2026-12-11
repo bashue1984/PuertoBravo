@@ -16,12 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Puerto Bravo mod editor manual</h1>
 <p>The mod editor is a separate program, with normal Windows windows and controls, designed to be used with a screen reader and a keyboard. With it you create everything a mod supports without writing a single line by hand. This manual is organized by headings.</p>
 
-<section id="community-childhood-data"><h2>Development preview: childhood and unarmed styles</h2>
-<p>The next community source update adds three editable sections. These data do not announce a published release. Keep the identifiers when changing a record so saved games and activity rules continue to refer to it.</p>
+<section id="community-childhood-data"><h2 class="development-preview">Development preview: childhood, unarmed styles and senior activities</h2>
+<p>The next community source update adds five editable sections. These data do not announce a published release. Keep the identifiers when changing a record so saved games and activity rules continue to refer to it.</p>
 <ul>
 <li><code>infancia_actividades</code>, in <code>infancia.json</code>, controls age ranges, time spent, school and household rules, skill rewards, tickets and spoken descriptions. Childhood challenges remain nonlethal.</li>
-<li><code>infancia_familia</code>, in <code>infancia_familia.json</code>, defines the simulated household's starting ages, relationships, names and finite possessions. Its family guardian is separate from scripted story contacts.</li>
+<li><code>infancia_familia</code>, in <code>infancia_familia.json</code>, defines the simulated household's starting ages, relationships, names and finite possessions. Both parents and the separate guardian start at 18. Encarna remains a scripted aunt with separately recorded story chronology, not a duplicate simulated family member.</li>
+<li><code>infancia_pertenencias</code>, in <code>infancia_pertenencias.json</code>, adds age-restricted items by native inventory category and internal item identifier. Real weapons, substances and adult items already have built-in restrictions. The data change neither ownership nor quantity; guardian custody and release at age 18 use the retained native inventory.</li>
 <li><code>combate_sin_armas</code>, in <code>combate_sin_armas.json</code>, defines the kick profile applied to the native fists: damage, reach, cadence and accuracy multipliers plus its description and impact sound. A larger cadence multiplier means slower attacks. Fists and feet remain unarmed styles; these records do not create inventory weapons.</li>
+<li><code>actividades_mayores</code>, in <code>cuidados_mayores.json</code>, defines senior activities at existing venue types: conversation, outdoor rest, a free meal and native boardgames. Records set identifiers, venue types, duration, mood and need changes, descriptions and an existing boardgame identifier when applicable. Eligibility remains age 65 or older. Residence fees, staff, supplies and care accounting use the existing care system; this section does not define new care homes.</li>
 </ul></section>
 
 <h2>1. Opening the editor</h2>

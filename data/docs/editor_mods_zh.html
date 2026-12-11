@@ -19,12 +19,14 @@ li { margin-bottom: .3em; }
 <h1>《布拉沃港·沥青法则》模组编辑器手册</h1>
 <p>模组编辑器是一款独立程序，采用标准的 Windows 窗口和控件设计，专为屏幕阅读器用户和键盘操作而开发。使用它，你无需手动编写任何代码，就能创建模组所支持的全部内容。本手册按标题分节编排。</p>
 
-<section id="community-childhood-data"><h2>开发预览：童年与徒手招式</h2>
-<p>下一次社区源码更新增加三个可编辑数据节。这些数据并不表示新版本已经发布。修改记录时请保留其标识符，以便存档和活动规则继续引用。</p>
+<section id="community-childhood-data"><h2 class="development-preview">开发预览：童年、徒手招式与老年活动</h2>
+<p>下一次社区源码更新增加五个可编辑数据节。这些数据并不表示新版本已经发布。修改记录时请保留其标识符，以便存档和活动规则继续引用。</p>
 <ul>
 <li><code>infancia_actividades</code> 位于 <code>infancia.json</code>，控制年龄范围、耗时、学校和家庭规则、技能奖励、奖券及朗读说明。童年挑战仍为非致命活动。</li>
-<li><code>infancia_familia</code> 位于 <code>infancia_familia.json</code>，定义模拟家庭成员的初始年龄、亲属关系、姓名和有限的随身物品。其家庭监护人与剧情中固定的联系人是不同的人。</li>
+<li><code>infancia_familia</code> 位于 <code>infancia_familia.json</code>，定义模拟家庭成员的初始年龄、亲属关系、姓名和有限的随身物品。父母双方及独立的监护人初始年龄均为 18 岁。Encarna 仍是剧情中的阿姨，单独记录其剧情年龄，不会重复创建模拟家庭成员。</li>
+<li><code>infancia_pertenencias</code> 位于 <code>infancia_pertenencias.json</code>，按原有物品栏类别和内部物品标识符添加受年龄限制的物品。真实武器、药物及成人用品已有内置限制。这些数据不会改变所有权或数量；监护保管及 18 岁时的解除使用保留的原有物品栏。</li>
 <li><code>combate_sin_armas</code> 位于 <code>combate_sin_armas.json</code>，定义在原生拳头基础上应用的踢腿参数，包括伤害、距离、出招间隔和精度的倍率，以及说明和命中音效。出招间隔倍率越大，攻击越慢。拳头和双脚仍属于徒手招式；这些记录不会创建物品栏武器。</li>
+<li><code>actividades_mayores</code> 位于 <code>cuidados_mayores.json</code>，定义现有场所类型中的老年活动：交谈、户外休息、免费用餐及原有棋盘游戏。记录指定标识符、场所类型、时长、心情及生理需求变化、说明，以及适用时已有棋盘游戏的标识符。参加年龄仍为 65 岁及以上。养老费用、员工、物资和记账使用现有照护系统；本节不会创建新的养老机构。</li>
 </ul></section>
 
 <h2>1. 打开编辑器</h2>

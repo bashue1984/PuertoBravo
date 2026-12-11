@@ -77,7 +77,7 @@ def _comprobar_catalogo_comunidad(cat, origen, contrato):
 
 
 def _comprobar_manual_comunidad(ingles, chino, contrato):
-    """Conserva el manual oficial chino; no exige fingir las secciones nuevas."""
+    """Conserva la base oficial y comprueba aparte cada bloque comunitario revisado."""
     manual = contrato["manual"]
     aviso = manual["aviso_chino_exacto"]
     assert chino.count(aviso) == 1
@@ -88,6 +88,22 @@ def _comprobar_manual_comunidad(ingles, chino, contrato):
         assert parrafo.startswith("<p>") and parrafo.endswith("</p>")
         assert base_china.count(parrafo) == 1
         base_china = base_china.replace(parrafo, "", 1)
+    bloques = manual["bloques_chinos_comunidad_revisados"]
+    assert bloques and len({b["id"] for b in bloques}) == len(bloques)
+    for bloque in bloques:
+        ident, texto = bloque["id"], bloque["html_exacto"]
+        assert bloque["revision"].strip()
+        assert texto.startswith(f'<section id="{ident}">') and texto.endswith("</section>")
+        assert base_china.count(texto) == 1
+        patron = r'<section id="' + re.escape(ident) + r'">.*?</section>'
+        equivalentes = re.findall(patron, ingles, re.S)
+        assert len(equivalentes) == 1
+        en, zh = _Documento(), _Documento()
+        en.feed(equivalentes[0])
+        zh.feed(texto)
+        assert en.etiquetas == zh.etiquetas
+        assert en.ids == zh.ids == {ident}
+        base_china = base_china.replace(texto, "", 1)
     base = _Documento()
     base.feed(GENERADOS.sub("", base_china))
     assert len(base.etiquetas) == manual["cantidad_etiquetas_oficial"]
@@ -95,11 +111,11 @@ def _comprobar_manual_comunidad(ingles, chino, contrato):
     comunidad = _Documento()
     comunidad.feed(GENERADOS.sub("", ingles))
     assert _firma_json(comunidad.etiquetas) == manual["firma_etiquetas_ingles_comunidad"]
-    assert sorted(comunidad.ids - set(manual["ids_oficiales"])) == manual["secciones_solo_ingles"]
+    assert sorted(comunidad.ids - set(manual["ids_oficiales"])) == manual["secciones_comunitarias_ingles"]
     import html
     titulos = [[n, html.unescape(re.sub(r"<[^>]+>", "", t)).strip()]
                for n, t in re.findall(r"<(h[1-6])\b[^>]*>(.*?)</\1>", ingles, re.S)]
-    assert [t for t in titulos if t not in manual["titulos_oficiales"]] == manual["titulos_solo_ingles"]
+    assert [t for t in titulos if t not in manual["titulos_oficiales"]] == manual["titulos_comunitarios_ingles"]
 
 
 def test_las_omisiones_comunitarias_usan_el_texto_original(monkeypatch):
@@ -254,6 +270,23 @@ def test_las_novedades_en_chino_estan_y_al_dia():
             return 0
         assert puntos_oficiales(zh) == puntos_oficiales(es) > 20
     assert "达尼" not in zh.replace("达尼亚", "")
+
+
+def test_el_avance_comunitario_conserva_paridad_sin_anunciar_una_version():
+    """El avance no reemplaza la última publicación ni pierde puntos al separarlo."""
+    if not _edicion_comunitaria():
+        import pytest
+        pytest.skip("El avance solo corresponde a la edición comunitaria")
+    cantidades = []
+    for idioma in ("en", "es", "zh"):
+        texto = open(os.path.join(RAIZ, "data", "docs", f"novedades_{idioma}.html"),
+                     encoding="utf-8").read()
+        avances = re.findall(r'<h2 class="development-preview">.*?(?=<h2>)', texto, re.S)
+        assert len(avances) == 1
+        assert texto.index(avances[0]) < texto.index("<h2>")
+        cantidades.append(avances[0].count("<li>"))
+        assert 'href="updater_storage_en.html"' in avances[0]
+    assert len(set(cantidades)) == 1 and cantidades[0] > 0
 
 
 class _Documento(HTMLParser):

@@ -16,6 +16,16 @@ li { margin-bottom: .3em; }
 <h1>Manual do editor de mod Puerto Bravo</h1>
 <p>O editor de mod é um programa separado, com janelas e controles normais do Windows, projetado para ser usado com um leitor de tela e um teclado. Com ele você cria tudo que um mod suporta sem escrever uma única linha à mão. Este manual está organizado por títulos.</p>
 
+<section id="community-childhood-data"><h2 class="development-preview">Prévia de desenvolvimento: infância, estilos desarmados e atividades para idosos</h2>
+<p>A próxima atualização do código comunitário acrescenta cinco seções editáveis. Esses dados não anunciam uma versão publicada. Preserve os identificadores ao alterar um registro para que as partidas salvas e as regras de atividades continuem fazendo referência a ele.</p>
+<ul>
+<li><code>infancia_actividades</code>, em <code>infancia.json</code>, controla faixas etárias, tempo gasto, regras escolares e familiares, recompensas de habilidades, tíquetes e descrições faladas. Os desafios da infância continuam sendo não letais.</li>
+<li><code>infancia_familia</code>, em <code>infancia_familia.json</code>, define idades iniciais, parentesco, nomes e posses finitas da família simulada. Os dois pais e a tutora independente começam aos 18 anos. Encarna continua sendo a tia da história, com uma cronologia registrada separadamente, e não uma familiar simulada duplicada.</li>
+<li><code>infancia_pertenencias</code>, em <code>infancia_pertenencias.json</code>, acrescenta itens com restrição de idade por categoria do inventário nativo e identificador interno do item. Armas reais, substâncias e artigos adultos já têm restrições incorporadas. Os dados não alteram a propriedade nem a quantidade; a guarda pelo responsável e a liberação aos 18 usam o inventário nativo preservado.</li>
+<li><code>combate_sin_armas</code>, em <code>combate_sin_armas.json</code>, define o perfil de chutes aplicado aos punhos nativos: multiplicadores de dano, alcance, intervalo dos ataques e precisão, além da descrição e do som de impacto. Um multiplicador maior de intervalo significa ataques mais lentos. Punhos e pés continuam sendo estilos desarmados; esses registros não criam armas de inventário.</li>
+<li><code>actividades_mayores</code>, em <code>cuidados_mayores.json</code>, define atividades para idosos em tipos de locais existentes: conversa, descanso ao ar livre, refeição gratuita e jogos de mesa nativos. Os registros definem identificadores, tipos de locais, duração, mudanças de ânimo e necessidades, descrições e, quando aplicável, o identificador de um jogo de mesa existente. A idade mínima continua sendo 65 anos. Taxas, funcionários, suprimentos e contas da residência usam o sistema de cuidados existente; esta seção não cria novos lares de idosos.</li>
+</ul></section>
+
 <h2>1. Abrindo o editor</h2>
 <ul>
 <li>Corre<strong>EditorMods.exe</strong>, que fica ao lado<strong>PuertoBravo.exe</strong>.</li>
