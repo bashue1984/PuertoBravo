@@ -348,7 +348,7 @@ def test_transient_stale_public_bytes_and_http_error_require_exact_new_bytes(set
     monkeypatch.setattr(T.time, "sleep", sleeps.append)
     assert T.activate(s.api, s.cfg, s.directory())["automatic_updates"]
     assert calls == [T.E.BASE_URL + "version.json"] * 3
-    assert sleeps == [2, 2]
+    assert sleeps == [T.CANONICAL_RETRY_SECONDS] * 2
 
 
 @pytest.mark.parametrize("mismatch", ["signed-predecessor", "corrupted", "reformatted"])
@@ -375,7 +375,7 @@ def test_permanent_public_mismatch_is_bounded_and_requires_verified_rollback(set
     assert error.restored is True and error.rollback == {"phase": "complete"}
     assert error.transition["phase"] == "verify-new-public"
     assert error.transition["error_type"] == "PublicVerificationFailed"
-    assert error.transition["attempts"] == T.PUBLIC_ATTEMPTS and len(seen) == T.PUBLIC_ATTEMPTS
+    assert error.transition["attempts"] == T.CANONICAL_ATTEMPTS and len(seen) == T.CANONICAL_ATTEMPTS
     assert error.transition["observed_sha256"] == V.sha(seen[-1])
     assert error.transition["observed_sha256"] != error.transition["expected_sha256"]
     assert s.api.groups[T.STABLE_ID]["version.json"]["id"] == T.OLD_ID
@@ -493,7 +493,11 @@ def test_main_persists_safe_failure_receipt_even_after_verified_rollback(setup, 
     assert secret not in receipt and secret not in capsys.readouterr().err
 
 
-def test_public_retry_deadline_stops_without_accepting_stale_bytes(monkeypatch):
+@pytest.mark.parametrize("name,limit,window", [
+    ("version.json", T.CANONICAL_ATTEMPTS, T.CANONICAL_WINDOW_SECONDS),
+    ("version-pending-test.json", T.PUBLIC_ATTEMPTS, T.PUBLIC_WINDOW_SECONDS),
+])
+def test_public_retry_deadline_stops_without_accepting_stale_bytes(monkeypatch, name, limit, window):
     clock = [0.0]
     calls, sleeps = [], []
     def sleep(seconds):
@@ -506,12 +510,91 @@ def test_public_retry_deadline_stops_without_accepting_stale_bytes(monkeypatch):
     monkeypatch.setattr(T.time, "monotonic", lambda: clock[0])
     monkeypatch.setattr(T.time, "sleep", sleep)
     with pytest.raises(T.PublicVerificationFailed) as caught:
-        T.public_verified(SimpleNamespace(public_bytes=public_bytes), "version.json", b"expected")
-    assert 1 < len(calls) <= T.PUBLIC_ATTEMPTS
-    assert all(url == T.E.BASE_URL + "version.json" and started < T.PUBLIC_WINDOW_SECONDS
-               for url, started in calls)
-    assert clock[0] == T.PUBLIC_WINDOW_SECONDS
-    assert sum(sleeps) <= T.PUBLIC_WINDOW_SECONDS
+        T.public_verified(SimpleNamespace(public_bytes=public_bytes), name, b"expected")
+    assert 1 < len(calls) <= limit
+    assert all(url == T.E.BASE_URL + name and started < window for url, started in calls)
+    assert clock[0] == window
+    assert sum(sleeps) <= window
     assert caught.value.details["attempts"] == len(calls)
+    assert caught.value.details["retry_window_seconds"] == window
     assert caught.value.details["observed_sha256"] == V.sha(b"stale")
     assert caught.value.details["expected_sha256"] == V.sha(b"expected")
+
+
+def test_exact_canonical_bytes_can_converge_near_the_window_end(monkeypatch):
+    clock = [0.0]
+    starts = []
+    def sleep(seconds):
+        clock[0] += seconds
+    def public_bytes(url, max_bytes):
+        starts.append((url, clock[0]))
+        return b"expected" if clock[0] >= 585 else b"stale"
+    monkeypatch.setattr(T.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(T.time, "sleep", sleep)
+    T.public_verified(SimpleNamespace(public_bytes=public_bytes), "version.json", b"expected")
+    assert starts[-1] == (T.E.BASE_URL + "version.json", 585)
+    assert len(starts) <= T.CANONICAL_ATTEMPTS
+    assert all(url == T.E.BASE_URL + "version.json" for url, _ in starts)
+
+
+def test_rollback_gets_its_own_full_canonical_convergence_window(setup, monkeypatch):
+    s = setup
+    clock = [0.0]
+    state = {"switched": False, "rollback_start": None, "new": None}
+    original = s.api.public_bytes
+    def sleep(seconds):
+        clock[0] += seconds
+    def public_bytes(url, max_bytes):
+        raw = original(url, max_bytes)
+        if url == T.E.BASE_URL + "version.json":
+            if s.api.groups[T.STABLE_ID]["version.json"]["id"] != T.OLD_ID:
+                state["switched"], state["new"] = True, raw
+                return s.old
+            if state["switched"]:
+                if state["rollback_start"] is None:
+                    state["rollback_start"] = clock[0]
+                if clock[0] - state["rollback_start"] < 585:
+                    return state["new"]
+        return raw
+    monkeypatch.setattr(T.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(T.time, "sleep", sleep)
+    monkeypatch.setattr(s.api, "public_bytes", public_bytes)
+    with pytest.raises(T.TransitionFailed) as caught:
+        T.activate(s.api, s.cfg, s.directory())
+    assert caught.value.restored is True and caught.value.rollback == {"phase": "complete"}
+    assert caught.value.transition["phase"] == "verify-new-public"
+    assert caught.value.transition["retry_window_seconds"] == T.CANONICAL_WINDOW_SECONDS
+    assert state["rollback_start"] == T.CANONICAL_WINDOW_SECONDS
+    assert clock[0] == T.CANONICAL_WINDOW_SECONDS + 585
+    assert s.api.groups[T.STABLE_ID]["version.json"]["id"] == T.OLD_ID
+
+
+def test_already_activated_resume_uses_the_same_canonical_window_without_writes(setup, monkeypatch):
+    s = setup
+    T.activate(s.api, s.cfg, s.directory())
+    s.api.events.clear()
+    clock = [0.0]
+    original = s.api.public_bytes
+    def sleep(seconds):
+        clock[0] += seconds
+    def public_bytes(url, max_bytes):
+        if url == T.E.BASE_URL + "version.json" and clock[0] < 585:
+            return s.old
+        return original(url, max_bytes)
+    monkeypatch.setattr(T.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(T.time, "sleep", sleep)
+    monkeypatch.setattr(s.api, "public_bytes", public_bytes)
+    result = T.activate(s.api, s.cfg, s.directory("retry"))
+    assert result["automatic_updates"] and result["resumed"] and clock[0] == 585
+    assert not any(event[0] in ("PATCH", "upload", "DELETE") for event in s.api.events)
+
+
+@pytest.mark.parametrize("name,attempts", [
+    ("version.json", 42), ("version-pending-test.json", 17),
+    ("version.json", 0), ("version.json", True),
+])
+def test_public_attempt_override_cannot_remove_the_policy_bound(name, attempts):
+    def unexpected(*args, **kwargs):
+        raise AssertionError("No read is permitted with an invalid retry bound")
+    with pytest.raises(ValueError, match="bounded"):
+        T.public_verified(SimpleNamespace(public_bytes=unexpected), name, b"expected", attempts=attempts)

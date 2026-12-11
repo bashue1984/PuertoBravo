@@ -17,6 +17,9 @@ REPOSITORY_ID = "1473257834"
 PUBLIC_ATTEMPTS = 16
 PUBLIC_RETRY_SECONDS = 2
 PUBLIC_WINDOW_SECONDS = 30
+CANONICAL_ATTEMPTS = 41
+CANONICAL_RETRY_SECONDS = 15
+CANONICAL_WINDOW_SECONDS = 600
 BRANCH = "release/activate-1.8.5.2"
 MARKER = "[activate-updater-1.8.5.2]"
 STABLE_ID = "469026240"
@@ -181,11 +184,18 @@ def ensure_asset(api, release_id, directory, name, raw):
     return asset
 
 
-def public_verified(api, name, raw, attempts=PUBLIC_ATTEMPTS):
+def public_verified(api, name, raw, attempts=None):
     url = E.BASE_URL + name
+    if name == "version.json":
+        limit, interval, window = CANONICAL_ATTEMPTS, CANONICAL_RETRY_SECONDS, CANONICAL_WINDOW_SECONDS
+    else:
+        limit, interval, window = PUBLIC_ATTEMPTS, PUBLIC_RETRY_SECONDS, PUBLIC_WINDOW_SECONDS
+    attempts = limit if attempts is None else attempts
+    if type(attempts) is not int or not 1 <= attempts <= limit:
+        raise ValueError("Invalid bounded public verification attempt limit")
     observed = {}
     last_error = {}
-    deadline = time.monotonic() + PUBLIC_WINDOW_SECONDS
+    deadline = time.monotonic() + window
     used = 0
     for attempt in range(attempts):
         if attempt and time.monotonic() >= deadline:
@@ -201,9 +211,9 @@ def public_verified(api, name, raw, attempts=PUBLIC_ATTEMPTS):
             last_error = safe_error(error)
         remaining = deadline - time.monotonic()
         if attempt + 1 < attempts and remaining > 0:
-            time.sleep(min(PUBLIC_RETRY_SECONDS, remaining))
+            time.sleep(min(interval, remaining))
     raise PublicVerificationFailed(dict(expected_sha256=V.sha(raw), attempts=used,
-                                        retry_window_seconds=PUBLIC_WINDOW_SECONDS,
+                                        retry_window_seconds=window,
                                         **observed, last_error=last_error))
 
 
