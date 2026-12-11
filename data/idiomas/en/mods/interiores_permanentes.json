@@ -8,6 +8,9 @@
     "Puerta de un interior permanente": "Door to a permanent interior",
     "Une dos puertas reales con lugar de llegada. Las escaleras, el ascensor y la salida siguen disponibles tras el cierre.": "Connects two real doors through an arrival location. Stairs, the lift and exits remain available after closing.",
     "Usar el horario de este tipo de local": "Use opening hours for this venue type",
-    "Vacío: usa el tipo del lugar. Permite que una entrada conserve su función de puerta y tenga horario de comercio.": "Blank: use the location's type. Lets an entrance retain its door function while using shop opening hours."
+    "Vacío: usa el tipo del lugar. Permite que una entrada conserve su función de puerta y tenga horario de comercio.": "Blank: use the location's type. Lets an entrance retain its door function while using shop opening hours.",
+    "Solo en partidas locales": "Local games only",
+    "No se publica en el mundo del servidor ni cambia su huella. Sus lugares se excluyen también.": "Excluded from the server world and its fingerprint, together with all its locations.",
+    "Este lugar no se publica en el mundo del servidor ni cambia su huella.": "This location is excluded from the server world and its fingerprint."
   }
 }

@@ -15,7 +15,8 @@ def edificio(p, l):
     """La misma dirección exterior para todos los servicios y plantas."""
     ident = l.get("edificio_id") if l is not None else None
     e = p.lugares.get(ident)
-    if e is None or e.get("edificio_id") != ident:
+    mapa = p.mapas.get(e.mapa) if e is not None else None
+    if e is None or mapa is None or mapa.lugares.get(e.id) is not e or e.get("edificio_id") != ident:
         return None
     return e
 
@@ -31,7 +32,7 @@ def presente(p, l, *, jugador=None, cuerpo=_AUSENTE, origen=None, vehiculo=_AUSE
     if (getattr(p.app, "partida", None) is not p or not necesidades_npc.local(p)
             or jugador is not None and j is not jugador or origen is not None and m is not origen
             or l is None or p.lugares.get(l.id) is not l or m.lugares.get(l.id) is not l
-            or l.mapa != m.id or p.transicion or j.salud <= 0 or p.caida
+            or p.mapas.get(m.id) is not m or l.mapa != m.id or p.transicion or j.salud <= 0 or p.caida
             or infancia_activa(p) or equipo_especial.incapacitado(p, j)
             or movilidad_personal.activo(p)):
         return False
@@ -118,43 +119,47 @@ def menu(p, l):
     cuerpo, edificio_inicial = cuerpo_actual(p), edificio(p, l)
     d, mapa, horas = enlace
     padre = app.pila[-1]
-    usado = False
 
     def vigente():
         return (presente(p, l, jugador=jugador, cuerpo=cuerpo, origen=origen, vehiculo=v, horario=entrada)
                 and edificio(p, l) is edificio_inicial and destino(p, l) == (d, mapa, horas))
 
-    def ir():
-        nonlocal usado
-        if (usado or not app.pila or app.pila[-1] is not m or m.generacion != generacion
-                or not vigente() or entrada and not _entrada(p, l)):
-            return
-        usado = True
-        pose = {k: getattr(v, k, _AUSENTE) for k in _VUELO} if v is not None else {}
-        p.pasar_horas(horas)
-        if (not app.pila or app.pila[-1] is not m or m.generacion != generacion or not vigente()
-                or entrada and not _entrada(p, l)):
-            return
-        app.cerrar(m)
-        if not app.pila or app.pila[-1] is not padre or not vigente():
-            return
-        p.cambiar_mapa(mapa.id, d.x, d.y)
-        if p.mundo is not mapa or p.j is not jugador or p.j.veh is not v:
-            return
-        if v is not None:
-            for k, valor in pose.items():
-                if valor is _AUSENTE:
-                    v.__dict__.pop(k, None)
-                else:
-                    setattr(v, k, valor)
-            v.vel = v.vel_obj = 0.0
-            p.oy_rumbo = v.rumbo
-        p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
-        p.decir(tr("Llegas a {lugar}. Son las {hora}.").format(lugar=d.nombre, hora=p.hora_txt()), True)
+    def accion(generacion):
+        usado = False
+
+        def ir():
+            nonlocal usado
+            if (usado or not app.pila or app.pila[-1] is not m or m.generacion != generacion
+                    or not vigente() or entrada and not _entrada(p, l)):
+                return
+            usado = True
+            pose = {k: getattr(v, k, _AUSENTE) for k in _VUELO} if v is not None else {}
+            p.pasar_horas(horas)
+            if (not app.pila or app.pila[-1] is not m or m.generacion != generacion or not vigente()
+                    or entrada and not _entrada(p, l)):
+                return
+            app.cerrar(m)
+            if not app.pila or app.pila[-1] is not padre or not vigente():
+                return
+            p.cambiar_mapa(mapa.id, d.x, d.y)
+            if p.mundo is not mapa or p.j is not jugador or p.j.veh is not v:
+                return
+            if v is not None:
+                for k, valor in pose.items():
+                    if valor is _AUSENTE:
+                        v.__dict__.pop(k, None)
+                    else:
+                        setattr(v, k, valor)
+                v.vel = v.vel_obj = 0.0
+                p.oy_rumbo = v.rumbo
+            p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
+            p.decir(tr("Llegas a {lugar}. Son las {hora}.").format(lugar=d.nombre, hora=p.hora_txt()), True)
+
+        return ir
 
     texto = tr(l.get("opcion") or "Cruzar la puerta")
     ayuda = tr("Cruza al otro lado sin cambiar de vehículo. Los servicios pueden cerrar; siempre puedes volver a la calle.")
-    m = PasoInterior(app, l.nombre, [Opcion(texto, ir, ayuda=ayuda)], intro=l.desc)
+    m = PasoInterior(app, l.nombre, [], intro=l.desc)
+    m._fuente = lambda: [Opcion(texto, accion(m.generacion), ayuda=ayuda)]
     app.abrir(m)
-    generacion = m.generacion
     return m

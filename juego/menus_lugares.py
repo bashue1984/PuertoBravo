@@ -1,5 +1,4 @@
 """Menús de los lugares de la ampliación: viajes, barcos, banco, ocio y comercios."""
-from . import navegacion_interiores
 from .i18n import tr
 import math
 import random
@@ -52,8 +51,6 @@ def _policia_cerca(p, radio=60):
 
 # ======================================================================== viajes
 def salida(p, l):
-    if l.get("puerta_interior") is True:
-        return navegacion_interiores.menu(p, l)
     app = p.app
     j = p.j
     dest = p.lug(l.get("a_lugar"))

@@ -7,7 +7,7 @@ import pygame
 import pytest
 
 from juego import ciclo_vida as C, encuentros, menus_lugar, navegacion_interiores as N
-from juego import transiciones_mapa as T
+from juego import transiciones_mapa as T, trucos_mundo as TM
 from juego.entidades import Jugador, Vehiculo
 from juego.menus import Menu, Opcion
 from pruebas.ayudas import partida, elegir, al_juego
@@ -80,8 +80,8 @@ def test_planta_real_transitable_y_guardado_conserva_posicion(robot, lugar):
     p = recargar(robot, p)
     assert p.mundo.id == mapa and p.pos() == pytest.approx(xy)
     antes = p.pos()
-    robot.tecla(pygame.K_UP)
-    robot.frames(1)
+    assert p.app.pila[-1] is p
+    robot.frames(3, mantener=(pygame.K_UP,), dt=.1)
     assert p.pos() != antes
 
 
@@ -97,7 +97,7 @@ def test_recintos_temporales_siguen_guardando_la_puerta(robot, mapa):
 
 @pytest.mark.parametrize("cambio", [
     "cerrar", "cubrir", "reabrir", "jugador", "cuerpo", "partida", "mundo", "lejos",
-    "lugar", "edificio", "destino", "reciproco", "muerto", "incapaz", "transicion", "infancia", "vehiculo",
+    "lugar", "edificio", "registro_mapa", "edificio_desvinculado", "destino", "reciproco", "muerto", "incapaz", "transicion", "infancia", "vehiculo",
 ])
 def test_callback_antiguo_no_cambia_mapa_tiempo_ni_pila(robot, cambio):
     p = nueva(robot)
@@ -122,6 +122,10 @@ def test_callback_antiguo_no_cambia_mapa_tiempo_ni_pila(robot, cambio):
         p.j.x += 50
     elif cambio in ("lugar", "edificio"):
         p.lugares = dict(p.lugares, lyons_entrada=copy.copy(l))
+    elif cambio == "registro_mapa":
+        p.mapas = dict(p.mapas, puerto_bravo=copy.copy(p.mundo))
+    elif cambio == "edificio_desvinculado":
+        p.mundo.lugares = dict(p.mundo.lugares, lyons_entrada=copy.copy(l))
     elif cambio == "destino":
         p.lugares = dict(p.lugares, lyons_vestibulo=copy.copy(p.lugares["lyons_vestibulo"]))
     elif cambio == "reciproco":
@@ -197,6 +201,9 @@ def test_vehiculo_exige_truco_y_viaja_sin_clon_ni_perder_vuelo(robot):
     p.cfg["permitir_trucos"] = True
     p.truco_alternar("edificios_desde_vehiculo")
     assert p.truco_en_vehiculo_al_sitio()
+    p.truco_alternar("volar_con_cualquiera")
+    TM.volar_sincronizar(p)
+    assert v.modelo["vuela"] and p.tr_volador is v
     v.alt, v.vz, v.fase, v.volando, v.rumbo = 30.0, 2.0, "vuelo", True, 37.5
     v.vel, v.vel_obj = 12.0, 15.0
     vuelo = v.alt, v.vz, v.fase, v.volando, v.rumbo
@@ -274,6 +281,7 @@ def test_interior_no_genera_lluvia_pajaros_ni_trafico(robot, monkeypatch):
     # Forzar una geometría grande para que la distancia no oculte el contador de tráfico cero.
     p.mundo.ancho = p.mundo.alto = 1000
     p.mundo.NX = p.mundo.NY = 12
+    p.mundo.peatones = 0
     p.j.x = p.j.y = 500
     monkeypatch.setattr(p.mundo, "cruce", lambda *a: None)
     monkeypatch.setattr(p.mundo, "barrio", lambda *a: {"vehiculos": ["utilitario"]})
@@ -292,3 +300,65 @@ def test_clima_interior_no_aplica_inundacion_ni_sonido_exterior(robot, monkeypat
     p.mundo = p.mapas["puerto_bravo"]
     p.cl_paso(1)
     assert {a[0] for a in pasos} == {"sirena", "ola", "calado", "saqueo"}
+
+
+def test_menu_recubierto_rechaza_accion_vieja_pero_intro_actual_funciona(robot):
+    p = nueva(robot)
+    _, m = abrir(p, "lyons_entrada")
+    anterior = m.opciones[0].accion
+    p.app.abrir(Menu(p.app, "Otra pantalla", [Opcion("Esperar")]))
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is m and m.opciones[0].accion is not anterior
+    anterior()
+    assert p.mundo.id == "puerto_bravo"
+    elegir(robot, m.opciones[0].texto)
+    assert p.mundo.id == "lyons_planta_baja"
+
+
+def test_f1_en_puerta_no_inutiliza_la_accion_actual(robot):
+    p = nueva(robot)
+    _, m = abrir(p, "lyons_entrada")
+    robot.tecla(pygame.K_F1)
+    while p.app.pila[-1] is not m:
+        robot.tecla(pygame.K_ESCAPE)
+    elegir(robot, m.opciones[0].texto)
+    assert p.mundo.id == "lyons_planta_baja"
+
+
+@pytest.mark.parametrize("lugar", ["lyons_alimentacion", "lyons_comedor"])
+def test_plantas_pueblan_compradores_nativos_sin_vehiculos(robot, lugar, azar_fijo):
+    p = nueva(robot)
+    colocar(p, lugar)
+    assert p.mundo.peatones == 3 and p.mundo.trafico == 0
+    p.j.x = p.j.y = 45
+    for _ in range(40):
+        p._poblar()
+    civiles = [q for q in p.personas if q.tipo == "civil" and not q.tag and not q.muerto]
+    assert len(civiles) == 3
+    assert all(p.mundo.transitable(q.x, q.y) for q in civiles)
+    assert not any(v.ia == "trafico" for v in p.vehiculos)
+
+
+@pytest.mark.parametrize("modo_vuelo", [False, True])
+def test_motor_apagado_y_modo_vuelo_sin_despegar_conservan_el_mismo_vehiculo(robot, modo_vuelo):
+    p = nueva(robot)
+    l = colocar(p, "lyons_entrada")
+    v = Vehiculo(p.modelos["utilitario"], l.x, l.y)
+    p.j.veh = v
+    p.vehiculos.append(v)
+    p.cfg["permitir_trucos"] = True
+    p.truco_alternar("edificios_desde_vehiculo")
+    if modo_vuelo:
+        p.truco_alternar("volar_con_cualquiera")
+        TM.volar_sincronizar(p)
+    v.motor_apagado = True
+    modelo = v.modelo
+    fase, alt = getattr(v, "fase", None), getattr(v, "alt", None)
+    m = N.menu(p, l)
+    elegir(robot, m.opciones[0].texto)
+    assert p.mundo.id == "lyons_planta_baja" and p.j.veh is v
+    assert v.motor_apagado is True and v.modelo is modelo
+    assert (getattr(v, "fase", None), getattr(v, "alt", None)) == (fase, alt)
+    assert v.vel == v.vel_obj == 0 and sum(q is v for q in p.vehiculos) == 1
+    if modo_vuelo:
+        assert p.tr_volador is v and v.fase == "tierra" and v.alt == 0
