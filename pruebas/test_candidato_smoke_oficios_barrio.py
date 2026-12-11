@@ -22,7 +22,7 @@ def ejecutar(robot, recibo):
         print(recibo)
 
 
-def test_secuencia_nativa_completa_conserva_cuarenta_y_seis_y_anade_ocho_sondas(robot):
+def test_secuencia_nativa_completa_conserva_sondas_previas_y_anade_ocho_sondas(robot):
     recibo = {"checks": []}
     S.infancia(robot.app, pygame, recibo)
     S.infancia_publica(robot.app, pygame, recibo)
