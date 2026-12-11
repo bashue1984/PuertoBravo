@@ -60,8 +60,8 @@ class FakeGithub:
             return copy.deepcopy(self.run)
         if method == "GET" and path.startswith(PREFIX + "/actions/artifacts/"):
             return copy.deepcopy(self.artifacts[path.rsplit("/", 1)[-1]])
-        if method == "GET" and path == PREFIX + "/releases/tags/cheats-v1.8.5.1":
-            return {"id": 1, "tag_name": "cheats-v1.8.5.1", "draft": False}
+        if method == "GET" and path == PREFIX + "/releases/tags/cheats-v1.8.5.2":
+            return {"id": 1, "tag_name": "cheats-v1.8.5.2", "draft": False}
         if method == "GET" and path == PREFIX + "/git/ref/tags/" + P.TAG:
             if self.tag is None:
                 raise ApiError(404)

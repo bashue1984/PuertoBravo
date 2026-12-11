@@ -20,7 +20,7 @@ PRIVATE = ("data/partidas", "data/config", "data/mis_opciones", "data/actualizac
 FORBIDDEN_NAMES = {".git", ".venv", "__pycache__", "firma_ed25519.key", "servidor.conf",
                    "puertobravo.db", "certificado.pem", "llave.pem", "publicar_destino.txt"}
 AUDIO = {".mp3", ".ogg", ".wav", ".flac", ".opus", ".m4a", ".aac", ".aiff"}
-MINIMUM_RELEASE = "1.8.5.1"
+MINIMUM_RELEASE = "1.8.5.2"
 COMPONENT_BASE = "data/" + CC.BASE
 
 
