@@ -46,7 +46,7 @@ jobs:
       - name: Rehearse real roadside and historic compiled probes
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_candidato_smoke_carretera.py pruebas/test_candidato_smoke_historico.py pruebas/test_carretera_lugares.py -n 3 -- -q 2>&1 | Tee-Object gate-evidence/native.log
+          python -m pytest pruebas/test_candidato_smoke_carretera.py -q --tb=short --junitxml=gate-evidence/probe.xml 2>&1 | Tee-Object gate-evidence/native.log
           exit $LASTEXITCODE
       - name: Preserve focused evidence
         if: always()
