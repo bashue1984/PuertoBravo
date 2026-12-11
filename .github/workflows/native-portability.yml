@@ -45,7 +45,7 @@ jobs:
           import pathlib
           import numpy
           import numpy.__config__ as config
-          import cx_Freeze.hooks.numpy as hook
+          import cx_Freeze.hooks._numpy_ as hook
           print("NUMPY_VERSION", numpy.__version__)
           print("NUMPY_CONFIG_SOURCE")
           print(pathlib.Path(config.__file__).read_text(encoding="utf-8"))
