@@ -51,6 +51,10 @@ class Solicitud:
     precio: int
     salario: int
     secuencia: int
+    dinero: object
+    encima: list
+    configuracion: dict
+    cantidad: int
 
 
 @registrar
@@ -119,7 +123,7 @@ class RepartoLeche(Subsistema):
         for lotes in b["despensas"].values():
             if (not isinstance(lotes, list) or any(not isinstance(x, dict)
                     or not _entero(x.get("n"), 1) or not _entero(x.get("cad"), -1000000)
-                    or self.p.producto(x.get("id")) is None for x in lotes)):
+                    or not isinstance(x.get("id"), str) or self.p.producto(x.get("id")) is None for x in lotes)):
                 return False
         t = b.get("contrato")
         if t is None:
@@ -134,7 +138,7 @@ class RepartoLeche(Subsistema):
                 or any(not isinstance(x, str) for x in t["entregados"])
                 or len(set(t["entregados"])) != len(t["entregados"]) or not set(t["entregados"]) <= ids):
             return False
-        return (all(isinstance(x, dict) and x.get("lugar") in ids and _entero(x.get("cantidad"), 1, 20)
+        return (all(isinstance(x, dict) and isinstance(x.get("lugar"), str) and x.get("lugar") in ids and _entero(x.get("cantidad"), 1, 20)
                     for x in t["clientes"]) and {x["lugar"] for x in t["clientes"]} == ids
                 and (t["estado"] == "activo" or t["reserva"] == 0))
 
@@ -216,7 +220,8 @@ class RepartoLeche(Subsistema):
         s = Solicitud(self.j, C.cuerpo(self.p)["id"], self.j.stats.get("generacion", 0),
                       self.p.mundo, l, self.p.app.pila[-1], permiso, self.j.reparto_leche.datos,
                       b, copy.deepcopy(b), self.p.precio_producto(d, self.p.producto(c["producto"])),
-                      int(c["salario"] * self.p.mult_trabajo("leche")), b["secuencia"])
+                      int(c["salario"] * self.p.mult_trabajo("leche")), b["secuencia"], self.j.dinero, copy.deepcopy(self.j.encima),
+                      copy.deepcopy(c), sum(x["cantidad"] for x in c["clientes"]))
         self._solicitudes[s] = False
         return s
 
@@ -226,7 +231,9 @@ class RepartoLeche(Subsistema):
                     and not self._contabilizando and s.lugar is l and s.jugador is self.j
                     and s.generacion == self.j.stats.get("generacion", 0)
                     and s.datos is self.j.reparto_leche.datos and self._libro() is s.libro
-                    and s.copia == s.libro and bool(self.p.app.pila) and self.p.app.pila[-1] is s.menu)
+                    and s.configuracion == self.configuracion()
+                    and s.copia == s.libro and s.dinero == self.j.dinero and s.encima == self.j.encima
+                    and bool(self.p.app.pila) and self.p.app.pila[-1] is s.menu)
         return (igual() and bool(s.permiso()) and igual()
                 and self.aqui(l, jugador=s.jugador, cuerpo=s.cuerpo, mundo=s.mundo))
 
