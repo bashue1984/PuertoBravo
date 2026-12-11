@@ -6,7 +6,7 @@ The job checks out its exact `GITHUB_SHA`. It has read-only repository permissio
 
 The workflow runs four stages of `herramientas/candidato_ci.py`:
 
-1. `prepare` checks Python and the documented third-party binary hashes. It verifies the pinned community1.8.5.1 archive and copies only its unique Phonon model into checkout. It generates the community identity marker from the source constants and a temporary native translation lot from the existing English fragments and bilingual data fields. The normal strict translation validator must pass.
+1. `prepare` checks Python and the documented third-party binary hashes. It verifies the pinned community 1.8.5.1 archive and copies only its unique Phonon model into checkout. It generates the community identity marker from the source constants and a temporary native translation lot from the existing English fragments and bilingual data fields. The normal strict translation validator must pass.
 2. `build` runs `compilar.bat`, captures its log, verifies the native updater compiler receipt and checks the edition marker and model hash.
 3. `smoke` runs the frozen executable's voice probe and the isolated compiled-library gameplay probe in a disposable copy. The latter verifies module provenance, childhood challenges and save/load, normal adult entry, inventory kick selection and saved style. It cannot import source test fixtures or fill missing dependencies from the development environment.
 4. `package` repeats the clean-package check, records runtime file hashes and verifies the resulting ZIP. The distributable directory is never used for gameplay tests.

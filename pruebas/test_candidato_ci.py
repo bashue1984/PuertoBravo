@@ -174,3 +174,15 @@ def test_smoke_cleanup_refuses_other_directories(tmp_path):
     with pytest.raises(ValueError, match="Refusing cleanup"):
         C.remove_smoke(protected, tmp_path)
     assert (protected / "important.txt").read_text(encoding="utf-8") == "retained"
+
+
+def test_smoke_cleanup_removes_only_the_task_owned_copy(tmp_path):
+    copy = tmp_path / "smoke-runtime"
+    copy.mkdir()
+    (copy / "probe.txt").write_text("temporary", encoding="utf-8")
+    neighbour = tmp_path / "distribution"
+    neighbour.mkdir()
+    (neighbour / "game.exe").write_bytes(b"MZretained")
+    C.remove_smoke(copy, tmp_path)
+    assert not copy.exists()
+    assert (neighbour / "game.exe").read_bytes() == b"MZretained"
