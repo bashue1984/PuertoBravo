@@ -75,12 +75,12 @@ def test_trapero_tiene_fachada_transitable_sonido_y_llegada_real(robot):
 
 def test_catalogo_oficial_y_huella_excluyen_el_puesto_local(datos_de_serie):
     datos = mundo.cargar_datos(con_mods=False, traducir=False)
-    assert TRAPERO in mundo.solo_sin_conexion(datos, "lugares")
     oficial = json.loads((Path(rutas.base()) / "servidor/mundo.json").read_text(encoding="utf-8"))
     actual = enlinea.mundo_servidor()
     assert enlinea.mundo_canonico(actual) == enlinea.mundo_canonico(oficial)
     assert actual["huella"] == oficial["huella"]
     assert TRAPERO not in json.dumps(actual, ensure_ascii=False)
+    assert TRAPERO in mundo.solo_sin_conexion(datos, "lugares")
 
 
 @pytest.mark.parametrize("archivo,seccion", SECCIONES)
