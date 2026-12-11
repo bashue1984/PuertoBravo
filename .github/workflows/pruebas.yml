@@ -51,3 +51,73 @@ jobs:
 
       - name: Las pruebas que no abren el juego
         run: python herramientas/probar_rapido.py -n 4 -- -m "unit and not red and not slow"
+
+  candidate:
+    name: Compile and verify a candidate artifact
+    needs: pruebas
+    if: >-
+      github.event_name == 'push' &&
+      startsWith(github.ref, 'refs/heads/community/') &&
+      startsWith(github.event.head_commit.message, '[candidate]')
+    runs-on: windows-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          lfs: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Prepare the native build environment
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify the seed and prepare edition and translations
+        run: .venv\Scripts\python.exe herramientas/candidato_ci.py prepare
+
+      - name: Compile the native candidate
+        run: .venv\Scripts\python.exe herramientas/candidato_ci.py build
+
+      - name: Check frozen voice and compiled gameplay
+        run: .venv\Scripts\python.exe herramientas/candidato_ci.py smoke
+
+      - name: Verify and package the clean candidate
+        run: .venv\Scripts\python.exe herramientas/candidato_ci.py package
+
+      - name: Upload the candidate only to Actions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: candidate-output/PuertoBravo-candidate-${{ github.sha }}.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 5
+
+      - name: Preserve build and smoke evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: candidate-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: candidate-evidence/
+          if-no-files-found: ignore
+          retention-days: 5
