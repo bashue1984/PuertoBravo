@@ -973,9 +973,9 @@
         "Avanza el tiempo normal del mundo y puedes morir por causas naturales. El reloj detenido, la falta de pago, de personal o de suministros impiden los cuidados.",
         "Avanzar la rutina familiar",
         "Ayuda",
-        "Ayuda con F1",
         "Ayuda de la actividad",
         "Ayuda de la actividad en inglés",
+        "Ayuda del servicio",
         "Ayuda en inglés",
         "Años cumplidos; puede tener decimales. Tiene que ser menor que la edad máxima.",
         "Bajar en el ascensor",
@@ -2647,9 +2647,9 @@
         "Avanza el tiempo normal del mundo y puedes morir por causas naturales. El reloj detenido, la falta de pago, de personal o de suministros impiden los cuidados.",
         "Avanzar la rutina familiar",
         "Ayuda",
-        "Ayuda con F1",
         "Ayuda de la actividad",
         "Ayuda de la actividad en inglés",
+        "Ayuda del servicio",
         "Ayuda en inglés",
         "Años cumplidos; puede tener decimales. Tiene que ser menor que la edad máxima.",
         "Bajar en el ascensor",
@@ -4321,9 +4321,9 @@
         "Avanza el tiempo normal del mundo y puedes morir por causas naturales. El reloj detenido, la falta de pago, de personal o de suministros impiden los cuidados.",
         "Avanzar la rutina familiar",
         "Ayuda",
-        "Ayuda con F1",
         "Ayuda de la actividad",
         "Ayuda de la actividad en inglés",
+        "Ayuda del servicio",
         "Ayuda en inglés",
         "Años cumplidos; puede tener decimales. Tiene que ser menor que la edad máxima.",
         "Bajar en el ascensor",
@@ -5995,9 +5995,9 @@
         "Avanza el tiempo normal del mundo y puedes morir por causas naturales. El reloj detenido, la falta de pago, de personal o de suministros impiden los cuidados.",
         "Avanzar la rutina familiar",
         "Ayuda",
-        "Ayuda con F1",
         "Ayuda de la actividad",
         "Ayuda de la actividad en inglés",
+        "Ayuda del servicio",
         "Ayuda en inglés",
         "Años cumplidos; puede tener decimales. Tiene que ser menor que la edad máxima.",
         "Bajar en el ascensor",
@@ -8093,16 +8093,15 @@
       "¿Y tú qué miras?",
       "Échalos de allí. Y si encuentras las llaves de esa lancha, quédatela, que te la has ganado."
     ],
-    "firma_muestra_comunidad": "4b09b4ca2989692c43a14ff871b7be70e532321ec45b98371a74d2fde21a62a3",
-    "cantidad_muestra_comunidad": 1410,
+    "firma_muestra_comunidad": "6f6ee86c08c858a1ccc86bfc079141256016b4c9685f5909a8f36374e0420b71",
+    "cantidad_muestra_comunidad": 1409,
     "cobertura_comunidad": {
       "en": {
-        "total": 766,
+        "total": 765,
         "correct": 738,
         "missing": [
           "&Guía del servidor\tF1",
           "&Manual del editor\tF1",
-          "Ayuda con F1",
           "Cada pulsación nueva de Espacio a pie o Control desde un vehículo ataca inmediatamente con un arma manual, cuerpo a cuerpo o arrojadiza. Mantener la tecla repite a su cadencia normal. Las armas automáticas conservan siempre su cadencia. No crea munición. Solo sin conexión.",
           "Con el piloto del GPS puesto con la Y y un destino marcado, el barco navega solo hasta él rodeando la tierra. Las flechas y Espacio te devuelven el mando.",
           "Con el piloto del GPS puesto con la Y y un destino marcado, el helicóptero o la avioneta, ya en el aire, vuela solo hasta él y se para encima. Para aterrizar, la F, como siempre. Las flechas te devuelven el mando.",
@@ -8144,14 +8143,13 @@
         ]
       },
       "pt": {
-        "total": 766,
+        "total": 765,
         "correct": 736,
         "missing": [
           " Elígela con la coma o con la tecla I.",
           " Estás en tierra. D despega; arriba acelera. Para posarte, pulsa F. El descenso seguro o la caída libre se eligen en Opciones.",
           "&Guía del servidor\tF1",
           "&Manual del editor\tF1",
-          "Ayuda con F1",
           "Debes completar en el puesto máximo tantos turnos reales como costó el último ascenso. Esperar no cuenta. En guardados anteriores se usa el requisito actual de ascenso. Intro pregunta antes de jubilarte; puedes seguir trabajando.",
           "Debes trabajar al rango máximo tanto como costó el último ascenso. La pensión será el promedio diario completo de la paga base de esos servicios, sin extras variables. Intro pregunta antes de jubilarte.",
           "Despegas con D. El vehículo sigue en tierra hasta que gana altura.",
@@ -8186,14 +8184,13 @@
         ]
       },
       "ru": {
-        "total": 766,
+        "total": 765,
         "correct": 709,
         "missing": [
           " Elígela con la coma o con la tecla I.",
           " Estás en tierra. D despega; arriba acelera. Para posarte, pulsa F. El descenso seguro o la caída libre se eligen en Opciones.",
           "&Guía del servidor\tF1",
           "&Manual del editor\tF1",
-          "Ayuda con F1",
           "Cada pulsación nueva de Espacio a pie o Control desde un vehículo ataca inmediatamente con un arma manual, cuerpo a cuerpo o arrojadiza. Mantener la tecla repite a su cadencia normal. Las armas automáticas conservan siempre su cadencia. No crea munición. Solo sin conexión.",
           "Combustible. Cada aparato tiene su depósito: un helicóptero hace unos {int} kilómetros y una avioneta unos {int2}. Se reposta con Intro en un helipuerto, un aeropuerto o un aeródromo. El juego avisa en la reserva y cuando queda muy poco. Si se acaba, el motor se para y planeas hasta donde llegues. Se puede quitar en Opciones.",
           "Con el modo IA, cuando escribes lo que quieres decirle a alguien con la tecla J, contesta una inteligencia artificial interpretando a esa persona, y nunca contesta dos veces igual. Sin modo IA, el juego usa su propio motor de conversación, sin conexión.",
@@ -8262,14 +8259,13 @@
         ]
       },
       "vi": {
-        "total": 766,
+        "total": 765,
         "correct": 745,
         "missing": [
           " Elígela con la coma o con la tecla I.",
           " Estás en tierra. D despega; arriba acelera. Para posarte, pulsa F. El descenso seguro o la caída libre se eligen en Opciones.",
           "&Guía del servidor\tF1",
           "&Manual del editor\tF1",
-          "Ayuda con F1",
           "Con el modo IA, cuando escribes lo que quieres decirle a alguien con la tecla J, contesta una inteligencia artificial interpretando a esa persona, y nunca contesta dos veces igual. Sin modo IA, el juego usa su propio motor de conversación, sin conexión.",
           "Despegas con D. El vehículo sigue en tierra hasta que gana altura.",
           "Durante la infancia consulta tus pertenencias con I. Los cuidados y juegos se eligen con tu familia.",
@@ -8319,7 +8315,7 @@
         ]
       },
       "pl": {
-        "total": 766,
+        "total": 765,
         "correct": 715,
         "missing": [
           " Elígela con la coma o con la tecla I.",
@@ -8328,7 +8324,6 @@
           "&Guía del servidor\tF1",
           "&Manual del editor\tF1",
           "Arrows move, D climbs, A descends, W reports height and F uses your selected descent mode. Your weapons remain available.",
-          "Ayuda con F1",
           "Cascotes y una chapa suelta: escombros de un sitio abandonado que estás recuperando. Suena en bucle desde donde están; con Intro a su lado, los quitas.",
           "Como la tecla O, al acabar los coches del turno: uno más, pagado aparte, si no estás demasiado cansad[o|a].",
           "Con F te bajas, y te espera.",
@@ -8386,7 +8381,7 @@
         ]
       },
       "zh": {
-        "total": 766,
+        "total": 765,
         "correct": 715,
         "missing": [
           " Estás en tierra. D despega; arriba acelera. Para posarte, pulsa F. El descenso seguro o la caída libre se eligen en Opciones.",
@@ -8397,7 +8392,6 @@
           "&Manual del editor\tF1",
           "A y D",
           "Arrows move, D climbs, A descends, W reports height and F uses your selected descent mode. Your weapons remain available.",
-          "Ayuda con F1",
           "Con el vuelo real. Con sí, cada aparato tiene su depósito; el juego avisa en la reserva, y si se acaba, el motor se para y planeas. Se reposta aterrizado en un helipuerto, un aeropuerto o un aeródromo, con Intro, en Repostar; en tu hangar; o desde el móvil, en Mis vehículos, donde te lo traen. Las gasolineras no sirven para lo que vuela. Con no, el depósito no se gasta nunca, y sigues pilotando igual: despegue, altura, aterrizaje y travesías. Lo único que quita el pilotaje es el vuelo real. En las partidas locales también gastan combustible las aeronaves de otros pilotos, incluida la policía. Sin combustible descienden antes de recibir asistencia. El truco de combustible infinito solo protege la aeronave que controlas.",
           "Con las averías activadas o una rueda pinchada por pinchos, Intro cambia la rueda usando el repuesto. El vehículo debe estar parado y cerca; tarda el tiempo habitual.",
           "Con sí, que es lo de serie, un coche aparcado o parado es un obstáculo, como una pared: si andas contra él suena el golpe contra la chapa y no pasas; rodéalo. Antes de llegar suena un aviso corto desde el coche, y el escáner, con W, A, S y D, también lo avisa. Los que circulan te atropellan, como siempre. Caminando solo, con la U, el personaje los rodea por su cuenta. Con no, se pasa a través de los coches, como antes.",
@@ -8479,26 +8473,26 @@
     "clasificacion_omisiones": {
       "en": {
         "sin_traducir": 0,
-        "traducidas_sin_conversion_completa": 28
+        "traducidas_sin_conversion_completa": 27
       },
       "pt": {
-        "sin_traducir": 7,
+        "sin_traducir": 6,
         "traducidas_sin_conversion_completa": 23
       },
       "ru": {
-        "sin_traducir": 8,
+        "sin_traducir": 7,
         "traducidas_sin_conversion_completa": 49
       },
       "vi": {
-        "sin_traducir": 8,
+        "sin_traducir": 7,
         "traducidas_sin_conversion_completa": 13
       },
       "pl": {
-        "sin_traducir": 10,
+        "sin_traducir": 9,
         "traducidas_sin_conversion_completa": 41
       },
       "zh": {
-        "sin_traducir": 29,
+        "sin_traducir": 28,
         "traducidas_sin_conversion_completa": 22
       }
     },

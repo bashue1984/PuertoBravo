@@ -17,7 +17,7 @@ def aplicar(esquemas, secciones):
             c("negocio", tr("Negocio al que pertenece"), "ref", ref="lugar", req=True,
               ayuda=tr("El edificio que recibe las ventas. Varios mostradores pueden compartir el mismo negocio.")),
             c("nombre", tr("Nombre"), req=True),
-            c("ayuda", tr("Ayuda con F1"), "largo", req=True,
+            c("ayuda", tr("Ayuda del servicio"), "largo", req=True,
               ayuda=tr("Explica qué sirve este mostrador y si se consume aquí o se lleva.")),
             c("modos", tr("Formas de servir"), "textos", req=True,
               ayuda=tr("Una por línea: comer, para consumir una unidad tras el servicio; llevar, para guardar la compra en el inventario.")),

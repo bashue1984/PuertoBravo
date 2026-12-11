@@ -12711,9 +12711,6 @@
 "Ayuda": [
 "editor/esquema_cuidados_mayores.py"
 ],
-"Ayuda con F1": [
-"editor/esquema_comercios_historicos.py"
-],
 "Ayuda de F1": [
 "editor/esquema_familia.py"
 ],
@@ -12732,6 +12729,9 @@
 ],
 "Ayuda del mando": [
 "juego/ayuda_teclas.py"
+],
+"Ayuda del servicio": [
+"editor/esquema_comercios_historicos.py"
 ],
 "Ayuda en inglés": [
 "editor/esquema_cuidados_mayores.py"
