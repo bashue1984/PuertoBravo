@@ -14,6 +14,11 @@ from juego import actualizador as A, edicion_comunidad as E
 SOURCE = "d9916d0242ed58125866e5c4771d886964a0a0a6"
 RUN = "48777018595"
 REPOSITORY_ID = "1473257834"
+CANDIDATE_JOBS = ("Architecture and lint", "Unit tests and negative controls", "Focused gameplay checks",
+                  "Focused updater checks", "Compile and verify a candidate artifact",
+                  "Prepare verified manual release packages")
+PUBLICATION_JOB = "Publish verified manual community release"
+MAX_PROVENANCE_JOBS = 100
 PUBLIC_ATTEMPTS = 16
 PUBLIC_RETRY_SECONDS = 2
 PUBLIC_WINDOW_SECONDS = 30
@@ -75,7 +80,10 @@ def configuration(data):
             or data.get("source_sha") != SOURCE or str(data.get("run_id")) != RUN
             or data.get("repository") != REPOSITORY or data.get("version") != P.VERSION):
         raise ValueError("The reviewed activation configuration is incomplete or different")
-    P.positive(data.get("run_attempt", ""))
+    candidate = P.positive(data.get("run_attempt", ""))
+    publication = P.positive(data.get("publication_attempt", ""))
+    if int(publication) < int(candidate):
+        raise ValueError("Publication cannot precede the candidate attempt")
     P.positive(data.get("candidate_artifact_id", ""))
     P.hash_value(data.get("candidate_sha256"))
     P.hash_value(data.get("receipt_sha256"))
@@ -98,14 +106,51 @@ def authorised_context(env, event):
         raise ValueError("An explicitly marked push to the fixed activation branch is required")
 
 
+def successful_jobs(api, ctx, required):
+    """Comprueba una lista completa y acotada del intento, nunca sus alias posteriores."""
+    path = (PREFIX + "/actions/runs/" + ctx["run_id"] + "/attempts/" + ctx["run_attempt"]
+            + "/jobs?per_page=" + str(MAX_PROVENANCE_JOBS))
+    result = api.json("GET", path)
+    if not isinstance(result, dict):
+        raise ValueError("The attempt job listing is not an object")
+    total, jobs = result.get("total_count"), result.get("jobs")
+    if (type(total) is not int or not 1 <= total <= MAX_PROVENANCE_JOBS
+            or not isinstance(jobs, list) or len(jobs) != total):
+        raise ValueError("The attempt job listing is incomplete or exceeds its bound")
+    names, identities = {}, set()
+    for job in jobs:
+        if (not isinstance(job, dict) or not isinstance(job.get("name"), str) or not job["name"]
+                or str(job.get("run_id")) != ctx["run_id"] or str(job.get("run_attempt")) != ctx["run_attempt"]
+                or job.get("head_sha") != ctx["source_sha"]):
+            raise ValueError("An Actions job does not match the exact attempt provenance")
+        ident = P.positive(job.get("id", ""))
+        if job["name"] in names or ident in identities:
+            raise ValueError("The attempt contains ambiguous duplicate jobs")
+        names[job["name"]] = job
+        identities.add(ident)
+    for name in required:
+        job = names.get(name, {})
+        if job.get("status") != "completed" or job.get("conclusion") != "success":
+            raise ValueError("A required Actions job did not finish successfully")
+
+
 def authenticate(api, cfg):
     configuration(cfg)
     ctx = {"source_sha": SOURCE, "run_id": RUN, "run_attempt": str(cfg["run_attempt"]),
            "repository_id": REPOSITORY_ID}
-    run = P.authenticate_run(api, ctx)
-    if (run.get("status") != "completed" or run.get("conclusion") != "success"
-            or not run.get("head_commit", {}).get("message", "").startswith(P.MARKER)):
+    candidate = P.authenticate_run(api, ctx)
+    publication_ctx = dict(ctx, run_attempt=str(cfg["publication_attempt"]))
+    same_attempt = publication_ctx["run_attempt"] == ctx["run_attempt"]
+    publication = candidate if same_attempt else P.authenticate_run(api, publication_ctx)
+    for run in (candidate, publication):
+        if (run.get("status") != "completed"
+                or not run.get("head_commit", {}).get("message", "").startswith(P.MARKER)):
+            raise ValueError("The exact manual publication run must finish successfully first")
+    if publication.get("conclusion") != "success":
         raise ValueError("The exact manual publication run must finish successfully first")
+    if not same_attempt:
+        successful_jobs(api, ctx, CANDIDATE_JOBS)
+        successful_jobs(api, publication_ctx, (PUBLICATION_JOB,))
     P.authenticate_artifact(api, ctx, cfg["candidate_artifact_id"], cfg["candidate_sha256"],
                             "PuertoBravo-candidate-" + SOURCE + ".zip")
     return ctx
@@ -385,6 +430,7 @@ def activate(api, cfg, directory):
     except ERRORS:
         raise StatusUpdateFailed("Stable activation is verified; release status needs recovery") from None
     return dict(result, version=P.VERSION, source_sha=SOURCE, manual_run=RUN,
+                run_attempt=ctx["run_attempt"], publication_attempt=str(cfg["publication_attempt"]),
                 receipt_sha256=cfg["receipt_sha256"], manifest_sha256=V.sha(raw),
                 automatic_updates=True, previous_manifest_sha256=OLD_HASH)
 
@@ -407,10 +453,12 @@ def main():
     parser.add_argument("stage", choices=("plan", "activate"))
     parser.add_argument("--directory", type=Path)
     args = parser.parse_args()
+    attempts = {}
     try:
         event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
         authorised_context(os.environ, event)
         cfg = configuration(json.loads((P.ROOT / "docs/release-activation-1.8.5.3.json").read_text(encoding="utf-8")))
+        attempts = {key: str(cfg[key]) for key in ("run_attempt", "publication_attempt")}
         api = Github(os.environ.get("GH_TOKEN", ""))
         authenticate(api, cfg)
         if args.stage == "plan":
@@ -427,19 +475,19 @@ def main():
                 return 1
         return 0
     except TransitionFailed as error:
-        result = {"automatic_updates": False if error.restored else None,
+        result = {**attempts, "automatic_updates": False if error.restored else None,
                   "rollback_verified": error.restored, "transition": error.transition, "rollback": error.rollback}
         result_receipt(result)
         print(json.dumps(result), file=sys.stderr)
         return 1
     except StatusUpdateFailed as error:
-        result = {"automatic_updates": True, "release_status_verified": False,
+        result = {**attempts, "automatic_updates": True, "release_status_verified": False,
                   "phase": "update-release-status", **safe_error(error)}
         result_receipt(result)
         print(json.dumps(result), file=sys.stderr)
         return 1
     except ERRORS as error:
-        result = {"automatic_updates": None, "phase": "activation-preflight-or-verification", **safe_error(error)}
+        result = {**attempts, "automatic_updates": None, "phase": "activation-preflight-or-verification", **safe_error(error)}
         result_receipt(result)
         print(json.dumps(result), file=sys.stderr)
         return 1
