@@ -11,7 +11,10 @@ from herramientas import candidato_smoke_carretera as R
 
 def test_sondas_carretera_conservan_recibos_previos_y_usan_servicios_nativos(robot):
     recibo = {"checks": []}
+    S.infancia(robot.app, pygame, recibo)
+    S.infancia_publica(robot.app, pygame, recibo)
     S.adulto(robot.app, pygame, recibo)
+    S.vida_publica(robot.app, pygame, recibo)
     H.ejecutar(robot.app, pygame, recibo, S.comprobar, S.elegir)
     anterior = robot.app.partida
     assert anterior.j.veh is not None and anterior.j.veh.alt > 0
