@@ -220,7 +220,10 @@ def _reanudar(app, info=None):
         return
 
     def trabajo(tarea):
-        return P.comprobar(preparada, A.carpeta_programa(), A.carpeta_trabajo(), cancelado=lambda: tarea.cancelada)
+        candidatas = (A.carpeta_preparacion(), A.carpeta_trabajo())
+        normal = lambda ruta: os.path.normcase(os.path.abspath(ruta))
+        trabajo = next((ruta for ruta in candidatas if normal(ruta) == normal(preparada["trabajo"])), candidatas[0])
+        return P.comprobar(preparada, A.carpeta_programa(), trabajo, cancelado=lambda: tarea.cancelada)
 
     def fin(bat, error):
         if getattr(app, "act_tarea", None) is not t:
@@ -275,21 +278,13 @@ def descargar(app, info):
     if getattr(app, "act_lista", None) or getattr(app, "act_preparacion", None):
         _reanudar(app, info)
         return
-    trabajo_dir = A.carpeta_trabajo()
-    if E.activa():
-        try:
-            ocupada = os.path.lexists(trabajo_dir) and (not os.path.isdir(trabajo_dir) or os.listdir(trabajo_dir))
-        except OSError as error:
-            app.son("error")
-            app.decir(str(A.error_de_disco(error, tr("preparar la actualización"))), True)
-            return
-        if ocupada:
-            app.son("error")
-            app.decir(tr("Hay una preparación anterior en la carpeta de actualización. No se sobrescribe ni se borra. ") + A.A_MANO, True)
-            return
-    elif os.path.lexists(trabajo_dir):
-        registro.info("actualizar", "Restos de una preparación anterior: se limpian antes de descargar")
-        A.limpiar()
+    trabajo_dir = A.carpeta_preparacion()
+    try:
+        A.comprobar_preparacion()
+    except A.ErrorActualizacion as error:
+        app.son("error")
+        app.decir(str(error), True)
+        return
     estado = {"cuarto": 0}
 
     def trabajo(tarea):
@@ -306,7 +301,9 @@ def descargar(app, info):
                 estado["cuarto"] = cuarto
                 tarea.decir(tr('{v} por ciento.').format(v=(cuarto * 25)))
         comprobar_cancelacion()
-        ruta = A.descargar(info, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app))
+        A.preparar_preparacion()
+        comprobar_cancelacion()
+        ruta = A.descargar(info, carpeta=trabajo_dir, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app))
         comprobar_cancelacion()
         tarea.estado = tr("Descarga comprobada. Preparando la instalación.")
         tarea.decir(tarea.estado)
@@ -419,7 +416,7 @@ def _instalar(app, bat, confirmado=False):
         return _confirmar_servidor(app, bat, fichas)
     if fichas:
         try:
-            parar = getattr(app, "act_parar_servidores", None) or A.pedir_parada_servidores
+            parar = getattr(app, "act_parar_servidores", None) or (lambda fichas: A.pedir_parada_servidores(fichas, trabajo=os.path.dirname(bat)))
             parar(fichas)
             registro.info("actualizar", "Se pide a los servidores en línea abiertos que se cierren para actualizar", cuantos=len(fichas),
                           tipos=",".join(f["tipo"] for f in fichas))

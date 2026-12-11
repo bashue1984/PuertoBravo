@@ -28,7 +28,7 @@ def update(monkeypatch, tmp_path):
         native = {tail: importlib.import_module(name + "." + tail) for tail in (
             "i18n", "registro", "edicion_comunidad", "fuentes_oficiales",
             "vozgen", "actualizador", "menus", "menus_actualizar",
-            "actualizacion_preparada", "mando")}
+            "actualizacion_preparada", "actualizacion_carpetas", "mando")}
     else:
         name = "_pb_background_update_unit"
         package = types.ModuleType(name)
@@ -74,7 +74,8 @@ def update(monkeypatch, tmp_path):
         pass
     folder = tmp_path / "community"
     folder.mkdir()
-    stage = folder / "data" / "actualizacion"
+    root = folder / "data" / "actualizacion"
+    stage = root / "juego"
     calls = dict(download=0, extract=0, prepare=0, cleanup=0, launch=0, close=0)
     def download(info, **kwargs):
         calls["download"] += 1
@@ -99,13 +100,13 @@ def update(monkeypatch, tmp_path):
         return str(p)
     def clean():
         calls["cleanup"] += 1
-        shutil.rmtree(stage, ignore_errors=True)
+        paths.limpiar(str(root), str(folder))
     def launch(path):
         assert Path(path).is_file()
         calls["launch"] += 1
     a = module("actualizador", ErrorActualizacion=ErrorActualizacion, Cancelado=Cancelado,
         A_MANO="Manual update instructions.", FUENTES=("github", "servidor"),
-        carpeta_trabajo=lambda: str(stage), carpeta_programa=lambda: str(folder),
+        carpeta_trabajo=lambda: str(root), carpeta_programa=lambda: str(folder),
         descargar=download, extraer=extract, escribir_instalador=prepare, limpiar=clean,
         puede_instalar=lambda: True, problema_para_descargar=lambda *a, **k: "",
         problemas_para_instalar=lambda *a, **k: [], servidores_en_marcha=lambda: [],
@@ -123,6 +124,15 @@ def update(monkeypatch, tmp_path):
         setattr(package, tail, obj)
         spec.loader.exec_module(obj)
         return obj
+    paths = load("actualizacion_carpetas")
+    def check():
+        try:
+            paths.comprobar(str(root))
+        except (OSError, ValueError) as e:
+            raise ErrorActualizacion(str(e)) from e
+    a.carpeta_preparacion = lambda: str(stage)
+    a.comprobar_preparacion = check
+    a.preparar_preparacion = lambda: paths.preparar(str(root), str(folder))
     menus = load("menus")
     update = load("menus_actualizar")
     if compiled or (source / "actualizacion_preparada.py").is_file():
@@ -415,3 +425,37 @@ def test_late_callback_cannot_clean_or_replace_another_operations_state(update):
     assert x.app.act_lista == ("another.bat", "another version")
     assert x.app.act_preparacion == {"other": "preparation"}
     assert x.calls["cleanup"] == 0
+
+
+
+@pytest.mark.parametrize("sibling", ["componentes", "componentes_conflictos", "musica_respaldo", "componentes_reinicio"])
+def test_component_work_does_not_block_update_or_get_deleted(update, sibling):
+    x = update
+    keep = x.stage.parent / sibling / "receipt-or-local-copy.bin"
+    keep.parent.mkdir(parents=True)
+    keep.write_bytes(b"component recovery bytes")
+    task = x.start(True)
+    x.finish(task)
+    assert x.calls["download"] == x.calls["extract"] == x.calls["launch"] == 1
+    x.A.limpiar()
+    assert not x.stage.exists()
+    assert keep.read_bytes() == b"component recovery bytes"
+
+
+def test_legacy_ready_batch_still_resumes_without_redownload(update):
+    x = update
+    legacy = x.stage.parent
+    (legacy / "nueva").mkdir(parents=True)
+    (legacy / "nueva" / "PuertoBravo.exe").write_bytes(b"verified legacy update")
+    bat = legacy / "instalar_actualizacion.bat"
+    bat.write_text("legacy installer", encoding="utf-8")
+    prepared = x.load("actualizacion_preparada")
+    x.app.act_preparacion = prepared.recordar(x.info, str(bat), str(x.folder), str(legacy))
+    x.app.act_lista = (str(bat), x.info.version)
+    x.U.descargar(x.app, x.info)
+    task = x.app.pila[-1]
+    task.hilo = True
+    x.finish(task)
+    assert x.calls["download"] == x.calls["extract"] == x.calls["cleanup"] == 0
+    assert x.calls["launch"] == x.calls["close"] == 1
+    assert bat.read_text(encoding="utf-8") == "legacy installer"
