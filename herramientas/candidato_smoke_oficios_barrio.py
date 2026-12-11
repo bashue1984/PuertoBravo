@@ -92,7 +92,9 @@ def _leche(app, pygame, recibo, comprobar, elegir, nativas):
     x, y = p.mundo.punto_libre(p.j.x, p.j.y)
     p.j.x, p.j.y = x, y
     v = p.crear_vehiculo("furgoneta", x, y, 0, None)
-    v.propio, v.mio, v.cerrado, v.ocupado = True, True, False, False
+    if not p.hacer_mio(v, callar=True):
+        raise RuntimeError("No se pudo registrar el vehículo del reparto")
+    v.ocupado = False
     v.en_marcha, v.motor_apagado, v.arranque_hasta = True, False, None
     v.ia, v.vel = None, 0.0
     carga = copy.deepcopy(p.j.encima)
@@ -116,18 +118,19 @@ def _leche(app, pygame, recibo, comprobar, elegir, nativas):
         app.teclas.discard(pygame.K_DOWN)
     parado = abs(v.vel) <= 3
     hogar = nativas["_situar"](p, c["clientes"][0]["lugar"])
-    cuentas = _foto(p)
+    cuentas = copy.deepcopy((p.j.dinero, p.j.encima, p.j.reparto_leche.datos))
     menus_lugar.lugar(p, hogar)
     no_entrega = not any(o.texto.startswith(("Reparto de leche", "Entregar la leche"))
                         for o in getattr(app.pila[-1], "opciones", []))
-    sin_transferir = _foto(p) == cuentas
+    sin_transferir = (p.j.dinero, p.j.encima, p.j.reparto_leche.datos) == cuentas
     nativas["_al_juego"](app, pygame)
     app.inyectar(pygame.K_f)
     _comprobar(recibo, comprobar, "milk_native_vehicle_cargo", {
         "subida_con_f": subio,
         "movimiento_nativo": movio,
         "frenado_nativo": parado,
-        "entrega_a_pie": no_entrega and sin_transferir,
+        "sin_menu_entrega_a_bordo": no_entrega,
+        "sin_transferencia_a_bordo": sin_transferir,
         "bajada_con_f": p.j.veh is None and v in p.vehiculos and not v.muerto,
         "carga_conservada": p.j.encima == carga,
         "contrato_independiente": libro["contrato"]["estado"] == "activo",
