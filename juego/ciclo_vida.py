@@ -34,8 +34,13 @@ def local(p):
     return N.local(p)
 
 
+def _infancia_activa(p):
+    datos = getattr(getattr(p.j, "infancia", None), "datos", {})
+    return isinstance(datos, dict) and datos.get("fase") in ("infancia", "transicion")
+
+
 def activo(p):
-    return local(p) and (bool(p.cfg["vida_realista"]) or p.truco("envejecimiento_instantaneo")
+    return local(p) and (_infancia_activa(p) or bool(p.cfg["vida_realista"]) or p.truco("envejecimiento_instantaneo")
                          or p.cfg["brotes_ficticios"] or p.cfg["brotes_delictivos"]
                          or bool(getattr(p.j, "ciclo_vida", {}).get("brote"))
                          or bool(getattr(p.j, "ciclo_vida", {}).get("seguimiento_enfermedad")))
@@ -244,10 +249,15 @@ def _edad_dia(p, c, dias, jugador=False):
     if c.get("muerto"):
         return
     if jugador and p.truco("inmortal"):
+        edad_actual = max(0.0, _num(c.get("edad_dias")))
+        c["edad_dias"] = min(18 * ANIO, edad_actual + delta) if edad_actual < 18 * ANIO else edad_actual
         c["enfermedad"] = {}
         c.pop("agonia", None)
         return
-    c["edad_dias"] = max(0, _num(c.get("edad_dias"))) + delta
+    edad_actual = max(0, _num(c.get("edad_dias")))
+    c["edad_dias"] = edad_actual + delta
+    if jugador and _infancia_activa(p):
+        c["edad_dias"] = max(edad_actual, min(18 * ANIO, c["edad_dias"]))
     if c["edad_dias"] >= _num(c.get("limite_dias"), 90 * ANIO):
         _terminal(c, "vejez")
     enfermedad = c.get("enfermedad")
@@ -277,7 +287,7 @@ def dia(p):
     if not activo(p):
         return
     dias = p.dia - antes
-    if p.cfg["vida_realista"]:
+    if p.cfg["vida_realista"] or _infancia_activa(p):
         e["tiempo_edad"] += dias * velocidad(p)
     e["tiempo_salud"] += dias
     for q, c, r in list(_registros(p)):

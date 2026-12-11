@@ -1,0 +1,239 @@
+"""La infancia guiada, su calendario y la entrada en la historia adulta."""
+import math
+
+from . import ciclo_vida as C
+from . import infancia_familia as F
+from . import menus_infancia
+from .encuentros import dia_semana
+from .infancia_actividades import Reglas
+from .subsistemas import Subsistema, registrar
+from .vida import HAB_NOMBRE
+
+
+def activa(p):
+    estado = getattr(getattr(p, "j", None), "infancia", None)
+    datos = getattr(estado, "datos", None)
+    return isinstance(datos, dict) and datos.get("fase") in ("infancia", "transicion")
+
+
+def _numero(valor, defecto=0.0):
+    if isinstance(valor, bool):
+        return defecto
+    try:
+        numero = float(valor)
+    except (TypeError, ValueError, OverflowError):
+        return defecto
+    return numero if math.isfinite(numero) else defecto
+
+
+def _rechazo(motivo):
+    return dict(ok=False, motivo=motivo, minutos=0, habilidades={}, premios=0,
+                texto="", texto_en="", practica=False, cuidado="")
+
+
+@registrar
+class Infancia(Subsistema):
+    nombre = "infancia"
+
+    def __init__(self, p):
+        super().__init__(p)
+        self.reglas = Reglas(p.datos.get("infancia_actividades", []))
+
+    @property
+    def datos(self):
+        return self.j.infancia.datos
+
+    @property
+    def edad(self):
+        return C.edad(self.p)
+
+    def activa(self):
+        return activa(self.p)
+
+    def _vigente(self):
+        return getattr(self.p.app, "partida", None) is self.p
+
+    def _muerto(self):
+        return bool(C.cuerpo(self.p).get("muerto"))
+
+    def conectar(self, eventos):
+        eventos.escuchar("dia_nuevo", self._al_dia)
+
+    def iniciar(self):
+        if self.datos or not C.local(self.p):
+            return False
+        p = self.p
+        hogar = p.lugares.get("casa_abuela")
+        if hogar is None:
+            return False
+        self.j.infancia.datos = dict(v=1, fase="infancia", hogar=hogar.id, guardian="Encarna",
+                                    nacimiento_dia=p.dia, dia_ultimo=p.dia, dias_cuidados=0,
+                                    asistencias=0, tareas=0, faltas=0, avisos=0,
+                                    vales=0, amistad=0, voz_futura_avisada=False)
+        c = C.cuerpo(p)
+        c.update(edad_dias=0.0, muerto=False, enfermedad={})
+        c.pop("agonia", None)
+        C.estado(p).pop("muerte_pendiente", None)
+        self._sincronizar()
+        p.intro_pendiente = False
+        self._situar(hogar)
+        F.iniciar(self)
+        return True
+
+    def _situar(self, lugar, desplazamiento=0):
+        p = self.p
+        x, y = lugar.x + desplazamiento, lugar.y
+        if lugar.mapa != p.mundo.id:
+            p.cambiar_mapa(lugar.mapa, x, y)
+        p.j.x, p.j.y = x, y
+
+    def _sincronizar(self):
+        e = C.estado(self.p)
+        c = e["jugador"]
+        e["dia"] = self.p.dia
+        c["marca"], c["marca_salud"] = e["tiempo_edad"], e["tiempo_salud"]
+
+    def _actualizar_etapa(self):
+        if self.datos.get("fase") != "infancia" or self._muerto():
+            return
+        edad = self.edad
+        aniversario = round(edad)
+        if math.isclose(edad, aniversario, rel_tol=0.0, abs_tol=1e-9):
+            C.cuerpo(self.p)["edad_dias"] = aniversario * C.ANIO
+        if self.edad >= 18:
+            self.datos["fase"] = "transicion"
+
+    def _al_dia(self, dia):
+        if not self.activa() or not self._vigente():
+            return
+        # El reloj nativo ya llamó a ciclo_vida.dia antes de emitir este evento.
+        self._actualizar_etapa()
+        F.actualizar(self)
+
+    def _quitar_menus(self):
+        app = self.p.app
+        if self.p not in app.pila:
+            return False
+        del app.pila[app.pila.index(self.p) + 1:]
+        app.teclas.clear()
+        return True
+
+    def continuar_muerte(self):
+        if not self.activa() or not self._vigente() or not self._muerto():
+            return False
+        if getattr(self.p, "_herencia_iniciada", False):
+            return True
+        if not self._quitar_menus():
+            return False
+        C.estado(self.p)["muerte_pendiente"] = True
+        return C.procesar_muerte(self.p)
+
+    def bloquear(self):
+        if not self.activa() or not self._vigente():
+            return False
+        self.p.intro_pendiente = False
+        if self._muerto():
+            self.continuar_muerte()
+            return True
+        self._actualizar_etapa()
+        app = self.p.app
+        if app.pila and app.pila[-1] is self.p:
+            menus_infancia.abrir(self)
+        return True
+
+    def _rutina(self):
+        d = self.datos
+        if d.get("dia_ultimo") == self.p.dia:
+            return
+        d["dia_ultimo"] = self.p.dia
+        d["dias_cuidados"] = max(0, int(_numero(d.get("dias_cuidados")))) + 1
+        self.j.hambre = self.j.sed = self.j.sueno = 0.0
+        if (6 <= self.edad < 18 and dia_semana(self.p) < 5
+                and d.get("asistencia_ultimo_dia") != self.p.dia):
+            d["asistencias"] = max(0, int(_numero(d.get("asistencias")))) + 1
+            d["asistencia_ultimo_dia"] = self.p.dia
+
+    def _avanzar_reloj(self, minutos, *, rutina=False, condena=False):
+        p = self.p
+        restante = _numero(minutos)
+        transcurrido = 0.0
+        while restante > 0 and self._vigente() and not self._muerto():
+            if not condena and self.datos.get("fase") != "infancia":
+                break
+            tramo = min(restante, max(0.0, 1440.0 - p.reloj))
+            tramo = C.siguiente_plazo(p, tramo)
+            if tramo > 0:
+                C.paso(p, tramo)
+                p.reloj += tramo
+                restante -= tramo
+                transcurrido += tramo
+            cruzo = p.reloj >= 1440
+            if cruzo:
+                p.reloj -= 1440
+                if not p.truco("dia_marmota"):
+                    p.dia += 1
+                    C.dia(p)
+                    if rutina:
+                        self._rutina()
+            self._actualizar_etapa()
+            F.actualizar(self)
+            if tramo <= 0 and not cruzo:
+                break
+        return transcurrido
+
+    def avanzar(self, minutos):
+        if not self.activa() or not self._vigente() or self.datos.get("fase") != "infancia":
+            return False
+        return self._avanzar_reloj(minutos) > 0
+
+    def avanzar_anio(self):
+        if (not self.activa() or not self._vigente() or self._muerto()
+                or self.datos.get("fase") != "infancia" or self.p.truco("dia_marmota")):
+            return False
+        hasta = min(18, math.floor(self.edad) + 1) * C.ANIO
+        dias = max(1, math.ceil((hasta - C.cuerpo(self.p)["edad_dias"]) / C.velocidad(self.p)))
+        return self._avanzar_reloj(dias * 1440, rutina=True) > 0
+
+    def realizar(self, actividad, acierto=True):
+        if (not self.activa() or not self._vigente() or self._muerto()
+                or self.datos.get("fase") != "infancia"):
+            return _rechazo("fase")
+        resultado = self.reglas.realizar(self.datos, self.edad, actividad, self.p.dia, acierto=acierto)
+        if not resultado["ok"]:
+            return resultado
+        for habilidad, puntos in resultado["habilidades"].items():
+            if habilidad in HAB_NOMBRE:
+                self.j.hab[habilidad] = min(6000.0, max(0.0, _numero(self.j.hab.get(habilidad))) + puntos)
+        if resultado["cuidado"] == "alimentacion":
+            self.j.hambre = self.j.sed = 0.0
+        elif resultado["cuidado"] == "descanso":
+            self.j.sueno = 0.0
+        self.avanzar(resultado["minutos"])
+        return resultado
+
+    def terminar(self):
+        if (not self.activa() or not self._vigente() or self._muerto()
+                or self.datos.get("fase") != "transicion" or self.edad < 18 or self.p.truco("dia_marmota")):
+            return False
+        p = self.p
+        bar = p.lugares.get("bar_gaviota")
+        if bar is None or self.datos.get("historia_iniciada"):
+            return False
+        edad = C.cuerpo(p)["edad_dias"]
+        dia = p.dia
+        self.datos["historia_iniciada"] = True
+        self._avanzar_reloj(3 * C.ANIO * 1440, condena=True)
+        if self._muerto() or not self._vigente():
+            self.continuar_muerte()
+            return False
+        F.terminar(self)
+        self.datos["fase"] = "adulta"
+        self.datos["dia_salida"] = p.dia
+        self.datos["dias_condena"] = p.dia - dia
+        C.cuerpo(p)["edad_dias"] = edad if p.truco("inmortal") else edad + 3 * C.ANIO
+        self._sincronizar()
+        self._situar(bar, -25)
+        p.intro_pendiente = True
+        if self._quitar_menus():
+            p.al_entrar()
+        return True
