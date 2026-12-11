@@ -404,8 +404,11 @@ class ComercioLocal(Subsistema):
             modo = "comer" if "comer" in s.get("modos", ()) else "llevar"
             for o in self.ofertas(l, s["id"], modo):
                 if o["disponibles"] and o["info"]["comestible"] and o["info"].get(necesidad, 0) > 0:
+                    minutos = 4 if o["info"]["bebida"] else 8
+                    if modo == "comer" and s.get("estilo") == "mesa":
+                        minutos += s["minutos"]
                     out.append(dict(accion="comer", comercio=s["id"], producto=o["id"], precio=o["precio"],
-                                    nombre=o["nombre"], hambre=o["info"]["hambre"], sed=o["info"]["sed"], minutos=0))
+                                    nombre=o["nombre"], hambre=o["info"]["hambre"], sed=o["info"]["sed"], minutos=minutos))
         return out
 
     def comprar_npc(self, q, l, oferta):

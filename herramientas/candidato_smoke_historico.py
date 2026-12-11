@@ -165,7 +165,8 @@ def ejecutar(app, pygame, recibo, comprobar, elegir):
     finally:
         p.eventos.dejar("tiempo", observar)
     ultimo = observados[-1] if observados else (0, -1, -1, -1, -1, [], {})
-    esperados = max(0, ultimo[1] - 30), max(0, ultimo[2] - 10), min(p.j.salud_max, ultimo[3] + 8)
+    # La comida nativa hidrata un 40 % de su efecto sobre el hambre, además de la bebida.
+    esperados = max(0, ultimo[1] - 30), max(0, ultimo[2] - 30 * .4 - 10), min(p.j.salud_max, ultimo[3] + 8)
     criterios = {
         "minutos": bool(observados) and math.isclose(sum(x[0] for x in observados), 5, abs_tol=1e-7),
         "sin_pago_anticipado": all((x[4], x[5], x[6]) == antes[:3] for x in observados),
