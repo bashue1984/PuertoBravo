@@ -135,6 +135,7 @@ class Infancia(Subsistema):
         if self._muerto():
             self.continuar_muerte()
             return True
+        F.actualizar(self)
         self._actualizar_etapa()
         app = self.p.app
         if app.pila and app.pila[-1] is self.p:
@@ -157,6 +158,8 @@ class Infancia(Subsistema):
         p = self.p
         restante = _numero(minutos)
         transcurrido = 0.0
+        if restante > 0:
+            F.actualizar(self)
         while restante > 0 and self._vigente() and not self._muerto():
             if not condena and self.datos.get("fase") != "infancia":
                 break

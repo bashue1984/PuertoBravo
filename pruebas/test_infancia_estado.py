@@ -307,7 +307,7 @@ def test_reintentar_una_condena_parcial_no_repite_el_tiempo_transcurrido(monkeyp
     llamada = I.F.actualizar
     intentos = []
     def interrumpir(sistema):
-        if not intentos:
+        if not intentos and p.dia == 549:
             intentos.append(True)
             raise RuntimeError("interrupción simulada después de avanzar el reloj")
         llamada(sistema)
@@ -372,3 +372,20 @@ def test_ultimo_paso_de_la_condena_no_repite_la_introduccion(monkeypatch):
     assert llamadas["intro"] == llamadas["familia_terminar"] == 1
     assert not s.paso_avance() and not s.terminar()
     assert llamadas["intro"] == 1 and p.dia == 1096
+
+
+def test_los_familiares_se_restauran_antes_del_siguiente_paso_de_vida(monkeypatch):
+    p, s, _, _, _ = _base(monkeypatch)
+    s.iniciar()
+    orden = []
+    paso = C.paso
+    def actualizar(sistema):
+        orden.append("familia")
+    def vivir(partida, minutos):
+        assert orden and orden[-1] == "familia"
+        orden.append("vida")
+        return paso(partida, minutos)
+    monkeypatch.setattr(I.F, "actualizar", actualizar)
+    monkeypatch.setattr(C, "paso", vivir)
+    assert s.avanzar(60)
+    assert orden == ["familia", "vida", "familia"]
