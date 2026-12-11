@@ -25,6 +25,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
+      - name: Generate current native version headers for the test checkout
+        run: python herramientas/poner_version.py
       - name: Architecture and syntax
         shell: pwsh
         run: |
