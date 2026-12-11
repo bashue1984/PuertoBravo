@@ -1,6 +1,7 @@
 """El botiquín usa las reglas nativas y respeta la custodia familiar."""
 from .i18n import tr
 from . import infancia_pertenencias as IP
+from .biblioteca import extra_botiquin
 
 
 def usar_botiquin(self):
@@ -14,7 +15,6 @@ def usar_botiquin(self):
         self.decir(tr("No te quedan botiquines."), True)
     elif herido is not None:
         j.objetos["botiquin"] -= 1
-        from .biblioteca import extra_botiquin               # con primeros auxilios, el botiquín cura más (biblioteca.py)
         herido.salud = min(self.salud_max_aliado(herido), herido.salud + 50 + extra_botiquin(self))
         self.son("curar", cat="interfaz")
         self.decir(tr('Curas a {nombre} con un botiquín. {salud} Te quedan {botiquin}.').format(nombre=herido.nombre, salud=self.salud_aliado_txt(herido), botiquin=j.objetos['botiquin']), True)
@@ -23,7 +23,6 @@ def usar_botiquin(self):
         self.decir(tr("Tu salud ya está al máximo: guardas el botiquín."), True)
     else:
         j.objetos["botiquin"] -= 1
-        from .biblioteca import extra_botiquin
         j.salud = min(j.salud_max, j.salud + 50 + extra_botiquin(self))
         self.son("curar", cat="interfaz")
         self.decir(tr('Usas un botiquín. Salud {int}. Te quedan {botiquin}.').format(int=(int(j.salud)), botiquin=(j.objetos['botiquin'])) + self.vc_botiquin(), True)

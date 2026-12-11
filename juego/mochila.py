@@ -18,6 +18,7 @@ import math
 import random
 
 from .ajustes import Ajustes
+from .menus import Menu, Opcion
 from . import infancia_pertenencias as P
 from .menus_pertenencias_infancia import desviar
 
@@ -259,7 +260,6 @@ class Mochila:
 # ====================================================================== menús
 def menu_mochila(p, l=None):
     """Lo que llevas en la mochila. Con `l` (una casa tuya), cada objeto se puede dejar en el armario."""
-    from .menus import Menu, Opcion
     if desviar(p):
         return
     app, j = p.app, p.j
@@ -316,7 +316,6 @@ def menu_mochila(p, l=None):
 
 def menu_armario(p, l):
     """El armario de una casa tuya: guardar y sacar objetos, mercancía y armas."""
-    from .menus import Menu, Opcion
     if desviar(p):
         return
     app, j = p.app, p.j
@@ -459,7 +458,6 @@ def menu_armario(p, l):
 
 def opciones_empenos(p, l, refrescar):
     """Lo que añade la mochila al menú de una casa de empeños: vender tus objetos."""
-    from .menus import Opcion
     if P.menor(p):
         return []
     j = p.j
@@ -513,7 +511,6 @@ def opciones_empenos(p, l, refrescar):
 
 def opcion_mochila_grande(p, refrescar):
     """En una tienda de ropa: una mochila más grande."""
-    from .menus import Opcion
     j = p.j
     if getattr(j, "mochila_grande", False):
         return []
