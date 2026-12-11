@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "ready": false,
+  "repository": "bashue1984/PuertoBravo",
+  "version": "1.8.5.2",
+  "source_sha": "5fb4889901bdfdbad165195efa2d88137f4ed5ec",
+  "run_id": "48730009793",
+  "run_attempt": null,
+  "candidate_artifact_id": null,
+  "candidate_sha256": null,
+  "receipt_sha256": null,
+  "prepared_artifact_ids": {
+    "windows-x64": null,
+    "portable": null,
+    "source": null,
+    "receipt": null
+  }
+}
