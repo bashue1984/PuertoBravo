@@ -89,9 +89,38 @@ for code, detail in general["idiomas"].items():
     assert read(f"traduccion/{code}/{code}.json")["textos"] == catalog
     for key in set(detail) - {"sin_traducir", "claves_antiguas_conservadas"}:
         assert detail[key] == oldgeneral["idiomas"][code][key], (code, key)
-for key in set(general) - {"version", "idiomas"}:
+for key in set(general) - {"version", "idiomas", "mando"}:
     assert general[key] == oldgeneral[key], key
 assert VERSION == "1.8.5.3" and VERSION_BASE == "1.8.5"
+# La muestra oficial permanece igual; se mide de nuevo solo la cobertura
+# comunitaria del conversor real, incluidas sus omisiones explícitas.
+from pruebas import test_184_mando_idiomas as M
+from juego import i18n
+sample = M._muestra_actual()
+measured = M._recoger_resultados(sample)
+es = measured["es"]["cambian"]
+controller = general["mando"]
+controller["cantidad_muestra_comunidad"] = len(sample)
+controller["firma_muestra_comunidad"] = G.firma(sample)
+for code in M.IDIOMAS:
+    converted = measured[code]["cambian"]
+    missing = sorted(k for k, contexts in es.items()
+                     if not all(context in converted.get(k, ()) for context in contexts))
+    false_positive = sorted(k for k in converted if k not in es)
+    controller["cobertura_comunidad"][code] = {
+        "total": len(es), "correct": len(es) - len(missing),
+        "missing": missing, "false_positive": false_positive}
+    untranslated = sum(not i18n.catalogo(code).get(k) for k in missing)
+    controller["clasificacion_omisiones"][code] = {
+        "sin_traducir": untranslated,
+        "traducidas_sin_conversion_completa": len(missing) - untranslated}
+for key in ("muestra_oficial", "nota"):
+    assert controller[key] == oldgeneral["mando"][key], key
+print("CONTROLLER_COVERAGE=" + json.dumps({
+    "sample": len(sample), "sample_hash": controller["firma_muestra_comunidad"],
+    "languages": {code: {"total": info["total"], "correct": info["correct"],
+                        "missing": len(info["missing"]), "false_positive": len(info["false_positive"])}
+                  for code, info in controller["cobertura_comunidad"].items()}))
 write(generalpath, general)
 print("CONTRACT_COUNTS=" + json.dumps({
     "zh_missing": len(zh["comunidad_sin_traducir"]),

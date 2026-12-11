@@ -7,9 +7,10 @@ import urllib.request
 from pathlib import Path
 
 assert os.environ["GITHUB_REPOSITORY"] == "bashue1984/PuertoBravo"
-assert os.environ["GITHUB_REF"] == "refs/heads/work/city-combined-check"
+assert os.environ["GITHUB_REF"] == "refs/heads/work/city-contracts-check"
 paths = ("traduccion/origen.json", "pruebas/datos/chino_comunidad_1851.json",
-         "pruebas/datos/idiomas_comunidad_1851.json")
+         "pruebas/datos/idiomas_comunidad_1851.json",
+         "traduccion/en/en.json", "data/idiomas/en/textos.json")
 receipts = []
 for path in paths:
     data = Path(path).read_bytes()
