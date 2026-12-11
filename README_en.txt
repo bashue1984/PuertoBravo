@@ -3,6 +3,7 @@ An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese,
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
 
 COMMUNITY 1.8.5.2
+  New in 1.8.5.2: guided childhood from birth, retained belongings with guardian custody and age locks, fists and kicks for local combat, and voluntary care and activities for players aged 65 or older. Update preparation separates main-game staging from component work and checks disk space including allocation-unit costs. Full details: data/docs/novedades_en.html.
   Integrates the author's 1.8.5 systems and components while retaining community features. On foot, H laughs and P shouts outside fishing; horns and sirens keep their driving controls. Voice actions are also available in My vehicles and the controller action menu.
   Options > Updates lets you preserve, update or replace ambient and radio music separately. Preserve is the default; music comes from our channel and your personal station is always private. MUSIC_REFERENCE.txt in each music folder explains supported names and formats.
   Download and install now retains your installation request when B sends it to the background. The game closes, installs and reopens when ready, or reports what is blocking installation. Prepared downloads can be reused during the same running session.
@@ -47,8 +48,7 @@ IF SOMETHING GOES WRONG
   session, with the date and time in its name. It keeps the last five. It has no personal data.
   Compress into a ZIP the folder of the session where it failed and send it, saying what you
   were doing:
-    https://github.com/hxebolax/PuertoBravo/issues
-    or on Mastodon: https://comunidad.nvda.es/@HXeBoLaX
+    https://github.com/bashue1984/PuertoBravo/issues
   While playing, F12 puts a mark in the log at the moment you notice something odd.
 
 ARTIFICIAL INTELLIGENCE, OPTIONAL
