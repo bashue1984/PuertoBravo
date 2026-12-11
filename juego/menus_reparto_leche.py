@@ -15,6 +15,7 @@ def _texto(r):
     if motivo == "cobrado":
         return tr("Ronda terminada: cobras {salario}.").format(salario=euros(r["salario"]))
     return {
+        "contabilidad": tr("No se ha confirmado el reparto. Conservas el dinero y la mercancía; vuelve a intentarlo."),
         "contexto": tr("Esta acción de reparto ya no corresponde a tu situación actual."),
         "ocupado": tr("No puedes aceptar otra ronda hoy o mientras tienes un trabajo, misión o búsqueda pendiente."),
         "precio": tr("El precio o el salario ha cambiado. Revisa el reparto antes de aceptar."),
@@ -45,12 +46,13 @@ def opciones_lugar(p, l, refrescar=None, padre=None):
         return []
     jugador, mundo = p.j, p.mundo
     cuerpo = (getattr(jugador, "ciclo_vida", {}) or {}).get("jugador", {}).get("id")
+    generacion = jugador.stats.get("generacion", 0)
     usado = False
 
     def abrir():
         nonlocal usado
         if (usado or padre is None or not p.app.pila or p.app.pila[-1] is not padre
-                or p.j is not jugador or p.mundo is not mundo
+                or p.j is not jugador or p.mundo is not mundo or p.j.stats.get("generacion", 0) != generacion
                 or (getattr(p.j, "ciclo_vida", {}) or {}).get("jugador", {}).get("id") != cuerpo):
             return
         usado = True
@@ -63,11 +65,15 @@ class MenuReparto(Menu):
     def __init__(self, p, l):
         self.p, self.l, self.s = p, l, p.sis.reparto_leche
         self.jugador, self.cuerpo, self.mundo = p.j, C.cuerpo(p)["id"], p.mundo
+        self.datos = p.j.reparto_leche.datos
+        self.generacion_personaje = p.j.stats.get("generacion", 0)
         self.generacion = 0
         super().__init__(p.app, tr("Reparto de leche"), self.opciones_reparto)
 
     def aqui(self):
         return (self.p.sis.reparto_leche is self.s
+                and self.datos is self.p.j.reparto_leche.datos
+                and self.generacion_personaje == self.p.j.stats.get("generacion", 0)
                 and self.s.aqui(self.l, jugador=self.jugador, cuerpo=self.cuerpo, mundo=self.mundo))
 
     def vigente(self, generacion=None):
@@ -129,7 +135,7 @@ class MenuReparto(Menu):
             opciones.append(Opcion(tr("Aceptar cuatro entregas: carga {precio}, salario {salario}").format(
                 precio=euros(total), salario=euros(salario)), self.accion(
                     lambda l, solicitud: self.s.aceptar(l, solicitud)
-                    if solicitud and solicitud["precio"] == precio and solicitud["salario"] == salario
+                    if solicitud and solicitud.precio == precio and solicitud.salario == salario
                     else dict(ok=False, motivo="precio")), ayuda=tr(c["ayuda"])))
         if not opciones:
             opciones.append(Opcion(tr("No hay entregas pendientes en este lugar"),

@@ -9,4 +9,4 @@ class EstadoRepartoLeche(Estado):
 
     def de_dict(self, d):
         datos = d.get("reparto_leche_datos", {})
-        self.datos = copy.deepcopy(datos) if isinstance(datos, dict) else {}
+        self.datos = copy.deepcopy(datos) if isinstance(datos, dict) else {"_invalido": True}
