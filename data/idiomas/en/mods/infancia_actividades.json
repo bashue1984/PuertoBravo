@@ -99,6 +99,21 @@
     "Resultado cuando el premio diario ya se cobró, en inglés": "Result after today's reward has already been claimed, in English",
     "Actividad de la infancia": "Childhood activity",
     "Infancia: actividades": "Childhood: activities",
-    "Descanso": "Rest"
+    "Descanso": "Rest",
+    "Ir al Parque de la Alameda con tu familiar": "Visit Alameda Park with your guardian",
+    "Una salida acompañada de dos horas al Parque de la Alameda. Comparte el premio diario de ejercicio con la zona infantil.": "A supervised two-hour visit to Alameda Park. It shares the daily exercise reward with the playground.",
+    "Disfrutas del Parque de la Alameda con tu familiar y vuelves a casa a la hora acordada.": "You enjoy Alameda Park with your guardian and return home at the agreed time.",
+    "Jugar en la zona infantil de la Alameda con tu familiar": "Play at the Alameda playground with your guardian",
+    "Una hora de juegos acompañados para edades de tres a once años. Mejora la resistencia una vez al día, compartiendo el premio con el paseo por el parque.": "One hour of supervised play for ages three to eleven. Improve stamina once per day, sharing the reward with the park outing.",
+    "Juegas en la zona infantil de la Alameda bajo la supervisión de tu familiar y volvéis a casa.": "You play at the Alameda playground under your guardian's supervision, then return home together.",
+    "Jugar a la memoria en el club juvenil del centro cívico": "Play a memory game at the community center youth club",
+    "Una sesión supervisada de una hora para edades de doce a diecisiete años. Recuerda la secuencia de colores. Puedes ganar dos vales y práctica de puntería; comparte el premio diario con los recreativos y los otros juegos. Debe terminar antes de que cierre el centro.": "A supervised one-hour session for ages twelve to seventeen. Remember the color sequence. You can earn two tickets and marksmanship practice; it shares the daily reward with the arcade and other prize games. The session must finish before the center closes.",
+    "Recuerdas la secuencia del club juvenil. El monitor te entrega dos vales y tu familiar te acompaña a casa.": "You remember the youth club's sequence. The supervisor gives you two tickets, and your guardian takes you home.",
+    "El estanque de los patos, en mitad del Parque de la Alameda. Bancos a la sombra y una zona de juegos infantiles para las salidas acompañadas.": "The duck pond in the middle of Alameda Park. Shaded benches and a children's playground for supervised outings.",
+    "Lugar existente de la salida": "Existing outing venue",
+    "Identificador opcional del lugar. La salida respeta su disponibilidad y horario; debe terminar antes del cierre.": "Optional venue ID. The outing respects its availability and opening hours and must finish by closing time.",
+    "El lugar de esta salida no está disponible. No ha pasado tiempo.": "The venue for this outing is unavailable. No time has passed.",
+    "El lugar de esta salida está cerrado ahora. No ha pasado tiempo.": "The venue for this outing is closed now. No time has passed.",
+    "No queda tiempo para completar esta actividad antes del cierre. Elige otra hora.": "There is not enough time to finish this activity before closing. Choose another time."
   }
 }
