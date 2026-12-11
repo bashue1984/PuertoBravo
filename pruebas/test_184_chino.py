@@ -284,17 +284,21 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
                      encoding="utf-8").read()
         assert '<h2 class="development-preview">' not in texto
         apartados = texto.split("<h2>")[1:]
-        assert len(apartados) >= 3
+        assert len(apartados) >= 4
         versiones = []
-        for apartado in apartados[:3]:
+        for apartado in apartados[:4]:
             titulo = apartado.split("</h2>", 1)[0]
             version = re.search(r"\d+(?:\.\d+){2,3}", titulo)
             assert version is not None
             versiones.append(version.group(0))
-        assert versiones == [juego.VERSION, "1.8.5.1", juego.VERSION_BASE]
+        assert versiones == [juego.VERSION, "1.8.5.2", "1.8.5.1", juego.VERSION_BASE]
         cantidades.append(apartados[0].count("<li>"))
-        assert 'href="updater_storage_en.html"' in apartados[0]
-    assert cantidades == [11, 11, 11]
+        assert apartados[1].count("<li>") == 11
+        assert 'href="updater_storage_en.html"' in apartados[1]
+        historial = "<h2>" + texto.split("<h2>", 2)[2]
+        import hashlib
+        assert hashlib.sha256(historial.encode("utf-8")).hexdigest() == _contrato_comunidad()["historial_novedades_1852"][idioma]
+    assert cantidades == [5, 5, 5]
 
 
 class _Documento(HTMLParser):
@@ -372,3 +376,44 @@ def test_las_palabras_del_editor_estan_todas():
     en = {k for k in _leer("data", "idiomas", "en", "palabras.json") if not k.startswith("_")}
     zh = {k: v for k, v in _leer("data", "idiomas", "zh", "palabras.json").items() if not k.startswith("_")}
     assert set(zh) == en and all(isinstance(v, str) and v.strip() for v in zh.values())
+
+
+def test_las_secciones_nuevas_de_ciudad_conservan_estructura_y_enlaces():
+    """Las seis guías mantienen las mismas opciones y una estructura HTML navegable."""
+    import juego
+    docs = os.path.join(RAIZ, "data", "docs")
+    idiomas = ("en", "es", "zh", "pt", "pl", "vi")
+    for prefijo, ident in (("manual", "community-city-life"),
+                            ("editor_mods", "community-city-life-data")):
+        referencia = None
+        for idioma in idiomas:
+            ruta = os.path.join(docs, f"{prefijo}_{idioma}.html")
+            texto = open(ruta, encoding="utf-8").read()
+            bloques = re.findall(r'<section id="' + ident + r'">.*?</section>', texto, re.S)
+            assert len(bloques) == 1, (idioma, ident)
+            bloque = bloques[0]
+            assert juego.VERSION in bloque
+            documento = _Documento()
+            documento.feed(bloque)
+            assert documento.ids == {ident}
+            if referencia is None:
+                referencia = documento.etiquetas
+            assert documento.etiquetas == referencia, (idioma, ident)
+            if prefijo == "editor_mods":
+                for campo in ("infancia_actividades", "lugar", "actividades_mayores",
+                              "edad_min", "edad_max", "tertulia_mayores", "parque_mayores",
+                              "parque_infantil", "club_juvenil", "carta", "cafeteria"):
+                    assert f"<code>{campo}</code>" in bloque, (idioma, campo)
+            for href in documento.enlaces:
+                if ":" in href or href.startswith("//"):
+                    continue
+                archivo, _, fragmento = href.partition("#")
+                destino = os.path.join(docs, archivo) if archivo else ruta
+                assert os.path.isfile(destino), (idioma, href)
+                if fragmento:
+                    destinos = _Documento()
+                    destinos.feed(open(destino, encoding="utf-8").read())
+                    assert fragmento in destinos.ids
+    for nombre in ("README.md", "README_en.md"):
+        texto = open(os.path.join(RAIZ, nombre), encoding="utf-8").read()
+        assert "(data/docs/manual_en.html#community-city-life)" in texto
