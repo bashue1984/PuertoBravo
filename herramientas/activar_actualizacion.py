@@ -1,0 +1,360 @@
+"""Activate only the reviewed 1.8.5.2 release, preserving and verifying rollback."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import time
+
+from herramientas import preparar_release as S, publicar_release as P, verificar_release as V
+from herramientas.github_publicacion import Github, PREFIX, REPOSITORY
+from juego import actualizador as A, edicion_comunidad as E
+
+SOURCE = "cc1d0bb8fe8fd69169ad3c953a46fcc5713bee02"
+RUN = "48750171363"
+REPOSITORY_ID = "1473257834"
+BRANCH = "release/activate-1.8.5.2"
+MARKER = "[activate-updater-1.8.5.2]"
+STABLE_ID = "469026240"
+OLD_ID = 863046071
+OLD_BYTES = 1474
+OLD_HASH = "6b23bc0e4a6f8ecdef28cff846ddf63b597c7f2aa9511d83f2b5409b255194c5"
+BACKUP = "version-backup-1.8.5.1-" + OLD_HASH[:16] + ".json"
+LIMITATION = ("These are verified manual-download packages. Automatic updates do not yet advertise 1.8.5.2; "
+              "the existing cheats-stable channel and component releases remain unchanged.")
+ACTIVE_NOTES = ("Automatic updates now advertise these verified 1.8.5.2 packages through the existing "
+                "cheats-stable channel and community signing key. Component releases remain unchanged.")
+MANUAL_STATUS = ("Manual packages only. The cheats-stable channel is unchanged; "
+                 "automatic updates do not yet advertise 1.8.5.2.")
+ACTIVE_STATUS = "Automatic updates are enabled for 1.8.5.2. The established community signing key is unchanged."
+ERRORS = (OSError, RuntimeError, ValueError, KeyError, A.ErrorActualizacion)
+PROTECTED = {
+    "componentes.json": (863045927, 1829, "bf5973baa312c1b70e4f854e143b84c9d90cf3218b1fef8abd25e6ce74685880"),
+    "comunidad.json": (831711679, 266, "35f90cf898fa873ada5914682e47cfafbfbd38cbbae40b60b261b108b5d794f2"),
+}
+
+
+class StatusUpdateFailed(RuntimeError):
+    pass
+
+
+class TransitionFailed(RuntimeError):
+    def __init__(self, restored):
+        self.restored = restored
+        super().__init__("Stable transition failed; rollback verified: " + str(restored))
+
+
+def configuration(data):
+    if (data.get("schema") != 1 or data.get("ready") is not True
+            or data.get("source_sha") != SOURCE or str(data.get("run_id")) != RUN
+            or data.get("repository") != REPOSITORY or data.get("version") != P.VERSION):
+        raise ValueError("The reviewed activation configuration is incomplete or different")
+    P.positive(data.get("run_attempt", ""))
+    P.positive(data.get("candidate_artifact_id", ""))
+    P.hash_value(data.get("candidate_sha256"))
+    P.hash_value(data.get("receipt_sha256"))
+    ids = data.get("prepared_artifact_ids", {})
+    if set(ids) != set(P.KINDS) | {"receipt"}:
+        raise ValueError("All four prepared artifact identifiers are required")
+    if len({P.positive(v) for v in ids.values()}) != 4:
+        raise ValueError("Prepared artifact identifiers must be distinct")
+    return data
+
+
+def authorised_context(env, event):
+    if (env.get("GITHUB_ACTIONS") != "true" or env.get("GITHUB_REPOSITORY") != REPOSITORY
+            or env.get("GITHUB_REF") != "refs/heads/" + BRANCH or env.get("GITHUB_EVENT_NAME") != "push"
+            or not re.fullmatch(r"[0-9a-f]{40}", env.get("GITHUB_SHA", ""))
+            or event.get("head_commit", {}).get("id") != env["GITHUB_SHA"]
+            or not event.get("head_commit", {}).get("message", "").startswith(MARKER)
+            or event.get("repository", {}).get("full_name") != REPOSITORY
+            or str(event.get("repository", {}).get("id")) != REPOSITORY_ID):
+        raise ValueError("An explicitly marked push to the fixed activation branch is required")
+
+
+def authenticate(api, cfg):
+    configuration(cfg)
+    ctx = {"source_sha": SOURCE, "run_id": RUN, "run_attempt": str(cfg["run_attempt"]),
+           "repository_id": REPOSITORY_ID}
+    run = P.authenticate_run(api, ctx)
+    if (run.get("status") != "completed" or run.get("conclusion") != "success"
+            or not run.get("head_commit", {}).get("message", "").startswith(P.MARKER)):
+        raise ValueError("The exact manual publication run must finish successfully first")
+    P.authenticate_artifact(api, ctx, cfg["candidate_artifact_id"], cfg["candidate_sha256"],
+                            "PuertoBravo-candidate-" + SOURCE + ".zip")
+    return ctx
+
+
+def active_notes(report):
+    notes = report["notes"]
+    if notes.count(LIMITATION) != 1:
+        raise ValueError("Reviewed manual-only notes differ from the expected release")
+    return notes.replace(LIMITATION, ACTIVE_NOTES)
+
+
+def active_body(report, receipt_hash, manifest_hash):
+    body = P.release_body(report, receipt_hash)
+    if body.count(MANUAL_STATUS) != 1:
+        raise ValueError("Unexpected original release status")
+    return (body.replace(LIMITATION, ACTIVE_NOTES).replace(MANUAL_STATUS, ACTIVE_STATUS)
+            + "\n<!-- puertobravo-auto-update " + manifest_hash + " " + receipt_hash + " -->")
+
+
+def signed_manifest(raw, version):
+    if not isinstance(raw, bytes) or len(raw) > A.MAX_MANIFIESTO:
+        raise ValueError("Invalid manifest length")
+    doc = json.loads(raw)
+    if not isinstance(doc, dict) or doc.get("version") != version:
+        raise ValueError("Unexpected signed version")
+    A.verificar_firma(doc, claves=E.CLAVES_PUBLICAS)
+    E.manifiesto(doc)
+    E.url(doc.get("url", ""))
+    return doc
+
+
+def verify_old(raw):
+    if len(raw) != OLD_BYTES or V.sha(raw) != OLD_HASH:
+        raise ValueError("The stable predecessor differs from the reviewed manifest")
+    return signed_manifest(raw, P.PREVIOUS_VERSION)
+
+
+def verify_new(raw, report):
+    doc = signed_manifest(raw, P.VERSION)
+    core = report["assets"]["windows-x64"]
+    url = "https://github.com/" + REPOSITORY + "/releases/download/" + P.TAG + "/" + core["file"]
+    expected = {"edicion": E.ID, "version": P.VERSION, "file": core["file"], "size": core["bytes"],
+                "sha256": core["sha256"], "url": url, "espejos": {"github": url},
+                "novedades": active_notes(report), "novedades_por_idioma": {"en": active_notes(report)},
+                "source_sha": SOURCE}
+    if ({k: doc.get(k) for k in expected} != expected
+            or set(doc) != set(expected) | {"fecha", A.CAMPO_FIRMA}
+            or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", doc.get("fecha", ""))):
+        raise ValueError("Signed manifest does not match the verified release")
+    return doc
+
+
+def read_asset(api, asset, expected=None):
+    raw = api.download_bytes(asset["id"], max_bytes=A.MAX_MANIFIESTO)
+    if len(raw) != asset.get("size") or asset.get("digest") not in (None, "sha256:" + V.sha(raw)):
+        raise ValueError("Downloaded manifest differs from asset metadata")
+    if expected is not None and raw != expected:
+        raise ValueError("Downloaded manifest differs from verified bytes")
+    return raw
+
+
+def ensure_asset(api, release_id, directory, name, raw):
+    assets = P.remote_assets(api, release_id)
+    if name in assets:
+        read_asset(api, assets[name], raw)
+        return assets[name]
+    path = directory / name
+    if path.exists():
+        if path.read_bytes() != raw:
+            raise ValueError("Manifest staging file changed")
+    else:
+        path.write_bytes(raw)
+    asset = api.upload(release_id, path)
+    P.asset_matches(asset, name, {"bytes": len(raw), "sha256": V.sha(raw)})
+    read_asset(api, asset, raw)
+    return asset
+
+
+def public_verified(api, name, raw, attempts=3):
+    url = E.BASE_URL + name
+    for attempt in range(attempts):
+        try:
+            if api.public_bytes(url, max_bytes=A.MAX_MANIFIESTO) == raw:
+                return
+        except (OSError, RuntimeError, ValueError):
+            pass
+        if attempt + 1 < attempts:
+            time.sleep(2)
+    raise ValueError("The public stable download does not match the verified manifest")
+
+
+def snapshot(assets):
+    return {name: (a.get("id"), a.get("size"), a.get("digest"), a.get("state")) for name, a in assets.items()}
+
+
+def unchanged(api, before, excluded):
+    current = snapshot(P.remote_assets(api, STABLE_ID))
+    for name, values in snapshot(before).items():
+        if name not in excluded and current.get(name) != values:
+            raise ValueError("An unrelated stable asset changed")
+
+
+def rename(api, asset_id, name):
+    return api.json("PATCH", PREFIX + "/releases/assets/" + str(asset_id), {"name": name})
+
+
+def restore(api, old, pending_name, new_id, before):
+    try:
+        current = P.remote_assets(api, STABLE_ID)
+        version = current.get("version.json")
+        if version is not None and version["id"] != OLD_ID:
+            if version["id"] != new_id or pending_name in current:
+                return False
+            rename(api, new_id, pending_name)
+        current = P.remote_assets(api, STABLE_ID)
+        old_asset = current.get("version.json") or current.get(BACKUP)
+        if old_asset is None or old_asset["id"] != OLD_ID:
+            return False
+        verify_old(read_asset(api, old_asset, old))
+        if old_asset["name"] != "version.json":
+            rename(api, OLD_ID, "version.json")
+        current = P.remote_assets(api, STABLE_ID)
+        if current.get("version.json", {}).get("id") != OLD_ID:
+            return False
+        verify_old(read_asset(api, current["version.json"], old))
+        public_verified(api, "version.json", old)
+        unchanged(api, before, {"version.json", BACKUP, pending_name})
+        return True
+    except ERRORS:
+        return False
+
+
+def switch_stable(api, directory, raw):
+    stable = api.json("GET", PREFIX + "/releases/tags/cheats-stable")
+    if str(stable.get("id")) != STABLE_ID or stable.get("draft") is not False:
+        raise ValueError("Unexpected stable release")
+    before = P.remote_assets(api, STABLE_ID)
+    for name, (ident, size, digest) in PROTECTED.items():
+        a = before.get(name, {})
+        if (a.get("id"), a.get("size"), a.get("digest")) != (ident, size, "sha256:" + digest):
+            raise ValueError("Protected component metadata changed")
+    pending_name = "version-pending-" + P.VERSION + "-" + V.sha(raw)[:16] + ".json"
+    current = before.get("version.json")
+    old_asset = before.get(BACKUP)
+    if current is not None and current["id"] == OLD_ID:
+        if old_asset is not None:
+            raise ValueError("Unexpected duplicate predecessor backup")
+        old_asset = current
+    if old_asset is None or old_asset["id"] != OLD_ID:
+        raise ValueError("The verified stable predecessor is unavailable")
+    old = read_asset(api, old_asset)
+    verify_old(old)
+    if current is not None and current["id"] != OLD_ID:
+        read_asset(api, current, raw)
+        public_verified(api, "version.json", raw)
+        unchanged(api, before, set())
+        return {"stable_asset_id": current["id"], "backup_asset_id": OLD_ID, "resumed": True}
+    if current is not None:
+        public_verified(api, "version.json", old)
+    else:
+        public_verified(api, BACKUP, old)
+    staged = ensure_asset(api, STABLE_ID, directory, pending_name, raw)
+    public_verified(api, pending_name, raw)
+    unchanged(api, before, set())
+    fresh = P.remote_assets(api, STABLE_ID)
+    if snapshot(fresh).get("version.json") != snapshot(before).get("version.json"):
+        raise ValueError("Stable manifest changed before transition")
+    if fresh.get(pending_name, {}).get("id") != staged["id"]:
+        raise ValueError("Staged manifest changed before transition")
+    try:
+        if current is not None:
+            rename(api, OLD_ID, BACKUP)
+        rename(api, staged["id"], "version.json")
+        after = P.remote_assets(api, STABLE_ID)
+        if after.get("version.json", {}).get("id") != staged["id"] or after.get(BACKUP, {}).get("id") != OLD_ID:
+            raise ValueError("Manifest rename did not complete")
+        read_asset(api, after["version.json"], raw)
+        verify_old(read_asset(api, after[BACKUP], old))
+        public_verified(api, "version.json", raw)
+        public_verified(api, BACKUP, old)
+        unchanged(api, before, {"version.json", BACKUP, pending_name})
+    except ERRORS:
+        raise TransitionFailed(restore(api, old, pending_name, staged["id"], before)) from None
+    return {"stable_asset_id": staged["id"], "backup_asset_id": OLD_ID, "resumed": False}
+
+
+def activate(api, cfg, directory):
+    ctx = authenticate(api, cfg)
+    report, packages = P.verified_packages(directory, cfg["receipt_sha256"], ctx, cfg["candidate_sha256"])
+    for kind, (name, expected) in zip((*P.KINDS, "receipt"), packages.items(), strict=True):
+        P.authenticate_artifact(api, ctx, cfg["prepared_artifact_ids"][kind], expected["sha256"], name)
+    release = api.json("GET", PREFIX + "/releases/tags/" + P.TAG)
+    release_id = P.positive(release.get("id", ""))
+    if (release.get("draft") is not False or release.get("prerelease") is not False
+            or release.get("target_commitish") != SOURCE or P.tag_commit(api) != SOURCE):
+        raise ValueError("The exact versioned release is not published")
+    latest = api.json("GET", PREFIX + "/releases/latest")
+    if str(latest.get("id")) != release_id:
+        raise ValueError("The intended manual release is no longer Latest")
+    remote = P.remote_assets(api, release_id)
+    if not set(packages) <= set(remote) or set(remote) - set(packages) - {"version.json"}:
+        raise ValueError("Unexpected versioned release assets")
+    for name, expected in packages.items():
+        P.asset_matches(remote[name], name, expected)
+        if api.download_hash(remote[name]["id"], expected["bytes"]) != expected["sha256"]:
+            raise ValueError("Published package bytes differ from preparation")
+    original = P.release_body(report, cfg["receipt_sha256"])
+    existing = read_asset(api, remote["version.json"]) if "version.json" in remote else None
+    if existing is not None:
+        verify_new(existing, report)
+    allowed_body = {original}
+    if existing is not None:
+        allowed_body.add(active_body(report, cfg["receipt_sha256"], V.sha(existing)))
+    if release.get("body") not in allowed_body:
+        raise ValueError("Release ownership or status differs from the reviewed preparation")
+    S.sign(directory, receipt_sha256=cfg["receipt_sha256"], reviewed_notes=active_notes(report))
+    generated = (directory / "version.json").read_bytes()
+    verify_new(generated, report)
+    raw = existing if existing is not None else generated
+    # A previous valid manifest is reused across retries even if the signing date changed.
+    versioned = ensure_asset(api, release_id, directory, "version.json", raw)
+    read_asset(api, versioned, raw)
+    result = switch_stable(api, directory, raw)
+    body = active_body(report, cfg["receipt_sha256"], V.sha(raw))
+    try:
+        fresh = api.json("GET", PREFIX + "/releases/" + release_id)
+        if fresh.get("body") not in allowed_body:
+            raise ValueError("Release body changed during activation")
+        if fresh.get("body") != body:
+            api.json("PATCH", PREFIX + "/releases/" + release_id, {"body": body})
+        if api.json("GET", PREFIX + "/releases/" + release_id).get("body") != body:
+            raise ValueError("Visible release status could not be verified")
+    except ERRORS:
+        raise StatusUpdateFailed("Stable activation is verified; release status needs recovery") from None
+    return dict(result, version=P.VERSION, source_sha=SOURCE, manual_run=RUN,
+                receipt_sha256=cfg["receipt_sha256"], manifest_sha256=V.sha(raw),
+                automatic_updates=True, previous_manifest_sha256=OLD_HASH)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stage", choices=("plan", "activate"))
+    parser.add_argument("--directory", type=Path)
+    args = parser.parse_args()
+    try:
+        event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+        authorised_context(os.environ, event)
+        cfg = configuration(json.loads((P.ROOT / "docs/release-activation-1.8.5.2.json").read_text(encoding="utf-8")))
+        api = Github(os.environ.get("GH_TOKEN", ""))
+        authenticate(api, cfg)
+        if args.stage == "plan":
+            release = api.json("GET", PREFIX + "/releases/tags/" + P.TAG)
+            if release.get("draft") is not False or release.get("target_commitish") != SOURCE:
+                raise ValueError("The intended manual release is not published")
+            P.emit_outputs({"artifact_ids": ",".join(str(cfg["prepared_artifact_ids"][k]) for k in (*P.KINDS, "receipt")),
+                            "manual_run": RUN})
+        else:
+            result = activate(api, cfg, args.directory)
+            receipt = Path(os.environ["RUNNER_TEMP"]) / "release-activation-result.json"
+            receipt.write_bytes(V.json_bytes(result))
+            print(json.dumps(result, indent=2))
+        return 0
+    except TransitionFailed as error:
+        print(json.dumps({"automatic_updates": False if error.restored else None,
+                          "rollback_verified": error.restored}), file=sys.stderr)
+        return 1
+    except StatusUpdateFailed:
+        print(json.dumps({"automatic_updates": True, "release_status_verified": False}), file=sys.stderr)
+        return 1
+    except ERRORS:
+        print("Automatic-update activation stopped. Inspect verified channel state before retrying.", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

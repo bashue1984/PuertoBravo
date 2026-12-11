@@ -210,7 +210,7 @@ def prepare(root, candidate, output, *, candidate_sha256, source_sha, run_id, ru
     return dict(report, receipt_sha256=receipt_sha256)
 
 
-def sign(directory, *, receipt_sha256):
+def sign(directory, *, receipt_sha256, reviewed_notes=None):
     """Sign only files already bound to a trusted preparation receipt; never overwrite."""
     directory = Path(directory).absolute()
     receipt_path = directory / "release-receipt.json"
@@ -241,7 +241,7 @@ def sign(directory, *, receipt_sha256):
     for name in ("version.json", "signed-receipt.json"):
         if (directory / name).exists() or (directory / name).is_symlink():
             raise FileExistsError("Signing output already exists")
-    notes = report["notes"]
+    notes = report["notes"] if reviewed_notes is None else reviewed_notes
     if not isinstance(notes, str) or not notes.strip() or len(notes) > P.NOVEDADES_MAX:
         raise ValueError("Invalid reviewed release notes")
     seed = signing_seed()
@@ -261,7 +261,8 @@ def sign(directory, *, receipt_sha256):
     manifest_bytes = V.json_bytes(manifest)
     signed = {"schema": 1, "published": False, "signed": True, "tag": tag,
               "source_sha": report["source_sha"], "preparation_sha256": receipt_sha256,
-              "manifest_sha256": V.sha(manifest_bytes), "public_key": ed25519.publica(seed).hex()}
+              "manifest_sha256": V.sha(manifest_bytes), "public_key": ed25519.publica(seed).hex(),
+              "notes_sha256": V.sha(notes.encode("utf-8"))}
     with tempfile.TemporaryDirectory(prefix="puertobravo-sign-", dir=directory) as temporary:
         stage = Path(temporary)
         (stage / "version.json").write_bytes(manifest_bytes)
