@@ -85,6 +85,7 @@ def _ampliar_edificio(p, l, menu):
     combate_interiores.con_menu(p, l, menu)
     ciclo_vida.opciones_lugar(p, l, menu)
     ampliar_menu(menu, "cuidados_mayores", lambda: menus_cuidados_mayores.opciones_lugar(p, l, menu))
+    ampliar_menu(menu, "carta_civica", lambda: opciones_carta_civica(p, l, menu))
     if not getattr(menu, "_familia_cuidados_anadido", False):
         menu._familia_cuidados_anadido = True
         ampliar_menu(menu, "familia_cuidados", lambda: familia_cuidados.opciones_lugar(p, l))
@@ -375,6 +376,45 @@ def opciones_carta(p, l, factor=1.0):
     """Las opciones del menú para pedir lo de la carta del local."""
     return [Opcion(lambda c=c: tr('{nombre}: {int} euros').format(nombre=(c['nombre']), int=(int(c['precio'] * factor))), _comprar_comida(p, c, factor),
                    ayuda=_que_quita(p, c)) for c in (carta_de(p, l) or [])]
+
+
+def opciones_carta_civica(p, l, origen):
+    """Una academia con carta sirve sus platos nativos al visitante adulto presente."""
+    s = p.sis.cuidados_mayores
+    if l.tipo != "academia" or not carta_de(p, l) or not s.aqui_actividad(l):
+        return []
+    j, cuerpo = p.j, ciclo_vida.cuerpo(p)["id"]
+
+    def vigente(menu):
+        return (bool(p.app.pila) and p.app.pila[-1] is menu
+                and s.vigente(j, cuerpo) and s.aqui_actividad(l))
+
+    def abrir():
+        if not vigente(origen):
+            return
+
+        def comprar(c):
+            def accion():
+                if vigente(m) and any(actual is c for actual in carta_de(p, l) or []):
+                    _comprar_comida(p, c, p.mercado("comida", l.id))()
+            return accion
+
+        def cerrar():
+            if p.app.pila and p.app.pila[-1] is m:
+                p.app.cerrar(m)
+
+        opciones = [Opcion(lambda c=c: tr('{nombre}: {int} euros').format(
+            nombre=c["nombre"], int=int(c["precio"] * p.mercado("comida", l.id))),
+            comprar(c), ayuda=_que_quita(p, c)) for c in carta_de(p, l) or []]
+        opciones.append(Opcion(tr("Volver"), cerrar, ayuda=tr("Vuelve al menú del centro sin comprar nada.")))
+        m = Menu(p.app, lambda: tr('La carta de {nombre}. Tienes {dinero} euros').format(
+            nombre=l.nombre, dinero=p.j.dinero), opciones)
+        p.app.abrir(m)
+
+    opcion = Opcion(tr("Cafetería del centro cívico"), abrir,
+                    ayuda=tr("Desde los 18 años, después de la infancia y en persona. Consulta los platos, precios y efectos; se consumen al comprarlos."))
+    opcion.carta_civica = True
+    return [opcion]
 
 
 def opcion_pedir_carta(p, l):
