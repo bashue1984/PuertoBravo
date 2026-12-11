@@ -1762,6 +1762,9 @@ esquema_combate_sin_armas.aplicar(ESQUEMAS, SECCIONES)
 esquema_cuidados_mayores.aplicar(ESQUEMAS, SECCIONES)
 esquema_pertenencias_infancia.aplicar(ESQUEMAS, SECCIONES)
 
+from . import esquema_interiores  # noqa: E402
+esquema_interiores.aplicar(ESQUEMAS, c, TIPOS_LUGAR)
+
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:
     if _cp["k"] in ("bloque", "lado", "pos", "xy"):

@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Interior permanente": "Permanent interior",
+    "Localidad a la que pertenece el interior": "Town containing this interior",
+    "Las plantas del mismo edificio pertenecen a la localidad exterior. Cruzarlas no termina un trabajo de esa localidad.": "Floors in the same building belong to the surrounding town. Moving between them does not end a job in that town.",
+    "Entrada principal del edificio": "Building's main entrance",
+    "El lugar exterior que identifica este edificio y su horario.": "The outside location that identifies this building and its opening hours.",
+    "Puerta de un interior permanente": "Door to a permanent interior",
+    "Une dos puertas reales con lugar de llegada. Las escaleras, el ascensor y la salida siguen disponibles tras el cierre.": "Connects two real doors through an arrival location. Stairs, the lift and exits remain available after closing.",
+    "Usar el horario de este tipo de local": "Use opening hours for this venue type",
+    "Vacío: usa el tipo del lugar. Permite que una entrada conserve su función de puerta y tenga horario de comercio.": "Blank: use the location's type. Lets an entrance retain its door function while using shop opening hours."
+  }
+}
