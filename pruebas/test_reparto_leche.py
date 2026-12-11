@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from juego import ciclo_vida as C, herencia_personaje as H, infancia_pertenencias as IP
-from juego import menus_reparto_leche as M, reparto_leche as R
+from juego import menus_reparto_leche as M, menus_lugar
 from juego.entidades import Vehiculo
 from juego.menus import Menu, Opcion
 from pruebas.ayudas import elegir, al_juego
@@ -81,7 +81,8 @@ def test_ronda_real_compra_cuatro_lotes_transfiere_a_hogares_y_paga_solo_una_vez
     elegir(robot, "Cobrar salario")
     assert p.j.dinero == dinero + paga
     assert p.j.stats["serv_leche"] == 1 and p.j.stats["servicios"] == 1
-    assert p.j.honra["carreras_pension"]["leche"]["muestras"] == 1
+    assert p.j.honra["carreras_pension"]["leche"]["turnos"] == 1
+    assert p.j.honra["carreras_pension"]["leche"]["muestras"] == 0
     assert b["contrato"]["estado"] == "cobrado" and b["contrato"]["reserva"] == 0
     antes = _cuentas(p)
     repetir()
@@ -176,6 +177,7 @@ def test_cantidades_invalidas_no_generan_carga(robot, cantidad):
 
 def test_leche_caducada_y_custodia_no_se_entregan(robot, monkeypatch):
     p, _ = _base(robot)
+    p.dia = 10
     _aceptar(robot, p)
     l, _ = _abrir(robot, p, HOGARES[0])
     p.j.encima[0]["cad"] = p.dia - 1
@@ -351,3 +353,91 @@ def test_fragmento_ingles_cubre_las_frases_del_reparto():
     instalado = json.loads((RAIZ / "data/idiomas/en/textos.json").read_text(encoding="utf-8"))["textos"]
     for origen, destino in fragmento.items():
         assert destino and destino != origen and pares.get(origen, instalado.get(origen)) == destino
+
+
+def test_entrada_nativa_cubierta_refrescada_o_menor_no_abre_reparto(robot):
+    p, l = _base(robot)
+    menus_lugar.lugar(p, l)
+    padre = p.app.pila[-1]
+    o = next(o for o in padre.opciones if o.texto == "Reparto de leche")
+    padre.refrescar(False)
+    o.accion()
+    assert p.app.pila[-1] is padre
+    nuevo = next(o for o in padre.opciones if o.texto == "Reparto de leche")
+    assert nuevo is not o and nuevo.ayuda
+    p.app.abrir(Menu(p.app, "Cubierto", [Opcion("Volver")]))
+    nuevo.accion()
+    assert not isinstance(p.app.pila[-1], M.MenuReparto)
+    al_juego(robot)
+    C.cuerpo(p)["edad_dias"] = 17 * C.ANIO
+    assert M.opciones_lugar(p, l, padre=padre) == []
+
+
+def test_veto_o_cierre_tardio_del_deposito_no_acepta_carga(robot, monkeypatch):
+    from juego import encuentros
+    p, l = _base(robot)
+    _abrir(robot, p)
+    token, antes = _solicitud(p, l), _cuentas(p)
+    monkeypatch.setattr(encuentros, "local_abierto", lambda *a: (False, "Cerrado"))
+    assert not p.sis.reparto_leche.aceptar(l, token)["ok"]
+    assert _cuentas(p) == antes
+
+
+def test_relevo_nativo_mismo_jugador_invalida_el_contrato_y_la_solicitud(robot):
+    p, l = _base(robot)
+    _aceptar(robot, p)
+    token = _solicitud(p, l)
+    jugador = p.j
+    b = _libro(p)
+    caja, reserva = b["caja"], b["contrato"]["reserva"]
+    p.fam()["hijos"].append({"id": "leche_heredero", "nombre": "Luis", "genero": "h",
+                             "nacio": p.dia - 30 * 365, "pareja": "", "salud": 100})
+    p.vs_relevar("h:leche_heredero", {}, p.j.nombre)
+    assert p.j is jugador and p.j.stats["generacion"] == token.generacion + 1
+    assert not p.sis.reparto_leche.cancelar(l, token)["ok"]
+    p.sis.reparto_leche._jugador()
+    assert b["caja"] == caja + reserva and b["contrato"]["estado"] == "cancelado"
+    p.sis.reparto_leche._jugador()
+    assert b["caja"] == caja + reserva and not p.j.stats.get("serv_leche")
+
+
+@pytest.mark.parametrize("campo", ["encima", "dinero"])
+def test_permiso_final_no_pisa_cambios_nuevos_de_carga_o_dinero(robot, campo):
+    p, l = _base(robot)
+    _abrir(robot, p)
+    token = _solicitud(p, l)
+    libro, dinero = copy.deepcopy(_libro(p)), p.j.dinero
+    llamadas = 0
+    def permiso():
+        nonlocal llamadas
+        llamadas += 1
+        if llamadas == 4:
+            if campo == "encima":
+                p.j.encima.append({"id": "pan", "n": 1, "cad": 0})
+            else:
+                p.j.dinero -= 7
+        return True
+    token.permiso = permiso
+    assert not p.sis.reparto_leche.aceptar(l, token)["ok"]
+    assert llamadas == 4 and _libro(p) == libro
+    assert p.j.encima == ([{"id": "pan", "n": 1, "cad": 0}] if campo == "encima" else [])
+    assert p.j.dinero == dinero - (7 if campo == "dinero" else 0)
+
+
+def test_pedido_guardado_con_destino_malformado_se_rechaza_sin_resembrar(robot):
+    p, l = _base(robot)
+    _aceptar(robot, p)
+    _libro(p)["contrato"]["clientes"][0]["lugar"] = []
+    antes = _cuentas(p)
+    assert p.sis.reparto_leche.solicitud(l, lambda: True) is None
+    assert _cuentas(p) == antes
+
+
+def test_cambio_tardio_de_cantidad_no_cobra_mas_que_la_oferta_mostrada(robot):
+    p, l = _base(robot)
+    _abrir(robot, p)
+    p.datos["reparto_leche"] = copy.deepcopy(p.datos["reparto_leche"])
+    p.datos["reparto_leche"][0]["clientes"][0]["cantidad"] = 2
+    antes = _cuentas(p)
+    elegir(robot, "Aceptar cuatro")
+    assert _cuentas(p) == antes
