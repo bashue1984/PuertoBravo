@@ -118,13 +118,15 @@ def ejecutar(app, pygame, recibo, comprobar, elegir):
     distancia = math.hypot(p.j.x - negocio.x, p.j.y - negocio.y)
     app.inyectar(pygame.K_LEFT, soltar=False)
     try:
-        for _ in range(3):
+        for _ in range(160):
+            if math.hypot(p.j.x - negocio.x, p.j.y - negocio.y) <= 5:
+                break
             app.paso(.1)
     finally:
         app.teclas.discard(pygame.K_LEFT)
     comprobar(recibo, "roadside_native_arrival",
               llego and p.j.veh is None and p.mundo.transitable(*p.pos())
-              and math.hypot(p.j.x - negocio.x, p.j.y - negocio.y) < distancia
+              and math.hypot(p.j.x - negocio.x, p.j.y - negocio.y) <= 5 < distancia
               and recibo["checks"] == previas)
 
     l, menu, oferta = _pedido(p, pygame, elegir, "vs_little_chef", "carretera_desayuno", "comer")
