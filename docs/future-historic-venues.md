@@ -1,6 +1,6 @@
 # Future historic venues
 
-**Proposal for the next world-content update; not implemented or part of the current candidate.** Research checked 11 December 2026. “J Lion's” is understood here as **J. Lyons & Co.** The requested real names are retained.
+**Proposal and research record.** The community 1.8.5.4 development source now implements the composite Lyons/Wimpy complex and neighbouring fish-and-chip and sweet shops described below. The other venues, delivery services and roadside stops remain future proposals. Check the published release for availability; source development is not evidence of local installation. Research checked 11 December 2026. “J Lion's” is understood here as **J. Lyons & Co.** The requested real names are retained.
 
 Start with a Lyons complex, then add one dining venue and one attraction from each country's history. Present different periods through era-specific visits or clearly labelled historical recreations, rather than implying that all these places operated together.
 
@@ -24,10 +24,10 @@ Start with a Lyons complex, then add one dining venue and one attraction from ea
 
 ## Proposed neighbourhood services
 
-These are future additions, not implemented features:
+The fish-and-chip and sweet shops are implemented in the community 1.8.5.4 development source; milk delivery and rag-and-bone services remain future work. Published availability depends on the release checks.
 
-- **Fish and chip shops:** order meals and sides; NPCs buy food under their normal hunger and purchasing rules.
-- **Sweet shops:** browse varied sweets, quantities and prices, with stock and purchase receipts.
+- **Fish and chip shop, current development:** order meals and sides to take away; NPCs buy from the same stock under their normal hunger and purchasing rules.
+- **Sweet shop, current development:** browse sweets, quantities and prices, with finite stock and one-time purchase receipts.
 - **Milk floats and delivery workers:** routes, doorstep orders, bottle returns and paid player delivery jobs. NPC delivery workers can be of any gender.
 - **Rag-and-bone collectors:** sell unwanted household goods and scrap, or buy reusable and repairable salvage.
 

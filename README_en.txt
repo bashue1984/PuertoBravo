@@ -1,6 +1,13 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian, Polish and Simplified Chinese, and fully accessible. Community edition 1.8.5.3, based on official version 1.8.5.
+An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian, Polish and Simplified Chinese, and fully accessible. Community edition 1.8.5.4, based on official version 1.8.5.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
+
+COMMUNITY 1.8.5.4
+  Explore a composite Lyons Corner House with a food hall and Wimpy counter downstairs, dining and tea rooms upstairs, stairs and a lift. Nearby fish-and-chip and sweet shops have their own entrances.
+  Adults can buy food to take away, with normal inventory capacity, quantities and expiry. Counter meals are immediate; dining-room and tea-room table service takes five minutes of world time. Interrupted orders do not charge or serve a meal.
+  Player and NPC purchases share finite stock. Buy the complete in-game businesses and collect actual sales from their tills; all four Lyons services belong to one business. NPC meals use their normal eating time plus any table-service wait.
+  Saves retain your floor and position. Exits remain available after closing. The vehicle-entry cheat preserves the same occupied vehicle and its flight state. Thirteen foods also join ordinary supermarkets. These historic maps are for local games. Your local music remains protected.
+  See data/docs/manual_en.html and data/docs/novedades_en.html for the complete shopping and ownership guide.
 
 COMMUNITY 1.8.5.3
   From age 18 after the childhood story transition, use the place menu for park rest or civic conversation. These grant separate daily mood bonuses after 30 or 60 minutes of world time. A stopped clock or interrupted activity gives no completion reward.

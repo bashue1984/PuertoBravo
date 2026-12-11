@@ -16,6 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Podręcznik edytora modów Puerto Bravo</h1>
 <p>Edytor modów to osobny program, ze zwykłymi oknami i kontrolkami Windows, przygotowany do pracy z czytnikiem ekranu i klawiaturą. Tworzy się w nim wszystko, co może zawierać mod, bez pisania ręcznie ani jednej linijki. Ten podręcznik jest podzielony nagłówkami.</p>
 
+<section id="community-historic-data">
+<h2>Wersja społeczności 1.8.5.4: trwałe wnętrza i historyczne sklepy</h2>
+<p>Trwałe piętra używają typu mapy <code>interior</code>, miasta zewnętrznego w <code>localidad</code> i głównego lokalu w <code>edificio_id</code>. Połącz drzwi typu <code>salida</code> przez <code>a_pie</code>, wzajemne odwołania <code>a_lugar</code> oraz <code>puerta_interior: true</code>. Pole <code>horario_tipo</code> pozwala użyć godzin otwarcia innego zwykłego typu lokalu przy wejściu z ulicy. Schody, winda i wyjście muszą umożliwiać opuszczenie budynku po zamknięciu.</p>
+<p>Ustaw <code>sin_conexion: true</code> dla map i wejść dostępnych wyłącznie w edycji społeczności. Te mapy i ich miejsca są wyłączone z katalogu oficjalnego świata sieciowego. Dołączona historyczna dzielnica jest przeznaczona do gry lokalnej.</p>
+<p>Rekord <code>comercios_historicos</code> wskazuje istniejące miejsce obsługi <code>lugar</code>, jego rzeczywisty główny biznes <code>negocio</code>, zwykłe <code>productos</code>, tryby <code>modos</code>, początkowe <code>existencias</code> i późniejsze uzupełnienie <code>reposicion</code>. Tryb <code>comer</code> spożywa jedną sztukę po obsłudze; <code>llevar</code> dodaje żywność do ekwipunku. Obowiązują normalne ceny, efekty i termin przydatności.</p>
+<p>Domyślne <code>estilo: mostrador</code> wymaga zera minut. Przy <code>estilo: mesa</code> pole <code>minutos</code> wynosi od 1 do 60 dla posiłku na miejscu; na wynos obsługa jest natychmiastowa. Przerwane zamówienia nie pobierają opłat ani nie rezerwują zapasów. Punkty w tym samym rzeczywistym budynku mogą współdzielić biznes i kasę bez podwajania pasywnego dochodu.</p>
+</section>
+
 <section id="community-city-life-data">
 <h2>Wersja społecznościowa 1.8.5.3: aktywności i godziny miejsc</h2>
 <p>W <code>infancia_actividades</code> opcjonalne pole <code>lugar</code> wskazuje identyfikator istniejącego miejsca. Wyjście z opiekunem respektuje dostępność i zwykłe godziny otwarcia przez całą sesję. Można skończyć dokładnie o zamknięciu. Pole nie tworzy miejsca ani nie odblokowuje swobodnego poruszania się dziecka.</p>

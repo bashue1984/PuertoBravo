@@ -4,7 +4,7 @@
 
 > *Tài liệu này cũng có bản tiếng Tây Ban Nha ([Español](README_es.md)) và tiếng Anh ([English](README_en.md)).*
 
-Trò chơi âm thanh thế giới mở, hỗ trợ tiếng Việt, tiếng Anh và tiếng Tây Ban Nha, hoàn toàn tiếp cận. Trò chơi được trải nghiệm hoàn toàn bằng thính giác: sử dụng bàn phím hoặc tay cầm Xbox / PlayStation, kết hợp cùng trình đọc màn hình (NVDA, JAWS hoặc giọng đọc Windows). Bạn hoàn toàn không cần nhìn vào màn hình để chơi. Bản cộng đồng 1.8.5.3, dựa trên phiên bản chính thức 1.8.5.
+Trò chơi âm thanh thế giới mở, hỗ trợ tiếng Việt, tiếng Anh và tiếng Tây Ban Nha, hoàn toàn tiếp cận. Trò chơi được trải nghiệm hoàn toàn bằng thính giác: sử dụng bàn phím hoặc tay cầm Xbox / PlayStation, kết hợp cùng trình đọc màn hình (NVDA, JAWS hoặc giọng đọc Windows). Bạn hoàn toàn không cần nhìn vào màn hình để chơi. Bản cộng đồng 1.8.5.4, dựa trên phiên bản chính thức 1.8.5.
 
 Đây là một trò chơi nguyên bản. Thành phố, cốt truyện, các nhân vật và âm nhạc đều là sáng tạo riêng của tác phẩm.
 

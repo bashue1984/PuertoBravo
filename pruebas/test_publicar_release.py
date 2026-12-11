@@ -60,8 +60,8 @@ class FakeGithub:
             return copy.deepcopy(self.run)
         if method == "GET" and path.startswith(PREFIX + "/actions/artifacts/"):
             return copy.deepcopy(self.artifacts[path.rsplit("/", 1)[-1]])
-        if method == "GET" and path == PREFIX + "/releases/tags/cheats-v1.8.5.2":
-            return {"id": 1, "tag_name": "cheats-v1.8.5.2", "draft": False}
+        if method == "GET" and path == PREFIX + "/releases/tags/cheats-v1.8.5.3":
+            return {"id": 1, "tag_name": "cheats-v1.8.5.3", "draft": False}
         if method == "GET" and path == PREFIX + "/git/ref/tags/" + P.TAG:
             if self.tag is None:
                 raise ApiError(404)
@@ -361,3 +361,141 @@ def test_actions_output_rejects_unsafe_identifiers_and_control_characters(tmp_pa
     with pytest.raises(ValueError, match="Unsafe Actions output"):
         P.emit_outputs({key: value})
     assert output.read_bytes() == before
+
+
+def progress_rows(capsys):
+    captured = capsys.readouterr()
+    return captured, [json.loads(line) for line in captured.out.splitlines()]
+
+
+def test_safe_progress_names_every_asset_and_finishes_after_verification(prepared, capsys):
+    report, assets = validated(prepared)
+    api = FakeGithub()
+    P.publish_manual(api, report, assets, prepared[2])
+    captured, rows = progress_rows(capsys)
+    assert not captured.err and len(rows) == 36
+    assert all(len(line) < 512 for line in captured.out.splitlines())
+    for name, expected in assets.items():
+        asset_rows = [row for row in rows if row.get("asset") == name]
+        assert [(row["stage"], row["status"]) for row in asset_rows] == [
+            ("upload", "started"), ("upload", "succeeded"),
+            ("remote-metadata-verification", "started"), ("remote-metadata-verification", "succeeded"),
+            ("downloaded-byte-verification", "started"), ("downloaded-byte-verification", "succeeded"),
+            ("remote-metadata-verification", "started"), ("remote-metadata-verification", "succeeded")]
+        assert all(row["expected_bytes"] == expected["bytes"]
+                   and row["expected_sha256"] == expected["sha256"] for row in asset_rows)
+    assert rows[-1] == {"event": "release-publication", "stage": "final-release-check", "status": "succeeded"}
+    assert len([event for event in api.events if event[0] == "download"]) == 4
+    api.events.clear()
+    P.publish_manual(api, report, assets, prepared[2])
+    _, repeated = progress_rows(capsys)
+    assert len(repeated) == 28 and not any(row["stage"] == "upload" for row in repeated)
+    assert not any(event[0] in ("POST", "PATCH", "upload", "DELETE") for event in api.events)
+
+
+@pytest.mark.parametrize("stage", ["upload", "remote-metadata-verification",
+                                   "downloaded-byte-verification", "final-release-check"])
+def test_diagnostics_identify_failure_without_leaking_secrets_or_urls(prepared, monkeypatch, capsys, stage):
+    report, assets = validated(prepared)
+    api = FakeGithub()
+    secret = "Bearer SECRET-TEST-TOKEN; https://storage.invalid/file?signature=PRIVATE; C:/Private/User/release.zip"
+    error = ApiError(503) if stage == "upload" else ValueError(secret) if stage == "downloaded-byte-verification" else RuntimeError(secret)
+    error.args = (secret,)
+    calls = []
+    upload, download, request = api.upload, api.download_hash, api.json
+    def failed_upload(release_id, path):
+        calls.append("upload")
+        if stage == "upload":
+            raise error
+        return dict(upload(release_id, path), digest=secret)
+    def failed_download(ident, size):
+        calls.append("download")
+        raise error
+    def failed_final(method, path, payload=None):
+        if path == PREFIX + "/releases/latest":
+            calls.append("final")
+            raise error
+        return request(method, path, payload)
+    if stage in ("upload", "remote-metadata-verification"):
+        monkeypatch.setattr(api, "upload", failed_upload)
+    elif stage == "downloaded-byte-verification":
+        monkeypatch.setattr(api, "download_hash", failed_download)
+    else:
+        monkeypatch.setattr(api, "json", failed_final)
+    expected_type = ValueError if stage == "remote-metadata-verification" else type(error)
+    with pytest.raises(expected_type) as caught:
+        P.publish_manual(api, report, assets, prepared[2])
+    if stage != "remote-metadata-verification":
+        assert caught.value is error
+    captured, rows = progress_rows(capsys)
+    assert all(value not in captured.out + captured.err for value in
+               (secret, "SECRET-TEST-TOKEN", "https://", "signature=", "C:/Private", str(prepared[0])))
+    failed = [row for row in rows if row["status"] == "failed"]
+    assert len(failed) == 1 and failed[0]["stage"] == stage
+    assert failed[0]["error_type"] == expected_type.__name__
+    if stage == "upload":
+        assert failed[0]["failure_code"] == "http-error" and failed[0]["http_status"] == 503
+    if stage != "final-release-check":
+        name = next(iter(assets))
+        assert failed[0]["asset"] == name
+        assert failed[0]["expected_bytes"] == assets[name]["bytes"]
+        assert failed[0]["expected_sha256"] == assets[name]["sha256"]
+        assert not any(event[0] == "PATCH" for event in api.events)
+    assert len(calls) == 1 and not any(event[0] == "DELETE" for event in api.events)
+
+
+def test_final_metadata_conflict_identifies_asset_and_keeps_draft(prepared, monkeypatch, capsys):
+    report, assets = validated(prepared)
+    api = FakeGithub()
+    request = api.json
+    count = 0
+    def changed(method, path, payload=None):
+        nonlocal count
+        result = request(method, path, payload)
+        if path.endswith("/assets?per_page=100"):
+            count += 1
+            if count == 2:
+                result[1]["digest"] = "PRIVATE-RESPONSE https://storage.invalid/?signature=secret"
+        return result
+    monkeypatch.setattr(api, "json", changed)
+    with pytest.raises(ValueError, match="conflicts"):
+        P.publish_manual(api, report, assets, prepared[2])
+    captured, rows = progress_rows(capsys)
+    assert "PRIVATE-RESPONSE" not in captured.out and "signature=" not in captured.out
+    failed = [row for row in rows if row["status"] == "failed"]
+    assert [row["stage"] for row in failed] == ["remote-metadata-verification", "final-release-check"]
+    assert failed[0]["asset"] == list(assets)[1]
+    assert api.release["draft"] and not any(event[0] in ("PATCH", "DELETE") for event in api.events)
+
+
+@pytest.mark.parametrize("status", [99, 600, True, "403", "PRIVATE-HTTP-STATUS"])
+def test_progress_ignores_untrusted_status_and_other_unbounded_fields(capsys, status):
+    secret = "SECRET-TEST-TOKEN https://storage.invalid/?signature=PRIVATE C:/Private/User/file"
+    error = type("PrivateTokenInClassName", (RuntimeError,), {})(secret)
+    error.status = status
+    P.publication_progress(secret, secret, secret,
+                           {"bytes": 10 ** 100, "sha256": secret, "file": Path("C:/Private/User/file")}, error)
+    captured, rows = progress_rows(capsys)
+    assert len(rows) == 1 and len(captured.out) < 256
+    assert rows[0] == {"event": "release-publication", "stage": "invalid-stage", "status": "invalid-status",
+                       "asset": "unrecognized-asset", "error_type": "RuntimeError", "failure_code": "runtime-error"}
+    assert all(value not in captured.out + captured.err for value in
+               ("SECRET-TEST-TOKEN", "https://", "signature=", "C:/Private", "PrivateTokenInClassName", str(status)))
+
+
+def test_main_does_not_print_private_exception_type_or_message(prepared, monkeypatch, tmp_path, capsys):
+    secret = "SECRET-TEST-TOKEN https://storage.invalid/?signature=PRIVATE C:/Private/User/file"
+    event_file = tmp_path / "event.json"
+    event_file.write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(event_file))
+    monkeypatch.setattr(P, "context", lambda env, event: ctx())
+    monkeypatch.setattr(P.sys, "argv", ["publisher", "publish", "--directory", str(prepared[0]),
+                                     "--candidate-sha256", "b" * 64, "--candidate-attempt", "1"])
+    def unavailable(token):
+        raise type("PrivateTokenInClassName", (RuntimeError,), {})(secret)
+    monkeypatch.setattr(P, "Github", unavailable)
+    assert P.main() == 1
+    captured = capsys.readouterr()
+    assert "Release publication stopped (RuntimeError)" in captured.err
+    assert all(value not in captured.out + captured.err for value in
+               ("SECRET-TEST-TOKEN", "https://", "signature=", "C:/Private", "PrivateTokenInClassName"))

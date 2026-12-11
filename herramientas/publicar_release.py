@@ -1,5 +1,6 @@
-"""Publish only verified manual 1.8.5.3 packages; never alter the updater channel."""
+"""Publish only verified manual 1.8.5.4 packages; never alter the updater channel."""
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -12,9 +13,9 @@ import sys
 from herramientas.github_publicacion import ApiError, Github, PREFIX, REPOSITORY
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.8.5.3"
+VERSION = "1.8.5.4"
 BASE_VERSION = "1.8.5"
-PREVIOUS_VERSION = "1.8.5.2"
+PREVIOUS_VERSION = "1.8.5.3"
 TAG = "cheats-v" + VERSION
 BRANCH = "community/next-update"
 KINDS = ("windows-x64", "portable", "source")
@@ -24,6 +25,55 @@ MARKER = "[candidate] [release]"
 
 class LatestMismatch(ValueError):
     """The verified version is published, but another release is marked Latest."""
+
+
+PROGRESS_STAGES = ("release-preflight", "upload", "remote-metadata-verification",
+                   "downloaded-byte-verification", "final-release-check")
+PUBLICATION_ERRORS = (OSError, ValueError, KeyError, ApiError, RuntimeError, subprocess.CalledProcessError)
+
+
+def safe_failure(error):
+    """Solo categorías fijas y un estado HTTP numérico; nunca el texto de la excepción."""
+    kinds = ((LatestMismatch, "latest-mismatch"), (ApiError, "http-error"),
+             (FileNotFoundError, "file-not-found"), (PermissionError, "permission-error"),
+             (OSError, "io-error"), (ValueError, "integrity-error"), (KeyError, "structure-error"),
+             (RuntimeError, "runtime-error"), (subprocess.CalledProcessError, "subprocess-error"))
+    base, code = next(((base, code) for base, code in kinds if isinstance(error, base)), (None, "publication-error"))
+    result = {"error_type": base.__name__ if base else "PublicationError", "failure_code": code}
+    status = getattr(error, "status", None)
+    if type(status) is int and 100 <= status <= 599:
+        result["http_status"] = status
+    return result
+
+
+def publication_progress(stage, status, name=None, expected=None, error=None):
+    """Una línea JSON acotada: solo nombres de nuestros cuatro archivos y datos públicos."""
+    row = {"event": "release-publication",
+           "stage": stage if stage in PROGRESS_STAGES else "invalid-stage",
+           "status": status if status in ("started", "succeeded", "failed") else "invalid-status"}
+    allowed = (RECEIPT, *("PuertoBravo-" + TAG + "-" + kind + ".zip" for kind in KINDS))
+    if name is not None:
+        row["asset"] = name if name in allowed else "unrecognized-asset"
+    if isinstance(expected, dict):
+        size, digest = expected.get("bytes"), expected.get("sha256")
+        if type(size) is int and 0 < size <= 2 ** 63 - 1:
+            row["expected_bytes"] = size
+        if isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest):
+            row["expected_sha256"] = digest
+    if error is not None:
+        row.update(safe_failure(error))
+    print(json.dumps(row, separators=(",", ":")), flush=True)
+
+
+@contextmanager
+def publication_step(stage, name=None, expected=None):
+    publication_progress(stage, "started", name, expected)
+    try:
+        yield
+    except PUBLICATION_ERRORS as error:
+        publication_progress(stage, "failed", name, expected, error)
+        raise
+    publication_progress(stage, "succeeded", name, expected)
 
 
 def sha256(path):
@@ -137,7 +187,7 @@ def verified_packages(directory, receipt_sha256, ctx, candidate_sha256):
 
 def release_body(report, receipt_sha256):
     return (report["notes"].strip() + "\n\n"
-            "Manual packages only. The cheats-stable channel is unchanged; automatic updates do not yet advertise 1.8.5.3.\n\n"
+            "Manual packages only. The cheats-stable channel is unchanged; automatic updates do not yet advertise 1.8.5.4.\n\n"
             "Source: https://github.com/" + REPOSITORY + "/commit/" + report["source_sha"] + "\n"
             "Candidate run: https://github.com/" + REPOSITORY + "/actions/runs/" + report["run_id"] + "\n"
             "Candidate attempt: " + report["run_attempt"] + "\n"
@@ -207,51 +257,57 @@ def find_release(api):
 
 def publish_manual(api, report, assets, receipt_sha256):
     """Every local file is preverified; only this fixed versioned release may mutate."""
-    sha = report["source_sha"]
-    previous = api.json("GET", PREFIX + "/releases/tags/cheats-v" + PREVIOUS_VERSION)
-    if previous.get("tag_name") != "cheats-v" + PREVIOUS_VERSION or previous.get("draft") is not False:
-        raise ValueError("The retained previous release is not available")
-    target = tag_commit(api)
-    if target is not None and target != sha:
-        raise ValueError("The version tag already points to a different source commit")
-    body = release_body(report, receipt_sha256)
-    release = find_release(api)
-    if release is None:
-        release = api.json("POST", PREFIX + "/releases",
-                           {"tag_name": TAG, "target_commitish": sha, "name": "Puerto Bravo cheats " + VERSION,
-                            "body": body, "draft": True, "prerelease": False, "make_latest": "false"})
-    if (release.get("tag_name") != TAG or release.get("target_commitish") != sha or release.get("body") != body
-            or release.get("prerelease") is not False or not isinstance(release.get("draft"), bool)):
-        raise ValueError("The existing release belongs to different source or preparation")
-    release_id = positive(release.get("id", ""))
-    current = remote_assets(api, release_id)
-    if not set(current).issubset(assets):
-        raise ValueError("Existing release contains assets outside this manual publication")
-    if not release["draft"] and set(current) != set(assets):
-        raise ValueError("Published releases are never repaired or changed automatically")
+    with publication_step("release-preflight"):
+        sha = report["source_sha"]
+        previous = api.json("GET", PREFIX + "/releases/tags/cheats-v" + PREVIOUS_VERSION)
+        if previous.get("tag_name") != "cheats-v" + PREVIOUS_VERSION or previous.get("draft") is not False:
+            raise ValueError("The retained previous release is not available")
+        target = tag_commit(api)
+        if target is not None and target != sha:
+            raise ValueError("The version tag already points to a different source commit")
+        body = release_body(report, receipt_sha256)
+        release = find_release(api)
+        if release is None:
+            release = api.json("POST", PREFIX + "/releases",
+                               {"tag_name": TAG, "target_commitish": sha, "name": "Puerto Bravo cheats " + VERSION,
+                                "body": body, "draft": True, "prerelease": False, "make_latest": "false"})
+        if (release.get("tag_name") != TAG or release.get("target_commitish") != sha or release.get("body") != body
+                or release.get("prerelease") is not False or not isinstance(release.get("draft"), bool)):
+            raise ValueError("The existing release belongs to different source or preparation")
+        release_id = positive(release.get("id", ""))
+        current = remote_assets(api, release_id)
+        if not set(current).issubset(assets):
+            raise ValueError("Existing release contains assets outside this manual publication")
+        if not release["draft"] and set(current) != set(assets):
+            raise ValueError("Published releases are never repaired or changed automatically")
     verified_ids = {}
     for name, expected in assets.items():
         asset = current.get(name)
         if asset is None:
-            asset = api.upload(release_id, expected["file"])
-        asset_matches(asset, name, expected)
-        if api.download_hash(asset["id"], expected["bytes"]) != expected["sha256"]:
-            raise ValueError("A release asset failed download hash verification; draft retained")
+            with publication_step("upload", name, expected):
+                asset = api.upload(release_id, expected["file"])
+        with publication_step("remote-metadata-verification", name, expected):
+            asset_matches(asset, name, expected)
+        with publication_step("downloaded-byte-verification", name, expected):
+            if api.download_hash(asset["id"], expected["bytes"]) != expected["sha256"]:
+                raise ValueError("A release asset failed download hash verification; draft retained")
         verified_ids[name] = asset["id"]
-    current = remote_assets(api, release_id)
-    if set(current) != set(assets) or {name: a["id"] for name, a in current.items()} != verified_ids:
-        raise ValueError("Release assets changed during verification")
-    for name, asset in current.items():
-        asset_matches(asset, name, assets[name])
-    if release["draft"]:
-        release = api.json("PATCH", PREFIX + "/releases/" + release_id,
-                           {"draft": False, "make_latest": "true"})
-    if release.get("draft") is not False or release.get("tag_name") != TAG or tag_commit(api) != sha:
-        raise ValueError("Published release verification failed")
-    latest = api.json("GET", PREFIX + "/releases/latest")
-    if (str(latest.get("id")) != release_id or latest.get("tag_name") != TAG
-            or latest.get("draft") is not False or latest.get("prerelease") is not False):
-        raise LatestMismatch("Published release is not GitHub Latest; no existing release was moved")
+    with publication_step("final-release-check"):
+        current = remote_assets(api, release_id)
+        if set(current) != set(assets) or {name: a["id"] for name, a in current.items()} != verified_ids:
+            raise ValueError("Release assets changed during verification")
+        for name, asset in current.items():
+            with publication_step("remote-metadata-verification", name, assets[name]):
+                asset_matches(asset, name, assets[name])
+        if release["draft"]:
+            release = api.json("PATCH", PREFIX + "/releases/" + release_id,
+                               {"draft": False, "make_latest": "true"})
+        if release.get("draft") is not False or release.get("tag_name") != TAG or tag_commit(api) != sha:
+            raise ValueError("Published release verification failed")
+        latest = api.json("GET", PREFIX + "/releases/latest")
+        if (str(latest.get("id")) != release_id or latest.get("tag_name") != TAG
+                or latest.get("draft") is not False or latest.get("prerelease") is not False):
+            raise LatestMismatch("Published release is not GitHub Latest; no existing release was moved")
     return {"release_id": release_id, "tag": TAG, "source_sha": sha,
             "receipt_sha256": receipt_sha256, "manual_published": True, "github_latest": True,
             "automatic_updates": False, "cheats_stable_changed": False}
@@ -278,7 +334,7 @@ def prepare(api, ctx, args):
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if head != ctx["source_sha"]:
         raise ValueError("The publication checkout differs from candidate source")
-    notes = regular(ROOT / "docs/manual-release-1.8.5.3.md")
+    notes = regular(ROOT / "docs/manual-release-1.8.5.4.md")
     note_copy = Path(os.environ["RUNNER_TEMP"]) / "puertobravo-release-notes.txt"
     if note_copy.exists():
         raise FileExistsError("Release notes staging already exists")
@@ -331,7 +387,7 @@ def main():
               "No existing release or updater channel was moved.", file=sys.stderr)
         return 1
     except (OSError, ValueError, KeyError, ApiError, RuntimeError, subprocess.CalledProcessError) as error:
-        print("Release publication stopped (" + type(error).__name__
+        print("Release publication stopped (" + safe_failure(error)["error_type"]
               + "). No updater manifest or stable alias was changed.", file=sys.stderr)
         return 1
     return 0

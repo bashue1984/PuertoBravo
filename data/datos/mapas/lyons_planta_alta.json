@@ -1,0 +1,115 @@
+{
+  "id": "lyons_planta_alta",
+  "nombre": "Lyons Corner House: planta alta",
+  "tipo": "interior",
+  "localidad": "puerto_bravo",
+  "edificio_id": "lyons_entrada",
+  "trafico": 0,
+  "peatones": 3,
+  "policia": false,
+  "aparcados": false,
+  "sin_sucesos": true,
+  "transporte": false,
+  "avenidas": [
+    "Pasillo oeste",
+    "Pasillo este"
+  ],
+  "calles": [
+    "Pasillo sur",
+    "Pasillo norte"
+  ],
+  "bloques": {
+    "0,0": "plaza"
+  },
+  "casetes": [],
+  "barrios": [
+    {
+      "id": "lyons_planta_alta",
+      "nombre": "Comedor y salón de té de Lyons",
+      "i": [
+        0,
+        0
+      ],
+      "j": [
+        0,
+        0
+      ],
+      "ambiente": "amb_pabellon",
+      "vehiculos": [],
+      "descripcion": "Dos salones ofrecen comidas en mesa y servicio de té. La escalera y el ascensor devuelven al vestíbulo."
+    }
+  ],
+  "lugares": [
+    {
+      "id": "lyons_comedor",
+      "nombre": "Comedor de Lyons",
+      "tipo": "comida",
+      "xy": [
+        11,
+        21
+      ],
+      "edificio_id": "lyons_entrada",
+      "desc": "Mesas para sentarse y comer los platos de la carta.",
+      "bloque": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "lyons_salon_te",
+      "nombre": "Salón de té de Lyons",
+      "tipo": "comida",
+      "xy": [
+        61,
+        21
+      ],
+      "edificio_id": "lyons_entrada",
+      "desc": "Servicio de té, bebidas y acompañamientos en un salón tranquilo.",
+      "bloque": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "lyons_escalera_alta",
+      "nombre": "Escalera de la planta alta",
+      "tipo": "salida",
+      "xy": [
+        11,
+        61
+      ],
+      "puerta_interior": true,
+      "edificio_id": "lyons_entrada",
+      "a_pie": true,
+      "a_lugar": "lyons_escalera_baja",
+      "horas": 0.016666666666666666,
+      "opcion": "Bajar por la escalera",
+      "desc": "Escalera de la planta alta. Una puerta comunica este punto con el otro lado; puedes regresar por el mismo recorrido.",
+      "bloque": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "lyons_ascensor_alta",
+      "nombre": "Ascensor de la planta alta",
+      "tipo": "salida",
+      "xy": [
+        61,
+        61
+      ],
+      "puerta_interior": true,
+      "edificio_id": "lyons_entrada",
+      "a_pie": true,
+      "a_lugar": "lyons_ascensor_baja",
+      "horas": 0.008333333333333333,
+      "opcion": "Bajar en el ascensor",
+      "desc": "Ascensor de la planta alta. Una puerta comunica este punto con el otro lado; puedes regresar por el mismo recorrido.",
+      "bloque": [
+        0,
+        0
+      ]
+    }
+  ],
+  "sin_conexion": true
+}

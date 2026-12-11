@@ -16,6 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Manual do editor de mod Puerto Bravo</h1>
 <p>O editor de mod é um programa separado, com janelas e controles normais do Windows, projetado para ser usado com um leitor de tela e um teclado. Com ele você cria tudo que um mod suporta sem escrever uma única linha à mão. Este manual está organizado por títulos.</p>
 
+<section id="community-historic-data">
+<h2>Comunidade 1.8.5.4: interiores permanentes e comércio histórico</h2>
+<p>Andares permanentes usam o tipo de mapa <code>interior</code>, a cidade externa em <code>localidad</code> e o negócio principal em <code>edificio_id</code>. Conecte portas nativas <code>salida</code> com <code>a_pie</code>, referências recíprocas <code>a_lugar</code> e <code>puerta_interior: true</code>. <code>horario_tipo</code> permite usar o horário de outro tipo nativo na entrada externa. Escadas, elevador e saída devem continuar permitindo sair após o fechamento.</p>
+<p>Use <code>sin_conexion: true</code> nos mapas e entradas exclusivos da comunidade. Esses mapas e seus locais ficam fora do catálogo oficial do mundo on-line. A zona histórica incluída é conteúdo para partidas locais.</p>
+<p>Cada registro <code>comercios_historicos</code> define um <code>lugar</code> existente, seu <code>negocio</code> físico principal, <code>productos</code> nativos, <code>modos</code>, <code>existencias</code> iniciais e <code>reposicion</code> em uma data posterior. <code>comer</code> consome uma unidade após servir; <code>llevar</code> guarda comida no inventário. Preços, efeitos e validade continuam normais.</p>
+<p><code>estilo: mostrador</code> é o padrão, com zero minutos. <code>estilo: mesa</code> exige <code>minutos</code> entre 1 e 60 para comer no local; levar continua imediato. Pedidos interrompidos não cobram nem reservam estoque. Serviços podem compartilhar negócio e caixa se pertencerem fisicamente ao mesmo prédio, sem duplicar renda passiva.</p>
+</section>
+
 <section id="community-city-life-data">
 <h2>Versão comunitária 1.8.5.3: atividades e horários dos locais</h2>
 <p>Em <code>infancia_actividades</code>, o campo opcional <code>lugar</code> indica o identificador de um local existente. Um passeio guiado respeita sua disponibilidade e horário nativo durante toda a sessão. É permitido terminar exatamente no fechamento. O campo não cria um local nem libera a navegação infantil.</p>

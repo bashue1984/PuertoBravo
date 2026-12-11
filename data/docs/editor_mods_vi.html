@@ -16,6 +16,14 @@ li { margin-bottom: .3em; }
 <h1>Cẩm nang trình chỉnh sửa mod Puerto Bravo</h1>
 <p>Trình chỉnh sửa mod là một chương trình riêng biệt, có các cửa sổ và điều khiển thông thường của Windows, được thiết kế để sử dụng với trình đọc màn hình và bàn phím. Với chương trình này, bạn có thể tạo mọi thứ mà một bản mod hỗ trợ mà không cần phải viết thủ công một dòng mã nào. Cẩm nang này được sắp xếp theo các đề mục.</p>
 
+<section id="community-historic-data">
+<h2>Bản cộng đồng 1.8.5.4: nội thất cố định và cửa hàng lịch sử</h2>
+<p>Các tầng cố định dùng loại bản đồ <code>interior</code>, thị trấn bên ngoài trong <code>localidad</code> và địa điểm doanh nghiệp chính trong <code>edificio_id</code>. Nối các cửa gốc <code>salida</code> bằng <code>a_pie</code>, tham chiếu <code>a_lugar</code> hai chiều và <code>puerta_interior: true</code>. <code>horario_tipo</code> cho phép lối vào ngoài phố dùng giờ mở cửa của một loại địa điểm gốc. Cầu thang, thang máy và lối ra phải vẫn cho phép rời đi sau giờ đóng cửa.</p>
+<p>Dùng <code>sin_conexion: true</code> cho bản đồ và lối vào chỉ có trong bản cộng đồng. Các bản đồ cùng địa điểm của chúng không nằm trong danh mục thế giới trực tuyến chính thức. Khu lịch sử đi kèm là nội dung dành cho trò chơi cục bộ.</p>
+<p>Mỗi mục <code>comercios_historicos</code> chỉ định <code>lugar</code> phục vụ hiện có, <code>negocio</code> chính thực sự chứa nó, <code>productos</code> gốc, <code>modos</code>, <code>existencias</code> ban đầu và <code>reposicion</code> vào ngày muộn hơn. <code>comer</code> ăn một đơn vị sau khi phục vụ; <code>llevar</code> thêm thức ăn vào hành trang. Giữ giá, tác dụng và hạn dùng thông thường.</p>
+<p>Mặc định <code>estilo: mostrador</code> dùng không phút. <code>estilo: mesa</code> yêu cầu <code>minutos</code> từ 1 đến 60 khi ăn tại chỗ; mang đi vẫn tức thì. Đơn bị gián đoạn không thu tiền hay giữ hàng. Nhiều dịch vụ trong cùng tòa nhà thực tế có thể dùng chung doanh nghiệp và quỹ, nhưng không được cộng trùng thu nhập thụ động.</p>
+</section>
+
 <section id="community-city-life-data">
 <h2>Bản cộng đồng 1.8.5.3: hoạt động và giờ mở cửa địa điểm</h2>
 <p>Trong <code>infancia_actividades</code>, trường tùy chọn <code>lugar</code> tham chiếu mã địa điểm hiện có. Chuyến đi có hướng dẫn tuân thủ điều kiện sẵn có và giờ mở cửa gốc suốt buổi. Được phép kết thúc đúng giờ đóng cửa. Trường này không tạo địa điểm hoặc mở quyền đi lại tự do cho trẻ em.</p>

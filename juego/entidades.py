@@ -16,6 +16,7 @@ from .estado_evolucion import (EstadoApagones, EstadoArsenal, EstadoAscensos, Es
 from .subsistemas import Estado
 from .estado_infancia import EstadoInfancia
 from .estado_cuidados_mayores import EstadoCuidadosMayores
+from .estado_comercio_local import EstadoComercioLocal
 
 
 class Jugador:
@@ -30,6 +31,7 @@ class Jugador:
         self.comunidad = EstadoComunidad()
         self.infancia = EstadoInfancia()
         self.cuidados_mayores = EstadoCuidadosMayores()
+        self.comercio_local = EstadoComercioLocal()
         self.barcos = []            # [{"modelo", "salud", "nombre", "en": id del embarcadero}]
         self.barco_actual = None    # barco con el que has zarpado (None si es alquilado o robado)
         self.pescado = []           # [{"nombre", "valor"}]
