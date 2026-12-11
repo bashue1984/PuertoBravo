@@ -14,7 +14,7 @@ from juego import actualizador as A, edicion_comunidad as E
 SOURCE = "5fb4889901bdfdbad165195efa2d88137f4ed5ec"
 RUN = "48730009793"
 REPOSITORY_ID = "1473257834"
-BRANCH = "community/activate-1.8.5.2"
+BRANCH = "release/activate-1.8.5.2"
 MARKER = "[activate-updater-1.8.5.2]"
 STABLE_ID = "469026240"
 OLD_ID = 863046071

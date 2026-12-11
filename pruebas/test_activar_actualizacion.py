@@ -274,6 +274,7 @@ def test_only_fixed_explicit_activation_push_is_authorised():
              "repository": {"full_name": T.REPOSITORY, "id": int(T.REPOSITORY_ID)}}
     T.authorised_context(env, event)
     for key, value in (("GITHUB_EVENT_NAME", "workflow_dispatch"), ("GITHUB_REF", "refs/heads/main"),
+                       ("GITHUB_REF", "refs/heads/community/activate-1.8.5.2"),
                        ("GITHUB_REPOSITORY", "another/game")):
         with pytest.raises(ValueError):
             T.authorised_context(dict(env, **{key: value}), event)
