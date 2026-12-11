@@ -11,8 +11,8 @@ from herramientas import preparar_release as S, publicar_release as P, verificar
 from herramientas.github_publicacion import Github, PREFIX, REPOSITORY
 from juego import actualizador as A, edicion_comunidad as E
 
-SOURCE = "c0b1137bb80058367bbab85f6c44e867456d6de5"
-RUN = "48775073932"
+SOURCE = "d9916d0242ed58125866e5c4771d886964a0a0a6"
+RUN = "48777018595"
 REPOSITORY_ID = "1473257834"
 PUBLIC_ATTEMPTS = 16
 PUBLIC_RETRY_SECONDS = 2

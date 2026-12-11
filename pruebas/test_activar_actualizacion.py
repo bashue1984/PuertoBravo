@@ -247,7 +247,9 @@ def test_changed_package_or_unreviewed_config_cannot_activate(setup):
                       {"source_sha": "cc1d0bb8fe8fd69169ad3c953a46fcc5713bee02"},
                       {"run_id": "48750171363"},
                       {"source_sha": "130b5efd5367d8c4431376222f36d197ed08c8da"},
-                      {"run_id": "48755669371"}, {"version": "1.8.5.2"}):
+                      {"run_id": "48755669371"}, {"version": "1.8.5.2"},
+                      {"source_sha": "c0b1137bb80058367bbab85f6c44e867456d6de5"},
+                      {"run_id": "48775073932"}):
         with pytest.raises(ValueError, match="configuration"):
             T.activate(s.api, dict(s.cfg, **overrides), untouched)
     folder = s.directory("tampered")
@@ -610,3 +612,11 @@ def test_public_attempt_override_cannot_remove_the_policy_bound(name, attempts):
         raise AssertionError("No read is permitted with an invalid retry bound")
     with pytest.raises(ValueError, match="bounded"):
         T.public_verified(SimpleNamespace(public_bytes=unexpected), name, b"expected", attempts=attempts)
+
+
+def test_reviewed_release_notes_match_the_versioned_manual_document():
+    notes = (P.ROOT / ("docs/manual-release-" + P.VERSION + ".md")).read_text(encoding="utf-8")
+    assert notes.count(T.LIMITATION) == 1
+    active = T.active_notes({"notes": notes})
+    assert T.LIMITATION not in active and active.count(T.ACTIVE_NOTES) == 1
+    assert notes.replace(T.LIMITATION, T.ACTIVE_NOTES) == active
