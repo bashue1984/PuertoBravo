@@ -160,7 +160,15 @@ class _Azar:
 # ====================================================================== los datos
 def test_los_datos_traen_pasillos_productos_tiendas_y_recetas(datos_de_serie):
     d = json.load(open(os.path.join(rutas.DATOS, "vida.json"), encoding="utf-8"))
-    assert d["pasillos"] == C.PASILLOS and d["productos"] == C.PRODUCTOS and d["tipos_tienda"] == C.TIPOS_TIENDA and d["recetas"] == C.RECETAS
+    assert d["pasillos"] == C.PASILLOS and d["tipos_tienda"] == C.TIPOS_TIENDA and d["recetas"] == C.RECETAS
+    assert d["productos"][:len(C.PRODUCTOS)] == C.PRODUCTOS
+    nuevos = d["productos"][len(C.PRODUCTOS):]
+    assert [p["id"] for p in nuevos] == [
+        "hist_te_caliente", "hist_scone", "hist_tarta", "hist_sopa", "hist_plato_comedor",
+        "hist_hamburguesa", "hist_patatas_racion", "hist_batido_chocolate", "hist_pescado_patatas",
+        "hist_caramelos_pera", "hist_ruibarbo_nata", "hist_bonbons", "hist_toffee"]
+    assert all(p["pasillo"] in {pa["id"] for pa in C.PASILLOS} for p in nuevos)
+    assert len({p["id"] for p in d["productos"]}) == len(d["productos"])
     general = d["cocina"][0]
     assert set(general) == set(C.AJ._n) | set(C.AJ._l) | {"id"}
     assert all(general[k] == v for k, v in C.AJ._n.items()) and all(general[k] == v for k, v in C.AJ._l.items())
