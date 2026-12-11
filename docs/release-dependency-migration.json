@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "ready": false,
+  "repository": "bashue1984/PuertoBravo",
+  "source": {
+    "release_id": 478134911,
+    "tag": "cheats-v1.8.5.3",
+    "source_sha": "d9916d0242ed58125866e5c4771d886964a0a0a6",
+    "id": 865318996,
+    "file": "PuertoBravo-cheats-v1.8.5.3-source.zip",
+    "bytes": 887704004,
+    "sha256": "6cd20dd24972a2b994b0dbe754e6dd3c50c6be883bf6555b5281b79841784e1e"
+  },
+  "music": [
+    {
+      "component": "community-music-musica",
+      "tipo": "musica",
+      "id": 863044429,
+      "release_id": 477506958,
+      "tag": "cheats-v1.8.5.1",
+      "file": "PuertoBravo-cheats-v1.8.5.1-musica.zip",
+      "bytes": 121810536,
+      "sha256": "b3dd06dd91abae76df62e7e6bb15c7a2dba537a73bcb8fe978fb5d45ed3ec088"
+    },
+    {
+      "component": "community-music-radio",
+      "tipo": "radio",
+      "id": 863045314,
+      "release_id": 477506958,
+      "tag": "cheats-v1.8.5.1",
+      "file": "PuertoBravo-cheats-v1.8.5.1-radio.zip",
+      "bytes": 51077352,
+      "sha256": "49b74799698f545dd8a7c58a62ca8fab52dba7ff7d9546ca9e78d8800bedd220"
+    }
+  ],
+  "components_predecessor": {
+    "id": 863045927,
+    "file": "componentes.json",
+    "bytes": 1829,
+    "sha256": "bf5973baa312c1b70e4f854e143b84c9d90cf3218b1fef8abd25e6ce74685880"
+  },
+  "receipt_sha256": null,
+  "seed": {
+    "file": null,
+    "bytes": null,
+    "sha256": null,
+    "model": null,
+    "licence": null
+  },
+  "activation": {
+    "run_id": null,
+    "run_attempt": null,
+    "head_sha": null,
+    "source_sha": null,
+    "release_id": null,
+    "manifest": {
+      "id": null,
+      "file": "version.json",
+      "bytes": null,
+      "sha256": null
+    }
+  }
+}
