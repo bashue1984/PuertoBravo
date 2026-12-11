@@ -1,12 +1,12 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Community edition — source version 1.8.5.4, based on official 1.8.5.**
+**Community edition — source version 1.8.5.5, based on official 1.8.5.**
 
 This is the full English manual for the [bashue1984 community fork](https://github.com/bashue1984/PuertoBravo). Puerto Bravo was created by **Héctor J. Benítez Corredera (hxebolax)**; the [original project](https://github.com/hxebolax/PuertoBravo), its author credit and its license are preserved.
 
 **Community features include:** [vehicle flight, landing anywhere, water travel, jetpacks and hyperdrives](docs/travel-community-1.8.3.3.md), and [romance in your current location](docs/romance-current-location.md). Download the version shown on the published release; source changes may be ahead of that release.
 
-For the current integration, see the [in-game 1.8.5.4 change log](data/docs/novedades_en.html), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
+For the current integration, see the [in-game 1.8.5.5 change log](data/docs/novedades_en.html), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
 
 **[Download published Windows builds from this community repository's Releases page](https://github.com/bashue1984/PuertoBravo/releases).** If no release is listed, a packaged build is not yet available.
 
@@ -20,7 +20,7 @@ Simplified Chinese covers the official base; some community-specific text remain
 
 > *Este README también está en español: [léelo en español](README_es.md).*
 
-An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.5.4, based on official version 1.8.5.
+An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.5.5, based on official version 1.8.5.
 
 It is an original game. Its city, its story, its characters and its music are its own.
 
@@ -34,6 +34,8 @@ This document has four parts, followed by the contributors and the license:
 ---
 
 ## Historic shopping district
+
+Community 1.8.5.5 adds Little Chef, Happy Eater, Welcome Break and a Spanish roadside venta beside existing town approach roads. Adults can buy meals and takeaway goods from finite shared stock, run the food businesses, and use separate native fuel pumps or overnight lodging. Road and vehicle travel rules remain intact; fuel and lodging payments are separate from food-business income. See the [English roadside guide](data/docs/manual_en.html#community-roadside-services).
 
 Community 1.8.5.4 adds a connected Lyons Corner House recreation, a Wimpy counter, dining and tea rooms, and neighbouring fish-and-chip and sweet shops. Adult shopping uses native food, finite shared stock and actual sales tills. Table service takes five minutes of world time; takeaway preserves food quantities and expiry. Thirteen foods also join ordinary supermarkets. See the [English game manual](data/docs/manual_en.html#community-historic-district) for entry, shopping and business ownership.
 

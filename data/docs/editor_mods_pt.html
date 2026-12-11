@@ -16,6 +16,12 @@ li { margin-bottom: .3em; }
 <h1>Manual do editor de mod Puerto Bravo</h1>
 <p>O editor de mod é um programa separado, com janelas e controles normais do Windows, projetado para ser usado com um leitor de tela e um teclado. Com ele você cria tudo que um mod suporta sem escrever uma única linha à mão. Este manual está organizado por títulos.</p>
 
+<section id="community-roadside-data">
+<h2>Comunidade 1.8.5.5: dados dos serviços de estrada</h2>
+<p>Use <code>servicio_carretera: surtidor</code> em uma <code>tienda</code> nativa com <code>surtidor: true</code>, ou <code>servicio_carretera: descanso</code> em um <code>hotel</code> com <code>precio_noche</code>. Cada instalação mantém seu próprio lugar e identidade. Esses serviços verificam o visitante e o veículo atuais antes de executar as ações nativas.</p>
+<p>As quatro lojas de comida usam registros de <code>comercios_historicos</code>. A propriedade inclui apenas comida e varejo. Combustível e hospedagem são cobrados separadamente. Marque cada entrada exclusiva da comunidade com <code>sin_conexion: true</code>; não substitua as saídas de estrada existentes. O novo café da manhã é um produto comum, com preço, efeitos e validade normais.</p>
+</section>
+
 <section id="community-historic-data">
 <h2>Comunidade 1.8.5.4: interiores permanentes e comércio histórico</h2>
 <p>Andares permanentes usam o tipo de mapa <code>interior</code>, a cidade externa em <code>localidad</code> e o negócio principal em <code>edificio_id</code>. Conecte portas nativas <code>salida</code> com <code>a_pie</code>, referências recíprocas <code>a_lugar</code> e <code>puerta_interior: true</code>. <code>horario_tipo</code> permite usar o horário de outro tipo nativo na entrada externa. Escadas, elevador e saída devem continuar permitindo sair após o fechamento.</p>

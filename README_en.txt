@@ -1,6 +1,12 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian, Polish and Simplified Chinese, and fully accessible. Community edition 1.8.5.4, based on official version 1.8.5.
+An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian, Polish and Simplified Chinese, and fully accessible. Community edition 1.8.5.5, based on official version 1.8.5.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
+
+COMMUNITY 1.8.5.5
+  Visit Little Chef, Happy Eater, Welcome Break and a roadside venta beside existing town roads. Buy ordinary food and takeaway goods, including an eight-euro breakfast. Table service takes five minutes of world time.
+  Player and NPC purchases share finite stock. Own each food or retail business and collect its actual sales. Separate roadside fuel and lodging have their own charges; they are not restaurant income.
+  Existing road, landing and docking rules remain. Use a normal stopped road vehicle at the separate pump without the building-entry cheat. Services retain adult requirements; local music remains protected.
+  See data/docs/manual_en.html and data/docs/novedades_en.html for the complete roadside guide.
 
 COMMUNITY 1.8.5.4
   Explore a composite Lyons Corner House with a food hall and Wimpy counter downstairs, dining and tea rooms upstairs, stairs and a lift. Nearby fish-and-chip and sweet shops have their own entrances.

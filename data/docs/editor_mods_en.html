@@ -16,6 +16,12 @@ li { margin-bottom: .3em; }
 <h1>Puerto Bravo mod editor manual</h1>
 <p>The mod editor is a separate program, with normal Windows windows and controls, designed to be used with a screen reader and a keyboard. With it you create everything a mod supports without writing a single line by hand. This manual is organized by headings.</p>
 
+<section id="community-roadside-data">
+<h2>Community 1.8.5.5: roadside service data</h2>
+<p>Use <code>servicio_carretera: surtidor</code> on a native <code>tienda</code> with <code>surtidor: true</code>, or <code>servicio_carretera: descanso</code> on a native <code>hotel</code> with <code>precio_noche</code>. Keep a separate place and identity for each facility. These opt-in services check the current visitor and vehicle before executing their native actions.</p>
+<p>The four food shops use the existing <code>comercios_historicos</code> records. Their business ownership covers food and retail only. Pump and lodging charges remain separate. Mark every community-only entrance <code>sin_conexion: true</code>; do not replace existing road exits. The new breakfast is an ordinary product with normal price, effects and expiry.</p>
+</section>
+
 <section id="community-historic-data">
 <h2>Community 1.8.5.4: permanent interiors and historic shops</h2>
 <p>Permanent floors use map type <code>interior</code>, the surrounding town in <code>localidad</code>, and the canonical exterior business place in <code>edificio_id</code>. Add paired native <code>salida</code> doors with <code>a_pie</code>, reciprocal <code>a_lugar</code> values and <code>puerta_interior: true</code>. <code>horario_tipo</code> optionally supplies the native venue type whose hours the street entrance uses. Interior stairs, lifts and exits retain an unrestricted escape route.</p>

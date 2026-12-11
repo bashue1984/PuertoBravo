@@ -16,6 +16,12 @@ li { margin-bottom: .3em; }
 <h1>Cẩm nang trình chỉnh sửa mod Puerto Bravo</h1>
 <p>Trình chỉnh sửa mod là một chương trình riêng biệt, có các cửa sổ và điều khiển thông thường của Windows, được thiết kế để sử dụng với trình đọc màn hình và bàn phím. Với chương trình này, bạn có thể tạo mọi thứ mà một bản mod hỗ trợ mà không cần phải viết thủ công một dòng mã nào. Cẩm nang này được sắp xếp theo các đề mục.</p>
 
+<section id="community-roadside-data">
+<h2>Cộng đồng 1.8.5.5: dữ liệu dịch vụ ven đường</h2>
+<p>Dùng <code>servicio_carretera: surtidor</code> cho <code>tienda</code> gốc có <code>surtidor: true</code>, hoặc <code>servicio_carretera: descanso</code> cho <code>hotel</code> có <code>precio_noche</code>. Mỗi cơ sở giữ địa điểm và mã riêng. Các dịch vụ này kiểm tra khách và phương tiện hiện tại trước khi thực hiện hành động gốc.</p>
+<p>Bốn cửa hàng thức ăn dùng bản ghi <code>comercios_historicos</code> hiện có. Quyền sở hữu chỉ gồm ăn uống và bán lẻ. Nhiên liệu và chỗ nghỉ thu phí riêng. Đánh dấu mọi lối vào riêng của bản cộng đồng bằng <code>sin_conexion: true</code>; không thay thế lối ra đường hiện có. Bữa sáng mới là sản phẩm thông thường với giá, tác dụng và hạn dùng bình thường.</p>
+</section>
+
 <section id="community-historic-data">
 <h2>Bản cộng đồng 1.8.5.4: nội thất cố định và cửa hàng lịch sử</h2>
 <p>Các tầng cố định dùng loại bản đồ <code>interior</code>, thị trấn bên ngoài trong <code>localidad</code> và địa điểm doanh nghiệp chính trong <code>edificio_id</code>. Nối các cửa gốc <code>salida</code> bằng <code>a_pie</code>, tham chiếu <code>a_lugar</code> hai chiều và <code>puerta_interior: true</code>. <code>horario_tipo</code> cho phép lối vào ngoài phố dùng giờ mở cửa của một loại địa điểm gốc. Cầu thang, thang máy và lối ra phải vẫn cho phép rời đi sau giờ đóng cửa.</p>

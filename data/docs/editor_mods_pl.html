@@ -16,6 +16,12 @@ li { margin-bottom: .3em; }
 <h1>Podręcznik edytora modów Puerto Bravo</h1>
 <p>Edytor modów to osobny program, ze zwykłymi oknami i kontrolkami Windows, przygotowany do pracy z czytnikiem ekranu i klawiaturą. Tworzy się w nim wszystko, co może zawierać mod, bez pisania ręcznie ani jednej linijki. Ten podręcznik jest podzielony nagłówkami.</p>
 
+<section id="community-roadside-data">
+<h2>Społeczność 1.8.5.5: dane usług przy drogach</h2>
+<p>Użyj <code>servicio_carretera: surtidor</code> dla zwykłego <code>tienda</code> z <code>surtidor: true</code> albo <code>servicio_carretera: descanso</code> dla <code>hotel</code> z <code>precio_noche</code>. Każda usługa zachowuje osobne miejsce i identyfikator. Przed wykonaniem zwykłych działań sprawdzany jest aktualny gość i pojazd.</p>
+<p>Cztery lokale gastronomiczne używają rekordów <code>comercios_historicos</code>. Własność obejmuje tylko gastronomię i handel. Paliwo i nocleg są rozliczane osobno. Każde wejście dostępne tylko w wersji społeczności oznacz <code>sin_conexion: true</code>; nie zastępuj istniejących wyjazdów drogowych. Nowe śniadanie to zwykły produkt z normalną ceną, działaniem i terminem ważności.</p>
+</section>
+
 <section id="community-historic-data">
 <h2>Wersja społeczności 1.8.5.4: trwałe wnętrza i historyczne sklepy</h2>
 <p>Trwałe piętra używają typu mapy <code>interior</code>, miasta zewnętrznego w <code>localidad</code> i głównego lokalu w <code>edificio_id</code>. Połącz drzwi typu <code>salida</code> przez <code>a_pie</code>, wzajemne odwołania <code>a_lugar</code> oraz <code>puerta_interior: true</code>. Pole <code>horario_tipo</code> pozwala użyć godzin otwarcia innego zwykłego typu lokalu przy wejściu z ulicy. Schody, winda i wyjście muszą umożliwiać opuszczenie budynku po zamknięciu.</p>

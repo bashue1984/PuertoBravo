@@ -241,10 +241,18 @@ def test_cada_tienda_vende_lo_suyo(robot, datos_de_serie):
 def test_todos_los_locales_de_comida_de_serie_tienen_carta():
     d = M.cargar_datos(con_mods=False)
     cartas = {c["id"] for c in d["cartas"]}
+    servicios = {s["lugar"]: s for s in d["comercios_historicos"]}
+    productos = {p["id"] for p in d["productos"]}
     for m in [d["ciudad"]] + d["mapas"]:
         for l in m.get("lugares", []):
             if l.get("tipo") in ("comida", "pizzeria"):
-                assert l.get("carta") in cartas, l["id"]
+                servicio = servicios.get(l["id"])
+                if servicio is None:
+                    assert l.get("carta") in cartas, l["id"]
+                else:
+                    assert servicio["negocio"] == l.get("edificio_id", l["id"]), l["id"]
+                    assert servicio["productos"] and set(servicio["productos"]) <= productos, l["id"]
+                    assert servicio["modos"] and set(servicio["modos"]) <= {"comer", "llevar"}, l["id"]
             if l.get("carta"):
                 assert l["carta"] in cartas, l["id"]
 

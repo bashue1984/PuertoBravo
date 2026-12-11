@@ -6,7 +6,7 @@ A successful candidate is necessary, but a candidate is not itself an update pac
 
 ## Required inputs
 
-Use a **fresh, clean checkout of the exact candidate source commit**, including this helper. Its compiled version must be strictly newer than both 1.8.5.3 and the explicit latest published version. Source constants, the runtime edition marker and the compiled smoke receipt must all agree. A candidate compiled as 1.8.5.3 cannot be relabelled 1.8.5.4.
+Use a **fresh, clean checkout of the exact candidate source commit**, including this helper. Its compiled version must be strictly newer than both 1.8.5.4 and the explicit latest published version. Source constants, the runtime edition marker and the compiled smoke receipt must all agree. A candidate compiled as 1.8.5.4 cannot be relabelled 1.8.5.5.
 
 Supply the candidate ZIP's trusted SHA-256, source commit, successful Actions run ID and attempt. Obtain these from the successful authorised candidate run and its independently verified artifact; do not manufacture trust by hashing an arbitrary downloaded ZIP and supplying its own hash. The helper verifies every runtime member against the pinned candidate inventory, stage log hashes, compiled smoke checks and the native updater receipt.
 
@@ -17,7 +17,7 @@ Read the current published `version.json` and verify its signature before choosi
 Example preparation on the authorised runner; no secret is needed:
 
 ```powershell
-python herramientas/preparar_release.py prepare --candidate "$env:RUNNER_TEMP/candidate.zip" --candidate-sha256 "<trusted artifact SHA-256>" --source-sha "<exact 40-character commit>" --run-id "<successful run>" --run-attempt "<attempt>" --previous-version "1.8.5.3" --notes-file "$env:RUNNER_TEMP/release-notes.txt" --output "$env:RUNNER_TEMP/release-ready"
+python herramientas/preparar_release.py prepare --candidate "$env:RUNNER_TEMP/candidate.zip" --candidate-sha256 "<trusted artifact SHA-256>" --source-sha "<exact 40-character commit>" --run-id "<successful run>" --run-attempt "<attempt>" --previous-version "1.8.5.4" --notes-file "$env:RUNNER_TEMP/release-notes.txt" --output "$env:RUNNER_TEMP/release-ready"
 ```
 
 The candidate archive and output folder must also be outside the source checkout. The output must not already exist. A failed preparation leaves the input checkout, candidate and any pre-existing output untouched; temporary output is removed. No personal installation is read.

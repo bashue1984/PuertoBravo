@@ -19,6 +19,12 @@ li { margin-bottom: .3em; }
 <h1>《布拉沃港·沥青法则》模组编辑器手册</h1>
 <p>模组编辑器是一款独立程序，采用标准的 Windows 窗口和控件设计，专为屏幕阅读器用户和键盘操作而开发。使用它，你无需手动编写任何代码，就能创建模组所支持的全部内容。本手册按标题分节编排。</p>
 
+<section id="community-roadside-data">
+<h2>社区版 1.8.5.5：公路服务数据</h2>
+<p>在带有 <code>surtidor: true</code> 的原生 <code>tienda</code> 上使用 <code>servicio_carretera: surtidor</code>；在带有 <code>precio_noche</code> 的原生 <code>hotel</code> 上使用 <code>servicio_carretera: descanso</code>。每项设施保留独立地点和标识。这些服务会在执行原生操作前检查当前访客和车辆。</p>
+<p>四家餐饮商店使用现有的 <code>comercios_historicos</code> 记录。商店所有权仅涵盖餐饮零售，加油和住宿另行收费。所有社区专属入口都应设置 <code>sin_conexion: true</code>，不要替换现有公路出口。新早餐是普通商品，保留正常价格、效果和保质期。</p>
+</section>
+
 <section id="community-historic-data">
 <h2>社区版 1.8.5.4：永久室内地图与历史商店</h2>
 <p>永久楼层使用地图类型 <code>interior</code>，在 <code>localidad</code> 中指定外部城镇，在 <code>edificio_id</code> 中指定主要企业的外部地点。使用原生 <code>salida</code> 门，设置 <code>a_pie</code>、互相对应的 <code>a_lugar</code> 和 <code>puerta_interior: true</code>。可用 <code>horario_tipo</code> 为外部入口指定原生场所类型的营业时间。内部楼梯、电梯与出口应在关门后仍能离开。</p>
