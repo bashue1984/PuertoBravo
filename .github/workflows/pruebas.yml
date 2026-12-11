@@ -244,6 +244,10 @@ jobs:
 
   candidate:
     name: Compile and verify a candidate artifact
+    outputs:
+      artifact_id: ${{ steps.candidate_upload.outputs.artifact-id }}
+      artifact_sha256: ${{ steps.candidate_upload.outputs.artifact-digest }}
+      run_attempt: ${{ github.run_attempt }}
     needs: [architecture, unit, gameplay, updater]
     if: >-
       github.event_name == 'push' &&
@@ -296,6 +300,7 @@ jobs:
         run: .venv\Scripts\python.exe herramientas/candidato_ci.py package
 
       - name: Upload the candidate only to Actions
+        id: candidate_upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           path: candidate-output/PuertoBravo-candidate-${{ github.sha }}.zip
@@ -311,3 +316,155 @@ jobs:
           path: candidate-evidence/
           if-no-files-found: ignore
           retention-days: 5
+
+  prepare_release:
+    name: Prepare verified manual release packages
+    needs: candidate
+    if: >-
+      github.repository == 'bashue1984/PuertoBravo' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/community/next-update' &&
+      startsWith(github.event.head_commit.message, '[candidate] [release]')
+    runs-on: windows-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      receipt_sha256: ${{ steps.prepare.outputs.receipt_sha256 }}
+      windows_id: ${{ steps.windows.outputs.artifact-id }}
+      portable_id: ${{ steps.portable.outputs.artifact-id }}
+      source_id: ${{ steps.source.outputs.artifact-id }}
+      receipt_id: ${{ steps.receipt.outputs.artifact-id }}
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      PYTHONUTF8: "1"
+      CANDIDATE_ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
+      CANDIDATE_SHA256: ${{ needs.candidate.outputs.artifact_sha256 }}
+      CANDIDATE_ATTEMPT: ${{ needs.candidate.outputs.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          lfs: false
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install packaging dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Download the exact immutable candidate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.candidate.outputs.artifact_id }}
+          path: ${{ runner.temp }}/release-input
+          merge-multiple: true
+          skip-decompress: true
+          digest-mismatch: error
+
+      - name: Authenticate provenance and prepare manual packages
+        id: prepare
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m herramientas.publicar_release prepare --input "$env:RUNNER_TEMP/release-input" --directory "$env:RUNNER_TEMP/release-ready" --artifact-id "$env:CANDIDATE_ARTIFACT_ID" --candidate-sha256 "$env:CANDIDATE_SHA256" --candidate-attempt "$env:CANDIDATE_ATTEMPT"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Keep the prepared runtime without another archive
+        id: windows
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ runner.temp }}/release-ready/PuertoBravo-cheats-v1.8.5.2-windows-x64.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 5
+
+      - name: Keep the prepared portable package
+        id: portable
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ runner.temp }}/release-ready/PuertoBravo-cheats-v1.8.5.2-portable.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 5
+
+      - name: Keep the prepared source package
+        id: source
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ runner.temp }}/release-ready/PuertoBravo-cheats-v1.8.5.2-source.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 5
+
+      - name: Keep the immutable preparation receipt
+        id: receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ runner.temp }}/release-ready/release-receipt.json
+          archive: false
+          if-no-files-found: error
+          retention-days: 5
+
+  publish_release:
+    name: Publish verified manual community release
+    needs: [candidate, prepare_release]
+    if: >-
+      github.repository == 'bashue1984/PuertoBravo' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/community/next-update' &&
+      startsWith(github.event.head_commit.message, '[candidate] [release]')
+    runs-on: windows-latest
+    timeout-minutes: 120
+    concurrency:
+      group: publish-puertobravo-cheats-v1.8.5.2
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: read
+    env:
+      PYTHONUTF8: "1"
+      CANDIDATE_SHA256: ${{ needs.candidate.outputs.artifact_sha256 }}
+      CANDIDATE_ATTEMPT: ${{ needs.candidate.outputs.run_attempt }}
+      RECEIPT_SHA256: ${{ needs.prepare_release.outputs.receipt_sha256 }}
+      PREPARED_ARTIFACT_IDS: ${{ needs.prepare_release.outputs.windows_id }},${{ needs.prepare_release.outputs.portable_id }},${{ needs.prepare_release.outputs.source_id }},${{ needs.prepare_release.outputs.receipt_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          lfs: false
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+
+      - name: Download only the authenticated prepared artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ env.PREPARED_ARTIFACT_IDS }}
+          path: ${{ runner.temp }}/release-ready
+          merge-multiple: true
+          skip-decompress: true
+          digest-mismatch: error
+
+      - name: Verify assets, upload to draft, verify downloads, then publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m herramientas.publicar_release publish --directory "$env:RUNNER_TEMP/release-ready" --candidate-sha256 "$env:CANDIDATE_SHA256" --candidate-attempt "$env:CANDIDATE_ATTEMPT" --receipt-sha256 "$env:RECEIPT_SHA256" --prepared-artifact-ids "$env:PREPARED_ARTIFACT_IDS"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
