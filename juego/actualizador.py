@@ -564,6 +564,10 @@ def _quitar(ruta):
 def extraer(ruta_zip, carpeta):
     """Extrae el ZIP en una carpeta vacía, rechazando cualquier ruta que intente salirse de ella."""
     try:
+        with zipfile.ZipFile(ruta_zip) as paquete:
+            miembros = paquete.infolist()
+            if len(miembros) > MAX_MIEMBROS or sum(m.file_size for m in miembros) > MAX_EXPANDIDO:
+                raise ErrorFirma(tr("El paquete de la versión es demasiado grande."))
         EA.comprobar_extraccion(ruta_zip, carpeta, MARGEN_DISCO)
     except zipfile.BadZipFile:
         raise ErrorFirma(tr("El paquete de la versión está dañado.")) from None
@@ -1238,7 +1242,9 @@ def espacio_para_instalar(nueva, programa=None):
         unidad = EA.unidad(programa)
         crece, mayor = 0, 0
         raiz = os.path.abspath(nueva)
-        for base, dirs, archivos in os.walk(raiz):
+        def fallo(error):
+            raise error
+        for base, dirs, archivos in os.walk(raiz, onerror=fallo):
             dirs[:] = [d for d in dirs if d not in INTOCABLES]
             destino = os.path.join(programa, os.path.relpath(base, raiz))
             if not os.path.isdir(destino):

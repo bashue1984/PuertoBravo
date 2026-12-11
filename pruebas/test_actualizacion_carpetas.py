@@ -144,7 +144,10 @@ def test_reserva_de_copia_cuenta_archivos_pequenos_por_unidad(monkeypatch, tmp_p
 
 def test_preflight_fallido_conserva_zip_y_extraccion_existente(monkeypatch, tmp_path):
     archivo = tmp_path / "paquete.zip"
-    archivo.write_bytes(b"archivo conservado")
+    import zipfile
+    with zipfile.ZipFile(archivo, "w") as z:
+        z.writestr(A.EJECUTABLE, b"archivo conservado")
+    original = archivo.read_bytes()
     nueva = tmp_path / "nueva"
     nueva.mkdir()
     anterior = nueva / "conservar.bin"
@@ -154,7 +157,7 @@ def test_preflight_fallido_conserva_zip_y_extraccion_existente(monkeypatch, tmp_
     monkeypatch.setattr(A.EA, "comprobar_extraccion", insuficiente)
     with pytest.raises(A.ErrorDisco, match="Espacio insuficiente comprobado"):
         A.extraer(str(archivo), str(nueva))
-    assert archivo.read_bytes() == b"archivo conservado"
+    assert archivo.read_bytes() == original
     assert anterior.read_bytes() == b"contenido anterior"
 
 
