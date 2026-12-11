@@ -54,3 +54,29 @@ Reuse native NPC hunger/thirst, food purchasing, opening hours, staffing, stock,
 Build original soundscapes from suitable permitted assets: crockery and conversation, kitchen activity, automat doors and coins, footsteps, ride machinery and crowds. Music stays optional and user-controlled, with local music preserved. Historical atmosphere must remain understandable with music off. No assets are downloaded by this proposal.
 
 Research historical menu prices separately, retaining their date and currency and stating any conversion method. Do not alter modern reference values for the vehicle-to-money cheat. Exact menus, prices, layouts and ride selections remain future research tasks.
+
+## Research notes for the heritage batch after city life
+
+**Planning only; city life comes first, after publication of the current release.** These notes add no implemented features, downloaded assets or executed tests. They supplement the proposal and the [first city-life plan](next-city-life-plan.md).
+
+### Connected Lyons and neighbourhood venues
+
+- **Separate shopping and dining.** The London Archives describes Corner Houses as multi-floor restaurants, typically with a ground-floor food hall selling goods to take away. Theatre booking and telephone booths were among the additional services. This supports distinct food-hall and dining interactions. [London Archives](https://www.thelondonarchives.org/blog/j-lyons-and-company)
+- **Tea and set meals.** An archive-based description of wartime menus records tea, scones and a set meal with choices of starter, main and pudding. These support service styles for a composite recreation; they are not proof of a specific post-war menu. Named dishes for an exact year need the corresponding dated menu. [Archive menu description](https://archives.history.ac.uk/history-in-focus/War/londonRation.html)
+- **Wimpy within the complex.** Wimpy dates its first British bar inside a Lyons Corner House to 1954; London Museum identifies the Coventry Street counter and later themed counter restaurants. Keep the burger counter connected to the larger building. [Wimpy history](https://wimpy.uk.com/pages/history), [London Museum](https://www.londonmuseum.org.uk/collections/london-stories/lyons-corner-houses-changed-way-city-ate/)
+- **Fish and chips.** Beamish's historical recreation uses a coal-fired range and beef dripping. Fryer, counter and takeaway sounds can distinguish this shop. Its present museum service is a reconstruction reference, not an exact menu for every decade. [Beamish food outlets](https://www.beamish.org.uk/explore/food-drink/)
+- **Sweets.** Beamish documents traditional sweets and visible sweet-making. Pear drops, rhubarb-and-custard, bonbons and cinder toffee give a compact varied selection, with spoken quantity and purchase choices. [Museum shopping](https://www.beamish.org.uk/shopping/), [museum-operated sweet shop](https://beamish.digitickets.co.uk/category/27821?navItem=637128)
+
+**Proposed composite floor plan — our design, not a verified historical plan:**
+
+Street → common Corner House entrance → ground-floor food hall and Wimpy counter → stairs/lift menu → table-service dining room and tea room. Each room has an explicit return route, distinct service and its own purchase action. Fish-and-chip and sweet shops have separate neighbouring street entrances. The arrangement combines supported features from different periods; label it as a historical composite.
+
+Use original sound design for crockery, conversation, counter orders, frying, sweet jars and packaging. Music remains optional, and local music stays protected. Historical recordings are unnecessary.
+
+### References for later roadside services
+
+- **Happy Eater remains provisional.** It is a plausible interpretation of “happy eats”, not confirmed user intent. UNLV lists period Happy Eater restaurant menus, but its catalogue does not reproduce their contents; exact dishes and layouts remain unverified. [UNLV menu catalogue](https://special.library.unlv.edu/node/19598)
+- **Little Chef menus need an era.** A preserved 2016 menu supports breakfasts, omelettes, pancakes and ham, egg and chips. It dates the Olympic Breakfast's introduction to 1994, so that item belongs in a later-era recreation. This original menu is hosted by a third-party archive. [2016 menu](https://motorwayservices.uk/download/Little-Chef-2016-menu.pdf)
+- **Spanish formats can differ.** Venta de Aires describes traditional dishes including migas and stewed partridge, alongside early recreation areas. Abades Loja offers a modern connected-service model: café, self-service dining, à-la-carte restaurant, shops, toilets, fuel, parking and hotel. [Venta history](https://www.ventadeaires.com/nuestra-historia/), [Abades facilities](https://www.abadesareas.com/abades-loja-a92/)
+
+Keep dates and recreation labels visible. These sources do not change normal game pricing, adult jobs, guided-child permissions, inventory/ownership accounting or the separate historical-price research boundary.
