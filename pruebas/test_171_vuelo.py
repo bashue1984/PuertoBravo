@@ -350,7 +350,8 @@ def test_se_vuela_entre_todas_las_parejas_de_localidades_con_los_dos_aparatos(ro
     el piloto automático y acelerando: se llega siempre, al campo que toca o volando bajo donde no hay pista."""
     p = _vuelo(robot, sin_policia=True)
     j = p.j
-    con_campo = sorted(m.id for m in p.mapas.values() if m.tipo != "mar" and any(l.tipo in V.CAMPOS for l in m.lugares.values()))
+    con_campo = sorted(m.id for m in p.mapas.values() if m.tipo != "mar" and m.epoca == p.mundo.epoca
+                       and any(l.tipo in V.CAMPOS for l in m.lugares.values()))
     assert len(con_campo) >= 8
     hechas, tiempos = 0, []
     for modelo in ("helicoptero", "avioneta"):
@@ -1577,7 +1578,7 @@ def test_un_juego_anterior_no_borra_los_hangares_ni_la_gente_de_la_banda_al_guar
 
 
 # ====================================================================== 10. en un servidor de verdad
-def test_en_un_servidor_se_vuela_de_una_localidad_a_otra_y_el_otro_jugador_lo_ve(dos, banco, datos_de_serie):
+def test_en_un_servidor_se_vuela_de_una_localidad_a_otra_y_el_otro_jugador_lo_ve(dos, banco, datos_de_serie):  # noqa: F811
     a, b = dos
     pa, pb = entrar(a, banco, "Aviadora"), entrar(b, banco, "Mirón")
     assert hasta(lambda: len(pa.remotos) == 1 and len(pb.remotos) == 1, a, b)
@@ -1646,3 +1647,43 @@ def test_en_un_servidor_se_vuela_de_una_localidad_a_otra_y_el_otro_jugador_lo_ve
         t += 0.2
     assert cb.hecho and pb.mundo.id == "monteferro" and vb.fase == "vuelo"
     assert hasta(lambda: len(pa.remotos) == 1 and len(pb.remotos) == 1, a, b)
+
+
+@pytest.mark.parametrize("origen", ["puerto_bravo", "puerto_bravo_1929"])
+def test_destinos_aereos_no_cruzan_epocas(robot, datos_de_serie, origen):
+    p = _vuelo(robot)
+    mapa = p.mapas[origen]
+    campo = next(l for l in mapa.lugares.values() if l.tipo in V.CAMPOS)
+    p.cambiar_mapa(origen, campo.x, campo.y)
+    v, _ = _aparato(p, campo=campo)
+    destinos = {d["mapa"].id for d in p.vuelo_destinos(v)}
+    esperados = {m.id for m in p.mapas.values()
+                 if m is not p.mundo and m.tipo not in ("mar", "recinto")
+                 and m.epoca == mapa.epoca and any(l.tipo in V.CAMPOS for l in m.lugares.values())}
+    assert destinos == esperados
+    contrarios = {m.id for m in p.mapas.values() if m.tipo not in ("mar", "recinto") and m.epoca != mapa.epoca
+                  and any(l.tipo in V.CAMPOS for l in m.lugares.values())}
+    assert contrarios and not destinos.intersection(contrarios)
+    assert p.j.veh is v and p.mundo is mapa
+
+    ofertas = p.piloto_ofertas(campo)
+    encargo = p.secuestro_encargo(campo)
+    if mapa.epoca is None:
+        assert ofertas and encargo is not None
+        assert all(p.mapas[o["destino_mapa"]].epoca == mapa.epoca for o in ofertas)
+        assert p.mapas[encargo["mapa"]].epoca == mapa.epoca
+    else:
+        assert ofertas == [] and encargo is None
+
+
+def test_plan_de_vuelo_desde_el_mar_conserva_destinos_del_presente(robot, datos_de_serie):
+    p = _vuelo(robot)
+    mar = next(m for m in p.mapas.values() if m.tipo == "mar")
+    p.cambiar_mapa(mar.id, 300, 300)
+    v = p.crear_vehiculo("helicoptero", *p.pos(), 0, None)
+    destinos = {d["mapa"].id for d in p.vuelo_destinos(v)}
+    esperados = {m.id for m in p.mapas.values()
+                 if m.tipo not in ("mar", "recinto") and getattr(m, "epoca", None) is None
+                 and any(l.tipo in V.CAMPOS for l in m.lugares.values())}
+    assert destinos == esperados and destinos
+    assert p.mundo is mar and v in p.vehiculos
