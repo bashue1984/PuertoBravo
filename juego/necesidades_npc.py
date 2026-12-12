@@ -135,7 +135,7 @@ def factor_punteria(p, q):
 
 
 def paso_total(p, q):
-    return factor_paso(p, q) * realismo_npc.factor_paso(p, q)
+    return factor_paso(p, q) * realismo_npc.factor_paso(p, q) * p.sis.apoyos_movilidad.factor(q)
 
 
 def punteria_total(p, q):
@@ -156,7 +156,7 @@ def descripcion(p, q):
     """Solo al inspeccionar/fijar: sin avisos de hambre repetidos cada fotograma."""
     if not humano(q) or oculto(p, q):
         return ""
-    estres = EP.descripcion(p, q)
+    estres = " ".join(x for x in (EP.descripcion(p, q), p.sis.apoyos_movilidad.descripcion(q)) if x)
     if not activo(p):
         return " " + estres if estres else ""
     numeros = {k: int(min(100, max(0, _num(getattr(q, k, 0))))) for k in CAMPOS}

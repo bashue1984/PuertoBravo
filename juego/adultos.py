@@ -185,7 +185,7 @@ class Adultos:
         return m
 
     def mod_velocidad(self):
-        m = (0.9 if self.j.animo <= 25 else 1.0) * self.vp_factor_velocidad() * self.vs_factor_velocidad() * self.sis.salud.factor_velocidad() * self.sis.heridas.factor_velocidad() * self.sis.combate_mas.velocidad()      # los años, la forma y estar malo
+        m = (0.9 if self.j.animo <= 25 else 1.0) * self.vp_factor_velocidad() * self.vs_factor_velocidad() * self.sis.salud.factor_velocidad() * self.sis.heridas.factor_velocidad() * self.sis.combate_mas.velocidad() * self.sis.apoyos_movilidad.factor()      # los años, la forma y estar malo
         for e in self.j.efectos:
             m *= e.get("velocidad", 1.0)
         return m

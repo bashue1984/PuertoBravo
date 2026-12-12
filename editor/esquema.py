@@ -1831,6 +1831,10 @@ esquema_espiritu.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_historica  # noqa: E402
 esquema_historica.aplicar(ESQUEMAS, SECCIONES)
 
+from . import esquema_bienestar, esquema_movilidad_ocio  # noqa: E402
+esquema_bienestar.aplicar(ESQUEMAS, SECCIONES)
+esquema_movilidad_ocio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
+
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:
     if _cp["k"] in ("bloque", "lado", "pos", "xy"):

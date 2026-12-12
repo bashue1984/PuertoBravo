@@ -1,0 +1,35 @@
+"""Comedores anexos: usan el mismo stock, caja y compras que los demás locales."""
+from .i18n import tr
+
+
+def plantilla(p, l):
+    if not p.cfg.get("instalaciones_ocio", True) or l is None or l.get("carta") or l.get("sin_cafeteria"):
+        return None
+    originales = p.datos.get("comercios_historicos", ())
+    if any(isinstance(s, dict) and l.id in (s.get("lugar"), s.get("negocio")) for s in originales):
+        return None
+    return next((s for s in p.datos.get("cafeterias", ())
+                 if isinstance(s, dict) and l.tipo in s.get("tipos", ())
+                 and isinstance(s.get("productos"), list)), None)
+
+
+def edificio(p, l):
+    """Un local original sin plantas explícitas es su propio edificio."""
+    return (l is not None and not l.get("edificio_id") and plantilla(p, l) is not None
+            and p.lugares.get(l.id) is l and p.mapas.get(l.mapa) is not None
+            and p.mapas[l.mapa].lugares.get(l.id) is l)
+
+
+def registros(p):
+    out = []
+    for l in p.lugares.values():
+        s = plantilla(p, l)
+        if s is None:
+            continue
+        out.append(dict(id="cafeteria:" + l.id, lugar=l.id, negocio=l.get("edificio_id") or l.id,
+                        nombre=tr("Cafetería de {lugar}").format(lugar=l.nombre),
+                        ayuda=tr("Comida y bebida del propio local, con existencias, compras y caja compartidas por clientes y personal."),
+                        productos=list(s["productos"]), modos=["comer", "llevar"],
+                        existencias=s.get("existencias", 24), reposicion=s.get("reposicion", 24),
+                        estilo="mostrador", minutos=0))
+    return out

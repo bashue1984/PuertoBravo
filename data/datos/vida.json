@@ -1178,6 +1178,7 @@
     {"id": "drogueria", "nombre": "la droguería", "desc": "Champú, desodorante, pasta de dientes y papel higiénico en filas de colores. Huele a jabón."}
   ],
   "productos": [
+    {"id":"batido_proteinas","nombre":"Batido de proteínas","pasillo":"lacteos","precio":5,"hambre":22,"sed":30,"salud":5,"caduca":2,"sitio":"nevera","bebida":true,"desc":"Una bebida con proteínas para después del ejercicio."},
     {"id": "tomates", "nombre": "Tomates, un kilo", "pasillo": "fruteria", "precio": 2, "sitio": "nevera", "caduca": 5},
     {"id": "patatas", "nombre": "Patatas, una malla", "pasillo": "fruteria", "precio": 2, "sitio": "despensa", "caduca": 12},
     {"id": "cebollas", "nombre": "Cebollas, una ristra", "pasillo": "fruteria", "precio": 1, "sitio": "despensa", "caduca": 14},

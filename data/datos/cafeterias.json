@@ -1,0 +1,67 @@
+{
+  "cafeterias": [
+    {
+      "id": "gimnasio",
+      "tipos": [
+        "gimnasio"
+      ],
+      "productos": [
+        "ensalada_envasada",
+        "yogur",
+        "zumo",
+        "agua_botella",
+        "batido_proteinas"
+      ],
+      "existencias": 24,
+      "reposicion": 24
+    },
+    {
+      "id": "comedor",
+      "tipos": [
+        "hotel",
+        "negocio",
+        "taller",
+        "armeria",
+        "farmacia",
+        "hospital",
+        "comisaria",
+        "casino",
+        "club",
+        "proveedor",
+        "exportacion",
+        "taller_armas",
+        "academia",
+        "empleo",
+        "ong",
+        "banco",
+        "ropa",
+        "concesionario",
+        "desguace",
+        "joyeria",
+        "museo",
+        "biblioteca",
+        "universidad",
+        "estadio",
+        "mina",
+        "cooperativa",
+        "terminal_ferry",
+        "juzgado",
+        "ayuntamiento",
+        "inmobiliaria",
+        "materiales",
+        "centro_comunitario",
+        "centro_ocio"
+      ],
+      "productos": [
+        "sandwich",
+        "empanada",
+        "ensalada_envasada",
+        "yogur",
+        "zumo",
+        "agua_botella"
+      ],
+      "existencias": 24,
+      "reposicion": 24
+    }
+  ]
+}

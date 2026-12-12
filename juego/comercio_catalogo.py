@@ -1,9 +1,10 @@
 """Identidades de los mostradores con existencias y caja reales."""
+from . import cafeterias
 
 
 def registros(p):
     datos = p.datos.get("comercios_historicos", ())
-    return [x for x in datos if isinstance(x, dict)] if isinstance(datos, list) else []
+    return ([x for x in datos if isinstance(x, dict)] if isinstance(datos, list) else []) + cafeterias.registros(p)
 
 
 def gestionado(p, l):

@@ -1,0 +1,50 @@
+name: Native mobility, facilities and senior services
+on:
+  push:
+    branches: [work/mobility-leisure-1861-20261212]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Architecture before gameplay
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Syntax and undefined names
+        run: python -m ruff check --select E9,F63,F7,F82 .
+      - name: Native movement, meals and public-service regressions
+        run: python -m pytest pruebas/test_movilidad_ocio_mayores.py pruebas/test_comercio_local.py pruebas/test_cuidados_mayores.py pruebas/test_194_suenos_noche.py pruebas/test_esquemas_de_datos.py -q
+      - name: Detect a broken wheelchair battery
+        shell: python
+        run: |
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          import pytest
+          from juego.apoyos_movilidad import ApoyosMovilidad
+          ApoyosMovilidad._gastar = lambda *args, **kw: None
+          status = pytest.main(["pruebas/test_movilidad_ocio_mayores.py::test_bateria_solo_se_gasta_en_marcha_y_recarga_con_tiempo_y_dinero", "-q"])
+          if status != 1:
+              raise SystemExit("Native battery regression did not detect broken energy consumption: " + str(status))
+          print("Broken wheelchair battery detected.")

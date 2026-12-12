@@ -1,0 +1,35 @@
+{
+  "ayudas_movilidad": [
+    {
+      "id": "baston",
+      "nombre": "Bastón de apoyo",
+      "tipo": "baston",
+      "precio": 25,
+      "alivio": 0.35,
+      "velocidad": 1,
+      "existencias": 8
+    },
+    {
+      "id": "silla_manual",
+      "nombre": "Silla de ruedas manual",
+      "tipo": "manual",
+      "precio": 350,
+      "alivio": 0.8,
+      "velocidad": 0.9,
+      "esfuerzo": 0.15,
+      "existencias": 4
+    },
+    {
+      "id": "silla_motor",
+      "nombre": "Silla de ruedas motorizada",
+      "tipo": "motor",
+      "precio": 2500,
+      "alivio": 1,
+      "velocidad": 1.2,
+      "autonomia_minutos": 240,
+      "carga_minutos": 120,
+      "carga_precio": 2,
+      "existencias": 2
+    }
+  ]
+}

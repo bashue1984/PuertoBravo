@@ -1,0 +1,12 @@
+{
+  "servicios_mayores": [
+    {
+      "id": "general",
+      "pendientes_max": 32,
+      "transporte_metros_minuto": 250,
+      "reparto_metros_minuto": 150,
+      "viaje_base": 5,
+      "comida_reparto": 2
+    }
+  ]
+}
