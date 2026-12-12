@@ -10,4 +10,5 @@ class EstadoComunidad(Estado):
         ("rehabilitaciones", "rehabilitaciones", {}),
         ("doble", "doble_jugador", {}),
         ("alma", "alma", {}),
+        ("patrimonio", "patrimonio", {}),
     )

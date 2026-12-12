@@ -123,7 +123,7 @@
       "lugar": "vs_little_chef",
       "negocio": "vs_little_chef",
       "nombre": "Restaurante de carretera Little Chef",
-      "ayuda": "Desayunos y platos para tomar en mesa, con cinco minutos de servicio, o para llevar al momento. La compra del negocio corresponde solo al restaurante.",
+      "ayuda": "Desayunos y platos para tomar en mesa, con cinco minutos de servicio, o para llevar al momento. La compra corresponde al área completa y su caja de ventas reales.",
       "modos": [
         "comer",
         "llevar"
@@ -146,7 +146,7 @@
       "lugar": "cb_happy_eater",
       "negocio": "cb_happy_eater",
       "nombre": "Cafetería de carretera Happy Eater",
-      "ayuda": "Bocadillos, ensaladas, pasteles y bebidas en el mostrador, para tomar aquí o llevar. La compra del negocio corresponde solo a la cafetería.",
+      "ayuda": "Bocadillos, ensaladas, pasteles y bebidas en el mostrador, para tomar aquí o llevar. La compra corresponde al área completa y su caja de ventas reales.",
       "modos": [
         "comer",
         "llevar"
@@ -167,8 +167,8 @@
       "id": "sl_welcome_break",
       "lugar": "sl_welcome_break",
       "negocio": "sl_welcome_break",
-      "nombre": "Comida y tienda de Welcome Break",
-      "ayuda": "Comida rápida, bebidas y artículos de viaje. Los artículos que no se comen solo se compran para llevar. La compra del negocio incluye este mostrador y su tienda; la gasolinera y el hotel se pagan aparte.",
+      "nombre": "Área completa Welcome Break",
+      "ayuda": "Comida, tienda, gasolinera y hotel pertenecen al mismo negocio. Se paga cada servicio al usarlo y su importe entra una sola vez en la caja común, disponible en este mostrador.",
       "modos": [
         "comer",
         "llevar"
@@ -190,8 +190,8 @@
       "id": "mf_venta_carretera",
       "lugar": "mf_venta_carretera",
       "negocio": "mf_venta_carretera",
-      "nombre": "Comedor de la venta de carretera",
-      "ayuda": "Sopa, platos con guarnición y empanada para tomar en mesa, con cinco minutos de servicio, o para llevar al momento. La compra del negocio corresponde solo al comedor; el combustible se paga aparte.",
+      "nombre": "Venta y surtidor de carretera",
+      "ayuda": "Sopa y platos en mesa, con cinco minutos de servicio, o para llevar. La venta y su surtidor pertenecen al mismo negocio; los pagos reales entran una sola vez en la caja común.",
       "modos": [
         "comer",
         "llevar"
@@ -208,6 +208,111 @@
       "reposicion": 24,
       "estilo": "mesa",
       "minutos": 5
+    },
+    {
+      "id": "pat_vauxhall_comida",
+      "lugar": "pat_vauxhall",
+      "negocio": "pat_vauxhall",
+      "nombre": "Recreación de Vauxhall Pleasure Gardens: refrescos y comida",
+      "ayuda": "Consulta las raciones, sus precios y existencias. La comida usa los productos y efectos normales del juego.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "hist_scone",
+        "hist_te_caliente",
+        "agua_botella",
+        "hist_tarta"
+      ],
+      "existencias": 24,
+      "reposicion": 24,
+      "estilo": "mostrador",
+      "minutos": 0
+    },
+    {
+      "id": "pat_automat_comida",
+      "lugar": "pat_automat",
+      "negocio": "pat_automat",
+      "nombre": "Recreación del Automat de Horn & Hardart: refrescos y comida",
+      "ayuda": "Consulta las raciones, sus precios y existencias. La comida usa los productos y efectos normales del juego.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "sandwich",
+        "hist_tarta",
+        "cafe_lata",
+        "agua_botella"
+      ],
+      "existencias": 24,
+      "reposicion": 24,
+      "estilo": "automat",
+      "minutos": 0
+    },
+    {
+      "id": "pat_dreamland_comida",
+      "lugar": "pat_dreamland",
+      "negocio": "pat_dreamland",
+      "nombre": "Recreación de Dreamland, Coney Island: refrescos y comida",
+      "ayuda": "Consulta las raciones, sus precios y existencias. La comida usa los productos y efectos normales del juego.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "hist_scone",
+        "hist_te_caliente",
+        "agua_botella",
+        "hist_tarta"
+      ],
+      "existencias": 24,
+      "reposicion": 24,
+      "estilo": "mostrador",
+      "minutos": 0
+    },
+    {
+      "id": "pat_fornos_comida",
+      "lugar": "pat_fornos",
+      "negocio": "pat_fornos",
+      "nombre": "Recreación del Café de Fornos: refrescos y comida",
+      "ayuda": "Consulta las raciones, sus precios y existencias. La comida usa los productos y efectos normales del juego.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "hist_scone",
+        "hist_te_caliente",
+        "agua_botella",
+        "hist_tarta"
+      ],
+      "existencias": 24,
+      "reposicion": 24,
+      "estilo": "mesa",
+      "minutos": 5
+    },
+    {
+      "id": "pat_montjuic_comida",
+      "lugar": "pat_montjuic",
+      "negocio": "pat_montjuic",
+      "nombre": "Recreación del parque de Montjuïc: refrescos y comida",
+      "ayuda": "Consulta las raciones, sus precios y existencias. La comida usa los productos y efectos normales del juego.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "hist_scone",
+        "hist_te_caliente",
+        "agua_botella",
+        "hist_tarta"
+      ],
+      "existencias": 24,
+      "reposicion": 24,
+      "estilo": "mostrador",
+      "minutos": 0
     }
   ]
 }

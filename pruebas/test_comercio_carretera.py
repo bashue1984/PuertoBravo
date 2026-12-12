@@ -61,7 +61,7 @@ def _stock(p, l, producto):
                 if o["id"] == producto)
 
 
-def test_catalogo_carretera_tiene_ofertas_distintas_y_solo_propiedad_de_comida():
+def test_catalogo_carretera_tiene_ofertas_distintas_y_mostrador_principal():
     datos = json.loads((RAIZ / "data/datos/comercios_historicos.json").read_text(encoding="utf-8"))
     servicios = [s for s in datos["comercios_historicos"] if s["id"] in SERVICIOS]
     assert [s["id"] for s in servicios] == list(SERVICIOS)
@@ -255,7 +255,7 @@ def test_tienda_welcome_break_articulos_no_comestibles_solo_para_llevar(robot):
     assert p.j.dinero == dinero and c.datos == caja
 
 
-def test_propiedad_y_caja_guardadas_no_incluyen_gasolinera_ni_hotel(robot):
+def test_propiedad_y_caja_guardadas_incluyen_instalaciones_del_area(robot):
     p, l = _base(robot, "sl_welcome_break")
     p.j.dinero = 100000
     menus_lugar.lugar(p, l)
@@ -265,7 +265,8 @@ def test_propiedad_y_caja_guardadas_no_incluyen_gasolinera_ni_hotel(robot):
     assert not set(SEPARADOS) & set(p.j.propiedades)
     for ident in SEPARADOS:
         otro = p.lugares[ident]
-        assert not gestionado(p, otro) and p.sis.comercio_local.servicios(otro) == []
+        assert gestionado(p, otro) and p.sis.comercio_local.servicios(otro) == []
+        assert p.sis.comercio_local.es_dueno(otro) == (ident != "mf_venta_surtidor")
     al_juego(robot)
     menus_lugar.lugar(p, l)
     elegir(robot, "Comprar para llevar")

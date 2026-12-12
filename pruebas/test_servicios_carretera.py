@@ -61,15 +61,15 @@ def test_surtidor_usa_pago_y_litros_nativos_sin_truco_de_entrada(robot, ident):
     assert not N.presente(p, l) and N.presente(p, l, surtidor=True)
     estado = dict(v.__dict__)
     estado["modelo"] = copy.deepcopy(v.modelo)
-    caja = copy.deepcopy(p.j.comercio_local.datos)
     m = abrir(p, l)
-    assert len(m.opciones) == 4
+    assert len(m.opciones) == 5
     assert all(o.ayuda for o in m.opciones)
     f = accion(m, "Echar diez litros")
     elegir(robot, "Echar diez litros")
     precio = max(1, int(round(10 * C.precio_litro(l))))
     assert p.j.dinero == 10000 - precio and p.litros(v) == 10
-    assert p.j.veh is v and v.motor_apagado and p.j.comercio_local.datos == caja
+    assert p.j.veh is v and v.motor_apagado
+    assert p.sis.comercio_local.caja(l)["saldo"] == precio
     assert {k: valor for k, valor in v.__dict__.items() if k not in ("litros", "seco")} == {
         k: valor for k, valor in estado.items() if k not in ("litros", "seco")}
     antes = foto(p)
@@ -136,11 +136,11 @@ def test_petroleo_de_carretera_no_rellena_queroseno_de_aeronave(robot, ocupado):
 def test_bidon_nativo_se_compra_a_pie_y_no_abre_comida_ni_trabajos(robot):
     p, l = nueva(robot, vehiculo=False)
     m = abrir(p, l)
-    assert len(m.opciones) == 5
+    assert len(m.opciones) == 6
     assert all(not o.texto.startswith(("Trabajar", "Atracar", "Comprar el negocio", "Comer")) for o in m.opciones)
     elegir(robot, "Bidón de gasolina")
     assert p.j.objetos["bidon"] == 1 and p.j.dinero == 10000 - C.PRECIO_BIDON
-    assert not p.j.comercio_local.datos
+    assert p.sis.comercio_local.caja(l)["saldo"] == C.PRECIO_BIDON
 
 
 @pytest.mark.parametrize("ident", [SURTIDOR, DESCANSO])
@@ -251,7 +251,7 @@ def test_noche_completa_conserva_efectos_nativos_y_cobra_una_vez(robot):
     elegir(robot, "Pasar la noche")
     assert p.j.dinero == 9955 and p.dia * 1440 + p.reloj == pytest.approx(antes + 480)
     assert p.j.salud == p.j.salud_max and p.j.sed == 0 and p.j.suciedad == 0
-    assert not p.j.comercio_local.datos
+    assert p.sis.comercio_local.caja(l)["saldo"] == 45
     despues = foto(p)
     f()
     assert foto(p) == despues
@@ -259,7 +259,8 @@ def test_noche_completa_conserva_efectos_nativos_y_cobra_una_vez(robot):
     p.app.empezar_partida(guardado)
     nuevo = p.app.partida
     assert nuevo.j.dinero == 9955 and nuevo.j.salud == nuevo.j.salud_max
-    assert nuevo.j.comercio_local.datos == {} and nuevo.mundo.id == l.mapa
+    assert nuevo.sis.comercio_local.caja(nuevo.lug(l.id))["saldo"] == 45
+    assert nuevo.mundo.id == l.mapa
 
 
 @pytest.mark.parametrize("impedimento", ["dinero", "policia"])
@@ -309,6 +310,7 @@ def test_heredero_real_no_recibe_la_recuperacion_del_menu_antiguo(robot, monkeyp
     p, l = nueva(robot, DESCANSO, vehiculo=False)
     hijo(p)
     viejo = p.j
+    cuerpo_viejo = CV.cuerpo(p)
     m = abrir(p, l)
     f = accion(m, "Pasar la noche")
     original = p.pasar_horas
@@ -316,11 +318,12 @@ def test_heredero_real_no_recibe_la_recuperacion_del_menu_antiguo(robot, monkeyp
         original(1, dormir=True)
         viejo.salud = 0
         assert H.muerte_natural(p)
-        elegir_heredero(robot, "Continuar con Elena")
-        assert robot.p is not p
+        elegir_heredero(robot, "Continuar como Elena")
+        robot.saltar_dialogos()
+        assert robot.p is p and CV.cuerpo(p)["id"] != cuerpo_viejo["id"]
         robot.p.j.salud, robot.p.j.sed, robot.p.j.suciedad = 31, 57, 66
     monkeypatch.setattr(p, "pasar_horas", heredar)
-    assert not f() and viejo.dinero == 9955 and viejo.salud == 0
+    assert not f() and viejo.dinero == 9955 and cuerpo_viejo["muerto"]
     heredero = robot.p.j
     assert (heredero.salud, heredero.sed, heredero.suciedad) == (31, 57, 66)
     antes = heredero.dinero
@@ -393,7 +396,7 @@ def test_surtidor_a_pie_solo_reposta_vehiculo_parado_pero_siempre_vende_bidon(ro
     elif cambio == "sin_salud":
         v.salud = 0
     m = abrir(p, l)
-    assert p.j.veh is None and len(m.opciones) == 5
+    assert p.j.veh is None and len(m.opciones) == 6
     elegir(robot, "Echar diez litros")
     precio = max(1, int(round(10 * C.precio_litro(l)))) if cambio == "parado" else 0
     assert p.j.dinero == 10000 - precio
@@ -401,7 +404,7 @@ def test_surtidor_a_pie_solo_reposta_vehiculo_parado_pero_siempre_vende_bidon(ro
     elegir(robot, "Bidón de gasolina")
     assert p.j.objetos["bidon"] == 1
     assert p.j.dinero == 10000 - precio - C.PRECIO_BIDON
-    assert not p.j.comercio_local.datos
+    assert p.sis.comercio_local.caja(l)["saldo"] == precio + C.PRECIO_BIDON
 
 
 @pytest.mark.parametrize("ident", [SURTIDOR, DESCANSO])

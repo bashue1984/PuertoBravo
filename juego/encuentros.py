@@ -176,6 +176,8 @@ def en_persona_activo(p):
 def _en_franja(hora, abre, cierra):
     """¿Está la hora (en minutos del día) entre abre y cierra (en horas)? Un cierre menor que la apertura pasa de medianoche."""
     a, c = abre * 60, cierra * 60
+    if c - a >= 1440:
+        return True
     if c > 1440:
         c -= 1440
     if a == c or (a == 0 and c == 1440):

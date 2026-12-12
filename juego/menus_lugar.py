@@ -65,7 +65,7 @@ from . import agente, recompensas
 from . import desguace
 from . import desapariciones_noticias
 from . import loteria, familia_origen
-from . import oficios_jugados
+from . import oficios_jugados, areas_servicio
 from . import tragaperras
 from . import menus_carretera
 
@@ -91,6 +91,8 @@ def _ampliar_edificio(p, l, menu):
     combate_interiores.con_menu(p, l, menu)
     ciclo_vida.opciones_lugar(p, l, menu)
     ampliar_menu(menu, "cuidados_mayores", lambda: menus_cuidados_mayores.opciones_lugar(p, l, menu))
+    ampliar_menu(menu, "patrimonio", lambda: p.sis.patrimonio.opciones_lugar(l, menu))
+    ampliar_menu(menu, "areas_servicio", lambda: areas_servicio.opciones_lugar(p, l))
     ampliar_menu(menu, "carta_civica", lambda: opciones_carta_civica(p, l, menu))
     if not getattr(menu, "_familia_cuidados_anadido", False):
         menu._familia_cuidados_anadido = True

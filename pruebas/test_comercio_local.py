@@ -393,7 +393,7 @@ def test_ngplus_manual_reinicia_comercio_como_el_resto_del_mundo(robot, monkeypa
     robot.tecla(pygame.K_RETURN)
     assert robot.p is not p and robot.p.j.comercio_local.datos == {}
     assert robot.p.j.dinero == 1234
-    assert MP.leer_ranura("1")["jugador"]["comercio_local"] == p.j.comercio_local.datos
+    assert MP.leer_ranura("1")["jugador"]["comercio_local_datos"] == p.j.comercio_local.datos
 
 
 def test_npc_en_combate_no_compra_por_callback_directo(tienda):
