@@ -1,4 +1,25 @@
-# Neighbourhood services: community 1.8.5.6
+# Neighborhood services: community 1.8.6.1
+
+The current source extends the existing player milk round and finite-stock collector. [Current player guide](community-1.8.6.1.md#delivery).
+
+## Milk, workers and electric floats
+
+The depot retains actual milk, cash, household budgets and wage reserves. Realistic-life NPC workers follow physical routes and retain their identity, earnings, needs and vehicle condition across successive rounds. The electric milk float stores finite battery energy and uses the native fuel-realism permission rules. Charging costs actual money and world time; interrupted prepaid credit belongs to that exact vehicle. Simultaneous charging cannot bill the same added energy twice. Stolen or destroyed fleet vehicles are not replaced for free.
+
+Player contracts remain body-owned. A body handoff settles the former worker's outstanding wage reserve once, without resetting world stock, customer balances or deposits. Cancellation does not erase milk that was actually purchased. An explicit New Game resets the world; death continuation does not silently reset it.
+
+## Bottles and salvage
+
+Bottle returns require consumed milk, a real bottle in inventory and an outstanding serial deposit. Collect empty bottles at the household, then return them at the depot. Each deposit pays once. Saved receipts survive body and historical-life changes.
+
+Supported portable furniture has condition and provenance. Repair spends actual components, money and elapsed time; it does not clear a theft flag. Installed furniture is excluded from this portable repair/trading path. Existing collectible tools are not silently converted into vehicle components.
+
+All transactions preserve finite goods, funds and actor ownership. The mechanics add no external music or audio dependency. Published packages and local installation must still be checked separately.
+
+## Archived planning and version record
+
+The text below records the earlier scope and its original evidence. Its future-tense statements and superseded rules are historical, not instructions for community 1.8.6.1. The current section above and the new guide take precedence.
+
 
 This development batch adds a paid milk round and a finite-stock rag-and-bone collector. Release availability and local installation must be checked separately. The [English manual](../data/docs/manual_en.html#community-neighbourhood-services) explains player controls.
 

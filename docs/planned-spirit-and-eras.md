@@ -1,4 +1,20 @@
-# Planned spirit continuation and historical era
+# Spirit continuation and historical lives: community 1.8.6.1
+
+The accepted source now implements the spirit and historical-life systems previously planned here. Component native tests passed; a combined source tree is not by itself a published, compiled or locally installed release. See the [current player guide](community-1.8.6.1.md).
+
+- Immortality has priority. Children grow to eighteen, adults stop aging, and involuntary death is prevented.
+- With immortality off and Spiritual aging on, aging continues without old-age harm or slowdown, becoming fully spirit at one hundred. Earlier death also enters spirit.
+- With both off, death offers an eligible adult heir or hospital rebirth at eighteen in the same world. A saved explicit automatic-heir preference is respected; no eligible heir means hospital rebirth. Other cheats alone do not override these routes. Routine nonfatal treatment is separate.
+- Ordinary spirits observe and travel. A separate authorized Spirit powers cheat enables interaction, hostile terror and encouragement for community helpers. Voluntary return is available after childhood with the cheat; without cheats it requires an actually completed 1929 ending.
+- Reincarnation creates a new adult body, keeps the current world, money, possessions and soul memories, and doubles supported beneficial progression. Ten doublings activate explicit unlimited flags. Shared accounts are not multiplied.
+- The first spirit transition reveals the parallel lives permanently. Previous bodily childhood records remain attributed to their original person; missing facts are not invented.
+- Present and historical bodies remain distinct even with identical names or voices. Their ages, possessions, money, relationships and personal contacts are separate. Historical family life uses an unrelated consenting adult partner, paid construction, native pregnancy and separate future-parent lineage. Daily upbringing cites real childhood records.
+- New Game remains an explicit world reset. Automatic death no longer silently selects New Game Plus or game over in these continuation paths.
+
+## Archived planning and version record
+
+The text below records the earlier scope and its original evidence. Its future-tense statements and superseded rules are historical, not instructions for community 1.8.6.1. The current section above and the new guide take precedence.
+
 
 This is accepted future scope, **not part of 1.8.5.8**. The family, music, childhood record and mortal-double work does not implement a historical era, a playable spirit, reincarnation or a replacement death flow.
 
