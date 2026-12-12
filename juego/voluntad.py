@@ -19,7 +19,7 @@ import random
 
 import pygame
 
-from . import registro
+from . import registro, espiritu_estado as espiritu
 from .ajustes import Ajustes
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
@@ -53,7 +53,7 @@ class _Tecla:
 
 
 def activo(p):
-    return (p.cfg["drogas_voluntad"] != "no" and bool(p.cfg["adultos"]) and not getattr(p, "en_servidor", False) and not p.online_activo())
+    return (not espiritu.en_espiritu(p) and p.cfg["drogas_voluntad"] != "no" and bool(p.cfg["adultos"]) and not getattr(p, "en_servidor", False) and not p.online_activo())
 
 
 def acciones_permitidas(p, ficha):
@@ -74,6 +74,10 @@ class Voluntad(Subsistema):
 
     def conectar(self, eventos):
         eventos.escuchar("tiempo", self._al_tiempo)
+        eventos.escuchar("espiritu_entrando", self._al_espiritu)
+
+    def _al_espiritu(self, motivo):
+        self.terminar()
 
     def puede(self):
         """Solo a pie, sin nada entre manos, en la calle y en tierra, sin un menú encima."""
@@ -99,6 +103,8 @@ class Voluntad(Subsistema):
 
     def empezar(self, s, v, rng=random):
         p = self.p
+        if espiritu.en_espiritu(p):
+            return
         try:
             segundos = float(v.get("segundos", 40))
         except (TypeError, ValueError):
@@ -185,6 +191,9 @@ class Voluntad(Subsistema):
     def bloquea(self, ev, rng=random):
         """App.evento_tecla, con la partida delante: True si la tecla no hace nada porque tu cuerpo no te obedece."""
         p = self.p
+        if espiritu.en_espiritu(p):
+            self.terminar()
+            return False
         if self.trance is None or not p.app.pila or p.app.pila[-1] is not p:
             return False
         k = ev.key
