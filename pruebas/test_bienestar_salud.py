@@ -341,6 +341,7 @@ def test_opciones_terapia_no_duplicadas_en_lugar_y_telefono(robot):
     l = poner_lugar(p, "hospital")
     menu = Menu(p.app, l.nombre, [])
     menus_mente_vida.opciones_lugar(p, l, menu)
+    menus_mente_vida.opciones_lugar(p, l, menu)
     assert sum("Terapia:" in o.texto for o in menu.opciones) == 1
     assert sum(o.texto == "Llamar a una terapeuta" for o in menus_mente_vida.opciones_movil(p)) == 1
 
@@ -370,3 +371,32 @@ def test_malformado_no_crea_fondos_ni_rompe_salud(robot):
     assert not p.sis.bienestar.financiar("consulta", 1)
     C.cuerpo(p)["salud_social"] = {"afecciones": {"artritis": None, "ajena": {}}}
     assert p.sis.salud_social.movilidad() == 1
+
+def test_cambio_de_cuerpo_conserva_fondo_no_copia_reclamacion(robot):
+    p = preparar(robot)
+    l = poner_lugar(p, "empleo")
+    assert p.sis.bienestar.inscribir_paro(l)
+    p.sis.bienestar.estado()["saldo"] = 123
+    ident = C.cuerpo(p)["id"]
+    assert p.sis.espiritu.renacer_hospital()
+    assert C.cuerpo(p)["id"] != ident
+    assert p.sis.bienestar.estado()["saldo"] == 123
+    assert not p.sis.bienestar._persona()[1]["paro"]
+
+def test_datos_editor_e_ingles_cubren_salud_y_servicios():
+    from pathlib import Path
+    from editor import esquema
+    from herramientas.i18n.fusionar import problema
+    datos = M.cargar_datos(con_mods=False, traducir=False)
+    secciones = {fila[0] for fila in esquema.SECCIONES}
+    for clave, tipo in (("salud_social", "salud_social"), ("afecciones_sociales", "afeccion_social"),
+                         ("bienestar", "bienestar")):
+        assert clave in secciones and datos[clave]
+        campos = {c["k"] for c in esquema.ESQUEMAS[tipo]["campos"]}
+        for d in datos[clave]:
+            assert set(d) <= campos
+    base = Path(__file__).resolve().parents[1]
+    textos = json.loads((base / "data/idiomas/en/mods/bienestar_salud.json").read_text(encoding="utf-8"))["textos"]
+    for es, en in textos.items():
+        assert not problema(es, en), (es, en)
+    assert textos["Llamar a una terapeuta"] == "Call a therapist"

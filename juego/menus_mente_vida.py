@@ -158,7 +158,7 @@ def opciones_lugar(p, l, menu):
     app = p.app
     extra = []
     opcion_terapia = p.sis.terapia.opcion_lugar(l, menu)
-    if opcion_terapia is not None:
+    if opcion_terapia is not None and not any(getattr(o, "terapia_comunidad", False) for o in menu.opciones):
         extra.append(opcion_terapia)
     if p.vs_es_lavanderia(l):
         def lavanderia():

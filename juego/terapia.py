@@ -93,8 +93,10 @@ class Terapia(Subsistema):
                 p.decir(frase, True)
         texto = (tr("Apoyo emocional gratuito en el centro religioso") if self.religioso(l)
                  else tr("Terapia: una hora con la terapeuta, {e} euros").format(e=M.AJE.entero("terapia_precio")))
-        return Opcion(texto, hacer, callado=True,
+        opcion = Opcion(texto, hacer, callado=True,
             ayuda=tr("Una sesión reduce el estrés y alivia temblores e insomnio. Pasa tiempo real del juego. Confesarse ofrece el mismo alivio una vez al día."))
+        opcion.terapia_comunidad = True
+        return opcion
 
     def opcion_telefono(self):
         p, j, ident = self.p, self.j, C.cuerpo(self.p)["id"]
