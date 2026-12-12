@@ -1,6 +1,37 @@
 {
   "textos": {
     "Estrés sin efectos perjudiciales": "No harmful stress effects",
-    "Conserva el nivel de estrés, pero evita sus crisis, temblores, insomnio y penalizaciones de ánimo, puntería y trato. Solo elimina secuelas del sistema de estrés; no cura heridas, enfermedades ni efectos de sustancias y no impide otras muertes. Apagado de serie y solo sin conexión.": "Keeps the stress level, but prevents stress crises, tremors, insomnia and penalties to mood, aim and social interactions. Only removes effects belonging to the stress system; it does not heal injuries, diseases or substance effects, and does not prevent other causes of death. Off by default and offline only."
+    "Conserva el nivel de estrés, pero evita sus crisis, temblores, insomnio y penalizaciones de ánimo, puntería y trato. Solo elimina secuelas del sistema de estrés; no cura heridas, enfermedades ni efectos de sustancias y no impide otras muertes. Apagado de serie y solo sin conexión.": "Keeps the stress level, but prevents stress crises, tremors, insomnia and penalties to mood, aim and social interactions. Only removes effects belonging to the stress system; it does not heal injuries, diseases or substance effects, and does not prevent other causes of death. Off by default and offline only.",
+    "Entrar en prisión y jugar la condena": "Enter prison and play through the sentence",
+    "Declararte inocente": "Plead not guilty",
+    "Explicar lo que ocurrió": "Explain what happened",
+    "Guardar silencio": "Remain silent",
+    "No está disponible la prisión de Monteferro. La condena no ha comenzado.": "Monteferro Prison is unavailable. The sentence has not started.",
+    "El día de la marmota mantiene la fecha. Desactívalo para cumplir la condena más deprisa.": "Groundhog Day keeps the date unchanged. Turn it off to serve the sentence faster.",
+    "Quedan {dias} días de calendario. Con velocidad de envejecimiento {velocidad}, tu edad prevista al salir es {edad}. Los demás habitantes también envejecerán. Puedes pausar el avance; no concede trabajo ni premios sin hacerlos.": "There are {dias} calendar days remaining. At aging speed {velocidad}, your expected release age is {edad}. Other inhabitants will also age. You can pause the advance; it does not grant work or rewards you have not earned.",
+    "Seguir jugando sin adelantar el tiempo": "Keep playing without advancing time",
+    "Cumplir la condena más deprisa": "Serve the sentence faster",
+    "{zona}. Posición {x}, {y}.": "{zona}. Position {x}, {y}.",
+    "Acércate a una zona de la prisión y pulsa Intro. Tabulador anuncia la más cercana.": "Approach a prison area and press Enter. Tab announces the nearest area.",
+    "Tu condena. Edad actual: {edad}. Edad prevista al salir: {salida}.": "Your sentence. Current age: {edad}. Expected release age: {salida}.",
+    "Consultar la condena y la conducta": "Check your sentence and conduct",
+    "Pausar el avance de la condena": "Pause the sentence advance",
+    "Volver a caminar por la prisión": "Return to walking around the prison",
+    "Prisión del prólogo": "Prologue prison",
+    "Días de condena": "Sentence length in days",
+    "Texto del juicio": "Trial text",
+    "Texto del veredicto": "Verdict text",
+    "Ayuda del recinto": "Prison controls help",
+    "Servicio de prisión": "Prison service",
+    "Configuración de la condena": "Sentence settings",
+    "Celda, al sur": "Cell, to the south",
+    "Patio, al norte": "Yard, to the north",
+    "Comedor, al oeste": "Canteen, to the west",
+    "Taller, al este": "Workshop, to the east",
+    "Locutorio, al noroeste": "Visiting room, to the northwest",
+    "Oficina, al sureste": "Office, to the southeast",
+    "Al terminar la escuela te acusan de un robo que no cometiste. El tribunal ha decidido el resultado antes de escucharte. ¿Qué declaras?": "After leaving school, you are accused of a robbery you did not commit. The court decided the outcome before hearing you. What do you say?",
+    "El tribunal ignora tu declaración y te declara culpable. La condena es de tres años de calendario. Entras con tu edad actual; jugarás la vida en prisión y podrás elegir expresamente cumplir el tiempo más deprisa.": "The court ignores your statement and finds you guilty. The sentence is three calendar years. You enter at your current age, play through prison life, and may explicitly choose to serve the time faster.",
+    "Prisión de Monteferro. Las flechas te mueven dentro de los muros. Tabulador o C anuncia la zona más cercana y tu posición. Acércate y pulsa Intro para usar sus servicios. Q elige a un preso; J conversa con él. I abre el inventario y M el móvil. Escape abre tu condena, guardado y opciones. El tiempo solo pasa al jugar o al elegir una actividad; cumplirlo más deprisa es opcional.": "Monteferro Prison. Use the arrow keys to move within the walls. Tab or C announces the nearest area and your position. Approach it and press Enter to use its services. Q selects a prisoner; J talks to them. I opens your inventory and M your phone. Escape opens your sentence, save and options menu. Time passes only while playing or choosing an activity; serving it faster is optional."
   }
 }

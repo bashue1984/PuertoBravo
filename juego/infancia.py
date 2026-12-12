@@ -5,7 +5,7 @@ import math
 from . import ciclo_vida as C
 from . import infancia_familia as F
 from . import infancia_pertenencias as P
-from . import menus_infancia
+from . import menus_infancia, prision_prologo
 from .encuentros import dia_semana, local_abierto
 from .infancia_actividades import Reglas
 from .subsistemas import Subsistema, registrar
@@ -129,6 +129,8 @@ class Infancia(Subsistema):
         return C.procesar_muerte(self.p)
 
     def bloquear(self):
+        if prision_prologo.bloquear(self):
+            return True
         if not self.activa() or not self._vigente():
             return False
         self.p.intro_pendiente = False
@@ -225,17 +227,7 @@ class Infancia(Subsistema):
         return self._programar(dias * 1440, rutina=True)
 
     def programar_condena(self):
-        if (not self.activa() or not self._vigente() or self._muerto()
-                or self.datos.get("fase") != "transicion" or self.edad < 18
-                or self.p.truco("dia_marmota") or self.datos.get("historia_iniciada")
-                or self.p.lugares.get("bar_gaviota") is None):
-            return False
-        if self.avanzando:
-            if not self.datos["avance"].get("condena"):
-                return False
-            self.datos["avance"]["pausado"] = False
-            return True
-        return self._programar(3 * C.ANIO * 1440, condena=True)
+        return prision_prologo.juicio(self)
 
     def cancelar_avance(self):
         if not self.activa() or not self._vigente() or not self.avanzando:
@@ -253,6 +245,9 @@ class Infancia(Subsistema):
             avance["pausado"] = True
             return False
         condena = bool(avance.get("condena"))
+        if condena:
+            self.datos.pop("avance", None)
+            return self.programar_condena()
         fase = self.datos.get("fase")
         if not condena and fase == "transicion":
             self.datos.pop("avance", None)
@@ -378,9 +373,5 @@ class Infancia(Subsistema):
         return True
 
     def terminar(self):
-        if not self.programar_condena():
-            return False
-        hecho = self._completar_avance(True)
-        if not hecho and self._vigente() and self._muerto():
-            self.continuar_muerte()
-        return hecho
+        """Entrar en la historia adulta ya no consume tres años automáticamente."""
+        return self.programar_condena()

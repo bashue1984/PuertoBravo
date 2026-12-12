@@ -232,20 +232,8 @@ class MenuInfancia(Menu):
         self.al_entrar()
 
     def historia(self):
-        if not vigente(self.s, self) or self.s.edad < 18:
-            return
-        def continuar():
-            if vigente(self.s, m):
-                if self.s.p.truco("dia_marmota"):
-                    self.app.decir(tr("El día de la marmota mantiene la fecha y la edad. Desactívalo para crecer."), True)
-                    return
-                if self.s.programar_condena():
-                    self.app.cerrar(m)
-        m = Menu(self.app, tr("Al terminar la escuela te acusan de un robo que no cometiste. "
-                             "Tras tres años en prisión vuelves a Puerto Bravo. La inmortalidad conserva tu edad biológica."),
-                 [Opcion(tr("Continuar"), continuar, ayuda=tr("Empieza la historia conocida junto al bar de Encarna."))])
-        m._infancia_jugador = self._infancia_jugador
-        self.app.abrir(m)
+        if vigente(self.s, self) and self.s.edad >= 18:
+            self.s.programar_condena()
 
     def guardar(self):
         from . import menus_juego

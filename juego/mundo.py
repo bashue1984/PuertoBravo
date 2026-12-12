@@ -151,7 +151,7 @@ SECCIONES_AGENDA_AYUDAS = ("agenda", "ideas_ahora", "marcadores_personales", "ay
 # Los hijos (familia.json, familia.py, 1.8.3): los números, las frases y los nombres de ejemplo, las etapas por las que
 # crece un hijo y los momentos que se viven con él
 SECCIONES_FAMILIA = ("familia", "etapas_familia", "momentos_familia")
-SECCIONES_INFANCIA = ("infancia_actividades", "infancia_familia", "infancia_pertenencias")
+SECCIONES_INFANCIA = ("infancia_actividades", "infancia_familia", "infancia_pertenencias", "prision_prologo")
 SECCIONES_COMBATE_SIN_ARMAS = ("combate_sin_armas",)
 SECCIONES_MAYORES = ("actividades_mayores",)
 SECCIONES_COMERCIOS = ("comercios_historicos",)
@@ -573,6 +573,7 @@ def cargar_datos(con_mods=True, traducir=True):
     for archivo, clave in (("infancia.json", "infancia_actividades"), ("infancia_familia.json", "infancia_familia"),
                            ("combate_sin_armas.json", "combate_sin_armas"), ("cuidados_mayores.json", "actividades_mayores"),
                            ("infancia_pertenencias.json", "infancia_pertenencias"),
+                           ("prision_prologo.json", "prision_prologo"),
                            ("comercios_historicos.json", "comercios_historicos")):
         try:
             infancia = _leer_json(os.path.join(rutas.DATOS, archivo))

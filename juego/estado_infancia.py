@@ -16,3 +16,14 @@ def activa(p):
     estado = getattr(getattr(p, "j", None), "infancia", None)
     datos = getattr(estado, "datos", None)
     return isinstance(datos, dict) and datos.get("fase") in ("infancia", "transicion")
+
+
+def prision(p):
+    estado = getattr(getattr(p, "j", None), "infancia", None)
+    datos = getattr(estado, "datos", None)
+    return isinstance(datos, dict) and datos.get("fase") == "prision"
+
+
+def en_curso(p):
+    """El prólogo adulto también mantiene el calendario vital, sin bloquear controles."""
+    return activa(p) or prision(p)

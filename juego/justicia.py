@@ -23,6 +23,7 @@ frases, los cargos, los abogados, los jueces, los juzgados, los presos, las band
 familias que visitan están en los datos (justicia.json); las pantallas, en menus_justicia.py.
 """
 from .i18n import tr
+from .estado_infancia import prision as _prision_prologo
 import math
 import random
 
@@ -264,7 +265,7 @@ for _t in TIPOS_CARGO:
 
 def activo(p):
     """¿Va el juicio y la cárcel en esta partida? Solo sin conexión: en un servidor la detención es la de siempre."""
-    return bool(p.cfg["justicia_carcel"]) and not p.en_servidor
+    return (bool(p.cfg["justicia_carcel"]) or _prision_prologo(p)) and not p.en_servidor
 
 
 def hueco(texto, **kw):
@@ -738,7 +739,13 @@ class Justicia:
     def jus_presos_modulo(self):
         """Los presos de tu módulo: el de hombres o el de mujeres, según tu personaje."""
         g = self.j.genero if self.j.genero in ("h", "m") else "h"
-        return [x for x in PRESOS if x["genero"] == g] or list(PRESOS)
+        presos = [x for x in PRESOS if x["genero"] == g] or list(PRESOS)
+        if _prision_prologo(self):
+            registros = getattr(self.j, "ciclo_vida", {}).get("sociales", {})
+            presos = [x for x in presos if not any(
+                registros.get("prision:" + x["id"], {}).get(k)
+                for k in ("muerto", "desaparecido"))]
+        return presos
 
     def jus_salida_dia(self, preso=None):
         """El día en que sales, con lo redimido. None en prisión provisional."""

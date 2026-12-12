@@ -424,7 +424,7 @@ def presentes(p):
     rng = random.Random(f"patio:{p.j.semilla}:{p.dia}")
     hoy = rng.sample(todos, min(len(todos), AJ.entero("presos_patio")))
     x = J.preso_def(preso.get("celda"))
-    if x and x not in hoy:
+    if x and x in todos and x not in hoy:
         hoy.insert(0, x)
     return hoy
 
