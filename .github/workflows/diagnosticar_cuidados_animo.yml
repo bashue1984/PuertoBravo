@@ -42,7 +42,7 @@ jobs:
           import sys
           for attempt in range(5):
               print(f"Full care attempt {attempt + 1}", flush=True)
-              result = subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_cuidados_mayores.py", "-m", "not unit or slow", "-n", "2"],
+              result = subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_cuidados_mayores.py", "-n", "2", "--", "-m", "not unit or slow"],
                   text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
               print(result.stdout, flush=True)
               if result.returncode:
