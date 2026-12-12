@@ -1767,6 +1767,8 @@ esquema_comercios_historicos.aplicar(ESQUEMAS, SECCIONES)
 esquema_interiores.aplicar(ESQUEMAS, c, TIPOS_LUGAR)
 from . import esquema_prision_prologo  # noqa: E402
 esquema_prision_prologo.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_estres_personas  # noqa: E402
+esquema_estres_personas.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_carretera  # noqa: E402
 esquema_carretera.aplicar(ESQUEMAS, c)
 

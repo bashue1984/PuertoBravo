@@ -18,7 +18,7 @@ súper y de la gasolinera (desodorante, toallitas...), que ayuda, pero no sustit
 fuente (lo dicen sus datos, con el campo «fuente») se bebe gratis. Los números y las frases están en los datos (vida.json, sección necesidades).
 """
 from .i18n import tr
-from . import realismo
+from . import realismo, trucos_supervivencia as TS
 from .ajustes import Ajustes
 
 AJ = Ajustes("necesidades", {
@@ -69,14 +69,16 @@ class Necesidades:
         if self.truco("sin_necesidades"):                       # con el truco, ni hambre, ni sed, ni sueño (trucos.py)
             j.hambre = j.sed = j.sueno = 0.0
             j.bano.ganas = 0.0
-            j.suciedad = min(100.0, j.suciedad + minutos * 100.0 / (realismo.aj("higiene_horas") * 60))
+            if not TS.higiene(self):
+                j.suciedad = min(100.0, j.suciedad + minutos * 100.0 / (realismo.aj("higiene_horas") * 60))
             return
         h0, s0 = j.hambre, j.sueno
         d0, c0 = j.sed, j.suciedad
         real, minutos = minutos, minutos * self.ritmo_cuerpo()  # lo que sube va al ritmo del cuerpo; dormir repara con las horas de verdad
         self.sis.bano.pasar(minutos, durmiendo)
         j.sed = min(100.0, j.sed + minutos * 100.0 / (realismo.aj("sed_horas") * 60) * (0.4 if durmiendo else 1.0) * self.cl_sed())      # con calor, más sed (clima.py)
-        j.suciedad = min(100.0, j.suciedad + minutos * 100.0 / (realismo.aj("higiene_horas") * 60))
+        if not TS.higiene(self):
+            j.suciedad = min(100.0, j.suciedad + minutos * 100.0 / (realismo.aj("higiene_horas") * 60))
         self._aviso_necesidad(d0, j.sed, ((60, tr("Tienes sed.")), (85, tr("Tienes mucha sed. Te cuesta correr.")), (100, tr("Llevas demasiado sin beber. Estás perdiendo salud."))))
         self._aviso_necesidad(c0, j.suciedad, ((70, tr("Te vendría bien una ducha.")), (90, tr("Hueles mal. La gente se aparta, y a ti tampoco te hace gracia."))))
         if j.suciedad >= 90 and c0 < 90:
@@ -143,15 +145,15 @@ class Necesidades:
 
     def limpio(self):
         """¿Vas presentable? Sin vida realista, siempre."""
-        return not self.vida_realista() or self.j.suciedad < AJ("apesta_umbral")
+        return TS.higiene(self) or not self.vida_realista() or self.j.suciedad < AJ("apesta_umbral")
 
     def sucio(self):
         """Te hace falta una ducha (sin vida realista, nunca)."""
-        return self.vida_realista() and self.j.suciedad >= AJ("sucio_umbral")
+        return not TS.higiene(self) and self.vida_realista() and self.j.suciedad >= AJ("sucio_umbral")
 
     def apesta(self):
         """Hueles mal: la gente lo nota."""
-        return self.vida_realista() and self.j.suciedad >= AJ("apesta_umbral")
+        return not TS.higiene(self) and self.vida_realista() and self.j.suciedad >= AJ("apesta_umbral")
 
     def asearse(self, cuanto):
         """Desodorante, toallitas, el mar: ayuda, pero sin ducha no se queda del todo limpio."""

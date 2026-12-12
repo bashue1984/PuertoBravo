@@ -12,7 +12,7 @@ from . import rehabilitacion, combate_interiores
 from . import navegacion_interiores, menus_comercio_local, servicios_carretera
 from . import menus_reparto_leche, menus_trapero
 from . import equipo_especial
-from . import trucos_juegos
+from . import trucos_juegos, trucos_supervivencia as TS
 from . import menus_extra as mx
 from . import menus_adultos as ma
 from . import menus_imperio as mi
@@ -201,7 +201,7 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         f = acrobacias.menu_edificio
     if f is None and not en_coche and __import__("juego.nochevieja", fromlist=["x"]).es_suyo(p, l):     # la plaza en Nochevieja (nochevieja.py, 1.8.4, foro)
         f = __import__("juego.nochevieja", fromlist=["x"]).menu_lugar
-    if f is None and p.vida_realista() and p.tiene_fuente(l):        # en un parque o una plaza hay una fuente (necesidades.py)
+    if f is None and p.tiene_fuente(l):        # en un parque o una plaza hay una fuente (necesidades.py)
         m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer.")), Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True),
                                                                 ayuda=tr("Gratis. Quita la sed, con la vida realista."))])
         _ampliar_edificio(p, l, m)
@@ -249,7 +249,7 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         if not menus_comercio_local.es_suyo(p, l):
             sistemas.con_recorrido(p, l, app.pila[-1], Opcion)
         atracos.con_atraco(p, l, app.pila[-1], Opcion)           # todo local con caja en los datos se puede atracar
-        if p.vida_realista() and p.tiene_fuente(l):              # y si tiene fuente, se bebe (necesidades.py)
+        if p.tiene_fuente(l):              # y si tiene fuente, se bebe (necesidades.py)
             app.pila[-1].opciones.insert(max(0, len(app.pila[-1].opciones) - 1),
                                          Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True), ayuda=tr("Gratis. Quita la sed, con la vida realista.")))
         menus_capo.opciones_lugar(p, l, app.pila[-1])            # cajero, fichas del casino y gestor (capo.py)
@@ -353,7 +353,7 @@ def _comprar_comida(p, c, factor=1.0):
         else:
             apetece = p.vida_realista() and j.hambre >= 15           # con vida realista se come por hambre, aunque la salud esté entera
         apetece = apetece or (cafeina.unidades(c) > 0 and cafeina.activo(p))     # un café se toma sin sed (cafeina.py, 1.8.4)
-        if j.salud >= j.salud_max and not apetece:
+        if j.salud >= j.salud_max and not apetece and not TS.alimentacion_libre(p, comida=not bebida):
             if not p.vida_realista():
                 p.app.decir(tr("No tienes hambre: tu salud está al máximo."), True)
             elif bebida:
@@ -912,7 +912,7 @@ def _tienda(p, l):
         ops.append(Opcion(lambda: tr('Rueda de repuesto: {int} euros. Llevas {get}').format(int=(int(R.aj('precio_rueda'))), get=(j.objetos.get('rueda', 0))), repuesto,
                           ayuda=tr("Si pinchas, la cambias tú desde el móvil, en Servicios, con el vehículo parado.")))
     ops += [Opcion(lambda c=c: tr('{nombre}, recupera {salud} de salud: {int} euros').format(nombre=(c['nombre']), salud=(c['salud']), int=(int(c['precio'] * factor))), _comprar_comida(p, c, factor),
-                  ayuda=tr("Comes al momento y recuperas esa salud. Con la salud al máximo no comes, salvo que tengas hambre con la vida realista.")) for c in p.datos["comidas"][:3:2]]
+                  ayuda=tr("Comes al momento y recuperas esa salud. Con el hambre desactivada puedes comer aunque tengas la salud al máximo; con necesidades normales, necesitas hambre o salud por recuperar.")) for c in p.datos["comidas"][:3:2]]
     ops += menus_cocina.opcion_rapida(p, l)                      # la comida para casa: lo mismo que en los pasillos, sin pasear
     vende = l.get("vende")                                      # lo que vende además de comida; sin el campo, de todo, como siempre
     hay = (lambda ident: True) if not isinstance(vende, list) else (lambda ident: ident in vende)
@@ -942,12 +942,10 @@ def _farmacia(p, l):
 
 
 def _agua(p):
-    """Con la vida realista, en cualquier sitio donde se come o se compra se puede beber agua."""
-    if not p.vida_realista():
-        return []
+    """Agua con el precio habitual, también cuando no se simula la sed."""
 
     def f():
-        if p.j.sed < 15:
+        if p.j.sed < 15 and not TS.alimentacion_libre(p):
             p.app.decir(tr("Ahora no tienes sed."), True)
         elif p.pagar(p.precio("agua", 1)):
             p.son("beber", cat="interfaz")
@@ -961,7 +959,7 @@ def _comida(p, l):
         ops = opciones_carta(p, l, factor)
     else:
         ops = [Opcion(lambda c=c: tr('{nombre}, recupera {salud} de salud: {int} euros').format(nombre=(c['nombre']), salud=(c['salud']), int=(int(c['precio'] * factor))), _comprar_comida(p, c, factor),
-                      ayuda=tr("Comes al momento y recuperas esa salud. Con la salud al máximo no comes, salvo que tengas hambre con la vida realista.")) for c in p.datos["comidas"]]
+                      ayuda=tr("Comes al momento y recuperas esa salud. Con el hambre desactivada puedes comer aunque tengas la salud al máximo; con necesidades normales, necesitas hambre o salud por recuperar.")) for c in p.datos["comidas"]]
     ops += _agua(p)
     if l.tipo == "pizzeria":
         def trabajar():

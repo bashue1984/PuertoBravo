@@ -89,6 +89,15 @@ I, A, M = "interruptor", "accion", "menu"
 TIPOS = {
     "inmunidad_equipo_especial": (I, "solo"), "chaff_permanente": (I, "solo"),
     "inmortal": (I, "solo"), "inmunidad_enfermedades": (I, "solo"), "estres_seguro": (I, "solo"),
+    "sin_estres_peligro": (I, "solo"),
+    "sin_estres_policia": (I, "solo"),
+    "sin_estres_salud": (I, "solo"),
+    "sin_estres_relaciones": (I, "solo"),
+    "sin_estres_crianza": (I, "solo"),
+    "sin_estres_facturas": (I, "solo"),
+    "sin_estres_misiones": (I, "solo"),
+    "sin_estres_pensamientos": (I, "solo"),
+    "sin_estres_delitos": (I, "solo"),
     "envejecimiento_instantaneo": (I, "solo"), "plaga_instantanea": (A, "solo"),
     "misiones_continuas": (I, "solo"),
     "nitro_infinito": (I, "solo"), "obstaculos_jugador": (I, "solo"),
@@ -112,7 +121,7 @@ TIPOS = {
     "limpiar_robados": (A, "amigos"), "municion_infinita": (I, "personaje"), "explosivos_infinitos": (I, "amigos"),
     "municion_a_dinero": (I, "amigos"), "mochila_ilimitada": (I, "personaje"), "recoger_todo": (I, "amigos"), "conservar_inventario": (I, "amigos"),
     # salud, cuerpo y habilidades
-    "curar": (A, "servidor"), "llenar_necesidades": (A, "servidor"), "invencible": (I, "personaje"), "sin_necesidades": (I, "servidor"),
+    "curar": (A, "servidor"), "llenar_necesidades": (A, "servidor"), "invencible": (I, "personaje"), "sin_necesidades": (I, "servidor"), "sin_suciedad": (I, "solo"),
     "concentracion_infinita": (I, "solo"), "espiritu_vampiro": (I, "amigos"), "espiritu_letal": (I, "amigos"), "crecer_con_bajas": (I, "amigos"),
     "comer_saciado": (I, "amigos"), "max_habilidades": (A, "amigos"), "habilidades": (M, "amigos"), "estadisticas": (M, "amigos"),
     "adoptar_perro": (A, "amigos"), "guardaespaldas": (M, "amigos"),
@@ -343,8 +352,8 @@ class Trucos:
             trucos_obstaculos.sincronizar(self)
         if ident == "nitro_infinito":
             tuneo.mantener_nitro(self)
-        if ident in ("sin_necesidades", "aire_infinito"):
-            (TS.necesidades if ident == "sin_necesidades" else TS.aire)(self)
+        if ident in ("sin_necesidades", "sin_suciedad", "aire_infinito"):
+            (TS.aire if ident == "aire_infinito" else TS.necesidades)(self)
         elif ident == "negocios_preferidos":
             for mapa in self.mapas.values():
                 for lugar in mapa.lugares.values():

@@ -104,6 +104,9 @@ jobs:
       - name: Detect a missing community translation
         shell: python
         run: |
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
           import pytest
           from juego import i18n
           original = i18n._textos_de_mods

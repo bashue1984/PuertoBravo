@@ -1,0 +1,30 @@
+{
+  "estres_personas": [
+    {
+      "id": "general",
+      "radio_peligro": 40,
+      "radio_dolor": 1,
+      "delito": 4,
+      "actitudes_npc": [
+        "rechaza",
+        "rechaza",
+        "indiferente",
+        "disfruta"
+      ],
+      "fuentes": [
+        "disparo_=peligro",
+        "explosion=peligro",
+        "estrella_sube=policia",
+        "esposas=policia",
+        "celda=policia",
+        "hospital_despertar=salud",
+        "dolor=salud",
+        "ruptura=relaciones",
+        "toque_difuntos=relaciones",
+        "recien_nacido=crianza",
+        "factura=facturas",
+        "mision_fallo=misiones"
+      ]
+    }
+  ]
+}

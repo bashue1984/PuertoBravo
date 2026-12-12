@@ -23,8 +23,22 @@ def estres(p):
     return True
 
 
+def higiene(p):
+    """Solo el jugador queda limpio; las necesidades de los PNJ no cambian."""
+    if not activo(p, "sin_suciedad"):
+        return False
+    p.j.suciedad = 0.0
+    return True
+
+
+def alimentacion_libre(p, comida=False):
+    """Sin necesidades se elige comer/beber; crecer comiendo solo libera comida."""
+    return not p.vida_realista() or p.truco("sin_necesidades") or (comida and p.truco("comer_saciado"))
+
+
 def necesidades(p):
-    """El interruptor original conserva su permiso y la suciedad sigue contando."""
+    """Cada interruptor conserva su permiso y su efecto independiente."""
+    higiene(p)
     if p.vida_realista() and p.truco("sin_necesidades"):
         p.j.hambre = p.j.sed = p.j.sueno = 0.0
 
