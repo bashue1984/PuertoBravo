@@ -110,7 +110,10 @@ class Bienestar(Subsistema):
         if self._jugador(q):
             return (not E.en_espiritu(p) and p.j.dinero + p.j.banco <= AJ("patrimonio_maximo")
                     and not pensiones._libro(p))
-        return True
+        _, d = self._persona(q)
+        if q is not None and not isinstance(q, dict):
+            d["patrimonio"] = entero(trucos_robo._bolsillo(p, q).get("dinero")) + entero(d.get("pendiente"))
+        return entero(d.get("patrimonio")) <= AJ("patrimonio_maximo")
 
     def inscribir_paro(self, lugar, q=None):
         p = self.p

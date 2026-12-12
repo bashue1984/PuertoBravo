@@ -177,6 +177,8 @@ def test_secuelas_y_terapia(robot, monkeypatch):
     assert p.mv_secuela("temblor") and p.mv_mod_punteria() < antes
     l = p.mv_lugar_terapia()
     assert l is not None and p.mv_es_terapia(l)
+    p.j.x, p.j.y = l.x, l.y
+    p.reloj = 12 * 60
     p.j.dinero = 1000
     p.mv()["estres"] = 80.0
     ok, frase = p.mv_terapia()
