@@ -350,3 +350,19 @@ def test_caja_stock_y_recibos_reales_son_unicos_entre_epocas_y_protagonistas(rob
     assert p.j.reparto_leche.datos == esperado
     assert p.vp_cambiar_a(otro)[0]
     assert robot.p.j.reparto_leche.datos == esperado
+
+def test_idioma_ingles_carga_las_voces_textuales_historicas(monkeypatch):
+    from pathlib import Path
+    from juego import i18n
+    raiz = Path(__file__).resolve().parents[1]
+    anterior = i18n.actual()
+    monkeypatch.delenv("PUERTOBRAVO_IDIOMA", raising=False)
+    try:
+        assert i18n.cargar("en") == "en"
+        for nombre in ("historica", "espiritu_core"):
+            documento = json.loads((raiz / "data" / "idiomas" / "en" / "mods" / (nombre + ".json")).read_text(encoding="utf-8"))
+            assert set(documento) == {"textos"}
+            for origen, destino in documento["textos"].items():
+                assert i18n.tr(origen) == destino, origen
+    finally:
+        i18n.cargar(anterior)
