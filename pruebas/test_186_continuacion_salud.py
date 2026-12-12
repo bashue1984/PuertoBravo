@@ -4,8 +4,7 @@ import random
 
 import pytest
 
-from juego import ciclo_vida as C, continuacion_vida as V, espiritu as E, salud as S
-from juego.entidades import Persona
+from juego import ciclo_vida as C, continuacion_vida as V, espiritu as E
 from pruebas.test_182_trucos import _poner, _enemigo
 from pruebas.test_continuacion_vida import preparar
 
@@ -84,7 +83,7 @@ def test_noqueo_nativo_y_espiritu_letal_son_compatibles(robot, letal):
     assert p.sis.noqueo.golpe["noquea"]
     if letal:
         _poner(p, "espiritu_letal")
-        p.j.espiritu = 100
+        p.tru()["espiritu"] = 100
     p.danar_persona(q, 200)
     assert q.muerto is letal
     assert (q.ko > 0) is not letal
