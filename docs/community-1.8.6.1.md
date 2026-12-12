@@ -230,4 +230,7 @@ To replace one music track, put a file with the same name and extension in a `pl
 Saved identities matter. Family members, illness, individual activity receipts and equipment belong to their person. Public funds, shop stock, customer balances and outstanding deposits belong to the world. Body changes preserve the world without copying another person's pending claims. New Game is the deliberate way to start a fresh world.
 
 
+The separate source download contains every source asset directly. To keep the runtime downloads smaller, the source folder bundled with the game shares large identical assets with the installed files. The normal build command restores and verifies those assets automatically. You can also run `python herramientas/restaurar_fuente.py` from `data/source`; if you moved that folder, pass `--runtime` followed by the game directory. Changed source files are preserved. See `SOURCE_RESTORE.txt` in that folder for details.
+
+
 [Return to the full English manual](../data/docs/manual_en.html) · [Read the version history](../data/docs/novedades_en.html)
