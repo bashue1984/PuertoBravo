@@ -339,6 +339,8 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None, *, _po
                 if not m.is_dir():
                     archivos.append((m, rel))
             borrar = [ruta_permitida(b, c.tipo) for b in c.borra]
+            if any(os.path.isdir(destino(rel)) for _, rel in archivos):
+                raise A.ErrorFirma(tr("El componente contiene rutas no permitidas. No se instala."))
             for m, rel in archivos:
                 if cancelado and cancelado():
                     raise A.Cancelado(tr("Descarga cancelada."))

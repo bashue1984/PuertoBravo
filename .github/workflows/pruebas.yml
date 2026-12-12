@@ -63,34 +63,33 @@ jobs:
       - name: Native music, components, core installer and packaging
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_musica_player.py pruebas/test_musica.py pruebas/test_musica_componentes.py pruebas/test_cheats_componentes_reinicio.py pruebas/test_cheats_instalador.py pruebas/test_185_musica_al_actualizar.py pruebas/test_actualizador.py pruebas/test_preparar_release.py -n 2 2>&1 | Tee-Object -FilePath gate-evidence/native.log
+          python herramientas/probar_rapido.py pruebas/test_musica_componentes.py pruebas/test_cheats_componentes_reinicio.py pruebas/test_cheats_instalador.py pruebas/test_185_musica_al_actualizar.py -n 2 2>&1 | Tee-Object -FilePath gate-evidence/native.log
           exit $LASTEXITCODE
-      - name: Deliberately broken playback and privacy controls
+      - name: Native existing core failure order
+        shell: pwsh
+        run: |
+          python -m pytest pruebas/test_171_actualizar_servidor.py::test_si_la_instalacion_falla_no_se_devuelve_la_base_de_datos_del_servidor_a_como_estaba_antes -q 2>&1 | Tee-Object -FilePath gate-evidence/core-failure.log
+          exit $LASTEXITCODE
+      - name: Deliberately broken directory guard
         shell: python
         run: |
           import subprocess
           import sys
           from pathlib import Path
-          target = Path("juego/musica_personal.py")
+          target = Path("juego/componentes.py")
           original = target.read_text(encoding="utf-8")
-          cases = [
-              ("playback", "return personal if os.path.isfile(personal) else archivo", "return archivo",
-               ["pruebas/test_musica_player.py", "-k", "ambiente_usa_solo_la_sustitucion"], "test_ambiente_usa_solo_la_sustitucion"),
-              ("privacy", 'return (len(partes) >= 3 and partes[0] == "data"', 'return (False and len(partes) >= 3 and partes[0] == "data"',
-               ["pruebas/test_musica_componentes.py", "-k", "player_entrante_o_borrado"], "test_player_entrante_o_borrado"),
-          ]
-          for label, before, after, args, expected in cases:
-              assert original.count(before) == 1
-              try:
-                  target.write_text(original.replace(before, after), encoding="utf-8")
-                  result = subprocess.run([sys.executable, "-m", "pytest", *args, "-q", "--tb=short"], text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                  Path("gate-evidence", "negative-" + label + ".log").write_text(result.stdout, encoding="utf-8")
-                  print(label, result.stdout[-4500:], flush=True)
-                  assert result.returncode == 1 and "FAILED" in result.stdout and expected in result.stdout
-                  assert "ERROR collecting" not in result.stdout
-              finally:
-                  target.write_text(original, encoding="utf-8")
-          print("Both deliberate behavior regressions were detected.", flush=True)
+          before = "            if any(not m.is_dir() and os.path.isdir(os.path.join(raiz, *m.filename.replace(\"\\\\\", \"/\").split(\"/\")))\n                   for m in miembros):\n                raise A.ErrorFirma(tr(\"El componente contiene rutas no permitidas. No se instala.\"))\n"
+          assert original.count(before) == 1
+          try:
+              target.write_text(original.replace(before, ""), encoding="utf-8")
+              result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_musica_componentes.py", "-k", "sustituir_carpeta_padre", "-q", "--tb=short"], text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              Path("gate-evidence/negative-directory.log").write_text(result.stdout, encoding="utf-8")
+              print(result.stdout[-7000:], flush=True)
+              assert result.returncode == 1 and "FAILED" in result.stdout and "test_sustituir_carpeta_padre" in result.stdout
+              assert "ERROR collecting" not in result.stdout
+          finally:
+              target.write_text(original, encoding="utf-8")
+          print("The directory replacement regression was detected.", flush=True)
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -364,6 +364,9 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None, *, _po
             miembros = _comprobar_zip(z, c.tipo)
             if any(MP.es_personal(rel) for rel in c.borra):
                 raise A.ErrorFirma(tr("El componente intenta tocar tus datos personales. No se instala."))
+            if any(not m.is_dir() and os.path.isdir(os.path.join(raiz, *m.filename.replace("\\", "/").split("/")))
+                   for m in miembros):
+                raise A.ErrorFirma(tr("El componente contiene rutas no permitidas. No se instala."))
             for m in miembros:
                 partes = [p for p in m.filename.replace("\\", "/").split("/") if p]
                 destino = os.path.realpath(os.path.join(raiz, *partes))

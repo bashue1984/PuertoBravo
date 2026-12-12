@@ -330,3 +330,54 @@ def test_reversion_de_lote_no_devuelve_una_copia_vieja_de_player(edition, monkey
     assert (edition / rel).read_bytes() == b"serie anterior"
     assert (edition / privado).read_bytes() == b"edicion personal mas reciente"
     assert music.id not in C.instalados(comprobar=False)
+
+
+@pytest.mark.parametrize("comunitaria", [False, True])
+@pytest.mark.parametrize("reinicio", [False, True])
+@pytest.mark.parametrize("carpeta", ["data/musica/exploracion", "data/radio/sub"])
+def test_sustituir_carpeta_padre_por_archivo_no_mueve_player(edition, monkeypatch, comunitaria, reinicio, carpeta):
+    monkeypatch.setattr(E, "activa", lambda: comunitaria)
+    policy(edition, musica="reemplazar", radio="reemplazar")
+    tipo = carpeta.split("/")[1]
+    original, privado = "data/" + tipo + "/serie.mp3", carpeta + "/Player/sub/privado.txt"
+    write(edition, original, b"serie anterior")
+    write(edition, privado, b"personal intacto")
+    c, data = package(tipo, [(original, b"serie nueva"), (carpeta, b"no es una carpeta")],
+                      origin="comunidad" if comunitaria else "autor")
+    if reinicio:
+        plan = R.preparar([c], abrir=lambda *a, **k: io.BytesIO(data))
+        assert not R.aplicar(plan, esperar=lambda *a: True)
+    else:
+        with pytest.raises(A.ErrorFirma, match="rutas no permitidas"):
+            install(c, data)
+    assert (edition / privado).read_bytes() == b"personal intacto"
+    assert (edition / original).read_bytes() == b"serie anterior"
+    assert not (edition / (carpeta + ".anterior")).exists()
+    assert c.id not in C.instalados(comprobar=False)
+
+
+@pytest.mark.parametrize("comunitaria", [False, True])
+@pytest.mark.parametrize("reinicio", [False, True])
+@pytest.mark.parametrize("carpeta", ["data/musica/exploracion", "data/radio/sub", "data/radio/"])
+def test_borra_solo_archivos_nunca_purga_carpeta_padre_de_player(edition, monkeypatch, comunitaria, reinicio, carpeta):
+    monkeypatch.setattr(E, "activa", lambda: comunitaria)
+    policy(edition, musica="reemplazar", radio="reemplazar")
+    tipo = carpeta.split("/")[1]
+    original = "data/" + tipo + "/serie.mp3"
+    privado = carpeta.rstrip("/") + "/PlAyEr/privado.txt"
+    write(edition, original, b"serie anterior")
+    write(edition, privado, b"personal intacto")
+    c, data = package(tipo, [(original, b"serie nueva")], delete=[carpeta],
+                      origin="comunidad" if comunitaria else "autor")
+    if reinicio:
+        if carpeta.endswith("/"):
+            with pytest.raises(ValueError, match="Ruta de componente no válida"):
+                R.preparar([c], abrir=lambda *a, **k: io.BytesIO(data))
+        else:
+            plan = R.preparar([c], abrir=lambda *a, **k: io.BytesIO(data))
+            assert not R.aplicar(plan, esperar=lambda *a: True)
+    else:
+        install(c, data)
+    assert (edition / privado).read_bytes() == b"personal intacto"
+    assert (edition / original).read_bytes() == (b"serie anterior" if reinicio else b"serie nueva")
+    assert (c.id in C.instalados(comprobar=False)) == (not reinicio)

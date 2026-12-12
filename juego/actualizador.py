@@ -909,13 +909,13 @@ def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_mu
         lineas.append("if %RC% geq 8 goto fallo_copia")
     mias = [f'"%NUEVA%\\data\\{c}"' for c in ("musica", "radio")]
     mias.append('"%NUEVA%\\data\\mods"')                   # un mod cambiado o desactivado no se pisa
+    for c in ("musica", "radio") if not comunitaria else ():   # la edición comunitaria usa sus componentes de música
+        modo, preservar = ("anadir", " /xc /xn /xo") if conservar_musica else ("actualizar", "")
+        lineas += paso(f"{modo}_{c}", f'{robocopy} "%NUEVA%\\data\\{c}" "%APP%\\data\\{c}" /e /xd player{preservar} /r:3 /w:1 {callado}', si=f"%NUEVA%\\data\\{c}")
     lineas += paso("copiar_nueva", f'{robocopy} "%NUEVA%" "%APP%" /e /xd {" ".join([excluir] + mias)} /xf {" ".join(ARCHIVOS_VIVOS_SERVIDOR)} /r:3 /w:1 {callado}')
     respetar, registro_mods = plan_mods(nueva, programa)
     sin = (" /xf " + " ".join(f'"{n}"' for n in respetar)) if respetar else ""
     lineas += paso("copiar_mods", f'{robocopy} "%NUEVA%\\data\\mods" "%APP%\\data\\mods" /e{sin} /r:3 /w:1 {callado}', si="%NUEVA%\\data\\mods")
-    for c in ("musica", "radio") if not comunitaria else ():   # la edición comunitaria usa sus componentes de música
-        modo, preservar = ("anadir", " /xc /xn /xo") if conservar_musica else ("actualizar", "")
-        lineas += paso(f"{modo}_{c}", f'{robocopy} "%NUEVA%\\data\\{c}" "%APP%\\data\\{c}" /e /xd player{preservar} /r:3 /w:1 {callado}', si=f"%NUEVA%\\data\\{c}")
     lineas += paso("copiar_lib", f'{robocopy} "%NUEVA%\\lib" "%APP%\\lib" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\lib")
     lineas += paso("copiar_datos", f'{robocopy} "%NUEVA%\\data\\datos" "%APP%\\data\\datos" /mir /r:3 /w:1 {callado}', si="%NUEVA%\\data\\datos")
     if comunitaria:
