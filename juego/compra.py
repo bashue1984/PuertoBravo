@@ -18,7 +18,7 @@ import random
 
 import pygame
 
-from . import sistemas
+from . import sistemas, trucos_supervivencia as TS
 from . import infancia_pertenencias as IP
 from .ajustes import Ajustes
 from .menus import Menu, Opcion
@@ -489,6 +489,8 @@ class Compra:
             return "" if self.vida_realista() and j.suciedad > 15 else tr("Ahora no te hace falta.")
         from . import cafeina
         if info.get("cafeina") and cafeina.activo(self):        # un café se toma aunque no tengas sed (cafeina.py, 1.8.4)
+            return ""
+        if TS.alimentacion_libre(self, comida=not info["bebida"] and info["hambre"] > 0):
             return ""
         if self.vida_realista():
             if info["bebida"]:
