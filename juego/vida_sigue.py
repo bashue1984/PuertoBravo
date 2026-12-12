@@ -31,7 +31,7 @@ import zlib
 
 from .ajustes import Ajustes, quien_es
 from .mente import huecos, _num, _textos
-from . import registro
+from . import registro, ciclo_vida, herencia_personaje
 
 AJG = Ajustes("gustos", {
     "n_gustos": 3, "n_disgustos": 2, "descubrir_prob": 40, "anio_dias": 60, "cumple_mult": 3, "gusto_mult": 2, "disgusto_afinidad": 4,
@@ -554,6 +554,9 @@ class VidaSigue:
         from .menus import Dialogo
         difunto = (self.j.nombre + " " + self.j.apellido).strip()
         relevo = self.vs_relevo_elegido()
+        if self.cfg["muerte_permanente_relevo"] == "heredero":
+            if (getattr(self.j, "ciclo_vida", {}).get("familia") and ciclo_vida.hijos(self)) or not relevo:
+                return herencia_personaje.muerte_natural(self, automatico=True)
         self.son("testamento_lectura", cat="interfaz", vol=0.7)
         lineas = [(tr("Narrador"), quien_es(AJV.frase("frases_lectura", difunto=difunto)))]
         if self.cfg["muerte_permanente_relevo"] == "heredero":

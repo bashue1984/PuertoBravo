@@ -561,7 +561,7 @@ def procesar_muerte(p):
         return False
     if p.transicion or not p.app.pila or p.app.pila[-1] is not p:
         return False
-    herencia_personaje.muerte_natural(p)
+    herencia_personaje.muerte_natural(p, automatico=True)
     return True
 
 

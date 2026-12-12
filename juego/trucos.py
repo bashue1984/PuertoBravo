@@ -88,7 +88,7 @@ AJ = Ajustes("ajustes_trucos", {
 I, A, M = "interruptor", "accion", "menu"
 TIPOS = {
     "inmunidad_equipo_especial": (I, "solo"), "chaff_permanente": (I, "solo"),
-    "inmortal": (I, "solo"), "inmunidad_enfermedades": (I, "solo"),
+    "inmortal": (I, "solo"), "inmunidad_enfermedades": (I, "solo"), "estres_seguro": (I, "solo"),
     "envejecimiento_instantaneo": (I, "solo"), "plaga_instantanea": (A, "solo"),
     "misiones_continuas": (I, "solo"),
     "nitro_infinito": (I, "solo"), "obstaculos_jugador": (I, "solo"),
@@ -334,6 +334,8 @@ class Trucos:
         return tr("{nombre}: puesto.").format(nombre=t["nombre"])
 
     def _truco_al_poner(self, ident):
+        if ident == "estres_seguro":
+            TS.estres(self)
         if ident == "vehiculo_indestructible" and self.j.veh is not None:
             realismo_vehiculos.al_subir(self, self.j.veh)
         if ident == "obstaculos_jugador":

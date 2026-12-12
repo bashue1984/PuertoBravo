@@ -24,6 +24,7 @@ import random
 import time
 
 from .ajustes import Ajustes, quien_es
+from . import trucos_supervivencia as TS
 
 AJ = Ajustes("mente", {
     "secreto_prob": 45, "voz_prob_siempre": 70, "momento_cada": 240, "huecos": 3, "quitar_animo": 10, "quitar_estres": 12,
@@ -221,6 +222,8 @@ class Mente:
         return sum(_num(x.get(clave), 0) for x in self._mv_fuentes_efecto())
 
     def mv_secuela(self, ident):
+        if ident in ("temblor", "insomnio") and TS.activo(self, "estres_seguro"):
+            return False
         return int(self.mv()["secuelas"].get(ident, -1)) >= self.dia
 
     def mv_mod_punteria(self):
@@ -231,7 +234,8 @@ class Mente:
         if voces_activas(self):
             m += sum(_num(x.get("punteria"), 0) for x in self._mv_fuentes_efecto() if x in PENSAMIENTOS)
         if estres_activo(self):
-            m += sum(_num(x.get("punteria"), 0) for x in self._mv_fuentes_efecto() if x in AFRONTAR)
+            minimo = 0.0 if TS.activo(self, "estres_seguro") else float("-inf")
+            m += sum(max(minimo, _num(x.get("punteria"), 0)) for x in self._mv_fuentes_efecto() if x in AFRONTAR)
             if self.mv_secuela("temblor"):
                 m -= AJE("temblor_punteria")
             if self.mv_secuela("sangre_fria"):
@@ -246,7 +250,8 @@ class Mente:
         if voces_activas(self):
             extra += sum(_num(x.get("trato"), 0) for x in self._mv_fuentes_efecto() if x in PENSAMIENTOS)
         if estres_activo(self):
-            extra += sum(_num(x.get("trato"), 0) for x in self._mv_fuentes_efecto() if x in AFRONTAR)
+            minimo = 0.0 if TS.activo(self, "estres_seguro") else float("-inf")
+            extra += sum(max(minimo, _num(x.get("trato"), 0)) for x in self._mv_fuentes_efecto() if x in AFRONTAR)
         extra += self.vs_trato_ropa(n) if hasattr(self, "vs_trato_ropa") else 0
         return max(0, int(round(n + extra)))
 
@@ -497,19 +502,22 @@ class Mente:
         if antes is not None and 0 < minuto - antes < 24 * 60:
             self.mv_estres(-(minuto - antes) / 60.0 * AJE("baja_hora"), callar=True)
         e = d["estres"]
+        protegido = TS.estres(self)
         if e >= AJE("aviso"):
             self._mv_t_latido = getattr(self, "_mv_t_latido", 0.0) - dt
             if self._mv_t_latido <= 0:
                 fuerza = min(1.0, (e - AJE("aviso")) / max(1.0, 100 - AJE("aviso")))
                 self._mv_t_latido = AJE("latido_cada") * (1.5 if self.cfg["estres"] == "suave" else 1.0) * (1.2 - 0.5 * fuerza)
                 self.son("estres_latido" if random.random() < 0.6 else "estres_respira", cat="interfaz", vol=0.12 + 0.18 * fuerza)
-        if e >= AJE("crisis") and self.dia - int(d["crisis_dia"]) >= AJE("crisis_dias") and self.app.pila and self.app.pila[-1] is self \
+        if not protegido and e >= AJE("crisis") and self.dia - int(d["crisis_dia"]) >= AJE("crisis_dias") and self.app.pila and self.app.pila[-1] is self \
                 and not self.j.estrellas and not self.mision and not getattr(self, "transicion", False):
             d["crisis_dia"] = self.dia
             self.mv_crisis()
 
     def mv_crisis(self):
         """Llega una crisis: eliges cómo afrontarla (menus_mente_vida.py)."""
+        if TS.estres(self):
+            return
         d = self.mv()
         d["crisis_n"] = int(d["crisis_n"]) + 1
         d["crisis_hoy"] = self.dia
@@ -561,10 +569,10 @@ class Mente:
         if r < AJE("sangre_fria_prob"):
             d["secuelas"]["sangre_fria"] = self.dia + AJE.entero("sangre_fria_dias")
             partes.append(quien_es(AJE.frase("frases_sangre_fria")))
-        elif r < AJE("sangre_fria_prob") + AJE("temblor_prob"):
+        elif not TS.estres(self) and r < AJE("sangre_fria_prob") + AJE("temblor_prob"):
             d["secuelas"]["temblor"] = self.dia + AJE.entero("temblor_dias")
             partes.append(quien_es(AJE.frase("frases_temblor")))
-        elif r < AJE("sangre_fria_prob") + AJE("temblor_prob") + AJE("insomnio_prob"):
+        elif not TS.estres(self) and r < AJE("sangre_fria_prob") + AJE("temblor_prob") + AJE("insomnio_prob"):
             d["secuelas"]["insomnio"] = self.dia + AJE.entero("insomnio_dias")
             partes.append(quien_es(AJE.frase("frases_insomnio")))
         return " ".join(x for x in partes if x)
@@ -616,14 +624,16 @@ class Mente:
             if n:
                 self.cambiar_animo(n)
         if estres_activo(self):
+            protegido = TS.estres(self)
             hab = [x for x in self._mv_fuentes_efecto() if x in AFRONTAR]
-            n = sum(_num(x.get("animo_dia"), 0) for x in hab)
+            minimo = 0.0 if protegido else float("-inf")
+            n = sum(max(minimo, _num(x.get("animo_dia"), 0)) for x in hab)
             if n:
                 self.cambiar_animo(n)
             gasto = sum(int(_num(x.get("gasto_semana"), 0)) for x in hab)
             if gasto and self.dia % 7 == 0:
                 self.j.dinero -= min(self.j.dinero, gasto)
-            if d["estres"] >= AJE("aviso") and AJE("animo_dia_alto"):
+            if not protegido and d["estres"] >= AJE("aviso") and AJE("animo_dia_alto"):
                 self.cambiar_animo(-AJE("animo_dia_alto"))
             if self.mv_secuela("insomnio") and self.vida_realista():
                 self.j.sueno = min(100.0, self.j.sueno + AJE("insomnio_sueno"))

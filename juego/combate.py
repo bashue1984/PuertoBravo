@@ -1470,6 +1470,8 @@ class Combate:
         self._fin_persecucion()
         if self.vs_al_morir():                                   # con la muerte permanente: el testamento y tu heredero (vida_sigue.py)
             self.transicion = False
+            if self.app.partida is not self:
+                return
             if self.trabajo:
                 self.terminar_trabajo(None)
             if self.mision and not self.mision_en_escena():
