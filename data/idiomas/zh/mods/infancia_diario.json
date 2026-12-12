@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Expediente de tu infancia": "童年成长记录",
+    "Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro personal de solo lectura, separado de los logros del juego; no concede premios ni adelanta el reloj.": "查看你的学习、实际结果和童年经历。这是与游戏成就分开的个人只读记录，不发放奖励，也不推进时间。",
+    "Actividad: {id}": "活动：{id}",
+    "práctica tras una respuesta incorrecta": "答错后的练习",
+    "práctica repetida sin otro premio": "不再获得奖励的重复练习",
+    "Resultado no registrado": "未记录结果",
+    "Evaluación real: respuestas correctas, {n} de {n}.": "实际测评：正确答案为 {n} 题，共 {n} 题。",
+    "Evaluación real: ninguna respuesta correcta de {n}; cuenta como práctica.": "实际测评：{n} 题中没有答对；按练习计。",
+    "No se registró una calificación.": "未记录成绩。",
+    "Día {dia}, edad {edad}: {actividad}. {resultado}; {n} veces, {minutos} minutos en total.": "第 {dia} 天，年龄 {edad}：{actividad}。{resultado}；共 {n} 次，总计 {minutos} 分钟。",
+    "Asistencias registradas: {asistencias}; tareas: {tareas}; faltas: {faltas}; avisos: {avisos}.": "已记录出勤：{asistencias}；作业：{tareas}；缺勤：{faltas}；提醒：{avisos}。",
+    "Última finalización: día {dia}, edad {edad}. Leer esta entrada no repite la actividad.": "最近完成：第 {dia} 天，年龄 {edad}。阅读此条目不会重复活动。",
+    "No hay entradas registradas para este apartado.": "本部分没有已记录的条目。",
+    "Las partidas antiguas pueden conservar totales, pero no notas ni elecciones diarias. No se reconstruyen hechos que no se guardaron.": "旧存档可能保留总数，却没有成绩或每日选择。未保存的事件不会被重建。",
+    "Escolaridad y resultados": "学习与结果",
+    "Cuenta de tu infancia": "童年经历",
+    "Solo lectura. Flechas para recorrer las entradas, Intro para volver a oírlas y F1 para sus resultados y asistencia.": "只读。用方向键浏览条目，按 Enter 再听一次，按 F1 查看结果和出勤详情。",
+    "Totales guardados: {asistencias} días de asistencia, {tareas} tareas, {faltas} faltas y {avisos} avisos.": "已保存总数：出勤 {asistencias} 天、作业 {tareas} 次、缺勤 {faltas} 次、提醒 {avisos} 次。",
+    "Estos son los totales nativos, que pueden incluir años anteriores al diario. No equivalen a calificaciones ni reconstruyen entradas antiguas.": "这些是游戏原有的总数，可能包含日记建立前的年份。它们不是成绩，也不会重建旧条目。",
+    "Lee las clases en el centro o en casa, los deberes, las ausencias y los avisos. Las lecciones nativas no asignan notas numéricas; solo se muestra una evaluación si hubo una pregunta real.": "查看在校或居家课程、作业、缺勤和提醒。原有课程不提供数字分数；只有确实回答过问题时才显示测评。",
+    "Lee las elecciones registradas de escuela, casa, parques, juegos y amistades. La alimentación rutinaria, el descanso y los avances automáticos no llenan el diario.": "查看已记录的学校、家庭、公园、游戏和友谊选择。日常饮食、休息和自动时间推进不会填满日记。",
+    "actividad completada": "活动已完成",
+    "No se guardó un desglose de asistencia para esta entrada.": "此条目未保存出勤明细。"
+  }
+}

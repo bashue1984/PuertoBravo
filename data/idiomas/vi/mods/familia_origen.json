@@ -1,0 +1,28 @@
+{
+  "textos": {
+    "Familia": "Gia đình",
+    "Este contacto familiar ya no está disponible.": "Liên hệ gia đình này không còn khả dụng.",
+    "{nombre}: en paradero desconocido.": "{nombre}: không rõ tung tích.",
+    "{nombre}: ha fallecido.": "{nombre}: đã qua đời.",
+    "ubicación desconocida": "không rõ vị trí",
+    "{nombre}: {edad} años; con vida; {lugar}.": "{nombre}: {edad} tuổi; còn sống; {lugar}.",
+    "Hablas por teléfono con {nombre}. {estado}": "Bạn nói chuyện với {nombre} qua điện thoại. {estado}",
+    "Llama a este mismo familiar y consulta su edad y estado. Un familiar fallecido o desaparecido no contesta.": "Gọi đúng người thân này và xem tuổi cùng tình trạng của họ. Người thân đã mất hoặc mất tích sẽ không trả lời.",
+    "Visitar a {nombre}: marcar su ubicación en el GPS": "Thăm {nombre}: đánh dấu vị trí trên GPS",
+    "Marca el hogar o centro donde vive ahora. Debes viajar hasta allí; no crea otra persona ni cambia sus cuidados.": "Đánh dấu nhà hoặc cơ sở chăm sóc nơi họ đang sống. Bạn phải tự đến đó; thao tác này không tạo người khác hay thay đổi việc chăm sóc.",
+    "Saluda al familiar que está realmente en casa. Conserva su cuerpo, sus pertenencias y sus relaciones familiares.": "Chào người thân thực sự đang ở nhà. Cơ thể, đồ đạc và quan hệ gia đình của họ được giữ nguyên.",
+    "No tienes familiares de origen registrados en esta vivienda.": "Không có thành viên nào trong gia đình gốc của bạn được ghi nhận tại nhà này.",
+    "La vivienda no está en venta. No se crean familiares al visitarla.": "Ngôi nhà này không bán. Việc đến thăm không tạo người thân mới.",
+    "Descripción de esta vivienda familiar.": "Mô tả ngôi nhà gia đình này.",
+    "{nombre}: {edad} años; ánimo {animo}.": "{nombre}: {edad} tuổi; tâm trạng {animo}.",
+    "Casa de tus padres": "Nhà của cha mẹ bạn",
+    "Casa de la tutora de la familia": "Nhà của người giám hộ gia đình",
+    "La casa de tus padres, junto al piso de la abuela. Es una vivienda familiar, no está en venta.": "Nhà của cha mẹ bạn, cạnh căn hộ của bà. Đây là nhà gia đình, không bán.",
+    "La casa de la tutora, junto al piso de la abuela. Conserva su hogar propio y puedes venir de visita.": "Nhà của người giám hộ, cạnh căn hộ của bà. Cô ấy có nhà riêng và bạn có thể đến thăm.",
+    "El nombre es una etiqueta de parentesco": "Tên là nhãn quan hệ gia đình",
+    "Asigna un nombre propio de los datos una sola vez. Conserva los nombres personales ya guardados.": "Chỉ gán tên riêng từ dữ liệu một lần. Giữ nguyên các tên cá nhân đã lưu.",
+    "Vivienda familiar al llegar a la adultez": "Nhà gia đình khi trưởng thành",
+    "Identificador de una vivienda existente. No sustituye cuidados, traslados ni otros domicilios guardados.": "Mã định danh của một ngôi nhà có sẵn. Không thay thế việc chăm sóc, chuyển chỗ hay địa chỉ khác đã lưu.",
+    "Etiquetas antiguas del familiar": "Các nhãn cũ của người thân"
+  }
+}

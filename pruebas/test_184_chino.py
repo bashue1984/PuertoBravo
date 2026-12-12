@@ -284,21 +284,22 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
                      encoding="utf-8").read()
         assert '<h2 class="development-preview">' not in texto
         apartados = texto.split("<h2>")[1:]
-        assert len(apartados) >= 7
+        assert len(apartados) >= 8
         versiones = []
-        for apartado in apartados[:7]:
+        for apartado in apartados[:8]:
             titulo = apartado.split("</h2>", 1)[0]
             version = re.search(r"\d+(?:\.\d+){2,3}", titulo)
             assert version is not None
             versiones.append(version.group(0))
-        assert versiones == [juego.VERSION, "1.8.5.5", "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE]
+        assert versiones == [juego.VERSION, "1.8.5.6", "1.8.5.5", "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE]
         cantidades.append(apartados[0].count("<li>"))
-        assert apartados[1].count("<li>") == 4
-        assert apartados[2].count("<li>") == 5
+        assert apartados[1].count("<li>") == 25
+        assert apartados[2].count("<li>") == 4
         assert apartados[3].count("<li>") == 5
-        assert apartados[4].count("<li>") == 11
-        assert 'href="updater_storage_en.html"' in apartados[4]
-        historial = "<h2>" + texto.split("<h2>", 5)[5]
+        assert apartados[4].count("<li>") == 5
+        assert apartados[5].count("<li>") == 11
+        assert 'href="updater_storage_en.html"' in apartados[5]
+        historial = "<h2>" + texto.split("<h2>", 6)[6]
         import hashlib
         assert hashlib.sha256(historial.encode("utf-8")).hexdigest() == _contrato_comunidad()["historial_novedades_1852"][idioma]
     actual = _contrato_comunidad()["novedades_comunidad_actual"]
@@ -306,7 +307,7 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
     assert cantidades == [actual["cantidad_puntos"]] * 3
     for idioma in ("en", "es", "zh"):
         texto = open(os.path.join(RAIZ, "data", "docs", f"novedades_{idioma}.html"), encoding="utf-8").read()
-        bloque = re.findall(r'<section id="community-1-8-5-6">.*?</section>', texto, re.S)
+        bloque = re.findall(r'<section id="community-' + juego.VERSION.replace(".", "-") + r'">.*?</section>', texto, re.S)
         assert len(bloque) == 1
         assert hashlib.sha256(bloque[0].encode("utf-8")).hexdigest() == actual["bloques_revisados"][idioma]
 
@@ -545,7 +546,7 @@ def test_las_secciones_de_reparto_y_traperia_conservan_estructura_campos_y_enlac
             bloques = re.findall(r'<section id="' + ident + r'">.*?</section>', texto, re.S)
             assert len(bloques) == 1, (idioma, ident)
             bloque = bloques[0]
-            assert juego.VERSION in bloque
+            assert "1.8.5.6" in bloque
             documento = _Documento()
             documento.feed(bloque)
             assert bloque.count("<p>") == (5 if prefijo == "manual" else 2)
@@ -572,3 +573,42 @@ def test_las_secciones_de_reparto_y_traperia_conservan_estructura_campos_y_enlac
     for nombre in ("README.md", "README_en.md"):
         texto = open(os.path.join(RAIZ, nombre), encoding="utf-8").read()
         assert "(data/docs/manual_en.html#community-neighbourhood-services)" in texto
+
+
+def test_las_secciones_de_familia_musica_y_expediente_conservan_paridad():
+    """Cada guía nueva ofrece los mismos controles y ejemplos, con enlaces válidos."""
+    docs = os.path.join(RAIZ, "data", "docs")
+    for ident, parrafos in (("community-family-homes", 3), ("community-personal-music", 3),
+                            ("community-childhood-record", 4)):
+        estructura = None
+        for idioma in ("en", "es", "zh", "pt", "pl", "vi"):
+            ruta = os.path.join(docs, f"manual_{idioma}.html")
+            texto = open(ruta, encoding="utf-8").read()
+            bloques = re.findall(r'<section id="' + ident + r'">.*?</section>', texto, re.S)
+            assert len(bloques) == 1, (idioma, ident)
+            bloque = bloques[0]
+            assert "1.8.5.7" in bloque and bloque.count("<p>") == parrafos
+            documento = _Documento()
+            documento.feed(bloque)
+            assert documento.ids == {ident}
+            if estructura is None:
+                estructura = documento.etiquetas
+            assert documento.etiquetas == estructura, (idioma, ident)
+            if ident == "community-personal-music":
+                for ejemplo in ("data/musica/exploracion/player/exploracion_1.mp3",
+                                "data/musica/exploracion/exploracion_1.mp3",
+                                "data/radio/player/latina.mp3", "data/radio/latina.mp3",
+                                "MUSIC_REFERENCE.txt"):
+                    assert f"<code>{ejemplo}</code>" in bloque
+            if ident == "community-childhood-record":
+                assert "M" in bloque and "Escape" in bloque and "F1" in bloque
+            for href in documento.enlaces:
+                if ":" in href or href.startswith("//"):
+                    continue
+                archivo, _, fragmento = href.partition("#")
+                destino = os.path.join(docs, archivo) if archivo else ruta
+                assert os.path.isfile(destino), (idioma, href)
+                if fragmento:
+                    d = _Documento()
+                    d.feed(open(destino, encoding="utf-8").read())
+                    assert fragmento in d.ids, (idioma, href)

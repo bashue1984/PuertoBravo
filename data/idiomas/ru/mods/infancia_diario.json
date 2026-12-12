@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Expediente de tu infancia": "Личная летопись достижений: ваше детство",
+    "Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro personal de solo lectura, separado de los logros del juego; no concede premios ni adelanta el reloj.": "Просмотреть учёбу, реальные результаты и события детства. Это личная запись только для чтения, отдельная от игровых достижений; она не выдаёт наград и не переводит часы.",
+    "Actividad: {id}": "Занятие: {id}",
+    "práctica tras una respuesta incorrecta": "тренировка после неправильного ответа",
+    "práctica repetida sin otro premio": "повторная тренировка без новой награды",
+    "Resultado no registrado": "Результат не записан",
+    "Evaluación real: respuestas correctas, {n} de {n}.": "Реальная проверка: правильные ответы, {n} из {n}.",
+    "Evaluación real: ninguna respuesta correcta de {n}; cuenta como práctica.": "Реальная проверка: ни одного правильного ответа из {n}; засчитано как тренировка.",
+    "No se registró una calificación.": "Оценка не записана.",
+    "Día {dia}, edad {edad}: {actividad}. {resultado}; {n} veces, {minutos} minutos en total.": "День {dia}, возраст {edad}: {actividad}. {resultado}; {n} раз, всего {minutos} минут.",
+    "Asistencias registradas: {asistencias}; tareas: {tareas}; faltas: {faltas}; avisos: {avisos}.": "Записанные посещения: {asistencias}; задания: {tareas}; пропуски: {faltas}; замечания: {avisos}.",
+    "Última finalización: día {dia}, edad {edad}. Leer esta entrada no repite la actividad.": "Последнее завершение: день {dia}, возраст {edad}. Чтение записи не повторяет занятие.",
+    "No hay entradas registradas para este apartado.": "В этом разделе нет записей.",
+    "Las partidas antiguas pueden conservar totales, pero no notas ni elecciones diarias. No se reconstruyen hechos que no se guardaron.": "Старые сохранения могут содержать общие показатели без оценок и ежедневных решений. Несохранённые события не восстанавливаются.",
+    "Escolaridad y resultados": "Учёба и результаты",
+    "Cuenta de tu infancia": "История вашего детства",
+    "Solo lectura. Flechas para recorrer las entradas, Intro para volver a oírlas y F1 para sus resultados y asistencia.": "Только чтение. Стрелки перебирают записи, Enter читает их снова, а F1 сообщает результаты и посещаемость.",
+    "Totales guardados: {asistencias} días de asistencia, {tareas} tareas, {faltas} faltas y {avisos} avisos.": "Сохранённые итоги: {asistencias} дней посещения, {tareas} заданий, {faltas} пропусков и {avisos} замечаний.",
+    "Estos son los totales nativos, que pueden incluir años anteriores al diario. No equivalen a calificaciones ni reconstruyen entradas antiguas.": "Это исходные общие показатели игры, которые могут включать годы до появления дневника. Они не являются оценками и не восстанавливают старые записи.",
+    "Lee las clases en el centro o en casa, los deberes, las ausencias y los avisos. Las lecciones nativas no asignan notas numéricas; solo se muestra una evaluación si hubo una pregunta real.": "Просмотреть школьные и домашние уроки, домашние задания, пропуски и замечания. Обычные уроки не выставляют числовых оценок; проверка показывается только после реального вопроса.",
+    "Lee las elecciones registradas de escuela, casa, parques, juegos y amistades. La alimentación rutinaria, el descanso y los avances automáticos no llenan el diario.": "Просмотреть записанные решения о школе, доме, парках, играх и дружбе. Обычное питание, отдых и автоматический ход времени не заполняют дневник.",
+    "actividad completada": "занятие завершено",
+    "No se guardó un desglose de asistencia para esta entrada.": "Подробности посещаемости для этой записи не сохранены."
+  }
+}

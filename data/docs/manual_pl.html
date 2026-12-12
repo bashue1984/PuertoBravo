@@ -14,10 +14,32 @@ li { margin-bottom: .3em; }
 </head>
 <body>
 <h1>Puerto Bravo: Ley del Asfalto</h1>
-<p>Podręcznik gry, wersja społecznościowa 1.8.5.6, oparta na oficjalnej wersji 1.8.5. Gra audio z otwartym światem, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku i po polsku, w pełni dostępna: gra się samym słuchem, na klawiaturze albo padzie Xbox lub PlayStation, z czytnikiem ekranu.</p>
+<p>Podręcznik gry, wersja społecznościowa 1.8.5.7, oparta na oficjalnej wersji 1.8.5. Gra audio z otwartym światem, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku i po polsku, w pełni dostępna: gra się samym słuchem, na klawiaturze albo padzie Xbox lub PlayStation, z czytnikiem ekranu.</p>
 <p>Gdy prowadzi kierowca NPC, jego kolizje i niezatrzymanie się do kontroli policyjnej nie zwiększają twojego poziomu poszukiwania tylko dlatego, że jesteś pasażerem. Twoje prawo jazdy nie jest traktowane jak prawo jazdy kierowcy. Nadal odpowiadasz za własne ataki i inne przestępstwa oraz za prowadzenie pojazdu, również z autopilotem GPS.</p>
 <p>Pozostałe przewodniki są w tym samym folderze, <strong>data\docs</strong>: <a href="teclas_pl.html">klawisze i przyciski</a>, <a href="novedades_en.html" hreflang="en">nowości w każdej wersji (po angielsku)</a>, <a href="cambiar_sonidos_pl.html">zmiana dźwięków i muzyki</a> oraz <a href="editor_mods_pl.html">podręcznik edytora modów</a>.</p>
 <p>Ten podręcznik jest podzielony nagłówkami. W NVDA albo JAWS możesz przechodzić między sekcjami klawiszem <kbd>H</kbd>.</p>
+
+<section id="community-family-homes">
+<h2>Wersja społecznościowa 1.8.5.7: imiona, kontakty i domy rodziny</h2>
+<p>Rodzice otrzymują imiona, a osoba sprawująca opiekę otrzymuje imię i nazwisko. Istniejące imiona i nazwiska pozostają bez zmian. W opisie rodziny w dzieciństwie najpierw podawane są twoje pełne imię i nazwisko, wiek oraz nastrój.</p>
+<p>Po osiągnięciu dorosłości ich numery trafiają do telefonu, do listy znajomych, i pozostają dostępne podczas historii więziennej oraz w zapisach gry. Kontakty pokazują aktualny wiek, dom lub placówkę opieki oraz informację o śmierci albo zaginięciu tych samych osób. Rozmowy i wskazówki GPS nie tworzą zastępczych postaci. Poznawanie nowych znajomych nie usuwa tych kontaktów rodzinnych.</p>
+<p>Rodzice mieszkają razem w domu obok mieszkania babci; opiekun ma osobny sąsiedni dom. Opieka w dzieciństwie nadal korzysta z dotychczasowego domu rodzinnego. Po osiągnięciu dorosłości żyjący krewni przeprowadzają się do tych domów, chyba że mają już inne miejsce pobytu lub są przenoszeni. Podejdź do drzwi i naciśnij Enter, aby ich odwiedzić. Ich domy nie są własnością gracza ani bezpłatnymi garażami. Opieka, starzenie się, rzeczy osobiste, śmierć i ograniczenia związane z pokrewieństwem pozostają przypisane do pierwotnych postaci.</p>
+</section>
+
+<section id="community-personal-music">
+<h2>Wersja społecznościowa 1.8.5.7: własne zamienniki muzyki</h2>
+<p>Aby zastąpić istniejący utwór, utwórz folder <code>player</code> bezpośrednio w katalogu tego utworu i użyj tej samej nazwy pliku oraz rozszerzenia. Na przykład <code>data/musica/exploracion/player/exploracion_1.mp3</code> zastępuje <code>data/musica/exploracion/exploracion_1.mp3</code>, a <code>data/radio/player/latina.mp3</code> zastępuje <code>data/radio/latina.mp3</code>. Pozostałe dołączone utwory nadal są odtwarzane. Pliki w <code>player</code> bez odpowiadającego oryginału nie dodają pozycji do list odtwarzania.</p>
+<p>Dotychczasowe opcje aktualizacji muzyki otoczenia i radia nadal dotyczą dołączonych oryginałów. Każda opcja, także zastępowanie, zachowuje zawartość lokalnych folderów <code>player</code>. Pobierane pakiety nie mogą instalować w nich własnych plików. Twoje zamienniki nie trafiają do pakietów wydań społecznościowych.</p>
+<p>Usuń zamiennik lub zmień jego nazwę, aby ponownie słyszeć oryginał. Korzystaj z formatów i nazw obsługiwanych przez grę; opisuje je <code>MUSIC_REFERENCE.txt</code> w każdym głównym katalogu muzyki. Archiwum oryginalnej muzyki nadal służy do aktualizowania dołączonych utworów.</p>
+</section>
+
+<section id="community-childhood-record">
+<h2>Wersja społecznościowa 1.8.5.7: zapis twojego dzieciństwa</h2>
+<p>Otwórz <strong>Rejestr osiągnięć z twojego dzieciństwa</strong> w telefonie dziecka klawiszem M albo w telefonie dorosłej postaci. W grywalnym więzieniu jest też w menu Escape. <strong>Nauka i wyniki</strong> obejmuje lekcje w szkole i w domu, zadania, nieobecności i upomnienia; <strong>Historia twojego dzieciństwa</strong> obejmuje również parki, zabawy i przyjaźnie. Strzałki przeglądają wpisy, Enter odczytuje je ponownie, a F1 podaje szczegóły.</p>
+<p>Ten osobisty zapis jest oddzielny od osiągnięć gry. Odczyt nie daje nagród, nie powtarza aktywności ani nie przesuwa czasu. Lekcje zapisują ukończenie i obecność, lecz nie wystawiają ocen liczbowych: pojawia się <strong>Nie zapisano oceny</strong>. Aktywności z rzeczywistym pytaniem zachowują poprawną lub błędną odpowiedź. Ćwiczenie po niepowodzeniu i powtórne ćwiczenie bez kolejnej nagrody są rozróżniane.</p>
+<p>Zapisywanie zaczyna się od ukończonych wyborów po tej aktualizacji. Takie same wybory tej samej postaci, z tym samym dniem rozpoczęcia i wynikiem, tworzą jeden wpis z liczbą powtórzeń i łącznymi minutami. Rutynowe posiłki, odpoczynek i automatyczne przesuwanie czasu nie zapełniają zapisu. Przerwane aktywności i nieaktualne polecenia menu nie tworzą fikcyjnych ukończonych zdarzeń. Starsze zapisy mogą pokazywać dotychczasowe sumy, ale nie odtwarzają niezapisanych codziennych zdarzeń ani ocen.</p>
+<p>Zapis pozostaje przy tej samej postaci w dorosłości, więzieniu i zapisach gry. Nowa gra lub następca nie otrzymuje dzieciństwa innej postaci jako własnego. Gotówka, środki z wymienionych kuponów nagród i pieniądze w banku są nadal przenoszone do dorosłości i więzienia na dotychczasowych zasadach; zwykłe wydatki nadal obowiązują. Sam zapis nie przyznaje ani nie odbiera pieniędzy.</p>
+</section>
 
 <section id="community-neighbourhood-services">
 <h2>Społeczność 1.8.5.6: dostawy mleka i handel używanymi rzeczami</h2>

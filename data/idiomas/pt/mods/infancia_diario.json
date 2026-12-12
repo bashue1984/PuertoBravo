@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Expediente de tu infancia": "Registro de realizações: sua infância",
+    "Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro personal de solo lectura, separado de los logros del juego; no concede premios ni adelanta el reloj.": "Consulte sua escolaridade, resultados reais e experiências da infância. É um registro pessoal somente de leitura, separado das conquistas do jogo; não concede prêmios nem avança o relógio.",
+    "Actividad: {id}": "Atividade: {id}",
+    "práctica tras una respuesta incorrecta": "prática após uma resposta incorreta",
+    "práctica repetida sin otro premio": "prática repetida sem outro prêmio",
+    "Resultado no registrado": "Resultado não registrado",
+    "Evaluación real: respuestas correctas, {n} de {n}.": "Avaliação real: respostas corretas, {n} de {n}.",
+    "Evaluación real: ninguna respuesta correcta de {n}; cuenta como práctica.": "Avaliação real: nenhuma resposta correta de {n}; conta como prática.",
+    "No se registró una calificación.": "Nenhuma nota foi registrada.",
+    "Día {dia}, edad {edad}: {actividad}. {resultado}; {n} veces, {minutos} minutos en total.": "Dia {dia}, idade {edad}: {actividad}. {resultado}; {n} vezes, {minutos} minutos no total.",
+    "Asistencias registradas: {asistencias}; tareas: {tareas}; faltas: {faltas}; avisos: {avisos}.": "Presenças registradas: {asistencias}; tarefas: {tareas}; faltas: {faltas}; avisos: {avisos}.",
+    "Última finalización: día {dia}, edad {edad}. Leer esta entrada no repite la actividad.": "Última conclusão: dia {dia}, idade {edad}. Ler esta entrada não repete a atividade.",
+    "No hay entradas registradas para este apartado.": "Não há entradas registradas nesta seção.",
+    "Las partidas antiguas pueden conservar totales, pero no notas ni elecciones diarias. No se reconstruyen hechos que no se guardaron.": "Partidas antigas podem manter totais, mas não notas nem escolhas diárias. Fatos que não foram salvos não são reconstruídos.",
+    "Escolaridad y resultados": "Escolaridade e resultados",
+    "Cuenta de tu infancia": "Relato da sua infância",
+    "Solo lectura. Flechas para recorrer las entradas, Intro para volver a oírlas y F1 para sus resultados y asistencia.": "Somente leitura. Use as setas para percorrer as entradas, Enter para ouvi-las novamente e F1 para os resultados e a frequência.",
+    "Totales guardados: {asistencias} días de asistencia, {tareas} tareas, {faltas} faltas y {avisos} avisos.": "Totais salvos: {asistencias} dias de presença, {tareas} tarefas, {faltas} faltas e {avisos} avisos.",
+    "Estos son los totales nativos, que pueden incluir años anteriores al diario. No equivalen a calificaciones ni reconstruyen entradas antiguas.": "Estes são os totais nativos, que podem incluir anos anteriores ao diário. Não são notas e não reconstroem entradas antigas.",
+    "Lee las clases en el centro o en casa, los deberes, las ausencias y los avisos. Las lecciones nativas no asignan notas numéricas; solo se muestra una evaluación si hubo una pregunta real.": "Leia aulas na escola ou em casa, deveres, faltas e avisos. As aulas nativas não atribuem notas numéricas; uma avaliação só aparece quando houve uma pergunta real.",
+    "Lee las elecciones registradas de escuela, casa, parques, juegos y amistades. La alimentación rutinaria, el descanso y los avances automáticos no llenan el diario.": "Leia as escolhas registradas sobre escola, casa, parques, jogos e amizades. Alimentação rotineira, descanso e avanços automáticos não enchem o diário.",
+    "actividad completada": "atividade concluída",
+    "No se guardó un desglose de asistencia para esta entrada.": "Não foi salvo um detalhamento de frequência para esta entrada."
+  }
+}

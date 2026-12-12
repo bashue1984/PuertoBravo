@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Expediente de tu infancia": "Hồ sơ thành tích: thời thơ ấu của bạn",
+    "Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro personal de solo lectura, separado de los logros del juego; no concede premios ni adelanta el reloj.": "Xem việc học, kết quả thực tế và trải nghiệm thời thơ ấu. Đây là hồ sơ cá nhân chỉ đọc, tách biệt với thành tựu của trò chơi; không trao thưởng hay làm thời gian trôi đi.",
+    "Actividad: {id}": "Hoạt động: {id}",
+    "práctica tras una respuesta incorrecta": "luyện tập sau câu trả lời sai",
+    "práctica repetida sin otro premio": "luyện tập lại mà không nhận thêm thưởng",
+    "Resultado no registrado": "Chưa ghi lại kết quả",
+    "Evaluación real: respuestas correctas, {n} de {n}.": "Đánh giá thực tế: số câu trả lời đúng, {n} trong {n}.",
+    "Evaluación real: ninguna respuesta correcta de {n}; cuenta como práctica.": "Đánh giá thực tế: không có câu trả lời đúng trong {n} câu; được tính là luyện tập.",
+    "No se registró una calificación.": "Không có điểm số được ghi lại.",
+    "Día {dia}, edad {edad}: {actividad}. {resultado}; {n} veces, {minutos} minutos en total.": "Ngày {dia}, tuổi {edad}: {actividad}. {resultado}; {n} lần, tổng cộng {minutos} phút.",
+    "Asistencias registradas: {asistencias}; tareas: {tareas}; faltas: {faltas}; avisos: {avisos}.": "Số buổi có mặt đã ghi: {asistencias}; bài tập: {tareas}; vắng mặt: {faltas}; nhắc nhở: {avisos}.",
+    "Última finalización: día {dia}, edad {edad}. Leer esta entrada no repite la actividad.": "Lần hoàn thành gần nhất: ngày {dia}, tuổi {edad}. Đọc mục này không lặp lại hoạt động.",
+    "No hay entradas registradas para este apartado.": "Không có mục nào được ghi trong phần này.",
+    "Las partidas antiguas pueden conservar totales, pero no notas ni elecciones diarias. No se reconstruyen hechos que no se guardaron.": "Bản lưu cũ có thể giữ tổng số nhưng không có điểm hay lựa chọn hằng ngày. Những sự kiện chưa lưu sẽ không được dựng lại.",
+    "Escolaridad y resultados": "Việc học và kết quả",
+    "Cuenta de tu infancia": "Câu chuyện thời thơ ấu",
+    "Solo lectura. Flechas para recorrer las entradas, Intro para volver a oírlas y F1 para sus resultados y asistencia.": "Chỉ đọc. Dùng phím mũi tên để duyệt các mục, Enter để nghe lại và F1 để nghe kết quả cùng thông tin chuyên cần.",
+    "Totales guardados: {asistencias} días de asistencia, {tareas} tareas, {faltas} faltas y {avisos} avisos.": "Tổng số đã lưu: {asistencias} ngày có mặt, {tareas} bài tập, {faltas} lần vắng và {avisos} lần nhắc nhở.",
+    "Estos son los totales nativos, que pueden incluir años anteriores al diario. No equivalen a calificaciones ni reconstruyen entradas antiguas.": "Đây là các tổng số vốn có của trò chơi, có thể bao gồm những năm trước khi có nhật ký. Chúng không phải điểm số và không dựng lại các mục cũ.",
+    "Lee las clases en el centro o en casa, los deberes, las ausencias y los avisos. Las lecciones nativas no asignan notas numéricas; solo se muestra una evaluación si hubo una pregunta real.": "Xem buổi học ở trường hoặc tại nhà, bài tập, vắng mặt và nhắc nhở. Các buổi học vốn có không cho điểm số; chỉ hiện đánh giá khi thực sự có câu hỏi.",
+    "Lee las elecciones registradas de escuela, casa, parques, juegos y amistades. La alimentación rutinaria, el descanso y los avances automáticos no llenan el diario.": "Xem các lựa chọn đã ghi về trường, nhà, công viên, trò chơi và tình bạn. Ăn uống thường lệ, nghỉ ngơi và thời gian tự động trôi không làm đầy nhật ký.",
+    "actividad completada": "hoạt động đã hoàn thành",
+    "No se guardó un desglose de asistencia para esta entrada.": "Chưa lưu chi tiết chuyên cần cho mục này."
+  }
+}

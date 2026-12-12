@@ -1,0 +1,28 @@
+{
+  "textos": {
+    "Familia": "Семья",
+    "Este contacto familiar ya no está disponible.": "Этот семейный контакт больше недоступен.",
+    "{nombre}: en paradero desconocido.": "{nombre}: местонахождение неизвестно.",
+    "{nombre}: ha fallecido.": "{nombre}: нет в живых.",
+    "ubicación desconocida": "местоположение неизвестно",
+    "{nombre}: {edad} años; con vida; {lugar}.": "{nombre}: возраст {edad}; в живых; {lugar}.",
+    "Hablas por teléfono con {nombre}. {estado}": "Вы говорите с {nombre} по телефону. {estado}",
+    "Llama a este mismo familiar y consulta su edad y estado. Un familiar fallecido o desaparecido no contesta.": "Позвонить этому же родственнику и узнать его возраст и состояние. Умерший или пропавший родственник не ответит.",
+    "Visitar a {nombre}: marcar su ubicación en el GPS": "Навестить {nombre}: отметить местоположение в GPS",
+    "Marca el hogar o centro donde vive ahora. Debes viajar hasta allí; no crea otra persona ni cambia sus cuidados.": "Отмечает дом или учреждение, где этот человек живёт сейчас. Вам нужно добраться туда; это не создаёт другого человека и не меняет уход.",
+    "Saluda al familiar que está realmente en casa. Conserva su cuerpo, sus pertenencias y sus relaciones familiares.": "Поприветствовать родственника, который действительно находится дома. Его тело, вещи и семейные отношения сохраняются.",
+    "No tienes familiares de origen registrados en esta vivienda.": "В этом доме не зарегистрированы члены вашей родной семьи.",
+    "La vivienda no está en venta. No se crean familiares al visitarla.": "Этот дом не продаётся. Посещение не создаёт родственников.",
+    "Descripción de esta vivienda familiar.": "Описание этого семейного дома.",
+    "{nombre}: {edad} años; ánimo {animo}.": "{nombre}: возраст {edad}; настроение {animo}.",
+    "Casa de tus padres": "Дом ваших родителей",
+    "Casa de la tutora de la familia": "Дом семейной опекунши",
+    "La casa de tus padres, junto al piso de la abuela. Es una vivienda familiar, no está en venta.": "Дом ваших родителей рядом с квартирой бабушки. Это семейный дом, он не продаётся.",
+    "La casa de la tutora, junto al piso de la abuela. Conserva su hogar propio y puedes venir de visita.": "Дом опекунши рядом с квартирой бабушки. У неё сохраняется собственный дом, куда можно прийти в гости.",
+    "El nombre es una etiqueta de parentesco": "Имя является обозначением родства",
+    "Asigna un nombre propio de los datos una sola vez. Conserva los nombres personales ya guardados.": "Один раз назначает личное имя из данных. Сохраняет уже записанные личные имена.",
+    "Vivienda familiar al llegar a la adultez": "Семейный дом после совершеннолетия",
+    "Identificador de una vivienda existente. No sustituye cuidados, traslados ni otros domicilios guardados.": "Идентификатор существующего дома. Не заменяет сохранённые сведения об уходе, переводах или других адресах.",
+    "Etiquetas antiguas del familiar": "Прежние обозначения родственника"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "textos": {
+    "Familia": "Família",
+    "Este contacto familiar ya no está disponible.": "Este contato da família não está mais disponível.",
+    "{nombre}: en paradero desconocido.": "{nombre}: paradeiro desconhecido.",
+    "{nombre}: ha fallecido.": "{nombre}: faleceu.",
+    "ubicación desconocida": "localização desconhecida",
+    "{nombre}: {edad} años; con vida; {lugar}.": "{nombre}: {edad} anos; com vida; {lugar}.",
+    "Hablas por teléfono con {nombre}. {estado}": "Você fala com {nombre} pelo telefone. {estado}",
+    "Llama a este mismo familiar y consulta su edad y estado. Un familiar fallecido o desaparecido no contesta.": "Ligue para esse mesmo familiar e consulte sua idade e estado. Um familiar falecido ou desaparecido não atende.",
+    "Visitar a {nombre}: marcar su ubicación en el GPS": "Visitar {nombre}: marcar a localização no GPS",
+    "Marca el hogar o centro donde vive ahora. Debes viajar hasta allí; no crea otra persona ni cambia sus cuidados.": "Marca a casa ou instituição onde essa pessoa mora agora. Você precisa ir até lá; isso não cria outra pessoa nem altera seus cuidados.",
+    "Saluda al familiar que está realmente en casa. Conserva su cuerpo, sus pertenencias y sus relaciones familiares.": "Cumprimente o familiar que realmente está em casa. Seu corpo, pertences e relações familiares são preservados.",
+    "No tienes familiares de origen registrados en esta vivienda.": "Você não tem familiares de origem registrados nesta casa.",
+    "La vivienda no está en venta. No se crean familiares al visitarla.": "A casa não está à venda. A visita não cria familiares.",
+    "Descripción de esta vivienda familiar.": "Descrição desta casa da família.",
+    "{nombre}: {edad} años; ánimo {animo}.": "{nombre}: {edad} anos; humor {animo}.",
+    "Casa de tus padres": "Casa dos seus pais",
+    "Casa de la tutora de la familia": "Casa da cuidadora da família",
+    "La casa de tus padres, junto al piso de la abuela. Es una vivienda familiar, no está en venta.": "A casa dos seus pais, ao lado do apartamento da avó. É uma casa de família e não está à venda.",
+    "La casa de la tutora, junto al piso de la abuela. Conserva su hogar propio y puedes venir de visita.": "A casa da cuidadora, ao lado do apartamento da avó. Ela mantém sua própria casa, que você pode visitar.",
+    "El nombre es una etiqueta de parentesco": "O nome é uma designação de parentesco",
+    "Asigna un nombre propio de los datos una sola vez. Conserva los nombres personales ya guardados.": "Atribui um nome pessoal dos dados uma única vez. Mantém os nomes pessoais já salvos.",
+    "Vivienda familiar al llegar a la adultez": "Casa da família na idade adulta",
+    "Identificador de una vivienda existente. No sustituye cuidados, traslados ni otros domicilios guardados.": "Identificador de uma casa existente. Não substitui cuidados, transferências nem outros endereços salvos.",
+    "Etiquetas antiguas del familiar": "Designações anteriores do familiar"
+  }
+}

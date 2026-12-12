@@ -14,17 +14,34 @@ li { margin-bottom: .3em; }
 </head>
 <body>
 <h1>Puerto Bravo: Law of the Asphalt</h1>
-<p>Game manual, community version 1.8.5.6, based on official 1.8.5. An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian and Polish, and fully accessible: you play it by ear alone, with the keyboard or with an Xbox or PlayStation controller, and with your screen reader.</p>
+<p>Game manual, community version 1.8.5.7, based on official 1.8.5. An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian and Polish, and fully accessible: you play it by ear alone, with the keyboard or with an Xbox or PlayStation controller, and with your screen reader.</p>
 <p>When an NPC chauffeur is driving, their collisions and failure to stop at a police checkpoint do not raise your wanted level just because you are a passenger. Your driving licence is not used as the chauffeur's licence. You remain responsible for your own attacks and other offences, and for driving with or without the GPS autopilot.</p>
 <p>The other guides are in the same folder, <strong>data\docs</strong>: <a href="teclas_en.html">keys and buttons</a>, <a href="novedades_en.html">what's new in each version</a>, <a href="cambiar_sonidos_en.html">changing the sounds and the music</a> and <a href="editor_mods_en.html">mod editor manual</a>.</p>
 <p>This manual is organized by headings. With NVDA or JAWS you can jump from section to section with the <kbd>H</kbd> key.</p>
 
-<section id="community-repairs-1-8-5-6">
-<section id="family-homes-next"><h2>Next community update: family names, contacts and homes</h2>
+<section id="community-family-homes">
+<h2>Community 1.8.5.7: family names, contacts and homes</h2>
 <p>Your parents receive first names and your family caregiver receives a first and last name. Existing personal names remain unchanged. Your own full name, age and mood come first in the childhood family status.</p>
 <p>At adulthood, their numbers are saved under Phone → Your acquaintances and remain through the prison story and saved games. Family entries show the same relatives' current ages, homes or care placements and death or missing status. Calls and GPS directions never create substitute people. These contacts remain when you meet more acquaintances.</p>
-<p>Your parents share a home beside Grandma's flat; your caregiver has a separate neighbouring home. Childhood care still uses the existing household. At adulthood, living relatives move to these homes unless they already have another placement or a transfer. Travel to a door and press Enter to visit. Their homes are not player property or free garages. Care, aging, belongings, deaths and family relationship restrictions remain attached to the original identities.</p></section>
+<p>Your parents share a home beside Grandma's flat; your caregiver has a separate neighbouring home. Childhood care still uses the existing household. At adulthood, living relatives move to these homes unless they already have another placement or a transfer. Travel to a door and press Enter to visit. Their homes are not player property or free garages. Care, aging, belongings, deaths and family relationship restrictions remain attached to the original identities.</p>
+</section>
 
+<section id="community-personal-music">
+<h2>Community 1.8.5.7: your replacement music</h2>
+<p>To replace one existing track, create a <code>player</code> folder directly inside that track's directory and use the same filename and extension. For example, <code>data/musica/exploracion/player/exploracion_1.mp3</code> replaces <code>data/musica/exploracion/exploracion_1.mp3</code>; <code>data/radio/player/latina.mp3</code> replaces <code>data/radio/latina.mp3</code>. Other bundled tracks continue to play. Unmatched files in <code>player</code> do not add playlist entries.</p>
+<p>The existing ambient-music and radio update choices still govern bundled originals. Every update choice, including replacement, preserves the contents of local <code>player</code> folders. Incoming packages cannot install their own files there. Your replacement tracks are not included in community release packages.</p>
+<p>Remove or rename a replacement to hear the original again. Use the game's existing supported formats and naming rules; the musica and radio folders' <code>MUSIC_REFERENCE.txt</code> explains them. The original music archive remains available for updating bundled tracks.</p>
+</section>
+
+<section id="community-childhood-record">
+<h2>Community 1.8.5.7: your childhood record</h2>
+<p>Open <strong>Record of achievement: your childhood</strong> from the childhood phone with M or from the adult phone. In the playable prison, it is also in the Escape menu. <strong>Schooling and results</strong> covers lessons at school or at home, homework, absences and warnings; <strong>Account of your childhood</strong> also covers parks, games and friendships. Use the arrows to browse, Enter to hear an entry again and F1 for its details.</p>
+<p>This personal record is separate from the game's achievements. Reading it does not award anything, repeat an activity or advance time. School lessons record completion and attendance, but do not give numeric grades: they say <strong>No grade was recorded</strong>. Activities that really ask a question retain the actual correct or incorrect answer. Unsuccessful practice and repeated practice without another prize remain distinct.</p>
+<p>Recording begins with completed choices after this update. Identical choices for the same character, starting day and outcome share an entry with a count and total minutes. Automatic feeding, rest and time advances do not fill the record. Interrupted activities and stale callbacks do not invent completed events. Older saves may show existing totals, but missing daily events and grades are not reconstructed.</p>
+<p>The record remains with the same character through adulthood, prison and saved games. A new game or successor does not acquire another character's childhood as their own. Pocket money, redeemed prize vouchers and bank funds keep their existing carryover into adulthood and prison; normal spending still applies. The record itself neither grants nor removes money.</p>
+</section>
+
+<section id="community-repairs-1-8-5-6">
 <h2>Community 1.8.5.6: controls, childhood and world-system repairs</h2>
 <p>Childhood puts Phone (M) first. M opens its settings and cheat preferences even when cheats are disabled. End turn advances the remaining time to the next 365-day calendar year with family meals and rest. It respects aging speed, stops at 18 or death, and can be paused, saved and resumed. Groundhog Day prevents it from advancing. When an activity is closed or school is unavailable, an explicit wait choice advances to its next eligible opening within the current year, with family care. It does not play or reward the activity; select and complete it afterward. If no valid opening remains before the year ends or adulthood, no wait is scheduled.</p>
 <p>Every childhood activity has its own completion record and reward for the current calendar year. Completing one never consumes another activity's reward. Incorrect answers leave it pending; repeats after success remain playable as practice. The next year renews eligibility, while save/reload and Groundhog Day preserve completion. School attendance counts at most once per weekday without blocking other lessons. Age limits, opening hours and household rules still apply; care remains available every time.</p>
