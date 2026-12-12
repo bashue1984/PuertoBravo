@@ -1,7 +1,7 @@
 """Fill missing existing protagonist lines without delaying their native dialog."""
 import os
 
-from . import sonidos_personaje as S, voces, voces_dialogo, vozgen
+from . import sonidos_personaje as S, voces, voces_dialogo, voces_revision, vozgen
 
 
 def _firma(p):
@@ -30,7 +30,7 @@ class Frase:
 
 
 def completar(p, mision, paso, lineas, grabadas):
-    """Only missing player lines; bundled and legacy recordings remain first."""
+    """Completa al protagonista y las frases revisadas del reparto; conserva los audios válidos."""
     salida = list(grabadas)
     app, j = p.app, p.j
     if (getattr(app, 'partida', None) is not p or not p.cfg['voces_grabadas']
@@ -41,9 +41,7 @@ def completar(p, mision, paso, lineas, grabadas):
     if cod is None:
         return salida
     pj = vozgen.Personaje.de_jugador(j)
-    voz = voces_dialogo._voz(p, vozgen.PROTA, vozgen.reparto())
-    if not voz:
-        return salida  # No guessed cast for an unavailable character/language.
+    reparto = vozgen.reparto()
 
     def permitido():
         return (getattr(app, 'partida', None) is p and p.j is j
@@ -61,7 +59,11 @@ def completar(p, mision, paso, lineas, grabadas):
         if salida[n] is not None:
             continue
         quien, texto = (linea.get('quien'), linea.get('texto')) if isinstance(linea, dict) else linea[:2]
-        if not voces.depende(quien, texto)[2]:
+        protagonista = voces.depende(quien, texto)[2]
+        if not protagonista and not voces_revision.revisada(mision, paso, n):
+            continue
+        voz = voces_dialogo._voz(p, vozgen.PROTA if protagonista else quien, reparto)
+        if not voz:
             continue
         dicho = pj.texto(vozgen.texto_en_idioma(texto))
         legado = (os.path.join(pj.carpeta(), voces.nombre(mision, paso, n) + '.ogg'),

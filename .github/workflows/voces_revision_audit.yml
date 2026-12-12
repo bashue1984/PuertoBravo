@@ -1,0 +1,57 @@
+name: Voces revisadas y caché nativa
+on:
+  push:
+    branches: [work/revised-voices-1861-20261212]
+permissions:
+  contents: read
+jobs:
+  voces:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Dependencias
+        run: python -m pip install -r requirements-dev.txt
+      - name: Arquitectura y sintaxis
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Doblaje, caché y colas nativas
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py -n 4 pruebas/test_voces_revision.py pruebas/test_voces_protagonista.py pruebas/test_sonidos_personaje.py pruebas/test_voces.py pruebas/test_171_voces.py pruebas/test_181_voces_cementerio.py pruebas/test_voces_personaje.py pruebas/test_cheats_voces_dialogo.py pruebas/test_vozgen_ciclo.py -- -k "not motor_real and not el_generador_de_verdad" 2>&1 | Tee-Object voces.log
+          exit $LASTEXITCODE
+      - name: Controles rotos
+        shell: pwsh
+        run: |
+          foreach ($caso in @("bytes", "marca", "reparto")) {
+            python herramientas/comprobar_revision_voces_rota.py $caso
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Conservar evidencia
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voces-revisadas-${{ github.sha }}
+          path: voces.log
+          retention-days: 3
