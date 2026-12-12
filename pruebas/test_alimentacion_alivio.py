@@ -288,12 +288,16 @@ def test_consumo_conserva_intoxicacion_nativa_del_ultimo_dia(robot, monkeypatch)
     p = base(robot)
     p.cfg["enfermedades"] = "normales"
     nativo = p.sis.salud.al_comer
+    tras_enfermar = []
     def ultimo_dia(info, justo=False):
-        return nativo(info, justo=justo, azar=_Azar(0.))
+        r = nativo(info, justo=justo, azar=_Azar(0.))
+        tras_enfermar.append(p.mv()["estres"])
+        return r
     monkeypatch.setattr(p.sis.salud, "al_comer", ultimo_dia)
     lote = p._lote_de(p.producto("pan"), 1)
     lote["cad"] = p.dia
     assert p.comer_lote([lote], lote)
     assert p.sis.salud.st().enferma["id"] == "intoxicacion"
     assert p.j.stats["enfermedades"] == 1
-    assert p.mv()["estres"] == pytest.approx(85 - alivio())
+    assert tras_enfermar[0] > 85  # la enfermedad conserva también su estrés nativo
+    assert p.mv()["estres"] == pytest.approx(tras_enfermar[0] - alivio())
