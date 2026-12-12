@@ -37,22 +37,25 @@ jobs:
         run: python -m pytest pruebas/test_importacion_estres.py -q
       - name: Native stress, succession and prison chronology
         run: python herramientas/probar_rapido.py pruebas/test_estres_personas.py pruebas/test_sucesion_estres.py pruebas/test_prision_prologo.py -n 4
-      - name: Confirm premature dependency loading is detected
+      - name: Confirm delayed shared settings are detected
         shell: python
         run: |
           from pathlib import Path
           import subprocess
           import sys
-          path = Path("juego/estres_personas.py")
+          path = Path("juego/trucos.py")
           saved = path.read_text(encoding="utf-8")
-          marker = "from .ajustes import Ajustes"
-          assert saved.count(marker) == 1
+          leaf = Path("juego/trucos_ajustes.py").read_text(encoding="utf-8")
+          block = leaf[leaf.index('AJ = Ajustes("ajustes_trucos"'):].strip()
+          marker = "# El código que hay en el juego para cada truco:"
+          assert saved.count("from .trucos_ajustes import AJ") == 1 and saved.count(marker) == 1
           try:
-              path.write_text(saved.replace(marker, "from . import ciclo_vida\n" + marker), encoding="utf-8")
+              broken = saved.replace("from .trucos_ajustes import AJ", "from .ajustes import Ajustes")
+              path.write_text(broken.replace(marker, block + "\n\n" + marker), encoding="utf-8")
               result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_importacion_estres.py", "-k", "mando", "-q"],
                   text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
               print(result.stdout)
               assert result.returncode == 1 and "AssertionError" in result.stdout and "partially initialized module" in result.stdout
           finally:
               path.write_text(saved, encoding="utf-8")
-          print("The premature body dependency fails the native cold-controller regression.")
+          print("Initializing shared settings after world imports fails the native cold-controller regression.")

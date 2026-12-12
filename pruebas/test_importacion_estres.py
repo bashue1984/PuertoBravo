@@ -16,7 +16,10 @@ def test_importacion_en_frio_de_controles_y_estres(primero):
                    SDL_AUDIODRIVER="dummy", PYGAME_HIDE_SUPPORT_PROMPT="1")
     codigo = (
         "from juego import " + primero + "\n"
-        "from juego import mando, estres_personas, ciclo_vida\n"
+        "from juego import mando, estres_personas, ciclo_vida, trucos, trucos_ajustes, trucos_armas, trucos_robo\n"
+        "from juego.ajustes import _TODOS\n"
+        "assert trucos.AJ is trucos_ajustes.AJ is trucos_armas.AJ is trucos_robo.AJ\n"
+        "assert sum(a.seccion == 'ajustes_trucos' for a in _TODOS) == 1\n"
         "assert callable(estres_personas.delito)\n"
         "assert callable(ciclo_vida.cuerpo)\n"
         "print('IMPORTACIONES_COMPLETAS')\n"
