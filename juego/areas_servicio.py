@@ -3,6 +3,7 @@ import copy
 import math
 
 from . import ciclo_vida as C, espiritu_estado as E, navegacion_interiores as N, pensiones, cruces
+from .areas_catalogo import filas, area, negocio, es_oficio  # reexportación para los mostradores
 from .formato import euros
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -11,24 +12,6 @@ from .menus import Menu, Opcion
 def numero(n):
     return (isinstance(n, (int, float)) and not isinstance(n, bool)
             and (isinstance(n, int) or math.isfinite(n)) and n >= 0)
-
-
-def filas(p):
-    d = p.datos.get("areas_servicio", [])
-    return [a for a in d if isinstance(a, dict) and isinstance(a.get("negocio"), str)
-            and isinstance(a.get("instalaciones"), list)] if isinstance(d, list) else []
-
-
-def area(p, l):
-    if l is None:
-        return None
-    encontrados = [a for a in filas(p) if l.id == a["negocio"] or l.id in a["instalaciones"]]
-    return encontrados[0] if len(encontrados) == 1 else None
-
-
-def negocio(p, l):
-    a = area(p, l)
-    return p.lug(a["negocio"]) if a else None
 
 
 def ingreso(p, l, cantidad):
@@ -62,10 +45,6 @@ def informacion(p, l):
         return []
     texto = tr("Esta instalación pertenece al área completa de {nombre}. Compra y recoge la caja en su mostrador principal; comida, tienda, combustible y alojamiento comparten los ingresos realmente pagados.").format(nombre=n.nombre)
     return [Opcion(tr("Negocio del área de servicio"), lambda: p.app.decir(texto, True), ayuda=texto)]
-
-
-def es_oficio(p, o):
-    return any(o.get("id") in a.get("oficios", []) for a in filas(p))
 
 
 class JornadaArea:
