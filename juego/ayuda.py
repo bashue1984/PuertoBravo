@@ -46,13 +46,8 @@ TECLAS = {
         (tr("Inicio"), tr("cómo va el enemigo fijado: entero, tocado, malherido, a punto de caer o huyendo, y a cuántos metros está")),
         (tr("Números del 1 al 9"), tr("eligen arma. La coma pasa a la siguiente y Mayúsculas coma a la anterior")),
         ("0", tr("guarda el arma que llevas en la mano y te quedas con los puños, sin perderla: así nadie te pregunta por ella al hablar. Otra pulsación la vuelve a sacar")),
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         ("I", tr("abre el inventario: Armas para elegir qué empuñar, Tienda de campaña y las demás categorías de objetos")),
-        ("P", tr("a pie, gritar o dar el alto. En el mar o con una pesca activa, lanza o recoge la caña; cuando oigas que pican, pulsa Espacio. En vehículos de emergencias, enciende la sirena")),
-=======
-        ("I", tr("abre la lista de tus armas para elegir una")),
-        ("P", tr("en el mar, lanza la caña para pescar; cuando oigas que pican, pulsa Espacio. En vehículos de emergencias, y en tu coche durante un encargo especial de la reserva, enciende la sirena")),
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+        ("P", tr("a pie, gritar o dar el alto. En el mar o con una pesca activa, lanza o recoge la caña; cuando oigas que pican, pulsa Espacio. En vehículos de emergencias, y en tu coche durante un encargo especial de la reserva, enciende la sirena")),
         ("Z", tr("usa un botiquín. Con tu salud al máximo, cura a uno de los tuyos que tengas al lado")),
         (tr("Mayúsculas H"), tr("rendirte: con la policía buscándote y un agente cerca, levantas las manos. Los agentes dejan de disparar y vienen a detenerte; no te muevas ni ataques. "
                          "Cuanto más nivel de búsqueda, más multa y más horas de calabozo, y con el nivel más alto pierdes todas las armas. Otra pulsación baja las manos")),

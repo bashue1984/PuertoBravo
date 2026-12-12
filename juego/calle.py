@@ -242,13 +242,10 @@ class Calle:
         px, py = self.pos()
         if self.j.estrellas > 0 and p.dist(px, py) < de:
             return False
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         if equipo_especial.incapacitado(self,p) or not equipo_especial.vision(self,p,e) or equipo_especial.turno_npc(self,p,dt,e):
             return True
-=======
         if noqueo.indefenso(e):                                  # KO, reducido, rendido o cegado: se lo llevan, sin dispararle
             return self.sis.noqueo.agente_detiene(p, e, dt)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         a = self.armas_d.get(p.arma or "pistola", self.armas_d["punos"])
         cuerpo = a["tipo"] == "cuerpo"
         alcance = 1.8 if cuerpo else min(a["alcance"], 28.0)

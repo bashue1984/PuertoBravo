@@ -240,12 +240,7 @@ class Defensa:
             self.gasear(p, a)
             self.agente_al_aturdir(p)                        # de servicio, el sospechoso rociado o aturdido se rinde (agente.py)
         else:
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-            self.decir(AJ.frase("frases_falla", nombre=p.nombre))
-=======
             self.decir(frase(a, "frases_falla", nombre=p.nombre))
-        self._gas_ley(p, legitimo)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         rebote = None
         if a.get("sin_rebote"):                                  # la aturdidora no tiene nube que te vuelva
             pass
@@ -316,12 +311,8 @@ class Defensa:
         self.son(a.get("sonido_da") or "escozor", xy=(p.x, p.y), ref=5, maxd=40, vol=0.8, tono=p.tono)
         if ya:
             return
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         RD.no_letal(self, p, antes=antes, jugador=True, hostil=hostil)
-        texto = AJ.frase("frases_rocia", nombre=p.nombre)
-=======
         texto = frase(a, "frases_rocia", nombre=p.nombre)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         if ebrio:
             texto += " " + AJ.frase("frases_ebrio")
         arma = p.arma if p.arma and p.arma != "punos" and p.arma in self.armas_d else None

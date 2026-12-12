@@ -138,7 +138,6 @@ def nombre_de(f):
 
 
 # ===================================================================== el sitio y el ambiente
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 def contexto_actual(p):
     """Bind a choice to this actor, room/map, carrier and actual position."""
     escena = getattr(p, "_combate_interior", None)
@@ -209,11 +208,6 @@ def sitio_actual(p):
     return "actual", lugar.nombre if lugar else p.mundo.describir(*p.pos()), 0
 
 
-def sitio_noche(p):
-    """Dónde pasáis la noche, de verdad: (sitio, cómo se dice, lo que cuesta). En tu barco, si vas en él; en el hotel o en tu
-    casa si estás en la puerta; de noche, en la playa si estás en ella. Si no, como siempre: en una casa tuya de esta
-    localidad o, si no tienes, en un hotel que se paga."""
-=======
 def _de_tu_pareja(p, l, pid):
     """¿Es la casa que compartes con tu pareja, y la noche es con otra persona? (foro 1075)"""
     j = p.j
@@ -233,7 +227,6 @@ def sitio_noche_detalle(p, pid=None):
     """Dónde pasáis la noche, de verdad: {"sitio", "donde", "coste", "lugar", "aqui"}. «aqui» dice si estáis ya en la puerta (o en
     tu barco, o en la playa); si no, «lugar» es adonde tenéis que ir juntos: el juego no os lleva de un salto (1.8.6, foro 1075).
     Con otra persona que no es quien vive contigo, la casa que compartís no vale, salvo con la opción de arriesgarse."""
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
     j = p.j
     hotel = p.precio("hotel_cita", 70)
     v = j.veh

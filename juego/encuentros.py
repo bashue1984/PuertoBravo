@@ -29,7 +29,6 @@ import random
 
 from .ajustes import Ajustes
 from .menus import Dialogo, Menu, Opcion
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 from . import estadio
 from . import familia_cuidados
 from . import recogida
@@ -41,9 +40,7 @@ from . import vestuario
 from . import foro_183c
 from . import sistemas
 from . import menus_extra
-=======
 from .suenos import negocio_propio
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
 
@@ -337,13 +334,8 @@ def horario_persona(p, pers):
 
 
 def presente(p, pers):
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
     """¿Está ahora en su sitio? Con los horarios apagados, siempre, como antes."""
-    if not familia_cuidados.social_vivo(p, pers["id"]):
-=======
-    """¿Está ahora en su sitio? Con los horarios apagados, siempre, como antes. Secuestrada, nunca."""
-    if retenida(p, pers):
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+    if retenida(p, pers) or not familia_cuidados.social_vivo(p, pers["id"]):
         return False
     if modo(p) == "apagado":
         return True
@@ -375,20 +367,11 @@ def donde_txt(p, pers):
     return suele + tr(" Ahora no está allí: anda a lo suyo. Puedes llamarle o proponerle quedar.")
 
 
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 def cara_a_cara(p, pers, *, estricto=False):
     """¿Estáis juntos ahora mismo? En su sitio y a su hora, en vuestra casa si vivís juntos y está, mientras va contigo, o en vuestra cita."""
-    if not familia_cuidados.social_vivo(p, pers["id"]):
+    if retenida(p, pers) or not familia_cuidados.social_vivo(p, pers["id"]):
         return False
     if not estricto and not en_persona_activo(p):
-=======
-def cara_a_cara(p, pers):
-    """¿Estáis juntos ahora mismo? En su sitio y a su hora, en vuestra casa si vivís juntos y está, mientras va contigo, o en vuestra cita.
-    Sin la opción de hacer las cosas en persona, siempre sí: todo se puede hacer desde el móvil."""
-    if retenida(p, pers):
-        return False                                             # ni en persona ni por el móvil
-    if not en_persona_activo(p):
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         return True
     return juntos(p, pers)
 

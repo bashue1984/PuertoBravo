@@ -549,11 +549,7 @@ def opciones(lista_p, si_no, D, depende=None):
                    "No abre ninguna puerta, y la comisaría tampoco: en su puerta te calan en el acto. De lejos, la gente de la calle te toma por agente: se aparta "
                    "a tu paso y, si ve algo, a veces no te denuncia. Pero si un agente de verdad o un coche patrulla se te acerca, suena una sospecha que sube de tono; "
                    "si no te alejas, te cala: es un delito, suplantar a un agente, te buscan y te quitan el disfraz. Con normal, que es lo de serie, como se ha dicho; "
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                    "con suave, la sospecha sube más despacio; con atentos, más deprisa; con no, no hay disfraz. Necesita los disfraces y uniformes encendidos. " ) + SERVIDOR),
-=======
-                   "con suave, la sospecha sube más despacio; con atentos, más deprisa; con no, no hay disfraz. Necesita los disfraces y uniformes encendidos. ") + SERVIDOR,
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                 depende=CON_DISFRACES),
         lista_p("placa_policia", tr("Placa de un agente muerto"),
                 {"normal": tr("normal"), "creible": tr("creíble, la gente duda poco"), "dudosa": tr("dudosa, la gente duda a menudo"), "no": tr("no")},
@@ -562,21 +558,13 @@ def opciones(lista_p, si_no, D, depende=None):
                    "requisar el vehículo, pedir que te dejen pasar o sacarle información. A veces duda, y alguno llama a la policía. Un agente de verdad te reconoce siempre. "
                    "Pasado un rato, o antes si alguien se fija al usarla, se descubre que su dueño o su dueña está muerto, y empieza una búsqueda especial (la opción de debajo). "
                    "Arriba del móvil la puedes tirar; si te detienen, se la quedan. Con normal, que es lo de serie, la gente duda a veces; con creíble, poco; con dudosa, a menudo; "
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                    "con no, no hay placas. " ) + SERVIDOR), depende=depende),
-=======
-                   "con no, no hay placas. ") + SERVIDOR, depende=depende),
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         lista_p("placa_busqueda", tr("Búsqueda especial por la placa robada"),
                 {"normal": tr("normal"), "suave": tr("suave"), "dura": tr("dura")},
                 (tr("Cuando se descubre que llevas la placa de un agente muerto, la policía va a por ti en serio: el nivel de búsqueda no baja de un mínimo y no te dejas despistar "
                    "hasta que tires la placa o pase su tiempo. Con normal, que es lo de serie, nivel {n} durante {mn} minutos del juego, con unidades de intervención y controles; "
                    "con suave, nivel {s} durante {ms} minutos y sin unidades ni controles; con dura, nivel {d} durante {md} minutos, con unidades más a menudo. "
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                    "Las cifras se cambian en el editor de mods. " ) + SERVIDOR).format(
-=======
-                   "Las cifras se cambian en el editor de mods. ") + SERVIDOR).format(
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                     n=AJ.entero("caza_nivel_normal"), mn=AJ.entero("caza_minutos_normal"), s=AJ.entero("caza_nivel_suave"), ms=AJ.entero("caza_minutos_suave"),
                     d=AJ.entero("caza_nivel_dura"), md=AJ.entero("caza_minutos_dura")), depende=CON_PLACA),
     ]

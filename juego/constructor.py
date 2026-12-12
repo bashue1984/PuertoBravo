@@ -2021,11 +2021,7 @@ def opciones(lista_p, si_no, D):
                    "de noche de otra obra. Sin permiso es más barato, pero el inspector puede multarte, precintarla y mandar derribarla. Al terminar, el edificio es "
                    "tuyo y está en el mapa: vives en él, alquilas sus pisos, abres tu negocio o lo usas para tu banda; tiene facturas, averías, incendios y seguro; "
                    "se reforma, se amplía y se vende. Con normal, que es lo de serie, las averías, los robos en la obra, los incendios y los impagos según los datos; "
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                    "con sencillo, la mitad; con exigente, la mitad más; con no, no hay nada de esto y lo que ya construiste sigue siendo tuyo. ") + servidor)),
-=======
-                   "con sencillo, la mitad; con exigente, la mitad más; con no, no hay nada de esto y lo que ya construiste sigue siendo tuyo. ") + servidor),
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         lista_p("constructor_inspecciones", tr("Inspecciones de obra"),
                 {"normal": tr("normales"), "pocas": tr("pocas"), "muchas": tr("muchas"), "nunca": tr("nunca")},
                 tr("Cuánto viene el inspector municipal a las obras sin permiso y a los edificios hechos sin él: multa y precinto, plazo para legalizar y orden de "

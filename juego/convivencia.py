@@ -195,12 +195,8 @@ class Convivencia:
             return False
         if getattr(self, "fp_fuera", None) and self.fp_fuera():   # se fue fuera unos días (familia_peligro.py)
             return False
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-=======
         if self.fp_retenido("pareja", pers["id"]):               # se la han llevado: sigue secuestrada (familia_peligro.py)
             return False
-        from . import encuentros
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         q = encuentros.quedada_en_curso(self, pers["id"])
         if q is not None:
             return q.get("lugar") == self.j.convive_casa

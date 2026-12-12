@@ -22,14 +22,10 @@ import random
 
 from .ajustes import Ajustes
 from .menus import Menu, Opcion, SALIDAS
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-from .suenos import regalado_a
+from .suenos import limpiar_regalados, regalado_a
 from . import dependiente
 from . import talleres
 from . import gente
-=======
-from .suenos import limpiar_regalados, regalado_a
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 AJ = Ajustes("tomar_locales", {
     "tributo_pct": 35, "encargado_pct": 22, "empleado_pct": 10, "empleado_rinde": 15, "empleados_max": 3,
