@@ -28,6 +28,8 @@ Player immortality now prevents player death from combat, explosions, gas, fire,
 
 Lock completed stats and skills is a separate default-off switch. Beneficial stats at 100 or above and skills at level 10 retain this body's highest saved values. The cheat menu marks minimums and shows raw skill experience. Values may keep increasing; from skill level 10, Right adds 600 experience while levels and effects stay capped at 10. Turning protection off or losing permission allows decreases immediately; re-enabling restores this same body's saved minimums. It does not protect NPCs or lock needs, stress or wanted levels.
 
+Ordinary testament succession keeps the deceased person's childhood record and protected minimums attached to that person. The heir receives their own body and follows normal inheritance rules. Reusing a partner's identity removes duplicate NPC representations.
+
 ## Packages and updating
 
 The Windows update ZIP is for an existing community installation. The portable ZIP is for a separate fresh folder; run PuertoBravo.exe after extracting it. The source ZIP is for rebuilding, not a ready-to-play game.
