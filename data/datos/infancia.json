@@ -15,8 +15,8 @@
       "texto_en": "Your family shares a meal with you and makes sure you are comfortable.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "descanso",
@@ -33,8 +33,8 @@
       "texto_en": "You rest at home while your family looks after you.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "juego_familia",
@@ -53,8 +53,8 @@
       "texto_en": "Your family plays with you and celebrates what you are learning.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "guarderia",
@@ -71,8 +71,8 @@
       "texto_en": "You spend the day playing and resting at daycare. Your guardian comes to collect you.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "preescolar",
@@ -91,8 +91,8 @@
       "texto_en": "You play, listen to stories and learn with your preschool group.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "colegio",
@@ -111,8 +111,28 @@
       "texto_en": "You attend lessons, learn with your classmates and return home with your guardian.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
+    },
+    {
+      "id": "primaria_casa",
+      "nombre": "Estudiar primaria en casa con tu tutor",
+      "nombre_en": "Study primary lessons at home with your guardian",
+      "ayuda": "La educación en casa cuenta como asistencia, no como una falta. Tu tutor o el servicio de cuidados supervisa seis horas de clase con la misma práctica que en el centro. Solo cuenta una jornada de clases por día lectivo, en casa o en el centro. Las salidas siguen disponibles.",
+      "ayuda_en": "Home-schooling counts as attendance, not an absence. Your guardian or family-care service supervises six hours of lessons with the same skill practice as school. Only one school day counts per weekday, at home or at school. Outings remain available.",
+      "edad_min": 6,
+      "edad_max": 12,
+      "minutos": 360,
+      "tipo": "escuela",
+      "grupo": "asistencia",
+      "habilidad": "punteria",
+      "experiencia": 3,
+      "texto": "Completas tus clases en casa bajo supervisión. La asistencia y la práctica cuentan igual que en el centro y conservas las salidas de hoy.",
+      "texto_en": "You finish your supervised lessons at home. Attendance and skill practice count just as they do at school, and today's outings remain available.",
+      "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
+      "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "instituto",
@@ -131,8 +151,28 @@
       "texto_en": "You finish your school day and return home by the route agreed with your family.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
+    },
+    {
+      "id": "secundaria_casa",
+      "nombre": "Estudiar secundaria en casa con tu tutor",
+      "nombre_en": "Study secondary lessons at home with your guardian",
+      "ayuda": "La educación en casa cuenta como asistencia, no como una falta. Tu tutor o el servicio de cuidados supervisa seis horas de clase con la misma práctica que en el centro. Solo cuenta una jornada de clases por día lectivo, en casa o en el centro. Las salidas siguen disponibles.",
+      "ayuda_en": "Home-schooling counts as attendance, not an absence. Your guardian or family-care service supervises six hours of lessons with the same skill practice as school. Only one school day counts per weekday, at home or at school. Outings remain available.",
+      "edad_min": 12,
+      "edad_max": 18,
+      "minutos": 360,
+      "tipo": "escuela",
+      "grupo": "asistencia",
+      "habilidad": "conduccion",
+      "experiencia": 3,
+      "texto": "Completas tus clases en casa bajo supervisión. La asistencia y la práctica cuentan igual que en el centro y conservas las salidas de hoy.",
+      "texto_en": "You finish your supervised lessons at home. Attendance and skill practice count just as they do at school, and today's outings remain available.",
+      "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
+      "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "deberes",
@@ -151,27 +191,27 @@
       "texto_en": "You finish your homework and your guardian reviews what you have learned.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again.",
       "prueba": true
     },
     {
       "id": "faltar_clase",
-      "nombre": "Faltar a clase",
-      "nombre_en": "Skip school",
-      "ayuda": "Tu familia se entera de la falta: pierdes las salidas de hoy y debes recuperar la lección.",
-      "ayuda_en": "Your family finds out: you lose today's outings and must catch up on the lesson.",
+      "nombre": "Faltar a clase sin estudiar en casa",
+      "nombre_en": "Miss lessons without studying at home",
+      "ayuda": "Faltar consume seis horas de un día lectivo y cuenta como una falta. No ganas la práctica de clase y no puedes asistir después ese mismo día. Se suspenden las salidas de hoy; comer, descansar y hacer deberes siguen disponibles. No pierdes habilidades ni amistad ya ganadas.",
+      "ayuda_en": "Skipping uses six hours of a school day and records one absence. You earn no lesson practice and cannot attend later that same day. Today's outings are suspended; eating, resting and homework remain available. You do not lose skills or friendship already earned.",
       "edad_min": 6,
       "edad_max": 18,
       "minutos": 360,
       "tipo": "ausencia",
       "grupo": "asistencia",
-      "texto": "El centro avisa a tu familia. Hoy te quedas sin salidas y tienes que recuperar la lección.",
-      "texto_en": "The school contacts your family. You lose today's outings and need to catch up on the lesson.",
+      "texto": "El centro avisa a tu familia y anota una falta. Las salidas de hoy quedan suspendidas. Puedes comer, descansar o hacer deberes; no has perdido habilidades ni amistad.",
+      "texto_en": "The school tells your family and records one absence. Today's outings are suspended. You can eat, rest or do homework; you have not lost skills or friendship.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "parque",
@@ -191,8 +231,8 @@
       "texto_en": "You enjoy Alameda Park with your guardian and return home at the agreed time.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again.",
       "lugar": "parque"
     },
     {
@@ -213,16 +253,16 @@
       "texto_en": "You play at the Alameda playground under your guardian's supervision, then return home together.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again.",
       "lugar": "parque"
     },
     {
       "id": "recreativos",
       "nombre": "Ir a los recreativos con tu familiar",
       "nombre_en": "Visit the arcade with your guardian",
-      "ayuda": "Juegas bajo supervisión. Puedes ganar vales para premios una vez al día.",
-      "ayuda_en": "Play under supervision. You can earn prize tickets once per day.",
+      "ayuda": "Juegas bajo supervisión. Los recreativos, el láser tag, el paintball y el club juvenil comparten un premio por día de calendario. Puedes volver a jugar como práctica. Avanzar a otra fecha permite ganar el siguiente premio; el día de la marmota conserva el límite.",
+      "ayuda_en": "Play under supervision. The arcade, laser tag, paintball and youth club share one reward per calendar day. You can play again for practice. Advancing to another date makes the next reward available; Groundhog Day keeps the same limit.",
       "edad_min": 6,
       "edad_max": 18,
       "minutos": 120,
@@ -236,8 +276,8 @@
       "texto_en": "You win the arcade game. The staff give you prize tickets.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again.",
       "prueba": true
     },
     {
@@ -259,8 +299,8 @@
       "texto_en": "You remember the youth club's sequence. The supervisor gives you two tickets, and your guardian takes you home.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again.",
       "prueba": true,
       "lugar": "centro_civico"
     },
@@ -280,8 +320,8 @@
       "texto_en": "You enjoy a film with your guardian and talk about your favourite scenes.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "gimnasio",
@@ -302,16 +342,16 @@
       "texto_en": "You complete the supervised exercise. The instructor rewards your effort with prize tickets.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again.",
       "prueba": true
     },
     {
       "id": "laser_tag",
       "nombre": "Jugar al láser tag supervisado",
       "nombre_en": "Play supervised laser tag",
-      "ayuda": "Los sensores cuentan puntos; no hay proyectiles, daño ni armas reales.",
-      "ayuda_en": "Sensors count points; there are no projectiles, damage or real weapons.",
+      "ayuda": "Los sensores cuentan puntos; no hay proyectiles, daño ni armas reales. Comparte el premio diario con los recreativos, el paintball y el club juvenil. Puedes repetir como práctica; otra fecha permite un nuevo premio.",
+      "ayuda_en": "Sensors count points; there are no projectiles, damage or real weapons. Shares the daily reward with the arcade, paintball and youth club. You can replay for practice; another date allows a new reward.",
       "edad_min": 8,
       "edad_max": 18,
       "minutos": 90,
@@ -325,16 +365,16 @@
       "texto_en": "The laser tag game ends. Your team wins and you receive prize tickets.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again.",
       "prueba": true
     },
     {
       "id": "paintball",
       "nombre": "Jugar al paintball supervisado",
       "nombre_en": "Play supervised paintball",
-      "ayuda": "Una actividad deportiva con protecciones e instructor, separada del combate del mundo.",
-      "ayuda_en": "A sport with protective equipment and an instructor, separate from world combat.",
+      "ayuda": "Una actividad deportiva con protecciones e instructor, separada del combate del mundo. Comparte el premio diario con los recreativos, el láser tag y el club juvenil. Puedes repetir como práctica; otra fecha permite un nuevo premio.",
+      "ayuda_en": "A sport with protective equipment and an instructor, separate from world combat. Shares the daily reward with the arcade, laser tag and youth club. You can replay for practice; another date allows a new reward.",
       "edad_min": 16,
       "edad_max": 18,
       "minutos": 120,
@@ -348,8 +388,8 @@
       "texto_en": "Wearing protective equipment and under supervision, you complete the sporting game and win prize tickets.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded.",
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again.",
       "prueba": true
     },
     {
@@ -368,8 +408,8 @@
       "texto_en": "You share games and conversation with a friend your age.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "abrazo",
@@ -387,8 +427,8 @@
       "texto_en": "You both want a brief hug and are happy to spend this time together.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "manos",
@@ -407,8 +447,8 @@
       "texto_en": "With both of you happy to do so, you hold hands during the escorted outing.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "nota_clase",
@@ -425,8 +465,8 @@
       "texto_en": "The teacher notices the sweet note, asks you to pay attention and informs your family. Today's outings are suspended.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     },
     {
       "id": "salida_amistad",
@@ -445,8 +485,8 @@
       "texto_en": "You enjoy the outing together while a guardian accompanies you.",
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
-      "texto_repetido": "Vuelves a disfrutar de la actividad. El premio y la experiencia de hoy ya estaban concedidos.",
-      "texto_repetido_en": "You enjoy the activity again. Today's prize and experience have already been awarded."
+      "texto_repetido": "Completas otra ronda de práctica. No se repiten los premios ni la experiencia del grupo de actividades de hoy.",
+      "texto_repetido_en": "You complete another practice round. Today's rewards and experience for this activity group are not awarded again."
     }
   ]
 }

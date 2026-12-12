@@ -216,6 +216,17 @@ class Infancia(Subsistema):
                                    dia_inicio=self.p.dia, pausado=False)
         return True
 
+    def programar_rutina(self):
+        """Espera al siguiente día jugable o al primer desbloqueo del catálogo."""
+        if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
+                or self.datos.get("fase") != "infancia" or self.p.truco("dia_marmota")):
+            return False
+        dias = 1
+        if not self.reglas.opciones(self.edad):
+            hasta = self.reglas.siguiente_edad(self.edad) * C.ANIO
+            dias = max(1, math.ceil((hasta - C.cuerpo(self.p)["edad_dias"]) / C.velocidad(self.p)))
+        return self._programar(max(0.0, dias * 1440 - self.p.reloj))
+
     def programar_anio(self):
         if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
                 or self.datos.get("fase") != "infancia" or self.p.truco("dia_marmota")):

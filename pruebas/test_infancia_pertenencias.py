@@ -1,4 +1,4 @@
-"""La custodia conserva los objetos reales, no una recompensa futura."""
+"""El prólogo conserva propiedad y edad; no confisca ni recrea pertenencias."""
 import copy
 import json
 from pathlib import Path
@@ -59,137 +59,103 @@ def test_cuidado_y_recuerdos_no_se_marcan_como_adultos(partida):
     assert P.retener(partida, "armas", "punos") == 0
 
 
-def test_retener_es_explicito_y_conserva_ammo_y_mejoras(partida):
+def legado(p, *, cantidad=1):
+    p.j.infancia.datos["custodia"] = [
+        dict(categoria="armas", id="pistola", lugar="", cantidad=1, guardian_id="madre"),
+        dict(categoria="objetos", id="botiquin", lugar="", cantidad=cantidad, guardian_id="madre"),
+        dict(categoria="comida", id="pan", lugar="casa", cantidad=8, guardian_id="madre"),
+    ]
+
+
+def test_custodia_antigua_se_libera_sin_cambiar_objetos_ammo_o_mejoras(partida):
     antes = nativos(partida)
-    P.listado(partida)
-    assert not partida.j.infancia.datos.get("custodia")
+    legado(partida, cantidad=3)
     partida.j.arma = "pistola"
-    assert P.retener(partida, "armas", "pistola") == 1
+    assert P.actualizar(partida) == 3
+    assert not partida.j.infancia.datos.get("custodia")
     assert partida.j.arma == "punos"
     assert nativos(partida) == antes
-    assert P.retener(partida, "armas", "pistola") == 0
-    filas = [f for f in P.listado(partida) if f["categoria"] == "armas" and f["id"] == "pistola" and not f["lugar"]]
-    assert len(filas) == 1 and filas[0]["custodia"] and filas[0]["bloqueado"]
-    assert (filas[0]["cargador"], filas[0]["reserva"]) == (4, 27)
+    assert P.permitido(partida, "objetos", "botiquin", 3)
+    assert not P.permitido(partida, "armas", "pistola")
+    assert P.actualizar(partida) == 0
 
 
-def test_nuevas_adquisiciones_no_son_confiscadas_silenciosamente(partida):
-    assert P.retener(partida, "objetos", "jetpack") == 1
+def test_llamadas_antiguas_no_crean_custodia_ni_pierden_adquisiciones(partida):
+    antes = nativos(partida)
+    for categoria, ident, lugar in (
+            ("armas", "pistola", ""), ("objetos", "botiquin", ""),
+            ("mochila", "reloj", ""), ("comida", "pan", "casa")):
+        assert P.retener(partida, categoria, ident, 2, lugar=lugar) == 0
+        assert P.retenidas(partida, categoria, ident, lugar) == 0
+    assert not partida.j.infancia.datos.get("custodia")
+    assert nativos(partida) == antes
     partida.j.objetos["jetpack"] += 1
     filas = [f for f in P.listado(partida) if f["categoria"] == "objetos" and f["id"] == "jetpack"]
-    assert sorted((f["cantidad"], f["custodia"], f["bloqueado"]) for f in filas) == [
-        (1, False, True), (1, True, True)]
-    assert partida.j.objetos["jetpack"] == 2
+    assert len(filas) == 1 and filas[0]["cantidad"] == 2
+    assert not filas[0]["custodia"] and filas[0]["bloqueado"]
 
 
-def test_custodia_parcial_bloquea_cantidad_retenida_sin_duplicar(partida):
-    assert P.retener(partida, "objetos", "botiquin", 2) == 2
-    assert P.permitido(partida, "objetos", "botiquin", 1)
-    assert not P.permitido(partida, "objetos", "botiquin", 2)
-    assert sum(f["cantidad"] for f in P.listado(partida) if f["id"] == "botiquin") == 3
-
-
-def test_mochila_y_comida_retienen_los_registros_y_caducidades(partida):
+def test_listado_no_duplica_depositos_al_liberar_custodia(partida):
+    legado(partida, cantidad=3)
     antes = nativos(partida)
-    P.retener(partida, "mochila", "reloj", 1)
-    P.retener(partida, "comida", "pan", 4)
-    P.retener(partida, "comida", "Guiso", 2)
-    assert P.bloquear_lote(partida, partida.j.encima, partida.j.encima[0])
-    assert P.bloquear_lote(partida, partida.j.encima, partida.j.encima[1])
+    filas = P.listado(partida)
+    assert not any(f["custodia"] for f in filas)
+    pistolas = [f for f in filas if f["categoria"] == "armas" and f["id"] == "pistola"]
+    assert len(pistolas) == 2
+    assert {(f["lugar"], f["cargador"], f["reserva"]) for f in pistolas} == {
+        ("", 4, 27), ("casa", 8, 90)}
     assert nativos(partida) == antes
 
 
-def test_el_armario_no_confunde_el_arma_o_comida_que_llevas(partida):
-    antes = nativos(partida)
-    P.retener(partida, "armas", "pistola", lugar="casa")
-    P.retener(partida, "comida", "pan", 8, lugar="casa")
-    assert P.retenidas(partida, "armas", "pistola") == 0
-    assert P.retenidas(partida, "armas", "pistola", "casa") == 1
-    assert P.permitido(partida, "comida", "pan")
-    assert P.bloquear_lote(partida, partida.j.despensa["casa"], partida.j.despensa["casa"][0])
-    assert nativos(partida) == antes
-
-
-def test_guardado_nativo_conserva_custodia_y_todas_las_propiedades(partida):
-    P.retener(partida, "armas", "pistola")
-    P.retener(partida, "sustancias", "alcohol", 3)
-    P.retener(partida, "mochila", "reloj", 1)
+def test_guardar_cargar_con_custodia_antigua_conserva_todas_las_propiedades(partida):
+    legado(partida, cantidad=3)
     antes = nativos(partida)
     datos = json.loads(json.dumps(partida.j.a_dict()))
     otro = Jugador()
     otro.de_dict(datos)
     partida.j = otro
+    P.actualizar(partida)
     assert nativos(partida) == antes
-    assert P.retenidas(partida, "armas", "pistola") == 1
-    assert P.retenidas(partida, "sustancias", "alcohol") == 3
-    assert P.retenidas(partida, "mochila", "reloj") == 1
+    assert not partida.j.infancia.datos.get("custodia")
+    assert P.retenidas(partida, "armas", "pistola") == 0
+    assert not P.permitido(partida, "armas", "pistola")
 
 
-@pytest.mark.parametrize("campo", ["muerto", "desaparecido"])
-def test_muerte_del_tutor_devuelve_bloqueado_sin_botin_duplicado(partida, campo):
-    P.retener(partida, "armas", "pistola")
+@pytest.mark.parametrize("guardian", ["vive", "muerto", "desaparecido", "ausente"])
+def test_liberar_no_depende_del_estado_del_tutor_ni_da_botin(partida, guardian):
+    legado(partida)
     antes = nativos(partida)
     tutor = partida.j.ciclo_vida["familia"]["madre"]
     bolsillo = copy.deepcopy(tutor["tr_bolsillo"])
-    tutor["cuerpo"][campo] = True
+    if guardian == "ausente":
+        del partida.j.ciclo_vida["familia"]["madre"]
+    elif guardian != "vive":
+        tutor["cuerpo"][guardian] = True
     P.actualizar(partida)
     assert not partida.j.infancia.datos.get("custodia")
-    assert not P.permitido(partida, "armas", "pistola")
     assert nativos(partida) == antes and tutor["tr_bolsillo"] == bolsillo
-    f = next(f for f in P.listado(partida) if f["id"] == "pistola" and not f["lugar"])
-    assert not f["custodia"] and f["bloqueado"]
 
 
-def test_tutor_sustituto_no_hereda_custodia_del_fallecido(partida):
-    P.retener(partida, "objetos", "botiquin")
-    partida.j.ciclo_vida["familia"]["madre"]["muerto"] = True
-    partida.j.infancia.datos.update(guardian_id="padre", guardian="Padre")
-    partida.j.ciclo_vida["familia"]["padre"] = {"cuerpo": {}}
-    P.actualizar(partida)
-    assert P.permitido(partida, "objetos", "botiquin", 3)
-
-
-def test_cumplir_18_devuelve_sin_esperar_la_carcel_y_sin_duplicar(partida):
-    P.retener(partida, "armas", "pistola")
-    P.retener(partida, "objetos", "botiquin", 3)
+def test_cumplir18_desbloquea_sin_entregar_copias_nuevas(partida):
+    legado(partida)
     antes = nativos(partida)
     partida.j.infancia.datos["fase"] = "transicion"
     partida.j.ciclo_vida["jugador"]["edad_dias"] = 18 * C.ANIO
     assert P.permitido(partida, "armas", "pistola")
-    assert P.permitido(partida, "objetos", "botiquin", 3)
     for _ in range(3):
         P.actualizar(partida)
         assert not any(f["bloqueado"] or f["custodia"] for f in P.listado(partida))
     assert nativos(partida) == antes
 
 
-def test_partida_adulta_y_herencia_no_requieren_copiar_objetos(partida):
-    P.retener(partida, "armas", "pistola")
-    legado = json.loads(json.dumps(partida.j.a_dict()))
-    assert legado["armas"]["pistola"]["ampliado"]
-    assert legado["armas"]["pistola"]["reserva"] == 27
-    partida.j.infancia.datos = {}
-    assert P.permitido(partida, "armas", "pistola")
-    assert not P.bloquear(partida)
-
-
-def test_cantidades_invalidas_no_retienen_y_no_crean_items(partida):
-    antes = nativos(partida)
-    for n in (-1, float("nan"), float("inf"), "mal"):
-        assert P.retener(partida, "objetos", "botiquin", n) == 0
-    assert P.retener(partida, "armas", "inexistente") == 0
-    assert nativos(partida) == antes
-
-
-def test_saneamiento_de_referencias_nunca_restaura_objetos_perdidos(partida):
-    P.retener(partida, "objetos", "botiquin", 3)
-    partida.j.objetos["botiquin"] = 1
-    P.actualizar(partida)
-    assert P.retenidas(partida, "objetos", "botiquin") == 1
+@pytest.mark.parametrize("custodia", [None, "roto", {}, [{"cantidad": 99}], []])
+def test_migracion_invalida_no_restaura_items_perdidos(partida, custodia):
+    partida.j.infancia.datos["custodia"] = custodia
     partida.j.objetos["botiquin"] = 0
+    antes = nativos(partida)
     P.actualizar(partida)
-    assert P.retenidas(partida, "objetos", "botiquin") == 0
-    assert partida.j.objetos["botiquin"] == 0
+    assert not partida.j.infancia.datos.get("custodia")
+    assert nativos(partida) == antes and partida.j.objetos["botiquin"] == 0
 
 
 def test_nombres_de_comida_se_leen_del_catalogo_nativo(partida):

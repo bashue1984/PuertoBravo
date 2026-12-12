@@ -9,7 +9,11 @@
       "dinero": 120,
       "objetos": [
         "reloj"
-      ]
+      ],
+      "pareja_inicial": "padre",
+      "pareja_consentida": true,
+      "afecto_texto": "Mientras tus padres preparan la cena en casa, se abrazan y se dan un beso. Te alegra ver el cariño que siguen compartiendo.",
+      "afecto_animo": 3
     },
     {
       "id": "padre",
@@ -20,7 +24,9 @@
       "dinero": 80,
       "objetos": [
         "libro_firmado"
-      ]
+      ],
+      "pareja_inicial": "madre",
+      "pareja_consentida": true
     },
     {
       "id": "tutora",
