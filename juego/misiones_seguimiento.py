@@ -64,10 +64,48 @@ class Objetivo:
 
     @property
     def muerto(self):
-        return not valido(self.p, self)
+        return not valido_remoto(self.p, self)
 
     def dist(self, x, y):
         return math.hypot(self.x - x, self.y - y)
+
+
+def valido_remoto(p, o):
+    a = _actual(p)
+    return bool(isinstance(o, Objetivo) and o.p is p and a and a[0] is o.ms
+                and a[1] is o.movil and o.mapa in p.mapas)
+
+
+def objetivo_remoto(p):
+    a = _actual(p)
+    if not a:
+        return None
+    o = getattr(p, '_seguimiento_objetivo', None)
+    if not valido_remoto(p, o):
+        o = p._seguimiento_objetivo = Objetivo(p, *a)
+    return o
+
+
+def en_escena(p):
+    a = _actual(p)
+    return bool(a and a[1]['seguimiento_mapa'] == p.mundo.id
+                and getattr(p, '_combate_interior', None) is None)
+
+
+def sonar_paso(p, o):
+    if en_escena(p):
+        p.son("paso_npc", xy=(o["x"], o["y"]), ref=5, maxd=75, vol=1.0)
+        return
+    escucha = getattr(p, '_escucha_seguimiento', None)
+    r = registro(p)
+    if (r and escucha is not None and not escucha.cerrada and escucha.ident == r['bug']
+            and p.app.pila and p.app.pila[-1] is escucha):
+        p.app.son("paso_npc")  # transmitted step, never a second simulation of the route
+
+
+def desde_interior(p, dt):
+    if dt > 0 and estado(p) and not p.transicion:
+        p.actualizar_mision(dt)
 
 
 def valido(p, o):
