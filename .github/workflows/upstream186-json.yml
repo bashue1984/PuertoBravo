@@ -1,0 +1,27 @@
+name: Published upstream translation merge
+on:
+  push:
+    branches: [work/upstream186-jsonaudit-20261212]
+permissions:
+  contents: write
+concurrency:
+  group: upstream186-json-merge
+  cancel-in-progress: false
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: false
+      - name: Merge only disjoint translation changes
+        run: python3 herramientas/fusionar_traducciones186.py
+      - name: Retain complete audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream186-json-report
+          path: upstream186-json-report.json
+          retention-days: 7
