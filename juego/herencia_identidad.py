@@ -58,6 +58,7 @@ def retirar_contraparte(p, ident):
         return (isinstance(c, dict) and c.get("id") == ident
                 or social is not None and "social:" + str(social) == ident)
 
+    retirar_guardados(p, ident)
     retirados = [q for q in p.personas if coincide(q)]
     p.personas[:] = [q for q in p.personas if q not in retirados]
     for v in p.vehiculos:
@@ -67,3 +68,24 @@ def retirar_contraparte(p, ident):
             pasajeros[:] = [q for q in pasajeros if not coincide(q)]
     if p.objetivo in retirados:
         p.objetivo = None
+
+
+def retirar_guardados(p, ident):
+    """Las ciudades aún sin cargar tampoco conservan un doble del heredero."""
+    cache = getattr(p, "_necesidades_npc", None)
+    mapas = cache.get("mapas", {}) if isinstance(cache, dict) else {}
+    if not isinstance(mapas, dict):
+        return
+
+    def coincide(r):
+        cuerpo = r.get("cuerpo", {}) if isinstance(r, dict) else {}
+        if not isinstance(cuerpo, dict):
+            return False
+        c = cuerpo.get("ciclo_vida", {})
+        social = cuerpo.get("_vida_social_id")
+        return (isinstance(c, dict) and c.get("id") == ident
+                or social is not None and "social:" + str(social) == ident)
+
+    for filas in mapas.values():
+        if isinstance(filas, list):
+            filas[:] = [r for r in filas if not coincide(r)]

@@ -7,6 +7,7 @@ import pytest
 from juego import ciclo_vida as C, infancia_diario as D, menus_infancia_diario as MD
 from juego import progreso_protegido as P, vida_sigue as VS
 from juego.entidades import Persona
+from juego import necesidades_npc as N
 from pruebas.test_182_trucos import _partida, _poner
 from pruebas.test_183_mente_vida import _hijo_adulto
 from pruebas.test_infancia_diario import preparar as infancia
@@ -195,3 +196,41 @@ def test_save_antiguo_sin_ciclo_ni_diario_no_inventa_una_infancia(robot):
     anterior = p.mv()["antepasados"][-1]["vida_anterior"]
     assert anterior["infancia_datos"] == {}
     assert anterior["cuerpo"]["id"] != C.cuerpo(p)["id"]
+
+
+def test_pareja_guardada_en_otra_ciudad_no_reaparece_y_conserva_a_su_vecino(robot):
+    p = preparar(robot, False)
+    persona = p.dato_adulto("personas")[0]
+    pid = persona["id"]
+    p.j.pareja = pid
+    registro = C.social(p, pid)
+    ident = registro["cuerpo"]["id"]
+    pareja = Persona("civil", *p.pos(), persona["nombre"])
+    pareja._vida_social_id, pareja.ciclo_vida = pid, registro["cuerpo"]
+    vecino = Persona("civil", p.j.x + 1, p.j.y, persona["nombre"])
+    vecino.salud = 83
+    C.cuerpo(p, vecino)
+    p.personas[:] = [pareja, vecino]
+    N.guardar(p)
+    origen, xy = p.mundo.id, p.pos()
+    filas = p._necesidades_npc["mapas"][origen]
+    assert len(filas) == 2
+    vecino_id = vecino.necesidades_id
+    destino = next(m for m in p.mapas.values() if m.id != origen and m.tipo == "ciudad"
+                   and any(l.tipo == "hospital" for l in m.lugares.values()))
+    p.cambiar_mapa(destino.id, *destino.punto_libre(30, 30))
+    assert pareja not in p.personas
+    p.j.propiedades = []
+    p.j.salud = 0
+    p.morir()
+    assert C.cuerpo(p)["id"] == ident and not C.cuerpo(p)["muerto"]
+    robot.saltar_dialogos()
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    q = robot.p
+    q.cambiar_mapa(origen, *xy)
+    assert not any(getattr(o, "ciclo_vida", {}).get("id") == ident for o in q.personas)
+    assert not any(getattr(o, "_vida_social_id", None) == pid for o in q.personas)
+    vecinos = [o for o in q.personas if getattr(o, "necesidades_id", None) == vecino_id]
+    assert len(vecinos) == 1 and vecinos[0].salud == 83
+    N.restaurar(q)
+    assert sum(getattr(o, "necesidades_id", None) == vecino_id for o in q.personas) == 1

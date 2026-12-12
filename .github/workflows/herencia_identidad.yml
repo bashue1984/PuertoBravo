@@ -59,3 +59,19 @@ jobs:
               assert result.returncode == 1 and "2 failed" in result.stdout, result.returncode
           finally:
               p.write_text(original, encoding="utf-8")
+      - name: Control negativo de contraparte guardada
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          p = Path("juego/herencia_identidad.py")
+          original = p.read_text(encoding="utf-8")
+          needle = "    retirar_guardados(p, ident)\n"
+          assert original.count(needle) == 1
+          try:
+              p.write_text(original.replace(needle, ""), encoding="utf-8")
+              result = subprocess.run(["python", "-m", "pytest", "pruebas/test_herencia_identidad.py", "-k", "pareja_guardada", "-q"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              print(result.stdout[-8000:])
+              assert result.returncode == 1 and "1 failed" in result.stdout, result.returncode
+          finally:
+              p.write_text(original, encoding="utf-8")
