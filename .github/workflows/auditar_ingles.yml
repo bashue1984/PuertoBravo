@@ -40,6 +40,7 @@ jobs:
           from pathlib import Path
           path = Path("juego/componentes_comunidad.py")
           fixed = path.read_bytes()
+          subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", "e77c766c5d85c7f1423892655e4c0e27471c5372"], check=True)
           old = subprocess.check_output(["git", "show", "e77c766c5d85c7f1423892655e4c0e27471c5372:juego/componentes_comunidad.py"])
           try:
               path.write_bytes(old)
