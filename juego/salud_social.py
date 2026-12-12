@@ -314,8 +314,13 @@ class SaludSocial(Subsistema):
                 p.decir(tr("Tratamiento recibido.") if ok else tr("No se pudo obtener tratamiento."), True)
                 menu.refrescar(False)
         def opciones():
-            return [Opcion(self.descripcion()), Opcion(tr("Solicitar tratamiento público"), lambda: tratar(True)),
-                    Opcion(tr("Pagar tratamiento privado"), lambda: tratar(False))]
+            return [Opcion(self.descripcion(),
+                        ayuda=tr("Consulta las afecciones activas de este cuerpo. Esta fila no aplica tratamiento ni cobra dinero.")),
+                    Opcion(tr("Solicitar tratamiento público"), lambda: tratar(True),
+                        ayuda=tr("Solicita atención en este centro. El fondo público paga si hay recursos y necesitas tratamiento.")),
+                    Opcion(tr("Pagar tratamiento privado"), lambda: tratar(False),
+                        ayuda=tr("Pagas {precio} euros si necesitas tratamiento y estás en un centro abierto. La atención restaura tu salud y trata las afecciones de este cuerpo.").format(
+                            precio=max(0, AJ.entero("tratamiento_precio"))))]
         menu = Menu(p.app, tr("Salud y asistencia pública"), opciones)
         p.app.abrir(menu)
         return menu

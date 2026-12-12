@@ -13,7 +13,12 @@ from juego import enlinea, mundo, rutas
 from pruebas.ayudas import partida
 
 TRAPERO = "trapero_hierro"
-CIUDAD_CONSERVADA = "ef1929d80827be1556e2666d6ed7ec4b152539aa1c229b0f536a0a62388eca35"
+CIUDAD_CONSERVADA = "ea348dea6b73be48b2259a7e7e4a011f14404c663f473e9ed388e4fa9bf7559a"
+LOCALES_COMUNIDAD = {
+    "lyons_entrada", "freiduria_historica", "confiteria_historica", TRAPERO,
+    "casa_padres", "casa_tutora_familia", "pat_vauxhall", "pat_automat",
+    "pat_dreamland", "pat_fornos", "pat_montjuic", "centro_ocio_bahia",
+}
 SECCIONES = (("trapero.json", "traperos"), ("reparto_leche.json", "reparto_leche"))
 
 
@@ -42,18 +47,34 @@ def catalogo(datos_de_serie):
     return modelo.Catalogo()
 
 
-def test_ciudad_conserva_todos_los_datos_previos_al_anadir_un_puesto():
+def test_ciudad_conserva_los_datos_oficiales_con_los_locales_comunitarios():
     ciudad = _dato("ciudad.json")
-    assert sum(l["id"] == TRAPERO for l in ciudad["lugares"]) == 1
-    posteriores = {"casa_padres", "casa_tutora_familia"}
-    viviendas = [l for l in ciudad["lugares"] if l["id"] in posteriores]
-    assert len(viviendas) == 2 and {l["id"] for l in viviendas} == posteriores
-    assert all(l.get("sin_conexion") is True and l["tipo"] == "casa" for l in viviendas)
-    ciudad["lugares"] = [l for l in ciudad["lugares"] if l["id"] not in posteriores | {TRAPERO}]
-    assert len(ciudad["lugares"]) == 133
+    añadidos = [l for l in ciudad["lugares"] if l["id"] in LOCALES_COMUNIDAD]
+    assert len(añadidos) == len(LOCALES_COMUNIDAD)
+    assert {l["id"] for l in añadidos} == LOCALES_COMUNIDAD
+    assert all(l.get("sin_conexion") is True for l in añadidos)
+    viviendas = [l for l in añadidos if l["id"] in {"casa_padres", "casa_tutora_familia"}]
+    assert len(viviendas) == 2 and all(l["tipo"] == "casa" for l in viviendas)
+    ciudad["lugares"] = [l for l in ciudad["lugares"] if l["id"] not in LOCALES_COMUNIDAD]
+    assert len(ciudad["lugares"]) == 147
+    parque = next(l for l in ciudad["lugares"] if l["id"] == "parque")
+    assert parque["desc"] == ("El estanque de los patos, en mitad del Parque de la Alameda. "
+                              "Bancos a la sombra y una zona de juegos infantiles para las salidas acompañadas.")
+    parque["desc"] = "El estanque de los patos, en mitad del Parque de la Alameda. Bancos de madera y sombra de álamos."
+    centro = next(l for l in ciudad["lugares"] if l["id"] == "centro_civico")
+    assert centro.pop("carta") == "cafeteria"
     contenido = json.dumps(ciudad, ensure_ascii=False, sort_keys=True,
                            separators=(",", ":")).encode("utf-8")
     assert hashlib.sha256(contenido).hexdigest() == CIUDAD_CONSERVADA
+
+
+@pytest.mark.parametrize("ident", sorted(LOCALES_COMUNIDAD))
+def test_todo_local_comunitario_queda_fuera_del_catalogo_compartido(datos_de_serie, ident):
+    datos = mundo.cargar_datos(con_mods=False, traducir=False)
+    assert ident in mundo.solo_sin_conexion(datos, "lugares")
+    compartido = enlinea.mundo_servidor()
+    assert compartido["huella"] == "1d0b33876ae40ff3"
+    assert ident not in {l["id"] for m in compartido["mapas"].values() for l in m["lugares"]}
 
 
 def test_trapero_tiene_fachada_transitable_sonido_y_llegada_real(robot):

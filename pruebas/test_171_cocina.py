@@ -167,7 +167,10 @@ def test_los_datos_traen_pasillos_productos_tiendas_y_recetas(datos_de_serie):
         "hist_te_caliente", "hist_scone", "hist_tarta", "hist_sopa", "hist_plato_comedor",
         "hist_hamburguesa", "hist_patatas_racion", "hist_batido_chocolate", "hist_pescado_patatas",
         "hist_caramelos_pera", "hist_ruibarbo_nata", "hist_bonbons", "hist_toffee"]
-    assert [p["id"] for p in nuevos[13:]] == ["carretera_desayuno"]
+    assert [p["id"] for p in nuevos[13:]] == ["carretera_desayuno", "batido_proteinas"]
+    batido = nuevos[-1]
+    assert batido["bebida"] is True and batido["pasillo"] == "lacteos" and batido["sitio"] == "nevera"
+    assert batido["hambre"] > 0 and batido["sed"] > 0 and batido["salud"] > 0 and batido["caduca"] > 0
     assert all(p["pasillo"] in {pa["id"] for pa in C.PASILLOS} for p in nuevos)
     assert len({p["id"] for p in d["productos"]}) == len(d["productos"])
     general = d["cocina"][0]
