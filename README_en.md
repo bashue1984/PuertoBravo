@@ -1,12 +1,12 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Community edition — source version 1.8.5.8, based on official 1.8.5.**
+**Community edition — source version 1.8.6.1, based on official 1.8.6.**
 
 This is the full English manual for the [bashue1984 community fork](https://github.com/bashue1984/PuertoBravo). Puerto Bravo was created by **Héctor J. Benítez Corredera (hxebolax)**; the [original project](https://github.com/hxebolax/PuertoBravo), its author credit and its license are preserved.
 
 **Community features include:** [vehicle flight, landing anywhere, water travel, jetpacks and hyperdrives](docs/travel-community-1.8.3.3.md), and [romance in your current location](docs/romance-current-location.md). Download the version shown on the published release; source changes may be ahead of that release.
 
-For the current integration, see the [in-game 1.8.5.8 change log](data/docs/novedades_en.html), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
+For the current integration, see the [in-game change log](data/docs/novedades_en.html), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
 
 **[Download published Windows builds from this community repository's Releases page](https://github.com/bashue1984/PuertoBravo/releases).** If no release is listed, a packaged build is not yet available.
 
@@ -20,11 +20,7 @@ Simplified Chinese covers the official base; some community-specific text remain
 
 > *Este README también está en español: [léelo en español](README_es.md).*
 
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.5.8, based on official version 1.8.5.
-=======
-An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. The current release is 1.8.6.
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.6.1, based on official version 1.8.6.
 
 It is an original game. Its city, its story, its characters and its music are its own.
 
@@ -55,7 +51,7 @@ The proposed historical era and spirit continuation are [future work](docs/plann
 
 This source adds explicit D takeoff, optional compass vehicle movement, complete automatic collection of loaded-map items and NPC combat drops, independent stress and hygiene cheats, and food/drink use with needs disabled. Study without waiting includes repeated driving, aiming, endurance and fishing courses. A separate physical-reserves cheat keeps running and swimming stamina and fitness full. It also repairs automatic succession, Q-target money conversion, ground-mine placement, fire attribution, listening-device cleanup and remote following. See the [current English guide](data/docs/manual_en.html#community-repairs-1-8-5-6) for controls and limits.
 
-The [upstream review](docs/upstream-review-1.8.7.md) records the author's newer 1.8.6 package and 1.8.7 development source. The community source remains based on official 1.8.5; those newer versions have not been merged wholesale.
+The [upstream review](docs/upstream-review-1.8.7.md) records the author's newer 1.8.6 package and 1.8.7 development source. This integration uses the published official 1.8.6 source; unreleased 1.8.7 development changes are excluded. The [combined-build checklist](docs/combined-build-scope.md) distinguishes staged work from validated release content.
 
 ## Historic shopping district
 
