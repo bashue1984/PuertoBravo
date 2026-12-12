@@ -125,6 +125,8 @@ jobs:
           def incomplete(code, texts):
               result = original(code, texts)
               if code == "pt":
+                  # Remove the key from both the merged catalog and optional fragments.
+                  texts.pop("Estrés sin efectos perjudiciales", None)
                   result = dict(result)
                   result.pop("Estrés sin efectos perjudiciales", None)
               return result
