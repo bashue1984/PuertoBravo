@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from editor import esquema
-from juego import ciclo_vida as C, infancia_familia as F, menus_infancia as MI, mundo
+from juego import ciclo_vida as C, infancia_familia as F, menus_infancia as MI, mundo, encuentros as E
 from juego.menus import Menu
 from pruebas.test_infancia_integracion import nueva, elegir
 from pruebas.test_171_cocina import _sin_azar
@@ -15,12 +15,21 @@ from pruebas.test_171_cocina import _sin_azar
 COMPRAS = ("compra_lyons_alimentacion", "compra_confiteria_historica", "compra_freiduria_historica")
 
 
+def inicio(p):
+    lugares = [p.lug(f["lugar"]) for f in p.datos["infancia_compras"]]
+    lugares += [p.sis.comercio_local.negocio(l) for l in list(lugares)]
+    horas = [E.horario_local(p, l) for l in lugares]
+    return max(h[0] * 60 for h in horas if h is not None) + 30
+
+
 @pytest.fixture
 def familia(robot):
     p = nueva(robot)
     p.datos = copy.deepcopy(p.datos)
     C.cuerpo(p)["edad_dias"] = 10 * C.ANIO
-    p.reloj = 12 * 60
+    p.dia = 1
+    C.estado(p)["dia"] = 1
+    p.reloj = inicio(p)
     p.cfg["horarios"] = "todo"
     p.j.dinero = 1000
     p.j.encima = []
@@ -34,7 +43,7 @@ def abrir(p, actividad=COMPRAS[0]):
     ficha = next(a for a in p.sis.infancia.reglas.opciones(p.sis.infancia.edad) if a["id"] == actividad)
     MI.actividad(p.sis.infancia, ficha, menu)
     compra = p.app.pila[-1]
-    assert compra is not menu and hasattr(compra, "_compra_infantil")
+    assert compra is not menu and hasattr(compra, "_compra_infantil"), (actividad, compra.titulo)
     return compra
 
 
@@ -63,7 +72,7 @@ def test_compra_real_cobra_stock_caja_lote_y_quince_minutos(familia):
     assert p.j.encima[0]["cad"] > p.dia
     assert c.caja(l)["saldo"] == precio
     assert next(o for o in c.ofertas(l, l.id, "llevar") if o["id"] == "pan")["disponibles"] == stock - 1
-    assert p.reloj == 735 and (p.mundo, p.j.x, p.j.y) == posicion
+    assert p.reloj == inicio(p) + 15 and (p.mundo, p.j.x, p.j.y) == posicion
     assert p.j.infancia.datos["actividades_anuales"] == {COMPRAS[0]: 1}
     assert p.j.infancia.datos["amistad"] == 1
     assert isinstance(p.app.pila[-1], MI.MenuInfancia)
@@ -78,7 +87,7 @@ def test_repetir_cuesta_y_cada_destino_conserva_su_progreso(familia):
     assert p.j.stats["compras"] == 4 and p.j.infancia.datos["amistad"] == 3
     assert p.j.infancia.datos["actividades_anuales"] == dict.fromkeys(COMPRAS, 1)
     assert p.j.dinero < 1000 and sum(x["n"] for x in p.j.encima) == 4
-    p.dia, p.reloj = 366, 720
+    p.dia, p.reloj = 366, inicio(p)
     C.estado(p)["dia"] = 366
     producto(p, abrir(p), "pan").accion()
     assert p.j.infancia.datos["amistad"] == 4
@@ -163,7 +172,7 @@ def test_cambio_durante_el_tiempo_no_compra_ni_premia(familia, monkeypatch, camb
     monkeypatch.setattr(C, "paso", paso)
     antes = foto(p)
     producto(p, m, "pan").accion()
-    assert foto(p) == antes and p.reloj == 735
+    assert foto(p) == antes and p.reloj == inicio(p) + 15
 
 
 def test_lista_positiva_impide_catalogos_adultos_y_cafeina(familia):
@@ -184,7 +193,7 @@ def test_llamada_directa_no_completa_la_compra_sin_pedido_real(familia):
     antes = foto(p)
     assert not p.sis.infancia.realizar(COMPRAS[0])["ok"]
     assert not p.sis.infancia.realizar(COMPRAS[0], confirmar=lambda: True)["ok"]
-    assert foto(p) == antes and p.reloj == 720
+    assert foto(p) == antes and p.reloj == inicio(p)
 
 
 def test_ningun_familiar_vivo_no_inventa_acompanante(familia):
@@ -269,3 +278,18 @@ def test_compra_infantil_tiene_formulario_sin_campos_perdidos():
     aplicar(formularios, secciones)
     aplicar(formularios, secciones)
     assert [s[0] for s in secciones] == ["infancia_compras"]
+
+
+def test_horario_real_no_se_saltea_para_comprar(familia):
+    p = familia
+    actividad = COMPRAS[0]
+    l = p.lug("lyons_alimentacion")
+    p.reloj = E.horario_local(p, l)[0] * 60 - 1
+    menu = p.app.pila[-1]
+    antes = foto(p), p.reloj
+    ficha = next(a for a in p.sis.infancia.reglas.opciones(p.sis.infancia.edad) if a["id"] == actividad)
+    MI.actividad(p.sis.infancia, ficha, menu)
+    assert not hasattr(p.app.pila[-1], "_compra_infantil")
+    assert p.app.pila[-1] is not menu
+    assert "próxima apertura" in p.app.pila[-1].titulo
+    assert (foto(p), p.reloj) == antes
