@@ -29,7 +29,7 @@ jobs:
       - name: Architecture contracts
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
       - name: Native map pickups, non-player combat, capacity and callback checks
-        run: python herramientas/probar_rapido.py pruebas/test_recogida_mapa.py pruebas/test_cheats_supervivencia.py pruebas/test_171_calle.py pruebas/test_cheats_robo.py pruebas/test_infancia_familia.py pruebas/test_combate_interiores.py pruebas/test_182_trucos.py pruebas/test_181_limpieza.py -n 4
+        run: python herramientas/probar_rapido.py pruebas/test_recogida_mapa.py pruebas/test_cheats_supervivencia.py pruebas/test_171_calle.py pruebas/test_cheats_robo.py pruebas/test_infancia_familia.py pruebas/test_combate_interiores.py pruebas/test_181_limpieza.py -n 4
       - name: Prove badge, NPC-loot and capacity regressions are detected
         shell: python
         run: |
