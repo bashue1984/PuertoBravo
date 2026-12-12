@@ -85,6 +85,7 @@ class TiempoReal(Subsistema):
         """Pone el reloj en la hora del ordenador: de golpe en una partida recién empezada, y hacia delante en una cargada.
         Devuelve los minutos que ha avanzado."""
         p = self.p
+        self.hecho = True                 # pasar_horas emite tiempo: no sincronizar otra vez dentro del avance
         objetivo = minutos_ordenador(ahora)
         nueva = float(p.j.stats.get("tiempo", 0) or 0) < AJ("minimos_juego")
         if nueva:

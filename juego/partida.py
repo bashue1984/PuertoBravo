@@ -2496,6 +2496,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                     self.reloj -= 1440
                     self._avanzar_dia()
             self.rec_pasar_horas(transcurrido / 60)
+            self.eventos.emitir("pasar_horas", horas=transcurrido / 60, dormir=dormir)
             return
         self.pasar_necesidades(horas * 60, durmiendo=dormir)
         self.pasar_perro(horas * 60)

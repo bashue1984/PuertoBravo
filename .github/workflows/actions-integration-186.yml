@@ -34,7 +34,7 @@ jobs:
       - name: Syntax and undefined names
         run: python -m ruff check --select E9,F63,F7,F82 .
       - name: Native upstream and spirit action regressions
-        run: python -m pytest pruebas/test_integracion_186_acciones.py pruebas/test_espiritu_acciones.py pruebas/test_menus_contexto.py pruebas/test_cheats_inventario.py -q
+        run: python -m pytest pruebas/test_integracion_186_acciones.py pruebas/test_espiritu_acciones.py pruebas/test_menus_contexto.py pruebas/test_cheats_inventario.py pruebas/test_194_suenos_noche.py pruebas/test_vigilancia_limpieza.py pruebas/test_seguimiento_marcha_remota.py pruebas/test_cheats_misiones_seguimiento.py -q
       - name: Detect removed practice settlement
         shell: python
         run: |
