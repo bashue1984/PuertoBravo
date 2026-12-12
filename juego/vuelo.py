@@ -576,7 +576,7 @@ class Vuelo:
         aqui = punto_aire(self.mundo.id)
         out = []
         for m in self.mapas.values():
-            if m.id == self.mundo.id or m.tipo in ("mar", "recinto"):
+            if m.id == self.mundo.id or m.tipo in ("mar", "recinto") or m.epoca != self.mundo.epoca:
                 continue
             campos = [l for l in m.lugares.values() if l.tipo in CAMPOS]
             if not campos:

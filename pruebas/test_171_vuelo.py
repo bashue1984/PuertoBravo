@@ -350,7 +350,8 @@ def test_se_vuela_entre_todas_las_parejas_de_localidades_con_los_dos_aparatos(ro
     el piloto automático y acelerando: se llega siempre, al campo que toca o volando bajo donde no hay pista."""
     p = _vuelo(robot, sin_policia=True)
     j = p.j
-    con_campo = sorted(m.id for m in p.mapas.values() if m.tipo != "mar" and any(l.tipo in V.CAMPOS for l in m.lugares.values()))
+    con_campo = sorted(m.id for m in p.mapas.values() if m.tipo != "mar" and m.epoca == p.mundo.epoca
+                       and any(l.tipo in V.CAMPOS for l in m.lugares.values()))
     assert len(con_campo) >= 8
     hechas, tiempos = 0, []
     for modelo in ("helicoptero", "avioneta"):
@@ -1646,3 +1647,21 @@ def test_en_un_servidor_se_vuela_de_una_localidad_a_otra_y_el_otro_jugador_lo_ve
         t += 0.2
     assert cb.hecho and pb.mundo.id == "monteferro" and vb.fase == "vuelo"
     assert hasta(lambda: len(pa.remotos) == 1 and len(pb.remotos) == 1, a, b)
+
+
+@pytest.mark.parametrize("origen", ["puerto_bravo", "puerto_bravo_1929"])
+def test_destinos_aereos_no_cruzan_epocas(robot, datos_de_serie, origen):
+    p = _vuelo(robot)
+    mapa = p.mapas[origen]
+    campo = next(l for l in mapa.lugares.values() if l.tipo in V.CAMPOS)
+    p.cambiar_mapa(origen, campo.x, campo.y)
+    v, _ = _aparato(p, campo=campo)
+    destinos = {d["mapa"].id for d in p.vuelo_destinos(v)}
+    esperados = {m.id for m in p.mapas.values()
+                 if m is not p.mundo and m.tipo not in ("mar", "recinto")
+                 and m.epoca == mapa.epoca and any(l.tipo in V.CAMPOS for l in m.lugares.values())}
+    assert destinos == esperados
+    contrarios = {m.id for m in p.mapas.values() if m.epoca != mapa.epoca
+                  and any(l.tipo in V.CAMPOS for l in m.lugares.values())}
+    assert contrarios and not destinos.intersection(contrarios)
+    assert p.j.veh is v and p.mundo is mapa

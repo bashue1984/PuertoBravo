@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from editor import modelo
-from juego import ciclo_vida as C, menus_comercio_local as MC, menus_lugar, necesidades_npc as N
+from juego import ciclo_vida as C, menus_comercio_local as MC, menus_lugar, necesidades_npc as N, cafeterias
 from juego.comercio_catalogo import gestionado
 from juego.menus import Menu, Opcion
 from pruebas.ayudas import elegir, al_juego
@@ -266,7 +266,13 @@ def test_propiedad_y_caja_guardadas_incluyen_instalaciones_del_area(robot):
     assert not set(SEPARADOS) & set(p.j.propiedades)
     for ident in SEPARADOS:
         otro = p.lugares[ident]
-        assert gestionado(p, otro) and p.sis.comercio_local.servicios(otro) == []
+        assert gestionado(p, otro)
+        servicios = p.sis.comercio_local.servicios(otro)
+        if otro.tipo == "hotel":
+            assert len(servicios) == 1 and servicios[0]["id"] == "cafeteria:" + ident
+            assert servicios[0]["anexo"] and servicios[0]["negocio"] == l.id
+        else:
+            assert servicios == []
         assert p.sis.comercio_local.es_dueno(otro) == (ident != "mf_venta_surtidor")
     al_juego(robot)
     menus_lugar.lugar(p, l)
@@ -285,3 +291,50 @@ def test_propiedad_y_caja_guardadas_incluyen_instalaciones_del_area(robot):
     assert _stock(q, lugar, "toallitas") == 23
     q.dia += 1
     assert _stock(q, lugar, "toallitas") == 24
+
+
+def test_cafeteria_del_hotel_vende_presencialmente_y_abona_la_caja_del_area(robot):
+    p, l = _base(robot, "sl_welcome_break_descanso")
+    c = p.sis.comercio_local
+    sid = "cafeteria:" + l.id
+    cabecera = p.lugares["sl_welcome_break"]
+    p.j.propiedades.append(cabecera.id)
+    oferta = c.ofertas(l, sid, "llevar")[0]
+    permiso = lambda: p.app.pila[-1] is p
+    solicitud = c.solicitud(l, sid, "llevar", permiso)
+    assert solicitud is not None
+    dinero = p.j.dinero
+    resultado = c.comprar(l, sid, oferta["id"], 1, modo="llevar", solicitud=solicitud)
+    assert resultado["ok"] and p.j.dinero == dinero - oferta["precio"]
+    assert c.caja(cabecera) == c.caja(l) == {
+        "saldo": oferta["precio"], "ventas": oferta["precio"], "cobrado": 0}
+    assert l.id not in c.datos["cajas"]
+    assert any(x["id"] == oferta["id"] and x["n"] == 1 for x in p.j.encima)
+    assert next(x for x in c.ofertas(l, sid, "llevar") if x["id"] == oferta["id"])["disponibles"] == oferta["disponibles"] - 1
+    despues = _cuentas(p)
+    assert c.comprar(l, sid, oferta["id"], 1, modo="llevar", solicitud=solicitud) == resultado
+    assert _cuentas(p) == despues
+    q = recargar(robot, p)
+    assert q.sis.comercio_local.es_dueno(q.lugares[l.id])
+    assert q.sis.comercio_local.caja(q.lugares[l.id]) == {
+        "saldo": oferta["precio"], "ventas": oferta["precio"], "cobrado": 0}
+
+
+@pytest.mark.parametrize("conexion", ["servidor", "cliente", "anfitrion", "enlace"])
+def test_cafeterias_locales_no_resuelven_edificios_ni_ofrecen_catalogo_en_red(robot, monkeypatch, conexion):
+    p, _ = _base(robot, "sl_welcome_break_descanso")
+    l = p.lugares["sl_welcome_break_descanso"]
+    assert cafeterias.plantilla(p, l) and cafeterias.registros(p)
+    antes = _cuentas(p)
+    if conexion == "servidor":
+        p.en_servidor = True
+    elif conexion == "cliente":
+        monkeypatch.setattr(p, "online_activo", lambda: True)
+    elif conexion == "anfitrion":
+        monkeypatch.setattr(p, "es_anfitrion", lambda: True)
+    else:
+        monkeypatch.setattr(p.app, "enlace", object())
+    assert cafeterias.plantilla(p, l) is None
+    assert cafeterias.registros(p) == []
+    assert not cafeterias.edificio(p, l)
+    assert _cuentas(p) == antes

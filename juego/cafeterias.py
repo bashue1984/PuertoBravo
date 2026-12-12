@@ -1,9 +1,10 @@
 """Comedores anexos: usan el mismo stock, caja y compras que los demás locales."""
+from . import areas_catalogo, espiritu_estado
 from .i18n import tr
 
 
 def plantilla(p, l):
-    if not p.cfg.v.get("instalaciones_ocio", True) or l is None or l.get("carta") or l.get("sin_cafeteria"):
+    if not espiritu_estado.local(p) or not p.cfg.v.get("instalaciones_ocio", True) or l is None or l.get("carta") or l.get("sin_cafeteria"):
         return None
     especial = next((t for t in p.datos.get("tipos_negocio_mas", ())
                      if isinstance(t, dict) and t.get("id") == l.get("especial")), {})
@@ -25,9 +26,9 @@ def edificio(p, l):
 
 
 def registros(p):
-    if not p.cfg.v.get("instalaciones_ocio", True):
+    if not espiritu_estado.local(p) or not p.cfg.v.get("instalaciones_ocio", True):
         return []
-    clave = (repr(p.datos.get("cafeterias", ())), repr(p.datos.get("tipos_negocio_mas", ())),
+    clave = (repr(p.datos.get("areas_servicio", ())), repr(p.datos.get("cafeterias", ())), repr(p.datos.get("tipos_negocio_mas", ())),
              tuple((r.get("id"), r.get("lugar"), r.get("negocio")) for r in p.datos.get("comercios_historicos", ()) if isinstance(r, dict)),
              tuple((id(l), l.tipo, l.nombre, repr(l.get("carta")), l.get("sin_cafeteria"), l.get("edificio_id"), l.get("especial")) for l in p.lugares.values()))
     previo = getattr(p, "_cafeterias_catalogo", None)
@@ -38,7 +39,8 @@ def registros(p):
         s = plantilla(p, l)
         if s is None:
             continue
-        out.append(dict(id="cafeteria:" + l.id, lugar=l.id, negocio=l.get("edificio_id") or l.id,
+        area = areas_catalogo.negocio(p, l)
+        out.append(dict(id="cafeteria:" + l.id, lugar=l.id, negocio=area.id if area is not None else l.get("edificio_id") or l.id,
                         nombre=tr("Cafetería de {lugar}").format(lugar=l.nombre),
                         ayuda=tr("Comida y bebida del propio local, con existencias, compras y caja compartidas por clientes y personal."),
                         productos=list(s["productos"]), modos=["comer", "llevar"],

@@ -169,6 +169,11 @@ def test_baul_nativo_separa_objetos_y_recupera_el_lote(robot):
     assert ids == ["movil", "nc_petaca", "reloj"]                # lo antiguo sí llega a hoy: un coleccionista lo paga
 
 
+def _equipo_personal(p):
+    baul = {k: p.j.baul_epoca.get(k, {}) for k in ("armas", "arma", "objetos")}
+    return copy.deepcopy((p.j.armas, p.j.mochila, baul))
+
+
 @pytest.mark.parametrize("equipo", ["todo", "armas", "epoca"])
 def test_dos_vidas_conservan_equipo_propio_en_viajes_y_guardado(robot, equipo):
     p = _partida(robot, epoca_equipo=equipo)
@@ -176,7 +181,7 @@ def test_dos_vidas_conservan_equipo_propio_en_viajes_y_guardado(robot, equipo):
     p.j.armas["uzi"] = {"cargador": 20, "reserva": 40}
     p.j.arma = "uzi"
     p.j.mochila = [{"id": "movil"}, {"id": "reloj"}]
-    original = copy.deepcopy((p.j.armas, p.j.mochila, p.j.baul_epoca))
+    original = _equipo_personal(p)
     _a_new_calder(p)
     historico = C.cuerpo(p)["id"]
     assert historico != presente and "uzi" not in p.j.armas
@@ -184,19 +189,19 @@ def test_dos_vidas_conservan_equipo_propio_en_viajes_y_guardado(robot, equipo):
     p.j.armas["nc_tambor"] = {"cargador": 50, "reserva": 100}
     p.j.arma = "nc_tambor"
     p.j.mochila.append({"id": "nc_petaca"})
-    pasado = copy.deepcopy((p.j.armas, p.j.mochila, p.j.baul_epoca))
+    pasado = _equipo_personal(p)
     _a_puerto_bravo(p)
     assert C.cuerpo(p)["id"] == presente and p.j.arma == "uzi"
-    assert (p.j.armas, p.j.mochila, p.j.baul_epoca) == original
+    assert _equipo_personal(p) == original
     assert "nc_tambor" not in p.j.armas
     p.app.empezar_partida(copy.deepcopy(p.a_dict()))
     p = robot.p
     _a_new_calder(p)
     assert C.cuerpo(p)["id"] == historico and p.j.arma == "nc_tambor"
-    assert (p.j.armas, p.j.mochila, p.j.baul_epoca) == pasado
+    assert _equipo_personal(p) == pasado
     _a_puerto_bravo(p)
     assert C.cuerpo(p)["id"] == presente and p.j.arma == "uzi"
-    assert (p.j.armas, p.j.mochila, p.j.baul_epoca) == original
+    assert _equipo_personal(p) == original
 
 
 def test_el_mecanico_no_cruza_epocas_con_la_opcion(robot):

@@ -81,7 +81,8 @@ class ComercioLocal(Subsistema):
 
     def _abierto(self, l):
         n = self.negocio(l)
-        return bool(n and n is navegacion_interiores.edificio(self.p, l)
+        edificio = navegacion_interiores.edificio(self.p, l)
+        return bool(n and edificio is not None and self.negocio(edificio) is n
                     and all(self.p.lugar_abierto(x) and encuentros.local_abierto(self.p, x)[0]
                               for x in (l, n)))
 
