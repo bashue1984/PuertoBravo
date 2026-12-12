@@ -40,7 +40,7 @@ MODULOS = ("loteria", "presente_pausa", "ventanillas", "desarme", "votar", "bano
            "ciudad_mas", "vida_mas", "mundo_vida", "sonido_mas", "historia_mas", "adultos_ciudad", "noqueo",
            "calle_ausencia", "agente_servicio", "carretera", "parque_rampas", "contenido_red", "suenos_noche",
            "voluntad", "tiempo_real", "infancia", "cuidados_mayores", "comercio_local", "reparto_leche",
-           "trapero", "progreso_protegido", "doble_jugador", "espiritu", "espiritu_acciones")
+           "trapero", "progreso_protegido", "doble_jugador", "espiritu", "espiritu_acciones", "historica")
 
 _CLASES = []
 

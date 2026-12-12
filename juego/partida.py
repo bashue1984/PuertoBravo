@@ -1013,6 +1013,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.decir(cerrada or self.aviso_sin_conexion(mapa_id))
             return
         from . import necesidades_npc, realismo_vehiculos, combate_interiores
+        self.sis.historica.preparar_mapa(mapa_id)
         self.eventos.emitir("antes_cambiar_mapa")
         combate_interiores.antes_transicion(self)
         from . import misiones_captura
