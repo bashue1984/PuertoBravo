@@ -1,4 +1,5 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
+from . import proteccion_jugador as PJ
 from .i18n import tr
 from .estado_infancia import activa as infancia_activa
 import math
@@ -784,7 +785,7 @@ class Combate:
             dano -= abs_
             if j.blindaje <= 0:
                 self.decir(tr("El chaleco ya no aguanta más."))
-        j.salud -= dano
+        j.salud = PJ.limitar_salud(self, j.salud - dano)
         vehiculos_delincuentes.dano_jugador(self, antes, j.salud)
         self.app.vibrar(min(1.0, 0.3 + dano / 40.0), 0.4, 220)
         if getattr(self, "_ee_sin_dolor", None) is not j:
@@ -1446,6 +1447,8 @@ class Combate:
         self.objetivo = None
 
     def morir(self, *, causa=None):
+        if PJ.evitar_muerte(self):
+            return
         if infancia_activa(self):
             return
         if self.transicion:

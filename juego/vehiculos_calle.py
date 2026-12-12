@@ -22,6 +22,7 @@ bomberos que acuden a los incendios, la manguera del camión de bomberos y la gr
 
 Los números, las frases, las clases de masa y las lesiones están en data/datos/vehiculos_calle.json, que un mod cambia.
 """
+from . import proteccion_jugador as PJ
 from .i18n import tr
 import math
 import random
@@ -284,14 +285,18 @@ class VehiculosCalle:
         quien = nombre or c["nombre"]
         self.son(c.get("sonido") or "golpe", xy=origen, vol=1.0)
         self.app.vibrar(1.0, 1.0, 500 if c["masa"] >= 5000 else 300)
-        if self.transicion or self.cfg["invulnerable"]:
+        if self.transicion or PJ.sin_dano(self):
             self.decir(frase("frases_atropello", vehiculo=quien))
             return False
         self.j.stats["atropellado"] = self.j.stats.get("atropellado", 0) + 1
         if c["vel_mortal"] > 0 and vel >= c["vel_mortal"] and random.random() * 100 < c["mortal_pct"]:
+            self.j.salud = PJ.limitar_salud(self, 0.0)
+            if self.j.salud > 0:
+                self.decir(frase("frases_atropello", vehiculo=quien), True)
+                self.son("dolor", vol=0.9)
+                return False
             self.decir(frase("frases_mortal", vehiculo=quien), True)
             self.son("hueso_roto", vol=0.9)
-            self.j.salud = 0.0
             self.morir(causa=causa)
             return True
         dano = max(AJ("dano_min"), vel * c["dano_ms"])
@@ -443,8 +448,8 @@ class VehiculosCalle:
         if self._vc_ahora() >= self.j.lesion.get("hasta", 0):
             self.vc_curar_lesion()
             return
-        if x["sangra"] > 0 and not self.cfg["invulnerable"] and not self.transicion:
-            self.j.salud -= x["sangra"] * dt / 60.0
+        if x["sangra"] > 0 and not PJ.sin_dano(self) and not self.transicion:
+            self.j.salud = PJ.limitar_salud(self, self.j.salud - x["sangra"] * dt / 60.0)
             self.t_vc_sangra -= dt
             if self.t_vc_sangra <= 0:
                 self.t_vc_sangra = max(5.0, AJ("sangra_aviso"))

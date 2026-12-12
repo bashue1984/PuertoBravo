@@ -1430,8 +1430,8 @@
       "categoria": "salud",
       "tipo": "interruptor",
       "donde": "solo",
-      "nombre": "Inmortalidad natural",
-      "ayuda": "El jugador no envejece ni muere por vejez o enfermedades ficticias. No protege a los NPC. El daño de combate conserva sus propios trucos."
+      "nombre": "Inmortalidad del jugador",
+      "ayuda": "Impide cualquier muerte del jugador, incluso por combate, accidentes, ahogamiento, vejez o enfermedades ficticias. Puedes recibir daño sin bajar de 1 de salud; No recibir daño evita ese daño. Creces hasta los 18 años y después dejas de envejecer. No protege a los NPC."
     },
     {
       "id": "inmunidad_enfermedades",

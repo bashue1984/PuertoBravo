@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import uuid
 
+from . import proteccion_jugador as PJ
 from .i18n import tr
 from . import cifrado, rutas, vida
 from .menus import Menu, Opcion
@@ -272,6 +273,8 @@ def muerte_natural(p, *, automatico=False):
     """True consume la transición; el llamador no debe seguir con morir/hospital."""
     if not _vigente(p):
         return False
+    if PJ.evitar_muerte(p, natural=True):
+        return True
     if getattr(p, "_herencia_iniciada", False):
         return True
     p._herencia_iniciada = True
