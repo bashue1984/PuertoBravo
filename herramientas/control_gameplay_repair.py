@@ -10,7 +10,7 @@ CASOS = (
     ("juego/cafeterias.py", 'negocio=area.id if area is not None else l.get("edificio_id") or l.id',
      'negocio=l.get("edificio_id") or l.id',
      "pruebas/test_comercio_carretera.py", "test_cafeteria_del_hotel_vende"),
-    ("juego/vuelo.py", ' or m.epoca != self.mundo.epoca:', ':',
+    ("juego/vuelo.py", ' or getattr(m, "epoca", None) != getattr(self.mundo, "epoca", None):', ':',
      "pruebas/test_171_vuelo.py", "test_destinos_aereos_no_cruzan_epocas"),
     ("juego/areas_servicio.py", 'caja["saldo"] += cantidad', 'caja["saldo"] += 0',
      "pruebas/test_carretera_lugares.py", "test_surtidor_nativo_reposta"),
@@ -21,6 +21,8 @@ CASOS = (
     ("juego/epocas.py", 'if antes == despues or not contenido.permite(p, "epocas"):',
      'if True:', "pruebas/test_184_epocas.py", "test_baul_nativo_separa"),
 )
+if sys.argv[1:] == ["vuelo"]:
+    CASOS = tuple(caso for caso in CASOS if caso[0] == "juego/vuelo.py")
 for nombre, bueno, roto, prueba, caso in CASOS:
     ruta = Path(nombre)
     original = ruta.read_text(encoding="utf-8")
@@ -38,4 +40,4 @@ for nombre, bueno, roto, prueba, caso in CASOS:
         ruta.write_text(original, encoding="utf-8")
     sano = subprocess.run(orden)
     assert sano.returncode == 0, nombre
-print("Siete controles detectados y restaurados.", flush=True)
+print(f"{len(CASOS)} controles detectados y restaurados.", flush=True)

@@ -1674,3 +1674,16 @@ def test_destinos_aereos_no_cruzan_epocas(robot, datos_de_serie, origen):
         assert p.mapas[encargo["mapa"]].epoca == mapa.epoca
     else:
         assert ofertas == [] and encargo is None
+
+
+def test_plan_de_vuelo_desde_el_mar_conserva_destinos_del_presente(robot, datos_de_serie):
+    p = _vuelo(robot)
+    mar = next(m for m in p.mapas.values() if m.tipo == "mar")
+    p.cambiar_mapa(mar.id, 300, 300)
+    v = p.crear_vehiculo("helicoptero", *p.pos(), 0, None)
+    destinos = {d["mapa"].id for d in p.vuelo_destinos(v)}
+    esperados = {m.id for m in p.mapas.values()
+                 if m.tipo not in ("mar", "recinto") and getattr(m, "epoca", None) is None
+                 and any(l.tipo in V.CAMPOS for l in m.lugares.values())}
+    assert destinos == esperados and destinos
+    assert p.mundo is mar and v in p.vehiculos

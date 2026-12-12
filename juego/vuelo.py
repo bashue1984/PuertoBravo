@@ -576,7 +576,7 @@ class Vuelo:
         aqui = punto_aire(self.mundo.id)
         out = []
         for m in self.mapas.values():
-            if m.id == self.mundo.id or m.tipo in ("mar", "recinto") or m.epoca != self.mundo.epoca:
+            if m.id == self.mundo.id or m.tipo in ("mar", "recinto") or getattr(m, "epoca", None) != getattr(self.mundo, "epoca", None):
                 continue
             campos = [l for l in m.lugares.values() if l.tipo in CAMPOS]
             if not campos:
@@ -959,7 +959,7 @@ class Vuelo:
         tipos = AJ.lista("sitios_discretos")
         ops = []
         for m in self.mapas.values():
-            if m.id == self.mundo.id or m.tipo in ("mar", "recinto") or m.epoca != self.mundo.epoca or not any(q.tipo in CAMPOS for q in m.lugares.values()):
+            if m.id == self.mundo.id or m.tipo in ("mar", "recinto") or getattr(m, "epoca", None) != getattr(self.mundo, "epoca", None) or not any(q.tipo in CAMPOS for q in m.lugares.values()):
                 continue
             campos = [q for q in m.lugares.values() if q.tipo in CAMPOS]
             sitios = [q for q in m.lugares.values() if q.tipo in tipos and all(math.hypot(q.x - c.x, q.y - c.y) > 120 for c in campos)]
@@ -1115,7 +1115,7 @@ class Vuelo:
         aqui = punto_aire(self.mundo.id)
         destinos = []
         for m in self.mapas.values():
-            if m.id == self.mundo.id or m.tipo in ("mar", "recinto") or m.epoca != self.mundo.epoca:
+            if m.id == self.mundo.id or m.tipo in ("mar", "recinto") or getattr(m, "epoca", None) != getattr(self.mundo, "epoca", None):
                 continue
             campos = sorted((q for q in m.lugares.values() if q.tipo in CAMPOS), key=lambda q: q.id)
             if campos:
