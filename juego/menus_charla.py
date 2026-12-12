@@ -137,7 +137,7 @@ def conocidos(p):
         lista = []
         for k in reversed(j.conocidos):
             if k.get("familia_id"):
-                lista += familia_origen.opciones_contacto(p, k)
+                lista += familia_origen.opciones_contacto(p, k, lambda: m)
                 continue
             amistad = int(k.get("amistad", 0))
             lista.append(Opcion(tr('{nombre}, {oficio}, de {v}. Os conocisteis el día {dia}').format(nombre=(k['nombre']), oficio=(k['oficio']), v=(p.mapas[k['mapa']].nombre if k['mapa'] in p.mapas else tr('por ahí')), dia=(k['dia']))

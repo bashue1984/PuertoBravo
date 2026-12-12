@@ -17,7 +17,7 @@ def aplicar(esquemas, secciones):
             c("nombre", tr("Nombre del familiar"), req=True),
             c("nombre_rol", tr("El nombre es una etiqueta de parentesco"), "si_no",
               ayuda=tr("Asigna un nombre propio de los datos una sola vez. Conserva los nombres personales ya guardados.")),
-            c("nombre_anterior", tr("Etiqueta antigua del familiar")),
+            c("etiquetas_anteriores", tr("Etiquetas antiguas del familiar"), "textos"),
             c("hogar_adulto", tr("Vivienda familiar al llegar a la adultez"),
               ayuda=tr("Identificador de una vivienda existente. No sustituye cuidados, traslados ni otros domicilios guardados.")),
             c("genero", tr("Género"), "opcion", ops=[("h", tr("Masculino")), ("m", tr("Femenino"))]),

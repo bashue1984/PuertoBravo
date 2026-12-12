@@ -31,13 +31,18 @@ def ficha(p, f):
 def preparar(p):
     """Migra solo etiquetas antiguas; nunca crea, rejuvenece ni sustituye personas."""
     datos = p.j.infancia.datos
-    if not datos.get("familia_iniciada") or getattr(p.app, "enlace", None) or getattr(p, "red", None):
+    if getattr(p.app, "enlace", None) or getattr(p, "red", None):
+        return
+    familia = (getattr(p.j, "ciclo_vida", None) or {}).get("familia", {})
+    p.j.conocidos[:] = [k for k in p.j.conocidos if not k.get("familia_id")
+                       or isinstance(familia.get(k["familia_id"]), dict)]
+    if not datos.get("familia_iniciada"):
         return
     adulto = datos.get("fase") in ("transicion", "prision", "adulta")
     for f in registros(p):
         d = ficha(p, f)
         if not f.get("nombre_asignado"):
-            etiquetas = (d.get("nombre"), d.get("nombre_anterior"), tr(d.get("nombre_anterior", "")))
+            etiquetas = [d.get("nombre")] + list(d.get("etiquetas_anteriores", []))
             if d.get("nombre_rol") and f.get("nombre") in etiquetas:
                 rng = random.Random(str(p.j.semilla) + ":familia:" + f["id"])
                 f["nombre"] = rng.choice(gente.nombres(f.get("genero", "h")))
@@ -111,14 +116,32 @@ def localizar(p, contacto):
     return True
 
 
-def opciones_contacto(p, k):
-    return [
+def proteger_opciones(p, opciones, menu):
+    """Un menú cerrado, cubierto o de otra vida no conserva acciones activas."""
+    jugador = p.j
+    cuerpo = (getattr(jugador, "ciclo_vida", None) or {}).get("jugador")
+    def proteger(accion):
+        def ejecutar():
+            actual = (getattr(p.j, "ciclo_vida", None) or {}).get("jugador")
+            if (p.app.partida is not p or p.j is not jugador or actual is not cuerpo
+                    or not isinstance(cuerpo, dict) or cuerpo.get("muerto") or not p.app.pila or p.app.pila[-1] is not menu()):
+                return False
+            return accion()
+        return ejecutar
+    for op in opciones:
+        if op.accion:
+            op.accion = proteger(op.accion)
+    return opciones
+
+
+def opciones_contacto(p, k, menu):
+    return proteger_opciones(p, [
         Opcion(lambda: estado(p, k), lambda: p.app.decir(p.llamar_conocido(k), True),
                ayuda=tr("Llama a este mismo familiar y consulta su edad y estado. Un familiar fallecido o desaparecido no contesta.")),
         Opcion(tr("Visitar a {nombre}: marcar su ubicación en el GPS").format(nombre=k["nombre"]),
                lambda: localizar(p, k),
                ayuda=tr("Marca el hogar o centro donde vive ahora. Debes viajar hasta allí; no crea otra persona ni cambia sus cuidados.")),
-    ]
+    ], menu)
 
 
 def es_hogar(p, l):

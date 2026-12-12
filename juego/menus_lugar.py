@@ -517,7 +517,9 @@ def _casa(p, l):
     app = p.app
     j = p.j
     if familia_origen.es_hogar(p, l):
-        _menu_lugar(p, l, familia_origen.opciones_hogar(p, l, familia_cuidados.menu_persona))
+        ops = familia_origen.opciones_hogar(p, l, familia_cuidados.menu_persona)
+        menu = _menu_lugar(p, l, ops)
+        familia_origen.proteger_opciones(p, ops, lambda: menu)
         return
     ajena = l.tipo == mudanza.TIPO                           # la casa de tu pareja (mudanza.py, issue 83): no es tuya
     if ajena and not mudanza.es_hogar(p, l):                 # no vives allí: la puerta, y lo de mudarte

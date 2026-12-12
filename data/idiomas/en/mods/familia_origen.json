@@ -21,8 +21,8 @@
     "La casa de la tutora, junto al piso de la abuela. Conserva su hogar propio y puedes venir de visita.": "Your caregiver's home, next to Grandma's flat. She has her own home, which you can visit.",
     "El nombre es una etiqueta de parentesco": "The name is a family-role label",
     "Asigna un nombre propio de los datos una sola vez. Conserva los nombres personales ya guardados.": "Assign a personal name from the data once. Preserve personal names already saved.",
-    "Etiqueta antigua del familiar": "Previous family-role label",
     "Vivienda familiar al llegar a la adultez": "Family home at adulthood",
-    "Identificador de una vivienda existente. No sustituye cuidados, traslados ni otros domicilios guardados.": "The identifier of an existing home. Does not replace saved care, transfers or other addresses."
+    "Identificador de una vivienda existente. No sustituye cuidados, traslados ni otros domicilios guardados.": "The identifier of an existing home. Does not replace saved care, transfers or other addresses.",
+    "Etiquetas antiguas del familiar": "Previous family-role labels"
   }
 }

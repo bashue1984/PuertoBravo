@@ -257,7 +257,7 @@ def edad_encarna(s):
 def resumen(s):
     lineas = [tr("{nombre}: {edad} años; ánimo {animo}.").format(
         nombre=" ".join(x for x in (s.j.nombre, s.j.apellido) if x),
-        edad=int(s.edad), animo=s.p.animo_txt())]
+        edad=int(C.edad(s.p)), animo=s.p.animo_txt())]
     for r in _registros(s):
         anos = int(C.edad(s.p, r["cuerpo"]))
         estado = tr("con vida") if _vivo(r) else tr("ha fallecido")

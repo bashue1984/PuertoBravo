@@ -8,6 +8,7 @@ import pytest
 from juego import ciclo_vida as C, familia_cuidados as F, familia_origen as O
 from juego import infancia_familia as IF, menus_charla as MC, menus_lugar as ML
 from juego import combate_interiores as CI, encuentros as E, i18n, mundo as M
+from juego.menus import Menu, Opcion
 from juego import herencia_personaje as H, justicia as J, prision_prologo as PP
 from pruebas.test_infancia_integracion import nueva, elegir
 from pruebas.test_infancia_familia_adulta import terminar_familia
@@ -52,12 +53,12 @@ def test_migracion_de_etiquetas_preserva_nombres_personales_y_cuerpos(robot):
     fs = registros(p)
     fs["madre"].update(nombre="Nombre elegido", apellido="Apellido elegido")
     fs["madre"].pop("nombre_asignado")
-    fs["padre"].update(nombre="Padre")
+    fs["padre"].update(nombre="Father")
     fs["padre"].pop("nombre_asignado")
     cuerpos = {f["id"]: f["cuerpo"] for f in fs.values()}
     O.preparar(p)
     assert O.nombre(fs["madre"]) == "Nombre elegido Apellido elegido"
-    assert fs["padre"]["nombre"] != "Padre"
+    assert fs["padre"]["nombre"] != "Father"
     nombres = {f["id"]: O.nombre(f) for f in fs.values()}
     O.preparar(p)
     assert {f["id"]: O.nombre(f) for f in fs.values()} == nombres
@@ -129,11 +130,11 @@ def test_contactos_familiares_no_se_pierden_al_conocer_mas_personas(robot):
 def test_puertas_vecinas_conservan_todos_los_lugares_existentes(robot):
     p = nueva(robot)
     actual = p.mapas["puerto_bravo"]
-    datos = copy.deepcopy(p.datos["ciudad"])
+    datos = copy.deepcopy(M.cargar_datos(con_mods=False)["ciudad"])
     datos["lugares"] = [l for l in datos["lugares"] if l["id"] not in ("casa_padres", "casa_tutora_familia")]
     original = M.Mundo(datos)
     for ident, l in original.lugares.items():
-        assert (actual.lugares[ident].x, actual.lugares[ident].y) == (l.x, l.y), ident
+        assert (actual.lugares_todos[ident].x, actual.lugares_todos[ident].y) == (l.x, l.y), ident
     abuela = actual.lugares["casa_abuela"]
     for ident in ("casa_padres", "casa_tutora_familia"):
         l = actual.lugares[ident]
@@ -156,7 +157,7 @@ def test_visitar_hogar_nativo_usa_actores_originales_y_no_compra_propiedad(robot
     q = next(q for q, r in p._familia_actores.items() if r is f)
     cuerpo, fisico = f["cuerpo"], copy.deepcopy(f["fisico"])
     ML.lugar(p, l)
-    assert p.app.pila[-1].titulo == l.nombre
+    assert p.app.pila[-1].titulo.startswith(l.nombre + ". ")
     assert not any(o.texto.startswith("Comprar por") for o in p.app.pila[-1].opciones)
     elegir(p.app, O.nombre(f) + ":")
     assert any(o.texto == "Saludar y preguntar cómo se encuentra" for o in p.app.pila[-1].opciones)
@@ -223,7 +224,8 @@ def test_heredero_no_adopta_a_los_abuelos_como_padres_ni_resucita(robot):
     q = robot.p
     O.preparar(q)
     assert C.cuerpo(q)["id"] == heredero["id"]
-    assert C.cuerpo(q)["padres"] == padres and ident in padres
+    assert C.estado(q)["familia"][heredero["id"]]["padres"] == padres and ident in padres
+    assert not (set(C.cuerpo(q).get("padres", [])) & {f["id"] for f in fs.values()})
     assert C.estado(q)["familia"][fs["madre"]["id"]]["muerto"]
     assert not any(r["id"] == fs["madre"]["id"] for r in q._familia_actores.values())
 
@@ -256,3 +258,31 @@ def test_ingles_real_incluye_estado_y_ayuda_de_contactos(robot, monkeypatch):
         assert any(o.texto.startswith("Visit ") for o in menu.opciones)
     finally:
         i18n.cargar("es")
+
+
+@pytest.mark.parametrize("accion", ["llamar", "gps", "visitar"])
+@pytest.mark.parametrize("cambio", ["cerrado", "cubierto", "otra_vida"])
+def test_callback_solo_actua_en_su_menu_y_con_su_protagonista(robot, accion, cambio):
+    p = nueva(robot)
+    terminar_familia(p)
+    f = registros(p)["madre"]
+    k = contactos(p)[f["id"]]
+    l = p.lugares[f["lugar"]]
+    p.j.x, p.j.y = l.x, l.y
+    if accion == "visitar":
+        ML.lugar(p, l)
+        prefijo = O.nombre(f) + ":"
+    else:
+        MC.conocidos(p)
+        prefijo = O.nombre(f) + ":" if accion == "llamar" else "Visitar a " + O.nombre(f)
+    menu = p.app.pila[-1]
+    callback = next(o.accion for o in menu.opciones if o.texto.startswith(prefijo))
+    if cambio == "cerrado":
+        p.app.cerrar(menu)
+    elif cambio == "cubierto":
+        p.app.abrir(Menu(p.app, "Otro menú", [Opcion("Sin acción")]))
+    else:
+        C.estado(p)["jugador"] = copy.deepcopy(C.cuerpo(p))
+    antes = (list(p.app.pila), copy.deepcopy(p.gps), k["ultimo"])
+    assert callback() is False
+    assert (p.app.pila, p.gps, k["ultimo"]) == antes
