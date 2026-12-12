@@ -1,0 +1,60 @@
+name: Player laughter stress relief
+on:
+  push:
+    branches: [work/laugh-stress-20261212]
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install native dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Verify architecture first
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Check syntax
+        run: python -m ruff check --select E9,F63,F7,F82 juego/risa_personaje.py pruebas/test_risa_estres.py
+      - name: Native player laughter and voice regressions
+        run: python -m pytest pruebas/test_risa_estres.py pruebas/test_voz_acciones.py pruebas/test_sonidos_personaje.py pruebas/test_reacciones_derrota.py -q --tb=short
+      - name: Confirm missing relief and shout contamination are detected
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          target = Path("juego/risa_personaje.py")
+          original = target.read_text(encoding="utf-8")
+          mutations = {
+              "missing laugh relief": original.replace("EP.aliviar_actividad(p, recibo)", "pass  # broken control"),
+              "shout contamination": original.replace("if tipo == 'risa' else None", "if tipo in ('risa', 'grito') else None"),
+          }
+          try:
+              for name, text in mutations.items():
+                  assert text != original
+                  target.write_text(text, encoding="utf-8")
+                  run = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_risa_estres.py", "-q", "--tb=short"], check=False)
+                  if run.returncode != 1:
+                      raise AssertionError((name, run.returncode))
+                  print("Detected broken control:", name)
+          finally:
+              target.write_text(original, encoding="utf-8")
+          subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_risa_estres.py", "-q", "--tb=short"], check=True)
