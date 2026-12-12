@@ -172,7 +172,8 @@ def verified_packages(directory, receipt_sha256, ctx, candidate_sha256):
         if not isinstance(asset, dict):
             raise ValueError("Invalid release asset structure")
         name = "PuertoBravo-" + TAG + "-" + kind + ".zip"
-        if asset.get("file") != name or type(asset.get("bytes")) is not int or asset["bytes"] <= 0:
+        # GitHub exige que cada archivo publicado ocupe menos de 2 GiB.
+        if asset.get("file") != name or type(asset.get("bytes")) is not int or not 0 < asset["bytes"] < 2 ** 31:
             raise ValueError("Invalid manual release filename or size")
         path = regular(directory / name)
         if path.stat().st_size != asset["bytes"] or sha256(path) != hash_value(asset.get("sha256")):
