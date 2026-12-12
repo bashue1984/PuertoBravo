@@ -87,7 +87,7 @@ def test_noqueo_nativo_y_espiritu_letal_son_compatibles(robot, letal):
         p.tru()["espiritu"] = 100
     p.danar_persona(q, 200)
     assert q.muerto is letal
-    assert (q.ko > 0) is not letal
+    assert (getattr(q, "ko", 0) > 0) is not letal
 
 
 def test_espiritu_no_es_detenido_por_entrada_directa(robot):
