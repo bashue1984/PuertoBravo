@@ -1,0 +1,72 @@
+name: Verify prison F1 by visible option labels
+on:
+  push:
+    branches: ['fix/prison-help-labels-1857']
+permissions:
+  contents: read
+jobs:
+  prison-help:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Dependencies
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path gate-evidence | Out-Null
+          python -m pip install -r requirements-dev.txt
+          exit $LASTEXITCODE
+      - name: Syntax and architecture
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q 2>&1 | Tee-Object -FilePath gate-evidence/architecture.log
+          exit $LASTEXITCODE
+      - name: Native F1 in Spanish and English
+        shell: pwsh
+        run: |
+          python -m pytest pruebas/test_ayudas_infancia_prision.py -q 2>&1 | Tee-Object -FilePath gate-evidence/native.log
+          exit $LASTEXITCODE
+      - name: Detect an incorrect Save help
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          path = Path("juego/prision_prologo.py")
+          original = path.read_text(encoding="utf-8")
+          old = 'ayuda=tr("Abre el menú de guardado para conservar tu personaje, posición en la prisión y condena pendiente. Cargar la partida deja pausado el avance rápido.")'
+          assert original.count(old) == 1
+          try:
+              path.write_text(original.replace(old, 'ayuda=tr("Guardar partida")'), encoding="utf-8")
+              result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_ayudas_infancia_prision.py", "-k", "test_f1_juicio_ingreso_y_opciones_de_prision_no_adelanta_la_condena", "-q", "--tb=short"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+              print(result.stdout, flush=True)
+              Path("gate-evidence/negative.log").write_text(result.stdout, encoding="utf-8")
+              assert result.returncode == 1 and "2 failed" in result.stdout and "ERROR collecting" not in result.stdout
+          finally:
+              path.write_text(original, encoding="utf-8")
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prison-help-label-evidence
+          path: gate-evidence
+          retention-days: 7
