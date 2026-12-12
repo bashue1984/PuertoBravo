@@ -135,26 +135,26 @@ def test_ayuda_indica_pendiente_completada_y_cuidado_sin_bloquear_otros(robot, m
 
 def test_los_parques_mejoran_forma_solo_al_completar_cada_actividad(robot, monkeypatch):
     p = preparar(robot, monkeypatch)
-    p.j.vida_protagonista["forma"] = 10
+    p.vp()["forma"] = 10
     p.j.hab["resistencia"] = 0
     for actividad in ("parque", "parque_infantil"):
         r = p.sis.infancia.realizar(actividad, acierto=False)
-        assert r["practica"] and p.j.vida_protagonista["forma"] == 10 + p.j.hab["resistencia"]
+        assert r["practica"] and p.vp()["forma"] == 10 + p.j.hab["resistencia"]
         assert p.sis.infancia.realizar(actividad)["forma"] == 2
-        forma = p.j.vida_protagonista["forma"]
+        forma = p.vp()["forma"]
         assert p.sis.infancia.realizar(actividad)["forma"] == 0
-        assert p.j.vida_protagonista["forma"] == forma
-    assert p.j.vida_protagonista["forma"] == 14 and p.j.hab["resistencia"] == 4
+        assert p.vp()["forma"] == forma
+    assert p.vp()["forma"] == 14 and p.j.hab["resistencia"] == 4
     p.app.empezar_partida(copy.deepcopy(p.a_dict()))
     q = p.app.partida
-    assert q.j.vida_protagonista["forma"] == 14
+    assert q.vp()["forma"] == 14
     assert q.sis.infancia.realizar("parque_infantil")["forma"] == 0
 
 
 def test_forma_no_se_concede_si_la_actividad_se_interrumpe_a_los_dieciocho(robot, monkeypatch):
     p = preparar(robot, monkeypatch)
-    p.j.vida_protagonista["forma"] = 20
+    p.vp()["forma"] = 20
     C.cuerpo(p)["edad_dias"] = 18 * C.ANIO - 1
     p.reloj = 1430
     r = p.sis.infancia.realizar("parque")
-    assert r["motivo"] == "interrumpida" and p.j.vida_protagonista["forma"] == 20
+    assert r["motivo"] == "interrumpida" and p.vp()["forma"] == 20
