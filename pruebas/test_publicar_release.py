@@ -499,3 +499,37 @@ def test_main_does_not_print_private_exception_type_or_message(prepared, monkeyp
     assert "Release publication stopped (RuntimeError)" in captured.err
     assert all(value not in captured.out + captured.err for value in
                ("SECRET-TEST-TOKEN", "https://", "signature=", "C:/Private", "PrivateTokenInClassName"))
+
+
+@pytest.mark.parametrize("kind", P.KINDS)
+@pytest.mark.parametrize("size,allowed", [(2 ** 31 - 1, True), (2 ** 31, False), (2 ** 31 + 1, False)])
+def test_package_size_boundary_before_any_publication(prepared, monkeypatch, kind, size, allowed):
+    directory, report, _, c = prepared
+    target = directory / report["assets"][kind]["file"]
+    report["assets"][kind]["bytes"] = size
+    receipt = directory / P.RECEIPT
+    receipt.write_text(json.dumps(report), encoding="utf-8")
+    digest = P.sha256(receipt)
+    stat = Path.stat
+
+    def measured(path, *args, **kwargs):
+        info = stat(path, *args, **kwargs)
+        if path != target:
+            return info
+        # Solo se simula el tamaño; los bytes, la huella y los demás controles son reales.
+        fields = list(info)
+        fields[6] = size
+        return type(info)(fields)
+
+    monkeypatch.setattr(Path, "stat", measured)
+    api = FakeGithub()
+    if allowed:
+        validated_report, assets = P.verified_packages(directory, digest, c, "b" * 64)
+        assert validated_report["assets"][kind]["bytes"] == size
+        assert assets[target.name]["bytes"] == size
+    else:
+        with pytest.raises(ValueError, match="filename or size"):
+            validated_report, assets = P.verified_packages(directory, digest, c, "b" * 64)
+            P.publish_manual(api, validated_report, assets, digest)
+    assert api.events == [] and api.release is None
+    assert len(target.read_bytes()) < 100
