@@ -15,7 +15,6 @@ def preparar(robot, activar=True):
     robot.nueva_partida()
     p = robot.p
     p.cfg["permitir_trucos"] = True
-    C.cuerpo(p)
     if activar:
         p.truco_alternar(P.TRUCO)
         assert p.truco(P.TRUCO)
@@ -291,3 +290,97 @@ def test_no_restaurar_salud_de_una_vida_ya_archivada(robot, marca):
     setattr(p, marca, True)
     p.j.salud = 0
     assert p.j.salud == 0
+
+
+@pytest.mark.parametrize("cargar", [False, True])
+def test_activar_en_adulto_sin_cuerpo_inicializa_identidad_sin_activar_realismo(robot, cargar):
+    p = preparar(robot, False)
+    p.cfg["vida_realista"] = False
+    assert not p.j.ciclo_vida
+    if cargar:
+        datos = copy.deepcopy(p.a_dict())
+        assert not datos["jugador"]["ciclo_vida"]
+        p.app.empezar_partida(datos)
+        p = robot.p
+        assert not p.j.ciclo_vida
+    opciones = {k: p.cfg[k] for k in ("vida_realista", "velocidad_edad", "brotes_ficticios", "brotes_delictivos")}
+    momento = (p.dia, p.reloj)
+    p.j.animo = 130
+    p.j.hab["punteria"] = 7200
+    p.truco_alternar(P.TRUCO)
+    cuerpo = p.j.ciclo_vida["jugador"]
+    assert cuerpo["id"] and cuerpo["edad_dias"] == 30 * C.ANIO
+    p.j.animo = 1
+    p.j.hab["punteria"] = 1
+    assert p.j.animo == 130 and p.j.hab["punteria"] == 7200
+    assert opciones == {k: p.cfg[k] for k in opciones}
+    assert (p.dia, p.reloj) == momento and not C.activo(p)
+
+
+def test_guardado_antiguo_activo_sin_cuerpo_protege_primera_escritura(robot):
+    p = preparar(robot, False)
+    datos = copy.deepcopy(p.a_dict())
+    datos["jugador"]["trucos"]["activos"].append(P.TRUCO)
+    datos["jugador"]["animo"] = 140
+    datos["jugador"]["hab"]["punteria"] = 7800
+    assert not datos["jugador"]["ciclo_vida"]
+    p.app.empezar_partida(datos)
+    q = robot.p
+    q.j.animo = 1
+    q.j.hab = {"punteria": 1}
+    assert q.j.animo == 140 and q.j.hab["punteria"] == 7800
+    assert q.j.ciclo_vida["jugador"]["id"] and not q.cfg["vida_realista"]
+
+
+def test_permiso_solo_y_contexto_no_autorizado_no_crean_cuerpo(robot):
+    p = preparar(robot, False)
+    p.j.animo = 130
+    p.j.animo = 1
+    P.sincronizar(p)
+    assert not p.j.ciclo_vida and not p.trucos_marcada()
+    p.tru()["activos"].append(P.TRUCO)
+    p.cfg["permitir_trucos"] = False
+    P.sincronizar(p)
+    p.j.animo = 150
+    assert not p.j.ciclo_vida
+    p.cfg["permitir_trucos"] = True
+    p.j.animo = 1
+    assert p.j.animo == 150 and p.j.ciclo_vida["jugador"]["id"]
+
+
+@pytest.mark.parametrize("activar", [False, True])
+def test_menu_salud_actual_respeta_maximo_y_maximo_respeta_minimo(robot, activar):
+    p = preparar(robot, False)
+    p.j.salud_max = p.j.salud = 150
+    if activar:
+        p.truco_alternar(P.TRUCO)
+    MT._estadisticas(p, T.POR_ID["estadisticas"])
+    menu = p.app.pila[-1]
+    menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto.startswith("Salud:"))
+    robot.tecla(pygame.K_RIGHT)
+    assert p.j.salud == 150
+    menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto.startswith("Salud máxima:"))
+    robot.tecla(pygame.K_LEFT)
+    assert p.j.salud_max == (150 if activar else 140)
+    assert p.j.salud == p.j.salud_max
+    robot.tecla(pygame.K_RIGHT)
+    menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto.startswith("Salud:"))
+    robot.tecla(pygame.K_RIGHT)
+    assert p.j.salud == p.j.salud_max == (160 if activar else 150)
+
+
+def test_minimo_salud_superior_no_aumenta_maximo_sin_peticion(robot):
+    p = preparar(robot, False)
+    p.j.salud_max, p.j.salud = 100, 150
+    p.truco_alternar(P.TRUCO)
+    assert p.j.salud == 150 and p.j.salud_max == 100
+    MT._estadisticas(p, T.POR_ID["estadisticas"])
+    menu = p.app.pila[-1]
+    menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto.startswith("Salud:"))
+    robot.tecla(pygame.K_RIGHT)
+    assert p.j.salud == 150 and p.j.salud_max == 100
+    menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto.startswith("Salud máxima:"))
+    robot.tecla(pygame.K_LEFT)
+    assert p.j.salud_max == 100
+    robot.tecla(pygame.K_RIGHT)
+    assert p.j.salud_max == 110 and p.j.salud == 150

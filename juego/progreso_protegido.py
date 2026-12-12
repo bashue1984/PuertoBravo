@@ -223,24 +223,31 @@ class Progreso(Subsistema):
             if isinstance(valor, dict) and not (isinstance(valor, Mapa) and valor.dueno() is j):
                 object.__setattr__(j, nombre, Mapa(j, nombre, plano(valor)))
 
-    def cuerpo(self, j):
+    def cuerpo(self, j, crear=False):
         p = self.p
         if (self.suspendido or p.j is not j or getattr(p.app, "partida", None) is not p
                 or getattr(p, "_herencia_iniciada", False) or getattr(p, "_herencia_consumida", False)):
             return None
         comunidad = object.__getattribute__(j, "__dict__").get("comunidad")
         c = getattr(comunidad, "ciclo_vida", {}).get("jugador")
+        if c is None and crear:
+            # entidades importa este módulo: el ciclo de vida solo se importa al usar el truco.
+            from . import ciclo_vida as C
+            c = C.cuerpo(p)
         if (not isinstance(c, dict) or not isinstance(c.get("id"), str) or not c["id"]
                 or c.get("muerto") or c.get("desaparecido")):
             return None
         return c
 
     def permitido(self, j, grupo):
-        if self.consultando or self.cuerpo(j) is None:
+        p = self.p
+        if (self.consultando or self.suspendido or p.j is not j or getattr(p.app, "partida", None) is not p
+                or getattr(p, "_herencia_iniciada", False) or getattr(p, "_herencia_consumida", False)):
             return False
         self.consultando = True
         try:
-            return self.p.truco(TRUCO) and self.p.truco_vale_aqui("habilidades" if grupo == "hab" else "estadisticas")
+            autorizado = p.truco(TRUCO) and p.truco_vale_aqui("habilidades" if grupo == "hab" else "estadisticas")
+            return bool(autorizado and self.cuerpo(j, crear=True) is not None)
         finally:
             self.consultando = False
 
@@ -304,7 +311,7 @@ class Progreso(Subsistema):
 
     def sincronizar(self):
         j = self.p.j
-        if self.cuerpo(j) is None:
+        if not (self.permitido(j, "atributos") or self.permitido(j, "hab")):
             return
         for nombre in ATRIBUTOS:
             valor = object.__getattribute__(j, "__dict__").get(nombre)

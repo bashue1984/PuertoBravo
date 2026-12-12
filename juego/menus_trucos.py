@@ -273,6 +273,13 @@ def _estadisticas(p, t):
                 v = max(actual, v)
                 if PP.minimo(p, attr) is not None:
                     v = max(v, actual + paso * d)
+            if attr == "salud":
+                v = min(v, float(j.salud_max))
+            elif attr == "salud_max":
+                minimo_salud = PP.minimo(p, "salud")
+                if minimo_salud is not None and v < minimo_salud:
+                    # Un máximo ya menor se puede subir por pasos, nunca bajar más.
+                    v = max(actual, v) if actual < minimo_salud else minimo_salud
             PP.poner(p, attr, int(v) if entero else v)
             if attr == "salud_max":
                 j.salud = min(j.salud, j.salud_max)
@@ -281,7 +288,8 @@ def _estadisticas(p, t):
         return Opcion(texto, ajuste=aj, ayuda=tr(
             "Se cambia con las flechas izquierda y derecha, de {paso} en {paso}, entre {lo} y {hi}.").format(
                 paso=paso, lo=lo, hi=hi) + tr(
-            " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor."))
+            " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor.")
+            + (tr(" La salud actual no se puede aumentar por encima de la salud máxima: sube primero el máximo. Un mínimo de salud protegido no se rebaja; tampoco se baja el máximo por debajo de ese mínimo.") if attr in ("salud", "salud_max") else ""))
 
     _lista(p, tr("Tus estadísticas"), [op(*e) for e in ESTADISTICAS
                                       if "." in e[0] or hasattr(j, e[0])],
