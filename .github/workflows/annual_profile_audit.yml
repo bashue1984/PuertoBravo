@@ -1,0 +1,76 @@
+name: Perfil de calendario nativo
+on:
+  push:
+    branches: [work/annual-profile-1861-20261212]
+permissions:
+  contents: read
+jobs:
+  perfil:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        fuente: [60b3e22df410947b9c5292bc15debb6b3671310a, 26270da6213c3f223c219eab178f80c923f8c15d]
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.fuente }}
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Dependencias
+        run: python -m pip install -r requirements-dev.txt
+      - name: Arquitectura
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Perfil acotado de tres días reales
+        shell: pwsh
+        run: |
+          @'
+          """Perfil diagnóstico acotado; no sustituye las tres simulaciones anuales."""
+          import cProfile
+          import pstats
+          import time
+          from pruebas.test_ciclo_vida import _base, _persona
+          
+          
+          def test_perfil_tres_dias_nativos(robot, monkeypatch):
+              p = _base(robot, monkeypatch)
+              _persona(p)
+              perfil = cProfile.Profile()
+              perfil.enable()
+              inicio = time.perf_counter()
+              try:
+                  for n in range(3):
+                      antes = time.perf_counter()
+                      p.pasar_horas(24)
+                      print("DIA_PERFIL", n + 1, "segundos", round(time.perf_counter() - antes, 4),
+                            "personas", len(p.personas), "dia", p.dia, "reloj", p.reloj, flush=True)
+              finally:
+                  perfil.disable()
+                  print("TOTAL_PERFIL", round(time.perf_counter() - inicio, 4), flush=True)
+                  pstats.Stats(perfil).strip_dirs().sort_stats("cumulative").print_stats(35)
+                  pstats.Stats(perfil).strip_dirs().sort_stats("tottime").print_stats(20)
+          '@ | Set-Content -LiteralPath pruebas/test_perfil_anual_diag.py -Encoding utf8
+          python -m pytest pruebas/test_perfil_anual_diag.py -q -s 2>&1 | Tee-Object perfil.log
+          exit $LASTEXITCODE
+      - name: Conservar perfil
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perfil-${{ matrix.fuente }}
+          path: perfil.log
+          retention-days: 3
