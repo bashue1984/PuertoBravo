@@ -61,6 +61,8 @@ jobs:
           import os
           import re
           from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path.cwd()))
           from herramientas import generar_datos as G, poner_version
           from herramientas.incluir_componentes_comunidad import packs_documentados
           idiomas = ("en", "es", "pl", "pt", "ru", "vi", "zh")
