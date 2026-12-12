@@ -1,0 +1,47 @@
+name: Spirit core native validation
+on:
+  push:
+    branches: ['work/spirit-core-1859-20261212']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Architecture before native behavior
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Native spirit regression
+        run: python herramientas/probar_rapido.py pruebas/test_espiritu_core.py pruebas/test_progreso_protegido.py pruebas/test_doble_jugador.py pruebas/test_esquemas_de_datos.py -n 4
+      - name: Deliberately broken reincarnation control
+        shell: python
+        run: |
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          import pytest
+          from juego import doble_recompensa as R
+          R.aplicar = lambda *args: {}
+          result = pytest.main(["pruebas/test_espiritu_core.py::test_reencarnacion_conserva_mundo_y_duplica_experiencia_sin_multiplicadores", "-q"])
+          if result != 1:
+              raise SystemExit("Broken doubling must fail its native behavior assertion.")
+          print("NEGATIVE CONTROL: broken native doubling rejected")

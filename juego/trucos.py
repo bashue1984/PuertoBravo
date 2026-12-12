@@ -51,6 +51,8 @@ TIPOS = {
     "sin_estres_peligro": (I, "solo"),
     "sin_estres_policia": (I, "solo"),
     "doble_mortal": (I, "solo"),
+    "envejecimiento_espiritual": (I, "solo"), "espiritu_poderes": (I, "solo"),
+    "volver_espiritu": (A, "solo"),
     "sin_estres_salud": (I, "solo"), "progreso_protegido": (I, "amigos"),
     "sin_estres_relaciones": (I, "solo"),
     "sin_estres_crianza": (I, "solo"),
@@ -1192,7 +1194,14 @@ def _a_llamar_banda(p, t):
     return ""
 
 
+def _a_volver_espiritu(p, t):
+    if not p.sis.espiritu.entrar(motivo="voluntario", truco=True):
+        raise _NoSePuede(tr("Ahora no puedes volver a ser espíritu."))
+    return ""
+
+
 ACCIONES = {
+    "volver_espiritu": _a_volver_espiritu,
     "plaga_instantanea": lambda p, t: __import__("juego.ciclo_vida", fromlist=["x"]).plaga_instantanea(p),
     "colocar_pinchos": lambda p, t: __import__("juego.trucos_obstaculos", fromlist=["x"]).desplegar(p, "pinchos"),
     "colocar_barrera": lambda p, t: __import__("juego.trucos_obstaculos", fromlist=["x"]).desplegar(p, "barrera"),
