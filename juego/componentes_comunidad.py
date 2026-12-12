@@ -200,7 +200,8 @@ def _es_catalogo(rel):
 
 def _fusionar_catalogo(rel, previo, nuevo, ruta):
     """Conserva frases que sigue usando esta edicion aunque el autor las retire."""
-    if not _es_catalogo(rel) or not isinstance(nuevo.get("json"), dict):
+    if (not _es_catalogo(rel) or not isinstance(nuevo.get("json"), dict)
+            or not isinstance(previo.get("json"), dict)):
         return None
     if os.path.getsize(ruta) > _limite_json(rel):
         return None
@@ -223,8 +224,10 @@ def _fusionar_catalogo(rel, previo, nuevo, ruta):
         return None
     for texto, traduccion in local["textos"].items():
         entrante["textos"].setdefault(texto, traduccion)
-    base = normalizar(previo.get("json", {}))
-    return _mezclar(base if base is not None else {}, local, entrante)
+    base = normalizar(previo["json"])
+    if base is None:
+        return None
+    return _mezclar(base, local, entrante)
 
 
 def _ruta_fs(ruta):

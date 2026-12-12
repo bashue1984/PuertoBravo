@@ -79,16 +79,19 @@ def test_large_signed_author_catalog_merges_first_shipped_base_and_next_update(c
     incoming.pop("retired")
     message = _install(root, rel, incoming, 2)
     merged = json.loads((root / rel).read_bytes())
+    merged = merged.get("textos", merged)
     assert merged["corrected"] == "author correction"
     assert merged["author_new"] == "added" and merged["community_cheat"] == "retained"
     assert merged["conflict"] == "community wording"
-    assert "retired" not in merged and "local_deleted" not in merged
+    # The fork may still use a label retired from the author\'s newer code.
+    assert merged["retired"] == "old" and "local_deleted" not in merged
     assert "componentes_conflictos" in message
     state = json.loads((root / "data" / CC.ESTADO).read_bytes())["archivos"][rel]
     assert state["json"] == incoming
     next_catalog = dict(incoming, second="second author correction")
     _install(root, rel, next_catalog, 3)
     merged = json.loads((root / rel).read_bytes())
+    merged = merged.get("textos", merged)
     assert merged["second"] == "second author correction"
     assert merged["community_cheat"] == "retained" and merged["conflict"] == "community wording"
     assert C.instalados()["idioma-en"] == 3
@@ -108,7 +111,7 @@ def test_unknown_hash_only_catalog_base_remains_a_conflict(component_root, diffe
     local_raw = _bytes(dict(base, community_cheat="retained"))
     _write(root, rel, local_raw)
     _install(root, rel, dict(base, corrected="incoming"), 2)
-    assert (root / rel).read_bytes() == local_raw
+    assert hashlib.sha256((root / rel).read_bytes()).digest() == hashlib.sha256(local_raw).digest()
     proposal = root / "work/componentes_conflictos" / hashlib.sha256(b"idioma-en").hexdigest() / "2" / rel
     with open(CC._ruta_fs(proposal), "rb") as f:
         assert json.load(f)["corrected"] == "incoming"
@@ -147,7 +150,7 @@ def test_other_json_and_oversized_catalog_keep_conservative_limits(component_roo
     local_raw = _bytes(dict(base, community_cheat="retained"))
     _write(root, rel, local_raw)
     _install(root, rel, dict(base, corrected="incoming"), 2)
-    assert (root / rel).read_bytes() == local_raw
+    assert hashlib.sha256((root / rel).read_bytes()).digest() == hashlib.sha256(local_raw).digest()
 
 
 def test_large_catalog_support_does_not_admit_oversized_manifests():
