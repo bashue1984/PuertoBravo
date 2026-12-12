@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path.cwd()
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "herramientas/i18n"))
-from herramientas import candidato_ci as C
+from herramientas import candidato_ci as C, preparar_carpeta_servidor as S
 from herramientas.i18n import extraer, fusionar
 from pruebas.idiomas_comunidad import firma
 from pruebas import test_184_chino as Z, test_184_mando_idiomas as K
@@ -52,13 +52,43 @@ for cod, pairs in edits.items():
     work["textos"] = dict(before[cod])
     work["textos"].update(pairs)
     write(p, work)
-    write(f"data/idiomas/{cod}/textos.json", {"textos": work["textos"]})
 extraer.main([])
-lot = Path("traduccion/en/hechos/lote_ci_fragmentos.json")
-assert not lot.exists()
-write(lot, C.translation_pairs(ROOT))
-assert fusionar.main(["--instalar", "--estricto"]) == 0
-lot.unlink()
+fragmentos = {}
+lotes = []
+for cod in edits:
+    pares = C.translation_pairs(ROOT) if cod == "en" else {}
+    if cod != "en":
+        for path in sorted(Path(f"data/idiomas/{cod}/mods").glob("*.json")):
+            for key, value in read(path)["textos"].items():
+                if key in before[cod]:
+                    continue
+                assert not fusionar.problema(key, value), (cod, path, key)
+                if key in pares:
+                    assert pares[key] == value, (cod, "fragmentos contradictorios", key)
+                pares[key] = value
+    fragmentos[cod] = pares
+    lot = Path(f"traduccion/{cod}/hechos/lote_ci_fragmentos.json")
+    assert not lot.exists()
+    lot.parent.mkdir(parents=True, exist_ok=True)
+    write(lot, pares)
+    lotes.append(lot)
+for cod in edits:
+    args = ["--idioma", cod, "--instalar"] + (["--estricto"] if cod == "en" else [])
+    assert fusionar.main(args) == 0
+    if cod != "en":
+        # Los lotes antiguos no pueden reemplazar valores publicados ya revisados.
+        cat = read(f"data/idiomas/{cod}/textos.json")["textos"]
+        conservadas = {k: v for k, v in before[cod].items()
+                      if k not in edits[cod] and cat.get(k) != v}
+        if conservadas:
+            assert all(k in cat for k in conservadas), (cod, "claves eliminadas por el fusor", list(conservadas))
+            correcciones = read(f"traduccion/{cod}/correcciones.json")
+            correcciones.update(conservadas)
+            write(f"traduccion/{cod}/correcciones.json", correcciones)
+            assert fusionar.main(args) == 0
+        print("NATIVE_MERGE_PRESERVED", cod, len(conservadas))
+for lot in lotes:
+    lot.unlink()
 origin = read("traduccion/origen.json")
 # Other languages retain their reviewed partial coverage. Do not overwrite
 # component corrections or claim complete translation of community features.
@@ -99,7 +129,8 @@ for cod in K.IDIOMAS:
 old["mando"].update(cantidad_muestra_comunidad=len(current), firma_muestra_comunidad=firma(current),
                      cobertura_comunidad=coverage)
 write("pruebas/datos/idiomas_comunidad_1851.json", old)
-zh["componente_previo"] = {"version": zh["componente_version"], "sha256": zh.pop("componente_sha256", None)}
+if zh["componente_version"] != 6:
+    zh["componente_previo"] = {"version": zh["componente_version"], "sha256": zh.pop("componente_sha256", None)}
 zh["componente_version"] = 6
 zh.update(version=VERSION, version_base=BASE, upstream_commit=UPSTREAM,
           componente_revision="Published 1.8.6 signed component audit: d733630aff6427f324f6b9a3a9a1d589a9839ce62f27cfe4ea9de32a917e43f0")
@@ -107,6 +138,7 @@ cat = read("data/idiomas/zh/textos.json")["textos"]
 reviewed = dict(zh["adiciones_revisadas"])
 assert all(before["zh"].get(k) == v for k, v in reviewed.items())
 reviewed.update(edits["zh"])
+reviewed.update({k: v for k, v in fragmentos["zh"].items() if k in origin})
 base = {k: v for k, v in cat.items() if k not in reviewed}
 zh.update(cantidad_oficial=len(base), firma_catalogo_oficial=firma(base), adiciones_revisadas=reviewed,
           comunidad_sin_traducir=sorted(k for k in origin if not cat.get(k)),
@@ -170,4 +202,10 @@ for cod in ("en", "es", "zh"):
 zh["historial_conservado_1858"] = history
 zh["novedades_comunidad_actual"] = actual
 write("pruebas/datos/chino_comunidad_1851.json", zh)
+# Solo cambian los bloques que genera el sistema nativo, nunca la prosa revisada.
+guias = {p: Path(p).read_text(encoding="utf-8") for p in S.guias().values()}
+cambios = S.actualizar_guias()
+for path, anterior in guias.items():
+    assert Z.GENERADOS.sub("", anterior) == Z.GENERADOS.sub("", Path(path).read_text(encoding="utf-8"))
+print("SERVER_GUIDES_UPDATED", [str(Path(p).relative_to(ROOT)) for p, changed in cambios.items() if changed])
 print("REVIEWED_NEW_CALDER_TRANSLATIONS", {k: len(v) for k, v in edits.items()})

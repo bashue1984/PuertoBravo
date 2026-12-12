@@ -38,9 +38,11 @@ jobs:
         shell: python
         run: |
           import json, subprocess
+          from pathlib import Path
           paths = ["traduccion/origen.json", "pruebas/datos/idiomas_comunidad_1851.json", "pruebas/datos/chino_comunidad_1851.json"]
           for cod in ("en", "pt", "ru", "vi", "pl", "zh"):
               paths += [f"traduccion/{cod}/mods/new_calder.json", f"traduccion/{cod}/correcciones.json", f"traduccion/{cod}/{cod}.json", f"data/idiomas/{cod}/textos.json"]
+          paths += [str(p).replace("\\\\", "/") for p in Path("data/docs").glob("servidor_*.html")]
           subprocess.run(["git", "add", "--", *paths], check=True)
           subprocess.run(["git", "-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-m", "Regenerate reviewed 1.8.6.1 language contracts [skip ci]"], check=True)
           subprocess.run(["git", "push", "origin", "HEAD:work/catalogue-1861-20261212"], check=True)
