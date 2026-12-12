@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "ready": false,
+  "source_sha": "",
+  "run_id": "",
+  "run_attempt": "",
+  "publication_attempt": "",
+  "repository": "bashue1984/PuertoBravo",
+  "version": "1.8.5.7",
+  "candidate_artifact_id": null,
+  "candidate_sha256": "",
+  "prepared_artifact_ids": {
+    "windows-x64": null,
+    "portable": null,
+    "source": null,
+    "receipt": null
+  },
+  "receipt_sha256": "",
+  "release_id": null,
+  "release_assets": {
+    "PuertoBravo-cheats-v1.8.5.7-windows-x64.zip": {
+      "id": null,
+      "bytes": null,
+      "sha256": ""
+    },
+    "PuertoBravo-cheats-v1.8.5.7-portable.zip": {
+      "id": null,
+      "bytes": null,
+      "sha256": ""
+    },
+    "PuertoBravo-cheats-v1.8.5.7-source.zip": {
+      "id": null,
+      "bytes": null,
+      "sha256": ""
+    },
+    "release-receipt.json": {
+      "id": null,
+      "bytes": null,
+      "sha256": ""
+    }
+  },
+  "remove_ambient_music": false,
+  "manual_notes_sha256": "",
+  "reviewed_notes_sha256": ""
+}

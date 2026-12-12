@@ -1,0 +1,132 @@
+name: Validate inert community release infrastructure
+on:
+  push:
+    branches: ['work/release-infrastructure-prep-1857']
+permissions:
+  contents: read
+jobs:
+  infrastructure:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Dependencies and evidence
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path gate-evidence | Out-Null
+          python -m pip install -r requirements-dev.txt
+          exit $LASTEXITCODE
+      - name: Syntax and architecture
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q 2>&1 | Tee-Object -FilePath gate-evidence/architecture.log
+          exit $LASTEXITCODE
+      - name: Native signing, resolver and simulated activation
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_activar_actualizacion_comunidad.py pruebas/test_conservar_componentes_activacion.py pruebas/test_github_actualizacion_comunidad.py -n 3 2>&1 | Tee-Object -FilePath gate-evidence/activation.log
+          exit $LASTEXITCODE
+      - name: Simulated cleanup and deliberate regressions
+        shell: python
+        run: |
+          import hashlib
+          import io
+          import json
+          from pathlib import Path
+          import sys
+          import types
+          import unittest
+          import urllib.parse
+          import urllib.request
+          source = Path("herramientas/limpiar_releases_comunidad.py").read_text(encoding="utf-8")
+          config = json.loads(Path("docs/release-cleanup-1.8.5.7.json").read_text(encoding="utf-8"))
+          assert config["ready"] is False
+          test_source = Path("herramientas/probar_limpieza_releases.py").read_text(encoding="utf-8")
+          coordinator = Path("herramientas/conservar_componentes_activacion.py").read_text(encoding="utf-8")
+          url = "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/componentes.json"
+          with urllib.request.urlopen(url, timeout=45) as response:
+              final = urllib.parse.urlsplit(response.url)
+              assert final.scheme == "https" and final.hostname in {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
+              component_raw = response.read(65537)
+          assert len(component_raw) == 1821 and hashlib.sha256(component_raw).hexdigest() == "aa3ccfeb639412c308859ac15e3843e8e31f02870852583d2f4ba64701d2eb05"
+          def module_for(code):
+              module = types.ModuleType("cleanup_module")
+              exec(compile(code, "reviewed-cleanup.py", "exec"), module.__dict__)
+              module.REVIEWED_SCRIPT = code
+              module.REVIEWED_CONFIG = config
+              module.ACTIVATION_RECEIPT_SOURCE = coordinator
+              module.ACTIVATION_COMPONENT_BYTES = component_raw
+              return module
+          module = module_for(source)
+          sys.modules["cleanup_module"] = module
+          tests = types.ModuleType("cleanup_simulation_tests")
+          sys.modules[tests.__name__] = tests
+          exec(compile(test_source, "cleanup-simulation-tests.py", "exec"), tests.__dict__)
+          result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromModule(tests))
+          if not result.wasSuccessful():
+              raise SystemExit(1)
+          mutations = [
+              ('require(actual == digest, "Live manifest differs from the reviewed audit")',
+               'require(True, "Live manifest differs from the reviewed audit")',
+               "TestCleanup.test_changed_feed_hash_blocks"),
+              ('require(method == "GET" or method == "DELETE" and path in self.delete_paths,',
+               'require(method in ("GET", "DELETE"),',
+               "TestCleanup.test_only_exact_allowlisted_delete_endpoints"),
+              ('receipt_identifier(report.get("release_id")) == latest["id"]',
+               'report.get("release_id") == latest["id"]',
+               "TestCleanup.test_actual_coordinator_receipt_is_accepted_with_music_preserved"),
+          ]
+          for old, broken, name in mutations:
+              assert source.count(old) == 1
+              tests.C = module_for(source.replace(old, broken))
+              captured = io.StringIO()
+              result = unittest.TextTestRunner(stream=captured, verbosity=2).run(unittest.defaultTestLoader.loadTestsFromName(name, tests))
+              if result.wasSuccessful() or result.errors or not result.failures:
+                  print(captured.getvalue())
+                  raise AssertionError("The simulated regression was not detected")
+              print("Expected assertion failure:", name, len(result.failures))
+          print("All cleanup simulations and three controls passed; no real deletion was made.")
+      - name: Deliberately remove activation readiness
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          path = Path("herramientas/activar_actualizacion_comunidad.py")
+          original = path.read_text(encoding="utf-8")
+          anchor = ' or data.get("ready") is not True'
+          assert original.count(anchor) == 1
+          try:
+              path.write_text(original.replace(anchor, ""), encoding="utf-8")
+              result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_conservar_componentes_activacion.py", "-k", "test_incomplete_or_music_removal_configuration_blocks_every_mutation", "-q", "--tb=short"], text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              print(result.stdout[-7000:])
+              Path("gate-evidence/negative-readiness.log").write_text(result.stdout, encoding="utf-8")
+              assert result.returncode == 1 and "FAILED" in result.stdout and "ERROR collecting" not in result.stdout
+          finally:
+              path.write_text(original, encoding="utf-8")
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inert-release-infrastructure-evidence
+          path: gate-evidence
+          retention-days: 7
