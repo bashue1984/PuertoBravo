@@ -1,0 +1,43 @@
+name: Inmortalidad - rutas nativas
+on:
+  push:
+    branches: [bugfix/inmortalidad-jugador-20261212]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Auditoria estatica de rutas de muerte y salud
+        shell: python
+        run: |
+          import ast
+          from pathlib import Path
+          calls = {"morir", "muerte_natural", "procesar_muerte", "vs_al_morir", "_vs_terminar", "pd_caer"}
+          total = 0
+          for p in sorted(Path("juego").glob("*.py")):
+              text = p.read_text(encoding="utf-8-sig")
+              source = text.splitlines()
+              tree = ast.parse(text)
+              hits = set()
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Call):
+                      name = getattr(node.func, "attr", getattr(node.func, "id", ""))
+                      if name in calls:
+                          hits.add(node.lineno)
+                  if isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+                      targets = getattr(node, "targets", [getattr(node, "target", None)])
+                      if any(isinstance(n, ast.Attribute) and n.attr == "salud"
+                             for t in targets if t is not None for n in ast.walk(t)):
+                          hits.add(node.lineno)
+                  if isinstance(node, ast.FunctionDef) and node.name in calls:
+                      hits.add(node.lineno)
+              if hits:
+                  print(str(p) + ":")
+                  for line in sorted(hits):
+                      print("  " + str(line) + ": " + source[line - 1].strip()[:240])
+                  total += len(hits)
+          print("TOTAL_CODE_LOCATIONS", total)
