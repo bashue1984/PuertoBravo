@@ -1,16 +1,16 @@
-"""Continuación de una vida natural: descendencia real o el NG+ nativo."""
+"""Preferencias de partida y entrada compatible a la continuación de una vida."""
 import copy
 import json
 from pathlib import Path
 import uuid
 
-from . import proteccion_jugador as PJ
+from . import proteccion_jugador as PJ, continuacion_vida
 from .i18n import tr
 from . import cifrado, rutas, vida
 from .menus import Menu, Opcion
 
 PREFERENCIAS = "ngplus_preferencias"
-AYUDA_PREFERENCIAS = tr("Guarda el nombre, apellido, trato, voz, cuatro habilidades y ventaja inicial de tu próxima Nueva partida conservando lo ganado. Si mueres de forma natural sin hijos reales, se usa este perfil automáticamente. El dinero y los bienes ganados se conservan; el perfil sustituye tus valores personales de inicio. No cambia a tu personaje actual.")
+AYUDA_PREFERENCIAS = tr("Guarda el nombre, apellido, trato, voz, habilidades y ventaja inicial para una Nueva partida conservando lo ganado elegida manualmente. La muerte no inicia otra partida: continúa con un heredero o en el hospital. No cambia a tu personaje actual.")
 
 # Bienes y obligaciones vinculadas. No son la identidad, la pareja, el empleo,
 # los antecedentes ni la pensión personal del fallecido.
@@ -272,38 +272,12 @@ def _error(p):
 
 
 def muerte_natural(p, *, automatico=False):
-    """True consume la transición; el llamador no debe seguir con morir/hospital."""
-    if not _vigente(p):
+    """La muerte natural sigue las mismas reglas locales que las demás muertes."""
+    if not local(p) or p.app.partida is not p:
         return False
     if PJ.evitar_muerte(p, natural=True):
         return True
-    if getattr(p, "_herencia_iniciada", False):
-        return True
-    p._herencia_iniciada = True
-    p._herencia_automatica = automatico
-    from . import combate_interiores
-    combate_interiores.antes_transicion(p)
-    p.silenciar()
-    try:
-        d = _archivar(p)
-        from . import ciclo_vida
-        hijos = ciclo_vida.hijos(p)
-    except (OSError, ValueError, TypeError):
-        _error(p)
-        return True
-    if hijos and automatico:
-        elegido = min(hijos, key=lambda h: (h["edad"] < 18, -h["edad"], str(h["id"])))
-        _continuar_hijo(p, d, hijos, elegido["id"])
-    elif hijos:
-        _elegir_heredero(p, d, hijos)
-    else:
-        pj = _preferido(p.app)
-        if pj is not None:
-            _nueva(p, d, pj)
-        else:
-            _configurar(p, d)
-    return True
-
+    return continuacion_vida.natural(p)
 
 def _configurar(p, d):
     app = p.app

@@ -19,6 +19,7 @@ import random
 from .ajustes import Ajustes, quien_es
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
+from .trucos import AJ as AJ_TRUCOS
 
 AJ = Ajustes("noqueo", {
     # noquear
@@ -118,6 +119,11 @@ class Noqueo(Subsistema):
     def al_golpe(self, q, dano, atropello=False):
         """combate.danar_persona, antes de restar la vida. Devuelve True si ya se ha ocupado del golpe."""
         p = self.p
+        enemigo = (not getattr(q, "inofensivo", False)
+                   and (getattr(q, "deportivo", False) or q.hostil or q.tipo in ("enemigo", "banda")))
+        if (getattr(p, "_cm_autor_npc", None) is None and enemigo and q.tipo not in ("aliado", "perro", "civil")
+                and p.truco("espiritu_letal") and p.truco_espiritu() >= AJ_TRUCOS("espiritu_max")):
+            return False
         if fuera_de_combate(q):
             if q.salud - dano > 0:
                 q.salud -= dano

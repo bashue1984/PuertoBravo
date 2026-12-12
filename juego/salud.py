@@ -20,7 +20,7 @@ cortas) o no. Solo sin conexión. Subsistema p.sis.salud; el estado en j.salud_v
 """
 import random
 
-from . import contenido
+from . import contenido, espiritu_estado as E, proteccion_jugador as PJ
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -132,8 +132,14 @@ class Salud(Subsistema):
     def st(self):
         return self.j.salud_vida
 
+    def inmune(self):
+        p = self.p
+        return PJ.vigente(p) and (E.en_espiritu(p) or p.truco("inmortal") or p.truco("inmunidad_enfermedades"))
+
     def actual(self):
         """La enfermedad que tienes ahora (su definición), o None."""
+        if self.inmune():
+            return None
         x = self.st().enferma
         return enfermedad(x.get("id")) if x and self.activo() else None
 
@@ -146,7 +152,7 @@ class Salud(Subsistema):
     # ------------------------------------------------------------------ enfermar y curarse
     def enfermar(self, ident, hablar=True):
         e = enfermedad(ident)
-        if e is None or not self.activo() or self.st().enferma:
+        if self.inmune() or e is None or not self.activo() or self.st().enferma:
             return False
         dias = int(e.get("dias", 3))
         if self.modo() == "suaves":
@@ -168,6 +174,8 @@ class Salud(Subsistema):
         p, st = self.p, self.st()
         if not self.activo():
             return
+        if self.inmune():
+            self.curar(hablar=False)
         if st.enferma and int(st.enferma.get("hasta", 0)) <= dia:
             self.curar()
         if st.muletas and int(st.muletas) <= dia:
@@ -190,6 +198,8 @@ class Salud(Subsistema):
         self._familia(azar)
 
     def _quizas_enfermar(self, azar):
+        if self.inmune():
+            return
         est = _estacion(self.p)
         f = AJ("suaves_pct") / 100.0 if self.modo() == "suaves" else 1.0
         for e in enfermedades():
@@ -207,6 +217,9 @@ class Salud(Subsistema):
         if not self.activo():
             return
         p, st = self.p, self.st()
+        if self.inmune():
+            self.curar(hablar=False)
+            return
         if minutos and _estacion(p) == "verano" and 11 * 60 <= p.reloj % 1440 < 17 * 60 and p.j.veh is None and not st.enferma:
             try:
                 arena = p.mundo.superficie(*p.pos()) == "arena"
@@ -231,7 +244,7 @@ class Salud(Subsistema):
 
     # ------------------------------------------------------------------ lo que se nota
     def factor_velocidad(self):
-        if not self.activo():
+        if E.en_espiritu(self.p) or not self.activo():
             return 1.0
         f = 0.7 if int(self.st().muletas or 0) > self.p.dia else 1.0
         e = self.actual()

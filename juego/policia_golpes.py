@@ -30,7 +30,7 @@ en solitario. Los números y las frases están en data/datos/policia_golpes.json
 import math
 import random
 
-from . import proteccion_jugador as PJ
+from . import proteccion_jugador as PJ, espiritu_estado as espiritu
 from .i18n import tr
 from .estado_infancia import activa as infancia_activa
 from .ajustes import Ajustes, quien_es
@@ -574,17 +574,13 @@ class PoliciaGolpes:
         return f
 
     # ------------------------------------------------------------------ caído, no muerto
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
     def morir(self, *, causa=None):
+        if self.sis.suenos_noche.interceptar("muerte"):
+            return None
         if infancia_activa(self):
             return
         if PJ.evitar_muerte(self):
             return
-=======
-    def morir(self):
-        if self.sis.suenos_noche.interceptar("muerte"):         # soñando en el mundo: te despiertas (suenos_noche.py)
-            return None
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         if not self.transicion:
             pd = self.pd_estado()
             if pd is not None and activo(self):
@@ -606,17 +602,12 @@ class PoliciaGolpes:
         return self.pd_detener_golpe("caido", previo=quien_es(texto))
 
     # ------------------------------------------------------------------ la detención
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
     def detener(self, sin_trato=False, rendicion=False, voluntaria=False):
-        if infancia_activa(self):
+        if self.sis.suenos_noche.interceptar("detencion"):
+            return None
+        if espiritu.en_espiritu(self) or infancia_activa(self):
             return
         if not self.transicion and self.pd_en_golpe() and activo(self) and (voluntaria or not self.truco_no_detienen()):
-=======
-    def detener(self, sin_trato=False, rendicion=False):
-        if self.sis.suenos_noche.interceptar("detencion"):      # soñando, las esposas te despiertan
-            return None
-        if not self.transicion and self.pd_en_golpe() and activo(self) and not self.truco_no_detienen():
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
             pd = self.pd_estado()
             if rendicion and "entrega" not in pd["atenuantes"]:
                 pd["atenuantes"].append("entrega")

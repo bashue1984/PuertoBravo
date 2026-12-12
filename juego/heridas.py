@@ -21,7 +21,7 @@ Los números y las frases están en los datos (evolucion.json, ajuste_heridas) y
 """
 import random
 
-from . import contenido
+from . import contenido, espiritu_estado as E, proteccion_jugador as PJ
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -82,7 +82,7 @@ class Heridas(Subsistema):
     def al_herido(self, dano, origen, azar=_AZAR):
         """combate.danar_jugador: el golpe ya está restado. Devuelve el daño de más (la cabeza)."""
         p, st = self.p, self.st()
-        if not origen or dano < 4:
+        if PJ.sin_dano(p) or not origen or dano < 4:
             return 0.0
         if getattr(p, "en_servidor", False) and (getattr(p, "sv", None) or {}).get("t_agresor") == p.t and not contenido.comun(p, "heridas"):
             return 0.0                                           # el golpe de otro jugador: sus heridas, solo con las heridas en común
@@ -109,10 +109,10 @@ class Heridas(Subsistema):
         return p.dia * 1440 + p.reloj
 
     def mod_punteria(self):
-        return -AJ("brazo_punteria") if "brazo" in self.st().zonas and self.si("heridas_zonas") else 0.0
+        return -AJ("brazo_punteria") if not E.en_espiritu(self.p) and "brazo" in self.st().zonas and self.si("heridas_zonas") else 0.0
 
     def factor_velocidad(self):
-        return AJ("pierna_velocidad") if "pierna" in self.st().zonas and self.si("heridas_zonas") else 1.0
+        return AJ("pierna_velocidad") if not E.en_espiritu(self.p) and "pierna" in self.st().zonas and self.si("heridas_zonas") else 1.0
 
     def curar(self, todo=False):
         st = self.st()
@@ -149,7 +149,8 @@ class Heridas(Subsistema):
             p.decir(AJ.frase("frases_curadas"))
         if st.sangra > 0:
             st.sangra -= dt
-            j.salud = max(1.0, float(j.salud) - AJ("sangra_ps") * dt)
+            if not PJ.sin_dano(p):
+                j.salud = max(1.0, float(j.salud) - AJ("sangra_ps") * dt)
             if st.sangra <= 0:
                 p.decir(AJ.frase("frases_cortada"))
             elif j.salud < AJ("shock_salud") and not st.shock:
@@ -246,7 +247,7 @@ class Heridas(Subsistema):
 
     def _alto(self, azar=_AZAR):
         p, j = self.p, self.j
-        if not self.si("armas_a_la_vista") or j.veh is not None or j.estrellas > 0 or not self.arma_larga():
+        if E.en_espiritu(p) or not self.si("armas_a_la_vista") or j.veh is not None or j.estrellas > 0 or not self.arma_larga():
             return
         x, y = p.pos()
         poli = [e for e in p.personas if getattr(e, "tipo", "") == "policia" and not e.muerto and e.dist(x, y) < AJ("alto_metros")]

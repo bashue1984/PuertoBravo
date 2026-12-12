@@ -45,7 +45,9 @@ def comprobar(p, ident, infancia_anterior):
     assert P.CLAVE not in c
     a = p.mv()["antepasados"][-1]["vida_anterior"]
     assert a["cuerpo"]["id"] == ident and a["cuerpo"]["muerto"]
-    assert a["infancia_datos"] == infancia_anterior
+    assert a["infancia_datos"] == dict(infancia_anterior, expediente_persona=ident)
+    assert p.j.comunidad.alma["vidas"][ident]["cuerpo"]["muerto"]
+    assert p.j.comunidad.alma["vidas"][ident]["expediente"]["persona"] == ident
     assert a["cuerpo"][P.CLAVE]["minimos"]["atributos"]["animo"] == 155
     assert len(D.entradas(a["infancia_datos"], ident)) == 1
     MD._abrir(p, p.j, c)

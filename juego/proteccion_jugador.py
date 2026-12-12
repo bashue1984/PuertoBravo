@@ -1,6 +1,8 @@
 """Protección del cuerpo jugador vigente, sin revivir vidas archivadas ni PNJ."""
 import math
 
+from . import espiritu
+
 
 def vigente(p):
     if (getattr(p.app, "partida", None) is not p
@@ -17,12 +19,12 @@ def inmortal(p):
 
 
 def sin_dano(p):
-    return vigente(p) and (p.cfg["invulnerable"] or p.truco("invencible"))
+    return vigente(p) and (espiritu.en_espiritu(p) or p.cfg["invulnerable"] or p.truco("invencible"))
 
 
 def limitar_salud(p, salud):
     """El inmortal todavía recibe daño; uno es el mínimo finito, no una curación."""
-    if not inmortal(p):
+    if not inmortal(p) and not (vigente(p) and espiritu.en_espiritu(p)):
         return salud
     return max(1.0, salud) if math.isfinite(salud) else 1.0
 
@@ -35,7 +37,7 @@ def evitar_muerte(p, *, natural=False):
     c = e.get("jugador", {})
     enfermedad = (e.get("muerte_pendiente")
                   and c.get("causa_muerte", c.get("agonia", {}).get("causa")) == "enfermedad")
-    eterno = p.truco("inmortal")
+    eterno = p.truco("inmortal") or espiritu.en_espiritu(p)
     protegido = eterno or (p.truco("inmunidad_enfermedades") and enfermedad if natural else sin_dano(p))
     if not protegido:
         return False
