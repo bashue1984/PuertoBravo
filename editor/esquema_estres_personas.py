@@ -12,8 +12,8 @@ def aplicar(esquemas, secciones):
             c("radio_peligro", tr("Radio del ruido peligroso"), "decimal", minimo=0.1, maximo=10000),
             c("radio_dolor", tr("Radio del dolor"), "decimal", minimo=0.1, maximo=10000),
             c("delito", tr("Estrés por delito"), "decimal", minimo=0.1, maximo=100),
-            c("actitudes_npc", tr("Actitudes de los NPC"), "lista"),
-            c("fuentes", tr("Prefijos de sonido y fuentes"), "lista"),
+            c("actitudes_npc", tr("Actitudes de los NPC"), "textos"),
+            c("fuentes", tr("Prefijos de sonido y fuentes"), "textos"),
         ],
     }
     secciones.append(("estres_personas", tr("Estrés de las personas"), "estres_personas"))

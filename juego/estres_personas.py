@@ -26,6 +26,10 @@ def activo(p):
     return MN.estres_activo(p) and DP.local(p)
 
 
+def _npc(p, q):
+    return NN.humano(q) and RN._valido(p, q)
+
+
 def _numero(n, defecto=0.):
     try:
         n = float(n)
@@ -84,7 +88,7 @@ def permite(p, n, categoria):
 
 
 def sumar_npc(p, q, n):
-    if not activo(p) or q is p.j or not isinstance(q, Persona) or not RN._valido(p, q):
+    if not activo(p) or q is p.j or not isinstance(q, Persona) or not _npc(p, q):
         return
     d = estado(p, q)
     if n > 0:
@@ -93,19 +97,21 @@ def sumar_npc(p, q, n):
 
 
 def delito(p, autor, victima=None, cantidad=None):
-    """Una agresión y su golpe letal son un solo motivo de estrés por víctima."""
-    if not activo(p) or (autor is not p.j and not RN._valido(p, autor)):
+    """Agrupa los avisos de la misma víctima durante el plazo nativo de sucesos."""
+    if not activo(p) or (autor is not p.j and not _npc(p, autor)):
         return
     if victima is not None:
         if getattr(victima, "inofensivo", False) or getattr(victima, "deportivo", False):
             return
         autores = getattr(victima, "_estres_autores", None)
-        if not isinstance(autores, set):
-            autores = victima._estres_autores = set()
-        ident = str(C.cuerpo(p, autor)["id"])
-        if ident in autores:
+        if not isinstance(autores, dict):
+            autores = victima._estres_autores = {}
+        ident, ahora = str(C.cuerpo(p, autor)["id"]), time.monotonic()
+        if ahora - autores.get(ident, -1e9) < MN.AJE("cada_seg"):
             return
-        autores.add(ident)
+        autores[ident] = ahora
+        while len(autores) > 32:
+            del autores[next(iter(autores))]
     n = AJ("delito") if cantidad is None else cantidad
     if autor is p.j:
         p.mv_estres(n, callar=True, fuente="delitos")
@@ -132,7 +138,7 @@ def sonido(p, nombre, xy, n):
     radio = AJ("radio_dolor" if nombre.startswith("dolor") else "radio_peligro")
     ahora = time.monotonic()
     for q in RN.actores(p):
-        if q is p.j or NN.oculto(p, q) or math.hypot(q.x - punto[0], q.y - punto[1]) > radio:
+        if q is p.j or not NN.humano(q) or NN.oculto(p, q) or math.hypot(q.x - punto[0], q.y - punto[1]) > radio:
             continue
         tiempos = getattr(q, "_estres_sonidos", None)
         if not isinstance(tiempos, dict):
@@ -143,7 +149,7 @@ def sonido(p, nombre, xy, n):
 
 
 def factor_punteria(p, q):
-    if not activo(p) or not RN._valido(p, q) or q is p.j:
+    if not activo(p) or not _npc(p, q) or q is p.j:
         return 1.
     if estado(p, q)["estres"] >= MN.AJE("crisis"):
         return max(.05, 1. - MN.AJE("temblor_punteria"))
@@ -151,7 +157,7 @@ def factor_punteria(p, q):
 
 
 def descripcion(p, q):
-    if not activo(p) or q is p.j or not RN._valido(p, q):
+    if not activo(p) or q is p.j or not _npc(p, q):
         return ""
     return tr("Estrés: {n} de 100.").format(n=int(estado(p, q)["estres"]))
 

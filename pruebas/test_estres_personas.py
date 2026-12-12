@@ -221,3 +221,28 @@ def test_interruptores_tienen_datos_codigo_y_estado_apagado(robot):
         assert T.TIPOS[ident] == (T.I, "solo")
         assert datos[ident]["categoria"] == "salud" and datos[ident]["ayuda"]
         assert not p.truco(ident)
+
+
+def test_ruido_no_inventa_personalidad_criminal_de_animales(robot):
+    p = preparar(robot)
+    animal = npc(p, tipo="perro")
+    victima = npc(p, dx=8)
+    antes = copy.deepcopy(getattr(animal, "ciclo_vida", None))
+    E.delito(p, animal, victima)
+    E.sonido(p, "explosion", None, 4)
+    assert RN.factor_punteria(p, animal) == 1
+    assert getattr(animal, "ciclo_vida", None) == antes
+
+
+def test_una_agresion_posterior_puede_volver_a_estresar(robot, monkeypatch):
+    p = preparar(robot)
+    q = npc(p)
+    ahora = [500.]
+    monkeypatch.setattr(E.time, "monotonic", lambda: ahora[0])
+    E.delito(p, p.j, q)
+    primero = p.mv()["estres"]
+    E.delito(p, p.j, q)
+    assert primero > 0 and p.mv()["estres"] == primero
+    ahora[0] += MN.AJE("cada_seg") + 1
+    E.delito(p, p.j, q)
+    assert p.mv()["estres"] > primero
