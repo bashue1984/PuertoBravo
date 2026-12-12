@@ -153,6 +153,7 @@ def test_hijo_real_adulto_hereda_en_mismo_mundo_sin_identidad_pareja_o_pension(r
     p.j.garajes = {"casa_abuela": [{"modelo": "utilitario", "salud": 65, "nombre": "Coche heredado"}]}
     p.j.honra["pensiones"] = {"anterior": {"importe": 900}}
     p.j.pareja, p.j.convive = "pareja_anterior", "pareja_anterior"
+    p.j.relaciones["pareja_anterior"] = {"estado": "pareja", "compromiso": True}
     p.j.antecedentes = [{"d": p.dia, "g": 3, "t": "Persona anterior", "c": p.dia + 50}]
     p.j.recordado.append("historia-completada")
     bienes = {k: copy.deepcopy(getattr(p.j, k)) for k in H.PATRIMONIO}
@@ -172,6 +173,7 @@ def test_hijo_real_adulto_hereda_en_mismo_mundo_sin_identidad_pareja_o_pension(r
     for k, valor in bienes.items():
         assert getattr(p.j, k) == valor, k
     assert not p.j.pareja and not p.j.convive and not p.j.contrato
+    assert p.j.relaciones["pareja_anterior"] == {"estado": "conocida", "parentesco": "progenitor"}
     assert not p.j.antecedentes and not p.j.honra.get("pensiones")
     assert S.estados(p)[centro.id]["id"] == jefe
     assert "historia-completada" in p.j.recordado and p.j.stats["muertes"] == 1
@@ -275,3 +277,21 @@ def test_error_real_de_config_no_afirma_guardado_ni_inicia_continuacion(robot, m
     H.preferencias(p.app, lambda pj: pytest.fail("no puede continuar sin guardar"))
     elegir(robot, "Guardar estas preferencias")
     assert robot.p is p and not H.perfil(Config(p.cfg.archivo)[H.PREFERENCIAS])
+
+
+def test_eleccion_cubierta_no_ejecuta_accion_retenida(robot):
+    p = preparar(robot)
+    f = hijo(p)
+    ident = C.cuerpo(p)["id"]
+    p.j.salud = 0
+    p.morir()
+    menu = p.app.pila[-1]
+    accion = menu.opciones[0].accion
+    encima = Menu(p.app, "Otra pantalla", [])
+    p.app.abrir(encima)
+    accion()
+    assert p.app.pila[-1] is encima and C.cuerpo(p)["id"] == ident
+    assert p.j.salud == 0 and not C.estado(p)["familia"][f["id"]].get("jugador")
+    p.app.cerrar(encima)
+    elegir(robot, "Continuar como Elena")
+    assert C.cuerpo(p)["id"] == f["id"]

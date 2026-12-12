@@ -49,7 +49,12 @@ def _heredar_familia(p, ident):
         p.aplicar_personaje(perfil)
         for k, valor in patrimonio.items():
             setattr(p.j, k, valor)
-        p.j.pareja, p.j.convive, p.j.convive_casa = "", "", ""
+        pareja = p.j.relaciones.get(p.j.pareja)
+        if isinstance(pareja, dict):
+            pareja.update(estado="conocida", parentesco="progenitor")
+            for clave in ("compromiso", "hoy", "desconfia_hasta"):
+                pareja.pop(clave, None)
+        p.j.pareja, p.j.convive, p.j.convive_casa, p.j.convive_desde = "", "", "", 0
         p.j.contrato, p.j.policia = {}, {}
         p.j.honra.pop("pensiones", None)
         p.j.mente = {"edad": edad, "edad_dia": p.dia, "estres": 0.,
@@ -112,7 +117,7 @@ def abrir_eleccion(p, opciones=None):
 
     def continuar(opcion=None):
         if (not _vigente(p) or C.cuerpo(p)["id"] != ident
-                or getattr(p, "_continuacion_menu", None) is not menu or menu not in p.app.pila):
+                or getattr(p, "_continuacion_menu", None) is not menu or not p.app.pila or p.app.pila[-1] is not menu):
             return
         p.app.cerrar(menu)
         p._continuacion_menu = None
