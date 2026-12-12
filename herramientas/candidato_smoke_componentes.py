@@ -11,8 +11,9 @@ PACKS = ("genny", "modelado_fisico", "alquimia")
 
 
 def comprobar_packs(raiz, recibo, comprobar):
-    from juego import componentes, packs, sintesis
+    from juego import componentes, packs, sintesis, voces
 
+    voces.recoger_puente()
     serie = json.loads((raiz / "data/componentes_de_serie.json").read_bytes())
     instalados = componentes.instalados()
     comprobar(recibo, "components_native_receipts",
