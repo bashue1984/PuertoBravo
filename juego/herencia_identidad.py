@@ -28,6 +28,10 @@ def cambiar(p, edad, persona=None):
     e = C.estado(p)
     viejo = e["jugador"]
     viejo["muerto"] = True
+    for grupo in ("familia", "sociales", "personal_cuidados", "residentes"):
+        for r in e.get(grupo, {}).values():
+            if isinstance(r, dict) and r.get("cuerpo", {}).get("id") == viejo["id"]:
+                r.update(cuerpo=viejo, muerto=True, jugador=False)
     anterior = {"cuerpo": copy.deepcopy(viejo),
                 "infancia_datos": copy.deepcopy(p.j.infancia.datos)}
     nuevo = persona["cuerpo"] if persona is not None else C.nuevo_cuerpo(p, edad=edad)
@@ -35,8 +39,31 @@ def cambiar(p, edad, persona=None):
     e.pop("muerte_pendiente", None)
     if persona is not None:
         persona["jugador"] = True
+        retirar_contraparte(p, nuevo["id"])
     p.j.infancia.datos = {}
     # Una referencia retenida de la vida anterior ya no modifica los mapas actuales.
     for nombre in PP.MAPAS:
         setattr(p.j, nombre, copy.deepcopy(getattr(p.j, nombre)))
     return anterior
+
+
+def retirar_contraparte(p, ident):
+    """El personaje adoptado deja de ocupar un segundo cuerpo físico."""
+    def coincide(q):
+        c = getattr(q, "ciclo_vida", {})
+        ficha = getattr(q, "ficha", {})
+        social = getattr(q, "_vida_social_id", None)
+        if not social and isinstance(ficha, dict):
+            social = ficha.get("contacto_id")
+        return (isinstance(c, dict) and c.get("id") == ident
+                or social is not None and "social:" + str(social) == ident)
+
+    retirados = [q for q in p.personas if coincide(q)]
+    p.personas[:] = [q for q in p.personas if q not in retirados]
+    for v in p.vehiculos:
+        pasajeros = getattr(v, "pasajeros", None)
+        if isinstance(pasajeros, list):
+            retirados += [q for q in pasajeros if coincide(q)]
+            pasajeros[:] = [q for q in pasajeros if not coincide(q)]
+    if p.objetivo in retirados:
+        p.objetivo = None

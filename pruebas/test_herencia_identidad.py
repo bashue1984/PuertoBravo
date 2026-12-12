@@ -6,6 +6,7 @@ import pytest
 
 from juego import ciclo_vida as C, infancia_diario as D, menus_infancia_diario as MD
 from juego import progreso_protegido as P, vida_sigue as VS
+from juego.entidades import Persona
 from pruebas.test_182_trucos import _partida, _poner
 from pruebas.test_183_mente_vida import _hijo_adulto
 from pruebas.test_infancia_diario import preparar as infancia
@@ -98,6 +99,7 @@ def test_relevo_directo_con_progreso_activo_suspendido_aplica_escalado_nativo(ro
     p.j.animo, p.j.hab["punteria"] = 155, 9000
     viejo = C.cuerpo(p)["id"]
     mapa = p.j.hab
+    mapas = {nombre: getattr(p.j, nombre) for nombre in P.MAPAS}
     p.vs_relevar("h:" + str(h["id"]), {}, p.j.nombre)
     assert C.cuerpo(p)["id"] != viejo
     assert p.j.animo < 100 and p.j.hab["punteria"] == 9000 * VS.AJV("herencia_habilidad")
@@ -105,9 +107,15 @@ def test_relevo_directo_con_progreso_activo_suspendido_aplica_escalado_nativo(ro
     assert "punteria" not in C.cuerpo(p).get(P.CLAVE, {}).get("minimos", {}).get("hab", {})
     mapa["punteria"] = 40000
     assert p.j.hab["punteria"] < 6000
+    for nombre, anterior in mapas.items():
+        anterior["__otra_vida__"] = True
+        assert "__otra_vida__" not in getattr(p.j, nombre)
+    mapas["trucos"]["activos"].append("__otra_vida__")
+    assert "__otra_vida__" not in p.tru()["activos"]
 
 
-def test_pareja_nativa_reutiliza_cuerpo_canonico_y_retira_su_contraparte(robot):
+@pytest.mark.parametrize("ubicacion", ["calle", "pasajero"])
+def test_pareja_nativa_reutiliza_cuerpo_canonico_y_retira_su_contraparte(robot, ubicacion):
     p = preparar(robot)
     persona = p.dato_adulto("personas")[0]
     pid = persona["id"]
@@ -116,6 +124,15 @@ def test_pareja_nativa_reutiliza_cuerpo_canonico_y_retira_su_contraparte(robot):
     registro = C.social(p, pid)
     cuerpo_pareja = registro["cuerpo"]
     cuerpo_pareja["edad_dias"] = 37.5 * C.ANIO
+    contraparte = Persona("civil", *p.pos(), persona["nombre"])
+    contraparte._vida_social_id = pid
+    contraparte.ciclo_vida = cuerpo_pareja
+    if ubicacion == "calle":
+        p.personas.append(contraparte)
+    else:
+        vehiculo = p.crear_vehiculo("sedan", *p.pos(), 0, "aparcado")
+        vehiculo.pasajeros = [contraparte]
+    p.objetivo = contraparte
     ident, infancia_anterior, _ = picos(p)
     p.j.dinero = 5000
     assert p.vs_firmar_testamento({"relevo": "p:" + pid})[0]
@@ -125,6 +142,9 @@ def test_pareja_nativa_reutiliza_cuerpo_canonico_y_retira_su_contraparte(robot):
     assert C.cuerpo(p) is cuerpo_pareja and C.edad(p) == 37.5
     assert registro["jugador"] and pid in p.mv()["relevados"]
     assert p.persona_social(pid) is None
+    assert contraparte not in p.personas
+    assert all(contraparte not in getattr(v, "pasajeros", []) for v in p.vehiculos)
+    assert p.objetivo is None and not contraparte.muerto and not cuerpo_pareja["muerto"]
     robot.saltar_dialogos()
     comprobar(p, ident, infancia_anterior)
     # El registro social y el jugador representan una misma identidad, incluso al cargar.
@@ -134,6 +154,15 @@ def test_pareja_nativa_reutiliza_cuerpo_canonico_y_retira_su_contraparte(robot):
     assert C.cuerpo(q)["id"] == ident_pareja
     assert C.estado(q)["sociales"]["social:" + pid]["cuerpo"]["id"] == ident_pareja
     assert q.persona_social(pid) is None
+    siguiente = _hijo_adulto(q, "Otra generación")
+    q.j.salud = 0
+    q.morir()
+    anterior_social = C.estado(q)["sociales"]["social:" + pid]
+    assert anterior_social["muerto"] and not anterior_social["jugador"]
+    assert anterior_social["cuerpo"]["muerto"]
+    assert C.cuerpo(q)["id"] != ident_pareja and q.j.nombre == siguiente["nombre"]
+    assert len(q.mv()["antepasados"]) == 2
+    assert q.mv()["antepasados"][-1]["vida_anterior"]["cuerpo"]["id"] == ident_pareja
 
 
 @pytest.mark.parametrize("marca", ["muerto", "desaparecido", "mismo_cuerpo"])
