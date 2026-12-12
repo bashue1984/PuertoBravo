@@ -22,9 +22,10 @@ def _relevos(p):
 
 
 def _heredar_familia(p, ident):
-    persona = next((r for r in C.hijos(p) if r["id"] == ident and C.edad(p, r) >= 18), None)
-    if persona is None:
+    elegible = next((r for r in C.hijos(p) if r["id"] == ident and C.edad(p, r) >= 18), None)
+    if elegible is None:
         return False
+    persona = C.estado(p)["familia"][ident]
     edad = C.edad(p, persona)
     perfil = vida.personaje_propio(persona["nombre"], persona.get("apellido", ""), persona.get("genero", "h"),
                                   {}, "ninguna", persona.get("voz", p.j.voz), "")

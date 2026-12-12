@@ -165,6 +165,7 @@ def test_hijo_real_adulto_hereda_en_mismo_mundo_sin_identidad_pareja_o_pension(r
     elegir(robot, "Continuar como Elena")
     assert robot.p is p and p.j.nombre == f["nombre"]
     assert C.cuerpo(p)["id"] == f["id"] and C.edad(p) == 25
+    assert C.estado(p)["familia"][f["id"]]["jugador"]
     assert C.estado(p)["familia"][viejo]["cuerpo"]["muerto"]
     assert p.mv()["antepasados"][-1]["vida_anterior"]["cuerpo"]["id"] == viejo
     assert p.mundo is mundo and (p.dia, p.reloj) == tiempo
@@ -180,6 +181,8 @@ def test_hijo_real_adulto_hereda_en_mismo_mundo_sin_identidad_pareja_o_pension(r
     assert MJ.escribir_ranura(p, "8")
     MJ.cargar(p.app, "8")
     assert C.cuerpo(robot.p)["id"] == f["id"] and robot.p.j.creditos[0]["atraso"] == 25
+    assert C.estado(robot.p)["familia"][f["id"]]["jugador"]
+    assert all(getattr(q, "_familia_id", None) != f["id"] for q in robot.p.personas)
 
 
 @pytest.mark.parametrize("caso", ["menor", "muerto", "pendiente"])
