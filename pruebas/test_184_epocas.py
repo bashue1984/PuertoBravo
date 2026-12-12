@@ -2,9 +2,12 @@
 una comisaría de hoy, las bandas pelean por los barrios de su época), lo que llevas encima al cruzar el baúl según la
 opción «epoca_equipo», las tiendas que venden lo de su época, los coleccionistas del presente, la gente que se fija en
 lo que no es de su tiempo, la guía hablada al llegar y el cuarto de la pensión de 1929."""
+import copy
 import random
 
-from juego import config, epocas, gente, opciones_dep
+import pytest
+
+from juego import ciclo_vida as C, config, epocas, gente, opciones_dep
 
 
 def _partida(robot, **opciones):
@@ -122,49 +125,78 @@ def test_la_reconquista_solo_mira_los_barrios_de_la_epoca_de_la_banda(robot):
 
 
 # ====================================================================== lo que llevas al cruzar
-def test_de_serie_te_lo_llevas_todo(robot):
+def test_baul_nativo_con_todo_conserva_el_equipo(robot):
     p = _partida(robot)
     p.j.armas["uzi"] = {"cargador": 20, "reserva": 40}
     p.j.arma = "uzi"
-    _a_new_calder(p)
+    epocas.cruzar(p, None, 1929)
     assert "uzi" in p.j.armas and p.j.arma == "uzi"
     assert not (p.j.baul_epoca.get("armas") or {})
 
 
-def test_con_armas_lo_moderno_se_queda_en_el_baul_y_vuelve(robot):
+def test_baul_nativo_separa_armas_y_devuelve_municion_sin_duplicar(robot):
     p = _partida(robot, epoca_equipo="armas")
     p.j.armas["uzi"] = {"cargador": 20, "reserva": 40}
     p.j.armas["revolver"] = {"cargador": 6, "reserva": 12}
     p.j.armas["bate"] = {"cargador": 0, "reserva": 0}
     p.j.arma = "uzi"
     _oir(robot)
-    _a_new_calder(p)
-    dicho = _oir(robot)
+    dicho = epocas.cruzar(p, None, 1929)
     assert "uzi" not in p.j.armas and "revolver" in p.j.armas and "bate" in p.j.armas      # el revólver y el bate existen en 1929
     assert p.j.arma == "punos" and "baúl" in dicho
     assert p.j.baul_epoca["armas"]["presente"]["uzi"] == {"cargador": 20, "reserva": 40}
     # lo de 1929 que consigues allí se queda allí al volver
     p.j.armas["nc_tambor"] = {"cargador": 50, "reserva": 100}
     p.j.arma = "nc_tambor"
-    _a_puerto_bravo(p)
-    dicho = _oir(robot)
+    dicho = epocas.cruzar(p, 1929, None)
     assert p.j.armas["uzi"] == {"cargador": 20, "reserva": 40} and p.j.arma == "uzi"      # te lo devuelven, y en la mano
     assert "nc_tambor" not in p.j.armas and ("Recuperas" in dicho or "Sacas" in dicho)
     # y al volver a 1929, la ametralladora de tambor te espera
-    _a_new_calder(p)
+    epocas.cruzar(p, None, 1929)
     assert "nc_tambor" in p.j.armas and p.j.arma == "nc_tambor" and "uzi" not in p.j.armas
-    assert "nc_tambor" not in epocas.guardado_txt(p) and epocas.guardado_txt(p)
+    assert p.j.baul_epoca["armas"]["presente"]["uzi"] == {"cargador": 20, "reserva": 40}
+    assert not epocas.cruzar(p, 1929, 1929)
 
 
-def test_con_epoca_los_objetos_modernos_no_van_al_pasado(robot):
+def test_baul_nativo_separa_objetos_y_recupera_el_lote(robot):
     p = _partida(robot, epoca_equipo="epoca")
     p.j.mochila = [{"id": "movil"}, {"id": "reloj"}]
-    _a_new_calder(p)
+    epocas.cruzar(p, None, 1929)
     assert [x["id"] for x in p.j.mochila] == ["reloj"]
     p.j.mochila.append({"id": "nc_petaca"})
-    _a_puerto_bravo(p)
+    epocas.cruzar(p, 1929, None)
     ids = sorted(x["id"] for x in p.j.mochila)
     assert ids == ["movil", "nc_petaca", "reloj"]                # lo antiguo sí llega a hoy: un coleccionista lo paga
+
+
+@pytest.mark.parametrize("equipo", ["todo", "armas", "epoca"])
+def test_dos_vidas_conservan_equipo_propio_en_viajes_y_guardado(robot, equipo):
+    p = _partida(robot, epoca_equipo=equipo)
+    presente = C.cuerpo(p)["id"]
+    p.j.armas["uzi"] = {"cargador": 20, "reserva": 40}
+    p.j.arma = "uzi"
+    p.j.mochila = [{"id": "movil"}, {"id": "reloj"}]
+    original = copy.deepcopy((p.j.armas, p.j.mochila, p.j.baul_epoca))
+    _a_new_calder(p)
+    historico = C.cuerpo(p)["id"]
+    assert historico != presente and "uzi" not in p.j.armas
+    assert p.j.mochila == []
+    p.j.armas["nc_tambor"] = {"cargador": 50, "reserva": 100}
+    p.j.arma = "nc_tambor"
+    p.j.mochila.append({"id": "nc_petaca"})
+    pasado = copy.deepcopy((p.j.armas, p.j.mochila, p.j.baul_epoca))
+    _a_puerto_bravo(p)
+    assert C.cuerpo(p)["id"] == presente and p.j.arma == "uzi"
+    assert (p.j.armas, p.j.mochila, p.j.baul_epoca) == original
+    assert "nc_tambor" not in p.j.armas
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    p = robot.p
+    _a_new_calder(p)
+    assert C.cuerpo(p)["id"] == historico and p.j.arma == "nc_tambor"
+    assert (p.j.armas, p.j.mochila, p.j.baul_epoca) == pasado
+    _a_puerto_bravo(p)
+    assert C.cuerpo(p)["id"] == presente and p.j.arma == "uzi"
+    assert (p.j.armas, p.j.mochila, p.j.baul_epoca) == original
 
 
 def test_el_mecanico_no_cruza_epocas_con_la_opcion(robot):

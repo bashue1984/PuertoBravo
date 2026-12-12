@@ -7,7 +7,7 @@ import pytest
 
 from pathlib import Path
 
-from juego import agua_libre, ciclo_vida, combustible, enlinea, menus_lugar, menus_lugares, rutas
+from juego import agua_libre, areas_servicio, ciclo_vida, combustible, enlinea, menus_lugar, menus_lugares, rutas
 from juego.menus import Menu
 from pruebas.ayudas import partida, elegir, al_juego
 
@@ -120,6 +120,18 @@ def test_local_canonico_y_posicion_persisten_sin_adquirir_servicios_vecinos(robo
     assert p.lugares[ident] is p.mundo.lugares[ident]
 
 
+def comprobar_cobro_area(p, l, antes, cobro):
+    negocio = areas_servicio.negocio(p, l)
+    assert negocio.id in ("sl_welcome_break", "mf_venta_carretera")
+    esperado = json.loads(json.dumps(antes))
+    cajas = esperado.setdefault("cajas", {})
+    caja = cajas.setdefault(negocio.id, {"saldo": 0, "ventas": 0, "cobrado": 0})
+    caja["saldo"] += cobro
+    caja["ventas"] += cobro
+    assert p.j.comercio_local.datos == esperado
+    assert p.sis.comercio_local.caja(negocio) == caja
+
+
 @pytest.mark.parametrize("ident", SURTIDORES)
 def test_surtidor_nativo_reposta_detenido_sin_truco_ni_caja_del_restaurante(robot, ident):
     p = nueva(robot, combustible=True)
@@ -139,7 +151,7 @@ def test_surtidor_nativo_reposta_detenido_sin_truco_ni_caja_del_restaurante(robo
     assert p.j.veh is v and v in p.vehiculos and v.motor_apagado
     assert p.litros(v) == pytest.approx(10)
     assert p.j.dinero == dinero - max(1, int(round(10 * combustible.precio_litro(l))))
-    assert p.j.comercio_local.datos == caja
+    comprobar_cobro_area(p, l, caja, dinero - p.j.dinero)
     al_juego(robot)
     assert p.app.pila[-1] is p and p.j.veh is v
 
