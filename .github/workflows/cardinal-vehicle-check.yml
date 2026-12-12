@@ -1,0 +1,73 @@
+name: Cardinal vehicle controls
+on:
+  push:
+    branches: ['feature/cardinal-vehicle-controls-20261212']
+permissions:
+  contents: read
+jobs:
+  cardinal:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Architecture
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 juego/conduccion_cardinal.py juego/conduccion.py juego/config.py juego/menus_opciones.py pruebas/test_conduccion_cardinal.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Regenerate and validate the strict English catalog
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          from herramientas import candidato_ci as C
+          lot = C.ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
+          if lot.exists():
+              raise FileExistsError(str(lot))
+          C.write_json(lot, C.translation_pairs(C.ROOT))
+          for args in (["herramientas/i18n/extraer.py"],
+                       ["herramientas/i18n/fusionar.py", "--instalar", "--estricto"]):
+              subprocess.run([sys.executable, *args], check=True)
+      - name: Negative control - old driving ignores the cardinal option
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          path = Path("juego/conduccion.py")
+          accepted = path.read_bytes()
+          try:
+              old = subprocess.check_output(["git", "show", "9eff532b4940fc9b634495bfb8aa543f0673fe11:juego/conduccion.py"])
+              path.write_bytes(old)
+              result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_conduccion_cardinal.py", "-q", "-k", "flechas_cardinales and tierra and oeste"], capture_output=True, text=True)
+              print(result.stdout)
+              if result.returncode != 1 or "1 failed" not in result.stdout:
+                  raise RuntimeError("The old controls did not fail the native westward movement regression.")
+          finally:
+              path.write_bytes(accepted)
+      - name: Native controls, flight, pilot and chauffeur checks
+        run: python -m pytest pruebas/test_conduccion_cardinal.py pruebas/test_despegue_explicito.py pruebas/test_cheats_piloto.py pruebas/test_responsabilidad_chofer.py -q

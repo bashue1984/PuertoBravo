@@ -12,6 +12,7 @@ from . import sistemas
 from . import equipo_especial
 from . import teclado
 from . import vuelo_libre
+from . import conduccion_cardinal
 from . import agua_libre
 from . import realismo_vehiculos as RV
 from . import misiones_captura
@@ -70,6 +71,8 @@ class Conduccion:
     # ------------------------------------------------------------- utilidades
     def modo_asistido(self):
         v = self.j.veh
+        if conduccion_cardinal.libre(self):
+            return False
         if vuelo_libre.aterrizado_aqui(self, v):
             return False  # no lane centering can move a courtyard landing toward a road
         if v is not None and v.modelo.get("vuela") and (float(getattr(v, "alt", 0.0)) > 0 or not getattr(v, "_truco_modelo", None)):
@@ -93,7 +96,7 @@ class Conduccion:
         v = self.j.veh
         if not v:
             return
-        if self.mundo.tipo == "mar" or v.modelo.get("vuela"):
+        if conduccion_cardinal.libre(self) or self.mundo.tipo == "mar" or v.modelo.get("vuela"):
             self.libre_temp = False
         elif self.cfg["conduccion"] == "asistida" or self.chofer_conduce():
             self.libre_temp = not self._alinear(v)
@@ -741,6 +744,8 @@ class Conduccion:
             return
         if self.crucero_tecla(k, mayus):                         # con la velocidad fija, Mayúsculas flechas la cambian (ayudas_juego.py)
             return
+        if conduccion_cardinal.tecla(self, k):
+            return
         if k == pygame.K_d and not mayus:
             # F and D can arrive in one event batch, before the next world frame.
             # Retire any previous occupied conversion before preparing this one.
@@ -1075,6 +1080,7 @@ class Conduccion:
         if self.salto_en_el_aire(v, dt):                # en el aire tras una rampa: sin mandos hasta caer (acrobacias.py)
             return
         t = self.crucero_teclas(t)                      # la velocidad fija: Mayúsculas con las flechas no acelera ni frena (ayudas_juego.py)
+        t = conduccion_cardinal.aplicar(self, v, t)
         self.crucero_vigilar(v, t)
         freno = mo["freno"] * (sistemas.factor_lluvia(v) if self.lluvia else 1.0) * sistemas.factor_frenada(v) * self.factor_averia_frenos(v)
         if getattr(v, "arranque_hasta", None) is not None and self.t >= v.arranque_hasta:
@@ -1300,7 +1306,7 @@ class Conduccion:
                 if self.mundo.superficie(lx, ly) != "calzada":
                     self.son("bordillo", pan=0.85 * lado, vol=0.6, cat="interfaz")
                     self.app.vibrar(0.5 if lado < 0 else 0.0, 0.0 if lado < 0 else 0.5, 120)
-        if self.libre_temp and s == "calzada" and self.cfg["conduccion"] == "asistida":
+        if self.libre_temp and s == "calzada" and self.cfg["conduccion"] == "asistida" and not conduccion_cardinal.libre(self):
             t_, idx, dist = self.mundo.via_cercana(v.x, v.y)
             eje = 90 if t_ == "H" else 0
             desv = abs(M.norm180(v.rumbo - eje))
