@@ -40,8 +40,10 @@ def _heredar_familia(p, ident):
     if not any(r["id"] == ident and C.edad(p, r) >= 18 for r in C.hijos(p)):
         return False
     base = Jugador()
+    if not HI.disponible_personal(p, persona):
+        return False
     personales = HI.personales_familia(p, persona, base)
-    if personales["salud"] <= 0:
+    if personales is None or personales["salud"] <= 0:
         return False
     e = C.estado(p)
     viejo = e["jugador"]
@@ -93,7 +95,10 @@ def _heredar(p, opcion):
     if clase == "familia":
         return _heredar_familia(p, ident)
     difunto = " ".join((p.j.nombre, p.j.apellido)).strip()
-    p.app.abrir(Dialogo(p.app, p.vs_hacer_relevo(ident, difunto)))
+    lineas = p.vs_hacer_relevo(ident, difunto)
+    if not lineas:
+        return False
+    p.app.abrir(Dialogo(p.app, lineas))
     return True
 
 
@@ -113,6 +118,9 @@ def al_morir(p):
         opcion = next((o for o in opciones if o[0] == "testamento" and o[1] == elegido), opciones[0])
         if _heredar(p, opcion):
             return True
+        opciones = _relevos(p)
+        if not opciones:
+            return False
     abrir_eleccion(p, opciones)
     return True
 

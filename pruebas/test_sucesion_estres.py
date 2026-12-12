@@ -65,7 +65,7 @@ def test_hijo_menor_no_adelanta_su_edad_y_el_jugador_continua_en_hospital(robot)
     assert not menor["cuerpo"]["muerto"]
 
 
-def test_morir_sin_heredero_conserva_identidad_y_mundo_con_cuerpo_sano_de_dieciocho(robot):
+def test_morir_sin_heredero_conserva_identidad_y_mundo_con_cuerpo_sano_de_dieciocho(robot, monkeypatch):
     p = preparar(robot)
     p.cfg["muerte_permanente"] = True
     p.cfg["muerte_permanente_relevo"] = "heredero"
@@ -81,6 +81,13 @@ def test_morir_sin_heredero_conserva_identidad_y_mundo_con_cuerpo_sano_de_diecio
     p.j.lesion = {"tipo": "fractura"}
     identidad = p.j.nombre, p.j.apellido, p.j.genero, p.j.voz
     cuerpo, mundo, maximo = C.cuerpo(p)["id"], p.mundo, p.j.salud_max
+    antes_del_despertar = []
+    son = p.son
+    def oir(nombre, *args, **kwargs):
+        if nombre == "hospital_despertar":
+            antes_del_despertar.append(p.mv()["estres"])
+        return son(nombre, *args, **kwargs)
+    monkeypatch.setattr(p, "son", oir)
     coste = min(p.j.dinero, p.precio("hospital_urgencias", 150))
     p.j.salud = 0
     p.morir()
@@ -90,7 +97,8 @@ def test_morir_sin_heredero_conserva_identidad_y_mundo_con_cuerpo_sano_de_diecio
     assert C.cuerpo(p)["id"] != cuerpo and C.edad(p) == p.vs_edad() == 18
     assert p.j.salud == p.j.salud_max == maximo
     assert (p.j.dinero, p.j.banco) == (4567 - coste, 8901)
-    assert p.mv()["estres"] == 0 and not p.j.lesion
+    assert antes_del_despertar == [0.] and not p.j.lesion
+    assert 0 < p.mv()["estres"] < 85  # el despertar mantiene su sobresalto nativo, no la crisis anterior
     assert p.mv()["secuelas"] == {"sangre_fria": p.dia + 7}
     assert p.mv()["habitos"]["musica"] == 4 and p.mv()["crisis_n"] == 3
     assert "recuerdo-de-la-vida" in p.j.recordado and "historia-conservada" in p.completadas

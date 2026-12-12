@@ -591,10 +591,12 @@ class VidaSigue:
         for que, nombre in (("casas", tr("Las casas")), ("negocios", tr("Los negocios")), ("dinero", tr("El dinero")), ("banda", tr("La banda"))):
             quien = t.get(que) or relevo
             lineas.append((tr("Narrador"), tr("{que}, para {quien}.").format(que=nombre, quien=self.vs_nombre_de(quien))))
+        completado, frase, ahora = self._vs_relevar_con_estado(relevo, t, difunto)
+        if not completado:
+            return []
         joyas = __import__("juego.joyeria", fromlist=["x"]).al_heredar(self, t.get("joyas"), relevo, difunto)      # las joyas, con sus recuerdos (1.8.4)
         if joyas:
             lineas.append((tr("Narrador"), joyas))
-        frase, ahora = self.vs_relevar(relevo, t, difunto)
         lineas.append((tr("Narrador"), frase))
         lineas += [(tr("Narrador"), x) for x in ahora]
         return lineas
@@ -606,20 +608,34 @@ class VidaSigue:
                 "ropa", "calzado", "accesorios", "arma_guardada", "heridas", "salud_vida")
 
     def vs_relevar(self, relevo, t, difunto):
+        _, frase, lineas = self._vs_relevar_con_estado(relevo, t, difunto)
+        return frase, lineas
+
+    def _vs_relevar_con_estado(self, relevo, t, difunto):
+        rechazo = False, tr("No hay nadie que pueda seguir tu historia."), []
         if relevo not in {clave for clave, _ in self.vs_relevos()}:
-            return tr("No hay nadie que pueda seguir tu historia."), []
+            return rechazo
+        j, ident = self.j, ciclo_vida.cuerpo(self)["id"]
         candidato = HI.candidato(self, relevo)
         cambio_doble = self.sis.doble_jugador.preparar_cambio()
         alma = self.sis.espiritu.preparar_cambio()
+        if (self.app.partida is not self or self.j is not j or ciclo_vida.cuerpo(self)["id"] != ident
+                or relevo not in {clave for clave, _ in self.vs_relevos()}
+                or candidato is not HI.candidato(self, relevo)
+                or candidato is not None and not HI.disponible_personal(self, candidato)):
+            return rechazo
+        personales = HI.personales_familia(self, candidato) if candidato is not None else None
+        if candidato is not None and (personales is None or personales["salud"] <= 0):
+            return rechazo
         cuerpo_anterior = ciclo_vida.cuerpo(self)
         with HI.cambio(self):
-            resultado = self._vs_relevar_persona(relevo, t, difunto, candidato)
+            resultado = self._vs_relevar_persona(relevo, t, difunto, candidato, personales)
         self.sis.vida_mas.restablecer_cuerpo()
         self.sis.espiritu.cambiar(alma, cuerpo_anterior)
         self.sis.doble_jugador.cambiar(cambio_doble)
-        return resultado
+        return True, *resultado
 
-    def _vs_relevar_persona(self, relevo, t, difunto, candidato):
+    def _vs_relevar_persona(self, relevo, t, difunto, candidato, personales=None):
         """Pasa la historia a quien hereda: otra persona, con su propia salud, su edad y su aspecto, sin lo personal de quien
         murió (heridas, enfermedades, adicciones, cansancio, ropa, antecedentes, estudios, trabajo), y con lo que le toca del
         testamento, las deudas y los enemigos. Quien hereda deja de estar por la ciudad como alguien aparte. Devuelve la
@@ -716,11 +732,14 @@ class VidaSigue:
         j.salud_max = float(AJV("relevo_salud_max"))
         j.salud = j.salud_max
         j.animo = float(AJV("relevo_animo"))
+        if personales is not None:
+            for clave, valor in personales.items():
+                setattr(j, clave, valor)
         j.nivel_aviso = 0
         j.stats["generacion"] = int(j.stats.get("generacion", 0)) + 1
         antepasados = d.get("antepasados") if isinstance(d.get("antepasados"), list) else []
         d.update(edad=edad, edad_dia=self.dia, pens={}, habitos={}, afronta={}, secuelas={}, ofrecidos=[], snap={},
-                 estres=AJV("relevo_estres"), testamento=None, ropa={}, cotilleos=[], hoy_citas=[], crisis_n=0, crisis_dia=-99,
+                 estres=AJV("relevo_estres"), actitud_delito="rechaza", testamento=None, ropa={}, cotilleos=[], hoy_citas=[], crisis_n=0, crisis_dia=-99,
                  antepasados=antepasados + [{"nombre": difunto, "genero": antes["genero"], "edad": antes["edad"], "dia": self.dia,
                                           "parentesco": parentesco, "vida_anterior": anterior}],
                  duelo={"difunto": difunto, "hasta": self.dia + AJV.entero("duelo_dias")})

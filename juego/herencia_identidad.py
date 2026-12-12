@@ -2,17 +2,56 @@
 import copy
 
 from . import ciclo_vida as C, progreso_protegido as PP, necesidades_npc as N
+from . import vehiculos_calle as VC
+from .entidades import Jugador
+
+
+def _coincide(datos, ident):
+    c = datos.get("ciclo_vida", {})
+    ficha = datos.get("ficha", {})
+    social = datos.get("_vida_social_id")
+    if not social and isinstance(ficha, dict):
+        social = ficha.get("contacto_id")
+    return (isinstance(c, dict) and c.get("id") == ident
+            or social is not None and "social:" + str(social) == ident)
+
+
+def _fuente_personal(p, persona):
+    """El actor real prima sobre su copia guardada; una identidad ambigua se rechaza."""
+    ident = persona["cuerpo"]["id"]
+    actores = list(p.personas) + [q for v in p.vehiculos for q in getattr(v, "pasajeros", ())]
+    propios = [q for q in actores if _coincide(vars(q), ident)]
+    propios = list({id(q): q for q in propios}.values())
+    if propios:
+        return vars(propios[0]) if len(propios) == 1 else None
+    cache = getattr(p, "_necesidades_npc", None)
+    mapas = cache.get("mapas", {}) if isinstance(cache, dict) else {}
+    guardados = [r for filas in mapas.values() if isinstance(filas, list)
+                 for r in filas if isinstance(r, dict) and isinstance(r.get("cuerpo"), dict)
+                 and _coincide(r["cuerpo"], ident)] if isinstance(mapas, dict) else []
+    if guardados:
+        return dict(guardados[0], **guardados[0]["cuerpo"]) if len(guardados) == 1 else None
+    fisico = persona.get("fisico", {})
+    return dict(fisico if isinstance(fisico, dict) else {}, salud=persona.get("salud"))
+
+
+def disponible_personal(p, persona):
+    c = persona.get("cuerpo", {})
+    if (not c.get("id") or c.get("id") == C.cuerpo(p)["id"] or not C.adulto(p, c)
+            or any(persona.get(k) or c.get(k) for k in ("muerto", "desaparecido", "pendiente"))):
+        return False
+    datos = _fuente_personal(p, persona)
+    if datos is None or any(datos.get(k) for k in ("muerto", "desaparecido")):
+        return False
+    salud = datos.get("salud")
+    return salud is None or PP.numero(salud) and salud > 0
 
 
 def pareja_disponible(p, ident):
     """Un cuerpo conocido muerto, desaparecido o ya jugador no es otro heredero."""
     e = getattr(p.j, "ciclo_vida", {}) or {}
     r = e.get("sociales", {}).get("social:" + str(ident))
-    if r is None:
-        return True
-    c = r.get("cuerpo", {}) if isinstance(r, dict) else {}
-    return (bool(c.get("id")) and c.get("id") != e.get("jugador", {}).get("id")
-            and not any(r.get(k) or c.get(k) for k in ("muerto", "desaparecido", "pendiente")))
+    return r is None or disponible_personal(p, r)
 
 
 def candidato(p, relevo):
@@ -24,23 +63,29 @@ def cambio(p):
     return PP.carga(p.j)
 
 
-def personales_familia(p, persona, base):
-    """Materializa el ánimo y las necesidades propios, sin usar los del fallecido."""
+def personales_familia(p, persona, base=None):
+    """Materializa la salud, el ánimo y las necesidades propios del cuerpo conocido."""
+    base = Jugador() if base is None else base
     fisico = persona.get("fisico")
     fisico = fisico if isinstance(fisico, dict) else {}
-    ident = persona["cuerpo"]["id"]
-    actores = [q for q in N.actores(p) if getattr(q, "ciclo_vida", {}).get("id") == ident]
-    actor = actores[0] if len(actores) == 1 else None
+    datos = _fuente_personal(p, persona)
+    if datos is None:
+        return None
 
     def limitado(valor, defecto):
         return min(100., max(0., float(valor if PP.numero(valor) else defecto)))
 
     valores = {"animo": limitado(persona.get("bienestar"), base.animo)}
     for k in N.CAMPOS:
-        valor = getattr(actor, k, fisico.get(k)) if actor is not None else fisico.get(k)
-        valores[k] = limitado(valor, getattr(base, k))
-    valores["salud"] = limitado(getattr(actor, "salud", persona.get("salud")), base.salud)
-    persona["fisico"] = dict(fisico, **{k: valores[k] for k in N.CAMPOS})
+        valores[k] = limitado(datos.get(k, fisico.get(k)), getattr(base, k))
+    valores["salud"] = limitado(datos.get("salud", persona.get("salud")), base.salud)
+    lesion = datos.get("lesion_npc", fisico.get("lesion_npc", {}))
+    valores["lesion"] = {}
+    if (isinstance(lesion, dict) and VC.lesion(lesion.get("id"))
+            and PP.numero(lesion.get("hasta")) and lesion["hasta"] > p.dia * 1440 + p.reloj):
+        valores["lesion"] = {k: lesion[k] for k in ("id", "hasta")}
+    persona["fisico"] = dict(fisico, **{k: valores[k] for k in N.CAMPOS},
+                            lesion_npc=copy.deepcopy(valores["lesion"]))
     persona["salud"] = valores["salud"]
     return valores
 
