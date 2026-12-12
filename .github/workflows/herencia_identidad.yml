@@ -1,0 +1,45 @@
+name: Heredero nativo - identidad
+on:
+  push:
+    branches: [bugfix/heredero-identidad-20261212]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: '1'
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.15'
+          allow-prereleases: true
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Arquitectura primero
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Herencia, cuerpo y expediente nativos
+        run: python herramientas/probar_rapido.py pruebas/test_herencia_identidad.py pruebas/test_progreso_protegido.py pruebas/test_183_mente_vida.py pruebas/test_infancia_expediente.py pruebas/test_inmortalidad_jugador.py -n 2
+      - name: Control negativo de identidad sucesora
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          p = Path("juego/herencia_identidad.py")
+          original = p.read_text(encoding="utf-8")
+          needle = '    e["jugador"] = nuevo\n'
+          assert original.count(needle) == 1
+          try:
+              p.write_text(original.replace(needle, ""), encoding="utf-8")
+              result = subprocess.run(["python", "-m", "pytest", "pruebas/test_herencia_identidad.py", "-k", "testamento_hijo", "-q"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              print(result.stdout[-8000:])
+              assert result.returncode == 1 and "2 failed" in result.stdout, result.returncode
+          finally:
+              p.write_text(original, encoding="utf-8")

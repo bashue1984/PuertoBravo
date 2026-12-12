@@ -24,7 +24,7 @@ el testamento, la herencia y el relevo, y los fans y la prensa del corazón.
 Igual para protagonistas hombres y mujeres. En un servidor en línea no hay nada de esto. Todo el contenido está en
 data/datos/mente_vida.json (secciones gustos, temas_gustos, ropa_olor, manchas, envejecer y fans).
 """
-from . import proteccion_jugador as PJ
+from . import proteccion_jugador as PJ, herencia_identidad as HI
 from .i18n import tr
 import math
 import random
@@ -519,7 +519,7 @@ class VidaSigue:
             for h in self.fam_hijos():
                 if self.fam_es_adulto(h):
                     out.append(("h:" + str(h.get("id")), h.get("nombre") or tr("tu hijo")))
-        if self.j.pareja and self.persona_social(self.j.pareja):
+        if self.j.pareja and self.persona_social(self.j.pareja) and HI.pareja_disponible(self, self.j.pareja):
             out.append(("p:" + self.j.pareja, self.persona_social(self.j.pareja)["nombre"]))
         return out
 
@@ -653,6 +653,13 @@ class VidaSigue:
                 "ropa", "calzado", "accesorios", "arma_guardada")
 
     def vs_relevar(self, relevo, t, difunto):
+        if relevo not in {clave for clave, _ in self.vs_relevos()}:
+            return tr("No hay nadie que pueda seguir tu historia."), []
+        candidato = HI.candidato(self, relevo)
+        with HI.cambio(self):
+            return self._vs_relevar_persona(relevo, t, difunto, candidato)
+
+    def _vs_relevar_persona(self, relevo, t, difunto, candidato):
         """Pasa la historia a quien hereda: otra persona, con su propia salud, su edad y su aspecto, sin lo personal de quien
         murió (heridas, enfermedades, adicciones, cansancio, ropa, antecedentes, estudios, trabajo), y con lo que le toca del
         testamento, las deudas y los enemigos. Quien hereda deja de estar por la ciudad como alguien aparte. Devuelve la
@@ -726,6 +733,9 @@ class VidaSigue:
         if (t.get("banda") or relevo) != relevo:
             j.banda, j.banda_gente, j.territorios = 0, [], []
         # quién es ahora
+        anterior = HI.cambiar(self, edad, candidato)
+        if candidato is not None:
+            edad = ciclo_vida.edad(self)
         j.nombre, j.genero = nuevo["nombre"], nuevo["genero"]
         j.nombre_dicho = ""
         j.personaje = "propio"
@@ -745,7 +755,8 @@ class VidaSigue:
         antepasados = d.get("antepasados") if isinstance(d.get("antepasados"), list) else []
         d.update(edad=edad, edad_dia=self.dia, pens={}, habitos={}, afronta={}, secuelas={}, ofrecidos=[], snap={},
                  estres=AJV("relevo_estres"), testamento=None, ropa={}, cotilleos=[], hoy_citas=[], crisis_n=0, crisis_dia=-99,
-                 antepasados=antepasados + [{"nombre": difunto, "genero": antes["genero"], "edad": antes["edad"], "dia": self.dia, "parentesco": parentesco}],
+                 antepasados=antepasados + [{"nombre": difunto, "genero": antes["genero"], "edad": antes["edad"], "dia": self.dia,
+                                          "parentesco": parentesco, "vida_anterior": anterior}],
                  duelo={"difunto": difunto, "hasta": self.dia + AJV.entero("duelo_dias")})
         d.pop("fan_min", None)
         genero.poner(j.genero)
