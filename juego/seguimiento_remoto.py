@@ -10,6 +10,7 @@ import pygame
 from .i18n import tr
 from .menus import Menu, Opcion
 from . import vigilancia_bugs as B
+from . import misiones_seguimiento as S
 
 _AUDIO = ('oyente', 'altura', 'entorno', 'mapa_acustico', 'obstaculos', 'instante', 'puerta_interior')
 
@@ -59,6 +60,8 @@ def oyente(p):
             or p.app.pila[-1] is not pantalla or p.mundo.id != pantalla.mapa
             or not pantalla._valido_local()):
         return None
+    if isinstance(pantalla.objetivo, S.Objetivo) and not S.en_escena(p):
+        return None
     return B.posicion(p, pantalla.ident)
 
 
@@ -97,7 +100,7 @@ class Escucha:
                 and B.posicion(self.p, self.ident) is not None)
 
     def ayuda(self):
-        return tr('Escuchas desde el micrófono los sonidos reales de la escena actual. Intro o punto repiten su posición y estado; F1 repite estas teclas. Escape apaga y vuelve. El mundo sigue funcionando y tu personaje no se desplaza por abrir esta pantalla. Un vehículo que ya se movía conserva su movimiento normal. Con velocidad del mundo a cero no avanzan los sucesos nuevos. Fuera del mapa o de la escena simulada no hay señal.')
+        return tr('Escuchas el micrófono sin mover a tu personaje. Intro o punto repiten posición y estado; F1 repite estas teclas; Escape vuelve. El mundo sigue funcionando y un vehículo en marcha conserva su movimiento. Un objetivo de seguimiento transmite sus pasos y posición incluso desde otra localidad o desde fuera del edificio donde estás; solo se simula su ruta real, no todo el mapa remoto. Los demás dispositivos requieren la escena activa. Con velocidad del mundo a cero no avanzan los sucesos nuevos.')
 
     def texto(self):
         if not self.valido():
@@ -111,7 +114,7 @@ class Escucha:
         estado = tr('Mundo parado: sin nuevos sucesos en directo.') if not _corre(self.p) else tr('En directo.')
         return tr('Micrófono de {nombre}. Posición {x}, {y}; altura {altura}, en {barrio}. {estado}').format(
             nombre=r['nombre'], x=round(x), y=round(y), altura=round(z),
-            barrio=self.p.mundo.barrio(x, y)['nombre'], estado=estado)
+            barrio=(self.p.mapas[self.objetivo.mapa] if isinstance(self.objetivo, S.Objetivo) else self.p.mundo).barrio(x, y)['nombre'], estado=estado)
 
     def al_entrar(self):
         if not self.valido():

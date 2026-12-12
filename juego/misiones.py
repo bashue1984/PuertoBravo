@@ -163,7 +163,7 @@ class Misiones:
             o = self.mision.get("movil")
             if p["tipo"] == "seguir" and o:
                 if misiones_seguimiento.estado(self):
-                    t += tr(" El micrófono sigue su recorrido real. Escúchalo desde el móvil; acercarte demasiado todavía puede delatarte. En otra localidad queda en pausa.")
+                    t += tr(" El micrófono sigue su recorrido real aunque estés lejos, dentro de un edificio o en otra localidad. Escúchalo desde el móvil; acercarte demasiado en la misma escena todavía puede delatarte. La velocidad del mundo sigue controlando su marcha.")
                 else:
                     t += tr(" Síguele por el sonido de sus pasos, sin acercarte a menos de seis metros.")
                     if misiones_seguimiento.local(self):
@@ -402,7 +402,7 @@ class Misiones:
         if not ms or not (0 <= ms["paso"] < len(ms["def"]["pasos"])):
             return
         if misiones_seguimiento.registro(self):
-            return  # conserva el mismo móvil; no se simula una localidad ausente
+            return  # conserva el mismo móvil y su ruta para la vigilancia remota
         p = ms["def"]["pasos"][ms["paso"]]
         tipo = p["tipo"]
         if tipo == "sigilo" and ms.get("robo"):                 # huyendo de los vigilantes (robo_guardias.py): en otra localidad ya no te siguen
@@ -838,7 +838,7 @@ class Misiones:
         ms = self.mision
         if not ms or ms["paso"] < 0 or ms["paso"] >= len(ms["def"]["pasos"]):
             return
-        if misiones_seguimiento.fuera_de_mapa(self):
+        if misiones_seguimiento.fuera_de_mapa(self) and not misiones_seguimiento.estado(self):
             return
         j = self.j
         p = ms["def"]["pasos"][ms["paso"]]
@@ -1063,15 +1063,18 @@ class Misiones:
         if o is None:
             return
         microfono = misiones_seguimiento.estado(self)
-        if dt <= 0 or misiones_seguimiento.fuera_de_mapa(self):
+        if dt <= 0 or misiones_seguimiento.fuera_de_mapa(self) and not microfono:
             return
         j = self.j
-        d = math.hypot(o["x"] - x, o["y"] - y)
+        presente = misiones_seguimiento.en_escena(self)
+        d = math.hypot(o["x"] - x, o["y"] - y) if presente else math.inf
+        if microfono:
+            o["visto"] = True
         if not o.get("visto", True):                          # no echa a andar hasta que das con él: da igual lo lejos que te pille la misión
             o["t_paso"] -= dt
             if o["t_paso"] <= 0:
                 o["t_paso"] = 0.9
-                self.son("paso_npc", xy=(o["x"], o["y"]), ref=5, maxd=75, vol=1.0)
+                misiones_seguimiento.sonar_paso(self, o)
             if d > 42:
                 return
             o["visto"] = True
@@ -1098,14 +1101,14 @@ class Misiones:
         o["t_paso"] -= dt
         if o["t_paso"] <= 0:
             o["t_paso"] = 0.55
-            self.son("paso_npc", xy=(o["x"], o["y"]), ref=5, maxd=75, vol=1.0)
+            misiones_seguimiento.sonar_paso(self, o)
         limite_cerca = 12.0 if j.veh else 3.5 if j.agachado else 6.0
         # mientras espera quieto, todavía no mira a su alrededor: solo cuenta que te pegues a él cuando ya anda
         o["cerca"] = o["cerca"] + dt if d < limite_cerca and o["espera"] <= 0 else 0.0
         tope = self.pers("seguir_lejos")
         o["lejos"] = o["lejos"] + dt if d > tope and not microfono else 0.0
         o["t_aviso"] -= dt
-        if self.ayuda_persecucion() and o["espera"] <= 0 and o["i"] < len(o["ruta"]):      # con la ayuda puesta, cada vez que dobla una esquina
+        if presente and self.ayuda_persecucion() and o["espera"] <= 0 and o["i"] < len(o["ruta"]):      # con la ayuda puesta, cada vez que dobla una esquina
             tx, ty = o["ruta"][o["i"]]
             if math.hypot(tx - o["x"], ty - o["y"]) > 2:
                 rumbo = M.cardinal(M.rumbo_a(tx - o["x"], ty - o["y"]))

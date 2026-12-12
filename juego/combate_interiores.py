@@ -21,6 +21,7 @@ from . import trucos_mundo as TM, realismo_npc
 from . import equipo_especial
 from . import denuncias_npc
 from . import vigilancia_bugs
+from . import misiones_seguimiento
 from . import justicia_npc
 
 _AUSENTE = object()
@@ -477,6 +478,7 @@ class Escena:
             TM._recoger(p)
             p.mez.situar_oyente(*p.pos(), p.frente())
         if mundo > 0 and not self.terminada:
+            misiones_seguimiento.desde_interior(p, mundo)
             N.avanzar_fisiologia(p, mundo * p.ritmo_reloj(), exteriores)
             justicia_npc.avanzar(p, mundo * p.ritmo_reloj(), actores=exteriores)
             realismo_npc.paso(p, mundo, personas=exteriores)

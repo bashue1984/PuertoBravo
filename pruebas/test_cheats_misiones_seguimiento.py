@@ -161,7 +161,7 @@ def test_otro_blanco_y_referencia_vieja_no_plantan_ni_cambian_de_victima(robot, 
     assert q.salud == salud and S.estado(p) is None and o.muerto
 
 
-def test_guardado_cifrado_restaura_misma_ruta_token_y_pausa_fuera_de_mapa(robot, tmp_path):
+def test_guardado_cifrado_restaura_misma_ruta_token_y_avanza_fuera_de_mapa(robot, tmp_path):
     p, ms, o = _inicio(robot)
     p.atacar()
     for _ in range(20):
@@ -180,7 +180,8 @@ def test_guardado_cifrado_restaura_misma_ruta_token_y_pausa_fuera_de_mapa(robot,
     ms = p.mision
     for _ in range(20):
         p.actualizar_mision(5.)
-    assert json.loads(json.dumps(ms['movil'])) == movil
+    assert json.loads(json.dumps(ms['movil'])) != movil
+    movil = json.loads(json.dumps(ms['movil']))
     fuera = p.a_dict()
     robot.app.empezar_partida(fuera)
     p = robot.p

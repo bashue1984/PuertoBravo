@@ -161,7 +161,7 @@ def resolver(p, ident):
     if tipo == 'vehiculo':
         return next((v for v in p.vehiculos if E.estado(v).get('bug_portador') == target and _valido(p, v)), None)
     if tipo == 'seguimiento':
-        o = S.objetivo(p)
+        o = S.objetivo_remoto(p)
         return o if o and o.movil['seguimiento_id'] == target else None
     if r.get('escena') != _escena(p):
         return None
@@ -172,6 +172,8 @@ def posicion(p, ident):
     r, o = fila(p, ident), resolver(p, ident)
     if not r or o is None:
         return None
+    if r['tipo'] == 'seguimiento':
+        return float(o.x), float(o.y), 0., 0.
     if r['tipo'] == 'edificio':
         x, y = r['xy']
         return float(x), float(y), 0., 0.
