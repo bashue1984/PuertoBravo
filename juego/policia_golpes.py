@@ -30,6 +30,7 @@ en solitario. Los números y las frases están en data/datos/policia_golpes.json
 import math
 import random
 
+from . import proteccion_jugador as PJ
 from .i18n import tr
 from .estado_infancia import activa as infancia_activa
 from .ajustes import Ajustes, quien_es
@@ -574,6 +575,8 @@ class PoliciaGolpes:
 
     # ------------------------------------------------------------------ caído, no muerto
     def morir(self, *, causa=None):
+        if PJ.evitar_muerte(self):
+            return
         if infancia_activa(self):
             return
         if not self.transicion:

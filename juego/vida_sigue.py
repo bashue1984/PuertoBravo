@@ -24,6 +24,7 @@ el testamento, la herencia y el relevo, y los fans y la prensa del corazón.
 Igual para protagonistas hombres y mujeres. En un servidor en línea no hay nada de esto. Todo el contenido está en
 data/datos/mente_vida.json (secciones gustos, temas_gustos, ropa_olor, manchas, envejecer y fans).
 """
+from . import proteccion_jugador as PJ
 from .i18n import tr
 import math
 import random
@@ -549,6 +550,8 @@ class VidaSigue:
         """Con la muerte permanente: se lee el testamento y, según la opción «Al morir con muerte permanente», se pregunta en
         un menú (seguir como tu heredero, una partida nueva o terminar con el resumen) o sigue directamente tu heredero.
         Sin nadie que siga, la partida acaba. True si se encarga."""
+        if PJ.evitar_muerte(self):
+            return True
         if not muerte_permanente(self):
             return False
         from .menus import Dialogo
