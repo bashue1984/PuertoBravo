@@ -1,0 +1,62 @@
+name: Catalogue integration diagnostic
+on:
+  push:
+    branches: ['work/catalogue-1861-20261212']
+permissions:
+  contents: read
+jobs:
+  catalogues:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Inspect exact catalogue omissions
+        shell: python
+        run: |
+          import json, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          sys.path.insert(0, str(Path.cwd() / "herramientas/i18n"))
+          import extraer
+          from juego import voces
+          mod = json.loads(Path("data/mods/new_calder.json").read_text(encoding="utf-8"))
+          texts = set()
+          def rec(o):
+              if isinstance(o, str) and extraer.es_texto(o): texts.add(o)
+              elif isinstance(o, dict):
+                  for v in o.values(): rec(v)
+              elif isinstance(o, list):
+                  for v in o: rec(v)
+          rec(mod)
+          report = {}
+          for cod in ("en", "pt", "ru", "vi", "pl", "zh"):
+              cat = json.loads(Path(f"data/idiomas/{cod}/textos.json").read_text(encoding="utf-8"))["textos"]
+              work = json.loads(Path(f"traduccion/{cod}/{cod}.json").read_text(encoding="utf-8"))["textos"]
+              m = json.loads(Path(f"traduccion/{cod}/mods/new_calder.json").read_text(encoding="utf-8"))["textos"]
+              report[cod] = {"mod_missing": sorted(t for t in texts if not m.get(t)),
+                             "base_missing": sorted(t for t in texts if not cat.get(t)),
+                             "work_sync_changes": len(set(cat) | set(work)) - sum(cat.get(k)==work.get(k) for k in set(cat)|set(work))}
+          print("CATALOG_DIAGNOSTIC_START")
+          print(json.dumps(report, ensure_ascii=False))
+          print("CATALOG_DIAGNOSTIC_END")
+          
