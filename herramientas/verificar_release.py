@@ -214,7 +214,9 @@ def verify(archive, root, source_sha, run_id, run_attempt, previous_version):
                         "q_conversion_occupied_fallback",
                         "q_conversion_cruise_preserved",
                         "q_conversion_gps_item",
-                        "english_options_native_f1"}
+                        "english_options_native_f1",
+                        "vehicle_explicit_takeoff",
+                        "vehicle_cardinal_native_controls"}
             <= {c.get("name") for c in checks}):
         raise ValueError("Compiled version or smoke receipt mismatch")
     updater = read_json(archive, "candidate-evidence/native-updater.json")
