@@ -40,17 +40,23 @@ jobs:
           import sys
           ruta = Path("juego/comercio_catalogo.py")
           original = ruta.read_text(encoding="utf-8")
+          recompensa = Path("juego/doble_recompensa.py")
+          recompensa_original = recompensa.read_text(encoding="utf-8")
+          assert recompensa_original.count("from .habilidades_catalogo import HABILIDADES") == 1
           sano = "from . import cafeterias, areas_catalogo"
           roto = "from . import cafeterias, areas_servicio as areas_catalogo"
           assert original.count(sano) == 1
           try:
               ruta.write_text(original.replace(sano, roto), encoding="utf-8")
+              recompensa.write_text(recompensa_original.replace("from .habilidades_catalogo import HABILIDADES",
+                                                              "from .extras2 import HABILIDADES"), encoding="utf-8")
               resultado = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_importaciones_areas.py", "-q"], capture_output=True, text=True)
               print(resultado.stdout)
               print(resultado.stderr)
               assert resultado.returncode == 1 and "partially initialized" in resultado.stdout + resultado.stderr
           finally:
               ruta.write_text(original, encoding="utf-8")
+              recompensa.write_text(recompensa_original, encoding="utf-8")
           subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_importaciones_areas.py", "-q"], check=True)
       - name: Capturar las partes escritas del manual
         shell: python
