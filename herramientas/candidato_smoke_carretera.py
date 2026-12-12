@@ -219,6 +219,8 @@ def ejecutar(app, pygame, recibo, comprobar, elegir):
     v.litros, v.vel, v.motor_apagado = 0, 0, True
     dinero, momento = p.j.dinero, p.dia * 1440 + p.reloj
     cajas = copy.deepcopy(p.sis.comercio_local.datos)
+    caja_area = p.sis.comercio_local.caja(p.lugares["sl_welcome_break"])
+    gasto_surtidor = max(1, int(round(10 * combustible.precio_litro(l))))
     menus_lugar.lugar(p, l)
     menu = app.pila[-1]
     accion = next(o.accion for o in menu.opciones if o.texto.startswith("Echar diez litros"))
@@ -268,8 +270,13 @@ def ejecutar(app, pygame, recibo, comprobar, elegir):
         "oyentes": p.eventos.oyentes("tiempo") == oyentes,
     }
     comprobar(recibo, "roadside_rest_native_effects", all(criterios.values()), criteria=criterios)
+    esperadas = copy.deepcopy(cajas)
+    total = gasto_surtidor + l.get("precio_noche")
+    esperadas.setdefault("cajas", {})["sl_welcome_break"] = dict(
+        saldo=caja_area["saldo"] + total, ventas=caja_area["ventas"] + total,
+        cobrado=caja_area["cobrado"])
     comprobar(recibo, "roadside_services_separate_till",
-              p.sis.comercio_local.datos == cajas
+              p.sis.comercio_local.datos == esperadas
               and not any(ident in p.j.propiedades for ident in
                           ("sl_welcome_break_surtidor", "sl_welcome_break_descanso", "mf_venta_surtidor"))
               and recibo["checks"][:len(previas)] == previas)

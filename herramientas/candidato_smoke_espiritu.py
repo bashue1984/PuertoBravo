@@ -166,10 +166,16 @@ def _recursos(app, pygame, recibo, comprobar, elegir, nativas):
     p = app.partida
     nativas["_al_juego"](app, pygame)
     s, r = p.sis.reparto_leche, RN.ronda(p.sis.reparto_leche)
-    comprobar(recibo, COMPROBACIONES[9],
-        movio and r is not None and r["id"] == ident and (r["x"], r["y"]) == xy and r["carga"] == 4
-        and sum(q.tag == "reparto_leche" for q in p.personas) == 1
-        and sum(v.modelo["id"] == "flotador_leche" for v in p.vehiculos) == 1)
+    criterios = dict(movimiento=movio, registro=r is not None,
+        identidad=r is not None and r["id"] == ident,
+        posicion=r is not None and (r["x"], r["y"]) == xy,
+        carga=r is not None and r["carga"] == 4,
+        persona=sum(q.tag == "reparto_leche" for q in p.personas) == 1,
+        vehiculo=sum(v.modelo["id"] == "flotador_leche" for v in p.vehiculos) == 1)
+    comprobar(recibo, COMPROBACIONES[9], all(criterios.values()), criteria=criterios,
+        position_before=xy, position_after=(r["x"], r["y"]) if r else None,
+        people=sum(q.tag == "reparto_leche" for q in p.personas),
+        vehicles=sum(v.modelo["id"] == "flotador_leche" for v in p.vehiculos))
     b = s._libro()
     def efectivo():
         actual = b["reparto_npc"]

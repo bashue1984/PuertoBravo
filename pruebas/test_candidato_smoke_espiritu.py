@@ -1,5 +1,6 @@
 """Ensayo de las mismas transiciones que se ejecutan contra la biblioteca compilada."""
 import copy
+import json
 
 import pygame
 import pytest
@@ -11,8 +12,11 @@ from herramientas import candidato_smoke_espiritu as E
 def test_sonda_nativa_de_espiritu_epocas_y_recursos(robot):
     recibo = {"checks": [{"name": "anterior", "passed": True}]}
     previo = copy.deepcopy(recibo["checks"])
-    E.ejecutar(robot.app, pygame, recibo, S.comprobar, S.elegir,
-               {"_adulto": R._adulto, "_al_juego": R._al_juego})
+    try:
+        E.ejecutar(robot.app, pygame, recibo, S.comprobar, S.elegir,
+                   {"_adulto": R._adulto, "_al_juego": R._al_juego})
+    except RuntimeError:
+        pytest.fail(json.dumps(recibo["checks"][-1], ensure_ascii=False))
     assert recibo["checks"][:len(previo)] == previo
     assert tuple(c["name"] for c in recibo["checks"][len(previo):]) == E.COMPROBACIONES
     assert all(c["passed"] for c in recibo["checks"])
