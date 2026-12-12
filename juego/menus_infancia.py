@@ -185,8 +185,6 @@ class MenuInfancia(Menu):
                    ayuda=tr("Consulta tus pertenencias sin entregarlas a un tutor. Los objetos para adultos siguen bloqueados hasta los 18 años.")),
             Opcion(tr("Cambiar vales por dinero de bolsillo"), self.premios,
                    ayuda=tr("Cada vale se cambia por un euro. Los vales usados se retiran.")),
-            Opcion(tr("Recoger pertenencias que dejó tu familia"), self.recoger,
-                   ayuda=tr("Recoge lo que haya dejado un familiar fallecido. Los trucos de recogida siguen sus reglas normales.")),
             Opcion(lambda: tr("Velocidad de envejecimiento: {n}").format(n=ciclo_vida.velocidad(s.p)), ajuste=self.velocidad,
                    ayuda=tr("Izquierda o derecha cambia los años vividos por año de calendario. Afecta también a los demás habitantes.")),
             Opcion(tr("Guardar partida"), self.guardar, ayuda=tr("Guarda tu edad, familia, escuela y amistades para seguir después.")),
@@ -231,10 +229,6 @@ class MenuInfancia(Menu):
     def familia(self):
         if vigente(self.s, self):
             self.app.decir(infancia_familia.resumen(self.s), True)
-
-    def recoger(self):
-        if vigente(self.s, self):
-            infancia_familia.recoger(self.s)
 
     def premios(self):
         if not vigente(self.s, self) or ciclo_vida.cuerpo(self.s.p).get("muerto"):
