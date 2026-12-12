@@ -14,7 +14,7 @@ from pruebas.ayudas.menus import _camino, _ir_a, abrir_opciones
 from pruebas.test_182_trucos import _partida
 
 
-def _leer_f1(robot, menu, opcion):
+def _leer_f1(robot, menu, opcion, fugas_encontradas=None):
     _ir_a(robot, menu, opcion, opcion.texto)
     ayuda = opcion.ayuda
     if not ayuda:
@@ -28,7 +28,10 @@ def _leer_f1(robot, menu, opcion):
     assert dicho[0] == palabras.pulir(genero.resolver(ayuda)), (opcion.texto, ayuda, dicho)
     # El préstamo inglés «cafés» es correcto; la tilde no convierte la frase en español.
     malas = fugas.fugas(re.sub(r"\bcafés\b", "cafes", dicho[0]))
-    assert not malas, f"Spanish F1 help: {opcion.texto}: {malas}"
+    if fugas_encontradas is not None:
+        fugas_encontradas.extend((opcion.texto, frase) for frase in malas)
+    else:
+        assert not malas, f"Spanish F1 help: {opcion.texto}: {malas}"
     assert robot.app.pila[-1] is menu
     return dicho[0]
 
@@ -58,13 +61,14 @@ def test_opciones_f1_en_ingles(robot):
     # Se leen sus objetos reales en un menú, sin ejecutar ninguna acción.
     bloques = menus_juego.opciones(robot.app, abrir=False, construir=True)
     leidas = 0
+    malas = []
 
     def recorrer(opciones):
         nonlocal leidas
         pantalla = Menu(robot.app, "Options help", opciones)
         robot.app.abrir(pantalla)
         for fila in list(pantalla.opciones):
-            _leer_f1(robot, pantalla, fila)
+            _leer_f1(robot, pantalla, fila, malas)
             leidas += 1
             hijas = getattr(fila, "hijas", None)
             if hijas:
@@ -76,6 +80,8 @@ def test_opciones_f1_en_ingles(robot):
     assert leidas >= 200, leidas
     assert robot.app.cfg["permitir_trucos"] == permitido
     print(f"Native English F1: {leidas} constructed Options rows checked.")
+    print(json.dumps({"spanish_options_help": malas}, ensure_ascii=False))
+    assert not malas, f"Spanish F1 help: {malas}"
 
 
 def test_trucos_f1_en_ingles(robot):
