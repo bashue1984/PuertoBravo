@@ -862,14 +862,15 @@ def test_sin_vida_realista_no_hay_obligacion_y_cocinar_sigue_valiendo(robot, dat
     j.salud, j.animo = 50.0, 50.0
     robot.tecla(pygame.K_RETURN)
     cocina = robot.app.pila[-1]
-    assert not any(_texto(o).startswith("Beber agua") for o in cocina.opciones)       # la sed no existe
+    assert any(_texto(o).startswith("Beber agua") for o in cocina.opciones)           # se permite beber por elección
     texto = p.cocinar(casa, _receta(p, "huevos_patatas"), _Azar())
     assert j.salud == 70.0 and j.animo == 53.0 and j.hambre == 0.0 and "Te sirves un plato" in texto
-    # con la salud entera, un tentempié que no anima no se gasta; uno que anima, sí
+    # sin hambre simulada se puede comer por elección; siempre se consume una unidad real
     j.salud = j.salud_max
     lotes = [{"id": "sandwich", "n": 1, "cad": 0}, {"id": "chocolatina", "n": 1, "cad": 0}]
-    assert p.comer_lote(lotes, lotes[0]) is None and "tu salud está al máximo" in _ultimo(robot)
-    assert p.comer_lote(lotes, lotes[1]) and len(lotes) == 1
+    assert p.comer_lote(lotes, lotes[0]) and len(lotes) == 1
+    assert p.comer_lote(lotes, lotes[0]) and not lotes
+    assert j.salud == j.salud_max
 
 
 # ====================================================================== partidas guardadas

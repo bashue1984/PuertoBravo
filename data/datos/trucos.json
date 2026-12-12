@@ -376,6 +376,14 @@
       "ayuda": "Con la vida realista, nunca tienes hambre, sed ni sueño. La suciedad sigue como siempre."
     },
     {
+      "id": "sin_suciedad",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Siempre limpio y sin mal olor",
+      "ayuda": "Mantiene limpio solo al jugador y evita el mal olor. Los demás personajes siguen necesitando lavarse con la vida realista. Apagado de serie y solo sin conexión."
+    },
+    {
       "id": "concentracion_infinita",
       "categoria": "salud",
       "tipo": "interruptor",

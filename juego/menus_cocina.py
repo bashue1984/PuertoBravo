@@ -6,6 +6,7 @@ import random
 import pygame
 
 from . import compra as C
+from . import trucos_supervivencia as TS
 from .compra import AJ, _cuantos, _junta
 from .menus import Menu, Opcion
 from . import infancia_pertenencias as IP
@@ -167,7 +168,7 @@ def menu_cocina(p, casa, de_siempre=None):
     def grifo():
         if p.j is not j or p.app.partida is not p or IP.bloquear(p):
             return
-        if j.sed < 15:
+        if j.sed < 15 and not TS.alimentacion_libre(p):
             app.decir(tr("Ahora no tienes sed."), True)
         else:
             p.ha_bebido(100)
@@ -190,8 +191,7 @@ def menu_cocina(p, casa, de_siempre=None):
         if de_siempre is not None:
             lista.append(Opcion(tr("Comer algo rápido de lo que haya por casa"), lambda: de_siempre(""), callado=True,
                                 ayuda=tr("Lo de siempre: una vez al día, te preparas cualquier cosa y recuperas salud. No gasta nada de la despensa.")))
-        if p.vida_realista():
-            lista.append(Opcion(tr("Beber agua del grifo"), grifo, callado=True, ayuda=tr("En casa, el agua no falta: quita toda la sed.")))
+        lista.append(Opcion(tr("Beber agua del grifo"), grifo, callado=True, ayuda=tr("En casa, el agua no falta: quita toda la sed.")))
         lista.append(Opcion(lambda: tr('Recetas y tu mano en la cocina: nivel {nivel_cocina} de 10').format(nivel_cocina=(C.nivel_cocina(p))), lambda: menu_recetario(p),
                             ayuda=tr("Qué lleva cada receta, cuánto tarda y cuánto alimenta, y cuántos platos llevas cocinados. Tu nivel sube con cada plato.")))
         return lista
