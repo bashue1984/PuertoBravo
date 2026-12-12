@@ -64,16 +64,44 @@ def pregunta(actividad, azar):
     return tr("¿Cuánto es {a} más {b}?").format(a=a, b=b), [str(n) for n in valores], valores.index(correcta)
 
 
+
+def ofrecer_espera(s, ficha, menu, motivo):
+    if motivo not in ("no_lectivo", "sin_salidas", "lugar_cerrado", "lugar_sin_tiempo"):
+        return False
+    minutos = s.minutos_hasta_actividad(ficha["id"])
+    if minutos is None:
+        s.p.decir(tr("No hay una apertura válida para esta actividad antes de terminar el año o llegar a los 18. El día de la marmota también impide esta espera."), True)
+        return True
+
+    def esperar():
+        if not vigente(s, espera):
+            return
+        s.p.app.cerrar(espera)
+        if vigente(s, menu) and s.programar_espera_actividad(ficha["id"]):
+            menu.al_entrar()
+
+    espera = Menu(s.p.app, tr("Esta actividad no está disponible ahora. Puedes esperar {horas} horas hasta su próxima apertura este año.").format(horas=round(minutos / 60, 1)),
+                  [Opcion(tr("Esperar a que esta actividad esté disponible"), esperar,
+                          ayuda=tr("Avanza solo hasta la próxima apertura válida, con cuidados familiares y sin premios ni asistencia. Después eliges y juegas la actividad. Puedes pausar y guardar; no pasa al siguiente año.")),
+                   Opcion(tr("Volver a tu infancia"), lambda: s.p.app.cerrar(espera))])
+    espera._infancia_jugador = s.j
+    s.p.app.abrir(espera)
+    return True
+
 def actividad(s, ficha, menu):
     if not vigente(s, menu) or s.datos.get("fase") != "infancia" or s.avanzando:
         return
-    motivo = s.motivo_lugar(ficha["id"])
+    validacion = s.reglas.realizar(s.datos, s.edad, ficha["id"], s.p.dia, acierto=False)
+    motivo = s.motivo_lugar(ficha["id"]) or (validacion["motivo"] if not validacion["ok"] else "")
     if motivo:
-        resultado(s, dict(ok=False, motivo=motivo))
+        if not ofrecer_espera(s, ficha, menu, motivo):
+            resultado(s, dict(ok=False, motivo=motivo))
         return
     if not ficha.get("prueba"):
         r = s.realizar(ficha["id"])
         if vigente(s, menu):
+            if not r.get("ok") and ofrecer_espera(s, ficha, menu, r.get("motivo")):
+                return
             resultado(s, r)
             menu.refrescar(False)
         return

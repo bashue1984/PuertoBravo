@@ -300,31 +300,62 @@ class Infancia(Subsistema):
             return False
         return self._completar_avance(False)
 
-    def motivo_lugar(self, actividad):
+    def motivo_lugar(self, actividad, *, partida=None, edad=None):
         """Consulta el horario nativo durante toda la sesión sin mover el reloj."""
-        ficha = next((a for a in self.reglas.opciones(self.edad) if a["id"] == actividad), {})
+        p = self.p if partida is None else partida
+        ficha = next((a for a in self.reglas.opciones(self.edad if edad is None else edad)
+                      if a["id"] == actividad), {})
         ident = ficha.get("lugar")
         if ident is None or ident == "":
             return ""
-        lugar = self.p.lugares.get(ident) if isinstance(ident, str) else None
-        if lugar is None or not self.p.lugar_abierto(lugar):
+        lugar = p.lugares.get(ident) if isinstance(ident, str) else None
+        if lugar is None or not p.lugar_abierto(lugar):
             return "lugar_no_disponible"
-        if not local_abierto(self.p, lugar)[0]:
+        if not local_abierto(p, lugar)[0]:
             return "lugar_cerrado"
-        inicio = self.p.reloj
+        inicio = p.reloj
         fin = inicio + ficha["minutos"]
         # Las aperturas nativas cambian en horas enteras y a medianoche.
         # Terminar justo al cierre cabe; la sesión nunca espera a que abran.
         momentos = [math.nextafter(fin, -math.inf)]
         momentos.extend(range((math.floor(inicio / 60) + 1) * 60, math.ceil(fin), 60))
-        consulta = copy.copy(self.p)
-        marmota = self.p.truco("dia_marmota")
+        consulta = copy.copy(p)
+        marmota = p.truco("dia_marmota")
         for momento in momentos:
             consulta.reloj = momento % 1440
-            consulta.dia = self.p.dia if marmota else self.p.dia + math.floor(momento / 1440)
+            consulta.dia = p.dia if marmota else p.dia + math.floor(momento / 1440)
             if not local_abierto(consulta, lugar)[0]:
                 return "lugar_sin_tiempo"
         return ""
+
+    def minutos_hasta_actividad(self, actividad):
+        """Busca una apertura íntegra este año sin avanzar ni dar premios."""
+        if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
+                or self.datos.get("fase") != "infancia" or self.p.truco("dia_marmota")):
+            return None
+        p = self.p
+        dias_anio = DIAS_ANIO - (max(1, int(p.dia)) - 1) % DIAS_ANIO
+        limite = min(8 * 1440, dias_anio * 1440)
+        consulta = copy.copy(p)
+        inicio = float(p.reloj)
+        for momento in range((math.floor(inicio / 60) + 1) * 60, int(limite), 60):
+            dias = momento // 1440
+            consulta.dia, consulta.reloj = p.dia + dias, momento % 1440
+            edad = (C.cuerpo(p)["edad_dias"] + dias * C.velocidad(p)) / C.ANIO
+            if edad >= 18:
+                break
+            ficha = next((a for a in self.reglas.opciones(edad) if a["id"] == actividad), None)
+            if ficha is None or momento + ficha["minutos"] > dias_anio * 1440:
+                continue
+            intento = self.reglas.realizar(copy.deepcopy(self.datos), edad, actividad,
+                                           consulta.dia, acierto=False)
+            if intento["ok"] and not self.motivo_lugar(actividad, partida=consulta, edad=edad):
+                return momento - inicio
+        return None
+
+    def programar_espera_actividad(self, actividad):
+        minutos = self.minutos_hasta_actividad(actividad)
+        return self._programar(minutos, cuidado=True) if minutos is not None else False
 
     def realizar(self, actividad, acierto=True):
         if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
