@@ -1,4 +1,4 @@
-"""F1 lee las trece ayudas del teléfono y prisión sin activar sus acciones."""
+"""F1 lee las ayudas del teléfono y prisión sin activar sus acciones."""
 import copy
 
 import pygame
@@ -67,11 +67,24 @@ def test_f1_juicio_ingreso_y_opciones_de_prision_no_adelanta_la_condena(robot, m
         assert isinstance(p.app.pila[-1], PP.Escena)
         robot.tecla(pygame.K_ESCAPE)
         oficina = p.app.pila[-1]
-        fragmentos = ("condena pendiente", "edad prevista", "Detiene el avance", "menú de guardado", "opciones generales") if idioma == "es" else (
-            "remaining sentence", "expected release age", "Stop automatic", "save menu", "general options")
-        for indice, fragmento in enumerate(fragmentos):
-            ayuda(robot, p, oficina, indice, fragmento)
-        oficina.i = 1
+        etiquetas = (
+            "Consultar la condena y la conducta",
+            "Cumplir la condena más deprisa",
+            "Pausar el avance de la condena",
+            "Expediente de tu infancia",
+            "Guardar partida",
+            "Opciones",
+        )
+        fragmentos = ("condena pendiente", "edad prevista", "Detiene el avance",
+                      "registro personal de solo lectura", "menú de guardado", "opciones generales") if idioma == "es" else (
+            "remaining sentence", "expected release age", "Stop automatic",
+            "personal read-only record", "save menu", "general options")
+        nombres = [o.texto for o in oficina.opciones]
+        for etiqueta, fragmento in zip(etiquetas, fragmentos, strict=True):
+            visible = i18n.tr(etiqueta)
+            assert nombres.count(visible) == 1
+            ayuda(robot, p, oficina, nombres.index(visible), fragmento)
+        oficina.i = nombres.index(i18n.tr("Cumplir la condena más deprisa"))
         robot.tecla(pygame.K_RETURN)
         ayuda(robot, p, p.app.pila[-1], 1, "Confirma el avance automático" if idioma == "es" else "Confirm automatic")
         assert not PP.datos(p).get("prision_rapida")
