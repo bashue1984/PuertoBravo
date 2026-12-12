@@ -59,9 +59,11 @@ jobs:
           from pathlib import Path
           sys.path.insert(0, str(Path.cwd()))
           import pytest
-          from juego.emisoras_locales import EmisorasLocales
-          EmisorasLocales.motivo = lambda *args: ""
-          status = pytest.main(["pruebas/test_emisoras_locales.py::test_horarios_de_emision_y_cierre_del_local_cruzan_medianoche", "-q"])
+          class HorarioRoto:
+              def pytest_collection_modifyitems(self, items):
+                  from juego.emisoras_locales import EmisorasLocales
+                  EmisorasLocales.motivo = lambda *args: ""
+          status = pytest.main(["pruebas/test_emisoras_locales.py::test_horarios_de_emision_y_cierre_del_local_cruzan_medianoche", "-q"], plugins=[HorarioRoto()])
           if status != 1:
               raise SystemExit("Native schedule test did not detect off-air broadcasts: " + str(status))
           print("Broken broadcast schedules detected.")

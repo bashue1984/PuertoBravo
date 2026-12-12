@@ -194,3 +194,39 @@ def test_desactivar_opcion_no_toca_la_radio_ordinaria(robot):
     assert not p.sis.emisoras_locales.opciones_movil()
     assert p.sis.emisoras_locales.abrir() is None
     assert (p.app.radio.actual, p.app.radio._pedido) == (actual, pedido)
+
+
+def test_viajar_a_1929_cierra_el_receptor_y_no_emite_estaciones_modernas(robot):
+    p = base(robot)
+    receptor = escuchar(robot, p)
+    l = p.lugares["nc_volver"]
+    p.cambiar_mapa("new_calder", l.x, l.y)
+    assert p.mundo.epoca == 1929
+    receptor.actualizar(.03)
+    assert receptor not in p.app.pila and p.app.radio.id_actual() == "apagada"
+    assert not p.sis.emisoras_locales.catalogo()
+    p.sis.emisoras_locales.abrir()
+    assert any("No hay emisoras" in o.texto for o in p.app.pila[-1].opciones)
+
+
+def test_vehiculo_en_marcha_sigue_su_simulacion_nativa(robot):
+    p = base(robot)
+    v = p.crear_vehiculo("sedan", p.j.x, p.j.y, 0, None)
+    p._subir(v, False, callar=True)
+    v.vel = 4
+    p.gps = None
+    p.cfg["conduccion"] = "libre"
+    receptor = escuchar(robot, p)
+    antes = p.pos()
+    robot.frames(3, dt=.03)
+    assert p.j.veh is v and 0 < v.vel < 4 and p.pos() != antes
+    assert receptor in p.app.pila and not p._directo_portatil
+
+
+def test_receptor_del_movil_conserva_el_consumo_nativo_de_bateria(robot):
+    p = base(robot)
+    p.cfg["movil_bateria"] = "apaga"
+    p.j.movil_vivo.bateria = 50
+    escuchar(robot, p)
+    robot.frames(20, dt=.03)
+    assert 0 < p.j.movil_vivo.bateria < 50
