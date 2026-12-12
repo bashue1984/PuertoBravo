@@ -1351,7 +1351,7 @@
       "tipo": "interruptor",
       "donde": "solo",
       "nombre": "Fuerzas infinitas y forma física máxima",
-      "ayuda": "Mantiene en cien las fuerzas para nadar y la forma física del jugador, con o sin equipo de buceo, a cualquier edad y aunque Un cuerpo que cambia esté apagado. La salud, el aire, la concentración y las habilidades aprendidas conservan sus propios trucos y reglas. Solo sin conexión."
+      "ayuda": "Mantiene en cien el aliento al correr, las fuerzas para nadar y la forma física del jugador, con o sin equipo de buceo, a cualquier edad y aunque Un cuerpo que cambia esté apagado. La salud, el aire, la concentración y las habilidades aprendidas conservan sus propios trucos y reglas. Solo sin conexión."
     },
     {
       "id": "capacidad_ilimitada",

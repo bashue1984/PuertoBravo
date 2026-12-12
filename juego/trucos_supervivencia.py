@@ -56,6 +56,7 @@ def fisico(p):
     if not activo(p, "reservas_fisicas"):
         return False
     p.aguante = 100.0
+    p.aliento, p.al_agotado, p.al_avisado = 100.0, False, False
     p._aviso_fuerzas = False
     p.vp()["forma"] = 100.0
     return True

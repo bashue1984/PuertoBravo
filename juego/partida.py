@@ -1410,8 +1410,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.agua_canal = None
 
     def alternar_buceo(self):
-        from .trucos_supervivencia import aire, fisico
-        sin_limite, sin_fatiga = aire(self), fisico(self)
+        from .trucos_supervivencia import aire
+        sin_limite = aire(self)
         if self.buceando:
             self.buceando = False
             self._agua_profundidad = 0.
@@ -1444,8 +1444,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if agua_libre.tierra_firme(self):
             self._fin_agua()
             return False
-        from .trucos_supervivencia import aire
-        sin_limite = aire(self)
+        from .trucos_supervivencia import aire, fisico
+        sin_limite, sin_fatiga = aire(self), fisico(self)
         j = self.j
         if not self.nadando:
             self.empezar_a_nadar()

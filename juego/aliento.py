@@ -17,6 +17,7 @@ Los números y las frases están en data/datos/aliento_motos.json (sección alie
 """
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
+from . import trucos_supervivencia as TS
 
 AJ = Ajustes("aliento", {
     "gasto_correr": 1.6, "recupera_andando": 4.0, "recupera_quieto": 7.0, "aviso_pct": 25, "recupera_pct": 40,
@@ -34,7 +35,7 @@ class Aliento:
     """Mixin de Partida."""
 
     def al_activo(self):
-        return self.cfg["aguante_correr"] != "sin"
+        return self.cfg["aguante_correr"] != "sin" and not TS.activo(self, "reservas_fisicas")
 
     def al_sin_aliento(self):
         """¿Agotad[o|a]? Mientras lo estás no se corre."""
