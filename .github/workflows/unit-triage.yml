@@ -26,13 +26,17 @@ jobs:
           path = next(Path("evidencia").rglob("unit.log"))
           lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
           print("MATRIZ_DE_FALLOS")
-          import re
-          bloques = re.split(r"(?m)^Fallo \\d+ de \\d+: ", "\n".join(lines))
+          bloques = []
+          for fila in lines:
+              if fila.startswith("Fallo ") and ": pruebas/" in fila:
+                  bloques.append([])
+              if bloques:
+                  bloques[-1].append(fila)
           vistos = set()
-          for bloque in bloques[1:]:
-              filas = bloque.splitlines()
+          assert len(bloques) == 134
+          for filas in bloques:
               print("FALLO", filas[0][:500])
-              archivo = filas[0].split("::")[0]
+              archivo = filas[0].split(": ", 1)[1].split("::")[0]
               if archivo not in vistos:
                   vistos.add(archivo)
                   print("PRIMER_RASTRO", archivo)
