@@ -191,6 +191,7 @@ POR_DEFECTO = {
     "patrimonio_visitas": True,
     "ayudas_movilidad": True,
     "servicios_mayores": True,
+    "emisoras_locales": True,
     "instalaciones_ocio": True,
     "vida_realista": False,        # hambre y sueño
     "velocidad_edad": 1.0,         # días de edad por día del calendario local

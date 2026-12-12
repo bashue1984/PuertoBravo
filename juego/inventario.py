@@ -109,7 +109,7 @@ def multimedia(p):
         return
 
     def opciones():
-        lista = retransmisiones.opciones_inventario(p)
+        lista = retransmisiones.opciones_inventario(p) + p.sis.emisoras_locales.opciones_inventario()
         if p.j.objetos.get("walkman", 0):
             lista.append(Opcion(tr("Reproductor con auriculares"), _accion(p, lambda: m, p.walkman), callado=True,
                                 ayuda=tr("Intro enciende el reproductor o pasa a la siguiente emisora, igual que su control habitual. Una de las emisoras es apagado.")))
