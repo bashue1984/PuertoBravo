@@ -1,0 +1,62 @@
+name: Verify individual stress sources
+on:
+  push:
+    branches: ['feature/estres-personas-20261212']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Architecture and syntax
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Native stress attribution and source isolation
+        run: python herramientas/probar_rapido.py pruebas/test_estres_personas.py pruebas/test_sucesion_estres.py pruebas/test_realismo_npc_fisico.py pruebas/test_cheats_justicia_npc.py pruebas/test_183_mente_vida.py -n 4
+      - name: Editor data validation
+        run: python herramientas/probar_rapido.py pruebas/test_esquemas_de_datos.py -n 4
+      - name: Mutation controls for attitude and individual protection
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          cases = [
+              ("if categoria == \"delitos\" and actitud(p) != \"rechaza\":", "if False:", "test_muerte_real_de_enemigo_aplica_actitud_sin_repetir"),
+              ("return not categoria or not TS.activo(p, \"sin_estres_\" + categoria)", "return True", "test_cada_interruptor_filtra_su_sonido_y_conserva_otras_fuentes"),
+          ]
+          path = Path("juego/estres_personas.py")
+          saved = path.read_text(encoding="utf-8")
+          for old, broken, test in cases:
+              assert saved.count(old) == 1
+              try:
+                  path.write_text(saved.replace(old, broken), encoding="utf-8")
+                  result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_estres_personas.py", "-q", "-k", test],
+                      text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                  print(result.stdout)
+                  assert result.returncode == 1 and "AssertionError" in result.stdout and "failed" in result.stdout
+              finally:
+                  path.write_text(saved, encoding="utf-8")
+          print("Both attitude and per-source protection regressions were detected.")

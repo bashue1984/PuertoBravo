@@ -9,6 +9,7 @@ import copy
 import math
 import uuid
 
+from . import estres_personas as EP
 from .entidades import Persona
 from .i18n import tr
 from .necesidades import HAMBRE_POR_MINUTO, SUENO_POR_MINUTO, AJ
@@ -153,15 +154,18 @@ def oculto(p, q):
 
 def descripcion(p, q):
     """Solo al inspeccionar/fijar: sin avisos de hambre repetidos cada fotograma."""
-    if not activo(p) or not humano(q) or oculto(p, q):
+    if not humano(q) or oculto(p, q):
         return ""
+    estres = EP.descripcion(p, q)
+    if not activo(p):
+        return " " + estres if estres else ""
     numeros = {k: int(min(100, max(0, _num(getattr(q, k, 0))))) for k in CAMPOS}
     texto = tr("Hambre {hambre} de 100; sed {sed} de 100; sueño {sueno} de 100; suciedad {suciedad} de 100.").format(**numeros)
     if numeros["suciedad"] >= AJ("apesta_umbral"):
         texto += " " + tr("Se nota la mugre y el mal olor: necesita una ducha.")
     elif numeros["suciedad"] >= AJ("sucio_umbral"):
         texto += " " + tr("Necesita lavarse.")
-    return " " + texto
+    return " " + texto + (" " + estres if estres else "")
 
 
 def posicion_guardada(p, q):

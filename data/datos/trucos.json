@@ -1456,6 +1456,78 @@
       "donde": "solo",
       "nombre": "Fondos del ayuntamiento",
       "ayuda": "Pon dinero en las arcas del ayuntamiento que elijas, sin sacarlo del tuyo: para pagar obras, servicios y lo que haga falta, gobiernes o no. Elige la cantidad con las flechas izquierda y derecha y el ayuntamiento con Intro."
+    },
+    {
+      "id": "sin_estres_peligro",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Sin estrés por disparos y explosiones",
+      "ayuda": "Bloquea solo el aumento de estrés del jugador por disparos y explosiones. El daño y las demás consecuencias siguen activos."
+    },
+    {
+      "id": "sin_estres_policia",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Sin estrés por consecuencias policiales",
+      "ayuda": "Bloquea solo el estrés del jugador por subir la búsqueda, las esposas y entrar en una celda."
+    },
+    {
+      "id": "sin_estres_salud",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Sin estrés por dolor y hospital",
+      "ayuda": "Bloquea solo el estrés del jugador por dolor y despertar en el hospital. No cura ni impide daño o enfermedades."
+    },
+    {
+      "id": "sin_estres_relaciones",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Sin estrés por rupturas y duelo",
+      "ayuda": "Bloquea solo el estrés del jugador por rupturas y funerales."
+    },
+    {
+      "id": "sin_estres_crianza",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Sin estrés por nacimientos",
+      "ayuda": "Bloquea solo el estrés del jugador al nacer un bebé."
+    },
+    {
+      "id": "sin_estres_facturas",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Sin estrés por facturas",
+      "ayuda": "Bloquea solo el estrés del jugador al recibir facturas. Las deudas siguen existiendo."
+    },
+    {
+      "id": "sin_estres_misiones",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Sin estrés por misiones fallidas",
+      "ayuda": "Bloquea solo el estrés del jugador por fallar misiones. No cambia su resultado."
+    },
+    {
+      "id": "sin_estres_pensamientos",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Sin estrés por cambios de pensamiento",
+      "ayuda": "Bloquea solo los aumentos de estrés del jugador por abandonar pensamientos y responder a voces interiores. Conserva el alivio y los demás efectos."
+    },
+    {
+      "id": "sin_estres_delitos",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Sin estrés por delitos propios",
+      "ayuda": "Bloquea solo el estrés del jugador por sus propios delitos y muertes causadas, incluso si le desagradan. No protege a los NPC."
     }
   ],
   "armas_trucos": [
