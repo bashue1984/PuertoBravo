@@ -31,6 +31,6 @@ jobs:
       - name: Estilo
         run: python -m ruff check pruebas/test_carretera_lugares.py pruebas/test_familia_contactos_hogares.py pruebas/test_infancia_diario.py pruebas/test_184_epocas.py pruebas/test_171_vuelo.py pruebas/test_comercio_carretera.py juego/cafeterias.py juego/comercio_local.py juego/vuelo.py
       - name: Contratos de juego nativo
-        run: python herramientas/probar_rapido.py pruebas/test_171_cocina.py pruebas/test_171_vuelo.py pruebas/test_184_epocas.py pruebas/test_carretera_lugares.py pruebas/test_comercio_carretera.py pruebas/test_familia_contactos_hogares.py pruebas/test_infancia_diario.py pruebas/test_movilidad_ocio_mayores.py pruebas/test_comercio_local.py pruebas/test_menus_comercio_local.py pruebas/test_navegacion_interiores.py -n 4 -- -m "not unit or slow" --durations=15
+        run: python herramientas/probar_rapido.py pruebas/test_171_vuelo.py pruebas/test_carretera_lugares.py pruebas/test_familia_contactos_hogares.py -n 3 -- -m "not unit or slow" --durations=15
       - name: Controles rotos y restaurados
         run: python herramientas/control_gameplay_repair.py

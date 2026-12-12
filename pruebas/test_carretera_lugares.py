@@ -169,7 +169,7 @@ def test_alojamiento_nativo_cobra_una_noche_y_usa_el_reloj_real(robot):
     elegir(robot, "Pasar la noche")
     assert p.j.dinero == dinero - 45 and p.j.salud == p.j.salud_max
     assert p.dia * 1440 + p.reloj == pytest.approx(momento + 480)
-    assert p.j.comercio_local.datos == caja
+    comprobar_cobro_area(p, l, caja, dinero - p.j.dinero)
     al_juego(robot)
     assert p.app.pila[-1] is p and p.mundo.id == l.mapa
 

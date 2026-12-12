@@ -1661,7 +1661,16 @@ def test_destinos_aereos_no_cruzan_epocas(robot, datos_de_serie, origen):
                  if m is not p.mundo and m.tipo not in ("mar", "recinto")
                  and m.epoca == mapa.epoca and any(l.tipo in V.CAMPOS for l in m.lugares.values())}
     assert destinos == esperados
-    contrarios = {m.id for m in p.mapas.values() if m.epoca != mapa.epoca
+    contrarios = {m.id for m in p.mapas.values() if m.tipo not in ("mar", "recinto") and m.epoca != mapa.epoca
                   and any(l.tipo in V.CAMPOS for l in m.lugares.values())}
     assert contrarios and not destinos.intersection(contrarios)
     assert p.j.veh is v and p.mundo is mapa
+
+    ofertas = p.piloto_ofertas(campo)
+    encargo = p.secuestro_encargo(campo)
+    if mapa.epoca is None:
+        assert ofertas and encargo is not None
+        assert all(p.mapas[o["destino_mapa"]].epoca == mapa.epoca for o in ofertas)
+        assert p.mapas[encargo["mapa"]].epoca == mapa.epoca
+    else:
+        assert ofertas == [] and encargo is None

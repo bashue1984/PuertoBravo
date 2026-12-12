@@ -24,7 +24,7 @@ CASOS = (
 for nombre, bueno, roto, prueba, caso in CASOS:
     ruta = Path(nombre)
     original = ruta.read_text(encoding="utf-8")
-    assert original.count(bueno) == 1, nombre
+    assert original.count(bueno) == (2 if nombre == "juego/vuelo.py" else 1), nombre
     orden = [sys.executable, "herramientas/probar_rapido.py", prueba, "-n", "1", "-k", caso,
              "--", "-m", "not unit or slow"]
     try:

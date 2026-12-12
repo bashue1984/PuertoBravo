@@ -214,7 +214,9 @@ def test_heredero_no_adopta_a_los_abuelos_como_padres_ni_resucita(robot):
     p = nueva(robot)
     terminar_familia(p)
     fs = registros(p)
-    fs["madre"]["muerto"] = fs["madre"]["cuerpo"]["muerto"] = True
+    madre = next(a for a, r in p._familia_actores.items() if r is fs["madre"])
+    C._dano_natural(p, madre, madre.salud + 1)
+    assert madre.muerto and fs["madre"]["muerto"] and fs["madre"]["cuerpo"]["muerto"]
     heredero = hijo(p)
     padres = list(heredero["padres"])
     ident = C.cuerpo(p)["id"]
@@ -227,6 +229,10 @@ def test_heredero_no_adopta_a_los_abuelos_como_padres_ni_resucita(robot):
     assert C.cuerpo(q)["id"] == heredero["id"]
     assert C.estado(q)["familia"][heredero["id"]]["padres"] == padres and ident in padres
     assert not (set(C.cuerpo(q).get("padres", [])) & {f["id"] for f in fs.values()})
+    assert C.estado(q)["familia"][fs["madre"]["id"]]["muerto"]
+    assert not any(r["id"] == fs["madre"]["id"] and not a.muerto for a, r in q._familia_actores.items())
+    q.app.empezar_partida(copy.deepcopy(q.a_dict()))
+    q = robot.p
     assert C.estado(q)["familia"][fs["madre"]["id"]]["muerto"]
     assert not any(r["id"] == fs["madre"]["id"] for r in q._familia_actores.values())
 
