@@ -209,3 +209,11 @@ def test_horario_real_deja_funcion_nocturna_disponible(robot, semilla):
     m = abrir(p, l)
     assert p.sis.patrimonio.participar(l, "vauxhall_funcion", lambda: m.vigente())
     assert p.j.dinero == 9996
+
+
+@pytest.mark.parametrize("hora,abre,cierra,abierto", [
+    (21 * 60, 0, 25, True), (0, 1, 25, True),
+    (7 * 60, 8, 26, False), (21 * 60, 8, 26, True),
+    (0, 23, 25, True), (2 * 60, 23, 25, False)])
+def test_horario_que_supera_medianoche_conserva_duracion(hora, abre, cierra, abierto):
+    assert encuentros._en_franja(hora, abre, cierra) is abierto
