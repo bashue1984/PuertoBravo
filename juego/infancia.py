@@ -334,6 +334,9 @@ class Infancia(Subsistema):
                 or self.datos.get("fase") != "infancia" or self.p.truco("dia_marmota")):
             return None
         p = self.p
+        actual = self.reglas.realizar(self.datos, self.edad, actividad, p.dia, acierto=False)
+        if actual["ok"] and not self.motivo_lugar(actividad):
+            return 0.0
         dias_anio = DIAS_ANIO - (max(1, int(p.dia)) - 1) % DIAS_ANIO
         limite = min(8 * 1440, dias_anio * 1440)
         consulta = copy.copy(p)
@@ -355,7 +358,7 @@ class Infancia(Subsistema):
 
     def programar_espera_actividad(self, actividad):
         minutos = self.minutos_hasta_actividad(actividad)
-        return self._programar(minutos, cuidado=True) if minutos is not None else False
+        return self._programar(minutos, cuidado=True) if minutos is not None and minutos > 0 else False
 
     def realizar(self, actividad, acierto=True):
         if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando

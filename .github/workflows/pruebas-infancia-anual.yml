@@ -37,7 +37,7 @@ jobs:
           import glob, subprocess, sys
           archivos = sorted(glob.glob("pruebas/test_infancia*.py"))
           archivos += ["pruebas/test_ayudas_infancia_prision.py", "pruebas/test_inmortalidad_infancia.py",
-                       "pruebas/test_candidato_smoke_historico.py"]
+                       "pruebas/test_candidato_smoke_historico.py", "pruebas/test_candidato_smoke_infancia_anual.py"]
           raise SystemExit(subprocess.call([sys.executable, "herramientas/probar_rapido.py", *archivos, "-n", "2"]))
       - name: Controles negativos anuales
         shell: python

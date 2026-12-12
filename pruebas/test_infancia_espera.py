@@ -116,3 +116,16 @@ def test_espera_guardada_se_reanuda_sin_repetir_los_dias(robot):
     completar_espera(q)
     assert q.dia == 8 and q.sis.infancia.motivo_lugar("club_juvenil") == ""
     assert q.j.infancia.datos["vales"] == 0 and q.j.infancia.datos["asistencias"] == 0
+
+
+def test_una_apertura_ya_vigente_no_espera_otra_hora(robot):
+    p = preparar(robot, edad=12)
+    menu = p.app.pila[-1]
+    elegir(p.app, "Jugar a la memoria")
+    p.cfg["horarios"] = "apagado"
+    antes = p.dia, p.reloj, p.sis.infancia.edad
+    elegir(p.app, "Esperar a que esta actividad esté disponible")
+    assert p.app.pila[-1] is menu and not p.sis.infancia.avanzando
+    assert (p.dia, p.reloj, p.sis.infancia.edad) == antes
+    assert p.sis.infancia.minutos_hasta_actividad("club_juvenil") == 0
+    assert not p.sis.infancia.programar_espera_actividad("club_juvenil")

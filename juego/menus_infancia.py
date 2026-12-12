@@ -77,7 +77,8 @@ def ofrecer_espera(s, ficha, menu, motivo):
         if not vigente(s, espera):
             return
         s.p.app.cerrar(espera)
-        if vigente(s, menu) and s.programar_espera_actividad(ficha["id"]):
+        if vigente(s, menu):
+            s.programar_espera_actividad(ficha["id"])
             menu.al_entrar()
 
     espera = Menu(s.p.app, tr("Esta actividad no está disponible ahora. Puedes esperar {horas} horas hasta su próxima apertura este año.").format(horas=round(minutos / 60, 1)),

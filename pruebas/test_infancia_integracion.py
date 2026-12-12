@@ -286,8 +286,11 @@ def test_las_salidas_no_ofrecen_compras_y_el_club_cerrado_no_abre_un_reto(robot,
     p.reloj = E.horario_local(p, p.lugares["centro_civico"])[1] * 60 - 59
     antes = p.reloj, p.j.dinero, p.j.hambre, p.j.sed
     elegir(p.app, "Jugar a la memoria")
+    espera = p.app.pila[-1]
+    assert espera is not menu and "próxima apertura" in espera.titulo
+    assert any(o.texto == "Esperar a que esta actividad esté disponible" for o in espera.opciones)
+    elegir(p.app, "Volver a tu infancia")
     assert p.app.pila[-1] is menu
-    assert "No queda tiempo" in robot.dicho()
     assert (p.reloj, p.j.dinero, p.j.hambre, p.j.sed) == antes
     assert not any(o.texto.startswith(("Pedir ", "Comprar ")) for o in menu.opciones)
     assert p.lugares["centro_civico"].get("carta") == "cafeteria"
