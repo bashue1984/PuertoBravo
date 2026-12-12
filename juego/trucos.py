@@ -39,6 +39,7 @@ from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil
 from . import combustible
 from . import vehicle_conversion
+from . import espiritu_estado as espiritu, espiritu_guardas
 
 # El código que hay en el juego para cada truco: (clase, hasta dónde puede llegar). La clase la decide el código y no los
 # datos. «donde» va de menos a más: solo (sin conexión), amigos (también en una partida con amigos si quien la abre lo
@@ -362,6 +363,9 @@ class Trucos:
             self.app.son("error")
             self.decir(motivo, True)
             return motivo
+        if espiritu.observador(self) and ident != "volver_espiritu":
+            espiritu_guardas.denegar(self.app)
+            return ""
         f = ACCIONES.get(ident)
         try:
             texto = f(self, t) if f else ""
@@ -732,6 +736,8 @@ class Trucos:
 
     # ------------------------------------------------------------------ cada fotograma y cada día
     def actualizar_trucos(self, dt):
+        if espiritu.observador(self):
+            return
         d = getattr(self.j, "trucos", None)
         if not d:
             return

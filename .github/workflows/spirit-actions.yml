@@ -49,8 +49,8 @@ jobs:
           import os, sys
           sys.path.insert(0, os.getcwd())
           import pytest
-          from juego import espiritu_guardas as G
-          G.observador = lambda app: False
+          from juego import menus as M
+          M._espiritu_observador = lambda app: False
           result = pytest.main(["pruebas/test_espiritu_acciones.py::test_callbacks_fisicos_guardados_se_revalidan", "-q", "--tb=short"])
           if result != 1:
               raise SystemExit("Broken callback guard was not detected: " + str(result))
