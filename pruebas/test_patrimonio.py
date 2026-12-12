@@ -192,3 +192,12 @@ def test_salidas_infantiles_tienen_recibos_anuales_separados(robot):
     assert all(s.reglas.completada(s.datos, ident, p.dia) for ident in ids)
     assert p.j.dinero == dinero
     assert s.realizar(ids[0]).get("practica") is True
+
+
+def test_horario_real_deja_funcion_nocturna_disponible(robot):
+    p, l = nueva(robot, "pat_vauxhall")
+    p.cfg["horarios"] = "todo"
+    p.reloj = 21 * 60
+    m = abrir(p, l)
+    assert p.sis.patrimonio.participar(l, "vauxhall_funcion", lambda: m.vigente())
+    assert p.j.dinero == 9996

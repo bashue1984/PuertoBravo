@@ -2419,7 +2419,7 @@
       "pos": 12,
       "desc": "Un jardín de recreo con paseos, refrescos y espectáculos programados. Esta recreación reúne ideas de distintos años, no un plano histórico exacto.",
       "sin_conexion": true,
-      "horario_tipo": "tienda",
+      "horario_tipo": "patrimonio",
       "precio": 60000
     },
     {
@@ -2435,7 +2435,7 @@
       "pos": 60,
       "desc": "Compartimentos de comida con etiquetas habladas, un mostrador caliente y mesas. Es una recreación de la forma de servir, con productos del juego.",
       "sin_conexion": true,
-      "horario_tipo": "tienda",
+      "horario_tipo": "patrimonio",
       "precio": 45000
     },
     {
@@ -2451,7 +2451,7 @@
       "pos": 12,
       "desc": "Un recinto de ocio familiar inspirado en el antiguo Dreamland: paseo histórico, atracciones narradas y refrescos.",
       "sin_conexion": true,
-      "horario_tipo": "tienda",
+      "horario_tipo": "patrimonio",
       "precio": 80000
     },
     {
@@ -2467,7 +2467,7 @@
       "pos": 36,
       "desc": "Mesas de café, tertulias y un servicio pausado en un homenaje al antiguo café madrileño.",
       "sin_conexion": true,
-      "horario_tipo": "tienda",
+      "horario_tipo": "patrimonio",
       "precio": 40000
     },
     {
@@ -2483,7 +2483,7 @@
       "pos": 60,
       "desc": "Un mirador, atracciones familiares narradas y una zona de refrescos inspirados en el antiguo parque de Barcelona.",
       "sin_conexion": true,
-      "horario_tipo": "tienda",
+      "horario_tipo": "patrimonio",
       "precio": 75000
     }
   ],
