@@ -93,7 +93,49 @@ def test_fila_en_curso_obsoleta_no_reanuda_una_mision_abandonada(robot):
     p.abandonar_mision()
     robot.app.voz.registro.clear()
     elegir(robot, prefijo)
-    assert p.mision is None and robot.dicho()
-    assert robot.app.pila[-1] is p or robot.app.pila[-1] is menu
-    robot.tecla(pygame.K_m) if robot.app.pila[-1] is p else robot.tecla(pygame.K_ESCAPE)
+    assert p.mision is None and i18n.tr("No tienes ninguna misión en curso.") in robot.dicho()
+    assert robot.app.pila[-1] is menu
+    robot.tecla(pygame.K_DOWN)
+    robot.tecla(pygame.K_F1)
+    assert robot.app.pila[-1] is menu
+    robot.tecla(pygame.K_ESCAPE)
     assert isinstance(robot.app.pila[-1], Menu)
+
+
+@pytest.mark.parametrize("abandonada", [False, True])
+def test_intro_en_misiones_vacias_anuncia_ausencia_y_conserva_el_movil(robot, abandonada):
+    p = preparar(robot, mision=abandonada)
+    if abandonada:
+        abrir(robot)
+        elegir(robot, i18n.tr("Abandonar la misión en curso"))
+        assert p.mision is None
+    p.completadas[:] = [m["id"] for m in p.datos["misiones"]]
+    abrir(robot)
+    elegir(robot, i18n.tr("Misiones disponibles"))
+    menu = robot.app.pila[-1]
+    robot.app.voz.registro.clear()
+    elegir(robot, i18n.tr("No hay misiones disponibles ahora mismo"))
+    assert i18n.tr("No tienes ninguna misión en curso.") in robot.dicho()
+    assert robot.app.pila[-1] is menu and p.mision is None
+    robot.tecla(pygame.K_F1)
+    robot.tecla(pygame.K_ESCAPE)
+    assert isinstance(robot.app.pila[-1], Menu)
+
+
+def test_fila_capturada_de_otra_mision_no_cierra_menus_ni_redirige_la_nueva(robot):
+    p = preparar(robot, mision=True)
+    anterior = p.mision
+    abrir(robot)
+    elegir(robot, i18n.tr("Misiones disponibles"))
+    menu = robot.app.pila[-1]
+    prefijo = i18n.tr("En curso: {titulo}. {v}").split("{titulo}")[0]
+    accion = next(o.accion for o in menu.opciones if o.texto.startswith(prefijo))
+    p.abandonar_mision()
+    p.iniciar_mision(anterior["def"])
+    robot.saltar_dialogos()
+    nueva, gps, pila = p.mision, p.gps, list(robot.app.pila)
+    assert nueva is not None and nueva is not anterior
+    robot.app.voz.registro.clear()
+    accion()
+    assert p.mision is nueva and p.gps is gps and robot.app.pila == pila
+    assert i18n.tr("La misión de esa entrada ya no está en curso. Vuelve a abrir Misiones disponibles para ver las actuales.") in robot.dicho()

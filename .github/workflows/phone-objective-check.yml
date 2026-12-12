@@ -36,8 +36,27 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
           exit $LASTEXITCODE
+      - name: Negative control - removing the stale mission guards closes the phone
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          path = Path("juego/menus_movil.py")
+          accepted = path.read_text(encoding="utf-8")
+          guard = "        if mision is not None and p.mision is not mision:\n            app.decir(tr(\"No tienes ninguna misión en curso.\") if not p.mision else\n                      tr(\"La misión de esa entrada ya no está en curso. Vuelve a abrir Misiones disponibles para ver las actuales.\"), True)\n            return\n        if not p.mision and not p.trabajo:\n            app.decir(tr(\"No tienes ninguna misión en curso.\"), True)\n            return\n"
+          if accepted.count(guard) != 1:
+              raise RuntimeError("Mission guard anchor changed")
+          try:
+              path.write_text(accepted.replace(guard, ""), encoding="utf-8")
+              result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_movil_objetivo_sin_mision.py", "-q", "-k", "fila_en_curso_obsoleta"], capture_output=True, text=True)
+              print(result.stdout)
+              if result.returncode != 1 or "1 failed" not in result.stdout:
+                  raise RuntimeError("The unsafe callback did not fail the native stale-row check")
+          finally:
+              path.write_text(accepted, encoding="utf-8")
       - name: Native phone objective after abandonment and without a mission
-        run: python -m pytest pruebas/test_movil_objetivo_sin_mision.py -q -s
+        run: python -m pytest pruebas/test_movil_objetivo_sin_mision.py pruebas/test_184_movil.py pruebas/test_185_objetivo_actual.py -q -s
       - name: Native phone objective in English
         env:
           PUERTOBRAVO_IDIOMA: en
