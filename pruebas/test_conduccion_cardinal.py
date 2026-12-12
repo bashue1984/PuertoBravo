@@ -113,7 +113,7 @@ def test_desplazamiento_gasta_combustible_y_respeta_limite_real_del_mapa(robot):
     robot.frames(20, mantener=(pygame.K_RIGHT,), dt=.05)
     assert p.litros(v) < antes
     fuera = next(float(x) for x in range(0, -200, -1) if p.mundo.superficie(x, 90.) == "fuera")
-    v.x, v.y, v.vel = fuera + .1, 90., 8.
+    v.x, v.y, v.vel = fuera + 1., 90., 8.
     assert p.mundo.superficie(v.x, v.y) != "fuera"
     x, salud = v.x, v.salud
     robot.frames(1, mantener=(pygame.K_LEFT,), dt=.1)
