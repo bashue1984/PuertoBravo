@@ -66,7 +66,7 @@ TECLAS = {
         ("F12", tr("pone una marca en el registro de la sesión. Púlsala cuando notes algo raro: así, quien revise el registro sabrá en qué momento fue")),
         (tr("Mayúsculas U"), tr("teletransportarte al objetivo o al GPS, con su truco: funciona a pie y sin abandonar el vehículo que ocupas")),
         ("`", tr("con el truco de teletransporte, ir al objetivo o al GPS a pie o dentro del mismo vehículo, también con el motor apagado o antes de despegar. U conserva sus controles normales")),
-        (tr("Mayúsculas `"), tr("con su truco local, convertir una vez en dinero el vehículo ocupado; a pie, convertir el objetivo real fijado con Q, incluyendo personas, vehículos y objetos. Empieza desactivado")),
+        (tr("Mayúsculas `"), tr("con su truco local, convertir una vez en dinero el objetivo Q, a pie o a bordo; sin Q usa el objeto del GPS. Sin selección externa convierte el vehículo ocupado. Una selección no disponible no vende tu vehículo. En una pantalla de viaje público sin vehículo ocupado convierte el viaje activo. Empieza desactivado")),
         (tr("Escape"), tr("menú de pausa")),
     ],
     "pie": [
@@ -96,12 +96,13 @@ TECLAS = {
                              "Lo que se ve te lo llevas si robas el coche; pulsándola otra vez enseguida, rompes la ventanilla y coges solo eso")),
     ],
     "coche": [
-        (tr("Flecha arriba"), tr("acelerar")),
-        (tr("Flecha abajo"), tr("frenar y, parado, marcha atrás")),
+        (tr("Movimiento en vehículos"), tr("en Opciones, Movimiento y conducción, eliges giros, que conserva los mandos habituales, o brújula, que dirige cada flecha hacia un punto cardinal. Dos flechas permiten ir en diagonal y Espacio frena. No cambia el movimiento a pie ni los mandos propios de las cabinas ferroviarias y las travesías aéreas")),
+        (tr("Flecha arriba"), tr("con Movimiento en vehículos en giros, acelerar sin despegar. Con brújula, conducir hacia el norte")),
+        (tr("Flecha abajo"), tr("con Movimiento en vehículos en giros, frenar y, parado, marcha atrás. Con brújula, conducir hacia el sur")),
         (tr("Espacio"), tr("freno de mano")),
-        (tr("Flechas izquierda y derecha"), tr("en conducción asistida ponen el intermitente: el coche girará solo en el próximo cruce. En conducción libre giran el volante")),
-        (tr("A y D"), tr("en conducción asistida, mantenlas para cambiar de carril: A invade el carril contrario para adelantar y D te arrima a la acera. "
-                  "Pilotando un helicóptero o una avioneta, con el vuelo real, la D sube y la A baja")),
+        (tr("Flechas izquierda y derecha"), tr("con Movimiento en vehículos en giros, en conducción asistida ponen el intermitente y el coche gira en el próximo cruce; en conducción libre giran el volante. Con brújula, izquierda conduce al oeste y derecha al este")),
+        (tr("A y D"), tr("en un vehículo terrestre sin capacidad de vuelo, en conducción asistida y modo giros, mantenlas para cambiar de carril: A invade el carril contrario para adelantar y D te arrima a la acera. "
+                  "En un vehículo capaz de volar, D inicia el despegue tanto con el vuelo real activado como desactivado. Ya en el aire, D sube y A baja solo con el vuelo real activado")),
         (tr("Frenada automática"), tr("en conducción asistida el coche frena solo si hay un vehículo delante en tu carril. Se desactiva en Opciones")),
         ("U", tr("media vuelta, con el coche casi parado. Con el piloto del GPS, la da él solo cuando el destino queda a tu espalda")),
         ("Y", tr("piloto del GPS: el coche va solo hasta el destino marcado; acelera, frena, gira, espera en los semáforos y se detiene al llegar")),
@@ -132,10 +133,11 @@ TECLAS = {
               "en un taller te pagan el servicio y en un desguace te lo compran. "
               "En una ambulancia, despliega la camilla para subir o bajar al herido, sin parar del todo, y otra pulsación la recoge. "
               "Si estás demasiado lejos, se dice dónde está lo que buscas. El margen se cambia en Opciones, Movimiento y conducción")),
-        (tr("Helicóptero"), tr("y avioneta: vuelan por encima de edificios y tráfico y se pilotan a mano, como un barco. Con el vuelo real, flecha arriba despega, la D sube, la A baja y una nota dice la altura; "
-                        "para aterrizar, frena y pulsa F. Al llegar al borde de la localidad, o con Intro en un helipuerto o un aeropuerto, eliges destino y haces la travesía: allí, las flechas llevan el rumbo y la altitud, "
-                        "Tabulador es el piloto automático, Intro dice cómo va el vuelo, la N lo acelera y F1 lo explica. Con el vuelo real quitado en Opciones, se vuela siempre a la misma altura e Intro en un helipuerto te lleva de un salto")),
-        (tr("En el mar"), tr("los barcos se llevan siempre a mano: izquierda y derecha giran el timón y se anuncia el rumbo. Intro junto a un muelle sirve para atracar")),
+        (tr("Helicóptero"), tr("y avioneta: se quedan en tierra hasta que D inicia el despegue; arriba acelera sin despegar. Solo están en el aire cuando ganan altura. Después de aterrizar, D vuelve a iniciar el despegue. "
+                        "Con el vuelo real activado, D sube y A baja en el aire y una nota dice la altura. Para aterrizar, frena y pulsa F para usar el descenso elegido. "
+                        "Al llegar al borde de la localidad, o con Intro en un helipuerto o un aeropuerto, eliges destino y haces la travesía: allí, las flechas llevan el rumbo y la altitud, Tabulador es el piloto automático, Intro dice cómo va el vuelo, la N lo acelera y F1 lo explica. "
+                        "Con el vuelo real desactivado, D también inicia el despegue, pero luego el vuelo normal se mantiene a treinta y cinco metros: D y A no cambian esa altura. Intro en un helipuerto conserva el viaje de un salto")),
+        (tr("En el mar"), tr("con Movimiento en vehículos en giros, izquierda y derecha giran el timón y se anuncia el rumbo. Con brújula, las flechas conducen hacia sus puntos cardinales. Intro junto a un muelle sirve para atracar")),
     ],
 }
 
