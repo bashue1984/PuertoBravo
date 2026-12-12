@@ -8,7 +8,8 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 
 from . import ciclo_vida, infancia_pertenencias as IP, mochila, navegacion_interiores as N
-from . import social_red, honrado, mercado_vivo
+from . import social_red, honrado, mercado_vivo, muebles_portatiles as MP
+from .recursos_oficios import AJ as RECURSOS
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 
@@ -68,7 +69,7 @@ def ficha(p, l):
             or len(set(ids)) != len(ids) or not isinstance(iniciales, list)):
         return None
     if any(not isinstance(x, dict) or x.get("objeto") not in ids
-           or not entero(x.get("cantidad"), 1, 10000) for x in iniciales):
+           or not entero(x.get("cantidad"), 1, 10000) or not entero(x.get("condicion", 100), 0, 100) for x in iniciales):
         return None
     if s["componentes"] + sum(x["cantidad"] for x in iniciales) > s["capacidad"]:
         return None
@@ -145,7 +146,7 @@ class Trapero(Subsistema):
             for fila in f["iniciales"]:
                 for _ in range(fila["cantidad"]):
                     valores.append(dict(uid="inicial-" + str(len(valores) + 1),
-                                        objeto=dict(id=fila["objeto"], robado=False), pagado=0))
+                                        objeto=dict(id=fila["objeto"], robado=False, **({"condicion": fila["condicion"]} if "condicion" in fila else {})), pagado=0))
             return dict(efectivo=f["efectivo"], componentes=f["componentes"], valores=valores)
         if (not isinstance(e, dict) or not entero(e.get("efectivo"))
                 or not entero(e.get("componentes")) or not isinstance(e.get("valores"), list)):
@@ -335,3 +336,53 @@ class Trapero(Subsistema):
             social_red.venta_mercado(self.p, "empenos_robado", n)
         self.p.son("dinero" if vender else "caja", cat="interfaz")
         return copy.deepcopy(r)
+
+    def reparacion(self, l, o):
+        if (o.get("tipo") != "valor" or o.get("direccion") != "vender"
+                or not MP.es_mueble(o.get("objeto")) or MP.condicion(o["objeto"]) >= 100):
+            return None
+        base = mochila.CATALOGO.get(o["id"], {}).get("valor", 0)
+        desgaste = (100 - MP.condicion(o["objeto"])) / 100
+        return {"precio": max(1, math.ceil(base * desgaste * RECURSOS("reparacion_pct") / 100)),
+                "componentes": max(1, math.ceil(desgaste * 100 / max(1., RECURSOS("componentes_reparacion"))))}
+
+    def reparar(self, l, s):
+        if not self._contexto(l, s) or self._firma(s) != self._solicitudes.get(s):
+            return resultado("contexto")
+        o = self._oferta_actual(l, s.oferta)
+        coste = self.reparacion(l, o) if o else None
+        f = ficha(self.p, l)
+        almacen = self._almacen(f) if f else None
+        if coste is None or almacen is None or s.cantidad != 1:
+            return resultado("objeto")
+        precio, componentes = coste["precio"], coste["componentes"]
+        n = self.j.objetos.get(COMPONENTES, 0)
+        if not entero(n) or n < componentes:
+            return resultado("cantidad")
+        if not finito(self.j.dinero) or self.j.dinero < precio:
+            return resultado("dinero")
+        objeto = o["objeto"]
+        if objeto not in self.j.mochila or not IP.permitido(self.p, "mochila", o["id"], 1):
+            return resultado("custodia")
+        firma, dinero = self._firma(s), self.j.dinero
+        estado_objeto, estado_datos = copy.deepcopy(objeto), copy.deepcopy(self.datos)
+        if (not self._contexto(l, s) or self._firma(s) != firma or self.j.dinero != dinero
+                or self.j.objetos.get(COMPONENTES) != n or self.datos != estado_datos
+                or not any(x is objeto for x in self.j.mochila) or objeto != estado_objeto):
+            return resultado("contexto")
+        almacen["efectivo"] += precio
+        d = copy.deepcopy(self.datos) if self.datos else dict(version=1, puestos={}, recibos={})
+        d["puestos"][f["id"]] = almacen
+        r = resultado()
+        r.update(importe=precio, cantidad=1, recibo=s.ident,
+                 texto=tr("Mueble reparado al cien por cien. Pagas {euros} euros y {piezas} componentes.").format(
+                     euros=precio, piezas=componentes))
+        d["recibos"][s.ident] = dict(firma=firma, resultado=r, tipo="reparacion")
+        self.j.dinero -= precio
+        self.j.objetos[COMPONENTES] -= componentes
+        objeto["condicion"] = 100
+        self.j.trapero.datos = d
+        self._solicitudes.pop(s, None)
+        self.p.son("herramientas", cat="interfaz")
+        self.p.pasar_horas(max(0., RECURSOS("minutos_reparacion")) / 60)
+        return r

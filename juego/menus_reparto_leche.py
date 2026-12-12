@@ -1,5 +1,5 @@
 """Menús de reparto presenciales, con una autorización distinta por acción."""
-from . import ciclo_vida as C
+from . import ciclo_vida as C, envases_leche as EL, energia_vehiculos as EV
 from .formato import euros
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -14,7 +14,13 @@ def _texto(r):
         return tr("Leche entregada. El hogar paga {precio}.").format(precio=euros(r["precio"]))
     if motivo == "cobrado":
         return tr("Ronda terminada: cobras {salario}.").format(salario=euros(r["salario"]))
+    if motivo == "envases_recogidos":
+        return tr("Recoges {cantidad} botellas vacías. Su fianza solo se cobra al devolver cada serie una vez.").format(cantidad=r["cantidad"])
+    if motivo == "envases_devueltos":
+        return tr("Devuelves {cantidad} botellas y recuperas {precio}.").format(cantidad=r["cantidad"], precio=euros(r["precio"]))
     return {
+        "npc": tr("Has cambiado la opción de reparto de los NPC. Una ronda que ya está en marcha termina normalmente."),
+        "recarga": tr("Recarga consultada. Se necesita un vehículo eléctrico libre junto al depósito, batería pendiente y dinero suficiente."),
         "contabilidad": tr("No se ha confirmado el reparto. Conservas el dinero y la mercancía; vuelve a intentarlo."),
         "contexto": tr("Esta acción de reparto ya no corresponde a tu situación actual."),
         "ocupado": tr("No puedes aceptar otra ronda hoy o mientras tienes un trabajo, misión o búsqueda pendiente."),
@@ -141,6 +147,21 @@ class MenuReparto(Menu):
                     if solicitud and solicitud.precio == precio and solicitud.salario == salario
                     and solicitud.precio * solicitud.cantidad == total
                     else dict(ok=False, motivo="precio")), ayuda=tr(c["ayuda"])))
+        if EL.disponibles(self.s, self.l.id):
+            opciones.append(Opcion(tr("Recoger las botellas vacías de este hogar"),
+                self.accion(self.s.recoger_envases),
+                ayuda=tr("Recoges botellas realmente consumidas. Ocupan la mochila y conservan una fianza respaldada por su serie.")))
+        if self.l.id == c["deposito"]:
+            opciones.append(Opcion(tr("Devolver botellas y cobrar sus fianzas"), self.accion(self.s.devolver_envases),
+                ayuda=tr("Solo se pagan las series emitidas y todavía pendientes. Las copias y botellas sin fianza no producen dinero.")))
+            if EV.cercano(self.p, self.l) is not None:
+                opciones.append(Opcion(tr("Recargar el vehículo eléctrico aparcado"),
+                    self.accion(self.s.cargar_electrico),
+                    ayuda=tr("Pagas la electricidad y pasa el tiempo necesario. Una recarga interrumpida conserva el crédito sin gastar en ese vehículo.")))
+            habilitado = b.get("reparto_npc", {}).get("habilitado", True)
+            opciones.append(Opcion(tr("Rondas de NPC en vida realista: {estado}").format(estado=tr("sí") if habilitado else tr("no")),
+                self.accion(self.s.alternar_npc),
+                ayuda=tr("Repartidores y repartidoras conducen rutas reales con stock, fondos y batería limitados. No entregan a distancia ni reciben salarios repetidos.")))
         if not opciones:
             opciones.append(Opcion(tr("No hay entregas pendientes en este lugar"),
                 ayuda=tr("Acude al Mercado Central para consultar las rondas de leche.")))

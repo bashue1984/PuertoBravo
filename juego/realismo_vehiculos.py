@@ -12,7 +12,7 @@ from .i18n import tr
 
 COMPONENTES = "componentes_vehiculo"
 AMBIENTES = ("trafico", "barco")
-NUMEROS = ("litros", "queroseno", "km", "km_revision", "rv_asistencia")
+NUMEROS = ("litros", "queroseno", "km", "km_revision", "rv_asistencia", "bateria", "bateria_credito")
 BOOLEANOS = ("pinchada", "pinchos", "reventada", "revision_debida", "rv_averiado")
 
 

@@ -20,7 +20,9 @@
         "libro_firmado",
         "brujula",
         "gafas",
-        "cartera_piel"
+        "cartera_piel",
+        "mueble_silla",
+        "mueble_mesa"
       ],
       "iniciales": [
         {
@@ -30,6 +32,16 @@
         {
           "objeto": "aparejos",
           "cantidad": 1
+        },
+        {
+          "objeto": "mueble_silla",
+          "cantidad": 2,
+          "condicion": 40
+        },
+        {
+          "objeto": "mueble_mesa",
+          "cantidad": 1,
+          "condicion": 25
         }
       ]
     }

@@ -157,7 +157,7 @@ SECCIONES_COMBATE_SIN_ARMAS = ("combate_sin_armas",)
 SECCIONES_MAYORES = ("actividades_mayores",)
 SECCIONES_COMERCIOS = ("comercios_historicos",)
 SECCIONES_OFICIOS_BARRIO = ("traperos", "reparto_leche")
-SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "historica")
+SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "historica", "oficios_recursos")
 # Los juegos de mesa, el karaoke, los torneos y el modo de guardar (ocio_mesa.json, 1.8.3): ocio_mesa.py, mesa_ajedrez.py,
 # karaoke.py, torneos.py y guardar_escaso.py
 SECCIONES_OCIO_MESA = ("ocio_mesa", "juegos_mesa", "rivales_mesa", "caracteres_mesa", "karaoke", "canciones_karaoke", "ajustes_torneos", "torneos", "guardar_partida")
@@ -610,7 +610,7 @@ def cargar_datos(con_mods=True, traducir=True):
                            ("estres_personas.json", "estres_personas"),
                            ("comercios_historicos.json", "comercios_historicos"),
                            ("trapero.json", "traperos"), ("reparto_leche.json", "reparto_leche"),
-                           ("espiritu.json", "espiritu"), ("espiritu_acciones.json", "espiritu_acciones"), ("historica.json", "historica")):
+                           ("espiritu.json", "espiritu"), ("espiritu_acciones.json", "espiritu_acciones"), ("historica.json", "historica"), ("oficios_recursos.json", "oficios_recursos")):
         try:
             infancia = _leer_json(os.path.join(rutas.DATOS, archivo))
         except (OSError, ValueError):

@@ -74,7 +74,8 @@ def test_ronda_real_compra_cuatro_lotes_transfiere_a_hogares_y_paga_solo_una_vez
     assert b["stock"] == 60 and b["caja"] == 128 + 4 * precio - paga
     _entregar_todo(robot, p)
     assert not p.j.encima and p.j.dinero == dinero
-    assert all(b["clientes"][h] == 20 - precio for h in HOGARES)
+    assert all(b["clientes"][h] == 20 - precio - 1 for h in HOGARES)
+    assert b["envases"]["caja"] == 4
     assert all(b["despensas"][h] == [p._lote_de(p.producto("leche"), 1)] for h in HOGARES)
     m = p.app.pila[-1]
     repetir = next(o.accion for o in m.opciones if o.texto.startswith("Cobrar salario"))

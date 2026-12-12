@@ -6,6 +6,8 @@ import weakref
 
 from . import ciclo_vida as C, equipo_especial, movilidad_personal, necesidades_npc, encuentros
 from . import infancia_pertenencias as IP, registro
+from . import reparto_npc as RN, envases_leche as EL, energia_vehiculos as EV
+from .recursos_oficios import AJ as RECURSOS
 from .compra import AJ as COCINA
 from .trucos_supervivencia import capacidad
 from .estado_infancia import activa as infancia_activa
@@ -68,6 +70,46 @@ class RepartoLeche(Subsistema):
 
     def conectar(self, eventos):
         eventos.escuchar("jugador", self._jugador)
+        eventos.escuchar("tiempo", self._tiempo)
+        eventos.escuchar("antes_guardar", self._guardar_npc)
+        eventos.escuchar("antes_cambiar_mapa", self._salir_npc)
+        eventos.escuchar("mapa_cargado", self._entrar_npc)
+
+    def _tiempo(self, minutos, dt):
+        if not self._contabilizando:
+            RN.actualizar(self, minutos, dt)
+
+    def _guardar_npc(self):
+        if self.j.reparto_leche.datos:
+            RN.guardar(self)
+
+    def _salir_npc(self):
+        if self.j.reparto_leche.datos:
+            RN.retirar(self)
+
+    def _entrar_npc(self):
+        RN.restaurar(self)
+
+    def recoger_envases(self, l, s):
+        return EL.recoger(self, l, s)
+
+    def devolver_envases(self, l, s):
+        return EL.devolver(self, l, s)
+
+    def cargar_electrico(self, l, s):
+        if not self._vigente(l, s) or l.id != self.configuracion()["deposito"]:
+            return self._resultado(False, "contexto")
+        v = EV.cercano(self.p, l)
+        self._solicitudes[s] = True
+        return self._resultado(bool(EV.cargar(self.p, v, l)), "recarga")
+
+    def alternar_npc(self, l, s):
+        if not self._vigente(l, s):
+            return self._resultado(False, "contexto")
+        def cambiar(b):
+            e = b.setdefault("reparto_npc", {"v": 1, "habilitado": True, "ultimo": -1, "ronda": None, "salarios": 0})
+            e["habilitado"] = not e["habilitado"]
+        return self._commit(l, s, cambiar, self._resultado(True, "npc"))
 
     def _jugador(self, dt=0):
         if getattr(self.p.app, "partida", None) is self.p:
@@ -125,6 +167,8 @@ class RepartoLeche(Subsistema):
                     or not _entero(x.get("n"), 1) or not _entero(x.get("cad"), -1000000)
                     or not isinstance(x.get("id"), str) or self.p.producto(x.get("id")) is None for x in lotes)):
                 return False
+        if "envases" in b and EL.estado(b) is None:
+            return False
         t = b.get("contrato")
         if t is None:
             return True
@@ -314,7 +358,7 @@ class RepartoLeche(Subsistema):
             return self._resultado(False, "precio")
         if b["stock"] < n or b["caja"] < salario:
             return self._resultado(False, "deposito")
-        if any(b["clientes"].get(x["lugar"], 0) < precio * x["cantidad"] for x in c["clientes"]):
+        if any(b["clientes"].get(x["lugar"], 0) < (precio + int(RECURSOS("fianza_envase"))) * x["cantidad"] for x in c["clientes"]):
             return self._resultado(False, "clientes")
         if self.j.dinero < precio * n:
             return self._resultado(False, "dinero")
@@ -359,7 +403,7 @@ class RepartoLeche(Subsistema):
         if x is None:
             return self._resultado(False, "pedido")
         total = t["precio"] * x["cantidad"]
-        if b["clientes"].get(l.id, 0) < total:
+        if b["clientes"].get(l.id, 0) < total + int(RECURSOS("fianza_envase")) * x["cantidad"]:
             return self._resultado(False, "clientes")
         lotes, falta = copy.deepcopy(self.j.encima), x["cantidad"]
         entregado = []
@@ -378,6 +422,8 @@ class RepartoLeche(Subsistema):
         def cambiar(libro):
             self.j.encima = [x for x in lotes if x.get("n", 0) > 0]
             libro["clientes"][l.id] -= total
+            if not EL.emitir(self, libro, l.id, x["cantidad"]):
+                raise ValueError("fianza no respaldada")
             libro["contrato"]["entregados"].append(l.id)
             for lote in entregado:
                 self.p._meter(libro["despensas"][l.id], lote)
