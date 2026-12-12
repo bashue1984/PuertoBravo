@@ -70,4 +70,4 @@ jobs:
           finally:
               path.write_bytes(accepted)
       - name: Native controls, flight, pilot and chauffeur checks
-        run: python -m pytest pruebas/test_conduccion_cardinal.py pruebas/test_despegue_explicito.py pruebas/test_cheats_piloto.py pruebas/test_responsabilidad_chofer.py -q
+        run: python -m pytest pruebas/test_conduccion_cardinal.py pruebas/test_despegue_explicito.py pruebas/test_cheats_piloto.py pruebas/test_responsabilidad_chofer.py pruebas/test_candidato_smoke_movimiento_vehiculo.py -q
