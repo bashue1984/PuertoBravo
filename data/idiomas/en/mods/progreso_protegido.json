@@ -7,6 +7,8 @@
     " Con la protección del progreso puesta, un mínimo guardado no se puede reducir. Desde el nivel diez, derecha suma seiscientos puntos de experiencia; el nivel y sus efectos siguen limitados a diez.": " While progression protection is on, a saved minimum cannot be reduced. From level ten, Right adds six hundred experience points; the level and its effects remain capped at ten.",
     "Práctica de joyería": "Jewellery practice",
     " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor.": " While progression protection is on, a saved minimum cannot be reduced and Right allows further increases.",
-    " La salud actual no se puede aumentar por encima de la salud máxima: sube primero el máximo. Un mínimo de salud protegido no se rebaja; tampoco se baja el máximo por debajo de ese mínimo.": " Current health cannot be increased above maximum health: raise the maximum first. A protected health minimum is not lowered; maximum health cannot be lowered below that minimum either."
+    " La salud actual no se puede aumentar por encima de la salud máxima: sube primero el máximo. Un mínimo de salud protegido no se rebaja; tampoco se baja el máximo por debajo de ese mínimo.": " Current health cannot be increased above maximum health: raise the maximum first. A protected health minimum is not lowered; maximum health cannot be lowered below that minimum either.",
+    "Espíritu": "Spirit",
+    "Forma física": "Fitness"
   }
 }

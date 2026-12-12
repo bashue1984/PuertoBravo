@@ -11,6 +11,8 @@ from juego import i18n
 RAIZ = Path(__file__).resolve().parents[1]
 IDIOMAS = ("en", "pl", "pt", "ru", "vi", "zh")
 FRAGMENTOS = ("familia_origen", "infancia_diario", "inmortalidad_jugador", "progreso_protegido")
+# Esta etiqueta se escribe igual en español y portugués; es traducción revisada.
+IGUALES_REVISADOS = {("pt", "progreso_protegido", "Forma física")}
 
 
 def _fragmento(idioma, nombre):
@@ -31,7 +33,8 @@ def test_los_fragmentos_conservan_todos_los_textos_y_huecos(idioma, nombre):
     traducido = _fragmento(idioma, nombre)
     assert set(traducido) == set(referencia)
     for origen, destino in traducido.items():
-        assert isinstance(destino, str) and destino.strip() and destino != origen
+        assert isinstance(destino, str) and destino.strip()
+        assert destino != origen or (idioma, nombre, origen) in IGUALES_REVISADOS
         assert _huecos(origen) == _huecos(destino), (idioma, origen)
 
 
