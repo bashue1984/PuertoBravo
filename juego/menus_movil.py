@@ -12,6 +12,7 @@ from . import justicia_entrega
 from . import menus_extra as mx
 from . import encuentros
 from . import menus_infancia_diario as expediente
+from . import menus_espiritu, espiritu_estado
 
 
 GRUPOS_MOVIL = ("ahora", "moverse", "tu", "gente", "calle", "ciudad", "final")
@@ -69,6 +70,8 @@ def ordenar_movil(lista):
 def movil(p, aparato="movil", enchufe=None):
     """El móvil (M) o el portátil (Mayúsculas M, aparato="portatil"): las mismas aplicaciones, cada una en el aparato que
     elige el jugador (portatil.py, 1.8.4). Lo que se añada aquí o en el opciones_movil de un módulo entra solo en los dos."""
+    if espiritu_estado.observador(p):
+        return menus_espiritu.movil_observador(p)
     from .menus_juego import lista_lugares, menu_acrobacias, menu_agua  # sigue allí, o se importa allí (issue 102)
     app = p.app
     j = p.j
@@ -328,6 +331,7 @@ def movil(p, aparato="movil", enchufe=None):
         lista += __import__("juego.desapariciones_noticias", fromlist=["x"]).opciones_movil(p)
         lista += __import__("juego.combate_interiores", fromlist=["x"]).opciones_movil(p)
         lista.append(expediente.opcion(p, lambda: menu))
+        lista.append(menus_espiritu.opcion(p))
         return ordenar_movil(lista)
     def ops_y_llamada():
         lista = _pt.filtrar(p, ops, aparato, lambda: menu)        # cada aplicación en su aparato, y «Aplicaciones de tus aparatos» (portatil.py, 1.8.4)

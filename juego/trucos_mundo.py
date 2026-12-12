@@ -24,6 +24,7 @@ from . import agua_libre, vuelo_libre
 from . import trucos_trabajos
 from . import guerras_persistentes
 from . import epocas, recogida_automatica
+from . import espiritu_estado as espiritu
 
 
 # ====================================================================== noticias
@@ -71,6 +72,8 @@ def menu_periodico(p, l, de_siempre):
 
 # ====================================================================== cada fotograma
 def paso(p, dt):
+    if espiritu.observador(p):
+        return
     trucos_obstaculos.sincronizar(p)
     from .trucos_supervivencia import paso as supervivencia
     supervivencia(p, dt)
@@ -99,8 +102,10 @@ def paso(p, dt):
 
 
 def paso_jugador_parado(p):
-    trucos_obstaculos.sincronizar(p)
     """Tus trucos pasivos siguen respondiendo sin ejecutar la simulación del mundo."""
+    if espiritu.observador(p):
+        return
+    trucos_obstaculos.sincronizar(p)
     S.necesidades(p)
     S.aire(p)
     if p.transicion:
