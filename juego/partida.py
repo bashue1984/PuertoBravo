@@ -2216,7 +2216,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.actualizar_vehiculos_calle(dt)
             self.actualizar_defensa(dt)                          # el gas pimienta: quien lo ha recibido tose hasta que se le pasa (defensa.py)
             self.actualizar_iglesias(dt)                         # las campanas de misa y la banda de la procesión (iglesias.py)
-            if not espiritu.observador(self):
+            if not espiritu.en_espiritu(self):
                 self.actualizar_aliento(dt)                              # cansarse al correr (aliento.py)
             if not espiritu.observador(self):
                 self.actualizar_pasajeros(dt)                            # las puertas de los que suben y bajan contigo (pasajeros.py)

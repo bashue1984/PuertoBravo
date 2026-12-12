@@ -121,11 +121,15 @@ class Espiritu(Subsistema):
         """Solo el alma del mundo activo puede reemplazar la copia de un protagonista inactivo."""
         return copy.deepcopy(self._archivar()) if E.local(self.p) else {}
 
-    def cambiar(self, anterior):
+    def cambiar(self, anterior, cuerpo_anterior=None):
         p = self.p
         if not E.local(p) or not isinstance(anterior, dict):
             return False
         p.j.comunidad.alma = copy.deepcopy(anterior)
+        if isinstance(cuerpo_anterior, dict):
+            vida = p.j.comunidad.alma.get("vidas", {}).get(cuerpo_anterior.get("id"))
+            if isinstance(vida, dict):
+                vida["cuerpo"] = copy.deepcopy(cuerpo_anterior)
         if anterior:
             estado(p)
         p.eventos.emitir("espiritu_cambia", antes="cuerpo", despues="espiritu" if en_espiritu(p) else "cuerpo",

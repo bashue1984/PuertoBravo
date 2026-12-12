@@ -4,6 +4,9 @@ on:
     branches: ['work/spirit-core-1859-20261212']
 permissions:
   contents: read
+concurrency:
+  group: spirit-core-native
+  cancel-in-progress: true
 jobs:
   native:
     runs-on: windows-latest

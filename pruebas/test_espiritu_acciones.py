@@ -215,3 +215,71 @@ def test_terror_mata_solo_enemigos_adultos_con_el_permiso_actual(robot):
     for _ in range(100):
         p.sis.espiritu_acciones.actualizar(.05)
     assert not nuevo.muerto
+
+
+def test_movil_observador_confirma_reencarnacion_y_rechaza_callback_viejo(robot):
+    p = preparar(robot)
+    cuerpo = C.cuerpo(p)["id"]
+    MJ.movil(p)
+    telefono = p.app.pila[-1]
+    assert telefono.espiritu and "Móvil del espíritu" in telefono.titulo
+    viejo = telefono.opciones[0].accion
+    viejo()
+    menu = p.app.pila[-1]
+    next(o for o in menu.opciones if o.texto == "Reencarnar").accion()
+    confirmacion = p.app.pila[-1]
+    assert C.cuerpo(p)["id"] == cuerpo and E.observador(p)
+    confirmacion.opciones[1].accion()
+    assert C.cuerpo(p)["id"] == cuerpo and E.observador(p)
+    next(o for o in menu.opciones if o.texto == "Reencarnar").accion()
+    p.app.pila[-1].opciones[0].accion()
+    assert C.cuerpo(p)["id"] != cuerpo and not E.en_espiritu(p)
+    pila = tuple(p.app.pila)
+    viejo()
+    assert tuple(p.app.pila) == pila
+
+
+def test_necesidades_previas_no_danan_ni_frenan_al_espiritu(robot):
+    p = preparar(robot)
+    p.cfg["hambre"] = p.cfg["sed"] = p.cfg["sueno"] = True
+    p.j.hambre = p.j.sed = p.j.sueno = 100
+    antes = p.j.salud, p.j.hambre, p.j.sed, p.j.sueno
+    p.pasar_necesidades(1000)
+    assert (p.j.salud, p.j.hambre, p.j.sed, p.j.sueno) == antes
+    assert p.mod_necesidades() == p.mod_punteria_necesidades() == 1
+
+
+def test_templo_nativo_da_esperanza_al_sacerdote_sin_cobrar(robot):
+    p = preparar(robot, True)
+    iglesia = A.iglesias.IGLESIAS[0]
+    l = p.lug(iglesia["lugar"])
+    if p.mundo.id != l.mapa:
+        p.cambiar_mapa(l.mapa, l.x, l.y)
+    p.j.x, p.j.y = l.x, l.y
+    p.reloj = (iglesia["abre"] + 1) * 60
+    antes = p.j.dinero
+    for _ in range(25):
+        p.sis.espiritu_acciones.actualizar(.05)
+    assert iglesia["cura"] in robot.dicho() and "presencia bondadosa" in robot.dicho()
+    assert p.j.dinero == antes
+
+
+def test_truco_fisico_directo_requiere_poderes_en_espiritu(robot):
+    p = preparar(robot)
+    antes = p.j.dinero
+    p.truco_hacer("dar_dinero")
+    assert p.j.dinero == antes
+    _poner(p, "espiritu_poderes")
+    p.truco_hacer("dar_dinero")
+    assert p.j.dinero > antes
+
+
+def test_mundo_y_npc_siguen_avanzando_mientras_el_espiritu_observa(robot):
+    p = preparar(robot)
+    x, y = p.pos()
+    civil = Persona("civil", x + 10, y, "Paseante")
+    p.personas.append(civil)
+    antes, reloj = civil.t_estado, p.reloj
+    robot.frames(10)
+    assert p.reloj > reloj and E.observador(p) and not civil.muerto
+    assert p.t > 0

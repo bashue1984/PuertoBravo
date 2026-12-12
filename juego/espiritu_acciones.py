@@ -10,6 +10,8 @@ from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 from . import espiritu_estado as espiritu, espiritu_guardas as G
 from . import ciclo_vida as C, estres_personas as E, necesidades_npc as N
+from . import iglesias, sucesion_laboral
+from . import menus_juego as MJ, combate_interiores as CI
 
 AJ = Ajustes("espiritu_acciones", {
     "intervalo": 1, "radio": 30, "por_paso": 12, "velocidad": 8,
@@ -90,9 +92,12 @@ class EspirituAcciones(Subsistema):
             return True
         if not espiritu.observador(p):
             return False
-        from . import menus_juego as MJ
         if k == pygame.K_ESCAPE:
             G.permitir(p.app, MJ.pausa, p)
+        elif k == pygame.K_F1:
+            G.permitir(p.app, MJ.ayuda_teclas, p.app, "pie", bool(getattr(ev, "mando", False)))
+        elif k == pygame.K_F5:
+            G.permitir(p.app, MJ.guardado_rapido, p)
         elif k == pygame.K_l:
             self.menu_viaje() if mod & pygame.KMOD_SHIFT else G.permitir(p.app, MJ.lista_lugares, p)
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_j):
@@ -102,7 +107,7 @@ class EspirituAcciones(Subsistema):
         elif k in (pygame.K_c, pygame.K_v, pygame.K_t, pygame.K_o, pygame.K_n, pygame.K_k,
                    pygame.K_TAB, pygame.K_b, pygame.K_F1, pygame.K_F3, pygame.K_F4,
                    pygame.K_F5, pygame.K_F6, pygame.K_F7, pygame.K_F8, pygame.K_F9,
-                   pygame.K_PAGEUP, pygame.K_PAGEDOWN, pygame.K_PERIOD, pygame.K_g):
+                   pygame.K_PAGEUP, pygame.K_PAGEDOWN, pygame.K_PERIOD, pygame.K_HOME, pygame.K_g):
             return False
         elif k == pygame.K_m and not mod & (pygame.KMOD_SHIFT | pygame.KMOD_CTRL):
             return False
@@ -148,7 +153,6 @@ class EspirituAcciones(Subsistema):
             return False
         l = lugar or p.lugar_al_alcance()
         if l is not None:
-            from . import combate_interiores as CI
             opciones = [Opcion(tr("Escuchar la descripción"), lambda: p.decir(l.nombre + ". " + str(l.get("descripcion", "")), True))]
             if CI.es_edificio(l):
                 opciones.append(Opcion(tr("Observar el interior"), lambda: self.entrar(l)))
@@ -158,7 +162,6 @@ class EspirituAcciones(Subsistema):
         return True
 
     def entrar(self, lugar):
-        from . import combate_interiores as CI
         p = self.p
         if not espiritu.observador(p) or p.mundo.lugares.get(lugar.id) is not lugar:
             return False
@@ -189,9 +192,30 @@ class EspirituAcciones(Subsistema):
         roles.add(q.tipo)
         if roles.intersection(AJ.lista("roles_ayuda")):
             return True
+        registro = sucesion_laboral.registro_actor(self.p, q)
+        if registro is not None:
+            lugar = self.p.lug(registro.get("lugar"))
+            if lugar is not None and lugar.tipo in AJ.lista("lugares_ayuda"):
+                return True
         ident = getattr(q, "necesidades_lugar", None)
         l = self.p.mundo.lugares.get(ident)
         return bool(l and l.tipo in AJ.lista("lugares_ayuda") and ficha.get("trabajador"))
+
+    def _templos(self, ahora):
+        p = self.p
+        escena = getattr(p, "_combate_interior", None)
+        for iglesia in iglesias.IGLESIAS:
+            lugar = p.lug(iglesia["lugar"])
+            dentro = escena is not None and escena.l is lugar
+            if lugar is None or not p.igl_abierta(iglesia):
+                continue
+            if not dentro and (lugar.mapa != p.mundo.id or math.hypot(lugar.x - p.j.x, lugar.y - p.j.y) > _numero("radio")):
+                continue
+            clave = "templo:" + iglesia["id"]
+            if ahora < self.recarga.get(clave, -1):
+                continue
+            self.recarga[clave] = ahora + _numero("recarga")
+            p.decir(tr("{cura} siente una presencia bondadosa y renueva su esperanza de ayudar a su comunidad.").format(cura=iglesia["cura"]))
 
     def actualizar(self, dt):
         p = self.p
@@ -212,6 +236,7 @@ class EspirituAcciones(Subsistema):
         if self.t < intervalo:
             return
         self.t = 0.
+        self._templos(self.ahora)
         actores = list(N.actores(p))
         limite = min(len(actores), int(_numero("por_paso", 1, 128)))
         if not limite:
