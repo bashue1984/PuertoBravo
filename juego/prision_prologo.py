@@ -43,12 +43,16 @@ def juicio(s):
             return
         p.app.cerrar(m)
         veredicto = Menu(p.app, tr(r.get("veredicto", "")), [
-            Opcion(tr("Entrar en prisión y jugar la condena"), lambda: ingresar(s))], escapable=False)
+            Opcion(tr("Entrar en prisión y jugar la condena"), lambda: ingresar(s),
+                   ayuda=tr("Comienza la condena en el recinto de la prisión. Puedes caminar y usar sus servicios; los años no se adelantan automáticamente."))], escapable=False)
         p.app.abrir(veredicto)
     m = Menu(p.app, tr(r.get("juicio", "")), [
-        Opcion(tr("Declararte inocente"), responder),
-        Opcion(tr("Explicar lo que ocurrió"), responder),
-        Opcion(tr("Guardar silencio"), responder)], escapable=False)
+        Opcion(tr("Declararte inocente"), responder,
+               ayuda=tr("Alegas tu inocencia ante el tribunal. El juicio del prólogo está amañado y aun así dicta la condena prevista por la historia.")),
+        Opcion(tr("Explicar lo que ocurrió"), responder,
+               ayuda=tr("Das tu versión de lo ocurrido al tribunal. En este juicio amañado del prólogo, tu explicación no cambia la condena.")),
+        Opcion(tr("Guardar silencio"), responder,
+               ayuda=tr("Eliges no declarar ante el tribunal. El juicio amañado del prólogo continúa y dicta la misma condena."))], escapable=False)
     m._juicio_prologo = True
     p.app.abrir(m)
     return True
@@ -135,7 +139,8 @@ def pedir_rapido(p):
                 p.app.cerrar(p.app.pila[-1])
     m = Menu(p.app, aviso, [
         Opcion(tr("Seguir jugando sin adelantar el tiempo"), lambda: p.app.cerrar(m)),
-        Opcion(tr("Cumplir la condena más deprisa"), confirmar)])
+        Opcion(tr("Cumplir la condena más deprisa"), confirmar,
+               ayuda=tr("Confirma el avance automático del calendario hasta cumplir la condena. Respeta la velocidad de envejecimiento y la inmortalidad elegidas; puedes pausarlo desde el menú de prisión."))])
     p.app.abrir(m)
     return True
 
@@ -285,11 +290,16 @@ class Escena(CI.Escena):
     def menu_estado(self, p):
         m = Menu(self.app, tr("Tu condena. Edad actual: {edad}. Edad prevista al salir: {salida}.").format(
             edad=round(C.edad(p), 2), salida=round(edad_salida(p), 2)), [
-            Opcion(tr("Consultar la condena y la conducta"), lambda: p.decir(MJ._estado_preso_txt(p) + " " + MJ.condena_txt(p), True)),
-            Opcion(tr("Cumplir la condena más deprisa"), lambda: pedir_rapido(p)),
-            Opcion(tr("Pausar el avance de la condena"), lambda: datos(p).update(prision_rapida=False)),
-            Opcion(tr("Guardar partida"), lambda: menus_juego.menu_guardar(p)),
-            Opcion(tr("Opciones"), lambda: menus_juego.opciones(self.app)),
+            Opcion(tr("Consultar la condena y la conducta"), lambda: p.decir(MJ._estado_preso_txt(p) + " " + MJ.condena_txt(p), True),
+                   ayuda=tr("Lee el tiempo de condena pendiente, tu conducta y tu situación en prisión. Esta consulta no adelanta el calendario.")),
+            Opcion(tr("Cumplir la condena más deprisa"), lambda: pedir_rapido(p),
+                   ayuda=tr("Abre la confirmación con el tiempo pendiente y tu edad prevista al salir. El avance solo empieza si confirmas; el día de la marmota debe estar desactivado.")),
+            Opcion(tr("Pausar el avance de la condena"), lambda: datos(p).update(prision_rapida=False),
+                   ayuda=tr("Detiene el avance automático de la condena. Cuando vuelvas a caminar, el tiempo continúa al ritmo normal de tus ajustes.")),
+            Opcion(tr("Guardar partida"), lambda: menus_juego.menu_guardar(p),
+                   ayuda=tr("Abre el menú de guardado para conservar tu personaje, posición en la prisión y condena pendiente. Cargar la partida deja pausado el avance rápido.")),
+            Opcion(tr("Opciones"), lambda: menus_juego.opciones(self.app),
+                   ayuda=tr("Abre las opciones generales. Cierra los ajustes para volver al menú de prisión sin elegir un avance rápido.")),
             Opcion(tr("Salir al menú principal"), lambda: menus_juego.pausa(p)),
             Opcion(tr("Volver a caminar por la prisión"), lambda: self.app.cerrar(m))])
         self.app.abrir(m)
