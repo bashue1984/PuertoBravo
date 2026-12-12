@@ -6,7 +6,7 @@ from . import esquiva, muelle_gente, packs, contratos, conduccion_cardinal
 from . import banda_chofer, banda_negocios, banda_romance, banda_viva, alquileres, carnes, clientela, deportes, familia_prota, reglas, robo_casas, bajos_fondos, heridas, combate_mas, vehiculos_mas, negocios_vivos, pesca_mas, ciudad_mas, vida_mas, mundo_vida, sonido_mas, historia_mas, adultos_ciudad, cruces, fiestas_mas, metas, oficios_jugados, salud, movil_vivo, negocios_mas, noqueo, tragaperras, calle_ausencia      # las opciones de la 1.8.6
 from . import carretera, parque_rampas, piloto_vehiculos      # carreteras, tráileres, piloto en todo y parque de rampas (issue 156)
 from . import accesibilidad, alcaldia, apagones, arsenal_banda, ascensos, asistente, avisos_juego, banco_intereses, banda_heridos, bano, cafeina, caos, constructor, defensa, desarme, desgaste, epocas, gestor_mods, golpes_oficios, habilidades_mas, inquilinos_trato, joyas_puestas, mascotas_mas, menus_actualizar, menus_charla, menus_registro, menus_trucos, mercado_vivo, mision_al_entrar, mundo_abierto, musica, negocios_vida, ninera, nochevieja, novatos, pareja_se_entera, policia_golpes, portatil, ropa_hijos, sedes_banda, seguridad_privada, suplantacion, taller_modelos, venta_casa, ventanillas, votar, vozgen      # las opciones de la 1.8.5
-from . import agente_servicio, menus_contenido, reserva_policia, patrimonio
+from . import agente_servicio, menus_contenido, reserva_policia, patrimonio, apoyos_movilidad
 from . import suenos_noche, tiempo_real, voluntad      # los sueños al dormir, el tiempo real y las sustancias que quitan la voluntad
 from .config import OPCIONES
 from .menus import Menu, Opcion
@@ -1139,6 +1139,7 @@ def opciones(app, abrir=True, construir=False):
         ], tr("Cómo reacciona la gente, qué hace la policía cuando no te busca, cómo se pelea por los barrios y el oficio de policía.")),
         seccion(tr("Vida, reputación y consecuencias"), [
             *patrimonio.opciones(si_no),
+            *apoyos_movilidad.opciones(si_no),
             lista_c("consecuencias", tr("Nivel de consecuencias"),
                     tr('Cuánto pesa en el mundo cómo te ven los vecinos y la calle. Apagado: todo como en versiones anteriores; el prestigio solo cuenta en la paga, el banco y la policía. Suave, que es lo de serie: en las tiendas te rebajan si te aprecian, hasta un {entero} por ciento, y te fían; donde te evitan te cobran algo más; los vecinos a veces encubren una falta pequeña; un negocio atendido rinde más y uno abandonado, algo menos; sin fama ni escolta, alguna banda puede pedir dinero a tu negocio; y si llevas doble vida, lo que se va sabiendo puede acabar en el periódico. Normal: lo mismo con toda su fuerza, y con mala fama o antecedentes la policía te para de vez en cuando. Exigente: todo pesa la mitad más y, donde te evitan, hay comercios que no te atienden. Lo que eliges tú, como un contrato fijo, un título, un crédito o mejorar un negocio, está siempre, con cualquier nivel. En un servidor en línea no cuenta.').format(entero=(HON.entero('rebaja_ejemplar')))),
             si_no("impuestos_facturas", tr("Impuestos y facturas"),

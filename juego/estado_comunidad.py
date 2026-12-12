@@ -12,4 +12,5 @@ class EstadoComunidad(Estado):
         ("alma", "alma", {}),
         ("patrimonio", "patrimonio", {}),
         ("bienestar", "bienestar_social", {}),
+        ("movilidad", "apoyos_movilidad", {}),
     )

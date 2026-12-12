@@ -357,6 +357,7 @@ def movil(p, aparato="movil", enchufe=None):
         lista += __import__("juego.combate_interiores", fromlist=["x"]).opciones_movil(p)
         lista.append(expediente.opcion(p, lambda: menu))
         lista += p.sis.historica.opciones_movil()
+        lista += p.sis.servicios_mayores.opciones_movil()
         lista.append(menus_espiritu.opcion(p))
         return ordenar_movil(lista)
     def ops_y_llamada():

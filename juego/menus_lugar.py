@@ -93,6 +93,9 @@ def _ampliar_edificio(p, l, menu):
     ampliar_menu(menu, "cuidados_mayores", lambda: menus_cuidados_mayores.opciones_lugar(p, l, menu))
     ampliar_menu(menu, "patrimonio", lambda: p.sis.patrimonio.opciones_lugar(l, menu))
     ampliar_menu(menu, "salud_social", lambda: p.sis.salud_social.opciones_lugar(l))
+    ampliar_menu(menu, "apoyos_movilidad", lambda: p.sis.apoyos_movilidad.opciones_lugar(l))
+    ampliar_menu(menu, "ocio_instalaciones", lambda: p.sis.ocio_instalaciones.opciones_lugar(l))
+    ampliar_menu(menu, "servicios_mayores", lambda: p.sis.servicios_mayores.opciones_lugar(l))
     ampliar_menu(menu, "carta_civica", lambda: opciones_carta_civica(p, l, menu))
     if not getattr(menu, "_familia_cuidados_anadido", False):
         menu._familia_cuidados_anadido = True
@@ -165,6 +168,8 @@ def lugar(p, l, *, ampliar_sin_menu=False):
          "concesionario": ml.concesionario, "banco": ml.banco, "loteria": ml.loteria, "empenos": ml.empenos,
          "pescaderia": ml.pescaderia, "gimnasio": ml.gimnasio, "ropa": ml.ropa, "cine": ml.cine,
          "hotel": ml.hotel, "taberna": ml.taberna, "tranvia": ml.tranvia, "tren": ml.tren, "aeropuerto": ml.aeropuerto}.get(l.tipo)
+    if l.tipo == "centro_ocio":
+        f = lambda p, l: _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=l.desc or l.nombre)])
     if l.tipo in ("helipuerto", "protectora", "feria", "tesoro"):
         f = {"helipuerto": mx.helipuerto, "protectora": mx.protectora, "feria": mx.feria, "tesoro": mx.tesoro}[l.tipo]
     if l.tipo in ("club", "proveedor"):

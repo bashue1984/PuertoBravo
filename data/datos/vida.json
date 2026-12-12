@@ -6033,6 +6033,19 @@
       "salud": 20,
       "animo": 1,
       "desc": "Una ración preparada de huevos, tostadas y alubias. Su precio pertenece a la economía del juego."
+    },
+    {
+      "id": "batido_proteinas",
+      "nombre": "Batido de proteínas",
+      "pasillo": "lacteos",
+      "precio": 5,
+      "hambre": 22,
+      "sed": 30,
+      "salud": 5,
+      "caduca": 2,
+      "sitio": "nevera",
+      "bebida": true,
+      "desc": "Una bebida con proteínas para después del ejercicio."
     }
   ],
   "tipos_tienda": [

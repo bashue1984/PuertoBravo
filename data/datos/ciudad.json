@@ -2485,6 +2485,21 @@
       "sin_conexion": true,
       "horario_tipo": "patrimonio",
       "precio": 75000
+    },
+    {
+      "id": "centro_ocio_bahia",
+      "tipo": "centro_ocio",
+      "nombre": "Centro de ocio de la bahía",
+      "bloque": [
+        6,
+        4
+      ],
+      "lado": "E",
+      "pos": 36,
+      "precio": 220000,
+      "musica": true,
+      "sonido": "lugar_gimnasio",
+      "desc": "Un centro de ocio con piscina, gimnasio, ejercicio adaptado y cafetería para todas las edades."
     }
   ],
   "tren_eje": "H",

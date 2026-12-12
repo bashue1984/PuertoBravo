@@ -1,14 +1,15 @@
 """Identidades de los mostradores con existencias y caja reales."""
+from . import cafeterias
 
 
 def registros(p):
     datos = p.datos.get("comercios_historicos", ())
-    return [x for x in datos if isinstance(x, dict)] if isinstance(datos, list) else []
+    return ([x for x in datos if isinstance(x, dict)] if isinstance(datos, list) else []) + cafeterias.registros(p)
 
 
 def gestionado(p, l):
     """No sustituye las cuentas ni los mostradores de otros negocios."""
-    return l is not None and any(l.id in (s.get("lugar"), s.get("negocio")) for s in registros(p))
+    return l is not None and any(not s.get("anexo") and l.id in (s.get("lugar"), s.get("negocio")) for s in registros(p))
 
 
 def servicios(p, l):
