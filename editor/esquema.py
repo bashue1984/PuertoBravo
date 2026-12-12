@@ -1843,3 +1843,6 @@ esquema_patrimonio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
 
 from . import esquema_bienestar  # noqa: E402
 esquema_bienestar.aplicar(ESQUEMAS, SECCIONES)
+
+from . import esquema_infancia_compras  # noqa: E402
+esquema_infancia_compras.aplicar(ESQUEMAS, SECCIONES)

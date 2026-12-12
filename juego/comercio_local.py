@@ -104,7 +104,7 @@ class ComercioLocal(Subsistema):
                     and s.lugar is l and self.negocio(l) is s.edificio and s.vehiculo is self.j.veh
                     and s.cuerpo == cuerpo.get("id") and bool(p.app.pila) and p.app.pila[-1] is s.menu)
         return (coincide() and callable(s.permiso) and (not permiso or bool(s.permiso()))
-                and coincide() and self._aqui(l))
+                and coincide() and (self._aqui(l) or p.sis.infancia_compras.contexto(l, s)))
 
     def solicitud(self, l, servicio_id, modo, permiso):
         if not callable(permiso) or not permiso() or not self._aqui(l) or not self.p.app.pila:
@@ -260,6 +260,8 @@ class ComercioLocal(Subsistema):
         if not self._contexto(l, s) or (permiso is not None and permiso is not s.permiso):
             return _resultado("contexto")
         if s.servicio != servicio_id or s.modo != modo or not _entero(cantidad, 1) or modo == "comer" and cantidad != 1:
+            return _resultado("pedido")
+        if not self._aqui(l) and not self.p.sis.infancia_compras.autoriza(l, s, servicio_id, item_id, cantidad, modo):
             return _resultado("pedido")
         firma = [s.cuerpo, l.id, servicio_id, item_id, cantidad, modo]
         previo = self._repetido(s.ident, firma)
