@@ -8,11 +8,13 @@ test_195_ronda_contenido_enlinea.py; el rendimiento, en test_195_contenido_rendi
 import filecmp
 import json
 import os
+from types import SimpleNamespace
 
 import pytest
 
 from juego import azar_comun, config, contenido, contenido_red, contenido_techos, enlinea, rutas, tragaperras as TG
 from juego import mundo as M
+from juego.entidades import Jugador
 from juego.estado_contenido import EstadoContenido, suma
 from servidor import compat, contenido as SC, liquidacion as SL, opciones
 
@@ -139,6 +141,30 @@ def test_las_historias_de_serie_y_new_calder_dicen_sus_capacidades():
     assert enlinea.huella_datos(d) == "1d0b33876ae40ff3"
 
 
+def test_new_calder_negociado_no_habilita_el_mapa_familiar_comunitario(datos_de_serie):
+    d = M.cargar_datos(traducir=False)
+    rol = P(en_servidor=True, perfil=_perfil("rol_completo"), datos=d)
+    sin_epocas = P(en_servidor=True, perfil=_perfil("rol_completo"),
+                   cfg={"contenido_en_linea": "a_medida", "en_linea_epocas": False}, datos=d)
+    basico = P(en_servidor=True, perfil=_perfil("basico"), datos=d)
+    assert d["requiere_capacidades"]["new_calder"] == ["epocas"]
+    for ident in ("new_calder", "pb_baul_new_calder", "nc00", "nc01"):
+        assert contenido.permite_ids(rol, ident)
+        assert not contenido.permite_ids(sin_epocas, ident)
+        assert not contenido.permite_ids(basico, ident)
+    assert enlinea.EnLinea.mapa_jugable(rol, "new_calder")
+    assert not enlinea.EnLinea.mapa_jugable(sin_epocas, "new_calder")
+    familia = next(m for m in d["mapas"] if m["id"] == "puerto_bravo_1929")
+    privados = {"puerto_bravo_1929", "nc_puerto_bravo"} | {l["id"] for l in familia["lugares"]}
+    assert privados.isdisjoint(d["requiere_capacidades"])
+    assert all(not contenido.permite_ids(rol, ident) for ident in privados)
+    assert not enlinea.EnLinea.mapa_jugable(rol, "puerto_bravo_1929")
+    assert enlinea.EnLinea.mapa_jugable(P(datos=d), "puerto_bravo_1929")
+    exportado = enlinea.mundo_servidor()
+    assert exportado["huella"] == "1d0b33876ae40ff3"
+    assert {"new_calder", "puerto_bravo_1929"}.isdisjoint(exportado["mapas"])
+
+
 # ------------------------------------------------------------------ la lista de la issue 155 y el 80 por ciento
 def test_la_lista_tiene_los_48_sistemas_con_su_clase_oleada_y_capacidad():
     lista = _datos()["contenido_en_linea"]
@@ -217,12 +243,18 @@ class _Mesa:
         self.cfg = dict(config.POR_DEFECTO)
         self.en_servidor = False
 
-        class J:
-            dinero = 0
+        self.j = Jugador()
+        self.j.dinero = 0
+        self.app = SimpleNamespace(partida=self, enlace=None)
 
-            class negocios_mas:
-                botes = {}
-        self.j = J
+    def online_activo(self):
+        return False
+
+    def es_anfitrion(self):
+        return False
+
+    def truco(self, nombre):
+        return False
 
     def dar_dinero(self, n, motivo=None):
         self.cobrado += n

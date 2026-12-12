@@ -32,3 +32,7 @@ with urllib.request.urlopen(url, timeout=60) as response:
 canonico = json.dumps(ciudad, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 print("CIUDAD_OFICIAL", len(ciudad["lugares"]), hashlib.sha256(canonico).hexdigest())
 print("HUELLAS", actual["huella"], oficial["huella"])
+
+normalizado = json.loads(json.dumps(ciudad), parse_float=lambda n: int(float(n)) if float(n).is_integer() else float(n))
+normalizado = json.dumps(normalizado, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+print("CIUDAD_NORMALIZADA", hashlib.sha256(normalizado).hexdigest())

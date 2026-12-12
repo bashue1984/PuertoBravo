@@ -302,17 +302,23 @@ def apuntar_capacidades(d, mod, caps):
 def apuntar_sin_conexion(d, mod):
     """Un mod marcado «solo sin conexión» (info.sin_conexion, como Rocaviva): sus localidades, lugares, misiones, armas y
     vehículos se apuntan aparte para que no entren en la huella del mundo ni en lo que se manda a un servidor, y para que en
-    una partida en línea no se pueda ir a sus localidades ni empezar sus misiones."""
+    una partida en línea no se pueda ir a sus localidades ni empezar sus misiones. Una marca explícita posterior revoca
+    los permisos heredados del mod; las capacidades declaradas se apuntan después de su marca general."""
     fuera = d.setdefault("solo_sin_conexion", {})
+    permisos = d.setdefault("requiere_capacidades", {})
     for clave in CLAVES_SIN_CONEXION:
         lista = fuera.setdefault(clave, [])
         for x in mod.get(clave, []) if isinstance(mod.get(clave), list) else []:
             if isinstance(x, dict) and x.get("id") and str(x["id"]) not in lista:
                 lista.append(str(x["id"]))
+            if isinstance(x, dict) and x.get("id"):
+                permisos.pop(str(x["id"]), None)
     for m in mod.get("mapas", []) if isinstance(mod.get("mapas"), list) else []:
         for l in m.get("lugares", []) if isinstance(m, dict) else []:
             if isinstance(l, dict) and l.get("id") and str(l["id"]) not in fuera["lugares"]:
                 fuera["lugares"].append(str(l["id"]))
+            if isinstance(l, dict) and l.get("id"):
+                permisos.pop(str(l["id"]), None)
 
 
 # Las manzanas que no son edificios (campo «bloques» de una localidad). Los nombres que puede escribir alguien a mano, en

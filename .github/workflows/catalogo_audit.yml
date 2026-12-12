@@ -41,8 +41,15 @@ jobs:
       - name: Contratos del mundo y revisión
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py -n 4 pruebas/test_171_gente.py pruebas/test_181_mecanico_en_linea.py pruebas/test_195_contenido_en_linea.py pruebas/test_196_marisma_sin_conexion.py pruebas/test_familia_mundo_oficial.py pruebas/test_revision_comunidad.py pruebas/test_oficios_barrio_lugares.py pruebas/test_carretera_lugares.py -- -m "unit and not red and not slow" 2>&1 | Tee-Object catalogo.log
+          python herramientas/probar_rapido.py -n 4 pruebas/test_171_gente.py pruebas/test_181_mecanico_en_linea.py pruebas/test_195_contenido_en_linea.py pruebas/test_196_marisma_sin_conexion.py pruebas/test_familia_mundo_oficial.py pruebas/test_revision_comunidad.py pruebas/test_oficios_barrio_lugares.py pruebas/test_carretera_lugares.py pruebas/test_181_gas_pimienta.py pruebas/test_182_issue75.py pruebas/test_183_andrex.py pruebas/test_183_investigacion_b.py pruebas/test_184_caos.py pruebas/test_184_constructor.py pruebas/test_184_joyeria.py pruebas/test_184_policia_detiene.py pruebas/test_186_negocios_mas.py pruebas/test_192_issue156_carreteras.py pruebas/test_171_cocina.py -- -m "unit and not red and not slow" 2>&1 | Tee-Object catalogo.log
           exit $LASTEXITCODE
+      - name: Detectar controles rotos
+        shell: pwsh
+        run: |
+          foreach ($caso in @("centro", "ciudad", "capacidades")) {
+            python herramientas/comprobar_catalogo_roto.py $caso
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
       - name: Guardar evidencia
         if: always()
         uses: actions/upload-artifact@v4
