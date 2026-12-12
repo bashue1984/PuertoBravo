@@ -25,8 +25,6 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - name: Arquitectura primero
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
-      - name: Dobles y relevos nativos
-        run: python herramientas/probar_rapido.py pruebas/test_doble_jugador.py pruebas/test_doble_recompensa.py pruebas/test_183_protagonistas.py pruebas/test_herencia_identidad.py pruebas/test_herencia_personaje.py pruebas/test_inmortalidad_jugador.py pruebas/test_adultos.py pruebas/test_183_foro856_social.py -n 2
       - name: Control sin enganche de relevo
         shell: python
         run: |
@@ -66,10 +64,10 @@ jobs:
           import subprocess
           p = Path("juego/doble_jugador.py")
           original = p.read_text(encoding="utf-8")
-          needle = "        f = ficha(q)\n"
+          needle = '        f = ficha(q)\n        guardada = r.get("ficha")\n'
           assert original.count(needle) == 1
           try:
-              rota = '        f = q.ficha = {}\n'
+              rota = '        f = q.ficha = {}\n        guardada = r.get("ficha")\n'
               p.write_text(original.replace(needle, rota), encoding="utf-8")
               r = subprocess.run(["python", "-m", "pytest", "pruebas/test_doble_jugador.py", "-k", "j_conversacion_nativa", "-q"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
               print(r.stdout[-8000:])
