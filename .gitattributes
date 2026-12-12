@@ -25,3 +25,5 @@ servidor/mundo.json linguist-generated=true
 # Estos dos textos se copian con los bytes exactos del componente firmado.
 componentes_extra/sonidos_genny/pack/CREDITOS.txt -text
 componentes_extra/sonidos_modelado_fisico/pack/pack.json -text
+componentes_extra/sonidos_alquimia/pack/CREDITOS.txt -text
+componentes_extra/sonidos_modelado_fisico/pack/CREDITOS.txt -text
