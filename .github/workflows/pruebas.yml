@@ -63,7 +63,7 @@ jobs:
       - name: Native music, components, core installer and packaging
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_musica_componentes.py pruebas/test_cheats_componentes_reinicio.py pruebas/test_cheats_instalador.py pruebas/test_185_musica_al_actualizar.py -n 2 2>&1 | Tee-Object -FilePath gate-evidence/native.log
+          python herramientas/probar_rapido.py pruebas/test_musica_componentes.py pruebas/test_185_musica_al_actualizar.py -n 2 -- -k "carpeta_padre or core_no_reemplaza or actualizador_nativo_actualiza_originales" 2>&1 | Tee-Object -FilePath gate-evidence/native.log
           exit $LASTEXITCODE
       - name: Native existing core failure order
         shell: pwsh

@@ -367,6 +367,8 @@ def test_borra_solo_archivos_nunca_purga_carpeta_padre_de_player(edition, monkey
     privado = carpeta.rstrip("/") + "/PlAyEr/privado.txt"
     write(edition, original, b"serie anterior")
     write(edition, privado, b"personal intacto")
+    write(edition, "data/" + CC.BASE, json.dumps({"archivos": {
+        original: {"sha256": hashlib.sha256(b"serie anterior").hexdigest()}}}))
     c, data = package(tipo, [(original, b"serie nueva")], delete=[carpeta],
                       origin="comunidad" if comunitaria else "autor")
     if reinicio:
