@@ -1,0 +1,83 @@
+name: Verify release cleanup without mutations
+on:
+  push:
+    branches: ['work/release-cleanup-prep-20261212']
+permissions:
+  contents: read
+jobs:
+  simulated_cleanup:
+    name: Fail-closed release cleanup simulations
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Load reviewed source and run only simulated API cases
+        shell: python
+        run: |
+          import io
+          import json
+          import os
+          import re
+          import sys
+          import types
+          import unittest
+          import urllib.parse
+          import urllib.request
+
+          repo, commit = "bashue1984/PuertoBravo", os.environ.get("GITHUB_SHA", "")
+          if os.environ.get("GITHUB_REPOSITORY") != repo or os.environ.get("GITHUB_REF") != "refs/heads/work/release-cleanup-prep-20261212":
+              raise SystemExit("Only the isolated preparation branch may run these simulations")
+          if not re.fullmatch(r"[0-9a-f]{40}", commit):
+              raise SystemExit("Invalid reviewed source commit")
+
+          def read(path):
+              url = "https://raw.githubusercontent.com/" + repo + "/" + commit + "/" + path
+              with urllib.request.urlopen(url, timeout=45) as response:
+                  final = urllib.parse.urlsplit(response.url)
+                  if final.scheme != "https" or final.hostname != "raw.githubusercontent.com":
+                      raise ValueError("Unexpected public source redirect")
+                  raw = response.read(256 * 1024 + 1)
+              if len(raw) > 256 * 1024:
+                  raise ValueError("Source exceeded the simulation limit")
+              return raw.decode("utf-8")
+
+          source = read("herramientas/limpiar_releases_comunidad.py")
+          config = json.loads(read("herramientas/limpieza_releases_20261212.json"))
+          test_source = read("herramientas/probar_limpieza_releases.py")
+
+          def module_for(code):
+              module = types.ModuleType("cleanup_module")
+              exec(compile(code, "reviewed-cleanup.py", "exec"), module.__dict__)
+              module.REVIEWED_SCRIPT = code
+              module.REVIEWED_CONFIG = config
+              return module
+
+          module = module_for(source)
+          sys.modules["cleanup_module"] = module
+          tests = types.ModuleType("cleanup_simulation_tests")
+          sys.modules[tests.__name__] = tests
+          exec(compile(test_source, "cleanup-simulation-tests.py", "exec"), tests.__dict__)
+          result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromModule(tests))
+          if not result.wasSuccessful():
+              raise SystemExit(1)
+
+          mutations = [
+              ('require(actual == digest, "Live manifest differs from the reviewed audit")',
+               'require(True, "Live manifest differs from the reviewed audit")',
+               "TestCleanup.test_changed_feed_hash_blocks"),
+              ('require(method == "GET" or method == "DELETE" and path in self.delete_paths,',
+               'require(method in ("GET", "DELETE"),',
+               "TestCleanup.test_only_exact_allowlisted_delete_endpoints"),
+          ]
+          for old, broken, name in mutations:
+              if source.count(old) != 1:
+                  raise ValueError("Mutation anchor changed")
+              tests.C = module_for(source.replace(old, broken))
+              captured = io.StringIO()
+              result = unittest.TextTestRunner(stream=captured, verbosity=2).run(
+                  unittest.defaultTestLoader.loadTestsFromName(name, tests))
+              if result.wasSuccessful() or result.errors or not result.failures:
+                  print(captured.getvalue())
+                  raise ValueError("The simulated regression was not rejected by assertions")
+              print("Expected assertion failure confirmed:", name, "failures:", len(result.failures))
+          tests.C = module
+          print("Simulations and both mutation controls passed. No authenticated network request or real deletion was made.")

@@ -51,4 +51,5 @@ jobs:
           namespace = {"__name__": "reviewed_release_cleanup"}
           exec(compile(read(script_path).decode("utf-8"), script_path, "exec"), namespace)
           config = json.loads(read("herramientas/limpieza_releases_20261212.json"))
+          namespace["main"](config, apply=False)
           namespace["main"](config, apply=True)

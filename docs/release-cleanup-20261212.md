@@ -14,7 +14,8 @@ JSON from the verified release. They are deliberately unset: an accidental
 trigger fails before any DELETE. Candidate source, run, branch and workflow are
 also reviewable in that JSON if a final repair requires a different candidate.
 
-Review the complete JSON asset inventory and the script. Only then may the root
+Review the complete JSON asset inventory and the script. The operational workflow first performs a complete preview with no DELETE,
+then independently rechecks the same configuration before applying it. Only then may the root
 agent create the separate execution branch at the reviewed preparation commit.
 Do not merge this operational workflow into a default or development branch.
 Neither this document nor creating the preparation branch executes cleanup.
@@ -83,5 +84,8 @@ do not rerun or broaden the allowlist blindly.
 
 Preparation evidence: current live manifest dependencies were verified in
 [read-only audit 48969356778](https://github.com/bashue1984/PuertoBravo/actions/runs/48969356778).
-This cleanup script has been prepared and reviewed as source only; it has not
-been executed or tested by this preparation task.
+The separate read-only preparation-branch workflow runs stdlib unittest simulations
+with a fake GitHub API and simulated public JSON responses. Real authenticated
+network access is blocked in the tests. The actual cleanup branch remains absent.
+Simulation results must be checked before execution; this does not replace the
+real publisher, receipt, live-feed and inventory gates.
