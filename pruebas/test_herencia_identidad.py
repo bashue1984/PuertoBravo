@@ -413,3 +413,70 @@ def test_pareja_muerta_despues_de_abrir_menu_no_recibe_cuerpo_ni_reparto(robot, 
     assert not r.get("jugador") and p.j.salud == p.j.salud_max
     assert (p.j.dinero, p.j.banco) == (2777 - coste, 4888)
     assert J.estado(p)["piezas"] == joyas
+
+
+@pytest.mark.parametrize("tipo", ["familia", "pareja"])
+@pytest.mark.parametrize("ruta", ["menu", "automatica"])
+@pytest.mark.parametrize("cambio", ["carga", "cuerpo"])
+def test_callback_de_guardado_no_hereda_ni_hospitaliza_el_nuevo_controlado(robot, tipo, ruta, cambio):
+    from pruebas.test_herencia_personaje import hijo, elegir
+    p = preparar(robot, False)
+    p.cfg["muerte_permanente_relevo"] = "preguntar" if ruta == "menu" else "heredero"
+    if tipo == "familia":
+        f = hijo(p)
+        nombre_heredero = f["nombre"]
+    else:
+        ficha = p.dato_adulto("personas")[0]
+        p.j.pareja = ficha["id"]
+        f = C.social(p, ficha["id"])
+        nombre_heredero = ficha["nombre"]
+    p.j.salud, p.j.dinero, p.j.banco = 76., 2777, 4888
+    C.cuerpo(p)["edad_dias"] = 39 * C.ANIO
+    guardado = copy.deepcopy(p.a_dict())
+    esperado = []
+    def sustituir():
+        if esperado:
+            return
+        if cambio == "carga":
+            p.app.empezar_partida(copy.deepcopy(guardado))
+        else:
+            assert p.sis.espiritu.renacer_hospital()
+            p.transicion = False
+        q = robot.p
+        esperado.append((q, q.j, C.cuerpo(q)["id"], q.j.nombre, q.j.salud,
+                         q.j.dinero, q.j.banco, C.edad(q), q.j.stats.get("muertes", 0)))
+    p.eventos.escuchar("antes_guardar", sustituir)
+    p.j.salud = 0
+    p.morir()
+    if ruta == "menu":
+        elegir(robot, "Continuar como " + nombre_heredero)
+    assert len(esperado) == 1
+    q = robot.p
+    assert (q, q.j, C.cuerpo(q)["id"], q.j.nombre, q.j.salud,
+            q.j.dinero, q.j.banco, C.edad(q), q.j.stats.get("muertes", 0)) == esperado[0]
+    assert q.app.pila[-1] is q and not q.transicion
+    assert not f.get("jugador") and C.cuerpo(q)["id"] != f["cuerpo"]["id"]
+
+
+def test_callback_que_sustituye_registro_familiar_no_adopta_objeto_antiguo(robot):
+    from pruebas.test_herencia_personaje import hijo, elegir
+    p = preparar(robot, False)
+    p.cfg["muerte_permanente_relevo"] = "preguntar"
+    f = hijo(p)
+    nombre = p.j.nombre
+    p.j.dinero, p.j.banco = 2777, 4888
+    p.j.salud = 0
+    p.morir()
+    llamadas = []
+    def sustituir():
+        llamadas.append(True)
+        p.j.ciclo_vida = copy.deepcopy(p.j.ciclo_vida)
+    p.eventos.escuchar("antes_guardar", sustituir)
+    coste = min(p.j.dinero, p.precio("hospital_urgencias", 150))
+    elegir(robot, "Continuar como " + f["nombre"])
+    robot.saltar_dialogos()
+    actual = C.estado(p)["familia"][f["id"]]
+    assert llamadas and actual is not f and not actual.get("jugador") and not f.get("jugador")
+    assert robot.p is p and p.j.nombre == nombre and C.edad(p) == 18
+    assert C.cuerpo(p)["id"] != f["cuerpo"]["id"]
+    assert (p.j.dinero, p.j.banco) == (2777 - coste, 4888)
