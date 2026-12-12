@@ -193,11 +193,13 @@ class ApoyosMovilidad(Subsistema):
                 or self.estado(q).get("activo") or not N._libre(self.p, q)):
             return
         bolsillo = trucos_robo._bolsillo(self.p, q)
-        ofertas = [f for f in self.catalogo() if numero(f.get("precio")) <= numero(bolsillo.get("dinero"))]
+        salud = getattr(self.p.sis, "salud_social", None)
+        movilidad = salud.movilidad(q) if salud else 1.
+        ofertas = [f for f in self.catalogo() if numero(f.get("precio")) <= numero(bolsillo.get("dinero"))
+                   and movilidad <= numero(f.get("factor_npc_max"), 1.)]
         if not ofertas:
             return
-        salud = getattr(self.p.sis, "salud_social", None)
-        grave = bool(salud and salud.movilidad(q) < .6)
+        grave = movilidad < 1.
         f = (max(ofertas, key=lambda f: numero(f.get("alivio"))) if grave
              else min(ofertas, key=lambda f: numero(f.get("precio"))))
         l = next((l for l in self.p.mundo.lugares.values() if l.tipo in ("hospital", "farmacia")

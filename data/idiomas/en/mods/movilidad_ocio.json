@@ -98,6 +98,7 @@
     "Pide una ración de existencias reales. Espera en la dirección de entrega; el servicio avanza con el reloj del mundo.": "Order a serving from actual stock. Wait at the delivery address; the service progresses with the world clock.",
     "Viaja por la ruta disponible; el viaje consume una plaza del cupo diario.": "Travel along the available route; the journey uses one place from your daily allowance.",
     "Caja de la cafetería": "Cafeteria cash register",
-    "Recoge las ventas reales de comida. La gestión y la compra del edificio siguen en su menú habitual.": "Collect actual food sales. Building management and purchase remain in the normal menu."
+    "Recoge las ventas reales de comida. La gestión y la compra del edificio siguen en su menú habitual.": "Collect actual food sales. Building management and purchase remain in the normal menu.",
+    "Movilidad máxima para elegir esta ayuda": "Maximum mobility factor for choosing this aid"
   }
 }

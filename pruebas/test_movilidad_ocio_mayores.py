@@ -241,3 +241,50 @@ def test_npc_mayor_usa_ruta_nativa_con_plaza_publica_unica(robot):
     antes = q.x, q.y
     assert N.persona(p, q, .25)
     assert (q.x, q.y) != antes and p.sis.bienestar.estado()["saldo"] == pagado
+
+
+@pytest.mark.parametrize("dinero,esperado,precio", [(400, "silla_manual", 350), (3000, "silla_motor", 2500)])
+def test_npc_con_artritis_elige_silla_real_segun_su_dinero(robot, dinero, esperado, precio):
+    p, l = base(robot, realista=True)
+    q = _persona(p, lugar=l, dinero=dinero)
+    C.cuerpo(p, q)["edad_dias"] = 70 * C.ANIO
+    p.sis.salud_social.estado(q)["afecciones"] = {
+        "artritis": dict(dias=0, desde=p.dia, medicada=-1, severidad=60)}
+    s = p.sis.apoyos_movilidad
+    assert s.factor(q) == pytest.approx(.6)
+    s._npc(q)
+    assert s.actual(q)[0]["id"] == esperado and q.dinero == dinero - precio
+    assert s.factor(q) > .6
+
+
+def test_trucos_conservan_reservas_y_limpieza_al_usar_equipo(robot):
+    p, l = base(robot, edad=30)
+    p.cfg["permitir_trucos"] = True
+    _poner(p, "reservas_fisicas")
+    _poner(p, "sin_suciedad")
+    s = p.sis.apoyos_movilidad
+    assert s.comprar(l, "silla_manual")
+    p.aliento = 100
+    s._gastar(p.j, .25)
+    p.j.x += 1
+    s._gastar(p.j, .25)
+    assert p.aliento == 100
+    gimnasio = next(x for x in p.mundo.lugares.values() if x.tipo == "gimnasio")
+    _sitio(p, gimnasio.id)
+    p.j.suciedad = 0
+    assert p.sis.ocio_instalaciones.entrenar(gimnasio, "pesas")
+    assert p.j.suciedad == 0
+
+
+def test_cafeteria_anexa_no_crea_otra_compra_del_negocio(robot):
+    p, _ = base(robot, edad=30)
+    l = _sitio(p, "bar_puerto")
+    assert l.tipo == "negocio" and l.get("precio") > 0
+    c = p.sis.comercio_local
+    assert c.servicios(l) and all(s.get("anexo") for s in c.servicios(l))
+    assert p.ingreso_negocio(l) > 0
+    assert not c.oferta_negocio(l)["disponible"]
+    assert c.solicitud(l, "", "negocio", lambda: p.app.pila[-1] is p) is None
+    p.sis.ocio_instalaciones.cafeteria(l)
+    assert isinstance(p.app.pila[-1], Menu)
+    assert not any(getattr(o, "comercio_negocio", False) for o in p.app.pila[-1].opciones)

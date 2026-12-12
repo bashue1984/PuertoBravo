@@ -1,6 +1,6 @@
 """Instalaciones con entrenamiento efectivo, reloj nativo y recibos por actividad."""
 from . import cafeterias, ciclo_vida as C, espiritu_estado as E, familia_cuidados as F
-from . import encuentros, movilidad_personal, equipo_especial
+from . import encuentros, movilidad_personal, equipo_especial, trucos_supervivencia as TS
 from .i18n import tr
 from .menus import Menu, Opcion
 from .menus_comercio_local import MenuComercio, MenuNegocio
@@ -62,7 +62,8 @@ class OcioInstalaciones(Subsistema):
         if numero(p.vp().get("forma")) < 100:
             p.vp_ganar_forma(max(0, min(10, numero(a.get("forma"), 1))))
         p.j.animo = max(p.j.animo, min(100, p.j.animo + max(0, min(10, numero(a.get("animo"), 2)))))
-        p.j.suciedad = max(0, p.j.suciedad - 15) if a.get("piscina") else min(100, p.j.suciedad + 5)
+        if not TS.higiene(p):
+            p.j.suciedad = max(0, p.j.suciedad - 15) if a.get("piscina") else min(100, p.j.suciedad + 5)
         p.j.stats["sesiones_" + ident] = p.j.stats.get("sesiones_" + ident, 0) + 1
         p.son("menu_ok", cat="interfaz")
         return True

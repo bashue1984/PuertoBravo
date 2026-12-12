@@ -16,7 +16,8 @@ def aplicar(esquemas, secciones, tipos):
                 c("autonomia_minutos", "Autonomía en minutos de marcha", "decimal", minimo=1),
                 c("carga_minutos", "Minutos de recarga", "decimal", minimo=1, maximo=1440),
                 c("carga_precio", "Precio de recarga", "entero", minimo=0),
-                c("esfuerzo", "Esfuerzo por segundo", "decimal", minimo=0)])
+                c("esfuerzo", "Esfuerzo por segundo", "decimal", minimo=0),
+                c("factor_npc_max", "Movilidad máxima para elegir esta ayuda", "decimal", minimo=.05, maximo=1)])
     esquemas["cafeteria"] = dict(titulo=tr("Cafetería anexa"), resumen=lambda d: d.get("id", ""),
         campos=[c("id", "Identificador", req=True), c("tipos", "Tipos de local", "textos", req=True),
                 c("productos", "Productos", "textos", req=True),

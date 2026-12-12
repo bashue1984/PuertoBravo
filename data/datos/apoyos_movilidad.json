@@ -7,7 +7,8 @@
       "precio": 25,
       "alivio": 0.35,
       "velocidad": 1,
-      "existencias": 8
+      "existencias": 8,
+      "factor_npc_max": 1
     },
     {
       "id": "silla_manual",
@@ -17,7 +18,8 @@
       "alivio": 0.8,
       "velocidad": 0.9,
       "esfuerzo": 0.15,
-      "existencias": 4
+      "existencias": 4,
+      "factor_npc_max": 0.7
     },
     {
       "id": "silla_motor",
@@ -29,7 +31,8 @@
       "autonomia_minutos": 240,
       "carga_minutos": 120,
       "carga_precio": 2,
-      "existencias": 2
+      "existencias": 2,
+      "factor_npc_max": 0.6
     }
   ]
 }
