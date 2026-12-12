@@ -399,8 +399,10 @@ def test_relevo_nativo_mismo_jugador_invalida_el_contrato_y_la_solicitud(robot):
     assert p.j is jugador and p.j.stats["generacion"] == token.generacion + 1
     assert not p.sis.reparto_leche.cancelar(l, token)["ok"]
     p.sis.reparto_leche._jugador()
+    b = _libro(p)
     assert b["caja"] == caja + reserva and b["contrato"]["estado"] == "cancelado"
     p.sis.reparto_leche._jugador()
+    b = _libro(p)
     assert b["caja"] == caja + reserva and not p.j.stats.get("serv_leche")
 
 

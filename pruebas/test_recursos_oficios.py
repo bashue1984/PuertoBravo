@@ -110,7 +110,7 @@ def test_flota_robada_no_mueve_vehiculo_del_jugador_ni_regala_salario(robot, mon
     assert _libro(p)["stock"] == 60
 
 
-@pytest.mark.parametrize("campo,valor", [("carga", -1), ("reserva", 999999), ("ruta", [[float("nan"), 0]]), ("entregados", [[]])])
+@pytest.mark.parametrize("campo,valor", [("carga", -1), ("reserva", 999999), ("ruta", [[float("nan"), 0]]), ("entregados", [[]]), ("mapa", []), ("genero", []), ("nombre", {})])
 def test_estado_npc_invalido_no_produce_ingresos(robot, monkeypatch, campo, valor):
     p, l, s, r, _ = iniciar_npc(robot, monkeypatch)
     r[campo] = valor
@@ -252,15 +252,13 @@ def test_reparacion_revalida_materiales_tras_el_permiso(puesto):
     p.j.mochila.append(x)
     p.j.objetos["componentes_vehiculo"] = 8
     o = next(o for o in s.ofertas(l, "vender") if o["id"] == x["id"])
-    solicitud = token(p, l, s, o)
     n = [0]
-    permiso = solicitud.permiso
     def cambiar_materiales():
         n[0] += 1
-        if n[0] == 2:
+        if n[0] == 3:
             p.j.objetos["componentes_vehiculo"] = 0
-        return permiso()
-    solicitud.permiso = cambiar_materiales
+        return p.app.pila[-1] is p
+    solicitud = token(p, l, s, o, permiso=cambiar_materiales)
     dinero = p.j.dinero
     assert not s.reparar(l, solicitud)["ok"]
     assert x["condicion"] == 40 and p.j.dinero == dinero
@@ -287,3 +285,78 @@ def test_ajuste_infinito_no_crea_bateria_infinita(robot, monkeypatch):
     monkeypatch.setitem(AJ.n, "bateria_kwh", float("inf"))
     assert EV.capacidad(v) == 20
     assert math.isfinite(EV.bateria(v))
+
+def test_lecturas_de_envases_no_crean_cuentas_y_serie_invalida_no_paga(robot):
+    p, l = _base(robot)
+    s = p.sis.reparto_leche
+    b = s._libro()
+    antes = copy.deepcopy(b)
+    assert EL.disponibles(s, "piso_centro") == [] and b == antes
+    l, _ = _abrir(robot, p)
+    p.j.mochila.append({"id": EL.OBJETO, "serie_envase": []})
+    dinero = p.j.dinero
+    assert not s.devolver_envases(l, _solicitud(p, l))["ok"]
+    assert p.j.dinero == dinero
+
+def test_envases_no_pisan_mochila_cambiada_por_el_ultimo_permiso(robot):
+    p, _ = _base(robot)
+    p.j.dinero = 1000
+    p.j.mochila = []
+    _aceptar(robot, p)
+    _entregar_todo(robot, p)
+    p.pasar_horas(24)
+    s = p.sis.reparto_leche
+    EL.consumir(s)
+    l, _ = _abrir(robot, p, "piso_centro")
+    solicitud = _solicitud(p, l)
+    llamadas = [0]
+    permiso = solicitud.permiso
+    def cambiar():
+        llamadas[0] += 1
+        if llamadas[0] == 3:
+            p.j.mochila.append({"id": "reloj", "robado": False})
+        return permiso()
+    solicitud.permiso = cambiar
+    antes = copy.deepcopy(_libro(p))
+    assert not s.recoger_envases(l, solicitud)["ok"]
+    assert p.j.mochila == [{"id": "reloj", "robado": False}]
+    assert _libro(p) == antes
+
+def test_recarga_intercalada_no_gasta_credito_sin_anadir_energia(robot, monkeypatch):
+    p, l = _base(robot)
+    p.j.dinero = 1000
+    v = p.crear_vehiculo("flotador_leche", l.x, l.y, 0)
+    v.bateria = 6
+    pasar = p.pasar_horas
+    def carga_intercalada(horas):
+        pasar(horas)
+        v.bateria = 18
+    monkeypatch.setattr(p, "pasar_horas", carga_intercalada)
+    assert EV.cargar(p, v, l)
+    assert v.bateria == pytest.approx(20) and v.bateria_credito == pytest.approx(12)
+    assert p.j.dinero == 993 and not v.bateria_cargando
+
+
+def test_cargador_manual_no_cobra_tambien_a_la_caja_del_deposito(robot, monkeypatch):
+    p, l, s, r, _ = iniciar_npc(robot, monkeypatch)
+    for _ in range(100):
+        paso(p, 30)
+        if r["estado"] != "activo":
+            break
+    assert r["estado"] == "cobrado"
+    v = s._npc_vehiculo
+    p.j.x, p.j.y = l.x, l.y
+    caja = _libro(p)["caja"]
+    assert EV.cargar(p, v, l)
+    assert _libro(p)["caja"] == caja
+    assert v.bateria == pytest.approx(EV.capacidad(v))
+
+def test_flota_y_personal_no_desaparecen_al_alejarse_el_jugador(robot, monkeypatch):
+    p, l, s, r, _ = iniciar_npc(robot, monkeypatch)
+    v, q = s._npc_vehiculo, s._npc_persona
+    p.j.x, p.j.y = l.x + 500, l.y + 500
+    p._poblar()
+    assert v in p.vehiculos and q in p.personas
+    paso(p, 10)
+    assert s._npc_vehiculo is v and s._npc_persona is q
+    assert len([x for x in p.personas if x.tag == "reparto_leche"]) == 1

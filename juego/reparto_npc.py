@@ -20,7 +20,10 @@ def estado(s, crear=False):
     if r is None:
         r = b["reparto_npc"] = {"v": 1, "habilitado": True, "ultimo": -1, "ronda": None, "salarios": 0}
     if (not isinstance(r, dict) or r.get("v") != 1 or type(r.get("habilitado")) is not bool
-            or type(r.get("ultimo")) is not int or type(r.get("salarios")) is not int or r["salarios"] < 0):
+            or type(r.get("ultimo")) is not int or type(r.get("salarios")) is not int or r["salarios"] < 0
+            or any(not isinstance(r.get(k, 0), (int, float)) or isinstance(r.get(k, 0), bool)
+                   or not math.isfinite(r.get(k, 0)) or r.get(k, 0) < 0 for k in ("carga", "electricidad"))
+            or type(r.get("flota_perdida", False)) is not bool):
         return None
     vuelta = r.get("ronda")
     if vuelta is not None:
@@ -30,6 +33,7 @@ def estado(s, crear=False):
         if (not isinstance(vuelta, dict) or vuelta.get("estado") not in ("activo", "cobrado", "interrumpido")
                 or vuelta.get("clientes") != pedidos or vuelta.get("modelo") not in AJ.lista("modelos_electricos")
                 or not isinstance(vuelta.get("mapa"), str) or vuelta.get("mapa") not in s.p.mapas or not isinstance(vuelta.get("id"), str)
+                or not isinstance(vuelta.get("nombre"), str) or vuelta.get("genero") not in ("h", "m")
                 or not isinstance(vuelta.get("cuerpo"), dict) or vuelta["cuerpo"].get("id") != vuelta["id"]
                 or not isinstance(vuelta.get("bolsillo"), dict) or type(vuelta["bolsillo"].get("dinero")) is not int
                 or vuelta["bolsillo"]["dinero"] < 0 or type(vuelta.get("precio")) is not int or not 0 < vuelta["precio"] <= 1000000
@@ -88,7 +92,7 @@ def iniciar(s):
         "x": depot.x, "y": depot.y, "ruta": [], "destino": None,
         "clientes": pedidos, "entregados": [], "carga": n, "precio": precio,
         "reserva": cfg["salario"], "modelo": modelo, "bateria": bateria,
-        "cuerpo": C.nuevo_cuerpo(p, AJ("edad_repartidor"), ident),
+        "cuerpo": C.nuevo_cuerpo(p, max(18, AJ("edad_repartidor")), ident),
         "nombre": AJ.lista("nombres_reparto")[indice], "genero": AJ.lista("generos_reparto")[indice],
         "bolsillo": {"dinero": 0}, "salud": 100., "salud_vehiculo": p.modelos[modelo]["salud"]}
     b["stock"] -= n
@@ -154,6 +158,7 @@ def restaurar(s):
     N.cargar_persona(q, r.get("necesidades"))
     q.ciclo_vida, q.tr_bolsillo = copy.deepcopy(r["cuerpo"]), copy.deepcopy(r["bolsillo"])
     q.salud, q.salud_max = r["salud"], 100.
+    v.tag = "reparto_leche"
     v.ia, v.ocupado, v.bateria, v.salud = None, r["estado"] == "activo", r["bateria"], r["salud_vehiculo"]
     v.pasajeros = [q] if v.ocupado else []
     p.personas.append(q)
@@ -202,6 +207,9 @@ def llegada(s, r, lugar):
 
 
 def recargar(s, minutos):
+    v = getattr(s, "_npc_vehiculo", None)
+    if v is not None and getattr(v, "bateria_cargando", False):
+        return
     e = estado(s)
     r = e.get("ronda") if e else None
     if not r or r.get("estado") != "cobrado" or e.get("flota_perdida"):
@@ -286,3 +294,11 @@ def actualizar(s, minutos, dt):
             r["bateria"] = max(0., r["bateria"] - AJ("bateria_kwh") * avance / max(1., AJ("autonomia_m")))
     if v is not None:
         v.vel = 0. if not ronda(s) or r["bateria"] <= 0 else AJ("velocidad_reparto")
+        if v.vel > 0 and v.dist(*p.pos()) < 100:
+            p._motor(v, False)
+            if v.canal is not None:
+                v.canal.mover(v.x, v.y)
+                v.canal.tono(v.modelo["tono"])
+        elif v.canal is not None:
+            v.canal.parar()
+            v.canal = None

@@ -55,6 +55,7 @@ class Solicitud:
     secuencia: int
     dinero: object
     encima: list
+    mochila: list
     configuracion: dict
     cantidad: int
 
@@ -74,6 +75,10 @@ class RepartoLeche(Subsistema):
         eventos.escuchar("antes_guardar", self._guardar_npc)
         eventos.escuchar("antes_cambiar_mapa", self._salir_npc)
         eventos.escuchar("mapa_cargado", self._entrar_npc)
+        eventos.escuchar("espiritu_cambia", self._cambio_cuerpo)
+
+    def _cambio_cuerpo(self, antes, despues, motivo):
+        self.liquidar_ajenos()
 
     def _tiempo(self, minutos, dt):
         if not self._contabilizando:
@@ -264,7 +269,7 @@ class RepartoLeche(Subsistema):
         s = Solicitud(self.j, C.cuerpo(self.p)["id"], self.j.stats.get("generacion", 0),
                       self.p.mundo, l, self.p.app.pila[-1], permiso, self.j.reparto_leche.datos,
                       b, copy.deepcopy(b), self.p.precio_producto(d, self.p.producto(c["producto"])),
-                      int(c["salario"] * self.p.mult_trabajo("leche")), b["secuencia"], self.j.dinero, copy.deepcopy(self.j.encima),
+                      int(c["salario"] * self.p.mult_trabajo("leche")), b["secuencia"], self.j.dinero, copy.deepcopy(self.j.encima), copy.deepcopy(self.j.mochila),
                       copy.deepcopy(c), sum(x["cantidad"] for x in c["clientes"]))
         self._solicitudes[s] = False
         return s
@@ -277,6 +282,7 @@ class RepartoLeche(Subsistema):
                     and s.datos is self.j.reparto_leche.datos and self._libro() is s.libro
                     and s.configuracion == self.configuracion()
                     and s.copia == s.libro and s.dinero == self.j.dinero and s.encima == self.j.encima
+                    and s.mochila == self.j.mochila
                     and bool(self.p.app.pila) and self.p.app.pila[-1] is s.menu)
         return (igual() and bool(s.permiso()) and igual()
                 and self.aqui(l, jugador=s.jugador, cuerpo=s.cuerpo, mundo=s.mundo))

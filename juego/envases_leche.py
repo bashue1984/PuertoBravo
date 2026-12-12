@@ -95,7 +95,7 @@ def devolver(s, l, solicitud):
     for x in s.j.mochila:
         serie = x.get("serie_envase") if isinstance(x, dict) and x.get("id") == OBJETO else None
         r = e["series"].get(serie) if isinstance(serie, str) else None
-        if serie not in vistos and r is not None and r["estado"] == "mochila":
+        if r is not None and serie not in vistos and r["estado"] == "mochila":
             aceptados.append((x, serie))
             vistos.add(serie)
     total = sum(e["series"][serie]["importe"] for _, serie in aceptados)
