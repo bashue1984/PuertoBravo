@@ -343,3 +343,27 @@ def test_catalogos_idiomas_se_sustituyen_exactos_o_se_recuperan_con_sus_fuentes(
     assert {r: _archivos(programa / "data" / r) for r in privados} == privados
     A.limpiar()
     assert _archivos(copia / "data/idiomas") == anterior
+
+
+@pytest.mark.parametrize("fallar", [False, True])
+def test_instalador_y_recuperacion_nativos_conservan_player(monkeypatch, tmp_path, fallar):
+    programa, nueva = _paquete(monkeypatch, tmp_path)
+    personales = ("data/musica/menu/player/tema.ogg", "data/radio/Player/sub/notas.txt")
+    for rel in personales:
+        _poner(programa, rel, b"musica personal intocable")
+        _poner(nueva, rel, b"entrada que no debe instalarse")
+    bat, copia = _generar(programa, nueva)
+    kernel, handle = _bloquear(programa / "data/source/bloqueado.py", 5) if fallar else (None, None)
+    try:
+        registro, _ = _ejecutar(bat, programa)
+    finally:
+        if kernel is not None:
+            kernel.CloseHandle(handle)
+    assert ("TERMINADA mal" if fallar else "TERMINADA bien") in registro
+    if fallar:
+        assert "comunidad_restaurar codigo=0" in registro
+    for rel in personales:
+        assert (programa / rel).read_bytes() == b"musica personal intocable"
+        assert not (copia / rel).exists()
+    assert not A.obsoleto_borrable("data/musica/menu/player", str(programa))
+    assert not A.obsoleto_borrable("data/radio/PLAYER/sub/notas.txt", str(programa))

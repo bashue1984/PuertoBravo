@@ -15,6 +15,7 @@ from juego.partida import Partida
 
 
 class PartidaFamilia(mochila.Mochila):
+    animo_txt = Partida.animo_txt
     recoger = Partida.recoger
     recoger_botin = Calle.recoger_botin
 
@@ -205,7 +206,7 @@ def test_tutela_pasa_al_progenitor_superviviente_y_despues_a_la_tutora():
     assert s.datos["guardian_id"] == f["padre"]["id"]
     fallecer(s, "padre")
     assert s.datos["guardian_id"] == f["tutora"]["id"]
-    assert "Tutora de la familia" in F.resumen(s)
+    assert f["tutora"]["nombre"] in F.resumen(s)
     fallecer(s, "tutora")
     assert not s.datos["guardian_id"]
     assert s.datos["guardian"]

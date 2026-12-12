@@ -9,7 +9,7 @@ import subprocess
 import zipfile
 
 from herramientas import candidato_ci as C
-from juego import actualizador as A, componentes_comunidad as CC, edicion_comunidad as E
+from juego import actualizador as A, componentes_comunidad as CC, edicion_comunidad as E, musica_personal as MP
 
 CODE_PATHS = ("*.py", "*.bat", "*.cs", "requirements*.txt", ".github/workflows/pruebas.yml")
 PRIVATE = ("data/partidas", "data/config", "data/mis_opciones", "data/actualizacion",
@@ -66,7 +66,7 @@ def members(archive):
 def private(name):
     low = name.casefold()
     parts = low.split("/")
-    return (any(p in FORBIDDEN_NAMES or p.startswith("partidas_pruebas") for p in parts)
+    return (MP.es_personal(name) or any(p in FORBIDDEN_NAMES or p.startswith("partidas_pruebas") for p in parts)
             or any(low == p or low.startswith(p + "/") for p in PRIVATE)
             or any(p == ".env" or p.startswith(".env.") for p in parts)
             or PurePosixPath(low).suffix in {".key", ".pem", ".log", ".bak", ".tmp"})

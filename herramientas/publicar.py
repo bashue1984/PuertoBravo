@@ -32,7 +32,7 @@ import zipfile
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
 
-from juego import VERSION, actualizador as A, ed25519          # noqa: E402
+from juego import VERSION, actualizador as A, ed25519, musica_personal as MP  # noqa: E402
 
 CLAVES = os.path.join(RAIZ, "herramientas", "claves")
 PRIVADA = os.path.join(CLAVES, "firma_ed25519.key")
@@ -143,10 +143,12 @@ def recortar_novedades(lineas, tope=NOVEDADES_MAX, cola=COLAS["es"]):
 def comprimir(carpeta, destino):
     with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for base, dirs, archivos in os.walk(carpeta):
-            dirs.sort()
+            dirs[:] = sorted(d for d in dirs if not MP.es_personal(os.path.relpath(os.path.join(base, d), carpeta)))
             for f in sorted(archivos):
                 ruta = os.path.join(base, f)
                 rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+                if MP.es_personal(rel):
+                    continue
                 sin_comprimir = f.lower().endswith((".mp3", ".ogg", ".zip", ".png", ".jpg"))
                 z.write(ruta, rel, zipfile.ZIP_STORED if sin_comprimir else zipfile.ZIP_DEFLATED)
 

@@ -14,7 +14,7 @@ import zipfile
 from . import rutas
 from . import actualizador as A
 from . import componentes as C
-from . import edicion_comunidad as E, musica_componentes as MC
+from . import edicion_comunidad as E, musica_componentes as MC, musica_personal as MP
 from . import componentes_comunidad as CC
 
 ARG = "--componentes-preparados"
@@ -265,6 +265,8 @@ def _archivos(d, carpeta):
                 vistos.add(rel.casefold())
             for rel in [m.filename for m in miembros if not m.is_dir()] + list(c.borra):
                 _rel(rel)
+                if MP.es_personal(rel):
+                    raise ValueError("El componente intenta tocar música personal")
                 if E.activa():
                     CC.ruta_permitida(rel, c.tipo)
                 if not any(rel.startswith(prefijo) for prefijo in C.TIPOS[c.tipo]):

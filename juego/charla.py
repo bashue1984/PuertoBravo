@@ -14,6 +14,7 @@ import math
 import random
 
 from . import gente as G
+from . import familia_origen
 from . import mundo as M
 
 # Los nombres, los apellidos, los oficios y los caracteres de la gente salen de los datos (data/datos/gente.json): los lleva gente.py.
@@ -254,7 +255,7 @@ class Charla:
             if f["confianza"] < 30:
                 return tr('{nombre}: Bueno, ya nos iremos viendo. Aún no te conozco tanto.').format(nombre=(nombre))
             j.conocidos.append({"nombre": nombre, "genero": f["genero"], "edad": f["edad"], "oficio": f["oficio"], "caracter": f["caracter"], "mapa": self.mundo.id, "dia": self.dia, "ultimo": 0})
-            del j.conocidos[:-30]
+            familia_origen.recortar(j.conocidos)
             self.son("pareja", cat="interfaz", vol=0.5)
             self.cambiar_animo(4)
             return tr('{nombre}: Venga, apunta mi número. Ya tienes a {nombre} entre tus conocidos, en el móvil.').format(nombre=(nombre))
@@ -314,6 +315,8 @@ class Charla:
 
     def llamar_conocido(self, k):
         """Un conocido te cuenta algo útil, una vez al día."""
+        if k.get("familia_id"):
+            return familia_origen.llamar(self, k)
         if k.get("ultimo") == self.dia:
             return tr('{nombre} ya te ha contado hoy todo lo que sabía.').format(nombre=(k['nombre']))
         k["ultimo"] = self.dia

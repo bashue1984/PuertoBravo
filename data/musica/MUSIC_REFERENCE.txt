@@ -3,6 +3,7 @@ PuertoBravo cheats - ambient music reference
 Place direct audio files in these exact subfolders of data/musica:
 menu, exploracion, noche, mar, tension.
 Files in the root or deeper arbitrary folders are not part of these playlists.
+The player override folder described below is the one exception.
 
 Accepted filename extensions: .wav, .ogg, .flac, .mp3 (case-insensitive).
 The installed SoundFile decoder must support the actual encoding inside the file.
@@ -23,3 +24,16 @@ Options > Updates > Music updates defaults to preserving the entire folder.
 Only signed music from the PuertoBravo cheats channel can update this folder.
 Update keeps local edits; Replace backs up previously managed files before changing
 them. Unknown private additions are retained. See docs/music-updates.md.
+
+Private replacements: inside any situation folder, create a player subfolder.
+For example, data/musica/exploracion/player/exploracion_1.mp3 overrides only
+data/musica/exploracion/exploracion_1.mp3. Keep the same filename AND extension.
+Every other original track remains in its playlist. The replacement is not added
+as a second track. Unmatched player filenames are not extra playlist entries.
+To restore a track, remove your replacement yourself and restart the game.
+Do not delete the original: it supplies the playlist entry and remains updatable.
+
+All player directories below data/musica or data/radio, including their contents,
+are private. Core updates, components, Replace, restart recovery and rollback do
+not overwrite or remove them. The existing update choice still governs originals
+outside player. These folders are excluded from release packaging.

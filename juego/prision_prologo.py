@@ -68,6 +68,7 @@ def ingresar(s):
     d = datos(p)
     d.pop("avance", None)
     d.update(fase="prision", prision_desde=p.dia, prision_rapida=False)
+    F.actualizar(s)
     p.intro_pendiente = False
     p._prision_ingresando = True
     try:

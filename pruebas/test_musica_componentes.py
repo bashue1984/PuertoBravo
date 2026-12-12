@@ -254,3 +254,154 @@ def test_restart_failure_restores_music_and_receipts(edition, monkeypatch):
     assert not (edition / 'data/voces/fixture/voice.wav').exists()
     assert music.id not in C.instalados(comprobar=False)
     assert voice.id not in C.instalados(comprobar=False)
+
+
+@pytest.mark.parametrize("tipo", M.TIPOS)
+@pytest.mark.parametrize("mode", M.MODOS)
+@pytest.mark.parametrize("reinicio", [False, True])
+def test_player_siempre_privado_aunque_recibo_anterior_lo_declare_gestionado(edition, tipo, mode, reinicio):
+    policy(edition, **{tipo: mode})
+    rel = "data/" + tipo + "/original.mp3"
+    privado = "data/" + tipo + "/sub/Player/original.mp3"
+    write(edition, rel, b"serie anterior")
+    write(edition, privado, b"personal")
+    write(edition, "data/" + CC.BASE, json.dumps({"archivos": {
+        rel: {"sha256": hashlib.sha256(b"serie anterior").hexdigest()},
+        privado: {"sha256": hashlib.sha256(b"personal").hexdigest()},
+    }}))
+    c, data = package(tipo, [(rel, b"serie nueva")])
+    if reinicio:
+        plan = R.preparar([c], abrir=lambda *a, **k: io.BytesIO(data))
+        assert (plan is None) == (mode == "conservar")
+        if plan:
+            assert R.aplicar(plan, esperar=lambda *a: True)
+    else:
+        install(c, data)
+    assert (edition / privado).read_bytes() == b"personal"
+    assert (edition / rel).read_bytes() == (b"serie anterior" if mode == "conservar" else b"serie nueva")
+
+
+@pytest.mark.parametrize("rel", [
+    "data/radio/player/private.mp3", "data/radio/sub/PLAYER/private.txt",
+    "data/musica/menu/Player/private.flac", "data/musica/player/sub/private.txt",
+])
+@pytest.mark.parametrize("deletion", [False, True])
+@pytest.mark.parametrize("reinicio", [False, True])
+@pytest.mark.parametrize("comunitaria", [False, True])
+def test_player_entrante_o_borrado_rechazado_antes_de_tocar_la_instalacion(edition, monkeypatch, rel, deletion, reinicio, comunitaria):
+    monkeypatch.setattr(E, "activa", lambda: comunitaria)
+    policy(edition, musica="reemplazar", radio="reemplazar")
+    tipo = rel.split("/")[1]
+    original = "data/" + tipo + "/serie.mp3"
+    write(edition, original, b"serie anterior")
+    write(edition, rel, b"personal")
+    c, data = package(tipo, [(original, b"serie nueva")] if deletion else [(original, b"serie nueva"), (rel, b"entrante")],
+                      delete=[rel] if deletion else [], origin="comunidad" if comunitaria else "autor")
+    with pytest.raises((A.ErrorFirma, ValueError), match="rutas no permitidas|datos personales|música personal"):
+        if reinicio:
+            R.preparar([c], abrir=lambda *a, **k: io.BytesIO(data))
+        else:
+            install(c, data)
+    assert (edition / original).read_bytes() == b"serie anterior"
+    assert (edition / rel).read_bytes() == b"personal"
+    assert c.id not in C.instalados(comprobar=False)
+
+
+def test_reversion_de_lote_no_devuelve_una_copia_vieja_de_player(edition, monkeypatch):
+    policy(edition, radio="reemplazar")
+    rel, privado = "data/radio/bravo.mp3", "data/radio/player/bravo.mp3"
+    write(edition, rel, b"serie anterior")
+    write(edition, privado, b"personal anterior")
+    write(edition, "data/" + CC.BASE, json.dumps({"archivos": {
+        rel: {"sha256": hashlib.sha256(b"serie anterior").hexdigest()}}}))
+    music, data = package("radio", [(rel, b"serie nueva")])
+    voice, vd = package("voces", [("data/voces/fixture/voice.wav", b"voz")])
+    plan = R.preparar([music, voice], abrir=lambda url, *a, **k: io.BytesIO(vd if voice.archivo in url else data))
+    copiar = R._reemplazar
+
+    def fallo(src, dst, esperado):
+        if R._normal(src).is_relative_to(Path(plan).parent / "trabajo") and R._normal(dst) == edition / "data/voces/fixture/voice.wav":
+            write(edition, privado, b"edicion personal mas reciente")
+            raise OSError("fallo deliberado despues de actualizar musica")
+        return copiar(src, dst, esperado)
+
+    monkeypatch.setattr(R, "_reemplazar", fallo)
+    assert not R.aplicar(plan, esperar=lambda *a: True)
+    assert (edition / rel).read_bytes() == b"serie anterior"
+    assert (edition / privado).read_bytes() == b"edicion personal mas reciente"
+    assert music.id not in C.instalados(comprobar=False)
+
+
+@pytest.mark.parametrize("comunitaria", [False, True])
+@pytest.mark.parametrize("reinicio", [False, True])
+@pytest.mark.parametrize("carpeta", ["data/musica/exploracion", "data/radio/sub"])
+def test_sustituir_carpeta_padre_por_archivo_no_mueve_player(edition, monkeypatch, comunitaria, reinicio, carpeta):
+    monkeypatch.setattr(E, "activa", lambda: comunitaria)
+    policy(edition, musica="reemplazar", radio="reemplazar")
+    tipo = carpeta.split("/")[1]
+    original, privado = "data/" + tipo + "/serie.mp3", carpeta + "/Player/sub/privado.txt"
+    write(edition, original, b"serie anterior")
+    write(edition, privado, b"personal intacto")
+    c, data = package(tipo, [(original, b"serie nueva"), (carpeta, b"no es una carpeta")],
+                      origin="comunidad" if comunitaria else "autor")
+    if reinicio:
+        plan = R.preparar([c], abrir=lambda *a, **k: io.BytesIO(data))
+        assert not R.aplicar(plan, esperar=lambda *a: True)
+    else:
+        with pytest.raises(A.ErrorFirma, match="rutas no permitidas"):
+            install(c, data)
+    assert (edition / privado).read_bytes() == b"personal intacto"
+    assert (edition / original).read_bytes() == b"serie anterior"
+    assert not (edition / (carpeta + ".anterior")).exists()
+    assert c.id not in C.instalados(comprobar=False)
+
+
+@pytest.mark.parametrize("comunitaria", [False, True])
+@pytest.mark.parametrize("reinicio", [False, True])
+@pytest.mark.parametrize("carpeta", ["data/musica/exploracion", "data/radio/sub", "data/radio/"])
+def test_borra_solo_archivos_nunca_purga_carpeta_padre_de_player(edition, monkeypatch, comunitaria, reinicio, carpeta):
+    monkeypatch.setattr(E, "activa", lambda: comunitaria)
+    policy(edition, musica="reemplazar", radio="reemplazar")
+    tipo = carpeta.split("/")[1]
+    original = "data/" + tipo + "/serie.mp3"
+    privado = carpeta.rstrip("/") + "/PlAyEr/privado.txt"
+    write(edition, original, b"serie anterior")
+    write(edition, privado, b"personal intacto")
+    write(edition, "data/" + CC.BASE, json.dumps({"archivos": {
+        original: {"sha256": hashlib.sha256(b"serie anterior").hexdigest()}}}))
+    c, data = package(tipo, [(original, b"serie nueva")], delete=[carpeta],
+                      origin="comunidad" if comunitaria else "autor")
+    if reinicio:
+        if carpeta.endswith("/"):
+            with pytest.raises(ValueError, match="Ruta de componente no válida"):
+                R.preparar([c], abrir=lambda *a, **k: io.BytesIO(data))
+        else:
+            plan = R.preparar([c], abrir=lambda *a, **k: io.BytesIO(data))
+            assert not R.aplicar(plan, esperar=lambda *a: True)
+    else:
+        install(c, data)
+    assert (edition / privado).read_bytes() == b"personal intacto"
+    assert (edition / original).read_bytes() == (b"serie anterior" if reinicio else b"serie nueva")
+    assert (c.id in C.instalados(comprobar=False)) == (not reinicio)
+
+
+def test_player_creado_despues_de_preparar_no_se_mueve_al_confirmar(edition, monkeypatch):
+    monkeypatch.setattr(E, "activa", lambda: False)
+    original, carpeta = "data/radio/serie.mp3", "data/radio/sub"
+    privado = carpeta + "/Player/privado.txt"
+    write(edition, original, b"serie anterior")
+    c, data = package("radio", [(original, b"serie nueva"), (carpeta, b"archivo entrante")], origin="autor")
+    poner = C._poner_todo_o_nada
+
+    def crear_durante_preparacion(nuevos):
+        write(edition, privado, b"personal recien creado")
+        return poner(nuevos)
+
+    monkeypatch.setattr(C, "_poner_todo_o_nada", crear_durante_preparacion)
+    with pytest.raises(A.ErrorActualizacion):
+        install(c, data)
+    assert (edition / privado).read_bytes() == b"personal recien creado"
+    assert (edition / original).read_bytes() == b"serie anterior"
+    assert not (edition / (carpeta + ".anterior")).exists()
+    assert not (edition / (original + ".anterior")).exists()
+    assert c.id not in C.instalados(comprobar=False)

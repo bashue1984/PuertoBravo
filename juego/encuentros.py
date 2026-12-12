@@ -21,6 +21,7 @@ Los números, las frases, los horarios de los locales y las escenas de cada plan
 secciones encuentros y horarios_locales; adultos.json, las actividades).
 """
 from .i18n import tr
+from . import familia_origen
 from . import presente_pausa
 import math
 import random
@@ -1098,6 +1099,8 @@ def ayuda_plan(p, act):
 
 
 def menu_quedar_conocido(p, c):
+    if c.get("familia_id"):
+        return familia_origen.localizar(p, c)
     app = p.app
     tipos = ("bar", "taberna", "comida", "pizzeria")
     mapa = c.get("mapa") or p.mundo.id
