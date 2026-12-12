@@ -197,7 +197,8 @@ def _contexto_alivio(p, q=None):
         objetivo = origen
     elif isinstance(q, dict):
         solicitado = C.cuerpo(p, q)
-        objetivo = next((c for _, c, _ in C._registros(p) if c is solicitado), None)
+        objetivo = next((c for _, c, r in C._registros(p) if c is solicitado
+                         and not (r and (r.get("muerto") or r.get("desaparecido") or r.get("pendiente")))), None)
         if objetivo is None or objetivo is origen:
             return None
     else:

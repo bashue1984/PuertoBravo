@@ -141,8 +141,12 @@ def test_el_estres_sube_baja_y_la_opcion(robot):
     p.son("esposas", cat="interfaz")
     assert p.mv()["estres"] > suave
     p._mv_t_suc = {}
+    antes = p.mv()["estres"]
     p.son("tomar_copa", cat="interfaz")
-    assert p.mv()["estres"] < 2 * suave + 1
+    assert p.mv()["estres"] == antes
+    from juego import estres_personas as EP
+    EP.aliviar_actividad(p, EP.preparar_alivio(p))
+    assert p.mv()["estres"] == max(0, antes - MN.AJE("terapia_alivio"))
     p.cfg["estres"] = "no"
     p.mv()["estres"] = 0.0
     p._mv_t_suc = {}

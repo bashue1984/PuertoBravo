@@ -102,7 +102,9 @@ def test_recibo_rechaza_contextos_obsoletos(robot, cambio):
         p.cargar_dict(json.loads(json.dumps(p.a_dict())))
         p.mv()["estres"] = 80
     elif cambio == "otra_partida":
-        nuevo = robot.nueva_partida()
+        p.app.empezar_partida(json.loads(json.dumps(p.a_dict())))
+        nuevo = p.app.partida
+        assert nuevo is not p
         nuevo.mv()["estres"] = 80
     elif cambio == "npc_muerto":
         q.muerto = True
@@ -283,3 +285,40 @@ def test_continuo_rechaza_tierra_vehiculo_y_cambio_de_cuerpo(robot, monkeypatch)
     monkeypatch.setattr(p, "ritmo_reloj", cambiar)
     assert EP.aliviar_continuo(p, 60) == 0
     assert "alivio_actividad" not in viejo and "alivio_actividad" not in C.cuerpo(p)
+
+
+def test_fumador_npc_autonomo_paga_una_vez_por_dia_y_no_cura_enfermedad(robot):
+    p = base(robot)
+    p.cfg["vida_realista"] = True
+    q = npc(p)
+    from juego import trucos_robo
+    bolsillo = trucos_robo._bolsillo(p, q)
+    bolsillo["dinero"] = q.dinero = 100
+    C.cuerpo(p, q)["edad_dias"] = 40 * C.ANIO
+    s = p.sis.salud_social.estado(q)
+    s["fuma"] = True
+    assert p.sis.salud_social.enfermar("asma", q)
+    p.dia += 1
+    EP.estado(p, q)["estres"] = 80
+    p.sis.salud_social._al_dia(p.dia)
+    assert s["tabaco"] == 1
+    assert bolsillo["dinero"] == 100 - SS.AJ.entero("tabaco_precio")
+    assert EP.estado(p, q)["estres"] == 80 - MN.AJE("terapia_alivio")
+    assert "asma" in s["afecciones"] and s["afecciones"]["asma"]["dias"] > 0
+    p.sis.salud_social._al_dia(p.dia)
+    assert s["tabaco"] == 1 and bolsillo["dinero"] == 100 - SS.AJ.entero("tabaco_precio")
+
+
+def test_registro_muerto_no_se_alivia_con_cuerpo_desfasado(robot):
+    p = base(robot)
+    q = npc(p)
+    c = C.cuerpo(p, q)
+    r = {"id": "prueba", "nombre": q.nombre, "cuerpo": c}
+    C.estado(p)["familia"]["prueba"] = r
+    EP.estado(p, q)["estres"] = 80
+    recibo = EP.preparar_alivio(p, r)
+    assert recibo is not None
+    r["muerto"] = True
+    assert EP.preparar_alivio(p, r) is None
+    assert EP.aliviar_actividad(p, recibo) == 0
+    assert c["estres_social"]["estres"] == 80
