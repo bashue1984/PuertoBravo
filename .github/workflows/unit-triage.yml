@@ -25,10 +25,19 @@ jobs:
                   print("ARCHIVO", str(path), path.stat().st_size)
           path = next(Path("evidencia").rglob("unit.log"))
           lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-          print("RESUMEN_DE_FALLOS")
-          for line in lines:
-              if any(word in line for word in ("FAILED ", "ERROR ", "Resultado:", "omitidas", "SKIPPED ", "fallidas")):
-                  print(line[:1000])
-          print("ULTIMAS_LINEAS")
-          for line in lines[-230:]:
-              print(line[:500])
+          print("MATRIZ_DE_FALLOS")
+          import re
+          bloques = re.split(r"(?m)^Fallo \\d+ de \\d+: ", "\n".join(lines))
+          vistos = set()
+          for bloque in bloques[1:]:
+              filas = bloque.splitlines()
+              print("FALLO", filas[0][:500])
+              archivo = filas[0].split("::")[0]
+              if archivo not in vistos:
+                  vistos.add(archivo)
+                  print("PRIMER_RASTRO", archivo)
+                  for fila in filas[1:36]:
+                      print(fila[:600])
+          print("RESUMEN_FINAL")
+          for line in lines[-12:]:
+              print(line[:2000])
