@@ -1,5 +1,5 @@
 """Identidades de los mostradores con existencias y caja reales."""
-from . import cafeterias, areas_servicio
+from . import cafeterias, areas_catalogo
 
 
 def registros(p):
@@ -9,7 +9,7 @@ def registros(p):
 
 def gestionado(p, l):
     """No sustituye las cuentas ni los mostradores de otros negocios."""
-    return l is not None and (areas_servicio.area(p, l) is not None
+    return l is not None and (areas_catalogo.area(p, l) is not None
                               or any(not s.get("anexo") and l.id in (s.get("lugar"), s.get("negocio")) for s in registros(p)))
 
 
@@ -24,7 +24,7 @@ def servicios(p, l):
 def negocio(p, l):
     if l is None:
         return None
-    comun = areas_servicio.negocio(p, l)
+    comun = areas_catalogo.negocio(p, l)
     if comun is not None:
         return comun
     ids = {s.get("negocio") for s in registros(p) if l.id in (s.get("lugar"), s.get("negocio"))}

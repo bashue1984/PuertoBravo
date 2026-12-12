@@ -212,8 +212,10 @@ def test_menus_nativos_anuncian_minimo_y_no_recortan_xp_superior(robot):
 @pytest.mark.parametrize("heredero", [False, True])
 def test_sucesion_archiva_minimos_sin_adjudicarlos_a_otra_persona(robot, heredero):
     p = preparar(robot)
+    p.cfg["muerte_permanente"] = False
     p.j.animo = 155
     anterior = C.cuerpo(p)["id"]
+    minimos = copy.deepcopy(C.cuerpo(p)[P.CLAVE])
     if heredero:
         sucesor = hijo(p)
     else:
@@ -222,11 +224,20 @@ def test_sucesion_archiva_minimos_sin_adjudicarlos_a_otra_persona(robot, hereder
     p.j.salud = 0
     assert H.muerte_natural(p)
     if heredero:
-        elegir(robot, "Continuar con " + sucesor["nombre"])
+        elegir(robot, "Continuar como " + sucesor["nombre"])
+    robot.saltar_dialogos()
     q = robot.p
-    assert q is not p and C.cuerpo(q)["id"] != anterior
+    assert q is p and C.cuerpo(q)["id"] != anterior
     assert P.CLAVE not in C.cuerpo(q)
-    assert q.j.animo != 155
+    assert q.j.comunidad.alma["vidas"][anterior]["cuerpo"][P.CLAVE] == minimos
+    if heredero:
+        assert C.cuerpo(q)["id"] == sucesor["cuerpo"]["id"] and q.j.animo != 155
+    else:
+        assert C.edad(q) == 18
+    q.j.animo = 21
+    q.truco_alternar(P.TRUCO)
+    q.j.animo = 10
+    assert q.j.animo == 10
 
 
 def test_registro_futuro_o_ajeno_no_se_sobrescribe(robot):
