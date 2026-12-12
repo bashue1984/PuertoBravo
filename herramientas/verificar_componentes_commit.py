@@ -42,6 +42,15 @@ def main():
         comprobado = B.seed_model(zip_ruta, modelo, B.SEED_SIZE, B.SEED_SHA256)
         assert comprobado["sha256"] == esperado, (comprobado, esperado)
         print("MODELO_PUBLICADO_186_COMPATIBLE", json.dumps(comprobado), flush=True)
+        copia = carpeta / "checkout"
+        copia.mkdir()
+        nombres = b"".join(p.encode("utf-8") + b"\x00" for p in rutas)
+        subprocess.run(["git", "checkout-index", "--prefix=" + copia.as_posix() + "/", "--stdin", "-z"],
+                       input=nombres, check=True, cwd=RAIZ)
+        for rel in rutas:
+            with (copia / rel).open("rb") as f:
+                assert hashlib.file_digest(f, "sha256").hexdigest() == fuentes[rel], "Checkout no reproducible: " + rel
+        print("FUENTES_CHECKOUT_VERIFICADAS", len(rutas), flush=True)
     assert not diferencias, "El commit no conserva todos los bytes publicados"
 
 

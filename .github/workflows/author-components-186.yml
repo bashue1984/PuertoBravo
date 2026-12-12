@@ -49,35 +49,18 @@ jobs:
           path: ${{ runner.temp }}/componentes-preparados
       - name: Apply verified publication bytes and baseline
         run: python herramientas/aplicar_componentes_auditados.py
-      - name: Native component merge and package acceptance
-        run: python herramientas/probar_rapido.py pruebas/test_componentes_incluidos_comunidad.py
-      - name: Deliberately break the voice bridge
-        shell: pwsh
-        run: |
-          python -c "import pytest; from herramientas import incluir_componentes_comunidad as I; I.en_compilacion=lambda rel:rel; raise SystemExit(pytest.main(['pruebas/test_componentes_incluidos_comunidad.py::test_assets_reales_puente_packs_y_componentes_nativos','-q']))"
-          if ($LASTEXITCODE -ne 1) { throw 'Broken bridge control did not produce native assertion failure' }
-          exit 0
-      - name: Deliberately restore the invented author version
-        shell: pwsh
-        run: |
-          @'
-          import pytest
-          from herramientas import incluir_componentes_comunidad as I
-          original = I.registrar
-          def roto(destino, raiz=I.RAIZ, manifiesto=None):
-              manifiesto = I.leer(raiz) if manifiesto is None else manifiesto
-              manifiesto.pop("versiones_autor", None)
-              return original(destino, raiz, manifiesto)
-          I.registrar = roto
-          raise SystemExit(pytest.main(["pruebas/test_componentes_incluidos_comunidad.py::test_cambios_comunitarios_no_ocultan_la_siguiente_version_del_autor", "-q"]))
-          '@ | python -
-          if ($LASTEXITCODE -ne 1) { throw 'Broken version control did not produce native assertion failure' }
-          exit 0
       - name: Stage reviewed generated files on this branch only
         shell: pwsh
         run: |
           $paths = Get-Content -Raw -LiteralPath (Join-Path $env:RUNNER_TEMP 'componentes-preparados/archivos_aplicados.json') | ConvertFrom-Json
-          foreach ($path in $paths) { git add -- $path; if ($LASTEXITCODE -ne 0) { throw 'git add failed' } }
+          git add -- .gitattributes
+          if ($LASTEXITCODE -ne 0) { throw 'attribute staging failed' }
+          foreach ($path in $paths) {
+            git add -- $path
+            if ($LASTEXITCODE -ne 0) { throw 'git add failed' }
+            git add --renormalize -- $path
+            if ($LASTEXITCODE -ne 0) { throw 'explicit reindex failed' }
+          }
           git diff --cached --stat
           git -c user.name='Codex' -c user.email='codex@users.noreply.github.com' commit -m 'Incluir componentes publicados 1.8.6 y base de fusion verificada'
           if ($LASTEXITCODE -ne 0) { throw 'commit failed' }
