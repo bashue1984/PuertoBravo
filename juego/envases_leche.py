@@ -76,6 +76,8 @@ def recoger(s, l, solicitud):
 
     def cambiar(b):
         e = estado(b)
+        if s.p.moc_libre() < n * peso:
+            raise ValueError("capacidad cambiada durante la recogida")
         for serie in series:
             r = e["series"][serie]
             r["estado"] = "mochila"
@@ -92,7 +94,7 @@ def devolver(s, l, solicitud):
     aceptados, vistos = [], set()
     for x in s.j.mochila:
         serie = x.get("serie_envase") if isinstance(x, dict) and x.get("id") == OBJETO else None
-        r = e["series"].get(serie)
+        r = e["series"].get(serie) if isinstance(serie, str) else None
         if serie not in vistos and r is not None and r["estado"] == "mochila":
             aceptados.append((x, serie))
             vistos.add(serie)

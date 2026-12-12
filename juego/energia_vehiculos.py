@@ -73,7 +73,9 @@ def cargar(p, v, l):
     antes = p.dia * 1440 + p.reloj
     p.pasar_horas(horas)
     pasado = max(0., (p.dia * 1440 + p.reloj - antes) / 60)
-    if v.muerto:
+    if (v.muerto or getattr(p.app, "partida", None) is not p or v not in p.vehiculos
+            or l.mapa != p.mundo.id or v.ocupado or v is p.j.veh
+            or math.dist((v.x, v.y), (l.x, l.y)) > AJ("radio_carga")):
         return True
     energia = min(falta, v.bateria_credito, pasado * max(.1, AJ("carga_kw")))
     v.bateria = min(capacidad(v), bateria(v) + energia)

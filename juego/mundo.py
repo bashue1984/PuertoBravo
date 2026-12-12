@@ -817,6 +817,15 @@ def cargar_datos(con_mods=True, traducir=True):
             if ex.get("solo_sin_conexion"):                      # una historia que no se juega en un servidor (La urna, 1.8.3):
                 apuntar_sin_conexion(d, ex)                      # fuera de la huella y de lo que se manda al servidor
                 apuntar_capacidades(d, ex, ex.get("capacidades"))     # salvo en uno que tenga sus capacidades (contenido en línea)
+    # Las existencias nativas referencian estos recursos incluso sin mods activos.
+    try:
+        recursos = _leer_json(os.path.join(rutas.DATOS, "oficios_recursos.json"))
+    except (OSError, ValueError):
+        recursos = {}
+    for clave in ("vehiculos", "objetos_valor"):
+        filas = recursos.get(clave, [])
+        if isinstance(filas, list):
+            d[clave].extend(x for x in filas if isinstance(x, dict))
     pendientes = []                                              # lugares de los mods, que se colocan cuando ya están todas las localidades
     for c in d["mapas"]:
         if isinstance(c, dict) and "bloques" in c:

@@ -349,6 +349,8 @@ class Trapero(Subsistema):
     def reparar(self, l, s):
         if not self._contexto(l, s) or self._firma(s) != self._solicitudes.get(s):
             return resultado("contexto")
+        if self.datos is not s.datos or self.j.mochila is not s.bolsa or self.j.objetos is not s.objetos:
+            return resultado("contexto")
         o = self._oferta_actual(l, s.oferta)
         coste = self.reparacion(l, o) if o else None
         f = ficha(self.p, l)
@@ -368,6 +370,7 @@ class Trapero(Subsistema):
         estado_objeto, estado_datos = copy.deepcopy(objeto), copy.deepcopy(self.datos)
         if (not self._contexto(l, s) or self._firma(s) != firma or self.j.dinero != dinero
                 or self.j.objetos.get(COMPONENTES) != n or self.datos != estado_datos
+                or self.datos is not s.datos or self.j.mochila is not s.bolsa or self.j.objetos is not s.objetos
                 or not any(x is objeto for x in self.j.mochila) or objeto != estado_objeto):
             return resultado("contexto")
         almacen["efectivo"] += precio

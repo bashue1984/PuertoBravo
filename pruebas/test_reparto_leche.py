@@ -289,6 +289,7 @@ def test_muerte_cancela_reserva_una_vez_sin_reembolsar_leche(robot):
     p.j.salud = 0
     p.sis.reparto_leche._jugador()
     p.sis.reparto_leche._jugador()
+    b = _libro(p)
     assert b["caja"] == caja + reserva and b["contrato"]["estado"] == "cancelado"
     assert p.j.dinero == dinero and p.j.encima == leche and not p.j.stats.get("serv_leche")
 
@@ -334,10 +335,11 @@ def test_heredero_real_recibe_leche_y_cuentas_sin_el_contrato_del_difunto(robot)
     dia, dinero = p.dia, p.j.dinero
     p.j.salud = 0
     assert H.muerte_natural(p)
-    elegir(robot, "Continuar con Elena")
+    elegir(robot, "Continuar como Elena")
+    robot.saltar_dialogos()
     q = robot.p
     b = _libro(q)
-    assert q is not p and C.cuerpo(q)["id"] == f["id"]
+    assert q is p and C.cuerpo(q)["id"] == f["id"]
     assert q.j.dinero == dinero and b["stock"] == antes["stock"]
     assert b["caja"] == antes["caja"] + antes["contrato"]["reserva"]
     assert b["clientes"] == antes["clientes"] and b["contrato"]["estado"] == "cancelado"

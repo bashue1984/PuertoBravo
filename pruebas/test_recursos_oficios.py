@@ -265,3 +265,25 @@ def test_reparacion_revalida_materiales_tras_el_permiso(puesto):
     assert not s.reparar(l, solicitud)["ok"]
     assert x["condicion"] == 40 and p.j.dinero == dinero
     assert p.j.objetos["componentes_vehiculo"] == 0
+
+def test_recarga_interrumpida_guarda_credito_y_no_cobra_dos_veces(robot, monkeypatch):
+    p, l = _base(robot)
+    p.j.dinero = 1000
+    v = p.crear_vehiculo("flotador_leche", l.x, l.y, 0)
+    v.bateria = 6
+    pasar = p.pasar_horas
+    monkeypatch.setattr(p, "pasar_horas", lambda horas: pasar(min(horas, 1)))
+    assert EV.cargar(p, v, l)
+    assert v.bateria == pytest.approx(13) and v.bateria_credito == pytest.approx(7)
+    assert p.j.dinero == 993
+    assert EV.cargar(p, v, l)
+    assert v.bateria == pytest.approx(20) and v.bateria_credito == pytest.approx(0)
+    assert p.j.dinero == 993
+
+
+def test_ajuste_infinito_no_crea_bateria_infinita(robot, monkeypatch):
+    p, l = _base(robot)
+    v = p.crear_vehiculo("flotador_leche", l.x, l.y, 0)
+    monkeypatch.setitem(AJ.n, "bateria_kwh", float("inf"))
+    assert EV.capacidad(v) == 20
+    assert math.isfinite(EV.bateria(v))

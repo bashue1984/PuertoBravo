@@ -346,7 +346,7 @@ def test_guardado_nativo_recarga_ledger_y_payload_sin_alias(puesto, robot):
 
 
 @pytest.mark.parametrize("con_hijo", [True, False])
-def test_heredero_conserva_mundo_ngplus_lo_reinicia(puesto, robot, con_hijo):
+def test_heredero_y_hospital_conservan_el_mismo_mundo(puesto, robot, con_hijo):
     p, l, c = puesto
     assert c.transferir(l, token(p, l, c))["ok"]
     anterior = copy.deepcopy(c.datos)
@@ -356,9 +356,10 @@ def test_heredero_conserva_mundo_ngplus_lo_reinicia(puesto, robot, con_hijo):
     p.j.salud = 0
     assert H.muerte_natural(p)
     if con_hijo:
-        elegir(robot, "Continuar con Elena")
-    assert robot.p is not p
-    assert robot.p.j.trapero.datos == (anterior if con_hijo else {})
+        elegir(robot, "Continuar como Elena")
+    robot.saltar_dialogos()
+    assert robot.p is p
+    assert robot.p.j.trapero.datos == anterior
     assert c.datos == anterior
 
 
