@@ -1,0 +1,69 @@
+name: Vehicle conversion target regression checks
+on:
+  push:
+    branches: ['bugfix/vehicle-sale-target-20261212']
+permissions:
+  contents: read
+jobs:
+  conversion:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Check syntax and architecture
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 juego/vehicle_conversion.py juego/target_conversion.py pruebas/test_conversion_objetivo_a_bordo.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Prove the Q regression fails against the published dispatcher
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          import xml.etree.ElementTree as ET
+          path = Path("juego/vehicle_conversion.py")
+          original = path.read_bytes()
+          try:
+              old = subprocess.check_output(["git", "show", "e77c766c5d85c7f1423892655e4c0e27471c5372:juego/vehicle_conversion.py"])
+              path.write_bytes(old)
+              result = subprocess.run([sys.executable, "-m", "pytest",
+                  "pruebas/test_conversion_objetivo_a_bordo.py::test_q_vende_otro_vehiculo_sin_bajar_ni_vender_el_ocupado[False]",
+                  "-q", "--junitxml=negative-conversion.xml"])
+              report = ET.parse("negative-conversion.xml")
+              failures = list(report.iter("failure"))
+              errors = list(report.iter("error"))
+              if result.returncode != 1 or len(failures) != 1 or errors:
+                  raise SystemExit("The negative control must fail exactly one behavioral assertion.")
+              if "otro.muerto" not in (failures[0].text or ""):
+                  raise SystemExit("The negative control failed for an unrelated reason.")
+              print("PASS: the published dispatcher sells the occupied vehicle and the new Q assertion detects it.")
+          finally:
+              path.write_bytes(original)
+      - name: Run native selection, conversion, water and mission regressions
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_conversion_objetivo_a_bordo.py pruebas/test_cheats_conversion.py pruebas/test_cheats_target_conversion.py pruebas/test_cheats_misiones_captura.py pruebas/test_movilidad_conversion.py -n 4
+          exit $LASTEXITCODE
