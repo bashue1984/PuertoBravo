@@ -170,9 +170,9 @@ def convert_occupied(p, *, action=False):
 
 
 def convert_target(p, v):
-    """El vehículo fijado a pie: misma retirada real, sin subir al jugador."""
+    """El vehículo fijado: retirada exacta sin cambiar el vehículo del jugador."""
     from . import target_conversion
-    if not enabled(p) or p.j.veh is not None or p.transicion or not target_conversion.valido(p, v):
+    if not enabled(p) or p.transicion or not target_conversion.valido(p, v):
         return False, tr("No tienes un objetivo real disponible fijado con la Q.")
     euros, nombre = quote(p, v), v.nombre
     v._convirtiendo = True
@@ -295,15 +295,18 @@ def tecla(p, ev, pantalla=None):
     if pantalla is not None and p.j.veh is None:
         _, texto = _viaje(p, pantalla)
     else:
-        if pantalla is not None:
-            # Cerrar Crucero no debe ejecutar su llegada/recompensa después de vender.
-            pantalla.hecho = True
-            pantalla._callar()
-            p.app.cerrar(pantalla)
-        if p.j.veh is None:
-            from . import target_conversion
+        from . import target_conversion
+        elegido = target_conversion.solicitado(p)
+        externo = elegido is not None and elegido is not p.j.veh
+        if externo or p.j.veh is None:
+            # Una selección caducada falla sin vender el vehículo ocupado.
             _, texto = target_conversion.convertir(p)
         else:
+            if pantalla is not None:
+                # Solo la venta del vehículo ocupado termina su travesía.
+                pantalla.hecho = True
+                pantalla._callar()
+                p.app.cerrar(pantalla)
             _, texto = convert_occupied(p)
     p.decir(texto, True)
     return True

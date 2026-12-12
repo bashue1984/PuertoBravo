@@ -30,11 +30,17 @@ def valido(p, o):
     return S.valido(p, o)
 
 
-def seleccionado(p):
-    # Un destino de coordenadas, un nombre repetido o un radar no son un objetivo.
+def solicitado(p):
+    """La identidad elegida, incluso si ya no está disponible para convertir."""
     o = p.objetivo
     if o is None and isinstance(p.gps, dict):
         o = p.gps.get("cosa")
+    return o
+
+
+def seleccionado(p):
+    # Un destino de coordenadas, un nombre repetido o un radar no son un objetivo.
+    o = solicitado(p)
     return o if valido(p, o) else None
 
 
@@ -178,7 +184,7 @@ def _retirar_objeto_guardado(p, o):
 
 
 def convertir(p):
-    if not VC.enabled(p) or p.j.veh is not None or p.transicion:
+    if not VC.enabled(p) or p.transicion:
         return False, tr("Activa la conversión de vehículos en tu partida local.")
     o = seleccionado(p)
     if o is None:
