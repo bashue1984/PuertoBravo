@@ -8,7 +8,9 @@ import pytest
 
 from juego import ciclo_vida as C, encuentros as E, infancia as I
 from juego.estado_infancia import EstadoInfancia
+from juego.entidades import Jugador
 from juego.eventos import Eventos
+from juego.infancia_compras import InfanciaCompras
 
 
 def _base(monkeypatch, *, inmortal=False, velocidad=1):
@@ -16,11 +18,14 @@ def _base(monkeypatch, *, inmortal=False, velocidad=1):
     casa = SimpleNamespace(id="casa_abuela", mapa="ciudad", x=40., y=60.)
     bar = SimpleNamespace(id="bar_gaviota", mapa="ciudad", x=80., y=90.)
     lugares = {casa.id: casa, bar.id: bar}
-    j = SimpleNamespace(
+    j = Jugador()
+    inicial = dict(
         infancia=EstadoInfancia(), ciclo_vida={}, x=0., y=0., salud=100.,
         hab=dict(conduccion=0., punteria=0., resistencia=0., pesca=0.),
         objetos={"botiquin": 1}, hambre=50., sed=50., sueno=50.,
     )
+    for campo, valor in inicial.items():
+        setattr(j, campo, valor)
     app = SimpleNamespace(partida=None, pila=[], teclas=set(), enlace=None)
     p = SimpleNamespace(
         j=j, app=app, lugares=lugares, mundo=SimpleNamespace(id="ciudad", lugares=lugares), objetos=[],
@@ -56,6 +61,7 @@ def _base(monkeypatch, *, inmortal=False, velocidad=1):
     monkeypatch.setattr(I.F, "capturar_botin", anotar("familia_capturar"))
     monkeypatch.setattr(C.random, "random", lambda: 1.0)
     s = I.Infancia(p)
+    p.sis = SimpleNamespace(infancia=s, infancia_compras=InfanciaCompras(p))
     npc = C.nuevo_cuerpo(p, edad=30, ident="npc:prueba")
     npc["limite_dias"] = 200 * C.ANIO
     monkeypatch.setattr(C, "_registros", lambda partida: [

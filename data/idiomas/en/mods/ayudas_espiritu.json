@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Lee el nombre y la descripción de este lugar sin realizar una acción física.": "Read this place's name and description without performing a physical action.",
+    "Entra en el edificio para observarlo. Sigues sin poder comprar, combatir ni manipular objetos.": "Enter the building to observe it. You still cannot shop, fight, or handle objects.",
+    "Viaja al centro de una zona disponible de esta misma época. Conservas tu forma de espíritu.": "Travel to the center of an available area in the same era. You remain a spirit.",
+    "Este acceso se desbloquea al completar un desenlace de 1929. Los trucos permiten volver a ser espíritu antes.": "Complete a 1929 ending to unlock this option. Cheats let you return to spirit form sooner.",
+    "Deja tu cuerpo y continúa en este mundo como espíritu. Requiere completar 1929 o tener permiso para usar este truco.": "Leave your body and continue in this world as a spirit. Complete the 1929 story or enable permission to use this cheat.",
+    "Consulta tu forma, tus recuerdos y las opciones para volver a vivir en un cuerpo adulto.": "Review your form, memories, and options for returning to an adult body.",
+    "Escucha el lugar cercano y, si es un edificio, puedes entrar para observar su interior.": "Listen to information about the nearby place. If it is a building, you can enter to observe its interior.",
+    "Elige otra zona disponible de esta época y viaja allí sin vehículo.": "Choose another available area in this era and travel there without a vehicle.",
+    "Escucha tu posición y lo que hay a tu alrededor sin cambiar de lugar.": "Hear your position and surroundings without moving.",
+    "Escucha la información de la persona, el vehículo u otro objetivo que tengas seleccionado.": "Hear information about your selected person, vehicle, or other target.",
+    "El diario de la notaría abre la historia de 1929 y permite conocer a su protagonista.": "The notary's journal opens the 1929 story and introduces its protagonist.",
+    "Consulta la identidad y la edad del cuerpo que controlas ahora. Esta fila no cambia de personaje.": "Check the identity and age of the body you currently control. This row does not switch characters.",
+    "Las pertenencias y la familia pertenecen a cada persona. Los recuerdos del alma se revelan al experimentar la forma de espíritu.": "Possessions and family belong to each person. Soul memories are revealed when you experience spirit form.",
+    "Consulta si la obra aún no ha empezado, está en curso o ha terminado. Esta fila no contrata una construcción.": "Check whether construction has not started, is in progress, or is complete. This row does not order construction.",
+    "Lee este resumen y su fuente original. Una entrada sin registro no concede actividades ni notas inventadas.": "Read this summary and its original source. An entry without a record does not award invented activities or grades.",
+    "Los resúmenes aparecen con el desarrollo de la familia histórica y solo usan el diario infantil realmente guardado.": "Summaries appear as the historical family develops and use only the childhood journal actually saved.",
+    "Consulta las afecciones activas de este cuerpo. Esta fila no aplica tratamiento ni cobra dinero.": "Review this body's active conditions. This row does not provide treatment or charge money.",
+    "Solicita atención en este centro. El fondo público paga si hay recursos y necesitas tratamiento.": "Request care at this facility. The public fund pays if resources are available and you need treatment.",
+    "Pagas {precio} euros si necesitas tratamiento y estás en un centro abierto. La atención restaura tu salud y trata las afecciones de este cuerpo.": "Pay {precio} euros if you need treatment and are at an open medical facility. Care restores your health and treats this body's conditions."
+  }
+}

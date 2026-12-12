@@ -39,17 +39,21 @@ def abrir(s):
     def opciones():
         l, f = V.actual(p), F.datos(s)
         if l is None:
-            return [Opcion(tr("Abre el diario de la notaría para conocer esta vida."))]
+            return [Opcion(tr("Abre el diario de la notaría para conocer esta vida."),
+                ayuda=tr("El diario de la notaría abre la historia de 1929 y permite conocer a su protagonista."))]
         actual = tr("1929") if V.epoca(p) == V.PASADO else tr("el presente")
         ops = [Opcion(tr("Vida actual: {epoca}. Nombre: {nombre}. Edad: {edad}.").format(
-            epoca=actual, nombre=(j.nombre + " " + j.apellido).strip(), edad=int(C.edad(p)))),
-            Opcion(tr("Cada cuerpo conserva sus pertenencias, su edad y sus contactos. Las vidas comparten un alma; solo la primera experiencia como espíritu revela esa conexión."))]
+            epoca=actual, nombre=(j.nombre + " " + j.apellido).strip(), edad=int(C.edad(p))),
+            ayuda=tr("Consulta la identidad y la edad del cuerpo que controlas ahora. Esta fila no cambia de personaje.")),
+            Opcion(tr("Cada cuerpo conserva sus pertenencias, su edad y sus contactos. Las vidas comparten un alma; solo la primera experiencia como espíritu revela esa conexión."),
+                ayuda=tr("Las pertenencias y la familia pertenecen a cada persona. Los recuerdos del alma se revelan al experimentar la forma de espíritu."))]
         if f.get("iniciada"):
             pareja = F.pareja(s) if V.epoca(p) == V.PASADO else None
             nombre = (pareja or {}).get("nombre") or tr("la pareja histórica")
             obra = f.get("obra") or {}
             estado = tr("terminada") if obra.get("terminada") else tr("en construcción") if obra else tr("sin comenzar")
-            ops.append(Opcion(tr("Casa familiar: {estado}.").format(estado=estado)))
+            ops.append(Opcion(tr("Casa familiar: {estado}.").format(estado=estado),
+                ayuda=tr("Consulta si la obra aún no ha empezado, está en curso o ha terminado. Esta fila no contrata una construcción.")))
             ops.append(Opcion(tr("Consultar los resúmenes de crianza"), lambda: resumenes(s),
                 ayuda=tr("Los resúmenes distinguen elecciones realmente guardadas de periodos desconocidos. Nunca crean notas escolares.")))
             if V.epoca(p) == V.PASADO and C.adulto(p) and E.puede_actuar(p):
@@ -107,7 +111,9 @@ def resumenes(s):
             texto = tr("Día {dia}, edad {edad}: {actividad}. Fuente: día {original}; resultado original: {resultado}.").format(
                 dia=r["dia"], edad=r["edad"], actividad=ficha.get("nombre") or fuente["actividad"],
                 original=fuente["primera"]["dia"], resultado=fuente.get("resultado", ""))
-        ops.append(Opcion(texto))
+        ops.append(Opcion(texto,
+            ayuda=tr("Lee este resumen y su fuente original. Una entrada sin registro no concede actividades ni notas inventadas.")))
     if not ops:
-        ops.append(Opcion(tr("Todavía no hay resúmenes de crianza. No se reconstruye una infancia ausente.")))
+        ops.append(Opcion(tr("Todavía no hay resúmenes de crianza. No se reconstruye una infancia ausente."),
+            ayuda=tr("Los resúmenes aparecen con el desarrollo de la familia histórica y solo usan el diario infantil realmente guardado.")))
     s.p.app.abrir(Menu(s.p.app, tr("Fuentes de la crianza histórica"), ops, espiritu=True))
