@@ -1,0 +1,48 @@
+name: Guardas de muerte durante la infancia
+on:
+  push:
+    branches: [bugfix/orden-muerte-infancia-20261212]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: '1'
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.15'
+          allow-prereleases: true
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Arquitectura primero
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Guardas infantiles y proteccion nativa
+        run: python herramientas/probar_rapido.py pruebas/test_infancia_guardas.py pruebas/test_inmortalidad_infancia.py pruebas/test_inmortalidad_jugador.py pruebas/test_herencia_personaje.py -n 2
+      - name: Control de orden invertido
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          anterior = "    def morir(self, *, causa=None):\n        if infancia_activa(self):\n            return\n        if PJ.evitar_muerte(self):\n            return\n"
+          rota = "    def morir(self, *, causa=None):\n        if PJ.evitar_muerte(self):\n            return\n        if infancia_activa(self):\n            return\n"
+          archivos = [Path("juego/combate.py"), Path("juego/policia_golpes.py")]
+          originales = {p: p.read_text(encoding="utf-8") for p in archivos}
+          try:
+              for p, texto in originales.items():
+                  assert texto.count(anterior) == 1
+                  p.write_text(texto.replace(anterior, rota), encoding="utf-8")
+              r = subprocess.run(["python", "-m", "pytest", "pruebas/test_infancia_guardas.py", "-k", "muerte_efectiva or muerte_base", "-q"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              print(r.stdout[-12000:])
+              assert r.returncode == 1 and "4 failed" in r.stdout
+          finally:
+              for p, texto in originales.items():
+                  p.write_text(texto, encoding="utf-8")

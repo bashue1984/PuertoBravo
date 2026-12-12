@@ -1447,9 +1447,9 @@ class Combate:
         self.objetivo = None
 
     def morir(self, *, causa=None):
-        if PJ.evitar_muerte(self):
-            return
         if infancia_activa(self):
+            return
+        if PJ.evitar_muerte(self):
             return
         if self.transicion:
             return
