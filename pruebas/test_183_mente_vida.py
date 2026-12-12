@@ -361,12 +361,15 @@ def test_muerte_permanente_sigue_tu_hijo(robot, sexo):
     assert "ya no está" in robot.dicho() or "recuerda" in robot.dicho() or "parecía" in robot.dicho()
 
 
-def test_muerte_permanente_sin_heredero_acaba(robot, monkeypatch):
-    p = _partida(robot, muerte_permanente=True)
+def test_muerte_permanente_sin_heredero_termina_si_lo_eliges(robot, monkeypatch):
+    p = _partida(robot, muerte_permanente=True, muerte_permanente_relevo="preguntar")
     vuelta = []
     monkeypatch.setattr(robot.app, "volver_al_menu", lambda: vuelta.append(1))
     p.morir()
     assert "Dani Roca" in robot.dicho()
+    robot.saltar_dialogos()
+    menu = robot.app.pila[-1]
+    next(o for o in menu.opciones if o.texto == "Terminar con el resumen de tu vida").accion()
     robot.saltar_dialogos()
     assert vuelta
 

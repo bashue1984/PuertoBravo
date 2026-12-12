@@ -3,11 +3,20 @@ import copy
 
 import pytest
 
-from juego import ciclo_vida as C, herencia_personaje as H, mente as MN
+from juego import ciclo_vida as C, herencia_personaje as H
 from juego import trucos_supervivencia as TS
 from juego.menus import Menu
+from juego.config import Config, POR_DEFECTO
 from pruebas.test_182_trucos import _partida, _poner
 from pruebas.test_herencia_personaje import preparar, hijo, archivos, elegir
+
+
+def test_default_comunitario_automatico_conserva_preguntar_guardado(tmp_path):
+    from juego import cifrado
+    assert POR_DEFECTO["muerte_permanente_relevo"] == "heredero"
+    archivo = tmp_path / "preferencias.json"
+    cifrado.escribir_json(str(archivo), {"muerte_permanente_relevo": "preguntar"}, cifrado=True)
+    assert Config(str(archivo))["muerte_permanente_relevo"] == "preguntar"
 
 
 def _natural(p):

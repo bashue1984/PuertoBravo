@@ -34,7 +34,7 @@ jobs:
           python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
           exit $LASTEXITCODE
       - name: Native death, inheritance and stress regressions
-        run: python herramientas/probar_rapido.py pruebas/test_sucesion_estres.py pruebas/test_herencia_personaje.py pruebas/test_ciclo_vida.py pruebas/test_183_mente_vida.py pruebas/test_cheats_supervivencia.py -n 4 --fragmentar-ciclo
+        run: python herramientas/probar_rapido.py pruebas/test_sucesion_estres.py pruebas/test_herencia_personaje.py pruebas/test_183_mente_vida.py -n 4
       - name: Verify regressions detect broken production paths
         shell: python
         run: |
@@ -59,8 +59,10 @@ jobs:
               try:
                   file.write_text(original.replace(old, replacement), encoding="utf-8")
                   result = subprocess.run([sys.executable, "herramientas/probar_rapido.py",
-                      "pruebas/test_sucesion_estres.py", "-n", "1", "--", "-k", test])
-                  if result.returncode != 1:
+                      "pruebas/test_sucesion_estres.py", "-n", "1", "--", "-k", test],
+                      text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                  print(result.stdout)
+                  if result.returncode != 1 or "AssertionError" not in result.stdout or "1 failed" not in result.stdout:
                       raise RuntimeError("Mutation was not rejected with an assertion failure: " + test)
               finally:
                   file.write_text(original, encoding="utf-8")

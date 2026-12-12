@@ -365,7 +365,7 @@ POR_DEFECTO = {
     "ropa_olor": "suave",          # la ropa que se mancha y se gasta, y el olor en el sigilo: no, suave o realista (vida_sigue.py)
     "envejecer": "despacio",       # cumplir años: no, despacio o normal (vida_sigue.py)
     "muerte_permanente": False,    # al morir, se lee el testamento y sigue tu heredero; si no hay, acaba la partida (vida_sigue.py)
-    "muerte_permanente_relevo": "preguntar",   # con la muerte permanente, al morir: preguntar (heredero, partida nueva o fin) o seguir directamente con el heredero (vida_sigue.py, 1.8.4)
+    "muerte_permanente_relevo": "heredero",     # continuación automática; una preferencia guardada en preguntar se conserva
     "fans_prensa": True,           # con muchos seguidores, fans por la calle y titulares de tus citas en El Muelle (vida_sigue.py)
     # el crimen tiene memoria (1.8.3, crimen_memoria.py y sus módulos)
     "testigos": "momento",         # quien ve un delito: al momento (como antes), corren a denunciar (con unos segundos para alcanzarle) o no denuncian (testigos.py)
