@@ -23,6 +23,16 @@ if errorlevel 1 (
     exit /b 1
 )
 
+if exist "SOURCE_ASSETS.json" (
+    echo Restaurando los recursos de las fuentes desde la copia instalada...
+    ".venv\Scripts\python.exe" herramientas\restaurar_fuente.py
+    if errorlevel 1 (
+        echo ERROR: no se pudieron verificar los recursos compartidos. Se conservan los archivos existentes.
+        if not defined PUERTOBRAVO_SIN_PAUSA pause
+        exit /b 1
+    )
+)
+
 set "D=dist\PuertoBravo"
 
 echo La compilacion sale LIMPIA para distribuir: sin partidas, sin opciones y sin musica personal.

@@ -1,0 +1,71 @@
+name: Shared source package validation
+on:
+  push:
+    branches: ['work/source-sharing-20261212']
+permissions:
+  contents: read
+jobs:
+  packaging:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Architecture first
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Verify syntax
+        run: python -m ruff check --select E9,F63,F7,F82 .
+      - name: Native archive restoration signing and publication regressions
+        run: python -m pytest pruebas/test_fuente_compartida.py pruebas/test_preparar_release.py pruebas/test_publicar_release.py -q --tb=short
+      - name: Detect omitted sharing and disabled byte or path checks
+        shell: python
+        run: |
+          import subprocess, sys
+          from pathlib import Path
+          def broken(path, old, new, tests):
+              path = Path(path)
+              saved = path.read_bytes()
+              text = saved.decode("utf-8")
+              assert old in text
+              try:
+                  path.write_text(text.replace(old, new, 1), encoding="utf-8")
+                  result = subprocess.run([sys.executable, "-m", "pytest", *tests, "-q"], check=False)
+                  assert result.returncode == 1, "Deliberate defect was not detected"
+              finally:
+                  path.write_bytes(saved)
+          broken("herramientas/preparar_release.py", "    shared = shared_source_assets(files, original, source_inventory)", "    shared = {}",
+                 ["pruebas/test_fuente_compartida.py::test_both_runtime_packages_share_only_exact_assets_and_complete_source_is_retained"])
+          broken("herramientas/restaurar_fuente.py", 'return hashlib.file_digest(stream, "sha256").hexdigest()', 'return "0" * 64',
+                 ["pruebas/test_fuente_compartida.py::test_packaged_standalone_tool_restores_once_and_complete_source_can_move"])
+          broken("herramientas/restaurar_fuente.py", '".onnx", ".bin", ".png"', '".py", ".onnx", ".bin", ".png"',
+                 ["pruebas/test_fuente_compartida.py", "-k", "shared_paths"])
+          subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_fuente_compartida.py", "-q"], check=True)
+      - name: Estimate corrected package sizes from exact committed assets
+        run: python herramientas/estimar_tamanos_diagnostico.py
+      - name: Preserve estimate
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: shared-source-size-estimate
+          path: ${{ runner.temp }}/estimacion-tamanos.json
+          if-no-files-found: ignore
+          retention-days: 5
