@@ -1840,3 +1840,6 @@ for _cp in ESQUEMAS["lugar"]["campos"]:
 
 from . import esquema_patrimonio  # noqa: E402
 esquema_patrimonio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
+
+from . import esquema_bienestar  # noqa: E402
+esquema_bienestar.aplicar(ESQUEMAS, SECCIONES)

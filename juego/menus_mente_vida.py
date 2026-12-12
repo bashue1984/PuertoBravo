@@ -18,6 +18,7 @@ def opciones_movil(p, Opcion_=Opcion):
                            lambda: menu_pensamientos(p),
                            ayuda=tr("Ideas que surgen de lo que vives. Haz tuya una y, en unos días, te deja una ventaja y un lastre para siempre. Hay pocos huecos, y quitar una cuesta.")))
     if MN.estres_activo(p):
+        ops.append(p.sis.terapia.opcion_telefono())
         ops.append(Opcion_(tr("Actitud ante tus propios delitos"), lambda: EP.menu_actitud(p),
                            ayuda=tr("Elige si te desagradan, te son indiferentes o disfrutas tus propios delitos. Solo cambia el estrés por esos actos; se guarda con tu personaje.")))
     if MN.diario_activo(p):
@@ -156,13 +157,9 @@ def opciones_lugar(p, l, menu):
         return
     app = p.app
     extra = []
-    if p.mv_es_terapia(l):
-        def terapia():
-            ok, frase = p.mv_terapia()
-            if ok:
-                app.decir(frase, True)
-        extra.append(Opcion(tr("Terapia: una hora con la terapeuta, {e} euros").format(e=MN.AJE.entero("terapia_precio")), terapia, callado=True,
-                            ayuda=tr("Baja mucho el estrés y quita las manos que tiemblan y el insomnio. Si vas a menudo, se queda como hábito.")))
+    opcion_terapia = p.sis.terapia.opcion_lugar(l, menu)
+    if opcion_terapia is not None and not any(getattr(o, "terapia_comunidad", False) for o in menu.opciones):
+        extra.append(opcion_terapia)
     if p.vs_es_lavanderia(l):
         def lavanderia():
             ok, frase = p.vs_lavar(True)

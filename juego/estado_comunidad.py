@@ -11,4 +11,5 @@ class EstadoComunidad(Estado):
         ("doble", "doble_jugador", {}),
         ("alma", "alma", {}),
         ("patrimonio", "patrimonio", {}),
+        ("bienestar", "bienestar_social", {}),
     )

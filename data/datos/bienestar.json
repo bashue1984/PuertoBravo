@@ -1,0 +1,97 @@
+{
+  "salud_social": [
+    {
+      "id": "salud_social",
+      "genetica_pct": 3,
+      "fumadores_pct": 15,
+      "tabaco_precio": 4,
+      "tratamiento_precio": 45,
+      "tratamiento_dias": 7,
+      "limite_combate": 80
+    }
+  ],
+  "afecciones_sociales": [
+    {
+      "id": "artritis",
+      "nombre": "artritis",
+      "nombre_en": "arthritis",
+      "edad_min": 55,
+      "riesgo": 0.015,
+      "dias": 0,
+      "movilidad": 0.6,
+      "dolor": 3,
+      "cronica": true,
+      "genetica": false,
+      "tabaco": false,
+      "grave": false
+    },
+    {
+      "id": "asma",
+      "nombre": "afección respiratoria crónica",
+      "nombre_en": "chronic respiratory condition",
+      "edad_min": 0,
+      "riesgo": 0.003,
+      "dias": 0,
+      "movilidad": 0.8,
+      "dolor": 1,
+      "cronica": true,
+      "genetica": true,
+      "tabaco": false,
+      "grave": false
+    },
+    {
+      "id": "neumonia",
+      "nombre": "neumonía",
+      "nombre_en": "pneumonia",
+      "edad_min": 0,
+      "riesgo": 0.002,
+      "dias": 21,
+      "movilidad": 0.7,
+      "dolor": 3,
+      "cronica": false,
+      "genetica": false,
+      "tabaco": false,
+      "grave": true
+    },
+    {
+      "id": "cancer_pulmon",
+      "nombre": "cáncer de pulmón",
+      "nombre_en": "lung cancer",
+      "edad_min": 35,
+      "riesgo": 0.0005,
+      "dias": 365,
+      "movilidad": 0.75,
+      "dolor": 3,
+      "cronica": true,
+      "genetica": false,
+      "tabaco": true,
+      "grave": true
+    },
+    {
+      "id": "cancer_hereditario",
+      "nombre": "cáncer hereditario",
+      "nombre_en": "inherited cancer",
+      "edad_min": 30,
+      "riesgo": 0.0005,
+      "dias": 365,
+      "movilidad": 0.8,
+      "dolor": 2,
+      "cronica": true,
+      "genetica": true,
+      "tabaco": false,
+      "grave": true
+    }
+  ],
+  "bienestar": [
+    {
+      "id": "bienestar",
+      "reserva_inicial": 20000,
+      "paro_diario": 35,
+      "patrimonio_maximo": 1000,
+      "impuesto_npc": 2,
+      "consulta_capacidad": 1,
+      "comida_mayor_capacidad": 1,
+      "transporte_mayor_capacidad": 2
+    }
+  ]
+}

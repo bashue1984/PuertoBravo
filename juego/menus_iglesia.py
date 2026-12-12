@@ -375,14 +375,21 @@ def confesion(p, ig, l):
     """El sacerdote pregunta; cuentas lo que has hecho de verdad (o no). Nunca te denuncia."""
     cura = _nombre_cura(ig)
     st = {"contados": [], "mentira": False, "pequenas": False}
+    from . import ciclo_vida as C
+    jugador, cuerpo = p.j, C.cuerpo(p)["id"]
 
     def fin():
+        if (p.app.partida is not p or p.j is not jugador or C.cuerpo(p)["id"] != cuerpo
+                or not p.app.pila or p.app.pila[-1] is not c or not p.sis.terapia.contexto(l)):
+            return
         contados = st["contados"]
         quedan = [x for x in p.igl_pecados() if x[0]["id"] not in {pe["id"] for pe, _ in contados}]
         j = p.j
         p.pasar_horas(0.25)
-        if st["mentira"]:
+        if st["mentira"] or p.app.partida is not p or p.j is not jugador or C.cuerpo(p)["id"] != cuerpo:
             return
+        if contados or st["pequenas"]:
+            p.sis.terapia.confesion(l, cuerpo)
         if contados:
             p.igl_confesar(contados)
             j.stats["confesiones"] = j.stats.get("confesiones", 0) + 1

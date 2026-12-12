@@ -192,6 +192,9 @@ class Espiritu(Subsistema):
         if salud is not None:
             salud.curar(hablar=False)
             salud.st().muletas = 0
+        vida_mas = getattr(p.sis, "vida_mas", None)
+        if vida_mas is not None:
+            vida_mas.restablecer_cuerpo()
         p.aire = p.aliento = 100.0
         p.al_agotado = p.al_avisado = False
         if premio:

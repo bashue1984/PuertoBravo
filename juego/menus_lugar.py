@@ -92,6 +92,7 @@ def _ampliar_edificio(p, l, menu):
     ciclo_vida.opciones_lugar(p, l, menu)
     ampliar_menu(menu, "cuidados_mayores", lambda: menus_cuidados_mayores.opciones_lugar(p, l, menu))
     ampliar_menu(menu, "patrimonio", lambda: p.sis.patrimonio.opciones_lugar(l, menu))
+    ampliar_menu(menu, "salud_social", lambda: p.sis.salud_social.opciones_lugar(l))
     ampliar_menu(menu, "carta_civica", lambda: opciones_carta_civica(p, l, menu))
     if not getattr(menu, "_familia_cuidados_anadido", False):
         menu._familia_cuidados_anadido = True

@@ -286,7 +286,7 @@ class PoliciaGolpes:
                               hecho_denunciado=hecho_denunciado, testigo_denuncia=testigo_denuncia)
 
     def atacar(self):
-        if espiritu.observador(self) or infancia_activa(self):
+        if espiritu.observador(self) or infancia_activa(self) or not self.sis.salud_social.puede_combatir():
             return
         if self.pd_en_golpe() and activo(self) and not self.transicion:
             if self.t < getattr(self, "pd_t_aturdido", -99.0):

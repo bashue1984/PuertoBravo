@@ -219,10 +219,17 @@ class VidaMas(Subsistema):
             p.decir(AJ.frase("frases_directo_delito"))
 
     # ------------------------------------------------------------------ chequeos y crónicas
+    def restablecer_cuerpo(self):
+        st = self.st()
+        st.cronica, st.diagnosticada, st.medicada = "", False, -1
+
     def chequeo(self, azar=_AZAR):
         p, st = self.p, self.st()
         if not p.pagar(AJ.entero("chequeo_precio")):
             return ""
+        if p.sis.salud.inmune():
+            self.restablecer_cuerpo()
+            return AJ.frase("frases_chequeo_bien")
         if st.cronica:
             st.diagnosticada = True
             return AJ.frase("frases_chequeo_cronica", enf=st.cronica)
@@ -245,6 +252,8 @@ class VidaMas(Subsistema):
         p, st = self.p, self.st()
         if self.si("credito") and p.dia % 7 == 0:
             self._cobrar_semana()
+        if p.sis.salud.inmune():
+            self.restablecer_cuerpo()
         if st.cronica and self.si("cronicas") and int(st.medicada) < p.dia:
             if hasattr(p, "cambiar_animo"):
                 p.cambiar_animo(-AJ("cronica_animo"))

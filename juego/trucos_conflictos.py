@@ -109,7 +109,7 @@ def objetivo(p, q):
 
 def combatir(p, q, e, dt):
     """Un ataque real de q contra e: movimiento, arma, cadencia, sonido y autor."""
-    if dt <= 0 or not _valido(p, q) or not _valido(p, e):
+    if dt <= 0 or not _valido(p, q) or not _valido(p, e) or not p.sis.salud_social.puede_combatir(q):
         return
     if equipo_especial.incapacitado(p,q) or not equipo_especial.vision(p,q,e) or equipo_especial.turno_npc(p,q,dt,e):
         return

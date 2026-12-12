@@ -588,26 +588,11 @@ class Mente:
         return next((l for l in cand if l.mapa == self.mundo.id), cand[0] if cand else None)
 
     def mv_es_terapia(self, l):
-        return estres_activo(self) and l is not None and l.id in AJE.lista("lugares_terapia")
+        return estres_activo(self) and self.sis.terapia.lugar(l)
 
     def mv_terapia(self):
-        """Una sesión de terapia en la consulta. Devuelve (hecho, frase)."""
-        if not self.pagar(AJE.entero("terapia_precio")):
-            return False, ""
-        self.pasar_horas(AJE("terapia_horas"))
-        d = self.mv()
-        d["estres"] = max(0.0, d["estres"] - AJE("terapia_alivio"))
-        d["afronta"]["terapia"] = int(d["afronta"].get("terapia", 0)) + 1
-        d["secuelas"].pop("temblor", None)
-        d["secuelas"].pop("insomnio", None)
-        self.son("estres_alivio", cat="interfaz", vol=0.6)
-        self.cambiar_animo(3)
-        extra = ""
-        a = afrontar("terapia")
-        if a is not None and d["afronta"]["terapia"] >= AJE.entero("habito_veces") and "terapia" not in d["habitos"]:
-            d["habitos"]["terapia"] = self.dia
-            extra = " " + huecos(AJE.frase("frases_habito"), nombre=a.get("habito", ""), ventaja=a.get("ventaja", ""), lastre=a.get("lastre", ""))
-        return True, quien_es(AJE.frase("frases_terapia")) + extra
+        """Conserva la entrada nativa; la sesión valida el centro y el cuerpo."""
+        return self.sis.terapia.sesion()
 
     def mv_estres_txt(self):
         """Cómo estás, sin números."""
