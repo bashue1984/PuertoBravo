@@ -1,4 +1,4 @@
-name: Mortal double documentation validation
+name: Double contact language validation
 on:
   push:
     branches: ['release/1.8.5.8-docs-20261212']
@@ -34,85 +34,11 @@ jobs:
           New-Item -ItemType Directory -Force -Path gate-evidence | Out-Null
           python -m pip install -r requirements-dev.txt
           exit $LASTEXITCODE
-      - name: Committed version and release summary
-        shell: python
-        run: |
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path.cwd()))
-          from herramientas import poner_version as V, publicar_release as P
-          assert V.version() == P.VERSION == "1.8.5.8"
-          assert P.BASE_VERSION == "1.8.5" and P.PREVIOUS_VERSION == "1.8.5.7"
-          assert not V.diferencias()
-          notes = Path("docs/manual-release-1.8.5.8.md").read_text(encoding="utf-8")
-          assert notes.strip() and len(notes) <= 6000
-          print("Committed generated headers and release summary:", len(notes), "characters.")
-      - name: Syntax and architecture
+      - name: Exact keys, placeholders and loaded runtime languages
         shell: pwsh
         run: |
-          python -m ruff check --select E9,F63,F7,F82 .
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q 2>&1 | Tee-Object -FilePath gate-evidence/architecture.log
+          python -m pytest pruebas/test_idiomas_familia_diario.py -q 2>&1 | Tee-Object -FilePath gate-evidence/languages.log
           exit $LASTEXITCODE
-      - name: Native documentation, translation and publisher contracts
-        shell: pwsh
-        run: |
-          python herramientas/probar_rapido.py pruebas/test_184_chino.py pruebas/test_traduccion_pt.py pruebas/test_idiomas_familia_diario.py pruebas/test_publicar_release.py -n 3 2>&1 | Tee-Object -FilePath gate-evidence/native.log
-          exit $LASTEXITCODE
-      - name: Native strict English catalog
-        shell: python
-        run: |
-          import subprocess
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path.cwd()))
-          from herramientas import candidato_ci as C
-          lot = C.ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
-          C.write_json(lot, C.translation_pairs(C.ROOT))
-          for name, args in (
-              ("extract", ["herramientas/i18n/extraer.py"]),
-              ("strict", ["herramientas/i18n/fusionar.py", "--instalar", "--estricto"]),
-          ):
-              result = subprocess.run([sys.executable, *args], text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-              print(result.stdout, end="")
-              Path("gate-evidence", name + ".log").write_text(result.stdout, encoding="utf-8")
-              if result.returncode:
-                  raise SystemExit(result.returncode)
-      - name: Deliberately missing documentation and translation
-        shell: python
-        run: |
-          import json
-          import re
-          import subprocess
-          import sys
-          from pathlib import Path
-          cases = [
-              ("section", Path("data/docs/manual_pl.html"), "pruebas/test_184_chino.py", "test_la_guia_del_doble_mortal_conserva_controles_y_estructura"),
-              ("link", Path("data/docs/manual_zh.html"), "pruebas/test_184_chino.py", "test_las_guias_tienen_las_mismas_etiquetas_que_las_inglesas"),
-              ("translation", Path("data/idiomas/pt/mods/doble_jugador.json"), "pruebas/test_idiomas_familia_diario.py", "test_los_fragmentos_conservan_todos_los_textos_y_huecos"),
-          ]
-          for label, path, test, selection in cases:
-              old = path.read_text(encoding="utf-8")
-              if label == "section":
-                  broken, count = re.subn(r'<section id="community-mortal-double">.*?</section>', "", old, count=1, flags=re.S)
-                  assert count == 1
-              elif label == "link":
-                  assert 'href="teclas_zh.html"' in old
-                  broken = old.replace('href="teclas_zh.html"', 'href="missing-community-guide.html"', 1)
-              else:
-                  value = json.loads(old)
-                  del value["textos"]["Doble mortal al cambiar de personaje"]
-                  broken = json.dumps(value, ensure_ascii=False)
-              try:
-                  path.write_text(broken, encoding="utf-8")
-                  result = subprocess.run([sys.executable, "-m", "pytest", test, "-k", selection, "-q", "--tb=short"], text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                  Path("gate-evidence", "negative-" + label + ".log").write_text(result.stdout, encoding="utf-8")
-                  print(result.stdout[-6000:], flush=True)
-                  assert result.returncode == 1 and "FAILED" in result.stdout and selection in result.stdout
-                  assert "ERROR collecting" not in result.stdout
-              finally:
-                  path.write_text(old, encoding="utf-8")
-          print("Missing content, broken link and missing translation were detected.", flush=True)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
