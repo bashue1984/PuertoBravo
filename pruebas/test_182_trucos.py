@@ -338,22 +338,28 @@ def test_crecer_con_bajas_y_comiendo_sin_hambre(robot):
 
 
 def test_habilidades_estadisticas_perro_y_guardaespaldas(robot):
+    def ajustar(etiqueta, tecla):
+        menu = robot.app.pila[-1]
+        assert isinstance(menu, Menu)
+        menu.i = next(i for i, opcion in enumerate(menu.opciones) if opcion.texto.startswith(etiqueta))
+        robot.tecla(tecla)
+
     p = _partida(robot)
     p.truco_hacer("max_habilidades")
     assert p.nivel("punteria") == 10
     MT.SUBMENUS["habilidades"](p, T.POR_ID["habilidades"])
-    robot.app.pila[-1].opciones[1].ajuste(-1)
+    ajustar("Puntería:", pygame.K_LEFT)
     assert p.nivel("punteria") == 9
     _cerrar(robot)
     MT.SUBMENUS["estadisticas"](p, T.POR_ID["estadisticas"])
     sm = p.j.salud_max
-    robot.app.pila[-1].opciones[0].ajuste(1)
+    ajustar("Salud máxima:", pygame.K_RIGHT)
     assert p.j.salud_max == sm + 10
     _cerrar(robot)
     p.truco_hacer("adoptar_perro")
     assert p.j.perro and p.perro() is not None
     MT.SUBMENUS["guardaespaldas"](p, T.POR_ID["guardaespaldas"])
-    robot.app.pila[-1].opciones[0].ajuste(1)
+    ajustar("Guardaespaldas:", pygame.K_RIGHT)
     assert sum(1 for q in p.personas if q.tipo == "aliado") == 1
 
 

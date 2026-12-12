@@ -16,6 +16,8 @@ This release is based on official 1.8.5. Its publication workflow must validate 
 
 - Integrated compatibility repairs: the two community family homes retain the native local-only flag, preserving the unchanged official catalog and fingerprint; 27 architecture and nine focused checks passed, including removal of each flag. Childhood and transition guards run before player-immortality handling; 108 focused checks passed and reversing the order reproduced all four failures. The version-order contract checks a positive community revision without pinning an obsolete revision number.
 
+- Final interface and succession contracts: health controls are selected by visible label and exercised with native arrow keys (eight focused cases). Prison F1 coverage selects six bilingual options, including the childhood record, without advancing time (four cases). All 49 trader cases passed with a distinct heir identity and unchanged stale-callback protection. Deliberate broken-help and reused-body controls were detected.
+
 The completed release's source commit, Actions run, candidate fingerprint and preparation receipt are linked in its release notes. The signed activation receipt records the effective update feed and preserved components.
 
 ## Limits
