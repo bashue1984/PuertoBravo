@@ -9,7 +9,7 @@ import pytest
 RAIZ = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("caso, cantidad", [("opciones_f1", 1), ("trucos_f1", 1), ("control_negativo_f1", 2)])
+@pytest.mark.parametrize("caso, cantidad", [("opciones_f1", 1), ("trucos_f1", 1), ("control_negativo_f1", 4)])
 def test_ayuda_f1_ingles_por_teclado(caso, cantidad):
     env = dict(os.environ, PUERTOBRAVO_IDIOMA="en", PYTHONIOENCODING="utf-8")
     resultado = subprocess.run(
