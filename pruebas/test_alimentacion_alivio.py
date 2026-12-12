@@ -92,7 +92,7 @@ def test_rutas_nativas_saciadas_cobran_solo_si_consumen(robot, tipo):
     dinero = p.j.dinero
     if tipo in ("comida", "carta"):
         comida = (p.datos["comidas"][0] if tipo == "comida" else
-                  next(c for c in ML.carta_de(p, p.lugares["bar"]) if c.get("hambre", 0)))
+                  next(c for c in ML.carta_de(p, next(l for l in p.lugares.values() if l.tipo == "bar")) if c.get("hambre", 0)))
         ML._comprar_comida(p, comida)()
         coste = int(comida["precio"])
     elif tipo == "agua":
@@ -106,7 +106,7 @@ def test_rutas_nativas_saciadas_cobran_solo_si_consumen(robot, tipo):
         next(o.accion for o in m.opciones if o.texto == "Beber agua del grifo")()
         coste = 0
     else:
-        (ML._bar if tipo == "bar" else MLS.taberna)(p, p.lugares["bar"])
+        (ML._bar if tipo == "bar" else MLS.taberna)(p, next(l for l in p.lugares.values() if l.tipo == tipo))
         m = p.app.pila[-1]
         next(o.accion for o in m.opciones if o.texto.startswith("Tomar una caña"))()
         coste = p.precio("cana_tapa", 4)
@@ -148,7 +148,8 @@ def test_comercio_una_sola_recompensa_por_consumo_y_no_por_compra(robot, modo):
 def test_domicilio_alivia_al_comer_y_no_al_encargar_ni_repetir(robot):
     p = base(robot)
     casa = p.lugares["casa_abuela"]
-    p.j.propiedades.add(casa.id)
+    if casa.id not in p.j.propiedades:
+        p.j.propiedades.append(casa.id)
     p.j.x, p.j.y = casa.x, casa.y
     assert p.pedir_domicilio([DO.CARTA[0]], _Azar())
     d = p.j.pedido
@@ -255,3 +256,44 @@ def test_ronda_despierta_por_la_pausa_nativa_y_conserva_el_menu(robot):
     assert Ronda(robot).volver_a(m)
     assert escena.acabado and p.app.pila[-1] is m
     assert (p.j.dinero, p.j.encima, p.j.propiedades) == antes
+
+
+@pytest.mark.parametrize("actividad,acierto,espera", [
+    ("alimentacion", True, 1), ("parque", True, 1), ("laser_tag", True, 1),
+    ("laser_tag", False, 0), ("colegio", True, 0), ("descanso", True, 0),
+])
+def test_infancia_consumo_y_ocio_solo_tras_completar(robot, monkeypatch, actividad, acierto, espera):
+    from pruebas.test_infancia_diario import preparar
+    p = preparar(robot)
+    p.cfg["estres"] = "fuerte"
+    p.mv()["estres"] = 85.
+    recibidos = medir(monkeypatch)
+    r = p.sis.infancia.realizar(actividad, acierto=acierto)
+    assert r["ok"]
+    assert len(recibidos) == espera
+    assert recibidos == pytest.approx([alivio()] * espera)
+
+
+def test_infancia_alimentacion_cancelada_no_alivia(robot, monkeypatch):
+    from pruebas.test_infancia_diario import preparar
+    p = preparar(robot)
+    p.cfg["estres"] = "fuerte"
+    p.mv()["estres"] = 85.
+    recibidos = medir(monkeypatch)
+    r = p.sis.infancia.realizar("alimentacion", confirmar=lambda: False)
+    assert not r["ok"] and recibidos == []
+
+
+def test_consumo_conserva_intoxicacion_nativa_del_ultimo_dia(robot, monkeypatch):
+    p = base(robot)
+    p.cfg["enfermedades"] = "normales"
+    nativo = p.sis.salud.al_comer
+    def ultimo_dia(info, justo=False):
+        return nativo(info, justo=justo, azar=_Azar(0.))
+    monkeypatch.setattr(p.sis.salud, "al_comer", ultimo_dia)
+    lote = p._lote_de(p.producto("pan"), 1)
+    lote["cad"] = p.dia
+    assert p.comer_lote([lote], lote)
+    assert p.sis.salud.st().enferma["id"] == "intoxicacion"
+    assert p.j.stats["enfermedades"] == 1
+    assert p.mv()["estres"] == pytest.approx(85 - alivio())
