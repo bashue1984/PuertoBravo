@@ -18,7 +18,7 @@ súper y de la gasolinera (desodorante, toallitas...), que ayuda, pero no sustit
 fuente (lo dicen sus datos, con el campo «fuente») se bebe gratis. Los números y las frases están en los datos (vida.json, sección necesidades).
 """
 from .i18n import tr
-from . import realismo, trucos_supervivencia as TS
+from . import realismo, trucos_supervivencia as TS, espiritu_estado as espiritu
 from .ajustes import Ajustes
 
 AJ = Ajustes("necesidades", {
@@ -61,6 +61,8 @@ class Necesidades:
                 self.decir(texto)
 
     def pasar_necesidades(self, minutos, durmiendo=False):
+        if espiritu.en_espiritu(self):
+            return
         if durmiendo:
             self.sis.vida_mas.al_dormir(minutos)                 # cómo has dormido (vida_mas.py, 1.8.6)
         from .trucos_supervivencia import necesidades
@@ -186,6 +188,8 @@ class Necesidades:
         return ""
 
     def mod_necesidades(self):
+        if espiritu.en_espiritu(self):
+            return 1.0
         """Factor de velocidad a pie por hambre y sueño."""
         from .trucos_supervivencia import necesidades
         necesidades(self)
@@ -195,6 +199,8 @@ class Necesidades:
         return (0.88 if j.hambre >= 82 else 1.0) * (0.85 if j.sueno >= 85 else 1.0) * (0.88 if j.sed >= 85 else 1.0)
 
     def mod_punteria_necesidades(self):
+        if espiritu.en_espiritu(self):
+            return 1.0
         from .trucos_supervivencia import necesidades
         necesidades(self)
         if not self.vida_realista():

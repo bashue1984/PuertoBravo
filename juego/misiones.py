@@ -1,5 +1,6 @@
 """Motor de misiones. Las misiones se definen en datos/misiones.json (y en mods)."""
 from .i18n import tr
+from . import espiritu_estado as espiritu
 from .estado_infancia import activa as infancia_activa
 import copy
 import math
@@ -13,7 +14,6 @@ from . import destinos as D
 from .entidades import Objeto, Persona
 from .menus import Dialogo, Menu, Opcion
 from . import registro
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 from . import misiones_captura
 from . import misiones_seguimiento
 from . import voces
@@ -21,9 +21,7 @@ from . import accesibilidad
 from . import menus_juego
 from . import guerras_persistentes
 from . import vozgen
-=======
 from . import contenido
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 
 def paso_seguro(pasos, k):
@@ -233,6 +231,8 @@ class Misiones:
 
     # ----------------------------------------------------------------- inicio
     def iniciar_mision(self, m, reintento=False, repeticion=False):
+        if espiritu.observador(self):
+            return
         if infancia_activa(self):
             return False
         if guerras_persistentes.activo(self) and self.guerra:
@@ -877,6 +877,8 @@ class Misiones:
 
     # ------------------------------------------------------------ actualización
     def actualizar_mision(self, dt):
+        if espiritu.observador(self):
+            return
         ms = self.mision
         if not ms or ms["paso"] < 0 or ms["paso"] >= len(ms["def"]["pasos"]):
             return
@@ -1760,6 +1762,8 @@ class Misiones:
         self.salir_arena(ms["def"])                              # del pabellón, a la puerta del gimnasio
 
     def _completar_mision(self):
+        if espiritu.observador(self):
+            return
         ms = self.mision
         m = ms["def"]
         antes = {x["id"] for x in self.misiones_disponibles()}
@@ -1820,14 +1824,11 @@ class Misiones:
         txt = f"{tr('Encargo cumplido') if m.get('repetible') else tr('Misión completada')}: {m['titulo']}."
         if r.get("dinero"):
             paga = int(r["dinero"] * (0.5 if self.cfg["mod_dinero"] else 1.0))
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
             if ms.get("captura_prima"):
                 paga += round(paga * ms["captura_prima"])
-=======
             if m["id"] in M.solo_sin_conexion(self.datos, "misiones"):      # una historia que en un servidor se juega en privado
                 self.sis.contenido.instancia_cerrar(0)
                 contenido.ingreso(self, "historias", paga, mision=str(m["id"])[:40])
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
             self.j.dinero += paga
             self.j.stats["dinero_ganado"] += paga
             txt += tr(' Recompensa: {paga} euros.').format(paga=(paga))
@@ -1865,6 +1866,7 @@ class Misiones:
         else:
             for x in nuevas:
                 self.decir(tr('Nueva misión disponible: {titulo}, en {nombre_lugar}. Abre el móvil con M para marcarla en el GPS.').format(titulo=(x['titulo']), nombre_lugar=(self.nombre_lugar(self.lugares[x['lugar']]))))
+        self.eventos.emitir("mision_completada", ident=m["id"])
         menus_juego.autoguardar(self)
 
     def _rebobinar_jugador(self, copia):
