@@ -42,6 +42,8 @@ class Bienestar(Subsistema):
         if not s.get("v"):
             s.update(v=1, saldo=max(0, AJ.entero("reserva_inicial")), recaudado=0,
                      gastado=0, ultimo=self.p.dia)
+        for clave in ("saldo", "recaudado", "gastado"):
+            s[clave] = entero(s.get(clave))
         return s
 
     def _persona(self, q=None):
@@ -49,6 +51,8 @@ class Bienestar(Subsistema):
         d = c.get("bienestar")
         if not isinstance(d, dict):
             d = c["bienestar"] = {"servicios": {}, "paro": False, "pendiente": 0}
+        if not isinstance(d.get("servicios"), dict):
+            d["servicios"] = {}
         return c, d
 
     def _jugador(self, q):
@@ -76,6 +80,7 @@ class Bienestar(Subsistema):
             return False
         servicios = d.setdefault("servicios", {})
         recibo = servicios.get(servicio, {})
+        recibo = recibo if isinstance(recibo, dict) else {}
         fecha = entero(recibo.get("dia"), -1)
         if fecha > p.dia:
             return False

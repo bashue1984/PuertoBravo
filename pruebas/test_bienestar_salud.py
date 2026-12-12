@@ -33,7 +33,8 @@ def preparar(robot):
 
 
 def poner_lugar(p, tipo):
-    l = next(l for l in p.mundo.lugares.values() if l.tipo == tipo)
+    from juego import iglesias
+    l = next(l for l in p.mundo.lugares.values() if (iglesias.templo(l) is not None if tipo == "iglesia" else l.tipo == tipo))
     p.j.x, p.j.y = l.x, l.y
     p.j.veh = None
     p.reloj = 12 * 60
@@ -342,3 +343,30 @@ def test_opciones_terapia_no_duplicadas_en_lugar_y_telefono(robot):
     menus_mente_vida.opciones_lugar(p, l, menu)
     assert sum("Terapia:" in o.texto for o in menu.opciones) == 1
     assert sum(o.texto == "Llamar a una terapeuta" for o in menus_mente_vida.opciones_movil(p)) == 1
+
+def test_enfermedad_severa_bloquea_ataque_nativo_sin_gastar_municion(robot):
+    from pruebas.test_182_trucos import _enemigo
+    p = preparar(robot)
+    q = _enemigo(p, p.j.x + 1, p.j.y, 100)
+    p.objetivo = q
+    p.j.arma = "punos"
+    assert p.sis.salud_social.enfermar("artritis")
+    p.sis.salud_social.estado()["afecciones"]["artritis"]["severidad"] = 90
+    salud, ataque = q.salud, p.j.t_ataque
+    p.atacar()
+    assert q.salud == salud and p.j.t_ataque == ataque
+    p.sis.salud_social.estado()["afecciones"].clear()
+    assert p.sis.salud_social.enfermar("artritis", q)
+    p.sis.salud_social.estado(q)["afecciones"]["artritis"]["severidad"] = 90
+    vida = p.j.salud
+    p.actualizar_personas(1)
+    assert p.j.salud == vida and not q.muerto
+
+
+def test_malformado_no_crea_fondos_ni_rompe_salud(robot):
+    p = preparar(robot)
+    p.j.comunidad.bienestar = {"v": 1, "saldo": float("inf"), "gastado": -3, "recaudado": "mal"}
+    assert p.sis.bienestar.estado()["saldo"] == 0
+    assert not p.sis.bienestar.financiar("consulta", 1)
+    C.cuerpo(p)["salud_social"] = {"afecciones": {"artritis": None, "ajena": {}}}
+    assert p.sis.salud_social.movilidad() == 1

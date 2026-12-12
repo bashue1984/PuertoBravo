@@ -1,5 +1,5 @@
 """Una misma ayuda emocional en consultas, centros religiosos y por teléfono."""
-from . import ciclo_vida as C, espiritu_estado as E, familia_cuidados as F, mente as M
+from . import ciclo_vida as C, espiritu_estado as E, familia_cuidados as F, mente as M, iglesias as I
 from .ajustes import quien_es
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -17,8 +17,11 @@ class Terapia(Subsistema):
         p = self.p
         return C.local(p) and p.app.partida is p and E.puede_actuar(p)
 
+    def religioso(self, l):
+        return l is not None and (l.tipo in RELIGIOSOS or I.templo(l) is not None)
+
     def lugar(self, l):
-        return l is not None and (l.tipo in MEDICOS + RELIGIOSOS or l.id in M.AJE.lista("lugares_terapia"))
+        return l is not None and (l.tipo in MEDICOS or self.religioso(l) or l.id in M.AJE.lista("lugares_terapia"))
 
     def contexto(self, l):
         return (self.activo() and l is not None and self.p.lugares.get(l.id) is l
@@ -49,7 +52,7 @@ class Terapia(Subsistema):
                          if telefono else self.contexto(l) and (permiso is None or permiso())))
         if getattr(self, "_ocupada", False) or not valido():
             return False, ""
-        gratis = l is not None and l.tipo in RELIGIOSOS
+        gratis = self.religioso(l)
         if not gratis and not p.pagar(M.AJE.entero("terapia_precio")):
             return False, ""
         self._ocupada = True
@@ -69,7 +72,7 @@ class Terapia(Subsistema):
             self._ocupada = False
 
     def confesion(self, l, cuerpo):
-        if not self.contexto(l) or C.cuerpo(self.p)["id"] != cuerpo or l.tipo not in RELIGIOSOS:
+        if not self.contexto(l) or C.cuerpo(self.p)["id"] != cuerpo or not self.religioso(l):
             return False
         c = C.cuerpo(self.p)
         if c.get("terapia_confesion_dia", -1) >= self.p.dia:
@@ -88,7 +91,7 @@ class Terapia(Subsistema):
             ok, frase = self.sesion(l, permiso=permiso)
             if ok:
                 p.decir(frase, True)
-        texto = (tr("Apoyo emocional gratuito en el centro religioso") if l.tipo in RELIGIOSOS
+        texto = (tr("Apoyo emocional gratuito en el centro religioso") if self.religioso(l)
                  else tr("Terapia: una hora con la terapeuta, {e} euros").format(e=M.AJE.entero("terapia_precio")))
         return Opcion(texto, hacer, callado=True,
             ayuda=tr("Una sesión reduce el estrés y alivia temblores e insomnio. Pasa tiempo real del juego. Confesarse ofrece el mismo alivio una vez al día."))
