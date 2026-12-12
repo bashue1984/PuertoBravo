@@ -20,7 +20,7 @@ PRIVATE = ("data/partidas", "data/config", "data/mis_opciones", "data/actualizac
 FORBIDDEN_NAMES = {".git", ".venv", "__pycache__", "firma_ed25519.key", "servidor.conf",
                    "puertobravo.db", "certificado.pem", "llave.pem", "publicar_destino.txt"}
 AUDIO = {".mp3", ".ogg", ".wav", ".flac", ".opus", ".m4a", ".aac", ".aiff"}
-MINIMUM_RELEASE = "1.8.5.6"
+MINIMUM_RELEASE = "1.8.5.7"
 COMPONENT_BASE = "data/" + CC.BASE
 
 
@@ -229,7 +229,10 @@ def verify(archive, root, source_sha, run_id, run_attempt, previous_version):
                         "family_native_adjacent_home_visits",
                         "family_dead_contact_save_reload",
                         "protected_progress_native_lifecycle",
-                        "immortal_native_damage_and_vehicle"}
+                        "immortal_native_damage_and_vehicle",
+                        "mortal_double_native_handoff_save",
+                        "mortal_double_native_reward_once",
+                        "mortal_double_native_retirement_guards"}
             <= {c.get("name") for c in checks}):
         raise ValueError("Compiled version or smoke receipt mismatch")
     updater = read_json(archive, "candidate-evidence/native-updater.json")
