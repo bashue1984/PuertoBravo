@@ -203,6 +203,11 @@ def _libre(p, q):
     return True
 
 
+def disponible_para_servicio(p, q):
+    """Otro servicio no toma el control de una misión, combate o cuidado en curso."""
+    return humano(q) and _libre(p, q) and not getattr(q, "necesidades_npc", {}).get("fase")
+
+
 def interrumpir(p, q):
     """El combate interrumpe el cuidado, sin devolver el dinero ya pagado."""
     q.necesidades_npc = {}
