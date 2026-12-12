@@ -23,6 +23,7 @@ def test_minas_adherentes_sin_portador_se_colocan_a_pie(robot, seleccion):
         elif seleccion == "destruido":
             p.objetivo.muerto = True
     state = _mine(p)
+    assert state is not None, "Mine placement must create a persistent mine state"
     row = next(iter(state["mines"].values()))
     assert len(state["mines"]) == 1
     assert row["carrier"] is None and "fuse_at" not in row
@@ -49,6 +50,7 @@ def test_minas_adherentes_a_pie_conservan_portador_q_cercano(robot):
     v = p.crear_vehiculo("sedan", x + 2, y, 0, "aparcado")
     p.objetivo = v
     state = _mine(p)
+    assert state is not None, "Mine placement must create a persistent mine state"
     row = next(iter(state["mines"].values()))
     assert row["carrier"] == v._player_mine_carrier
     assert row["fuse_at"] == row["placed_at"] + M.ATTACHED_FUSE_SECONDS

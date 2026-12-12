@@ -47,6 +47,6 @@ jobs:
               result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_minas_sin_portador.py", "-k", "sin_portador_se_colocan", "-q"], capture_output=True, text=True, encoding="utf-8")
               print(result.stdout[-7000:])
               print(result.stderr[-2000:])
-              assert result.returncode == 1 and "5 failed" in result.stdout and "StopIteration" in result.stdout
+              assert result.returncode == 1 and "5 failed" in result.stdout and "AssertionError" in result.stdout
           finally:
               path.write_bytes(fixed)
