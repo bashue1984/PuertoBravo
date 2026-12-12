@@ -1,0 +1,45 @@
+name: Identidad heredada y permisos del trapero
+on:
+  push:
+    branches: [bugfix/trapero-identidad-20261212]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: '1'
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.15'
+          allow-prereleases: true
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Arquitectura primero
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Contratos nativos del trapero
+        run: python herramientas/probar_rapido.py pruebas/test_trapero.py -n 1
+      - name: Control de identidad reutilizada
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          p = Path("juego/herencia_identidad.py")
+          original = p.read_text(encoding="utf-8")
+          needle = '    e["jugador"] = nuevo\n'
+          assert original.count(needle) == 1
+          try:
+              p.write_text(original.replace(needle, '    e["jugador"] = viejo\n'), encoding="utf-8")
+              r = subprocess.run(["python", "-m", "pytest", "pruebas/test_trapero.py", "-k", "relevo_nativo_misma_instancia", "-q"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              print(r.stdout[-9000:])
+              assert r.returncode == 1 and "1 failed" in r.stdout
+          finally:
+              p.write_text(original, encoding="utf-8")

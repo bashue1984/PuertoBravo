@@ -282,7 +282,9 @@ def test_relevo_nativo_misma_instancia_invalida_callback(puesto):
     heredero = p.fam_nacer("Luis", sexo="h", presente=False, via="adopcion", edad=p.fam_dias_para(20))
     assert p.fam_anios(heredero) >= 18
     p.vs_relevar("h:" + str(heredero["id"]), {}, p.j.nombre)
-    assert p.j is j and CV.cuerpo(p)["id"] == identidad
+    assert p.j is j and CV.cuerpo(p)["id"] != identidad
+    anterior = p.mv()["antepasados"][-1]["vida_anterior"]["cuerpo"]
+    assert anterior["id"] == identidad and anterior["muerto"]
     assert j.stats["generacion"] == generacion + 1
     p.j.x, p.j.y = l.x, l.y  # volver físicamente no reactiva un permiso de la vida anterior
     antes = foto(p)
