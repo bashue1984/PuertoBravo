@@ -123,7 +123,13 @@ def build(tmp_path, monkeypatch):
                                      "collector_native_exact_sale",
                                      "collector_native_buyback_provenance",
                                      "collector_native_component_repair",
-                                     "neighbourhood_saved_ledgers_receipts")],
+                                     "neighbourhood_saved_ledgers_receipts",
+                                     "q_conversion_selected_vehicle",
+                                     "q_conversion_stale_selection",
+                                     "q_conversion_occupied_fallback",
+                                     "q_conversion_cruise_preserved",
+                                     "q_conversion_gps_item",
+                                     "english_options_native_f1")],
                     })}
         state = {"source_sha": source_sha, "run_id": "12345", "run_attempt": "1",
                  "prepared": True, "built": True, "smoked": True, "candidate_only": True,
@@ -202,7 +208,13 @@ def replace_member(f, name, content, trust_new_archive=True):
     "collector_native_exact_sale",
     "collector_native_buyback_provenance",
     "collector_native_component_repair",
-    "neighbourhood_saved_ledgers_receipts"
+    "neighbourhood_saved_ledgers_receipts",
+    "q_conversion_selected_vehicle",
+    "q_conversion_stale_selection",
+    "q_conversion_occupied_fallback",
+    "q_conversion_cruise_preserved",
+    "q_conversion_gps_item",
+    "english_options_native_f1"
 ])
 @pytest.mark.parametrize("defect", ["missing", "failed"])
 def test_public_life_compiled_checks_are_required(build, name, defect):

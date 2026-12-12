@@ -208,7 +208,13 @@ def verify(archive, root, source_sha, run_id, run_attempt, previous_version):
                         "collector_native_exact_sale",
                         "collector_native_buyback_provenance",
                         "collector_native_component_repair",
-                        "neighbourhood_saved_ledgers_receipts"}
+                        "neighbourhood_saved_ledgers_receipts",
+                        "q_conversion_selected_vehicle",
+                        "q_conversion_stale_selection",
+                        "q_conversion_occupied_fallback",
+                        "q_conversion_cruise_preserved",
+                        "q_conversion_gps_item",
+                        "english_options_native_f1"}
             <= {c.get("name") for c in checks}):
         raise ValueError("Compiled version or smoke receipt mismatch")
     updater = read_json(archive, "candidate-evidence/native-updater.json")
