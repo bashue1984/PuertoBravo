@@ -14,6 +14,19 @@ from pruebas.ayudas.menus import _camino, _ir_a, abrir_opciones
 from pruebas.test_182_trucos import _partida
 
 
+def _catalogo_ingles(monkeypatch):
+    """El catálogo que carga el juego incluye fragmentos, no solo textos.json."""
+    estado = i18n._estado.copy()
+    try:
+        with monkeypatch.context() as cambios:
+            cambios.setenv("PUERTOBRAVO_IDIOMA", "en")
+            assert i18n.cargar("en") == "en"
+            return i18n._estado["textos"].copy()
+    finally:
+        i18n._estado.clear()
+        i18n._estado.update(estado)
+
+
 def _leer_f1(robot, menu, opcion, fugas_encontradas=None):
     _ir_a(robot, menu, opcion, opcion.texto)
     ayuda = opcion.ayuda
@@ -87,7 +100,7 @@ def test_opciones_f1_en_ingles(robot):
     assert not malas, f"Spanish F1 help: {malas}"
 
 
-def test_trucos_f1_en_ingles(robot):
+def test_trucos_f1_en_ingles(robot, monkeypatch):
     assert i18n.actual() == "en"
     p = _partida(robot)
     p.cfg["detalle_voz"] = "normal"
@@ -95,7 +108,7 @@ def test_trucos_f1_en_ingles(robot):
     origen = json.loads((Path(rutas.DATOS) / "trucos.json").read_text(encoding="utf-8"))
     fuentes = {t["id"]: t for t in origen["trucos"]}
     categorias = {c["id"]: c for c in origen["categorias_trucos"]}
-    catalogo = i18n.catalogo("en")
+    catalogo = _catalogo_ingles(monkeypatch)
     menus_trucos.menu_principal(p)
     principal = p.app.pila[-1]
     leidas = set()
@@ -122,23 +135,27 @@ def test_trucos_f1_en_ingles(robot):
     print(f"Native English F1: {len(categorias)} cheat categories and {len(leidas)} cheat definitions checked.")
 
 
+@pytest.mark.parametrize("clave", ["permitir_trucos", "movimiento_vehiculo"])
 @pytest.mark.parametrize("cambio", ["ausente", "reemplazado"])
-def test_control_negativo_f1_detecta_catalogo_perdido(robot, monkeypatch, cambio):
+def test_control_negativo_f1_detecta_catalogo_perdido(robot, monkeypatch, cambio, clave):
     assert i18n.actual() == "en"
     robot.app.cfg["detalle_voz"] = "normal"
     construido = menus_juego.opciones(robot.app, abrir=False)
-    ayuda = _camino(construido.opciones, "permitir_trucos")[-1].ayuda
+    ayuda = _camino(construido.opciones, clave)[-1].ayuda
     catalogo = i18n._estado["textos"]
     originales = [es for es, en in catalogo.items() if en == ayuda]
     assert originales and all(es != ayuda for es in originales)
+    if clave == "movimiento_vehiculo":
+        fragmento = json.loads((Path(i18n.carpeta("en")) / "mods" / "conduccion_cardinal.json").read_text(encoding="utf-8"))["textos"]
+        assert any(es in fragmento for es in originales), "La ayuda debe estar cubierta por un fragmento"
     for es in originales:
         if cambio == "ausente":
             monkeypatch.delitem(catalogo, es)
         else:
             monkeypatch.setitem(catalogo, es, es)
-    menu, opcion = _opcion_real(robot, "permitir_trucos")
+    menu, opcion = _opcion_real(robot, clave)
     assert opcion.ayuda in originales
     with pytest.raises(AssertionError, match="Spanish F1 help:"):
         _leer_f1(robot, menu, opcion)
     assert fugas.fugas(robot.app.voz.registro[-1])
-    print(f"PASS negative control: native F1 detects a {cambio} English catalog help entry.")
+    print(f"PASS negative control: native F1 detects a {cambio} English catalog help entry for {clave}.")

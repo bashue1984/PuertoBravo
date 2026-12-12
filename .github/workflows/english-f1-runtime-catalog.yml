@@ -1,0 +1,40 @@
+name: Native English runtime catalog help
+on:
+  push:
+    branches: ['bugfix/english-f1-runtime-catalog-20261212']
+permissions:
+  contents: read
+jobs:
+  english:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Check syntax and architecture
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 pruebas/en_ayuda_opciones.py pruebas/test_ayuda_f1_ingles.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Read native F1 from committed catalog plus runtime fragments, without regeneration
+        run: python -m pytest pruebas/test_ayuda_f1_ingles.py -q -s
