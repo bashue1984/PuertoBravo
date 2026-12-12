@@ -1,6 +1,7 @@
 """Las pantallas de la mente y la vida que sigue (1.8.3, mente.py y vida_sigue.py): los pensamientos, el diario, los
 gustos de tu gente, cómo estás por dentro, la crisis de estrés, la terapia, la lavadora y la lavandería, la notaría con
 el testamento, las respuestas que abren las voces interiores y los temas de conversación con chispa o frenazo."""
+from . import estres_personas as EP
 from .i18n import tr
 from . import mente as MN
 from . import vida_sigue as VS
@@ -16,6 +17,9 @@ def opciones_movil(p, Opcion_=Opcion):
         ops.append(Opcion_(lambda: tr("Pensamientos: {n} tuyos, {o} por decidir").format(n=len(p.mv()["pens"]), o=len(p.mv()["ofrecidos"])),
                            lambda: menu_pensamientos(p),
                            ayuda=tr("Ideas que surgen de lo que vives. Haz tuya una y, en unos días, te deja una ventaja y un lastre para siempre. Hay pocos huecos, y quitar una cuesta.")))
+    if MN.estres_activo(p):
+        ops.append(Opcion_(tr("Actitud ante tus propios delitos"), lambda: EP.menu_actitud(p),
+                           ayuda=tr("Elige si te desagradan, te son indiferentes o disfrutas tus propios delitos. Solo cambia el estrés por esos actos; se guarda con tu personaje.")))
     if MN.diario_activo(p):
         ops.append(Opcion_(lambda: tr("Tu diario personal: {n} entradas").format(n=len(p.mv()["diario"])), lambda: menu_diario(p),
                            ayuda=tr("Cada noche se escribe solo lo que piensas de tu día. Se lee por días, el más reciente primero.")))

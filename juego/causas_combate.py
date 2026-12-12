@@ -1,4 +1,5 @@
 """Notifica la causa del golpe letal, nunca una etiqueta de daño histórico."""
+from . import estres_personas as EP
 from . import defensa_propia, sucesion_laboral
 from . import reacciones_derrota
 from . import misiones_captura
@@ -16,6 +17,7 @@ def baja(p, q, causa_jugador, autor=None):
         return
     q._causa_baja_notificada = True
     q._causa_baja_jugador = causa_jugador
+    EP.baja(p, q, causa_jugador, autor)
     reacciones_derrota.baja(p, q, causa_jugador, autor)
     misiones_captura.baja(p, q, causa_jugador)
     sucesion_laboral.baja(p, q, causa_jugador, autor=autor)

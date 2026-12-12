@@ -6,6 +6,7 @@ truco del jugador. Una causa ambiental nunca pasa por el daño del jugador.
 import math
 import random
 
+from . import estres_personas as EP
 from .entidades import Persona
 from . import vehiculos_calle as VC
 
@@ -62,10 +63,11 @@ def factor_paso(p, q):
 
 
 def factor_punteria(p, q):
+    estres = EP.factor_punteria(p, q)
     if not p.cfg["atropellos_realistas"] or not _valido(p, q):
-        return 1.0
+        return estres
     x = _lesion(p, q)
-    return max(0.0, 1.0 + x["punteria"]) if x else 1.0
+    return estres * max(0.0, 1.0 + x["punteria"]) if x else estres
 
 
 def herir(p, q, dano, responsable=False, autor=None, atropello=False):

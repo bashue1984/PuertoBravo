@@ -25,6 +25,7 @@ import time
 
 from .ajustes import Ajustes, quien_es
 from . import trucos_supervivencia as TS
+from . import estres_personas as EP
 
 AJ = Ajustes("mente", {
     "secreto_prob": 45, "voz_prob_siempre": 70, "momento_cada": 240, "huecos": 3, "quitar_animo": 10, "quitar_estres": 12,
@@ -341,7 +342,7 @@ class Mente:
         elif euros > 0:
             self.dar_dinero(euros)
         if _num(v.get("estres")):
-            self.mv_estres(_num(v.get("estres")), callar=True)
+            self.mv_estres(_num(v.get("estres")), callar=True, fuente="pensamientos")
         if v.get("rumor"):
             partes.append(f"{f['nombre']}: " + self.rumor())
         if v.get("huye"):
@@ -416,7 +417,7 @@ class Mente:
         del d["pens"][ident]
         if AJ("quitar_animo"):
             self.cambiar_animo(-AJ("quitar_animo"))
-        self.mv_estres(AJ("quitar_estres"), callar=True)
+        self.mv_estres(AJ("quitar_estres"), callar=True, fuente="pensamientos")
         return huecos(AJ.frase("frases_quitar"), nombre=(x or {}).get("nombre", ident))
 
     def mv_pens_madurar(self):
@@ -433,9 +434,9 @@ class Mente:
         f = AJE("fuerte") if self.cfg["estres"] == "fuerte" else AJE("suave")
         return f
 
-    def mv_estres(self, n, callar=False):
+    def mv_estres(self, n, callar=False, fuente=None):
         """Suma (o resta) estrés. Lo que sube se multiplica por la opción y por tus hábitos y pensamientos."""
-        if not estres_activo(self) or not n:
+        if not estres_activo(self) or not n or not EP.permite(self, n, fuente):
             return
         d = self.mv()
         antes = d["estres"]
@@ -464,12 +465,13 @@ class Mente:
                 self._mv_sucesos_de = AJE.l.get("sucesos")
             for pref, n in suc.items():
                 if nombre.startswith(pref):
+                    EP.sonido(self, nombre, xy, n)
                     t = getattr(self, "_mv_t_suc", {})
                     self._mv_t_suc = t
                     ahora = time.monotonic()
                     if ahora - t.get(pref, -1e9) >= AJE("cada_seg"):
                         t[pref] = ahora
-                        self.mv_estres(n)
+                        self.mv_estres(n, fuente=EP.fuente(nombre))
                     break
         momento = "policia" if nombre == "estrella_sube" else self.mv_tiroteo(xy) if nombre.startswith("disparo_") else "cita" if nombre == "cita" \
             else "hijos" if nombre in ("recien_nacido", "nino_risa") else None

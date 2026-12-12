@@ -32,6 +32,7 @@ data/datos/caos.json, editables con el editor de mods.
 """
 import random
 
+from . import estres_personas as EP
 from .ajustes import Ajustes
 from .i18n import tr
 from . import gente as G
@@ -248,7 +249,7 @@ def _conciencia(p):
     p.mv_susurro(v, AJ.frase("frases_conciencia"))
 
 
-def _consecuencias(p, que):
+def _consecuencias(p, que, victima=None):
     """Fama, prestigio, doble vida y estrés de un destrozo o una agresión. que: vehiculo, peaton o quemado."""
     f = factor(p)
     fama = AJ("fama_" + que)
@@ -263,7 +264,7 @@ def _consecuencias(p, que):
     es = AJ("estres_" + ("peaton" if que == "peaton" else "vehiculo"))
     if es and hasattr(p, "mv_estres"):
         try:
-            p.mv_estres(es * f, callar=True)
+            EP.delito(p, p.j, victima, es * f)
         except Exception:
             pass
     _conciencia(p)
@@ -622,7 +623,7 @@ def peaton_herido(p, q, dano, atropello=False):
             pesos["defiende"] = 0
         que = _elegir(list(pesos.items())) or "huye"
         q.caos = que
-        _consecuencias(p, "peaton")
+        _consecuencias(p, "peaton", q)
         if not _testigos(p, x, y, sin=q) and random.random() * 100 < AJ("denuncia_victima_prob"):
             _denuncia_luego(p, AJ("puntos_denuncia") * factor(p), tr("agresión"), q)       # nadie lo vio, pero quien lo sufrió denuncia
         _rencor(p, f["nombre"], g, "peaton", x, y)
@@ -680,7 +681,7 @@ def peaton_muere(p, q, atropello=False):
     if atropello or en_red(p) or q.tag is not None:
         return
     if getattr(q, "caos", None) is None:
-        _consecuencias(p, "peaton")
+        _consecuencias(p, "peaton", q)
 
 
 # ====================================================================== cada fotograma, a medianoche y al detenerte
