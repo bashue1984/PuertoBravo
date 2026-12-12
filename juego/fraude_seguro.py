@@ -12,6 +12,7 @@ Los números y las frases, con las del perito, están en data/datos/golpes_ofici
 """
 import random
 
+from . import proteccion_jugador as PJ
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -86,7 +87,7 @@ class FraudeSeguro:
         protegida = self.cfg["invulnerable"] or self.truco("invencible") or trucos_contacto.protegido(self, self.j)
         if not protegida and not self.transicion:
             antes = self.j.salud
-            self.j.salud = max(1.0 if self.cfg["fraude_seguro"] != "realista" else 0.0, antes - dano)
+            self.j.salud = PJ.limitar_salud(self, max(1.0 if self.cfg["fraude_seguro"] != "realista" else 0.0, antes - dano))
             from . import vehiculos_delincuentes
             vehiculos_delincuentes.dano_jugador(self, antes, self.j.salud)
         texto = [quien_es(AJ.frase("frases_caida"))]

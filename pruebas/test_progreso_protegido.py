@@ -246,3 +246,48 @@ def test_control_negativo_detecta_perdida_del_pico(robot, monkeypatch):
     p.j.hab["punteria"] = 1
     with pytest.raises(AssertionError):
         assert p.j.hab["punteria"] == 7200
+
+
+@pytest.mark.parametrize("contexto", ["permiso", "servidor"])
+@pytest.mark.parametrize("escritura", ["referencia", "mapa"])
+def test_reactivar_y_escribir_sin_lectura_captura_el_valor_actual(robot, contexto, escritura):
+    p = preparar(robot)
+    p.j.animo = 130
+    p.j.hab["punteria"] = 7800
+    guardado = p.j.hab
+    if contexto == "permiso":
+        p.cfg["permitir_trucos"] = False
+    else:
+        p.en_servidor, p.sv = True, {"info": {"trucos_nivel": "personaje"}}
+    p.j.animo = 150
+    guardado["punteria"] = 9000
+    if contexto == "permiso":
+        p.cfg["permitir_trucos"] = True
+    else:
+        p.en_servidor = False
+    p.j.animo = 20
+    if escritura == "referencia":
+        guardado["punteria"] = 1
+    else:
+        p.j.hab = {"punteria": 1}
+    assert p.j.animo == 150 and p.j.hab["punteria"] == 9000
+
+
+def test_no_inventa_picos_del_periodo_apagado_ya_perdidos(robot):
+    p = preparar(robot)
+    p.j.animo = 130
+    p.cfg["permitir_trucos"] = False
+    p.j.animo = 180
+    p.j.animo = 20
+    p.cfg["permitir_trucos"] = True
+    p.j.animo = 10
+    assert p.j.animo == 130
+
+
+@pytest.mark.parametrize("marca", ["_herencia_iniciada", "_herencia_consumida"])
+def test_no_restaurar_salud_de_una_vida_ya_archivada(robot, marca):
+    p = preparar(robot)
+    p.j.salud_max = p.j.salud = 150
+    setattr(p, marca, True)
+    p.j.salud = 0
+    assert p.j.salud == 0

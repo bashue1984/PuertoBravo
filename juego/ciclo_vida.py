@@ -8,6 +8,7 @@ import math
 import random
 import uuid
 
+from . import proteccion_jugador as PJ
 from .i18n import tr
 from .menus import Menu, Opcion, ampliar_menu
 from .estado_infancia import en_curso as _infancia_activa
@@ -559,6 +560,8 @@ def paso(p, minutos):
 
 def procesar_muerte(p):
     if not local(p) or not getattr(p.j, "ciclo_vida", {}).get("muerte_pendiente"):
+        return False
+    if PJ.evitar_muerte(p, natural=True):
         return False
     if p.transicion or not p.app.pila or p.app.pila[-1] is not p:
         return False

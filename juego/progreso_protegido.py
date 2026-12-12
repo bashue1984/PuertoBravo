@@ -39,8 +39,13 @@ def asignar(j, nombre, valor):
     actual = politica(j)
     if actual is not None and nombre in CAMPOS:
         if nombre in MAPAS and isinstance(valor, dict):
+            anterior = object.__getattribute__(j, "__dict__").get(nombre)
+            if isinstance(anterior, Mapa):
+                anterior.sincronizar()
             valor = Mapa(j, nombre, plano(valor))
         elif nombre in ATRIBUTOS:
+            anterior = object.__getattribute__(j, "__dict__").get(nombre)
+            actual.ajustar(j, "atributos", nombre, anterior)
             valor = actual.ajustar(j, "atributos", nombre, valor)
     object.__setattr__(j, nombre, valor)
     if actual is not None and nombre in MAPAS and isinstance(valor, Mapa):
@@ -119,6 +124,7 @@ class Mapa(dict):
     def __setitem__(self, clave, valor):
         j, p = self._politica()
         if p is not None:
+            p.ajustar(j, self.nombre, clave, dict.get(self, clave))
             valor = p.ajustar(j, self.nombre, clave, valor)
         dict.__setitem__(self, clave, valor)
 
@@ -219,7 +225,8 @@ class Progreso(Subsistema):
 
     def cuerpo(self, j):
         p = self.p
-        if self.suspendido or p.j is not j or getattr(p.app, "partida", None) is not p:
+        if (self.suspendido or p.j is not j or getattr(p.app, "partida", None) is not p
+                or getattr(p, "_herencia_iniciada", False) or getattr(p, "_herencia_consumida", False)):
             return None
         comunidad = object.__getattribute__(j, "__dict__").get("comunidad")
         c = getattr(comunidad, "ciclo_vida", {}).get("jugador")
