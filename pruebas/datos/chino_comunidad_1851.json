@@ -1802,7 +1802,7 @@
     "aviso_chino_exacto": "<p><strong>社区版说明：</strong>本中文手册涵盖官方基础内容。部分社区版专用文本尚未翻译；社区版的专用功能和按键差异请参阅<a href=\"manual_en.html\" hreflang=\"en\">英文手册</a>以及游戏文件夹中的完整英文主手册 README.md。</p>",
     "cantidad_etiquetas_oficial": 8672,
     "firma_etiquetas_oficial": "7c1027834db1b44d33e6e7576441052879c5a919568761aa4740c7427fd9fbc6",
-    "firma_etiquetas_ingles_comunidad": "1f6187cf702047af912c6bdb0e0c117715c3902a2e617ba56085b323d406cec3",
+    "firma_etiquetas_ingles_comunidad": "56d9db09097ba4033f2df4437179cf173ddfeb3a0e022282e03e5103e2eaad1c",
     "ids_oficiales": [],
     "titulos_oficiales": [
       [
@@ -3508,6 +3508,7 @@
       "community-historic-district",
       "community-neighbourhood-services",
       "community-personal-music",
+      "community-player-protection",
       "community-repairs-1-8-5-6",
       "community-roadside-services",
       "community-romance",
@@ -3525,6 +3526,10 @@
       [
         "h2",
         "Community 1.8.5.7: your childhood record"
+      ],
+      [
+        "h2",
+        "Community 1.8.5.7: player immortality and protected progress"
       ],
       [
         "h2",
@@ -3693,7 +3698,7 @@
       {
         "id": "community-family-homes",
         "revision": "Traducción comunitaria 1.8.5.7 revisada: familia con identidades persistentes, música personal protegida y expediente infantil de solo lectura. Conserva la base oficial y los apartados históricos.",
-        "html_exacto": "<section id=\"community-family-homes\">\n<h2>社区版 1.8.5.7：家人的姓名、联系人和住所</h2>\n<p>父母会获得名字，家庭照护者会获得名字和姓氏。已有的个人姓名保持不变。童年家庭状态先显示你的全名、年龄和心情。</p>\n<p>成年后，他们的号码会保存到手机 → 你的熟人中，并在监狱剧情和存档中保留。家庭联系人显示同一位家人当前的年龄、住所或照护机构，以及死亡或失踪状态。打电话和 GPS 指路不会创建替代人物。结识更多熟人也不会挤掉这些家庭联系人。</p>\n<p>父母共住在奶奶公寓旁的一所房屋，照护者另有一所邻近的房屋。童年照护仍使用原有家庭住所。成年时，仍在世的家人会搬到这些房屋，除非已有其他安置或正在转移。走到门口按 Enter 即可探访。这些房屋不是玩家的房产，也不是免费车库。照护、衰老、物品、死亡和亲属关系限制始终属于原来的人物。</p>\n</section>"
+        "html_exacto": "<section id=\"community-family-homes\">\n<h2>社区版 1.8.5.7：家人的姓名、联系人和住所</h2>\n<p>父母会获得名字，家庭照护者会获得名字和姓氏。已有的个人姓名保持不变。童年家庭状态先显示你的全名、年龄和心情。</p>\n<p>成年后，他们的号码会保存到手机 → 你的熟人中，并在监狱剧情和存档中保留。家庭联系人显示同一位家人当前的年龄、住所或照护机构，以及死亡或失踪状态。打电话和 GPS 指路不会创建替代人物。结识更多熟人也不会挤掉这些家庭联系人。</p>\n<p>父母共住在奶奶公寓旁的一所房屋，照护者另有一所邻近的房屋。童年照护仍使用原有家庭住所。成年时，仍在世的家人会搬到这些房屋，除非已有其他安置或正在转移。走到门口按 Enter 即可探访。正常游戏中，这些房屋不是玩家的房产，也不是免费车库；已有的全部房产作弊仍然适用。照护、衰老、物品、死亡和亲属关系限制始终属于原来的人物。</p>\n</section>"
       },
       {
         "id": "community-personal-music",
@@ -3703,7 +3708,12 @@
       {
         "id": "community-childhood-record",
         "revision": "Traducción comunitaria 1.8.5.7 revisada: familia con identidades persistentes, música personal protegida y expediente infantil de solo lectura. Conserva la base oficial y los apartados históricos.",
-        "html_exacto": "<section id=\"community-childhood-record\">\n<h2>社区版 1.8.5.7：你的童年成长记录</h2>\n<p>在童年手机中按 M，或在成年后的手机中打开<strong>童年成长记录</strong>。可游玩的监狱里也能从 Escape 菜单打开。<strong>学习与结果</strong>包含在校或居家课程、作业、缺勤和提醒；<strong>童年经历</strong>还包括公园、游戏和友谊。用方向键浏览，按 Enter 再听一次，按 F1 查看详情。</p>\n<p>这份个人记录与游戏成就分开。阅读不会发放任何奖励、重复活动或推进时间。课程记录完成情况和出勤，但不提供数字分数，而是显示<strong>未记录成绩</strong>。真正提出问题的活动会保留实际答对或答错的结果。答错后的练习与不再获奖的重复练习分别记录。</p>\n<p>更新后的已完成选择才开始记录。同一角色在同一起始日期作出相同选择且结果相同，会合并成一条记录，注明次数和总分钟数。日常饮食、休息和自动时间推进不会填满记录。中断的活动和失效菜单操作不会虚构完成事件。旧存档可显示已有总数，但不会重建未保存的每日事件或成绩。</p>\n<p>记录跟随同一角色保留到成年、监狱和存档中。新游戏或继任者不会把其他角色的童年当成自己的。零用钱、已兑换奖券所得和银行资金照常保留到成年及监狱阶段，正常支出仍会扣除。记录本身不发放也不移除金钱。</p>\n</section>"
+        "html_exacto": "<section id=\"community-childhood-record\">\n<h2>社区版 1.8.5.7：你的童年成长记录</h2>\n<p>在童年手机中按 M，或在成年后的手机中打开<strong>童年成长记录</strong>。可游玩的监狱里也能从 Escape 菜单打开。<strong>学习与结果</strong>包含在校或居家课程、作业、缺勤和提醒；<strong>童年经历</strong>还包括公园、游戏和友谊。用方向键浏览，按 Enter 再听一次，按 F1 查看详情。</p>\n<p>这份个人记录与游戏成就分开。阅读不会发放任何奖励、重复活动或推进时间。课程记录完成情况和出勤，但不提供数字分数，而是显示<strong>未记录成绩</strong>。真正提出问题的活动会记录回答是否正确。答错后的练习与不再获奖的重复练习分别记录。</p>\n<p>更新后的已完成选择才开始记录。同一角色在同一起始日期作出相同选择且结果相同，会合并成一条记录，注明次数和总分钟数。日常饮食、休息和自动时间推进不会填满记录。中断的活动和失效菜单操作不会虚构完成事件。旧存档可显示已有总数，但不会重建未保存的每日事件或成绩。</p>\n<p>记录跟随同一角色保留到成年、监狱和存档中。新游戏或继任者不会把其他角色的童年当成自己的。零用钱、已兑换奖券所得和银行资金照常保留到成年及监狱阶段，正常支出仍会扣除。记录本身不发放也不移除金钱。</p>\n</section>"
+      },
+      {
+        "id": "community-player-protection",
+        "revision": "Protecciones comunitarias 1.8.5.7 revisadas: inmortalidad del jugador y progreso independiente; conserva historia y catálogo oficial.",
+        "html_exacto": "<section id=\"community-player-protection\">\n<h2>社区版 1.8.5.7：玩家不死与进度保护</h2>\n<p><strong>玩家不死</strong>现在可防止玩家因战斗、爆炸、气体、火焰、坠落、溺水、车辆事故、衰老或虚构疾病而死亡。仅开启不死时，伤害仍可将生命降至1；不受伤害仍是独立作弊。你会成长至18岁，此后停止衰老。NPC仍会死亡，也不会复活早已死亡的角色。</p>\n<p>不死的驾驶员会在所乘车辆被毁时安全弹出并存活；不死不会修复车辆或提供无限空气。这些保护沿用现有的离线作弊权限。疾病免疫和压力保护仍相互独立，单独使用不能阻止其他伤害或衰老。</p>\n<p><strong>锁定已达标的属性和技能</strong>是独立开关，默认关闭。开启后，达到100或以上的有益属性和10级技能会保留这个身体已保存的最高值。包括生命、最大生命、护甲、专注、心情、声望、名气、烹饪、体能、珠宝制作和精神。数值仍可继续增加。技能保留超过6000的经验，但等级和实际效果仍以10为上限。</p>\n<p>作弊菜单会标明已保存的最低值并显示技能经验。右方向键可增加受保护数值；从10级开始增加600经验，但不提高等级上限。关闭保护或失去作弊权限会立即允许下降；重新开启会恢复同一身体的最低值。不转移其他身体的进度、不保护NPC，也不锁定饥饿、口渴、困倦、污垢、压力或通缉等级。仅允许作弊不会开启此开关。</p>\n</section>"
       }
     ]
   },
@@ -3714,11 +3724,11 @@
   },
   "novedades_comunidad_actual": {
     "version": "1.8.5.7",
-    "cantidad_puntos": 3,
+    "cantidad_puntos": 5,
     "bloques_revisados": {
-      "en": "87734c1c8c50fefedbf1519cddb44ef4b7b07104f58d306581227784fc0325ff",
-      "es": "152ecdbed5ce11abffec8df4d7bb2f7d45d9cb97f12c51e3970bd724f37d0629",
-      "zh": "711fed4d479767750273fcbdef3be05744653c6f3f3539c7e806ef4cc1362f81"
+      "en": "a67efa5a967fbc11f947290502c0ba6ae25b9a78bf6976e0735496ff98c75587",
+      "es": "4a34987e819ab95c688fae97c7933d658e0ff7754a890f3c0c1476a753a6d5df",
+      "zh": "899df8d112fa4b543b095686ffd83123639abea8773ff4e2bd7ac1203d64aa72"
     }
   }
 }

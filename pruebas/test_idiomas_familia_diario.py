@@ -10,7 +10,7 @@ from juego import i18n
 
 RAIZ = Path(__file__).resolve().parents[1]
 IDIOMAS = ("en", "pl", "pt", "ru", "vi", "zh")
-FRAGMENTOS = ("familia_origen", "infancia_diario")
+FRAGMENTOS = ("familia_origen", "infancia_diario", "inmortalidad_jugador", "progreso_protegido")
 
 
 def _fragmento(idioma, nombre):
@@ -54,3 +54,12 @@ def test_las_etiquetas_del_expediente_coinciden_con_el_manual(idioma):
     manual = (RAIZ / "data" / "docs" / f"manual_{idioma}.html").read_text(encoding="utf-8")
     for origen in ("Expediente de tu infancia", "Escolaridad y resultados", "Cuenta de tu infancia"):
         assert "<strong>" + catalogo[origen] + "</strong>" in manual, (idioma, origen)
+
+
+@pytest.mark.parametrize("idioma", ("en", "pl", "pt", "vi", "zh"))
+def test_las_protecciones_nuevas_tienen_etiquetas_reales_en_la_guia(idioma):
+    manual = (RAIZ / "data" / "docs" / f"manual_{idioma}.html").read_text(encoding="utf-8")
+    for nombre, clave in (("inmortalidad_jugador", "Inmortalidad del jugador"),
+                          ("progreso_protegido", "Proteger estadísticas y habilidades completadas")):
+        etiqueta = _fragmento(idioma, nombre)[clave]
+        assert "<strong>" + etiqueta + "</strong>" in manual, (idioma, clave)
