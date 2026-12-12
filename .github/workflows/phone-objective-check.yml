@@ -38,3 +38,7 @@ jobs:
           exit $LASTEXITCODE
       - name: Native phone objective after abandonment and without a mission
         run: python -m pytest pruebas/test_movil_objetivo_sin_mision.py -q -s
+      - name: Native phone objective in English
+        env:
+          PUERTOBRAVO_IDIOMA: en
+        run: python -m pytest pruebas/test_movil_objetivo_sin_mision.py -q -s

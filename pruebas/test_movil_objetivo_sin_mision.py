@@ -2,7 +2,7 @@
 import pygame
 import pytest
 
-from juego import menus_movil
+from juego import i18n
 from juego.menus import Menu
 from pruebas.ayudas.menus import elegir
 from pruebas.test_182_trucos import _partida
@@ -25,13 +25,13 @@ def abrir(robot):
     robot.tecla(pygame.K_m)
     menu = robot.app.pila[-1]
     assert isinstance(menu, Menu)
-    assert any(o.texto == "Objetivo actual" for o in menu.opciones)
+    assert any(o.texto == i18n.tr("Objetivo actual") for o in menu.opciones)
     return menu
 
 
 def leer(robot, menu):
     robot.app.voz.registro.clear()
-    elegir(robot, "Objetivo actual")
+    elegir(robot, i18n.tr("Objetivo actual"))
     dicho = robot.dicho()
     assert dicho
     assert robot.app.pila[-1] is menu
@@ -51,14 +51,15 @@ def test_objetivo_del_movil_sin_mision_no_cierra_el_juego(robot, situacion):
         assert not p.misiones_disponibles()
     if situacion == "abandonada":
         abrir(robot)
-        elegir(robot, "Abandonar la misión en curso")
+        elegir(robot, i18n.tr("Abandonar la misión en curso"))
         assert p.mision is None and robot.app.pila[-1] is p
     menu = abrir(robot)
     if situacion == "menu_abierto":
         p.abandonar_mision()
         assert robot.app.pila[-1] is menu and p.mision is None
     dicho = leer(robot, menu)
-    assert "No tienes ninguna misión en curso" in dicho or "Has completado todas las misiones" in dicho
+    prefijo = i18n.tr("No tienes ninguna misión en curso. Disponible: {titulo}, en {nombre_lugar}. Abre el móvil con M para marcarla en el GPS.").split("{titulo}")[0]
+    assert prefijo in dicho or i18n.tr("Has completado todas las misiones de la historia. La ciudad es tuya.") in dicho
     assert p.mision is None
 
 
@@ -69,3 +70,30 @@ def test_objetivo_del_movil_con_mision_conserva_la_descripcion(robot):
     menu = abrir(robot)
     dicho = leer(robot, menu)
     assert titulo in dicho and p.mision is ms
+
+
+def test_objetivo_abandonado_guardado_y_recargado_se_puede_leer(robot):
+    p = preparar(robot, mision=True)
+    p.abandonar_mision()
+    datos = p.a_dict()
+    robot.app.empezar_partida(datos)
+    robot.saltar_dialogos()
+    assert robot.p.mision is None
+    menu = abrir(robot)
+    leer(robot, menu)
+
+
+def test_fila_en_curso_obsoleta_no_reanuda_una_mision_abandonada(robot):
+    p = preparar(robot, mision=True)
+    abrir(robot)
+    elegir(robot, i18n.tr("Misiones disponibles"))
+    menu = robot.app.pila[-1]
+    prefijo = i18n.tr("En curso: {titulo}. {v}").split("{titulo}")[0]
+    assert any(o.texto.startswith(prefijo) for o in menu.opciones)
+    p.abandonar_mision()
+    robot.app.voz.registro.clear()
+    elegir(robot, prefijo)
+    assert p.mision is None and robot.dicho()
+    assert robot.app.pila[-1] is p or robot.app.pila[-1] is menu
+    robot.tecla(pygame.K_m) if robot.app.pila[-1] is p else robot.tecla(pygame.K_ESCAPE)
+    assert isinstance(robot.app.pila[-1], Menu)
