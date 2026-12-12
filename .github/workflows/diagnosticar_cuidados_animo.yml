@@ -26,24 +26,38 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
-      - name: Trace native daily mood sources
+      - name: Architecture
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Native care regression
+        run: python herramientas/probar_rapido.py pruebas/test_cuidados_mayores.py -n 2
+      - name: Deliberately remove each native mood effect
         shell: python
         run: |
           from pathlib import Path
-          for path in Path("juego").glob("*.py"):
-              lines = path.read_text(encoding="utf-8-sig").splitlines()
-              for index, line in enumerate(lines):
-                  if "animo" in line and ("cumple" in line or "-=" in line or "j.animo =" in line or "sortear_dia" in line):
-                      print(f"{path}:{index + 1}: " + "\n".join(lines[max(0, index - 2):index + 3]))
-      - name: Complete native care file with gameplay selection
-        shell: python
-        run: |
           import subprocess
           import sys
-          for attempt in range(5):
-              print(f"Full care attempt {attempt + 1}", flush=True)
-              result = subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_cuidados_mayores.py", "-n", "2", "--", "-m", "not unit or slow"],
-                  text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-              print(result.stdout, flush=True)
-              if result.returncode:
-                  raise SystemExit(result.returncode)
+          cases = [
+              ("juego/cuidados_mayores.py",
+               'self.j.animo = min(100.0, max(0.0, _n(self.j.animo)) + calidad / 10.0)',
+               'self.j.animo = min(100.0, max(0.0, _n(self.j.animo)))'),
+              ("juego/adultos.py",
+               'j.animo += (55 - j.animo) * 0.12 + (2 if j.perro else 0)',
+               'j.animo += (2 if j.perro else 0)'),
+          ]
+          for name, old, broken in cases:
+              path = Path(name)
+              saved = path.read_text(encoding="utf-8")
+              assert saved.count(old) == 1, name
+              try:
+                  path.write_text(saved.replace(old, broken), encoding="utf-8")
+                  result = subprocess.run([sys.executable, "herramientas/probar_rapido.py",
+                      "pruebas/test_cuidados_mayores.py::test_el_jugador_mayor_entra_recibe_cuidados_reales_y_sale_libremente", "-n", "1"],
+                      text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                  print(result.stdout, flush=True)
+                  assert result.returncode == 1, name
+                  assert "test_el_jugador_mayor_entra_recibe_cuidados_reales_y_sale_libremente" in result.stdout
+                  assert "Resultado: 0 pasadas, 1 fallidas, 0 omitidas." in result.stdout, name
+                  assert "assert" in result.stdout, name
+              finally:
+                  path.write_text(saved, encoding="utf-8")
+              print(f"Detected removal of native mood effect: {name}", flush=True)
