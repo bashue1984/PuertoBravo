@@ -1442,6 +1442,30 @@
       "ayuda": "Impide cualquier muerte del jugador, incluso por combate, accidentes, ahogamiento, vejez o enfermedades ficticias. Puedes recibir daño sin bajar de 1 de salud; No recibir daño evita ese daño. Creces hasta los 18 años y después dejas de envejecer. No protege a los NPC."
     },
     {
+      "id": "envejecimiento_espiritual",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Envejecimiento espiritual",
+      "ayuda": "Con Inmortalidad apagada, sigues envejeciendo sin deterioro por vejez y pasas gradualmente a ser espíritu a los cien años. Una muerte anterior también continúa como espíritu. Inmortalidad tiene prioridad: creces hasta los dieciocho y después no envejeces."
+    },
+    {
+      "id": "espiritu_poderes",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Poderes del espíritu",
+      "ayuda": "Mientras eres espíritu puedes actuar sobre el mundo. Tu presencia puede aterrorizar a los enemigos y animar a quienes ayudan a la comunidad. Sin este interruptor, un espíritu solo observa, viaja y usa sus opciones de continuación."
+    },
+    {
+      "id": "volver_espiritu",
+      "categoria": "salud",
+      "tipo": "accion",
+      "donde": "solo",
+      "nombre": "Volver a ser espíritu",
+      "ayuda": "Solo sin conexión y después de la infancia. Abandonas voluntariamente tu forma corporal, incluso con Inmortalidad puesta y sin terminar la historia de 1929. Desde el móvil puedes reencarnar en un cuerpo adulto en el mismo mundo. Sin trucos, esta opción se desbloquea al terminar la historia de 1929."
+    },
+    {
       "id": "inmunidad_enfermedades",
       "categoria": "salud",
       "tipo": "interruptor",

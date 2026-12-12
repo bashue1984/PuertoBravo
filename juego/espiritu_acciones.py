@@ -69,7 +69,11 @@ class EspirituAcciones(Subsistema):
             # ya ven el modo observador y no conceden premios al cerrarse.
             p = self.p
             while p in p.app.pila and p.app.pila[-1] is not p:
-                p.app.cerrar(p.app.pila[-1])
+                pantalla = p.app.pila[-1]
+                for atributo in ('al_cerrar', 'al_terminar', 'al_aceptar'):
+                    if hasattr(pantalla, atributo):
+                        setattr(pantalla, atributo, None)
+                p.app.cerrar(pantalla)
 
     def tecla(self, ev):
         p = self.p

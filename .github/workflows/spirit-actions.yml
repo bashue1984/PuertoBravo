@@ -1,0 +1,57 @@
+name: Spirit native actions
+on:
+  push:
+    branches: ['work/spirit-actions-1859-20261212']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Architecture before gameplay
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Syntax and undefined names
+        run: python -m ruff check --select E9,F63,F7,F82 juego pruebas/test_espiritu_acciones.py
+      - name: Native spirit actions
+        run: python -m pytest pruebas/test_espiritu_acciones.py -q --tb=short
+      - name: Detect disabled observer guard
+        shell: python
+        run: |
+          import os, sys
+          sys.path.insert(0, os.getcwd())
+          import pytest
+          from juego import acciones_jugador as A
+          A.espiritu.observador = lambda p: False
+          result = pytest.main(["pruebas/test_espiritu_acciones.py::test_observador_no_recoge_objetos_ni_activa_los_premios", "-q", "--tb=short"])
+          if result != 1:
+              raise SystemExit("Broken pickup guard was not detected: " + str(result))
+          print("Detected deliberately disabled native observer guard.")
+      - name: Detect permission leak in menu callback
+        shell: python
+        run: |
+          import os, sys
+          sys.path.insert(0, os.getcwd())
+          import pytest
+          from juego import espiritu_guardas as G
+          G.observador = lambda app: False
+          result = pytest.main(["pruebas/test_espiritu_acciones.py::test_callbacks_fisicos_guardados_se_revalidan", "-q", "--tb=short"])
+          if result != 1:
+              raise SystemExit("Broken callback guard was not detected: " + str(result))
+          print("Detected deliberately disabled native callback guard.")

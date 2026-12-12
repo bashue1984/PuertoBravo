@@ -1,5 +1,5 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
-from . import proteccion_jugador as PJ
+from . import proteccion_jugador as PJ, continuacion_vida, espiritu
 from .i18n import tr
 from .estado_infancia import activa as infancia_activa
 import math
@@ -315,7 +315,7 @@ class Combate:
         return o
 
     def atacar(self):
-        if infancia_activa(self):
+        if infancia_activa(self) or espiritu.observador(self):
             return
         j = self.j
         if equipo_especial.incapacitado(self, j):
@@ -659,7 +659,7 @@ class Combate:
 
     # ------------------------------------------------------------------ daños
     def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False):
-        if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
+        if (infancia_activa(self) or espiritu.observador(self)) and getattr(self, "_cm_autor_npc", None) is None:
             return
         if isinstance(p, misiones_seguimiento.Objetivo):
             if dano > 0:
@@ -768,7 +768,7 @@ class Combate:
                     p.estado = "ataca"
 
     def danar_jugador(self, dano, origen, *, atacante=None, causa=None):
-        if infancia_activa(self):
+        if infancia_activa(self) or espiritu.en_espiritu(self):
             return
         j = self.j
         if trucos_contacto.protegido(self, j):
@@ -1033,6 +1033,8 @@ class Combate:
             self.objetivo = None
 
     def actualizar_policia(self, dt):
+        if espiritu.en_espiritu(self):
+            return
         j = self.j
         n = sum(1 for u in UMBRAL if j.puntos_busqueda >= u)
         if n > j.estrellas:
@@ -1215,7 +1217,7 @@ class Combate:
                 if NN.conservar(self, p):
                     NN.interrumpir(self, p)
                 continue
-            if p.tipo == "policia" and j.estrellas > 0 and not p.hostil:   # un agente que estaba a otra cosa: ahora te buscan a ti
+            if p.tipo == "policia" and j.estrellas > 0 and not p.hostil and not espiritu.en_espiritu(self):   # un agente que estaba a otra cosa: ahora te buscan a ti
                 p.hostil, p.estado = True, "ataca"
             if NN.persona(self, p, dt):
                 continue
@@ -1272,6 +1274,13 @@ class Combate:
                         p.t_paso = (.3 if p.estado == "huye" else .55) * (.9 + (p.id % 9) * .025)
                         # un solo paso, con el ritmo y el tono de cada peatón
                         self.son("paso_npc", xy=(p.x, p.y), ref=3, maxd=28, vol=0.7, tono=.88 + .035 * (p.id % 8))
+                continue
+            # Los peatones y sus conflictos siguen; un espíritu no es un blanco físico.
+            if espiritu.en_espiritu(self):
+                if p.bloque is not None:
+                    antes_obstaculo = (p.x, p.y, p.u)
+                    p.u += p.sentido * p.vel * dt * NN.paso_total(self, p)
+                    self._pos_perimetro(p, antes_obstaculo)
                 continue
             # ------------------------------------------------------ hostiles
             if getattr(p, "inofensivo", False):
@@ -1409,7 +1418,7 @@ class Combate:
         espacio_contacto = trucos_contacto.espacio_ocupado(self)
         sostenido = ((pygame.K_LCTRL in t or pygame.K_RCTRL in t) if j.veh
                      else not espacio_contacto and not self.pesca and pygame.K_SPACE in t)
-        if (sostenido or self.rafaga_activa(bool(j.veh))) and trucos_mandos.repetir(self):
+        if not espiritu.observador(self) and (sostenido or self.rafaga_activa(bool(j.veh))) and trucos_mandos.repetir(self):
             self.atacar()
         o = self.objetivo
         if o is not None:
@@ -1451,7 +1460,7 @@ class Combate:
             return
         if PJ.evitar_muerte(self):
             return
-        if self.transicion:
+        if self.transicion or getattr(self, "_continuacion_menu", None) is not None:
             return
         vehiculos_delincuentes.dano_jugador(self)                 # el atropello mortal por masa pone salud a cero directamente
         combate_interiores.antes_transicion(self)
@@ -1474,8 +1483,13 @@ class Combate:
             if self.mision and not self.mision_en_escena():
                 self.fallar_mision(tr("Has muerto."))
             return
+        self.continuar_hospital()
+
+    def continuar_hospital(self):
+        """Atención hospitalaria tras la muerte, sin reiniciar el mundo."""
         if self.trabajo:
             self.terminar_trabajo(None)
+        j = self.j
         coste = min(j.dinero, self.precio("hospital_urgencias", 150))
         j.dinero -= coste
         j.animo = max(0.0, j.animo - 12)
@@ -1487,7 +1501,8 @@ class Combate:
         j.salud = j.salud_max
         j.blindaje = 0.0
         j.agachado = False
-        self.pasar_horas(6)
+        continuacion_vida.preparar_hospital(self)
+        continuacion_vida.horas_hospital(self)
         self.cancelar_gps()
 
         def fin():
