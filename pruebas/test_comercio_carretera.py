@@ -231,7 +231,8 @@ def test_tienda_welcome_break_articulos_no_comestibles_solo_para_llevar(robot):
     assert {"toallitas", "desodorante"} <= {o["id"] for o in c.ofertas(l, l.id, "llevar")}
     assert not {"toallitas", "desodorante"} & {o["id"] for o in c.ofertas(l, l.id, "comer")}
     p.j.suciedad = 80
-    permiso = lambda: p.app.pila[-1] is p
+    def permiso():
+        return p.app.pila[-1] is p
     pedido = c.solicitud(l, l.id, "comer", permiso)
     assert pedido is not None
     antes = _cuentas(p), p.j.suciedad
@@ -300,7 +301,8 @@ def test_cafeteria_del_hotel_vende_presencialmente_y_abona_la_caja_del_area(robo
     cabecera = p.lugares["sl_welcome_break"]
     p.j.propiedades.append(cabecera.id)
     oferta = c.ofertas(l, sid, "llevar")[0]
-    permiso = lambda: p.app.pila[-1] is p
+    def permiso():
+        return p.app.pila[-1] is p
     solicitud = c.solicitud(l, sid, "llevar", permiso)
     assert solicitud is not None
     dinero = p.j.dinero

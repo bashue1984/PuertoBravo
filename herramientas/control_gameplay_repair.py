@@ -33,7 +33,7 @@ for nombre, bueno, roto, prueba, caso in CASOS:
         salida = control.stdout + control.stderr
         print("CONTROL", nombre, "SALIDA", control.returncode, flush=True)
         print(salida[-18000:], flush=True)
-        assert control.returncode != 0 and "FAILED " in salida and caso in salida, nombre
+        assert control.returncode != 0 and "Fallo 1 de " in salida and (prueba + "::" + caso) in salida, nombre
     finally:
         ruta.write_text(original, encoding="utf-8")
     sano = subprocess.run(orden)

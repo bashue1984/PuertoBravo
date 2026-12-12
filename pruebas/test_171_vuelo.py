@@ -1578,7 +1578,7 @@ def test_un_juego_anterior_no_borra_los_hangares_ni_la_gente_de_la_banda_al_guar
 
 
 # ====================================================================== 10. en un servidor de verdad
-def test_en_un_servidor_se_vuela_de_una_localidad_a_otra_y_el_otro_jugador_lo_ve(dos, banco, datos_de_serie):
+def test_en_un_servidor_se_vuela_de_una_localidad_a_otra_y_el_otro_jugador_lo_ve(dos, banco, datos_de_serie):  # noqa: F811
     a, b = dos
     pa, pb = entrar(a, banco, "Aviadora"), entrar(b, banco, "Mirón")
     assert hasta(lambda: len(pa.remotos) == 1 and len(pb.remotos) == 1, a, b)
