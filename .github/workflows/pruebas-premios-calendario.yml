@@ -29,7 +29,7 @@ jobs:
       - name: Architecture contracts
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
       - name: Native calendar, replay, saves and shared reward checks
-        run: python herramientas/probar_rapido.py pruebas/test_infancia_rutina.py pruebas/test_infancia_pertenencias.py pruebas/test_infancia_telefono.py pruebas/test_infancia_premios_calendario.py pruebas/test_infancia_actividades.py pruebas/test_infancia_estado.py pruebas/test_infancia_integracion.py pruebas/test_infancia_guardas.py pruebas/test_infancia_pertenencias_integracion.py -n 4
+        run: python herramientas/probar_rapido.py pruebas/test_infancia_educacion_casa.py pruebas/test_infancia_rutina.py pruebas/test_infancia_pertenencias.py pruebas/test_infancia_telefono.py pruebas/test_infancia_premios_calendario.py pruebas/test_infancia_actividades.py pruebas/test_infancia_estado.py pruebas/test_infancia_integracion.py pruebas/test_infancia_guardas.py pruebas/test_infancia_pertenencias_integracion.py -n 4
       - name: Prove the new calendar test catches a stuck daily reward
         shell: python
         run: |
@@ -92,3 +92,23 @@ jobs:
                   assert result.returncode == 1 and "1 failed" in result.stdout, "The regression was not detected."
               finally:
                   path.write_text(original, encoding="utf-8")
+      - name: Prove home and school cannot award two attendance days
+        shell: python
+        run: |
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+          path = Path("data/datos/infancia.json")
+          original = path.read_text(encoding="utf-8")
+          data = json.loads(original)
+          next(a for a in data["infancia_actividades"] if a["id"] == "primaria_casa")["grupo"] = "casa_extra"
+          try:
+              path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+              result = subprocess.run([sys.executable, "-m", "pytest",
+                  "pruebas/test_infancia_educacion_casa.py", "-k", "comparten_una_asistencia", "-q"],
+                  text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              print(result.stdout)
+              assert result.returncode == 1 and "2 failed" in result.stdout, "Duplicate attendance was not detected."
+          finally:
+              path.write_text(original, encoding="utf-8")

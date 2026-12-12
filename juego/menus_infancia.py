@@ -26,6 +26,7 @@ def resultado(s, r):
     if not r.get("ok"):
         s.p.app.son("error")
         mensajes = {
+            "asistencia_realizada": tr("La jornada lectiva de hoy ya está registrada. No puedes contar otra clase en casa o en el centro hasta el siguiente día lectivo."),
             "no_lectivo": tr("Las actividades escolares están disponibles de lunes a viernes. Los cuidados y los deberes siguen disponibles."),
             "interrumpida": tr("La actividad no terminó. No recibes recompensas por completarla."),
             "lugar_no_disponible": tr("El lugar de esta salida no está disponible. No ha pasado tiempo."),
@@ -178,7 +179,7 @@ class MenuInfancia(Menu):
             for ficha in Reglas(s.p.datos.get("infancia_actividades", [])).opciones(s.edad):
                 ops.append(Opcion(tr(ficha["nombre"]), lambda f=ficha: actividad(s, f, self), ayuda=tr(ficha["ayuda"])))
             ops.append(Opcion(tr("Avanzar la rutina familiar"), self.anio,
-                              ayuda=tr("Avanza hasta el siguiente día para volver a realizar actividades con premio. Si todavía no hay ninguna actividad para tu edad, se detiene al desbloquear la primera. No salta años de escuela ni concede premios gratis. El día de la marmota impide avanzar.")))
+                              ayuda=tr("Avanza hasta el siguiente día para volver a realizar actividades con premio. Si todavía no hay ninguna actividad para tu edad, se detiene al desbloquear la primera. No busca el siguiente cumpleaños ni concede premios gratis. La velocidad de envejecimiento elegida sigue aplicándose. El día de la marmota impide avanzar.")))
         ops += [
             Opcion(tr("Tus pertenencias (I)"), self.pertenencias,
                    ayuda=tr("Consulta tus pertenencias sin entregarlas a un tutor. Los objetos para adultos siguen bloqueados hasta los 18 años.")),
