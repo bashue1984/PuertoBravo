@@ -152,8 +152,8 @@
     {"id":"freiduria_historica","nombre":"Freiduría del barrio histórico","tipo":"comida","edificio_id":"freiduria_historica","bloque":[3,4],"lado":"N","pos":42,"desc":"Una freiduría vecina de Lyons: pescado y patatas para llevar.","sin_conexion":true,"precio":18000},
     {"id":"confiteria_historica","nombre":"Confitería del barrio histórico","tipo":"tienda","edificio_id":"confiteria_historica","bloque":[3,4],"lado":"N","pos":66,"desc":"Una tienda de dulces, con paquetes y productos para llevar.","sin_conexion":true,"precio":14000},
     {"id":"trapero_hierro","nombre":"Trapero del Polígono Hierro","tipo":"trapero","edificio_id":"trapero_hierro","bloque":[2,6],"lado":"E","pos":36,"horario_tipo":"tienda","sonido":"lugar_tienda","sin_conexion":true,"desc":"Un puesto de objetos usados y componentes para vehículos. Compra y vende lo que hay en el mostrador, con existencias y caja limitadas."},
-    {"id":"casa_padres","nombre":"Casa de tus padres","tipo":"casa","bloque":[1,3],"lado":"S","pos":10,"desc":"La casa de tus padres, junto al piso de la abuela. Es una vivienda familiar, no está en venta."},
-    {"id":"casa_tutora_familia","nombre":"Casa de la tutora de la familia","tipo":"casa","bloque":[1,3],"lado":"S","pos":50,"desc":"La casa de la tutora, junto al piso de la abuela. Conserva su hogar propio y puedes venir de visita."}
+    {"id":"casa_padres","sin_conexion":true,"nombre":"Casa de tus padres","tipo":"casa","bloque":[1,3],"lado":"S","pos":10,"desc":"La casa de tus padres, junto al piso de la abuela. Es una vivienda familiar, no está en venta."},
+    {"id":"casa_tutora_familia","sin_conexion":true,"nombre":"Casa de la tutora de la familia","tipo":"casa","bloque":[1,3],"lado":"S","pos":50,"desc":"La casa de la tutora, junto al piso de la abuela. Conserva su hogar propio y puedes venir de visita."}
   ],
   "tren_eje": "H",
   "tren_n": 3,

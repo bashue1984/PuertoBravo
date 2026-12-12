@@ -1,5 +1,5 @@
 {
-  "version": "1.8.5.7",
+  "version": "1.8.5.8",
   "version_base": "1.8.5",
   "upstream_commit": "8997be45929d5e4efcd555d294079f4f308936e1",
   "componente_id": "idioma-zh",
@@ -1802,7 +1802,7 @@
     "aviso_chino_exacto": "<p><strong>社区版说明：</strong>本中文手册涵盖官方基础内容。部分社区版专用文本尚未翻译；社区版的专用功能和按键差异请参阅<a href=\"manual_en.html\" hreflang=\"en\">英文手册</a>以及游戏文件夹中的完整英文主手册 README.md。</p>",
     "cantidad_etiquetas_oficial": 8672,
     "firma_etiquetas_oficial": "7c1027834db1b44d33e6e7576441052879c5a919568761aa4740c7427fd9fbc6",
-    "firma_etiquetas_ingles_comunidad": "56d9db09097ba4033f2df4437179cf173ddfeb3a0e022282e03e5103e2eaad1c",
+    "firma_etiquetas_ingles_comunidad": "00a1c3602a953545670943707716de3d00186d153cd39bcd70b1a0708db711fb",
     "ids_oficiales": [],
     "titulos_oficiales": [
       [
@@ -3506,6 +3506,7 @@
       "community-city-life",
       "community-family-homes",
       "community-historic-district",
+      "community-mortal-double",
       "community-neighbourhood-services",
       "community-personal-music",
       "community-player-protection",
@@ -3515,6 +3516,10 @@
       "community-travel"
     ],
     "titulos_comunitarios_ingles": [
+      [
+        "h2",
+        "Community 1.8.5.8: a mortal double after changing character"
+      ],
       [
         "h2",
         "Community 1.8.5.7: family names, contacts and homes"
@@ -3714,6 +3719,11 @@
         "id": "community-player-protection",
         "revision": "Protecciones comunitarias 1.8.5.7 revisadas: inmortalidad del jugador y progreso independiente; conserva historia y catálogo oficial.",
         "html_exacto": "<section id=\"community-player-protection\">\n<h2>社区版 1.8.5.7：玩家不死与进度保护</h2>\n<p><strong>玩家不死</strong>现在可防止玩家因战斗、爆炸、气体、火焰、坠落、溺水、车辆事故、衰老或虚构疾病而死亡。仅开启不死时，伤害仍可将生命降至1；不受伤害仍是独立作弊。你会成长至18岁，此后停止衰老。NPC仍会死亡，也不会复活早已死亡的角色。</p>\n<p>不死的驾驶员会在所乘车辆被毁时安全弹出并存活；不死不会修复车辆或提供无限空气。这些保护沿用现有的离线作弊权限。疾病免疫和压力保护仍相互独立，单独使用不能阻止其他伤害或衰老。</p>\n<p><strong>锁定已达标的属性和技能</strong>是独立开关，默认关闭。开启后，达到100或以上的有益属性和10级技能会保留这个身体已保存的最高值。包括生命、最大生命、护甲、专注、心情、声望、名气、烹饪、体能、珠宝制作和精神。数值仍可继续增加。技能保留超过6000的经验，但等级和实际效果仍以10为上限。</p>\n<p>作弊菜单会标明已保存的最低值并显示技能经验。右方向键可增加受保护数值；从10级开始增加600经验，但不提高等级上限。关闭保护或失去作弊权限会立即允许下降；重新开启会恢复同一身体的最低值。已保存的受保护最低值属于这个身体；正常继承规则仍然适用。此开关不保护NPC，也不锁定饥饿、口渴、困倦、污垢、压力或通缉等级。仅允许作弊不会开启此开关。 当前生命不能超过最大生命：请先提高最大值。最大生命不能降到受保护的生命最低值以下。</p>\n</section>"
+      },
+      {
+        "id": "community-mortal-double",
+        "revision": "Traducción comunitaria 1.8.5.8 revisada: doble mortal opcional, persistencia y premio único; no implementa el futuro capítulo espiritual.",
+        "html_exacto": "<section id=\"community-mortal-double\">\n<h2>社区版 1.8.5.8：切换角色时生成可死亡的替身</h2>\n<p><strong>切换角色时生成可死亡的替身</strong>是独立的离线作弊，默认关闭。成功切换可玩角色或身体后，新主角的一个可死亡替身会出现在玩家切换后的位置。 成功切换后会保留替身开关；其他作弊仍遵循各角色原有设置，且仍须获得正常的离线作弊权限。</p>\n<p>世界中同时只能有一个存活替身。之后切换角色会移除旧替身，不产生死亡、战利品或奖励；关闭作弊也会移除它。单独开启开关、开始新游戏、读取存档或正常从医院返回，不会召唤新替身。读取存档会恢复已保存的存活替身，保留原有身份、生命和位置。</p>\n<p>替身真正死亡时，只要你仍控制同一个身体且作弊仍启用并获准，就会一次性加上它出现时记录的有益属性和原始技能经验。即使原始数值或经验继续增长，正常的效果上限和技能10级上限也保持不变。</p>\n<p>替身是中立平民：Q遵循正常的平民或全部目标筛选，普通战斗与犯罪规则仍然适用。它使用现有NPC的疼痛和死亡音效。不复制金钱、物品、需求、罪行或其他作弊。此选项不改变玩家正常死亡或继承流程；计划中的灵体和医院重生系统不包含在本次更新中。</p>\n</section>"
       }
     ]
   },
@@ -3723,12 +3733,17 @@
     "zh": "83f99ccf0aedaf43f2c6b277cf130bf68b682932bc46d39ce639c7cf030090b3"
   },
   "novedades_comunidad_actual": {
-    "version": "1.8.5.7",
-    "cantidad_puntos": 6,
+    "version": "1.8.5.8",
+    "cantidad_puntos": 2,
     "bloques_revisados": {
-      "en": "2fe8d296c80b6d40aeba42685c45349c0400644ae390841e39582aadb8d7fc76",
-      "es": "15a44ae37f5c3f3692e30e29c3d6ba90b11a0be437239a30f1ca833ff1b50f38",
-      "zh": "6ceec9d80cc99d59f723e191961babdf771f63f8fcbaad1dc8f1a0b9469ce49e"
+      "en": "489a3f80fa088a2ecdbd857219e2517164beb86853723eac43d237d67c3a4b7d",
+      "es": "73e1745310edfe3e5f19e187f6d6061eb073bc1a92ac9c18a60c6dd8ee88de6c",
+      "zh": "f46bf72a5f38a7d809c5851329c500afc6d97b6514004bfc2d8d6fcc3e56ca48"
     }
+  },
+  "historial_novedades_1857": {
+    "en": "2fe8d296c80b6d40aeba42685c45349c0400644ae390841e39582aadb8d7fc76",
+    "es": "15a44ae37f5c3f3692e30e29c3d6ba90b11a0be437239a30f1ca833ff1b50f38",
+    "zh": "6ceec9d80cc99d59f723e191961babdf771f63f8fcbaad1dc8f1a0b9469ce49e"
   }
 }

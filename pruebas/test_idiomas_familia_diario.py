@@ -10,7 +10,7 @@ from juego import i18n
 
 RAIZ = Path(__file__).resolve().parents[1]
 IDIOMAS = ("en", "pl", "pt", "ru", "vi", "zh")
-FRAGMENTOS = ("familia_origen", "infancia_diario", "inmortalidad_jugador", "progreso_protegido")
+FRAGMENTOS = ("familia_origen", "infancia_diario", "inmortalidad_jugador", "progreso_protegido", "doble_jugador")
 # Esta etiqueta se escribe igual en español y portugués; es traducción revisada.
 IGUALES_REVISADOS = {("pt", "progreso_protegido", "Forma física")}
 
@@ -79,3 +79,10 @@ def test_la_referencia_actual_no_limita_inmortalidad_a_causas_naturales():
     for idioma, etiqueta in antiguos.items():
         manual = (RAIZ / "data" / "docs" / f"manual_{idioma}.html").read_text(encoding="utf-8")
         assert "<strong>" + etiqueta + "</strong>" not in manual, idioma
+
+
+@pytest.mark.parametrize("idioma", ("en", "pl", "pt", "vi", "zh"))
+def test_la_etiqueta_del_doble_coincide_con_la_guia(idioma):
+    catalogo = _fragmento(idioma, "doble_jugador")
+    manual = (RAIZ / "data" / "docs" / f"manual_{idioma}.html").read_text(encoding="utf-8")
+    assert "<strong>" + catalogo["Doble mortal al cambiar de personaje"] + "</strong>" in manual

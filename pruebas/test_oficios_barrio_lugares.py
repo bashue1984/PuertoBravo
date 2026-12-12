@@ -45,7 +45,11 @@ def catalogo(datos_de_serie):
 def test_ciudad_conserva_todos_los_datos_previos_al_anadir_un_puesto():
     ciudad = _dato("ciudad.json")
     assert sum(l["id"] == TRAPERO for l in ciudad["lugares"]) == 1
-    ciudad["lugares"] = [l for l in ciudad["lugares"] if l["id"] != TRAPERO]
+    posteriores = {"casa_padres", "casa_tutora_familia"}
+    viviendas = [l for l in ciudad["lugares"] if l["id"] in posteriores]
+    assert len(viviendas) == 2 and {l["id"] for l in viviendas} == posteriores
+    assert all(l.get("sin_conexion") is True and l["tipo"] == "casa" for l in viviendas)
+    ciudad["lugares"] = [l for l in ciudad["lugares"] if l["id"] not in posteriores | {TRAPERO}]
     assert len(ciudad["lugares"]) == 133
     contenido = json.dumps(ciudad, ensure_ascii=False, sort_keys=True,
                            separators=(",", ":")).encode("utf-8")

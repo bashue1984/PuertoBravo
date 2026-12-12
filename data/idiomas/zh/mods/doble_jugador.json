@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Doble mortal al cambiar de personaje": "切换角色时生成可死亡的替身",
+    "Solo sin conexión. Después de cambiar con éxito de personaje o cuerpo, aparece en tu posición un doble mortal del nuevo protagonista. Solo puede haber un doble vivo: el siguiente cambio retira el anterior sin muerte, botín ni premio. Si muere de verdad, recibes una vez la suma de sus estadísticas beneficiosas y su experiencia de habilidades capturadas al aparecer, solo mientras sigas en ese mismo cuerpo y este truco esté permitido y activado. Conserva los límites normales de los efectos y niveles. Activarlo, cargar una partida o volver del hospital no crea un doble. Desactivarlo lo retira sin premio. No copia dinero, inventario, necesidades, delitos ni otros trucos.": "仅限离线。成功更换角色或身体后，新主角的一个可死亡替身会出现在你的位置。同时只能有一个存活的替身：下次更换会移除旧替身，不产生死亡、战利品或奖励。替身真正死亡时，只要你仍控制同一个身体且此作弊已启用并获准，就会一次性获得它出现时记录的有益属性和技能经验。正常的效果与等级上限仍然有效。启用作弊、读取存档或从医院返回不会创建替身。关闭作弊会移除替身且不发奖励。不复制金钱、物品、需求、罪行或其他作弊。",
+    "Un doble mortal de {nombre} aparece en tu posición.": "{nombre}的一个可死亡替身出现在你的位置。",
+    "Tu doble ha muerto. Recibes una sola vez sus estadísticas beneficiosas y su experiencia de habilidades.": "你的替身已经死亡。你一次性获得它的有益属性和技能经验。",
+    "{nombre} no responde: ese doble ya no está disponible.": "{nombre}没有回应：该替身已不可用。"
+  }
+}

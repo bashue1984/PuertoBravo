@@ -14,6 +14,8 @@ This release is based on official 1.8.5. Its publication workflow must validate 
 
 - Legacy testament succession: 27 architecture and 134 native checks passed without skips. The heir receives a distinct or eligible existing body; prior childhood records and protected floors stay archived with their owner. Physical and cached NPC counterparts are retired by exact identity. Three deliberately broken controls caught missing body switches and counterpart retirement. Existing inheritance amounts, possessions, calendar and world state remain native.
 
+- Integrated compatibility repairs: the two community family homes retain the native local-only flag, preserving the unchanged official catalog and fingerprint; 27 architecture and nine focused checks passed, including removal of each flag. Childhood and transition guards run before player-immortality handling; 108 focused checks passed and reversing the order reproduced all four failures. The version-order contract checks a positive community revision without pinning an obsolete revision number.
+
 The completed release's source commit, Actions run, candidate fingerprint and preparation receipt are linked in its release notes. The signed activation receipt records the effective update feed and preserved components.
 
 ## Limits

@@ -284,24 +284,28 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
                      encoding="utf-8").read()
         assert '<h2 class="development-preview">' not in texto
         apartados = texto.split("<h2>")[1:]
-        assert len(apartados) >= 8
+        assert len(apartados) >= 9
         versiones = []
-        for apartado in apartados[:8]:
+        for apartado in apartados[:9]:
             titulo = apartado.split("</h2>", 1)[0]
             version = re.search(r"\d+(?:\.\d+){2,3}", titulo)
             assert version is not None
             versiones.append(version.group(0))
-        assert versiones == [juego.VERSION, "1.8.5.6", "1.8.5.5", "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE]
+        assert versiones == [juego.VERSION, "1.8.5.7", "1.8.5.6", "1.8.5.5", "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE]
         cantidades.append(apartados[0].count("<li>"))
-        assert apartados[1].count("<li>") == 25
-        assert apartados[2].count("<li>") == 4
-        assert apartados[3].count("<li>") == 5
+        assert apartados[1].count("<li>") == 6
+        assert apartados[2].count("<li>") == 25
+        assert apartados[3].count("<li>") == 4
         assert apartados[4].count("<li>") == 5
-        assert apartados[5].count("<li>") == 11
-        assert 'href="updater_storage_en.html"' in apartados[5]
-        historial = "<h2>" + texto.split("<h2>", 6)[6]
+        assert apartados[5].count("<li>") == 5
+        assert apartados[6].count("<li>") == 11
+        assert 'href="updater_storage_en.html"' in apartados[6]
+        historial = "<h2>" + texto.split("<h2>", 7)[7]
         import hashlib
         assert hashlib.sha256(historial.encode("utf-8")).hexdigest() == _contrato_comunidad()["historial_novedades_1852"][idioma]
+        anterior = re.findall(r'<section id="community-1-8-5-7">.*?</section>', texto, re.S)
+        assert len(anterior) == 1
+        assert hashlib.sha256(anterior[0].encode("utf-8")).hexdigest() == _contrato_comunidad()["historial_novedades_1857"][idioma]
     actual = _contrato_comunidad()["novedades_comunidad_actual"]
     assert actual["version"] == juego.VERSION
     assert cantidades == [actual["cantidad_puntos"]] * 3
@@ -612,3 +616,23 @@ def test_las_secciones_de_familia_musica_y_expediente_conservan_paridad():
                     d = _Documento()
                     d.feed(open(destino, encoding="utf-8").read())
                     assert fragmento in d.ids, (idioma, href)
+
+
+def test_la_guia_del_doble_mortal_conserva_controles_y_estructura():
+    docs = os.path.join(RAIZ, "data", "docs")
+    estructura = None
+    for idioma in ("en", "es", "zh", "pt", "pl", "vi"):
+        texto = open(os.path.join(docs, f"manual_{idioma}.html"), encoding="utf-8").read()
+        bloques = re.findall(r'<section id="community-mortal-double">.*?</section>', texto, re.S)
+        assert len(bloques) == 1, idioma
+        bloque = bloques[0]
+        assert "1.8.5.8" in bloque and bloque.count("<p>") == 4 and "Q" in bloque
+        documento = _Documento()
+        documento.feed(bloque)
+        assert documento.ids == {"community-mortal-double"}
+        if estructura is None:
+            estructura = documento.etiquetas
+        assert documento.etiquetas == estructura, idioma
+    for nombre in ("README.md", "README_en.md"):
+        texto = open(os.path.join(RAIZ, nombre), encoding="utf-8").read()
+        assert "(data/docs/manual_en.html#community-mortal-double)" in texto
