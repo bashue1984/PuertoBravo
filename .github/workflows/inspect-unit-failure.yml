@@ -30,27 +30,11 @@ jobs:
                   return urllib.request.urlopen(exc.headers["Location"], timeout=60).read()
           data = api("actions/artifacts/16615052460/zip")
           archive = zipfile.ZipFile(io.BytesIO(data))
-          count = 0
-          for name in archive.namelist():
-              if name.endswith(".xml"):
-                  root = ET.fromstring(archive.read(name))
-                  for suite in root.iter("testsuite"):
-                      print("SUITE", json.dumps(suite.attrib, ensure_ascii=False))
-                  for case in root.iter("testcase"):
-                      problems = list(case.findall("failure")) + list(case.findall("error"))
-                      for issue in problems:
-                          count += 1
-                          print("FAILED_CASE", json.dumps(case.attrib, ensure_ascii=False))
-                          print("FAILURE", (issue.attrib.get("message", "") + "\n" + (issue.text or ""))[:14000])
-              elif name.endswith((".log", ".txt")):
-                  lines = archive.read(name).decode("utf-8", "replace").splitlines()
-                  matching = [i for i, line in enumerate(lines) if re.search(r"^FAILED |short test summary|=+ FAILURES =+|failed.*passed|passed.*failed", line)]
-                  if matching:
-                      print("FAILURE_LOG", name)
-                      selected = set()
-                      for i in matching:
-                          selected.update(range(max(0, i - 3), min(len(lines), i + 8)))
-                      print("\n".join(lines[i] for i in sorted(selected))[:16000])
-          print("FAILURE_CASE_COUNT", count)
-          if count == 0:
-              print("ARTIFACT_MEMBERS", archive.namelist())
+          body = archive.read("gate-evidence/unit.log").decode("utf-8", "replace")
+          blocks = re.split(r"(?m)(?=^Fallo \d+ de \d+:)", body)
+          print("UNIT_PREFACE", blocks[0][-4000:])
+          for block in blocks[1:]:
+              lines = block.splitlines()
+              print("\nFAILURE_BLOCK", lines[0])
+              print("\n".join(lines[1:])[:6500])
+          print("UNIT_END", body[-3000:])
