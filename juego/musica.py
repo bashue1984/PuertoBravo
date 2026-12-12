@@ -5,11 +5,7 @@ Además, cualquier archivo de audio que el jugador deje en la carpeta
 radio_usuario se convierte en la emisora «Mi música».
 """
 from .i18n import tr
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-from . import registro, musica_personal as MP
-=======
-from . import rutas
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+from . import registro, musica_personal as MP, rutas
 import math
 import os
 import random

@@ -1,16 +1,3 @@
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-"""Servicios independientes junto a los comercios de carretera."""
-from juego.i18n import tr
-
-
-def aplicar(esquemas, c):
-    esquemas["lugar"]["campos"].append(
-        c("servicio_carretera", tr("Servicio independiente de carretera"), "opcion",
-          tr("El surtidor y el alojamiento cobran por separado del negocio de comida. Solo se atiende a quien está presente en el servicio."),
-          ops=[("", tr("Sin servicio independiente")), ("surtidor", tr("Surtidor de carretera")),
-               ("descanso", tr("Alojamiento de carretera"))],
-          si=lambda d: d.get("tipo") in ("tienda", "hotel")))
-=======
 """Esquema del editor para las carreteras entre localidades, los tráileres y el parque de rampas (issue 156;
 data/datos/carreteras.json; juego/carretera.py, juego/carretera_viaje.py y juego/parque_rampas.py): los números y las
 frases, los tipos de tramo, las carreteras con sus tramos y paradas, los sucesos, las cargas y las rampas del parque.
@@ -281,4 +268,3 @@ def aplicar(esquemas, secciones):
         tipo["ops"] = list(tipo["ops"]) + [("recinto", tr("Recinto cerrado, solo sin conexión: un pabellón, una galería o un parque"))]
     pos = next((k for k, x in enumerate(secciones) if x[0] == "sucesos_inquilino"), len(secciones) - 1) + 1
     secciones[pos:pos] = SECCIONES
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe

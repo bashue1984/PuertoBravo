@@ -1820,8 +1820,8 @@ from . import esquema_prision_prologo  # noqa: E402
 esquema_prision_prologo.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_estres_personas  # noqa: E402
 esquema_estres_personas.aplicar(ESQUEMAS, SECCIONES)
-from . import esquema_carretera  # noqa: E402
-esquema_carretera.aplicar(ESQUEMAS, c)
+from . import esquema_servicios_carretera  # noqa: E402
+esquema_servicios_carretera.aplicar(ESQUEMAS, c)
 
 from . import esquema_oficios_barrio  # noqa: E402
 esquema_oficios_barrio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
