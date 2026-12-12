@@ -1,4 +1,15 @@
-# Historic shopping district: next development batch
+# Historic shopping district and guided purchases
+
+Community 1.8.6.1 retains the connected Lyons/Wimpy recreation, distinct food hall and dining counters, stairs and lifts, and neighboring fish-and-chip and sweet shops. They remain composite recreations, not a claim of one exact historic floor plan. The existing finite commerce and native inventory systems are preserved.
+
+The supervised childhood-shopping adapter is now implemented and tested in the current source. From age six, three independent activities use a living canonical adult guardian, a fifteen-minute narrated trip, safe food choices, actual player money, native shop stock and cash, and carried-food lots with expiry. Repeat purchases remain paid and do not duplicate annual progress. Body, guardian, menu and time changes invalidate the pending purchase. It does not grant free roaming or adult business actions.
+
+See [the current guide](community-1.8.6.1.md#childhood), [shopping mechanics](childhood-shopping.md), [heritage research](future-historic-venues.md) and [service-area businesses](service-area-businesses.md). Focused source evidence is not a claim of a published package or verified local installation.
+
+## Archived planning and version record
+
+The text below records the earlier scope and its original evidence. Its future-tense statements and superseded rules are historical, not instructions for community 1.8.6.1. The current section above and the new guide take precedence.
+
 
 Development follows the published city-life release. This document describes intended acceptance, not completed content or a released build.
 

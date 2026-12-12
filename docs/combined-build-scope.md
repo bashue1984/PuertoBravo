@@ -1,4 +1,28 @@
-# Current combined build scope
+# Current combined build scope: community 1.8.6.1
+
+The community foundation is 1.8.5.8; the official published baseline is 1.8.6. Source conflicts were resolved deliberately while preserving the community update identity and controls. Component native gates have accepted the systems below. Combined source validation, compiled probes, packages and signed publication are separate final gates, so this document does not announce a release or local installation.
+
+| Area | Current implemented scope |
+| --- | --- |
+| Continuation | Immortality priority; spiritual aging; same-world spirit/reincarnation; eligible heir or hospital body aged eighteen; no automatic NG+ death fallback |
+| Historical lives | Distinct bodies and personal profiles, unrelated adult partner, construction and pregnancy, future-parent identities, upbringing from recorded facts |
+| Health and welfare | Fictional chronic/genetic illness, medical care, shared finite public fund, unemployment support, therapy and confession, full final-wage pension retention |
+| Mobility and senior services | Walking sticks, manual/powered chairs, actual movement/battery, two funded senior trips and one meal per date, real routes and delivery |
+| Leisure and food | Appropriate pools and equipment, healthy gym food, native cafeterias and independent activity receipts |
+| Heritage and childhood | Composite venue recreations, guided visits, three safe supervised purchase activities, independent annual completion |
+| Delivery and salvage | Persistent NPC workers, electric floats and charging, serial bottle deposits, portable furniture condition and repair |
+| Business and work | Unified service-area ownership/tills, real paid facilities and interactive two-hour jobs funded by sales |
+| Broadcasts | Optional evening venue radio/television, existing local music and actual saved-event reports, native news/live events kept distinct |
+| Preservation | Canonical person records remain person-owned; public funds, stock, customer money and deposits remain world-owned |
+| Assets | No City of Devision or CrimLife audio bundled; source-specific redistribution terms and compatible files are not established |
+| Documentation | Detailed English guide, localized summaries in every existing manual, current changelog entries; generated key/sound sections remain generated |
+
+The [player guide](community-1.8.6.1.md) explains current behavior. All production work and verification are handled through GitHub/Actions. The player handles local installation.
+
+## Archived planning and version record
+
+The text below records the earlier scope and its original evidence. Its future-tense statements and superseded rules are historical, not instructions for community 1.8.6.1. The current section above and the new guide take precedence.
+
 
 This is the accepted integration checklist for the next community build. A staged branch or an automated merge is not a tested release.
 

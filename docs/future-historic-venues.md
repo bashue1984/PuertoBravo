@@ -1,4 +1,15 @@
-# Future historic venues
+# Historic venue research and current recreations
+
+The community 1.8.6.1 source includes the connected Lyons/Wimpy complex, neighboring food shops, Little Chef, Happy Eater, Welcome Break and Spanish venta, plus the accepted Vauxhall, Automat, Dreamland, Café de Fornos and Montjuïc recreations. These are explicitly labeled composite game venues. Their prices and layouts are game designs, not verified historical prices or exact plans.
+
+Guided family visits and supervised child shopping now have their own native flows. Service areas have shared business accounts and scenario jobs; milk deliveries, electric floats, bottle returns and salvage repair have dedicated mechanics. See [the current guide](community-1.8.6.1.md). Release availability and local installation remain separately verified outcomes.
+
+The dated research and source links below are preserved as provenance. No new claim of historical authenticity or permission to redistribute third-party assets is made by retaining those references. Earlier “future” or “next implementation” labels describe the time of that research.
+
+## Archived planning and version record
+
+The text below records the earlier scope and its original evidence. Its future-tense statements and superseded rules are historical, not instructions for community 1.8.6.1. The current section above and the new guide take precedence.
+
 
 **Proposal and research record.** The community 1.8.5.4 source implements the composite Lyons/Wimpy complex and neighbouring fish-and-chip and sweet shops described below. The 1.8.5.5 development source adds Little Chef, Happy Eater, Welcome Break and a Spanish roadside venta, with separate fuel and rest facilities. The 1.8.5.6 development batch adds a four-household milk job and finite-stock rag-and-bone trading. Other venues, NPC delivery rounds, dedicated milk floats, bottle returns, service-area jobs and guided childhood shopping remain future proposals. Check the published release for availability; source development is not evidence of local installation. Research checked 11 December 2026. “J Lion's” is understood here as **J. Lyons & Co.** The requested real names are retained.
 
