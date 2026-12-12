@@ -362,3 +362,21 @@ def test_entrada_en_menu_actual_abre_el_menu_y_su_constructor_sigue_funcionando(
     assert isinstance(m, Menu) and m is not padre
     m.opciones[0].accion()
     assert s.estado(l) is not None and p.j.dinero == 9955
+
+
+@pytest.fixture(autouse=True)
+def _rastrear_animo_nativo(monkeypatch):
+    import traceback
+    cambios = []
+    original = Jugador.__setattr__
+
+    def asignar(jugador, nombre, valor):
+        antes = getattr(jugador, nombre, None) if nombre == "animo" else None
+        original(jugador, nombre, valor)
+        if nombre == "animo" and antes != valor:
+            cambios.append((antes, valor, getattr(jugador, "semilla", None),
+                            [(x.name, x.lineno, x.line) for x in traceback.extract_stack(limit=6)[:-1]]))
+
+    monkeypatch.setattr(Jugador, "__setattr__", asignar)
+    yield
+    print("TRAZA_ANIMO", cambios)

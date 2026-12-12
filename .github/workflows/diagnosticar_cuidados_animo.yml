@@ -26,14 +26,24 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
-      - name: Locate native mood changes
+      - name: Trace native daily mood sources
         shell: python
         run: |
           from pathlib import Path
           for path in Path("juego").glob("*.py"):
               lines = path.read_text(encoding="utf-8-sig").splitlines()
               for index, line in enumerate(lines):
-                  if "animo" in line and ("-2" in line or "- 2" in line or ".12" in line or "0.12" in line or "def cambiar_animo" in line):
-                      print(f"{path}:{index + 1}: " + "\n".join(lines[max(0, index - 3):index + 4]))
-      - name: Reproduce the real care transition across seeds
-        run: python herramientas/probar_rapido.py pruebas/test_diagnostico_animo_cuidados.py -n 2
+                  if "animo" in line and ("cumple" in line or "-=" in line or "j.animo =" in line or "sortear_dia" in line):
+                      print(f"{path}:{index + 1}: " + "\n".join(lines[max(0, index - 2):index + 3]))
+      - name: Complete native care file with gameplay selection
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          for attempt in range(5):
+              print(f"Full care attempt {attempt + 1}", flush=True)
+              result = subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_cuidados_mayores.py", "-m", "not unit or slow", "-n", "2"],
+                  text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              print(result.stdout, flush=True)
+              if result.returncode:
+                  raise SystemExit(result.returncode)
