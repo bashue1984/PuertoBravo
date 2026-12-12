@@ -96,6 +96,8 @@ def _bolsillo(p, q):
 
 def _tomar(p, q, manual=False):
     """Se vacía y marca antes de cualquier callback que pueda volver a dañarlo."""
+    if espiritu.observador(p):
+        return False
     if tomado(q):
         return False
     bolsillo = _bolsillo(p, q)

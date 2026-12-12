@@ -164,6 +164,12 @@ class Espiritu(Subsistema):
                         for clave, valor in valores.items():
                             valores[clave] = max(valor, 6000.0 if grupo == "hab" else 100.0)
         p.j.salud = max(1.0, p.j.salud_max)
+        p.j.lesion, p.j.efectos, p.j.its = {}, [], 0
+        p.aire = p.aliento = 100.0
+        p.al_agotado = p.al_avisado = False
+        if premio:
+            p.j.hambre = p.j.sed = p.j.sueno = p.j.suciedad = 0.0
+            p.j.adiccion, p.j.ultima_dosis = {}, {}
         p.sis.progreso_protegido.sincronizar()
         p.sis.doble_jugador.cambiar(doble)
         motivo = "reencarnar" if premio else "hospital"

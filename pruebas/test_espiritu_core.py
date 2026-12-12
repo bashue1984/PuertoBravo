@@ -1,5 +1,7 @@
 """Rutas nativas del alma, los cuerpos, el guardado y los valores ilimitados."""
 import copy
+
+from editor import modelo
 import json
 
 import pytest
@@ -75,6 +77,7 @@ def test_revelacion_una_vez_guardado_y_nueva_partida(robot):
     antes = robot.dicho().count("Ahora recuerdas tus vidas paralelas.")
     assert q.sis.espiritu.entrar()
     assert robot.dicho().count("Ahora recuerdas tus vidas paralelas.") == antes
+    q.app.volver_al_menu()
     nuevo = robot.nueva_partida()
     assert nuevo.j.comunidad.alma == {} and not E.en_espiritu(nuevo)
 
@@ -229,3 +232,30 @@ def test_expediente_nativo_sigue_legible_sin_atribuirlo_al_nuevo_cuerpo(robot):
     robot.tecla(pygame.K_RETURN)
     assert any("actividad completada" in op.texto for op in p.app.pila[-1].opciones)
     assert ID.entradas(datos, ident) == filas
+
+
+def test_datos_espirituales_pasan_editor_sin_excepciones_conocidas(robot):
+    p = partida(robot)
+    claves = ("espiritu", "espiritu_acciones")
+    assert all(p.datos.get(k) for k in claves)
+    mod = modelo.Mod.desde_crudo({k: p.datos[k] for k in claves})
+    errores, avisos = modelo.comprobar(mod, modelo.Catalogo())
+    assert not errores, (errores, avisos)
+
+
+def test_cuerpo_nuevo_recupera_aire_fuerzas_y_cura_dano_fisico(robot):
+    p = partida(robot)
+    entrar(p)
+    p.aire = p.aliento = 0
+    p.al_agotado = p.al_avisado = True
+    p.j.lesion = {"id": "pierna", "hasta": 100000}
+    p.j.efectos = ["test"]
+    p.j.its = p.dia
+    p.j.hambre = p.j.sed = p.j.sueno = p.j.suciedad = 100
+    p.j.adiccion = {"test": 3}
+    p.j.ultima_dosis = {"test": p.dia}
+    assert p.sis.espiritu.reencarnar()
+    assert p.aire == p.aliento == 100 and not p.al_agotado and not p.al_avisado
+    assert not p.j.lesion and not p.j.efectos and not p.j.its
+    assert p.j.hambre == p.j.sed == p.j.sueno == p.j.suciedad == 0
+    assert not p.j.adiccion and not p.j.ultima_dosis

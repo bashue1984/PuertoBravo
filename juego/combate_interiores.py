@@ -171,7 +171,7 @@ def antes_transicion(p):
 
 
 def abrir(p, l):
-    if movilidad_personal.requiere_aterrizar(p):
+    if not espiritu.en_espiritu(p) and movilidad_personal.requiere_aterrizar(p):
         return False
     if not permitido(p, l):
         p.decir(tr("Para combatir dentro, entra a pie o activa el truco de edificios desde el vehículo. Solo en una partida local."), True)
