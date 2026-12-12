@@ -820,14 +820,8 @@ def cargar_datos(con_mods=True, traducir=True):
         if isinstance(c, dict) and "bloques" in c:
             c["bloques"] = normalizar_bloques(c["bloques"], d["errores_mods"], c.get("id", "?"))
     if con_mods and os.path.isdir(rutas.MODS):
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         secciones_mod = (("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C
-            + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS + SECCIONES_EVOLUCION + SECCIONES_INFANCIA + SECCIONES_COMBATE_SIN_ARMAS + SECCIONES_MAYORES + SECCIONES_COMERCIOS + SECCIONES_OFICIOS_BARRIO + SECCIONES_ESTRES_PERSONAS)
-=======
-        from . import cifrado
-        secciones_mod = ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS + SECCIONES_EVOLUCION + SECCIONES_CARRETERA + SECCIONES_CONTENIDO_EN_LINEA
-        secciones_mod += SECCIONES_SUENOS_NOCHE
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+            + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS + SECCIONES_EVOLUCION + SECCIONES_INFANCIA + SECCIONES_COMBATE_SIN_ARMAS + SECCIONES_MAYORES + SECCIONES_COMERCIOS + SECCIONES_OFICIOS_BARRIO + SECCIONES_ESTRES_PERSONAS + SECCIONES_CARRETERA + SECCIONES_CONTENIDO_EN_LINEA)
         nombres = sorted(os.listdir(rutas.MODS))
         for nombre in nombres:
             if not nombre.lower().endswith((".json", rutas.EXT_MOD)):
@@ -1000,14 +994,7 @@ def configurar_modulos(d):
     from . import agenda, ayudas_juego, baja_vision, marcadores      # noqa: F401  (la agenda, los marcadores y las ayudas de la 1.8.3: apuntan sus ajustes al cargarse)
     from . import agente, ajustes, alquiler, atracos, bolsa, capo, compra, contratos, convivencia, dependiente, desguace, domicilio, encuentros, escolta, honrado, locales, mochila, necesidades, ocio, pactos, persecucion, reacciones, recompensas, reconquista, vestuario      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
     from . import defensa                                      # noqa: F401  (el gas pimienta: apunta sus ajustes al cargarse)
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-=======
-    from . import ventanillas, desarme                         # noqa: F401  (las ventanillas y desarmar, 1.8.5, foro 976: apuntan sus ajustes al cargarse)
     from . import noqueo                                       # noqa: F401  (noquear, reducir y el 112: apunta sus ajustes al cargarse)
-    from . import votar, bano                                  # noqa: F401  (votar y la mesa, ir al baño: 1.8.5, issue 114)
-    from . import muelle_gente                                 # noqa: F401  (lo que publican los tuyos en El Muelle: 1.8.5, foro 979)
-    from . import esquiva                                      # noqa: F401  (la persona que no se deja conquistar: 1.8.5, foro 999 a 1001)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
     from . import banco_intereses, joyas_puestas, arsenal_banda, ascensos, apagones, sedes_banda      # noqa: F401  (foro 1012 y 1013, 1.8.5: apuntan sus ajustes al cargarse)
     taller_modelos.configurar(d)                               # los modelos y las mejoras del taller de armas (1.8.5, foro 1012)
     avisos_juego.configurar(d)                                 # los retos de la semana (1.8.5)

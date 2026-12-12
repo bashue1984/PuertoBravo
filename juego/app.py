@@ -353,14 +353,11 @@ class App:
             mod2 = teclado.modificadores(self.cfg, mod, self.teclas | {k})
             if k != ev.key or mod2 != mod:
                 ev = EventoFalso(k, mod2, getattr(ev, "unicode", ""))
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         # Una pulsación nueva conserva su identidad después de reasignar la
         # tecla. Repeticiones del sistema o inyecciones mantenidas no son taps.
         ev.nueva_pulsacion = not repetida and ev.key not in self.teclas
-=======
         if self.partida is not None and self.partida.sis.voluntad.bloquea(ev):
             return                                               # una sustancia te ha quitado la voluntad (voluntad.py)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         self.teclas.add(ev.key)
         if registro.activo():
             from .menus import EntradaTexto
