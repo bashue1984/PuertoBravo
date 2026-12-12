@@ -52,6 +52,7 @@ def _comprobar(recibo, comprobar, nombre, criterios, **datos):
 
 def _leche(app, pygame, recibo, comprobar, elegir, nativas):
     from juego import menus_lugar
+    from juego.recursos_oficios import AJ as RECURSOS
 
     p = nativas["_adulto"](app, pygame)
     p.cfg["mercado_vivo"] = True
@@ -149,7 +150,7 @@ def _leche(app, pygame, recibo, comprobar, elegir, nativas):
         entregas.append({
             "lugar": ident,
             "cantidad": n,
-            "saldo": libro["clientes"][ident] == saldo - precio * n,
+            "saldo": libro["clientes"][ident] == saldo - (precio + int(RECURSOS("fianza_envase"))) * n,
             "pago": p.j.dinero == cobrado + precio * n,
             "lote": libro["despensas"][ident] == [dict(lote, n=n)],
             "salida": sum(x["n"] for x in p.j.encima if x["id"] == c["producto"]) == unidades - n,
@@ -162,6 +163,7 @@ def _leche(app, pygame, recibo, comprobar, elegir, nativas):
         "carga_entregada": not p.j.encima,
         "capital_recuperado": p.j.dinero == dinero,
         "reserva_intacta": libro["contrato"]["reserva"] == reserva,
+        "fianzas_respaldadas": libro["envases"]["caja"] == cantidad * int(RECURSOS("fianza_envase")),
     }, households=entregas)
 
     l, menu = _abrir(p, pygame, elegir, nativas, c["deposito"], True)

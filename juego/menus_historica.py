@@ -54,7 +54,8 @@ def abrir(s):
                 ayuda=tr("Los resúmenes distinguen elecciones realmente guardadas de periodos desconocidos. Nunca crean notas escolares.")))
             if V.epoca(p) == V.PASADO and C.adulto(p) and E.puede_actuar(p):
                 ops.extend([
-                    Opcion(tr("Visitar el solar o la casa familiar"), lambda: localizar("lugares_hogar")),
+                    Opcion(tr("Visitar el solar o la casa familiar"), lambda: localizar("lugares_hogar"),
+                        ayuda=tr("Marca el solar o la casa de esta vida en el GPS. Debes viajar hasta allí; esta opción no te traslada.")),
                     Opcion(tr("Compartir un paseo con {nombre}").format(nombre=nombre), lambda: hacer(F.cita),
                         ayuda=tr("En el solar familiar, dos personas adultas vivas comparten tiempo voluntariamente.")),
                     Opcion(tr("Acordar una relación de pareja"), lambda: hacer(F.formalizar),
@@ -62,7 +63,8 @@ def abrir(s):
                     Opcion(tr("Construir la casa familiar: {precio} euros").format(precio=int(numero("precio_obra"))),
                         lambda: hacer(F.construir),
                         ayuda=tr("Contratas la obra en el solar. Se cobra una vez y termina tras el plazo de calendario; después es una casa utilizable.")),
-                    Opcion(tr("Localizar el hospital de 1929"), lambda: localizar("hospitales")),
+                    Opcion(tr("Localizar el hospital de 1929"), lambda: localizar("hospitales"),
+                        ayuda=tr("Marca el hospital de esta época en el GPS, sin cambiar tu posición ni la vida que controlas.")),
                     Opcion(tr("Acordar un nacimiento futuro"), lambda: hacer(F.nacimiento),
                         ayuda=tr("En el hospital, con la casa construida y tu pareja adulta conforme. Debe transcurrir la gestación. Las dos familias conservan progenitores distintos.")),
                     Opcion(tr("Cambiar el nombre de esta vida"), lambda: renombrar(s),
