@@ -266,6 +266,7 @@ def _edad_dia(p, c, dias, jugador=False):
         if c.get("agonia", {}).get("causa") == "vejez":
             c.pop("agonia", None)
         if c["edad_dias"] >= espiritu.edad_espiritu() * ANIO:
+            c["edad_dias"] = espiritu.edad_espiritu() * ANIO
             p.sis.espiritu.entrar("vejez")
             return
     elif c["edad_dias"] >= _num(c.get("limite_dias"), 90 * ANIO):

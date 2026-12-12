@@ -854,6 +854,8 @@ def test_hospital_muestra_y_cobra_tarifa_real_de_fiebre_sin_cobrar_otra_vez(robo
     tarifa = next(t for t in p.datos["tarifas"] if t["id"] == "fiebre_brava_tratamiento")
     assert tarifa["precio"] == 250
     tarifa["precio"] = precio
+    C.cuerpo(p)["edad_dias"] = 53 * C.ANIO
+    cuerpo = C.cuerpo(p)["id"]
     assert C.infectar(p, grave=True)
     enfermedad = copy.deepcopy(C.cuerpo(p)["enfermedad"])
     p.j.salud, p.j.dinero = 43, precio - 1
@@ -871,6 +873,8 @@ def test_hospital_muestra_y_cobra_tarifa_real_de_fiebre_sin_cobrar_otra_vez(robo
     assert p.j.dinero == 17 and not C.cuerpo(p)["enfermedad"] and p.j.salud == 43
     robot.tecla(pygame.K_RETURN)
     assert p.j.dinero == 17 and not C.cuerpo(p)["enfermedad"] and p.j.salud == 43
+    assert C.cuerpo(p)["id"] == cuerpo and C.edad(p) == 53
+    assert p.sis.doble_jugador.actor is None
 
 
 @pytest.mark.parametrize("modo", ["recuperar", "avisar", "no"])

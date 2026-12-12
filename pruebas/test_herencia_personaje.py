@@ -87,6 +87,7 @@ def test_sin_hijos_renace_en_hospital_sin_nueva_partida_ni_tocar_ranura(robot, p
     p.j.salud_max, p.j.hab["punteria"] = 900, 6000
     p.j.objetos["botiquin"] = 19
     p.j.recordado.append("progreso-conservado")
+    p.completadas.append("historia_ya_completada")
     C.cuerpo(p)["edad_dias"] = 90 * C.ANIO
     ident = C.cuerpo(p)["id"]
     assert MJ.escribir_ranura(p, "8")
@@ -105,6 +106,7 @@ def test_sin_hijos_renace_en_hospital_sin_nueva_partida_ni_tocar_ranura(robot, p
     assert p.j.dinero == 12345 - coste and p.j.banco == 67890
     assert p.j.salud == p.j.salud_max == 900 and p.j.hab["punteria"] == 6000
     assert p.j.objetos["botiquin"] == 19 and "progreso-conservado" in p.j.recordado
+    assert "historia_ya_completada" in p.completadas
     assert p.dia * 1440 + p.reloj == pytest.approx(minutos + 360)
     assert ranura.read_bytes() == anterior and archivos() == antes
     ident = C.cuerpo(p)["id"]

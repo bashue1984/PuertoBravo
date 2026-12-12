@@ -365,7 +365,7 @@ POR_DEFECTO = {
     "gustos_cumples": True,        # los gustos de cada persona, los cumpleaños y la chispa o el frenazo al hablar (vida_sigue.py)
     "ropa_olor": "suave",          # la ropa que se mancha y se gasta, y el olor en el sigilo: no, suave o realista (vida_sigue.py)
     "envejecer": "despacio",       # cumplir años: no, despacio o normal (vida_sigue.py)
-    "muerte_permanente": False,    # al morir, se lee el testamento y sigue tu heredero; si no hay, acaba la partida (vida_sigue.py)
+    "muerte_permanente": False,    # preferencia de sucesión local; sin heredero adulto, hospital con cuerpo nuevo
     "muerte_permanente_relevo": "heredero",     # continuación automática; una preferencia guardada en preguntar se conserva
     "fans_prensa": True,           # con muchos seguidores, fans por la calle y titulares de tus citas en El Muelle (vida_sigue.py)
     # el crimen tiene memoria (1.8.3, crimen_memoria.py y sus módulos)

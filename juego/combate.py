@@ -800,7 +800,7 @@ class Combate:
                 break
 
     def danar_vehiculo(self, v, dano, *, arma_jugador=False, responsable=None, autor=None, crecimiento_aplicado=False):
-        if infancia_activa(self) and (arma_jugador or responsable is True or responsable is None and autor is None):
+        if (infancia_activa(self) or espiritu.observador(self)) and (arma_jugador or responsable is True or responsable is None and autor is None):
             return
         if v.ardiendo < 0:
             v.__dict__.pop("_tr_obstaculo_proteccion", None)   # una reparación/extinción termina la causa anterior
