@@ -32,7 +32,7 @@ def test_arriba_acelera_en_tierra_sin_solicitar_despegue(robot, modelo, real):
 @pytest.mark.parametrize("modelo", ["lancha", "sedan", "autobus"])
 def test_arriba_navega_sin_salir_del_agua_y_d_despega(robot, modelo, profundidad):
     p, v = _preparar(robot, modelo)
-    _poner(p, "navegar_con_cualquiera", "sumergir_vehiculos", "oxigeno_infinito")
+    _poner(p, "navegar_con_cualquiera", "sumergir_vehiculos", "aire_infinito")
     p.cambiar_mapa("mar", 900, 900)
     assert agua_libre.al_posarse(p, v)
     agua_libre._altura(v, profundidad)
