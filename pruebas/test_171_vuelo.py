@@ -1511,7 +1511,15 @@ def test_las_opciones_los_datos_el_editor_y_la_documentacion(robot, datos_de_ser
                   "Tono de altitud", "tono de alineación", "tormenta", "Plan de vuelo", "la D sube y la A baja"):
         assert trozo in manual, trozo
     teclas = open(os.path.join(docs, "teclas_es.html"), encoding="utf-8").read()
-    assert "la D sube y la A baja" in teclas and "En una travesía en vuelo" in teclas
+    # Las guías generadas deben conservar las condiciones reales de los controles.
+    # D despega en ambos modos; cambiar de altura con D/A requiere vuelo real.
+    for documento in (manual, teclas):
+        for control in (
+                "D inicia el despegue tanto con el vuelo real activado como desactivado.",
+                "D sube y A baja solo con el vuelo real activado.",
+                "D también inicia el despegue, pero luego el vuelo normal se mantiene a treinta y cinco metros: D y A no cambian esa altura."):
+            assert control in documento, control
+    assert "En una travesía en vuelo" in teclas
     editor = open(os.path.join(docs, "editor_mods_es.html"), encoding="utf-8").read()
     assert "Volar: números y frases" in editor and "Aeronaves" in editor and "Mapa del aire" in editor
     novedades = open(os.path.join(docs, "novedades_es.html"), encoding="utf-8").read()
