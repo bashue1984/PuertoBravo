@@ -879,7 +879,7 @@ class Combate:
         riesgo = A.local(self) or getattr(v, "_world_fire_owner", None) is not None
         origen = A.posicion(self, v) if riesgo else None
         jugador, alcance = A.area_vehiculo(self, v)
-        if jugador and getattr(v, "_rn_causa_jugador", None) is not False and not getattr(self, "_riesgo_sin_testigo", False):
+        if jugador and getattr(v, "_rn_causa_jugador", None) is True and not getattr(self, "_riesgo_sin_testigo", False):
             caos.al_explotar(self, v)
         self.son("explosion", xy=(x, y), ref=30, maxd=400)
         misiones_captura.explosion(self, v)
@@ -901,13 +901,13 @@ class Combate:
                     self.danar_jugador(15 + 60 * (1 - d / 11), (x, y), causa=getattr(v, "_gp_causa", None))
         for p in list(self.personas):
             if not p.muerto and (A.distancia_area(self, origen, A.posicion(self, p), jugador=jugador, alcance=alcance) if riesgo else p.dist(x, y)) < 8:
-                if getattr(v, "_rn_causa_jugador", None) is False:
+                if not jugador:
                     self.herir_por_otro(p, 300, getattr(v, "_rn_autor", None))
                 else:
                     self.danar_persona(p, 300)
         for q in getattr(v, "pasajeros", []):                    # los enemigos que venían dentro y no se habían bajado caen con él
             if not q.muerto and not trucos_contacto.protegido(self, q):
-                if getattr(v, "_rn_causa_jugador", None) is False:
+                if not jugador:
                     self.herir_por_otro(q, max(1, q.salud), getattr(v, "_rn_autor", None))
                     continue
                 trucos_robo.antes_de_dano(self, q, max(1, q.salud))

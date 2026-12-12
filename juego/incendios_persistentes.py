@@ -162,7 +162,7 @@ def dump_vehicle(p, v, data, motion=True):
     from .minas_persistentes import dump_vehicle as dump_mines
     dump_mines(p, v, data)
     if local(p) and not v.muerto and v.ardiendo >= 0 and v.salud <= 0:
-        owner = getattr(v, "_world_fire_owner", "player" if getattr(v, "_rn_causa_jugador", None) is not False else getattr(v, "_rn_autor", None))
+        owner = getattr(v, "_world_fire_owner", "player" if getattr(v, "_rn_causa_jugador", None) is True else getattr(v, "_rn_autor", None))
         data["world_burn"] = {"remaining": v.ardiendo,
                               "owner": _owner(p, owner),
                               "causa": getattr(v, "_gp_causa", None),

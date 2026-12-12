@@ -1,0 +1,52 @@
+name: Verify fire crime attribution
+on:
+  push:
+    branches: ['bugfix/fire-attribution-20261212']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Verify architecture
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+        env:
+          PUERTOBRAVO_IDIOMA: es
+      - name: Native fire cause and explosion regressions
+        run: python herramientas/probar_rapido.py pruebas/test_incendios_autoria.py pruebas/test_riesgos_persistentes.py pruebas/test_cheats_riesgos_aereos.py -n 2
+      - name: Verify old unknown-fire blame fails its regression
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          paths = [Path("juego/vehiculos_calle.py"), Path("juego/incendios_persistentes.py")]
+          originals = [p.read_bytes() for p in paths]
+          try:
+              for p in paths:
+                  p.write_text(p.read_text(encoding="utf-8").replace('getattr(v, "_rn_causa_jugador", None) is True', 'getattr(v, "_rn_causa_jugador", None) is not False'), encoding="utf-8")
+              result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_incendios_autoria.py", "-k", "desconocido or guardar_vehiculo", "-q"], capture_output=True, text=True, encoding="utf-8")
+              print(result.stdout[-7000:])
+              print(result.stderr[-2000:])
+              assert result.returncode == 1 and "2 failed" in result.stdout and "AssertionError" in result.stdout
+          finally:
+              for p, original in zip(paths, originals):
+                  p.write_bytes(original)

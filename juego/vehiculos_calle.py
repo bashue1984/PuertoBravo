@@ -529,7 +529,7 @@ class VehiculosCalle:
     # ================================================================ 3. fuegos y bomberos
     def vc_restos(self, v):
         """Un vehículo acaba de reventar: sus restos arden un rato, y llaman a los bomberos."""
-        owner = getattr(v, "_world_fire_owner", "player" if getattr(v, "_rn_causa_jugador", None) is not False else getattr(v, "_rn_autor", None))
+        owner = getattr(v, "_world_fire_owner", "player" if getattr(v, "_rn_causa_jugador", None) is True else getattr(v, "_rn_autor", None))
         F.vehicle_explosion(self, v, owner=owner, culpable=getattr(v, "_world_fire_blame", True))
         impacto = getattr(v, "_vl_impacto", (v.x, v.y, 0.0))
         caida = bool(getattr(v, "_vl_siniestro", False) and impacto[2] <= 4.0)
@@ -537,7 +537,7 @@ class VehiculosCalle:
         if self.en_servidor or self.mundo.tipo == "mar" and not isla or (not caida and (not self.cfg["bomberos_acuden"] or v.modelo.get("barco") or v.modelo.get("vuela"))):
             return
         f = self.vc_incendio(v.x, v.y, tr("los restos de {vehiculo}").format(vehiculo=v.nombre.lower()), AJ("restos_segundos"),
-                             responsable=getattr(v, "_rn_causa_jugador", None) is not False,
+                             responsable=getattr(v, "_rn_causa_jugador", None) is True,
                              autor=getattr(v, "_rn_autor", None), forzar=caida)
         if f is not None and f["d"] < 120:
             self.decir(frase("frases_restos", vehiculo=v.nombre.lower()))
