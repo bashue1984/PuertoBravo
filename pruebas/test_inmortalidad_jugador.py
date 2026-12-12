@@ -76,6 +76,22 @@ def test_inmortal_daño_nativo_no_hospital_ni_sucesion(robot, monkeypatch, ruta)
     assert p.j.salud == 1 and not p.truco("invencible")
 
 
+@pytest.mark.parametrize("arma", ["punos", "pistola"])
+def test_ataque_npc_nativo_con_punos_y_disparos_no_mata_inmortal(robot, monkeypatch, arma):
+    from juego import combate
+    p = _base(robot)
+    _poner(p, "inmortal")
+    p.j.salud = 1
+    q = _enemigo(p, p.j.x + .5, p.j.y, 80)
+    q.arma, q.t_disparo = arma, 0
+    monkeypatch.setattr(combate.random, "random", lambda: 0)
+    foto = _foto(p)
+    p.actualizar_personas(.1, entorno=False)
+    assert q.ha_resistido and q.t_disparo > 0
+    _sigue(p, foto)
+    assert p.j.salud == 1
+
+
 def test_inmortal_permite_dano_menor_y_al_quitarlo_reanuda_muerte(robot):
     p = _base(robot)
     _poner(p, "inmortal")
