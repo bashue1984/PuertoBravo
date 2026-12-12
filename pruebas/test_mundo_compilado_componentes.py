@@ -17,7 +17,7 @@ def loaded():
     path=Path(rutas.MODS)/'marisma_negra.pbm'
     assert path.is_file(), 'The reviewed candidate includes signed Marisma'
     mod=cifrado.leer_json(str(path))
-    assert not mod.get('info',{}).get('sin_conexion')
+    assert mod.get('info',{}).get('sin_conexion') is True
     data=M.cargar_datos(traducir=False)
     assert not data['errores_mods']
     return mod,data
@@ -27,48 +27,43 @@ def test_exported_world_contains_the_installed_component():
     mod,data=loaded()
     world=enlinea.mundo_servidor()
     assert world['huella']==enlinea.huella_datos(data)
-    assert 'marisma_negra' in world['mapas']
+    assert 'marisma_negra' in {m['id'] for m in data['mapas']}
+    assert 'mn_fisga' in {a['id'] for a in data['armas']}
+    assert 'marisma_negra' not in world['mapas']
     for source,destination in (('mapas','mapas'),('armas','armas'),('vehiculos','modelos'),('misiones','misiones')):
-        expected={row['id'] for row in mod[source] if row.get('tipo')!='defensa' and not row.get('honrada')}
-        assert expected and expected <= set(world[destination]),source
-    for weapon in mod['armas']:
-        assert world['armas'][weapon['id']]['dano']==weapon['dano']
-        assert world['armas'][weapon['id']]['alcance']==weapon['alcance']
-    assert 'mn_pb_salida' in {p['id'] for p in world['mapas']['puerto_bravo']['lugares']}
-    assert 'mn_mar_muelle' in {p['id'] for p in world['mapas']['mar']['lugares']}
+        excluded={row['id'] for row in mod[source]}
+        assert excluded and excluded.isdisjoint(world[destination]),source
+    assert 'mn_pb_salida' not in {p['id'] for p in world['mapas']['puerto_bravo']['lugares']}
+    assert 'mn_mar_muelle' not in {p['id'] for p in world['mapas']['mar']['lugares']}
+    for relative in ('lib/servidor/mundo.json', 'servidor/otros_sistemas/servidor/mundo.json'):
+        exported=cifrado.leer_json(str(Path(rutas.base())/relative))
+        assert exported['huella']==world['huella']
+        assert exported['mapas']==world['mapas']
     assert 'gas_pimienta' not in world['armas']
     assert 'joyeria_pb' in {p['id'] for m in data['mapas'] for p in m.get('lugares', [])}
     assert 'joyeria_pb' in M.solo_sin_conexion(data, 'lugares')
     assert 'joyeria_pb' not in {p['id'] for m in world['mapas'].values() for p in m['lugares']}
 
 
-def test_mod_control_changes_identity_but_defense_does_not(monkeypatch):
+def test_offline_mod_and_defense_are_excluded_but_online_weapon_changes_identity():
     mod,data=loaded()
     world=enlinea.mundo_servidor()
-    load=M.cargar_datos
-    def no_mods(*args,**kwargs):
-        kwargs['con_mods']=False
-        return load(*args,**kwargs)
-    with monkeypatch.context() as controlled:
-        controlled.setattr(M,'cargar_datos',no_mods)
-        base_world=enlinea.mundo_servidor()
-    assert world['huella']!=base_world['huella']
-    assert 'marisma_negra' not in base_world['mapas']
-    assert 'mn_fisga' in world['armas'] and 'mn_fisga' not in base_world['armas']
-    assert 'mn_barca' in world['modelos'] and 'mn_barca' not in base_world['modelos']
-    assert 'mn01' in world['misiones'] and 'mn01' not in base_world['misiones']
+    assert 'marisma_negra' not in world['mapas']
+    assert 'mn_fisga' not in world['armas']
+    assert 'mn_barca' not in world['modelos']
+    assert 'mn01' not in world['misiones']
     changed=copy.deepcopy(data)
-    pepper=next(w for w in changed['armas'] if w['id']=='gas_pimienta')
-    assert pepper['tipo']=='defensa'
-    pepper.update(dano=9876,alcance=5432,cadencia=.123,precision=.987)
+    for ident in ('gas_pimienta', 'mn_fisga'):
+        weapon=next(w for w in changed['armas'] if w['id']==ident)
+        weapon.update(dano=9876,alcance=5432,cadencia=.123,precision=.987)
     assert enlinea.huella_datos(changed)==world['huella']
-    # Removing the offline jewelry shop also leaves the online world unchanged.
     without_shop=copy.deepcopy(data)
     for game_map in without_shop['mapas']:
         game_map['lugares']=[p for p in game_map.get('lugares', []) if p['id']!='joyeria_pb']
     assert enlinea.huella_datos(without_shop)==world['huella']
-    # Positive control prevents a constant/broken fingerprint from passing.
-    next(w for w in changed['armas'] if w['id']=='mn_fisga')['dano']+=1
+    # An ordinary online weapon must still alter the fingerprint.
+    normal=next(w for w in changed['armas'] if w['id'] in world['armas'])
+    normal['dano']+=1
     assert enlinea.huella_datos(changed)!=world['huella']
 
 
