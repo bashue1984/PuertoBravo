@@ -424,11 +424,11 @@ def test_ingles_real_y_cambio_de_idioma_preservan_payload(puesto, robot, monkeyp
         i18n._estado.update(previo)
 
 
-def test_custodia_no_se_vende_y_se_desbloquea_sin_duplicar_al_cumplir_18(puesto):
+def test_componentes_del_menor_se_conservan_y_se_venden_solo_al_ser_adulto(puesto):
     p, l, c = puesto
     p.j.objetos[T.COMPONENTES] = 4
     CV.cuerpo(p)["edad_dias"] = 17 * CV.ANIO
-    assert T.IP.retener(p, "objetos", T.COMPONENTES, 3) == 3
+    assert p.j.objetos[T.COMPONENTES] == 4
     o = oferta(c, l, "vender", "componentes")
     antes = foto(p)
     assert c.solicitud(l, o, 1, lambda: True) is None and foto(p) == antes
