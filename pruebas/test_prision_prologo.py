@@ -26,7 +26,7 @@ def preparar(robot):
 def entrar(robot):
     p = preparar(robot)
     assert PP.ingresar(p.sis.infancia)
-    robot.saltar_dialogos()
+    robot.tecla(pygame.K_ESCAPE)
     p.sis.infancia.bloquear()
     assert isinstance(p.app.pila[-1], PP.Escena)
     return p, p.app.pila[-1]
@@ -120,7 +120,7 @@ def test_salida_nativa_no_repite_tiempo_ni_peculio_y_vuelve_al_bar(robot):
     assert PP.paso_rapido(p)
     assert p.reloj == J.AJ("salida_hora") * 60
     assert not PP.datos(p)["prision_rapida"]
-    robot.saltar_dialogos()
+    robot.tecla(pygame.K_ESCAPE)
     p.sis.infancia.bloquear()
     assert not p.jus_preso() and PP.datos(p)["fase"] == "adulta"
     assert p.j.dinero == dinero + 123
@@ -177,7 +177,7 @@ def test_arresto_ordinario_conserva_menu_nativo(robot):
     p = robot.p
     p.cfg["justicia_carcel"] = True
     p.jus_ingresar(3)
-    robot.saltar_dialogos()
+    robot.tecla(pygame.K_ESCAPE)
     p.jus_actualizar(.05)
     assert not EI.prision(p)
     assert not isinstance(p.app.pila[-1], PP.Escena)

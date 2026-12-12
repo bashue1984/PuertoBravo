@@ -1,6 +1,6 @@
 # Future historic venues
 
-**Proposal and research record.** The community 1.8.5.4 source implements the composite Lyons/Wimpy complex and neighbouring fish-and-chip and sweet shops described below. The 1.8.5.5 development source adds Little Chef, Happy Eater, Welcome Break and a Spanish roadside venta, with separate fuel and rest facilities. Other venues, delivery services, service jobs and guided childhood shopping remain future proposals. Check the published release for availability; source development is not evidence of local installation. Research checked 11 December 2026. “J Lion's” is understood here as **J. Lyons & Co.** The requested real names are retained.
+**Proposal and research record.** The community 1.8.5.4 source implements the composite Lyons/Wimpy complex and neighbouring fish-and-chip and sweet shops described below. The 1.8.5.5 development source adds Little Chef, Happy Eater, Welcome Break and a Spanish roadside venta, with separate fuel and rest facilities. The 1.8.5.6 development batch adds a four-household milk job and finite-stock rag-and-bone trading. Other venues, NPC delivery rounds, dedicated milk floats, bottle returns, service-area jobs and guided childhood shopping remain future proposals. Check the published release for availability; source development is not evidence of local installation. Research checked 11 December 2026. “J Lion's” is understood here as **J. Lyons & Co.** The requested real names are retained.
 
 Start with a Lyons complex, then add one dining venue and one attraction from each country's history. Present different periods through era-specific visits or clearly labelled historical recreations, rather than implying that all these places operated together.
 
@@ -24,12 +24,12 @@ Start with a Lyons complex, then add one dining venue and one attraction from ea
 
 ## Proposed neighbourhood services
 
-The fish-and-chip and sweet shops are implemented in the community 1.8.5.4 development source; milk delivery and rag-and-bone services remain future work. Published availability depends on the release checks.
+The fish-and-chip and sweet shops are implemented in the community 1.8.5.4 source. The 1.8.5.6 development batch adds real player milk deliveries and a stationary collector for carried valuables and vehicle components. Published availability depends on the release checks.
 
 - **Fish and chip shop, current development:** order meals and sides to take away; NPCs buy from the same stock under their normal hunger and purchasing rules.
 - **Sweet shop, current development:** browse sweets, quantities and prices, with finite stock and one-time purchase receipts.
-- **Milk floats and delivery workers:** routes, doorstep orders, bottle returns and paid player delivery jobs. NPC delivery workers can be of any gender.
-- **Rag-and-bone collectors:** sell unwanted household goods and scrap, or buy reusable and repairable salvage.
+- **Milk delivery, 1.8.5.6 development:** four doorstep orders with actual carried milk, household payments and a reserved completion wage. Existing vehicles can carry the player between stops. Dedicated milk floats, NPC workers of any gender and backed bottle deposits remain future work.
+- **Rag-and-bone collector, 1.8.5.6 development:** trade accepted backpack valuables and real vehicle repair components from finite cash and stock, retaining payloads and stolen status. Installed furniture and furniture repairs remain future work because the native furniture records have no portable condition state.
 
 Use normal prices, wages, optional business ownership and inventory accounting: each sale, delivery, bottle return or salvage transfer changes stock, money and ownership once. Jobs are for adults; children may make age-appropriate guided shop visits. These services retain the same user-controlled music and local-music preservation policy.
 

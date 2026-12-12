@@ -16,6 +16,12 @@ li { margin-bottom: .3em; }
 <h1>Cẩm nang trình chỉnh sửa mod Puerto Bravo</h1>
 <p>Trình chỉnh sửa mod là một chương trình riêng biệt, có các cửa sổ và điều khiển thông thường của Windows, được thiết kế để sử dụng với trình đọc màn hình và bàn phím. Với chương trình này, bạn có thể tạo mọi thứ mà một bản mod hỗ trợ mà không cần phải viết thủ công một dòng mã nào. Cẩm nang này được sắp xếp theo các đề mục.</p>
 
+<section id="community-neighbourhood-data">
+<h2>Cộng đồng 1.8.5.6: dữ liệu buôn bán và giao hàng khu phố</h2>
+<p>Mục <code>traperos</code> định nghĩa <code>lugar</code>, <code>efectivo</code> ban đầu, <code>capacidad</code>, <code>componentes</code> thật, giá mua bán linh kiện, biên bán lại, <code>valores</code> được nhận và hàng <code>iniciales</code>. Mỗi vật dùng mã đồ quý di động hiện có. Địa điểm dùng <code>tipo: trapero</code>, <code>edificio_id</code> riêng và <code>sin_conexion: true</code>. Tiền và hàng ban đầu chỉ được tạo một lần; trao đổi thay đổi sổ sách đã lưu.</p>
+<p>Mục <code>reparto_leche</code> chứa một tuyến với <code>deposito</code>, <code>producto</code> thông thường, <code>existencias</code>, <code>fondos</code>, <code>salario</code> ban đầu và đúng bốn nhà <code>clientes</code> khác nhau trong cùng thị trấn của kho. Mỗi khách có <code>lugar</code>, <code>saldo</code> và <code>cantidad</code> từ 1 đến 20. Tham chiếu, số lượng và tài khoản không hợp lệ bị từ chối. Dữ liệu mô tả hàng và thanh toán thật; không tạo tuyến NPC, bổ sung kho tự động hay mô phỏng pin.</p>
+</section>
+
 <section id="community-roadside-data">
 <h2>Cộng đồng 1.8.5.5: dữ liệu dịch vụ ven đường</h2>
 <p>Dùng <code>servicio_carretera: surtidor</code> cho <code>tienda</code> gốc có <code>surtidor: true</code>, hoặc <code>servicio_carretera: descanso</code> cho <code>hotel</code> có <code>precio_noche</code>. Mỗi cơ sở giữ địa điểm và mã riêng. Các dịch vụ này kiểm tra khách và phương tiện hiện tại trước khi thực hiện hành động gốc.</p>

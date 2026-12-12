@@ -28,7 +28,7 @@ def build(tmp_path, monkeypatch):
     monkeypatch.setattr(E, "CLAVES_PUBLICAS", (ed25519.publica(TEST_SEED).hex(),))
     monkeypatch.setattr(E, "activa", lambda: False)
 
-    def make(version="1.8.5.5", extra_source=None, extra_runtime=None, omit_runtime=()):
+    def make(version="1.8.5.6", extra_source=None, extra_runtime=None, omit_runtime=()):
         root = tmp_path / "source"
         root.mkdir()
         subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
@@ -115,7 +115,21 @@ def build(tmp_path, monkeypatch):
                                      "roadside_pump_engine_off",
                                      "roadside_pump_native_payment",
                                      "roadside_rest_native_effects",
-                                     "roadside_services_separate_till")],
+                                     "roadside_services_separate_till",
+                                     "milk_native_cargo_purchase",
+                                     "milk_native_vehicle_cargo",
+                                     "milk_native_household_transfers",
+                                     "milk_reserved_wage_once",
+                                     "collector_native_exact_sale",
+                                     "collector_native_buyback_provenance",
+                                     "collector_native_component_repair",
+                                     "neighbourhood_saved_ledgers_receipts",
+                                     "q_conversion_selected_vehicle",
+                                     "q_conversion_stale_selection",
+                                     "q_conversion_occupied_fallback",
+                                     "q_conversion_cruise_preserved",
+                                     "q_conversion_gps_item",
+                                     "english_options_native_f1")],
                     })}
         state = {"source_sha": source_sha, "run_id": "12345", "run_attempt": "1",
                  "prepared": True, "built": True, "smoked": True, "candidate_only": True,
@@ -141,7 +155,7 @@ def build(tmp_path, monkeypatch):
 
 def package(f, **overrides):
     args = dict(candidate_sha256=f.candidate_hash, source_sha=f.source_sha, run_id="12345",
-                run_attempt="1", previous_version="1.8.5.4", notes="Reviewed English release notes.")
+                run_attempt="1", previous_version="1.8.5.5", notes="Reviewed English release notes.")
     args.update(overrides)
     return R.prepare(f.root, f.candidate, f.output, **args)
 
@@ -186,7 +200,21 @@ def replace_member(f, name, content, trust_new_archive=True):
     "roadside_pump_engine_off",
     "roadside_pump_native_payment",
     "roadside_rest_native_effects",
-    "roadside_services_separate_till"
+    "roadside_services_separate_till",
+    "milk_native_cargo_purchase",
+    "milk_native_vehicle_cargo",
+    "milk_native_household_transfers",
+    "milk_reserved_wage_once",
+    "collector_native_exact_sale",
+    "collector_native_buyback_provenance",
+    "collector_native_component_repair",
+    "neighbourhood_saved_ledgers_receipts",
+    "q_conversion_selected_vehicle",
+    "q_conversion_stale_selection",
+    "q_conversion_occupied_fallback",
+    "q_conversion_cruise_preserved",
+    "q_conversion_gps_item",
+    "english_options_native_f1"
 ])
 @pytest.mark.parametrize("defect", ["missing", "failed"])
 def test_public_life_compiled_checks_are_required(build, name, defect):
@@ -239,8 +267,8 @@ def test_packages_have_native_update_layout_matching_source_and_valid_signature(
     manifest = json.loads((f.output / "version.json").read_text(encoding="utf-8"))
     A.verificar_firma(manifest, claves=E.CLAVES_PUBLICAS)
     E.manifiesto(manifest)
-    assert manifest["version"] == "1.8.5.5" and manifest["source_sha"] == f.source_sha
-    assert "/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.5/" in manifest["url"]
+    assert manifest["version"] == "1.8.5.6" and manifest["source_sha"] == f.source_sha
+    assert "/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.6/" in manifest["url"]
     update = f.output / manifest["file"]
     assert manifest["size"] == update.stat().st_size and manifest["sha256"] == C.digest(update)
     extracted = Path(A.extraer(str(update), str(tmp_path / "update-extracted")))
@@ -339,7 +367,7 @@ def test_runtime_tampering_is_rejected_even_if_the_archive_pin_is_updated(build)
     assert not f.output.exists()
 
 
-@pytest.mark.parametrize("version", ["1.8.5", "1.8.5.1", "1.8.5.2", "1.8.5.3", "1.8.5.4"])
+@pytest.mark.parametrize("version", ["1.8.5", "1.8.5.1", "1.8.5.2", "1.8.5.3", "1.8.5.4", "1.8.5.5"])
 def test_same_or_older_compiled_release_cannot_be_signed(build, version):
     f = build(version)
     with pytest.raises(ValueError, match="newer than"):
@@ -350,10 +378,10 @@ def test_same_or_older_compiled_release_cannot_be_signed(build, version):
 def test_explicit_latest_release_also_blocks_duplicate_version(build):
     f = build()
     with pytest.raises(ValueError, match="newer than"):
-        package(f, previous_version="1.8.5.5")
+        package(f, previous_version="1.8.5.6")
 
 
-@pytest.mark.parametrize("field,value", [("version", "1.8.5.4"), ("version_base", "1.8.4"), ("passed", False)])
+@pytest.mark.parametrize("field,value", [("version", "1.8.5.5"), ("version_base", "1.8.4"), ("passed", False)])
 def test_compiled_receipt_must_match_source_version_and_pass(build, field, value):
     f = build()
     with zipfile.ZipFile(f.candidate) as archive:

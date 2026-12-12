@@ -16,6 +16,12 @@ li { margin-bottom: .3em; }
 <h1>Manual do editor de mod Puerto Bravo</h1>
 <p>O editor de mod é um programa separado, com janelas e controles normais do Windows, projetado para ser usado com um leitor de tela e um teclado. Com ele você cria tudo que um mod suporta sem escrever uma única linha à mão. Este manual está organizado por títulos.</p>
 
+<section id="community-neighbourhood-data">
+<h2>Comunidade 1.8.5.6: dados de comércio e entrega do bairro</h2>
+<p>A seção <code>traperos</code> define <code>lugar</code>, <code>efectivo</code> inicial, <code>capacidad</code>, <code>componentes</code> reais, preços de compra e venda, margem, <code>valores</code> aceitos e estoque <code>iniciales</code>. Cada objeto usa um identificador existente de valor portátil. O lugar usa <code>tipo: trapero</code>, seu próprio <code>edificio_id</code> e <code>sin_conexion: true</code>. Dinheiro e estoque são criados uma vez; as trocas alteram as contas salvas.</p>
+<p>A seção <code>reparto_leche</code> contém uma rota com <code>deposito</code>, <code>producto</code> normal, <code>existencias</code>, <code>fondos</code>, <code>salario</code> e exatamente quatro <code>clientes</code> residenciais distintos na cidade do depósito. Cada cliente informa <code>lugar</code>, <code>saldo</code> e <code>cantidad</code> de 1 a 20. Referências, quantidades e contas inválidas são rejeitadas. Os dados representam carga e pagamentos reais; não criam rotas de NPCs, reposição automática ou simulação de baterias.</p>
+</section>
+
 <section id="community-roadside-data">
 <h2>Comunidade 1.8.5.5: dados dos serviços de estrada</h2>
 <p>Use <code>servicio_carretera: surtidor</code> em uma <code>tienda</code> nativa com <code>surtidor: true</code>, ou <code>servicio_carretera: descanso</code> em um <code>hotel</code> com <code>precio_noche</code>. Cada instalação mantém seu próprio lugar e identidade. Esses serviços verificam o visitante e o veículo atuais antes de executar as ações nativas.</p>

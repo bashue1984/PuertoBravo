@@ -1,0 +1,36 @@
+{
+  "reparto_leche": [
+    {
+      "id": "leche_pb",
+      "nombre": "Reparto de leche del Mercado Central",
+      "ayuda": "Compra la leche del reparto y entrégala a cuatro hogares. Cada hogar paga su pedido; vuelve al mercado para cobrar el salario reservado. Puedes viajar en cualquier vehículo, pero las entregas se hacen a pie. La leche conserva su caducidad y ocupa el inventario normal. Si cancelas, conservas la leche que has comprado y no cobras el salario.",
+      "deposito": "mercado_pb",
+      "producto": "leche",
+      "existencias": 64,
+      "fondos": 128,
+      "salario": 8,
+      "clientes": [
+        {
+          "lugar": "piso_centro",
+          "cantidad": 1,
+          "saldo": 20
+        },
+        {
+          "lugar": "piso_playa",
+          "cantidad": 1,
+          "saldo": 20
+        },
+        {
+          "lugar": "casa_ronda",
+          "cantidad": 1,
+          "saldo": 20
+        },
+        {
+          "lugar": "casa_puerto",
+          "cantidad": 1,
+          "saldo": 20
+        }
+      ]
+    }
+  ]
+}

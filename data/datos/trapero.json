@@ -1,0 +1,37 @@
+{
+  "traperos": [
+    {
+      "id": "trapero_hierro",
+      "lugar": "trapero_hierro",
+      "nombre": "Trapería Segunda Vida",
+      "ayuda": "Compra y vende objetos portátiles y componentes de vehículos. La caja y las existencias son limitadas. Lo robado conserva su procedencia; los muebles instalados no se aceptan.",
+      "efectivo": 2000,
+      "capacidad": 80,
+      "componentes": 20,
+      "compra_componentes": 12,
+      "venta_componentes": 18,
+      "margen_pct": 25,
+      "valores": [
+        "herramientas",
+        "aparejos",
+        "reloj",
+        "camara",
+        "altavoz",
+        "libro_firmado",
+        "brujula",
+        "gafas",
+        "cartera_piel"
+      ],
+      "iniciales": [
+        {
+          "objeto": "herramientas",
+          "cantidad": 1
+        },
+        {
+          "objeto": "aparejos",
+          "cantidad": 1
+        }
+      ]
+    }
+  ]
+}

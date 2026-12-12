@@ -674,6 +674,75 @@ def menu_cuidados(p, q):
     return True
 
 
+def _pareja_familiar_presente(p):
+    """Comprueba dos padres canónicos y su vínculo mutuo, sin inventar pareja."""
+    e = getattr(p.j, "ciclo_vida", None) or {}
+    if (not local(p) or getattr(p.app, "partida", None) is not p or p.j.salud <= 0
+            or e.get("muerte_pendiente") or e.get("jugador", {}).get("muerto") or p.j.veh is not None):
+        return None
+    ids = e.get("jugador", {}).get("padres", [])
+    if len(ids) != 2 or ids[0] == ids[1]:
+        return None
+    familia = e.get("familia", {})
+    padres = [familia.get(ident) for ident in ids]
+    if not all(_vivo(f) and C.adulto(p, f["cuerpo"]) for f in padres):
+        return None
+    a, b = padres
+    for f, otro in ((a, b), (b, a)):
+        relacion = f.get("pareja_familiar", {})
+        if (relacion.get("id") != otro["id"] or relacion.get("estado") != "pareja"
+                or relacion.get("consentida") is not True or f.get("traslado") or f.get("cuidado")
+                or f.get("salud", 100) <= 0 or f["cuerpo"].get("agonia")):
+            return None
+    l = p.lugares.get(a.get("lugar"))
+    if (l is None or l.tipo != "casa" or b.get("lugar") != l.id or a.get("mapa") != l.mapa
+            or b.get("mapa") != l.mapa or not _aqui(p, l)):
+        return None
+    infancia = getattr(getattr(p.sis, "infancia", None), "datos", {})
+    if infancia.get("fase") in ("infancia", "transicion"):
+        if infancia.get("hogar") != l.id or infancia.get("avance") or p.mundo.id != l.mapa:
+            return None
+    else:
+        actores = getattr(p, "_familia_actores", {})
+        for f in padres:
+            q = next((q for q, registro in actores.items() if registro is f), None)
+            if (q is None or q.ciclo_vida is not f["cuerpo"] or q.necesidades_lugar != l.id
+                    or not disponible(p, q)):
+                return None
+    ficha = next((f for f in p.datos.get("infancia_familia", [])
+                  if f.get("id") == a.get("parentesco") and f.get("afecto_texto")), None)
+    if ficha is None:
+        return None
+    return e, ficha
+
+
+def compartir_familia(p, jugador):
+    """Un instante de cariño entre los padres, con beneficio diario guardado."""
+    pareja = _pareja_familiar_presente(p) if p.j is jugador else None
+    if pareja is None:
+        p.decir(tr("Ahora no podéis compartir este momento familiar."), True)
+        return False
+    e, ficha = pareja
+    if e.get("afecto_familiar_dia") == p.dia:
+        p.decir(tr("Ya compartiste este momento familiar hoy. Puedes volver otro día."), True)
+        return False
+    e["afecto_familiar_dia"] = p.dia
+    p.cambiar_animo(min(3., max(0., C._num(ficha.get("afecto_animo"), 0.))))
+    p.decir(tr(ficha["afecto_texto"]), True)
+    return True
+
+
+def opciones_afecto(p):
+    if _pareja_familiar_presente(p) is None:
+        return []
+    jugador, escena = p.j, getattr(p, "_combate_interior", None)
+    ids = (getattr(p.j, "ciclo_vida", None) or {}).get("jugador", {}).get("padres", [])
+    q = next((q for q, f in getattr(p, "_familia_actores", {}).items() if f["id"] in ids), None)
+    return [Opcion(tr("Compartir un momento con tu familia"),
+        lambda: _en_sitio(p, q, escena, lambda: compartir_familia(p, jugador)),
+        ayuda=tr("Comparte un momento tranquilo en casa con tus padres. Solo si ambos viven, son adultos, siguen siendo pareja y están presentes y dispuestos. Mejora un poco tu ánimo una vez por día de calendario."))]
+
+
 def menu_persona(p, q):
     f = getattr(p, "_familia_actores", {}).get(q)
     if q.muerto or (f is not None and not _vivo(f)):
@@ -682,7 +751,7 @@ def menu_persona(p, q):
     texto = resumen(p, f) if f else tr("Esta persona necesita una conversación apropiada para su edad.")
     m = Menu(p.app, texto, [Opcion(tr("Saludar y preguntar cómo se encuentra"), lambda: p.decir(texto, True),
         ayuda=tr("Una conversación familiar de cuidados, sin citas, escenas íntimas ni diálogo adulto con IA.")),
-        Opcion(tr("Ver familia y cuidados"), lambda: menu(p), ayuda=tr("Revisa los familiares reales, dónde están y sus cuidados."))] + opciones_persona(p, q))
+        Opcion(tr("Ver familia y cuidados"), lambda: menu(p), ayuda=tr("Revisa los familiares reales, dónde están y sus cuidados."))] + opciones_afecto(p) + opciones_persona(p, q))
     p.app.abrir(m)
 
 

@@ -17,6 +17,8 @@ from .subsistemas import Estado
 from .estado_infancia import EstadoInfancia
 from .estado_cuidados_mayores import EstadoCuidadosMayores
 from .estado_comercio_local import EstadoComercioLocal
+from .estado_reparto_leche import EstadoRepartoLeche
+from .estado_trapero import EstadoTrapero
 
 
 class Jugador:
@@ -32,6 +34,8 @@ class Jugador:
         self.infancia = EstadoInfancia()
         self.cuidados_mayores = EstadoCuidadosMayores()
         self.comercio_local = EstadoComercioLocal()
+        self.reparto_leche = EstadoRepartoLeche()
+        self.trapero = EstadoTrapero()
         self.barcos = []            # [{"modelo", "salud", "nombre", "en": id del embarcadero}]
         self.barco_actual = None    # barco con el que has zarpado (None si es alquilado o robado)
         self.pescado = []           # [{"nombre", "valor"}]

@@ -16,6 +16,12 @@ li { margin-bottom: .3em; }
 <h1>Puerto Bravo mod editor manual</h1>
 <p>The mod editor is a separate program, with normal Windows windows and controls, designed to be used with a screen reader and a keyboard. With it you create everything a mod supports without writing a single line by hand. This manual is organized by headings.</p>
 
+<section id="community-neighbourhood-data">
+<h2>Community 1.8.5.6: neighbourhood trade and delivery data</h2>
+<p>The <code>traperos</code> section defines a collector's <code>lugar</code>, initial <code>efectivo</code>, <code>capacidad</code>, real <code>componentes</code>, component buying and selling prices, resale margin, accepted <code>valores</code> and nested <code>iniciales</code>. Use an existing portable-value ID for each object. The place uses <code>tipo: trapero</code>, its own <code>edificio_id</code> and <code>sin_conexion: true</code>. Initial stock and money are created once; trades then change the saved accounts.</p>
+<p>The <code>reparto_leche</code> section contains one round with <code>deposito</code>, ordinary <code>producto</code>, initial <code>existencias</code>, <code>fondos</code>, <code>salario</code> and exactly four distinct residential <code>clientes</code> in the depot's town. Each client supplies <code>lugar</code>, <code>saldo</code> and <code>cantidad</code> from 1 to 20. The runtime rejects invalid references, quantities and accounts. These settings describe real cargo and payments; they do not create NPC routes, automatic restocking or battery simulation.</p>
+</section>
+
 <section id="community-roadside-data">
 <h2>Community 1.8.5.5: roadside service data</h2>
 <p>Use <code>servicio_carretera: surtidor</code> on a native <code>tienda</code> with <code>surtidor: true</code>, or <code>servicio_carretera: descanso</code> on a native <code>hotel</code> with <code>precio_noche</code>. Keep a separate place and identity for each facility. These opt-in services check the current visitor and vehicle before executing their native actions.</p>

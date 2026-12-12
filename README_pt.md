@@ -6,7 +6,7 @@
 
 Documentação adicional em português: [como contribuir](CONTRIBUTING_pt.md), [formato técnico dos mods](desarrollo/formato_de_los_mods_pt.html), [instruções do servidor](servidor/despliegue/LEEME_servidor_pt.txt) e [servidor em outros sistemas](servidor/despliegue/LEEME_otros_sistemas_pt.txt).
 
-Um audiogame de mundo aberto, em espanhol, inglês, vietnamita e português do Brasil, totalmente acessível. Você joga só pelo som, com o teclado ou um controle Xbox ou PlayStation e um leitor de tela (NVDA, JAWS ou a voz do Windows). Não é preciso enxergar a tela. Edição comunitária 1.8.5.5, baseada na versão oficial 1.8.5.
+Um audiogame de mundo aberto, em espanhol, inglês, vietnamita e português do Brasil, totalmente acessível. Você joga só pelo som, com o teclado ou um controle Xbox ou PlayStation e um leitor de tela (NVDA, JAWS ou a voz do Windows). Não é preciso enxergar a tela. Edição comunitária 1.8.5.6, baseada na versão oficial 1.8.5.
 
 É um jogo original. Sua cidade, sua história, seus personagens e sua música são seus.
 

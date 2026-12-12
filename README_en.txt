@@ -1,6 +1,13 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian, Polish and Simplified Chinese, and fully accessible. Community edition 1.8.5.5, based on official version 1.8.5.
+An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian, Polish and Simplified Chinese, and fully accessible. Community edition 1.8.5.6, based on official version 1.8.5.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
+
+COMMUNITY 1.8.5.6
+  Buy a real four-household milk round at Mercado Central. Deliver unexpired carried milk on foot, use any existing vehicle between stops and return for the reserved wage.
+  Trade accepted backpack valuables and real vehicle repair components with the Polígono Hierro rag-and-bone collector. Cash and stock are finite; stolen items retain their status and native consequences.
+  Saved accounts survive an adult heir, while the previous character's unfinished delivery is cancelled. Carried food and its expiry are preserved. Genuine New Game Plus resets the new world ledgers.
+  Dedicated milk floats, NPC rounds, battery charging and installed-furniture trading remain future work. Local music is preserved.
+  See data/docs/manual_en.html and data/docs/novedades_en.html for the complete guide.
 
 COMMUNITY 1.8.5.5
   Visit Little Chef, Happy Eater, Welcome Break and a roadside venta beside existing town roads. Buy ordinary food and takeaway goods, including an eight-euro breakfast. Table service takes five minutes of world time.
