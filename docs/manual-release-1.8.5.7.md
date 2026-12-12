@@ -12,7 +12,7 @@ Existing music update choices remain available. Every choice, including replacin
 
 Parents and the family caregiver receive personal names once while existing names are preserved. The childhood family status begins with your full name, age and mood.
 
-Their phone contacts remain available after adulthood and prison, even as you meet new acquaintances. Calls and directions use the same relatives and their actual current homes, care placements, ages and living or missing status. Parents share a home near Grandma's flat; the caregiver has a separate neighbouring home. Visit the real doors with Enter. These homes do not become player property or free garages. Aging, belongings, care and family relationship restrictions stay with the original people.
+Their phone contacts remain available after adulthood and prison, even as you meet new acquaintances. Calls and directions use the same relatives and their actual current homes, care placements, ages and living or missing status. Parents share a home near Grandma's flat; the caregiver has a separate neighbouring home. Visit the real doors with Enter. In normal play these homes do not become player property or free garages; the existing All properties cheat still applies. Aging, belongings, care and family relationship restrictions stay with the original people.
 
 ## A record of your childhood
 
@@ -21,6 +21,12 @@ Open Record of achievement: your childhood from the childhood phone with M, the 
 This is a read-only personal record, separate from game achievements. Arrow keys browse, Enter repeats an entry and F1 reads details. It grants no rewards and advances no time. Actual question outcomes and repeated practice remain distinct. Native lessons do not issue numeric grades, so their entries say No grade was recorded.
 
 Only completed choices after this update are recorded. Repeated identical daily choices share counts and total minutes; routine care does not fill the journal. Older missing events and grades are not invented. The record remains with its original character through adulthood, prison and saved games. Pocket money, redeemed prize vouchers and bank funds keep their existing carryover; normal spending still applies.
+
+## Independent player protections
+
+Player immortality now prevents player death from combat, explosions, gas, fire, falls, drowning, vehicle accidents, old age and fictional diseases. Damage may still reduce health to 1; No damage remains separate. An immortal driver safely exits a destroyed vehicle, but that vehicle is not repaired and infinite air is not granted. You grow to 18 and then stop ageing. NPCs and already-dead earlier characters remain unaffected. Existing offline cheat permissions apply; disease and stress protection alone remain narrower.
+
+Lock completed stats and skills is a separate default-off switch. Beneficial stats at 100 or above and skills at level 10 retain this body's highest saved values. The cheat menu marks minimums and shows raw skill experience. Values may keep increasing; from skill level 10, Right adds 600 experience while levels and effects stay capped at 10. Turning protection off or losing permission allows decreases immediately; re-enabling restores this same body's saved minimums. It does not protect NPCs or lock needs, stress or wanted levels.
 
 ## Packages and updating
 

@@ -52,7 +52,10 @@ def de_los_datos():
             if es_texto(o):
                 r.setdefault(o, []).append(rel)
         elif isinstance(o, dict):
-            for v in o.values():
+            for clave, v in o.items():
+                # Alias literales de guardados antiguos: no son etiquetas de la interfaz.
+                if rel == "data/datos/infancia_familia.json" and clave == "etiquetas_anteriores":
+                    continue
                 rec(v, rel)
         elif isinstance(o, list):
             for v in o:

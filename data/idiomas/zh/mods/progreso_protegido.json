@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Proteger estadísticas y habilidades completadas": "锁定已达标的属性和技能",
+    "Con este interruptor puesto, tus estadísticas beneficiosas que alcanzan cien y tus habilidades que alcanzan el nivel diez conservan su mayor valor guardado para este cuerpo. Incluye salud, salud máxima, blindaje, concentración, ánimo, prestigio, fama, cocina, forma física, joyería y Espíritu. Las habilidades conservan también la experiencia superior a seis mil, aunque el nivel y sus efectos siguen limitados a diez. Puedes seguir aumentando los valores. Quitar el truco o perder el permiso deja que bajen inmediatamente; volver a ponerlo recupera los mínimos de este mismo cuerpo. No protege a los NPC ni fija hambre, sed, sueño, suciedad, estrés o búsqueda policial. Permitir trucos sin poner este interruptor no cambia nada.": "开启此开关后，达到100的有益属性和达到10级的技能会保留这个身体已保存的最高值。包括生命、最大生命、护甲、专注、心情、声望、名气、烹饪、体能、珠宝制作和精神。技能也会保留超过6000的经验，但等级和效果仍以10为上限。数值仍可继续增加。关闭此作弊或失去作弊权限会立即允许数值下降；重新开启会恢复同一身体已保存的最低值。不保护NPC，也不锁定饥饿、口渴、困倦、污垢、压力或通缉等级。仅允许作弊而不开启此开关不会改变任何内容。",
+    " [protegido: mínimo {n}]": " [已保护：最低 {n}]",
+    "; experiencia {n}, nivel máximo diez": "；经验 {n}，最高等级为十",
+    " Con la protección del progreso puesta, un mínimo guardado no se puede reducir. Desde el nivel diez, derecha suma seiscientos puntos de experiencia; el nivel y sus efectos siguen limitados a diez.": " 开启进度保护后，不能降低已保存的最低值。从十级开始，右方向键增加六百经验；等级和效果仍以十为上限。",
+    "Práctica de joyería": "珠宝制作练习",
+    " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor.": " 开启进度保护后，不能降低已保存的最低值，右方向键仍可继续增加数值。",
+    " La salud actual no se puede aumentar por encima de la salud máxima: sube primero el máximo. Un mínimo de salud protegido no se rebaja; tampoco se baja el máximo por debajo de ese mínimo.": " 当前生命不能超过最大生命：请先提高最大值。受保护的生命最低值不能降低；最大生命也不能降到该最低值以下。"
+  }
+}

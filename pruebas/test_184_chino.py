@@ -579,7 +579,7 @@ def test_las_secciones_de_familia_musica_y_expediente_conservan_paridad():
     """Cada guía nueva ofrece los mismos controles y ejemplos, con enlaces válidos."""
     docs = os.path.join(RAIZ, "data", "docs")
     for ident, parrafos in (("community-family-homes", 3), ("community-personal-music", 3),
-                            ("community-childhood-record", 4)):
+                            ("community-childhood-record", 4), ("community-player-protection", 4)):
         estructura = None
         for idioma in ("en", "es", "zh", "pt", "pl", "vi"):
             ruta = os.path.join(docs, f"manual_{idioma}.html")

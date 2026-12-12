@@ -33,11 +33,13 @@ This document has four parts, followed by the contributors and the license:
 
 ---
 
-## Community 1.8.5.7: music, family and childhood records
+## Community 1.8.5.7: music, family, childhood records and player protections
 
 Use matching files in protected player folders to replace individual ambient or radio tracks while other bundled tracks continue to play. Updates retain those private folders. Original parents and the caregiver keep their identities, phone contacts and visitable homes through adulthood and prison. The read-only childhood record preserves actual completed choices and school results without inventing grades, replaying rewards or advancing time.
 
-See the [personal music guide](data/docs/manual_en.html#community-personal-music), [family homes and contacts](data/docs/manual_en.html#community-family-homes) and [childhood record](data/docs/manual_en.html#community-childhood-record). The proposed historical era and spirit continuation are [future work](docs/planned-spirit-and-eras.md), not part of this release.
+See the [personal music guide](data/docs/manual_en.html#community-personal-music), [family homes and contacts](data/docs/manual_en.html#community-family-homes) and [childhood record](data/docs/manual_en.html#community-childhood-record). The [player protection guide](data/docs/manual_en.html#community-player-protection) explains broader immortality and the separate default-off switch that keeps completed beneficial stats and skills at their saved minimums. Both retain the existing offline cheat permissions; NPCs and harmful needs remain separate.
+
+The proposed historical era and spirit continuation are [future work](docs/planned-spirit-and-eras.md), not part of this release.
 
 ## Community 1.8.5.6 repairs
 
