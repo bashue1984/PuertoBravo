@@ -316,6 +316,7 @@ def main():
         carretera = nativas_carretera["ejecutar"]
         oficios = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_oficios_barrio.py")))["ejecutar"]
         controles = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_controles.py")))["ejecutar"]
+        movimiento = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_movimiento_vehiculo.py")))["ejecutar"]
         manejadores = preparar(raiz, recibo)
         from juego import NOMBRE, VERSION, VERSION_BASE, edicion_comunidad, procesador
         recibo.update(name=NOMBRE, version=VERSION, version_base=VERSION_BASE)
@@ -336,6 +337,7 @@ def main():
         carretera(app, pygame, recibo, comprobar, elegir)
         oficios(app, pygame, recibo, comprobar, elegir, nativas_carretera)
         controles(app, pygame, recibo, comprobar, elegir, nativas_carretera)
+        movimiento(app, pygame, recibo, comprobar, elegir, nativas_carretera)
     except Exception as error:
         recibo["error"] = type(error).__name__ + ": " + str(error)
         recibo["traceback"] = traceback.format_exc()

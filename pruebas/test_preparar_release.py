@@ -129,7 +129,9 @@ def build(tmp_path, monkeypatch):
                                      "q_conversion_occupied_fallback",
                                      "q_conversion_cruise_preserved",
                                      "q_conversion_gps_item",
-                                     "english_options_native_f1")],
+                                     "english_options_native_f1",
+                                     "vehicle_explicit_takeoff",
+                                     "vehicle_cardinal_native_controls")],
                     })}
         state = {"source_sha": source_sha, "run_id": "12345", "run_attempt": "1",
                  "prepared": True, "built": True, "smoked": True, "candidate_only": True,
@@ -214,7 +216,9 @@ def replace_member(f, name, content, trust_new_archive=True):
     "q_conversion_occupied_fallback",
     "q_conversion_cruise_preserved",
     "q_conversion_gps_item",
-    "english_options_native_f1"
+    "english_options_native_f1",
+    "vehicle_explicit_takeoff",
+    "vehicle_cardinal_native_controls"
 ])
 @pytest.mark.parametrize("defect", ["missing", "failed"])
 def test_public_life_compiled_checks_are_required(build, name, defect):

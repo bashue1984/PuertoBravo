@@ -30,6 +30,7 @@ POR_DEFECTO = {
     "adultos": False,
     "movimiento": "brujula",       # brujula | giro
     "conduccion": "asistida",      # asistida | libre
+    "movimiento_vehiculo": "giro", # giro | brujula; independiente del movimiento a pie
     "punteria": "completa",        # completa | manual | a_mano (sin fijado, con el clic de la mira: amenazas.py, 1.8.3)
     "dificultad": "normal",        # facil | normal | dificil
     "direcciones": "cardinal",     # cardinal | reloj | relativa
@@ -470,6 +471,7 @@ POR_DEFECTO = {
 OPCIONES = {
     "movimiento": ["brujula", "giro"],
     "conduccion": ["asistida", "libre"],
+    "movimiento_vehiculo": ["giro", "brujula"],
     "piloto_estilo": ["normal", "prisa", "mucha_prisa", "temerario"],
     "dia_semana": ["ambos", "numero", "nombre"],
     "orden_lugares": ["alfabetico", "cercania"],

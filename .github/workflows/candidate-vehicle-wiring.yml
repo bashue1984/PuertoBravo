@@ -1,0 +1,42 @@
+name: Candidate vehicle wiring
+on:
+  push:
+    branches: ['bugfix/candidate-vehicle-wiring-20261212']
+permissions:
+  contents: read
+jobs:
+  wiring:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Architecture and syntax
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 herramientas/candidato_smoke.py herramientas/candidato_smoke_movimiento_vehiculo.py herramientas/verificar_release.py pruebas/test_candidato_smoke_movimiento_vehiculo.py pruebas/test_preparar_release.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Native vehicle helper and deliberate broken-control checks
+        run: python -m pytest pruebas/test_candidato_smoke_movimiento_vehiculo.py -q
+      - name: Receipt acceptance and rejection of missing or failed checks
+        run: python -m pytest pruebas/test_preparar_release.py -q -k "public_life_compiled_checks_are_required or packages_have_native_update_layout_matching_source_and_valid_signature or compiled_receipt_must_match_source_version_and_pass"
