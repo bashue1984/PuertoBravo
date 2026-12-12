@@ -178,10 +178,10 @@ class MenuInfancia(Menu):
             for ficha in Reglas(s.p.datos.get("infancia_actividades", [])).opciones(s.edad):
                 ops.append(Opcion(tr(ficha["nombre"]), lambda f=ficha: actividad(s, f, self), ayuda=tr(ficha["ayuda"])))
             ops.append(Opcion(tr("Avanzar la rutina familiar"), self.anio,
-                              ayuda=tr("Tu familia mantiene el cuidado y la escuela hasta una fecha posterior. Con una velocidad alta puedes pasar varios cumpleaños. No concede premios ni experiencia gratis. El día de la marmota impide que cambie el calendario.")))
+                              ayuda=tr("Avanza hasta el siguiente día para volver a realizar actividades con premio. Si todavía no hay ninguna actividad para tu edad, se detiene al desbloquear la primera. No salta años de escuela ni concede premios gratis. El día de la marmota impide avanzar.")))
         ops += [
             Opcion(tr("Tus pertenencias (I)"), self.pertenencias,
-                   ayuda=tr("Consulta lo que es tuyo y lo que guarda tu tutor. Los objetos para adultos se anuncian como bloqueados hasta los 18 años.")),
+                   ayuda=tr("Consulta tus pertenencias sin entregarlas a un tutor. Los objetos para adultos siguen bloqueados hasta los 18 años.")),
             Opcion(tr("Cambiar vales por dinero de bolsillo"), self.premios,
                    ayuda=tr("Cada vale se cambia por un euro. Los vales usados se retiran.")),
             Opcion(tr("Recoger pertenencias que dejó tu familia"), self.recoger,
@@ -254,7 +254,7 @@ class MenuInfancia(Menu):
         if self.s.p.truco("dia_marmota"):
             self.app.decir(tr("El día de la marmota mantiene la fecha y la edad. Desactívalo para crecer."), True)
             return
-        self.s.programar_anio()
+        self.s.programar_rutina()
         self.al_entrar()
 
     def pausar_avance(self):

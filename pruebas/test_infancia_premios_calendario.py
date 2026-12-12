@@ -24,20 +24,20 @@ def jugar(p):
     assert isinstance(p.app.pila[-1], MI.MenuInfancia)
 
 
-@pytest.mark.parametrize("avance", ["dia", "anio", "dia_guardado"])
+@pytest.mark.parametrize("avance", ["dia", "rutina", "dia_guardado"])
 def test_el_premio_vuelve_despues_de_avanzar_la_fecha(robot, monkeypatch, avance):
     p = preparar(robot, monkeypatch)
     jugar(p)
     assert p.j.infancia.datos["vales"] == 4
     dia, edad = p.dia, p.sis.infancia.edad
-    if avance == "anio":
+    if avance == "rutina":
         menu = p.app.pila[-1]
         elegir(p.app, "Avanzar la rutina familiar")
         assert p.sis.infancia.avanzando
-        for _ in range(365):
-            menu.actualizar(.05)
+        menu.actualizar(.05)
         assert not p.sis.infancia.avanzando
-        assert p.dia == dia + 365 and p.sis.infancia.edad == edad + 1
+        assert p.dia == dia + 1 and p.reloj == 0
+        assert p.sis.infancia.edad == pytest.approx(edad + 1 / C.ANIO)
     else:
         assert p.sis.infancia.avanzar(1440)
         assert p.dia == dia + 1
@@ -101,3 +101,21 @@ def test_respuesta_antigua_no_cobra_en_otra_fecha_y_un_reto_nuevo_si(robot, monk
     assert isinstance(p.app.pila[-1], MI.MenuInfancia)
     jugar(p)
     assert p.j.infancia.datos["vales"] == 8 and p.j.hab["punteria"] == 6
+
+def test_faltar_clase_no_quita_progreso_y_las_salidas_vuelven_manana(robot, monkeypatch):
+    p = preparar(robot, monkeypatch)
+    p.j.infancia.datos["amistad"] = 21
+    habilidades = copy.deepcopy(p.j.hab)
+    reloj, dia = p.reloj, p.dia
+    resultado = p.sis.infancia.realizar("faltar_clase")
+    assert resultado["ok"] and p.reloj == reloj + 360
+    assert p.j.infancia.datos["faltas"] == 1
+    assert p.j.hab == habilidades and p.j.infancia.datos["amistad"] == 21
+    assert p.sis.infancia.realizar("laser_tag")["motivo"] == "sin_salidas"
+    assert p.sis.infancia.realizar("colegio")["motivo"] == "asistencia_realizada"
+    assert p.sis.infancia.realizar("alimentacion")["ok"]
+    assert p.sis.infancia.programar_rutina() and p.sis.infancia.paso_avance()
+    assert p.dia == dia + 1 and not p.sis.infancia.avanzando
+    assert p.j.infancia.datos["asistencias"] == 0
+    jugar(p)
+    assert p.j.infancia.datos["vales"] == 4
