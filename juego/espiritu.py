@@ -103,10 +103,11 @@ class Espiritu(Subsistema):
         a = estado(p)
         ident = a["cuerpo"]
         datos = p.j.infancia.datos
+        titular = datos.setdefault("expediente_persona", ident) if datos else ident
         a["vidas"][ident] = {"cuerpo": copy.deepcopy(C.cuerpo(p)),
             "nombre": p.j.nombre, "apellido": p.j.apellido, "dia": p.dia,
             "expediente": {"persona": ident, "filas": D.entradas(datos, ident),
-                "totales": {k: datos[k] for k in D.CONTADORES if k in datos}}}
+                "totales": {k: datos[k] for k in D.CONTADORES if k in datos and titular == ident}}}
         return a
 
     def expedientes(self):

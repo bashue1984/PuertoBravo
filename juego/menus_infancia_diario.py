@@ -81,6 +81,8 @@ def _abrir(p, jugador, cuerpo, archivo=None):
     datos = jugador.infancia.datos
     ident = cuerpo.get("id") if isinstance(cuerpo, dict) else ""
     filas = D.entradas(datos, ident)
+    if datos.get("expediente_persona", ident) != ident:
+        datos = {k: v for k, v in datos.items() if k not in D.CONTADORES}
     if archivo is not None:
         datos = archivo["expediente"].get("totales", {})
         filas = archivo["expediente"].get("filas", [])

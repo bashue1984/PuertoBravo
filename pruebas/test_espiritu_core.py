@@ -232,6 +232,10 @@ def test_expediente_nativo_sigue_legible_sin_atribuirlo_al_nuevo_cuerpo(robot):
     robot.tecla(pygame.K_RETURN)
     assert any("actividad completada" in op.texto for op in p.app.pila[-1].opciones)
     assert ID.entradas(datos, ident) == filas
+    p.app.pila[:] = [p]
+    entrar(p)
+    assert p.sis.espiritu.reencarnar()
+    assert len(p.sis.espiritu.expedientes()) == 1
 
 
 def test_datos_espirituales_pasan_editor_sin_excepciones_conocidas(robot):
