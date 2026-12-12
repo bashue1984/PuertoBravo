@@ -83,7 +83,8 @@ def iniciar(s):
         return False
     anterior = e.get("ronda")
     bateria = anterior.get("bateria", AJ("bateria_kwh")) if isinstance(anterior, dict) else AJ("bateria_kwh")
-    if e.get("flota_perdida") or bateria < AJ("bateria_kwh") - .001:
+    if (e.get("flota_perdida") or bateria < AJ("bateria_kwh") - .001
+            or isinstance(anterior, dict) and (anterior["cuerpo"].get("muerto") or anterior["salud"] <= 0)):
         return False
     retirar(s)
     ident = "leche:" + uuid.uuid4().hex
@@ -95,6 +96,10 @@ def iniciar(s):
         "cuerpo": C.nuevo_cuerpo(p, max(18, AJ("edad_repartidor")), ident),
         "nombre": AJ.lista("nombres_reparto")[indice], "genero": AJ.lista("generos_reparto")[indice],
         "bolsillo": {"dinero": 0}, "salud": 100., "salud_vehiculo": p.modelos[modelo]["salud"]}
+    if isinstance(anterior, dict):
+        for k in ("id", "cuerpo", "nombre", "genero", "bolsillo", "salud", "salud_vehiculo", "necesidades", "fisico"):
+            if k in anterior:
+                e["ronda"][k] = copy.deepcopy(anterior[k])
     b["stock"] -= n
     b["caja"] -= cfg["salario"]
     e["ultimo"] = p.dia
@@ -108,7 +113,8 @@ def guardar(s):
     q, v = getattr(s, "_npc_persona", None), getattr(s, "_npc_vehiculo", None)
     if r is None or v is None:
         return
-    r.update(x=v.x, y=v.y, bateria=EV.bateria(v), salud_vehiculo=v.salud)
+    r.update(x=v.x, y=v.y, bateria=EV.bateria(v), salud_vehiculo=v.salud,
+             fisico=RV.guardar_vehiculo(v, {}))
     if q is not None:
         r.update(cuerpo=copy.deepcopy(C.cuerpo(s.p, q)), bolsillo=copy.deepcopy(q.tr_bolsillo), salud=q.salud,
                  necesidades=N.guardar_persona(q))
@@ -158,6 +164,7 @@ def restaurar(s):
     N.cargar_persona(q, r.get("necesidades"))
     q.ciclo_vida, q.tr_bolsillo = copy.deepcopy(r["cuerpo"]), copy.deepcopy(r["bolsillo"])
     q.salud, q.salud_max = r["salud"], 100.
+    RV.cargar_vehiculo(v, r.get("fisico", {}))
     v.tag = "reparto_leche"
     v.ia, v.ocupado, v.bateria, v.salud = None, r["estado"] == "activo", r["bateria"], r["salud_vehiculo"]
     v.pasajeros = [q] if v.ocupado else []

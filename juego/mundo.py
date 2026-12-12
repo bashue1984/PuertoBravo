@@ -826,6 +826,7 @@ def cargar_datos(con_mods=True, traducir=True):
         filas = recursos.get(clave, [])
         if isinstance(filas, list):
             d[clave].extend(x for x in filas if isinstance(x, dict))
+    apuntar_sin_conexion(d, recursos)
     pendientes = []                                              # lugares de los mods, que se colocan cuando ya están todas las localidades
     for c in d["mapas"]:
         if isinstance(c, dict) and "bloques" in c:

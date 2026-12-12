@@ -360,3 +360,34 @@ def test_flota_y_personal_no_desaparecen_al_alejarse_el_jugador(robot, monkeypat
     paso(p, 10)
     assert s._npc_vehiculo is v and s._npc_persona is q
     assert len([x for x in p.personas if x.tag == "reparto_leche"]) == 1
+
+def test_modelo_de_reparto_respeta_la_exclusion_nativa_en_linea(robot):
+    from juego import mundo
+    p, _ = _base(robot)
+    assert "flotador_leche" in mundo.solo_sin_conexion(p.datos, "vehiculos")
+
+def test_segunda_ronda_conserva_persona_salario_ganado_y_danos_del_vehiculo(robot, monkeypatch):
+    p, l, s, r, _ = iniciar_npc(robot, monkeypatch)
+    ident = r["id"]
+    total = efectivo(_libro(p))
+    for _ in range(100):
+        paso(p, 30)
+        if r["estado"] != "activo":
+            break
+    assert r["estado"] == "cobrado"
+    s._npc_vehiculo.salud -= 20
+    salud = s._npc_vehiculo.salud
+    paso(p, 3600)
+    p.dia += 1
+    paso(p, .5)
+    nueva = RN.ronda(s)
+    assert nueva is not None and nueva is not r and nueva["id"] == ident
+    assert nueva["bolsillo"]["dinero"] == 8 and s._npc_vehiculo.salud == salud
+    assert efectivo(_libro(p)) == total
+    for _ in range(100):
+        paso(p, 30)
+        if nueva["estado"] != "activo":
+            break
+    assert nueva["estado"] == "cobrado"
+    assert nueva["bolsillo"]["dinero"] == 16 and _libro(p)["stock"] == 56
+    assert efectivo(_libro(p)) == total
