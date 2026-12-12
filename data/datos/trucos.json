@@ -1079,7 +1079,7 @@
       "tipo": "interruptor",
       "donde": "amigos",
       "nombre": "Estudiar sin esperar al día siguiente",
-      "ayuda": "Las sesiones de los títulos, las clases y el estudio de la universidad y las lecciones de la biblioteca se pueden repetir en cuanto acaban. Se pagan y pasa el tiempo de siempre."
+      "ayuda": "Los cursos de conducción, puntería, resistencia y pesca, las sesiones de los títulos, las clases y el estudio de la universidad y las lecciones de la biblioteca se pueden repetir en cuanto acaban. Se pagan y pasa el tiempo de siempre; se conserva el nivel máximo."
     },
     {
       "id": "admision_libre",

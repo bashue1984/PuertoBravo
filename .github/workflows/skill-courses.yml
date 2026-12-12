@@ -1,0 +1,52 @@
+name: Verify repeated skill courses
+on:
+  push:
+    branches: ['bugfix/skill-courses-20261212']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Verify architecture
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+        env:
+          PUERTOBRAVO_IDIOMA: es
+      - name: Native skill-course menus and progression
+        run: python herramientas/probar_rapido.py pruebas/test_cursos_sin_espera.py pruebas/test_vida.py pruebas/test_182_trucos.py -n 4 -- --tb=short
+      - name: Daily-limit regression must fail with the old guard
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          path = Path("juego/vida.py")
+          fixed = path.read_text(encoding="utf-8")
+          guard = "if j.curso_dia == self.dia and not self.truco_estudiar():"
+          assert fixed.count(guard) == 1
+          try:
+              path.write_text(fixed.replace(guard, "if j.curso_dia == self.dia:"), encoding="utf-8")
+              result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_cursos_sin_espera.py", "-k", "dos_cursos_de_habilidad", "-q", "--tb=short"], capture_output=True, text=True, encoding="utf-8")
+              print(result.stdout[-6500:])
+              print(result.stderr[-1000:])
+              assert result.returncode == 1 and "4 failed" in result.stdout and ("E   assert" in result.stdout or "AssertionError" in result.stdout)
+          finally:
+              path.write_text(fixed, encoding="utf-8")
