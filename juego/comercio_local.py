@@ -329,8 +329,10 @@ class ComercioLocal(Subsistema):
         n = self.negocio(l)
         precio = n.get("precio", 0) if n is not None else 0
         dueno = self.es_dueno(l)
+        servicios = self.servicios(l)
+        anexo = bool(servicios) and all(s.get("anexo") is True for s in servicios)
         return dict(id=n.id if n else "", nombre=n.nombre if n else "", precio=precio, dueno=dueno,
-                    disponible=bool(n and _entero(precio, 1) and not dueno and not regalado_a(self.p, n)))
+                    disponible=bool(n and _entero(precio, 1) and not dueno and not anexo and not regalado_a(self.p, n)))
 
     def comprar_negocio(self, l, permiso=None, solicitud=None):
         s = solicitud

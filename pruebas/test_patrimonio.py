@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from juego import ciclo_vida as C, menus_lugar
+from juego import ciclo_vida as C, menus_lugar, encuentros
 from juego.entidades import Jugador
 from juego.menus import Menu, Opcion
 from juego.patrimonio import MenuPatrimonio
@@ -194,10 +194,18 @@ def test_salidas_infantiles_tienen_recibos_anuales_separados(robot):
     assert s.realizar(ids[0]).get("practica") is True
 
 
-def test_horario_real_deja_funcion_nocturna_disponible(robot):
+@pytest.mark.parametrize("semilla", range(5))
+def test_horario_real_deja_funcion_nocturna_disponible(robot, semilla):
     p, l = nueva(robot, "pat_vauxhall")
     p.cfg["horarios"] = "todo"
+    p.j.semilla = semilla
     p.reloj = 21 * 60
+    assert p.lugar_abierto(l)
+    assert not p.entrada_vetada(l)
+    assert not p.portero_no_deja(l)
+    assert encuentros.local_abierto(p, l)[0], encuentros.local_abierto(p, l)
+    assert not p.hon_negativa(l)
+    assert p.sis.comercio_local.preparar(l)
     m = abrir(p, l)
     assert p.sis.patrimonio.participar(l, "vauxhall_funcion", lambda: m.vigente())
     assert p.j.dinero == 9996
