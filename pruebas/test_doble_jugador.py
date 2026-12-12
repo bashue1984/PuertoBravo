@@ -325,7 +325,7 @@ def test_cambio_desde_menu_interior_usa_destino_final_y_no_reabre_escena(robot):
 def test_mapa_historico_no_cambia_identidad_del_doble_al_guardar_o_viajar(robot):
     p, doble = cambiar(robot, preparar(robot))
     # Un relevo usa el mapa propio del protagonista, incluida su época guardada.
-    historicos = [m for m in p.mapas.values() if "1929" in m.id]
+    historicos = [m for m in p.mapas.values() if getattr(m, "epoca", None) == 1929]
     assert historicos
     m = historicos[0]
     x, y = m.punto_libre(50, 50)
@@ -343,3 +343,38 @@ def test_mapa_historico_no_cambia_identidad_del_doble_al_guardar_o_viajar(robot)
     robot.frames(2)
     assert robot.p.mundo.id == m.id
     assert robot.p.sis.doble_jugador.actor._doble_id == ident
+
+def test_q_nativa_selecciona_al_doble_y_el_ataque_normal_lo_hiere(robot):
+    p, doble = cambiar(robot, preparar(robot))
+    p.cfg["caos_peatones"] = True
+    p.j.arma = "punos"
+    p.j.t_ataque = 0
+    doble.salud = 500
+    assert p.fijar(any_=True, callar=True) is doble
+    p.atacar()
+    assert 0 < doble.salud < 500 and not doble.muerto
+    assert registro(p)["estado"] == "vivo" and "recibo" not in registro(p)
+
+
+def test_un_npc_ajeno_muerto_no_paga_el_premio_del_doble(robot):
+    p, doble = cambiar(robot, preparar(robot))
+    civil = Persona("civil", *p.pos(), "Vecino")
+    p.personas.append(civil)
+    antes = R.capturar(p)
+    matar(p, civil)
+    assert R.capturar(p) == antes
+    assert registro(p)["estado"] == "vivo" and p.sis.doble_jugador.actor is doble
+
+
+def test_cuerpo_viejo_y_mismo_nombre_no_autorizan_un_evento_ajeno(robot):
+    p, doble = cambiar(robot, preparar(robot))
+    datos = copy.deepcopy(p.a_dict())
+    p.app.empezar_partida(datos)
+    robot.frames(2)
+    actual = robot.p
+    antes = R.capturar(actual)
+    doble.muerto = True
+    p.sis.doble_jugador.baja(doble)
+    actual.sis.doble_jugador.baja(doble)
+    assert R.capturar(actual) == antes and registro(actual)["estado"] == "vivo"
+    assert actual.sis.doble_jugador.actor is not doble
