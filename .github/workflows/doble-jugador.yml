@@ -51,7 +51,7 @@ jobs:
           p = Path("juego/causas_combate.py")
           original = p.read_text(encoding="utf-8")
           needle = '    p.sis.doble_jugador.baja(q)\n'
-          assert original.count(needle) == 1
+          assert original.count(needle) == 2
           try:
               p.write_text(original.replace(needle, ""), encoding="utf-8")
               r = subprocess.run(["python", "-m", "pytest", "pruebas/test_doble_jugador.py", "-k", "muerte_nativa_paga", "-q"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)

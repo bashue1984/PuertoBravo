@@ -25,7 +25,6 @@ def preparar(robot):
 def cambiar(robot, p, personaje="alex", genero="m"):
     o, texto = p.vp_crear(personaje, genero)
     assert o, texto
-    o["jugador"].setdefault("trucos", {})["activos"] = [D.TRUCO]
     o["jugador"]["hab"]["punteria"] = 2345.
     assert p.vp_cambiar_a(o)[0]
     q = robot.p
@@ -127,7 +126,6 @@ def test_otro_relevo_retira_sin_matar_ni_pagar_y_no_restaura_la_copia_inactiva(r
     p, primero = cambiar(robot, preparar(robot))
     registro_primero = copy.deepcopy(registro(p))
     o = p.vp_otros[0]
-    o["jugador"].setdefault("trucos", {})["activos"] = [D.TRUCO]
     assert p.vp_cambiar_a(o)[0]
     nuevo, segundo = robot.p, robot.p.sis.doble_jugador.actor
     assert segundo is not None and segundo._doble_id != primero._doble_id and not primero.muerto
@@ -161,13 +159,16 @@ def test_muerte_sin_destinatario_autorizado_no_paga_despues(robot, monkeypatch, 
         p.j.ciclo_vida["jugador"] = C.nuevo_cuerpo(p, 40)
     antes = R.capturar(p)
     doble.muerto = True
-    p.sis.doble_jugador.baja(doble)
+    causas_combate.baja(p, doble, False)
     assert R.capturar(p) == antes and "recibo" not in registro(p)
     # Ni rehabilitar permisos ni volver a cargar convierten una retirada en muerte.
-    if motivo in ("apagado", "permiso"):
+    if motivo in ("apagado", "permiso", "servidor", "anfitrion"):
         p.cfg["permitir_trucos"] = True
+        p.en_servidor = False
+        monkeypatch.setattr(p, "es_anfitrion", lambda: False)
         if not p.truco(D.TRUCO):
             _poner(p, D.TRUCO)
+        causas_combate.baja(p, doble, False)
         p.sis.doble_jugador.baja(doble)
         assert R.capturar(p) == antes and "recibo" not in registro(p)
 
@@ -181,7 +182,6 @@ def test_despawn_cadaver_sin_evento_y_desactivar_no_pagan(robot):
     _poner(p, D.TRUCO)
     assert p.sis.doble_jugador.actor is None
     o = p.vp_otros[0]
-    o["jugador"].setdefault("trucos", {})["activos"] = [D.TRUCO]
     assert p.vp_cambiar_a(o)[0]
     p, doble = robot.p, robot.p.sis.doble_jugador.actor
     antes = R.capturar(p)
@@ -278,3 +278,68 @@ def test_cambio_rechazado_no_reemplaza_un_doble_vivo(robot):
     p.j.estrellas = 2
     assert not p.vp_cambiar_a(p.vp_otros[0])[0]
     assert p.sis.doble_jugador.actor is doble and registro(p) == antes
+
+def test_solo_el_interruptor_del_doble_sigue_al_mundo_y_apagado_prevalece(robot):
+    p = preparar(robot)
+    _poner(p, "invencible")
+    p, doble = cambiar(robot, p)
+    assert p.truco(D.TRUCO) and not p.truco("invencible")
+    p.truco_alternar(D.TRUCO)
+    assert not doble.muerto and p.sis.doble_jugador.actor is None
+    assert p.vp_cambiar_a(p.vp_otros[0])[0]
+    p = robot.p
+    assert not p.truco(D.TRUCO) and p.truco("invencible")
+    assert p.sis.doble_jugador.actor is None and p.j.comunidad.doble == {}
+
+
+def test_vehiculo_guardado_relevo_y_doble_comparten_posicion_nativa(robot):
+    p, primero = cambiar(robot, preparar(robot))
+    v = p.crear_vehiculo("sedan", *p.pos(), 0, "aparcado")
+    p._subir(v, False, callar=True)
+    v.vel = 0
+    assert p.vp_cambiar_a(p.vp_otros[0])[0]
+    p = robot.p
+    assert p.vp_cambiar_a(p.vp_otros[0])[0]
+    p = robot.p
+    assert p.j.veh is not None and p.j.veh.modelo["id"] == "sedan"
+    doble = p.sis.doble_jugador.actor
+    assert doble is not None and D.A.posicion(p, doble) == D.A.posicion(p)
+    assert all(doble not in getattr(v, "pasajeros", []) for v in p.vehiculos)
+    assert not primero.muerto
+
+
+def test_cambio_desde_menu_interior_usa_destino_final_y_no_reabre_escena(robot):
+    from juego import combate_interiores as CI
+    p = preparar(robot)
+    l = p.lug("bar_gaviota")
+    assert CI.abrir(p, l)
+    escena = p._combate_interior
+    assert escena is not None
+    nuevo, doble = cambiar(robot, p)
+    assert getattr(nuevo, "_combate_interior", None) is None
+    assert registro(nuevo)["mapa"] == nuevo.mundo.id
+    assert (doble.x, doble.y, doble.alt) == D.A.posicion(nuevo)
+    assert escena not in nuevo.app.pila
+
+
+def test_mapa_historico_no_cambia_identidad_del_doble_al_guardar_o_viajar(robot):
+    p, doble = cambiar(robot, preparar(robot))
+    # Un relevo usa el mapa propio del protagonista, incluida su época guardada.
+    historicos = [m for m in p.mapas.values() if "1929" in m.id]
+    assert historicos
+    m = historicos[0]
+    x, y = m.punto_libre(50, 50)
+    p.cambiar_mapa(m.id, x, y)
+    assert p.mundo.id == m.id
+    assert p.vp_cambiar_a(p.vp_otros[0])[0]
+    p = robot.p
+    assert p.vp_cambiar_a(p.vp_otros[0])[0]
+    p = robot.p
+    actual = p.sis.doble_jugador.actor
+    assert p.mundo.id == m.id and actual is not None
+    assert registro(p)["mapa"] == m.id and D.A.posicion(p, actual) == D.A.posicion(p)
+    ident = actual._doble_id
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    robot.frames(2)
+    assert robot.p.mundo.id == m.id
+    assert robot.p.sis.doble_jugador.actor._doble_id == ident

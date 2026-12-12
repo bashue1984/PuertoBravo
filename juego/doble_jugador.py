@@ -40,10 +40,10 @@ class DobleJugador(Subsistema):
         eventos.escuchar("mapa_cargado", self.restaurar)
 
     def vigente(self):
-        return getattr(self.p.app, "partida", None) is self.p and N.local(self.p)
+        return getattr(self.p.app, "partida", None) is self.p
 
     def permitido(self):
-        return self.vigente() and self.p.truco(TRUCO)
+        return self.vigente() and N.local(self.p) and self.p.truco(TRUCO)
 
     def estado(self):
         d = self.j.comunidad.doble
@@ -61,16 +61,21 @@ class DobleJugador(Subsistema):
         ident = _identidad(self.p)
         if not ident and self.permitido():
             ident = C.cuerpo(self.p)["id"]
-        return {"antes": ident, "mundo": copy.deepcopy(self.estado())}
+        return {"antes": ident, "activado": TRUCO in self.j.trucos.get("activos", ()),
+                "mundo": copy.deepcopy(self.estado())}
 
     def cambiar(self, cambio):
         """Solo lo llaman los tres relevos nativos después de terminar correctamente."""
         if not self.vigente() or not isinstance(cambio, dict):
             return
         anterior = str(cambio.get("antes") or "")
-        if not anterior:
-            return
-        if not self.permitido():
+        activos = self.p.tru()["activos"]
+        if cambio.get("activado") is True:
+            if TRUCO not in activos:
+                activos.append(TRUCO)
+        elif TRUCO in activos:
+            activos.remove(TRUCO)
+        if not anterior or not self.permitido():
             self.retirar()
             self.j.comunidad.doble = {}
             return
