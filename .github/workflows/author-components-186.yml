@@ -3,7 +3,7 @@ on:
   push:
     branches: [work/author-components-186-20261212]
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   audit:
@@ -33,7 +33,7 @@ jobs:
       - name: Architecture before audit
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
       - name: Syntax and undefined names
-        run: python -m ruff check --select E9,F63,F7,F82 herramientas/auditar_componentes_autor.py herramientas/revisar_auditoria_componentes.py herramientas/preparar_componentes_publicados.py
+        run: python -m ruff check --select E9,F63,F7,F82 herramientas/auditar_componentes_autor.py herramientas/revisar_auditoria_componentes.py herramientas/preparar_componentes_publicados.py herramientas/incluir_componentes_comunidad.py herramientas/aplicar_componentes_auditados.py pruebas/test_componentes_incluidos_comunidad.py
       - name: Read verified audit artifact
         uses: actions/download-artifact@v4
         with:
@@ -41,10 +41,37 @@ jobs:
           run-id: 49021723756
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/auditoria-componentes-186
-      - name: Verify release baseline and tracked extras
-        run: python herramientas/preparar_componentes_publicados.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: author-components-186-prepared
+          run-id: 49022997429
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/componentes-preparados
+      - name: Apply verified publication bytes and baseline
+        run: python herramientas/aplicar_componentes_auditados.py
+      - name: Native component merge and package acceptance
+        run: python herramientas/probar_rapido.py pruebas/test_componentes_incluidos_comunidad.py pruebas/test_cheats_componentes_origen.py pruebas/test_cheats_componentes_catalogos_grandes.py pruebas/test_catalogos_componentes.py pruebas/test_musica_player.py pruebas/test_183_packs_extendidos.py pruebas/test_cifrado.py
+      - name: Deliberately break the voice bridge
+        shell: pwsh
+        run: |
+          python -c "import pytest; from herramientas import incluir_componentes_comunidad as I; I.en_compilacion=lambda rel:rel; raise SystemExit(pytest.main(['pruebas/test_componentes_incluidos_comunidad.py::test_assets_reales_puente_packs_y_componentes_nativos','-q']))"
+          if ($LASTEXITCODE -ne 1) { throw 'Broken bridge control did not produce native assertion failure' }
+          exit 0
+      - name: Stage reviewed generated files on this branch only
+        shell: pwsh
+        run: |
+          $paths = Get-Content -Raw -LiteralPath (Join-Path $env:RUNNER_TEMP 'componentes-preparados/archivos_aplicados.json') | ConvertFrom-Json
+          foreach ($path in $paths) { git add -- $path; if ($LASTEXITCODE -ne 0) { throw 'git add failed' } }
+          git diff --cached --stat
+          git -c user.name='Codex' -c user.email='codex@users.noreply.github.com' commit -m 'Incluir componentes publicados 1.8.6 y base de fusion verificada'
+          if ($LASTEXITCODE -ne 0) { throw 'commit failed' }
+          git push origin HEAD:refs/heads/work/author-components-186-20261212
+          if ($LASTEXITCODE -ne 0) { throw 'branch lease changed; no publication performed' }
+          git rev-parse HEAD
+          git diff-tree --no-commit-id --raw -r HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: author-components-186-final-review
           path: ${{ runner.temp }}/componentes-preparados
           retention-days: 7
