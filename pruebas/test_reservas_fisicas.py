@@ -51,9 +51,9 @@ def test_nado_real_no_agota_fuerzas_con_o_sin_botellas_y_se_puede_apagar(robot, 
     assert p.buceando and p.nadando and p.aguante == p.aire == 100.
     assert p.vp()["forma"] == 100. and p.j.salud == salud
     assert not p._aviso_fuerzas
-    assert not p.nadar(.05) and p.aguante == 100.
     if equipo:
-        assert p._canal_propulsor is not None
+        assert p.con_propulsor() and p._canal_propulsor is not None
+    assert not p.nadar(.05) and p.aguante == 100.
     p.truco_alternar(IDENT)
     robot.frames(30, mantener=(pygame.K_RIGHT,))
     assert 0 < p.aguante < 100. and p.aire == 100. and p.buceando
