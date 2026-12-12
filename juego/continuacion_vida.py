@@ -2,7 +2,7 @@
 import copy
 
 from . import ciclo_vida as C, espiritu as E, genero, herencia_identidad as HI
-from . import herencia_personaje as H, vida
+from . import herencia_personaje as H, vida, familia_cuidados as F
 from .entidades import Jugador
 from .i18n import tr
 from .menus import Dialogo, Menu, Opcion
@@ -27,8 +27,6 @@ def _heredar_familia(p, ident):
         return False
     persona = C.estado(p)["familia"][ident]
     edad = C.edad(p, persona)
-    base = Jugador()
-    personales = HI.personales_familia(p, persona, base)
     perfil = vida.personaje_propio(persona["nombre"], persona.get("apellido", ""), persona.get("genero", "h"),
                                   {}, "ninguna", persona.get("voz", p.j.voz), "")
     anterior_nombre = " ".join((p.j.nombre, p.j.apellido)).strip()
@@ -38,6 +36,13 @@ def _heredar_familia(p, ident):
     patrimonio = {k: copy.deepcopy(getattr(p.j, k)) for k in H.PATRIMONIO}
     alma = p.sis.espiritu.preparar_cambio()
     doble = p.sis.doble_jugador.preparar_cambio()
+    F.guardar(p)
+    if not any(r["id"] == ident and C.edad(p, r) >= 18 for r in C.hijos(p)):
+        return False
+    base = Jugador()
+    personales = HI.personales_familia(p, persona, base)
+    if personales["salud"] <= 0:
+        return False
     e = C.estado(p)
     viejo = e["jugador"]
     e["familia"].setdefault(viejo["id"], {"id": viejo["id"], "nombre": p.j.nombre,
@@ -65,7 +70,7 @@ def _heredar_familia(p, ident):
                     "antepasados": antepasados + [{"nombre": anterior_nombre, "genero": anterior_genero,
                         "edad": anterior_edad, "dia": p.dia, "parentesco": "hijo", "vida_anterior": anterior}]}
         p.j.stats["generacion"] = int(p.j.stats.get("generacion", 0)) + 1
-        p.j.salud = p.j.salud_max
+        p.j.salud = min(p.j.salud_max, personales["salud"])
         p.sis.vida_mas.restablecer_cuerpo()
         p.j.herencia_personaje = {"modo": "heredero", "origen": viejo["id"], "cuerpo": C.cuerpo(p)["id"]}
     genero.poner(p.j.genero)

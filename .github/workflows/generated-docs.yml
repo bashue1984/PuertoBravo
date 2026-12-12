@@ -1,4 +1,4 @@
-name: Catálogos y generación sin ciclos
+name: Catálogos e identidad personal sin ciclos
 on:
   push:
     branches: [work/generated-docs-20261212]

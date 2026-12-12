@@ -249,12 +249,14 @@ def test_heredero_familiar_conserva_animo_y_necesidades_propios(robot, presente)
     q = next(q for q, r in p._familia_actores.items() if r is f)
     if presente:
         f["fisico"].update({k: 2. for k in N.CAMPOS})
+        f["salud"], q.salud = 2., 73.
         for k, v in propios.items():
             setattr(q, k, v)
     else:
         p.personas.remove(q)
         p._familia_actores.pop(q)
         f["fisico"].update(propios)
+        f["salud"] = 73.
     cuerpo = f["cuerpo"]
     cuerpo["enfermedad"] = {"id": "condicion-propia", "genetica": True}
     p.j.animo = 155
@@ -265,7 +267,7 @@ def test_heredero_familiar_conserva_animo_y_necesidades_propios(robot, presente)
     assert H.muerte_natural(p)
     elegir(robot, "Continuar como Elena")
     assert robot.p is p and C.cuerpo(p) is cuerpo
-    assert p.j.animo == 37 and p.j.dinero == 4321
+    assert p.j.animo == 37 and p.j.dinero == 4321 and p.j.salud == 73
     assert cuerpo["enfermedad"] == {"id": "condicion-propia", "genetica": True}
     assert {k: getattr(p.j, k) for k in N.CAMPOS} == pytest.approx(propios, abs=.1)
     assert not any(getattr(q, "ciclo_vida", {}).get("id") == cuerpo["id"] for q in p.personas)
@@ -278,3 +280,21 @@ def test_heredero_familiar_conserva_animo_y_necesidades_propios(robot, presente)
     r = robot.p
     assert C.cuerpo(r)["id"] == cuerpo["id"] and r.j.animo == 37
     assert {k: getattr(r.j, k) for k in N.CAMPOS} == pytest.approx(propios, abs=.1)
+
+
+@pytest.mark.parametrize("muerto", [False, True])
+def test_heredero_familiar_sin_salud_no_se_adopta_desde_menu_guardado(robot, muerto):
+    from juego import herencia_personaje as H
+    from pruebas.test_herencia_personaje import preparar as iniciar, hijo, elegir
+    p = iniciar(robot)
+    f = hijo(p)
+    q = next(q for q, r in p._familia_actores.items() if r is f)
+    nombre = p.j.nombre
+    p.j.salud = 0
+    assert H.muerte_natural(p)
+    q.salud, q.muerto = 0., muerto
+    elegir(robot, "Continuar como Elena")
+    robot.saltar_dialogos()
+    assert robot.p is p and C.cuerpo(p)["id"] != f["cuerpo"]["id"]
+    assert p.j.nombre == nombre and C.edad(p) == 18 and p.j.salud > 0
+    assert not f.get("jugador") and f["salud"] == 0

@@ -39,7 +39,9 @@ def personales_familia(p, persona, base):
     for k in N.CAMPOS:
         valor = getattr(actor, k, fisico.get(k)) if actor is not None else fisico.get(k)
         valores[k] = limitado(valor, getattr(base, k))
+    valores["salud"] = limitado(getattr(actor, "salud", persona.get("salud")), base.salud)
     persona["fisico"] = dict(fisico, **{k: valores[k] for k in N.CAMPOS})
+    persona["salud"] = valores["salud"]
     return valores
 
 
