@@ -65,7 +65,7 @@ from . import agente, recompensas
 from . import desguace
 from . import desapariciones_noticias
 from . import loteria, familia_origen
-from . import oficios_jugados
+from . import oficios_jugados, areas_servicio
 from . import tragaperras
 from . import menus_carretera
 
@@ -92,6 +92,7 @@ def _ampliar_edificio(p, l, menu):
     ciclo_vida.opciones_lugar(p, l, menu)
     ampliar_menu(menu, "cuidados_mayores", lambda: menus_cuidados_mayores.opciones_lugar(p, l, menu))
     ampliar_menu(menu, "patrimonio", lambda: p.sis.patrimonio.opciones_lugar(l, menu))
+    ampliar_menu(menu, "areas_servicio", lambda: areas_servicio.opciones_lugar(p, l))
     ampliar_menu(menu, "salud_social", lambda: p.sis.salud_social.opciones_lugar(l))
     ampliar_menu(menu, "apoyos_movilidad", lambda: p.sis.apoyos_movilidad.opciones_lugar(l))
     ampliar_menu(menu, "ocio_instalaciones", lambda: p.sis.ocio_instalaciones.opciones_lugar(l))

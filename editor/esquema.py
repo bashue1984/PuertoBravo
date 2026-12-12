@@ -1846,3 +1846,6 @@ esquema_bienestar.aplicar(ESQUEMAS, SECCIONES)
 
 from . import esquema_movilidad_ocio  # noqa: E402
 esquema_movilidad_ocio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
+
+from . import esquema_areas_servicio  # noqa: E402
+esquema_areas_servicio.aplicar(ESQUEMAS, SECCIONES)

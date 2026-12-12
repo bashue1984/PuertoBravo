@@ -13,7 +13,7 @@ o no. Solo sin conexión. Subsistema p.sis.oficios; lo de cada oficio, en j.ofic
 """
 import random
 
-from . import contenido
+from . import contenido, areas_servicio
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -38,7 +38,7 @@ HABILIDAD_TXT = {"conduccion": tr("conducción"), "punteria": tr("puntería"), "
 
 
 def configurar(d):
-    _DATOS["oficios"] = [o for o in d.get("oficios_jugados", []) if isinstance(o, dict) and o.get("id") and o.get("casos")]
+    _DATOS["oficios"] = [o for o in [*d.get("oficios_jugados", []), *d.get("oficios_jugados_carretera", [])] if isinstance(o, dict) and o.get("id") and o.get("casos")]
 
 
 def oficios():
@@ -140,6 +140,8 @@ class OficiosJugados(Subsistema):
     # ------------------------------------------------------------------ la jornada
     def jornada(self, o, azar=_AZAR):
         p = self.p
+        if areas_servicio.es_oficio(p, o):
+            return areas_servicio.jornada(p, o)
         motivo = self.motivo(o)
         if motivo:
             p.app.son("error")

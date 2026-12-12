@@ -1,0 +1,7 @@
+# Complete service-area businesses
+
+Little Chef, Happy Eater, Welcome Break and the roadside venta each use one owner and one sales till. Welcome Break includes its food counter, shop, fuel pump and accommodation; the venta includes its pump. Buy and collect money at the main food counter. Physical admission, payment, stock, fuel type and lodging rules still apply at each facility. Only money actually paid is credited, including a prepaid room whose stay is later interrupted. Duplicate confirmations do not pay twice.
+
+Kitchen, retail, delivery and maintenance shifts use original, interactive work scenarios at the main counters. Each complete shift advances two actual game hours and pays from the area's existing sales till. A shift cannot begin without enough sales revenue to cover its best result. Leaving, changing bodies, stopping time or a failed admission cannot complete it or grant wages. Each job has its own daily completion and five grades; completed work also records the native pension career. These scenario jobs do not spawn extra goods, physical delivery vehicles or customer payments. Physical milk rounds use their separate native delivery system.
+
+Ordinary new games reset these accounts. Succession, spiritual body changes, saved games and historical journeys retain the world accounts without replenishing withdrawn funds. Original businesses with added cafeterias retain their native ownership and income rules.

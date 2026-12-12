@@ -1,7 +1,7 @@
 """Surtidores y alojamiento de carretera con identidad, presencia y menú vigentes."""
 import math
 
-from . import ciclo_vida, combustible as C, menus_lugares, navegacion_interiores as N, sistemas
+from . import areas_servicio, ciclo_vida, combustible as C, menus_lugares, navegacion_interiores as N, sistemas
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -65,7 +65,7 @@ class ServicioCarretera(Menu):
         self.generacion += 1
         super().refrescar(False)
         for o in self.opciones:
-            if o.accion and o.accion != self._volver and not getattr(o, "_carretera_servicio", False):
+            if o.accion and getattr(o.accion, "__wrapped__", o.accion) != self._volver and not getattr(o, "_carretera_servicio", False):
                 hacer = getattr(o, "_carretera_original", o.accion)
                 o._carretera_original = hacer
                 o.accion = self.accion(lambda g, hacer=hacer: hacer(), True, lambda: True)
@@ -130,11 +130,12 @@ class ServicioCarretera(Menu):
             for o in self.surtidor(self.p, self.l):
                 hacer = o.accion
                 opciones.append(Opcion(o._texto,
-                    self.accion(lambda g, hacer=hacer: hacer(), precio, self.combustible_actual),
-                    ayuda=o.ayuda, callado=o.callado))
+                    self.accion(lambda g, hacer=hacer: areas_servicio.servicio(self.p, self.l, hacer), precio, self.combustible_actual),
+                    ayuda=o.ayuda, callado=o.callado,
+                    varios=self.varios(o.varios, precio) if o.varios else None))
             for o in opciones:
                 o._carretera_servicio = True
-            return opciones
+            return opciones + areas_servicio.informacion(self.p, self.l)
         precio = self.precio_noche()
         if precio is None:
             return []
@@ -146,7 +147,17 @@ class ServicioCarretera(Menu):
             opciones.append(Opcion(tr("Recorrer el local por dentro"),
                 lambda: self.app.abrir(RecorridoCarretera(self)),
                 ayuda=tr("Entras y vas de una sala a otra con las flechas izquierda y derecha. En el mostrador te atienden: vuelves a este menú, que es donde se compra o se pide. Dentro, F1 te explica dónde estás.")))
-        return opciones
+        return opciones + areas_servicio.informacion(self.p, self.l)
+
+    def varios(self, hacer, precio):
+        generacion = self.generacion
+        def comprar(n):
+            if (isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 100000
+                    and self.vigente(generacion)):
+                return self.accion(lambda g: areas_servicio.servicio(self.p, self.l, hacer, n),
+                                   precio, self.combustible_actual)()
+            return False
+        return comprar
 
     def dormir(self, generacion, precio):
         p, j = self.p, self.jugador
@@ -156,8 +167,10 @@ class ServicioCarretera(Menu):
             self.app.son("error")
             self.app.decir(tr("El recepcionista no admite huéspedes con la policía detrás."), True)
             return False
-        if not self.vigente(generacion) or self.precio_noche() != precio or not p.pagar(precio):
+        dinero = j.dinero
+        if not _numero(dinero) or not self.vigente(generacion) or self.precio_noche() != precio or not p.pagar(precio):
             return False
+        areas_servicio.ingreso(p, self.l, max(0, dinero - j.dinero))
         if not self.vigente(generacion):
             return False
         transcurrido, valido = 0.0, True

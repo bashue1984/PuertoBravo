@@ -1,0 +1,297 @@
+{
+  "areas_servicio": [
+    {
+      "id": "vs_little_chef",
+      "negocio": "vs_little_chef",
+      "instalaciones": [
+        "vs_little_chef"
+      ],
+      "oficios": [
+        "carretera_cocina",
+        "carretera_tienda",
+        "carretera_reparto",
+        "carretera_mantenimiento"
+      ]
+    },
+    {
+      "id": "cb_happy_eater",
+      "negocio": "cb_happy_eater",
+      "instalaciones": [
+        "cb_happy_eater"
+      ],
+      "oficios": [
+        "carretera_cocina",
+        "carretera_tienda",
+        "carretera_reparto",
+        "carretera_mantenimiento"
+      ]
+    },
+    {
+      "id": "sl_welcome_break",
+      "negocio": "sl_welcome_break",
+      "instalaciones": [
+        "sl_welcome_break",
+        "sl_welcome_break_surtidor",
+        "sl_welcome_break_descanso"
+      ],
+      "oficios": [
+        "carretera_cocina",
+        "carretera_tienda",
+        "carretera_reparto",
+        "carretera_mantenimiento"
+      ]
+    },
+    {
+      "id": "mf_venta_carretera",
+      "negocio": "mf_venta_carretera",
+      "instalaciones": [
+        "mf_venta_carretera",
+        "mf_venta_surtidor"
+      ],
+      "oficios": [
+        "carretera_cocina",
+        "carretera_tienda",
+        "carretera_reparto",
+        "carretera_mantenimiento"
+      ]
+    }
+  ],
+  "oficios_jugados_carretera": [
+    {
+      "id": "carretera_cocina",
+      "nombre": "personal de cocina del área",
+      "nombre_f": "personal de cocina del área",
+      "lugares": [
+        "vs_little_chef",
+        "cb_happy_eater",
+        "sl_welcome_break",
+        "mf_venta_carretera"
+      ],
+      "tipos": [],
+      "paga": 12,
+      "horas": 2,
+      "casos_jornada": 2,
+      "sonido": "cocina_freir",
+      "intro": "Comienza una jornada en el área. Las ventas reales financian el salario; las decisiones y el tiempo completo determinan el resultado.",
+      "casos": [
+        {
+          "texto": "Una comanda indica una alergia. La receta habitual lleva ese ingrediente.",
+          "opciones": [
+            {
+              "t": "Preparar una alternativa con utensilios limpios",
+              "nota": "bien",
+              "r": "La alternativa se prepara sin mezclar los ingredientes."
+            },
+            {
+              "t": "Avisar de que no puedes servir ese plato",
+              "nota": "regular",
+              "r": "La mesa elige otro plato; nadie recibe algo que no puede comer."
+            },
+            {
+              "t": "Ignorar la indicación de la comanda",
+              "nota": "mal",
+              "r": "La supervisión retira el plato antes de servirlo. Hay que repetir el trabajo."
+            }
+          ]
+        },
+        {
+          "texto": "Termina el turno y queda comida preparada que necesita frío.",
+          "opciones": [
+            {
+              "t": "Etiquetarla y guardarla en la cámara adecuada",
+              "nota": "bien",
+              "r": "La siguiente persona encuentra fecha y contenido claros."
+            },
+            {
+              "t": "Pedir a la supervisión que revise cada recipiente",
+              "nota": "regular",
+              "r": "La revisión tarda, pero la comida se conserva correctamente."
+            },
+            {
+              "t": "Dejarla toda sobre la mesa",
+              "nota": "mal",
+              "r": "La supervisión descarta los alimentos que ya no se pueden servir."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carretera_tienda",
+      "nombre": "personal de tienda del área",
+      "nombre_f": "personal de tienda del área",
+      "lugares": [
+        "vs_little_chef",
+        "cb_happy_eater",
+        "sl_welcome_break",
+        "mf_venta_carretera"
+      ],
+      "tipos": [],
+      "paga": 12,
+      "horas": 2,
+      "casos_jornada": 2,
+      "sonido": "caja",
+      "intro": "Comienza una jornada en el área. Las ventas reales financian el salario; las decisiones y el tiempo completo determinan el resultado.",
+      "casos": [
+        {
+          "texto": "El precio de la etiqueta no coincide con el que muestra la caja.",
+          "opciones": [
+            {
+              "t": "Consultar el precio y explicarlo antes de cobrar",
+              "nota": "bien",
+              "r": "El cliente decide con la información correcta."
+            },
+            {
+              "t": "Pedir ayuda al encargado",
+              "nota": "regular",
+              "r": "La compra espera mientras se comprueba el precio."
+            },
+            {
+              "t": "Cobrar el importe mayor sin decir nada",
+              "nota": "mal",
+              "r": "El cliente reclama y la operación debe revisarse."
+            }
+          ]
+        },
+        {
+          "texto": "Una entrega ocupa la salida del establecimiento.",
+          "opciones": [
+            {
+              "t": "Despejar la salida y ordenar la entrega en el almacén",
+              "nota": "bien",
+              "r": "La salida queda libre y las existencias localizadas."
+            },
+            {
+              "t": "Pedir ayuda para mover los bultos",
+              "nota": "regular",
+              "r": "Entre dos personas despejáis la salida."
+            },
+            {
+              "t": "Dejarla bloqueada hasta el cambio de turno",
+              "nota": "mal",
+              "r": "La supervisión interrumpe tu tarea para despejarla."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carretera_reparto",
+      "nombre": "personal de reparto del área",
+      "nombre_f": "personal de reparto del área",
+      "lugares": [
+        "vs_little_chef",
+        "cb_happy_eater",
+        "sl_welcome_break",
+        "mf_venta_carretera"
+      ],
+      "tipos": [],
+      "paga": 12,
+      "horas": 2,
+      "casos_jornada": 2,
+      "sonido": "timbre",
+      "intro": "Comienza una jornada en el área. Las ventas reales financian el salario; las decisiones y el tiempo completo determinan el resultado.",
+      "casos": [
+        {
+          "texto": "Dos pedidos llevan nombres parecidos y destinos distintos.",
+          "opciones": [
+            {
+              "t": "Comprobar etiquetas y direcciones antes de salir",
+              "nota": "bien",
+              "r": "Cada pedido llega a su destinatario."
+            },
+            {
+              "t": "Confirmar los nombres con el mostrador",
+              "nota": "regular",
+              "r": "El mostrador aclara la diferencia antes de la salida."
+            },
+            {
+              "t": "Entregar ambos en la primera dirección",
+              "nota": "mal",
+              "r": "Hay que recuperar uno de los pedidos y corregir la entrega."
+            }
+          ]
+        },
+        {
+          "texto": "La persona que recibe un pedido señala que falta un artículo.",
+          "opciones": [
+            {
+              "t": "Comprobar el albarán y comunicar la falta",
+              "nota": "bien",
+              "r": "La incidencia queda registrada y se organiza la entrega pendiente."
+            },
+            {
+              "t": "Volver al mostrador para pedir ayuda",
+              "nota": "regular",
+              "r": "La incidencia se resuelve después de una segunda comprobación."
+            },
+            {
+              "t": "Marcar el pedido como completo sin comprobarlo",
+              "nota": "mal",
+              "r": "La reclamación revela la falta y el cierre incorrecto."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carretera_mantenimiento",
+      "nombre": "personal de mantenimiento del área",
+      "nombre_f": "personal de mantenimiento del área",
+      "lugares": [
+        "vs_little_chef",
+        "cb_happy_eater",
+        "sl_welcome_break",
+        "mf_venta_carretera"
+      ],
+      "tipos": [],
+      "paga": 12,
+      "horas": 2,
+      "casos_jornada": 2,
+      "sonido": "menu_mover",
+      "intro": "Comienza una jornada en el área. Las ventas reales financian el salario; las decisiones y el tiempo completo determinan el resultado.",
+      "casos": [
+        {
+          "texto": "Un equipo de servicio presenta un fallo y alguien quiere seguir utilizándolo.",
+          "opciones": [
+            {
+              "t": "Apartarlo del servicio y avisar al responsable técnico",
+              "nota": "bien",
+              "r": "El equipo queda señalizado hasta su revisión."
+            },
+            {
+              "t": "Solicitar al responsable que cierre esa zona",
+              "nota": "regular",
+              "r": "La zona espera a la persona responsable."
+            },
+            {
+              "t": "Ocultar el aviso para terminar antes",
+              "nota": "mal",
+              "r": "La supervisión detecta el aviso retirado y repite la revisión."
+            }
+          ]
+        },
+        {
+          "texto": "La revisión diaria encuentra un paso con poca iluminación.",
+          "opciones": [
+            {
+              "t": "Señalizar el paso y tramitar la reparación",
+              "nota": "bien",
+              "r": "La incidencia queda localizada y la ruta alternativa es visible."
+            },
+            {
+              "t": "Acompañar a los usuarios mientras llega ayuda",
+              "nota": "regular",
+              "r": "La ayuda llega y completa la señalización."
+            },
+            {
+              "t": "Dar la revisión por terminada sin anotarlo",
+              "nota": "mal",
+              "r": "La siguiente revisión descubre el problema sin resolver."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -158,7 +158,7 @@ SECCIONES_MAYORES = ("actividades_mayores",)
 SECCIONES_COMERCIOS = ("comercios_historicos",)
 SECCIONES_OFICIOS_BARRIO = ("traperos", "reparto_leche")
 SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "historica")
-SECCIONES_PATRIMONIO = ("patrimonio_lugares", "patrimonio_actividades")
+SECCIONES_PATRIMONIO = ("patrimonio_lugares", "patrimonio_actividades", "areas_servicio", "oficios_jugados_carretera")
 SECCIONES_BIENESTAR = ("salud_social", "afecciones_sociales", "bienestar")
 SECCIONES_MOVILIDAD_OCIO = ("ayudas_movilidad", "cafeterias", "instalaciones_ocio", "servicios_mayores")
 # Los juegos de mesa, el karaoke, los torneos y el modo de guardar (ocio_mesa.json, 1.8.3): ocio_mesa.py, mesa_ajedrez.py,
@@ -615,6 +615,7 @@ def cargar_datos(con_mods=True, traducir=True):
                            ("trapero.json", "traperos"), ("reparto_leche.json", "reparto_leche"),
                            ("espiritu.json", "espiritu"), ("espiritu_acciones.json", "espiritu_acciones"), ("historica.json", "historica"),
                            ("patrimonio.json", "patrimonio_lugares"), ("patrimonio.json", "patrimonio_actividades"),
+                           ("areas_servicio.json", "areas_servicio"), ("areas_servicio.json", "oficios_jugados_carretera"),
                            ("bienestar.json", "salud_social"), ("bienestar.json", "afecciones_sociales"), ("bienestar.json", "bienestar"),
                            ("apoyos_movilidad.json", "ayudas_movilidad"), ("cafeterias.json", "cafeterias"),
                            ("instalaciones_ocio.json", "instalaciones_ocio"), ("servicios_mayores.json", "servicios_mayores")):
