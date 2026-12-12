@@ -340,7 +340,12 @@
     "receipt_sha256": ""
   },
   "external_dependencies": [],
-  "music_to_remove": {
+  "remaining_component_ids": [
+    "community-music-musica",
+    "community-music-radio"
+  ],
+  "remove_ambient_music": false,
+  "protected_music": {
     "id": 865784629,
     "name": "PuertoBravo-cheats-v1.8.5.1-musica.zip",
     "size": 121810536,
@@ -348,7 +353,12 @@
     "state": "uploaded",
     "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/PuertoBravo-cheats-v1.8.5.1-musica.zip"
   },
-  "remaining_component_ids": [
-    "community-music-radio"
-  ]
+  "protected_component": {
+    "id": 865786680,
+    "name": "componentes.json",
+    "size": 1821,
+    "digest": "sha256:aa3ccfeb639412c308859ac15e3843e8e31f02870852583d2f4ba64701d2eb05",
+    "state": "uploaded",
+    "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/componentes.json"
+  }
 }

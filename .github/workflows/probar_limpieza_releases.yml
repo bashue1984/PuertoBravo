@@ -13,6 +13,7 @@ jobs:
       - name: Load reviewed source and run only simulated API cases
         shell: python
         run: |
+          import hashlib
           import io
           import json
           import os
@@ -43,12 +44,30 @@ jobs:
           source = read("herramientas/limpiar_releases_comunidad.py")
           config = json.loads(read("herramientas/limpieza_releases_20261212.json"))
           test_source = read("herramientas/probar_limpieza_releases.py")
+          coordinator_url = ("https://raw.githubusercontent.com/" + repo
+              + "/b1ff1ef6d2c59a22b49659ec707d0a4beec8b6d9/herramientas/activar_componentes_1856.py")
+          with urllib.request.urlopen(coordinator_url, timeout=45) as response:
+              if urllib.parse.urlsplit(response.url).hostname != "raw.githubusercontent.com":
+                  raise ValueError("Unexpected coordinator source redirect")
+              coordinator_raw = response.read(65537)
+          if len(coordinator_raw) > 65536 or hashlib.sha1(b"blob " + str(len(coordinator_raw)).encode() + b"\0" + coordinator_raw).hexdigest() != "808449ae2509dbfa24ec50fb2c762e4f4f0070eb":
+              raise ValueError("Pinned coordinator source differs")
+          component_url = "https://github.com/" + repo + "/releases/download/cheats-stable/componentes.json"
+          with urllib.request.urlopen(component_url, timeout=45) as response:
+              final = urllib.parse.urlsplit(response.url)
+              if final.scheme != "https" or final.hostname not in {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}:
+                  raise ValueError("Unexpected public component redirect")
+              component_raw = response.read(65537)
+          if len(component_raw) != 1821 or hashlib.sha256(component_raw).hexdigest() != "aa3ccfeb639412c308859ac15e3843e8e31f02870852583d2f4ba64701d2eb05":
+              raise ValueError("The protected component fixture changed")
 
           def module_for(code):
               module = types.ModuleType("cleanup_module")
               exec(compile(code, "reviewed-cleanup.py", "exec"), module.__dict__)
               module.REVIEWED_SCRIPT = code
               module.REVIEWED_CONFIG = config
+              module.ACTIVATION_RECEIPT_SOURCE = coordinator_raw.decode("utf-8")
+              module.ACTIVATION_COMPONENT_BYTES = component_raw
               return module
 
           module = module_for(source)
@@ -67,6 +86,9 @@ jobs:
               ('require(method == "GET" or method == "DELETE" and path in self.delete_paths,',
                'require(method in ("GET", "DELETE"),',
                "TestCleanup.test_only_exact_allowlisted_delete_endpoints"),
+              ('receipt_identifier(report.get("release_id")) == latest["id"]',
+               'report.get("release_id") == latest["id"]',
+               "TestCleanup.test_actual_coordinator_receipt_is_accepted_with_music_preserved"),
           ]
           for old, broken, name in mutations:
               if source.count(old) != 1:
@@ -80,4 +102,4 @@ jobs:
                   raise ValueError("The simulated regression was not rejected by assertions")
               print("Expected assertion failure confirmed:", name, "failures:", len(result.failures))
           tests.C = module
-          print("Simulations and both mutation controls passed. No authenticated network request or real deletion was made.")
+          print("Simulations and all three mutation controls passed. No authenticated network request or real deletion was made.")

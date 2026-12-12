@@ -18,7 +18,7 @@ OLD_TAGS = {"cheats-v1.8.5.5", "cheats-v1.8.5.4", "cheats-v1.8.5.3", "cheats-v1.
             "cheats-v1.8.5.1", "cheats-v1.8.3.3"}
 STABLE_NAMES = {"version.json", "componentes.json", "comunidad.json",
                 "phonon-model-q8-f5b769a942dab2a3.zip",
-                "PuertoBravo-cheats-v1.8.5.1-radio.zip"}
+                "PuertoBravo-cheats-v1.8.5.1-musica.zip", "PuertoBravo-cheats-v1.8.5.1-radio.zip"}
 MUSIC = "PuertoBravo-cheats-v1.8.5.1-musica.zip"
 FIELDS = ("id", "name", "size", "digest", "state", "browser_download_url")
 RELEASE_FIELDS = ("id", "tag_name", "target_commitish", "draft", "prerelease")
@@ -43,6 +43,12 @@ def hash_value(value):
 def positive(value):
     require(type(value) is int and value > 0, "Invalid reviewed identifier")
     return value
+
+
+def receipt_identifier(value):
+    require(type(value) is int or isinstance(value, str) and re.fullmatch(r"[1-9][0-9]*", value) is not None,
+            "Invalid receipt identifier")
+    return positive(int(value))
 
 
 def event(action, **fields):
@@ -213,8 +219,7 @@ def validate_config(cfg):
         if tag == "cheats-stable":
             for asset in row["assets"]:
                 if asset["id"] in deleting:
-                    require(asset_record(asset) == cfg["music_to_remove"] or
-                            re.fullmatch(r"(componentes-backup-[0-9a-f]{16}|version-backup-1\.8\.5\.[12345]-[0-9a-f]{16})\.json",
+                    require(re.fullmatch(r"(componentes-backup-[0-9a-f]{16}|version-backup-1\.8\.5\.[12345]-[0-9a-f]{16})\.json",
                                          asset["name"]) is not None, "Nonhistorical stable asset selected")
     require(set(cfg["manifest_hashes"]) == {"version.json", "componentes.json", "comunidad.json"},
             "Live manifest set changed")
@@ -223,11 +228,19 @@ def validate_config(cfg):
     require(latest["version_asset"]["digest"] == "sha256:" + cfg["manifest_hashes"]["version.json"],
             "Versioned and stable core manifests must match")
     stable = retained["cheats-stable"]
-    music = cfg["music_to_remove"]
+    require(cfg.get("remove_ambient_music") is False, "The reviewed operation must retain ambient music")
+    music, component = cfg["protected_music"], cfg["protected_component"]
     require(music["id"] == 865784629 and music["name"] == MUSIC
             and assets_by_id(stable).get(music["id"]) == music
-            and music["id"] in stable["delete_asset_ids"], "Reviewed standalone music deletion is missing")
-    require(cfg["remaining_component_ids"] == ["community-music-radio"], "Unexpected remaining component set")
+            and music["id"] not in stable["delete_asset_ids"], "Active ambient music is not protected")
+    require(component["id"] == 865786680 and component["name"] == "componentes.json"
+            and component["digest"] == "sha256:aa3ccfeb639412c308859ac15e3843e8e31f02870852583d2f4ba64701d2eb05"
+            and component["size"] == 1821 and assets_by_id(stable).get(component["id"]) == component
+            and component["id"] not in stable["delete_asset_ids"]
+            and cfg["manifest_hashes"]["componentes.json"] == component["digest"].removeprefix("sha256:"),
+            "The signed music component catalog changed")
+    require(cfg["remaining_component_ids"] == ["community-music-musica", "community-music-radio"],
+            "Both music components must remain available")
     require(isinstance(cfg["external_dependencies"], list), "Missing reviewed external dependencies")
 
 
@@ -311,11 +324,13 @@ def activation_receipt(api, cfg, latest, stable):
     require(digest == expected["receipt_sha256"], "Activation receipt bytes differ from review")
     require(report.get("schema") == 1 and report.get("version") == cfg["latest"]["version"]
             and report.get("source_sha") == cfg["candidate_source"]
-            and report.get("release_id") == latest["id"]
+            and report.get("receipt_sha256") == cfg["latest"]["receipt_sha256"]
+            and receipt_identifier(report.get("release_id")) == latest["id"]
             and str(report.get("manual_run")) == str(cfg["publication_run"])
             and str(report.get("activation_run")) == str(expected["run_id"])
             and report.get("activation_source_sha") == expected["source_sha"]
-            and report.get("automatic_updates") is True and report.get("music_entry_removed") is True
+            and report.get("automatic_updates") is True and report.get("music_entry_removed") is False
+            and report.get("ambient_music_zip_retained") is True and report.get("local_music_modified") is False
             and report.get("signatures_verified") == {"core": True, "components": True},
             "Activation receipt provenance or signed-feed verification differs")
     for key in ("candidate_attempt", "publication_attempt", "activation_attempt"):
@@ -331,15 +346,20 @@ def activation_receipt(api, cfg, latest, stable):
         require(item["stable_asset_id"] == asset["id"] and item["bytes"] == asset["size"]
                 and item["sha256"] == cfg["manifest_hashes"][name]
                 and asset["digest"] == "sha256:" + item["sha256"], "Activation live manifest differs")
-        backup = by_id.get(item["backup_asset_id"])
-        require(backup is not None and backup["name"] == item["backup_name"]
-                and backup["digest"] == "sha256:" + hash_value(item["previous_sha256"])
-                and backup["id"] in stable["delete_asset_ids"], "Activation backup differs from reviewed inventory")
+        if key == "core_manifest":
+            backup = by_id.get(item["backup_asset_id"])
+            require(backup is not None and backup["name"] == item["backup_name"]
+                    and backup["digest"] == "sha256:" + hash_value(item["previous_sha256"])
+                    and backup["id"] in stable["delete_asset_ids"], "Activation backup differs from reviewed inventory")
+        else:
+            require(item["backup_asset_id"] is None and item["backup_name"] is None
+                    and item["previous_sha256"] == item["sha256"],
+                    "Core-only activation must leave the component catalog unchanged")
     require(report["core_manifest"]["versioned_asset_id"] == cfg["latest"]["version_asset"]["id"],
             "Activation versioned core manifest differs")
     require(report["component_manifest"]["remaining_component_ids"] == cfg["remaining_component_ids"],
             "Activation left an unexpected component")
-    names = {"radio": "PuertoBravo-cheats-v1.8.5.1-radio.zip",
+    names = {"music": MUSIC, "radio": "PuertoBravo-cheats-v1.8.5.1-radio.zip",
              "model": "phonon-model-q8-f5b769a942dab2a3.zip", "comunidad": "comunidad.json"}
     require(set(report["preserved_assets"]) == set(names), "Activation preserved asset set differs")
     for key, name in names.items():
@@ -375,10 +395,10 @@ def main(configuration, apply=False):
     core_url = "https://github.com/" + REPO + "/releases/download/" + cfg["latest"]["tag"] + "/PuertoBravo-" + cfg["latest"]["tag"] + "-windows-x64.zip"
     require(manifests["version.json"].get("version") == cfg["latest"]["version"]
             and core_url in links(manifests["version.json"]), "Live core feed has not moved to verified .6")
-    require(cfg["music_to_remove"]["browser_download_url"] not in referenced,
-            "Standalone music remains referenced by a live manifest")
+    require(cfg["protected_music"]["browser_download_url"] in links(manifests["componentes.json"]),
+            "The active ambient music component disappeared")
     require(sorted(item["id"] for item in manifests["componentes.json"]["componentes"]) == cfg["remaining_component_ids"],
-            "Live component manifest still contains music or another unexpected entry")
+            "Live component catalog no longer contains both reviewed music entries")
     protected_urls = {a["browser_download_url"] for row in cfg["retained_releases"]
                       for a in row["assets"] if a["id"] not in row["delete_asset_ids"]}
     protected_urls |= {a["browser_download_url"] for a in latest["assets"]}

@@ -1,4 +1,4 @@
-name: Remove reviewed history after signed activation
+name: Remove reviewed history after core-only activation
 on:
   push:
     branches: ['work/release-cleanup-signed-20261212']
