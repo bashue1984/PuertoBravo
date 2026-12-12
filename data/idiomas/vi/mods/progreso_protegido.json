@@ -6,6 +6,7 @@
     "; experiencia {n}, nivel máximo diez": "; kinh nghiệm {n}, cấp tối đa mười",
     " Con la protección del progreso puesta, un mínimo guardado no se puede reducir. Desde el nivel diez, derecha suma seiscientos puntos de experiencia; el nivel y sus efectos siguen limitados a diez.": " Khi bật bảo vệ tiến trình, không thể giảm mức tối thiểu đã lưu. Từ cấp mười, phím Phải thêm sáu trăm điểm kinh nghiệm; cấp độ và hiệu quả vẫn giới hạn ở mười.",
     "Práctica de joyería": "Luyện chế tác trang sức",
-    " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor.": " Khi bật bảo vệ tiến trình, không thể giảm mức tối thiểu đã lưu và phím Phải cho phép tiếp tục tăng giá trị."
+    " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor.": " Khi bật bảo vệ tiến trình, không thể giảm mức tối thiểu đã lưu và phím Phải cho phép tiếp tục tăng giá trị.",
+    " La salud actual no se puede aumentar por encima de la salud máxima: sube primero el máximo. Un mínimo de salud protegido no se rebaja; tampoco se baja el máximo por debajo de ese mínimo.": " Không thể tăng sức khỏe hiện tại vượt sức khỏe tối đa: hãy tăng mức tối đa trước. Không thể hạ mức sức khỏe tối thiểu được bảo vệ; cũng không thể hạ sức khỏe tối đa xuống dưới mức tối thiểu đó."
   }
 }

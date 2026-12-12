@@ -1,4 +1,4 @@
-"""Los contactos y el expediente conservan sus etiquetas y huecos en seis idiomas."""
+"""Los contactos, el expediente y las protecciones conservan sus etiquetas en seis idiomas."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -63,3 +63,16 @@ def test_las_protecciones_nuevas_tienen_etiquetas_reales_en_la_guia(idioma):
                           ("progreso_protegido", "Proteger estadísticas y habilidades completadas")):
         etiqueta = _fragmento(idioma, nombre)[clave]
         assert "<strong>" + etiqueta + "</strong>" in manual, (idioma, clave)
+
+
+def test_la_referencia_actual_no_limita_inmortalidad_a_causas_naturales():
+    antiguos = {
+        "en": "Natural immortality:",
+        "es": "Inmortalidad natural:",
+        "pt": "Imortalidade natural:",
+        "pl": "Nieśmiertelność wobec przyczyn naturalnych:",
+        "vi": "Bất tử trước nguyên nhân tự nhiên:",
+    }
+    for idioma, etiqueta in antiguos.items():
+        manual = (RAIZ / "data" / "docs" / f"manual_{idioma}.html").read_text(encoding="utf-8")
+        assert "<strong>" + etiqueta + "</strong>" not in manual, idioma

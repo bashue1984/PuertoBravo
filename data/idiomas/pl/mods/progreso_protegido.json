@@ -6,6 +6,7 @@
     "; experiencia {n}, nivel máximo diez": "; doświadczenie {n}, maksymalny poziom dziesięć",
     " Con la protección del progreso puesta, un mínimo guardado no se puede reducir. Desde el nivel diez, derecha suma seiscientos puntos de experiencia; el nivel y sus efectos siguen limitados a diez.": " Przy włączonej ochronie postępu nie można obniżyć zapisanego minimum. Od poziomu dziesięć strzałka w prawo dodaje sześćset punktów doświadczenia; poziom i jego efekty nadal mają limit dziesięć.",
     "Práctica de joyería": "Praktyka jubilerska",
-    " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor.": " Przy włączonej ochronie postępu nie można obniżyć zapisanego minimum, a strzałka w prawo pozwala dalej zwiększać wartość."
+    " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor.": " Przy włączonej ochronie postępu nie można obniżyć zapisanego minimum, a strzałka w prawo pozwala dalej zwiększać wartość.",
+    " La salud actual no se puede aumentar por encima de la salud máxima: sube primero el máximo. Un mínimo de salud protegido no se rebaja; tampoco se baja el máximo por debajo de ese mínimo.": " Bieżącego zdrowia nie można zwiększyć ponad maksymalne: najpierw podnieś maksimum. Chronione minimum zdrowia nie jest obniżane; maksymalnego zdrowia też nie można obniżyć poniżej tego minimum."
   }
 }

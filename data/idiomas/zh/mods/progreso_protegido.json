@@ -6,6 +6,7 @@
     "; experiencia {n}, nivel máximo diez": "；经验 {n}，最高等级为十",
     " Con la protección del progreso puesta, un mínimo guardado no se puede reducir. Desde el nivel diez, derecha suma seiscientos puntos de experiencia; el nivel y sus efectos siguen limitados a diez.": " 开启进度保护后，不能降低已保存的最低值。从十级开始，右方向键增加六百经验；等级和效果仍以十为上限。",
     "Práctica de joyería": "珠宝制作练习",
-    " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor.": " 开启进度保护后，不能降低已保存的最低值，右方向键仍可继续增加数值。"
+    " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor.": " 开启进度保护后，不能降低已保存的最低值，右方向键仍可继续增加数值。",
+    " La salud actual no se puede aumentar por encima de la salud máxima: sube primero el máximo. Un mínimo de salud protegido no se rebaja; tampoco se baja el máximo por debajo de ese mínimo.": " 当前生命不能超过最大生命：请先提高最大值。受保护的生命最低值不能降低；最大生命也不能降到该最低值以下。"
   }
 }

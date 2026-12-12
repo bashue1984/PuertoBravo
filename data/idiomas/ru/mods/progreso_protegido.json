@@ -6,6 +6,7 @@
     "; experiencia {n}, nivel máximo diez": "; опыт {n}, максимальный уровень десять",
     " Con la protección del progreso puesta, un mínimo guardado no se puede reducir. Desde el nivel diez, derecha suma seiscientos puntos de experiencia; el nivel y sus efectos siguen limitados a diez.": " При включённой защите прогресса сохранённый минимум нельзя уменьшить. Начиная с десятого уровня стрелка вправо добавляет шестьсот очков опыта; уровень и его эффекты по-прежнему ограничены десятью.",
     "Práctica de joyería": "Практика ювелирного дела",
-    " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor.": " При включённой защите прогресса сохранённый минимум нельзя уменьшить, а стрелка вправо позволяет продолжать увеличивать значение."
+    " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor.": " При включённой защите прогресса сохранённый минимум нельзя уменьшить, а стрелка вправо позволяет продолжать увеличивать значение.",
+    " La salud actual no se puede aumentar por encima de la salud máxima: sube primero el máximo. Un mínimo de salud protegido no se rebaja; tampoco se baja el máximo por debajo de ese mínimo.": " Текущее здоровье нельзя увеличить выше максимального: сначала повысьте максимум. Защищённый минимум здоровья не снижается; максимальное здоровье также нельзя уменьшить ниже этого минимума."
   }
 }
