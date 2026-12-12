@@ -166,9 +166,13 @@ def _recursos(app, pygame, recibo, comprobar, elegir, nativas):
     p = app.partida
     nativas["_al_juego"](app, pygame)
     s, r = p.sis.reparto_leche, RN.ronda(p.sis.reparto_leche)
-    criterios = dict(movimiento=movio, registro=r is not None,
+    restaurado = r is not None and r["id"] == ident and (r["x"], r["y"]) == xy and r["carga"] == 4
+    # La primera vuelta nativa restaura los actores guardados y continúa su ruta.
+    p.eventos.emitir("tiempo", minutos=.05 / p.segundos_por_minuto(), dt=.05)
+    r = RN.ronda(s)
+    criterios = dict(movimiento=movio, registro=r is not None, registro_restaurado=restaurado,
         identidad=r is not None and r["id"] == ident,
-        posicion=r is not None and (r["x"], r["y"]) == xy,
+        posicion=r is not None and 0 < math.dist((r["x"], r["y"]), xy) <= AJ("velocidad_reparto") * .05 + .01,
         carga=r is not None and r["carga"] == 4,
         persona=sum(q.tag == "reparto_leche" for q in p.personas) == 1,
         vehiculo=sum(v.modelo["id"] == "flotador_leche" for v in p.vehiculos) == 1)

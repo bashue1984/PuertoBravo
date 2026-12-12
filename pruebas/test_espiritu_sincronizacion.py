@@ -1,7 +1,7 @@
 """Los cambios de cuerpo toman el mundo vivo, sin guardar ni abrir otro relevo."""
 import pytest
 
-from juego import ciclo_vida as C, reparto_npc as RN
+from juego import ciclo_vida as C, reparto_npc as RN, menus_juego
 from pruebas.test_recursos_oficios import iniciar_npc, efectivo
 from pruebas.test_reparto_leche import _libro
 
@@ -31,15 +31,15 @@ def test_copia_sincroniza_actores_una_vez_sin_guardado_recursivo(robot, monkeypa
     def prohibido(*a, **kw):
         pytest.fail("La sincronización no puede guardar ni abrir un cambio de cuerpo")
     monkeypatch.setattr(p, "a_dict", prohibido)
-    monkeypatch.setattr(p, "autoguardar", prohibido)
+    monkeypatch.setattr(menus_juego, "autoguardar", prohibido)
     monkeypatch.setattr(p.sis.espiritu, "cambiar", prohibido)
     monkeypatch.setattr(p.app, "empezar_partida", prohibido)
     alma = p.sis.espiritu.preparar_cambio()
     assert avisos == ["guardar"]
     assert C.cuerpo(p)["id"] == ident and p.j.dinero == dinero and p.mundo is mundo
-    comprobar(alma["mundo_compartido"]["reparto_leche_datos"]["reparto_npc"]["ronda"])
+    comprobar(alma["mundo_compartido"]["reparto_leche_datos"][s.configuracion()["id"]]["reparto_npc"]["ronda"])
     s._npc_persona.salud = 52
-    assert alma["mundo_compartido"]["reparto_leche_datos"]["reparto_npc"]["ronda"]["salud"] == 61
+    assert alma["mundo_compartido"]["reparto_leche_datos"][s.configuracion()["id"]]["reparto_npc"]["ronda"]["salud"] == 61
 
 
 def test_ida_y_vuelta_historica_conserva_dano_inmediato_y_dinero(robot, monkeypatch):
@@ -60,10 +60,10 @@ def test_ida_y_vuelta_historica_conserva_dano_inmediato_y_dinero(robot, monkeypa
 
 
 def test_control_negativo_no_sincronizar_pierde_dano_inmediato(robot, monkeypatch):
-    p, _, _, _ = preparar(robot, monkeypatch)
+    p, _, s, _ = preparar(robot, monkeypatch)
     emitir = p.eventos.emitir
     monkeypatch.setattr(p.eventos, "emitir",
         lambda evento, **kw: None if evento == "antes_guardar" else emitir(evento, **kw))
     alma = p.sis.espiritu.preparar_cambio()
     with pytest.raises(AssertionError):
-        comprobar(alma["mundo_compartido"]["reparto_leche_datos"]["reparto_npc"]["ronda"])
+        comprobar(alma["mundo_compartido"]["reparto_leche_datos"][s.configuracion()["id"]]["reparto_npc"]["ronda"])
