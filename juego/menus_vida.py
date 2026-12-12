@@ -458,7 +458,7 @@ def empleo(p, l):
 def academia(p, l):
     cursos = [h for h in (l.get("cursos") or list(HAB_NOMBRE)) if h in HAB_NOMBRE]
     ops = [Opcion((lambda h=h: tr('Curso de {v}: {precio} euros y cuatro horas. Tu nivel es {nivel} de 10').format(v=(HAB_NOMBRE[h]), precio=(p.precio('curso', 250)), nivel=(p.nivel(h)))), (lambda h=h: p.curso(h)),
-                  ayuda=tr("Sube la habilidad mucho más deprisa que la práctica. Un curso al día.")) for h in cursos]
+                  ayuda=tr("Sube la habilidad mucho más deprisa que la práctica. Un curso al día, salvo con Estudiar sin esperar. Cada curso conserva su precio, sus cuatro horas y el nivel máximo.")) for h in cursos]
     if p.normas_activas():
         ops.append(Opcion(lambda: tr('Curso de recuperación de puntos del carné: {int} euros y cuatro horas.').format(int=(int(R.aj('precio_carne')))) + p.carne_txt(), p.recuperar_carne,
                           ayuda=tr('Devuelve {int} puntos, hasta el tope de {int2}. Si te lo han retirado, con el curso vuelves a tenerlo.').format(int=(int(R.aj('puntos_curso'))), int2=(int(R.aj('puntos_carne'))))))
