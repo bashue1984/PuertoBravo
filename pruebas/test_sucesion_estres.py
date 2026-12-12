@@ -1,6 +1,7 @@
 """Regresiones por las rutas nativas de muerte y por el estrés local."""
 import copy
 
+import pygame
 import pytest
 
 from juego import ciclo_vida as C, herencia_personaje as H
@@ -99,7 +100,7 @@ def test_modo_preguntar_no_inicia_ngplus_sin_decision(robot):
     p.j.salud = 0
     p.morir()
     assert robot.p is p and not p.j.herencia_personaje and archivos() == antes
-    robot.saltar_dialogos()
+    robot.tecla(pygame.K_ESCAPE)
     assert robot.p is p and isinstance(p.app.pila[-1], Menu)
     assert any(o.texto == "Empezar una partida nueva" for o in p.app.pila[-1].opciones)
 

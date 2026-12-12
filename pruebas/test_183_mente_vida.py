@@ -4,6 +4,7 @@ corazón. Cada cosa con su opción, igual para protagonistas hombres y mujeres, 
 import json
 import random
 
+import pygame
 import pytest
 
 from juego import config, genero
@@ -367,9 +368,10 @@ def test_muerte_permanente_sin_heredero_termina_si_lo_eliges(robot, monkeypatch)
     monkeypatch.setattr(robot.app, "volver_al_menu", lambda: vuelta.append(1))
     p.morir()
     assert "Dani Roca" in robot.dicho()
-    robot.saltar_dialogos()
+    robot.tecla(pygame.K_ESCAPE)
     menu = robot.app.pila[-1]
-    next(o for o in menu.opciones if o.texto == "Terminar con el resumen de tu vida").accion()
+    menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto == "Terminar con el resumen de tu vida")
+    robot.tecla(pygame.K_RETURN)
     robot.saltar_dialogos()
     assert vuelta
 
