@@ -3,7 +3,8 @@ An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese,
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
 
 COMMUNITY 1.8.5.6
-  Phone (M) comes first in childhood. Advance to the next playable activity/day, choose school or home schooling, and play through the rigged trial and native prison from age 18. Faster service is an explicit choice, with the expected release age shown.
+  Study without waiting includes repeated driving, aiming, endurance and fishing lessons. A separate physical-reserves cheat keeps running and swimming stamina and fitness full.
+  Phone (M) comes first in childhood. Complete each eligible activity independently during the current 365-day game year. End turn advances the remaining year. Closed activities offer a separate wait to their next eligible opening. Choose school or home learning, and play through the rigged trial and native prison from age 18. Faster service is an explicit choice, with the expected release age shown.
   D starts takeoff; Up accelerates while grounded. Optional compass vehicle movement is independent of on-foot movement. Automatic pickup includes badges and NPC combat loot across the loaded map and active interior, at any height and from vehicles.
   Separate stress-source and body-hygiene cheats protect only the player. NPCs retain their own needs and now save stress/crime attitudes. Eligible food and drink remain usable with needs disabled.
   Repairs include succession, Q-target conversion, ground mines, fire attribution, listening-device cleanup, remote following and English help. This build retains official base 1.8.5.
@@ -29,7 +30,7 @@ COMMUNITY 1.8.5.4
 COMMUNITY 1.8.5.3
   From age 18 after the childhood story transition, use the place menu for park rest or civic conversation. These grant separate daily mood bonuses after 30 or 60 minutes of world time. A stopped clock or interrupted activity gives no completion reward.
   The civic centre adds its existing paid cafe menu. Senior residence care, free senior meals, chess and ludo retain their age-65 requirements.
-  Guided childhood adds a one-hour playground visit for ages 3-11 and a youth memory club for ages 12-17. They share existing exercise and prize limits and respect venue opening hours. Wrong answers remain practice. Childhood menu sessions keep their explicit time advancement.
+  Guided childhood adds a one-hour playground visit for ages 3-11 and a youth memory club for ages 12-17. Each activity has its own yearly completion and respects venue opening hours. Park and playground sessions also raise physical fitness. Wrong answers remain practice. Childhood menu sessions keep their explicit time advancement.
   See data/docs/manual_en.html and data/docs/novedades_en.html for controls, age boundaries, opening hours and shared rewards.
 
 COMMUNITY 1.8.5.2
