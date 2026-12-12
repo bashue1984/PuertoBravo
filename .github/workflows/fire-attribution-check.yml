@@ -38,7 +38,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          paths = [Path("juego/vehiculos_calle.py"), Path("juego/incendios_persistentes.py")]
+          paths = [Path("juego/vehiculos_calle.py"), Path("juego/incendios_persistentes.py"), Path("juego/riesgos_persistentes.py")]
           originals = [p.read_bytes() for p in paths]
           try:
               for p in paths:

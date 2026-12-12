@@ -49,7 +49,7 @@ def test_guardar_vehiculo_ardiendo_sin_autor_no_inventa_jugador(robot):
     v.salud, v.ardiendo = 0., 3.
     ficha = p._ficha_garaje(v)
     assert not R.jugador(ficha["world_burn"]["owner"])
-    assert ficha["world_burn"]["owner"]["autor"] is None
+    assert ficha["world_burn"]["owner"] is None
 
 
 def test_activar_propagacion_sin_causar_fuego_no_crea_busqueda(robot):
