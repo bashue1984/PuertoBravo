@@ -90,6 +90,7 @@ def test_desayuno_es_producto_nativo_y_textos_nuevos_tienen_ingles():
     assert "_extra" not in editable and modelo.empaquetar("producto", editable) == producto
     instalado = json.loads((RAIZ / "data/idiomas/en/textos.json").read_text(encoding="utf-8"))["textos"]
     fragmento = json.loads((RAIZ / "data/idiomas/en/mods/carretera.json").read_text(encoding="utf-8"))["textos"]
+    fragmento.update(json.loads((RAIZ / "data/idiomas/en/mods/areas_servicio.json").read_text(encoding="utf-8"))["textos"])
     servicios = json.loads((RAIZ / "data/datos/comercios_historicos.json").read_text(encoding="utf-8"))["comercios_historicos"]
     textos = [producto["nombre"], producto["desc"]]
     for servicio in servicios:

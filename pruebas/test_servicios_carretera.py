@@ -47,6 +47,15 @@ def accion(m, prefijo):
     return next(o.accion for o in m.opciones if o.texto.startswith(prefijo))
 
 
+def menu_sin_duplicados(m):
+    textos = [o.texto for o in m.opciones]
+    assert len(textos) == len(set(textos))
+    assert textos.count("Volver") == 1
+    prefijos = ("Llenar el depósito", "Echar diez litros", "Bidón de gasolina") if m.tipo == "surtidor" else ("Pasar la noche", "Recorrer el local por dentro")
+    assert all(sum(t.startswith(prefijo) for t in textos) == 1 for prefijo in prefijos)
+    return True
+
+
 def foto(p):
     v = p.j.veh
     return copy.deepcopy((p.j.dinero, p.j.objetos, p.j.comercio_local.datos, p.dia, p.reloj,
@@ -62,7 +71,7 @@ def test_surtidor_usa_pago_y_litros_nativos_sin_truco_de_entrada(robot, ident):
     estado = dict(v.__dict__)
     estado["modelo"] = copy.deepcopy(v.modelo)
     m = abrir(p, l)
-    assert len(m.opciones) == 5
+    assert menu_sin_duplicados(m)
     assert all(o.ayuda for o in m.opciones)
     f = accion(m, "Echar diez litros")
     elegir(robot, "Echar diez litros")
@@ -136,7 +145,7 @@ def test_petroleo_de_carretera_no_rellena_queroseno_de_aeronave(robot, ocupado):
 def test_bidon_nativo_se_compra_a_pie_y_no_abre_comida_ni_trabajos(robot):
     p, l = nueva(robot, vehiculo=False)
     m = abrir(p, l)
-    assert len(m.opciones) == 6
+    assert menu_sin_duplicados(m)
     assert all(not o.texto.startswith(("Trabajar", "Atracar", "Comprar el negocio", "Comer")) for o in m.opciones)
     elegir(robot, "Bidón de gasolina")
     assert p.j.objetos["bidon"] == 1 and p.j.dinero == 10000 - C.PRECIO_BIDON
@@ -236,7 +245,7 @@ def test_hotel_exige_bajarse_normalmente_y_no_se_compra_como_negocio(robot):
     p.salir_vehiculo(forzado=True)
     p.j.x, p.j.y = l.x, l.y
     m = abrir(p, l)
-    assert len(m.opciones) == 4 and all(o.ayuda for o in m.opciones)
+    assert menu_sin_duplicados(m) and all(o.ayuda for o in m.opciones)
     assert m.opciones[0].texto.startswith("Pasar la noche: 45")
     assert p.j.comercio_local.datos == {}
 
@@ -396,7 +405,7 @@ def test_surtidor_a_pie_solo_reposta_vehiculo_parado_pero_siempre_vende_bidon(ro
     elif cambio == "sin_salud":
         v.salud = 0
     m = abrir(p, l)
-    assert p.j.veh is None and len(m.opciones) == 6
+    assert p.j.veh is None and menu_sin_duplicados(m)
     elegir(robot, "Echar diez litros")
     precio = max(1, int(round(10 * C.precio_litro(l)))) if cambio == "parado" else 0
     assert p.j.dinero == 10000 - precio
