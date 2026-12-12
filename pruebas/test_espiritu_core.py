@@ -259,3 +259,20 @@ def test_cuerpo_nuevo_recupera_aire_fuerzas_y_cura_dano_fisico(robot):
     assert not p.j.lesion and not p.j.efectos and not p.j.its
     assert p.j.hambre == p.j.sed == p.j.sueno == p.j.suciedad == 0
     assert not p.j.adiccion and not p.j.ultima_dosis
+
+
+def test_renovar_retira_persona_anterior_y_desvincula_mapas_de_habilidades(robot):
+    p = partida(robot)
+    c = C.cuerpo(p)
+    viejo = c["id"]
+    familiar = {"id": viejo, "cuerpo": c, "jugador": True, "muerto": False}
+    C.estado(p)["familia"][viejo] = familiar
+    p.j.hab["punteria"] = 123
+    anterior = p.j.hab
+    entrar(p)
+    assert p.sis.espiritu.reencarnar()
+    assert familiar["muerto"] and not familiar["jugador"] and c["muerto"]
+    assert p.j.comunidad.alma["vidas"][viejo]["cuerpo"]["muerto"]
+    assert not C.cuerpo(p)["muerto"] and C.cuerpo(p)["id"] != viejo
+    anterior["punteria"] = 1
+    assert p.j.hab["punteria"] == 246
