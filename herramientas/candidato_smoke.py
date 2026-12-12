@@ -221,9 +221,13 @@ def infancia_publica(app, pygame, recibo):
     p.reloj = cierra * 60 - 59
     antes = p.reloj, copy.deepcopy(p.j.infancia.datos), dict(p.j.hab)
     elegir(app, pygame, club["nombre"])
+    espera = app.pila[-1]
     comprobar(recibo, "youth_club_closing_guard",
-              app.pila[-1] is menu and p.sis.infancia.motivo_lugar("club_juvenil") == "lugar_sin_tiempo"
+              espera is not menu
+              and any(o.texto == "Esperar a que esta actividad esté disponible" for o in espera.opciones)
+              and p.sis.infancia.motivo_lugar("club_juvenil") == "lugar_sin_tiempo"
               and (p.reloj, p.j.infancia.datos, p.j.hab) == antes)
+    app.cerrar(espera)
 
     p.reloj = abre * 60
     iniciales = p.reloj, p.j.hab["punteria"], p.j.infancia.datos.get("vales", 0), p.j.dinero
@@ -245,7 +249,7 @@ def infancia_publica(app, pygame, recibo):
               isinstance(app.pila[-1], MI.MenuInfancia) and q.sis.infancia.edad == 12
               and (q.j.hab["punteria"], q.j.infancia.datos.get("vales", 0)) == ganadas
               and q.j.infancia.datos.get("ultima_actividad") == "club_juvenil"
-              and "premio_juegos" in q.j.infancia.datos.get("actividad_grupos", []))
+              and q.j.infancia.datos.get("actividades_anuales", {}).get("club_juvenil") == 1)
 
 
 def situar_centro(p):

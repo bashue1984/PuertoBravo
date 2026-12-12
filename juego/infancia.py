@@ -7,7 +7,7 @@ from . import infancia_familia as F
 from . import infancia_pertenencias as P
 from . import menus_infancia, prision_prologo
 from .encuentros import dia_semana, local_abierto
-from .infancia_actividades import Reglas
+from .infancia_actividades import Reglas, DIAS_ANIO
 from .subsistemas import Subsistema, registrar
 from .vida import HAB_NOMBRE
 from .estado_infancia import activa
@@ -145,19 +145,19 @@ class Infancia(Subsistema):
             menus_infancia.abrir(self)
         return True
 
-    def _rutina(self):
+    def _rutina(self, *, asistencia=True):
         d = self.datos
         if d.get("dia_ultimo") == self.p.dia:
             return
         d["dia_ultimo"] = self.p.dia
         d["dias_cuidados"] = max(0, int(_numero(d.get("dias_cuidados")))) + 1
         self.j.hambre = self.j.sed = self.j.sueno = 0.0
-        if (6 <= self.edad < 18 and dia_semana(self.p) < 5
+        if (asistencia and 6 <= self.edad < 18 and dia_semana(self.p) < 5
                 and d.get("asistencia_ultimo_dia") != self.p.dia):
             d["asistencias"] = max(0, int(_numero(d.get("asistencias")))) + 1
             d["asistencia_ultimo_dia"] = self.p.dia
 
-    def _avanzar_reloj(self, minutos, *, rutina=False, condena=False, avance=None):
+    def _avanzar_reloj(self, minutos, *, rutina=False, cuidado=False, condena=False, avance=None):
         p = self.p
         jugador = self.j
         restante = _numero(minutos)
@@ -192,8 +192,8 @@ class Infancia(Subsistema):
                 if not p.truco("dia_marmota"):
                     p.dia += 1
                     C.dia(p)
-                    if rutina:
-                        self._rutina()
+                    if rutina or cuidado:
+                        self._rutina(asistencia=rutina)
             self._actualizar_etapa()
             F.actualizar(self)
             P.actualizar(self.p)
@@ -212,22 +212,19 @@ class Infancia(Subsistema):
         avance = self.datos.get("avance")
         return isinstance(avance, dict) and _numero(avance.get("restante"), -1) >= 0
 
-    def _programar(self, minutos, *, rutina=False, condena=False):
-        self.datos["avance"] = dict(restante=float(minutos), rutina=rutina, condena=condena,
+    def _programar(self, minutos, *, rutina=False, cuidado=False, condena=False):
+        self.datos["avance"] = dict(restante=float(minutos), rutina=rutina, cuidado=cuidado, condena=condena,
                                    edad_inicial=C.cuerpo(self.p)["edad_dias"],
                                    dia_inicio=self.p.dia, pausado=False)
         return True
 
     def programar_rutina(self):
-        """Espera al siguiente día jugable o al primer desbloqueo del catálogo."""
+        """Finaliza el turno al siguiente año del calendario, sin premios gratuitos."""
         if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
                 or self.datos.get("fase") != "infancia" or self.p.truco("dia_marmota")):
             return False
-        dias = 1
-        if not self.reglas.opciones(self.edad):
-            hasta = self.reglas.siguiente_edad(self.edad) * C.ANIO
-            dias = max(1, math.ceil((hasta - C.cuerpo(self.p)["edad_dias"]) / C.velocidad(self.p)))
-        return self._programar(max(0.0, dias * 1440 - self.p.reloj))
+        dias = DIAS_ANIO - (max(1, int(self.p.dia)) - 1) % DIAS_ANIO
+        return self._programar(max(0.0, dias * 1440 - self.p.reloj), cuidado=True)
 
     def programar_anio(self):
         if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
@@ -268,7 +265,7 @@ class Infancia(Subsistema):
             return False
         restante = _numero(avance["restante"])
         transcurrido = self._avanzar_reloj(min(1440.0, restante), rutina=bool(avance.get("rutina")),
-                                         condena=condena, avance=avance)
+                                         cuidado=bool(avance.get("cuidado")), condena=condena, avance=avance)
         if self._muerto() or not self._vigente():
             avance["pausado"] = True
             return transcurrido > 0
@@ -303,31 +300,65 @@ class Infancia(Subsistema):
             return False
         return self._completar_avance(False)
 
-    def motivo_lugar(self, actividad):
+    def motivo_lugar(self, actividad, *, partida=None, edad=None):
         """Consulta el horario nativo durante toda la sesión sin mover el reloj."""
-        ficha = next((a for a in self.reglas.opciones(self.edad) if a["id"] == actividad), {})
+        p = self.p if partida is None else partida
+        ficha = next((a for a in self.reglas.opciones(self.edad if edad is None else edad)
+                      if a["id"] == actividad), {})
         ident = ficha.get("lugar")
         if ident is None or ident == "":
             return ""
-        lugar = self.p.lugares.get(ident) if isinstance(ident, str) else None
-        if lugar is None or not self.p.lugar_abierto(lugar):
+        lugar = p.lugares.get(ident) if isinstance(ident, str) else None
+        if lugar is None or not p.lugar_abierto(lugar):
             return "lugar_no_disponible"
-        if not local_abierto(self.p, lugar)[0]:
+        if not local_abierto(p, lugar)[0]:
             return "lugar_cerrado"
-        inicio = self.p.reloj
+        inicio = p.reloj
         fin = inicio + ficha["minutos"]
         # Las aperturas nativas cambian en horas enteras y a medianoche.
         # Terminar justo al cierre cabe; la sesión nunca espera a que abran.
         momentos = [math.nextafter(fin, -math.inf)]
         momentos.extend(range((math.floor(inicio / 60) + 1) * 60, math.ceil(fin), 60))
-        consulta = copy.copy(self.p)
-        marmota = self.p.truco("dia_marmota")
+        consulta = copy.copy(p)
+        marmota = p.truco("dia_marmota")
         for momento in momentos:
             consulta.reloj = momento % 1440
-            consulta.dia = self.p.dia if marmota else self.p.dia + math.floor(momento / 1440)
+            consulta.dia = p.dia if marmota else p.dia + math.floor(momento / 1440)
             if not local_abierto(consulta, lugar)[0]:
                 return "lugar_sin_tiempo"
         return ""
+
+    def minutos_hasta_actividad(self, actividad):
+        """Busca una apertura íntegra este año sin avanzar ni dar premios."""
+        if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
+                or self.datos.get("fase") != "infancia" or self.p.truco("dia_marmota")):
+            return None
+        p = self.p
+        actual = self.reglas.realizar(self.datos, self.edad, actividad, p.dia, acierto=False)
+        if actual["ok"] and not self.motivo_lugar(actividad):
+            return 0.0
+        dias_anio = DIAS_ANIO - (max(1, int(p.dia)) - 1) % DIAS_ANIO
+        limite = min(8 * 1440, dias_anio * 1440)
+        consulta = copy.copy(p)
+        inicio = float(p.reloj)
+        for momento in range((math.floor(inicio / 60) + 1) * 60, int(limite), 60):
+            dias = momento // 1440
+            consulta.dia, consulta.reloj = p.dia + dias, momento % 1440
+            edad = (C.cuerpo(p)["edad_dias"] + dias * C.velocidad(p)) / C.ANIO
+            if edad >= 18:
+                break
+            ficha = next((a for a in self.reglas.opciones(edad) if a["id"] == actividad), None)
+            if ficha is None or momento + ficha["minutos"] > dias_anio * 1440:
+                continue
+            intento = self.reglas.realizar(copy.deepcopy(self.datos), edad, actividad,
+                                           consulta.dia, acierto=False)
+            if intento["ok"] and not self.motivo_lugar(actividad, partida=consulta, edad=edad):
+                return momento - inicio
+        return None
+
+    def programar_espera_actividad(self, actividad):
+        minutos = self.minutos_hasta_actividad(actividad)
+        return self._programar(minutos, cuidado=True) if minutos is not None and minutos > 0 else False
 
     def realizar(self, actividad, acierto=True):
         if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
@@ -357,6 +388,8 @@ class Infancia(Subsistema):
         for habilidad, puntos in resultado["habilidades"].items():
             if habilidad in HAB_NOMBRE:
                 jugador.hab[habilidad] = min(6000.0, max(0.0, _numero(jugador.hab.get(habilidad))) + puntos)
+        if resultado.get("forma", 0):
+            resultado["texto_forma"] = self.p.vp_ganar_forma(resultado["forma"])
         if resultado["cuidado"] == "alimentacion":
             jugador.hambre = jugador.sed = 0.0
         elif resultado["cuidado"] == "descanso":
