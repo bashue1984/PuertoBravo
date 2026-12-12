@@ -172,10 +172,8 @@ def attack(p, a):
             carrier = target
         elif p.j.veh in p.vehiculos and not p.j.veh.muerto:
             carrier = p.j.veh
-        if carrier is None:
-            return _blocked(p, "Fija un vehículo físico a doce metros o sube a uno.",
-                            "Target a physical vehicle within twelve metres or board one.")
-        x, y, z = carrier.x, carrier.y, altitude(p, carrier)
+        if carrier is not None:
+            x, y, z = carrier.x, carrier.y, altitude(p, carrier)
     if not (0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto):
         return _blocked(p, "No hay una superficie válida aquí.", "There is no valid surface here.")
     from .trucos_mundo import _gastar
