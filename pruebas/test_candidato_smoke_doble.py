@@ -17,6 +17,7 @@ def test_sonda_nativa_del_doble(robot):
     ("relevo", "mortal_double_native_handoff_save"),
     ("premio", "mortal_double_native_reward_once"),
     ("repeticion", "mortal_double_native_reward_once"),
+    ("contacto", "mortal_double_native_reward_once"),
 ])
 def test_sonda_detecta_doble_roto(robot, monkeypatch, rotura, nombre):
     from juego import doble_jugador as DJ, doble_recompensa as DR
@@ -24,6 +25,8 @@ def test_sonda_detecta_doble_roto(robot, monkeypatch, rotura, nombre):
         monkeypatch.setattr(DJ.DobleJugador, "cambiar", lambda self, cambio: None)
     elif rotura == "premio":
         monkeypatch.setattr(DR, "aplicar", lambda p, snapshot: {"hab": {"punteria": 0}})
+    elif rotura == "contacto":
+        monkeypatch.setattr(DJ.DobleJugador, "contacto_vivo", lambda self, contacto: True)
     else:
         original = DJ.DobleJugador.baja
         def repetir(self, q):

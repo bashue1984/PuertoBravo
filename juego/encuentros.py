@@ -891,10 +891,15 @@ def responder_invitacion(p, pers, aceptar):
     return True
 
 
-def quedar(p, con, nombre, lugar, minuto, act_id=None):
+def quedar(p, con, nombre, lugar, minuto, act_id=None, *, doble_id=None):
     """Apunta una quedada. `con` es el id de la persona, o «c:» y el nombre de un conocido."""
+    if doble_id and not p.sis.doble_jugador.contacto_vivo({"doble_id": doble_id}):
+        p.decir(p.sis.doble_jugador.no_responde({"nombre": nombre}))
+        return
     quedadas(p)[:] = [q for q in quedadas(p) if q["con"] != con]
     quedadas(p).append({"con": con, "nombre": nombre, "lugar": lugar.id, "min": int(minuto), "act": act_id, "estado": "pendiente", "avisado": False})
+    if doble_id:
+        quedadas(p)[-1]["doble_id"] = doble_id
     p.son("movil", cat="interfaz", vol=0.6)
     extra = recogida.ofrecer_txt(p, quedadas(p)[-1])
     p.decir(tr('Quedáis {v} a las {_hora} en {nombre}. Media hora antes te lo recuerdo. Ve con tiempo: si no apareces, se lo tomará mal.').format(v=(tr('hoy') if minuto // 1440 == p.dia else tr('mañana') if minuto // 1440 == p.dia + 1 else tr('el {dia}').format(dia=p.fecha_txt(minuto // 1440))), _hora=(_hora(minuto)), nombre=(lugar.nombre)) + (" " + extra if extra else ""), True)
@@ -914,6 +919,9 @@ def actualizar(p, dt):
     t = ahora(p)
     aqui = p.lugar_cercano(16)
     for q in list(lista):
+        if q.get("doble_id") and not p.sis.doble_jugador.contacto_vivo(q):
+            lista.remove(q)
+            continue
         l = p.lug(q["lugar"])
         if l is None:
             lista.remove(q)
@@ -938,9 +946,12 @@ def actualizar(p, dt):
 
 def _planton(p, q, l):
     """No has ido: se acuerda. Pierde afinidad (o amistad, si es un conocido) y durante unos días no quiere volver a quedar."""
+    if q.get("doble_id") and not p.sis.doble_jugador.contacto_vivo(q):
+        return
     p.son("afinidad_baja", cat="interfaz")
     if q["con"].startswith("c:"):
-        c = next((x for x in p.j.conocidos if x.get("nombre") == q["con"][2:]), None)
+        c = next((x for x in p.j.conocidos if (x.get("doble_id") == q["doble_id"] if q.get("doble_id")
+                  else not x.get("doble_id") and x.get("nombre") == q["con"][2:])), None)
         if c is not None:
             c["amistad"] = max(0, int(c.get("amistad", 0)) - AJ.entero("planton_amistad"))
             c["planton"] = p.dia
@@ -992,7 +1003,11 @@ def _encuentro(p, q, l):
 
 def _con_conocido(p, q, l):
     nombre = q["nombre"]
-    c = next((x for x in p.j.conocidos if x.get("nombre") == nombre), None)
+    if q.get("doble_id") and not p.sis.doble_jugador.contacto_vivo(q):
+        p.decir(p.sis.doble_jugador.no_responde(q))
+        return
+    c = next((x for x in p.j.conocidos if (x.get("doble_id") == q["doble_id"] if q.get("doble_id")
+              else not x.get("doble_id") and x.get("nombre") == nombre)), None)
     precio = AJ.entero("conocido_precio")
     if precio and not p.pagar(precio):
         p.decir(tr('No tienes ni para invitar a {nombre}. Os tomáis un vaso de agua y poco más.').format(nombre=(nombre)))
@@ -1099,6 +1114,9 @@ def ayuda_plan(p, act):
 
 
 def menu_quedar_conocido(p, c):
+    if c.get("doble_id") and not p.sis.doble_jugador.contacto_vivo(c):
+        p.decir(p.sis.doble_jugador.no_responde(c))
+        return
     if c.get("familia_id"):
         return familia_origen.localizar(p, c)
     app = p.app
@@ -1114,8 +1132,11 @@ def menu_quedar_conocido(p, c):
 
     def fijar(m):
         def f():
+            if c.get("doble_id") and (not app.pila or app.pila[-1] is not mm or not p.sis.doble_jugador.contacto_vivo(c)):
+                return
             sitio = random.Random(f"{c['nombre']}-{p.dia}").choice(cand)
-            quedar(p, "c:" + c["nombre"], c["nombre"], sitio, m)
+            con = "c:doble:" + c["doble_id"] if c.get("doble_id") else "c:" + c["nombre"]
+            quedar(p, con, c["nombre"], sitio, m, doble_id=c.get("doble_id"))
             app.cerrar(mm)
         return f
     mm = Menu(app, tr('Quedar con {nombre} para tomar algo: ¿a qué hora?').format(nombre=(c['nombre'])), [Opcion(t, fijar(m), ayuda=tr("Quedáis a esa hora en un bar o un sitio de comidas de su localidad. Media hora antes te lo recuerdan. Si no apareces, tardará en querer quedar contigo."))

@@ -48,6 +48,7 @@ def _cargar(app, pygame, datos):
 def ejecutar(app, pygame, recibo, comprobar, elegir, nativas):
     from juego import causas_combate as CC, ciclo_vida as C, doble_jugador as D
     from juego import doble_recompensa as R, menus_juego as MJ, realismo_npc as RN
+    from juego import encuentros as E, menus_charla as MC
 
     casos = []
     for propio in (False, True):
@@ -99,6 +100,22 @@ def ejecutar(app, pygame, recibo, comprobar, elegir, nativas):
         comprobar(recibo, COMPROBACIONES[1], False, missing_native_actor=True)
     r = p.j.comunidad.doble["actual"]
     snapshot = copy.deepcopy(r["premio"])
+    p.j.arma = "punos"
+    p.objetivo = doble
+    app.inyectar(pygame.K_j)
+    for _ in range(40):
+        if doble.ficha["confianza"] >= 30:
+            break
+        elegir(app, pygame, "Preguntar por el barrio")
+    elegir(app, pygame, "Pedirle el número y ser amigos")
+    contacto = next(c for c in p.j.conocidos if c.get("doble_id") == doble._doble_id)
+    _al_juego(app, pygame)
+    MC.conocidos(p)
+    llamada_antigua = next(o.accion for o in app.pila[-1].opciones
+                          if o.texto.startswith(contacto["nombre"] + ", "))
+    _al_juego(app, pygame)
+    E.menu_quedar_conocido(p, contacto)
+    cita_antigua = app.pila[-1].opciones[0].accion
     for truco in ("inmortal", "invencible", "progreso_protegido"):
         p.truco_alternar(truco)
     p.j.salud_max = p.j.salud = 400
@@ -110,6 +127,15 @@ def ejecutar(app, pygame, recibo, comprobar, elegir, nativas):
                 antes[1] + snapshot["atributos"]["salud_max"],
                 antes[2] + snapshot["hab"]["punteria"])
     recibido = copy.deepcopy(r.get("recibo"))
+    social_antes = copy.deepcopy((p.dia, p.reloj, p.j.dinero, p.j.animo, p.mv(),
+                                 contacto["ultimo"], E.quedadas(p)))
+    llamada_antigua()
+    cita_antigua()
+    contacto_inactivo = (
+        "no responde" in p.llamar_conocido(contacto)
+        and (p.dia, p.reloj, p.j.dinero, p.j.animo, p.mv(),
+             contacto["ultimo"], E.quedadas(p)) == social_antes)
+    _al_juego(app, pygame)
     premio = (
         doble.muerto and C.cuerpo(p, doble)["muerto"] and not C.cuerpo(p)["muerto"]
         and (p.j.salud, p.j.salud_max, p.j.hab["punteria"]) == esperado
@@ -124,10 +150,13 @@ def ejecutar(app, pygame, recibo, comprobar, elegir, nativas):
         raise RuntimeError("No se guardó el recibo del doble")
     p = _cargar(app, pygame, MJ.leer_ranura("8"))
     comprobar(recibo, COMPROBACIONES[1],
-              premio and una_vez and p.sis.doble_jugador.actor is None
+              premio and una_vez and contacto_inactivo and p.sis.doble_jugador.actor is None
+              and "no responde" in p.llamar_conocido(next(c for c in p.j.conocidos
+                                                       if c.get("doble_id") == contacto["doble_id"]))
               and p.j.comunidad.doble["actual"].get("recibo") == recibido
               and (p.j.salud, p.j.salud_max, p.j.hab["punteria"]) == esperado,
-              snapshot_reward=premio, repeated_event_ignored=una_vez)
+              snapshot_reward=premio, repeated_event_ignored=una_vez,
+              dead_contact_callbacks_blocked=contacto_inactivo)
 
     p = _cambiar(app, pygame, _iniciar(app, pygame, nativas))
     primero = p.sis.doble_jugador.actor

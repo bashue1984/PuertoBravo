@@ -216,6 +216,30 @@ class DobleJugador(Subsistema):
                 not self.permitido() or self.registro().get("dueno") != _identidad(self.p)):
             self.retirar()
 
+
+    def mismo_contacto(self, q, conocido):
+        ident = getattr(q, "_doble_id", None)
+        if ident:
+            return conocido.get("doble_id") == ident
+        f = ficha(q)
+        return not conocido.get("doble_id") and conocido.get("nombre") == f["nombre"] and conocido.get("oficio") == f["oficio"]
+
+    def marcar_contacto(self, q, conocido):
+        if q is self.actor and getattr(q, "_doble_id", None) == self.registro().get("id"):
+            conocido["doble_id"] = q._doble_id
+
+    def contacto_vivo(self, contacto):
+        ident = contacto.get("doble_id")
+        if not ident:
+            return True
+        r = self.registro()
+        return (self.permitido() and r.get("id") == ident and r.get("estado") == "vivo"
+                and r.get("dueno") == _identidad(self.p)
+                and (self.actor is None or not self.actor.muerto and not getattr(self.actor, "desaparecido", False)))
+
+    def no_responde(self, contacto):
+        return tr("{nombre} no responde: ese doble ya no está disponible.").format(nombre=contacto.get("nombre", ""))
+
     def baja(self, q):
         """El evento letal confirma la única oportunidad de cobrar este identificador."""
         r = self.registro()
