@@ -2,7 +2,7 @@
 import copy
 import uuid
 
-from . import ciclo_vida as C, doble_recompensa as R, espiritu_estado as E
+from . import ciclo_vida as C, doble_recompensa as R, espiritu_estado as E, infancia_diario as D
 from .ajustes import Ajustes
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
@@ -97,9 +97,27 @@ class Espiritu(Subsistema):
         p.eventos.emitir("espiritu_cambia", antes="cuerpo", despues="espiritu", motivo=motivo)
         return True
 
+    def _archivar(self):
+        p = self.p
+        a = estado(p)
+        ident = a["cuerpo"]
+        datos = p.j.infancia.datos
+        a["vidas"][ident] = {"cuerpo": copy.deepcopy(C.cuerpo(p)),
+            "nombre": p.j.nombre, "apellido": p.j.apellido, "dia": p.dia,
+            "expediente": {"persona": ident, "filas": D.entradas(datos, ident),
+                "totales": {k: datos[k] for k in D.CONTADORES if k in datos}}}
+        return a
+
+    def expedientes(self):
+        """Copias consultables; conservan la identidad que realmente cursó cada actividad."""
+        a = E.datos(self.p)
+        return [dict(copy.deepcopy(v), id=k) for k, v in a.get("vidas", {}).items()
+                if isinstance(v, dict) and isinstance(v.get("expediente"), dict)
+                and (v["expediente"].get("filas") or v["expediente"].get("totales"))]
+
     def preparar_cambio(self):
         """Solo el alma del mundo activo puede reemplazar la copia de un protagonista inactivo."""
-        return copy.deepcopy(E.datos(self.p))
+        return copy.deepcopy(self._archivar()) if E.local(self.p) else {}
 
     def cambiar(self, anterior):
         p = self.p
@@ -118,11 +136,9 @@ class Espiritu(Subsistema):
             return False
         doble = p.sis.doble_jugador.preparar_cambio()
         antes = "espiritu" if en_espiritu(p) else "cuerpo"
-        a = estado(p)
+        a = self._archivar()
         viejo = a["cuerpo"]
         forma_anterior = copy.deepcopy(a["formas"][viejo])
-        a["vidas"].setdefault(viejo, {"cuerpo": copy.deepcopy(C.cuerpo(p)),
-            "nombre": p.j.nombre, "apellido": p.j.apellido, "dia": p.dia})
         puntos = R.capturar(p)
         nuevo = C.nuevo_cuerpo(p, edad_nueva())
         C.estado(p)["jugador"] = nuevo

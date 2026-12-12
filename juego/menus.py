@@ -3,7 +3,7 @@ from .i18n import tr
 import unicodedata
 
 import pygame
-from . import registro
+from . import registro, espiritu_guardas
 
 
 def _dice_menu(app, texto):
@@ -92,13 +92,14 @@ class Menu:
     margen_espacio = 0.0                   # segundos tras abrirse en que el Espacio no elige: el menú que sale en pleno tiroteo (1.8.4, foro)
     _abierto = 0.0
 
-    def __init__(self, app, titulo, opciones, al_cerrar=None, escapable=True, intro=None):
+    def __init__(self, app, titulo, opciones, al_cerrar=None, escapable=True, intro=None, espiritu=False):
         self.app = app
         self._titulo = titulo
         self._fuente = opciones            # lista o función que devuelve la lista
         self.opciones = []
         self.i = 0
-        self.al_cerrar = al_cerrar
+        self.espiritu = bool(espiritu or getattr(app, "_espiritu_menus_permitidos", 0))
+        self.al_cerrar = espiritu_guardas.proteger(app, al_cerrar, self.espiritu)
         self.escapable = escapable
         self.intro = intro
         self.refrescar(False)
@@ -113,9 +114,16 @@ class Menu:
         if self.escapable and not any(o.texto.startswith(SALIDAS) for o in self.opciones[-2:]):
             self.opciones.append(Opcion(tr("Volver"), self._volver, ayuda=tr("Vuelve atrás. También sirve Escape.")))
         self.i = max(0, min(self.i, len(self.opciones) - 1))
+        for opcion in self.opciones:
+            self._proteger(opcion)
         self._opciones_base = tuple(self.opciones)
         if hablar:
             self.leer()
+
+    def _proteger(self, opcion):
+        lectura = self.espiritu or opcion.accion == self._volver
+        opcion.accion = espiritu_guardas.proteger(self.app, opcion.accion, lectura)
+        opcion.ajuste = espiritu_guardas.proteger(self.app, opcion.ajuste, self.espiritu)
 
     def _volver(self):
         self.app.cerrar(self)
@@ -172,6 +180,7 @@ class Menu:
             if k == pygame.K_SPACE and self._abierto < self.margen_espacio:
                 return                                           # el Espacio venía de disparar: no elige nada sin querer
             o = self.opciones[self.i]
+            self._proteger(o)
             if o.accion:
                 if not o.callado:
                     self.app.son("menu_ok")
@@ -184,6 +193,7 @@ class Menu:
                 self.leer()
         elif k in (pygame.K_LEFT, pygame.K_RIGHT):
             if self.opciones and self.opciones[self.i].ajuste:
+                self._proteger(self.opciones[self.i])
                 self.app.son("menu_ajuste")
                 self.opciones[self.i].ajuste(1 if k == pygame.K_RIGHT else -1)
                 self.leer()
@@ -247,7 +257,7 @@ class Dialogo:
         self.app = app
         self.lineas = [tuple(l) for l in lineas]
         self.i = 0
-        self.al_terminar = al_terminar
+        self.al_terminar = espiritu_guardas.proteger(app, al_terminar)
         self.primera = True
         self.voces = voces              # una grabación por frase, o None donde no hay
         self.escena = escena or bool(voces)      # una escena de la historia (misiones, tutoriales): puede ir seguida
@@ -448,7 +458,7 @@ class EntradaTexto:
     def __init__(self, app, titulo, al_aceptar, inicial="", secreto=False, maximo=120, ayuda=None, propuestas=None):
         self.app = app
         self.titulo = titulo
-        self.al_aceptar = al_aceptar
+        self.al_aceptar = espiritu_guardas.proteger(app, al_aceptar)
         self.texto = inicial or ""
         self.secreto = secreto
         self.maximo = maximo

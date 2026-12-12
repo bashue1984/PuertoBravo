@@ -3,9 +3,11 @@ import copy
 import json
 
 import pytest
+import pygame
 
 from juego import ciclo_vida as C, espiritu as E, espiritu_estado as EE
 from juego import doble_jugador as D, doble_recompensa as R, progreso_protegido as PP
+from juego import infancia_diario as ID, menus_infancia_diario as MD
 from pruebas.test_182_trucos import _partida, _poner
 
 
@@ -84,7 +86,6 @@ def test_reencarnacion_conserva_mundo_y_duplica_experiencia_sin_multiplicadores(
     p.j.dinero = 43210
     p.j.hab["punteria"] = 1234
     p.j.salud_max = p.j.salud = 125
-    p.j.infancia.datos["registro_escolar"] = [{"curso": 5, "nota": 9}]
     p.j.objetos["linterna"] = 3
     p.completadas.append("prueba_alma")
     familiares = C.estado(p)["familia"]
@@ -96,7 +97,6 @@ def test_reencarnacion_conserva_mundo_y_duplica_experiencia_sin_multiplicadores(
     assert p.vs_edad() == E.edad_nueva()
     assert p.j.dinero == 43210 and p.j.objetos["linterna"] == 3
     assert "prueba_alma" in p.completadas
-    assert p.j.infancia.datos["registro_escolar"] == [{"curso": 5, "nota": 9}]
     assert (p.dia, p.reloj, p.mundo.id, p.pos(), C.estado(p)["familia"]) == mundo
     assert p.j.hab["punteria"] == 2468
     assert p.j.salud_max == p.j.salud == 250
@@ -199,3 +199,33 @@ def test_accion_nativa_marca_uso_solo_despues_del_exito(robot):
     p.cfg["permitir_trucos"] = False
     p.truco_hacer("volver_espiritu")
     assert not E.en_espiritu(p)
+
+
+def test_expediente_nativo_sigue_legible_sin_atribuirlo_al_nuevo_cuerpo(robot):
+    p = partida(robot, trucos=False)
+    c = C.cuerpo(p)
+    ident = c["id"]
+    c["edad_dias"] = 8 * C.ANIO
+    ficha = next(x for x in p.datos["infancia_actividades"] if x["tipo"] == "escuela")
+    datos = p.j.infancia.datos
+    datos.update(asistencias=1, tareas=0, faltas=0, avisos=0)
+    entrada = ID.preparar(c, p.dia, p.reloj, ficha["id"], p.datos["infancia_actividades"],
+        {"ok": True, "minutos": 5}, datos)
+    assert entrada and ID.registrar(datos, entrada, c, p.dia, p.reloj)
+    filas = ID.entradas(datos, ident)
+    assert filas and filas[0]["persona"] == ident
+    c["edad_dias"] = 30 * C.ANIO
+    entrar(p)
+    assert p.sis.espiritu.reencarnar()
+    assert ID.entradas(datos, C.cuerpo(p)["id"]) == []
+    anterior = p.sis.espiritu.expedientes()[0]
+    assert anterior["expediente"]["filas"] == filas
+    MD._abrir(p, p.j, C.cuerpo(p))
+    menu = p.app.pila[-1]
+    menu.i = next(i for i, op in enumerate(menu.opciones) if op.texto.startswith("Expediente anterior:"))
+    robot.tecla(pygame.K_RETURN)
+    menu = p.app.pila[-1]
+    menu.i = next(i for i, op in enumerate(menu.opciones) if op.texto == "Escolaridad y resultados")
+    robot.tecla(pygame.K_RETURN)
+    assert any("actividad completada" in op.texto for op in p.app.pila[-1].opciones)
+    assert ID.entradas(datos, ident) == filas

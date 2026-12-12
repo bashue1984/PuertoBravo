@@ -7,7 +7,7 @@ from . import mundo as M
 from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion, ampliar_menu
 from .suenos import regalado_a
-from . import sistemas
+from . import sistemas, espiritu_estado as espiritu
 from . import rehabilitacion, combate_interiores
 from . import navegacion_interiores, menus_comercio_local, servicios_carretera
 from . import menus_reparto_leche, menus_trapero
@@ -94,6 +94,8 @@ def _ampliar_edificio(p, l, menu):
 
 
 def lugar(p, l, *, ampliar_sin_menu=False):
+    if espiritu.observador(p):
+        return p.sis.espiritu_acciones.inspeccionar(l)
     if l.get("puerta_interior") is True:
         return navegacion_interiores.menu(p, l)
     app = p.app

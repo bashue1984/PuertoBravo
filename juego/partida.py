@@ -9,6 +9,7 @@ import time
 import pygame
 
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
+from . import acciones_jugador, espiritu_estado as espiritu
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
@@ -686,6 +687,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.decir(tr('{motivo}: {v} {abs} euros.').format(motivo=(motivo), v=(tr('más') if n >= 0 else tr('menos')), abs=(abs(n))))
 
     def pagar(self, n):
+        if espiritu.observador(self):
+            return False
         if self.j.dinero < n:
             if self.hon_fiar(n):                                 # en un comercio donde te aprecian, te lo apuntan
                 return True
@@ -1160,6 +1163,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             menus_juego.intro(self)
 
     def tecla(self, ev):
+        if self.sis.espiritu_acciones.tecla(ev):
+            return
         if self.sis.infancia.bloquear():
             return
         from . import menus_juego as mj
@@ -2017,118 +2022,10 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.son("pie_arrastra", vol=0.4, pan=-0.15 if self.cfg["pasos_alternos"] else 0.0)
 
     def interactuar(self):
-        from . import misiones_captura
-        if misiones_captura.interactuar(self):
-            return
-        from . import menus_juego as mj
-        j = self.j
-        x, y = self.pos()
-        if self.agente_intro() or self.caza_intro():             # de servicio: detener a quien se ha rendido, o tratar con el conductor que ha parado; o esposar a quien buscas por una recompensa (recompensas.py)
-            return
-        if self.tm_intro():                                      # el testigo que has alcanzado: asustarlo, pagarle o dejarlo ir (testigos.py)
-            return
-        if self.sup_intro():                                     # con la placa de un agente muerto: requisar, pedir paso o sacar información (suplantacion.py)
-            return
-        mar = self.mundo.tipo == "mar"
-        if not j.veh or mar:
-            for o in sorted(self.objetos, key=lambda o: o.dist(x, y)):
-                if o.dist(x, y) <= (10.0 if mar else 3.0):
-                    self.recoger(o)
-                    return
-        l = self.lugar_al_alcance()
-        if l:
-            ms = self.misiones_en_lugar(l.id)
-            if ms and not self.mision:
-                if j.veh and abs(j.veh.vel) > 2:
-                    self.decir(tr("Detén el vehículo primero."), True)
-                    return
-                marcada = next((m for m in ms if m["id"] == getattr(self, "mision_marcada", None)), None)
-                from . import mision_al_entrar                   # preguntar si la haces o solo entras, con su opción (1.8.4, foro)
-                mision_al_entrar.decidir(self, l, ms, marcada)   # varias aquí y ninguna marcada: eliges tú, no la primera de la lista
-                return
-            mj.lugar(self, l)
-            return
-        if not j.veh:
-            cerca = [p for p in self.personas if not p.muerto and p.dist(x, y) < 3.5]
-            if cerca:
-                p = min(cerca, key=lambda p: (p.tipo in ("perro", "aliado"), p.tipo == "aliado", p.dist(x, y)))     # primero la gente de la calle; tu perro y los tuyos siempre están al lado
-                if p.tipo == "perro":
-                    from . import menus_extra
-                    menus_extra.menu_perro(self)
-                elif p.tipo == "aliado":
-                    self.son("murmullo", xy=(p.x, p.y))
-                    self.decir(f"{p.nombre}: " + random.choice((tr("Aquí estoy. Tú mandas."), tr("Todo tranquilo por ahora."), tr("Yo te cubro."), tr("Cuando quieras nos movemos.")))
-                               + " " + self.salud_aliado_txt(p), True)
-                elif p.hostil:
-                    self.decir(tr('{nombre} no quiere hablar.').format(nombre=(p.nombre)), True)
-                elif p.estado == "huye":
-                    self.decir(tr('{nombre} pasa corriendo, muerto de miedo, y no se para.').format(nombre=(p.nombre)), True)
-                else:
-                    self.son("murmullo", xy=(p.x, p.y))
-                    self.decir(f"{p.nombre}: {random.choice(gente.lista('frases'))}", True)
-                return
-        self.decir(tr("Aquí no hay nada con lo que interactuar. Pulsa Tabulador para explorar con el radar."), True)
+        return acciones_jugador.interactuar(self)
 
     def recoger(self, o):
-        if getattr(o, "tr_obstaculo", None) is not None:
-            self.decir(o.nombre + ". " + tr("Usa Retirar tus pinchos y barreras del mapa en el menú de Trucos."))
-            return
-        from . import trucos_armas
-        if trucos_armas.recoger(self, o):
-            return
-        j = self.j
-        if o.tipo == "mision" and self.mision_abrir(o):          # una caja que tarda en abrirse: empieza, y se coge sola al acabar
-            return
-        if o.tipo == "mision" and getattr(o, "rehen", False):    # tu familiar, en el rescate: le desatas (familia_peligro.py)
-            self.fp_liberar(o)
-            return
-        if o.tipo == "golpes_oficios":                           # un punto del golpe, una puerta de servicio, un escombro, un recado... (golpes_oficios.py)
-            self.go_recoger(o)
-            return
-        if o.canal:
-            o.canal.parar()
-        if o in self.objetos:
-            self.objetos.remove(o)
-        o.recogido = True
-        if o.tipo == "mascota":                                  # la mascota perdida: la coges, o se escapa (mascotas.py)
-            o.recogido = False
-            self.masc_coger(o)
-            return
-        if o.tipo == "casquillos":                               # los casquillos que dejaste: una prueba menos (pruebas_crimen.py)
-            self.pc_recoger(o)
-            return
-        if o.tipo in ("municion", "arma"):                       # lo que suelta un enemigo caído
-            self.recoger_botin(o)
-            return
-        if o.tipo == "valor":                                    # un objeto de valor: a la mochila, si cabe (mochila.py)
-            self.moc_recoger(o)
-            return
-        if o.tipo == "placa_policia":                            # la placa de un agente muerto (suplantacion.py, 1.8.4)
-            self.sup_coger_placa(o)
-            return
-        self.son("recoger", cat="interfaz")
-        if o.tipo == "dinero":
-            self.dar_dinero(o.valor, tr("Recoges dinero"))
-        elif o.tipo == "casete":
-            j.casetes.append(o.tag)
-            n = len(j.casetes)
-            total = self.total_casetes()
-            premio = self.precio("casete_premio", 250)
-            self.dar_dinero(premio)
-            self.decir(tr('Has encontrado un objeto de colección, {nombre}: llevas {n} de {total}. Premio de {premio} euros.').format(nombre=(o.nombre), n=(n), total=(total), premio=(premio)))
-            # Cada cinco, un premio. Ni estos ni el lote completo dan fama en la calle: encontrar cosas no es cosa
-            # del mundo del delito, y la subían a quien juega limpio sin que lo buscara (issue 28).
-            if n % 5 == 0 and n != total:
-                self.dar_dinero(self.precio("casete_cinco", 1000))
-                self.decir(tr('Ya son {n}. Un coleccionista te adelanta {precio} euros.').format(n=(n), precio=(self.precio('casete_cinco', 1000))))
-            if n == total:
-                self.dar_dinero(self.precio("casete_todos", 20000))
-                self.decir(tr('¡Has encontrado todos los objetos de colección! Un coleccionista te paga {precio} euros por el lote completo.').format(precio=(self.precio('casete_todos', 20000))))
-        elif o.tipo == "mision":
-            self.decir(tr('Tienes: {nombre}.').format(nombre=(o.nombre)))
-            if self.mision and self.mision.get("objeto") is o:
-                self.mision["objeto"] = None
-                self.mision["recogido"] = True
+        return acciones_jugador.recoger(self, o)
 
     def vehiculo_estado_txt(self, v):
         """Mayúsculas W al volante: cómo está el vehículo. Su estado, la velocidad, sus mejoras (el blindaje), el combustible
@@ -2166,6 +2063,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         return min(cerca, key=lambda a: a.dist(x, y)) if cerca else None
 
     def usar_botiquin(self):
+        if espiritu.observador(self):
+            return
         return salud_inventario.usar_botiquin(self)
 
     def teletransportar(self, x, y):
@@ -2262,8 +2161,10 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             from . import trucos_mundo
             trucos_mundo.volar_sincronizar(self)                  # poner o quitar el vuelo propio también responde con el mundo parado
         from . import movilidad_personal, agua_libre
-        agua_libre.paso(self, dt_jugador)
-        vuelo_personal = movilidad_personal.paso(self, dt_jugador)
+        vuelo_personal = self.sis.espiritu_acciones.mover(dt_jugador)
+        if not vuelo_personal:
+            agua_libre.paso(self, dt_jugador)
+            vuelo_personal = movilidad_personal.paso(self, dt_jugador)
         if vuelo_personal:
             pass                                                # movimiento y altura personales, sin vehículo ficticio
         elif self.caida:
@@ -2288,7 +2189,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             vigilancia_bugs.paso(self, dt)
             self.actualizar_personas(dt)
             self.actualizar_policia(dt)
-            self.actualizar_persecucion(dt)                      # controles, pinchos, perros, unidades especiales y la radio (persecucion.py)
+            if not espiritu.en_espiritu(self):
+                self.actualizar_persecucion(dt)                      # controles, pinchos, perros, unidades especiales y la radio (persecucion.py)
         self.actualizar_combate(dt_jugador)
         self.eventos.emitir("jugador", dt=dt_jugador)
         from . import trucos_ferrocarril
@@ -2300,9 +2202,12 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if self.transicion:
             return
         if dt > 0:
-            self.actualizar_mision(dt)
-            self.actualizar_trabajo(dt)
-            self.actualizar_extras(dt)
+            if not espiritu.observador(self):
+                self.actualizar_mision(dt)
+            if not espiritu.observador(self):
+                self.actualizar_trabajo(dt)
+            if not espiritu.observador(self):
+                self.actualizar_extras(dt)
             self.actualizar_limpieza(dt)                         # quien tira basura cerca del agua (limpieza.py)
             self.actualizar_tactica(dt)                          # el teléfono de los receptadores (tactica.py)
             if tiempo_mundo:
@@ -2311,17 +2216,23 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.actualizar_vehiculos_calle(dt)
             self.actualizar_defensa(dt)                          # el gas pimienta: quien lo ha recibido tose hasta que se le pasa (defensa.py)
             self.actualizar_iglesias(dt)                         # las campanas de misa y la banda de la procesión (iglesias.py)
-            self.actualizar_aliento(dt)                              # cansarse al correr (aliento.py)
-            self.actualizar_pasajeros(dt)                            # las puertas de los que suben y bajan contigo (pasajeros.py)
+            if not espiritu.observador(self):
+                self.actualizar_aliento(dt)                              # cansarse al correr (aliento.py)
+            if not espiritu.observador(self):
+                self.actualizar_pasajeros(dt)                            # las puertas de los que suben y bajan contigo (pasajeros.py)
             self.actualizar_agenda(dt)                               # los avisos de la agenda (agenda.py)
             self.actualizar_ayudas(dt)                               # cómo va el enemigo fijado (ayudas_juego.py)
             self.actualizar_familia(dt)                              # el parto que llega y los avisos del colegio (familia.py, 1.8.3)
-            self.actualizar_mascotas(dt)                             # la mascota perdida que buscas: dónde está, el olfato de tu perro y la entrega (mascotas.py)
+            if not espiritu.observador(self):
+                self.actualizar_mascotas(dt)                             # la mascota perdida que buscas: dónde está, el olfato de tu perro y la entrega (mascotas.py)
             self.actualizar_social_foro(dt)                          # quien te lleva en coche, el coche de tu pareja, la quedada y el soplo (social_foro.py)
             self.actualizar_foro_banda(dt)                           # la llamada de la reserva de la policía con un encargo especial (reserva_policia.py)
-            self.actualizar_familia_peligro(dt)                      # los avisos de la amenaza, el secuestro, el plazo y la entrega del rescate (familia_peligro.py)
-            self.actualizar_golpes_oficios(dt)                       # el reconocimiento, los uniformes, los casos, los sitios, los recados y las carreras ilegales (golpes_oficios.py)
-            self.actualizar_suplantacion(dt)
+            if not espiritu.observador(self):
+                self.actualizar_familia_peligro(dt)                      # los avisos de la amenaza, el secuestro, el plazo y la entrega del rescate (familia_peligro.py)
+            if not espiritu.observador(self):
+                self.actualizar_golpes_oficios(dt)                       # el reconocimiento, los uniformes, los casos, los sitios, los recados y las carreras ilegales (golpes_oficios.py)
+            if not espiritu.observador(self):
+                self.actualizar_suplantacion(dt)
             self.actualizar_mente(dt)                                # el estrés que baja, el latido cuando aprieta y la crisis (mente.py, 1.8.3)
             self.actualizar_vida_sigue(dt)                           # la ropa que se mancha, la sangre que delata y los fans (vida_sigue.py, 1.8.3)
             self.actualizar_torneos(dt)                              # por la mañana, la radio anuncia los torneos de hoy (torneos.py)
@@ -2374,7 +2285,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self._situar_oyente()
         # La entrega termina antes de intentar un nuevo encargo, también con el mundo parado.
         from . import trucos_trabajos
-        trucos_trabajos.paso(self)
+        if not espiritu.observador(self):
+            trucos_trabajos.paso(self)
         ciclo_vida.procesar_muerte(self)
 
     def _situar_oyente(self, forzar=False):
@@ -2419,7 +2331,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         antes = int(self.reloj // 60)
         minutos = dt * self.ritmo_reloj()
         self.reloj += minutos
-        self.pasar_necesidades(minutos)
+        if not espiritu.en_espiritu(self):
+            self.pasar_necesidades(minutos)
         self.pasar_perro(minutos)
         from . import necesidades_npc
         necesidades_npc.avanzar(self, minutos)

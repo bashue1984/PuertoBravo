@@ -77,10 +77,13 @@ def _detalle(fila):
             dia=fin["dia"], edad=round(fin["edad_dias"] / DIAS_ANIO, 2))
 
 
-def _abrir(p, jugador, cuerpo):
+def _abrir(p, jugador, cuerpo, archivo=None):
     datos = jugador.infancia.datos
     ident = cuerpo.get("id") if isinstance(cuerpo, dict) else ""
     filas = D.entradas(datos, ident)
+    if archivo is not None:
+        datos = archivo["expediente"].get("totales", {})
+        filas = archivo["expediente"].get("filas", [])
 
     def listado(escolar):
         if not _vigente(p, jugador, cuerpo, menu):
@@ -101,5 +104,18 @@ def _abrir(p, jugador, cuerpo):
                 "Lee las clases en el centro o en casa, los deberes, las ausencias y los avisos. Las lecciones nativas no asignan notas numéricas; solo se muestra una evaluación si hubo una pregunta real.")),
            Opcion(tr("Cuenta de tu infancia"), lambda: listado(False), ayuda=tr(
                 "Lee las elecciones registradas de escuela, casa, parques, juegos y amistades. La alimentación rutinaria, el descanso y los avances automáticos no llenan el diario."))]
+    if archivo is None:
+        for registro in p.sis.espiritu.expedientes():
+            if registro["id"] == ident:
+                continue
+
+            def abrir_anterior(ficha=registro):
+                if _vigente(p, jugador, cuerpo, menu):
+                    _abrir(p, jugador, cuerpo, ficha)
+
+            nombre = (registro.get("nombre", "") + " " + registro.get("apellido", "")).strip()
+            ops.append(Opcion(tr("Expediente anterior: {nombre}, día {dia}").format(
+                nombre=nombre, dia=registro.get("dia", 0)), abrir_anterior,
+                ayuda=tr("Hechos guardados de un cuerpo anterior, atribuidos a quien los vivió. No se inventan notas ni actividades.")))
     menu = Menu(p.app, titulo(), ops, intro=ayuda())
     p.app.abrir(menu)
