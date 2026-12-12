@@ -182,6 +182,8 @@ def setup(tmp_path, monkeypatch):
               "assets": assets, "source_files": {}}
     files[P.RECEIPT] = V.json_bytes(report)
     cfg["receipt_sha256"] = V.sha(files[P.RECEIPT])
+    cfg["manual_notes_sha256"] = V.sha(report["notes"].encode("utf-8"))
+    cfg["reviewed_notes_sha256"] = V.sha(T.active_notes(report).encode("utf-8"))
     old_doc = {"version": T.OLD_VERSION, "edicion": E.ID,
                "url": "https://github.com/" + T.REPOSITORY + "/releases/download/cheats-v" + T.OLD_VERSION + "/game.zip"}
     old = V.json_bytes(S.P.firmar(old_doc, SEED))
@@ -819,3 +821,11 @@ def test_every_retained_backup_and_component_blocks_a_changed_stable_transition(
         T.switch_stable(s.api, s.directory(), b"not reached")
     assert_no_mutations(s.api)
     assert group["version.json"]["id"] == T.OLD_ID
+
+
+@pytest.mark.parametrize("field", ["manual_notes_sha256", "reviewed_notes_sha256"])
+def test_reviewed_note_hash_is_independent_and_cannot_be_silently_changed(setup, field):
+    s = setup
+    with pytest.raises(ValueError, match="independently reviewed"):
+        T.activate(s.api, dict(s.cfg, **{field: "0" * 64}), s.directory())
+    assert_no_mutations(s.api)

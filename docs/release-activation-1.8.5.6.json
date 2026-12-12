@@ -13,5 +13,7 @@
   "receipt_sha256": null,
   "release_id": null,
   "release_assets": {},
-  "remove_ambient_music": false
+  "remove_ambient_music": false,
+  "manual_notes_sha256": null,
+  "reviewed_notes_sha256": null
 }

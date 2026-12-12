@@ -94,6 +94,8 @@ def configuration(data):
     P.positive(data.get("candidate_artifact_id", ""))
     P.hash_value(data.get("candidate_sha256"))
     P.hash_value(data.get("receipt_sha256"))
+    P.hash_value(data.get("manual_notes_sha256"))
+    P.hash_value(data.get("reviewed_notes_sha256"))
     ids = data.get("prepared_artifact_ids", {})
     if set(ids) != set(P.KINDS) | {"receipt"}:
         raise ValueError("All four prepared artifact identifiers are required")
@@ -414,6 +416,9 @@ def activate(api, cfg, directory, *, protected=None):
     ctx = authenticate(api, cfg)
     check_protected(api, protected)
     report, packages = P.verified_packages(directory, cfg["receipt_sha256"], ctx, cfg["candidate_sha256"])
+    if (V.sha(report["notes"].encode("utf-8")) != cfg["manual_notes_sha256"]
+            or V.sha(active_notes(report).encode("utf-8")) != cfg["reviewed_notes_sha256"]):
+        raise ValueError("Release notes differ from the independently reviewed hashes")
     for kind, (name, expected) in zip((*P.KINDS, "receipt"), packages.items(), strict=True):
         P.authenticate_artifact(api, ctx, cfg["prepared_artifact_ids"][kind], expected["sha256"], name)
     release = api.json("GET", PREFIX + "/releases/tags/" + P.TAG)

@@ -6,7 +6,8 @@ transport tests and native cryptographic/component-resolver tests run on this
 branch, without real signing credentials or GitHub write permissions.
 
 After successful exact .6 publication, the reviewer must populate every final
-artifact, receipt, release identity and hash in release-activation-1.8.5.6.json.
+artifact, receipt, release identity and hash, including the separately reviewed
+manual and active-release-notes SHA-256 values in release-activation-1.8.5.6.json.
 The operational template activar-1.8.5.6.yml is outside .github/workflows.
 Only a reviewed marked push on release/activate-1.8.5.6 may activate it.
 
