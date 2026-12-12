@@ -2,12 +2,8 @@
 
 from .i18n import tr
 NOMBRE = tr("Puerto Bravo: Ley del Asfalto")
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-VERSION_BASE = "1.8.5"
-VERSION = "1.8.5.8"
-=======
-VERSION = "1.8.6"
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+VERSION_BASE = "1.8.6"
+VERSION = "1.8.6.1"
 AUTOR = tr("Héctor J. Benítez Corredera")
 ANIO = "2026"
 WEB = "https://github.com/hxebolax/PuertoBravo"

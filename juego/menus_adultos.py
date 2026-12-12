@@ -13,7 +13,7 @@ from . import estadio
 from . import ciclo_vida
 from . import vestuario
 from . import mudanza
-from . import menus_iglesia
+from . import menus_iglesia, menus_contrato
 from . import divorcio, menus_mejoras
 from . import laboratorio
 from . import golpes
