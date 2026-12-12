@@ -1,77 +1,898 @@
 {
-  "id": "monteferro",
-  "tipo": "ciudad",
-  "nombre": "Monteferro",
-  "trafico": 5,
-  "peatones": 6,
-  "avenidas": ["Avenida de la Mina", "Calle del Carbón", "Avenida del Hierro", "Gran Vía de Monteferro", "Calle de los Barrenos", "Avenida de la Sierra", "Ronda de la Ladera"],
-  "calles": ["Carretera de Villaseca", "Calle de la Fundición", "Calle del Sindicato", "Calle de la Estación", "Calle del Penal", "Carretera de Fuentefría"],
-  "barrios": [
-    {"id": "mf_fundicion", "nombre": "La Fundición", "i": [0, 2], "j": [0, 2], "ambiente": "amb_industrial", "vehiculos": ["camion", "furgoneta", "pickup", "utilitario", "grua"], "descripcion": "Monteferro, la ciudad minera de la sierra. La Fundición es su barrio obrero: chimeneas, hollín y sirenas de cambio de turno."},
-    {"id": "mf_alto", "nombre": "Barrio Alto", "i": [3, 5], "j": [0, 2], "ambiente": "amb_ciudad", "vehiculos": ["sedan", "utilitario", "todoterreno", "taxi", "autobus"], "descripcion": "El centro de Monteferro: el banco, el hospital y las oficinas de la compañía minera."},
-    {"id": "mf_penal", "nombre": "El Penal", "i": [0, 2], "j": [3, 4], "ambiente": "amb_montana", "vehiculos": ["furgoneta", "utilitario", "pickup", "patrulla"], "descripcion": "El barrio que creció alrededor de la prisión de Monteferro, donde pasaste tres años."},
-    {"id": "mf_ladera", "nombre": "La Ladera", "i": [3, 5], "j": [3, 4], "ambiente": "amb_montana", "vehiculos": ["todoterreno", "pickup", "quad", "caravana", "bici", "trail"], "descripcion": "Casas colgadas de la montaña, el parador y el helipuerto."}
+ "id": "monteferro",
+ "tipo": "ciudad",
+ "nombre": "Monteferro",
+ "trafico": 5,
+ "peatones": 6,
+ "avenidas": [
+  "Avenida de la Mina",
+  "Calle del Carbón",
+  "Avenida del Hierro",
+  "Gran Vía de Monteferro",
+  "Calle de los Barrenos",
+  "Avenida de la Sierra",
+  "Ronda de la Ladera"
+ ],
+ "calles": [
+  "Carretera de Villaseca",
+  "Calle de la Fundición",
+  "Calle del Sindicato",
+  "Calle de la Estación",
+  "Calle del Penal",
+  "Carretera de Fuentefría"
+ ],
+ "barrios": [
+  {
+   "id": "mf_fundicion",
+   "nombre": "La Fundición",
+   "i": [
+    0,
+    2
+   ],
+   "j": [
+    0,
+    2
+   ],
+   "ambiente": "amb_industrial",
+   "vehiculos": [
+    "camion",
+    "furgoneta",
+    "pickup",
+    "utilitario",
+    "grua"
+   ],
+   "descripcion": "Monteferro, la ciudad minera de la sierra. La Fundición es su barrio obrero: chimeneas, hollín y sirenas de cambio de turno."
+  },
+  {
+   "id": "mf_alto",
+   "nombre": "Barrio Alto",
+   "i": [
+    3,
+    5
+   ],
+   "j": [
+    0,
+    2
+   ],
+   "ambiente": "amb_ciudad",
+   "vehiculos": [
+    "sedan",
+    "utilitario",
+    "todoterreno",
+    "taxi",
+    "autobus"
+   ],
+   "descripcion": "El centro de Monteferro: el banco, el hospital y las oficinas de la compañía minera."
+  },
+  {
+   "id": "mf_penal",
+   "nombre": "El Penal",
+   "i": [
+    0,
+    2
+   ],
+   "j": [
+    3,
+    4
+   ],
+   "ambiente": "amb_montana",
+   "vehiculos": [
+    "furgoneta",
+    "utilitario",
+    "pickup",
+    "patrulla"
+   ],
+   "descripcion": "El barrio que creció alrededor de la prisión de Monteferro, donde pasaste tres años."
+  },
+  {
+   "id": "mf_ladera",
+   "nombre": "La Ladera",
+   "i": [
+    3,
+    5
+   ],
+   "j": [
+    3,
+    4
+   ],
+   "ambiente": "amb_montana",
+   "vehiculos": [
+    "todoterreno",
+    "pickup",
+    "quad",
+    "caravana",
+    "bici",
+    "trail"
+   ],
+   "descripcion": "Casas colgadas de la montaña, el parador y el helipuerto."
+  }
+ ],
+ "bloques": {
+  "5,4": "plaza",
+  "5,0": "hierba"
+ },
+ "lugares": [
+  {
+   "id": "mf_estacion",
+   "cajero": true,
+   "nombre": "Estación de autobuses de Monteferro",
+   "tipo": "estacion",
+   "bloque": [
+    3,
+    2
+   ],
+   "lado": "S",
+   "pos": 36,
+   "precio": 30,
+   "vehiculo": "autobus",
+   "desc": "La estación de la sierra."
+  },
+  {
+   "id": "mf_salida_sur",
+   "nombre": "Salida sur, carretera de Villaseca",
+   "tipo": "salida",
+   "bloque": [
+    2,
+    0
+   ],
+   "lado": "S",
+   "pos": 36,
+   "a_mapa": "villaseca",
+   "a_lugar": "vs_salida_norte",
+   "km": 30,
+   "horas": 0.7,
+   "desc": "La carretera de montaña que baja a Villaseca."
+  },
+  {
+   "id": "mf_salida_norte",
+   "nombre": "Salida norte, carretera de Fuentefría",
+   "tipo": "salida",
+   "bloque": [
+    3,
+    4
+   ],
+   "lado": "N",
+   "pos": 36,
+   "a_mapa": "fuentefria",
+   "a_lugar": "ff_salida",
+   "km": 14,
+   "horas": 0.4,
+   "desc": "La carretera que sube al pueblo de Fuentefría."
+  },
+  {
+   "id": "mf_helipuerto",
+   "nombre": "Helipuerto de Monteferro",
+   "tipo": "helipuerto",
+   "bloque": [
+    5,
+    4
+   ],
+   "xy": [
+    36,
+    36
+   ],
+   "vehiculo": "helicoptero",
+   "precio": 150,
+   "desc": ""
+  },
+  {
+   "id": "mf_hospital",
+   "nombre": "Hospital Minero",
+   "tipo": "hospital",
+   "bloque": [
+    4,
+    1
+   ],
+   "lado": "N",
+   "pos": 36,
+   "vehiculo": "ambulancia",
+   "desc": "El hospital de Monteferro, experto en huesos rotos."
+  },
+  {
+   "id": "mf_comisaria",
+   "nombre": "Comisaría de Monteferro",
+   "tipo": "comisaria",
+   "bloque": [
+    2,
+    2
+   ],
+   "lado": "E",
+   "pos": 36,
+   "vehiculo": "patrulla",
+   "desc": "La comisaría de la sierra."
+  },
+  {
+   "id": "mf_armeria",
+   "nombre": "Armería El Barreno",
+   "tipo": "armeria",
+   "bloque": [
+    1,
+    1
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "Armas y, dicen, algún explosivo que sobra de la mina."
+  },
+  {
+   "id": "mf_prision",
+   "nombre": "Prisión de Monteferro",
+   "tipo": "monumento",
+   "bloque": [
+    0,
+    4
+   ],
+   "lado": "S",
+   "pos": 36,
+   "sonido": "lugar_prision",
+   "desc": "Muros de hormigón, alambre de espino y torres de vigilancia. Pasaste tres años aquí dentro."
+  },
+  {
+   "id": "mf_mina",
+   "nombre": "Mina La Esperanza",
+   "tipo": "monumento",
+   "bloque": [
+    5,
+    0
+   ],
+   "xy": [
+    40,
+    40
+   ],
+   "sonido": "lugar_mina",
+   "desc": ""
+  },
+  {
+   "id": "mf_taberna",
+   "nombre": "Taberna del Sindicato",
+   "tipo": "taberna",
+   "carta": "taberna",
+   "bloque": [
+    1,
+    2
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "La taberna de los mineros. Carmela, la presidenta del sindicato, tiene aquí su despacho, que es una mesa junto a la estufa."
+  },
+  {
+   "id": "mf_economato",
+   "nombre": "Economato minero",
+   "tipo": "tienda",
+   "vende": [
+    "botiquin",
+    "ganzua",
+    "pienso",
+    "hacha",
+    "escaner",
+    "gas_pimienta"
+   ],
+   "bloque": [
+    2,
+    1
+   ],
+   "lado": "O",
+   "pos": 36,
+   "desc": "La tienda de los mineros: barata y con de todo."
+  },
+  {
+   "id": "mf_gasolinera",
+   "cajero": true,
+   "nombre": "Gasolinera de la Sierra",
+   "tipo": "tienda",
+   "vende": [
+    "botiquin"
+   ],
+   "surtidor": true,
+   "bloque": [
+    0,
+    0
+   ],
+   "lado": "E",
+   "pos": 36,
+   "desc": "Gasolinera de montaña."
+  },
+  {
+   "id": "mf_casa",
+   "nombre": "Casa del capataz",
+   "tipo": "casa",
+   "bloque": [
+    3,
+    3
+   ],
+   "lado": "S",
+   "pos": 36,
+   "precio": 9000,
+   "garaje": 2,
+   "desc": "Una casa de piedra con tejado de pizarra y garaje para dos vehículos."
+  },
+  {
+   "id": "mf_chale",
+   "nombre": "Chalé de la ladera",
+   "tipo": "casa",
+   "bloque": [
+    5,
+    2
+   ],
+   "lado": "O",
+   "pos": 36,
+   "precio": 20000,
+   "garaje": 4,
+   "desc": "Un chalé de montaña con chimenea y garaje para cuatro vehículos."
+  },
+  {
+   "id": "mf_ferreteria",
+   "nombre": "Ferretería El Yunque",
+   "tipo": "negocio",
+   "bloque": [
+    4,
+    3
+   ],
+   "lado": "S",
+   "pos": 36,
+   "precio": 16000,
+   "ingresos": 480,
+   "sonido": "lugar_tienda",
+   "desc": "La ferretería de toda la sierra."
+  },
+  {
+   "id": "mf_fundicion_n",
+   "nombre": "Fundición Monteferro",
+   "tipo": "negocio",
+   "bloque": [
+    2,
+    3
+   ],
+   "lado": "N",
+   "pos": 36,
+   "precio": 80000,
+   "ingresos": 2200,
+   "sonido": "lugar_taller",
+   "desc": "La fundición entera está en venta. El negocio más rentable de la comarca."
+  },
+  {
+   "id": "mf_banco",
+   "nombre": "Banco Minero",
+   "tipo": "banco",
+   "bloque": [
+    3,
+    1
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "El banco donde cobra la compañía."
+  },
+  {
+   "id": "mf_gimnasio",
+   "nombre": "Gimnasio del Sindicato",
+   "tipo": "gimnasio",
+   "bloque": [
+    4,
+    2
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "Pesas de hierro fundido y un cuadrilátero con historia."
+  },
+  {
+   "id": "mf_taller",
+   "nombre": "Talleres La Vagoneta",
+   "tipo": "taller",
+   "bloque": [
+    0,
+    2
+   ],
+   "lado": "E",
+   "pos": 36,
+   "desc": "Reparan y pintan cualquier cosa con ruedas."
+  },
+  {
+   "id": "mf_desguace",
+   "nombre": "Desguace de la Sierra",
+   "tipo": "desguace",
+   "bloque": [
+    0,
+    1
+   ],
+   "lado": "E",
+   "pos": 36,
+   "vehiculo": "camion",
+   "desc": "Compran vehículos al peso."
+  },
+  {
+   "id": "mf_concesionario",
+   "nombre": "Motor Sierra",
+   "tipo": "concesionario",
+   "bloque": [
+    5,
+    1
+   ],
+   "lado": "S",
+   "pos": 36,
+   "modelos": [
+    "todoterreno",
+    "pickup",
+    "monster",
+    "buggy",
+    "quad",
+    "trail",
+    "caravana",
+    "bici"
+   ],
+   "desc": "Especialistas en vehículos de montaña."
+  },
+  {
+   "id": "mf_cine",
+   "nombre": "Cine Minero",
+   "tipo": "cine",
+   "bloque": [
+    1,
+    3
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "Un cine de barrio con sesión doble."
+  },
+  {
+   "id": "mf_parador",
+   "cajero": true,
+   "nombre": "Parador de Monteferro",
+   "tipo": "hotel",
+   "bloque": [
+    4,
+    3
+   ],
+   "lado": "N",
+   "pos": 36,
+   "precio_noche": 80,
+   "desc": "Un antiguo convento convertido en hotel."
+  },
+  {
+   "id": "mf_taxi",
+   "nombre": "Parada de taxis de Monteferro",
+   "tipo": "taxi",
+   "bloque": [
+    3,
+    2
+   ],
+   "lado": "N",
+   "pos": 36,
+   "vehiculo": "taxi",
+   "desc": "La parada de taxis de la sierra."
+  },
+  {
+   "id": "mf_loteria",
+   "nombre": "Lotería La Veta de Oro",
+   "tipo": "loteria",
+   "bloque": [
+    1,
+    0
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Administración de lotería."
+  },
+  {
+   "id": "mf_ropa",
+   "nombre": "Confecciones La Sierra",
+   "tipo": "ropa",
+   "bloque": [
+    2,
+    2
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "Ropa de abrigo y monos de trabajo."
+  },
+  {
+   "id": "mf_meson",
+   "nombre": "Mesón del Minero",
+   "tipo": "comida",
+   "carta": "meson",
+   "bloque": [
+    3,
+    0
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Cocido de montaña en raciones para tres."
+  },
+  {
+   "id": "mf_churreria",
+   "nombre": "Churrería La Madrugada",
+   "tipo": "comida",
+   "carta": "churreria",
+   "bloque": [
+    2,
+    4
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "Churros y chocolate para el turno de noche."
+  },
+  {
+   "id": "mf_farmacia",
+   "nombre": "Farmacia del Barrio Alto",
+   "tipo": "farmacia",
+   "bloque": [
+    4,
+    0
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Farmacia con botiquines."
+  },
+  {
+   "id": "mf_curva",
+   "nombre": "Curva del Diablo",
+   "tipo": "carrera",
+   "bloque": [
+    1,
+    4
+   ],
+   "lado": "S",
+   "pos": 50,
+   "desc": "La curva más famosa de la sierra, punto de salida de las carreras."
+  },
+  {
+   "id": "mf_salon",
+   "nombre": "Salón El Filón",
+   "tipo": "casino",
+   "bloque": [
+    5,
+    3
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "Tragaperras, ruleta y blackjack para gastarse la paga."
+  },
+  {
+   "id": "mf_oficinas",
+   "nombre": "Oficinas de la Compañía Minera",
+   "tipo": "monumento",
+   "bloque": [
+    3,
+    3
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Un edificio gris desde el que se decide la vida de toda la ciudad. La compañía es de Belmonte."
+  },
+  {
+   "id": "mf_empenos",
+   "nombre": "Casa de empeños La Lámpara",
+   "tipo": "empenos",
+   "bloque": [
+    0,
+    3
+   ],
+   "lado": "E",
+   "pos": 36,
+   "desc": "Compran de todo."
+  },
+  {
+   "id": "mf_mirador",
+   "nombre": "Mirador de la Sierra",
+   "tipo": "monumento",
+   "bloque": [
+    4,
+    4
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Desde aquí se ven los tejados de pizarra, las chimeneas y, muy lejos, el mar."
+  },
+  {
+   "id": "mf_recreativos",
+   "nombre": "Recreativos El Vagón",
+   "tipo": "feria",
+   "bloque": [
+    1,
+    3
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Un salón recreativo dentro de un viejo vagón de mina."
+  },
+  {
+   "id": "mf_club",
+   "nombre": "Club La Galería",
+   "tipo": "club",
+   "bloque": [
+    0,
+    2
+   ],
+   "lado": "N",
+   "pos": 36,
+   "adultos": true,
+   "desc": "El club nocturno de los mineros. Solo para mayores de edad."
+  },
+  {
+   "id": "mf_tunel",
+   "nombre": "Túnel de los contrabandistas",
+   "tipo": "proveedor",
+   "bloque": [
+    5,
+    0
+   ],
+   "xy": [
+    15,
+    55
+   ],
+   "adultos": true,
+   "factor": {
+    "hierba": 1.1,
+    "polvo": 1.35,
+    "pastillas": 1.2,
+    "cristal": 0.9
+   },
+   "desc": "Una galería abandonada junto a la mina, donde se cambia mercancía por dinero sin testigos."
+  },
+  {
+   "id": "mf_empleo",
+   "nombre": "Oficina de empleo de Monteferro",
+   "tipo": "empleo",
+   "bloque": [
+    3,
+    2
+   ],
+   "lado": "E",
+   "pos": 36,
+   "desc": "La oficina de empleo de la sierra."
+  },
+  {
+   "id": "mf_oficios",
+   "nombre": "Escuela de oficios",
+   "tipo": "academia",
+   "bloque": [
+    4,
+    1
+   ],
+   "lado": "S",
+   "pos": 36,
+   "cursos": [
+    "conduccion",
+    "resistencia"
+   ],
+   "desc": "Formación profesional para mineros y transportistas."
+  },
+  {
+   "id": "monteferro_tranvia_1",
+   "nombre": "Parada de tranvía de Carretera de Villaseca, en La Fundición",
+   "tipo": "tranvia",
+   "bloque": [
+    0,
+    0
+   ],
+   "lado": "S",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.",
+   "orden": 1
+  },
+  {
+   "id": "monteferro_tranvia_2",
+   "nombre": "Parada de tranvía de Calle de la Estación, en La Fundición",
+   "tipo": "tranvia",
+   "bloque": [
+    2,
+    2
+   ],
+   "lado": "N",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.",
+   "orden": 7
+  },
+  {
+   "id": "monteferro_tranvia_3",
+   "nombre": "Parada de tranvía de Carretera de Villaseca, en Barrio Alto",
+   "tipo": "tranvia",
+   "bloque": [
+    3,
+    0
+   ],
+   "lado": "S",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.",
+   "orden": 2
+  },
+  {
+   "id": "monteferro_tranvia_4",
+   "nombre": "Parada de tranvía de Calle de la Estación, en Barrio Alto",
+   "tipo": "tranvia",
+   "bloque": [
+    5,
+    2
+   ],
+   "lado": "N",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.",
+   "orden": 3
+  },
+  {
+   "id": "monteferro_tranvia_5",
+   "nombre": "Parada de tranvía de Calle de la Estación, en El Penal",
+   "tipo": "tranvia",
+   "bloque": [
+    0,
+    3
+   ],
+   "lado": "S",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.",
+   "orden": 8
+  },
+  {
+   "id": "monteferro_tranvia_6",
+   "nombre": "Parada de tranvía de Carretera de Fuentefría, en El Penal",
+   "tipo": "tranvia",
+   "bloque": [
+    2,
+    4
+   ],
+   "lado": "N",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.",
+   "orden": 6
+  },
+  {
+   "id": "monteferro_tranvia_7",
+   "nombre": "Parada de tranvía de Calle de la Estación, en La Ladera",
+   "tipo": "tranvia",
+   "bloque": [
+    3,
+    3
+   ],
+   "lado": "S",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.",
+   "orden": 4
+  },
+  {
+   "id": "monteferro_tranvia_8",
+   "nombre": "Parada de tranvía de Carretera de Fuentefría, en La Ladera",
+   "tipo": "tranvia",
+   "bloque": [
+    5,
+    4
+   ],
+   "lado": "N",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.",
+   "orden": 5
+  },
+  {
+   "id": "monteferro_tren",
+   "nombre": "Estación de tren de Monteferro",
+   "tipo": "tren",
+   "bloque": [
+    3,
+    2
+   ],
+   "lado": "N",
+   "pos": 62,
+   "desc": "Un andén, una taquilla y el panel de salidas. De aquí salen los trenes a las demás localidades a las que se llega por tierra."
+  },
+  {
+   "id": "monteferro_aeropuerto",
+   "cajero": true,
+   "nombre": "Aeropuerto de Monteferro",
+   "tipo": "aeropuerto",
+   "bloque": [
+    0,
+    4
+   ],
+   "lado": "N",
+   "pos": 45,
+   "precio": 180,
+   "desc": "En las afueras: una terminal pequeña, una pista y un hangar. Salen aviones de pasajeros a las otras ciudades, y se alquilan avionetas y helicópteros."
+  },
+  {
+   "id": "mf_venta_carretera",
+   "nombre": "Venta de la carretera",
+   "tipo": "comida",
+   "bloque": [
+    2,
+    0
+   ],
+   "lado": "S",
+   "pos": 12,
+   "precio": 24000,
+   "desc": "Una venta de inspiración española junto a la carretera de Villaseca. Comidas con servicio de mesa, bebidas y pedidos para llevar. La propiedad incluye solo el restaurante; el surtidor es un servicio separado.",
+   "edificio_id": "mf_venta_carretera",
+   "sin_conexion": true
+  },
+  {
+   "id": "mf_venta_surtidor",
+   "nombre": "Surtidor de la venta",
+   "tipo": "tienda",
+   "bloque": [
+    2,
+    0
+   ],
+   "lado": "S",
+   "pos": 60,
+   "surtidor": true,
+   "vende": [],
+   "desc": "Un surtidor a pocos pasos de la venta, junto a la carretera. Permite repostar un vehículo detenido con las reglas normales del combustible y no pertenece al restaurante.",
+   "edificio_id": "mf_venta_surtidor",
+   "sin_conexion": true,
+   "servicio_carretera": "surtidor"
+  },
+  {
+   "id": "mf_cargas",
+   "nombre": "Central de cargas de La Fundición",
+   "tipo": "monumento",
+   "especial": "central_cargas",
+   "bloque": [
+    1,
+    1
+   ],
+   "lado": "N",
+   "pos": 36,
+   "sonido": "lugar_estacion",
+   "solo_sin_conexion": true,
+   "desc": "La explanada de carga junto a la fundición: tráileres de mineral, palés y el pitido de las carretillas. Tráileres y encargos de carga."
+  }
+ ],
+ "tren_eje": "H",
+ "tren_n": 3,
+ "vias": [
+  [
+   1,
+   0
   ],
-  "bloques": {"5,4": "plaza", "5,0": "hierba"},
-  "lugares": [
-    {"id": "mf_estacion", "cajero": true, "nombre": "Estación de autobuses de Monteferro", "tipo": "estacion", "bloque": [3, 2], "lado": "S", "pos": 36, "precio": 30, "vehiculo": "autobus", "desc": "La estación de la sierra."},
-    {"id": "mf_salida_sur", "nombre": "Salida sur, carretera de Villaseca", "tipo": "salida", "bloque": [2, 0], "lado": "S", "pos": 36, "a_mapa": "villaseca", "a_lugar": "vs_salida_norte", "km": 30, "horas": 0.7, "desc": "La carretera de montaña que baja a Villaseca."},
-    {"id": "mf_salida_norte", "nombre": "Salida norte, carretera de Fuentefría", "tipo": "salida", "bloque": [3, 4], "lado": "N", "pos": 36, "a_mapa": "fuentefria", "a_lugar": "ff_salida", "km": 14, "horas": 0.4, "desc": "La carretera que sube al pueblo de Fuentefría."},
-    {"id": "mf_helipuerto", "nombre": "Helipuerto de Monteferro", "tipo": "helipuerto", "bloque": [5, 4], "xy": [36, 36], "vehiculo": "helicoptero", "precio": 150, "desc": ""},
-    {"id": "mf_hospital", "nombre": "Hospital Minero", "tipo": "hospital", "bloque": [4, 1], "lado": "N", "pos": 36, "vehiculo": "ambulancia", "desc": "El hospital de Monteferro, experto en huesos rotos."},
-    {"id": "mf_comisaria", "nombre": "Comisaría de Monteferro", "tipo": "comisaria", "bloque": [2, 2], "lado": "E", "pos": 36, "vehiculo": "patrulla", "desc": "La comisaría de la sierra."},
-    {"id": "mf_armeria", "nombre": "Armería El Barreno", "tipo": "armeria", "bloque": [1, 1], "lado": "S", "pos": 36, "desc": "Armas y, dicen, algún explosivo que sobra de la mina."},
-    {"id": "mf_prision", "nombre": "Prisión de Monteferro", "tipo": "monumento", "bloque": [0, 4], "lado": "S", "pos": 36, "sonido": "lugar_prision", "desc": "Muros de hormigón, alambre de espino y torres de vigilancia. Pasaste tres años aquí dentro."},
-    {"id": "mf_mina", "nombre": "Mina La Esperanza", "tipo": "monumento", "bloque": [5, 0], "xy": [40, 40], "sonido": "lugar_mina", "desc": ""},
-    {"id": "mf_taberna", "nombre": "Taberna del Sindicato", "tipo": "taberna", "carta": "taberna", "bloque": [1, 2], "lado": "N", "pos": 36, "desc": "La taberna de los mineros. Carmela, la presidenta del sindicato, tiene aquí su despacho, que es una mesa junto a la estufa."},
-    {"id": "mf_economato", "nombre": "Economato minero", "tipo": "tienda", "vende": ["botiquin", "ganzua", "pienso", "hacha", "escaner", "gas_pimienta"], "bloque": [2, 1], "lado": "O", "pos": 36, "desc": "La tienda de los mineros: barata y con de todo."},
-    {"id": "mf_gasolinera", "cajero": true, "nombre": "Gasolinera de la Sierra", "tipo": "tienda", "vende": ["botiquin"], "surtidor": true, "bloque": [0, 0], "lado": "E", "pos": 36, "desc": "Gasolinera de montaña."},
-    {"id": "mf_casa", "nombre": "Casa del capataz", "tipo": "casa", "bloque": [3, 3], "lado": "S", "pos": 36, "precio": 9000, "garaje": 2, "desc": "Una casa de piedra con tejado de pizarra y garaje para dos vehículos."},
-    {"id": "mf_chale", "nombre": "Chalé de la ladera", "tipo": "casa", "bloque": [5, 2], "lado": "O", "pos": 36, "precio": 20000, "garaje": 4, "desc": "Un chalé de montaña con chimenea y garaje para cuatro vehículos."},
-    {"id": "mf_ferreteria", "nombre": "Ferretería El Yunque", "tipo": "negocio", "bloque": [4, 3], "lado": "S", "pos": 36, "precio": 16000, "ingresos": 480, "sonido": "lugar_tienda", "desc": "La ferretería de toda la sierra."},
-    {"id": "mf_fundicion_n", "nombre": "Fundición Monteferro", "tipo": "negocio", "bloque": [2, 3], "lado": "N", "pos": 36, "precio": 80000, "ingresos": 2200, "sonido": "lugar_taller", "desc": "La fundición entera está en venta. El negocio más rentable de la comarca."},
-    {"id": "mf_banco", "nombre": "Banco Minero", "tipo": "banco", "bloque": [3, 1], "lado": "N", "pos": 36, "desc": "El banco donde cobra la compañía."},
-    {"id": "mf_gimnasio", "nombre": "Gimnasio del Sindicato", "tipo": "gimnasio", "bloque": [4, 2], "lado": "S", "pos": 36, "desc": "Pesas de hierro fundido y un cuadrilátero con historia."},
-    {"id": "mf_taller", "nombre": "Talleres La Vagoneta", "tipo": "taller", "bloque": [0, 2], "lado": "E", "pos": 36, "desc": "Reparan y pintan cualquier cosa con ruedas."},
-    {"id": "mf_desguace", "nombre": "Desguace de la Sierra", "tipo": "desguace", "bloque": [0, 1], "lado": "E", "pos": 36, "vehiculo": "camion", "desc": "Compran vehículos al peso."},
-    {"id": "mf_concesionario", "nombre": "Motor Sierra", "tipo": "concesionario", "bloque": [5, 1], "lado": "S", "pos": 36, "modelos": ["todoterreno", "pickup", "monster", "buggy", "quad", "trail", "caravana", "bici"], "desc": "Especialistas en vehículos de montaña."},
-    {"id": "mf_cine", "nombre": "Cine Minero", "tipo": "cine", "bloque": [1, 3], "lado": "S", "pos": 36, "desc": "Un cine de barrio con sesión doble."},
-    {"id": "mf_parador", "cajero": true, "nombre": "Parador de Monteferro", "tipo": "hotel", "bloque": [4, 3], "lado": "N", "pos": 36, "precio_noche": 80, "desc": "Un antiguo convento convertido en hotel."},
-    {"id": "mf_taxi", "nombre": "Parada de taxis de Monteferro", "tipo": "taxi", "bloque": [3, 2], "lado": "N", "pos": 36, "vehiculo": "taxi", "desc": "La parada de taxis de la sierra."},
-    {"id": "mf_loteria", "nombre": "Lotería La Veta de Oro", "tipo": "loteria", "bloque": [1, 0], "lado": "N", "pos": 36, "desc": "Administración de lotería."},
-    {"id": "mf_ropa", "nombre": "Confecciones La Sierra", "tipo": "ropa", "bloque": [2, 2], "lado": "S", "pos": 36, "desc": "Ropa de abrigo y monos de trabajo."},
-    {"id": "mf_meson", "nombre": "Mesón del Minero", "tipo": "comida", "carta": "meson", "bloque": [3, 0], "lado": "N", "pos": 36, "desc": "Cocido de montaña en raciones para tres."},
-    {"id": "mf_churreria", "nombre": "Churrería La Madrugada", "tipo": "comida", "carta": "churreria", "bloque": [2, 4], "lado": "S", "pos": 36, "desc": "Churros y chocolate para el turno de noche."},
-    {"id": "mf_farmacia", "nombre": "Farmacia del Barrio Alto", "tipo": "farmacia", "bloque": [4, 0], "lado": "N", "pos": 36, "desc": "Farmacia con botiquines."},
-    {"id": "mf_curva", "nombre": "Curva del Diablo", "tipo": "carrera", "bloque": [1, 4], "lado": "S", "pos": 50, "desc": "La curva más famosa de la sierra, punto de salida de las carreras."},
-    {"id": "mf_salon", "nombre": "Salón El Filón", "tipo": "casino", "bloque": [5, 3], "lado": "S", "pos": 36, "desc": "Tragaperras, ruleta y blackjack para gastarse la paga."},
-    {"id": "mf_oficinas", "nombre": "Oficinas de la Compañía Minera", "tipo": "monumento", "bloque": [3, 3], "lado": "N", "pos": 36, "desc": "Un edificio gris desde el que se decide la vida de toda la ciudad. La compañía es de Belmonte."},
-    {"id": "mf_empenos", "nombre": "Casa de empeños La Lámpara", "tipo": "empenos", "bloque": [0, 3], "lado": "E", "pos": 36, "desc": "Compran de todo."},
-    {"id": "mf_mirador", "nombre": "Mirador de la Sierra", "tipo": "monumento", "bloque": [4, 4], "lado": "N", "pos": 36, "desc": "Desde aquí se ven los tejados de pizarra, las chimeneas y, muy lejos, el mar."},
-    {"id": "mf_recreativos", "nombre": "Recreativos El Vagón", "tipo": "feria", "bloque": [1, 3], "lado": "N", "pos": 36, "desc": "Un salón recreativo dentro de un viejo vagón de mina."},
-    {"id": "mf_club", "nombre": "Club La Galería", "tipo": "club", "bloque": [0, 2], "lado": "N", "pos": 36, "adultos": true, "desc": "El club nocturno de los mineros. Solo para mayores de edad."},
-    {"id": "mf_tunel", "nombre": "Túnel de los contrabandistas", "tipo": "proveedor", "bloque": [5, 0], "xy": [15, 55], "adultos": true, "factor": {"hierba": 1.1, "polvo": 1.35, "pastillas": 1.2, "cristal": 0.9}, "desc": "Una galería abandonada junto a la mina, donde se cambia mercancía por dinero sin testigos."},
-    {"id": "mf_empleo", "nombre": "Oficina de empleo de Monteferro", "tipo": "empleo", "bloque": [3, 2], "lado": "E", "pos": 36, "desc": "La oficina de empleo de la sierra."},
-    {"id": "mf_oficios", "nombre": "Escuela de oficios", "tipo": "academia", "bloque": [4, 1], "lado": "S", "pos": 36, "cursos": ["conduccion", "resistencia"], "desc": "Formación profesional para mineros y transportistas."},
-    {"id": "monteferro_tranvia_1", "nombre": "Parada de tranvía de Carretera de Villaseca, en La Fundición", "tipo": "tranvia", "bloque": [0, 0], "lado": "S", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.", "orden": 1},
-    {"id": "monteferro_tranvia_2", "nombre": "Parada de tranvía de Calle de la Estación, en La Fundición", "tipo": "tranvia", "bloque": [2, 2], "lado": "N", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.", "orden": 7},
-    {"id": "monteferro_tranvia_3", "nombre": "Parada de tranvía de Carretera de Villaseca, en Barrio Alto", "tipo": "tranvia", "bloque": [3, 0], "lado": "S", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.", "orden": 2},
-    {"id": "monteferro_tranvia_4", "nombre": "Parada de tranvía de Calle de la Estación, en Barrio Alto", "tipo": "tranvia", "bloque": [5, 2], "lado": "N", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.", "orden": 3},
-    {"id": "monteferro_tranvia_5", "nombre": "Parada de tranvía de Calle de la Estación, en El Penal", "tipo": "tranvia", "bloque": [0, 3], "lado": "S", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.", "orden": 8},
-    {"id": "monteferro_tranvia_6", "nombre": "Parada de tranvía de Carretera de Fuentefría, en El Penal", "tipo": "tranvia", "bloque": [2, 4], "lado": "N", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.", "orden": 6},
-    {"id": "monteferro_tranvia_7", "nombre": "Parada de tranvía de Calle de la Estación, en La Ladera", "tipo": "tranvia", "bloque": [3, 3], "lado": "S", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.", "orden": 4},
-    {"id": "monteferro_tranvia_8", "nombre": "Parada de tranvía de Carretera de Fuentefría, en La Ladera", "tipo": "tranvia", "bloque": [5, 4], "lado": "N", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.", "orden": 5},
-    {"id": "monteferro_tren", "nombre": "Estación de tren de Monteferro", "tipo": "tren", "bloque": [3, 2], "lado": "N", "pos": 62, "desc": "Un andén, una taquilla y el panel de salidas. De aquí salen los trenes a las demás localidades a las que se llega por tierra."},
-    {"id": "monteferro_aeropuerto", "cajero": true, "nombre": "Aeropuerto de Monteferro", "tipo": "aeropuerto", "bloque": [0, 4], "lado": "N", "pos": 45, "precio": 180, "desc": "En las afueras: una terminal pequeña, una pista y un hangar. Salen aviones de pasajeros a las otras ciudades, y se alquilan avionetas y helicópteros."},
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-    {"id": "mf_venta_carretera", "nombre": "Venta de la carretera", "tipo": "comida", "bloque": [2,0], "lado": "S", "pos": 12, "precio": 24000, "desc": "Una venta de inspiración española junto a la carretera de Villaseca. Comidas con servicio de mesa, bebidas y pedidos para llevar. La propiedad incluye solo el restaurante; el surtidor es un servicio separado.", "edificio_id": "mf_venta_carretera", "sin_conexion": true},
-    {"id": "mf_venta_surtidor", "nombre": "Surtidor de la venta", "tipo": "tienda", "bloque": [2,0], "lado": "S", "pos": 60, "surtidor": true, "vende": [], "desc": "Un surtidor a pocos pasos de la venta, junto a la carretera. Permite repostar un vehículo detenido con las reglas normales del combustible y no pertenece al restaurante.", "edificio_id": "mf_venta_surtidor", "sin_conexion": true, "servicio_carretera": "surtidor"}
-=======
-    {"id": "mf_cargas", "nombre": "Central de cargas de La Fundición", "tipo": "monumento", "especial": "central_cargas", "bloque": [1, 1], "lado": "N", "pos": 36, "sonido": "lugar_estacion", "solo_sin_conexion": true, "desc": "La explanada de carga junto a la fundición: tráileres de mineral, palés y el pitido de las carretillas. Tráileres y encargos de carga."}
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+  [
+   6,
+   0
   ],
-  "tren_eje": "H",
-  "tren_n": 3,
-  "vias": [[1, 0], [6, 0], [6, 3], [4, 3], [6, 3], [6, 5], [3, 5], [3, 3], [1, 3]],
-  "casetes": [[45, 45], [230, 320], [405, 130], [500, 400], [135, 225]]
+  [
+   6,
+   3
+  ],
+  [
+   4,
+   3
+  ],
+  [
+   6,
+   3
+  ],
+  [
+   6,
+   5
+  ],
+  [
+   3,
+   5
+  ],
+  [
+   3,
+   3
+  ],
+  [
+   1,
+   3
+  ]
+ ],
+ "casetes": [
+  [
+   45,
+   45
+  ],
+  [
+   230,
+   320
+  ],
+  [
+   405,
+   130
+  ],
+  [
+   500,
+   400
+  ],
+  [
+   135,
+   225
+  ]
+ ]
 }
