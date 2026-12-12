@@ -9,7 +9,7 @@ import random
 import uuid
 
 from .i18n import tr
-from .estado_infancia import activa as _infancia_activa
+from .estado_infancia import en_curso as _infancia_activa
 from .entidades import Objeto
 from . import necesidades_npc as N
 from . import sucesion_laboral

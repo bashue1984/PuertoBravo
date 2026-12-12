@@ -1,0 +1,54 @@
+{
+  "prision_prologo": [
+    {
+      "id": "condena",
+      "dias": 1095,
+      "juicio": "Al terminar la escuela te acusan de un robo que no cometiste. El tribunal ha decidido el resultado antes de escucharte. ¿Qué declaras?",
+      "veredicto": "El tribunal ignora tu declaración y te declara culpable. La condena es de tres años de calendario. Entras con tu edad actual; jugarás la vida en prisión y podrás elegir expresamente cumplir el tiempo más deprisa.",
+      "ayuda": "Prisión de Monteferro. Las flechas te mueven dentro de los muros. Tabulador o C anuncia la zona más cercana y tu posición. Acércate y pulsa Intro para usar sus servicios o recoger objetos cercanos. Q apunta según tus categorías; Mayúsculas Q incluye civiles. J habla con el preso seleccionado o cercano. I abre el inventario y M el móvil. Escape abre tu condena, guardado y opciones. El tiempo solo pasa al jugar o al elegir una actividad; cumplirlo más deprisa es opcional.",
+      "edad_presos": 30
+    },
+    {
+      "id": "celda",
+      "accion": "celda",
+      "nombre": "Celda, al sur",
+      "x": 50,
+      "y": 40
+    },
+    {
+      "id": "patio",
+      "accion": "patio",
+      "nombre": "Patio, al norte",
+      "x": 50,
+      "y": 60
+    },
+    {
+      "id": "comedor",
+      "accion": "comedor",
+      "nombre": "Comedor, al oeste",
+      "x": 40,
+      "y": 50
+    },
+    {
+      "id": "taller",
+      "accion": "taller",
+      "nombre": "Taller, al este",
+      "x": 60,
+      "y": 50
+    },
+    {
+      "id": "visitas",
+      "accion": "visitas",
+      "nombre": "Locutorio, al noroeste",
+      "x": 40,
+      "y": 60
+    },
+    {
+      "id": "oficina",
+      "accion": "oficina",
+      "nombre": "Oficina, al sureste",
+      "x": 60,
+      "y": 40
+    }
+  ]
+}
