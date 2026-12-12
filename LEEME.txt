@@ -1,6 +1,5 @@
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 PUERTO BRAVO: LEY DEL ASFALTO
-Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Edición comunitaria 1.8.5.8, basada en la versión oficial 1.8.5.
+Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Edición comunitaria 1.8.6.1, basada en la versión oficial 1.8.5.
 Se juega con el oído, con teclado o con mando de Xbox o de PlayStation.
 
 PARA JUGAR
@@ -60,66 +59,3 @@ TUS COSAS
 
 REQUISITOS
   Windows 10 u 11 y auriculares estéreo.
-=======
-PUERTO BRAVO: LEY DEL ASFALTO
-Audiojuego de mundo abierto, en español, en inglés, en vietnamita, en portugués de Brasil, en ruso, en polaco y en chino simplificado, y totalmente accesible. Versión 1.8.6.
-Se juega con el oído, con teclado o con mando de Xbox o de PlayStation.
-
-PARA JUGAR
-  Ejecuta PuertoBravo.exe. No hay que instalar nada.
-  Usa auriculares y ten abierto tu lector de pantalla (NVDA o JAWS).
-  Si no hay lector, el juego habla con la voz de Windows.
-  Dentro del juego, F1 dice las teclas y los botones del mando en cualquier momento.
-
-EL MANUAL
-  Está en la carpeta data\docs y se abre también desde el menú principal del juego:
-    manual_es.html            Manual completo, navegable por encabezados.
-    teclas_es.html            Todas las teclas y los botones del mando.
-    novedades_es.html         Qué cambia en cada versión.
-    cambiar_sonidos_es.html   Cómo cambiar los sonidos y la música.
-    editor_mods_es.html       Manual del editor de mods.
-  Cada guía está también en inglés: las que acaban en _en.
-
-EL IDIOMA
-  El juego va en el idioma de Windows si lo tiene, y si no, en inglés. Está en siete idiomas: español,
-  inglés, vietnamita, portugués de Brasil, ruso, polaco y chino simplificado. Se puede elegir en Opciones,
-  en la primera línea, Idioma.
-
-PARA JUGAR CON AMIGOS
-  Dentro del juego, abre el móvil con M y entra en Jugar con amigos. Tu propio juego abre
-  la partida, con o sin contraseña, y das la dirección a tus amigos.
-  Está explicado en el manual, en el apartado Jugar con amigos.
-
-PARA ACTUALIZAR
-  En el juego, Opciones, Actualizaciones. Puedes elegir de dónde se actualiza.
-  En Opciones, Actualizaciones, Componentes, están los idiomas, las voces, las guías, los packs
-  de sonidos y los mods que se publican sin esperar a una versión nueva.
-  Tus partidas, tus opciones, tu música y tus mods no se tocan.
-
-SI ALGO FALLA
-  El juego anota lo que pasa en cada sesión en la carpeta data\logs, una carpeta por sesión,
-  con la fecha y la hora en el nombre. Guarda las cinco últimas. No contiene datos personales.
-  Comprime en un ZIP la carpeta de la sesión en la que falló y envíala, contando qué hacías:
-    https://github.com/hxebolax/PuertoBravo/issues
-    o por Mastodon: https://comunidad.nvda.es/@HXeBoLaX
-  Jugando, F12 pone una marca en el registro en el momento en que notes algo raro.
-
-INTELIGENCIA ARTIFICIAL, OPCIONAL
-  La gente de la calle puede contestar con una inteligencia artificial. Se activa en Opciones,
-  Personas e inteligencia artificial. Desde ahí mismo puedes descargar una gratuita que
-  funciona sin internet. También valen Google AI Studio, OpenAI, Anthropic y otros servicios.
-
-PARA CREAR MODS
-  Ejecuta EditorMods.exe. Es un editor accesible con lector de pantalla.
-  F1 abre su manual y Control H explica cada campo.
-
-TUS COSAS
-  data\partidas           Tus partidas guardadas.
-  data\config             Tus opciones.
-  data\radio\mi_musica    Tu música, para la emisora Mi música.
-  data\mods               Los mods.
-  Si pasas el juego a otra persona, no le pases data\partidas ni data\config.
-
-REQUISITOS
-  Windows 10 u 11 y auriculares estéreo.
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
