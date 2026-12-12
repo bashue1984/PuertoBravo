@@ -15,6 +15,7 @@ from . import misiones_seguimiento as S
 from . import trucos_policia as P
 from . import trucos_robo as T
 from . import vehiculos_delincuentes as V
+from . import vigilancia_limpieza as L
 
 MAX_DISPOSITIVOS = 128
 MAX_NPC = 32
@@ -116,6 +117,7 @@ def existente(p, o, propietario='jugador'):
 def _plantar(p, o, propietario, servicio='npc'):
     if not _valido(p, o):
         return None
+    L.limpiar(p, _estado(p))
     previa = existente(p, o, propietario)
     if previa is not None:
         return previa
@@ -182,6 +184,8 @@ def posicion(p, ident):
 
 
 def dispositivos(p):
+    if local(p):
+        L.limpiar(p, _estado(p))
     return [r for r in _filas(p) if r.get('propietario') == 'jugador' or r.get('descubierto')] if local(p) else []
 
 
@@ -613,6 +617,8 @@ def seguir_pista(p, q, dt):
 
 
 def paso(p, dt):
+    if local(p):
+        L.limpiar(p, _estado(p))
     if dt <= 0 or not local(p) or p.transicion:
         return
     d = _estado(p, True)

@@ -1,0 +1,50 @@
+name: Verify listening-device lifecycle
+on:
+  push:
+    branches: ['bugfix/bug-lifecycle-20261212']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Verify architecture
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+        env:
+          PUERTOBRAVO_IDIOMA: es
+      - name: Native listening device lifecycle regressions
+        run: python herramientas/probar_rapido.py pruebas/test_vigilancia_limpieza.py pruebas/test_cheats_vigilancia_persistencia.py pruebas/test_cheats_misiones_seguimiento.py pruebas/test_cheats_vigilancia_armas.py pruebas/test_cheats_seguimiento_remoto.py pruebas/test_cheats_vigilancia_meritos.py pruebas/test_cheats_vigilancia_servicios.py -n 2
+      - name: Verify regression rejects the old orphaned-device behavior
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          path = Path("juego/vigilancia_limpieza.py")
+          fixed = path.read_bytes()
+          try:
+              path.write_text("def limpiar(p, estado):\n    pass\n", encoding="utf-8")
+              result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_vigilancia_limpieza.py", "-k", "sin_portador_desaparece", "-q"], capture_output=True, text=True, encoding="utf-8")
+              print(result.stdout[-7000:])
+              print(result.stderr[-2000:])
+              assert result.returncode == 1 and "4 failed" in result.stdout and "AssertionError" in result.stdout
+          finally:
+              path.write_bytes(fixed)
