@@ -603,7 +603,7 @@ class VidaSigue:
     PERSONAL = ("hambre", "sueno", "sed", "suciedad", "its", "efectos", "adiccion", "ultima_dosis", "lesion", "foco", "gimnasio_dia", "cafeina",
                 "blindaje", "agachado", "estrellas", "puntos_busqueda", "antecedentes", "justicia", "carne_puntos", "cargos_helicoptero", "alias",
                 "titulos", "universidad", "biblioteca", "contrato", "policia", "iglesia", "quedadas", "peticion_pareja", "mudanza", "convive_hoy",
-                "ropa", "calzado", "accesorios", "arma_guardada")
+                "ropa", "calzado", "accesorios", "arma_guardada", "heridas", "salud_vida")
 
     def vs_relevar(self, relevo, t, difunto):
         if relevo not in {clave for clave, _ in self.vs_relevos()}:

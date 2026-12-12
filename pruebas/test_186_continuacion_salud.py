@@ -7,6 +7,7 @@ import pytest
 from juego import ciclo_vida as C, continuacion_vida as V, espiritu as E
 from pruebas.test_182_trucos import _poner, _enemigo
 from pruebas.test_continuacion_vida import preparar
+from pruebas.test_herencia_personaje import hijo, elegir
 
 
 @pytest.mark.parametrize("proteccion", ["invencible", "espiritu"])
@@ -113,3 +114,18 @@ def test_muerte_natural_en_sueno_despierta_sin_renovar_cuerpo_real(robot):
     r = robot.p
     assert r is not s and C.cuerpo(r)["id"] == ident and r.j.dinero == 5678
     assert r.j.stats["muertes"] == 0
+
+
+def test_heredero_no_hereda_enfermedad_heridas_ni_muletas_186(robot):
+    p = preparar(robot)
+    hijo(p)
+    p.j.heridas.zonas = {"pierna": 1}
+    p.j.heridas.sangra = 30
+    p.j.salud_vida.enferma = {"id": "gripe", "hasta": p.dia + 10}
+    p.j.salud_vida.muletas = p.dia + 5
+    p.j.salud = 0
+    p.morir()
+    elegir(robot, "Continuar como Elena")
+    robot.saltar_dialogos()
+    assert p.j.nombre == "Elena" and not p.j.heridas.zonas and not p.j.heridas.sangra
+    assert not p.j.salud_vida.enferma and not p.j.salud_vida.muletas
