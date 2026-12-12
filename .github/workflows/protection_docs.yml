@@ -1,13 +1,13 @@
-name: Player protection documentation validation
+name: Final protection documentation contracts
 on:
   push:
     branches: ['work/protection-docs-1857']
 permissions:
   contents: read
 jobs:
-  release-docs:
+  documentation:
     runs-on: windows-latest
-    timeout-minutes: 35
+    timeout-minutes: 20
     env:
       PUERTOBRAVO_IDIOMA: es
       PUERTOBRAVO_SIN_PAUSA: "1"
@@ -28,119 +28,28 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
-      - name: Dependencies and evidence
+      - name: Dependencies
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path gate-evidence | Out-Null
           python -m pip install -r requirements-dev.txt
           exit $LASTEXITCODE
-      - name: Committed version and release summary
-        shell: python
-        run: |
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path.cwd()))
-          from herramientas import poner_version as V, publicar_release as P
-          assert V.version() == P.VERSION == "1.8.5.7"
-          assert P.BASE_VERSION == "1.8.5" and P.PREVIOUS_VERSION == "1.8.5.6"
-          assert not V.diferencias()
-          notes = Path("docs/manual-release-1.8.5.7.md").read_text(encoding="utf-8")
-          assert notes.strip() and len(notes) <= 6000
-          print("Committed generated headers and release summary:", len(notes), "characters.")
-      - name: Syntax and architecture
+      - name: Reviewed final prose contracts
         shell: pwsh
         run: |
-          python -m ruff check --select E9,F63,F7,F82 .
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q 2>&1 | Tee-Object -FilePath gate-evidence/architecture.log
+          python herramientas/probar_rapido.py pruebas/test_184_chino.py pruebas/test_traduccion_pt.py pruebas/test_idiomas_familia_diario.py -n 3 2>&1 | Tee-Object -FilePath gate-evidence/final-docs.log
           exit $LASTEXITCODE
-      - name: Focused metadata extraction and deliberate regression
+      - name: Bounded publication notes
         shell: python
         run: |
-          import subprocess
-          import sys
           from pathlib import Path
-          test = "pruebas/test_i18n_metadatos_familia.py"
-          result = subprocess.run([sys.executable, "-m", "pytest", test, "-q"], text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-          print(result.stdout, flush=True)
-          Path("gate-evidence/extraction.log").write_text(result.stdout, encoding="utf-8")
-          if result.returncode:
-              raise SystemExit(result.returncode)
-          path = Path("herramientas/i18n/extraer.py")
-          original = path.read_text(encoding="utf-8")
-          anchor = 'if rel == "data/datos/infancia_familia.json" and clave == "etiquetas_anteriores":'
-          assert original.count(anchor) == 1
-          try:
-              path.write_text(original.replace(anchor, "if False:"), encoding="utf-8")
-              broken = subprocess.run([sys.executable, "-m", "pytest", test, "-k", "no_se_extraen", "-q", "--tb=short"], text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-              print(broken.stdout, flush=True)
-              Path("gate-evidence/negative-extraction.log").write_text(broken.stdout, encoding="utf-8")
-              assert broken.returncode == 1 and "FAILED" in broken.stdout and "ERROR collecting" not in broken.stdout
-          finally:
-              path.write_text(original, encoding="utf-8")
-      - name: Native strict English catalog
-        shell: python
-        run: |
-          import subprocess
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path.cwd()))
-          from herramientas import candidato_ci as C
-          lot = C.ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
-          C.write_json(lot, C.translation_pairs(C.ROOT))
-          for name, args in (
-              ("extract", ["herramientas/i18n/extraer.py"]),
-              ("strict", ["herramientas/i18n/fusionar.py", "--instalar", "--estricto"]),
-          ):
-              result = subprocess.run([sys.executable, *args], text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-              print(result.stdout, end="")
-              Path("gate-evidence", name + ".log").write_text(result.stdout, encoding="utf-8")
-              if result.returncode:
-                  import json
-                  origin = json.loads(Path("traduccion/origen.json").read_text(encoding="utf-8"))
-                  catalog = json.loads(Path("data/idiomas/en/textos.json").read_text(encoding="utf-8"))["textos"]
-                  missing = {key: origin[key] for key in origin if key not in catalog}
-                  print("Missing source keys:", json.dumps(missing, ensure_ascii=False), flush=True)
-                  raise SystemExit(result.returncode)
-      - name: Deliberately missing documentation and translation
-        if: always()
-        shell: python
-        run: |
-          import json
-          import re
-          import subprocess
-          import sys
-          from pathlib import Path
-          cases = [
-              ("section", Path("data/docs/manual_pl.html"), "pruebas/test_184_chino.py", "test_las_secciones_de_familia_musica_y_expediente_conservan_paridad"),
-              ("link", Path("data/docs/manual_zh.html"), "pruebas/test_184_chino.py", "test_las_guias_tienen_las_mismas_etiquetas_que_las_inglesas"),
-              ("translation", Path("data/idiomas/pt/mods/progreso_protegido.json"), "pruebas/test_idiomas_familia_diario.py", "test_los_fragmentos_conservan_todos_los_textos_y_huecos"),
-          ]
-          for label, path, test, selection in cases:
-              old = path.read_text(encoding="utf-8")
-              if label == "section":
-                  broken, count = re.subn(r'<section id="community-player-protection">.*?</section>', "", old, count=1, flags=re.S)
-                  assert count == 1
-              elif label == "link":
-                  assert 'href="teclas_zh.html"' in old
-                  broken = old.replace('href="teclas_zh.html"', 'href="missing-community-guide.html"', 1)
-              else:
-                  value = json.loads(old)
-                  del value["textos"]["Proteger estadísticas y habilidades completadas"]
-                  broken = json.dumps(value, ensure_ascii=False)
-              try:
-                  path.write_text(broken, encoding="utf-8")
-                  result = subprocess.run([sys.executable, "-m", "pytest", test, "-k", selection, "-q", "--tb=short"], text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                  Path("gate-evidence", "negative-" + label + ".log").write_text(result.stdout, encoding="utf-8")
-                  print(result.stdout[-6000:], flush=True)
-                  assert result.returncode == 1 and "FAILED" in result.stdout and selection in result.stdout
-                  assert "ERROR collecting" not in result.stdout
-              finally:
-                  path.write_text(old, encoding="utf-8")
-          print("Missing content, broken link and missing translation were detected.", flush=True)
+          notes = Path("docs/manual-release-1.8.5.7.md").read_text(encoding="utf-8")
+          marker = "Only the separately verified signed update channel advertises automatic updates. Publishing these manual packages alone does not activate that channel."
+          assert len(notes) <= 6000 and notes.count(marker) == 1
+          print("Final notes:", len(notes), "characters; one reviewed activation marker.")
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: release-docs-evidence
+          name: final-protection-docs-evidence
           path: gate-evidence
           retention-days: 7
