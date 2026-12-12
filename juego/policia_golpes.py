@@ -575,9 +575,9 @@ class PoliciaGolpes:
 
     # ------------------------------------------------------------------ caído, no muerto
     def morir(self, *, causa=None):
-        if PJ.evitar_muerte(self):
-            return
         if infancia_activa(self):
+            return
+        if PJ.evitar_muerte(self):
             return
         if not self.transicion:
             pd = self.pd_estado()
