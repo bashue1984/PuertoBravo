@@ -11,6 +11,7 @@ def baja(p, q, causa_jugador, autor=None):
     if not getattr(q, "muerto", False):
         return
     if not defensa_propia.local(p):
+        p.sis.doble_jugador.baja(q)
         return
     # Una llamada repetida no puede reclasificar la causa de una muerte.
     if getattr(q, "_causa_baja_notificada", False):
@@ -23,3 +24,4 @@ def baja(p, q, causa_jugador, autor=None):
     sucesion_laboral.baja(p, q, causa_jugador, autor=autor)
     familia_cuidados.baja(p, q, causa_jugador, autor=autor)
     ciclo_vida.baja(p, q, causa_jugador, autor=autor)
+    p.sis.doble_jugador.baja(q)

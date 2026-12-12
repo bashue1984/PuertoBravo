@@ -10,6 +10,9 @@ Los eventos que emite la partida (añade aquí los nuevos, con lo que llevan):
     jugador      cada fotograma del jugador, con dt= (sus segundos, también con el mundo lento o parado). Solo para
                  mandos y presentación: no adelanta a los NPC ni sus sucesos.
     dia_nuevo    al pasar la medianoche, también durmiendo y en un servidor, con dia= (el día que empieza).
+    antes_guardar prepara el estado persistente del mundo, sin argumentos.
+    antes_cambiar_mapa conserva actores antes de abandonar el mapa, sin argumentos.
+    mapa_cargado restaura actores propios después de un cambio de mapa, sin argumentos.
     epoca_cambia al cruzar de una época a otra (epocas.al_cambiar_mapa), con antes= y despues= (el año, o None para hoy) y
                  textos= (la lista de lo que dirá la voz al llegar, a la que se puede añadir una frase).
 

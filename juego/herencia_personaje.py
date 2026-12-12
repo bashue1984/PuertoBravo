@@ -159,6 +159,7 @@ def _nueva(p, d, pj, heredero=None):
     from . import menus_juego, genero
     viejo = d["jugador"]
     app, pila = p.app, list(p.app.pila)
+    cambio_doble = p.sis.doble_jugador.preparar_cambio()
     p._herencia_consumida = True
     try:
         app.empezar_partida(None, personaje=pj)
@@ -194,6 +195,7 @@ def _nueva(p, d, pj, heredero=None):
         nuevo.id_partida = None
         nuevo.ranura = None
         app.decir(tr("Comienza una nueva vida. La vida anterior está archivada y su ranura sigue intacta."), True)
+        nuevo.sis.doble_jugador.cambiar(cambio_doble)
         return True
     except Exception:
         from . import registro

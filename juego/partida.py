@@ -702,21 +702,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         escena = getattr(self, "_combate_interior", None)
         if escena is not None and escena._contexto is not None:
             return escena.guardado(self.a_dict)
-        from . import trucos_ferrocarril
-        trucos_ferrocarril.guardar(self)
-        from . import trucos_policia, trucos_conflictos, trucos_armas
-        trucos_policia.guardar(self)
-        trucos_conflictos.guardar(self)
-        trucos_armas.guardar(self)
-        from . import riesgos_persistentes
-        riesgos_persistentes.guardar(self)
-        from . import sucesion_laboral
-        sucesion_laboral.guardar(self)
-        from . import familia_cuidados
-        familia_cuidados.guardar(self)
-        px, py = self.pos()
-        from . import guerras_persistentes
-        guerras_persistentes.guardar(self)
+        from . import guardado_mundo
+        px, py = guardado_mundo.preparar(self)
         j = self.j.a_dict()
         j["x"], j["y"] = px, py
         j["mapa"] = self.mundo.id
@@ -1023,6 +1010,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.decir(cerrada or self.aviso_sin_conexion(mapa_id))
             return
         from . import necesidades_npc, realismo_vehiculos, combate_interiores
+        self.eventos.emitir("antes_cambiar_mapa")
         combate_interiores.antes_transicion(self)
         from . import misiones_captura
         misiones_captura.cambiar(self)
@@ -1130,6 +1118,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         realismo_vehiculos.entrando_mapa(self)
         sucesion_laboral.entrando_mapa(self)
         familia_cuidados.entrando_mapa(self)
+        self.eventos.emitir("mapa_cargado")
         if gps_final and self.lug(gps_final) and (not self.gps or (self.gps["auto"] and not gps_auto)):      # tu viaje sigue, aunque la misión haya marcado lo suyo
             self.gps_a_lugar(self.lug(gps_final), auto=gps_auto, callar=True)
             if gps_marca:

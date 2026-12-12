@@ -1552,6 +1552,14 @@
       "donde": "solo",
       "nombre": "Sin estrés por delitos propios",
       "ayuda": "Bloquea solo el estrés del jugador por sus propios delitos y muertes causadas, incluso si le desagradan. No protege a los NPC."
+    },
+    {
+      "id": "doble_mortal",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Doble mortal al cambiar de personaje",
+      "ayuda": "Solo sin conexión. Después de cambiar con éxito de personaje o cuerpo, aparece en tu posición un doble mortal del nuevo protagonista. Solo puede haber un doble vivo: el siguiente cambio retira el anterior sin muerte, botín ni premio. Si muere de verdad, recibes una vez la suma de sus estadísticas beneficiosas y su experiencia de habilidades capturadas al aparecer, solo mientras sigas en ese mismo cuerpo y este truco esté permitido y activado. Conserva los límites normales de los efectos y niveles. Activarlo, cargar una partida o volver del hospital no crea un doble. Desactivarlo lo retira sin premio. No copia dinero, inventario, necesidades, delitos ni otros trucos."
     }
   ],
   "armas_trucos": [
