@@ -99,7 +99,7 @@ def entrar(sis, ficha, ctx, rng=random):
     real = json.loads(json.dumps(p.a_dict()))
     est = {"real": real, "ficha": ficha, "ctx": ctx, "t": 0.0, "giros": 0, "corte_mirado": False, "partida": None,
            "despertando": False, "entrando": True, "bucle": None, "t_tele": 0.0, "t_giro": 0.0, "fin_en": None, "fin": "suave",
-           "habia": {}, "aviso_paracaidas": False,
+           "habia": {}, "aviso_paracaidas": False, "poblacion_espera": p.t_poblar,
            "guardar": {"ranura": getattr(p, "ranura", None), "id_partida": getattr(p, "id_partida", None),
                        "opciones_guardadas": getattr(p, "opciones_guardadas", None)}}
     app.sueno_mundo = est
@@ -296,6 +296,7 @@ class TareaDespertar:
         if rp is None or rp is np_:
             registro.aviso("suenos", "No se pudo volver a la partida de verdad tras el sueño")
             return True
+        rp.t_poblar = est.get("poblacion_espera", rp.t_poblar)
         for k in ("ranura", "id_partida", "opciones_guardadas"):
             v = getattr(np_, k, None)
             if v is not None:

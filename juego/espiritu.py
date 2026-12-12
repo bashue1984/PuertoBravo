@@ -3,7 +3,7 @@ import copy
 import uuid
 
 from . import ciclo_vida as C, doble_recompensa as R, espiritu_estado as E, infancia_diario as D
-from . import progreso_protegido as PP
+from . import progreso_protegido as PP, mundo_compartido as MC
 from .ajustes import Ajustes
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
@@ -119,13 +119,18 @@ class Espiritu(Subsistema):
 
     def preparar_cambio(self):
         """Solo el alma del mundo activo puede reemplazar la copia de un protagonista inactivo."""
-        return copy.deepcopy(self._archivar()) if E.local(self.p) else {}
+        if not E.local(self.p):
+            return {}
+        alma = self._archivar()
+        alma["mundo_compartido"] = MC.capturar(self.j)
+        return copy.deepcopy(alma)
 
     def cambiar(self, anterior, cuerpo_anterior=None):
         p = self.p
         if not E.local(p) or not isinstance(anterior, dict):
             return False
         p.j.comunidad.alma = copy.deepcopy(anterior)
+        MC.restaurar(p.j, anterior.get("mundo_compartido"))
         if isinstance(cuerpo_anterior, dict):
             vida = p.j.comunidad.alma.get("vidas", {}).get(cuerpo_anterior.get("id"))
             if isinstance(vida, dict):

@@ -87,7 +87,7 @@ def test_noqueo_nativo_y_espiritu_letal_son_compatibles(robot, letal):
         p.tru()["espiritu"] = 100
     p.danar_persona(q, 200)
     assert q.muerto is letal
-    assert (q.ko > 0) is not letal
+    assert (getattr(q, "ko", 0) > 0) is not letal
 
 
 def test_espiritu_no_es_detenido_por_entrada_directa(robot):
@@ -129,3 +129,14 @@ def test_heredero_no_hereda_enfermedad_heridas_ni_muletas_186(robot):
     robot.saltar_dialogos()
     assert p.j.nombre == "Elena" and not p.j.heridas.zonas and not p.j.heridas.sangra
     assert not p.j.salud_vida.enferma and not p.j.salud_vida.muletas
+
+
+def test_observador_no_escala_golpe_al_intentar_atacar_rendido(robot):
+    p = preparar(robot)
+    p.sis.espiritu.desbloquear_1929()
+    assert p.sis.espiritu.entrar()
+    p.j.estrellas, p.j.puntos_busqueda = 3, 50
+    pd = p._pd_empezar(None)
+    p.rendido = True
+    p.atacar()
+    assert pd["letal"] is None and not p.j.stats.get("golpes_letales")

@@ -37,15 +37,20 @@ def local(p):
     return N.local(p)
 
 
+def historia_activa(p):
+    s = getattr(getattr(p, "sis", None), "historica", None)
+    return s is not None and s.activa()
+
+
 def activo(p):
-    return local(p) and (_infancia_activa(p) or bool(p.cfg["vida_realista"]) or espiritu.envejecimiento(p) or p.truco("envejecimiento_instantaneo")
+    return local(p) and (historia_activa(p) or _infancia_activa(p) or bool(p.cfg["vida_realista"]) or espiritu.envejecimiento(p) or p.truco("envejecimiento_instantaneo")
                          or p.cfg["brotes_ficticios"] or p.cfg["brotes_delictivos"]
                          or bool(getattr(p.j, "ciclo_vida", {}).get("brote"))
                          or bool(getattr(p.j, "ciclo_vida", {}).get("seguimiento_enfermedad")))
 
 
 def calendario_activo(p):
-    return bool(p.cfg["vida_realista"]) or _infancia_activa(p) or espiritu.envejecimiento(p)
+    return bool(p.cfg["vida_realista"]) or _infancia_activa(p) or espiritu.envejecimiento(p) or historia_activa(p)
 
 
 def velocidad(p):

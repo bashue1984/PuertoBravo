@@ -12,7 +12,7 @@ cada uno, en j.familia_prota (estado_evolucion.py).
 """
 import random
 
-from . import contenido
+from . import contenido, ciclo_vida, epocas
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -85,7 +85,13 @@ class FamiliaProta(Subsistema):
         if not self.activo():
             return []
         pj = getattr(self.p.j, "personaje", "dani")
-        return [x for x in _DATOS["familia"] if x.get("personaje") == pj]
+        if epocas.actual(self.p) is not None:
+            return []
+        e = ciclo_vida.estado(self.p)
+        padres = [e["familia"].get(k, {}) for k in e["jugador"].get("padres", [])]
+        parentescos = {r.get("parentesco") for r in padres}
+        return [x for x in _DATOS["familia"] if x.get("personaje") == pj
+                and not (x.get("id") in ("madre", "padre") and x["id"] in parentescos)]
 
     def reg(self, x):
         return self.st().gente.setdefault(x["id"], {"carino": 60, "llamada": -1, "visita": -1, "ultimo": self.p.dia})

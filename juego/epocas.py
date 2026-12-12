@@ -345,7 +345,10 @@ def al_cambiar_mapa(p, antes_id):
     despues = actual(p)
     if antes == despues:
         return
-    textos = [cruzar(p, antes, despues), guia_llegada(p, p.mundo)]
+    textos = []
+    if not p.sis.historica.cambiar_epoca(antes, despues, textos):
+        textos.append(cruzar(p, antes, despues))
+    textos.append(guia_llegada(p, p.mundo))
     if getattr(p, "eventos", None) is not None:
         p.eventos.emitir("epoca_cambia", antes=antes, despues=despues, textos=textos)     # el presente en pausa (presente_pausa.py)
     textos = [t for t in textos if t]
@@ -458,6 +461,9 @@ def casa_baul(p):
     no deja tenerlo en casa, vuelve a la notaría: lo que hay dentro está siempre a salvo."""
     if not p.cfg["epoca_baul_casa"] or not contenido.permite(p, "epocas"):
         return None
+    historica = getattr(getattr(p, "sis", None), "historica", None)
+    if historica is not None and actual(p) == 1929:
+        return historica.casa_baul_presente()
     cid = baul(p).get("casa") or ""
     return next((c for c in _casas_presente(p) if c.id == cid), None)
 

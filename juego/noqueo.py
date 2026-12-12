@@ -19,7 +19,7 @@ import random
 from .ajustes import Ajustes, quien_es
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
-from .trucos import AJ as AJ_TRUCOS
+from .trucos_ajustes import AJ as AJ_TRUCOS
 
 AJ = Ajustes("noqueo", {
     # noquear
