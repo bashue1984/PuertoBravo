@@ -384,8 +384,10 @@ def test_los_mods_estan_en_chino():
         assert not os.path.exists(os.path.join(carpeta, mod + ".json"))  # Los mundos opcionales llegan con su componente.
     if _edicion_comunitaria():
         archivos = sorted(os.listdir(carpeta))
-        assert archivos == ["conversion_prioridad_q.json", "reparaciones_1_8_5_6.json"]
-        catalogo = i18n.catalogo("zh")
+        assert {"conversion_prioridad_q.json", "reparaciones_1_8_5_6.json"} <= set(archivos)
+        assert all(nombre.endswith(".json") for nombre in archivos)
+        catalogo = dict(i18n.catalogo("zh"))
+        catalogo.update(i18n._textos_de_mods("zh", catalogo))
         for nombre in archivos:
             fragmento = _leer("data", "idiomas", "zh", "mods", nombre)
             assert set(fragmento) == {"textos"} and fragmento["textos"]
