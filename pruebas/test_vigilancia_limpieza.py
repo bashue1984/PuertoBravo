@@ -60,6 +60,7 @@ def test_bug_en_otro_mapa_sigue_guardado_y_regresa(robot, tmp_path):
 @pytest.mark.parametrize("fin", ["abandono", "fallo", "completada", "paso"])
 def test_bug_de_seguimiento_se_retira_al_terminar_su_objetivo(robot, fin):
     p, ms, o = _mision(robot)
+    paso = ms["paso"]
     p.atacar()
     r = V.existente(p, o)
     ajeno = _persona(p)
@@ -73,7 +74,7 @@ def test_bug_de_seguimiento_se_retira_al_terminar_su_objetivo(robot, fin):
         p._paso_hecho()
     else:
         for _ in range(20000):
-            if p.mision is not ms or ms["paso"] != 0:
+            if p.mision is not ms or ms["paso"] != paso:
                 break
             p.actualizar_mision(.5)
         robot.saltar_dialogos()
