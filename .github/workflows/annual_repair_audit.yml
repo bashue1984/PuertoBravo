@@ -1,0 +1,64 @@
+name: Calendario anual completo y consultas nativas
+on:
+  push:
+    branches: [work/annual-repair-1861-20261212]
+permissions:
+  contents: read
+env:
+  PUERTOBRAVO_IDIOMA: es
+  PUERTOBRAVO_SIN_PAUSA: "1"
+  SDL_VIDEODRIVER: dummy
+  SDL_AUDIODRIVER: dummy
+  PYTHONUTF8: "1"
+  PYTHONUNBUFFERED: "1"
+jobs:
+  consultas:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {lfs: false}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Arquitectura y sintaxis
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Consultas, stock y servicios reales
+        run: python herramientas/probar_rapido.py -n 4 pruebas/test_consulta_comercio.py pruebas/test_comercio_local.py pruebas/test_areas_servicio.py pruebas/test_movilidad_ocio_mayores.py
+      - name: Control roto
+        run: python herramientas/comprobar_consulta_rota.py
+      - name: Perfil comparable tras la reparación
+        run: python -m pytest pruebas/test_perfil_anual_diag.py -q -s
+  anual:
+    needs: consultas
+    runs-on: windows-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        velocidad: ["0.1", "1", "12"]
+    steps:
+      - uses: actions/checkout@v4
+        with: {lfs: false}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - name: 365 días completos y reanudación realista
+        run: python -m pytest "pruebas/test_ciclo_vida.py::test_calendario_real_365_dias_edad_ajustable_y_apagado_sin_recuperacion_retroactiva[${{ matrix.velocidad }}]" -q --durations=1
