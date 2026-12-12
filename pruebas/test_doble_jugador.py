@@ -8,6 +8,7 @@ import pygame
 from juego import causas_combate, ciclo_vida as C, doble_jugador as D
 from juego.menus import Menu
 from juego import doble_recompensa as R, guardado_mundo as G, herencia_personaje as H
+from juego import encuentros as E
 from juego import menus_juego as MJ, necesidades_npc as N, realismo_npc as RN
 from juego import vida, vida_protagonista as VP
 from juego.entidades import Persona
@@ -412,3 +413,94 @@ def test_j_conversacion_nativa_con_ficha_completa_y_memoria_guardada(robot, prop
     robot.tecla(pygame.K_j)
     assert isinstance(nuevo.app.pila[-1], Menu)
     assert nuevo.app.pila[-1].titulo == "Hablas con " + nuevo.j.nombre
+
+def amigo_doble(p, doble):
+    doble.ficha["confianza"] = 40
+    p.responder(doble, "amistad")
+    c = next(c for c in p.j.conocidos if c.get("doble_id") == doble._doble_id)
+    return c
+
+
+def test_amistad_del_doble_usa_uuid_sin_confundir_contacto_homonimo(robot, monkeypatch):
+    p, doble = cambiar(robot, preparar(robot))
+    normal = {"nombre": doble.ficha["nombre"], "oficio": doble.ficha["oficio"], "genero": doble.genero,
+              "edad": doble.ficha["edad"], "caracter": doble.ficha["caracter"], "mapa": p.mundo.id, "dia": p.dia, "ultimo": p.dia - 1}
+    p.j.conocidos.append(normal)
+    c = amigo_doble(p, doble)
+    assert c is not normal and "doble_id" not in normal
+    p.responder(doble, "amistad")
+    assert sum(x.get("doble_id") == doble._doble_id for x in p.j.conocidos) == 1
+    llamadas = []
+    original = p.vs_descubrir
+    def observar(clave, *args, **kw):
+        llamadas.append(clave)
+        return original(clave, *args, **kw)
+    monkeypatch.setattr(p, "vs_descubrir", observar)
+    c["ultimo"] = p.dia - 1
+    actores = list(p.personas)
+    assert "no responde" not in p.llamar_conocido(c)
+    assert llamadas[-1] == "doble:" + doble._doble_id and p.personas == actores
+    matar(p, doble)
+    assert "no responde" in p.llamar_conocido(c)
+    assert "no responde" not in p.llamar_conocido(normal)
+    assert llamadas[-1] == "c:" + normal["nombre"] + "|" + normal["oficio"]
+
+
+@pytest.mark.parametrize("fin", ["muerte", "desactivar", "relevo"])
+def test_contacto_y_cita_del_doble_no_recompensan_despues_de_su_final(robot, fin):
+    p, doble = cambiar(robot, preparar(robot))
+    c = amigo_doble(p, doble)
+    c["ultimo"] = p.dia - 1
+    E.menu_quedar_conocido(p, c)
+    menu = p.app.pila[-1]
+    assert isinstance(menu, Menu)
+    antigua = menu.opciones[0].accion
+    l = next(l for l in p.lugares.values() if l.mapa == p.mundo.id and l.tipo == "bar")
+    E.quedar(p, "c:doble:" + c["doble_id"], c["nombre"], l, E.ahora(p) + 10, doble_id=c["doble_id"])
+    pendiente = copy.deepcopy(E.quedadas(p)[-1])
+    assert pendiente["doble_id"] == c["doble_id"]
+    if fin == "muerte":
+        matar(p, doble)
+    elif fin == "desactivar":
+        p.truco_alternar(D.TRUCO)
+    else:
+        h = _hijo_adulto(p, "Continuación", "h")
+        p.vs_relevar("h:" + str(h["id"]), {}, p.j.nombre)
+    antes = p.dia, p.reloj, p.j.dinero, p.j.animo, copy.deepcopy(p.mv()), c["ultimo"]
+    cita_antes = copy.deepcopy(E.quedadas(p))
+    antigua()
+    assert E.quedadas(p) == cita_antes
+    assert "no responde" in p.llamar_conocido(c)
+    E._con_conocido(p, pendiente, l)
+    E.quedar(p, pendiente["con"], c["nombre"], l, E.ahora(p) + 10, doble_id=c["doble_id"])
+    assert (p.dia, p.reloj, p.j.dinero, p.j.animo, p.mv(), c["ultimo"]) == antes
+    p._t_quedadas = 0
+    E.actualizar(p, 1)
+    assert all(q.get("doble_id") != c["doble_id"] for q in E.quedadas(p))
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    robot.frames(2)
+    nuevo = robot.p
+    antes = nuevo.dia, nuevo.reloj, nuevo.j.animo, copy.deepcopy(nuevo.mv())
+    assert "no responde" in nuevo.llamar_conocido(c)
+    E._con_conocido(nuevo, pendiente, l)
+    assert (nuevo.dia, nuevo.reloj, nuevo.j.animo, nuevo.mv()) == antes
+
+
+def test_cita_viva_del_doble_conserva_beneficios_nativos_sin_otro_actor(robot):
+    p, doble = cambiar(robot, preparar(robot))
+    c = amigo_doble(p, doble)
+    E.menu_quedar_conocido(p, c)
+    menu = p.app.pila[-1]
+    assert isinstance(menu, Menu)
+    robot.tecla(pygame.K_RETURN)
+    q = E.quedadas(p)[-1]
+    assert q["doble_id"] == c["doble_id"]
+    p.j.dinero = 10000
+    p.j.animo = 20
+    antes = p.dia * 1440 + p.reloj
+    identificador = doble._doble_id
+    E._con_conocido(p, q, p.lug(q["lugar"]))
+    assert p.dia * 1440 + p.reloj == pytest.approx(antes + 60)
+    assert c["amistad"] == E.AJ.entero("conocido_amistad") and c["ultimo"] == p.dia
+    assert p.j.animo > 20 and p.j.dinero == 10000 - E.AJ.entero("conocido_precio")
+    assert sum(getattr(x, "_doble_id", None) == identificador for x in p.personas) == 1

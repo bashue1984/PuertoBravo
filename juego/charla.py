@@ -250,11 +250,13 @@ class Charla:
             if epocas.en_otra(self):                             # en otra época no hay número que apuntar en tu móvil de hoy (1.8.4)
                 self._trato(f, 4)
                 return tr('{nombre}: Cuando quieras, ya sabes dónde encontrarme: por aquí, en el barrio.').format(nombre=(nombre))
-            if any(k["nombre"] == nombre and k["oficio"] == f["oficio"] for k in j.conocidos):
+            if any(self.sis.doble_jugador.mismo_contacto(q, k) for k in j.conocidos):
                 return tr('{nombre}: Si ya tienes mi número. Llámame cuando quieras.').format(nombre=(nombre))
             if f["confianza"] < 30:
                 return tr('{nombre}: Bueno, ya nos iremos viendo. Aún no te conozco tanto.').format(nombre=(nombre))
-            j.conocidos.append({"nombre": nombre, "genero": f["genero"], "edad": f["edad"], "oficio": f["oficio"], "caracter": f["caracter"], "mapa": self.mundo.id, "dia": self.dia, "ultimo": 0})
+            nuevo = {"nombre": nombre, "genero": f["genero"], "edad": f["edad"], "oficio": f["oficio"], "caracter": f["caracter"], "mapa": self.mundo.id, "dia": self.dia, "ultimo": 0}
+            self.sis.doble_jugador.marcar_contacto(q, nuevo)
+            j.conocidos.append(nuevo)
             familia_origen.recortar(j.conocidos)
             self.son("pareja", cat="interfaz", vol=0.5)
             self.cambiar_animo(4)
@@ -315,13 +317,16 @@ class Charla:
 
     def llamar_conocido(self, k):
         """Un conocido te cuenta algo útil, una vez al día."""
+        if k.get("doble_id") and not self.sis.doble_jugador.contacto_vivo(k):
+            return self.sis.doble_jugador.no_responde(k)
         if k.get("familia_id"):
             return familia_origen.llamar(self, k)
         if k.get("ultimo") == self.dia:
             return tr('{nombre} ya te ha contado hoy todo lo que sabía.').format(nombre=(k['nombre']))
         k["ultimo"] = self.dia
         self.cambiar_animo(2)
-        gusto = self.vs_descubrir("c:" + k["nombre"] + "|" + str(k.get("oficio", "")), k["nombre"], genero=k.get("genero", "h"))      # sus gustos (vida_sigue.py)
+        clave = "doble:" + k["doble_id"] if k.get("doble_id") else "c:" + k["nombre"] + "|" + str(k.get("oficio", ""))
+        gusto = self.vs_descubrir(clave, k["nombre"], genero=k.get("genero", "h"))      # sus gustos (vida_sigue.py)
         return f"{k['nombre']}: {self.rumor()}" + (" " + gusto if gusto else "")
 
     # ------------------------------------------------------------------ modo IA
