@@ -1402,6 +1402,14 @@
       "ayuda": "Las nuevas granadas de interferencias del jugador dejan inactiva la electrónica de los vehículos alcanzados hasta que ese vehículo desaparece definitivamente. Conserva su estado al guardar y recuperar un vehículo real. No daña el motor ni la salud. Apagarlo no repara interferencias permanentes ya aplicadas. Apagado de serie y solo local."
     },
     {
+      "id": "estres_seguro",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Estrés sin efectos perjudiciales",
+      "ayuda": "Conserva el nivel de estrés, pero evita sus crisis, temblores, insomnio y penalizaciones de ánimo, puntería y trato. Solo elimina secuelas del sistema de estrés; no cura heridas, enfermedades ni efectos de sustancias y no impide otras muertes. Apagado de serie y solo sin conexión."
+    },
+    {
       "id": "inmortal",
       "categoria": "salud",
       "tipo": "interruptor",

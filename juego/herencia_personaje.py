@@ -14,7 +14,7 @@ AYUDA_PREFERENCIAS = tr("Guarda el nombre, apellido, trato, voz, cuatro habilida
 # Bienes y obligaciones vinculadas. No son la identidad, la pareja, el empleo,
 # los antecedentes ni la pensión personal del fallecido.
 PATRIMONIO = ("dinero", "banco", "acciones", "coste_acciones", "bolsa", "cortos", "propiedades", "garajes", "barcos", "hangares",
-              "alquiladas", "almacen", "muebles", "encima", "despensa", "cajas", "locales", "empresa", "creditos",
+              "alquiladas", "almacen", "muebles", "despensa", "cajas", "locales", "empresa", "creditos",
               "seguro_desde", "seguro_pend", "cobro_negocios", "rehabilitaciones",
               "armas", "arma", "objetos", "mochila", "mochila_grande", "vestuario")
 PERSONALES = ("personaje", "nombre", "apellido", "genero", "voz", "nombre_dicho", "hab", "salud_max", "animo", "reputacion", "ciudadania")
@@ -177,8 +177,8 @@ def _nueva(p, d, pj, heredero=None):
             _vehiculos(nuevo, d)
             _aplicar_familia(nuevo, heredero)
             nuevo.j.comercio_local.de_dict(viejo)
-            nuevo.j.trapero.de_dict(viejo)
-            nuevo.sis.reparto_leche.heredar(viejo, dias=nuevo.dia - int(d.get("dia", nuevo.dia)))
+    nuevo.j.trapero.de_dict(viejo)
+    nuevo.sis.reparto_leche.heredar(viejo, dias=nuevo.dia - int(d.get("dia", nuevo.dia)))
             _desplazar_fechas(nuevo.j, nuevo.dia - int(d.get("dia", nuevo.dia)))
             from . import familia_cuidados
             familia_cuidados.cargar(nuevo)
@@ -243,7 +243,7 @@ def _desplazar_fechas(j, dias):
         j.seguro_desde += dias
     for d in j.seguro_pend:
         mover(d, ("dia",))
-    for productos in [j.encima, *j.despensa.values()]:
+    for productos in j.despensa.values():
         for d in productos:
             if d.get("cad"):
                 mover(d, ("cad",))
@@ -259,7 +259,7 @@ def _error(p):
             return
         app.cerrar(menu)
         p._herencia_iniciada = False
-        muerte_natural(p)
+        muerte_natural(p, automatico=getattr(p, "_herencia_automatica", False))
 
     menu = Menu(app, tr("La continuación está pendiente"), [
         Opcion(tr("Reintentar"), reintentar, ayuda=tr("Vuelve a guardar la vida anterior y a preparar su continuación. No añade de nuevo el patrimonio.")),
@@ -268,13 +268,14 @@ def _error(p):
     app.abrir(menu)
 
 
-def muerte_natural(p):
+def muerte_natural(p, *, automatico=False):
     """True consume la transición; el llamador no debe seguir con morir/hospital."""
     if not _vigente(p):
         return False
     if getattr(p, "_herencia_iniciada", False):
         return True
     p._herencia_iniciada = True
+    p._herencia_automatica = automatico
     from . import combate_interiores
     combate_interiores.antes_transicion(p)
     p.silenciar()
@@ -285,7 +286,10 @@ def muerte_natural(p):
     except (OSError, ValueError, TypeError):
         _error(p)
         return True
-    if hijos:
+    if hijos and automatico:
+        elegido = min(hijos, key=lambda h: (h["edad"] < 18, -h["edad"], str(h["id"])))
+        _continuar_hijo(p, d, hijos, elegido["id"])
+    elif hijos:
         _elegir_heredero(p, d, hijos)
     else:
         pj = _preferido(p.app)
@@ -308,27 +312,30 @@ def _configurar(p, d):
     app.abrir(menu)
 
 
-def _elegir_heredero(p, d, hijos):
+def _continuar_hijo(p, d, hijos, ident):
     from . import ciclo_vida
     app = p.app
-    def elegir(ident):
-        if not _vigente(p):
-            return
-        try:
-            h = ciclo_vida.preparar_heredero(p, ident)
-            if not isinstance(h, dict) or not isinstance(h.get("personaje"), dict):
-                raise ValueError("no validated heir")
-            elegido = h["personaje"]
-            pj = vida.personaje_propio(elegido["nombre"], elegido.get("apellido", ""), elegido.get("genero", "h"),
-                                      {k: elegido.get(k, 0) for k in vida.HAB_NOMBRE}, elegido.get("ventaja", "ninguna"),
-                                      elegido.get("voz", "dani"), elegido.get("dicho", ""))
-            if any(x["id"] == ident and x["edad"] < 18 for x in hijos):
-                app.decir(tr("La tutela y los años hasta cumplir dieciocho transcurren sin jugar. Continúas con tu descendiente ya adulto."), True)
-            _nueva(p, d, pj, h)
-        except (OSError, ValueError, TypeError, KeyError):
-            _error(p)
+    if not _vigente(p):
+        return
+    try:
+        h = ciclo_vida.preparar_heredero(p, ident)
+        if not isinstance(h, dict) or not isinstance(h.get("personaje"), dict):
+            raise ValueError("no validated heir")
+        elegido = h["personaje"]
+        pj = vida.personaje_propio(elegido["nombre"], elegido.get("apellido", ""), elegido.get("genero", "h"),
+                                  {k: elegido.get(k, 0) for k in vida.HAB_NOMBRE}, elegido.get("ventaja", "ninguna"),
+                                  elegido.get("voz", "dani"), elegido.get("dicho", ""))
+        if any(x["id"] == ident and x["edad"] < 18 for x in hijos):
+            app.decir(tr("La tutela y los años hasta cumplir dieciocho transcurren sin jugar. Continúas con tu descendiente ya adulto."), True)
+        _nueva(p, d, pj, h)
+    except (OSError, ValueError, TypeError, KeyError):
+        _error(p)
+
+
+def _elegir_heredero(p, d, hijos):
+    app = p.app
     ops = [Opcion(tr("Continuar con {nombre}; {edad} años").format(nombre=" ".join((h["nombre"], h.get("apellido", ""))).strip(), edad=int(h["edad"])),
-                  lambda ident=h["id"]: elegir(ident),
+                  lambda ident=h["id"]: _continuar_hijo(p, d, hijos, ident),
                   ayuda=tr("Continúas con este hijo real como adulto y heredas los bienes y sus deudas. Si aún es menor, la tutela y el tiempo hasta los dieciocho años pasan sin jugar. No hereda pareja, antecedentes, empleo ni pensión personal."))
            for h in hijos]
     ops.append(Opcion(tr("Volver al menú principal"), app.volver_al_menu, ayuda=tr("La vida anterior ya está archivada. Tus ranuras no cambian.")))
