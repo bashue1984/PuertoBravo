@@ -1,0 +1,27 @@
+name: Published upstream merge audit
+on:
+  push:
+    branches: [work/backlog-audit-20261212]
+permissions:
+  contents: write
+concurrency:
+  group: upstream186-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: false
+      - name: Inspect pinned histories and stage isolated review branch
+        run: python3 herramientas/auditar_upstream186.py
+      - name: Retain complete audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream186-merge-audit
+          path: upstream186-audit.json
+          retention-days: 7
