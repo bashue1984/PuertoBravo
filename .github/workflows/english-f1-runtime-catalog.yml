@@ -32,9 +32,28 @@ jobs:
       - name: Check syntax and architecture
         shell: pwsh
         run: |
-          python -m ruff check --select E9,F63,F7,F82 pruebas/en_ayuda_opciones.py pruebas/test_ayuda_f1_ingles.py
+          python -m ruff check --select E9,F63,F7,F82 juego/mando.py pruebas/en_ayuda_opciones.py pruebas/test_ayuda_f1_ingles.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
           exit $LASTEXITCODE
       - name: Read native F1 from committed catalog plus runtime fragments, without regeneration
         run: python -m pytest pruebas/test_ayuda_f1_ingles.py -q -s
+      - name: Diagnose multilingual probe startup
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          import runpy
+          import subprocess
+          import sys
+          sys.path.insert(0, str(Path.cwd()))
+          probe = runpy.run_path("pruebas/test_184_mando_idiomas.py")
+          env = dict(os.environ, PUERTOBRAVO_IDIOMA="es", PYTHONIOENCODING="utf-8", PYGAME_HIDE_SUPPORT_PROMPT="1")
+          result = subprocess.run([sys.executable, "-c", probe["_HIJO"], "es"], input=json.dumps({"ejemplos": [], "claves": []}), capture_output=True, text=True, encoding="utf-8", env=env, timeout=120)
+          print("PROBE_STDOUT", result.stdout)
+          print("PROBE_STDERR", result.stderr)
+          print("PROBE_RETURN", result.returncode)
+          raise SystemExit(result.returncode)
+      - name: Controller help and language conversions
+        run: python -m pytest pruebas/test_171_mando.py pruebas/test_184_mando_idiomas.py -q -k "vigilante or ayuda_del_juego or test_cada_idioma_tiene_sus_datos or test_ejemplos_fijos or test_cobertura_y_falsos_positivos or test_la_cobertura_comunitaria_parcial_es_explicita"
