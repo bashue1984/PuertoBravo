@@ -191,3 +191,51 @@ def reloj_aislado(monkeypatch, *, realista=False, velocidad=1., inmortal=False):
     monkeypatch.setattr(familia_cuidados, "avanzar", lambda *a, **kw: None)
     return p, s, activos, npc, liberaciones
 
+
+
+def test_guardar_durante_avance_pausa_sin_repetir_medianoche(robot):
+    p, escena = entrar(robot)
+    PP.datos(p)["prision_rapida"] = True
+    antes = p.dia, C.edad(p)
+    assert PP.paso_rapido(p)
+    assert p.dia == antes[0] + 1
+    assert C.edad(p) == pytest.approx(antes[1] + 1 / C.ANIO)
+    guardado = copy.deepcopy(p.a_dict())
+    dia, reloj, edad, salida = p.dia, p.reloj, C.edad(p), p.jus_salida_dia()
+    p.app.empezar_partida(guardado)
+    q = p.app.partida
+    assert isinstance(q.app.pila[-1], PP.Escena)
+    assert (q.dia, q.reloj, C.edad(q), q.jus_salida_dia()) == (dia, reloj, edad, salida)
+    assert not PP.datos(q)["prision_rapida"] and not PP.paso_rapido(q)
+
+
+def test_presos_guardan_identidad_posicion_y_no_resucitan_cuerpo_muerto(robot):
+    p, escena = entrar(robot)
+    q = escena.gente[0]
+    ident = q.prision_id
+    escena.posiciones[q] = (46., 48.)
+    q.salud = 17.
+    escena.restaurar()
+    guardado = copy.deepcopy(p.a_dict())
+    p.app.empezar_partida(guardado)
+    nuevo = p.app.partida
+    sala = nuevo.app.pila[-1]
+    mismo = next(q for q in sala.gente if q.prision_id == ident)
+    assert mismo.salud == 17 and sala.posiciones[mismo] == (46., 48.)
+    r = PP.registro(nuevo, mismo.ficha)
+    r["cuerpo"]["muerto"] = True
+    sala.restaurar()
+    assert mismo.muerto and mismo.salud == 0
+    assert ident not in {f["id"] for f in nuevo.jus_presos_modulo()}
+    assert ident not in {f["id"] for f in PP.MJ.presentes(nuevo)}
+
+
+def test_marmota_permite_juicio_y_entrada_sin_saltar_fecha(robot, monkeypatch):
+    p = preparar(robot)
+    anterior = p.truco
+    monkeypatch.setattr(p, "truco", lambda k: k == "dia_marmota" or anterior(k))
+    antes = p.dia, p.reloj, C.edad(p)
+    assert p.sis.infancia.terminar()
+    elegir(p.app, "Declararte inocente")
+    elegir(p.app, "Entrar en prisión")
+    assert p.jus_preso() and (p.dia, p.reloj, C.edad(p)) == antes

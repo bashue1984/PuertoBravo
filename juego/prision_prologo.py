@@ -173,7 +173,7 @@ def registro(p, ficha):
     registros = C.estado(p)["sociales"]
     if clave not in registros:
         registros[clave] = dict(id=clave, nombre=ficha["nombre"], genero=ficha["genero"],
-                               cuerpo=C.nuevo_cuerpo(p, edad=30, ident=clave), muerto=False)
+                               cuerpo=C.nuevo_cuerpo(p, edad=float(reglas(p).get("edad_presos", 30)), ident=clave), muerto=False)
     return registros[clave]
 
 
@@ -231,19 +231,31 @@ class Escena(CI.Escena):
                 q.salud = 0
             self.gente.append(q)
             self.posiciones[q] = (44. + (i % 5) * 3, 52. + ((i // 5) % 3) * 3)
+            pos = anterior.get("xy")
+            if isinstance(pos, (list, tuple)) and len(pos) == 2:
+                try:
+                    if all(math.isfinite(float(v)) for v in pos):
+                        self.posiciones[q] = self.mundo.punto_libre(*map(float, pos))
+                except (ValueError, TypeError):
+                    pass
 
     def a_dict(self):
         d = super().a_dict()
-        d.update(xy=list(self.xy), presos={q.prision_id: {
-            k: getattr(q, k) for k in ("salud", "muerto", "hambre", "sed", "sueno", "suciedad", "hostil")}
-            for q in self.gente})
+        presos = {}
+        for q in self.gente:
+            fila = {k: getattr(q, k) for k in ("salud", "muerto", "hambre", "sed", "sueno", "suciedad", "hostil")}
+            fila["xy"] = list(self.posiciones[q])
+            presos[q.prision_id] = fila
+        d.update(xy=list(self.xy), presos=presos)
         return d
 
     def restaurar(self):
         super().restaurar()
         for q in self.gente:
+            r = registro(self.p, q.ficha)
+            if r.get("muerto") or r["cuerpo"].get("muerto"):
+                q.muerto, q.salud = True, 0.
             if q.muerto:
-                r = registro(self.p, q.ficha)
                 r["muerto"] = r["cuerpo"]["muerto"] = True
         datos(self.p)["recinto_prision"] = self.a_dict()
 
@@ -293,11 +305,19 @@ class Escena(CI.Escena):
             datos(self.p)["prision_rapida"] = False
             return self.menu_estado(self.p)
         if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            with self.contexto():
+                cerca = [o for o in self.p.objetos if o.dist(*self.p.pos()) < 3]
+                if cerca:
+                    self.p.recoger(min(cerca, key=lambda o: o.dist(*self.p.pos())))
+                    return
             return self.interactuar()
         if ev.key == pygame.K_j:
             objetivo = self.objetivo
+            if objetivo not in self.gente or objetivo.muerto:
+                cerca = [q for q in self.gente if not q.muerto and math.dist(self.xy, self.posiciones[q]) <= 3]
+                objetivo = min(cerca, key=lambda q: math.dist(self.xy, self.posiciones[q]), default=None)
             ficha = getattr(objetivo, "ficha", None)
-            if objetivo in self.gente and not objetivo.muerto and ficha:
+            if ficha:
                 return self.guardado(lambda: MJ.hablar_preso(self.p, ficha))
         super().tecla(ev)
 

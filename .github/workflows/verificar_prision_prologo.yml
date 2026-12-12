@@ -35,3 +35,37 @@ jobs:
           exit $LASTEXITCODE
       - name: Native prison controls and complete sentence chronology
         run: python herramientas/probar_rapido.py pruebas/test_prision_prologo.py pruebas/test_infancia_estado.py pruebas/test_infancia_integracion.py pruebas/test_inmortalidad_infancia.py -n 4
+      - name: Confirm clock guards reject premature time and overshoot
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          cases = [
+              ("juego/ciclo_vida.py", "from .estado_infancia import en_curso as _infancia_activa",
+               "from .estado_infancia import activa as _infancia_activa", "test_tres_anos_completos_reloj_nativo_una_vez_sin_sobrepasar"),
+              ("juego/prision_prologo.py", "minutos = min(falta, max(0., 1440 - p.reloj), 1440.)",
+               "minutos = min(falta + 1440, max(0., 1440 - p.reloj), 1440.)", "test_tres_anos_completos_reloj_nativo_una_vez_sin_sobrepasar"),
+          ]
+          for name, old, broken, test in cases:
+              path = Path(name)
+              saved = path.read_text(encoding="utf-8")
+              assert saved.count(old) == 1
+              try:
+                  path.write_text(saved.replace(old, broken), encoding="utf-8")
+                  result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_prision_prologo.py", "-q", "-k", test],
+                      text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                  print(result.stdout)
+                  assert result.returncode == 1 and "AssertionError" in result.stdout and "failed" in result.stdout
+              finally:
+                  path.write_text(saved, encoding="utf-8")
+          print("Both missing aging and sentence overshoot were detected.")
+      - name: Inventory existing stress callers for the next scoped repair
+        shell: python
+        run: |
+          from pathlib import Path
+          for path in sorted(Path("juego").glob("*.py")):
+              lines = path.read_text(encoding="utf-8-sig").splitlines()
+              for n, line in enumerate(lines, 1):
+                  if "mv_estres(" in line:
+                      print(f"{path}:{n}: {line.strip()}")

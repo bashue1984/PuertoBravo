@@ -5,7 +5,8 @@
       "dias": 1095,
       "juicio": "Al terminar la escuela te acusan de un robo que no cometiste. El tribunal ha decidido el resultado antes de escucharte. ¿Qué declaras?",
       "veredicto": "El tribunal ignora tu declaración y te declara culpable. La condena es de tres años de calendario. Entras con tu edad actual; jugarás la vida en prisión y podrás elegir expresamente cumplir el tiempo más deprisa.",
-      "ayuda": "Prisión de Monteferro. Las flechas te mueven dentro de los muros. Tabulador o C anuncia la zona más cercana y tu posición. Acércate y pulsa Intro para usar sus servicios. Q elige a un preso; J conversa con él. I abre el inventario y M el móvil. Escape abre tu condena, guardado y opciones. El tiempo solo pasa al jugar o al elegir una actividad; cumplirlo más deprisa es opcional."
+      "ayuda": "Prisión de Monteferro. Las flechas te mueven dentro de los muros. Tabulador o C anuncia la zona más cercana y tu posición. Acércate y pulsa Intro para usar sus servicios o recoger objetos cercanos. Q apunta según tus categorías; Mayúsculas Q incluye civiles. J habla con el preso seleccionado o cercano. I abre el inventario y M el móvil. Escape abre tu condena, guardado y opciones. El tiempo solo pasa al jugar o al elegir una actividad; cumplirlo más deprisa es opcional.",
+      "edad_presos": 30
     },
     {
       "id": "celda",

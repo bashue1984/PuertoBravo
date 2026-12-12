@@ -364,24 +364,7 @@ class Infancia(Subsistema):
         return resultado
 
     def _finalizar_condena(self, avance):
-        if (not self.activa() or not self._vigente() or self._muerto()
-                or self.datos.get("fase") != "transicion" or avance.get("restante", 1) > 0):
-            return False
-        p = self.p
-        bar = p.lugares.get("bar_gaviota")
-        if bar is None:
-            avance["pausado"] = True
-            return False
-        F.terminar(self)
-        self.datos.update(fase="adulta", historia_iniciada=True, dia_salida=p.dia,
-                          dias_condena=p.dia - int(_numero(avance.get("dia_inicio"), p.dia)))
-        self.datos.pop("avance", None)
-        self._sincronizar()
-        self._situar(bar, -25)
-        p.intro_pendiente = True
-        if self._quitar_menus():
-            p.al_entrar()
-        return True
+        return prision_prologo.finalizar(self)
 
     def terminar(self):
         """Entrar en la historia adulta ya no consume tres años automáticamente."""
