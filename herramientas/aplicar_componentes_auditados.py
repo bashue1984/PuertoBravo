@@ -23,6 +23,10 @@ def main():
     base = PRE / "componentes_base_comunidad.json"
     assert hashlib.sha256(base.read_bytes()).hexdigest() == "114a0cc31e30f60250be5c01bc07821cebf7c9277dfb7597645c1e09ab33e2fc"
     manifest = json.loads((PRE / "extras-publicados.json").read_bytes())
+    informe = json.loads((AUD / "informe.json").read_bytes())
+    manifest["versiones_autor"] = {c["id"]: c["version"] for c in informe["componentes"]
+                                  if c["tipo"] not in ("musica", "radio")}
+    assert len(manifest["versiones_autor"]) == 29
     cambios = []
     for cid, comp in manifest["componentes"].items():
         for rel, fila in comp["archivos"].items():
@@ -51,7 +55,7 @@ def main():
     a, d = antes["textos"], despues["textos"]
     assert set(a) == set(d)
     delta = {k: d[k] for k in a if a[k] != d[k]}
-    assert len(delta) == 447
+    assert len(delta) <= 447  # la aplicación se puede repetir sobre su propio resultado
     correcciones = RAIZ / "traduccion/zh/correcciones.json"
     previas = json.loads(correcciones.read_bytes())
     conflictos = {k: previas[k] for k, v in delta.items() if k in previas and previas[k] not in (a[k], v)}
@@ -67,6 +71,14 @@ def main():
     guardar(PRE / "archivos_aplicados.json", cambios)
     print("CAMBIOS_APLICADOS", json.dumps(cambios), flush=True)
     print("VERSIONES_INCLUIDAS", {cid: c["version"] for cid, c in manifest["componentes"].items()}, flush=True)
+    cantidades = {}
+    for cid, comp in manifest["componentes"].items():
+        total = 0
+        for rel, fila in comp["archivos"].items():
+            f = RAIZ / fila["fuente"]
+            total += len(cifrado.cifrar(cifrado.leer_json(str(f)))) if rel.startswith("data/sonidos/") and rel.endswith(".json") else f.stat().st_size
+        cantidades[cid] = total
+    print("ASSETS_BYTES_COMPILADOS", json.dumps({"componentes": cantidades, "total": sum(cantidades.values())}), flush=True)
 
 
 if __name__ == "__main__":

@@ -178,3 +178,27 @@ def test_exportacion_nativa_usa_mundo_hidratado_y_no_toca_fuentes(tmp_path, monk
     segundo = EM.exportar(runtime)
     assert segundo["huella"] != resultado["huella"]
     assert "marisma_negra" in json.loads(uno.read_bytes())["mapas"]
+
+
+def test_cambios_comunitarios_no_ocultan_la_siguiente_version_del_autor(tmp_path, monkeypatch):
+    raiz, destino, m, rel = mini(tmp_path)
+    I.incluir(destino, raiz, m)
+    catalogo = destino / "data/idiomas/en/textos.json"
+    catalogo.parent.mkdir(parents=True)
+    propio = b'{"textos":{"autor":"author","comunidad":"our added text"}}'
+    catalogo.write_bytes(propio)
+    recibo = destino / "data" / C.ARCHIVO_SERIE
+    datos = {"de_serie": {"idioma-en": 18, "musica-comunidad": 42, "solo-comunidad": 9},
+             "archivos": {"idioma-en": ["data/idiomas/en/textos.json"]}}
+    recibo.write_text(json.dumps(datos), encoding="utf-8")
+    m["versiones_autor"] = {"idioma-en": 17, "idioma-pl": 11, "sonidos-genny": 9}
+    I.registrar(destino, raiz, m)
+    monkeypatch.setattr(rutas, "DATA", str(destino / "data"))
+    monkeypatch.setattr(rutas, "base", lambda: str(destino))
+    instalados = C.instalados()
+    assert instalados["idioma-en"] == 17
+    assert instalados["musica-comunidad"] == 42 and instalados["solo-comunidad"] == 9
+    assert "idioma-pl" not in instalados
+    nuevo = SimpleNamespace(id="idioma-en", tipo="idioma", nombre="English", version=18, requiere="1.8.6")
+    assert C.novedades({nuevo.id: nuevo}) == [(nuevo, 17)]
+    assert catalogo.read_bytes() == propio

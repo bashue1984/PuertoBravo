@@ -57,6 +57,22 @@ jobs:
           python -c "import pytest; from herramientas import incluir_componentes_comunidad as I; I.en_compilacion=lambda rel:rel; raise SystemExit(pytest.main(['pruebas/test_componentes_incluidos_comunidad.py::test_assets_reales_puente_packs_y_componentes_nativos','-q']))"
           if ($LASTEXITCODE -ne 1) { throw 'Broken bridge control did not produce native assertion failure' }
           exit 0
+      - name: Deliberately restore the invented author version
+        shell: pwsh
+        run: |
+          @'
+          import pytest
+          from herramientas import incluir_componentes_comunidad as I
+          original = I.registrar
+          def roto(destino, raiz=I.RAIZ, manifiesto=None):
+              manifiesto = I.leer(raiz) if manifiesto is None else manifiesto
+              manifiesto.pop("versiones_autor", None)
+              return original(destino, raiz, manifiesto)
+          I.registrar = roto
+          raise SystemExit(pytest.main(["pruebas/test_componentes_incluidos_comunidad.py::test_cambios_comunitarios_no_ocultan_la_siguiente_version_del_autor", "-q"]))
+          '@ | python -
+          if ($LASTEXITCODE -ne 1) { throw 'Broken version control did not produce native assertion failure' }
+          exit 0
       - name: Stage reviewed generated files on this branch only
         shell: pwsh
         run: |

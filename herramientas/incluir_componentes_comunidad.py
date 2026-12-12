@@ -97,6 +97,17 @@ def registrar(destino, raiz=RAIZ, manifiesto=None):
         raise ValueError("La compilación no contiene todos los assets incluidos")
     ruta = Path(destino) / "data" / C.ARCHIVO_SERIE
     datos = json.loads(ruta.read_bytes())
+    publicados = manifiesto.get("versiones_autor", {})
+    canonicos = {cid.replace("-", "_"): cid for cid in publicados}
+    for cid in list(datos["de_serie"]):
+        canonico = canonicos.get(cid.replace("-", "_"))
+        if canonico is None:
+            continue
+        datos["de_serie"][canonico] = publicados[canonico]
+        if cid != canonico:
+            datos["de_serie"].pop(cid)
+            if cid in datos.get("archivos", {}):
+                datos["archivos"][canonico] = datos["archivos"].pop(cid)
     for cid, comp in manifiesto["componentes"].items():
         # El publicador nativo deriva el ID de la carpeta; el canal publicado usa
         # guiones en Modelado físico. Solo queda el ID canónico del manifiesto.
