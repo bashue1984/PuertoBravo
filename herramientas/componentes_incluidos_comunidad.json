@@ -13743,5 +13743,36 @@
     }
    }
   }
+ },
+ "versiones_autor": {
+  "idioma-en": 17,
+  "idioma-pl": 11,
+  "idioma-pt": 17,
+  "idioma-ru": 17,
+  "idioma-vi": 18,
+  "idioma-zh": 6,
+  "voces-en": 7,
+  "voces-es": 7,
+  "voces-pl": 3,
+  "docs-es": 15,
+  "sonidos-alternativo": 13,
+  "sonidos-envolvente": 13,
+  "sonidos-realista": 13,
+  "sonidos-retro": 13,
+  "mod-bahia_del_ocaso": 13,
+  "mod-costa_dorada": 13,
+  "mod-el_diablo": 6,
+  "mod-isla_de_los_vientos": 13,
+  "mod-motor_y_asfalto": 13,
+  "mod-new_calder": 4,
+  "mod-noches_de_neon": 13,
+  "mod-oficios_y_recados": 13,
+  "mod-penas_altas": 13,
+  "mod-rocaviva": 5,
+  "mod-valdeolmos": 13,
+  "mod-marisma_negra": 10,
+  "sonidos-alquimia": 1,
+  "sonidos-genny": 9,
+  "sonidos-modelado-fisico": 4
  }
 }
