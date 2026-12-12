@@ -4,6 +4,7 @@ on:
     branches: [work/author-components-186-20261212]
 permissions:
   contents: read
+  actions: read
 jobs:
   audit:
     runs-on: windows-latest
@@ -32,13 +33,13 @@ jobs:
       - name: Architecture before audit
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
       - name: Syntax and undefined names
-        run: python -m ruff check --select E9,F63,F7,F82 herramientas/auditar_componentes_autor.py
-      - name: Audit exact signed published components
-        run: python herramientas/auditar_componentes_autor.py
-      - name: Preserve audit and unapplied proposals
-        if: always()
-        uses: actions/upload-artifact@v4
+        run: python -m ruff check --select E9,F63,F7,F82 herramientas/auditar_componentes_autor.py herramientas/revisar_auditoria_componentes.py
+      - name: Read verified audit artifact
+        uses: actions/download-artifact@v4
         with:
           name: author-components-186-audit
+          run-id: 49021723756
+          github-token: ${{ github.token }}
           path: ${{ runner.temp }}/auditoria-componentes-186
-          retention-days: 7
+      - name: Review baseline and proposals
+        run: python herramientas/revisar_auditoria_componentes.py
