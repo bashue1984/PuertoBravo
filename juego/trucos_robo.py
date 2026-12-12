@@ -5,7 +5,7 @@ import random
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr
 from .trucos import AJ
-from . import mochila
+from . import mochila, espiritu_estado as espiritu
 from . import defensa_propia
 from . import trucos_contacto
 
@@ -17,7 +17,7 @@ def local(p):
 
 
 def activo(p, ident):
-    return local(p) and p.truco(ident)
+    return local(p) and not espiritu.observador(p) and p.truco(ident)
 
 
 def agente_detencion(p):
@@ -96,6 +96,8 @@ def _bolsillo(p, q):
 
 def _tomar(p, q, manual=False):
     """Se vacía y marca antes de cualquier callback que pueda volver a dañarlo."""
+    if espiritu.observador(p):
+        return False
     if tomado(q):
         return False
     bolsillo = _bolsillo(p, q)

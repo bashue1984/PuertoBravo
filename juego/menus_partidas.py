@@ -233,12 +233,8 @@ def cargar(app, ranura, anterior=False):
 
 
 def autoguardar(p):
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-=======
     if p.sis.suenos_noche.sonando():
-        return                                                   # soñando no se guarda solo: lo de verdad ya se guardó al dormir
-    from . import guardar_escaso
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+        return
     if not guardar_escaso.permitido(p)[0]:                   # con el modo exigente, solo se guarda durmiendo (1.8.3)
         return
     if escribir_ranura(p, ranura_para(p, "auto")):

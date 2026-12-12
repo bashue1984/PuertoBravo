@@ -171,3 +171,32 @@ def test_cantidad_nativa_se_ejecuta_y_su_callback_se_bloquea_al_volverse_espirit
     pendiente("500")
     menu.opciones[0].varios(500)
     assert p.j.dinero == antes + 3
+
+
+@pytest.mark.parametrize("poderes", [False, True])
+def test_la_voluntad_del_cuerpo_no_controla_al_espiritu(robot, poderes):
+    p = _partida(robot)
+    p.mision = p.trabajo = None
+    p.app.pila[:] = [p]
+    p.cfg["adultos"], p.cfg["drogas_voluntad"] = True, "suave"
+    sustancia = next(s for s in p.dato_adulto("sustancias") if s.get("voluntad"))
+    ficha = sustancia["voluntad"]
+    p.j.efectos.append({"id": sustancia["id"], "fase": ficha.get("fase", "pico")})
+    sistema = p.sis.voluntad
+    sistema._al_tiempo(0, .05)
+    assert sistema.trance is not None
+    p.sis.espiritu.desbloquear_1929()
+    assert p.sis.espiritu.entrar()
+    if poderes:
+        _poner(p, "espiritu_poderes")
+    assert sistema.trance is None
+    p.app.teclas.add(pygame.K_RIGHT)
+    sistema.empezar(sustancia, ficha)
+    sistema._al_tiempo(0, .05)
+    assert sistema.trance is None
+    assert pygame.K_RIGHT in p.app.teclas
+    ev = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_m, mod=0, unicode="")
+    assert not sistema.bloquea(ev)
+    assert p.sis.espiritu.reencarnar()
+    sistema.empezar(sustancia, ficha)
+    assert sistema.trance is not None

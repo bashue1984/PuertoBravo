@@ -12,6 +12,7 @@ from . import justicia_entrega
 from . import menus_extra as mx
 from . import encuentros
 from . import menus_infancia_diario as expediente
+from . import menus_espiritu, espiritu_estado
 
 
 GRUPOS_MOVIL = ("ahora", "moverse", "tu", "gente", "calle", "ciudad", "final")
@@ -69,15 +70,13 @@ def ordenar_movil(lista):
 def movil(p, aparato="movil", enchufe=None):
     """El móvil (M) o el portátil (Mayúsculas M, aparato="portatil"): las mismas aplicaciones, cada una en el aparato que
     elige el jugador (portatil.py, 1.8.4). Lo que se añada aquí o en el opciones_movil de un módulo entra solo en los dos."""
+    if espiritu_estado.observador(p):
+        return menus_espiritu.movil_observador(p)
     from .menus_juego import lista_lugares, menu_acrobacias, menu_agua  # sigue allí, o se importa allí (issue 102)
     app = p.app
     j = p.j
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-=======
-    from . import portatil as _pt
     if aparato == "movil" and p.sis.movil.sin_bateria():
         return p.decir(p.sis.movil.sin_bateria_txt(), True)      # sin batería no enciende (movil_vivo.py)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
     def volver_al_objetivo(mision=None):
         if mision is not None and p.mision is not mision:
@@ -203,42 +202,7 @@ def movil(p, aparato="movil", enchufe=None):
         app.abrir(Menu(app, tr("Barrios y localidades"), ops))
 
     def inventario():
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         inv.abrir(p)
-=======
-        ops = []
-        desc_obj = {o["id"]: o.get("desc", "") for o in p.datos["objetos"]}      # la ayuda de cada objeto está en sus datos
-        for ident in p.orden_armas:
-            if ident in j.armas:
-                a = p.armas_d[ident]
-                t = f"{p.orden_armas.index(ident) + 1}: {a['nombre']}"
-                if a["tipo"] in ("fuego", "explosivo", "defensa"):
-                    from .combate import municion_txt
-                    t += ", " + municion_txt(a, j.armas[ident])
-                ops.append(Opcion(t + ", " + ficha_corta(a), ayuda=ayuda_arma(a)))
-        ops += p.sis.heridas.opciones_inventario(Opcion, lambda: app.pila[-1].refrescar(False))      # la munición de cada arma (heridas.py, issue 143)
-        ops.append(Opcion(tr('Botiquines: {get}').format(get=(j.objetos.get('botiquin', 0))), ayuda=desc_obj.get("botiquin")))
-        ops.append(Opcion(tr('Ganzúas: {get}').format(get=(j.objetos.get('ganzua', 0))), ayuda=desc_obj.get("ganzua")))
-        if j.perro:
-            def dar_pienso():
-                """1.8.4, foro: Intro en el pienso le da de comer, si está contigo; si no, se dice cómo traerlo."""
-                d = p.perro()
-                if d is None or d.dist(*p.pos()) > 15:
-                    app.son("error")
-                    p.decir(tr("{perro} no está a tu lado. Llámalo desde «Tu perro», en el móvil, y dale de comer cuando llegue.").format(perro=j.perro), True)
-                    return
-                p.alimentar_perro()
-            ops.append(Opcion(lambda: tr('Raciones de pienso para {perro}: {get}').format(perro=(j.perro), get=(j.objetos.get('pienso', 0))), dar_pienso,
-                              ayuda=(desc_obj.get("pienso") or "") + " " + tr("Pulsa Intro para darle una ración, si está a tu lado.")))
-        ops.append(Opcion(tr('Blindaje: {int}').format(int=(int(j.blindaje))),
-                          ayuda=tr("Lo que aguanta tu chaleco o tu protección antes de que el daño te llegue a la salud. Se repone en la armería.")))
-        from . import mochila
-        ops.append(Opcion(p.moc_txt() + tr(". Intro la abre"), lambda: mochila.menu_mochila(p),
-                          ayuda=tr("Lo que llevas encima: objetos de valor encontrados o robados, y la mercancía. Se venden en las casas de empeños y se guardan en el armario de tus casas.")))
-        ops += __import__("juego.menus_cocina", fromlist=["x"]).opciones_movil(p)
-        ops += __import__("juego.menus_joyeria", fromlist=["x"]).opciones_inventario(p)      # tu joyero (joyeria.py, 1.8.4)
-        app.abrir(Menu(app, tr("Inventario"), ops))
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
     def diario():
         """Lo que ha pasado en la historia, de lo último a lo primero. Desde aquí se repite cualquier misión ya hecha."""
@@ -293,10 +257,8 @@ def movil(p, aparato="movil", enchufe=None):
                         ayuda=tr("Si alguien te sigue o te está atacando, viene una patrulla o avisan a la más cercana. Si ya ha pasado, lo cuentas y toman nota. "
                               "Para que te curen, la ambulancia está en Servicios.")),
                  *p.sis.avisos.opciones_movil(Opcion),                  # qué puedo hacer ahora, el parte de la noche y buscar en lo dicho (avisos_juego.py, 1.8.5)
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                  Opcion(tr("Policía: denuncias y entrega voluntaria"), lambda: justicia_entrega.menu(p, cerrar_origen=lambda: app.cerrar(menu)),
                         ayuda=tr("Consulta o presenta denuncias y, si te buscan, solicita confesar y rehabilitarte ante un agente disponible. Las sospechas no son condenas y entregarte no borra las multas, la custodia ni los antecedentes. Solo en partidas locales.")),
-=======
                  *p.sis.clientela.opciones_movil(Opcion),               # los avisos de tu plantilla y cómo fue ayer en tus negocios (clientela.py, 1.8.6)
                  *p.sis.banda_negocios.opciones_movil(Opcion),
                  *p.sis.banda_viva.opciones_movil(Opcion),
@@ -313,7 +275,6 @@ def movil(p, aparato="movil", enchufe=None):
                  *p.sis.bajos_fondos.opciones_movil(Opcion),            # la clínica clandestina, condenas por otro e infiltrados (bajos_fondos.py, issue 143)
                  *p.sis.suenos_noche.opciones_movil(Opcion),            # tu diario de sueños (suenos_noche.py)
                  *p.sis.robo_casas.opciones_movil(Opcion),              # robar en una casa (robo_casas.py, issue 143)              # lo que te piden los tuyos (banda_viva.py, issue 139)          # las sisas de los tuyos en tus negocios (banda_negocios.py, issue 140)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                  Opcion(tr("Misiones disponibles"), misiones, ayuda=tr("Las misiones que puedes hacer ahora, con dónde empieza cada una. Intro marca el sitio en el GPS.")),
                  Opcion(tr("Diario: lo que ha pasado y repetir misiones"), diario,
                         ayuda=tr("Un resumen de por dónde vas en la historia y la lista de las misiones que has hecho. Desde ahí puedes repetir cualquiera.")),
@@ -395,17 +356,14 @@ def movil(p, aparato="movil", enchufe=None):
         lista += __import__("juego.desapariciones_noticias", fromlist=["x"]).opciones_movil(p)
         lista += __import__("juego.combate_interiores", fromlist=["x"]).opciones_movil(p)
         lista.append(expediente.opcion(p, lambda: menu))
+        lista.append(menus_espiritu.opcion(p))
         return ordenar_movil(lista)
     def ops_y_llamada():
         lista = _pt.filtrar(p, ops, aparato, lambda: menu)        # cada aplicación en su aparato, y «Aplicaciones de tus aparatos» (portatil.py, 1.8.4)
         if aparato != "movil":                                    # las llamadas y lo que llega por teléfono, solo en el móvil
             return lista
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-=======
         lista[0:0] = p.sis.movil.opciones_movil(Opcion, lambda: menu.refrescar(False))      # notificaciones, desconocidos, buzón y ajustes (movil_vivo.py)
         lista[0:0] = p.sis.fiestas_mas.opciones_movil(Opcion, lambda: menu.refrescar(False))      # lo de hoy, que es fiesta (fiestas_mas.py)
-        from . import encuentros                                  # te han llamado para invitarte a salir (1.7.7)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         llamada = encuentros.llamada_social(p)
         if llamada and "suena_hasta" in llamada[1]:
             pers, plan = llamada

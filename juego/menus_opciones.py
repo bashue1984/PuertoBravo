@@ -2,13 +2,9 @@
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from .i18n import tr
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-from . import esquiva, muelle_gente, packs, conduccion_cardinal
-=======
-from . import esquiva, muelle_gente, packs, contratos
+from . import esquiva, muelle_gente, packs, contratos, conduccion_cardinal
 from . import banda_chofer, banda_negocios, banda_romance, banda_viva, alquileres, carnes, clientela, deportes, familia_prota, reglas, robo_casas, bajos_fondos, heridas, combate_mas, vehiculos_mas, negocios_vivos, pesca_mas, ciudad_mas, vida_mas, mundo_vida, sonido_mas, historia_mas, adultos_ciudad, cruces, fiestas_mas, metas, oficios_jugados, salud, movil_vivo, negocios_mas, noqueo, tragaperras, calle_ausencia      # las opciones de la 1.8.6
 from . import carretera, parque_rampas, piloto_vehiculos      # carreteras, tráileres, piloto en todo y parque de rampas (issue 156)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 from . import accesibilidad, alcaldia, apagones, arsenal_banda, ascensos, asistente, avisos_juego, banco_intereses, banda_heridos, bano, cafeina, caos, constructor, defensa, desarme, desgaste, epocas, gestor_mods, golpes_oficios, habilidades_mas, inquilinos_trato, joyas_puestas, mascotas_mas, menus_actualizar, menus_charla, menus_registro, menus_trucos, mercado_vivo, mision_al_entrar, mundo_abierto, musica, negocios_vida, ninera, nochevieja, novatos, pareja_se_entera, policia_golpes, portatil, ropa_hijos, sedes_banda, seguridad_privada, suplantacion, taller_modelos, venta_casa, ventanillas, votar, vozgen      # las opciones de la 1.8.5
 from . import agente_servicio, menus_contenido, reserva_policia
 from . import suenos_noche, tiempo_real, voluntad      # los sueños al dormir, el tiempo real y las sustancias que quitan la voluntad
@@ -634,15 +630,11 @@ def opciones(app, abrir=True, construir=False):
             si_no("vuelo_combustible", tr("Las aeronaves gastan combustible"),
                   tr("Con el vuelo real. Con sí, cada aparato tiene su depósito; el juego avisa en la reserva, y si se acaba, el motor se para y planeas. Se reposta aterrizado en un helipuerto, un aeropuerto o un aeródromo, con Intro, "
                   "en Repostar; en tu hangar; o desde el móvil, en Mis vehículos, donde te lo traen. Las gasolineras no sirven para lo que vuela. "
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                   "Con no, el depósito no se gasta nunca, y sigues pilotando igual: despegue, altura, aterrizaje y travesías. Lo único que quita el pilotaje es el vuelo real. "
                   "En las partidas locales también gastan combustible las aeronaves de otros pilotos, incluida la policía. Sin combustible descienden antes de recibir asistencia. "
                   "El truco de combustible infinito solo protege la aeronave que controlas."), depende="vuelo_real"),
-=======
-                  "Con no, el depósito no se gasta nunca, y sigues pilotando igual: despegue, altura, aterrizaje y travesías. Lo único que quita el pilotaje es el vuelo real."), depende="vuelo_real"),
             *vehiculos_mas.opciones(si_no),      # marchas, carga, firme, suciedad, localizador, maletero y ancla (1.8.6, issue 143)
             *carretera.opciones(si_no, lista_p, D), *piloto_vehiculos.opciones(si_no), *parque_rampas.opciones(si_no),      # issue 156
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         ], tr("Cómo caminas y cómo conduces.")),
         seccion(tr("Orientación y avisos"), [
             *novatos.opciones(lista_p, si_no),      # preguntar antes de robar y pregúntale al juego (1.8.5, foro 1023)
@@ -1493,20 +1485,19 @@ def opciones(app, abrir=True, construir=False):
                     tr("Tu protagonista cumple años con los días: despacio, que es lo de serie, uno cada {a} días; normal, uno cada {b}; con no, no envejece. Con la edad "
                        "llegan frases y efectos suaves (a partir de los {m}, algo más despacio a pie), que nunca impiden jugar. Tu edad se oye en el móvil, en Cómo estás. "
                        "En un servidor en línea no se envejece.").format(a=VSG.AJV.entero("despacio_dias"), b=VSG.AJV.entero("normal_dias"), m=VSG.AJV.entero("mayor"))),
-            si_no("muerte_permanente", tr("Muerte permanente"),
-                  tr("Con no, que es lo de serie, al morir despiertas en el hospital, como siempre. Con sí, la muerte es para siempre: se lee tu testamento, que se hace en "
-                     "la notaría, junto al Ayuntamiento, y sigues jugando como tu hija o tu hijo adulto, o como quien elegiste para seguir tu historia, con el apellido, lo "
-                     "que te dejó, las deudas y los enemigos. Quien hereda es otra persona: empieza con su propia salud, su edad y su aspecto, sin las heridas, las "
-                     "adicciones ni los antecedentes de quien murió, y deja de estar por la ciudad como alguien aparte; quien murió queda como recuerdo y se vive el duelo "
-                     "unos días. Si no hay nadie, la partida acaba con el resumen de tu vida. En un servidor en línea no hay muerte permanente."),
-                  al_cambiar=lambda: app.decir(tr("Atención: muerte permanente activada. Si mueres, no despiertas en el hospital: sigue tu heredero o, si no hay "
-                                                   "nadie, la partida termina para siempre.") if cfg["muerte_permanente"] else
-                                               tr("Muerte permanente desactivada: al morir, despiertas en el hospital."), True)),
-            lista_p("muerte_permanente_relevo", tr("Al morir con muerte permanente"),
-                    {"preguntar": tr("preguntar"), "heredero": tr("seguir con el heredero")},
-                    tr("Qué pasa al morir con la muerte permanente. Con preguntar, que es lo de serie, tras la lectura del testamento eliges en un menú: seguir como tu "
-                       "heredero, si lo hay, empezar una partida nueva o terminar aquí con el resumen de tu vida. Con seguir con el heredero, la historia sigue "
-                       "directamente con quien hereda, sin preguntar; si no hay nadie, la partida termina con el resumen de tu vida."),
+            si_no("muerte_permanente", tr("Continuación por testamento"),
+                  tr("Con sí se aplica tu preferencia de sucesión: preguntar o continuar automáticamente como el heredero elegido, si es un adulto vivo. "
+                     "Con no, que es lo de serie, puedes elegir entre un heredero adulto disponible y despertar en el hospital con un cuerpo nuevo de dieciocho años. "
+                     "Sin heredero, continúas en el hospital. El mundo y los progresos permanecen. La inmortalidad evita la muerte; el envejecimiento espiritual activo "
+                     "continúa como espíritu. Estas continuaciones solo se aplican a partidas locales."),
+                  al_cambiar=lambda: app.decir(tr("Se aplica tu preferencia de testamento. Sin heredero adulto disponible, continúas en el hospital con dieciocho años.")
+                                               if cfg["muerte_permanente"] else
+                                               tr("Al morir eliges heredero adulto u hospital. Sin heredero, despiertas en el hospital con dieciocho años."), True)),
+            lista_p("muerte_permanente_relevo", tr("Preferencia de sucesión"),
+                    {"preguntar": tr("elegir heredero u hospital"), "heredero": tr("heredero adulto automático")},
+                    tr("Con elegir heredero u hospital se abre la elección al morir. Con heredero adulto automático sigues como el heredero vivo elegido en el testamento, "
+                       "sin otra pregunta. Si ese heredero no está disponible continúas con otro adulto elegible; sin ninguno, despiertas en el hospital con dieciocho años. "
+                       "Estas opciones nunca reinician ni terminan la partida."),
                     depende=D("muerte_permanente", cuando=lambda c: c["muerte_permanente"])),
             si_no("fans_prensa", tr("Fans y prensa del corazón"),
                   tr("Con sí, que es lo de serie, cuando tienes muchos seguidores en El Muelle hay gente que te para por la calle para hacerse una foto o pedirte un "

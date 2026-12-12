@@ -1826,6 +1826,9 @@ esquema_servicios_carretera.aplicar(ESQUEMAS, c)
 from . import esquema_oficios_barrio  # noqa: E402
 esquema_oficios_barrio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
 
+from . import esquema_espiritu  # noqa: E402
+esquema_espiritu.aplicar(ESQUEMAS, SECCIONES)
+
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:
     if _cp["k"] in ("bloque", "lado", "pos", "xy"):

@@ -5,7 +5,8 @@ from pathlib import Path
 import pygame
 import pytest
 
-from juego import ayuda, cifrado, menus_juego as MJ, rutas, vida
+from juego import cifrado, menus_juego as MJ, rutas, vida
+from juego import ciclo_vida as C, continuacion_vida as V
 from juego import herencia_personaje as H
 from juego.config import Config
 from juego.menus import Dialogo, Menu
@@ -20,7 +21,9 @@ def perfil():
 
 
 def preparar(robot):
-    p = _partida(robot)
+    p = _partida(robot, invulnerable=False, muerte_permanente=False, vida_realista=False,
+                 impuestos_facturas=False)
+    p.app.pila[:] = [p]
     p.mision = p.trabajo = None
     p.j.herencia_personaje = {}
     p.cfg[H.PREFERENCIAS] = perfil()
@@ -67,104 +70,6 @@ def test_menu_guarda_perfil_sin_cambiar_personaje_y_config_lo_recarga(robot, mon
     assert any("Preferencias de Nueva partida" in op.texto for op in p.app.pila[-1].opciones)
 
 
-def test_sin_hijos_continua_automaticamente_una_vez_con_perfil_y_ngplus(robot):
-    from juego import ciclo_vida
-    p = preparar(robot)
-    assert ciclo_vida.hijos(p) == []
-    p.j.dinero, p.j.banco = 12345, 67890
-    p.j.salud_max, p.j.hab["punteria"] = 900, 6000
-    p.j.antecedentes = [{"d": 1, "g": 3, "t": "Identidad anterior", "c": 50}]
-    p.j.honra["pensiones"] = {"anterior": {"importe": 900}}
-    p.j.pareja, p.j.convive = "pareja_anterior", "pareja_anterior"
-    p.j.relaciones["pareja_anterior"] = {"estado": "pareja"}
-    assert MJ.escribir_ranura(p, "8")
-    ranura = Path(MJ._archivo("8"))
-    anterior = ranura.read_bytes()
-    antes = archivos()
-    p.j.salud = 0
-    assert H.muerte_natural(p)
-    nuevo = robot.p
-    assert nuevo is not p and isinstance(nuevo.app.pila[-1], Dialogo)
-    assert nuevo.app.pila[-1].lineas == [(q, nuevo.txt(t)) for q, t in ayuda.INTRO]
-    robot.tecla(pygame.K_ESCAPE)
-    assert isinstance(nuevo.app.pila[-1], Menu) and nuevo.app.pila[-1].titulo == "¿Quieres escuchar el tutorial?"
-    elegir(robot, "No, ya sé jugar")
-    assert nuevo is not p and nuevo.app.pila[-1] is nuevo
-    assert (nuevo.j.nombre, nuevo.j.apellido, nuevo.j.genero, nuevo.j.voz) == ("Lucía", "Nueva", "m", "sam")
-    assert nuevo.j.dinero == 12345 and nuevo.j.banco == 67890
-    assert nuevo.j.hab["punteria"] == 60 * 3 ** 2
-    assert nuevo.j.salud == nuevo.j.salud_max == 120 and nuevo.j.ciclo == p.j.ciclo + 1
-    assert not nuevo.j.pareja and not nuevo.j.convive and not nuevo.j.antecedentes
-    assert not nuevo.j.honra.get("pensiones")
-    assert ranura.read_bytes() == anterior and nuevo.ranura is None
-    creados = archivos() - antes
-    assert len(creados) == 1 and cifrado.esta_cifrado(str(next(iter(creados))))
-    guardado = cifrado.leer_json(str(next(iter(creados))))
-    assert guardado["jugador"]["dinero"] == 12345
-    assert not H.muerte_natural(p)  # callback antiguo no vuelve a entregar la herencia
-    assert archivos() - antes == creados and robot.p is nuevo
-
-
-def test_sin_preferencias_pide_configuracion_y_escape_no_reanuda_un_cadaver(robot):
-    p = preparar(robot)
-    p.cfg[H.PREFERENCIAS] = {}
-    p.j.salud = 0
-    assert H.muerte_natural(p)
-    menu = p.app.pila[-1]
-    assert isinstance(menu, Menu) and not menu.escapable and p.app.partida is p
-    assert H.muerte_natural(p) and p.app.pila[-1] is menu
-    elegir(robot, "Configurar el perfil y continuar")
-    assert p.app.pila[-1] is not menu
-    robot.tecla(pygame.K_ESCAPE)
-    assert p.app.pila[-1] is menu and p.app.partida is p
-
-
-def test_fallo_de_archivo_no_inicia_otra_partida_y_reintento_no_pisa_ranura(robot, monkeypatch):
-    p = preparar(robot)
-    assert MJ.escribir_ranura(p, "8")
-    ruta = Path(MJ._archivo("8"))
-    anterior = ruta.read_bytes()
-    original = cifrado.escribir_json
-    def fallar(destino, *args, **kw):
-        if "vidas_anteriores" in str(destino):
-            raise PermissionError("archivo de prueba bloqueado")
-        return original(destino, *args, **kw)
-    monkeypatch.setattr(cifrado, "escribir_json", fallar)
-    p.j.salud = 0
-    assert H.muerte_natural(p)
-    assert robot.p is p and ruta.read_bytes() == anterior
-    assert not p.j.herencia_personaje
-    menu = p.app.pila[-1]
-    assert H.muerte_natural(p) and p.app.pila[-1] is menu
-    monkeypatch.setattr(cifrado, "escribir_json", original)
-    elegir(robot, "Reintentar")
-    assert robot.p is not p and ruta.read_bytes() == anterior
-
-
-def test_fallo_de_nueva_instancia_conserva_archivo_y_patrimonio_sin_duplicarlo(robot, monkeypatch):
-    p = preparar(robot)
-    p.j.dinero = 5000
-    original = p.app.empezar_partida
-    def fallo(*args, **kwargs):
-        raise RuntimeError("fallo de inicialización controlado")
-    monkeypatch.setattr(p.app, "empezar_partida", fallo)
-    antes = archivos()
-    p.j.salud = 0
-    assert H.muerte_natural(p)
-    creados = archivos() - antes
-    assert robot.p is p and len(creados) == 1 and p.j.dinero == 5000
-    monkeypatch.setattr(p.app, "empezar_partida", original)
-    elegir(robot, "Reintentar")
-    assert robot.p is not p and robot.p.j.dinero == 5000 and archivos() - antes == creados
-
-
-def test_continuacion_no_modifica_personaje_remoto_ni_es_conectable(robot, monkeypatch):
-    p = preparar(robot)
-    antes = archivos()
-    monkeypatch.setattr(p.app, "enlace", object())
-    assert not H.muerte_natural(p) and robot.p is p and archivos() == antes
-
-
 def hijo(p, nombre="Elena", edad=25):
     from juego import ciclo_vida as C, familia_cuidados as F
     estado = C.estado(p)
@@ -172,96 +77,175 @@ def hijo(p, nombre="Elena", edad=25):
     return F._crear(p, nombre, edad, casa, [estado["jugador"]["id"]], "nacimiento")
 
 
-def test_hijo_real_adulto_hereda_bienes_deudas_y_no_identidad_pareja_o_pension(robot):
-    from juego import ciclo_vida as C, sucesion_laboral as S
-    from juego.entidades import Vehiculo
+
+@pytest.mark.parametrize("preferencias", [True, False])
+def test_sin_hijos_renace_en_hospital_sin_nueva_partida_ni_tocar_ranura(robot, preferencias):
+    p = preparar(robot)
+    p.cfg[H.PREFERENCIAS] = perfil() if preferencias else {}
+    nombre = p.j.nombre, p.j.apellido, p.j.genero, p.j.voz
+    p.j.dinero, p.j.banco = 12345, 67890
+    p.j.salud_max, p.j.hab["punteria"] = 900, 6000
+    p.j.objetos["botiquin"] = 19
+    p.j.recordado.append("progreso-conservado")
+    p.completadas.append("historia_ya_completada")
+    C.cuerpo(p)["edad_dias"] = 90 * C.ANIO
+    ident = C.cuerpo(p)["id"]
+    assert MJ.escribir_ranura(p, "8")
+    ranura = Path(MJ._archivo("8"))
+    anterior = ranura.read_bytes()
+    antes = archivos()
+    minutos = p.dia * 1440 + p.reloj
+    coste = min(p.j.dinero, p.precio("hospital_urgencias", 150))
+    p.j.salud = 0
+    assert H.muerte_natural(p)
+    assert robot.p is p and isinstance(p.app.pila[-1], Dialogo)
+    robot.saltar_dialogos()
+    assert p.app.pila[-1] is p and not p.transicion
+    assert (p.j.nombre, p.j.apellido, p.j.genero, p.j.voz) == nombre
+    assert C.cuerpo(p)["id"] != ident and C.edad(p) == 18 and p.vs_edad() == 18
+    assert p.j.dinero == 12345 - coste and p.j.banco == 67890
+    assert p.j.salud == p.j.salud_max == 900 and p.j.hab["punteria"] == 6000
+    assert p.j.objetos["botiquin"] == 19 and "progreso-conservado" in p.j.recordado
+    assert "historia_ya_completada" in p.completadas
+    assert p.dia * 1440 + p.reloj == pytest.approx(minutos + 360)
+    assert ranura.read_bytes() == anterior and archivos() == antes
+    ident = C.cuerpo(p)["id"]
+    assert not H.muerte_natural(p)
+    assert C.cuerpo(p)["id"] == ident and p.j.stats["muertes"] == 1
+
+
+def test_continuacion_no_exige_archivo_ni_perfil_y_nunca_reinicia_app(robot, monkeypatch):
+    p = preparar(robot)
+    p.cfg[H.PREFERENCIAS] = {}
+    monkeypatch.setattr(p.app, "empezar_partida", lambda *a, **k: pytest.fail("No se crea otra partida"))
+    monkeypatch.setattr(H, "_archivar", lambda *a, **k: pytest.fail("No se exige archivo para continuar"))
+    p.j.salud = 0
+    assert H.muerte_natural(p)
+    robot.saltar_dialogos()
+    assert robot.p is p and C.edad(p) == 18 and not p.transicion
+
+
+def test_continuacion_no_modifica_personaje_remoto_ni_instancia_antigua(robot, monkeypatch):
+    p = preparar(robot)
+    p.j.salud = 0
+    antes = copy.deepcopy(p.j.a_dict()), archivos()
+    monkeypatch.setattr(p.app, "enlace", object())
+    assert not H.muerte_natural(p)
+    assert (p.j.a_dict(), archivos()) == antes
+    monkeypatch.setattr(p.app, "enlace", None)
+    monkeypatch.setattr(p.app, "partida", object())
+    assert not H.muerte_natural(p)
+    assert (p.j.a_dict(), archivos()) == antes
+
+
+def test_hijo_real_adulto_hereda_en_mismo_mundo_sin_identidad_pareja_o_pension(robot):
+    from juego import sucesion_laboral as S
     p = preparar(robot)
     assert p.hon_firmar(p.hon_empleo("hosteleria"))
     centro = p.lugares["bar_puerto"]
     assert S.asignar(p, centro, p.j.contrato)
     jefe = p.j.contrato["sucesion_jefe"]
-    contrato = copy.deepcopy(p.j.contrato)
-    assert S.estados(p)[centro.id]["id"] == jefe
     f = hijo(p)
-    identidad = C.estado(p)["jugador"]["id"]
+    viejo = C.cuerpo(p)["id"]
     p.j.dinero, p.j.banco = 3200, 7600
     p.j.locales = {"local_test": {"modo": "cobrar", "sucesion": "empresa-real", "sucesion_clase": {"ingresos": 80, "precio": 9000}}}
     p.j.creditos = [{"tipo": "hipoteca", "lugar": "casa_abuela", "cuota": 250, "quedan": 4, "prox": p.dia + 3, "impagos": 1, "atraso": 25}]
     p.j.garajes = {"casa_abuela": [{"modelo": "utilitario", "salud": 65, "nombre": "Coche heredado"}]}
     p.j.honra["pensiones"] = {"anterior": {"importe": 900}}
     p.j.pareja, p.j.convive = "pareja_anterior", "pareja_anterior"
+    p.j.relaciones["pareja_anterior"] = {"estado": "pareja", "compromiso": True}
     p.j.antecedentes = [{"d": p.dia, "g": 3, "t": "Persona anterior", "c": p.dia + 50}]
-    prestado = Vehiculo(p.modelos["utilitario"], p.j.x, p.j.y)
-    p.vehiculos.append(prestado)
-    p._subir(prestado, False)
-    assert all(hasattr(p.j, k) for k in H.PATRIMONIO)
+    p.j.recordado.append("historia-completada")
     bienes = {k: copy.deepcopy(getattr(p.j, k)) for k in H.PATRIMONIO}
-    p.j.salud = 0
-    assert H.muerte_natural(p) and robot.p is p
-    archivo = rutas.data("partidas", "vidas_anteriores", p.j.herencia_personaje["archivo"])
-    anterior = cifrado.leer_json(archivo)["jugador"]
-    assert anterior["contrato"] == contrato
-    assert anterior["honra"][S.CLAVE][centro.id]["id"] == jefe
-    elegir(robot, "Continuar con Elena")
-    nuevo = robot.p
-    assert nuevo is not p and nuevo.j.nombre == f["nombre"]
-    assert nuevo.j.ciclo_vida["jugador"]["id"] == f["id"]
-    assert nuevo.j.ciclo_vida["familia"][identidad]["muerto"]
-    for k, valor in bienes.items():
-        assert getattr(nuevo.j, k) == valor, k
-    assert not nuevo.j.pareja and not nuevo.j.convive and not nuevo.j.contrato
-    assert not nuevo.j.antecedentes and not nuevo.j.honra.get("pensiones")
-    assert not nuevo.j.honra.get("sucesion_laboral")
-    assert nuevo.j.veh is None and not nuevo.mis_vivos() and not nuevo.mis_lejos
-    assert all(getattr(q, "_familia_id", None) != f["id"] for q in nuevo.personas)
-
-
-def test_hijo_menor_salta_a_adulto_sin_cobros_instantaneos_y_recrea_familia_real(robot):
-    from juego import ciclo_vida as C
-    p = preparar(robot)
-    p.cfg["velocidad_edad"] = 1.0
-    menor = hijo(p, "Hijo menor", 16)
-    hermano = hijo(p, "Hermano", 24)
-    menor["genero"] = "m"
-    p.j.dinero, p.j.banco = 4500, 12000
-    p.j.creditos = [{"tipo": "hipoteca", "lugar": "casa_abuela", "cuota": 100, "quedan": 8, "prox": p.dia + 5, "atraso": 15, "impagos": 1}]
-    p.j.hangares = {"aeropuerto": {"propia": False, "pagado": p.dia, "debe": 45, "naves": []}}
-    p.j.alquiladas = {"casa_test": {"desde": p.dia, "renta": 200, "cobrado": 800, "debe": 200}}
-    p.j.seguro_desde = p.dia
-    p.j.seguro_pend = [{"dia": p.dia + 1, "franquicia": 250, "ficha": {"modelo": "utilitario"}}]
-    p.j.despensa = {"casa_abuela": [{"id": "leche", "n": 1, "cad": p.dia + 2}]}
-    dia = p.dia
+    tiempo, mundo = (p.dia, p.reloj), p.mundo
     p.j.salud = 0
     assert H.muerte_natural(p)
-    elegir(robot, "Continuar con Hijo menor")
-    nuevo = robot.p
-    salto = nuevo.dia - dia
-    assert salto == 2 * int(C.ANIO) and C.edad(nuevo) == 18
-    assert nuevo.j.genero == "m" and nuevo.reloj == 540
-    assert (nuevo.j.dinero, nuevo.j.banco) == (4500, 12000)
-    assert nuevo.j.creditos[0] == {"tipo": "hipoteca", "lugar": "casa_abuela", "cuota": 100, "quedan": 8, "prox": nuevo.dia + 5, "atraso": 15, "impagos": 1}
-    assert nuevo.j.hangares["aeropuerto"]["pagado"] == nuevo.dia and nuevo.j.hangares["aeropuerto"]["debe"] == 45
-    assert nuevo.j.alquiladas["casa_test"] == {"desde": nuevo.dia, "renta": 200, "cobrado": 800, "debe": 200}
-    assert nuevo.j.seguro_desde == nuevo.dia and nuevo.j.seguro_pend[0]["dia"] == nuevo.dia + 1
-    assert nuevo.j.despensa["casa_abuela"][0]["cad"] == nuevo.dia + 2
-    assert C.edad(p, menor) == 16  # proveedor y transición no reescriben la vida archivada
-    assert C.hijos(nuevo) == []  # el hermano no se convierte en un hijo del nuevo jugador
-    assert sum(getattr(q, "_familia_id", None) == hermano["id"] for q in nuevo.personas) == 1
-    assert not any(getattr(q, "_familia_id", None) == menor["id"] for q in nuevo.personas)
-    assert MJ.escribir_ranura(nuevo, "8")
-    MJ.cargar(nuevo.app, "8")
-    assert C.edad(robot.p) == 18 and robot.p.j.creditos[0]["atraso"] == 15
+    menu = p.app.pila[-1]
+    assert isinstance(menu, Menu) and not menu.escapable
+    assert H.muerte_natural(p) and p.app.pila[-1] is menu
+    elegir(robot, "Continuar como Elena")
+    assert robot.p is p and p.j.nombre == f["nombre"]
+    assert C.cuerpo(p)["id"] == f["id"] and C.edad(p) == 25
+    assert C.estado(p)["familia"][f["id"]]["jugador"]
+    assert C.estado(p)["familia"][viejo]["cuerpo"]["muerto"]
+    assert p.mv()["antepasados"][-1]["vida_anterior"]["cuerpo"]["id"] == viejo
+    assert p.mundo is mundo and (p.dia, p.reloj) == tiempo
+    for k, valor in bienes.items():
+        assert getattr(p.j, k) == valor, k
+    assert not p.j.pareja and not p.j.convive and not p.j.contrato
+    assert p.j.relaciones["pareja_anterior"] == {"estado": "conocida", "parentesco": "progenitor"}
+    assert not p.j.antecedentes and not p.j.honra.get("pensiones")
+    assert S.estados(p)[centro.id]["id"] == jefe
+    assert "historia-completada" in p.j.recordado and p.j.stats["muertes"] == 1
+    assert all(getattr(q, "_familia_id", None) != f["id"] for q in p.personas)
+    robot.saltar_dialogos()
+    assert not H.muerte_natural(p)
+    assert MJ.escribir_ranura(p, "8")
+    MJ.cargar(p.app, "8")
+    assert C.cuerpo(robot.p)["id"] == f["id"] and robot.p.j.creditos[0]["atraso"] == 25
+    assert C.estado(robot.p)["familia"][f["id"]]["jugador"]
+    assert all(getattr(q, "_familia_id", None) != f["id"] for q in robot.p.personas)
+
+
+@pytest.mark.parametrize("caso", ["menor", "muerto", "pendiente"])
+def test_hijos_no_elegibles_no_se_adelantan_ni_se_resucitan(robot, caso):
+    p = preparar(robot)
+    f = hijo(p, edad=16 if caso == "menor" else 25)
+    if caso == "muerto":
+        f["muerto"] = f["cuerpo"]["muerto"] = True
+    elif caso == "pendiente":
+        f["pendiente"] = True
+    viejo = C.cuerpo(p)["id"]
+    edad_hijo = C.edad(p, f)
+    minutos = p.dia * 1440 + p.reloj
+    p.j.salud = 0
+    assert H.muerte_natural(p)
+    robot.saltar_dialogos()
+    assert robot.p is p and C.cuerpo(p)["id"] not in (viejo, f["id"])
+    assert C.edad(p) == 18 and C.edad(p, f) == edad_hijo
+    assert p.dia * 1440 + p.reloj == pytest.approx(minutos + 360)
+
+
+def test_hospital_se_puede_elegir_con_heredero_y_callback_caduco_no_duplica(robot):
+    p = preparar(robot)
+    f = hijo(p)
+    viejo = C.cuerpo(p)["id"]
+    p.j.salud = 0
+    p.morir()
+    menu = p.app.pila[-1]
+    vieja_accion = menu.opciones[0].accion
+    elegir(robot, "Despertar en el hospital")
+    robot.saltar_dialogos()
+    ident, dinero = C.cuerpo(p)["id"], p.j.dinero
+    assert ident not in (viejo, f["id"]) and C.edad(p) == 18
+    vieja_accion()
+    assert C.cuerpo(p)["id"] == ident and p.j.dinero == dinero and p.j.stats["muertes"] == 1
+
+
+def test_callback_de_hijo_fallecido_revalida_y_pasa_al_hospital_una_vez(robot):
+    p = preparar(robot)
+    f = hijo(p)
+    p.j.salud = 0
+    assert H.muerte_natural(p)
+    menu = p.app.pila[-1]
+    vieja_accion = menu.opciones[0].accion
+    f["muerto"] = f["cuerpo"]["muerto"] = True
+    elegir(robot, "Continuar como Elena")
+    robot.saltar_dialogos()
+    ident, dinero = C.cuerpo(p)["id"], p.j.dinero
+    assert C.edad(p) == 18 and ident != f["id"] and f["cuerpo"]["muerto"]
+    vieja_accion()
+    assert C.cuerpo(p)["id"] == ident and p.j.dinero == dinero and p.j.stats["muertes"] == 1
 
 
 @pytest.mark.parametrize("barco", [False, True])
-def test_herencia_conserva_vehiculo_propio_ocupado_una_vez_y_sus_mejoras(robot, barco):
+def test_herencia_no_duplica_vehiculo_propio_y_conserva_mejoras(robot, barco):
     from juego.entidades import Vehiculo
     p = preparar(robot)
     hijo(p)
     modelo = next(m for m in p.modelos.values() if bool(m.get("barco")) == barco and not m.get("vuela") and (barco or m["id"] == "utilitario"))
     v = Vehiculo(modelo, p.j.x, p.j.y)
-    v.nombre, v.salud = "Patrimonio", 73
-    v.mejoras = {"motor": 2}
+    v.nombre, v.salud, v.mejoras = "Patrimonio", 73, {"motor": 2}
     p.vehiculos.append(v)
     if barco:
         v.propio = True
@@ -271,42 +255,12 @@ def test_herencia_conserva_vehiculo_propio_ocupado_una_vez_y_sus_mejoras(robot, 
     p._subir(v, False)
     p.j.salud = 0
     assert H.muerte_natural(p)
-    elegir(robot, "Continuar con Elena")
-    nuevo = robot.p
-    if barco:
-        fichas = [f for f in nuevo.j.barcos if f.get("nombre") == "Patrimonio"]
-        assert len(fichas) == 1 and nuevo.lug(fichas[0]["en"]).tipo == "embarcadero"
-        assert fichas[0]["salud"] == 73 and fichas[0]["mejoras"] == {"motor": 2}
-    else:
-        propios = [o for o in nuevo.mis_vivos() if o.nombre == "Patrimonio"]
-        assert len(propios) == 1 and propios[0].salud == 73 and propios[0].mejoras.get("motor") == 2
-    assert not H.muerte_natural(p) and robot.p is nuevo
-
-
-def test_hijo_muerto_o_aun_no_nacido_no_se_inventa_como_heredero(robot):
-    from juego import ciclo_vida as C
-    p = preparar(robot)
-    fallecido = hijo(p)
-    fallecido["muerto"] = fallecido["cuerpo"]["muerto"] = True
-    pendiente = hijo(p, "Pendiente", 0)
-    pendiente["pendiente"] = True
-    assert C.hijos(p) == []
-    p.j.salud = 0
-    assert H.muerte_natural(p)
-    assert robot.p is not p and robot.p.j.nombre == "Lucía"
-    assert not C.hijos(robot.p)
-
-
-def test_callback_de_hijo_ya_fallecido_no_inicia_identidad_falsa_y_reintenta(robot):
-    p = preparar(robot)
-    f = hijo(p)
-    p.j.salud = 0
-    assert H.muerte_natural(p)
-    f["muerto"] = f["cuerpo"]["muerto"] = True
-    elegir(robot, "Continuar con Elena")
-    assert robot.p is p and not getattr(p, "_herencia_consumida", False)
-    elegir(robot, "Reintentar")
-    assert robot.p is not p and robot.p.j.nombre == "Lucía"
+    elegir(robot, "Continuar como Elena")
+    robot.saltar_dialogos()
+    assert robot.p is p and p.j.veh is None
+    propios = [o for o in p.vehiculos if o.nombre == "Patrimonio"]
+    assert propios == [v] and v.salud == 73 and v.mejoras["motor"] == 2
+    assert not H.muerte_natural(p)
 
 
 def test_error_real_de_config_no_afirma_guardado_ni_inicia_continuacion(robot, monkeypatch):
@@ -323,3 +277,21 @@ def test_error_real_de_config_no_afirma_guardado_ni_inicia_continuacion(robot, m
     H.preferencias(p.app, lambda pj: pytest.fail("no puede continuar sin guardar"))
     elegir(robot, "Guardar estas preferencias")
     assert robot.p is p and not H.perfil(Config(p.cfg.archivo)[H.PREFERENCIAS])
+
+
+def test_eleccion_cubierta_no_ejecuta_accion_retenida(robot):
+    p = preparar(robot)
+    f = hijo(p)
+    ident = C.cuerpo(p)["id"]
+    p.j.salud = 0
+    p.morir()
+    menu = p.app.pila[-1]
+    accion = menu.opciones[0].accion
+    encima = Menu(p.app, "Otra pantalla", [])
+    p.app.abrir(encima)
+    accion()
+    assert p.app.pila[-1] is encima and C.cuerpo(p)["id"] == ident
+    assert p.j.salud == 0 and not C.estado(p)["familia"][f["id"]].get("jugador")
+    p.app.cerrar(encima)
+    elegir(robot, "Continuar como Elena")
+    assert C.cuerpo(p)["id"] == f["id"]
