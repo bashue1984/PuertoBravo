@@ -9,6 +9,8 @@ from editor import modelo
 from editor.esquema_cuidados_mayores import aplicar
 from juego import ciclo_vida as C, equipo_especial as E, familia_cuidados as F
 from juego import menus_cuidados_mayores as M, menus_lugar, ocio_mesa
+from juego.adultos import Adultos
+from juego.cuidados_mayores import CuidadosMayores
 from juego.entidades import Jugador, Vehiculo
 from juego.estado_cuidados_mayores import EstadoCuidadosMayores
 from juego.menus import Menu, Opcion
@@ -49,7 +51,29 @@ def test_el_estado_es_independiente_y_el_guardado_antiguo_no_inscribe():
     assert c.datos == {}
 
 
-def test_el_jugador_mayor_entra_recibe_cuidados_reales_y_sale_libremente(robot):
+def test_el_jugador_mayor_entra_recibe_cuidados_reales_y_sale_libremente(robot, monkeypatch):
+    atenciones, medianoches = [], []
+    cuidar, normalizar = CuidadosMayores._al_tiempo, Adultos.dia_adultos
+
+    def atender(s, minutos, dt=0.0):
+        antes = s.j.animo
+        centros = s.datos.get("centros", {})
+        recibos = sum(r.get("atendido", 0) for r in centros.values())
+        resultado = cuidar(s, minutos, dt)
+        nuevos = sum(r.get("atendido", 0) for r in s.datos.get("centros", {}).values())
+        if nuevos != recibos:
+            atenciones.append((s.p.dia, s.p.reloj, nuevos - recibos, antes, s.j.animo))
+        return resultado
+
+    def medianoche(p):
+        antes = p.j.animo
+        resultado = normalizar(p)
+        medianoches.append((p.dia, antes, p.j.animo, bool(p.j.perro)))
+        return resultado
+
+    # Observar ambos efectos reales sin reemplazar sus reglas ni apagar el resto del mundo.
+    monkeypatch.setattr(CuidadosMayores, "_al_tiempo", atender)
+    monkeypatch.setattr(Adultos, "dia_adultos", medianoche)
     p, s, l = _base(robot)
     menus_lugar.lugar(p, l)
     exterior = p.app.pila[-1]
@@ -70,9 +94,16 @@ def test_el_jugador_mayor_entra_recibe_cuidados_reales_y_sale_libremente(robot):
     assert personal["ingresos"] == 90 and personal["consumidos"] == 1
     assert personal["suministros"] == 1
     assert p.j.hambre == p.j.sed == p.j.sueno == p.j.suciedad == 15
-    # La medianoche nativa acerca el ánimo a 55: 40 + (55 - 40) * 0.12 = 41.8.
-    # A las 09:00 se completan los cuidados y añaden 75 / 10 = 7.5, sin sustituir ese efecto diario.
-    assert p.j.animo == pytest.approx(49.3)
+    # La medianoche aplica su normalización una vez; los sucesos ajenos conservan sus efectos.
+    assert len(medianoches) == 1
+    dia, antes, despues, perro = medianoches[0]
+    assert dia == 2 and not perro
+    assert despues == pytest.approx(antes + (55 - antes) * 0.12)
+    # Solo al completar las 24 horas se añade el beneficio real de calidad 75.
+    assert len(atenciones) == 1
+    dia, hora, recibos, antes, despues = atenciones[0]
+    assert (dia, hora, recibos) == (2, 540, 1)
+    assert despues == pytest.approx(antes + 7.5)
     xy = p.j.x, p.j.y
     assert s.salir(l)
     assert (p.j.x, p.j.y) == xy and s.estado(l) is None
