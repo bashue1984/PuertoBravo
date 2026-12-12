@@ -18,7 +18,7 @@ sección maquinas_tragaperras, y los números en tragaperras) y en el editor. El
 """
 import random
 
-from . import azar_comun, contenido
+from . import azar_comun, contenido, trucos_juegos, espiritu_estado as espiritu
 from .i18n import tr
 from .ajustes import Ajustes
 from .menus import Menu, Opcion
@@ -156,6 +156,8 @@ class Jugada:
         self.gratis = 0                  # líneas: giros gratis que quedan
         self.az = None                   # en un servidor que lleva el azar: [sid, número de tirada, decisiones] (azar_comun.py)
         self.de_gratis = False
+        self.coste_pendiente = None
+        self.cobrado = 0
 
     def son(self, nombre, vol=0.6):
         self.p.son(nombre, cat="interfaz", vol=vol)
@@ -164,19 +166,41 @@ class Jugada:
     def tirar(self):
         """Una tirada pagada (o gratis, si hay giros gratis). Devuelve la frase."""
         p, m = self.p, self.m
+        if espiritu.observador(p):
+            return ""
+        anterior = self._liquidar(False)
         coste = self.apuesta * (self.lineas if m["modo"] == "lineas" else 1)
         if self.gratis > 0:
             self.gratis -= 1
             coste = 0
         elif not p.pagar(coste):
             return ""
+        self.coste_pendiente, self.cobrado = coste, 0
+        gratis_antes = self.gratis
         self._semilla(coste)
         if m["modo"] == "bote":
             b = self._botes()
             b[m["id"]] = float(b.get(m["id"], AJ.entero("bote_inicial"))) + coste * AJ("bote_pct") / 100.0
         self.son("rueda_fortuna" if m["modo"] == "rueda" else "tragaperras_giro")
         texto = getattr(self, "_t_" + m["modo"])()
-        return texto + " " + tr("Tienes {euros}.").format(euros=euros(p.j.dinero))
+        pendiente = m["modo"] == "retener" and self.puede_retener or m["modo"] == "escalera" and self.premio > 0
+        practica = "" if pendiente else self._liquidar(self.cobrado > 0 or self.gratis > gratis_antes)
+        return " ".join(t for t in (anterior, texto, practica, tr("Tienes {euros}.").format(euros=euros(p.j.dinero))) if t)
+
+    def _liquidar(self, gana):
+        """La apuesta nativa se cuenta una vez, al cobrar o acabar sus decisiones."""
+        if self.coste_pendiente is None:
+            return ""
+        coste, self.coste_pendiente = self.coste_pendiente, None
+        self.premio, self.puede_retener = 0, False
+        if espiritu.observador(self.p):
+            return ""
+        return trucos_juegos.resultado(self.p, "tragaperras", gana, coste)
+
+    def cerrar(self):
+        texto = self._liquidar(False)
+        if texto:
+            self.p.decir(texto, True)
 
     def _semilla(self, coste):
         """En un servidor que lleva el azar, la tirada sale de su semilla y de su número: así él la puede repetir."""
@@ -191,6 +215,7 @@ class Jugada:
 
     def _ganar(self, g):
         if g > 0:
+            self.cobrado += g
             mas = {"m": self.m["id"], "a": self.apuesta, "l": self.lineas, "gratis": int(self.de_gratis)}
             if self.az is not None:
                 mas["az"] = list(self.az)
@@ -214,12 +239,16 @@ class Jugada:
         return _nombres(r) + ". " + (t or tr("Nada. Puedes retener rodillos y volver a tirar los demás gratis."))
 
     def retener(self, i):
+        if espiritu.observador(self.p):
+            return ""
         if not self.puede_retener:
             return tr("Ahora no se puede retener: primero tira.")
         self.retenidos ^= {i}
         return (tr("Retienes el rodillo {n}: {s}.") if i in self.retenidos else tr("Sueltas el rodillo {n}.")).format(n=i + 1, s=self.ultima[i]["nombre"])
 
     def volver_a_tirar(self):
+        if espiritu.observador(self.p):
+            return ""
         if not self.puede_retener:
             return tr("Ahora no hay nada que volver a tirar.")
         self.puede_retener = False
@@ -230,7 +259,9 @@ class Jugada:
         self.son("tragaperras_giro", vol=0.5)
         g, t = _paga_tres(self.m, r, self.apuesta)
         self._ganar(g)
-        return _nombres(r) + ". " + (t or tr("Nada.")) + " " + tr("Tienes {euros}.").format(euros=euros(self.p.j.dinero))
+        practica = self._liquidar(g > 0)
+        return " ".join(t for t in (_nombres(r) + ". " + (t or tr("Nada.")), practica,
+                                    tr("Tienes {euros}.").format(euros=euros(self.p.j.dinero))) if t)
 
     def _t_lineas(self):
         filas = [[_tirar(self.m, self.rng) for _ in range(5)] for _ in range(3)]
@@ -284,6 +315,8 @@ class Jugada:
         return _nombres(r) + ". " + tr("Nada.")
 
     def doblar(self, alto):
+        if espiritu.observador(self.p):
+            return ""
         if not self.premio:
             return tr("No tienes nada que doblar.")
         nueva = self.rng.randint(1, 14)
@@ -300,13 +333,16 @@ class Jugada:
                 return tr("Sale un {n}: ¡aciertas! Llegas a lo más alto de la escalera.").format(n=nueva) + " " + self.cobrar()
             return tr("Sale un {n}: ¡aciertas! Llevas {euros}. La carta es un {n}: ¿más alta o más baja?").format(n=nueva, euros=euros(self.premio))
         self.premio = 0
-        return tr("Sale un {n}: fallas y lo pierdes todo.").format(n=nueva)
+        return " ".join(t for t in (tr("Sale un {n}: fallas y lo pierdes todo.").format(n=nueva), self._liquidar(False)) if t)
 
     def cobrar(self):
+        if espiritu.observador(self.p):
+            return ""
         if not self.premio:
             return tr("No tienes nada que cobrar.")
         g, self.premio = self.premio, 0
         self._ganar(g)
+        self._liquidar(True)
         return tr("Cobras {euros}. Tienes {total}.").format(euros=euros(g), total=euros(self.p.j.dinero))
 
     def _botes(self):
@@ -325,6 +361,7 @@ class Jugada:
             g = self.bote()
             self._botes()[self.m["id"]] = AJ.entero("bote_inicial")
             contenido.ingreso(self.p, "tragaperras", g, m=self.m["id"], a=self.apuesta, l=self.lineas, gratis=int(self.de_gratis), **({"az": list(self.az)} if self.az else {}))
+            self.cobrado += g
             self.p.dar_dinero(g)
             self.son("tragaperras_bote", vol=0.8)
             return _nombres(r) + ". " + tr("¡¡EL GRAN BOTE!! Te llevas {euros}.").format(euros=euros(g))
@@ -381,7 +418,7 @@ def menu_maquina(p, m, rng=None):
         lista.append(Opcion(tr("Dejar la máquina"), lambda: app.cerrar(menu), ayuda=tr("Vuelves al sitio. Lo que has ganado ya está en tu dinero.")))
         return lista
     menu = Menu(app, lambda: tr("{nombre}. Tienes {euros}").format(nombre=m["nombre"], euros=euros(p.j.dinero)), ops,
-                intro=m.get("desc") or None)
+                intro=m.get("desc") or None, al_cerrar=j.cerrar)
     app.abrir(menu)
     return j
 

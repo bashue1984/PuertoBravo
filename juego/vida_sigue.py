@@ -10,14 +10,11 @@ el testamento, la herencia y el relevo, y los fans y la prensa del corazón.
   coge menos confianza; una mancha de sangre puede delatarte ante un policía cercano. Se lava en casa (la lavadora) o en
   la lavandería, pagando. Con poca higiene y sin perfume, en un paso de sigilo los vigilantes te huelen antes de
   descubrirte; el perfume (en la droguería del súper) sube el trato unas horas y tapa el olor.
-- Envejecer (opción «Envejecer»: no, despacio o normal): cumples años con los días; con la edad, frases y efectos
-  suaves que nunca impiden jugar. En la notaría haces testamento por menú: quién hereda tus casas, tus negocios, tu dinero
-  y tu banda, y quién sigue tu historia. Con «Muerte permanente» (no, de serie), al morir se lee el testamento y sigues
-  como tu hija o tu hijo adulto (o quien elegiste), con su apellido, lo heredado, las deudas y los enemigos; si no hay
-  nadie, la partida acaba con el resumen de la vida. Quien queda vive el duelo unos días. Desde la 1.8.4 (foro), quien
-  hereda es otra persona: su salud, su edad y su aspecto, sin lo personal de quien murió, y deja de estar por la ciudad
-  como alguien aparte; con «Al morir con muerte permanente» en preguntar, un menú deja elegir entre seguir como el
-  heredero, una partida nueva o terminar con el resumen.
+- Envejecer: el calendario real y el ciclo vital comparten una edad canónica. La inmortalidad detiene la edad adulta,
+  y el envejecimiento espiritual conserva la movilidad hasta cambiar de forma. El testamento permite un relevo adulto
+  automático si se eligió expresamente; en los demás casos hay elección entre un heredero disponible y el hospital.
+  Sin heredero, el hospital continúa el mismo mundo con un cuerpo nuevo. Los gustos, relaciones y noticias conservan
+  sus reglas nativas.
 - Fans y prensa del corazón (opción «Fans y prensa del corazón»): con muchos seguidores en El Muelle, gente que te para
   por la calle para una foto o un autógrafo, y titulares de cotilleo sobre tus citas en El Muelle.
 
@@ -32,7 +29,7 @@ import zlib
 
 from .ajustes import Ajustes, quien_es
 from .mente import huecos, _num, _textos
-from . import registro, ciclo_vida, herencia_personaje
+from . import registro, ciclo_vida, continuacion_vida, espiritu
 
 AJG = Ajustes("gustos", {
     "n_gustos": 3, "n_disgustos": 2, "descubrir_prob": 40, "anio_dias": 60, "cumple_mult": 3, "gusto_mult": 2, "disgusto_afinidad": 4,
@@ -459,6 +456,9 @@ class VidaSigue:
 
     # ================================================================== envejecer
     def vs_edad(self):
+        c = getattr(self.j, "ciclo_vida", {}).get("jugador")
+        if isinstance(c, dict) and c.get("id"):
+            return int(ciclo_vida.edad(self))
         d = self.mv()
         if "edad" not in d:
             d["edad"] = int(AJV("edad_inicial") + random.randint(-AJV.entero("edad_azar"), AJV.entero("edad_azar")))
@@ -473,8 +473,14 @@ class VidaSigue:
             return
         d = self.mv()
         edad = self.vs_edad()
+        if (espiritu.en_espiritu(self) or getattr(self, "_continuacion_hospital_tiempo", False)
+                or self.truco("inmortal") and edad >= 18 or ciclo_vida.calendario_activo(self)):
+            d.update(edad=edad, edad_dia=self.dia)
+            return
         if self.dia - int(d.get("edad_dia", self.dia)) >= self._vs_dias_anio():
             d["edad"] = edad = edad + 1
+            if getattr(self.j, "ciclo_vida", {}).get("jugador"):
+                ciclo_vida.cuerpo(self)["edad_dias"] = edad * ciclo_vida.ANIO
             d["edad_dia"] = self.dia
             self.son("cumple_aviso", cat="interfaz", vol=0.5)
             t = AJV.frase("frases_cumple", edad=edad)
@@ -486,7 +492,7 @@ class VidaSigue:
 
     def vs_factor_velocidad(self):
         """Con los años, algo más despacio a pie. Nunca impide jugar."""
-        if not envejecer_activo(self):
+        if not envejecer_activo(self) or espiritu.en_espiritu(self) or espiritu.envejecimiento(self):
             return 1.0
         e = self.vs_edad()
         return AJV("velocidad_anciano") if e >= AJV("anciano") else AJV("velocidad_mayor") if e >= AJV("mayor") else 1.0
@@ -547,31 +553,10 @@ class VidaSigue:
         return rel[0][0] if rel else None
 
     def vs_al_morir(self):
-        """Con la muerte permanente: se lee el testamento y, según la opción «Al morir con muerte permanente», se pregunta en
-        un menú (seguir como tu heredero, una partida nueva o terminar con el resumen) o sigue directamente tu heredero.
-        Sin nadie que siga, la partida acaba. True si se encarga."""
+        """El mundo continúa como espíritu, heredero o paciente del hospital."""
         if PJ.evitar_muerte(self):
             return True
-        if not muerte_permanente(self):
-            return False
-        from .menus import Dialogo
-        difunto = (self.j.nombre + " " + self.j.apellido).strip()
-        relevo = self.vs_relevo_elegido()
-        if self.cfg["muerte_permanente_relevo"] == "heredero":
-            if (getattr(self.j, "ciclo_vida", {}).get("familia") and ciclo_vida.hijos(self)) or not relevo:
-                return herencia_personaje.muerte_natural(self, automatico=True)
-        self.son("testamento_lectura", cat="interfaz", vol=0.7)
-        lineas = [(tr("Narrador"), quien_es(AJV.frase("frases_lectura", difunto=difunto)))]
-        if self.cfg["muerte_permanente_relevo"] == "heredero":
-            if not relevo:
-                self._vs_terminar(lineas, difunto, AJV.frase("frases_fin", difunto=difunto))
-                return True
-            self.app.abrir(Dialogo(self.app, lineas + self.vs_hacer_relevo(relevo, difunto)))
-            return True
-        if relevo:
-            lineas.append((tr("Narrador"), self.vs_relevo_txt(relevo)))
-        self.app.abrir(Dialogo(self.app, lineas, lambda: self.vs_menu_muerte(relevo, difunto)))
-        return True
+        return continuacion_vida.al_morir(self)
 
     def vs_relevo_txt(self, relevo):
         """Quien puede seguir tu historia, dicho para el menú de la muerte: «Lucía, tu pareja, de 29 años»."""
@@ -587,41 +572,9 @@ class VidaSigue:
         return tr("Puede seguir tu historia {n}, {que}, de {edad} años.").format(n=nombre, que=que, edad=edad)
 
     def vs_menu_muerte(self, relevo, difunto):
-        """El menú tras la lectura del testamento: seguir como tu heredero (si lo hay), empezar una partida nueva o terminar
-        con el resumen de tu vida. No se sale con Escape: hay que elegir."""
-        from .menus import Menu, Opcion, Dialogo
-        app = self.app
-        m = None
+        """Elige un heredero adulto real o la recuperación en el hospital."""
+        return continuacion_vida.abrir_eleccion(self)
 
-        def seguir():
-            app.cerrar(m)
-            app.abrir(Dialogo(app, self.vs_hacer_relevo(relevo, difunto)))
-
-        def nueva():
-            app.cerrar(m)
-            from . import menus_vida
-
-            def empezar():
-                app.volver_al_menu()
-                menus_vida.elegir_personaje(app)
-            self.transicion = True
-            app.abrir(Dialogo(app, [(tr("Narrador"), quien_es(AJV.frase("frases_fin_elegido", difunto=difunto)))], empezar))
-
-        def terminar():
-            app.cerrar(m)
-            self._vs_terminar([], difunto, AJV.frase("frases_fin_elegido" if relevo else "frases_fin", difunto=difunto))
-        ops = []
-        if relevo:
-            ops.append(Opcion(tr("Seguir como {n}").format(n=self.vs_nombre_de(relevo)), seguir,
-                              ayuda=self.vs_relevo_txt(relevo) + " " + tr("Empieza con su propia salud, su edad y su aspecto, y con lo que le dejas en el "
-                                                                          "testamento, las deudas y los enemigos.")))
-        ops.append(Opcion(tr("Empezar una partida nueva"), nueva,
-                          ayuda=tr("Esta vida termina aquí y eliges personaje para empezar la historia desde el principio. Tus partidas guardadas no se tocan.")))
-        ops.append(Opcion(tr("Terminar con el resumen de tu vida"), terminar,
-                          ayuda=tr("Esta vida termina aquí: oyes el resumen de tu vida y vuelves al menú principal. Tus partidas guardadas no se tocan.")))
-        m = Menu(app, tr("Has muerto. ¿Cómo sigue la historia?"), ops, escapable=False,
-                 intro=self.vs_relevo_txt(relevo) if relevo else tr("No hay nadie que pueda seguir tu historia."))
-        app.abrir(m)
 
     def _vs_terminar(self, lineas, difunto, frase):
         """Aquí acaba la partida: la frase del final y el resumen de la vida, y al menú principal."""
@@ -650,15 +603,18 @@ class VidaSigue:
     PERSONAL = ("hambre", "sueno", "sed", "suciedad", "its", "efectos", "adiccion", "ultima_dosis", "lesion", "foco", "gimnasio_dia", "cafeina",
                 "blindaje", "agachado", "estrellas", "puntos_busqueda", "antecedentes", "justicia", "carne_puntos", "cargos_helicoptero", "alias",
                 "titulos", "universidad", "biblioteca", "contrato", "policia", "iglesia", "quedadas", "peticion_pareja", "mudanza", "convive_hoy",
-                "ropa", "calzado", "accesorios", "arma_guardada")
+                "ropa", "calzado", "accesorios", "arma_guardada", "heridas", "salud_vida")
 
     def vs_relevar(self, relevo, t, difunto):
         if relevo not in {clave for clave, _ in self.vs_relevos()}:
             return tr("No hay nadie que pueda seguir tu historia."), []
         candidato = HI.candidato(self, relevo)
         cambio_doble = self.sis.doble_jugador.preparar_cambio()
+        alma = self.sis.espiritu.preparar_cambio()
+        cuerpo_anterior = ciclo_vida.cuerpo(self)
         with HI.cambio(self):
             resultado = self._vs_relevar_persona(relevo, t, difunto, candidato)
+        self.sis.espiritu.cambiar(alma, cuerpo_anterior)
         self.sis.doble_jugador.cambiar(cambio_doble)
         return resultado
 

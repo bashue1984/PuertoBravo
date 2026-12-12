@@ -1,9 +1,71 @@
 """Menús y diálogos hablados. Todo se maneja con flechas, Intro y Escape."""
 from .i18n import tr
 import unicodedata
+from functools import wraps
 
 import pygame
 from . import registro, cuadro_windows
+
+
+def _espiritu_observador(app):
+    p = getattr(app, "partida", None)
+    sistema = getattr(getattr(p, "sis", None), "espiritu", None)
+    return bool(sistema is not None and sistema.observador())
+
+
+def _espiritu_denegar(app):
+    app.decir(tr("Como espíritu observador puedes mirar y viajar. Reencarna o activa los poderes del espíritu para actuar."), True)
+    return False
+
+
+def _espiritu_permitir(app, funcion, *args, **kw):
+    """Ámbito explícito de menús informativos; nunca habilita acciones físicas."""
+    previo = getattr(app, "_espiritu_menus_permitidos", 0)
+    app._espiritu_menus_permitidos = previo + 1
+    try:
+        return funcion(*args, **kw)
+    finally:
+        app._espiritu_menus_permitidos = previo
+
+
+def _espiritu_fisico(app, funcion, *args, **kw):
+    """Una acción física no propaga permisos informativos a sus descendientes."""
+    previo = getattr(app, "_espiritu_menus_permitidos", 0)
+    app._espiritu_menus_permitidos = 0
+    try:
+        return funcion(*args, **kw)
+    finally:
+        app._espiritu_menus_permitidos = previo
+
+
+def _espiritu_proteger(app, funcion, lectura=None):
+    if funcion is None:
+        return None
+    if getattr(funcion, "_espiritu_app", None) is app:
+        if lectura is not False or not getattr(funcion, "_espiritu_lectura", False):
+            return funcion
+    lectura = bool(getattr(app, "_espiritu_menus_permitidos", 0) if lectura is None else lectura)
+    p = getattr(app, "partida", None)
+    jugador = getattr(p, "j", None)
+    comunidad = getattr(jugador, "comunidad", None)
+    ciclo = getattr(comunidad, "ciclo_vida", {})
+    cuerpo = ciclo.get("jugador", {}).get("id")
+
+    @wraps(funcion)
+    def protegida(*args, **kw):
+        if p is not None and (getattr(app, "partida", None) is not p or getattr(p, 'j', None) is not jugador):
+            return False
+        actual = getattr(getattr(jugador, "comunidad", None), "ciclo_vida", {})
+        if cuerpo is not None and actual.get("jugador", {}).get("id") != cuerpo:
+            return False
+        if _espiritu_observador(app) and not lectura:
+            return _espiritu_denegar(app)
+        if lectura:
+            return _espiritu_permitir(app, funcion, *args, **kw)
+        return _espiritu_fisico(app, funcion, *args, **kw)
+    protegida._espiritu_app = app
+    protegida._espiritu_lectura = lectura
+    return protegida
 
 
 def _dice_menu(app, texto):
@@ -93,13 +155,14 @@ class Menu:
     margen_espacio = 0.0                   # segundos tras abrirse en que el Espacio no elige: el menú que sale en pleno tiroteo (1.8.4, foro)
     _abierto = 0.0
 
-    def __init__(self, app, titulo, opciones, al_cerrar=None, escapable=True, intro=None):
+    def __init__(self, app, titulo, opciones, al_cerrar=None, escapable=True, intro=None, espiritu=None):
         self.app = app
         self._titulo = titulo
         self._fuente = opciones            # lista o función que devuelve la lista
         self.opciones = []
         self.i = 0
-        self.al_cerrar = al_cerrar
+        self.espiritu = bool(getattr(app, "_espiritu_menus_permitidos", 0) if espiritu is None else espiritu)
+        self.al_cerrar = _espiritu_proteger(app, al_cerrar, self.espiritu)
         self.escapable = escapable
         self.intro = intro
         self.refrescar(False)
@@ -114,9 +177,17 @@ class Menu:
         if self.escapable and not any(o.texto.startswith(SALIDAS) for o in self.opciones[-2:]):
             self.opciones.append(Opcion(tr("Volver"), self._volver, ayuda=tr("Vuelve atrás. También sirve Escape.")))
         self.i = max(0, min(self.i, len(self.opciones) - 1))
+        for opcion in self.opciones:
+            self._proteger(opcion)
         self._opciones_base = tuple(self.opciones)
         if hablar:
             self.leer()
+
+    def _proteger(self, opcion):
+        lectura = self.espiritu or opcion.accion == self._volver
+        opcion.accion = _espiritu_proteger(self.app, opcion.accion, lectura)
+        opcion.ajuste = _espiritu_proteger(self.app, opcion.ajuste, self.espiritu)
+        opcion.varios = _espiritu_proteger(self.app, getattr(opcion, "varios", None), self.espiritu)
 
     def _volver(self):
         self.app.cerrar(self)
@@ -168,6 +239,7 @@ class Menu:
             self.i = max(0, len(self.opciones) - 1)
             self.leer()
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER) and (getattr(ev, "mod", 0) & pygame.KMOD_SHIFT) and self.opciones                 and getattr(self.opciones[self.i], "varios", None) is not None:
+            self._proteger(self.opciones[self.i])
             pedir_numero(self.app, tr("¿Cuántos? Escribe el número y pulsa Intro"), self.opciones[self.i].varios, tope=100000)      # foro 1057
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
             if not self.opciones:
@@ -175,6 +247,7 @@ class Menu:
             if k == pygame.K_SPACE and self._abierto < self.margen_espacio:
                 return                                           # el Espacio venía de disparar: no elige nada sin querer
             o = self.opciones[self.i]
+            self._proteger(o)
             if o.accion:
                 if not o.callado:
                     self.app.son("menu_ok")
@@ -187,6 +260,7 @@ class Menu:
                 self.leer()
         elif k in (pygame.K_LEFT, pygame.K_RIGHT):
             if self.opciones and self.opciones[self.i].ajuste:
+                self._proteger(self.opciones[self.i])
                 self.app.son("menu_ajuste")
                 self.opciones[self.i].ajuste(1 if k == pygame.K_RIGHT else -1)
                 self.leer()
@@ -254,7 +328,7 @@ class Dialogo:
         self.app = app
         self.lineas = [tuple(l) for l in lineas]
         self.i = 0
-        self.al_terminar = al_terminar
+        self.al_terminar = _espiritu_proteger(app, al_terminar)
         self.primera = True
         self.voces = voces              # una grabación por frase, o None donde no hay
         self.escena = escena or bool(voces)      # una escena de la historia (misiones, tutoriales): puede ir seguida
@@ -472,7 +546,7 @@ class EntradaTexto:
     def __init__(self, app, titulo, al_aceptar, inicial="", secreto=False, maximo=120, ayuda=None, propuestas=None):
         self.app = app
         self.titulo = titulo
-        self.al_aceptar = al_aceptar
+        self.al_aceptar = _espiritu_proteger(app, al_aceptar)
         self.texto = inicial or ""
         self.secreto = secreto
         self.maximo = maximo

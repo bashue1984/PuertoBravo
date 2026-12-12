@@ -362,19 +362,13 @@ def test_muerte_permanente_sigue_tu_hijo(robot, sexo):
     assert "ya no está" in robot.dicho() or "recuerda" in robot.dicho() or "parecía" in robot.dicho()
 
 
-def test_muerte_permanente_sin_heredero_termina_si_lo_eliges(robot, monkeypatch):
+def test_muerte_permanente_sin_heredero_sigue_en_hospital_sin_game_over(robot, monkeypatch):
+    from juego import ciclo_vida as C
     p = _partida(robot, muerte_permanente=True, muerte_permanente_relevo="preguntar")
-    vuelta = []
-    monkeypatch.setattr(robot.app, "volver_al_menu", lambda: vuelta.append(1))
+    monkeypatch.setattr(robot.app, "volver_al_menu", lambda: pytest.fail("No hay game over por falta de heredero"))
     p.morir()
-    assert "Dani Roca" in robot.dicho()
-    robot.tecla(pygame.K_ESCAPE)
-    menu = robot.app.pila[-1]
-    menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto == "Terminar con el resumen de tu vida")
-    robot.tecla(pygame.K_RETURN)
     robot.saltar_dialogos()
-    assert vuelta
-
+    assert robot.p is p and p.app.pila[-1] is p and C.edad(p) == 18
 
 def test_sin_muerte_permanente_como_siempre(robot):
     p = _partida(robot)
