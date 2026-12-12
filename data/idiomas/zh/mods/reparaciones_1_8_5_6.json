@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Estrés sin efectos perjudiciales": "压力不产生有害影响",
+    "Conserva el nivel de estrés, pero evita sus crisis, temblores, insomnio y penalizaciones de ánimo, puntería y trato. Solo elimina secuelas del sistema de estrés; no cura heridas, enfermedades ni efectos de sustancias y no impide otras muertes. Apagado de serie y solo sin conexión.": "保留压力数值，但避免压力危机、发抖、失眠，以及对心情、瞄准和社交的惩罚。只移除压力系统造成的后遗症；不会治疗受伤、疾病或物质作用，也不会阻止其他原因导致的死亡。默认关闭，仅限离线游戏。",
+    "Siempre limpio y sin mal olor": "始终干净且无体味",
+    "Mantiene limpio solo al jugador y evita el mal olor. Los demás personajes siguen necesitando lavarse con la vida realista. Apagado de serie y solo sin conexión.": "仅让玩家保持干净并避免异味。开启真实生活后，其他角色仍须洗澡清洁。默认关闭，仅限离线游戏。",
+    "Con las minas activadas, adhiere la bomba al vehículo físico fijado con Q a doce metros o, si no hay otro blanco válido, al que ocupas. Sirve en tierra, mar y aire. Si estás a pie y no hay un vehículo válido, coloca la mina en el suelo con su activación normal por contacto. La cuenta atrás empieza al colocarla: cinco segundos del mundo para salir y alejarte. Al vencer, la bomba estalla y destruye el vehículo salvo que lo ocupes con Tu vehículo no se rompe activado. Ningún contacto, tripulante ni teletransporte la dispara antes. Conserva el tiempo restante al guardar y cambiar de mapa; espera mientras el vehículo está guardado, fuera del mapa activo o las minas están apagadas. Una venta definitiva la retira. Las minas del suelo mantienen su activación por contacto. Desactivar solo Pegar las minas a un vehículo cambia las colocaciones futuras, no cancela las bombas ya adheridas.": "开启地雷后，将炸弹附着在用Q选中的十二米内真实载具上；没有其他有效目标时，附着在你乘坐的载具上。适用于陆地、海上和空中。步行且没有有效载具时，会在地面放置普通接触触发地雷。放置时开始倒计时：有五秒世界时间可以离开载具并走远。倒计时结束后炸弹爆炸并摧毁载具，除非你仍在其中且开启了自己的载具保护。接触、乘员和传送不会提前引爆。保存和切换地图会保留剩余时间；载具存放中、不在当前地图或地雷关闭时暂停计时。永久出售载具会移除炸弹。地面地雷仍通过接触触发。仅关闭附着载具选项只影响之后放置的地雷，不会取消已经附着的炸弹。",
+    "Sin estrés por disparos y explosiones": "枪声和爆炸不增加压力",
+    "Bloquea solo el aumento de estrés del jugador por disparos y explosiones. El daño y las demás consecuencias siguen activos.": "仅阻止枪声和爆炸增加玩家的压力。伤害及其他后果仍然有效。",
+    "Sin estrés por consecuencias policiales": "警务后果不增加压力",
+    "Bloquea solo el estrés del jugador por subir la búsqueda, las esposas y entrar en una celda.": "仅阻止通缉等级上升、被戴上手铐和进入牢房增加玩家的压力。",
+    "Sin estrés por dolor y hospital": "疼痛和住院不增加压力",
+    "Bloquea solo el estrés del jugador por dolor y despertar en el hospital. No cura ni impide daño o enfermedades.": "仅阻止疼痛和在医院醒来增加玩家的压力。不会治疗或阻止伤害和疾病。",
+    "Sin estrés por rupturas y duelo": "分手和丧事不增加压力",
+    "Bloquea solo el estrés del jugador por rupturas y funerales.": "仅阻止分手和葬礼增加玩家的压力。",
+    "Sin estrés por nacimientos": "婴儿出生不增加压力",
+    "Bloquea solo el estrés del jugador al nacer un bebé.": "仅阻止婴儿出生增加玩家的压力。",
+    "Sin estrés por facturas": "账单不增加压力",
+    "Bloquea solo el estrés del jugador al recibir facturas. Las deudas siguen existiendo.": "仅阻止收到账单增加玩家的压力。债务仍然存在。",
+    "Sin estrés por misiones fallidas": "任务失败不增加压力",
+    "Bloquea solo el estrés del jugador por fallar misiones. No cambia su resultado.": "仅阻止任务失败增加玩家的压力。不会改变任务结果。",
+    "Sin estrés por cambios de pensamiento": "思维变化不增加压力",
+    "Bloquea solo los aumentos de estrés del jugador por abandonar pensamientos y responder a voces interiores. Conserva el alivio y los demás efectos.": "仅阻止放弃某种想法和回应内心声音增加玩家的压力。缓解压力及其他效果保持不变。",
+    "Sin estrés por delitos propios": "自身犯罪不增加压力",
+    "Bloquea solo el estrés del jugador por sus propios delitos y muertes causadas, incluso si le desagradan. No protege a los NPC.": "仅阻止玩家自己的犯罪和造成的死亡增加压力，即使玩家厌恶这些行为。不会保护 NPC。"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Estrés sin efectos perjudiciales": "Căng thẳng không gây tác hại",
+    "Conserva el nivel de estrés, pero evita sus crisis, temblores, insomnio y penalizaciones de ánimo, puntería y trato. Solo elimina secuelas del sistema de estrés; no cura heridas, enfermedades ni efectos de sustancias y no impide otras muertes. Apagado de serie y solo sin conexión.": "Giữ mức căng thẳng nhưng ngăn khủng hoảng, run rẩy, mất ngủ và các bất lợi về tâm trạng, ngắm bắn và giao tiếp. Chỉ loại bỏ hậu quả của hệ thống căng thẳng; không chữa vết thương, bệnh tật hay tác dụng của chất kích thích và không ngăn các nguyên nhân tử vong khác. Mặc định tắt, chỉ dùng khi chơi ngoại tuyến.",
+    "Siempre limpio y sin mal olor": "Luôn sạch sẽ và không có mùi cơ thể",
+    "Mantiene limpio solo al jugador y evita el mal olor. Los demás personajes siguen necesitando lavarse con la vida realista. Apagado de serie y solo sin conexión.": "Chỉ giữ người chơi sạch sẽ và ngăn mùi cơ thể. Các nhân vật khác vẫn phải tắm rửa khi bật cuộc sống thực tế. Mặc định tắt, chỉ dùng khi chơi ngoại tuyến.",
+    "Con las minas activadas, adhiere la bomba al vehículo físico fijado con Q a doce metros o, si no hay otro blanco válido, al que ocupas. Sirve en tierra, mar y aire. Si estás a pie y no hay un vehículo válido, coloca la mina en el suelo con su activación normal por contacto. La cuenta atrás empieza al colocarla: cinco segundos del mundo para salir y alejarte. Al vencer, la bomba estalla y destruye el vehículo salvo que lo ocupes con Tu vehículo no se rompe activado. Ningún contacto, tripulante ni teletransporte la dispara antes. Conserva el tiempo restante al guardar y cambiar de mapa; espera mientras el vehículo está guardado, fuera del mapa activo o las minas están apagadas. Una venta definitiva la retira. Las minas del suelo mantienen su activación por contacto. Desactivar solo Pegar las minas a un vehículo cambia las colocaciones futuras, no cancela las bombas ya adheridas.": "Khi bật mìn, gắn bom vào phương tiện thực được chọn bằng Q trong phạm vi mười hai mét, hoặc phương tiện bạn đang ngồi nếu không có mục tiêu hợp lệ khác. Dùng được trên bộ, trên biển và trên không. Khi đi bộ và không có phương tiện hợp lệ, đặt mìn xuống đất với cơ chế kích hoạt khi chạm bình thường. Đếm ngược bắt đầu khi đặt: năm giây thời gian thế giới để xuống xe và tránh xa. Hết giờ, bom nổ và phá hủy phương tiện, trừ khi bạn đang ở trong đó và bật bảo vệ phương tiện của mình. Va chạm, hành khách và dịch chuyển không làm nổ sớm. Lưu trò chơi và chuyển bản đồ giữ thời gian còn lại; đồng hồ dừng khi phương tiện được cất, ở ngoài bản đồ đang hoạt động hoặc mìn bị tắt. Bán vĩnh viễn sẽ loại bỏ bom. Mìn trên mặt đất vẫn kích hoạt khi chạm. Chỉ tắt tính năng gắn vào phương tiện sẽ đổi cách đặt mìn tiếp theo, không hủy bom đã gắn.",
+    "Sin estrés por disparos y explosiones": "Không căng thẳng do tiếng súng và vụ nổ",
+    "Bloquea solo el aumento de estrés del jugador por disparos y explosiones. El daño y las demás consecuencias siguen activos.": "Chỉ chặn mức căng thẳng tăng thêm của người chơi do tiếng súng và vụ nổ. Sát thương và các hậu quả khác vẫn áp dụng.",
+    "Sin estrés por consecuencias policiales": "Không căng thẳng do hậu quả từ cảnh sát",
+    "Bloquea solo el estrés del jugador por subir la búsqueda, las esposas y entrar en una celda.": "Chỉ chặn căng thẳng của người chơi do tăng mức truy nã, bị còng tay và vào phòng giam.",
+    "Sin estrés por dolor y hospital": "Không căng thẳng do đau đớn và bệnh viện",
+    "Bloquea solo el estrés del jugador por dolor y despertar en el hospital. No cura ni impide daño o enfermedades.": "Chỉ chặn căng thẳng của người chơi do đau đớn và tỉnh dậy trong bệnh viện. Không chữa trị hay ngăn sát thương hoặc bệnh tật.",
+    "Sin estrés por rupturas y duelo": "Không căng thẳng do chia tay và tang chế",
+    "Bloquea solo el estrés del jugador por rupturas y funerales.": "Chỉ chặn căng thẳng của người chơi do chia tay và đám tang.",
+    "Sin estrés por nacimientos": "Không căng thẳng do sinh con",
+    "Bloquea solo el estrés del jugador al nacer un bebé.": "Chỉ chặn căng thẳng của người chơi khi em bé chào đời.",
+    "Sin estrés por facturas": "Không căng thẳng do hóa đơn",
+    "Bloquea solo el estrés del jugador al recibir facturas. Las deudas siguen existiendo.": "Chỉ chặn căng thẳng của người chơi khi nhận hóa đơn. Các khoản nợ vẫn còn.",
+    "Sin estrés por misiones fallidas": "Không căng thẳng do nhiệm vụ thất bại",
+    "Bloquea solo el estrés del jugador por fallar misiones. No cambia su resultado.": "Chỉ chặn căng thẳng của người chơi do thất bại nhiệm vụ. Không thay đổi kết quả nhiệm vụ.",
+    "Sin estrés por cambios de pensamiento": "Không căng thẳng do thay đổi suy nghĩ",
+    "Bloquea solo los aumentos de estrés del jugador por abandonar pensamientos y responder a voces interiores. Conserva el alivio y los demás efectos.": "Chỉ chặn mức căng thẳng tăng thêm của người chơi khi từ bỏ suy nghĩ và đáp lại tiếng nói nội tâm. Giữ nguyên tác dụng giảm căng thẳng và các hiệu ứng khác.",
+    "Sin estrés por delitos propios": "Không căng thẳng do tội ác của bản thân",
+    "Bloquea solo el estrés del jugador por sus propios delitos y muertes causadas, incluso si le desagradan. No protege a los NPC.": "Chỉ chặn căng thẳng của người chơi do tội ác và cái chết mình gây ra, kể cả khi không thích chúng. Không bảo vệ NPC."
+  }
+}

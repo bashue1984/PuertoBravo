@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Estrés sin efectos perjudiciales": "Stres bez szkodliwych skutków",
+    "Conserva el nivel de estrés, pero evita sus crisis, temblores, insomnio y penalizaciones de ánimo, puntería y trato. Solo elimina secuelas del sistema de estrés; no cura heridas, enfermedades ni efectos de sustancias y no impide otras muertes. Apagado de serie y solo sin conexión.": "Zachowuje poziom stresu, ale zapobiega kryzysom, drżeniu, bezsenności oraz karom do nastroju, celności i kontaktów z ludźmi. Usuwa wyłącznie skutki systemu stresu; nie leczy ran, chorób ani działania substancji i nie zapobiega innym przyczynom śmierci. Domyślnie wyłączone, tylko offline.",
+    "Siempre limpio y sin mal olor": "Zawsze czysto i bez nieprzyjemnego zapachu",
+    "Mantiene limpio solo al jugador y evita el mal olor. Los demás personajes siguen necesitando lavarse con la vida realista. Apagado de serie y solo sin conexión.": "Utrzymuje czystość tylko gracza i zapobiega nieprzyjemnemu zapachowi. Pozostali bohaterowie nadal muszą się myć przy włączonym realistycznym życiu. Domyślnie wyłączone, tylko offline.",
+    "Con las minas activadas, adhiere la bomba al vehículo físico fijado con Q a doce metros o, si no hay otro blanco válido, al que ocupas. Sirve en tierra, mar y aire. Si estás a pie y no hay un vehículo válido, coloca la mina en el suelo con su activación normal por contacto. La cuenta atrás empieza al colocarla: cinco segundos del mundo para salir y alejarte. Al vencer, la bomba estalla y destruye el vehículo salvo que lo ocupes con Tu vehículo no se rompe activado. Ningún contacto, tripulante ni teletransporte la dispara antes. Conserva el tiempo restante al guardar y cambiar de mapa; espera mientras el vehículo está guardado, fuera del mapa activo o las minas están apagadas. Una venta definitiva la retira. Las minas del suelo mantienen su activación por contacto. Desactivar solo Pegar las minas a un vehículo cambia las colocaciones futuras, no cancela las bombas ya adheridas.": "Przy włączonych minach przyczepia bombę do rzeczywistego pojazdu wybranego klawiszem Q w odległości do dwunastu metrów albo do zajmowanego pojazdu, jeśli nie ma innego poprawnego celu. Działa na lądzie, morzu i w powietrzu. Pieszo, bez odpowiedniego pojazdu, kładzie zwykłą minę kontaktową na ziemi. Odliczanie zaczyna się przy umieszczeniu: pięć sekund czasu świata na wyjście i oddalenie się. Następnie bomba wybucha i niszczy pojazd, chyba że jesteś w środku i masz włączoną ochronę swojego pojazdu. Kontakt, pasażerowie i teleportacja nie powodują wcześniejszego wybuchu. Zapis i zmiana mapy zachowują pozostały czas; odliczanie czeka, gdy pojazd jest przechowywany, poza aktywną mapą lub miny są wyłączone. Ostateczna sprzedaż usuwa bombę. Miny naziemne nadal uruchamiają się przez kontakt. Wyłączenie samego przyczepiania do pojazdów zmienia przyszłe umieszczenia, ale nie usuwa już przyczepionych bomb.",
+    "Sin estrés por disparos y explosiones": "Bez stresu od strzałów i wybuchów",
+    "Bloquea solo el aumento de estrés del jugador por disparos y explosiones. El daño y las demás consecuencias siguen activos.": "Blokuje tylko wzrost stresu gracza wywołany strzałami i wybuchami. Obrażenia i pozostałe skutki nadal obowiązują.",
+    "Sin estrés por consecuencias policiales": "Bez stresu od działań policji",
+    "Bloquea solo el estrés del jugador por subir la búsqueda, las esposas y entrar en una celda.": "Blokuje tylko stres gracza związany ze wzrostem poziomu poszukiwania, zakuciem w kajdanki i wejściem do celi.",
+    "Sin estrés por dolor y hospital": "Bez stresu od bólu i szpitala",
+    "Bloquea solo el estrés del jugador por dolor y despertar en el hospital. No cura ni impide daño o enfermedades.": "Blokuje tylko stres gracza wywołany bólem i przebudzeniem w szpitalu. Nie leczy ani nie zapobiega obrażeniom i chorobom.",
+    "Sin estrés por rupturas y duelo": "Bez stresu od rozstań i żałoby",
+    "Bloquea solo el estrés del jugador por rupturas y funerales.": "Blokuje tylko stres gracza wywołany rozstaniami i pogrzebami.",
+    "Sin estrés por nacimientos": "Bez stresu od narodzin dziecka",
+    "Bloquea solo el estrés del jugador al nacer un bebé.": "Blokuje tylko stres gracza związany z narodzinami dziecka.",
+    "Sin estrés por facturas": "Bez stresu od rachunków",
+    "Bloquea solo el estrés del jugador al recibir facturas. Las deudas siguen existiendo.": "Blokuje tylko stres gracza wywołany otrzymaniem rachunków. Długi nadal istnieją.",
+    "Sin estrés por misiones fallidas": "Bez stresu od nieudanych misji",
+    "Bloquea solo el estrés del jugador por fallar misiones. No cambia su resultado.": "Blokuje tylko stres gracza wywołany niepowodzeniem misji. Nie zmienia ich wyniku.",
+    "Sin estrés por cambios de pensamiento": "Bez stresu od zmian myślenia",
+    "Bloquea solo los aumentos de estrés del jugador por abandonar pensamientos y responder a voces interiores. Conserva el alivio y los demás efectos.": "Blokuje tylko wzrost stresu gracza przy porzucaniu myśli i odpowiadaniu na wewnętrzne głosy. Zachowuje ulgę i pozostałe efekty.",
+    "Sin estrés por delitos propios": "Bez stresu od własnych przestępstw",
+    "Bloquea solo el estrés del jugador por sus propios delitos y muertes causadas, incluso si le desagradan. No protege a los NPC.": "Blokuje tylko stres gracza wywołany własnymi przestępstwami i spowodowanymi zgonami, nawet jeśli ich nie lubi. Nie chroni NPC."
+  }
+}

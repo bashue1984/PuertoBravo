@@ -948,13 +948,18 @@ def test_los_sonidos_de_los_trucos_estan_en_todos_los_packs():
 def test_los_textos_estan_traducidos_a_los_cinco_idiomas():
     datos = M.cargar_datos(con_mods=False, traducir=False)
     textos = [t["nombre"] for t in datos["trucos"]] + [t["ayuda"] for t in datos["trucos"]] + [c["nombre"] for c in datos["categorias_trucos"]]
-    for cod in ("en", "pt", "ru", "vi", "pl", "zh"):
-        with open(os.path.join(rutas.base(), "data", "idiomas", cod, "textos.json"), encoding="utf-8") as f:
-            cat = json.load(f)["textos"]
-        faltan = [t for t in textos if t not in cat]
-        assert not faltan, (cod, faltan[:3])
-        for t in ("Permitir trucos", "Trucos", "Esta partida queda marcada con trucos: desde ahora no gana logros."):
-            assert t in cat, (cod, t)
+    anterior = i18n.actual()
+    try:
+        for cod in ("en", "pt", "ru", "vi", "pl", "zh"):
+            # The actual loader includes packaged community/component fragments.
+            assert i18n.cargar(cod) == cod
+            cat = i18n._estado["textos"]
+            faltan = [t for t in textos if t not in cat]
+            assert not faltan, (cod, faltan[:3])
+            for t in ("Permitir trucos", "Trucos", "Esta partida queda marcada con trucos: desde ahora no gana logros."):
+                assert t in cat, (cod, t)
+    finally:
+        i18n.cargar(anterior)
 
 
 def test_en_ingles_el_menu_de_trucos_sale_traducido(robot):
