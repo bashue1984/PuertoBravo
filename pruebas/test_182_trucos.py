@@ -945,10 +945,11 @@ def test_los_sonidos_de_los_trucos_estan_en_todos_los_packs():
         assert os.path.exists(os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack", n + sintesis.FORMATO)), n
 
 
-def test_los_textos_estan_traducidos_a_los_cinco_idiomas():
+def test_los_textos_estan_traducidos_a_los_cinco_idiomas(monkeypatch):
     datos = M.cargar_datos(con_mods=False, traducir=False)
     textos = [t["nombre"] for t in datos["trucos"]] + [t["ayuda"] for t in datos["trucos"]] + [c["nombre"] for c in datos["categorias_trucos"]]
     anterior = i18n.actual()
+    monkeypatch.delenv("PUERTOBRAVO_IDIOMA", raising=False)
     try:
         for cod in ("en", "pt", "ru", "vi", "pl", "zh"):
             # The actual loader includes packaged community/component fragments.

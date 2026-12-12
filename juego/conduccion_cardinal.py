@@ -57,4 +57,4 @@ def opcion(lista_p):
                       "Con brújula, arriba conduce al norte, abajo al sur, izquierda al oeste y derecha al este; dos flechas permiten ir en diagonal. "
                       "Cada dirección orienta el vehículo y acelera con su motor normal. Espacio frena. Se conservan los choques, el combustible y los límites del terreno o del agua. "
                       "El piloto del GPS vuelve a llevar los mandos cuando sueltas las flechas, si su modo de conducción lo permite; tu chófer conserva sus mandos. "
-                      "D solicita el despegue y, en el aire, D sube y A baja. Esta opción no cambia cómo caminas a pie."))
+                      "D solicita el despegue. Con vuelo real, en el aire D sube y A baja; sin vuelo real, se mantiene la altura fija. Esta opción no cambia cómo caminas a pie."))

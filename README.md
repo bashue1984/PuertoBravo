@@ -33,6 +33,12 @@ This document has four parts, followed by the contributors and the license:
 
 ---
 
+## Community 1.8.5.6 repairs
+
+This source adds explicit D takeoff, optional compass vehicle movement, complete automatic collection of loaded-map items and NPC combat drops, independent stress and hygiene cheats, and food/drink use with needs disabled. It also repairs automatic succession, Q-target money conversion, ground-mine placement, fire attribution, listening-device cleanup and remote following. See the [current English guide](data/docs/manual_en.html#community-repairs-1-8-5-6) for controls and limits.
+
+The [upstream review](docs/upstream-review-1.8.7.md) records the author's newer 1.8.6 package and 1.8.7 development source. The community source remains based on official 1.8.5; those newer versions have not been merged wholesale.
+
 ## Historic shopping district
 
 Community 1.8.5.6 adds real milk deliveries from Mercado Central and a rag-and-bone collector in Polígono Hierro. Deliver unexpired carried milk to four homes, then return for a reserved wage. Trade real backpack valuables and vehicle repair components with finite cash and stock. World accounts survive an adult heir while unfinished personal work is cancelled; carried food is preserved. See the [English neighbourhood guide](data/docs/manual_en.html#community-neighbourhood-services). Dedicated milk floats, NPC rounds and battery charging remain future work.
@@ -43,7 +49,7 @@ Community 1.8.5.4 adds a connected Lyons Corner House recreation, a Wimpy counte
 
 ## Childhood and city life
 
-The optional **New game from birth** start uses narrated menus for family care, nursery, school, supervised outings and friendships. Parents and guardians start at 18 and age with the world. Childhood keeps your belongings; age-restricted items stay locked until 18, and items held by a guardian remain yours. At adulthood, the existing wrongful-arrest story leads to the familiar adult start. The normal adult start remains available.
+The optional **New game from birth** start uses narrated menus for family care, nursery, school, supervised outings and friendships. Parents and guardians start at 18 and age with the world. Childhood keeps your belongings; age-restricted items stay locked until 18. The unused guardian-custody menu is removed. Phone (M) comes first, and the routine advances to the next activity or date. Classroom attendance and home schooling share the same school day. At 18, the wrongful-arrest story includes a rigged trial and the playable native prison. Its three-calendar-year sentence can be served faster by explicit choice, with the expected release age shown. The normal adult start remains available.
 
 For ordinary local adult combat, **I → Weapons → Unarmed combat** selects fists or kicks. From age 65, voluntary residence care and senior activities use existing venues, staff, supplies and elapsed time.
 

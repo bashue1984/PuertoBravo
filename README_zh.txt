@@ -3,6 +3,7 @@ PUERTO BRAVO: LEY DEL ASFALTO（布拉沃港·沥青法则）
 全程靠听觉游玩，可以用键盘，也可以用 Xbox 或 PlayStation 手柄。
 
 本中文说明涵盖官方基础内容。部分社区版专用文本尚未翻译；社区版的专用功能和按键差异请参阅完整英文手册 README.md。
+社区版 1.8.5.6 的童年仍以菜单引导，不再由监护人保管物品。18 岁进入可游玩的监狱前传，只有明确选择才会加快服刑。现行说明见 data\docs\manual_zh.html 的童年章节及英文主手册 data\docs\manual_en.html。
 
 开始游戏
   运行 PuertoBravo.exe，无需安装。

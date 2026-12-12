@@ -95,6 +95,33 @@ jobs:
                   print(json.dumps(report, ensure_ascii=False, indent=2))
                   raise SystemExit(result.returncode)
 
+      - name: Verify native multilingual cheat catalogs
+        shell: pwsh
+        run: |
+          python -m pytest pruebas/test_182_trucos.py::test_los_textos_estan_traducidos_a_los_cinco_idiomas -q 2>&1 | Tee-Object -FilePath gate-evidence/cheat-catalogs.log
+          exit $LASTEXITCODE
+
+      - name: Detect missing community translations
+        shell: python
+        run: |
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          import pytest
+          from juego import i18n
+          original = i18n._textos_de_mods
+          def incomplete(code, texts):
+              result = original(code, texts)
+              if code == "pt":
+                  result = dict(result)
+                  result.pop("Estrés sin efectos perjudiciales", None)
+              return result
+          i18n._textos_de_mods = incomplete
+          result = pytest.main(["pruebas/test_182_trucos.py::test_los_textos_estan_traducidos_a_los_cinco_idiomas", "-q"])
+          if result != 1:
+              raise SystemExit("Missing-translation mutation was not detected: " + str(result))
+          print("Missing community translation detected by native catalog coverage.")
+
       - name: Preserve source-check evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -208,7 +235,7 @@ jobs:
       - name: Verify childhood, commerce, travel and neighbourhood services
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_infancia_integracion.py pruebas/test_menus_contexto.py pruebas/test_ciclo_vida.py pruebas/test_familia_cuidados.py pruebas/test_personajes_propios_menu.py pruebas/test_reloj_subsistemas.py pruebas/test_combate_sin_armas.py pruebas/test_cuidados_mayores.py pruebas/test_infancia_pertenencias_integracion.py pruebas/test_vida_publica.py pruebas/test_menus_locales.py pruebas/test_navegacion_interiores.py pruebas/test_comercio_local.py pruebas/test_menus_comercio_local.py pruebas/test_candidato_smoke_historico.py pruebas/test_171_cocina.py pruebas/test_necesidades_npc.py pruebas/test_herencia_personaje.py pruebas/test_esquemas_de_datos.py pruebas/test_carretera_lugares.py pruebas/test_comercio_carretera.py pruebas/test_servicios_carretera.py pruebas/test_candidato_smoke_carretera.py pruebas/test_oficios_barrio_lugares.py pruebas/test_trapero.py pruebas/test_reparto_leche.py pruebas/test_candidato_smoke_oficios_barrio.py -n 4 --fragmentar-ciclo -- -m "not unit or slow" 2>&1 | Tee-Object -FilePath gate-evidence/gameplay.log
+          python herramientas/probar_rapido.py pruebas/test_infancia_integracion.py pruebas/test_menus_contexto.py pruebas/test_ciclo_vida.py pruebas/test_familia_cuidados.py pruebas/test_personajes_propios_menu.py pruebas/test_reloj_subsistemas.py pruebas/test_combate_sin_armas.py pruebas/test_cuidados_mayores.py pruebas/test_infancia_pertenencias_integracion.py pruebas/test_vida_publica.py pruebas/test_menus_locales.py pruebas/test_navegacion_interiores.py pruebas/test_comercio_local.py pruebas/test_menus_comercio_local.py pruebas/test_candidato_smoke_historico.py pruebas/test_171_cocina.py pruebas/test_necesidades_npc.py pruebas/test_herencia_personaje.py pruebas/test_esquemas_de_datos.py pruebas/test_carretera_lugares.py pruebas/test_comercio_carretera.py pruebas/test_servicios_carretera.py pruebas/test_candidato_smoke_carretera.py pruebas/test_oficios_barrio_lugares.py pruebas/test_trapero.py pruebas/test_reparto_leche.py pruebas/test_candidato_smoke_oficios_barrio.py pruebas/test_171_vuelo.py pruebas/test_182_trucos.py pruebas/test_183_mente_vida.py pruebas/test_audio_posicion_tardia.py pruebas/test_ayuda_f1_ingles.py pruebas/test_candidato_smoke_controles.py pruebas/test_candidato_smoke_movimiento_vehiculo.py pruebas/test_catalogos_componentes.py pruebas/test_cheats_ferrocarril.py pruebas/test_cheats_misiones_seguimiento.py pruebas/test_conduccion_cardinal.py pruebas/test_conversion_objetivo_a_bordo.py pruebas/test_despegue_explicito.py pruebas/test_familia_afecto.py pruebas/test_incendios_autoria.py pruebas/test_infancia_educacion_casa.py pruebas/test_infancia_estado.py pruebas/test_infancia_familia.py pruebas/test_infancia_familia_adulta.py pruebas/test_infancia_pertenencias.py pruebas/test_infancia_premios_calendario.py pruebas/test_infancia_rutina.py pruebas/test_infancia_telefono.py pruebas/test_minas_sin_portador.py pruebas/test_preparar_release.py pruebas/test_prision_prologo.py pruebas/test_recogida_mapa.py pruebas/test_seguimiento_marcha_remota.py pruebas/test_sucesion_estres.py pruebas/test_vigilancia_limpieza.py pruebas/test_higiene_consumo.py pruebas/test_estres_personas.py -n 4 --fragmentar-ciclo -- -m "not unit or slow" 2>&1 | Tee-Object -FilePath gate-evidence/gameplay.log
           exit $LASTEXITCODE
 
       - name: Preserve source-check evidence

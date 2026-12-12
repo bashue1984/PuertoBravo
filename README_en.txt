@@ -3,6 +3,10 @@ An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese,
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
 
 COMMUNITY 1.8.5.6
+  Phone (M) comes first in childhood. Advance to the next playable activity/day, choose school or home schooling, and play through the rigged trial and native prison from age 18. Faster service is an explicit choice, with the expected release age shown.
+  D starts takeoff; Up accelerates while grounded. Optional compass vehicle movement is independent of on-foot movement. Automatic pickup includes badges and NPC combat loot across the loaded map and active interior, at any height and from vehicles.
+  Separate stress-source and body-hygiene cheats protect only the player. NPCs retain their own needs and now save stress/crime attitudes. Eligible food and drink remain usable with needs disabled.
+  Repairs include succession, Q-target conversion, ground mines, fire attribution, listening-device cleanup, remote following and English help. This build retains official base 1.8.5.
   Buy a real four-household milk round at Mercado Central. Deliver unexpired carried milk on foot, use any existing vehicle between stops and return for the reserved wage.
   Trade accepted backpack valuables and real vehicle repair components with the Polígono Hierro rag-and-bone collector. Cash and stock are finite; stolen items retain their status and native consequences.
   Saved accounts survive an adult heir, while the previous character's unfinished delivery is cancelled. Carried food and its expiry are preserved. Genuine New Game Plus resets the new world ledgers.
