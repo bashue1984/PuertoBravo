@@ -72,7 +72,14 @@ def movil(p, aparato="movil", enchufe=None):
     app = p.app
     j = p.j
 
-    def volver_al_objetivo():
+    def volver_al_objetivo(mision=None):
+        if mision is not None and p.mision is not mision:
+            app.decir(tr("No tienes ninguna misión en curso.") if not p.mision else
+                      tr("La misión de esa entrada ya no está en curso. Vuelve a abrir Misiones disponibles para ver las actuales."), True)
+            return
+        if not p.mision and not p.trabajo:
+            app.decir(tr("No tienes ninguna misión en curso."), True)
+            return
         while app.pila and app.pila[-1] is not p:
             app.cerrar(app.pila[-1])
         p.enfocar_objetivo()
@@ -80,9 +87,10 @@ def movil(p, aparato="movil", enchufe=None):
     def misiones():
         def ops():
             lista = []
-            en_curso = p.mision["def"] if p.mision else None
+            ms = p.mision
+            en_curso = ms["def"] if ms else None
             if en_curso is not None:                             # la que estás haciendo: Intro guía a lo que toca ahora, no a donde empezó
-                lista.append(Opcion(lambda: tr('En curso: {titulo}. {v}').format(titulo=(en_curso['titulo']), v=(p.objetivo_posicion_txt() or tr('Pulsa Intro para oír qué toca ahora.'))), volver_al_objetivo,
+                lista.append(Opcion(lambda: tr('En curso: {titulo}. {v}').format(titulo=(en_curso['titulo']), v=(p.objetivo_posicion_txt() or tr('Pulsa Intro para oír qué toca ahora.'))), lambda ms=ms: volver_al_objetivo(ms),
                                     ayuda=tr("Es la misión que estás haciendo. Intro vuelve a su objetivo de ahora: lo marca en el GPS, dejando cualquier desvío, y si está cerca lo deja elegido en el radar. "
                                           "Fuera del móvil se hace con Mayúsculas O.")))
             disponibles, otras = _ep.filtrar_misiones(p, p.misiones_disponibles())      # solo las de tu época, con la opción (1.8.4)
@@ -114,7 +122,8 @@ def movil(p, aparato="movil", enchufe=None):
                     continue
                 lista.append(Opcion(f"{m['titulo']}. {p.txt(m['resumen'])} {p.mision_vehiculo_txt(m)} {donde}".replace("  ", " "), ir, ayuda=tr("Pulsa Intro para marcar el lugar en el GPS.")))
             if not lista:
-                lista.append(Opcion(tr("No hay misiones disponibles ahora mismo"), ayuda=tr("Ahora mismo no te espera ninguna misión. Vuelve a mirar más adelante.")))
+                lista.append(Opcion(tr("No hay misiones disponibles ahora mismo"), lambda: app.decir(tr("No tienes ninguna misión en curso."), True),
+                                    ayuda=tr("Ahora mismo no te espera ninguna misión. Vuelve a mirar más adelante.")))
             if otras:
                 lista.append(Opcion(_ep.otras_epocas_txt(p, otras), ayuda=tr("Las misiones de otra época se ven cuando estás en ella. Se cambia en Opciones, Las épocas.")))
             return lista
