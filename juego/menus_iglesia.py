@@ -651,10 +651,11 @@ def procesion(p, ig, l):
 def ensayo(p, ig, l):
     """El ensayo del coro, si cantas en él."""
     patron = ig["patron"] or l.nombre
+    recibo = AA.preparar(p)
 
     def fin():
         p.j.stats["ensayos_coro"] = p.j.stats.get("ensayos_coro", 0) + 1
-        alivio = AA.pasar(p, AJ("coro_horas"))
+        alivio = AA.pasar(p, AJ("coro_horas"), recibo)
         AA.terminar(p, alivio)
         if p.igl_una_vez("coro"):
             p.cambiar_animo(AJ("coro_animo"))

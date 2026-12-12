@@ -48,6 +48,7 @@ class Faena:
 
     def __init__(self, p, semilla=None):
         self.p, self.app = p, p.app
+        self.alivio = AA.preparar(p)
         self.rng = random.Random(semilla)
         self.t = 0.0
         self.cansancio = 0.0
@@ -169,10 +170,13 @@ class Faena:
         self._callar()
         if cerrar and self in self.app.pila:
             self.app.cerrar(self)
-        alivio = AA.preparar(self.p)
+        alivio = self.alivio
         dinero = self.p.j.dinero + self.p.j.banco
         self.fin(motivo)
-        AA.terminar(self.p, alivio, motivo == "fin" and self.p.j.dinero + self.p.j.banco > dinero)
+        AA.terminar(self.p, alivio, motivo == "fin" and self.p.j.dinero + self.p.j.banco > dinero
+                    and not getattr(self, "errores", 0) and not getattr(self, "quejas", 0)
+                    and (not hasattr(self, "calidad") or self.calidad() > 1. - self.calidad())
+                    and (hasattr(self, "calidad") or not hasattr(self, "bien") or self.bien > self.mal), viaje=True)
 
     def fin(self, motivo):
         pass

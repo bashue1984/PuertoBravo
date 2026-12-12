@@ -286,6 +286,7 @@ class VidaMas(Subsistema):
         if (h >= 23 or h < 7) and azar.random() * 100 < AJ("vecinos_pct"):
             p.j.banco -= AJ.entero("vecinos_multa")
             t += " " + AJ.frase("frases_vecinos", rng=azar, euros=euros(AJ.entero("vecinos_multa")))
+        AA.terminar(p, alivio)
         return t
 
     def terraza(self):

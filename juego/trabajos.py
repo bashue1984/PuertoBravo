@@ -602,7 +602,9 @@ class Trabajos:
                 t["quedan"] -= 1
                 t["ganado"] += paga
                 j.stats["pizzas"] += 1
+                alivio = AA.preparar(self)
                 self.dar_dinero(paga, tr("Pizza entregada"))
+                AA.terminar(self, alivio, paga > 0)
                 if t["quedan"] <= 0:
                     propina = self.precio("propina_reparto", 60)
                     self.dar_dinero(propina, tr("Propina por completar el reparto"))
@@ -632,7 +634,9 @@ class Trabajos:
                     trucos_juegos.resultado(self, "carrera_" + c["id"], True)
                     self.app.son("mision_ok")
                     self.decir(tr('¡Meta! Has terminado {nombre} en {int} segundos.').format(nombre=(c['nombre']), int=(int(tiempo))))
+                    alivio = AA.preparar(self, t)
                     self.dar_dinero(premio, tr("Premio"))
+                    AA.terminar(self, alivio)
                     trucos_trabajos.completado(self, "carrera", {"id": c["id"], "veh": j.veh})
                 else:
                     self._carrera_punto()

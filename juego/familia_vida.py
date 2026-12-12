@@ -27,6 +27,7 @@ en data/datos/familia_vida.json, editable con el editor de mods.
 import random
 
 from .i18n import tr
+from . import alivio_actividades as AA
 from .ajustes import Ajustes
 from .menus import Menu, Opcion
 from . import familia
@@ -605,7 +606,8 @@ def salida_hecha(p, plan, hijos, pers=None, extra=()):
         p.sumar_afinidad(pers["id"], AJ.entero("pareja_afinidad"))
         if hasattr(p, "visto_con_pareja"):
             p.visto_con_pareja(pers["id"])
-    p.pasar_horas(_n(plan.get("horas"), 1.5) + 2 * AJ("camino_horas"))
+    alivio = AA.pasar(p, _n(plan.get("horas"), 1.5) + 2 * AJ("camino_horas"))
+    AA.terminar(p, alivio)
     p.cambiar_animo(AJ("animo_salida"))
     p.j.stats["salidas_familia"] = p.j.stats.get("salidas_familia", 0) + 1
     adulto = p.fam_es_adulto(h)
@@ -660,11 +662,12 @@ def aconsejar(p, h, k, azar=random.random):
     """Le das un consejo: te hace caso o no, y lo que pasa. Devuelve la frase. Uno al día."""
     v = vida(p, h)
     h.setdefault("hoy", {})["consejo"] = p.dia
-    p.pasar_horas(0.5)
+    alivio = AA.pasar(p, 0.5)
     if azar() * 100 >= prob_consejo(p, h, k):
         h["carino"] = max(0.0, _n(h.get("carino"), 50) - AJ("consejo_mal_carino"))
         return _huecos(AJ.frase("frases_consejo_mal"), h)
     h["carino"] = min(100.0, _n(h.get("carino"), 50) + AJ("consejo_ok_carino") + _n(k.get("carino"), 0))
+    AA.terminar(p, alivio)
     t = [_huecos(AJ.frase("frases_consejo_ok"), h)]
     pr = problema(v["problema"]) if v["problema"] else None
     if k.get("resuelve") and pr is not None and pr["id"] in _textos(k.get("para")):
@@ -691,7 +694,8 @@ def aconsejar(p, h, k, azar=random.random):
 
 def dar_dinero(p, h, euros):
     """Le das dinero. Arregla los problemas de dinero si llega; si apuesta, lo empeora. Devuelve la frase o None."""
-    if not p.pagar_sin_fiar(euros):
+    alivio = AA.preparar(p)
+    if euros <= 0 or not p.pagar_sin_fiar(euros):
         return None
     v = vida(p, h)
     pr = problema(v["problema"]) if v["problema"] else None
@@ -701,6 +705,7 @@ def dar_dinero(p, h, euros):
         if peor is not None:
             _poner_problema(p, h, peor, avisar=False)
         return _huecos(AJ.frase("frases_dinero_empeora"), h, euros=euros)
+    AA.terminar(p, alivio)
     sube = min(AJ("dinero_carino_max"), euros / max(1.0, AJ("dinero_carino_cada")))
     h["carino"] = min(100.0, _n(h.get("carino"), 50) + sube)
     t = _huecos(AJ.frase("frases_dinero"), h, euros=euros)

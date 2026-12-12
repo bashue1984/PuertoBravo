@@ -187,6 +187,8 @@ class Charla:
         alivio = AA.preparar(self)
         self.son("murmullo", xy=(q.x, q.y), vol=0.5)
         if intencion == "saludar":
+            if c["saludo"] > 0:
+                AA.terminar(self, alivio)
             self._trato(f, c["saludo"] if f["frases"] <= 2 else 1)
             comenta = self.vp_al_saludar(nombre, f) if f["frases"] <= 2 else ""      # tu aspecto: cuenta, y a veces lo comenta (vida_protagonista.py)
             if comenta:
@@ -218,14 +220,14 @@ class Charla:
         if intencion == "cumplido":
             self._trato(f, c["cumplido"] if f["frases"] <= 6 else 1)
             self.cambiar_animo(1)
-            AA.social(self, q, intencion, alivio)
+            AA.terminar(self, alivio)
             return random.choice([tr('{nombre}: Vaya, muchas gracias. No me lo esperaba.').format(nombre=(nombre)), tr('{nombre}: Qué cosas dices. Gracias.').format(nombre=(nombre)), tr('{nombre}: Se agradece, que hoy no era mi día.').format(nombre=(nombre))])
         if intencion == "chiste":
             gracia = random.random() < 0.6 + c["chiste"] / 40.0
             self._trato(f, c["chiste"] if gracia else -2)
             if gracia:
                 self.cambiar_animo(2)
-                AA.social(self, q, intencion, alivio)
+                AA.terminar(self, alivio)
             return f"{nombre}: " + (random.choice([tr("¡Ja! Ese no me lo sabía."), tr("Qué malo eres, pero me he reído."), tr("Buenísimo. Se lo cuento a mi cuñado.")]) if gracia
                                     else random.choice([tr("Ya. Muy gracioso."), tr("No lo pillo."), tr("Ese es más viejo que el puerto.")]))
         if intencion == "invitar":
@@ -239,7 +241,7 @@ class Charla:
             alivio = AA.pasar(self, 0.3, alivio)
             self._trato(f, 12)
             self.cambiar_animo(3)
-            AA.social(self, q, intencion, alivio)
+            AA.terminar(self, alivio)
             return tr('Le invitas a un café por {precio} euros. {nombre}: Pues mira, te lo acepto. ').format(precio=(self.precio('cafe_invitar', 4)), nombre=(nombre)) + random.choice([tr("Me cuenta su vida durante un rato."), tr("Habláis de todo un poco."), tr("Resulta que conoce a media ciudad.")])
         if intencion == "limosna":
             if j.dinero < self.precio("limosna", 10):
@@ -250,7 +252,7 @@ class Charla:
             if not f["limosna"]:
                 self.cambiar_ciudadania(1.5)
             f["limosna"] = True
-            AA.social(self, q, intencion, alivio)
+            AA.terminar(self, alivio)
             return tr('Le das {precio} euros. {nombre}: ').format(precio=(self.precio('limosna', 10)), nombre=(nombre)) + random.choice([tr("Gracias, de verdad. No hay mucha gente así."), tr("No hacía falta, pero gracias."), tr("Que te lo paguen con salud.")])
         if intencion == "amistad":
             if epocas.en_otra(self):                             # en otra época no hay número que apuntar en tu móvil de hoy (1.8.4)
@@ -266,7 +268,7 @@ class Charla:
             familia_origen.recortar(j.conocidos)
             self.son("pareja", cat="interfaz", vol=0.5)
             self.cambiar_animo(4)
-            AA.social(self, q, intencion, alivio)
+            AA.terminar(self, alivio)
             return tr('{nombre}: Venga, apunta mi número. Ya tienes a {nombre} entre tus conocidos, en el móvil.').format(nombre=(nombre))
         if intencion == "insultar":
             self._trato(f, c["insulto"])

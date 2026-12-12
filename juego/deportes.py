@@ -84,10 +84,10 @@ class Deportes(Subsistema):
         p = self.p
         return max(5.0, min(95.0, 30 + p.nivel("resistencia") * 6 + (p.j.animo - 50) / 5.0))
 
-    def _ganar(self, animo, horas):
+    def _ganar(self, animo, horas, alivio=AA._NUEVO):
         p = self.p
         p.cambiar_animo(animo)
-        alivio = AA.pasar(p, horas)
+        alivio = AA.pasar(p, horas, alivio)
         AA.terminar(p, alivio)
         if hasattr(p, "ganar_xp"):
             p.ganar_xp("resistencia", AJ("xp_resistencia"))
@@ -95,6 +95,7 @@ class Deportes(Subsistema):
     # ------------------------------------------------------------------ fútbol
     def partido(self, liga=False, azar=_AZAR):
         p = self.p
+        self._alivio_partido = AA.preparar(p)
         jugadas = list(AJ.lista("jugadas"))
         azar.shuffle(jugadas)
         marcador = [0, 0]
@@ -142,10 +143,12 @@ class Deportes(Subsistema):
 
     def _fin_partido(self, marcador, liga, rival):
         p, st = self.p, self.st()
+        alivio = getattr(self, "_alivio_partido", None)
+        self._alivio_partido = None
         a, b = marcador
         como = tr("Ganáis.") if a > b else tr("Empate.") if a == b else tr("Perdéis.")
         p.son("silbato_arbitro", cat="interfaz")
-        self._ganar(AJ.entero("futbol_animo") if a >= b else AJ.entero("futbol_animo") // 3, AJ.entero("futbol_horas"))
+        self._ganar(AJ.entero("futbol_animo") if a >= b else AJ.entero("futbol_animo") // 3, AJ.entero("futbol_horas"), alivio)
         if liga:
             st.liga["puntos"] = int(st.liga.get("puntos", 0)) + (3 if a > b else 1 if a == b else 0)
             st.liga["jugados"] = int(st.liga.get("jugados", 0)) + 1
@@ -186,13 +189,16 @@ class Deportes(Subsistema):
         st = self.st()
         est = ocio.estacion(p)[0]
         olas = AJ.entero("olas") + (2 if est == "verano" else 0) + (2 if getattr(p, "viento", "") == "levante" else 0)
+        self._alivio_surf = AA.preparar(p)
         self._ola(olas, olas, 0, azar)
 
     def _ola(self, quedan, total, cogidas, azar):
         p, st = self.p, self.st()
         if quedan <= 0:
+            alivio = getattr(self, "_alivio_surf", None)
+            self._alivio_surf = None
             st.surf = int(st.surf) + cogidas
-            self._ganar(AJ.entero("surf_animo") + cogidas, AJ.entero("surf_horas"))
+            self._ganar(AJ.entero("surf_animo") + cogidas, AJ.entero("surf_horas"), alivio)
             return p.app.decir(AJ.frase("frases_final_surf", n=cogidas, t=total), True)
         p.son("olas_casco", cat="ambiente", vol=0.6)
         habil = min(40, int(st.surf)) + self.forma() * 0.5

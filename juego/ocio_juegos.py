@@ -41,6 +41,7 @@ class JuegoSonoro:
         self.app = app
         self.p = p
         self.ctx = ctx
+        ctx["_alivio_inicio"] = AA.preparar(p)
         self.rival = ctx.get("rival") or {"tipo": "solo"}
         self.rng = rng or random.Random()
         self.cola = []

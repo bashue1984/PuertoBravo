@@ -48,5 +48,5 @@ jobs:
       - name: Contratos nativos existentes
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_187_deportes.py pruebas/test_187_oficios_metas.py pruebas/test_movilidad_ocio_mayores.py pruebas/test_familia_cuidados.py pruebas/test_180_ocio.py pruebas/test_183_ocio_mesa.py -n 4
+          python herramientas/probar_rapido.py pruebas/test_alivio_actividades.py pruebas/test_187_deportes.py pruebas/test_187_oficios_metas.py pruebas/test_movilidad_ocio_mayores.py pruebas/test_familia_cuidados.py pruebas/test_180_ocio.py pruebas/test_183_ocio_mesa.py pruebas/test_movilidad_islas.py pruebas/test_recoleccion_cuerpos.py pruebas/test_181_iglesias.py pruebas/test_182_vida_protagonista.py -n 4
           exit $LASTEXITCODE
