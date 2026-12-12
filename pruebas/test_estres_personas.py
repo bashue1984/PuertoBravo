@@ -80,7 +80,9 @@ def test_cada_interruptor_filtra_su_sonido_y_conserva_otras_fuentes(robot, categ
     assert p.mv()["estres"] > 0
     p.mv()["estres"] = 40
     p.mv_al_sonar("tomar_copa")
-    assert p.mv()["estres"] < 40
+    assert p.mv()["estres"] == 40
+    E.aliviar_actividad(p, E.preparar_alivio(p))
+    assert p.mv()["estres"] == max(0, 40 - MN.AJE("terapia_alivio"))
     p.truco_alternar("sin_estres_" + categoria)
     p._mv_t_suc = {}
     p.mv()["estres"] = 0
