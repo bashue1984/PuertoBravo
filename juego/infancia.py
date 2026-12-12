@@ -100,6 +100,7 @@ class Infancia(Subsistema):
             C.cuerpo(self.p)["edad_dias"] = aniversario * C.ANIO
         if self.edad >= 18:
             self.datos["fase"] = "transicion"
+            F.actualizar(self)
         P.actualizar(self.p)
 
     def _al_dia(self, dia):

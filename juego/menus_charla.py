@@ -133,8 +133,12 @@ def conocidos(p):
     j = p.j
 
     def ops():
+        familia_origen.preparar(p)
         lista = []
         for k in reversed(j.conocidos):
+            if k.get("familia_id"):
+                lista += familia_origen.opciones_contacto(p, k)
+                continue
             amistad = int(k.get("amistad", 0))
             lista.append(Opcion(tr('{nombre}, {oficio}, de {v}. Os conocisteis el día {dia}').format(nombre=(k['nombre']), oficio=(k['oficio']), v=(p.mapas[k['mapa']].nombre if k['mapa'] in p.mapas else tr('por ahí')), dia=(k['dia']))
                                 + (tr('. Amistad {amistad} de 100').format(amistad=(amistad)) if amistad else ""),
@@ -367,7 +371,7 @@ def local(app):
 
 from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 from . import ia
-from . import familia_cuidados
+from . import familia_cuidados, familia_origen
 from . import menus_mente_vida
 from . import encuentros
 

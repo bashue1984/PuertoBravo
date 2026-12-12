@@ -63,7 +63,7 @@ from . import vigilancia_armas
 from . import agente, recompensas
 from . import desguace
 from . import desapariciones_noticias
-from . import loteria
+from . import loteria, familia_origen
 
 
 # ========================================================================= lugares
@@ -516,6 +516,9 @@ def _casa(p, l):
     from .menus_juego import menu_guardar  # sigue allí, o se importa allí (issue 102)
     app = p.app
     j = p.j
+    if familia_origen.es_hogar(p, l):
+        _menu_lugar(p, l, familia_origen.opciones_hogar(p, l, familia_cuidados.menu_persona))
+        return
     ajena = l.tipo == mudanza.TIPO                           # la casa de tu pareja (mudanza.py, issue 83): no es tuya
     if ajena and not mudanza.es_hogar(p, l):                 # no vives allí: la puerta, y lo de mudarte
         mudanza.menu_visita(p, l, _menu_lugar)

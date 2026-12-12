@@ -17,7 +17,7 @@ from . import necesidades_npc
 from . import necesidades_npc as N
 from . import equipo_especial as E
 from . import trucos_robo, equipo_especial
-from . import sucesion_laboral
+from . import sucesion_laboral, familia_origen
 
 
 TAG = "familia_cuidados"
@@ -350,12 +350,14 @@ def cargar(p):
         if getattr(p, "objetivo", None) is q:
             p.objetivo = None
     p._familia_actores = {}
+    familia_origen.preparar(p)
 
 
 def entrando_mapa(p):
     if not local(p):
         cargar(p)
         return
+    familia_origen.preparar(p)
     runtime = getattr(p, "_familia_actores", {})
     for f in _todos(p):
         l = p.lugares.get(f.get("lugar"))

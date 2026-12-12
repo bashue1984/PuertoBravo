@@ -3,7 +3,7 @@ import math
 
 from . import ciclo_vida as C
 from . import familia_cuidados as F
-from . import mochila, recogida_automatica
+from . import mochila, recogida_automatica, familia_origen
 from .entidades import Objeto
 from .estado_infancia import activa
 from .i18n import tr
@@ -27,7 +27,7 @@ def _registros(s):
 
 
 def _nombre(r):
-    return " ".join(x for x in (tr(r.get("nombre", "")), r.get("apellido", "")) if x)
+    return familia_origen.nombre(r)
 
 
 def _vivo(r):
@@ -210,6 +210,7 @@ def _soltar(s):
 
 def actualizar(s):
     """Observa las bajas nativas y mantiene la tutela y sus pertenencias reales."""
+    familia_origen.preparar(s.p)
     if not activa(s.p):
         return
     _sin_avatar(s)
@@ -254,7 +255,9 @@ def edad_encarna(s):
 
 
 def resumen(s):
-    lineas = []
+    lineas = [tr("{nombre}: {edad} años; ánimo {animo}.").format(
+        nombre=" ".join(x for x in (s.j.nombre, s.j.apellido) if x),
+        edad=int(s.edad), animo=s.p.animo_txt())]
     for r in _registros(s):
         anos = int(C.edad(s.p, r["cuerpo"]))
         estado = tr("con vida") if _vivo(r) else tr("ha fallecido")
@@ -271,6 +274,7 @@ def resumen(s):
 def terminar(s):
     """Devuelve lo que sigue en el suelo al sistema nativo al salir del prólogo."""
     p, l = s.p, _hogar(s)
+    familia_origen.preparar(p)
     if l is None or s.datos.get("familia_finalizada"):
         return
     actualizar(s)

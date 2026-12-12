@@ -13,7 +13,10 @@
       "pareja_inicial": "padre",
       "pareja_consentida": true,
       "afecto_texto": "Mientras tus padres preparan la cena en casa, se abrazan y se dan un beso. Te alegra ver el cariño que siguen compartiendo.",
-      "afecto_animo": 3
+      "afecto_animo": 3,
+      "nombre_anterior": "Madre",
+      "nombre_rol": true,
+      "hogar_adulto": "casa_padres"
     },
     {
       "id": "padre",
@@ -26,7 +29,10 @@
         "libro_firmado"
       ],
       "pareja_inicial": "madre",
-      "pareja_consentida": true
+      "pareja_consentida": true,
+      "nombre_anterior": "Padre",
+      "nombre_rol": true,
+      "hogar_adulto": "casa_padres"
     },
     {
       "id": "tutora",
@@ -37,7 +43,10 @@
       "dinero": 60,
       "objetos": [
         "gafas_vista"
-      ]
+      ],
+      "nombre_anterior": "Tutora de la familia",
+      "nombre_rol": true,
+      "hogar_adulto": "casa_tutora_familia"
     }
   ]
 }

@@ -1,0 +1,28 @@
+{
+  "textos": {
+    "Familia": "Family",
+    "Este contacto familiar ya no está disponible.": "This family contact is no longer available.",
+    "{nombre}: en paradero desconocido.": "{nombre}: whereabouts unknown.",
+    "{nombre}: ha fallecido.": "{nombre}: deceased.",
+    "ubicación desconocida": "location unknown",
+    "{nombre}: {edad} años; con vida; {lugar}.": "{nombre}: {edad} years old; alive; {lugar}.",
+    "Hablas por teléfono con {nombre}. {estado}": "You speak to {nombre} on the phone. {estado}",
+    "Llama a este mismo familiar y consulta su edad y estado. Un familiar fallecido o desaparecido no contesta.": "Call this same family member and check their age and status. A deceased or missing relative does not answer.",
+    "Visitar a {nombre}: marcar su ubicación en el GPS": "Visit {nombre}: mark their location on the GPS",
+    "Marca el hogar o centro donde vive ahora. Debes viajar hasta allí; no crea otra persona ni cambia sus cuidados.": "Mark the home or care centre where they currently live. You must travel there; this does not create another person or change their care.",
+    "Saluda al familiar que está realmente en casa. Conserva su cuerpo, sus pertenencias y sus relaciones familiares.": "Greet the family member who is actually at home. Their body, possessions and family relationships are preserved.",
+    "No tienes familiares de origen registrados en esta vivienda.": "You have no family of origin registered at this home.",
+    "La vivienda no está en venta. No se crean familiares al visitarla.": "This home is not for sale. Visiting does not create family members.",
+    "Descripción de esta vivienda familiar.": "Description of this family home.",
+    "{nombre}: {edad} años; ánimo {animo}.": "{nombre}: {edad} years old; mood {animo}.",
+    "Casa de tus padres": "Your parents' home",
+    "Casa de la tutora de la familia": "Your family caregiver's home",
+    "La casa de tus padres, junto al piso de la abuela. Es una vivienda familiar, no está en venta.": "Your parents' home, next to Grandma's flat. This is a family home and is not for sale.",
+    "La casa de la tutora, junto al piso de la abuela. Conserva su hogar propio y puedes venir de visita.": "Your caregiver's home, next to Grandma's flat. She has her own home, which you can visit.",
+    "El nombre es una etiqueta de parentesco": "The name is a family-role label",
+    "Asigna un nombre propio de los datos una sola vez. Conserva los nombres personales ya guardados.": "Assign a personal name from the data once. Preserve personal names already saved.",
+    "Etiqueta antigua del familiar": "Previous family-role label",
+    "Vivienda familiar al llegar a la adultez": "Family home at adulthood",
+    "Identificador de una vivienda existente. No sustituye cuidados, traslados ni otros domicilios guardados.": "The identifier of an existing home. Does not replace saved care, transfers or other addresses."
+  }
+}
