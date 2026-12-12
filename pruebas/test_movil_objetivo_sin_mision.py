@@ -2,7 +2,7 @@
 import pygame
 import pytest
 
-from juego import i18n
+from juego import i18n, misiones_seguimiento as seguimiento
 from juego.menus import Menu
 from pruebas.ayudas.menus import elegir
 from pruebas.test_182_trucos import _partida
@@ -139,3 +139,51 @@ def test_fila_capturada_de_otra_mision_no_cierra_menus_ni_redirige_la_nueva(robo
     accion()
     assert p.mision is nueva and p.gps is gps and robot.app.pila == pila
     assert i18n.tr("La misión de esa entrada ya no está en curso. Vuelve a abrir Misiones disponibles para ver las actuales.") in robot.dicho()
+
+
+
+def plantar_microfono(p):
+    objetivo = seguimiento.objetivo(p)
+    assert objetivo is not None
+    p.objetivo = objetivo
+    p.atacar()
+    assert seguimiento.estado(p) is not None
+
+
+def test_mision_de_seguimiento_abandonada_con_microfono_permite_leer_movil(robot):
+    p = preparar(robot, mision=True)
+    plantar_microfono(p)
+    p.abandonar_mision()
+    assert p.mision is None and seguimiento.estado(p) is None
+    menu = abrir(robot)
+    leer(robot, menu)
+    abrir(robot)
+    elegir(robot, i18n.tr("Misiones disponibles"))
+    menu = robot.app.pila[-1]
+    assert isinstance(menu, Menu)
+    prefijo = i18n.tr("En curso: {titulo}. {v}").split("{titulo}")[0]
+    assert not any(o.texto.startswith(prefijo) for o in menu.opciones)
+    robot.tecla(pygame.K_F1)
+    robot.tecla(pygame.K_ESCAPE)
+    assert isinstance(robot.app.pila[-1], Menu)
+
+
+def test_fin_nativo_de_seguimiento_con_microfono_y_lista_de_misiones_abierta(robot):
+    p = preparar(robot, mision=True)
+    plantar_microfono(p)
+    abrir(robot)
+    elegir(robot, i18n.tr("Misiones disponibles"))
+    menu = robot.app.pila[-1]
+    prefijo = i18n.tr("En curso: {titulo}. {v}").split("{titulo}")[0]
+    assert any(o.texto.startswith(prefijo) for o in menu.opciones)
+    # El callback real de fin puede terminar la misión que dio origen a la fila.
+    p._completar_mision()
+    assert p.mision is None and "eo1" in p.completadas
+    assert seguimiento.estado(p) is None and robot.app.pila[-1] is menu
+    robot.app.voz.registro.clear()
+    elegir(robot, prefijo)
+    assert i18n.tr("No tienes ninguna misión en curso.") in robot.dicho()
+    assert robot.app.pila[-1] is menu
+    robot.tecla(pygame.K_F1)
+    robot.tecla(pygame.K_ESCAPE)
+    assert isinstance(robot.app.pila[-1], Menu)
