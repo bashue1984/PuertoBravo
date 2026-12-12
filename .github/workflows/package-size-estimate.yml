@@ -1,0 +1,35 @@
+name: Estimación acotada de tamaños de publicación
+on:
+  push:
+    branches: [work/package-size-1861-20261212]
+permissions:
+  contents: read
+jobs:
+  estimar:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+      - name: Leer solo los dos árboles fijados
+        run: git fetch --no-tags --depth=1 origin 060d7131d17fff09af81bc07b2909c0fe32455d1 60b3e22df410947b9c5292bc15debb6b3671310a
+      - name: Medir blobs y simular métodos nativos sin crear paquetes
+        run: python herramientas/estimar_tamanos_diagnostico.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: estimacion-tamanos-1861
+          path: ${{ runner.temp }}/estimacion-tamanos.json
+          if-no-files-found: warn
+          retention-days: 1
