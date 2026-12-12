@@ -16,6 +16,6 @@ def test_ayuda_f1_ingles_por_teclado(caso, cantidad):
         [sys.executable, "-m", "pytest", "pruebas/en_ayuda_opciones.py", "-q", "-s",
          "-p", "no:cacheprovider", "-k", caso],
         cwd=RAIZ, env=env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+    print(resultado.stdout)
     assert resultado.returncode == 0, resultado.stdout[-9000:] + resultado.stderr[-2000:]
     assert f"{cantidad} passed" in resultado.stdout, resultado.stdout[-9000:]
-    print(resultado.stdout)

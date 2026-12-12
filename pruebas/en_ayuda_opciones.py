@@ -26,8 +26,10 @@ def _leer_f1(robot, menu, opcion, fugas_encontradas=None):
     dicho = robot.app.voz.registro
     assert len(dicho) == 1, (opcion.texto, dicho)
     assert dicho[0] == palabras.pulir(genero.resolver(ayuda)), (opcion.texto, ayuda, dicho)
-    # El préstamo inglés «cafés» es correcto; la tilde no convierte la frase en español.
-    malas = fugas.fugas(re.sub(r"\bcafés\b", "cafes", dicho[0]))
+    # «Cafés» y «órdago» son préstamos conservados por el catálogo inglés.
+    muestra = re.sub(r"\bcafés\b", "cafes", dicho[0])
+    muestra = re.sub(r"\bórdago\b", "all-in bet", muestra)
+    malas = fugas.fugas(muestra)
     if fugas_encontradas is not None:
         fugas_encontradas.extend((opcion.texto, frase) for frase in malas)
     else:

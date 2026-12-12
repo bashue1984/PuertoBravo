@@ -155,68 +155,68 @@ def opciones(lista_p, si_no, D):
     return [
         lista_p("golpe_reconocimiento", tr("Preparar el golpe escuchando"),
                 {"no": tr("no, el golpe como siempre"), "si": tr("sí, con reconocimiento y plan de entrada")},
-                tr("Con no, que es lo de serie, los golpes se preparan como siempre. Con sí, al preparar un golpe puedes salir a grabar con el móvil: vas al sitio y, "
+                (tr("Con no, que es lo de serie, los golpes se preparan como siempre. Con sí, al preparar un golpe puedes salir a grabar con el móvil: vas al sitio y, "
                    "alrededor, suenan los puntos que delatan cómo entrar (una cámara que gira, una puerta de servicio, el cambio de turno de los guardias, un perro, "
                    "el cuadro de la luz). Acércate a cada uno y se graba solo; Intro sobre él lo describe. Cada punto grabado abre un plan de entrada con efecto de verdad: "
                    "menos alarma, más tiempo antes de que llegue la policía, menos héroes, más botín. Sin reconocimiento, solo se entra por la fuerza. Lo grabado vale "
-                   "unos días. " + SERVIDOR)),
+                   "unos días. ") + SERVIDOR)),
         lista_p("disfraces", tr("Disfraces y uniformes"),
                 {"normal": tr("normal"), "suave": tr("suave, cuesta más que te calen"), "atentos": tr("atentos, te calan antes"), "no": tr("no")},
-                tr("Los uniformes (repartidor, basurero, enfermera o enfermero, vigilante, operario) se compran en las tiendas de ropa o se cogen del vestuario de algunos "
+                (tr("Los uniformes (repartidor, basurero, enfermera o enfermero, vigilante, operario) se compran en las tiendas de ropa o se cogen del vestuario de algunos "
                    "sitios, con riesgo. Puestos (en el móvil, Encargos y oficios), cerca de un sitio donde pegan, suena su puerta de servicio: con Intro te cuelas en el "
                    "almacén y te llevas algo, y en un golpe abren el plan de entrar disfrazado. Quien puede calarte (un vigilante, una enfermera de verdad) mira de vez en "
                    "cuando: suena una sospecha que sube de tono; si no te alejas, te descubre, te buscan y no puedes volver en unos días. Con normal, que es lo de serie, "
-                   "como se ha dicho; con suave, la sospecha sube más despacio; con atentos, más deprisa; con no, no hay uniformes. " + SERVIDOR)),
+                   "como se ha dicho; con suave, la sospecha sube más despacio; con atentos, más deprisa; con no, no hay uniformes. ") + SERVIDOR)),
         lista_p("duelos_navaja", tr("Duelos a navaja"),
                 {"normal": tr("normal"), "facil": tr("fácil, más tiempo para parar"), "dificil": tr("difícil, menos tiempo"), "no": tr("no")},
-                tr("Un duelo de oído: el rival ataca por la izquierda, por la derecha o por arriba, y oyes el roce del acero por ese lado. Para con la flecha de ese "
+                (tr("Un duelo de oído: el rival ataca por la izquierda, por la derecha o por arriba, y oyes el roce del acero por ese lado. Para con la flecha de ese "
                    "lado (arriba o abajo para lo de arriba) antes de que llegue; si paras, deja un hueco que suena: ataca con esa flecha. Tabulador dice cómo vais, Escape "
                    "te rinde y F1 dice las teclas. Hay retos en los bares y tabernas, una vez al día y con apuesta; en el móvil puedes ajustar cuentas con tus rivales; y "
                    "en el patio de la cárcel puedes sacar el pincho en una pelea. Respeta la velocidad del juego y el tiempo de más de Accesibilidad, y con los reflejos "
                    "que se resuelven solos se resuelve por ti, salvo si hay dinero apostado. Con normal, que es lo de serie, el tiempo de los datos; con fácil, más; con "
-                   "difícil, menos; con no, no hay duelos. " + SERVIDOR)),
+                   "difícil, menos; con no, no hay duelos. ") + SERVIDOR)),
         si_no("oficio_detective", tr("Oficio de detective privado"),
-              tr("Con sí, que es lo de serie, en la comisaría puedes sacarte la licencia de detective privado y, en el móvil, Encargos y oficios, aceptar casos: "
+              (tr("Con sí, que es lo de serie, en la comisaría puedes sacarte la licencia de detective privado y, en el móvil, Encargos y oficios, aceptar casos: "
                  "infidelidades, desaparecidos, fraudes. Se habla con quien sabe algo, se sigue a alguien por el oído sin acercarte ni alejarte demasiado y se escuchan "
                  "grabaciones en una pantalla propia: flechas izquierda y derecha para rebobinar y adelantar, arriba y abajo para aislar una capa (voces, motor, pasos, "
                  "fondo), Espacio para pausar e Intro para apuntar una pista cuando la oyes. Con las pistas, eliges qué pasó. Si eres agente, también hay grabaciones que "
-                 "escuchar en la comisaría. Con no, ni licencia ni casos. " + SERVIDOR)),
+                 "escuchar en la comisaría. Con no, ni licencia ni casos. ") + SERVIDOR)),
         si_no("sitios_abandonados", tr("Recuperar sitios abandonados"),
-              tr("Con sí, que es lo de serie, hay sitios abandonados que puedes recuperar: el camping junto al faro, el cine viejo, la cala de los pescadores. Al llegar suenan "
+              (tr("Con sí, que es lo de serie, hay sitios abandonados que puedes recuperar: el camping junto al faro, el cine viejo, la cala de los pescadores. Al llegar suenan "
                  "como lo que son (viento, chapas, gaviotas); hay escombros que suenan alrededor y que se quitan con Intro. Luego, por fases, entregas lotes de materiales "
                  "que se consiguen en distintos sitios de la ciudad, y el sonido cambia: obras, música, gente. Al acabar, la inauguración, ingresos cada día y reseñas que "
-                 "te lee el móvil. Con no, no hay sitios que recuperar. " + SERVIDOR)),
+                 "te lee el móvil. Con no, no hay sitios que recuperar. ") + SERVIDOR)),
         lista_p("fraude_seguro", tr("Fraude al seguro"),
                 {"normal": tr("normal"), "suave": tr("suave, duele menos y casi nunca te pillan"), "realista": tr("realista, duele de verdad y el perito es más listo"), "no": tr("no")},
-                tr("En el móvil, Encargos y oficios: buscar un coche al que tirarte. Durante unos minutos, si un coche te arrolla a pie, es tu caída: te guías por el motor "
+                (tr("En el móvil, Encargos y oficios: buscar un coche al que tirarte. Durante unos minutos, si un coche te arrolla a pie, es tu caída: te guías por el motor "
                    "y te plantas delante. El perito valora la caída con una nota y alguna frase suya, y cobras según la nota: ni muy despacio ni muy deprisa. Si vas muy "
                    "deprisa te puedes lesionar; cuantas más veces en el mismo día, más sospecha, y si te pilla, no cobras, te queda un antecedente y te busca la policía. "
                    "Con normal, que es lo de serie, como se ha dicho; con suave, duele la mitad y casi nunca te pillan; con realista, duele más, puede matarte y te pillan más; "
-                   "con no, no hay fraude. " + SERVIDOR)),
+                   "con no, no hay fraude. ") + SERVIDOR)),
         lista_p("recados_vecinos", tr("Recados de los vecinos"), frec,
-                tr("Algunas mañanas los vecinos te piden recados en el móvil, Encargos y oficios: la abuela que no vuelve, el gato del tejado, llevarle la compra a quien no "
+                (tr("Algunas mañanas los vecinos te piden recados en el móvil, Encargos y oficios: la abuela que no vuelve, el gato del tejado, llevarle la compra a quien no "
                    "puede, ayudar en una mudanza. Lo que buscas suena en su sitio y se coge con Intro; lo que llevas, el GPS te lleva. Pagan poco y suben el prestigio. Con "
-                   "de vez en cuando, que es lo de serie, algunas mañanas; con a menudo, más; con pocas veces, menos; con nunca, no hay recados. " + SERVIDOR)),
+                   "de vez en cuando, que es lo de serie, algunas mañanas; con a menudo, más; con pocas veces, menos; con nunca, no hay recados. ") + SERVIDOR)),
         lista_p("rituales_oficio", tr("Rituales con los compañeros"), frec,
-                tr("Al acabar un turno de trabajo, a veces los compañeros te proponen uno de sus rituales: la apuesta del café, la carrera de carretillas, el concurso de "
+                (tr("Al acabar un turno de trabajo, a veces los compañeros te proponen uno de sus rituales: la apuesta del café, la carrera de carretillas, el concurso de "
                    "pesca, el silbido del capataz. Te lo dicen al salir y te esperan un rato: te apuntas en el móvil, Encargos y oficios. Son juegos cortos de oído (Intro al oír la señal, flechas alternando, repetir una serie); F1 dice las teclas. Si ganas, sube tu relación con los "
                    "compañeros de ese oficio y, con buena relación, te invitan de vez en cuando. Puedes decir que no. Respeta la velocidad del juego, el tiempo de más y los "
                    "reflejos que se resuelven solos (salvo si se apuesta dinero). Con de vez en cuando, que es lo de serie, alguna vez; con a menudo, más; con pocas "
-                   "veces, menos; con nunca, no hay rituales. " + SERVIDOR)),
+                   "veces, menos; con nunca, no hay rituales. ") + SERVIDOR)),
         si_no("asignaturas_sueltas", tr("Asignaturas sueltas en la universidad"),
-              tr("Con sí, que es lo de serie, en la Universidad de San Lucero hay asignaturas sueltas y cortas que se aprueban con un juego de oído y abren algo: Retórica, un "
+              (tr("Con sí, que es lo de serie, en la Universidad de San Lucero hay asignaturas sueltas y cortas que se aprueban con un juego de oído y abren algo: Retórica, un "
                  "alegato final en tu juicio que rebaja la pena; Derecho práctico, multas más baratas; Química, preparar un botiquín casero en el laboratorio; Idiomas para "
                  "el turismo, hacer de guía en los monumentos; Música y ritmo, tocar en los bares por las propinas. Lo aprobado se queda. Necesita la universidad. Con no, "
-                 "no salen. " + SERVIDOR), depende=D("vida_universidad")),
+                 "no salen. ") + SERVIDOR), depende=D("vida_universidad")),
         lista_p("carreras_ilegales", tr("Carreras ilegales"),
                 {"normal": tr("algunas noches"), "muchas": tr("muchas noches"), "pocas": tr("pocas noches"), "nunca": tr("nunca")},
-                tr("Algunas noches te llega un mensaje con el sitio de una carrera ilegal, y en los talleres, de noche, siempre hay alguien con ganas de un pique. Llega con tu "
+                (tr("Algunas noches te llega un mensaje con el sitio de una carrera ilegal, y en los talleres, de noche, siempre hay alguien con ganas de un pique. Llega con tu "
                    "vehículo y párate cerca: te preguntan si corres y cuánto se apuesta. La carrera son unos puntos que marca el GPS (el piloto también sirve); en cada uno "
                    "te dicen cómo vas. Los rivales tienen nombre y coche. Si ganas, el bote y fama. Si te bajas del vehículo un rato, abandonas. Con algunas noches, que es "
-                   "lo de serie; con muchas noches, casi todas; con pocas, menos; con nunca, no hay carreras ilegales. " + SERVIDOR)),
+                   "lo de serie; con muchas noches, casi todas; con pocas, menos; con nunca, no hay carreras ilegales. ") + SERVIDOR)),
         lista_p("carreras_riesgo", tr("Riesgo de las carreras ilegales"),
                 {"normal": tr("normal"), "mucha": tr("mucho, la policía aparece a menudo"), "poca": tr("poco, la policía casi nunca aparece")},
-                tr("En cada punto de una carrera ilegal puede aparecer la policía: suena la sirena y te busca. Con normal, que es lo de serie, la probabilidad de los datos; "
-                   "con mucho, el doble; con poco, menos de la mitad. " + SERVIDOR),
+                (tr("En cada punto de una carrera ilegal puede aparecer la policía: suena la sirena y te busca. Con normal, que es lo de serie, la probabilidad de los datos; "
+                   "con mucho, el doble; con poco, menos de la mitad. ") + SERVIDOR),
                 depende=D("carreras_ilegales", cuando=lambda c: c["carreras_ilegales"] != "nunca")),
     ] + __import__("juego.joyeria", fromlist=["x"]).opciones(lista_p, si_no, D)      # la joyería, el oro y las piedras preciosas (1.8.4, foro)
