@@ -68,7 +68,7 @@ jobs:
                   result = subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_reservas_fisicas.py", "-k", name, "-n", "2"],
                       text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                   print(result.stdout)
-                  assert result.returncode == 1 and ("AssertionError" in result.stdout or "fallidas" in result.stdout)
+                  assert result.returncode == 1 and "AssertionError" in result.stdout
               finally:
                   path.write_text(saved, encoding="utf-8")
           print("Native water drain and running exhaustion regressions were both detected.")
@@ -87,7 +87,7 @@ jobs:
               result = subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_reservas_fisicas.py", "-k", "test_ejercicio_real", "-n", "2"],
                   text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
               print(result.stdout)
-              assert result.returncode == 1 and ("AssertionError" in result.stdout or "fallidas" in result.stdout)
+              assert result.returncode == 1 and "AssertionError" in result.stdout
           finally:
               path.write_text(saved, encoding="utf-8")
           print("Omitting the actual fitness gain was detected.")
