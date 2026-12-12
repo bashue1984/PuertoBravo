@@ -1,0 +1,56 @@
+name: Read candidate unit failure
+on:
+  push:
+    branches: [diagnostics/unit-failure-20261212]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect unit artifact in memory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import io, json, os, re, urllib.request, urllib.error, zipfile
+          import xml.etree.ElementTree as ET
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          def api(path):
+              req = urllib.request.Request("https://api.github.com/repos/bashue1984/PuertoBravo/" + path, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
+              try:
+                  return urllib.request.build_opener(NoRedirect()).open(req, timeout=60).read()
+              except urllib.error.HTTPError as exc:
+                  if exc.code not in (301, 302, 303, 307, 308):
+                      raise
+                  return urllib.request.urlopen(exc.headers["Location"], timeout=60).read()
+          data = api("actions/artifacts/16615052460/zip")
+          archive = zipfile.ZipFile(io.BytesIO(data))
+          count = 0
+          for name in archive.namelist():
+              if name.endswith(".xml"):
+                  root = ET.fromstring(archive.read(name))
+                  for suite in root.iter("testsuite"):
+                      print("SUITE", json.dumps(suite.attrib, ensure_ascii=False))
+                  for case in root.iter("testcase"):
+                      problems = list(case.findall("failure")) + list(case.findall("error"))
+                      for issue in problems:
+                          count += 1
+                          print("FAILED_CASE", json.dumps(case.attrib, ensure_ascii=False))
+                          print("FAILURE", (issue.attrib.get("message", "") + "\n" + (issue.text or ""))[:14000])
+              elif name.endswith((".log", ".txt")):
+                  lines = archive.read(name).decode("utf-8", "replace").splitlines()
+                  matching = [i for i, line in enumerate(lines) if re.search(r"^FAILED |short test summary|=+ FAILURES =+|failed.*passed|passed.*failed", line)]
+                  if matching:
+                      print("FAILURE_LOG", name)
+                      selected = set()
+                      for i in matching:
+                          selected.update(range(max(0, i - 3), min(len(lines), i + 8)))
+                      print("\n".join(lines[i] for i in sorted(selected))[:16000])
+          print("FAILURE_CASE_COUNT", count)
+          if count == 0:
+              print("ARTIFACT_MEMBERS", archive.namelist())
