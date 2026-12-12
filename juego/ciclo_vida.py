@@ -9,6 +9,7 @@ import random
 import uuid
 
 from .i18n import tr
+from .menus import Menu, Opcion, ampliar_menu
 from .estado_infancia import en_curso as _infancia_activa
 from .entidades import Objeto
 from . import necesidades_npc as N
@@ -676,7 +677,6 @@ def descripcion(p, q=None):
 
 
 def menu(p):
-    from .menus import Menu, Opcion
     if not local(p):
         return
     texto = descripcion(p) or tr("La vida realista está desactivada.")
@@ -699,7 +699,6 @@ def menu(p):
 
 
 def opciones_lugar(p, l, menu):
-    from .menus import Opcion, ampliar_menu
     if not local(p) or l.tipo != "hospital" or getattr(menu, "_ciclo_vida_anadido", False):
         return
     menu._ciclo_vida_anadido = True
