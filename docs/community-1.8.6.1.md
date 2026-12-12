@@ -72,6 +72,9 @@ From New Calder in 1929, the coach connects to **Puerto Bravo, 1929**. Open the 
 **Change this life's name** changes that historical person's saved name. It does not edit or delete a bundled character. **Historical family progression** controls this family development; it does not merge the two identities. Actual completed New Calder endings unlock the ordinary return-to-spirit option.
 
 
+Revised New Calder dialogue ignores only the known obsolete bundled recordings. With voice generation enabled, a missing revised line uses a cached replacement when its matching native cast is available. Pilar and the narrator currently lack those runtime voice presets, so their revised lines use the screen reader and braille until a corrected recording is available. Personal recordings and valid replacements keep priority.
+
+
 <a id="childhood"></a>
 
 

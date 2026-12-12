@@ -1,0 +1,360 @@
+{
+  "version": 1,
+  "origen": {
+    "commit": "63c62c7be0dbef3385c9285bd9a9e343c879aa68",
+    "arbol": "bfe21eebe494ff2a66254e22ff426923f3b6d4be"
+  },
+  "lineas": [
+    "nc00_1_3",
+    "nc00_1_4",
+    "nc00_5_3",
+    "nc01_1_1",
+    "nc06_8_2",
+    "nc06_9_2",
+    "nc06_10_2",
+    "nce1_2_1",
+    "nce1_2_4",
+    "nce1_6_4",
+    "nce1_7_4",
+    "nce1_9_1",
+    "nca6_3_3"
+  ],
+  "archivos": {
+    "new_calder_en/nc00_1_3.ogg": {
+      "sha1_git": "28663c975844d8cc78ec9093dc2bd7aece3aff57",
+      "bytes": 59318
+    },
+    "new_calder_en/nc00_1_4.ogg": {
+      "sha1_git": "2aeb015ccf1b112ae7b1af9396cab184594d689f",
+      "bytes": 51743
+    },
+    "new_calder_en/nc00_1_4@alex_h.ogg": {
+      "sha1_git": "312ad4c2c474be07ef7970d40f0bb9cff07c3df3",
+      "bytes": 47802
+    },
+    "new_calder_en/nc00_1_4@alex_m.ogg": {
+      "sha1_git": "c3032b7b1a23facdfed4b6f5369608d89b99f159",
+      "bytes": 54194
+    },
+    "new_calder_en/nc00_1_4@cris_h.ogg": {
+      "sha1_git": "9ec8c83d05a6099ff18c677733270d18e22b275a",
+      "bytes": 56662
+    },
+    "new_calder_en/nc00_1_4@cris_m.ogg": {
+      "sha1_git": "705e2e36a80bbf0fc03db9e2346e63816dac9628",
+      "bytes": 58565
+    },
+    "new_calder_en/nc00_1_4@dani_m.ogg": {
+      "sha1_git": "1be8153a59bf1cd17884414f198d1e0892806061",
+      "bytes": 50054
+    },
+    "new_calder_en/nc00_1_4@sam_h.ogg": {
+      "sha1_git": "bab3cf86dd56fae74ed17916ba9719156756efa9",
+      "bytes": 55159
+    },
+    "new_calder_en/nc00_1_4@sam_m.ogg": {
+      "sha1_git": "5ab2661d72baf95594888372b1de38a314e4329e",
+      "bytes": 59430
+    },
+    "new_calder_en/nc00_5_3.ogg": {
+      "sha1_git": "3d7e4d6c33e556375e7e2e3be24691144a1171c8",
+      "bytes": 59194
+    },
+    "new_calder_en/nc01_1_1.ogg": {
+      "sha1_git": "3b4b37d7a4056cc76480d3d36065aae6053e149b",
+      "bytes": 68231
+    },
+    "new_calder_en/nc06_10_2.ogg": {
+      "sha1_git": "990755ee66b65e2a1635ac59f9a84f4764a5a0d5",
+      "bytes": 46348
+    },
+    "new_calder_en/nc06_8_2.ogg": {
+      "sha1_git": "0c19e2431db8f92dd67fbded1c7bec7aba2a9a10",
+      "bytes": 56829
+    },
+    "new_calder_en/nc06_9_2.ogg": {
+      "sha1_git": "ef2651402bcc3236a2a86cd75abf425d302a1a99",
+      "bytes": 54657
+    },
+    "new_calder_en/nca6_3_3.ogg": {
+      "sha1_git": "490088f5964c6ae1596b4453558d7a800a3ad2af",
+      "bytes": 58997
+    },
+    "new_calder_en/nce1_2_1.ogg": {
+      "sha1_git": "0e6077d054a0b8784f194540004a35aac74c446e",
+      "bytes": 72822
+    },
+    "new_calder_en/nce1_2_4.ogg": {
+      "sha1_git": "6864c50cf405c0cb796bff9b90b8ee238b8117ac",
+      "bytes": 63435
+    },
+    "new_calder_en/nce1_6_4.ogg": {
+      "sha1_git": "5a6db91344e999837c25b5134a0d5b86857cb569",
+      "bytes": 56904
+    },
+    "new_calder_en/nce1_7_4.ogg": {
+      "sha1_git": "3e7925bee0f1e18136de7f51bc9c9e6986547225",
+      "bytes": 55578
+    },
+    "new_calder_en/nce1_9_1.ogg": {
+      "sha1_git": "32643157a3938d2a0c7f0dc610f0f6fd2a3471fc",
+      "bytes": 64239
+    },
+    "new_calder_es/nc00_1_3.ogg": {
+      "sha1_git": "df7a1ad95f49143badbb0c2c7a0b54351f4f128a",
+      "bytes": 52869
+    },
+    "new_calder_es/nc00_1_3@m.ogg": {
+      "sha1_git": "7a278f5f29cfe45b3b0853d4f50985e1923cc8bb",
+      "bytes": 52985
+    },
+    "new_calder_es/nc00_1_4.ogg": {
+      "sha1_git": "0ebce4f3ce2a7040dffaee5a3b4799b88230a3a2",
+      "bytes": 49803
+    },
+    "new_calder_es/nc00_1_4@alex_h.ogg": {
+      "sha1_git": "f594bcdaa5ea679b255acea2ab9b031392ee685b",
+      "bytes": 35524
+    },
+    "new_calder_es/nc00_1_4@alex_m.ogg": {
+      "sha1_git": "7ef007cadb5ab5540c8a5d1ef37ad94bdaf80cab",
+      "bytes": 38828
+    },
+    "new_calder_es/nc00_1_4@cris_h.ogg": {
+      "sha1_git": "f0e48ff38507ef4a649b0641ecada30cfdaa8530",
+      "bytes": 49285
+    },
+    "new_calder_es/nc00_1_4@cris_m.ogg": {
+      "sha1_git": "e3eedfea6f1f37db8796761979ebc92ba46330b1",
+      "bytes": 40861
+    },
+    "new_calder_es/nc00_1_4@dani_m.ogg": {
+      "sha1_git": "bb7d138321040458a8aed0c0c9397495292c30b3",
+      "bytes": 38129
+    },
+    "new_calder_es/nc00_1_4@sam_h.ogg": {
+      "sha1_git": "bc30b6de3bae0fec4c2bcd28210d739895221aab",
+      "bytes": 43133
+    },
+    "new_calder_es/nc00_1_4@sam_m.ogg": {
+      "sha1_git": "93258b8429fc91462657020bf2765297bb61682e",
+      "bytes": 41029
+    },
+    "new_calder_es/nc00_5_3.ogg": {
+      "sha1_git": "92ee874f63446be09957b78b7a2d58c6eeefd7fd",
+      "bytes": 49249
+    },
+    "new_calder_es/nc00_5_3@m.ogg": {
+      "sha1_git": "63582d775726819370ec16e41f1b06dd47e9f497",
+      "bytes": 49095
+    },
+    "new_calder_es/nc01_1_1.ogg": {
+      "sha1_git": "10435f2ba7858d15da2d71df04838bf742c17fd0",
+      "bytes": 67024
+    },
+    "new_calder_es/nc01_1_1@m.ogg": {
+      "sha1_git": "64a6bca77c12cebf651c000e17a5db38e86381a0",
+      "bytes": 67752
+    },
+    "new_calder_es/nc06_10_2.ogg": {
+      "sha1_git": "d11dae8674cf08e0771c0531db2c72d72e030c9c",
+      "bytes": 49353
+    },
+    "new_calder_es/nc06_10_2@m.ogg": {
+      "sha1_git": "690eca2753fa7714874bc985dc3fe138e013327d",
+      "bytes": 49222
+    },
+    "new_calder_es/nc06_8_2.ogg": {
+      "sha1_git": "54857f7215cb3140644d9149ffeb49577e48b558",
+      "bytes": 55273
+    },
+    "new_calder_es/nc06_8_2@m.ogg": {
+      "sha1_git": "2d96e574499256c44306a86888189df2542171dd",
+      "bytes": 54578
+    },
+    "new_calder_es/nc06_9_2.ogg": {
+      "sha1_git": "1338ddb602de08da0ebb4cbf61d3c7a0a6634488",
+      "bytes": 55112
+    },
+    "new_calder_es/nc06_9_2@m.ogg": {
+      "sha1_git": "5d94430dde0e8dcdef4af6dc86d20189b7e5643b",
+      "bytes": 55803
+    },
+    "new_calder_es/nca6_3_3.ogg": {
+      "sha1_git": "8399666b81dea4c29b7c01dee7327f3bcd1d90bc",
+      "bytes": 54745
+    },
+    "new_calder_es/nca6_3_3@m.ogg": {
+      "sha1_git": "d0b3ff2321391d13657923626ba9408f9404d8d4",
+      "bytes": 55397
+    },
+    "new_calder_es/nce1_2_1.ogg": {
+      "sha1_git": "19321bba3430b757b604d0de8898efbcf03981c0",
+      "bytes": 61796
+    },
+    "new_calder_es/nce1_2_1@m.ogg": {
+      "sha1_git": "607e233361a0bf65ca087e20f93f96726ba81da1",
+      "bytes": 62080
+    },
+    "new_calder_es/nce1_2_4.ogg": {
+      "sha1_git": "222b0ce328789ddf75988b4b28c21c6e65dd75da",
+      "bytes": 52111
+    },
+    "new_calder_es/nce1_2_4@m.ogg": {
+      "sha1_git": "ef4761832cb5f251b8c31804f6bc3c6c3e8b9d13",
+      "bytes": 51964
+    },
+    "new_calder_es/nce1_6_4.ogg": {
+      "sha1_git": "e4712154af532c15407e48b438a38a423489ed25",
+      "bytes": 47482
+    },
+    "new_calder_es/nce1_6_4@m.ogg": {
+      "sha1_git": "cbe97790fd73ee11cd343fc82bf8ed68f9bcee66",
+      "bytes": 47229
+    },
+    "new_calder_es/nce1_7_4.ogg": {
+      "sha1_git": "5f596fe70159fff3351037780ce95970b54f0a31",
+      "bytes": 38508
+    },
+    "new_calder_es/nce1_7_4@m.ogg": {
+      "sha1_git": "3dba9e1e32c1668818a1ed33cac0acc71a32e8c6",
+      "bytes": 38512
+    },
+    "new_calder_es/nce1_9_1.ogg": {
+      "sha1_git": "d8c70d6ed87576ffdb342910344263ce9d2de056",
+      "bytes": 50576
+    },
+    "new_calder_es/nce1_9_1@m.ogg": {
+      "sha1_git": "2078e40f97aee617b82ccc14586c9bb077b95cd7",
+      "bytes": 50108
+    },
+    "new_calder_pl/nc00_1_3.ogg": {
+      "sha1_git": "367332917f046d5228219c968e9a57eda55b7af1",
+      "bytes": 65935
+    },
+    "new_calder_pl/nc00_1_3@m.ogg": {
+      "sha1_git": "f5e5d972b53e8d37bfe7ac86fc3e17a2aa57766f",
+      "bytes": 63247
+    },
+    "new_calder_pl/nc00_1_4.ogg": {
+      "sha1_git": "929ba1ffeb3e76230cc8432f0a1f3bcce0341ec8",
+      "bytes": 54105
+    },
+    "new_calder_pl/nc00_1_4@alex_h.ogg": {
+      "sha1_git": "b6fae3507c7a2f84cc06ad057a59aff963e9dc99",
+      "bytes": 41935
+    },
+    "new_calder_pl/nc00_1_4@alex_m.ogg": {
+      "sha1_git": "7bca029734795251bd4762238630f1bf00886573",
+      "bytes": 47977
+    },
+    "new_calder_pl/nc00_1_4@cris_h.ogg": {
+      "sha1_git": "60e8b233476884dd57bf45774048b74d4e59349e",
+      "bytes": 51001
+    },
+    "new_calder_pl/nc00_1_4@cris_m.ogg": {
+      "sha1_git": "80770a363af471b25552c00bc35669a8f04f5514",
+      "bytes": 48365
+    },
+    "new_calder_pl/nc00_1_4@dani_m.ogg": {
+      "sha1_git": "d6a6878fc683c43b84ce1723f7ac64d9062d5395",
+      "bytes": 46433
+    },
+    "new_calder_pl/nc00_1_4@sam_h.ogg": {
+      "sha1_git": "f18f4cd1e25307772d5230f883c0b5e9965ad3a8",
+      "bytes": 51628
+    },
+    "new_calder_pl/nc00_1_4@sam_m.ogg": {
+      "sha1_git": "070e813e6999597a07e6a820aaebda4fa9996bb4",
+      "bytes": 45436
+    },
+    "new_calder_pl/nc00_5_3.ogg": {
+      "sha1_git": "72105907a67b7d42fd0c5298f1091fe62b44bcfa",
+      "bytes": 65439
+    },
+    "new_calder_pl/nc00_5_3@m.ogg": {
+      "sha1_git": "f63efa7f98f2fd379560bc690430d22efbad1285",
+      "bytes": 64071
+    },
+    "new_calder_pl/nc01_1_1.ogg": {
+      "sha1_git": "8c7f9b8bbacceb95559b5425c2f25fb7b00bfcdc",
+      "bytes": 73242
+    },
+    "new_calder_pl/nc01_1_1@m.ogg": {
+      "sha1_git": "075d5865812510466b597987e2aa80cea8ab6073",
+      "bytes": 72530
+    },
+    "new_calder_pl/nc06_10_2.ogg": {
+      "sha1_git": "dea0d87a67ad552f925bb7273020b797e8e1750d",
+      "bytes": 56782
+    },
+    "new_calder_pl/nc06_10_2@m.ogg": {
+      "sha1_git": "4bd5fd6fd77473faac431a750f9b4f11b283769a",
+      "bytes": 58389
+    },
+    "new_calder_pl/nc06_8_2.ogg": {
+      "sha1_git": "e274ac3f14a9f9730ab4e7b32797f2b39809ceb0",
+      "bytes": 65020
+    },
+    "new_calder_pl/nc06_8_2@m.ogg": {
+      "sha1_git": "0f78901e4b6bb5138dc5f3e6e14a7d36b40b38a7",
+      "bytes": 63081
+    },
+    "new_calder_pl/nc06_9_2.ogg": {
+      "sha1_git": "e790ede5800c528da9b4f2ad3b3481a390ef0904",
+      "bytes": 53602
+    },
+    "new_calder_pl/nc06_9_2@m.ogg": {
+      "sha1_git": "6da69fdc1e227e7067178c2f462c696404bc7d63",
+      "bytes": 55462
+    },
+    "new_calder_pl/nca6_3_3.ogg": {
+      "sha1_git": "44d4559170e44d02c1b7738137a4a7ff212da14a",
+      "bytes": 62963
+    },
+    "new_calder_pl/nca6_3_3@m.ogg": {
+      "sha1_git": "a9837f5f7b8be9aabdeb872e3b4e7a44b694e491",
+      "bytes": 57078
+    },
+    "new_calder_pl/nce1_2_1.ogg": {
+      "sha1_git": "b663f63f35108f7b2262f13d0587828385431e6a",
+      "bytes": 61394
+    },
+    "new_calder_pl/nce1_2_1@m.ogg": {
+      "sha1_git": "0a92d2aadcaf95f09fc5a48112b7943ec3de79bb",
+      "bytes": 63410
+    },
+    "new_calder_pl/nce1_2_4.ogg": {
+      "sha1_git": "a8de3c813a3147fd7498a4c7c3d807f6aa22d58e",
+      "bytes": 51660
+    },
+    "new_calder_pl/nce1_2_4@m.ogg": {
+      "sha1_git": "4f66bbd704f37f2ea7464a1b171f9955d6127541",
+      "bytes": 52792
+    },
+    "new_calder_pl/nce1_6_4.ogg": {
+      "sha1_git": "a96f1ba9e7f4c61be101e8a8116943e455f967c8",
+      "bytes": 46324
+    },
+    "new_calder_pl/nce1_6_4@m.ogg": {
+      "sha1_git": "4a05afcf4bf05d199b7c994cb4674fded8af4db4",
+      "bytes": 47224
+    },
+    "new_calder_pl/nce1_7_4.ogg": {
+      "sha1_git": "d72d51d3569738fe598fa11e9df8810613da890b",
+      "bytes": 46743
+    },
+    "new_calder_pl/nce1_7_4@m.ogg": {
+      "sha1_git": "6b60054618948e0f7a8f79f23232ee4e4b5a8d38",
+      "bytes": 49697
+    },
+    "new_calder_pl/nce1_9_1.ogg": {
+      "sha1_git": "16589ce7f7ea3cf7b8e3ab6203b3d19832195c81",
+      "bytes": 51842
+    },
+    "new_calder_pl/nce1_9_1@m.ogg": {
+      "sha1_git": "cfc556594ced73d1bca411330e48888d5a2a02d0",
+      "bytes": 49515
+    }
+  }
+}
