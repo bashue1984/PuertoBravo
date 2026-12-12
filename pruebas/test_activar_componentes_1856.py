@@ -148,3 +148,44 @@ def test_checked_in_operational_configuration_is_inert():
     with pytest.raises(ValueError):
         X.configuration(config)
     assert not (M.P.ROOT / ".github/workflows/activar_actualizacion.yml").exists()
+
+
+@pytest.mark.parametrize("failure,phase", [("body", "release-status"), ("receipt-upload", "publish-activation-receipt"),
+                                         ("receipt-verify", "publish-activation-receipt")])
+def test_late_failure_reports_verified_active_core_and_requires_review(state, monkeypatch, failure, phase):
+    s = state
+    old_json, old_upload, old_download = s.api.json, s.api.upload, s.api.download_bytes
+    def json_call(method, path, payload=None):
+        if failure == "body" and method == "PATCH" and path.endswith("/releases/44"):
+            raise RuntimeError("private diagnostic should not be reported")
+        return old_json(method, path, payload)
+    def upload(release, path):
+        if failure == "receipt-upload" and path.name == M.RECEIPT:
+            raise RuntimeError("private diagnostic should not be reported")
+        return old_upload(release, path)
+    def download(ident, max_bytes):
+        raw = old_download(ident, max_bytes)
+        if failure == "receipt-verify" and s.api.asset(ident)["name"] == M.RECEIPT:
+            return raw + b"changed"
+        return raw
+    monkeypatch.setattr(s.api, "json", json_call)
+    monkeypatch.setattr(s.api, "upload", upload)
+    monkeypatch.setattr(s.api, "download_bytes", download)
+    with pytest.raises(M.ActivationIncomplete) as caught:
+        M.activate(s.api, s.cfg, s.directory(), s.env)
+    result = caught.value.result
+    assert result["phase"] == phase
+    assert result["automatic_updates"] is True and result["effective_version"] == "1.8.5.6"
+    assert result["public_bytes_verified"] is True and result["recovery_requires_review"] is True
+    assert "private diagnostic" not in json.dumps(result)
+    assert s.api.groups[X.STABLE_ID]["componentes.json"]["id"] == M.COMPONENT["id"]
+    assert not any(e[0] == "DELETE" for e in s.api.events)
+    if failure == "body":
+        assert X.ACTIVE_STATUS not in s.api.release["body"]
+
+
+def test_effective_state_never_claims_active_after_verified_rollback(state):
+    result = M.effective_feed(state.api, state.cfg)
+    assert result["automatic_updates"] is False and result["effective_version"] == "1.8.5.4"
+    assert result["public_bytes_verified"] is True
+    assert_no_mutations(state.api)

@@ -30,4 +30,4 @@ jobs:
       - name: Architecture first
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
       - name: Mock transport and native signature resolver checks
-        run: python -m pytest pruebas/test_activar_actualizacion_1856.py pruebas/test_activar_componentes_1856.py -q -m unit
+        run: python -m pytest pruebas/test_activar_actualizacion_1856.py pruebas/test_activar_componentes_1856.py pruebas/test_github_activacion_1856.py -q -m unit

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from herramientas import activar_actualizacion_1856 as X
 from herramientas import publicar_release as P, verificar_release as V
-from herramientas.github_publicacion import Github
+from herramientas.github_activacion_1856 import Github
 from juego import actualizador as A, componentes as CO, edicion_comunidad as E, musica_componentes as MC
 
 STABLE_ID = X.STABLE_ID
@@ -127,24 +127,85 @@ def receipt_document(api, cfg, env, core, component_raw, report):
     }
 
 
+class ActivationIncomplete(RuntimeError):
+    def __init__(self, result):
+        self.result = result
+        super().__init__("Activation stopped after a possible committed core transition")
+
+
+def effective_feed(api, cfg):
+    """Report verified current state, including when a later publication step failed."""
+    result = {"automatic_updates": None, "effective_version": None, "public_bytes_verified": False}
+    try:
+        assets = P.remote_assets(api, STABLE_ID)
+        asset = assets["version.json"]
+        raw = X.read_asset(api, asset)
+        doc = json.loads(raw)
+        if doc.get("version") == X.OLD_VERSION:
+            X.verify_old(raw)
+            active = False
+        elif doc.get("version") == P.VERSION:
+            X.signed_manifest(raw, P.VERSION)
+            name = "PuertoBravo-" + P.TAG + "-windows-x64.zip"
+            pin = cfg["release_assets"][name]
+            url = "https://github.com/" + P.REPOSITORY + "/releases/download/" + P.TAG + "/" + name
+            if (doc.get("source_sha"), doc.get("file"), doc.get("size"), doc.get("sha256"),
+                    doc.get("url"), doc.get("espejos")) != (X.SOURCE, name, pin["bytes"], pin["sha256"], url, {"github": url}):
+                raise ValueError("Effective core feed differs from the reviewed publication")
+            if V.sha(doc.get("novedades", "").encode("utf-8")) != cfg["reviewed_notes_sha256"]:
+                raise ValueError("Effective core feed has unreviewed notes")
+            active = True
+        else:
+            raise ValueError("Unexpected effective core version")
+        result.update(automatic_updates=active, effective_version=doc["version"],
+                      canonical_asset_id=asset["id"], manifest_sha256=V.sha(raw))
+        public = api.public_bytes(E.BASE_URL + "version.json", max_bytes=A.MAX_MANIFIESTO)
+        result["public_bytes_verified"] = public == raw
+    except ERRORS as error:
+        result["state_error"] = X.safe_error(error)
+    return result
+
+
+def incomplete(api, cfg, phase, error):
+    return ActivationIncomplete({"completed": False, "phase": phase,
+                                 **X.safe_error(error), **effective_feed(api, cfg),
+                                 "recovery_requires_review": True, "release_status_requires_review": True})
+
+
 def activate(api, cfg, directory, env):
     X.authenticate(api, cfg)
     component_raw = component_manifest(api)
-    core = X.activate(api, cfg, directory)
-    report = json.loads((Path(directory) / P.RECEIPT).read_bytes())
-    result = receipt_document(api, cfg, env, core, component_raw, report)
-    encoded = V.json_bytes(result)
-    if len(encoded) > 65536:
-        raise ValueError("Oversized public activation receipt")
-    release_id = str(cfg["release_id"])
-    asset = X.ensure_asset(api, release_id, directory, RECEIPT, encoded)
-    X.read_asset(api, asset, encoded)
-    remote = P.remote_assets(api, release_id)
-    expected = set(cfg["release_assets"]) | {"version.json", RECEIPT}
-    if set(remote) != expected or remote[RECEIPT]["id"] != asset["id"]:
-        raise ValueError("The final release must contain exactly six reviewed assets")
-    return dict(result, activation_receipt_asset_id=asset["id"],
-                activation_receipt_sha256=V.sha(encoded), activation_receipt_bytes=len(encoded))
+    try:
+        core = X.activate(api, cfg, directory)
+    except X.StatusUpdateFailed as error:
+        raise incomplete(api, cfg, "release-status", error) from None
+    phase = "verify-final-feeds"
+    try:
+        report = json.loads((Path(directory) / P.RECEIPT).read_bytes())
+        result = receipt_document(api, cfg, env, core, component_raw, report)
+        encoded = V.json_bytes(result)
+        if len(encoded) > 65536:
+            raise ValueError("Oversized public activation receipt")
+        release_id = str(cfg["release_id"])
+        phase = "publish-activation-receipt"
+        asset = X.ensure_asset(api, release_id, directory, RECEIPT, encoded)
+        phase = "verify-activation-receipt"
+        X.read_asset(api, asset, encoded)
+        remote = P.remote_assets(api, release_id)
+        expected = set(cfg["release_assets"]) | {"version.json", RECEIPT}
+        if set(remote) != expected or remote[RECEIPT]["id"] != asset["id"]:
+            raise ValueError("The final release must contain exactly six reviewed assets")
+        phase = "verify-final-state"
+        effective = effective_feed(api, cfg)
+        if (effective.get("automatic_updates") is not True or effective.get("public_bytes_verified") is not True
+                or effective.get("canonical_asset_id") != result["core_manifest"]["stable_asset_id"]
+                or component_manifest(api) != component_raw
+                or preserved_records(api) != result["preserved_assets"]):
+            raise ValueError("Effective feeds changed after the activation receipt upload")
+        return dict(result, activation_receipt_asset_id=asset["id"],
+                    activation_receipt_sha256=V.sha(encoded), activation_receipt_bytes=len(encoded))
+    except ERRORS as error:
+        raise incomplete(api, cfg, phase, error) from None
 
 
 def main():
@@ -152,6 +213,7 @@ def main():
     parser.add_argument("stage", choices=("plan", "activate"))
     parser.add_argument("--directory", type=Path)
     args = parser.parse_args()
+    api, cfg = None, None
     try:
         env = dict(os.environ)
         event = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
@@ -168,9 +230,12 @@ def main():
             return 1
         print(json.dumps(result, sort_keys=True))
         return 0
+    except ActivationIncomplete as error:
+        result = error.result
     except X.TransitionFailed as error:
         result = {"completed": False, "rollback_verified": error.restored,
-                  "transition": error.transition, "rollback": error.rollback}
+                  "transition": error.transition, "rollback": error.rollback,
+                  **effective_feed(api, cfg), "recovery_requires_review": True}
     except ERRORS as error:
         result = {"completed": False, **X.safe_error(error)}
     X.result_receipt(result)

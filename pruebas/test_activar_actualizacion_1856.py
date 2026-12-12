@@ -440,7 +440,7 @@ def test_permanent_public_mismatch_is_bounded_and_requires_verified_rollback(set
 def test_protocol_read_failure_after_switch_is_sanitized_and_rolls_back(setup, monkeypatch):
     import http.client
     import io
-    from herramientas.github_publicacion import Github
+    from herramientas.github_activacion_1856 import Github
     s = setup
     secret = "not-a-real-token; https://cdn.invalid/file?signature=private"
     class BrokenResponse(io.BytesIO):

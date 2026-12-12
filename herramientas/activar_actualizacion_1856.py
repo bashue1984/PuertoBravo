@@ -8,7 +8,7 @@ import sys
 import time
 
 from herramientas import firmar_activacion_1856 as F, publicar_release as P, verificar_release as V
-from herramientas.github_publicacion import Github, PREFIX, REPOSITORY
+from herramientas.github_activacion_1856 import Github, PREFIX, REPOSITORY
 from juego import actualizador as A, edicion_comunidad as E
 
 SOURCE = "5d52650dbe0c99f0ae2ecdf0a1a24c974984bed1"

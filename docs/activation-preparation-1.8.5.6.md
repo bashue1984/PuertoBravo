@@ -35,3 +35,22 @@ The published author release is 1.8.6; author main
 157eecdc7ca712be27c8e230303af7790bc4be02 is later development source. All reviewed
 newest sound/voice packages require 1.8.6 and are not installed over this 1.8.5.6
 base. No version gate is bypassed.
+
+## Late failure recovery
+
+The coordinator re-reads and natively verifies the canonical feed after a late
+release-body or receipt failure. It reports the effective version, canonical
+asset/hash and whether unauthenticated public bytes agree. Unknown/unverifiable
+state is reported as unknown. It never treats a failed late step as proof that
+the feed was rolled back, and it never silently retries a partial commit.
+
+After review, an active core feed with the original release body can resume the
+body update. An absent activation receipt can be created in a new reviewed run.
+If an immutable receipt already exists, verify its exact bytes and original
+operational provenance first; differing attempt/source fields stop automatic
+replacement. Preserve that evidence and use an explicit reviewed recovery.
+
+The activation-only signing and manifest transport leaves retain the proven
+historical implementations. The candidate's original preparation/signing and
+publication transport files are unchanged. Focused tests cover bounded reads,
+redirect credential stripping, malformed/signature failures and late state reporting.
