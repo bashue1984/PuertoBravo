@@ -383,3 +383,25 @@ def test_borra_solo_archivos_nunca_purga_carpeta_padre_de_player(edition, monkey
     assert (edition / privado).read_bytes() == b"personal intacto"
     assert (edition / original).read_bytes() == (b"serie anterior" if reinicio else b"serie nueva")
     assert (c.id in C.instalados(comprobar=False)) == (not reinicio)
+
+
+def test_player_creado_despues_de_preparar_no_se_mueve_al_confirmar(edition, monkeypatch):
+    monkeypatch.setattr(E, "activa", lambda: False)
+    original, carpeta = "data/radio/serie.mp3", "data/radio/sub"
+    privado = carpeta + "/Player/privado.txt"
+    write(edition, original, b"serie anterior")
+    c, data = package("radio", [(original, b"serie nueva"), (carpeta, b"archivo entrante")], origin="autor")
+    poner = C._poner_todo_o_nada
+
+    def crear_durante_preparacion(nuevos):
+        write(edition, privado, b"personal recien creado")
+        return poner(nuevos)
+
+    monkeypatch.setattr(C, "_poner_todo_o_nada", crear_durante_preparacion)
+    with pytest.raises(A.ErrorActualizacion):
+        install(c, data)
+    assert (edition / privado).read_bytes() == b"personal recien creado"
+    assert (edition / original).read_bytes() == b"serie anterior"
+    assert not (edition / (carpeta + ".anterior")).exists()
+    assert not (edition / (original + ".anterior")).exists()
+    assert c.id not in C.instalados(comprobar=False)

@@ -303,6 +303,8 @@ def _poner_todo_o_nada(nuevos):
     try:
         for _, destino in nuevos:
             if os.path.exists(destino):
+                if os.path.isdir(destino):
+                    raise IsADirectoryError(destino)
                 anterior = destino + ".anterior"
                 if os.path.exists(anterior):
                     os.remove(anterior)
