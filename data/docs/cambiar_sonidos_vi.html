@@ -14,6 +14,13 @@ li { margin-bottom: .3em; }
 </head>
 <body>
 <h1>Thay đổi âm thanh và âm nhạc của Puerto Bravo</h1>
+<section id="community-personal-music">
+<h2>Nhạc cá nhân được bảo vệ và lựa chọn cập nhật</h2>
+<p>Đặt bản thay thế vào thư mục con player, giữ nguyên tên tệp và phần mở rộng: data/musica/exploracion/player/exploracion_1.mp3 hoặc data/radio/player/latina.mp3. Giữ lại tệp gốc tương ứng. Tệp của bạn thay thế bản nhạc đó khi phát; tệp trong player không có bản gốc tương ứng sẽ không thêm bài hát hoặc đài mới. Quy tắc này cũng áp dụng cho mi_musica/player.</p>
+<p>Mọi thư mục player trong data/musica và data/radio luôn được giữ riêng khi cập nhật trò chơi, cập nhật thành phần, thay thế tệp, khôi phục hoặc hoàn tác cài đặt. Nhạc và radio có lựa chọn riêng: giữ nguyên tất cả; cập nhật nhưng giữ thay đổi cục bộ; thay thế tệp được quản lý và lưu bản sao. Những lựa chọn này chỉ áp dụng cho tệp gốc bên ngoài player. Chỉ kênh có chữ ký của bản cộng đồng này cung cấp cập nhật nhạc.</p>
+<p>Để dùng lại bản gốc, tự xóa bản thay thế rồi khởi động lại; Nhạc của tôi quét lại khi chọn đài. Các định dạng được hỗ trợ là WAV, OGG, FLAC và MP3. Dùng tùy chọn âm lượng để tắt nhạc. MUSIC_REFERENCE.txt trong radio và mỗi thư mục nhạc nền giải thích tên tệp và giới hạn phát.</p>
+</section>
+
 <p>Tất cả âm thanh trong trò chơi đều là các tệp thông thường nằm trong thư mục <code>data</code>, ngay cạnh tệp thực thi của game. Bạn có thể thay thế bất kỳ tệp nào bằng bản ghi âm của riêng mình. Tài liệu này hướng dẫn cách thực hiện và mô tả chi tiết từng tệp. Tài liệu được cấu trúc theo các tiêu đề: với trình đọc màn hình, bạn có thể nhảy nhanh giữa các mục bằng phím H.</p>
 
 <h2>1. Vị trí của các thư mục</h2>
@@ -64,7 +71,7 @@ li { margin-bottom: .3em; }
 <li>Âm lượng của từng âm thanh trong gói sẽ được tự động cân bằng theo âm thanh gốc như đã giải thích ở trên.</li>
 <li>Các gói âm thanh đi kèm trò chơi có đầy đủ chính xác các tệp giống như <code>por_defecto</code>, trùng khớp từng tên gọi: không thừa, không thiếu một tệp nào. Các bản thu âm này đều thuộc phạm vi công cộng (giấy phép CC0) và được tổng hợp từ kenney.nl, opengameart.org, freesound.org và bigsoundbank.com.</li>
 <li>Các âm báo của các kênh roleplay (<code>chat_personaje</code>, <code>chat_fuera</code> và <code>chat_accion</code>) cũng như âm báo chờ máy chủ (<code>espera_servidor</code>) trong mọi gói âm thanh đều được giữ nguyên mặc định: đây là quy ước âm thanh chuẩn và cần phải luôn đồng nhất.</li>
-<li>Trò chơi đi kèm sẵn các gói âm thanh «Thay thế», với 843 âm thanh, «Âm thanh vòm», với 843 âm thanh, «Chân thực», với 843 âm thanh, «Retro», với 843 âm thanh. Mỗi gói đều có đầy đủ toàn bộ âm thanh của trò chơi: thay thế bằng các bản thu âm phạm vi công cộng cho mọi âm thanh ngoại trừ âm định hướng, và giữ nguyên âm thanh gốc cho các âm định hướng: âm định vị, tín hiệu âm thanh, đèn giao thông, radar, định vị vị trí và âm thanh các địa điểm. Tệp <code>CREDITOS.txt</code> trong mỗi gói nêu rõ nguồn gốc của từng âm thanh và âm thanh nào là nguyên bản.</li>
+<li>Trò chơi đi kèm sẵn các gói âm thanh «Giả kim», với 843 âm thanh, «Thay thế», với 843 âm thanh, «Âm thanh vòm», với 843 âm thanh, «Genny», với 843 âm thanh, «Mô phỏng vật lý», với 843 âm thanh, «Chân thực», với 843 âm thanh, «Retro», với 843 âm thanh. Mỗi gói đều có đầy đủ toàn bộ âm thanh của trò chơi: thay thế bằng các bản thu âm phạm vi công cộng cho mọi âm thanh ngoại trừ âm định hướng, và giữ nguyên âm thanh gốc cho các âm định hướng: âm định vị, tín hiệu âm thanh, đèn giao thông, radar, định vị vị trí và âm thanh các địa điểm. Tệp <code>CREDITOS.txt</code> trong mỗi gói nêu rõ nguồn gốc của từng âm thanh và âm thanh nào là nguyên bản.</li>
 </ul>
 <h3>Gói thường và gói mở rộng</h3>
 <p>Khi chọn một gói trong Tùy chọn, trò chơi cho biết đó là loại gói nào. Gói thường mang các âm thanh của trò chơi với cùng tên. Gói mở rộng mang thêm những âm thanh mà trò chơi chỉ dùng nếu gói có:</p>

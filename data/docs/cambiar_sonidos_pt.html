@@ -14,6 +14,13 @@ li { margin-bottom: .3em; }
 </head>
 <body>
 <h1>Alterando os sons e a música do Puerto Bravo</h1>
+<section id="community-personal-music">
+<h2>Música pessoal protegida e opções de atualização</h2>
+<p>Coloque uma substituição na subpasta player, mantendo o mesmo nome e extensão: data/musica/exploracion/player/exploracion_1.mp3 ou data/radio/player/latina.mp3. Mantenha o original correspondente. Seu arquivo substitui essa faixa na reprodução; arquivos em player sem original não acrescentam faixas nem estações. A mesma regra vale para mi_musica/player.</p>
+<p>Todas as pastas player em data/musica e data/radio permanecem privadas nas atualizações do jogo e dos componentes, na substituição de arquivos, na recuperação e na reversão da instalação. Música e rádio têm escolhas separadas: preservar tudo; atualizar preservando alterações locais; substituir arquivos gerenciados com cópia de segurança. Elas se aplicam aos originais fora de player. Apenas o canal assinado desta edição da comunidade fornece atualizações de música.</p>
+<p>Para restaurar um original, remova você mesmo a substituição e reinicie; Minha música é verificada novamente ao sintonizá-la. Os formatos aceitos são WAV, OGG, FLAC e MP3. Use as opções de volume para silenciar a música. MUSIC_REFERENCE.txt em radio e em cada pasta de música ambiente explica nomes e limites de reprodução.</p>
+</section>
+
 <p>Todos os sons do jogo são arquivos comuns na pasta <code>data</code>, ao lado do programa. Você pode substituir qualquer um deles por uma gravação de sua preferência. Este documento explica como e descreve cada arquivo. Está organizado por títulos: com o seu leitor de tela você pode pular de um para o outro com a tecla H.</p>
 
 <h2>1. Onde está tudo</h2>
@@ -64,7 +71,7 @@ li { margin-bottom: .3em; }
 <li>O volume de cada som do pacote é igual ao original, conforme explicado acima.</li>
 <li>Os pacotes que acompanham o jogo trazem exatamente os mesmos arquivos do <code>por_defecto</code>, com os mesmos nomes: nem um a mais e nem um a menos. Suas gravações são de domínio público (licença CC0) e vêm de kenney.nl, opengameart.org, freesound.org e bigsoundbank.com.</li>
 <li>Os tons dos canais interpretação de personagem (<code>chat_personaje</code>, <code>chat_fuera</code> e <code>chat_accion</code>) e o de espera pelo servidor (<code>espera_servidor</code>) são os padrões em cada pack, propositalmente: são um código de tons e isso ajuda se eles soarem sempre iguais.</li>
-<li>Os pacotes instalados como padrão são «Alternativo», com sons 843, «Envolvente», com sons 843, «Realista», com sons 843, «Retrô», com sons 843. Cada um traz todos os sons do jogo: substituem por gravações de domínio público tudo o que não é orientação, e mantêm o original para os sons de orientação: balizas, tons, semáforos, radar, localizadores e sons de lugares. O arquivo <code>CREDITOS.txt</code> de cada pacote diz de onde vem cada som e quais são originais.</li>
+<li>Os pacotes instalados como padrão são «Alquimia», com sons 843, «Alternativo», com sons 843, «Envolvente», com sons 843, «Genny», com sons 843, «Modelagem física», com sons 843, «Realista», com sons 843, «Retrô», com sons 843. Cada um traz todos os sons do jogo: substituem por gravações de domínio público tudo o que não é orientação, e mantêm o original para os sons de orientação: balizas, tons, semáforos, radar, localizadores e sons de lugares. O arquivo <code>CREDITOS.txt</code> de cada pacote diz de onde vem cada som e quais são originais.</li>
 </ul>
 <h3>Pacotes normais e estendidos</h3>
 <p>Ao escolher um pacote em Opções, o jogo diz que tipo de pacote é. Um pacote normal traz sons do jogo com o mesmo nome. Um pacote estendido traz também sons que o jogo só usa se o pacote os tiver:</p>

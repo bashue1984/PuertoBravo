@@ -32,6 +32,7 @@ from juego import i18n, rutas, sintesis            # noqa: E402
 from juego.i18n import tr                          # noqa: E402
 from juego.audio import Mezclador                  # noqa: E402
 from juego.musica import AMBIENTES, EMISORAS, MusicaAmbiente, Radio          # noqa: E402
+from herramientas.incluir_componentes_comunidad import packs_documentados  # noqa: E402
 
 ESTILO = """<style>
 body { font-family: Segoe UI, Arial, sans-serif; max-width: 54em; margin: 1em auto; padding: 0 1em; line-height: 1.6; background: #111; color: #f2f2f2; font-size: 1.1em; }
@@ -214,8 +215,7 @@ def generar_doc(sonidos):
     grupos = cat.clasificar(sonidos)                       # la misma clasificación que los menús del juego
     intros = {g[0]: g[1] for g in cat.GRUPOS}
     cab = CABECERA.replace("__ESTILO__", ESTILO).replace("__N_SONIDOS__", str(sum(len(v) for _, v in grupos)))
-    from juego import packs
-    instalados = [p for p in packs.listar() if not p["id"].startswith("_")]
+    instalados = [p for p in packs_documentados() if not p["id"].startswith("_")]
     cab = cab.replace("__PACKS__", ", ".join(tr("«{nombre}», con {n} sonidos").format(nombre=html.escape(p['nombre']), n=p['n']) for p in instalados) or tr("que copies tú"))
     cab = _con_extendidos(cab)
     cab = cab.replace("__EMISORAS__", "\n".join(f"<li><code>{e['id']}.mp3</code>: {html.escape(e['nombre'])}.</li>" for e in EMISORAS if "estilo" in e))

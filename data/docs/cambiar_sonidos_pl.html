@@ -14,6 +14,13 @@ li { margin-bottom: .3em; }
 </head>
 <body>
 <h1>Zmiana dźwięków i muzyki w Puerto Bravo</h1>
+<section id="community-personal-music">
+<h2>Chroniona muzyka użytkownika i aktualizacje</h2>
+<p>Umieść zamiennik w podfolderze player, zachowując nazwę i rozszerzenie: data/musica/exploracion/player/exploracion_1.mp3 lub data/radio/player/latina.mp3. Zachowaj odpowiadający mu oryginał. Twój plik zastępuje ten utwór podczas odtwarzania; pliki w player bez oryginału nie dodają utworów ani stacji. Ta sama zasada dotyczy mi_musica/player.</p>
+<p>Wszystkie foldery player w data/musica i data/radio pozostają prywatne podczas aktualizacji gry i komponentów, zastępowania plików, odzyskiwania i wycofywania instalacji. Muzyka i radio mają osobne ustawienia: zachowaj wszystko; aktualizuj z zachowaniem lokalnych zmian; zastąp zarządzane pliki z kopią zapasową. Dotyczą one oryginałów poza player. Aktualizacje muzyki pochodzą wyłącznie z podpisanego kanału tej edycji społecznościowej.</p>
+<p>Aby przywrócić oryginał, samodzielnie usuń zamiennik i uruchom grę ponownie; Moja muzyka jest skanowana ponownie po wybraniu stacji. Obsługiwane formaty to WAV, OGG, FLAC i MP3. Muzykę wyciszaj ustawieniami głośności. MUSIC_REFERENCE.txt w radio i każdym folderze muzyki otoczenia opisuje nazwy plików i ograniczenia odtwarzania.</p>
+</section>
+
 <p>Wszystkie dźwięki gry to zwykłe pliki w folderze <code>data</code>, obok pliku wykonywalnego. Każdy możesz zastąpić własnym nagraniem. Ten dokument wyjaśnia, jak to zrobić, i opisuje każdy plik. Jest podzielony nagłówkami: czytnikiem ekranu możesz przechodzić między nimi klawiszem H.</p>
 
 <h2>1. Gdzie co jest</h2>
@@ -64,7 +71,7 @@ li { margin-bottom: .3em; }
 <li>Głośność każdego dźwięku z paczki wyrównuje się do oryginału, jak opisano wyżej.</li>
 <li>Paczki dołączone do gry zawierają dokładnie te same pliki co <code>por_defecto</code>, o tych samych nazwach: ani jednego więcej, ani mniej. Ich nagrania są w domenie publicznej (licencja CC0) i pochodzą z kenney.nl, opengameart.org, freesound.org i bigsoundbank.com.</li>
 <li>Tony kanałów fabularnych (<code>chat_personaje</code>, <code>chat_fuera</code> i <code>chat_accion</code>) i ton oczekiwania na serwer (<code>espera_servidor</code>) są we wszystkich paczkach domyślne, celowo: to kod tonów i powinien brzmieć zawsze tak samo.</li>
-<li>Domyślnie zainstalowane są paczki „Alternatywna”, dźwięki: 843, „Otaczająca”, dźwięki: 843, „Realistyczna”, dźwięki: 843, „Retro”, dźwięki: 843. Każda zawiera wszystkie dźwięki gry: zastępują nagraniami z domeny publicznej wszystko, co nie służy orientacji, a zachowują oryginał w dźwiękach orientacyjnych: latarniach, tonach, światłach, radarze, lokalizatorach i dźwiękach miejsc. Plik <code>CREDITOS.txt</code> w każdej paczce mówi, skąd pochodzi każdy dźwięk i które są oryginalne.</li>
+<li>Domyślnie zainstalowane są paczki „Alchemia”, dźwięki: 843, „Alternatywna”, dźwięki: 843, „Otaczająca”, dźwięki: 843, „Genny”, dźwięki: 843, „Modelowanie fizyczne”, dźwięki: 843, „Realistyczna”, dźwięki: 843, „Retro”, dźwięki: 843. Każda zawiera wszystkie dźwięki gry: zastępują nagraniami z domeny publicznej wszystko, co nie służy orientacji, a zachowują oryginał w dźwiękach orientacyjnych: latarniach, tonach, światłach, radarze, lokalizatorach i dźwiękach miejsc. Plik <code>CREDITOS.txt</code> w każdej paczce mówi, skąd pochodzi każdy dźwięk i które są oryginalne.</li>
 </ul>
 <h3>Paczki zwykłe i rozszerzone</h3>
 <p>Przy wyborze paczki w Opcjach gra mówi, jaki to rodzaj paczki. Zwykła paczka ma dźwięki gry pod tymi samymi nazwami. Rozszerzona paczka ma do tego dźwięki, których gra używa tylko wtedy, gdy paczka je ma:</p>
