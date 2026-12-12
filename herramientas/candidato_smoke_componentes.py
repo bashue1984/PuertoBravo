@@ -36,7 +36,7 @@ def comprobar_packs(raiz, recibo, comprobar):
                   and publicados[ident]["clase"]["tomas"] > 0
                   and publicados[ident]["clase"]["lejos"] > 0
                   and publicados[ident]["clase"]["interior"] > 0
-                  for ident in ("modelado_fisico", "alquimia"))
+                  for ident in ("modelado_fisico", "alquimia")))
 
 
 def comprobar_mundo(raiz, recibo, comprobar):
