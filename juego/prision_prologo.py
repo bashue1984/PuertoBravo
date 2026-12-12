@@ -7,6 +7,7 @@ import pygame
 from . import ciclo_vida as C, combate_interiores as CI
 from . import justicia as J, menus_justicia as MJ, menus_juego
 from . import infancia_familia as F
+from . import menus_infancia_diario as expediente
 from .entidades import Persona
 from .estado_infancia import prision
 from .i18n import tr
@@ -297,6 +298,7 @@ class Escena(CI.Escena):
                    ayuda=tr("Abre la confirmación con el tiempo pendiente y tu edad prevista al salir. El avance solo empieza si confirmas; el día de la marmota debe estar desactivado.")),
             Opcion(tr("Pausar el avance de la condena"), lambda: datos(p).update(prision_rapida=False),
                    ayuda=tr("Detiene el avance automático de la condena. Cuando vuelvas a caminar, el tiempo continúa al ritmo normal de tus ajustes.")),
+            expediente.opcion(p, lambda: m),
             Opcion(tr("Guardar partida"), lambda: menus_juego.menu_guardar(p),
                    ayuda=tr("Abre el menú de guardado para conservar tu personaje, posición en la prisión y condena pendiente. Cargar la partida deja pausado el avance rápido.")),
             Opcion(tr("Opciones"), lambda: menus_juego.opciones(self.app),

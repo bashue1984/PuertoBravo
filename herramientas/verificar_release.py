@@ -20,7 +20,7 @@ PRIVATE = ("data/partidas", "data/config", "data/mis_opciones", "data/actualizac
 FORBIDDEN_NAMES = {".git", ".venv", "__pycache__", "firma_ed25519.key", "servidor.conf",
                    "puertobravo.db", "certificado.pem", "llave.pem", "publicar_destino.txt"}
 AUDIO = {".mp3", ".ogg", ".wav", ".flac", ".opus", ".m4a", ".aac", ".aiff"}
-MINIMUM_RELEASE = "1.8.5.5"
+MINIMUM_RELEASE = "1.8.5.6"
 COMPONENT_BASE = "data/" + CC.BASE
 
 
@@ -216,7 +216,18 @@ def verify(archive, root, source_sha, run_id, run_attempt, previous_version):
                         "q_conversion_gps_item",
                         "english_options_native_f1",
                         "vehicle_explicit_takeoff",
-                        "vehicle_cardinal_native_controls"}
+                        "vehicle_cardinal_native_controls",
+                        "private_ambient_native_decode",
+                        "private_radio_native_decode",
+                        "private_music_update_extraction",
+                        "family_birth_named_identity",
+                        "childhood_journal_native_results",
+                        "childhood_record_native_readonly",
+                        "family_adult_phone_identity",
+                        "family_journal_prison_save_reload",
+                        "family_journal_release_phone",
+                        "family_native_adjacent_home_visits",
+                        "family_dead_contact_save_reload"}
             <= {c.get("name") for c in checks}):
         raise ValueError("Compiled version or smoke receipt mismatch")
     updater = read_json(archive, "candidate-evidence/native-updater.json")
