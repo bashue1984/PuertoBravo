@@ -50,7 +50,7 @@ def test_preguntas_nativas_guardan_correcta_incorrecta_y_practica(robot, monkeyp
     elegir(p.app, "Cuenta de tu infancia")
     textos = [o.texto for o in p.app.pila[-1].opciones]
     assert any("ninguna respuesta correcta de 1" in t for t in textos)
-    assert sum("1 respuestas correctas de 1" in t for t in textos) == 2
+    assert sum("respuestas correctas, 1 de 1" in t for t in textos) == 2
 
 
 def test_consulta_narrada_f1_y_entrada_no_cambian_el_juego(robot):
@@ -64,7 +64,8 @@ def test_consulta_narrada_f1_y_entrada_no_cambian_el_juego(robot):
     assert p.app.pila[-1].titulo == MD.titulo()
     elegir(p.app, "Escolaridad y resultados")
     menu = p.app.pila[-1]
-    assert len(menu.opciones) == 1 and "No se registró una calificación." in menu.opciones[0].texto
+    assert len(menu.opciones) == 2 and menu.opciones[-1].texto == "Volver"
+    assert "No se registró una calificación." in menu.opciones[0].texto
     assert "Asistencias registradas: 1" in menu.opciones[0].ayuda
     robot.dicho()
     robot.tecla(pygame.K_F1)
@@ -173,5 +174,5 @@ def test_dinero_y_expediente_persisten_al_ser_adulto_entrar_y_salir_de_prision(r
     assert opcion_record(telefono).ayuda
     elegir(p.app, MD.titulo())
     elegir(p.app, "Cuenta de tu infancia")
-    assert len(p.app.pila[-1].opciones) == 1
+    assert len(p.app.pila[-1].opciones) == 2 and p.app.pila[-1].opciones[-1].texto == "Volver"
     assert (p.j.dinero, p.j.banco) == fondos

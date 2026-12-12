@@ -52,7 +52,7 @@ def _resultado(fila):
 def _evaluacion(fila):
     valor = fila.get("evaluacion")
     if valor == "correcta":
-        return tr("Evaluación real: {n} respuestas correctas de {n}.").format(n=fila["veces"])
+        return tr("Evaluación real: respuestas correctas, {n} de {n}.").format(n=fila["veces"])
     if valor == "incorrecta":
         return tr("Evaluación real: ninguna respuesta correcta de {n}; cuenta como práctica.").format(n=fila["veces"])
     return tr("No se registró una calificación.")

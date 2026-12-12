@@ -6,7 +6,6 @@
     "práctica tras una respuesta incorrecta": "practice after an incorrect answer",
     "práctica repetida sin otro premio": "repeated practice without another reward",
     "Resultado no registrado": "Result not recorded",
-    "Evaluación real: {n} respuestas correctas de {n}.": "Actual assessment: {n} correct answers out of {n}.",
     "Evaluación real: ninguna respuesta correcta de {n}; cuenta como práctica.": "Actual assessment: no correct answers out of {n}; counted as practice.",
     "No se registró una calificación.": "No grade was recorded.",
     "Día {dia}, edad {edad}: {actividad}. {resultado}; {n} veces, {minutos} minutos en total.": "Day {dia}, age {edad}: {actividad}. {resultado}; {n} times, {minutos} minutes in total.",
@@ -22,6 +21,7 @@
     "Lee las clases en el centro o en casa, los deberes, las ausencias y los avisos. Las lecciones nativas no asignan notas numéricas; solo se muestra una evaluación si hubo una pregunta real.": "Read school or home lessons, homework, absences and warnings. Native lessons do not assign numeric grades; an assessment is shown only when a real question was answered.",
     "Lee las elecciones registradas de escuela, casa, parques, juegos y amistades. La alimentación rutinaria, el descanso y los avances automáticos no llenan el diario.": "Read recorded choices about school, home, parks, games and friendships. Routine feeding, rest and automatic time advances do not fill the journal.",
     "actividad completada": "activity completed",
-    "No se guardó un desglose de asistencia para esta entrada.": "No attendance breakdown was saved for this entry."
+    "No se guardó un desglose de asistencia para esta entrada.": "No attendance breakdown was saved for this entry.",
+    "Evaluación real: respuestas correctas, {n} de {n}.": "Actual assessment: correct answers, {n} out of {n}."
   }
 }
