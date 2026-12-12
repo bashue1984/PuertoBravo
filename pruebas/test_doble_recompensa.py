@@ -64,7 +64,8 @@ def test_suma_valores_brutos_permitidos_sin_copiar_datos_personales(robot):
     for clave in D.ATRIBUTOS:
         if clave not in ("salud_max", "salud"):
             assert getattr(p.j, clave) == 20 and cambios["atributos"][clave] == 10
-    assert p.j.hab == {"punteria": 1500, "habilidad_del_mod": 60}
+    assert p.j.hab == {"punteria": 1500, "habilidad_del_mod": 60,
+                       "conduccion": 0, "resistencia": 0, "pesca": 0}
     for grupo, claves in D.MAPAS.items():
         for clave in claves:
             assert getattr(p.j, grupo)[clave] == 30 and cambios[grupo][clave] == 15
