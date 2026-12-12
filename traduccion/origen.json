@@ -7298,9 +7298,6 @@
 "Ahora no llegas: ya ha empezado.": [
 "juego/menus_trabajos_mundo.py"
 ],
-"Ahora no necesitas comer.": [
-"juego/recoleccion_cuerpos.py"
-],
 "Ahora no podéis compartir este momento familiar.": [
 "juego/familia_cuidados.py"
 ],
@@ -23649,7 +23646,7 @@
 "Comes": [
 "editor/esquema_inquilinos.py"
 ],
-"Comes al momento y recuperas esa salud. Con el hambre desactivada puedes comer aunque tengas la salud al máximo; con necesidades normales, necesitas hambre o salud por recuperar.": [
+"Comes al momento, incluso sin hambre en una partida local. Conserva su precio y sus efectos; una comida consumida alivia el estrés como una sesión de terapia.": [
 "juego/menus_lugar.py",
 "juego/menus_lugar.py"
 ],
@@ -29288,7 +29285,7 @@
 "Consume una unidad real de lo que llevas y diez minutos. Solo si tiene hambre o sed; reduce esas necesidades, sin duplicar comida ni alimentar al jugador.": [
 "juego/familia_cuidados.py"
 ],
-"Consume una unidad real. Recupera diez puntos de salud y cuenta como comida normal. Si no necesitas comer, no se gasta.": [
+"Consume una unidad real. Recupera diez puntos de salud y cuenta como comida normal. Puedes consumirla aunque no tengas hambre.": [
 "juego/recoleccion_cuerpos.py"
 ],
 "Consumes one fuel can from your inventory, on the ground. A full tank consumes nothing.": [
