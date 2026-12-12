@@ -1,0 +1,51 @@
+name: Actividades infantiles anuales
+on:
+  push:
+    branches: [bugfix/infancia-anual-20261212]
+permissions:
+  contents: read
+jobs:
+  infancia:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Dependencias
+        run: python -m pip install -r requirements-dev.txt
+      - name: Arquitectura
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Contratos infantiles nativos
+        shell: python
+        run: |
+          import glob, subprocess, sys
+          archivos = sorted(glob.glob("pruebas/test_infancia*.py"))
+          archivos += ["pruebas/test_ayudas_infancia_prision.py", "pruebas/test_inmortalidad_infancia.py",
+                       "pruebas/test_candidato_smoke_historico.py"]
+          raise SystemExit(subprocess.call([sys.executable, "herramientas/probar_rapido.py", *archivos, "-n", "2"]))
+      - name: Controles negativos anuales
+        shell: python
+        run: |
+          import subprocess, sys
+          from herramientas.comprobar_regresion_infancia import CONTROLES
+          for nombre, cambio, archivo, seleccion in CONTROLES[:2]:
+              codigo = cambio + "\nimport pytest\nraise SystemExit(pytest.main(" + repr([archivo, "-k", seleccion, "-q"]) + "))"
+              resultado = subprocess.run([sys.executable, "-c", codigo], check=False)
+              assert resultado.returncode == 1, (nombre, resultado.returncode)
+              print("REGRESION_DETECTADA", nombre)

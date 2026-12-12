@@ -1,4 +1,4 @@
-"""Las actividades infantiles respetan edades, asistencia y premios diarios."""
+"""Las actividades infantiles respetan edades, asistencia y recompensas anuales independientes."""
 import copy
 import json
 from pathlib import Path
@@ -66,42 +66,39 @@ def test_una_actividad_ajena_no_cambia_el_estado(reglas, actividad):
     assert datos == {"vales": 4}
 
 
-def test_no_se_duplica_la_asistencia_ni_se_puede_faltar_despues_de_ir(reglas):
+def test_cada_clase_tiene_premio_propio_sin_duplicar_asistencia(reglas):
     datos = {}
-    primero = reglas.realizar(datos, 8, "colegio", 1)
-    assert primero["ok"]
-    assert primero["minutos"] == 360
+    assert reglas.realizar(datos, 8, "colegio", 1)["habilidades"] == {"punteria": 3}
+    assert reglas.realizar(datos, 8, "primaria_casa", 1)["habilidades"] == {"punteria": 3}
     assert datos["asistencias"] == 1
-    antes = copy.deepcopy(datos)
-    for opcion in ("colegio", "faltar_clase"):
-        segundo = reglas.realizar(datos, 8, opcion, 1)
-        assert not segundo["ok"]
-        assert segundo["motivo"] == "asistencia_realizada"
-        assert segundo["habilidades"] == {}
-        assert segundo["minutos"] == 0
-        assert datos == antes
-    assert reglas.realizar(datos, 8, "colegio", 2)["ok"]
+    repetida = reglas.realizar(datos, 8, "colegio", 1)
+    assert repetida["ok"] and repetida["practica"] and repetida["minutos"] == 360
+    assert repetida["habilidades"] == {} and datos["asistencias"] == 1
+    assert reglas.realizar(datos, 8, "colegio", 2)["practica"]
     assert datos["asistencias"] == 2
+    assert reglas.realizar(datos, 8, "colegio", 366)["habilidades"] == {"punteria": 3}
 
 
-def test_los_premios_comparten_limite_y_la_practica_no_lo_consume(reglas):
+def test_los_premios_son_independientes_y_la_practica_no_los_consume(reglas):
     datos = {"vales": 7}
     antes = copy.deepcopy(datos)
     practica = reglas.realizar(datos, 16, "paintball", 1, acierto=False)
     assert practica["ok"] and practica["practica"]
     assert practica["premios"] == 0 and practica["habilidades"] == {}
     assert datos == antes
-    victoria = reglas.realizar(datos, 16, "paintball", 1)
-    assert victoria["premios"] == 5
-    assert victoria["habilidades"] == {"punteria": 4}
-    assert datos["vales"] == 12
-    for opcion in ("paintball", "laser_tag", "recreativos"):
-        repetida = reglas.realizar(datos, 16, opcion, 1)
-        assert repetida["ok"] and repetida["practica"]
-        assert repetida["premios"] == 0 and repetida["habilidades"] == {}
-        assert datos["vales"] == 12
-    assert reglas.realizar(datos, 16, "paintball", 2)["premios"] == 5
-    assert datos["vales"] == 17
+    total = 7
+    juegos = (("paintball", 5), ("laser_tag", 4), ("recreativos", 3), ("club_juvenil", 2))
+    for actividad, premio in juegos:
+        r = reglas.realizar(datos, 16, actividad, 1)
+        assert not r["practica"] and r["premios"] == premio
+        total += premio
+    for dia in (1, 2, 365):
+        for actividad, _ in juegos:
+            repetida = reglas.realizar(datos, 16, actividad, dia)
+            assert repetida["ok"] and repetida["practica"] and repetida["premios"] == 0
+    assert datos["vales"] == total
+    assert reglas.realizar(datos, 16, "paintball", 366)["premios"] == 5
+    assert datos["vales"] == total + 5
 
 
 def test_la_falta_impide_salir_hoy_pero_no_comer_dormir_ni_estudiar(reglas):
@@ -143,7 +140,8 @@ def test_la_misma_fecha_conserva_el_limite_y_volver_atras_no_lo_reinicia(reglas)
     assert reglas.realizar(datos, 10, "laser_tag", 11)["motivo"] == "dia_anterior"
     assert datos == antes
     assert reglas.realizar(datos, 10, "laser_tag", 12)["premios"] == 0
-    assert reglas.realizar(datos, 10, "laser_tag", 13)["premios"] == 4
+    assert reglas.realizar(datos, 10, "laser_tag", 13)["premios"] == 0
+    assert reglas.realizar(datos, 10, "laser_tag", 366)["premios"] == 4
 
 
 def test_guardar_y_cargar_conserva_la_asistencia_y_los_premios(reglas):
@@ -151,7 +149,7 @@ def test_guardar_y_cargar_conserva_la_asistencia_y_los_premios(reglas):
     reglas.realizar(datos, 10, "colegio", 2)
     reglas.realizar(datos, 10, "laser_tag", 2)
     cargados = json.loads(json.dumps(datos))
-    assert not reglas.realizar(cargados, 10, "colegio", 2)["ok"]
+    assert reglas.realizar(cargados, 10, "colegio", 2)["practica"]
     assert reglas.realizar(cargados, 10, "laser_tag", 2)["premios"] == 0
     assert cargados["asistencias"] == 1 and cargados["vales"] == 4
 
@@ -205,7 +203,7 @@ def test_un_catalogo_erroneo_se_rechaza_al_cargar(catalogo):
 def test_un_registro_diario_ilegible_no_rompe_los_cuidados(reglas):
     datos = {"actividad_dia": 1, "actividad_grupos": None}
     assert reglas.realizar(datos, 0, "alimentacion", 1)["ok"]
-    assert datos["actividad_grupos"] == []
+    assert datos["actividades_anuales"] == {}
 
 
 @pytest.fixture
@@ -248,7 +246,7 @@ def test_aplicar_el_esquema_dos_veces_no_duplica_la_seccion():
     aplicar(esquemas, secciones)
     aplicar(esquemas, secciones)
     assert [clave for clave, _, _ in secciones] == ["infancia_actividades"]
-    assert len({campo["k"] for campo in esquemas["actividad_infancia"]["campos"]}) == 24
+    assert len({campo["k"] for campo in esquemas["actividad_infancia"]["campos"]}) == 25
 
 
 def test_el_cargador_nativo_encuentra_el_ingles_de_todas_las_actividades(monkeypatch, catalogo):
@@ -303,33 +301,36 @@ def test_edades_de_la_zona_infantil_y_del_club_juvenil(reglas, edad, infantil, j
             assert datos == {"vales": 7}
 
 
-def test_la_alameda_conserva_el_paseo_y_comparte_el_ejercicio(reglas):
+def test_la_alameda_y_la_zona_infantil_tienen_premios_independientes(reglas):
     for primero, segundo in (("parque", "parque_infantil"), ("parque_infantil", "parque")):
         datos = {}
-        resultado = reglas.realizar(datos, 8, primero, 1)
-        assert resultado["minutos"] == (120 if primero == "parque" else 60)
-        assert resultado["habilidades"] == {"resistencia": 2}
-        repetida = reglas.realizar(datos, 8, segundo, 1)
-        assert repetida["ok"] and repetida["practica"] and repetida["habilidades"] == {}
-        assert datos["actividad_grupos"] == ["ejercicio"]
+        for actividad in (primero, segundo):
+            resultado = reglas.realizar(datos, 8, actividad, 1)
+            assert resultado["minutos"] == (120 if actividad == "parque" else 60)
+            assert resultado["habilidades"] == {"resistencia": 2}
+            assert resultado["forma"] == 2 and not resultado["practica"]
+            repetida = reglas.realizar(datos, 8, actividad, 1)
+            assert repetida["practica"] and repetida["habilidades"] == {} and repetida["forma"] == 0
+        assert datos["actividades_anuales"] == {primero: 1, segundo: 1}
     assert "parque" in ids(reglas, 1) and "parque" in ids(reglas, 17)
 
 
-def test_el_club_comparte_premio_sin_cobrar_por_las_rondas_de_practica(reglas):
+def test_el_club_no_consume_los_premios_de_otros_juegos(reglas):
     datos = {"vales": 5}
     assert reglas.realizar(datos, 16, "club_juvenil", 1, acierto=False)["practica"]
     assert datos == {"vales": 5}
     ganador = reglas.realizar(datos, 16, "club_juvenil", 1)
     assert ganador["minutos"] == 60 and ganador["premios"] == 2
     assert ganador["habilidades"] == {"punteria": 2}
-    for actividad in ("recreativos", "laser_tag", "paintball", "club_juvenil"):
+    for actividad, premio in (("recreativos", 3), ("laser_tag", 4), ("paintball", 5)):
         r = reglas.realizar(datos, 16, actividad, 1)
-        assert r["practica"] and r["premios"] == 0 and r["habilidades"] == {}
-    assert datos["vales"] == 7
+        assert not r["practica"] and r["premios"] == premio and r["habilidades"]
+    assert datos["vales"] == 19
     cargados = json.loads(json.dumps(datos))
     assert reglas.realizar(cargados, 16, "club_juvenil", 1)["premios"] == 0
     assert reglas.realizar(cargados, 16, "club_juvenil", 0)["motivo"] == "dia_anterior"
-    assert reglas.realizar(cargados, 16, "club_juvenil", 2)["premios"] == 2
+    assert reglas.realizar(cargados, 16, "club_juvenil", 2)["premios"] == 0
+    assert reglas.realizar(cargados, 16, "club_juvenil", 366)["premios"] == 2
 
 
 @pytest.mark.parametrize("edad,ident", [(8, "parque_infantil"), (16, "club_juvenil")])
@@ -337,3 +338,45 @@ def test_las_nuevas_salidas_respetan_la_suspension(reglas, edad, ident):
     datos = {"sin_salidas_dia": 1, "vales": 5}
     assert reglas.realizar(datos, edad, ident, 1)["motivo"] == "sin_salidas"
     assert datos == {"sin_salidas_dia": 1, "vales": 5}
+
+
+def test_las_partidas_antiguas_solo_migran_la_actividad_identificada(reglas):
+    datos = {"actividad_dia": 2, "actividad_grupos": ["premio_juegos"],
+             "ultima_actividad": "laser_tag", "vales": 4, "pertenencias": ["reloj"]}
+    assert reglas.realizar(datos, 10, "laser_tag", 2)["premios"] == 0
+    assert reglas.realizar(datos, 10, "recreativos", 2)["premios"] == 3
+    assert datos["actividades_anuales"] == {"laser_tag": 1, "recreativos": 1}
+    assert datos["pertenencias"] == ["reloj"] and datos["vales"] == 7
+
+
+@pytest.mark.parametrize("actividad", ["alimentacion", "descanso"])
+def test_los_cuidados_siempre_disponibles_no_necesitan_terminar_el_turno(reglas, actividad):
+    datos = {}
+    for _ in range(3):
+        r = reglas.realizar(datos, 10, actividad, 1)
+        assert r["ok"] and not r["practica"] and r["cuidado"]
+    assert datos["actividades_anuales"] == {}
+
+
+def test_el_anio_no_depende_de_la_edad_del_personaje(reglas):
+    datos = {}
+    assert reglas.realizar(datos, 8, "laser_tag", 365)["premios"] == 4
+    assert reglas.realizar(datos, 16, "laser_tag", 365)["premios"] == 0
+    assert reglas.realizar(datos, 16, "laser_tag", 366)["premios"] == 4
+    assert reglas.realizar(datos, 16, "laser_tag", 730)["premios"] == 0
+    assert reglas.realizar(datos, 16, "laser_tag", 731)["premios"] == 4
+
+
+@pytest.mark.parametrize("edad", [2, 5, 10, 16])
+def test_cada_actividad_primera_exitosa_no_bloquea_ninguna_hermana(reglas, edad):
+    opciones = [a for a in reglas.opciones(edad) if a.get("tipo") not in ("ausencia", "nota")]
+    datos = {}
+    for a in opciones:
+        r = reglas.realizar(datos, edad, a["id"], 1)
+        assert r["ok"] and not r["practica"], a["id"]
+        assert r["habilidades"] == ({a["habilidad"]: a["experiencia"]}
+                                    if a.get("habilidad") and a.get("experiencia") else {})
+    for a in opciones:
+        r = reglas.realizar(datos, edad, a["id"], 1)
+        assert r["ok"] and (bool(r["practica"]) is not bool(a.get("cuidado")))
+        assert not r["premios"] and not r["habilidades"]

@@ -762,5 +762,5 @@ def test_el_club_pendiente_no_se_ejecuta_y_las_recompensas_se_guardan(monkeypatc
     nuevo = EstadoInfancia()
     nuevo.de_dict(s.j.infancia.a_dict())
     p.j.infancia = nuevo
-    assert s.realizar("recreativos")["premios"] == 0
-    assert s.datos["vales"] == 2 and p.j.hab["punteria"] == 2
+    assert s.realizar("recreativos")["premios"] == 3
+    assert s.datos["vales"] == 5 and p.j.hab["punteria"] == 4

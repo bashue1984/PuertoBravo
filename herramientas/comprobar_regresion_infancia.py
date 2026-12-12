@@ -8,6 +8,10 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 CONTROLES = [
+    ("premios anuales independientes", "from juego import infancia_actividades as A\nA.completadas = lambda datos, catalogo: {}",
+     "pruebas/test_infancia_actividades.py", "anio_no_depende"),
+    ("fin del turno anual", "from juego import infancia as I\nI.DIAS_ANIO = 1",
+     "pruebas/test_infancia_rutina.py", "llega_al_siguiente_anio"),
     ("versión de la publicación", "from herramientas import verificar_release as V\nV.A.es_mas_nueva = lambda actual, previa: True",
      "pruebas/test_preparar_release.py", "same_or_older_compiled_release"),
     ("guarda infantil", "from juego import combate\ncombate.infancia_activa = lambda p: False",

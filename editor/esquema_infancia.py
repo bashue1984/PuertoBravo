@@ -30,14 +30,14 @@ def _campos():
             ("juego", tr("Juego o deporte supervisado"))]),
         c("cuidado", tr("Cuidado que recibe"), "opcion", ops=[
             ("alimentacion", tr("Comida y bebida")), ("descanso", tr("Descanso"))]),
-        c("grupo", tr("Grupo del límite diario"),
-          ayuda=tr("Las actividades con el mismo grupo solo dan experiencia y premios una vez al día. "
-                   "El grupo asistencia solo permite una elección al día.")),
+        c("grupo", tr("Categoría histórica de la actividad"),
+          ayuda=tr("Dato conservado para partidas antiguas. Cada actividad tiene su propia recompensa anual; esta categoría no comparte ni bloquea premios.")),
         c("habilidad", tr("Habilidad practicada"), "opcion", ops=[
             ("conduccion", tr("Conducción")), ("punteria", tr("Puntería")),
             ("resistencia", tr("Resistencia")), ("pesca", tr("Pesca"))]),
         c("experiencia", tr("Experiencia por la primera victoria"), "entero", minimo=0, maximo=100),
         c("premios", tr("Vales para premios por la primera victoria"), "entero", minimo=0, maximo=100),
+        c("forma", tr("Forma física por la primera victoria anual"), "entero", minimo=0, maximo=100),
         c("amistad", tr("Puntos de amistad"), "entero", minimo=0, maximo=100),
         c("salida", tr("Requiere permiso para salir"), "si_no",
           ayuda=tr("No se puede elegir si hoy se han suspendido las salidas.")),
@@ -47,8 +47,8 @@ def _campos():
     for clave, nombre, ingles in (
         ("texto", tr("Resultado de la actividad"), tr("Resultado de la actividad en inglés")),
         ("texto_practica", tr("Resultado de un intento de práctica"), tr("Resultado de un intento de práctica en inglés")),
-        ("texto_repetido", tr("Resultado cuando el premio diario ya se cobró"),
-         tr("Resultado cuando el premio diario ya se cobró, en inglés")),
+        ("texto_repetido", tr("Resultado cuando el premio anual ya se cobró"),
+         tr("Resultado cuando el premio anual ya se cobró, en inglés")),
     ):
         campos.append(c(clave, nombre, "largo", req=True))
         campos.append(c(clave + "_en", ingles, "largo"))

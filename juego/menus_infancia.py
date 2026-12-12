@@ -5,7 +5,7 @@ import pygame
 
 from . import ciclo_vida, infancia_familia, menus_pertenencias_infancia, menus_trucos
 from .i18n import tr
-from .infancia_actividades import Reglas
+from .infancia_actividades import Reglas, anio_calendario
 from .menus import Menu, Opcion
 from .formato import euros
 
@@ -36,7 +36,7 @@ def resultado(s, r):
         s.p.decir(mensajes.get(r.get("motivo"),
                   tr("Esta actividad no está disponible ahora. Comprueba tu edad, la asistencia y las normas de casa.")), True)
         return
-    texto = tr(r.get("texto", ""))
+    texto = tr(r.get("texto", "")) + r.get("texto_forma", "")
     if r.get("premios"):
         texto += " " + tr("Ganas {n} vales de premio.").format(n=r["premios"])
     s.p.decir(texto, True)
@@ -154,8 +154,8 @@ class MenuInfancia(Menu):
 
     def titulo_infancia(self):
         s = self.s
-        return tr("Tu infancia. Edad: {edad}. Día {dia}. Vales: {vales}. Amistad: {amistad}.").format(
-            edad=round(s.edad, 1), dia=s.p.dia, vales=s.datos.get("vales", 0), amistad=s.datos.get("amistad", 0))
+        return tr("Tu infancia. Edad: {edad}. Año {anio}, día {dia}. Vales: {vales}. Amistad: {amistad}.").format(
+            edad=round(s.edad, 1), anio=anio_calendario(s.p.dia), dia=s.p.dia, vales=s.datos.get("vales", 0), amistad=s.datos.get("amistad", 0))
 
     def elecciones(self):
         s = self.s
@@ -176,10 +176,16 @@ class MenuInfancia(Menu):
             ops.append(Opcion(tr("Continuar con la historia de adulto"), self.historia,
                               ayuda=tr("Después de la escuela llega la detención injusta y la condena de tres años. Conservas lo aprendido.")))
         else:
-            for ficha in Reglas(s.p.datos.get("infancia_actividades", [])).opciones(s.edad):
-                ops.append(Opcion(tr(ficha["nombre"]), lambda f=ficha: actividad(s, f, self), ayuda=tr(ficha["ayuda"])))
-            ops.append(Opcion(tr("Avanzar la rutina familiar"), self.anio,
-                              ayuda=tr("Avanza hasta el siguiente día para volver a realizar actividades con premio. Si todavía no hay ninguna actividad para tu edad, se detiene al desbloquear la primera. No busca el siguiente cumpleaños ni concede premios gratis. La velocidad de envejecimiento elegida sigue aplicándose. El día de la marmota impide avanzar.")))
+            reglas = Reglas(s.p.datos.get("infancia_actividades", []))
+            for ficha in reglas.opciones(s.edad):
+                estado = (tr("Cuidado disponible siempre.") if ficha.get("cuidado") else
+                          tr("Completada este año; puedes repetirla como práctica sin otro premio.")
+                          if reglas.completada(s.datos, ficha["id"], s.p.dia) else
+                          tr("Pendiente este año; se completa por separado de todas las demás actividades."))
+                ops.append(Opcion(tr(ficha["nombre"]), lambda f=ficha: actividad(s, f, self),
+                                  ayuda=tr(ficha["ayuda"]) + " " + estado))
+            ops.append(Opcion(tr("Terminar turno"), self.anio,
+                              ayuda=tr("Avanza el tiempo restante hasta el siguiente año del calendario de 365 días. Cada actividad tiene su propia recompensa anual. No concede premios ni asistencia gratis. Respeta la velocidad de envejecimiento y se detiene al llegar a los 18 años o al morir. Puedes pausar y guardar; el día de la marmota impide avanzar.")))
         ops += [
             Opcion(tr("Tus pertenencias (I)"), self.pertenencias,
                    ayuda=tr("Consulta tus pertenencias sin entregarlas a un tutor. Los objetos para adultos siguen bloqueados hasta los 18 años.")),

@@ -245,7 +245,7 @@ def infancia_publica(app, pygame, recibo):
               isinstance(app.pila[-1], MI.MenuInfancia) and q.sis.infancia.edad == 12
               and (q.j.hab["punteria"], q.j.infancia.datos.get("vales", 0)) == ganadas
               and q.j.infancia.datos.get("ultima_actividad") == "club_juvenil"
-              and "premio_juegos" in q.j.infancia.datos.get("actividad_grupos", []))
+              and q.j.infancia.datos.get("actividades_anuales", {}).get("club_juvenil") == 1)
 
 
 def situar_centro(p):

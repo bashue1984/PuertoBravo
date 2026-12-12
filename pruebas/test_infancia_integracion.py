@@ -249,8 +249,8 @@ def test_club_con_teclado_practica_premio_y_guardado_nativos(robot, monkeypatch)
     p.app.empezar_partida(datos)
     q = p.app.partida
     assert isinstance(q.app.pila[-1], MI.MenuInfancia)
-    assert q.sis.infancia.realizar("recreativos")["premios"] == 0
-    assert q.j.infancia.datos["vales"] == 2 and q.j.hab["punteria"] == antes[1] + 2
+    assert q.sis.infancia.realizar("recreativos")["premios"] == 3
+    assert q.j.infancia.datos["vales"] == 5 and q.j.hab["punteria"] == antes[1] + 4
 
 
 @pytest.mark.parametrize("cambio", ["cerrado", "historia", "sin_salidas", "avance", "cubierto", "salir", "sucesor"])

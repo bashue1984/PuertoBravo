@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Tu infancia. Edad: {edad}. Año {anio}, día {dia}. Vales: {vales}. Amistad: {amistad}.": "Your childhood. Age: {edad}. Year {anio}, day {dia}. Tickets: {vales}. Friendship: {amistad}.",
+    "Cuidado disponible siempre.": "Care is always available.",
+    "Completada este año; puedes repetirla como práctica sin otro premio.": "Completed this year; you can replay it for practice without another reward.",
+    "Pendiente este año; se completa por separado de todas las demás actividades.": "Pending this year; it is completed separately from every other activity.",
+    "Terminar turno": "End turn",
+    "Avanza el tiempo restante hasta el siguiente año del calendario de 365 días. Cada actividad tiene su propia recompensa anual. No concede premios ni asistencia gratis. Respeta la velocidad de envejecimiento y se detiene al llegar a los 18 años o al morir. Puedes pausar y guardar; el día de la marmota impide avanzar.": "Advance the remaining time to the next 365-day calendar year. Each activity has its own annual reward. No free rewards or attendance are granted. Respects aging speed and stops at 18 or death. You can pause and save; Groundhog Day prevents advancement.",
+    "Categoría histórica de la actividad": "Historical activity category",
+    "Dato conservado para partidas antiguas. Cada actividad tiene su propia recompensa anual; esta categoría no comparte ni bloquea premios.": "Retained for older saves. Each activity has its own annual reward; this category does not share or block rewards.",
+    "Resultado cuando el premio anual ya se cobró": "Result when the annual reward has already been received",
+    "Resultado cuando el premio anual ya se cobró, en inglés": "Result when the annual reward has already been received, in English",
+    "Forma física por la primera victoria anual": "Physical fitness for the first annual success"
+  }
+}

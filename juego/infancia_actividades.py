@@ -3,6 +3,31 @@ import copy
 import math
 
 
+DIAS_ANIO = 365
+
+
+def anio_calendario(dia):
+    """El año vital del calendario, independiente de edad y estaciones."""
+    return max(0, (int(dia) - 1) // DIAS_ANIO) + 1
+
+
+def completadas(datos, catalogo):
+    """Migra únicamente la última actividad identificable de un recibo antiguo."""
+    guardadas = datos.get("actividades_anuales")
+    if isinstance(guardadas, dict):
+        return {ident: anio for ident, anio in guardadas.items()
+                if isinstance(ident, str) and isinstance(anio, int)
+                and not isinstance(anio, bool) and anio >= 1}
+    ultima = datos.get("ultima_actividad")
+    a = catalogo.get(ultima, {}) if isinstance(ultima, str) else {}
+    dia = _numero(datos.get("actividad_dia"))
+    grupos = datos.get("actividad_grupos")
+    if (a.get("grupo") and isinstance(grupos, list) and a["grupo"] in grupos
+            and dia is not None and dia >= 0 and dia.is_integer()):
+        return {ultima: anio_calendario(dia)}
+    return {}
+
+
 def _numero(valor):
     if isinstance(valor, bool):
         return None
@@ -25,7 +50,7 @@ def _cuenta(datos, clave):
 
 def _resultado(ok=False, motivo=""):
     return dict(ok=ok, motivo=motivo, minutos=0, habilidades={}, premios=0,
-                texto="", texto_en="", practica=False, cuidado="")
+                texto="", texto_en="", practica=False, cuidado="", forma=0)
 
 
 class Reglas:
@@ -50,7 +75,7 @@ class Reglas:
                     or minutos is None or not 1 <= minutos <= 1440):
                 raise ValueError("Actividad infantil inválida")
             actividad.update(edad_min=minimo, edad_max=maximo, minutos=int(minutos))
-            for campo in ("experiencia", "premios", "amistad"):
+            for campo in ("experiencia", "premios", "amistad", "forma"):
                 valor = _numero(actividad.get(campo, 0))
                 if valor is None or not 0 <= valor <= 100:
                     raise ValueError("Recompensa infantil inválida")
@@ -63,6 +88,9 @@ class Reglas:
             return []
         return [copy.deepcopy(a) for a in self._actividades.values()
                 if a["edad_min"] <= edad < a["edad_max"]]
+
+    def completada(self, datos, actividad, dia):
+        return completadas(datos, self._actividades).get(actividad) == anio_calendario(dia)
 
     def siguiente_edad(self, edad):
         """La primera actividad futura, sin saltar otra etapa ni superar los 18."""
@@ -105,19 +133,15 @@ class Reglas:
             resultado.update(motivo="practica", practica=True,
                              texto=a.get("texto_practica", ""), texto_en=a.get("texto_practica_en", ""))
             return resultado
-        guardados = datos.get("actividad_grupos")
-        grupos = [g for g in guardados if isinstance(g, str)] if (datos.get("actividad_dia") == dia
-                                                                and isinstance(guardados, list)) else []
-        grupo = a.get("grupo", "")
-        repetida = bool(grupo and grupo in grupos)
-        if repetida and grupo == "asistencia":
-            return _resultado(motivo="asistencia_realizada")
+        anio = anio_calendario(dia)
+        recibos = completadas(datos, self._actividades)
+        repetida = recibos.get(actividad) == anio and not resultado["cuidado"]
         nuevo = copy.deepcopy(datos)
         nuevo["actividad_dia"] = dia
-        nuevo["actividad_grupos"] = grupos
+        nuevo["actividades_anuales"] = recibos
         nuevo["ultima_actividad"] = actividad
-        if grupo and not repetida:
-            grupos.append(grupo)
+        if not repetida and not resultado["cuidado"]:
+            recibos[actividad] = anio
         if repetida:
             resultado.update(motivo="repetida", practica=True,
                              texto=a.get("texto_repetido", ""), texto_en=a.get("texto_repetido_en", ""))
@@ -126,20 +150,22 @@ class Reglas:
             experiencia = int(a.get("experiencia", 0))
             if habilidad and experiencia:
                 resultado["habilidades"] = {habilidad: experiencia}
+            resultado["forma"] = int(a.get("forma", 0))
             resultado["premios"] = int(a.get("premios", 0))
             nuevo["vales"] = _cuenta(nuevo, "vales") + resultado["premios"]
             nuevo["amistad"] = min(100, _cuenta(nuevo, "amistad") + int(a.get("amistad", 0)))
             tipo = a.get("tipo")
-            if tipo == "escuela":
-                nuevo["asistencias"] = _cuenta(nuevo, "asistencias") + 1
-                nuevo["asistencia_ultimo_dia"] = dia
-            elif tipo == "tarea":
+            if tipo == "tarea":
                 nuevo["tareas"] = _cuenta(nuevo, "tareas") + 1
             elif tipo in ("ausencia", "nota"):
                 campo = "faltas" if tipo == "ausencia" else "avisos"
                 nuevo[campo] = _cuenta(nuevo, campo) + 1
                 nuevo["sin_salidas_dia"] = dia
             resultado.update(texto=a.get("texto", ""), texto_en=a.get("texto_en", ""))
+        # La asistencia conserva su fecha, sin bloquear otra clase ni su premio.
+        if a.get("tipo") == "escuela" and nuevo.get("asistencia_ultimo_dia") != dia:
+            nuevo["asistencias"] = _cuenta(nuevo, "asistencias") + 1
+            nuevo["asistencia_ultimo_dia"] = dia
         datos.clear()
         datos.update(nuevo)
         return resultado

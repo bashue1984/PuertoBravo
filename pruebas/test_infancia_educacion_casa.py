@@ -36,9 +36,9 @@ def test_casa_y_centro_comparten_una_asistencia_sin_quitar_salidas(
     assert p.j.infancia.datos["faltas"] == 0
     assert p.j.hab[habilidad] == 3
     assert p.j.infancia.datos.get("sin_salidas_dia") != p.dia
-    antes = copy.deepcopy((p.j.infancia.datos, p.j.hab)), p.reloj
-    assert p.sis.infancia.realizar(b)["motivo"] == "asistencia_realizada"
-    assert (p.j.infancia.datos, p.j.hab) == antes[0] and p.reloj == antes[1]
+    assert p.sis.infancia.realizar(b)["ok"]
+    assert p.reloj == 20 * 60 and p.j.hab[habilidad] == 6
+    assert p.j.infancia.datos["asistencias"] == 1
     assert p.sis.infancia.realizar("laser_tag")["premios"] == 4
 
 
@@ -53,8 +53,8 @@ def test_educacion_en_casa_se_guarda_y_permite_volver_al_centro_manana(
     p.app.empezar_partida(copy.deepcopy(p.a_dict()))
     q = p.app.partida
     assert q.j.infancia.datos["ultima_actividad"] == casa
-    assert q.sis.infancia.realizar(centro)["motivo"] == "asistencia_realizada"
-    assert q.sis.infancia.programar_rutina() and q.sis.infancia.paso_avance()
+    assert q.sis.infancia.realizar(centro)["ok"]
+    assert q.sis.infancia.avanzar(1440 - q.reloj)
     assert q.j.infancia.datos["asistencias"] == 1
     assert q.sis.infancia.realizar(centro)["ok"]
     assert q.j.infancia.datos["asistencias"] == 2 and q.j.hab[habilidad] == 6
@@ -85,9 +85,9 @@ def test_estudiar_en_casa_no_evade_dias_lectivos_ni_borra_una_falta(robot):
     p.dia = 8
     C.estado(p)["dia"] = 8
     assert p.sis.infancia.realizar("faltar_clase")["ok"]
-    assert p.sis.infancia.realizar("primaria_casa")["motivo"] == "asistencia_realizada"
+    assert p.sis.infancia.realizar("primaria_casa")["ok"]
     assert p.j.infancia.datos["faltas"] == 1
-    assert p.j.infancia.datos["asistencias"] == 0
+    assert p.j.infancia.datos["asistencias"] == 1
 
 
 @pytest.mark.parametrize("edad,primaria,secundaria", [
