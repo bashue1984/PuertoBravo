@@ -157,12 +157,17 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo Firmando el mundo para los servidores en linea, si esta la clave de publicar...
-".venv\Scripts\python.exe" herramientas\exportar_mundo_servidor.py --firmar "%D%\data\datos"
 echo Incluyendo los componentes publicados que trae esta edicion...
 ".venv\Scripts\python.exe" herramientas\incluir_componentes_comunidad.py "%D%"
 if errorlevel 1 (
     echo ERROR: los componentes incluidos no coinciden con la publicacion verificada.
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
+    exit /b 1
+)
+echo Exportando el mundo real con sus componentes incluidos...
+".venv\Scripts\python.exe" herramientas\exportar_mundo_compilado.py "%D%"
+if errorlevel 1 (
+    echo ERROR: no se pudo exportar el mundo de la compilacion.
     if not defined PUERTOBRAVO_SIN_PAUSA pause
     exit /b 1
 )

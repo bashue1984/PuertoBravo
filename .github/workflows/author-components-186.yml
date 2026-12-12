@@ -33,7 +33,7 @@ jobs:
       - name: Architecture before audit
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
       - name: Syntax and undefined names
-        run: python -m ruff check --select E9,F63,F7,F82 herramientas/auditar_componentes_autor.py herramientas/revisar_auditoria_componentes.py herramientas/preparar_componentes_publicados.py herramientas/incluir_componentes_comunidad.py herramientas/aplicar_componentes_auditados.py pruebas/test_componentes_incluidos_comunidad.py
+        run: python -m ruff check --select E9,F63,F7,F82 herramientas/auditar_componentes_autor.py herramientas/revisar_auditoria_componentes.py herramientas/preparar_componentes_publicados.py herramientas/incluir_componentes_comunidad.py herramientas/exportar_mundo_compilado.py herramientas/aplicar_componentes_auditados.py pruebas/test_componentes_incluidos_comunidad.py
       - name: Read verified audit artifact
         uses: actions/download-artifact@v4
         with:

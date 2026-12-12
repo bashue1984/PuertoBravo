@@ -2,11 +2,12 @@
 import copy
 import hashlib
 import json
+import shutil
 from types import SimpleNamespace
 
 import pytest
 
-from herramientas import incluir_componentes_comunidad as I, publicar_componentes as PC, cifrar_datos as CD
+from herramientas import incluir_componentes_comunidad as I, publicar_componentes as PC, cifrar_datos as CD, exportar_mundo_compilado as EM
 from juego import componentes as C, rutas, voces, packs, cifrado
 
 
@@ -130,3 +131,36 @@ def test_assets_reales_puente_packs_y_componentes_nativos(tmp_path, monkeypatch)
     roto = next(iter(manifest["componentes"]["sonidos-genny"]["archivos"]))
     (runtime / roto).unlink()
     assert "sonidos-genny" not in C.instalados()
+
+
+def test_exportacion_nativa_usa_mundo_hidratado_y_no_toca_fuentes(tmp_path, monkeypatch):
+    fuente = I.RAIZ
+    runtime = tmp_path / "PuertoBravo"
+    shutil.copytree(fuente / "data/datos", runtime / "data/datos")
+    shutil.copytree(fuente / "data/mods", runtime / "data/mods")
+    I.incluir(runtime)
+    firma = runtime / "data/datos/mundo.firma"
+    firma.write_bytes(b"firma antigua")
+    # La ausencia de una clave de publicar es el flujo real de una compilación CI.
+    monkeypatch.setattr(rutas, "base", lambda: str(tmp_path / "sin-claves"))
+    archivos = ("servidor/mundo.json", "data/mods/new_calder.json", "data/datos/ciudad.json")
+    antes = {rel: hashlib.sha256((fuente / rel).read_bytes()).hexdigest() for rel in archivos}
+    data_antes, mods_antes = rutas.DATA, rutas.MODS
+    resultado = EM.exportar(runtime)
+    assert rutas.DATA == data_antes and rutas.MODS == mods_antes
+    assert not firma.exists() and not resultado["firmado"]
+    uno = runtime / "lib/servidor/mundo.json"
+    dos = runtime / "servidor/otros_sistemas/servidor/mundo.json"
+    assert uno.read_bytes() == dos.read_bytes()
+    publicado = json.loads(uno.read_bytes())
+    assert resultado["huella"] == publicado["huella"]
+    assert "marisma_negra" in publicado["mapas"] and "mn_fisga" in publicado["armas"]
+    assert "mn_barca" in publicado["modelos"] and "mn01" in publicado["misiones"]
+    assert "gas_pimienta" not in publicado["armas"]
+    assert "joyeria_pb" not in {l["id"] for m in publicado["mapas"].values() for l in m["lugares"]}
+    assert {rel: hashlib.sha256((fuente / rel).read_bytes()).hexdigest() for rel in archivos} == antes
+    # Sin el componente, la huella y el mundo cambian de verdad.
+    (runtime / "data/mods/marisma_negra.pbm").unlink()
+    segundo = EM.exportar(runtime)
+    assert segundo["huella"] != resultado["huella"]
+    assert "marisma_negra" not in json.loads(uno.read_bytes())["mapas"]

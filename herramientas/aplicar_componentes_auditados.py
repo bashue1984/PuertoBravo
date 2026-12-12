@@ -54,7 +54,11 @@ def main():
     assert len(delta) == 447
     correcciones = RAIZ / "traduccion/zh/correcciones.json"
     previas = json.loads(correcciones.read_bytes())
-    assert all(k not in previas or previas[k] in (a[k], v) for k, v in delta.items())
+    conflictos = {k: previas[k] for k, v in delta.items() if k in previas and previas[k] not in (a[k], v)}
+    for k in conflictos:
+        d[k] = a[k]
+        delta.pop(k)
+    print("CATALOGO_CORRECCIONES", json.dumps({"aplicadas": len(delta), "conservadas": len(conflictos), "claves_conservadas": list(conflictos)}, ensure_ascii=False), flush=True)
     previas.update(delta)
     guardar(correcciones, previas)
     guardar(RAIZ / rel, despues)
