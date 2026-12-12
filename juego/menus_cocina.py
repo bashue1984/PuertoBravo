@@ -1,5 +1,6 @@
 """Los menús de la compra, la despensa y la cocina (1.7.1): la cocina de casa, la nevera, la despensa, lo que llevas
 encima y la compra rápida en el menú de la tienda. Las reglas están en compra.py."""
+from . import estres_personas as EP
 from .i18n import tr
 import random
 
@@ -171,8 +172,10 @@ def menu_cocina(p, casa, de_siempre=None):
         if j.sed < 15 and not TS.alimentacion_libre(p):
             app.decir(tr("Ahora no tienes sed."), True)
         else:
+            alivio = EP.preparar_alivio(p)
             p.ha_bebido(100)
             p.mez.sonar("beber", cat="interfaz")
+            EP.aliviar_actividad(p, alivio)
             app.decir(tr("Un vaso de agua del grifo.") + p.necesidades_txt(), True)
 
     def ops():

@@ -13,6 +13,7 @@ Tres cosas que van juntas:
 Todo está en los datos (vida.json: pasillos, productos, tipos_tienda, recetas y cocina) y un mod puede cambiarlo.
 Depende solo del jugador, así que en un servidor en línea funciona igual.
 """
+from . import estres_personas as EP
 from .i18n import tr
 import random
 
@@ -479,7 +480,7 @@ class Compra:
             self.delito(AJ("robo_puntos"), tr("hurto en una tienda"), siempre=True)
         return True, AJ.frase("frases_robo_visto", rng)
 
-    def _sin_ganas(self, info):
+    def _sin_ganas(self, info, *, automatico=False):
         """Por qué no te lo comes ahora, o cadena vacía."""
         j = self.j
         lleno = j.salud >= j.salud_max
@@ -490,7 +491,7 @@ class Compra:
         from . import cafeina
         if info.get("cafeina") and cafeina.activo(self):        # un café se toma aunque no tengas sed (cafeina.py, 1.8.4)
             return ""
-        if TS.alimentacion_libre(self, comida=not info["bebida"] and info["hambre"] > 0):
+        if TS.alimentacion_libre(self, comida=not info["bebida"] and info["hambre"] > 0, automatico=automatico):
             return ""
         if self.vida_realista():
             if info["bebida"]:
@@ -504,7 +505,7 @@ class Compra:
             return None
         info = self.lote_info(lote)
         j = self.j
-        if info is None or lote not in lotes:
+        if info is None or lote not in lotes or int(lote.get("n", 0)) <= 0:
             return None
         motivo = tr("Eso es para cocinar: tal cual no se come.") if not info["comestible"] else tr("Está caducado: mejor tirarlo.") if int(lote.get("cad") or 0) and self.dia > int(lote["cad"]) \
             else self._sin_ganas(info)
@@ -512,6 +513,7 @@ class Compra:
             self.app.son("error")
             self.decir(motivo, True)
             return None
+        alivio = EP.preparar_alivio(self)
         if confirmar is not None and confirmar() is not True:
             return None
         lote["n"] = int(lote["n"]) - 1
@@ -538,6 +540,8 @@ class Compra:
         j.stats["comidas_caseras" if info["plato"] else "tentempies"] = j.stats.get("comidas_caseras" if info["plato"] else "tentempies", 0) + 1
         from . import cafeina
         cafe = cafeina.tomar(self, info)                         # el café, el té, la bebida energética o la pastilla (1.8.4)
+        if info["hambre"] or info["sed"] or info["bebida"]:
+            EP.aliviar_actividad(self, alivio)
         v = tr('Te bebes') if info['bebida'] else tr('Te tomas una de las') if info.get("cafeina") and not info["hambre"] and not info["sed"] else tr('Te comes')
         return tr('{v} {lower}. Salud {int}.{necesidades_txt}').format(v=v, lower=(info['nombre'].lower()), int=(int(j.salud)), necesidades_txt=(self.necesidades_txt())) + cafe
 
@@ -634,6 +638,7 @@ class Compra:
             self.app.son("error")
             self.decir(tr('Para {lower} te falta {_junta}.').format(lower=(r['nombre'].lower()), _junta=(_junta(faltan))), True)
             return None
+        alivio = EP.preparar_alivio(self)
         for ing in r["ingredientes"]:                            # primero lo de casa que antes caduca; después, lo que traes
             cand = sorted((x for x in self._lotes_buenos(casa) if x[1]["id"] == ing), key=lambda e: (e[0] is j.encima, int(e[1].get("cad") or 10 ** 9)))
             lista, lote = cand[0]
@@ -672,10 +677,12 @@ class Compra:
                 j.convive_hoy["cocinado"] = self.dia
                 if AJ("pareja_afinidad") > 0:
                     self.sumar_afinidad(j.convive, AJ.entero("pareja_afinidad") * (2 if calidad > 0 else 1))
+        if calidad >= 0:
+            EP.aliviar_actividad(self, alivio)
         # una ración para ti, si te apetece
         temporal = [dict(plato, n=1)]
         info = self.lote_info(temporal[0])
-        if not self._sin_ganas(info):
+        if not self._sin_ganas(info, automatico=True):
             comido = self.comer_lote(temporal, temporal[0])
             raciones -= 1
             partes.append(tr("Te sirves un plato. ") + comido.split(". ", 1)[1])

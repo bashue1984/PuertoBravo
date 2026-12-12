@@ -31,8 +31,10 @@ def higiene(p):
     return True
 
 
-def alimentacion_libre(p, comida=False):
-    """Sin necesidades se elige comer/beber; crecer comiendo solo libera comida."""
+def alimentacion_libre(p, comida=False, automatico=False):
+    """Comer o beber saciado es normal en local; la red conserva sus reglas."""
+    if not automatico and not (getattr(p, "en_servidor", False) or getattr(p.app, "enlace", None) is not None or p.online_activo()):
+        return True
     return not p.vida_realista() or p.truco("sin_necesidades") or (comida and p.truco("comer_saciado"))
 
 

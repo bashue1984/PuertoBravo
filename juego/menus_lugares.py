@@ -1,4 +1,5 @@
 """Menús de los lugares de la ampliación: viajes, barcos, banco, ocio y comercios."""
+from . import estres_personas as EP
 from .i18n import tr
 import math
 import random
@@ -918,10 +919,12 @@ def taberna(p, l):
     from .menus_juego import opcion_pedir_carta
 
     def beber():
+        alivio = EP.preparar_alivio(p)
         if p.pagar(p.precio("cana_tapa", 4)):
             p.ha_bebido(50)
             j.salud = min(j.salud_max, j.salud + 10)
             p.son("comer", cat="interfaz")
+            EP.aliviar_actividad(p, alivio)
             app.decir(tr('Una caña y una tapa. Salud {int}.').format(int=(int(j.salud))), True)
 
     def dados(apuesta):

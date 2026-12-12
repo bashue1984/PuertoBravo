@@ -2,6 +2,7 @@
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from . import contenido
+from . import estres_personas as EP
 from .i18n import tr
 import random
 from . import mundo as M
@@ -363,6 +364,7 @@ def _comprar_comida(p, c, factor=1.0):
     bebida = c.get("tipo") == "bebida"
 
     def f():
+        alivio = EP.preparar_alivio(p)
         precio = int(c["precio"] * factor)
         j = p.j
         if de_carta:
@@ -387,6 +389,7 @@ def _comprar_comida(p, c, factor=1.0):
                 p.son("comer", cat="interfaz")
             cafe = cafeina.tomar(p, c)                           # el café, el té o la bebida energética (cafeina.py, 1.8.4)
             p.sis.salud.al_comer(c, getattr(p, "_local", None))      # lo de un puesto de la calle a veces sienta mal (salud.py)
+            EP.aliviar_actividad(p, alivio)
             p.app.decir(tr('{nombre}. Salud {int}.{hambre}').format(nombre=(c['nombre']), int=(int(j.salud)), hambre=(p.necesidades_txt())) + cafe, True)
     return f
 
@@ -953,7 +956,7 @@ def _tienda(p, l):
         ops.append(Opcion(lambda: tr('Rueda de repuesto: {int} euros. Llevas {get}').format(int=(int(R.aj('precio_rueda'))), get=(j.objetos.get('rueda', 0))), repuesto,
                           ayuda=tr("Si pinchas, la cambias tú desde el móvil, en Servicios, con el vehículo parado.")))
     ops += [Opcion(lambda c=c: tr('{nombre}, recupera {salud} de salud: {int} euros').format(nombre=(c['nombre']), salud=(c['salud']), int=(int(c['precio'] * factor))), _comprar_comida(p, c, factor),
-                  ayuda=tr("Comes al momento y recuperas esa salud. Con el hambre desactivada puedes comer aunque tengas la salud al máximo; con necesidades normales, necesitas hambre o salud por recuperar.")) for c in p.datos["comidas"][:3:2]]
+                  ayuda=tr("Comes al momento, incluso sin hambre en una partida local. Conserva su precio y sus efectos; una comida consumida alivia el estrés como una sesión de terapia.")) for c in p.datos["comidas"][:3:2]]
     ops += menus_cocina.opcion_rapida(p, l)                      # la comida para casa: lo mismo que en los pasillos, sin pasear
     vende = l.get("vende")                                      # lo que vende además de comida; sin el campo, de todo, como siempre
     hay = (lambda ident: True) if not isinstance(vende, list) else (lambda ident: ident in vende)
@@ -986,10 +989,12 @@ def _agua(p):
     """Agua con el precio habitual, también cuando no se simula la sed."""
 
     def f():
+        alivio = EP.preparar_alivio(p)
         if p.j.sed < 15 and not TS.alimentacion_libre(p):
             p.app.decir(tr("Ahora no tienes sed."), True)
         elif p.pagar(p.precio("agua", 1)):
             p.son("beber", cat="interfaz")
+            EP.aliviar_actividad(p, alivio)
             p.app.decir(tr("Una botella de agua fresca.") + p.necesidades_txt(), True)
     return [Opcion(tr('Botella de agua: {precio} euros').format(precio=(p.precio('agua', 1))), f, ayuda=tr("Quita la sed. La comida también quita algo, pero menos."))]
 
@@ -1000,7 +1005,7 @@ def _comida(p, l):
         ops = opciones_carta(p, l, factor)
     else:
         ops = [Opcion(lambda c=c: tr('{nombre}, recupera {salud} de salud: {int} euros').format(nombre=(c['nombre']), salud=(c['salud']), int=(int(c['precio'] * factor))), _comprar_comida(p, c, factor),
-                      ayuda=tr("Comes al momento y recuperas esa salud. Con el hambre desactivada puedes comer aunque tengas la salud al máximo; con necesidades normales, necesitas hambre o salud por recuperar.")) for c in p.datos["comidas"]]
+                      ayuda=tr("Comes al momento, incluso sin hambre en una partida local. Conserva su precio y sus efectos; una comida consumida alivia el estrés como una sesión de terapia.")) for c in p.datos["comidas"]]
     ops += _agua(p)
     if l.tipo == "pizzeria":
         def trabajar():
@@ -1369,10 +1374,12 @@ def _bar(p, l):
     j = p.j
 
     def beber():
+        alivio = EP.preparar_alivio(p)
         if p.pagar(p.precio("cana_tapa", 4)):
             p.ha_bebido(50)
             j.salud = min(j.salud_max, j.salud + 10)
             p.son("comer", cat="interfaz")
+            EP.aliviar_actividad(p, alivio)
             app.decir(tr('Una caña y una tapa. Salud {int}.').format(int=(int(j.salud))), True)
 
     def hablar():

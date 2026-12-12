@@ -15,6 +15,7 @@ para una función de la cartelera, en la puerta un rato antes, y al acabar cuent
 En un servidor en línea la entrada es gratis y no hay bar en el intermedio. Los números, las frases, las salas y las
 funciones están en los datos (foro_183.json: espectaculos, salas_espectaculo y funciones) y en el editor de mods.
 """
+from . import estres_personas as EP
 from .i18n import tr
 import random
 
@@ -278,11 +279,13 @@ def funcion(p, l, f, compania=None, cita=None):
         bar = AJ.entero("bar_precio")
         if not getattr(p, "en_servidor", False) and bar:
             def tomar():
+                alivio = EP.preparar_alivio(p)
                 if p.j.dinero >= bar:
                     p.j.dinero -= bar
                     p.son("caja", cat="interfaz", vol=0.5)
                     if hasattr(p, "ha_bebido"):
                         p.ha_bebido(30)
+                    EP.aliviar_actividad(p, alivio)
                     c.decir(AJ.frase("frases_bar"))
                 else:
                     c.decir(tr("No llevas suelto para el bar: te quedas en tu butaca."))

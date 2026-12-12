@@ -2,6 +2,7 @@
 import copy
 import math
 
+from . import estres_personas as EP
 from . import ciclo_vida as C
 from . import infancia_diario as D
 from . import infancia_familia as F
@@ -382,6 +383,7 @@ class Infancia(Subsistema):
                    if clave not in datos or datos[clave] != valor}
         eleccion = D.preparar(cuerpo, self.p.dia, self.p.reloj, actividad,
                              self.reglas.opciones(self.edad), resultado, datos=datos, acierto=acierto)
+        alivio_comida = EP.preparar_alivio(self.p) if resultado["cuidado"] == "alimentacion" else None
         transcurrido = self._avanzar_reloj(resultado["minutos"])
         if (not self._vigente() or self.j is not jugador or self.datos is not datos
                 or C.cuerpo(self.p) is not cuerpo or cuerpo.get("muerto")
@@ -400,6 +402,7 @@ class Infancia(Subsistema):
             resultado["texto_forma"] = self.p.vp_ganar_forma(resultado["forma"])
         if resultado["cuidado"] == "alimentacion":
             jugador.hambre = jugador.sed = 0.0
+            EP.aliviar_actividad(self.p, alivio_comida)
         elif resultado["cuidado"] == "descanso":
             jugador.sueno = 0.0
         D.registrar(datos, eleccion, cuerpo, self.p.dia, self.p.reloj)

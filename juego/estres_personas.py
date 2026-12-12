@@ -3,13 +3,14 @@ import math
 import random
 import time
 from functools import cache
+from dataclasses import dataclass
 
 from .ajustes import Ajustes
 from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion
 from . import defensa_propia as DP, mente as MN
-from . import trucos_supervivencia as TS
+from . import trucos_supervivencia as TS, espiritu_estado as ES
 
 AJ = Ajustes("estres_personas", {"radio_peligro": 40, "radio_dolor": 1, "delito": 4}, {
     "actitudes_npc": ["rechaza", "rechaza", "indiferente", "disfruta"],
@@ -170,6 +171,107 @@ def descripcion(p, q):
     if not activo(p) or q is p.j or not _npc(p, q):
         return ""
     return tr("Estrés: {n} de 100.").format(n=int(estado(p, q)["estres"]))
+
+
+@dataclass(eq=False)
+class ReciboAlivio:
+    partida: object
+    jugador: object
+    origen: object
+    objetivo: object
+    persona: object
+    origen_id: str
+    objetivo_id: str
+    usado: bool = False
+    confirmado: bool = False
+
+
+def _contexto_alivio(p, q=None):
+    if not DP.local(p) or p.app.partida is not p:
+        return None
+    C, _, N = _sistemas()
+    origen = C.cuerpo(p)
+    if q is None or q is p.j:
+        if not ES.puede_actuar(p) or _numero(p.j.salud) <= 0:
+            return None
+        objetivo = origen
+    elif isinstance(q, dict):
+        solicitado = C.cuerpo(p, q)
+        objetivo = next((c for _, c, _ in C._registros(p) if c is solicitado), None)
+        if objetivo is None or objetivo is origen:
+            return None
+    else:
+        if not _npc(p, q) or not N.humano(q):
+            return None
+        objetivo = C.cuerpo(p, q)
+    if (not objetivo.get("id") or objetivo.get("muerto") or objetivo.get("desaparecido")
+            or objetivo.get("pendiente")):
+        return None
+    return origen, objetivo
+
+
+def preparar_alivio(p, q=None):
+    """Recibo de un intento real, creado dentro de la acción, no al abrir su menú."""
+    contexto = _contexto_alivio(p, q)
+    if contexto is None:
+        return None
+    origen, objetivo = contexto
+    return ReciboAlivio(p, p.j, origen, objetivo, q, str(origen["id"]), str(objetivo["id"]))
+
+
+def _rebajar(p, recibo, cantidad):
+    if not isinstance(recibo, ReciboAlivio) or recibo.usado or recibo.partida is not p:
+        return 0.
+    recibo.usado = True
+    contexto = _contexto_alivio(p, recibo.persona)
+    if (contexto is None or p.j is not recibo.jugador
+            or contexto[0] is not recibo.origen or contexto[1] is not recibo.objetivo
+            or str(contexto[0].get("id")) != recibo.origen_id
+            or str(contexto[1].get("id")) != recibo.objetivo_id):
+        return 0.
+    recibo.confirmado = True
+    cantidad = max(0., _numero(cantidad))
+    d = estado(p, p.j if recibo.persona is None else recibo.persona)
+    antes = max(0., _numero(d.get("estres")))
+    d["estres"] = max(0., antes - cantidad)
+    return antes - d["estres"]
+
+
+def aliviar_actividad(p, recibo):
+    """Un éxito confirmado alivia una sesión; no cura lesiones ni otros efectos."""
+    return _rebajar(p, recibo, MN.AJE("terapia_alivio"))
+
+
+def aliviar_continuo(p, segundos, actividad="nadar"):
+    """Alivio proporcional al movimiento real, con el ritmo base del día elegido."""
+    if (actividad != "nadar" or isinstance(segundos, bool) or not isinstance(segundos, (int, float))
+            or not math.isfinite(segundos) or segundos <= 0 or p.j.veh is not None
+            or ES.en_espiritu(p) or not getattr(p, "nadando", False)):
+        return 0.
+    recibo = preparar_alivio(p)
+    horas = _numero(MN.AJE("terapia_horas"))
+    ritmo = _numero(p.ritmo_reloj())
+    if recibo is None or horas <= 0 or ritmo <= 0:
+        return 0.
+    minutos = segundos * ritmo
+    if not math.isfinite(minutos):
+        return 0.
+    cantidad = max(0., _numero(MN.AJE("terapia_alivio"))) * minutos / (horas * 60.)
+    if not math.isfinite(cantidad):
+        return 0.
+    alivio = _rebajar(p, recibo, cantidad)
+    if not recibo.confirmado:
+        return 0.
+    datos = recibo.objetivo.get("alivio_actividad")
+    if not isinstance(datos, dict):
+        datos = recibo.objetivo["alivio_actividad"] = {}
+    previo = datos.get(actividad, {})
+    previo = previo if isinstance(previo, dict) else {}
+    datos[actividad] = {
+        "minutos": min(1e12, max(0., _numero(previo.get("minutos"))) + minutos),
+        "alivio": min(1e12, max(0., _numero(previo.get("alivio"))) + alivio),
+    }
+    return alivio
 
 
 def menu_actitud(p):

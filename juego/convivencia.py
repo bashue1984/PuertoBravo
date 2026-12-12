@@ -11,6 +11,7 @@ cada uno se cuenta con una escena hablada distinta cada vez. Los planes están e
 los números y las frases, en la sección convivencia.
 """
 from . import contenido
+from . import estres_personas as EP
 from .i18n import tr
 import random
 import zlib
@@ -354,11 +355,13 @@ class Convivencia:
         pers = self.conviviente()
         if j.convive_hoy.get("comida") == self.dia:
             return tr("Hoy ya habéis comido juntos. Queda algo en la nevera para mañana.")
+        alivio = EP.preparar_alivio(self)
         j.convive_hoy["comida"] = self.dia
         tu = random.random() < 0.3
         j.salud = min(j.salud_max, j.salud + AJ("cocina_salud"))
         self.ha_comido(AJ("cocina_hambre"))
         self.ha_bebido(60)
+        EP.aliviar_actividad(self, alivio)
         self.mez.sonar("comer", cat="interfaz")
         self.pasar_horas(1)
         self.sumar_afinidad(j.convive, 4 if tu else 2)
