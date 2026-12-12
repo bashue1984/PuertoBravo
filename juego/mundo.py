@@ -157,7 +157,7 @@ SECCIONES_COMBATE_SIN_ARMAS = ("combate_sin_armas",)
 SECCIONES_MAYORES = ("actividades_mayores",)
 SECCIONES_COMERCIOS = ("comercios_historicos",)
 SECCIONES_OFICIOS_BARRIO = ("traperos", "reparto_leche")
-SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "historica")
+SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "historica", "oficios_recursos")
 SECCIONES_PATRIMONIO = ("patrimonio_lugares", "patrimonio_actividades", "areas_servicio", "oficios_jugados_carretera")
 SECCIONES_BIENESTAR = ("salud_social", "afecciones_sociales", "bienestar")
 SECCIONES_MOVILIDAD_OCIO = ("ayudas_movilidad", "cafeterias", "instalaciones_ocio", "servicios_mayores")
@@ -613,7 +613,7 @@ def cargar_datos(con_mods=True, traducir=True):
                            ("estres_personas.json", "estres_personas"),
                            ("comercios_historicos.json", "comercios_historicos"),
                            ("trapero.json", "traperos"), ("reparto_leche.json", "reparto_leche"),
-                           ("espiritu.json", "espiritu"), ("espiritu_acciones.json", "espiritu_acciones"), ("historica.json", "historica"),
+                           ("espiritu.json", "espiritu"), ("espiritu_acciones.json", "espiritu_acciones"), ("historica.json", "historica"), ("oficios_recursos.json", "oficios_recursos"),
                            ("patrimonio.json", "patrimonio_lugares"), ("patrimonio.json", "patrimonio_actividades"),
                            ("areas_servicio.json", "areas_servicio"), ("areas_servicio.json", "oficios_jugados_carretera"),
                            ("bienestar.json", "salud_social"), ("bienestar.json", "afecciones_sociales"), ("bienestar.json", "bienestar"),
@@ -825,6 +825,15 @@ def cargar_datos(con_mods=True, traducir=True):
             if ex.get("solo_sin_conexion"):                      # una historia que no se juega en un servidor (La urna, 1.8.3):
                 apuntar_sin_conexion(d, ex)                      # fuera de la huella y de lo que se manda al servidor
                 apuntar_capacidades(d, ex, ex.get("capacidades"))     # salvo en uno que tenga sus capacidades (contenido en línea)
+    try:
+        recursos = _leer_json(os.path.join(rutas.DATOS, "oficios_recursos.json"))
+    except (OSError, ValueError):
+        recursos = {}
+    for clave in ("vehiculos", "objetos_valor"):
+        filas = recursos.get(clave, [])
+        if isinstance(filas, list):
+            d[clave].extend(x for x in filas if isinstance(x, dict))
+    apuntar_sin_conexion(d, recursos)
     pendientes = []                                              # lugares de los mods, que se colocan cuando ya están todas las localidades
     for c in d["mapas"]:
         if isinstance(c, dict) and "bloques" in c:

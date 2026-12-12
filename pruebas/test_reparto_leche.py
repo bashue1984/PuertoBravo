@@ -74,7 +74,8 @@ def test_ronda_real_compra_cuatro_lotes_transfiere_a_hogares_y_paga_solo_una_vez
     assert b["stock"] == 60 and b["caja"] == 128 + 4 * precio - paga
     _entregar_todo(robot, p)
     assert not p.j.encima and p.j.dinero == dinero
-    assert all(b["clientes"][h] == 20 - precio for h in HOGARES)
+    assert all(b["clientes"][h] == 20 - precio - 1 for h in HOGARES)
+    assert b["envases"]["caja"] == 4
     assert all(b["despensas"][h] == [p._lote_de(p.producto("leche"), 1)] for h in HOGARES)
     m = p.app.pila[-1]
     repetir = next(o.accion for o in m.opciones if o.texto.startswith("Cobrar salario"))
@@ -288,6 +289,7 @@ def test_muerte_cancela_reserva_una_vez_sin_reembolsar_leche(robot):
     p.j.salud = 0
     p.sis.reparto_leche._jugador()
     p.sis.reparto_leche._jugador()
+    b = _libro(p)
     assert b["caja"] == caja + reserva and b["contrato"]["estado"] == "cancelado"
     assert p.j.dinero == dinero and p.j.encima == leche and not p.j.stats.get("serv_leche")
 
@@ -333,10 +335,11 @@ def test_heredero_real_recibe_leche_y_cuentas_sin_el_contrato_del_difunto(robot)
     dia, dinero = p.dia, p.j.dinero
     p.j.salud = 0
     assert H.muerte_natural(p)
-    elegir(robot, "Continuar con Elena")
+    elegir(robot, "Continuar como Elena")
+    robot.saltar_dialogos()
     q = robot.p
     b = _libro(q)
-    assert q is not p and C.cuerpo(q)["id"] == f["id"]
+    assert q is p and C.cuerpo(q)["id"] == f["id"]
     assert q.j.dinero == dinero and b["stock"] == antes["stock"]
     assert b["caja"] == antes["caja"] + antes["contrato"]["reserva"]
     assert b["clientes"] == antes["clientes"] and b["contrato"]["estado"] == "cancelado"
@@ -396,8 +399,10 @@ def test_relevo_nativo_mismo_jugador_invalida_el_contrato_y_la_solicitud(robot):
     assert p.j is jugador and p.j.stats["generacion"] == token.generacion + 1
     assert not p.sis.reparto_leche.cancelar(l, token)["ok"]
     p.sis.reparto_leche._jugador()
+    b = _libro(p)
     assert b["caja"] == caja + reserva and b["contrato"]["estado"] == "cancelado"
     p.sis.reparto_leche._jugador()
+    b = _libro(p)
     assert b["caja"] == caja + reserva and not p.j.stats.get("serv_leche")
 
 

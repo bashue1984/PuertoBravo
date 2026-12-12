@@ -1,5 +1,5 @@
 """Intercambios presenciales: cada confirmación pertenece al menú y cuerpo actuales."""
-from . import navegacion_interiores as N
+from . import navegacion_interiores as N, muebles_portatiles as MP
 from .i18n import tr
 from .formato import euros
 from .menus import Menu, Opcion
@@ -99,6 +99,8 @@ class MenuTrapero(Menu):
         ops = []
         for o in self.s.ofertas(self.l, self.direccion):
             procedencia = tr("robado") if o["robado"] else tr("sin marca de robo")
+            if MP.es_mueble(o.get("objeto")):
+                procedencia += tr("; estado {porcentaje} por ciento").format(porcentaje=int(MP.condicion(o["objeto"])))
             ops.append(Opcion(tr("{nombre}: {precio} por unidad; {cantidad} disponibles; {procedencia}.").format(
                 nombre=tr(o["nombre"]), precio=euros(o["precio"]), cantidad=o["disponibles"], procedencia=procedencia),
                 self.accion(lambda o=o: self.abrir(self.direccion, o)),
@@ -137,6 +139,18 @@ class MenuTrapero(Menu):
             finally:
                 self.ocupado = False
 
+        reparacion = self.s.reparacion(self.l, o)
+        if reparacion is not None:
+            def reparar():
+                solicitud = self.s.solicitud(self.l, o, 1, permiso)
+                r = self.s.reparar(self.l, solicitud)
+                if self.vigente(generacion):
+                    self.refrescar(False)
+                    self.app.decir(r["texto"], True)
+                return r
+            ops.append(Opcion(tr("Reparar: {precio}, {piezas} componentes").format(
+                precio=euros(reparacion["precio"]), piezas=reparacion["componentes"]),
+                self.accion(reparar), ayuda=tr("Repara este mueble portátil. Consume materiales y dinero reales; conserva su procedencia y lleva tiempo.")))
         verbo = tr("Vender") if self.direccion == "vender" else tr("Comprar")
         ops.append(Opcion(tr("{accion} {cantidad} de {nombre}: {precio}").format(
             accion=verbo, cantidad=cantidad, nombre=tr(o["nombre"]), precio=euros(o["precio"] * cantidad)),
