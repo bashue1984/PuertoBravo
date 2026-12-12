@@ -64,21 +64,22 @@ for path in FILES:
 report = {"base": BASE, "community": OURS, "upstream": THEIRS, "start": START,
           "files": FILES, "unresolved": conflicts}
 Path("upstream186-json-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-if conflicts:
-    print(json.dumps({"unresolved": len(conflicts), "paths": [c["path"] for c in conflicts]}, ensure_ascii=False))
-    raise RuntimeError("Conflicting values require individual review; nothing published")
+dirty = {c["path"][0] for c in conflicts}
+print(json.dumps({"unresolved": len(conflicts), "review_files": sorted(dirty)}, ensure_ascii=False))
 git("checkout", "--detach", START)
 for path, value in results.items():
+    if path in dirty:
+        continue
     if value is MISSING:
         raise RuntimeError("Unexpected complete file deletion")
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(value, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 Path("docs/upstream186-json-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-git("add", "--", *FILES, "docs/upstream186-json-report.json")
+git("add", "--", *(p for p in FILES if p not in dirty), "docs/upstream186-json-report.json")
 git("config", "user.name", "Community build automation")
 git("config", "user.email", "actions@users.noreply.github.com")
 git("commit", "-m", "Combine disjoint community and upstream translation keys")
 commit = git("rev-parse", "HEAD").stdout.decode().strip()
 git("push", "origin", commit + ":" + DEST)
-print(json.dumps({"commit": commit, "branch": DEST, "merged_files": len(FILES), "unresolved": 0}))
+print(json.dumps({"commit": commit, "branch": DEST, "merged_files": len(FILES) - len(dirty), "unresolved": len(conflicts)}))
