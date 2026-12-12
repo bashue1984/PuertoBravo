@@ -13,7 +13,7 @@ from . import estadio
 from . import ciclo_vida
 from . import vestuario
 from . import mudanza
-from . import menus_iglesia
+from . import menus_iglesia, menus_contrato
 from . import divorcio, menus_mejoras
 from . import laboratorio
 from . import golpes
@@ -282,14 +282,13 @@ def vida_social(p, directo=None):
             if r.get("hoy", {}).get("noche") == p.dia:
                 app.decir(tr("Hoy ya habéis estado juntos."), True)
                 return
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-            sitio, donde, coste = noches.sitio_actual(p) if actual else noches.sitio_noche(p)
-=======
-            det = noches.sitio_noche_detalle(p, pid)             # dónde estáis de verdad: casa, hotel, tu barco o la playa (issue 53)
-            sitio, donde, coste = det["sitio"], det["donde"], det["coste"]
-            if encuentros.en_persona_activo(p) and not det["aqui"]:
-                return noches.ir_juntos(p, pers, det)            # sin saltos: id juntos al sitio y la noche empieza allí (foro 1075)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+            if actual:
+                sitio, donde, coste = noches.sitio_actual(p)
+            else:
+                det = noches.sitio_noche_detalle(p, pid)             # dónde estáis de verdad: casa, hotel, tu barco o la playa (issue 53)
+                sitio, donde, coste = det["sitio"], det["donde"], det["coste"]
+                if encuentros.en_persona_activo(p) and not det["aqui"]:
+                    return noches.ir_juntos(p, pers, det)            # sin saltos: id juntos al sitio y la noche empieza allí (foro 1075)
             if coste and not p.pagar(coste):
                 return
             p._hecho_hoy(r, "noche")
@@ -541,11 +540,7 @@ def vida_social(p, directo=None):
                 elif comp == "prometidos":
                     lista.append(Opcion(tr('Casaros: una boda sencilla, {entero} euros').format(entero=(HON.entero('boda_precio'))), exige(lambda: (p.hon_casarse(pers), mf.refrescar(False)), mision=True),
                                         ayuda=tr('Unos días después de prometeros. Una ceremonia sencilla con la familia y los amigos. Los vecinos lo ven con buenos ojos.')))
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-=======
-                    from . import menus_contrato, menus_iglesia
                     lista += menus_contrato.opciones_prometidos(p, pers, lambda: mf.refrescar(False))     # el contrato prematrimonial (foro 1112)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                     lista += menus_iglesia.opcion_boda_pareja(p, pers)     # o por la iglesia, con el sacerdote (iglesias.py)
                 else:
                     if j.pareja == pid and menus_iglesia.religiosa(p, p.relacion(pid)):

@@ -14,7 +14,7 @@ from .i18n import tr
 from .menus import Menu, Opcion
 from . import necesidades_npc as N
 from . import movilidad_personal
-from . import ciclo_vida
+from . import ciclo_vida, espiritu_estado as espiritu
 from . import iglesias, biblioteca, universidad, museos
 from . import riesgos_persistentes
 from . import trucos_mundo as TM, realismo_npc
@@ -57,7 +57,7 @@ def es_edificio(l):
 
 def permitido(p, l):
     return (local(p) and not p.transicion and es_edificio(l)
-            and not movilidad_personal.activo(p)
+            and (espiritu.en_espiritu(p) or not movilidad_personal.activo(p))
             and (p.j.veh is None or p.truco("edificios_desde_vehiculo")))
 
 
@@ -88,7 +88,7 @@ def motivo_puerta(p, l):
 
 def entrada_cercana(p):
     """Elección expresa, junto a una puerta real; nunca teletransporta ni inicia misiones."""
-    if movilidad_personal.requiere_aterrizar(p):
+    if not espiritu.en_espiritu(p) and movilidad_personal.requiere_aterrizar(p):
         return False
     if not local(p) or p.transicion or getattr(p, "_combate_interior", None) is not None:
         return False
@@ -171,12 +171,12 @@ def antes_transicion(p):
 
 
 def abrir(p, l):
-    if movilidad_personal.requiere_aterrizar(p):
+    if not espiritu.en_espiritu(p) and movilidad_personal.requiere_aterrizar(p):
         return False
     if not permitido(p, l):
         p.decir(tr("Para combatir dentro, entra a pie o activa el truco de edificios desde el vehículo. Solo en una partida local."), True)
         return False
-    motivo = motivo_puerta(p, l)
+    motivo = "" if espiritu.en_espiritu(p) else motivo_puerta(p, l)
     if motivo:
         p.decir(motivo, True)
         return False
@@ -299,6 +299,9 @@ class Escena:
 
     def al_entrar(self):
         self.app.mez.entorno = "interior"
+        if espiritu.observador(self.p):
+            self.app.decir(tr("Observas el interior de {lugar}. Las flechas permiten viajar; Q selecciona y Escape vuelve afuera.").format(lugar=self.l.nombre), True)
+            return
         self.app.decir(tr("Combate en {lugar}. {n} personas presentes. Q apunta; Espacio ataca a pie y Control desde el vehículo. I abre el inventario. Escape vuelve al menú del edificio.").format(lugar=self.l.nombre, n=sum(not q.muerto for q in self.gente)), True)
 
     def a_dict(self):
@@ -456,8 +459,10 @@ class Escena:
                     c.velo = .55
             p.mayus_soltada()
             if p.j.veh is None:
-                p.caminar(propio)
+                if not p.sis.espiritu_acciones.mover(propio):
+                    p.caminar(propio)
             p.actualizar_combate(propio)
+            p.sis.espiritu_acciones.actualizar(propio)
             if self.terminada or p.transicion:
                 return
             if mundo > 0:

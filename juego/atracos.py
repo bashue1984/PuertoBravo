@@ -11,6 +11,7 @@ consecuencias: ese proveedor deja de venderte unos días, o te sube los precios,
 Los números y las frases están en los datos (vida.json, sección atracos).
 """
 from .i18n import tr
+from . import espiritu_estado as espiritu
 import random
 
 from . import gente as G
@@ -118,6 +119,8 @@ class Atracos:
         return ""
 
     def atracar_local(self, l, golpe=None):
+        if espiritu.observador(self):
+            return False
         """Atraca un local. Sin guardia, la caja se vacía en el acto; con guardia, primero hay que acabar con ella.
         Con un plan de golpe preparado (golpes.py), la caja tarda en abrirse siempre y cada uno de tu banda hace su papel.
         Devuelve True si el atraco ha empezado."""
@@ -229,6 +232,8 @@ class Atracos:
         return ""
 
     def asaltar_proveedor(self, l, golpe=None):
+        if espiritu.observador(self):
+            return False
         motivo = self.asalto_motivo(l)
         if motivo:
             self.app.son("error")

@@ -198,6 +198,9 @@ def elegir_mision_aqui(self, l, ms):
     app.abrir(menu)
 
 def gps_a_lugar(self, lugar, auto=False, callar=False, desvio=False):
+    lugar = self.lug(lugar) if isinstance(lugar, str) else lugar
+    if lugar is None:
+        return
     if lugar.mapa != self.mundo.id:
         con = self.conexion_hacia(lugar.mapa)
         destino = self.mapas[lugar.mapa].nombre

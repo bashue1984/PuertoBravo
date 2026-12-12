@@ -8,8 +8,7 @@ from . import mundo as M
 from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion, ampliar_menu
 from .suenos import regalado_a
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-from . import sistemas
+from . import sistemas, espiritu_estado as espiritu
 from . import rehabilitacion, combate_interiores
 from . import navegacion_interiores, menus_comercio_local, servicios_carretera
 from . import menus_reparto_leche, menus_trapero
@@ -66,11 +65,9 @@ from . import agente, recompensas
 from . import desguace
 from . import desapariciones_noticias
 from . import loteria, familia_origen
-=======
 from . import oficios_jugados
 from . import tragaperras
 from . import menus_carretera
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 
 # ========================================================================= lugares
@@ -101,6 +98,8 @@ def _ampliar_edificio(p, l, menu):
 
 
 def lugar(p, l, *, ampliar_sin_menu=False):
+    if espiritu.observador(p):
+        return p.sis.espiritu_acciones.inspeccionar(l)
     if l.get("puerta_interior") is True:
         return navegacion_interiores.menu(p, l)
     app = p.app
@@ -836,13 +835,9 @@ def _armeria(p, l):
             if a["id"] not in j.armas:
                 if not se_vende_en(a, "armeria"):                # esa se compra en otro tipo de local; aquí, solo su munición
                     continue
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-                if not epocas.se_vende_aqui(p, a, "arma"):      # cada armería, lo de su época (1.8.4)
-=======
-                if a.get("opcion") and p.cfg.v.get(a["opcion"], True) in (False, "no"):      # un arma que va con su opción (la aturdidora, 1.8.6)
+                if a.get("opcion") and p.cfg.v.get(a["opcion"], True) in (False, "no"):      # opción nativa del arma (1.8.6)
                     continue
-                if not __import__("juego.epocas", fromlist=["x"]).se_vende_aqui(p, a, "arma"):      # cada armería, lo de su época (1.8.4)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+                if not epocas.se_vende_aqui(p, a, "arma"):      # cada armería, lo de su época (1.8.4)
                     continue
                 lista.append(Opcion(tr('{nombre}: {int} euros. {capitalize}').format(nombre=(a['nombre']), int=(int(a['precio'] * factor)), capitalize=(ficha_corta(a).capitalize())), comprar(a), ayuda=ayuda_arma(a)))
             elif a["tipo"] in ("fuego", "explosivo"):
@@ -1248,16 +1243,10 @@ def _negocio(p, l):
         ] + ([Opcion(lambda: tr('Recoger la caja: {int} euros').format(int=(int(j.cajas.get(l.id, 0)))), lambda: (p.recoger_caja(l), mm.refrescar(False)),
                      ayuda=tr("Te llevas lo que hay en la caja, con un diez por ciento más por venir en persona. En la caja caben siete días."))] if j.cobro_negocios == "recoger" else [])
             + __import__("juego.menus_honrado", fromlist=["x"]).opciones_negocio(p, l, lambda: mm.refrescar(False))
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
             + menus_imperio.opciones_discoteca(p, l, lambda: mm.refrescar(False))
             + locales.opciones_negocio(p, l, lambda: mm.refrescar(False))
-            + __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l))
-=======
-            + __import__("juego.menus_imperio", fromlist=["x"]).opciones_discoteca(p, l, lambda: mm.refrescar(False))
-            + __import__("juego.locales", fromlist=["x"]).opciones_negocio(p, l, lambda: mm.refrescar(False))
             + __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l)
-            + p.sis.negocios_mas.opciones_negocio(l, lambda: mm.refrescar(False)))      # lo propio de los negocios nuevos (1.8.6)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+            + p.sis.negocios_mas.opciones_negocio(l, lambda: mm.refrescar(False)))
         return
 
     suyo = regalado_a(p, l)
@@ -1390,49 +1379,14 @@ def _bar(p, l):
 # ========================================================================== casino
 def _casino(p, l):
     app = p.app
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-    _menu_lugar(p, l, [Opcion(tr("Máquina tragaperras"), lambda: _tragaperras(p), ayuda=tr("Apuestas 5, 25 o 100 euros por tirada. Tres símbolos iguales multiplican la apuesta, más cuanto mejor es el símbolo, y dos iguales la doblan.")),
-=======
-    from . import menus_extra as mx
     _menu_lugar(p, l, [Opcion(tr("Las tragaperras"), lambda: _tragaperras(p, l), ayuda=tr("Las máquinas del casino, cada una con su forma de jugar: tres rodillos, cinco rodillos por líneas, la rueda de la fortuna o el Gran Bote.")),
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                        Opcion(tr("Mesa de blackjack"), lambda: _blackjack(p), ayuda=tr("Apuestas 20, 100 o 500 euros y juegas contra la banca a acercarte a 21 sin pasarte.")),
                        Opcion(tr("Ruleta"), lambda: mx.ruleta(p), ayuda=tr("Apuestas al rojo o al negro, a par o impar, a una docena o a un solo número. Con el cero pierdes."))])
 
 
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-def _tragaperras(p):
-    app = p.app
-    simbolos = ["cereza", "limón", "campana", "herradura", "siete"]
-    premios = {"cereza": 5, "limón": 8, "campana": 15, "herradura": 30, "siete": 100}
-
-    def tirar(apuesta):
-        def f():
-            if not p.pagar(apuesta):
-                return
-            r = [random.choices(simbolos, weights=[30, 26, 20, 14, 10])[0] for _ in range(3)]
-            p.son("lugar_casino", cat="interfaz", vol=0.5)
-            txt = ", ".join(r) + ". "
-            practica = trucos_juegos.resultado(p, "tragaperras", len(set(r)) < 3, apuesta)
-            if r[0] == r[1] == r[2]:
-                g = apuesta * premios[r[0]]
-                p.dar_dinero(g)
-                txt += tr('¡Premio! Ganas {g} euros.').format(g=(g))
-            elif r[0] == r[1] or r[1] == r[2] or r[0] == r[2]:
-                g = apuesta * 2
-                p.dar_dinero(g)
-                txt += tr('Pareja. Ganas {g} euros.').format(g=(g))
-            else:
-                txt += practica or tr("Nada.")
-            app.decir(txt + tr(' Tienes {dinero} euros.').format(dinero=(p.j.dinero)), True)
-        return f
-    app.abrir(Menu(app, tr("Tragaperras. Elige la apuesta"), [Opcion(tr('Tirar por {a} euros').format(a=(a)), tirar(a),
-                                                                ayuda=tr("Pagas la tirada y salen tres símbolos. Tres iguales dan de 5 a 100 veces la apuesta, según el símbolo; el mejor es el siete. Dos iguales dan el doble. Si no, pierdes la apuesta.")) for a in (5, 25, 100)]))
-=======
 def _tragaperras(p, l=None):
     """Las tragaperras del sitio, cada una con su forma de jugar (tragaperras.py, 1.8.6, issue 135)."""
     return tragaperras.abrir(p, l)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 
 def _blackjack(p):
