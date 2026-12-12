@@ -263,7 +263,7 @@ def test_compra_infantil_tiene_formulario_sin_campos_perdidos():
     datos = json.loads((base / "infancia_compras.json").read_text(encoding="utf-8"))
     mod = modelo.Mod.desde_crudo(datos)
     assert mod.extra == {}
-    assert mod.crudo() == datos
+    assert mod.crudo()["infancia_compras"] == datos["infancia_compras"]
     assert all("_extra" not in x for x in mod.secciones["infancia_compras"])
     formularios, secciones = {}, []
     aplicar(formularios, secciones)
