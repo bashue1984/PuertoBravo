@@ -61,12 +61,16 @@ def ingresar(s):
     if p.lugares.get(J.PRISION) is None:
         p.decir(tr("No está disponible la prisión de Monteferro. La condena no ha comenzado."), True)
         return False
-    MJ._limpiar_pila(p)
     d = datos(p)
     d.pop("avance", None)
     d.update(fase="prision", prision_desde=p.dia, prision_rapida=False)
     p.intro_pendiente = False
-    p.jus_ingresar(int(reglas(p).get("dias", 3 * C.ANIO)))
+    p._prision_ingresando = True
+    try:
+        MJ._limpiar_pila(p)
+        p.jus_ingresar(int(reglas(p).get("dias", 3 * C.ANIO)))
+    finally:
+        p._prision_ingresando = False
     return True
 
 
@@ -93,6 +97,8 @@ def bloquear(s):
     p = s.p
     if not prision(p) or not vigente(p):
         return False
+    if getattr(p, "_prision_ingresando", False):
+        return True
     if p.app.pila and p.app.pila[-1] is p:
         if not p.jus_preso():
             return finalizar(s)

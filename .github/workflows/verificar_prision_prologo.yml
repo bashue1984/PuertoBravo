@@ -34,4 +34,4 @@ jobs:
           python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
           exit $LASTEXITCODE
       - name: Native prison controls and complete sentence chronology
-        run: python herramientas/probar_rapido.py pruebas/test_prision_prologo.py -n 4
+        run: python herramientas/probar_rapido.py pruebas/test_prision_prologo.py pruebas/test_infancia_estado.py pruebas/test_infancia_integracion.py pruebas/test_inmortalidad_infancia.py -n 4

@@ -894,6 +894,10 @@ class Justicia:
             return True
         salida = self.jus_salida_dia(preso)
         if salida is not None and (self.dia > salida or (self.dia == salida and self.reloj >= AJ.entero("salida_hora") * 60)):
+            if _prision_prologo(self):
+                if getattr(self, "_prision_saliendo", False):
+                    return True
+                self._prision_saliendo = True
             MJ.salida(self)
             return True
         return False

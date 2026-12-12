@@ -130,8 +130,36 @@ def test_salida_nativa_no_repite_tiempo_ni_peculio_y_vuelve_al_bar(robot):
 
 
 @pytest.mark.parametrize("realista,velocidad,inmortal,esperada", [
-    (False, 1., False, 21.), (True, 5., False, 33.), (False, 5., True, 18.)])
+    (False, .1, False, 18.3), (False, 1., False, 21.), (True, 5., False, 33.),
+    (False, 12., False, 54.), (False, 5., True, 18.)])
 def test_tres_anos_completos_reloj_nativo_una_vez_sin_sobrepasar(monkeypatch, realista, velocidad, inmortal, esperada):
+    p, s, activos, npc, liberaciones = reloj_aislado(monkeypatch, realista=realista, velocidad=velocidad, inmortal=inmortal)
+    salida = p.jus_salida_dia()
+    for _ in range(1097):
+        if not PP.paso_rapido(p):
+            break
+    assert p.dia == salida and p.reloj == J.AJ("salida_hora") * 60
+    assert C.edad(p) == pytest.approx(esperada)
+    assert npc["edad_dias"] == pytest.approx((30 + 3 * velocidad) * C.ANIO)
+    assert len(liberaciones) == 1
+    antes = p.dia, p.reloj, C.edad(p), npc["edad_dias"]
+    assert not PP.paso_rapido(p)
+    assert (p.dia, p.reloj, C.edad(p), npc["edad_dias"]) == antes
+
+
+def test_arresto_ordinario_conserva_menu_nativo(robot):
+    robot.nueva_partida()
+    p = robot.p
+    p.cfg["justicia_carcel"] = True
+    p.jus_ingresar(3)
+    robot.tecla(pygame.K_ESCAPE)
+    p.jus_actualizar(.05)
+    assert not EI.prision(p)
+    assert not isinstance(p.app.pila[-1], PP.Escena)
+    assert p.jus_preso()["dias"] == 3
+
+
+def reloj_aislado(monkeypatch, *, realista=False, velocidad=1., inmortal=False):
     # Se aíslan los sucesos de negocios/tráfico, nunca la cola, pasar_horas ni el ciclo vital.
     p, s, activos, npc, _ = _base(monkeypatch, inmortal=inmortal, velocidad=velocidad)
     s.iniciar()
@@ -160,25 +188,5 @@ def test_tres_anos_completos_reloj_nativo_una_vez_sin_sobrepasar(monkeypatch, re
     monkeypatch.setattr(necesidades_npc, "avanzar", lambda *a, **kw: None)
     monkeypatch.setattr(justicia_npc, "avanzar", lambda *a, **kw: None)
     monkeypatch.setattr(familia_cuidados, "avanzar", lambda *a, **kw: None)
-    for _ in range(1097):
-        if not PP.paso_rapido(p):
-            break
-    assert p.dia == salida and p.reloj == J.AJ("salida_hora") * 60
-    assert C.edad(p) == pytest.approx(esperada)
-    assert npc["edad_dias"] == pytest.approx((30 + 3 * velocidad) * C.ANIO)
-    assert len(liberaciones) == 1
-    antes = p.dia, p.reloj, C.edad(p), npc["edad_dias"]
-    assert not PP.paso_rapido(p)
-    assert (p.dia, p.reloj, C.edad(p), npc["edad_dias"]) == antes
+    return p, s, activos, npc, liberaciones
 
-
-def test_arresto_ordinario_conserva_menu_nativo(robot):
-    robot.nueva_partida()
-    p = robot.p
-    p.cfg["justicia_carcel"] = True
-    p.jus_ingresar(3)
-    robot.tecla(pygame.K_ESCAPE)
-    p.jus_actualizar(.05)
-    assert not EI.prision(p)
-    assert not isinstance(p.app.pila[-1], PP.Escena)
-    assert p.jus_preso()["dias"] == 3
