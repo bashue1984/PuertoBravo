@@ -1,0 +1,54 @@
+name: Vida espiritual nativa
+on:
+  push:
+    branches: [work/spirit-life-1859-20261212]
+permissions:
+  contents: read
+jobs:
+  vida:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - name: Dependencias
+        run: python -m pip install -r requirements-dev.txt
+      - name: Arquitectura primero
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Sintaxis
+        run: python -m ruff check --select E9,F63,F7,F82 juego/continuacion_vida.py juego/combate.py juego/ciclo_vida.py juego/vida_sigue.py juego/proteccion_jugador.py juego/herencia_personaje.py pruebas/test_continuacion_vida.py pruebas/test_herencia_personaje.py
+      - name: Ciclo vital nativo
+        run: python herramientas/probar_rapido.py pruebas/test_continuacion_vida.py pruebas/test_herencia_personaje.py pruebas/test_ciclo_vida.py pruebas/test_herencia_identidad.py pruebas/test_doble_jugador.py pruebas/test_inmortalidad_jugador.py pruebas/test_183_mente_vida.py -n 4
+      - name: Control negativo de renovacion hospitalaria
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          p = Path("juego/continuacion_vida.py")
+          original = p.read_text(encoding="utf-8")
+          needle = "return p.sis.espiritu.renacer_hospital()"
+          assert original.count(needle) == 1
+          try:
+              p.write_text(original.replace(needle, "return False"), encoding="utf-8")
+              r = subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_herencia_personaje.py", "-n", "1", "--", "-k", "sin_hijos_renace"], check=False)
+              if r.returncode != 1:
+                  raise SystemExit("La rotura no fue detectada: " + str(r.returncode))
+              print("Control negativo detectado: sin renovacion, falla el contrato de hospital.")
+          finally:
+              p.write_text(original, encoding="utf-8")
+      - name: Contrato restaurado
+        run: python herramientas/probar_rapido.py pruebas/test_herencia_personaje.py -n 1 -- -k sin_hijos_renace

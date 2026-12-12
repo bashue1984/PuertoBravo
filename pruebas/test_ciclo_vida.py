@@ -678,35 +678,32 @@ def test_jefe_y_trabajadores_fuera_del_mapa_mueren_con_causa_y_bolsillo_en_su_su
     assert not S.adquirir(p, p.lugares[l.id], robar=jugador)
 
 
-def test_muerte_natural_jugador_dentro_cierra_recinto_archiva_pose_real_y_no_hospitaliza(robot, monkeypatch):
-    from juego import combate_interiores as CI, herencia_personaje as H, cifrado
-    from juego.menus import Menu
+def test_muerte_natural_jugador_dentro_cierra_recinto_y_continua_en_hospital(robot, monkeypatch):
+    from juego import combate_interiores as CI, herencia_personaje as H
+    from juego.menus import Dialogo
     from pruebas.test_herencia_personaje import archivos
     p = _base(robot, monkeypatch)
     p.cfg[H.PREFERENCIAS] = {}
     l = p.lugares["bar_puerto"]
     p.j.x, p.j.y = l.x, l.y
     p.j.dinero, p.j.banco = 777, 999
-    pose = p.pos()
     c = C.cuerpo(p)
+    ident = c["id"]
     C._terminal(c, "vejez")
     c["agonia"]["restante"] = .01
     antes = archivos()
+    coste = min(p.j.dinero, p.precio("hospital_urgencias", 150))
     assert CI.abrir(p, l)
     escena = p.app.pila[-1]
     robot.frames(1, dt=.05)
     assert escena.terminada and not getattr(p, "_combate_interior", None)
-    assert p.pos() == pose and c["muerto"] and not p.transicion
-    assert isinstance(p.app.pila[-1], Menu) and not p.app.pila[-1].escapable
-    assert p.j.dinero == 777 and p.j.banco == 999 and p.app.partida is p
-    nuevos = archivos() - antes
-    assert len(nuevos) == 1
-    d = cifrado.leer_json(str(next(iter(nuevos))))
-    assert (d["jugador"]["x"], d["jugador"]["y"]) == pose
-    assert d["jugador"]["ciclo_vida"]["jugador"]["muerto"]
+    assert c["muerto"] and C.cuerpo(p)["id"] != ident and C.edad(p) == 18
+    assert isinstance(p.app.pila[-1], Dialogo)
+    assert p.j.dinero == 777 - coste and p.j.banco == 999 and p.app.partida is p
+    assert archivos() == antes and p.j.stats["muertes"] == 1
+    robot.saltar_dialogos()
     robot.frames(4, dt=.05)
-    assert archivos() - antes == nuevos
-
+    assert archivos() == antes and not p.transicion and p.j.stats["muertes"] == 1
 
 def test_testigo_plaga_incapacitado_o_humo_no_ve_a_jugador_inmune(robot, monkeypatch):
     from juego import equipo_especial as E

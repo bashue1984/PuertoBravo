@@ -226,21 +226,21 @@ def test_testamento_nativo_crea_solo_el_doble_del_sucesor(robot):
     assert registro(p)["dueno"] == C.cuerpo(p)["id"]
 
 
-def test_ngplus_nativo_con_preferencias_crea_doble_del_nuevo_cuerpo(robot):
+def test_hospital_ignora_perfil_ngplus_y_crea_doble_del_nuevo_cuerpo(robot):
     p = preparar(robot)
     p.cfg[H.PREFERENCIAS] = perfil()
     viejo = C.cuerpo(p)["id"]
+    nombre = (p.j.nombre + " " + p.j.apellido).strip()
     p.j.salud = 0
     assert H.muerte_natural(p, automatico=True)
     nuevo = robot.p
-    assert nuevo is not p and nuevo.j.nombre == "Lucía"
+    assert nuevo is p and C.edad(p) == 18
     doble = nuevo.sis.doble_jugador.actor
     assert doble is not None and C.cuerpo(nuevo)["id"] != viejo
     assert registro(nuevo)["dueno"] == C.cuerpo(nuevo)["id"]
-    assert doble.nombre == "Lucía Nueva"
+    assert doble.nombre == nombre
 
-
-def test_hospital_normal_no_cambia_edad_ni_crea_doble(robot):
+def test_hospital_fatal_renueva_cuerpo_y_crea_solo_un_doble(robot):
     p = preparar(robot)
     C.cuerpo(p)["edad_dias"] = 53 * C.ANIO
     ident = C.cuerpo(p)["id"]
@@ -248,9 +248,12 @@ def test_hospital_normal_no_cambia_edad_ni_crea_doble(robot):
     p.j.salud = 0
     p.morir()
     robot.saltar_dialogos()
-    assert robot.p is p and C.cuerpo(p)["id"] == ident and C.edad(p) == 53
-    assert p.sis.doble_jugador.actor is None and p.j.comunidad.doble == {}
-
+    assert robot.p is p and C.cuerpo(p)["id"] != ident and C.edad(p) == 18
+    doble = p.sis.doble_jugador.actor
+    assert doble is not None and registro(p)["dueno"] == C.cuerpo(p)["id"]
+    assert sum(getattr(q, "_doble_id", None) == doble._doble_id for q in p.personas) == 1
+    assert not H.muerte_natural(p)
+    assert p.sis.doble_jugador.actor is doble
 
 def test_guardado_conserva_los_preparadores_nativos_en_orden(robot, monkeypatch):
     p, doble = cambiar(robot, preparar(robot))
