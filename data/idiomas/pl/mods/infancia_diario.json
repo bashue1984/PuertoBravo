@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Expediente de tu infancia": "Rejestr osiągnięć z twojego dzieciństwa",
+    "Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro personal de solo lectura, separado de los logros del juego; no concede premios ni adelanta el reloj.": "Przeglądaj naukę, rzeczywiste wyniki i doświadczenia z dzieciństwa. To osobisty zapis tylko do odczytu, oddzielny od osiągnięć gry; nie przyznaje nagród ani nie przesuwa czasu.",
+    "Actividad: {id}": "Aktywność: {id}",
+    "práctica tras una respuesta incorrecta": "ćwiczenie po błędnej odpowiedzi",
+    "práctica repetida sin otro premio": "powtórne ćwiczenie bez kolejnej nagrody",
+    "Resultado no registrado": "Nie zapisano wyniku",
+    "Evaluación real: respuestas correctas, {n} de {n}.": "Rzeczywista ocena: poprawne odpowiedzi, {n} z {n}.",
+    "Evaluación real: ninguna respuesta correcta de {n}; cuenta como práctica.": "Rzeczywista ocena odpowiedzi: brak poprawnych z {n}; zaliczono jako ćwiczenie.",
+    "No se registró una calificación.": "Nie zapisano oceny.",
+    "Día {dia}, edad {edad}: {actividad}. {resultado}; {n} veces, {minutos} minutos en total.": "Dzień {dia}, wiek {edad}: {actividad}. {resultado}; {n} razy, łącznie {minutos} minut.",
+    "Asistencias registradas: {asistencias}; tareas: {tareas}; faltas: {faltas}; avisos: {avisos}.": "Zapisane obecności: {asistencias}; zadania: {tareas}; nieobecności: {faltas}; upomnienia: {avisos}.",
+    "Última finalización: día {dia}, edad {edad}. Leer esta entrada no repite la actividad.": "Ostatnie ukończenie: dzień {dia}, wiek {edad}. Odczytanie wpisu nie powtarza aktywności.",
+    "No hay entradas registradas para este apartado.": "W tej sekcji nie ma zapisanych wpisów.",
+    "Las partidas antiguas pueden conservar totales, pero no notas ni elecciones diarias. No se reconstruyen hechos que no se guardaron.": "Starsze zapisy mogą zachować sumy bez ocen i codziennych wyborów. Niezapisane zdarzenia nie są odtwarzane.",
+    "Escolaridad y resultados": "Nauka i wyniki",
+    "Cuenta de tu infancia": "Historia twojego dzieciństwa",
+    "Solo lectura. Flechas para recorrer las entradas, Intro para volver a oírlas y F1 para sus resultados y asistencia.": "Tylko do odczytu. Strzałki przeglądają wpisy, Enter odczytuje je ponownie, a F1 podaje wyniki i obecności.",
+    "Totales guardados: {asistencias} días de asistencia, {tareas} tareas, {faltas} faltas y {avisos} avisos.": "Zapisane sumy: {asistencias} dni obecności, {tareas} zadań, {faltas} nieobecności i {avisos} upomnień.",
+    "Estos son los totales nativos, que pueden incluir años anteriores al diario. No equivalen a calificaciones ni reconstruyen entradas antiguas.": "To dotychczasowe sumy gry, które mogą obejmować lata sprzed dziennika. Nie są ocenami i nie odtwarzają dawnych wpisów.",
+    "Lee las clases en el centro o en casa, los deberes, las ausencias y los avisos. Las lecciones nativas no asignan notas numéricas; solo se muestra una evaluación si hubo una pregunta real.": "Przeglądaj lekcje w szkole lub w domu, zadania domowe, nieobecności i upomnienia. Zwykłe lekcje nie wystawiają ocen liczbowych; ocena odpowiedzi pojawia się tylko po rzeczywistym pytaniu.",
+    "Lee las elecciones registradas de escuela, casa, parques, juegos y amistades. La alimentación rutinaria, el descanso y los avances automáticos no llenan el diario.": "Przeglądaj zapisane wybory dotyczące szkoły, domu, parków, zabaw i przyjaźni. Rutynowe posiłki, odpoczynek i automatyczne przesuwanie czasu nie zapełniają dziennika.",
+    "actividad completada": "aktywność ukończona",
+    "No se guardó un desglose de asistencia para esta entrada.": "Nie zapisano szczegółów obecności dla tego wpisu."
+  }
+}

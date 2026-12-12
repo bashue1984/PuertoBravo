@@ -1,0 +1,28 @@
+{
+  "textos": {
+    "Familia": "家庭",
+    "Este contacto familiar ya no está disponible.": "这个家庭联系人已不可用。",
+    "{nombre}: en paradero desconocido.": "{nombre}：下落不明。",
+    "{nombre}: ha fallecido.": "{nombre}：已去世。",
+    "ubicación desconocida": "位置不明",
+    "{nombre}: {edad} años; con vida; {lugar}.": "{nombre}：{edad} 岁；在世；{lugar}。",
+    "Hablas por teléfono con {nombre}. {estado}": "你与 {nombre} 通电话。{estado}",
+    "Llama a este mismo familiar y consulta su edad y estado. Un familiar fallecido o desaparecido no contesta.": "给这位家人打电话，查看其年龄和状态。已去世或失踪的家人不会接听。",
+    "Visitar a {nombre}: marcar su ubicación en el GPS": "探访 {nombre}：在 GPS 上标记位置",
+    "Marca el hogar o centro donde vive ahora. Debes viajar hasta allí; no crea otra persona ni cambia sus cuidados.": "标记此人当前居住的家或照护机构。你必须自行前往；这不会创建其他人物或改变其照护。",
+    "Saluda al familiar que está realmente en casa. Conserva su cuerpo, sus pertenencias y sus relaciones familiares.": "问候确实在家的那位家人。其身体、物品和家庭关系保持不变。",
+    "No tienes familiares de origen registrados en esta vivienda.": "这所房屋没有登记你的原生家庭成员。",
+    "La vivienda no está en venta. No se crean familiares al visitarla.": "这所房屋不出售。探访不会创建家人。",
+    "Descripción de esta vivienda familiar.": "这所家庭住所的描述。",
+    "{nombre}: {edad} años; ánimo {animo}.": "{nombre}：{edad} 岁；心情 {animo}。",
+    "Casa de tus padres": "父母的家",
+    "Casa de la tutora de la familia": "家庭监护人的家",
+    "La casa de tus padres, junto al piso de la abuela. Es una vivienda familiar, no está en venta.": "父母的家，就在奶奶公寓旁。这是家庭住所，不出售。",
+    "La casa de la tutora, junto al piso de la abuela. Conserva su hogar propio y puedes venir de visita.": "监护人的家，就在奶奶公寓旁。她保留自己的住所，你可以前来探访。",
+    "El nombre es una etiqueta de parentesco": "姓名是亲属称谓",
+    "Asigna un nombre propio de los datos una sola vez. Conserva los nombres personales ya guardados.": "仅从数据中分配一次个人姓名。保留已保存的个人姓名。",
+    "Vivienda familiar al llegar a la adultez": "成年后的家庭住所",
+    "Identificador de una vivienda existente. No sustituye cuidados, traslados ni otros domicilios guardados.": "现有房屋的标识符。不替换已保存的照护、转移或其他地址。",
+    "Etiquetas antiguas del familiar": "此家人以前的称谓"
+  }
+}

@@ -1,12 +1,12 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Community edition — source version 1.8.5.6, based on official 1.8.5.**
+**Community edition — source version 1.8.5.7, based on official 1.8.5.**
 
 This is the full English manual for the [bashue1984 community fork](https://github.com/bashue1984/PuertoBravo). Puerto Bravo was created by **Héctor J. Benítez Corredera (hxebolax)**; the [original project](https://github.com/hxebolax/PuertoBravo), its author credit and its license are preserved.
 
 **Community features include:** [vehicle flight, landing anywhere, water travel, jetpacks and hyperdrives](docs/travel-community-1.8.3.3.md), and [romance in your current location](docs/romance-current-location.md). Download the version shown on the published release; source changes may be ahead of that release.
 
-For the current integration, see the [in-game 1.8.5.6 change log](data/docs/novedades_en.html), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
+For the current integration, see the [in-game 1.8.5.7 change log](data/docs/novedades_en.html), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
 
 **[Download published Windows builds from this community repository's Releases page](https://github.com/bashue1984/PuertoBravo/releases).** If no release is listed, a packaged build is not yet available.
 
@@ -20,7 +20,7 @@ Simplified Chinese covers the official base; some community-specific text remain
 
 > *Este README también está en español: [léelo en español](README_es.md).*
 
-An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.5.6, based on official version 1.8.5.
+An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.5.7, based on official version 1.8.5.
 
 It is an original game. Its city, its story, its characters and its music are its own.
 
@@ -32,6 +32,12 @@ This document has four parts, followed by the contributors and the license:
 4. [Sound and music packs](#4-sound-and-music-packs): changing how it sounds.
 
 ---
+
+## Community 1.8.5.7: music, family and childhood records
+
+Use matching files in protected player folders to replace individual ambient or radio tracks while other bundled tracks continue to play. Updates retain those private folders. Original parents and the caregiver keep their identities, phone contacts and visitable homes through adulthood and prison. The read-only childhood record preserves actual completed choices and school results without inventing grades, replaying rewards or advancing time.
+
+See the [personal music guide](data/docs/manual_en.html#community-personal-music), [family homes and contacts](data/docs/manual_en.html#community-family-homes) and [childhood record](data/docs/manual_en.html#community-childhood-record). The proposed historical era and spirit continuation are [future work](docs/planned-spirit-and-eras.md), not part of this release.
 
 ## Community 1.8.5.6 repairs
 

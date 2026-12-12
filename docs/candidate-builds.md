@@ -20,3 +20,7 @@ The seed archive is downloaded only on the ephemeral runner, then deleted after 
 The permanent model asset is independent of versioned game releases. Preserve it during old-build cleanup. Any future model change must first update `SEED_URL`, `SEED_SIZE` and `SEED_SHA256` to independently verified replacement bytes. The job deliberately fails if the pinned archive is unavailable or differs. Do not weaken the pin or substitute assets from the author's build.
 
 A future stable release needs the established community signing credential and a separate publication step. This candidate workflow does neither.
+
+## Acceptance for the next community release
+
+The 1.8.5.7 source adds protected per-directory music replacements, persistent family contacts and homes, and the read-only childhood record. Source tests alone do not establish compiled support. The release candidate must run their real frozen-runtime acceptance probes alongside every existing check; the verifier's required-name set and missing/failed-receipt tests must agree. The candidate receipt, not this document, records the exact checks and source commit that passed. Build and source packages must originate from that same authenticated candidate run and attempt.

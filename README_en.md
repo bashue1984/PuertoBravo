@@ -1,12 +1,12 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Community edition — source version 1.8.5.6, based on official 1.8.5.**
+**Community edition — source version 1.8.5.7, based on official 1.8.5.**
 
 This is the full English manual for the [bashue1984 community fork](https://github.com/bashue1984/PuertoBravo). Puerto Bravo was created by **Héctor J. Benítez Corredera (hxebolax)**; the [original project](https://github.com/hxebolax/PuertoBravo), its author credit and its license are preserved.
 
 **Community features include:** [vehicle flight, landing anywhere, water travel, jetpacks and hyperdrives](docs/travel-community-1.8.3.3.md), and [romance in your current location](docs/romance-current-location.md). Download the version shown on the published release; source changes may be ahead of that release.
 
-For the current integration, see the [in-game 1.8.5.6 change log](data/docs/novedades_en.html), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
+For the current integration, see the [in-game 1.8.5.7 change log](data/docs/novedades_en.html), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
 
 **[Download published Windows builds from this community repository's Releases page](https://github.com/bashue1984/PuertoBravo/releases).** If no release is listed, a packaged build is not yet available.
 
@@ -20,7 +20,7 @@ Simplified Chinese covers the official base; some community-specific text remain
 
 > *Este README también está en español: [léelo en español](README_es.md).*
 
-An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.5.6, based on official version 1.8.5.
+An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.5.7, based on official version 1.8.5.
 
 It is an original game. Its city, its story, its characters and its music are its own.
 
@@ -33,6 +33,18 @@ This document has four parts, followed by the contributors and the license:
 
 ---
 
+## Community 1.8.5.7: music, family and childhood records
+
+Use matching files in protected player folders to replace individual ambient or radio tracks while other bundled tracks continue to play. Updates retain those private folders. Original parents and the caregiver keep their identities, phone contacts and visitable homes through adulthood and prison. The read-only childhood record preserves actual completed choices and school results without inventing grades, replaying rewards or advancing time.
+
+See the [personal music guide](data/docs/manual_en.html#community-personal-music), [family homes and contacts](data/docs/manual_en.html#community-family-homes) and [childhood record](data/docs/manual_en.html#community-childhood-record). The proposed historical era and spirit continuation are [future work](docs/planned-spirit-and-eras.md), not part of this release.
+
+## Community 1.8.5.6 repairs
+
+This source adds explicit D takeoff, optional compass vehicle movement, complete automatic collection of loaded-map items and NPC combat drops, independent stress and hygiene cheats, and food/drink use with needs disabled. Study without waiting includes repeated driving, aiming, endurance and fishing courses. A separate physical-reserves cheat keeps running and swimming stamina and fitness full. It also repairs automatic succession, Q-target money conversion, ground-mine placement, fire attribution, listening-device cleanup and remote following. See the [current English guide](data/docs/manual_en.html#community-repairs-1-8-5-6) for controls and limits.
+
+The [upstream review](docs/upstream-review-1.8.7.md) records the author's newer 1.8.6 package and 1.8.7 development source. The community source remains based on official 1.8.5; those newer versions have not been merged wholesale.
+
 ## Historic shopping district
 
 Community 1.8.5.6 adds real milk deliveries from Mercado Central and a rag-and-bone collector in Polígono Hierro. Deliver unexpired carried milk to four homes, then return for a reserved wage. Trade real backpack valuables and vehicle repair components with finite cash and stock. World accounts survive an adult heir while unfinished personal work is cancelled; carried food is preserved. See the [English neighbourhood guide](data/docs/manual_en.html#community-neighbourhood-services). Dedicated milk floats, NPC rounds and battery charging remain future work.
@@ -43,13 +55,13 @@ Community 1.8.5.4 adds a connected Lyons Corner House recreation, a Wimpy counte
 
 ## Childhood and city life
 
-The optional **New game from birth** start uses narrated menus for family care, nursery, school, supervised outings and friendships. Parents and guardians start at 18 and age with the world. Childhood keeps your belongings; age-restricted items stay locked until 18, and items held by a guardian remain yours. At adulthood, the existing wrongful-arrest story leads to the familiar adult start. The normal adult start remains available.
+The optional **New game from birth** start uses narrated menus for family care, nursery, school, supervised outings and friendships. Parents and guardians start at 18 and age with the world. Childhood keeps your belongings; age-restricted items stay locked until 18. The unused guardian-custody menu is removed. Phone (M) comes first. Each eligible activity has its own completion record for the current 365-day game year. End turn advances the remaining year through the native clock; it stops for the adult story transition. Closed activities offer a separate wait to their next eligible opening, without granting their rewards. Classroom and home learning remain separate activities. At 18, the wrongful-arrest story includes a rigged trial and the playable native prison. Its three-calendar-year sentence can be served faster by explicit choice, with the expected release age shown. The normal adult start remains available.
 
 For ordinary local adult combat, **I → Weapons → Unarmed combat** selects fists or kicks. From age 65, voluntary residence care and senior activities use existing venues, staff, supplies and elapsed time.
 
-Community 1.8.5.3 opens park rest and civic conversation to adults from 18, with separate daily mood rewards, and adds a paid civic café. Guided childhood visits add a playground for ages 3–11 and a youth memory club for ages 12–17. These share existing reward limits and respect venue hours. Childhood menu sessions explicitly advance time; adult timed activities require the world clock to run.
+Community 1.8.5.3 opens park rest and civic conversation to adults from 18, with separate daily mood rewards, and adds a paid civic café. Guided childhood visits add a playground for ages 3–11 and a youth memory club for ages 12–17. Each childhood activity has its own yearly reward and respects venue hours. Park and playground sessions also improve physical fitness. Childhood menu sessions explicitly advance time; adult timed activities require the world clock to run.
 
-See the [in-game English manual](data/docs/manual_en.html#community-city-life) for controls, durations, age boundaries, shared rewards and the childhood story. The [change log](data/docs/novedades_en.html) retains the earlier release history. Local installation remains the player's responsibility; source changes and automated tests do not establish that a downloaded build has been installed.
+See the [in-game English manual](data/docs/manual_en.html#community-city-life) for controls, durations, age boundaries, independent activity completion and the childhood story. The [change log](data/docs/novedades_en.html) retains the earlier release history. Local installation remains the player's responsibility; source changes and automated tests do not establish that a downloaded build has been installed.
 
 ## Saved custom characters and voices
 

@@ -1,5 +1,5 @@
 {
-  "version": "1.8.5.6",
+  "version": "1.8.5.7",
   "version_base": "1.8.5",
   "upstream_commit": "8997be45929d5e4efcd555d294079f4f308936e1",
   "componente_id": "idioma-zh",
@@ -1802,7 +1802,7 @@
     "aviso_chino_exacto": "<p><strong>社区版说明：</strong>本中文手册涵盖官方基础内容。部分社区版专用文本尚未翻译；社区版的专用功能和按键差异请参阅<a href=\"manual_en.html\" hreflang=\"en\">英文手册</a>以及游戏文件夹中的完整英文主手册 README.md。</p>",
     "cantidad_etiquetas_oficial": 8672,
     "firma_etiquetas_oficial": "7c1027834db1b44d33e6e7576441052879c5a919568761aa4740c7427fd9fbc6",
-    "firma_etiquetas_ingles_comunidad": "bad4726001f9a290a384049d7a0c57e2fd9e39287683aa33c6b18b8a85365819",
+    "firma_etiquetas_ingles_comunidad": "1f6187cf702047af912c6bdb0e0c117715c3902a2e617ba56085b323d406cec3",
     "ids_oficiales": [],
     "titulos_oficiales": [
       [
@@ -3502,15 +3502,30 @@
       "cheats-additional",
       "community-characters",
       "community-childhood",
+      "community-childhood-record",
       "community-city-life",
+      "community-family-homes",
       "community-historic-district",
       "community-neighbourhood-services",
+      "community-personal-music",
       "community-repairs-1-8-5-6",
       "community-roadside-services",
       "community-romance",
       "community-travel"
     ],
     "titulos_comunitarios_ingles": [
+      [
+        "h2",
+        "Community 1.8.5.7: family names, contacts and homes"
+      ],
+      [
+        "h2",
+        "Community 1.8.5.7: your replacement music"
+      ],
+      [
+        "h2",
+        "Community 1.8.5.7: your childhood record"
+      ],
       [
         "h2",
         "Community 1.8.5.6: controls, childhood and world-system repairs"
@@ -3674,6 +3689,21 @@
         "id": "community-repairs-1-8-5-6",
         "revision": "Revisión1.8.5.6: actividades infantiles independientes por año de365días, fin de turno con cuidados, espera explícita al horario sin premios, forma física real y límites de edad. Se conservan la base oficial y los registros históricos.",
         "html_exacto": "<section id=\"community-repairs-1-8-5-6\">\n<h2>社区版 1.8.5.6：操作、童年和世界系统修复</h2>\n<p>童年菜单将手机（M）放在第一项。即使作弊功能关闭，按M仍可打开其设置和作弊偏好。结束回合会在家人供餐和照顾休息的同时，推进当前365天日历年中剩余的时间，直到下一年。遵循所选衰老速度，在18岁或死亡时停止，并可暂停、保存和恢复。土拨鼠日会阻止推进。 活动关闭或学校暂不可用时，可明确选择等待到本年内下次符合条件的开放时间，并接受家庭照护。等待不会代玩或奖励活动，之后仍须选择并完成。若在年末或成年前没有合适的开放时间，就不会安排等待。</p>\n<p>每项童年活动都有当前日历年独立的完成记录与奖励。完成一项绝不会消耗其他活动的奖励。答错仍为待完成；成功后仍可作为练习重复游玩。下一年重新开放奖励，保存、读档和土拨鼠日保留完成记录。上学日每天最多记录一次出勤，但不会阻止其他课程。年龄、营业时间和家庭规则仍有效；照护每次都可使用。</p>\n<p>移除未使用的监护人保管菜单和手动收取已故家人物品的菜单，但不删除已有物品。成年后，仍在世的父母和监护人保持原来的身份。两位成年父母仍明确为伴侣且一起在家时，共度温馨时光可小幅改善心情，每个日期一次。</p>\n<p>童年剧情在 18 岁时开放被操纵的审判和可实际行走的监狱。可使用监狱原有的餐食、院子、工坊等服务。刑期仍为三个日历年；加快服刑必须明确选择，并显示预计出狱年龄。时间只计算一次，遵循所选的衰老速度和不朽设置。</p>\n<p>自然死亡会自动选择可用的成年继承人；没有继承人时使用保存的新游戏加配置。新的永久死亡偏好默认选择由继承人继续；已有的明确询问设置仍会保留。世界账目和送奶路线继承遵循正常规则。</p>\n<p>新的免除压力不良影响作弊保留压力读数，但阻止压力危机及由压力造成的心情、瞄准、社交和睡眠惩罚。它不会治愈疾病或伤口，也不会阻止其他死因。</p>\n<p>兑换金钱优先使用明确由 Q 选中的目标，步行或乘车时都一样。没有 Q 目标时，检查 GPS 跟踪的实体。只有没有选中其他实体时，才使用当前乘坐的车辆。失效或无效的选择会被拒绝，不会转而出售乘坐的车辆。</p>\n<p>开启车辆地雷附着不再阻止步行放置地雷。没有可附着的有效车辆时，会正常在地面放雷。实际附着的炸弹仍使用五秒世界时间的引信。</p>\n<p>没有已知玩家原因的火灾和车辆爆炸不再归咎于玩家。NPC 原因、存档中的燃烧车辆和蔓延火焰保留其归因；玩家实际犯下的罪行仍有正常后果。</p>\n<p>监听装置会在目标死亡、永久消失或其跟踪目标结束时移除。放在实际存放车辆和未加载地点上的装置，会在原载体回来时继续可用。</p>\n<p>装有监听器的跟踪目标会沿真实路线行走，即使玩家远离、进入建筑或到了其他城镇。手机报告真实位置并传来脚步声；阶段在目标抵达目的地时完成，不要求玩家靠近。仍遵循世界速度，包括零速。不会凭空生成远方城镇的无关活动。</p>\n<p>英文选项和作弊帮助不再将译好的后缀与未翻译原文混用。作者的语言组件更新保留社区译文和本地修改。音乐继续遵循已有偏好。</p>\n<p>这些改动属于基于官方 1.8.5 的社区版。作者单独开发的 1.8.6 和开发版 1.8.7 并未整体合入本次发布。英文手册是社区版的主要指南。</p>\n<p>飞机和可飞行车辆会留在地面或水中，直到按 D 起飞。上方向键只加速，不会自动起飞；着陆后须再次按 D。另修复了传送后的引擎声音崩溃。</p>\n<p>选项 → 移动与驾驶 → 车辆移动新增独立的罗盘模式：上为北、下为南、左为西、右为东，也支持斜向。空格刹车。D 开始起飞；启用真实飞行后，D 上升、A 下降。转向模式仍为默认。正常加速、燃料、碰撞、陆地和水域限制及司机控制仍有效；专用路线界面保留原有操作。</p>\n<p>自动拾取覆盖整个已加载地图及其活动中的室内、室外环境，包括警徽、证据弹壳、宠物和 NPC 互斗产生的掉落物。高度、乘坐车辆和背包容量不会阻挡自动收集。物品原有动作、任务箱定时开启及实际交付要求仍有效；NPC 击杀不会记为玩家击杀。</p>\n<p>手机的心理菜单保存角色对犯罪的态度。喜欢犯罪可避免其道德压力，但不会阻止危险或其他压力。九项独立且仅限玩家的作弊可分别阻止枪声与爆炸、警方后果、疼痛与就医、分手与葬礼、出生、账单、任务失败、思想变化或自身犯罪造成的压力。缓解压力的效果仍有效。</p>\n<p>NPC 保存自己的压力值和犯罪态度。归因于他们的暴力及附近的身体危险会增加压力；压力随游戏时间恢复，极高时会降低瞄准能力。玩家压力作弊不保护 NPC。玩家的账单、关系通知等私人事件不会施加给无关 NPC。</p>\n<p>始终洁净无体味只保持玩家身体洁净，真实生活中的 NPC 仍需洗澡。衣物污渍和衣物证据仍按原规则处理。即使需求关闭、健康全满，也能食用或饮用符合条件的物品；数量、价格、保质期、年龄限制和准备要求不变。</p>\n<p>学习无需等待现在也允许连续参加驾驶、瞄准、耐力和钓鱼课程。每门课程仍收取正常费用，持续四个游戏小时，并遵守技能等级上限。关闭作弊后恢复每日限制。</p>\n<p>在已打开的任务列表中选择已经结束的任务，会提示该任务不再进行中，并保持手机打开。空任务列表会提示没有正在进行的任务。过期条目不会将新任务的目标改到别处。</p>\n<p>独立的无限耐力与最佳体能作弊会将跑步耐力、游泳力量（使用或不使用潜水装备）和体能保持在100。默认关闭，仅限离线玩家，适用于所有玩家年龄，关闭身体写实也有效。生命、空气、专注及已学技能继续遵循各自规则。关闭作弊后恢复正常疲劳；启用身体写实时，也恢复体能下降。受监督的公园外出和儿童游乐区各自每个日历年首次成功完成时，各增加2点耐力技能和2点体能。</p>\n</section>"
+      },
+      {
+        "id": "community-family-homes",
+        "revision": "Traducción comunitaria 1.8.5.7 revisada: familia con identidades persistentes, música personal protegida y expediente infantil de solo lectura. Conserva la base oficial y los apartados históricos.",
+        "html_exacto": "<section id=\"community-family-homes\">\n<h2>社区版 1.8.5.7：家人的姓名、联系人和住所</h2>\n<p>父母会获得名字，家庭照护者会获得名字和姓氏。已有的个人姓名保持不变。童年家庭状态先显示你的全名、年龄和心情。</p>\n<p>成年后，他们的号码会保存到手机 → 你的熟人中，并在监狱剧情和存档中保留。家庭联系人显示同一位家人当前的年龄、住所或照护机构，以及死亡或失踪状态。打电话和 GPS 指路不会创建替代人物。结识更多熟人也不会挤掉这些家庭联系人。</p>\n<p>父母共住在奶奶公寓旁的一所房屋，照护者另有一所邻近的房屋。童年照护仍使用原有家庭住所。成年时，仍在世的家人会搬到这些房屋，除非已有其他安置或正在转移。走到门口按 Enter 即可探访。这些房屋不是玩家的房产，也不是免费车库。照护、衰老、物品、死亡和亲属关系限制始终属于原来的人物。</p>\n</section>"
+      },
+      {
+        "id": "community-personal-music",
+        "revision": "Traducción comunitaria 1.8.5.7 revisada: familia con identidades persistentes, música personal protegida y expediente infantil de solo lectura. Conserva la base oficial y los apartados históricos.",
+        "html_exacto": "<section id=\"community-personal-music\">\n<h2>社区版 1.8.5.7：使用你自己的替换音乐</h2>\n<p>要替换现有曲目，请直接在该曲目的目录中建立 <code>player</code> 文件夹，使用相同的文件名和扩展名。例如，<code>data/musica/exploracion/player/exploracion_1.mp3</code> 替换 <code>data/musica/exploracion/exploracion_1.mp3</code>；<code>data/radio/player/latina.mp3</code> 替换 <code>data/radio/latina.mp3</code>。其他内置曲目仍会播放。<code>player</code> 中没有对应原曲的文件不会增加播放列表项目。</p>\n<p>现有的环境音乐和电台更新选项仍控制内置原曲。所有更新选项，包括替换，都保留本地 <code>player</code> 文件夹的内容。收到的更新包不能在这些文件夹中安装自己的文件。你的替换曲目不会被打包进社区发行版。</p>\n<p>删除或重命名替换文件后即可重新听到原曲。请使用游戏现有支持的格式和命名规则；各音乐主目录中的 <code>MUSIC_REFERENCE.txt</code> 提供说明。原音乐压缩包仍可用于更新内置曲目。</p>\n</section>"
+      },
+      {
+        "id": "community-childhood-record",
+        "revision": "Traducción comunitaria 1.8.5.7 revisada: familia con identidades persistentes, música personal protegida y expediente infantil de solo lectura. Conserva la base oficial y los apartados históricos.",
+        "html_exacto": "<section id=\"community-childhood-record\">\n<h2>社区版 1.8.5.7：你的童年成长记录</h2>\n<p>在童年手机中按 M，或在成年后的手机中打开<strong>童年成长记录</strong>。可游玩的监狱里也能从 Escape 菜单打开。<strong>学习与结果</strong>包含在校或居家课程、作业、缺勤和提醒；<strong>童年经历</strong>还包括公园、游戏和友谊。用方向键浏览，按 Enter 再听一次，按 F1 查看详情。</p>\n<p>这份个人记录与游戏成就分开。阅读不会发放任何奖励、重复活动或推进时间。课程记录完成情况和出勤，但不提供数字分数，而是显示<strong>未记录成绩</strong>。真正提出问题的活动会保留实际答对或答错的结果。答错后的练习与不再获奖的重复练习分别记录。</p>\n<p>更新后的已完成选择才开始记录。同一角色在同一起始日期作出相同选择且结果相同，会合并成一条记录，注明次数和总分钟数。日常饮食、休息和自动时间推进不会填满记录。中断的活动和失效菜单操作不会虚构完成事件。旧存档可显示已有总数，但不会重建未保存的每日事件或成绩。</p>\n<p>记录跟随同一角色保留到成年、监狱和存档中。新游戏或继任者不会把其他角色的童年当成自己的。零用钱、已兑换奖券所得和银行资金照常保留到成年及监狱阶段，正常支出仍会扣除。记录本身不发放也不移除金钱。</p>\n</section>"
       }
     ]
   },
@@ -3683,12 +3713,12 @@
     "zh": "83f99ccf0aedaf43f2c6b277cf130bf68b682932bc46d39ce639c7cf030090b3"
   },
   "novedades_comunidad_actual": {
-    "version": "1.8.5.6",
-    "cantidad_puntos": 25,
+    "version": "1.8.5.7",
+    "cantidad_puntos": 3,
     "bloques_revisados": {
-      "en": "7f7a76e35e11e691adc5f70d47f90771f23aa69150e4ea261051e194dcf31807",
-      "es": "4134e669f0dc4aa11bfc88e935f2bae80cf05e39a233080a8b79011245b70dfe",
-      "zh": "30ee1ee7d810723af7a9da3e84a17f1b0aaa2e7d7ad3b39f35ae8d4af46c3729"
+      "en": "87734c1c8c50fefedbf1519cddb44ef4b7b07104f58d306581227784fc0325ff",
+      "es": "152ecdbed5ce11abffec8df4d7bb2f7d45d9cb97f12c51e3970bd724f37d0629",
+      "zh": "711fed4d479767750273fcbdef3be05744653c6f3f3539c7e806ef4cc1362f81"
     }
   }
 }
