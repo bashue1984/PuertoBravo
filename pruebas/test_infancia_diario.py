@@ -26,7 +26,7 @@ def entradas(p):
     ("faltar_clase", "ausencia"), ("nota_clase", "nota"), ("amistad", "amistad"),
 ])
 def test_eleccion_real_conserva_identidad_edad_fecha_y_duracion(robot, actividad, tipo):
-    p = preparar(robot)
+    p = preparar(robot, edad=14 if actividad == "nota_clase" else 10)
     cuerpo = C.cuerpo(p)
     comienzo = {"dia": p.dia, "minuto": p.reloj, "edad_dias": cuerpo["edad_dias"]}
     resultado = p.sis.infancia.realizar(actividad)
@@ -211,3 +211,10 @@ def test_version_desconocida_se_conserva_sin_inventar_ni_sobrescribir(robot):
     assert p.sis.infancia.realizar("parque")["ok"]
     assert p.j.infancia.datos[D.CLAVE] == guardado
     assert entradas(p) == []
+
+
+def test_actividad_fuera_de_edad_no_inventa_un_hecho(robot):
+    p = preparar(robot, edad=10)
+    antes = p.dia, p.reloj
+    assert p.sis.infancia.realizar("nota_clase")["motivo"] == "edad"
+    assert (p.dia, p.reloj) == antes and D.CLAVE not in p.j.infancia.datos
