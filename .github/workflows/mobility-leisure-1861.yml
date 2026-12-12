@@ -48,3 +48,16 @@ jobs:
           if status != 1:
               raise SystemExit("Native battery regression did not detect broken energy consumption: " + str(status))
           print("Broken wheelchair battery detected.")
+      - name: Detect missing public funding checks
+        shell: python
+        run: |
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          import pytest
+          from juego.bienestar import Bienestar
+          Bienestar.financiar = lambda *args, **kw: True
+          status = pytest.main(["pruebas/test_movilidad_ocio_mayores.py::test_sin_fondos_no_salen_comida_ni_transporte", "-q"])
+          if status != 1:
+              raise SystemExit("Native public-service test did not detect missing funding: " + str(status))
+          print("Missing public funding detected.")

@@ -84,6 +84,7 @@ class SaludSocial(Subsistema):
                                 severidad=20., hereditaria=True)
         if not isinstance(s.get("afecciones"), dict):
             s["afecciones"] = {}
+        s["afecciones"] = {k: a for k, a in s["afecciones"].items() if isinstance(a, dict) and self.definicion(k) is not None}
         return s
 
     def afecciones(self, q=None):
@@ -157,7 +158,7 @@ class SaludSocial(Subsistema):
     def _en_clinica(self, q=None):
         p = self.p
         lugares = (l for l in p.mundo.lugares.values()
-                   if l.tipo in ("hospital", "farmacia", "consultorio") and p.lugar_abierto(l))
+                   if l.tipo in ("hospital", "farmacia", "consultorio", "clinica", "centro_medico") and p.lugar_abierto(l))
         if q is None:
             return any(F._aqui(p, l) for l in lugares)
         return q in list(N.actores(p)) and any(q.dist(l.x, l.y) <= 3 for l in lugares)
@@ -292,7 +293,7 @@ class SaludSocial(Subsistema):
                     p.decir(tr("Has fumado.") if ok else tr("No puedes fumar ahora."), True)
             return [Opcion(tr("Comprar tabaco y fumar"), fumar,
                 ayuda=tr("Solo para adultos. Cuesta dinero y acumula exposición al tabaco en este cuerpo."))]
-        if l.tipo not in ("hospital", "farmacia", "consultorio"):
+        if l.tipo not in ("hospital", "farmacia", "consultorio", "clinica", "centro_medico"):
             return []
         jugador, ident = p.j, C.cuerpo(p)["id"]
         def abrir():

@@ -211,6 +211,7 @@ class ApoyosMovilidad(Subsistema):
         if hasattr(q, "dinero"):
             q.dinero = bolsillo["dinero"]
         r["cantidad"] -= 1
+        self.j.comunidad.movilidad.setdefault("stock", {}).setdefault(l.id, {})[f["id"]] = r
         self.j.comunidad.movilidad["ventas"] = self.j.comunidad.movilidad.get("ventas", 0) + max(0, int(numero(f.get("precio"))))
         s = self.estado(q, crear=True)
         s["equipo"][f["id"]] = {"carga": 100.}

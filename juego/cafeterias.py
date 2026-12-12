@@ -5,6 +5,10 @@ from .i18n import tr
 def plantilla(p, l):
     if not p.cfg.v.get("instalaciones_ocio", True) or l is None or l.get("carta") or l.get("sin_cafeteria"):
         return None
+    especial = next((t for t in p.datos.get("tipos_negocio_mas", ())
+                     if isinstance(t, dict) and t.get("id") == l.get("especial")), {})
+    if any(isinstance(s, dict) and (s.get("hambre") or s.get("sed")) for s in especial.get("servicios", ())):
+        return None
     originales = p.datos.get("comercios_historicos", ())
     if any(isinstance(s, dict) and l.id in (s.get("lugar"), s.get("negocio")) for s in originales):
         return None
@@ -23,9 +27,9 @@ def edificio(p, l):
 def registros(p):
     if not p.cfg.v.get("instalaciones_ocio", True):
         return []
-    clave = (repr(p.datos.get("cafeterias", ())),
+    clave = (repr(p.datos.get("cafeterias", ())), repr(p.datos.get("tipos_negocio_mas", ())),
              tuple((r.get("id"), r.get("lugar"), r.get("negocio")) for r in p.datos.get("comercios_historicos", ()) if isinstance(r, dict)),
-             tuple((id(l), l.tipo, l.nombre, repr(l.get("carta")), l.get("sin_cafeteria"), l.get("edificio_id")) for l in p.lugares.values()))
+             tuple((id(l), l.tipo, l.nombre, repr(l.get("carta")), l.get("sin_cafeteria"), l.get("edificio_id"), l.get("especial")) for l in p.lugares.values()))
     previo = getattr(p, "_cafeterias_catalogo", None)
     if previo is not None and previo[0] == clave:
         return previo[1]

@@ -40,7 +40,7 @@ class ServiciosMayores(Subsistema):
 
     def _registros(self):
         return {c["id"]: (q, c, r) for q, c, r in C._registros(self.p)
-                if c.get("id") and not c.get("muerto") and not c.get("desaparecido")}
+                if c.get("id")}
 
     def _posicion(self, q, r=None):
         if (q is None and r is None) or q is self.j:
@@ -210,7 +210,13 @@ class ServiciosMayores(Subsistema):
             return
         registros = self._registros()
         for t in list(self.pendientes):
-            if t.get("estado") != "en_camino" or t.get("cuerpo") not in registros:
+            if t.get("estado") != "en_camino":
+                self.pendientes.remove(t)
+                continue
+            entrada = registros.get(t.get("cuerpo"))
+            if entrada is None:
+                continue
+            if entrada[1].get("muerto") or entrada[1].get("desaparecido"):
                 self.pendientes.remove(t)
                 continue
             distancia = max(0., numero(minutos)) * max(1., self.ajuste("reparto_metros_minuto", 150))
