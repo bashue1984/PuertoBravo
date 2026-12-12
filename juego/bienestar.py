@@ -200,7 +200,7 @@ class Bienestar(Subsistema):
                 continue
             _, d = self._persona(q)
             self._entregar_npc(q, d)
-            if (d.get("paro") or not self.elegible_paro(q) or q.hostil or N._ocupado(p, q)
+            if (d.get("paro") or not self.elegible_paro(q) or q.hostil or not N.disponible_para_servicio(p, q)
                     or p.sis.salud_social.afecciones(q)):
                 continue
             bolsillo = trucos_robo._bolsillo(p, q)

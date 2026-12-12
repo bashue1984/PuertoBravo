@@ -77,9 +77,13 @@ def test_ciclo_opciones_normales_y_trucos_apagados_no_crean_vida_ni_plaga(robot,
     for ident in ("inmortal", "inmunidad_enfermedades", "envejecimiento_instantaneo"):
         assert not p.truco(ident) and not p.truco_guardado(ident)
     p.cfg["permitir_trucos"] = False
+    cuerpo = C.cuerpo(p)
+    edad = cuerpo["edad_dias"]
     p.truco_hacer("plaga_instantanea")
     p.pasar_horas(48)
-    assert not p.j.ciclo_vida and not C.activo(p)
+    # Otros servicios conservan una identidad canónica aun sin simular edades.
+    assert not C.activo(p) and C.estado(p)["tiempo_edad"] == C.estado(p)["tiempo_salud"] == 0
+    assert cuerpo["edad_dias"] == edad and not cuerpo["enfermedad"] and not cuerpo.get("agonia")
     assert "envejecimiento_instantaneo" not in p.tru()["activos"]
 
 
@@ -111,6 +115,7 @@ def test_reloj_congelado_y_marmota_no_envejecen_calendario_y_rapido_sigue_solo_m
     _poner(p, "envejecimiento_instantaneo", "inmortal", "velocidad_mundo")
     p.tru()["velocidad"] = 0
     e, c = C.estado(p), C.cuerpo(p, q)
+    p.sis.salud_social.estado(q)
     antes = copy.deepcopy((e, c, p.dia, p.reloj, q.salud))
     robot.frames(40, dt=.05)
     assert (e, c, p.dia, p.reloj, q.salud) == antes
@@ -780,6 +785,7 @@ def test_cero_por_ciento_pausa_fotogramas_pero_espera_elegida_avanza_reloj_y_vid
     _poner(p, "envejecimiento_instantaneo", "inmortal", "velocidad_mundo")
     p.tru()["velocidad"] = 0
     c, j = C.cuerpo(p, q), C.cuerpo(p)
+    p.sis.salud_social.estado(q)
     antes = copy.deepcopy((c, j, p.reloj, q.salud))
     robot.frames(40, dt=.05)
     assert (c, j, p.reloj, q.salud) == antes

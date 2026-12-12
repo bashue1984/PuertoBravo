@@ -9,6 +9,7 @@ import copy
 import math
 import uuid
 
+from . import comercio_catalogo
 from . import estres_personas as EP
 from .entidades import Persona
 from .i18n import tr
@@ -202,6 +203,11 @@ def _libre(p, q):
     return True
 
 
+def disponible_para_servicio(p, q):
+    """Otro servicio no toma el control de una misión, combate o cuidado en curso."""
+    return humano(q) and _libre(p, q) and not getattr(q, "necesidades_npc", {}).get("fase")
+
+
 def interrumpir(p, q):
     """El combate interrumpe el cuidado, sin devolver el dinero ya pagado."""
     q.necesidades_npc = {}
@@ -281,16 +287,17 @@ def _planear(p, q):
     bolsillo = trucos_robo._bolsillo(p, q)
     dinero = max(0, int(_num(bolsillo.get("dinero"))))
     candidatos = []
-    for l in p.mundo.lugares.values():
-        if not _abierto(p, l):
-            continue
-        for oferta in _ofertas(p, l, necesidad):
-            if oferta.get("socorro") and (dinero > 0 or getattr(q, "necesidades_ayuda_dia", None) == p.dia):
+    with comercio_catalogo.consulta(p):
+        for l in p.mundo.lugares.values():
+            if not _abierto(p, l):
                 continue
-            if oferta["precio"] <= dinero:
-                # Duchas completas preferidas a repetir indefinidamente un lavabo.
-                parcial = 150 if necesidad == "suciedad" and oferta.get("limpia", 0) < 100 else 0
-                candidatos.append((q.dist(l.x, l.y) + parcial, oferta["precio"], l.id, l, oferta))
+            for oferta in _ofertas(p, l, necesidad):
+                if oferta.get("socorro") and (dinero > 0 or getattr(q, "necesidades_ayuda_dia", None) == p.dia):
+                    continue
+                if oferta["precio"] <= dinero:
+                    # Duchas completas preferidas a repetir indefinidamente un lavabo.
+                    parcial = 150 if necesidad == "suciedad" and oferta.get("limpia", 0) < 100 else 0
+                    candidatos.append((q.dist(l.x, l.y) + parcial, oferta["precio"], l.id, l, oferta))
     if not candidatos:
         q.necesidades_npc = {"espera": 15.0}
         return False

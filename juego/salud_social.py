@@ -260,7 +260,7 @@ class SaludSocial(Subsistema):
         if not self.activo() or not p.cfg["vida_realista"] or minutos <= 0:
             return
         for q in N.actores(p):
-            if q.muerto or q.hostil or N._ocupado(p, q):
+            if q.muerto or q.hostil or not N.disponible_para_servicio(p, q):
                 continue
             a = self.afecciones(q)
             if not a or all(numero(x.get("medicada"), -1) >= p.dia for x in a.values()):

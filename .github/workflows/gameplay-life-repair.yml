@@ -1,4 +1,4 @@
-name: Diagnóstico nativo de los fallos de jugabilidad
+name: Reparación nativa de continuidad y cuidados
 on:
   push:
     branches: [work/gameplay-life-repair-20261212]
@@ -28,5 +28,31 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Arquitectura primero
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
-      - name: Casos fallidos, con trazas y tiempos
-        run: python herramientas/probar_rapido.py pruebas/test_ciclo_vida.py pruebas/test_171_cocina.py pruebas/test_171_vuelo.py pruebas/test_183_new_calder.py pruebas/test_184_epocas.py pruebas/test_carretera_lugares.py pruebas/test_comercio_carretera.py pruebas/test_familia_contactos_hogares.py pruebas/test_higiene_consumo.py pruebas/test_infancia_diario.py pruebas/test_necesidades_npc.py pruebas/test_reservas_fisicas.py pruebas/test_sucesion_estres.py -n 4 -k "not test_calendario_real_365_dias_edad_ajustable_y_apagado_sin_recuperacion_retroactiva" -- --durations=30 -m "not unit or slow"
+      - name: Continuidad y cuidados, con tiempos completos
+        run: python herramientas/probar_rapido.py pruebas/test_ciclo_vida.py pruebas/test_higiene_consumo.py pruebas/test_necesidades_npc.py pruebas/test_reservas_fisicas.py pruebas/test_sucesion_estres.py pruebas/test_bienestar_salud.py pruebas/test_servicios_salud_prioridades.py pruebas/test_186_continuacion_salud.py pruebas/test_herencia_identidad.py -n 4 -k "not test_calendario_real_365_dias_edad_ajustable_y_apagado_sin_recuperacion_retroactiva" -- --durations=30
+      - name: Detectar desvío y renovación rota
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          targets = [("juego/necesidades_npc.py",
+                      'return humano(q) and _libre(p, q) and not getattr(q, "necesidades_npc", {}).get("fase")',
+                      'return humano(q)',
+                      "pruebas/test_servicios_salud_prioridades.py"),
+                     ("juego/continuacion_vida.py",
+                      "return p.sis.espiritu.renacer_hospital()",
+                      "return False",
+                      "pruebas/test_sucesion_estres.py::test_morir_sin_heredero_conserva_identidad_y_mundo_con_cuerpo_sano_de_dieciocho")]
+          for nombre, sano, roto, prueba in targets:
+              path = Path(nombre)
+              original = path.read_bytes()
+              text = original.decode("utf-8")
+              assert text.count(sano) == 1, nombre
+              try:
+                  path.write_text(text.replace(sano, roto), encoding="utf-8")
+                  resultado = subprocess.run([sys.executable, "-m", "pytest", prueba, "-q"])
+                  assert resultado.returncode == 1, (nombre, resultado.returncode)
+              finally:
+                  path.write_bytes(original)
+          subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_servicios_salud_prioridades.py", "pruebas/test_sucesion_estres.py", "-q"], check=True)
