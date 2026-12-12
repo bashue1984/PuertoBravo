@@ -1,0 +1,127 @@
+{
+  "patrimonio_lugares": [
+    {
+      "id": "pat_vauxhall",
+      "lugar": "pat_vauxhall",
+      "historia": "Los jardines originales de Vauxhall cerraron en 1859. Esta recreación combina paseos, gastronomía y espectáculos de su tradición. Las tarifas son del juego actual."
+    },
+    {
+      "id": "pat_automat",
+      "lugar": "pat_automat",
+      "historia": "Horn & Hardart abrió el primer Automat estadounidense en Filadelfia en 1902; el último cerró en 1991. Aquí eliges y pagas una ración antes de abrir su compartimento."
+    },
+    {
+      "id": "pat_dreamland",
+      "lugar": "pat_dreamland",
+      "historia": "Dreamland abrió en Coney Island en 1904 y fue destruido por un incendio en 1911. Las atracciones de esta recreación son composiciones del juego, no reproducciones exactas."
+    },
+    {
+      "id": "pat_fornos",
+      "lugar": "pat_fornos",
+      "historia": "El Café de Fornos de Madrid abrió en 1870 y cerró en 1909. Fue un lugar de encuentro de artistas, escritores y políticos. Esta carta es del juego; no se presenta como un menú de época."
+    },
+    {
+      "id": "pat_montjuic",
+      "lugar": "pat_montjuic",
+      "historia": "El parque de atracciones de Montjuïc funcionó entre 1966 y 1998. Este recinto recreado mezcla miradores y ocio familiar sin afirmar un plano o año exactos."
+    }
+  ],
+  "patrimonio_actividades": [
+    {
+      "id": "vauxhall_paseo",
+      "lugar": "pat_vauxhall",
+      "nombre": "Pasear por los jardines",
+      "ayuda": "De 0:00 a 24:00. Dura 15 minutos y cuesta 0 euros. Puedes repetir la visita; esta actividad mejora el ánimo solo una vez al día. Una interrupción no cobra ni entrega el premio.",
+      "texto": "Recorres senderos tranquilos y vuelves a la entrada del jardín.",
+      "precio": 0,
+      "minutos": 15,
+      "animo": 3,
+      "hora_inicio": 0,
+      "hora_fin": 24
+    },
+    {
+      "id": "vauxhall_funcion",
+      "lugar": "pat_vauxhall",
+      "nombre": "Asistir al espectáculo de la tarde",
+      "ayuda": "De 18:00 a 23:00. Dura 20 minutos y cuesta 4 euros. Puedes repetir la visita; esta actividad mejora el ánimo solo una vez al día. Una interrupción no cobra ni entrega el premio.",
+      "texto": "El presentador anuncia cada número. Escuchas las actuaciones y los aplausos del público.",
+      "precio": 4,
+      "minutos": 20,
+      "animo": 5,
+      "hora_inicio": 18,
+      "hora_fin": 23
+    },
+    {
+      "id": "vauxhall_globo",
+      "lugar": "pat_vauxhall",
+      "nombre": "Observar la demostración de un globo",
+      "ayuda": "De 14:00 a 17:00. Dura 10 minutos y cuesta 0 euros. Puedes repetir la visita; esta actividad mejora el ánimo solo una vez al día. Una interrupción no cobra ni entrega el premio.",
+      "texto": "Desde tierra, el guía describe los preparativos y la lenta elevación del globo.",
+      "precio": 0,
+      "minutos": 10,
+      "animo": 2,
+      "hora_inicio": 14,
+      "hora_fin": 17
+    },
+    {
+      "id": "dreamland_atraccion",
+      "lugar": "pat_dreamland",
+      "nombre": "Subir a la atracción familiar",
+      "ayuda": "De 9:00 a 23:00. Dura 12 minutos y cuesta 6 euros. Puedes repetir la visita; esta actividad mejora el ánimo solo una vez al día. Una interrupción no cobra ni entrega el premio.",
+      "texto": "El personal comprueba la sujeción. El recorrido sube, gira y vuelve suavemente al punto de salida.",
+      "precio": 6,
+      "minutos": 12,
+      "animo": 6,
+      "hora_inicio": 9,
+      "hora_fin": 23
+    },
+    {
+      "id": "dreamland_visita",
+      "lugar": "pat_dreamland",
+      "nombre": "Recorrer la historia de Dreamland",
+      "ayuda": "De 9:00 a 23:00. Dura 15 minutos y cuesta 0 euros. Puedes repetir la visita; esta actividad mejora el ánimo solo una vez al día. Una interrupción no cobra ni entrega el premio.",
+      "texto": "El guía cuenta la historia del parque y señala qué partes son recreaciones del juego.",
+      "precio": 0,
+      "minutos": 15,
+      "animo": 3,
+      "hora_inicio": 9,
+      "hora_fin": 23
+    },
+    {
+      "id": "fornos_tertulia",
+      "lugar": "pat_fornos",
+      "nombre": "Participar en la tertulia del café",
+      "ayuda": "De 9:00 a 23:00. Dura 20 minutos y cuesta 3 euros. Puedes repetir la visita; esta actividad mejora el ánimo solo una vez al día. Una interrupción no cobra ni entrega el premio.",
+      "texto": "Compartes impresiones sobre lecturas y vida cotidiana con quienes se sientan a la mesa.",
+      "precio": 3,
+      "minutos": 20,
+      "animo": 4,
+      "hora_inicio": 9,
+      "hora_fin": 23
+    },
+    {
+      "id": "montjuic_atraccion",
+      "lugar": "pat_montjuic",
+      "nombre": "Subir a la atracción panorámica",
+      "ayuda": "De 9:00 a 23:00. Dura 12 minutos y cuesta 5 euros. Puedes repetir la visita; esta actividad mejora el ánimo solo una vez al día. Una interrupción no cobra ni entrega el premio.",
+      "texto": "El guía describe la panorámica mientras el recorrido asciende y regresa a la estación.",
+      "precio": 5,
+      "minutos": 12,
+      "animo": 6,
+      "hora_inicio": 9,
+      "hora_fin": 23
+    },
+    {
+      "id": "montjuic_mirador",
+      "lugar": "pat_montjuic",
+      "nombre": "Descansar en el mirador",
+      "ayuda": "De 0:00 a 24:00. Dura 10 minutos y cuesta 0 euros. Puedes repetir la visita; esta actividad mejora el ánimo solo una vez al día. Una interrupción no cobra ni entrega el premio.",
+      "texto": "Descansas al aire libre mientras la guía describe las colinas y el puerto.",
+      "precio": 0,
+      "minutos": 10,
+      "animo": 3,
+      "hora_inicio": 0,
+      "hora_fin": 24
+    }
+  ]
+}

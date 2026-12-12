@@ -208,6 +208,111 @@
       "reposicion": 24,
       "estilo": "mesa",
       "minutos": 5
+    },
+    {
+      "id": "pat_vauxhall_comida",
+      "lugar": "pat_vauxhall",
+      "negocio": "pat_vauxhall",
+      "nombre": "Recreación de Vauxhall Pleasure Gardens: refrescos y comida",
+      "ayuda": "Consulta las raciones, sus precios y existencias. La comida usa los productos y efectos normales del juego.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "hist_scone",
+        "hist_te_caliente",
+        "agua_botella",
+        "hist_tarta"
+      ],
+      "existencias": 24,
+      "reposicion": 24,
+      "estilo": "mostrador",
+      "minutos": 0
+    },
+    {
+      "id": "pat_automat_comida",
+      "lugar": "pat_automat",
+      "negocio": "pat_automat",
+      "nombre": "Recreación del Automat de Horn & Hardart: refrescos y comida",
+      "ayuda": "Consulta las raciones, sus precios y existencias. La comida usa los productos y efectos normales del juego.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "sandwich",
+        "hist_tarta",
+        "cafe_lata",
+        "agua_botella"
+      ],
+      "existencias": 24,
+      "reposicion": 24,
+      "estilo": "automat",
+      "minutos": 0
+    },
+    {
+      "id": "pat_dreamland_comida",
+      "lugar": "pat_dreamland",
+      "negocio": "pat_dreamland",
+      "nombre": "Recreación de Dreamland, Coney Island: refrescos y comida",
+      "ayuda": "Consulta las raciones, sus precios y existencias. La comida usa los productos y efectos normales del juego.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "hist_scone",
+        "hist_te_caliente",
+        "agua_botella",
+        "hist_tarta"
+      ],
+      "existencias": 24,
+      "reposicion": 24,
+      "estilo": "mostrador",
+      "minutos": 0
+    },
+    {
+      "id": "pat_fornos_comida",
+      "lugar": "pat_fornos",
+      "negocio": "pat_fornos",
+      "nombre": "Recreación del Café de Fornos: refrescos y comida",
+      "ayuda": "Consulta las raciones, sus precios y existencias. La comida usa los productos y efectos normales del juego.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "hist_scone",
+        "hist_te_caliente",
+        "agua_botella",
+        "hist_tarta"
+      ],
+      "existencias": 24,
+      "reposicion": 24,
+      "estilo": "mesa",
+      "minutos": 5
+    },
+    {
+      "id": "pat_montjuic_comida",
+      "lugar": "pat_montjuic",
+      "negocio": "pat_montjuic",
+      "nombre": "Recreación del parque de Montjuïc: refrescos y comida",
+      "ayuda": "Consulta las raciones, sus precios y existencias. La comida usa los productos y efectos normales del juego.",
+      "modos": [
+        "comer",
+        "llevar"
+      ],
+      "productos": [
+        "hist_scone",
+        "hist_te_caliente",
+        "agua_botella",
+        "hist_tarta"
+      ],
+      "existencias": 24,
+      "reposicion": 24,
+      "estilo": "mostrador",
+      "minutos": 0
     }
   ]
 }

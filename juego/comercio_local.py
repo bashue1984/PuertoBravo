@@ -176,9 +176,9 @@ class ComercioLocal(Subsistema):
                 or not _entero(s.get("existencias")) or not _entero(s.get("reposicion"))):
             return None
         estilo, minutos = s.get("estilo", "mostrador"), s.get("minutos", 0)
-        if (estilo not in ("mostrador", "mesa") or not _entero(minutos)
+        if (estilo not in ("mostrador", "mesa", "automat") or not _entero(minutos)
                 or estilo == "mesa" and not 1 <= minutos <= 60
-                or estilo == "mostrador" and minutos != 0):
+                or estilo in ("mostrador", "automat") and minutos != 0):
             return None
         return s
 
@@ -224,7 +224,7 @@ class ComercioLocal(Subsistema):
                 continue
             n = stock.get(pid, 0)
             out.append(dict(id=pid, nombre=prod["nombre"], precio=precio, disponibles=n,
-                            maximo=min(n, 1) if modo == "comer" else n, info=info))
+                            maximo=min(n, 1) if modo == "comer" or s.get("estilo") == "automat" else n, info=info))
         return out
 
     def caja(self, l):
@@ -273,6 +273,8 @@ class ComercioLocal(Subsistema):
             return _resultado("precio_cambiado")
         if not self._servido(s, servicio):
             return _resultado("servicio")
+        if servicio.get("estilo") == "automat" and cantidad != 1:
+            return _resultado("pedido")
         if cantidad > o["disponibles"]:
             return _resultado("agotado")
         total = o["precio"] * cantidad
@@ -318,6 +320,9 @@ class ComercioLocal(Subsistema):
             return _resultado("contexto")
         # La caja, el inventario y el recibo ya están comprometidos si falla el sonido.
         self.p.son("caja")
+        if servicio.get("estilo") == "automat":
+            self.p.son("puerta", cat="interfaz")
+            r["texto"] = tr("Abres el compartimento de la ración pagada. ") + r["texto"]
         return copy.deepcopy(r)
 
     def oferta_negocio(self, l):

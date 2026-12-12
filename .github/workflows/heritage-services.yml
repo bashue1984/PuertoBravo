@@ -1,0 +1,55 @@
+name: Patrimonio y servicios comunitarios
+on:
+  push:
+    branches: [work/heritage-services-20261212]
+permissions:
+  contents: read
+jobs:
+  nativo:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - name: Dependencias
+        run: python -m pip install -r requirements-dev.txt
+      - name: Arquitectura primero
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Sintaxis
+        run: python -m ruff check --select E9,F63,F7,F82 juego/patrimonio.py juego/comercio_local.py juego/menus_comercio_local.py pruebas/test_patrimonio.py
+      - name: Patrimonio y comercio nativos
+        run: python herramientas/probar_rapido.py pruebas/test_patrimonio.py pruebas/test_comercio_local.py pruebas/test_menus_comercio_local.py pruebas/test_comercio_carretera.py pruebas/test_esquemas_de_datos.py -n 4
+      - name: Control negativo de cobro
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          path = Path("juego/patrimonio.py")
+          original = path.read_text(encoding="utf-8")
+          needle = 'if ficha["precio"] and not p.pagar(ficha["precio"]):'
+          assert original.count(needle) == 1
+          try:
+              path.write_text(original.replace(needle, "if False:"), encoding="utf-8")
+              result = subprocess.run([sys.executable, "herramientas/probar_rapido.py",
+                  "pruebas/test_patrimonio.py", "-n", "1", "--", "-k", "atraccion_cobra"], check=False)
+              if result.returncode != 1:
+                  raise SystemExit("El cobro roto no fue detectado: " + str(result.returncode))
+              print("Control negativo detectado: la actividad no cobra.")
+          finally:
+              path.write_text(original, encoding="utf-8")
+      - name: Contrato restaurado
+        run: python herramientas/probar_rapido.py pruebas/test_patrimonio.py -n 2
