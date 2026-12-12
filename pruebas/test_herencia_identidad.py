@@ -236,3 +236,45 @@ def test_pareja_guardada_en_otra_ciudad_no_reaparece_y_conserva_a_su_vecino(robo
     assert len(vecinos) == 1 and vecinos[0].salud == 83
     N.restaurar(q)
     assert sum(getattr(o, "necesidades_id", None) == vecino_id for o in q.personas) == 1
+
+
+@pytest.mark.parametrize("presente", [False, True])
+def test_heredero_familiar_conserva_animo_y_necesidades_propios(robot, presente):
+    from juego import familia_cuidados as F, herencia_personaje as H
+    from pruebas.test_herencia_personaje import preparar as iniciar, hijo, elegir
+    p = iniciar(robot)
+    f = hijo(p)
+    f["bienestar"] = 37
+    propios = dict(hambre=41., sed=42., sueno=43., suciedad=44.)
+    q = next(q for q, r in p._familia_actores.items() if r is f)
+    if presente:
+        f["fisico"].update({k: 2. for k in N.CAMPOS})
+        for k, v in propios.items():
+            setattr(q, k, v)
+    else:
+        p.personas.remove(q)
+        p._familia_actores.pop(q)
+        f["fisico"].update(propios)
+    cuerpo = f["cuerpo"]
+    cuerpo["enfermedad"] = {"id": "condicion-propia", "genetica": True}
+    p.j.animo = 155
+    for k in N.CAMPOS:
+        setattr(p.j, k, 90.)
+    p.j.dinero = 4321
+    p.j.salud = 0
+    assert H.muerte_natural(p)
+    elegir(robot, "Continuar como Elena")
+    assert robot.p is p and C.cuerpo(p) is cuerpo
+    assert p.j.animo == 37 and p.j.dinero == 4321
+    assert cuerpo["enfermedad"] == {"id": "condicion-propia", "genetica": True}
+    assert {k: getattr(p.j, k) for k in N.CAMPOS} == pytest.approx(propios, abs=.1)
+    assert not any(getattr(q, "ciclo_vida", {}).get("id") == cuerpo["id"] for q in p.personas)
+    assert not any(r is f for r in p._familia_actores.values())
+    F.guardar(p)
+    assert {k: f["fisico"][k] for k in N.CAMPOS} == propios
+    robot.saltar_dialogos()
+    guardado = copy.deepcopy(p.a_dict())
+    p.app.empezar_partida(guardado)
+    r = robot.p
+    assert C.cuerpo(r)["id"] == cuerpo["id"] and r.j.animo == 37
+    assert {k: getattr(r.j, k) for k in N.CAMPOS} == pytest.approx(propios, abs=.1)

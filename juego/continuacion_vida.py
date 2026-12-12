@@ -27,6 +27,8 @@ def _heredar_familia(p, ident):
         return False
     persona = C.estado(p)["familia"][ident]
     edad = C.edad(p, persona)
+    base = Jugador()
+    personales = HI.personales_familia(p, persona, base)
     perfil = vida.personaje_propio(persona["nombre"], persona.get("apellido", ""), persona.get("genero", "h"),
                                   {}, "ninguna", persona.get("voz", p.j.voz), "")
     anterior_nombre = " ".join((p.j.nombre, p.j.apellido)).strip()
@@ -42,11 +44,12 @@ def _heredar_familia(p, ident):
         "apellido": p.j.apellido, "genero": p.j.genero, "padres": [], "cuerpo": viejo})
     with HI.cambio(p):
         anterior = HI.cambiar(p, edad, persona)
-        base = Jugador()
         for k in p.PERSONAL:
             if hasattr(base, k):
                 setattr(p.j, k, copy.deepcopy(getattr(base, k)))
         p.aplicar_personaje(perfil)
+        for k, valor in personales.items():
+            setattr(p.j, k, valor)
         for k, valor in patrimonio.items():
             setattr(p.j, k, valor)
         pareja = p.j.relaciones.get(p.j.pareja)

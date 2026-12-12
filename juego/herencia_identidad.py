@@ -1,7 +1,7 @@
 """Frontera personal del testamento antiguo, sin alterar el mundo heredado."""
 import copy
 
-from . import ciclo_vida as C, progreso_protegido as PP
+from . import ciclo_vida as C, progreso_protegido as PP, necesidades_npc as N
 
 
 def pareja_disponible(p, ident):
@@ -22,6 +22,25 @@ def candidato(p, relevo):
 def cambio(p):
     # Ningún pico anterior se registra durante el escalado nativo de la herencia.
     return PP.carga(p.j)
+
+
+def personales_familia(p, persona, base):
+    """Materializa el ánimo y las necesidades propios, sin usar los del fallecido."""
+    fisico = persona.get("fisico")
+    fisico = fisico if isinstance(fisico, dict) else {}
+    ident = persona["cuerpo"]["id"]
+    actores = [q for q in N.actores(p) if getattr(q, "ciclo_vida", {}).get("id") == ident]
+    actor = actores[0] if len(actores) == 1 else None
+
+    def limitado(valor, defecto):
+        return min(100., max(0., float(valor if PP.numero(valor) else defecto)))
+
+    valores = {"animo": limitado(persona.get("bienestar"), base.animo)}
+    for k in N.CAMPOS:
+        valor = getattr(actor, k, fisico.get(k)) if actor is not None else fisico.get(k)
+        valores[k] = limitado(valor, getattr(base, k))
+    persona["fisico"] = dict(fisico, **{k: valores[k] for k in N.CAMPOS})
+    return valores
 
 
 def cambiar(p, edad, persona=None):
@@ -66,6 +85,9 @@ def retirar_contraparte(p, ident):
         if isinstance(pasajeros, list):
             retirados += [q for q in pasajeros if coincide(q)]
             pasajeros[:] = [q for q in pasajeros if not coincide(q)]
+    familia = getattr(p, "_familia_actores", {})
+    for q in retirados:
+        familia.pop(q, None)
     if p.objetivo in retirados:
         p.objetivo = None
 

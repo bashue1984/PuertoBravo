@@ -31,7 +31,7 @@ jobs:
       - name: Arquitectura primero
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
       - name: Importaciones limpias y cajas nativas
-        run: python herramientas/probar_rapido.py pruebas/test_importaciones_areas.py pruebas/test_areas_servicio.py pruebas/test_doble_recompensa.py pruebas/test_progreso_protegido.py
+        run: python herramientas/probar_rapido.py pruebas/test_importaciones_areas.py pruebas/test_areas_servicio.py pruebas/test_doble_recompensa.py pruebas/test_progreso_protegido.py pruebas/test_186_continuacion_salud.py pruebas/test_herencia_identidad.py
       - name: Control roto del ciclo y restauración
         shell: python
         run: |
@@ -58,3 +58,24 @@ jobs:
               ruta.write_text(original, encoding="utf-8")
               recompensa.write_text(recompensa_original, encoding="utf-8")
           subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_importaciones_areas.py", "-q"], check=True)
+      - name: Control roto del ánimo personal y restauración
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          ruta = Path("juego/herencia_identidad.py")
+          original = ruta.read_text(encoding="utf-8")
+          sano = 'valores = {"animo": limitado(persona.get("bienestar"), base.animo)}'
+          assert original.count(sano) == 1
+          try:
+              ruta.write_text(original.replace(sano, 'valores = {"animo": p.j.animo}'), encoding="utf-8")
+              resultado = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_herencia_identidad.py",
+                                         "-q", "-k", "heredero_familiar_conserva_animo"], capture_output=True, text=True)
+              print(resultado.stdout)
+              print(resultado.stderr)
+              assert resultado.returncode == 1 and "155" in resultado.stdout + resultado.stderr
+          finally:
+              ruta.write_text(original, encoding="utf-8")
+          subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_herencia_identidad.py",
+                          "-q", "-k", "heredero_familiar_conserva_animo"], check=True)
