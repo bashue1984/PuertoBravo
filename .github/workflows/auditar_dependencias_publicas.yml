@@ -1,0 +1,76 @@
+name: Audit public release dependencies
+on:
+  push:
+    branches: ['work/release-dependency-audit-20261212']
+permissions:
+  contents: read
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify public manifests and list their dependencies
+        shell: python
+        run: |
+          import hashlib
+          import json
+          import urllib.parse
+          import urllib.request
+
+          repo = "bashue1984/PuertoBravo"
+          base = "https://github.com/" + repo + "/releases/download/cheats-stable/"
+          hosts = {"api.github.com", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
+
+          def read_json(url, limit):
+              request = urllib.request.Request(url, headers={
+                  "User-Agent": "PuertoBravo-public-release-dependency-audit",
+                  "Accept": "application/json",
+              })
+              with urllib.request.urlopen(request, timeout=45) as response:
+                  final = urllib.parse.urlsplit(response.url)
+                  if final.scheme != "https" or final.hostname not in hosts:
+                      raise ValueError("Unexpected public download destination")
+                  raw = response.read(limit + 1)
+              if len(raw) > limit:
+                  raise ValueError("Public JSON exceeded the audit limit")
+              return raw, json.loads(raw)
+
+          _, release = read_json("https://api.github.com/repos/" + repo + "/releases/tags/cheats-stable", 1024 * 1024)
+          assert release["tag_name"] == "cheats-stable" and release["draft"] is False
+          assets = {item["name"]: item for item in release["assets"]}
+          print(json.dumps({"release_id": release["id"], "tag": release["tag_name"]}, sort_keys=True))
+
+          def dependencies(value, path=""):
+              result = []
+              if isinstance(value, dict):
+                  for key, item in value.items():
+                      result.extend(dependencies(item, path + "/" + key))
+              elif isinstance(value, list):
+                  for index, item in enumerate(value):
+                      result.extend(dependencies(item, path + "/" + str(index)))
+              elif isinstance(value, str) and value.startswith(("https://", "http://")):
+                  row = {"field": path, "url": value}
+                  parsed = urllib.parse.urlsplit(value)
+                  prefix = "/" + repo + "/releases/download/"
+                  if parsed.hostname == "github.com" and parsed.path.startswith(prefix):
+                      parts = parsed.path[len(prefix):].split("/", 1)
+                      if len(parts) == 2:
+                          row.update(tag=urllib.parse.unquote(parts[0]), asset=urllib.parse.unquote(parts[1]))
+                  result.append(row)
+              return result
+
+          for name in ("version.json", "componentes.json", "comunidad.json"):
+              item = assets[name]
+              assert item["browser_download_url"] == base + name
+              assert item["state"] == "uploaded" and item["size"] <= 64 * 1024
+              raw, data = read_json(item["browser_download_url"], 64 * 1024)
+              digest = hashlib.sha256(raw).hexdigest()
+              assert len(raw) == item["size"], name + " size changed"
+              assert item["digest"] == "sha256:" + digest, name + " hash changed"
+              report = {"manifest": name, "asset_id": item["id"], "bytes": len(raw), "sha256": digest,
+                        "version": data.get("version"), "dependencies": dependencies(data)}
+              if isinstance(data.get("componentes"), list):
+                  report["components"] = [{key: row[key] for key in ("id", "tipo", "version", "archivo", "requiere")
+                                            if key in row} for row in data["componentes"]]
+              print(json.dumps(report, ensure_ascii=False, sort_keys=True))
+          print("Verified three public JSON manifests in memory; no payload archives or credentials were read.")
