@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from juego import i18n, mundo
+from herramientas.i18n import fugas
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,7 +33,7 @@ def main():
                     and isinstance(node.args[0].value, str)):
                 es = node.args[0].value
                 total += 1
-                if len(es.split()) > 4 and i18n.tr(es) == es:
+                if len(es.split()) > 4 and i18n.tr(es) == es and fugas.fugas(es):
                     faltan.append({"archivo": path.name, "linea": node.lineno, "texto": es})
     print(json.dumps({"idioma": i18n.actual(), "comprobados": total, "faltan": faltan},
                      ensure_ascii=False, indent=2))

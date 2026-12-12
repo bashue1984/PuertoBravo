@@ -194,6 +194,31 @@ def _mezclar(base, local, nuevo):
     return local, True
 
 
+def _es_catalogo(rel):
+    return re.fullmatch(r"data/idiomas/[a-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})?/textos\.json", rel) is not None
+
+
+def _fusionar_catalogo(rel, previo, nuevo, ruta):
+    """Conserva frases que sigue usando esta edicion aunque el autor las retire."""
+    if not _es_catalogo(rel) or not isinstance(nuevo.get("json"), dict):
+        return None
+    if os.path.getsize(ruta) > _limite_json(rel):
+        return None
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            local = json.load(f)
+    except (ValueError, UnicodeError):
+        return None
+    entrante = copy.deepcopy(nuevo["json"])
+    if not (isinstance(local, dict) and isinstance(local.get("textos"), dict)
+            and isinstance(entrante.get("textos"), dict)):
+        return None
+    for texto, traduccion in local["textos"].items():
+        entrante["textos"].setdefault(texto, traduccion)
+    base = previo.get("json", {})
+    return _mezclar(base if isinstance(base, dict) else {}, local, entrante)
+
+
 def _ruta_fs(ruta):
     """Ruta absoluta normalizada para E/S, sin resolver ni ocultar enlaces."""
     ruta = os.fspath(ruta)
@@ -326,7 +351,13 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None, *, _po
                     else:
                         actual = A.sha256_de(r)
                         if actual != nueva["sha256"]:
-                            if nueva.get("privado"):
+                            catalogo = _fusionar_catalogo(rel, previo, nueva, r) if origen == "autor" and not reparar else None
+                            if catalogo is not None:
+                                fusion, choque = catalogo
+                                _poner(r, (json.dumps(fusion, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
+                                if choque:
+                                    conflicto(rel, propuesta)
+                            elif nueva.get("privado"):
                                 conflicto(rel, propuesta)
                             elif politica == "reemplazar" and previo.get("sha256"):
                                 respaldar(rel, r)
@@ -359,7 +390,9 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None, *, _po
                 r, previo = destino(rel), base.get(rel, {})
                 E.sin_enlaces(r)
                 if os.path.isfile(r):
-                    if politica and isinstance(previo, dict) and previo.get("privado"):
+                    if origen == "autor" and _es_catalogo(rel):
+                        conflicto(rel)
+                    elif politica and isinstance(previo, dict) and previo.get("privado"):
                         conflicto(rel)
                     elif isinstance(previo, dict) and previo.get("sha256") and politica == "reemplazar":
                         respaldar(rel, r)
