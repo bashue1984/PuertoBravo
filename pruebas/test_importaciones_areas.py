@@ -28,3 +28,9 @@ def test_las_consultas_reexportadas_son_las_mismas():
     assert comercio_catalogo.areas_catalogo is areas_catalogo
     for nombre in ("filas", "area", "negocio", "es_oficio"):
         assert getattr(areas_servicio, nombre) is getattr(areas_catalogo, nombre)
+
+
+def test_habilidades_compartidas_no_importan_acciones():
+    from juego import doble_recompensa, extras2, habilidades_catalogo
+    assert doble_recompensa.HABILIDADES is habilidades_catalogo.HABILIDADES
+    assert extras2.HABILIDADES is habilidades_catalogo.HABILIDADES

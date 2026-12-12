@@ -31,7 +31,7 @@ jobs:
       - name: Arquitectura primero
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
       - name: Importaciones limpias y cajas nativas
-        run: python herramientas/probar_rapido.py pruebas/test_importaciones_areas.py pruebas/test_areas_servicio.py
+        run: python herramientas/probar_rapido.py pruebas/test_importaciones_areas.py pruebas/test_areas_servicio.py pruebas/test_doble_recompensa.py pruebas/test_progreso_protegido.py
       - name: Control roto del ciclo y restauración
         shell: python
         run: |

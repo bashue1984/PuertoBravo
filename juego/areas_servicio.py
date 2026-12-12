@@ -3,7 +3,7 @@ import copy
 import math
 
 from . import ciclo_vida as C, espiritu_estado as E, navegacion_interiores as N, pensiones, cruces
-from .areas_catalogo import filas, area, negocio, es_oficio  # reexportación para los mostradores
+from .areas_catalogo import filas as filas, area as area, negocio as negocio, es_oficio as es_oficio
 from .formato import euros
 from .i18n import tr
 from .menus import Menu, Opcion

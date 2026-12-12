@@ -1,5 +1,6 @@
 """Segunda ampliación: habilidades, logros, eventos callejeros, encargos repetibles y noticias."""
 from .i18n import tr
+from .habilidades_catalogo import HABILIDADES as HABILIDADES
 from . import presente_pausa
 import math
 import random
@@ -8,13 +9,6 @@ from . import gente as G, vuelo
 from . import mundo as M
 from . import noqueo
 from .entidades import Objeto, Persona
-
-HABILIDADES = {
-    "conduccion": (tr("Conducción"), tr("Cada nivel sube un uno por ciento la velocidad máxima y reduce los daños de tu vehículo.")),
-    "punteria": (tr("Puntería"), tr("Cada nivel sube tu probabilidad de acertar.")),
-    "resistencia": (tr("Resistencia"), tr("Cada nivel te hace correr más y recibir menos daño.")),
-    "pesca": (tr("Pesca"), tr("Cada nivel hace que piquen antes y que tus capturas valgan más.")),
-}
 
 def _decision_posible(p, m):
     """¿Puede valer todavía esta misión con lo que has decidido? Lo que aún no has decidido, puede."""
