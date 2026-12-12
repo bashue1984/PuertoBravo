@@ -86,7 +86,7 @@ def test_reencarnacion_conserva_mundo_y_duplica_experiencia_sin_multiplicadores(
     p.j.salud_max = p.j.salud = 125
     p.j.infancia.datos["registro_escolar"] = [{"curso": 5, "nota": 9}]
     p.j.objetos["linterna"] = 3
-    p.completadas.add("prueba_alma")
+    p.completadas.append("prueba_alma")
     familiares = C.estado(p)["familia"]
     familiares["test"] = {"nombre": "Familiar", "cuerpo": C.nuevo_cuerpo(p, 40)}
     mundo = (p.dia, p.reloj, p.mundo.id, p.pos(), copy.deepcopy(familiares))
@@ -188,3 +188,14 @@ def test_inmortalidad_precede_entrada_por_edad_no_voluntaria(robot):
     assert not E.envejecimiento(p)
     assert not p.sis.espiritu.entrar(motivo="muerte")
     assert p.sis.espiritu.entrar(truco=True)
+
+
+def test_accion_nativa_marca_uso_solo_despues_del_exito(robot):
+    p = partida(robot)
+    assert not p.trucos_marcada()
+    p.truco_hacer("volver_espiritu")
+    assert E.en_espiritu(p) and p.trucos_marcada()
+    assert p.sis.espiritu.reencarnar()
+    p.cfg["permitir_trucos"] = False
+    p.truco_hacer("volver_espiritu")
+    assert not E.en_espiritu(p)

@@ -85,6 +85,7 @@ class Espiritu(Subsistema):
         a["formas"][a["cuerpo"]]["modo"] = "espiritu"
         c = C.cuerpo(p)
         c["muerto"] = False
+        C.estado(p).pop("muerte_pendiente", None)
         for clave in ("agonia", "desaparecido", "muerte_pendiente"):
             c.pop(clave, None)
         p.j.salud = max(1.0, p.j.salud)
@@ -125,6 +126,7 @@ class Espiritu(Subsistema):
         puntos = R.capturar(p)
         nuevo = C.nuevo_cuerpo(p, edad_nueva())
         C.estado(p)["jugador"] = nuevo
+        C.estado(p).pop("muerte_pendiente", None)
         a["cuerpo"] = nuevo["id"]
         forma = copy.deepcopy(forma_anterior)
         forma["modo"] = "cuerpo"

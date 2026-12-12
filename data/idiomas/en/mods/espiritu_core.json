@@ -9,5 +9,19 @@
   "Reencarnaciones hasta los valores ilimitados": "Reincarnations until unlimited values",
   "Entrada en espíritu": "Entering spirit",
   "Revelación de las vidas paralelas": "Revelation of parallel lives",
-  "Reencarnación; hueco: {edad}": "Reincarnation; placeholder: {edad}"
+  "Reencarnación; hueco: {edad}": "Reincarnation; placeholder: {edad}",
+  "Acciones del espíritu": "Spirit actions",
+  "Segundos entre efectos": "Seconds between effects",
+  "Radio de presencia": "Presence radius",
+  "Personas por intervalo": "People per interval",
+  "Velocidad de viaje": "Travel speed",
+  "Velocidad de viaje rápido": "Fast travel speed",
+  "Distancia por pulsación": "Distance per key press",
+  "Grados de giro": "Degrees per turn",
+  "Segundos hasta el terror fatal": "Seconds until fatal terror",
+  "Duración del miedo": "Fear duration",
+  "Alivio del estrés": "Stress relief",
+  "Segundos entre ayudas": "Seconds between encouragements",
+  "Profesiones que reciben ánimo": "Professions that receive encouragement",
+  "Lugares donde se presta ayuda": "Places where help is provided"
 }
