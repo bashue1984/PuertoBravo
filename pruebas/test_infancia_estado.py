@@ -216,25 +216,6 @@ def test_historia_adulta_empieza_una_vez_con_habilidades_y_posesiones(monkeypatc
     assert not PP.finalizar(s) and not s.terminar()
     assert p.dia == 1096
 
-def test_historia_adulta_empieza_una_vez_con_habilidades_y_posesiones(monkeypatch, inmortal, edad):
-    p, s, _, npc, llamadas = _base(monkeypatch, inmortal=inmortal)
-    s.iniciar()
-    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
-    s.datos["fase"] = "transicion"
-    p.j.hab["punteria"] = 120
-    cosas = copy.deepcopy(p.j.objetos)
-    p.app.pila.append(object())
-    assert s.terminar()
-    assert s.edad == edad and p.dia == 1 + 1095
-    assert s.datos["fase"] == "adulta"
-    assert llamadas["intro"] == llamadas["familia_terminar"] == 1
-    assert p.app.pila == [p] and (p.j.x, p.j.y) == (55., 90.)
-    assert p.j.hab["punteria"] == 120 and p.j.objetos == cosas
-    assert npc["edad_dias"] == 33 * C.ANIO
-    assert not s.terminar() and llamadas["intro"] == 1
-    assert p.dia == 1096
-
-
 def test_transicion_espera_a_que_el_calendario_deje_de_repetirse(monkeypatch):
     from juego import prision_prologo as PP
     from pruebas.test_prision_prologo import reloj_aislado
@@ -592,19 +573,6 @@ def test_la_condena_respeta_la_velocidad_de_edad_del_calendario(monkeypatch, vel
     assert npc["edad_dias"] / C.ANIO == pytest.approx(30 + 3 * velocidad)
     assert C.cuerpo(p)["marca"] == C.estado(p)["tiempo_edad"]
 
-def test_la_condena_respeta_la_velocidad_de_edad_del_calendario(monkeypatch, velocidad, edad_final):
-    p, s, _, npc, llamadas = _base(monkeypatch, velocidad=velocidad)
-    s.iniciar()
-    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
-    s.datos["fase"] = "transicion"
-    assert s.terminar()
-    assert p.dia == 1096 and p.reloj == 540
-    assert s.edad == pytest.approx(edad_final)
-    assert npc["edad_dias"] / C.ANIO == pytest.approx(30 + 3 * velocidad)
-    assert s.datos["fase"] == "adulta" and llamadas["intro"] == 1
-    assert C.cuerpo(p)["marca"] == C.estado(p)["tiempo_edad"]
-
-
 @pytest.mark.parametrize("inmortalidades,edades", [
     ((True, False, True), (18, 30, 30)), ((False, True, False), (30, 30, 42))])
 def test_cambiar_la_inmortalidad_durante_la_condena_no_recalcula_ni_rejuvenece(monkeypatch, inmortalidades, edades):
@@ -623,27 +591,6 @@ def test_cambiar_la_inmortalidad_durante_la_condena_no_recalcula_ni_rejuvenece(m
         pass
     assert p.dia == 1096 and npc["edad_dias"] == 66 * C.ANIO
     assert C.cuerpo(p)["marca"] == C.estado(p)["tiempo_edad"]
-
-def test_cambiar_la_inmortalidad_durante_la_condena_no_recalcula_ni_rejuvenece(
-        monkeypatch, inmortalidades, edades):
-    p, s, activos, npc, llamadas = _base(monkeypatch, velocidad=12)
-    s.iniciar()
-    C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
-    s.datos["fase"] = "transicion"
-    assert s.programar_condena()
-    for inmortal, edad in zip(inmortalidades, edades):
-        if inmortal:
-            activos.add("inmortal")
-        else:
-            activos.discard("inmortal")
-        for _ in range(365):
-            assert s.paso_avance()
-        assert s.edad == pytest.approx(edad)
-    assert p.dia == 1096 and s.datos["fase"] == "adulta"
-    assert npc["edad_dias"] == 66 * C.ANIO
-    assert llamadas["intro"] == 1
-    assert C.cuerpo(p)["marca"] == C.estado(p)["tiempo_edad"]
-
 
 def test_cambiar_la_velocidad_durante_la_condena_aplica_solo_al_tiempo_futuro(monkeypatch):
     from juego import prision_prologo as PP

@@ -50,7 +50,7 @@ def test_flechas_mueven_y_el_guardado_conserva_recinto_y_condena(robot):
     p, escena = entrar(robot)
     antes = escena.xy
     robot.tecla(pygame.K_UP)
-    robot.frames(5)
+    robot.frames(5, mantener=(pygame.K_UP,))
     assert escena.xy != antes
     assert all(38 <= v <= 62 for v in escena.xy)
     guardado = copy.deepcopy(p.a_dict())
@@ -67,6 +67,7 @@ def test_flechas_mueven_y_el_guardado_conserva_recinto_y_condena(robot):
 def test_puntos_fisicos_usan_comedor_nativo_y_q_j_hablan_con_presos_reales(robot, monkeypatch):
     p, escena = entrar(robot)
     p.reloj = 13 * 60
+    p.cfg["vida_realista"] = True
     p.j.hambre = p.j.sed = 80
     escena.xy = (40., 50.)
     monkeypatch.setattr(PP.MJ.random, "random", lambda: 1.)
