@@ -137,7 +137,7 @@ def test_mision_recoge_una_vez_y_las_cajas_abren_desde_vehiculo_lejano(robot):
     p.j.veh = v
     v.alt = 600
     TM._recoger(p)
-    assert p.mision["abriendo"] and not o.recogido
+    assert p.mision["abriendo"] and not getattr(o, "recogido", False)
     p._paso_abrir(p.mision, paso, 3)
     assert p.mision["recogido"] and p.mision["objeto"] is None and o.recogido
     assert o not in p.objetos and p.j.veh is v and v.alt == 600
