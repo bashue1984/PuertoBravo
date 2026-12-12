@@ -256,7 +256,9 @@ def test_datos_servicios_hacen_ida_y_vuelta_sin_claves_ocultas():
         "lyons_alimentacion", "lyons_wimpy", "lyons_comedor", "lyons_salon_te",
         "freiduria_historica", "confiteria_historica"]
     assert [s["id"] for s in servicios[6:]] == [
-        "vs_little_chef", "cb_happy_eater", "sl_welcome_break", "mf_venta_carretera"]
+        "vs_little_chef", "cb_happy_eater", "sl_welcome_break", "mf_venta_carretera",
+        "pat_vauxhall_comida", "pat_automat_comida", "pat_dreamland_comida",
+        "pat_fornos_comida", "pat_montjuic_comida"]
     assert len({s["id"] for s in servicios}) == len(servicios)
     for s in servicios:
         editable = modelo.desempaquetar("comercio_historico", s)

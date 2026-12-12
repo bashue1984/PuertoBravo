@@ -26,9 +26,9 @@ def menu_lugar(p, l):
 def _demora(servicio, modo):
     estilo = servicio.get("estilo", "mostrador")
     minutos = servicio.get("minutos", 0)
-    if estilo not in ("mostrador", "mesa") or not isinstance(minutos, int) or isinstance(minutos, bool):
+    if estilo not in ("mostrador", "mesa", "automat") or not isinstance(minutos, int) or isinstance(minutos, bool):
         return None
-    if estilo == "mostrador":
+    if estilo in ("mostrador", "automat"):
         return 0 if minutos == 0 else None
     if not 1 <= minutos <= 60:
         return None
@@ -79,7 +79,7 @@ class _MenuComercio(Menu):
     def refrescar(self, hablar=True):
         self.generacion += 1
         super().refrescar(False)
-        if not any(o.accion == self._volver for o in self.opciones):
+        if not any(getattr(o.accion, "__wrapped__", o.accion) == self._volver for o in self.opciones):
             self.opciones.append(Opcion(tr("Volver"), self._volver,
                                        ayuda=tr("Vuelve atrás. También sirve Escape.")))
             self._opciones_base = tuple(self.opciones)
@@ -286,6 +286,8 @@ class MenuPedido(MenuProductos):
         producto = self.p.producto(self.producto_id)
         titulo = (tr("Pedir {nombre}: {precio}; servicio de {minutos} minutos") if minutos
                   else tr("Pagar {precio} por {cantidad} de {nombre}"))
+        if servicio.get("estilo") == "automat":
+            titulo = tr("Pagar {precio} y abrir el compartimento de {nombre}")
         opciones.append(Opcion(titulo.format(
             precio=euros(precio * cantidad), cantidad=cantidad, nombre=oferta["nombre"], minutos=minutos),
             self.accion(comprar), ayuda=_ayuda_modo(self.modo, self.minutos()) + " " + self.p.producto_ayuda(producto)))

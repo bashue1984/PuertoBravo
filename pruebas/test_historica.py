@@ -359,10 +359,12 @@ def test_idioma_ingles_carga_las_voces_textuales_historicas(monkeypatch):
     monkeypatch.delenv("PUERTOBRAVO_IDIOMA", raising=False)
     try:
         assert i18n.cargar("en") == "en"
+        base = json.loads((raiz / "data" / "idiomas" / "en" / "textos.json").read_text(encoding="utf-8"))
+        principal = base.get("textos", base)
         for nombre in ("historica", "espiritu_core"):
             documento = json.loads((raiz / "data" / "idiomas" / "en" / "mods" / (nombre + ".json")).read_text(encoding="utf-8"))
             assert set(documento) == {"textos"}
             for origen, destino in documento["textos"].items():
-                assert i18n.tr(origen) == destino, origen
+                assert i18n.tr(origen) == principal.get(origen, destino), origen
     finally:
         i18n.cargar(anterior)

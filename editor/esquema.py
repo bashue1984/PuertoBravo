@@ -1837,3 +1837,6 @@ for _cp in ESQUEMAS["lugar"]["campos"]:
         _cp["grupo"] = tr("Posición")
     elif _cp["k"] not in ("id", "nombre", "tipo", "mapa", "desc"):
         _cp["grupo"] = tr("Más opciones")
+
+from . import esquema_patrimonio  # noqa: E402
+esquema_patrimonio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
