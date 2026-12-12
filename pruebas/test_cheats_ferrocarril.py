@@ -63,6 +63,9 @@ def test_cabina_real_conserva_servicio_guarda_vehiculo_y_pilota_hasta_aterrizar(
     v = p.j.veh
     assert v is not None and v.modelo["id"] == modelo and v.nombre == c.mod["nombre"]
     assert sum(q.modelo["id"] == modelo for q in p.vehiculos) == 1
+    robot.frames(5, mantener=(pygame.K_UP,))
+    assert v.fase == "tierra" and v.alt == 0
+    robot.tecla(pygame.K_d)
     for _ in range(600):
         robot.frames(1, mantener=(pygame.K_UP,))
         if v.fase == "vuelo":
