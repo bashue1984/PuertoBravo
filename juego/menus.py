@@ -28,12 +28,23 @@ def _espiritu_permitir(app, funcion, *args, **kw):
         app._espiritu_menus_permitidos = previo
 
 
-def _espiritu_proteger(app, funcion, lectura=False):
+def _espiritu_fisico(app, funcion, *args, **kw):
+    """Una acción física no propaga permisos informativos a sus descendientes."""
+    previo = getattr(app, "_espiritu_menus_permitidos", 0)
+    app._espiritu_menus_permitidos = 0
+    try:
+        return funcion(*args, **kw)
+    finally:
+        app._espiritu_menus_permitidos = previo
+
+
+def _espiritu_proteger(app, funcion, lectura=None):
     if funcion is None:
         return None
     if getattr(funcion, "_espiritu_app", None) is app:
-        return funcion
-    lectura = bool(lectura or getattr(app, "_espiritu_menus_permitidos", 0))
+        if lectura is not False or not getattr(funcion, "_espiritu_lectura", False):
+            return funcion
+    lectura = bool(getattr(app, "_espiritu_menus_permitidos", 0) if lectura is None else lectura)
     p = getattr(app, "partida", None)
     jugador = getattr(p, "j", None)
     comunidad = getattr(jugador, "comunidad", None)
@@ -51,8 +62,9 @@ def _espiritu_proteger(app, funcion, lectura=False):
             return _espiritu_denegar(app)
         if lectura:
             return _espiritu_permitir(app, funcion, *args, **kw)
-        return funcion(*args, **kw)
+        return _espiritu_fisico(app, funcion, *args, **kw)
     protegida._espiritu_app = app
+    protegida._espiritu_lectura = lectura
     return protegida
 
 
@@ -142,13 +154,13 @@ class Menu:
     margen_espacio = 0.0                   # segundos tras abrirse en que el Espacio no elige: el menú que sale en pleno tiroteo (1.8.4, foro)
     _abierto = 0.0
 
-    def __init__(self, app, titulo, opciones, al_cerrar=None, escapable=True, intro=None, espiritu=False):
+    def __init__(self, app, titulo, opciones, al_cerrar=None, escapable=True, intro=None, espiritu=None):
         self.app = app
         self._titulo = titulo
         self._fuente = opciones            # lista o función que devuelve la lista
         self.opciones = []
         self.i = 0
-        self.espiritu = bool(espiritu or getattr(app, "_espiritu_menus_permitidos", 0))
+        self.espiritu = bool(getattr(app, "_espiritu_menus_permitidos", 0) if espiritu is None else espiritu)
         self.al_cerrar = _espiritu_proteger(app, al_cerrar, self.espiritu)
         self.escapable = escapable
         self.intro = intro

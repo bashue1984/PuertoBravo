@@ -3,6 +3,7 @@ import copy
 import uuid
 
 from . import ciclo_vida as C, doble_recompensa as R, espiritu_estado as E, infancia_diario as D
+from . import progreso_protegido as PP
 from .ajustes import Ajustes
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
@@ -102,10 +103,11 @@ class Espiritu(Subsistema):
         a = estado(p)
         ident = a["cuerpo"]
         datos = p.j.infancia.datos
+        titular = datos.setdefault("expediente_persona", ident) if datos else ident
         a["vidas"][ident] = {"cuerpo": copy.deepcopy(C.cuerpo(p)),
             "nombre": p.j.nombre, "apellido": p.j.apellido, "dia": p.dia,
             "expediente": {"persona": ident, "filas": D.entradas(datos, ident),
-                "totales": {k: datos[k] for k in D.CONTADORES if k in datos}}}
+                "totales": {k: datos[k] for k in D.CONTADORES if k in datos and titular == ident}}}
         return a
 
     def expedientes(self):
@@ -119,11 +121,15 @@ class Espiritu(Subsistema):
         """Solo el alma del mundo activo puede reemplazar la copia de un protagonista inactivo."""
         return copy.deepcopy(self._archivar()) if E.local(self.p) else {}
 
-    def cambiar(self, anterior):
+    def cambiar(self, anterior, cuerpo_anterior=None):
         p = self.p
         if not E.local(p) or not isinstance(anterior, dict):
             return False
         p.j.comunidad.alma = copy.deepcopy(anterior)
+        if isinstance(cuerpo_anterior, dict):
+            vida = p.j.comunidad.alma.get("vidas", {}).get(cuerpo_anterior.get("id"))
+            if isinstance(vida, dict):
+                vida["cuerpo"] = copy.deepcopy(cuerpo_anterior)
         if anterior:
             estado(p)
         p.eventos.emitir("espiritu_cambia", antes="cuerpo", despues="espiritu" if en_espiritu(p) else "cuerpo",
@@ -140,6 +146,13 @@ class Espiritu(Subsistema):
         viejo = a["cuerpo"]
         forma_anterior = copy.deepcopy(a["formas"][viejo])
         puntos = R.capturar(p)
+        cuerpo_viejo = C.cuerpo(p)
+        cuerpo_viejo["muerto"] = True
+        for grupo in ("familia", "sociales", "personal_cuidados", "residentes"):
+            for familiar in C.estado(p).get(grupo, {}).values():
+                if isinstance(familiar, dict) and familiar.get("cuerpo", {}).get("id") == viejo:
+                    familiar.update(cuerpo=cuerpo_viejo, muerto=True, jugador=False)
+        a["vidas"][viejo]["cuerpo"] = copy.deepcopy(cuerpo_viejo)
         nuevo = C.nuevo_cuerpo(p, edad_nueva())
         C.estado(p)["jugador"] = nuevo
         C.estado(p).pop("muerte_pendiente", None)
@@ -148,6 +161,8 @@ class Espiritu(Subsistema):
         forma["modo"] = "cuerpo"
         a["formas"][nuevo["id"]] = forma
         p._herencia_iniciada = p._herencia_consumida = False
+        for nombre in PP.MAPAS:
+            setattr(p.j, nombre, copy.deepcopy(getattr(p.j, nombre)))
         p.mv().update(edad=edad_nueva(), edad_dia=p.dia)
         if premio:
             n = a.get("reencarnaciones", 0)
@@ -164,6 +179,12 @@ class Espiritu(Subsistema):
                         for clave, valor in valores.items():
                             valores[clave] = max(valor, 6000.0 if grupo == "hab" else 100.0)
         p.j.salud = max(1.0, p.j.salud_max)
+        p.j.lesion, p.j.efectos, p.j.its = {}, [], 0
+        p.aire = p.aliento = 100.0
+        p.al_agotado = p.al_avisado = False
+        if premio:
+            p.j.hambre = p.j.sed = p.j.sueno = p.j.suciedad = 0.0
+            p.j.adiccion, p.j.ultima_dosis = {}, {}
         p.sis.progreso_protegido.sincronizar()
         p.sis.doble_jugador.cambiar(doble)
         motivo = "reencarnar" if premio else "hospital"

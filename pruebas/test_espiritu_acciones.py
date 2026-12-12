@@ -7,6 +7,7 @@ import pytest
 from juego import ciclo_vida as C, espiritu_estado as E, espiritu_acciones as A
 from juego import espiritu_guardas as G, estres_personas as EP
 from juego import combate_interiores as CI, menus_juego as MJ
+from juego import menus_trucos as MT, trucos as T
 from juego.entidades import Objeto, Persona, Vehiculo
 from juego.menus import Menu, Opcion, Dialogo, EntradaTexto
 from pruebas.test_182_trucos import _partida, _poner, _enemigo
@@ -283,3 +284,93 @@ def test_mundo_y_npc_siguen_avanzando_mientras_el_espiritu_observa(robot):
     robot.frames(10)
     assert p.reloj > reloj and E.observador(p) and not civil.muerto
     assert p.t > 0
+
+
+def test_observador_no_ataca_pero_los_npc_conservan_su_combate(robot):
+    p = preparar(robot)
+    enemigo = _enemigo(p, p.j.x + 1, p.j.y)
+    p.objetivo = enemigo
+    p.atacar()
+    p.danar_persona(enemigo, 1000)
+    assert enemigo.salud == 60 and not enemigo.muerto
+    otro = Persona("enemigo", p.j.x + 2, p.j.y)
+    p.personas.append(otro)
+    p.herir_por_otro(enemigo, 1000, otro)
+    assert enemigo.muerto
+
+
+def test_tienda_y_proveedor_no_se_atracan_como_observador(robot):
+    p = preparar(robot)
+    local = next(l for l in p.mundo.lugares.values() if l.tipo == "tienda")
+    dinero, atracadas = p.j.dinero, copy.deepcopy(p.atracadas)
+    assert not p.atracar_local(local)
+    assert not p.asaltar_proveedor(local)
+    assert p.j.dinero == dinero and p.atracadas == atracadas
+
+
+def test_menu_fisico_explicito_no_hereda_permiso_de_opciones(robot):
+    p = preparar(robot)
+    antes = p.j.dinero
+    menu = G.permitir(p.app, Menu, p.app, "Acciones físicas",
+                     [Opcion("Premio", lambda: p.dar_dinero(77))], espiritu=False)
+    assert not menu.espiritu
+    menu.opciones[0].accion()
+    assert p.j.dinero == antes
+    permitida = G.proteger(p.app, lambda: p.dar_dinero(77), lectura=True)
+    denegada = G.proteger(p.app, permitida, lectura=False)
+    denegada()
+    assert p.j.dinero == antes
+
+
+def test_dano_vehiculo_ignora_al_observador_pero_no_a_los_npc(robot):
+    p = preparar(robot)
+    modelo = next(v for v in p.datos["vehiculos"] if not v.get("vuela") and not v.get("barco"))
+    v = Vehiculo(modelo, p.j.x + 10, p.j.y)
+    p.vehiculos.append(v)
+    antes = v.salud
+    p.danar_vehiculo(v, 10, arma_jugador=True)
+    p.danar_vehiculo(v, 10)
+    assert v.salud == antes
+    q = Persona("enemigo", p.j.x + 2, p.j.y)
+    p.personas.append(q)
+    p.danar_vehiculo(v, 10, responsable=False, autor=q)
+    assert v.salud < antes
+
+
+@pytest.mark.parametrize("ident", ["dar_arma", "estadisticas", "fondos_ayuntamiento"])
+def test_submenu_fisico_de_trucos_no_hereda_lectura_de_opciones(robot, ident):
+    p = preparar(robot)
+    definicion = T.POR_ID[ident]
+    opcion = MT.opcion_truco(p, definicion)
+    menu = G.permitir(p.app, Menu, p.app, "Trucos", [opcion])
+    p.app.abrir(menu)
+    opcion.accion()
+    assert p.app.pila[-1] is menu and "Como espíritu observador" in robot.dicho()
+    _poner(p, "espiritu_poderes")
+    opcion.accion()
+    fisico = p.app.pila[-1]
+    assert fisico is not menu and not fisico.espiritu
+    p.truco_alternar("espiritu_poderes")
+    antes = copy.deepcopy(p.j.a_dict())
+    for fila in fisico.opciones[:-1]:
+        if fila.accion:
+            fila.accion()
+    assert p.j.a_dict() == antes
+
+
+def test_interruptor_y_categorias_siguen_disponibles_desde_opciones(robot):
+    p = preparar(robot)
+    opcion = MT.opcion_truco(p, T.POR_ID["espiritu_poderes"])
+    menu = G.permitir(p.app, Menu, p.app, "Trucos", [opcion])
+    p.app.abrir(menu)
+    opcion.accion()
+    assert p.truco("espiritu_poderes")
+    opcion.accion()
+    assert E.observador(p)
+    categoria = MT.opcion_truco(p, T.POR_ID["elegir_categoria_objetivo"])
+    G.permitir(p.app, Menu, p.app, "Configuración", [categoria])
+    categoria.accion()
+    eleccion = p.app.pila[-1]
+    assert eleccion.espiritu
+    eleccion.opciones[0].accion()
+    assert eleccion not in p.app.pila

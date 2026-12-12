@@ -85,6 +85,7 @@ class EspirituAcciones(Subsistema):
         if k in FLECHAS and p.j.veh is None:
             if p.cfg["movimiento"] != "brujula" and k in (pygame.K_LEFT, pygame.K_RIGHT):
                 p.j.rumbo = (p.j.rumbo + _numero("giro") * (1 if k == pygame.K_RIGHT else -1)) % 360
+                p.decir(p.rumbo_txt(), True)
             elif p.truco("pasos_manuales_libres") and not getattr(ev, "repeat", False):
                 velocidad = self.velocidad()
                 self._mover({k}, _numero("paso_manual") / velocidad)
@@ -100,6 +101,8 @@ class EspirituAcciones(Subsistema):
             G.permitir(p.app, MJ.guardado_rapido, p)
         elif k == pygame.K_l:
             self.menu_viaje() if mod & pygame.KMOD_SHIFT else G.permitir(p.app, MJ.lista_lugares, p)
+        elif k in (pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d):
+            p.mirar({pygame.K_w: 0, pygame.K_a: 270, pygame.K_s: 180, pygame.K_d: 90}[k])
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_j):
             self.inspeccionar()
         elif k == pygame.K_q:
@@ -153,12 +156,12 @@ class EspirituAcciones(Subsistema):
             return False
         l = lugar or p.lugar_al_alcance()
         if l is not None:
-            opciones = [Opcion(tr("Escuchar la descripción"), lambda: p.decir(l.nombre + ". " + str(l.get("descripcion", "")), True))]
+            opciones = [Opcion(tr("Escuchar la descripción"), lambda: p.decir(l.nombre + ". " + l.desc, True))]
             if CI.es_edificio(l):
                 opciones.append(Opcion(tr("Observar el interior"), lambda: self.entrar(l)))
             p.app.abrir(Menu(p.app, l.nombre, opciones, espiritu=True))
         else:
-            p.decir_objetivo() if p.objetivo is not None else p.describir_aqui()
+            p.fijado_decir() if p.objetivo is not None else p.describir_aqui()
         return True
 
     def entrar(self, lugar):

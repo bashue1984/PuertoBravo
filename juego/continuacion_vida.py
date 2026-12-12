@@ -60,7 +60,7 @@ def _heredar_familia(p, ident):
     genero.poner(p.j.genero)
     p._herencia_iniciada = p._herencia_consumida = False
     p._vs_llevar_a_casa()
-    p.sis.espiritu.cambiar(alma)
+    p.sis.espiritu.cambiar(alma, anterior["cuerpo"])
     p.sis.doble_jugador.cambiar(doble)
     p.son("cambio_protagonista", cat="interfaz")
     p.app.abrir(Dialogo(p.app, [(tr("Narrador"),

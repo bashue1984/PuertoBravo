@@ -10,14 +10,11 @@ el testamento, la herencia y el relevo, y los fans y la prensa del corazón.
   coge menos confianza; una mancha de sangre puede delatarte ante un policía cercano. Se lava en casa (la lavadora) o en
   la lavandería, pagando. Con poca higiene y sin perfume, en un paso de sigilo los vigilantes te huelen antes de
   descubrirte; el perfume (en la droguería del súper) sube el trato unas horas y tapa el olor.
-- Envejecer (opción «Envejecer»: no, despacio o normal): cumples años con los días; con la edad, frases y efectos
-  suaves que nunca impiden jugar. En la notaría haces testamento por menú: quién hereda tus casas, tus negocios, tu dinero
-  y tu banda, y quién sigue tu historia. Con «Muerte permanente» (no, de serie), al morir se lee el testamento y sigues
-  como tu hija o tu hijo adulto (o quien elegiste), con su apellido, lo heredado, las deudas y los enemigos; si no hay
-  nadie, la partida acaba con el resumen de la vida. Quien queda vive el duelo unos días. Desde la 1.8.4 (foro), quien
-  hereda es otra persona: su salud, su edad y su aspecto, sin lo personal de quien murió, y deja de estar por la ciudad
-  como alguien aparte; con «Al morir con muerte permanente» en preguntar, un menú deja elegir entre seguir como el
-  heredero, una partida nueva o terminar con el resumen.
+- Envejecer: el calendario real y el ciclo vital comparten una edad canónica. La inmortalidad detiene la edad adulta,
+  y el envejecimiento espiritual conserva la movilidad hasta cambiar de forma. El testamento permite un relevo adulto
+  automático si se eligió expresamente; en los demás casos hay elección entre un heredero disponible y el hospital.
+  Sin heredero, el hospital continúa el mismo mundo con un cuerpo nuevo. Los gustos, relaciones y noticias conservan
+  sus reglas nativas.
 - Fans y prensa del corazón (opción «Fans y prensa del corazón»): con muchos seguidores en El Muelle, gente que te para
   por la calle para una foto o un autógrafo, y titulares de cotilleo sobre tus citas en El Muelle.
 
@@ -613,9 +610,10 @@ class VidaSigue:
         candidato = HI.candidato(self, relevo)
         cambio_doble = self.sis.doble_jugador.preparar_cambio()
         alma = self.sis.espiritu.preparar_cambio()
+        cuerpo_anterior = ciclo_vida.cuerpo(self)
         with HI.cambio(self):
             resultado = self._vs_relevar_persona(relevo, t, difunto, candidato)
-        self.sis.espiritu.cambiar(alma)
+        self.sis.espiritu.cambiar(alma, cuerpo_anterior)
         self.sis.doble_jugador.cambiar(cambio_doble)
         return resultado
 
