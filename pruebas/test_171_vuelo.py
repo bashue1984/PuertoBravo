@@ -52,6 +52,7 @@ def _aparato(p, modelo="helicoptero", campo=None, subir=True):
 
 
 def _despegar(robot, p, v):
+    robot.tecla(pygame.K_d)
     robot.frames(2, mantener=(pygame.K_UP,))
     assert v.fase == "despegue"
     for _ in range(30 * 20):
@@ -120,16 +121,17 @@ def test_despegar_subir_bajar_y_aterrizar_con_un_helicoptero(robot, datos_de_ser
     robot.tecla(pygame.K_f)
     assert j.veh is v and v.fase == "tierra" and v.alt == 0 and v.queroseno == 100
     dicho = _desde(robot, n)
-    assert "Estás en tierra. Flecha arriba despega" in dicho and "la D sube y la A baja" in dicho and "Combustible, 100 por ciento" in dicho
+    assert "Estás en tierra. Flecha arriba acelera sin despegar" in dicho and "la D sube y la A baja" in dicho and "Combustible, 100 por ciento" in dicho
     robot.frames(3)
     assert robot.app.mez.altura == 0.0 and p.vuelo_alt() == 0.0
     # en tierra no se mueve; las flechas de girar tampoco hacen nada
     x0, y0 = v.x, v.y
     robot.frames(20, mantener=(pygame.K_RIGHT,))
     assert (v.x, v.y) == (x0, y0)
-    # flecha arriba: despega en vertical y, al llegar a la altura de vuelo, lo dice
-    robot.frames(2, mantener=(pygame.K_UP,))
-    assert v.fase == "despegue" and "Despegas." in _desde(robot, n)
+    # D solicita el despegue; las flechas se reservan para conducir.
+    robot.tecla(pygame.K_d)
+    robot.frames(2)
+    assert v.fase == "despegue" and "Despegas con D." in _desde(robot, n)
     assert _hasta(robot, lambda: v.fase == "vuelo", 12)
     assert v.alt == AJ("alt_despegue") and "En el aire, a 60 metros" in _desde(robot, n) and "tono_altitud" in son
     robot.frames(3)
@@ -184,15 +186,12 @@ def test_la_avioneta_necesita_pista_o_es_un_aterrizaje_forzoso(robot, datos_de_s
     v, campo = _aparato(p, "avioneta")
     assert campo.tipo == "aeropuerto" and V.aeronave(v.modelo)["pista"]
     assert "hace falta una pista" in p.vuelo_texto_subir(v)
-    # la avioneta coge carrera: si sueltas antes de tiempo, no despega; manteniendo, avanza y se levanta
+    # La avioneta puede rodar sin despegar; D inicia el ascenso explícito.
     x0, y0 = v.x, v.y
-    n = len(robot.app.voz.registro)
     robot.frames(3, mantener=(pygame.K_UP,))
-    assert v.fase == "despegue" and "Coges carrera" in _desde(robot, n)
-    robot.frames(90)
-    assert v.fase == "tierra" and v.alt == 0 and "Despegue abortado" in _desde(robot, n)
+    assert v.fase == "tierra" and v.alt == 0 and v.vel > 0
+    assert math.hypot(v.x - x0, v.y - y0) > 0
     _despegar(robot, p, v)
-    assert math.hypot(v.x - x0, v.y - y0) > 30
     # lejos de la pista: la primera F avisa; la segunda, forzoso, con daño
     libre = next(l for l in p.mundo.lugares.values() if l.tipo == "monumento" and math.hypot(l.x - campo.x, l.y - campo.y) > 200)
     v.x, v.y = p.mundo.punto_libre(libre.x, libre.y)
@@ -233,6 +232,7 @@ def test_vuelo_sencillo_despega_antes_de_volar_y_conserva_los_viajes(robot, dato
     assert robot.app.mez.altura == 0 and v.fase == "tierra" and not p.en_el_aire()
     v.rumbo = 0.0
     y0 = v.y
+    robot.tecla(pygame.K_d)
     robot.frames(60, mantener=(pygame.K_UP,))
     assert v.y > y0 + 10 and v.fase == "vuelo" and v.queroseno == 100
     assert p.en_el_aire() and robot.app.mez.altura == 35.0
@@ -283,9 +283,10 @@ def test_el_combustible_se_gasta_avisa_y_si_se_acaba_el_motor_se_para(robot, dat
     assert v.fase == "sin_motor" and v.queroseno == 0 and "motor_seco" in son and any(f in _desde(robot, n) for f in AJ.lista("frases_sin_motor"))
     assert _hasta(robot, lambda: v.fase == "tierra", 30)
     assert v.alt == 0 and v.salud < v.salud_max and j.veh is v and "No queda combustible" in _desde(robot, n)
-    # sin combustible no despega, y lo dice
+    # Sin combustible no despega con D, y lo dice.
     n = len(robot.app.voz.registro)
-    robot.frames(5, mantener=(pygame.K_UP,))
+    robot.tecla(pygame.K_d)
+    robot.frames(5)
     assert v.fase == "tierra" and "El motor no arranca: no queda combustible" in _desde(robot, n)
     # se pide desde el móvil, en Mis vehículos: medio depósito
     j.dinero = 5000
@@ -319,6 +320,7 @@ def test_el_combustible_se_gasta_avisa_y_si_se_acaba_el_motor_se_para(robot, dat
     # con el combustible apagado en Opciones, no se gasta
     p.cfg["vuelo_combustible"] = False
     v.queroseno = 30.0
+    robot.tecla(pygame.K_d)
     robot.frames(60, mantener=(pygame.K_UP,))
     assert v.queroseno == 30.0 and v.fase in ("despegue", "vuelo")
 
@@ -1391,9 +1393,9 @@ def test_despegar_volar_una_travesia_y_aterrizar_solo_con_el_mando(robot, datos_
     v, campo = _aparato(p, subir=False)
     md.pulsar("y")                                               # subir
     assert j.veh is v and v.fase == "tierra"
-    md.md.eje("rt", 1.0)                                         # el gatillo derecho acelera: despega
+    md.md.eje("rx", 1.0)                                         # derecha en la palanca derecha equivale a D: despega
     assert _hasta(robot, lambda: v.fase == "vuelo", 12)
-    md.md.eje("rt", 0.0)
+    md.md.eje("rx", 0.0)
     # la palanca derecha hacia los lados: a la derecha sube, a la izquierda baja
     alt = v.alt
     md.md.eje("rx", 1.0)
@@ -1592,7 +1594,8 @@ def test_en_un_servidor_se_vuela_de_una_localidad_a_otra_y_el_otro_jugador_lo_ve
     a.tecla(pygame.K_f)
     assert pa.j.veh is v and v.fase == "tierra"
     assert hasta(lambda: getattr(v, "id_red", None) is not None, a, b), "el servidor no ha apuntado el helicóptero"
-    a.frames(2, mantener=(pygame.K_UP,))
+    a.tecla(pygame.K_d)
+    a.frames(2)
     assert hasta(lambda: v.fase == "vuelo", a, b, 15)
     ra = next(iter(pb.remotos.values()))
     assert hasta(lambda: ra.veh is not None or getattr(ra, "en_veh", None), a, b, 5)

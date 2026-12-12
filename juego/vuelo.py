@@ -312,7 +312,7 @@ class Vuelo:
     def vuelo_texto_subir(self, v):
         self.vuelo_prep(v)
         a = aeronave(v.modelo)
-        t = tr(" Estás en tierra. Flecha arriba despega; D inicia el despegue directamente. En el aire, izquierda y derecha giran, la D sube y la A baja. Para aterrizar, frena y pulsa F")
+        t = tr(" Estás en tierra. Flecha arriba acelera sin despegar; D inicia el despegue. En el aire, izquierda y derecha giran, la D sube y la A baja. Para aterrizar, frena y pulsa F")
         t += tr(": con este aparato hace falta una pista, la de un aeropuerto o un aeródromo.") if a["pista"] else tr(" sobre una calle, un helipuerto o un espacio abierto.")
         if self.vuelo_con_combustible():
             t += tr(' Combustible, {int} por ciento.').format(int=(int(v.queroseno)))
@@ -338,21 +338,10 @@ class Vuelo:
             if pygame.K_d in t:
                 vuelo_libre.despegar(self, v)
                 return sin
-            if pygame.K_UP in t:
-                if not vuelo_libre.motor_disponible(self, v, avisar=True):
-                    v.vel = 0.0
-                    return sin
-                if not self.vuelo_real():
-                    vuelo_libre.despegar(self, v)
-                    return sin
-                v.fase = "despegue"
-                v._vl_despegue_directo = False
-                v._vl_aterrizar_aqui = False
-                self.decir(tr("Coges carrera: mantén flecha arriba hasta que se levante.") if a["pista"] else tr("Despegas."), True)
-                self._tono_alt(10, a["techo"])
-                return t
-            v.vel = 0.0
-            return sin
+            if any(k in t for k in (pygame.K_UP, pygame.K_DOWN)) and not vuelo_libre.motor_disponible(self, v, avisar=True):
+                v.vel = 0.0
+                return sin
+            return t  # En tierra, las flechas conducen; solo D solicita el despegue.
         if fase == "despegue":
             if not vuelo_libre.motor_disponible(self, v):
                 v.fase = "sin_motor" if v.alt > 0 else "tierra"
@@ -360,7 +349,7 @@ class Vuelo:
             if not self.vuelo_real():
                 v.alt, v.fase = 35.0, "vuelo"
                 return t
-            if a["pista"] and not getattr(v, "_vl_despegue_directo", False):  # la flecha arriba conserva la carrera original
+            if a["pista"] and not getattr(v, "_vl_despegue_directo", False):  # conserva la carrera de un despegue guardado antes del control explícito con D
                 if abs(v.vel) >= 0.3 * v.modelo["vel_max"]:
                     v.alt += a["ascenso"] * dt
                 elif v.alt <= 0 and pygame.K_UP not in t and abs(v.vel) < 1.0:
