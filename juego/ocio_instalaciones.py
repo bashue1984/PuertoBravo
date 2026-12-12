@@ -3,9 +3,19 @@ from . import cafeterias, ciclo_vida as C, espiritu_estado as E, familia_cuidado
 from . import encuentros, movilidad_personal, equipo_especial
 from .i18n import tr
 from .menus import Menu, Opcion
-from .menus_comercio_local import MenuComercio
+from .menus_comercio_local import MenuComercio, MenuNegocio
 from .subsistemas import Subsistema, registrar
 from .apoyos_movilidad import numero
+
+
+class MenuCafeteria(MenuComercio):
+    def opciones_comercio(self):
+        ops = [o for o in super().opciones_comercio() if not getattr(o, "comercio_negocio", False)]
+        if self.aqui() and self.s.es_dueno(self.l):
+            ops.append(Opcion(tr("Caja de la cafetería"),
+                self.accion(lambda: self.app.abrir(MenuNegocio(self.p, self.l))),
+                ayuda=tr("Recoge las ventas reales de comida. La gestión y la compra del edificio siguen en su menú habitual.")))
+        return ops
 
 
 @registrar
@@ -84,7 +94,7 @@ class OcioInstalaciones(Subsistema):
         if not self.aqui(l) or cafeterias.plantilla(self.p, l) is None:
             return
         self.p.sis.comercio_local.preparar(l)
-        m = MenuComercio(self.p, l, "cafeteria:" + l.id)
+        m = MenuCafeteria(self.p, l, "cafeteria:" + l.id)
         if m.aqui():
             self.p.app.abrir(m)
 
@@ -93,7 +103,7 @@ class OcioInstalaciones(Subsistema):
             return []
         ops = []
         if self.actividades(l):
-            ops.append(Opcion(tr("Piscina y equipos de ejercicio"), lambda: self.abrir(l)))
+            ops.append(Opcion(tr("Piscina y equipos de ejercicio"), lambda: self.abrir(l), ayuda=tr("Elige una actividad; cada sesión tiene su propio progreso diario, tiempo y precio.")))
         if cafeterias.plantilla(self.p, l) is not None:
-            ops.append(Opcion(tr("Cafetería"), lambda: self.cafeteria(l)))
+            ops.append(Opcion(tr("Cafetería"), lambda: self.cafeteria(l), ayuda=tr("Abre el mostrador del local. La comida se paga y usa las mismas existencias que los demás clientes.")))
         return ops

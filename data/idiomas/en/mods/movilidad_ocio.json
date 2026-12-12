@@ -85,6 +85,19 @@
     "Una bebida con proteínas para después del ejercicio.": "A protein drink for after exercise.",
     "Centro de ocio de la bahía": "Bay leisure centre",
     "Un centro de ocio con piscina, gimnasio, ejercicio adaptado y cafetería para todas las edades.": "A leisure centre with a swimming pool, gym, adapted exercise and cafeteria for all ages.",
-    "Trayecto mínimo de transporte": "Minimum transport distance"
+    "Trayecto mínimo de transporte": "Minimum transport distance",
+    "Equipo guardado en este cuerpo. Intro lo equipa para moverte con las flechas habituales.": "Equipment stored with this body. Enter equips it for movement with the usual arrow keys.",
+    "Compra una unidad del stock del local, paga el precio indicado y la equipa.": "Buy one unit from the shop's stock, pay the displayed price and equip it.",
+    "Vuelve a moverte sin la ayuda; el equipo sigue guardado para este cuerpo.": "Move without an aid again; the equipment stays stored with this body.",
+    "En una vivienda o un servicio abierto, paga la recarga y espera su duración real. No funciona con el reloj detenido.": "At home or an open service, pay for charging and wait its actual duration. This does not work while the clock is stopped.",
+    "Consulta, equipa o recarga tus bastones y sillas de ruedas.": "Check, equip or recharge your walking sticks and wheelchairs.",
+    "Elige una actividad; cada sesión tiene su propio progreso diario, tiempo y precio.": "Choose an activity; each session has its own daily progress, duration and price.",
+    "Abre el mostrador del local. La comida se paga y usa las mismas existencias que los demás clientes.": "Open the on-site counter. Food is paid for and uses the same stock as other customers.",
+    "Desde los 65 años: dos viajes diarios y una comida, si hay presupuesto y existencias.": "From age 65: two daily journeys and one meal, subject to available funds and stock.",
+    "Elige un destino de esta localidad. Se calcula una ruta y pasa el tiempo real del viaje; el fondo público paga.": "Choose a destination in this town. A route is calculated and the actual journey time passes; the public fund pays.",
+    "Pide una ración de existencias reales. Espera en la dirección de entrega; el servicio avanza con el reloj del mundo.": "Order a serving from actual stock. Wait at the delivery address; the service progresses with the world clock.",
+    "Viaja por la ruta disponible; el viaje consume una plaza del cupo diario.": "Travel along the available route; the journey uses one place from your daily allowance.",
+    "Caja de la cafetería": "Cafeteria cash register",
+    "Recoge las ventas reales de comida. La gestión y la compra del edificio siguen en su menú habitual.": "Collect actual food sales. Building management and purchase remain in the normal menu."
   }
 }

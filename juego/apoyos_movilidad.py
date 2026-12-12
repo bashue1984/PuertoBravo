@@ -1,5 +1,6 @@
 """Ayudas de movilidad compartidas: cuerpos canónicos, marcha nativa y energía finita."""
 import math
+import copy
 
 from . import ciclo_vida as C, espiritu_estado as E, familia_cuidados as F
 from . import necesidades_npc as N, trucos_robo, movilidad_personal, encuentros
@@ -88,7 +89,7 @@ class ApoyosMovilidad(Subsistema):
         f, e = self.actual(q)
         if f is None:
             return ""
-        return (tr("Usa {equipo}. Batería: {n} por ciento.").format(equipo=f["nombre"], n=int(numero(e.get("carga"))))
+        return (tr("Usa {equipo}. Batería: {n} por ciento.").format(equipo=tr(f["nombre"]), n=int(numero(e.get("carga"))))
                 if f["tipo"] == "motor" else tr("Usa {equipo}.").format(equipo=f["nombre"]))
 
     def _tienda(self, l):
@@ -99,8 +100,8 @@ class ApoyosMovilidad(Subsistema):
                 and p.j.veh is None)
 
     def _stock(self, l, f):
-        s = self.j.comunidad.movilidad.setdefault("stock", {}).setdefault(l.id, {})
-        r = s.setdefault(f["id"], {"dia": self.p.dia, "cantidad": int(numero(f.get("existencias"), 3))})
+        s = self.j.comunidad.movilidad.get("stock", {}).get(l.id, {})
+        r = copy.deepcopy(s.get(f["id"], {"dia": self.p.dia, "cantidad": int(numero(f.get("existencias"), 3))}))
         if self.p.dia > int(numero(r.get("dia"), self.p.dia)):
             r.update(dia=self.p.dia, cantidad=int(numero(f.get("existencias"), 3)))
         return r
@@ -109,12 +110,14 @@ class ApoyosMovilidad(Subsistema):
         f = self.ficha(ident)
         if not self._tienda(l) or f is None:
             return False
-        e = self.estado(crear=True)
+        e = self.estado()
         r = self._stock(l, f)
         if ident in e["equipo"] or r["cantidad"] <= 0 or not self.p.pagar(max(0, int(numero(f.get("precio"))))):
             return False
         r["cantidad"] -= 1
+        self.j.comunidad.movilidad.setdefault("stock", {}).setdefault(l.id, {})[f["id"]] = r
         self.j.comunidad.movilidad["ventas"] = self.j.comunidad.movilidad.get("ventas", 0) + max(0, int(numero(f.get("precio"))))
+        e = self.estado(crear=True)
         e["equipo"][ident] = {"carga": 100.0}
         e["activo"] = ident
         return True
@@ -182,7 +185,7 @@ class ApoyosMovilidad(Subsistema):
         if f["tipo"] == "motor":
             autonomia = max(1., numero(f.get("autonomia_minutos"), 240))
             e["carga"] = max(0., min(100., numero(e.get("carga"))) - 100 * dt / (60 * autonomia))
-        elif f["tipo"] == "manual" and q is self.j and not TS.reservas_fisicas(self.p):
+        elif f["tipo"] == "manual" and q is self.j and not TS.activo(self.p, "reservas_fisicas"):
             self.p.aliento = max(0., numero(self.p.aliento, 100) - dt * max(0., numero(f.get("esfuerzo"), .1)))
 
     def _npc(self, q):
@@ -249,21 +252,23 @@ class ApoyosMovilidad(Subsistema):
             s = self.estado()
             for f in self.catalogo():
                 if f["id"] in s["equipo"]:
-                    ops.append(Opcion(f["nombre"], lambda f=f: hacer(lambda: self.equipar(f["id"]))))
+                    ops.append(Opcion(tr(f["nombre"]), lambda f=f: hacer(lambda: self.equipar(f["id"])),
+                                      ayuda=tr("Equipo guardado en este cuerpo. Intro lo equipa para moverte con las flechas habituales.")))
                 elif self._tienda(l):
                     ops.append(Opcion(tr("Comprar {equipo}: {precio} euros").format(equipo=f["nombre"], precio=f["precio"]),
-                                      lambda f=f: hacer(lambda: self.comprar(l, f["id"]))))
-            ops += [Opcion(tr("Guardar la ayuda de movilidad"), lambda: hacer(lambda: self.equipar(None))),
-                    Opcion(tr("Recargar la silla motorizada"), lambda: hacer(self.cargar))]
+                                      lambda f=f: hacer(lambda: self.comprar(l, f["id"])),
+                                      ayuda=tr("Compra una unidad del stock del local, paga el precio indicado y la equipa.")))
+            ops += [Opcion(tr("Guardar la ayuda de movilidad"), lambda: hacer(lambda: self.equipar(None)), ayuda=tr("Vuelve a moverte sin la ayuda; el equipo sigue guardado para este cuerpo.")),
+                    Opcion(tr("Recargar la silla motorizada"), lambda: hacer(self.cargar), ayuda=tr("En una vivienda o un servicio abierto, paga la recarga y espera su duración real. No funciona con el reloj detenido."))]
             return ops
         m = Menu(p.app, tr("Ayudas de movilidad"), opciones, intro=self.descripcion())
         p.app.abrir(m)
 
     def opciones_lugar(self, l):
-        return [Opcion(tr("Ayudas de movilidad"), lambda: self.menu(l))] if self._tienda(l) else []
+        return [Opcion(tr("Ayudas de movilidad"), lambda: self.menu(l), ayuda=tr("Consulta, equipa o recarga tus bastones y sillas de ruedas."))] if self._tienda(l) else []
 
     def opciones_inventario(self):
-        return [Opcion(tr("Ayudas de movilidad"), self.menu)] if self.local() and self.estado()["equipo"] else []
+        return [Opcion(tr("Ayudas de movilidad"), self.menu, ayuda=tr("Consulta, equipa o recarga tus bastones y sillas de ruedas."))] if self.local() and self.estado()["equipo"] else []
 
 def opciones(si_no):
     return [si_no("ayudas_movilidad", tr("Ayudas de movilidad"),

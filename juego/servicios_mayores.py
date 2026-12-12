@@ -254,15 +254,15 @@ class ServiciosMayores(Subsistema):
         def destinos():
             if not vigente():
                 return
-            ops = [Opcion(l.nombre, lambda l=l: self.viajar(l) if vigente() else None)
+            ops = [Opcion(l.nombre, lambda l=l: self.viajar(l) if vigente() else None, ayuda=tr("Viaja por la ruta disponible; el viaje consume una plaza del cupo diario."))
                    for l in p.mundo.lugares.values() if l.tipo != "salida"]
             p.app.abrir(Menu(p.app, tr("Destino del transporte para mayores"), ops))
         p.app.abrir(Menu(p.app, tr("Servicios para mayores"),
-                        [Opcion(tr("Transporte gratuito para mayores"), destinos),
-                         Opcion(tr("Pedir comida a domicilio gratuita"), pedir)]))
+                        [Opcion(tr("Transporte gratuito para mayores"), destinos, ayuda=tr("Elige un destino de esta localidad. Se calcula una ruta y pasa el tiempo real del viaje; el fondo público paga.")),
+                         Opcion(tr("Pedir comida a domicilio gratuita"), pedir, ayuda=tr("Pide una ración de existencias reales. Espera en la dirección de entrega; el servicio avanza con el reloj del mundo."))]))
 
     def opciones_lugar(self, l):
-        return [Opcion(tr("Servicios para mayores"), self.menu)] if self.elegible() and F._aqui(self.p, l) else []
+        return [Opcion(tr("Servicios para mayores"), self.menu, ayuda=tr("Desde los 65 años: dos viajes diarios y una comida, si hay presupuesto y existencias."))] if self.elegible() and F._aqui(self.p, l) else []
 
     def opciones_movil(self):
-        return [Opcion(tr("Servicios para mayores"), self.menu)] if self.elegible() else []
+        return [Opcion(tr("Servicios para mayores"), self.menu, ayuda=tr("Desde los 65 años: dos viajes diarios y una comida, si hay presupuesto y existencias."))] if self.elegible() else []

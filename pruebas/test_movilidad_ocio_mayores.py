@@ -125,7 +125,7 @@ def test_cafeteria_usa_compra_nativa_y_no_reemplaza_locales_con_comida(robot):
     assert any(lote["id"] == o["id"] for lote in p.j.encima)
     assert next(x for x in c.ofertas(gimnasio, sid, "llevar") if x["id"] == o["id"])["disponibles"] == o["disponibles"] - 1
     assert c.caja(gimnasio)["saldo"] == o["precio"]
-    assert cafeterias.plantilla(p, p.lug("bar_puerto")) is None
+    assert cafeterias.plantilla(p, next(x for x in p.mundo.lugares.values() if x.tipo == "bar")) is None
 
 
 def test_equipos_independientes_consumen_tiempo_y_piscina_mejora_forma(robot):

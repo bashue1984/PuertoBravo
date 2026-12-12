@@ -21,6 +21,14 @@ def edificio(p, l):
 
 
 def registros(p):
+    if not p.cfg.v.get("instalaciones_ocio", True):
+        return []
+    clave = (repr(p.datos.get("cafeterias", ())),
+             tuple((r.get("id"), r.get("lugar"), r.get("negocio")) for r in p.datos.get("comercios_historicos", ()) if isinstance(r, dict)),
+             tuple((id(l), l.tipo, l.nombre, repr(l.get("carta")), l.get("sin_cafeteria"), l.get("edificio_id")) for l in p.lugares.values()))
+    previo = getattr(p, "_cafeterias_catalogo", None)
+    if previo is not None and previo[0] == clave:
+        return previo[1]
     out = []
     for l in p.lugares.values():
         s = plantilla(p, l)
@@ -31,5 +39,6 @@ def registros(p):
                         ayuda=tr("Comida y bebida del propio local, con existencias, compras y caja compartidas por clientes y personal."),
                         productos=list(s["productos"]), modos=["comer", "llevar"],
                         existencias=s.get("existencias", 24), reposicion=s.get("reposicion", 24),
-                        estilo="mostrador", minutos=0))
+                        estilo="mostrador", minutos=0, anexo=True))
+    p._cafeterias_catalogo = (clave, out)
     return out
