@@ -1,0 +1,428 @@
+{
+  "schema": 1,
+  "repository": "bashue1984/PuertoBravo",
+  "trigger_branch": "work/release-cleanup-20261212",
+  "candidate_source": "83984134b91bdf7661359cf262f91cf16fd7be8a",
+  "publication_run": 48969018426,
+  "publication_branch": "community/next-update",
+  "publication_workflow": ".github/workflows/pruebas.yml",
+  "publication_job": "Publish verified manual community release",
+  "latest": {
+    "tag": "cheats-v1.8.5.6",
+    "version": "1.8.5.6",
+    "base_version": "1.8.5",
+    "previous_version": "1.8.5.5",
+    "release_id": null,
+    "receipt_sha256": ""
+  },
+  "delete_releases": [
+    {
+      "id": 478378283,
+      "tag_name": "cheats-v1.8.5.5",
+      "target_commitish": "e77c766c5d85c7f1423892655e4c0e27471c5372",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "id": 865927219,
+          "name": "PuertoBravo-cheats-v1.8.5.5-portable.zip",
+          "size": 1851489359,
+          "digest": "sha256:4a660bab1c80619db5bd910e6db7c66f47e8fb99fc1a91b0008f367d1cedf344",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.5/PuertoBravo-cheats-v1.8.5.5-portable.zip"
+        },
+        {
+          "id": 865936150,
+          "name": "PuertoBravo-cheats-v1.8.5.5-source.zip",
+          "size": 887856495,
+          "digest": "sha256:0eaaed15815122bb62e88a02eb8529c4f0ae3df85fc3aa389ddd96935efc52e4",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.5/PuertoBravo-cheats-v1.8.5.5-source.zip"
+        },
+        {
+          "id": 865918321,
+          "name": "PuertoBravo-cheats-v1.8.5.5-windows-x64.zip",
+          "size": 1676028031,
+          "digest": "sha256:8f95cf0fcad8ccd1dc79aa1b6466554f530321b035b0ba1ce2bb918a1a2a0527",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.5/PuertoBravo-cheats-v1.8.5.5-windows-x64.zip"
+        },
+        {
+          "id": 865940854,
+          "name": "release-receipt.json",
+          "size": 2586560,
+          "digest": "sha256:b629f591904fe315c25986c2a36874be78b2a1e89b0ceb561c1452c1617749f2",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.5/release-receipt.json"
+        }
+      ]
+    },
+    {
+      "id": 478134911,
+      "tag_name": "cheats-v1.8.5.3",
+      "target_commitish": "d9916d0242ed58125866e5c4771d886964a0a0a6",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "id": 865285667,
+          "name": "PuertoBravo-cheats-v1.8.5.3-portable.zip",
+          "size": 1851235752,
+          "digest": "sha256:380deeef145db319e853a7fff9ee58ed1f73055cc38806bbda76a4bd64b18390",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.3/PuertoBravo-cheats-v1.8.5.3-portable.zip"
+        },
+        {
+          "id": 865318996,
+          "name": "PuertoBravo-cheats-v1.8.5.3-source.zip",
+          "size": 887704004,
+          "digest": "sha256:6cd20dd24972a2b994b0dbe754e6dd3c50c6be883bf6555b5281b79841784e1e",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.3/PuertoBravo-cheats-v1.8.5.3-source.zip"
+        },
+        {
+          "id": 865268550,
+          "name": "PuertoBravo-cheats-v1.8.5.3-windows-x64.zip",
+          "size": 1675775744,
+          "digest": "sha256:54ef763ce69d35197aa44ed6ac5dffe76d52ffaeb282803364239c72e5f76ea9",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.3/PuertoBravo-cheats-v1.8.5.3-windows-x64.zip"
+        },
+        {
+          "id": 865340849,
+          "name": "release-receipt.json",
+          "size": 2580533,
+          "digest": "sha256:a3d0f6bb70c417d8053950c189b784fc5bcf5ea175330c4eebe29e194dbbd8f9",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.3/release-receipt.json"
+        },
+        {
+          "id": 865368340,
+          "name": "version.json",
+          "size": 2777,
+          "digest": "sha256:d7097bc77f041cfa8b202a299f70b0d7f57a1e42b0da35f22272bd17d5953662",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.3/version.json"
+        }
+      ]
+    },
+    {
+      "id": 477999005,
+      "tag_name": "cheats-v1.8.5.2",
+      "target_commitish": "130b5efd5367d8c4431376222f36d197ed08c8da",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "id": 864849542,
+          "name": "PuertoBravo-cheats-v1.8.5.2-portable.zip",
+          "size": 1851103666,
+          "digest": "sha256:8519bf418cdd760244828b811376c1165e01af39a3af752f0ae65742635b8233",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.2/PuertoBravo-cheats-v1.8.5.2-portable.zip"
+        },
+        {
+          "id": 864876612,
+          "name": "PuertoBravo-cheats-v1.8.5.2-source.zip",
+          "size": 887591629,
+          "digest": "sha256:9484ab1cb0a57f506e86a085c384bd16882861d6c209e141746ca7cde0bc8ad5",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.2/PuertoBravo-cheats-v1.8.5.2-source.zip"
+        },
+        {
+          "id": 864827401,
+          "name": "PuertoBravo-cheats-v1.8.5.2-windows-x64.zip",
+          "size": 1675643802,
+          "digest": "sha256:fcfe4be150fe6d1aa02f6a58314cdb9eb3a802698806fd0161e8af0ef39bf5c2",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.2/PuertoBravo-cheats-v1.8.5.2-windows-x64.zip"
+        },
+        {
+          "id": 864890731,
+          "name": "release-receipt.json",
+          "size": 2579756,
+          "digest": "sha256:aea6c548d136c9c0815c11e20fef9268f68cde367923b9717a0eb9c41f9d970a",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.2/release-receipt.json"
+        },
+        {
+          "id": 864913959,
+          "name": "version.json",
+          "size": 3029,
+          "digest": "sha256:b7e07da4b67f150c1e7df8a130f7154a8bc23d818492aa729340ddf635767355",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.2/version.json"
+        }
+      ]
+    },
+    {
+      "id": 477506958,
+      "tag_name": "cheats-v1.8.5.1",
+      "target_commitish": "8819a7cf9f81dd99b1be0e057ea31fe7af556846",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "id": 863045756,
+          "name": "componentes.json",
+          "size": 1829,
+          "digest": "sha256:bf5973baa312c1b70e4f854e143b84c9d90cf3218b1fef8abd25e6ce74685880",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.1/componentes.json"
+        },
+        {
+          "id": 863044429,
+          "name": "PuertoBravo-cheats-v1.8.5.1-musica.zip",
+          "size": 121810536,
+          "digest": "sha256:b3dd06dd91abae76df62e7e6bb15c7a2dba537a73bcb8fe978fb5d45ed3ec088",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.1/PuertoBravo-cheats-v1.8.5.1-musica.zip"
+        },
+        {
+          "id": 863023730,
+          "name": "PuertoBravo-cheats-v1.8.5.1-portable.zip",
+          "size": 2030784660,
+          "digest": "sha256:627a48d3f480396ac9b38cb20ff9eeebe0958e8941c325e55c2ab1997eaba084",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.1/PuertoBravo-cheats-v1.8.5.1-portable.zip"
+        },
+        {
+          "id": 863045314,
+          "name": "PuertoBravo-cheats-v1.8.5.1-radio.zip",
+          "size": 51077352,
+          "digest": "sha256:49b74799698f545dd8a7c58a62ca8fab52dba7ff7d9546ca9e78d8800bedd220",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.1/PuertoBravo-cheats-v1.8.5.1-radio.zip"
+        },
+        {
+          "id": 863039013,
+          "name": "PuertoBravo-cheats-v1.8.5.1-source.zip",
+          "size": 950929393,
+          "digest": "sha256:15531d3ccc5619f021f263a559b3391632de4de7d68a804ce355c4e15592a974",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.1/PuertoBravo-cheats-v1.8.5.1-source.zip"
+        },
+        {
+          "id": 863007582,
+          "name": "PuertoBravo-cheats-v1.8.5.1-windows-x64.zip",
+          "size": 1857897769,
+          "digest": "sha256:7edded678cc739210898ad87de42441e81e9042dbe5ea2b585e9a458fa78ce95",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.1/PuertoBravo-cheats-v1.8.5.1-windows-x64.zip"
+        },
+        {
+          "id": 863045684,
+          "name": "version.json",
+          "size": 1474,
+          "digest": "sha256:6b23bc0e4a6f8ecdef28cff846ddf63b597c7f2aa9511d83f2b5409b255194c5",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.1/version.json"
+        }
+      ]
+    },
+    {
+      "id": 470209986,
+      "tag_name": "cheats-v1.8.3.3",
+      "target_commitish": "7a2b5232e2d2ceec08827f86a4c75553405d8f51",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "id": 836215056,
+          "name": "PuertoBravo-cheats-v1.8.3.3-portable.zip",
+          "size": 1611178300,
+          "digest": "sha256:9aa07a7eb2340e1c474839bb8cbd3b797f3d83a639d5962d752518f19952b32a",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.3.3/PuertoBravo-cheats-v1.8.3.3-portable.zip"
+        },
+        {
+          "id": 836244751,
+          "name": "PuertoBravo-cheats-v1.8.3.3-source.zip",
+          "size": 764404266,
+          "digest": "sha256:11ea4bb0f5e4864b2766df92de3ab8fc249322908fc70d93fe8397555d4d1ea2",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.3.3/PuertoBravo-cheats-v1.8.3.3-source.zip"
+        },
+        {
+          "id": 836169737,
+          "name": "PuertoBravo-cheats-v1.8.3.3-windows-x64.zip",
+          "size": 1611177584,
+          "digest": "sha256:0e68501e7a6f94156e7c3d8dd84b781611d9b471d9ab15369d3f21427ef59b92",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.3.3/PuertoBravo-cheats-v1.8.3.3-windows-x64.zip"
+        },
+        {
+          "id": 836253187,
+          "name": "version.json",
+          "size": 1496,
+          "digest": "sha256:d46b83f79528c93e2679e0b10002aab97f522abda5170c465e2a9f3a81f10e0b",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.3.3/version.json"
+        }
+      ]
+    }
+  ],
+  "retained_releases": [
+    {
+      "id": 478267942,
+      "tag_name": "cheats-v1.8.5.4",
+      "target_commitish": "e0d53a9b5e657c2b1d8d7c52926fb4b091f652dc",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "id": 865646881,
+          "name": "PuertoBravo-cheats-v1.8.5.4-portable.zip",
+          "size": 1851413108,
+          "digest": "sha256:bb944ff21c4cee261925c8a7a1804c2915ed0c604ca6831bdb30eb13f0b618f8",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.4/PuertoBravo-cheats-v1.8.5.4-portable.zip"
+        },
+        {
+          "id": 865696878,
+          "name": "PuertoBravo-cheats-v1.8.5.4-source.zip",
+          "size": 887805266,
+          "digest": "sha256:f9eaf6979961dd1d07a12ecb4541e94f4e14a427da2e0a3bad745c2d905b2887",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.4/PuertoBravo-cheats-v1.8.5.4-source.zip"
+        },
+        {
+          "id": 865602980,
+          "name": "PuertoBravo-cheats-v1.8.5.4-windows-x64.zip",
+          "size": 1675952236,
+          "digest": "sha256:c20225070a69992d7f5d848211a01a0cc3cee550fc652b6037189427524899e5",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.4/PuertoBravo-cheats-v1.8.5.4-windows-x64.zip"
+        },
+        {
+          "id": 865721408,
+          "name": "release-receipt.json",
+          "size": 2584149,
+          "digest": "sha256:2180d02fe2151f1a44a5d765866e1d1455b9d7091459afa07ec33a7ef5ce04e6",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.4/release-receipt.json"
+        },
+        {
+          "id": 865748469,
+          "name": "version.json",
+          "size": 3165,
+          "digest": "sha256:a6011284282406128d6bbc3166609adbe3dcc31aef84bf0bb732a22139276474",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.4/version.json"
+        }
+      ],
+      "delete_asset_ids": [
+        865646881,
+        865696878,
+        865721408,
+        865748469
+      ]
+    },
+    {
+      "id": 469026240,
+      "tag_name": "cheats-stable",
+      "target_commitish": "e95e814d7341999429bdcedbefbdb831f0388915",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "id": 863045927,
+          "name": "componentes-backup-bf5973baa312c1b7.json",
+          "size": 1829,
+          "digest": "sha256:bf5973baa312c1b70e4f854e143b84c9d90cf3218b1fef8abd25e6ce74685880",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/componentes-backup-bf5973baa312c1b7.json"
+        },
+        {
+          "id": 865786680,
+          "name": "componentes.json",
+          "size": 1821,
+          "digest": "sha256:aa3ccfeb639412c308859ac15e3843e8e31f02870852583d2f4ba64701d2eb05",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/componentes.json"
+        },
+        {
+          "id": 831711679,
+          "name": "comunidad.json",
+          "size": 266,
+          "digest": "sha256:35f90cf898fa873ada5914682e47cfafbfbd38cbbae40b60b261b108b5d794f2",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/comunidad.json"
+        },
+        {
+          "id": 865785971,
+          "name": "phonon-model-q8-f5b769a942dab2a3.zip",
+          "size": 95185031,
+          "digest": "sha256:afd3e8d2421e21b59764a08fc068101cf396926da3c4ebbdf43f19d0e13b3329",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/phonon-model-q8-f5b769a942dab2a3.zip"
+        },
+        {
+          "id": 865784629,
+          "name": "PuertoBravo-cheats-v1.8.5.1-musica.zip",
+          "size": 121810536,
+          "digest": "sha256:b3dd06dd91abae76df62e7e6bb15c7a2dba537a73bcb8fe978fb5d45ed3ec088",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/PuertoBravo-cheats-v1.8.5.1-musica.zip"
+        },
+        {
+          "id": 865785485,
+          "name": "PuertoBravo-cheats-v1.8.5.1-radio.zip",
+          "size": 51077352,
+          "digest": "sha256:49b74799698f545dd8a7c58a62ca8fab52dba7ff7d9546ca9e78d8800bedd220",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/PuertoBravo-cheats-v1.8.5.1-radio.zip"
+        },
+        {
+          "id": 863046071,
+          "name": "version-backup-1.8.5.1-6b23bc0e4a6f8ecd.json",
+          "size": 1474,
+          "digest": "sha256:6b23bc0e4a6f8ecdef28cff846ddf63b597c7f2aa9511d83f2b5409b255194c5",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/version-backup-1.8.5.1-6b23bc0e4a6f8ecd.json"
+        },
+        {
+          "id": 864914102,
+          "name": "version-backup-1.8.5.2-b7e07da4b67f150c.json",
+          "size": 3029,
+          "digest": "sha256:b7e07da4b67f150c1e7df8a130f7154a8bc23d818492aa729340ddf635767355",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/version-backup-1.8.5.2-b7e07da4b67f150c.json"
+        },
+        {
+          "id": 865368543,
+          "name": "version-backup-1.8.5.3-d7097bc77f041cfa.json",
+          "size": 2777,
+          "digest": "sha256:d7097bc77f041cfa8b202a299f70b0d7f57a1e42b0da35f22272bd17d5953662",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/version-backup-1.8.5.3-d7097bc77f041cfa.json"
+        },
+        {
+          "id": 865748763,
+          "name": "version.json",
+          "size": 3165,
+          "digest": "sha256:a6011284282406128d6bbc3166609adbe3dcc31aef84bf0bb732a22139276474",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/version.json"
+        }
+      ],
+      "delete_asset_ids": [
+        863045927,
+        863046071,
+        864914102,
+        865368543
+      ]
+    }
+  ],
+  "manifest_hashes": {
+    "version.json": "a6011284282406128d6bbc3166609adbe3dcc31aef84bf0bb732a22139276474",
+    "componentes.json": "aa3ccfeb639412c308859ac15e3843e8e31f02870852583d2f4ba64701d2eb05",
+    "comunidad.json": "35f90cf898fa873ada5914682e47cfafbfbd38cbbae40b60b261b108b5d794f2"
+  },
+  "live_dependencies": [
+    "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-v1.8.5.4/PuertoBravo-cheats-v1.8.5.4-windows-x64.zip",
+    "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/PuertoBravo-cheats-v1.8.5.1-musica.zip",
+    "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/PuertoBravo-cheats-v1.8.5.1-radio.zip"
+  ],
+  "candidate_seed": "https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/phonon-model-q8-f5b769a942dab2a3.zip"
+}
