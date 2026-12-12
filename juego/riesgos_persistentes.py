@@ -198,7 +198,7 @@ def guardar_vehiculo(v, d):
         if isinstance(row, dict):
             d[saved] = copy.deepcopy(row)
     if not isinstance(v, dict) and v.ardiendo >= 0 and v.salud <= 0:
-        owner = getattr(v, "_world_fire_owner", "player" if getattr(v, "_rn_causa_jugador", None) is not False else getattr(v, "_rn_autor", None))
+        owner = getattr(v, "_world_fire_owner", "player" if getattr(v, "_rn_causa_jugador", None) is True else getattr(v, "_rn_autor", None))
         if not isinstance(owner, (dict, str, type(None))):
             from .equipo_especial import fuente_id
             owner = fuente_id(owner)
