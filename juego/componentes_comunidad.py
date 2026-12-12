@@ -154,7 +154,7 @@ def _sha(datos):
 def _limite_json(rel=""):
     # Los catálogos reales ya superan 1 MiB. Solo esta ruta de idioma obtiene
     # el límite mayor; manifiestos, mods y otros JSON conservan sus límites.
-    return MAX_CATALOGO_JSON if re.fullmatch(r"data/idiomas/[a-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})?/textos\.json", rel) else MAX_JSON
+    return MAX_CATALOGO_JSON if _es_catalogo(rel) else MAX_JSON
 
 
 def _fila(datos, rel=""):
@@ -195,7 +195,7 @@ def _mezclar(base, local, nuevo):
 
 
 def _es_catalogo(rel):
-    return re.fullmatch(r"data/idiomas/[a-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})?/textos\.json", rel) is not None
+    return re.fullmatch(r"data/idiomas/[a-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})?/textos\.json", rel.casefold()) is not None
 
 
 def _fusionar_catalogo(rel, previo, nuevo, ruta):
@@ -209,14 +209,22 @@ def _fusionar_catalogo(rel, previo, nuevo, ruta):
             local = json.load(f)
     except (ValueError, UnicodeError):
         return None
-    entrante = copy.deepcopy(nuevo["json"])
-    if not (isinstance(local, dict) and isinstance(local.get("textos"), dict)
-            and isinstance(entrante.get("textos"), dict)):
+    def normalizar(obj):
+        if not isinstance(obj, dict):
+            return None
+        if "textos" in obj:
+            return copy.deepcopy(obj) if isinstance(obj["textos"], dict) else None
+        if all(isinstance(k, str) and isinstance(v, str) for k, v in obj.items()):
+            return {"textos": copy.deepcopy(obj)}
+        return None
+    local = normalizar(local)
+    entrante = normalizar(nuevo["json"])
+    if local is None or entrante is None:
         return None
     for texto, traduccion in local["textos"].items():
         entrante["textos"].setdefault(texto, traduccion)
-    base = previo.get("json", {})
-    return _mezclar(base if isinstance(base, dict) else {}, local, entrante)
+    base = normalizar(previo.get("json", {}))
+    return _mezclar(base if base is not None else {}, local, entrante)
 
 
 def _ruta_fs(ruta):
