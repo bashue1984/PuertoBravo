@@ -246,14 +246,16 @@ def test_la_pantalla_de_componentes(robot, monkeypatch):
 
 
 def test_en_ingles_esta_cada_voz_que_el_juego_va_a_buscar():
-    """Cada frase de escena, en cada forma que el juego en inglés pide (personaje y género), tiene su grabación inglesa.
-    En español hay más archivos: las frases que cambian con el género o el nombre en español y en inglés no, en inglés
-    llevan uno solo."""
+    """Cada forma inglesa conserva su grabación o rechaza exactamente los bytes revisados conocidos."""
     out = _en_ingles(
-        "from juego import mundo, voces\n"
+        "import json, os\n"
+        "from juego import mundo, voces, voces_revision\n"
         "d = mundo.cargar_datos()\n"
         "voces.refrescar()\n"
-        "faltan, total = [], 0\n"
+        "indice = voces._archivos()\n"
+        "esperadas = {r for r in voces_revision.catalogo()['archivos'] if r.startswith('new_calder_en/')}\n"
+        "assert len(esperadas) == 20\n"
+        "faltan, rechazadas, total = [], set(), 0\n"
         "for m in d['misiones']:\n"
         "    for k, paso in enumerate(m.get('pasos', [])):\n"
         "        if paso.get('tipo') != 'dialogo':\n"
@@ -262,12 +264,21 @@ def test_en_ingles_esta_cada_voz_que_el_juego_va_a_buscar():
         "            quien, texto = (linea.get('quien'), linea.get('texto')) if isinstance(linea, dict) else (linea[0], linea[1])\n"
         "            for forma, pj, g in voces.formas(quien, texto):\n"
         "                total += 1\n"
-        "                if not voces.buscar(m['id'], k, n, forma):\n"
-        "                    faltan.append(voces.nombre(m['id'], k, n) + forma)\n"
-        "print(total, len(faltan), faltan[:20])\n")
-    total, n, lista = out.strip().splitlines()[-1].split(" ", 2)
-    assert int(total) > 1000
-    assert int(n) == 0, f"faltan {n} voces inglesas: {lista}"
+        "                nombre = voces.nombre(m['id'], k, n) + forma\n"
+        "                if voces.buscar(m['id'], k, n, forma):\n"
+        "                    continue\n"
+        "                ruta = indice.get(nombre.lower())\n"
+        "                rel = os.path.relpath(ruta, voces.carpeta()).replace('\\\\', '/') if ruta else None\n"
+        "                if (rel in esperadas and os.path.isfile(ruta)\n"
+        "                        and voces_revision.revisada(m['id'], k, n) and voces_revision.obsoleta(ruta)):\n"
+        "                    rechazadas.add(rel)\n"
+        "                else:\n"
+        "                    faltan.append(nombre)\n"
+        "print(json.dumps({'total': total, 'faltan': faltan, 'revisadas_sin_rechazar': sorted(esperadas - rechazadas)}))\n")
+    datos = json.loads(out.strip().splitlines()[-1])
+    assert datos["total"] > 1000
+    assert not datos["faltan"], f"faltan voces inglesas: {datos['faltan']}"
+    assert not datos["revisadas_sin_rechazar"], datos["revisadas_sin_rechazar"]
 
 
 def test_los_componentes_que_trae_el_juego_no_se_anuncian_como_nuevos(monkeypatch, tmp_path):
