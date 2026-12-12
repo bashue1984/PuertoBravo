@@ -5,6 +5,7 @@ import uuid
 
 from .entidades import Persona
 from .i18n import tr
+from .charla import ficha, oficio_para
 from .subsistemas import Subsistema, registrar
 from . import ciclo_vida as C, necesidades_npc as N, doble_recompensa as R
 from . import trucos_armas as A
@@ -150,6 +151,7 @@ class DobleJugador(Subsistema):
             return
         r["fisico"] = {k: copy.deepcopy(getattr(q, k)) for k in FISICOS if hasattr(q, k)}
         r["persona"] = N.guardar_persona(q)
+        r["ficha"] = copy.deepcopy(ficha(q))
 
     def salir_mapa(self):
         self.guardar()
@@ -187,7 +189,18 @@ class DobleJugador(Subsistema):
                 setattr(q, k, copy.deepcopy(f[k]))
         for k in ("personaje", "genero", "voz", "nombre_dicho"):
             setattr(q, k, str(aspecto.get(k, "")))
-        q.ficha = {"nombre": nombre, "genero": q.genero, "edad": C.edad(self.p, c["ciclo_vida"])}
+        f = ficha(q)
+        guardada = r.get("ficha")
+        if isinstance(guardada, dict):
+            f.update(copy.deepcopy(guardada))
+        edad = int(C.edad(self.p, c["ciclo_vida"]))
+        f.update(nombre=str(aspecto.get("nombre", "")), apellido=str(aspecto.get("apellido", "")),
+                 genero=q.genero, edad=edad)
+        if not isinstance(guardada, dict):
+            f["oficio"] = oficio_para(edad, genero=q.genero)
+        if edad < 18:
+            f["disponible"], f["le_atraen"] = False, ""
+        r["ficha"] = copy.deepcopy(f)
         N.cargar_persona(q, c)
         q.activo, q.mapa = True, r["mapa"]
         self.actor = q

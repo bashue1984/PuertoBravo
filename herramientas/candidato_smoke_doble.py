@@ -69,14 +69,26 @@ def ejecutar(app, pygame, recibo, comprobar, elegir, nativas):
             and r["dueno"] == C.cuerpo(p)["id"] != C.cuerpo(p, doble)["id"] == ident
             and C.cuerpo(p, doble) is not C.cuerpo(p)
             and not hasattr(doble, "trucos") and not hasattr(doble, "inventario"))
+        p.j.arma = "punos"
+        p.objetivo = doble
+        app.inyectar(pygame.K_j)
+        menu = app.pila[-1]
+        conversacion = getattr(menu, "titulo", None) == "Hablas con " + p.j.nombre
+        if not conversacion:
+            comprobar(recibo, COMPROBACIONES[0], False, native_conversation_missing=True)
+        elegir(app, pygame, "Saludar")
+        memoria = copy.deepcopy(doble.ficha)
+        conversacion = conversacion and memoria["frases"] > 0
+        _al_juego(app, pygame)
         RN.herir(p, doble, 7, responsable=False)
         salud = doble.salud
         if not MJ.escribir_ranura(p, "8"):
             raise RuntimeError("No se guardó la ranura nativa del doble")
         p = _cargar(app, pygame, MJ.leer_ranura("8"))
         restaurado = p.sis.doble_jugador.actor
-        casos.append(nativo and restaurado is not None and restaurado is not doble
+        casos.append(nativo and conversacion and restaurado is not None and restaurado is not doble
                      and restaurado._doble_id == ident and restaurado.salud == salud
+                     and restaurado.ficha == memoria
                      and sum(getattr(q, "_doble_id", None) == ident for q in p.personas) == 1
                      and "recibo" not in p.j.comunidad.doble["actual"])
     comprobar(recibo, COMPROBACIONES[0], all(casos), builtin_and_custom=casos)

@@ -35,3 +35,15 @@ def test_sonda_detecta_doble_roto(robot, monkeypatch, rotura, nombre):
     with pytest.raises(RuntimeError, match=nombre):
         D.ejecutar(robot.app, pygame, recibo, S.comprobar, S.elegir, {"_adulto": R._adulto})
     assert recibo["checks"][-1]["name"] == nombre and not recibo["checks"][-1]["passed"]
+
+
+def test_sonda_detecta_ficha_incompleta_al_hablar(robot, monkeypatch):
+    from juego import doble_jugador as DJ
+    def incompleta(q):
+        q.ficha = {"nombre": q.nombre, "genero": q.genero, "edad": 25}
+        return q.ficha
+    monkeypatch.setattr(DJ, "ficha", incompleta)
+    recibo = {"checks": []}
+    with pytest.raises(KeyError):
+        D.ejecutar(robot.app, pygame, recibo, S.comprobar, S.elegir, {"_adulto": R._adulto})
+    assert not any(c["name"] == D.COMPROBACIONES[0] and c["passed"] for c in recibo["checks"])
