@@ -338,7 +338,7 @@ class Vuelo:
             if pygame.K_d in t:
                 vuelo_libre.despegar(self, v)
                 return sin
-            if any(k in t for k in (pygame.K_UP, pygame.K_DOWN)) and not vuelo_libre.motor_disponible(self, v, avisar=True):
+            if any(k in t for k in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT)) and not vuelo_libre.motor_disponible(self, v, avisar=True):
                 v.vel = 0.0
                 return sin
             return t  # En tierra, las flechas conducen; solo D solicita el despegue.
