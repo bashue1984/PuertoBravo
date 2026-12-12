@@ -9,4 +9,5 @@ class EstadoComunidad(Estado):
         ("equipo", "equipo_especial", {}),
         ("rehabilitaciones", "rehabilitaciones", {}),
         ("doble", "doble_jugador", {}),
+        ("alma", "alma", {}),
     )

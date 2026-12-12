@@ -10,6 +10,9 @@ Los eventos que emite la partida (añade aquí los nuevos, con lo que llevan):
     jugador      cada fotograma del jugador, con dt= (sus segundos, también con el mundo lento o parado). Solo para
                  mandos y presentación: no adelanta a los NPC ni sus sucesos.
     dia_nuevo    al pasar la medianoche, también durmiendo y en un servidor, con dia= (el día que empieza).
+    espiritu_entrando antes de dejar el cuerpo, con motivo=; cancela acciones físicas pendientes.
+    espiritu_cambia después de cambiar modo o cuerpo, con antes=, despues= y motivo=.
+    mision_completada después de completar una misión, con mision=; no se emite al saltarla.
     antes_guardar prepara el estado persistente del mundo, sin argumentos.
     antes_cambiar_mapa conserva actores antes de abandonar el mapa, sin argumentos.
     mapa_cargado restaura actores propios después de un cambio de mapa, sin argumentos.

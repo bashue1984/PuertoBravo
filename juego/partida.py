@@ -9,6 +9,7 @@ import time
 import pygame
 
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
+from . import acciones_jugador, espiritu_estado as espiritu
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
@@ -494,15 +495,11 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.voz.decir(teclado.textos(self.cfg, self.app.mando.textos(texto)), interrumpir)      # con tus botones y tus teclas
 
     def son(self, nombre, xy=None, **kw):
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         from . import seguimiento_remoto
         remoto = seguimiento_remoto.oyente(self)
         # El micrófono cambia la escucha, no la exposición física del protagonista.
         if remoto is None or xy is None or math.dist(self.pos(), xy) <= kw.get("maxd", 70.0):
-            self.mv_al_sonar(nombre, xy)                         # mente/ropa usan la posición real, nunca la del micrófono
-=======
-        nombre = self.mv_al_sonar(nombre, xy, kw) or nombre      # estresa o calma, mancha la ropa, habla una voz o es tu móvil (mente.py)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+            nombre = self.mv_al_sonar(nombre, xy, kw) or nombre  # conserva también las variantes del móvil (1.8.6)
         if nombre == "comer":
             self.ha_comido()             # comer en cualquier sitio quita el hambre (vida realista)
         elif nombre in ("beber", "trago"):
@@ -690,6 +687,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.decir(tr('{motivo}: {v} {abs} euros.').format(motivo=(motivo), v=(tr('más') if n >= 0 else tr('menos')), abs=(abs(n))))
 
     def pagar(self, n):
+        if espiritu.observador(self):
+            return False
         if self.j.dinero < n:
             if self.hon_fiar(n):                                 # en un comercio donde te aprecian, te lo apuntan
                 return True
@@ -1164,6 +1163,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             menus_juego.intro(self)
 
     def tecla(self, ev):
+        if self.sis.espiritu_acciones.tecla(ev):
+            return
         if self.sis.infancia.bloquear():
             return
         from . import menus_juego as mj
@@ -1816,396 +1817,12 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             return False
         if not getattr(ev, "nueva_pulsacion", False):
             return True
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         correr = self.corriendo_ahora()
         vel = self._velocidad_pie(correr)
         factor = (abs((1 if pygame.K_UP in self.app.teclas else 0)
                       - (.6 if pygame.K_DOWN in self.app.teclas else 0))
                   if self.cfg["movimiento"] == "giro" else 1.0)
         if vel <= 0 or factor <= 0:
-=======
-        if isinstance(c, Vehiculo):
-            if self.j.veh is c:
-                texto = tr('Ya estás en {nombre}.').format(nombre=(c.nombre))
-            elif c.muerto or c not in self.vehiculos:
-                texto = tr('{nombre} ya no está.').format(nombre=(c.nombre))
-            else:
-                return False
-        elif isinstance(c, Persona):
-            if c.muerto or c not in self.personas:
-                texto = tr('{nombre} ya no está.').format(nombre=(c.nombre))
-            elif g.get("anterior") is not None and c.dist(*self.pos()) <= (10 if self.j.veh else 3):
-                texto = tr('Has llegado junto a {nombre}.').format(nombre=(c.nombre))
-            else:
-                return False
-        elif isinstance(c, Objeto):
-            if c in self.objetos:
-                return False
-            texto = tr('{nombre}: recogido.').format(nombre=(c.nombre)) if getattr(c, "recogido", False) else tr('{nombre} ya no está.').format(nombre=(c.nombre))
-        else:
-            return False
-        if g is self.gps and not self._volver_del_desvio(texto):
-            self.decir(texto + tr(" El GPS se queda sin destino."))
-            self.gps = None
-        return True
-
-    # -------------------------------------------------------------------- GPS
-    def fijar_gps(self, x, y, nombre, sigue=None, auto=False, radio=None, callar=False, desvio=False, cosa=None):
-        """Marca un destino. El GPS tiene un solo destino, `self.gps`: de él salen la G, los pitidos, la baliza y el piloto.
-        Debajo puede esperar otro (`anterior`), al que se vuelve, diciéndolo, cuando el de arriba se acaba:
-        - lo que marcas tú mientras la misión o el trabajo tienen marcado lo suyo es un desvío: lo suyo espera debajo;
-        - lo que marcas con la B del radar o con Mayúsculas L (`desvio`) es un desvío de lo que llevaras, fuera lo que fuera;
-        - si la misión o el trabajo cambian de destino mientras estás en un desvío, cambia lo que espera debajo.
-        `auto` es lo que marca el juego (misión o trabajo). `cosa` es el vehículo, la persona o el objeto al que se va.
-        Devuelve el destino creado."""
-        g = {"dest": (x, y), "nombre": nombre, "ruta": [], "clave": None, "recordado": None,
-             "sigue": sigue, "auto": auto, "radio": radio, "cosa": cosa, "mapa": self.mundo.id}
-        viejo = self.gps
-        if viejo is not None and auto and not viejo["auto"] and viejo.get("sobre_auto"):
-            viejo["anterior"] = g                                # estás en un desvío: lo nuevo de la misión espera debajo
-            self.decir(tr('Sigues en el desvío a {nombre}. Cuando lo acabes, el GPS irá a {nombre2}.').format(nombre=(viejo['nombre']), nombre2=(nombre)))
-            return g
-        if viejo is not None and not auto:
-            base = viejo.get("anterior") or (viejo if viejo["auto"] or desvio else None)
-            if base is not None and math.hypot(base["dest"][0] - x, base["dest"][1] - y) >= 3:      # si es el mismo sitio, no hay desvío que valga
-                g["anterior"] = base
-                g["sobre_auto"] = bool(base["auto"] or base.get("sobre_auto"))      # un desvío de lo que marca la misión o el trabajo
-        if auto and viejo is not None and self.piloto_completo() and self._llegado_a(viejo) and \
-                math.hypot(viejo["dest"][0] - x, viejo["dest"][1] - y) > 30 and not self.piloto_sigue_solo():
-            self.pausar_piloto(nombre)                           # el paso siguiente de una misión o un trabajo: el piloto espera (issue 62)
-        elif not auto:
-            self.piloto_en_pausa = False                         # lo has marcado tú: el piloto va adonde le dices
-        self.gps = g
-        self.t_gps = 0.0
-        self._recalcular_gps()
-        if self.gps is not g:                                    # lo que se iba a buscar ya no estaba
-            return g
-        if callar:
-            g["clave"] = self._instruccion()[0]
-        else:
-            self.app.son("notificacion")
-            if g.get("anterior") is not None and not desvio:
-                self.decir(tr('Desvío a {nombre}. Al llegar, el GPS vuelve a {nombre2}.').format(nombre=(nombre), nombre2=(g['anterior']['nombre'])))
-        return g
-
-    def empezar_mision_aqui(self, m, l):
-        self.mision_marcada = None
-        if m.get("honrada"):                                     # el buen camino se ofrece: nadie está obligado a seguirlo para entrar en el sitio
-            self.hon_ofrecer_mision(m, l)
-            return
-        self.iniciar_mision(m)
-
-    def elegir_mision_aqui(self, l, ms):
-        """Varias misiones empiezan en este sitio: se elige cuál, o se entra sin empezar ninguna."""
-        from . import menus_juego as mj
-        from .menus import Menu, Opcion
-        app = self.app
-
-        def empezar(m):
-            def f():
-                app.cerrar(menu)
-                self.empezar_mision_aqui(m, l)
-            return f
-
-        def entrar():
-            app.cerrar(menu)
-            mj.lugar(self, l)
-        ops = [Opcion(tr('{titulo}. {resumen}').format(titulo=m["titulo"], resumen=self.txt(m.get("resumen", ""))), empezar(m),
-                      ayuda=self.mision_vehiculo_txt(m) or tr("Intro la empieza.")) for m in ms]
-        ops.append(Opcion(tr('Entrar en {nombre} sin empezar ninguna').format(nombre=l.nombre), entrar, ayuda=tr("Abre el menú del sitio, como cualquier otro día.")))
-
-        def entrar_callado():
-            __import__("juego.mision_al_entrar", fromlist=["x"]).callar_hoy(self, l)
-            entrar()
-        ops.append(Opcion(tr("Entrar y no volver a preguntar aquí hoy"), entrar_callado,
-                          ayuda=tr("Entras, y hasta medianoche Intro en este sitio entra sin preguntar. Las misiones siguen en el móvil, en Misiones: si marcas una allí, empieza al llegar.")))
-        menu = Menu(app, tr('Aquí empiezan {n} misiones. ¿Cuál quieres hacer?').format(n=len(ms)), ops,
-                    intro=tr("Si marcas una en el móvil, en Misiones, la próxima vez empieza esa sin preguntar."))
-        app.abrir(menu)
-
-    def gps_a_lugar(self, lugar, auto=False, callar=False, desvio=False):
-        lugar = self.lug(lugar) if isinstance(lugar, str) else lugar      # un id en vez del sitio (foro 1097: la G en la limpieza cerraba el juego)
-        if lugar is None:
-            return
-        if lugar.mapa != self.mundo.id:
-            con = self.conexion_hacia(lugar.mapa)
-            destino = self.mapas[lugar.mapa].nombre
-            if con is None:
-                self.decir(tr('{nombre} está en {destino}, pero no encuentro cómo llegar desde aquí.').format(nombre=(lugar.nombre), destino=(destino)))
-                return
-            como = {"salida": tr("Coge la carretera en un vehículo"), "estacion": tr("Toma el autobús"), "embarcadero": tr("Zarpa en barco"),
-                    "muelle": tr("Atraca"), "helipuerto": tr("Vuela")}.get(con.tipo, tr("Ve"))
-            g = self.fijar_gps(con.x, con.y, con.nombre, auto=auto, callar=True, radio=6 if con.tipo != "salida" else None, desvio=desvio)
-            g["final"] = lugar.id
-            if not callar:
-                self.app.son("notificacion")
-            self.decir(tr('{nombre} está en {destino}. {como}: te guío hasta {nombre2}.').format(nombre=(lugar.nombre), destino=(destino), como=(como), nombre2=(con.nombre)))
-            return
-        self.fijar_gps(lugar.x, lugar.y, lugar.nombre, auto=auto, callar=callar, desvio=desvio)
-
-    def quitar_gps_auto(self, fin=False):
-        """La misión o el trabajo ya no tienen ese destino: se quita el suyo, esté arriba o esperando debajo de un desvío.
-        Lo que hayas marcado tú se queda. Con `fin`, la misión o el trabajo se han acabado: tu destino deja de ser un desvío."""
-        g = self.gps
-        if g is None:
-            return
-        if g["auto"]:
-            self.gps = None
-            return
-        if (g.get("anterior") or {}).get("auto"):
-            g["anterior"] = None
-        if fin:
-            g.pop("sobre_auto", None)
-
-    def cancelar_gps(self, hablar=False):
-        """Sin `hablar` lo quita el juego: se va todo, también lo que esperaba debajo. Con `hablar` lo quita el jugador
-        (Mayúsculas G): primero el desvío y, a la siguiente, el destino. Lo que quita el jugador se recupera con Control G."""
-        if hablar:
-            return self.quitar_gps_jugador()
-        self.gps = None
-
-
-    def repetir_gps(self):
-        if not self.gps:
-            self.decir(tr("No hay destino marcado. Pulsa L para elegir un lugar o M para abrir el móvil."), True)
-            return
-        self._recalcular_gps()
-        if not self.gps:                  # lo que buscabas ya está recogido o ya no está: _recalcular_gps lo ha dicho y ha quitado el destino
-            return
-        clave, texto = self._instruccion()
-        self.gps["clave"] = clave
-        self.decir(texto, True)
-
-    def _recalcular_gps(self):
-        g = self.gps
-        if self._gps_cosa_acabada(g):
-            return
-        if g["sigue"] is not None:
-            s = g["sigue"]
-            g["dest"] = (s.x, s.y)
-        x, y = self.pos()
-        d = math.hypot(g["dest"][0] - x, g["dest"][1] - y)
-        if not self.j.veh and (d < 6 or (d < 95 and self._linea_libre(x, y, g["dest"][0], g["dest"][1]))):       # recto solo si no hay un edificio en medio
-            g["ruta"] = [g["dest"]]         # a pie y a la vista: directo al destino
-        else:
-            ruta = self.mundo.ruta(x, y, g["dest"][0], g["dest"][1])
-            if self.j.veh and len(ruta) > 1 and self.destino_en_calzada(g) != tuple(g["dest"]):
-                ruta.pop()                  # en vehículo, el último tramo hasta un sitio lejos de la calle no se puede hacer: se acaba en la calzada (1.8.4)
-            cerca = 12 if not self.j.veh else 8
-            # un cruce cuenta como alcanzado al llegar a él (a pie, a su esquina)
-            while len(ruta) > 1 and math.hypot(ruta[0][0] - x, ruta[0][1] - y) < cerca:
-                ruta.pop(0)
-            vieja = [p for p in g["ruta"]] if g["sigue"] is None else []
-            while len(vieja) > 1 and math.hypot(vieja[0][0] - x, vieja[0][1] - y) < cerca:
-                vieja.pop(0)
-            if len(vieja) > 1 and (abs(vieja[0][0] - x) < 12 or abs(vieja[0][1] - y) < 12) and                     vieja[-1] == ruta[-1] and self._largo(x, y, vieja) <= self._largo(x, y, ruta) + 15:
-                ruta = vieja            # entre rutas igual de cortas, no se cambia de idea
-            g["ruta"] = ruta
-
-    @staticmethod
-    def _largo(x, y, ruta):
-        d = math.hypot(ruta[0][0] - x, ruta[0][1] - y)
-        return d + sum(math.hypot(ruta[k + 1][0] - ruta[k][0], ruta[k + 1][1] - ruta[k][1]) for k in range(len(ruta) - 1))
-
-    def _linea_libre(self, x0, y0, x1, y1):
-        d = math.hypot(x1 - x0, y1 - y0)
-        n = max(1, int(d / 2.0))
-        return all(self.mundo.transitable(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n) for k in range(1, n))
-
-    def _instruccion(self):
-        g = self.gps
-        ruta = g["ruta"]
-        x, y = self.pos()
-        v = self.j.veh
-        relativo = bool(v) or self.cfg["movimiento"] == "giro"
-        d0 = math.hypot(g["dest"][0] - x, g["dest"][1] - y)
-        if v and d0 <= (g["radio"] or 16) and (g.get("final") or not g["auto"]) and g["sigue"] is None:
-            # al volante y ya en el sitio: nada de «queda al este», que con el coche no se puede acercar más
-            return ("fin", tr("Estás en {nombre}. {pista}").format(nombre=g['nombre'], pista=self.pista_de_llegada(self._lugar_del_gps()) or (tr('Pulsa Intro para continuar el viaje.') if g.get('final') else '')).strip())
-        if v and self.volando(v) and self.vuelo_real():
-            # en un helicóptero o una avioneta no se va por las calles (foro, 1.7.6: en tierra pedía giros que no se pueden
-            # hacer): en tierra, despegar; en el aire, hacia dónde queda y a cuánto, en línea recta
-            dx, dy = g["dest"]
-            if getattr(v, "fase", "tierra") == "tierra":
-                return ("tierra", tr('{nombre} queda a {metros}, {direccion}. En tierra no se rueda: despega con flecha arriba y vuela hacia allí.').format(
-                    nombre=(g['nombre']), metros=(M.metros(d0)), direccion=(self.direccion_txt(dx, dy))))
-            return (("aire", int(d0 // 150), M.cardinal(M.rumbo_a(dx - x, dy - y))), tr('{nombre}, a {metros} en línea recta, {direccion}.').format(
-                nombre=(g['nombre']), metros=(M.metros(d0)), direccion=(self.direccion_txt(dx, dy))))
-        if not ruta:
-            return ("fin", tr('{nombre}: estás en el destino.').format(nombre=(g['nombre'])))
-        if len(ruta) == 1:
-            p1 = ruta[0]
-            return ("fin", tr('Destino, {situar}.').format(situar=(self.situar(p1[0], p1[1], g['nombre']))))
-        # se saltan los cruces en los que solo hay que seguir recto
-        k = 0
-        ant = (x, y)
-        d1 = 0.0
-        while True:
-            p1, p2 = ruta[k], ruta[k + 1]
-            d1 += math.hypot(p1[0] - ant[0], p1[1] - ant[1])
-            r1 = M.rumbo_a(p1[0] - ant[0], p1[1] - ant[1]) if math.hypot(p1[0] - ant[0], p1[1] - ant[1]) > 4 else M.rumbo_a(p2[0] - p1[0], p2[1] - p1[1])
-            if k == 0:
-                r_ini = r1
-            r2 = M.rumbo_a(p2[0] - p1[0], p2[1] - p1[1])
-            giro = M.norm180(r2 - r1)
-            if abs(giro) >= 30 or k + 2 >= len(ruta):
-                break
-            ant = p1
-            k += 1
-        ruta = ruta[k:]
-        r1 = r_ini
-        ultimo = len(ruta) == 2 and math.hypot(p2[0] - p1[0], p2[1] - p1[1]) < 12
-        via = self.mundo.nombre_tramo(p1, p2)
-        clave = (int(p1[0]), int(p1[1]), len(ruta))
-        total = d1 + sum(math.hypot(ruta[k + 1][0] - ruta[k][0], ruta[k + 1][1] - ruta[k][1]) for k in range(len(ruta) - 1))
-        pre = ""
-        if v and self.hace_falta_vuelta(v, g["ruta"]):          # la misma cuenta que usa el piloto (issue 62)
-            # si conduce el piloto, la media vuelta la da él y lo dice: nada de pedirte que frenes y pulses U
-            pre = "" if self.piloto_completo() else tr("Da media vuelta: frena y pulsa U. ")
-        elif not relativo:
-            pre = tr('Ve hacia el {cardinal}. ').format(cardinal=(M.cardinal(r1)))
-        if ultimo:
-            if relativo:
-                lado = tr("a la derecha") if giro > 0 else tr("a la izquierda")
-            else:
-                lado = tr("al ") + M.cardinal(r2)
-            return (clave, tr('{pre}En {metros}, tu destino, {nombre}, queda {lado}.').format(pre=(pre), metros=(M.metros(d1)), nombre=(g['nombre']), lado=(lado)))
-        if abs(giro) < 30:
-            return (clave, tr('{pre}Sigue recto {metros} hasta {nombre}.').format(pre=(pre), metros=(M.metros(total)), nombre=(g['nombre'])))
-        elif relativo:
-            accion = (tr("gira a la derecha") if giro > 0 else tr("gira a la izquierda")) + tr(' por {via}').format(via=(via))
-        else:
-            accion = tr('gira hacia el {cardinal} por {via}').format(cardinal=(M.cardinal(r2)), via=(via))
-        g["corto"] = (clave, tr('En {metros}, {accion}.').format(metros=(M.metros(d1)), accion=(accion)))     # para recordarlo en el cruce, en cualquier idioma (1.8.3)
-        return (clave, tr('{pre}En {metros}, {accion}. Faltan {metros2} hasta {nombre}.').format(pre=(pre), metros=(M.metros(d1)), accion=(accion), metros2=(M.metros(total)), nombre=(g['nombre'])))
-
-    def giro_gps(self):
-        """Giro que pide el GPS en el próximo cruce: -1, 0 o 1 (para el piloto del GPS)."""
-        g = self.gps
-        if not g or len(g["ruta"]) < 2 or not self.j.veh:
-            return 0
-        x, y = self.pos()
-        p1, p2 = g["ruta"][0], g["ruta"][1]
-        if math.hypot(p1[0] - x, p1[1] - y) > 70:
-            return 0
-        if len(g["ruta"]) == 2 and math.hypot(p2[0] - p1[0], p2[1] - p1[1]) < 15:
-            return 0            # lo siguiente ya es la puerta del destino, no un giro
-        giro = M.norm180(M.rumbo_a(p2[0] - p1[0], p2[1] - p1[1]) - self.j.veh.rumbo)
-        if abs(giro) < 45:
-            return 0
-        if abs(giro) > 135:
-            return 2
-        return 1 if giro > 0 else -1
-
-    def _gps(self, dt):
-        g = self.gps
-        if not g:
-            return
-        self.t_gps -= dt
-        if self.t_gps <= 0:
-            self.t_gps = 0.7
-            self._recalcular_gps()
-            g = self.gps
-            if not g:
-                return
-            x, y = self.pos()
-            d = math.hypot(g["dest"][0] - x, g["dest"][1] - y)
-            radio = g["radio"] or (16 if self.j.veh else 5)
-            # a pie no se da por llegado en mitad de la calzada: el aviso llega al pisar la acera, delante de la puerta
-            llegado = d <= radio and (self.j.veh is not None or d < 1.5 or self.mundo.tipo == "mar" or self.mundo.superficie(x, y) != "calzada")
-            if llegado and g.get("final"):
-                if g.get("avisado") != bool(self.j.veh):          # se repite si llegas de otra manera: lo que hay que hacer cambia
-                    g["avisado"] = bool(self.j.veh)
-                    self.app.son("llegada")
-                    self.decir(tr('Has llegado a {nombre}. {v}').format(nombre=(g['nombre']), v=(self.pista_de_llegada(self._lugar_del_gps()) or tr('Pulsa Intro para continuar el viaje.'))))
-                    g["clave"] = "fin"
-                return
-            elif llegado and not g["auto"] and g["sigue"] is None and (d < 1.5 or not isinstance(g.get("cosa"), Objeto)):       # a un objeto se llega al estar encima, o al recogerlo
-                self.app.son("llegada")
-                self.app.vibrar(0.2, 0.6, 150)
-                if not self._volver_del_desvio(tr('Has llegado a {nombre}.').format(nombre=(g['nombre']))):
-                    self.decir(tr('Has llegado a {nombre}. {pista_de_llegada}').format(nombre=(g['nombre']), pista_de_llegada=(self.pista_de_llegada(self._lugar_del_gps()))).strip())
-                    self.gps = None
-                return
-            if self.cfg["gps_voz"]:
-                clave, texto = self._instruccion()
-                if clave != g["clave"]:
-                    g["clave"] = clave
-                    self.decir(texto)
-                    pre = tr("En ")                       # «En 40 metros...», en el idioma del juego
-                    if texto.startswith(pre) or " " + pre in texto:
-                        try:
-                            if int(texto.split(pre, 1)[1].split(" ")[0]) < (60 if self.j.veh else 14):
-                                g["recordado"] = clave
-                        except (ValueError, IndexError):
-                            pass
-                elif isinstance(clave, tuple) and not isinstance(clave[0], str) and g["recordado"] != clave and g["ruta"]:     # un cruce; en el aire no los hay
-                    p1 = (clave[0], clave[1])
-                    if math.hypot(p1[0] - x, p1[1] - y) < (40 if self.j.veh else 10):
-                        g["recordado"] = clave
-                        corto = g.get("corto")
-                        self.decir(corto[1] if corto and corto[0] == clave else texto)
-        # baliza sonora hacia el siguiente punto
-        if not self.cfg["baliza"] or not g["ruta"]:
-            return
-        self.t_baliza -= dt
-        if self.t_baliza <= 0:
-            x, y = self.pos()
-            bx, by = g["ruta"][0]
-            final = len(g["ruta"]) == 1
-            if not final and not self.j.veh:
-                # a pie la baliza suena en la esquina de la acera, no en mitad del cruce
-                bx += 7.5 if x >= bx else -7.5
-                by += 7.5 if y >= by else -7.5
-            d = math.hypot(bx - x, by - y)
-            if d > 0.3:
-                f = min(d, 22) / d
-                self.son("baliza_destino" if final else "baliza", xy=(x + (bx - x) * f, y + (by - y) * f),
-                         ref=8, maxd=70, vol=0.8, cat="interfaz")
-                self.baliza_afinar(x + (bx - x) * f, y + (by - y) * f)      # de frente, un segundo tono limpio (orientacion.py, 1.8.3)
-            self.t_baliza = max(0.3, min(1.6, d / 45.0))
-
-    # ----------------------------------------------------------------- a pie
-    def alternar_paseo(self):
-        """Caminar solo: el personaje sigue a pie la ruta del GPS sin que haya que llevarlo."""
-        if getattr(self, "paseo_auto", False):
-            self.parar_paseo(tr("Dejas de caminar solo."))
-        elif not self.gps:
-            self.app.son("error")
-            self.decir(tr("Para caminar solo, marca antes un destino en el GPS con la tecla L."), True)
-        else:
-            self.paseo_auto = True
-            self.t_paseo_atasco = 0.0
-            self.app.son("menu_ok")
-            self.decir(tr('Caminas solo hacia {nombre}. Mantén Mayúsculas para correr. Cualquier flecha te detiene.').format(nombre=(self.gps['nombre'])), True)
-
-    def parar_paseo(self, mensaje=None):
-        if getattr(self, "paseo_auto", False):
-            self.paseo_auto = False
-            if mensaje:
-                self.app.son("menu_atras")
-                self.decir(mensaje, True)
-
-    def paseo_puede_esperar(self):
-        """Caminando solo, ¿se puede parar aquí a esperar? Solo con la opción puesta (paseo_esperar), sin que te busque la
-        policía, y nunca encima de la vía del tren, pegad[o|a] a ella ni en medio de la calzada: si ya estás ahí, se termina
-        de cruzar (foro, 1.8.2: el paseo se paraba sobre las vías a esperar a un coche y lo arrollaba el tren)."""
-        m, j = self.mundo, self.j
-        if not self.cfg["paseo_esperar"] or j.estrellas or m.tipo == "mar":
-            return False
-        if self.paseo_junto_a_via(j.x, j.y) or m.superficie(j.x, j.y) == "calzada":
-            return False
-        return True
-
-    def paseo_junto_a_via(self, x, y, margen=PASEO_MARGEN_VIA):
-        """¿Está el punto sobre la vía del tren o a menos de margen metros de ella (donde el tren te alcanza)?"""
-        m = self.mundo
-        eje = getattr(m, "tren_eje", None)
-        if eje is None:
-            return False
-        from .mundo import B
-        if m.en_via_tren(x, y):
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
             return True
         # La longitud es la del paso de serie. Se divide en avances pequeños
         # para que el impulso no atraviese paredes ni coches estrechos.
@@ -2401,118 +2018,10 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.son("pie_arrastra", vol=0.4, pan=-0.15 if self.cfg["pasos_alternos"] else 0.0)
 
     def interactuar(self):
-        from . import misiones_captura
-        if misiones_captura.interactuar(self):
-            return
-        from . import menus_juego as mj
-        j = self.j
-        x, y = self.pos()
-        if self.agente_intro() or self.caza_intro():             # de servicio: detener a quien se ha rendido, o tratar con el conductor que ha parado; o esposar a quien buscas por una recompensa (recompensas.py)
-            return
-        if self.tm_intro() or self.sis.combate_mas.intro():      # el testigo que has alcanzado (testigos.py); agarrar o soltar a un rehén (combate_mas.py)
-            return
-        if self.sup_intro():                                     # con la placa de un agente muerto: requisar, pedir paso o sacar información (suplantacion.py)
-            return
-        mar = self.mundo.tipo == "mar"
-        if not j.veh or mar:
-            for o in sorted(self.objetos, key=lambda o: o.dist(x, y)):
-                if o.dist(x, y) <= (10.0 if mar else 3.0):
-                    self.recoger(o)
-                    return
-        l = self.lugar_al_alcance()
-        if l:
-            ms = self.misiones_en_lugar(l.id)
-            if ms and not self.mision:
-                if j.veh and abs(j.veh.vel) > 2:
-                    self.decir(tr("Detén el vehículo primero."), True)
-                    return
-                marcada = next((m for m in ms if m["id"] == getattr(self, "mision_marcada", None)), None)
-                from . import mision_al_entrar                   # preguntar si la haces o solo entras, con su opción (1.8.4, foro)
-                mision_al_entrar.decidir(self, l, ms, marcada)   # varias aquí y ninguna marcada: eliges tú, no la primera de la lista
-                return
-            mj.lugar(self, l)
-            return
-        if not j.veh:
-            cerca = [p for p in self.personas if not p.muerto and p.dist(x, y) < 3.5]
-            if cerca:
-                p = min(cerca, key=lambda p: (p.tipo in ("perro", "aliado"), p.tipo == "aliado", p.dist(x, y)))     # primero la gente de la calle; tu perro y los tuyos siempre están al lado
-                if p.tipo == "perro":
-                    from . import menus_extra
-                    menus_extra.menu_perro(self)
-                elif p.tipo == "aliado":
-                    self.son("murmullo", xy=(p.x, p.y))
-                    self.decir(f"{p.nombre}: " + random.choice((tr("Aquí estoy. Tú mandas."), tr("Todo tranquilo por ahora."), tr("Yo te cubro."), tr("Cuando quieras nos movemos.")))
-                               + " " + self.salud_aliado_txt(p), True)
-                elif p.hostil:
-                    self.decir(tr('{nombre} no quiere hablar.').format(nombre=(p.nombre)), True)
-                elif p.estado == "huye":
-                    self.decir(tr('{nombre} pasa corriendo, muerto de miedo, y no se para.').format(nombre=(p.nombre)), True)
-                else:
-                    self.son("murmullo", xy=(p.x, p.y))
-                    self.decir(f"{p.nombre}: {random.choice(gente.lista('frases'))}", True)
-                return
-        self.decir(tr("Aquí no hay nada con lo que interactuar. Pulsa Tabulador para explorar con el radar."), True)
+        return acciones_jugador.interactuar(self)
 
     def recoger(self, o):
-        if getattr(o, "tr_obstaculo", None) is not None:
-            self.decir(o.nombre + ". " + tr("Usa Retirar tus pinchos y barreras del mapa en el menú de Trucos."))
-            return
-        from . import trucos_armas
-        if trucos_armas.recoger(self, o):
-            return
-        j = self.j
-        if o.tipo == "mision" and self.mision_abrir(o):          # una caja que tarda en abrirse: empieza, y se coge sola al acabar
-            return
-        if o.tipo == "mision" and getattr(o, "rehen", False):    # tu familiar, en el rescate: le desatas (familia_peligro.py)
-            self.fp_liberar(o)
-            return
-        if o.tipo == "golpes_oficios":                           # un punto del golpe, una puerta de servicio, un escombro, un recado... (golpes_oficios.py)
-            self.go_recoger(o)
-            return
-        if o.canal:
-            o.canal.parar()
-        if o in self.objetos:
-            self.objetos.remove(o)
-        o.recogido = True
-        if o.tipo == "mascota":                                  # la mascota perdida: la coges, o se escapa (mascotas.py)
-            o.recogido = False
-            self.masc_coger(o)
-            return
-        if o.tipo == "casquillos":                               # los casquillos que dejaste: una prueba menos (pruebas_crimen.py)
-            self.pc_recoger(o)
-            return
-        if o.tipo in ("municion", "arma"):                       # lo que suelta un enemigo caído
-            self.recoger_botin(o)
-            return
-        if o.tipo == "valor":                                    # un objeto de valor: a la mochila, si cabe (mochila.py)
-            self.moc_recoger(o)
-            return
-        if o.tipo == "placa_policia":                            # la placa de un agente muerto (suplantacion.py, 1.8.4)
-            self.sup_coger_placa(o)
-            return
-        self.son("recoger", cat="interfaz")
-        if o.tipo == "dinero":
-            self.dar_dinero(o.valor, tr("Recoges dinero"))
-        elif o.tipo == "casete":
-            j.casetes.append(o.tag)
-            n = len(j.casetes)
-            total = self.total_casetes()
-            premio = self.precio("casete_premio", 250)
-            self.dar_dinero(premio)
-            self.decir(tr('Has encontrado un objeto de colección, {nombre}: llevas {n} de {total}. Premio de {premio} euros.').format(nombre=(o.nombre), n=(n), total=(total), premio=(premio)))
-            # Cada cinco, un premio. Ni estos ni el lote completo dan fama en la calle: encontrar cosas no es cosa
-            # del mundo del delito, y la subían a quien juega limpio sin que lo buscara (issue 28).
-            if n % 5 == 0 and n != total:
-                self.dar_dinero(self.precio("casete_cinco", 1000))
-                self.decir(tr('Ya son {n}. Un coleccionista te adelanta {precio} euros.').format(n=(n), precio=(self.precio('casete_cinco', 1000))))
-            if n == total:
-                self.dar_dinero(self.precio("casete_todos", 20000))
-                self.decir(tr('¡Has encontrado todos los objetos de colección! Un coleccionista te paga {precio} euros por el lote completo.').format(precio=(self.precio('casete_todos', 20000))))
-        elif o.tipo == "mision":
-            self.decir(tr('Tienes: {nombre}.').format(nombre=(o.nombre)))
-            if self.mision and self.mision.get("objeto") is o:
-                self.mision["objeto"] = None
-                self.mision["recogido"] = True
+        return acciones_jugador.recoger(self, o)
 
     def vehiculo_estado_txt(self, v):
         """Mayúsculas W al volante: cómo está el vehículo. Su estado, la velocidad, sus mejoras (el blindaje), el combustible
@@ -2550,6 +2059,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         return min(cerca, key=lambda a: a.dist(x, y)) if cerca else None
 
     def usar_botiquin(self):
+        if espiritu.observador(self):
+            return
         return salud_inventario.usar_botiquin(self)
 
     def teletransportar(self, x, y):
@@ -2646,8 +2157,10 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             from . import trucos_mundo
             trucos_mundo.volar_sincronizar(self)                  # poner o quitar el vuelo propio también responde con el mundo parado
         from . import movilidad_personal, agua_libre
-        agua_libre.paso(self, dt_jugador)
-        vuelo_personal = movilidad_personal.paso(self, dt_jugador)
+        vuelo_personal = self.sis.espiritu_acciones.mover(dt_jugador)
+        if not vuelo_personal:
+            agua_libre.paso(self, dt_jugador)
+            vuelo_personal = movilidad_personal.paso(self, dt_jugador)
         if vuelo_personal:
             pass                                                # movimiento y altura personales, sin vehículo ficticio
         elif self.caida:
@@ -2672,7 +2185,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             vigilancia_bugs.paso(self, dt)
             self.actualizar_personas(dt)
             self.actualizar_policia(dt)
-            self.actualizar_persecucion(dt)                      # controles, pinchos, perros, unidades especiales y la radio (persecucion.py)
+            if not espiritu.en_espiritu(self):
+                self.actualizar_persecucion(dt)                      # controles, pinchos, perros, unidades especiales y la radio (persecucion.py)
         self.actualizar_combate(dt_jugador)
         self.eventos.emitir("jugador", dt=dt_jugador)
         from . import trucos_ferrocarril
@@ -2684,9 +2198,12 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if self.transicion:
             return
         if dt > 0:
-            self.actualizar_mision(dt)
-            self.actualizar_trabajo(dt)
-            self.actualizar_extras(dt)
+            if not espiritu.observador(self):
+                self.actualizar_mision(dt)
+            if not espiritu.observador(self):
+                self.actualizar_trabajo(dt)
+            if not espiritu.observador(self):
+                self.actualizar_extras(dt)
             self.actualizar_limpieza(dt)                         # quien tira basura cerca del agua (limpieza.py)
             self.actualizar_tactica(dt)                          # el teléfono de los receptadores (tactica.py)
             if tiempo_mundo:
@@ -2695,17 +2212,23 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.actualizar_vehiculos_calle(dt)
             self.actualizar_defensa(dt)                          # el gas pimienta: quien lo ha recibido tose hasta que se le pasa (defensa.py)
             self.actualizar_iglesias(dt)                         # las campanas de misa y la banda de la procesión (iglesias.py)
-            self.actualizar_aliento(dt)                              # cansarse al correr (aliento.py)
-            self.actualizar_pasajeros(dt)                            # las puertas de los que suben y bajan contigo (pasajeros.py)
+            if not espiritu.en_espiritu(self):
+                self.actualizar_aliento(dt)                              # cansarse al correr (aliento.py)
+            if not espiritu.observador(self):
+                self.actualizar_pasajeros(dt)                            # las puertas de los que suben y bajan contigo (pasajeros.py)
             self.actualizar_agenda(dt)                               # los avisos de la agenda (agenda.py)
             self.actualizar_ayudas(dt)                               # cómo va el enemigo fijado (ayudas_juego.py)
             self.actualizar_familia(dt)                              # el parto que llega y los avisos del colegio (familia.py, 1.8.3)
-            self.actualizar_mascotas(dt)                             # la mascota perdida que buscas: dónde está, el olfato de tu perro y la entrega (mascotas.py)
+            if not espiritu.observador(self):
+                self.actualizar_mascotas(dt)                             # la mascota perdida que buscas: dónde está, el olfato de tu perro y la entrega (mascotas.py)
             self.actualizar_social_foro(dt)                          # quien te lleva en coche, el coche de tu pareja, la quedada y el soplo (social_foro.py)
             self.actualizar_foro_banda(dt)                           # la llamada de la reserva de la policía con un encargo especial (reserva_policia.py)
-            self.actualizar_familia_peligro(dt)                      # los avisos de la amenaza, el secuestro, el plazo y la entrega del rescate (familia_peligro.py)
-            self.actualizar_golpes_oficios(dt)                       # el reconocimiento, los uniformes, los casos, los sitios, los recados y las carreras ilegales (golpes_oficios.py)
-            self.actualizar_suplantacion(dt)
+            if not espiritu.observador(self):
+                self.actualizar_familia_peligro(dt)                      # los avisos de la amenaza, el secuestro, el plazo y la entrega del rescate (familia_peligro.py)
+            if not espiritu.observador(self):
+                self.actualizar_golpes_oficios(dt)                       # el reconocimiento, los uniformes, los casos, los sitios, los recados y las carreras ilegales (golpes_oficios.py)
+            if not espiritu.observador(self):
+                self.actualizar_suplantacion(dt)
             self.actualizar_mente(dt)                                # el estrés que baja, el latido cuando aprieta y la crisis (mente.py, 1.8.3)
             self.actualizar_vida_sigue(dt)                           # la ropa que se mancha, la sangre que delata y los fans (vida_sigue.py, 1.8.3)
             self.actualizar_torneos(dt)                              # por la mañana, la radio anuncia los torneos de hoy (torneos.py)
@@ -2758,7 +2281,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self._situar_oyente()
         # La entrega termina antes de intentar un nuevo encargo, también con el mundo parado.
         from . import trucos_trabajos
-        trucos_trabajos.paso(self)
+        if not espiritu.observador(self):
+            trucos_trabajos.paso(self)
         ciclo_vida.procesar_muerte(self)
 
     def _situar_oyente(self, forzar=False):
@@ -2803,7 +2327,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         antes = int(self.reloj // 60)
         minutos = dt * self.ritmo_reloj()
         self.reloj += minutos
-        self.pasar_necesidades(minutos)
+        if not espiritu.en_espiritu(self):
+            self.pasar_necesidades(minutos)
         self.pasar_perro(minutos)
         from . import necesidades_npc
         necesidades_npc.avanzar(self, minutos)
@@ -2871,13 +2396,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         total = 0
         for pid in self.j.propiedades:
             l = self.lugares.get(pid)
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
             if l and (l.tipo == "negocio" or restaurado(self, l)):
-                total += int(self.ingreso_negocio(l) * self.sis.apagones.factor_negocio(l) * self.sis.negocios.factor(l) * self.sis.desgaste.factor_negocio(l))      # la calle, los apagones, la plantilla, el barrio y las averías (1.8.5)
-=======
-            if l and l.tipo == "negocio":
-                total += int(self.ingreso_negocio(l) * self.sis.apagones.factor_negocio(l) * self.sis.negocios.factor(l) * self.sis.desgaste.factor_negocio(l) * self.sis.clientela.factor(l) * self.sis.negocios_mas.factor(l))      # lo vendido y lo de cada negocio nuevo (1.8.6)
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
+                total += int(self.ingreso_negocio(l) * self.sis.apagones.factor_negocio(l) * self.sis.negocios.factor(l) * self.sis.desgaste.factor_negocio(l) * self.sis.clientela.factor(l) * self.sis.negocios_mas.factor(l))      # incluye los negocios restaurados y los factores nuevos de 1.8.6
         self.repartir_ingresos_negocios(total)
         self.cobrar_banco()
         self.ingresos_territorios()

@@ -6,6 +6,7 @@ import weakref
 
 from .subsistemas import Subsistema, registrar
 from .i18n import tr
+from . import espiritu_estado as EE
 
 TRUCO = "progreso_protegido"
 CLAVE = "progreso_protegido"
@@ -246,6 +247,8 @@ class Progreso(Subsistema):
             return False
         self.consultando = True
         try:
+            if EE.minimos(p) is not None:
+                return self.cuerpo(j) is not None
             autorizado = p.truco(TRUCO) and p.truco_vale_aqui("habilidades" if grupo == "hab" else "estadisticas")
             return bool(autorizado and self.cuerpo(j, crear=True) is not None)
         finally:
@@ -262,6 +265,9 @@ class Progreso(Subsistema):
         c = self.cuerpo(j)
         if c is None:
             return None
+        ilimitados = EE.minimos(self.p)
+        if ilimitados is not None:
+            return ilimitados
         r = c.get(CLAVE)
         if r is None and crear:
             r = c[CLAVE] = {"v": 1, "persona": c["id"], "minimos": {}}
@@ -353,4 +359,6 @@ def minimo(p, nombre):
 
 def sufijo(p, nombre):
     n = minimo(p, nombre)
+    if n is not None and EE.minimos(p) is not None:
+        return tr(" [ilimitado]")
     return "" if n is None else tr(" [protegido: mínimo {n}]").format(n=round(n, 2))

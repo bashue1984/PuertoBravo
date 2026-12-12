@@ -7,7 +7,7 @@ import random
 
 from .menus import Menu, Opcion
 from . import trucos as T, progreso_protegido as PP
-from . import gente
+from . import gente, espiritu_estado as E, espiritu_guardas as G
 from . import trucos_mundo as TM
 from . import trucos_juegos
 from . import charla
@@ -126,6 +126,9 @@ def opcion_truco(p, t, refrescar=None):
         return Opcion(lambda: t["nombre"] + sufijo(), lambda: p.truco_hacer(t["id"]), ayuda=t.get("ayuda", ""), callado=True)
 
     def submenu():
+        configuracion = t['id'] in ('elegir_categoria_objetivo', 'elegir_categoria_atraco')
+        if E.observador(p) and not configuracion:
+            return G.denegar(app)
         m = motivo()
         if m:
             app.son("error")
@@ -133,7 +136,7 @@ def opcion_truco(p, t, refrescar=None):
             return
         f = SUBMENUS.get(t["id"])
         if f:
-            f(p, t)
+            return (G.permitir if configuracion else G.fisico)(app, f, p, t)
     return Opcion(lambda: t["nombre"] + sufijo(), submenu, ayuda=t.get("ayuda", ""))
 
 

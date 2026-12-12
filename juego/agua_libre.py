@@ -10,6 +10,7 @@ import pygame
 
 from . import mundo as M
 from .i18n import tr
+from . import espiritu_estado as espiritu
 
 
 PROFUNDIDAD = 5.0
@@ -371,7 +372,7 @@ def paso(p, dt):
         return
     _sonido(p, True)
     from .trucos_supervivencia import aire
-    if aire(p) or modelo(v).get("submarino"):
+    if espiritu.en_espiritu(p) or aire(p) or modelo(v).get("submarino"):
         return
     from . import pecios
     segundos = max(30., pecios.AJ("aire_segundos")) if pecios.equipo_disponible(p) else 30.

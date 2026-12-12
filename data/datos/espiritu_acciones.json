@@ -1,0 +1,33 @@
+{
+  "espiritu_acciones": [
+    {
+      "id": "base",
+      "intervalo": 1,
+      "radio": 30,
+      "por_paso": 12,
+      "velocidad": 8,
+      "velocidad_correr": 16,
+      "paso_manual": 0.85,
+      "giro": 90,
+      "terror_segundos": 3,
+      "miedo_segundos": 12,
+      "alivio": 25,
+      "recarga": 60,
+      "roles_ayuda": [
+        "sacerdote",
+        "cura",
+        "pastor",
+        "voluntario",
+        "dependiente",
+        "tendero",
+        "trabajador_social"
+      ],
+      "lugares_ayuda": [
+        "iglesia",
+        "comedor_social",
+        "supermercado",
+        "tienda"
+      ]
+    }
+  ]
+}
