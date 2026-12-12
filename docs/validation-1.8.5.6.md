@@ -1,0 +1,32 @@
+# Community 1.8.5.6 validation
+
+These focused Windows runs exercise the game's native systems. Counts overlap between suites and must not be added as unique tests. They are not evidence of a player performing the actions manually or of a local installation.
+
+| Scope | Passing focused evidence |
+| --- | --- |
+| Childhood phone, calendar, school, family and affection | [Run 48964732492](https://github.com/bashue1984/PuertoBravo/actions/runs/48964732492): 351 focused checks, 29 architecture/schema checks, seven broken-code controls detected |
+| Playable prequel prison | [Run 48966176040](https://github.com/bashue1984/PuertoBravo/actions/runs/48966176040): 121 native checks, 27 architecture checks, two broken-code controls detected |
+| Mines without an available vehicle | [Run 48965510122](https://github.com/bashue1984/PuertoBravo/actions/runs/48965510122): 83 native checks; five old-behavior cases detected |
+| Fire and explosion attribution | [Run 48965775167](https://github.com/bashue1984/PuertoBravo/actions/runs/48965775167): 68 native checks; two old-behavior cases detected |
+| Listening-device lifecycle | [Run 48965473716](https://github.com/bashue1984/PuertoBravo/actions/runs/48965473716): 117 native checks; four regression controls detected |
+| Remote following and phone playback | [Run 48965892666](https://github.com/bashue1984/PuertoBravo/actions/runs/48965892666): 94 native checks; the old off-map pause was detected |
+| Automatic pickup and NPC loot | [Run 48966860295](https://github.com/bashue1984/PuertoBravo/actions/runs/48966860295): 144 native checks; three regression controls detected |
+| Explicit D takeoff and engine audio | [Run 48966874969](https://github.com/bashue1984/PuertoBravo/actions/runs/48966874969): 199 native checks; the old Up-takeoff behavior was detected |
+| Optional vehicle compass controls | [Run 48966983157](https://github.com/bashue1984/PuertoBravo/actions/runs/48966983157): 117 native checks, including English help, audio, GPS and chauffeur behavior |
+| Player hygiene and eating/drinking | [Run 48967580114](https://github.com/bashue1984/PuertoBravo/actions/runs/48967580114): 103 native checks; two regression controls detected |
+| Stress sources and NPC crime attitudes | [Run 48967819509](https://github.com/bashue1984/PuertoBravo/actions/runs/48967819509): 121 native and 67 editor checks; one pre-existing editor skip; two mutation groups detected |
+| English Options and Cheats F1 | [Run 48965191599](https://github.com/bashue1984/PuertoBravo/actions/runs/48965191599): 465 native Options rows and the then-current 157 cheat definitions; missing/replaced catalog controls detected |
+| Candidate acceptance wiring | [Run 48967871904](https://github.com/bashue1984/PuertoBravo/actions/runs/48967871904): three native helper/negative-control checks and 90 receipt acceptance/rejection cases |
+
+The final combined release is additionally gated by architecture/lint, native strict English catalog generation, all-six-language cheat coverage and a deliberately missing translation, the full eligible unit suite, selected native gameplay suites, and updater/recovery tests. The gameplay list includes every new repair test file and the updated legacy flight and cooking suites.
+
+Only after those gates pass may the workflow compile the executable, run its 62-check frozen gameplay acceptance and voice check, verify the package and publish the manual release. The release receipt and Actions run identify the exact accepted commit and package hashes. Focused source runs alone do not count as compiled acceptance.
+
+## Practical limits
+
+- The 1,095-day prison progression is checked through the native clock with unrelated expensive world handlers isolated. Representative prison entry, movement, activities, save/load, interruptions and release use native frames. This is not three years of manual play.
+- We did not reproduce direct lethal damage from the stress subsystem. The protection removes the harmful stress consequences that actually exist; it does not prevent unrelated deaths.
+- Remote following advances only the actual bugged mission route. It does not simulate every NPC in an unloaded town.
+- Body hygiene does not erase blood/mud clothing evidence. Automatic pickup preserves real callbacks and required deliveries rather than inventing their rewards.
+- The author’s 1.8.6 package and 1.8.7 development source were reviewed, not merged wholesale. The official base remains 1.8.5.
+- No local game installation is performed by these GitHub checks. The manual release does not activate a new signed automatic-update feed.
