@@ -2488,6 +2488,7 @@
     },
     {
       "id": "centro_ocio_bahia",
+      "sin_conexion": true,
       "tipo": "centro_ocio",
       "nombre": "Centro de ocio de la bahía",
       "bloque": [
