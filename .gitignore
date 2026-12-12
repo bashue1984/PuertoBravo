@@ -21,6 +21,8 @@ data/config/
 data/config_pruebas.json
 data/error.log
 data/radio/mi_musica/
+data/musica/**/[Pp][Ll][Aa][Yy][Ee][Rr]/
+data/radio/**/[Pp][Ll][Aa][Yy][Ee][Rr]/
 data/voces_generadas/
 
 # El modelo del generador de voces pesa 95 megas: lo pone herramientas/preparar_phonon.py

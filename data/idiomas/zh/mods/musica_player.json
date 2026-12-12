@@ -1,0 +1,5 @@
+{
+  "textos": {
+    "Las carpetas player de música y radio siempre se conservan, incluso al reemplazar: un archivo con el mismo nombre y extensión sustituye solo su pista original al reproducirla.": "音乐和电台的 player 文件夹始终保留，即使选择替换文件也不会改动。名称及扩展名相同的文件仅在播放时替代对应的原始曲目。"
+  }
+}

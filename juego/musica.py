@@ -5,7 +5,7 @@ Además, cualquier archivo de audio que el jugador deje en la carpeta
 radio_usuario se convierte en la emisora «Mi música».
 """
 from .i18n import tr
-from . import registro
+from . import registro, musica_personal as MP
 import math
 import os
 import random
@@ -479,9 +479,9 @@ class Radio:
                 continue
             emisora = next((i for i in ids if nombre == i or nombre.startswith(i + "_")), None)
             if emisora:
-                self.pistas[emisora].append(os.path.join(carpeta, f))
+                self.pistas[emisora].append(MP.sustituir(os.path.join(carpeta, f)))
             else:
-                extras.append({"id": "extra_" + nombre, "nombre": nombre.replace("_", " ").capitalize(), "archivo": os.path.join(carpeta, f)})
+                extras.append({"id": "extra_" + nombre, "nombre": nombre.replace("_", " ").capitalize(), "archivo": MP.sustituir(os.path.join(carpeta, f))})
         self.emisoras = ([e for e in EMISORAS if e["id"] == "apagada"] + fijas + extras +
                          [e for e in EMISORAS if e["id"] in ("usuario", "noticias")])
         self._hilo = threading.Thread(target=self._preparar, daemon=True)
@@ -499,7 +499,7 @@ class Radio:
                 ruta = os.path.join(self.carpeta, e["id"] + ".wav")
                 try:
                     escribir_wav(ruta, datos)
-                    self.pistas[e["id"]].append(ruta)
+                    self.pistas[e["id"]].append(MP.sustituir(ruta))
                 except Exception:
                     self.memoria[e["id"]] = datos
                     self.pistas[e["id"]].append("memoria:" + e["id"])
@@ -508,8 +508,8 @@ class Radio:
 
     def _buscar_usuario(self):
         try:
-            self.pistas_usuario = sorted(os.path.join(self.usuario, f) for f in os.listdir(self.usuario)
-                                         if os.path.splitext(f)[1].lower() in EXT)
+            self.pistas_usuario = [MP.sustituir(os.path.join(self.usuario, f)) for f in sorted(os.listdir(self.usuario))
+                                    if os.path.splitext(f)[1].lower() in EXT]
         except OSError:
             self.pistas_usuario = []
 
@@ -1072,7 +1072,7 @@ class MusicaAmbiente:
                     pass
             for f in sorted(os.listdir(sub)):
                 if os.path.splitext(f)[1].lower() in EXT:
-                    ruta = os.path.join(sub, f)
+                    ruta = MP.sustituir(os.path.join(sub, f))
                     try:
                         dur = float(sf.info(ruta).duration)
                     except Exception:

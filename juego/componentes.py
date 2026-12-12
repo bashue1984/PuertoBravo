@@ -29,7 +29,7 @@ from . import VERSION, actualizador as A, rutas
 from .i18n import es, tr
 from . import edicion_comunidad as E
 from . import componentes_comunidad as CC
-from . import i18n
+from . import i18n, musica_personal as MP
 
 ARCHIVO = "componentes.json"
 ARCHIVO_SERIE = "componentes_de_serie.json"     # los que trae el juego, con su versión: los escribe la compilación
@@ -288,7 +288,7 @@ def _comprobar_zip(z, tipo):
             raise A.ErrorFirma(tr("El componente contiene rutas no permitidas. No se instala."))
         if not m.is_dir() and not any(nombre.startswith(p) for p in permitidas):
             raise A.ErrorFirma(tr("El componente intenta escribir fuera de su sitio. No se instala."))
-        if any(x in partes for x in A.INTOCABLES):
+        if MP.es_personal(nombre) or any(x in partes for x in A.INTOCABLES):
             raise A.ErrorFirma(tr("El componente intenta tocar tus datos personales. No se instala."))
     return miembros
 
@@ -362,6 +362,8 @@ def instalar(c, progreso=None, cancelado=None, abrir=None, _archivo=None, *, _po
             raise A.Cancelado(tr("Descarga cancelada."))
         with zipfile.ZipFile(ruta) as z:
             miembros = _comprobar_zip(z, c.tipo)
+            if any(MP.es_personal(rel) for rel in c.borra):
+                raise A.ErrorFirma(tr("El componente intenta tocar tus datos personales. No se instala."))
             for m in miembros:
                 partes = [p for p in m.filename.replace("\\", "/").split("/") if p]
                 destino = os.path.realpath(os.path.join(raiz, *partes))

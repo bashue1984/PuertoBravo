@@ -72,3 +72,20 @@ def test_el_menu_pasa_la_opcion_al_instalador(app, monkeypatch, tmp_path):
         MA.descargar(app, types.SimpleNamespace(version="99.0.0", tamano=0))
         A.limpiar()  # Esta prueba aislada no ejecuta el instalador ficticio.
     assert pasado == [False, True]
+
+
+@pytest.mark.parametrize("conservar", [False, True])
+def test_actualizador_nativo_actualiza_originales_sin_tocar_player(tmp_path, conservar):
+    _sin_programas_del_juego()
+    programa, nueva = _con_novedades(tmp_path)
+    personales = ("data/musica/menu/Player/tema.ogg", "data/radio/player/sub/notas.txt")
+    _arbol(programa, {rel: b"personal intacto" for rel in personales})
+    _arbol(nueva, {rel: b"personal entrante rechazado" for rel in personales})
+    _correr_instalador(A.escribir_instalador(str(nueva), str(programa), pid=999999,
+                                           version="99.0.0", conservar_musica=conservar), EL_SERVIDOR_GUARDA)
+    assert A.leer_registro_instalador(A.ruta_registro_instalador(str(programa)))["bien"] is True
+    for rel in personales:
+        assert _leer(programa, rel) == b"personal intacto"
+    assert _leer(programa, "data/musica/menu/tema.ogg") == (b"musica v1" if conservar else b"musica v2")
+    assert _leer(programa, "data/radio/bravo.mp3") == (b"radio v1" if conservar else b"radio v2")
+    assert _leer(programa, "data/radio/nueva_emisora.mp3") == b"emisora nueva"

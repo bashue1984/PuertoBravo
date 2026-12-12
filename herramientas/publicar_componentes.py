@@ -43,7 +43,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
 sys.path.insert(0, os.path.join(RAIZ, "herramientas"))
 
-from juego import VERSION, actualizador as A, componentes as C, ed25519   # noqa: E402
+from juego import VERSION, actualizador as A, componentes as C, ed25519, musica_personal as MP  # noqa: E402
 import publicar as P                                                      # noqa: E402
 
 DIST = os.path.join(RAIZ, "dist", "PuertoBravo")
@@ -70,12 +70,15 @@ def requiere(cid):
 def _archivos(base, *prefijos, excluir=()):
     r = []
     for pre in prefijos:
+        if MP.es_personal(pre):
+            continue
         carpeta = os.path.join(base, *pre.split("/"))
         if os.path.isfile(carpeta):
             r.append(pre)
             continue
         for raiz, dirs, archivos in os.walk(carpeta):
-            dirs[:] = sorted(d for d in dirs if d not in excluir and d != "__pycache__")
+            dirs[:] = sorted(d for d in dirs if d not in excluir and d != "__pycache__"
+                             and not MP.es_personal(os.path.relpath(os.path.join(raiz, d), base)))
             for a in sorted(archivos):
                 rel = os.path.relpath(os.path.join(raiz, a), base).replace("\\", "/")
                 r.append(rel)
@@ -319,10 +322,14 @@ def main(args):
         comps.append(extra)
     cambios = []
     for cid, tipo, nombre, arch in comps:
+        arch = [a for a in arch if not MP.es_personal(destino_de(a))]
+        if not arch:
+            continue
         hu = huella(DIST, arch)
         antes = estado.get(cid, {})
         version = int(antes.get("version", 0)) + (0 if antes.get("huella") == hu else 1)
-        cambios.append((cid, tipo, nombre, arch, hu, version, antes.get("huella") != hu, antes.get("archivos", [])))
+        cambios.append((cid, tipo, nombre, arch, hu, version, antes.get("huella") != hu,
+                        [a for a in antes.get("archivos", []) if not MP.es_personal(destino_de(a))]))
     if "de-serie" in args:                                            # la misma versión que tendrá cada uno al publicarlo
         with open(os.path.join(DIST, "data", C.ARCHIVO_SERIE), "w", encoding="utf-8") as f:
             json.dump({"de_serie": {cid: v for cid, _t, _n, _a, _h, v, _x, _y in cambios if cid not in EXTRAS},

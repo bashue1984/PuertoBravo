@@ -16,7 +16,7 @@ import urllib.request
 import uuid
 import zipfile
 
-from . import actualizador as A, edicion_comunidad as E, rutas, musica_componentes as MC
+from . import actualizador as A, edicion_comunidad as E, rutas, musica_componentes as MC, musica_personal as MP
 from .i18n import tr
 
 BASE = "componentes_base_comunidad.json"
@@ -126,7 +126,7 @@ def ruta_permitida(nombre, tipo, directorio=False):
     rel = nombre.replace("\\", "/")
     partes = rel.rstrip("/").split("/")
     reservados = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
-    if (not partes or any(not s or s in (".", "..") or s.rstrip(" .") != s
+    if (MP.es_personal(rel) or not partes or any(not s or s in (".", "..") or s.rstrip(" .") != s
                          or ":" in s or any(ord(c) < 32 for c in s)
                          or s.split(".")[0].upper() in reservados for s in partes)
             or any(s.casefold() in {x.casefold() for x in A.INTOCABLES} for s in partes)

@@ -64,6 +64,7 @@ def opciones(app):
     modos = {"conservar": tr("conservar todo"), "actualizar": tr("actualizar conservando cambios locales"),
              "reemplazar": tr("reemplazar archivos gestionados, con copia anterior")}
     ayuda = tr("Solo se acepta música de nuestro canal. Conservar no descarga ni instala música. Actualizar mantiene tus archivos editados y añadidos. Reemplazar sustituye los archivos gestionados del paquete y guarda sus copias anteriores en data/actualizacion/musica_respaldo; conserva los archivos privados y radio/mi_musica. Se aplica también a los componentes automáticos y al reiniciar. La música nueva se nota al volver a abrir el juego.")
+    ayuda += " " + tr("Las carpetas player de música y radio siempre se conservan, incluso al reemplazar: un archivo con el mismo nombre y extensión sustituye solo su pista original al reproducirla.")
     filas = []
     for tipo in TIPOS:
         def ajustar(d, tipo=tipo):

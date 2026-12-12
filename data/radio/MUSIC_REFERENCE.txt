@@ -1,24 +1,14 @@
-PuertoBravo cheats - radio music reference
+undefined
+Private replacements: create data/radio/player and use the original filename
+AND extension. For example, data/radio/player/latina.mp3 replaces only
+data/radio/latina.mp3. The station name, pool and every unreplaced original stay
+the same; no duplicate or extra station is created. Unmatched player filenames
+are not extra stations. The same rule works inside mi_musica/player, where a
+replacement takes the place of the matching direct file in My music.
+To restore a track, remove your replacement yourself and restart or retune My
+music. Keep originals in place: they supply playlist entries and remain updatable.
 
-Place direct audio files in data/radio. Accepted extensions: .wav, .ogg, .flac,
-.mp3 (case-insensitive). The SoundFile decoder must support the file's real encoding.
-
-Station filename stems are case-sensitive and lowercase:
-bravo, latina, neon, calma, hierro, club, tropical.
-A stem by itself, or followed by an underscore and a suffix, joins that station.
-Examples: bravo.mp3, bravo_02.ogg, calma_evening.flac.
-Other root audio files become separate stations with a label derived from the name.
-Station pools randomize without immediately repeating a piece when possible.
-
-My music is data/radio/mi_musica. Its direct audio files play in filename order,
-wrapping around at the end. Retuning rescans My music. Restart for changed regular
-station lists. Arbitrary nested directories are not scanned as playlists.
-
-No M3U, PLS, JSON playlist, streaming-URL or ID3 naming syntax is implemented here.
-This text file is documentation; the audio scanner ignores it.
-
-Options > Updates > Radio updates defaults to preserving the entire folder.
-Only signed music from the PuertoBravo cheats channel can update regular stations.
-Update keeps local edits; Replace backs up previously managed files before changing
-them. Unknown private additions are retained. Components never change mi_musica.
-See docs/music-updates.md. Mute music in Sound and music options when desired.
+Every player directory under data/radio or data/musica and all of its contents
+remain private even with Replace. Core and component updates, restart recovery
+and rollback cannot overwrite or remove them. Originals outside player continue
+to follow the existing update choice. Private replacements are never packaged.

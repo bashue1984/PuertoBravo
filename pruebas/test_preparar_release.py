@@ -415,9 +415,11 @@ def test_modified_source_checkout_cannot_be_packaged(build):
 
 
 @pytest.mark.parametrize("location", ["runtime", "source"])
-def test_personal_files_are_never_distributed(build, location):
-    extra = {"extra_runtime": {"data/partidas/save.json": b"personal save"}} if location == "runtime" else {
-        "extra_source": {"data/partidas/save.json": "personal save"}}
+@pytest.mark.parametrize("private_path", ["data/partidas/save.json", "data/musica/menu/Player/pista.mp3",
+                                         "data/radio/player/sub/notas.txt"])
+def test_personal_files_are_never_distributed(build, location, private_path):
+    extra = {"extra_runtime": {private_path: b"personal save"}} if location == "runtime" else {
+        "extra_source": {private_path: "personal save"}}
     f = build(**extra)
     with pytest.raises(ValueError, match="personal"):
         package(f)

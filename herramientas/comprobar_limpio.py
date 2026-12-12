@@ -10,6 +10,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
+from juego import musica_personal as MP
+
+
 MODS_DE_SERIE = ("costa_dorada.pbm", "oficios_y_recados.pbm", "valdeolmos.pbm", "motor_y_asfalto.pbm",
                  "penas_altas.pbm", "isla_de_los_vientos.pbm", "noches_de_neon.pbm", "bahia_del_ocaso.pbm", "el_diablo.pbm", "rocaviva.pbm",
                  "new_calder.pbm")
@@ -85,6 +88,9 @@ def comprobar(raiz):
             if d in ("partidas_pruebas", "__pycache__") and base.startswith(data):
                 problemas.append("Sobra la carpeta " + os.path.relpath(os.path.join(base, d), raiz))
         for f in archivos:
+            relativa = os.path.relpath(os.path.join(base, f), raiz)
+            if MP.es_personal(relativa):
+                problemas.append("Música personal: " + relativa)
             if f.lower().endswith((".log", ".bak", ".tmp")):
                 problemas.append("Sobra " + os.path.relpath(os.path.join(base, f), raiz))
     # sonidos en FLAC (sin pérdida) y voces en data\voces, por historias: nada de los formatos y carpetas anteriores
