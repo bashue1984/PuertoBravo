@@ -1,0 +1,34 @@
+name: Evidencia compacta del control unitario
+on:
+  push:
+    branches: [work/unit-triage-1861-20261212]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidencia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-unit-63c62c7be0dbef3385c9285bd9a9e343c879aa68-1
+          run-id: 49028145918
+          github-token: ${{ github.token }}
+          path: evidencia
+      - name: Leer solo los fallos y el resumen
+        shell: python
+        run: |
+          from pathlib import Path
+          for path in sorted(Path("evidencia").rglob("*")):
+              if path.is_file():
+                  print("ARCHIVO", str(path), path.stat().st_size)
+          path = next(Path("evidencia").rglob("unit.log"))
+          lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+          print("RESUMEN_DE_FALLOS")
+          for line in lines:
+              if any(word in line for word in ("FAILED ", "ERROR ", "Resultado:", "omitidas", "SKIPPED ", "fallidas")):
+                  print(line[:1000])
+          print("ULTIMAS_LINEAS")
+          for line in lines[-230:]:
+              print(line[:500])
