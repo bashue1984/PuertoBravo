@@ -1,0 +1,245 @@
+"""Sondas del alma y de los recursos sobre los módulos reales de la distribución."""
+import copy
+import json
+import math
+
+COMPROBACIONES = (
+    "historical_native_distinct_bodies",
+    "historical_native_return_and_world_accounts",
+    "historical_native_completed_ending_unlock",
+    "spirit_native_observer_attack_guard",
+    "spirit_native_reincarnation_body_health_and_world",
+    "spirit_native_saved_soul",
+    "spirit_native_tenth_unlimited_progress",
+    "hospital_native_body_and_finances",
+    "spirit_native_new_game_reset",
+    "milk_npc_native_route_and_saved_actor",
+    "milk_npc_native_finite_wage",
+    "electric_native_payment_and_charge",
+    "bottle_native_backed_refund_once",
+    "furniture_native_condition_repair",
+)
+
+
+def _adulto(app, pygame, nativas):
+    p = nativas["_adulto"](app, pygame)
+    for k, v in dict(vida_realista=False, ciclo_vida=False, muerte_permanente=False,
+                    impuestos_facturas=False, mundo_se_abre=False, varios_protagonistas=True,
+                    brotes_ficticios=False, brotes_delictivos=False).items():
+        p.cfg[k] = v
+    p.j.hambre = p.j.sed = p.j.sueno = 0.
+    p.j.salud = p.j.salud_max
+    return p
+
+
+def _ir(p, ident, pygame, nativas):
+    nativas["_al_juego"](p.app, pygame)
+    l = p.lugares[ident]
+    if p.mundo.id != l.mapa:
+        p.cambiar_mapa(l.mapa, l.x, l.y)
+        nativas["_al_juego"](p.app, pygame)
+    p.j.x, p.j.y = l.x, l.y
+    return l
+
+
+def _espiritu(app, pygame, recibo, comprobar, elegir, nativas):
+    from juego import ciclo_vida as C, espiritu_estado as E, menus_espiritu as UI
+    from juego import mundo_compartido as MC
+    from juego.entidades import Persona
+
+    p = _adulto(app, pygame, nativas)
+    p.j.dinero, p.j.hab["punteria"], p.j.objetos["linterna"] = 4321, 1234, 3
+    C.cuerpo(p)["edad_dias"] = 33 * C.ANIO
+    presente = C.cuerpo(p)["id"]
+    p.sis.bienestar.estado()
+    p.sis.bienestar.recibir_impuestos(17)
+    p.sis.reparto_leche.resumen()
+    mundo = MC.capturar(p.j)
+    _ir(p, "pb1929_casa_familiar", pygame, nativas)
+    pasado = C.cuerpo(p)["id"]
+    comprobar(recibo, COMPROBACIONES[0],
+        pasado != presente and C.edad(p) == 18 and p.j.hab["punteria"] == 1234
+        and p.j.dinero != 4321 and p.j.objetos.get("linterna") != 3
+        and MC.capturar(p.j) == mundo and not E.datos(p).get("revelada")
+        and not p.sis.espiritu.entrar())
+    p.j.dinero = 123
+    p.j.objetos["linterna"] = 1
+    _ir(p, "casa_abuela", pygame, nativas)
+    regreso = C.cuerpo(p)["id"] == presente and C.edad(p) == 33 and p.j.dinero == 4321 and p.j.objetos["linterna"] == 3
+    _ir(p, "pb1929_casa_familiar", pygame, nativas)
+    comprobar(recibo, COMPROBACIONES[1],
+        regreso and C.cuerpo(p)["id"] == pasado and p.j.dinero == 123
+        and p.j.objetos["linterna"] == 1 and MC.capturar(p.j) == mundo)
+    m = copy.deepcopy(next(m for m in p.datos["misiones"] if m["id"] == "ncf1"))
+    p.iniciar_mision(m)
+    if not p.mision or p.mision["def"]["id"] != "ncf1":
+        comprobar(recibo, COMPROBACIONES[2], False, mission_start=False)
+    p._completar_mision()
+    nativas["_al_juego"](app, pygame)
+    comprobar(recibo, COMPROBACIONES[2], "ncf1" in p.completadas and E.datos(p).get("fin_1929"))
+    p.j.hab["punteria"], p.j.salud_max, p.j.salud = 1234, 125, 125
+    p.j.heridas.zonas, p.j.heridas.sangra, p.j.heridas.shock = {"pierna": 1}, 30, True
+    p.j.salud_vida.enferma = {"id": "gripe", "hasta": p.dia + 10}
+    p.j.salud_vida.muletas, p.j.salud_vida.seguro = p.dia + 5, True
+    p.j.salud_vida.cicatrices = ["en el brazo"]
+    p.j.vida_mas.cronica, p.j.vida_mas.diagnosticada = "asma", True
+    mundo = MC.capturar(p.j)
+    dinero, objetos, lugar = p.j.dinero, copy.deepcopy(p.j.objetos), (p.dia, p.reloj, p.mundo.id, p.pos())
+    UI.abrir(p)
+    elegir(app, pygame, "Volver a ser espíritu")
+    nativas["_al_juego"](app, pygame)
+    enemigo = Persona("enemigo", p.j.x + 1, p.j.y, "Adversario de la sonda")
+    enemigo.salud = 100
+    p.personas.append(enemigo)
+    p.objetivo, p.j.arma = enemigo, "punos"
+    antes = enemigo.salud, p.j.dinero, p.j.stats.get("golpes", 0)
+    p.atacar()
+    comprobar(recibo, COMPROBACIONES[3],
+        E.observador(p) and not E.puede_actuar(p) and E.datos(p).get("revelada")
+        and (enemigo.salud, p.j.dinero, p.j.stats.get("golpes", 0)) == antes)
+    UI.abrir(p)
+    elegir(app, pygame, "Reencarnar")
+    elegir(app, pygame, "Sí, reencarnar")
+    comprobar(recibo, COMPROBACIONES[4],
+        app.partida is p and C.cuerpo(p)["id"] != pasado and C.edad(p) == 18
+        and not E.en_espiritu(p) and p.j.hab["punteria"] == 2468 and p.j.salud_max == 250
+        and not p.j.heridas.zonas and not p.j.heridas.sangra and not p.j.heridas.shock
+        and not p.j.salud_vida.enferma and not p.j.salud_vida.muletas
+        and not p.j.vida_mas.cronica and not p.j.vida_mas.diagnosticada
+        and p.j.salud_vida.seguro and p.j.salud_vida.cicatrices == ["en el brazo"]
+        and p.j.dinero == dinero and p.j.objetos == objetos and MC.capturar(p.j) == mundo
+        and (p.dia, p.reloj, p.mundo.id, p.pos()) == lugar)
+    ident = C.cuerpo(p)["id"]
+    app.empezar_partida(json.loads(json.dumps(p.a_dict(), allow_nan=False)))
+    p = app.partida
+    nativas["_al_juego"](app, pygame)
+    comprobar(recibo, COMPROBACIONES[5],
+        C.cuerpo(p)["id"] == ident and E.datos(p).get("revelada")
+        and E.datos(p).get("reencarnaciones") == 1 and MC.capturar(p.j) == mundo)
+    for _ in range(9):
+        if not p.sis.espiritu.entrar() or not p.sis.espiritu.reencarnar():
+            comprobar(recibo, COMPROBACIONES[6], False, transition=False)
+    foco, xp = p.j.foco, p.j.hab["punteria"]
+    p.j.foco, p.j.hab["punteria"] = 0, 0
+    json.dumps(p.a_dict(), allow_nan=False)
+    comprobar(recibo, COMPROBACIONES[6],
+        E.datos(p)["reencarnaciones"] == 10 and E.forma(p)["ilimitados"]
+        and p.j.foco == foco and p.j.hab["punteria"] == xp
+        and math.isfinite(foco) and math.isfinite(xp))
+
+    p = _adulto(app, pygame, nativas)
+    ident, dinero = C.cuerpo(p)["id"], p.j.dinero
+    antes = p.dia * 1440 + p.reloj
+    coste = min(dinero, p.precio("hospital_urgencias", 150))
+    p.sis.bienestar.estado()
+    p.sis.bienestar.recibir_impuestos(13)
+    mundo = MC.capturar(p.j)
+    p.j.heridas.sangra = 30
+    p.j.salud = 0
+    p.morir()
+    nativas["_al_juego"](app, pygame)
+    comprobar(recibo, COMPROBACIONES[7],
+        app.partida is p and C.cuerpo(p)["id"] != ident and C.edad(p) == 18
+        and p.j.dinero == dinero - coste and p.dia * 1440 + p.reloj == antes + 360
+        and not p.j.heridas.sangra and p.j.salud == p.j.salud_max
+        and MC.capturar(p.j) == mundo)
+    p = _adulto(app, pygame, nativas)
+    comprobar(recibo, COMPROBACIONES[8], not E.datos(p) and not E.en_espiritu(p))
+
+
+def _recursos(app, pygame, recibo, comprobar, elegir, nativas):
+    from juego import reparto_npc as RN, energia_vehiculos as EV, envases_leche as EL
+    from juego import menus_reparto_leche as MR, muebles_portatiles as MP
+    from juego.recursos_oficios import AJ
+
+    p = _adulto(app, pygame, nativas)
+    p.cfg["vida_realista"] = p.cfg["combustible"] = True
+    l = _ir(p, "mercado_pb", pygame, nativas)
+    p.eventos.emitir("tiempo", minutos=.5 / p.segundos_por_minuto(), dt=.5)
+    s = p.sis.reparto_leche
+    r = RN.ronda(s)
+    if r is None:
+        comprobar(recibo, COMPROBACIONES[9], False, route_started=False)
+    ident, xy = r["id"], (r["x"], r["y"])
+    movio = 0 < math.dist(xy, (l.x, l.y)) <= AJ("velocidad_reparto") * .5 + .01 and not r["entregados"]
+    app.empezar_partida(json.loads(json.dumps(p.a_dict(), allow_nan=False)))
+    p = app.partida
+    nativas["_al_juego"](app, pygame)
+    s, r = p.sis.reparto_leche, RN.ronda(p.sis.reparto_leche)
+    comprobar(recibo, COMPROBACIONES[9],
+        movio and r is not None and r["id"] == ident and (r["x"], r["y"]) == xy and r["carga"] == 4
+        and sum(q.tag == "reparto_leche" for q in p.personas) == 1
+        and sum(v.modelo["id"] == "flotador_leche" for v in p.vehiculos) == 1)
+    b = s._libro()
+    def efectivo():
+        actual = b["reparto_npc"]
+        trabajador = actual["ronda"]
+        return (b["caja"] + sum(b["clientes"].values()) + b.get("envases", {}).get("caja", 0)
+                + trabajador["reserva"] + trabajador["bolsillo"]["dinero"] + actual.get("electricidad", 0))
+    fondos, dinero = efectivo(), p.j.dinero
+    for _ in range(100):
+        p.eventos.emitir("tiempo", minutos=30 / p.segundos_por_minuto(), dt=30)
+        if r["estado"] != "activo":
+            break
+    comprobar(recibo, COMPROBACIONES[10],
+        r["estado"] == "cobrado" and len(r["entregados"]) == 4 and r["carga"] == 0
+        and b["stock"] == 60 and b["reparto_npc"]["salarios"] == 8
+        and efectivo() == fondos and p.j.dinero == dinero and r["bolsillo"]["dinero"] == 8)
+    p.cfg["vida_realista"] = False
+    v = s._npc_vehiculo
+    l = _ir(p, "mercado_pb", pygame, nativas)
+    v.bateria = 6
+    dinero, caja, fecha = p.j.dinero, b["caja"], p.dia * 1440 + p.reloj
+    carga = EV.cargar(p, v, l)
+    comprobar(recibo, COMPROBACIONES[11],
+        carga and math.isclose(v.bateria, 20) and math.isclose(v.bateria_credito, 0)
+        and p.j.dinero == dinero - 7 and b["caja"] == caja
+        and math.isclose(p.dia * 1440 + p.reloj - fecha, 120)
+        and not EV.cargar(p, v, l))
+    p.j.mochila = []
+    p.pasar_horas(24)
+    EL.consumir(s)
+    hogar = _ir(p, "piso_centro", pygame, nativas)
+    MR.menu(p, hogar)
+    elegir(app, pygame, "Recoger las botellas vacías")
+    botella = next(x for x in p.j.mochila if x["id"] == EL.OBJETO)
+    p.j.mochila.append(copy.deepcopy(botella))
+    l = _ir(p, "mercado_pb", pygame, nativas)
+    MR.menu(p, l)
+    dinero, fianzas = p.j.dinero, s._libro()["envases"]["caja"]
+    elegir(app, pygame, "Devolver botellas")
+    primero = p.j.dinero
+    elegir(app, pygame, "Devolver botellas")
+    comprobar(recibo, COMPROBACIONES[12],
+        primero == dinero + 1 and p.j.dinero == primero
+        and s._libro()["envases"]["caja"] == fianzas - 1
+        and sum(x.get("id") == EL.OBJETO for x in p.j.mochila) == 1)
+    l = _ir(p, "trapero_hierro", pygame, nativas)
+    s = p.sis.trapero
+    compra = next(o for o in s.ofertas(l, "comprar") if o["id"] == "mueble_silla")
+    permiso = lambda: app.partida is p and app.pila[-1] is p
+    resultado = s.transferir(l, s.solicitud(l, compra, 1, permiso))
+    x = next((x for x in p.j.mochila if x["id"] == "mueble_silla"), None)
+    if not resultado["ok"] or x is None:
+        comprobar(recibo, COMPROBACIONES[13], False, furniture_purchase=False)
+    materiales = next(o for o in s.ofertas(l, "comprar") if o["tipo"] == "componentes")
+    if not s.transferir(l, s.solicitud(l, materiales, 8, permiso))["ok"]:
+        comprobar(recibo, COMPROBACIONES[13], False, component_purchase=False)
+    oferta = next(o for o in s.ofertas(l, "vender") if o.get("objeto") is x)
+    coste = s.reparacion(l, oferta)
+    dinero, piezas, fecha, estado = p.j.dinero, p.j.objetos["componentes_vehiculo"], p.reloj, MP.condicion(x)
+    solicitud = s.solicitud(l, oferta, 1, permiso)
+    resultado = s.reparar(l, solicitud)
+    comprobar(recibo, COMPROBACIONES[13],
+        resultado["ok"] and estado == 40 and MP.condicion(x) == 100
+        and p.j.dinero == dinero - coste["precio"]
+        and p.j.objetos["componentes_vehiculo"] == piezas - coste["componentes"]
+        and p.reloj > fecha and not s.reparar(l, solicitud)["ok"])
+
+
+def ejecutar(app, pygame, recibo, comprobar, elegir, nativas):
+    previo = copy.deepcopy(recibo["checks"])
+    _espiritu(app, pygame, recibo, comprobar, elegir, nativas)
+    _recursos(app, pygame, recibo, comprobar, elegir, nativas)
+    if recibo["checks"][:len(previo)] != previo:
+        raise RuntimeError("Se alteraron comprobaciones anteriores")
