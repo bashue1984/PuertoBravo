@@ -432,6 +432,14 @@
       "ayuda": "Conducción, puntería, resistencia, pesca y las demás suben al nivel diez, y la práctica de cocina al cien."
     },
     {
+      "id": "progreso_protegido",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Proteger estadísticas y habilidades completadas",
+      "ayuda": "Con este interruptor puesto, tus estadísticas beneficiosas que alcanzan cien y tus habilidades que alcanzan el nivel diez conservan su mayor valor guardado para este cuerpo. Incluye salud, salud máxima, blindaje, concentración, ánimo, prestigio, fama, cocina, forma física, joyería y Espíritu. Las habilidades conservan también la experiencia superior a seis mil, aunque el nivel y sus efectos siguen limitados a diez. Puedes seguir aumentando los valores. Quitar el truco o perder el permiso deja que bajen inmediatamente; volver a ponerlo recupera los mínimos de este mismo cuerpo. No protege a los NPC ni fija hambre, sed, sueño, suciedad, estrés o búsqueda policial. Permitir trucos sin poner este interruptor no cambia nada."
+    },
+    {
       "id": "habilidades",
       "categoria": "salud",
       "tipo": "menu",

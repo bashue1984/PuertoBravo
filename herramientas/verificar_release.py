@@ -227,7 +227,9 @@ def verify(archive, root, source_sha, run_id, run_attempt, previous_version):
                         "family_journal_prison_save_reload",
                         "family_journal_release_phone",
                         "family_native_adjacent_home_visits",
-                        "family_dead_contact_save_reload"}
+                        "family_dead_contact_save_reload",
+                        "protected_progress_native_lifecycle",
+                        "immortal_native_damage_and_vehicle"}
             <= {c.get("name") for c in checks}):
         raise ValueError("Compiled version or smoke receipt mismatch")
     updater = read_json(archive, "candidate-evidence/native-updater.json")

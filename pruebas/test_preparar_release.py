@@ -142,7 +142,9 @@ def build(tmp_path, monkeypatch):
                                      "family_journal_prison_save_reload",
                                      "family_journal_release_phone",
                                      "family_native_adjacent_home_visits",
-                                     "family_dead_contact_save_reload")],
+                                     "family_dead_contact_save_reload",
+                                     "protected_progress_native_lifecycle",
+                                     "immortal_native_damage_and_vehicle")],
                     })}
         state = {"source_sha": source_sha, "run_id": "12345", "run_attempt": "1",
                  "prepared": True, "built": True, "smoked": True, "candidate_only": True,
@@ -240,7 +242,9 @@ def replace_member(f, name, content, trust_new_archive=True):
     "family_journal_prison_save_reload",
     "family_journal_release_phone",
     "family_native_adjacent_home_visits",
-    "family_dead_contact_save_reload"
+    "family_dead_contact_save_reload",
+    "protected_progress_native_lifecycle",
+    "immortal_native_damage_and_vehicle"
 ])
 @pytest.mark.parametrize("defect", ["missing", "failed"])
 def test_public_life_compiled_checks_are_required(build, name, defect):

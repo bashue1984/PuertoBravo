@@ -323,6 +323,7 @@ def main():
         movimiento = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_movimiento_vehiculo.py")))["ejecutar"]
         musica_personal = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_musica_personal.py")))["ejecutar"]
         familia_diario = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_familia_diario.py")))["ejecutar"]
+        protecciones = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_protecciones.py")))["ejecutar"]
         manejadores = preparar(raiz, recibo)
         from juego import NOMBRE, VERSION, VERSION_BASE, edicion_comunidad, procesador
         recibo.update(name=NOMBRE, version=VERSION, version_base=VERSION_BASE)
@@ -346,6 +347,7 @@ def main():
         movimiento(app, pygame, recibo, comprobar, elegir, nativas_carretera)
         musica_personal(app, pygame, recibo, comprobar, elegir)
         familia_diario(app, pygame, recibo, comprobar, elegir, responder_laser)
+        protecciones(app, pygame, recibo, comprobar, elegir, nativas_carretera)
     except Exception as error:
         recibo["error"] = type(error).__name__ + ": " + str(error)
         recibo["traceback"] = traceback.format_exc()

@@ -1,5 +1,6 @@
 """Entidades del mundo: jugador, vehículos, personas y objetos."""
 from .i18n import tr
+from . import progreso_protegido as PP
 import math
 import random
 
@@ -22,6 +23,13 @@ from .estado_trapero import EstadoTrapero
 
 
 class Jugador:
+    def __setattr__(self, nombre, valor):
+        PP.asignar(self, nombre, valor)
+
+    def __getattribute__(self, nombre):
+        valor = object.__getattribute__(self, nombre)
+        return PP.leer(self, nombre, valor) if nombre in PP.CAMPOS else valor
+
     def __init__(self):
         self.x = 0.0
         self.y = 0.0
@@ -257,7 +265,7 @@ class Jugador:
         return {k: v for k, v in self.__dict__.items() if isinstance(v, Estado)}
 
     def a_dict(self):
-        d = dict(self.__dict__)
+        d = PP.guardado(self)
         d.pop("veh", None)
         d.pop("t_ataque", None)
         for k, e in self.estados().items():              # cada estado, con sus claves de siempre, sueltas (issue 102)
@@ -266,6 +274,10 @@ class Jugador:
         return d
 
     def de_dict(self, d):
+        with PP.carga(self):
+            self._leer_dict(d)
+
+    def _leer_dict(self, d):
         base = Jugador()
         estados = base.estados()
         for k, v in d.items():
