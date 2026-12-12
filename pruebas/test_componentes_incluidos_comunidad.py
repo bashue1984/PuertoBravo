@@ -85,6 +85,7 @@ def test_fuera_de_la_fuente_y_mod_editable_se_conservan(tmp_path):
 
 def test_assets_reales_puente_packs_y_componentes_nativos(tmp_path, monkeypatch):
     runtime = tmp_path / "PuertoBravo"
+    docs = {p["id"]: p for p in I.packs_documentados()}
     manifest = I.leer()
     total = sum(len(x["archivos"]) for x in manifest["componentes"].values())
     assert total > 3000
@@ -124,6 +125,10 @@ def test_assets_reales_puente_packs_y_componentes_nativos(tmp_path, monkeypatch)
     assert {c.id for c, _v in C.novedades(publicados)} == set(esperado)
     presentes = {p["id"]: p for p in packs.listar()}
     assert {"genny", "modelado_fisico", "alquimia"} <= set(presentes)
+    for ident in ("genny", "modelado_fisico", "alquimia"):
+        assert docs[ident]["n"] == presentes[ident]["n"]
+        assert docs[ident]["nombre"] == presentes[ident]["nombre"]
+        assert docs[ident]["clase"] == presentes[ident]["clase"]
     assert presentes["alquimia"]["clase"]["tipo"] == "extendido"
     assert presentes["modelado_fisico"]["clase"]["tomas"] > 0
     assert cifrado.leer_json(str(runtime / "data/mods/marisma_negra.pbm"))["mapas"]
@@ -154,13 +159,22 @@ def test_exportacion_nativa_usa_mundo_hidratado_y_no_toca_fuentes(tmp_path, monk
     assert uno.read_bytes() == dos.read_bytes()
     publicado = json.loads(uno.read_bytes())
     assert resultado["huella"] == publicado["huella"]
-    assert "marisma_negra" in publicado["mapas"] and "mn_fisga" in publicado["armas"]
-    assert "mn_barca" in publicado["modelos"] and "mn01" in publicado["misiones"]
+    with EM.datos_compilados(runtime):
+        datos = EM.mundo.cargar_datos(traducir=False)
+        assert "marisma_negra" in {m["id"] for m in datos["mapas"]}
+        assert "mn_fisga" in {a["id"] for a in datos["armas"]}
+    assert "marisma_negra" not in publicado["mapas"] and "mn_fisga" not in publicado["armas"]
+    assert "mn_barca" not in publicado["modelos"] and "mn01" not in publicado["misiones"]
     assert "gas_pimienta" not in publicado["armas"]
     assert "joyeria_pb" not in {l["id"] for m in publicado["mapas"].values() for l in m["lugares"]}
     assert {rel: hashlib.sha256((fuente / rel).read_bytes()).hexdigest() for rel in archivos} == antes
-    # Sin el componente, la huella y el mundo cambian de verdad.
-    (runtime / "data/mods/marisma_negra.pbm").unlink()
+    # Control positivo sobre la copia temporal: la exportación sí responde a
+    # permisos distintos; no usa una huella fija ni el mundo fuente sin extras.
+    archivo_mod = runtime / "data/mods/marisma_negra.pbm"
+    mod = cifrado.leer_json(str(archivo_mod))
+    assert mod["info"]["sin_conexion"]
+    mod["info"]["sin_conexion"] = False
+    cifrado.escribir_json(str(archivo_mod), mod, cifrado=True)
     segundo = EM.exportar(runtime)
     assert segundo["huella"] != resultado["huella"]
-    assert "marisma_negra" not in json.loads(uno.read_bytes())["mapas"]
+    assert "marisma_negra" in json.loads(uno.read_bytes())["mapas"]

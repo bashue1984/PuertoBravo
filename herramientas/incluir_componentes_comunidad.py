@@ -13,7 +13,7 @@ import sys
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
-from juego import componentes as C, componentes_comunidad as CC, cifrado  # noqa: E402
+from juego import componentes as C, componentes_comunidad as CC, cifrado, packs, rutas  # noqa: E402
 
 MANIFIESTO = "herramientas/componentes_incluidos_comunidad.json"
 
@@ -108,6 +108,30 @@ def registrar(destino, raiz=RAIZ, manifiesto=None):
         datos.setdefault("archivos", {})[cid] = sorted(ruta_protegida(rel) for rel in comp["archivos"])
     ruta.write_text(json.dumps(datos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return {cid: c["version"] for cid, c in manifiesto["componentes"].items()}
+
+
+def packs_documentados(raiz=RAIZ):
+    """El inventario nativo que se incluirá, sin copiar audio a la carpeta fuente."""
+    presentes = {p["id"]: p for p in packs.listar()}
+    for comp in leer(raiz)["componentes"].values():
+        if comp["tipo"] != "sonidos":
+            continue
+        rel, fila = next((rel, fila) for rel, fila in comp["archivos"].items() if rel.endswith(".flac"))
+        prefijo = "/".join(rel.split("/")[:3])
+        ident = rel.split("/")[2]
+        if ident in presentes:
+            continue
+        partes = Path(rel[len(prefijo) + 1:]).parts
+        fuente_pack = (Path(raiz) / fila["fuente"]).parents[len(partes) - 1]
+        anterior = rutas.PACKS
+        try:
+            rutas.PACKS = str(fuente_pack.parent)
+            opciones = packs.listar()
+        finally:
+            rutas.PACKS = anterior
+        opcion = next(p for p in opciones if p["id"] == fuente_pack.name)
+        presentes[ident] = dict(opcion, id=ident)
+    return [presentes[k] for k in sorted(presentes)]
 
 
 def main():
