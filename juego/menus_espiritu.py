@@ -73,9 +73,11 @@ def abrir(p):
             lista.append(Opcion(tr("Reencarnar"), confirmar, ayuda=tr("Vuelve a vivir como adulto en el mundo actual.")))
         elif E.local(p) and C.edad(p) >= 18:
             if E.datos(p).get("fin_1929") or p.truco_vale_aqui("volver_espiritu"):
-                lista.append(Opcion(tr("Volver a ser espíritu"), volver))
+                lista.append(Opcion(tr("Volver a ser espíritu"), volver,
+                    ayuda=tr("Deja tu cuerpo y continúa en este mundo como espíritu. Requiere completar 1929 o tener permiso para usar este truco.")))
             else:
-                lista.append(Opcion(tr("Termina la historia de 1929 para volver a ser espíritu sin trucos.")))
+                lista.append(Opcion(tr("Termina la historia de 1929 para volver a ser espíritu sin trucos."),
+                    ayuda=tr("Este acceso se desbloquea al completar un desenlace de 1929. Los trucos permiten volver a ser espíritu antes.")))
         if p.truco_vale_aqui("espiritu_poderes"):
             lista.append(Opcion(lambda: tr("Poderes del espíritu: {estado}").format(
                 estado=tr("activados") if p.truco("espiritu_poderes") else tr("desactivados")),
@@ -97,11 +99,16 @@ def movil_observador(p):
         return ejecutar
 
     menu = Menu(app, tr("Móvil del espíritu"), [
-        Opcion(tr("Espíritu y reencarnación"), hacer(lambda: abrir(p))),
-        Opcion(tr("Observar el lugar"), hacer(lambda: p.sis.espiritu_acciones.inspeccionar())),
-        Opcion(tr("Viajar como espíritu"), hacer(lambda: p.sis.espiritu_acciones.menu_viaje())),
-        Opcion(tr("Dónde estoy"), hacer(lambda: p.describir_aqui())),
-        Opcion(tr("Objetivo actual"), hacer(lambda: app.decir(p.objetivo_txt(), True))),
+        Opcion(tr("Espíritu y reencarnación"), hacer(lambda: abrir(p)),
+            ayuda=tr("Consulta tu forma, tus recuerdos y las opciones para volver a vivir en un cuerpo adulto.")),
+        Opcion(tr("Observar el lugar"), hacer(lambda: p.sis.espiritu_acciones.inspeccionar()),
+            ayuda=tr("Escucha el lugar cercano y, si es un edificio, puedes entrar para observar su interior.")),
+        Opcion(tr("Viajar como espíritu"), hacer(lambda: p.sis.espiritu_acciones.menu_viaje()),
+            ayuda=tr("Elige otra zona disponible de esta época y viaja allí sin vehículo.")),
+        Opcion(tr("Dónde estoy"), hacer(lambda: p.describir_aqui()),
+            ayuda=tr("Escucha tu posición y lo que hay a tu alrededor sin cambiar de lugar.")),
+        Opcion(tr("Objetivo actual"), hacer(lambda: app.decir(p.objetivo_txt(), True)),
+            ayuda=tr("Escucha la información de la persona, el vehículo u otro objetivo que tengas seleccionado.")),
         *p.sis.emisoras_locales.opciones_movil(),
     ], espiritu=True)
     app.abrir(menu)

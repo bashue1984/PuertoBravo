@@ -7,6 +7,7 @@ from juego import calle, ciclo_vida, combate, misiones, policia_golpes
 from juego.entidades import Jugador
 from juego.heridas import Heridas
 from juego.salud_social import SaludSocial
+from juego.suenos_noche import SuenosNoche
 
 
 def _contexto_local(p):
@@ -16,7 +17,8 @@ def _contexto_local(p):
     p.truco = lambda _: False
     p.cfg = {"invulnerable": False, "vida_realista": False,
              "heridas_zonas": False, "hemorragia": "no"}
-    p.sis = SimpleNamespace(salud_social=SaludSocial(p), heridas=Heridas(p))
+    p.sis = SimpleNamespace(salud_social=SaludSocial(p), heridas=Heridas(p),
+                            suenos_noche=SuenosNoche(p))
     return p
 
 

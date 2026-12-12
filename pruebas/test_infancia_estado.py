@@ -10,6 +10,7 @@ from juego import ciclo_vida as C, encuentros as E, infancia as I
 from juego.estado_infancia import EstadoInfancia
 from juego.entidades import Jugador
 from juego.eventos import Eventos
+from juego.infancia_compras import InfanciaCompras
 
 
 def _base(monkeypatch, *, inmortal=False, velocidad=1):
@@ -60,6 +61,7 @@ def _base(monkeypatch, *, inmortal=False, velocidad=1):
     monkeypatch.setattr(I.F, "capturar_botin", anotar("familia_capturar"))
     monkeypatch.setattr(C.random, "random", lambda: 1.0)
     s = I.Infancia(p)
+    p.sis = SimpleNamespace(infancia=s, infancia_compras=InfanciaCompras(p))
     npc = C.nuevo_cuerpo(p, edad=30, ident="npc:prueba")
     npc["limite_dias"] = 200 * C.ANIO
     monkeypatch.setattr(C, "_registros", lambda partida: [

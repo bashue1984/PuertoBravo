@@ -156,9 +156,11 @@ class EspirituAcciones(Subsistema):
             return False
         l = lugar or p.lugar_al_alcance()
         if l is not None:
-            opciones = [Opcion(tr("Escuchar la descripción"), lambda: p.decir(l.nombre + ". " + l.desc, True))]
+            opciones = [Opcion(tr("Escuchar la descripción"), lambda: p.decir(l.nombre + ". " + l.desc, True),
+                ayuda=tr("Lee el nombre y la descripción de este lugar sin realizar una acción física."))]
             if CI.es_edificio(l):
-                opciones.append(Opcion(tr("Observar el interior"), lambda: self.entrar(l)))
+                opciones.append(Opcion(tr("Observar el interior"), lambda: self.entrar(l),
+                    ayuda=tr("Entra en el edificio para observarlo. Sigues sin poder comprar, combatir ni manipular objetos.")))
             p.app.abrir(Menu(p.app, l.nombre, opciones, espiritu=True))
         else:
             p.fijado_decir() if p.objetivo is not None else p.describir_aqui()
@@ -184,7 +186,8 @@ class EspirituAcciones(Subsistema):
                 p.app.cerrar(menu)
                 x, y = destino.punto_libre(destino.ancho / 2, destino.alto / 2)
                 p.cambiar_mapa(destino.id, x, y, p.j.rumbo)
-            opciones.append(Opcion(mapa.nombre, viajar))
+            opciones.append(Opcion(mapa.nombre, viajar,
+                ayuda=tr("Viaja al centro de una zona disponible de esta misma época. Conservas tu forma de espíritu.")))
         menu = Menu(p.app, tr("Viajar como espíritu"), opciones, espiritu=True)
         p.app.abrir(menu)
 

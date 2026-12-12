@@ -33,5 +33,25 @@ jobs:
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
       - name: Calendario y fronteras infantiles con estado real
         run: python herramientas/probar_rapido.py pruebas/test_infancia_estado.py pruebas/test_infancia_guardas.py pruebas/test_infancia_rutina.py pruebas/test_prision_prologo.py -n 4 -- -m unit
+      - name: Ayudas F1 nativas
+        run: python -m pytest pruebas/test_172_ayudas.py -q
       - name: Controles rotos de combate y almacenamiento
         run: python herramientas/comprobar_regresion_infancia.py
+      - name: Control roto de ayuda F1
+        run: |
+          @'
+          from pathlib import Path
+          import subprocess, sys
+          p = Path("juego/menus_espiritu.py")
+          original = p.read_bytes()
+          texto = original.decode("utf-8")
+          marca = ', ayuda=tr("Consulta tu forma, tus recuerdos y las opciones para volver a vivir en un cuerpo adulto.")'
+          assert texto.count(marca) == 1
+          try:
+              p.write_text(texto.replace(marca, "", 1), encoding="utf-8")
+              r = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_172_ayudas.py::test_cada_opcion_de_menu_tiene_su_ayuda", "-q"])
+              assert r.returncode == 1, "La opción rota debe faltar en la ayuda F1"
+          finally:
+              p.write_bytes(original)
+          subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_172_ayudas.py", "-q"], check=True)
+          '@ | python -
