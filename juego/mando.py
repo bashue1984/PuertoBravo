@@ -351,6 +351,7 @@ SIN_BOTON = {
     "Números del 1 al 9": tr("las armas se eligen con arma siguiente y arma anterior, o en Inventario, Armas"),
     "Re Pág y Av Pág": tr("los mensajes anteriores se repasan con LB y RB, o L1 y R1, dentro de cualquier menú, también en el de acciones"),
     "Frenada automática": tr("no es una tecla: es una ayuda de la conducción asistida"),
+    "Movimiento en vehículos": tr("no es una tecla: explica la opción de giros o brújula para conducir; se cambia en Opciones, Movimiento y conducción"),
     "Control F1": tr("el modo para aprender las teclas es del teclado; con mando, la ayuda de teclas y botones dice lo que hace cada botón"),
     "Helicóptero": tr("no es una tecla: explica cómo se pilota. La altura va en la palanca derecha, a los lados, y la travesía tiene sus propios botones"),
     "En el mar": tr("no es una tecla: explica cómo se llevan los barcos"),

@@ -2,13 +2,13 @@
 import math
 import random
 import time
+from functools import cache
 
 from .ajustes import Ajustes
 from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import ciclo_vida as C, defensa_propia as DP, mente as MN
-from . import realismo_npc as RN, necesidades_npc as NN
+from . import defensa_propia as DP, mente as MN
 from . import trucos_supervivencia as TS
 
 AJ = Ajustes("estres_personas", {"radio_peligro": 40, "radio_dolor": 1, "delito": 4}, {
@@ -22,11 +22,20 @@ AJ = Ajustes("estres_personas", {"radio_peligro": 40, "radio_dolor": 1, "delito"
 ACTITUDES = ("rechaza", "indiferente", "disfruta")
 
 
+@cache
+def _sistemas():
+    # Los cuerpos y PNJ cargan mundo, que consulta mente.huecos al inicializarse.
+    # Estas dependencias solo hacen falta al consultar un cuerpo durante el juego.
+    from . import ciclo_vida, realismo_npc, necesidades_npc
+    return ciclo_vida, realismo_npc, necesidades_npc
+
+
 def activo(p):
     return MN.estres_activo(p) and DP.local(p)
 
 
 def _npc(p, q):
+    _, RN, NN = _sistemas()
     return NN.humano(q) and RN._valido(p, q)
 
 
@@ -46,7 +55,7 @@ def estado(p, q):
     """El cuerpo canónico guarda la actitud y el reloj aunque cambie de escena."""
     if q is p.j:
         return p.mv()
-    cuerpo = C.cuerpo(p, q)
+    cuerpo = _sistemas()[0].cuerpo(p, q)
     d = cuerpo.get("estres_social")
     if not isinstance(d, dict):
         d = cuerpo["estres_social"] = {}
@@ -106,7 +115,7 @@ def delito(p, autor, victima=None, cantidad=None):
         autores = getattr(victima, "_estres_autores", None)
         if not isinstance(autores, dict):
             autores = victima._estres_autores = {}
-        ident, ahora = str(C.cuerpo(p, autor)["id"]), time.monotonic()
+        ident, ahora = str(_sistemas()[0].cuerpo(p, autor)["id"]), time.monotonic()
         if ahora - autores.get(ident, -1e9) < MN.AJE("cada_seg"):
             return
         autores[ident] = ahora
@@ -137,6 +146,7 @@ def sonido(p, nombre, xy, n):
         return
     radio = AJ("radio_dolor" if nombre.startswith("dolor") else "radio_peligro")
     ahora = time.monotonic()
+    _, RN, NN = _sistemas()
     for q in RN.actores(p):
         if q is p.j or not NN.humano(q) or NN.oculto(p, q) or math.hypot(q.x - punto[0], q.y - punto[1]) > radio:
             continue
