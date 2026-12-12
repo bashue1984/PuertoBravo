@@ -229,3 +229,43 @@ def test_datos_editor_y_traducciones():
         assert not problema(es, en), (es, en)
     cargadas = i18n._textos_de_mods("en", {})
     assert cargadas["Comprar dulces con tu familiar"] == "Shop for sweets with your guardian"
+
+
+def test_pedido_infantil_no_autoriza_otra_cantidad_consumo_o_negocio(familia, monkeypatch):
+    p = familia
+    m = abrir(p)
+    c, comprobar = p.sis.comercio_local, []
+    original = c.comprar
+    def comprar(l, servicio, item, **kw):
+        s = kw["solicitud"]
+        antes = foto(p)
+        assert not original(l, servicio, item, 2, solicitud=s)["ok"]
+        assert not original(l, servicio, "cafe_lata", solicitud=s)["ok"]
+        assert not original(l, servicio, item, modo="comer", solicitud=s)["ok"]
+        modo = s.modo
+        s.modo = "negocio"
+        assert not c.comprar_negocio(l, solicitud=s)["ok"]
+        s.modo = "caja"
+        assert not c.cobrar(l, solicitud=s)["ok"]
+        s.modo = modo
+        assert foto(p) == antes
+        comprobar.append(True)
+        return original(l, servicio, item, **kw)
+    monkeypatch.setattr(c, "comprar", comprar)
+    producto(p, m, "pan").accion()
+    assert comprobar == [True] and sum(x["n"] for x in p.j.encima) == 1
+
+
+def test_compra_infantil_tiene_formulario_sin_campos_perdidos():
+    from editor import modelo
+    from editor.esquema_infancia_compras import aplicar
+    base = Path(__file__).resolve().parents[1] / "data/datos"
+    datos = json.loads((base / "infancia_compras.json").read_text(encoding="utf-8"))
+    mod = modelo.Mod.desde_crudo(datos)
+    assert mod.extra == {}
+    assert mod.crudo() == datos
+    assert all("_extra" not in x for x in mod.secciones["infancia_compras"])
+    formularios, secciones = {}, []
+    aplicar(formularios, secciones)
+    aplicar(formularios, secciones)
+    assert [s[0] for s in secciones] == ["infancia_compras"]
