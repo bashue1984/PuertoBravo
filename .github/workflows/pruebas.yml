@@ -48,6 +48,18 @@ jobs:
           python -m pip install -r requirements-dev.txt 2>&1 | Tee-Object -FilePath gate-evidence/dependencies.log
           exit $LASTEXITCODE
 
+      - name: Verify release summary fits updater limits
+        shell: python
+        run: |
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path.cwd()))
+          from herramientas import publicar_release as publication
+          notes = Path("docs", "manual-release-" + publication.VERSION + ".md").read_text(encoding="utf-8")
+          if not notes.strip() or len(notes) > 6000:
+              raise SystemExit("Release summary must contain between 1 and 6000 characters.")
+          print("Release summary verified:", len(notes), "characters.")
+
       - name: Check syntax and undefined names
         shell: pwsh
         run: |
