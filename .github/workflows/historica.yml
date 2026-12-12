@@ -35,6 +35,8 @@ jobs:
           exit $LASTEXITCODE
       - name: Native historical regression
         run: python herramientas/probar_rapido.py pruebas/test_historica.py pruebas/test_espiritu_core.py pruebas/test_doble_jugador.py pruebas/test_esquemas_de_datos.py -n 4
+      - name: Native New Calder entry and editor compatibility
+        run: python -m pytest pruebas/test_183_new_calder.py::test_el_mod_pasa_el_revisor_del_editor pruebas/test_183_new_calder.py::test_se_entra_a_pie_por_el_baul_tras_la_notaria pruebas/test_183_new_calder.py::test_en_coche_no_se_entra_en_el_baul -q
       - name: Deliberately broken identity and provenance controls
         shell: python
         run: |
@@ -53,3 +55,21 @@ jobs:
           if result != 1:
               raise SystemExit("A reused present-day body must fail the native identity assertion.")
           print("NEGATIVE CONTROL: reused earthly identity rejected")
+      - name: Deliberately broken childhood provenance
+        shell: python
+        run: |
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          import pytest
+          from juego import vidas_epocas as V
+          original = V.crear_linea
+          def broken(p):
+              line = original(p)
+              line["diario"] = []
+              return line
+          V.crear_linea = broken
+          result = pytest.main(["pruebas/test_historica.py::test_crianza_solo_refleja_registro_real_no_inventa_notas", "-q"])
+          if result != 1:
+              raise SystemExit("Lost real childhood history must fail the native provenance assertion.")
+          print("NEGATIVE CONTROL: lost real childhood provenance rejected")

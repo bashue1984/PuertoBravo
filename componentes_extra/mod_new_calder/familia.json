@@ -1,0 +1,126 @@
+{
+  "mapa": {
+    "id": "puerto_bravo_1929",
+    "nombre": "Puerto Bravo, 1929",
+    "tipo": "ciudad",
+    "avenidas": [
+      "Avenida del Puerto",
+      "Avenida del Olivar",
+      "Avenida de la Estación"
+    ],
+    "calles": [
+      "Calle de las Casas",
+      "Calle del Mercado",
+      "Calle de la Ribera"
+    ],
+    "barrios": [
+      {
+        "id": "pb1929_barrio",
+        "nombre": "El barrio de las primeras casas",
+        "i": [
+          0,
+          2
+        ],
+        "j": [
+          0,
+          2
+        ],
+        "ambiente": "amb_nc_irpinia",
+        "vehiculos": [
+          "nc_berlina",
+          "nc_reparto",
+          "bici"
+        ],
+        "descripcion": "Puerto Bravo en 1929: pequeñas casas, un mercado y solares junto al camino del puerto."
+      }
+    ],
+    "bloques": {
+      "0,0": "hierba",
+      "1,1": "plaza"
+    },
+    "trafico": 2,
+    "peatones": 3,
+    "nombre_objeto": "Recuerdo de 1929",
+    "casetes": [],
+    "vias": [],
+    "transporte": [],
+    "epoca": 1929,
+    "guia_llegada": "Aquí puedes construir la casa familiar, conocer a tu futura pareja y criar a los dos futuros progenitores en familias distintas. Vida y familia de 1929, en el teléfono, conserva los pasos y sus fuentes. El coche de línea vuelve a New Calder.",
+    "lugares": [
+      {
+        "id": "pb1929_casa_familiar",
+        "nombre": "Solar de la casa familiar",
+        "tipo": "monumento",
+        "bloque": [
+          0,
+          0
+        ],
+        "lado": "S",
+        "pos": 35,
+        "desc": "Un solar donde puedes contratar la construcción de la futura casa de la familia. Las decisiones están en Vida y familia de 1929, en el teléfono.",
+        "precio": 12000,
+        "garaje": 1
+      },
+      {
+        "id": "pb1929_casa_soler",
+        "nombre": "Casa de la otra familia",
+        "tipo": "casa",
+        "bloque": [
+          1,
+          0
+        ],
+        "lado": "S",
+        "pos": 35,
+        "desc": "Aquí vive una familia distinta. Su hijo crecerá junto al vuestro; las dos criaturas conservarán progenitores diferentes.",
+        "precio": 15000,
+        "garaje": 1
+      },
+      {
+        "id": "pb1929_hospital",
+        "nombre": "Hospital de Puerto Bravo, 1929",
+        "tipo": "hospital",
+        "bloque": [
+          0,
+          1
+        ],
+        "lado": "S",
+        "pos": 35,
+        "desc": "Un hospital del barrio donde las parejas adultas pueden acordar un nacimiento y recibir cuidados."
+      },
+      {
+        "id": "pb1929_regreso",
+        "nombre": "Coche de línea a New Calder",
+        "tipo": "salida",
+        "bloque": [
+          1,
+          1
+        ],
+        "lado": "S",
+        "pos": 35,
+        "desc": "El coche de línea conecta Puerto Bravo con New Calder en la misma época.",
+        "a_mapa": "new_calder",
+        "a_lugar": "nc_puerto_bravo",
+        "a_pie": true,
+        "horas": 1,
+        "opcion": "Viajar a New Calder"
+      }
+    ]
+  },
+  "salida": {
+    "id": "nc_puerto_bravo",
+    "nombre": "Coche de línea a Puerto Bravo, 1929",
+    "tipo": "salida",
+    "bloque": [
+      0,
+      0
+    ],
+    "lado": "N",
+    "pos": 35,
+    "desc": "Un coche de línea hacia el pequeño Puerto Bravo de 1929, donde puedes construir una casa y formar una familia.",
+    "a_mapa": "puerto_bravo_1929",
+    "a_lugar": "pb1929_regreso",
+    "a_pie": true,
+    "horas": 1,
+    "opcion": "Viajar a Puerto Bravo, 1929"
+  }
+}

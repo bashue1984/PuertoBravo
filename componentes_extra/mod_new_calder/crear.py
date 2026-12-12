@@ -24,6 +24,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import ciudad as C                       # noqa: E402
+import vidas_familiares as VF             # noqa: E402
 from comun import ARCHIVO, MAPA, RAIZ    # noqa: E402
 
 CAPITULOS = {"70": "New Calder: la herencia", "71": "New Calder: el vapor de Puerto Bravo", "72": "New Calder: los Varrone",
@@ -46,7 +47,7 @@ def misiones():
 
 
 def new_calder():
-    return {
+    return VF.ampliar({
         "info": {"nombre": "New Calder, 1929", "autor": "Puerto Bravo", "version": "1.0", "sin_conexion": True, "capacidades": ["epocas"],
                  "descripcion": "Una herencia de Estados Unidos: el baúl de tu bisabuelo o bisabuela, que se fue de Puerto Bravo en 1929. Al abrir su diario vives "
                                 "sus memorias en New Calder, una ciudad portuaria en plena Ley Seca: ocho barrios, tres familias que se disputan el contrabando "
@@ -68,7 +69,7 @@ def new_calder():
         "carreras": C.carreras(),
         "comidas": C.comidas(),
         "peces": C.peces(),
-    }
+    })
 
 
 def escribir(crudo, ruta=ARCHIVO):

@@ -309,3 +309,26 @@ def test_editor_datos_historicos_sin_excepciones(robot):
     m = modelo.Mod.desde_crudo({"historica": p.datos["historica"]})
     errores, avisos = modelo.comprobar(m, modelo.Catalogo())
     assert not errores, (errores, avisos)
+
+def test_menu_nativo_decision_obsoleta_no_cambia_otra_vida(robot):
+    p = partida(robot)
+    s = pasado(p)
+    p.j.dinero = 20000
+    UI.abrir(s)
+    menu = p.app.pila[-1]
+    opcion = next(o for o in menu.opciones if o.texto.startswith("Construir la casa"))
+    guardada = opcion.accion
+    ir(p, "casa_abuela")
+    antes = p.j.dinero
+    guardada()
+    assert p.j.dinero == antes and not F.datos(s).get("obra")
+
+
+def test_casa_baul_del_presente_sigue_siendo_destino_historico(robot):
+    from juego import epocas
+    p = partida(robot)
+    p.j.propiedades.append("casa_abuela")
+    p.j.baul_epoca["casa"] = "casa_abuela"
+    pasado(p)
+    assert epocas.casa_baul(p) is p.lugares["casa_abuela"]
+    assert "casa_abuela" not in p.j.propiedades

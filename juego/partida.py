@@ -1006,6 +1006,10 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         return (buscar("salida") if en_coche and not volando else None) or buscar()
 
     def cambiar_mapa(self, mapa_id, x, y, rumbo=None, texto=None):
+        if mapa_id not in self.mapas:
+            self.app.son("error")
+            self.decir(tr("Ese destino no está disponible."))
+            return
         j = self.j
         cerrada = self.sis.mundo_abierto.cerrada(mapa_id)            # el mundo que se abre poco a poco (mundo_abierto.py, 1.8.5)
         if not self.mapa_jugable(mapa_id) or cerrada:                # o una expansión que solo se juega sin conexión (enlinea.py)
