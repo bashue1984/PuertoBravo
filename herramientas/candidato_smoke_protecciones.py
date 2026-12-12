@@ -10,8 +10,15 @@ def ejecutar(app, pygame, recibo, comprobar, elegir, nativas):
 
     p = nativas["_adulto"](app, pygame)
     p.cfg["permitir_trucos"] = True
-    C.cuerpo(p)
+    p.cfg["vida_realista"] = False
+    # Formato de una partida adulta antigua que todavía no necesitó identidad vital.
+    datos = copy.deepcopy(p.a_dict())
+    datos["jugador"]["ciclo_vida"] = {}
+    app.empezar_partida(datos)
+    p = app.partida
+    sin_cuerpo = not p.j.ciclo_vida
     p.truco_alternar(PP.TRUCO)
+    identidad = sin_cuerpo and bool(p.j.ciclo_vida.get("jugador", {}).get("id")) and not p.cfg["vida_realista"]
     p.j.salud_max = p.j.salud = 150
     p.j.animo = 130
     p.j.hab["punteria"] = 7200
@@ -40,9 +47,9 @@ def ejecutar(app, pygame, recibo, comprobar, elegir, nativas):
     apagado = p.j.animo == 20
     p.truco_alternar(PP.TRUCO)
     comprobar(recibo, "protected_progress_native_lifecycle",
-              mantiene and sube and salud and restaurado and apagado
+              identidad and mantiene and sube and salud and restaurado and apagado
               and p.j.animo == 150 and C.cuerpo(p)["id"] == ident,
-              menu_floor=mantiene, extra_xp=sube, damage_floor=salud,
+              legacy_identity_initialized=identidad, menu_floor=mantiene, extra_xp=sube, damage_floor=salud,
               first_write_after_permission=restaurado, immediate_disable=apagado)
 
     p = nativas["_adulto"](app, pygame)

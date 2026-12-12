@@ -15,12 +15,16 @@ def test_sonda_nativa_de_protecciones(robot):
 
 @pytest.mark.parametrize("rotura,nombre", [
     ("progreso", "protected_progress_native_lifecycle"),
+    ("identidad", "protected_progress_native_lifecycle"),
     ("muerte", "immortal_native_damage_and_vehicle"),
 ])
 def test_sonda_rechaza_protecciones_retiradas(robot, monkeypatch, rotura, nombre):
     from juego import progreso_protegido as PP, proteccion_jugador as PJ
     if rotura == "progreso":
         monkeypatch.setattr(PP.Progreso, "ajustar", lambda self, j, grupo, clave, valor: valor)
+    elif rotura == "identidad":
+        original = PP.Progreso.cuerpo
+        monkeypatch.setattr(PP.Progreso, "cuerpo", lambda self, j, crear=False: original(self, j))
     else:
         monkeypatch.setattr(PJ, "vigente", lambda p: False)
     recibo = {"checks": []}
