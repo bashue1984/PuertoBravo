@@ -58,8 +58,8 @@ jobs:
                   raise RuntimeError("Mutation anchor is not unique: " + path)
               try:
                   file.write_text(original.replace(old, replacement), encoding="utf-8")
-                  result = subprocess.run([sys.executable, "herramientas/probar_rapido.py",
-                      "pruebas/test_sucesion_estres.py", "-n", "1", "--", "-k", test],
+                  result = subprocess.run([sys.executable, "-m", "pytest",
+                      "pruebas/test_sucesion_estres.py", "-q", "-k", test],
                       text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                   print(result.stdout)
                   if result.returncode != 1 or "AssertionError" not in result.stdout or "1 failed" not in result.stdout:
