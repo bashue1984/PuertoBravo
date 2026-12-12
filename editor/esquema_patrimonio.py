@@ -6,7 +6,9 @@ def c(k, e, t="texto", **kw):
     return dict(k=k, e=e, t=t, **kw)
 
 
-def aplicar(esquemas, secciones):
+def aplicar(esquemas, secciones, tipos):
+    if not any(k == "patrimonio" for k, _ in tipos):
+        tipos.append(("patrimonio", tr("Patrimonio histórico recreado")))
     esquemas["patrimonio_lugar"] = {
         "titulo": tr("Lugar de patrimonio recreado"),
         "resumen": lambda d: d.get("lugar", ""),

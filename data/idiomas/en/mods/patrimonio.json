@@ -54,6 +54,7 @@
     "Permite las visitas, tertulias y atracciones de las recreaciones históricas. Cada actividad anuncia horario, precio y duración; solo mejora el ánimo una vez al día. Las compras de comida y las salidas infantiles acompañadas siguen sus reglas propias.": "Enable visits, discussions and rides at the historical recreations. Each activity states its hours, price and duration and improves mood once per day. Food purchases and supervised childhood outings retain their own rules.",
     "Abres el compartimento de la ración pagada. ": "You open the compartment containing your paid portion. ",
     "Pagar {precio} y abrir el compartimento de {nombre}": "Pay {precio} and open the {nombre} compartment",
-    "Automat: compartimento de una ración": "Automat: single-portion compartment"
+    "Automat: compartimento de una ración": "Automat: single-portion compartment",
+    "Patrimonio histórico recreado": "Historical heritage recreations"
   }
 }
