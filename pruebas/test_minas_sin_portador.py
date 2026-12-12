@@ -13,7 +13,7 @@ def test_minas_adherentes_sin_portador_se_colocan_a_pie(robot, seleccion):
     _poner(p, "minas", "minas_vehiculos")
     x, y = p.pos()
     if seleccion == "persona":
-        p.objetivo = Persona("civil", x + 2, y, "Testigo")
+        p.objetivo = Persona("civil", x + 20, y, "Testigo")
         p.personas.append(p.objetivo)
     elif seleccion != "ninguna":
         distancia = 100 if seleccion == "lejano" else 2
