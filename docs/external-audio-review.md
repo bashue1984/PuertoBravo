@@ -19,3 +19,13 @@ The supplied [public site](https://crimlife-6ccd1.web.app/) describes a city map
 The requester reports that audio was generated with Suno and MusicGPT. This is requester-supplied background, not an independently verified asset provenance record or a reuse statement from the game's maintainers. No account, login, private game database or player data was accessed.
 
 Original areas inspired by general city functions can be designed within Puerto Bravo. Copying a recording or map requires a separately documented source decision; availability on a public page and the generation method alone do not establish that decision.
+
+## Original recording alternatives reviewed on 2026-12-12
+
+These are candidate sources, not additions to this release. No recordings from these pages have been downloaded, auditioned or mixed during this review.
+
+- [SnakeF8's SECOND Authentic Gun Sounds Pack](https://f8studios.itch.io/snakes-second-authentic-gun-sounds-pack): creator-recorded firearms, including pistol, rifle and shotgun shots and handling. The author explicitly permits commercial use without mandatory credit. In the page's comments, the author explicitly calls the pack public domain and accepts the CC0 description. The original page provides the download and this permission discussion. Retain that evidence and voluntary credit when selecting recordings.
+- [Heckler & Koch G3 by areniporgen](https://freesound.org/people/areniporgen/sounds/712577/): the original recording page identifies outdoor semi-automatic and automatic fire and explicitly applies CC0. The original download requires a Freesound account.
+- [Taurus G2c Misc. Foley by NoonerBear](https://freesound.org/people/NoonerBear/sounds/589844/): owner-recorded magazine, reload and handling effects, explicitly CC0 on the original page. The original download requires a Freesound account.
+
+Selection still requires listening, appropriate trimming, level matching and native playback checks. A suitable licence does not itself establish that a recording fits the game's timing, spatial cues or existing mix. Keep source URLs, author names, licence evidence and transformation records with any assets eventually bundled.
