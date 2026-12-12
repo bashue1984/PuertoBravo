@@ -1585,7 +1585,7 @@ class Misiones:
             if g and g["solo"] and o.dist(*self.pos()) <= g["radio"]:      # la abre uno de los tuyos: no hace falta tocarla
                 self._empezar_a_abrir(ms, p, total)
             return
-        cerca = o.dist(*self.pos()) <= (g["radio"] if g else 5.0) and self.j.veh is None
+        cerca = self.truco("recoger_todo") or (o.dist(*self.pos()) <= (g["radio"] if g else 5.0) and self.j.veh is None)
         if not cerca:
             if not ab["pausa"]:
                 ab["pausa"] = True

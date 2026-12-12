@@ -3,6 +3,7 @@
 Los límites calculados son enteros finitos: ningún inventario ni partida guarda
 infinito, ni se modifican los modelos compartidos de otros personajes.
 """
+from . import recogida_automatica
 
 
 def activo(p, ident):
@@ -34,7 +35,7 @@ def capacidad(p, base, usado, cantidad=1):
 
 
 def recoger_pecios(p):
-    if not activo(p, "recoger_hallazgos"):
+    if not (activo(p, "recoger_hallazgos") or activo(p, "recoger_todo")):
         return
     from .pecios import PECIOS
     from .mochila import CATALOGO
@@ -46,9 +47,11 @@ def recoger_pecios(p):
         for c in list(p._pendientes(pe)):
             if c["objeto"]:
                 item = CATALOGO.get(c["objeto"])
-                if item is None or (not activo(p, "capacidad_ilimitada") and p.moc_libre() < item["peso"]):
+                if item is None or (not activo(p, "recoger_todo") and not activo(p, "capacidad_ilimitada")
+                                   and p.moc_libre() < item["peso"]):
                     continue
-            p._hallazgo(pe, c)
+            with recogida_automatica.capacidad(p):
+                p._hallazgo(pe, c)
 
 
 def paso(p, dt):

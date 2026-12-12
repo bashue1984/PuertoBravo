@@ -741,13 +741,7 @@ class Combate:
                     self.guerra_baja(p)
                 if not defensa and not getattr(self, "_riesgo_sin_testigo", False) and getattr(self, "_cm_autor_npc", None) is None:
                     self.cm_suceso("abatido", p.x, p.y)
-            if not trucos_robo.tomado(p) and (p.tipo != "civil" and random.random() < 0.6 or random.random() < 0.2):
-                o = Objeto("dinero", tr("Dinero en el suelo"), p.x, p.y)
-                o.valor = random.randint(20, 120) if p.tipo != "civil" else random.randint(5, 50)
-                self.objetos.append(o)
-            self.soltar_botin(p)                                 # y la munición de su arma o, con la opción, el arma
-            if not trucos_robo.tomado(p) and p.tipo not in ("aliado", "perro", "policia"):
-                self.moc_botin("caido", p.x, p.y)                # y alguna vez, algo de valor (mochila.py)
+            botin_caidos.soltar(self, p)
             if self.objetivo is p:
                 self.objetivo = None
                 if self.cfg["punteria"] == "completa" and not trucos_armas.activo(self, "alcance_mapa"):
@@ -1661,7 +1655,7 @@ from . import objetivos_mision
 from . import justicia_npc
 from . import vigilancia_armas
 from . import calle
-from . import causas_combate
+from . import causas_combate, botin_caidos
 from . import vehiculos_delincuentes
 from . import vigilancia_bugs
 from . import justicia_entrega

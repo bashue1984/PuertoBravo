@@ -548,7 +548,7 @@ class Limpieza:
         """Recoge una tanda ya activa; no mueve plazos, vertidos ni viajes."""
         from .trucos_supervivencia import activo
         t = self.trabajo
-        if (not activo(self, "recoger_hallazgos") or not t or t.get("tipo") != "limpieza"
+        if (not (activo(self, "recoger_hallazgos") or activo(self, "recoger_todo")) or not t or t.get("tipo") != "limpieza"
                 or t.get("fase") == "zarpar" or t.get("mapa") != self.mundo.id or not t.get("piezas")):
             return False
         z = self.limpieza_zona_id(t.get("zona"))

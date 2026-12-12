@@ -1,0 +1,58 @@
+name: Map-wide pickup regression checks
+on:
+  push:
+    branches: ['bugfix/map-pickups-20261212']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Architecture contracts
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Native map pickups, non-player combat, capacity and callback checks
+        run: python herramientas/probar_rapido.py pruebas/test_recogida_mapa.py pruebas/test_cheats_supervivencia.py pruebas/test_171_calle.py pruebas/test_cheats_robo.py pruebas/test_infancia_familia.py pruebas/test_combate_interiores.py pruebas/test_182_trucos.py pruebas/test_181_limpieza.py -n 4
+      - name: Prove badge, NPC-loot and capacity regressions are detected
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          cases = [
+              ("juego/recogida_automatica.py", '"placa_policia", "casquillos"', '"casquillos"',
+               "pruebas/test_recogida_mapa.py::test_cualquier_vehiculo_altura_y_distancia_conserva_posicion[pie-0]"),
+              ("juego/calle.py", "        botin_caidos.ajeno(self, e, autor)", "        pass",
+               "pruebas/test_recogida_mapa.py::test_pelea_entre_npcs_suelta_botin_y_placa_sin_credito_del_jugador[policia]"),
+              ("juego/mochila.py", 'if not automatica and self.moc_libre() < o["peso"]:', 'if self.moc_libre() < o["peso"]:',
+               "pruebas/test_recogida_mapa.py::test_mochila_llena_no_impide_recogida_y_el_limite_manual_regresa"),
+          ]
+          for filename, old, broken, case in cases:
+              path = Path(filename)
+              original = path.read_text(encoding="utf-8")
+              assert original.count(old) == 1
+              try:
+                  path.write_text(original.replace(old, broken), encoding="utf-8")
+                  result = subprocess.run([sys.executable, "-m", "pytest", case, "-q"],
+                      text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                  print(result.stdout)
+                  assert result.returncode == 1 and "1 failed" in result.stdout, "The pickup regression was not detected."
+              finally:
+                  path.write_text(original, encoding="utf-8")
