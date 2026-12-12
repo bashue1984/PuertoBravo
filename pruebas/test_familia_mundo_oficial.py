@@ -13,7 +13,7 @@ HOGARES = {"casa_padres", "casa_tutora_familia"}
 def comprobar_oficial():
     oficial = json.loads((Path(rutas.base()) / "servidor/mundo.json").read_text(encoding="utf-8"))
     actual = enlinea.mundo_servidor()
-    assert actual["huella"] == oficial["huella"] == "98110600d3f0d5b9"
+    assert actual["huella"] == oficial["huella"] == "1d0b33876ae40ff3"
     assert enlinea.mundo_canonico(actual) == enlinea.mundo_canonico(oficial)
     lugares = {l["id"] for l in actual["mapas"]["puerto_bravo"]["lugares"]}
     assert not HOGARES & lugares and "casa_abuela" in lugares
