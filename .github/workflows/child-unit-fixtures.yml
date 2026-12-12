@@ -45,10 +45,10 @@ jobs:
           p = Path("juego/menus_espiritu.py")
           original = p.read_bytes()
           texto = original.decode("utf-8")
-          marca = ', ayuda=tr("Consulta tu forma, tus recuerdos y las opciones para volver a vivir en un cuerpo adulto.")'
+          marca = 'ayuda=tr("Consulta tu forma, tus recuerdos y las opciones para volver a vivir en un cuerpo adulto.")'
           assert texto.count(marca) == 1
           try:
-              p.write_text(texto.replace(marca, "", 1), encoding="utf-8")
+              p.write_text(texto.replace(marca, "**{}", 1), encoding="utf-8")
               r = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_172_ayudas.py::test_cada_opcion_de_menu_tiene_su_ayuda", "-q"])
               assert r.returncode == 1, "La opción rota debe faltar en la ayuda F1"
           finally:
