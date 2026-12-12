@@ -51,7 +51,7 @@ def test_higiene_guardado_permisos_red_y_efectos_de_olor(robot):
     q = robot.p
     assert q.truco("sin_suciedad")
     q.j.suciedad = 99
-    local = next(l for l in q.mundo.lugares.values() if l.tipo == "club")
+    local = next(l for l in q.lugares.values() if l.tipo in necesidades.AJ.lista("locales_exigentes"))
     assert q.portero_no_deja(local) == "" and q.j.suciedad == 0
     for modo in ("permiso", "servidor", "pendiente", "amigos"):
         q.cfg["permitir_trucos"] = modo != "permiso"
@@ -177,7 +177,7 @@ def test_no_elude_caducidad_ingredientes_confirmacion_ni_infancia(robot):
     lote = {"id": "sandwich", "n": 1, "cad": 0}
     assert p.comer_lote([lote], lote, confirmar=lambda: False) is None and lote["n"] == 1
     p.j.infancia.datos = {"fase": "infancia", "guardian_id": "madre"}
-    p.j.ciclo_vida["jugador"]["edad_dias"] = 10 * ciclo_vida.ANIO
+    ciclo_vida.cuerpo(p)["edad_dias"] = 10 * ciclo_vida.ANIO
     assert p.comer_lote([lote], lote) is None and lote["n"] == 1
 
 
@@ -186,3 +186,15 @@ def test_catalogo_higiene_coincide_con_permiso_del_codigo(robot):
     t = T.POR_ID["sin_suciedad"]
     assert t["categoria"] == "salud" and t["tipo"] == T.I
     assert t["donde"] == "solo" and T.TIPOS[t["id"]] == (T.I, "solo")
+
+
+@pytest.mark.parametrize("modo", ["apagada", "truco"])
+def test_fuente_del_mapa_permite_beber_sin_necesidad_simulada(robot, modo):
+    p = preparar(robot, modo)
+    l = next(l for l in p.mundo.lugares.values() if l.get("fuente") and p.lugar_abierto(l))
+    p.j.x, p.j.y = l.x, l.y
+    ML.lugar(p, l)
+    m = p.app.pila[-1]
+    saldo = p.j.dinero
+    _opcion(m, "Beber agua de la fuente").accion()
+    assert p.j.dinero == saldo and p.j.sed == 0
