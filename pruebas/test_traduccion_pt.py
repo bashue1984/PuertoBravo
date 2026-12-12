@@ -11,6 +11,7 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 GUIAS = ("manual", "teclas", "cambiar_sonidos", "editor_mods", "servidor")      # las novedades, desde la 1.7.3, solo en español y en inglés
+GENERADOS = re.compile(r"<!-- (TECLAS|ORDENES|OPCIONES):INICIO -->.*?<!-- \1:FIN -->", re.S)
 HUECOS = re.compile(r"\{[^{}]*\}")
 PORCIENTOS = re.compile(r"%[-+ #0-9.]*[sdifr]")
 
@@ -152,9 +153,10 @@ def test_las_guias_no_pierden_contenido_ni_enlaces():
     docs = RAIZ / "data/docs"
     for guia in GUIAS:
         original, traducido = _Documento(), _Documento()
-        original.feed((docs / f"{guia}_en.html").read_text(encoding="utf-8"))
+        original.feed(GENERADOS.sub("", (docs / f"{guia}_en.html").read_text(encoding="utf-8")))
         texto = (docs / f"{guia}_pt.html").read_text(encoding="utf-8")
-        traducido.feed(texto)
+        # Las tablas marcadas se regeneran al compilar; el texto escrito a mano conserva paridad completa.
+        traducido.feed(GENERADOS.sub("", texto))
         assert 'lang="pt-BR"' in texto
         assert original.etiquetas == traducido.etiquetas, guia
         for href in traducido.enlaces:

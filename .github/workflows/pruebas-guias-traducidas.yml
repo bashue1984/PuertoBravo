@@ -1,0 +1,66 @@
+name: Contratos de guias traducidas
+on:
+  push:
+    branches: [bugfix/docs-contracts-20261212]
+permissions:
+  contents: read
+jobs:
+  guias:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Dependencias
+        run: python -m pip install -r requirements-dev.txt
+      - name: Arquitectura
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Guias e idiomas
+        run: python herramientas/probar_rapido.py pruebas/test_184_chino.py pruebas/test_traduccion_pt.py -n 2
+      - name: Detectar contenido perdido y enlaces rotos
+        shell: python
+        run: |
+          import re, subprocess, sys
+          from pathlib import Path
+          casos = [
+              ("data/docs/manual_pt.html", "pruebas/test_traduccion_pt.py::test_las_guias_no_pierden_contenido_ni_enlaces", "parrafo"),
+              ("data/docs/manual_pt.html", "pruebas/test_traduccion_pt.py::test_las_guias_no_pierden_contenido_ni_enlaces", "enlace"),
+              ("data/docs/manual_zh.html", "pruebas/test_184_chino.py::test_las_guias_tienen_las_mismas_etiquetas_que_las_inglesas", "contenido"),
+          ]
+          for archivo, prueba, modo in casos:
+              ruta = Path(archivo)
+              original = ruta.read_bytes()
+              texto = original.decode("utf-8")
+              if modo == "parrafo":
+                  bloque = re.search(r'<section id="community-repairs-1-8-5-6">.*?</section>', texto, re.S).group(0)
+                  parrafo = re.search(r"<p>.*?</p>", bloque, re.S).group(0)
+                  roto = texto.replace(parrafo, "", 1)
+              elif modo == "enlace":
+                  roto = texto.replace('href="updater_storage_en.html"', 'href="guia_ausente_control.html"', 1)
+              else:
+                  roto = texto.replace("手机（M）", "错误内容", 1)
+              assert roto != texto, modo
+              try:
+                  ruta.write_text(roto, encoding="utf-8")
+                  resultado = subprocess.run([sys.executable, "-m", "pytest", prueba, "-q", "--tb=short"], capture_output=True, text=True, encoding="utf-8")
+                  print(modo, resultado.stdout[-2500:])
+                  assert resultado.returncode == 1, (modo, resultado.returncode, resultado.stderr[-2000:])
+              finally:
+                  ruta.write_bytes(original)
+              print("REGRESION_DETECTADA", modo)
