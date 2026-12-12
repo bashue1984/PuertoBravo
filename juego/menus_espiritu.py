@@ -102,6 +102,7 @@ def movil_observador(p):
         Opcion(tr("Viajar como espíritu"), hacer(lambda: p.sis.espiritu_acciones.menu_viaje())),
         Opcion(tr("Dónde estoy"), hacer(lambda: p.describir_aqui())),
         Opcion(tr("Objetivo actual"), hacer(lambda: app.decir(p.objetivo_txt(), True))),
+        *p.sis.emisoras_locales.opciones_movil(),
     ], espiritu=True)
     app.abrir(menu)
     return menu

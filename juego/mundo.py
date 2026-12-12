@@ -160,7 +160,7 @@ SECCIONES_OFICIOS_BARRIO = ("traperos", "reparto_leche")
 SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "historica", "oficios_recursos")
 SECCIONES_PATRIMONIO = ("patrimonio_lugares", "patrimonio_actividades", "areas_servicio", "oficios_jugados_carretera")
 SECCIONES_BIENESTAR = ("salud_social", "afecciones_sociales", "bienestar")
-SECCIONES_MOVILIDAD_OCIO = ("ayudas_movilidad", "cafeterias", "instalaciones_ocio", "servicios_mayores")
+SECCIONES_MOVILIDAD_OCIO = ("ayudas_movilidad", "cafeterias", "instalaciones_ocio", "servicios_mayores", "emisoras_locales")
 # Los juegos de mesa, el karaoke, los torneos y el modo de guardar (ocio_mesa.json, 1.8.3): ocio_mesa.py, mesa_ajedrez.py,
 # karaoke.py, torneos.py y guardar_escaso.py
 SECCIONES_OCIO_MESA = ("ocio_mesa", "juegos_mesa", "rivales_mesa", "caracteres_mesa", "karaoke", "canciones_karaoke", "ajustes_torneos", "torneos", "guardar_partida")
@@ -618,7 +618,8 @@ def cargar_datos(con_mods=True, traducir=True):
                            ("areas_servicio.json", "areas_servicio"), ("areas_servicio.json", "oficios_jugados_carretera"),
                            ("bienestar.json", "salud_social"), ("bienestar.json", "afecciones_sociales"), ("bienestar.json", "bienestar"),
                            ("apoyos_movilidad.json", "ayudas_movilidad"), ("cafeterias.json", "cafeterias"),
-                           ("instalaciones_ocio.json", "instalaciones_ocio"), ("servicios_mayores.json", "servicios_mayores")):
+                           ("instalaciones_ocio.json", "instalaciones_ocio"), ("servicios_mayores.json", "servicios_mayores"),
+                           ("emisoras_locales.json", "emisoras_locales")):
         try:
             infancia = _leer_json(os.path.join(rutas.DATOS, archivo))
         except (OSError, ValueError):
