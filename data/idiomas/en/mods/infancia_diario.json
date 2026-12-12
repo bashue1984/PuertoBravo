@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Expediente de tu infancia": "Record of achievement: your childhood",
+    "Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro personal de solo lectura, separado de los logros del juego; no concede premios ni adelanta el reloj.": "Read your schooling, actual results and childhood experiences. This is a personal read-only record, separate from game achievements; it awards nothing and does not advance time.",
+    "Actividad: {id}": "Activity: {id}",
+    "práctica tras una respuesta incorrecta": "practice after an incorrect answer",
+    "práctica repetida sin otro premio": "repeated practice without another reward",
+    "Resultado no registrado": "Result not recorded",
+    "Evaluación real: ninguna respuesta correcta de {n}; cuenta como práctica.": "Actual assessment: no correct answers out of {n}; counted as practice.",
+    "No se registró una calificación.": "No grade was recorded.",
+    "Día {dia}, edad {edad}: {actividad}. {resultado}; {n} veces, {minutos} minutos en total.": "Day {dia}, age {edad}: {actividad}. {resultado}; {n} times, {minutos} minutes in total.",
+    "Asistencias registradas: {asistencias}; tareas: {tareas}; faltas: {faltas}; avisos: {avisos}.": "Recorded attendance: {asistencias}; homework: {tareas}; absences: {faltas}; warnings: {avisos}.",
+    "Última finalización: día {dia}, edad {edad}. Leer esta entrada no repite la actividad.": "Last completion: day {dia}, age {edad}. Reading this entry does not repeat the activity.",
+    "No hay entradas registradas para este apartado.": "There are no recorded entries in this section.",
+    "Las partidas antiguas pueden conservar totales, pero no notas ni elecciones diarias. No se reconstruyen hechos que no se guardaron.": "Older saves may retain totals without grades or daily choices. Events that were not saved are not reconstructed.",
+    "Escolaridad y resultados": "Schooling and results",
+    "Cuenta de tu infancia": "Account of your childhood",
+    "Solo lectura. Flechas para recorrer las entradas, Intro para volver a oírlas y F1 para sus resultados y asistencia.": "Read only. Use the arrows to browse entries, Enter to hear them again and F1 for results and attendance.",
+    "Totales guardados: {asistencias} días de asistencia, {tareas} tareas, {faltas} faltas y {avisos} avisos.": "Saved totals: {asistencias} days of attendance, {tareas} homework tasks, {faltas} absences and {avisos} warnings.",
+    "Estos son los totales nativos, que pueden incluir años anteriores al diario. No equivalen a calificaciones ni reconstruyen entradas antiguas.": "These are native totals, which may include years before the journal existed. They are not grades and do not reconstruct older entries.",
+    "Lee las clases en el centro o en casa, los deberes, las ausencias y los avisos. Las lecciones nativas no asignan notas numéricas; solo se muestra una evaluación si hubo una pregunta real.": "Read school or home lessons, homework, absences and warnings. Native lessons do not assign numeric grades; an assessment is shown only when a real question was answered.",
+    "Lee las elecciones registradas de escuela, casa, parques, juegos y amistades. La alimentación rutinaria, el descanso y los avances automáticos no llenan el diario.": "Read recorded choices about school, home, parks, games and friendships. Routine feeding, rest and automatic time advances do not fill the journal.",
+    "actividad completada": "activity completed",
+    "No se guardó un desglose de asistencia para esta entrada.": "No attendance breakdown was saved for this entry.",
+    "Evaluación real: respuestas correctas, {n} de {n}.": "Actual assessment: correct answers, {n} out of {n}."
+  }
+}

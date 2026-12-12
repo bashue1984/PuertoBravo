@@ -4,6 +4,7 @@ import random
 import pygame
 
 from . import ciclo_vida, infancia_familia, menus_pertenencias_infancia, menus_trucos
+from . import menus_infancia_diario as expediente
 from .i18n import tr
 from .infancia_actividades import Reglas, anio_calendario
 from .menus import Menu, Opcion
@@ -243,6 +244,7 @@ class MenuInfancia(Menu):
                 accion = opcion.accion
                 opcion.accion = lambda accion=accion: usar(accion)
             return lista + [
+                expediente.opcion(s.p, lambda: telefono),
                 Opcion(tr("Permitir trucos y sus preferencias"),
                        lambda: self.opciones_juego(telefono, solo_trucos=True),
                        ayuda=tr("Abre las preferencias de trucos aunque estén apagados. Permitirlos no activa ninguno ni marca la partida.")),

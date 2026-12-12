@@ -3,6 +3,7 @@ import copy
 import math
 
 from . import ciclo_vida as C
+from . import infancia_diario as D
 from . import infancia_familia as F
 from . import infancia_pertenencias as P
 from . import menus_infancia, prision_prologo
@@ -377,6 +378,8 @@ class Infancia(Subsistema):
         # cambiar de tutor, recoger pertenencias o alcanzar la vida adulta.
         cambios = {clave: valor for clave, valor in propuesta.items()
                    if clave not in datos or datos[clave] != valor}
+        eleccion = D.preparar(cuerpo, self.p.dia, self.p.reloj, actividad,
+                             self.reglas.opciones(self.edad), resultado, datos=datos, acierto=acierto)
         transcurrido = self._avanzar_reloj(resultado["minutos"])
         if (not self._vigente() or self.j is not jugador or self.datos is not datos
                 or C.cuerpo(self.p) is not cuerpo or cuerpo.get("muerto")
@@ -395,6 +398,7 @@ class Infancia(Subsistema):
             jugador.hambre = jugador.sed = 0.0
         elif resultado["cuidado"] == "descanso":
             jugador.sueno = 0.0
+        D.registrar(datos, eleccion, cuerpo, self.p.dia, self.p.reloj)
         return resultado
 
     def _finalizar_condena(self, avance):
