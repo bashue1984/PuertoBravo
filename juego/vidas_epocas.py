@@ -3,13 +3,13 @@ import copy
 import uuid
 
 from . import ciclo_vida as C, doble_recompensa as R, espiritu, espiritu_estado as E
-from . import infancia_diario as D, progreso_protegido as PP, genero
+from . import infancia_diario as D, progreso_protegido as PP, genero, mundo_compartido as MC
 from .entidades import Jugador
 from .historia_ajustes import numero
 
 PRESENTE = "presente"
 PASADO = "1929"
-COMUNES = ("alma", "doble_jugador", "presente_desde")
+COMUNES = ("alma", "doble_jugador", "presente_desde") + MC.CLAVES
 TRUCOS_COMUNES = ("activos", "marcada", "avisado", "usos")
 
 

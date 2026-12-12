@@ -332,3 +332,21 @@ def test_casa_baul_del_presente_sigue_siendo_destino_historico(robot):
     pasado(p)
     assert epocas.casa_baul(p) is p.lugares["casa_abuela"]
     assert "casa_abuela" not in p.j.propiedades
+
+def test_caja_stock_y_recibos_reales_son_unicos_entre_epocas_y_protagonistas(robot):
+    p = partida(robot)
+    libro = p.sis.reparto_leche._libro()
+    assert libro is not None
+    libro["caja"] -= 7
+    libro["stock"] -= 2
+    esperado = copy.deepcopy(p.j.reparto_leche.datos)
+    otro, texto = p.vp_crear("alex", "m")
+    assert otro, texto
+    pasado(p)
+    assert p.j.reparto_leche.datos == esperado
+    p.sis.reparto_leche._libro()["caja"] -= 3
+    esperado = copy.deepcopy(p.j.reparto_leche.datos)
+    ir(p, "casa_abuela")
+    assert p.j.reparto_leche.datos == esperado
+    assert p.vp_cambiar_a(otro)[0]
+    assert robot.p.j.reparto_leche.datos == esperado
