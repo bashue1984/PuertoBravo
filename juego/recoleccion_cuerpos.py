@@ -2,6 +2,7 @@
 import uuid
 
 from .i18n import tr
+from . import alivio_actividades as AA
 from .menus import Menu, Opcion
 from .entidades import Persona
 from . import equipo_especial as E, necesidades_npc as N, trucos_armas as A
@@ -35,6 +36,7 @@ def tomado(p, q):
 def recoger(p, q):
     if not valido(p,q) or tomado(p,q):
         return False
+    alivio = AA.preparar(p)
     if not q.muerto:
         previo = getattr(p,"_cosechando",None)
         p._cosechando = q
@@ -54,6 +56,7 @@ def recoger(p, q):
     # La muerte, si la había, conserva su autor. La acción sobre el cadáver es
     # un delito distinto y no concede otra baja, botín ni Espíritu.
     p.delito(3,tr("recolección ilícita de un cuerpo"))
+    AA.terminar(p, alivio)
     p.decir(tr("Recoges una unidad de órganos y una de carne. Este cuerpo ya no puede aportar más."),True)
     return True
 

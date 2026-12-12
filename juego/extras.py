@@ -1,5 +1,6 @@
 """Actividades libres: pesca, atracos a peatones, guardaespaldas, sirenas y lotería."""
 from .i18n import tr
+from . import alivio_actividades as AA
 import math
 import random
 
@@ -78,6 +79,9 @@ class Extras:
 
     def tirar_pesca(self):
         ps = self.pesca
+        if ps is None:
+            return
+        alivio = AA.preparar(self, ps)
         if ps["fase"] != "pica":
             self.pesca = None
             self.son("carrete", vol=0.5)
@@ -99,6 +103,7 @@ class Extras:
         self.sis.pesca_mas.al_pescar(self.j.pescado[-1])         # las vedas (pesca_mas.py, issue 144)
         self.ganar_xp("pesca", 25)
         self.j.stats["peces"] = self.j.stats.get("peces", 0) + 1
+        AA.terminar(self, alivio)
         self.decir(tr('¡Has pescado {nombre}! Llevas {len} capturas. Véndelas en una pescadería o en la lonja.').format(nombre=(pez['nombre']), len=(len(self.j.pescado))), True)
 
     # ------------------------------------------------------ atracar peatones

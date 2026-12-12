@@ -22,6 +22,7 @@ secciones encuentros y horarios_locales; adultos.json, las actividades).
 """
 from . import contenido
 from .i18n import tr
+from . import alivio_actividades as AA
 from . import familia_origen
 from . import presente_pausa
 import math
@@ -632,9 +633,10 @@ def vivir_cita(p, pers, act, lugar=None, cobrar=True, al_confirmar=None, solo_de
     if hasattr(p, "visto_con_pareja"):
         p.visto_con_pareja(pid)                                  # una cita juntos cuenta como pasar por casa (1.8.4, foro)
     r["citas"] = r.get("citas", 0) + 1
-    p.pasar_horas(act["horas"])
+    alivio = AA.pasar(p, act["horas"])
     p.cambiar_animo(8 if gusta else 3)
     p.son("cita", cat="interfaz")
+    AA.terminar(p, alivio, not solo_despedida)
     lineas = [(tr("Narrador"), x) for x in (previo or []) if x]
     lineas += [(tr("Narrador"), tr('{nombre} con {nombre2}').format(nombre=(act['nombre']), nombre2=(pers['nombre'])) + (tr(', en {nombre}').format(nombre=(lugar.nombre)) if lugar is not None else "") + ".")]
     if frase_ropa:

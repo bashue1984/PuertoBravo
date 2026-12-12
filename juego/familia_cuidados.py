@@ -10,6 +10,7 @@ import uuid
 
 from .entidades import Persona
 from .i18n import tr
+from . import alivio_actividades as AA
 from .menus import Menu, Opcion, EntradaTexto
 from . import ciclo_vida
 from . import ciclo_vida as C
@@ -513,11 +514,13 @@ def actividad(p, q, accion):
         return False
     # Reserva antes del salto del reloj: una segunda pulsación no duplica la sesión.
     r["dias"][accion] = dia
+    alivio = AA.preparar(p)
     _tiempo_compartido(p, q, 20 if accion == "jugar" else 30)
     if not disponible(p, q):
         return False
     r["dias"].pop(accion, None)
     _beneficio(p, q, accion, dia)
+    AA.terminar(p, alivio)
     return True
 
 
@@ -528,12 +531,16 @@ def _apetece(q, info):
 
 def _consumir(p, q, info, minutos):
     dia = p.dia
+    alivio = AA.preparar(p)
+    comida = AA._estres().preparar_alivio(p, q)
     _tiempo_compartido(p, q, minutos)
     if not disponible(p, q):
         return False  # El tiempo puede terminar una vida; no se revive ni se cura a distancia.
     q.hambre = max(0., q.hambre - max(0., float(info.get("hambre", 0))))
     q.sed = max(0., q.sed - max(0., float(info.get("sed", 0))))
     _beneficio(p, q, "alimentar", dia)
+    AA.terminar(p, alivio)
+    AA._estres().aliviar_actividad(p, comida)
     p.mez.sonar("comer" if info.get("hambre", 0) else "beber", cat="interfaz")
     return True
 

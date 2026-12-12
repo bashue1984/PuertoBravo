@@ -16,6 +16,7 @@ import random
 
 from . import contenido
 from .i18n import tr
+from . import alivio_actividades as AA
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -86,7 +87,8 @@ class Deportes(Subsistema):
     def _ganar(self, animo, horas):
         p = self.p
         p.cambiar_animo(animo)
-        p.pasar_horas(horas)
+        alivio = AA.pasar(p, horas)
+        AA.terminar(p, alivio)
         if hasattr(p, "ganar_xp"):
             p.ganar_xp("resistencia", AJ("xp_resistencia"))
 

@@ -1,5 +1,6 @@
 """Trabajos secundarios: taxi, ambulancia, autobús, vigilante, transporte, pizzas y carreras."""
 from .i18n import tr
+from . import alivio_actividades as AA
 import math
 import random
 
@@ -266,6 +267,7 @@ class Trabajos:
             self.repetir_gps_suave()
 
     def _cobrar(self, paga, texto, *, base_pension=None):
+        alivio = AA.preparar(self)
         t = self.trabajo
         factor = self.mult_trabajo(t["tipo"])
         ordinaria = int((paga if base_pension is None else base_pension) * factor)
@@ -276,6 +278,7 @@ class Trabajos:
         self.dar_dinero(paga, texto)
         self.servicio_hecho(t["tipo"], NOMBRE_TRABAJO.get(t["tipo"], "trabajador[|a]"),
                             base_pension=max(0, min(paga, ordinaria)))
+        AA.terminar(self, alivio, paga > 0)
 
     # ----------------------------------------------------------------- pizzas
     def empezar_pizzas(self):

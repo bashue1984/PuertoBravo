@@ -9,6 +9,7 @@ de internet) junto con la ficha de la persona, y la respuesta es libre. Sin eso,
 sin conexión: las intenciones de este archivo y la base de respuestas por temas de respuestas.py.
 """
 from .i18n import tr
+from . import alivio_actividades as AA
 import json
 import math
 import random
@@ -183,6 +184,7 @@ class Charla:
         c = G.caracter(f["caracter"])
         nombre = f["nombre"]
         f["frases"] += 1
+        alivio = AA.preparar(self)
         self.son("murmullo", xy=(q.x, q.y), vol=0.5)
         if intencion == "saludar":
             self._trato(f, c["saludo"] if f["frases"] <= 2 else 1)
@@ -216,12 +218,14 @@ class Charla:
         if intencion == "cumplido":
             self._trato(f, c["cumplido"] if f["frases"] <= 6 else 1)
             self.cambiar_animo(1)
+            AA.social(self, q, intencion, alivio)
             return random.choice([tr('{nombre}: Vaya, muchas gracias. No me lo esperaba.').format(nombre=(nombre)), tr('{nombre}: Qué cosas dices. Gracias.').format(nombre=(nombre)), tr('{nombre}: Se agradece, que hoy no era mi día.').format(nombre=(nombre))])
         if intencion == "chiste":
             gracia = random.random() < 0.6 + c["chiste"] / 40.0
             self._trato(f, c["chiste"] if gracia else -2)
             if gracia:
                 self.cambiar_animo(2)
+                AA.social(self, q, intencion, alivio)
             return f"{nombre}: " + (random.choice([tr("¡Ja! Ese no me lo sabía."), tr("Qué malo eres, pero me he reído."), tr("Buenísimo. Se lo cuento a mi cuñado.")]) if gracia
                                     else random.choice([tr("Ya. Muy gracioso."), tr("No lo pillo."), tr("Ese es más viejo que el puerto.")]))
         if intencion == "invitar":
@@ -232,9 +236,10 @@ class Charla:
             j.dinero -= self.precio("cafe_invitar", 4)
             f["invitado"] = True
             self.son("caja", cat="interfaz", vol=0.5)
-            self.pasar_horas(0.3)
+            alivio = AA.pasar(self, 0.3, alivio)
             self._trato(f, 12)
             self.cambiar_animo(3)
+            AA.social(self, q, intencion, alivio)
             return tr('Le invitas a un café por {precio} euros. {nombre}: Pues mira, te lo acepto. ').format(precio=(self.precio('cafe_invitar', 4)), nombre=(nombre)) + random.choice([tr("Me cuenta su vida durante un rato."), tr("Habláis de todo un poco."), tr("Resulta que conoce a media ciudad.")])
         if intencion == "limosna":
             if j.dinero < self.precio("limosna", 10):
@@ -245,6 +250,7 @@ class Charla:
             if not f["limosna"]:
                 self.cambiar_ciudadania(1.5)
             f["limosna"] = True
+            AA.social(self, q, intencion, alivio)
             return tr('Le das {precio} euros. {nombre}: ').format(precio=(self.precio('limosna', 10)), nombre=(nombre)) + random.choice([tr("Gracias, de verdad. No hay mucha gente así."), tr("No hacía falta, pero gracias."), tr("Que te lo paguen con salud.")])
         if intencion == "amistad":
             if epocas.en_otra(self):                             # en otra época no hay número que apuntar en tu móvil de hoy (1.8.4)
@@ -260,6 +266,7 @@ class Charla:
             familia_origen.recortar(j.conocidos)
             self.son("pareja", cat="interfaz", vol=0.5)
             self.cambiar_animo(4)
+            AA.social(self, q, intencion, alivio)
             return tr('{nombre}: Venga, apunta mi número. Ya tienes a {nombre} entre tus conocidos, en el móvil.').format(nombre=(nombre))
         if intencion == "insultar":
             self._trato(f, c["insulto"])
@@ -323,8 +330,10 @@ class Charla:
             return familia_origen.llamar(self, k)
         if k.get("ultimo") == self.dia:
             return tr('{nombre} ya te ha contado hoy todo lo que sabía.').format(nombre=(k['nombre']))
+        alivio = AA.preparar(self)
         k["ultimo"] = self.dia
         self.cambiar_animo(2)
+        AA.terminar(self, alivio)
         clave = "doble:" + k["doble_id"] if k.get("doble_id") else "c:" + k["nombre"] + "|" + str(k.get("oficio", ""))
         gusto = self.vs_descubrir(clave, k["nombre"], genero=k.get("genero", "h"))      # sus gustos (vida_sigue.py)
         return f"{k['nombre']}: {self.rumor()}" + (" " + gusto if gusto else "")

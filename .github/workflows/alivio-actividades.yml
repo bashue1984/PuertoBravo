@@ -1,0 +1,52 @@
+name: Alivio de actividades nativas
+on:
+  push:
+    branches: [work/stress-activities-1861-20261212]
+permissions:
+  contents: read
+jobs:
+  actividad:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - name: Dependencias
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements-dev.txt
+          exit $LASTEXITCODE
+      - name: Sintaxis y arquitectura
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Inventario semántico
+        shell: python
+        run: |
+          from pathlib import Path
+          import re
+          for path in Path("juego").glob("*.py"):
+              for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                  if re.search(r"(?:son|sonar)\(.*(?:risa|cantar)|def .*?(?:cantar|tocar|despiez|carnicer)", line):
+                      print(f"{path}:{n}: {line.strip()}")
+      - name: Contratos nativos existentes
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_187_deportes.py pruebas/test_187_oficios_metas.py pruebas/test_movilidad_ocio_mayores.py pruebas/test_familia_cuidados.py pruebas/test_180_ocio.py pruebas/test_183_ocio_mesa.py -n 4
+          exit $LASTEXITCODE

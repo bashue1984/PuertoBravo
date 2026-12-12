@@ -1,5 +1,6 @@
 """Menús de los lugares de la ampliación: viajes, barcos, banco, ocio y comercios."""
 from .i18n import tr
+from . import alivio_actividades as AA
 import math
 import random
 
@@ -827,7 +828,8 @@ def gimnasio(p, l):
             maximo = j.salud_max >= 150
             j.salud_max = min(150.0, j.salud_max + 5)
             j.salud = j.salud_max
-            p.pasar_horas(2)
+            alivio = AA.pasar(p, 2)
+            AA.terminar(p, alivio)
             p.son("lugar_gimnasio", cat="interfaz")
             p.app.decir((tr("Dos horas de pesas y saco. Tu salud máxima ya está en lo más alto, {int}.") if maximo else tr('Dos horas de pesas y saco. Tu salud máxima sube a {int}.')).format(int=(int(j.salud_max)))
                         + p.vp_entrenar(), True)
@@ -872,7 +874,8 @@ def ropa(p, l):
 def cine(p, l):
     def ver():
         if p.pagar(p.precio("cine", 12)):
-            p.pasar_horas(2)
+            alivio = AA.pasar(p, 2)
+            AA.terminar(p, alivio)
             p.j.salud = min(p.j.salud_max, p.j.salud + 10)
             p.son("lugar_cine", cat="interfaz")
             p.app.decir(tr('Hoy ponen {choice} Sales dos horas después, a las {hora_txt}.').format(choice=(random.choice(PELICULAS)), hora_txt=(p.hora_txt())), True)

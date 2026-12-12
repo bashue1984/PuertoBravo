@@ -12,6 +12,7 @@ lugar), los números y las frases están en data/datos/ocio_mesa.json (karaoke),
 sus notas, en canciones_karaoke.
 """
 from .i18n import tr
+from . import alivio_actividades as AA
 import random
 
 import pygame
@@ -114,6 +115,7 @@ def empezar(p, l, c, rng=None):
 
 def acabar(p, c, pct):
     """Lo que pasa al acabar: aplausos o abucheos, el ánimo, quien va contigo y tu mejor marca."""
+    alivio = AA.preparar(p)
     pct = int(round(max(0.0, min(100.0, pct))))
     rec = estado(p)["karaoke"]
     partes = [tr("Aciertas el {v} por ciento de las notas.").format(v=pct)]
@@ -140,9 +142,10 @@ def acabar(p, c, pct):
         partes.append(AJ.frase("frases_companero", n=a["nombre"]))
     p.j.stats["karaoke"] = p.j.stats.get("karaoke", 0) + 1
     if AJ("horas"):
-        p.pasar_horas(AJ("horas"))
+        alivio = AA.pasar(p, AJ("horas"), alivio)
     from .ajustes import quien_es
     p.decir(quien_es(" ".join(partes)), True)
+    AA.terminar(p, alivio)
     return pct
 
 

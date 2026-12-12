@@ -19,6 +19,7 @@ toca, N repite lo último, R descansa y Escape abre el menú para seguir o dejar
 Lo que se cobra, los números y las frases salen de trabajos_mundo.py (los datos, trabajos_mundo.json).
 """
 from .i18n import tr
+from . import alivio_actividades as AA
 import math
 import random
 
@@ -168,7 +169,10 @@ class Faena:
         self._callar()
         if cerrar and self in self.app.pila:
             self.app.cerrar(self)
+        alivio = AA.preparar(self.p)
+        dinero = self.p.j.dinero + self.p.j.banco
         self.fin(motivo)
+        AA.terminar(self.p, alivio, motivo == "fin" and self.p.j.dinero + self.p.j.banco > dinero)
 
     def fin(self, motivo):
         pass

@@ -15,6 +15,7 @@ Todo el contenido está en data/datos/ocio_mesa.json: los números y frases (oci
 sus reglas (juegos_mesa), los rivales (rivales_mesa) y los caracteres con sus frases (caracteres_mesa).
 """
 from .i18n import tr
+from . import alivio_actividades as AA
 import random
 
 from .ajustes import Ajustes
@@ -418,6 +419,7 @@ def terminar(p, ctx, resultado, texto=""):
     resultado: gana, pierde, empate o abandona."""
     from . import ocio
     app = p.app
+    alivio = AA.preparar(p, ctx)
     o = ocio.estado(p)
     clave = "mesa_" + ctx["juego"]
     o["jugadas"][clave] = int(o["jugadas"].get(clave, 0)) + 1
@@ -474,11 +476,12 @@ def terminar(p, ctx, resultado, texto=""):
         elif familia and AJ.entero("animo_familia"):
             p.cambiar_animo(AJ.entero("animo_familia"))
     if ctx.get("horas"):
-        p.pasar_horas(float(ctx["horas"]))
+        alivio = AA.pasar(p, float(ctx["horas"]), alivio)
     if apuesta or resultado == "gana":
         partes.append(tr("Tienes {v}.").format(v=euros(p.j.dinero)))
     app.son("mision_ok" if resultado == "gana" else "mision_fallo" if resultado in ("pierde", "abandona") else "menu_ok", vol=0.6)
     p.decir(" ".join(x for x in partes if x), True)
+    AA.terminar(p, alivio, resultado != "abandona")
     fin = ctx.get("al_terminar")
     if fin:
         fin(resultado)

@@ -15,6 +15,7 @@ import random
 
 from . import contenido, areas_servicio
 from .i18n import tr
+from . import alivio_actividades as AA
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -194,7 +195,7 @@ class OficiosJugados(Subsistema):
         p = self.p
         reg = self.registro(o)
         n = int(self.paga(o, cuenta) * cruces.factor_paga(p))      # con una herida o malo, rindes menos (cruces.py)
-        p.pasar_horas(int(o.get("horas", 6)))
+        alivio = AA.pasar(p, int(o.get("horas", 6)), AA.preparar(p, cuenta))
         if n and o.get("turbio"):
             parte = p.sis.contenido.instancia_cerrar(n)          # en un servidor: su escena privada, o un ingreso que se justifica
             if parte is None:
@@ -210,6 +211,7 @@ class OficiosJugados(Subsistema):
             p.dar_dinero(n, tr("Tu jornada de {oficio}").format(oficio=self.nombre_de(o)))
         reg["jornadas"] += 1
         buena = cuenta["bien"] > cuenta["mal"]
+        AA.terminar(p, alivio, buena)
         if buena:
             reg["bien"] += 1
             if o.get("turbio") and hasattr(p, "cambiar_reputacion"):

@@ -11,6 +11,7 @@ Lo que se guarda en la partida va en j.ocio: {"licencias": {id: día hasta el qu
 "piel"}], "records": {clave: marca}, "circuito": {prueba: marca}, "jugadas": {juego: partidas}, "ganadas": {juego: n}}.
 """
 from .i18n import tr
+from . import alivio_actividades as AA
 from .formato import euros
 import random
 
@@ -247,6 +248,7 @@ def rival_txt(r):
 def terminar(p, ctx, resultado, puntos=0.0, texto=""):
     """Lo que pasa al acabar un minijuego. resultado: gana, pierde, empate, abandona o solo (jugando sin rival)."""
     app = p.app
+    alivio = AA.preparar(p, ctx)
     o = estado(p)
     g = ctx["juego"]
     r = ctx.get("rival") or {"tipo": "solo"}
@@ -257,7 +259,8 @@ def terminar(p, ctx, resultado, puntos=0.0, texto=""):
     if practica:
         p.decir(" ".join(x for x in (texto, practica) if x), True)
         if ctx.get("horas"):
-            p.pasar_horas(float(ctx["horas"]))
+            alivio = AA.pasar(p, float(ctx["horas"]), alivio)
+        AA.terminar(p, alivio, resultado != "abandona")
         if ctx.get("al_terminar"):
             ctx["al_terminar"]("practica", puntos)
         return
@@ -293,7 +296,7 @@ def terminar(p, ctx, resultado, puntos=0.0, texto=""):
     if resultado == "gana":
         p.cambiar_animo(3)
     if ctx.get("horas"):
-        p.pasar_horas(float(ctx["horas"]))
+        alivio = AA.pasar(p, float(ctx["horas"]), alivio)
     if ctx.get("record"):
         t = apuntar_record(p, ctx["record"], puntos, menor=ctx.get("record_menor", False))
         if t:
@@ -303,6 +306,7 @@ def terminar(p, ctx, resultado, puntos=0.0, texto=""):
     p.decir(" ".join(x for x in partes if x), True)
     if ctx.get("desafio"):
         p.desafio_puntos(float(puntos))
+    AA.terminar(p, alivio, resultado != "abandona" and g != "caza")
     fin = ctx.get("al_terminar")
     if fin:
         fin(resultado, puntos)
