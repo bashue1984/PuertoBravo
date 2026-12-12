@@ -1,5 +1,6 @@
 """Motor de misiones. Las misiones se definen en datos/misiones.json (y en mods)."""
 from .i18n import tr
+from . import espiritu_estado as espiritu
 from .estado_infancia import activa as infancia_activa
 import copy
 import math
@@ -215,6 +216,8 @@ class Misiones:
 
     # ----------------------------------------------------------------- inicio
     def iniciar_mision(self, m, reintento=False, repeticion=False):
+        if espiritu.observador(self):
+            return
         if infancia_activa(self):
             return False
         if guerras_persistentes.activo(self) and self.guerra:
@@ -835,6 +838,8 @@ class Misiones:
 
     # ------------------------------------------------------------ actualización
     def actualizar_mision(self, dt):
+        if espiritu.observador(self):
+            return
         ms = self.mision
         if not ms or ms["paso"] < 0 or ms["paso"] >= len(ms["def"]["pasos"]):
             return
@@ -1658,6 +1663,8 @@ class Misiones:
         self.salir_arena(ms["def"])                              # del pabellón, a la puerta del gimnasio
 
     def _completar_mision(self):
+        if espiritu.observador(self):
+            return
         ms = self.mision
         m = ms["def"]
         antes = {x["id"] for x in self.misiones_disponibles()}

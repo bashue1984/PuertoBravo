@@ -31,6 +31,8 @@ jobs:
         run: python -m ruff check --select E9,F63,F7,F82 juego pruebas/test_espiritu_acciones.py
       - name: Native spirit actions
         run: python -m pytest pruebas/test_espiritu_acciones.py -q --tb=short
+      - name: Existing native menu regressions
+        run: python -m pytest pruebas/test_menus_contexto.py pruebas/test_menus_locales.py pruebas/test_cheats_inventario.py -q --tb=short
       - name: Detect disabled observer guard
         shell: python
         run: |

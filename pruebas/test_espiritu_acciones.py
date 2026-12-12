@@ -355,6 +355,8 @@ def test_submenu_fisico_de_trucos_no_hereda_lectura_de_opciones(robot, ident):
     for fila in fisico.opciones[:-1]:
         if fila.accion:
             fila.accion()
+        if fila.ajuste:
+            fila.ajuste(1)
     assert p.j.a_dict() == antes
 
 
@@ -374,3 +376,20 @@ def test_interruptor_y_categorias_siguen_disponibles_desde_opciones(robot):
     assert eleccion.espiritu
     eleccion.opciones[0].accion()
     assert eleccion not in p.app.pila
+
+
+def test_mision_nativa_no_empieza_ni_paga_mientras_solo_observas(robot):
+    p = preparar(robot)
+    mision = p.misiones_disponibles()[0]
+    p.iniciar_mision(mision)
+    assert p.mision is None
+    assert p.sis.espiritu.reencarnar()
+    p.iniciar_mision(mision)
+    ms = p.mision
+    assert ms is not None
+    assert p.sis.espiritu.entrar()
+    antes = p.j.dinero, tuple(p.completadas), ms["paso"]
+    p.actualizar_mision(60)
+    p._completar_mision()
+    assert p.mision is ms
+    assert (p.j.dinero, tuple(p.completadas), ms["paso"]) == antes
