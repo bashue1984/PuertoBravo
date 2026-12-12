@@ -66,7 +66,7 @@ class ServiciosMayores(Subsistema):
         return ruta, metros
 
     def _puede(self, q=None):
-        if not self.p.cfg.get("servicios_mayores", True) or not self.elegible(q) or len(self.pendientes) >= int(self.ajuste("pendientes_max", 32)):
+        if not self.p.cfg.v.get("servicios_mayores", True) or not self.elegible(q) or len(self.pendientes) >= int(self.ajuste("pendientes_max", 32)):
             return False
         ident = C.cuerpo(self.p, q)["id"]
         return not any(t.get("cuerpo") == ident for t in self.pendientes)
@@ -147,6 +147,26 @@ class ServiciosMayores(Subsistema):
                 return True
         return False
 
+    def velocidad_npc(self, q):
+        """Los pasajeros conservan su ruta nativa y pagan una única plaza pública."""
+        a = getattr(q, "necesidades_npc", {})
+        if (not self.elegible(q) or not N._libre(self.p, q)
+                or a.get("fase") not in ("camino", "volver") or not a.get("ruta")
+                or a.get("mapa") != self.p.mundo.id):
+            return q.vel
+        cuerpo = C.cuerpo(self.p, q)["id"]
+        billete = a.get("transporte_mayor")
+        if not billete and self.p.cfg.v.get("servicios_mayores", True) and a.get("transporte_intento") != self.p.dia:
+            a["transporte_intento"] = self.p.dia
+            recorrido = self._ruta(self.p.mundo, (q.x, q.y), a["ruta"][-1])
+            if recorrido and recorrido[1] >= self.ajuste("transporte_minimo_metros", 100):
+                precio = math.ceil(self.ajuste("viaje_base", 5) + recorrido[1] / 1000)
+                if self.p.sis.bienestar.financiar("transporte_mayor", precio, q):
+                    billete = a["transporte_mayor"] = dict(cuerpo=cuerpo, mapa=self.p.mundo.id, dia=self.p.dia)
+        if not billete or billete.get("cuerpo") != cuerpo or billete.get("mapa") != self.p.mundo.id:
+            return q.vel
+        return self.ajuste("transporte_metros_minuto", 250) / 60 / max(.05, N.paso_total(self.p, q))
+
     def _entregar(self, t, registros):
         entrada = registros.get(t["cuerpo"])
         if entrada is None:
@@ -185,6 +205,9 @@ class ServiciosMayores(Subsistema):
     def pasar(self, minutos, dt=0.):
         if not self.local() or minutos <= 0:
             return
+        self.demora += minutos
+        if not self.pendientes and self.demora < 30:
+            return
         registros = self._registros()
         for t in list(self.pendientes):
             if t.get("estado") != "en_camino" or t.get("cuerpo") not in registros:
@@ -205,7 +228,6 @@ class ServiciosMayores(Subsistema):
             if not t["ruta"]:
                 self._entregar(t, registros)
                 self.pendientes.remove(t)
-        self.demora += minutos
         if self.demora < 30:
             return
         self.demora = 0.

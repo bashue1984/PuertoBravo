@@ -472,6 +472,7 @@ def persona(p, q, dt, salto=False):
     ruta = a.get("ruta", [])
     # Cada movimiento usa la colisión normal. Los saltos temporales se dividen
     # en tramos cortos para no atravesar edificios ni ignorar obstáculos.
+    velocidad = p.sis.servicios_mayores.velocidad_npc(q)
     segundos = min(float(dt), 30.0 if salto else float(dt))
     while ruta and segundos > 0:
         tx, ty = ruta[0]
@@ -479,9 +480,9 @@ def persona(p, q, dt, salto=False):
         if d <= 1.0:
             ruta.pop(0)
             continue
-        paso = min(segundos, .25, d / max(.1, q.vel * paso_total(p, q)))
+        paso = min(segundos, .25, d / max(.1, velocidad * paso_total(p, q)))
         antes = (q.x, q.y)
-        p._andar_hacia(q, tx, ty, q.vel, paso)
+        p._andar_hacia(q, tx, ty, velocidad, paso)
         segundos -= paso
         a["sin_mover"] = _num(a.get("sin_mover")) + paso if antes == (q.x, q.y) else 0
         if a["sin_mover"] > 10:

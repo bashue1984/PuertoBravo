@@ -3,7 +3,7 @@ from .i18n import tr
 
 
 def plantilla(p, l):
-    if not p.cfg.get("instalaciones_ocio", True) or l is None or l.get("carta") or l.get("sin_cafeteria"):
+    if not p.cfg.v.get("instalaciones_ocio", True) or l is None or l.get("carta") or l.get("sin_cafeteria"):
         return None
     originales = p.datos.get("comercios_historicos", ())
     if any(isinstance(s, dict) and l.id in (s.get("lugar"), s.get("negocio")) for s in originales):

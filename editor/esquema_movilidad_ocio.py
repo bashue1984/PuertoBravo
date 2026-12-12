@@ -33,7 +33,8 @@ def aplicar(esquemas, secciones, tipos):
                 c("transporte_metros_minuto", "Metros de transporte por minuto", "decimal", minimo=1),
                 c("reparto_metros_minuto", "Metros de reparto por minuto", "decimal", minimo=1),
                 c("viaje_base", "Coste básico del viaje", "entero", minimo=0),
-                c("comida_reparto", "Coste básico del reparto", "entero", minimo=0)])
+                c("comida_reparto", "Coste básico del reparto", "entero", minimo=0),
+                c("transporte_minimo_metros", "Trayecto mínimo de transporte", "decimal", minimo=0)])
     for clave, titulo, esquema in (
             ("ayudas_movilidad", tr("Ayudas de movilidad"), "ayuda_movilidad"),
             ("cafeterias", tr("Cafeterías"), "cafeteria"),

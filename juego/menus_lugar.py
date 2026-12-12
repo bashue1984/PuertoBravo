@@ -166,6 +166,8 @@ def lugar(p, l, *, ampliar_sin_menu=False):
          "concesionario": ml.concesionario, "banco": ml.banco, "loteria": ml.loteria, "empenos": ml.empenos,
          "pescaderia": ml.pescaderia, "gimnasio": ml.gimnasio, "ropa": ml.ropa, "cine": ml.cine,
          "hotel": ml.hotel, "taberna": ml.taberna, "tranvia": ml.tranvia, "tren": ml.tren, "aeropuerto": ml.aeropuerto}.get(l.tipo)
+    if l.tipo == "centro_ocio":
+        f = lambda p, l: _menu_lugar(p, l, [Opcion(l.desc or l.nombre)])
     if l.tipo in ("helipuerto", "protectora", "feria", "tesoro"):
         f = {"helipuerto": mx.helipuerto, "protectora": mx.protectora, "feria": mx.feria, "tesoro": mx.tesoro}[l.tipo]
     if l.tipo in ("club", "proveedor"):

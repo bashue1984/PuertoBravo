@@ -220,3 +220,22 @@ def test_ayuda_alivia_artritis_sin_aplicar_dos_veces_el_factor(robot):
     _poner(p, "espiritu_poderes")
     assert p.sis.espiritu.desbloquear_1929() and p.sis.espiritu.entrar()
     assert s.factor() == 1
+
+
+def test_npc_mayor_usa_ruta_nativa_con_plaza_publica_unica(robot):
+    p, l = base(robot, realista=True)
+    q = _persona(p, lugar=l, dinero=0)
+    C.cuerpo(p, q)["edad_dias"] = 70 * C.ANIO
+    destino = p.lug("bar_puerto")
+    q.necesidades_npc = dict(fase="camino", mapa=p.mundo.id,
+        ruta=p.mundo.ruta(q.x, q.y, destino.x, destino.y), espera=0)
+    s = p.sis.servicios_mayores
+    saldo = p.sis.bienestar.estado()["saldo"]
+    velocidad = s.velocidad_npc(q)
+    assert velocidad > q.vel and q.necesidades_npc["transporte_mayor"]["cuerpo"] == C.cuerpo(p, q)["id"]
+    pagado = p.sis.bienestar.estado()["saldo"]
+    assert pagado < saldo and q.dinero == 0
+    assert s.velocidad_npc(q) == velocidad and p.sis.bienestar.estado()["saldo"] == pagado
+    antes = q.x, q.y
+    assert N.persona(p, q, .25)
+    assert (q.x, q.y) != antes and p.sis.bienestar.estado()["saldo"] == pagado

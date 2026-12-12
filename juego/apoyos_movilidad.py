@@ -72,7 +72,7 @@ class ApoyosMovilidad(Subsistema):
         salud = getattr(p.sis, "salud_social", None)
         base = max(.05, min(1.0, numero(salud.movilidad(q), 1))) if salud else 1.0
         f, e = self.actual(q)
-        if not p.cfg.get("ayudas_movilidad", True):
+        if not p.cfg.v.get("ayudas_movilidad", True):
             return base
         if f is None:
             return base
@@ -93,9 +93,9 @@ class ApoyosMovilidad(Subsistema):
 
     def _tienda(self, l):
         p = self.p
-        return (self.local() and p.cfg.get("ayudas_movilidad", True) and not E.observador(p) and C.adulto(p) and l is not None
+        return (self.local() and p.cfg.v.get("ayudas_movilidad", True) and not E.observador(p) and C.adulto(p) and l is not None
                 and l.tipo in ("hospital", "farmacia") and F._aqui(p, l) and p.lugar_abierto(l)
-                and encuentros.local_abierto(p, l)[0] and not p.j.locales_vetados.get(l.id)
+                and encuentros.local_abierto(p, l)[0] and not (p.j.locales_vetados.get(l.id) and p.dia <= numero(p.j.locales_vetados[l.id].get("hasta")))
                 and p.j.veh is None)
 
     def _stock(self, l, f):
@@ -120,7 +120,7 @@ class ApoyosMovilidad(Subsistema):
         return True
 
     def equipar(self, ident):
-        if not self.local() or not self.p.cfg.get("ayudas_movilidad", True) or E.observador(self.p) or self.j.veh is not None or movilidad_personal.activo(self.p):
+        if not self.local() or not self.p.cfg.v.get("ayudas_movilidad", True) or E.observador(self.p) or self.j.veh is not None or movilidad_personal.activo(self.p):
             return False
         s = self.estado(crear=True)
         if ident is not None and (ident not in s["equipo"] or self.ficha(ident) is None):
@@ -138,6 +138,8 @@ class ApoyosMovilidad(Subsistema):
         if l is None or not F._aqui(p, l) or l.tipo not in ("hospital", "farmacia", "casa", "casa_pareja", "hotel"):
             return False
         if l.tipo == "casa" and l.id not in p.j.propiedades:
+            return False
+        if l.tipo in ("hospital", "farmacia", "hotel") and (not p.lugar_abierto(l) or not encuentros.local_abierto(p, l)[0]):
             return False
         cuerpo, jugador, origen = C.cuerpo(p)["id"], p.j, p.mundo
         minutos = max(1, min(1440, numero(f.get("carga_minutos"), 120)))
@@ -212,7 +214,7 @@ class ApoyosMovilidad(Subsistema):
         s["activo"] = f["id"]
 
     def paso(self, dt):
-        if not self.local() or not self.p.cfg.get("ayudas_movilidad", True):
+        if not self.local() or not self.p.cfg.v.get("ayudas_movilidad", True):
             return
         dt = max(0., min(.25, numero(dt)))
         self._gastar(self.j, dt)

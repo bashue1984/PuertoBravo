@@ -22,11 +22,11 @@ class OcioInstalaciones(Subsistema):
 
     def aqui(self, l):
         p = self.p
-        return (p.cfg.get("instalaciones_ocio", True) and F.local(p) and getattr(p.app, "partida", None) is p and not E.observador(p)
+        return (p.cfg.v.get("instalaciones_ocio", True) and F.local(p) and getattr(p.app, "partida", None) is p and not E.observador(p)
                 and C.adulto(p) and p.j.salud > 0 and not p.j.veh and not p.caida
                 and not movilidad_personal.activo(p) and not equipo_especial.incapacitado(p, p.j)
                 and F._aqui(p, l) and p.lugar_abierto(l) and encuentros.local_abierto(p, l)[0]
-                and not p.j.locales_vetados.get(l.id))
+                and not (p.j.locales_vetados.get(l.id) and p.dia <= numero(p.j.locales_vetados[l.id].get("hasta"))))
 
     def hecho(self, l, ident):
         return C.cuerpo(self.p).get("ocio_instalaciones", {}).get(l.id + ":" + ident) == self.p.dia
@@ -49,8 +49,9 @@ class OcioInstalaciones(Subsistema):
         if not p.pagar(precio):
             return False
         cuerpo.setdefault("ocio_instalaciones", {})[l.id + ":" + ident] = p.dia
-        p.vp_ganar_forma(max(0, min(10, numero(a.get("forma"), 1))))
-        p.j.animo = min(100, p.j.animo + max(0, min(10, numero(a.get("animo"), 2))))
+        if numero(p.vp().get("forma")) < 100:
+            p.vp_ganar_forma(max(0, min(10, numero(a.get("forma"), 1))))
+        p.j.animo = max(p.j.animo, min(100, p.j.animo + max(0, min(10, numero(a.get("animo"), 2)))))
         p.j.suciedad = max(0, p.j.suciedad - 15) if a.get("piscina") else min(100, p.j.suciedad + 5)
         p.j.stats["sesiones_" + ident] = p.j.stats.get("sesiones_" + ident, 0) + 1
         p.son("menu_ok", cat="interfaz")
