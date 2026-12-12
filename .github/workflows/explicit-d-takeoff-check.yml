@@ -55,4 +55,4 @@ jobs:
           finally:
               path.write_bytes(accepted)
       - name: Native vehicle, water, landing, saved game and controller checks
-        run: python -m pytest pruebas/test_despegue_explicito.py pruebas/test_vuelo_libre.py pruebas/test_171_vuelo.py pruebas/test_cheats_piloto.py pruebas/test_cheats_ferrocarril.py pruebas/test_movilidad_aterrizaje.py pruebas/test_movilidad_integracion.py -q
+        run: python -m pytest pruebas/test_despegue_explicito.py pruebas/test_vuelo_libre.py pruebas/test_171_vuelo.py pruebas/test_cheats_piloto.py pruebas/test_cheats_ferrocarril.py pruebas/test_movilidad_aterrizaje.py pruebas/test_movilidad_integracion.py pruebas/test_audio_posicion_tardia.py -q
