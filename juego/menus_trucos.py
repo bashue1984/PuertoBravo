@@ -6,7 +6,7 @@ import math
 import random
 
 from .menus import Menu, Opcion
-from . import trucos as T
+from . import trucos as T, progreso_protegido as PP
 from . import gente
 from . import trucos_mundo as TM
 from . import trucos_juegos
@@ -225,19 +225,34 @@ def _habilidades(p, t):
         return HABILIDADES[k][0] if k in HABILIDADES else k.replace("_", " ")
 
     def op(k):
+        def texto():
+            base = tr("{nombre}: nivel {n}").format(nombre=nombre(k), n=p.nivel(k))
+            if PP.minimo(p, "hab." + k) is not None:
+                base += tr("; experiencia {n}, nivel máximo diez").format(n=round(p.j.hab.get(k, 0.0), 2))
+            return base + PP.sufijo(p, "hab." + k)
+
         def aj(d):
+            actual = float(p.j.hab.get(k, 0.0))
             n = max(0, min(10, p.nivel(k) + d))
-            p.j.hab[k] = float(60 * n * n)
+            valor = float(60 * n * n)
+            if d > 0:
+                valor = max(actual, valor)
+                if PP.minimo(p, "hab." + k) is not None:
+                    valor = max(valor, actual + 600.0 * d)
+            p.j.hab[k] = valor
             p.trucos_usar()
-            p.app.decir(tr("{nombre}: nivel {n}").format(nombre=nombre(k), n=n), True)
-        return Opcion(lambda: tr("{nombre}: nivel {n}").format(nombre=nombre(k), n=p.nivel(k)), ajuste=aj, ayuda=HABILIDADES.get(k, ("", tr("Una de tus habilidades.")))[1])
+            p.app.decir(texto(), True)
+        return Opcion(texto, ajuste=aj, ayuda=HABILIDADES.get(k, ("", tr("Una de tus habilidades.")))[1]
+                      + tr(" Con la protección del progreso puesta, un mínimo guardado no se puede reducir. Desde el nivel diez, derecha suma seiscientos puntos de experiencia; el nivel y sus efectos siguen limitados a diez."))
     claves = list(HABILIDADES) + [k for k in p.j.hab if k not in HABILIDADES]
     _lista(p, tr("Nivel de cada habilidad"), [op(k) for k in claves], intro=tr("Cambia el nivel con las flechas izquierda y derecha"))
 
 
 ESTADISTICAS = (
-    ("salud_max", tr("Salud máxima"), 10, 2000, 10), ("blindaje", tr("Blindaje"), 0, 100, 10), ("foco", tr("Concentración"), 0, 100, 10),
+    ("salud", tr("Salud"), 1, 2000, 10), ("salud_max", tr("Salud máxima"), 10, 2000, 10), ("blindaje", tr("Blindaje"), 0, 100, 10), ("foco", tr("Concentración"), 0, 100, 10),
     ("animo", tr("Ánimo"), 0, 100, 10), ("ciudadania", tr("Prestigio entre los vecinos"), 0, 100, 5), ("reputacion", tr("Fama en la calle"), 0, 100, 5),
+    ("vida_prot.forma", tr("Forma física"), 0, 100, 10), ("joyeria.habilidad", tr("Práctica de joyería"), 0, 100, 10),
+    ("trucos.espiritu", tr("Espíritu"), 0, 100, 10),
     ("carne_puntos", tr("Puntos del carné"), 0, 12, 1), ("cocina_practica", tr("Práctica de cocina"), 0, 100, 10), ("banda", tr("Gente de tu banda"), 0, 40, 1),
 )
 
@@ -246,18 +261,31 @@ def _estadisticas(p, t):
     j = p.j
 
     def op(attr, nombre, lo, hi, paso):
-        entero = isinstance(getattr(j, attr, 0), int) and not isinstance(getattr(j, attr, 0), bool)
+        entero = isinstance(PP.valor(p, attr), int) and not isinstance(PP.valor(p, attr), bool)
+
+        def texto():
+            return "{n}: {v}".format(n=nombre, v=int(float(PP.valor(p, attr)))) + PP.sufijo(p, attr)
 
         def aj(d):
-            v = max(lo, min(hi, float(getattr(j, attr, 0)) + paso * d))
-            setattr(j, attr, int(v) if entero else v)
+            actual = float(PP.valor(p, attr))
+            v = max(lo, min(hi, actual + paso * d))
+            if d > 0:
+                v = max(actual, v)
+                if PP.minimo(p, attr) is not None:
+                    v = max(v, actual + paso * d)
+            PP.poner(p, attr, int(v) if entero else v)
             if attr == "salud_max":
                 j.salud = min(j.salud, j.salud_max)
             p.trucos_usar()
-            p.app.decir("{n}: {v}".format(n=nombre, v=int(v)), True)
-        return Opcion(lambda: "{n}: {v}".format(n=nombre, v=int(float(getattr(j, attr, 0)))), ajuste=aj,
-                      ayuda=tr("Se cambia con las flechas izquierda y derecha, de {paso} en {paso}, entre {lo} y {hi}.").format(paso=paso, lo=lo, hi=hi))
-    _lista(p, tr("Tus estadísticas"), [op(*e) for e in ESTADISTICAS if hasattr(j, e[0])], intro=tr("Cambia cada una con las flechas izquierda y derecha"))
+            p.app.decir(texto(), True)
+        return Opcion(texto, ajuste=aj, ayuda=tr(
+            "Se cambia con las flechas izquierda y derecha, de {paso} en {paso}, entre {lo} y {hi}.").format(
+                paso=paso, lo=lo, hi=hi) + tr(
+            " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor."))
+
+    _lista(p, tr("Tus estadísticas"), [op(*e) for e in ESTADISTICAS
+                                      if "." in e[0] or hasattr(j, e[0])],
+           intro=tr("Cambia cada una con las flechas izquierda y derecha"))
 
 
 def _guardaespaldas(p, t):

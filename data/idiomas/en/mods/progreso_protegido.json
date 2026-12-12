@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Proteger estadísticas y habilidades completadas": "Lock completed stats and skills",
+    "Con este interruptor puesto, tus estadísticas beneficiosas que alcanzan cien y tus habilidades que alcanzan el nivel diez conservan su mayor valor guardado para este cuerpo. Incluye salud, salud máxima, blindaje, concentración, ánimo, prestigio, fama, cocina, forma física, joyería y Espíritu. Las habilidades conservan también la experiencia superior a seis mil, aunque el nivel y sus efectos siguen limitados a diez. Puedes seguir aumentando los valores. Quitar el truco o perder el permiso deja que bajen inmediatamente; volver a ponerlo recupera los mínimos de este mismo cuerpo. No protege a los NPC ni fija hambre, sed, sueño, suciedad, estrés o búsqueda policial. Permitir trucos sin poner este interruptor no cambia nada.": "While this switch is on, beneficial stats that reach 100 and skills that reach level 10 retain their highest saved value for this body. This includes health, maximum health, armour, focus, mood, prestige, reputation, cooking, fitness, jewellery and Spirit. Skills also retain experience above 6,000, although their level and effects remain capped at 10. Values can continue to increase. Switching this cheat off or losing permission immediately allows decreases; switching it back on restores this same body's saved minimums. It does not protect NPCs or lock hunger, thirst, tiredness, dirt, stress or wanted levels. Allowing cheats without enabling this switch changes nothing.",
+    " [protegido: mínimo {n}]": " [locked: minimum {n}]",
+    "; experiencia {n}, nivel máximo diez": "; experience {n}, maximum level ten",
+    " Con la protección del progreso puesta, un mínimo guardado no se puede reducir. Desde el nivel diez, derecha suma seiscientos puntos de experiencia; el nivel y sus efectos siguen limitados a diez.": " While progression protection is on, a saved minimum cannot be reduced. From level ten, Right adds six hundred experience points; the level and its effects remain capped at ten.",
+    "Práctica de joyería": "Jewellery practice",
+    " Con la protección del progreso puesta, un mínimo guardado no se puede reducir y derecha permite seguir aumentando el valor.": " While progression protection is on, a saved minimum cannot be reduced and Right allows further increases."
+  }
+}

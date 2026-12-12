@@ -35,7 +35,7 @@ from . import realismo_vehiculos
 from . import sistemas
 from . import foro_183c
 from . import tuneo
-from . import trucos_supervivencia as TS
+from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil
 from . import combustible
 from . import vehicle_conversion
@@ -50,7 +50,7 @@ TIPOS = {
     "inmortal": (I, "solo"), "inmunidad_enfermedades": (I, "solo"), "estres_seguro": (I, "solo"),
     "sin_estres_peligro": (I, "solo"),
     "sin_estres_policia": (I, "solo"),
-    "sin_estres_salud": (I, "solo"),
+    "sin_estres_salud": (I, "solo"), "progreso_protegido": (I, "amigos"),
     "sin_estres_relaciones": (I, "solo"),
     "sin_estres_crianza": (I, "solo"),
     "sin_estres_facturas": (I, "solo"),
@@ -302,6 +302,8 @@ class Trucos:
         return tr("{nombre}: puesto.").format(nombre=t["nombre"])
 
     def _truco_al_poner(self, ident):
+        if ident == "progreso_protegido":
+            PP.sincronizar(self)
         if ident == "estres_seguro":
             TS.estres(self)
         if ident == "reservas_fisicas":
