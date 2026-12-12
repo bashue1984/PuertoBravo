@@ -623,6 +623,10 @@ def paso(p, dt):
         L.limpiar(p, _estado(p))
     if dt <= 0 or not local(p) or p.transicion:
         return
+    if (not any(r['estado'] == 'activo' for r in _filas(p))
+            and not any(N.actores(p))
+            and not any(_valido(p, v) and (v.ocupado or getattr(v, 'pasajeros', ())) for v in p.vehiculos)):
+        return                            # sin aparatos ni actores no hay trabajo ni un reloj que guardar
     d = _estado(p, True)
     d['reloj'] = float(d.get('reloj', 0)) + dt
     if d['reloj'] >= d.get('siguiente', 30.):

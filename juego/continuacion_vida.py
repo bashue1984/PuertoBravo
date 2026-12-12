@@ -63,6 +63,7 @@ def _heredar_familia(p, ident):
                         "edad": anterior_edad, "dia": p.dia, "parentesco": "hijo", "vida_anterior": anterior}]}
         p.j.stats["generacion"] = int(p.j.stats.get("generacion", 0)) + 1
         p.j.salud = p.j.salud_max
+        p.sis.vida_mas.restablecer_cuerpo()
         p.j.herencia_personaje = {"modo": "heredero", "origen": viejo["id"], "cuerpo": C.cuerpo(p)["id"]}
     genero.poner(p.j.genero)
     p._herencia_iniciada = p._herencia_consumida = False

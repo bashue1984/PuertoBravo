@@ -1828,6 +1828,11 @@ esquema_oficios_barrio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
 
 from . import esquema_espiritu  # noqa: E402
 esquema_espiritu.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_historica  # noqa: E402
+esquema_historica.aplicar(ESQUEMAS, SECCIONES)
+
+from . import esquema_bienestar  # noqa: E402
+esquema_bienestar.aplicar(ESQUEMAS, SECCIONES)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

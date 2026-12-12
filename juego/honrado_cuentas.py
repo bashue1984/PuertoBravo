@@ -70,6 +70,9 @@ def _hon_dia_cobro(self):
     fiado_cobrado = any(c.startswith(tr("lo que debes de fiado")) for c, _ in partes)
     falta = self.hon_cobrar_de_cuentas(total)
     j.stats["impuestos_pagados"] = j.stats.get("impuestos_pagados", 0) + total - falta
+    impuestos = sum(n for concepto, n in partes if concepto in (
+        tr("contribución de tus viviendas"), tr("impuesto de tus negocios")))
+    self.sis.bienestar.recibir_impuestos(int(impuestos * (total - falta) / total))
     detalle = "; ".join(f"{c}, {n}" for c, n in partes)
     if fiado_cobrado:
         h["fiado"] = 0

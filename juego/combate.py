@@ -315,7 +315,7 @@ class Combate:
         return o
 
     def atacar(self):
-        if infancia_activa(self) or espiritu.observador(self):
+        if infancia_activa(self) or espiritu.observador(self) or not self.sis.salud_social.puede_combatir():
             return
         j = self.j
         if equipo_especial.incapacitado(self, j):
@@ -1202,6 +1202,9 @@ class Combate:
             if NN.oculto(self, p):
                 continue
             if equipo_especial.incapacitado(self, p):
+                continue
+            if not self.sis.salud_social.puede_combatir(p):
+                NN.persona(self, p, dt)
                 continue
             if justicia_npc.persona(self, p, dt):
                 continue

@@ -614,6 +614,7 @@ class VidaSigue:
         cuerpo_anterior = ciclo_vida.cuerpo(self)
         with HI.cambio(self):
             resultado = self._vs_relevar_persona(relevo, t, difunto, candidato)
+        self.sis.vida_mas.restablecer_cuerpo()
         self.sis.espiritu.cambiar(alma, cuerpo_anterior)
         self.sis.doble_jugador.cambiar(cambio_doble)
         return resultado
