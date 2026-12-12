@@ -29,7 +29,7 @@ jobs:
       - name: Arquitectura primero
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
       - name: Continuidad y cuidados, con tiempos completos
-        run: python herramientas/probar_rapido.py pruebas/test_ciclo_vida.py pruebas/test_higiene_consumo.py pruebas/test_necesidades_npc.py pruebas/test_reservas_fisicas.py pruebas/test_sucesion_estres.py pruebas/test_bienestar_salud.py pruebas/test_servicios_salud_prioridades.py pruebas/test_186_continuacion_salud.py pruebas/test_herencia_identidad.py pruebas/test_espiritu.py -n 4 -k "not test_calendario_real_365_dias_edad_ajustable_y_apagado_sin_recuperacion_retroactiva" -- --durations=30
+        run: python herramientas/probar_rapido.py pruebas/test_ciclo_vida.py pruebas/test_higiene_consumo.py pruebas/test_necesidades_npc.py pruebas/test_reservas_fisicas.py pruebas/test_sucesion_estres.py pruebas/test_bienestar_salud.py pruebas/test_servicios_salud_prioridades.py pruebas/test_186_continuacion_salud.py pruebas/test_herencia_identidad.py pruebas/test_espiritu_core.py pruebas/test_espiritu_sincronizacion.py -n 4 -k "not test_calendario_real_365_dias_edad_ajustable_y_apagado_sin_recuperacion_retroactiva" -- --durations=30
       - name: Detectar desvío y renovación rota
         shell: python
         run: |
