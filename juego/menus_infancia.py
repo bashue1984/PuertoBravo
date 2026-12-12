@@ -3,7 +3,7 @@ import random
 
 import pygame
 
-from . import ciclo_vida, infancia_familia, menus_pertenencias_infancia
+from . import ciclo_vida, infancia_familia, menus_pertenencias_infancia, menus_trucos
 from .i18n import tr
 from .infancia_actividades import Reglas
 from .menus import Menu, Opcion
@@ -139,6 +139,9 @@ class MenuInfancia(Menu):
                         self.al_entrar()
 
     def tecla(self, ev):
+        if ev.key == pygame.K_m and not ev.mod & (pygame.KMOD_CTRL | pygame.KMOD_SHIFT | pygame.KMOD_ALT):
+            self.movil()
+            return
         if ev.key == pygame.K_i and not ev.mod & (pygame.KMOD_CTRL | pygame.KMOD_SHIFT | pygame.KMOD_ALT):
             self.pertenencias()
             return
@@ -155,7 +158,9 @@ class MenuInfancia(Menu):
 
     def elecciones(self):
         s = self.s
-        ops = [Opcion(tr("Tu familia y sus edades"), self.familia,
+        ops = [Opcion(tr("Teléfono (M)"), self.movil,
+                      ayuda=tr("Abre el teléfono durante la infancia: trucos, permisos, pertenencias, familia y opciones. Escape vuelve a este menú.")),
+               Opcion(tr("Tu familia y sus edades"), self.familia,
                       ayuda=tr("Escucha quién te cuida. Los familiares envejecen con el calendario, igual que los demás habitantes."))]
         if ciclo_vida.cuerpo(s.p).get("muerto"):
             ops.append(Opcion(tr("Continuar después de esta vida"), s.continuar_muerte,
@@ -188,6 +193,39 @@ class MenuInfancia(Menu):
             Opcion(tr("Salir al menú principal"), self.salir, ayuda=tr("Puedes guardar antes de salir."))
         ]
         return ops
+
+    def movil(self):
+        s = self.s
+        if not vigente(s, self) or ciclo_vida.cuerpo(s.p).get("muerto"):
+            return
+
+        def usar(accion):
+            if vigente(s, telefono) and not ciclo_vida.cuerpo(s.p).get("muerto"):
+                accion()
+
+        def opciones():
+            lista = menus_trucos.opciones_movil(s.p)
+            for opcion in lista:
+                accion = opcion.accion
+                opcion.accion = lambda accion=accion: usar(accion)
+            return lista + [
+                Opcion(tr("Permitir trucos y sus preferencias"),
+                       lambda: self.opciones_juego(telefono, solo_trucos=True),
+                       ayuda=tr("Abre las preferencias de trucos aunque estén apagados. Permitirlos no activa ninguno ni marca la partida.")),
+                Opcion(tr("Tu familia y sus edades"),
+                       lambda: usar(lambda: self.app.decir(infancia_familia.resumen(s), True))),
+                Opcion(tr("Tus pertenencias (I)"),
+                       lambda: usar(lambda: menus_pertenencias_infancia.abrir(s.p)),
+                       ayuda=tr("Conservas tus objetos; las pertenencias para adultos siguen bloqueadas hasta los 18 años.")),
+                Opcion(tr("Opciones"), lambda: self.opciones_juego(telefono)),
+                Opcion(tr("Volver a tu infancia"), lambda: self.app.cerrar(telefono)),
+            ]
+
+        telefono = Menu(self.app, tr("Teléfono durante la infancia"), opciones,
+                        intro=tr("Acceso a tus ajustes sin salir de la infancia. Las aplicaciones para adultos no están disponibles aquí."))
+        telefono._infancia_jugador = s.j
+        self.app.son("movil")
+        self.app.abrir(telefono)
 
     def familia(self):
         if vigente(self.s, self):
@@ -252,10 +290,15 @@ class MenuInfancia(Menu):
         if vigente(self.s, self):
             menus_juego.menu_guardar(self.s.p)
 
-    def opciones_juego(self):
+    def opciones_juego(self, origen=None, solo_trucos=False):
         from . import menus_juego
-        if vigente(self.s, self):
-            menus_juego.opciones(self.app)
+        if vigente(self.s, origen or self) and not ciclo_vida.cuerpo(self.s.p).get("muerto"):
+            menu = menus_juego.opciones(self.app, abrir=not solo_trucos)
+            if solo_trucos:
+                seccion = next(o for o in menu.opciones
+                               if any(getattr(h, "clave", None) == "permitir_trucos"
+                                      for h in getattr(o, "hijas", ())))
+                seccion.accion()
 
     def salir(self):
         if not vigente(self.s, self):
