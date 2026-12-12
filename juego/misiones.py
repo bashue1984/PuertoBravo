@@ -1748,6 +1748,7 @@ class Misiones:
         else:
             for x in nuevas:
                 self.decir(tr('Nueva misión disponible: {titulo}, en {nombre_lugar}. Abre el móvil con M para marcarla en el GPS.').format(titulo=(x['titulo']), nombre_lugar=(self.nombre_lugar(self.lugares[x['lugar']]))))
+        self.eventos.emitir("mision_completada", ident=m["id"])
         menus_juego.autoguardar(self)
 
     def _rebobinar_jugador(self, copia):

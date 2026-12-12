@@ -388,8 +388,16 @@ def test_mision_nativa_no_empieza_ni_paga_mientras_solo_observas(robot):
     ms = p.mision
     assert ms is not None
     assert p.sis.espiritu.entrar()
+    eventos = []
+    p.eventos.escuchar("mision_completada", lambda ident: eventos.append(ident))
     antes = p.j.dinero, tuple(p.completadas), ms["paso"]
     p.actualizar_mision(60)
     p._completar_mision()
     assert p.mision is ms
-    assert (p.j.dinero, tuple(p.completadas), ms["paso"]) == antes
+    assert (p.j.dinero, tuple(p.completadas), ms["paso"]) == antes and eventos == []
+    assert p.sis.espiritu.reencarnar()
+    p._completar_mision()
+    assert eventos == [mision["id"]]
+    p.iniciar_mision(mision, repeticion=True)
+    p._completar_mision()
+    assert eventos == [mision["id"]]
