@@ -12,5 +12,6 @@
   "prepared_artifact_ids": {},
   "receipt_sha256": null,
   "release_id": null,
-  "release_assets": {}
+  "release_assets": {},
+  "remove_ambient_music": false
 }

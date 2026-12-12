@@ -7,7 +7,7 @@ import re
 import sys
 import time
 
-from herramientas import preparar_release as S, publicar_release as P, verificar_release as V
+from herramientas import firmar_activacion_1856 as F, publicar_release as P, verificar_release as V
 from herramientas.github_publicacion import Github, PREFIX, REPOSITORY
 from juego import actualizador as A, edicion_comunidad as E
 
@@ -83,7 +83,7 @@ def safe_error(error):
 
 
 def configuration(data):
-    if (data.get("schema") != 1 or data.get("ready") is not True
+    if (data.get("schema") != 1 or data.get("ready") is not True or data.get("remove_ambient_music") is not False
             or data.get("source_sha") != SOURCE or str(data.get("run_id")) != RUN
             or data.get("repository") != REPOSITORY or data.get("version") != P.VERSION):
         raise ValueError("The reviewed activation configuration is incomplete or different")
@@ -336,6 +336,15 @@ def restore(api, old, pending_name, new_id, before, diagnostic=None):
         return False
 
 
+def check_protected(api, protected=None):
+    assets = P.remote_assets(api, STABLE_ID)
+    for name, (ident, size, digest) in (PROTECTED if protected is None else protected).items():
+        row = assets.get(name, {})
+        if (row.get("id"), row.get("size"), row.get("digest"), row.get("state")) != (ident, size, "sha256:" + digest, "uploaded"):
+            raise ValueError("Protected component metadata changed")
+    return assets
+
+
 def switch_stable(api, directory, raw, *, protected=None):
     stable = api.json("GET", PREFIX + "/releases/tags/cheats-stable")
     if str(stable.get("id")) != STABLE_ID or stable.get("draft") is not False:
@@ -403,6 +412,7 @@ def switch_stable(api, directory, raw, *, protected=None):
 
 def activate(api, cfg, directory, *, protected=None):
     ctx = authenticate(api, cfg)
+    check_protected(api, protected)
     report, packages = P.verified_packages(directory, cfg["receipt_sha256"], ctx, cfg["candidate_sha256"])
     for kind, (name, expected) in zip((*P.KINDS, "receipt"), packages.items(), strict=True):
         P.authenticate_artifact(api, ctx, cfg["prepared_artifact_ids"][kind], expected["sha256"], name)
@@ -433,7 +443,7 @@ def activate(api, cfg, directory, *, protected=None):
         allowed_body.add(active_body(report, cfg["receipt_sha256"], V.sha(existing)))
     if release.get("body") not in allowed_body:
         raise ValueError("Release ownership or status differs from the reviewed preparation")
-    S.sign(directory, receipt_sha256=cfg["receipt_sha256"], reviewed_notes=active_notes(report))
+    F.sign(directory, receipt_sha256=cfg["receipt_sha256"], reviewed_notes=active_notes(report))
     generated = (directory / "version.json").read_bytes()
     verify_new(generated, report)
     raw = existing if existing is not None else generated

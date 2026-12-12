@@ -165,7 +165,7 @@ def setup(tmp_path, monkeypatch):
     monkeypatch.setattr(E, "CLAVES_PUBLICAS", (ed25519.publica(SEED).hex(),))
     monkeypatch.setattr(E, "activa", lambda: False)
     monkeypatch.setattr(T.time, "sleep", lambda seconds: None)
-    cfg = {"schema": 1, "ready": True, "source_sha": T.SOURCE, "run_id": T.RUN,
+    cfg = {"schema": 1, "ready": True, "remove_ambient_music": False, "source_sha": T.SOURCE, "run_id": T.RUN,
            "run_attempt": "1", "publication_attempt": "1", "repository": T.REPOSITORY, "version": P.VERSION,
            "candidate_artifact_id": "100", "candidate_sha256": "b" * 64,
            "prepared_artifact_ids": dict(zip((*P.KINDS, "receipt"), ("101", "102", "103", "104")))}
@@ -360,7 +360,7 @@ def test_changed_artifact_metadata_is_rejected_before_signing(setup, monkeypatch
 def test_signed_manifest_with_wrong_core_hash_is_rejected(setup):
     s = setup
     folder = s.directory()
-    S.sign(folder, receipt_sha256=s.cfg["receipt_sha256"], reviewed_notes=T.active_notes(s.report))
+    T.F.sign(folder, receipt_sha256=s.cfg["receipt_sha256"], reviewed_notes=T.active_notes(s.report))
     raw = (folder / "version.json").read_bytes()
     doc = json.loads(raw)
     doc["sha256"] = "0" * 64
