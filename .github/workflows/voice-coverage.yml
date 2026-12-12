@@ -1,0 +1,64 @@
+name: Revised voice coverage
+on:
+  push:
+    branches: [work/voice-coverage-20261212]
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install native dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Verify architecture first
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Check syntax
+        run: python -m ruff check --select E9,F63,F7,F82 pruebas/test_172_idiomas.py
+      - name: Native revision and full English form coverage
+        run: python -m pytest pruebas/test_172_idiomas.py::test_en_ingles_esta_cada_voz_que_el_juego_va_a_buscar pruebas/test_voces_revision.py pruebas/test_voces_personaje.py -q --tb=short
+      - name: Coverage rejects missing ordinary voices and obsolete audio leaks
+        shell: python
+        run: |
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          from pruebas import test_172_idiomas as T
+          original = T._en_ingles
+          mutations = {
+              "ordinary missing voice": "original_buscar = voces.buscar\nvoces.buscar = lambda m,k,n,f='': None if (m,k,n,f) == ('nc00',0,0,'') else original_buscar(m,k,n,f)\n",
+              "obsolete bytes accepted": "voces.voces_revision.obsoleta = lambda ruta: False\n",
+              "revision metadata widened": "original_catalogo = voces_revision.catalogo\ndef widened():\n    result = dict(original_catalogo())\n    result['archivos'] = dict(result['archivos'])\n    result['archivos']['new_calder_en/nc00_1_1.ogg'] = {'bytes': 1, 'sha1_git': '0' * 40}\n    return result\nvoces_revision.catalogo = widened\n",
+          }
+          for name, mutation in mutations.items():
+              def injected(code, mutation=mutation):
+                  return original(code.replace("voces.refrescar()\n", "voces.refrescar()\n" + mutation, 1))
+              T._en_ingles = injected
+              try:
+                  T.test_en_ingles_esta_cada_voz_que_el_juego_va_a_buscar()
+              except AssertionError:
+                  print("Detected broken control:", name)
+              else:
+                  raise AssertionError("Undetected broken control: " + name)
+              finally:
+                  T._en_ingles = original
+          T.test_en_ingles_esta_cada_voz_que_el_juego_va_a_buscar()
+          print("Restored full English form coverage passed.")
