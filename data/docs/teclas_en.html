@@ -48,12 +48,11 @@ li { margin-bottom: .3em; }
 <li>Any time. <kbd>P</kbd>: on foot, shout or order a suspect to halt. At sea or while fishing, cast or put away the rod; press Space when a fish bites. In emergency vehicles, toggle the siren.</li>
 <li>Any time. <kbd>F2</kbd>: switches between assisted and free driving.</li>
 <li>On foot. <kbd>P</kbd>: shout to move nearby pedestrians aside. On police duty or while pursuing a bounty, order the suspect to halt. Fishing takes priority.</li>
-<li>Driving, with Vehicle movement set to Turning. <kbd>Up arrow</kbd>: accelerate.</li>
-<li>Driving, with Vehicle movement set to Turning. <kbd>Down arrow</kbd>: brake and, once stopped, reverse.</li>
+<li>Driving. <kbd>Up arrow</kbd>: with Vehicle movement set to Turning, accelerate without taking off. With Compass, drive north.</li>
+<li>Driving. <kbd>Down arrow</kbd>: with Vehicle movement set to Turning, brake and reverse once stopped. With Compass, drive south.</li>
 <li>Driving. <kbd>Space</kbd>: handbrake.</li>
-<li>Driving, with Vehicle movement set to Compass: <kbd>Up</kbd> drives north, <kbd>Down</kbd> south, <kbd>Left</kbd> west and <kbd>Right</kbd> east; two arrows allow diagonal movement. <kbd>Space</kbd> brakes. Choose this separate vehicle option under Options, Movement and driving. Normal acceleration, fuel, collisions and terrain limits remain. Railway cabs and regional flight screens retain their own controls.</li>
-<li>Driving, with Vehicle movement set to Turning. <kbd>Left and right arrows</kbd>: in assisted driving they signal: the car will turn by itself at the next intersection. In free driving they turn the wheel.</li>
-<li>Driving. <kbd>A and D</kbd>: in assisted driving, hold them to change lanes: A takes the opposite lane to overtake and D pulls you to the curb. For a flight-capable vehicle, D starts takeoff. Once airborne with Real flight on, D climbs and A descends; with Real flight off, altitude remains fixed.</li>
+<li>Driving. <kbd>Left and right arrows</kbd>: with Vehicle movement set to Turning, assisted driving signals a turn at the next intersection; free driving turns the wheel. With Compass, left drives west and right drives east.</li>
+<li>Driving. <kbd>A and D</kbd>: in a ground vehicle without flight capability, hold these keys in assisted driving and Turning mode to change lanes: A uses the opposite lane to overtake and D moves toward the curb. In a flight-capable vehicle, D starts takeoff with Real flight either on or off. Once airborne, D climbs and A descends only with Real flight on.</li>
 <li>Driving. <kbd>U</kbd>: U-turn, with the car almost stopped. With the GPS autopilot, it does it by itself when the destination is behind you.</li>
 <li>Driving. <kbd>E</kbd>: in free driving, straightens the car toward the nearest cardinal point.</li>
 <li>Driving. <kbd>W</kbd>: current speed; when flying, also the altitude.</li>
@@ -102,7 +101,7 @@ li { margin-bottom: .3em; }
 <li>Any time. <kbd>F4</kbd>: turns the GPS sound beacon on or off.</li>
 <li>Any time. <kbd>Shift U</kbd>: teleport to the target or GPS destination with its cheat: works on foot and without leaving your occupied vehicle.</li>
 <li>Any time. <kbd>`</kbd>: with the teleport cheat, go to the target or GPS destination on foot or in the same vehicle, including with the engine off or before takeoff. U keeps its normal controls.</li>
-<li>Any time. <kbd>Shift `</kbd>: with its local cheat, convert the actual Q target on foot or aboard. Without a Q target, an entity tracked by the GPS can be used. The occupied vehicle is used only when no different entity is selected; an unavailable selection reports an error without selling it. Starts off.</li>
+<li>Any time. <kbd>Shift `</kbd>: with its local cheat, convert the Q target into money once, on foot or aboard a vehicle; without Q, use the GPS object. With no external selection, convert the occupied vehicle. An unavailable selection does not sell your vehicle. On a public travel screen without an occupied vehicle, convert the active trip. Off by default.</li>
 <li>On foot. <kbd>Y</kbd>: if you have a dog, you ask it to sniff out the nearest object.</li>
 <li>On foot. <kbd>Shift Y</kbd>: your dog&#x27;s menu: how it is, pet it, feed it, send it home or call it.</li>
 <li>On foot. <kbd>U</kbd>: walk by itself: with a destination set on the GPS, the character follows the route on its own until arriving. Hold Shift to make it run. Any arrow key, or U again, stops it.</li>
@@ -158,10 +157,11 @@ li { margin-bottom: .3em; }
 <p>What is done differently in a helicopter or a light aircraft, in a boat, on the ramps, with automatic braking and in free fall.</p>
 <ul>
 <li>On foot. <kbd>In free fall</kbd>: with the parachute, after jumping from an aircraft or from the top of a jump spot: S, Enter or Space open it; if not, it opens by itself, lower down, with a hard landing. Once open, left and right turn, up arrow moves you forward faster and down arrow brakes: braking as you reach the ground makes for a soft landing. W tells you the height and where the target is, which the GPS marks.</li>
+<li>Driving. <kbd>Vehicle movement</kbd>: in Options, Movement and driving, choose Turning to keep the usual controls, or Compass to drive each arrow toward a cardinal direction. Two arrows allow diagonal movement and Space brakes. This does not change on-foot movement or the separate controls in railway cabs and regional flight crossings.</li>
 <li>Driving. <kbd>Automatic braking</kbd>: in assisted driving the car brakes by itself if there is a vehicle ahead in your lane. It is turned off in Options.</li>
 <li>Driving. <kbd>Ramps</kbd>: there are ramps hidden around the maps. When you approach well lined up, the game tells you how many meters away it is and what speed you need, and a metallic tick repeats, higher-pitched once you&#x27;re at that speed. Go in straight and land on the road for the jump to count as clean. The ones you&#x27;ve done are on the phone, in Stunts, medals and diving.</li>
-<li>Driving. <kbd>Helicopter</kbd> and light plane: remain grounded until <kbd>D</kbd> starts takeoff. Up accelerates without taking off. With Real flight on, D climbs and A descends once airborne; altitude tones report height. Brake and press F to use the selected landing mode. At the town boundary, or through Enter at an airfield, choose a crossing; that screen retains its own controls and F1 help. With Real flight off, D still starts takeoff, but powered flight then stays at 35 metres without D/A altitude adjustment. Enter at a heliport retains the direct journey between towns.</li>
-<li>Driving. <kbd>At sea</kbd>: with Vehicle movement set to Turning, left and right turn the helm and the heading is announced; Compass uses cardinal directions. Enter next to a pier docks the boat.</li>
+<li>Driving. <kbd>Helicopter</kbd>: and light plane: stay on the ground until D starts takeoff; up accelerates without taking off. They become airborne only when they gain height. After landing, D starts takeoff again. With Real flight on, D climbs and A descends while airborne, and a tone reports altitude. To land, brake and press F to use your selected descent mode. At the town boundary, or with Enter at a heliport or airport, choose a destination and begin the crossing: there, arrows control heading and altitude, Tab controls autopilot, Enter reports flight progress, N speeds it up and F1 explains it. With Real flight off, D still starts takeoff, but normal flight then stays at thirty-five meters: D and A do not change that height. Enter at a heliport retains the direct journey.</li>
+<li>Driving. <kbd>At sea</kbd>: with Vehicle movement set to Turning, left and right turn the rudder and the heading is announced. With Compass, arrows drive toward their cardinal directions. Enter near a pier docks.</li>
 </ul>
 <h3>Walking around inside a house, a venue or a shop</h3>
 <ul>

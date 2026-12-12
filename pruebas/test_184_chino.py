@@ -301,7 +301,14 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
         historial = "<h2>" + texto.split("<h2>", 5)[5]
         import hashlib
         assert hashlib.sha256(historial.encode("utf-8")).hexdigest() == _contrato_comunidad()["historial_novedades_1852"][idioma]
-    assert cantidades == [4, 4, 4]
+    actual = _contrato_comunidad()["novedades_comunidad_actual"]
+    assert actual["version"] == juego.VERSION
+    assert cantidades == [actual["cantidad_puntos"]] * 3
+    for idioma in ("en", "es", "zh"):
+        texto = open(os.path.join(RAIZ, "data", "docs", f"novedades_{idioma}.html"), encoding="utf-8").read()
+        bloque = re.findall(r'<section id="community-1-8-5-6">.*?</section>', texto, re.S)
+        assert len(bloque) == 1
+        assert hashlib.sha256(bloque[0].encode("utf-8")).hexdigest() == actual["bloques_revisados"][idioma]
 
 
 class _Documento(HTMLParser):
@@ -372,7 +379,25 @@ def test_los_mods_estan_en_chino():
     for pack in ("sonidos_genny", "sonidos_modelado_fisico"):
         spec = _leer("componentes_extra", pack, "componente.json")
         assert spec["nombres"].get("zh") and spec["descripciones"].get("zh")
-    assert not os.path.exists(os.path.join(RAIZ, "data", "idiomas", "zh", "mods"))         # llegan con el componente de cada mod
+    carpeta = os.path.join(RAIZ, "data", "idiomas", "zh", "mods")
+    for mod in ("marisma_negra", "el_diablo", "new_calder", "rocaviva"):
+        assert not os.path.exists(os.path.join(carpeta, mod + ".json"))  # Los mundos opcionales llegan con su componente.
+    if _edicion_comunitaria():
+        archivos = sorted(os.listdir(carpeta))
+        assert {"conversion_prioridad_q.json", "reparaciones_1_8_5_6.json"} <= set(archivos)
+        assert all(nombre.endswith(".json") for nombre in archivos)
+        catalogo = dict(i18n.catalogo("zh"))
+        catalogo.update(i18n._textos_de_mods("zh", catalogo))
+        for nombre in archivos:
+            fragmento = _leer("data", "idiomas", "zh", "mods", nombre)
+            assert set(fragmento) == {"textos"} and fragmento["textos"]
+            for fuente, traducido in fragmento["textos"].items():
+                assert isinstance(traducido, str) and traducido.strip() and traducido != fuente
+                assert re.search(r"[\u3400-\u9fff]", traducido), (nombre, fuente)
+                assert not (_huecos(traducido) - _huecos(fuente) - {"h", "p"})
+                assert catalogo[fuente] == traducido, (nombre, fuente)
+    else:
+        assert not os.path.exists(carpeta)
 
 
 def test_las_palabras_del_editor_estan_todas():

@@ -48,11 +48,11 @@ li { margin-bottom: .3em; }
 <li>随时. <kbd>P</kbd>: a pie, gritar o dar el alto. En el mar o con una pesca activa, lanza o recoge la caña; cuando oigas que pican, pulsa Espacio. En vehículos de emergencias, enciende la sirena.</li>
 <li>随时. <kbd>F2</kbd>: 在辅助驾驶与自由驾驶间切换.</li>
 <li>步行. <kbd>P</kbd>: gritar para espantar a los peatones. De servicio como policía o con una recompensa pendiente, da el alto. La pesca tiene prioridad.</li>
-<li>驾驶中. <kbd>上方向键</kbd>: 加速.</li>
-<li>驾驶中. <kbd>下方向键</kbd>: 刹车，停稳后挂倒挡.</li>
+<li>驾驶中. <kbd>上方向键</kbd>: 车辆移动为转向模式时，加速但不起飞。罗盘模式下向北行驶.</li>
+<li>驾驶中. <kbd>下方向键</kbd>: 车辆移动为转向模式时刹车，停下后倒车。罗盘模式下向南行驶.</li>
 <li>驾驶中. <kbd>空格键</kbd>: 手刹.</li>
-<li>驾驶中. <kbd>左右方向键</kbd>: 在辅助驾驶模式下按此键打转向灯：汽车会在下个路口自动转弯。在自由驾驶模式下则直接转动方向盘.</li>
-<li>驾驶中. <kbd>A 和 D</kbd>: 在辅助驾驶模式下长按可换道：A 借用对向车道超车，D 靠向路边。在真实飞行模式下驾驶直升机或小型飞机时，D 爬升、A 下降.</li>
+<li>驾驶中. <kbd>左右方向键</kbd>: 车辆移动为转向模式时，辅助驾驶会打转向灯并在下个路口转弯，自由驾驶则转动方向盘。罗盘模式下，左键向西行驶，右键向东行驶.</li>
+<li>驾驶中. <kbd>A 和 D</kbd>: 无飞行能力的陆地车辆在辅助驾驶和转向模式下，长按可换道：A 借用对向车道超车，D 靠近路边。可飞行车辆按 D 起飞，无论真实飞行是否开启。升空后，只有开启真实飞行时 D 才会上升、A 才会下降.</li>
 <li>驾驶中. <kbd>U</kbd>: 原地掉头（需车速极慢）。开启 GPS 自动驾驶时，如果目的地在车后方，系统会自动掉头.</li>
 <li>驾驶中. <kbd>E</kbd>: 在自由驾驶模式下，将车头摆正朝向最近的正方向.</li>
 <li>驾驶中. <kbd>W</kbd>: 当前速度；飞行时同时播报高度.</li>
@@ -101,7 +101,7 @@ li { margin-bottom: .3em; }
 <li>随时. <kbd>F4</kbd>: 开启或关闭 GPS 声音信标.</li>
 <li>随时. <kbd>Mayúsculas U</kbd>: teletransportarte al objetivo o al GPS, con su truco: funciona a pie y sin abandonar el vehículo que ocupas.</li>
 <li>随时. <kbd>`</kbd>: con el truco de teletransporte, ir al objetivo o al GPS a pie o dentro del mismo vehículo, también con el motor apagado o antes de despegar. U conserva sus controles normales.</li>
-<li>随时. <kbd>Mayúsculas `</kbd>: con su truco local, convertir una vez en dinero el vehículo ocupado; a pie, convertir el objetivo real fijado con Q, incluyendo personas, vehículos y objetos. Empieza desactivado.</li>
+<li>随时. <kbd>Mayúsculas `</kbd>: 启用相应的本地作弊后，将 Q 目标一次性转换成金钱，步行或在车内均可；没有 Q 目标时使用 GPS 对象。没有选中外部目标时才转换你所在的车辆。选中的目标不可用时不会出售你的车辆。在没有实际乘坐车辆对象的公共交通行程界面中，会转换当前行程。默认关闭.</li>
 <li>步行. <kbd>Y</kbd>: 如果你养了狗，让它靠嗅觉搜寻最近的物品.</li>
 <li>步行. <kbd>Shift+Y</kbd>: 打开狗狗菜单：查看状态、抚摸、喂食、让它回家或呼唤过来.</li>
 <li>步行. <kbd>U</kbd>: 自动步行：在 GPS 上设好目的地后，角色会自动沿路线走到终点。按住 Shift 键可跑步。按任意方向键或再次按 U 键即可停下.</li>
@@ -157,10 +157,11 @@ li { margin-bottom: .3em; }
 <p>在直升机或小型飞机里、在船上、在跳台上、自动刹车时和自由落体时有什么不同。</p>
 <ul>
 <li>步行. <kbd>自由落体中</kbd>: 跳伞控制（从飞机或跳伞高台跃下后）：按 S、回车键或空格键开伞；否则会在低空自动开伞但着陆很重。开伞后左右键转向，上键加速前飞，下键减速刹车（落地前刹车可实现轻柔着陆）。按 W 键播报当前高度和目标靶心方位（GPS 也会标出）.</li>
+<li>驾驶中. <kbd>车辆移动</kbd>: 在选项、移动与驾驶中，选择转向模式保留通常操作，或选择罗盘模式让各方向键驶向对应方位。两个方向键可斜向移动，空格刹车。不改变步行移动，也不改变铁路驾驶室和空中跨城旅程的专用操作.</li>
 <li>驾驶中. <kbd>自动刹车</kbd>: 在辅助驾驶模式下，如果当前车道前方有车，汽车会自动刹车。可在“选项”中关闭.</li>
 <li>驾驶中. <kbd>跳台</kbd>: 地图各处藏着许多飞车坡道。当你对准坡道靠近时，游戏会播报距离和所需车速，并响起重复的金属提示音（车速达标后音调会变高）。笔直冲上去并稳稳落回路面才算完美飞跃。已完成的飞跃记录可在手机“特技、奖牌与潜水”中查看.</li>
-<li>驾驶中. <kbd>直升机</kbd>: 与小型飞机：可飞越建筑与车流，需像开船一样手动操控。开启真实飞行时，上方向键起飞，D 爬升，A 下降，音符会提示高度；降落时减速并按 F 键。飞抵城镇边缘或在直升机坪/机场按回车键可选择目的地进行跨城飞行：航行中方向键控制航向和高度，Tab 键开关自动驾驶，按回车键播报飞行状态，N 加速航程，F1查看说明。在“选项”中关闭真实飞行后，飞机始终保持固定高度，在直升机坪按回车键即可瞬间传送.</li>
-<li>驾驶中. <kbd>在海上</kbd>: 船只始终需要手动驾驶：左右键转动船舵并播报航向。靠近码头按回车键即可靠岸.</li>
+<li>驾驶中. <kbd>直升机</kbd>: 和轻型飞机：留在地面，直到 D 开始起飞；上方向键加速但不起飞。只有获得高度后才算在空中。着陆后，再按 D 起飞。开启真实飞行时，D 在空中上升、A 下降，音调提示高度。着陆时先减速，再按 F 使用所选下降方式。到达城镇边缘，或在直升机场、机场按 Enter，可选择目的地并开始跨城飞行：方向键控制航向和高度，Tab 切换自动驾驶，Enter 报告航程，N 加快航程，F1 提供帮助。关闭真实飞行时，D 仍开始起飞，但正常飞行固定在三十五米，D 和 A 不改变高度。在直升机场按 Enter 仍可直接跨城旅行.</li>
+<li>驾驶中. <kbd>在海上</kbd>: 车辆移动为转向模式时，左右键转动船舵并报告航向。罗盘模式下，方向键驶向对应方位。靠近码头时按 Enter 靠岸.</li>
 </ul>
 <h3>在住宅、店铺或商店内部走动</h3>
 <ul>
