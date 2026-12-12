@@ -170,7 +170,11 @@ class Espiritu(Subsistema):
         p._herencia_iniciada = p._herencia_consumida = False
         for nombre in PP.MAPAS:
             setattr(p.j, nombre, copy.deepcopy(getattr(p.j, nombre)))
-        p.mv().update(edad=edad_nueva(), edad_dia=p.dia)
+        mente = p.mv()
+        mente.update(edad=edad_nueva(), edad_dia=p.dia, estres=0.)
+        # La historia mental permanece; el cuerpo nuevo no repite la crisis fatal.
+        for secuela in ("temblor", "insomnio"):
+            mente["secuelas"].pop(secuela, None)
         if premio:
             n = a.get("reencarnaciones", 0)
             n = n if type(n) is int and n >= 0 else 0

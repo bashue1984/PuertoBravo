@@ -99,10 +99,16 @@ def test_calendario_real_365_dias_edad_ajustable_y_apagado_sin_recuperacion_retr
     assert C.edad(p) == pytest.approx(edad_j + velocidad)
     assert C.edad(p, q) == pytest.approx(edad_q + velocidad)
     assert c["marca"] == e["tiempo_edad"] == pytest.approx(365 * velocidad)
-    antes = copy.deepcopy((e["jugador"], c))
+    def vida():
+        # Las prestaciones públicas tienen su propia opción y contabilidad.
+        cuerpos = [{k: v for k, v in cuerpo.items() if k != "bienestar"}
+                   for cuerpo in (e["jugador"], c)]
+        return (cuerpos, e["tiempo_edad"], e["tiempo_salud"],
+                p.j.salud, q.salud, p.j.stats.get("muertes", 0))
+    antes = copy.deepcopy(vida())
     p.cfg["vida_realista"] = False
     p.pasar_horas(24 * 3)
-    assert (e["jugador"], c) == antes
+    assert vida() == antes
     p.cfg["vida_realista"] = True
     p.pasar_horas(24)
     assert C.edad(p) == pytest.approx(edad_j + velocidad + velocidad / 365)

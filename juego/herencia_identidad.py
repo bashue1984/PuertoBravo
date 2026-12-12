@@ -45,6 +45,19 @@ def personales_familia(p, persona, base):
     return valores
 
 
+def mente_personal(cuerpo):
+    """Solo la carga mental conocida del heredero, nunca la del fallecido."""
+    estado = cuerpo.get("estres_social", {})
+    if not isinstance(estado, dict):
+        return {}
+    valores = {}
+    if PP.numero(estado.get("estres")):
+        valores["estres"] = min(100., max(0., float(estado["estres"])))
+    if estado.get("actitud_delito") in ("rechaza", "indiferente", "disfruta"):
+        valores["actitud_delito"] = estado["actitud_delito"]
+    return valores
+
+
 def cambiar(p, edad, persona=None):
     e = C.estado(p)
     viejo = e["jugador"]

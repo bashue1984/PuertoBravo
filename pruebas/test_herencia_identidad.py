@@ -127,6 +127,8 @@ def test_pareja_nativa_reutiliza_cuerpo_canonico_y_retira_su_contraparte(robot, 
     registro = C.social(p, pid)
     cuerpo_pareja = registro["cuerpo"]
     cuerpo_pareja["edad_dias"] = 37.5 * C.ANIO
+    cuerpo_pareja["estres_social"] = {"estres": 23., "actitud_delito": "indiferente"}
+    p.mv()["estres"] = 99
     contraparte = Persona("civil", *p.pos(), persona["nombre"])
     contraparte._vida_social_id = pid
     contraparte.ciclo_vida = cuerpo_pareja
@@ -143,6 +145,7 @@ def test_pareja_nativa_reutiliza_cuerpo_canonico_y_retira_su_contraparte(robot, 
     p.morir()
     assert robot.p is p and p.j.nombre == persona["nombre"]
     assert C.cuerpo(p) is cuerpo_pareja and C.edad(p) == 37.5
+    assert p.mv()["estres"] == 23 and p.mv()["actitud_delito"] == "indiferente"
     assert registro["jugador"] and pid in p.mv()["relevados"]
     assert p.persona_social(pid) is None
     assert contraparte not in p.personas
@@ -259,6 +262,9 @@ def test_heredero_familiar_conserva_animo_y_necesidades_propios(robot, presente)
         f["salud"] = 73.
     cuerpo = f["cuerpo"]
     cuerpo["enfermedad"] = {"id": "condicion-propia", "genetica": True}
+    cuerpo["estres_social"] = {"estres": 31., "actitud_delito": "disfruta"}
+    p.mv()["estres"] = 99
+    p.mv()["actitud_delito"] = "rechaza"
     p.j.animo = 155
     for k in N.CAMPOS:
         setattr(p.j, k, 90.)
@@ -269,6 +275,7 @@ def test_heredero_familiar_conserva_animo_y_necesidades_propios(robot, presente)
     assert robot.p is p and C.cuerpo(p) is cuerpo
     assert p.j.animo == 37 and p.j.dinero == 4321 and p.j.salud == 73
     assert cuerpo["enfermedad"] == {"id": "condicion-propia", "genetica": True}
+    assert p.mv()["estres"] == 31 and p.mv()["actitud_delito"] == "disfruta"
     assert {k: getattr(p.j, k) for k in N.CAMPOS} == pytest.approx(propios, abs=.1)
     assert not any(getattr(q, "ciclo_vida", {}).get("id") == cuerpo["id"] for q in p.personas)
     assert not any(r is f for r in p._familia_actores.values())
@@ -279,6 +286,7 @@ def test_heredero_familiar_conserva_animo_y_necesidades_propios(robot, presente)
     p.app.empezar_partida(guardado)
     r = robot.p
     assert C.cuerpo(r)["id"] == cuerpo["id"] and r.j.animo == 37
+    assert r.mv()["estres"] == 31 and r.mv()["actitud_delito"] == "disfruta"
     assert {k: getattr(r.j, k) for k in N.CAMPOS} == pytest.approx(propios, abs=.1)
 
 

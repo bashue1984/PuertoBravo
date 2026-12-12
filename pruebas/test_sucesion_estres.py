@@ -70,8 +70,14 @@ def test_morir_sin_heredero_conserva_identidad_y_mundo_con_cuerpo_sano_de_diecio
     p.cfg["muerte_permanente"] = True
     p.cfg["muerte_permanente_relevo"] = "heredero"
     p.j.dinero, p.j.banco = 4567, 8901
+    p.cfg["estres"], p.cfg["voces_interiores"] = "fuerte", "no"
+    p.cfg["permitir_trucos"] = False
     p.mv()["estres"] = 100
-    p.mv()["secuelas"]["insomnio"] = p.dia + 5
+    p.mv()["secuelas"].update(insomnio=p.dia + 5, temblor=p.dia + 5, sangre_fria=p.dia + 7)
+    p.mv()["habitos"]["musica"] = 4
+    p.mv()["crisis_n"] = 3
+    p.j.recordado.append("recuerdo-de-la-vida")
+    p.completadas.append("historia-conservada")
     p.j.lesion = {"tipo": "fractura"}
     identidad = p.j.nombre, p.j.apellido, p.j.genero, p.j.voz
     cuerpo, mundo, maximo = C.cuerpo(p)["id"], p.mundo, p.j.salud_max
@@ -84,10 +90,23 @@ def test_morir_sin_heredero_conserva_identidad_y_mundo_con_cuerpo_sano_de_diecio
     assert C.cuerpo(p)["id"] != cuerpo and C.edad(p) == p.vs_edad() == 18
     assert p.j.salud == p.j.salud_max == maximo
     assert (p.j.dinero, p.j.banco) == (4567 - coste, 8901)
-    assert p.mv()["estres"] == 0 and not p.mv()["secuelas"] and not p.j.lesion
+    assert p.mv()["estres"] == 0 and not p.j.lesion
+    assert p.mv()["secuelas"] == {"sangre_fria": p.dia + 7}
+    assert p.mv()["habitos"]["musica"] == 4 and p.mv()["crisis_n"] == 3
+    assert "recuerdo-de-la-vida" in p.j.recordado and "historia-conservada" in p.completadas
+    assert p.j.comunidad.alma["vidas"][cuerpo]["cuerpo"]["muerto"]
     assert not p.transicion and not C.estado(p).get("muerte_pendiente")
     assert p.app.pila[-1] is p and p.j.stats["muertes"] == 1
     assert not H.muerte_natural(p, automatico=True)
+    nuevo = C.cuerpo(p)["id"]
+    robot.frames(40, dt=.05)
+    assert p.app.pila[-1] is p and not p.transicion
+    assert p.j.salud == maximo and p.j.stats["muertes"] == 1
+    assert C.cuerpo(p)["id"] == nuevo and p.mv()["crisis_n"] == 3
+    assert (p.j.dinero, p.j.banco) == (4567 - coste, 8901)
+    sueno = p.j.sueno
+    p.dia_mente()
+    assert p.j.sueno == sueno
 
 
 def test_morir_con_hijo_comunitario_lo_detecta_sin_testamento_nativo(robot):

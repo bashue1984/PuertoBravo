@@ -724,6 +724,8 @@ class VidaSigue:
                  antepasados=antepasados + [{"nombre": difunto, "genero": antes["genero"], "edad": antes["edad"], "dia": self.dia,
                                           "parentesco": parentesco, "vida_anterior": anterior}],
                  duelo={"difunto": difunto, "hasta": self.dia + AJV.entero("duelo_dias")})
+        if candidato is not None:
+            d.update(HI.mente_personal(candidato["cuerpo"]))
         d.pop("fan_min", None)
         genero.poner(j.genero)
         self._vs_aspecto_nuevo(aspecto, edad)
