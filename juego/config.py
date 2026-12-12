@@ -192,6 +192,7 @@ POR_DEFECTO = {
     "ayudas_movilidad": True,
     "servicios_mayores": True,
     "instalaciones_ocio": True,
+    "emisoras_locales": True,
     "vida_realista": False,        # hambre y sueño
     "velocidad_edad": 1.0,         # días de edad por día del calendario local
     "brotes_ficticios": False,     # enfermedades inventadas de la simulación

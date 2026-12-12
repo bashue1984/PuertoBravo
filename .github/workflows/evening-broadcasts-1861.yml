@@ -1,0 +1,67 @@
+name: Native evening broadcast receivers
+on:
+  push:
+    branches: [work/evening-broadcasts-1861-20261212]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Architecture before gameplay
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Syntax and undefined names
+        run: python -m ruff check --select E9,F63,F7,F82 .
+      - name: Native broadcast, live events, audio and schema regressions
+        run: python -m pytest pruebas/test_emisoras_locales.py pruebas/test_retransmisiones.py pruebas/test_musica_player.py pruebas/test_185_radio_menus.py pruebas/test_esquemas_de_datos.py -q
+      - name: Detect duplicated world ticks
+        shell: python
+        run: |
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          import pytest
+          from juego import retransmisiones as R
+          original = R.avanzar_mundo
+          def doble(p, dt):
+              original(p, dt)
+              original(p, dt)
+          R.avanzar_mundo = doble
+          status = pytest.main(["pruebas/test_emisoras_locales.py::test_movil_y_regreso_no_cambian_la_posicion_ni_disparan_y_avanzan_una_vez", "-q"])
+          if status != 1:
+              raise SystemExit("Native receiver test did not detect duplicate world ticks: " + str(status))
+          print("Duplicate world ticks detected.")
+      - name: Detect broken broadcast schedules
+        shell: python
+        run: |
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          import pytest
+          from juego.emisoras_locales import EmisorasLocales
+          EmisorasLocales.motivo = lambda *args: ""
+          status = pytest.main(["pruebas/test_emisoras_locales.py::test_horarios_de_emision_y_cierre_del_local_cruzan_medianoche", "-q"])
+          if status != 1:
+              raise SystemExit("Native schedule test did not detect off-air broadcasts: " + str(status))
+          print("Broken broadcast schedules detected.")
