@@ -281,7 +281,7 @@ def test_el_reto_juvenil_revalida_sus_condiciones_al_contestar(robot, monkeypatc
     assert p.j.infancia.datos == datos and p.j.hab == hab
 
 
-def test_las_salidas_no_ofrecen_compras_y_el_club_cerrado_no_abre_un_reto(robot, monkeypatch):
+def test_solo_compras_acompanadas_y_el_club_cerrado_no_abre_un_reto(robot, monkeypatch):
     p, menu = preparar_club(robot, monkeypatch)
     p.reloj = E.horario_local(p, p.lugares["centro_civico"])[1] * 60 - 59
     antes = p.reloj, p.j.dinero, p.j.hambre, p.j.sed
@@ -292,7 +292,9 @@ def test_las_salidas_no_ofrecen_compras_y_el_club_cerrado_no_abre_un_reto(robot,
     elegir(p.app, "Volver a tu infancia")
     assert p.app.pila[-1] is menu
     assert (p.reloj, p.j.dinero, p.j.hambre, p.j.sed) == antes
-    assert not any(o.texto.startswith(("Pedir ", "Comprar ")) for o in menu.opciones)
+    compras = {o.texto for o in menu.opciones if o.texto.startswith(("Pedir ", "Comprar "))}
+    assert compras == {"Comprar comida con tu familiar en Lyons", "Comprar dulces con tu familiar",
+                       "Comprar pescado y patatas con tu familiar"}
     assert p.lugares["centro_civico"].get("carta") == "cafeteria"
 
 

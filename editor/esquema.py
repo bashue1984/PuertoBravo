@@ -1854,3 +1854,6 @@ esquema_areas_servicio.aplicar(ESQUEMAS, SECCIONES)
 
 from . import esquema_emisoras_locales  # noqa: E402
 esquema_emisoras_locales.aplicar(ESQUEMAS, SECCIONES)
+
+from . import esquema_infancia_compras  # noqa: E402
+esquema_infancia_compras.aplicar(ESQUEMAS, SECCIONES)

@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "Comprar comida con tu familiar en Lyons": "Shop for food with your guardian at Lyons",
+    "Elige una unidad de comida segura y págala con tu dinero. La visita narrada dura quince minutos y requiere a tu familiar adulto. El inventario conserva la caducidad. La primera compra anual mejora la convivencia; repetir cuesta lo mismo y no vuelve a premiarse.": "Choose one safe food item and pay with your own money. This narrated fifteen-minute visit requires your adult guardian. Carried food keeps its expiry date. The first purchase each year improves your family bond; repeat purchases still cost money and do not repeat the reward.",
+    "Tu familiar te ayuda a comparar precios y guardar la compra. Regresáis a casa y habéis practicado juntos una compra responsable.": "Your guardian helps you compare prices and pack your shopping. You return home after practising a responsible purchase together.",
+    "Puedes consultar los productos sin comprar ni recibir progreso anual.": "You can browse the products without buying anything or receiving annual progress.",
+    "Volvéis a comprar y pagas el pedido completo. El progreso de esta visita ya estaba registrado este año.": "You go shopping again and pay for the full order. This visit's progress was already recorded this year.",
+    "Comprar dulces con tu familiar": "Shop for sweets with your guardian",
+    "Comprar pescado y patatas con tu familiar": "Shop for fish and chips with your guardian",
+    "Esta compra necesita un familiar adulto disponible para acompañarte.": "This purchase needs an available adult family member to accompany you.",
+    "Comprar {nombre}: {precio}. Quedan {n}.": "Buy {nombre}: {precio}. {n} remaining.",
+    "Compras una unidad con tu dinero, acompañado por tu familiar. La salida consume tiempo real del calendario. La comida queda en tu inventario con su caducidad. Repetir paga de nuevo, sin duplicar el progreso anual.": "Buy one item with your own money, accompanied by your family member. The trip uses actual calendar time. Food stays in your inventory with its expiry date. Repeat purchases still cost money without repeating annual progress.",
+    "Compras acompañadas en {lugar}. Tienes {dinero}.": "Accompanied shopping at {lugar}. You have {dinero}.",
+    "Tu familiar te acompaña y regresas a casa después de comprar. Esta visita es narrada; no abre la exploración libre ni las acciones adultas.": "Your family member accompanies you and you return home after shopping. This is a narrated visit; it does not open free roaming or adult actions.",
+    "Revisa el precio, el dinero, las existencias y el espacio de tu bolsa. No se ha comprado nada.": "Check the price, your money, stock and bag space. Nothing has been purchased.",
+    "La compra acompañada se interrumpió. No recibes objetos ni progreso anual.": "The accompanied shopping trip was interrupted. You receive no items or annual progress.",
+    "Compra acompañada durante la infancia": "Accompanied childhood shopping",
+    "Actividad infantil correspondiente": "Corresponding childhood activity",
+    "Lugar de la compra": "Shopping venue",
+    "Mostrador existente": "Existing counter",
+    "Comida permitida": "Allowed food",
+    "Lista positiva de alimentos sin alcohol, cafeína ni efectos restringidos. Solo permite compras para llevar, con existencias y precios del mostrador real.": "Allowlist of food without alcohol, caffeine or restricted effects. Only carried purchases are allowed, using the actual counter's stock and prices.",
+    "Infancia: compras acompañadas": "Childhood: accompanied shopping"
+  }
+}

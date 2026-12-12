@@ -33,3 +33,5 @@ Keep originals in place and put same-name replacements in a `player` subfolder. 
 No City of Devision or CrimLife audio is included: the review has not established source-specific redistribution terms and compatible files. Existing bundled sounds support the new features.
 
 Release packages contain no personal saves, settings or private music. Local installation is handled by the player.
+
+Only the separately verified signed update channel advertises automatic updates. Publishing these manual packages alone does not activate that channel.

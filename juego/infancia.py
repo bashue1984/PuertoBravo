@@ -362,10 +362,12 @@ class Infancia(Subsistema):
         minutos = self.minutos_hasta_actividad(actividad)
         return self._programar(minutos, cuidado=True) if minutos is not None and minutos > 0 else False
 
-    def realizar(self, actividad, acierto=True):
+    def realizar(self, actividad, acierto=True, *, confirmar=None):
         if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
                 or self.datos.get("fase") != "infancia"):
             return _rechazo("fase")
+        if not self.p.sis.infancia_compras.confirmacion(actividad, confirmar):
+            return _rechazo("compra")
         jugador, datos, cuerpo = self.j, self.datos, C.cuerpo(self.p)
         propuesta = copy.deepcopy(datos)
         resultado = self.reglas.realizar(propuesta, self.edad, actividad, self.p.dia, acierto=acierto)
@@ -388,6 +390,8 @@ class Infancia(Subsistema):
             incompleta = _rechazo("interrumpida")
             incompleta["minutos"] = transcurrido
             return incompleta
+        if confirmar is not None and not confirmar():
+            return _rechazo("interrumpida")
         datos.update(cambios)
         for habilidad, puntos in resultado["habilidades"].items():
             if habilidad in HAB_NOMBRE:

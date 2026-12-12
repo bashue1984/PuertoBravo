@@ -121,6 +121,8 @@ class Espiritu(Subsistema):
         """Solo el alma del mundo activo puede reemplazar la copia de un protagonista inactivo."""
         if not E.local(self.p):
             return {}
+        # Las personas y los vehículos vivos sincronizan sus registros antes de copiarlos.
+        self.p.eventos.emitir("antes_guardar")
         alma = self._archivar()
         alma["mundo_compartido"] = MC.capturar(self.j)
         return copy.deepcopy(alma)

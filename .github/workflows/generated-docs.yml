@@ -1,4 +1,4 @@
-name: Catálogos e identidad personal sin ciclos
+name: Documentación nativa final de la comunidad
 on:
   push:
     branches: [work/generated-docs-20261212]
@@ -30,52 +30,96 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Arquitectura primero
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
-      - name: Importaciones limpias y cajas nativas
-        run: python herramientas/probar_rapido.py pruebas/test_importaciones_areas.py pruebas/test_areas_servicio.py pruebas/test_doble_recompensa.py pruebas/test_progreso_protegido.py pruebas/test_186_continuacion_salud.py pruebas/test_herencia_identidad.py
-      - name: Control roto del ciclo y restauración
+      - name: Importar el generador en procesos limpios
+        run: python herramientas/probar_rapido.py pruebas/test_importaciones_areas.py
+      - name: Comprobar el generador
+        run: python -m ruff check --select E9,F63,F7,F82 herramientas/generar_datos.py
+      - name: Capturar las partes escritas del manual
         shell: python
         run: |
+          import json
+          import os
           from pathlib import Path
-          import subprocess
-          import sys
-          ruta = Path("juego/comercio_catalogo.py")
-          original = ruta.read_text(encoding="utf-8")
-          recompensa = Path("juego/doble_recompensa.py")
-          recompensa_original = recompensa.read_text(encoding="utf-8")
-          assert recompensa_original.count("from .habilidades_catalogo import HABILIDADES") == 1
-          sano = "from . import cafeterias, areas_catalogo"
-          roto = "from . import cafeterias, areas_servicio as areas_catalogo"
-          assert original.count(sano) == 1
-          try:
-              ruta.write_text(original.replace(sano, roto), encoding="utf-8")
-              recompensa.write_text(recompensa_original.replace("from .habilidades_catalogo import HABILIDADES",
-                                                              "from .extras2 import HABILIDADES"), encoding="utf-8")
-              resultado = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_importaciones_areas.py", "-q"], capture_output=True, text=True)
-              print(resultado.stdout)
-              print(resultado.stderr)
-              assert resultado.returncode == 1 and "partially initialized" in resultado.stdout + resultado.stderr
-          finally:
-              ruta.write_text(original, encoding="utf-8")
-              recompensa.write_text(recompensa_original, encoding="utf-8")
-          subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_importaciones_areas.py", "-q"], check=True)
-      - name: Control roto del ánimo personal y restauración
+          fuentes = {p.as_posix(): p.read_text(encoding="utf-8") for p in Path("data/docs").glob("manual_*.html")}
+          assert len(fuentes) == 6, sorted(fuentes)
+          for nombre, texto in fuentes.items():
+              assert texto.count('id="community-1-8-6-1"') == 1, nombre
+              assert "1.8.6.1" in texto[:2000], nombre
+              assert texto.count('id="community-base-world-counts"') == 1, nombre
+          destino = Path(os.environ["RUNNER_TEMP"]) / "manuales-antes.json"
+          destino.write_text(json.dumps(fuentes, ensure_ascii=False), encoding="utf-8")
+          print("Se conservarán las seis guías completas y sus resúmenes.")
+      - name: Generar documentos nativos
+        run: python herramientas/generar_datos.py docs
+      - name: Normalizar versiones
+        run: python herramientas/poner_version.py
+      - name: Verificar música, cifras e historial
         shell: python
         run: |
+          import html
+          import json
+          import os
+          import re
           from pathlib import Path
+          from herramientas import generar_datos as G, poner_version
+          from herramientas.incluir_componentes_comunidad import packs_documentados
+          idiomas = ("en", "es", "pl", "pt", "ru", "vi", "zh")
+          inventario = [p for p in packs_documentados() if not p["id"].startswith("_")]
+          assert {"alquimia", "genny", "modelado_fisico"} <= {p["id"] for p in inventario}
+          for idioma in idiomas:
+              ruta = Path("data/docs/cambiar_sonidos_" + idioma + ".html")
+              texto = ruta.read_text(encoding="utf-8")
+              assert texto.count('id="community-personal-music"') == 1, str(ruta)
+              assert "data/musica/exploracion/player/exploracion_1.mp3" in texto, str(ruta)
+              assert "data/radio/player/latina.mp3" in texto, str(ruta)
+              assert Path("data/docs/teclas_" + idioma + ".html").is_file()
+              for pack in inventario:
+                  assert html.escape(pack["nombre"]) in texto, (idioma, pack["id"])
+          anteriores = json.loads((Path(os.environ["RUNNER_TEMP"]) / "manuales-antes.json").read_text(encoding="utf-8"))
+          actuales = {p.as_posix(): p.read_text(encoding="utf-8") for p in Path("data/docs").glob("manual_*.html")}
+          assert set(anteriores) == set(actuales)
+          def escrito(texto):
+              texto = re.sub(r"<!-- TECLAS:INICIO -->.*?<!-- TECLAS:FIN -->", "<GENERADO>", texto, flags=re.S)
+              return re.sub(r'(<span data-n="[^"]+">)\d+(</span>)', r"\1N\2", texto)
+          cifras = G.cifras()
+          assert cifras and all(isinstance(n, int) and n > 0 for n in cifras.values()), cifras
+          for nombre, texto in actuales.items():
+              assert escrito(texto) == escrito(anteriores[nombre]), "Cambió prosa o historial: " + nombre
+              assert texto.count('id="community-1-8-6-1"') == 1, nombre
+              for clave, numero in re.findall(r'<span data-n="([^"]+)">(\d+)</span>', texto):
+                  assert int(numero) == cifras[clave], (nombre, clave, numero, cifras[clave])
+          lista = Path("adjuntos/lista_de_sonidos.txt").read_text(encoding="utf-8-sig")
+          cuenta = int(re.search(r"estos (\d+) archivos", lista).group(1))
+          assert cuenta == cifras["sonidos"], (cuenta, cifras)
+          assert not poner_version.diferencias(), poner_version.diferencias()
+          print("Cifras nativas del mundo base:", json.dumps(cifras, sort_keys=True))
+          print("PACKS_DOCUMENTADOS=" + json.dumps(inventario, ensure_ascii=False, sort_keys=True))
+          print("Siete guías musicales: una sección personal cada una; siete guías de teclas; seis manuales con prosa e historial intactos.")
+      - name: Guardar solo documentos generados
+        shell: python
+        run: |
+          import json
+          import re
           import subprocess
-          import sys
-          ruta = Path("juego/herencia_identidad.py")
-          original = ruta.read_text(encoding="utf-8")
-          sano = 'valores = {"animo": limitado(persona.get("bienestar"), base.animo)}'
-          assert original.count(sano) == 1
-          try:
-              ruta.write_text(original.replace(sano, 'valores = {"animo": p.j.animo}'), encoding="utf-8")
-              resultado = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_herencia_identidad.py",
-                                         "-q", "-k", "heredero_familiar_conserva_animo"], capture_output=True, text=True)
-              print(resultado.stdout)
-              print(resultado.stderr)
-              assert resultado.returncode == 1 and "155" in resultado.stdout + resultado.stderr
-          finally:
-              ruta.write_text(original, encoding="utf-8")
-          subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_herencia_identidad.py",
-                          "-q", "-k", "heredero_familiar_conserva_animo"], check=True)
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True, encoding="utf-8").strip()
+          def permitido(ruta):
+              return (re.fullmatch(r"data/docs/(cambiar_sonidos|teclas|manual)_[a-z]+\.html", ruta) is not None
+                      or ruta == "adjuntos/lista_de_sonidos.txt" or ruta == "LEEME.txt"
+                      or re.fullmatch(r"README_[a-z]+\.txt", ruta) is not None)
+          cambios = git("diff", "--name-only").splitlines()
+          otros = [p for p in cambios if not permitido(p)]
+          inesperados = [p for p in otros if not p.startswith("data/sonidos/")]
+          assert not inesperados, inesperados
+          elegidos = [p for p in cambios if permitido(p)]
+          assert elegidos, "El generador no produjo cambios; inspeccionar antes de concluir."
+          subprocess.run(["git", "add", "--", *elegidos], check=True)
+          assert set(git("diff", "--cached", "--name-only").splitlines()) == set(elegidos)
+          subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
+          subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
+          subprocess.run(["git", "commit", "-m", "Regenera las guías y cifras nativas de la edición comunitaria"], check=True)
+          subprocess.run(["git", "push", "origin", "HEAD:refs/heads/work/generated-docs-20261212"], check=True)
+          manifiesto = [dict(path=p, sha=git("rev-parse", "HEAD:" + p)) for p in elegidos]
+          print("GENERATED_HEAD=" + git("rev-parse", "HEAD"))
+          print("GENERATED_MANIFEST=" + json.dumps(manifiesto, sort_keys=True))
+          print("Caché de audio nativa excluida del commit:", len(otros))
