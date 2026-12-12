@@ -183,6 +183,7 @@ class ReciboAlivio:
     origen_id: str
     objetivo_id: str
     usado: bool = False
+    confirmado: bool = False
 
 
 def _contexto_alivio(p, q=None):
@@ -196,7 +197,8 @@ def _contexto_alivio(p, q=None):
         objetivo = origen
     elif isinstance(q, dict):
         solicitado = C.cuerpo(p, q)
-        objetivo = next((c for _, c, _ in C._registros(p) if c is solicitado), None)
+        objetivo = next((c for _, c, r in C._registros(p) if c is solicitado
+                         and not (r and (r.get("muerto") or r.get("desaparecido") or r.get("pendiente")))), None)
         if objetivo is None or objetivo is origen:
             return None
     else:
@@ -228,6 +230,7 @@ def _rebajar(p, recibo, cantidad):
             or str(contexto[0].get("id")) != recibo.origen_id
             or str(contexto[1].get("id")) != recibo.objetivo_id):
         return 0.
+    recibo.confirmado = True
     cantidad = max(0., _numero(cantidad))
     d = estado(p, p.j if recibo.persona is None else recibo.persona)
     antes = max(0., _numero(d.get("estres")))
@@ -258,6 +261,8 @@ def aliviar_continuo(p, segundos, actividad="nadar"):
     if not math.isfinite(cantidad):
         return 0.
     alivio = _rebajar(p, recibo, cantidad)
+    if not recibo.confirmado:
+        return 0.
     datos = recibo.objetivo.get("alivio_actividad")
     if not isinstance(datos, dict):
         datos = recibo.objetivo["alivio_actividad"] = {}

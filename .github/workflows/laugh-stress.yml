@@ -34,7 +34,7 @@ jobs:
       - name: Check syntax
         run: python -m ruff check --select E9,F63,F7,F82 juego/risa_personaje.py pruebas/test_risa_estres.py
       - name: Native player laughter and voice regressions
-        run: python -m pytest pruebas/test_risa_estres.py pruebas/test_voz_acciones.py pruebas/test_sonidos_personaje.py pruebas/test_reacciones_derrota.py -q --tb=short
+        run: python -m pytest pruebas/test_risa_estres.py pruebas/test_voz_acciones.py pruebas/test_sonidos_personaje.py pruebas/test_reacciones_derrota.py pruebas/test_184_nochevieja.py pruebas/test_194_suenos_noche.py -q --tb=short
       - name: Confirm missing relief and shout contamination are detected
         shell: python
         run: |

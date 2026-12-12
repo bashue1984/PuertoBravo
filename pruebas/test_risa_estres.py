@@ -135,3 +135,68 @@ def test_risa_alivia_con_reloj_parado_y_nunca_baja_de_cero(entorno):
     _renderizar(p.app.mez, 6 * 44100)
     tecla(p, pygame.K_h)
     assert p.mv()["estres"] == 0 and p.reloj == reloj
+
+
+def test_reaccion_nativa_sin_voluntad_alivia_sin_borrar_trance_y_comparte_canal(entorno):
+    p, s = listo(entorno)
+    p.cfg["drogas_voluntad"] = "suave"
+    v = p.sis.voluntad
+    v.empezar({"id": "prueba", "nombre": "Prueba"}, {"acciones": ["reir"], "segundos": 20})
+    canal = s["canal"]
+    assert canal is not None and canal.activo and canal.nombre == "risa"
+    assert v.trance["accion"] == "reir" and v.trance["queda"] == 20
+    assert p.mv()["estres"] == pytest.approx(esperado(90))
+    v._nueva_accion()
+    assert not R.accion(p, "risa")
+    R.paso(p.app)
+    assert s["canal"] is canal and canal.activo
+    assert p.mv()["estres"] == pytest.approx(esperado(90))
+    _renderizar(p.app.mez, canal.largo + 44100)
+    assert canal.fin
+    v._nueva_accion()
+    assert s["canal"] is not canal and p.mv()["estres"] == pytest.approx(esperado(90, 2))
+    assert v.trance is not None
+    v.terminar()
+
+
+def test_baile_nativo_rie_en_escena_y_no_premia_risas_ajenas(entorno, robot, monkeypatch):
+    from juego import nochevieja as NV
+    from juego.menus import Menu
+    from pruebas.test_184_nochevieja import _noche, _conocido
+    p, s = listo(entorno)
+    p.cfg["nochevieja_plaza"] = "completa"
+    f, dia = _noche(p)
+    lugar = p.fi_lugar(f)
+    assert lugar is not None
+    _conocido(p, "Amistad de prueba", 80)
+    monkeypatch.setattr(NV.random, "random", lambda: 0.)
+    persona = next(c for c in NV.candidatos(p) if c["nombre"] == "Amistad de prueba")
+    assert NV.invitar(p, persona, dia)[0]
+    esc = NV.vivir(p, lugar, f)
+    assert p.app.pila[-1] is esc
+    esc.son("risa", vol=.5)  # Ambient/NPC laughter has no player action marker.
+    assert p.mv()["estres"] == 90
+    next(fn for _, parte, fn in esc.pasos if parte == "las actuaciones")()
+    menu = p.app.pila[-1]
+    assert isinstance(menu, Menu)
+    menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto.startswith("Bailar con Amistad"))
+    opcion = menu.opciones[menu.i]
+    robot.tecla(pygame.K_RETURN)
+    assert p.app.pila[-1] is esc and s["canal"].activo
+    assert p.mv()["estres"] == pytest.approx(esperado(90))
+    R.paso(p.app)
+    assert s["canal"].activo
+    opcion.accion()
+    assert p.mv()["estres"] == pytest.approx(esperado(90))
+    R.cerrar(p)
+
+
+def test_risa_efecto_rechazada_y_escena_terminada_no_alivian(entorno):
+    from juego.ciudad_viva import Escena
+    p, s = listo(entorno)
+    assert not R.efecto(p, lambda: None)
+    assert p.mv()["estres"] == 90
+    esc = Escena(p, "Escena terminada")
+    esc.acabado = True
+    assert not R.efecto(p, lambda: pytest.fail("Stale scene played audio"), escena=esc)
+    assert p.mv()["estres"] == 90
