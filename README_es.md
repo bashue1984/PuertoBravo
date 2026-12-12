@@ -6,6 +6,8 @@
 
 > *This README is also available in English: [read it in English](README_en.md).*
 
+> **Reglas comunitarias actuales (1.8.5.6):** la infancia sigue siendo guiada por menús, sin custodia de objetos por el tutor. A los 18 se juega el prólogo de prisión; adelantar la condena requiere elegirlo expresamente. Consulta el [manual principal en inglés](data/docs/manual_en.html) y la [sección de infancia en español](data/docs/manual_es.html#community-childhood) para las reglas vigentes.
+
 Audiojuego de mundo abierto, en español, en inglés, en portugués de Brasil, en ruso, en vietnamita, en polaco y en chino simplificado, y totalmente accesible. Se juega solo con el oído: con teclado o con mando (de Xbox, de PlayStation, de Nintendo u otro, con los nombres de botones que elijas), y con lector de pantalla (NVDA, JAWS o la voz de Windows). No hace falta ver la pantalla para nada. Edición comunitaria 1.8.5.6, basada en la versión oficial 1.8.5.
 
 Es un juego original. Su ciudad, su historia, sus personajes y su música son propios.
