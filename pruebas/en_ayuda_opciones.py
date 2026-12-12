@@ -1,6 +1,7 @@
 """Opciones y Trucos en inglés, con F1 nativo y sin ejecutar sus acciones."""
 import copy
 import json
+import re
 from pathlib import Path
 
 import pygame
@@ -25,7 +26,8 @@ def _leer_f1(robot, menu, opcion):
     dicho = robot.app.voz.registro
     assert len(dicho) == 1, (opcion.texto, dicho)
     assert dicho[0] == palabras.pulir(genero.resolver(ayuda)), (opcion.texto, ayuda, dicho)
-    malas = fugas.fugas(dicho[0])
+    # El préstamo inglés «cafés» es correcto; la tilde no convierte la frase en español.
+    malas = fugas.fugas(re.sub(r"\bcafés\b", "cafes", dicho[0]))
     assert not malas, f"Spanish F1 help: {opcion.texto}: {malas}"
     assert robot.app.pila[-1] is menu
     return dicho[0]
@@ -80,7 +82,7 @@ def test_trucos_f1_en_ingles(robot):
     assert i18n.actual() == "en"
     p = _partida(robot)
     p.cfg["detalle_voz"] = "normal"
-    antes = copy.deepcopy(p.j.trucos), p.j.dinero
+    antes = copy.deepcopy(p.tru()), p.j.dinero
     origen = json.loads((Path(rutas.DATOS) / "trucos.json").read_text(encoding="utf-8"))
     fuentes = {t["id"]: t for t in origen["trucos"]}
     categorias = {c["id"]: c for c in origen["categorias_trucos"]}
