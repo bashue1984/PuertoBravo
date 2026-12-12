@@ -50,6 +50,7 @@ TIPOS = {
     "inmortal": (I, "solo"), "inmunidad_enfermedades": (I, "solo"), "estres_seguro": (I, "solo"),
     "sin_estres_peligro": (I, "solo"),
     "sin_estres_policia": (I, "solo"),
+    "doble_mortal": (I, "solo"),
     "sin_estres_salud": (I, "solo"), "progreso_protegido": (I, "amigos"),
     "sin_estres_relaciones": (I, "solo"),
     "sin_estres_crianza": (I, "solo"),
@@ -332,6 +333,8 @@ class Trucos:
             self.truco_crecer_sincronizar()
 
     def _truco_al_quitar(self, ident):
+        if ident == "doble_mortal":
+            self.sis.doble_jugador.retirar()
         if ident == "obstaculos_jugador":
             from . import trucos_obstaculos
             trucos_obstaculos.sincronizar(self)

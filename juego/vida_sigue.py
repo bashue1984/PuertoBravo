@@ -656,8 +656,11 @@ class VidaSigue:
         if relevo not in {clave for clave, _ in self.vs_relevos()}:
             return tr("No hay nadie que pueda seguir tu historia."), []
         candidato = HI.candidato(self, relevo)
+        cambio_doble = self.sis.doble_jugador.preparar_cambio()
         with HI.cambio(self):
-            return self._vs_relevar_persona(relevo, t, difunto, candidato)
+            resultado = self._vs_relevar_persona(relevo, t, difunto, candidato)
+        self.sis.doble_jugador.cambiar(cambio_doble)
+        return resultado
 
     def _vs_relevar_persona(self, relevo, t, difunto, candidato):
         """Pasa la historia a quien hereda: otra persona, con su propia salud, su edad y su aspecto, sin lo personal de quien

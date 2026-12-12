@@ -23,3 +23,4 @@ def baja(p, q, causa_jugador, autor=None):
     sucesion_laboral.baja(p, q, causa_jugador, autor=autor)
     familia_cuidados.baja(p, q, causa_jugador, autor=autor)
     ciclo_vida.baja(p, q, causa_jugador, autor=autor)
+    p.sis.doble_jugador.baja(q)

@@ -8,4 +8,5 @@ class EstadoComunidad(Estado):
         ("ciclo_vida", "ciclo_vida", {}),
         ("equipo", "equipo_especial", {}),
         ("rehabilitaciones", "rehabilitaciones", {}),
+        ("doble", "doble_jugador", {}),
     )

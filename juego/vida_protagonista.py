@@ -1391,6 +1391,7 @@ class VidaProtagonista:
             if not menus_juego.escribir_ranura(self, r):
                 return False, tr("No se pudo guardar la partida: no se ha cambiado de protagonista.")
             guardado = tr("Antes del cambio, tu partida se ha guardado en {donde}; lo que había queda como copia anterior y se recupera en Cargar partida.").format(donde=donde)
+        cambio_doble = self.sis.doble_jugador.preparar_cambio()
         self.cr_fin_vida()                                       # la vida que dejas queda en la crónica, con su título (cronica.py)
         d = self.a_dict()
         d["id_partida"] = menus_juego.id_partida(self)
@@ -1440,6 +1441,7 @@ class VidaProtagonista:
             + " " + (guardado or tr("El cambio no ha guardado nada.") + " " + np_.vp_guardado_txt())
         np_.j.stats["cambios_protagonista"] = np_.j.stats.get("cambios_protagonista", 0) + 1
         np_.decir(texto, True)
+        np_.sis.doble_jugador.cambiar(cambio_doble)
         return True, texto
 
     def vp_donde_esta(self, o):
