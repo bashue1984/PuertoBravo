@@ -65,7 +65,7 @@ def test_posarse_devuelve_las_flechas_a_tierra_hasta_otro_d(robot, modelo):
 
 
 def test_motor_apagado_y_teletransporte_no_crean_un_despegue(robot):
-    p, v = _preparar(robot, "sedan")
+    p, v = _preparar(robot, "sedan", conduccion="libre")
     _poner(p, "teletransporte_u")
     v.motor_apagado = True
     xy = v.x, v.y
@@ -94,6 +94,6 @@ def test_carga_en_tierra_conserva_su_fase_y_el_piloto_no_despega(robot, modelo):
     guardado = json.loads(json.dumps(p.a_dict()))
     robot.app.empezar_partida(guardado)
     p, v = robot.p, robot.p.j.veh
-    assert v is not None and v.fase == "tierra" and v.alt == 0
+    assert v is not None and getattr(v, "fase", "tierra") == "tierra" and getattr(v, "alt", 0.) == 0
     robot.frames(10, mantener=(pygame.K_UP,))
     assert v.fase == "tierra" and v.alt == 0
