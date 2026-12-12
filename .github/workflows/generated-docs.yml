@@ -1,0 +1,113 @@
+name: Documentación nativa generada
+on:
+  push:
+    branches: [work/generated-docs-20261212]
+    paths: [.github/workflows/generated-docs.yml]
+permissions:
+  contents: write
+jobs:
+  documentacion:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - name: Dependencias
+        run: python -m pip install -r requirements-dev.txt
+      - name: Arquitectura primero
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Capturar las partes escritas del manual
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          fuentes = {p.as_posix(): p.read_text(encoding="utf-8") for p in Path("data/docs").glob("manual_*.html")}
+          assert len(fuentes) == 6, sorted(fuentes)
+          for nombre, texto in fuentes.items():
+              assert texto.count('id="community-1-8-6-1"') == 1, nombre
+              assert "1.8.6.1" in texto[:2000], nombre
+          destino = Path(os.environ["RUNNER_TEMP"]) / "manuales-antes.json"
+          destino.write_text(json.dumps(fuentes, ensure_ascii=False), encoding="utf-8")
+          print("Se conservarán las seis guías completas y sus resúmenes.")
+      - name: Generar documentos nativos
+        run: python herramientas/generar_datos.py docs
+      - name: Normalizar versiones
+        run: python herramientas/poner_version.py
+      - name: Verificar música, cifras e historial
+        shell: python
+        run: |
+          import json
+          import os
+          import re
+          from pathlib import Path
+          from herramientas import generar_datos as G, poner_version
+          idiomas = ("en", "es", "pl", "pt", "ru", "vi", "zh")
+          for idioma in idiomas:
+              ruta = Path("data/docs/cambiar_sonidos_" + idioma + ".html")
+              texto = ruta.read_text(encoding="utf-8")
+              assert texto.count('id="community-personal-music"') == 1, str(ruta)
+              assert "data/musica/exploracion/player/exploracion_1.mp3" in texto, str(ruta)
+              assert "data/radio/player/latina.mp3" in texto, str(ruta)
+              assert Path("data/docs/teclas_" + idioma + ".html").is_file()
+          anteriores = json.loads((Path(os.environ["RUNNER_TEMP"]) / "manuales-antes.json").read_text(encoding="utf-8"))
+          actuales = {p.as_posix(): p.read_text(encoding="utf-8") for p in Path("data/docs").glob("manual_*.html")}
+          assert set(anteriores) == set(actuales)
+          def escrito(texto):
+              texto = re.sub(r"<!-- TECLAS:INICIO -->.*?<!-- TECLAS:FIN -->", "<GENERADO>", texto, flags=re.S)
+              return re.sub(r'(<span data-n="[^"]+">)\d+(</span>)', r"\1N\2", texto)
+          cifras = G.cifras()
+          assert cifras and all(isinstance(n, int) and n > 0 for n in cifras.values()), cifras
+          for nombre, texto in actuales.items():
+              assert escrito(texto) == escrito(anteriores[nombre]), "Cambió prosa o historial: " + nombre
+              assert texto.count('id="community-1-8-6-1"') == 1, nombre
+              for clave, numero in re.findall(r'<span data-n="([^"]+)">(\d+)</span>', texto):
+                  assert int(numero) == cifras[clave], (nombre, clave, numero, cifras[clave])
+          lista = Path("adjuntos/lista_de_sonidos.txt").read_text(encoding="utf-8-sig")
+          cuenta = int(re.search(r"estos (\d+) archivos", lista).group(1))
+          assert cuenta == cifras["sonidos"], (cuenta, cifras)
+          assert not poner_version.diferencias(), poner_version.diferencias()
+          print("Cifras nativas:", json.dumps(cifras, sort_keys=True))
+          print("Siete guías musicales: una sección personal cada una; siete guías de teclas; seis manuales con prosa e historial intactos.")
+      - name: Guardar solo documentos generados
+        shell: python
+        run: |
+          import json
+          import re
+          import subprocess
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True, encoding="utf-8").strip()
+          def permitido(ruta):
+              return (re.fullmatch(r"data/docs/(cambiar_sonidos|teclas|manual)_[a-z]+\.html", ruta) is not None
+                      or ruta == "adjuntos/lista_de_sonidos.txt" or ruta == "LEEME.txt"
+                      or re.fullmatch(r"README_[a-z]+\.txt", ruta) is not None)
+          cambios = git("diff", "--name-only").splitlines()
+          otros = [p for p in cambios if not permitido(p)]
+          inesperados = [p for p in otros if not p.startswith("data/sonidos/")]
+          assert not inesperados, inesperados
+          elegidos = [p for p in cambios if permitido(p)]
+          assert elegidos, "El generador no produjo cambios; inspeccionar antes de concluir."
+          subprocess.run(["git", "add", "--", *elegidos], check=True)
+          assert set(git("diff", "--cached", "--name-only").splitlines()) == set(elegidos)
+          subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
+          subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
+          subprocess.run(["git", "commit", "-m", "Regenera las guías y cifras nativas de la edición comunitaria"], check=True)
+          subprocess.run(["git", "push", "origin", "HEAD:refs/heads/work/generated-docs-20261212"], check=True)
+          manifiesto = [dict(path=p, sha=git("rev-parse", "HEAD:" + p)) for p in elegidos]
+          print("GENERATED_HEAD=" + git("rev-parse", "HEAD"))
+          print("GENERATED_MANIFEST=" + json.dumps(manifiesto, sort_keys=True))
+          print("Caché de audio nativa excluida del commit:", len(otros))
