@@ -1,10 +1,29 @@
 """Identidades de los mostradores con existencias y caja reales."""
+from contextlib import contextmanager
+
 from . import cafeterias, areas_catalogo
 
 
 def registros(p):
+    consulta = getattr(p, "_consulta_catalogo_comercio", None)
+    if consulta is not None:
+        return list(consulta)
     datos = p.datos.get("comercios_historicos", ())
     return ([x for x in datos if isinstance(x, dict)] if isinstance(datos, list) else []) + cafeterias.registros(p)
+
+
+@contextmanager
+def consulta(p):
+    """Una búsqueda sin callbacks lee un catálogo coherente y lo descarta al salir."""
+    anterior = getattr(p, "_consulta_catalogo_comercio", None)
+    if anterior is not None:
+        yield
+        return
+    p._consulta_catalogo_comercio = registros(p)
+    try:
+        yield
+    finally:
+        del p._consulta_catalogo_comercio
 
 
 def gestionado(p, l):

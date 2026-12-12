@@ -176,24 +176,46 @@ def test_guardar_cargar_conserva_el_interruptor_y_solo_numeros_finitos(robot):
     assert q.app.partida.vp()["forma"] == 37.
 
 
-@pytest.mark.parametrize("modo", ["heredero", "ngplus"])
-def test_cambio_de_vida_respeta_las_reglas_nativas_de_conservar_trucos(robot, modo):
+@pytest.mark.parametrize("modo", ["heredero", "hospital"])
+def test_cambio_de_cuerpo_conserva_truco_solo_para_el_jugador_actual(robot, modo):
     p = preparar(robot)
     p.cfg["muerte_permanente"] = True
     p.cfg["muerte_permanente_relevo"] = "heredero"
     p.cfg["cuerpo_cambia"] = False
     _poner(p, IDENT)
-    if modo == "heredero":
-        hijo(p, "Sucesora", 24)
-    else:
-        _poner(p, "partida_nueva_con_estudios")
+    anterior = C.cuerpo(p)["id"]
+    heredero = hijo(p, "Sucesora", 24) if modo == "heredero" else None
     p.j.salud = 0
     p.morir()
+    robot.saltar_dialogos()
     q = robot.p
-    assert q is not p and q.j.herencia_personaje["modo"] == modo
-    assert q.truco(IDENT) == (modo == "ngplus")
-    assert q.vp()["forma"] == (100. if modo == "ngplus" else V.AJ("forma_inicial"))
-    assert q.j.salud == q.j.salud_max and q.aguante == 100.
+    assert q is p and C.cuerpo(q)["id"] != anterior
+    assert q.truco(IDENT)
+    if heredero:
+        assert C.cuerpo(q)["id"] == heredero["id"] and C.edad(q) == 24
+        assert q.j.herencia_personaje["modo"] == "heredero"
+    else:
+        assert C.edad(q) == 18
+    robot.frames(4)
+    assert q.vp()["forma"] == 100. and q.aguante == 100.
+    assert q.j.salud == q.j.salud_max
+    json.dumps(q.a_dict(), allow_nan=False)
+
+
+def test_ngplus_manual_conserva_reservas_segun_truco_nativo(robot, monkeypatch, tmp_path):
+    from juego import menus_partidas as MP
+    p = preparar(robot)
+    _poner(p, IDENT, "partida_nueva_con_estudios")
+    monkeypatch.setattr(MP, "CARPETA", str(tmp_path / "partidas"))
+    assert MP.escribir_ranura(p, "1")
+    MP.partida_mas(p.app)
+    p.app.pila[-1].i = 0
+    robot.tecla(pygame.K_RETURN)
+    q = robot.p
+    assert q is not p and q.truco(IDENT)
+    robot.frames(4)
+    assert q.vp()["forma"] == 100. and q.aguante == 100.
+    assert q.j.salud == q.j.salud_max
     json.dumps(q.a_dict(), allow_nan=False)
 
 

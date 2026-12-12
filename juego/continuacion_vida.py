@@ -26,6 +26,21 @@ def _heredar_familia(p, ident):
     if elegible is None:
         return False
     persona = C.estado(p)["familia"][ident]
+    jugador, cuerpo_id = p.j, C.cuerpo(p)["id"]
+    alma = p.sis.espiritu.preparar_cambio()
+    doble = p.sis.doble_jugador.preparar_cambio()
+    if (not _vigente(p) or p.j is not jugador or C.cuerpo(p)["id"] != cuerpo_id
+            or C.estado(p)["familia"].get(ident) is not persona):
+        return False
+    F.guardar(p)
+    if not any(r["id"] == ident and C.edad(p, r) >= 18 for r in C.hijos(p)):
+        return False
+    base = Jugador()
+    if not HI.disponible_personal(p, persona):
+        return False
+    personales = HI.personales_familia(p, persona, base)
+    if personales is None or personales["salud"] <= 0:
+        return False
     edad = C.edad(p, persona)
     perfil = vida.personaje_propio(persona["nombre"], persona.get("apellido", ""), persona.get("genero", "h"),
                                   {}, "ninguna", persona.get("voz", p.j.voz), "")
@@ -34,15 +49,6 @@ def _heredar_familia(p, ident):
     anterior_edad = C.edad(p)
     antepasados = copy.deepcopy(p.mv().get("antepasados", []))
     patrimonio = {k: copy.deepcopy(getattr(p.j, k)) for k in H.PATRIMONIO}
-    alma = p.sis.espiritu.preparar_cambio()
-    doble = p.sis.doble_jugador.preparar_cambio()
-    F.guardar(p)
-    if not any(r["id"] == ident and C.edad(p, r) >= 18 for r in C.hijos(p)):
-        return False
-    base = Jugador()
-    personales = HI.personales_familia(p, persona, base)
-    if personales["salud"] <= 0:
-        return False
     e = C.estado(p)
     viejo = e["jugador"]
     e["familia"].setdefault(viejo["id"], {"id": viejo["id"], "nombre": p.j.nombre,
@@ -69,6 +75,7 @@ def _heredar_familia(p, ident):
         p.j.mente = {"edad": edad, "edad_dia": p.dia, "estres": 0.,
                     "antepasados": antepasados + [{"nombre": anterior_nombre, "genero": anterior_genero,
                         "edad": anterior_edad, "dia": p.dia, "parentesco": "hijo", "vida_anterior": anterior}]}
+        p.j.mente.update(HI.mente_personal(persona["cuerpo"]))
         p.j.stats["generacion"] = int(p.j.stats.get("generacion", 0)) + 1
         p.j.salud = min(p.j.salud_max, personales["salud"])
         p.sis.vida_mas.restablecer_cuerpo()
@@ -92,7 +99,10 @@ def _heredar(p, opcion):
     if clase == "familia":
         return _heredar_familia(p, ident)
     difunto = " ".join((p.j.nombre, p.j.apellido)).strip()
-    p.app.abrir(Dialogo(p.app, p.vs_hacer_relevo(ident, difunto)))
+    lineas = p.vs_hacer_relevo(ident, difunto)
+    if not lineas:
+        return False
+    p.app.abrir(Dialogo(p.app, lineas))
     return True
 
 
@@ -104,6 +114,7 @@ def al_morir(p):
         return True
     if E.envejecimiento(p) and p.sis.espiritu.entrar("muerte"):
         return True
+    jugador, cuerpo_id = p.j, C.cuerpo(p)["id"]
     opciones = _relevos(p)
     if not opciones:
         return False
@@ -112,6 +123,11 @@ def al_morir(p):
         opcion = next((o for o in opciones if o[0] == "testamento" and o[1] == elegido), opciones[0])
         if _heredar(p, opcion):
             return True
+        if not _vigente(p) or p.j is not jugador or C.cuerpo(p)["id"] != cuerpo_id:
+            return True
+        opciones = _relevos(p)
+        if not opciones:
+            return False
     abrir_eleccion(p, opciones)
     return True
 
@@ -122,17 +138,19 @@ def abrir_eleccion(p, opciones=None):
     if getattr(p, "_continuacion_menu", None) is not None:
         return True
     opciones = _relevos(p) if opciones is None else opciones
-    ident = C.cuerpo(p)["id"]
+    jugador, ident = p.j, C.cuerpo(p)["id"]
     menu = None
 
     def continuar(opcion=None):
-        if (not _vigente(p) or C.cuerpo(p)["id"] != ident
+        if (not _vigente(p) or p.j is not jugador or C.cuerpo(p)["id"] != ident
                 or getattr(p, "_continuacion_menu", None) is not menu or not p.app.pila or p.app.pila[-1] is not menu):
             return
         p.app.cerrar(menu)
         p._continuacion_menu = None
         if opcion is not None and _heredar(p, opcion):
             p.transicion = False
+            return
+        if not _vigente(p) or p.j is not jugador or C.cuerpo(p)["id"] != ident:
             return
         if opcion is not None:
             p.decir(tr("Ese heredero ya no está disponible. Continúas en el hospital."), True)
