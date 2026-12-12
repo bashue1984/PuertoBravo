@@ -64,6 +64,11 @@ class Reglas:
         return [copy.deepcopy(a) for a in self._actividades.values()
                 if a["edad_min"] <= edad < a["edad_max"]]
 
+    def siguiente_edad(self, edad):
+        """La primera actividad futura, sin saltar otra etapa ni superar los 18."""
+        return min((a["edad_min"] for a in self._actividades.values() if a["edad_min"] > edad),
+                   default=18)
+
     def realizar(self, datos, edad, actividad, dia, *, acierto=True):
         """Aplica una elección válida y entrega las ganancias para que las use la partida."""
         if not isinstance(datos, dict):

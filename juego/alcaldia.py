@@ -457,7 +457,7 @@ def opciones(lista_p, si_no, D):
     return [
         lista_p("alcaldia", tr("La alcaldía: ser alcalde o alcaldesa"),
                 {"todo": tr("todo: candidatura, alcaldía, presupuesto y obras"), "candidatura": tr("solo la candidatura"), "no": tr("no")},
-                tr("Presentarte a las elecciones de cualquier localidad con alcalde, también las de los mods, y gobernarla. Se pide prestigio entre los vecinos, "
+                (tr("Presentarte a las elecciones de cualquier localidad con alcalde, también las de los mods, y gobernarla. Se pide prestigio entre los vecinos, "
                    "no tener antecedentes graves ni causas pendientes, una fianza y firmas de apoyo, que se recogen por la calle; cada mandato cumplido rebaja lo "
                    "que piden y suma apoyo: se empieza en un pueblo y se sube. La campaña se juega: el programa, los mítines en plazas, mercados, lonjas y tabernas, "
                    "el puerta a puerta, la entrevista y el debate en la radio y las preguntas de la prensa; cada decisión gana o pierde apoyo entre los comerciantes, "
@@ -465,7 +465,7 @@ def opciones(lista_p, si_no, D):
                    "serie, si ganas gobiernas: el despacho en el ayuntamiento con tu secretaria o secretario y los asuntos del día, el presupuesto, el pleno, las "
                    "obras que cambian la localidad, los servicios, las crisis, la valoración en la radio y en El Muelle, la reelección y la corrupción, que puede "
                    "acabar en juicio, destitución y cárcel. Con solo la candidatura, puedes presentarte y ganar, cobrar el sueldo y aplicar tu programa, pero el "
-                   "ayuntamiento se gobierna solo. Con no, nada de esto. Necesita la política municipal con efectos. " + SERV),
+                   "ayuntamiento se gobierna solo. Con no, nada de esto. Necesita la política municipal con efectos. ") + SERV),
                 depende=D("politica_municipal", cuando=lambda c: c["politica_municipal"] == "efectos")),
         lista_p("alcaldia_campana", tr("La alcaldía: dificultad de la campaña"),
                 {"normal": tr("normal"), "facil": tr("fácil"), "dificil": tr("difícil")},

@@ -858,22 +858,22 @@ def opciones(lista_p, si_no, D):
         lista_p("joyeria", tr("Joyería, oro y piedras preciosas"),
                 {"normal": tr("normal"), "generosa": tr("generosa, más hallazgos y la mano sube el doble"), "exigente": tr("exigente, menos hallazgos y la mano sube la mitad"),
                  "no": tr("no")},
-                tr("La cadena de la mina a la venta. Al acabar un turno entero en la mina de Monteferro, a veces sale oro, plata o una piedra en bruto: diamante, rubí, esmeralda "
+                (tr("La cadena de la mina a la venta. Al acabar un turno entero en la mina de Monteferro, a veces sale oro, plata o una piedra en bruto: diamante, rubí, esmeralda "
                    "o zafiro, con sus quilates y su calidad. En la Joyería Brillante de Las Torres el tasador dice lo que vale; se vende, se compran joyas con su certificado, "
                    "se encargan con un grabado y se recogen a los pocos días, se tallan las piedras y se trabaja de joyero o joyera en el taller, con un juego de oído al compás: "
                    "tu mano sube, y con ella el valor de lo que haces. Las joyas se regalan desde la ficha de cada persona, en Regalo; el anillo de pedida ayuda a que tu pareja "
                    "diga que sí al prometeros y las alianzas se ponen en la boda; en el testamento dices quién hereda tus joyas. La joyería se puede atracar, con mucha búsqueda, "
                    "y lo robado se vende al perista de una casa de empeños. Con normal, que es lo de serie, como se ha dicho; con generosa, el doble de hallazgos y la mano sube el "
-                   "doble; con exigente, la mitad; con no, no hay nada de esto y la joyería solo se ve por fuera. " + servidor)),
+                   "doble; con exigente, la mitad; con no, no hay nada de esto y la joyería solo se ve por fuera. ") + servidor)),
         lista_p("joyeria_seguridad", tr("Seguridad de las joyerías"),
                 {"normal": tr("la de cada joyería"), "baja": tr("baja, menos guardias"), "alta": tr("alta, más guardias y más búsqueda")},
-                tr("Cada joyería tiene su nivel de seguridad, de 1 a 3: cuántos guardias hay al atracarla, cuántas piezas te llevas y la búsqueda, de cuatro o cinco estrellas. "
-                   "Con la de cada joyería, que es lo de serie, la de los datos; con baja, un nivel menos; con alta, un nivel más. " + servidor),
+                (tr("Cada joyería tiene su nivel de seguridad, de 1 a 3: cuántos guardias hay al atracarla, cuántas piezas te llevas y la búsqueda, de cuatro o cinco estrellas. "
+                   "Con la de cada joyería, que es lo de serie, la de los datos; con baja, un nivel menos; con alta, un nivel más. ") + servidor),
                 depende=D("joyeria", cuando=lambda c: c["joyeria"] != "no")),
         lista_p("joyeria_investigacion", tr("La policía investiga las joyas robadas"),
                 {"normal": tr("normal"), "poca": tr("poco"), "mucha": tr("mucho"), "nunca": tr("nunca")},
-                tr("Cada vez que vendes una joya robada al perista, la policía puede tirar del hilo y buscarte por receptación; y si la intentas vender o tasar en una joyería, "
+                (tr("Cada vez que vendes una joya robada al perista, la policía puede tirar del hilo y buscarte por receptación; y si la intentas vender o tasar en una joyería, "
                    "pueden llamar a la policía. Con normal, que es lo de serie, la probabilidad de los datos; con poco, la mitad; con mucho, el doble; con nunca, no investiga. "
-                   "Si te detienen, las joyas robadas se quedan en comisaría siempre. " + servidor),
+                   "Si te detienen, las joyas robadas se quedan en comisaría siempre. ") + servidor),
                 depende=D("joyeria", cuando=lambda c: c["joyeria"] != "no")),
     ]

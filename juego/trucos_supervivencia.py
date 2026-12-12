@@ -13,6 +13,16 @@ def activo(p, ident):
     return p.truco(ident)
 
 
+def estres(p):
+    """Solo las secuelas del sistema de estrés; no cura enfermedades ni lesiones."""
+    if not activo(p, "estres_seguro"):
+        return False
+    secuelas = p.mv()["secuelas"]
+    secuelas.pop("temblor", None)
+    secuelas.pop("insomnio", None)
+    return True
+
+
 def necesidades(p):
     """El interruptor original conserva su permiso y la suciedad sigue contando."""
     if p.vida_realista() and p.truco("sin_necesidades"):

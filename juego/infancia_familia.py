@@ -99,6 +99,10 @@ def iniciar(s):
                 "muerto": False, "origen": "infancia", "lugar": l.id, "mapa": l.mapa,
                 "fisico": fisico, "salud": 100., "bienestar": 50., "educacion": 0., "cuidado": None,
             }
+            if ficha.get("pareja_inicial") and ficha.get("pareja_consentida") is True:
+                e["familia"][ident]["pareja_familiar"] = {
+                    "id": "infancia:" + e["jugador"]["id"] + ":" + str(ficha["pareja_inicial"]),
+                    "estado": "pareja", "consentida": True}
         ids.append(ident)
         if ficha.get("rol", "progenitor") == "progenitor":
             progenitores.append(ident)
@@ -290,3 +294,7 @@ def terminar(s):
                 p.objetos.remove(o)
     s.datos["familia_finalizada"] = True
     F.entrando_mapa(p)
+
+
+def opciones_afecto(s):
+    return F.opciones_afecto(s.p)
