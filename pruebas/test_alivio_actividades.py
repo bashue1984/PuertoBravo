@@ -303,7 +303,9 @@ def test_fumador_npc_autonomo_paga_una_vez_por_dia_y_no_cura_enfermedad(robot):
     p.sis.salud_social._al_dia(p.dia)
     assert s["tabaco"] == 1
     assert bolsillo["dinero"] == 100 - SS.AJ.entero("tabaco_precio")
-    assert EP.estado(p, q)["estres"] == 80 - MN.AJE("terapia_alivio")
+    dolor = MN._sucesos()["dolor"] * p.mv_factor_estres()
+    assert dolor > 0
+    assert EP.estado(p, q)["estres"] == pytest.approx(80 - MN.AJE("terapia_alivio") + dolor)
     assert "asma" in s["afecciones"] and s["afecciones"]["asma"]["dias"] > 0
     p.sis.salud_social._al_dia(p.dia)
     assert s["tabaco"] == 1 and bolsillo["dinero"] == 100 - SS.AJ.entero("tabaco_precio")
