@@ -1,0 +1,29 @@
+name: Audit English option descriptions
+on:
+  push:
+    branches: ['bugfix/english-help-20261212']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PUERTOBRAVO_IDIOMA: en
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python herramientas/auditar_ayuda_ingles.py
