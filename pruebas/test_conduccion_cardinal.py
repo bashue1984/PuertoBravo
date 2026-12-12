@@ -82,6 +82,7 @@ def test_giros_predeterminados_y_movimiento_a_pie_son_independientes(robot, cond
     assert config.POR_DEFECTO["movimiento_vehiculo"] == "giro"
     p.cfg["movimiento_vehiculo"] = "giro"
     p.cfg["movimiento"] = "brujula"
+    robot.frames(30)  # La conducción asistida termina su centrado nativo del carril.
     xy, rumbo = (v.x, v.y), v.rumbo
     robot.tecla(pygame.K_LEFT)
     robot.frames(5, mantener=(pygame.K_LEFT,))
@@ -111,10 +112,12 @@ def test_desplazamiento_gasta_combustible_y_respeta_limite_real_del_mapa(robot):
     antes = p.litros(v)
     robot.frames(20, mantener=(pygame.K_RIGHT,), dt=.05)
     assert p.litros(v) < antes
-    v.x, v.y, v.vel = .1, 90., 8.
-    salud = v.salud
+    fuera = next(float(x) for x in range(0, -200, -1) if p.mundo.superficie(x, 90.) == "fuera")
+    v.x, v.y, v.vel = fuera + .1, 90., 8.
+    assert p.mundo.superficie(v.x, v.y) != "fuera"
+    x, salud = v.x, v.salud
     robot.frames(1, mantener=(pygame.K_LEFT,), dt=.1)
-    assert v.x == .1 and v.salud < salud and v.vel <= 0
+    assert v.x == x and v.salud < salud and v.vel <= 0
 
 
 def test_choque_real_no_se_salta_al_desplazarse_al_oeste(robot):
@@ -152,11 +155,11 @@ def test_el_pasajero_no_cambia_el_rumbo_del_chofer(robot):
 
 def test_configuracion_cardinal_se_guarda_sin_cambiar_el_modo_a_pie(tmp_path):
     ruta = tmp_path / "opciones.json"
-    cfg = config.Config(ruta)
+    cfg = config.Config(str(ruta))
     cfg["movimiento_vehiculo"] = "brujula"
     cfg["movimiento"] = "giro"
     cfg.guardar()
-    nueva = config.Config(ruta)
+    nueva = config.Config(str(ruta))
     assert nueva["movimiento_vehiculo"] == "brujula" and nueva["movimiento"] == "giro"
 
 

@@ -22,6 +22,9 @@ def test_canal_movido_a_3d_suena_como_un_canal_espacial_de_origen(bucle):
         referencia.actualizar()
         assert c.muf_obj > .02 and c.apag is not None
         assert np.array_equal(c.apag, esperado.apag)
+        # El primer bloque completa el fundido y la transición desde el sonido 2D.
+        assert np.isfinite(mezcla.render(256)).all()
+        assert np.isfinite(referencia.render(256)).all()
         salida, otra = mezcla.render(256), referencia.render(256)
         assert salida.shape == (256, 2) and np.isfinite(salida).all()
         assert np.max(np.abs(salida)) > 0
