@@ -7,13 +7,14 @@ import subprocess
 BASE = "8997be45929d5e4efcd555d294079f4f308936e1"
 OURS = "60b3e22df410947b9c5292bc15debb6b3671310a"
 THEIRS = "b1cda596969c685ee1b0a86905c169ebe12ce5fe"
-START = "b7ed126914627acdf1f71d7f78d632484b724411"
-DEST = "refs/heads/work/upstream186-json-20261212"
+START = "ec26baf5613cd0a4ab01f724ec8f78ae981d228c"
+DEST = "refs/heads/work/upstream186-json-resolved-20261212"
 FILES = [f"data/idiomas/{lang}/textos.json" for lang in ("en", "pl", "pt", "ru", "vi", "zh")]
 FILES += [f"traduccion/{lang}/{lang}.json" for lang in ("en", "pl", "pt", "ru", "vi", "zh")]
 FILES += ["traduccion/ru/correcciones.json", "traduccion/zh/correcciones.json", "traduccion/origen.json"]
 MISSING = object()
 conflicts = []
+resolved = {"whitespace": 0, "retained_legacy_translation": 0, "source_references": 0}
 
 
 def git(*args, data=None, check=True):
@@ -39,6 +40,20 @@ def merge(b, o, t, path):
             if value is not MISSING:
                 out[k] = value
         return out
+    if path[0] == "traduccion/zh/correcciones.json" and isinstance(o, str) and isinstance(t, str) and o.strip() == t.strip():
+        resolved["whitespace"] += 1
+        return o
+    if path[0] in ("data/idiomas/zh/textos.json", "traduccion/zh/zh.json") and isinstance(o, str) and t is MISSING:
+        resolved["retained_legacy_translation"] += 1
+        return o
+    if path[0] == "traduccion/origen.json" and all(isinstance(v, list) and all(isinstance(x, str) for x in v) for v in (o, t)):
+        from collections import Counter
+        counts, target = Counter(o), Counter(t)
+        out = list(o)
+        for item, count in target.items():
+            out.extend([item] * max(0, count - counts[item]))
+        resolved["source_references"] += 1
+        return out
     conflicts.append({"path": path,
         "base": "<absent>" if b is MISSING else b,
         "community": "<absent>" if o is MISSING else o,
@@ -62,8 +77,11 @@ for path in FILES:
         versions.append(json.loads(r.stdout.decode("utf-8-sig")) if r.returncode == 0 else MISSING)
     results[path] = merge(*versions, [path])
 report = {"base": BASE, "community": OURS, "upstream": THEIRS, "start": START,
-          "files": FILES, "unresolved": conflicts}
+          "files": FILES, "unresolved": conflicts, "reviewed_resolution_counts": resolved,
+          "resolution_policy": "Preserve boundary whitespace; retain legacy community strings; combine source-reference multisets"}
 Path("upstream186-json-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+if resolved != {"whitespace": 88, "retained_legacy_translation": 22, "source_references": 15}:
+    raise RuntimeError("Reviewed conflict counts changed")
 dirty = {c["path"][0] for c in conflicts}
 print(json.dumps({"unresolved": len(conflicts), "review_files": sorted(dirty)}, ensure_ascii=False))
 git("checkout", "--detach", START)
