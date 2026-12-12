@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "ready": true,
+  "source_sha": "60b3e22df410947b9c5292bc15debb6b3671310a",
+  "run_id": "49004591029",
+  "run_attempt": "1",
+  "publication_attempt": "1",
+  "repository": "bashue1984/PuertoBravo",
+  "version": "1.8.5.8",
+  "candidate_artifact_id": 16629714282,
+  "candidate_sha256": "fa2b3728580849478b5d2f39048d9e72ffaeca633365671044cf92bacc8506db",
+  "prepared_artifact_ids": {
+    "windows-x64": 16630952134,
+    "portable": 16630847226,
+    "source": 16630114795,
+    "receipt": 16631091231
+  },
+  "receipt_sha256": "b94e719fda72173bcb0f014d1d5900b10bc63b2ef76d523003ac18e60823f802",
+  "release_id": 479704126,
+  "release_assets": {
+    "PuertoBravo-cheats-v1.8.5.8-windows-x64.zip": {
+      "id": 871190742,
+      "bytes": 1676837700,
+      "sha256": "689f2055bd7ed8c46d054cba22a5a165a0066ddcba40d035e4e0ab45dcdabb39"
+    },
+    "PuertoBravo-cheats-v1.8.5.8-portable.zip": {
+      "id": 871198970,
+      "bytes": 1852305916,
+      "sha256": "40da60830608a287ac520a85076b8bc6eabb35a35b2b7f1ba0e8da1f15da113e"
+    },
+    "PuertoBravo-cheats-v1.8.5.8-source.zip": {
+      "id": 871210148,
+      "bytes": 888295198,
+      "sha256": "823d125d8aa85c9b5dd2349df98f490d26977196894ede6f9d471ee1e85c5fdc"
+    },
+    "release-receipt.json": {
+      "id": 871213960,
+      "bytes": 2615908,
+      "sha256": "b94e719fda72173bcb0f014d1d5900b10bc63b2ef76d523003ac18e60823f802"
+    }
+  },
+  "remove_ambient_music": false,
+  "manual_notes_sha256": "74b74f524b165b2e11bb73de271a1830399ccb9e7db76775d0acab81625c8eba",
+  "reviewed_notes_sha256": "4c403ef37e0a490b4b8b0591822995e175d28e0b0f139a6fc3117be12f66961e"
+}
