@@ -11,6 +11,7 @@ from . import inventario as inv
 from . import justicia_entrega
 from . import menus_extra as mx
 from . import encuentros
+from . import menus_infancia_diario as expediente
 
 
 GRUPOS_MOVIL = ("ahora", "moverse", "tu", "gente", "calle", "ciudad", "final")
@@ -326,6 +327,7 @@ def movil(p, aparato="movil", enchufe=None):
         lista += __import__("juego.seguimiento_remoto", fromlist=["x"]).opciones_movil(p)
         lista += __import__("juego.desapariciones_noticias", fromlist=["x"]).opciones_movil(p)
         lista += __import__("juego.combate_interiores", fromlist=["x"]).opciones_movil(p)
+        lista.append(expediente.opcion(p, lambda: menu))
         return ordenar_movil(lista)
     def ops_y_llamada():
         lista = _pt.filtrar(p, ops, aparato, lambda: menu)        # cada aplicación en su aparato, y «Aplicaciones de tus aparatos» (portatil.py, 1.8.4)

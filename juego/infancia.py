@@ -379,7 +379,7 @@ class Infancia(Subsistema):
         cambios = {clave: valor for clave, valor in propuesta.items()
                    if clave not in datos or datos[clave] != valor}
         eleccion = D.preparar(cuerpo, self.p.dia, self.p.reloj, actividad,
-                             self.reglas.opciones(self.edad), resultado)
+                             self.reglas.opciones(self.edad), resultado, datos=datos, acierto=acierto)
         transcurrido = self._avanzar_reloj(resultado["minutos"])
         if (not self._vigente() or self.j is not jugador or self.datos is not datos
                 or C.cuerpo(self.p) is not cuerpo or cuerpo.get("muerto")

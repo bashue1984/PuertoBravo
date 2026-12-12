@@ -1,0 +1,105 @@
+"""Consulta narrada de la infancia, independiente del sistema de logros."""
+from . import infancia_diario as D
+from .i18n import tr
+from .infancia_actividades import DIAS_ANIO
+from .menus import Menu, Opcion
+
+
+def titulo():
+    return tr("Expediente de tu infancia")
+
+
+def ayuda():
+    return tr("Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro personal de solo lectura, separado de los logros del juego; no concede premios ni adelanta el reloj.")
+
+
+def _cuerpo(p):
+    return (getattr(p.j, "ciclo_vida", None) or {}).get("jugador")
+
+
+def _vigente(p, jugador, cuerpo, origen):
+    return (p.app.partida is p and p.j is jugador and _cuerpo(p) is cuerpo
+            and bool(p.app.pila and p.app.pila[-1] is origen))
+
+
+def opcion(p, origen):
+    """Captura el propietario; un menú cerrado o cubierto no abre otro expediente."""
+    jugador, cuerpo = p.j, _cuerpo(p)
+
+    def abrir():
+        menu = origen()
+        if _vigente(p, jugador, cuerpo, menu):
+            _abrir(p, jugador, cuerpo)
+
+    o = Opcion(titulo(), abrir, ayuda=ayuda())
+    o.grupo_movil = "tu"
+    return o
+
+
+def _nombre(p, fila):
+    ficha = next((a for a in p.datos.get("infancia_actividades", [])
+                  if a.get("id") == fila.get("actividad")), None)
+    return tr(ficha["nombre"]) if ficha else tr("Actividad: {id}").format(id=fila.get("actividad", ""))
+
+
+def _resultado(fila):
+    return {"completada": tr("actividad completada"),
+            "practica_fallo": tr("práctica tras una respuesta incorrecta"),
+            "practica_repetida": tr("práctica repetida sin otro premio")}.get(
+                fila.get("resultado"), tr("Resultado no registrado"))
+
+
+def _evaluacion(fila):
+    valor = fila.get("evaluacion")
+    if valor == "correcta":
+        return tr("Evaluación real: {n} respuestas correctas de {n}.").format(n=fila["veces"])
+    if valor == "incorrecta":
+        return tr("Evaluación real: ninguna respuesta correcta de {n}; cuenta como práctica.").format(n=fila["veces"])
+    return tr("No se registró una calificación.")
+
+
+def _linea(p, fila):
+    comienzo = fila["primera"]
+    return tr("Día {dia}, edad {edad}: {actividad}. {resultado}; {n} veces, {minutos} minutos en total.").format(
+        dia=comienzo["dia"], edad=round(comienzo["edad_dias"] / DIAS_ANIO, 2),
+        actividad=_nombre(p, fila), resultado=_resultado(fila),
+        n=fila["veces"], minutos=fila["minutos"]) + " " + _evaluacion(fila)
+
+
+def _detalle(fila):
+    contadores = tr("Asistencias registradas: {asistencias}; tareas: {tareas}; faltas: {faltas}; avisos: {avisos}.").format(
+        **{k: fila.get(k, 0) for k in D.CONTADORES})
+    if not all(k in fila for k in D.CONTADORES):
+        contadores = tr("No se guardó un desglose de asistencia para esta entrada.")
+    fin = fila["fin"]
+    return _evaluacion(fila) + " " + contadores + " " + tr(
+        "Última finalización: día {dia}, edad {edad}. Leer esta entrada no repite la actividad.").format(
+            dia=fin["dia"], edad=round(fin["edad_dias"] / DIAS_ANIO, 2))
+
+
+def _abrir(p, jugador, cuerpo):
+    datos = jugador.infancia.datos
+    ident = cuerpo.get("id") if isinstance(cuerpo, dict) else ""
+    filas = D.entradas(datos, ident)
+
+    def listado(escolar):
+        if not _vigente(p, jugador, cuerpo, menu):
+            return
+        elegidas = [f for f in filas if not escolar or f.get("tipo") in ("escuela", "tarea", "ausencia", "nota")]
+        ops = [Opcion(_linea(p, f), ayuda=_detalle(f)) for f in elegidas]
+        if not ops:
+            ops = [Opcion(tr("No hay entradas registradas para este apartado."), ayuda=tr(
+                "Las partidas antiguas pueden conservar totales, pero no notas ni elecciones diarias. No se reconstruyen hechos que no se guardaron."))]
+        p.app.abrir(Menu(p.app, tr("Escolaridad y resultados") if escolar else tr("Cuenta de tu infancia"), ops,
+                        intro=tr("Solo lectura. Flechas para recorrer las entradas, Intro para volver a oírlas y F1 para sus resultados y asistencia.")))
+
+    resumen = tr("Totales guardados: {asistencias} días de asistencia, {tareas} tareas, {faltas} faltas y {avisos} avisos.").format(
+        **{k: datos.get(k, 0) for k in D.CONTADORES})
+    ops = [Opcion(resumen, ayuda=tr(
+                "Estos son los totales nativos, que pueden incluir años anteriores al diario. No equivalen a calificaciones ni reconstruyen entradas antiguas.")),
+           Opcion(tr("Escolaridad y resultados"), lambda: listado(True), ayuda=tr(
+                "Lee las clases en el centro o en casa, los deberes, las ausencias y los avisos. Las lecciones nativas no asignan notas numéricas; solo se muestra una evaluación si hubo una pregunta real.")),
+           Opcion(tr("Cuenta de tu infancia"), lambda: listado(False), ayuda=tr(
+                "Lee las elecciones registradas de escuela, casa, parques, juegos y amistades. La alimentación rutinaria, el descanso y los avances automáticos no llenan el diario."))]
+    menu = Menu(p.app, titulo(), ops, intro=ayuda())
+    p.app.abrir(menu)

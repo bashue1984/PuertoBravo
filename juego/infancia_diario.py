@@ -4,6 +4,7 @@ import math
 
 
 CLAVE = "diario_elecciones"
+CONTADORES = ("asistencias", "tareas", "faltas", "avisos")
 
 
 def _momento(cuerpo, dia, minuto):
@@ -19,7 +20,7 @@ def _momento(cuerpo, dia, minuto):
     return {"dia": dia, "minuto": float(minuto), "edad_dias": float(edad)}
 
 
-def preparar(cuerpo, dia, minuto, actividad, fichas, resultado):
+def preparar(cuerpo, dia, minuto, actividad, fichas, resultado, datos=None, acierto=True):
     """Captura la elección válida antes de que el reloj pueda cambiar de persona."""
     ficha = next((a for a in fichas if a.get("id") == actividad), None)
     inicio = _momento(cuerpo, dia, minuto)
@@ -28,9 +29,13 @@ def preparar(cuerpo, dia, minuto, actividad, fichas, resultado):
         return None
     desenlace = ("practica_repetida" if resultado.get("motivo") == "repetida"
                  else "practica_fallo" if resultado.get("practica") else "completada")
+    datos = datos if isinstance(datos, dict) else {}
+    evaluacion = ("correcta" if acierto else "incorrecta") if ficha.get("prueba") else "sin_calificacion"
     return {"persona": cuerpo["id"], "actividad": actividad,
             "tipo": str(ficha.get("tipo", "")), "grupo": str(ficha.get("grupo", "")),
-            "resultado": desenlace, "inicio": inicio, "minutos": int(resultado["minutos"])}
+            "resultado": desenlace, "inicio": inicio, "minutos": int(resultado["minutos"]),
+            "evaluacion": evaluacion,
+            "contadores": {k: datos.get(k, 0) for k in CONTADORES}}
 
 
 def registrar(datos, eleccion, cuerpo, dia, minuto):
@@ -61,7 +66,7 @@ def registrar(datos, eleccion, cuerpo, dia, minuto):
         return False
     if filas is None:
         filas = dias[clave_dia] = []
-    claves = ("actividad", "tipo", "grupo", "resultado")
+    claves = ("actividad", "tipo", "grupo", "resultado", "evaluacion")
     fila = next((r for r in filas if isinstance(r, dict)
                  and all(r.get(k) == eleccion[k] for k in claves)), None)
     if fila is None:
@@ -74,6 +79,10 @@ def registrar(datos, eleccion, cuerpo, dia, minuto):
     fila["minutos"] += eleccion["minutos"]
     fila["ultima"] = copy.deepcopy(eleccion["inicio"])
     fila["fin"] = fin
+    for k in CONTADORES:
+        antes, despues = eleccion["contadores"][k], datos.get(k, 0)
+        if type(antes) is int and type(despues) is int:
+            fila[k] = fila.get(k, 0) + max(0, despues - antes)
     return True
 
 
