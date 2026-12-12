@@ -735,8 +735,11 @@ def compartir_familia(p, jugador):
 def opciones_afecto(p):
     if _pareja_familiar_presente(p) is None:
         return []
-    jugador = p.j
-    return [Opcion(tr("Compartir un momento con tu familia"), lambda: compartir_familia(p, jugador),
+    jugador, escena = p.j, getattr(p, "_combate_interior", None)
+    ids = (getattr(p.j, "ciclo_vida", None) or {}).get("jugador", {}).get("padres", [])
+    q = next((q for q, f in getattr(p, "_familia_actores", {}).items() if f["id"] in ids), None)
+    return [Opcion(tr("Compartir un momento con tu familia"),
+        lambda: _en_sitio(p, q, escena, lambda: compartir_familia(p, jugador)),
         ayuda=tr("Comparte un momento tranquilo en casa con tus padres. Solo si ambos viven, son adultos, siguen siendo pareja y están presentes y dispuestos. Mejora un poco tu ánimo una vez por día de calendario."))]
 
 

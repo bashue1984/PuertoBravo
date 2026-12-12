@@ -4,7 +4,7 @@ import copy
 import pygame
 import pytest
 
-from juego import ciclo_vida as C, familia_cuidados as F, i18n
+from juego import ciclo_vida as C, familia_cuidados as F, i18n, combate_interiores as CI
 from test_infancia_integracion import elegir, nueva
 from test_infancia_familia_adulta import terminar_familia
 
@@ -112,21 +112,32 @@ def test_conversacion_adulta_en_hogar_conserva_padres_y_rechaza_ausentes(robot):
     terminar_familia(p)
     madre, padre = padres(p)
     q = next(q for q, f in p._familia_actores.items() if f is madre)
-    p.j.animo = 50
-    F.menu_persona(p, q)
-    assert any(o.texto == "Compartir un momento con tu familia" for o in p.app.pila[-1].opciones)
-    elegir(p.app, "Compartir un momento")
-    assert p.j.animo == 53
-    assert not F.romance_permitido(p, q)
-    # Una identidad guardada no sustituye a un padre que se ha marchado.
     otro = next(q for q, f in p._familia_actores.items() if f is padre)
-    p.personas.remove(otro)
+    p.j.animo = 50
+    assert not F.opciones_afecto(p)  # La puerta no permite hablar a través de las paredes.
+    assert CI.abrir(p, p.lugares[madre["lugar"]])
+    escena = p.app.pila[-1]
+    escena.posiciones[q] = (escena.xy[0] + 1, escena.xy[1])
+    escena.posiciones[otro] = (escena.xy[0], escena.xy[1] + 1)
+    with escena.contexto():
+        F.menu_persona(p, q)
+        accion = next(o.accion for o in p.app.pila[-1].opciones
+                      if o.texto == "Compartir un momento con tu familia")
+        assert not F.romance_permitido(p, q)
+    assert accion() and p.j.animo == 53
+    assert not hasattr(q, "_interior_pos_original")
     C.estado(p).pop("afecto_familiar_dia")
+    escena.gente.remove(otro)
     antes = p.j.animo
-    assert not F.compartir_familia(p, p.j) and p.j.animo == antes
-    p.personas.append(otro)
+    assert not accion() and p.j.animo == antes
+    escena.gente.append(otro)
     otro.hostil = True
-    assert not F.compartir_familia(p, p.j)
+    assert not accion() and p.j.animo == antes
+    otro.hostil = False
+    while p.app.pila[-1] is not escena:
+        p.app.cerrar(p.app.pila[-1])
+    p.app.cerrar(escena)
+    assert not accion() and p.j.animo == antes
 
 
 def test_menu_familiar_telefono_y_textos_ingleses(robot, monkeypatch):
@@ -141,7 +152,7 @@ def test_menu_familiar_telefono_y_textos_ingleses(robot, monkeypatch):
         telefono = p.app.pila[-1]
         elegir(p.app, "Your family")
         elegir(p.app, "Spend time with your family")
-        assert "your parents share a hug and a kiss" in robot.dicho()
+        assert "they share a hug and a kiss" in robot.dicho()
         robot.tecla(pygame.K_ESCAPE)
         assert p.app.pila[-1] is telefono
     finally:
