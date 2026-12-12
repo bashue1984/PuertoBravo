@@ -1,0 +1,37 @@
+name: Release documentation preparation
+on:
+  push:
+    branches: ['release/1.8.5.8-docs-20261212']
+permissions:
+  contents: read
+jobs:
+  generated-headers:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+      - name: Generate authoritative text readme versions
+        shell: python
+        run: |
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd() / "herramientas"))
+          import poner_version as P
+          assert P.version() == "1.8.5.8"
+          changed = P.poner()
+          assert not P.diferencias()
+          result = {}
+          for item in P.archivos():
+              path = Path(item)
+              result[path.name] = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "bytes": path.stat().st_size}
+          print("GENERATED_HEADERS_JSON=" + json.dumps(result, sort_keys=True))
+          print("Native version generator changed:", ", ".join(changed))

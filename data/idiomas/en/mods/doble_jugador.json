@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Doble mortal al cambiar de personaje": "Mortal double after changing character",
+    "Solo sin conexión. Después de cambiar con éxito de personaje o cuerpo, aparece en tu posición un doble mortal del nuevo protagonista. Solo puede haber un doble vivo: el siguiente cambio retira el anterior sin muerte, botín ni premio. Si muere de verdad, recibes una vez la suma de sus estadísticas beneficiosas y su experiencia de habilidades capturadas al aparecer, solo mientras sigas en ese mismo cuerpo y este truco esté permitido y activado. Conserva los límites normales de los efectos y niveles. Activarlo, cargar una partida o volver del hospital no crea un doble. Desactivarlo lo retira sin premio. No copia dinero, inventario, necesidades, delitos ni otros trucos.": "Offline only. After a successful character or body change, a mortal double of the new protagonist appears at your position. Only one double can be alive: the next change retires the previous one without death, loot or reward. If the double actually dies, you receive its captured beneficial stats and skill experience once, only while you still control the same body and this cheat is enabled and permitted. Normal effect and level caps remain. Enabling it, loading a save or returning from hospital does not create a double. Disabling it retires the double without a reward. It does not copy money, inventory, needs, crimes or other cheats.",
+    "Un doble mortal de {nombre} aparece en tu posición.": "A mortal double of {nombre} appears at your position.",
+    "Tu doble ha muerto. Recibes una sola vez sus estadísticas beneficiosas y su experiencia de habilidades.": "Your double has died. You receive its beneficial stats and skill experience once."
+  }
+}
