@@ -1,0 +1,35 @@
+# PuertoBravo cheats 1.8.6.1
+
+Based on the author's published 1.8.6, with the community controls, cheats, family records, music protection and update channel retained. The official 1.8.6 features and fixes are included; unreleased upstream development is not the release baseline.
+
+## Lives, spirits and 1929
+
+- Separate identities for the present-day character and the historical ancestor, even when their names or voices match. Historical family, house-building and upbringing use the correct person and the actual childhood record.
+- Immortality takes priority over spiritual aging. Spiritual aging can lead to full spirit form at 100. With both protections off, death offers an eligible heir or hospital rebirth at 18.
+- Ordinary spirits observe and travel. Relevant cheats enable spirit actions. Completing the historical chapter unlocks voluntary spirit entry without cheats; cheats make it available immediately.
+- Reincarnation creates an adult body in the same world, with persistent soul knowledge and earned progression. Shared business accounts, public funds, equipment stock and pending world transactions are not refilled by changing bodies.
+- The three-year prison sentence uses actual calendar time, with an explicit faster-service option.
+
+## Health, care and city life
+
+- Chronic and inherited conditions belong to the affected person. Wounds are not copied from a deceased character to an heir. Genetic illness can be treated at a hospital.
+- Therapy at medical and religious establishments, equivalent relief from completed confession, and phone therapists. Existing stress and immunity cheats remain authoritative.
+- Walking sticks, manual and powered wheelchairs, saved battery charge, exercise equipment, swimming pools, healthy food and cafeterias.
+- Senior journeys and delivered meals use routes, stock, daily allowances and a finite public fund. Employment support and tax-funded care use the same world accounts.
+
+## Shops, work and broadcasts
+
+- Additional historical venue recreations and guided family visits. Three supervised childhood shopping activities use real money, shop stock and carried food, without enabling free roam or adult purchases.
+- Service areas share ownership and tills across their facilities. Paid work shifts use actual time and available business funds.
+- NPC milk rounds travel physically. Milk floats consume battery power; bottle deposits are backed by payments. Portable furniture retains condition and can be repaired with materials.
+- Evening venue radio and television programming uses the existing music engine and saved world reports. Ordinary listening, reported events and live conflict coverage remain distinct.
+
+## Music, documentation and updates
+
+The English manual, localized summaries, What's New and generated key guides describe this edition. Music references explain filenames and private replacements.
+
+Keep originals in place and put same-name replacements in a `player` subfolder. Every `player` folder under `data/musica` or `data/radio` remains private, including when Replace is selected. Music and radio remain under this community channel's control; other eligible original-game components keep their supported update route.
+
+No City of Devision or CrimLife audio is included: the review has not established source-specific redistribution terms and compatible files. Existing bundled sounds support the new features.
+
+Release packages contain no personal saves, settings or private music. Local installation is handled by the player.

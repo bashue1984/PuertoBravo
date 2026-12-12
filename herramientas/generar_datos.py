@@ -25,6 +25,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from herramientas.documentacion_musica import seccion as seccion_musica  # noqa: E402
 from juego import ayuda, ayuda_teclas, mando       # noqa: E402
 from juego import catalogo_sonidos as cat          # noqa: E402
 from juego import i18n, rutas, sintesis            # noqa: E402
@@ -222,6 +223,7 @@ def generar_doc(sonidos):
         tr("<li><code>data\\musica\\{k}</code>: {desc}. De serie trae {n} piezas, de <code>{k}_1.mp3</code> a <code>{k}_{n}.mp3</code>.</li>").format(
             k=k, desc=html.escape(desc[0].lower() + desc[1:]), n=len(piezas))
         for k, (desc, piezas) in AMBIENTES.items()))
+    cab = cab.replace("</h1>", "</h1>\n" + seccion_musica(i18n.actual()), 1)
     partes = [cab, tr("<p>Son {n} grupos:</p>").format(n=len(grupos)), "<ol>"]
     partes += [tr("<li>{titulo}: {n} sonidos.</li>").format(titulo=html.escape(titulo), n=len(v)) for titulo, v in grupos]
     partes.append("</ol>")

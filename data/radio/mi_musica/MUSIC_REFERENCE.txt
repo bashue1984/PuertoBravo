@@ -1,0 +1,34 @@
+PuertoBravo cheats - radio music reference
+
+Put audio files directly in data/radio. The supported extensions are .wav, .ogg,
+.flac and .mp3 (case-insensitive); the installed decoder must support the actual
+encoding. Use distinct stems for additional stations.
+
+Built-in station stems are bravo, latina, neon, calma, hierro, club and tropical.
+A file matching the stem, or that stem followed by an underscore, joins that
+station: bravo.mp3, bravo_1.mp3 and bravo_2.ogg are all Bravo FM tracks.
+Other direct audio files become extra stations named from their filename.
+Put direct files in data/radio/mi_musica for the My music station.
+Regular station tracks are scanned at startup; My music is rescanned when tuned.
+The radio streams long tracks and remembers playback under the normal settings.
+No M3U, PLS, JSON playlist, streaming URL or ID3 naming syntax is required.
+
+Only signed radio updates from this community edition are accepted. The radio
+update setting is separate from ambient music and defaults to Preserve all.
+Update keeps local changes; Replace backs up managed originals before updating.
+Use volume options to silence radio; deleting all tracks may generate fallback
+music. This reference file is ignored by the audio scanner.
+
+Private replacements: create data/radio/player and use the original filename
+AND extension. For example, data/radio/player/latina.mp3 replaces only
+data/radio/latina.mp3. The station name, pool and every unreplaced original stay
+the same; no duplicate or extra station is created. Unmatched player filenames
+are not extra stations. The same rule works inside mi_musica/player, where a
+replacement takes the place of the matching direct file in My music.
+To restore a track, remove your replacement yourself and restart or retune My
+music. Keep originals in place: they supply playlist entries and remain updatable.
+
+Every player directory under data/radio or data/musica and all of its contents
+remain private even with Replace. Core and component updates, restart recovery
+and rollback cannot overwrite or remove them. Originals outside player continue
+to follow the existing update choice. Private replacements are never packaged.

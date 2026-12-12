@@ -23,7 +23,7 @@ This text file is documentation; the audio scanner ignores it.
 Options > Updates > Music updates defaults to preserving the entire folder.
 Only signed music from the PuertoBravo cheats channel can update this folder.
 Update keeps local edits; Replace backs up previously managed files before changing
-them. Unknown private additions are retained. See docs/music-updates.md.
+them. Unknown private additions are retained. See data/docs/cambiar_sonidos_en.html.
 
 Private replacements: inside any situation folder, create a player subfolder.
 For example, data/musica/exploracion/player/exploracion_1.mp3 overrides only

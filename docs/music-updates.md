@@ -1,4 +1,15 @@
-undefined
+# Music updates and personal replacements
+
+Ambient music and radio have separate settings in Options → Updates. Both default to preserving the local folder.
+
+- **Preserve all** does not download or install that music component.
+- **Update while keeping local changes** updates managed originals while retaining edited or added local files.
+- **Replace managed files, with a backup** updates the package's managed files and saves previous copies in `data/actualizacion/musica_respaldo`. Private additions, `radio/mi_musica` and every protected `player` folder remain intact.
+
+Only signed components from this community edition's channel can supply music and radio. Other eligible components may continue to come from the original game's component service. The signed `musica.zip` and `radio.zip` components remain available.
+
+Use the music volume settings to stop playback; deleting originals can trigger fallback generation. Restart after changing ambient or regular radio tracks.
+
 ## Private replacements in player folders
 
 Put a replacement beside its original in a `player` subfolder, keeping the **same filename and extension**:
