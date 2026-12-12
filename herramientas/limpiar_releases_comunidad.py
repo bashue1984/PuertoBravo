@@ -14,12 +14,12 @@ import urllib.request
 REPO = "bashue1984/PuertoBravo"
 PREFIX = "/repos/" + REPO
 API = "https://api.github.com"
-OLD_TAGS = {"cheats-v1.8.5.5", "cheats-v1.8.5.3", "cheats-v1.8.5.2",
+OLD_TAGS = {"cheats-v1.8.5.5", "cheats-v1.8.5.4", "cheats-v1.8.5.3", "cheats-v1.8.5.2",
             "cheats-v1.8.5.1", "cheats-v1.8.3.3"}
 STABLE_NAMES = {"version.json", "componentes.json", "comunidad.json",
                 "phonon-model-q8-f5b769a942dab2a3.zip",
-                "PuertoBravo-cheats-v1.8.5.1-musica.zip", "PuertoBravo-cheats-v1.8.5.1-radio.zip"}
-CORE4 = "PuertoBravo-cheats-v1.8.5.4-windows-x64.zip"
+                "PuertoBravo-cheats-v1.8.5.1-radio.zip"}
+MUSIC = "PuertoBravo-cheats-v1.8.5.1-musica.zip"
 FIELDS = ("id", "name", "size", "digest", "state", "browser_download_url")
 RELEASE_FIELDS = ("id", "tag_name", "target_commitish", "draft", "prerelease")
 HOSTS = {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
@@ -164,8 +164,8 @@ def tag_commit(api, tag):
 
 
 def validate_config(cfg):
-    require(cfg.get("schema") == 1 and cfg.get("repository") == REPO, "Wrong cleanup repository or schema")
-    require(cfg.get("trigger_branch") == "work/release-cleanup-20261212", "Wrong cleanup branch")
+    require(cfg.get("schema") == 2 and cfg.get("repository") == REPO, "Wrong cleanup repository or schema")
+    require(cfg.get("trigger_branch") == "work/release-cleanup-signed-20261212", "Wrong cleanup branch")
     require(re.fullmatch(r"[0-9a-f]{40}", str(cfg.get("candidate_source", ""))) is not None, "Invalid candidate source")
     positive(cfg["publication_run"])
     latest = cfg["latest"]
@@ -174,9 +174,27 @@ def validate_config(cfg):
             "Unexpected retained release")
     positive(latest["release_id"])
     hash_value(latest["receipt_sha256"])
+    activation = cfg["activation"]
+    positive(activation["run_id"])
+    require(re.fullmatch(r"[0-9a-f]{40}", str(activation.get("source_sha", ""))) is not None,
+            "Missing reviewed activation source")
+    require(all(isinstance(activation.get(key), str) and activation[key]
+                for key in ("branch", "workflow", "job")), "Missing activation workflow identity")
+    hash_value(activation["receipt_sha256"])
+    for key, name in (("version_asset", "version.json"), ("activation_asset", "activation-receipt.json")):
+        asset = latest.get(key)
+        require(isinstance(asset, dict), "Missing reviewed latest asset: " + name)
+        positive(asset["id"])
+        require(asset["name"] == name and asset["state"] == "uploaded" and asset["size"] > 0,
+                "Invalid reviewed latest asset")
+        hash_value(asset["digest"].removeprefix("sha256:"))
+        require(asset["browser_download_url"] == "https://github.com/" + REPO + "/releases/download/" + latest["tag"] + "/" + name,
+                "Unexpected reviewed latest asset URL")
+    require(latest["activation_asset"]["digest"] == "sha256:" + activation["receipt_sha256"],
+            "Reviewed activation receipt identity differs")
     require({r["tag_name"] for r in cfg["delete_releases"]} == OLD_TAGS, "Historical release scope changed")
     retained = {r["tag_name"]: r for r in cfg["retained_releases"]}
-    require(set(retained) == {"cheats-stable", "cheats-v1.8.5.4"}, "Protected release scope changed")
+    require(set(retained) == {"cheats-stable"}, "Protected release scope changed")
     ids = [positive(r["id"]) for r in cfg["delete_releases"] + cfg["retained_releases"]] + [latest["release_id"]]
     require(len(ids) == len(set(ids)), "Conflicting release identifiers")
     for row in cfg["delete_releases"] + cfg["retained_releases"]:
@@ -191,14 +209,26 @@ def validate_config(cfg):
         deleting = set(row["delete_asset_ids"])
         keep = {a["name"] for a in row["assets"] if a["id"] not in deleting}
         require(deleting <= set(assets_by_id(row)), "Unknown asset deletion")
-        require(keep == (STABLE_NAMES if tag == "cheats-stable" else {CORE4}), "A live asset would be deleted")
+        require(keep == STABLE_NAMES, "A live asset would be deleted")
         if tag == "cheats-stable":
             for asset in row["assets"]:
                 if asset["id"] in deleting:
-                    require(re.fullmatch(r"(componentes-backup-[0-9a-f]{16}|version-backup-1\.8\.5\.[123]-[0-9a-f]{16})\.json", asset["name"]) is not None,
-                            "Nonhistorical stable asset selected")
+                    require(asset_record(asset) == cfg["music_to_remove"] or
+                            re.fullmatch(r"(componentes-backup-[0-9a-f]{16}|version-backup-1\.8\.5\.[12345]-[0-9a-f]{16})\.json",
+                                         asset["name"]) is not None, "Nonhistorical stable asset selected")
     require(set(cfg["manifest_hashes"]) == {"version.json", "componentes.json", "comunidad.json"},
             "Live manifest set changed")
+    for digest in cfg["manifest_hashes"].values():
+        hash_value(digest)
+    require(latest["version_asset"]["digest"] == "sha256:" + cfg["manifest_hashes"]["version.json"],
+            "Versioned and stable core manifests must match")
+    stable = retained["cheats-stable"]
+    music = cfg["music_to_remove"]
+    require(music["id"] == 865784629 and music["name"] == MUSIC
+            and assets_by_id(stable).get(music["id"]) == music
+            and music["id"] in stable["delete_asset_ids"], "Reviewed standalone music deletion is missing")
+    require(cfg["remaining_component_ids"] == ["community-music-radio"], "Unexpected remaining component set")
+    require(isinstance(cfg["external_dependencies"], list), "Missing reviewed external dependencies")
 
 
 def completed_publication(api, cfg):
@@ -225,9 +255,11 @@ def latest_release(api, cfg, read_receipt=True):
             and release["target_commitish"] == cfg["candidate_source"]
             and tag_commit(api, expected["tag"]) == cfg["candidate_source"], "Verified .6 is not the published Latest release")
     asset_map = {asset["name"]: asset for asset in release["assets"]}
-    names = {"release-receipt.json"} | {"PuertoBravo-" + expected["tag"] + "-" + kind + ".zip"
+    names = {"release-receipt.json", "version.json", "activation-receipt.json"} | {"PuertoBravo-" + expected["tag"] + "-" + kind + ".zip"
                                       for kind in ("windows-x64", "portable", "source")}
     require(set(asset_map) == names, "Latest package set changed")
+    for key in ("version_asset", "activation_asset"):
+        require(asset_record(asset_map[expected[key]["name"]]) == expected[key], "Latest signed activation asset changed")
     receipt_asset = asset_map["release-receipt.json"]
     require(receipt_asset["digest"] == "sha256:" + expected["receipt_sha256"], "Latest receipt identity changed")
     if not read_receipt:
@@ -256,6 +288,65 @@ def latest_release(api, cfg, read_receipt=True):
     return release
 
 
+def completed_activation(api, cfg):
+    activation = cfg["activation"]
+    run = api.call(PREFIX + "/actions/runs/" + str(activation["run_id"]))
+    require(run.get("status") == "completed" and run.get("conclusion") == "success"
+            and run.get("head_sha") == activation["source_sha"]
+            and run.get("head_branch") == activation["branch"]
+            and run.get("path") == activation["workflow"] and run.get("event") == "push",
+            "Exact signed activation has not completed successfully")
+    jobs = api.call(PREFIX + "/actions/runs/" + str(activation["run_id"]) + "/jobs?per_page=100")["jobs"]
+    matches = [job for job in jobs if job.get("name") == activation["job"]]
+    require(len(matches) == 1 and matches[0].get("status") == "completed"
+            and matches[0].get("conclusion") == "success", "Signed activation verification job did not pass")
+    return run
+
+
+def activation_receipt(api, cfg, latest, stable):
+    run = completed_activation(api, cfg)
+    receipt = cfg["latest"]["activation_asset"]
+    report, digest = public_json(receipt, 256 * 1024)
+    expected = cfg["activation"]
+    require(digest == expected["receipt_sha256"], "Activation receipt bytes differ from review")
+    require(report.get("schema") == 1 and report.get("version") == cfg["latest"]["version"]
+            and report.get("source_sha") == cfg["candidate_source"]
+            and report.get("release_id") == latest["id"]
+            and str(report.get("manual_run")) == str(cfg["publication_run"])
+            and str(report.get("activation_run")) == str(expected["run_id"])
+            and report.get("activation_source_sha") == expected["source_sha"]
+            and report.get("automatic_updates") is True and report.get("music_entry_removed") is True
+            and report.get("signatures_verified") == {"core": True, "components": True},
+            "Activation receipt provenance or signed-feed verification differs")
+    for key in ("candidate_attempt", "publication_attempt", "activation_attempt"):
+        require(str(report.get(key, "")).isdigit() and int(report[key]) > 0, "Invalid activation receipt attempt")
+    require(int(report["activation_attempt"]) == run["run_attempt"]
+            and int(report["candidate_attempt"]) <= int(report["publication_attempt"]),
+            "Activation attempt differs from completed verification")
+    publication = completed_publication(api, cfg)
+    require(int(report["publication_attempt"]) <= publication["run_attempt"], "Publication attempt is not verified")
+    by_id, by_name = assets_by_id(stable), {a["name"]: a for a in stable["assets"]}
+    for key, name in (("core_manifest", "version.json"), ("component_manifest", "componentes.json")):
+        item, asset = report[key], by_name[name]
+        require(item["stable_asset_id"] == asset["id"] and item["bytes"] == asset["size"]
+                and item["sha256"] == cfg["manifest_hashes"][name]
+                and asset["digest"] == "sha256:" + item["sha256"], "Activation live manifest differs")
+        backup = by_id.get(item["backup_asset_id"])
+        require(backup is not None and backup["name"] == item["backup_name"]
+                and backup["digest"] == "sha256:" + hash_value(item["previous_sha256"])
+                and backup["id"] in stable["delete_asset_ids"], "Activation backup differs from reviewed inventory")
+    require(report["core_manifest"]["versioned_asset_id"] == cfg["latest"]["version_asset"]["id"],
+            "Activation versioned core manifest differs")
+    require(report["component_manifest"]["remaining_component_ids"] == cfg["remaining_component_ids"],
+            "Activation left an unexpected component")
+    names = {"radio": "PuertoBravo-cheats-v1.8.5.1-radio.zip",
+             "model": "phonon-model-q8-f5b769a942dab2a3.zip", "comunidad": "comunidad.json"}
+    require(set(report["preserved_assets"]) == set(names), "Activation preserved asset set differs")
+    for key, name in names.items():
+        require(report["preserved_assets"][key] == asset_record(by_name[name]),
+                "Activation preserved asset identity differs")
+
+
 def main(configuration, apply=False):
     cfg = json.loads(json.dumps(configuration))
     validate_config(cfg)
@@ -270,21 +361,37 @@ def main(configuration, apply=False):
     latest = latest_release(api, cfg)
     expected[latest["id"]] = latest
     stable = next(row for row in cfg["retained_releases"] if row["tag_name"] == "cheats-stable")
+    activation_receipt(api, cfg, latest, stable)
     live_assets = {asset["name"]: asset for asset in stable["assets"]}
-    referenced = set()
+    referenced, manifests = set(), {}
     for name, digest in cfg["manifest_hashes"].items():
         data, actual = public_json(live_assets[name], 64 * 1024)
         require(actual == digest, "Live manifest differs from the reviewed audit")
         referenced |= links(data)
+        manifests[name] = data
     require(referenced == set(cfg["live_dependencies"]), "Live manifest dependencies changed")
+    require(all(isinstance(manifests[name].get("firma_ed25519"), str) and manifests[name]["firma_ed25519"]
+                for name in ("version.json", "componentes.json")), "A live activated manifest is unsigned")
+    core_url = "https://github.com/" + REPO + "/releases/download/" + cfg["latest"]["tag"] + "/PuertoBravo-" + cfg["latest"]["tag"] + "-windows-x64.zip"
+    require(manifests["version.json"].get("version") == cfg["latest"]["version"]
+            and core_url in links(manifests["version.json"]), "Live core feed has not moved to verified .6")
+    require(cfg["music_to_remove"]["browser_download_url"] not in referenced,
+            "Standalone music remains referenced by a live manifest")
+    require(sorted(item["id"] for item in manifests["componentes.json"]["componentes"]) == cfg["remaining_component_ids"],
+            "Live component manifest still contains music or another unexpected entry")
     protected_urls = {a["browser_download_url"] for row in cfg["retained_releases"]
                       for a in row["assets"] if a["id"] not in row["delete_asset_ids"]}
-    require(referenced | {cfg["candidate_seed"]} <= protected_urls, "A required dependency is not protected")
+    protected_urls |= {a["browser_download_url"] for a in latest["assets"]}
+    external = {url for url in referenced if not url.startswith("https://github.com/" + REPO + "/releases/download/")}
+    require(external == set(cfg["external_dependencies"]), "External manifest dependencies differ from review")
+    require((referenced - external) | {cfg["candidate_seed"]} <= protected_urls,
+            "A required dependency is not protected")
 
     def guard():
         require(refs(api) == before_refs, "Git refs changed during cleanup; stop for review")
         rows = api.pages(PREFIX + "/releases")
         require({row["id"] for row in rows} == set(expected), "Release list changed; stop for review")
+        completed_activation(api, cfg)
         latest_now = latest_release(api, cfg, read_receipt=False)
         check_release(latest_now, latest)
         for ident, planned in expected.items():
@@ -299,7 +406,7 @@ def main(configuration, apply=False):
         guard()
         if kind == "asset":
             parent = next(row for row in expected.values() if ident in assets_by_id(row))
-            require(parent["tag_name"] in {"cheats-stable", "cheats-v1.8.5.4"}, "Asset deletion escaped retained release")
+            require(parent["tag_name"] == "cheats-stable", "Asset deletion escaped retained release")
             actual = api.call(path)
             require(asset_record(actual) == assets_by_id(parent)[ident], "Asset changed immediately before deletion")
         else:

@@ -13,6 +13,32 @@ import cleanup_module as C
 class Fixture:
     def __init__(self):
         self.cfg = copy.deepcopy(C.REVIEWED_CONFIG)
+        self.cfg["candidate_source"] = "a" * 40
+        self.cfg["publication_run"] = 990001
+        self.cfg["activation"].update(source_sha="b" * 40, run_id=990002,
+                                      branch="release/activate-1.8.5.6",
+                                      workflow=".github/workflows/activar_comunidad.yml", job="activate")
+        stable = self.cfg["retained_releases"][0]
+        stable["assets"] = json.loads(r'''[{"id":863045927,"name":"componentes-backup-bf5973baa312c1b7.json","size":1829,"digest":"sha256:bf5973baa312c1b70e4f854e143b84c9d90cf3218b1fef8abd25e6ce74685880","state":"uploaded","browser_download_url":"https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/componentes-backup-bf5973baa312c1b7.json"},{"id":865786680,"name":"componentes.json","size":1821,"digest":"sha256:aa3ccfeb639412c308859ac15e3843e8e31f02870852583d2f4ba64701d2eb05","state":"uploaded","browser_download_url":"https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/componentes.json"},{"id":831711679,"name":"comunidad.json","size":266,"digest":"sha256:35f90cf898fa873ada5914682e47cfafbfbd38cbbae40b60b261b108b5d794f2","state":"uploaded","browser_download_url":"https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/comunidad.json"},{"id":865785971,"name":"phonon-model-q8-f5b769a942dab2a3.zip","size":95185031,"digest":"sha256:afd3e8d2421e21b59764a08fc068101cf396926da3c4ebbdf43f19d0e13b3329","state":"uploaded","browser_download_url":"https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/phonon-model-q8-f5b769a942dab2a3.zip"},{"id":865784629,"name":"PuertoBravo-cheats-v1.8.5.1-musica.zip","size":121810536,"digest":"sha256:b3dd06dd91abae76df62e7e6bb15c7a2dba537a73bcb8fe978fb5d45ed3ec088","state":"uploaded","browser_download_url":"https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/PuertoBravo-cheats-v1.8.5.1-musica.zip"},{"id":865785485,"name":"PuertoBravo-cheats-v1.8.5.1-radio.zip","size":51077352,"digest":"sha256:49b74799698f545dd8a7c58a62ca8fab52dba7ff7d9546ca9e78d8800bedd220","state":"uploaded","browser_download_url":"https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/PuertoBravo-cheats-v1.8.5.1-radio.zip"},{"id":863046071,"name":"version-backup-1.8.5.1-6b23bc0e4a6f8ecd.json","size":1474,"digest":"sha256:6b23bc0e4a6f8ecdef28cff846ddf63b597c7f2aa9511d83f2b5409b255194c5","state":"uploaded","browser_download_url":"https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/version-backup-1.8.5.1-6b23bc0e4a6f8ecd.json"},{"id":864914102,"name":"version-backup-1.8.5.2-b7e07da4b67f150c.json","size":3029,"digest":"sha256:b7e07da4b67f150c1e7df8a130f7154a8bc23d818492aa729340ddf635767355","state":"uploaded","browser_download_url":"https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/version-backup-1.8.5.2-b7e07da4b67f150c.json"},{"id":865368543,"name":"version-backup-1.8.5.3-d7097bc77f041cfa.json","size":2777,"digest":"sha256:d7097bc77f041cfa8b202a299f70b0d7f57a1e42b0da35f22272bd17d5953662","state":"uploaded","browser_download_url":"https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/version-backup-1.8.5.3-d7097bc77f041cfa.json"},{"id":865748763,"name":"version.json","size":3165,"digest":"sha256:a6011284282406128d6bbc3166609adbe3dcc31aef84bf0bb732a22139276474","state":"uploaded","browser_download_url":"https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/version.json"}]''')
+        stable["delete_asset_ids"] = [a["id"] for a in stable["assets"] if "-backup-" in a["name"]]
+        for name, backup_name, ident, digest in (
+                ("version.json", "version-backup-1.8.5.4-a601128428240612.json", 990000030, "d" * 64),
+                ("componentes.json", "componentes-backup-aa3ccfeb639412c3.json", 990000031, "e" * 64)):
+            previous = next(a for a in stable["assets"] if a["name"] == name)
+            previous["name"] = backup_name
+            previous["browser_download_url"] = self.url("cheats-stable", backup_name)
+            stable["delete_asset_ids"].append(previous["id"])
+            stable["assets"].append({"id": ident, "name": name, "size": 1000,
+                                     "digest": "sha256:" + digest, "state": "uploaded",
+                                     "browser_download_url": self.url("cheats-stable", name)})
+            self.cfg["manifest_hashes"][name] = digest
+        self.cfg["manifest_hashes"]["comunidad.json"] = next(a["digest"].removeprefix("sha256:")
+            for a in stable["assets"] if a["name"] == "comunidad.json")
+        stable["delete_asset_ids"].append(self.cfg["music_to_remove"]["id"])
+        self.cfg["live_dependencies"] = [
+            self.url("cheats-v1.8.5.6", "PuertoBravo-cheats-v1.8.5.6-windows-x64.zip"),
+            self.url("cheats-stable", "PuertoBravo-cheats-v1.8.5.1-radio.zip"),
+        ]
         self.cfg["latest"]["release_id"] = 990000001
         self.cfg["latest"]["receipt_sha256"] = "a" * 64
         self.deleted = []
@@ -32,6 +58,10 @@ class Fixture:
                     "head_sha": self.cfg["candidate_source"], "head_branch": self.cfg["publication_branch"],
                     "path": self.cfg["publication_workflow"], "event": "push", "run_attempt": 1}
         self.job = {"name": self.cfg["publication_job"], "status": "completed", "conclusion": "success"}
+        self.activation_run = {"status": "completed", "conclusion": "success",
+            "head_sha": self.cfg["activation"]["source_sha"], "head_branch": self.cfg["activation"]["branch"],
+            "path": self.cfg["activation"]["workflow"], "event": "push", "run_attempt": 1}
+        self.activation_job = {"name": self.cfg["activation"]["job"], "status": "completed", "conclusion": "success"}
         self.report = {
             "schema": 1, "published": False, "signed": False, "tag": "cheats-v1.8.5.6",
             "edition": {"formato": 1, "edicion": "bashue1984-puertobravo-cheats",
@@ -54,12 +84,44 @@ class Fixture:
             "target_commitish": self.cfg["candidate_source"], "draft": False, "prerelease": False,
             "assets": packages, "body": "",
         }
+        version = {"id": 990000021, "name": "version.json", "size": 1000,
+                   "digest": "sha256:" + self.cfg["manifest_hashes"]["version.json"], "state": "uploaded",
+                   "browser_download_url": self.url("cheats-v1.8.5.6", "version.json")}
+        self.cfg["latest"]["version_asset"] = copy.deepcopy(version)
+        packages.append(version)
         self.refresh_receipt()
         self.manifests = {
-            "version.json": {"version": "1.8.5.4", "url": self.cfg["live_dependencies"][0]},
-            "componentes.json": {"componentes": [{"url": url} for url in self.cfg["live_dependencies"][1:]]},
+            "version.json": {"version": "1.8.5.6", "url": self.cfg["live_dependencies"][0],
+                             "firma_ed25519": "simulated-valid-signature"},
+            "componentes.json": {"componentes": [{"id": "community-music-radio", "url": self.cfg["live_dependencies"][1]}],
+                                 "firma_ed25519": "simulated-valid-signature"},
             "comunidad.json": {},
         }
+        by_name = {a["name"]: a for a in stable["assets"]}
+        self.activation_report = {
+            "schema": 1, "version": "1.8.5.6", "source_sha": self.cfg["candidate_source"],
+            "manual_run": self.cfg["publication_run"], "candidate_attempt": 1, "publication_attempt": 1,
+            "activation_run": self.cfg["activation"]["run_id"], "activation_attempt": 1,
+            "activation_source_sha": self.cfg["activation"]["source_sha"],
+            "release_id": self.latest_id, "automatic_updates": True, "music_entry_removed": True,
+            "signatures_verified": {"core": True, "components": True},
+            "preserved_assets": {key: copy.deepcopy(by_name[name]) for key, name in {
+                "radio": "PuertoBravo-cheats-v1.8.5.1-radio.zip",
+                "model": "phonon-model-q8-f5b769a942dab2a3.zip", "comunidad": "comunidad.json"}.items()},
+        }
+        for key, name, backup in (
+                ("core_manifest", "version.json", "version-backup-1.8.5.4-a601128428240612.json"),
+                ("component_manifest", "componentes.json", "componentes-backup-aa3ccfeb639412c3.json")):
+            current, previous = by_name[name], by_name[backup]
+            self.activation_report[key] = {
+                "stable_asset_id": current["id"], "bytes": current["size"],
+                "sha256": current["digest"].removeprefix("sha256:"),
+                "backup_asset_id": previous["id"], "backup_name": backup,
+                "previous_sha256": previous["digest"].removeprefix("sha256:"),
+            }
+        self.activation_report["core_manifest"]["versioned_asset_id"] = version["id"]
+        self.activation_report["component_manifest"]["remaining_component_ids"] = ["community-music-radio"]
+        self.refresh_activation_receipt()
 
     @staticmethod
     def url(tag, name):
@@ -75,6 +137,19 @@ class Fixture:
                                  "size": len(raw), "digest": "sha256:" + digest, "state": "uploaded",
                                  "browser_download_url": self.url("cheats-v1.8.5.6", "release-receipt.json")})
         latest["body"] = "<!-- puertobravo-manual-release " + self.cfg["candidate_source"] + " " + digest + " -->"
+
+
+    def refresh_activation_receipt(self):
+        raw = json.dumps(self.activation_report, sort_keys=True).encode()
+        digest = C.sha(raw)
+        self.cfg["activation"]["receipt_sha256"] = digest
+        asset = {"id": 990000022, "name": "activation-receipt.json",
+                 "size": len(raw), "digest": "sha256:" + digest, "state": "uploaded",
+                 "browser_download_url": self.url("cheats-v1.8.5.6", "activation-receipt.json")}
+        self.cfg["latest"]["activation_asset"] = copy.deepcopy(asset)
+        latest = self.releases[self.latest_id]
+        latest["assets"] = [a for a in latest["assets"] if a["name"] != asset["name"]]
+        latest["assets"].append(asset)
 
     def constructor(self, allowed):
         self.allowed = set(allowed)
@@ -112,6 +187,10 @@ class Fixture:
             tag = path.split("/git/ref/tags/", 1)[1]
             kind, sha = self.references["refs/tags/" + tag]
             return {"object": {"type": kind, "sha": sha}}
+        if path == C.PREFIX + "/actions/runs/" + str(self.cfg["activation"]["run_id"]):
+            return copy.deepcopy(self.activation_run)
+        if path == C.PREFIX + "/actions/runs/" + str(self.cfg["activation"]["run_id"]) + "/jobs?per_page=100":
+            return {"jobs": [copy.deepcopy(self.activation_job)]}
         if path == C.PREFIX + "/actions/runs/" + str(self.cfg["publication_run"]):
             return copy.deepcopy(self.run)
         if path == C.PREFIX + "/actions/runs/" + str(self.cfg["publication_run"]) + "/jobs?per_page=100":
@@ -135,6 +214,8 @@ class Fixture:
         raise AssertionError("Unexpected fake request: " + method + " " + path)
 
     def public_json(self, asset, limit):
+        if asset["name"] == "activation-receipt.json":
+            return copy.deepcopy(self.activation_report), self.cfg["activation"]["receipt_sha256"]
         if asset["name"] == "release-receipt.json":
             return copy.deepcopy(self.report), self.cfg["latest"]["receipt_sha256"]
         digest = self.feed_hash_override or self.cfg["manifest_hashes"][asset["name"]]
@@ -166,7 +247,7 @@ class TestCleanup(unittest.TestCase):
     def setUp(self):
         self.environment = patch.dict(os.environ, {
             "GITHUB_REPOSITORY": C.REPO, "GITHUB_EVENT_NAME": "push",
-            "GITHUB_REF": "refs/heads/work/release-cleanup-20261212",
+            "GITHUB_REF": "refs/heads/work/release-cleanup-signed-20261212",
             "GITHUB_TOKEN": "not-a-real-token",
         })
         self.environment.start()
@@ -286,8 +367,7 @@ class TestCleanup(unittest.TestCase):
         self.assertEqual(len(set(f.deleted)), 13)
         self.assertEqual(f.references, original_refs)
         self.assertEqual(f.releases[f.latest_id], newest)
-        self.assertEqual(set(f.releases), {f.latest_id, 478267942, 469026240})
-        self.assertEqual({a["name"] for a in f.releases[478267942]["assets"]}, {C.CORE4})
+        self.assertEqual(set(f.releases), {f.latest_id, 469026240})
         self.assertEqual({a["name"] for a in f.releases[469026240]["assets"]}, C.STABLE_NAMES)
 
     def test_change_after_first_delete_stops_before_second(self):
@@ -304,7 +384,7 @@ class TestCleanup(unittest.TestCase):
                     f.invoke()
                 self.assertEqual(len(f.deleted), 1)
                 self.assertEqual({a["name"] for a in f.releases[f.latest_id]["assets"]},
-                                 {"release-receipt.json"} | {"PuertoBravo-cheats-v1.8.5.6-" + k + ".zip"
+                                 {"release-receipt.json", "version.json", "activation-receipt.json"} | {"PuertoBravo-cheats-v1.8.5.6-" + k + ".zip"
                                                             for k in ("windows-x64", "portable", "source")})
 
     def test_only_exact_allowlisted_delete_endpoints(self):
@@ -344,6 +424,96 @@ class TestCleanup(unittest.TestCase):
             with self.assertRaises(ValueError):
                 C.public_json(asset, 100)
 
+
+    def test_unfilled_activation_or_inventory_fails_before_api(self):
+        for field in ("source_sha", "run_id", "branch", "workflow", "job", "receipt_sha256"):
+            with self.subTest(field=field):
+                f = Fixture()
+                f.cfg["activation"][field] = None if field == "run_id" else ""
+                with patch.object(C, "Github") as constructor:
+                    with self.assertRaises(ValueError):
+                        C.main(f.cfg, apply=True)
+                    constructor.assert_not_called()
+        for field in ("version_asset", "activation_asset"):
+            f = Fixture()
+            f.cfg["latest"][field] = None
+            with patch.object(C, "Github") as constructor:
+                with self.assertRaises(ValueError):
+                    C.main(f.cfg, apply=True)
+                constructor.assert_not_called()
+
+    def test_unverified_activation_run_job_or_receipt_blocks(self):
+        for field, value in (("status", "in_progress"), ("conclusion", "failure"),
+                             ("head_sha", "f" * 40), ("head_branch", "unreviewed")):
+            with self.subTest(field=field):
+                f = Fixture()
+                f.activation_run[field] = value
+                self.blocked(f)
+        f = Fixture()
+        f.activation_job["conclusion"] = "failure"
+        self.blocked(f)
+        for field, value in (("source_sha", "f" * 40), ("activation_source_sha", "f" * 40),
+                             ("manual_run", 1), ("automatic_updates", False), ("music_entry_removed", False),
+                             ("signatures_verified", {"core": False, "components": True})):
+            with self.subTest(field=field):
+                f = Fixture()
+                f.activation_report[field] = value
+                f.refresh_activation_receipt()
+                self.blocked(f)
+
+    def test_missing_or_changed_versioned_manifest_blocks(self):
+        for changed in ("missing", "hash", "id"):
+            with self.subTest(changed=changed):
+                f = Fixture()
+                latest = f.releases[f.latest_id]
+                asset = next(a for a in latest["assets"] if a["name"] == "version.json")
+                if changed == "missing":
+                    latest["assets"].remove(asset)
+                elif changed == "hash":
+                    asset["digest"] = "sha256:" + "0" * 64
+                else:
+                    asset["id"] += 1
+                self.blocked(f)
+
+    def test_unsigned_live_manifest_is_rejected(self):
+        for name in ("version.json", "componentes.json"):
+            f = Fixture()
+            f.manifests[name].pop("firma_ed25519")
+            self.blocked(f)
+
+    def test_stale_core_feed_blocks_even_with_reviewed_dependency_list(self):
+        f = Fixture()
+        stale = f.url("cheats-v1.8.5.4", "PuertoBravo-cheats-v1.8.5.4-windows-x64.zip")
+        f.manifests["version.json"].update(version="1.8.5.4", url=stale)
+        f.cfg["live_dependencies"][0] = stale
+        self.blocked(f)
+
+    def test_remaining_music_reference_blocks_even_with_matching_review(self):
+        f = Fixture()
+        music = f.cfg["music_to_remove"]["browser_download_url"]
+        f.manifests["componentes.json"]["componentes"].append({"id": "community-music-musica", "url": music})
+        f.cfg["live_dependencies"].append(music)
+        self.blocked(f)
+        f = Fixture()
+        f.manifests["comunidad.json"]["notice"] = f.cfg["music_to_remove"]["browser_download_url"]
+        f.cfg["live_dependencies"].append(f.manifests["comunidad.json"]["notice"])
+        self.blocked(f)
+
+    def test_activation_receipt_preserved_asset_or_backup_mismatch_blocks(self):
+        for field in ("preserved", "backup", "core", "components"):
+            with self.subTest(field=field):
+                f = Fixture()
+                if field == "preserved":
+                    f.activation_report["preserved_assets"]["radio"]["size"] += 1
+                elif field == "backup":
+                    f.activation_report["core_manifest"]["backup_asset_id"] += 1
+                elif field == "core":
+                    f.activation_report["core_manifest"]["versioned_asset_id"] += 1
+                else:
+                    f.activation_report["component_manifest"]["remaining_component_ids"].append("community-music-musica")
+                f.refresh_activation_receipt()
+                self.blocked(f)
+
     def test_import_and_standalone_entry_never_apply(self):
         namespace = {"__name__": "isolated_cleanup_import"}
         with patch.object(C.urllib.request, "urlopen", side_effect=AssertionError("Import attempted network")):
@@ -354,5 +524,5 @@ class TestCleanup(unittest.TestCase):
 
     def test_wrong_execution_context_blocks(self):
         f = Fixture()
-        with patch.dict(os.environ, {"GITHUB_REF": "refs/heads/work/release-cleanup-prep-20261212"}):
+        with patch.dict(os.environ, {"GITHUB_REF": "refs/heads/work/release-cleanup-signed-prep-20261212"}):
             self.blocked(f)

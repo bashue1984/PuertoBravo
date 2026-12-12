@@ -1,91 +1,98 @@
-# Prepared release cleanup — not executed
+# Conditional cleanup after signed 1.8.5.6 activation — not executed
 
-This plan is restricted to `bashue1984/PuertoBravo`. The preparation branch is
-`work/release-cleanup-prep-20261212`; the workflow only responds to a push on
-`work/release-cleanup-20261212`. That execution branch has not been created.
+This variant is isolated on `work/release-cleanup-signed-prep-20261212`.
+Its execution workflow responds only to `work/release-cleanup-signed-20261212`,
+which has not been created. The original manual-feed preparation branch
+`work/release-cleanup-prep-20261212` remains unchanged as a fallback.
 
-## Required review before execution
+## Conditions before any deletion
 
-Wait for the exact candidate/publication run configured in
-`herramientas/limpieza_releases_20261212.json` to finish successfully. Verify the
-published .6 packages, source commit and preparation receipt using the completed
-publisher evidence. Fill **latest.release_id** and **latest.receipt_sha256** in that
-JSON from the verified release. They are deliberately unset: an accidental
-trigger fails before any DELETE. Candidate source, run, branch and workflow are
-also reviewable in that JSON if a final repair requires a different candidate.
+The existing community signing credential was confirmed present, correctly
+formatted and matching the unchanged trusted public key by read-only probe
+[48981146261](https://github.com/bashue1984/PuertoBravo/actions/runs/48981146261).
+That probe signed or uploaded nothing; it is not publication or activation evidence.
 
-Review the complete JSON asset inventory and the script. The operational workflow first performs a complete preview with no DELETE,
-then independently rechecks the same configuration before applying it. Only then may the root
-agent create the separate execution branch at the reviewed preparation commit.
-Do not merge this operational workflow into a default or development branch.
-Neither this document nor creating the preparation branch executes cleanup.
+The JSON configuration deliberately leaves candidate source, publication run,
+latest release identity, receipt hashes, both new latest asset records,
+activation workflow/run identity, live manifest hashes, final stable inventory
+and dependency lists unset. The checked-in configuration fails before API
+initialization. Fill them only from a completed successful .6 publication and
+subsequent successful signed activation, then review the entire inventory.
 
-## Exact proposed deletions
+The separate activation must first verify the unchanged trusted signatures,
+publish an identical `version.json` on .6 and stable pointing to the verified
+.6 Windows package, remove only the musica component entry from signed
+`componentes.json`, preserve radio/model/community metadata, verify public
+canonical bytes and upload `activation-receipt.json` on .6.
 
-Five old release entries and their attached assets:
+The cleanup consumes that activation receipt; it performs no signing. It verifies
+the exact successful activation run/source/branch/workflow/job, externally pinned
+receipt metadata/hash, native signature-verification results, both live manifest
+IDs/sizes/hashes, versioned core asset, predecessor backup identities and preserved
+stable assets. It separately checks the original package preparation receipt and
+its publisher evidence. The preparation receipt's signed/published=false fields
+describe package preparation and remain unchanged after activation.
+
+## Proposed scope, subject to fresh final inventory
+
+Delete the complete older release entries, including all their attached assets:
 
 | Tag | Release ID |
 | --- | ---: |
 | cheats-v1.8.5.5 | 478378283 |
+| cheats-v1.8.5.4 | 478267942 |
 | cheats-v1.8.5.3 | 478134911 |
 | cheats-v1.8.5.2 | 477999005 |
 | cheats-v1.8.5.1 | 477506958 |
 | cheats-v1.8.3.3 | 470209986 |
 
-Remove these extras from .4 release **478267942**, preserving its Windows ZIP:
+On stable release 469026240, remove standalone
+`PuertoBravo-cheats-v1.8.5.1-musica.zip`, asset 865784629, only after no live
+manifest references it. Its reviewed original metadata remains in
+`music_to_remove`; the final live stable inventory is intentionally absent.
 
-- 865646881: `PuertoBravo-cheats-v1.8.5.4-portable.zip`
-- 865696878: `PuertoBravo-cheats-v1.8.5.4-source.zip`
-- 865721408: `release-receipt.json`
-- 865748469: `version.json`
+Historical backup manifests may also be selected by exact reviewed IDs/metadata.
+The activation is expected to rename the former core/component assets as:
 
-Remove only these historical backup manifests from stable release **469026240**:
+- `version-backup-1.8.5.4-a601128428240612.json`
+- `componentes-backup-aa3ccfeb639412c3.json`
 
-- 863045927: `componentes-backup-bf5973baa312c1b7.json`
-- 863046071: `version-backup-1.8.5.1-6b23bc0e4a6f8ecd.json`
-- 864914102: `version-backup-1.8.5.2-b7e07da4b67f150c.json`
-- 865368543: `version-backup-1.8.5.3-d7097bc77f041cfa.json`
-
-The JSON records exact ID, name, size, SHA-256, upload state and URL for every
-inventoried asset. The plan comprises 13 DELETE requests affecting 33 assets
-(24,993,260,593 bytes of published historical assets).
+These are planned names, not a claim that activation happened. Their final IDs and
+hashes must match both the activation receipt and the fresh inventory. Existing
+older backups remain individually allowlisted after review. No wildcard deletion
+is available.
 
 ## Preserved
 
-- Every .6 package and its receipt.
-- .4 release **478267942** and Windows ZIP **865602980**, still referenced by the live signed updater.
-- Stable release **469026240** and all six active assets: `version.json`,
-  `componentes.json`, `comunidad.json`, the pinned Phonon model and the current
-  `musica`/`radio` ZIPs.
-- All Git refs and history. The script supports no DELETE endpoint for Git refs,
-  branches, tags or repository contents.
+- All six .6 release assets: Windows, portable and source ZIPs;
+  `release-receipt.json`; `version.json`; `activation-receipt.json`.
+- Stable `version.json`, `componentes.json`, `comunidad.json`,
+  `PuertoBravo-cheats-v1.8.5.1-radio.zip` and the pinned Phonon model.
+- All Git branches, tags, refs and history. A release DELETE does not delete its
+  tag, and the script has no Git-ref mutation endpoint.
+- Any reviewed external author component URL; cleanup can only delete from this
+  repository's explicit release/asset allowlist.
 
-The candidate reads the standalone stable Phonon archive, not an old game ZIP.
-The .6 packaging recipe embeds its model into source, Windows and portable
-packages. The separate model archive remains needed to build later candidates.
+The latest Windows ZIP must be the active core dependency. An old .4 core feed,
+any live musica reference, an unsigned manifest, an unexpected component, missing
+new .6 metadata or unsuccessful activation blocks cleanup.
 
-## Fail-closed checks and evidence
+## Execution and validation
 
-Before every DELETE, the script rechecks the completed successful publisher,
-GitHub Latest, .6 source tag, full retained package metadata, all remaining
-inventoried releases/assets and the complete Git-ref snapshot. Before any
-deletion it also reads and hashes the three live JSON manifests and the trusted
-.6 preparation receipt, and checks that every active dependency is protected.
-No binary package download or signing operation occurs.
+The operational workflow first runs a complete preview, then independently
+revalidates before applying. It snapshots all refs and inventories, rechecks
+publisher/activation status, latest six-asset identity and exact remaining asset
+metadata before each DELETE, then verifies absence. Any concurrent source/ref,
+feed, inventory or package change stops further deletion.
 
-Only exact allowlisted release and release-asset DELETE endpoints are supported.
-Each successful deletion is followed by an absence check; final checks reverify
-all preserved assets and unchanged refs. API failures, new assets, changed feeds,
-an incomplete publisher, a different Latest release or a changed source abort.
+The preparation workflow uses only fake API objects and synthetic receipts.
+Authenticated network access is blocked during the tests. It tests missing
+publication and activation gates, mismatched packages/receipts/feeds, stale .4
+references, lingering musica, unsigned manifests, changed new versioned asset,
+changed protected assets/backups/refs, exact DELETE allowlisting, import/preview
+safety and successful simulated cleanup. Two deliberate code regressions must be
+detected as assertion failures.
 
-This is deliberately not an automatic retry/resume workflow. After any partial
-failure, inspect its verified-deletion log and prepare a fresh reviewed inventory;
-do not rerun or broaden the allowlist blindly.
-
-Preparation evidence: current live manifest dependencies were verified in
-[read-only audit 48969356778](https://github.com/bashue1984/PuertoBravo/actions/runs/48969356778).
-The separate read-only preparation-branch workflow runs stdlib unittest simulations
-with a fake GitHub API and simulated public JSON responses. Real authenticated
-network access is blocked in the tests. The actual cleanup branch remains absent.
-Simulation results must be checked before execution; this does not replace the
-real publisher, receipt, live-feed and inventory gates.
+Do not create the execution branch, merge its workflow into a development/default
+branch, or retry a partially applied cleanup without a newly reviewed inventory.
+Preparation and simulated success authorize no live deletion by themselves.

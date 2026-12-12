@@ -1,7 +1,7 @@
-name: Remove reviewed historical release assets
+name: Remove reviewed history after signed activation
 on:
   push:
-    branches: ['work/release-cleanup-20261212']
+    branches: ['work/release-cleanup-signed-20261212']
 permissions:
   contents: read
 concurrency:
@@ -10,7 +10,7 @@ concurrency:
 jobs:
   reviewed_cleanup:
     name: Apply reviewed release-only cleanup
-    if: github.repository == 'bashue1984/PuertoBravo' && github.ref == 'refs/heads/work/release-cleanup-20261212'
+    if: github.repository == 'bashue1984/PuertoBravo' && github.ref == 'refs/heads/work/release-cleanup-signed-20261212'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -29,7 +29,7 @@ jobs:
           import urllib.request
 
           repo = "bashue1984/PuertoBravo"
-          if os.environ.get("GITHUB_REPOSITORY") != repo or os.environ.get("GITHUB_REF") != "refs/heads/work/release-cleanup-20261212":
+          if os.environ.get("GITHUB_REPOSITORY") != repo or os.environ.get("GITHUB_REF") != "refs/heads/work/release-cleanup-signed-20261212":
               raise SystemExit("Cleanup is only allowed on its reviewed execution branch")
           commit = os.environ.get("GITHUB_SHA", "")
           if not re.fullmatch(r"[0-9a-f]{40}", commit):

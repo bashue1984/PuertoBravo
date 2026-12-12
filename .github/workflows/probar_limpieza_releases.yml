@@ -1,7 +1,7 @@
-name: Verify release cleanup without mutations
+name: Verify signed release cleanup without mutations
 on:
   push:
-    branches: ['work/release-cleanup-prep-20261212']
+    branches: ['work/release-cleanup-signed-prep-20261212']
 permissions:
   contents: read
 jobs:
@@ -24,7 +24,7 @@ jobs:
           import urllib.request
 
           repo, commit = "bashue1984/PuertoBravo", os.environ.get("GITHUB_SHA", "")
-          if os.environ.get("GITHUB_REPOSITORY") != repo or os.environ.get("GITHUB_REF") != "refs/heads/work/release-cleanup-prep-20261212":
+          if os.environ.get("GITHUB_REPOSITORY") != repo or os.environ.get("GITHUB_REF") != "refs/heads/work/release-cleanup-signed-prep-20261212":
               raise SystemExit("Only the isolated preparation branch may run these simulations")
           if not re.fullmatch(r"[0-9a-f]{40}", commit):
               raise SystemExit("Invalid reviewed source commit")
