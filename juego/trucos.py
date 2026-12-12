@@ -67,7 +67,7 @@ TIPOS = {
     "guerras_entre_bandas": (I, "solo"), "policias_rebeldes": (I, "solo"), "directos_portatiles": (I, "solo"),
     "vehiculos_delincuentes": (I, "solo"),
     "robar_agresores": (I, "solo"), "robar_objetivo": (I, "solo"),
-    "aire_infinito": (I, "solo"), "capacidad_ilimitada": (I, "solo"),
+    "aire_infinito": (I, "solo"), "reservas_fisicas": (I, "solo"), "capacidad_ilimitada": (I, "solo"),
     "recoger_hallazgos": (I, "solo"), "detector_tesoro": (I, "solo"),
     "negocios_preferidos": (I, "solo"),
     "dia_marmota": (I, "solo"), "practicar_al_perder": (I, "solo"),
@@ -304,6 +304,8 @@ class Trucos:
     def _truco_al_poner(self, ident):
         if ident == "estres_seguro":
             TS.estres(self)
+        if ident == "reservas_fisicas":
+            TS.fisico(self)
         if ident == "vehiculo_indestructible" and self.j.veh is not None:
             realismo_vehiculos.al_subir(self, self.j.veh)
         if ident == "obstaculos_jugador":

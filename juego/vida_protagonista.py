@@ -49,6 +49,7 @@ from . import genero
 from . import vozgen
 from . import foro_183c
 from . import mundo as M
+from . import trucos_supervivencia as TS
 
 AJ = Ajustes("vida_protagonista", {
     # el aspecto
@@ -285,6 +286,8 @@ class VidaProtagonista:
             d["novedad"] = {}
         d.setdefault("peso", float(AJ("peso_inicial")))
         d.setdefault("forma", float(AJ("forma_inicial")))
+        if TS.activo(self, "reservas_fisicas"):
+            d["forma"] = 100.0
         d.setdefault("comido", 0.0)
         d.setdefault("gimnasio", 0)
         d.setdefault("pie0", None)
@@ -759,9 +762,19 @@ class VidaProtagonista:
             return ""
         d = self.vp()
         d["gimnasio"] = int(_num(d.get("gimnasio"), 0)) + 1
-        antes = d["forma"]
-        d["forma"] = min(100.0, d["forma"] + AJ("forma_gimnasio"))
         self.j.stats["entrenamientos"] = self.j.stats.get("entrenamientos", 0) + 1
+        return self.vp_ganar_forma(AJ("forma_gimnasio"))
+
+    def vp_ganar_forma(self, puntos):
+        """Ejercicio completado a cualquier edad, sin alterar la experiencia aprendida."""
+        puntos = _num(puntos)
+        if not math.isfinite(puntos) or puntos <= 0:
+            return ""
+        d = self.vp()
+        antes = _num(d["forma"], AJ("forma_inicial"))
+        if not math.isfinite(antes):
+            antes = AJ("forma_inicial")
+        d["forma"] = min(100.0, max(0.0, antes) + puntos)
         return tr(" Tu forma física pasa de {a} a {b} sobre cien.").format(a=int(antes), b=int(d["forma"]))
 
     def vp_factor_velocidad(self):
@@ -803,7 +816,9 @@ class VidaProtagonista:
             cambio = sobra * (AJ("peso_por_punto") if sobra > 0 else AJ("adelgaza_por_punto"))
             d["peso"] = max(10.0, min(110.0, d["peso"] + max(-AJ("peso_dia_max"), min(AJ("peso_dia_max"), cambio))))
         mueve = min(AJ("forma_km_max"), (km_pie + km_nado * 3) * AJ("forma_km"))
-        if gym == 0 and mueve < 0.5:
+        if TS.activo(self, "reservas_fisicas"):
+            d["forma"] = 100.0
+        elif gym == 0 and mueve < 0.5:
             d["forma"] = max(5.0, d["forma"] - AJ("forma_baja_dia"))
         else:
             d["forma"] = min(100.0, d["forma"] + mueve)

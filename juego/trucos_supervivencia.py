@@ -51,6 +51,16 @@ def aire(p):
     return False
 
 
+def fisico(p):
+    """Reservas del jugador en su escala nativa, sin curar ni recargar el aire."""
+    if not activo(p, "reservas_fisicas"):
+        return False
+    p.aguante = 100.0
+    p._aviso_fuerzas = False
+    p.vp()["forma"] = 100.0
+    return True
+
+
 def capacidad(p, base, usado, cantidad=1):
     """Capacidad suficiente para la operación, sin un tope artificial nuevo."""
     if activo(p, "capacidad_ilimitada"):
@@ -81,6 +91,7 @@ def recoger_pecios(p):
 def paso(p, dt):
     necesidades(p)
     aire(p)
+    fisico(p)
     if p.transicion:
         return
     p._t_recoger_hallazgos = getattr(p, "_t_recoger_hallazgos", 0.0) - dt

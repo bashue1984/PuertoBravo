@@ -1346,6 +1346,14 @@
       "ayuda": "Mantiene lleno el aire del personaje, con o sin equipo de buceo comprado, y detiene el consumo de aire de las búsquedas submarinas. La resistencia al nadar sigue sus reglas normales. Solo sin conexión."
     },
     {
+      "id": "reservas_fisicas",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Fuerzas infinitas y forma física máxima",
+      "ayuda": "Mantiene en cien las fuerzas para nadar y la forma física del jugador, con o sin equipo de buceo, a cualquier edad y aunque Un cuerpo que cambia esté apagado. La salud, el aire, la concentración y las habilidades aprendidas conservan sus propios trucos y reglas. Solo sin conexión."
+    },
+    {
       "id": "capacidad_ilimitada",
       "categoria": "dinero",
       "tipo": "interruptor",

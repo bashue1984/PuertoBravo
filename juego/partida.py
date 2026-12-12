@@ -1410,8 +1410,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.agua_canal = None
 
     def alternar_buceo(self):
-        from .trucos_supervivencia import aire
-        sin_limite = aire(self)
+        from .trucos_supervivencia import aire, fisico
+        sin_limite, sin_fatiga = aire(self), fisico(self)
         if self.buceando:
             self.buceando = False
             self._agua_profundidad = 0.
@@ -1474,12 +1474,12 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.propulsor_sonido(se_mueve)                          # el zumbido del propulsor, buceando con el equipo (pecios.py)
         if self.con_propulsor():
             from . import pecios
-            self.aguante -= (1.1 if se_mueve else 0.35) * dt * pecios.AJ("cansancio") / 100.0 * self.vp_factor_aguante()
+            if not sin_fatiga: self.aguante -= (1.1 if se_mueve else 0.35) * dt * pecios.AJ("cansancio") / 100.0 * self.vp_factor_aguante()
             if not sin_limite:
                 self.aire -= dt * 100.0 / max(30.0, pecios.AJ("aire_segundos"))
             self.pecios_paso(dt)
         else:
-            self.aguante -= (1.1 if se_mueve else 0.35) * dt * self.vp_factor_aguante()      # con kilos de más te cansas antes (vida_protagonista.py)
+            if not sin_fatiga: self.aguante -= (1.1 if se_mueve else 0.35) * dt * self.vp_factor_aguante()
         if self.buceando:
             if not self.con_propulsor() and not sin_limite:
                 self.aire -= dt * 100.0 / 30.0
