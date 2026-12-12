@@ -21,14 +21,18 @@ def main():
     lote = "".join("HEAD:" + p + "\n" for p in rutas).encode("utf-8")
     proceso = subprocess.run(["git", "cat-file", "--batch"], input=lote, capture_output=True, check=True, cwd=RAIZ)
     salida = io.BytesIO(proceso.stdout)
+    diferencias = []
     for ruta in rutas:
         cabecera = salida.readline().decode("ascii").split()
         assert len(cabecera) == 3 and cabecera[1] == "blob", (ruta, cabecera)
         datos = salida.read(int(cabecera[2]))
         assert salida.read(1) == b"\n"
-        assert hashlib.sha256(datos).hexdigest() == fuentes[ruta], "El checkout normalizaría bytes publicados: " + ruta
+        actual = hashlib.sha256(datos).hexdigest()
+        if actual != fuentes[ruta]:
+            diferencias.append({"ruta": ruta, "git": actual, "publicado": fuentes[ruta]})
     assert salida.read() == b""
-    print("FUENTES_GIT_VERIFICADAS", len(fuentes), flush=True)
+    print("DIFERENCIAS_GIT_COMPLETAS", json.dumps(diferencias), flush=True)
+    print("FUENTES_GIT_VERIFICADAS", len(fuentes) - len(diferencias), flush=True)
     base = json.loads((RAIZ / "data/componentes_base_comunidad.json").read_bytes())
     esperado = base["archivos"][B.MODEL_MEMBER]["sha256"]
     with tempfile.TemporaryDirectory(prefix="modelo-auditado-", dir=os.environ["RUNNER_TEMP"]) as temporal:
@@ -38,6 +42,7 @@ def main():
         comprobado = B.seed_model(zip_ruta, modelo, B.SEED_SIZE, B.SEED_SHA256)
         assert comprobado["sha256"] == esperado, (comprobado, esperado)
         print("MODELO_PUBLICADO_186_COMPATIBLE", json.dumps(comprobado), flush=True)
+    assert not diferencias, "El commit no conserva todos los bytes publicados"
 
 
 if __name__ == "__main__":

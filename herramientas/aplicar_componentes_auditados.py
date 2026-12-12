@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
@@ -45,6 +46,28 @@ def main():
                 fuente.write_bytes(propuesta.read_bytes())
                 cambios.append(fuente.relative_to(RAIZ).as_posix())
             comp["archivos"][rel] = {"fuente": fuente.relative_to(RAIZ).as_posix(), "sha256": fila["sha256"]}
+    # Git puede convertir LF/CRLF aunque el archivo de trabajo coincida. Se
+    # fijan juntas todas las excepciones textuales exactas del manifiesto.
+    atributos = RAIZ / ".gitattributes"
+    reglas = atributos.read_text(encoding="utf-8")
+    excepciones = []
+    for comp in manifest["componentes"].values():
+        for fila in comp["archivos"].values():
+            rel = fila["fuente"]
+            if Path(rel).suffix not in (".json", ".txt"):
+                continue
+            git_bytes = subprocess.run(["git", "cat-file", "blob", "HEAD:" + rel], cwd=RAIZ,
+                                       capture_output=True, check=True).stdout
+            if hashlib.sha256(git_bytes).hexdigest() == fila["sha256"]:
+                continue
+            regla = rel + " -text"
+            if regla not in reglas.splitlines():
+                reglas += regla + "\n"
+            excepciones.append(rel)
+            cambios.append(rel)
+    atributos.write_text(reglas, encoding="utf-8", newline="\n")
+    cambios.append(".gitattributes")
+    print("EXCEPCIONES_GIT_EXACTAS", json.dumps(excepciones), flush=True)
     destino = RAIZ / "herramientas/componentes_incluidos_comunidad.json"
     guardar(destino, manifest)
     (RAIZ / "data/componentes_base_comunidad.json").write_bytes(base.read_bytes())
