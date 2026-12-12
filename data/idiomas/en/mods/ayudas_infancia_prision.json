@@ -1,0 +1,17 @@
+{
+  "textos": {
+    "Abre la lista de familiares, sus edades y quién te cuida. Desde allí puedes usar las acciones de afecto disponibles.": "Open the list of relatives, their ages and who looks after you. You can also use the available affection actions there.",
+    "Abre las opciones del juego sin abandonar el teléfono de la infancia. Al cerrar los ajustes vuelves al teléfono.": "Open game options while staying in the childhood phone. Closing the settings returns you to the phone.",
+    "Lee los nombres, edades, estado de vida y pertenencias pendientes de tu familia, además de quién te cuida. Consultarlo no adelanta el reloj.": "Read your relatives' names, ages, living status and uncollected belongings, along with who looks after you. Reading this does not advance the clock.",
+    "Comienza la condena en el recinto de la prisión. Puedes caminar y usar sus servicios; los años no se adelantan automáticamente.": "Begin your sentence inside the prison. You can walk around and use its services; the years are not skipped automatically.",
+    "Alegas tu inocencia ante el tribunal. El juicio del prólogo está amañado y aun así dicta la condena prevista por la historia.": "Plead innocent before the court. The prologue trial is rigged and still imposes the sentence set by the story.",
+    "Das tu versión de lo ocurrido al tribunal. En este juicio amañado del prólogo, tu explicación no cambia la condena.": "Give the court your account of what happened. In this rigged prologue trial, your explanation does not change the sentence.",
+    "Eliges no declarar ante el tribunal. El juicio amañado del prólogo continúa y dicta la misma condena.": "Choose not to make a statement to the court. The rigged prologue trial continues and imposes the same sentence.",
+    "Confirma el avance automático del calendario hasta cumplir la condena. Respeta la velocidad de envejecimiento y la inmortalidad elegidas; puedes pausarlo desde el menú de prisión.": "Confirm automatic calendar advancement until your sentence is served. It respects your chosen aging speed and immortality; you can pause it from the prison menu.",
+    "Lee el tiempo de condena pendiente, tu conducta y tu situación en prisión. Esta consulta no adelanta el calendario.": "Read your remaining sentence, conduct and prison status. This check does not advance the calendar.",
+    "Abre la confirmación con el tiempo pendiente y tu edad prevista al salir. El avance solo empieza si confirmas; el día de la marmota debe estar desactivado.": "Open the confirmation showing your remaining time and expected release age. Advancement starts only if you confirm; Groundhog Day must be off.",
+    "Detiene el avance automático de la condena. Cuando vuelvas a caminar, el tiempo continúa al ritmo normal de tus ajustes.": "Stop automatic sentence advancement. When you return to walking, time continues at the normal rate set by your options.",
+    "Abre el menú de guardado para conservar tu personaje, posición en la prisión y condena pendiente. Cargar la partida deja pausado el avance rápido.": "Open the save menu to preserve your character, prison position and remaining sentence. Loading the save leaves fast advancement paused.",
+    "Abre las opciones generales. Cierra los ajustes para volver al menú de prisión sin elegir un avance rápido.": "Open general options. Close the settings to return to the prison menu without choosing fast advancement."
+  }
+}

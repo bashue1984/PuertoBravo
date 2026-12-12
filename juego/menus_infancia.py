@@ -212,11 +212,13 @@ class MenuInfancia(Menu):
                        lambda: self.opciones_juego(telefono, solo_trucos=True),
                        ayuda=tr("Abre las preferencias de trucos aunque estén apagados. Permitirlos no activa ninguno ni marca la partida.")),
                 Opcion(tr("Tu familia y sus edades"),
-                       lambda: self.familia(telefono)),
+                       lambda: self.familia(telefono),
+                       ayuda=tr("Abre la lista de familiares, sus edades y quién te cuida. Desde allí puedes usar las acciones de afecto disponibles.")),
                 Opcion(tr("Tus pertenencias (I)"),
                        lambda: usar(lambda: menus_pertenencias_infancia.abrir(s.p)),
                        ayuda=tr("Conservas tus objetos; las pertenencias para adultos siguen bloqueadas hasta los 18 años.")),
-                Opcion(tr("Opciones"), lambda: self.opciones_juego(telefono)),
+                Opcion(tr("Opciones"), lambda: self.opciones_juego(telefono),
+                       ayuda=tr("Abre las opciones del juego sin abandonar el teléfono de la infancia. Al cerrar los ajustes vuelves al teléfono.")),
                 Opcion(tr("Volver a tu infancia"), lambda: self.app.cerrar(telefono)),
             ]
 
@@ -228,7 +230,8 @@ class MenuInfancia(Menu):
 
     def familia(self, origen=None):
         if vigente(self.s, origen or self):
-            opciones = [Opcion(infancia_familia.resumen(self.s))]
+            opciones = [Opcion(infancia_familia.resumen(self.s),
+                               ayuda=tr("Lee los nombres, edades, estado de vida y pertenencias pendientes de tu familia, además de quién te cuida. Consultarlo no adelanta el reloj."))]
             opciones += infancia_familia.opciones_afecto(self.s)
             self.app.abrir(Menu(self.app, tr("Tu familia y sus edades"), opciones))
 
