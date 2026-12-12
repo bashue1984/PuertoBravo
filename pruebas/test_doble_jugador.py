@@ -3,8 +3,10 @@ import copy
 import json
 
 import pytest
+import pygame
 
 from juego import causas_combate, ciclo_vida as C, doble_jugador as D
+from juego.menus import Menu
 from juego import doble_recompensa as R, guardado_mundo as G, herencia_personaje as H
 from juego import menus_juego as MJ, necesidades_npc as N, realismo_npc as RN
 from juego import vida, vida_protagonista as VP
@@ -378,3 +380,35 @@ def test_cuerpo_viejo_y_mismo_nombre_no_autorizan_un_evento_ajeno(robot):
     actual.sis.doble_jugador.baja(doble)
     assert R.capturar(actual) == antes and registro(actual)["estado"] == "vivo"
     assert actual.sis.doble_jugador.actor is not doble
+
+@pytest.mark.parametrize("propio", [False, True])
+def test_j_conversacion_nativa_con_ficha_completa_y_memoria_guardada(robot, propio):
+    p = preparar(robot)
+    personaje = vida.personaje_propio("Luz", "Futura", "m",
+        {"conduccion": 2, "punteria": 3, "resistencia": 2, "pesca": 1}, "fortaleza", "sam") if propio else "alex"
+    p, doble = cambiar(robot, p, personaje, None if propio else "m")
+    identidad = (p.j.nombre, p.j.apellido, p.j.genero, int(C.edad(p)))
+    premio = copy.deepcopy(registro(p)["premio"])
+    p.j.arma = "punos"
+    p.objetivo = doble
+    robot.tecla(pygame.K_j)
+    menu = p.app.pila[-1]
+    assert isinstance(menu, Menu) and menu.titulo == "Hablas con " + p.j.nombre
+    assert all(k in doble.ficha for k in ("confianza", "oficio", "caracter", "disponible", "frases", "presentado"))
+    assert (doble.ficha["nombre"], doble.ficha["apellido"], doble.ficha["genero"], doble.ficha["edad"]) == identidad
+    menu.i = next(i for i, op in enumerate(menu.opciones) if op.texto == "Saludar")
+    robot.tecla(pygame.K_RETURN)
+    assert doble.ficha["frases"] > 0
+    memoria = copy.deepcopy(doble.ficha)
+    p.app.cerrar(menu)
+    datos = copy.deepcopy(p.a_dict())
+    assert registro(p)["ficha"] == memoria
+    p.app.empezar_partida(datos)
+    robot.frames(2)
+    nuevo, doble = robot.p, robot.p.sis.doble_jugador.actor
+    assert doble.ficha == memoria and registro(nuevo)["premio"] == premio
+    assert (doble.ficha["nombre"], doble.ficha["apellido"], doble.ficha["genero"], doble.ficha["edad"]) == identidad
+    nuevo.objetivo = doble
+    robot.tecla(pygame.K_j)
+    assert isinstance(nuevo.app.pila[-1], Menu)
+    assert nuevo.app.pila[-1].titulo == "Hablas con " + nuevo.j.nombre

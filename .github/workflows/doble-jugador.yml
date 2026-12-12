@@ -59,3 +59,20 @@ jobs:
               assert r.returncode == 1 and "1 failed" in r.stdout
           finally:
               p.write_text(original, encoding="utf-8")
+      - name: Control sin ficha social completa
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          p = Path("juego/doble_jugador.py")
+          original = p.read_text(encoding="utf-8")
+          needle = "        f = ficha(q)\n"
+          assert original.count(needle) == 1
+          try:
+              rota = '        f = q.ficha = {}\n'
+              p.write_text(original.replace(needle, rota), encoding="utf-8")
+              r = subprocess.run(["python", "-m", "pytest", "pruebas/test_doble_jugador.py", "-k", "j_conversacion_nativa", "-q"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              print(r.stdout[-8000:])
+              assert r.returncode == 1 and "2 failed" in r.stdout
+          finally:
+              p.write_text(original, encoding="utf-8")
