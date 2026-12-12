@@ -3,7 +3,7 @@ import math
 
 from . import ciclo_vida as C
 from . import familia_cuidados as F
-from . import mochila
+from . import mochila, recogida_automatica
 from .entidades import Objeto
 from .estado_infancia import activa
 from .i18n import tr
@@ -221,14 +221,9 @@ def actualizar(s):
             s.p.decir(tr("{nombre} ha fallecido. Sus pertenencias quedan en la casa familiar.").format(nombre=_nombre(r)))
     _tutela(s)
     _soltar(s)
-    objetos = _restaurar(s) + _restaurar_filas(s, _botin_natural(s))
-    if s.p.truco("recoger_todo"):
-        for o in objetos:
-            if o.tipo == "valor" and not (s.p.truco("mochila_ilimitada") or s.p.truco("capacidad_ilimitada")):
-                item = mochila.CATALOGO.get(getattr(o, "item", ""))
-                if item and s.p.moc_libre() < item["peso"]:
-                    continue
-            s.p.recoger(o)
+    _restaurar(s)
+    _restaurar_filas(s, _botin_natural(s))
+    recogida_automatica.recoger(s.p)
 
 
 def recoger(s):

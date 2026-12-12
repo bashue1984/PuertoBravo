@@ -143,7 +143,8 @@ class Mochila:
         o = CATALOGO.get(ident)
         if o is None:
             return False
-        if self.moc_libre() < o["peso"]:
+        automatica = getattr(self, "_recogida_automatica_capacidad", False) and self.truco("recoger_todo")
+        if not automatica and self.moc_libre() < o["peso"]:
             if not callar:
                 self.son("error", cat="interfaz")
                 self.decir(AJ.frase("frases_llena", objeto=o["nombre"]))

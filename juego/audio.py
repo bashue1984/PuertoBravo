@@ -489,6 +489,13 @@ class Mezclador:
             c.dl_obj = c.dr_obj = 0.0
             c.muf_obj = 0.0
             return
+        # Un canal 2D puede adquirir posición después de sonar (por ejemplo,
+        # el motor al teletransportarse). Prepara su filtro una sola vez y en
+        # el hilo del juego, antes de que render lea el búfer espacial.
+        if not self.envolvente and not c.estereo and c.apag is None:
+            filtrado = apagar(c.datos[:c.largo])
+            cola = filtrado[:2] if c.bucle else np.zeros(2, np.float32)
+            c.apag = np.concatenate((filtrado, cola))
         ox, oy, rumbo = self.oyente
         # la dirección, la del punto aparente (esquina o puerta); la distancia, la de la fuente de verdad
         dx = aparente[0] - ox

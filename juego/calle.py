@@ -12,6 +12,7 @@ import random
 from . import gente as G
 from . import mundo as M
 from .entidades import Objeto, Persona, Vehiculo
+from . import botin_caidos
 
 _AJUSTES = {
     "reaccion_cada": 8, "grito_prob": 50, "panico_personas": 3, "panico_segundos": 3, "panico_cada": 20,
@@ -265,6 +266,7 @@ class Calle:
             return
         e.muerto = True
         causas_combate.baja(self, e, getattr(self, "_ciclo_causa_jugador", None) is e, autor)
+        botin_caidos.ajeno(self, e, autor)
         e.t_estado = self.t
         trucos_policia.baja(self, e, autor)
         trucos_conflictos.baja(self, e, autor)

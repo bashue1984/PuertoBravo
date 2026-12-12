@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Estrés sin efectos perjudiciales": "Стресс без вредных последствий",
+    "Conserva el nivel de estrés, pero evita sus crisis, temblores, insomnio y penalizaciones de ánimo, puntería y trato. Solo elimina secuelas del sistema de estrés; no cura heridas, enfermedades ni efectos de sustancias y no impide otras muertes. Apagado de serie y solo sin conexión.": "Сохраняет уровень стресса, но предотвращает кризисы, дрожь, бессонницу и штрафы к настроению, меткости и общению. Убирает только последствия системы стресса; не лечит раны, болезни и действие веществ и не предотвращает другие причины смерти. По умолчанию выключено, только для одиночной игры.",
+    "Siempre limpio y sin mal olor": "Всегда чистый и без неприятного запаха",
+    "Mantiene limpio solo al jugador y evita el mal olor. Los demás personajes siguen necesitando lavarse con la vida realista. Apagado de serie y solo sin conexión.": "Поддерживает чистоту только игрока и предотвращает неприятный запах. Остальным персонажам по-прежнему нужно мыться при реалистичной жизни. По умолчанию выключено, только для одиночной игры.",
+    "Con las minas activadas, adhiere la bomba al vehículo físico fijado con Q a doce metros o, si no hay otro blanco válido, al que ocupas. Sirve en tierra, mar y aire. Si estás a pie y no hay un vehículo válido, coloca la mina en el suelo con su activación normal por contacto. La cuenta atrás empieza al colocarla: cinco segundos del mundo para salir y alejarte. Al vencer, la bomba estalla y destruye el vehículo salvo que lo ocupes con Tu vehículo no se rompe activado. Ningún contacto, tripulante ni teletransporte la dispara antes. Conserva el tiempo restante al guardar y cambiar de mapa; espera mientras el vehículo está guardado, fuera del mapa activo o las minas están apagadas. Una venta definitiva la retira. Las minas del suelo mantienen su activación por contacto. Desactivar solo Pegar las minas a un vehículo cambia las colocaciones futuras, no cancela las bombas ya adheridas.": "При включённых минах прикрепляет бомбу к реальному транспортному средству, выбранному клавишей Q в пределах двенадцати метров, либо к вашему транспорту, если другой подходящей цели нет. Работает на суше, на воде и в воздухе. Если вы пешком и подходящего транспорта нет, ставится обычная контактная мина на землю. Отсчёт начинается при установке: пять секунд мирового времени, чтобы выйти и отойти. Затем бомба взрывается и уничтожает транспорт, кроме случая, когда вы внутри и включена защита вашего транспорта. Контакт, пассажиры и телепортация не вызывают досрочного взрыва. Сохранение и смена карты сохраняют оставшееся время; оно не идёт, пока транспорт хранится, находится вне активной карты или мины выключены. Окончательная продажа удаляет бомбу. Наземные мины по-прежнему срабатывают от контакта. Отключение прикрепления к транспорту влияет только на новые установки, а не отменяет уже прикреплённые бомбы.",
+    "Sin estrés por disparos y explosiones": "Без стресса от выстрелов и взрывов",
+    "Bloquea solo el aumento de estrés del jugador por disparos y explosiones. El daño y las demás consecuencias siguen activos.": "Блокирует только рост стресса игрока от выстрелов и взрывов. Урон и остальные последствия сохраняются.",
+    "Sin estrés por consecuencias policiales": "Без стресса от действий полиции",
+    "Bloquea solo el estrés del jugador por subir la búsqueda, las esposas y entrar en una celda.": "Блокирует только стресс игрока от повышения уровня розыска, наручников и попадания в камеру.",
+    "Sin estrés por dolor y hospital": "Без стресса от боли и больницы",
+    "Bloquea solo el estrés del jugador por dolor y despertar en el hospital. No cura ni impide daño o enfermedades.": "Блокирует только стресс игрока от боли и пробуждения в больнице. Не лечит и не предотвращает урон или болезни.",
+    "Sin estrés por rupturas y duelo": "Без стресса от расставаний и горя",
+    "Bloquea solo el estrés del jugador por rupturas y funerales.": "Блокирует только стресс игрока от расставаний и похорон.",
+    "Sin estrés por nacimientos": "Без стресса от рождения детей",
+    "Bloquea solo el estrés del jugador al nacer un bebé.": "Блокирует только стресс игрока при рождении ребёнка.",
+    "Sin estrés por facturas": "Без стресса от счетов",
+    "Bloquea solo el estrés del jugador al recibir facturas. Las deudas siguen existiendo.": "Блокирует только стресс игрока при получении счетов. Долги сохраняются.",
+    "Sin estrés por misiones fallidas": "Без стресса от проваленных заданий",
+    "Bloquea solo el estrés del jugador por fallar misiones. No cambia su resultado.": "Блокирует только стресс игрока от провала заданий. Не меняет их результат.",
+    "Sin estrés por cambios de pensamiento": "Без стресса от изменения мыслей",
+    "Bloquea solo los aumentos de estrés del jugador por abandonar pensamientos y responder a voces interiores. Conserva el alivio y los demás efectos.": "Блокирует только рост стресса игрока при отказе от мыслей и ответах внутренним голосам. Сохраняет облегчение и остальные эффекты.",
+    "Sin estrés por delitos propios": "Без стресса от собственных преступлений",
+    "Bloquea solo el estrés del jugador por sus propios delitos y muertes causadas, incluso si le desagradan. No protege a los NPC.": "Блокирует только стресс игрока от собственных преступлений и причинённых смертей, даже если они ему неприятны. Не защищает NPC."
+  }
+}

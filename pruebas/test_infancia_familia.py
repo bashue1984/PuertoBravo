@@ -160,7 +160,7 @@ def test_recogida_manual_real_y_mochila_llena_conserva_el_objeto():
     assert s.j.dinero == saldo + 120
 
 
-def test_autorrecogida_respeta_capacidad_y_usa_la_recogida_real():
+def test_autorrecogida_recupera_todo_incluso_con_mochila_llena():
     s = sistema()
     F.iniciar(s)
     s.p.trucos.add("recoger_todo")
@@ -168,11 +168,11 @@ def test_autorrecogida_respeta_capacidad_y_usa_la_recogida_real():
     saldo = s.j.dinero
     fallecer(s)
     assert s.j.dinero == saldo + 120
-    assert len(s.p.objetos) == 1
-    assert not s.j.mochila
-    s.p.trucos.add("capacidad_ilimitada")
-    F.actualizar(s)
     assert not s.p.objetos
+    assert s.j.mochila == [{"id": "reloj", "robado": False}]
+    assert not hasattr(s.p, "_recogida_automatica_capacidad")
+    F.actualizar(s)
+    assert s.j.dinero == saldo + 120
     assert s.j.mochila == [{"id": "reloj", "robado": False}]
 
 
@@ -279,7 +279,7 @@ def muerte_callejera(s):
     return antes
 
 
-def test_muerte_no_familiar_recoge_dinero_objetos_y_arma_sin_tocar_otros_objetos():
+def test_muerte_no_familiar_y_autorrecogida_incluyen_objetos_que_ya_estaban():
     s = sistema()
     F.iniciar(s)
     anterior = Objeto("dinero", "Objeto anterior", 3, 4)
@@ -292,13 +292,13 @@ def test_muerte_no_familiar_recoge_dinero_objetos_y_arma_sin_tocar_otros_objetos
     F.capturar_botin(s, antes)
     assert len(s.datos["botin_natural"]) == 3
     F.actualizar(s)
-    assert s.j.dinero == saldo + 30
+    assert s.j.dinero == saldo + 43
     assert s.j.mochila == [{"id": "reloj", "robado": False}]
     assert s.j.armas["pistola"] == {"cargador": 6, "reserva": 1}
-    assert s.p.objetos == [anterior]
+    assert not s.p.objetos and anterior.recogido
     assert all(f["recogido"] for f in s.datos["botin_natural"])
     F.actualizar(s)
-    assert s.j.dinero == saldo + 30
+    assert s.j.dinero == saldo + 43
     assert s.j.armas["pistola"]["reserva"] == 1
 
 

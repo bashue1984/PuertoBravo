@@ -23,7 +23,7 @@ from . import trucos_robo
 from . import agua_libre, vuelo_libre
 from . import trucos_trabajos
 from . import guerras_persistentes
-from . import epocas
+from . import epocas, recogida_automatica
 
 
 # ====================================================================== noticias
@@ -125,20 +125,7 @@ def dia(p):
 
 
 def _recoger(p):
-    if not p.truco("recoger_todo"):
-        return
-    from .mochila import CATALOGO
-    for o in list(p.objetos):
-        if o not in p.objetos or getattr(o, "recogido", False) or o.tipo not in ("dinero", "municion", "arma", "valor", "casete", "mision"):
-            continue
-        if o.tipo == "mision" and (p.mision or {}).get("abriendo"):
-            continue
-        if o.tipo == "valor" and not (p.truco("mochila_ilimitada") or p.truco("capacidad_ilimitada")):
-            it = CATALOGO.get(getattr(o, "item", ""))
-            if it and p.moc_libre() < it["peso"]:
-                continue                                         # con la mochila llena, se queda en el suelo, sin repetir el aviso
-        p.recoger(o)
-
+    recogida_automatica.recoger(p)
 
 def _contacto(p):
     if p.j.veh:
