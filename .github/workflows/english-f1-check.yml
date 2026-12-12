@@ -32,7 +32,7 @@ jobs:
       - name: Check syntax and architecture
         shell: pwsh
         run: |
-          python -m ruff check --select E9,F63,F7,F82 pruebas/en_ayuda_opciones.py pruebas/test_ayuda_f1_ingles.py
+          python -m ruff check --select E9,F63,F7,F82 juego/suplantacion.py pruebas/en_ayuda_opciones.py pruebas/test_ayuda_f1_ingles.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
           exit $LASTEXITCODE
@@ -41,6 +41,8 @@ jobs:
         run: |
           import subprocess
           import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
           from herramientas import candidato_ci as C
           lot = C.ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
           if lot.exists():
